@@ -1,10 +1,26 @@
 name: apk
-on: [push, workflow_dispatch]
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  issues:
+    types: [opened, edited]
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
+      - name: code from issue
+        if: github.event_name == 'issues'
+        env:
+          BODY: ${{ github.event.issue.body }}
+        run: |
+          printf '%s\n' "$BODY" > /tmp/issue.md
+          awk '/^```dart[[:space:]]*$/{f=1;next} /^```[[:space:]]*$/{f=0} f' /tmp/issue.md > /tmp/main.dart
+          test -s /tmp/main.dart || { echo "::error::no dart block found in the issue body"; exit 1; }
+          echo "dart lines:"; wc -l < /tmp/main.dart
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -17,7 +33,9 @@ jobs:
         run: |
           flutter create --org com.rcdesign --project-name rc_design_suite --platforms=android app
           sed -i 's/android:label="[^"]*"/android:label="RC Design Suite"/' app/android/app/src/main/AndroidManifest.xml
-          grep android:label app/android/app/src/main/AndroidManifest.xml
+      - name: apply code
+        if: github.event_name == 'issues'
+        run: cp /tmp/main.dart app/lib/main.dart
       - name: build
         working-directory: app
         run: flutter build apk --debug
