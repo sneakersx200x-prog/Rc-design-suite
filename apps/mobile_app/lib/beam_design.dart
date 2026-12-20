@@ -129,8 +129,13 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
       ? inp.shearOverrideKN
       : result.designShearAtFace(inp.columnWidthM);
   final asNeg = result.maxHogging.abs();
-  final asNegLeft = result.supportMoments.first;
-  final asNegRight = result.supportMoments.last;
+  // The top steel is sized for the hogging the card prints, which occurs at
+  // the interior supports. The first and last entries of supportMoments are
+  // the end supports, and those are pinned, so they carry no hogging at all:
+  // sizing the top steel from them is how this card came to print a design
+  // moment of 98.9 and size 315 mm2 against it.
+  final asNegLeft = asNeg;
+  final asNegRight = asNeg;
 
   // A stirrup spacing below this is not a design, it is a section that is too
   // small. 75 mm is engineering judgement, not a code value, and the screen
@@ -175,6 +180,12 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
           stirrupBar: bar,
         );
         final spacing = r.sSupport > 0 ? r.sSupport : r.sMax;
+        // When the concrete alone cannot carry the shear, the stirrups are
+        // doing structural work, and two T8 legs at 200 mm sit within one per
+        // cent of the requirement at this size of beam. A margin that thin is
+        // not a margin, so a section that needs stirrups is detailed with at
+        // least T10. It is a detailing rule of this app, not a code clause.
+        if (r.q > r.qcu && bar < 10) continue;
         if (r.muLimTop >= mu && spacing >= minBuildableSpacingMm) {
           return (true, r, depth, w, legs, bar);
         }
@@ -298,7 +309,10 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
   return BeamDesign(
     depthMm: bestDepth,
     asPosMm2: chosen.asPos,
-    asNegMm2: asNeg,
+    // The area, not the moment. This line once passed the moment through as
+    // the area, which is why the card printed a hogging requirement of 99 mm2
+    // beside a design moment of 98.9.
+    asNegMm2: chosen.asNegLeft > chosen.asNegRight ? chosen.asNegLeft : chosen.asNegRight,
     asMinMm2: chosen.asMin,
     muLimKNm: chosen.muLimTop,
     muKNm: mu,

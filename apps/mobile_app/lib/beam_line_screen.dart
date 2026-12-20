@@ -117,6 +117,8 @@ class BeamLineScreen extends StatelessWidget {
                   '(${d.asNegMm2.toStringAsFixed(0)} required)'
               : '${d.asNegMm2.toStringAsFixed(0)} mm2'),
           _line('As,min', '${d.asMinMm2.toStringAsFixed(0)} mm2'),
+          _line('Shear, depth', 'effective depth ${(d.depthMm - 25 - 8 - 8).toStringAsFixed(0)} mm '
+              '(section depth less 25 cover, 8 stirrup and half a T16)'),
           _line('Shear', '${d.shearKN.toStringAsFixed(0)} kN at the face of a '
               '${(d.columnWidthM * 1000).toStringAsFixed(0)} mm column  ·  ${d.shearLine}'),
           _line('Stirrups, design', d.stirrupLegs > 0
@@ -124,9 +126,14 @@ class BeamLineScreen extends StatelessWidget {
                   '${d.stirrupSpacingMm.toStringAsFixed(0)} mm centres, sized for the shear above'
               : 'not sized'),
           _line('Stirrups, minimum', d.stirrupMaxSpacingMm > 0
-              ? '${d.stirrupLegs.toStringAsFixed(0)} legs T${d.stirrupBarMm.toStringAsFixed(0)} at '
-                  '${d.stirrupMaxSpacingMm.toStringAsFixed(0)} mm centres is what the minimum shear '
-                  'reinforcement would allow. It is not the design and it is not what is provided'
+              ? (d.stirrupSpacingMm.round() == d.stirrupMaxSpacingMm.round()
+                  ? 'the minimum is ${d.stirrupLegs.toStringAsFixed(0)} legs '
+                      'T${d.stirrupBarMm.toStringAsFixed(0)} at '
+                      '${d.stirrupMaxSpacingMm.toStringAsFixed(0)} mm and the design is the same, '
+                      'so the minimum governs nothing here'
+                  : '${d.stirrupLegs.toStringAsFixed(0)} legs T${d.stirrupBarMm.toStringAsFixed(0)} at '
+                      '${d.stirrupMaxSpacingMm.toStringAsFixed(0)} mm centres is what the minimum shear '
+                      'reinforcement would allow, and the design above is closer')
               : 'not sized'),
           _line('Headroom', '${d.headroomM.toStringAsFixed(2)} m clear under the soffit'),
           _line('Depth set by', d.governing),
