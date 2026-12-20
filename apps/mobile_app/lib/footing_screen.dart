@@ -45,7 +45,7 @@ class _FootingScreenState extends State<FootingScreen> {
       title: 'Footings',
       subtitle: 'FOOTINGS / ISOLATED',
       stateWord: over ? 'FAIL' : 'REVIEW',
-      stateColor: over ? MColors.fail : MColors.review,
+      stateColor: over ? Sheet.p.fail : Sheet.p.review,
       tabs: const ['FOOTINGS', 'DETAIL'],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
@@ -60,14 +60,14 @@ class _FootingScreenState extends State<FootingScreen> {
       const SizedBox(height: 8),
       for (var i = 0; i < rows.length; i++) _footingRow(i, rows[i]),
       const SizedBox(height: 14),
-      const Text('The list opens on the footing with the highest utilisation of its bearing pressure against the allowable.',
-          style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, height: 1.4, color: Color(0xFF7E93AA))),
+      Text('The list opens on the footing with the highest utilisation of its bearing pressure against the allowable.',
+          style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, height: 1.4, color: Sheet.p.muted)),
     ];
   }
 
   Widget _footingRow(int i, FootingResult f) {
     final selected = i == _selected;
-    final tone = f.utilisation > 1.0 ? MColors.fail : MColors.review;
+    final tone = f.utilisation > 1.0 ? Sheet.p.fail : Sheet.p.review;
     return GestureDetector(
       onTap: () => setState(() {
         _selected = i;
@@ -78,26 +78,26 @@ class _FootingScreenState extends State<FootingScreen> {
         padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
-          color: Colors.white.withValues(alpha: selected ? 0.07 : 0.03),
+          color: Sheet.p.fill.withValues(alpha: selected ? 0.07 : 0.03),
           border: Border.all(
-              color: selected ? MColors.blue500.withValues(alpha: 0.55) : Colors.white.withValues(alpha: 0.08)),
+              color: selected ? MColors.blue500.withValues(alpha: 0.55) : Sheet.p.fill.withValues(alpha: 0.08)),
         ),
         child: Row(children: [
           SizedBox(
             width: 54,
             child: Text(f.code,
                 maxLines: 1,
-                style: const TextStyle(
-                    fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white)),
+                style: TextStyle(
+                    fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, fontWeight: FontWeight.w700, color: Sheet.p.ink)),
           ),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('${f.sizeBM.toStringAsFixed(2)} × ${f.sizeLM.toStringAsFixed(2)} m   ·   t ${f.thicknessMm.toStringAsFixed(0)} mm',
-                  style: const TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 10.5, color: Color(0xFFC7D4E4))),
+                  style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 10.5, color: Sheet.p.inkSoft)),
               const SizedBox(height: 2),
               Text('Pu ${f.puKN.toStringAsFixed(0)} kN   ·   q ${f.maxPressure.toStringAsFixed(0)} / ${f.netAllowable.toStringAsFixed(0)} kPa',
-                  style: const TextStyle(
-                      fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 8.5, letterSpacing: 0.5, color: Color(0xFF5F7590))),
+                  style: TextStyle(
+                      fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 8.5, letterSpacing: 0.5, color: Sheet.p.mutedDeep)),
             ]),
           ),
           Text(f.utilisation.toStringAsFixed(3),
@@ -149,8 +149,8 @@ class _FootingScreenState extends State<FootingScreen> {
         label: 'Utilisation',
         value: f.utilisation.toStringAsFixed(3),
         state: f.utilisation > 1.0 ? 'OVER 1.0' : 'UNDER 1.0',
-        stateColor: f.utilisation > 1.0 ? MColors.fail : MColors.review,
-        valueColor: f.utilisation > 1.0 ? MColors.fail : null,
+        stateColor: f.utilisation > 1.0 ? Sheet.p.fail : Sheet.p.review,
+        valueColor: f.utilisation > 1.0 ? Sheet.p.fail : null,
       ),
       const SizedBox(height: 16),
       const SectionLabel('THICKNESS AND STEEL', trailing: 'OWN ENGINE'),

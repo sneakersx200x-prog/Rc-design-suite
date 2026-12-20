@@ -56,8 +56,8 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
   Color get _tone {
     final v = _verdict.toUpperCase();
     if (v.startsWith('PASS')) return MColors.blue500;
-    if (v.startsWith('FAIL')) return MColors.fail;
-    return MColors.review;
+    if (v.startsWith('FAIL')) return Sheet.p.fail;
+    return Sheet.p.review;
   }
 
   @override
@@ -93,10 +93,10 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
           'C37', 'C38', 'C39', 'C40', 'C41', 'C42', 'C43', 'C44', 'C45',
         ]),
         const SizedBox(height: 4),
-        const Text(
+        Text(
           'The app has no combined-footing calculation of its own. Every number on this screen is a value his file stored, '
           'shown with the cell it came from, and nothing here was worked out by the app.',
-          style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 10, height: 1.45, color: Color(0xFF7E93AA)),
+          style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 10, height: 1.45, color: Sheet.p.muted),
         ),
       ],
     );
@@ -160,12 +160,12 @@ class _Clause extends StatelessWidget {
         textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
         child: Text(shown,
             textAlign: rtl ? TextAlign.right : TextAlign.left,
-            style: const TextStyle(
+            style: TextStyle(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: ['Roboto', 'Noto Sans'],
                 fontSize: 11,
                 height: 1.5,
-                color: Color(0xFFC7D4E4))),
+                color: Sheet.p.inkSoft)),
       ),
     );
   }
@@ -215,8 +215,8 @@ class _VerdictCard extends StatelessWidget {
           for (final line in verdictLines(label)) _Clause(line),
         ],
         const SizedBox(height: 6),
-        const Text('C4 his status, B5 his verdict line, exactly as his sheet writes them',
-            style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9, color: Color(0xFF5F7590))),
+        Text('C4 his status, B5 his verdict line, exactly as his sheet writes them',
+            style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9, color: Sheet.p.mutedDeep)),
       ]),
     );
   }

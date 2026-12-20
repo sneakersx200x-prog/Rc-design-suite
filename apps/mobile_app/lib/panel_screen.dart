@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'design/tokens.dart';
+
 import 'slab_engine.dart';
 import 'app_state.dart';
 import 'port_notice.dart';
@@ -120,10 +122,10 @@ class _PanelScreenState extends State<PanelScreen> {
                   controller: _spans[k],
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   textDirection: TextDirection.ltr,
-                  style: const TextStyle(color: Colors.white, fontSize: 14),
+                  style: TextStyle(color: Sheet.p.ink, fontSize: 14),
                   decoration: InputDecoration(
                     labelText: 'البحر L [m]',
-                    labelStyle: const TextStyle(color: Color(0xFF9FB3C8), fontSize: 12),
+                    labelStyle: TextStyle(color: Sheet.p.muted, fontSize: 12),
                     filled: true,
                     fillColor: const Color(0xFF0E1A24),
                     isDense: true,
@@ -188,7 +190,7 @@ class _PanelScreenState extends State<PanelScreen> {
             SizedBox(
               width: 62,
               child: Text(k,
-                  style: const TextStyle(color: Color(0xFF9FB3C8), fontSize: 12)),
+                  style: TextStyle(color: Sheet.p.muted, fontSize: 12)),
             ),
             Expanded(
               child: Column(
@@ -196,7 +198,7 @@ class _PanelScreenState extends State<PanelScreen> {
                 children: [
                   Text(v,
                       style: TextStyle(
-                          color: color ?? Colors.white,
+                          color: color ?? Sheet.p.ink,
                           fontSize: 13,
                           fontWeight: FontWeight.w600)),
                   Text(note,

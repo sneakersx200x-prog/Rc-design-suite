@@ -232,7 +232,7 @@ class _PlanScreenState extends State<PlanScreen> {
             'anything else in this model: in the structure a beam spans to the next column, and the beam engine '
             'does not redistribute that load yet. It is listed here rather than added to a neighbour, because a '
             'redistributed number would be an assumption.',
-            style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], height: 1.45, color: MColors.fail),
+            style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], height: 1.45, color: Sheet.p.fail),
           ),
         ],
         const SizedBox(height: 16),
@@ -243,7 +243,7 @@ class _PlanScreenState extends State<PlanScreen> {
         _SpanRow(label: 'Y spans', controllers: _y, onAdd: () => _add(_y, 6), onChanged: () => setState(() {})),
         if (_error != null) ...[
           const SizedBox(height: 8),
-          Text(_error!, style: const TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, color: MColors.fail)),
+          Text(_error!, style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, color: Sheet.p.fail)),
         ],
         const SizedBox(height: 8),
         Row(children: [
@@ -280,8 +280,8 @@ class _PlanScreenState extends State<PlanScreen> {
           height: 260,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
-            color: Colors.white.withValues(alpha: 0.03),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+            color: Sheet.p.fill.withValues(alpha: 0.03),
+            border: Border.all(color: Sheet.p.fill.withValues(alpha: 0.10)),
           ),
           padding: const EdgeInsets.all(14),
           child: CustomPaint(painter: _PlanPainter(m), child: const SizedBox.expand()),
@@ -346,10 +346,10 @@ InputDecoration _fieldDecoration() => InputDecoration(
       isDense: true,
       contentPadding: const EdgeInsets.symmetric(vertical: 8),
       filled: true,
-      fillColor: Colors.white.withValues(alpha: 0.05),
+      fillColor: Sheet.p.fill.withValues(alpha: 0.05),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(8),
-        borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.12)),
+        borderSide: BorderSide(color: Sheet.p.fill.withValues(alpha: 0.12)),
       ),
     );
 
@@ -380,10 +380,10 @@ class _SpanRow extends StatelessWidget {
               isDense: true,
               contentPadding: const EdgeInsets.symmetric(vertical: 8),
               filled: true,
-              fillColor: Colors.white.withValues(alpha: 0.05),
+              fillColor: Sheet.p.fill.withValues(alpha: 0.05),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
-                borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.12)),
+                borderSide: BorderSide(color: Sheet.p.fill.withValues(alpha: 0.12)),
               ),
             ),
           ),
@@ -392,7 +392,7 @@ class _SpanRow extends StatelessWidget {
       ],
       IconButton(
         onPressed: onAdd,
-        icon: const Icon(Icons.add, size: 16, color: Color(0xFF9FB3C8)),
+        icon: Icon(Icons.add, size: 16, color: Sheet.p.muted),
         padding: EdgeInsets.zero,
         constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
       ),
@@ -418,7 +418,7 @@ class _ColumnRow extends StatelessWidget {
           SizedBox(
             width: 44,
             child: Text(c.id,
-                style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 14, color: Colors.white)),
+                style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 14, color: Sheet.p.ink)),
           ),
           Expanded(
             child: Text('${c.kind}  ·  ${c.tributaryM2.toStringAsFixed(2)} m²',
@@ -447,7 +447,7 @@ class _ColumnRow extends StatelessWidget {
                   ? 'his schedule says ${his.toStringAsFixed(2)} m² for ${c.id}'
                   : 'his schedule says the same: ${his.toStringAsFixed(2)} m²',
           style: MTypeSheet.meta.copyWith(
-              fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], color: differs ? MColors.review : const Color(0xFF5F7590)),
+              fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], color: differs ? Sheet.p.review : Sheet.p.mutedDeep),
         ),
       ]),
     );
@@ -472,7 +472,7 @@ class _PlanPainter extends CustomPainter {
       ..color = const Color(0xFF2F82FF).withValues(alpha: 0.55)
       ..strokeWidth = 1;
     final slab = Paint()
-      ..color = Colors.white.withValues(alpha: 0.05)
+      ..color = Sheet.p.fill.withValues(alpha: 0.05)
       ..style = PaintingStyle.fill;
 
     // The panels between grid lines.
@@ -489,7 +489,7 @@ class _PlanPainter extends CustomPainter {
       canvas.drawLine(at(0, y), at(w, y), line);
     }
 
-    final node = Paint()..color = Colors.white;
+    final node = Paint()..color = Sheet.p.ink;
     final ring = Paint()
       ..color = const Color(0xFF06121F)
       ..style = PaintingStyle.stroke

@@ -65,10 +65,10 @@ class _SlabPanelListState extends State<SlabPanelList> {
                 isDense: true,
                 contentPadding: const EdgeInsets.symmetric(vertical: 8),
                 filled: true,
-                fillColor: Colors.white.withValues(alpha: 0.05),
+                fillColor: Sheet.p.fill.withValues(alpha: 0.05),
                 border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
-                    borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.12))),
+                    borderSide: BorderSide(color: Sheet.p.fill.withValues(alpha: 0.12))),
               ),
             ),
           ),
@@ -89,15 +89,15 @@ class _SlabPanelListState extends State<SlabPanelList> {
             margin: const EdgeInsets.only(bottom: 10),
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: MColors.review.withValues(alpha: 0.10),
+              color: Sheet.p.review.withValues(alpha: 0.10),
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: MColors.review.withValues(alpha: 0.45)),
+              border: Border.all(color: Sheet.p.review.withValues(alpha: 0.45)),
             ),
             child: Text(
               'All ${panels.length} panels are two-way: every bay is 5.0 by 6.0 m, so L/S is 1.20. The '
               'engine transcribed from his sheet is one-way solid, so none of these is designed here and '
               'none is given a number. The two-way branch is the next piece of this screen.',
-              style: const TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, height: 1.45, color: Color(0xFFE8EFF8)),
+              style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, height: 1.45, color: Sheet.p.ink),
             ),
           ),
         SectionLabel('PANELS', trailing: 'tap one for its checks'),
@@ -163,14 +163,14 @@ class _SlabPanelListState extends State<SlabPanelList> {
                     'transcribed from his sheet covers one-way solid only',
             style: MTypeSheet.meta.copyWith(
                 fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
-                color: r.applicable ? const Color(0xFF7E93AA) : MColors.review),
+                color: r.applicable ? Sheet.p.muted : Sheet.p.review),
           ),
           if (open) ...[
             const SizedBox(height: 8),
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.04),
+                color: Sheet.p.fill.withValues(alpha: 0.04),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -199,10 +199,10 @@ class _SlabPanelListState extends State<SlabPanelList> {
         child: Row(children: [
           SizedBox(
               width: 150,
-              child: Text(k, style: const TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, color: Color(0xFF7E93AA)))),
+              child: Text(k, style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, color: Sheet.p.muted))),
           Expanded(
               child: Text(v,
-                  style: const TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, color: Color(0xFFE8EFF8)))),
+                  style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, color: Sheet.p.ink))),
         ]),
       );
 }

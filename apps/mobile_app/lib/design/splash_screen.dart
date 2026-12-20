@@ -39,12 +39,12 @@ class SplashScreen extends StatelessWidget {
                     style: TextStyle(
                         fontSize: 34, fontWeight: FontWeight.w700, color: Colors.white, height: 1.1)),
                 const SizedBox(height: MSpace.sm),
-                const Text('Structural design from the workbook',
+                Text('Structural design from the workbook',
                     textAlign: TextAlign.center, style: MTypeOnNavy.body),
                 const Spacer(flex: 3),
                 MPrimaryButton(label: 'Get started', icon: Icons.arrow_forward, onPressed: onStart),
                 const SizedBox(height: MSpace.lg),
-                Row(mainAxisAlignment: MainAxisAlignment.center, children: const [
+                Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                   Icon(Icons.offline_bolt_outlined, size: 16, color: Color(0xFF8CA0B8)),
                   SizedBox(width: 6),
                   Flexible(

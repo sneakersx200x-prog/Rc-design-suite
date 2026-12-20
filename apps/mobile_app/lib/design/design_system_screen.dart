@@ -18,10 +18,10 @@ class DesignSystemScreen extends StatelessWidget {
         foregroundColor: Colors.white,
         title: const Text('Design system', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
       ),
-      body: ListView(padding: const EdgeInsets.all(MSpace.lg), children: [
+      body: ListView(padding: EdgeInsets.all(MSpace.lg), children: [
         _section('Colour'),
-        const SizedBox(height: MSpace.md),
-        Wrap(spacing: MSpace.sm, runSpacing: MSpace.sm, children: const [
+        SizedBox(height: MSpace.md),
+        Wrap(spacing: MSpace.sm, runSpacing: MSpace.sm, children: [
           _Swatch('navy950', MColors.navy950, '0x06121F'),
           _Swatch('navy900', MColors.navy900, '0x0A1E33'),
           _Swatch('navy800', MColors.navy800, '0x12304E'),
@@ -30,9 +30,9 @@ class DesignSystemScreen extends StatelessWidget {
           _Swatch('card', MColors.card, '0xFFFFFF'),
           _Swatch('ink', MColors.ink, '0x0C1A2A'),
           _Swatch('muted', MColors.muted, '0x6B7C90'),
-          _Swatch('review', MColors.review, '0xC77700'),
-          _Swatch('fail', MColors.fail, '0xC0392B'),
-          _Swatch('pass', MColors.pass, '0x17794B'),
+          _Swatch('review', Sheet.p.review, '0xC77700'),
+          _Swatch('fail', Sheet.p.fail, '0xC0392B'),
+          _Swatch('pass', Sheet.p.pass, '0x17794B'),
         ]),
         const SizedBox(height: MSpace.xl),
         _section('Type'),

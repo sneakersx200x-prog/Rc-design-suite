@@ -39,17 +39,17 @@ class SheetScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: MColors.navy950,
+      backgroundColor: Sheet.p.ground,
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFF07172A), Color(0xFF0A1E33), Color(0xFF06121F)],
+            colors: [Sheet.p.groundTop, Sheet.p.ground, Sheet.p.groundBottom],
           ),
         ),
         child: Stack(children: [
-          const Positioned.fill(child: CustomPaint(painter: SheetGrid())),
+          Positioned.fill(child: CustomPaint(painter: SheetGrid(color: Sheet.p.grid))),
           SafeArea(
             child: Column(children: [
               SheetTopBar(title: title, subtitle: subtitle, stateWord: stateWord, stateColor: stateColor, actions: actions),
@@ -88,7 +88,7 @@ class SheetTopBar extends StatelessWidget {
       child: Row(children: [
         IconButton(
           onPressed: () => Navigator.of(context).maybePop(),
-          icon: const Icon(Icons.arrow_back_ios_new, size: 16, color: Color(0xFF9FB3C8)),
+          icon: Icon(Icons.arrow_back_ios_new, size: 16, color: Sheet.p.muted),
           padding: EdgeInsets.zero,
           constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
         ),
@@ -153,7 +153,7 @@ class SheetTabs extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: Colors.white.withValues(alpha: 0.09))),
+        border: Border(bottom: BorderSide(color: Sheet.p.fill.withValues(alpha: 0.09))),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 10),
       child: Row(children: [
@@ -177,7 +177,7 @@ class SheetTabs extends StatelessWidget {
                       fontSize: 10,
                       letterSpacing: 1.4,
                       fontWeight: FontWeight.w700,
-                      color: index == i ? Colors.white : const Color(0xFF7E93AA)),
+                      color: index == i ? Sheet.p.ink : Sheet.p.muted),
                   child: Text(tabs[i],
                       textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis),
                 ),
@@ -206,7 +206,7 @@ class SectionLabel extends StatelessWidget {
           style: MTypeSheet.section.copyWith(
               fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'])),
       const SizedBox(width: 10),
-      Expanded(child: Container(height: 1, color: Colors.white.withValues(alpha: 0.10))),
+      Expanded(child: Container(height: 1, color: Sheet.p.hairline)),
       if (trailing != null) ...[
         const SizedBox(width: 10),
         Flexible(
@@ -217,7 +217,7 @@ class SectionLabel extends StatelessWidget {
               style: MTypeSheet.meta.copyWith(
                   fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                   letterSpacing: 1.1,
-                  color: ours ? MColors.blue500 : const Color(0xFF5F7590))),
+                  color: ours ? MColors.blue500 : Sheet.p.mutedDeep)),
         ),
       ],
     ]);
@@ -246,20 +246,20 @@ class SheetField extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(13, 9, 12, 9),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
-          color: Colors.white.withValues(alpha: 0.035),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.09)),
+          color: Sheet.p.fill.withValues(alpha: 0.035),
+          border: Border.all(color: Sheet.p.fill.withValues(alpha: 0.09)),
         ),
         child: Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(label,
-                  style: const TextStyle(
-                      fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFFC7D4E4))),
+                  style: TextStyle(
+                      fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, fontWeight: FontWeight.w600, color: Sheet.p.inkSoft)),
               if (source != null) ...[
                 const SizedBox(height: 2),
                 Text(source!,
-                    style: const TextStyle(
-                        fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 8.5, letterSpacing: 1.0, color: Color(0xFF5F7590))),
+                    style: TextStyle(
+                        fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 8.5, letterSpacing: 1.0, color: Sheet.p.mutedDeep)),
               ],
             ]),
           ),
@@ -270,13 +270,13 @@ class SheetField extends StatelessWidget {
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               textAlign: TextAlign.right,
               textDirection: TextDirection.ltr,
-              style: const TextStyle(
-                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white),
+              style: TextStyle(
+                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 16, fontWeight: FontWeight.w700, color: Sheet.p.ink),
               decoration: InputDecoration(
                 isDense: true,
                 contentPadding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
                 suffixText: unit,
-                suffixStyle: const TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, color: Color(0xFF7E93AA)),
+                suffixStyle: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, color: Sheet.p.muted),
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
                 focusedBorder: const UnderlineInputBorder(
@@ -311,7 +311,7 @@ class SheetValue extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tone = valueColor ?? stateColor ?? Colors.white;
+    final tone = valueColor ?? stateColor ?? Sheet.p.ink;
     final missing = value.isEmpty || value == '\u2014';
     // A value row is space, not a box: the hairline between rows was doing no
     // work that the gap does not do better. The number is set in tabular
@@ -327,14 +327,14 @@ class SheetValue extends StatelessWidget {
               child: Text(label,
                   style: MTypeSheet.item.copyWith(
                       fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
-                      color: missing ? const Color(0xFF7E93AA) : const Color(0xFFE4EDF6))),
+                      color: missing ? Sheet.p.muted : Sheet.p.ink)),
             ),
             const SizedBox(width: 12),
             Text(missing ? 'not read' : value,
                 textAlign: TextAlign.right,
                 style: MTypeSheet.value.copyWith(
                     fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
-                    color: missing ? const Color(0xFF7E93AA) : tone)),
+                    color: missing ? Sheet.p.muted : tone)),
             SizedBox(
               width: 44,
               child: Padding(
@@ -386,17 +386,17 @@ class SheetFixed extends StatelessWidget {
       child: Row(children: [
         Expanded(
           child: Text(label,
-              style: const TextStyle(
-                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF9FB3C8))),
+              style: TextStyle(
+                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, fontWeight: FontWeight.w600, color: Sheet.p.muted)),
         ),
         Text(value,
-            style: const TextStyle(
-                fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11.5, fontWeight: FontWeight.w700, color: Color(0xFFC7D4E4))),
+            style: TextStyle(
+                fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11.5, fontWeight: FontWeight.w700, color: Sheet.p.inkSoft)),
         if (source != null && source!.isNotEmpty) ...[
           const SizedBox(width: 8),
           Text(source!,
-              style: const TextStyle(
-                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 8.5, letterSpacing: 0.8, color: Color(0xFF5F7590))),
+              style: TextStyle(
+                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 8.5, letterSpacing: 0.8, color: Sheet.p.mutedDeep)),
         ],
       ]),
     );
@@ -411,9 +411,9 @@ class NoticeStrip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(13),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.04),
+        color: Sheet.p.fill.withValues(alpha: 0.04),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.09)),
+        border: Border.all(color: Sheet.p.fill.withValues(alpha: 0.09)),
       ),
       child: Row(children: [
         const Icon(Icons.info_outline, size: 15, color: Color(0xFFC77700)),
@@ -425,7 +425,7 @@ class NoticeStrip extends StatelessWidget {
                   fontSize: 10,
                   letterSpacing: 0.8,
                   height: 1.4,
-                  color: Color(0xFFC7D4E4))),
+                  color: Sheet.p.inkSoft)),
         ),
       ]),
     );
@@ -440,7 +440,7 @@ BoxDecoration sheetCard() => BoxDecoration(
         end: Alignment.bottomRight,
         colors: [Color(0x14FFFFFF), Color(0x04FFFFFF)],
       ),
-      border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+      border: Border.all(color: Sheet.p.fill.withValues(alpha: 0.10)),
     );
 
 /// Engine labels in this app are written "Arabic | English"; the screen shows

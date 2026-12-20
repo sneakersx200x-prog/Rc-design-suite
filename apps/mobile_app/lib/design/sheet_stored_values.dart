@@ -7,6 +7,8 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import 'tokens.dart';
+
 import '../eval/evaluator.dart';
 import '../eval/graph.dart';
 import '../eval/value.dart';
@@ -227,10 +229,10 @@ class _SheetStoredValuesState extends State<SheetStoredValues> {
       if (_error != null)
         Text(_error!, style: const TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, color: Color(0xFFFFB4AB)))
       else if (values == null)
-        const Padding(
+        Padding(
           padding: EdgeInsets.symmetric(vertical: 10),
           child: Text('Reading your file...',
-              style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, color: Color(0xFF9FB3C8))),
+              style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, color: Sheet.p.muted)),
         )
       else
         for (final e in values.entries)
@@ -242,12 +244,12 @@ class _SheetStoredValuesState extends State<SheetStoredValues> {
                   padding: const EdgeInsets.only(bottom: 10),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(widget.labels[e.key] ?? _labels[e.key] ?? widget.labels[e.key.replaceAll(RegExp(r'[0-9]'), '')] ?? e.key,
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                             fontSize: 10,
                             letterSpacing: 1.1,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF7E93AA))),
+                            color: Sheet.p.muted)),
                     const SizedBox(height: 4),
                     Text(e.value.isEmpty ? 'not stored' : e.value,
                         style: TextStyle(
@@ -255,14 +257,14 @@ class _SheetStoredValuesState extends State<SheetStoredValues> {
                             fontFamilyFallback: const ['Roboto', 'Noto Sans'],
                             fontSize: 12,
                             height: 1.5,
-                            color: e.value.isEmpty ? const Color(0xFF7E93AA) : Colors.white)),
+                            color: e.value.isEmpty ? Sheet.p.muted : Sheet.p.ink)),
                     if (_calculated[e.key] != null) ...[
                       const SizedBox(height: 6),
                       _CalcLine(_calculated[e.key]!),
                     ],
                     const SizedBox(height: 3),
                     Text(e.key,
-                        style: const TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9, color: Color(0xFF5F7590))),
+                        style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9, color: Sheet.p.mutedDeep)),
                   ]),
                 )
               : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -271,7 +273,7 @@ class _SheetStoredValuesState extends State<SheetStoredValues> {
                     value: e.value.isEmpty ? 'not stored' : e.value,
                     unit: _units[e.key] ?? '',
                     source: e.key,
-                    valueColor: e.value.isEmpty ? const Color(0xFF7E93AA) : null,
+                    valueColor: e.value.isEmpty ? Sheet.p.muted : null,
                   ),
                   if (_calculated[e.key] != null)
                     Padding(
@@ -289,7 +291,7 @@ class _SheetStoredValuesState extends State<SheetStoredValues> {
                     'Where a second value is shown, the file stores the first and the same cell\'s own formula produces the second; '
                     'the file\'s saved values may be older than its formulas.',
             style: TextStyle(
-                fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 10, height: 1.45, color: Colors.white.withValues(alpha: 0.42)),
+                fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 10, height: 1.45, color: Sheet.p.fill.withValues(alpha: 0.42)),
           ),
         ),
     ]);
@@ -316,12 +318,12 @@ class _CalcLine extends StatelessWidget {
       const SizedBox(width: 8),
       Expanded(
         child: Text(value,
-            style: const TextStyle(
+            style: TextStyle(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: ['Roboto', 'Noto Sans'],
                 fontSize: 11,
                 height: 1.4,
-                color: Color(0xFFC7D4E4))),
+                color: Sheet.p.inkSoft)),
       ),
     ]);
   }

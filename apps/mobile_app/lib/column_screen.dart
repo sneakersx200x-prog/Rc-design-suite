@@ -99,7 +99,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
 
   /// Utilisation is a ratio the engine compares against 1. Above 1 is a
   /// failure of that check, and the screen says so in red.
-  Color get _wordColor => _worstUtil > 1.0 ? MColors.fail : MColors.review;
+  Color get _wordColor => _worstUtil > 1.0 ? Sheet.p.fail : Sheet.p.review;
 
   @override
   Widget build(BuildContext context) {
@@ -123,14 +123,14 @@ class _ColumnScreenState extends State<ColumnScreen> {
       for (var i = 0; i < groups.length; i++) _groupRow(i, groups[i]),
       const SizedBox(height: 14),
       Text(tr('The list opens on the governing row: the group with the higher of its two utilisations.'),
-          style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, height: 1.4, color: Color(0xFF7E93AA))),
+          style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, height: 1.4, color: Sheet.p.muted)),
     ];
   }
 
   Widget _groupRow(int i, ColumnGroupResult g) {
     final selected = i == _selected;
     final u = g.axialUtil > g.bendingUtil ? g.axialUtil : g.bendingUtil;
-    final tone = u > 1.0 ? MColors.fail : MColors.review;
+    final tone = u > 1.0 ? Sheet.p.fail : Sheet.p.review;
     return GestureDetector(
       onTap: () => setState(() {
         _selected = i;
@@ -141,17 +141,17 @@ class _ColumnScreenState extends State<ColumnScreen> {
         padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
-          color: Colors.white.withValues(alpha: selected ? 0.07 : 0.03),
+          color: Sheet.p.fill.withValues(alpha: selected ? 0.07 : 0.03),
           border: Border.all(
-              color: selected ? MColors.blue500.withValues(alpha: 0.55) : Colors.white.withValues(alpha: 0.08)),
+              color: selected ? MColors.blue500.withValues(alpha: 0.55) : Sheet.p.fill.withValues(alpha: 0.08)),
         ),
         child: Row(children: [
           SizedBox(
             width: 54,
             child: Text(g.code,
                 maxLines: 1,
-                style: const TextStyle(
-                    fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white)),
+                style: TextStyle(
+                    fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, fontWeight: FontWeight.w700, color: Sheet.p.ink)),
           ),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -161,11 +161,11 @@ class _ColumnScreenState extends State<ColumnScreen> {
                 trf('{0} bars', ['${g.barCount}']),
                 sym('${g.steelPct.toStringAsFixed(2)} %'),
               ]),
-                  style: const TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 10.5, color: Color(0xFFC7D4E4))),
+                  style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 10.5, color: Sheet.p.inkSoft)),
               const SizedBox(height: 2),
               Text(trf('group {0}   ·   {1} m', ['${g.group}', g.groupHeightM.toStringAsFixed(2)]),
-                  style: const TextStyle(
-                      fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 8.5, letterSpacing: 0.8, color: Color(0xFF5F7590))),
+                  style: TextStyle(
+                      fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 8.5, letterSpacing: 0.8, color: Sheet.p.mutedDeep)),
             ]),
           ),
           Text(u.toStringAsFixed(3),
@@ -224,8 +224,8 @@ class _ColumnScreenState extends State<ColumnScreen> {
                 _ref!.my.toStringAsFixed(1),
                 _row.myKNm.toStringAsFixed(1),
               ]),
-              style: const TextStyle(
-                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 10, height: 1.4, color: Color(0xFFC7D4E4))),
+              style: TextStyle(
+                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 10, height: 1.4, color: Sheet.p.inkSoft)),
         ),
         const SizedBox(height: 6),
         Text(
@@ -236,7 +236,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
             'all, so this interior column\'s design moment is its minimum-eccentricity floor. This card '
             'takes the joint moment the plane frame shares with the column. Two methods, not two frames '
             'disagreeing.'),
-            style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, height: 1.4, color: Color(0xFF5F7590))),
+            style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, height: 1.4, color: Sheet.p.mutedDeep)),
         const SizedBox(height: 24),
       ],
       SectionLabel(tr('WHAT IT DECIDED'), trailing: 'OWN ENGINE'),
@@ -246,15 +246,15 @@ class _ColumnScreenState extends State<ColumnScreen> {
         label: tr('Axial utilisation  Pd / P cap'),
         value: g.axialUtil.toStringAsFixed(3),
         state: tr(g.axialUtil > 1.0 ? 'OVER 1.0' : 'UNDER 1.0'),
-        stateColor: g.axialUtil > 1.0 ? MColors.fail : MColors.review,
-        valueColor: g.axialUtil > 1.0 ? MColors.fail : null,
+        stateColor: g.axialUtil > 1.0 ? Sheet.p.fail : Sheet.p.review,
+        valueColor: g.axialUtil > 1.0 ? Sheet.p.fail : null,
       ),
       SheetValue(
         label: tr('Bending utilisation  max of the two axes'),
         value: g.bendingUtil.toStringAsFixed(3),
         state: tr(g.bendingUtil > 1.0 ? 'OVER 1.0' : 'UNDER 1.0'),
-        stateColor: g.bendingUtil > 1.0 ? MColors.fail : MColors.review,
-        valueColor: g.bendingUtil > 1.0 ? MColors.fail : null,
+        stateColor: g.bendingUtil > 1.0 ? Sheet.p.fail : Sheet.p.review,
+        valueColor: g.bendingUtil > 1.0 ? Sheet.p.fail : null,
       ),
       SheetValue(label: tr('Steel provided  As'), value: g.asProvidedMm2.toStringAsFixed(0), unit: 'mm²'),
       SheetValue(label: tr('Steel minimum  As,min'), value: g.asMinMm2.toStringAsFixed(0), unit: 'mm²'),
@@ -277,14 +277,14 @@ class _ColumnScreenState extends State<ColumnScreen> {
               tr('Section raised to the group above: this group sized smaller on its own load and was lifted '
                   'to the size of the group above it, because a column is not detailed smaller than the one '
                   'over it.'),
-              style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 10, height: 1.4, color: Color(0xFF7E93AA))),
+              style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 10, height: 1.4, color: Sheet.p.muted)),
         ),
       Text(
           tr('Axial is the magnified load Pd over the axial capacity, which is the ratio his sheet prints; '
           'Pd carries the slenderness amplification, so Pu over the capacity would read lower and wrong. '
           'Bending is the larger of Mx over Mcap x and My over Mcap y, not a biaxial interaction surface, '
           'and it is not presented as one.'),
-          style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, height: 1.4, color: Color(0xFF5F7590))),
+          style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, height: 1.4, color: Sheet.p.mutedDeep)),
       const SizedBox(height: 10),
       SheetValue(label: tr('Stirrup spacing, middle'), value: g.stirrupMidMm.toStringAsFixed(0), unit: 'mm'),
       SheetValue(label: tr('Stirrup spacing, ends'), value: g.stirrupEndMm.toStringAsFixed(0), unit: 'mm'),
@@ -314,7 +314,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
             tr('Pu is the beam line\'s own support reaction at this column, the largest any load pattern '
             'puts there, times the beam\'s reaction correction factor. The joint moments below come from '
             'the plane frame, which is what says how the joint shares.'),
-            style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, height: 1.4, color: Color(0xFF5F7590))),
+            style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, height: 1.4, color: Sheet.p.mutedDeep)),
       ),
       SheetValue(label: tr('Joint moment  Mx'), value: g.mxKNm.toStringAsFixed(2), unit: 'kN·m'),
       SheetValue(label: tr('Joint moment  My'), value: g.myKNm.toStringAsFixed(2), unit: 'kN·m'),
@@ -326,7 +326,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
             tr('The design moment is the larger of the minimum-eccentricity floor, max(max(0.05 b, 20) x Pd / '
             '1000), and the joint moment plus the second-order term. The steel and the capacity checks use it, '
             'not the joint moment above.'),
-            style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, height: 1.4, color: Color(0xFF5F7590))),
+            style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, height: 1.4, color: Sheet.p.mutedDeep)),
       ),
       _biaxialCrossCheck(g),
       SheetValue(label: tr('Slenderness  lambda'), value: g.lambda.toStringAsFixed(2)),
@@ -363,12 +363,12 @@ class _ColumnScreenState extends State<ColumnScreen> {
         suffix: 'kN',
         onChanged: (v) => _set(g.code, 'pu', v),
       ),
-      const Padding(
+      Padding(
         padding: EdgeInsets.only(top: 2, bottom: 4),
         child: Text(
             'Leave a field as it is and the engine\'s own value stands. Type one and it replaces the '
             'engine\'s for this row: the capacities, the steel and the utilisation are recomputed on yours.',
-            style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, height: 1.4, color: Color(0xFF5F7590))),
+            style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, height: 1.4, color: Sheet.p.mutedDeep)),
       ),
     ]);
   }
@@ -398,38 +398,38 @@ class _ColumnScreenState extends State<ColumnScreen> {
     final dy = g.mCapYKNm > 0 ? 100 * (r.mCapYKNm / g.mCapYKNm - 1) : 0.0;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       const SizedBox(height: 8),
-      const Text('STRAIN-COMPATIBILITY CROSS-CHECK  NOT VERIFIED',
+      Text('STRAIN-COMPATIBILITY CROSS-CHECK  NOT VERIFIED',
           style: TextStyle(
               fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
               fontSize: 9,
               letterSpacing: 1.1,
               fontWeight: FontWeight.w700,
-              color: Color(0xFF7E93AA))),
+              color: Sheet.p.muted)),
       const SizedBox(height: 2),
       SheetValue(
           label: 'M cap sc x',
           value: r.mCapXKNm.toStringAsFixed(1),
           unit: 'kN·m',
           state: r.valid ? '${dx >= 0 ? '+' : ''}${dx.toStringAsFixed(1)}% vs the design path' : 'OUT OF RANGE',
-          stateColor: MColors.review),
+          stateColor: Sheet.p.review),
       SheetValue(
           label: 'M cap sc y',
           value: r.mCapYKNm.toStringAsFixed(1),
           unit: 'kN·m',
           state: r.valid ? '${dy >= 0 ? '+' : ''}${dy.toStringAsFixed(1)}% vs the design path' : 'OUT OF RANGE',
-          stateColor: MColors.review),
+          stateColor: Sheet.p.review),
       SheetValue(
           label: 'Utilisation sc',
           value: utilSc.toStringAsFixed(3),
           state: 'CROSS-CHECK ONLY',
-          stateColor: MColors.review),
+          stateColor: Sheet.p.review),
       Padding(
         padding: const EdgeInsets.only(top: 2, bottom: 4),
         child: Text(
             '${r.note}. The governing check above does not move on this number: his sheet labels '
             'the cross-check NOT VERIFIED, and so does this card.',
-            style: const TextStyle(
-                fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, height: 1.4, color: Color(0xFF5F7590))),
+            style: TextStyle(
+                fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, height: 1.4, color: Sheet.p.mutedDeep)),
       ),
     ]);
   }
@@ -445,11 +445,11 @@ class _ColumnScreenState extends State<ColumnScreen> {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text('Fire, ${covers.fireHours.toStringAsFixed(0)} h', style: TextStyle(
           fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 10, letterSpacing: 1.4, fontWeight: FontWeight.w700,
-          color: short ? MColors.review : const Color(0xFF7E93AA))),
+          color: short ? Sheet.p.review : Sheet.p.muted)),
       const SizedBox(height: 3),
       Text(covers.verdictLine(f),
           style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 10.5, height: 1.4,
-              color: short ? MColors.review : const Color(0xFFC7D4E4))),
+              color: short ? Sheet.p.review : Sheet.p.inkSoft)),
       const SizedBox(height: 2),
       Text(
           dimOk
@@ -460,25 +460,25 @@ class _ColumnScreenState extends State<ColumnScreen> {
                   '${covers.columnMinimumLeastDimensionMm.toStringAsFixed(0)} mm the table asks for with '
                   '${covers.aggregate.label} aggregate',
           style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 10.5, height: 1.4,
-              color: dimOk ? const Color(0xFFC7D4E4) : MColors.fail)),
+              color: dimOk ? Sheet.p.inkSoft : Sheet.p.fail)),
       const SizedBox(height: 2),
       // Durability is a second requirement, not a second opinion: the cover has
       // to meet the greater of the fire value and the durability value.
       Text(covers.durabilityLine(f),
           style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 10.5, height: 1.4,
               color: f.durabilitySet && !f.durabilityGoverns
-                  ? const Color(0xFFC7D4E4)
-                  : MColors.review)),
+                  ? Sheet.p.inkSoft
+                  : Sheet.p.review)),
       if (covers.meshRuleLine(f) != null) ...[
         const SizedBox(height: 2),
         Text(covers.meshRuleLine(f)!,
-            style: const TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 10.5, height: 1.4,
-                color: MColors.review)),
+            style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 10.5, height: 1.4,
+                color: Sheet.p.review)),
       ],
       const SizedBox(height: 2),
       Text(covers.coverMeasurementPoint,
-          style: const TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, height: 1.4,
-              color: Color(0xFF5F7590))),
+          style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, height: 1.4,
+              color: Sheet.p.mutedDeep)),
     ]);
   }
 
@@ -497,7 +497,7 @@ class _Hero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final over = util > 1.0;
-    final tone = over ? MColors.fail : MColors.review;
+    final tone = over ? Sheet.p.fail : Sheet.p.review;
     final governing = g.bendingUtil >= g.axialUtil ? 'bending' : 'axial';
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
@@ -543,7 +543,7 @@ class _Hero extends StatelessWidget {
         ]),
         const SizedBox(height: 8),
         Text('governed by $governing  ·  axial ${g.axialUtil.toStringAsFixed(3)}  ·  bending ${g.bendingUtil.toStringAsFixed(3)}',
-            style: MTypeSheet.item.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, color: const Color(0xFF9FB3C8))),
+            style: MTypeSheet.item.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, color: Sheet.p.muted)),
       ]),
     );
   }
@@ -586,7 +586,7 @@ class _EditRowState extends State<_EditRow> {
       child: Row(children: [
         Expanded(
           child: Text(widget.label,
-              style: const TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, color: Color(0xFFC7D4E4))),
+              style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, color: Sheet.p.inkSoft)),
         ),
         SizedBox(
           width: 96,
@@ -600,15 +600,15 @@ class _EditRowState extends State<_EditRow> {
             controller: _c,
             textAlign: TextAlign.right,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            style: const TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 13, color: Color(0xFFE8EFF8)),
+            style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 13, color: Sheet.p.ink),
             decoration: InputDecoration(
               isDense: true,
               contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
               suffixText: widget.suffix,
-              suffixStyle: const TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, color: Color(0xFF7E93AA)),
+              suffixStyle: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, color: Sheet.p.muted),
               enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(7),
-                  borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.18))),
+                  borderSide: BorderSide(color: Sheet.p.fill.withValues(alpha: 0.18))),
               focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(7),
                   borderSide: const BorderSide(color: MColors.blue500)),

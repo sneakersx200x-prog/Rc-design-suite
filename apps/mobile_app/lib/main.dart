@@ -50,6 +50,11 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp> {
     return ThemeData(
       useMaterial3: true,
       brightness: b,
+      // Every string the app draws is Manrope, with the Arabic face behind it.
+      // Set here so a widget that forgets a style still gets the right fonts
+      // rather than the platform default.
+      fontFamily: 'Manrope',
+      fontFamilyFallback: const ['NotoSansArabic'],
       scaffoldBackgroundColor: p.background,
       colorScheme: ColorScheme.fromSeed(
         seedColor: p.brand,

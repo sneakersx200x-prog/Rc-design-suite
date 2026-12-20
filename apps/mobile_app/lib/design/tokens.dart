@@ -11,6 +11,8 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../app_state.dart';
+
 class MColors {
   const MColors._();
 
@@ -40,6 +42,94 @@ class MColors {
   static const failSoft = Color(0xFFFCE7E4);
   static const pass = Color(0xFF17794B);
   static const passSoft = Color(0xFFE3F5EC);
+}
+
+
+/// The sheet chrome's colours in the two themes. The layout does not change
+/// between them and neither does the brand: the ground, the grid and the ink
+/// invert, and that is all. Every module screen draws from this one palette, so
+/// a screen cannot be light on one module and dark on the next.
+class SheetPalette {
+  const SheetPalette({
+    required this.ground,
+    required this.groundTop,
+    required this.groundBottom,
+    required this.grid,
+    required this.ink,
+    required this.inkSoft,
+    required this.muted,
+    required this.mutedDeep,
+    required this.hairline,
+    required this.fill,
+    required this.brand,
+    required this.review,
+    required this.fail,
+    required this.pass,
+  });
+
+  final Color ground, groundTop, groundBottom, grid;
+  final Color ink, inkSoft, muted, mutedDeep;
+  final Color hairline, fill, brand;
+
+  /// The three status colours. They mean the same thing in both themes; in the
+  /// light theme they are darkened so a verdict still reads as a verdict on
+  /// paper and does not fade into the ground.
+  final Color review, fail, pass;
+
+  static const dark = SheetPalette(
+    ground: Color(0xFF06121F),
+    groundTop: Color(0xFF07172A),
+    groundBottom: Color(0xFF06121F),
+    grid: Color(0x08FFFFFF),
+    ink: Color(0xFFFFFFFF),
+    inkSoft: Color(0xFFC7D4E4),
+    muted: Color(0xFF7E93AA),
+    mutedDeep: Color(0xFF5F7590),
+    hairline: Color(0x1AFFFFFF),
+    fill: Color(0xFFFFFFFF),
+    brand: Color(0xFF2F82FF),
+    review: Color(0xFFC77700),
+    fail: Color(0xFFC0392B),
+    pass: Color(0xFF17794B),
+  );
+
+  /// The light blueprint: the same drawing on paper, the grid and the ink
+  /// inverted, so it reads as the same sheet in daylight. Values stay the
+  /// heaviest thing on the screen: ink on paper, never a grey.
+  static const light = SheetPalette(
+    ground: Color(0xFFF2F6FC),
+    groundTop: Color(0xFFF9FBFF),
+    groundBottom: Color(0xFFE7EEF8),
+    grid: Color(0x140C1A2A),
+    ink: Color(0xFF0B1929),
+    inkSoft: Color(0xFF23384F),
+    muted: Color(0xFF52667D),
+    mutedDeep: Color(0xFF73849A),
+    hairline: Color(0x1F0C1A2A),
+    fill: Color(0xFF0C1A2A),
+    brand: Color(0xFF1E6FF3),
+    review: Color(0xFF8A5200),
+    fail: Color(0xFFA62B1D),
+    pass: Color(0xFF0F6B41),
+  );
+}
+
+/// The palette in force, from the project's theme setting. One place reads the
+/// setting, so every screen follows it.
+class Sheet {
+  const Sheet._();
+  static SheetPalette get p =>
+      AppState.instance.themeMode == 'light' ? SheetPalette.light : SheetPalette.dark;
+}
+
+class MTypeOnNavy {
+  const MTypeOnNavy._();
+  static TextStyle get title => TextStyle(
+      fontSize: 22, fontWeight: FontWeight.w700, color: Sheet.p.ink, height: 1.2);
+  static TextStyle get body => TextStyle(
+      fontSize: 14, fontWeight: FontWeight.w400, color: Sheet.p.inkSoft, height: 1.35);
+  static TextStyle get caption => TextStyle(
+      fontSize: 12, fontWeight: FontWeight.w400, color: Sheet.p.muted, height: 1.3);
 }
 
 class MRadius {
@@ -87,54 +177,45 @@ class MTypeSheet {
   const MTypeSheet._();
 
   /// Level 1: the screen's name.
-  static const screen = TextStyle(
-      fontSize: 19, fontWeight: FontWeight.w700, color: Colors.white, height: 1.15, letterSpacing: -0.2);
+  static TextStyle get screen => TextStyle(
+      fontSize: 19, fontWeight: FontWeight.w700, color: Sheet.p.ink, height: 1.15, letterSpacing: -0.2);
 
   /// Level 2: a section inside the screen.
-  static const section = TextStyle(
+  static TextStyle get section => TextStyle(
       fontSize: 10.5,
       fontWeight: FontWeight.w700,
-      color: Color(0xFFA9BCCF),
+      color: Sheet.p.inkSoft,
       height: 1.2,
       letterSpacing: 2.0);
 
   /// Level 3: an item's own name.
-  static const item = TextStyle(
-      fontSize: 12, fontWeight: FontWeight.w500, color: Color(0xFFC7D4E4), height: 1.25);
+  static TextStyle get item => TextStyle(
+      fontSize: 12, fontWeight: FontWeight.w500, color: Sheet.p.inkSoft, height: 1.25);
 
-  /// Level 4: a value. Tabular figures, so digits line up down a column.
-  static const value = TextStyle(
+  /// Level 4: a value. Tabular figures, so digits line up down a column, and the
+  /// heaviest ink on the screen in both themes.
+  static TextStyle get value => TextStyle(
       fontSize: 17,
       fontWeight: FontWeight.w700,
-      color: Colors.white,
+      color: Sheet.p.ink,
       height: 1.2,
-      fontFeatures: [FontFeature.tabularFigures()]);
+      fontFeatures: const [FontFeature.tabularFigures()]);
 
   /// The quieter things beside a value: its unit, its cell, a state word.
-  static const unit = TextStyle(
-      fontSize: 9.5, fontWeight: FontWeight.w500, color: Color(0xFF7E93AA), height: 1.2);
-  static const meta = TextStyle(
+  static TextStyle get unit => TextStyle(
+      fontSize: 9.5, fontWeight: FontWeight.w500, color: Sheet.p.muted, height: 1.2);
+  static TextStyle get meta => TextStyle(
       fontSize: 8.5,
       fontWeight: FontWeight.w500,
-      color: Color(0xFF5F7590),
+      color: Sheet.p.mutedDeep,
       height: 1.2,
       letterSpacing: 0.7,
-      fontFeatures: [FontFeature.tabularFigures()]);
-  static const eyebrow = TextStyle(
+      fontFeatures: const [FontFeature.tabularFigures()]);
+  static TextStyle get eyebrow => TextStyle(
       fontSize: 8.5,
       fontWeight: FontWeight.w600,
-      color: Color(0xFF7E93AA),
+      color: Sheet.p.muted,
       height: 1.2,
       letterSpacing: 1.4);
 }
 
-/// The shell's own text styles, for the navy screens.
-class MTypeOnNavy {
-  const MTypeOnNavy._();
-  static const title = TextStyle(
-      fontSize: 22, fontWeight: FontWeight.w700, color: Colors.white, height: 1.2);
-  static const body = TextStyle(
-      fontSize: 14, fontWeight: FontWeight.w400, color: Color(0xFFB9C7D8), height: 1.35);
-  static const caption = TextStyle(
-      fontSize: 12, fontWeight: FontWeight.w400, color: Color(0xFF8CA0B8), height: 1.3);
-}

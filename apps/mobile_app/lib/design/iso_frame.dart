@@ -67,14 +67,14 @@ class IsoFramePainter extends CustomPainter {
     _fade = LinearGradient(
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
-      colors: [Colors.white.withValues(alpha: 0.95), Colors.white.withValues(alpha: 0.12)],
+      colors: [Sheet.p.fill.withValues(alpha: 0.95), Sheet.p.fill.withValues(alpha: 0.12)],
     ).createShader(Rect.fromLTRB(0, oy - height * s - s, size.width, oy + s * 0.4));
 
     // Footings and the soil hatch: the cut line a section sits on.
     final soil = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.8
-      ..color = Colors.white.withValues(alpha: 0.20);
+      ..color = Sheet.p.fill.withValues(alpha: 0.20);
     for (var x = -1.0; x <= span + 1.0; x += 0.42) {
       canvas.drawLine(p(x, -0.02), p(x + 0.30, -0.34), soil);
     }
@@ -107,15 +107,15 @@ class IsoFramePainter extends CustomPainter {
     final line = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.0
-      ..color = Colors.white.withValues(alpha: a);
+      ..color = Sheet.p.fill.withValues(alpha: a);
     final soft = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.8
-      ..color = Colors.white.withValues(alpha: a * 0.55);
+      ..color = Sheet.p.fill.withValues(alpha: a * 0.55);
     final hatch = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.7
-      ..color = Colors.white.withValues(alpha: a * 0.5);
+      ..color = Sheet.p.fill.withValues(alpha: a * 0.5);
     line.shader = _fade;
     soft.shader = _fade;
     hatch.shader = _fade;
@@ -133,7 +133,7 @@ class IsoFramePainter extends CustomPainter {
       final zTop = k * _storey;
       final slabRect = Rect.fromLTRB(
           p(0, zTop).dx, p(0, zTop).dy, p(span, zTop - _slab).dx, p(span, zTop - _slab).dy);
-      canvas.drawRect(slabRect, Paint()..color = Colors.white.withValues(alpha: 0.07));
+      canvas.drawRect(slabRect, Paint()..color = Sheet.p.fill.withValues(alpha: 0.07));
       canvas.drawRect(slabRect, line);
       _hatchRect(canvas, slabRect, hatch, s * 0.55);
 
@@ -195,11 +195,11 @@ class IsoFramePainter extends CustomPainter {
     final dim = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.9
-      ..color = Colors.white.withValues(alpha: 0.28);
+      ..color = Sheet.p.fill.withValues(alpha: 0.28);
     final tick = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.1
-      ..color = Colors.white.withValues(alpha: 0.50);
+      ..color = Sheet.p.fill.withValues(alpha: 0.50);
 
     // Storey chain on the left, one tick per floor.
     final chainX = p(0, 0).dx - 16;
@@ -226,7 +226,7 @@ class IsoFramePainter extends CustomPainter {
       ..lineTo(datumAt.dx - 4, datumAt.dy - 7)
       ..lineTo(datumAt.dx + 4, datumAt.dy - 7)
       ..close();
-    canvas.drawPath(tri, Paint()..color = Colors.white.withValues(alpha: 0.45));
+    canvas.drawPath(tri, Paint()..color = Sheet.p.fill.withValues(alpha: 0.45));
     _label(canvas, '0.00', Offset(datumAt.dx, datumAt.dy - 15), size: 8.5);
 
     // Bay chain below, with grid bubbles.
@@ -274,14 +274,18 @@ class IsoFramePainter extends CustomPainter {
 
 /// The blueprint grid the sheet sits on: 24 px squares at 3 percent.
 class SheetGrid extends CustomPainter {
-  const SheetGrid({this.step = 24, this.alpha = 0.03});
+  const SheetGrid({this.step = 24, this.alpha = 0.03, this.color = const Color(0x08FFFFFF)});
   final double step;
   final double alpha;
+
+  /// The grid line colour, from the sheet palette, so the blueprint inverts with
+  /// the theme instead of staying white on a light ground.
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
     final grid = Paint()
-      ..color = Colors.white.withValues(alpha: alpha)
+      ..color = color
       ..strokeWidth = 1;
     for (var x = 0.0; x <= size.width; x += step) {
       canvas.drawLine(Offset(x, 0), Offset(x, size.height), grid);
@@ -292,5 +296,6 @@ class SheetGrid extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant SheetGrid old) => old.step != step || old.alpha != alpha;
+  bool shouldRepaint(covariant SheetGrid old) =>
+      old.step != step || old.alpha != alpha || old.color != color;
 }

@@ -42,7 +42,7 @@ class MPrimaryButton extends StatelessWidget {
         label: Text(label, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
         style: FilledButton.styleFrom(
           backgroundColor: MColors.blue600,
-          foregroundColor: Colors.white,
+          foregroundColor: Sheet.p.ink,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(MRadius.md)),
         ),
       ),
@@ -72,9 +72,9 @@ class MStatusChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final k = kind ?? statusKindOf(text);
     final (bg, fg, label) = switch (k) {
-      MStatusKind.fail => (MColors.failSoft, MColors.fail, 'FAIL'),
-      MStatusKind.review => (MColors.reviewSoft, MColors.review, 'REVIEW'),
-      MStatusKind.pass => (MColors.passSoft, MColors.pass, 'PASS'),
+      MStatusKind.fail => (MColors.failSoft, Sheet.p.fail, 'FAIL'),
+      MStatusKind.review => (MColors.reviewSoft, Sheet.p.review, 'REVIEW'),
+      MStatusKind.pass => (MColors.passSoft, Sheet.p.pass, 'PASS'),
       MStatusKind.none => (MColors.page, MColors.muted, ''),
     };
     return Container(

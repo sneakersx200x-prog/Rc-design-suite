@@ -68,9 +68,9 @@ class _SlabScreenState extends State<SlabScreen> {
       case Verification.arithmeticOnly:
         return const Color(0xFF8CA0B8);
       case Verification.review:
-        return MColors.review;
+        return Sheet.p.review;
       case Verification.invalid:
-        return MColors.fail;
+        return Sheet.p.fail;
     }
   }
 
@@ -84,8 +84,8 @@ class _SlabScreenState extends State<SlabScreen> {
 
   Color get _wordColor {
     final r = _inputs.results;
-    if (r.any((e) => e.state == Verification.invalid)) return MColors.fail;
-    if (r.any((e) => e.state == Verification.review)) return MColors.review;
+    if (r.any((e) => e.state == Verification.invalid)) return Sheet.p.fail;
+    if (r.any((e) => e.state == Verification.review)) return Sheet.p.review;
     return const Color(0xFF8CA0B8);
   }
 
@@ -131,8 +131,8 @@ class _SlabScreenState extends State<SlabScreen> {
         ),
       ),
       const SizedBox(height: 6),
-      const Text('Spacing is not calculated on this screen, so the drawing shows the bars without one.',
-          style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, height: 1.4, color: Color(0xFF7E93AA))),
+      Text('Spacing is not calculated on this screen, so the drawing shows the bars without one.',
+          style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, height: 1.4, color: Sheet.p.muted)),
       const SizedBox(height: 18),
       const SectionLabel('INPUTS', trailing: 'written to the sheet\'s cells on run'),
       const SizedBox(height: 10),
@@ -155,8 +155,8 @@ class _SlabScreenState extends State<SlabScreen> {
       SheetFixed(label: 'Slab type', value: '1', source: 'Inputs!D1877'),
       SheetFixed(label: 'Aggregate', value: '2', source: 'Inputs!E1877'),
       const SizedBox(height: 8),
-      const Text('These three drive the cover table and are carried from the workbook as they stand, not chosen on this screen.',
-          style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, height: 1.4, color: Color(0xFF7E93AA))),
+      Text('These three drive the cover table and are carried from the workbook as they stand, not chosen on this screen.',
+          style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, height: 1.4, color: Sheet.p.muted)),
     ];
   }
 
@@ -195,7 +195,7 @@ class _SlabScreenState extends State<SlabScreen> {
           stateColor: _stateColor(r.state),
           // A check the engine reports as failing is red; a pass stays neutral,
           // because green is kept for the sheet saying pass itself.
-          valueColor: r.value.startsWith('FAIL') ? MColors.fail : null,
+          valueColor: r.value.startsWith('FAIL') ? Sheet.p.fail : null,
         ),
       const SizedBox(height: 16),
       SizedBox(
@@ -207,8 +207,8 @@ class _SlabScreenState extends State<SlabScreen> {
                       textDirection: TextDirection.rtl, child: PanelScreen(inputs: _inputs))))
               : null,
           style: OutlinedButton.styleFrom(
-            foregroundColor: Colors.white,
-            side: BorderSide(color: Colors.white.withValues(alpha: 0.25)),
+            foregroundColor: Sheet.p.ink,
+            side: BorderSide(color: Sheet.p.fill.withValues(alpha: 0.25)),
             padding: const EdgeInsets.symmetric(vertical: 14),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           ),

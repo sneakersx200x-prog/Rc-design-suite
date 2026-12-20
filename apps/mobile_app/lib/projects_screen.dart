@@ -301,7 +301,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                   fontSize: 10.5,
                   letterSpacing: 1.2,
                   fontWeight: FontWeight.w700,
-                  color: danger ? MColors.fail : Colors.white60)),
+                  color: danger ? Sheet.p.fail : Colors.white60)),
         ),
       );
 }

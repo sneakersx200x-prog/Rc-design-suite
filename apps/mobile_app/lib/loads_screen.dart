@@ -118,7 +118,7 @@ class _LoadsScreenState extends State<LoadsScreen> {
       title: 'Loads',
       subtitle: 'AREAL LOADS / ECP 203',
       stateWord: changed ? 'EDITED' : 'AS HIS FILE',
-      stateColor: changed ? MColors.blue500 : MColors.review,
+      stateColor: changed ? MColors.blue500 : Sheet.p.review,
       tabs: const ['LOADS'],
       tabIndex: 0,
       onTab: (_) {},
@@ -182,7 +182,7 @@ class _Hero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final differs = his != null && (his! - ultimate).abs() > 1e-9;
-    final tone = changed ? MColors.blue500 : MColors.review;
+    final tone = changed ? MColors.blue500 : Sheet.p.review;
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
       decoration: BoxDecoration(
@@ -219,7 +219,7 @@ class _Hero extends StatelessWidget {
         if (differs) ...[
           const SizedBox(height: 8),
           Text('His file stores ${his!.toStringAsFixed(3)} for the same quantity.',
-              style: MTypeSheet.item.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, color: const Color(0xFF9FB3C8))),
+              style: MTypeSheet.item.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, color: Sheet.p.muted)),
         ],
       ]),
     );
@@ -235,7 +235,7 @@ class _Field extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tone = changed ? MColors.blue500 : Colors.white;
+    final tone = changed ? MColors.blue500 : Sheet.p.ink;
     return Padding(
       padding: const EdgeInsets.only(bottom: 1),
       child: Padding(
@@ -249,7 +249,7 @@ class _Field extends StatelessWidget {
                   style: MTypeSheet.meta.copyWith(
                       fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                       letterSpacing: 0.8,
-                      color: changed ? MColors.blue500 : const Color(0xFF5F7590))),
+                      color: changed ? MColors.blue500 : Sheet.p.mutedDeep)),
             ]),
           ),
           const SizedBox(width: 10),
@@ -265,15 +265,15 @@ class _Field extends StatelessWidget {
                 isDense: true,
                 contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                 filled: true,
-                fillColor: Colors.white.withValues(alpha: 0.05),
+                fillColor: Sheet.p.fill.withValues(alpha: 0.05),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
-                  borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.12)),
+                  borderSide: BorderSide(color: Sheet.p.fill.withValues(alpha: 0.12)),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
                   borderSide: BorderSide(
-                      color: changed ? MColors.blue500.withValues(alpha: 0.7) : Colors.white.withValues(alpha: 0.12)),
+                      color: changed ? MColors.blue500.withValues(alpha: 0.7) : Sheet.p.fill.withValues(alpha: 0.12)),
                 ),
               ),
             ),
@@ -321,7 +321,7 @@ class _Outcome extends StatelessWidget {
           const SizedBox(height: 4),
           Text(differs ? 'his file $cell stores ${his!.toStringAsFixed(3)}' : 'his file $cell stores the same',
               style: MTypeSheet.meta.copyWith(
-                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], color: differs ? MColors.review : const Color(0xFF5F7590))),
+                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], color: differs ? Sheet.p.review : Sheet.p.mutedDeep)),
         ]),
       ),
     );

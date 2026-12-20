@@ -61,12 +61,12 @@ class BeamLineScreen extends StatelessWidget {
     final d = design;
     final spans = line.beams.map((b) => b.spanM.toStringAsFixed(1)).join(' + ');
     return Scaffold(
-      backgroundColor: MColors.navy950,
+      backgroundColor: Sheet.p.ground,
       appBar: AppBar(
-        backgroundColor: MColors.navy950,
+        backgroundColor: Sheet.p.ground,
         elevation: 0,
         toolbarHeight: 60,
-        foregroundColor: const Color(0xFFE8EFF8),
+        foregroundColor: Sheet.p.ink,
         title: Text('Beam ${line.name}',
             style: const TextStyle(
                 fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 16, fontWeight: FontWeight.w700)),
@@ -92,7 +92,7 @@ class BeamLineScreen extends StatelessWidget {
             '${lineDesign.selfWeightKNm.toStringAsFixed(1)} kN/m of the beam\'s own weight, both at 1.4, '
             'so ${lineDesign.designLoadKNm.toStringAsFixed(1)} kN/m. The panel share is his own reduction '
             '(Beams column P), not a textbook spread',
-            style: const TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, height: 1.4, color: Color(0xFF7E93AA)),
+            style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, height: 1.4, color: Sheet.p.muted),
           ),
           const SizedBox(height: 14),
           Text('$spans m, continuous over ${line.beams.length + 1} supports',
@@ -171,10 +171,10 @@ class BeamLineScreen extends StatelessWidget {
           const SizedBox(height: 10),
           const BeamBarShapes(),
           const SizedBox(height: 6),
-          const Text(
+          Text(
             'Bar lengths stop at the support: anchorage and lap are not added, because his Ld table is not '
             'transcribed yet. They are not guessed.',
-            style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, height: 1.4, color: Color(0xFF7E93AA)),
+            style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, height: 1.4, color: Sheet.p.muted),
           ),
           const SizedBox(height: 12),
           const Text(
@@ -188,7 +188,7 @@ class BeamLineScreen extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: 3),
               child: Text('· $a',
-                  style: const TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, height: 1.4, color: Color(0xFF7E93AA))),
+                  style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, height: 1.4, color: Sheet.p.muted)),
             ),
         ],
       ),
@@ -200,10 +200,10 @@ class BeamLineScreen extends StatelessWidget {
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           SizedBox(
             width: 108,
-            child: Text(k, style: const TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11.5, color: Color(0xFF7E93AA))),
+            child: Text(k, style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11.5, color: Sheet.p.muted)),
           ),
           Expanded(
-            child: Text(v, style: const TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11.5, color: Color(0xFFE8EFF8))),
+            child: Text(v, style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11.5, color: Sheet.p.ink)),
           ),
         ]),
       );

@@ -23,8 +23,8 @@ class _PileCapScreenState extends State<PileCapScreen> {
   int _tab = 0;
 
   Color get _tone {
-    if (r.overLimit > 0) return MColors.fail;
-    if (r.notComputed > 0) return MColors.review;
+    if (r.overLimit > 0) return Sheet.p.fail;
+    if (r.notComputed > 0) return Sheet.p.review;
     return MColors.blue500;
   }
 
@@ -36,8 +36,8 @@ class _PileCapScreenState extends State<PileCapScreen> {
 
   Color _verdictColor(CapVerdict v) => switch (v) {
         CapVerdict.withinLimit => MColors.blue500,
-        CapVerdict.overLimit => MColors.fail,
-        CapVerdict.notComputed => MColors.review,
+        CapVerdict.overLimit => Sheet.p.fail,
+        CapVerdict.notComputed => Sheet.p.review,
         CapVerdict.notApplicable => const Color(0xFF6F8298),
       };
 
@@ -87,7 +87,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
       for (final c in checks) _checkRow(c),
       const SizedBox(height: 12),
       Text('${r.overLimit} over limit, ${r.notComputed} not computed.',
-          style: const TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, color: Color(0xFF7E93AA))),
+          style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, color: Sheet.p.muted)),
     ];
   }
 
@@ -100,15 +100,15 @@ class _PileCapScreenState extends State<PileCapScreen> {
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
-        color: Colors.white.withValues(alpha: 0.03),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        color: Sheet.p.fill.withValues(alpha: 0.03),
+        border: Border.all(color: Sheet.p.fill.withValues(alpha: 0.08)),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Expanded(
             child: Text(englishOnly(c.name),
-                style: const TextStyle(
-                    fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFFE4EDF6))),
+                style: TextStyle(
+                    fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, fontWeight: FontWeight.w600, color: Sheet.p.ink)),
           ),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
@@ -131,12 +131,12 @@ class _PileCapScreenState extends State<PileCapScreen> {
                 fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
-                color: c.verdict == CapVerdict.overLimit ? MColors.fail : Colors.white)),
+                color: c.verdict == CapVerdict.overLimit ? Sheet.p.fail : Sheet.p.ink)),
         if (c.note != null && c.note!.isNotEmpty) ...[
           const SizedBox(height: 3),
           Text(englishOnly(c.note!),
-              style: const TextStyle(
-                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 8.5, height: 1.35, color: Color(0xFF5F7590))),
+              style: TextStyle(
+                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 8.5, height: 1.35, color: Sheet.p.mutedDeep)),
         ],
       ]),
     );

@@ -35,34 +35,34 @@ class SheetDialog extends StatelessWidget {
         decoration: BoxDecoration(
           color: MColors.navy900,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+          border: Border.all(color: Sheet.p.fill.withValues(alpha: 0.12)),
         ),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(title,
-              style: const TextStyle(
-                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white)),
+              style: TextStyle(
+                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 18, fontWeight: FontWeight.w700, color: Sheet.p.ink)),
           const SizedBox(height: 10),
           Text(body,
-              style: const TextStyle(
-                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 12.5, height: 1.55, color: Color(0xFFC7D4E4))),
+              style: TextStyle(
+                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 12.5, height: 1.55, color: Sheet.p.inkSoft)),
           if (field != null) ...[const SizedBox(height: 16), field!],
           const SizedBox(height: 18),
           Row(mainAxisAlignment: MainAxisAlignment.end, children: [
             TextButton(
               onPressed: () => Navigator.pop(context),
               child: Text(cancelLabel,
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                       fontSize: 10.5,
                       letterSpacing: 1.2,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF9FB3C8))),
+                      color: Sheet.p.muted)),
             ),
             const SizedBox(width: 8),
             TextButton(
               onPressed: () => Navigator.pop(context, _DialogResult.confirm),
               style: TextButton.styleFrom(
-                backgroundColor: danger ? MColors.fail.withValues(alpha: 0.16) : MColors.blue600,
+                backgroundColor: danger ? Sheet.p.fail.withValues(alpha: 0.16) : MColors.blue600,
                 padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
               ),
@@ -72,7 +72,7 @@ class SheetDialog extends StatelessWidget {
                       fontSize: 10.5,
                       letterSpacing: 1.2,
                       fontWeight: FontWeight.w700,
-                      color: danger ? const Color(0xFFFFB4AB) : Colors.white)),
+                      color: danger ? const Color(0xFFFFB4AB) : Sheet.p.ink)),
             ),
           ]),
         ]),
