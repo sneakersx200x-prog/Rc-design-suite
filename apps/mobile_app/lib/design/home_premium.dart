@@ -39,15 +39,24 @@ class HomePremium extends StatelessWidget {
   /// The sheet's own status word, verbatim, when a project is open.
   final String? verdict;
 
+  // The status word is what the code does, not what we hope it does. Only the
+  // beam screen reads its numbers through the workbook's own formulas; the four
+  // engines beside it are rebuilt in the app and checked against the sheet's
+  // cached results, which is a different claim.
   static final List<_Module> _modules = [
-    _Module('Beams', 'Flexure, shear, stirrups', GlyphKind.beam, true, (_) => const BeamScreen()),
-    _Module('Slabs', 'Solid, flat, panel tables', GlyphKind.slab, true, (_) => const _Legacy(SlabScreen())),
-    _Module('Columns', 'Axial and biaxial', GlyphKind.column, true, (_) => const _Legacy(ColumnScreen())),
-    _Module('Footings', 'Isolated footings', GlyphKind.footing, true, (_) => const _Legacy(FootingScreen())),
-    _Module('Pile cap', 'Caps and anchorage', GlyphKind.pileCap, true, (_) => const _Legacy(PileCapScreen())),
-    _Module('Steel', 'Steel structures', GlyphKind.steel, false, null),
-    _Module('Analysis', 'Frames and load cases', GlyphKind.analysis, false, null),
-    _Module('Reports', 'PDF and BOQ', GlyphKind.reports, false, null),
+    _Module('Beams', 'Flexure, shear, stirrups', GlyphKind.beam, _Engine.evaluator,
+        (_) => const BeamScreen()),
+    _Module('Slabs', 'Solid, flat, panel tables', GlyphKind.slab, _Engine.ownEngine,
+        (_) => const _Legacy(SlabScreen())),
+    _Module('Columns', 'Axial and biaxial', GlyphKind.column, _Engine.ownEngine,
+        (_) => const _Legacy(ColumnScreen())),
+    _Module('Footings', 'Isolated footings', GlyphKind.footing, _Engine.ownEngine,
+        (_) => const _Legacy(FootingScreen())),
+    _Module('Pile cap', 'Caps and anchorage', GlyphKind.pileCap, _Engine.ownEngine,
+        (_) => const _Legacy(PileCapScreen())),
+    _Module('Steel', 'Steel structures', GlyphKind.steel, _Engine.none, null),
+    _Module('Analysis', 'Frames and load cases', GlyphKind.analysis, _Engine.none, null),
+    _Module('Reports', 'PDF and BOQ', GlyphKind.reports, _Engine.none, null),
   ];
 
   @override
@@ -83,7 +92,7 @@ class HomePremium extends StatelessWidget {
                 SizedBox(width: 10),
                 Expanded(child: HairRule()),
                 SizedBox(width: 10),
-                Text('05 / 08',
+                Text('5 BUILT / 8',
                     style: TextStyle(
                         fontFamily: 'Manrope',
                         fontSize: 10,
@@ -99,7 +108,9 @@ class HomePremium extends StatelessWidget {
                   for (final m in _modules) SizedBox(width: w, child: _Tile(module: m)),
                 ]);
               }),
-              const SizedBox(height: 20),
+              const SizedBox(height: 16),
+              const _Legend(),
+              const SizedBox(height: 12),
               const _NoticeStrip(),
             ]),
           ),
@@ -264,12 +275,26 @@ class _Chip extends StatelessWidget {
   }
 }
 
+enum _Engine { evaluator, ownEngine, none }
+
 class _Module {
-  const _Module(this.title, this.subtitle, this.glyph, this.built, this.builder);
+  const _Module(this.title, this.subtitle, this.glyph, this.engine, this.builder);
   final String title, subtitle;
   final GlyphKind glyph;
-  final bool built;
+  final _Engine engine;
   final WidgetBuilder? builder;
+
+  bool get built => engine != _Engine.none;
+  String get status => switch (engine) {
+        _Engine.evaluator => 'EVALUATOR',
+        _Engine.ownEngine => 'OWN ENGINE',
+        _Engine.none => 'NOT AVAILABLE',
+      };
+  Color get statusColor => switch (engine) {
+        _Engine.evaluator => MColors.blue500,
+        _Engine.ownEngine => const Color(0xFFC77700),
+        _Engine.none => const Color(0xFF6F8298),
+      };
 }
 
 class _Tile extends StatelessWidget {
@@ -315,7 +340,7 @@ class _Tile extends StatelessWidget {
               Container(
                 width: 6,
                 height: 6,
-                decoration: const BoxDecoration(color: MColors.blue500, shape: BoxShape.circle),
+                decoration: BoxDecoration(color: module.statusColor, shape: BoxShape.circle),
               ),
           ]),
           const SizedBox(height: 12),
@@ -334,17 +359,73 @@ class _Tile extends StatelessWidget {
                   height: 1.35,
                   color: built ? const Color(0xFF9FB3C8) : const Color(0xFF6F8298))),
           const SizedBox(height: 9),
-          Text(built ? 'READY' : 'NOT AVAILABLE',
+          Text(module.status,
               style: TextStyle(
                   fontFamily: 'Manrope',
                   fontSize: 8.5,
                   letterSpacing: 1.3,
                   fontWeight: FontWeight.w700,
-                  color: built ? const Color(0xFF6E9BD1) : const Color(0xFF6F8298))),
+                  color: module.statusColor.withValues(alpha: built ? 1 : 0.75))),
         ]),
       ),
     );
   }
+}
+
+/// What the two words on the tiles actually mean, in one place, so nobody has
+/// to take EVALUATOR or OWN ENGINE on trust.
+class _Legend extends StatelessWidget {
+  const _Legend();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(13),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.03),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        _legendLine(MColors.blue500, 'EVALUATOR',
+            'numbers computed by the workbook\'s own formulas, cell by cell'),
+        const SizedBox(height: 8),
+        _legendLine(const Color(0xFFC77700), 'OWN ENGINE',
+            'rebuilt in the app and checked against the sheet\'s cached results, not the evaluator'),
+      ]),
+    );
+  }
+
+  Widget _legendLine(Color c, String word, String meaning) => Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            margin: const EdgeInsets.only(top: 5),
+            width: 6,
+            height: 6,
+            decoration: BoxDecoration(color: c, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text.rich(
+              TextSpan(children: [
+                TextSpan(
+                    text: '$word  ',
+                    style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontSize: 8.5,
+                        letterSpacing: 1.2,
+                        fontWeight: FontWeight.w700,
+                        color: c)),
+                TextSpan(
+                    text: meaning,
+                    style: const TextStyle(
+                        fontFamily: 'Manrope', fontSize: 9.5, height: 1.35, color: Color(0xFF9FB3C8))),
+              ]),
+            ),
+          ),
+        ],
+      );
 }
 
 class _NoticeStrip extends StatelessWidget {

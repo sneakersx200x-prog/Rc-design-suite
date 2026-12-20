@@ -10,7 +10,8 @@ void main() {
     await tester.tap(find.textContaining('Get started'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Slabs'), findsOneWidget);
-    expect(find.textContaining('READY'), findsNWidgets(5));
+    expect(find.textContaining('EVALUATOR'), findsNWidgets(1));
+    expect(find.textContaining('OWN ENGINE'), findsNWidgets(4));
     expect(find.textContaining('NOT AVAILABLE'), findsNWidgets(3));
     await tester.dragUntilVisible(
       find.textContaining('NOT VERIFIED'),
