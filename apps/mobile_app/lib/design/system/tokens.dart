@@ -112,9 +112,14 @@ class Type {
   static const String ui = 'Manrope';
   static const String numeric = 'Manrope';
 
+  /// Arabic citations and labels need their own coverage; Manrope has none, and
+  /// without a fallback a citation renders as a row of boxes.
+  static const List<String> arabicFallback = ['NotoSansArabic'];
+
   static const List<FontFeature> tabular = [FontFeature.tabularFigures()];
 
   static TextStyle display(Palette p) => TextStyle(
+      fontFamilyFallback: arabicFallback,
       fontFamily: ui,
       fontSize: 30,
       height: 1.15,
@@ -123,15 +128,19 @@ class Type {
       color: p.textPrimary);
 
   static TextStyle title(Palette p) => TextStyle(
+      fontFamilyFallback: arabicFallback,
       fontFamily: ui, fontSize: 18, height: 1.25, fontWeight: FontWeight.w700, color: p.textPrimary);
 
   static TextStyle body(Palette p) => TextStyle(
+      fontFamilyFallback: arabicFallback,
       fontFamily: ui, fontSize: 13, height: 1.45, fontWeight: FontWeight.w500, color: p.textPrimary);
 
   static TextStyle caption(Palette p) => TextStyle(
+      fontFamilyFallback: arabicFallback,
       fontFamily: ui, fontSize: 11, height: 1.4, fontWeight: FontWeight.w500, color: p.textSecondary);
 
   static TextStyle label(Palette p) => TextStyle(
+      fontFamilyFallback: arabicFallback,
       fontFamily: ui,
       fontSize: 10,
       height: 1.2,
@@ -141,6 +150,7 @@ class Type {
 
   /// A value on a card: the number a designer reads first.
   static TextStyle value(Palette p) => TextStyle(
+      fontFamilyFallback: arabicFallback,
       fontFamily: numeric,
       fontSize: 15,
       height: 1.2,
@@ -150,6 +160,7 @@ class Type {
 
   /// A value that decides something: bigger, still tabular.
   static TextStyle valueLarge(Palette p) => TextStyle(
+      fontFamilyFallback: arabicFallback,
       fontFamily: numeric,
       fontSize: 26,
       height: 1.1,
@@ -160,6 +171,7 @@ class Type {
   /// A unit or a code reference beside a value: small, secondary, tabular so it
   /// does not shift the number it belongs to.
   static TextStyle unit(Palette p) => TextStyle(
+      fontFamilyFallback: arabicFallback,
       fontFamily: numeric,
       fontSize: 11,
       height: 1.2,
