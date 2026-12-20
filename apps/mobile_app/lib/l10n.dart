@@ -10,6 +10,10 @@ import 'app_state.dart';
 
 const Map<String, String> _ar = {
   // Slabs
+  'bottom, short': 'سفلي، القصير',
+  'top, short': 'علوي، القصير',
+  'bottom, long': 'سفلي، الطويل',
+  'top, long': 'علوي، الطويل',
   'Every bay here is 5.0 by 6.0 m, so L/S is 1.20 and all {0} panels are two-way. Each one is designed now: thickness from his own solid-slab expression, moments in both directions, steel in both directions, flexure and shear checked. Two routes are shown because they disagree, and the reason is stated on the panel: the code route of Eq 4-82 and Eq 6-8, and the plate coefficient table the workbook itself designs from, whose coefficients have no identified source in the code.': 'كل بحر هنا 5.0 في 6.0 م، أي L/S = 1.20، وعدد البلاطات {0} كلها باتجاهين. كل بلاطة مصممة الآن: السمك من تعبير الشيت نفسه للبلاطة المصمتة، والعزوم في الاتجاهين، والحديد في الاتجاهين، مع فحص الانحناء والقص. وتُعرض طريقتان لأنهما تختلفان، والسبب مكتوب على البلاطة: طريقة الكود بمعادلتي \u20664-82\u2069 و\u20666-8\u2069، وجدول معاملات اللوحة الذي يصمم به الشيت نفسه ومعاملاته بلا مصدر محدد في الكود.',
   'load {0} kN/m2, from the Loads screen': 'الحمل {0} kN/m2 من شاشة الأحمال',
   'A panel is designed as a one-way solid slab when its long span is at least twice its short span, which is his workbook\'s own rule, and as a two-way solid slab below it. Ribbed and flat slabs are still named as that type and left undesigned, with the reason, rather than given a number from an engine that does not cover them yet.': 'تُصمم البلاطة كبلاطة مصمتة باتجاه واحد عندما يكون بحرها الطويل ضعف بحرها القصير على الأقل، وهي قاعدة الشيت نفسه، وباتجاهين لما دون ذلك. أما البلاطات المعصبة والمسطحة فتُسمى بنوعها وتُترك بلا تصميم مع ذكر السبب، بدل إعطائها رقماً من محرك لا يغطيها بعد.',
@@ -28,6 +32,9 @@ const Map<String, String> _ar = {
   'M- design, short / long': 'M- للتصميم، القصير / الطويل',
   'Steel, short direction': 'حديد الاتجاه القصير',
   'Steel, long direction': 'حديد الاتجاه الطويل',
+  'Bars, short direction': 'الحديد، الاتجاه القصير',
+  'Bars, long direction': 'الحديد، الاتجاه الطويل',
+  'Steel weight, provided': 'وزن الحديد المورد',
   'Deflection, L/t rule': 'الترخيم، قاعدة البحر/العمق',
   'Steel weight, required': 'وزن الحديد المطلوب',
   'Type': 'النوع',

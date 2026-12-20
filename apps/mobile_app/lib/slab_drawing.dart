@@ -1,0 +1,180 @@
+// The panel in plan with its bars where they go, and the bar shape for one bar
+// of each type, the way his sheet's schedule shows it.
+//
+// Bottom bars run in both directions at their own spacing; the top bars are the
+// stubs over the supports, which is where the hogging steel sits. The bar calls
+// are the ones the app chose, so the drawing and the numbers cannot drift apart.
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+
+import 'design/tokens.dart';
+import 'l10n.dart';
+import 'slab_two_way.dart';
+
+class SlabDrawing extends StatelessWidget {
+  const SlabDrawing({super.key, required this.design});
+  final TwoWayDesign design;
+
+  @override
+  Widget build(BuildContext context) {
+    final b = design.bars;
+    return Container(
+      decoration: BoxDecoration(
+        color: Sheet.p.fill.withValues(alpha: 0.04),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: Sheet.p.hairline),
+      ),
+      padding: const EdgeInsets.all(10),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        SizedBox(
+          height: 190,
+          width: double.infinity,
+          child: CustomPaint(
+            size: Size.infinite,
+            painter: SlabPlanPainter(
+              longSpan: design.longSpan,
+              shortSpan: design.shortSpan,
+              bottomShort: b[0],
+              topShort: b[1],
+              bottomLong: b[2],
+              topLong: b[3],
+              ink: Sheet.p.ink,
+              soft: Sheet.p.muted,
+              bar: Sheet.p.brand,
+              top: Sheet.p.review,
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Wrap(spacing: 14, runSpacing: 4, children: [
+          _mark('B1', b[0], 'bottom, short'),
+          _mark('B2', b[1], 'top, short'),
+          _mark('B3', b[2], 'bottom, long'),
+          _mark('B4', b[3], 'top, long'),
+        ]),
+      ]),
+    );
+  }
+
+  Widget _mark(String mark, BarLine line, String what) => Row(mainAxisSize: MainAxisSize.min, children: [
+        Text('$mark  ',
+            style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
+                color: Sheet.p.ink)),
+        Text(sym('Ø${line.diameter.toStringAsFixed(0)} @ ${line.spacingMm.toStringAsFixed(0)}'),
+            style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 10,
+                color: Sheet.p.ink)),
+        Text('  ${tr(what)}',
+            style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 9.5,
+                color: Sheet.p.muted)),
+      ]);
+}
+
+class SlabPlanPainter extends CustomPainter {
+  const SlabPlanPainter({
+    required this.longSpan,
+    required this.shortSpan,
+    required this.bottomShort,
+    required this.topShort,
+    required this.bottomLong,
+    required this.topLong,
+    required this.ink,
+    required this.soft,
+    required this.bar,
+    required this.top,
+  });
+
+  final double longSpan, shortSpan;
+  final BarLine bottomShort, topShort, bottomLong, topLong;
+  final Color ink, soft, bar, top;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const pad = 26.0;
+    final w = size.width - 2 * pad;
+    final h = size.height - 2 * pad;
+    final s = math.min(w / longSpan, h / shortSpan);
+    final pw = longSpan * s, ph = shortSpan * s;
+    final left = pad + (w - pw) / 2, topY = pad + (h - ph) / 2;
+
+    final edge = Paint()
+      ..color = ink.withValues(alpha: 0.9)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4;
+    final bottom = Paint()
+      ..color = bar.withValues(alpha: 0.85)
+      ..strokeWidth = 1.1;
+    final topPaint = Paint()
+      ..color = top.withValues(alpha: 0.9)
+      ..strokeWidth = 1.1;
+
+    canvas.drawRect(Rect.fromLTWH(left, topY, pw, ph), edge);
+
+    void text(String t, Offset at, {Color? color, double size = 8, FontWeight weight = FontWeight.w400}) {
+      final tp = TextPainter(
+        text: TextSpan(
+            text: t,
+            style: TextStyle(
+                color: color ?? soft,
+                fontSize: size,
+                fontWeight: weight,
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'])),
+        textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+      )..layout();
+      tp.paint(canvas, Offset(at.dx - tp.width / 2, at.dy - tp.height / 2));
+    }
+
+    // Bottom bars in the short direction: they run along the long span.
+    final shortLines = 7;
+    for (var i = 1; i < shortLines; i++) {
+      final y = topY + ph * i / shortLines;
+      canvas.drawLine(Offset(left + 4, y), Offset(left + pw - 4, y), bottom);
+    }
+    // Bottom bars in the long direction: they run along the short span.
+    final longLines = 6;
+    for (var i = 1; i < longLines; i++) {
+      final x = left + pw * i / longLines;
+      canvas.drawLine(Offset(x, topY + 4), Offset(x, topY + ph - 4), bottom);
+    }
+    // Top bars over the four supports: a strip along each edge, inside the
+    // panel, which is where the hogging steel sits over the supporting beams.
+    const stripDepth = 22.0;
+    for (var i = 1; i <= 3; i++) {
+      final d = stripDepth * i / 3;
+      canvas.drawLine(Offset(left + 2, topY + d), Offset(left + pw - 2, topY + d), topPaint);
+      canvas.drawLine(Offset(left + 2, topY + ph - d), Offset(left + pw - 2, topY + ph - d), topPaint);
+      canvas.drawLine(Offset(left + d, topY + 2), Offset(left + d, topY + ph - 2), topPaint);
+      canvas.drawLine(Offset(left + pw - d, topY + 2), Offset(left + pw - d, topY + ph - 2), topPaint);
+    }
+
+    // The two spans, outside the panel.
+    text(sym('${longSpan.toStringAsFixed(1)} m'), Offset(left + pw / 2, topY - 12), color: ink, size: 9, weight: FontWeight.w600);
+    text(sym('${shortSpan.toStringAsFixed(1)} m'), Offset(left - 34, topY + ph / 2), color: ink, size: 9, weight: FontWeight.w600);
+
+    // The calls on the drawing itself.
+    // Calls sit outside the panel so they never lie on the bars they name.
+    text(sym('B1 Ø${bottomShort.diameter.toStringAsFixed(0)}@${bottomShort.spacingMm.toStringAsFixed(0)}'),
+        Offset(left + pw / 2, topY + ph + 12), color: bar, size: 8.5);
+    text(sym('B3 Ø${bottomLong.diameter.toStringAsFixed(0)}@${bottomLong.spacingMm.toStringAsFixed(0)}'),
+        Offset(left + pw + 20, topY + ph * 0.72), color: bar, size: 8.5);
+    text(sym('B2 Ø${topShort.diameter.toStringAsFixed(0)}@${topShort.spacingMm.toStringAsFixed(0)}'),
+        Offset(left + pw / 2, topY - 26), color: top, size: 8.5);
+    text(sym('B4 Ø${topLong.diameter.toStringAsFixed(0)}@${topLong.spacingMm.toStringAsFixed(0)}'),
+        Offset(left - 34, topY + ph * 0.86), color: top, size: 8.5);
+  }
+
+  @override
+  bool shouldRepaint(covariant SlabPlanPainter old) =>
+      old.longSpan != longSpan || old.shortSpan != shortSpan || old.bottomShort.spacingMm != bottomShort.spacingMm;
+}

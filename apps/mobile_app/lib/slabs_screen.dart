@@ -5,6 +5,7 @@ import 'building_model.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'loads_engine.dart';
+import 'slab_drawing.dart';
 import 'slab_engine.dart';
 import 'slab_two_way.dart';
 
@@ -227,6 +228,14 @@ class _SlabPanelListState extends State<SlabPanelList> {
                       'M+ ${tw.asPosShort.toStringAsFixed(0)} · M- ${tw.asNegShort.toStringAsFixed(0)} mm²/m'),
                   _kv('Steel, long direction',
                       'M+ ${tw.asPosLong.toStringAsFixed(0)} · M- ${tw.asNegLong.toStringAsFixed(0)} mm²/m'),
+                  _kv('Bars, short direction',
+                      'B1 ${tw.bars[0].call}  ·  B2 ${tw.bars[1].call}'),
+                  _kv('Bars, long direction',
+                      'B3 ${tw.bars[2].call}  ·  B4 ${tw.bars[3].call}'),
+                  _kv('Steel weight, provided', '${tw.steelKgPerM2Provided.toStringAsFixed(1)} kg/m²'),
+                  const SizedBox(height: 8),
+                  SlabDrawing(design: tw),
+                  const SizedBox(height: 8),
                   _kv('Deflection, L/t rule',
                       'L/t ${tw.ltRatio.toStringAsFixed(1)}  ·  ${tw.deflectionOk ? 'OK' : 'REVIEW'}'),
                   _kv('Mu,lim', '${tw.muLim.toStringAsFixed(1)} kN.m/m'),

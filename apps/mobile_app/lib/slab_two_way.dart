@@ -105,6 +105,25 @@ class TwoWayDesign {
   double get steelKgPerM2 =>
       (asPosShort + asNegShort * 0.4 + asPosLong + asNegLong * 0.4) * 7850 / 1e6;
 
+  /// The four bar lines the design calls for, chosen by the app.
+  List<BarLine> get bars => [
+        chooseBar(asPosShort),
+        chooseBar(asNegShort),
+        chooseBar(asPosLong),
+        chooseBar(asNegLong),
+      ];
+
+  /// The weight of the bars actually chosen, by his own expression.
+  double get steelKgPerM2Provided {
+    final b = bars;
+    return steelWeightFromProvided(
+      shortSagging: b[0].providedMm2,
+      shortHogging: b[1].providedMm2,
+      longSagging: b[2].providedMm2,
+      longHogging: b[3].providedMm2,
+    );
+  }
+
   /// His sheet's own weight expression, on the areas the chosen bars provide.
   static double steelWeightFromProvided({
     required double shortSagging,
@@ -116,6 +135,39 @@ class TwoWayDesign {
 }
 
 double _clamp(double v, double lo, double hi) => v < lo ? lo : (v > hi ? hi : v);
+
+/// One bar line: the diameter, the spacing and the area it provides per metre.
+class BarLine {
+  const BarLine({required this.diameter, required this.spacingMm, required this.providedMm2});
+  final double diameter;
+  final double spacingMm;
+  final double providedMm2;
+
+  /// The way a bar is called on a drawing: 10 @ 180.
+  String get call => '${diameter.toStringAsFixed(0)} @ ${spacingMm.toStringAsFixed(0)}';
+}
+
+/// The diameters his schedule carries, smallest first.
+const List<double> kSlabBars = [10, 12, 16];
+
+/// Picks the smallest code diameter that gives a spacing inside the code limits,
+/// then the spacing at or below the required area. Nothing is assumed about his
+/// own bar choice: this is the app choosing, and the number it prints is the one
+/// the bars actually provide.
+BarLine chooseBar(double requiredMm2) {
+  for (final d in kSlabBars) {
+    final area = math.pi * d * d / 4;
+    if (requiredMm2 <= 0) return BarLine(diameter: d, spacingMm: 250, providedMm2: 1000 / 250 * area);
+    final spacing = (1000 * area / requiredMm2 / 25).floorToDouble() * 25;
+    if (spacing < 75) continue;
+    final s = math.min(spacing, 250.0);
+    return BarLine(diameter: d, spacingMm: s, providedMm2: 1000 / s * area);
+  }
+  // The largest diameter at the tightest allowed spacing.
+  final d = kSlabBars.last;
+  final area = math.pi * d * d / 4;
+  return BarLine(diameter: d, spacingMm: 75, providedMm2: 1000 / 75 * area);
+}
 
 /// Interpolates one coefficient of the plate table at [ratio] for [caseNumber].
 double _coefficient(int caseNumber, double ratio, int column) {

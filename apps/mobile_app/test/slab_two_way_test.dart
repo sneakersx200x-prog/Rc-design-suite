@@ -71,6 +71,19 @@ void main() {
     expect(w, closeTo(10.011, 0.002));
   });
 
+  test('the bars chosen provide at least the required area and stay in limits', () {
+    final b = d.bars;
+    expect(b[0].providedMm2, greaterThanOrEqualTo(d.asPosShort));
+    expect(b[1].providedMm2, greaterThanOrEqualTo(d.asNegShort));
+    expect(b[2].providedMm2, greaterThanOrEqualTo(d.asPosLong));
+    expect(b[3].providedMm2, greaterThanOrEqualTo(d.asNegLong));
+    for (final line in b) {
+      expect(line.spacingMm, inInclusiveRange(75, 250));
+      expect(kSlabBars, contains(line.diameter));
+    }
+    expect(d.steelKgPerM2Provided, greaterThan(d.steelKgPerM2));
+  });
+
   test('a panel of ratio 1.2 is two-way and both directions are designed', () {
     expect(d.twoWay, isTrue);
     expect(d.asPosShort, greaterThan(d.asMin - 1e-9));
