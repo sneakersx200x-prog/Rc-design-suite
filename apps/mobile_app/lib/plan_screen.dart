@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'beam_line_screen.dart';
 import 'building_model.dart';
 import 'design/model_3d.dart';
+import 'design/rectangle_plan.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'loads_engine.dart';
@@ -33,6 +34,11 @@ class _PlanScreenState extends State<PlanScreen> {
   ];
   String? _error;
   int _tab = 0;
+  // Columns he has tapped off, and the bay he marked as the stair. Both are
+  // part of the model he is drawing, not a view setting.
+  final Set<String> _off = <String>{};
+  (int, int)? _stair;
+  bool _markingStair = false;
   final TextEditingController _floors = TextEditingController(text: '5');
   final TextEditingController _storey = TextEditingController(text: '3.1');
 
@@ -133,8 +139,97 @@ class _PlanScreenState extends State<PlanScreen> {
     ];
   }
 
+  void _setTotal(bool across, double metres) {
+    final list = across ? _x : _y;
+    final current = list.map((c) => double.tryParse(c.text.trim()) ?? 0).where((v) => v > 0).toList();
+    if (current.isEmpty || metres <= 0) return;
+    final total = current.fold<double>(0, (a, b) => a + b);
+    setState(() {
+      for (var i = 0; i < list.length; i++) {
+        list[i].text = (current[i] * metres / total).toStringAsFixed(2);
+      }
+    });
+  }
+
   List<Widget> _plan(BuildingModel m, List<ColumnNode> cols) {
+    final live = m.columns.where((c) => !_off.contains('${c.i},${c.j}')).toList();
+    final removed = m.columns.length - live.length;
     return [
+        SectionLabel('THE RECTANGLE', trailing: '${m.widthM.toStringAsFixed(2)} x ${m.depthM.toStringAsFixed(2)} m'),
+        const SizedBox(height: 8),
+        Row(children: [
+          SizedBox(width: 52, child: Text('Width', style: MTypeSheet.item.copyWith(fontFamily: 'Manrope', fontSize: 11))),
+          SizedBox(
+            width: 74,
+            child: TextField(
+              controller: TextEditingController(text: m.widthM.toStringAsFixed(2)),
+              onSubmitted: (v) => _setTotal(true, double.tryParse(v) ?? 0),
+              textAlign: TextAlign.center,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontSize: 14),
+              decoration: _fieldDecoration(),
+            ),
+          ),
+          Text('m', style: MTypeSheet.unit.copyWith(fontFamily: 'Manrope')),
+          const SizedBox(width: 18),
+          SizedBox(width: 52, child: Text('Depth', style: MTypeSheet.item.copyWith(fontFamily: 'Manrope', fontSize: 11))),
+          SizedBox(
+            width: 74,
+            child: TextField(
+              controller: TextEditingController(text: m.depthM.toStringAsFixed(2)),
+              onSubmitted: (v) => _setTotal(false, double.tryParse(v) ?? 0),
+              textAlign: TextAlign.center,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontSize: 14),
+              decoration: _fieldDecoration(),
+            ),
+          ),
+          Text('m', style: MTypeSheet.unit.copyWith(fontFamily: 'Manrope')),
+        ]),
+        const SizedBox(height: 12),
+        RectanglePlan(
+          model: m,
+          off: _off,
+          stairBay: _stair,
+          markingStair: _markingStair,
+          onToggleColumn: (i, j) => setState(() {
+            final k = '$i,$j';
+            _off.contains(k) ? _off.remove(k) : _off.add(k);
+          }),
+          onTapBay: (i, j) => setState(() => _stair = (i, j)),
+        ),
+        const SizedBox(height: 8),
+        Row(children: [
+          OutlinedButton(
+            onPressed: () => setState(() => _markingStair = !_markingStair),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: _markingStair ? MColors.blue500 : const Color(0xFF9FB2C7),
+              side: BorderSide(color: _markingStair ? MColors.blue500 : const Color(0xFF2E4257)),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              minimumSize: const Size(0, 30),
+            ),
+            child: Text(_markingStair ? 'TAP A BAY FOR THE STAIR' : 'MARK THE STAIR',
+                style: const TextStyle(fontFamily: 'Manrope', fontSize: 9.5, letterSpacing: 1.2)),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              'Tap an intersection to take a column off, tap it again to put it back.',
+              style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope'),
+            ),
+          ),
+        ]),
+        if (removed > 0) ...[
+          const SizedBox(height: 8),
+          Text(
+            '$removed column${removed == 1 ? '' : 's'} taken off. The area each one carried is not carried by '
+            'anything else in this model: in the structure a beam spans to the next column, and the beam engine '
+            'does not redistribute that load yet. It is listed here rather than added to a neighbour, because a '
+            'redistributed number would be an assumption.',
+            style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope', height: 1.45, color: MColors.fail),
+          ),
+        ],
+        const SizedBox(height: 16),
         SectionLabel('THE GRID', trailing: 'spans in metres'),
         const SizedBox(height: 8),
         _SpanRow(label: 'X spans', controllers: _x, onAdd: () => _add(_x, 5), onChanged: () => setState(() {})),

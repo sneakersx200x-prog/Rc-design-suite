@@ -132,6 +132,22 @@ void main() {
         matchesGoldenFile('goldens/plan_3d.png'));
   });
 
+  testWidgets('the model opens on his rectangle, columns by tap, the stair marked', (tester) async {
+    tester.view.physicalSize = const Size(1080, 3000);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const MaterialApp(home: PlanScreen()));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    // Mark the middle bay as the stair.
+    await tester.tap(find.text('MARK THE STAIR'));
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(180, 232));
+    await tester.pumpAndSettle();
+    await expectLater(find.byType(PlanScreen),
+        matchesGoldenFile('goldens/plan_rectangle.png'));
+  });
+
   testWidgets('tapping a beam line in the model opens its diagrams', (tester) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3.0;
