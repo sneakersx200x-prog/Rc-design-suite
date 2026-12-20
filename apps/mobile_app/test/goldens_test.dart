@@ -16,7 +16,9 @@ import 'package:monsha/eval/workbook_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:monsha/design/design_system_screen.dart';
 import 'package:monsha/design/splash_screen.dart';
+import 'package:monsha/design/home_premium.dart';
 import 'package:monsha/design/splash_premium.dart';
+import 'package:monsha/design/splash_vector.dart';
 import 'package:monsha/design/splash_variants.dart';
 import 'package:monsha/main.dart';
 
@@ -166,6 +168,35 @@ void main() {
     // the settle animation instead of waiting for quiet.
     await tester.pump(const Duration(milliseconds: 700));
     await expectLater(find.byType(SplashPremium), matchesGoldenFile('goldens/splash_premium.png'));
+  });
+
+  for (final v in [('photo', true), ('pure', false)]) {
+    testWidgets('splash vector ${v.$1}', (tester) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.reset);
+      await tester.runAsync(() async {
+        for (final a in ['assets/brand/mark.png', 'assets/brand/hero.jpg']) {
+          await precacheImage(AssetImage(a), tester.element(find.byType(Container).first));
+        }
+      });
+      await tester.pumpWidget(MaterialApp(home: SplashVector(onStart: _noop, withPhoto: v.$2)));
+      await tester.pump(const Duration(milliseconds: 700));
+      await expectLater(find.byType(SplashVector), matchesGoldenFile('goldens/splash_vector_${v.$1}.png'));
+    });
+  }
+
+  testWidgets('home premium', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(() async {
+      await precacheImage(const AssetImage('assets/brand/mark_small.png'),
+          tester.element(find.byType(Container).first));
+    });
+    await tester.pumpWidget(const MaterialApp(home: HomePremium()));
+    await tester.pumpAndSettle();
+    await expectLater(find.byType(HomePremium), matchesGoldenFile('goldens/home_premium.png'));
   });
 
   testWidgets('design system', (tester) async {
