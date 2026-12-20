@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'beam_engine.dart';
 import 'painters.dart';
 import 'app_state.dart';
+import 'port_notice.dart';
 import 'theme.dart';
 
 // ---- beam screen ----------------------------------------------------------
@@ -41,6 +42,8 @@ class _BeamScreenState extends State<BeamScreen> {
       appBar: AppBar(backgroundColor: cNav,
         title: const Text('كمرة | Beam', style: TextStyle(fontSize: 16, color: cGold))),
       body: ListView(padding: const EdgeInsets.all(16), children: [
+        const PortNotice(),
+        const SizedBox(height: 8),
         Container(padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(color: const Color(0xFF2A1A00),
             border: Border.all(color: cReview), borderRadius: BorderRadius.circular(6)),

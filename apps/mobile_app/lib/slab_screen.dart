@@ -4,6 +4,7 @@ import 'painters.dart';
 import 'panel_screen.dart';
 import 'slab_engine.dart';
 import 'app_state.dart';
+import 'port_notice.dart';
 import 'theme.dart';
 
 class SlabScreen extends StatefulWidget {
@@ -50,6 +51,8 @@ class _SlabScreenState extends State<SlabScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          const PortNotice(),
+          const SizedBox(height: 8),
           _banner(),
           const SizedBox(height: 16),
           _section('المدخلات | Inputs'),

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'slab_engine.dart';
 import 'app_state.dart';
+import 'port_notice.dart';
 import 'theme.dart';
 
 // ---------------------------------------------------------------------------
@@ -56,6 +57,8 @@ class _PanelScreenState extends State<PanelScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          const PortNotice(),
+          const SizedBox(height: 8),
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(12),
