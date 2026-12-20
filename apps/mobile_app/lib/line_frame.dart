@@ -53,6 +53,109 @@ class LineFrameResult {
   final double totalReactionKN;
 }
 
+/// The frame's geometry and members, for a given set of span loads. One
+/// builder, so the single-case solve and the pattern envelope cannot drift
+/// apart: the same nodes, the same members, the same stiffness.
+class LineFrameMesh {
+  LineFrameMesh({
+    required this.nodes,
+    required this.members,
+    required this.storeys,
+    required this.supports,
+    required this.spanCount,
+  });
+
+  final List<FrameNode> nodes;
+  final List<FrameMember> members;
+  final int storeys, supports, spanCount;
+
+  /// Member index of the column at [support] in [storey].
+  int columnMember(int storey, int support) => storey * supports + support;
+
+  /// Member index of the beam of [span] at [level].
+  int beamMember(int level, int span) =>
+      storeys * supports + (level - 1) * spanCount + span;
+}
+
+LineFrameMesh buildLineFrame(BuildingModel model, BeamLine line, List<double> w) {
+  final spans = [for (final b in line.beams) b.spanM];
+  final supports = spans.length + 1;
+  final storeys = model.floors.clamp(1, 20);
+  final height = model.storeyHeightM;
+  final columnWidth = model.columnSideM;
+  final area = columnWidth * columnWidth;
+  final inertia = columnWidth * columnWidth * columnWidth * columnWidth / 12;
+  const eModulus = 30000.0;
+  final beamWidth = model.beamWidthM;
+  final beamDepth = designDepthOf(model, line);
+  final beamInertia = beamWidth * beamDepth * beamDepth * beamDepth / 12;
+
+  int node(int support, int level) => support * (storeys + 1) + level;
+
+  final nodes = <FrameNode>[];
+  for (var i = 0; i < supports; i++) {
+    var x = 0.0;
+    for (var k = 0; k < i; k++) {
+      x += spans[k];
+    }
+    for (var l = 0; l <= storeys; l++) {
+      nodes.add(FrameNode(
+        x: x,
+        y: l * height,
+        fixX: l == 0,
+        fixY: l == 0,
+        fixR: l == 0,
+      ));
+    }
+  }
+
+  final members = <FrameMember>[];
+  for (var l = 0; l < storeys; l++) {
+    for (var i = 0; i < supports; i++) {
+      members.add(FrameMember(
+        i: node(i, l),
+        j: node(i, l + 1),
+        eModulusKNm2: eModulus,
+        areaM2: area,
+        inertiaM4: inertia,
+      ));
+    }
+  }
+  for (var l = 1; l <= storeys; l++) {
+    for (var i = 0; i < spans.length; i++) {
+      members.add(FrameMember(
+        i: node(i, l),
+        j: node(i + 1, l),
+        eModulusKNm2: eModulus,
+        areaM2: beamWidth * beamDepth,
+        inertiaM4: beamInertia,
+        wKNm: w[i],
+      ));
+    }
+  }
+  return LineFrameMesh(
+    nodes: nodes,
+    members: members,
+    storeys: storeys,
+    supports: supports,
+    spanCount: spans.length,
+  );
+}
+
+/// The span loads of a line: the factored load from the frame-load screen,
+/// split into its dead and live parts so the live load can be patterned.
+({List<double> dead, List<double> live}) spanLoads(BuildingModel model, BeamLine line) {
+  final frameLoads = computeFrameLoads(model, FrameLoadInputs.fromLoads(model.loads));
+  final dead = <double>[], live = <double>[];
+  for (var i = 0; i < line.beams.length; i++) {
+    final l = frameLoads.lines.firstWhere((e) => e.name == '${line.name}-${i + 1}',
+        orElse: () => frameLoads.lines.first);
+    dead.add(frameLoads.inputs.deadFactor * l.deadKnm);
+    live.add(frameLoads.inputs.liveFactor * l.liveKnm);
+  }
+  return (dead: dead, live: live);
+}
+
 LineFrameResult solveLineFrame(BuildingModel model, BeamLine line) {
   final spans = [for (final b in line.beams) b.spanM];
   final supports = spans.length + 1;
