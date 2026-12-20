@@ -3,7 +3,9 @@
 //   dart run tool/eval_probe.dart <graph.tsv.gz> <sheet> <cell>
 //   dart run tool/eval_probe.dart <graph.tsv.gz> <sheet> --errors
 
-import 'dart:io';
+// A diagnostic tool: printing is what it does.
+// ignore_for_file: avoid_print
+
 
 import 'package:rc_design_suite_app/eval/evaluator.dart';
 import 'package:rc_design_suite_app/eval/graph.dart';
@@ -28,7 +30,7 @@ Future<void> main(List<String> args) async {
     }
     final sorted = counts.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
     for (final e in sorted.take(25)) {
-      print('${e.value}\t${e.key}');
+      print("${e.value}\t${e.key}");
     }
     return;
   }
@@ -50,7 +52,7 @@ Future<void> main(List<String> args) async {
   }
   final ref = args[2];
   final c = wb.sheet(sheet)[ref];
-  print('${ref}: ${c?.formula}');
+  print('$ref: ${c?.formula}');
   print('cached: ${c?.cached}');
   final ev = Evaluator(wb, sheet);
   try {

@@ -12,6 +12,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rc_design_suite_app/eval/workbook_service.dart';
 import 'package:rc_design_suite_app/main.dart';
 
 Future<void> _loadFonts() async {
@@ -38,7 +39,19 @@ Future<void> _loadFonts() async {
 }
 
 void main() {
-  setUpAll(_loadFonts);
+  setUpAll(() async {
+    await _loadFonts();
+    // The beam screen computes from the workbook, so the goldens need the
+    // generated graph. It is a build artifact, not a committed file.
+    final graph = Platform.environment['WORKBOOK_GRAPH'] ??
+        '../../tools/graph/build334.graph.tsv.gz';
+    if (File(graph).existsSync()) {
+      WorkbookService.overridePath = graph;
+      // Load it here, outside the widget tests' fake clock, so the screen has
+      // its numbers on the first frame instead of a loading line.
+      await WorkbookService.load();
+    }
+  });
 
   testWidgets('home screen, full page', (tester) async {
     tester.view.physicalSize = const Size(1080, 4600);

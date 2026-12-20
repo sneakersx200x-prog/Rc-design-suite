@@ -26,20 +26,23 @@ void main() {
         .transform(gzip.decoder)
         .transform(utf8.decoder)
         .transform(const LineSplitter());
-    var inCells = false;
+    var inSheet = false;
+    var sheetName = '';
     await for (final line in lines) {
       if (line.startsWith('#')) {
-        inCells = line == '#cells';
+        final parts = line.split('\t');
+        inSheet = parts[0] == '#sheet';
+        if (inSheet && parts.length > 1) sheetName = parts[1];
         continue;
       }
-      if (!inCells) continue;
+      if (!inSheet) continue;
       final parts = line.split('\t');
-      if (parts.length < 3) continue;
+      if (parts.length < 3 || parts[1].isEmpty) continue;
       total++;
       try {
-        parseFormulaUncached(parts[2]);
+        parseFormulaUncached(parts[1]);
       } catch (e) {
-        failures.add('${parts[0]}!${parts[1]}: $e');
+        failures.add('$sheetName!${parts[0]}: $e');
       }
     }
     expect(total, greaterThan(600000));

@@ -22,7 +22,6 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rc_design_suite_app/eval/evaluator.dart';
 import 'package:rc_design_suite_app/eval/graph.dart';
-import 'package:rc_design_suite_app/eval/parser.dart';
 import 'package:rc_design_suite_app/eval/value.dart';
 
 void main() {
