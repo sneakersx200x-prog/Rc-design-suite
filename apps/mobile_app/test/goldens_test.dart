@@ -300,6 +300,21 @@ void main() {
 
 
 
+
+  testWidgets('projects empty state', (tester) async {
+    final dir = Directory.systemTemp.createTempSync('mansha-golden-empty');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    tester.view.physicalSize = const Size(1080, 2000);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(
+        home: ProjectsScreen(store: ProjectStore(root: dir), initial: const [])));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    await expectLater(find.byType(ProjectsScreen),
+        matchesGoldenFile('goldens/projects_empty.png'));
+  });
+
   testWidgets('beam diagrams tab', (tester) async {
     tester.view.physicalSize = const Size(1080, 2600);
     tester.view.devicePixelRatio = 3.0;
