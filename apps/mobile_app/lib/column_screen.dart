@@ -182,8 +182,10 @@ class _ColumnScreenState extends State<ColumnScreen> {
         const SizedBox(height: 6),
         const Text(
             'His row for the same column and group, as his file prints it. The codes line up because '
-            'both number the grid the same way. Where the two rows differ it is the design that differs: '
-            'his sheet shrinks the section down the building, the app carries the lower size up.',
+            'both number the grid the same way, so this is the same column and the difference is the '
+            'design. On C8 the app\'s two groups both come out at 600 square, the lower one raised to the '
+            'upper one\'s size after its own sizing oscillated; his sheet shrinks the upper group to 300 '
+            'square instead. That is the sizing iteration, not the load.',
             style: TextStyle(fontFamily: 'Manrope', fontSize: 9.5, height: 1.4, color: Color(0xFF5F7590))),
         const SizedBox(height: 24),
       ],
