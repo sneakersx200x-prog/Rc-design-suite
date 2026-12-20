@@ -1,0 +1,10 @@
+# Tags used by the test files.
+#
+# diagnostic: reads his 15 MB workbook to print numbers into the build log. It
+# is evidence for a report, not a guard, so the default run skips it; run it by
+# hand with `flutter test --tags diagnostic` when a number needs re-checking.
+# golden: the rendered screens.
+tags:
+  diagnostic:
+    skip: "reads his workbook to print a number; run with --tags diagnostic"
+  golden:
