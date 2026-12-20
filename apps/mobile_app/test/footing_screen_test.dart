@@ -1,20 +1,40 @@
-// Selection behaviour on the footings screen: the plan and the detail card are
-// both derived from the selected footing's result, and the screen opens on the
-// footing that uses most of the allowable soil pressure.
+// Selection behaviour on the footings screen: the section drawing and the
+// detail card are both derived from the selected footing's result, and the
+// screen opens on the footing that uses most of the allowable soil pressure.
+// The list is its own tab; tapping a row opens the detail.
 
+import 'dart:io';
+
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:monsha/design/footing_drawings.dart';
+import 'package:monsha/design/sheet_scaffold.dart';
 import 'package:monsha/footing_engine.dart';
 import 'package:monsha/footing_screen.dart';
-import 'package:monsha/painters.dart';
 
-String _paintedCode(WidgetTester tester) {
-  final paint = tester.widget<CustomPaint>(find.byWidgetPredicate(
-      (w) => w is CustomPaint && w.painter is FootingResultPainter));
-  return (paint.painter as FootingResultPainter).footing.code;
+/// The footing the DETAIL tab says it is showing, read from its section label.
+String _detailCode(WidgetTester tester) {
+  final label = tester
+      .widgetList<SectionLabel>(find.byType(SectionLabel))
+      .firstWhere((l) => l.text == 'SECTION');
+  return label.trailing ?? '';
+}
+
+double _drawnB(WidgetTester tester) =>
+    tester.widget<FootingSectionDrawing>(find.byType(FootingSectionDrawing)).sizeBM;
+
+Future<void> _loadManrope() async {
+  final file = File('assets/fonts/Manrope.ttf');
+  if (!file.existsSync()) return;
+  final loader = FontLoader('Manrope');
+  loader.addFont(Future.value(ByteData.sublistView(file.readAsBytesSync())));
+  await loader.load();
 }
 
 void main() {
+  setUpAll(_loadManrope);
+
   testWidgets('opens on the governing footing and follows a tap',
       (tester) async {
     final design = workbookFootings();
@@ -27,13 +47,21 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: FootingScreen()));
     await tester.pumpAndSettle();
 
-    expect(_paintedCode(tester), worst.code);
+    expect(find.text(worst.code), findsOneWidget);
+
+    await tester.tap(find.text(worst.code));
+    await tester.pumpAndSettle();
+    expect(_detailCode(tester), worst.code);
+    expect(_drawnB(tester), worst.sizeBM);
 
     final other = design.results.firstWhere((f) => f.code != worst.code);
-    await tester.tap(find.text(other.code).first);
+    await tester.tap(find.text('FOOTINGS'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(other.code));
     await tester.pumpAndSettle();
 
-    expect(_paintedCode(tester), other.code);
+    expect(_detailCode(tester), other.code);
+    expect(_drawnB(tester), other.sizeBM);
   });
 
   testWidgets('the detail card names the selected footing', (tester) async {
@@ -46,11 +74,12 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: FootingScreen()));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text(target.code).first);
+    await tester.tap(find.text(target.code));
     await tester.pumpAndSettle();
 
-    await tester.scrollUntilVisible(find.text('تفصيل ${target.code}'), 300,
+    expect(_detailCode(tester), target.code);
+    await tester.scrollUntilVisible(find.text('BEARING'), 300,
         scrollable: find.byType(Scrollable).first);
-    expect(find.text('تفصيل ${target.code}'), findsOneWidget);
+    expect(find.text('BEARING'), findsOneWidget);
   });
 }

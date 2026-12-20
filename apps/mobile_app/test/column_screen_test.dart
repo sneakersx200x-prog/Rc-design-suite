@@ -1,20 +1,41 @@
-// Selection behaviour on the columns screen. The drawing and the detail card
-// both read the selected row's own result, so a tap has to move them together,
-// and the screen opens on the governing column rather than an arbitrary one.
+// Selection behaviour on the columns screen. The section drawing and the
+// detail card both read the selected row's own result, so a tap has to move
+// them together, and the screen opens on the governing column rather than an
+// arbitrary one. The list is its own tab; tapping a row opens the detail.
 
+import 'dart:io';
+
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:monsha/column_engine.dart';
 import 'package:monsha/column_screen.dart';
-import 'package:monsha/painters.dart';
+import 'package:monsha/design/sheet_scaffold.dart';
+import 'package:monsha/design/slab_drawings.dart';
 
-String _paintedCode(WidgetTester tester) {
-  final paint = tester.widget<CustomPaint>(find.byWidgetPredicate(
-      (w) => w is CustomPaint && w.painter is ColumnRebarPainter));
-  return (paint.painter as ColumnRebarPainter).group.code;
+/// The group the DETAIL tab says it is showing, read from its section label
+/// rather than from the list behind it.
+String _detailCode(WidgetTester tester) {
+  final label = tester
+      .widgetList<SectionLabel>(find.byType(SectionLabel))
+      .firstWhere((l) => l.text == 'SECTION');
+  return label.trailing ?? '';
+}
+
+int _drawnBars(WidgetTester tester) =>
+    tester.widget<ColumnSectionDrawing>(find.byType(ColumnSectionDrawing)).bars;
+
+Future<void> _loadManrope() async {
+  final file = File('assets/fonts/Manrope.ttf');
+  if (!file.existsSync()) return;
+  final loader = FontLoader('Manrope');
+  loader.addFont(Future.value(ByteData.sublistView(file.readAsBytesSync())));
+  await loader.load();
 }
 
 void main() {
+  setUpAll(_loadManrope);
+
   testWidgets('opens on the governing column and follows a tap',
       (tester) async {
     final design = workbookDesign();
@@ -34,13 +55,22 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: ColumnScreen()));
     await tester.pumpAndSettle();
 
-    expect(_paintedCode(tester), worst.code);
+    // The list is the tab the screen opens on, and the governing row is in it.
+    expect(find.text(worst.code), findsOneWidget);
+
+    await tester.tap(find.text(worst.code));
+    await tester.pumpAndSettle();
+    expect(_detailCode(tester), '${worst.code} · group ${worst.group}');
+    expect(_drawnBars(tester), worst.barCount);
 
     final other = design.groups.firstWhere((g) => g.code != worst.code);
-    await tester.tap(find.text(other.code).first);
+    await tester.tap(find.text('GROUPS'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(other.code));
     await tester.pumpAndSettle();
 
-    expect(_paintedCode(tester), other.code);
+    expect(_detailCode(tester), '${other.code} · group ${other.group}');
+    expect(_drawnBars(tester), other.barCount);
   });
 
   testWidgets('the detail card names the selected column', (tester) async {
@@ -53,11 +83,12 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: ColumnScreen()));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text(target.code).first);
+    await tester.tap(find.text(target.code));
     await tester.pumpAndSettle();
 
-    await tester.scrollUntilVisible(find.text('تفصيل ${target.code}'), 300,
+    expect(_detailCode(tester), '${target.code} · group ${target.group}');
+    await tester.scrollUntilVisible(find.text('QUANTITIES'), 300,
         scrollable: find.byType(Scrollable).first);
-    expect(find.text('تفصيل ${target.code}'), findsOneWidget);
+    expect(find.text('QUANTITIES'), findsOneWidget);
   });
 }

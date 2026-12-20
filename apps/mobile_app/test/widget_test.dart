@@ -28,6 +28,9 @@ void main() {
     await tester.tap(find.textContaining('Slabs'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Solid slab'), findsOneWidget);
+    // The panel table is the screen's last tab.
+    await tester.tap(find.text('RESULTS'));
+    await tester.pumpAndSettle();
     await tester.dragUntilVisible(
       find.textContaining('Panel table'),
       find.byType(Scrollable).first,

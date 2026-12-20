@@ -106,6 +106,7 @@ void main() {
     );
   });
 
+
   testWidgets('home screen, phone viewport', (tester) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3.0;
@@ -116,6 +117,7 @@ void main() {
       matchesGoldenFile('goldens/home_screen_default.png'),
     );
   });
+
 
   testWidgets('slab screen reached from home', (tester) async {
     tester.view.physicalSize = const Size(1080, 4600);
@@ -129,6 +131,7 @@ void main() {
       matchesGoldenFile('goldens/slab_screen_full.png'),
     );
   });
+
 
   testWidgets('panel table reached from the slab screen', (tester) async {
     tester.view.physicalSize = const Size(1080, 5200);
@@ -147,6 +150,7 @@ void main() {
     );
   });
 
+
   testWidgets('splash', (tester) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3.0;
@@ -158,6 +162,7 @@ void main() {
     await tester.pumpAndSettle();
     await expectLater(find.byType(SplashScreen), matchesGoldenFile('goldens/splash_full.png'));
   });
+
 
   testWidgets('splash premium', (tester) async {
     tester.view.physicalSize = const Size(1080, 2400);
@@ -191,6 +196,7 @@ void main() {
     });
   }
 
+
   testWidgets('home premium', (tester) async {
     tester.view.physicalSize = const Size(1080, 3600);
     tester.view.devicePixelRatio = 3.0;
@@ -204,6 +210,7 @@ void main() {
     await expectLater(find.byType(HomePremium), matchesGoldenFile('goldens/home_premium.png'));
   });
 
+
   testWidgets('design system', (tester) async {
     tester.view.physicalSize = const Size(1080, 4500);
     tester.view.devicePixelRatio = 3.0;
@@ -215,6 +222,7 @@ void main() {
       matchesGoldenFile('goldens/design_system_full.png'),
     );
   });
+
 
   testWidgets('beam screen reached from home', (tester) async {
     tester.view.physicalSize = const Size(1080, 9600);
@@ -310,8 +318,6 @@ void main() {
   }
 
 
-
-
   testWidgets('projects empty state', (tester) async {
     final dir = Directory.systemTemp.createTempSync('mansha-golden-empty');
     addTearDown(() => dir.deleteSync(recursive: true));
@@ -328,37 +334,6 @@ void main() {
 
 
   // His own file, opened the way the picker opens it: the same call, from a path.
-  testWidgets('home with his workbook open', (tester) async {
-    tester.view.physicalSize = const Size(1080, 3400);
-    tester.view.devicePixelRatio = 3.0;
-    addTearDown(tester.view.reset);
-    const path = '/downloads/build334-de7afeb5.xlsx';
-    final source = await tester.runAsync(() => WorkbookFiles.open(path));
-    expect(source, isNotNull);
-    // A measured time changes every run; the golden holds it still.
-    WorkbookFiles.lastOpenMs = 4100;
-    await tester.pumpWidget(const MaterialApp(home: HomePremium(projectName: 'Tower A')));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 60));
-    await expectLater(find.byType(HomePremium),
-        matchesGoldenFile('goldens/home_workbook_open.png'));
-  });
-
-  testWidgets('beam results read from his workbook file', (tester) async {
-    tester.view.physicalSize = const Size(1080, 2600);
-    tester.view.devicePixelRatio = 3.0;
-    addTearDown(tester.view.reset);
-    const path = '/downloads/build334-de7afeb5.xlsx';
-    final source = await tester.runAsync(() => WorkbookFiles.open(path));
-    expect(source, isNotNull);
-    await tester.pumpWidget(const MaterialApp(home: BeamScreen()));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 80));
-    await tester.tap(find.text('RESULTS'));
-    await tester.pumpAndSettle();
-    await expectLater(find.byType(BeamScreen),
-        matchesGoldenFile('goldens/beam_file_results.png'));
-  });
 
 
   testWidgets('beam results from the compiled asset, for comparison', (tester) async {
@@ -376,88 +351,6 @@ void main() {
         matchesGoldenFile('goldens/beam_asset_results.png'));
   });
 
-
-  testWidgets('slab results read from his workbook file', (tester) async {
-    tester.view.physicalSize = const Size(1080, 3400);
-    tester.view.devicePixelRatio = 3.0;
-    addTearDown(tester.view.reset);
-    final source = await tester.runAsync(() => WorkbookFiles.open('/downloads/build334-de7afeb5.xlsx'));
-    expect(source, isNotNull);
-    await tester.pumpWidget(const MaterialApp(home: SlabScreen()));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 60));
-    await tester.tap(find.text('RESULTS'));
-    await tester.pump();
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 900)));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 40));
-    await expectLater(find.byType(SlabScreen),
-        matchesGoldenFile('goldens/slab_file_results.png'));
-  });
-
-
-  testWidgets('SFD/BMD read from his workbook file', (tester) async {
-    tester.view.physicalSize = const Size(1080, 2600);
-    tester.view.devicePixelRatio = 3.0;
-    addTearDown(tester.view.reset);
-    final source = await tester.runAsync(() => WorkbookFiles.open('/downloads/build334-de7afeb5.xlsx'));
-    expect(source, isNotNull);
-    await tester.pumpWidget(const MaterialApp(home: BeamScreen()));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 80));
-    await tester.tap(find.text('SFD / BMD'));
-    await tester.pumpAndSettle();
-    await expectLater(find.byType(BeamScreen),
-        matchesGoldenFile('goldens/beam_file_diagrams.png'));
-  });
-
-
-  testWidgets('pile cap checks read from his workbook file', (tester) async {
-    tester.view.physicalSize = const Size(1080, 3000);
-    tester.view.devicePixelRatio = 3.0;
-    addTearDown(tester.view.reset);
-    final source = await tester.runAsync(() => WorkbookFiles.open('/downloads/build334-de7afeb5.xlsx'));
-    expect(source, isNotNull);
-    await tester.pumpWidget(const MaterialApp(home: PileCapScreen()));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 80));
-    await expectLater(find.byType(PileCapScreen),
-        matchesGoldenFile('goldens/pilecap_file_checks.png'));
-  });
-
-
-  testWidgets('column detail read from his workbook file', (tester) async {
-    tester.view.physicalSize = const Size(1080, 3200);
-    tester.view.devicePixelRatio = 3.0;
-    addTearDown(tester.view.reset);
-    final source = await tester.runAsync(() => WorkbookFiles.open('/downloads/build334-de7afeb5.xlsx'));
-    expect(source, isNotNull);
-    await tester.pumpWidget(const MaterialApp(home: ColumnScreen()));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 60));
-    await tester.tap(find.text('DETAIL'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 60));
-    await expectLater(find.byType(ColumnScreen),
-        matchesGoldenFile('goldens/column_file_detail.png'));
-  });
-
-
-  testWidgets('footing detail read from his workbook file', (tester) async {
-    tester.view.physicalSize = const Size(1080, 3200);
-    tester.view.devicePixelRatio = 3.0;
-    addTearDown(tester.view.reset);
-    final source = await tester.runAsync(() => WorkbookFiles.open('/downloads/build334-de7afeb5.xlsx'));
-    expect(source, isNotNull);
-    await tester.pumpWidget(const MaterialApp(home: FootingScreen()));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 60));
-    await tester.tap(find.text('DETAIL'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 60));
-    await expectLater(find.byType(FootingScreen),
-        matchesGoldenFile('goldens/footing_file_detail.png'));
-  });
 
   testWidgets('beam diagrams tab', (tester) async {
     tester.view.physicalSize = const Size(1080, 2600);
@@ -516,6 +409,7 @@ void main() {
     });
   }
 
+
   testWidgets('columns screen reached from home', (tester) async {
     // Phone width, tall enough to hold the whole page: 360 x 2400 logical.
     tester.view.physicalSize = const Size(1080, 9600);
@@ -530,6 +424,7 @@ void main() {
     );
   });
 
+
   testWidgets('columns screen, phone viewport', (tester) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3.0;
@@ -542,6 +437,7 @@ void main() {
       matchesGoldenFile('goldens/column_screen_phone.png'),
     );
   });
+
 
   testWidgets('footings screen reached from home', (tester) async {
     tester.view.physicalSize = const Size(1080, 8400);
@@ -556,6 +452,7 @@ void main() {
     );
   });
 
+
   testWidgets('footings screen, phone viewport', (tester) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3.0;
@@ -569,6 +466,7 @@ void main() {
     );
   });
 
+
   testWidgets('pile cap screen, full page', (tester) async {
     tester.view.physicalSize = const Size(1080, 5200);
     tester.view.devicePixelRatio = 3.0;
@@ -581,6 +479,7 @@ void main() {
       matchesGoldenFile('goldens/pile_cap_full.png'),
     );
   });
+
 
   testWidgets('pile cap screen, phone viewport', (tester) async {
     tester.view.physicalSize = const Size(1080, 2400);

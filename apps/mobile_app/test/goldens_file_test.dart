@@ -1,0 +1,190 @@
+@Tags(['golden'])
+library;
+
+// Golden renders of screens that read his workbook file, kept apart from the
+// asset suite: opening the file takes seconds, and every one of these in the
+// same run as the rest did not finish. Run this file on its own after
+// regenerating any of its PNGs:
+//   flutter test test/goldens_file_test.dart --update-goldens
+//
+// Every number on these screens is a stored value read from the file, shown
+// with the cell it came from; nothing here is computed from the file.
+
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:monsha/beam_screen.dart';
+import 'package:monsha/column_screen.dart';
+import 'package:monsha/design/home_premium.dart';
+import 'package:monsha/eval/workbook_service.dart';
+import 'package:monsha/eval/workbook_source.dart';
+import 'package:monsha/footing_screen.dart';
+import 'package:monsha/pile_cap_screen.dart';
+import 'package:monsha/slab_screen.dart';
+
+Future<void> _loadFonts() async {
+  const latin = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf';
+  const arabic = '/usr/share/fonts/truetype/noto/NotoNaskhArabic-Regular.ttf';
+  final loader = FontLoader('Roboto');
+  for (final path in [latin, arabic]) {
+    final file = File(path);
+    if (!file.existsSync()) {
+      throw StateError('font not found: $path');
+    }
+    loader.addFont(Future.value(ByteData.sublistView(file.readAsBytesSync())));
+  }
+  await loader.load();
+
+  final manrope = File('assets/fonts/Manrope.ttf');
+  if (manrope.existsSync()) {
+    final l = FontLoader('Manrope');
+    l.addFont(Future.value(ByteData.sublistView(manrope.readAsBytesSync())));
+    await l.load();
+  }
+
+  const icons = '/tmp/tc/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf';
+  final iconFile = File(icons);
+  if (iconFile.existsSync()) {
+    final iconLoader = FontLoader('MaterialIcons');
+    iconLoader.addFont(Future.value(ByteData.sublistView(iconFile.readAsBytesSync())));
+    await iconLoader.load();
+  }
+}
+
+void main() {
+  setUpAll(() async {
+    await _loadFonts();
+    final graph = Platform.environment['WORKBOOK_GRAPH'] ??
+        '../../tools/graph/build334.graph.tsv.gz';
+    if (File(graph).existsSync()) {
+      WorkbookService.overridePath = graph;
+      await WorkbookService.load();
+    }
+  });
+
+  // No test inherits the previous one's open file.
+  setUp(() {
+    WorkbookService.clear();
+    WorkbookService.filePath = null;
+    WorkbookFiles.current = null;
+    WorkbookFiles.lastOpenMs = null;
+  });
+
+  testWidgets('home with his workbook open', (tester) async {
+    tester.view.physicalSize = const Size(1080, 3400);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    const path = '/downloads/build334-de7afeb5.xlsx';
+    final source = await tester.runAsync(() => WorkbookFiles.open(path));
+    expect(source, isNotNull);
+    // A measured time changes every run; the golden holds it still.
+    WorkbookFiles.lastOpenMs = 4100;
+    await tester.pumpWidget(const MaterialApp(home: HomePremium(projectName: 'Tower A')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    await expectLater(find.byType(HomePremium),
+        matchesGoldenFile('goldens/home_workbook_open.png'));
+  });
+
+
+  testWidgets('beam results read from his workbook file', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2600);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    const path = '/downloads/build334-de7afeb5.xlsx';
+    final source = await tester.runAsync(() => WorkbookFiles.open(path));
+    expect(source, isNotNull);
+    await tester.pumpWidget(const MaterialApp(home: BeamScreen()));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+    await tester.tap(find.text('RESULTS'));
+    await tester.pumpAndSettle();
+    await expectLater(find.byType(BeamScreen),
+        matchesGoldenFile('goldens/beam_file_results.png'));
+  });
+
+
+  testWidgets('slab results read from his workbook file', (tester) async {
+    tester.view.physicalSize = const Size(1080, 3400);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    final source = await tester.runAsync(() => WorkbookFiles.open('/downloads/build334-de7afeb5.xlsx'));
+    expect(source, isNotNull);
+    await tester.pumpWidget(const MaterialApp(home: SlabScreen()));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    await tester.tap(find.text('RESULTS'));
+    await tester.pump();
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 900)));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 40));
+    await expectLater(find.byType(SlabScreen),
+        matchesGoldenFile('goldens/slab_file_results.png'));
+  });
+
+
+  testWidgets('SFD/BMD read from his workbook file', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2600);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    final source = await tester.runAsync(() => WorkbookFiles.open('/downloads/build334-de7afeb5.xlsx'));
+    expect(source, isNotNull);
+    await tester.pumpWidget(const MaterialApp(home: BeamScreen()));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+    await tester.tap(find.text('SFD / BMD'));
+    await tester.pumpAndSettle();
+    await expectLater(find.byType(BeamScreen),
+        matchesGoldenFile('goldens/beam_file_diagrams.png'));
+  });
+
+
+  testWidgets('pile cap checks read from his workbook file', (tester) async {
+    tester.view.physicalSize = const Size(1080, 3000);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    final source = await tester.runAsync(() => WorkbookFiles.open('/downloads/build334-de7afeb5.xlsx'));
+    expect(source, isNotNull);
+    await tester.pumpWidget(const MaterialApp(home: PileCapScreen()));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+    await expectLater(find.byType(PileCapScreen),
+        matchesGoldenFile('goldens/pilecap_file_checks.png'));
+  });
+
+
+  testWidgets('column detail read from his workbook file', (tester) async {
+    tester.view.physicalSize = const Size(1080, 3200);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    final source = await tester.runAsync(() => WorkbookFiles.open('/downloads/build334-de7afeb5.xlsx'));
+    expect(source, isNotNull);
+    await tester.pumpWidget(const MaterialApp(home: ColumnScreen()));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    await tester.tap(find.text('DETAIL'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    await expectLater(find.byType(ColumnScreen),
+        matchesGoldenFile('goldens/column_file_detail.png'));
+  });
+
+
+  testWidgets('footing detail read from his workbook file', (tester) async {
+    tester.view.physicalSize = const Size(1080, 3200);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    final source = await tester.runAsync(() => WorkbookFiles.open('/downloads/build334-de7afeb5.xlsx'));
+    expect(source, isNotNull);
+    await tester.pumpWidget(const MaterialApp(home: FootingScreen()));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    await tester.tap(find.text('DETAIL'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    await expectLater(find.byType(FootingScreen),
+        matchesGoldenFile('goldens/footing_file_detail.png'));
+  });
+}
