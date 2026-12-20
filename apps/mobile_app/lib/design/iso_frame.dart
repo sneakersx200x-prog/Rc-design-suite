@@ -20,25 +20,31 @@ const int _bays = 3;
 const int _levels = 6;
 
 class IsoFrame extends StatelessWidget {
-  const IsoFrame({super.key, this.showDimensions = true});
+  const IsoFrame({super.key, this.showDimensions = true, this.compact = false});
   final bool showDimensions;
+
+  /// A miniature: the same frame, its margins and furniture dropped so it
+  /// still reads at a hundred pixels.
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
-    return CustomPaint(painter: IsoFramePainter(showDimensions: showDimensions));
+    return CustomPaint(painter: IsoFramePainter(showDimensions: showDimensions, compact: compact));
   }
 }
 
 class IsoFramePainter extends CustomPainter {
-  IsoFramePainter({this.showDimensions = true});
+  IsoFramePainter({this.showDimensions = true, this.compact = false});
   final bool showDimensions;
+  final bool compact;
 
   @override
   void paint(Canvas canvas, Size size) {
     final span = _bays * _bay;
     final height = _levels * _storey;
     // Room for the height dimension on the left and the bay chain below.
-    const left = 34.0, right = 16.0, top = 8.0, bottom = 50.0;
+    final left = compact ? 3.0 : 38.0, right = compact ? 4.0 : 16.0;
+    final top = compact ? 3.0 : 8.0, bottom = compact ? 6.0 : 50.0;
     final s = math.min((size.width - left - right) / (span + _cos30 * _returnDepth + 0.5),
         (size.height - top - bottom) / (height + _sin30 * _returnDepth + 0.9));
     final ox = left + (size.width - left - right - span * s) / 2;
@@ -85,7 +91,7 @@ class IsoFramePainter extends CustomPainter {
 
     _frame(canvas, p, s);
 
-    if (!showDimensions) return;
+    if (!showDimensions || compact) return;
     _dimensions(canvas, p, s, size, span, height);
   }
 
@@ -202,16 +208,16 @@ class IsoFramePainter extends CustomPainter {
       final y = p(0, k * _storey).dy;
       canvas.drawLine(Offset(chainX - 3.5, y), Offset(chainX + 3.5, y), tick);
     }
-    _label(canvas, '3.00', Offset(chainX - 9, p(0, height).dy + (_levels * _storey * s) / 2),
-        rotate: -math.pi / 2);
+    _label(canvas, '3.00', Offset(chainX - 11, p(0, height).dy + (_levels * _storey * s) / 2),
+        rotate: -math.pi / 2, size: 11.0);
 
     // Overall height, further out.
     final overallX = chainX - 20;
     canvas.drawLine(Offset(overallX, p(0, 0).dy), Offset(overallX, p(0, height).dy), dim);
     canvas.drawLine(Offset(overallX - 4, p(0, 0).dy), Offset(overallX + 4, p(0, 0).dy), tick);
     canvas.drawLine(Offset(overallX - 4, p(0, height).dy), Offset(overallX + 4, p(0, height).dy), tick);
-    _label(canvas, '18.00', Offset(overallX - 8, p(0, height).dy + (_levels * _storey * s) / 2),
-        rotate: -math.pi / 2);
+    _label(canvas, '18.00', Offset(overallX - 12, p(0, height).dy + (_levels * _storey * s) / 2),
+        rotate: -math.pi / 2, size: 11.0);
 
     // Level datum on the ground line, the way a sheet marks zero.
     final datumAt = p(-0.9, 0);
@@ -247,7 +253,7 @@ class IsoFramePainter extends CustomPainter {
         style: TextStyle(
           fontFamily: 'Manrope',
           fontSize: size,
-          letterSpacing: 0.9,
+          letterSpacing: size >= 10 ? 1.1 : 0.9,
           fontWeight: FontWeight.w600,
           color: const Color(0x99FFFFFF),
         ),
@@ -264,4 +270,27 @@ class IsoFramePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant IsoFramePainter oldDelegate) =>
       oldDelegate.showDimensions != showDimensions;
+}
+
+/// The blueprint grid the sheet sits on: 24 px squares at 3 percent.
+class SheetGrid extends CustomPainter {
+  const SheetGrid({this.step = 24, this.alpha = 0.03});
+  final double step;
+  final double alpha;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final grid = Paint()
+      ..color = Colors.white.withValues(alpha: alpha)
+      ..strokeWidth = 1;
+    for (var x = 0.0; x <= size.width; x += step) {
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), grid);
+    }
+    for (var y = 0.0; y <= size.height; y += step) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), grid);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant SheetGrid old) => old.step != step || old.alpha != alpha;
 }

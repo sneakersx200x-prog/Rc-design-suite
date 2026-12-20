@@ -1,0 +1,140 @@
+// Module marks drawn in the splash's language: hairline line work with one
+// member picked out in blue, the way a sheet draws a section.
+//
+// Nothing here is decoration for its own sake: each glyph is the thing the
+// module designs, drawn to scale inside its box.
+
+import 'package:material_ui/material_ui.dart';
+
+import 'tokens.dart';
+
+class ModuleGlyph extends StatelessWidget {
+  const ModuleGlyph(this.kind, {super.key, this.dim = false, this.size = 44});
+  final GlyphKind kind;
+  final bool dim;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(size: Size.square(size), painter: _GlyphPainter(kind, dim));
+  }
+}
+
+enum GlyphKind { beam, slab, column, footing, pileCap, steel, analysis, reports }
+
+class _GlyphPainter extends CustomPainter {
+  _GlyphPainter(this.kind, this.dim);
+  final GlyphKind kind;
+  final bool dim;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.width / 44.0;
+    canvas.scale(s);
+    final ink = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.1
+      ..strokeCap = StrokeCap.round
+      ..color = Colors.white.withValues(alpha: dim ? 0.30 : 0.78);
+    final soft = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.8
+      ..color = Colors.white.withValues(alpha: dim ? 0.16 : 0.34);
+    final accent = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6
+      ..strokeCap = StrokeCap.round
+      ..color = dim ? Colors.white.withValues(alpha: 0.24) : MColors.blue500;
+    final accentFill = Paint()..color = dim ? Colors.white.withValues(alpha: 0.24) : MColors.blue500;
+
+    void tri(Offset c, double w) {
+      final path = Path()
+        ..moveTo(c.dx - w, c.dy)
+        ..lineTo(c.dx + w, c.dy)
+        ..lineTo(c.dx, c.dy + w * 1.2)
+        ..close();
+      canvas.drawPath(path, ink);
+    }
+
+    switch (kind) {
+      case GlyphKind.beam:
+        canvas.drawRect(const Rect.fromLTRB(5, 15, 39, 26), ink);
+        for (var x = 11.0; x <= 33; x += 5.5) {
+          canvas.drawLine(Offset(x, 16.5), Offset(x, 24.5), soft);
+        }
+        canvas.drawLine(const Offset(7, 18), const Offset(37, 18), accent);
+        tri(const Offset(8, 26), 4);
+        tri(const Offset(36, 26), 4);
+        canvas.drawLine(const Offset(5, 31.5), const Offset(39, 31.5), soft);
+      case GlyphKind.slab:
+        canvas.drawRect(const Rect.fromLTRB(5, 18, 39, 23), ink);
+        for (var x = 6.0; x < 39; x += 3.2) {
+          canvas.drawLine(Offset(x, 23), Offset(x + 2.4, 18), soft);
+        }
+        canvas.drawLine(const Offset(6, 19.6), const Offset(38, 19.6), accent);
+        tri(const Offset(9, 24), 3.6);
+        tri(const Offset(35, 24), 3.6);
+      case GlyphKind.column:
+        canvas.drawRect(const Rect.fromLTRB(14, 11, 30, 33), ink);
+        canvas.drawRect(const Rect.fromLTRB(17, 14, 27, 30), soft);
+        for (final o in [
+          const Offset(16, 13), const Offset(28, 13),
+          const Offset(16, 31), const Offset(28, 31),
+        ]) {
+          canvas.drawCircle(o, 1.7, accentFill);
+        }
+      case GlyphKind.footing:
+        // A pad footing in section: a wide base, the column stub on it, and
+        // the reinforcement mat one line above the base.
+        canvas.drawRect(const Rect.fromLTRB(5, 26, 39, 34), ink);
+        canvas.drawRect(const Rect.fromLTRB(19, 11, 25, 26), ink);
+        for (var x = 6.0; x < 38; x += 3.4) {
+          canvas.drawLine(Offset(x, 34), Offset(x + 2.2, 29), soft);
+        }
+        canvas.drawLine(const Offset(7, 30), const Offset(37, 30), accent);
+      case GlyphKind.pileCap:
+        // A cap on two piles: the cap, its column stub, and the piles driven
+        // through the soil line.
+        canvas.drawRect(const Rect.fromLTRB(6, 19, 38, 28), ink);
+        canvas.drawRect(const Rect.fromLTRB(19, 9, 25, 19), ink);
+        canvas.drawRect(const Rect.fromLTRB(11, 28, 16, 39), soft);
+        canvas.drawRect(const Rect.fromLTRB(28, 28, 33, 39), soft);
+        canvas.drawLine(const Offset(11, 31), const Offset(16, 36), soft);
+        canvas.drawLine(const Offset(16, 31), const Offset(11, 36), soft);
+        canvas.drawLine(const Offset(28, 31), const Offset(33, 36), soft);
+        canvas.drawLine(const Offset(33, 31), const Offset(28, 36), soft);
+        canvas.drawLine(const Offset(7, 23.5), const Offset(37, 23.5), accent);
+        canvas.drawLine(const Offset(3, 28), const Offset(41, 28), soft);
+      case GlyphKind.steel:
+        canvas.drawLine(const Offset(10, 13), const Offset(34, 13), ink);
+        canvas.drawLine(const Offset(10, 31), const Offset(34, 31), ink);
+        canvas.drawLine(const Offset(10, 16.5), const Offset(34, 16.5), soft);
+        canvas.drawLine(const Offset(10, 27.5), const Offset(34, 27.5), soft);
+        canvas.drawLine(const Offset(20, 13), const Offset(20, 31), ink);
+        canvas.drawLine(const Offset(24, 13), const Offset(24, 31), ink);
+      case GlyphKind.analysis:
+        final path = Path()
+          ..moveTo(6, 20)
+          ..quadraticBezierTo(22, 30, 38, 20);
+        canvas.drawPath(path, ink);
+        canvas.drawLine(const Offset(6, 20), const Offset(38, 20), soft);
+        tri(const Offset(8, 20), 3.4);
+        tri(const Offset(36, 20), 3.4);
+        canvas.drawLine(const Offset(22, 25), const Offset(22, 33), accent);
+        canvas.drawLine(const Offset(19, 30), const Offset(22, 33), accent);
+        canvas.drawLine(const Offset(25, 30), const Offset(22, 33), accent);
+      case GlyphKind.reports:
+        canvas.drawRect(const Rect.fromLTRB(12, 9, 32, 35), ink);
+        canvas.drawLine(const Offset(15, 14), const Offset(29, 14), soft);
+        canvas.drawLine(const Offset(15, 18), const Offset(29, 18), soft);
+        for (var i = 0; i < 4; i++) {
+          final h = 3.0 + i * 2.4;
+          canvas.drawRect(Rect.fromLTRB(16.0 + i * 3.4, 30 - h, 18.2 + i * 3.4, 30), accentFill);
+        }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _GlyphPainter oldDelegate) =>
+      oldDelegate.kind != kind || oldDelegate.dim != dim;
+}

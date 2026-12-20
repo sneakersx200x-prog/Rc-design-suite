@@ -54,7 +54,7 @@ class _SplashVectorState extends State<SplashVector> with SingleTickerProviderSt
             ),
           ),
         const Positioned.fill(
-          top: 16, bottom: 296,
+          top: 24, bottom: 348,
           child: Padding(padding: EdgeInsets.symmetric(horizontal: 8), child: IsoFrame()),
         ),
         const CustomPaint(painter: _Backdrop()),
