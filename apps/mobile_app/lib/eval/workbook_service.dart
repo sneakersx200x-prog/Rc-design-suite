@@ -48,10 +48,22 @@ class WorkbookService {
   static Future<Workbook> load({Set<String>? only}) async {
     final cached = _cached;
     if (cached != null && only == null) return cached;
+    // A screen asks for the one sheet it draws. Sheets already read are kept and
+    // the rest are added to them, so opening his 15 MB file costs one sheet the
+    // first time and nothing after that. Reading all 29 sheets took 7.4 s here;
+    // on a phone that is the difference between a screen and a blank page.
+    if (cached != null && only != null && only.every(cached.sheets.containsKey)) return cached;
     final file = filePath;
     if (file != null && File(file).existsSync()) {
       final wb = await XlsxWorkbook.load(file, only: only);
-      if (only == null) _cached = wb;
+      if (only == null) {
+        _cached = wb;
+      } else if (cached != null) {
+        cached.sheets.addAll(wb.sheets);
+        return cached;
+      } else {
+        _cached = wb;
+      }
       return wb;
     }
     final path = overridePath ?? Platform.environment['WORKBOOK_GRAPH'];
@@ -60,10 +72,23 @@ class WorkbookService {
       if (only == null) _cached = wb;
       return wb;
     }
+    if (filePath == null && overridePath == null) {
+      // Nothing to read at all. Say so rather than failing with a bundle error
+      // the person on the phone cannot act on.
+      throw const WorkbookMissing('No workbook is open. Open your file from the home screen.');
+    }
     final bytes = await rootBundle.load(assetPath);
     final data = bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes);
     final wb = await Workbook.fromStream(Stream.value(Uint8List.fromList(data)), only: only);
     if (only == null) _cached = wb;
     return wb;
   }
+}
+
+/// Thrown when a screen asks for numbers and there is no workbook to give it.
+class WorkbookMissing implements Exception {
+  const WorkbookMissing(this.message);
+  final String message;
+  @override
+  String toString() => message;
 }

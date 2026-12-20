@@ -50,8 +50,24 @@ class _BeamScreenState extends State<BeamScreen> {
 
   Future<void> _load() async {
     try {
-      final wb = await WorkbookService.load();
+      final wb = await WorkbookService.load(only: {beamSheetName});
       if (!mounted) return;
+      // An empty screen has to say why it is empty. These are three different
+      // things and they get three different sentences.
+      if (!wb.sheets.containsKey(beamSheetName)) {
+        setState(() {
+          _loadError = wb.storedOnly
+              ? 'The file you opened has no sheet called "$beamSheetName", so there is nothing here to show. '
+                  'Open a file that has the Beams sheet, or check which file you picked.'
+              : 'The compiled workbook in this build has no Beams sheet.';
+        });
+        return;
+      }
+      if (wb.storedOnly && wb.sheet(beamSheetName).isEmpty) {
+        setState(() => _loadError =
+            'The Beams sheet in the file you opened has no cells in it, so there is nothing here to show.');
+        return;
+      }
       setState(() {
         _sheet = BeamSheet(Evaluator(wb, beamSheetName));
         // A workbook opened from the user's file is read, never recalculated,

@@ -109,9 +109,10 @@ class _SheetStoredValuesState extends State<SheetStoredValues> {
 
   Future<void> _load() async {
     try {
-      // The whole workbook was read when the file was opened, so this is a
-      // cache lookup, not a second parse of a 15 MB file.
-      final wb = await WorkbookService.load();
+      // Only this block's own sheet is read. His file is 15 MB with 29 sheets;
+      // reading all of them to show one block is what made a phone sit on a
+      // blank page while it worked.
+      final wb = await WorkbookService.load(only: {widget.sheet});
       final sheetCells = wb.sheet(widget.sheet);
       final out = <String, String>{};
       var row = widget.row;

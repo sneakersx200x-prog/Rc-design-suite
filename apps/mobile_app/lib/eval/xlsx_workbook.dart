@@ -79,26 +79,24 @@ class XlsxWorkbook {
       names[name] = _unescape(m.group(1)!.trim());
     }
 
-    final sst = <String>[];
+    // The shared strings are 20 MB in his file and a phone does not have the
+    // time to turn all 36,850 of them into Dart strings for a screen that shows
+    // forty cells. The table is indexed once, cheaply, and a string is built
+    // only when a cell asks for it.
     final sstBytes = part('xl/sharedStrings.xml');
-    if (sstBytes != null) {
-      final sstText = _stripPrefixes(utf8.decode(sstBytes, allowMalformed: true));
-      for (final m in RegExp(r'<si>([\s\S]*?)</si>').allMatches(sstText)) {
-        final body = m.group(1)!;
-        final buf = StringBuffer();
-        for (final t in RegExp(r'<t[^>]*>([\s\S]*?)</t>').allMatches(body)) {
-          buf.write(_unescape(t.group(1)!));
-        }
-        sst.add(buf.toString());
-      }
-    }
+    final sstText = sstBytes == null
+        ? ''
+        : _stripPrefixes(utf8.decode(sstBytes, allowMalformed: true));
+    _SstTable? table;
+    _SstTable sst() => table ??= _SstTable(sstText);
 
     final sheets = <String, Map<String, Cell>>{};
     for (final entry in sheetPart.entries) {
       if (only != null && !only.contains(entry.key)) continue;
       final partBytes = part(entry.value);
       if (partBytes == null) continue;
-      sheets[entry.key] = _cells(_stripPrefixes(utf8.decode(partBytes, allowMalformed: true)), sst);
+      sheets[entry.key] =
+          _cells(_stripPrefixes(utf8.decode(partBytes, allowMalformed: true)), sst);
     }
 
     return Workbook(sheets, names, storedOnly: true);
@@ -112,7 +110,7 @@ class XlsxWorkbook {
   static String _stripPrefixes(String xml) =>
       xml.replaceAllMapped(RegExp(r'<(/?)([A-Za-z_][\w.-]*):'), (m) => '<${m.group(1) ?? ''}');
 
-  static Map<String, Cell> _cells(String xml, List<String> sst) {
+  static Map<String, Cell> _cells(String xml, _SstTable Function() sst) {
     final out = <String, Cell>{};
     for (final m in RegExp(r'<c\b([^>]*?)(?:/>|>([\s\S]*?)</c>)').allMatches(xml)) {
       final attrs = m.group(1) ?? '';
@@ -138,7 +136,8 @@ class XlsxWorkbook {
         switch (type) {
           case 's':
             final i = int.tryParse(raw);
-            value = (i != null && i >= 0 && i < sst.length) ? V.str(sst[i]) : const V.empty();
+            final t = (i == null || i < 0) ? null : sst().at(i);
+            value = t == null ? const V.empty() : V.str(t);
             break;
           case 'str':
           case 'inlineStr':
@@ -172,4 +171,47 @@ class XlsxWorkbook {
       .replaceAll('&apos;', "'")
       .replaceAll('&#10;', '\n')
       .replaceAll('&amp;', '&');
+}
+
+/// The shared-string table of a workbook, resolved on demand.
+///
+/// Building every string up front is what a phone cannot afford on his 20 MB
+/// table: it is a hundred times more text than any screen shows. The table
+/// records where each entry starts with a plain scan, and turns an entry into a
+/// string only when a cell refers to it, caching what it builds.
+class _SstTable {
+  _SstTable(this.text) {
+    var i = text.indexOf('<si>');
+    while (i >= 0) {
+      _starts.add(i);
+      i = text.indexOf('<si>', i + 4);
+    }
+  }
+
+  final String text;
+  final List<int> _starts = [];
+  final Map<int, String> _built = {};
+
+  String? at(int index) {
+    if (index < 0 || index >= _starts.length) return null;
+    final cached = _built[index];
+    if (cached != null) return cached;
+    final start = _starts[index];
+    final end = text.indexOf('</si>', start);
+    if (end < 0) return null;
+    final body = text.substring(start + 4, end);
+    final buf = StringBuffer();
+    var t = body.indexOf('<t');
+    while (t >= 0) {
+      final open = body.indexOf('>', t);
+      if (open < 0) break;
+      final close = body.indexOf('</t>', open);
+      if (close < 0) break;
+      buf.write(XlsxWorkbook._unescape(body.substring(open + 1, close)));
+      t = body.indexOf('<t', close);
+    }
+    final value = buf.toString();
+    _built[index] = value;
+    return value;
+  }
 }

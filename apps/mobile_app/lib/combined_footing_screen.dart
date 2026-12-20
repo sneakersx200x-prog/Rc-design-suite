@@ -36,7 +36,7 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
 
   Future<void> _load() async {
     try {
-      final wb = await WorkbookService.load();
+      final wb = await WorkbookService.load(only: {sheetName});
       final cells = wb.sheet(sheetName);
       final v = cells['C4']?.cached;
       final l = cells['B5']?.cached;
