@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'column_engine.dart';
 import 'painters.dart';
+import 'port_notice.dart';
 import 'theme.dart';
 
 // ---------------------------------------------------------------------------
@@ -55,6 +56,8 @@ class _ColumnScreenState extends State<ColumnScreen> {
       body: ListView(
         padding: const EdgeInsets.all(12),
         children: [
+          const PortNotice(),
+          const SizedBox(height: 8),
           _banner(),
           const SizedBox(height: 10),
           if (!design.fireCoverPass) _fireStrip(),

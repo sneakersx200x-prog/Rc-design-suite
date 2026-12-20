@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'footing_engine.dart';
 import 'painters.dart';
+import 'port_notice.dart';
 import 'theme.dart';
 
 // ---------------------------------------------------------------------------
@@ -50,6 +51,8 @@ class _FootingScreenState extends State<FootingScreen> {
       body: ListView(
         padding: const EdgeInsets.all(12),
         children: [
+          const PortNotice(),
+          const SizedBox(height: 8),
           _banner(),
           const SizedBox(height: 10),
           _summary(),
