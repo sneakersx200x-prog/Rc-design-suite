@@ -183,7 +183,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
         Padding(
           padding: const EdgeInsets.only(top: 2, bottom: 2),
           child: Text(
-              'Moments, his then the app: Mx ${_ref!.mx.toStringAsFixed(1)} then '
+              'Moments, his M\'x then the app\'s Mx: Mx ${_ref!.mx.toStringAsFixed(1)} then '
               '${_row.mxKNm.toStringAsFixed(1)}, My ${_ref!.my.toStringAsFixed(1)} then '
               '${_row.myKNm.toStringAsFixed(1)} kN·m',
               style: const TextStyle(

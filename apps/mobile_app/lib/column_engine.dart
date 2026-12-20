@@ -752,7 +752,17 @@ ColumnsDesign modelColumnDesign(BuildingModel model,
     locations.add(ColumnLocation(
       id: k + 1,
       type: ColumnType.of(type),
-      reactionKN: model.loadPerFloorOn(c),
+      // The axial is what the two frames hand this column: each panel's load is
+      // split between the two directions by his own reduction, so the X line's
+      // share plus the Y line's share is the column's own, and the wall and the
+      // beam's self weight come with them. Tributary area times areal load
+      // omitted both, which is why this column read a quarter light.
+      reactionKN: (xFrame != null && c.i < xFrame.columnAxialKN.length
+              ? xFrame.columnAxialKN[c.i].abs()
+              : model.loadPerFloorOn(c) / 2) +
+          (yFrame != null && c.j < yFrame.columnAxialKN.length
+              ? yFrame.columnAxialKN[c.j].abs()
+              : model.loadPerFloorOn(c) / 2),
       mxKNm: mx,
       myKNm: my,
       sourceCells: 'model: ${c.id} tributary ${c.tributaryM2.toStringAsFixed(2)} m2, '
