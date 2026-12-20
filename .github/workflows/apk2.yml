@@ -21,6 +21,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Reference workbook and the evaluator gate
+        # The workbook is a release asset, never a file in the tree or the
+        # history. It is fetched with the token, its sha is checked against the
+        # stamp the expected values were made from, the graph is compiled from
+        # it, the gate runs, and the workbook is thrown away. A sha mismatch
+        # fails here, before anything is compiled or built.
+        working-directory: .
+        run: |
+          set -euo pipefail
+          BUILD=$(python3 -c "import json;print(json.load(open('tools/gate/source.json'))['build'])")
+          SHA=$(python3 -c "import json;print(json.load(open('tools/gate/source.json'))['sha256'])")
+          API=$(python3 -c "import json;print(json.load(open('tools/gate/source.json'))['asset_api'])")
+          curl -sSL -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" \
+               -H "Accept: application/octet-stream" -o "/tmp/$BUILD.xlsx" "$API"
+          echo "$SHA  /tmp/$BUILD.xlsx" | sha256sum -c -
+          python3 tools/build_expected.py "/tmp/$BUILD.xlsx"
+          python3 tools/gate.py --graph "tools/graph/$BUILD.graph.json.gz" \
+                                --expected "tools/graph/$BUILD.expected.json.gz"
+          rm -f "/tmp/$BUILD.xlsx"
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

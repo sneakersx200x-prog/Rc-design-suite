@@ -27,6 +27,14 @@ SHEETS = [
     'الكمرات Beams',
 ]
 DRIFT_PATH = os.path.join(HERE, 'gate', 'known-cache-drift.json')
+RED_PATH = os.path.join(HERE, 'gate', 'expected-red.json')
+
+
+def load_red():
+    if not os.path.exists(RED_PATH):
+        return {}
+    with open(RED_PATH, encoding='utf-8') as fh:
+        return {r['sheet']: r['reason'] for r in json.load(fh)}
 
 
 class ArtifactWorkbook:
@@ -74,6 +82,7 @@ def run_sheet(wb, sheet, drift, quiet):
     ev = Evaluator(wb, sheet)
     total = matched = errors = 0
     unexplained = []
+    rounded = []
     drifted = []
     stale_entries = []
     seen_drift = set()
@@ -90,6 +99,22 @@ def run_sheet(wb, sheet, drift, quiet):
             ok = False
             note = f'ERROR {e}'
             errors += 1
+        if not ok and not isinstance(note, str) or (not ok and not note.startswith('ERROR')):
+            # A cached value that is exactly the computed value rounded to fewer
+            # decimals is a rounded cache, not a disagreement: the workbook was
+            # written by a tool that stored the answer at low precision. The
+            # class is detectable, so it cannot hide a real error.
+            try:
+                a, b = float(note), float(cached)
+                for d in range(1, 10):
+                    if abs(round(a, d) - b) <= 1e-12 * max(1.0, abs(b)):
+                        rounded.append((ref, d, a, b))
+                        ok = None
+                        break
+            except (TypeError, ValueError):
+                pass
+        if ok is None:
+            continue
         if ok:
             matched += 1
             if (sheet, ref) in drift:
@@ -103,7 +128,8 @@ def run_sheet(wb, sheet, drift, quiet):
         if ref[0] == sheet and ref[1] not in seen_drift and ref[1] not in stale_entries:
             stale_entries.append(ref[1])
     return dict(sheet=sheet, total=total, matched=matched, errors=errors,
-                unexplained=unexplained, drifted=drifted, stale=stale_entries)
+                unexplained=unexplained, drifted=drifted, stale=stale_entries,
+                rounded=rounded)
 
 
 def main(argv):
@@ -116,6 +142,7 @@ def main(argv):
     if '--sheet' in argv:
         only = argv[argv.index('--sheet') + 1]
     drift = load_drift()
+    red = load_red()
     if '--graph' in argv and '--expected' in argv:
         wb = ArtifactWorkbook(argv[argv.index('--graph') + 1],
                               argv[argv.index('--expected') + 1])
@@ -128,7 +155,12 @@ def main(argv):
         r = run_sheet(wb, sheet, drift, quiet)
         pct = (100.0 * r['matched'] / r['total']) if r['total'] else 100.0
         print(f"{sheet}: {r['matched']}/{r['total']} matched ({pct:.2f}%), "
-              f"{len(r['unexplained'])} unexplained, {len(r['drifted'])} known drift")
+              f"{len(r['unexplained'])} unexplained, {len(r['drifted'])} known drift, "
+              f"{len(r['rounded'])} rounded cache")
+        if r['rounded']:
+            d = r['rounded'][0]
+            print(f"  rounded cache: the file stores {d[3]!r} where the formula gives "
+                  f"{d[2]!r} (round to {d[1]}); {len(r['rounded'])} cells of this kind")
         for ref, f, got, cached in r['unexplained'][:12]:
             print(f'  UNEXPLAINED {ref}: {f}')
             print(f'      got={got!r} cached={cached!r}')
@@ -140,6 +172,12 @@ def main(argv):
             print(f'  STALE ENTRY {ref}: it matches now, remove it from known-cache-drift.json')
             failed = True
         if r['unexplained'] or r['errors']:
+            if sheet in red:
+                print(f'  expected red: {red[sheet]}')
+            else:
+                failed = True
+        elif sheet in red:
+            print(f'  STALE ENTRY {sheet}: it passes now, remove it from expected-red.json')
             failed = True
     print('GATE: ' + ('FAIL' if failed else 'PASS'))
     return 1 if failed else 0

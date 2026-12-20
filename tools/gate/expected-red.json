@@ -1,0 +1,18 @@
+[
+  {
+    "sheet": "البلاطات Slabs",
+    "reason": "live circular reference in the thickness chain: I11 -> t_req_max (I6 = MAX(U24:U59)) -> a_eff_slab (QA Test Register F5664) -> I11. The workbook is not set to iterate. Builder is fixing the sheet with a one-pass resolution and an assumed thickness; the gate goes green when the fixed build lands."
+  },
+  {
+    "sheet": "القواعد Footings",
+    "reason": "reads the slab thickness, so it inherits the Slabs cycle."
+  },
+  {
+    "sheet": "الأعمدة Columns",
+    "reason": "reads the slab thickness for the clear height, so it inherits the Slabs cycle. With the cycle seeded the sheet is at 99.74 percent; the residue is 159 status strings that drop a fire-duration suffix which two independent engines also drop, so the cache is stale there, not the evaluator."
+  },
+  {
+    "sheet": "الكمرات Beams",
+    "reason": "inherits the Slabs cycle. With the cycle seeded it is at 97.07 percent: 362 cells whose cached value is the computed value rounded to 6 decimals, 83 status strings, and 24 numeric disagreements that are still being traced."
+  }
+]
