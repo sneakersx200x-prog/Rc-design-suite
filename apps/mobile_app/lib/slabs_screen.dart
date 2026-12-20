@@ -216,10 +216,6 @@ class _SlabPanelListState extends State<SlabPanelList> {
           ),
           if (open) ...[
             const SizedBox(height: 8),
-            if (tw != null) ...[
-              SlabPanel3D(design: tw, thicknessMm: thickness),
-              const SizedBox(height: 8),
-            ],
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
@@ -263,6 +259,8 @@ class _SlabPanelListState extends State<SlabPanelList> {
                           '${scheduleTotal(slabBarSchedule(tw), short * long).kgPerM2.toStringAsFixed(2)} kg/m²'),
                   const SizedBox(height: 8),
                   SlabDrawing(design: tw),
+                  const SizedBox(height: 8),
+                  SlabPanel3D(design: tw, thicknessMm: thickness),
                   const SizedBox(height: 8),
                   _kv('Deflection, L/t rule',
                       'L/t ${tw.ltRatio.toStringAsFixed(1)}  ·  ${tw.deflectionOk ? 'OK' : 'REVIEW'}'),

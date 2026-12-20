@@ -184,38 +184,74 @@ class Panel3DPainter extends CustomPainter {
       ..color = bar.withValues(alpha: 0.55)
       ..strokeWidth = 0.6;
     final topPaint = Paint()
-      ..color = top.withValues(alpha: 0.75)
-      ..strokeWidth = 0.7;
+      ..color = top
+      ..strokeWidth = 0.9;
 
     double step(double spacingMm, double spanM) => spacingMm / 1000;
 
-    for (var y = step(bottomShort.spacingMm, shortSpan) / 2; y < shortSpan; y += step(bottomShort.spacingMm, shortSpan)) {
-      canvas.drawLine(p(0.05, y, t * 0.25), p(longSpan - 0.05, y, t * 0.25), barPaint);
-    }
-    for (var x = step(bottomLong.spacingMm, longSpan) / 2; x < longSpan; x += step(bottomLong.spacingMm, longSpan)) {
-      canvas.drawLine(p(x, 0.05, t * 0.4), p(x, shortSpan - 0.05, t * 0.4), barPaint);
-    }
-
-    // The top strips, as deep as the top bar is long, at the top face.
-    final dShort = topShortMm / 1000; // depth in from the long edges
-    final dLong = topLongMm / 1000; // depth in from the short edges
-    for (var x = step(topShortSpacing, longSpan) / 2; x < longSpan; x += step(topShortSpacing, longSpan)) {
-      canvas.drawLine(p(x, 0.04, t), p(x, math.min(dShort, shortSpan), t), topPaint);
-      canvas.drawLine(p(x, shortSpan - 0.04, t), p(x, shortSpan - math.min(dShort, shortSpan), t), topPaint);
-    }
-    for (var y = step(topLongSpacing, shortSpan) / 2; y < shortSpan; y += step(topLongSpacing, shortSpan)) {
-      canvas.drawLine(p(0.04, y, t), p(math.min(dLong, longSpan), y, t), topPaint);
-      canvas.drawLine(p(longSpan - 0.04, y, t), p(longSpan - math.min(dLong, longSpan), y, t), topPaint);
+    void bottomMesh() {
+      for (var y = step(bottomShort.spacingMm, shortSpan) / 2;
+          y < shortSpan;
+          y += step(bottomShort.spacingMm, shortSpan)) {
+        canvas.drawLine(p(0.05, y, t * 0.25), p(longSpan - 0.05, y, t * 0.25), barPaint);
+      }
+      for (var x = step(bottomLong.spacingMm, longSpan) / 2;
+          x < longSpan;
+          x += step(bottomLong.spacingMm, longSpan)) {
+        canvas.drawLine(p(x, 0.05, t * 0.4), p(x, shortSpan - 0.05, t * 0.4), barPaint);
+      }
     }
 
-    // The top face, outlined last so the edge reads over the bars.
+    bottomMesh();
+
+    // The top face, opaque. A translucent surface over the bottom mesh reads as
+    // one mesh lying on the top of the slab, which is the one thing this picture
+    // must not say. The steel below is shown through a cutaway instead.
     final topFace = Path()
       ..moveTo(p(0, 0, t).dx, p(0, 0, t).dy)
       ..lineTo(p(longSpan, 0, t).dx, p(longSpan, 0, t).dy)
       ..lineTo(p(longSpan, shortSpan, t).dx, p(longSpan, shortSpan, t).dy)
       ..lineTo(p(0, shortSpan, t).dx, p(0, shortSpan, t).dy)
       ..close();
+    canvas.drawPath(topFace, face..color = ground);
     canvas.drawPath(topFace, edge);
+
+    // The top strips, at the depth the top bar is long, on the top face. All
+    // four edges: B2 at the two long ones, B4 at the two short ones.
+    final dShort = math.min(topShortMm / 1000, shortSpan);
+    final dLong = math.min(topLongMm / 1000, longSpan);
+    for (var x = step(topShortSpacing, longSpan) / 2; x < longSpan; x += step(topShortSpacing, longSpan)) {
+      canvas.drawLine(p(x, 0.03, t), p(x, dShort, t), topPaint);
+      canvas.drawLine(p(x, shortSpan - 0.03, t), p(x, shortSpan - dShort, t), topPaint);
+    }
+    for (var y = step(topLongSpacing, shortSpan) / 2; y < shortSpan; y += step(topLongSpacing, shortSpan)) {
+      canvas.drawLine(p(0.03, y, t), p(dLong, y, t), topPaint);
+      canvas.drawLine(p(longSpan - 0.03, y, t), p(longSpan - dLong, y, t), topPaint);
+    }
+
+    // The cutaway: the near quarter of the slab taken down to the soffit, so the
+    // bottom mesh is seen where it actually is, 140 mm below the top steel.
+    final cx = longSpan * 0.46, cy = shortSpan * 0.46;
+    final cut = Path()
+      ..moveTo(p(0, 0, 0).dx, p(0, 0, 0).dy)
+      ..lineTo(p(cx, 0, 0).dx, p(cx, 0, 0).dy)
+      ..lineTo(p(cx, cy, 0).dx, p(cx, cy, 0).dy)
+      ..lineTo(p(0, cy, 0).dx, p(0, cy, 0).dy)
+      ..close();
+    canvas.drawPath(cut, face..color = ground.withValues(alpha: 0.92));
+    canvas.save();
+    canvas.clipPath(cut);
+    bottomMesh();
+    canvas.restore();
+    // The section line around the cut, and the vertical face of the cut edge.
+    final cutEdge = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.0
+      ..color = ink.withValues(alpha: 0.55);
+    canvas.drawPath(cut, cutEdge);
+    for (final q in [Offset(cx, 0), Offset(cx, cy), Offset(0, cy)]) {
+      canvas.drawLine(p(q.dx, q.dy, 0), p(q.dx, q.dy, t), cutEdge);
+    }
 
     // The three dimensions are in the note under the picture, not on the
     // solid: a label laid on a face at this size either covers the steel or
