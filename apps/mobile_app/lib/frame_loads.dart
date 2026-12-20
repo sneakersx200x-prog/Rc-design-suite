@@ -11,18 +11,30 @@
 // Pure Dart: no Flutter, no file, no screen state.
 
 import 'building_model.dart';
+import 'load_model.dart';
 
 /// The loads themselves, as the engineer sets them. Every one of these is
 /// editable on the screen and stored on the project.
 class FrameLoadInputs {
   const FrameLoadInputs({
-    this.slabDeadKnm2 = 3.50,
-    this.finishesDeadKnm2 = 1.50,
-    this.liveKnm2 = 2.00,
+    this.slabDeadKnm2 = 3.500,
+    this.finishesDeadKnm2 = 3.395,
+    this.liveKnm2 = 2.000,
     this.wallKnm = 11.024,
-    this.deadFactor = 1.40,
-    this.liveFactor = 1.60,
+    this.deadFactor = 1.400,
+    this.liveFactor = 1.600,
   });
+
+  /// The same loads the rest of the app designs on: one load model, no second
+  /// set of numbers on this screen.
+  factory FrameLoadInputs.fromLoads(LoadModel l) => FrameLoadInputs(
+        slabDeadKnm2: l.slabSelfKnm2,
+        finishesDeadKnm2: l.sdlKnm2,
+        liveKnm2: l.liveKnm2,
+        wallKnm: l.wallKnm,
+        deadFactor: l.deadFactor,
+        liveFactor: l.liveFactor,
+      );
 
   /// The slab's own weight, from its thickness and concrete density.
   final double slabDeadKnm2;

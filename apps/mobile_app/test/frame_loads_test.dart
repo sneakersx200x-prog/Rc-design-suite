@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:monsha/building_model.dart';
 import 'package:monsha/frame_loads.dart';
+import 'package:monsha/load_model.dart';
 
 void main() {
   final model = BuildingModel();
@@ -12,13 +13,30 @@ void main() {
     expect(r.lines.length, 17);
     final x1 = r.lines.firstWhere((l) => l.name == 'X1-1');
     expect(x1.tributaryWidthM, closeTo(3.0, 1e-9));
-    expect(x1.slabDeadKnm, closeTo(3.0 * 5.0, 1e-9));
+    // His own dead: slab self weight 3.500 + SDL 3.395 = 6.895 kN/m2, on the
+    // 3.0 m tributary. The frame no longer carries a second set of loads.
+    expect(x1.slabDeadKnm, closeTo(3.0 * 6.895, 1e-9));
     expect(x1.wallKnm, closeTo(11.024, 1e-9));
     expect(x1.liveKnm, closeTo(3.0 * 2.0, 1e-9));
     // An interior line carries both sides and has no wall.
     final x2 = r.lines.firstWhere((l) => l.name == 'X2-1');
     expect(x2.tributaryWidthM, closeTo(6.0, 1e-9));
     expect(x2.wallKnm, 0);
+  });
+
+  test('the frame is loaded from the same load model as the beams', () {
+    // One load model: the factored areal figure the beams design on and the
+    // frame's dead and live are the same numbers.
+    const loads = LoadModel();
+    final r = computeFrameLoads(model, FrameLoadInputs.fromLoads(loads));
+    final x1 = r.lines.firstWhere((l) => l.name == 'X1-1');
+    expect(loads.factoredKnm2, closeTo(12.853, 1e-9));
+    // The slab line is the unfactored dead on its own tributary.
+    expect(x1.slabDeadKnm, closeTo(3.0 * loads.totalDeadKnm2, 1e-9));
+    // Factored: the whole dead line at 1.4 plus the live at 1.6, nothing else.
+    expect(
+        x1.factoredKnm(FrameLoadInputs.fromLoads(loads)),
+        closeTo(1.4 * x1.deadKnm + 1.6 * x1.liveKnm, 1e-9));
   });
 
   test('dead and live are combined with the factors that are shown', () {

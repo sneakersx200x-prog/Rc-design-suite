@@ -23,14 +23,9 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
 
   static const _keys = ['slabDead', 'finishes', 'live', 'wall', 'deadFactor', 'liveFactor'];
 
-  FrameLoadInputs get _inputs => FrameLoadInputs(
-        slabDeadKnm2: AppState.instance.number('frameLoads', 'slabDead', 3.50),
-        finishesDeadKnm2: AppState.instance.number('frameLoads', 'finishes', 1.50),
-        liveKnm2: AppState.instance.number('frameLoads', 'live', 2.00),
-        wallKnm: AppState.instance.number('frameLoads', 'wall', 11.024),
-        deadFactor: AppState.instance.number('frameLoads', 'deadFactor', 1.40),
-        liveFactor: AppState.instance.number('frameLoads', 'liveFactor', 1.60),
-      );
+  /// The project's one load model, not a second set of fields of this screen's
+  /// own: editing here edits the loads the beams and the slabs are designed on.
+  FrameLoadInputs get _inputs => FrameLoadInputs.fromLoads(AppState.instance.loads);
 
   @override
   void initState() {
@@ -49,10 +44,20 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
     c.text = v == v.roundToDouble() ? v.toStringAsFixed(2) : v.toString();
   }
 
+  /// The screen's field names to the load model's own.
+  static const _loadKey = {
+    'slabDead': 'slabSelf',
+    'finishes': 'sdl',
+    'live': 'live',
+    'wall': 'wall',
+    'deadFactor': 'deadFactor',
+    'liveFactor': 'liveFactor',
+  };
+
   void _commit(String key, String raw) {
     final v = double.tryParse(raw.trim());
     if (v == null) return;
-    AppState.instance.touch('frameLoads', key, v);
+    AppState.instance.setLoad(_loadKey[key]!, v);
     setState(() {});
   }
 

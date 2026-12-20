@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import 'load_model.dart';
 import 'project_store.dart';
 
 // ---------------------------------------------------------------------------
@@ -75,6 +76,19 @@ class AppState {
 
   List<double> numbers(String module, String key, List<double> fallback) =>
       project?.numbers(module, key, fallback) ?? fallback;
+
+  /// The project's one load model, read from the project and written back
+  /// through [setLoad] so every screen sees the same loads.
+  LoadModel get loads => LoadModel(
+        slabSelfKnm2: number('loads', 'slabSelf', 3.500),
+        sdlKnm2: number('loads', 'sdl', 3.395),
+        liveKnm2: number('loads', 'live', 2.000),
+        deadFactor: number('loads', 'deadFactor', 1.400),
+        liveFactor: number('loads', 'liveFactor', 1.600),
+        wallKnm: number('loads', 'wall', 11.024),
+      );
+
+  void setLoad(String key, double v) => touch('loads', key, v);
 
   void touch(String module, String key, Object? value) {
     final p = project;

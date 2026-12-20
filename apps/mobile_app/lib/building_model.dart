@@ -7,6 +7,7 @@
 // area his schedule states for each column is kept beside it as the check.
 
 import 'beam_loads.dart';
+import 'load_model.dart';
 
 class ColumnNode {
   const ColumnNode({
@@ -71,11 +72,18 @@ class BuildingModel {
   BuildingModel({
     List<double>? xSpans,
     List<double>? ySpans,
-    this.designLoadKnm2 = 12.853,
+    double? designLoadKnm2,
+    LoadModel? loads,
     this.floors = 5,
     this.storeyHeightM = 3.1,
   })  : xSpans = xSpans ?? const [5, 5, 5],
-        ySpans = ySpans ?? const [6, 6];
+        ySpans = ySpans ?? const [6, 6],
+        loads = loads ?? const LoadModel(),
+        designLoadKnm2 = designLoadKnm2 ?? (loads ?? const LoadModel()).factoredKnm2;
+
+  /// The project's one load model. A typed areal figure no longer stands on
+  /// its own: it is either given explicitly or derived from these loads.
+  final LoadModel loads;
 
   /// The clear spans between grid lines, in metres, in each direction.
   final List<double> xSpans;

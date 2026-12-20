@@ -7,6 +7,7 @@ import 'building_model.dart';
 import 'frame_loads_screen.dart';
 import 'design/system/tokens.dart';
 import 'l10n.dart';
+import 'load_model.dart';
 
 // Beams, from the app's own model: every beam line in the building, its load,
 // its section and its steel, with no workbook in the path. His file stays the
@@ -27,27 +28,20 @@ class _BeamsScreenState extends State<BeamsScreen> {
   /// The building the project holds: its own bays, floors and load, so a grid
   /// he typed is the grid the beams are designed on. With no project it opens
   /// on the app's default building rather than on nothing.
-  /// The areal load he sets is the project's, and the lines are designed on it.
-  late double loadKnm2 = AppState.instance.number('model', 'designLoadKnm2', 12.853);
+  /// The areal load is not typed here any more: it is derived from the
+  /// project's one load model, the same dead and live the frame is loaded
+  /// from, so the two screens cannot disagree about the load on a slab.
+  late LoadModel loads = AppState.instance.loads;
+
+  double get loadKnm2 => loads.factoredKnm2;
 
   late BuildingModel model = BuildingModel(
     xSpans: AppState.instance.numbers('model', 'xSpans', const [5, 5, 5]),
     ySpans: AppState.instance.numbers('model', 'ySpans', const [6, 6]),
     floors: AppState.instance.number('model', 'floors', 5).round(),
     storeyHeightM: AppState.instance.number('model', 'storeyHeightM', 3.1),
-    designLoadKnm2: loadKnm2,
+    loads: loads,
   );
-
-  void _setLoad(double v) {
-    AppState.instance.touch('model', 'designLoadKnm2', v);
-    setState(() => model = BuildingModel(
-          xSpans: AppState.instance.numbers('model', 'xSpans', const [5, 5, 5]),
-          ySpans: AppState.instance.numbers('model', 'ySpans', const [6, 6]),
-          floors: AppState.instance.number('model', 'floors', 5).round(),
-          storeyHeightM: AppState.instance.number('model', 'storeyHeightM', 3.1),
-          designLoadKnm2: v,
-        ));
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -88,28 +82,8 @@ class _BeamsScreenState extends State<BeamsScreen> {
           const SizedBox(height: Space.md),
           Row(children: [
             Expanded(child: Text(tr('Design load'), style: Type.caption(p))),
-            SizedBox(
-              width: 96,
-              child: TextField(
-                controller: TextEditingController(text: loadKnm2.toStringAsFixed(2)),
-                textAlign: TextAlign.right,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                style: Type.value(p).copyWith(fontSize: 13),
-                decoration: InputDecoration(
-                  isDense: true,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                  suffixText: 'kN/m²',
-                  suffixStyle: Type.caption(p),
-                  border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(Radii.control),
-                      borderSide: BorderSide(color: p.border)),
-                ),
-                onSubmitted: (t) {
-                  final v = double.tryParse(t.trim());
-                  if (v != null && v > 0) _setLoad(v);
-                },
-              ),
-            ),
+            Text('${loadKnm2.toStringAsFixed(3)} kN/m²',
+                style: Type.value(p).copyWith(fontSize: 13)),
           ]),
           const SizedBox(height: Space.lg),
           for (final line in lines) ...[
