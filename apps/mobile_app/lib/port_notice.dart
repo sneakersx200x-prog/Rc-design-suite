@@ -30,7 +30,8 @@ class PortNotice extends StatelessWidget {
             style: TextStyle(color: kCoverFace, fontSize: 11, height: 1.5),
           ),
           Text(
-            'Numbers on this screen are the app's own for now. The workbook remains the reference.',
+            "Numbers on this screen are the app's own for now. "
+            'The workbook remains the reference.',
             style: TextStyle(color: Color(0xFF7E93A8), fontSize: 9, height: 1.5),
           ),
         ],
