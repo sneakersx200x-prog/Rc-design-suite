@@ -191,13 +191,13 @@ class _ColumnScreenState extends State<ColumnScreen> {
         ),
         const SizedBox(height: 6),
         const Text(
-            'His row for the same column and group, as his file prints it. The codes line up because '
-            'both number the grid the same way, so this is the same column and the difference is the '
-            'design. The app designs the column for the moment the beam line actually hands it, the full '
-            'hogging at that joint; his frame analysis distributes that moment between the members that '
-            'meet there, so his moment is smaller and his section with it. The app is therefore larger and '
-            'conservative, by exactly that difference, and its own frame analysis is what closes it. No '
-            'distribution rule is applied, because a rule that is not his frame would be a number made up.',
+            'His row for the same column and group, as his file prints it. The codes line up because both '
+            'number the grid the same way, so this is the same column and the difference is the method. '
+            'His sheet has no frame in it: on the solid-slab system it takes the edge column moment as the '
+            'beam\'s simple-span wL squared over 8 straight through, and gives an interior column none at '
+            'all, so this interior column\'s design moment is its minimum-eccentricity floor. This card '
+            'takes the joint moment the plane frame shares with the column. Two methods, not two frames '
+            'disagreeing.',
             style: TextStyle(fontFamily: 'Manrope', fontSize: 9.5, height: 1.4, color: Color(0xFF5F7590))),
         const SizedBox(height: 24),
       ],
@@ -268,8 +268,18 @@ class _ColumnScreenState extends State<ColumnScreen> {
       ),
       const SizedBox(height: 16),
       SheetValue(label: 'Axial  Pu', value: g.puKN.toStringAsFixed(1), unit: 'kN'),
-      SheetValue(label: 'Moment  Mx', value: g.mxKNm.toStringAsFixed(2), unit: 'kN·m'),
-      SheetValue(label: 'Moment  My', value: g.myKNm.toStringAsFixed(2), unit: 'kN·m'),
+      SheetValue(label: 'Joint moment  Mx', value: g.mxKNm.toStringAsFixed(2), unit: 'kN·m'),
+      SheetValue(label: 'Joint moment  My', value: g.myKNm.toStringAsFixed(2), unit: 'kN·m'),
+      SheetValue(label: 'Design moment  Md x', value: g.mdXKNm.toStringAsFixed(2), unit: 'kN·m'),
+      SheetValue(label: 'Design moment  Md y', value: g.mdYKNm.toStringAsFixed(2), unit: 'kN·m'),
+      const Padding(
+        padding: EdgeInsets.only(top: 2, bottom: 4),
+        child: Text(
+            'The design moment is the larger of the minimum-eccentricity floor, max(max(0.05 b, 20) x Pd / '
+            '1000), and the joint moment plus the second-order term. The steel and the capacity checks use it, '
+            'not the joint moment above.',
+            style: TextStyle(fontFamily: 'Manrope', fontSize: 9.5, height: 1.4, color: Color(0xFF5F7590))),
+      ),
       SheetValue(label: 'Slenderness  lambda', value: g.lambda.toStringAsFixed(2)),
       const SizedBox(height: 10),
       SheetValue(label: 'Main steel', value: g.mainSteelKg.toStringAsFixed(1), unit: 'kg'),

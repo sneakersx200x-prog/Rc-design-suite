@@ -182,6 +182,8 @@ class ColumnGroupResult {
     required this.momentFactor,
     required this.mxKNm,
     required this.myKNm,
+    required this.mdXKNm,
+    required this.mdYKNm,
     required this.puKN,
     required this.lambda,
     required this.requiredAreaMm2,
@@ -229,6 +231,10 @@ class ColumnGroupResult {
   final double momentFactor;
   final double mxKNm;
   final double myKNm;
+
+  /// The design moments the steel and the capacity checks are made against.
+  final double mdXKNm;
+  final double mdYKNm;
   final double puKN;
   final double lambda;
   final double requiredAreaMm2;
@@ -588,6 +594,8 @@ class ColumnsDesign {
         storeyLoadKN: storeyLoad[i],
         momentFactor: factor,
         mxKNm: loc.mxKNm,
+        mdXKNm: mdX,
+        mdYKNm: mdY,
         myKNm: loc.myKNm,
         puKN: pu[i],
         lambda: lambda,
