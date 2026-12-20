@@ -17,7 +17,17 @@ class BeamLineScreen extends StatelessWidget {
   final BeamLine line;
   final BuildingModel model;
 
-  BeamDesign get design => designBeamLine(result, BeamDesignInputs(widthMm: model.beamWidthM * 1000));
+  /// The flange width the positive steel is computed with: the bay the beam
+  /// sits on. His workbook's AQ8 rule calls this an office rule rather than a
+  /// code clause, and the screen repeats that.
+  double get flangeWidthMm => line.beams.first.tributaryWidthM * 1000;
+
+  BeamDesign get design => designBeamLine(
+      result,
+      BeamDesignInputs(
+        widthMm: model.beamWidthM * 1000,
+        flangeWidthMm: flangeWidthMm,
+      ));
 
   ContinuousBeamResult get result => ContinuousBeam([
         for (final b in line.beams)
@@ -97,6 +107,13 @@ class BeamLineScreen extends StatelessWidget {
           _line('Shear', d.shearLine),
           _line('Stirrups', '${d.stirrupSpacingMm.toStringAsFixed(0)} mm centres'),
           _line('Depth set by', d.governing),
+          _line('T-beam flange', '${flangeWidthMm.toStringAsFixed(0)} mm, the bay the beam sits on. '
+              'His AQ8 rule is an office rule, not a code clause, and it is used only for the positive steel'),
+          _line('Torsion', 'zero by this model\'s own loading: no load on the line is eccentric. '
+              'His BP8 torsion branches are not transcribed, so an eccentric load would make this REVIEW, '
+              'not a number'),
+          _line('Deflection', 'REVIEW: his workbook has no beam deflection block, and the span/depth '
+              'limit of Table 4-10 that his Slabs sheet cites is not transcribed for beams. No number is claimed'),
           const SizedBox(height: 14),
           const Text('BARS',
               style: TextStyle(
