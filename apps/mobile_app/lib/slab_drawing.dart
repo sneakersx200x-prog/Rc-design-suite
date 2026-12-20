@@ -189,17 +189,19 @@ class SlabPlanPainter extends CustomPainter {
       tp.paint(canvas, Offset(at.dx - tp.width / 2, at.dy - tp.height / 2));
     }
 
-    // Bottom bars in the short direction: they run along the long span.
+    // Bottom bars resisting the short span run along the short span, which is
+    // the vertical dimension of this plan; the long-direction bars run the other
+    // way. Getting these two the wrong way round draws a slab that would be
+    // reinforced across the wrong span.
     final shortLines = 7;
     for (var i = 1; i < shortLines; i++) {
-      final y = topY + ph * i / shortLines;
-      canvas.drawLine(Offset(left + 4, y), Offset(left + pw - 4, y), bottom);
+      final x = left + pw * i / shortLines;
+      canvas.drawLine(Offset(x, topY + 4), Offset(x, topY + ph - 4), bottom);
     }
-    // Bottom bars in the long direction: they run along the short span.
     final longLines = 6;
     for (var i = 1; i < longLines; i++) {
-      final x = left + pw * i / longLines;
-      canvas.drawLine(Offset(x, topY + 4), Offset(x, topY + ph - 4), bottom);
+      final y = topY + ph * i / longLines;
+      canvas.drawLine(Offset(left + 4, y), Offset(left + pw - 4, y), bottom);
     }
     // Top bars over the four supports: a strip along each edge, inside the
     // panel, which is where the hogging steel sits over the supporting beams.

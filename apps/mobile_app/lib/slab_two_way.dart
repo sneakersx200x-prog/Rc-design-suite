@@ -150,6 +150,31 @@ class BarLine {
 /// The diameters his schedule carries, smallest first.
 const List<double> kSlabBars = [10, 12, 16];
 
+/// The tension anchorage length, from his own workbook (أشكال الحديد Bars,
+/// L39 and L40): a floor of 40 diameters and 300 mm, and a factor on the
+/// diameter that tightens as the concrete weakens, 60 at fcu 20 down to 40 at
+/// fcu 45 and above, times 1.3 for a top bar. No value here is from memory: the
+/// ladder is his cells.
+double anchorageLengthMm({required double barMm, required double fcu, bool top = false}) {
+  final double k;
+  if (fcu <= 20) {
+    k = 60;
+  } else if (fcu <= 25) {
+    k = 55;
+  } else if (fcu <= 30) {
+    k = 50;
+  } else if (fcu <= 35) {
+    k = 45;
+  } else if (fcu <= 40) {
+    k = 42;
+  } else {
+    k = 40;
+  }
+  final base = math.max(40 * barMm, 300.0);
+  final byGrade = (top ? 1.3 : 1.0) * k * barMm;
+  return math.max(base, byGrade);
+}
+
 /// Picks the smallest code diameter that gives a spacing inside the code limits,
 /// then the spacing at or below the required area. Nothing is assumed about his
 /// own bar choice: this is the app choosing, and the number it prints is the one

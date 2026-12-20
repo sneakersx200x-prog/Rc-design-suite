@@ -84,6 +84,15 @@ void main() {
     expect(d.steelKgPerM2Provided, greaterThan(d.steelKgPerM2));
   });
 
+  test('anchorage follows his ladder: 50 diameters at fcu 30, 1.3 for a top bar', () {
+    // أشكال الحديد Bars L39 / L40 with d_bb = 10 and fcu 30.
+    expect(anchorageLengthMm(barMm: 10, fcu: 30), closeTo(500, 1e-9));
+    expect(anchorageLengthMm(barMm: 10, fcu: 30, top: true), closeTo(650, 1e-9));
+    expect(anchorageLengthMm(barMm: 10, fcu: 20), closeTo(600, 1e-9));
+    // The 300 mm floor holds for a small bar in strong concrete.
+    expect(anchorageLengthMm(barMm: 6, fcu: 45), closeTo(300, 1e-9));
+  });
+
   test('a panel of ratio 1.2 is two-way and both directions are designed', () {
     expect(d.twoWay, isTrue);
     expect(d.asPosShort, greaterThan(d.asMin - 1e-9));
