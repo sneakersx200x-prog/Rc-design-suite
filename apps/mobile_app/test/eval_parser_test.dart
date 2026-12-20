@@ -7,7 +7,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rc_design_suite_app/eval/parser.dart';
+import 'package:monsha/eval/parser.dart';
 
 void main() {
   final path = Platform.environment['WORKBOOK_GRAPH'] ??

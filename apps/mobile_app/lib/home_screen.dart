@@ -96,18 +96,10 @@ class HomeScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: cNav,
-        // The app is MANSHA. The product line stays under it, because this is
-        // the same product as the workbook, not a new one.
-        title: const Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text('منشأ',
-                style: TextStyle(fontSize: 20, color: cGold, height: 1.1)),
-            Text('RC Design Suite',
-                style: TextStyle(fontSize: 11, color: kCoverFace, height: 1.1)),
-          ],
-        ),
+        // The app's name is Monsha, in English only, as he settled it. The
+        // product line stays out of the header; it belongs to the workbook.
+        title: const Text('Monsha',
+            style: TextStyle(fontSize: 20, color: cGold, height: 1.1)),
       ),
       // The workbook's own credit line, word for word, muted so it reads as a
       // credit and not as a control. It sits outside the scroll view so it is

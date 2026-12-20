@@ -20,9 +20,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rc_design_suite_app/eval/evaluator.dart';
-import 'package:rc_design_suite_app/eval/graph.dart';
-import 'package:rc_design_suite_app/eval/value.dart';
+import 'package:monsha/eval/evaluator.dart';
+import 'package:monsha/eval/graph.dart';
+import 'package:monsha/eval/value.dart';
 
 void main() {
   final graphPath = Platform.environment['WORKBOOK_GRAPH'] ??

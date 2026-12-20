@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rc_design_suite_app/main.dart';
+import 'package:monsha/main.dart';
 
 void main() {
   testWidgets('home screen opens and marks the built modules ready',

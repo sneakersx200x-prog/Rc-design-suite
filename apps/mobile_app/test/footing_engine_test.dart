@@ -6,7 +6,7 @@
 // and changed its anchorage verdict text to the compression route.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rc_design_suite_app/footing_engine.dart';
+import 'package:monsha/footing_engine.dart';
 
 class ExpectedFooting {
   const ExpectedFooting(this.code, this.service, this.sizeB, this.sizeL,

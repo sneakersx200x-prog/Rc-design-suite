@@ -7,10 +7,10 @@
 // ignore_for_file: avoid_print
 
 
-import 'package:rc_design_suite_app/eval/evaluator.dart';
-import 'package:rc_design_suite_app/eval/graph.dart';
-import 'package:rc_design_suite_app/eval/parser.dart';
-import 'package:rc_design_suite_app/eval/value.dart';
+import 'package:monsha/eval/evaluator.dart';
+import 'package:monsha/eval/graph.dart';
+import 'package:monsha/eval/parser.dart';
+import 'package:monsha/eval/value.dart';
 
 Future<void> main(List<String> args) async {
   final wb = await Workbook.load(args[0]);

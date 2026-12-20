@@ -12,8 +12,8 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rc_design_suite_app/eval/workbook_service.dart';
-import 'package:rc_design_suite_app/main.dart';
+import 'package:monsha/eval/workbook_service.dart';
+import 'package:monsha/main.dart';
 
 Future<void> _loadFonts() async {
   const latin = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf';

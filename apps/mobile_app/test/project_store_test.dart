@@ -6,7 +6,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rc_design_suite_app/project_store.dart';
+import 'package:monsha/project_store.dart';
 
 void main() {
   late Directory tmp;
