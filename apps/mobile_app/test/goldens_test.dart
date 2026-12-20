@@ -164,4 +164,32 @@ void main() {
       matchesGoldenFile('goldens/footing_screen_phone.png'),
     );
   });
+
+  testWidgets('pile cap screen, full page', (tester) async {
+    tester.view.physicalSize = const Size(1080, 5200);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const RcDesignSuiteApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Pile cap'));
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(RcDesignSuiteApp),
+      matchesGoldenFile('goldens/pile_cap_full.png'),
+    );
+  });
+
+  testWidgets('pile cap screen, phone viewport', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const RcDesignSuiteApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Pile cap'));
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(RcDesignSuiteApp),
+      matchesGoldenFile('goldens/pile_cap_phone.png'),
+    );
+  });
 }

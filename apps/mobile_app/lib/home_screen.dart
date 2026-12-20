@@ -4,6 +4,7 @@ import 'beam_screen.dart';
 import 'column_screen.dart';
 import 'footing_screen.dart';
 import 'painters.dart';
+import 'pile_cap_screen.dart';
 import 'slab_screen.dart';
 import 'theme.dart';
 
@@ -58,8 +59,8 @@ class HomeScreen extends StatelessWidget {
           const ColumnSectionPainter(), (_) => const ColumnScreen()),
       ModuleEntry('قواعد منفصلة', 'Footings', ModuleState.implemented,
           const FootingPlanPainter(), (_) => const FootingScreen()),
-      const ModuleEntry('كاب الخوازيق', 'Pile cap', ModuleState.notStarted,
-          PileCapPainter()),
+      ModuleEntry('كاب الخوازيق', 'Pile cap', ModuleState.implemented,
+          const PileCapPainter(), (_) => const PileCapScreen()),
       const ModuleEntry('قاعدة مشتركة',
           'Combined', ModuleState.notStarted,
           CombinedFootingPainter()),
