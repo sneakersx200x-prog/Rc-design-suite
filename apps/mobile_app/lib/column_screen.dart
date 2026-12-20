@@ -21,6 +21,29 @@ class ColumnScreen extends StatefulWidget {
 class _ColumnScreenState extends State<ColumnScreen> {
   final ColumnsDesign design = workbookDesign();
 
+  /// The row whose detail is shown. Starts on the governing row: the one with
+  /// the highest utilisation of either kind, which is the column an engineer
+  /// would look at first. Everything below is derived from this one result.
+  late int _selected = _governingRow();
+
+  int _governingRow() {
+    var best = 0;
+    var worst = -1.0;
+    final groups = design.groups;
+    for (var i = 0; i < groups.length; i++) {
+      final u = groups[i].axialUtil > groups[i].bendingUtil
+          ? groups[i].axialUtil
+          : groups[i].bendingUtil;
+      if (u > worst) {
+        worst = u;
+        best = i;
+      }
+    }
+    return best;
+  }
+
+  ColumnGroupResult get _row => design.groups[_selected];
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -162,7 +185,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
   }
 
   Widget _drawing() {
-    final g = design.groups.first;
+    final g = _row;
     return Container(
       padding: const EdgeInsets.all(11),
       decoration: BoxDecoration(
@@ -196,56 +219,84 @@ class _ColumnScreenState extends State<ColumnScreen> {
 
   Widget _table() {
     final rows = design.groups;
-    return Table(
-      columnWidths: const {
-        0: FlexColumnWidth(1.7),
-        1: FlexColumnWidth(1.6),
-        2: FlexColumnWidth(1.6),
-        3: FlexColumnWidth(2.1),
-      },
-      border: TableBorder.all(color: const Color(0xFF25405A), width: 0.6),
-      defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        TableRow(
-          decoration: const BoxDecoration(color: cNav),
-          children: [
-            _head('الحالة'),
-            _head('استخدام الانحناء'),
-            _head('الاستخدام المحوري'),
-            _head('العمود / المقطع'),
-          ],
+        Container(
+          color: cNav,
+          child: Row(
+            children: const [
+              Expanded(flex: 17, child: _Head('الحالة')),
+              Expanded(flex: 16, child: _Head('استخدام الانحناء')),
+              Expanded(flex: 16, child: _Head('الاستخدام المحوري')),
+              Expanded(flex: 21, child: _Head('العمود / المقطع')),
+            ],
+          ),
         ),
-        for (var i = 0; i < rows.length; i++) _row(rows[i], i),
+        for (var i = 0; i < rows.length; i++) _tableRow(rows[i], i),
+        const SizedBox(height: 6),
+        const Text('اضغط على أي صف لعرض تفصيله وقطاعه.',
+            style: TextStyle(color: Color(0xFF8FA3B6), fontSize: 11)),
       ],
     );
   }
 
-  TableRow _row(ColumnGroupResult g, int i) {
-    final bg = i.isEven ? cPanel : const Color(0xFF0F2233);
-    return TableRow(
-      decoration: BoxDecoration(color: bg),
-      children: [
-        _statusCell(),
-        _cell('${(g.bendingUtil * 100).toStringAsFixed(0)}٪',
-            color: _utilColor(g.bendingUtil)),
-        _cell('${(g.axialUtil * 100).toStringAsFixed(0)}٪',
-            color: _utilColor(g.axialUtil)),
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(g.code,
-                  style: const TextStyle(
-                      color: cGold, fontSize: 12, fontWeight: FontWeight.bold)),
-              Text('${g.bMm.round()}×${g.hMm.round()}   '
-                  '${g.barCount}Φ${g.barDiaMm.round()}',
-                  style: const TextStyle(
-                      color: Color(0xFFD7E2EC), fontSize: 12, height: 1.35)),
-            ],
+  /// One row of the table. The whole row is the touch target, and tapping it
+  /// selects the column: the drawing and the detail card both read the same
+  /// result, so they cannot disagree with what the row shows.
+  Widget _tableRow(ColumnGroupResult g, int i) {
+    final selected = i == _selected;
+    return InkWell(
+      onTap: () => setState(() => _selected = i),
+      child: Container(
+        decoration: BoxDecoration(
+          color: selected
+              ? const Color(0xFF1C3A52)
+              : (i.isEven ? cPanel : const Color(0xFF0F2233)),
+          border: Border(
+            right: BorderSide(
+                color: selected ? cGold : const Color(0xFF25405A),
+                width: selected ? 3 : 0.6),
+            bottom: const BorderSide(color: Color(0xFF25405A), width: 0.6),
           ),
         ),
-      ],
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Row(
+          children: [
+            Expanded(flex: 17, child: _statusCell()),
+            Expanded(
+                flex: 16,
+                child: _cell('${(g.bendingUtil * 100).toStringAsFixed(0)}٪',
+                    color: _utilColor(g.bendingUtil))),
+            Expanded(
+                flex: 16,
+                child: _cell('${(g.axialUtil * 100).toStringAsFixed(0)}٪',
+                    color: _utilColor(g.axialUtil))),
+            Expanded(
+              flex: 21,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(g.code,
+                        style: TextStyle(
+                            color: selected ? cGold : cGold,
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold)),
+                    Text('${g.bMm.round()}×${g.hMm.round()}   '
+                        '${g.barCount}Φ${g.barDiaMm.round()}',
+                        style: const TextStyle(
+                            color: Color(0xFFD7E2EC),
+                            fontSize: 12,
+                            height: 1.35)),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -270,17 +321,6 @@ class _ColumnScreenState extends State<ColumnScreen> {
     if (v > 0.9) return cReview;
     return const Color(0xFFD7E2EC);
   }
-
-  Widget _head(String label) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
-        child: Text(label,
-            textAlign: TextAlign.center,
-            softWrap: true,
-            maxLines: 2,
-            style: const TextStyle(
-                color: cGold, fontSize: 11.5, height: 1.35,
-                fontWeight: FontWeight.bold)),
-      );
 
   Widget _cell(String text, {Color color = const Color(0xFFD7E2EC)}) =>
       Padding(
@@ -344,7 +384,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
   }
 
   Widget _detail() {
-    final g = design.groups.first;
+    final g = _row;
     final rows = <(String, String, String)>[
       ('الحمل عند قاعدة المجموعة',
           '${g.puKN.toStringAsFixed(0)} kN',
@@ -394,16 +434,24 @@ class _ColumnScreenState extends State<ColumnScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(r.$1,
-                          style: const TextStyle(
-                              color: Color(0xFFD7E2EC), fontSize: 12)),
-                      Text(r.$2,
-                          style: const TextStyle(
-                              color: cGold,
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.bold)),
+                      Expanded(
+                        child: Text(r.$1,
+                            style: const TextStyle(
+                                color: Color(0xFFD7E2EC), fontSize: 12)),
+                      ),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(r.$2,
+                            textAlign: TextAlign.end,
+                            softWrap: true,
+                            style: const TextStyle(
+                                color: cGold,
+                                fontSize: 12.5,
+                                height: 1.35,
+                                fontWeight: FontWeight.bold)),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 1),
@@ -417,6 +465,28 @@ class _ColumnScreenState extends State<ColumnScreen> {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// A table header cell: a whole phrase, allowed two lines, never clipped.
+class _Head extends StatelessWidget {
+  const _Head(this.label);
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
+      child: Text(label,
+          textAlign: TextAlign.center,
+          softWrap: true,
+          maxLines: 2,
+          style: const TextStyle(
+              color: cGold,
+              fontSize: 11.5,
+              height: 1.35,
+              fontWeight: FontWeight.bold)),
     );
   }
 }
