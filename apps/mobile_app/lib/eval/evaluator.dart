@@ -61,6 +61,22 @@ class Evaluator {
   final Map<String, V> _memo = {};
   final Set<String> _visiting = {};
 
+  /// Cells the person changed on a screen. An override replaces what the
+  /// workbook holds for that cell, and every formula that reads it sees the
+  /// new value, which is the whole point of computing the sheet rather than
+  /// transcribing it.
+  final Map<String, V> overrides = {};
+
+  void setInput(String sheetName, String ref, V value) {
+    overrides['$sheetName!$ref'] = value;
+    _memo.clear();
+  }
+
+  void clearInputs() {
+    overrides.clear();
+    _memo.clear();
+  }
+
   /// Excel keeps a range as an array inside SUMPRODUCT, SUMIF, SUMIFS and
   /// COUNTIFS and collapses it elsewhere by implicit intersection.
   int arrayCtx = 0;
@@ -70,6 +86,8 @@ class Evaluator {
   V cell(String? sheetIn, String ref) {
     final s = sheetIn == null || sheetIn.isEmpty ? sheet : sheetIn;
     final key = '$s!$ref';
+    final over = overrides[key];
+    if (over != null) return over;
     final memo = _memo[key];
     if (memo != null) return memo;
     if (_visiting.contains(key)) throw EvalErr('circular $key');
