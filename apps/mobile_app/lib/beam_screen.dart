@@ -174,8 +174,12 @@ class _BeamScreenState extends State<BeamScreen> {
                   padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
                   children: [
                     ..._body(r, status),
-                    const SizedBox(height: 18),
-                    const _Notice(),
+                    // The bar qualifies a result. With no result it would be
+                    // the loudest thing on a screen that has nothing to qualify.
+                    if (r != null || status != null) ...[
+                      const SizedBox(height: 18),
+                      const _Notice(),
+                    ],
                   ],
                 ),
               ),

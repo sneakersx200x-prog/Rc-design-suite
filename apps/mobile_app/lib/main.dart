@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app_state.dart';
 import 'design/home_premium.dart';
 import 'design/splash_vector.dart';
+import 'eval/workbook_source.dart';
 import 'theme.dart';
 
 Future<void> main() async {
@@ -28,8 +29,21 @@ class _Entry extends StatelessWidget {
   }
 }
 
-class RcDesignSuiteApp extends StatelessWidget {
+class RcDesignSuiteApp extends StatefulWidget {
   const RcDesignSuiteApp({super.key});
+
+  @override
+  State<RcDesignSuiteApp> createState() => _RcDesignSuiteAppState();
+}
+
+class _RcDesignSuiteAppState extends State<RcDesignSuiteApp> {
+  @override
+  void initState() {
+    super.initState();
+    // Reopen the file from the last run while the splash is on screen, so the
+    // first screen he reaches already has his numbers.
+    WorkbookFiles.restore();
+  }
 
   @override
   Widget build(BuildContext context) {

@@ -288,6 +288,8 @@ class _WorkbookCardState extends State<WorkbookCard> {
     if (s != null) setState(() => _source = s);
   }
 
+  String? get _restoreError => WorkbookFiles.restoreError;
+
   Future<void> _open() async {
     setState(() {
       _busy = true;
@@ -362,6 +364,16 @@ class _WorkbookCardState extends State<WorkbookCard> {
           const SizedBox(height: 6),
           Text(_error!,
               style: const TextStyle(fontFamily: 'Manrope', fontSize: 10.5, height: 1.4, color: Color(0xFFFFB4AB))),
+        ],
+        if (_restoreError != null) ...[
+          const SizedBox(height: 6),
+          Text(_restoreError!,
+              style: const TextStyle(fontFamily: 'Manrope', fontSize: 10.5, height: 1.4, color: Color(0xFFFFB4AB))),
+        ],
+        if (_source != null && WorkbookFiles.changedSinceLastRead) ...[
+          const SizedBox(height: 6),
+          const Text('This file has changed since the app last read it. Open it again to read the new version.',
+              style: TextStyle(fontFamily: 'Manrope', fontSize: 10.5, height: 1.4, color: Color(0xFFC77700))),
         ],
         const SizedBox(height: 10),
         SizedBox(

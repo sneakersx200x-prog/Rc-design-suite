@@ -101,6 +101,58 @@ class WorkbookFiles {
     return result.first.path;
   }
 
+  /// True when the file on disk is not the one that was read last time: a newer
+  /// save, or a different size. The app says so once rather than showing
+  /// yesterday's numbers as if they were today's.
+  static bool changedSinceLastRead = false;
+
+  /// Why the remembered workbook could not be reopened, when it could not.
+  static String? restoreError;
+
+  static Future<File> _stampFile() async {
+    final dir = await getApplicationDocumentsDirectory();
+    return File('${dir.path}/workbook-stamp.txt');
+  }
+
+  static String _stampOf(String path) {
+    final f = File(path);
+    final m = f.statSync();
+    return '${m.size}:${m.modified.millisecondsSinceEpoch}';
+  }
+
+  /// Reopen the workbook from the last run, before anything asks for numbers.
+  /// No picker in his path: this is what makes a launch feel like an app.
+  static Future<bool> restore() async {
+    restoreError = null;
+    changedSinceLastRead = false;
+    final path = await remembered();
+    if (path == null) return false;
+    try {
+      var previous = '';
+      try {
+        final s = await _stampFile();
+        if (s.existsSync()) previous = (await s.readAsString()).trim();
+      } catch (_) {}
+      final now = _stampOf(path);
+      await open(path);
+      changedSinceLastRead = previous.isNotEmpty && previous != now;
+      try {
+        await (await _stampFile()).writeAsString(now);
+      } catch (_) {}
+      return true;
+    } catch (e) {
+      // A picked file whose access has expired, or one that moved. Say it
+      // plainly; never leave a screen that looks loaded and read nothing.
+      restoreError =
+          'The workbook you opened last time could not be reopened, so nothing is loaded. '
+          'Pick the file again and the app will remember it.';
+      try {
+        await forget();
+      } catch (_) {}
+      return false;
+    }
+  }
+
   static Future<void> forget() async {
     current = null;
     try {
