@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'design/pile_cap_drawing.dart';
 import 'design/sheet_scaffold.dart';
+import 'design/sheet_stored_values.dart';
 import 'design/tokens.dart';
 import 'pile_cap_engine.dart';
 
@@ -68,6 +69,19 @@ class _PileCapScreenState extends State<PileCapScreen> {
   List<Widget> _checks() {
     final checks = r.checks;
     return [
+      // His cap's own cells, read as stored, above anything the app worked out.
+      const SheetStoredValues(
+        sheet: 'كاب خوازيق Pile Cap',
+        cells: ['C4', 'C7', 'C8', 'C9', 'C24'],
+        labels: {
+          'C4': 'Status',
+          'C7': 'Cap length',
+          'C8': 'Cap width',
+          'C9': 'Cap depth',
+          'C24': 'Pile count',
+        },
+      ),
+      const SizedBox(height: 18),
       SectionLabel('${checks.length} CHECKS', trailing: 'demand against capacity'),
       const SizedBox(height: 8),
       for (final c in checks) _checkRow(c),

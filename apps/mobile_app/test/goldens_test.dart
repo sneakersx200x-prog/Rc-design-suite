@@ -411,6 +411,20 @@ void main() {
         matchesGoldenFile('goldens/beam_file_diagrams.png'));
   });
 
+
+  testWidgets('pile cap checks read from his workbook file', (tester) async {
+    tester.view.physicalSize = const Size(1080, 3000);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    final source = await tester.runAsync(() => WorkbookFiles.open('/downloads/build334-de7afeb5.xlsx'));
+    expect(source, isNotNull);
+    await tester.pumpWidget(const MaterialApp(home: PileCapScreen()));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+    await expectLater(find.byType(PileCapScreen),
+        matchesGoldenFile('goldens/pilecap_file_checks.png'));
+  });
+
   testWidgets('beam diagrams tab', (tester) async {
     tester.view.physicalSize = const Size(1080, 2600);
     tester.view.devicePixelRatio = 3.0;

@@ -22,8 +22,9 @@ class SheetStoredValues extends StatefulWidget {
   const SheetStoredValues({
     super.key,
     required this.sheet,
-    required this.row,
-    required this.refs,
+    this.row = 0,
+    this.refs = const [],
+    this.cells = const [],
     this.title = 'FROM YOUR FILE',
     this.labels = const {},
   });
@@ -36,6 +37,9 @@ class SheetStoredValues extends StatefulWidget {
 
   /// Columns to show, in order.
   final List<String> refs;
+
+  /// Whole cell references, for a sheet whose values are not on one row.
+  final List<String> cells;
 
   /// A short name per column, when one is known. A column with no name shows
   /// its own cell reference rather than an invented one.
@@ -62,11 +66,13 @@ class _SheetStoredValuesState extends State<SheetStoredValues> {
       // The whole workbook was read when the file was opened, so this is a
       // cache lookup, not a second parse of a 15 MB file.
       final wb = await WorkbookService.load();
-      final cells = wb.sheet(widget.sheet);
+      final sheetCells = wb.sheet(widget.sheet);
       final out = <String, String>{};
-      for (final col in widget.refs) {
-        final ref = '$col${widget.row}';
-        final v = cells[ref]?.cached;
+      final wanted = widget.cells.isNotEmpty
+          ? widget.cells
+          : [for (final col in widget.refs) '$col${widget.row}'];
+      for (final ref in wanted) {
+        final v = sheetCells[ref]?.cached;
         if (v == null) {
           out[ref] = '';
           continue;
@@ -96,7 +102,11 @@ class _SheetStoredValuesState extends State<SheetStoredValues> {
     final values = _values;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       SectionLabel(widget.title,
-          trailing: _error != null ? 'could not be read' : '${latinOnly(widget.sheet)} row ${widget.row}'),
+          trailing: _error != null
+              ? 'could not be read'
+              : widget.cells.isNotEmpty
+                  ? latinOnly(widget.sheet)
+                  : '${latinOnly(widget.sheet)} row ${widget.row}'),
       const SizedBox(height: 6),
       if (_error != null)
         Text(_error!, style: const TextStyle(fontFamily: 'Manrope', fontSize: 11, color: Color(0xFFFFB4AB)))
@@ -115,7 +125,7 @@ class _SheetStoredValuesState extends State<SheetStoredValues> {
               ? Padding(
                   padding: const EdgeInsets.only(bottom: 10),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(widget.labels[e.key.replaceAll(RegExp(r'[0-9]'), '')] ?? e.key,
+                    Text(widget.labels[e.key] ?? widget.labels[e.key.replaceAll(RegExp(r'[0-9]'), '')] ?? e.key,
                         style: const TextStyle(
                             fontFamily: 'Manrope',
                             fontSize: 10,
@@ -136,7 +146,7 @@ class _SheetStoredValuesState extends State<SheetStoredValues> {
                   ]),
                 )
               : SheetValue(
-                  label: widget.labels[e.key.replaceAll(RegExp(r'[0-9]'), '')] ?? e.key,
+                  label: widget.labels[e.key] ?? widget.labels[e.key.replaceAll(RegExp(r'[0-9]'), '')] ?? e.key,
                   value: e.value.isEmpty ? 'not stored' : e.value,
                   unit: '',
                   source: e.key,
