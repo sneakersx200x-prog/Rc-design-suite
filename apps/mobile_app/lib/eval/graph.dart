@@ -17,10 +17,16 @@ class Cell {
 }
 
 class Workbook {
-  Workbook(this.sheets, this.names);
+  Workbook(this.sheets, this.names, {this.storedOnly = false});
 
   final Map<String, Map<String, Cell>> sheets;
   final Map<String, String> names;
+
+  /// True when the workbook came from the user's own file. Such a workbook is
+  /// read and never calculated: a cell answers with the value the file stored,
+  /// and a cell with no stored value answers empty. Nothing in the app may
+  /// decide what one of his formulas means.
+  final bool storedOnly;
   Map<String, String>? _namesLc;
 
   Map<String, Cell> sheet(String name) => sheets[name] ?? const {};

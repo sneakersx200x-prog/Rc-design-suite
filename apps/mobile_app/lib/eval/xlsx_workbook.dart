@@ -101,7 +101,7 @@ class XlsxWorkbook {
       sheets[entry.key] = _cells(utf8.decode(partBytes, allowMalformed: true), sst);
     }
 
-    return Workbook(sheets, names);
+    return Workbook(sheets, names, storedOnly: true);
   }
 
   static Map<String, Cell> _cells(String xml, List<String> sst) {

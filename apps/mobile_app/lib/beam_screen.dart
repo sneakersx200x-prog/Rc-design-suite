@@ -8,6 +8,7 @@ import 'design/tokens.dart';
 import 'eval/beam_sheet.dart';
 import 'eval/evaluator.dart';
 import 'eval/value.dart';
+import 'eval/graph.dart';
 import 'eval/workbook_service.dart';
 
 // ---- beam screen ----------------------------------------------------------
@@ -46,11 +47,36 @@ class _BeamScreenState extends State<BeamScreen> {
     try {
       final wb = await WorkbookService.load();
       if (!mounted) return;
-      setState(() => _sheet = BeamSheet(Evaluator(wb, beamSheetName)));
+      setState(() {
+        _sheet = BeamSheet(Evaluator(wb, beamSheetName));
+        // A workbook opened from the user's file is read, never recalculated,
+        // so the fields show the row's own stored inputs instead of whatever
+        // the app last had.
+        if (wb.storedOnly) _seedFromFile(wb);
+      });
     } catch (e) {
       if (!mounted) return;
       setState(() => _loadError = '$e');
     }
+  }
+
+  /// Put the row's own stored inputs in the fields. Only cells the file stored
+  /// are filled; a cell with nothing stored is left as it is and says so.
+  void _seedFromFile(Workbook wb) {
+    final row = wb.sheet(beamSheetName);
+    void put(TextEditingController c, String ref) {
+      final v = row[ref]?.cached;
+      if (v == null) return;
+      if (v.k == VK.num) c.text = v.n! == v.n!.roundToDouble() ? v.n!.toStringAsFixed(0) : v.n!.toStringAsFixed(2);
+    }
+
+    put(_b, 'T10');
+    put(_t, 'AA10');
+    put(_ln, 'M10');
+    put(_mp, 'AH10');
+    put(_mnl, 'AF10');
+    put(_mnr, 'AG10');
+    put(_q, 'AI10');
   }
 
   @override
@@ -527,7 +553,9 @@ class _Value extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = value == null ? 'not read' : (value! == value!.roundToDouble()
+    final text = value == null
+        ? (WorkbookService.source == null ? 'not read' : 'not stored')
+        : (value! == value!.roundToDouble()
         ? value!.toStringAsFixed(0)
         : value!.toStringAsFixed(2));
     return Padding(

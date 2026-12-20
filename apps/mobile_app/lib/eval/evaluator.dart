@@ -68,6 +68,9 @@ class Evaluator {
   final Map<String, V> overrides = {};
 
   void setInput(String sheetName, String ref, V value) {
+    // A stored-only workbook is not recalculated, so an override would only
+    // change the number on screen without changing the sheet it came from.
+    if (wb.storedOnly) return;
     overrides['$sheetName!$ref'] = value;
     _memo.clear();
   }
@@ -96,6 +99,10 @@ class Evaluator {
     V val;
     if (c == null) {
       val = const V.empty();
+    } else if (wb.storedOnly) {
+      // The file's own value, and nothing else. A formula is text here; it is
+      // never parsed, never evaluated, and never used to fill a gap.
+      val = c.cached;
     } else if (c.isFormula) {
       final prevSheet = curSheet;
       final prevRef = curRef;
