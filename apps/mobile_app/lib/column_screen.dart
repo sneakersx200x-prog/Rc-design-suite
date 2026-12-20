@@ -46,6 +46,12 @@ class _ColumnScreenState extends State<ColumnScreen> {
 
   ColumnGroupResult get _row => design.groups[_selected];
 
+  // His reference rows are NOT matched to these rows by code. His C8 and the
+  // app's C8 are different columns: his numbering runs across his own 5 by 5
+  // site grid, the app's runs across its 4 by 3 grid. Matching them by name
+  // showed his 300 x 300 section beside a 500 x 500 column, so the block is
+  // out until the two numbering schemes are mapped explicitly, cell by cell.
+
   double get _worstUtil {
     final g = _row;
     return g.axialUtil > g.bendingUtil ? g.axialUtil : g.bendingUtil;
