@@ -1,12 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'painters.dart';
+import 'app_state.dart';
+import 'design/sheet_scaffold.dart';
+import 'design/slab_drawings.dart';
+import 'design/tokens.dart';
 import 'panel_screen.dart';
 import 'slab_engine.dart';
-import 'app_state.dart';
-import 'port_notice.dart';
-import 'theme.dart';
 
+// ---- solid slab -----------------------------------------------------------
+// The numbers are the slab engine's, which is rebuilt in the app and checked
+// against the Slabs sheet's cached cells; it is not the evaluator. Every value
+// carries the state word the engine gave it and the cell it came from.
 class SlabScreen extends StatefulWidget {
   const SlabScreen({super.key});
 
@@ -20,6 +24,8 @@ class _SlabScreenState extends State<SlabScreen> {
   final _cover = TextEditingController(text: AppState.instance.text('slab', 'cover', 20));
   final _db = TextEditingController(text: AppState.instance.text('slab', 'barDia', 10));
   final _t = TextEditingController(text: AppState.instance.text('slab', 'thickness', 140));
+
+  int _tab = 0;
 
   @override
   void dispose() {
@@ -39,185 +45,142 @@ class _SlabScreenState extends State<SlabScreen> {
         thickness: _v(_t),
       );
 
-  @override
-  Widget build(BuildContext context) {
-    final results = _inputs.results;
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: cNav,
-        title: const Text('بلاطة مصمتة | Solid slab',
-            style: TextStyle(fontSize: 16, color: cGold)),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          const PortNotice(),
-          const SizedBox(height: 8),
-          _banner(),
-          const SizedBox(height: 16),
-          _section('المدخلات | Inputs'),
-          _field('مقاومة الخرسانة fcu | Concrete fcu', _fcu, 'MPa', 'fcu'),
-          _field('إجهاد الحديد fy | Steel fy', _fy, 'MPa', 'fy'),
-          _field('الغطاء الصافي | Clear cover', _cover, 'mm', 'cover'),
-          _field('قطر السيخ الأساسي | Main bar diameter', _db, 'mm', 'barDia'),
-          _field('سماكة البلاطة | Slab thickness', _t, 'mm', 'thickness'),
-          const SizedBox(height: 16),
-          _section('النتائج | Results'),
-          Container(
-            height: 150,
-            margin: const EdgeInsets.only(bottom: 12),
-            padding: const EdgeInsets.fromLTRB(8, 6, 8, 22),
-            decoration: BoxDecoration(
-              color: cPanel,
-              borderRadius: BorderRadius.circular(6),
-              border: Border.all(color: const Color(0xFF1E3A52)),
-            ),
-            child: CustomPaint(
-              painter: SlabSectionPainter(
-                thicknessMm: _inputs.isValid ? _inputs.thickness : null,
-                coverMm: _inputs.isValid ? _inputs.cover : null,
-                barDiameterMm: _inputs.isValid ? _inputs.barDiameter : null,
-                // Bar spacing is not calculated yet, so the drawing says so
-                // instead of showing a plausible spacing.
-                spacingMm: null,
-                showDimensions: true,
-              ),
-              child: const SizedBox.expand(),
-            ),
-          ),
-          ...results.map(_resultCard),
-          const SizedBox(height: 8),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              onPressed: _inputs.isValid
-                  ? () => Navigator.of(context).push(MaterialPageRoute(
-                      builder: (_) => PanelScreen(inputs: _inputs)))
-                  : null,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: cGold,
-                side: const BorderSide(color: cGold),
-                padding: const EdgeInsets.symmetric(vertical: 14),
-              ),
-              label: const Text('لوحة البحور | Panel table'),
-            ),
-          ),
-          const SizedBox(height: 24),
-          _footer(),
-        ],
-      ),
-    );
+  void _touch(String key, String v) {
+    AppState.instance.touch('slab', key, double.tryParse(v.trim()));
+    setState(() {});
   }
-
-  Widget _banner() => Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: const Color(0xFF2A1A00),
-          border: Border.all(color: cReview),
-          borderRadius: BorderRadius.circular(6),
-        ),
-        child: const Text(
-          'NOT VERIFIED - DO NOT USE FOR FINAL DESIGN\n'
-          'هذه الشاشة تعرض الحساب كما ورد في الشيت، وليست تحققاً من الكود.',
-          style: TextStyle(color: cReview, fontSize: 12, height: 1.5),
-        ),
-      );
-
-  Widget _section(String title) => Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: Text(title,
-            style: const TextStyle(
-                color: cGold, fontSize: 15, fontWeight: FontWeight.w600)),
-      );
-
-  Widget _field(String label, TextEditingController c, String unit, String key) => Padding(
-        padding: const EdgeInsets.only(bottom: 10),
-        child: TextField(
-          controller: c,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          textDirection: TextDirection.ltr,
-          style: const TextStyle(color: Colors.white),
-          decoration: InputDecoration(
-            labelText: '$label  [$unit]',
-            labelStyle: const TextStyle(color: Color(0xFF9FB3C8), fontSize: 13),
-            filled: true,
-            fillColor: cPanel,
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
-          ),
-          onChanged: (v) {
-            AppState.instance.touch('slab', key, double.tryParse(v.trim()));
-            setState(() {});
-          },
-        ),
-      );
 
   Color _stateColor(Verification v) {
     switch (v) {
       case Verification.codeVerified:
-        return cPass;
+        return MColors.blue500;
       case Verification.arithmeticOnly:
-        return cGold;
+        return const Color(0xFF8CA0B8);
       case Verification.review:
-        return cReview;
+        return MColors.review;
       case Verification.invalid:
-        return cFail;
+        return MColors.fail;
     }
   }
 
-  Widget _resultCard(Computed r) {
-    final color = _stateColor(r.state);
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: cPanel,
-        borderRadius: BorderRadius.circular(6),
-        border: Border(left: BorderSide(color: color, width: 4)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(r.label,
-                    style: const TextStyle(color: Colors.white, fontSize: 13)),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(
-                  border: Border.all(color: color),
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                child: Text(r.state.label,
-                    style: TextStyle(color: color, fontSize: 10)),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Text(
-            r.unit.isEmpty ? r.value : '${r.value}  ${r.unit}',
-            style: TextStyle(
-                color: color, fontSize: 22, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 4),
-          Text(r.formula,
-              textDirection: TextDirection.ltr,
-              style: const TextStyle(
-                  color: Color(0xFF9FB3C8), fontSize: 11)),
-          const SizedBox(height: 2),
-          Text(r.note,
-              textDirection: TextDirection.ltr,
-              style: const TextStyle(color: Color(0xFF6E8399), fontSize: 10)),
-        ],
-      ),
+  /// The word this screen has earned: the worst of what its own numbers say.
+  String get _word {
+    final r = _inputs.results;
+    if (r.any((e) => e.state == Verification.invalid)) return 'INVALID';
+    if (r.any((e) => e.state == Verification.review)) return 'REVIEW';
+    return 'NUMERIC';
+  }
+
+  Color get _wordColor {
+    final r = _inputs.results;
+    if (r.any((e) => e.state == Verification.invalid)) return MColors.fail;
+    if (r.any((e) => e.state == Verification.review)) return MColors.review;
+    return const Color(0xFF8CA0B8);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SheetScaffold(
+      title: 'Solid slab',
+      subtitle: 'SLABS / ONE-WAY PANEL',
+      stateWord: _word,
+      stateColor: _wordColor,
+      tabs: const ['GEOMETRY', 'MATERIALS', 'RESULTS'],
+      tabIndex: _tab,
+      onTab: (i) => setState(() => _tab = i),
+      children: [
+        ...switch (_tab) {
+          0 => _geometry(),
+          1 => _materials(),
+          _ => _results(),
+        },
+      ],
     );
   }
 
-  Widget _footer() => const Text(
-        'المصدر: build311-1d4c9d8e.xlsx، ورقة البلاطات Slabs. '
-        'كل معادلة منقولة من نص المعادلة في الملف، ولم تُراجع ضد نص الكود المطبوع بعد.',
-        style: TextStyle(color: Color(0xFF6E8399), fontSize: 11, height: 1.6),
-      );
+  List<Widget> _geometry() {
+    final i = _inputs;
+    return [
+      const SectionLabel('SECTION', trailing: 'Slabs!I17'),
+      const SizedBox(height: 10),
+      Container(
+        height: 190,
+        decoration: sheetCard(),
+        padding: const EdgeInsets.all(6),
+        child: SlabSectionDrawing(
+          thicknessMm: i.isValid ? i.thickness : 140,
+          coverMm: i.isValid ? i.cover : 20,
+          barDiaMm: i.isValid ? i.barDiameter : 10,
+          spacingMm: null,
+        ),
+      ),
+      const SizedBox(height: 6),
+      const Text('Spacing is not calculated on this screen, so the drawing shows the bars without one.',
+          style: TextStyle(fontFamily: 'Manrope', fontSize: 9.5, height: 1.4, color: Color(0xFF7E93AA))),
+      const SizedBox(height: 18),
+      const SectionLabel('INPUTS', trailing: 'written to the sheet\'s cells on run'),
+      const SizedBox(height: 10),
+      SheetField(label: 'Thickness  t', unit: 'mm', controller: _t, onChanged: (v) => _touch('thickness', v)),
+      SheetField(label: 'Clear cover', unit: 'mm', controller: _cover, onChanged: (v) => _touch('cover', v)),
+      SheetField(label: 'Main bar  db', unit: 'mm', controller: _db, onChanged: (v) => _touch('barDia', v)),
+    ];
+  }
+
+  List<Widget> _materials() {
+    return [
+      const SectionLabel('MATERIALS', trailing: 'saved with the project'),
+      const SizedBox(height: 10),
+      SheetField(label: 'Concrete  fcu', unit: 'MPa', controller: _fcu, onChanged: (v) => _touch('fcu', v)),
+      SheetField(label: 'Steel  fy', unit: 'MPa', controller: _fy, onChanged: (v) => _touch('fy', v)),
+      const SizedBox(height: 18),
+      const SectionLabel('FIXED BY THE SHEET', trailing: 'not an input here'),
+      const SizedBox(height: 12),
+      SheetFixed(label: 'Fire period', value: '2 h', source: 'Inputs!C1877'),
+      SheetFixed(label: 'Slab type', value: '1', source: 'Inputs!D1877'),
+      SheetFixed(label: 'Aggregate', value: '2', source: 'Inputs!E1877'),
+      const SizedBox(height: 8),
+      const Text('These three drive the cover table and are carried from the workbook as they stand, not chosen on this screen.',
+          style: TextStyle(fontFamily: 'Manrope', fontSize: 9.5, height: 1.4, color: Color(0xFF7E93AA))),
+    ];
+  }
+
+  List<Widget> _results() {
+    final results = _inputs.results;
+    return [
+      const SectionLabel('RESULTS', trailing: 'each with its own cell'),
+      const SizedBox(height: 6),
+      for (final r in results)
+        SheetValue(
+          label: englishOnly(r.label),
+          value: r.value,
+          unit: r.unit,
+          source: englishOnly(r.note),
+          state: r.state.label,
+          stateColor: _stateColor(r.state),
+          // A check the engine reports as failing is red; a pass stays neutral,
+          // because green is kept for the sheet saying pass itself.
+          valueColor: r.value.startsWith('FAIL') ? MColors.fail : null,
+        ),
+      const SizedBox(height: 16),
+      SizedBox(
+        width: double.infinity,
+        child: OutlinedButton(
+          onPressed: _inputs.isValid
+              ? () => Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (_) => Directionality(
+                      textDirection: TextDirection.rtl, child: PanelScreen(inputs: _inputs))))
+              : null,
+          style: OutlinedButton.styleFrom(
+            foregroundColor: Colors.white,
+            side: BorderSide(color: Colors.white.withValues(alpha: 0.25)),
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          ),
+          child: const Text('Panel table',
+              style: TextStyle(
+                  fontFamily: 'Manrope', fontSize: 12, letterSpacing: 1.4, fontWeight: FontWeight.w700)),
+        ),
+      ),
+    ];
+  }
 }

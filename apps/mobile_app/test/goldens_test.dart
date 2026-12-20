@@ -19,6 +19,7 @@ import 'package:monsha/design/splash_screen.dart';
 import 'package:monsha/design/home_premium.dart';
 import 'package:monsha/design/splash_premium.dart';
 import 'package:monsha/beam_screen.dart';
+import 'package:monsha/slab_screen.dart';
 import 'package:monsha/design/splash_vector.dart';
 import 'package:monsha/main.dart';
 
@@ -119,6 +120,8 @@ void main() {
     await pumpHome(tester);
     await tester.tap(find.textContaining('Slabs'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('RESULTS'));
+    await tester.pumpAndSettle();
     await tester.tap(find.textContaining('Panel table'));
     await tester.pumpAndSettle();
     await expectLater(
@@ -172,7 +175,7 @@ void main() {
   }
 
   testWidgets('home premium', (tester) async {
-    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.physicalSize = const Size(1080, 3600);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await tester.runAsync(() async {
@@ -222,6 +225,22 @@ void main() {
       }
       await expectLater(find.byType(BeamScreen),
           matchesGoldenFile('goldens/beam_tab_${t.toLowerCase()}.png'));
+    });
+  }
+
+  for (final t in ['GEOMETRY', 'MATERIALS', 'RESULTS']) {
+    testWidgets('slab tab $t', (tester) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(const MaterialApp(home: SlabScreen()));
+      await tester.pumpAndSettle();
+      if (t != 'GEOMETRY') {
+        await tester.tap(find.text(t));
+        await tester.pumpAndSettle();
+      }
+      await expectLater(find.byType(SlabScreen),
+          matchesGoldenFile('goldens/slab_tab_${t.toLowerCase()}.png'));
     });
   }
 

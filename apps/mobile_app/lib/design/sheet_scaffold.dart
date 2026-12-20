@@ -1,0 +1,449 @@
+// The chrome every module screen shares, so the app reads as one sheet from the
+// first pixel: the navy ground with its blueprint grid, the small top bar with
+// the module's own state word, hairline tabs, section labels, inputs and values
+// each carrying the cell it came from, and the standing notice.
+
+import 'package:material_ui/material_ui.dart';
+
+import 'iso_frame.dart';
+import 'tokens.dart';
+
+class SheetScaffold extends StatelessWidget {
+  const SheetScaffold({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    required this.stateWord,
+    required this.stateColor,
+    required this.tabs,
+    required this.tabIndex,
+    required this.onTab,
+    required this.children,
+    this.actions,
+  });
+
+  final String title, subtitle, stateWord;
+  final Color stateColor;
+  final List<String> tabs;
+  final int tabIndex;
+  final ValueChanged<int> onTab;
+  final List<Widget> children;
+  final List<Widget>? actions;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: MColors.navy950,
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFF07172A), Color(0xFF0A1E33), Color(0xFF06121F)],
+          ),
+        ),
+        child: Stack(children: [
+          const Positioned.fill(child: CustomPaint(painter: SheetGrid())),
+          SafeArea(
+            child: Column(children: [
+              SheetTopBar(title: title, subtitle: subtitle, stateWord: stateWord, stateColor: stateColor, actions: actions),
+              SheetTabs(tabs: tabs, index: tabIndex, onTap: onTab),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
+                  children: [...children, const SizedBox(height: 18), const NoticeStrip()],
+                ),
+              ),
+            ]),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+class SheetTopBar extends StatelessWidget {
+  const SheetTopBar({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    required this.stateWord,
+    required this.stateColor,
+    this.actions,
+  });
+  final String title, subtitle, stateWord;
+  final Color stateColor;
+  final List<Widget>? actions;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 10, 16, 10),
+      child: Row(children: [
+        IconButton(
+          onPressed: () => Navigator.of(context).maybePop(),
+          icon: const Icon(Icons.arrow_back_ios_new, size: 16, color: Color(0xFF9FB3C8)),
+          padding: EdgeInsets.zero,
+          constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+        ),
+        const SizedBox(width: 4),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                    fontFamily: 'Manrope', fontSize: 17, fontWeight: FontWeight.w700, color: Colors.white)),
+            const SizedBox(height: 2),
+            Text(subtitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                    fontFamily: 'Manrope',
+                    fontSize: 8.5,
+                    letterSpacing: 1.4,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF7E93AA))),
+          ]),
+        ),
+        ...?actions,
+        StateChip(word: stateWord, color: stateColor),
+      ]),
+    );
+  }
+}
+
+class StateChip extends StatelessWidget {
+  const StateChip({super.key, required this.word, required this.color});
+  final String word;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: color.withValues(alpha: 0.5)),
+        color: color.withValues(alpha: 0.10),
+      ),
+      child: Text(word,
+          style: TextStyle(
+              fontFamily: 'Manrope',
+              fontSize: 9.5,
+              letterSpacing: 1.3,
+              fontWeight: FontWeight.w800,
+              color: color)),
+    );
+  }
+}
+
+class SheetTabs extends StatelessWidget {
+  const SheetTabs({super.key, required this.tabs, required this.index, required this.onTap});
+  final List<String> tabs;
+  final int index;
+  final ValueChanged<int> onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: Colors.white.withValues(alpha: 0.09))),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      child: Row(children: [
+        for (var i = 0; i < tabs.length; i++)
+          Expanded(
+            child: InkWell(
+              onTap: () => onTap(i),
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                decoration: BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(
+                        color: index == i ? MColors.blue500 : Colors.transparent, width: 2),
+                  ),
+                ),
+                child: Text(tabs[i],
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontSize: 9.5,
+                        letterSpacing: 1.2,
+                        fontWeight: FontWeight.w700,
+                        color: index == i ? Colors.white : const Color(0xFF7E93AA))),
+              ),
+            ),
+          ),
+      ]),
+    );
+  }
+}
+
+/// A section label with its hairline and, on the right, where it comes from.
+class SectionLabel extends StatelessWidget {
+  const SectionLabel(this.text, {super.key, this.trailing});
+  final String text;
+  final String? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(children: [
+      Text(text,
+          style: const TextStyle(
+              fontFamily: 'Manrope',
+              fontSize: 9.5,
+              letterSpacing: 1.8,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF8CA0B8))),
+      const SizedBox(width: 10),
+      Expanded(child: Container(height: 1, color: Colors.white.withValues(alpha: 0.10))),
+      if (trailing != null) ...[
+        const SizedBox(width: 10),
+        Text(trailing!,
+            style: const TextStyle(
+                fontFamily: 'Manrope',
+                fontSize: 8.5,
+                letterSpacing: 1.1,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF5F7590))),
+      ],
+    ]);
+  }
+}
+
+class SheetField extends StatelessWidget {
+  const SheetField({
+    super.key,
+    required this.label,
+    required this.unit,
+    required this.controller,
+    required this.onChanged,
+    this.source,
+  });
+  final String label, unit;
+  final String? source;
+  final TextEditingController controller;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(13, 9, 12, 9),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          color: Colors.white.withValues(alpha: 0.035),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.09)),
+        ),
+        child: Row(children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(label,
+                  style: const TextStyle(
+                      fontFamily: 'Manrope', fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFFC7D4E4))),
+              if (source != null) ...[
+                const SizedBox(height: 2),
+                Text(source!,
+                    style: const TextStyle(
+                        fontFamily: 'Manrope', fontSize: 8.5, letterSpacing: 1.0, color: Color(0xFF5F7590))),
+              ],
+            ]),
+          ),
+          SizedBox(
+            width: 92,
+            child: TextField(
+              controller: controller,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              textAlign: TextAlign.right,
+              textDirection: TextDirection.ltr,
+              style: const TextStyle(
+                  fontFamily: 'Manrope', fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white),
+              decoration: InputDecoration(
+                isDense: true,
+                contentPadding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+                suffixText: unit,
+                suffixStyle: const TextStyle(fontFamily: 'Manrope', fontSize: 9.5, color: Color(0xFF7E93AA)),
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: const UnderlineInputBorder(
+                    borderSide: BorderSide(color: MColors.blue500, width: 1.4)),
+              ),
+              onChanged: onChanged,
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+/// One number with the cell or formula it came from, and the sheet's own state
+/// word for it.
+class SheetValue extends StatelessWidget {
+  const SheetValue({
+    super.key,
+    required this.label,
+    required this.value,
+    this.unit = '',
+    this.source,
+    this.state,
+    this.stateColor,
+    this.note,
+    this.valueColor,
+  });
+  final String label, value, unit;
+  final String? source, state, note;
+  final Color? stateColor, valueColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final tone = valueColor ?? stateColor ?? Colors.white;
+    final missing = value.isEmpty || value == '—';
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 1),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: Colors.white.withValues(alpha: 0.06))),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Expanded(
+              child: Text(label,
+                  style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                      color: missing ? const Color(0xFF7E93AA) : const Color(0xFFE4EDF6))),
+            ),
+            Text(missing ? 'not read' : value,
+                style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: missing ? const Color(0xFF7E93AA) : tone)),
+            if (unit.isNotEmpty) ...[
+              const SizedBox(width: 6),
+              SizedBox(
+                width: 46,
+                child: Text(unit,
+                    style: const TextStyle(fontFamily: 'Manrope', fontSize: 9.5, color: Color(0xFF7E93AA))),
+              ),
+            ],
+          ]),
+          if (state != null || source != null || note != null) ...[
+            const SizedBox(height: 3),
+            Row(children: [
+              if (state != null) ...[
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(4),
+                    border: Border.all(color: (stateColor ?? tone).withValues(alpha: 0.5)),
+                  ),
+                  child: Text(state!,
+                      style: TextStyle(
+                          fontFamily: 'Manrope',
+                          fontSize: 7.5,
+                          letterSpacing: 1.0,
+                          fontWeight: FontWeight.w700,
+                          color: stateColor ?? tone)),
+                ),
+                const SizedBox(width: 7),
+              ],
+              Expanded(
+                child: Text(
+                  [if (source != null) source!, if (note != null) note!].join('   '),
+                  style: const TextStyle(
+                      fontFamily: 'Manrope', fontSize: 8.5, letterSpacing: 0.6, color: Color(0xFF5F7590)),
+                ),
+              ),
+            ]),
+          ],
+        ]),
+      ),
+    );
+  }
+}
+
+/// A read-only fact the sheet fixes for this run, stated rather than hidden.
+class SheetFixed extends StatelessWidget {
+  const SheetFixed({super.key, required this.label, required this.value, this.source});
+  final String label, value;
+  final String? source;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(children: [
+        Expanded(
+          child: Text(label,
+              style: const TextStyle(
+                  fontFamily: 'Manrope', fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF9FB3C8))),
+        ),
+        Text(value,
+            style: const TextStyle(
+                fontFamily: 'Manrope', fontSize: 11.5, fontWeight: FontWeight.w700, color: Color(0xFFC7D4E4))),
+        if (source != null && source!.isNotEmpty) ...[
+          const SizedBox(width: 8),
+          Text(source!,
+              style: const TextStyle(
+                  fontFamily: 'Manrope', fontSize: 8.5, letterSpacing: 0.8, color: Color(0xFF5F7590))),
+        ],
+      ]),
+    );
+  }
+}
+
+class NoticeStrip extends StatelessWidget {
+  const NoticeStrip({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(13),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.04),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.09)),
+      ),
+      child: const Row(children: [
+        Icon(Icons.info_outline, size: 15, color: Color(0xFFC77700)),
+        SizedBox(width: 10),
+        Expanded(
+          child: Text('NOT VERIFIED - DO NOT USE FOR FINAL DESIGN',
+              style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontSize: 10,
+                  letterSpacing: 0.8,
+                  height: 1.4,
+                  color: Color(0xFFC7D4E4))),
+        ),
+      ]),
+    );
+  }
+}
+
+/// The card the drawings sit in.
+BoxDecoration sheetCard() => BoxDecoration(
+      borderRadius: BorderRadius.circular(16),
+      gradient: const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0x14FFFFFF), Color(0x04FFFFFF)],
+      ),
+      border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+    );
+
+/// Engine labels in this app are written "Arabic | English"; the screen shows
+/// the English half only, and leaves a label that has no English as it is.
+String englishOnly(String s) {
+  if (!s.contains('|')) return s;
+  final right = s.split('|').last.trim();
+  return right.isEmpty ? s.split('|').first.trim() : right;
+}
