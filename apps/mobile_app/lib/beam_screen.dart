@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'beam_engine.dart';
 import 'painters.dart';
+import 'app_state.dart';
 import 'theme.dart';
 
 // ---- beam screen ----------------------------------------------------------
@@ -12,13 +13,13 @@ class BeamScreen extends StatefulWidget {
 }
 
 class _BeamScreenState extends State<BeamScreen> {
-  final _b = TextEditingController(text: '250');
-  final _t = TextEditingController(text: '500');
-  final _mp = TextEditingController(text: '67.29');
-  final _mnl = TextEditingController(text: '62.51');
-  final _mnr = TextEditingController(text: '84.18');
-  final _q = TextEditingController(text: '95.61');
-  final _ln = TextEditingController(text: '5.0');
+  final _b = TextEditingController(text: AppState.instance.text('beam', 'b', 250));
+  final _t = TextEditingController(text: AppState.instance.text('beam', 't', 500));
+  final _mp = TextEditingController(text: AppState.instance.text('beam', 'mp', 67.29));
+  final _mnl = TextEditingController(text: AppState.instance.text('beam', 'mnl', 62.51));
+  final _mnr = TextEditingController(text: AppState.instance.text('beam', 'mnr', 84.18));
+  final _q = TextEditingController(text: AppState.instance.text('beam', 'q', 95.61));
+  final _ln = TextEditingController(text: AppState.instance.text('beam', 'ln', 5.0));
   @override
   void dispose() {
     for (final c in [_b, _t, _mp, _mnl, _mnr, _q, _ln]) {
@@ -50,10 +51,10 @@ class _BeamScreenState extends State<BeamScreen> {
           decoration: BoxDecoration(color: cPanel, borderRadius: BorderRadius.circular(6)),
           child: CustomPaint(painter: const BeamSectionPainter(), child: const SizedBox.expand())),
         const SizedBox(height: 12),
-        _f('عرض الكمرة b [mm]', _b), _f('عمق الكمرة t [mm]', _t),
-        _f('M+ [kN·m]', _mp), _f('M- يسار [kN·m]', _mnl), _f('M- يمين [kN·m]', _mnr),
-        _f('Q عند الركيزة [kN]', _q),
-        _f('البحر الصافي L [m]', _ln),
+        _f('عرض الكمرة b [mm]', _b, 'b'), _f('عمق الكمرة t [mm]', _t, 't'),
+        _f('M+ [kN·m]', _mp, 'mp'), _f('M- يسار [kN·m]', _mnl, 'mnl'), _f('M- يمين [kN·m]', _mnr, 'mnr'),
+        _f('Q عند الركيزة [kN]', _q, 'q'),
+        _f('البحر الصافي L [m]', _ln, 'ln'),
         const SizedBox(height: 8),
         _row('d سفلي | d bottom', '${r.dBottom.toStringAsFixed(0)} mm', 'AN8 = t - cov - stirrup - db/2', cGold),
         _row('d علوي | d top', '${r.dTop.toStringAsFixed(1)} mm', 'AO8', cGold),
@@ -87,7 +88,7 @@ class _BeamScreenState extends State<BeamScreen> {
     );
   }
 
-  Widget _f(String label, TextEditingController c) => Padding(
+  Widget _f(String label, TextEditingController c, String key) => Padding(
     padding: const EdgeInsets.only(bottom: 8),
     child: TextField(controller: c, keyboardType: const TextInputType.numberWithOptions(decimal: true),
       textDirection: TextDirection.ltr, style: const TextStyle(color: Colors.white),
@@ -95,7 +96,10 @@ class _BeamScreenState extends State<BeamScreen> {
         labelStyle: const TextStyle(color: Color(0xFF9FB3C8), fontSize: 12),
         filled: true, fillColor: cPanel,
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(4))),
-      onChanged: (_) => setState(() {})),
+      onChanged: (v) {
+        AppState.instance.touch('beam', key, double.tryParse(v.trim()));
+        setState(() {});
+      }),
   );
 
   Widget _row(String k, String v, String note, Color c) => Container(

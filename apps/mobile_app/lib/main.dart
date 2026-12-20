@@ -1,9 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'app_state.dart';
 import 'home_screen.dart';
 import 'theme.dart';
 
-void main() => runApp(const RcDesignSuiteApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // The project has to be on hand before the first screen builds, so a typed
+  // value is never briefly replaced by a default on launch.
+  await AppState.instance.ensureLoaded();
+  runApp(const RcDesignSuiteApp());
+}
 
 class RcDesignSuiteApp extends StatelessWidget {
   const RcDesignSuiteApp({super.key});

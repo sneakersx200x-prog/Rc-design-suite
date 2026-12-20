@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'painters.dart';
 import 'panel_screen.dart';
 import 'slab_engine.dart';
+import 'app_state.dart';
 import 'theme.dart';
 
 class SlabScreen extends StatefulWidget {
@@ -13,11 +14,11 @@ class SlabScreen extends StatefulWidget {
 }
 
 class _SlabScreenState extends State<SlabScreen> {
-  final _fcu = TextEditingController(text: '30');
-  final _fy = TextEditingController(text: '400');
-  final _cover = TextEditingController(text: '20');
-  final _db = TextEditingController(text: '10');
-  final _t = TextEditingController(text: '140');
+  final _fcu = TextEditingController(text: AppState.instance.text('slab', 'fcu', 30));
+  final _fy = TextEditingController(text: AppState.instance.text('slab', 'fy', 400));
+  final _cover = TextEditingController(text: AppState.instance.text('slab', 'cover', 20));
+  final _db = TextEditingController(text: AppState.instance.text('slab', 'barDia', 10));
+  final _t = TextEditingController(text: AppState.instance.text('slab', 'thickness', 140));
 
   @override
   void dispose() {
@@ -52,11 +53,11 @@ class _SlabScreenState extends State<SlabScreen> {
           _banner(),
           const SizedBox(height: 16),
           _section('المدخلات | Inputs'),
-          _field('مقاومة الخرسانة fcu | Concrete fcu', _fcu, 'MPa'),
-          _field('إجهاد الحديد fy | Steel fy', _fy, 'MPa'),
-          _field('الغطاء الصافي | Clear cover', _cover, 'mm'),
-          _field('قطر السيخ الأساسي | Main bar diameter', _db, 'mm'),
-          _field('سماكة البلاطة | Slab thickness', _t, 'mm'),
+          _field('مقاومة الخرسانة fcu | Concrete fcu', _fcu, 'MPa', 'fcu'),
+          _field('إجهاد الحديد fy | Steel fy', _fy, 'MPa', 'fy'),
+          _field('الغطاء الصافي | Clear cover', _cover, 'mm', 'cover'),
+          _field('قطر السيخ الأساسي | Main bar diameter', _db, 'mm', 'barDia'),
+          _field('سماكة البلاطة | Slab thickness', _t, 'mm', 'thickness'),
           const SizedBox(height: 16),
           _section('النتائج | Results'),
           Container(
@@ -127,7 +128,7 @@ class _SlabScreenState extends State<SlabScreen> {
                 color: cGold, fontSize: 15, fontWeight: FontWeight.w600)),
       );
 
-  Widget _field(String label, TextEditingController c, String unit) => Padding(
+  Widget _field(String label, TextEditingController c, String unit, String key) => Padding(
         padding: const EdgeInsets.only(bottom: 10),
         child: TextField(
           controller: c,
@@ -141,7 +142,10 @@ class _SlabScreenState extends State<SlabScreen> {
             fillColor: cPanel,
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
           ),
-          onChanged: (_) => setState(() {}),
+          onChanged: (v) {
+            AppState.instance.touch('slab', key, double.tryParse(v.trim()));
+            setState(() {});
+          },
         ),
       );
 

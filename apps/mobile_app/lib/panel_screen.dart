@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'slab_engine.dart';
+import 'app_state.dart';
 import 'theme.dart';
 
 // ---------------------------------------------------------------------------
@@ -18,12 +19,20 @@ class PanelScreen extends StatefulWidget {
 }
 
 class _PanelScreenState extends State<PanelScreen> {
-  final List<TextEditingController> _spans = [
-    TextEditingController(text: '5.0'),
-    TextEditingController(text: '4.0'),
-    TextEditingController(text: '6.0'),
+  late final List<TextEditingController> _spans = [
+    for (final v in AppState.instance.numbers('panels', 'spans', [5.0, 4.0, 6.0]))
+      TextEditingController(text: v.toStringAsFixed(1)),
   ];
-  final List<int> _continuity = [1, 0, 2];
+  late final List<int> _continuity = [
+    for (final v in AppState.instance.numbers('panels', 'continuity', [1, 0, 2]))
+      v.toInt(),
+  ];
+
+  void _saveSpans() => AppState.instance
+      .touch('panels', 'spans', [for (final c in _spans) double.tryParse(c.text.trim()) ?? 0.0]);
+
+  void _saveContinuity() =>
+      AppState.instance.touch('panels', 'continuity', [for (final c in _continuity) c]);
 
   @override
   void dispose() {
@@ -117,7 +126,10 @@ class _PanelScreenState extends State<PanelScreen> {
                     isDense: true,
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)),
                   ),
-                  onChanged: (_) => setState(() {}),
+                  onChanged: (_) {
+                    _saveSpans();
+                    setState(() {});
+                  },
                 ),
               ),
               const SizedBox(width: 10),
@@ -130,7 +142,10 @@ class _PanelScreenState extends State<PanelScreen> {
                         label: Text(['بسيط', 'طرف مستمر', 'طرفان'][c],
                             style: const TextStyle(fontSize: 10)),
                         selected: _continuity[k] == c,
-                        onSelected: (_) => setState(() => _continuity[k] = c),
+                        onSelected: (_) {
+                          setState(() => _continuity[k] = c);
+                          _saveContinuity();
+                        },
                       ),
                   ],
                 ),
