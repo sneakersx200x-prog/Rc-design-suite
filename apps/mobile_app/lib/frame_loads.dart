@@ -10,6 +10,8 @@
 //
 // Pure Dart: no Flutter, no file, no screen state.
 
+import 'dart:math' as math;
+
 import 'beam_loads.dart';
 import 'building_model.dart';
 import 'load_model.dart';
@@ -83,6 +85,7 @@ class FrameLoadLine {
     required this.spanM,
     required this.tributaryWidthM,
     required this.slabDeadKnm,
+    this.hisQKnm = 0,
     required this.selfWeightKnm,
     required this.wallKnm,
     required this.liveKnm,
@@ -107,6 +110,12 @@ class FrameLoadLine {
   final double tributaryWidthM;
 
   final double slabDeadKnm;
+
+  /// His own Q for this span, the shear-equivalent of his Beams sheet, kept
+  /// beside the applied share as a comparison: it loads the long-span beam
+  /// more than the short-span one, which is the wrong way round.
+  final double hisQKnm;
+
   final double selfWeightKnm;
   final double wallKnm;
   final double liveKnm;
@@ -203,6 +212,23 @@ double _tributary(double here, List<double> lines) {
   return total;
 }
 
+/// The yield-line share of one panel, per metre of a beam whose span is
+/// [spanM].
+///
+/// The panel is S by L with S the short side. The beam whose span is the long
+/// dimension carries the two triangles, w·S²/(4L) per metre; the beam whose
+/// span is the short dimension carries the two trapezoids, w·(2L − S)/4 per
+/// metre. Two of each around a panel add up to the panel's own load to the
+/// digit, which is what makes the frame's balance close by construction and
+/// not by a factor.
+double yieldLinePerMetre(double w, double spanM, double panelWidth, double panelDepth) {
+  final s = math.min(panelWidth, panelDepth);
+  final l = math.max(panelWidth, panelDepth);
+  if (s <= 0 || l <= 0) return 0;
+  final spanIsLong = (spanM - l).abs() <= (spanM - s).abs();
+  return spanIsLong ? w * s * s / (4 * l) : w * (2 * l - s) / 4;
+}
+
 /// The whole calculation, from the model's own geometry.
 ///
 /// A line does not carry its full tributary width. The slab is two-way, and
@@ -228,13 +254,34 @@ FrameLoadResult computeFrameLoads(BuildingModel model, FrameLoadInputs inputs) {
     final exterior = alongX
         ? (index == 1 || index == ys.length)
         : (index == 1 || index == xs.length);
-    final share = computeBeamLineLoads(model, beamLine, totalKnm2);
+    // His Q, for comparison only, taken at the factored load so it sits on
+    // the same footing as the applied share.
+    final share = computeBeamLineLoads(
+        model, beamLine, inputs.deadFactor * inputs.totalDeadKnm2 + inputs.liveFactor * inputs.liveKnm2);
     final trib = alongX ? _tributary(ys[index - 1], ys) : _tributary(xs[index - 1], xs);
     var start = 0.0;
     for (var k = 0; k < beamLine.beams.length; k++) {
       // Q, the shear-equivalent share of the panels beside this span. A line
       // outside the slab falls back to its tributary, and says so.
-      final q = share.fromPanels ? share.shearKNm[k] : trib * totalKnm2;
+      // The share from the panels beside this span, by yield lines.
+      final spanStart = start;
+      final spanM = beamLine.beams[k].spanM;
+      var perMetre = 0.0;
+      var found = false;
+      for (final panel in model.panels) {
+        final adjacent = alongX
+            ? ((panel.y0 - ys[index - 1]).abs() < 1e-9 ||
+                    (panel.y1 - ys[index - 1]).abs() < 1e-9) &&
+                (panel.x0 - spanStart).abs() < 1e-9
+            : ((panel.x0 - xs[index - 1]).abs() < 1e-9 ||
+                    (panel.x1 - xs[index - 1]).abs() < 1e-9) &&
+                (panel.y0 - spanStart).abs() < 1e-9;
+        if (!adjacent) continue;
+        perMetre += yieldLinePerMetre(
+            totalKnm2, spanM, panel.x1 - panel.x0, panel.y1 - panel.y0);
+        found = true;
+      }
+      if (!found) perMetre = trib * totalKnm2;
       lines.add(FrameLoadLine(
         name: '${beamLine.name}-${k + 1}',
         axis: alongX
@@ -248,10 +295,11 @@ FrameLoadResult computeFrameLoads(BuildingModel model, FrameLoadInputs inputs) {
         tributaryWidthM: trib,
         // The share arrives unfactored, split into its dead and live parts by
         // the live fraction; the factors are applied once, by the line itself.
-        slabDeadKnm: q * (1 - liveFrac),
+        slabDeadKnm: perMetre * (1 - liveFrac),
+        hisQKnm: share.fromPanels ? share.shearKNm[k] : perMetre,
         selfWeightKnm: beamSelfKnm,
         wallKnm: exterior ? inputs.wallKnm : 0,
-        liveKnm: q * liveFrac,
+        liveKnm: perMetre * liveFrac,
       ));
       start += beamLine.beams[k].spanM;
     }

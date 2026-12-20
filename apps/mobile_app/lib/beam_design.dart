@@ -27,6 +27,8 @@ class BeamDesignInputs {
     this.columnWidthM = 0.5,
     this.covers = const CoverInputs(),
     this.shearOverrideKN = 0,
+    this.momentOverrideKNm = 0,
+    this.hoggingOverrideKNm = 0,
   });
 
   final double widthMm, fcu, fy, coverMm, bottomBarMm, topBarMm, stirrupMm;
@@ -52,6 +54,13 @@ class BeamDesignInputs {
   /// The design shear when it comes from a separate shear-load case, as his
   /// sheet does with the Q-equivalent slab load. 0 means take it from [result].
   final double shearOverrideKN;
+
+  /// The moment the section is designed for, when the caller has an envelope
+  /// of live-load patterns rather than a single all-spans-loaded solve.
+  final double momentOverrideKNm;
+
+  /// The hogging the top steel is sized for, from the same envelope.
+  final double hoggingOverrideKNm;
 }
 
 class BeamDesign {
@@ -143,13 +152,15 @@ class BeamDesign {
 }
 
 BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
-  final mu = result.designMoment;
+  final mu = inp.momentOverrideKNm > 0 ? inp.momentOverrideKNm : result.designMoment;
   // The design shear is what arrives from one side at the face of the column,
   // not the support reaction, which is both spans pushing in together.
   final q = inp.shearOverrideKN > 0
       ? inp.shearOverrideKN
       : result.designShearAtFace(inp.columnWidthM);
-  final asNeg = result.maxHogging.abs();
+  final asNeg = inp.hoggingOverrideKNm > 0
+      ? inp.hoggingOverrideKNm.abs()
+      : result.maxHogging.abs();
   // The top steel is sized for the hogging the card prints, which occurs at
   // the interior supports. The first and last entries of supportMoments are
   // the end supports, and those are pinned, so they carry no hogging at all:

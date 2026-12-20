@@ -138,8 +138,8 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
           SizedBox(
             width: 74,
             child: Text(
-                trf('{0} of {1}', [
-                  '${result.balancePercent >= 0 ? '+' : ''}${result.balancePercent.toStringAsFixed(2)}%',
+                trf('{0} vs {1}', [
+                  '${result.balancePercent > 0.005 ? '+' : ''}${result.balancePercent.toStringAsFixed(2)}%',
                   result.expectedSlabKN.toStringAsFixed(1),
                 ]),
                 style: MTypeSheet.unit,
@@ -285,8 +285,9 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
               Text(_axisLabel(l), style: MTypeSheet.meta),
               const SizedBox(height: 1),
               Text(
-                  trf('slab {0} · self {1} · wall {2} · live {3} kN/m', [
+                  trf('slab {0} (his Q {1}) · self {2} · wall {3} · live {4} kN/m', [
                     _num(l.slabDeadKnm.toStringAsFixed(1)),
+                    _num(l.hisQKnm.toStringAsFixed(1)),
                     _num(l.selfWeightKnm.toStringAsFixed(1)),
                     _num(l.wallKnm.toStringAsFixed(1)),
                     _num(l.liveKnm.toStringAsFixed(1)),

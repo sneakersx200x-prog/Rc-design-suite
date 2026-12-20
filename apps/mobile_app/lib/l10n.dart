@@ -136,12 +136,15 @@ const Map<String, String> _ar = {
   '{0} m² at {1} kN/m²': '{0} م² عند {1} kN/m²',
   'Slab on the frame': 'البلاطة على الإطار',
   '{0} of {1}': '{0} من {1}',
+  '{0} vs {1}': '{0} مقابل {1}',
   'The floor has {0} kN of factored slab load; the lines apply {1} kN. The difference must be zero, or the slab is not being shared out correctly.':
       'الدور فيه {0} kN حمل بلاطة مضروب؛ والخطوط تحمل {1} kN. والفرق يجب أن يكون صفراً، وإلا فالبلاطة لا تُوزَّع توزيعاً صحيحاً.',
   'm': 'م',
   'along X, on grid line {0} m': 'على X، على خط {0} م',
   'along Y, on grid line {0} m': 'على Y، على خط {0} م',
   'slab {0} · self {1} · wall {2} · live {3} kN/m': 'بلاطة {0} · ذاتي {1} · حائط {2} · حي {3} kN/m',
+  'slab {0} (his Q {1}) · self {2} · wall {3} · live {4} kN/m':
+      'بلاطة {0} (Q عنده {1}) · ذاتي {2} · حائط {3} · حي {4} kN/m',
   'Every beam line in the model, designed by the app': 'كل خط كمرات في الموديل، وتصميمه داخل التطبيق',
   'No file is needed for this list. The load is the panel reduction for the slab plus the wall and the beam\'s own weight, both factored; the analysis is a continuous beam over each line\'s own spans. Tap a line for its shear, moment and steel.':
       'هذه القائمة لا تحتاج أي ملف. الحمل هو تحميل البلاطة على الكمرة زائد الحائط والوزن الذاتي للكمرة، وكلاهما مضروب في معامله؛ والتحليل كمرة مستمرة على بحور الخط نفسه. اضغط على أي خط لترى القص والعزم والتسليح.',

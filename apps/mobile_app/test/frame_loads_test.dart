@@ -13,14 +13,13 @@ void main() {
     expect(r.lines.length, 17);
     final x1 = r.lines.firstWhere((l) => l.name == 'X1-1');
     expect(x1.tributaryWidthM, closeTo(3.0, 1e-9));
-    // The line does not carry its full tributary: it carries its shear share
-    // of the panel, his Q, which is wu x S / 4 for a beam along the short
-    // direction: 12.853 x 5 / 4 = 16.07 kN/m, split dead and live by his own
-    // live fraction 0.2490.
-    // Dead and live are stored unfactored, and the factored load is the share
-    // plus the self weight and wall at the dead factor.
+    // The line does not carry its full tributary: it carries its yield-line
+    // share of the panel. The X line spans the short side, 5.0 m, so it takes
+    // the trapezoids: wu x (2L - S) / 4 = 12.853 x 7 / 4 = 22.50 kN/m, split
+    // dead and live. With self weight and wall at the dead factor that is the
+    // 43.6 kN/m the card prints.
     expect(x1.factoredKnm(inputs),
-        closeTo(16.07 + 1.4 * (x1.selfWeightKnm + x1.wallKnm), 0.05));
+        closeTo(22.50 + 1.4 * (x1.selfWeightKnm + x1.wallKnm), 0.05));
     expect(x1.wallKnm, closeTo(11.024, 1e-9));
     // An interior line carries both sides and has no wall.
     final x2 = r.lines.firstWhere((l) => l.name == 'X2-1');
@@ -30,6 +29,11 @@ void main() {
     final x1Share = 1.4 * x1.slabDeadKnm + 1.6 * x1.liveKnm;
     final x2Share = 1.4 * x2.slabDeadKnm + 1.6 * x2.liveKnm;
     expect(x2Share, closeTo(2 * x1Share, 0.1));
+    // His Q is kept beside the share, and it is the other way round: it loads
+    // the long-span line more than the short-span one.
+    final y1 = r.lines.firstWhere((l) => l.name == 'Y1-1');
+    expect(y1.hisQKnm, greaterThan(x1.hisQKnm));
+    expect(1.4 * x1.slabDeadKnm + 1.6 * x1.liveKnm, greaterThan(1.4 * y1.slabDeadKnm + 1.6 * y1.liveKnm));
     expect(x2.wallKnm, 0);
   });
 
@@ -43,7 +47,7 @@ void main() {
     // The slab on the line is a share of the same factored areal load, and its
     // dead and live parts add back up to that share.
     final share = 1.4 * x1.slabDeadKnm + 1.6 * x1.liveKnm;
-    expect(share, closeTo(16.07, 0.05));
+    expect(share, closeTo(22.50, 0.05));
     expect(x1.factoredKnm(FrameLoadInputs.fromLoads(loads)),
         closeTo(share + 1.4 * (x1.selfWeightKnm + x1.wallKnm), 0.05));
     // The balance check: every line's share, summed, against the floor's own
@@ -51,8 +55,9 @@ void main() {
     // much rather than hiding it.
     expect(r.floorAreaM2, closeTo(180, 1e-9));
     expect(r.expectedSlabKN, closeTo(180 * 12.853, 0.1));
-    expect(r.appliedSlabKN, closeTo(2524.8, 1.0));
-    expect(r.balancePercent, closeTo(9.13, 0.05));
+    // The balance closes by construction on the yield-line split.
+    expect(r.appliedSlabKN, closeTo(r.expectedSlabKN, 0.01));
+    expect(r.balancePercent.abs(), lessThan(0.001));
   });
 
   test('dead and live are combined with the factors that are shown', () {

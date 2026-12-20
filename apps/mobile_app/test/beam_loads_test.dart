@@ -47,8 +47,10 @@ void main() {
     // self weight. Ours is a step shallower, so slightly lighter.
     expect(d.designLoadKNm, greaterThan(38.5));
     expect(d.designLoadKNm, lessThan(40.2));
-    // And the shear must sit next to his Q8 = 95.61, not at half of it.
-    expect(d.design.shearKN, closeTo(94, 6));
+    // His Q8 = 95.61. The design is now the envelope over the live-load
+    // patterns on Q, so it sits just above or below his single all-loaded
+    // case rather than at half of it.
+    expect(d.design.shearKN, closeTo(95.61, 2.0));
   });
 
   test('a one-way panel puts nothing on the beam along its span', () {

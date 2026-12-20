@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'beam_design.dart';
+import 'beam_patterns.dart';
 import 'cover_inputs.dart';
 import 'building_model.dart';
 import 'continuous_beam.dart';
@@ -171,9 +172,22 @@ BeamLineDesign designBeamLineWithLoads(
   final wall = exterior ? model.wallLoadKNm : 0.0;
   final slab = computeBeamLineLoads(model, line, model.designLoadKnm2);
 
+  // His Loads C37: the live fraction of the factored slab load, 0.2490. It
+  // splits the panel reduction into the dead part and the live part so the
+  // live load can be patterned on its own.
+  final lm = model.loads;
+  final lamL = model.designLoadKnm2 <= 0
+      ? 0.0
+      : (lm.liveFactor * lm.liveKnm2 / model.designLoadKnm2).clamp(0.0, 1.0);
   var depthMm = 0.0;
   late BeamDesign d;
   late ContinuousBeamResult r;
+  var envelope = const BeamPatternEnvelope(
+      maxAbsMomentKNm: 0,
+      maxHoggingKNm: 0,
+      maxSaggingKNm: 0,
+      maxShearAtFaceKN: 0,
+      patternsSolved: 0);
   var self = 0.0;
   for (var pass = 0; pass < 2; pass++) {
     final w = <double>[];
@@ -188,10 +202,36 @@ BeamLineDesign designBeamLineWithLoads(
       for (var i = 0; i < line.beams.length; i++)
         BeamSpan(lengthM: line.beams[i].spanM, wKnm: w[i]),
     ]).solve();
-    final shearR = ContinuousBeam([
-      for (var i = 0; i < line.beams.length; i++)
-        BeamSpan(lengthM: line.beams[i].spanM, wKnm: shearW[i]),
-    ]).solve();
+    // The live load is patterned: every span loaded, alternate spans, and each
+    // span on its own, with the dead load on all of them. The section is
+    // designed for the envelope, not for the all-spans-loaded case.
+    //
+    // Two envelopes, because his sheet uses two different panel loads for two
+    // different jobs: the moment is designed on P, the moment-equivalent, and
+    // the shear on Q, the shear-equivalent. Running the moment envelope on Q
+    // would size the stirrups for a load the beam does not carry.
+    envelope = envelopeBeam(
+      lengthsM: [for (final b in line.beams) b.spanM],
+      wDeadKnm: [
+        for (var i = 0; i < line.beams.length; i++)
+          slab.momentKNm[i] * (1 - lamL) + model.deadFactor * (wall + self)
+      ],
+      wLiveKnm: [
+        for (var i = 0; i < line.beams.length; i++) slab.momentKNm[i] * lamL
+      ],
+      columnWidthM: columnWidthM,
+    );
+    final shearEnvelope = envelopeBeam(
+      lengthsM: [for (final b in line.beams) b.spanM],
+      wDeadKnm: [
+        for (var i = 0; i < line.beams.length; i++)
+          slab.shearKNm[i] * (1 - lamL) + model.deadFactor * (wall + self)
+      ],
+      wLiveKnm: [
+        for (var i = 0; i < line.beams.length; i++) slab.shearKNm[i] * lamL
+      ],
+      columnWidthM: columnWidthM,
+    );
     d = designBeamLine(
       r,
       BeamDesignInputs(
@@ -200,7 +240,9 @@ BeamLineDesign designBeamLineWithLoads(
         maxDepthMm: (model.storeyHeightM - model.slabThicknessM - 2.1) * 1000,
         columnWidthM: columnWidthM,
         firePeriodHours: firePeriodHours,
-        shearOverrideKN: shearR.designShearAtFace(columnWidthM),
+        shearOverrideKN: shearEnvelope.maxShearAtFaceKN,
+        momentOverrideKNm: envelope.maxAbsMomentKNm,
+        hoggingOverrideKNm: envelope.maxHoggingKNm,
       ),
     );
     if (d.depthMm <= 0) break;
