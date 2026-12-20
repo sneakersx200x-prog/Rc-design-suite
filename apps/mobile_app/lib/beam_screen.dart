@@ -1,22 +1,26 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
+import 'design/beam_drawings.dart';
+import 'design/iso_frame.dart';
+import 'design/tokens.dart';
 import 'eval/beam_sheet.dart';
 import 'eval/evaluator.dart';
 import 'eval/value.dart';
 import 'eval/workbook_service.dart';
-import 'painters.dart';
-import 'theme.dart';
 
 // ---- beam screen ----------------------------------------------------------
 // Every number on this screen comes from the workbook's own Beams row: the
 // inputs are written into the row's input cells and the outputs are read from
-// the cells the row's formulas produce. The status sentence is the sheet's own.
+// the cells the row's formulas produce. The status sentence is the sheet's own,
+// shown as it is, and the colour of every verdict follows that sentence.
 class BeamScreen extends StatefulWidget {
   const BeamScreen({super.key});
   @override
   State<BeamScreen> createState() => _BeamScreenState();
 }
+
+enum _Tab { geometry, loads, design, results }
 
 class _BeamScreenState extends State<BeamScreen> {
   final _b = TextEditingController(text: AppState.instance.text('beam', 'b', 250));
@@ -29,6 +33,7 @@ class _BeamScreenState extends State<BeamScreen> {
 
   BeamSheet? _sheet;
   String? _loadError;
+  _Tab _tab = _Tab.geometry;
 
   @override
   void initState() {
@@ -57,104 +62,543 @@ class _BeamScreenState extends State<BeamScreen> {
 
   double _v(TextEditingController c) => double.tryParse(c.text.trim()) ?? 0;
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(backgroundColor: cNav,
-        title: const Text('كمرة | Beam', style: TextStyle(fontSize: 16, color: cGold))),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
-        Container(padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(color: const Color(0xFF2A1A00),
-            border: Border.all(color: cReview), borderRadius: BorderRadius.circular(6)),
-          child: const Text('NOT VERIFIED - DO NOT USE FOR FINAL DESIGN',
-            style: TextStyle(color: cReview, fontSize: 12))),
-        const SizedBox(height: 12),
-        Container(height: 130, padding: const EdgeInsets.all(6),
-          decoration: BoxDecoration(color: cPanel, borderRadius: BorderRadius.circular(6)),
-          child: CustomPaint(painter: const BeamSectionPainter(), child: const SizedBox.expand())),
-        const SizedBox(height: 12),
-        _f('عرض الكمرة b [mm]', _b, 'b'), _f('عمق الكمرة t [mm]', _t, 't'),
-        _f('M+ [kN·m]', _mp, 'mp'), _f('M- يسار [kN·m]', _mnl, 'mnl'), _f('M- يمين [kN·m]', _mnr, 'mnr'),
-        _f('Q عند الركيزة [kN]', _q, 'q'),
-        _f('البحر الصافي L [m]', _ln, 'ln'),
-        const SizedBox(height: 8),
-        ..._results(),
-      ]),
-    );
-  }
+  void _redraw() => setState(() {});
 
-  List<Widget> _results() {
+  BeamSheetResult? get _result {
     final sheet = _sheet;
-    if (_loadError != null) {
-      return [_row('حالة الملف | workbook', 'REVIEW: الشيت غير محمّل',
-          _loadError!, cReview)];
-    }
-    if (sheet == null) {
-      return [const Padding(padding: EdgeInsets.all(12),
-        child: Text('جارٍ تحميل الشيت | loading the workbook',
-          style: TextStyle(color: Color(0xFF9FB3C8), fontSize: 12)))];
-    }
-    BeamSheetResult r;
+    if (sheet == null) return null;
     try {
-      r = sheet.design(BeamRow(
+      return sheet.design(BeamRow(
         row: 10,
         width: _v(_b), depth: _v(_t), spanM: _v(_ln),
         muPos: _v(_mp), muNegLeft: _v(_mnl), muNegRight: _v(_mnr),
         quLeft: _v(_q), quRight: _v(_q),
       ));
-    } on EvalErr catch (err) {
-      return [_row('حالة الحساب | calculation', 'REVIEW', err.message, cReview)];
+    } on EvalErr {
+      return null;
     }
-    String n(String col, int d) {
-      final v = r.number(col);
-      return v == null ? '—' : v.toStringAsFixed(d);
-    }
+  }
 
-    final q = r.number('BM');
-    final qMax = r.number('BL');
+  @override
+  Widget build(BuildContext context) {
+    final r = _result;
+    final status = r?.status?.trim();
+    final hasStatus = status != null && status.isNotEmpty;
+    final tone = verdictTone(status);
+
+    return Scaffold(
+      backgroundColor: MColors.navy950,
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFF07172A), Color(0xFF0A1E33), Color(0xFF06121F)],
+          ),
+        ),
+        child: Stack(children: [
+          const Positioned.fill(child: CustomPaint(painter: SheetGrid())),
+          SafeArea(
+            child: Column(children: [
+              _TopBar(tone: tone, word: hasStatus ? _word(status) : 'REVIEW'),
+              _Tabs(
+                tab: _tab,
+                onTap: (t) => setState(() => _tab = t),
+              ),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
+                  children: [
+                    ..._body(r, status),
+                    const SizedBox(height: 18),
+                    const _Notice(),
+                  ],
+                ),
+              ),
+            ]),
+          ),
+        ]),
+      ),
+    );
+  }
+
+  /// The sheet's own verdict is the word it leads with; a FAIL clause later in
+  /// the sentence does not overrule the word the sentence starts with.
+  static String verdictWord(String status) {
+    final head = status.trimLeft().split(RegExp(r'[\s|:]')).first.toUpperCase();
+    if (head.startsWith('FAIL')) return 'FAIL';
+    if (head.startsWith('PASS') || head.startsWith('OK') || head.startsWith('SAFE')) return 'PASS';
+    return 'REVIEW';
+  }
+
+  static Color verdictTone(String? status) {
+    if (status == null || status.trim().isEmpty) return MColors.review;
+    switch (verdictWord(status)) {
+      case 'FAIL':
+        return MColors.fail;
+      case 'PASS':
+        return MColors.pass;
+      default:
+        return MColors.review;
+    }
+  }
+
+  String _word(String status) => verdictWord(status);
+
+  List<Widget> _body(BeamSheetResult? r, String? status) {
+    if (_loadError != null) {
+      return [
+        _Sheet('THE WORKBOOK DID NOT LOAD', tone: MColors.review),
+        const SizedBox(height: 12),
+        _StatusCard(text: _loadError!, tone: MColors.review, cell: 'no cell read'),
+      ];
+    }
+    if (_sheet == null) {
+      return [const Padding(
+        padding: EdgeInsets.symmetric(vertical: 40),
+        child: Center(child: Text('Reading the workbook...',
+            style: TextStyle(fontFamily: 'Manrope', fontSize: 12, color: Color(0xFF9FB3C8)))),
+      )];
+    }
+    switch (_tab) {
+      case _Tab.geometry:
+        return _geometry();
+      case _Tab.loads:
+        return _loads();
+      case _Tab.design:
+        return _design(r);
+      case _Tab.results:
+        return _results(r, status);
+    }
+  }
+
+  List<Widget> _geometry() => [
+        _Sheet('SECTION', trailing: 'row 10'),
+        const SizedBox(height: 10),
+        Container(
+          height: 208,
+          decoration: _card,
+          padding: const EdgeInsets.all(6),
+          child: BeamSectionDrawing(
+            widthMm: _v(_b),
+            depthMm: _v(_t),
+            asBottomMm2: _result?.number('AT'),
+            asTopMm2: _maxTop(),
+          ),
+        ),
+        const SizedBox(height: 18),
+        _Sheet('INPUTS', trailing: 'written to the row'),
+        const SizedBox(height: 10),
+        _Field(label: 'Width  b', unit: 'mm', controller: _b, keyName: 'b', cell: 'T10', onChanged: _redraw),
+        _Field(label: 'Depth  t', unit: 'mm', controller: _t, keyName: 't', cell: 'AA10', onChanged: _redraw),
+        _Field(label: 'Clear span  L', unit: 'm', controller: _ln, keyName: 'ln', cell: 'M10', onChanged: _redraw),
+      ];
+
+  double? _maxTop() {
+    final r = _result;
+    final a = r?.number('BA'), b = r?.number('BF');
+    if (a == null && b == null) return null;
+    return [a ?? 0, b ?? 0].reduce((x, y) => x > y ? x : y);
+  }
+
+  List<Widget> _loads() => [
+        _Sheet('MOMENTS', trailing: 'row 10'),
+        const SizedBox(height: 10),
+        Container(
+          height: 170,
+          decoration: _card,
+          padding: const EdgeInsets.all(6),
+          child: MomentDiagram(
+            spanM: _v(_ln),
+            muPos: _v(_mp),
+            muNegLeft: _v(_mnl),
+            muNegRight: _v(_mnr),
+          ),
+        ),
+        const SizedBox(height: 18),
+        _Sheet('INPUTS', trailing: 'written to the row'),
+        const SizedBox(height: 10),
+        _Field(label: 'M+  span', unit: 'kN·m', controller: _mp, keyName: 'mp', cell: 'AH10', onChanged: _redraw),
+        _Field(label: 'M-  left', unit: 'kN·m', controller: _mnl, keyName: 'mnl', cell: 'AF10', onChanged: _redraw),
+        _Field(label: 'M-  right', unit: 'kN·m', controller: _mnr, keyName: 'mnr', cell: 'AG10', onChanged: _redraw),
+        _Field(label: 'Q  at support', unit: 'kN', controller: _q, keyName: 'q', cell: 'AI10 / AJ10', onChanged: _redraw),
+      ];
+
+  List<Widget> _design(BeamSheetResult? r) => [
+        _Sheet('DESIGN', trailing: 'ECP 203 / 2025'),
+        const SizedBox(height: 10),
+        _Value('Effective depth  d', r?.number('AN'), 'mm', 'AN10'),
+        _Value('Effective depth  d\'', r?.number('AO'), 'mm', 'AO10'),
+        _Value('Minimum steel  As,min', r?.number('AS'), 'mm²', 'AS10'),
+        _Value('Steel  As+', r?.number('AT'), 'mm²', 'AT10'),
+        _Value('Steel  As- left', r?.number('BA'), 'mm²', 'BA10'),
+        _Value('Steel  As- right', r?.number('BF'), 'mm²', 'BF10'),
+        _Value('Limiting moment  Mu,lim', r?.number('AZ'), 'kN·m', 'AZ10'),
+        _Value('Shear  Q', r?.number('BL'), 'kN', 'BL10'),
+        _Value('Shear stress  qu', r?.number('BM'), 'N/mm²', 'BM10'),
+        _Value('Stirrup spacing', r?.number('BP'), 'mm', 'BP10'),
+        _Value('Stirrups', r?.number('BU'), 'no.', 'BU10'),
+        _Value('Stirrup length', r?.number('BV'), 'm', 'BV10'),
+        _Value('Stirrup weight', r?.number('CF'), 'kg', 'CF10'),
+      ];
+
+  List<Widget> _results(BeamSheetResult? r, String? status) {
+    final hasStatus = status != null && status.isNotEmpty;
+    final tone = verdictTone(status);
     return [
-      _row('d سفلي | d bottom', '${n('AN', 0)} mm', 'AN8 = t - cov - stirrup - db/2', cGold),
-      _row('d علوي | d top', '${n('AO', 1)} mm', 'AO8', cGold),
-      _row('As,min', '${n('AS', 1)} mm²', 'AS8 = MAX(k1√fcu/fy, k2/fy)·b·d', cGold),
-      _row('As+', '${n('AT', 0)} mm²', 'AT8 flexure in the span', cGold),
-      _row('As- يسار', '${n('BA', 0)} mm²', 'BA8 flexure at d top', cGold),
-      _row('As- يمين', '${n('BF', 0)} mm²', 'BF8 flexure at d top', cGold),
-      _row('Mu,lim علوي', '${n('AZ', 2)} kN·m', 'AZ8', cGold),
-      _row('Q / qu', '${qMax == null ? '—' : qMax.toStringAsFixed(1)} kN · '
-          '${q == null ? '—' : q.toStringAsFixed(3)} N/mm²', 'BL8 / BM8', cGold),
-      _row('التباعد عند الركيزة | spacing', '${n('BP', 0)} mm', 'BP8', cGold),
-      _row('عدد الكانات | stirrup count', n('BU', 0), 'BU8', cGold),
-      _row('طول الكانة والوزن | length and weight',
-          '${n('BV', 2)} m · ${n('CF', 2)} kg', 'BV8 / CF8', cGold),
-      if (r.status != null && r.status!.trim().isNotEmpty)
-        _row('الحالة + اللي | full status', r.status!, 'EG10, the sheet\'s own sentence',
-            r.status!.contains('FAIL') ? cFail : (r.status!.contains('REVIEW') ? cReview : cPass)),
+      _Sheet('VERDICT', trailing: 'cell EG10, as the sheet writes it'),
+      const SizedBox(height: 10),
+      _StatusCard(
+        text: hasStatus ? status : 'The sheet returned no status sentence for this row.',
+        tone: tone,
+        cell: 'EG10',
+      ),
+      const SizedBox(height: 18),
+      _Sheet('VALUES', trailing: 'each one from its own cell'),
+      const SizedBox(height: 10),
+      _Value('Steel  As+', r?.number('AT'), 'mm²', 'AT10'),
+      _Value('Steel  As- left', r?.number('BA'), 'mm²', 'BA10'),
+      _Value('Steel  As- right', r?.number('BF'), 'mm²', 'BF10'),
+      _Value('Stirrup spacing', r?.number('BP'), 'mm', 'BP10'),
+      _Value('Stirrups', r?.number('BU'), 'no.', 'BU10'),
+      _Value('Stirrup weight', r?.number('CF'), 'kg', 'CF10'),
     ];
   }
 
-  Widget _f(String label, TextEditingController c, String key) => Padding(
-    padding: const EdgeInsets.only(bottom: 8),
-    child: TextField(controller: c, keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      textDirection: TextDirection.ltr, style: const TextStyle(color: Colors.white),
-      decoration: InputDecoration(labelText: label, isDense: true,
-        labelStyle: const TextStyle(color: Color(0xFF9FB3C8), fontSize: 12),
-        filled: true, fillColor: cPanel,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(4))),
-      onChanged: (v) {
-        AppState.instance.touch('beam', key, double.tryParse(v.trim()));
-        setState(() {});
-      }),
-  );
+  BoxDecoration get _card => BoxDecoration(
+        borderRadius: BorderRadius.circular(16),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0x14FFFFFF), Color(0x04FFFFFF)],
+        ),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+      );
+}
 
-  Widget _row(String k, String v, String note, Color c) => Container(
-    margin: const EdgeInsets.only(bottom: 8), padding: const EdgeInsets.all(10),
-    decoration: BoxDecoration(color: cPanel, borderRadius: BorderRadius.circular(6),
-      border: Border(left: BorderSide(color: c, width: 3))),
-    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(k, style: const TextStyle(color: Colors.white, fontSize: 12)),
-      Text(v, style: TextStyle(color: c, fontSize: 16, fontWeight: FontWeight.bold)),
-      Text(note, textDirection: TextDirection.ltr,
-        style: const TextStyle(color: Color(0xFF6E8399), fontSize: 10)),
-    ]),
-  );
+class _TopBar extends StatelessWidget {
+  const _TopBar({required this.tone, required this.word});
+  final Color tone;
+  final String word;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 10, 16, 10),
+      child: Row(children: [
+        IconButton(
+          onPressed: () => Navigator.of(context).maybePop(),
+          icon: const Icon(Icons.arrow_back_ios_new, size: 16, color: Color(0xFF9FB3C8)),
+          padding: EdgeInsets.zero,
+          constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+        ),
+        const SizedBox(width: 4),
+        Column(crossAxisAlignment: CrossAxisAlignment.start, children: const [
+          Text('Beam',
+              style: TextStyle(
+                  fontFamily: 'Manrope', fontSize: 17, fontWeight: FontWeight.w700, color: Colors.white)),
+          SizedBox(height: 2),
+          Text('BEAMS / ROW 10',
+              style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontSize: 8.5,
+                  letterSpacing: 1.4,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF7E93AA))),
+        ]),
+        const Spacer(),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(6),
+            border: Border.all(color: tone.withValues(alpha: 0.5)),
+            color: tone.withValues(alpha: 0.10),
+          ),
+          child: Text(word,
+              style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontSize: 9.5,
+                  letterSpacing: 1.3,
+                  fontWeight: FontWeight.w800,
+                  color: tone)),
+        ),
+      ]),
+    );
+  }
+}
+
+class _Tabs extends StatelessWidget {
+  const _Tabs({required this.tab, required this.onTap});
+  final _Tab tab;
+  final ValueChanged<_Tab> onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    const names = {_Tab.geometry: 'GEOMETRY', _Tab.loads: 'LOADS', _Tab.design: 'DESIGN', _Tab.results: 'RESULTS'};
+    return Container(
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: Colors.white.withValues(alpha: 0.09))),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      child: Row(children: [
+        for (final t in _Tab.values)
+          Expanded(
+            child: InkWell(
+              onTap: () => onTap(t),
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                decoration: BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(
+                      color: tab == t ? MColors.blue500 : Colors.transparent,
+                      width: 2,
+                    ),
+                  ),
+                ),
+                child: Text(names[t]!,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontSize: 9.5,
+                        letterSpacing: 1.3,
+                        fontWeight: FontWeight.w700,
+                        color: tab == t ? Colors.white : const Color(0xFF7E93AA))),
+              ),
+            ),
+          ),
+      ]),
+    );
+  }
+}
+
+class _Sheet extends StatelessWidget {
+  const _Sheet(this.text, {this.trailing, this.tone});
+  final String text;
+  final String? trailing;
+  final Color? tone;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(children: [
+      Text(text,
+          style: TextStyle(
+              fontFamily: 'Manrope',
+              fontSize: 9.5,
+              letterSpacing: 1.8,
+              fontWeight: FontWeight.w700,
+              color: tone ?? const Color(0xFF8CA0B8))),
+      const SizedBox(width: 10),
+      Expanded(child: Container(height: 1, color: Colors.white.withValues(alpha: 0.10))),
+      if (trailing != null) ...[
+        const SizedBox(width: 10),
+        Text(trailing!,
+            style: const TextStyle(
+                fontFamily: 'Manrope',
+                fontSize: 8.5,
+                letterSpacing: 1.1,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF5F7590))),
+      ],
+    ]);
+  }
+}
+
+class _Field extends StatelessWidget {
+  const _Field({
+    required this.label,
+    required this.unit,
+    required this.controller,
+    required this.keyName,
+    required this.cell,
+    required this.onChanged,
+  });
+  final String label, unit, keyName, cell;
+  final TextEditingController controller;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(13, 9, 12, 9),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          color: Colors.white.withValues(alpha: 0.035),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.09)),
+        ),
+        child: Row(children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(label,
+                  style: const TextStyle(
+                      fontFamily: 'Manrope', fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFFC7D4E4))),
+              const SizedBox(height: 2),
+              Text(cell,
+                  style: const TextStyle(
+                      fontFamily: 'Manrope',
+                      fontSize: 8.5,
+                      letterSpacing: 1.0,
+                      color: Color(0xFF5F7590))),
+            ]),
+          ),
+          SizedBox(
+            width: 92,
+            child: TextField(
+              controller: controller,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              textAlign: TextAlign.right,
+              textDirection: TextDirection.ltr,
+              style: const TextStyle(
+                  fontFamily: 'Manrope', fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white),
+              decoration: InputDecoration(
+                isDense: true,
+                contentPadding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+                suffixText: unit,
+                suffixStyle: const TextStyle(fontFamily: 'Manrope', fontSize: 9.5, color: Color(0xFF7E93AA)),
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: const UnderlineInputBorder(
+                    borderSide: BorderSide(color: MColors.blue500, width: 1.4)),
+              ),
+              onChanged: (v) {
+                AppState.instance.touch('beam', keyName, double.tryParse(v.trim()));
+                onChanged();
+              },
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+class _Value extends StatelessWidget {
+  const _Value(this.label, this.value, this.unit, this.cell);
+  final String label, unit, cell;
+  final double? value;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = value == null ? 'not read' : (value! == value!.roundToDouble()
+        ? value!.toStringAsFixed(0)
+        : value!.toStringAsFixed(2));
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 1),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: Colors.white.withValues(alpha: 0.06))),
+        ),
+        child: Row(children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(label,
+                  style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                      color: value == null ? const Color(0xFF7E93AA) : const Color(0xFFE4EDF6))),
+              const SizedBox(height: 2),
+              Text(cell,
+                  style: const TextStyle(
+                      fontFamily: 'Manrope', fontSize: 8.5, letterSpacing: 1.0, color: Color(0xFF5F7590))),
+            ]),
+          ),
+          Text(text,
+              style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: value == null ? const Color(0xFF7E93AA) : Colors.white)),
+          const SizedBox(width: 6),
+          SizedBox(
+            width: 42,
+            child: Text(unit,
+                style: const TextStyle(fontFamily: 'Manrope', fontSize: 9.5, color: Color(0xFF7E93AA))),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+class _StatusCard extends StatelessWidget {
+  const _StatusCard({required this.text, required this.tone, required this.cell});
+  final String text;
+  final Color tone;
+  final String cell;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 13, 14, 13),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(14),
+        color: tone.withValues(alpha: 0.07),
+        border: Border(left: BorderSide(color: tone, width: 2.5)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        _Sentence(text: text, tone: tone),
+        const SizedBox(height: 8),
+        Text(cell,
+            style: const TextStyle(
+                fontFamily: 'Manrope', fontSize: 8.5, letterSpacing: 1.0, color: Color(0xFF5F7590))),
+      ]),
+    );
+  }
+}
+
+/// The sheet's sentence, unchanged, with its FAIL clauses in the fail colour so
+/// a fire requirement is not read past.
+class _Sentence extends StatelessWidget {
+  const _Sentence({required this.text, required this.tone});
+  final String text;
+  final Color tone;
+
+  @override
+  Widget build(BuildContext context) {
+    final spans = <TextSpan>[];
+    var i = 0;
+    for (final m in RegExp('FAIL').allMatches(text)) {
+      if (m.start > i) spans.add(TextSpan(text: text.substring(i, m.start)));
+      spans.add(TextSpan(text: m.group(0), style: const TextStyle(color: MColors.fail)));
+      i = m.end;
+    }
+    if (i < text.length) spans.add(TextSpan(text: text.substring(i)));
+    return Text.rich(
+      TextSpan(children: spans),
+      style: TextStyle(
+          fontFamily: 'Manrope', fontSize: 12.5, height: 1.5, fontWeight: FontWeight.w600, color: tone),
+    );
+  }
+}
+
+class _Notice extends StatelessWidget {
+  const _Notice();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(13),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.04),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.09)),
+      ),
+      child: const Row(children: [
+        Icon(Icons.info_outline, size: 15, color: Color(0xFFC77700)),
+        SizedBox(width: 10),
+        Expanded(
+          child: Text('NOT VERIFIED - DO NOT USE FOR FINAL DESIGN',
+              style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontSize: 10,
+                  letterSpacing: 0.8,
+                  height: 1.4,
+                  color: Color(0xFFC7D4E4))),
+        ),
+      ]),
+    );
+  }
 }

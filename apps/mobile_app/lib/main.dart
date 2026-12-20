@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
-import 'home_screen.dart';
+import 'design/home_premium.dart';
+import 'design/splash_vector.dart';
 import 'theme.dart';
 
 Future<void> main() async {
@@ -10,6 +11,21 @@ Future<void> main() async {
   // value is never briefly replaced by a default on launch.
   await AppState.instance.ensureLoaded();
   runApp(const RcDesignSuiteApp());
+}
+
+/// Splash, then home. The splash carries the drawing; the home is the same
+/// sheet.
+class _Entry extends StatelessWidget {
+  const _Entry();
+
+  @override
+  Widget build(BuildContext context) {
+    return SplashVector(
+      onStart: () => Navigator.of(context).pushReplacement(
+        MaterialPageRoute<void>(builder: (_) => const HomePremium()),
+      ),
+    );
+  }
 }
 
 class RcDesignSuiteApp extends StatelessWidget {
@@ -31,8 +47,8 @@ class RcDesignSuiteApp extends StatelessWidget {
         ),
       ),
       home: const Directionality(
-        textDirection: TextDirection.rtl,
-        child: HomeScreen(),
+        textDirection: TextDirection.ltr,
+        child: _Entry(),
       ),
     );
   }

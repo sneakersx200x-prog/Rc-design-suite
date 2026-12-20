@@ -18,6 +18,17 @@ import 'iso_frame.dart';
 import 'module_glyphs.dart';
 import 'tokens.dart';
 
+/// The screens that have not moved to the new design yet keep the reading
+/// direction they were built in, so nothing half-migrated ships.
+class _Legacy extends StatelessWidget {
+  const _Legacy(this.child);
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      Directionality(textDirection: TextDirection.rtl, child: child);
+}
+
 class HomePremium extends StatelessWidget {
   const HomePremium({super.key, this.projectName, this.verdict});
 
@@ -30,10 +41,10 @@ class HomePremium extends StatelessWidget {
 
   static final List<_Module> _modules = [
     _Module('Beams', 'Flexure, shear, stirrups', GlyphKind.beam, true, (_) => const BeamScreen()),
-    _Module('Slabs', 'Solid, flat, panel tables', GlyphKind.slab, true, (_) => const SlabScreen()),
-    _Module('Columns', 'Axial and biaxial', GlyphKind.column, true, (_) => const ColumnScreen()),
-    _Module('Footings', 'Isolated footings', GlyphKind.footing, true, (_) => const FootingScreen()),
-    _Module('Pile cap', 'Caps and anchorage', GlyphKind.pileCap, true, (_) => const PileCapScreen()),
+    _Module('Slabs', 'Solid, flat, panel tables', GlyphKind.slab, true, (_) => const _Legacy(SlabScreen())),
+    _Module('Columns', 'Axial and biaxial', GlyphKind.column, true, (_) => const _Legacy(ColumnScreen())),
+    _Module('Footings', 'Isolated footings', GlyphKind.footing, true, (_) => const _Legacy(FootingScreen())),
+    _Module('Pile cap', 'Caps and anchorage', GlyphKind.pileCap, true, (_) => const _Legacy(PileCapScreen())),
     _Module('Steel', 'Steel structures', GlyphKind.steel, false, null),
     _Module('Analysis', 'Frames and load cases', GlyphKind.analysis, false, null),
     _Module('Reports', 'PDF and BOQ', GlyphKind.reports, false, null),

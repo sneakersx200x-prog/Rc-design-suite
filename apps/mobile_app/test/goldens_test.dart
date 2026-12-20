@@ -18,6 +18,7 @@ import 'package:monsha/design/design_system_screen.dart';
 import 'package:monsha/design/splash_screen.dart';
 import 'package:monsha/design/home_premium.dart';
 import 'package:monsha/design/splash_premium.dart';
+import 'package:monsha/beam_screen.dart';
 import 'package:monsha/design/splash_vector.dart';
 import 'package:monsha/main.dart';
 
@@ -52,6 +53,15 @@ Future<void> _loadFonts() async {
   }
 }
 
+/// The app opens on the splash; every screen test starts from the home behind
+/// its one action.
+Future<void> pumpHome(WidgetTester tester) async {
+  await tester.pumpWidget(const RcDesignSuiteApp());
+  await tester.pumpAndSettle();
+  await tester.tap(find.textContaining('Get started'));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   setUpAll(() async {
     await _loadFonts();
@@ -71,8 +81,7 @@ void main() {
     tester.view.physicalSize = const Size(1080, 4600);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(const RcDesignSuiteApp());
-    await tester.pumpAndSettle();
+    await pumpHome(tester);
     await expectLater(
       find.byType(RcDesignSuiteApp),
       matchesGoldenFile('goldens/home_screen_full.png'),
@@ -83,8 +92,7 @@ void main() {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(const RcDesignSuiteApp());
-    await tester.pumpAndSettle();
+    await pumpHome(tester);
     await expectLater(
       find.byType(RcDesignSuiteApp),
       matchesGoldenFile('goldens/home_screen_default.png'),
@@ -95,8 +103,7 @@ void main() {
     tester.view.physicalSize = const Size(1080, 4600);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(const RcDesignSuiteApp());
-    await tester.pumpAndSettle();
+    await pumpHome(tester);
     await tester.tap(find.textContaining('Slabs'));
     await tester.pumpAndSettle();
     await expectLater(
@@ -109,8 +116,7 @@ void main() {
     tester.view.physicalSize = const Size(1080, 5200);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(const RcDesignSuiteApp());
-    await tester.pumpAndSettle();
+    await pumpHome(tester);
     await tester.tap(find.textContaining('Slabs'));
     await tester.pumpAndSettle();
     await tester.tap(find.textContaining('Panel table'));
@@ -194,8 +200,7 @@ void main() {
     tester.view.physicalSize = const Size(1080, 9600);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(const RcDesignSuiteApp());
-    await tester.pumpAndSettle();
+    await pumpHome(tester);
     await tester.tap(find.textContaining('Beams'));
     await tester.pumpAndSettle();
     await expectLater(
@@ -204,13 +209,28 @@ void main() {
     );
   });
 
+  for (final t in ['GEOMETRY', 'LOADS', 'DESIGN', 'RESULTS']) {
+    testWidgets('beam tab $t', (tester) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(const MaterialApp(home: BeamScreen()));
+      await tester.pumpAndSettle();
+      if (t != 'GEOMETRY') {
+        await tester.tap(find.text(t));
+        await tester.pumpAndSettle();
+      }
+      await expectLater(find.byType(BeamScreen),
+          matchesGoldenFile('goldens/beam_tab_${t.toLowerCase()}.png'));
+    });
+  }
+
   testWidgets('columns screen reached from home', (tester) async {
     // Phone width, tall enough to hold the whole page: 360 x 2400 logical.
     tester.view.physicalSize = const Size(1080, 9600);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(const RcDesignSuiteApp());
-    await tester.pumpAndSettle();
+    await pumpHome(tester);
     await tester.tap(find.textContaining('Columns'));
     await tester.pumpAndSettle();
     await expectLater(
@@ -223,8 +243,7 @@ void main() {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(const RcDesignSuiteApp());
-    await tester.pumpAndSettle();
+    await pumpHome(tester);
     await tester.tap(find.textContaining('Columns'));
     await tester.pumpAndSettle();
     await expectLater(
@@ -237,8 +256,7 @@ void main() {
     tester.view.physicalSize = const Size(1080, 8400);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(const RcDesignSuiteApp());
-    await tester.pumpAndSettle();
+    await pumpHome(tester);
     await tester.tap(find.textContaining('Footings'));
     await tester.pumpAndSettle();
     await expectLater(
@@ -251,8 +269,7 @@ void main() {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(const RcDesignSuiteApp());
-    await tester.pumpAndSettle();
+    await pumpHome(tester);
     await tester.tap(find.textContaining('Footings'));
     await tester.pumpAndSettle();
     await expectLater(
@@ -265,8 +282,7 @@ void main() {
     tester.view.physicalSize = const Size(1080, 5200);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(const RcDesignSuiteApp());
-    await tester.pumpAndSettle();
+    await pumpHome(tester);
     await tester.tap(find.text('Pile cap').first);
     await tester.pumpAndSettle();
     await expectLater(
@@ -279,8 +295,7 @@ void main() {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(const RcDesignSuiteApp());
-    await tester.pumpAndSettle();
+    await pumpHome(tester);
     await tester.tap(find.text('Pile cap').first);
     await tester.pumpAndSettle();
     await expectLater(
