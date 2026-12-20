@@ -36,6 +36,16 @@ void main() {
     expect(d.mPosLongCode, closeTo(11.246375, 1e-5)); // Slabs!BZ24
   });
 
+  test('the design takes the larger of the two routes in each direction', () {
+    // Table 16.63 against code 14.46 short, so the table governs sagging here.
+    expect(d.mPosShort, closeTo(16.62856875, 1e-5));
+    expect(d.mPosShortTable, closeTo(16.62856875, 1e-5));
+    expect(d.mPosShort, greaterThanOrEqualTo(d.mPosShortCode));
+    expect(d.mPosLong, greaterThanOrEqualTo(d.mPosLongCode));
+    expect(d.reviews.first, contains('16.63'));
+    expect(d.reviews.first, contains('14.46'));
+  });
+
   test('the plate route reproduces the four design moments', () {
     expect(d.mPosShort, closeTo(16.62856875, 1e-5)); // Slabs!AB24
     expect(d.mNegShort, closeTo(20.605, 5e-3)); // Slabs!AC24

@@ -9,6 +9,25 @@ import 'app_state.dart';
 // silently blank.
 
 const Map<String, String> _ar = {
+  // Slabs
+  'THE SLAB': 'البلاطة',
+  'one thickness for the floor': 'سمك واحد للأرضية',
+  'tap one for its checks': 'اضغط واحدة لعرض فحوصها',
+  'Span, short': 'البحر القصير',
+  'Span, long': 'البحر الطويل',
+  'Thickness required / adopted': 'السمك المطلوب / المستخدم',
+  'beta_p, Eq 4-82': 'βp معادلة 4-82',
+  'alpha, beta, Eq 6-8': 'α و β معادلة 6-8',
+  'M+ code route, short / long': 'M+ بطريقة الكود، القصير / الطويل',
+  'M+ table route, short / long': 'M+ بالجدول، القصير / الطويل',
+  'M+ design, short / long': 'M+ للتصميم، القصير / الطويل',
+  'M- design, short / long': 'M- للتصميم، القصير / الطويل',
+  'Steel, short direction': 'حديد الاتجاه القصير',
+  'Steel, long direction': 'حديد الاتجاه الطويل',
+  'Steel weight, estimate': 'وزن الحديد تقديري',
+  'Type': 'النوع',
+  'two-way solid': 'مصمتة باتجاهين',
+  'one-way solid': 'مصمتة باتجاه واحد',
   // Shell
   'Home': 'الرئيسية',
   'Projects': 'المشاريع',

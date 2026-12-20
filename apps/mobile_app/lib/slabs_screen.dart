@@ -50,12 +50,12 @@ class _SlabPanelListState extends State<SlabPanelList> {
     final panels = m.panels;
     final t = double.tryParse(_thickness.text.trim()) ?? 0;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        SectionLabel('THE SLAB', trailing: 'one thickness for the floor'),
+        SectionLabel(tr('THE SLAB'), trailing: tr('one thickness for the floor')),
         const SizedBox(height: 8),
         Row(children: [
           SizedBox(
               width: 76,
-              child: Text('Thickness', style: MTypeSheet.item.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11))),
+              child: Text(tr('Thickness'), style: MTypeSheet.item.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11))),
           SizedBox(
             width: 74,
             child: TextField(
@@ -106,7 +106,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
               style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, height: 1.45, color: Sheet.p.ink),
             ),
           ),
-        SectionLabel('PANELS', trailing: 'tap one for its checks'),
+        SectionLabel(tr('PANELS'), trailing: tr('tap one for its checks')),
         const SizedBox(height: 4),
         for (var i = 0; i < panels.length; i++) _panelRow(panels[i], i, t),
         const SizedBox(height: 16),
@@ -154,7 +154,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
             thicknessOverrideMm: thickness,
           )
         : null;
-    final type = ratio >= 2 ? 'one-way solid' : 'two-way solid';
+    final type = tr(ratio >= 2 ? 'one-way solid' : 'two-way solid');
     final open = _open == index;
     return InkWell(
       onTap: () => setState(() => _open = open ? null : index),
@@ -169,24 +169,26 @@ class _SlabPanelListState extends State<SlabPanelList> {
               child: Text('${sizePair(lx.toStringAsFixed(1), ly.toStringAsFixed(1))} m  ·  $type',
                   style: MTypeSheet.item.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11)),
             ),
-            Text(p.areaM2.toStringAsFixed(1),
+            Text(sym(p.areaM2.toStringAsFixed(1)),
                 style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 14)),
             SizedBox(
                 width: 34,
-                child: Text(' m²', style: MTypeSheet.unit.copyWith(fontFamily: 'Manrope'))),
+                child: Text(sym(' m²'), style: MTypeSheet.unit.copyWith(fontFamily: 'Manrope'))),
           ]),
           const SizedBox(height: 3),
           Text(
             tw != null
-                ? 'L/S ${ratio.toStringAsFixed(2)}  ·  t ${tw.thickness.toStringAsFixed(0)} vs '
-                    '${tw.thicknessRequired.toStringAsFixed(0)} mm  ·  '
-                    'M+ ${tw.mPosShort.toStringAsFixed(1)} / ${tw.mPosLong.toStringAsFixed(1)}  ·  '
-                    'As ${tw.asPosShort.toStringAsFixed(0)} / ${tw.asPosLong.toStringAsFixed(0)} mm²/m  ·  '
+                ? '${sym('L/S ${ratio.toStringAsFixed(2)}')}  ·  '
+                    '${sym('t ${tw.thickness.toStringAsFixed(0)} vs ${tw.thicknessRequired.toStringAsFixed(0)} mm')}  ·  '
+                    '${sym('M+ ${tw.mPosShort.toStringAsFixed(1)} / ${tw.mPosLong.toStringAsFixed(1)}')}  ·  '
+                    '${sym('As ${tw.asPosShort.toStringAsFixed(0)} / ${tw.asPosLong.toStringAsFixed(0)} mm²/m')}  ·  '
                     '${tw.thicknessOk && tw.flexureOk && tw.shearOk ? 'OK' : 'REVIEW'}'
                 : r.applicable
-                ? 'L/S ${ratio.toStringAsFixed(2)}  ·  d ${(thickness - 25 - 6).toStringAsFixed(0)} mm  ·  '
-                    'M+ ${r.mPos.toStringAsFixed(1)} kN.m  ·  As ${r.asPos.toStringAsFixed(0)} mm²/m  ·  '
-                    'shear ${r.q.toStringAsFixed(2)} vs ${r.qcu.toStringAsFixed(2)} MPa '
+                ? '${sym('L/S ${ratio.toStringAsFixed(2)}')}  ·  '
+                    '${sym('d ${(thickness - 25 - 6).toStringAsFixed(0)} mm')}  ·  '
+                    '${sym('M+ ${r.mPos.toStringAsFixed(1)} kN.m')}  ·  '
+                    '${sym('As ${r.asPos.toStringAsFixed(0)} mm²/m')}  ·  '
+                    '${sym('shear ${r.q.toStringAsFixed(2)} vs ${r.qcu.toStringAsFixed(2)} MPa')} '
                     '${r.shearOk ? 'OK' : 'REVIEW'}'
                 : 'L/S ${ratio.toStringAsFixed(2)}  ·  not designed: this panel is $type and the engine '
                     'transcribed from his sheet covers one-way solid only',
@@ -214,6 +216,8 @@ class _SlabPanelListState extends State<SlabPanelList> {
                       '${tw.alpha.toStringAsFixed(3)} / ${tw.beta.toStringAsFixed(4)}'),
                   _kv('M+ code route, short / long',
                       '${tw.mPosShortCode.toStringAsFixed(2)} / ${tw.mPosLongCode.toStringAsFixed(2)} kN.m per m'),
+                  _kv('M+ table route, short / long',
+                      '${tw.mPosShortTable.toStringAsFixed(2)} / ${tw.mPosLongTable.toStringAsFixed(2)} kN.m per m'),
                   _kv('M+ design, short / long',
                       '${tw.mPosShort.toStringAsFixed(2)} / ${tw.mPosLong.toStringAsFixed(2)} kN.m per m'),
                   _kv('M- design, short / long',
@@ -255,9 +259,9 @@ class _SlabPanelListState extends State<SlabPanelList> {
         child: Row(children: [
           SizedBox(
               width: 150,
-              child: Text(k, style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'], fontSize: 11, color: Sheet.p.muted))),
+              child: Text(tr(k), style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'], fontSize: 11, color: Sheet.p.muted))),
           Expanded(
-              child: Text(v,
+              child: Text(sym(v),
                   style: TextStyle(
                       fontFamily: 'Manrope',
                       fontFamilyFallback: const ['NotoSansArabic'],

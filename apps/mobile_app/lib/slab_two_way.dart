@@ -43,6 +43,8 @@ class TwoWayDesign {
     required this.beta,
     required this.mPosShortCode,
     required this.mPosLongCode,
+    required this.mPosShortTable,
+    required this.mPosLongTable,
     required this.mPosShort,
     required this.mNegShort,
     required this.mPosLong,
@@ -66,6 +68,7 @@ class TwoWayDesign {
   final double thicknessRequired, thickness;
   final double alpha, beta;
   final double mPosShortCode, mPosLongCode;
+  final double mPosShortTable, mPosLongTable;
   final double mPosShort, mNegShort, mPosLong, mNegLong, mMinTop;
   final double asPosShort, asNegShort, asPosLong, asNegLong, asMin;
   final double muLim, qu, qcu;
@@ -142,10 +145,16 @@ TwoWayDesign designTwoWaySolid({
   final bPlusShort = _coefficient(caseNumber, ratio, 3);
   final bMinusLong = _coefficient(caseNumber, ratio, 4);
   final bPlusLong = _coefficient(caseNumber, ratio, 5);
-  final mPosShort = 1.25 * bPlusShort * wuKnm2 * s * s;
+  final mPosShortTable = 1.25 * bPlusShort * wuKnm2 * s * s;
   final mNegShort = 0.75 * bMinusShort * wuKnm2 * s * s;
-  final mPosLong = 1.25 * bPlusLong * wuKnm2 * s * s;
+  final mPosLongTable = 1.25 * bPlusLong * wuKnm2 * s * s;
   final mNegLong = 0.75 * bMinusLong * wuKnm2 * s * s;
+  // The design takes the larger of the two routes. The table is not trusted
+  // (its source is unidentified) and the code route is not known to be the
+  // whole of it, so the element that carries the floors is not given less steel
+  // than either route asks for.
+  final mPosShort = math.max(mPosShortTable, mPosShortCode);
+  final mPosLong = math.max(mPosLongTable, mPosLongCode);
 
   // Eq 6-5: a minimum mid-span moment when the live load is heavy against the
   // dead, which also asks for top steel over the middle of the span.
@@ -181,6 +190,8 @@ TwoWayDesign designTwoWaySolid({
     beta: beta,
     mPosShortCode: mPosShortCode,
     mPosLongCode: mPosLongCode,
+    mPosShortTable: mPosShortTable,
+    mPosLongTable: mPosLongTable,
     mPosShort: mPosShort,
     mNegShort: mNegShort,
     mPosLong: mPosLong,
@@ -195,9 +206,14 @@ TwoWayDesign designTwoWaySolid({
     qu: qu,
     qcu: qcu,
     caseNumber: caseNumber,
-    reviews: const [
-      'REVIEW: the plate coefficient table this route uses has no identified source in ECP 203-2025 '
-          '(the workbook records this at Tables!A251). The code route, Eq 4-82 and Eq 6-8, is shown beside it.',
+    reviews: [
+      'REVIEW: the source of the plate coefficient table is not identified in ECP 203-2025 (the workbook '
+          'records this at Tables!A251). The code equations, Eq 4-82 and Eq 6-8, give '
+          '${mPosShortCode.toStringAsFixed(2)} and ${mPosLongCode.toStringAsFixed(2)} kN.m per metre sagging; '
+          'the table gives ${mPosShortTable.toStringAsFixed(2)} and ${mPosLongTable.toStringAsFixed(2)}. '
+          'The design takes the larger of the two in each direction, so the sagging steel is '
+          '${asPosShort.toStringAsFixed(0)} and ${asPosLong.toStringAsFixed(0)} mm²/m. The hogging steel comes '
+          'from the table route alone, because the code route gives no support moment of its own.',
     ],
   );
 }
