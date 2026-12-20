@@ -6,9 +6,7 @@
 // is connectivity, so the tributary area is computed here by geometry, and the
 // area his schedule states for each column is kept beside it as the check.
 
-import 'beam_design.dart';
 import 'beam_loads.dart';
-import 'continuous_beam.dart';
 
 class ColumnNode {
   const ColumnNode({
@@ -86,6 +84,13 @@ class BuildingModel {
   /// The design areal load the columns carry, from the Loads screen.
   final double designLoadKnm2;
 
+  /// The wall line load on an exterior beam line, kN/m. His Loads C43 gives
+  /// 11.024, and his Beams sheet adds it, factored, to every exterior line.
+  double get wallLoadKNm => 11.024;
+
+  /// His dead-load factor, Tables C9.
+  double get deadFactor => 1.4;
+
   /// Provisional sections, from his own workbook, used to draw the model as
   /// concrete until the element engines compute their own: his column schedule
   /// gives 500 x 500 for the lower group, his 3D summary block gives the
@@ -111,17 +116,7 @@ class BuildingModel {
   Map<String, double> get beamDepthPerLine {
     final out = <String, double>{};
     for (final line in beamLines) {
-      final loads = computeBeamLineLoads(this, line, designLoadKnm2);
-      final r = ContinuousBeam([
-        for (var i = 0; i < line.beams.length; i++)
-          BeamSpan(lengthM: line.beams[i].spanM, wKnm: loads.momentKNm[i]),
-      ]).solve();
-      final d = designBeamLine(
-          r,
-          BeamDesignInputs(
-            widthMm: beamWidthM * 1000,
-            maxDepthMm: (storeyHeightM - slabThicknessM - 2.1) * 1000,
-          ));
+      final d = designBeamLineWithLoads(this, line).design;
       if (d.depthMm > 0) out[line.name] = d.depthMm;
     }
     return out;

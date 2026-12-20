@@ -58,6 +58,7 @@ class BeamDesign {
     required this.qMPa,
     required this.qcuMPa,
     required this.stirrupSpacingMm,
+    required this.stirrupMaxSpacingMm,
     required this.fireLine,
     required this.assumptions,
     required this.governing,
@@ -76,6 +77,10 @@ class BeamDesign {
   final double muLimKNm, muKNm;
   final double qMPa, qcuMPa;
   final double stirrupSpacingMm;
+
+  /// The spacing the minimum shear reinforcement would allow, which is not the
+  /// design spacing and must never be shown as if it were.
+  final double stirrupMaxSpacingMm;
 
   /// What the fire check says, in words, including when it was not evaluated.
   final String fireLine;
@@ -249,6 +254,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
       qMPa: 0,
       qcuMPa: 0,
       stirrupSpacingMm: 0,
+      stirrupMaxSpacingMm: 0,
       fireLine: _fireLine(inp.firePeriodHours),
       governing: 'not resolved',
       widthMm: 0,
@@ -299,6 +305,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
     qMPa: chosen.q,
     qcuMPa: chosen.qcu,
     stirrupSpacingMm: spacing,
+    stirrupMaxSpacingMm: chosen.sMax,
     fireLine: _fireLine(inp.firePeriodHours),
     governing: governing,
     widthMm: bestWidth,

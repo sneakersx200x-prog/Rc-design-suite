@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
+import 'beam_design.dart';
 import 'building_model.dart';
+import 'continuous_beam.dart';
 
 // The slab load a beam carries, by his Beams sheet's own method.
 //
@@ -106,4 +108,97 @@ BeamLineLoads computeBeamLineLoads(BuildingModel model, BeamLine line, double wu
     shear.add(found ? mq : span.lineLoadKNm);
   }
   return BeamLineLoads(momentKNm: moment, shearKNm: shear, fromPanels: usedPanels);
+}
+
+/// The load a line is designed for: his own composition, not the slab share
+/// alone.
+///
+/// His Beams sheet does not design against the panel reduction by itself.
+/// Row 8 of his sheet is X1, and there the design load is AC8 + AD8 = 40.005,
+/// which is P8 (21.422, the panel's moment-equivalent load) plus 1.4 x (AB8
+/// self weight 2.25 + R8 wall 11.024). The wall and the beam's own weight are
+/// both dead, both factored, and both missing from a load that stops at the
+/// panel reduction.
+///
+/// The self weight depends on the section the load sizes, so the design runs
+/// twice: once with the wall only, then again with the depth that produced.
+class BeamLineDesign {
+  const BeamLineDesign({
+    required this.design,
+    required this.result,
+    required this.designLoadKNm,
+    required this.slabLoadKNm,
+    required this.wallKNm,
+    required this.selfWeightKNm,
+  });
+
+  final BeamDesign design;
+  final ContinuousBeamResult result;
+
+  /// The total uniform load the design was made against, kN/m, and its parts.
+  final double designLoadKNm;
+  final double slabLoadKNm;
+  final double wallKNm;
+  final double selfWeightKNm;
+}
+
+BeamLineDesign designBeamLineWithLoads(
+  BuildingModel model,
+  BeamLine line, {
+  double? firePeriodHours,
+  double columnWidthM = 0.5,
+}) {
+  final axis = line.name[0];
+  final index = int.tryParse(line.name.substring(1)) ?? 1;
+  final exterior = axis == 'X'
+      ? (index == 1 || index == model.yLines.length)
+      : (index == 1 || index == model.xLines.length);
+  final wall = exterior ? model.wallLoadKNm : 0.0;
+  final slab = computeBeamLineLoads(model, line, model.designLoadKnm2);
+
+  var depthMm = 0.0;
+  late BeamDesign d;
+  late ContinuousBeamResult r;
+  var self = 0.0;
+  for (var pass = 0; pass < 2; pass++) {
+    final w = <double>[];
+    for (var i = 0; i < line.beams.length; i++) {
+      w.add(slab.momentKNm[i] + model.deadFactor * (wall + self));
+    }
+    final shearW = <double>[];
+    for (var i = 0; i < line.beams.length; i++) {
+      shearW.add(slab.shearKNm[i] + model.deadFactor * (wall + self));
+    }
+    r = ContinuousBeam([
+      for (var i = 0; i < line.beams.length; i++)
+        BeamSpan(lengthM: line.beams[i].spanM, wKnm: w[i]),
+    ]).solve();
+    final shearR = ContinuousBeam([
+      for (var i = 0; i < line.beams.length; i++)
+        BeamSpan(lengthM: line.beams[i].spanM, wKnm: shearW[i]),
+    ]).solve();
+    d = designBeamLine(
+      r,
+      BeamDesignInputs(
+        widthMm: model.beamWidthM * 1000,
+        flangeWidthMm: line.beams.first.tributaryWidthM * 1000,
+        maxDepthMm: (model.storeyHeightM - model.slabThicknessM - 2.1) * 1000,
+        columnWidthM: columnWidthM,
+        firePeriodHours: firePeriodHours,
+        shearOverrideKN: shearR.designShearAtFace(columnWidthM),
+      ),
+    );
+    if (d.depthMm <= 0) break;
+    depthMm = d.depthMm;
+    // His AB: concrete weight of the web below the slab.
+    self = 25.0 * (model.beamWidthM) * ((depthMm - model.slabThicknessM * 1000) / 1000);
+  }
+  return BeamLineDesign(
+    design: d,
+    result: r,
+    designLoadKNm: slab.momentKNm.first + model.deadFactor * (wall + self),
+    slabLoadKNm: slab.momentKNm.first,
+    wallKNm: wall,
+    selfWeightKNm: self,
+  );
 }
