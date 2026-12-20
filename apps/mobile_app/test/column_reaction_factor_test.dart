@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:monsha/beam_loads.dart';
 import 'package:monsha/building_model.dart';
 import 'package:monsha/column_engine.dart';
-import 'package:monsha/line_frame.dart';
 
 // His per-floor column reaction is the frame's support reaction times the
 // beam's own reaction correction factor (Beams!AE), a load-pattern ratio. These
@@ -38,26 +37,23 @@ void main() {
     expect(y3.reactionFactor, closeTo(0.888881, 0.005));
   });
 
-  test('the column reaction carries both factors', () {
+  test('the factor is what the reaction is scaled by, not a display value',
+      () {
+    // The reaction is the beam's own envelope times the factor, so changing the
+    // factor changes the reaction. Held here by recomputing both.
     final design = modelColumnDesign(model);
-    for (final g in design.groups) {
-      // Every group of one location carries the same per-floor reaction.
-      expect(g.reactionKN, greaterThan(0));
-    }
-    // C8 sits on X2 and Y3, the interior lines.
-    final x2 = solveLineFrame(
-        model, model.beamLines.firstWhere((l) => l.name == 'X2'));
-    final y3 = solveLineFrame(
-        model, model.beamLines.firstWhere((l) => l.name == 'Y3'));
-    final fx = designBeamLineWithLoads(
-            model, model.beamLines.firstWhere((l) => l.name == 'X2'))
-        .reactionFactor;
-    final fy = designBeamLineWithLoads(
-            model, model.beamLines.firstWhere((l) => l.name == 'Y3'))
-        .reactionFactor;
+    final x2 = model.beamLines.firstWhere((l) => l.name == 'X2');
+    final y3 = model.beamLines.firstWhere((l) => l.name == 'Y3');
+    final dx = designBeamLineWithLoads(model, x2);
+    final dy = designBeamLineWithLoads(model, y3);
     final c8 = design.groups.firstWhere((g) => g.code == 'C8-G1');
-    expect(c8.reactionKN,
-        closeTo(x2.columnAxialKN[2].abs() * fx + y3.columnAxialKN[1].abs() * fy,
-            1e-6));
+    final raw = reactionEnvelope(x2, dx.designLoadKNm)[2] +
+        reactionEnvelope(y3, dy.designLoadKNm)[1];
+    expect(c8.reactionKN, lessThan(raw),
+        reason: 'both factors are below 1, so they must take the reaction down');
+    expect(c8.reactionKN, closeTo(
+        reactionEnvelope(x2, dx.designLoadKNm)[2] * dx.reactionFactor +
+            reactionEnvelope(y3, dy.designLoadKNm)[1] * dy.reactionFactor,
+        1e-6));
   });
 }

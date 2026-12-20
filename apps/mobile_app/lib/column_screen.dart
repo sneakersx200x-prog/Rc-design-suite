@@ -269,6 +269,14 @@ class _ColumnScreenState extends State<ColumnScreen> {
       ),
       const SizedBox(height: 16),
       SheetValue(label: 'Axial  Pu', value: g.puKN.toStringAsFixed(1), unit: 'kN'),
+      const Padding(
+        padding: EdgeInsets.only(top: 2, bottom: 4),
+        child: Text(
+            'Pu is the beam line\'s own support reaction at this column, the largest any load pattern '
+            'puts there, times the beam\'s reaction correction factor. The joint moments below come from '
+            'the plane frame, which is what says how the joint shares.',
+            style: TextStyle(fontFamily: 'Manrope', fontSize: 9.5, height: 1.4, color: Color(0xFF5F7590))),
+      ),
       SheetValue(label: 'Joint moment  Mx', value: g.mxKNm.toStringAsFixed(2), unit: 'kN·m'),
       SheetValue(label: 'Joint moment  My', value: g.myKNm.toStringAsFixed(2), unit: 'kN·m'),
       SheetValue(label: 'Design moment  Md x', value: g.mdXKNm.toStringAsFixed(2), unit: 'kN·m'),

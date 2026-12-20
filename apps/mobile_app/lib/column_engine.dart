@@ -10,6 +10,7 @@
 import 'dart:math' as math;
 
 import 'beam_loads.dart';
+import 'continuous_beam.dart';
 import 'building_model.dart';
 import 'line_frame.dart';
 
@@ -772,8 +773,18 @@ ColumnsDesign modelColumnDesign(BuildingModel model,
       return designBeamLineWithLoads(model, line).reactionFactor;
     }
 
+    List<double> envelopeFor(String lineName) {
+      final line = model.beamLines
+          .cast<BeamLine?>()
+          .firstWhere((l) => l != null && l.name == lineName, orElse: () => null);
+      if (line == null) return const [];
+      return reactionEnvelope(line, designBeamLineWithLoads(model, line).designLoadKNm);
+    }
+
     final fx = factorFor('X${c.j + 1}');
     final fy = factorFor('Y${c.i + 1}');
+    final ex = envelopeFor('X${c.j + 1}');
+    final ey = envelopeFor('Y${c.i + 1}');
     locations.add(ColumnLocation(
       id: k + 1,
       type: ColumnType.of(type),
@@ -782,14 +793,13 @@ ColumnsDesign modelColumnDesign(BuildingModel model,
       // share plus the Y line's share is the column's own, and the wall and the
       // beam's self weight come with them. Tributary area times areal load
       // omitted both, which is why this column read a quarter light.
-      reactionKN: (xFrame != null && c.i < xFrame.columnAxialKN.length
-              ? xFrame.columnAxialKN[c.i].abs()
-              : model.loadPerFloorOn(c) / 2) *
-          fx +
-          (yFrame != null && c.j < yFrame.columnAxialKN.length
-              ? yFrame.columnAxialKN[c.j].abs()
-              : model.loadPerFloorOn(c) / 2) *
-          fy,
+      // The axial envelope is the beam's own station maximum over the pattern
+      // cases, not the frame's share of one all-spans-loaded case: a column has
+      // to carry the largest reaction any pattern can put on it. The moments
+      // still come from the frame, which is what tells you how the joint
+      // shares.
+      reactionKN: (c.i < ex.length ? ex[c.i] : model.loadPerFloorOn(c) / 2) * fx +
+          (c.j < ey.length ? ey[c.j] : model.loadPerFloorOn(c) / 2) * fy,
       mxKNm: mx,
       myKNm: my,
       sourceCells: 'model: ${c.id} tributary ${c.tributaryM2.toStringAsFixed(2)} m2, '
@@ -797,4 +807,30 @@ ColumnsDesign modelColumnDesign(BuildingModel model,
     ));
   }
   return ColumnsDesign(config, locations);
+}
+
+
+/// The largest support reaction any load pattern can put on each support of one
+/// beam line, at the line's design load: every combination of loaded and empty
+/// spans is solved and the maximum kept. A column carries the maximum that can
+/// arrive at it, which is why this, and not one all-spans-loaded case, is the
+/// axial envelope.
+List<double> reactionEnvelope(BeamLine line, double wKnm) {
+  final n = line.beams.length;
+  if (n == 0) return const [0.0];
+  final best = List<double>.filled(n + 1, 0);
+  final cases = 1 << (n > 8 ? 8 : n);
+  for (var c = 0; c < cases; c++) {
+    final spans = <BeamSpan>[
+      for (var i = 0; i < n; i++)
+        BeamSpan(
+            lengthM: line.beams[i].spanM,
+            wKnm: ((c >> (i > 7 ? 7 : i)) & 1) == 1 ? wKnm : 0.0),
+    ];
+    final r = ContinuousBeam(spans).solve().reactions;
+    for (var i = 0; i <= n; i++) {
+      best[i] = math.max(best[i], r[i].abs());
+    }
+  }
+  return best;
 }
