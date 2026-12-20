@@ -26,7 +26,7 @@
   },
   {
     "sheet": "فحص هندسي Engineering QA",
-    "residue": "3642 of 3682, 98.91 percent. Six cells: H118, H165, H167, H168, H169, H171, all comparing V_conc_w or steel_t, plus the status chain they feed.",
-    "defect": "The register fix reached some rows but not the concrete and steel comparisons: rows 118 and 165-171 still hold the pre-block totals (292.1400227 and 22.4279234) on both sides, so they compare equal against themselves while the BOQ carries 347.000023 and 25.619215477. The evaluator reads the name, so it sees the current BOQ value and reports the difference. The builder needs to refresh those rows, not just the two he changed."
+    "residue": "3642 of 3682, 98.91 percent on build330. Six cells: H118, H165, H167, H168, H169, H171, comparing V_conc_w and steel_t, plus the status chain they feed.",
+    "defect": "The six register rows hold the pre-block totals (292.1400227 and 22.4279234) on both sides while the BOQ, which is what the name V_conc_w points at, holds 347.000023 and 25.619215477. Confirmed stale by the recalculation and the builder is refreshing them. Not F146: in build334 the Schedules sheet has no error cells, so its count of 0 is correct."
   }
 ]
