@@ -124,6 +124,7 @@ class FootingInput {
   final double puKN;
   final double columnBMm;
   final double columnHMm;
+
   final double mxKNm;
   final double myKNm;
   final int dowelCount;
@@ -181,6 +182,8 @@ class FootingResult {
     required this.steelGovernsL,
     required this.columnBMm,
     required this.columnHMm,
+    required this.kernMm,
+    required this.eccentricityRatio,
   });
 
   final String code;
@@ -236,6 +239,20 @@ class FootingResult {
   final bool steelGovernsL;
   final double columnBMm;
   final double columnHMm;
+
+  /// B/6 of the footing: the eccentricity at which one edge reaches zero stress.
+  final double kernMm;
+
+  /// Largest applied eccentricity over the kern. Above 1 there is a tension
+  /// face, and that face needs the tension anchorage route.
+  final double eccentricityRatio;
+
+  bool get tensionFace => eccentricityRatio > 1.0;
+
+  /// Required embedment for this footing: the compression route unless a face
+  /// is in tension, in which case that face needs the tension route.
+  double get requiredEmbedmentMm => tensionFace ? dowelTensionMm : dowelCompressionMm;
+  bool get anchorageSatisfied => availableEmbedmentMm >= requiredEmbedmentMm;
 
   double get footingBarMm => 16;
 
@@ -448,6 +465,9 @@ class FootingsDesign {
       steelGovernsL: asL > asMin + 1e-9,
       columnBMm: f.columnBMm,
       columnHMm: f.columnHMm,
+      kernMm: math.min(sizeB, sizeL) * 1000 / 6,
+      eccentricityRatio:
+          (math.max(ex.abs(), ey.abs()) / (math.min(sizeB, sizeL) / 6)),
     );
   }
 

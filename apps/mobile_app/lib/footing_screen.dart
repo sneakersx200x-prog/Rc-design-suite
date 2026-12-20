@@ -73,8 +73,8 @@ class _FootingScreenState extends State<FootingScreen> {
       'حمل الخدمة مقسوم على نسبة واحدة (1.445)، وليس مجموع أحمال خدمة.',
       'اللامركزية مأخوذة من قيم مصعّدة ومطبقة على إجهاد خدمة.',
       'أعمدة الداخل تصل بعزم صفر، لأن شاشة الأعمدة لا تعطيها عزماً.',
-      'التماسك يُحسب لكل وجه، لا للعنصر كله: وجه الضغط أربعون ضعف القطر، '
-          'ووجه الشد خمسون ضعف القطر، والمتاح في القواعد الصغيرة لا يكفي وجه الشد.',
+      'لا يوجد وجه شد في أي قاعدة: أكبر عزم عند القاعدة أقل من عزم فك الضغط. '
+          'المطلوب تماسك الضغط أربعون ضعف القطر، أي 640 مم، والمتاح 750 مم في أصغر القواعد.',
     ];
     return Container(
       width: double.infinity,
@@ -278,9 +278,9 @@ class _FootingScreenState extends State<FootingScreen> {
                 style: TextStyle(
                     color: f.fullContact ? cPass : cFail,
                     fontSize: 11.5)),
-            Text(f.tensionRouteMet ? 'التماسك: كافٍ للوجهين' : 'التماسك: يكفي الضغط',
+            Text(f.anchorageSatisfied ? 'التماسك: مقبول' : 'التماسك: مراجعة',
                 style: TextStyle(
-                    color: f.tensionRouteMet ? cPass : cReview,
+                    color: f.anchorageSatisfied ? cPass : cFail,
                     fontSize: 11.5,
                     height: 1.35)),
           ],
@@ -321,6 +321,12 @@ class _FootingScreenState extends State<FootingScreen> {
         children: [
           const Text('أساس كل عمود في الجدول',
               style: TextStyle(color: cGold, fontSize: 12.5)),
+          const SizedBox(height: 4),
+          const Text(
+              'لو زاد عزم القاعدة على عزم فك الضغط في مشروع آخر، يصبح للوجه وجه شد، '
+              'ويحتاج ذلك الوجه خمسين ضعف القطر، أي 800 مم عند سيخ 16. لم يحدث ذلك هنا.',
+              style: TextStyle(color: Color(0xFF8FA3B6), fontSize: 11, height: 1.5)),
+          const SizedBox(height: 8),
           const SizedBox(height: 6),
           for (final l in lines)
             Padding(
@@ -355,8 +361,8 @@ class _FootingScreenState extends State<FootingScreen> {
           'حمل الخدمة = المصعّد مقسوماً على 1.445، وهي نسبة واحدة لكل القواعد'),
       ('المقاس',
           '${f.sizeBM.toStringAsFixed(2)}×${f.sizeLM.toStringAsFixed(2)} م',
-          'من ${f.netAllowable.toStringAsFixed(1)} kN/m² صافي مسموح، '
-              'بعد خصم وزن التربة ووزن القاعدة'),
+          'صافي مسموح بعد خصم وزن التربة ووزن القاعدة، وقدره '
+              '${f.netAllowable.toStringAsFixed(1)} كيلو نيوتن لكل متر مربع'),
       ('أقصى إجهاد صافٍ مصعّد',
           '${f.maxPressure.toStringAsFixed(0)} kN/m²',
           'الحمل المصعّد على المساحة، مع معامل لا مركزية للعزمين'),
@@ -364,29 +370,30 @@ class _FootingScreenState extends State<FootingScreen> {
           '${f.momentB.toStringAsFixed(0)} kN·m/m',
           'الإجهاد الأقصى مضروباً في مربع الكابولي على 2، لكل متر عرض'),
       ('العمق المطلوب',
-          'اختراق ${f.dPunching.round()} · قص ${f.dShear.round()} · '
+          'اختراق ${f.dPunching.round()} مم\n'
+              'قص ${f.dShear.round()} مم\n'
               'انحناء ${f.dFlexure.round()} مم',
           'الاختراق من معادلة الاتزان الثلاثية التكرار، والقص من الإجهاد '
-              'على الكابولي، والانحناء من K_lim'),
+              'على الكابولي، والانحناء من حد المرونة'),
       ('السمك',
           '${f.thicknessMm.round()} مم',
-          'يحكمه ${_governsAr(f.thicknessGoverns)}: '
-              'طول تماسك سيخ العمود 40φ زائد الغطاء و1.5φ للسيخ'),
+          'يحكمه ${_governsAr(f.thicknessGoverns)}: طول تماسك سيخ العمود '
+              'أربعون ضعف قطره، زائد الغطاء، وزائد واحد ونصف ضعف قطر سيخ القاعدة'),
       ('التسليح',
           'Φ16@${f.spacingB.round()} (${f.barsB} سيخ) × '
               'Φ16@${f.spacingL.round()} (${f.barsL} سيخ)',
           f.steelGovernsB || f.steelGovernsL
               ? 'الانحناء أعلى من الحد الأدنى في اتجاه واحد على الأقل'
-              : 'الحد الأدنى هو الحاكم في الاتجاهين: '
-                  '${f.asMin.toStringAsFixed(0)} مم²/م'),
-      ('التماسك لكل وجه',
+              : 'الحد الأدنى هو الحاكم في الاتجاهين، وقدره '
+                  '${f.asMin.toStringAsFixed(0)} ملليمتر مربع لكل متر'),
+      ('التماسك',
           'المتاح ${f.availableEmbedmentMm.round()} مم\n'
-              'الضغط ${f.dowelCompressionMm.round()} مم\n'
-              'الشد ${f.dowelTensionMm.round()} مم',
-          'بند 4-2-5-1 أ صفحة 4-50: طول التماسك على قوة السيخ عند المقطع لا على '
-              'العنصر. جدول 4-9: أربعون ضعف القطر في الضغط وخمسون في الشد، '
-              'والحد الأدنى أربعون ضعف القطر أو ثلاثمائة ملليمتر للوجهين. '
-              '${f.tensionRouteMet ? 'المتاح يكفي الوجهين.' : 'المتاح يكفي وجه الضغط ولا يكفي وجه الشد؛ أي الأوجه في شد لهذه القاعدة يُحسم في ملف الشيت.'}'),
+              'المطلوب ${f.requiredEmbedmentMm.round()} مم\n'
+              'الفارق ${(f.availableEmbedmentMm - f.requiredEmbedmentMm).round()} مم',
+          'التماسك يُحسب لكل وجه عند قوة السيخ في المقطع، بند 4-2-5-1 أ صفحة 4-50. '
+              'لا وجه شد هنا: أكبر لامركزية ${(f.eccentricityRatio * 100).toStringAsFixed(0)}٪ '
+              'من نصف عرض القاعدة، فالمسار هو الضغط، أربعون ضعف القطر في جدول 4-9 '
+              'صفحة 4-53، والحد الأدنى أربعون ضعف القطر أو ثلاثمائة ملليمتر.'),
       ('الكميات',
           '${f.kgTotal.toStringAsFixed(0)} كجم حديد · '
               '${f.concreteM3.toStringAsFixed(2)} م³ خرسانة · '

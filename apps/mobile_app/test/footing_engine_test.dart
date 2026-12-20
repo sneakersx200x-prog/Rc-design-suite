@@ -149,12 +149,16 @@ void main() {
     expect(atMin, 10);
   });
 
-  test('four footings fall short of the tension anchorage route', () {
-    final short = design.results.where((f) => !f.tensionRouteMet).length;
-    expect(short, 4);
-    for (final f in design.results.where((f) => !f.tensionRouteMet)) {
-      expect(f.embedmentFloorMet, isTrue, reason: f.code);
+  test('no footing has a tension face, so the compression route applies', () {
+    for (final f in design.results) {
+      expect(f.tensionFace, isFalse, reason: f.code);
+      expect(f.requiredEmbedmentMm, f.dowelCompressionMm, reason: f.code);
+      expect(f.anchorageSatisfied, isTrue, reason: f.code);
     }
+    final worst = design.results
+        .map((f) => f.eccentricityRatio)
+        .reduce((a, b) => a > b ? a : b);
+    expect(worst < 0.2, isTrue, reason: 'worst eccentricity ratio $worst');
   });
 
   test('full contact and pressure within allowable everywhere', () {
