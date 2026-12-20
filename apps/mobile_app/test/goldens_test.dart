@@ -376,6 +376,25 @@ void main() {
         matchesGoldenFile('goldens/beam_asset_results.png'));
   });
 
+
+  testWidgets('slab results read from his workbook file', (tester) async {
+    tester.view.physicalSize = const Size(1080, 3400);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    final source = await tester.runAsync(() => WorkbookFiles.open('/downloads/build334-de7afeb5.xlsx'));
+    expect(source, isNotNull);
+    await tester.pumpWidget(const MaterialApp(home: SlabScreen()));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    await tester.tap(find.text('RESULTS'));
+    await tester.pump();
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 900)));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 40));
+    await expectLater(find.byType(SlabScreen),
+        matchesGoldenFile('goldens/slab_file_results.png'));
+  });
+
   testWidgets('beam diagrams tab', (tester) async {
     tester.view.physicalSize = const Size(1080, 2600);
     tester.view.devicePixelRatio = 3.0;

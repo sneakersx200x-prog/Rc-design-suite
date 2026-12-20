@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
 import 'design/sheet_scaffold.dart';
+import 'design/sheet_stored_values.dart';
 import 'design/slab_drawings.dart';
 import 'design/tokens.dart';
 import 'panel_screen.dart';
@@ -147,6 +148,26 @@ class _SlabScreenState extends State<SlabScreen> {
   List<Widget> _results() {
     final results = _inputs.results;
     return [
+      // The panel's own row in his workbook, read as stored. Shown above the
+      // engine's numbers so the sheet's words are never mistaken for the app's.
+      const SheetStoredValues(
+        sheet: 'البلاطات Slabs',
+        row: 24,
+        refs: ['F', 'G', 'H', 'L', 'AL', 'AQ', 'AR', 'AS', 'AT', 'BL'],
+        labels: {
+          'F': 'Panel',
+          'G': 'Lx',
+          'H': 'Ly',
+          'L': 'fcu',
+          'AL': 'Status',
+          'AQ': 'Mark 1',
+          'AR': 'Mark 2',
+          'AS': 'Mark 3',
+          'AT': 'Mark 4',
+          'BL': 'Review sentence',
+        },
+      ),
+      const SizedBox(height: 18),
       const SectionLabel('RESULTS', trailing: 'each with its own cell'),
       const SizedBox(height: 6),
       for (final r in results)
