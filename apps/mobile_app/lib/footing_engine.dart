@@ -1,4 +1,4 @@
-// Isolated footings, reproducing the Footings sheet of build280.
+// Isolated footings, reproducing the Footings sheet of build311.
 //
 // The chain is the workbook's: the column's factored load and moment come in,
 // the footing is sized on the allowable soil pressure, then punching, one-way
@@ -31,7 +31,7 @@ enum FootingType {
 }
 
 /// Inputs and constants, all from the workbook's Inputs, Loads and Tables
-/// sheets. Defaults are the current state of build280.
+/// sheets. Defaults are the current state of build311.
 class FootingsConfig {
   const FootingsConfig({
     this.qAllow = 250,

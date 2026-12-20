@@ -1,6 +1,9 @@
-// Parity against the Columns sheet of build280 (superseded by build311, see docs/notes/source-build.md): every active row, every
-// number the screen prints. Expected values are the sheet's own cached
-// results, read cell by cell, not numbers this engine produced earlier.
+// Parity against the Columns sheet of build311
+// (sha256 28718e2cb740cd227f16c52ce693b3411db707fed2100665847ada485a4337fa):
+// every active row, every number the screen prints. Expected values are the
+// sheet's own cached results, read cell by cell, not numbers this engine
+// produced earlier. Between build280 and build311 no bar size, spacing, count or
+// quantity moved; the only moves were the strip-cell repair, recorded below.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rc_design_suite_app/column_engine.dart';
@@ -52,7 +55,7 @@ const List<ExpectedRow> expected = [
       43, 1.760000000, 136.668014797, 1.215000000, 6.133333333, 1322.262928517),
   ExpectedRow('C9-G1', 2633.752911597, 500.000000000, 500.000000000, 10,
       2010.619298297, 0.804247719, 3142.734469312, 0.921849501,
-      183.241622686, 0.619630906, 200.000000000, 100.000000000, 500.000000000,
+      183.241622686, 0.680816566, 200.000000000, 100.000000000, 500.000000000,
       64, 1.960000000, 245.545351418, 2.375000000, 6.720000000, 1845.304587743),
   ExpectedRow('C9-G2', 1000.590414701, 300.000000000, 300.000000000, 4,
       804.247719319, 0.893608577, 1152.093787725, 0.955347098,
@@ -76,7 +79,7 @@ const List<ExpectedRow> expected = [
       43, 1.760000000, 136.668014797, 1.215000000, 6.133333333, 1322.262928517),
   ExpectedRow('C16-G1', 2633.752911597, 500.000000000, 500.000000000, 10,
       2010.619298297, 0.804247719, 3142.734469312, 0.921849501,
-      183.241622686, 0.619630906, 200.000000000, 100.000000000, 500.000000000,
+      183.241622686, 0.680816566, 200.000000000, 100.000000000, 500.000000000,
       64, 1.960000000, 245.545351418, 2.375000000, 6.720000000, 1845.304587743),
   ExpectedRow('C16-G2', 1000.590414701, 300.000000000, 300.000000000, 4,
       804.247719319, 0.893608577, 1152.093787725, 0.955347098,
@@ -122,13 +125,12 @@ void _near(double actual, double want, String what) {
       reason: '$what: engine $actual vs workbook $want');
 }
 
-/// Two rows where the workbook contradicts itself. For C9-G1 and C16-G1 the
-/// cached BP/BQ cells hold the values the formulas would give only if the two
-/// were swapped: BO is 0 (equal minimum eccentricities), so the amplified
-/// moment belongs in BQ and the utilisation is 0.680817, while the stored cell
-/// says 0.619631. The engine follows the formulas. A recalculation in Excel
-/// would move these two cells, so parity here is to the formula, not to the
-/// cached value, and that is the only place in the 24 rows where the two part.
+/// Two rows where build280 contradicted itself and build311 has caught up.
+/// For C9-G1 and C16-G1 the cached BP/BQ cells held the values the formulas
+/// give only when the two are swapped, so the stored utilisation read 0.619631
+/// while the formulas said 0.680817. The engine followed the formulas. build311
+/// recalculated and now stores 0.680817 in both rows, which is the value the
+/// table above holds and the value this engine produces.
 const Set<String> sheetSelfContradiction = {'C9-G1', 'C16-G1'};
 
 void main() {
@@ -154,9 +156,8 @@ void main() {
       _near(g.pCapKN, e.pCap, '${e.code} axial capacity');
       _near(g.axialUtil, e.axialUtil, '${e.code} axial utilisation');
       _near(g.mCapXKNm, e.mCapX, '${e.code} moment capacity x');
-      if (!sheetSelfContradiction.contains(e.code)) {
-        _near(g.bendingUtil, e.bendingUtil, '${e.code} bending utilisation');
-      }
+      // Both rows now agree with the sheet, so nothing is skipped.
+      _near(g.bendingUtil, e.bendingUtil, '${e.code} bending utilisation');
       _near(g.stirrupMidMm, e.stirrupMid, '${e.code} stirrup mid');
       _near(g.stirrupEndMm, e.stirrupEnd, '${e.code} stirrup end');
       _near(g.confineLengthMm, e.confine, '${e.code} confinement length');

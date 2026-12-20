@@ -209,7 +209,7 @@ class _SlabScreenState extends State<SlabScreen> {
   }
 
   Widget _footer() => const Text(
-        'المصدر: build280-c9e52218.xlsx، ورقة البلاطات Slabs. '
+        'المصدر: build311-1d4c9d8e.xlsx، ورقة البلاطات Slabs. '
         'كل معادلة منقولة من نص المعادلة في الملف، ولم تُراجع ضد نص الكود المطبوع بعد.',
         style: TextStyle(color: Color(0xFF6E8399), fontSize: 11, height: 1.6),
       );

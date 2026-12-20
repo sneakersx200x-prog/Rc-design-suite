@@ -1,6 +1,9 @@
-// Parity against the Footings sheet of build280 (superseded by build311, see docs/notes/source-build.md): every active footing, every
-// number the screen prints. Expected values are the sheet's own cached
-// results, read cell by cell.
+// Parity against the Footings sheet of build311
+// (sha256 28718e2cb740cd227f16c52ce693b3411db707fed2100665847ada485a4337fa):
+// every active footing, every number the screen prints. Expected values are the
+// sheet's own cached results, read cell by cell. No design number on this sheet
+// moved between build280 and build311; the sheet added a per-face dowel block
+// and changed its anchorage verdict text to the compression route.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rc_design_suite_app/footing_engine.dart';

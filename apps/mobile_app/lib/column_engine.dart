@@ -1,4 +1,4 @@
-// Column design, reproducing the Columns sheet of build280.
+// Column design, reproducing the Columns sheet of build311.
 //
 // The chain is the workbook's, step for step: a factored reaction per column
 // location, sized on an equivalent axial load, steel taken from the minimum
@@ -28,7 +28,7 @@ enum ColumnType {
 }
 
 /// Inputs and constants, all read from the workbook. Defaults are the current
-/// state of build280, so the app opens on the same numbers as the sheet.
+/// state of build311, so the app opens on the same numbers as the sheet.
 class ColumnsConfig {
   const ColumnsConfig({
     this.fcu = 30,

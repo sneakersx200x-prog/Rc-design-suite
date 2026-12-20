@@ -193,7 +193,7 @@ class _PanelScreenState extends State<PanelScreen> {
       );
 
   /// Ultimate load as the workbook holds it: Loads!C34 = MAX(wu_f, wu_r) =
-  /// 12.853 kN/m2 in build280. It is carried, not derived, and the banner says
+  /// 12.853 kN/m2 in build311, unchanged from build280. Carried, not derived, and the banner says
   /// so; the load build-up is a separate module that is not migrated.
   double _wu(SlabInputs i) => 12.853;
 }
