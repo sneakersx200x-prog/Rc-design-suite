@@ -304,6 +304,11 @@ class Evaluator:
             self.cur = (key[0], ref)
             try:
                 val = self.eval(parse_formula(c['f']), key[0])
+                # Excel shows a formula that resolves to an empty cell as 0.
+                # Empty cells stay empty inside comparisons, which is why the
+                # conversion happens here and not in eval().
+                if val is None:
+                    val = 0.0
             finally:
                 self.cur = prev
                 # A cell that raises must not stay marked as in progress, or
@@ -797,11 +802,39 @@ def truthy(v):
     return False
 
 
+def type_rank(v):
+    """Excel's ordering across types: every number sorts below every text value,
+    and text sorts below FALSE and TRUE."""
+    if isinstance(v, bool):
+        return 2
+    if isinstance(v, str):
+        return 1
+    return 0
+
+
 def cmp_vals(a, b):
-    a2, b2 = coerce(a), coerce(b)
-    if isinstance(a2, str) or isinstance(b2, str):
-        return text(a), text(b)
-    return num(a2), num(b2)
+    """Compare two values the way Excel does.
+
+    The parts that matter and are easy to get wrong: text sorts above every
+    number, so IF("">0,...) takes the true branch in Excel; an empty cell is
+    zero against a number and an empty string against text; text comparison is
+    case-insensitive; and a boolean sorts above any text.
+    """
+    if a is None and b is None:
+        return 0.0, 0.0
+    if a is None:
+        a = '' if isinstance(b, str) else 0.0
+    if b is None:
+        b = '' if isinstance(a, str) else 0.0
+    ra, rb = type_rank(a), type_rank(b)
+    if ra != rb:
+        return ra, rb
+    if ra == 0:
+        return num(a), num(b)
+    if ra == 1:
+        # Excel compares text without regard to case.
+        return text(a).lower(), text(b).lower()
+    return (1.0 if a else 0.0), (1.0 if b else 0.0)
 
 
 def close(a, b, tol=1e-9):

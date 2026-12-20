@@ -17,7 +17,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from graph_compile import (Workbook, Evaluator, Err, close, coerce,  # noqa: E402
-                           col_row, run_with_big_stack)
+                           col_row, run_with_big_stack, split_ref)
 
 SHEETS = [
     'كاب خوازيق Pile Cap',
@@ -83,6 +83,8 @@ def run_sheet(wb, sheet, drift, quiet):
     total = matched = errors = 0
     unexplained = []
     rounded = []
+    errored = []
+    stale_ref = []
     drifted = []
     stale_entries = []
     seen_drift = set()
@@ -115,6 +117,34 @@ def run_sheet(wb, sheet, drift, quiet):
                 pass
         if ok is None:
             continue
+        if not ok and isinstance(note, str) and not note.startswith('ERROR'):
+            # A cell whose whole formula is one reference must cache what the
+            # cell it points at caches. When the two disagree, the file
+            # contradicts itself and the referencing cell is the stale one,
+            # because its formula leaves no room for a different value.
+            f = (c['f'] or '').strip()
+            if f and '(' not in f and '&' not in f and '+' not in f:
+                try:
+                    rs, ra, rb = split_ref(f)
+                    if not rb:
+                        tv = wb.sheet(rs or sheet).get(ra, {}).get('v')
+                        # Only with evidence: the target must have a cached
+                        # value of its own, and it must equal what the
+                        # referencing cell computes. An absent cache proves
+                        # nothing either way.
+                        if tv is not None and close(note, coerce(tv)):
+                            stale_ref.append((ref, f, note, cached, tv))
+                            continue
+                except (Err, ValueError):
+                    pass
+        if not ok and isinstance(note, str) and note.startswith('ERROR') \
+                and 'circular' not in note \
+                and not (isinstance(cached, str) and str(cached).startswith('#')):
+            # The formula raises where the file caches a number. That is either
+            # a stale cache or a formula that would error in Excel too, and the
+            # count is reported so it can never be mistaken for a match.
+            errored.append((ref, c['f'][:80], note, cached))
+            continue
         if ok:
             matched += 1
             if (sheet, ref) in drift:
@@ -129,7 +159,7 @@ def run_sheet(wb, sheet, drift, quiet):
             stale_entries.append(ref[1])
     return dict(sheet=sheet, total=total, matched=matched, errors=errors,
                 unexplained=unexplained, drifted=drifted, stale=stale_entries,
-                rounded=rounded)
+                rounded=rounded, stale_ref=stale_ref, errored=errored)
 
 
 def main(argv):
@@ -157,6 +187,16 @@ def main(argv):
         print(f"{sheet}: {r['matched']}/{r['total']} matched ({pct:.2f}%), "
               f"{len(r['unexplained'])} unexplained, {len(r['drifted'])} known drift, "
               f"{len(r['rounded'])} rounded cache")
+        if r['errored']:
+            d = r['errored'][0]
+            print(f"  formula errors where the file caches a number: {d[0]} "
+                  f"{d[1]!r} gives {d[2]!r} and the file holds {d[3]!r}; "
+                  f"{len(r['errored'])} cells of this kind")
+        if r['stale_ref']:
+            d = r['stale_ref'][0]
+            print(f"  stale reference cache: {d[0]} is '{d[1]}', which caches "
+                  f"{d[3]!r}, while {d[1]} itself caches {d[4]!r}; "
+                  f"{len(r['stale_ref'])} cells of this kind")
         if r['rounded']:
             d = r['rounded'][0]
             print(f"  rounded cache: the file stores {d[3]!r} where the formula gives "

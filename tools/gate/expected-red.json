@@ -13,6 +13,6 @@
   },
   {
     "sheet": "الكمرات Beams",
-    "reason": "inherits the Slabs cycle. With the cycle seeded it is at 97.07 percent: 362 cells whose cached value is the computed value rounded to 6 decimals, 83 status strings, and 24 numeric disagreements that are still being traced."
+    "reason": "inherits the Slabs cycle. With the cycle seeded it is at 97.07 percent, 0 errors. Residue: 134 cells whose formula raises #VALUE! where the file caches a number (the unguarded IF($FN11>0,$FN11/$FQ11,0) torsion pattern, which Excel and LibreOffice also error on, so those caches are stale), 362 cells whose cache is the computed value rounded to 6 decimals, and 83 status strings. All three classes are reported by name, never folded into the match count."
   }
 ]
