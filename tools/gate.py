@@ -26,6 +26,7 @@ SHEETS = [
     'البلاطات Slabs',
     'الكمرات Beams',
     'فحص هندسي Engineering QA',
+    'جداول التسليح Schedules',
 ]
 DRIFT_PATH = os.path.join(HERE, 'gate', 'known-cache-drift.json')
 RED_PATH = os.path.join(HERE, 'gate', 'expected-red.json')

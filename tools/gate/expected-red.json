@@ -2,31 +2,36 @@
   {
     "sheet": "كاب خوازيق Pile Cap",
     "residue": "510 of 511. One cell: B191, a crack-width sentence whose cache says 23491 mm2 where the formula reads 23491.52 and rounds to 23492.",
-    "defect": "stale text cache in the workbook."
+    "defect": "stale text cache in the workbook, refreshed with the rest."
   },
   {
     "sheet": "البلاطات Slabs",
     "residue": "6783 of 6784. One cell: the release_status string.",
-    "defect": "The register fix reached some rows but not the concrete and steel comparisons: rows 118 and 165-171 still hold the pre-block totals (292.1400227 and 22.4279234) on both sides, so they compare equal against themselves while the BOQ carries 347.000023 and 25.619215477. The evaluator reads the name, so it sees the current BOQ value and reports the difference. The builder needs to refresh those rows, not just the two he changed."
+    "defect": "The six register rows hold the pre-block totals (292.1400227 and 22.4279234) on both sides while the BOQ, which is what the name V_conc_w points at, holds 347.000023 and 25.619215477. Confirmed stale by the real recalculation; the builder is refreshing them. Not F146: on a build whose Schedules sheet holds no error cells, a count of 0 is correct."
   },
   {
     "sheet": "القواعد Footings",
-    "residue": "6432 of 6433. The four SUMPRODUCT cells are fixed in build330; only the release_status string remains.",
-    "defect": "The register fix reached some rows but not the concrete and steel comparisons: rows 118 and 165-171 still hold the pre-block totals (292.1400227 and 22.4279234) on both sides, so they compare equal against themselves while the BOQ carries 347.000023 and 25.619215477. The evaluator reads the name, so it sees the current BOQ value and reports the difference. The builder needs to refresh those rows, not just the two he changed."
+    "residue": "6432 of 6433. One cell: the release_status string.",
+    "defect": "The six register rows hold the pre-block totals (292.1400227 and 22.4279234) on both sides while the BOQ, which is what the name V_conc_w points at, holds 347.000023 and 25.619215477. Confirmed stale by the real recalculation; the builder is refreshing them. Not F146: on a build whose Schedules sheet holds no error cells, a count of 0 is correct."
   },
   {
     "sheet": "الأعمدة Columns",
-    "residue": "62317 of 62342, 99.96 percent, down from 527 cells to 25. The release_status string and the fire-duration suffix two engines also drop.",
-    "defect": "register rows that still hold the pre-block totals (see the QA entry), plus the stale fire-duration text."
+    "residue": "62341 of 62342, 100.00 percent. One cell: the release_status string. The fire-duration suffix resolved in build334.",
+    "defect": "The six register rows hold the pre-block totals (292.1400227 and 22.4279234) on both sides while the BOQ, which is what the name V_conc_w points at, holds 347.000023 and 25.619215477. Confirmed stale by the real recalculation; the builder is refreshing them. Not F146: on a build whose Schedules sheet holds no error cells, a count of 0 is correct."
   },
   {
     "sheet": "الكمرات Beams",
-    "residue": "15527 of 15996, 97.07 percent, plus 362 cells whose cache is the computed value rounded to 6 decimals.",
-    "defect": "The register fix reached some rows but not the concrete and steel comparisons: rows 118 and 165-171 still hold the pre-block totals (292.1400227 and 22.4279234) on both sides, so they compare equal against themselves while the BOQ carries 347.000023 and 25.619215477. The evaluator reads the name, so it sees the current BOQ value and reports the difference. The builder needs to refresh those rows, not just the two he changed."
+    "residue": "15505 of 15996, 96.93 percent, plus 362 cells whose cache is the computed value rounded to 6 decimals. Left: the release_status string, the EG status rows, and three FN cells that reference an empty-string cell and cache 0.",
+    "defect": "The six register rows hold the pre-block totals (292.1400227 and 22.4279234) on both sides while the BOQ, which is what the name V_conc_w points at, holds 347.000023 and 25.619215477. Confirmed stale by the real recalculation; the builder is refreshing them. Not F146: on a build whose Schedules sheet holds no error cells, a count of 0 is correct."
   },
   {
     "sheet": "فحص هندسي Engineering QA",
-    "residue": "3642 of 3682, 98.91 percent on build330. Six cells: H118, H165, H167, H168, H169, H171, comparing V_conc_w and steel_t, plus the status chain they feed.",
-    "defect": "The six register rows hold the pre-block totals (292.1400227 and 22.4279234) on both sides while the BOQ, which is what the name V_conc_w points at, holds 347.000023 and 25.619215477. Confirmed stale by the recalculation and the builder is refreshing them. Not F146: in build334 the Schedules sheet has no error cells, so its count of 0 is correct."
+    "residue": "3642 of 3682, 98.91 percent. Six cells: H118, H165, H167, H168, H169, H171, plus the status chain they feed.",
+    "defect": "The six register rows hold the pre-block totals (292.1400227 and 22.4279234) on both sides while the BOQ, which is what the name V_conc_w points at, holds 347.000023 and 25.619215477. Confirmed stale by the real recalculation; the builder is refreshing them. Not F146: on a build whose Schedules sheet holds no error cells, a count of 0 is correct."
+  },
+  {
+    "sheet": "جداول التسليح Schedules",
+    "residue": "17300 of 17766, 97.38 percent. Not yet gated in CI; the classes inside it are the same stale caches.",
+    "defect": "The six register rows hold the pre-block totals (292.1400227 and 22.4279234) on both sides while the BOQ, which is what the name V_conc_w points at, holds 347.000023 and 25.619215477. Confirmed stale by the real recalculation; the builder is refreshing them. Not F146: on a build whose Schedules sheet holds no error cells, a count of 0 is correct."
   }
 ]
