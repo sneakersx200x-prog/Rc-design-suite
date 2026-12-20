@@ -131,6 +131,7 @@ class BeamLineDesign {
     required this.slabLoadKNm,
     required this.wallKNm,
     required this.selfWeightKNm,
+    required this.shearLoadKNm,
   });
 
   final BeamDesign design;
@@ -141,6 +142,19 @@ class BeamLineDesign {
   final double slabLoadKNm;
   final double wallKNm;
   final double selfWeightKNm;
+
+  /// The same panel reduction on the shear side, his Q: the lower of the two
+  /// equivalent loads, the one that reproduces the panel's shear.
+  final double shearLoadKNm;
+
+  /// His Beams!AE, the reaction correction factor: the dead part plus the
+  /// shear-equivalent slab load over the dead part plus the moment-equivalent
+  /// one. He applies it to the envelope support reaction after the pattern
+  /// maximum, and it is a ratio of loads, never a constant.
+  double get reactionFactor {
+    final dead = designLoadKNm - slabLoadKNm;
+    return (dead + shearLoadKNm) / math.max(0.0001, dead + slabLoadKNm);
+  }
 }
 
 BeamLineDesign designBeamLineWithLoads(
@@ -201,6 +215,7 @@ BeamLineDesign designBeamLineWithLoads(
     slabLoadKNm: slab.momentKNm.first,
     wallKNm: wall,
     selfWeightKNm: self,
+    shearLoadKNm: slab.shearKNm.first,
   );
 }
 

@@ -23,11 +23,12 @@ class ColumnScreen extends StatefulWidget {
 }
 
 class _ColumnScreenState extends State<ColumnScreen> {
-  /// The app's own design, from its own model: the axial load from each
-  /// column's tributary area and the moments from the hogging the continuous
-  /// beam solve gives the two lines that frame into it. His sheet's reactions
-  /// and joint moments come from his frame analysis, which the app does not
-  /// have, so they are shown beside these rather than underneath them.
+  /// The app's own design, from its own model: the axial load is the two plane
+  /// frames' support reactions at that column, each carrying the beam's own
+  /// reaction correction factor computed from this model's loads, and the
+  /// moments are the joint moments the same frames share with the column. His
+  /// sheet has no frame in it, so his rows are shown beside these rather than
+  /// underneath them.
   final ColumnsDesign design = modelColumnDesign(BuildingModel());
   late int _selected = _governingRow();
   int _tab = 0;

@@ -9,8 +9,9 @@
 
 import 'dart:math' as math;
 
-import 'line_frame.dart';
+import 'beam_loads.dart';
 import 'building_model.dart';
+import 'line_frame.dart';
 
 enum ColumnType {
   none(0, '-'),
@@ -757,6 +758,22 @@ ColumnsDesign modelColumnDesign(BuildingModel model,
     final my = yFrame != null && c.j < yFrame.columnTopMomentsKNm.length
         ? yFrame.columnTopMomentsKNm[c.j].abs()
         : 0.0;
+    // His per-floor reaction is not the frame's support reaction alone. Each
+    // direction's reaction carries the beam's own reaction correction factor
+    // (Beams!AE), a load-pattern ratio of the dead part plus the shear-side
+    // panel load over the dead part plus the moment-side one. It is computed
+    // here from this model's own geometry and loads, never copied.
+    double factorFor(String lineName) {
+      final line = model.beamLines
+          .where((l) => l.name == lineName)
+          .cast<BeamLine?>()
+          .firstWhere((l) => l != null, orElse: () => null);
+      if (line == null) return 1.0;
+      return designBeamLineWithLoads(model, line).reactionFactor;
+    }
+
+    final fx = factorFor('X${c.j + 1}');
+    final fy = factorFor('Y${c.i + 1}');
     locations.add(ColumnLocation(
       id: k + 1,
       type: ColumnType.of(type),
@@ -767,10 +784,12 @@ ColumnsDesign modelColumnDesign(BuildingModel model,
       // omitted both, which is why this column read a quarter light.
       reactionKN: (xFrame != null && c.i < xFrame.columnAxialKN.length
               ? xFrame.columnAxialKN[c.i].abs()
-              : model.loadPerFloorOn(c) / 2) +
+              : model.loadPerFloorOn(c) / 2) *
+          fx +
           (yFrame != null && c.j < yFrame.columnAxialKN.length
               ? yFrame.columnAxialKN[c.j].abs()
-              : model.loadPerFloorOn(c) / 2),
+              : model.loadPerFloorOn(c) / 2) *
+          fy,
       mxKNm: mx,
       myKNm: my,
       sourceCells: 'model: ${c.id} tributary ${c.tributaryM2.toStringAsFixed(2)} m2, '
