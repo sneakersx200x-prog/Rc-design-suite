@@ -74,8 +74,16 @@ class Workbook:
                 val = (vv == '1')
             elif t == 'e':
                 val = '#ERR'
+            elif t == 'str':
+                val = vv  # a formula's text result stays text
             else:
-                val = vv
+                # No type attribute means a number. The type has to survive the
+                # read: text that happens to look like a number ("5") is text,
+                # and Excel compares it as text.
+                try:
+                    val = float(vv) if vv is not None else None
+                except (TypeError, ValueError):
+                    val = vv
             cells[el.get('r')] = {'f': f.text if f is not None else None, 'v': val}
         self._cache[name] = cells
         return cells
@@ -703,7 +711,7 @@ class Evaluator:
         if fn == 'ATAN':
             return math.atan(num(val(0)))
         if fn == 'COUNT':
-            return float(len(nums(0)))
+            return float(sum(len(nums(i)) for i in range(len(arg_nodes))))
         if fn in ('ROW', 'COLUMN'):
             cur = getattr(self, 'cur', None)
             if len(arg_nodes) == 0:
@@ -751,14 +759,15 @@ def matches(v, crit):
 
 
 def coerce(v):
+    """Values are typed when they are read, so this only normalises what came
+    from JSON. It must not turn the text "5" into the number 5."""
     if v is None:
         return None
     if isinstance(v, bool):
         return v
-    try:
+    if isinstance(v, (int, float)):
         return float(v)
-    except (TypeError, ValueError):
-        return v
+    return v
 
 
 def num(v):
@@ -803,10 +812,11 @@ def truthy(v):
 
 
 def type_rank(v):
-    """Excel's ordering across types: every number sorts below every text value,
-    and text sorts below FALSE and TRUE."""
-    if isinstance(v, bool):
-        return 2
+    """Excel's ordering across types: every number sorts below every text value.
+
+    A boolean is a number in a comparison, so TRUE=1 is TRUE, and it is above
+    text only because text sorts above every number.
+    """
     if isinstance(v, str):
         return 1
     return 0
@@ -830,7 +840,7 @@ def cmp_vals(a, b):
     if ra != rb:
         return ra, rb
     if ra == 0:
-        return num(a), num(b)
+        return num(a), num(b)  # num() folds TRUE and FALSE to 1 and 0
     if ra == 1:
         # Excel compares text without regard to case.
         return text(a).lower(), text(b).lower()
