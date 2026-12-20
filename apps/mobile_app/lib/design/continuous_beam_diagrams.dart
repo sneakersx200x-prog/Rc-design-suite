@@ -120,8 +120,9 @@ class _ContinuousPainter extends CustomPainter {
     final mScale = (panelH * 0.36) / mMax;
     canvas.drawLine(Offset(padL, momentAxis), Offset(padL + width, momentAxis),
         Paint()..color = _axis..strokeWidth = 1);
-    // Sagging plots upward, hogging downward.
-    _polyline(canvas, r, xOf, (p) => momentAxis - p.mKnm * mScale, _pos, momentAxis);
+    // The diagram is drawn on the tension side, which is his sheet's
+    // convention and the Egyptian one: sagging below the axis, hogging above.
+    _polyline(canvas, r, xOf, (p) => momentAxis + p.mKnm * mScale, _pos, momentAxis);
 
     // Support moments marked at the support chainages.
     var off = 0.0;
@@ -130,9 +131,9 @@ class _ContinuousPainter extends CustomPainter {
       final xs = xOf(off + l);
       final mm = r.supportMoments[i + 1];
       if (mm.abs() > 0.05) {
-        final y = momentAxis - mm * mScale;
+        final y = momentAxis + mm * mScale;
         canvas.drawCircle(Offset(xs, y), 2.4, Paint()..color = _neg);
-        _text(canvas, mm.toStringAsFixed(1), Offset(xs + 4, y - 4), _neg, 9);
+        _text(canvas, mm.toStringAsFixed(1), Offset(xs + 4, y + 2), _neg, 9);
       }
       off += l;
     }
@@ -143,9 +144,9 @@ class _ContinuousPainter extends CustomPainter {
         continue;
       }
       final xs = xOf(off + s.maxSaggingAtM);
-      final y = momentAxis - s.maxSagging * mScale;
+      final y = momentAxis + s.maxSagging * mScale;
       canvas.drawCircle(Offset(xs, y), 2.4, Paint()..color = _pos);
-      _text(canvas, s.maxSagging.toStringAsFixed(1), Offset(xs + 4, y - 12), _pos, 9);
+      _text(canvas, s.maxSagging.toStringAsFixed(1), Offset(xs + 4, y + 2), _pos, 9);
       off += s.span.lengthM;
     }
   }
