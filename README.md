@@ -32,6 +32,24 @@ cd packages/engineering_units && dart test
 cd ../engineering_core && dart test
 ```
 
+## Release build
+
+The APK is built by GitHub Actions (`.github/workflows/apk2.yml`) with
+`flutter build apk --release`: one universal APK, `app-release.apk`, no ABI
+split, so there is a single file to install.
+
+Signing uses the project key `apps/mobile_app/android/app/rc-release.jks`
+(alias `rc`), so every build has the same signing identity and an update
+installs over the previous build. Android refuses an update signed with a
+different key, which is why the key is fixed rather than regenerated per build.
+
+**This key is a development key.** Its password sits in
+`apps/mobile_app/android/app/build.gradle.kts`, and the keystore is committed
+with the project. That is acceptable only while this repository is private. If
+the repository is ever made public, or the app is ever published to Google Play,
+both the keystore and its password must be replaced, and a Play release needs
+its own upload key with Play App Signing.
+
 ## Non-negotiable rules
 
 1. The reference workbook is never modified.

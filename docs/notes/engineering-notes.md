@@ -44,6 +44,12 @@ footing are in tension. A blanket check in either direction is wrong, and so is 
 sheet wrong before the per-face split is computed.
 
 **Numbers on build280.** Available embedment is the cantilever less cover, 750 mm on the 2.05 m
-footings. Compression needs 640 mm and is met everywhere. Tension needs 800 mm and is met on eight
-of twelve. Which of the four remaining footings actually has tension at its base is a per-face
-question that the workbook owner is resolving in the file.
+footings. Compression needs 640 mm and is met everywhere: 640 mm required against 750 mm
+available. Tension needs 800 mm and would fail on four of the twelve.
+
+**Settled by the workbook owner.** No footing in build280 has a tension face at its base, so the
+four REVIEWs the tension route produced were spurious. The governing route is compression, 640 mm
+against 750 mm available, on all twelve. The app therefore states one governing number per footing
+and keeps the per-face explanation on screen in one line, with the tension route shown as a note on
+the module rather than against every row. If a future workbook does put a base in tension, the
+per-face split above still applies.
