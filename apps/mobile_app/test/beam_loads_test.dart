@@ -30,6 +30,27 @@ void main() {
     expect(loads.shearKNm.first, closeTo(16.07, 0.05));
   });
 
+  test('the design load on the edge line is his 40.005, not the slab share', () {
+    // His Beams row 8: AC8 + AD8 = 40.005 = P8 21.422 + 1.4 x (AB8 2.25 + R8
+    // 11.024). The wall is the term the card was missing, and it is worth more
+    // than the slab share itself.
+    final x1 = model.beamLines.firstWhere((l) => l.name == 'X1');
+    final d = designBeamLineWithLoads(model, x1);
+    expect(d.slabLoadKNm, closeTo(21.42, 0.05));
+    expect(d.wallKNm, closeTo(11.024, 0.001));
+    // The self weight follows the section it sizes, so it is compared as the
+    // part it is rather than fixed: 25 x 0.25 x (depth - 140) / 1000.
+    expect(d.selfWeightKNm, closeTo(25 * 0.25 * (d.design.depthMm - 140) / 1000, 0.01));
+    expect(d.designLoadKNm,
+        closeTo(d.slabLoadKNm + 1.4 * (d.wallKNm + d.selfWeightKNm), 0.01));
+    // Against his 40.005, with his adopted 500 deep section carrying 2.25 of
+    // self weight. Ours is a step shallower, so slightly lighter.
+    expect(d.designLoadKNm, greaterThan(38.5));
+    expect(d.designLoadKNm, lessThan(40.2));
+    // And the shear must sit next to his Q8 = 95.61, not at half of it.
+    expect(d.design.shearKN, closeTo(94, 6));
+  });
+
   test('a one-way panel puts nothing on the beam along its span', () {
     final oneWay = BuildingModel(xSpans: const [2.0], ySpans: const [6.0]);
     final alongX = oneWay.beamLines.firstWhere((l) => l.name == 'X1');
