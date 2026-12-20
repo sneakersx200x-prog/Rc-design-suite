@@ -1,0 +1,181 @@
+// Parity against the "كاب خوازيق Pile Cap" sheet of build311
+// (sha256 28718e2cb740cd227f16c52ce693b3411db707fed2100665847ada485a4337fa).
+// Expected values are the sheet's own cached results, read cell by cell; the
+// cell address is named beside each one so the next build can be checked in
+// minutes rather than by argument.
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:rc_design_suite_app/pile_cap_engine.dart';
+
+void main() {
+  final input = PileCapInput.sample();
+  final r = designPileCap(input);
+
+  test('reactions are rigid and sum to Pu (cells C64..C70)', () {
+    expect(r.centroidX, closeTo(2600, 1e-9));
+    expect(r.centroidY, closeTo(2600, 1e-9));
+    expect(r.sumX2, closeTo(19874400, 1e-3));
+    expect(r.sumY2, closeTo(19874400, 1e-3));
+    expect(r.qMax, closeTo(666.666666666667, 1e-9));
+    expect(r.qMin, closeTo(666.666666666667, 1e-9));
+    expect(r.sumQ, closeTo(6000, 1e-9));
+  });
+
+  test('punching at the column (cells C77..C89)', () {
+    expect(r.dPunch, closeTo(1405, 1e-9));
+    expect(r.boColumn, closeTo(8020.0, 1e-9));
+    expect(r.pilesDeducted, closeTo(1.01072197351843, 1e-12));
+    expect(r.qUpColumn, closeTo(0.4726782111436463, 1e-12));
+    expect(r.lambdaS, closeTo(0.918503718674669, 1e-12));
+    expect(r.qCupColumn, closeTo(1.29802482760711, 1e-12));
+    expect(r.checks[1].ratio!, closeTo(0.3641519030225498, 1e-12));
+  });
+
+  test('punching at the pile (cells C95..C101)', () {
+    expect(r.boPile, closeTo(6298.89327044754, 1e-9));
+    expect(r.qUpPile, closeTo(0.0753300346248946, 1e-12));
+    expect(r.qCupPile, closeTo(1.29802482760711, 1e-12));
+    expect(r.checks[2].ratio!, closeTo(0.0580343557555553, 1e-12));
+  });
+
+  test('one-way shear both directions (cells C106..C123)', () {
+    expect(r.shearSectionX, closeTo(3205, 1e-9));
+    expect(r.shearSectionY, closeTo(3205, 1e-9));
+    expect(r.vX, closeTo(2000, 1e-9));
+    expect(r.vY, closeTo(2000, 1e-9));
+    expect(r.qUx, closeTo(0.273747604708459, 1e-12));
+    expect(r.qUy, closeTo(0.273747604708459, 1e-12));
+    expect(r.qCu, closeTo(0.715541752799933, 1e-12));
+    expect(r.checks[3].ratio!, closeTo(0.38257390800366, 1e-12));
+  });
+
+  test('flexure at the column faces (cells C129..C144)', () {
+    expect(r.mX, closeTo(6840, 1e-9));
+    expect(r.mY, closeTo(6840, 1e-9));
+    expect(r.dFlex, closeTo(1415, 1e-9));
+    expect(r.asFlexure, closeTo(14256.0051216342, 1e-6));
+    expect(r.muMax, closeTo(39355.7346, 1e-4));
+  });
+
+  test('crack requirement governs the steel, cl 4-3-2-2 (cells C265, C142)', () {
+    expect(r.wMax, closeTo(0.2, 1e-12));
+    expect(r.asCrack, closeTo(23491.522637760143, 1e-6));
+    expect(r.asCrack, greaterThan(r.asFlexure));
+    expect(r.barCount, 75);
+    expect(r.barSpacing, closeTo(68.24324324324324, 1e-9));
+    expect(r.asProvidedPerM, closeTo(4531.143250369894, 1e-6));
+  });
+
+  test('crack width as designed is 0.199 against 0.20 (cells C181..C190)', () {
+    expect(r.sRm, closeTo(143.79531312882364, 1e-9));
+    expect(r.fs, closeTo(162.8238354364334, 1e-9));
+    expect(r.wk, closeTo(0.19901308741205292, 1e-12));
+    expect(r.checks[7].ratio!, closeTo(0.9950654370602646, 1e-12));
+    expect(r.checks[7].verdict, CapVerdict.withinLimit);
+  });
+
+  test('sized on flexure alone the same cap fails at 0.458 (cell C271)', () {
+    expect(r.wkFlexureOnly, closeTo(0.457910365695295, 1e-12));
+    expect(r.wkFlexureOnly / r.wMax, greaterThan(2.2));
+  });
+
+  test('minimum and top steel, cl 6-7-1-2 and 6-7-1-3 (cells C237, C238)', () {
+    expect(r.asMin, closeTo(2250, 1e-9));
+    expect(r.asTop, closeTo(1500, 1e-9));
+    expect(r.asProvidedPerM, greaterThan(r.asMin));
+  });
+
+  test('clear spacing follows cl 7-3-7-1 with no code maximum (cell C270)', () {
+    expect(r.clearSpacing, closeTo(48.24324324324324, 1e-9));
+    expect(clearSpacingOk(r, input), isTrue);
+  });
+
+  test('bearing and anchorage (cells C161..C175)', () {
+    expect(r.bearingCapacity, closeTo(9648, 1e-9));
+    expect(r.ld, closeTo(972.203468478169, 1e-9));
+    expect(r.ldAvailable, closeTo(1125, 1e-9));
+    expect(r.checks[8].ratio!, closeTo(0.621890547263682, 1e-12));
+    expect(r.checks[9].ratio!, closeTo(0.864180860869484, 1e-12));
+  });
+
+  test('strut geometry, and the stress limit stays uncomputed (cells C150..C158)', () {
+    expect(r.strutArm, closeTo(2620, 1e-9));
+    expect(r.strutTan, closeTo(0.540076335877863, 1e-12));
+    expect(r.strutTension, closeTo(1234.39340400471, 1e-9));
+    final strut = r.checks.firstWhere((c) => c.name.contains('الشديلة'));
+    expect(strut.verdict, CapVerdict.notComputed);
+    expect(strut.note, contains('4-2-7-2'));
+  });
+
+  test('geometry: edge distance 780, pile spacing 1820 against 3 phi 1800 (C51, C53)', () {
+    expect(r.minEdge, closeTo(780, 1e-9));
+    expect(r.minSpacing, closeTo(1820, 1e-9));
+    expect(r.checks[11].ratio!, closeTo(0.989010989010989, 1e-12));
+  });
+
+  test('overall is REVIEW because one check is uncomputed, and nothing is over', () {
+    expect(r.overLimit, 0);
+    expect(r.notComputed, 1);
+    expect(r.overall, startsWith('REVIEW'));
+  });
+
+  test('a cap that computes every check would report PASS, which the sheet cannot', () {
+    final full = designPileCap(input);
+    final checks = full.checks.where((c) => c.verdict != CapVerdict.notComputed).toList();
+    expect(checks.every((c) => c.verdict != CapVerdict.overLimit), isTrue);
+    // The engine's own status function can reach PASS; the sheet's cannot.
+    final allWithin = PileCapResult(
+      centroidX: full.centroidX,
+      centroidY: full.centroidY,
+      sumX2: full.sumX2,
+      sumY2: full.sumY2,
+      pileLoads: full.pileLoads,
+      qMax: full.qMax,
+      qMin: full.qMin,
+      sumQ: full.sumQ,
+      dPunch: full.dPunch,
+      boColumn: full.boColumn,
+      pilesDeducted: full.pilesDeducted,
+      qUpColumn: full.qUpColumn,
+      lambdaS: full.lambdaS,
+      qCupColumn: full.qCupColumn,
+      qUpPile: full.qUpPile,
+      boPile: full.boPile,
+      qCupPile: full.qCupPile,
+      shearSectionX: full.shearSectionX,
+      shearSectionY: full.shearSectionY,
+      vX: full.vX,
+      vY: full.vY,
+      qUx: full.qUx,
+      qUy: full.qUy,
+      qCu: full.qCu,
+      mX: full.mX,
+      mY: full.mY,
+      dFlex: full.dFlex,
+      asFlexure: full.asFlexure,
+      muMax: full.muMax,
+      asCrack: full.asCrack,
+      asMin: full.asMin,
+      asTop: full.asTop,
+      barCount: full.barCount,
+      barSpacing: full.barSpacing,
+      asProvidedPerM: full.asProvidedPerM,
+      clearSpacing: full.clearSpacing,
+      sRm: full.sRm,
+      fs: full.fs,
+      wk: full.wk,
+      wMax: full.wMax,
+      wkFlexureOnly: full.wkFlexureOnly,
+      bearingCapacity: full.bearingCapacity,
+      ld: full.ld,
+      ldAvailable: full.ldAvailable,
+      strutArm: full.strutArm,
+      strutTan: full.strutTan,
+      strutTension: full.strutTension,
+      minEdge: full.minEdge,
+      minSpacing: full.minSpacing,
+      checks: checks,
+    );
+    expect(allWithin.overall, startsWith('PASS'));
+  });
+}
