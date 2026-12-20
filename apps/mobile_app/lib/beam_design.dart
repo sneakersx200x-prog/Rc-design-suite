@@ -23,6 +23,8 @@ class BeamDesignInputs {
     this.firePeriodHours,
     this.maxDepthMm = 0,
     this.headroomM = 2.1,
+    this.columnWidthM = 0.5,
+    this.shearOverrideKN = 0,
   });
 
   final double widthMm, fcu, fy, coverMm, bottomBarMm, topBarMm, stirrupMm;
@@ -36,6 +38,13 @@ class BeamDesignInputs {
   /// under it. 0 means no limit is applied.
   final double maxDepthMm;
   final double headroomM;
+
+  /// The column the beam frames into, m. The shear is taken at its face.
+  final double columnWidthM;
+
+  /// The design shear when it comes from a separate shear-load case, as his
+  /// sheet does with the Q-equivalent slab load. 0 means take it from [result].
+  final double shearOverrideKN;
 }
 
 class BeamDesign {
@@ -56,6 +65,10 @@ class BeamDesign {
     required this.stirrupLegs,
     required this.stirrupBarMm,
     required this.headroomM,
+    required this.saggingKNm,
+    required this.hoggingKNm,
+    required this.columnWidthM,
+    required this.shearKN,
   });
 
   final double depthMm;
@@ -83,6 +96,13 @@ class BeamDesign {
   /// Clear height under the beam soffit, m.
   final double headroomM;
 
+  /// The moment each steel row is designed for, and the column the shear is
+  /// taken at the face of, so no number on the card is unattributed.
+  final double saggingKNm, hoggingKNm, columnWidthM;
+
+  /// The design shear the stirrups were sized against, kN.
+  final double shearKN;
+
   /// True when the shear is carried, either by the concrete alone or by
   /// stirrups at a spacing that can be built.
   bool get shearOk => stirrupSpacingMm >= 75;
@@ -98,7 +118,11 @@ class BeamDesign {
 
 BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
   final mu = result.designMoment;
-  final q = result.designShear;
+  // The design shear is what arrives from one side at the face of the column,
+  // not the support reaction, which is both spans pushing in together.
+  final q = inp.shearOverrideKN > 0
+      ? inp.shearOverrideKN
+      : result.designShearAtFace(inp.columnWidthM);
   final asNeg = result.maxHogging.abs();
   final asNegLeft = result.supportMoments.first;
   final asNegRight = result.supportMoments.last;
@@ -231,6 +255,10 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
       stirrupLegs: 0,
       stirrupBarMm: 0,
       headroomM: 0,
+      saggingKNm: result.maxSagging,
+      hoggingKNm: asNeg,
+      columnWidthM: inp.columnWidthM,
+      shearKN: q,
       assumptions: const [
         'No section up to 1400 mm deep and 400 mm wide carries this moment and this shear with a '
             'buildable stirrup spacing. The section is not sized, and nothing is shown as if it were.',
@@ -277,6 +305,10 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
     stirrupLegs: bestLegs,
     stirrupBarMm: bestBar,
     headroomM: headroom,
+    saggingKNm: result.maxSagging,
+    hoggingKNm: asNeg,
+    columnWidthM: inp.columnWidthM,
+    shearKN: q,
     assumptions: [
       'The section is the engine\'s: depth, width and stirrup arrangement are chosen here, starting '
           'from his 250 mm width.',

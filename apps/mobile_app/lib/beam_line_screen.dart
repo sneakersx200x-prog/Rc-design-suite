@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'bar_schedule.dart';
+import 'beam_loads.dart';
 import 'beam_design.dart';
 import 'building_model.dart';
 import 'continuous_beam.dart';
@@ -22,17 +23,29 @@ class BeamLineScreen extends StatelessWidget {
   /// code clause, and the screen repeats that.
   double get flangeWidthMm => line.beams.first.tributaryWidthM * 1000;
 
+  /// The two equivalent slab loads his sheet puts on a line: the one that
+  /// reproduces the panels' moment, and the lower one that reproduces their
+  /// shear.
+  BeamLineLoads get loads =>
+      computeBeamLineLoads(model, line, model.designLoadKnm2);
+
   BeamDesign get design => designBeamLine(
       result,
       BeamDesignInputs(
         widthMm: model.beamWidthM * 1000,
         flangeWidthMm: flangeWidthMm,
         maxDepthMm: (model.storeyHeightM - model.slabThicknessM - 2.1) * 1000,
+        shearOverrideKN: shearResult.designShearAtFace(model.columnSideM),
       ));
 
   ContinuousBeamResult get result => ContinuousBeam([
-        for (final b in line.beams)
-          BeamSpan(lengthM: b.spanM, wKnm: b.lineLoadKNm),
+        for (var i = 0; i < line.beams.length; i++)
+          BeamSpan(lengthM: line.beams[i].spanM, wKnm: loads.momentKNm[i]),
+      ]).solve();
+
+  ContinuousBeamResult get shearResult => ContinuousBeam([
+        for (var i = 0; i < line.beams.length; i++)
+          BeamSpan(lengthM: line.beams[i].spanM, wKnm: loads.shearKNm[i]),
       ]).solve();
 
   /// The bars the design's areas become: bottom and top, one mark each, with
@@ -82,6 +95,14 @@ class BeamLineScreen extends StatelessWidget {
             widthMm: d.widthMm > 0 ? d.widthMm : model.beamWidthM * 1000,
             depthMm: d.depthMm > 0 ? d.depthMm : model.beamDepthM * 1000,
             fireLine: d.fireLine,
+            designShearKN: d.shearKN,
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Slab load on this line: ${loads.momentKNm.first.toStringAsFixed(1)} kN/m for the moment, '
+            '${loads.shearKNm.first.toStringAsFixed(1)} kN/m for the shear. Both are his Beams sheet\'s own '
+            'reduction of the panels beside the line (columns P and Q), not a textbook spread',
+            style: const TextStyle(fontFamily: 'Manrope', fontSize: 11, height: 1.4, color: Color(0xFF7E93AA)),
           ),
           const SizedBox(height: 14),
           Text('$spans m, continuous over ${line.beams.length + 1} supports',
@@ -99,19 +120,24 @@ class BeamLineScreen extends StatelessWidget {
               ? '${d.widthMm.toStringAsFixed(0)} x ${d.depthMm.toStringAsFixed(0)} mm'
               : 'not sized'),
           _line('Design moment', '${d.muKNm.toStringAsFixed(1)} kN.m against Mu,lim ${d.muLimKNm.toStringAsFixed(1)}'),
-          _line('Steel, sagging', '${d.asPosMm2.toStringAsFixed(0)} mm2'),
+          _line('Steel, sagging', '${d.asPosMm2.toStringAsFixed(0)} mm2 for M+ '
+              '${d.saggingKNm.toStringAsFixed(1)} kN.m, the elastic span moment'),
           _line('Steel, hogging', d.asNegMm2 < d.asMinMm2
               ? '${d.asMinMm2.toStringAsFixed(0)} mm2, As,min governs '
                   '(${d.asNegMm2.toStringAsFixed(0)} required)'
               : '${d.asNegMm2.toStringAsFixed(0)} mm2'),
           _line('As,min', '${d.asMinMm2.toStringAsFixed(0)} mm2'),
-          _line('Shear', d.shearLine),
+          _line('Shear', '${d.shearKN.toStringAsFixed(0)} kN at the face of a '
+              '${(d.columnWidthM * 1000).toStringAsFixed(0)} mm column  ·  ${d.shearLine}'),
           _line('Stirrups', d.stirrupLegs > 0
               ? '${d.stirrupLegs.toStringAsFixed(0)} legs T${d.stirrupBarMm.toStringAsFixed(0)} at '
                   '${d.stirrupSpacingMm.toStringAsFixed(0)} mm centres'
               : 'not sized'),
           _line('Headroom', '${d.headroomM.toStringAsFixed(2)} m clear under the soffit'),
           _line('Depth set by', d.governing),
+          _line('Not in this model', 'his frame lets the columns take part of the moment: his X1 prints '
+              'Q = 95.61 kN, this pinned-end beam takes ${d.shearKN.toStringAsFixed(1)} kN at the face. '
+              'Where the two differ, the difference is the frame, not an error'),
           _line('T-beam flange', '${flangeWidthMm.toStringAsFixed(0)} mm, the bay the beam sits on. '
               'His AQ8 rule is an office rule, not a code clause, and it is used only for the positive steel'),
           _line('Torsion', 'zero by this model\'s own loading: no load on the line is eccentric. '

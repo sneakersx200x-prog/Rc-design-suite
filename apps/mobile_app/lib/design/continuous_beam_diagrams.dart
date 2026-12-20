@@ -208,12 +208,17 @@ class BeamDiagramCard extends StatelessWidget {
     required this.widthMm,
     required this.depthMm,
     this.fireLine = 'not evaluated: no fire period set, and none assumed',
+    this.designShearKN,
   });
 
   final String name;
   final ContinuousBeamResult result;
   final double widthMm, depthMm;
   final String fireLine;
+
+  /// The shear the section is designed for, when it comes from the shear load
+  /// case rather than from this result. Null means this result's own shear.
+  final double? designShearKN;
 
   @override
   Widget build(BuildContext context) {
@@ -244,7 +249,10 @@ class BeamDiagramCard extends StatelessWidget {
         _row('Max sagging', '${result.maxSagging.toStringAsFixed(1)} kN.m'),
         _row('Max hogging', '${result.maxHogging.toStringAsFixed(1)} kN.m'),
         _row('Design moment', '${result.designMoment.toStringAsFixed(1)} kN.m'),
-        _row('Max shear', '${result.designShear.toStringAsFixed(1)} kN'),
+        _row('Design shear at face',
+            '${(designShearKN ?? result.designShearAtFace(0.5)).toStringAsFixed(1)} kN'),
+        _row('Shear, moment case', '${result.designShearAtFace(0.5).toStringAsFixed(1)} kN at the face'),
+        _row('Largest reaction', '${result.designShear.toStringAsFixed(1)} kN'),
         _row('Load on the beam', '${_totalLoad.toStringAsFixed(1)} kN'),
         _row('Sum of reactions', '${_sumReactions.toStringAsFixed(1)} kN'),
         _row('Fire', fireLine),

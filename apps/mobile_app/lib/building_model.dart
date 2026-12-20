@@ -7,6 +7,7 @@
 // area his schedule states for each column is kept beside it as the check.
 
 import 'beam_design.dart';
+import 'beam_loads.dart';
 import 'continuous_beam.dart';
 
 class ColumnNode {
@@ -110,8 +111,10 @@ class BuildingModel {
   Map<String, double> get beamDepthPerLine {
     final out = <String, double>{};
     for (final line in beamLines) {
+      final loads = computeBeamLineLoads(this, line, designLoadKnm2);
       final r = ContinuousBeam([
-        for (final b in line.beams) BeamSpan(lengthM: b.spanM, wKnm: b.lineLoadKNm),
+        for (var i = 0; i < line.beams.length; i++)
+          BeamSpan(lengthM: line.beams[i].spanM, wKnm: loads.momentKNm[i]),
       ]).solve();
       final d = designBeamLine(
           r,

@@ -236,6 +236,41 @@ class ContinuousBeamResult {
   double get designMoment =>
       math.max(maxSagging, maxHogging.abs());
 
+  /// The shear arriving at each support from one side. A support reaction is
+  /// what both spans push in together; the section is designed for what comes
+  /// in from the span it is in, which is the end shear of that span.
+  List<double> get oneSidedShearAtSupports {
+    final out = List<double>.filled(spans.length + 1, 0);
+    for (var i = 0; i < spanResults.length; i++) {
+      final left = spanResults[i].points.first.vKn.abs();
+      final right = spanResults[i].points.last.vKn.abs();
+      if (left > out[i]) out[i] = left;
+      if (right > out[i + 1]) out[i + 1] = right;
+    }
+    return out;
+  }
+
+  /// The largest one-sided shear, before the column it frames into is taken off.
+  double get designShearOneSide =>
+      oneSidedShearAtSupports.fold(0.0, math.max);
+
+  /// The shear at the face of the column at the governing support: the
+  /// one-sided shear less the load on the half column the section sits clear
+  /// of. This is the number the stirrups are designed for.
+  double designShearAtFace(double columnWidthM) {
+    var worst = 0.0;
+    for (var i = 0; i <= spans.length; i++) {
+      final v = oneSidedShearAtSupports[i];
+      if (v <= 0) continue;
+      final span = i == 0 ? spans.first : spans[i - 1];
+      final reduced = v - span.wKnm * columnWidthM / 2;
+      if (reduced > worst) worst = reduced;
+    }
+    return worst > 0 ? worst : designShearOneSide;
+  }
+
+  /// The largest reaction, kept for the equilibrium line on the card. It is not
+  /// a design shear.
   double get designShear =>
       reactions.map((r) => r.abs()).fold(0.0, math.max);
 
