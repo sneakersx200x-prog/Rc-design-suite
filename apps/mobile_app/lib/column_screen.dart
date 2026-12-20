@@ -179,13 +179,24 @@ class _ColumnScreenState extends State<ColumnScreen> {
               style: const TextStyle(
                   fontFamily: 'Manrope', fontSize: 10, height: 1.4, color: Color(0xFFE0A44A))),
         ),
+        Padding(
+          padding: const EdgeInsets.only(top: 2, bottom: 2),
+          child: Text(
+              'Moments, his then the app: Mx ${_ref!.mx.toStringAsFixed(1)} then '
+              '${_row.mxKNm.toStringAsFixed(1)}, My ${_ref!.my.toStringAsFixed(1)} then '
+              '${_row.myKNm.toStringAsFixed(1)} kN·m',
+              style: const TextStyle(
+                  fontFamily: 'Manrope', fontSize: 10, height: 1.4, color: Color(0xFFC7D4E4))),
+        ),
         const SizedBox(height: 6),
         const Text(
             'His row for the same column and group, as his file prints it. The codes line up because '
             'both number the grid the same way, so this is the same column and the difference is the '
-            'design. On C8 the app\'s two groups both come out at 600 square, the lower one raised to the '
-            'upper one\'s size after its own sizing oscillated; his sheet shrinks the upper group to 300 '
-            'square instead. That is the sizing iteration, not the load.',
+            'design, and on this model the driver is the moment. The app feeds the column the full hogging '
+            'of the beam line framing into it, while his frame analysis distributes that moment between the '
+            'members that meet there, so his moment is smaller and his section with it. The app is on the '
+            'safe side of that difference, and the section difference above follows from it, not from a '
+            'sizing rule of its own.',
             style: TextStyle(fontFamily: 'Manrope', fontSize: 9.5, height: 1.4, color: Color(0xFF5F7590))),
         const SizedBox(height: 24),
       ],
