@@ -95,5 +95,19 @@ void main() {
     }
 
     print('five screens: cells=$total same=$same differ=$differ not-stored=$missing');
+
+    // The pile cap chain, step by step, so the cell that collapses is named.
+    final pc = file.sheet('كاب خوازيق Pile Cap');
+    final ev = Evaluator(shadow, 'كاب خوازيق Pile Cap');
+    for (final ref in ['C24', 'B28', 'D28', 'F28', 'G28', 'C64', 'C65', 'L28', 'C66', 'H28']) {
+      final st = pc[ref]?.cached;
+      String calc;
+      try {
+        calc = _text(ev.cell('كاب خوازيق Pile Cap', ref));
+      } catch (e) {
+        calc = 'THREW $e';
+      }
+      print('pilecap $ref stored=${st == null ? "none" : _text(st)} calc=$calc');
+    }
   });
 }
