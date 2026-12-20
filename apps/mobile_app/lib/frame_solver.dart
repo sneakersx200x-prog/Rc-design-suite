@@ -30,6 +30,8 @@ class FrameMember {
     required this.areaM2,
     required this.inertiaM4,
     this.wKNm = 0,
+    this.releaseI = false,
+    this.releaseJ = false,
   });
 
   final int i, j;
@@ -37,6 +39,14 @@ class FrameMember {
 
   /// Uniform load, kN/m, acting downward in global Y.
   final double wKNm;
+
+  /// A hinged connection at an end: the member carries no moment there, so its
+  /// rotational stiffness is condensed out at that end. The node still rotates,
+  /// which is what a beam sitting on a column does; the member's own end
+  /// rotation is then not the node's, and the force recovery below allows for
+  /// it. A rigid connection is the default, which is what a monolithic frame is.
+  final bool releaseI;
+  final bool releaseJ;
 
   double get lengthM {
     return 0; // replaced by the solver, which owns the geometry
@@ -113,6 +123,35 @@ class Frame {
     ];
   }
 
+  /// The member stiffness and fixed-end forces with any released rotation
+  /// condensed out. The released degree of freedom keeps a unit diagonal so the
+  /// global system stays solvable; its force is zero by construction.
+  (List<List<double>>, List<double>) _condensed(FrameMember m, double l) {
+    var km = _k(m, l);
+    var fe = _fixedEnd(m, l);
+    for (final released in [if (m.releaseI) 2, if (m.releaseJ) 5]) {
+      final pivot = km[released][released];
+      if (pivot.abs() < 1e-9) continue;
+      final kc = List.generate(6, (_) => List<double>.filled(6, 0));
+      final fc = List<double>.filled(6, 0);
+      for (var a = 0; a < 6; a++) {
+        for (var b = 0; b < 6; b++) {
+          kc[a][b] = km[a][b] - km[a][released] * km[released][b] / pivot;
+        }
+        fc[a] = fe[a] - km[a][released] * fe[released] / pivot;
+      }
+      for (var a = 0; a < 6; a++) {
+        kc[a][released] = 0;
+        kc[released][a] = 0;
+      }
+      kc[released][released] = 1;
+      fc[released] = 0;
+      km = kc;
+      fe = fc;
+    }
+    return (km, fe);
+  }
+
   FrameResult solve() {
     var ndof = 0;
     for (final n in nodes) {
@@ -126,8 +165,7 @@ class Frame {
     for (var mi = 0; mi < members.length; mi++) {
       final m = members[mi];
       final l = _lengths[mi];
-      final km = _k(m, l);
-      final fe = _fixedEnd(m, l);
+      final (km, fe) = _condensed(m, l);
       final map = [
         nodes[m.i].dofX, nodes[m.i].dofY, nodes[m.i].dofR,
         nodes[m.j].dofX, nodes[m.j].dofY, nodes[m.j].dofR,
@@ -154,6 +192,36 @@ class Frame {
         nodes[m.j].dofX, nodes[m.j].dofY, nodes[m.j].dofR,
       ];
       final du = [for (final d in map) d >= 0 ? u[d] : 0.0];
+      // A released end does not share the node's rotation: the member's own
+      // end rotations are whatever make the moments there zero. With two
+      // releases the two equations are coupled, so they are solved together
+      // rather than one after the other.
+      final released = [if (m.releaseI) 2, if (m.releaseJ) 5];
+      if (released.length == 1) {
+        final r = released.first;
+        final pivot = km[r][r];
+        if (pivot.abs() > 1e-9) {
+          var s0 = fe[r];
+          for (var b = 0; b < 6; b++) {
+            if (b != r) s0 += km[r][b] * du[b];
+          }
+          du[r] = -s0 / pivot;
+        }
+      } else if (released.length == 2) {
+        final a = released[0], b = released[1];
+        final m11 = km[a][a], m12 = km[a][b], m21 = km[b][a], m22 = km[b][b];
+        var rhs1 = fe[a], rhs2 = fe[b];
+        for (var c = 0; c < 6; c++) {
+          if (c == a || c == b) continue;
+          rhs1 += km[a][c] * du[c];
+          rhs2 += km[b][c] * du[c];
+        }
+        final det = m11 * m22 - m12 * m21;
+        if (det.abs() > 1e-12) {
+          du[a] = (-rhs1 * m22 + rhs2 * m12) / det;
+          du[b] = (-rhs2 * m11 + rhs1 * m21) / det;
+        }
+      }
       final forces = List<double>.filled(6, 0);
       for (var a = 0; a < 6; a++) {
         var s = fe[a];
