@@ -9,7 +9,7 @@ void main() {
     // The splash comes first; the home is one tap behind it.
     await tester.tap(find.textContaining('Get started'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Slabs'), findsOneWidget);
+    expect(find.textContaining('Slabs'), findsWidgets);
     expect(find.textContaining('EVALUATOR'), findsNWidgets(1));
     expect(find.textContaining('OWN ENGINE'), findsNWidgets(4));
     expect(find.textContaining('NOT AVAILABLE'), findsNWidgets(3));
@@ -25,7 +25,9 @@ void main() {
     await tester.pumpWidget(const RcDesignSuiteApp());
     await tester.tap(find.textContaining('Get started'));
     await tester.pumpAndSettle();
-    await tester.tap(find.textContaining('Slabs'));
+    // The module tile is his; the card above the grid opens the app's own
+    // panel-by-panel screen.
+    await tester.tap(find.textContaining('Slabs').last);
     await tester.pumpAndSettle();
     expect(find.textContaining('Solid slab'), findsOneWidget);
     // The panel table is the screen's last tab.

@@ -100,7 +100,17 @@ class HomePremium extends StatelessWidget {
                         MaterialPageRoute<void>(builder: (_) => const LoadsScreen())),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _DesignPage(
+                    title: 'Slabs',
+                    subtitle: 'Panel by panel',
+                    icon: Icons.dashboard_customize_outlined,
+                    onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(builder: (_) => const SlabsScreen())),
+                  ),
+                ),
+                const SizedBox(width: 10),
                 Expanded(
                   child: _DesignPage(
                     title: 'Model',
@@ -111,19 +121,7 @@ class HomePremium extends StatelessWidget {
                   ),
                 ),
               ]),
-              const SizedBox(height: 12),
-              Row(children: [
-                Expanded(
-                  child: _DesignPage(
-                    title: 'Slabs',
-                    subtitle: 'Panel by panel',
-                    icon: Icons.dashboard_customize_outlined,
-                    onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(builder: (_) => const SlabsScreen())),
-                  ),
-                ),
-                const Spacer(),
-              ]),
+
               const SizedBox(height: 26),
               Row(children: const [
                 Text('MODULES',
