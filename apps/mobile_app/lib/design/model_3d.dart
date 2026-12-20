@@ -98,7 +98,7 @@ class _Model3DState extends State<Model3D> {
             _mode == _Mode.walk
                 ? 'walking on F${_walkFloor + 1} at eye height, drag to turn and move'
                 : '${_azimuth.toStringAsFixed(0)}° / ${_elevation.toStringAsFixed(0)}°  ·  drag to orbit, pinch to zoom',
-            style: const TextStyle(fontFamily: 'Manrope', fontSize: 8.5, color: Color(0xFF7E93AA)),
+            style: const TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 8.5, color: Color(0xFF7E93AA)),
             overflow: TextOverflow.ellipsis,
           ),
         ),
@@ -132,7 +132,7 @@ class _Model3DState extends State<Model3D> {
           ),
           child: Text(label,
               style: TextStyle(
-                  fontFamily: 'Manrope',
+                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                   fontSize: 8.5,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0.6,

@@ -102,7 +102,7 @@ class _PlanScreenState extends State<PlanScreen> {
                       '${(m.slabThicknessM * 1000).toStringAsFixed(0)} mm are still his workbook\'s provisional values '
                       'until their engines compute their own, and they are labelled as provisional wherever they are '
                       'shown. Turning the model changes nothing in it.',
-                      style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope', height: 1.5)),
+                      style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], height: 1.5)),
                 ],
     );
   }
@@ -164,7 +164,7 @@ class _PlanScreenState extends State<PlanScreen> {
         SectionLabel('THE RECTANGLE', trailing: '${m.widthM.toStringAsFixed(2)} x ${m.depthM.toStringAsFixed(2)} m'),
         const SizedBox(height: 8),
         Row(children: [
-          SizedBox(width: 52, child: Text('Width', style: MTypeSheet.item.copyWith(fontFamily: 'Manrope', fontSize: 11))),
+          SizedBox(width: 52, child: Text('Width', style: MTypeSheet.item.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11))),
           SizedBox(
             width: 74,
             child: TextField(
@@ -172,13 +172,13 @@ class _PlanScreenState extends State<PlanScreen> {
               onSubmitted: (v) => _setTotal(true, double.tryParse(v) ?? 0),
               textAlign: TextAlign.center,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontSize: 14),
+              style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 14),
               decoration: _fieldDecoration(),
             ),
           ),
           Text('m', style: MTypeSheet.unit.copyWith(fontFamily: 'Manrope')),
           const SizedBox(width: 18),
-          SizedBox(width: 52, child: Text('Depth', style: MTypeSheet.item.copyWith(fontFamily: 'Manrope', fontSize: 11))),
+          SizedBox(width: 52, child: Text('Depth', style: MTypeSheet.item.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11))),
           SizedBox(
             width: 74,
             child: TextField(
@@ -186,7 +186,7 @@ class _PlanScreenState extends State<PlanScreen> {
               onSubmitted: (v) => _setTotal(false, double.tryParse(v) ?? 0),
               textAlign: TextAlign.center,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontSize: 14),
+              style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 14),
               decoration: _fieldDecoration(),
             ),
           ),
@@ -215,7 +215,7 @@ class _PlanScreenState extends State<PlanScreen> {
               minimumSize: const Size(0, 30),
             ),
             child: Text(_markingStair ? 'TAP A BAY FOR THE STAIR' : 'MARK THE STAIR',
-                style: const TextStyle(fontFamily: 'Manrope', fontSize: 9.5, letterSpacing: 1.2)),
+                style: const TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, letterSpacing: 1.2)),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -232,7 +232,7 @@ class _PlanScreenState extends State<PlanScreen> {
             'anything else in this model: in the structure a beam spans to the next column, and the beam engine '
             'does not redistribute that load yet. It is listed here rather than added to a neighbour, because a '
             'redistributed number would be an assumption.',
-            style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope', height: 1.45, color: MColors.fail),
+            style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], height: 1.45, color: MColors.fail),
           ),
         ],
         const SizedBox(height: 16),
@@ -243,11 +243,11 @@ class _PlanScreenState extends State<PlanScreen> {
         _SpanRow(label: 'Y spans', controllers: _y, onAdd: () => _add(_y, 6), onChanged: () => setState(() {})),
         if (_error != null) ...[
           const SizedBox(height: 8),
-          Text(_error!, style: const TextStyle(fontFamily: 'Manrope', fontSize: 11, color: MColors.fail)),
+          Text(_error!, style: const TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, color: MColors.fail)),
         ],
         const SizedBox(height: 8),
         Row(children: [
-          SizedBox(width: 66, child: Text('Floors', style: MTypeSheet.item.copyWith(fontFamily: 'Manrope', fontSize: 11))),
+          SizedBox(width: 66, child: Text('Floors', style: MTypeSheet.item.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11))),
           SizedBox(
             width: 62,
             child: TextField(
@@ -255,12 +255,12 @@ class _PlanScreenState extends State<PlanScreen> {
               onChanged: (_) => setState(() {}),
               textAlign: TextAlign.center,
               keyboardType: TextInputType.number,
-              style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontSize: 14),
+              style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 14),
               decoration: _fieldDecoration(),
             ),
           ),
           const SizedBox(width: 14),
-          SizedBox(width: 96, child: Text('Storey height', style: MTypeSheet.item.copyWith(fontFamily: 'Manrope', fontSize: 11))),
+          SizedBox(width: 96, child: Text('Storey height', style: MTypeSheet.item.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11))),
           SizedBox(
             width: 62,
             child: TextField(
@@ -268,7 +268,7 @@ class _PlanScreenState extends State<PlanScreen> {
               onChanged: (_) => setState(() {}),
               textAlign: TextAlign.center,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontSize: 14),
+              style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 14),
               decoration: _fieldDecoration(),
             ),
           ),
@@ -315,12 +315,12 @@ class _ElementRow extends StatelessWidget {
         Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
           SizedBox(
             width: 44,
-            child: Text(id, style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontSize: 13)),
+            child: Text(id, style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 13)),
           ),
           Expanded(
-            child: Text(title, style: MTypeSheet.item.copyWith(fontFamily: 'Manrope', fontSize: 11)),
+            child: Text(title, style: MTypeSheet.item.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11)),
           ),
-          Text(value, style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontSize: 15)),
+          Text(value, style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 15)),
           SizedBox(
             width: 44,
             child: Padding(
@@ -365,7 +365,7 @@ class _SpanRow extends StatelessWidget {
     return Row(children: [
       SizedBox(
         width: 66,
-        child: Text(label, style: MTypeSheet.item.copyWith(fontFamily: 'Manrope', fontSize: 11)),
+        child: Text(label, style: MTypeSheet.item.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11)),
       ),
       for (var i = 0; i < controllers.length; i++) ...[
         SizedBox(
@@ -375,7 +375,7 @@ class _SpanRow extends StatelessWidget {
             onChanged: (_) => onChanged(),
             textAlign: TextAlign.center,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontSize: 14),
+            style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 14),
             decoration: InputDecoration(
               isDense: true,
               contentPadding: const EdgeInsets.symmetric(vertical: 8),
@@ -418,14 +418,14 @@ class _ColumnRow extends StatelessWidget {
           SizedBox(
             width: 44,
             child: Text(c.id,
-                style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontSize: 14, color: Colors.white)),
+                style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 14, color: Colors.white)),
           ),
           Expanded(
             child: Text('${c.kind}  ·  ${c.tributaryM2.toStringAsFixed(2)} m²',
-                style: MTypeSheet.item.copyWith(fontFamily: 'Manrope', fontSize: 11)),
+                style: MTypeSheet.item.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11)),
           ),
           Text(base.toStringAsFixed(1),
-              style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontSize: 16)),
+              style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 16)),
           SizedBox(
             width: 40,
             child: Padding(
@@ -437,7 +437,7 @@ class _ColumnRow extends StatelessWidget {
         const SizedBox(height: 3),
         Text(
           '$floors floors × ${perFloor.toStringAsFixed(1)} kN, so ${base.toStringAsFixed(1)} kN at the base',
-          style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope', color: const Color(0xFF8CA0B8)),
+          style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], color: const Color(0xFF8CA0B8)),
         ),
         const SizedBox(height: 2),
         Text(
@@ -447,7 +447,7 @@ class _ColumnRow extends StatelessWidget {
                   ? 'his schedule says ${his.toStringAsFixed(2)} m² for ${c.id}'
                   : 'his schedule says the same: ${his.toStringAsFixed(2)} m²',
           style: MTypeSheet.meta.copyWith(
-              fontFamily: 'Manrope', color: differs ? MColors.review : const Color(0xFF5F7590)),
+              fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], color: differs ? MColors.review : const Color(0xFF5F7590)),
         ),
       ]),
     );

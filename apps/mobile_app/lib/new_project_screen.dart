@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app_state.dart';
 import 'design/system/tokens.dart';
 import 'project_store.dart';
+import 'l10n.dart';
 
 // A project, from nothing, with no workbook anywhere in the path.
 //
@@ -101,12 +102,12 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
         backgroundColor: p.surface,
         foregroundColor: p.textPrimary,
         elevation: 0,
-        title: const Text('New project'),
+        title: Text(tr('New project')),
       ),
       body: ListView(
         padding: const EdgeInsets.all(Space.lg),
         children: [
-          Text('A project with no file behind it', style: Type.body(p)),
+          Text(tr('A project with no file behind it'), style: Type.body(p)),
           const SizedBox(height: Space.xs),
           Text(
             'These are his building\'s own numbers: three bays of 5 m one way and two of 6 m the other, '

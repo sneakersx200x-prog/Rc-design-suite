@@ -197,12 +197,12 @@ class _Hero extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(changed ? 'DESIGN LOAD, WITH YOUR EDITS' : 'DESIGN LOAD, AS HIS FILE HAS IT',
             style: MTypeSheet.meta.copyWith(
-                fontFamily: 'Manrope', letterSpacing: 1.6, fontWeight: FontWeight.w700)),
+                fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], letterSpacing: 1.6, fontWeight: FontWeight.w700)),
         const SizedBox(height: 6),
         Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
           Text(ultimate.toStringAsFixed(3),
               style: TextStyle(
-                  fontFamily: 'Manrope',
+                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                   fontSize: 40,
                   height: 1.0,
                   fontWeight: FontWeight.w800,
@@ -213,13 +213,13 @@ class _Hero extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(bottom: 6),
             child: Text('kN/m²',
-                style: MTypeSheet.unit.copyWith(fontFamily: 'Manrope', fontSize: 12)),
+                style: MTypeSheet.unit.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 12)),
           ),
         ]),
         if (differs) ...[
           const SizedBox(height: 8),
           Text('His file stores ${his!.toStringAsFixed(3)} for the same quantity.',
-              style: MTypeSheet.item.copyWith(fontFamily: 'Manrope', fontSize: 11, color: const Color(0xFF9FB3C8))),
+              style: MTypeSheet.item.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, color: const Color(0xFF9FB3C8))),
         ],
       ]),
     );
@@ -247,7 +247,7 @@ class _Field extends StatelessWidget {
               const SizedBox(height: 3),
               Text('${spec.sheet} ${spec.cell}${changed ? '  ·  changed by you' : ''}',
                   style: MTypeSheet.meta.copyWith(
-                      fontFamily: 'Manrope',
+                      fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                       letterSpacing: 0.8,
                       color: changed ? MColors.blue500 : const Color(0xFF5F7590))),
             ]),
@@ -260,7 +260,7 @@ class _Field extends StatelessWidget {
               onChanged: onChanged,
               textAlign: TextAlign.right,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontSize: 15, color: tone),
+              style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 15, color: tone),
               decoration: InputDecoration(
                 isDense: true,
                 contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
@@ -309,7 +309,7 @@ class _Outcome extends StatelessWidget {
             Expanded(child: Text(label, style: MTypeSheet.item.copyWith(fontFamily: 'Manrope'))),
             const SizedBox(width: 12),
             Text(mine.toStringAsFixed(3),
-                style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontSize: 16)),
+                style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 16)),
             SizedBox(
               width: 44,
               child: Padding(
@@ -321,7 +321,7 @@ class _Outcome extends StatelessWidget {
           const SizedBox(height: 4),
           Text(differs ? 'his file $cell stores ${his!.toStringAsFixed(3)}' : 'his file $cell stores the same',
               style: MTypeSheet.meta.copyWith(
-                  fontFamily: 'Manrope', color: differs ? MColors.review : const Color(0xFF5F7590))),
+                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], color: differs ? MColors.review : const Color(0xFF5F7590))),
         ]),
       ),
     );

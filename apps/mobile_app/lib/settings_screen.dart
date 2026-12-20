@@ -35,7 +35,7 @@ class SettingsScreen extends StatelessWidget {
           Text(t('LANGUAGE AND THEME', 'اللغة والمظهر'),
               style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontFamilyFallback: ['NotoSansArabic'],
                   fontSize: 10,
                   letterSpacing: 2.0,
                   fontWeight: FontWeight.w700,
@@ -70,7 +70,7 @@ class SettingsScreen extends StatelessWidget {
           Text(t('COMPARE AGAINST A WORKBOOK', 'المقارنة مع ملف إكسل'),
               style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontFamilyFallback: ['NotoSansArabic'],
                   fontSize: 10,
                   letterSpacing: 2.0,
                   fontWeight: FontWeight.w700,
@@ -80,7 +80,7 @@ class SettingsScreen extends StatelessWidget {
             'The app designs on its own and needs no file. Opening a workbook here is optional and is for '
             'checking only: his sheet\'s stored values are shown beside the app\'s numbers so a difference can '
             'be seen. Nothing on any design screen reads from it.',
-            style: TextStyle(fontFamily: 'Manrope', fontSize: 11.5, height: 1.45, color: p.textSecondary),
+            style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11.5, height: 1.45, color: p.textSecondary),
           ),
           const SizedBox(height: 14),
           const WorkbookCard(),
@@ -88,7 +88,7 @@ class SettingsScreen extends StatelessWidget {
           Text(t('ABOUT', 'عن التطبيق'),
               style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontFamilyFallback: ['NotoSansArabic'],
                   fontSize: 10,
                   letterSpacing: 2.0,
                   fontWeight: FontWeight.w700,
@@ -103,7 +103,7 @@ class SettingsScreen extends StatelessWidget {
                 child: Text(t('Ownership and authorship', 'حقوق الملكية والتطوير'),
                     style: TextStyle(
                         fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['NotoSansArabic'],
+                        fontFamilyFallback: ['NotoSansArabic'],
                         fontSize: 12.5,
                         color: p.textPrimary)),
               ),
@@ -144,7 +144,7 @@ class _ChoiceRow<T> extends StatelessWidget {
         child: Text(label,
             style: TextStyle(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
+                fontFamilyFallback: ['NotoSansArabic'],
                 fontSize: 12.5,
                 color: Palette.of(Theme.of(context).brightness).textPrimary)),
       ),
@@ -163,7 +163,7 @@ class _ChoiceRow<T> extends StatelessWidget {
           child: Text(text(value),
               style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontFamilyFallback: ['NotoSansArabic'],
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
                   color: Palette.of(Theme.of(context).brightness).textPrimary)),

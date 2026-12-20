@@ -225,7 +225,7 @@ class _BeamScreenState extends State<BeamScreen> {
       return [const Padding(
         padding: EdgeInsets.symmetric(vertical: 40),
         child: Center(child: Text('Reading the workbook...',
-            style: TextStyle(fontFamily: 'Manrope', fontSize: 12, color: Color(0xFF9FB3C8)))),
+            style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 12, color: Color(0xFF9FB3C8)))),
       )];
     }
     switch (_tab) {
@@ -273,7 +273,7 @@ class _BeamScreenState extends State<BeamScreen> {
             'The row holds one moment at midspan and one at each support, and one shear at the support, '
             'with no load run along the span. Nothing here is a computed distribution, and nothing is '
             'interpolated between the stored values.',
-            style: TextStyle(fontFamily: 'Manrope', fontSize: 11.5, height: 1.6, color: Color(0xFFC7D4E4)),
+            style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11.5, height: 1.6, color: Color(0xFFC7D4E4)),
           ),
         ),
         const SizedBox(height: 18),
@@ -414,11 +414,11 @@ class _TopBar extends StatelessWidget {
         Column(crossAxisAlignment: CrossAxisAlignment.start, children: const [
           Text('Beam',
               style: TextStyle(
-                  fontFamily: 'Manrope', fontSize: 17, fontWeight: FontWeight.w700, color: Colors.white)),
+                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 17, fontWeight: FontWeight.w700, color: Colors.white)),
           SizedBox(height: 2),
           Text('BEAMS / ROW 10',
               style: TextStyle(
-                  fontFamily: 'Manrope',
+                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                   fontSize: 8.5,
                   letterSpacing: 1.4,
                   fontWeight: FontWeight.w600,
@@ -434,7 +434,7 @@ class _TopBar extends StatelessWidget {
           ),
           child: Text(word,
               style: TextStyle(
-                  fontFamily: 'Manrope',
+                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                   fontSize: 9.5,
                   letterSpacing: 1.3,
                   fontWeight: FontWeight.w800,
@@ -476,7 +476,7 @@ class _Tabs extends StatelessWidget {
                 child: Text(names[t]!,
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                        fontFamily: 'Manrope',
+                        fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                         fontSize: 9.5,
                         letterSpacing: 1.3,
                         fontWeight: FontWeight.w700,
@@ -498,14 +498,14 @@ class _Sheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(children: [
-      Text(text, style: MTypeSheet.section.copyWith(fontFamily: 'Manrope', color: tone)),
+      Text(text, style: MTypeSheet.section.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], color: tone)),
       const SizedBox(width: 10),
       Expanded(child: Container(height: 1, color: Colors.white.withValues(alpha: 0.10))),
       if (trailing != null) ...[
         const SizedBox(width: 10),
         Text(trailing!,
             style: const TextStyle(
-                fontFamily: 'Manrope',
+                fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                 fontSize: 8.5,
                 letterSpacing: 1.1,
                 fontWeight: FontWeight.w600,
@@ -544,11 +544,11 @@ class _Field extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(label,
                   style: const TextStyle(
-                      fontFamily: 'Manrope', fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFFC7D4E4))),
+                      fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFFC7D4E4))),
               const SizedBox(height: 2),
               Text(cell,
                   style: const TextStyle(
-                      fontFamily: 'Manrope',
+                      fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                       fontSize: 8.5,
                       letterSpacing: 1.0,
                       color: Color(0xFF5F7590))),
@@ -562,12 +562,12 @@ class _Field extends StatelessWidget {
               textAlign: TextAlign.right,
               textDirection: TextDirection.ltr,
               style: const TextStyle(
-                  fontFamily: 'Manrope', fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white),
+                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white),
               decoration: InputDecoration(
                 isDense: true,
                 contentPadding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
                 suffixText: unit,
-                suffixStyle: const TextStyle(fontFamily: 'Manrope', fontSize: 9.5, color: Color(0xFF7E93AA)),
+                suffixStyle: const TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, color: Color(0xFF7E93AA)),
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
                 focusedBorder: const UnderlineInputBorder(
@@ -608,16 +608,16 @@ class _Value extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(label,
                   style: MTypeSheet.item.copyWith(
-                      fontFamily: 'Manrope',
+                      fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                       color: value == null ? const Color(0xFF7E93AA) : const Color(0xFFC7D4E4))),
               const SizedBox(height: 3),
-              Text(cell, style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope', letterSpacing: 1.0)),
+              Text(cell, style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], letterSpacing: 1.0)),
             ]),
           ),
           const SizedBox(width: 12),
           Text(text,
               style: MTypeSheet.value.copyWith(
-                  fontFamily: 'Manrope',
+                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                   color: value == null ? const Color(0xFF7E93AA) : Colors.white)),
           SizedBox(
             width: 44,
@@ -655,7 +655,7 @@ class _StatusCard extends StatelessWidget {
         const SizedBox(height: 8),
         Text(cell,
             style: const TextStyle(
-                fontFamily: 'Manrope', fontSize: 8.5, letterSpacing: 1.0, color: Color(0xFF5F7590))),
+                fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 8.5, letterSpacing: 1.0, color: Color(0xFF5F7590))),
       ]),
     );
   }
@@ -689,7 +689,7 @@ List<Widget> _sentenceClauses(String text, Color tone) {
               ),
           ]),
           style: TextStyle(
-            fontFamily: 'Manrope',
+            fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
             fontSize: clauses[i].contains('FAIL') ? 13.5 : 12.5,
             height: 1.45,
             fontWeight: clauses[i].contains('FAIL') ? FontWeight.w800 : FontWeight.w600,
@@ -719,7 +719,7 @@ class _Notice extends StatelessWidget {
         Expanded(
           child: Text('NOT VERIFIED - DO NOT USE FOR FINAL DESIGN',
               style: TextStyle(
-                  fontFamily: 'Manrope',
+                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                   fontSize: 10,
                   letterSpacing: 0.8,
                   height: 1.4,
@@ -750,7 +750,7 @@ class _ComputedNote extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const Text('THE SAME CELL, CALCULATED',
             style: TextStyle(
-                fontFamily: 'Manrope',
+                fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                 fontSize: 9,
                 letterSpacing: 1.5,
                 fontWeight: FontWeight.w700,
@@ -758,11 +758,11 @@ class _ComputedNote extends StatelessWidget {
         const SizedBox(height: 6),
         Text(computed,
             style: const TextStyle(
-                fontFamily: 'Manrope', fontSize: 12, height: 1.5, color: Colors.white)),
+                fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 12, height: 1.5, color: Colors.white)),
         const SizedBox(height: 6),
         const Text(
             'The file stores the sentence above; the calculation of the same row produces this one. The file\'s saved values may be older than its formulas.',
-            style: TextStyle(fontFamily: 'Manrope', fontSize: 10, height: 1.45, color: Color(0xFF8CA0B8))),
+            style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 10, height: 1.45, color: Color(0xFF8CA0B8))),
       ]),
     );
   }

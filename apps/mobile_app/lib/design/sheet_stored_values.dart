@@ -225,12 +225,12 @@ class _SheetStoredValuesState extends State<SheetStoredValues> {
                   : '${latinOnly(widget.sheet)} row ${_foundRow == 0 ? widget.row : _foundRow}'),
       const SizedBox(height: 6),
       if (_error != null)
-        Text(_error!, style: const TextStyle(fontFamily: 'Manrope', fontSize: 11, color: Color(0xFFFFB4AB)))
+        Text(_error!, style: const TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, color: Color(0xFFFFB4AB)))
       else if (values == null)
         const Padding(
           padding: EdgeInsets.symmetric(vertical: 10),
           child: Text('Reading your file...',
-              style: TextStyle(fontFamily: 'Manrope', fontSize: 11, color: Color(0xFF9FB3C8))),
+              style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, color: Color(0xFF9FB3C8))),
         )
       else
         for (final e in values.entries)
@@ -243,7 +243,7 @@ class _SheetStoredValuesState extends State<SheetStoredValues> {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(widget.labels[e.key] ?? _labels[e.key] ?? widget.labels[e.key.replaceAll(RegExp(r'[0-9]'), '')] ?? e.key,
                         style: const TextStyle(
-                            fontFamily: 'Manrope',
+                            fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                             fontSize: 10,
                             letterSpacing: 1.1,
                             fontWeight: FontWeight.w700,
@@ -262,7 +262,7 @@ class _SheetStoredValuesState extends State<SheetStoredValues> {
                     ],
                     const SizedBox(height: 3),
                     Text(e.key,
-                        style: const TextStyle(fontFamily: 'Manrope', fontSize: 9, color: Color(0xFF5F7590))),
+                        style: const TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9, color: Color(0xFF5F7590))),
                   ]),
                 )
               : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -289,7 +289,7 @@ class _SheetStoredValuesState extends State<SheetStoredValues> {
                     'Where a second value is shown, the file stores the first and the same cell\'s own formula produces the second; '
                     'the file\'s saved values may be older than its formulas.',
             style: TextStyle(
-                fontFamily: 'Manrope', fontSize: 10, height: 1.45, color: Colors.white.withValues(alpha: 0.42)),
+                fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 10, height: 1.45, color: Colors.white.withValues(alpha: 0.42)),
           ),
         ),
     ]);
@@ -308,7 +308,7 @@ class _CalcLine extends StatelessWidget {
     return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
       const Text('SAME CELL, CALCULATED',
           style: TextStyle(
-              fontFamily: 'Manrope',
+              fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
               fontSize: 8,
               letterSpacing: 1.1,
               fontWeight: FontWeight.w700,

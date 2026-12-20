@@ -128,7 +128,7 @@ class StateChip extends StatelessWidget {
       ),
       child: Text(word,
           style: TextStyle(
-              fontFamily: 'Manrope',
+              fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
               fontSize: 9.5,
               letterSpacing: 1.3,
               fontWeight: FontWeight.w800,
@@ -167,7 +167,7 @@ class SheetTabs extends StatelessWidget {
                   duration: const Duration(milliseconds: 160),
                   curve: Curves.easeOut,
                   style: TextStyle(
-                      fontFamily: 'Manrope',
+                      fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                       fontSize: 10,
                       letterSpacing: 1.4,
                       fontWeight: FontWeight.w700,
@@ -207,7 +207,7 @@ class SectionLabel extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.right,
               style: MTypeSheet.meta.copyWith(
-                  fontFamily: 'Manrope',
+                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                   letterSpacing: 1.1,
                   color: ours ? MColors.blue500 : const Color(0xFF5F7590))),
         ),
@@ -246,12 +246,12 @@ class SheetField extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(label,
                   style: const TextStyle(
-                      fontFamily: 'Manrope', fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFFC7D4E4))),
+                      fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFFC7D4E4))),
               if (source != null) ...[
                 const SizedBox(height: 2),
                 Text(source!,
                     style: const TextStyle(
-                        fontFamily: 'Manrope', fontSize: 8.5, letterSpacing: 1.0, color: Color(0xFF5F7590))),
+                        fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 8.5, letterSpacing: 1.0, color: Color(0xFF5F7590))),
               ],
             ]),
           ),
@@ -263,12 +263,12 @@ class SheetField extends StatelessWidget {
               textAlign: TextAlign.right,
               textDirection: TextDirection.ltr,
               style: const TextStyle(
-                  fontFamily: 'Manrope', fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white),
+                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white),
               decoration: InputDecoration(
                 isDense: true,
                 contentPadding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
                 suffixText: unit,
-                suffixStyle: const TextStyle(fontFamily: 'Manrope', fontSize: 9.5, color: Color(0xFF7E93AA)),
+                suffixStyle: const TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, color: Color(0xFF7E93AA)),
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
                 focusedBorder: const UnderlineInputBorder(
@@ -318,14 +318,14 @@ class SheetValue extends StatelessWidget {
             Expanded(
               child: Text(label,
                   style: MTypeSheet.item.copyWith(
-                      fontFamily: 'Manrope',
+                      fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                       color: missing ? const Color(0xFF7E93AA) : const Color(0xFFE4EDF6))),
             ),
             const SizedBox(width: 12),
             Text(missing ? 'not read' : value,
                 textAlign: TextAlign.right,
                 style: MTypeSheet.value.copyWith(
-                    fontFamily: 'Manrope',
+                    fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                     color: missing ? const Color(0xFF7E93AA) : tone)),
             SizedBox(
               width: 44,
@@ -346,7 +346,7 @@ class SheetValue extends StatelessWidget {
                 // no border, just the word in the colour that carries meaning.
                 Text(state!,
                     style: MTypeSheet.meta.copyWith(
-                        fontFamily: 'Manrope',
+                        fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                         letterSpacing: 1.0,
                         fontWeight: FontWeight.w700,
                         color: (stateColor ?? tone).withValues(alpha: 0.95))),
@@ -379,16 +379,16 @@ class SheetFixed extends StatelessWidget {
         Expanded(
           child: Text(label,
               style: const TextStyle(
-                  fontFamily: 'Manrope', fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF9FB3C8))),
+                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF9FB3C8))),
         ),
         Text(value,
             style: const TextStyle(
-                fontFamily: 'Manrope', fontSize: 11.5, fontWeight: FontWeight.w700, color: Color(0xFFC7D4E4))),
+                fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11.5, fontWeight: FontWeight.w700, color: Color(0xFFC7D4E4))),
         if (source != null && source!.isNotEmpty) ...[
           const SizedBox(width: 8),
           Text(source!,
               style: const TextStyle(
-                  fontFamily: 'Manrope', fontSize: 8.5, letterSpacing: 0.8, color: Color(0xFF5F7590))),
+                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 8.5, letterSpacing: 0.8, color: Color(0xFF5F7590))),
         ],
       ]),
     );
@@ -413,7 +413,7 @@ class NoticeStrip extends StatelessWidget {
         Expanded(
           child: Text('NOT VERIFIED - DO NOT USE FOR FINAL DESIGN',
               style: TextStyle(
-                  fontFamily: 'Manrope',
+                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                   fontSize: 10,
                   letterSpacing: 0.8,
                   height: 1.4,

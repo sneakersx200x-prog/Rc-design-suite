@@ -96,7 +96,7 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
         const Text(
           'The app has no combined-footing calculation of its own. Every number on this screen is a value his file stored, '
           'shown with the cell it came from, and nothing here was worked out by the app.',
-          style: TextStyle(fontFamily: 'Manrope', fontSize: 10, height: 1.45, color: Color(0xFF7E93AA)),
+          style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 10, height: 1.45, color: Color(0xFF7E93AA)),
         ),
       ],
     );
@@ -216,7 +216,7 @@ class _VerdictCard extends StatelessWidget {
         ],
         const SizedBox(height: 6),
         const Text('C4 his status, B5 his verdict line, exactly as his sheet writes them',
-            style: TextStyle(fontFamily: 'Manrope', fontSize: 9, color: Color(0xFF5F7590))),
+            style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9, color: Color(0xFF5F7590))),
       ]),
     );
   }

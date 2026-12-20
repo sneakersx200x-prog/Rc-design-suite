@@ -10,6 +10,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
+import '../l10n.dart';
+import 'system/tokens.dart';
 import '../beams_screen.dart';
 import '../new_project_screen.dart';
 import '../ownership.dart';
@@ -64,19 +66,19 @@ class _HomePremiumState extends State<HomePremium> {
   static final List<_Module> _modules = [
     // The tile opens the app's own beam lines, so the tile says what it is. The
     // workbook comparison lives inside a line's screen when a file is open.
-    _Module('Beams', 'Flexure, shear, stirrups', GlyphKind.beam, _Engine.ownEngine,
+    _Module(tr('Beams'), tr('Flexure, shear, stirrups'), GlyphKind.beam, _Engine.ownEngine,
         (_) => const BeamsScreen()),
-    _Module('Slabs', 'Solid, flat, panel tables', GlyphKind.slab, _Engine.ownEngine,
+    _Module(tr('Slabs'), tr('Solid, flat, panel tables'), GlyphKind.slab, _Engine.ownEngine,
         (_) => const SlabScreen()),
-    _Module('Columns', 'Axial and biaxial', GlyphKind.column, _Engine.ownEngine,
+    _Module(tr('Columns'), tr('Axial and biaxial'), GlyphKind.column, _Engine.ownEngine,
         (_) => const _Legacy(ColumnScreen())),
-    _Module('Footings', 'Isolated footings', GlyphKind.footing, _Engine.ownEngine,
+    _Module(tr('Footings'), tr('Isolated footings'), GlyphKind.footing, _Engine.ownEngine,
         (_) => const _Legacy(FootingScreen())),
-    _Module('Pile cap', 'Caps and anchorage', GlyphKind.pileCap, _Engine.ownEngine,
+    _Module(tr('Pile cap'), tr('Caps and anchorage'), GlyphKind.pileCap, _Engine.ownEngine,
         (_) => const _Legacy(PileCapScreen())),
-    _Module('Steel', 'Steel structures', GlyphKind.steel, _Engine.none, null),
-    _Module('Analysis', 'Frames and load cases', GlyphKind.analysis, _Engine.none, null),
-    _Module('Reports', 'PDF and BOQ', GlyphKind.reports, _Engine.none, null),
+    _Module(tr('Steel'), tr('Steel structures'), GlyphKind.steel, _Engine.none, null),
+    _Module(tr('Analysis'), tr('Frames and load cases'), GlyphKind.analysis, _Engine.none, null),
+    _Module(tr('Reports'), tr('PDF and BOQ'), GlyphKind.reports, _Engine.none, null),
   ];
 
   @override
@@ -116,8 +118,8 @@ class _HomePremiumState extends State<HomePremium> {
               Row(children: [
                 Expanded(
                   child: _DesignPage(
-                    title: 'Loads',
-                    subtitle: 'Areal loads, computed',
+                    title: tr('Loads'),
+                    subtitle: tr('Areal loads, computed'),
                     icon: Icons.calculate_outlined,
                     onTap: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(builder: (_) => const LoadsScreen())),
@@ -126,8 +128,8 @@ class _HomePremiumState extends State<HomePremium> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: _DesignPage(
-                    title: 'Slabs',
-                    subtitle: 'Panel by panel',
+                    title: tr('Slabs'),
+                    subtitle: tr('Panel by panel'),
                     icon: Icons.dashboard_customize_outlined,
                     onTap: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(builder: (_) => const SlabScreen())),
@@ -139,8 +141,8 @@ class _HomePremiumState extends State<HomePremium> {
                 const SizedBox(width: 0),
                 Expanded(
                   child: _DesignPage(
-                    title: 'Inputs',
-                    subtitle: 'Cover and fire',
+                    title: tr('Inputs'),
+                    subtitle: tr('Cover and fire'),
                     icon: Icons.tune_outlined,
                     onTap: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(builder: (_) => const InputsScreen())),
@@ -149,8 +151,8 @@ class _HomePremiumState extends State<HomePremium> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: _DesignPage(
-                    title: 'Model',
-                    subtitle: 'Grid, columns, floors',
+                    title: tr('Model'),
+                    subtitle: tr('Grid, columns, floors'),
                     icon: Icons.grid_on_outlined,
                     onTap: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(builder: (_) => const PlanScreen())),
@@ -165,10 +167,10 @@ class _HomePremiumState extends State<HomePremium> {
               const SizedBox(height: 22),
               const OwnershipNotice(compact: true),
               const SizedBox(height: 26),
-              Row(children: const [
-                Text('MODULES',
+              Row(children: [
+                Text(tr('MODULES'),
                     style: TextStyle(
-                        fontFamily: 'Manrope',
+                        fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                         fontSize: 10.5,
                         letterSpacing: 2.4,
                         fontWeight: FontWeight.w700,
@@ -178,7 +180,7 @@ class _HomePremiumState extends State<HomePremium> {
                 SizedBox(width: 10),
                 Text('5 BUILT / 8',
                     style: TextStyle(
-                        fontFamily: 'Manrope',
+                        fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                         fontSize: 10,
                         letterSpacing: 1.4,
                         fontWeight: FontWeight.w600,
@@ -213,7 +215,7 @@ class _Header extends StatelessWidget {
         const SizedBox(width: 9),
         const Text('Monsha',
             style: TextStyle(
-                fontFamily: 'Manrope',
+                fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
                 color: Colors.white,
@@ -221,7 +223,7 @@ class _Header extends StatelessWidget {
         const Spacer(),
         const Text('ECP 203 / 2025',
             style: TextStyle(
-                fontFamily: 'Manrope',
+                fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                 fontSize: 9.5,
                 letterSpacing: 1.2,
                 fontWeight: FontWeight.w600,
@@ -303,19 +305,19 @@ class _ProjectCard extends StatelessWidget {
       child: Row(children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('CURRENT PROJECT',
+            Text(tr('CURRENT PROJECT'),
                 style: TextStyle(
-                    fontFamily: 'Manrope',
+                    fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                     fontSize: 9.5,
                     letterSpacing: 1.8,
                     fontWeight: FontWeight.w700,
                     color: Colors.white.withValues(alpha: 0.42))),
             const SizedBox(height: 8),
-            Text(open ? projectName! : 'No project yet',
+            Text(open ? projectName! : tr('No project yet'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                    fontFamily: 'Manrope',
+                    fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                     fontSize: 26,
                     height: 1.1,
                     letterSpacing: -0.5,
@@ -329,8 +331,8 @@ class _ProjectCard extends StatelessWidget {
               ),
             ]),
             const SizedBox(height: 7),
-            const Text('Computed by the app, in the app',
-                style: TextStyle(fontFamily: 'Manrope', fontSize: 9.5, color: Color(0xFF7E93AA))),
+            Text(tr('Computed by the app, in the app'),
+                style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, color: Color(0xFF7E93AA))),
             if (!open && onCreate != null) ...[
               const SizedBox(height: 10),
               // No project, no numbers, and nothing to open: this is the way in.
@@ -343,9 +345,9 @@ class _ProjectCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(9),
                     border: Border.all(color: MColors.blue500.withValues(alpha: 0.55)),
                   ),
-                  child: const Text('Create a project',
+                  child: Text(tr('Create a project'),
                       style: TextStyle(
-                          fontFamily: 'Manrope',
+                          fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                           fontSize: 11.5,
                           fontWeight: FontWeight.w700,
                           color: Colors.white)),
@@ -383,22 +385,22 @@ class _SettingsRow extends StatelessWidget {
               MaterialPageRoute<void>(builder: (_) => const SettingsScreen())),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-            child: Row(children: const [
-              Icon(Icons.tune, size: 14, color: Color(0xFF8CA0B8)),
-              SizedBox(width: 7),
-              Text('SETTINGS',
+            child: Row(children: [
+              const Icon(Icons.tune, size: 14, color: Color(0xFF8CA0B8)),
+              const SizedBox(width: 7),
+              Text(tr('SETTINGS'),
                   style: TextStyle(
-                      fontFamily: 'Manrope',
+                      fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                       fontSize: 9.5,
                       letterSpacing: 1.6,
                       fontWeight: FontWeight.w700,
                       color: Color(0xFF8CA0B8))),
-              SizedBox(width: 8),
+              const SizedBox(width: 8),
               Expanded(
-                child: Text('units, optional workbook comparison',
+                child: Text(tr('units, optional workbook comparison'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontFamily: 'Manrope', fontSize: 9.5, color: Color(0xFF5E7186))),
+                    style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, color: Color(0xFF5E7186))),
               ),
               Icon(Icons.chevron_right, size: 14, color: Color(0xFF5E7186)),
             ]),
@@ -469,60 +471,67 @@ class _WorkbookCardState extends State<WorkbookCard> {
   Widget build(BuildContext context) {
     final s = _source;
     final ms = WorkbookFiles.lastOpenMs;
+    // Every colour here comes from the theme: in light this card is a light
+    // panel, not white text on white.
+    final p = Palette.of(Theme.of(context).brightness);
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
-        color: Colors.white.withValues(alpha: 0.035),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.09)),
+        color: p.surfaceAlt,
+        border: Border.all(color: p.border),
       ),
       padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Text('WORKBOOK',
               style: TextStyle(
-                  fontFamily: 'Manrope',
+                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                   fontSize: 9.5,
                   letterSpacing: 1.8,
                   fontWeight: FontWeight.w700,
-                  color: Colors.white.withValues(alpha: 0.42))),
+                  color: p.textSecondary)),
           const SizedBox(width: 10),
           const Expanded(child: HairRule()),
           const SizedBox(width: 10),
           Text(s == null ? 'NONE OPEN' : 'YOUR FILE',
-              style: const TextStyle(
-                  fontFamily: 'Manrope',
+              style: TextStyle(
+                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                   fontSize: 9,
                   letterSpacing: 1.2,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF5F7590))),
+                  color: p.textSecondary)),
         ]),
         const SizedBox(height: 10),
         Text(s == null ? 'No workbook open' : s.fileName,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-                fontFamily: 'Manrope', fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white)),
+            style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: ['NotoSansArabic'],
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: p.textPrimary)),
         const SizedBox(height: 4),
         Text(
             s == null
                 ? 'Open your own .xlsx. Nothing is bundled with the app.'
                 : '${s.sizeLabel} - read from your device; every value is the one the file stored'
                     '${ms == null ? '' : ', opened in ${(ms / 1000).toStringAsFixed(1)} s'}',
-            style: const TextStyle(fontFamily: 'Manrope', fontSize: 10.5, height: 1.45, color: Color(0xFF8CA0B8))),
+            style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 10.5, height: 1.45, color: p.textSecondary)),
         if (_error != null) ...[
           const SizedBox(height: 6),
           Text(_error!,
-              style: const TextStyle(fontFamily: 'Manrope', fontSize: 10.5, height: 1.4, color: Color(0xFFFFB4AB))),
+              style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 10.5, height: 1.4, color: p.error)),
         ],
         if (_restoreError != null) ...[
           const SizedBox(height: 6),
           Text(_restoreError!,
-              style: const TextStyle(fontFamily: 'Manrope', fontSize: 10.5, height: 1.4, color: Color(0xFFFFB4AB))),
+              style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 10.5, height: 1.4, color: p.error)),
         ],
         if (_source != null && WorkbookFiles.changedSinceLastRead) ...[
           const SizedBox(height: 6),
-          const Text('This file has changed since the app last read it. Open it again to read the new version.',
-              style: TextStyle(fontFamily: 'Manrope', fontSize: 10.5, height: 1.4, color: Color(0xFFC77700))),
+          Text('This file has changed since the app last read it. Open it again to read the new version.',
+              style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 10.5, height: 1.4, color: p.warning)),
         ],
         const SizedBox(height: 10),
         SizedBox(
@@ -530,17 +539,17 @@ class _WorkbookCardState extends State<WorkbookCard> {
           child: TextButton(
             onPressed: _busy ? null : _open,
             style: TextButton.styleFrom(
-              backgroundColor: Colors.white.withValues(alpha: 0.07),
+              backgroundColor: p.surface,
               padding: const EdgeInsets.symmetric(vertical: 10),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
             ),
             child: Text(_busy ? 'READING THE FILE...' : (s == null ? 'OPEN WORKBOOK' : 'OPEN A DIFFERENT FILE'),
-                style: const TextStyle(
-                    fontFamily: 'Manrope',
+                style: TextStyle(
+                    fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                     fontSize: 10.5,
                     letterSpacing: 1.3,
                     fontWeight: FontWeight.w700,
-                    color: Colors.white)),
+                    color: p.textPrimary)),
           ),
         ),
       ]),
@@ -565,7 +574,7 @@ class _Chip extends StatelessWidget {
       ),
       child: Text(text,
           style: TextStyle(
-              fontFamily: 'Manrope',
+              fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
               fontSize: 9,
               letterSpacing: 0.9,
               fontWeight: FontWeight.w700,
@@ -645,7 +654,7 @@ class _Tile extends StatelessWidget {
           const SizedBox(height: 12),
           Text(module.title,
               style: TextStyle(
-                  fontFamily: 'Manrope',
+                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                   fontSize: 16,
                   height: 1.15,
                   letterSpacing: -0.2,
@@ -655,14 +664,14 @@ class _Tile extends StatelessWidget {
           Text(module.subtitle,
               maxLines: 2,
               style: TextStyle(
-                  fontFamily: 'Manrope',
+                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                   fontSize: 10.5,
                   height: 1.35,
                   color: built ? const Color(0xFF9FB3C8) : const Color(0xFF6F8298))),
           const SizedBox(height: 9),
           Text(module.status,
               style: TextStyle(
-                  fontFamily: 'Manrope',
+                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                   fontSize: 8.5,
                   letterSpacing: 1.3,
                   fontWeight: FontWeight.w700,
@@ -713,7 +722,7 @@ class _Legend extends StatelessWidget {
                 TextSpan(
                     text: '$word  ',
                     style: TextStyle(
-                        fontFamily: 'Manrope',
+                        fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                         fontSize: 8.5,
                         letterSpacing: 1.2,
                         fontWeight: FontWeight.w700,
@@ -721,7 +730,7 @@ class _Legend extends StatelessWidget {
                 TextSpan(
                     text: meaning,
                     style: const TextStyle(
-                        fontFamily: 'Manrope', fontSize: 9.5, height: 1.35, color: Color(0xFF9FB3C8))),
+                        fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, height: 1.35, color: Color(0xFF9FB3C8))),
               ]),
             ),
           ),
@@ -748,7 +757,7 @@ class _NoticeStrip extends StatelessWidget {
           child: Text(
             'NOT VERIFIED - DO NOT USE FOR FINAL DESIGN',
             style: TextStyle(
-                fontFamily: 'Manrope',
+                fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                 fontSize: 10,
                 letterSpacing: 0.8,
                 height: 1.4,
@@ -774,11 +783,11 @@ class _Bar extends StatelessWidget {
         top: false,
         child: SizedBox(
           height: 60,
-          child: Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: const [
-            _BarItem(icon: Icons.home_rounded, label: 'Home', active: true),
-            _BarItem(icon: Icons.folder_outlined, label: 'Projects'),
-            _BarItem(icon: Icons.build_outlined, label: 'Tools'),
-            _BarItem(icon: Icons.settings_outlined, label: 'Settings'),
+          child: Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
+            _BarItem(icon: Icons.home_rounded, label: tr('Home'), active: true),
+            _BarItem(icon: Icons.folder_outlined, label: tr('Projects')),
+            _BarItem(icon: Icons.build_outlined, label: tr('Tools')),
+            _BarItem(icon: Icons.settings_outlined, label: tr('Settings')),
           ]),
         ),
       ),
@@ -800,7 +809,7 @@ class _BarItem extends StatelessWidget {
       const SizedBox(height: 4),
       Text(label,
           style: TextStyle(
-              fontFamily: 'Manrope',
+              fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
               fontSize: 9.5,
               fontWeight: active ? FontWeight.w700 : FontWeight.w500,
               color: color)),
@@ -837,10 +846,10 @@ class _DesignPage extends StatelessWidget {
           const SizedBox(height: 10),
           Text(title,
               style: const TextStyle(
-                  fontFamily: 'Manrope', fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white)),
+                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white)),
           const SizedBox(height: 3),
           Text(subtitle,
-              style: const TextStyle(fontFamily: 'Manrope', fontSize: 9.5, height: 1.35, color: Color(0xFF9FB3C8))),
+              style: const TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, height: 1.35, color: Color(0xFF9FB3C8))),
         ]),
       ),
     );

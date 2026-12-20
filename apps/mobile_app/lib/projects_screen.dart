@@ -13,6 +13,7 @@ import 'design/tokens.dart';
 import 'app_state.dart';
 import 'new_project_screen.dart';
 import 'project_store.dart';
+import 'l10n.dart';
 
 class ProjectsScreen extends StatefulWidget {
   const ProjectsScreen({super.key, this.store, this.initial});
@@ -110,10 +111,10 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
         field: TextField(
           controller: c,
           autofocus: true,
-          style: const TextStyle(fontFamily: 'Manrope', fontSize: 14, color: Colors.white),
+          style: const TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 14, color: Colors.white),
           decoration: InputDecoration(
             labelText: label,
-            labelStyle: const TextStyle(fontFamily: 'Manrope', fontSize: 11, color: Color(0xFF9FB3C8)),
+            labelStyle: const TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, color: Color(0xFF9FB3C8)),
             enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
                 borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.16))),
@@ -149,7 +150,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
   @override
   Widget build(BuildContext context) {
     return SheetScaffold(
-      title: 'Projects',
+      title: tr('Projects'),
       subtitle: 'the inputs you keep, by name',
       stateWord: 'LOCAL',
       stateColor: MColors.blue500,
@@ -161,7 +162,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
         if (_tab == 0)
           TextButton(
             onPressed: _newProject,
-            child: const Text('NEW', style: TextStyle(fontFamily: 'Manrope', fontSize: 11, letterSpacing: 1.2, fontWeight: FontWeight.w700)),
+            child: const Text('NEW', style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, letterSpacing: 1.2, fontWeight: FontWeight.w700)),
           ),
       ],
       children: _tab == 0 ? _projectList() : _whatIsSaved(),
@@ -180,11 +181,11 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
           padding: const EdgeInsets.fromLTRB(18, 20, 18, 20),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const Text('No projects yet',
-                style: TextStyle(fontFamily: 'Manrope', fontSize: 17, fontWeight: FontWeight.w700, color: Colors.white)),
+                style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 17, fontWeight: FontWeight.w700, color: Colors.white)),
             const SizedBox(height: 8),
             const Text(
               'A project keeps the numbers you type for each module. Make one, then every screen you edit is saved into it.',
-              style: TextStyle(fontFamily: 'Manrope', fontSize: 12.5, height: 1.5, color: Colors.white60),
+              style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 12.5, height: 1.5, color: Colors.white60),
             ),
             const SizedBox(height: 16),
             _button('CREATE A PROJECT', _newProject),
@@ -203,21 +204,27 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
               Expanded(
+                // His project names are Arabic: without the Arabic fallback they
+                // render as boxes, which is the whole row gone.
                 child: Text(p.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                        fontFamily: 'Manrope', fontSize: 17, fontWeight: FontWeight.w700, color: Colors.white)),
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: ['NotoSansArabic'],
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white)),
               ),
               if (active != null && active.name == p.name)
                 const StateChip(word: 'OPEN', color: MColors.blue500),
             ]),
             const SizedBox(height: 8),
             Text('inputs: ${_modules(p)}',
-                style: const TextStyle(fontFamily: 'Manrope', fontSize: 11.5, height: 1.4, color: Colors.white54)),
+                style: const TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11.5, height: 1.4, color: Colors.white54)),
             const SizedBox(height: 3),
             Text('last saved ${_when(p.modified)}',
-                style: const TextStyle(fontFamily: 'Manrope', fontSize: 10.5, letterSpacing: 0.4, color: Colors.white38)),
+                style: const TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 10.5, letterSpacing: 0.4, color: Colors.white38)),
             const SizedBox(height: 10),
             // A wrap, not a row: four links do not fit across a phone and the
             // row overflowed at 360 dp.
@@ -263,7 +270,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
           child: const Text(
             'A design changes. If a project kept the numbers that came out of an older run, the screen would show a result the current inputs no longer produce. Keeping only the inputs means what you see is always what the engines say now.',
-            style: TextStyle(fontFamily: 'Manrope', fontSize: 12.5, height: 1.6, color: Colors.white70),
+            style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 12.5, height: 1.6, color: Colors.white70),
           ),
         ),
       ];
@@ -279,7 +286,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
           ),
           child: Text(label,
               style: const TextStyle(
-                  fontFamily: 'Manrope', fontSize: 11.5, letterSpacing: 1.4, fontWeight: FontWeight.w700, color: Colors.white)),
+                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11.5, letterSpacing: 1.4, fontWeight: FontWeight.w700, color: Colors.white)),
         ),
       );
 
@@ -290,7 +297,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
           behavior: HitTestBehavior.opaque,
           child: Text(label,
               style: TextStyle(
-                  fontFamily: 'Manrope',
+                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                   fontSize: 10.5,
                   letterSpacing: 1.2,
                   fontWeight: FontWeight.w700,

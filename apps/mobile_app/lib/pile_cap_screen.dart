@@ -87,7 +87,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
       for (final c in checks) _checkRow(c),
       const SizedBox(height: 12),
       Text('${r.overLimit} over limit, ${r.notComputed} not computed.',
-          style: const TextStyle(fontFamily: 'Manrope', fontSize: 9.5, color: Color(0xFF7E93AA))),
+          style: const TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, color: Color(0xFF7E93AA))),
     ];
   }
 
@@ -108,7 +108,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
           Expanded(
             child: Text(englishOnly(c.name),
                 style: const TextStyle(
-                    fontFamily: 'Manrope', fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFFE4EDF6))),
+                    fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFFE4EDF6))),
           ),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
@@ -118,7 +118,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
             ),
             child: Text(_verdictWord(c.verdict),
                 style: TextStyle(
-                    fontFamily: 'Manrope',
+                    fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                     fontSize: 7.5,
                     letterSpacing: 1.0,
                     fontWeight: FontWeight.w700,
@@ -128,7 +128,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
         const SizedBox(height: 5),
         Text('$demand  /  $capacity  ${c.unit == '-' ? '' : c.unit}',
             style: TextStyle(
-                fontFamily: 'Manrope',
+                fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
                 color: c.verdict == CapVerdict.overLimit ? MColors.fail : Colors.white)),
@@ -136,7 +136,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
           const SizedBox(height: 3),
           Text(englishOnly(c.note!),
               style: const TextStyle(
-                  fontFamily: 'Manrope', fontSize: 8.5, height: 1.35, color: Color(0xFF5F7590))),
+                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 8.5, height: 1.35, color: Color(0xFF5F7590))),
         ],
       ]),
     );

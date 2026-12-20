@@ -97,7 +97,7 @@ class _PlanPainter extends CustomPainter {
       text: TextSpan(
         text: text,
         style: const TextStyle(
-            fontFamily: 'Manrope',
+            fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
             fontSize: 9.5,
             letterSpacing: 0.8,
             fontWeight: FontWeight.w600,

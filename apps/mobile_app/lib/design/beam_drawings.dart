@@ -136,7 +136,7 @@ class _SectionPainter extends CustomPainter {
       text: TextSpan(
         text: text,
         style: const TextStyle(
-          fontFamily: 'Manrope',
+          fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
           fontSize: 9.5,
           letterSpacing: 0.9,
           fontWeight: FontWeight.w600,
@@ -255,7 +255,7 @@ class _MomentPainter extends CustomPainter {
       text: TextSpan(
         text: text,
         style: const TextStyle(
-          fontFamily: 'Manrope',
+          fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
           fontSize: 9.5,
           letterSpacing: 0.7,
           fontWeight: FontWeight.w600,

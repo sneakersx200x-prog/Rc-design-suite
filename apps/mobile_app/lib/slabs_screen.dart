@@ -52,7 +52,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
         Row(children: [
           SizedBox(
               width: 76,
-              child: Text('Thickness', style: MTypeSheet.item.copyWith(fontFamily: 'Manrope', fontSize: 11))),
+              child: Text('Thickness', style: MTypeSheet.item.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11))),
           SizedBox(
             width: 74,
             child: TextField(
@@ -60,7 +60,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
               onChanged: (_) => setState(() {}),
               textAlign: TextAlign.center,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontSize: 14),
+              style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 14),
               decoration: InputDecoration(
                 isDense: true,
                 contentPadding: const EdgeInsets.symmetric(vertical: 8),
@@ -97,7 +97,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
               'All ${panels.length} panels are two-way: every bay is 5.0 by 6.0 m, so L/S is 1.20. The '
               'engine transcribed from his sheet is one-way solid, so none of these is designed here and '
               'none is given a number. The two-way branch is the next piece of this screen.',
-              style: const TextStyle(fontFamily: 'Manrope', fontSize: 11, height: 1.45, color: Color(0xFFE8EFF8)),
+              style: const TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, height: 1.45, color: Color(0xFFE8EFF8)),
             ),
           ),
         SectionLabel('PANELS', trailing: 'tap one for its checks'),
@@ -109,7 +109,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
           'span: that is his workbook\'s own rule and the limit of the engine transcribed from it. A '
           'two-way, ribbed or flat slab panel is named as that type and left undesigned here, with the '
           'reason, rather than given a number from an engine that does not cover it yet.',
-          style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope', height: 1.5),
+          style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], height: 1.5),
         ),
       ],
     );
@@ -141,13 +141,13 @@ class _SlabPanelListState extends State<SlabPanelList> {
           Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
             SizedBox(
                 width: 44,
-                child: Text(p.id, style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontSize: 13))),
+                child: Text(p.id, style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 13))),
             Expanded(
               child: Text('${lx.toStringAsFixed(1)} × ${ly.toStringAsFixed(1)} m  ·  $type',
-                  style: MTypeSheet.item.copyWith(fontFamily: 'Manrope', fontSize: 11)),
+                  style: MTypeSheet.item.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11)),
             ),
             Text(p.areaM2.toStringAsFixed(1),
-                style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontSize: 14)),
+                style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 14)),
             SizedBox(
                 width: 34,
                 child: Text(' m²', style: MTypeSheet.unit.copyWith(fontFamily: 'Manrope'))),
@@ -162,7 +162,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
                 : 'L/S ${ratio.toStringAsFixed(2)}  ·  not designed: this panel is $type and the engine '
                     'transcribed from his sheet covers one-way solid only',
             style: MTypeSheet.meta.copyWith(
-                fontFamily: 'Manrope',
+                fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                 color: r.applicable ? const Color(0xFF7E93AA) : MColors.review),
           ),
           if (open) ...[
@@ -199,10 +199,10 @@ class _SlabPanelListState extends State<SlabPanelList> {
         child: Row(children: [
           SizedBox(
               width: 150,
-              child: Text(k, style: const TextStyle(fontFamily: 'Manrope', fontSize: 11, color: Color(0xFF7E93AA)))),
+              child: Text(k, style: const TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, color: Color(0xFF7E93AA)))),
           Expanded(
               child: Text(v,
-                  style: const TextStyle(fontFamily: 'Manrope', fontSize: 11, color: Color(0xFFE8EFF8)))),
+                  style: const TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, color: Color(0xFFE8EFF8)))),
         ]),
       );
 }

@@ -171,7 +171,7 @@ class _BeamDiagramPainter extends CustomPainter {
       text: TextSpan(
           text: s,
           style: TextStyle(
-              fontFamily: 'Manrope', fontSize: size, color: color, fontWeight: weight)),
+              fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: size, color: color, fontWeight: weight)),
       textDirection: TextDirection.ltr,
       textAlign: align,
     )..layout();

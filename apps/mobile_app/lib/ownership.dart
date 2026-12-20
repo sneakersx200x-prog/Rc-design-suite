@@ -42,7 +42,7 @@ class OwnershipNotice extends StatelessWidget {
             Ownership.copyrightAr,
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: ['NotoSansArabic'],
               fontSize: compact ? 10 : 12.5,
               height: 1.5,
               color: primary,
@@ -53,7 +53,7 @@ class OwnershipNotice extends StatelessWidget {
         Text(
           Ownership.productLine,
           style: TextStyle(
-            fontFamily: 'Manrope',
+            fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
             fontSize: compact ? 9.5 : 11.5,
             letterSpacing: 0.2,
             color: secondary,
@@ -66,7 +66,7 @@ class OwnershipNotice extends StatelessWidget {
             Ownership.developedByAr,
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
+              fontFamilyFallback: ['NotoSansArabic'],
               fontSize: compact ? 10 : 12.5,
               height: 1.5,
               color: primary,
@@ -77,7 +77,7 @@ class OwnershipNotice extends StatelessWidget {
         Text(
           Ownership.developedByEn,
           style: TextStyle(
-            fontFamily: 'Manrope',
+            fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
             fontSize: compact ? 9.5 : 11.5,
             height: 1.45,
             color: secondary,

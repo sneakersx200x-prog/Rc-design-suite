@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import 'tokens.dart';
 
 const _display = TextStyle(
-  fontFamily: 'Manrope',
+  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
   fontSize: 40,
   height: 1.02,
   letterSpacing: -1.4,
@@ -21,7 +21,7 @@ const _display = TextStyle(
 );
 
 const _micro = TextStyle(
-  fontFamily: 'Manrope',
+  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
   fontSize: 11,
   height: 1.2,
   letterSpacing: 2.4,
@@ -209,7 +209,7 @@ class _PrimaryActionState extends State<_PrimaryAction> {
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 Text('Get started',
                     style: TextStyle(
-                        fontFamily: 'Manrope',
+                        fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                         fontSize: 17,
                         fontWeight: FontWeight.w600,
                         color: Colors.white,

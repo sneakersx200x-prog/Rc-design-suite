@@ -40,11 +40,11 @@ class SheetDialog extends StatelessWidget {
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(title,
               style: const TextStyle(
-                  fontFamily: 'Manrope', fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white)),
+                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white)),
           const SizedBox(height: 10),
           Text(body,
               style: const TextStyle(
-                  fontFamily: 'Manrope', fontSize: 12.5, height: 1.55, color: Color(0xFFC7D4E4))),
+                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 12.5, height: 1.55, color: Color(0xFFC7D4E4))),
           if (field != null) ...[const SizedBox(height: 16), field!],
           const SizedBox(height: 18),
           Row(mainAxisAlignment: MainAxisAlignment.end, children: [
@@ -52,7 +52,7 @@ class SheetDialog extends StatelessWidget {
               onPressed: () => Navigator.pop(context),
               child: Text(cancelLabel,
                   style: const TextStyle(
-                      fontFamily: 'Manrope',
+                      fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                       fontSize: 10.5,
                       letterSpacing: 1.2,
                       fontWeight: FontWeight.w700,
@@ -68,7 +68,7 @@ class SheetDialog extends StatelessWidget {
               ),
               child: Text(confirmLabel,
                   style: TextStyle(
-                      fontFamily: 'Manrope',
+                      fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                       fontSize: 10.5,
                       letterSpacing: 1.2,
                       fontWeight: FontWeight.w700,

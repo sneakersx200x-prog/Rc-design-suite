@@ -66,7 +66,7 @@ class _SplashVectorState extends State<SplashVector> with SingleTickerProviderSt
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               const Text('MONSHA',
                   style: TextStyle(
-                      fontFamily: 'Manrope',
+                      fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                       fontSize: 11,
                       letterSpacing: 2.4,
                       fontWeight: FontWeight.w600,
@@ -172,7 +172,7 @@ class _Lockup extends StatelessWidget {
                     child: Text('Monsha',
                         maxLines: 1,
                         style: TextStyle(
-                            fontFamily: 'Manrope',
+                            fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                             fontSize: 44,
                             height: 1.0,
                             letterSpacing: -1.5,
@@ -239,7 +239,7 @@ class _ActionState extends State<_Action> {
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 Text('Get started',
                     style: TextStyle(
-                        fontFamily: 'Manrope',
+                        fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                         fontSize: 17,
                         fontWeight: FontWeight.w600,
                         color: Colors.white)),

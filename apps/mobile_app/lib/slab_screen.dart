@@ -131,7 +131,7 @@ class _SlabScreenState extends State<SlabScreen> {
       ),
       const SizedBox(height: 6),
       const Text('Spacing is not calculated on this screen, so the drawing shows the bars without one.',
-          style: TextStyle(fontFamily: 'Manrope', fontSize: 9.5, height: 1.4, color: Color(0xFF7E93AA))),
+          style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, height: 1.4, color: Color(0xFF7E93AA))),
       const SizedBox(height: 18),
       const SectionLabel('INPUTS', trailing: 'written to the sheet\'s cells on run'),
       const SizedBox(height: 10),
@@ -155,7 +155,7 @@ class _SlabScreenState extends State<SlabScreen> {
       SheetFixed(label: 'Aggregate', value: '2', source: 'Inputs!E1877'),
       const SizedBox(height: 8),
       const Text('These three drive the cover table and are carried from the workbook as they stand, not chosen on this screen.',
-          style: TextStyle(fontFamily: 'Manrope', fontSize: 9.5, height: 1.4, color: Color(0xFF7E93AA))),
+          style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, height: 1.4, color: Color(0xFF7E93AA))),
     ];
   }
 
@@ -213,7 +213,7 @@ class _SlabScreenState extends State<SlabScreen> {
           ),
           child: const Text('Panel table',
               style: TextStyle(
-                  fontFamily: 'Manrope', fontSize: 12, letterSpacing: 1.4, fontWeight: FontWeight.w700)),
+                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 12, letterSpacing: 1.4, fontWeight: FontWeight.w700)),
         ),
       ),
     ];

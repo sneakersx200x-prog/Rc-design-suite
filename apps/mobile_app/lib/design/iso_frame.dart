@@ -251,7 +251,7 @@ class IsoFramePainter extends CustomPainter {
       text: TextSpan(
         text: text,
         style: TextStyle(
-          fontFamily: 'Manrope',
+          fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
           fontSize: size,
           letterSpacing: size >= 10 ? 1.1 : 0.9,
           fontWeight: FontWeight.w600,
