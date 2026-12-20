@@ -1,0 +1,156 @@
+// The areal load chain, rebuilt in the app from the inputs his workbook takes,
+// so the app can compute it rather than only read it.
+//
+// Every step below is the step his Loads sheet takes, and the cell it lands in
+// is named beside it. The engine is not the evaluator: it does not read his
+// formulas, it does the arithmetic itself and then the test compares the two.
+
+import 'eval/graph.dart';
+import 'eval/value.dart';
+
+/// The inputs his file takes for the areal loads, each with the cell it lives in.
+class LoadsInputs {
+  const LoadsInputs({
+    required this.gConc,
+    required this.tSlab,
+    required this.finishes,
+    required this.plaster,
+    required this.partitions,
+    required this.extra,
+    required this.roofFinishes,
+    required this.live,
+    required this.roofLive,
+    required this.gammaD,
+    required this.gammaL,
+  });
+
+  final double gConc; // kN/m3  Inputs!C30
+  final double tSlab; // mm     Slabs!I11
+  final double finishes; // kN/m2  Loads!C23
+  final double plaster; // kN/m2  Loads!C24
+  final double partitions; // kN/m2  Inputs!C76
+  final double extra; // kN/m2  Inputs!C77
+  final double roofFinishes; // kN/m2  Inputs!C78
+  final double live; // kN/m2  Inputs!C135
+  final double roofLive; // kN/m2  Inputs!C79
+  final double gammaD; // -      Tables!C9
+  final double gammaL; // -      Tables!C10
+
+  static const Map<String, String> cells = {
+    'gConc': 'C30', 'tSlab': 'I11', 'finishes': 'C23', 'plaster': 'C24',
+    'partitions': 'C76', 'extra': 'C77', 'roofFinishes': 'C78',
+    'live': 'C135', 'roofLive': 'C79', 'gammaD': 'C9', 'gammaL': 'C10',
+  };
+}
+
+/// What the chain produces, each value with the cell his sheet stores it in.
+class LoadsResult {
+  const LoadsResult({
+    required this.selfWeight,
+    required this.superDead,
+    required this.deadFloor,
+    required this.deadRoof,
+    required this.liveFloor,
+    required this.liveRoof,
+    required this.ultimateFloor,
+    required this.ultimateRoof,
+    required this.ultimate,
+    required this.service,
+  });
+
+  final double selfWeight; // C27
+  final double superDead; // C25
+  final double deadFloor; // C28
+  final double deadRoof; // C29
+  final double liveFloor; // C30
+  final double liveRoof; // C31
+  final double ultimateFloor; // C32
+  final double ultimateRoof; // C33
+  final double ultimate; // C34  MAX(wu_f, wu_r)
+  final double service; // C35  wD_f + wL_f
+
+  static const Map<String, String> cells = {
+    'selfWeight': 'C27', 'superDead': 'C25', 'deadFloor': 'C28', 'deadRoof': 'C29',
+    'liveFloor': 'C30', 'liveRoof': 'C31', 'ultimateFloor': 'C32',
+    'ultimateRoof': 'C33', 'ultimate': 'C34', 'service': 'C35',
+  };
+
+  Map<String, double> get byName => {
+        'selfWeight': selfWeight,
+        'superDead': superDead,
+        'deadFloor': deadFloor,
+        'deadRoof': deadRoof,
+        'liveFloor': liveFloor,
+        'liveRoof': liveRoof,
+        'ultimateFloor': ultimateFloor,
+        'ultimateRoof': ultimateRoof,
+        'ultimate': ultimate,
+        'service': service,
+      };
+}
+
+/// The chain, in the order his sheet runs it.
+LoadsResult computeLoads(LoadsInputs i) {
+  final selfWeight = i.gConc * i.tSlab / 1000;
+  final superDead = i.finishes + i.plaster + i.partitions + i.extra;
+  final deadFloor = selfWeight + superDead;
+  final deadRoof = selfWeight + i.roofFinishes + i.plaster + i.extra;
+  final liveFloor = i.live;
+  final liveRoof = i.roofLive;
+  final ultimateFloor = i.gammaD * deadFloor + i.gammaL * liveFloor;
+  final ultimateRoof = i.gammaD * deadRoof + i.gammaL * liveRoof;
+  return LoadsResult(
+    selfWeight: selfWeight,
+    superDead: superDead,
+    deadFloor: deadFloor,
+    deadRoof: deadRoof,
+    liveFloor: liveFloor,
+    liveRoof: liveRoof,
+    ultimateFloor: ultimateFloor,
+    ultimateRoof: ultimateRoof,
+    ultimate: ultimateFloor > ultimateRoof ? ultimateFloor : ultimateRoof,
+    service: deadFloor + liveFloor,
+  );
+}
+
+double? _num(Workbook wb, String sheet, String ref) {
+  final v = wb.sheet(sheet)[ref]?.cached;
+  return v != null && v.k == VK.num ? v.n : null;
+}
+
+/// The inputs as the workbook holds them. A missing cell leaves the value null
+/// rather than guessing, and the caller says which one is missing.
+LoadsInputs? workbookLoads(Workbook wb) {
+  const inputs = 'المدخلات Inputs';
+  const loads = 'الأحمال Loads';
+  const slabs = 'البلاطات Slabs';
+  const tables = 'جداول Tables';
+  final gConc = _num(wb, inputs, 'C30');
+  final tSlab = _num(wb, slabs, 'I11');
+  final finishes = _num(wb, loads, 'C23');
+  final plaster = _num(wb, loads, 'C24');
+  final partitions = _num(wb, inputs, 'C76');
+  final extra = _num(wb, inputs, 'C77');
+  final roofFinishes = _num(wb, inputs, 'C78');
+  final live = _num(wb, inputs, 'C135');
+  final roofLive = _num(wb, inputs, 'C79');
+  final gammaD = _num(wb, tables, 'C9');
+  final gammaL = _num(wb, tables, 'C10');
+  if ([gConc, tSlab, finishes, plaster, partitions, extra, roofFinishes, live, roofLive, gammaD, gammaL]
+      .any((v) => v == null)) {
+    return null;
+  }
+  return LoadsInputs(
+    gConc: gConc!,
+    tSlab: tSlab!,
+    finishes: finishes!,
+    plaster: plaster!,
+    partitions: partitions!,
+    extra: extra!,
+    roofFinishes: roofFinishes!,
+    live: live!,
+    roofLive: roofLive!,
+    gammaD: gammaD!,
+    gammaL: gammaL!,
+  );
+}

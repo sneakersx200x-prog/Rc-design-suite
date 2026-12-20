@@ -22,6 +22,7 @@ import 'package:monsha/design/home_premium.dart';
 import 'package:monsha/eval/workbook_service.dart';
 import 'package:monsha/eval/workbook_source.dart';
 import 'package:monsha/footing_screen.dart';
+import 'package:monsha/loads_screen.dart';
 import 'package:monsha/pile_cap_screen.dart';
 import 'package:monsha/slab_screen.dart';
 
@@ -185,6 +186,40 @@ void main() {
     await tester.pump(const Duration(milliseconds: 80));
     await expectLater(find.byType(CombinedFootingScreen),
         matchesGoldenFile('goldens/combined_footing_file.png'));
+  });
+
+  testWidgets('loads, read and editable, from his workbook file', (tester) async {
+    tester.view.physicalSize = const Size(1080, 3600);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    final source = await tester.runAsync(() => WorkbookFiles.open('/downloads/build334-de7afeb5.xlsx'));
+    expect(source, isNotNull);
+    await tester.pumpWidget(const MaterialApp(home: LoadsScreen()));
+    await tester.pump();
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 700)));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    await expectLater(find.byType(LoadsScreen),
+        matchesGoldenFile('goldens/loads_file.png'));
+  });
+
+  testWidgets('loads after an edit: his value and ours side by side', (tester) async {
+    tester.view.physicalSize = const Size(1080, 3600);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    final source = await tester.runAsync(() => WorkbookFiles.open('/downloads/build334-de7afeb5.xlsx'));
+    expect(source, isNotNull);
+    await tester.pumpWidget(const MaterialApp(home: LoadsScreen()));
+    await tester.pump();
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 700)));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    // Change the live load from 2.00 to 3.00, the way he would.
+    final field = find.byType(TextField).at(7);
+    await tester.enterText(field, '3');
+    await tester.pump(const Duration(milliseconds: 60));
+    await expectLater(find.byType(LoadsScreen),
+        matchesGoldenFile('goldens/loads_edited.png'));
   });
 
   testWidgets('footing detail read from his workbook file', (tester) async {
