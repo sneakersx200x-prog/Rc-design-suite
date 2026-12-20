@@ -16,7 +16,8 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from graph_compile import Workbook, Evaluator, Err, close, coerce, col_row  # noqa: E402
+from graph_compile import (Workbook, Evaluator, Err, close, coerce,  # noqa: E402
+                           col_row, run_with_big_stack)
 
 SHEETS = [
     'كاب خوازيق Pile Cap',
@@ -26,6 +27,38 @@ SHEETS = [
     'الكمرات Beams',
 ]
 DRIFT_PATH = os.path.join(HERE, 'gate', 'known-cache-drift.json')
+
+
+class ArtifactWorkbook:
+    """The same interface as Workbook, built from the two committed artifacts,
+    so CI can run the gate with no workbook in the repository."""
+
+    def __init__(self, graph_path, expected_path):
+        import gzip
+        with gzip.open(graph_path, 'rt', encoding='utf-8') as fh:
+            graph = json.load(fh)
+        with gzip.open(expected_path, 'rt', encoding='utf-8') as fh:
+            expected = json.load(fh)
+        if graph['source']['sha256'] != expected['source']['sha256']:
+            raise SystemExit(
+                'artifact stamps disagree: graph is %s (%s) and expected is %s (%s)'
+                % (graph['source']['build'], graph['source']['sha256'][:12],
+                   expected['source']['build'], expected['source']['sha256'][:12]))
+        self.source = graph['source']
+        self.names = graph.get('names', {})
+        self.parts = list(graph['sheets'].keys())
+        self._cells = {}
+        for sheet in set(graph['sheets']) | set(expected['sheets']):
+            formulas = graph['sheets'].get(sheet, {})
+            values = expected['sheets'].get(sheet, {})
+            cells = {ref: {'f': None, 'v': v} for ref, v in values.items()}
+            for ref, f in formulas.items():
+                cells.setdefault(ref, {'f': None, 'v': None})
+                cells[ref]['f'] = f
+            self._cells[sheet] = cells
+
+    def sheet(self, name):
+        return self._cells[name]
 
 
 def load_drift():
@@ -83,7 +116,12 @@ def main(argv):
     if '--sheet' in argv:
         only = argv[argv.index('--sheet') + 1]
     drift = load_drift()
-    wb = Workbook(path)
+    if '--graph' in argv and '--expected' in argv:
+        wb = ArtifactWorkbook(argv[argv.index('--graph') + 1],
+                              argv[argv.index('--expected') + 1])
+        print(f'source: {wb.source["build"]} sha {wb.source["sha256"][:12]}')
+    else:
+        wb = Workbook(path)
     sheets = [only] if only else SHEETS
     failed = False
     for sheet in sheets:
@@ -108,4 +146,4 @@ def main(argv):
 
 
 if __name__ == '__main__':
-    sys.exit(main(sys.argv))
+    sys.exit(run_with_big_stack(main, sys.argv))

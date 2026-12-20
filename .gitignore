@@ -3,3 +3,4 @@
 build/
 *.iml
 .idea/
+tools/graph/*.graph.json.gz

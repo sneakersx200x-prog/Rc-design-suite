@@ -17,6 +17,7 @@ so it can be a CI gate.
 import io
 import json
 import math
+import os
 import re
 import sys
 import zipfile
@@ -282,6 +283,10 @@ class Evaluator:
         self.sheet = sheet
         self.memo = {}
         self.visiting = set()
+        # Excel resolves a range used where one value is expected by taking the
+        # cell in the formula's own row or column (implicit intersection), but
+        # inside SUMPRODUCT the same range stays an array.
+        self.array_ctx = 0
 
     def cell(self, sheet, ref):
         key = (sheet or self.sheet, ref)
@@ -309,6 +314,44 @@ class Evaluator:
         self.visiting.discard(key)
         self.memo[key] = val
         return val
+
+    def map1(self, v, f):
+        """Element-wise for a one-argument function, so ABS over an array
+        literal inside SUMPRODUCT behaves the way Excel does."""
+        if isinstance(v, tuple) and v[0] == 'arr':
+            return ('arr', [[f(x) for x in row] for row in v[1]])
+        if isinstance(v, tuple) and v[0] == 'range' and self.array_ctx:
+            vals = self.range_values(v[1], v[2], v[3])
+            return ('arr', [[f(x) for x in vals]])
+        return f(v)
+
+    def intersect(self, v):
+        """Implicit intersection: a range in a one-value context becomes the
+        cell in this formula's own row or column, as Excel does."""
+        if not (isinstance(v, tuple) and v[0] in ('range', 'arr')):
+            return v
+        cur = getattr(self, 'cur', None)
+        if v[0] == 'arr':
+            rows_ = v[1]
+            if len(rows_) == 1 and len(rows_[0]) == 1:
+                return rows_[0][0]
+            raise Err('array where one value is expected')
+        _, a, b = v
+        c1, r1 = col_row(a)
+        c2, r2 = col_row(b)
+        lo_c, hi_c = min(c1, c2), max(c1, c2)
+        lo_r, hi_r = min(r1, r2), max(r1, r2)
+        if lo_c == hi_c and lo_r == hi_r:
+            return self.cell(v[1], f'{col_name(lo_c)}{lo_r}')
+        if cur is None:
+            raise Err('range where one value is expected')
+        _, cur_ref = cur
+        cur_c, cur_r = col_row(cur_ref)
+        if lo_r == hi_r and lo_c <= cur_c <= hi_c:
+            return self.cell(v[1], f'{col_name(cur_c)}{lo_r}')
+        if lo_c == hi_c and lo_r <= cur_r <= hi_r:
+            return self.cell(v[1], f'{col_name(lo_c)}{cur_r}')
+        raise Err('range where one value is expected')
 
     def range_values(self, sheet, a, b):
         c1, r1 = col_row(a)
@@ -347,7 +390,12 @@ class Evaluator:
                     self.wb.names_lc = lower
                 target = lower.get(name.lower())
             if target:
-                s, a, b = split_ref(target)
+                try:
+                    s, a, b = split_ref(target)
+                except Err:
+                    # A defined name may hold a formula (ke, ld_tens, ke_t). Those
+                    # are evaluated like any other expression.
+                    return self.eval(parse_formula(target.lstrip('=')), sheet)
                 if b:
                     return ('range', s or sheet, a, b)
                 return self.cell(s or sheet, a)
@@ -356,6 +404,9 @@ class Evaluator:
             op = node[1]
             l = self.eval(node[2], sheet)
             r = self.eval(node[3], sheet)
+            if self.array_ctx == 0:
+                l = self.intersect(l)
+                r = self.intersect(r)
             if isinstance(l, tuple) and l[0] == 'range':
                 l = ('arr', [self.range_values(l[1], l[2], l[3])])
             if isinstance(r, tuple) and r[0] == 'range':
@@ -376,6 +427,12 @@ class Evaluator:
         if kind == 'array':
             return ('arr', [[self.eval(x, sheet) for x in row] for row in node[1]])
         if kind == 'call':
+            if node[1] in ('SUMPRODUCT', 'SUMIF', 'SUMIFS', 'COUNTIFS'):
+                self.array_ctx += 1
+                try:
+                    return self.call(node[1], node[2], sheet)
+                finally:
+                    self.array_ctx -= 1
             return self.call(node[1], node[2], sheet)
         raise Err(f'bad node {kind}')
 
@@ -446,17 +503,19 @@ class Evaluator:
             m = len(vs) // 2
             return vs[m] if len(vs) % 2 else (vs[m - 1] + vs[m]) / 2
         if fn == 'ABS':
-            return abs(num(val(0)))
+            return self.map1(val(0), lambda x: abs(num(x)))
         if fn == 'SQRT':
-            v = num(val(0))
-            if v < 0:
-                raise Err('sqrt')
-            return math.sqrt(v)
+            def _sqrt(x):
+                v = num(x)
+                if v < 0:
+                    raise Err('sqrt')
+                return math.sqrt(v)
+            return self.map1(val(0), _sqrt)
         if fn == 'PI':
             return math.pi
         if fn == 'ROUND':
             d = int(num(val(1))) if len(arg_nodes) > 1 else 0
-            return round(num(val(0)), d)
+            return self.map1(val(0), lambda x: round(num(x), d))
         if fn == 'ROUNDUP':
             d = int(num(val(1))) if len(arg_nodes) > 1 else 0
             f = 10 ** d
@@ -467,14 +526,14 @@ class Evaluator:
             f = 10 ** d
             return math.floor(num(val(0)) * f + 1e-9) / f
         if fn == 'INT':
-            return math.floor(num(val(0)))
+            return self.map1(val(0), lambda x: math.floor(num(x)))
         if fn == 'MOD':
             a, b = num(val(0)), num(val(1))
             return a - b * math.floor(a / b)
         if fn == 'SIN':
-            return math.sin(num(val(0)))
+            return self.map1(val(0), lambda x: math.sin(num(x)))
         if fn == 'COS':
-            return math.cos(num(val(0)))
+            return self.map1(val(0), lambda x: math.cos(num(x)))
         if fn == 'ATAN2':
             return math.atan2(num(val(0)), num(val(1)))
         if fn == 'ISNUMBER':
@@ -527,9 +586,15 @@ class Evaluator:
             cols = max(c1, c2) - min(c1, c2) + 1
             ri = int(num(val(1))) if len(arg_nodes) > 1 else 1
             ci = int(num(val(2))) if len(arg_nodes) > 2 else 1
-            if cols == 1 and len(arg_nodes) == 2:
+            if len(arg_nodes) == 2 and cols == 1:
                 ci, ri = 1, ri
+            elif len(arg_nodes) == 2 and rows == 1:
+                # A one-row range is indexed along its columns, the way Excel
+                # reads INDEX(B6:G6, 3).
+                ci, ri = ri, 1
             if not (1 <= ri <= rows and 1 <= ci <= cols):
+                if os.environ.get('GC_DEBUG_INDEX'):
+                    print(f'INDEX out of range: range={s}!{a}:{b} rows={rows} cols={cols} ri={ri} ci={ci} cur={getattr(self, "cur", None)}')
                 raise Err('index out of range')
             return self.cell(s, f'{col_name(min(c1,c2)+ci-1)}{min(r1,r2)+ri-1}')
         if fn == 'MATCH':
@@ -782,5 +847,25 @@ def main(argv):
     return 0 if match == total else 1
 
 
+def run_with_big_stack(fn, argv):
+    """Formula chains here run thousands of cells deep, so the work runs on a
+    thread with a large stack rather than the default one."""
+    import threading
+    sys.setrecursionlimit(60000)
+    threading.stack_size(128 * 1024 * 1024)
+    box = {}
+    def go():
+        try:
+            box['rc'] = fn(argv)
+        except BaseException as e:  # noqa: BLE001 - reported, not swallowed
+            box['err'] = e
+    t = threading.Thread(target=go)
+    t.start()
+    t.join()
+    if 'err' in box:
+        raise box['err']
+    return box['rc']
+
+
 if __name__ == '__main__':
-    sys.exit(main(sys.argv))
+    sys.exit(run_with_big_stack(main, sys.argv))
