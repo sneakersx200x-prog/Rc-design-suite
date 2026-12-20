@@ -169,8 +169,8 @@ class SlabDrawing extends StatelessWidget {
           trf(
               'Cut lengths: a bottom bar is the span plus 0.75 Ld at each end, hooked (his Bars!I46); '
               'a top bar is span/4 plus 0.15 m past the support axis (his Bars!I42). Ld is his ladder, '
-              'Bars!L39 and L40: 50 d at fcu 30, 1.3 on a top bar. A top mark is two strips, one at each '
-              'support. Total {0} kg over {1} m² is {2} kg/m².',
+              'Bars!L39 and L40: 50 d at fcu 30, 1.3 on a top bar. The plan prints the total of each '
+              'top mark, which is two strips, one at each support. Total {0} kg over {1} m² is {2} kg/m².',
               [
                 sym(total.kg.toStringAsFixed(1)),
                 sym(total.areaM2.toStringAsFixed(1)),
@@ -326,7 +326,10 @@ class SlabPlanPainter extends CustomPainter {
     // The count of each mark, so the density is stated and not guessed at.
     text(sym('${count(longSpan, bottomShort.spacingMm)} × B1  ·  ${count(shortSpan, bottomLong.spacingMm)} × B3'),
         Offset(left + pw / 2, topY + ph + 24), color: bar, size: 8);
-    text(sym('${count(longSpan, topShort.spacingMm)} × B2  ·  ${count(shortSpan, topLong.spacingMm)} × B4'),
+    // The total of each top mark, not the per-strip count: the schedule prints
+    // one number per mark, and two numbers for the same mark on one screen read
+    // as a contradiction however carefully the note explains them.
+    text(sym('${count(longSpan, topShort.spacingMm) * 2} × B2  ·  ${count(shortSpan, topLong.spacingMm) * 2} × B4'),
         Offset(left + pw / 2, topY - 38), color: top, size: 8);
 
     // Calls sit outside the panel so they never lie on the bars they name.

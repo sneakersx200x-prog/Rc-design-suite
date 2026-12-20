@@ -78,8 +78,8 @@ class _SlabScreenState extends State<SlabScreen> {
   String get _word {
     final r = _inputs.results;
     if (r.any((e) => e.state == Verification.invalid)) return 'INVALID';
-    if (r.any((e) => e.state == Verification.review)) return 'REVIEW';
-    return 'NUMERIC';
+    if (r.any((e) => e.state == Verification.review)) return tr('REVIEW');
+    return tr('NUMERIC');
   }
 
   Color get _wordColor {
@@ -93,14 +93,14 @@ class _SlabScreenState extends State<SlabScreen> {
   Widget build(BuildContext context) {
     return SheetScaffold(
       title: tr('Slabs'),
-      subtitle: 'PANELS, THEN THE ONE-WAY DESIGN',
+      subtitle: tr('PANELS, THEN THE ONE-WAY DESIGN'),
       stateWord: _word,
       stateColor: _wordColor,
       // One screen for the slabs. The first tab is every bay in the model, with
       // the one thickness the floor is built to; the three after it are the
       // solid-slab design for the panel being designed. There used to be two
       // screens here, and two ways to reach a slab number.
-      tabs: const ['PANELS', 'GEOMETRY', 'MATERIALS', 'RESULTS'],
+      tabs: [tr('PANELS'), tr('GEOMETRY'), tr('MATERIALS'), tr('RESULTS')],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
       children: [
@@ -117,7 +117,7 @@ class _SlabScreenState extends State<SlabScreen> {
   List<Widget> _geometry() {
     final i = _inputs;
     return [
-      const SectionLabel('SECTION', trailing: 'Slabs!I17'),
+      SectionLabel(tr('SECTION'), trailing: 'Slabs!I17'),
       const SizedBox(height: 10),
       Container(
         height: 190,
@@ -134,7 +134,7 @@ class _SlabScreenState extends State<SlabScreen> {
       Text('Spacing is not calculated on this screen, so the drawing shows the bars without one.',
           style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, height: 1.4, color: Sheet.p.muted)),
       const SizedBox(height: 18),
-      const SectionLabel('INPUTS', trailing: 'written to the sheet\'s cells on run'),
+      SectionLabel(tr('INPUTS'), trailing: tr('written to the sheet\'s cells on run')),
       const SizedBox(height: 10),
       SheetField(label: tr('Thickness  t'), unit: 'mm', controller: _t, onChanged: (v) => _touch('thickness', v)),
       SheetField(label: tr('Clear cover'), unit: 'mm', controller: _cover, onChanged: (v) => _touch('cover', v)),
@@ -144,12 +144,12 @@ class _SlabScreenState extends State<SlabScreen> {
 
   List<Widget> _materials() {
     return [
-      SectionLabel(tr('MATERIALS'), trailing: 'saved with the project'),
+      SectionLabel(tr('MATERIALS'), trailing: tr('saved with the project')),
       const SizedBox(height: 10),
       SheetField(label: tr('Concrete  fcu'), unit: 'MPa', controller: _fcu, onChanged: (v) => _touch('fcu', v)),
       SheetField(label: tr('Steel  fy'), unit: 'MPa', controller: _fy, onChanged: (v) => _touch('fy', v)),
       const SizedBox(height: 18),
-      const SectionLabel('FIXED BY THE SHEET', trailing: 'not an input here'),
+      SectionLabel(tr('FIXED BY THE SHEET'), trailing: tr('not an input here')),
       const SizedBox(height: 12),
       SheetFixed(label: 'Fire period', value: '2 h', source: 'Inputs!C1877'),
       SheetFixed(label: 'Slab type', value: '1', source: 'Inputs!D1877'),
@@ -183,7 +183,7 @@ class _SlabScreenState extends State<SlabScreen> {
         },
       ),
       const SizedBox(height: 18),
-      SectionLabel(tr('RESULTS'), trailing: 'each with its own cell'),
+      SectionLabel(tr('RESULTS'), trailing: tr('each with its own cell')),
       const SizedBox(height: 6),
       for (final r in results)
         SheetValue(

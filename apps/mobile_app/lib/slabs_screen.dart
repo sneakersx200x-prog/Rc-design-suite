@@ -7,6 +7,7 @@ import 'design/tokens.dart';
 import 'loads_engine.dart';
 import 'slab_drawing.dart';
 import 'slab_engine.dart';
+import 'slab_schedule.dart';
 import 'slab_two_way.dart';
 
 // The panel list of the slabs screen: every bay in the model, one thickness for
@@ -189,8 +190,8 @@ class _SlabPanelListState extends State<SlabPanelList> {
                       'L/S ${ratio.toStringAsFixed(2)}',
                       't ${tw.thickness.toStringAsFixed(0)} vs ${tw.thicknessRequired.toStringAsFixed(0)} mm',
                       'M+ ${tw.mPosShort.toStringAsFixed(1)} / ${tw.mPosLong.toStringAsFixed(1)}',
-                      'As ${tw.asPosShort.toStringAsFixed(0)} / ${tw.asPosLong.toStringAsFixed(0)} mm²/m',
-                      tw.thicknessOk && tw.flexureOk && tw.shearOk ? 'OK' : 'REVIEW',
+                      'As ${tw.asPosShort.toStringAsFixed(0)} / ${tw.asPosLong.toStringAsFixed(0)} mm²/m'
+                          '  ${tw.thicknessOk && tw.flexureOk && tw.shearOk ? tr('OK') : tr('REVIEW')}',
                     ]
                   : r.applicable
                       ? <String>[
@@ -198,8 +199,8 @@ class _SlabPanelListState extends State<SlabPanelList> {
                           'd ${(thickness - 25 - 6).toStringAsFixed(0)} mm',
                           'M+ ${r.mPos.toStringAsFixed(1)} kN.m',
                           'As ${r.asPos.toStringAsFixed(0)} mm²/m',
-                          'shear ${r.q.toStringAsFixed(2)} vs ${r.qcu.toStringAsFixed(2)} MPa',
-                          r.shearOk ? 'OK' : 'REVIEW',
+                          'shear ${r.q.toStringAsFixed(2)} vs ${r.qcu.toStringAsFixed(2)} MPa'
+                              '  ${r.shearOk ? tr('OK') : tr('REVIEW')}',
                         ]
                       : <String>[
                           'L/S ${ratio.toStringAsFixed(2)}',
@@ -246,7 +247,15 @@ class _SlabPanelListState extends State<SlabPanelList> {
                       'B1 ${tw.bars[0].call}  ·  B2 ${tw.bars[1].call}'),
                   _kv('Bars, long direction',
                       'B3 ${tw.bars[2].call}  ·  B4 ${tw.bars[3].call}'),
-                  _kv('Steel weight, provided', '${tw.steelKgPerM2Provided.toStringAsFixed(1)} kg/m²'),
+                  // Two numbers, two labels, because they answer two questions.
+                  // His expression counts the top steel at 0.4 of the panel and
+                  // is the figure he compares with his sheet; the schedule is
+                  // what the bars actually weigh, and is the quantity to order.
+                  _kv('Steel weight, his expression',
+                      '${tw.steelKgPerM2Provided.toStringAsFixed(1)} kg/m², top steel at 0.4'),
+                  _kv('Steel to order, from the schedule',
+                      '${scheduleTotal(slabBarSchedule(tw), short * long).kg.toStringAsFixed(1)} kg  ·  '
+                          '${scheduleTotal(slabBarSchedule(tw), short * long).kgPerM2.toStringAsFixed(2)} kg/m²'),
                   const SizedBox(height: 8),
                   SlabDrawing(design: tw),
                   const SizedBox(height: 8),

@@ -18,8 +18,8 @@ const Map<String, String> _ar = {
   'No.': 'العدد',
   'Weight': 'الوزن',
   'Total': 'الإجمالي',
-  'Cut lengths: a bottom bar is the span plus 0.75 Ld at each end, hooked (his Bars!I46); a top bar is span/4 plus 0.15 m past the support axis (his Bars!I42). Ld is his ladder, Bars!L39 and L40: 50 d at fcu 30, 1.3 on a top bar. A top mark is two strips, one at each support. Total {0} kg over {1} m² is {2} kg/m².':
-      'أطوال القص: السيخ السفلي يساوي البحر زائد \u20680.75 Ld\u2069 عند كل طرف مع خطاف (شيت الحديد I46)؛ والسيخ العلوي يساوي ربع البحر زائد \u20680.15\u2069 م بعد محور الركيزة (شيت الحديد I42). و\u2068Ld\u2069 من سلم الشيت نفسه، L39 وL40: \u206850 d\u2069 عند \u2068fcu 30\u2069، ومضروب في \u20681.3\u2069 للسيخ العلوي. وكل علامة علوية شريحتان، واحدة عند كل ركيزة. الإجمالي {0} كجم على {1} م² أي {2} كجم/م².',
+  'Cut lengths: a bottom bar is the span plus 0.75 Ld at each end, hooked (his Bars!I46); a top bar is span/4 plus 0.15 m past the support axis (his Bars!I42). Ld is his ladder, Bars!L39 and L40: 50 d at fcu 30, 1.3 on a top bar. The plan prints the total of each top mark, which is two strips, one at each support. Total {0} kg over {1} m² is {2} kg/m².':
+      'أطوال القص: السيخ السفلي يساوي البحر زائد \u20680.75 Ld\u2069 عند كل طرف مع خطاف (شيت الحديد I46)؛ والسيخ العلوي يساوي ربع البحر زائد \u20680.15\u2069 م بعد محور الركيزة (شيت الحديد I42). و\u2068Ld\u2069 من سلم الشيت نفسه، L39 وL40: \u206850 d\u2069 عند \u2068fcu 30\u2069، ومضروب في \u20681.3\u2069 للسيخ العلوي. والمسقط يطبع إجمالي كل علامة علوية، وهي شريحتان، واحدة عند كل ركيزة. الإجمالي {0} كجم على {1} م² أي {2} كجم/م².',
 
   'top, short': 'علوي، القصير',
   'bottom, long': 'سفلي، الطويل',
@@ -219,6 +219,11 @@ const Map<String, String> _ar = {
   'X frame, grid {0} m': 'إطار X، خط {0} م',
   // Verdict chips: the words an engineer reads first, kept short.
   'REVIEW': 'مراجعة',
+  'NUMERIC': 'رقمي',
+  'Steel weight, his expression': 'وزن الحديد بتعبير الشيت',
+  'Steel to order, from the schedule': 'الحديد المطلوب حسب جدول التفريد',
+  'kg/m², top steel at 0.4': 'كجم/م²، والحديد العلوي بـ 0.4',
+  'INVALID': 'غير صالح',
   'OK': 'سليم',
   'FAIL': 'فاشل',
   'BLOCKED': 'موقوف',
@@ -245,6 +250,13 @@ const Map<String, String> _ar = {
   // Beams
 
   'PANELS': 'البلاطات',
+  'PANELS, THEN THE ONE-WAY DESIGN': 'البلاطات، ثم تصميم الاتجاه الواحد',
+  'INPUTS': 'المدخلات',
+  "written to the sheet's cells on run": 'تُكتب في خلايا الشيت عند التشغيل',
+  'FIXED BY THE SHEET': 'مثبّت من الشيت',
+  'not an input here': 'ليس مدخلاً هنا',
+  'saved with the project': 'محفوظة مع المشروع',
+  'each with its own cell': 'كل منها بخليته',
   'GEOMETRY': 'الأبعاد',
   'MATERIALS': 'المواد',
   'RESULTS': 'النتائج',
