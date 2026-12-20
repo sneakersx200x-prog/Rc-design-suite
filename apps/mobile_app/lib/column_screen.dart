@@ -220,6 +220,23 @@ class _ColumnScreenState extends State<ColumnScreen> {
       SheetValue(label: 'Steel provided  As', value: g.asProvidedMm2.toStringAsFixed(0), unit: 'mm²'),
       SheetValue(label: 'Steel minimum  As,min', value: g.asMinMm2.toStringAsFixed(0), unit: 'mm²'),
       SheetValue(label: 'Steel ratio', value: g.steelPct.toStringAsFixed(2), unit: '%'),
+      if (g.sizeOscillated)
+        const Padding(
+          padding: EdgeInsets.only(top: 2, bottom: 2),
+          child: Text(
+              'Section did not settle: the sizing iteration oscillated between two sizes on this group, and '
+              'the larger of the two was taken. That is a guard, not a converged answer, and it is said here '
+              'rather than hidden.',
+              style: TextStyle(fontFamily: 'Manrope', fontSize: 10, height: 1.4, color: Color(0xFFE0A44A))),
+        ),
+      if (g.sizeFromRowAbove)
+        const Padding(
+          padding: EdgeInsets.only(top: 2, bottom: 2),
+          child: Text(
+              'Section raised to the group above: this group sized smaller on its own load and was lifted to '
+              'the size of the group above it, because a column is not detailed smaller than the one over it.',
+              style: TextStyle(fontFamily: 'Manrope', fontSize: 10, height: 1.4, color: Color(0xFF7E93AA))),
+        ),
       const Text(
           'Axial is the magnified load Pd over the axial capacity, which is the ratio his sheet prints; '
           'Pd carries the slenderness amplification, so Pu over the capacity would read lower and wrong. '
