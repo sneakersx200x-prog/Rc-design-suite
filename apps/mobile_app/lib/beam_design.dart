@@ -21,6 +21,8 @@ class BeamDesignInputs {
     this.stirrupMm = 8,
     this.flangeWidthMm = 0,
     this.firePeriodHours,
+    this.maxDepthMm = 0,
+    this.headroomM = 2.1,
   });
 
   final double widthMm, fcu, fy, coverMm, bottomBarMm, topBarMm, stirrupMm;
@@ -29,6 +31,11 @@ class BeamDesignInputs {
   /// The fire period. No default: when it is unset the fire check is not
   /// evaluated and the screen says so instead of deciding for him.
   final double? firePeriodHours;
+
+  /// The deepest section the storey can take and still leave [headroomM] clear
+  /// under it. 0 means no limit is applied.
+  final double maxDepthMm;
+  final double headroomM;
 }
 
 class BeamDesign {
@@ -45,6 +52,10 @@ class BeamDesign {
     required this.fireLine,
     required this.assumptions,
     required this.governing,
+    required this.widthMm,
+    required this.stirrupLegs,
+    required this.stirrupBarMm,
+    required this.headroomM,
   });
 
   final double depthMm;
@@ -62,6 +73,15 @@ class BeamDesign {
   /// Which condition set the depth: flexure, shear, or the buildable stirrup
   /// spacing. Printed on the card so the choice is not a mystery.
   final String governing;
+
+  /// The section the engine landed on: width, and the stirrup arrangement it
+  /// needed to keep the spacing buildable.
+  final double widthMm;
+  final double stirrupLegs;
+  final double stirrupBarMm;
+
+  /// Clear height under the beam soffit, m.
+  final double headroomM;
 
   /// True when the shear is carried, either by the concrete alone or by
   /// stirrups at a spacing that can be built.
@@ -82,51 +102,118 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
   final asNeg = result.maxHogging.abs();
   final asNegLeft = result.supportMoments.first;
   final asNegRight = result.supportMoments.last;
-  BeamResult? best;
-  var governing = '';
+
   // A stirrup spacing below this is not a design, it is a section that is too
-  // small. 75 mm is a judgement, not a code value, and it is named as such on
-  // the screen.
+  // small. 75 mm is engineering judgement, not a code value, and the screen
+  // says so.
   const minBuildableSpacingMm = 75.0;
-  var depth = 300.0;
+
+  // The section is not fixed: the depth, the width and the stirrup arrangement
+  // are all the engine's to choose, in that order of preference, because a
+  // 250 wide beam cannot always carry a heavy shear by getting deeper. His
+  // sheet's 250 x 700 is a starting section, not a law.
+  const widths = <double>[250, 300, 350, 400];
+  const legOptions = <double>[2, 4];
+  const barOptions = <double>[8.0, 10.0, 12.0];
+
+  BeamResult? best;
+  var bestDepth = 0.0, bestWidth = 0.0;
+  var bestLegs = 2.0;
+  var bestBar = 8.0;
+  var governing = '';
   var flexureOnly = 0.0;
-  while (depth <= 1400.0) {
-    final r = designBeam(
-      width: inp.widthMm,
-      depth: depth,
-      fcu: inp.fcu,
-      fy: inp.fy,
-      cover: inp.coverMm,
-      bottomBar: inp.bottomBarMm,
-      topBar: inp.topBarMm,
-      stirrup: inp.stirrupMm,
-      muPos: result.maxSagging,
-      muNegLeft: asNegLeft.abs(),
-      muNegRight: asNegRight.abs(),
-      qSupport: q,
-      flangeWidth: inp.flangeWidthMm,
-    );
-    final spacing = r.sSupport > 0 ? r.sSupport : r.sMax;
-    final flexureOk = r.muLimTop >= mu;
-    // Shear is carried by the stirrups, so the section is not rejected for
-    // needing them. It is rejected only when the stirrups would have to be so
-    // close together that the section is too small.
-    final buildable = spacing >= minBuildableSpacingMm;
-    if (flexureOk && flexureOnly == 0) flexureOnly = depth;
-    if (flexureOk && buildable) {
-      best = r;
-      governing = flexureOnly < depth
-          ? 'the buildable stirrup spacing: flexure alone would have allowed '
-              '${flexureOnly.toStringAsFixed(0)} mm, where the stirrups would have to sit closer than 75 mm'
-          : (r.q <= r.qcu
-              ? 'flexure; the concrete alone carries the shear'
-              : 'flexure, with stirrups carrying the excess shear');
-      break;
+
+  (bool, BeamResult, double, double, double, double) tryAt(double depth, double w,
+      {required bool cap}) {
+    if (cap && inp.maxDepthMm > 0 && depth > inp.maxDepthMm) return (false, _dummy, 0, 0, 0, 0);
+    for (final legs in legOptions) {
+      for (final bar in barOptions) {
+        final r = designBeam(
+          width: w,
+          depth: depth,
+          fcu: inp.fcu,
+          fy: inp.fy,
+          cover: inp.coverMm,
+          bottomBar: inp.bottomBarMm,
+          topBar: inp.topBarMm,
+          stirrup: inp.stirrupMm,
+          muPos: result.maxSagging,
+          muNegLeft: asNegLeft.abs(),
+          muNegRight: asNegRight.abs(),
+          qSupport: q,
+          flangeWidth: inp.flangeWidthMm,
+          stirrupLegs: legs,
+          stirrupBar: bar,
+        );
+        final spacing = r.sSupport > 0 ? r.sSupport : r.sMax;
+        if (r.muLimTop >= mu && spacing >= minBuildableSpacingMm) {
+          return (true, r, depth, w, legs, bar);
+        }
+      }
     }
-    depth += 50;
+    return (false, _dummy, 0, 0, 0, 0);
   }
-  // No depth in the range carries the moment: the section is not sized and the
-  // screen must say that rather than showing the last one tried.
+
+  // The lightest section that works: smallest concrete area b x d, and the
+  // shallower of two equal areas. A beam does not get deeper when widening the
+  // web will do, and it does not get wider when a little depth will do.
+  var bestArea = double.infinity;
+  for (var depth = 300.0; depth <= 1400.0; depth += 50) {
+    if (flexureOnly == 0) {
+      final probe = designBeam(
+        width: 250,
+        depth: depth,
+        fcu: inp.fcu,
+        fy: inp.fy,
+        cover: inp.coverMm,
+        bottomBar: inp.bottomBarMm,
+        topBar: inp.topBarMm,
+        stirrup: inp.stirrupMm,
+        muPos: result.maxSagging,
+        muNegLeft: asNegLeft.abs(),
+        muNegRight: asNegRight.abs(),
+        qSupport: q,
+        flangeWidth: inp.flangeWidthMm,
+      );
+      if (probe.muLimTop >= mu) flexureOnly = depth;
+    }
+    if (inp.maxDepthMm > 0 && depth > inp.maxDepthMm) continue;
+    for (final w in widths) {
+      final area = w * depth;
+      if (area >= bestArea) continue;
+      final (ok, r, d2, w2, legs, bar) = tryAt(depth, w, cap: true);
+      if (ok) {
+        best = r;
+        bestDepth = d2;
+        bestWidth = w2;
+        bestLegs = legs;
+        bestBar = bar;
+        bestArea = area;
+      }
+    }
+  }
+
+  // Nothing fits under the headroom: step past it rather than leaving the beam
+  // unsized, and let the card say the section eats the storey.
+  var overran = false;
+  if (best == null) {
+    for (var depth = 300.0; depth <= 1400.0; depth += 50) {
+      for (final w in widths) {
+        final (ok, r, d2, w2, legs, bar) = tryAt(depth, w, cap: false);
+        if (ok) {
+          best = r;
+          bestDepth = d2;
+          bestWidth = w2;
+          bestLegs = legs;
+          bestBar = bar;
+          overran = true;
+          break;
+        }
+      }
+      if (best != null) break;
+    }
+  }
+
   if (best == null) {
     return BeamDesign(
       depthMm: 0,
@@ -140,34 +227,68 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
       stirrupSpacingMm: 0,
       fireLine: _fireLine(inp.firePeriodHours),
       governing: 'not resolved',
+      widthMm: 0,
+      stirrupLegs: 0,
+      stirrupBarMm: 0,
+      headroomM: 0,
       assumptions: const [
-        'No depth between 300 and 1400 mm carries this moment and this shear at this width with a '
+        'No section up to 1400 mm deep and 400 mm wide carries this moment and this shear with a '
             'buildable stirrup spacing. The section is not sized, and nothing is shown as if it were.',
       ],
     );
   }
-  final stirrup = best.sSupport > 0 ? best.sSupport : best.sMax;
+
+  final chosen = best;
+  final spacing = chosen.sSupport > 0 ? chosen.sSupport : chosen.sMax;
+  final headroom = inp.maxDepthMm > 0
+      ? inp.headroomM + (inp.maxDepthMm - bestDepth) / 1000
+      : inp.headroomM;
+  if (overran) {
+    governing = 'no section fits the ${inp.headroomM.toStringAsFixed(1)} m headroom: the shallowest '
+        'section that works still leaves ${headroom.toStringAsFixed(2)} m, and the card says so';
+  } else if (flexureOnly > 0 && flexureOnly < bestDepth) {
+    governing = 'shear and the buildable stirrup spacing: flexure alone would have allowed '
+        '${flexureOnly.toStringAsFixed(0)} mm';
+  } else if (bestWidth > 250) {
+    governing = 'shear: the web was widened from 250 mm to ${bestWidth.toStringAsFixed(0)} mm '
+        'rather than making the beam deeper';
+  } else if (bestLegs > 2 || bestBar > inp.stirrupMm) {
+    governing = 'shear: carried by ${bestLegs.toStringAsFixed(0)} legs of T${bestBar.toStringAsFixed(0)} at '
+        '${spacing.toStringAsFixed(0)} mm, so the depth did not have to grow for it';
+  } else {
+    governing = chosen.q <= chosen.qcu
+        ? 'flexure; the concrete alone carries the shear'
+        : 'flexure, with stirrups carrying the excess shear';
+  }
+
   return BeamDesign(
-    depthMm: depth,
-    asPosMm2: best.asPos,
+    depthMm: bestDepth,
+    asPosMm2: chosen.asPos,
     asNegMm2: asNeg,
-    asMinMm2: best.asMin,
-    muLimKNm: best.muLimTop,
+    asMinMm2: chosen.asMin,
+    muLimKNm: chosen.muLimTop,
     muKNm: mu,
-    qMPa: best.q,
-    qcuMPa: best.qcu,
-    stirrupSpacingMm: stirrup,
+    qMPa: chosen.q,
+    qcuMPa: chosen.qcu,
+    stirrupSpacingMm: spacing,
     fireLine: _fireLine(inp.firePeriodHours),
     governing: governing,
+    widthMm: bestWidth,
+    stirrupLegs: bestLegs,
+    stirrupBarMm: bestBar,
+    headroomM: headroom,
     assumptions: [
-      'Section width is fixed at ${inp.widthMm.toStringAsFixed(0)} mm; the depth is the one chosen here.',
-      'The depth satisfies flexure, shear, and a stirrup spacing of at least 75 mm. That floor is '
-          'engineering judgement, not a code value.',
+      'The section is the engine\'s: depth, width and stirrup arrangement are chosen here, starting '
+          'from his 250 mm width.',
       'Flexure and shear are his workbook\'s formulas (Beams AN8 to CF8), checked against his cells.',
+      'A stirrup spacing below 75 mm is treated as a section that is too small. That floor is '
+          'engineering judgement, not a code value.',
       'Deflection, torsion and the T-beam flange branch are not in this design yet and are not claimed.',
     ],
   );
 }
+
+final _dummy = BeamResult(0, 0, 0, 0, 0, 0, 0, 0, 0, '', '', 0, 0, 0, 0, 0, 0, 0, 0);
 
 String _fireLine(double? hours) {
   if (hours == null) {

@@ -113,7 +113,12 @@ class BuildingModel {
       final r = ContinuousBeam([
         for (final b in line.beams) BeamSpan(lengthM: b.spanM, wKnm: b.lineLoadKNm),
       ]).solve();
-      final d = designBeamLine(r, BeamDesignInputs(widthMm: beamWidthM * 1000));
+      final d = designBeamLine(
+          r,
+          BeamDesignInputs(
+            widthMm: beamWidthM * 1000,
+            maxDepthMm: (storeyHeightM - slabThicknessM - 2.1) * 1000,
+          ));
       if (d.depthMm > 0) out[line.name] = d.depthMm;
     }
     return out;

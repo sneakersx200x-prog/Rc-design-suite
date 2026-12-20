@@ -27,6 +27,7 @@ class BeamLineScreen extends StatelessWidget {
       BeamDesignInputs(
         widthMm: model.beamWidthM * 1000,
         flangeWidthMm: flangeWidthMm,
+        maxDepthMm: (model.storeyHeightM - model.slabThicknessM - 2.1) * 1000,
       ));
 
   ContinuousBeamResult get result => ContinuousBeam([
@@ -78,7 +79,7 @@ class BeamLineScreen extends StatelessWidget {
           BeamDiagramCard(
             name: 'Beam ${line.name}',
             result: r,
-            widthMm: model.beamWidthM * 1000,
+            widthMm: d.widthMm > 0 ? d.widthMm : model.beamWidthM * 1000,
             depthMm: d.depthMm > 0 ? d.depthMm : model.beamDepthM * 1000,
             fireLine: d.fireLine,
           ),
@@ -95,7 +96,7 @@ class BeamLineScreen extends StatelessWidget {
                   color: Color(0xFF8CA0B8))),
           const SizedBox(height: 8),
           _line('Section', d.depthMm > 0
-              ? '${(model.beamWidthM * 1000).toStringAsFixed(0)} x ${d.depthMm.toStringAsFixed(0)} mm'
+              ? '${d.widthMm.toStringAsFixed(0)} x ${d.depthMm.toStringAsFixed(0)} mm'
               : 'not sized'),
           _line('Design moment', '${d.muKNm.toStringAsFixed(1)} kN.m against Mu,lim ${d.muLimKNm.toStringAsFixed(1)}'),
           _line('Steel, sagging', '${d.asPosMm2.toStringAsFixed(0)} mm2'),
@@ -105,7 +106,11 @@ class BeamLineScreen extends StatelessWidget {
               : '${d.asNegMm2.toStringAsFixed(0)} mm2'),
           _line('As,min', '${d.asMinMm2.toStringAsFixed(0)} mm2'),
           _line('Shear', d.shearLine),
-          _line('Stirrups', '${d.stirrupSpacingMm.toStringAsFixed(0)} mm centres'),
+          _line('Stirrups', d.stirrupLegs > 0
+              ? '${d.stirrupLegs.toStringAsFixed(0)} legs T${d.stirrupBarMm.toStringAsFixed(0)} at '
+                  '${d.stirrupSpacingMm.toStringAsFixed(0)} mm centres'
+              : 'not sized'),
+          _line('Headroom', '${d.headroomM.toStringAsFixed(2)} m clear under the soffit'),
           _line('Depth set by', d.governing),
           _line('T-beam flange', '${flangeWidthMm.toStringAsFixed(0)} mm, the bay the beam sits on. '
               'His AQ8 rule is an office rule, not a code clause, and it is used only for the positive steel'),
