@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'beam_design.dart';
 import 'building_model.dart';
 import 'continuous_beam.dart';
 import 'design/continuous_beam_diagrams.dart';
@@ -14,6 +15,8 @@ class BeamLineScreen extends StatelessWidget {
   final BeamLine line;
   final BuildingModel model;
 
+  BeamDesign get design => designBeamLine(result, BeamDesignInputs(widthMm: model.beamWidthM * 1000));
+
   ContinuousBeamResult get result => ContinuousBeam([
         for (final b in line.beams)
           BeamSpan(lengthM: b.spanM, wKnm: b.lineLoadKNm),
@@ -22,6 +25,7 @@ class BeamLineScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final r = result;
+    final d = design;
     final spans = line.beams.map((b) => b.spanM.toStringAsFixed(1)).join(' + ');
     return Scaffold(
       backgroundColor: MColors.navy950,
@@ -44,20 +48,63 @@ class BeamLineScreen extends StatelessWidget {
             name: 'Beam ${line.name}',
             result: r,
             widthMm: model.beamWidthM * 1000,
-            depthMm: model.beamDepthM * 1000,
+            depthMm: d.depthMm > 0 ? d.depthMm : model.beamDepthM * 1000,
+            fireLine: d.fireLine,
           ),
           const SizedBox(height: 14),
           Text('$spans m, continuous over ${line.beams.length + 1} supports',
               style: const TextStyle(fontFamily: 'Manrope', fontSize: 11.5, color: Color(0xFF9FB2C7))),
-          const SizedBox(height: 6),
+          const SizedBox(height: 16),
+          Text('DESIGN',
+              style: const TextStyle(
+                  fontFamily: 'Manrope',
+                  fontSize: 10,
+                  letterSpacing: 2.0,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF8CA0B8))),
+          const SizedBox(height: 8),
+          _line('Section', d.depthMm > 0
+              ? '${(model.beamWidthM * 1000).toStringAsFixed(0)} x ${d.depthMm.toStringAsFixed(0)} mm'
+              : 'not sized'),
+          _line('Design moment', '${d.muKNm.toStringAsFixed(1)} kN.m against Mu,lim ${d.muLimKNm.toStringAsFixed(1)}'),
+          _line('Steel, sagging', '${d.asPosMm2.toStringAsFixed(0)} mm2'),
+          _line('Steel, hogging', d.asNegMm2 < d.asMinMm2
+              ? '${d.asMinMm2.toStringAsFixed(0)} mm2, As,min governs '
+                  '(${d.asNegMm2.toStringAsFixed(0)} required)'
+              : '${d.asNegMm2.toStringAsFixed(0)} mm2'),
+          _line('As,min', '${d.asMinMm2.toStringAsFixed(0)} mm2'),
+          _line('Shear', '${d.qMPa.toStringAsFixed(2)} MPa against ${d.qcuMPa.toStringAsFixed(2)} MPa '
+              '${d.shearOk ? 'PASS' : 'FAIL, stirrups required'}'),
+          _line('Stirrups', '${d.stirrupSpacingMm.toStringAsFixed(0)} mm centres'),
+          const SizedBox(height: 12),
           const Text(
-            'The moments above are the elastic solution for this line: three-moment equation over its own '
-            'spans, end supports pinned. The section is the model\'s provisional one until the beam engine '
-            'sizes it. Shear reinforcement, deflection and the fire check are not on this screen yet.',
+            'The moments are the elastic solution for this line: three-moment equation over its own spans, '
+            'end supports pinned. The section is chosen here by the app from those moments, using his '
+            'workbook\'s own flexure and shear formulas.',
             style: TextStyle(fontFamily: 'Manrope', fontSize: 11.5, height: 1.45, color: Color(0xFF9FB2C7)),
           ),
+          const SizedBox(height: 8),
+          for (final a in d.assumptions)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 3),
+              child: Text('· $a',
+                  style: const TextStyle(fontFamily: 'Manrope', fontSize: 11, height: 1.4, color: Color(0xFF7E93AA))),
+            ),
         ],
       ),
     );
   }
+
+  Widget _line(String k, String v) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2.5),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          SizedBox(
+            width: 108,
+            child: Text(k, style: const TextStyle(fontFamily: 'Manrope', fontSize: 11.5, color: Color(0xFF7E93AA))),
+          ),
+          Expanded(
+            child: Text(v, style: const TextStyle(fontFamily: 'Manrope', fontSize: 11.5, color: Color(0xFFE8EFF8))),
+          ),
+        ]),
+      );
 }

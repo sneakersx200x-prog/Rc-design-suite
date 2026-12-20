@@ -207,13 +207,13 @@ class BeamDiagramCard extends StatelessWidget {
     required this.result,
     required this.widthMm,
     required this.depthMm,
-    this.firePeriodSet = false,
+    this.fireLine = 'not evaluated: no fire period set, and none assumed',
   });
 
   final String name;
   final ContinuousBeamResult result;
   final double widthMm, depthMm;
-  final bool firePeriodSet;
+  final String fireLine;
 
   @override
   Widget build(BuildContext context) {
@@ -247,7 +247,7 @@ class BeamDiagramCard extends StatelessWidget {
         _row('Max shear', '${result.designShear.toStringAsFixed(1)} kN'),
         _row('Load on the beam', '${_totalLoad.toStringAsFixed(1)} kN'),
         _row('Sum of reactions', '${_sumReactions.toStringAsFixed(1)} kN'),
-        _row('Fire', firePeriodSet ? 'checked' : 'not evaluated, no fire period set'),
+        _row('Fire', fireLine),
       ]),
     );
   }
@@ -265,9 +265,16 @@ class BeamDiagramCard extends StatelessWidget {
 
   Widget _row(String k, String v) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 2),
-        child: Row(children: [
-          Expanded(child: Text(k, style: const TextStyle(color: Color(0xFF7E93AA), fontSize: 11))),
-          Text(v, style: const TextStyle(color: Color(0xFFE8EFF8), fontSize: 11)),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          SizedBox(
+            width: 104,
+            child: Text(k, style: const TextStyle(color: Color(0xFF7E93AA), fontSize: 11)),
+          ),
+          Expanded(
+            child: Text(v,
+                textAlign: TextAlign.right,
+                style: const TextStyle(color: Color(0xFFE8EFF8), fontSize: 11)),
+          ),
         ]),
       );
 }
