@@ -136,7 +136,7 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
             trailing: trf('X frame, grid {0} m', ['0.0'])),
         const SizedBox(height: 6),
         Container(
-          height: 258,
+          height: 288,
           decoration: BoxDecoration(
             color: Sheet.p.fill.withValues(alpha: 0.04),
             borderRadius: BorderRadius.circular(12),
@@ -151,12 +151,16 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
               ink: Sheet.p.ink,
               soft: Sheet.p.muted,
               accent: Sheet.p.brand,
-              titleText: trf('{0} spans · {1} storeys',
-                  [sym('${xLines.length}'), sym('${model.floors}')]),
+              titleText: trf('{0} spans · {1} storeys', [
+                _num('${xLines.length}'),
+                _num('${model.floors}'),
+              ]),
               legendText: trf('wu per span: {0}', [
-                sym('${xLines.map((l) => l.factoredKnm(inputs).toStringAsFixed(1)).join('  ·  ')} kN/m')
+                _num('${xLines.map((l) => l.factoredKnm(inputs).toStringAsFixed(1)).join('  ·  ')} kN/m')
               ]),
               rtl: isArabic,
+              spanLabel: (double m) => _num(m.toStringAsFixed(1)),
+              metreLabel: tr('m'),
             ),
           ),
         ),
@@ -218,6 +222,18 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
         ]),
       );
 
+  /// A number inside an Arabic sentence: isolated, so the line cannot reorder
+  /// it. In English it is left alone.
+  String _num(String v) => isArabic ? sym(v) : v;
+
+  /// The line's own place, in the screen's language: the axis and the grid line
+  /// it sits on, both read from the line itself rather than from a stored
+  /// English sentence.
+  String _axisLabel(FrameLoadLine l) {
+    final grid = RegExp(r'grid line ([0-9.]+)').firstMatch(l.axis)?.group(1) ?? '';
+    return trf(l.alongX ? 'along X, on grid line {0} m' : 'along Y, on grid line {0} m', [_num(grid)]);
+  }
+
   Widget _lineRow(FrameLoadLine l, FrameLoadInputs inputs) => Padding(
         padding: const EdgeInsets.only(bottom: 7),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -227,14 +243,14 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
                   style: MTypeSheet.item.copyWith(fontWeight: FontWeight.w700))),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(l.axis, style: MTypeSheet.meta),
+              Text(_axisLabel(l), style: MTypeSheet.meta),
               const SizedBox(height: 1),
               Text(
                   trf('slab {0} · self {1} · wall {2} · live {3} kN/m', [
-                    l.slabDeadKnm.toStringAsFixed(1),
-                    l.selfWeightKnm.toStringAsFixed(1),
-                    l.wallKnm.toStringAsFixed(1),
-                    l.liveKnm.toStringAsFixed(1),
+                    _num(l.slabDeadKnm.toStringAsFixed(1)),
+                    _num(l.selfWeightKnm.toStringAsFixed(1)),
+                    _num(l.wallKnm.toStringAsFixed(1)),
+                    _num(l.liveKnm.toStringAsFixed(1)),
                   ]),
                   style: MTypeSheet.unit),
             ]),
@@ -264,6 +280,8 @@ class FrameLoadDiagram extends CustomPainter {
     required this.titleText,
     required this.legendText,
     required this.rtl,
+    required this.spanLabel,
+    required this.metreLabel,
   });
 
   final List<FrameLoadLine> lines;
@@ -272,12 +290,14 @@ class FrameLoadDiagram extends CustomPainter {
   final Color ink, soft, accent;
   final String titleText, legendText;
   final bool rtl;
+  final String Function(double) spanLabel;
+  final String metreLabel;
 
   @override
   void paint(Canvas canvas, Size size) {
     if (lines.isEmpty) return;
     final levels = storeys.clamp(1, 8);
-    const headerH = 18.0, footerH = 24.0, pad = 10.0;
+    const headerH = 20.0, footerH = 48.0, pad = 10.0;
     final storeyH = (size.height - headerH - footerH) / levels;
     final maxLoad = lines.map((l) => l.factoredKnm(inputs)).fold(1.0, (a, b) => b > a ? b : a);
 
@@ -330,11 +350,44 @@ class FrameLoadDiagram extends CustomPainter {
           ..strokeWidth = 1.4);
 
     final dir = rtl ? TextDirection.rtl : TextDirection.ltr;
+    // The bay dimensions, under the ground: the picture says its own spans.
+    final dimY = baseY + 12;
+    final dim = Paint()
+      ..color = soft.withValues(alpha: 0.85)
+      ..strokeWidth = 0.9;
+    canvas.drawLine(Offset(pad, dimY), Offset(size.width - pad, dimY), dim);
+    for (final cx in xs) {
+      canvas.drawLine(Offset(cx, dimY - 3), Offset(cx, dimY + 3), dim);
+    }
+    for (var k = 0; k < lines.length; k++) {
+      final mid = (xs[k] + xs[k + 1]) / 2;
+      final tp = TextPainter(
+        text: TextSpan(
+            text: spanLabel(lines[k].spanM),
+            style: TextStyle(
+                color: soft, fontSize: 9, fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'])),
+        textDirection: dir,
+      )..layout();
+      tp.paint(canvas, Offset(mid - tp.width / 2, dimY + 2));
+    }
+    final unit = TextPainter(
+      text: TextSpan(
+          text: metreLabel,
+          style: TextStyle(
+              color: soft, fontSize: 9, fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'])),
+      textDirection: dir,
+    )..layout();
+    unit.paint(canvas, Offset(rtl ? pad - unit.width - 2 : size.width - pad + 2, dimY + 2));
+
     final title = TextPainter(
       text: TextSpan(
           text: titleText,
           style: TextStyle(
-              color: soft, fontSize: 8.5, fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'])),
+              color: soft,
+              fontSize: 10.5,
+              fontWeight: FontWeight.w600,
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'])),
       textDirection: dir,
     )..layout();
     title.paint(canvas, Offset(rtl ? size.width - pad - title.width : pad, 2));
@@ -343,7 +396,7 @@ class FrameLoadDiagram extends CustomPainter {
       text: TextSpan(
           text: legendText,
           style: TextStyle(
-              color: accent, fontSize: 8.5, fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'])),
+              color: accent, fontSize: 9, fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'])),
       textDirection: dir,
     )..layout(maxWidth: size.width - 2 * pad);
     legend.paint(canvas,

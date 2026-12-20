@@ -71,6 +71,8 @@ class BeamDesign {
     required this.fireLine,
     required this.assumptions,
     required this.governing,
+    this.governingKey = '',
+    this.governingArgs = const [],
     required this.widthMm,
     required this.stirrupLegs,
     required this.stirrupBarMm,
@@ -105,6 +107,11 @@ class BeamDesign {
   /// Which condition set the depth: flexure, shear, or the buildable stirrup
   /// spacing. Printed on the card so the choice is not a mystery.
   final String governing;
+
+  /// [governing] as a template with `{0}` slots, and the numbers that fill it,
+  /// so the sentence can be spoken in Arabic without the numbers baked in.
+  final String governingKey;
+  final List<String> governingArgs;
 
   /// The section the engine landed on: width, and the stirrup arrangement it
   /// needed to keep the spacing buildable.
@@ -169,6 +176,19 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
   var bestLegs = 2.0;
   var bestBar = 8.0;
   var governing = '';
+  // The same sentence with its numbers left as slots, so the screen can say it
+  // in the other language without the numbers being baked in.
+  var governingKey = '';
+  var governingArgs = <String>[];
+  String gov(String key, List<String> args) {
+    governingKey = key;
+    governingArgs = args;
+    var out = key;
+    for (var i = 0; i < args.length; i++) {
+      out = out.replaceAll('{$i}', args[i]);
+    }
+    return out;
+  }
   var flexureOnly = 0.0;
 
   (bool, BeamResult, double, double, double, double) tryAt(double depth, double w,
@@ -305,21 +325,23 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
       ? inp.headroomM + (inp.maxDepthMm - bestDepth) / 1000
       : inp.headroomM;
   if (overran) {
-    governing = 'no section fits the ${inp.headroomM.toStringAsFixed(1)} m headroom: the shallowest '
-        'section that works still leaves ${headroom.toStringAsFixed(2)} m, and the card says so';
+    governing = gov(
+        'no section fits the {0} m headroom: the shallowest section that works still leaves {1} m, and the card says so',
+        [inp.headroomM.toStringAsFixed(1), headroom.toStringAsFixed(2)]);
   } else if (flexureOnly > 0 && flexureOnly < bestDepth) {
-    governing = 'shear and the buildable stirrup spacing: flexure alone would have allowed '
-        '${flexureOnly.toStringAsFixed(0)} mm';
+    governing = gov('shear and the buildable stirrup spacing: flexure alone would have allowed {0} mm',
+        [flexureOnly.toStringAsFixed(0)]);
   } else if (bestWidth > 250) {
-    governing = 'shear: the web was widened from 250 mm to ${bestWidth.toStringAsFixed(0)} mm '
-        'rather than making the beam deeper';
+    governing = gov('shear: the web was widened from 250 mm to {0} mm rather than making the beam deeper',
+        [bestWidth.toStringAsFixed(0)]);
   } else if (bestLegs > 2 || bestBar > inp.stirrupMm) {
-    governing = 'shear: carried by ${bestLegs.toStringAsFixed(0)} legs of T${bestBar.toStringAsFixed(0)} at '
-        '${spacing.toStringAsFixed(0)} mm, so the depth did not have to grow for it';
+    governing = gov(
+        'shear: carried by {0} legs of T{1} at {2} mm, so the depth did not have to grow for it',
+        [bestLegs.toStringAsFixed(0), bestBar.toStringAsFixed(0), spacing.toStringAsFixed(0)]);
   } else {
     governing = chosen.q <= chosen.qcu
-        ? 'flexure; the concrete alone carries the shear'
-        : 'flexure, with stirrups carrying the excess shear';
+        ? gov('flexure; the concrete alone carries the shear', const [])
+        : gov('flexure, with stirrups carrying the excess shear', const []);
   }
 
   return BeamDesign(
@@ -340,6 +362,8 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
     dTopMm: chosen.dTop,
     fireLine: _fireLine(inp.firePeriodHours, covers: inp.covers),
     governing: governing,
+    governingKey: governingKey,
+    governingArgs: governingArgs,
     widthMm: bestWidth,
     stirrupLegs: bestLegs,
     stirrupBarMm: bestBar,

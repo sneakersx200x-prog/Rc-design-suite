@@ -132,6 +132,28 @@ const Map<String, String> _ar = {
   '{0} spans · {1} storeys': '{0} بحور · {1} أدوار',
   'wu per span: {0}': 'wu لكل بحر: {0}',
   'one line per beam': 'خط لكل كمرة',
+  'm': 'م',
+  'along X, on grid line {0} m': 'على X، على خط {0} م',
+  'along Y, on grid line {0} m': 'على Y، على خط {0} م',
+  'slab {0} · self {1} · wall {2} · live {3} kN/m': 'بلاطة {0} · ذاتي {1} · حائط {2} · حي {3} kN/m',
+  'Every beam line in the model, designed by the app': 'كل خط كمرات في الموديل، وتصميمه داخل التطبيق',
+  'No file is needed for this list. The load is the panel reduction for the slab plus the wall and the beam\'s own weight, both factored; the analysis is a continuous beam over each line\'s own spans. Tap a line for its shear, moment and steel.':
+      'هذه القائمة لا تحتاج أي ملف. الحمل هو تحميل البلاطة على الكمرة زائد الحائط والوزن الذاتي للكمرة، وكلاهما مضروب في معامله؛ والتحليل كمرة مستمرة على بحور الخط نفسه. اضغط على أي خط لترى القص والعزم والتسليح.',
+  'Design load': 'حمل التصميم',
+  'spans {0} m · load {1} kN/m · As {2} bottom, {3} top mm²':
+      'بحور {0} م · حمل {1} kN/m · As {2} سفلي، {3} علوي مم²',
+  'spans {0} m  ·  load {1} kN/m  ·  As {2} bottom, {3} top mm²':
+      'بحور {0} م  ·  حمل {1} kN/m  ·  As {2}\u00A0سفلي، {3}\u00A0علوي مم²',
+  'no section fits the {0} m headroom: the shallowest section that works still leaves {1} m, and the card says so':
+      'لا قطاع يناسب ارتفاع {0} م: أقل قطاع يعمل يترك {1} م، والكارت يقول ذلك',
+  'shear and the buildable stirrup spacing: flexure alone would have allowed {0} mm':
+      'القص وتباعد الكانات القابل للتنفيذ: العزم وحده كان يسمح بـ {0} مم',
+  'shear: the web was widened from 250 mm to {0} mm rather than making the beam deeper':
+      'القص: وُسِّع الجانب من 250 مم إلى {0} مم بدل تعميق الكمرة',
+  'shear: carried by {0} legs of T{1} at {2} mm, so the depth did not have to grow for it':
+      'القص: يحمله {0} أفرع من T{1} على {2} مم، فلم يحتج العمق أن يزيد له',
+  'flexure; the concrete alone carries the shear': 'العزم؛ والخرسانة وحدها تحمل القص',
+  'flexure, with stirrups carrying the excess shear': 'العزم، والكانات تحمل القص الزائد',
   'X frame, grid {0} m': 'إطار X، خط {0} م',
   // Verdict chips: the words an engineer reads first, kept short.
   'REVIEW': 'مراجعة',
@@ -159,8 +181,6 @@ const Map<String, String> _ar = {
   'Fire': 'الحريق',
 
   // Beams
-  'Every beam line in the model, designed by the app': 'كل خط كمرات في المجسم، يصممه التطبيق',
-  'Design load': 'حمل التصميم',
 
   'PANELS': 'البلاطات',
   'GEOMETRY': 'الأبعاد',
@@ -322,7 +342,6 @@ const Map<String, String> _ar = {
   'Wall on an exterior line': 'الحائط على خط خارجي',
   'Dead factor': 'معامل الميت',
   'Live factor': 'معامل الحي',
-  'slab {0} · self {1} · wall {2} · live {3} kN/m': 'بلاطة {0} · ذاتي {1} · حائط {2} · حي {3} kN/m',
   'The frame analysis is fed by these numbers: every beam line carries its slab by its own tributary width, its own weight and the wall where there is one, and the live load separately. Each field above is editable and every edit re-runs the calculation and the frame with it.':
       'تحليل الإطار يُغذَّى من هذه الأرقام: كل خط كمرة يحمل بلاطته بعرض تجميعه الخاص، ووزنه الذاتي، والحائط حيث يوجد، والحمل الحي منفصلاً. وكل حقل أعلاه قابل للتعديل وكل تعديل يعيد حساب الأحمال والإطار معها.',
 

@@ -74,20 +74,20 @@ class _BeamsScreenState extends State<BeamsScreen> {
         children: [
           Row(children: [
             Expanded(
-              child: Text('Every beam line in the model, designed by the app',
+              child: Text(tr('Every beam line in the model, designed by the app'),
                   style: Type.body(p)),
             ),
           ]),
           const SizedBox(height: Space.xs),
           Text(
-            'No file is needed for this list. The load is the panel reduction for the slab plus the '
-            'wall and the beam\'s own weight, both factored; the analysis is a continuous beam over '
-            'each line\'s own spans. Tap a line for its shear, moment and steel.',
+            tr('No file is needed for this list. The load is the panel reduction for the slab plus the '
+                'wall and the beam\'s own weight, both factored; the analysis is a continuous beam over '
+                'each line\'s own spans. Tap a line for its shear, moment and steel.'),
             style: Type.caption(p),
           ),
           const SizedBox(height: Space.md),
           Row(children: [
-            Expanded(child: Text('Design load', style: Type.caption(p))),
+            Expanded(child: Text(tr('Design load'), style: Type.caption(p))),
             SizedBox(
               width: 96,
               child: TextField(
@@ -128,6 +128,16 @@ class _BeamsScreenState extends State<BeamsScreen> {
   }
 }
 
+/// A number inside an Arabic sentence: isolated so the line cannot reorder it.
+String _num(String v) => isArabic ? sym(v) : v;
+
+/// The line's place in the screen's language, read from the line itself.
+String _axisLabel(BeamLine line) {
+  final grid = RegExp(r'grid line ([0-9.]+)').firstMatch(line.axis)?.group(1) ?? '';
+  final alongX = line.axis.contains('along X');
+  return trf(alongX ? 'along X, on grid line {0} m' : 'along Y, on grid line {0} m', [_num(grid)]);
+}
+
 class _LineRow extends StatelessWidget {
   const _LineRow({required this.line, required this.design, required this.onTap});
 
@@ -153,18 +163,27 @@ class _LineRow extends StatelessWidget {
           Row(children: [
             Text(line.name, style: Type.body(p).copyWith(fontWeight: FontWeight.w700)),
             const SizedBox(width: Space.sm),
-            Expanded(child: Text(line.axis, style: Type.caption(p))),
+            Expanded(child: Text(_axisLabel(line), style: Type.caption(p))),
             Text('${d.widthMm.toStringAsFixed(0)} × ${d.depthMm.toStringAsFixed(0)}',
                 style: Type.value(p).copyWith(fontSize: 14)),
           ]),
           const SizedBox(height: 2),
-          Text('spans $spans m  ·  load ${design.designLoadKNm.toStringAsFixed(2)} kN/m  ·  '
-              'As ${d.asPosMm2.toStringAsFixed(0)} bottom, ${d.asNegMm2.toStringAsFixed(0)} top mm²',
+          Text(
+              trf('spans {0} m  ·  load {1} kN/m  ·  As {2} bottom, {3} top mm²', [
+                _num(spans),
+                _num(design.designLoadKNm.toStringAsFixed(2)),
+                _num(d.asPosMm2.toStringAsFixed(0)),
+                _num(d.asNegMm2.toStringAsFixed(0)),
+              ]),
               style: Type.caption(p)),
           if (d.governing.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 2),
-              child: Text(d.governing, style: Type.caption(p).copyWith(fontSize: 9.5)),
+              child: Text(
+                  d.governingKey.isEmpty
+                      ? d.governing
+                      : trf(d.governingKey, d.governingArgs.map(_num).toList()),
+                  style: Type.caption(p).copyWith(fontSize: 9.5)),
             ),
         ]),
       ),
