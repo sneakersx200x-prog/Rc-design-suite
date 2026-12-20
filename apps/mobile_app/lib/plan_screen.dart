@@ -30,6 +30,8 @@ class _PlanScreenState extends State<PlanScreen> {
     TextEditingController(text: '6'),
   ];
   String? _error;
+  final TextEditingController _floors = TextEditingController(text: '5');
+  final TextEditingController _storey = TextEditingController(text: '3.1');
 
   double get _designLoad => computeLoads(referenceLoadsInputs()).ultimate;
 
@@ -40,6 +42,8 @@ class _PlanScreenState extends State<PlanScreen> {
       xSpans: xs.isEmpty ? const [5] : xs,
       ySpans: ys.isEmpty ? const [6] : ys,
       designLoadKnm2: _designLoad,
+      floors: int.tryParse(_floors.text.trim()) ?? 1,
+      storeyHeightM: double.tryParse(_storey.text.trim()) ?? 3.1,
     );
   }
 
@@ -49,6 +53,8 @@ class _PlanScreenState extends State<PlanScreen> {
 
   @override
   void dispose() {
+    _floors.dispose();
+    _storey.dispose();
     for (final c in [..._x, ..._y]) {
       c.dispose();
     }
@@ -78,6 +84,36 @@ class _PlanScreenState extends State<PlanScreen> {
           const SizedBox(height: 8),
           Text(_error!, style: const TextStyle(fontFamily: 'Manrope', fontSize: 11, color: MColors.fail)),
         ],
+        const SizedBox(height: 8),
+        Row(children: [
+          SizedBox(width: 66, child: Text('Floors', style: MTypeSheet.item.copyWith(fontFamily: 'Manrope', fontSize: 11))),
+          SizedBox(
+            width: 62,
+            child: TextField(
+              controller: _floors,
+              onChanged: (_) => setState(() {}),
+              textAlign: TextAlign.center,
+              keyboardType: TextInputType.number,
+              style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontSize: 14),
+              decoration: _fieldDecoration(),
+            ),
+          ),
+          const SizedBox(width: 14),
+          SizedBox(width: 96, child: Text('Storey height', style: MTypeSheet.item.copyWith(fontFamily: 'Manrope', fontSize: 11))),
+          SizedBox(
+            width: 62,
+            child: TextField(
+              controller: _storey,
+              onChanged: (_) => setState(() {}),
+              textAlign: TextAlign.center,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontSize: 14),
+              decoration: _fieldDecoration(),
+            ),
+          ),
+          const SizedBox(width: 6),
+          Text('m', style: MTypeSheet.unit.copyWith(fontFamily: 'Manrope')),
+        ]),
         const SizedBox(height: 18),
         Container(
           height: 260,
@@ -91,12 +127,13 @@ class _PlanScreenState extends State<PlanScreen> {
         ),
         const SizedBox(height: 10),
         Text('${m.widthM.toStringAsFixed(1)} × ${m.depthM.toStringAsFixed(1)} m  ·  ${m.planAreaM2.toStringAsFixed(1)} m² plan  ·  '
+            '${m.floors} floors at ${m.storeyHeightM.toStringAsFixed(1)} m = ${m.heightM.toStringAsFixed(1)} m  ·  '
             'design load ${m.designLoadKnm2.toStringAsFixed(3)} kN/m²',
             style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope')),
         const SizedBox(height: 20),
         SectionLabel('WHAT EACH COLUMN CARRIES', trailing: 'OWN ENGINE'),
         const SizedBox(height: 4),
-        for (final c in cols) _ColumnRow(c: c, load: m.loadOn(c)),
+        for (final c in cols) _ColumnRow(c: c, perFloor: m.loadPerFloorOn(c), base: m.loadAtBaseOn(c), floors: m.floors),
         const SizedBox(height: 8),
         Text('Tributary areas sum to ${totalArea.toStringAsFixed(2)} m² against a plan of ${m.planAreaM2.toStringAsFixed(2)} m².',
             style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope')),
@@ -104,6 +141,17 @@ class _PlanScreenState extends State<PlanScreen> {
     );
   }
 }
+
+InputDecoration _fieldDecoration() => InputDecoration(
+      isDense: true,
+      contentPadding: const EdgeInsets.symmetric(vertical: 8),
+      filled: true,
+      fillColor: Colors.white.withValues(alpha: 0.05),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(8),
+        borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.12)),
+      ),
+    );
 
 class _SpanRow extends StatelessWidget {
   const _SpanRow({required this.label, required this.controllers, required this.onAdd, required this.onChanged});
@@ -153,9 +201,11 @@ class _SpanRow extends StatelessWidget {
 }
 
 class _ColumnRow extends StatelessWidget {
-  const _ColumnRow({required this.c, required this.load});
+  const _ColumnRow({required this.c, required this.perFloor, required this.base, required this.floors});
   final ColumnNode c;
-  final double load;
+  final double perFloor;
+  final double base;
+  final int floors;
 
   @override
   Widget build(BuildContext context) {
@@ -174,7 +224,7 @@ class _ColumnRow extends StatelessWidget {
             child: Text('${c.kind}  ·  ${c.tributaryM2.toStringAsFixed(2)} m²',
                 style: MTypeSheet.item.copyWith(fontFamily: 'Manrope', fontSize: 11)),
           ),
-          Text(load.toStringAsFixed(1),
+          Text(base.toStringAsFixed(1),
               style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontSize: 16)),
           SizedBox(
             width: 40,
@@ -185,6 +235,11 @@ class _ColumnRow extends StatelessWidget {
           ),
         ]),
         const SizedBox(height: 3),
+        Text(
+          '$floors floors × ${perFloor.toStringAsFixed(1)} kN, so ${base.toStringAsFixed(1)} kN at the base',
+          style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope', color: const Color(0xFF8CA0B8)),
+        ),
+        const SizedBox(height: 2),
         Text(
           his == null
               ? 'his schedule names no ${c.id}'

@@ -28,8 +28,13 @@ class ColumnNode {
 }
 
 class BuildingModel {
-  BuildingModel({List<double>? xSpans, List<double>? ySpans, this.designLoadKnm2 = 12.853})
-      : xSpans = xSpans ?? const [5, 5, 5],
+  BuildingModel({
+    List<double>? xSpans,
+    List<double>? ySpans,
+    this.designLoadKnm2 = 12.853,
+    this.floors = 5,
+    this.storeyHeightM = 3.1,
+  })  : xSpans = xSpans ?? const [5, 5, 5],
         ySpans = ySpans ?? const [6, 6];
 
   /// The clear spans between grid lines, in metres, in each direction.
@@ -38,6 +43,13 @@ class BuildingModel {
 
   /// The design areal load the columns carry, from the Loads screen.
   final double designLoadKnm2;
+
+  /// How many floors the building has, and the storey height. His file states
+  /// five floors and 15.5 m overall.
+  final int floors;
+  final double storeyHeightM;
+
+  double get heightM => floors * storeyHeightM;
 
   double get widthM => xSpans.fold(0.0, (a, b) => a + b);
   double get depthM => ySpans.fold(0.0, (a, b) => a + b);
@@ -91,7 +103,13 @@ class BuildingModel {
     return out;
   }
 
-  double loadOn(ColumnNode c) => c.tributaryM2 * designLoadKnm2;
+  /// What one column carries at one floor.
+  double loadPerFloorOn(ColumnNode c) => c.tributaryM2 * designLoadKnm2;
+
+  /// What the column at the base carries: every floor above it. This is the
+  /// accumulation he asked for, and it is arithmetic on the same model rather
+  /// than a second set of numbers.
+  double loadAtBaseOn(ColumnNode c) => loadPerFloorOn(c) * floors;
 
   /// The area his workbook's own column schedule states, for the columns it
   /// names. It is the yardstick for the geometry above.
