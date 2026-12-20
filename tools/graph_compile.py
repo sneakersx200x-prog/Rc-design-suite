@@ -623,9 +623,28 @@ class Evaluator:
             if not (isinstance(rng, tuple) and rng[0] == 'range'):
                 raise Err('match on non-range')
             vals = self.range_values(rng[1], rng[2], rng[3])
-            for k, v in enumerate(vals, start=1):
-                if cmp_vals(v, target)[0] == cmp_vals(v, target)[1]:
-                    return float(k)
+            # The third argument decides the search, and omitting it means 1,
+            # not 0: an approximate match over ascending values. Reading it as
+            # an exact match turns every banded lookup into #N/A.
+            mt = int(num(val(2))) if len(arg_nodes) > 2 else 1
+            if mt == 0:
+                for k, v in enumerate(vals, start=1):
+                    if cmp_vals(v, target)[0] == cmp_vals(v, target)[1]:
+                        return float(k)
+            else:
+                best = None
+                for k, v in enumerate(vals, start=1):
+                    try:
+                        a, b = num(v), num(target)
+                    except Err:
+                        a, b = cmp_vals(v, target)
+                    if (mt > 0 and a <= b) or (mt < 0 and a >= b):
+                        best = k
+                if best is not None:
+                    return float(best)
+            if os.environ.get('GC_DEBUG_MATCH'):
+                print(f'MATCH #N/A target={target!r} in {rng[1]}!{rng[2]}:{rng[3]} '
+                      f'first few {vals[:6]!r} cur={getattr(self, "cur", None)}')
             raise Err('#N/A')
         if fn == 'LOOKUP':
             target = num(val(0))
