@@ -17,6 +17,8 @@ import '../pile_cap_screen.dart';
 import '../slab_screen.dart';
 import 'iso_frame.dart';
 import 'module_glyphs.dart';
+import '../loads_screen.dart';
+import '../plan_screen.dart';
 import 'tokens.dart';
 
 /// The screens that have not moved to the new design yet keep the reading
@@ -83,6 +85,30 @@ class HomePremium extends StatelessWidget {
               _ProjectCard(projectName: projectName, verdict: verdict),
               const SizedBox(height: 12),
               const WorkbookCard(),
+              const SizedBox(height: 20),
+              // The design pages he can enter now. They are not part of his
+              // eight-module grid, so the count on that grid stays his.
+              Row(children: [
+                Expanded(
+                  child: _DesignPage(
+                    title: 'Loads',
+                    subtitle: 'Areal loads, computed',
+                    icon: Icons.calculate_outlined,
+                    onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(builder: (_) => const LoadsScreen())),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _DesignPage(
+                    title: 'Model',
+                    subtitle: 'Grid, columns, floors',
+                    icon: Icons.grid_on_outlined,
+                    onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(builder: (_) => const PlanScreen())),
+                  ),
+                ),
+              ]),
               const SizedBox(height: 26),
               Row(children: const [
                 Text('MODULES',
@@ -656,5 +682,44 @@ class _BarItem extends StatelessWidget {
               fontWeight: active ? FontWeight.w700 : FontWeight.w500,
               color: color)),
     ]);
+  }
+}
+
+
+/// A page the app can already open. Two of them exist and they are the ones
+/// that compute rather than read, so they sit above his module grid.
+class _DesignPage extends StatelessWidget {
+  const _DesignPage({required this.title, required this.subtitle, required this.icon, required this.onTap});
+  final String title, subtitle;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(14, 13, 14, 14),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [MColors.blue500.withValues(alpha: 0.18), MColors.blue500.withValues(alpha: 0.05)],
+          ),
+          border: Border.all(color: MColors.blue500.withValues(alpha: 0.35)),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Icon(icon, size: 20, color: MColors.blue500),
+          const SizedBox(height: 10),
+          Text(title,
+              style: const TextStyle(
+                  fontFamily: 'Manrope', fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white)),
+          const SizedBox(height: 3),
+          Text(subtitle,
+              style: const TextStyle(fontFamily: 'Manrope', fontSize: 9.5, height: 1.35, color: Color(0xFF9FB3C8))),
+        ]),
+      ),
+    );
   }
 }

@@ -20,6 +20,7 @@ class _Model3DState extends State<Model3D> {
   double _azimuth = 35;
   double _elevation = 25;
   int? _isolatedFloor;
+  bool _solid = true;
 
   @override
   Widget build(BuildContext context) {
@@ -42,6 +43,7 @@ class _Model3DState extends State<Model3D> {
                 azimuthDeg: _azimuth,
                 elevationDeg: _elevation,
                 onlyFloor: _isolatedFloor,
+                solid: _solid,
               ),
               child: const SizedBox.expand(),
             ),
@@ -50,7 +52,20 @@ class _Model3DState extends State<Model3D> {
       ),
       const SizedBox(height: 10),
       Row(children: [
-        Text('drag to turn', style: TextStyle(fontFamily: 'Manrope', fontSize: 9, color: Colors.white.withValues(alpha: 0.4))),
+        GestureDetector(
+          onTap: () => setState(() => _solid = !_solid),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(5),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+            ),
+            child: Text(_solid ? 'SOLID' : 'LINES',
+                style: const TextStyle(
+                    fontFamily: 'Manrope', fontSize: 8.5, fontWeight: FontWeight.w700, letterSpacing: 1.0, color: Color(0xFF9FB3C8))),
+          ),
+        ),
+        const SizedBox(width: 10),
         const Spacer(),
         Text('${_azimuth.toStringAsFixed(0)}° / ${_elevation.toStringAsFixed(0)}°',
             style: const TextStyle(fontFamily: 'Manrope', fontSize: 9, color: Color(0xFF7E93AA))),
@@ -86,12 +101,14 @@ class _Model3DPainter extends CustomPainter {
     required this.azimuthDeg,
     required this.elevationDeg,
     this.onlyFloor,
+    this.solid = true,
   });
 
   final BuildingModel model;
   final double azimuthDeg;
   final double elevationDeg;
   final int? onlyFloor;
+  final bool solid;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -135,33 +152,27 @@ class _Model3DPainter extends CustomPainter {
       return Offset(size.width / 2 + (p.dx - midX) * scale, size.height / 2 + (p.dy - midY) * scale);
     }
 
+    if (solid) {
+      _paintSolids(canvas, toScreen, project, scale);
+      return;
+    }
+
     final columnPaint = Paint()
       ..color = const Color(0xFF2F82FF).withValues(alpha: 0.85)
       ..strokeWidth = 1.6;
-    final beamPaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.35)
-      ..strokeWidth = 1;
-    final slabPaint = Paint()
-      ..color = const Color(0xFF2F82FF).withValues(alpha: 0.06)
-      ..style = PaintingStyle.fill;
 
     final xs = model.xLines, ys = model.yLines;
     final levels = [for (var f = 1; f <= model.floors; f++) f * model.storeyHeightM];
-
-    // Columns: every intersection, from the ground to the top.
     for (final x in xs) {
       for (final y in ys) {
         canvas.drawLine(toScreen(x, y, 0), toScreen(x, y, model.heightM), columnPaint);
       }
     }
-
-    // Beams and the slab outline at every floor level, unless one is isolated.
     for (var f = 0; f < levels.length; f++) {
       if (onlyFloor != null && onlyFloor != f) continue;
       final z = levels[f];
-      final tint = Colors.white.withValues(alpha: 0.10 + 0.06 * f);
       final bp = Paint()
-        ..color = tint
+        ..color = Colors.white.withValues(alpha: 0.10 + 0.06 * f)
         ..strokeWidth = 1;
       for (final x in xs) {
         canvas.drawLine(toScreen(x, 0, z), toScreen(x, d, z), bp);
@@ -169,19 +180,95 @@ class _Model3DPainter extends CustomPainter {
       for (final y in ys) {
         canvas.drawLine(toScreen(0, y, z), toScreen(w, y, z), bp);
       }
-      // The floor plate, as a translucent quad.
-      final path = Path()
-        ..moveTo(toScreen(0, 0, z).dx, toScreen(0, 0, z).dy)
-        ..lineTo(toScreen(w, 0, z).dx, toScreen(w, 0, z).dy)
-        ..lineTo(toScreen(w, d, z).dx, toScreen(w, d, z).dy)
-        ..lineTo(toScreen(0, d, z).dx, toScreen(0, d, z).dy)
-        ..close();
-      canvas.drawPath(path, slabPaint);
-      canvas.drawPath(path, beamPaint);
+    }
+  }
+
+  /// The building as concrete: a box for every column and every beam, a plate
+  /// for every floor. Provisional sections, from his workbook, until the
+  /// element engines compute their own; the label on the screen says so.
+  void _paintSolids(
+    Canvas canvas,
+    Offset Function(double, double, double) toScreen,
+    Offset Function(double, double, double) project,
+    double scale,
+  ) {
+    final w = model.widthM, d = model.depthM;
+    final xs = model.xLines, ys = model.yLines;
+    final levels = [for (var f = 1; f <= model.floors; f++) f * model.storeyHeightM];
+    final faces = <_Face>[];
+
+    void box(double x0, double x1, double y0, double y1, double z0, double z1, Color colour) {
+      final p = [
+        [x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0],
+        [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1],
+      ];
+      void quad(List<int> idx) {
+        final pts = [for (final i in idx) toScreen(p[i][0], p[i][1], p[i][2])];
+        final depth = [for (final i in idx) project(p[i][0], p[i][1], p[i][2]).dy].reduce((a, b) => a + b) / 4;
+        faces.add(_Face(pts, depth, colour));
+      }
+
+      quad([4, 5, 6, 7]); // top
+      quad([0, 1, 5, 4]); // front
+      quad([1, 2, 6, 5]); // right
+      quad([2, 3, 7, 6]); // back
+      quad([3, 0, 4, 7]); // left
+    }
+
+    final half = model.columnSideM / 2;
+    final slabZ = model.slabThicknessM;
+
+    // Columns: full height, one box each.
+    for (final x in xs) {
+      for (final y in ys) {
+        box(x - half, x + half, y - half, y + half, 0, model.heightM, const Color(0xFF8FA6BF));
+      }
+    }
+
+    // Beams and the floor plate at each level.
+    final bh = model.beamDepthM / 2, bw = model.beamWidthM / 2;
+    for (var f = 0; f < levels.length; f++) {
+      if (onlyFloor != null && onlyFloor != f) continue;
+      final z = levels[f];
+      // The slab plate, under the beams.
+      box(0, w, 0, d, z - slabZ, z, const Color(0xFF6E86A3));
+      for (final x in xs) {
+        box(x - bw, x + bw, 0, d, z - model.beamDepthM, z, const Color(0xFF9FB3C8));
+      }
+      for (final y in ys) {
+        box(0, w, y - bh, y + bh, z - model.beamDepthM, z, const Color(0xFF9FB3C8));
+      }
+    }
+
+    // Back to front, so a near face covers a far one.
+    faces.sort((a, b) => a.depth.compareTo(b.depth));
+    final edge = Paint()
+      ..color = const Color(0xFF04101C).withValues(alpha: 0.55)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.5;
+    for (final f in faces) {
+      final path = Path()..moveTo(f.points[0].dx, f.points[0].dy);
+      for (var i = 1; i < f.points.length; i++) {
+        path.lineTo(f.points[i].dx, f.points[i].dy);
+      }
+      path.close();
+      canvas.drawPath(path, Paint()..color = f.colour.withValues(alpha: 0.92));
+      canvas.drawPath(path, edge);
     }
   }
 
   @override
   bool shouldRepaint(covariant _Model3DPainter old) =>
-      old.azimuthDeg != azimuthDeg || old.elevationDeg != elevationDeg || old.onlyFloor != onlyFloor;
+      old.azimuthDeg != azimuthDeg ||
+      old.elevationDeg != elevationDeg ||
+      old.onlyFloor != onlyFloor ||
+      old.solid != solid;
+}
+
+
+class _Face {
+  _Face(this.points, this.depth, this.colour);
+  final List<Offset> points;
+  final double depth;
+  final Color colour;
 }

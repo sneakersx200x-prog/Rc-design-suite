@@ -82,6 +82,16 @@ class BuildingModel {
   /// The design areal load the columns carry, from the Loads screen.
   final double designLoadKnm2;
 
+  /// Provisional sections, from his own workbook, used to draw the model as
+  /// concrete until the element engines compute their own: his column schedule
+  /// gives 500 x 500 for the lower group, his 3D summary block gives the
+  /// deepest beam at 700 mm and the slab at 140 mm. They are labelled as
+  /// provisional wherever the model is shown as a solid.
+  double get columnSideM => 0.50;
+  double get beamWidthM => 0.25;
+  double get beamDepthM => 0.70;
+  double get slabThicknessM => 0.14;
+
   /// How many floors the building has, and the storey height. His file states
   /// five floors and 15.5 m overall.
   final int floors;

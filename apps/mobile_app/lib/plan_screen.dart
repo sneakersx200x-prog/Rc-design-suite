@@ -85,8 +85,10 @@ class _PlanScreenState extends State<PlanScreen> {
                     child: Model3D(model: m),
                   ),
                   const SizedBox(height: 14),
-                  Text('Every line is a column, a beam or a floor plate the model already holds, placed by its own '
-                      'coordinates and its own level. Turning it changes nothing in the model; it is the same data seen from another side.',
+                  Text('Drawn as concrete: a box for every column, a box for every beam, a plate for every floor, '
+                      'all placed by the model\'s own coordinates and levels. The sections are provisional and come from his '
+                      'workbook (500 x 500 columns, 700 mm beams, 140 mm slabs) until the element engines compute their own. '
+                      'Turning it changes nothing in the model.',
                       style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope', height: 1.5)),
                 ],
     );
