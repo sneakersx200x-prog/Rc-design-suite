@@ -50,7 +50,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
     final panels = m.panels;
     final t = double.tryParse(_thickness.text.trim()) ?? 0;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        SectionLabel(tr('THE SLAB'), trailing: tr('one thickness for the floor')),
+        SectionLabel(tr('THE SLAB'), trailing: tr('one thickness')),
         const SizedBox(height: 8),
         Row(children: [
           SizedBox(
@@ -227,6 +227,8 @@ class _SlabPanelListState extends State<SlabPanelList> {
                       'M+ ${tw.asPosShort.toStringAsFixed(0)} · M- ${tw.asNegShort.toStringAsFixed(0)} mm²/m'),
                   _kv('Steel, long direction',
                       'M+ ${tw.asPosLong.toStringAsFixed(0)} · M- ${tw.asNegLong.toStringAsFixed(0)} mm²/m'),
+                  _kv('Deflection, L/t rule',
+                      'L/t ${tw.ltRatio.toStringAsFixed(1)}  ·  ${tw.deflectionOk ? 'OK' : 'REVIEW'}'),
                   _kv('Mu,lim', '${tw.muLim.toStringAsFixed(1)} kN.m/m'),
                   _kv('Shear', '${tw.qu.toStringAsFixed(2)} against ${tw.qcu.toStringAsFixed(2)} MPa'),
                   _kv('Steel weight, required', '${tw.steelKgPerM2.toStringAsFixed(1)} kg/m²'),

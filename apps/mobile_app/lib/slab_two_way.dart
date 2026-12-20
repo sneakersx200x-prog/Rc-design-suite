@@ -39,6 +39,7 @@ class TwoWayDesign {
     required this.betaP,
     required this.thicknessRequired,
     required this.thickness,
+    required this.ltRatio,
     required this.alpha,
     required this.beta,
     required this.mPosShortCode,
@@ -66,6 +67,11 @@ class TwoWayDesign {
   final bool twoWay;
   final double betaP;
   final double thicknessRequired, thickness;
+
+  /// The span/effective-depth ratio the thickness requirement implies, which is
+  /// the code's own deflection control for a two-way slab: his sheet carries no
+  /// separate deflection calculation, it takes the thickness from this ratio.
+  final double ltRatio;
   final double alpha, beta;
   final double mPosShortCode, mPosLongCode;
   final double mPosShortTable, mPosLongTable;
@@ -76,6 +82,11 @@ class TwoWayDesign {
   final List<String> reviews;
 
   bool get thicknessOk => thickness >= thicknessRequired - 1e-9;
+
+  /// Deflection is controlled by the span/depth rule that set the thickness, so
+  /// it stands or falls with the thickness. Stated, not recalculated by a second
+  /// method his sheet does not use.
+  bool get deflectionOk => thicknessOk;
   bool get flexureOk => [
         mPosShort,
         mNegShort,
@@ -201,6 +212,7 @@ TwoWayDesign designTwoWaySolid({
     betaP: betaP,
     thicknessRequired: thicknessRequired,
     thickness: thickness,
+    ltRatio: shortSpan * 1000 / thicknessRequired,
     alpha: alpha,
     beta: beta,
     mPosShortCode: mPosShortCode,
