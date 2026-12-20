@@ -4,11 +4,11 @@
 // Two versions for him to compare: the same frame over the photograph held
 // back to a heavily blurred quarter, and the frame alone on the navy gradient.
 
-import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'iso_frame.dart';
 import 'tokens.dart';
 
 class SplashVector extends StatefulWidget {
@@ -53,7 +53,11 @@ class _SplashVectorState extends State<SplashVector> with SingleTickerProviderSt
               child: Image.asset('assets/brand/hero.jpg', fit: BoxFit.cover),
             ),
           ),
-        const CustomPaint(painter: _VectorHero()),
+        const Positioned.fill(
+          top: 16, bottom: 296,
+          child: Padding(padding: EdgeInsets.symmetric(horizontal: 8), child: IsoFrame()),
+        ),
+        const CustomPaint(painter: _Backdrop()),
         SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
@@ -83,10 +87,10 @@ class _SplashVectorState extends State<SplashVector> with SingleTickerProviderSt
   }
 }
 
-/// The frame, the glow, the grid and the dimension ticks, in one painter so
-/// the whole hero is one pass and one shader.
-class _VectorHero extends CustomPainter {
-  const _VectorHero();
+/// The blueprint grid and the corner ticks the sheet sits on. The drawing
+/// itself is IsoFrame, so it stays sharp at any DPI.
+class _Backdrop extends CustomPainter {
+  const _Backdrop();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -102,62 +106,6 @@ class _VectorHero extends CustomPainter {
       canvas.drawLine(Offset(0, y), Offset(size.width, y), grid);
     }
 
-    // The frame's own bounds, so the glow sits behind it and the strokes fade
-    // down the drawing rather than down the screen.
-    final top = size.height * 0.16;
-    final height = size.height * 0.46;
-    final glowCentre = Offset(size.width / 2, top + height * 0.45);
-    final glow = Paint()
-      ..shader = RadialGradient(colors: [
-        MColors.blue600.withValues(alpha: 0.38),
-        MColors.blue600.withValues(alpha: 0.0),
-      ]).createShader(Rect.fromCircle(center: glowCentre, radius: size.width * 0.62));
-    canvas.drawCircle(glowCentre, size.width * 0.62, glow);
-
-    final stroke = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.15
-      ..strokeCap = StrokeCap.round
-      ..shader = LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [Colors.white.withValues(alpha: 0.92), Colors.white.withValues(alpha: 0.0)],
-      ).createShader(Rect.fromLTWH(0, top - 30, size.width, height + 120));
-
-    final u = size.width / 7.2;
-    final origin = Offset(size.width / 2, top + height * 0.62);
-    const bays = 2;
-    Offset pt(int i, int j, double k) => Offset(
-          origin.dx + (i - j) * u * 0.866,
-          origin.dy + (i + j) * u * 0.5 - k * u * 0.92,
-        );
-
-    const levels = [0.0, 1.0, 2.0];
-    // Columns.
-    for (var i = 0; i <= bays; i++) {
-      for (var j = 0; j <= bays; j++) {
-        for (var l = 0; l < levels.length - 1; l++) {
-          canvas.drawLine(pt(i, j, levels[l]), pt(i, j, levels[l + 1]), stroke);
-        }
-      }
-    }
-    // Beams at every level, and the slab edge at the top one.
-    for (var l = 1; l < levels.length; l++) {
-      final k = levels[l];
-      for (var i = 0; i <= bays; i++) {
-        for (var j = 0; j <= bays; j++) {
-          if (i < bays) canvas.drawLine(pt(i, j, k), pt(i + 1, j, k), stroke);
-          if (j < bays) canvas.drawLine(pt(i, j, k), pt(i, j + 1, k), stroke);
-        }
-      }
-    }
-    // A dimension line down the left, the way a section is dimensioned.
-    final dim = Paint()
-      ..color = Colors.white.withValues(alpha: 0.22)
-      ..strokeWidth = 1;
-    final a = pt(0, bays, 0);
-    final b = pt(0, 0, 0);
-    canvas.drawLine(a, b, dim);
     final tick = Paint()
       ..color = Colors.white.withValues(alpha: 0.35)
       ..strokeWidth = 1.2;
