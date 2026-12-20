@@ -86,10 +86,10 @@ class Workbook:
 TOKEN = re.compile(r"""
     (?P<ws>\s+)
   | (?P<string>"(?:[^"]|"")*")
-  | (?P<ref>(?:'(?:[^']|'')+'|[A-Za-z_\u0600-\u06FF][\w\u0600-\u06FF\.]*)!)?\$?[A-Z]{1,3}\$?\d+(?::\$?[A-Z]{1,3}\$?\d+)?
+  | (?P<ref>(?:(?:'(?:[^']|'')+'|[A-Za-z_\u0600-\u06FF][\w\u0600-\u06FF\.]*)!)?\$?[A-Z]{1,3}\$?\d+(?::\$?[A-Z]{1,3}\$?\d+)?)
   | (?P<name>[A-Za-z_\u0600-\u06FF][\w\u0600-\u06FF\.]*)
   | (?P<num>\d+(?:\.\d*)?(?:[eE][+-]?\d+)?|\.\d+)
-  | (?P<op><=|>=|<>|[-+*/^&=<>%(),;:])
+  | (?P<op><=|>=|<>|[-+*/^&=<>%(),;:{}])
 """, re.X)
 
 
@@ -160,6 +160,23 @@ class Parser:
                 left = ('call', val.upper(), args)
             else:
                 left = ('name', val.upper())
+        elif kind == 'op' and val == '{':
+            rows = [[]]
+            if self.peek()[1] != '}':
+                while True:
+                    rows[-1].append(self.expr(0))
+                    t = self.peek()[1]
+                    if t == ',':
+                        self.next()
+                        continue
+                    if t == ';':
+                        self.next()
+                        rows.append([])
+                        continue
+                    break
+            if self.next()[1] != '}':
+                raise SyntaxError('expected }')
+            left = ('array', rows)
         elif kind == 'op' and val == '(':
             left = self.expr(0)
             if self.next()[1] != ')':
@@ -228,6 +245,37 @@ def col_name(n):
     return s
 
 
+def as_list(v):
+    if isinstance(v, tuple) and v[0] == 'range':
+        raise Err('range in a context that needs one value')
+    if isinstance(v, tuple) and v[0] == 'arr':
+        return [x for row in v[1] for x in row]
+    return None
+
+
+def bin_scalar(op, l, r):
+    if op == '&':
+        return text(l) + text(r)
+    if op in ('=', '<>', '<', '>', '<=', '>='):
+        a, b = cmp_vals(l, r)
+        return {'=': a == b, '<>': a != b, '<': a < b, '>': a > b,
+                '<=': a <= b, '>=': a >= b}[op]
+    a, b = num(l), num(r)
+    if op == '+':
+        return a + b
+    if op == '-':
+        return a - b
+    if op == '*':
+        return a * b
+    if op == '/':
+        if b == 0:
+            raise Err('div0')
+        return a / b
+    if op == '^':
+        return a ** b
+    raise Err(f'bad operator {op}')
+
+
 class Evaluator:
     def __init__(self, wb, sheet):
         self.wb = wb
@@ -247,7 +295,15 @@ class Evaluator:
         if c is None:
             val = None
         elif c['f']:
-            val = self.eval(parse_formula(c['f']), key[0])
+            prev = getattr(self, 'cur', None)
+            self.cur = (key[0], ref)
+            try:
+                val = self.eval(parse_formula(c['f']), key[0])
+            finally:
+                self.cur = prev
+                # A cell that raises must not stay marked as in progress, or
+                # every later reader of it reports a false circular reference.
+                self.visiting.discard(key)
         else:
             val = coerce(c['v'])
         self.visiting.discard(key)
@@ -284,6 +340,12 @@ class Evaluator:
             if name == 'FALSE':
                 return False
             target = self.wb.names.get(name)
+            if not target:
+                lower = getattr(self.wb, 'names_lc', None)
+                if lower is None:
+                    lower = {k.lower(): v for k, v in self.wb.names.items()}
+                    self.wb.names_lc = lower
+                target = lower.get(name.lower())
             if target:
                 s, a, b = split_ref(target)
                 if b:
@@ -294,25 +356,25 @@ class Evaluator:
             op = node[1]
             l = self.eval(node[2], sheet)
             r = self.eval(node[3], sheet)
-            if op == '&':
-                return text(l) + text(r)
-            if op in ('=', '<>', '<', '>', '<=', '>='):
-                a, b = cmp_vals(l, r)
-                return {'=': a == b, '<>': a != b, '<': a < b, '>': a > b,
-                        '<=': a <= b, '>=': a >= b}[op]
-            a, b = num(l), num(r)
-            if op == '+':
-                return a + b
-            if op == '-':
-                return a - b
-            if op == '*':
-                return a * b
-            if op == '/':
-                if b == 0:
-                    raise Err('div0')
-                return a / b
-            if op == '^':
-                return a ** b
+            if isinstance(l, tuple) and l[0] == 'range':
+                l = ('arr', [self.range_values(l[1], l[2], l[3])])
+            if isinstance(r, tuple) and r[0] == 'range':
+                r = ('arr', [self.range_values(r[1], r[2], r[3])])
+            ll, rl = as_list(l), as_list(r)
+            if ll is not None or rl is not None:
+                # Element-wise, the way SUMPRODUCT reads a range compared with a
+                # scalar. A range on one side only broadcasts the other side.
+                ll = ll if ll is not None else [l]
+                rl = rl if rl is not None else [r]
+                n = max(len(ll), len(rl))
+                if len(ll) not in (1, n) or len(rl) not in (1, n):
+                    raise Err('shape mismatch')
+                return ('arr', [[bin_scalar(op, ll[i if len(ll) > 1 else 0],
+                                            rl[i if len(rl) > 1 else 0])
+                                 for i in range(n)]])
+            return bin_scalar(op, l, r)
+        if kind == 'array':
+            return ('arr', [[self.eval(x, sheet) for x in row] for row in node[1]])
         if kind == 'call':
             return self.call(node[1], node[2], sheet)
         raise Err(f'bad node {kind}')
@@ -325,6 +387,8 @@ class Evaluator:
             v = val(i)
             if isinstance(v, tuple) and v[0] == 'range':
                 return [x for x in self.range_values(v[1], v[2], v[3]) if x is not None]
+            if isinstance(v, tuple) and v[0] == 'arr':
+                return [x for row in v[1] for x in row if x is not None]
             return [v]
 
         def nums(i):
@@ -341,6 +405,8 @@ class Evaluator:
                         pass
             return out
 
+        if fn in ('TRUE', 'FALSE'):
+            return fn == 'TRUE'
         if fn == 'IF':
             cond = val(0)
             return val(1) if truthy(cond) else (val(2) if len(arg_nodes) > 2 else False)
@@ -442,6 +508,16 @@ class Evaluator:
             return val(k)
         if fn == 'INDEX':
             rng = val(0)
+            if isinstance(rng, tuple) and rng[0] == 'arr':
+                rows_ = rng[1]
+                ri = int(num(val(1))) if len(arg_nodes) > 1 else 1
+                ci = int(num(val(2))) if len(arg_nodes) > 2 else 1
+                if len(arg_nodes) == 2:
+                    if len(rows_) == 1:
+                        ci, ri = ri, 1
+                if not (1 <= ri <= len(rows_) and 1 <= ci <= len(rows_[0])):
+                    raise Err('index out of range')
+                return rows_[ri - 1][ci - 1]
             if not (isinstance(rng, tuple) and rng[0] == 'range'):
                 raise Err('index on non-range')
             s, a, b = rng[1], rng[2], rng[3]
@@ -459,6 +535,13 @@ class Evaluator:
         if fn == 'MATCH':
             target = val(0)
             rng = val(1)
+            if isinstance(rng, tuple) and rng[0] == 'arr':
+                vals = [x for row in rng[1] for x in row]
+                for k, v in enumerate(vals, start=1):
+                    a, b = cmp_vals(v, target)
+                    if a == b:
+                        return float(k)
+                raise Err('#N/A')
             if not (isinstance(rng, tuple) and rng[0] == 'range'):
                 raise Err('match on non-range')
             vals = self.range_values(rng[1], rng[2], rng[3])
@@ -482,10 +565,89 @@ class Evaluator:
             crit = text(val(1))
             vals = self.range_values(rng[1], rng[2], rng[3])
             return float(sum(1 for v in vals if matches(v, crit)))
+        if fn == 'COUNTIFS':
+            pairs = len(arg_nodes) // 2
+            cols = []
+            for i in range(pairs):
+                rng = val(2 * i)
+                if not (isinstance(rng, tuple) and rng[0] == 'range'):
+                    raise Err('countifs on non-range')
+                cols.append((self.range_values(rng[1], rng[2], rng[3]),
+                             text(val(2 * i + 1))))
+            n = min(len(c[0]) for c in cols)
+            return float(sum(1 for k in range(n)
+                             if all(matches(c[0][k], c[1]) for c in cols)))
+        if fn in ('CEILING', 'FLOOR'):
+            x = num(val(0))
+            sig = num(val(1)) if len(arg_nodes) > 1 else 1.0
+            if sig == 0:
+                return 0.0
+            q = x / abs(sig)
+            q = math.ceil(q - 1e-12) if fn == 'CEILING' else math.floor(q + 1e-12)
+            return q * abs(sig)
+        if fn == 'SMALL':
+            vs = sorted(nums(0))
+            k = int(num(val(1)))
+            if not (1 <= k <= len(vs)):
+                raise Err('#NUM')
+            return vs[k - 1]
+        if fn == 'LARGE':
+            vs = sorted(nums(0), reverse=True)
+            k = int(num(val(1)))
+            if not (1 <= k <= len(vs)):
+                raise Err('#NUM')
+            return vs[k - 1]
+        if fn == 'SUBSTITUTE':
+            src = text(val(0))
+            old = text(val(1))
+            new = text(val(2))
+            if len(arg_nodes) > 3:
+                k = int(num(val(3)))
+                parts = src.split(old)
+                if 1 <= k < len(parts):
+                    return old.join(parts[:k]) + new + old.join(parts[k:])
+                return src
+            return src.replace(old, new)
+        if fn == 'N':
+            v = val(0)
+            if isinstance(v, bool):
+                return 1.0 if v else 0.0
+            if isinstance(v, (int, float)):
+                return float(v)
+            return 0.0
+        if fn == 'MID':
+            src = text(val(0))
+            start = int(num(val(1)))
+            length = int(num(val(2)))
+            return src[max(0, start - 1):max(0, start - 1) + max(0, length)]
+        if fn == 'CHAR':
+            return chr(int(num(val(0))))
+        if fn == 'TRIM':
+            return ' '.join(text(val(0)).split())
+        if fn == 'UPPER':
+            return text(val(0)).upper()
+        if fn == 'LOWER':
+            return text(val(0)).lower()
+        if fn == 'REPT':
+            return text(val(0)) * int(num(val(1)))
+        if fn == 'ATAN':
+            return math.atan(num(val(0)))
         if fn == 'COUNT':
             return float(len(nums(0)))
-        if fn == 'ROW':
-            return 0.0
+        if fn in ('ROW', 'COLUMN'):
+            cur = getattr(self, 'cur', None)
+            if len(arg_nodes) == 0:
+                if cur is None:
+                    raise Err('ROW without a current cell')
+                c_, r_ = col_row(cur[1])
+            else:
+                node = arg_nodes[0]
+                if node[0] == 'ref':
+                    sref, a_, _ = split_ref(node[1])
+                    c_, r_ = col_row(a_)
+                else:
+                    raise Err('ROW on a computed argument')
+            return float(r_ if fn == 'ROW' else c_)
         raise Err(f'unhandled function {fn}')
 
 
@@ -493,13 +655,29 @@ def matches(v, crit):
     crit = crit.strip()
     if crit.startswith('"') and crit.endswith('"'):
         crit = crit[1:-1]
-    if crit.startswith('*') and crit.endswith('*'):
-        return text(v).lower().find(crit.strip('*').lower()) >= 0
-    if crit.startswith('*'):
-        return text(v).lower().endswith(crit[1:].lower())
-    if crit.endswith('*'):
-        return text(v).lower().startswith(crit[:-1].lower())
-    return text(v) == crit
+    m = re.match(r'^(<=|>=|<>|<|>|=)(.*)$', crit)
+    if m:
+        op, rest = m.group(1), m.group(2)
+        try:
+            target = float(rest)
+        except ValueError:
+            target = rest
+        if isinstance(target, float):
+            try:
+                x = num(v)
+            except Err:
+                return False
+        else:
+            x = text(v)
+        return {'=': x == target, '<>': x != target, '<': x < target,
+                '>': x > target, '<=': x <= target, '>=': x >= target}[op]
+    if '*' in crit or '?' in crit:
+        pat = '^' + re.escape(crit).replace(r'\*', '.*').replace(r'\?', '.') + '$'
+        return re.match(pat, text(v), re.I) is not None
+    try:
+        return num(v) == float(crit)
+    except (Err, ValueError):
+        return text(v) == crit
 
 
 def coerce(v):

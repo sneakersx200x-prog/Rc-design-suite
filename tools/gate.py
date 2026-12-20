@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+"""The evaluator gate.
+
+Every formula cell on the sheets this app ships must reproduce the workbook's
+own cached value. A cell whose cached value is stale in the workbook is listed
+in tools/gate/known-cache-drift.json with the evidence that proves which side is
+wrong, and that listing is itself checked: if a listed cell starts matching, the
+gate fails and the entry must be removed, so the list cannot rot.
+
+Usage:
+  python3 tools/gate.py WORKBOOK.xlsx [--sheet 'Sheet Name'] [--quiet]
+"""
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from graph_compile import Workbook, Evaluator, Err, close, coerce, col_row  # noqa: E402
+
+SHEETS = [
+    'كاب خوازيق Pile Cap',
+    'القواعد Footings',
+    'الأعمدة Columns',
+    'البلاطات Slabs',
+    'الكمرات Beams',
+]
+DRIFT_PATH = os.path.join(HERE, 'gate', 'known-cache-drift.json')
+
+
+def load_drift():
+    if not os.path.exists(DRIFT_PATH):
+        return {}
+    with open(DRIFT_PATH, encoding='utf-8') as fh:
+        rows = json.load(fh)
+    return {(r['sheet'], r['cell']): r for r in rows}
+
+
+def run_sheet(wb, sheet, drift, quiet):
+    cells = wb.sheet(sheet)
+    ev = Evaluator(wb, sheet)
+    total = matched = errors = 0
+    unexplained = []
+    drifted = []
+    stale_entries = []
+    seen_drift = set()
+    for ref, c in sorted(cells.items(), key=lambda kv: (col_row(kv[0])[1], col_row(kv[0])[0])):
+        if not c['f']:
+            continue
+        total += 1
+        cached = coerce(c['v'])
+        try:
+            got = ev.cell(sheet, ref)
+            ok = close(got, cached)
+            note = got
+        except (Err, SyntaxError, RecursionError) as e:
+            ok = False
+            note = f'ERROR {e}'
+            errors += 1
+        if ok:
+            matched += 1
+            if (sheet, ref) in drift:
+                stale_entries.append(ref)
+        elif (sheet, ref) in drift:
+            seen_drift.add(ref)
+            drifted.append((ref, note, cached, drift[(sheet, ref)]['reason']))
+        else:
+            unexplained.append((ref, c['f'][:70], note, cached))
+    for ref, entry in drift.items():
+        if ref[0] == sheet and ref[1] not in seen_drift and ref[1] not in stale_entries:
+            stale_entries.append(ref[1])
+    return dict(sheet=sheet, total=total, matched=matched, errors=errors,
+                unexplained=unexplained, drifted=drifted, stale=stale_entries)
+
+
+def main(argv):
+    if len(argv) < 2:
+        print(__doc__)
+        return 2
+    path = argv[1]
+    only = None
+    quiet = '--quiet' in argv
+    if '--sheet' in argv:
+        only = argv[argv.index('--sheet') + 1]
+    drift = load_drift()
+    wb = Workbook(path)
+    sheets = [only] if only else SHEETS
+    failed = False
+    for sheet in sheets:
+        r = run_sheet(wb, sheet, drift, quiet)
+        pct = (100.0 * r['matched'] / r['total']) if r['total'] else 100.0
+        print(f"{sheet}: {r['matched']}/{r['total']} matched ({pct:.2f}%), "
+              f"{len(r['unexplained'])} unexplained, {len(r['drifted'])} known drift")
+        for ref, f, got, cached in r['unexplained'][:12]:
+            print(f'  UNEXPLAINED {ref}: {f}')
+            print(f'      got={got!r} cached={cached!r}')
+        if len(r['unexplained']) > 12:
+            print(f'  ... {len(r["unexplained"]) - 12} more unexplained')
+        for ref, got, cached, reason in r['drifted']:
+            print(f'  drift {ref}: {reason}')
+        for ref in r['stale']:
+            print(f'  STALE ENTRY {ref}: it matches now, remove it from known-cache-drift.json')
+            failed = True
+        if r['unexplained'] or r['errors']:
+            failed = True
+    print('GATE: ' + ('FAIL' if failed else 'PASS'))
+    return 1 if failed else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv))

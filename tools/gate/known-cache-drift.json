@@ -1,0 +1,8 @@
+[
+  {
+    "sheet": "كاب خوازيق Pile Cap",
+    "cell": "C240",
+    "reason": "stale cache in build311: the cached string still holds the pre-detail bar count and spacing (blank, 0.0 mm) while the cells it reads hold 39 bars at 132.9 mm, and the summary cell B245 was cached with 39 at 132.9. The evaluator reads the live cells.",
+    "evidence": "Pile Cap D241=39, E241=132.8947368421, B245 cached text says 39 phi16 at 132.9 mm"
+  }
+]
