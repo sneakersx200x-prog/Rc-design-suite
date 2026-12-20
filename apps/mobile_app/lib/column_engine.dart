@@ -157,6 +157,8 @@ class ColumnLocation {
     required this.reactionKN,
     required this.mxKNm,
     required this.myKNm,
+    this.mxByStoreyKNm = const [],
+    this.myByStoreyKNm = const [],
     this.sourceCells = '',
   });
 
@@ -165,6 +167,12 @@ class ColumnLocation {
   final double reactionKN;
   final double mxKNm;
   final double myKNm;
+
+  /// The joint moment at each storey, bottom first, from the plane frame. The
+  /// card prints these so a column group that covers several floors shows what
+  /// each floor gives instead of one number repeated.
+  final List<double> mxByStoreyKNm;
+  final List<double> myByStoreyKNm;
   final String sourceCells;
 
   bool get active => type != ColumnType.none;
@@ -184,6 +192,8 @@ class ColumnGroupResult {
     required this.momentFactor,
     required this.mxKNm,
     required this.myKNm,
+    this.mxByStoreyKNm = const [],
+    this.myByStoreyKNm = const [],
     required this.mdXKNm,
     required this.mdYKNm,
     required this.mEqXKNm,
@@ -235,6 +245,11 @@ class ColumnGroupResult {
   final double momentFactor;
   final double mxKNm;
   final double myKNm;
+
+  /// The joint moment at each storey, bottom first, from the plane frame, so a
+  /// group covering several floors shows what each floor gives.
+  final List<double> mxByStoreyKNm;
+  final List<double> myByStoreyKNm;
 
   /// The design moments the steel and the capacity checks are made against.
   final double mdXKNm;
@@ -622,6 +637,8 @@ class ColumnsDesign {
         storeyLoadKN: storeyLoad[i],
         momentFactor: factor,
         mxKNm: loc.mxKNm,
+        mxByStoreyKNm: loc.mxByStoreyKNm,
+        myByStoreyKNm: loc.myByStoreyKNm,
         mdXKNm: mdX,
         mdYKNm: mdY,
         mEqXKNm: mEqX,
@@ -841,6 +858,8 @@ ColumnsDesign modelColumnDesign(BuildingModel model,
           (c.j < ey.length ? ey[c.j] : model.loadPerFloorOn(c) / 2) * fy,
       mxKNm: mx,
       myKNm: my,
+      mxByStoreyKNm: xByStorey,
+      myByStoreyKNm: yByStorey,
       sourceCells: 'model: ${c.id} tributary ${c.tributaryM2.toStringAsFixed(2)} m2, '
           'joint moment shared by the plane frame',
     ));

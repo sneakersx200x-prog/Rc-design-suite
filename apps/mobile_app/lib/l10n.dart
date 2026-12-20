@@ -133,6 +133,8 @@ const Map<String, String> _ar = {
   'wu per span: {0}': 'wu لكل بحر: {0}',
   'one line per beam': 'خط لكل كمرة',
   'THE BALANCE': 'الموازنة',
+  'Mx by storey, bottom first: {0} kN·m': 'Mx لكل دور، من الأسفل: {0} kN·m',
+  'My by storey, bottom first: {0} kN·m': 'My لكل دور، من الأسفل: {0} kN·m',
   '{0} m² at {1} kN/m²': '{0} م² عند {1} kN/m²',
   'Slab on the frame': 'البلاطة على الإطار',
   '{0} of {1}': '{0} من {1}',

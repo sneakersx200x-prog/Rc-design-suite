@@ -316,6 +316,36 @@ class _ColumnScreenState extends State<ColumnScreen> {
             'the plane frame, which is what says how the joint shares.'),
             style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, height: 1.4, color: Sheet.p.mutedDeep)),
       ),
+      // The moment the frame gives each storey, so the group cannot read as one
+      // number repeated down the building.
+      if (g.mxByStoreyKNm.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Text(
+              trf('Mx by storey, bottom first: {0} kN·m', [
+                g.mxByStoreyKNm.map((m) => m.toStringAsFixed(1)).join('  /  '),
+              ]),
+              style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 10.5,
+                  height: 1.35,
+                  color: Sheet.p.ink)),
+        ),
+      if (g.myByStoreyKNm.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Text(
+              trf('My by storey, bottom first: {0} kN·m', [
+                g.myByStoreyKNm.map((m) => m.toStringAsFixed(1)).join('  /  '),
+              ]),
+              style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 10.5,
+                  height: 1.35,
+                  color: Sheet.p.ink)),
+        ),
       SheetValue(label: tr('Joint moment  Mx'), value: g.mxKNm.toStringAsFixed(2), unit: 'kN·m'),
       SheetValue(label: tr('Joint moment  My'), value: g.myKNm.toStringAsFixed(2), unit: 'kN·m'),
       SheetValue(label: tr('Design moment  Md x'), value: g.mdXKNm.toStringAsFixed(2), unit: 'kN·m'),
