@@ -186,6 +186,8 @@ class ColumnGroupResult {
     required this.myKNm,
     required this.mdXKNm,
     required this.mdYKNm,
+    required this.mEqXKNm,
+    required this.mEqYKNm,
     required this.puKN,
     required this.lambda,
     required this.requiredAreaMm2,
@@ -237,6 +239,12 @@ class ColumnGroupResult {
   /// The design moments the steel and the capacity checks are made against.
   final double mdXKNm;
   final double mdYKNm;
+
+  /// The equivalent single-axis moments the bending check compares with the two
+  /// capacities, after the biaxial beta. The strain-compatibility cross-check
+  /// uses the same two.
+  final double mEqXKNm;
+  final double mEqYKNm;
   final double puKN;
   final double lambda;
   final double requiredAreaMm2;
@@ -598,6 +606,8 @@ class ColumnsDesign {
         mxKNm: loc.mxKNm,
         mdXKNm: mdX,
         mdYKNm: mdY,
+        mEqXKNm: mEqX,
+        mEqYKNm: mEqY,
         myKNm: loc.myKNm,
         puKN: pu[i],
         lambda: lambda,

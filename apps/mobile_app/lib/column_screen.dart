@@ -1,6 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import 'building_model.dart';
+import 'column_biaxial_check.dart';
 import 'column_engine.dart';
 import 'column_reference.dart';
 import 'cover_inputs.dart';
@@ -289,12 +292,74 @@ class _ColumnScreenState extends State<ColumnScreen> {
             'not the joint moment above.',
             style: TextStyle(fontFamily: 'Manrope', fontSize: 9.5, height: 1.4, color: Color(0xFF5F7590))),
       ),
+      _biaxialCrossCheck(g),
       SheetValue(label: 'Slenderness  lambda', value: g.lambda.toStringAsFixed(2)),
       const SizedBox(height: 10),
       SheetValue(label: 'Main steel', value: g.mainSteelKg.toStringAsFixed(1), unit: 'kg'),
       SheetValue(label: 'Stirrup steel', value: g.stirrupSteelKg.toStringAsFixed(1), unit: 'kg'),
       SheetValue(label: 'Concrete', value: g.concreteM3.toStringAsFixed(3), unit: 'm³'),
     ];
+  }
+
+  /// His strain-compatibility cross-check, reproduced and labelled the way his
+  /// sheet labels it. It is a second opinion on the section, not the verdict:
+  /// the governing check above is the one the design path decides on, and this
+  /// block says so in its own heading.
+  Widget _biaxialCrossCheck(ColumnGroupResult g) {
+    final c = design.config;
+    final r = strainCompatCheck(
+      bMm: g.bMm,
+      hMm: g.hMm,
+      dPrimeMm: c.coverMm + g.stirrupDiaMm + g.barDiaMm / 2,
+      barsFaceB: g.barsPerFaceB,
+      barsFaceH: g.barsPerFaceH,
+      barDiaMm: g.barDiaMm,
+      fcu: c.fcu,
+      fy: c.fy,
+      puKN: g.puKN,
+      mEqXKNm: g.mEqXKNm,
+      mEqYKNm: g.mEqYKNm,
+    );
+    final utilSc = math.max(r.mCapXKNm > 0 ? g.mEqXKNm / r.mCapXKNm : 0.0,
+        r.mCapYKNm > 0 ? g.mEqYKNm / r.mCapYKNm : 0.0);
+    final dx = g.mCapXKNm > 0 ? 100 * (r.mCapXKNm / g.mCapXKNm - 1) : 0.0;
+    final dy = g.mCapYKNm > 0 ? 100 * (r.mCapYKNm / g.mCapYKNm - 1) : 0.0;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const SizedBox(height: 8),
+      const Text('STRAIN-COMPATIBILITY CROSS-CHECK  NOT VERIFIED',
+          style: TextStyle(
+              fontFamily: 'Manrope',
+              fontSize: 9,
+              letterSpacing: 1.1,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF7E93AA))),
+      const SizedBox(height: 2),
+      SheetValue(
+          label: 'M cap sc x',
+          value: r.mCapXKNm.toStringAsFixed(1),
+          unit: 'kN·m',
+          state: r.valid ? '${dx >= 0 ? '+' : ''}${dx.toStringAsFixed(1)}% vs the design path' : 'OUT OF RANGE',
+          stateColor: MColors.review),
+      SheetValue(
+          label: 'M cap sc y',
+          value: r.mCapYKNm.toStringAsFixed(1),
+          unit: 'kN·m',
+          state: r.valid ? '${dy >= 0 ? '+' : ''}${dy.toStringAsFixed(1)}% vs the design path' : 'OUT OF RANGE',
+          stateColor: MColors.review),
+      SheetValue(
+          label: 'Utilisation sc',
+          value: utilSc.toStringAsFixed(3),
+          state: 'CROSS-CHECK ONLY',
+          stateColor: MColors.review),
+      Padding(
+        padding: const EdgeInsets.only(top: 2, bottom: 4),
+        child: Text(
+            '${r.note}. The governing check above does not move on this number: his sheet labels '
+            'the cross-check NOT VERIFIED, and so does this card.',
+            style: const TextStyle(
+                fontFamily: 'Manrope', fontSize: 9.5, height: 1.4, color: Color(0xFF5F7590))),
+      ),
+    ]);
   }
 
   /// The fire check, from the same cover model the inputs screen edits: his
