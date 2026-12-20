@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'design/footing_drawings.dart';
 import 'design/sheet_scaffold.dart';
+import 'design/sheet_stored_values.dart';
 import 'design/tokens.dart';
 import 'footing_engine.dart';
 
@@ -123,6 +124,15 @@ class _FootingScreenState extends State<FootingScreen> {
           columnBMm: f.columnBMm,
           columnHMm: f.columnHMm,
         ),
+      ),
+      const SizedBox(height: 18),
+      // This footing's own row in his sheet, found by its name, read as stored.
+      SheetStoredValues(
+        sheet: 'القواعد Footings',
+        nameColumn: 'C',
+        name: f.code,
+        refs: const ['C', 'E', 'F', 'G', 'M', 'R', 'S'],
+        labels: const {'C': 'Footing'},
       ),
       const SizedBox(height: 18),
       const SectionLabel('BEARING', trailing: 'OWN ENGINE'),
