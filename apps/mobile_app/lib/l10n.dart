@@ -132,6 +132,12 @@ const Map<String, String> _ar = {
   '{0} spans · {1} storeys': '{0} بحور · {1} أدوار',
   'wu per span: {0}': 'wu لكل بحر: {0}',
   'one line per beam': 'خط لكل كمرة',
+  'THE BALANCE': 'الموازنة',
+  '{0} m² at {1} kN/m²': '{0} م² عند {1} kN/m²',
+  'Slab on the frame': 'البلاطة على الإطار',
+  '{0} of {1}': '{0} من {1}',
+  'The floor has {0} kN of factored slab load; the lines apply {1} kN. The difference must be zero, or the slab is not being shared out correctly.':
+      'الدور فيه {0} kN حمل بلاطة مضروب؛ والخطوط تحمل {1} kN. والفرق يجب أن يكون صفراً، وإلا فالبلاطة لا تُوزَّع توزيعاً صحيحاً.',
   'm': 'م',
   'along X, on grid line {0} m': 'على X، على خط {0} م',
   'along Y, on grid line {0} m': 'على Y، على خط {0} م',

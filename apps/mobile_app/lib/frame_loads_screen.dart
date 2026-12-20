@@ -121,6 +121,40 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
         const SizedBox(height: 6),
         for (final key in _keys) _field(model, key, inputs),
         const SizedBox(height: 18),
+        // The check that settles the load model: what the lines put on the
+        // frame against the floor's own factored load. A wrong way of sharing
+        // the slab out cannot hide behind it.
+        SectionLabel(tr('THE BALANCE'),
+            trailing: trf('{0} m² at {1} kN/m²', [
+              result.floorAreaM2.toStringAsFixed(0),
+              _num(model.designLoadKnm2.toStringAsFixed(3)),
+            ])),
+        const SizedBox(height: 4),
+        Row(children: [
+          Expanded(child: Text(tr('Slab on the frame'), style: MTypeSheet.item)),
+          Text('${result.appliedSlabKN.toStringAsFixed(1)} ${tr('kN')}',
+              style: MTypeSheet.value),
+          const SizedBox(width: 8),
+          SizedBox(
+            width: 74,
+            child: Text(
+                trf('{0} of {1}', [
+                  '${result.balancePercent >= 0 ? '+' : ''}${result.balancePercent.toStringAsFixed(2)}%',
+                  result.expectedSlabKN.toStringAsFixed(1),
+                ]),
+                style: MTypeSheet.unit,
+                textAlign: TextAlign.right),
+          ),
+        ]),
+        const SizedBox(height: 2),
+        Text(
+            trf('The floor has {0} kN of factored slab load; the lines apply {1} kN. The difference must be zero, '
+                'or the slab is not being shared out correctly.', [
+              _num(result.expectedSlabKN.toStringAsFixed(1)),
+              _num(result.appliedSlabKN.toStringAsFixed(1)),
+            ]),
+            style: MTypeSheet.unit.copyWith(height: 1.35)),
+        const SizedBox(height: 18),
         SectionLabel(tr('THE COMBINATION'), trailing: tr('as shown')),
         const SizedBox(height: 4),
         _combLine(tr('Dead'), inputs.deadFactor, result.totalDeadKnm),

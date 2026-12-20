@@ -10,6 +10,7 @@
 //
 // Pure Dart: no Flutter, no file, no screen state.
 
+import 'beam_loads.dart';
 import 'building_model.dart';
 import 'load_model.dart';
 
@@ -135,11 +136,45 @@ class FrameLoadJoint {
 }
 
 class FrameLoadResult {
-  const FrameLoadResult({required this.lines, required this.joints, required this.inputs});
+  const FrameLoadResult({
+    required this.lines,
+    required this.joints,
+    required this.inputs,
+    required this.floorAreaM2,
+    required this.appliedSlabKN,
+    required this.expectedSlabKN,
+    required this.selfWeightKN,
+    required this.wallKN,
+  });
 
   final List<FrameLoadLine> lines;
   final List<FrameLoadJoint> joints;
   final FrameLoadInputs inputs;
+
+  /// The slab area the frame is carrying, m2.
+  final double floorAreaM2;
+
+  /// The factored slab load the lines actually put on the frame: every line's
+  /// shear share times its length, summed.
+  final double appliedSlabKN;
+
+  /// The floor's own factored load: area times the factored areal load. The
+  /// two must agree, or the way the slab is shared out is wrong whichever
+  /// method produced it.
+  final double expectedSlabKN;
+
+  /// Beam self weight and wall line loads, unfactored, kN.
+  final double selfWeightKN;
+  final double wallKN;
+
+  /// How far the applied slab load is from the floor's own load, per cent.
+  double get balancePercent =>
+      expectedSlabKN <= 0 ? 0 : (appliedSlabKN - expectedSlabKN) / expectedSlabKN * 100;
+
+  /// Everything the frame carries, factored: the slab as applied, plus the
+  /// dead self weight and walls at the dead factor.
+  double get appliedTotalKN =>
+      appliedSlabKN + inputs.deadFactor * (selfWeightKN + wallKN);
 
   double get totalDeadKnm => lines.fold(0.0, (a, l) => a + l.deadKnm);
   double get totalLiveKnm => lines.fold(0.0, (a, l) => a + l.liveKnm);
@@ -169,53 +204,56 @@ double _tributary(double here, List<double> lines) {
 }
 
 /// The whole calculation, from the model's own geometry.
+///
+/// A line does not carry its full tributary width. The slab is two-way, and
+/// loading both directions at full tributary counts the floor twice: his plan
+/// is 15 m by 12 m, and each direction's full tributary covers the whole
+/// 180 m2. What reaches a line is its shear share of the panel, his Q, which
+/// is the shear-equivalent: Qx and Qy add up to the panel's own load, so the
+/// sum of every line's load equals the floor's load. The beam design keeps
+/// using P, the moment-equivalent, because that is what a beam's moment is
+/// designed on. They are different quantities for different jobs.
 FrameLoadResult computeFrameLoads(BuildingModel model, FrameLoadInputs inputs) {
   final xs = model.xLines, ys = model.yLines;
   final beamSelfKnm = model.beamWidthM * model.beamDepthM * 25.0;
   final lines = <FrameLoadLine>[];
+  // The share is taken on the unfactored loads and factored here, so the
+  // factors on the screen stay live inputs: change one and every line moves.
+  final totalKnm2 = inputs.totalDeadKnm2 + inputs.liveKnm2;
+  final liveFrac = totalKnm2 <= 0 ? 0.0 : inputs.liveKnm2 / totalKnm2;
 
-  for (var j = 0; j < ys.length; j++) {
-    final trib = _tributary(ys[j], ys);
-    final exterior = j == 0 || j == ys.length - 1;
+  for (final beamLine in model.beamLines) {
+    final alongX = beamLine.name.startsWith('X');
+    final index = int.tryParse(beamLine.name.substring(1)) ?? 1;
+    final exterior = alongX
+        ? (index == 1 || index == ys.length)
+        : (index == 1 || index == xs.length);
+    final share = computeBeamLineLoads(model, beamLine, totalKnm2);
+    final trib = alongX ? _tributary(ys[index - 1], ys) : _tributary(xs[index - 1], xs);
     var start = 0.0;
-    for (var k = 0; k < model.xSpans.length; k++) {
+    for (var k = 0; k < beamLine.beams.length; k++) {
+      // Q, the shear-equivalent share of the panels beside this span. A line
+      // outside the slab falls back to its tributary, and says so.
+      final q = share.fromPanels ? share.shearKNm[k] : trib * totalKnm2;
       lines.add(FrameLoadLine(
-        name: 'X${j + 1}-${k + 1}',
-        axis: 'along X, on grid line ${ys[j].toStringAsFixed(1)} m',
-        alongX: true,
-        gridIndex: j,
+        name: '${beamLine.name}-${k + 1}',
+        axis: alongX
+            ? 'along X, on grid line ${ys[index - 1].toStringAsFixed(1)} m'
+            : 'along Y, on grid line ${xs[index - 1].toStringAsFixed(1)} m',
+        alongX: alongX,
+        gridIndex: index - 1,
         spanIndex: k,
         startM: start,
-        spanM: model.xSpans[k],
+        spanM: beamLine.beams[k].spanM,
         tributaryWidthM: trib,
-        slabDeadKnm: trib * inputs.totalDeadKnm2,
+        // The share arrives unfactored, split into its dead and live parts by
+        // the live fraction; the factors are applied once, by the line itself.
+        slabDeadKnm: q * (1 - liveFrac),
         selfWeightKnm: beamSelfKnm,
         wallKnm: exterior ? inputs.wallKnm : 0,
-        liveKnm: trib * inputs.liveKnm2,
+        liveKnm: q * liveFrac,
       ));
-      start += model.xSpans[k];
-    }
-  }
-  for (var k = 0; k < xs.length; k++) {
-    final trib = _tributary(xs[k], xs);
-    final exterior = k == 0 || k == xs.length - 1;
-    var start = 0.0;
-    for (var j = 0; j < model.ySpans.length; j++) {
-      lines.add(FrameLoadLine(
-        name: 'Y${k + 1}-${j + 1}',
-        axis: 'along Y, on grid line ${xs[k].toStringAsFixed(1)} m',
-        alongX: false,
-        gridIndex: k,
-        spanIndex: j,
-        startM: start,
-        spanM: model.ySpans[j],
-        tributaryWidthM: trib,
-        slabDeadKnm: trib * inputs.totalDeadKnm2,
-        selfWeightKnm: beamSelfKnm,
-        wallKnm: exterior ? inputs.wallKnm : 0,
-        liveKnm: trib * inputs.liveKnm2,
-      ));
-      start += model.ySpans[j];
+      start += beamLine.beams[k].spanM;
     }
   }
 
@@ -247,5 +285,29 @@ FrameLoadResult computeFrameLoads(BuildingModel model, FrameLoadInputs inputs) {
     }
   }
 
-  return FrameLoadResult(lines: lines, joints: joints, inputs: inputs);
+  // The balance check: what the lines put on the frame against the floor's own
+  // factored load. On his building that is 180 m2 at 12.853 = 2313.5 kN.
+  var appliedSlab = 0.0, selfKN = 0.0, wallKN = 0.0;
+  for (final l in lines) {
+    appliedSlab +=
+        (inputs.deadFactor * l.slabDeadKnm + inputs.liveFactor * l.liveKnm) * l.spanM;
+    selfKN += l.selfWeightKnm * l.spanM;
+    wallKN += l.wallKnm * l.spanM;
+  }
+  var area = 0.0;
+  for (final p in model.panels) {
+    area += (p.x1 - p.x0) * (p.y1 - p.y0);
+  }
+
+  return FrameLoadResult(
+    lines: lines,
+    joints: joints,
+    inputs: inputs,
+    floorAreaM2: area,
+    appliedSlabKN: appliedSlab,
+    expectedSlabKN:
+        area * (inputs.deadFactor * inputs.totalDeadKnm2 + inputs.liveFactor * inputs.liveKnm2),
+    selfWeightKN: selfKN,
+    wallKN: wallKN,
+  );
 }

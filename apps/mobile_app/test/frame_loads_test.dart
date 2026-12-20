@@ -13,14 +13,23 @@ void main() {
     expect(r.lines.length, 17);
     final x1 = r.lines.firstWhere((l) => l.name == 'X1-1');
     expect(x1.tributaryWidthM, closeTo(3.0, 1e-9));
-    // His own dead: slab self weight 3.500 + SDL 3.395 = 6.895 kN/m2, on the
-    // 3.0 m tributary. The frame no longer carries a second set of loads.
-    expect(x1.slabDeadKnm, closeTo(3.0 * 6.895, 1e-9));
+    // The line does not carry its full tributary: it carries its shear share
+    // of the panel, his Q, which is wu x S / 4 for a beam along the short
+    // direction: 12.853 x 5 / 4 = 16.07 kN/m, split dead and live by his own
+    // live fraction 0.2490.
+    // Dead and live are stored unfactored, and the factored load is the share
+    // plus the self weight and wall at the dead factor.
+    expect(x1.factoredKnm(inputs),
+        closeTo(16.07 + 1.4 * (x1.selfWeightKnm + x1.wallKnm), 0.05));
     expect(x1.wallKnm, closeTo(11.024, 1e-9));
-    expect(x1.liveKnm, closeTo(3.0 * 2.0, 1e-9));
     // An interior line carries both sides and has no wall.
     final x2 = r.lines.firstWhere((l) => l.name == 'X2-1');
     expect(x2.tributaryWidthM, closeTo(6.0, 1e-9));
+    // An interior line carries the share of the panels on both sides: twice
+    // the share, so the factored slab part doubles.
+    final x1Share = 1.4 * x1.slabDeadKnm + 1.6 * x1.liveKnm;
+    final x2Share = 1.4 * x2.slabDeadKnm + 1.6 * x2.liveKnm;
+    expect(x2Share, closeTo(2 * x1Share, 0.1));
     expect(x2.wallKnm, 0);
   });
 
@@ -31,12 +40,19 @@ void main() {
     final r = computeFrameLoads(model, FrameLoadInputs.fromLoads(loads));
     final x1 = r.lines.firstWhere((l) => l.name == 'X1-1');
     expect(loads.factoredKnm2, closeTo(12.853, 1e-9));
-    // The slab line is the unfactored dead on its own tributary.
-    expect(x1.slabDeadKnm, closeTo(3.0 * loads.totalDeadKnm2, 1e-9));
-    // Factored: the whole dead line at 1.4 plus the live at 1.6, nothing else.
-    expect(
-        x1.factoredKnm(FrameLoadInputs.fromLoads(loads)),
-        closeTo(1.4 * x1.deadKnm + 1.6 * x1.liveKnm, 1e-9));
+    // The slab on the line is a share of the same factored areal load, and its
+    // dead and live parts add back up to that share.
+    final share = 1.4 * x1.slabDeadKnm + 1.6 * x1.liveKnm;
+    expect(share, closeTo(16.07, 0.05));
+    expect(x1.factoredKnm(FrameLoadInputs.fromLoads(loads)),
+        closeTo(share + 1.4 * (x1.selfWeightKnm + x1.wallKnm), 0.05));
+    // The balance check: every line's share, summed, against the floor's own
+    // factored load. It does not balance on Q, and the screen says by how
+    // much rather than hiding it.
+    expect(r.floorAreaM2, closeTo(180, 1e-9));
+    expect(r.expectedSlabKN, closeTo(180 * 12.853, 0.1));
+    expect(r.appliedSlabKN, closeTo(2524.8, 1.0));
+    expect(r.balancePercent, closeTo(9.13, 0.05));
   });
 
   test('dead and live are combined with the factors that are shown', () {
