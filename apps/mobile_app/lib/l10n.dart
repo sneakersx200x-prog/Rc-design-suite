@@ -131,6 +131,8 @@ const Map<String, String> _ar = {
   '{0} bars': '{0} سيخ',
   '{0} spans · {1} storeys': '{0} بحور · {1} أدوار',
   'wu per span: {0}': 'wu لكل بحر: {0}',
+  'one line per beam': 'خط لكل كمرة',
+  'X frame, grid {0} m': 'إطار X، خط {0} م',
   // Verdict chips: the words an engineer reads first, kept short.
   'REVIEW': 'مراجعة',
   'OK': 'سليم',
