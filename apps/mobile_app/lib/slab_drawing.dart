@@ -10,15 +10,21 @@ import 'package:material_ui/material_ui.dart';
 
 import 'design/tokens.dart';
 import 'l10n.dart';
+import 'slab_schedule.dart';
 import 'slab_two_way.dart';
 
 class SlabDrawing extends StatelessWidget {
   const SlabDrawing({super.key, required this.design});
   final TwoWayDesign design;
 
+  static const _family = 'Manrope';
+  static const _fallback = ['NotoSansArabic'];
+
   @override
   Widget build(BuildContext context) {
     final b = design.bars;
+    final rows = slabBarSchedule(design);
+    final total = scheduleTotal(rows, design.shortSpan * design.longSpan);
     return Container(
       decoration: BoxDecoration(
         color: Sheet.p.fill.withValues(alpha: 0.04),
@@ -28,7 +34,7 @@ class SlabDrawing extends StatelessWidget {
       padding: const EdgeInsets.all(10),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         SizedBox(
-          height: 190,
+          height: 220,
           width: double.infinity,
           child: CustomPaint(
             size: Size.infinite,
@@ -39,6 +45,8 @@ class SlabDrawing extends StatelessWidget {
               topShort: b[1],
               bottomLong: b[2],
               topLong: b[3],
+              topShortLengthMm: rows[1].cutMm,
+              topLongLengthMm: rows[3].cutMm,
               ink: Sheet.p.ink,
               soft: Sheet.p.muted,
               bar: Sheet.p.brand,
@@ -46,61 +54,132 @@ class SlabDrawing extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: 8),
-        Wrap(spacing: 18, runSpacing: 6, children: [
-          for (var i = 0; i < 4; i++)
-            Row(mainAxisSize: MainAxisSize.min, children: [
-              Text('${['B1', 'B2', 'B3', 'B4'][i]}  ',
-                  style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['NotoSansArabic'],
-                      fontSize: 9.5,
-                      fontWeight: FontWeight.w700,
-                      color: Sheet.p.ink)),
-              SizedBox(
-                width: 46,
-                height: 22,
-                child: CustomPaint(
-                  painter: BarShapePainter(
-                    hook: i == 0 || i == 2 ? 1 : 0,
-                    color: i == 1 || i == 3 ? Sheet.p.review : Sheet.p.brand,
-                  ),
-                ),
-              ),
-            ]),
-        ]),
-        const SizedBox(height: 6),
-        Wrap(spacing: 14, runSpacing: 4, children: [
-          _mark('B1', b[0], 'bottom, short'),
-          _mark('B2', b[1], 'top, short'),
-          _mark('B3', b[2], 'bottom, long'),
-          _mark('B4', b[3], 'top, long'),
-        ]),
+        const SizedBox(height: 10),
+        // Two and two, deliberately: four across does not fit, and three then
+        // one reads as a mistake.
+        for (var i = 0; i < 4; i += 2) ...[
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: _shapeCell(rows[i])),
+            const SizedBox(width: 10),
+            Expanded(child: _shapeCell(rows[i + 1])),
+          ]),
+          const SizedBox(height: 10),
+        ],
+        _schedule(rows, total),
       ]),
     );
   }
 
-  Widget _mark(String mark, BarLine line, String what) => Row(mainAxisSize: MainAxisSize.min, children: [
-        Text('$mark  ',
-            style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
-                fontSize: 10,
+  /// One mark: the call, the shape drawn at a size that leaves room for its
+  /// dimension text, the cut length under it, and where the bar sits.
+  Widget _shapeCell(SlabBarRow r) {
+    final top = r.mark == 'B2' || r.mark == 'B4';
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [
+        Text(r.mark,
+            style: const TextStyle(
+                fontFamily: _family,
+                fontFamilyFallback: _fallback,
+                fontSize: 11,
                 fontWeight: FontWeight.w700,
-                color: Sheet.p.ink)),
-        Text(sym('Ø${line.diameter.toStringAsFixed(0)} @ ${line.spacingMm.toStringAsFixed(0)}'),
-            style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
-                fontSize: 10,
-                color: Sheet.p.ink)),
-        Text('  ${tr(what)}',
-            style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
-                fontSize: 9.5,
-                color: Sheet.p.muted)),
-      ]);
+                color: null)),
+        const SizedBox(width: 6),
+        Flexible(
+          child: Text(
+              sym('Ø${r.bar.diameter.toStringAsFixed(0)} @ ${r.bar.spacingMm.toStringAsFixed(0)}'),
+              style: TextStyle(
+                  fontFamily: _family, fontFamilyFallback: _fallback, fontSize: 10, color: Sheet.p.muted)),
+        ),
+      ]),
+      const SizedBox(height: 4),
+      SizedBox(
+        height: 34,
+        width: double.infinity,
+        child: CustomPaint(
+          painter: BarShapePainter(
+            hook: r.shape == BarShape.hookedBoth ? 1 : 0,
+            color: top ? Sheet.p.review : Sheet.p.brand,
+          ),
+        ),
+      ),
+      const SizedBox(height: 3),
+      Text(sym('${(r.cutMm / 1000).toStringAsFixed(2)} m'),
+          style: TextStyle(
+              fontFamily: _family,
+              fontFamilyFallback: _fallback,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: Sheet.p.ink)),
+      Text(tr(r.role),
+          style: TextStyle(fontFamily: _family, fontFamilyFallback: _fallback, fontSize: 9.5, color: Sheet.p.muted)),
+    ]);
+  }
+
+  /// His sheet's schedule, in his order: mark, bar, shape, cut length, number,
+  /// weight. The number is the one the drawing prints for that mark, so the two
+  /// cannot disagree.
+  Widget _schedule(List<SlabBarRow> rows, SlabScheduleTotal total) {
+    TextStyle cell() =>
+        TextStyle(fontFamily: _family, fontFamilyFallback: _fallback, fontSize: 9.5, color: Sheet.p.ink);
+
+    Widget line(List<String> v, {bool bold = false}) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 2.5),
+          child: Row(children: [
+            SizedBox(width: 26, child: Text(v[0], style: cell().copyWith(fontWeight: bold ? FontWeight.w700 : FontWeight.w600))),
+            Expanded(flex: 3, child: Text(v[1], style: cell().copyWith(color: Sheet.p.muted, fontSize: 9))),
+            SizedBox(width: 34, child: Text(v[2], style: cell().copyWith(color: Sheet.p.muted, fontSize: 9))),
+            SizedBox(width: 46, child: Text(v[3], style: cell().copyWith(fontWeight: bold ? FontWeight.w700 : FontWeight.w400))),
+            SizedBox(width: 32, child: Text(v[4], style: cell(), textAlign: TextAlign.right)),
+            SizedBox(width: 54, child: Text(v[5], style: cell(), textAlign: TextAlign.right)),
+          ]),
+        );
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const SizedBox(height: 2),
+      line([tr('Mark'), tr('Bar'), tr('Shape'), tr('Cut'), tr('No.'), tr('Weight')]),
+      Divider(height: 8, thickness: 0.5, color: Sheet.p.hairline),
+      for (final r in rows)
+        line([
+          r.mark,
+          sym('Ø${r.bar.diameter.toStringAsFixed(0)}@${r.bar.spacingMm.toStringAsFixed(0)}'),
+          switch (r.shape) {
+            BarShape.hookedBoth => tr('U'),
+            BarShape.hookedOne => tr('L'),
+            BarShape.straight => tr('ST'),
+          },
+          sym('${(r.cutMm / 1000).toStringAsFixed(2)} m'),
+          sym('${r.number}'),
+          sym('${r.weightKg.toStringAsFixed(1)} kg'),
+        ]),
+      Divider(height: 8, thickness: 0.5, color: Sheet.p.hairline),
+      // The total is its own row: the label gets the width it needs instead of
+      // the mark column's 26 points, which split the Arabic word in two.
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 3),
+        child: Row(children: [
+          Expanded(
+              child: Text(tr('Total'),
+                  style: cell().copyWith(fontWeight: FontWeight.w700))),
+          Text(sym('${total.kg.toStringAsFixed(1)} kg'),
+              style: cell().copyWith(fontWeight: FontWeight.w700)),
+        ]),
+      ),
+      const SizedBox(height: 6),
+      Text(
+          trf(
+              'Cut lengths: a bottom bar is the span plus 0.75 Ld at each end, hooked (his Bars!I46); '
+              'a top bar is span/4 plus 0.15 m past the support axis (his Bars!I42). Ld is his ladder, '
+              'Bars!L39 and L40: 50 d at fcu 30, 1.3 on a top bar. A top mark is two strips, one at each '
+              'support. Total {0} kg over {1} m² is {2} kg/m².',
+              [
+                sym(total.kg.toStringAsFixed(1)),
+                sym(total.areaM2.toStringAsFixed(1)),
+                sym(total.kgPerM2.toStringAsFixed(2)),
+              ]),
+          style: TextStyle(
+              fontFamily: _family, fontFamilyFallback: _fallback, fontSize: 9, height: 1.45, color: Sheet.p.muted)),
+    ]);
+  }
 }
 
 /// The shape of one bar: a straight bar with hooks turned up at both ends for a
@@ -142,6 +221,8 @@ class SlabPlanPainter extends CustomPainter {
     required this.topShort,
     required this.bottomLong,
     required this.topLong,
+    required this.topShortLengthMm,
+    required this.topLongLengthMm,
     required this.ink,
     required this.soft,
     required this.bar,
@@ -150,17 +231,25 @@ class SlabPlanPainter extends CustomPainter {
 
   final double longSpan, shortSpan;
   final BarLine bottomShort, topShort, bottomLong, topLong;
+
+  /// The length of one top bar, mm: the strip a top mark fills is as deep as the
+  /// bar is long, drawn to the same scale as the panel, so the picture cannot
+  /// imply a hogging length the schedule does not carry.
+  final double topShortLengthMm, topLongLengthMm;
   final Color ink, soft, bar, top;
 
   @override
   void paint(Canvas canvas, Size size) {
-    const pad = 26.0;
+    const pad = 20.0;
     final canvasWidth = size.width;
-    final w = size.width - 2 * pad;
+    // A gutter on each side for the call that names the bars running that way,
+    // so a call never has to be clamped back across the bars it names.
+    const sideGutter = 54.0;
+    final w = size.width - 2 * pad - 2 * sideGutter;
     final h = size.height - 2 * pad;
     final s = math.min(w / longSpan, h / shortSpan);
     final pw = longSpan * s, ph = shortSpan * s;
-    final left = pad + (w - pw) / 2, topY = pad + (h - ph) / 2;
+    final left = pad + sideGutter + (w - pw) / 2, topY = pad + (h - ph) / 2;
 
     final edge = Paint()
       ..color = ink.withValues(alpha: 0.9)
@@ -176,7 +265,11 @@ class SlabPlanPainter extends CustomPainter {
     canvas.drawRect(Rect.fromLTWH(left, topY, pw, ph), edge);
 
     void text(String t, Offset at,
-        {Color? color, double size = 8, FontWeight weight = FontWeight.w400, bool leftAlign = false}) {
+        {Color? color,
+        double size = 8,
+        FontWeight weight = FontWeight.w400,
+        bool leftAlign = false,
+        bool rightAlign = false}) {
       final tp = TextPainter(
         text: TextSpan(
             text: t,
@@ -190,7 +283,11 @@ class SlabPlanPainter extends CustomPainter {
       )..layout();
       // A call placed beside the panel is anchored on its own edge, so a long
       // call grows away from the panel instead of lying on the bars.
-      final x = leftAlign ? at.dx : at.dx - tp.width / 2;
+      final x = leftAlign
+          ? at.dx
+          : rightAlign
+              ? at.dx - tp.width
+              : at.dx - tp.width / 2;
       tp.paint(canvas, Offset(x.clamp(2.0, math.max(2.0, canvasWidth - 2 - tp.width)), at.dy - tp.height / 2));
     }
 
@@ -206,21 +303,24 @@ class SlabPlanPainter extends CustomPainter {
     for (var y = topY + step(bottomLong.spacingMm) / 2; y < topY + ph; y += step(bottomLong.spacingMm)) {
       canvas.drawLine(Offset(left + 3, y), Offset(left + pw - 3, y), bottom);
     }
-    // Top bars over the four supports: a strip along each edge, inside the
-    // panel, filled with its own bars at their spacing.
-    const stripDepth = 22.0;
+    // Top bars over the four supports: a strip along each edge, as deep as the
+    // bar is long at the panel's own scale, filled with its bars at their
+    // spacing. A strip drawn at a convenient depth would be a length the
+    // schedule does not carry.
+    final stripShort = topShortLengthMm / 1000 * s; // B2, along the long edges
+    final stripLong = topLongLengthMm / 1000 * s; // B4, along the short edges
     for (var x = left + step(topShort.spacingMm) / 2; x < left + pw; x += step(topShort.spacingMm)) {
-      canvas.drawLine(Offset(x, topY + 2), Offset(x, topY + stripDepth), topPaint);
-      canvas.drawLine(Offset(x, topY + ph - stripDepth), Offset(x, topY + ph - 2), topPaint);
+      canvas.drawLine(Offset(x, topY + 2), Offset(x, topY + stripShort), topPaint);
+      canvas.drawLine(Offset(x, topY + ph - stripShort), Offset(x, topY + ph - 2), topPaint);
     }
     for (var y = topY + step(topLong.spacingMm) / 2; y < topY + ph; y += step(topLong.spacingMm)) {
-      canvas.drawLine(Offset(left + 2, y), Offset(left + stripDepth, y), topPaint);
-      canvas.drawLine(Offset(left + pw - stripDepth, y), Offset(left + pw - 2, y), topPaint);
+      canvas.drawLine(Offset(left + 2, y), Offset(left + stripLong, y), topPaint);
+      canvas.drawLine(Offset(left + pw - stripLong, y), Offset(left + pw - 2, y), topPaint);
     }
 
     // The two spans, outside the panel.
     text(sym('${longSpan.toStringAsFixed(1)} m'), Offset(left + pw / 2, topY - 12), color: ink, size: 9, weight: FontWeight.w600);
-    text(sym('${shortSpan.toStringAsFixed(1)} m'), Offset(left - 34, topY + ph / 2), color: ink, size: 9, weight: FontWeight.w600);
+    text(sym('${shortSpan.toStringAsFixed(1)} m'), Offset(left - sideGutter + 18, topY + ph / 2), color: ink, size: 9, weight: FontWeight.w600);
 
     // The calls on the drawing itself.
     // The count of each mark, so the density is stated and not guessed at.
@@ -232,12 +332,12 @@ class SlabPlanPainter extends CustomPainter {
     // Calls sit outside the panel so they never lie on the bars they name.
     text(sym('B1 Ø${bottomShort.diameter.toStringAsFixed(0)}@${bottomShort.spacingMm.toStringAsFixed(0)}'),
         Offset(left + pw / 2, topY + ph + 12), color: bar, size: 8.5);
-    text(sym('B3 Ø${bottomLong.diameter.toStringAsFixed(0)}@${bottomLong.spacingMm.toStringAsFixed(0)}'),
-        Offset(left + pw + 6, topY + ph * 0.72), color: bar, size: 8.5, leftAlign: true);
+    text(sym('B3 ${bottomLong.diameter.toStringAsFixed(0)}@${bottomLong.spacingMm.toStringAsFixed(0)}'),
+        Offset(left + pw + 6, topY + ph * 0.72), color: bar, size: 9, leftAlign: true);
     text(sym('B2 Ø${topShort.diameter.toStringAsFixed(0)}@${topShort.spacingMm.toStringAsFixed(0)}'),
         Offset(left + pw / 2, topY - 26), color: top, size: 8.5);
-    text(sym('B4 Ø${topLong.diameter.toStringAsFixed(0)}@${topLong.spacingMm.toStringAsFixed(0)}'),
-        Offset(left - 34, topY + ph * 0.86), color: top, size: 8.5);
+    text(sym('B4 ${topLong.diameter.toStringAsFixed(0)}@${topLong.spacingMm.toStringAsFixed(0)}'),
+        Offset(left - 6, topY + ph * 0.86), color: top, size: 9, rightAlign: true);
   }
 
   @override

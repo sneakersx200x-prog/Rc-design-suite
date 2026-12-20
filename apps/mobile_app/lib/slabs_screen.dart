@@ -178,25 +178,39 @@ class _SlabPanelListState extends State<SlabPanelList> {
                 style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 14)),
           ]),
           const SizedBox(height: 3),
-          Text(
-            tw != null
-                ? '${sym('L/S ${ratio.toStringAsFixed(2)}')}  ·  '
-                    '${sym('t ${tw.thickness.toStringAsFixed(0)} vs ${tw.thicknessRequired.toStringAsFixed(0)} mm')}  ·  '
-                    '${sym('M+ ${tw.mPosShort.toStringAsFixed(1)} / ${tw.mPosLong.toStringAsFixed(1)}')}  ·  '
-                    '${sym('As ${tw.asPosShort.toStringAsFixed(0)} / ${tw.asPosLong.toStringAsFixed(0)} mm²/m')}  ·  '
-                    '${tw.thicknessOk && tw.flexureOk && tw.shearOk ? 'OK' : 'REVIEW'}'
-                : r.applicable
-                ? '${sym('L/S ${ratio.toStringAsFixed(2)}')}  ·  '
-                    '${sym('d ${(thickness - 25 - 6).toStringAsFixed(0)} mm')}  ·  '
-                    '${sym('M+ ${r.mPos.toStringAsFixed(1)} kN.m')}  ·  '
-                    '${sym('As ${r.asPos.toStringAsFixed(0)} mm²/m')}  ·  '
-                    '${sym('shear ${r.q.toStringAsFixed(2)} vs ${r.qcu.toStringAsFixed(2)} MPa')} '
-                    '${r.shearOk ? 'OK' : 'REVIEW'}'
-                : 'L/S ${ratio.toStringAsFixed(2)}  ·  not designed: this panel is $type and the engine '
-                    'transcribed from his sheet covers one-way solid only',
-            style: MTypeSheet.meta.copyWith(
-                fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
-                color: tw != null || r.applicable ? Sheet.p.muted : Sheet.p.review),
+          // One item per line, never half an item: the separator is where a
+          // line may break, and a unit like mm²/m stays whole.
+          Wrap(
+            spacing: 10,
+            runSpacing: 2,
+            children: [
+              for (final seg in (tw != null
+                  ? <String>[
+                      'L/S ${ratio.toStringAsFixed(2)}',
+                      't ${tw.thickness.toStringAsFixed(0)} vs ${tw.thicknessRequired.toStringAsFixed(0)} mm',
+                      'M+ ${tw.mPosShort.toStringAsFixed(1)} / ${tw.mPosLong.toStringAsFixed(1)}',
+                      'As ${tw.asPosShort.toStringAsFixed(0)} / ${tw.asPosLong.toStringAsFixed(0)} mm²/m',
+                      tw.thicknessOk && tw.flexureOk && tw.shearOk ? 'OK' : 'REVIEW',
+                    ]
+                  : r.applicable
+                      ? <String>[
+                          'L/S ${ratio.toStringAsFixed(2)}',
+                          'd ${(thickness - 25 - 6).toStringAsFixed(0)} mm',
+                          'M+ ${r.mPos.toStringAsFixed(1)} kN.m',
+                          'As ${r.asPos.toStringAsFixed(0)} mm²/m',
+                          'shear ${r.q.toStringAsFixed(2)} vs ${r.qcu.toStringAsFixed(2)} MPa',
+                          r.shearOk ? 'OK' : 'REVIEW',
+                        ]
+                      : <String>[
+                          'L/S ${ratio.toStringAsFixed(2)}',
+                          'not designed: this panel is $type and the engine transcribed from his sheet covers one-way solid only',
+                        ]))
+                Text(sym(seg),
+                    style: MTypeSheet.meta.copyWith(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: const ['NotoSansArabic'],
+                        color: tw != null || r.applicable ? Sheet.p.muted : Sheet.p.review)),
+            ],
           ),
           if (open) ...[
             const SizedBox(height: 8),

@@ -28,7 +28,7 @@ Future<void> _loadFonts() async {
 /// a man opens it, so the page's own padding and the sheet's own palette are in
 /// the picture. Rendering the panel list bare drops the padding the page gives
 /// it, and a paragraph that sits at the screen edge then reads as cut.
-Future<void> _open(WidgetTester t) async {
+Future<void> _open(WidgetTester t, {String entry = 'Panel by panel'}) async {
   t.view.physicalSize = const Size(1080, 6000);
   t.view.devicePixelRatio = 3.0;
   addTearDown(t.view.reset);
@@ -36,7 +36,7 @@ Future<void> _open(WidgetTester t) async {
   await t.pumpAndSettle();
   await t.tap(find.textContaining('Get started'));
   await t.pumpAndSettle();
-  await t.tap(find.text('Panel by panel'));
+  await t.tap(find.text(entry));
   await t.pumpAndSettle();
   await t.tap(find.textContaining('S1').first);
   await t.pumpAndSettle();
@@ -45,11 +45,11 @@ Future<void> _open(WidgetTester t) async {
 /// The screen's own settings, set the way the app reads them: the theme and the
 /// language live on the project, so a render that wants light has to put light
 /// on the project, not on the theme alone.
-void _setMode(String mode) {
+void _setMode(String mode, {String language = 'en'}) {
   AppState.instance.project = Project(
       name: 'render',
       modules: {
-        'app': {'language': 'en', 'theme': mode}
+        'app': {'language': language, 'theme': mode}
       });
   AppState.instance.revision.value++;
 }
@@ -69,5 +69,15 @@ void main() {
     await _open(t);
     await t.pumpAndSettle();
     await expectLater(find.byType(Scaffold).first, matchesGoldenFile('goldens/zz_slab_dark.png'));
+  });
+
+  testWidgets('slab arabic', (t) async {
+    // Arabic from the first frame: the language lives on the project, and a
+    // switch after the first frame does not reach the tree before the capture.
+    _setMode('light', language: 'ar');
+    await _open(t, entry: 'بلاطة ببلاطة');
+    await t.pumpAndSettle();
+    expect(find.textContaining('البلاطات'), findsWidgets);
+    await expectLater(find.byType(Scaffold).first, matchesGoldenFile('goldens/zz_slab_ar.png'));
   });
 }
