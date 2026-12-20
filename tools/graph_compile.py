@@ -317,6 +317,10 @@ class Evaluator:
                 # conversion happens here and not in eval().
                 if val is None:
                     val = 0.0
+                # An array left in a single cell is #VALUE! in Excel, which is
+                # what INDEX(range,0,n) produces there.
+                if isinstance(val, tuple) and val[0] == 'arr':
+                    val = '#VALUE!'
             finally:
                 self.cur = prev
                 # A cell that raises must not stay marked as in progress, or
