@@ -583,14 +583,14 @@ class Evaluator:
         if fn == 'ATAN2':
             return math.atan2(num(val(0)), num(val(1)))
         if fn == 'ISNUMBER':
-            v = val(0)
-            return isinstance(v, (int, float)) and not isinstance(v, bool)
+            return self.map1(val(0), lambda x: isinstance(x, (int, float))
+                             and not isinstance(x, bool))
         if fn == 'ISTEXT':
-            return isinstance(val(0), str)
+            return self.map1(val(0), lambda x: isinstance(x, str))
         if fn == 'ISERROR':
             try:
                 v = val(0)
-                return isinstance(v, str) and v.startswith('#')
+                return self.map1(v, lambda x: isinstance(x, str) and x.startswith('#'))
             except Err:
                 return True
         if fn == 'NA':

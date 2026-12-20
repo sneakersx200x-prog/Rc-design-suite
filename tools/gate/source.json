@@ -1,9 +1,9 @@
 {
-  "build": "build327",
-  "file": "build327.xlsx",
-  "sha256": "15322a365f564fb38c407b228a213449213ed0f0a3ec9e9061e53fa1484aaaaa",
-  "release_asset": "https://github.com/sneakersx200x-prog/Rc-design-suite/releases/download/reference-build327/build327.xlsx",
-  "asset_id": 908774468,
-  "asset_api": "https://api.github.com/repos/sneakersx200x-prog/Rc-design-suite/releases/assets/908774468",
+  "build": "build330",
+  "file": "build330.xlsx",
+  "sha256": "ddca44344e48b640566b669e27f67cd168bb7fa033097ba92809a905eeeb1ef9",
+  "release_asset": "https://github.com/sneakersx200x-prog/Rc-design-suite/releases/download/reference-build330/build330.xlsx",
+  "asset_id": 908843253,
+  "asset_api": "https://api.github.com/repos/sneakersx200x-prog/Rc-design-suite/releases/assets/908843253",
   "note": "The workbook is a release asset, never a file in the tree or the history. The build job downloads it with the token, verifies this sha256, compiles the graph and the expected values from it, runs the gate, and discards it."
 }

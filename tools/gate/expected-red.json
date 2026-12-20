@@ -2,31 +2,31 @@
   {
     "sheet": "كاب خوازيق Pile Cap",
     "residue": "510 of 511. One cell: B191, a crack-width sentence whose cache says 23491 mm2 where the formula reads 23491.52 and rounds to 23492.",
-    "defect": "stale text cache in the workbook, refreshed by the builder with the rest."
+    "defect": "stale text cache in the workbook."
   },
   {
     "sheet": "البلاطات Slabs",
     "residue": "6783 of 6784. One cell: the release_status string.",
-    "defect": "The register compares a pre-build317 steel and concrete total against the post-build317 BOQ, which includes rows 114-120 (pile cap, combined footing, stairs). The evaluator's numbers are the correct ones: BOQ 347.000023 - 54.86 = 292.140023 and 25.619215477 - 3.191292 = 22.427923 are exactly the register's stored totals. The builder is changing the register to cover the same elements."
+    "defect": "The register fix reached some rows but not the concrete and steel comparisons: rows 118 and 165-171 still hold the pre-block totals (292.1400227 and 22.4279234) on both sides, so they compare equal against themselves while the BOQ carries 347.000023 and 25.619215477. The evaluator reads the name, so it sees the current BOQ value and reports the difference. The builder needs to refresh those rows, not just the two he changed."
   },
   {
     "sheet": "القواعد Footings",
-    "residue": "6428 of 6433. The release_status string plus 4 cells where a SUMPRODUCT hands an array to a scalar function.",
-    "defect": "The register compares a pre-build317 steel and concrete total against the post-build317 BOQ, which includes rows 114-120 (pile cap, combined footing, stairs). The evaluator's numbers are the correct ones: BOQ 347.000023 - 54.86 = 292.140023 and 25.619215477 - 3.191292 = 22.427923 are exactly the register's stored totals. The builder is changing the register to cover the same elements."
+    "residue": "6432 of 6433. The four SUMPRODUCT cells are fixed in build330; only the release_status string remains.",
+    "defect": "The register fix reached some rows but not the concrete and steel comparisons: rows 118 and 165-171 still hold the pre-block totals (292.1400227 and 22.4279234) on both sides, so they compare equal against themselves while the BOQ carries 347.000023 and 25.619215477. The evaluator reads the name, so it sees the current BOQ value and reports the difference. The builder needs to refresh those rows, not just the two he changed."
   },
   {
     "sheet": "الأعمدة Columns",
-    "residue": "61815 of 62342, 99.15 percent. The release_status string, the fire-duration suffix two engines also drop, and the rows those touch.",
-    "defect": "The register compares a pre-build317 steel and concrete total against the post-build317 BOQ, which includes rows 114-120 (pile cap, combined footing, stairs). The evaluator's numbers are the correct ones: BOQ 347.000023 - 54.86 = 292.140023 and 25.619215477 - 3.191292 = 22.427923 are exactly the register's stored totals. The builder is changing the register to cover the same elements."
+    "residue": "62183 of 62342, 99.74 percent, down from 527 cells to 159. The release_status string, the fire-duration suffix two engines also drop, and a numeric group in rows 19 (BZ, CA, CG, CH, CI, DB, DD, DG).",
+    "defect": "The register fix reached some rows but not the concrete and steel comparisons: rows 118 and 165-171 still hold the pre-block totals (292.1400227 and 22.4279234) on both sides, so they compare equal against themselves while the BOQ carries 347.000023 and 25.619215477. The evaluator reads the name, so it sees the current BOQ value and reports the difference. The builder needs to refresh those rows, not just the two he changed."
   },
   {
     "sheet": "الكمرات Beams",
     "residue": "15527 of 15996, 97.07 percent, plus 362 cells whose cache is the computed value rounded to 6 decimals.",
-    "defect": "The register compares a pre-build317 steel and concrete total against the post-build317 BOQ, which includes rows 114-120 (pile cap, combined footing, stairs). The evaluator's numbers are the correct ones: BOQ 347.000023 - 54.86 = 292.140023 and 25.619215477 - 3.191292 = 22.427923 are exactly the register's stored totals. The builder is changing the register to cover the same elements."
+    "defect": "The register fix reached some rows but not the concrete and steel comparisons: rows 118 and 165-171 still hold the pre-block totals (292.1400227 and 22.4279234) on both sides, so they compare equal against themselves while the BOQ carries 347.000023 and 25.619215477. The evaluator reads the name, so it sees the current BOQ value and reports the difference. The builder needs to refresh those rows, not just the two he changed."
   },
   {
     "sheet": "فحص هندسي Engineering QA",
-    "residue": "3633 of 3682, 98.67 percent. Every remaining cell traces to the volumes-agree chain.",
-    "defect": "The register compares a pre-build317 steel and concrete total against the post-build317 BOQ, which includes rows 114-120 (pile cap, combined footing, stairs). The evaluator's numbers are the correct ones: BOQ 347.000023 - 54.86 = 292.140023 and 25.619215477 - 3.191292 = 22.427923 are exactly the register's stored totals. The builder is changing the register to cover the same elements."
+    "residue": "3620 of 3682, 98.32 percent. The volumes chain collapsed as expected. What is left: the rows above that still hold the old totals, and four ER check rows (146, 147, 152, 154) where the evaluator counts 0 and the file counts 1 to 3.",
+    "defect": "The register fix reached some rows but not the concrete and steel comparisons: rows 118 and 165-171 still hold the pre-block totals (292.1400227 and 22.4279234) on both sides, so they compare equal against themselves while the BOQ carries 347.000023 and 25.619215477. The evaluator reads the name, so it sees the current BOQ value and reports the difference. The builder needs to refresh those rows, not just the two he changed."
   }
 ]
