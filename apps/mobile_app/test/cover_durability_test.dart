@@ -68,7 +68,7 @@ void main() {
   });
 
   test('a beam below the first width band has no two-hour row', () {
-    // جدول ٢-٦: 150 mm sits in the 120 row, whose 2 h cell is a dash. No
+    // جدول ٢-٢٦: 150 mm sits in the 120 row, whose 2 h cell is a dash. No
     // interpolation, and a dash is a fail, not a pass.
     final b = base.withGeometry(beamWidthMm: 150);
     expect(b.beamBandMm, 120);

@@ -179,11 +179,11 @@ class _PeriodCard extends StatelessWidget {
           padding: const EdgeInsets.only(top: 2),
           child: Text(
             covers.prestressed
-                ? 'Prestressed members have their own rows, the lower block of \u2068جدول ٢-٥\u2069 and '
-                    '\u2068جدول ٢-٧\u2069. Neither is transcribed, so a prestressed member claims no fire '
+                ? 'Prestressed members have their own rows, the lower block of \u2068جدول\u00A0٢-٢٥\u2069 and '
+                    '\u2068جدول\u00A0٢-٧\u2069. Neither is transcribed, so a prestressed member claims no fire '
                     'verdict here rather than borrowing the reinforced rows'
                 : 'A slab needs 100 mm of thickness up to 2 h and 150 mm at 3 and 4 h '
-                    '(\u2068جدول ٢-٥\u2069). A period with no transcribed cover row claims no value',
+                    '(\u2068جدول\u00A0٢-٢٥\u2069). A period with no transcribed cover row claims no value',
             style: Type.caption(p).copyWith(color: p.textSecondary),
           ),
         ),
@@ -293,6 +293,15 @@ class _CoverCard extends StatelessWidget {
               : 'No fire requirement applies  ·  ${field.table}',
           style: Type.caption(p).copyWith(color: failing ? p.error : p.textSecondary),
         ),
+        if (field.tableName.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            // The table's name on its own line: inside a Latin sentence the
+            // Arabic name breaks at its own hyphen, and it has to stay whole.
+            child: Text(field.tableName,
+                textDirection: TextDirection.rtl,
+                style: Type.caption(p).copyWith(color: p.textSecondary)),
+          ),
         if (field.fireApplies) ...[
           const SizedBox(height: Space.sm),
           Row(children: [
@@ -465,10 +474,10 @@ class _GeometryCard extends StatelessWidget {
           padding: const EdgeInsets.only(top: 2),
           child: Text(
               covers.slabMinimumThicknessMm <= 0
-                  ? 'No \u2068جدول ٢-٥\u2069 thickness row is transcribed for this period'
+                  ? 'No \u2068جدول\u00A0٢-٢٥\u2069 thickness row is transcribed for this period'
                   : '${covers.slabMinimumThicknessMm.toStringAsFixed(0)} mm is the least thickness at '
                       '${covers.fireHours.toStringAsFixed(covers.fireHours == covers.fireHours.roundToDouble() ? 0 : 1)} h '
-                      '(\u2068جدول ٢-٥\u2069)',
+                      '(\u2068جدول\u00A0٢-٢٥\u2069)',
               style: Type.caption(p).copyWith(color: covers.slabThicknessOk ? p.textSecondary : p.error)),
         ),
       ]),

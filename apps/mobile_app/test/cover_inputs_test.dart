@@ -15,15 +15,16 @@ void main() {
 
   test('at two hours the required covers are the tables\' own numbers', () {
     const c = CoverInputs();
-    expect(c.slab.fireMinimumMm, 25, reason: 'جدول ٢-٥');
-    expect(c.beam.fireMinimumMm, 30, reason: 'جدول ٢-٦');
-    expect(c.column.fireMinimumMm, 40, reason: 'جدول ٢-٨');
+    expect(c.slab.fireMinimumMm, 25, reason: 'جدول ٢-٢٥');
+    expect(c.beam.fireMinimumMm, 30, reason: 'جدول ٢-٢٦');
+    expect(c.column.fireMinimumMm, 40, reason: 'جدول ٢-٢٨');
     expect(c.footing.fireMinimumMm, 0, reason: 'no fire table applies to a footing');
     expect(CoverInputs.firePeriodHours, 2);
     // The citations are the 2025 print's own numbers, not 2-26 and 2-28.
-    expect(c.beam.table, contains('٢-٦'));
-    expect(c.column.table, contains('٢-٨'));
-    expect(c.slab.table, contains('٢-٥'));
+    expect(c.beam.tableName, contains('٢-٢٦'));
+    expect(c.column.tableName, contains('٢-٢٨'));
+    expect(c.slab.tableName, contains('٢-٢٥'));
+    expect(c.beam.table, contains('2-4-4-3-2-2'));
   });
 
   test('plaster adds 0.6 of its thickness, capped at 25 for insulating', () {
@@ -90,7 +91,7 @@ void main() {
     const c = CoverInputs();
     expect(c.verdictLine(c.beam), contains('25 mm'));
     expect(c.verdictLine(c.beam), contains('30 mm'));
-    expect(c.verdictLine(c.beam), contains('٢-٦'));
+    expect(c.verdictLine(c.beam), contains('٢-٢٦'));
     expect(c.verdictLine(c.footing), contains('no fire requirement applies'));
   });
 

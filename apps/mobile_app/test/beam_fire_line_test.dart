@@ -16,7 +16,7 @@ void main() {
     final line = const CoverInputs().verdictLine(const CoverInputs().beam);
     expect(line, contains('25 mm'));
     expect(line, contains('30 mm'));
-    expect(line, contains('٢-٦'));
+    expect(line, contains('٢-٢٦'));
   });
 
   test('the beam card carries that same line', () {
@@ -24,7 +24,7 @@ void main() {
     expect(d.fireLine, contains('25 mm'));
     expect(d.fireLine, contains('30 mm'));
     expect(d.fireLine, isNot(contains('Table 2-26')),
-        reason: 'the citation is the 2025 print\'s own جدول ٢-٦');
+        reason: 'the citation is the 2025 print\'s own جدول ٢-٢٦');
   });
 
   test('raising his beam cover alone clears it, and nothing else moves', () {

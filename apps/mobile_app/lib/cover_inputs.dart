@@ -6,11 +6,11 @@
 // He types them; the app never raises one to make a check pass.
 //
 // The fire period is two hours, which he set. At two hours, from the 2025 print:
-//   slabs    cover 25 mm, thickness 100 mm   (جدول ٢-٥, p 2-39)
+//   slabs    cover 25 mm, thickness 100 mm   (جدول ٢-٢٥, p 2-39)
 //   beams    cover 30 mm, width at least 180 continuous or 250 simply supported
-//                                            (جدول ٢-٦, p 2-39)
+//                                            (جدول ٢-٢٦, p 2-39)
 //   columns  cover 40 mm, least dimension 250 with carbonate or medium-weight
-//            aggregate, 300 with siliceous (جدول ٢-٨, p 2-41)
+//            aggregate, 300 with siliceous (جدول ٢-٢٨, p 2-41)
 //   footings no fire table applies
 // Cover is measured to the outside of the links, not to the main bar.
 //
@@ -70,6 +70,7 @@ class CoverField {
     required this.sourceCell,
     this.durabilityMinimumMm = 0,
     this.fireValueTranscribed = true,
+    this.tableName = '',
     this.plasterMm = 0,
     this.plasterType = PlasterType.none,
   });
@@ -86,6 +87,11 @@ class CoverField {
   /// applies and no fire verdict is claimed.
   final double fireMinimumMm;
   final String table;
+
+  /// The table's own name, kept out of the running sentence: a mixed
+  /// Arabic-and-Latin line breaks inside the name, and the name is the one part
+  /// that must stay whole.
+  final String tableName;
   final double absoluteMinimumMm;
 
   /// The durability cover from Tables 2-1 to 2-3 for this member's exposure
@@ -208,6 +214,7 @@ class CoverInputs {
           fireValueTranscribed: _slabFireCoverMm > 0,
           durabilityMinimumMm: durabilityCoverMm,
           table: _slabTableText,
+          tableName: _slabTableName,
           absoluteMinimumMm: 15,
         ),
         CoverField(
@@ -221,6 +228,7 @@ class CoverInputs {
           fireValueTranscribed: _beamFireCoverMm > 0,
           durabilityMinimumMm: durabilityCoverMm,
           table: _beamTableText,
+          tableName: _beamTableName,
           absoluteMinimumMm: 20,
         ),
         CoverField(
@@ -234,6 +242,7 @@ class CoverInputs {
           fireValueTranscribed: _columnFireCoverMm > 0,
           durabilityMinimumMm: durabilityCoverMm,
           table: _columnTableText,
+          tableName: _columnTableName,
           absoluteMinimumMm: 20,
         ),
         CoverField(
@@ -255,16 +264,16 @@ class CoverInputs {
   // here; where a row is not transcribed the value is zero and the card claims
   // no fire verdict for that element rather than borrowing another row.
   //
-  // جدول ٢-٥ (slab, p 2-39): 100 mm of thickness covers 1 h, 1.5 h and 2 h,
+  // جدول ٢-٢٥ (slab, p 2-39): 100 mm of thickness covers 1 h, 1.5 h and 2 h,
   // 150 mm covers 3 h and 4 h. Only the 2 h cover row is transcribed.
   double get _slabFireCoverMm => fireHours == 2 ? 25 : 0;
 
-  // جدول ٢-٦ (beam, p 2-39): the 2 h row asks 30 mm, at a width of at least
+  // جدول ٢-٢٦ (beam, p 2-39): the 2 h row asks 30 mm, at a width of at least
   // 180 continuous or 250 simply supported. The 120 mm width row's 2 h cell is
   // a dash, so no cover reaches 2 h at that width.
   double get _beamFireCoverMm => fireHours == 2 && !beamTwoHourImpossible ? 30 : 0;
 
-  // جدول ٢-٨ (column, p 2-41): 40 mm at 2 h, 45 at 3 h, 50 at 4 h.
+  // جدول ٢-٢٨ (column, p 2-41): 40 mm at 2 h, 45 at 3 h, 50 at 4 h.
   double get _columnFireCoverMm => switch (fireHours) {
         2 => 40,
         3 => 45,
@@ -273,29 +282,34 @@ class CoverInputs {
       };
 
   String get _slabTableText => fireHours == 2
-      ? 'cl 2-4-4-3-2-1, 2 h, \u2068جدول ٢-٥\u2069'
-      : 'no \u2068جدول ٢-٥\u2069 cover row is transcribed for ${fireHours.toString()} h';
+      ? 'cl 2-4-4-3-2-1, ${fireHours.toString()} h'
+      : 'no cover row is transcribed for ${fireHours.toString()} h';
+
+  String get _slabTableName => '\u2068جدول ٢-٢٥\u2069';
 
   String get _beamTableText => beamTwoHourImpossible
-      ? 'cl 2-4-4-3-2-2, 2 h, \u2068جدول ٢-٦\u2069: the 120 mm width row prints a dash at 2 h'
+      ? 'cl 2-4-4-3-2-2, 2 h: the 120 mm width row prints a dash at 2 h'
       : fireHours == 2
-          ? 'cl 2-4-4-3-2-2, 2 h, \u2068جدول ٢-٦\u2069'
-          : 'no \u2068جدول ٢-٦\u2069 cover row is transcribed for ${fireHours.toString()} h';
+          ? 'cl 2-4-4-3-2-2, ${fireHours.toString()} h'
+          : 'no cover row is transcribed for ${fireHours.toString()} h';
+
+  String get _beamTableName => '\u2068جدول ٢-٢٦\u2069';
 
   String get _columnTableText => switch (fireHours) {
-        2 || 3 || 4 =>
-          'cl 2-4-4-3-2-4, ${fireHours.toString()} h, \u2068جدول ٢-٨\u2069',
-        _ => 'no \u2068جدول ٢-٨\u2069 cover row is transcribed for ${fireHours.toString()} h',
+        2 || 3 || 4 => 'cl 2-4-4-3-2-4, ${fireHours.toString()} h',
+        _ => 'no cover row is transcribed for ${fireHours.toString()} h',
       };
 
-  /// The beam width bands of جدول ٢-٦, no interpolation between them: a 150 mm
+  String get _columnTableName => '\u2068جدول ٢-٢٨\u2069';
+
+  /// The beam width bands of جدول ٢-٢٦, no interpolation between them: a 150 mm
   /// beam sits in the 120 row, whose 2 h cell is a dash.
   double get beamBandMm => beamWidthMm < 180 ? 120 : (beamContinuous ? 180 : 250);
 
   /// No cover reaches two hours at the 120 mm band.
   bool get beamTwoHourImpossible => beamBandMm < 180;
 
-  /// جدول ٢-٥: the thickness a slab needs for this period.
+  /// جدول ٢-٢٥: the thickness a slab needs for this period.
   double get slabMinimumThicknessMm => switch (fireHours) {
         1 || 1.5 || 2 => 100,
         3 || 4 => 150,
@@ -321,12 +335,17 @@ class CoverInputs {
   bool get slabThicknessOk =>
       slabMinimumThicknessMm > 0 && slabThicknessMm >= slabMinimumThicknessMm;
 
+  /// The citation, clause and table name together, for the lines that carry
+  /// both.
+  String _cite(CoverField f) =>
+      f.tableName.isEmpty ? f.table : '${f.table}, ${f.tableName}';
+
   /// One line per element: his value, the requirement, and which route closes
   /// it, if any.
   String verdictLine(CoverField f) {
     if (prestressed) {
       return '${f.label}: prestressed member. The reinforced rows do not apply: '
-          'its fire rows are the lower block of \u2068جدول ٢-٥\u2069 and \u2068جدول ٢-٧\u2069, '
+          'its fire rows are the lower block of \u2068جدول ٢-٢٥\u2069 and \u2068جدول ٢-٧\u2069, '
           'neither of which is transcribed, so no fire verdict is claimed';
     }
     if (!f.fireValueTranscribed && f.key != 'footing') {
@@ -340,16 +359,16 @@ class CoverInputs {
     final req = f.fireMinimumMm.toStringAsFixed(0);
     final got = f.mm.toStringAsFixed(0);
     if (f.meetsOnPlainCover) {
-      return '${f.label} $got mm meets the $req mm required at 2 h on plain cover (${f.table})';
+      return '${f.label} $got mm meets the $req mm required at 2 h on plain cover (${_cite(f)})';
     }
     if (f.meetsWithPlaster) {
       return '${f.label} $got mm is below the $req mm required at 2 h, and closes only through plaster: '
           '${f.plasterMm.toStringAsFixed(0)} mm of ${f.plasterType.label} adds '
           '${f.plasterEquivalentMm.toStringAsFixed(1)} mm, so ${f.effectiveCoverMm.toStringAsFixed(1)} mm '
-          'equivalent against $req mm';
+          'equivalent against $req mm (${_cite(f)})';
     }
     return '${f.label} $got mm is below the $req mm required at 2 h, and plaster does not close it: '
-        '${f.effectiveCoverMm.toStringAsFixed(1)} mm equivalent against $req mm (${f.table})';
+        '${f.effectiveCoverMm.toStringAsFixed(1)} mm equivalent against $req mm (${_cite(f)})';
   }
 
   CoverInputs withValue(String key, double mm) => _copy(key: key, mm: mm);
@@ -471,14 +490,14 @@ class CoverInputs {
   /// governs.
   String durabilityLine(CoverField f) {
     if (!f.durabilitySet) {
-      return '${f.label} durability: not set. \u2068جدول ٢-١\u2069 to \u2068٢-٣\u2069 print '
+      return '${f.label} durability: not set. \u2068جدول ٢-٢١\u2069 to \u2068٢-٢٣\u2069 print '
           '${exposure.label} ${exposure.printedRange}. Until the value is read off the table '
           'no durability verdict is claimed';
     }
     final fire = f.fireApplies ? f.fireMinimumMm : 0.0;
     final governing = f.durabilityGoverns ? 'durability' : 'fire';
     return '${f.label} durability ${f.durabilityMinimumMm.toStringAsFixed(0)} mm '
-        '(${exposure.label}, \u2068جدول ٢-١\u2069 to \u2068٢-٣\u2069: ${exposure.printedRange}) '
+        '(${exposure.label}, \u2068جدول ٢-٢١\u2069 to \u2068٢-٢٣\u2069: ${exposure.printedRange}) '
         'against fire ${fire.toStringAsFixed(0)} mm, so $governing governs at '
         '${f.governingCoverMm.toStringAsFixed(0)} mm';
   }
