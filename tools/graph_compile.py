@@ -330,6 +330,14 @@ class Evaluator:
 
     def addr(self, node, sheet):
         """Resolve a node to a cell address, for a range whose end is computed."""
+        if node[0] == 'name':
+            target = self.wb.names.get(node[1])
+            if not target:
+                lower = getattr(self.wb, 'names_lc', None) or {}
+                target = lower.get(node[1].lower())
+            if not target:
+                raise Err(f'unknown name {node[1]}')
+            return self.addr(parse_formula(target.lstrip('=')), sheet)
         if node[0] == 'ref':
             s, a, b = split_ref(node[1])
             if b:
@@ -638,6 +646,18 @@ class Evaluator:
                 # A one-row range is indexed along its columns, the way Excel
                 # reads INDEX(B6:G6, 3).
                 ci, ri = ri, 1
+            if ri == 0 or ci == 0:
+                # Excel returns the whole row or column as an array when the
+                # index is zero.
+                lo_c, lo_r = min(c1, c2), min(r1, r2)
+                if ri == 0 and ci == 0:
+                    return ('arr', [[self.cell(s, f'{col_name(lo_c + cc)}{lo_r + rr}')
+                                     for cc in range(cols)] for rr in range(rows)])
+                if ri == 0:
+                    return ('arr', [[self.cell(s, f'{col_name(lo_c + ci - 1)}{lo_r + rr}')]
+                                    for rr in range(rows)])
+                return ('arr', [[self.cell(s, f'{col_name(lo_c + cc)}{lo_r + ri - 1}')
+                                 for cc in range(cols)]])
             if not (1 <= ri <= rows and 1 <= ci <= cols):
                 if os.environ.get('GC_DEBUG_INDEX'):
                     print(f'INDEX out of range: range={s}!{a}:{b} rows={rows} cols={cols} ri={ri} ci={ci} cur={getattr(self, "cur", None)}')
@@ -695,7 +715,12 @@ class Evaluator:
             return float(sum(1 for v in vals if matches(v, crit)))
         if fn in ('SUMIF', 'SUMIFS'):
             if fn == 'SUMIF':
-                sum_rng, pairs = val(0), [(val(1), text(val(2)))]
+                # Excel's SUMIF is (range, criteria, [sum_range]); the range
+                # comes first, unlike SUMIFS.
+                crit_rng = val(0)
+                crit = text(val(1))
+                sum_rng = val(2) if len(arg_nodes) > 2 else crit_rng
+                pairs = [(crit_rng, crit)]
             else:
                 sum_rng = val(0)
                 pairs = [(val(1 + 2 * i), text(val(2 + 2 * i)))
@@ -763,6 +788,8 @@ class Evaluator:
                     return old.join(parts[:k]) + new + old.join(parts[k:])
                 return src
             return src.replace(old, new)
+        if fn == 'HYPERLINK':
+            return text(val(1)) if len(arg_nodes) > 1 else text(val(0))
         if fn == 'EXACT':
             return text(val(0)) == text(val(1))
         if fn == 'SUMPRODUCT' and False:
@@ -813,11 +840,26 @@ class Evaluator:
                 c_, r_ = col_row(cur[1])
             else:
                 node = arg_nodes[0]
-                if node[0] == 'ref':
-                    sref, a_, _ = split_ref(node[1])
-                    c_, r_ = col_row(a_)
-                else:
-                    raise Err('ROW on a computed argument')
+                rng = None
+                try:
+                    rng = self.eval(node, sheet)
+                except Err:
+                    rng = None
+                if isinstance(rng, tuple) and rng[0] == 'range':
+                    # ROW(range) is an array of row numbers, which is what
+                    # SUMPRODUCT(MAX((MOD(ROW(range)-ROW(INDEX(range,1)),n)+1=k)*range))
+                    # relies on.
+                    c1, r1 = col_row(rng[2])
+                    c2, r2 = col_row(rng[3])
+                    lo_r, hi_r = min(r1, r2), max(r1, r2)
+                    lo_c, hi_c = min(c1, c2), max(c1, c2)
+                    if fn == 'ROW':
+                        return ('arr', [[float(rr) for _ in range(lo_c, hi_c + 1)]
+                                        for rr in range(lo_r, hi_r + 1)])
+                    return ('arr', [[float(cc) for cc in range(lo_c, hi_c + 1)]
+                                    for _ in range(lo_r, hi_r + 1)])
+                _, a_ = self.addr(node, sheet)
+                c_, r_ = col_row(a_)
             return float(r_ if fn == 'ROW' else c_)
         raise Err(f'unhandled function {fn}')
 
