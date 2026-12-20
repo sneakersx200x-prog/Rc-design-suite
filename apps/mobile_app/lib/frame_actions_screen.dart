@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
@@ -72,11 +74,11 @@ class _FrameActionsScreenState extends State<FrameActionsScreen> {
             ]),
             style: MTypeSheet.meta),
         const SizedBox(height: 12),
-        _panel(tr('Bending moment'), 'kN·m', env.maxMomentKNm, (m) => env.moment[m], env),
+        _panel(tr('Bending moment'), 'kN·m', env.maxMomentKNm, (m) => env.moment[m], env, 'moment'),
         const SizedBox(height: 18),
-        _panel(tr('Shear'), 'kN', env.maxShearKN, (m) => env.shear[m], env),
+        _panel(tr('Shear'), 'kN', env.maxShearKN, (m) => env.shear[m], env, 'shear'),
         const SizedBox(height: 18),
-        _panel(tr('Axial force'), 'kN', env.maxAxialKN, (m) => env.axial[m], env),
+        _panel(tr('Axial force'), 'kN', env.maxAxialKN, (m) => env.axial[m], env, 'axial'),
         const SizedBox(height: 14),
         Text(
             tr('The envelope is taken across the frame runs: the dead load on every span, then every live '
@@ -89,7 +91,7 @@ class _FrameActionsScreenState extends State<FrameActionsScreen> {
   }
 
   Widget _panel(String title, String unit, double scale, MemberDiagram? Function(int) of,
-      FrameActionEnvelope env) {
+      FrameActionEnvelope env, String kind) {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [
         Expanded(
@@ -119,6 +121,7 @@ class _FrameActionsScreenState extends State<FrameActionsScreen> {
             accent: Sheet.p.brand,
             rtl: isArabic,
             showJointValues: unit == 'kN·m',
+            kind: kind,
           ),
         )),
       ),
@@ -128,8 +131,10 @@ class _FrameActionsScreenState extends State<FrameActionsScreen> {
 
 /// Draws the frame in elevation and, on every member, the diagram of one
 /// action: the curve is offset from the member axis by its own value and filled
-/// back to the axis, with the extreme of every span printed at its own place
-/// and the value at every joint on the moment panel.
+/// back to the axis. Beams share the panel's scale, columns carry their own so
+/// a column curve stays inside its member, and each curve prints its own peak.
+/// The shear panel prints the value at each end of each span and draws the jump
+/// at every interior support.
 class FrameActionDiagram extends CustomPainter {
   const FrameActionDiagram({
     required this.env,
@@ -140,6 +145,7 @@ class FrameActionDiagram extends CustomPainter {
     required this.accent,
     required this.rtl,
     required this.showJointValues,
+    required this.kind,
   });
 
   final FrameActionEnvelope env;
@@ -148,6 +154,11 @@ class FrameActionDiagram extends CustomPainter {
   final Color ink, soft, accent;
   final bool rtl;
   final bool showJointValues;
+
+  /// 'moment', 'shear' or 'axial'. The shear panel draws the jump at each
+  /// support and the value at each end of each span; the moment panel prints
+  /// the peak of each member and no joint values.
+  final String kind;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -172,6 +183,23 @@ class FrameActionDiagram extends CustomPainter {
     final fill = Paint()..color = accent.withValues(alpha: 0.14);
     final dir = rtl ? TextDirection.rtl : TextDirection.ltr;
 
+    // A column's own scale, so its curve stays inside the column whatever the
+    // beam scale is. Shared with the beams it would read as part of the beam
+    // diagram and, at the outer columns, run out past the panel.
+    var columnPeak = 0.0;
+    for (var l = 0; l < storeys; l++) {
+      for (var s = 0; s < supports; s++) {
+        final d = of(l * supports + s);
+        if (d == null) continue;
+        for (final v in d.values) {
+          if (v.abs() > columnPeak) columnPeak = v.abs();
+        }
+      }
+    }
+    if (columnPeak <= 0) columnPeak = scale;
+    final columnReach = math.min(bayW * 0.22, storeyH * 0.20);
+    final beamReach = storeyH * 0.5;
+
     for (var l = 0; l < storeys; l++) {
       for (var s = 0; s < supports; s++) {
         canvas.drawLine(Offset(xOf(s), yOf(l)), Offset(xOf(s), yOf(l + 1)), member);
@@ -183,7 +211,8 @@ class FrameActionDiagram extends CustomPainter {
       }
     }
 
-    void label(String text, Offset at) {
+    void label(String text, Offset at, {bool quiet = false}) {
+      if (quiet) return;
       final tp = TextPainter(
         text: TextSpan(
             text: text,
@@ -194,9 +223,24 @@ class FrameActionDiagram extends CustomPainter {
                 fontFamilyFallback: const ['NotoSansArabic'])),
         textDirection: dir,
       )..layout();
-      tp.paint(canvas, Offset(at.dx - tp.width / 2, at.dy - tp.height / 2));
+      final dx = (at.dx - tp.width / 2).clamp(1.0, size.width - tp.width - 1.0);
+      final dy = (at.dy - tp.height / 2).clamp(0.0, size.height - tp.height);
+      tp.paint(canvas, Offset(dx, dy));
     }
 
+    ({double value, double t}) peakOf(MemberDiagram d) {
+      var value = 0.0, t = 0.5;
+      for (var k = 0; k < d.values.length; k++) {
+        if (d.values[k].abs() > value.abs()) {
+          value = d.values[k];
+          t = k / (d.values.length - 1);
+        }
+      }
+      return (value: value, t: t);
+    }
+
+    // Beams: the curve plus its fill back to the member axis, with the peak of
+    // each span printed on the curve instead of a value at every joint.
     for (var l = 1; l <= storeys; l++) {
       for (var b = 0; b < env.spans; b++) {
         final d = of(storeys * supports + (l - 1) * env.spans + b);
@@ -207,7 +251,7 @@ class FrameActionDiagram extends CustomPainter {
         for (var k = 0; k < d.values.length; k++) {
           final t = k / (d.values.length - 1);
           final px = xOf(b) + t * bayW;
-          final py = y - d.values[k] / scale * storeyH * 0.5;
+          final py = y - d.values[k] / scale * beamReach;
           if (k == 0) {
             path.moveTo(px, py);
           } else {
@@ -219,18 +263,40 @@ class FrameActionDiagram extends CustomPainter {
         back.close();
         canvas.drawPath(back, fill);
         canvas.drawPath(path, curve);
-        var worst = 0.0, worstAt = 0.5;
-        for (var k = 0; k < d.values.length; k++) {
-          if (d.values[k].abs() > worst.abs()) {
-            worst = d.values[k];
-            worstAt = k / (d.values.length - 1);
-          }
+        if (kind == 'shear') {
+          // The value at each end of the span, so the drop at a support is
+          // readable as a drop and not as one long descending line.
+          label(d.values.first.toStringAsFixed(1),
+              Offset(xOf(b) + 8, y - d.values.first / scale * beamReach - 5));
+          label(d.values.last.toStringAsFixed(1),
+              Offset(xOf(b + 1) - 8, y - d.values.last / scale * beamReach - 5));
+        } else {
+          final p = peakOf(d);
+          label(p.value.toStringAsFixed(1),
+              Offset(xOf(b) + p.t.clamp(0.09, 0.91) * bayW, y - p.value / scale * beamReach - 5),
+              quiet: p.value.abs() < scale * 0.06);
         }
-        label(worst.toStringAsFixed(1),
-            Offset(xOf(b) + worstAt * bayW, y - worst / scale * storeyH * 0.5 - 5));
       }
     }
 
+    // Shear: the jump at each interior support, drawn where the two spans meet.
+    if (kind == 'shear') {
+      for (var l = 1; l <= storeys; l++) {
+        for (var s = 1; s < supports; s++) {
+          final left = of(storeys * supports + (l - 1) * env.spans + (s - 1));
+          final right = of(storeys * supports + (l - 1) * env.spans + s);
+          if (left == null || right == null) continue;
+          if (left.values.isEmpty || right.values.isEmpty) continue;
+          final y = yOf(l);
+          canvas.drawLine(
+              Offset(xOf(s), y - left.values.last / scale * beamReach),
+              Offset(xOf(s), y - right.values.first / scale * beamReach),
+              curve);
+        }
+      }
+    }
+
+    // Columns on their own scale, kept inside the member.
     for (var l = 0; l < storeys; l++) {
       for (var s = 0; s < supports; s++) {
         final d = of(l * supports + s);
@@ -240,7 +306,7 @@ class FrameActionDiagram extends CustomPainter {
         for (var k = 0; k < d.values.length; k++) {
           final t = k / (d.values.length - 1);
           final py = yOf(l) - t * storeyH;
-          final px = x + d.values[k] / scale * bayW * 0.28;
+          final px = x + d.values[k] / columnPeak * columnReach;
           if (k == 0) {
             path.moveTo(px, py);
           } else {
@@ -248,32 +314,13 @@ class FrameActionDiagram extends CustomPainter {
           }
         }
         canvas.drawPath(path, curve);
-      }
-    }
-
-    if (!showJointValues) return;
-    for (var l = 0; l <= storeys; l++) {
-      for (var s = 0; s < supports; s++) {
-        var worst = 0.0;
-        if (l > 0) {
-          for (final idx in [if (s > 0) storeys * supports + (l - 1) * env.spans + (s - 1), if (s < env.spans) storeys * supports + (l - 1) * env.spans + s]) {
-            final d = of(idx);
-            if (d == null) continue;
-            for (final v in d.values) {
-              if (v.abs() > worst.abs()) worst = v;
-            }
-          }
-        }
-        if (l < storeys) {
-          final d = of(l * supports + s);
-          if (d != null) {
-            for (final v in d.values) {
-              if (v.abs() > worst.abs()) worst = v;
-            }
-          }
-        }
-        if (worst == 0) continue;
-        label(worst.toStringAsFixed(1), Offset(xOf(s), yOf(l) + (l == 0 ? -7 : 7)));
+        // Mid-height of the storey, so the label never sits on a beam line or on
+        // the beam's own peak label.
+        final p = peakOf(d);
+        final side = p.value >= 0 ? 1.0 : -1.0;
+        label(p.value.toStringAsFixed(1),
+            Offset(x + side * (columnReach + 9), yOf(l) - 0.5 * storeyH),
+            quiet: p.value.abs() < columnPeak * 0.06);
       }
     }
   }
