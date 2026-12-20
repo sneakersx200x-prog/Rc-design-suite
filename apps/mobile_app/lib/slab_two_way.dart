@@ -1,0 +1,203 @@
+// ---------------------------------------------------------------------------
+// Two-way solid slab: the panel is designed, not named.
+//
+// Two routes are computed and both are shown, because the workbook's own two
+// disagree in standing:
+//
+// 1. The code route, ECP 203-2025: beta_p by Eq 4-82, then the moment shares
+//    alpha and beta by Eq 6-8, with the span denominator 12/10/8 by end
+//    continuity. Slabs!BW..BZ of the workbook carry exactly this.
+// 2. The plate-coefficient route the workbook designs from (Slabs!X..AF): the
+//    coefficients of جداول Tables rows 179..250, positive moments times
+//    sl_kpos = 1.25, negative moments times sl_red = 0.75, both on the short
+//    span squared. That table has no identified source in the code, which the
+//    workbook itself records at Tables!A251, so a panel designed from it carries
+//    a REVIEW line and the code route is the one the app designs from.
+//
+// Thickness is the workbook's own solid-slab expression (Slabs!U):
+//   t = a*(0.85 + fy/1600) / (15 + 25/(b/a) + 10*beta_p), a = short span.
+// Pure Dart: no Flutter, no file.
+
+import 'dart:math' as math;
+
+import 'slab_engine.dart' show flexureAs, kKlim;
+import 'slab_two_way_tables.dart';
+
+/// Denominators for M+ by end continuity: simply supported, one end, both ends.
+const List<double> _spanDenominator = [12, 10, 8];
+
+/// The workbook's case number from its two continuity codes (Slabs!P):
+/// CHOOSE(n*3+o+1, 1, 2, 5, 3, 4, 7, 6, 8, 9).
+const List<int> _caseByContinuity = [1, 2, 5, 3, 4, 7, 6, 8, 9];
+
+class TwoWayDesign {
+  const TwoWayDesign({
+    required this.shortSpan,
+    required this.longSpan,
+    required this.ratio,
+    required this.twoWay,
+    required this.betaP,
+    required this.thicknessRequired,
+    required this.thickness,
+    required this.alpha,
+    required this.beta,
+    required this.mPosShortCode,
+    required this.mPosLongCode,
+    required this.mPosShort,
+    required this.mNegShort,
+    required this.mPosLong,
+    required this.mNegLong,
+    required this.mMinTop,
+    required this.asPosShort,
+    required this.asNegShort,
+    required this.asPosLong,
+    required this.asNegLong,
+    required this.asMin,
+    required this.muLim,
+    required this.qu,
+    required this.qcu,
+    required this.caseNumber,
+    required this.reviews,
+  });
+
+  final double shortSpan, longSpan, ratio;
+  final bool twoWay;
+  final double betaP;
+  final double thicknessRequired, thickness;
+  final double alpha, beta;
+  final double mPosShortCode, mPosLongCode;
+  final double mPosShort, mNegShort, mPosLong, mNegLong, mMinTop;
+  final double asPosShort, asNegShort, asPosLong, asNegLong, asMin;
+  final double muLim, qu, qcu;
+  final int caseNumber;
+  final List<String> reviews;
+
+  bool get thicknessOk => thickness >= thicknessRequired - 1e-9;
+  bool get flexureOk => [
+        mPosShort,
+        mNegShort,
+        mPosLong,
+        mNegLong,
+        mPosShortCode,
+        mPosLongCode,
+      ].every((m) => m <= muLim);
+  bool get shearOk => qu <= qcu;
+  double get steelKgPerM2 =>
+      (asPosShort + asNegShort * 0.4 + asPosLong + asNegLong * 0.4) * 7850 / 1e6;
+}
+
+double _clamp(double v, double lo, double hi) => v < lo ? lo : (v > hi ? hi : v);
+
+/// Interpolates one coefficient of the plate table at [ratio] for [caseNumber].
+double _coefficient(int caseNumber, double ratio, int column) {
+  final r = kTwoWayRatios;
+  var v = 1;
+  for (var i = 0; i < r.length; i++) {
+    if (r[i] <= ratio + 1e-12) v = i + 1;
+  }
+  v = v.clamp(1, r.length - 1);
+  final lo = (caseNumber - 1) * 8 + (v - 1);
+  final hi = lo + 1;
+  final w = (ratio - r[v - 1]) / (r[v] - r[v - 1]);
+  final a = kTwoWayCoefficients[lo][column];
+  final b = kTwoWayCoefficients[hi][column];
+  return a + w * (b - a);
+}
+
+TwoWayDesign designTwoWaySolid({
+  required double shortSpan,
+  required double longSpan,
+  required double wuKnm2,
+  required double wDeadKnm2,
+  required double wLiveKnm2,
+  required double fcu,
+  required double fy,
+  required double coverMm,
+  required double barMm,
+  required int shortContinuity,
+  required int longContinuity,
+  double? thicknessOverrideMm,
+}) {
+  final s = shortSpan, l = longSpan;
+  final ratio = l / s;
+  final n = shortContinuity.clamp(0, 2);
+  final o = longContinuity.clamp(0, 2);
+  final fcd = 0.67 * fcu / 1.5;
+  final fyd = fy / 1.15;
+
+  final betaP = 1 - (n * l + o * s) / (2 * (s + l));
+  final thicknessRequired =
+      math.max(100.0, s * 1000 * (0.85 + fy / 1600) / (15 + 25 / ratio + 10 * betaP));
+  final thickness =
+      thicknessOverrideMm ?? math.max(120.0, (thicknessRequired / 10).ceilToDouble() * 10);
+
+  final alpha = _clamp(0.5 * ratio - 0.15, 0, 1);
+  final beta = math.min(1.0, 0.35 / (ratio * ratio));
+  final mPosShortCode = alpha * wuKnm2 * s * s / _spanDenominator[n];
+  final mPosLongCode = beta * wuKnm2 * l * l / _spanDenominator[o];
+
+  final caseNumber = _caseByContinuity[n * 3 + o];
+  // columns: 2 = beta- short, 3 = beta+ short, 4 = beta- long, 5 = beta+ long
+  final bMinusShort = _coefficient(caseNumber, ratio, 2);
+  final bPlusShort = _coefficient(caseNumber, ratio, 3);
+  final bMinusLong = _coefficient(caseNumber, ratio, 4);
+  final bPlusLong = _coefficient(caseNumber, ratio, 5);
+  final mPosShort = 1.25 * bPlusShort * wuKnm2 * s * s;
+  final mNegShort = 0.75 * bMinusShort * wuKnm2 * s * s;
+  final mPosLong = 1.25 * bPlusLong * wuKnm2 * s * s;
+  final mNegLong = 0.75 * bMinusLong * wuKnm2 * s * s;
+
+  // Eq 6-5: a minimum mid-span moment when the live load is heavy against the
+  // dead, which also asks for top steel over the middle of the span.
+  final mMinTop = wLiveKnm2 > 2 * wDeadKnm2 ? (wDeadKnm2 - wLiveKnm2 / 2) * s * s / 24 : 0.0;
+
+  final dShort = thickness - coverMm - barMm / 2;
+  final dLong = thickness - coverMm - barMm - barMm / 2;
+  final asMin = math.max(
+      0.6 * 1000 * (dShort - barMm) / fy, 0.0015 * 1000 * thickness);
+  double steel(double m, double d) =>
+      m <= 0 ? 0.0 : math.max(flexureAs(m, d, fcd, fyd), asMin);
+
+  final asPosShort = steel(mPosShort, dShort);
+  final asNegShort = steel(mNegShort, dShort);
+  final asPosLong = steel(mPosLong, dLong);
+  final asNegLong = steel(mNegLong, dLong);
+
+  final muLim = kKlim * fcd * 1000 * dShort * dShort / 1e6;
+  final share = math.pow(ratio, 4) / (1 + math.pow(ratio, 4));
+  final qu = wuKnm2 * s / 2 * share * (n >= 1 ? 1.15 : 1.0) * 1000 / (1000 * dShort);
+  var qcu = 0.16 * math.sqrt(fcu / 1.5);
+  if (qu > qcu) qcu = 0.12 * math.sqrt(fcu / 1.5);
+
+  return TwoWayDesign(
+    shortSpan: s,
+    longSpan: l,
+    ratio: ratio,
+    twoWay: ratio < 2,
+    betaP: betaP,
+    thicknessRequired: thicknessRequired,
+    thickness: thickness,
+    alpha: alpha,
+    beta: beta,
+    mPosShortCode: mPosShortCode,
+    mPosLongCode: mPosLongCode,
+    mPosShort: mPosShort,
+    mNegShort: mNegShort,
+    mPosLong: mPosLong,
+    mNegLong: mNegLong,
+    mMinTop: mMinTop,
+    asPosShort: asPosShort,
+    asNegShort: asNegShort,
+    asPosLong: asPosLong,
+    asNegLong: asNegLong,
+    asMin: asMin,
+    muLim: muLim,
+    qu: qu,
+    qcu: qcu,
+    caseNumber: caseNumber,
+    reviews: const [
+      'REVIEW: the plate coefficient table this route uses has no identified source in ECP 203-2025 '
+          '(the workbook records this at Tables!A251). The code route, Eq 4-82 and Eq 6-8, is shown beside it.',
+    ],
+  );
+}

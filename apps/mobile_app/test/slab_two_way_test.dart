@@ -1,0 +1,60 @@
+// Pinned against the workbook's own two-way panel: البلاطات Slabs row 24
+// (5 x 6 m, ratio 1.2, case 4, both continuity codes 1, wu 12.853, fy 400,
+// fcu 25). Every expected value below is the workbook's cell, not a rounded
+// restatement of it.
+import 'package:flutter_test/flutter_test.dart';
+import 'package:monsha/slab_two_way.dart';
+
+void main() {
+  final d = designTwoWaySolid(
+    shortSpan: 5,
+    longSpan: 6,
+    wuKnm2: 12.853,
+    wDeadKnm2: 6.895,
+    wLiveKnm2: 2.0,
+    fcu: 25,
+    fy: 400,
+    coverMm: 20,
+    barMm: 10,
+    shortContinuity: 1,
+    longContinuity: 1,
+    thicknessOverrideMm: 140,
+  );
+
+  test('beta_p by Eq 4-82 is the workbook 0.5', () {
+    expect(d.betaP, closeTo(0.5, 1e-9)); // Slabs!BM24
+  });
+
+  test('the case number from the two continuity codes is 4', () {
+    expect(d.caseNumber, 4); // Slabs!P24
+  });
+
+  test('the code route reproduces Eq 6-8 moments to the digit', () {
+    expect(d.alpha, closeTo(0.45, 1e-9)); // Slabs!BW24
+    expect(d.beta, closeTo(0.243055555555556, 1e-9)); // Slabs!BX24
+    expect(d.mPosShortCode, closeTo(14.459625, 1e-5)); // Slabs!BY24
+    expect(d.mPosLongCode, closeTo(11.246375, 1e-5)); // Slabs!BZ24
+  });
+
+  test('the plate route reproduces the four design moments', () {
+    expect(d.mPosShort, closeTo(16.62856875, 1e-5)); // Slabs!AB24
+    expect(d.mNegShort, closeTo(20.605, 5e-3)); // Slabs!AC24
+    expect(d.mPosLong, closeTo(12.089853125, 1e-5)); // Slabs!AE24
+    expect(d.mNegLong, closeTo(17.689, 5e-3)); // Slabs!AF24
+  });
+
+  test('the thickness expression lands on the workbook requirement', () {
+    // Slabs!U24 = 134.529 for the same panel; the app rounds up to 140.
+    expect(d.thicknessRequired, closeTo(134.529, 0.6));
+    expect(d.thickness, 140);
+    expect(d.thicknessOk, isTrue);
+  });
+
+  test('a panel of ratio 1.2 is two-way and both directions are designed', () {
+    expect(d.twoWay, isTrue);
+    expect(d.asPosShort, greaterThan(d.asMin - 1e-9));
+    expect(d.asPosLong, greaterThan(d.asMin - 1e-9));
+    expect(d.flexureOk, isTrue);
+    expect(d.shearOk, isTrue);
+  });
+}

@@ -6,6 +6,7 @@ import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'loads_engine.dart';
 import 'slab_engine.dart';
+import 'slab_two_way.dart';
 
 // The panel list of the slabs screen: every bay in the model, one thickness for
 // the floor, and the one-way check per bay. It is a body, not a screen: the
@@ -28,7 +29,8 @@ class _SlabPanelListState extends State<SlabPanelList> {
   final _thickness = TextEditingController(text: '140');
   int? _open;
 
-  double get _wu => computeLoads(referenceLoadsInputs()).ultimate;
+  LoadsResult get _loads => computeLoads(referenceLoadsInputs());
+  double get _wu => _loads.ultimate;
 
   BuildingModel get _model => BuildingModel(
         designLoadKnm2: _wu,
@@ -95,9 +97,12 @@ class _SlabPanelListState extends State<SlabPanelList> {
               border: Border.all(color: Sheet.p.review.withValues(alpha: 0.45)),
             ),
             child: Text(
-              'All ${panels.length} panels are two-way: every bay is 5.0 by 6.0 m, so L/S is 1.20. The '
-              'engine transcribed from his sheet is one-way solid, so none of these is designed here and '
-              'none is given a number. The two-way branch is the next piece of this screen.',
+              'Every bay here is 5.0 by 6.0 m, so L/S is 1.20 and all ${panels.length} panels are two-way. '
+              'Each one is designed now: thickness from his own solid-slab expression, moments in both '
+              'directions, steel in both directions, flexure and shear checked. Two routes are shown '
+              'because they disagree, and the reason is stated on the panel: the code route of Eq 4-82 '
+              'and Eq 6-8, and the plate coefficient table the workbook itself designs from, whose '
+              'coefficients have no identified source in the code.',
               style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, height: 1.45, color: Sheet.p.ink),
             ),
           ),
@@ -107,9 +112,9 @@ class _SlabPanelListState extends State<SlabPanelList> {
         const SizedBox(height: 16),
         Text(
           'A panel is designed as a one-way solid slab when its long span is at least twice its short '
-          'span: that is his workbook\'s own rule and the limit of the engine transcribed from it. A '
-          'two-way, ribbed or flat slab panel is named as that type and left undesigned here, with the '
-          'reason, rather than given a number from an engine that does not cover it yet.',
+          'span, which is his workbook\'s own rule, and as a two-way solid slab below it. Ribbed and flat '
+          'slabs are still named as that type and left undesigned, with the reason, rather than given a '
+          'number from an engine that does not cover them yet.',
           style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], height: 1.5),
         ),
       ],
@@ -132,7 +137,24 @@ class _SlabPanelListState extends State<SlabPanelList> {
       barDiameter: 12,
       continuity: 1,
     );
-    final type = ratio >= 2 ? 'one-way solid' : 'two-way';
+    final twoWay = ratio < 2;
+    final tw = twoWay
+        ? designTwoWaySolid(
+            shortSpan: short,
+            longSpan: long,
+            wuKnm2: _wu,
+            wDeadKnm2: _loads.deadFloor,
+            wLiveKnm2: _loads.liveFloor,
+            fcu: 30,
+            fy: 400,
+            coverMm: 25,
+            barMm: 12,
+            shortContinuity: 1,
+            longContinuity: 1,
+            thicknessOverrideMm: thickness,
+          )
+        : null;
+    final type = ratio >= 2 ? 'one-way solid' : 'two-way solid';
     final open = _open == index;
     return InkWell(
       onTap: () => setState(() => _open = open ? null : index),
@@ -155,7 +177,13 @@ class _SlabPanelListState extends State<SlabPanelList> {
           ]),
           const SizedBox(height: 3),
           Text(
-            r.applicable
+            tw != null
+                ? 'L/S ${ratio.toStringAsFixed(2)}  ·  t ${tw.thickness.toStringAsFixed(0)} vs '
+                    '${tw.thicknessRequired.toStringAsFixed(0)} mm  ·  '
+                    'M+ ${tw.mPosShort.toStringAsFixed(1)} / ${tw.mPosLong.toStringAsFixed(1)}  ·  '
+                    'As ${tw.asPosShort.toStringAsFixed(0)} / ${tw.asPosLong.toStringAsFixed(0)} mm²/m  ·  '
+                    '${tw.thicknessOk && tw.flexureOk && tw.shearOk ? 'OK' : 'REVIEW'}'
+                : r.applicable
                 ? 'L/S ${ratio.toStringAsFixed(2)}  ·  d ${(thickness - 25 - 6).toStringAsFixed(0)} mm  ·  '
                     'M+ ${r.mPos.toStringAsFixed(1)} kN.m  ·  As ${r.asPos.toStringAsFixed(0)} mm²/m  ·  '
                     'shear ${r.q.toStringAsFixed(2)} vs ${r.qcu.toStringAsFixed(2)} MPa '
@@ -164,7 +192,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
                     'transcribed from his sheet covers one-way solid only',
             style: MTypeSheet.meta.copyWith(
                 fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
-                color: r.applicable ? Sheet.p.muted : Sheet.p.review),
+                color: tw != null || r.applicable ? Sheet.p.muted : Sheet.p.review),
           ),
           if (open) ...[
             const SizedBox(height: 8),
@@ -178,7 +206,34 @@ class _SlabPanelListState extends State<SlabPanelList> {
                 _kv('Span, short', '${short.toStringAsFixed(2)} m'),
                 _kv('Span, long', '${long.toStringAsFixed(2)} m'),
                 _kv('Thickness', '${thickness.toStringAsFixed(0)} mm'),
-                if (r.applicable) ...[
+                if (tw != null) ...[
+                  _kv('Thickness required / adopted',
+                      '${tw.thicknessRequired.toStringAsFixed(0)} / ${tw.thickness.toStringAsFixed(0)} mm'),
+                  _kv('beta_p, Eq 4-82', tw.betaP.toStringAsFixed(3)),
+                  _kv('alpha, beta, Eq 6-8',
+                      '${tw.alpha.toStringAsFixed(3)} / ${tw.beta.toStringAsFixed(4)}'),
+                  _kv('M+ code route, short / long',
+                      '${tw.mPosShortCode.toStringAsFixed(2)} / ${tw.mPosLongCode.toStringAsFixed(2)} kN.m per m'),
+                  _kv('M+ design, short / long',
+                      '${tw.mPosShort.toStringAsFixed(2)} / ${tw.mPosLong.toStringAsFixed(2)} kN.m per m'),
+                  _kv('M- design, short / long',
+                      '${tw.mNegShort.toStringAsFixed(2)} / ${tw.mNegLong.toStringAsFixed(2)} kN.m per m'),
+                  _kv('Steel, short direction',
+                      'M+ ${tw.asPosShort.toStringAsFixed(0)} · M- ${tw.asNegShort.toStringAsFixed(0)} mm²/m'),
+                  _kv('Steel, long direction',
+                      'M+ ${tw.asPosLong.toStringAsFixed(0)} · M- ${tw.asNegLong.toStringAsFixed(0)} mm²/m'),
+                  _kv('Mu,lim', '${tw.muLim.toStringAsFixed(1)} kN.m per m'),
+                  _kv('Shear', '${tw.qu.toStringAsFixed(2)} against ${tw.qcu.toStringAsFixed(2)} MPa'),
+                  _kv('Steel weight, estimate', '${tw.steelKgPerM2.toStringAsFixed(1)} kg/m²'),
+                  const SizedBox(height: 6),
+                  for (final note in tw.reviews)
+                    Text(note,
+                        style: MTypeSheet.meta.copyWith(
+                            fontFamily: 'Manrope',
+                            fontFamilyFallback: const ['NotoSansArabic'],
+                            color: Sheet.p.review,
+                            height: 1.4)),
+                ] else if (r.applicable) ...[
                   _kv('Design moment, sagging', '${r.mPos.toStringAsFixed(2)} kN.m per metre'),
                   _kv('Design moment, hogging', '${r.mNeg.toStringAsFixed(2)} kN.m per metre'),
                   _kv('Steel, sagging', '${r.asPos.toStringAsFixed(0)} mm²/m'),
@@ -200,10 +255,17 @@ class _SlabPanelListState extends State<SlabPanelList> {
         child: Row(children: [
           SizedBox(
               width: 150,
-              child: Text(k, style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, color: Sheet.p.muted))),
+              child: Text(k, style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'], fontSize: 11, color: Sheet.p.muted))),
           Expanded(
               child: Text(v,
-                  style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, color: Sheet.p.ink))),
+                  style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                      color: Theme.of(context).brightness == Brightness.light
+                          ? const Color(0xFF0B1929)
+                          : const Color(0xFFFFFFFF)))),
         ]),
       );
 }
