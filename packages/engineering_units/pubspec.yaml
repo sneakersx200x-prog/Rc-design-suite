@@ -1,0 +1,9 @@
+name: engineering_units
+description: Dimension-safe quantities and SI-unit conversion for RC Design Suite.
+publish_to: none
+version: 0.1.0
+environment:
+  sdk: ^3.14.0
+resolution: workspace
+dev_dependencies:
+  test: ^1.25.0

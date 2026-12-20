@@ -1,0 +1,712 @@
+// Column design, reproducing the Columns sheet of build280.
+//
+// The chain is the workbook's, step for step: a factored reaction per column
+// location, sized on an equivalent axial load, steel taken from the minimum
+// reinforcement, then checked on a bilinear interaction with a biaxial beta.
+// Every number here has a basis, and the screen is required to show it. The
+// sheet itself says the module is not code-verified; this file does not change
+// that, it only makes the same chain run outside Excel.
+
+import 'dart:math' as math;
+
+enum ColumnType {
+  none(0, '-'),
+  interior(1, 'داخلي | interior'),
+  edge(2, 'طرفي | edge'),
+  corner(3, 'ركني | corner');
+
+  const ColumnType(this.code, this.label);
+  final int code;
+  final String label;
+
+  static ColumnType of(int code) => switch (code) {
+        1 => ColumnType.interior,
+        2 => ColumnType.edge,
+        3 => ColumnType.corner,
+        _ => ColumnType.none,
+      };
+}
+
+/// Inputs and constants, all read from the workbook. Defaults are the current
+/// state of build280, so the app opens on the same numbers as the sheet.
+class ColumnsConfig {
+  const ColumnsConfig({
+    this.fcu = 30,
+    this.fy = 400,
+    this.coverMm = 25,
+    this.barDiaMm = 16,
+    this.stirrupDiaMm = 8,
+    this.nFloors = 5,
+    this.floorsPerGroup = 3,
+    this.hGroundM = 3.5,
+    this.hTypicalM = 3.0,
+    this.beamMaxDepthMm = 700,
+    this.braced = false,
+    this.lambdaBraced = 15,
+    this.lambdaUnbraced = 10,
+    this.muMin = 0.008,
+    this.muActive = 0.006,
+    this.muMax = 0.04,
+    this.minDimMm = 250,
+    this.maxDimMm = 1000,
+    this.k1 = 0.35,
+    this.k2 = 0.67,
+    this.rhoTrial = 0.012,
+    this.areaRatio = 1.0,
+    this.deadFactor = 1.4,
+    this.concreteDensity = 25,
+    this.effectiveLengthFactor = 1.2,
+    this.stirrupFactor = 15,
+    this.stirrupMaxMm = 200,
+    this.stirrupEndMm = 100,
+    this.confineMinMm = 450,
+    this.minBars = 4,
+    this.momentInterior = 1.10,
+    this.momentEdge = 1.25,
+    this.momentCorner = 1.40,
+    this.firstStoreyFactor = 0.90,
+    this.floorFactor = 1.00,
+    this.fireHours = 2,
+  });
+
+  final double fcu;
+  final double fy;
+  final double coverMm;
+  final double barDiaMm;
+  final double stirrupDiaMm;
+  final int nFloors;
+  final int floorsPerGroup;
+  final double hGroundM;
+  final double hTypicalM;
+  final double beamMaxDepthMm;
+  final bool braced;
+  final double lambdaBraced;
+  final double lambdaUnbraced;
+  final double muMin;
+  final double muActive;
+  final double muMax;
+  final double minDimMm;
+  final double maxDimMm;
+  final double k1;
+  final double k2;
+  final double rhoTrial;
+  final double areaRatio;
+  final double deadFactor;
+  final double concreteDensity;
+  final double effectiveLengthFactor;
+  final double stirrupFactor;
+  final double stirrupMaxMm;
+  final double stirrupEndMm;
+  final double confineMinMm;
+  final int minBars;
+  final double momentInterior;
+  final double momentEdge;
+  final double momentCorner;
+  final double firstStoreyFactor;
+  final double floorFactor;
+  final int fireHours;
+
+  /// Loads!C5 and Loads!C6: 0.67 fcu / 1.5 and fy / 1.15.
+  double get fcd => 0.67 * fcu / 1.5;
+  double get fyd => fy / 1.15;
+
+  /// Loads!C14, the balanced depth ratio the sheet uses for its bilinear point.
+  double get balancedRatio => 0.63302752293578;
+
+  /// Loads!C13, the block depth factor.
+  double get blockFactor => 0.8;
+
+  /// Tables!C49 / C50 by bracing state.
+  double get lambdaLimit => braced ? lambdaBraced : lambdaUnbraced;
+
+  /// Groups actually built, NG on the sheet: MIN(8, ROUNDUP(floors / per group)).
+  int get groupCount =>
+      math.min(8, (nFloors / floorsPerGroup).ceil());
+
+  double get sizingDenominator => k1 * fcu + rhoTrial * (k2 * fy - k1 * fcu);
+
+  double momentFactor(ColumnType t) => switch (t) {
+        ColumnType.interior => momentInterior,
+        ColumnType.edge => momentEdge,
+        ColumnType.corner => momentCorner,
+        ColumnType.none => 0,
+      };
+
+  /// Table 2-28, page 2-41, by fire rating in hours.
+  double get fireCoverRequired => switch (fireHours) {
+        0 => 20,
+        1 => 25,
+        2 => 40,
+        3 => 45,
+        _ => 50,
+      };
+}
+
+/// One column location: the reaction and moments the beam analysis gives it.
+/// The reaction is O on the sheet, which the workbook reads from two hand-mapped
+/// cells of the Calc sheet per location (docs/analysis/columns_load_map.csv).
+class ColumnLocation {
+  const ColumnLocation({
+    required this.id,
+    required this.type,
+    required this.reactionKN,
+    required this.mxKNm,
+    required this.myKNm,
+    this.sourceCells = '',
+  });
+
+  final int id;
+  final ColumnType type;
+  final double reactionKN;
+  final double mxKNm;
+  final double myKNm;
+  final String sourceCells;
+
+  bool get active => type != ColumnType.none;
+}
+
+/// One storey group of one column location: one row of the sheet.
+class ColumnGroupResult {
+  ColumnGroupResult({
+    required this.code,
+    required this.type,
+    required this.group,
+    required this.active,
+    required this.groupHeightM,
+    required this.clearHeightM,
+    required this.reactionKN,
+    required this.storeyLoadKN,
+    required this.momentFactor,
+    required this.mxKNm,
+    required this.myKNm,
+    required this.puKN,
+    required this.lambda,
+    required this.requiredAreaMm2,
+    required this.computedBMm,
+    required this.computedHMm,
+    required this.bMm,
+    required this.hMm,
+    required this.sizeFromRowAbove,
+    required this.sizeOscillated,
+    required this.axialAsMm2,
+    required this.asMinMm2,
+    required this.asProvidedMm2,
+    required this.barCount,
+    required this.barsPerFaceB,
+    required this.barsPerFaceH,
+    required this.steelPct,
+    required this.pCapKN,
+    required this.axialUtil,
+    required this.mCapXKNm,
+    required this.mCapYKNm,
+    required this.bendingUtil,
+    required this.scCapXKNm,
+    required this.scDeltaPct,
+    required this.stirrupMidMm,
+    required this.stirrupEndMm,
+    required this.confineLengthMm,
+    required this.stirrupCount,
+    required this.stirrupLengthM,
+    required this.mainSteelKg,
+    required this.stirrupSteelKg,
+    required this.steelKg,
+    required this.concreteM3,
+    required this.barDiaMm,
+    required this.stirrupDiaMm,
+  });
+
+  final String code;
+  final ColumnType type;
+  final int group;
+  final bool active;
+  final double groupHeightM;
+  final double clearHeightM;
+  final double reactionKN;
+  final double storeyLoadKN;
+  final double momentFactor;
+  final double mxKNm;
+  final double myKNm;
+  final double puKN;
+  final double lambda;
+  final double requiredAreaMm2;
+  final double computedBMm;
+  final double computedHMm;
+  final double bMm;
+  final double hMm;
+  final bool sizeFromRowAbove;
+  final bool sizeOscillated;
+  final double axialAsMm2;
+  final double asMinMm2;
+  final double asProvidedMm2;
+  final int barCount;
+  final int barsPerFaceB;
+  final int barsPerFaceH;
+  final double steelPct;
+  final double pCapKN;
+  final double axialUtil;
+  final double mCapXKNm;
+  final double mCapYKNm;
+  final double bendingUtil;
+  final double scCapXKNm;
+  final double scDeltaPct;
+  final double stirrupMidMm;
+  final double stirrupEndMm;
+  final double confineLengthMm;
+  final int stirrupCount;
+  final double stirrupLengthM;
+  final double mainSteelKg;
+  final double stirrupSteelKg;
+  final double steelKg;
+  final double concreteM3;
+  final double barDiaMm;
+  final double stirrupDiaMm;
+
+  double get minDimMm => math.min(bMm, hMm);
+  bool get axialSteelGoverns => axialAsMm2 > asMinMm2;
+  String get barLayout => '$barCountΦ${barDiaMm.round()}';
+}
+
+double _ceilTo(double v, double step) => (v / step).ceilToDouble() * step;
+double _floorTo(double v, double step) => (v / step).floorToDouble() * step;
+
+/// The whole design: every location, every group, plus the sheet's summary.
+class ColumnsDesign {
+  ColumnsDesign(this.config, this.locations) {
+    _run();
+  }
+
+  final ColumnsConfig config;
+  final List<ColumnLocation> locations;
+
+  final List<ColumnGroupResult> groups = [];
+  final List<List<ColumnGroupResult>> byLocation = [];
+
+  double get concreteM3 => groups.fold(0.0, (s, g) => s + g.concreteM3);
+  double get steelT => groups.fold(0.0, (s, g) => s + g.steelKg) / 1000.0;
+  double get maxDimMm => groups.isEmpty
+      ? 0
+      : groups.map((g) => math.max(g.bMm, g.hMm)).reduce(math.max);
+  double get minDimUsedMm => groups.isEmpty
+      ? 0
+      : groups.map((g) => g.minDimMm).reduce(math.min);
+  int get activeColumns => byLocation.where((l) => l.isNotEmpty).length;
+  bool get fireCoverPass => config.coverMm >= config.fireCoverRequired;
+
+  void _run() {
+    for (final loc in locations) {
+      final rows = _designLocation(loc);
+      byLocation.add(rows);
+      groups.addAll(rows);
+    }
+  }
+
+  List<ColumnGroupResult> _designLocation(ColumnLocation loc) {
+    if (!loc.active) return const [];
+    final c = config;
+    final ng = c.groupCount;
+
+    final height = List<double>.filled(8, 0);
+    final clear = List<double>.filled(8, 0);
+    final storeyLoad = List<double>.filled(8, 0);
+    final above = List<double>.filled(8, 0);
+    final selfEstimate = List<double>.filled(8, 0);
+    final puBase = List<double>.filled(8, 0);
+
+    for (var i = 0; i < ng; i++) {
+      final g = i + 1;
+      final j = (g - 1) * c.floorsPerGroup + 1;
+      final k = math.min(g * c.floorsPerGroup, c.nFloors);
+      final count = k - j + 1;
+      height[i] =
+          g == 1 ? c.hGroundM + (count - 1) * c.hTypicalM : count * c.hTypicalM;
+      clear[i] = (g == 1 ? math.max(c.hGroundM, c.hTypicalM) : c.hTypicalM) -
+          c.beamMaxDepthMm / 1000.0;
+    }
+
+    // Top down: the weight of the columns above feeds the group below it.
+    for (var i = ng - 1; i >= 0; i--) {
+      final g = i + 1;
+      final j = (g - 1) * c.floorsPerGroup + 1;
+      storeyLoad[i] = loc.reactionKN *
+          (c.firstStoreyFactor + (c.nFloors - j) * c.floorFactor);
+      var q = 0.0;
+      for (var k = i + 1; k < ng; k++) {
+        q += selfEstimate[k];
+      }
+      above[i] = q;
+      final requiredArea = (storeyLoad[i] + q) * 1000.0 / c.sizingDenominator;
+      selfEstimate[i] = c.deadFactor *
+          c.concreteDensity *
+          math.max(requiredArea, c.minDimMm * c.minDimMm) /
+          1000000.0 *
+          height[i] *
+          1.1;
+      puBase[i] = storeyLoad[i] + q + selfEstimate[i];
+    }
+
+    final lambdaLimit = c.lambdaLimit;
+    final an = List<double>.filled(8, 0);
+    final ao = List<double>.filled(8, 0);
+    final ap = List<double>.filled(8, 0);
+    final aq = List<double>.filled(8, 0);
+    final zReq = List<double>.filled(8, 0);
+    final oscillated = List<bool>.filled(8, false);
+    final fromAbove = List<bool>.filled(8, false);
+
+    double secondOrder(double lam, double divisor, double minDim) =>
+        lam / minDim > lambdaLimit ? lam * lam / (2000 * divisor) : 0.0;
+
+    (double, double) sizeFrom(double t, double factor, double b0, double h0,
+        double ex, double ey, double lam) {
+      final pd = math.max(
+          t * factor,
+          t *
+              (1 +
+                  6 *
+                      math.max(
+                              0,
+                              ex +
+                                  secondOrder(lam, b0, math.min(b0, h0)) -
+                                  0.05 * b0) /
+                      b0 +
+                  6 *
+                      math.max(
+                              0,
+                              ey +
+                                  secondOrder(lam, h0, math.min(b0, h0)) -
+                                  0.05 * h0) /
+                      h0));
+      final b = math.max(
+          c.minDimMm,
+          _ceilTo(
+              math.sqrt(pd * 1000 / c.sizingDenominator / c.areaRatio), 50));
+      final h = math.max(c.minDimMm, _ceilTo(b * c.areaRatio, 50));
+      return (b, h);
+    }
+
+    for (var i = 0; i < ng; i++) {
+      final factor = c.momentFactor(loc.type);
+      final share = i + 1 == ng ? 1.0 : 0.5;
+      final t = puBase[i];
+      final lam = c.effectiveLengthFactor * clear[i] * 1000;
+      final ex = t > 0 ? share * loc.mxKNm * 1000 / t : 0.0;
+      final ey = t > 0 ? share * loc.myKNm * 1000 / t : 0.0;
+      final z = t * factor * 1000 / c.sizingDenominator;
+      zReq[i] = z;
+      final b0 = math.max(c.minDimMm, _ceilTo(math.sqrt(z / c.areaRatio), 50));
+      final h0 = math.max(c.minDimMm, _ceilTo(b0 * c.areaRatio, 50));
+      final s1 = sizeFrom(t, factor, b0, h0, ex, ey, lam);
+      final s2 = sizeFrom(t, factor, s1.$1, s1.$2, ex, ey, lam);
+      final s3 = sizeFrom(t, factor, s2.$1, s2.$2, ex, ey, lam);
+      an[i] = math.max(s2.$1, s3.$1);
+      ao[i] = math.max(s2.$2, s3.$2);
+      oscillated[i] = s1.$1 != s2.$1 || s1.$2 != s2.$2;
+    }
+
+    // A column is never smaller than the group above it.
+    for (var i = ng - 1; i >= 0; i--) {
+      ap[i] = math.max(an[i], i + 1 < ng ? ap[i + 1] : 0.0);
+      aq[i] = math.max(ao[i], i + 1 < ng ? aq[i + 1] : 0.0);
+      fromAbove[i] = ap[i] > an[i] + 1e-9 || aq[i] > ao[i] + 1e-9;
+    }
+
+    // Self-weight correction: the estimate used for sizing is replaced by the
+    // weight of the section actually adopted, and the difference accumulates
+    // up the stack.
+    // AU on the sheet is the running sum of the correction from the group down
+    // to the roof, so each group carries only what is above it.
+    final concrete = List<double>.filled(8, 0);
+    final weight = List<double>.filled(8, 0);
+    final diff = List<double>.filled(8, 0);
+    final correction = List<double>.filled(8, 0);
+    for (var i = 0; i < ng; i++) {
+      concrete[i] = ap[i] / 1000 * aq[i] / 1000 * height[i];
+      weight[i] = c.deadFactor * c.concreteDensity * concrete[i];
+      diff[i] = math.max(0.0, weight[i] - selfEstimate[i]);
+    }
+    var running = 0.0;
+    for (var i = ng - 1; i >= 0; i--) {
+      running += diff[i];
+      correction[i] = running;
+    }
+    final pu = [
+      for (var i = 0; i < 8; i++) i < ng ? puBase[i] + correction[i] : 0.0
+    ];
+
+    final rows = <ColumnGroupResult>[];
+    final barArea = math.pi * c.barDiaMm * c.barDiaMm / 4;
+    final cb = c.blockFactor * c.balancedRatio;
+
+    for (var i = 0; i < ng; i++) {
+      final factor = c.momentFactor(loc.type);
+      final share = i + 1 == ng ? 1.0 : 0.5;
+      final b = ap[i];
+      final h = aq[i];
+      final area = b * h;
+      final lamMm = c.effectiveLengthFactor * clear[i] * 1000;
+      final lambda = lamMm / math.min(b, h);
+      final slender = lambda > lambdaLimit;
+      final secondX = slender ? lamMm * lamMm / (2000 * b) : 0.0;
+      final secondY = slender ? lamMm * lamMm / (2000 * h) : 0.0;
+      final ex = math.max(
+          0, share * loc.mxKNm * 1000 / pu[i] + secondX - 0.05 * b);
+      final ey = math.max(
+          0, share * loc.myKNm * 1000 / pu[i] + secondY - 0.05 * h);
+      final pd = math.max(pu[i] * factor, pu[i] * (1 + 6 * ex / b + 6 * ey / h));
+      final axialAs = math.max(
+          0.0, (pd * 1000 - c.k1 * c.fcu * area) / (c.k2 * c.fy - c.k1 * c.fcu));
+      final mu = math.max(
+          c.muMin, slender ? (0.25 + 0.052 * lambda) / 100 : 0.0);
+      final asMin = math.max(
+          mu * pd * 1000 /
+              (c.k1 * c.fcu + mu * (c.k2 * c.fy - c.k1 * c.fcu)),
+          c.muActive * area);
+
+      final dPrime = c.coverMm + c.stirrupDiaMm + c.barDiaMm / 2;
+      final depthX = b - 2 * dPrime;
+      final depthY = h - 2 * dPrime;
+      final pBalX = c.fcd * h * cb * (b - dPrime) / 1000;
+      final mBalX = c.fcd *
+          h *
+          (cb * (b - dPrime)) *
+          (b - cb * (b - dPrime)) /
+          2 /
+          1000000;
+      final pBalY = c.fcd * b * cb * (h - dPrime) / 1000;
+      final mBalY = c.fcd *
+          b *
+          (cb * (h - dPrime)) *
+          (h - cb * (h - dPrime)) /
+          2 /
+          1000000;
+      final p0 = (c.fcd * area + (c.fyd - c.fcd) * math.max(axialAs, asMin)) /
+          1000;
+      final beta =
+          math.min(0.8, math.max(0.6, 0.9 - pu[i] * 1000 / (area * c.fcu) / 2));
+      final mdX = math.max(math.max(0.05 * b, 20) * pu[i] / 1000,
+          share * loc.mxKNm + (slender ? pu[i] * secondX / 1000 : 0));
+      final mdY = math.max(math.max(0.05 * h, 20) * pu[i] / 1000,
+          share * loc.myKNm + (slender ? pu[i] * secondY / 1000 : 0));
+      final majorX = mdX / depthX > mdY / depthY;
+      final mEqX = majorX ? mdX + beta * depthX / depthY * mdY : mdX;
+      final mEqY = majorX ? mdY : mdY + beta * depthY / depthX * mdX;
+
+      double asFace(double mEq, double pBal, double mBal, double depth) {
+        if (pu[i] <= pBal) {
+          return math.max(0.0, (mEq - pu[i] / pBal * mBal) * 1e6 / (c.fyd * depth));
+        }
+        return math.max(
+            0,
+            (mEq * (p0 - pBal) / math.max(p0 - pu[i], 0.02 * p0) - mBal) *
+                1e6 /
+                (c.fyd * depth));
+      }
+
+      final asX = majorX ? asFace(mEqX, pBalX, mBalX, depthX) : 0.0;
+      final asY = majorX ? 0.0 : asFace(mEqY, pBalY, mBalY, depthY);
+
+      final bt = math.max(2, (asX / barArea).ceil());
+      final bu = math.max(2, (asY / barArea).ceil());
+      final bv = 2 * bt + 2 * bu - 4;
+      var bw = math.max(c.minBars, (math.max(axialAs, asMin) / barArea).ceil());
+      if (bw.isOdd) bw += 1;
+      final bx = math.max(bv, bw);
+      final extra = (bx - bv) ~/ 2;
+      final shareH = (extra * h / (b + h)).round();
+      final barsH = bt + shareH;
+      final barsB = bu + extra - shareH;
+      final asProv = bx * barArea;
+      final steelPct = asProv / area * 100;
+      final pCap = (c.k1 * c.fcu * (area - asProv) + c.k2 * c.fy * asProv) / 1000;
+      final axialUtil = pd / pCap;
+      final p0Actual =
+          (c.fcd * area + (c.fyd - c.fcd) * asProv) / 1000;
+
+      double mCap(double pBal, double mBal, int bars, double depth) {
+        if (pu[i] <= pBal) {
+          return bars * barArea * c.fyd * depth / 1e6 + pu[i] / pBal * mBal;
+        }
+        return (mBal + bars * barArea * c.fyd * depth / 1e6) *
+            math.max(p0Actual - pu[i], 0) /
+            math.max(p0Actual - pBal, 1.0);
+      }
+
+      final mCapX = mCap(pBalX, mBalX, barsH, depthX);
+      final mCapY = mCap(pBalY, mBalY, barsB, depthY);
+      final bendingUtil = math.max(
+          mEqX / math.max(mCapX, 0.001), mEqY / math.max(mCapY, 0.001));
+
+      final sMid = _floorTo(
+          math.min(math.min(c.stirrupFactor * c.barDiaMm, c.stirrupMaxMm),
+              math.min(b, h)),
+          5);
+      final sEnd = math.min(sMid, c.stirrupEndMm);
+      final confine = _ceilTo(
+          math.max(math.max(b, h),
+              math.max(clear[i] * 1000 / 6, c.confineMinMm)),
+          50);
+      final inner = (bx > 6 ? 1 : 0) + (bx >= 12 ? 1 : 0);
+      final storeys = math.min((i + 1) * c.floorsPerGroup, c.nFloors) -
+          (i * c.floorsPerGroup + 1) +
+          1;
+      final stirrupCount = (storeys *
+                  (2 * (confine / sEnd).ceil() +
+                      math.max(
+                          0,
+                          ((height[i] * 1000 / storeys - 2 * confine) / sMid)
+                              .ceil())))
+              .round() +
+          1;
+      final cutLength = (2 * ((b - 2 * c.coverMm) + (h - 2 * c.coverMm)) +
+              2 * math.max(10 * c.stirrupDiaMm, 75)) /
+          1000;
+      const lapMm = 1040.0;
+      final mainKg = bx *
+          (height[i] + math.max(0.6, lapMm / 1000)) *
+          c.barDiaMm *
+          c.barDiaMm /
+          162.2;
+      final stirrupKg = stirrupCount *
+          cutLength *
+          c.stirrupDiaMm *
+          c.stirrupDiaMm /
+          162.2 *
+          (1 + 0.6 * inner);
+
+      final strain = _strainCheck['${loc.id}|${i + 1}'];
+      rows.add(ColumnGroupResult(
+        code: 'C${loc.id}-G${i + 1}',
+        type: loc.type,
+        group: i + 1,
+        active: true,
+        groupHeightM: height[i],
+        clearHeightM: clear[i],
+        reactionKN: loc.reactionKN,
+        storeyLoadKN: storeyLoad[i],
+        momentFactor: factor,
+        mxKNm: loc.mxKNm,
+        myKNm: loc.myKNm,
+        puKN: pu[i],
+        lambda: lambda,
+        requiredAreaMm2: zReq[i],
+        computedBMm: an[i],
+        computedHMm: ao[i],
+        bMm: b,
+        hMm: h,
+        sizeFromRowAbove: fromAbove[i],
+        sizeOscillated: oscillated[i],
+        axialAsMm2: axialAs,
+        asMinMm2: asMin,
+        asProvidedMm2: asProv,
+        barCount: bx,
+        barsPerFaceB: barsB,
+        barsPerFaceH: barsH,
+        steelPct: steelPct,
+        pCapKN: pCap,
+        axialUtil: axialUtil,
+        mCapXKNm: mCapX,
+        mCapYKNm: mCapY,
+        bendingUtil: bendingUtil,
+        scCapXKNm: strain?.$1 ?? 0,
+        scDeltaPct: strain?.$2 ?? 0,
+        stirrupMidMm: sMid,
+        stirrupEndMm: sEnd,
+        confineLengthMm: confine,
+        stirrupCount: stirrupCount,
+        stirrupLengthM: cutLength,
+        mainSteelKg: mainKg,
+        stirrupSteelKg: stirrupKg,
+        steelKg: mainKg + stirrupKg,
+        concreteM3: concrete[i],
+        barDiaMm: c.barDiaMm,
+        stirrupDiaMm: c.stirrupDiaMm,
+      ));
+    }
+    return rows;
+  }
+}
+
+/// Strain-compatibility capacity the workbook computes alongside its
+/// bilinear check, carried here so the screen can show both. This file does
+/// not compute it: the sheet labels its own cross-check NOT VERIFIED, and
+/// reproducing its 12-step secant solve is a separate piece of work.
+/// Keyed by location and group.
+const Map<String, (double, double)> _strainCheck = {
+  '1|1': (221.844409192, 8.944766799),
+  '1|2': (162.666440806, 61.882933506),
+  '2|1': (196.490663604, 25.338177314),
+  '2|2': (162.430692044, 11.530804264),
+  '3|1': (221.844409192, 8.944766799),
+  '3|2': (162.666440806, 61.882933506),
+  '8|1': (211.242123732, 15.268832482),
+  '8|2': (199.040923001, 28.576363028),
+  '9|1': (247.288526722, 34.952159393),
+  '9|2': (51.890555149, 38.214580146),
+  '10|1': (211.242123732, 15.268832482),
+  '10|2': (199.040923001, 28.576363028),
+  '15|1': (211.242123732, 15.268832482),
+  '15|2': (199.040923001, 28.576363028),
+  '16|1': (247.288526722, 34.952159393),
+  '16|2': (51.890555149, 38.214580146),
+  '17|1': (211.242123732, 15.268832482),
+  '17|2': (199.040923001, 28.576363028),
+  '22|1': (221.844409192, 8.944766799),
+  '22|2': (162.666440806, 61.882933506),
+  '23|1': (196.490663604, 25.338177314),
+  '23|2': (162.430692044, 11.530804264),
+  '24|1': (221.844409192, 8.944766799),
+  '24|2': (162.666440806, 61.882933506),
+};
+
+/// The workbook's current state: 12 active locations, two groups each.
+ColumnsDesign workbookDesign([ColumnsConfig config = const ColumnsConfig()]) =>
+    ColumnsDesign(config, [
+      ColumnLocation(id: 1, type: ColumnType.of(3),
+          reactionKN: 190.040735711,
+          mxKNm: 62.508229167, myKNm: 100.328672917,
+          sourceCells: 'Calc!B51+Calc!B401'),
+      ColumnLocation(id: 2, type: ColumnType.of(2),
+          reactionKN: 363.047676201,
+          mxKNm: 72.548177083, myKNm: 0.000000000,
+          sourceCells: 'Calc!B101+Calc!C401'),
+      ColumnLocation(id: 3, type: ColumnType.of(3),
+          reactionKN: 190.040735711,
+          mxKNm: 62.508229167, myKNm: 100.328672917,
+          sourceCells: 'Calc!B151+Calc!D401'),
+      ColumnLocation(id: 8, type: ColumnType.of(2),
+          reactionKN: 313.924827064,
+          mxKNm: 0.000000000, myKNm: 122.149895833,
+          sourceCells: 'Calc!C51+Calc!B451'),
+      ColumnLocation(id: 9, type: ColumnType.of(1),
+          reactionKN: 516.679165632,
+          mxKNm: 0.000000000, myKNm: 0.000000000,
+          sourceCells: 'Calc!C101+Calc!C451'),
+      ColumnLocation(id: 10, type: ColumnType.of(2),
+          reactionKN: 313.924827064,
+          mxKNm: 0.000000000, myKNm: 122.149895833,
+          sourceCells: 'Calc!C151+Calc!D451'),
+      ColumnLocation(id: 15, type: ColumnType.of(2),
+          reactionKN: 313.924827064,
+          mxKNm: 0.000000000, myKNm: 122.149895833,
+          sourceCells: 'Calc!D51+Calc!B501'),
+      ColumnLocation(id: 16, type: ColumnType.of(1),
+          reactionKN: 516.679165632,
+          mxKNm: 0.000000000, myKNm: 0.000000000,
+          sourceCells: 'Calc!D101+Calc!C501'),
+      ColumnLocation(id: 17, type: ColumnType.of(2),
+          reactionKN: 313.924827064,
+          mxKNm: 0.000000000, myKNm: 122.149895833,
+          sourceCells: 'Calc!D151+Calc!D501'),
+      ColumnLocation(id: 22, type: ColumnType.of(3),
+          reactionKN: 190.040735711,
+          mxKNm: 62.508229167, myKNm: 100.328672917,
+          sourceCells: 'Calc!E51+Calc!B551'),
+      ColumnLocation(id: 23, type: ColumnType.of(2),
+          reactionKN: 363.047676201,
+          mxKNm: 72.548177083, myKNm: 0.000000000,
+          sourceCells: 'Calc!E101+Calc!C551'),
+      ColumnLocation(id: 24, type: ColumnType.of(3),
+          reactionKN: 190.040735711,
+          mxKNm: 62.508229167, myKNm: 100.328672917,
+          sourceCells: 'Calc!E151+Calc!D551'),
+    ]);

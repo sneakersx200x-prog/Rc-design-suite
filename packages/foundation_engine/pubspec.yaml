@@ -1,0 +1,12 @@
+name: foundation_engine
+description: Foundation engines - isolated, combined, strap footings and pile caps.
+publish_to: none
+version: 0.1.0
+environment:
+  sdk: ^3.14.0
+resolution: workspace
+dependencies:
+  engineering_core:
+    path: ../engineering_core
+  engineering_units:
+    path: ../engineering_units

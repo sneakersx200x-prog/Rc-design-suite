@@ -1,0 +1,77 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:rc_design_suite_app/beam_engine.dart';
+
+void main() {
+  group('beam flexure and shear (Beams row 8)', () {
+    final r = designBeam(
+      width: 250, depth: 500, fcu: 30, fy: 400, cover: 25,
+      bottomBar: 16, topBar: 16, stirrup: 8,
+      muPos: 67.2899271670519, muNegLeft: 62.5082291666667,
+      muNegRight: 84.1775291666667, qSupport: 95.607877207133,
+      flangeWidth: 650,
+    );
+
+    test('d bottom matches AN8 = 459', () {
+      expect(r.dBottom, closeTo(459, 1e-9));
+    });
+
+    test('d top matches AO8 = 438.5', () {
+      expect(r.dTop, closeTo(438.5, 1e-9));
+    });
+
+    test('As,min matches AS8 = 353.537794539663', () {
+      expect(r.asMin, closeTo(353.537794539663, 1e-9));
+    });
+
+    test('Mu,lim top matches AZ8 = 143.7938966272', () {
+      expect(r.muLimTop, closeTo(143.7938966272, 1e-6));
+    });
+
+    test('qu matches BM8 = 0.83318411509484', () {
+      expect(r.q, closeTo(0.83318411509484, 1e-12));
+    });
+
+    test('concrete shear is exceeded, so the screen says FAIL and not PASS', () {
+      // qu = 0.833 MPa against q_cu = 0.12*sqrt(fcu/1.5) = 0.537 MPa: the
+      // concrete alone cannot carry it, which is normal for a 250x500 beam and
+      // means shear reinforcement is required. Stirrup design is not migrated,
+      // so this must read FAIL rather than being dressed as a pass.
+      expect(r.shearOk, isFalse);
+      expect(r.qBoundary, contains('FAIL'));
+    });
+
+    test('positive steel matches AT8 = 429.503096345677 with the flange width', () {
+      expect(r.asPos, closeTo(429.503096345677, 0.5));
+    });
+
+    test('stirrups: shear-only spacing, and it names what it excluded', () {
+      expect(r.asBoundary, contains('shear only'));
+      expect(r.asBoundary, contains('s at support'));
+    });
+
+    test('stirrup count, length and weight match BU8, BV8, CF8', () {
+      final w = designBeam(
+        width: 250, depth: 500, fcu: 30, fy: 400, cover: 25,
+        bottomBar: 16, topBar: 16, stirrup: 8,
+        muPos: 67.2899271670519, muNegLeft: 62.5082291666667,
+        muNegRight: 84.1775291666667, qSupport: 95.607877207133,
+        flangeWidth: 650, clearSpanM: 5,
+      );
+      expect(w.count, 26);                       // BU8
+      expect(w.devLen, closeTo(1.46, 1e-9));     // BV8
+      expect(w.stirrupKg, closeTo(14.9780517879162, 1e-6)); // CF8
+    });
+
+    test('torsion present turns the stirrup row into REVIEW, not a number', () {
+      final t = designBeam(
+        width: 250, depth: 500, fcu: 30, fy: 400, cover: 25,
+        bottomBar: 16, topBar: 16, stirrup: 8,
+        muPos: 67.2899271670519, muNegLeft: 62.5082291666667,
+        muNegRight: 84.1775291666667, qSupport: 95.607877207133,
+        flangeWidth: 650, torsionKnm: 12,
+      );
+      expect(t.asBoundary, contains('REVIEW'));
+      expect(t.asBoundary, contains('torsion'));
+    });
+  });
+}

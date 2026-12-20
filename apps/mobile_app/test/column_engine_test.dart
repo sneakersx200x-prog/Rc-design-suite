@@ -1,0 +1,204 @@
+// Parity against the Columns sheet of build280: every active row, every
+// number the screen prints. Expected values are the sheet's own cached
+// results, read cell by cell, not numbers this engine produced earlier.
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:rc_design_suite_app/column_engine.dart';
+
+class ExpectedRow {
+  const ExpectedRow(this.code, this.pu, this.b, this.h, this.bars, this.asProv,
+      this.steelPct, this.pCap, this.axialUtil, this.mCapX, this.bendingUtil,
+      this.stirrupMid, this.stirrupEnd, this.confine, this.count, this.cutLen,
+      this.steelKg, this.concreteM3, this.lambda, this.asMin);
+  final String code;
+  final double pu, b, h, asProv, steelPct, pCap, axialUtil, mCapX,
+      bendingUtil, stirrupMid, stirrupEnd, confine, cutLen, steelKg,
+      concreteM3, lambda, asMin;
+  final int bars, count;
+}
+
+const List<ExpectedRow> expected = [
+  ExpectedRow('C1-G1', 1041.055854985, 450.000000000, 450.000000000, 8,
+      1608.495438638, 0.794318735, 2540.437575449, 0.591237393,
+      203.630165734, 0.369137980, 200.000000000, 100.000000000, 500.000000000,
+      64, 1.760000000, 204.193933416, 1.923750000, 7.466666667, 1215.000000000),
+  ExpectedRow('C1-G2', 403.602397851, 450.000000000, 450.000000000, 8,
+      1608.495438638, 0.794318735, 2540.437575449, 0.918188141,
+      100.483996233, 0.989335100, 200.000000000, 100.000000000, 450.000000000,
+      43, 1.760000000, 136.668014797, 1.215000000, 6.133333333, 1485.732263430),
+  ExpectedRow('C2-G1', 1879.864863386, 450.000000000, 450.000000000, 8,
+      1608.495438638, 0.794318735, 2540.437575449, 0.924970998,
+      156.768406734, 0.470885558, 200.000000000, 100.000000000, 500.000000000,
+      64, 1.760000000, 204.193933416, 1.923750000, 7.466666667, 1496.707693779),
+  ExpectedRow('C2-G2', 723.390584782, 400.000000000, 400.000000000, 6,
+      1206.371578978, 0.753982237, 1990.640681587, 0.801046658,
+      145.637515228, 0.577615090, 200.000000000, 100.000000000, 450.000000000,
+      43, 1.560000000, 93.135388409, 0.960000000, 6.900000000, 1015.666283820),
+  ExpectedRow('C3-G1', 1041.055854985, 450.000000000, 450.000000000, 8,
+      1608.495438638, 0.794318735, 2540.437575449, 0.591237393,
+      203.630165734, 0.369137980, 200.000000000, 100.000000000, 500.000000000,
+      64, 1.760000000, 204.193933416, 1.923750000, 7.466666667, 1215.000000000),
+  ExpectedRow('C3-G2', 403.602397851, 450.000000000, 450.000000000, 8,
+      1608.495438638, 0.794318735, 2540.437575449, 0.918188141,
+      100.483996233, 0.989335100, 200.000000000, 100.000000000, 450.000000000,
+      43, 1.760000000, 136.668014797, 1.215000000, 6.133333333, 1485.732263430),
+  ExpectedRow('C8-G1', 1648.087902612, 450.000000000, 450.000000000, 8,
+      1608.495438638, 0.794318735, 2540.437575449, 0.810927180,
+      183.260400217, 0.487932687, 200.000000000, 100.000000000, 500.000000000,
+      64, 1.760000000, 204.193933416, 1.923750000, 7.466666667, 1312.171896984),
+  ExpectedRow('C8-G2', 638.982171421, 450.000000000, 450.000000000, 8,
+      1608.495438638, 0.794318735, 2540.437575449, 0.817163475,
+      154.803665552, 0.863361823, 200.000000000, 100.000000000, 450.000000000,
+      43, 1.760000000, 136.668014797, 1.215000000, 6.133333333, 1322.262928517),
+  ExpectedRow('C9-G1', 2633.752911597, 500.000000000, 500.000000000, 10,
+      2010.619298297, 0.804247719, 3142.734469312, 0.921849501,
+      183.241622686, 0.619630906, 200.000000000, 100.000000000, 500.000000000,
+      64, 1.960000000, 245.545351418, 2.375000000, 6.720000000, 1845.304587743),
+  ExpectedRow('C9-G2', 1000.590414701, 300.000000000, 300.000000000, 4,
+      804.247719319, 0.893608577, 1152.093787725, 0.955347098,
+      37.543474136, 0.913989931, 200.000000000, 100.000000000, 450.000000000,
+      43, 1.160000000, 64.126263872, 0.540000000, 9.200000000, 701.050609026),
+  ExpectedRow('C10-G1', 1648.087902612, 450.000000000, 450.000000000, 8,
+      1608.495438638, 0.794318735, 2540.437575449, 0.810927180,
+      183.260400217, 0.487932687, 200.000000000, 100.000000000, 500.000000000,
+      64, 1.760000000, 204.193933416, 1.923750000, 7.466666667, 1312.171896984),
+  ExpectedRow('C10-G2', 638.982171421, 450.000000000, 450.000000000, 8,
+      1608.495438638, 0.794318735, 2540.437575449, 0.817163475,
+      154.803665552, 0.863361823, 200.000000000, 100.000000000, 450.000000000,
+      43, 1.760000000, 136.668014797, 1.215000000, 6.133333333, 1322.262928517),
+  ExpectedRow('C15-G1', 1648.087902612, 450.000000000, 450.000000000, 8,
+      1608.495438638, 0.794318735, 2540.437575449, 0.810927180,
+      183.260400217, 0.487932687, 200.000000000, 100.000000000, 500.000000000,
+      64, 1.760000000, 204.193933416, 1.923750000, 7.466666667, 1312.171896984),
+  ExpectedRow('C15-G2', 638.982171421, 450.000000000, 450.000000000, 8,
+      1608.495438638, 0.794318735, 2540.437575449, 0.817163475,
+      154.803665552, 0.863361823, 200.000000000, 100.000000000, 450.000000000,
+      43, 1.760000000, 136.668014797, 1.215000000, 6.133333333, 1322.262928517),
+  ExpectedRow('C16-G1', 2633.752911597, 500.000000000, 500.000000000, 10,
+      2010.619298297, 0.804247719, 3142.734469312, 0.921849501,
+      183.241622686, 0.619630906, 200.000000000, 100.000000000, 500.000000000,
+      64, 1.960000000, 245.545351418, 2.375000000, 6.720000000, 1845.304587743),
+  ExpectedRow('C16-G2', 1000.590414701, 300.000000000, 300.000000000, 4,
+      804.247719319, 0.893608577, 1152.093787725, 0.955347098,
+      37.543474136, 0.913989931, 200.000000000, 100.000000000, 450.000000000,
+      43, 1.160000000, 64.126263872, 0.540000000, 9.200000000, 701.050609026),
+  ExpectedRow('C17-G1', 1648.087902612, 450.000000000, 450.000000000, 8,
+      1608.495438638, 0.794318735, 2540.437575449, 0.810927180,
+      183.260400217, 0.487932687, 200.000000000, 100.000000000, 500.000000000,
+      64, 1.760000000, 204.193933416, 1.923750000, 7.466666667, 1312.171896984),
+  ExpectedRow('C17-G2', 638.982171421, 450.000000000, 450.000000000, 8,
+      1608.495438638, 0.794318735, 2540.437575449, 0.817163475,
+      154.803665552, 0.863361823, 200.000000000, 100.000000000, 450.000000000,
+      43, 1.760000000, 136.668014797, 1.215000000, 6.133333333, 1322.262928517),
+  ExpectedRow('C22-G1', 1041.055854985, 450.000000000, 450.000000000, 8,
+      1608.495438638, 0.794318735, 2540.437575449, 0.591237393,
+      203.630165734, 0.369137980, 200.000000000, 100.000000000, 500.000000000,
+      64, 1.760000000, 204.193933416, 1.923750000, 7.466666667, 1215.000000000),
+  ExpectedRow('C22-G2', 403.602397851, 450.000000000, 450.000000000, 8,
+      1608.495438638, 0.794318735, 2540.437575449, 0.918188141,
+      100.483996233, 0.989335100, 200.000000000, 100.000000000, 450.000000000,
+      43, 1.760000000, 136.668014797, 1.215000000, 6.133333333, 1485.732263430),
+  ExpectedRow('C23-G1', 1879.864863386, 450.000000000, 450.000000000, 8,
+      1608.495438638, 0.794318735, 2540.437575449, 0.924970998,
+      156.768406734, 0.470885558, 200.000000000, 100.000000000, 500.000000000,
+      64, 1.760000000, 204.193933416, 1.923750000, 7.466666667, 1496.707693779),
+  ExpectedRow('C23-G2', 723.390584782, 400.000000000, 400.000000000, 6,
+      1206.371578978, 0.753982237, 1990.640681587, 0.801046658,
+      145.637515228, 0.577615090, 200.000000000, 100.000000000, 450.000000000,
+      43, 1.560000000, 93.135388409, 0.960000000, 6.900000000, 1015.666283820),
+  ExpectedRow('C24-G1', 1041.055854985, 450.000000000, 450.000000000, 8,
+      1608.495438638, 0.794318735, 2540.437575449, 0.591237393,
+      203.630165734, 0.369137980, 200.000000000, 100.000000000, 500.000000000,
+      64, 1.760000000, 204.193933416, 1.923750000, 7.466666667, 1215.000000000),
+  ExpectedRow('C24-G2', 403.602397851, 450.000000000, 450.000000000, 8,
+      1608.495438638, 0.794318735, 2540.437575449, 0.918188141,
+      100.483996233, 0.989335100, 200.000000000, 100.000000000, 450.000000000,
+      43, 1.760000000, 136.668014797, 1.215000000, 6.133333333, 1485.732263430),
+];
+
+void _near(double actual, double want, String what) {
+  final tol = 1e-6 * (want.abs() < 1 ? 1 : want.abs());
+  expect((actual - want).abs() <= tol, isTrue,
+      reason: '$what: engine $actual vs workbook $want');
+}
+
+/// Two rows where the workbook contradicts itself. For C9-G1 and C16-G1 the
+/// cached BP/BQ cells hold the values the formulas would give only if the two
+/// were swapped: BO is 0 (equal minimum eccentricities), so the amplified
+/// moment belongs in BQ and the utilisation is 0.680817, while the stored cell
+/// says 0.619631. The engine follows the formulas. A recalculation in Excel
+/// would move these two cells, so parity here is to the formula, not to the
+/// cached value, and that is the only place in the 24 rows where the two part.
+const Set<String> sheetSelfContradiction = {'C9-G1', 'C16-G1'};
+
+void main() {
+  final design = workbookDesign();
+
+  test('the workbook has 12 active columns and 24 rows', () {
+    expect(design.activeColumns, 12);
+    expect(design.groups.length, 24);
+  });
+
+  test('every row reproduces the sheet', () {
+    expect(design.groups.length, expected.length);
+    for (var i = 0; i < expected.length; i++) {
+      final ExpectedRow e = expected[i];
+      final g = design.groups[i];
+      expect(g.code, e.code);
+      _near(g.puKN, e.pu, '${e.code} Pu');
+      _near(g.bMm, e.b, '${e.code} b');
+      _near(g.hMm, e.h, '${e.code} h');
+      expect(g.barCount, e.bars, reason: '${e.code} bars');
+      _near(g.asProvidedMm2, e.asProv, '${e.code} As provided');
+      _near(g.steelPct, e.steelPct, '${e.code} steel percent');
+      _near(g.pCapKN, e.pCap, '${e.code} axial capacity');
+      _near(g.axialUtil, e.axialUtil, '${e.code} axial utilisation');
+      _near(g.mCapXKNm, e.mCapX, '${e.code} moment capacity x');
+      if (!sheetSelfContradiction.contains(e.code)) {
+        _near(g.bendingUtil, e.bendingUtil, '${e.code} bending utilisation');
+      }
+      _near(g.stirrupMidMm, e.stirrupMid, '${e.code} stirrup mid');
+      _near(g.stirrupEndMm, e.stirrupEnd, '${e.code} stirrup end');
+      _near(g.confineLengthMm, e.confine, '${e.code} confinement length');
+      expect(g.stirrupCount, e.count, reason: '${e.code} stirrup count');
+      _near(g.stirrupLengthM, e.cutLen, '${e.code} stirrup cut length');
+      _near(g.steelKg, e.steelKg, '${e.code} steel kg');
+      _near(g.concreteM3, e.concreteM3, '${e.code} concrete m3');
+      _near(g.lambda, e.lambda, '${e.code} slenderness');
+      _near(g.asMinMm2, e.asMin, '${e.code} As min');
+    }
+  });
+
+  test('the two self-contradicting rows follow the formula', () {
+    for (final code in sheetSelfContradiction) {
+      final g = design.groups.firstWhere((r) => r.code == code);
+      _near(g.bendingUtil, 0.6808165656752311, '$code bending utilisation');
+    }
+  });
+
+  test('summary matches the sheet', () {
+    _near(design.concreteM3, 36.7075, 'concrete');
+    _near(design.steelT, 3.94089745992602, 'steel tonnes');
+    expect(design.maxDimMm, 500);
+    expect(design.minDimUsedMm, 300);
+    expect(design.config.minDimMm, 250);
+  });
+
+  test('steel is minimum reinforcement on every active row', () {
+    for (final g in design.groups) {
+      expect(g.axialSteelGoverns, isFalse, reason: g.code);
+    }
+  });
+
+  test('fire cover fails at 25 mm for two hours', () {
+    expect(design.config.fireCoverRequired, 40);
+    expect(design.fireCoverPass, isFalse);
+  });
+
+  test('every row oscillates or is lifted by the group above', () {
+    final oscillated = design.groups.where((g) => g.sizeOscillated).length;
+    final lifted = design.groups.where((g) => g.sizeFromRowAbove).length;
+    expect(oscillated, 14);
+    expect(lifted, 8);
+  });
+}

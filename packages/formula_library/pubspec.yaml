@@ -1,0 +1,12 @@
+name: formula_library
+description: Code formula registry - every equation with its clause, units and status.
+publish_to: none
+version: 0.1.0
+environment:
+  sdk: ^3.14.0
+resolution: workspace
+dependencies:
+  engineering_core:
+    path: ../engineering_core
+  engineering_units:
+    path: ../engineering_units

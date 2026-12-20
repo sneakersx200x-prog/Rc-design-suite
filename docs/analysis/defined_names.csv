@@ -1,0 +1,936 @@
+name,scope,hidden,refers_to
+_xlnm.Print_Area,الكمرة والأحمال Beam Loads,false,Chart!$A$1:$Z$100
+_xlnm.Print_Titles,Formula Audit,false,'Engineering Formula Library'!$1:$4
+_xlnm._FilterDatabase,Formula Audit,true,'Engineering Formula Library'!$A$4:$K$49
+_xlnm.Print_Titles,مراجعة Review,false,'Formula Audit'!$1:$4
+_xlnm._FilterDatabase,مراجعة Review,true,'Formula Audit'!$A$4:$G$6741
+_xlnm.Print_Titles,Engineering Formula Library,false,'QA Test Register'!$1:$4
+_xlnm._FilterDatabase,Engineering Formula Library,true,'QA Test Register'!$A$4:$J$855
+_xlnm.Print_Area,القطاعات Sections,false,'أشكال الحديد Bars'!$A$1:$X$60
+_xlnm.Print_Area,الرئيسية Home,false,'الرئيسية Home'!$A$1:$L$87
+_xlnm.Print_Area,تقرير Report,false,'القطاعات Sections'!$A$1:$P$294
+_xlnm.Print_Area,أشكال الحديد Bars,false,'المجسم 3D'!$A$1:$AB$76
+_xlnm.Print_Area,المجسم 3D,false,'تحليل Calc'!$A$1:$O$46
+_xlnm.Print_Area,التحذيرات Warnings,false,'تقرير Report'!$B$1:$E$57
+_xlnm.Print_Area,القواعد Footings,false,'جداول التسليح Schedules'!$A$1:$L$582
+_xlnm.Print_Area,تحليل Calc,false,'فحص هندسي Engineering QA'!$A$1:$L$1922
+_xlnm.Print_Titles,تحليل Calc,false,'فحص هندسي Engineering QA'!$41:$41
+_xlnm.Print_Area,فحص هندسي Engineering QA,false,'مراجعة Review'!$A$1:$F$110
+abar_r,global,false,'البلاطات Slabs'!$I$21
+abar_s,global,false,'البلاطات Slabs'!$I$20
+Adm_tot,global,false,'الكميات BOQ'!$D$84
+ad_lim,global,false,'الأحمال Loads'!$C$16
+agg_list,global,false,'جداول Tables'!$F$254:$F$255
+alpha_bu,global,false,'المدخلات Inputs'!$C$2081
+as_min_u,global,false,'البلاطات Slabs'!$I$19
+A_bstrip,global,false,'الكميات BOQ'!$D$6
+A_built,global,false,'الكميات BOQ'!$D$99
+A_pan_max,global,false,'البلاطات Slabs'!$I$9
+A_par,global,false,'الكميات BOQ'!$D$55
+A_plan,global,false,'الشبكة Layout'!$E$25
+A_plast,global,false,'الكميات BOQ'!$D$65
+A_tile,global,false,'الكميات BOQ'!$D$67
+A_wext,global,false,'الكميات BOQ'!$D$54
+A_wint,global,false,'الكميات BOQ'!$D$57
+bar_A,global,false,'جداول Tables'!$C$109:$C$120
+bar_w,global,false,'جداول Tables'!$D$109:$D$120
+bel_c,global,false,'القطاعات Sections'!$CF$14
+bel_cw,global,false,'القطاعات Sections'!$CF$5
+bel_e,global,false,'القطاعات Sections'!$CF$15
+bel_gap,global,false,'القطاعات Sections'!$CF$21
+bel_kx,global,false,'القطاعات Sections'!$CF$6
+bel_ky,global,false,'القطاعات Sections'!$CF$8
+bel_L,global,false,'القطاعات Sections'!$CF$4
+bel_Ld,global,false,'القطاعات Sections'!$CF$19
+bel_nD,global,false,'القطاعات Sections'!$CF$20
+bel_nM,global,false,'القطاعات Sections'!$CF$22
+bel_n_bent,global,false,'القطاعات Sections'!$CF$27
+bel_n_bot,global,false,'القطاعات Sections'!$CF$29
+bel_n_dense,global,false,'القطاعات Sections'!$CF$26
+bel_n_ext,global,false,'القطاعات Sections'!$CF$28
+bel_n_mid,global,false,'القطاعات Sections'!$CF$25
+bel_n_top,global,false,'القطاعات Sections'!$CF$30
+bel_ox,global,false,'القطاعات Sections'!$CF$7
+bel_oy,global,false,'القطاعات Sections'!$CF$9
+bel_sm,global,false,'القطاعات Sections'!$CF$23
+bel_x1,global,false,'القطاعات Sections'!$CF$24
+bel_xa,global,false,'القطاعات Sections'!$CF$16
+bel_xb,global,false,'القطاعات Sections'!$CF$17
+bel_xs0,global,false,'القطاعات Sections'!$CF$18
+bel_yb,global,false,'القطاعات Sections'!$CF$10
+bel_ye,global,false,'القطاعات Sections'!$CF$12
+bel_yt,global,false,'القطاعات Sections'!$CF$11
+bel_yz,global,false,'القطاعات Sections'!$CF$13
+beta_cor,global,false,'جداول Tables'!$C$36
+beta_edge,global,false,'جداول Tables'!$C$35
+beta_int,global,false,'جداول Tables'!$C$34
+Bf_tot,global,false,'الكميات BOQ'!$D$96
+bmh_c,global,false,'القطاعات Sections'!$AZ$9
+bmh_dy,global,false,'القطاعات Sections'!$AZ$16
+bmh_dyt,global,false,'القطاعات Sections'!$AZ$19
+bmh_hf,global,false,'القطاعات Sections'!$AZ$5
+bmh_k,global,false,'القطاعات Sections'!$AZ$6
+bmh_n1,global,false,'القطاعات Sections'!$AZ$13
+bmh_n1s,global,false,'القطاعات Sections'!$AZ$28
+bmh_n1t,global,false,'القطاعات Sections'!$AZ$25
+bmh_nE,global,false,'القطاعات Sections'!$AZ$23
+bmh_nm,global,false,'القطاعات Sections'!$AZ$10
+bmh_nst,global,false,'القطاعات Sections'!$AZ$27
+bmh_nt,global,false,'القطاعات Sections'!$AZ$24
+bmh_ox,global,false,'القطاعات Sections'!$AZ$7
+bmh_oy,global,false,'القطاعات Sections'!$AZ$8
+bmh_p,global,false,'القطاعات Sections'!$AZ$14
+bmh_ps,global,false,'القطاعات Sections'!$AZ$29
+bmh_pt,global,false,'القطاعات Sections'!$AZ$26
+bmh_rb,global,false,'القطاعات Sections'!$AZ$20
+bmh_re,global,false,'القطاعات Sections'!$AZ$22
+bmh_rt,global,false,'القطاعات Sections'!$AZ$21
+bmh_stub,global,false,'القطاعات Sections'!$AZ$4
+bmh_t1,global,false,'القطاعات Sections'!$AZ$30
+bmh_t2,global,false,'القطاعات Sections'!$AZ$31
+bmh_x0,global,false,'القطاعات Sections'!$AZ$11
+bmh_x1,global,false,'القطاعات Sections'!$AZ$12
+bmh_xt,global,false,'القطاعات Sections'!$AZ$18
+bmh_y1,global,false,'القطاعات Sections'!$AZ$15
+bmh_yt,global,false,'القطاعات Sections'!$AZ$17
+bm_act,global,false,'الكمرات Beams'!$I$8:$I$91
+bm_bw,global,false,'الكمرات Beams'!$T$8:$T$91
+bm_fac,global,false,'جداول Tables'!$C$19
+bm_id,global,false,'الكمرات Beams'!$K$8:$K$91
+bm_k1,global,false,'جداول Tables'!$C$17
+bm_k2,global,false,'جداول Tables'!$C$18
+bm_kstr,global,false,'جداول Tables'!$C$21
+bm_L,global,false,'الكمرات Beams'!$M$8:$M$91
+bm_lay,global,false,'الكمرات Beams'!$AX$8:$AX$91
+bm_mass,global,false,'الكمرات Beams'!$CG$8:$CG$91
+bm_max,global,false,'جداول Tables'!$C$20
+bm_mbot,global,false,'الكمرات Beams'!$CC$8:$CC$91
+bm_mext,global,false,'الكمرات Beams'!$CE$8:$CE$91
+bm_mstr,global,false,'الكمرات Beams'!$CF$8:$CF$91
+bm_mtop,global,false,'الكمرات Beams'!$CD$8:$CD$91
+bm_n,global,false,'الكمرات Beams'!$A$6
+bm_qu,global,false,'الكمرات Beams'!$BM$8:$BM$91
+bm_stat,global,false,'الكمرات Beams'!$CH$8:$CH$91
+bm_st_f,global,false,'الكمرات Beams'!$G$6
+bm_tb,global,false,'الكمرات Beams'!$AA$8:$AA$91
+bm_tmax,global,false,'الكمرات Beams'!$J$6
+bm_vol,global,false,'الكمرات Beams'!$CB$8:$CB$91
+bm_vol_f,global,false,'الكمرات Beams'!$D$6
+bm_warn,global,false,'الكمرات Beams'!$M$6
+bq_misc,global,false,'المدخلات Inputs'!$C$88
+braced,global,false,'المدخلات Inputs'!$C$105
+braced_i,global,false,'المدخلات Inputs'!$C$138
+br_gam,global,false,'جداول Tables'!$C$146:$C$151
+br_H,global,false,'جداول Tables'!$F$146:$F$151
+br_j,global,false,'جداول Tables'!$G$146:$G$151
+br_L,global,false,'جداول Tables'!$D$146:$D$151
+br_names,global,false,'جداول Tables'!$B$146:$B$151
+br_W,global,false,'جداول Tables'!$E$146:$E$151
+br_waste,global,false,'جداول Tables'!$C$88
+bs1_d,global,false,'أشكال الحديد Bars'!$AP$11
+bs1_g,global,false,'أشكال الحديد Bars'!$AP$12
+bs1_H,global,false,'أشكال الحديد Bars'!$AP$5
+bs1_hk,global,false,'أشكال الحديد Bars'!$AP$6
+bs1_k,global,false,'أشكال الحديد Bars'!$AP$8
+bs1_len,global,false,'أشكال الحديد Bars'!$AP$7
+bs1_ox,global,false,'أشكال الحديد Bars'!$AP$9
+bs1_oy,global,false,'أشكال الحديد Bars'!$AP$10
+bs1_W,global,false,'أشكال الحديد Bars'!$AP$4
+bs2_d,global,false,'أشكال الحديد Bars'!$AP$20
+bs2_e9,global,false,'أشكال الحديد Bars'!$AP$22
+bs2_g,global,false,'أشكال الحديد Bars'!$AP$21
+bs2_H,global,false,'أشكال الحديد Bars'!$AP$14
+bs2_hk,global,false,'أشكال الحديد Bars'!$AP$15
+bs2_k,global,false,'أشكال الحديد Bars'!$AP$17
+bs2_len,global,false,'أشكال الحديد Bars'!$AP$16
+bs2_ox,global,false,'أشكال الحديد Bars'!$AP$18
+bs2_oy,global,false,'أشكال الحديد Bars'!$AP$19
+bs2_W,global,false,'أشكال الحديد Bars'!$AP$13
+bs3_hh,global,false,'أشكال الحديد Bars'!$AP$24
+bs3_len,global,false,'أشكال الحديد Bars'!$AP$23
+bs4_ext,global,false,'أشكال الحديد Bars'!$AP$25
+bs4_H,global,false,'أشكال الحديد Bars'!$AP$28
+bs4_k,global,false,'أشكال الحديد Bars'!$AP$29
+bs4_len,global,false,'أشكال الحديد Bars'!$AP$26
+bs4_ok,global,false,'أشكال الحديد Bars'!$AP$32
+bs4_ox,global,false,'أشكال الحديد Bars'!$AP$30
+bs4_oy,global,false,'أشكال الحديد Bars'!$AP$31
+bs4_W,global,false,'أشكال الحديد Bars'!$AP$27
+bs5_c,global,false,'أشكال الحديد Bars'!$AP$35
+bs5_H,global,false,'أشكال الحديد Bars'!$AP$34
+bs5_hk,global,false,'أشكال الحديد Bars'!$AP$36
+bs5_k,global,false,'أشكال الحديد Bars'!$AP$38
+bs5_len,global,false,'أشكال الحديد Bars'!$AP$37
+bs5_ox,global,false,'أشكال الحديد Bars'!$AP$39
+bs5_oy,global,false,'أشكال الحديد Bars'!$AP$40
+bs5_W,global,false,'أشكال الحديد Bars'!$AP$33
+bs6_c,global,false,'أشكال الحديد Bars'!$AP$49
+bs6_ft,global,false,'أشكال الحديد Bars'!$AP$50
+bs6_H,global,false,'أشكال الحديد Bars'!$AP$43
+bs6_k,global,false,'أشكال الحديد Bars'!$AP$44
+bs6_len,global,false,'أشكال الحديد Bars'!$AP$51
+bs6_ox,global,false,'أشكال الحديد Bars'!$AP$45
+bs6_oy,global,false,'أشكال الحديد Bars'!$AP$46
+bs6_stub,global,false,'أشكال الحديد Bars'!$AP$42
+bs6_W,global,false,'أشكال الحديد Bars'!$AP$41
+bs6_xl,global,false,'أشكال الحديد Bars'!$AP$47
+bs6_xr,global,false,'أشكال الحديد Bars'!$AP$48
+bs_t1,global,false,'أشكال الحديد Bars'!$AP$52
+bs_t2,global,false,'أشكال الحديد Bars'!$AP$53
+bs_t3,global,false,'أشكال الحديد Bars'!$AP$54
+bs_t4,global,false,'أشكال الحديد Bars'!$AP$55
+bs_t5,global,false,'أشكال الحديد Bars'!$AP$56
+bs_t6,global,false,'أشكال الحديد Bars'!$AP$57
+bw_u,global,false,'البلاطات Slabs'!$I$14
+b_maxt,global,false,'المدخلات Inputs'!$C$103
+b_min,global,false,'المدخلات Inputs'!$C$63
+b_ovr,global,false,'المدخلات Inputs'!$C$64
+cb_d,global,false,'الأحمال Loads'!$C$14
+cd_lim,global,false,'الأحمال Loads'!$C$15
+cel_c,global,false,'القطاعات Sections'!$CL$10
+cel_gap,global,false,'القطاعات Sections'!$CL$12
+cel_H,global,false,'القطاعات Sections'!$CL$4
+cel_kx,global,false,'القطاعات Sections'!$CL$6
+cel_ky,global,false,'القطاعات Sections'!$CL$5
+cel_lap,global,false,'القطاعات Sections'!$CL$15
+cel_nD,global,false,'القطاعات Sections'!$CL$11
+cel_nM,global,false,'القطاعات Sections'!$CL$13
+cel_n_bar,global,false,'القطاعات Sections'!$CL$18
+cel_n_dense,global,false,'القطاعات Sections'!$CL$17
+cel_n_mid,global,false,'القطاعات Sections'!$CL$16
+cel_ox,global,false,'القطاعات Sections'!$CL$7
+cel_oy,global,false,'القطاعات Sections'!$CL$8
+cel_sm,global,false,'القطاعات Sections'!$CL$14
+cel_t,global,false,'القطاعات Sections'!$CL$19
+cel_x0,global,false,'القطاعات Sections'!$CL$9
+cem_bag,global,false,'جداول Tables'!$C$105
+cem_bulk,global,false,'جداول Tables'!$C$104
+chart_active_codes,global,false,"Chart!$M$8:INDEX(Chart!$M$8:$M$399,MAX(1,COUNTIF('الأعمدة Columns'!$I$10:$I$401,1)))"
+chart_beam_codes,global,false,"Chart!$M$405:INDEX(Chart!$M$405:$M$492,MAX(1,COUNTIF('الكمرات Beams'!$G$8:$G$96,1)))"
+chart_footing_codes,global,false,"Chart!$M$505:INDEX(Chart!$M$505:$M$640,MAX(1,COUNTIF('القواعد Footings'!$B$11:$B$146,1)))"
+chart_slab_codes,global,false,"Chart!$M$670:INDEX(Chart!$M$670:$M$705,MAX(1,COUNTIF('البلاطات Slabs'!$D$24:$D$59,1)))"
+cn_waste,global,false,'جداول Tables'!$C$82
+col_max,global,false,'الأعمدة Columns'!$I$6
+cov_b,global,false,'المدخلات Inputs'!$C$33
+cov_c,global,false,'المدخلات Inputs'!$C$34
+cov_f,global,false,'المدخلات Inputs'!$C$35
+cov_s,global,false,'المدخلات Inputs'!$C$32
+cov_w,global,false,'الحوائط Walls'!$C$8
+co_act,global,false,'الأعمدة Columns'!$I$10:$I$401
+co_b,global,false,'الأعمدة Columns'!$AP$10:$AP$401
+co_g,global,false,'الأعمدة Columns'!$C$10:$C$401
+co_h,global,false,'الأعمدة Columns'!$AQ$10:$AQ$401
+co_Hc,global,false,'الأعمدة Columns'!$N$10:$N$401
+co_Hg,global,false,'الأعمدة Columns'!$M$10:$M$401
+co_id,global,false,'الأعمدة Columns'!$H$10:$H$401
+co_l0,global,false,'الأعمدة Columns'!$CM$10:$CM$401
+co_lam,global,false,'الأعمدة Columns'!$AW$10:$AW$401
+co_mass,global,false,'الأعمدة Columns'!$CT$10:$CT$401
+co_mbar,global,false,'الأعمدة Columns'!$CR$10:$CR$401
+co_Mdx,global,false,'الأعمدة Columns'!$BH$10:$BH$401
+co_Mdy,global,false,'الأعمدة Columns'!$BL$10:$BL$401
+co_mf,global,false,'الأعمدة Columns'!$U$10:$U$401
+co_mtie,global,false,'الأعمدة Columns'!$CS$10:$CS$401
+co_mu,global,false,'الأعمدة Columns'!$CC$10:$CC$401
+co_n,global,false,'الأعمدة Columns'!$BX$10:$BX$401
+co_nb,global,false,'الأعمدة Columns'!$CA$10:$CA$401
+co_nh,global,false,'الأعمدة Columns'!$BZ$10:$BZ$401
+co_nsg,global,false,'الأعمدة Columns'!$L$10:$L$401
+co_nst,global,false,'الأعمدة Columns'!$CP$10:$CP$401
+co_P,global,false,'الأعمدة Columns'!$T$10:$T$401
+co_Pb,global,false,'الأعمدة Columns'!$O$10:$O$401
+co_Pf,global,false,'الأعمدة Columns'!$AV$10:$AV$401
+co_pos,global,false,'الأعمدة Columns'!$B$10:$B$401
+co_pstat,global,false,'الأعمدة Columns'!$DE$10:$DE$401
+co_s,global,false,'الأعمدة Columns'!$CL$10:$CL$401
+co_se,global,false,'الأعمدة Columns'!$CN$10:$CN$401
+co_shi,global,false,'الأعمدة Columns'!$K$10:$K$401
+co_slo,global,false,'الأعمدة Columns'!$J$10:$J$401
+co_stat,global,false,'الأعمدة Columns'!$DD$10:$DD$401
+co_st_t,global,false,'الأعمدة Columns'!$G$6
+co_tb,global,false,'الأعمدة Columns'!$CZ$10:$CZ$401
+co_tbar,global,false,'الأعمدة Columns'!$DA$10:$DA$401
+co_tst,global,false,'الأعمدة Columns'!$DC$10:$DC$401
+co_typ,global,false,'الأعمدة Columns'!$G$10:$G$401
+co_util,global,false,'الأعمدة Columns'!$CE$10:$CE$401
+co_utm,global,false,'الأعمدة Columns'!$CI$10:$CI$401
+co_vol,global,false,'الأعمدة Columns'!$AR$10:$AR$401
+co_vol_t,global,false,'الأعمدة Columns'!$E$6
+co_warn,global,false,'الأعمدة Columns'!$K$6
+co_xt,global,false,'الأعمدة Columns'!$CO$10:$CO$401
+cp_act,global,false,'الشبكة Layout'!$D$30:$D$78
+cp_atr,global,false,'الشبكة Layout'!$M$30:$M$78
+cp_id,global,false,'الشبكة Layout'!$F$30:$F$78
+cp_tx,global,false,'الشبكة Layout'!$K$30:$K$78
+cp_ty,global,false,'الشبكة Layout'!$L$30:$L$78
+cp_type,global,false,'الشبكة Layout'!$I$30:$I$78
+cp_x,global,false,'الشبكة Layout'!$G$30:$G$78
+cp_y,global,false,'الشبكة Layout'!$H$30:$H$78
+csh_c,global,false,'القطاعات Sections'!$AP$12
+csh_k,global,false,'القطاعات Sections'!$AP$4
+csh_ox,global,false,'القطاعات Sections'!$AP$5
+csh_oy,global,false,'القطاعات Sections'!$AP$6
+csh_px,global,false,'القطاعات Sections'!$AP$10
+csh_py,global,false,'القطاعات Sections'!$AP$11
+csh_r,global,false,'القطاعات Sections'!$AP$15
+csh_x0,global,false,'القطاعات Sections'!$AP$7
+csh_x1,global,false,'القطاعات Sections'!$AP$8
+csh_xm,global,false,'القطاعات Sections'!$AP$13
+csh_y1,global,false,'القطاعات Sections'!$AP$9
+csh_ym,global,false,'القطاعات Sections'!$AP$14
+c_ar,global,false,'المدخلات Inputs'!$C$104
+C_bags,global,false,'الكميات BOQ'!$D$77
+c_bet_min,global,false,'جداول Tables'!$C$54
+c_bet_s,global,false,'جداول Tables'!$C$53
+C_conc,global,false,'الكميات BOQ'!$D$72
+C_fl,global,false,'الكميات BOQ'!$D$75
+c_k1,global,false,'جداول Tables'!$C$38
+c_k2,global,false,'جداول Tables'!$C$39
+c_l0min,global,false,'جداول Tables'!$C$56
+c_lam_b,global,false,'جداول Tables'!$C$49
+c_lam_max,global,false,'جداول Tables'!$C$52
+c_lam_u,global,false,'جداول Tables'!$C$50
+C_mas,global,false,'الكميات BOQ'!$D$73
+c_max,global,false,'المدخلات Inputs'!$C$102
+c_mindim,global,false,'جداول Tables'!$C$43
+c_min_eff,global,false,'الأعمدة Columns'!$M$6
+c_muact,global,false,'جداول Tables'!$C$41
+c_mumax,global,false,'جداول Tables'!$C$42
+c_mumin,global,false,'جداول Tables'!$C$40
+c_m_cor,global,false,'جداول Tables'!$C$48
+c_m_edge,global,false,'جداول Tables'!$C$47
+c_m_int,global,false,'جداول Tables'!$C$46
+c_nmin,global,false,'جداول Tables'!$C$45
+C_pl,global,false,'الكميات BOQ'!$D$74
+c_rho_t,global,false,'جداول Tables'!$C$44
+c_s_end,global,false,'جداول Tables'!$C$55
+c_s_k,global,false,'جداول Tables'!$C$51
+C_tot,global,false,'الكميات BOQ'!$D$76
+df,global,false,'المدخلات Inputs'!$C$91
+dia_list,global,false,'جداول Tables'!$B$109:$B$120
+duct_f,global,false,'جداول Tables'!$C$16
+d_bb,global,false,'المدخلات Inputs'!$C$40
+d_be,global,false,'المدخلات Inputs'!$C$42
+d_bs,global,false,'المدخلات Inputs'!$C$43
+d_bt,global,false,'المدخلات Inputs'!$C$41
+d_c,global,false,'المدخلات Inputs'!$C$44
+d_cs,global,false,'المدخلات Inputs'!$C$45
+d_f,global,false,'المدخلات Inputs'!$C$46
+d_rb,global,false,'المدخلات Inputs'!$C$39
+d_s,global,false,'المدخلات Inputs'!$C$37
+d_s2,global,false,'المدخلات Inputs'!$C$38
+d_u1,global,false,'البلاطات Slabs'!$I$17
+d_u2,global,false,'البلاطات Slabs'!$I$18
+Ec,global,false,'الأحمال Loads'!$C$13
+ec_k,global,false,'جداول Tables'!$C$14
+end_an,global,false,'جداول Tables'!$C$58
+end_ds,global,false,'جداول Tables'!$C$59
+Es,global,false,'جداول Tables'!$C$13
+extra_dl,global,false,'المدخلات Inputs'!$C$77
+Ex_tot,global,false,'الكميات BOQ'!$D$95
+fcd,global,false,'الأحمال Loads'!$C$5
+fcu,global,false,'المدخلات Inputs'!$C$27
+fcu_list,global,false,'جداول Tables'!$B$254:$B$261
+fed_H,global,false,'القطاعات Sections'!$DI$4
+fed_hk,global,false,'القطاعات Sections'!$DI$16
+fed_k,global,false,'القطاعات Sections'!$DI$6
+fed_nL,global,false,'القطاعات Sections'!$DI$17
+fed_n_b,global,false,'القطاعات Sections'!$DI$20
+fed_n_dw,global,false,'القطاعات Sections'!$DI$19
+fed_n_l,global,false,'القطاعات Sections'!$DI$21
+fed_ov,global,false,'القطاعات Sections'!$DI$5
+fed_ox,global,false,'القطاعات Sections'!$DI$7
+fed_oy,global,false,'القطاعات Sections'!$DI$8
+fed_rf,global,false,'القطاعات Sections'!$DI$18
+fed_t,global,false,'القطاعات Sections'!$DI$22
+fed_up,global,false,'القطاعات Sections'!$DI$11
+fed_xc0,global,false,'القطاعات Sections'!$DI$12
+fed_xc1,global,false,'القطاعات Sections'!$DI$13
+fed_xd,global,false,'القطاعات Sections'!$DI$14
+fed_yb,global,false,'القطاعات Sections'!$DI$9
+fed_yd,global,false,'القطاعات Sections'!$DI$15
+fed_yl,global,false,'القطاعات Sections'!$DI$10
+fl1_g,global,false,'المدخلات Inputs'!$C$70
+fl1_t,global,false,'المدخلات Inputs'!$C$69
+fl2_g,global,false,'المدخلات Inputs'!$C$72
+fl2_t,global,false,'المدخلات Inputs'!$C$71
+fl3_g,global,false,'المدخلات Inputs'!$C$74
+fl3_t,global,false,'المدخلات Inputs'!$C$73
+fl_allow,global,false,'المدخلات Inputs'!$C$101
+fl_cap_col,global,false,'التحذيرات Warnings'!$D$9
+fl_dl,global,false,'الأحمال Loads'!$C$23
+fl_grp,global,false,'المدخلات Inputs'!$C$25
+fl_mass,global,false,'البلاطات Slabs'!$AF$64:$AF$99
+fl_max_all,global,false,'المجسم 3D'!$B$12
+Fm_beam,global,false,'الكميات BOQ'!$D$91
+Fm_col,global,false,'الكميات BOQ'!$D$92
+fm_cov,global,false,'جداول Tables'!$C$87
+Fm_edge,global,false,'الكميات BOQ'!$D$90
+Fm_ft,global,false,'الكميات BOQ'!$D$93
+Fm_slab,global,false,'الكميات BOQ'!$D$89
+Fm_tot,global,false,'الكميات BOQ'!$D$94
+fsc_lim,global,false,"IF(fy<=240,0.2,IF(fy<=350,0.15,IF(fy<=420,0.1,0)))"
+fy,global,false,'المدخلات Inputs'!$C$28
+fs_c,global,false,'المدخلات Inputs'!$C$60
+fs_drop,global,false,'المدخلات Inputs'!$C$58
+fs_drop_i,global,false,'المدخلات Inputs'!$C$136
+fs_dt,global,false,'المدخلات Inputs'!$C$59
+fs_edge,global,false,'المدخلات Inputs'!$C$61
+fs_edge_i,global,false,'المدخلات Inputs'!$C$137
+fs_rf_e,global,false,'جداول Tables'!$C$103
+fs_rf_i,global,false,'جداول Tables'!$C$102
+ft_act,global,false,'القواعد Footings'!$B$11:$B$59
+ft_area,global,false,'القواعد Footings'!$D$6
+ft_B,global,false,'القواعد Footings'!$R$11:$R$59
+ft_back,global,false,'القواعد Footings'!$AX$11:$AX$59
+ft_back_t,global,false,'القواعد Footings'!$D$8
+ft_bc,global,false,'القواعد Footings'!$F$11:$F$59
+ft_Bmax,global,false,'جداول Tables'!$C$83
+ft_d,global,false,'القواعد Footings'!$AF$11:$AF$59
+ft_dev,global,false,'جداول Tables'!$C$84
+ft_exc,global,false,'القواعد Footings'!$AW$11:$AW$59
+ft_exc_t,global,false,'القواعد Footings'!$A$8
+ft_form,global,false,'القواعد Footings'!$AV$11:$AV$59
+ft_form_t,global,false,'القواعد Footings'!$G$8
+ft_hc,global,false,'القواعد Footings'!$G$11:$G$59
+ft_id,global,false,'القواعد Footings'!$C$11:$C$59
+ft_L,global,false,'القواعد Footings'!$S$11:$S$59
+ft_mass,global,false,'القواعد Footings'!$AS$11:$AS$59
+ft_mdw,global,false,'القواعد Footings'!$AR$11:$AR$59
+ft_mf,global,false,'القواعد Footings'!$AQ$11:$AQ$59
+ft_min,global,false,'المدخلات Inputs'!$C$94
+ft_msg,global,false,'القواعد Footings'!$H$9
+ft_n,global,false,'القواعد Footings'!$A$6
+ft_nB,global,false,'القواعد Footings'!$AL$11:$AL$59
+ft_ndw,global,false,'القواعد Footings'!$AP$11:$AP$59
+ft_nL,global,false,'القواعد Footings'!$AM$11:$AM$59
+ft_pc,global,false,'المدخلات Inputs'!$C$95
+ft_pct,global,false,'القواعد Footings'!$J$8
+ft_pcv,global,false,'القواعد Footings'!$AU$11:$AU$59
+ft_pc_t,global,false,'القواعد Footings'!$J$6
+ft_Ps,global,false,'القواعد Footings'!$J$11:$J$59
+ft_qs,global,false,'القواعد Footings'!$AY$11:$AY$59
+ft_ratio,global,false,'القواعد Footings'!$AZ$11:$AZ$59
+ft_sB,global,false,'القواعد Footings'!$AJ$11:$AJ$59
+ft_sL,global,false,'القواعد Footings'!$AK$11:$AK$59
+ft_stat,global,false,'القواعد Footings'!$BC$11:$BC$59
+ft_st_t,global,false,'القواعد Footings'!$M$6
+ft_t,global,false,'القواعد Footings'!$AE$11:$AE$59
+ft_tbar,global,false,'القواعد Footings'!$BB$11:$BB$59
+ft_tb_b,global,false,'المدخلات Inputs'!$C$98
+ft_tb_h,global,false,'المدخلات Inputs'!$C$99
+ft_tb_kg,global,false,'جداول Tables'!$C$85
+ft_tdim,global,false,'القواعد Footings'!$BA$11:$BA$59
+ft_tg,global,false,'المدخلات Inputs'!$C$93
+ft_tie,global,false,'المدخلات Inputs'!$C$97
+ft_vol,global,false,'القواعد Footings'!$AT$11:$AT$59
+ft_vol_t,global,false,'القواعد Footings'!$G$6
+ft_warn,global,false,'القواعد Footings'!$M$8
+ft_work,global,false,'المدخلات Inputs'!$C$96
+fyd,global,false,'الأحمال Loads'!$C$6
+fyds,global,false,'الأحمال Loads'!$C$7
+fys,global,false,'المدخلات Inputs'!$C$29
+fy_list,global,false,'جداول Tables'!$C$254:$C$259
+f_roof,global,false,'الأحمال Loads'!$C$40
+gam_c,global,false,'جداول Tables'!$C$7
+gam_s,global,false,'جداول Tables'!$C$8
+Gr_tot,global,false,'الكميات BOQ'!$D$82
+g_br,global,false,'الأحمال Loads'!$C$20
+g_conc,global,false,'المدخلات Inputs'!$C$30
+g_plast,global,false,'جداول Tables'!$C$80
+g_soil,global,false,'المدخلات Inputs'!$C$92
+g_steel,global,false,'جداول Tables'!$C$79
+hb_gam,global,false,'جداول Tables'!$C$90
+hb_h,global,false,'المدخلات Inputs'!$C$50
+hb_L,global,false,'المدخلات Inputs'!$C$51
+hb_mesh_s,global,false,'جداول Tables'!$C$86
+hb_r,global,false,'المدخلات Inputs'!$C$53
+hb_rec,global,false,'البلاطات Slabs'!$I$12
+hb_rib_k,global,false,'جداول Tables'!$C$100
+hb_t,global,false,'المدخلات Inputs'!$C$54
+hb_W,global,false,'المدخلات Inputs'!$C$52
+H_bld,global,false,'الأحمال Loads'!$C$45
+h_fl,global,false,'المدخلات Inputs'!$C$24
+h_gf,global,false,'المدخلات Inputs'!$C$23
+ind_c,global,false,'الكميات BOQ'!$D$100
+ind_msg,global,false,'الكميات BOQ'!$F$103
+ind_s,global,false,'الكميات BOQ'!$D$101
+ind_sm,global,false,'الكميات BOQ'!$D$102
+in_bad,global,false,'المدخلات Inputs'!$K$4
+ke,global,false,"IF(ke_tab>0,ke_tab,IF(braced_i=1,'المدخلات Inputs'!$C$106,MAX('المدخلات Inputs'!$C$106,1.2)))"
+ke_tab,global,false,"IF(LEFT('المدخلات Inputs'!$C$140,5)=""Table"",IFERROR(IF(braced_i=1,INDEX({0.75,0.8,0.9;0.8,0.85,0.95;0.9,0.95,1},'المدخلات Inputs'!$C$141,'المدخلات Inputs'!$C$142),INDEX({1.2,1.3,1.6;1.3,1.5,1.8;1.6,1.8,0;2.2,0,0},'المدخلات Inputs'!$C$141,'المدخلات Inputs'!$C$142)),0),0)"
+ke_bot,global,false,'المدخلات Inputs'!$C$142
+ke_src,global,false,'المدخلات Inputs'!$C$140
+ke_t,global,false,"IF(braced_i=1,{0.75,0.8,0.9;0.8,0.85,0.95;0.9,0.95,1;0,0,0},{1.2,1.3,1.6;1.3,1.5,1.8;1.6,1.8,0;2.2,0,0})"
+ke_top,global,false,'المدخلات Inputs'!$C$141
+k_a,global,false,'جداول Tables'!$C$12
+K_brick,global,false,'الكميات BOQ'!$D$110
+K_cem,global,false,'الكميات BOQ'!$D$108
+K_conc,global,false,'الكميات BOQ'!$D$106
+k_fcd,global,false,'جداول Tables'!$C$11
+k_flr,global,false,'الأحمال Loads'!$C$38
+K_lim,global,false,'الأحمال Loads'!$C$17
+K_m2,global,false,'الكميات BOQ'!$D$112
+k_rf,global,false,'الأحمال Loads'!$C$39
+K_sand,global,false,'الكميات BOQ'!$D$109
+K_steel,global,false,'الكميات BOQ'!$D$107
+K_tot,global,false,'الكميات BOQ'!$D$111
+lam_L,global,false,'الأحمال Loads'!$C$37
+lay_i,global,false,'المدخلات Inputs'!$C$134
+lay_list,global,false,'جداول Tables'!$D$254:$D$255
+lay_sel,global,false,'المدخلات Inputs'!$C$14
+ld_tens,global,false,"IF(fy<=280,INDEX({38,36,35,35,35,35},MATCH(MAX(20,fcu),{20,25,30,35,40,45},1)),INDEX({60,55,50,45,42,40},MATCH(MAX(20,fcu),{20,25,30,35,40,45},1)))"
+lf_D,global,false,'جداول Tables'!$C$9
+lf_L,global,false,'جداول Tables'!$C$10
+ll_names,global,false,'جداول Tables'!$B$124:$B$135
+ll_ovr,global,false,'المدخلات Inputs'!$C$68
+ll_sel,global,false,'المدخلات Inputs'!$C$67
+ll_val,global,false,'المدخلات Inputs'!$C$135
+ll_vals,global,false,'جداول Tables'!$C$124:$C$135
+LxA,global,false,'الشبكة Layout'!$B$25
+Lx_tot,global,false,'المدخلات Inputs'!$C$15
+LyA,global,false,'الشبكة Layout'!$C$25
+Ly_tot,global,false,'المدخلات Inputs'!$C$16
+m3_az,global,false,'المجسم 3D'!$B$5
+m3_bmv,global,false,'المجسم 3D'!$AP$18
+m3_ca,global,false,'المجسم 3D'!$AP$4
+m3_ce,global,false,'المجسم 3D'!$AP$6
+m3_dmax,global,false,'المجسم 3D'!$AP$12
+m3_dmin,global,false,'المجسم 3D'!$AP$11
+m3_el,global,false,'المجسم 3D'!$B$6
+m3_gv1,global,false,'المجسم 3D'!$AP$20
+m3_gv2,global,false,'المجسم 3D'!$AP$23
+m3_gv3,global,false,'المجسم 3D'!$AP$26
+m3_gv4,global,false,'المجسم 3D'!$AP$29
+m3_gv5,global,false,'المجسم 3D'!$AP$32
+m3_gv6,global,false,'المجسم 3D'!$AP$35
+m3_gv7,global,false,'المجسم 3D'!$AP$38
+m3_gv8,global,false,'المجسم 3D'!$AP$41
+m3_H,global,false,'المجسم 3D'!$AP$8
+m3_ox,global,false,'المجسم 3D'!$AP$16
+m3_oy,global,false,'المجسم 3D'!$AP$17
+m3_S,global,false,'المجسم 3D'!$AP$15
+m3_sa,global,false,'المجسم 3D'!$AP$5
+m3_sb,global,false,'المجسم 3D'!$B$7
+m3_se,global,false,'المجسم 3D'!$AP$7
+m3_sf,global,false,'المجسم 3D'!$B$8
+m3_title,global,false,'المجسم 3D'!$AP$19
+m3_umax,global,false,'المجسم 3D'!$AP$10
+m3_umin,global,false,'المجسم 3D'!$AP$9
+m3_vmax,global,false,'المجسم 3D'!$AP$14
+m3_vmin,global,false,'المجسم 3D'!$AP$13
+m3_zb1,global,false,'المجسم 3D'!$AP$21
+m3_zb2,global,false,'المجسم 3D'!$AP$24
+m3_zb3,global,false,'المجسم 3D'!$AP$27
+m3_zb4,global,false,'المجسم 3D'!$AP$30
+m3_zb5,global,false,'المجسم 3D'!$AP$33
+m3_zb6,global,false,'المجسم 3D'!$AP$36
+m3_zb7,global,false,'المجسم 3D'!$AP$39
+m3_zb8,global,false,'المجسم 3D'!$AP$42
+m3_zt1,global,false,'المجسم 3D'!$AP$22
+m3_zt2,global,false,'المجسم 3D'!$AP$25
+m3_zt3,global,false,'المجسم 3D'!$AP$28
+m3_zt4,global,false,'المجسم 3D'!$AP$31
+m3_zt5,global,false,'المجسم 3D'!$AP$34
+m3_zt6,global,false,'المجسم 3D'!$AP$37
+m3_zt7,global,false,'المجسم 3D'!$AP$40
+m3_zt8,global,false,'المجسم 3D'!$AP$43
+mf_fy,global,false,'الأحمال Loads'!$C$18
+mt_cem,global,false,'جداول Tables'!$D$155:$D$157
+mt_dry,global,false,'جداول Tables'!$C$89
+mt_names,global,false,'جداول Tables'!$B$155:$B$157
+mt_parts,global,false,'جداول Tables'!$C$155:$C$157
+mt_pl,global,false,'المدخلات Inputs'!$C$123
+mt_sand,global,false,'جداول Tables'!$E$155:$E$157
+mt_sel,global,false,'المدخلات Inputs'!$C$122
+mx_adm,global,false,'المدخلات Inputs'!$C$121
+mx_adm_kg,global,false,'الخلطة Mix'!$I$28
+mx_agg,global,false,'المدخلات Inputs'!$C$109
+mx_air,global,false,'المدخلات Inputs'!$C$118
+mx_bags,global,false,'الخلطة Mix'!$N$28
+mx_bdg,global,false,'المدخلات Inputs'!$C$117
+mx_bds,global,false,'المدخلات Inputs'!$C$116
+mx_cem,global,false,'الخلطة Mix'!$G$28
+mx_check,global,false,'الخلطة Mix'!$K$13
+mx_cmin,global,false,'المدخلات Inputs'!$C$112
+mx_dens,global,false,'الخلطة Mix'!$M$28
+mx_fcm,global,false,'الخلطة Mix'!$B$28
+mx_grav_kg,global,false,'الخلطة Mix'!$L$28
+mx_grav_m3,global,false,'الخلطة Mix'!$P$28
+mx_k,global,false,'المدخلات Inputs'!$C$119
+mx_note,global,false,'الخلطة Mix'!$Q$28
+mx_s,global,false,'المدخلات Inputs'!$C$110
+mx_sand,global,false,'المدخلات Inputs'!$C$111
+mx_sand_kg,global,false,'الخلطة Mix'!$K$28
+mx_sand_m3,global,false,'الخلطة Mix'!$O$28
+mx_sgc,global,false,'المدخلات Inputs'!$C$113
+mx_sgg,global,false,'المدخلات Inputs'!$C$115
+mx_sgs,global,false,'المدخلات Inputs'!$C$114
+mx_slump,global,false,'المدخلات Inputs'!$C$108
+mx_wat20,global,false,'جداول Tables'!$C$172:$C$175
+mx_wat40,global,false,'جداول Tables'!$D$172:$D$175
+mx_water,global,false,'الخلطة Mix'!$E$28
+mx_wc,global,false,'الخلطة Mix'!$H$28
+mx_wc0,global,false,'الخلطة Mix'!$C$28
+mx_wcmax,global,false,'المدخلات Inputs'!$C$120
+NG,global,false,'الأعمدة Columns'!$A$6
+nx,global,false,'الشبكة Layout'!$B$12
+nx_man,global,false,'المدخلات Inputs'!$C$17
+nx_sug,global,false,'الشبكة Layout'!$B$8
+ny,global,false,'الشبكة Layout'!$B$13
+ny_man,global,false,'المدخلات Inputs'!$C$18
+ny_sug,global,false,'الشبكة Layout'!$B$9
+N_bext,global,false,'الكميات BOQ'!$D$59
+N_bint,global,false,'الكميات BOQ'!$D$60
+N_brick,global,false,'الكميات BOQ'!$D$61
+n_bup,global,false,'المدخلات Inputs'!$C$2080
+n_cols,global,false,'الشبكة Layout'!$B$79
+n_drop_eff,global,false,'الكميات BOQ'!$D$7
+n_floors,global,false,'المدخلات Inputs'!$C$22
+N_hb,global,false,'الكميات BOQ'!$D$62
+n_leg,global,false,'المدخلات Inputs'!$C$47
+N_wf,global,false,'الكميات BOQ'!$D$63
+oc_n1,global,false,'جداول Tables'!$C$95
+oc_n2,global,false,'جداول Tables'!$C$96
+oc_ne,global,false,'جداول Tables'!$C$97
+oc_p0,global,false,'جداول Tables'!$C$92
+oc_p1,global,false,'جداول Tables'!$C$93
+oc_p2,global,false,'جداول Tables'!$C$94
+part_dl,global,false,'المدخلات Inputs'!$C$76
+pc_case,global,false,'جداول Tables'!$B$179:$B$250
+pc_ln,global,false,'جداول Tables'!$F$179:$F$250
+pc_lp,global,false,'جداول Tables'!$G$179:$G$250
+pc_r,global,false,'جداول Tables'!$C$179:$C$250
+pc_r8,global,false,'جداول Tables'!$C$179:$C$186
+pc_sn,global,false,'جداول Tables'!$D$179:$D$250
+pc_sp,global,false,'جداول Tables'!$E$179:$E$250
+per_b,global,false,'الكميات BOQ'!$D$53
+pl_dl,global,false,'الأحمال Loads'!$C$24
+pl_t,global,false,'المدخلات Inputs'!$C$75
+price_state,global,false,'فحص هندسي Engineering QA'!$B$1112
+proj_date,global,false,'المدخلات Inputs'!$C$10
+proj_eng,global,false,'المدخلات Inputs'!$C$9
+proj_name,global,false,'المدخلات Inputs'!$C$7
+proj_owner,global,false,'المدخلات Inputs'!$C$8
+pr_brick,global,false,'المدخلات Inputs'!$C$130
+pr_cem,global,false,'المدخلات Inputs'!$C$127
+pr_conc,global,false,'المدخلات Inputs'!$C$125
+pr_grav,global,false,'المدخلات Inputs'!$C$129
+pr_sand,global,false,'المدخلات Inputs'!$C$128
+pr_steel,global,false,'المدخلات Inputs'!$C$126
+qa_date,global,false,'فحص هندسي Engineering QA'!$D$14
+QA_default,global,false,'فحص هندسي Engineering QA'!$E$17
+qa_err,global,false,'فحص هندسي Engineering QA'!$D$12
+qa_fail,global,false,'فحص هندسي Engineering QA'!$D$8
+qa_inbad,global,false,'فحص هندسي Engineering QA'!$D$13
+qa_na,global,false,'فحص هندسي Engineering QA'!$D$10
+qa_pass,global,false,'فحص هندسي Engineering QA'!$D$7
+QA_rc,global,false,'فحص هندسي Engineering QA'!$C$17
+qa_review,global,false,'فحص هندسي Engineering QA'!$D$9
+qa_total,global,false,'فحص هندسي Engineering QA'!$D$6
+qa_unver,global,false,'فحص هندسي Engineering QA'!$D$11
+qcup,global,false,'الأحمال Loads'!$C$12
+qcu_b,global,false,'الأحمال Loads'!$C$9
+qcu_s,global,false,'الأحمال Loads'!$C$10
+qp_k,global,false,'جداول Tables'!$C$33
+qu_mx,global,false,'الأحمال Loads'!$C$11
+q_all,global,false,'المدخلات Inputs'!$C$90
+q_beam,global,false,'جداول Tables'!$C$27
+q_cap,global,false,'جداول Tables'!$C$30
+q_max,global,false,'جداول Tables'!$C$29
+q_slab,global,false,'جداول Tables'!$C$28
+redist_on,global,false,'المدخلات Inputs'!$C$448
+redist_pc,global,false,'المدخلات Inputs'!$C$449
+release_block,global,false,'فحص هندسي Engineering QA'!$B$411
+release_changes,global,false,'فحص هندسي Engineering QA'!$B$408
+release_status,global,false,'فحص هندسي Engineering QA'!$B$404
+rho_s,global,false,'الأحمال Loads'!$C$19
+roof_dl,global,false,'المدخلات Inputs'!$C$78
+roof_ll,global,false,'المدخلات Inputs'!$C$79
+rpt_code_ed,global,false,'تقرير Report'!$C$7
+r_b_1,global,false,'جداول Tables'!$C$61
+r_b_2,global,false,'جداول Tables'!$C$62
+r_b_c,global,false,'جداول Tables'!$C$63
+r_b_ss,global,false,'جداول Tables'!$C$60
+r_fs0,global,false,'جداول Tables'!$C$73
+r_fs1,global,false,'جداول Tables'!$C$74
+r_h_1,global,false,'جداول Tables'!$C$263
+r_h_2,global,false,'جداول Tables'!$C$264
+r_h_c,global,false,'جداول Tables'!$C$265
+r_h_ss,global,false,'جداول Tables'!$C$262
+r_s_1,global,false,'جداول Tables'!$C$65
+r_s_2,global,false,'جداول Tables'!$C$66
+r_s_c,global,false,'جداول Tables'!$C$67
+r_s_ss,global,false,'جداول Tables'!$C$64
+r_t0,global,false,'جداول Tables'!$C$68
+r_t1,global,false,'جداول Tables'!$C$69
+r_t2,global,false,'جداول Tables'!$C$70
+r_t3,global,false,'جداول Tables'!$C$71
+r_t4,global,false,'جداول Tables'!$C$72
+r_wf,global,false,'جداول Tables'!$C$91
+Sa_conc,global,false,'الكميات BOQ'!$D$78
+Sa_fill,global,false,'الكميات BOQ'!$D$80
+Sa_mort,global,false,'الكميات BOQ'!$D$79
+Sa_tot,global,false,'الكميات BOQ'!$D$81
+sb_Bf,global,false,'القطاعات Sections'!$J$19
+sb_bw,global,false,'القطاعات Sections'!$J$7
+sb_extL,global,false,'القطاعات Sections'!$J$14
+sb_extR,global,false,'القطاعات Sections'!$J$15
+sb_L,global,false,'القطاعات Sections'!$J$6
+sb_Ld,global,false,'القطاعات Sections'!$J$18
+sb_nbent,global,false,'القطاعات Sections'!$J$11
+sb_nEL,global,false,'القطاعات Sections'!$J$12
+sb_nER,global,false,'القطاعات Sections'!$J$13
+sb_nmax,global,false,'القطاعات Sections'!$J$10
+sb_np,global,false,'القطاعات Sections'!$J$9
+sb_row,global,false,'القطاعات Sections'!$J$5
+sb_send,global,false,'القطاعات Sections'!$J$16
+sb_smid,global,false,'القطاعات Sections'!$J$17
+sb_tb,global,false,'القطاعات Sections'!$J$8
+sb_title,global,false,'القطاعات Sections'!$D$22
+sb_title2,global,false,'القطاعات Sections'!$D$23
+sc_b,global,false,'القطاعات Sections'!$G$6
+sc_end,global,false,'جداول التسليح Schedules'!$W$9
+sc_h,global,false,'القطاعات Sections'!$G$7
+sc_hdr,global,false,'جداول التسليح Schedules'!$Z$5:$AJ$8
+sc_l0,global,false,'القطاعات Sections'!$G$14
+sc_l1,global,false,'جداول التسليح Schedules'!$V$5
+sc_l2,global,false,'جداول التسليح Schedules'!$V$6
+sc_l3,global,false,'جداول التسليح Schedules'!$V$7
+sc_l4,global,false,'جداول التسليح Schedules'!$V$8
+sc_n,global,false,'القطاعات Sections'!$G$8
+sc_n1,global,false,'جداول التسليح Schedules'!$U$5
+sc_n2,global,false,'جداول التسليح Schedules'!$U$6
+sc_n3,global,false,'جداول التسليح Schedules'!$U$7
+sc_n4,global,false,'جداول التسليح Schedules'!$U$8
+sc_nb,global,false,'القطاعات Sections'!$G$9
+sc_nh,global,false,'القطاعات Sections'!$G$10
+sc_row,global,false,'القطاعات Sections'!$G$5
+sc_s,global,false,'القطاعات Sections'!$G$12
+sc_se,global,false,'القطاعات Sections'!$G$13
+sc_t1,global,false,'جداول التسليح Schedules'!$W$5
+sc_t2,global,false,'جداول التسليح Schedules'!$W$6
+sc_t3,global,false,'جداول التسليح Schedules'!$W$7
+sc_t4,global,false,'جداول التسليح Schedules'!$W$8
+sc_title,global,false,'القطاعات Sections'!$D$21
+sc_ttl,global,false,'جداول التسليح Schedules'!$X$5:$X$8
+sc_warn,global,false,'جداول التسليح Schedules'!$J$5
+sc_wn,global,false,'جداول التسليح Schedules'!$Y$5:$Y$8
+sc_xt,global,false,'القطاعات Sections'!$G$11
+sdl_f,global,false,'الأحمال Loads'!$C$25
+sdl_r,global,false,'الأحمال Loads'!$C$26
+sel_bm,global,false,'القطاعات Sections'!$D$7
+sel_col,global,false,'القطاعات Sections'!$D$5
+sel_ft,global,false,'القطاعات Sections'!$D$9
+sel_grp,global,false,'القطاعات Sections'!$D$6
+sel_sl,global,false,'القطاعات Sections'!$D$8
+sfr,global,false,'القواعد Footings'!$B$9
+sf_B,global,false,'القطاعات Sections'!$P$6
+sf_bc,global,false,'القطاعات Sections'!$P$9
+sf_hc,global,false,'القطاعات Sections'!$P$10
+sf_L,global,false,'القطاعات Sections'!$P$7
+sf_nB,global,false,'القطاعات Sections'!$P$13
+sf_ndw,global,false,'القطاعات Sections'!$P$15
+sf_nL,global,false,'القطاعات Sections'!$P$14
+sf_ratio,global,false,'جداول Tables'!$C$101
+sf_row,global,false,'القطاعات Sections'!$P$5
+sf_sB,global,false,'القطاعات Sections'!$P$11
+sf_sL,global,false,'القطاعات Sections'!$P$12
+sf_t,global,false,'القطاعات Sections'!$P$8
+sf_title,global,false,'القطاعات Sections'!$D$25
+sg_b_1,global,false,'جداول التسليح Schedules'!$BB$10:$BB$93
+sg_b_10,global,false,'جداول التسليح Schedules'!$BK$10:$BK$93
+sg_b_11,global,false,'جداول التسليح Schedules'!$BL$10:$BL$93
+sg_b_2,global,false,'جداول التسليح Schedules'!$BC$10:$BC$93
+sg_b_3,global,false,'جداول التسليح Schedules'!$BD$10:$BD$93
+sg_b_4,global,false,'جداول التسليح Schedules'!$BE$10:$BE$93
+sg_b_5,global,false,'جداول التسليح Schedules'!$BF$10:$BF$93
+sg_b_6,global,false,'جداول التسليح Schedules'!$BG$10:$BG$93
+sg_b_7,global,false,'جداول التسليح Schedules'!$BH$10:$BH$93
+sg_b_8,global,false,'جداول التسليح Schedules'!$BI$10:$BI$93
+sg_b_9,global,false,'جداول التسليح Schedules'!$BJ$10:$BJ$93
+sg_b_sq,global,false,'جداول التسليح Schedules'!$BA$10:$BA$93
+sg_c_1,global,false,'جداول التسليح Schedules'!$BP$10:$BP$401
+sg_c_10,global,false,'جداول التسليح Schedules'!$BY$10:$BY$401
+sg_c_11,global,false,'جداول التسليح Schedules'!$BZ$10:$BZ$401
+sg_c_2,global,false,'جداول التسليح Schedules'!$BQ$10:$BQ$401
+sg_c_3,global,false,'جداول التسليح Schedules'!$BR$10:$BR$401
+sg_c_4,global,false,'جداول التسليح Schedules'!$BS$10:$BS$401
+sg_c_5,global,false,'جداول التسليح Schedules'!$BT$10:$BT$401
+sg_c_6,global,false,'جداول التسليح Schedules'!$BU$10:$BU$401
+sg_c_7,global,false,'جداول التسليح Schedules'!$BV$10:$BV$401
+sg_c_8,global,false,'جداول التسليح Schedules'!$BW$10:$BW$401
+sg_c_9,global,false,'جداول التسليح Schedules'!$BX$10:$BX$401
+sg_c_sq,global,false,'جداول التسليح Schedules'!$BO$10:$BO$401
+sg_f_1,global,false,'جداول التسليح Schedules'!$CD$10:$CD$58
+sg_f_10,global,false,'جداول التسليح Schedules'!$CM$10:$CM$58
+sg_f_11,global,false,'جداول التسليح Schedules'!$CN$10:$CN$58
+sg_f_2,global,false,'جداول التسليح Schedules'!$CE$10:$CE$58
+sg_f_3,global,false,'جداول التسليح Schedules'!$CF$10:$CF$58
+sg_f_4,global,false,'جداول التسليح Schedules'!$CG$10:$CG$58
+sg_f_5,global,false,'جداول التسليح Schedules'!$CH$10:$CH$58
+sg_f_6,global,false,'جداول التسليح Schedules'!$CI$10:$CI$58
+sg_f_7,global,false,'جداول التسليح Schedules'!$CJ$10:$CJ$58
+sg_f_8,global,false,'جداول التسليح Schedules'!$CK$10:$CK$58
+sg_f_9,global,false,'جداول التسليح Schedules'!$CL$10:$CL$58
+sg_f_sq,global,false,'جداول التسليح Schedules'!$CC$10:$CC$58
+sg_s_1,global,false,'جداول التسليح Schedules'!$AN$10:$AN$45
+sg_s_10,global,false,'جداول التسليح Schedules'!$AW$10:$AW$45
+sg_s_11,global,false,'جداول التسليح Schedules'!$AX$10:$AX$45
+sg_s_2,global,false,'جداول التسليح Schedules'!$AO$10:$AO$45
+sg_s_3,global,false,'جداول التسليح Schedules'!$AP$10:$AP$45
+sg_s_4,global,false,'جداول التسليح Schedules'!$AQ$10:$AQ$45
+sg_s_5,global,false,'جداول التسليح Schedules'!$AR$10:$AR$45
+sg_s_6,global,false,'جداول التسليح Schedules'!$AS$10:$AS$45
+sg_s_7,global,false,'جداول التسليح Schedules'!$AT$10:$AT$45
+sg_s_8,global,false,'جداول التسليح Schedules'!$AU$10:$AU$45
+sg_s_9,global,false,'جداول التسليح Schedules'!$AV$10:$AV$45
+sg_s_sq,global,false,'جداول التسليح Schedules'!$AM$10:$AM$45
+sl_act,global,false,'البلاطات Slabs'!$D$24:$D$59
+sl_apan,global,false,'البلاطات Slabs'!$L$24:$L$59
+sl_bw,global,false,'البلاطات Slabs'!$I$15
+sl_hf,global,false,'البلاطات Slabs'!$I$16
+sl_k,global,false,'جداول Tables'!$C$22
+sl_kpos,global,false,'جداول Tables'!$C$99
+sl_L,global,false,'البلاطات Slabs'!$J$24:$J$59
+sl_lx,global,false,'البلاطات Slabs'!$G$24:$G$59
+sl_ly,global,false,'البلاطات Slabs'!$H$24:$H$59
+sl_mass,global,false,'البلاطات Slabs'!$AU$24:$AU$59
+sl_names,global,false,'جداول Tables'!$B$172:$B$175
+sl_ok,global,false,'البلاطات Slabs'!$I$13
+sl_ow,global,false,'البلاطات Slabs'!$S$24:$S$59
+sl_ph,global,false,'جداول Tables'!$C$24
+sl_pm,global,false,'جداول Tables'!$C$23
+sl_r,global,false,'البلاطات Slabs'!$K$24:$K$59
+sl_red,global,false,'جداول Tables'!$C$98
+sl_S,global,false,'البلاطات Slabs'!$I$24:$I$59
+sl_sdir,global,false,'البلاطات Slabs'!$M$24:$M$59
+sl_sec,global,false,'جداول Tables'!$C$25
+span_msg,global,false,'الشبكة Layout'!$B$26
+sp_max,global,false,'الشبكة Layout'!$B$7
+sp_min,global,false,'الشبكة Layout'!$B$5
+sp_short,global,false,'القواعد Footings'!$E$9
+sp_typ,global,false,'الشبكة Layout'!$B$6
+sq_fc,global,false,'الأحمال Loads'!$C$8
+ssd_bw,global,false,'القطاعات Sections'!$CR$7
+ssd_cap,global,false,'القطاعات Sections'!$CR$13
+ssd_dyb,global,false,'القطاعات Sections'!$CR$19
+ssd_hf,global,false,'القطاعات Sections'!$CR$6
+ssd_k,global,false,'القطاعات Sections'!$CR$9
+ssd_n1,global,false,'القطاعات Sections'!$CR$15
+ssd_nb,global,false,'القطاعات Sections'!$CR$14
+ssd_nt,global,false,'القطاعات Sections'!$CR$20
+ssd_ox,global,false,'القطاعات Sections'!$CR$10
+ssd_oy,global,false,'القطاعات Sections'!$CR$11
+ssd_pb,global,false,'القطاعات Sections'!$CR$16
+ssd_pt,global,false,'القطاعات Sections'!$CR$21
+ssd_rb,global,false,'القطاعات Sections'!$CR$17
+ssd_rib,global,false,'القطاعات Sections'!$CR$4
+ssd_rt,global,false,'القطاعات Sections'!$CR$23
+ssd_smin,global,false,'القطاعات Sections'!$CR$12
+ssd_t,global,false,'القطاعات Sections'!$CR$26
+ssd_W,global,false,'القطاعات Sections'!$CR$5
+ssd_x1,global,false,'القطاعات Sections'!$CR$8
+ssd_yb,global,false,'القطاعات Sections'!$CR$18
+ssd_ys1,global,false,'القطاعات Sections'!$CR$24
+ssd_ys2,global,false,'القطاعات Sections'!$CR$25
+ssd_yt,global,false,'القطاعات Sections'!$CR$22
+ss_Ab,global,false,'القطاعات Sections'!$M$9
+ss_At,global,false,'القطاعات Sections'!$M$10
+ss_bw,global,false,'القطاعات Sections'!$M$7
+ss_hf,global,false,'القطاعات Sections'!$M$8
+ss_nr,global,false,'القطاعات Sections'!$M$13
+ss_nt,global,false,'القطاعات Sections'!$M$14
+ss_row,global,false,'القطاعات Sections'!$M$5
+ss_sb,global,false,'القطاعات Sections'!$M$11
+ss_st,global,false,'القطاعات Sections'!$M$12
+ss_title,global,false,'القطاعات Sections'!$D$24
+ss_W,global,false,'القطاعات Sections'!$M$6
+steel_kg,global,false,'الكميات BOQ'!$E$32
+steel_net,global,false,'الكميات BOQ'!$D$32
+steel_t,global,false,'الكميات BOQ'!$D$33
+stir_min,global,false,'جداول Tables'!$C$31
+stl_dia,global,false,'الكميات BOQ'!$C$20:$C$31
+stl_gross,global,false,'الكميات BOQ'!$E$20:$E$31
+stl_net,global,false,'الكميات BOQ'!$D$20:$D$31
+st_waste,global,false,'جداول Tables'!$C$81
+sw,global,false,'الأحمال Loads'!$C$27
+sx_man,global,false,'المدخلات Inputs'!$C$19:$H$19
+sx_rng,global,false,'الشبكة Layout'!$B$19:$B$24
+sx_sug,global,false,'الشبكة Layout'!$B$10
+sys_fmax,global,false,'جداول Tables'!$F$139:$F$142
+sys_i,global,false,'المدخلات Inputs'!$C$133
+sys_names,global,false,'جداول Tables'!$B$139:$B$142
+sys_sel,global,false,'المدخلات Inputs'!$C$12
+sys_smax,global,false,'جداول Tables'!$E$139:$E$142
+sys_smin,global,false,'جداول Tables'!$C$139:$C$142
+sys_styp,global,false,'جداول Tables'!$D$139:$D$142
+sys_txt,global,false,'البلاطات Slabs'!$I$5
+sy_man,global,false,'المدخلات Inputs'!$C$20:$H$20
+sy_rng,global,false,'الشبكة Layout'!$D$19:$D$24
+sy_sug,global,false,'الشبكة Layout'!$B$11
+s_max,global,false,'جداول Tables'!$C$32
+t0_flat,global,false,'البلاطات Slabs'!$I$7
+tb_form,global,false,'القواعد Footings'!$E$66
+tb_len,global,false,'القواعد Footings'!$E$63
+tb_mass,global,false,'القواعد Footings'!$E$65
+tb_min,global,false,'المدخلات Inputs'!$C$65
+tb_vol,global,false,'القواعد Footings'!$E$64
+t_fs_min,global,false,'جداول Tables'!$C$76
+t_ovr,global,false,'المدخلات Inputs'!$C$49
+t_punch,global,false,'البلاطات Slabs'!$I$10
+t_req_max,global,false,'البلاطات Slabs'!$I$6
+t_round,global,false,'جداول Tables'!$C$77
+t_slab,global,false,'البلاطات Slabs'!$I$11
+t_s_min,global,false,'جداول Tables'!$C$75
+Vs_fl,global,false,'الكميات BOQ'!$D$8
+V_beam,global,false,'الكميات BOQ'!$D$10
+V_col,global,false,'الكميات BOQ'!$D$11
+V_conc_w,global,false,'الكميات BOQ'!$D$17
+V_ft,global,false,'الكميات BOQ'!$D$12
+V_misc,global,false,'الكميات BOQ'!$D$14
+V_mort,global,false,'الكميات BOQ'!$D$64
+V_pc,global,false,'الكميات BOQ'!$D$16
+V_plast,global,false,'الكميات BOQ'!$D$66
+V_rc,global,false,'الكميات BOQ'!$D$15
+V_sfill,global,false,'الكميات BOQ'!$D$69
+V_slab,global,false,'الكميات BOQ'!$D$9
+V_tb,global,false,'الكميات BOQ'!$D$13
+V_tmort,global,false,'الكميات BOQ'!$D$68
+V_wext,global,false,'الكميات BOQ'!$D$56
+V_wint,global,false,'الكميات BOQ'!$D$58
+w0_flat,global,false,'البلاطات Slabs'!$I$8
+wc_f,global,false,'جداول Tables'!$B$161:$B$168
+wc_v,global,false,'جداول Tables'!$C$161:$C$168
+wD_f,global,false,'الأحمال Loads'!$C$28
+wD_r,global,false,'الأحمال Loads'!$C$29
+wf_r,global,false,'المدخلات Inputs'!$C$56
+wf_sp,global,false,'المدخلات Inputs'!$C$55
+wf_t,global,false,'المدخلات Inputs'!$C$57
+wi_brick,global,false,'المدخلات Inputs'!$C$85
+wi_len,global,false,'المدخلات Inputs'!$C$87
+wi_t,global,false,'المدخلات Inputs'!$C$86
+wl_brick,global,false,'المدخلات Inputs'!$C$81
+wL_f,global,false,'الأحمال Loads'!$C$30
+wl_h,global,false,'المدخلات Inputs'!$C$82
+wl_open,global,false,'المدخلات Inputs'!$C$83
+wl_pl,global,false,'المدخلات Inputs'!$C$84
+wL_r,global,false,'الأحمال Loads'!$C$31
+wl_t,global,false,'المدخلات Inputs'!$C$80
+wn_stat,global,false,'التحذيرات Warnings'!$E$7:$E$31
+ws_f,global,false,'الأحمال Loads'!$C$35
+ws_r,global,false,'الأحمال Loads'!$C$36
+wu_f,global,false,'الأحمال Loads'!$C$32
+wu_r,global,false,'الأحمال Loads'!$C$33
+wu_s,global,false,'الأحمال Loads'!$C$34
+w_msg,global,false,'التحذيرات Warnings'!$F$4
+w_par,global,false,'الأحمال Loads'!$C$44
+W_tot,global,false,'الكميات BOQ'!$D$83
+w_total,global,false,'التحذيرات Warnings'!$E$4
+w_wall,global,false,'الأحمال Loads'!$C$43
+xg_rng,global,false,'الشبكة Layout'!$C$18:$C$24
+yg_rng,global,false,'الشبكة Layout'!$E$18:$E$24
+yn_list,global,false,'جداول Tables'!$E$254:$E$255
+a_eff_slab,global,false,'QA Test Register'!$F$5664
+b_eff_slab,global,false,'QA Test Register'!$F$5666
+_xlnm.Print_Area,قاعدة مشتركة Combined Footing,false,'السلالم Stairs'!$A$1:$E$58

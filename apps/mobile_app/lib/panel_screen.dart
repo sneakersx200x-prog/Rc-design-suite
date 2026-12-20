@@ -1,0 +1,199 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'slab_engine.dart';
+import 'theme.dart';
+
+// ---------------------------------------------------------------------------
+// Panel table: the per-panel moments and steel for a one-way solid slab.
+// Same inputs as the summary screen; panels are entered as a span plus the end
+// continuity, which is exactly what the sheet's R column carries.
+// ---------------------------------------------------------------------------
+
+class PanelScreen extends StatefulWidget {
+  const PanelScreen({super.key, required this.inputs});
+  final SlabInputs inputs;
+
+  @override
+  State<PanelScreen> createState() => _PanelScreenState();
+}
+
+class _PanelScreenState extends State<PanelScreen> {
+  final List<TextEditingController> _spans = [
+    TextEditingController(text: '5.0'),
+    TextEditingController(text: '4.0'),
+    TextEditingController(text: '6.0'),
+  ];
+  final List<int> _continuity = [1, 0, 2];
+
+  @override
+  void dispose() {
+    for (final c in _spans) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  double _v(TextEditingController c) => double.tryParse(c.text.trim()) ?? 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final i = widget.inputs;
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: cNav,
+        title: const Text('لوحة البحور | Panel table',
+            style: TextStyle(fontSize: 16, color: cGold)),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: const Color(0xFF2A1A00),
+              border: Border.all(color: cReview),
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Text(
+              'NOT VERIFIED - DO NOT USE FOR FINAL DESIGN\n'
+              'wu = ${_wu(i).toStringAsFixed(3)} kN/m² محمّل من الشيت (Loads!C34)، غير محسوب هنا | carried from Loads!C34, not computed here',
+              style: const TextStyle(color: cReview, fontSize: 12, height: 1.5),
+            ),
+          ),
+          const SizedBox(height: 16),
+          for (var k = 0; k < _spans.length; k++) cPanelCard(context, k, i),
+          const SizedBox(height: 20),
+          const Text(
+            'المعاملات من جداول Tables: موجب 8/10/12، سالب 10/12، حد المرونة K_lim = 0.223232 (Loads!C17).',
+            style: TextStyle(color: Color(0xFF6E8399), fontSize: 11, height: 1.6),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget cPanelCard(BuildContext context, int k, SlabInputs i) {
+    final span = _v(_spans[k]);
+    final r = designOneWayPanel(
+      spanM: span,
+      otherSpanM: span * 2.5,
+      wu: _wu(i),
+      fcu: i.fcu,
+      fy: i.fy,
+      thickness: i.thickness,
+      cover: i.cover,
+      barDiameter: i.barDiameter,
+      continuity: _continuity[k],
+    );
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: cPanel,
+        borderRadius: BorderRadius.circular(6),
+        border: Border(left: BorderSide(color: r.applicable ? cGold : cReview, width: 3)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('بحر ${k + 1} | Panel ${k + 1}',
+              style: const TextStyle(color: cGold, fontSize: 13)),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              SizedBox(
+                width: 110,
+                child: TextField(
+                  controller: _spans[k],
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  textDirection: TextDirection.ltr,
+                  style: const TextStyle(color: Colors.white, fontSize: 14),
+                  decoration: InputDecoration(
+                    labelText: 'البحر L [m]',
+                    labelStyle: const TextStyle(color: Color(0xFF9FB3C8), fontSize: 12),
+                    filled: true,
+                    fillColor: const Color(0xFF0E1A24),
+                    isDense: true,
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)),
+                  ),
+                  onChanged: (_) => setState(() {}),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Wrap(
+                  spacing: 6,
+                  children: [
+                    for (var c = 0; c < 3; c++)
+                      ChoiceChip(
+                        label: Text(['بسيط', 'طرف مستمر', 'طرفان'][c],
+                            style: const TextStyle(fontSize: 10)),
+                        selected: _continuity[k] == c,
+                        onSelected: (_) => setState(() => _continuity[k] = c),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          if (!r.applicable)
+            Text(r.note,
+                style: const TextStyle(color: cReview, fontSize: 12, height: 1.4))
+          else
+            Column(
+              children: [
+                _kv('M+', '${r.mPos.toStringAsFixed(2)} kN·m/m', 'wu·L²/${[8, 10, 12][_continuity[k]]}'),
+                _kv('M-', '${r.mNeg.toStringAsFixed(2)} kN·m/m', _continuity[k] == 0 ? '—' : 'wu·L²/${[0, 10, 12][_continuity[k]]}'),
+                _kv('As+', '${r.asPos.toStringAsFixed(0)} mm²/m', 'fcd·b·x/fyd ≥ As,min'),
+                _kv('As-', '${r.asNeg.toStringAsFixed(0)} mm²/m',
+                    r.mNeg <= 0 ? '—' : 'fcd·b·x/fyd ≥ As,min'),
+                _kv('Mu,lim', '${r.muLim.toStringAsFixed(2)} kN·m/m',
+                    r.flexureOk ? 'PASS | M+ ≤ Mu,lim' : 'FAIL | M+ > Mu,lim',
+                    color: r.flexureOk ? cPass : cFail),
+                _kv('q / q_cu', '${r.q.toStringAsFixed(3)} / ${r.qcu.toStringAsFixed(3)} N/mm²',
+                    r.shearOk ? 'PASS | cl 4-2-2-2' : 'FAIL | cl 4-2-2-2',
+                    color: r.shearOk ? cPass : cFail),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _kv(String k, String v, String note, {Color? color}) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 3),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: 62,
+              child: Text(k,
+                  style: const TextStyle(color: Color(0xFF9FB3C8), fontSize: 12)),
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(v,
+                      style: TextStyle(
+                          color: color ?? Colors.white,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600)),
+                  Text(note,
+                      textDirection: TextDirection.ltr,
+                      style: const TextStyle(
+                          color: Color(0xFF6E8399), fontSize: 10)),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+
+  /// Ultimate load as the workbook holds it: Loads!C34 = MAX(wu_f, wu_r) =
+  /// 12.853 kN/m2 in build280. It is carried, not derived, and the banner says
+  /// so; the load build-up is a separate module that is not migrated.
+  double _wu(SlabInputs i) => 12.853;
+}

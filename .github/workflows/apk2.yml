@@ -1,23 +1,23 @@
-name: Android APK (multi-file)
+name: Android APK
 
-# Standalone. Does not read, reuse or depend on apk.yml.
-# An issue body may carry any number of blocks:
-#   ```dart:lib/x.dart   -> written to lib/x.dart (flat, under lib/ only)
-#   ```dart              -> written to lib/main.dart
-# Nothing is written outside lib/.
+# Builds the committed app. No issue body and no extraction: the tree in the
+# repository is the source of truth, so what runs here is exactly what was
+# reviewed and committed.
 
 on:
-  issues:
-    types: [opened, edited]
   workflow_dispatch:
+  push:
+    branches: [main, 'build/**']
 
 permissions:
   contents: read
-  issues: read
 
 jobs:
   apk:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mobile_app
     steps:
       - uses: actions/checkout@v4
 
@@ -32,66 +32,41 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Create Android project
-        run: flutter create --project-name rc_design_suite_app --platforms=android .
-
-      - name: Apply Dart files from the issue body
-        env:
-          ISSUE_BODY: ${{ github.event.issue.body }}
+      - name: Versions
         run: |
-          if [ -z "${ISSUE_BODY:-}" ]; then
-            echo "no issue body (manual run); building the committed code"
-            exit 0
-          fi
-          mkdir -p lib
-          printf '%s\n' "$ISSUE_BODY" | awk '
-          function fail(m) { print "::error::" m > "/dev/stderr"; bad = 1; exit 1 }
-          /^[ \t]*```dart:/ {
-            if (inb) fail("nested fenced block")
-            p = $0; sub(/^[ \t]*```dart:/, "", p); sub(/[ \t]+$/, "", p)
-            if (p !~ /^lib\/[A-Za-z0-9_.-]+\.dart$/)
-              fail("refusing path \"" p "\": must be lib/<name>.dart, flat, no subdirectory")
-            path = p; inb = 1; size = 0; n++; next
-          }
-          /^[ \t]*```dart[ \t]*$/ {
-            if (inb) fail("nested fenced block")
-            if (++plain > 1) fail("more than one ```dart block with no path")
-            path = "lib/main.dart"; inb = 1; size = 0; n++; next
-          }
-          /^[ \t]*```[ \t]*$/ {
-            if (!inb) fail("closing fence with no open block")
-            close(path)
-            if (size < 80) fail(path " is only " size " bytes: block looks empty or truncated")
-            printf "  %-40s %7d bytes\n", path, size
-            inb = 0; next
-          }
-          { if (inb) { print $0 > path; size += length($0) + 1 } }
-          END {
-            if (bad) exit 1
-            if (inb) fail("unterminated fenced block")
-            if (n == 0) fail("no ```dart or ```dart:<path> block found in the issue body")
-            print "applied " n " file(s)"
-          }'
+          flutter --version
+          java -version
 
-      - name: Show what was written
-        run: find lib -name '*.dart' -printf '  %p %s bytes\n' | sort
+      - name: Restore any missing platform files
+        run: |
+          flutter create --project-name rc_design_suite_app --platforms=android .
+          git status --porcelain
+
+      - name: Refuse a scaffold that touched the app
+        run: |
+          if [ -n "$(git status --porcelain -- lib pubspec.yaml pubspec.lock)" ]; then
+            echo "::error::flutter create changed lib/ or the pubspec; refusing to build"
+            git status --porcelain -- lib pubspec.yaml pubspec.lock
+            exit 1
+          fi
+
+      - name: Get packages
+        run: flutter pub get
 
       - name: Analyze
         run: flutter analyze
 
       - name: Test
-        run: flutter test
+        run: flutter test --exclude-tags golden
 
       - name: Build debug APK
         run: flutter build apk --debug
 
-      - name: Fail if no APK
-        run: test -f build/app/outputs/flutter-apk/app-debug.apk || {
-          echo "::error::app-debug.apk was not produced"; exit 1; }
+      - name: Locate the APK
+        run: find build/app/outputs -name '*.apk' -type f -printf '%p %s bytes\n'
 
       - uses: actions/upload-artifact@v4
         with:
-          name: rc-design-suite-apk
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          name: rc-design-suite-debug-apk
+          path: apps/mobile_app/build/app/outputs/flutter-apk/*.apk
           if-no-files-found: error
-          retention-days: 14

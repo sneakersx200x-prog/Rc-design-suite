@@ -1,0 +1,146 @@
+name: Android debug APK
+
+# Replacement for the working apk.yml. Everything the current workflow does is
+# kept: same project name, same artifact name, same triggers. The one addition
+# is the extraction step: any number of fenced blocks whose opening fence
+# carries a path (```dart:lib/screens/beam_screen.dart) are written to that
+# path before the build. A block with no path, or a path outside lib/, fails
+# the job instead of writing somewhere unexpected.
+
+on:
+  push:
+    branches: [main]
+  issues:
+    types: [opened, edited]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: read
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter (pinned)
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+
+      - name: Report tool versions
+        run: |
+          flutter --version
+          java -version
+
+      - name: Create platform folders
+        run: flutter create --project-name rc_design_suite_app --platforms=android .
+
+      - name: Set the app label
+        run: |
+          sed -i 's/android:label="[^"]*"/android:label="RC Design Suite"/' \
+            android/app/src/main/AndroidManifest.xml
+
+      # ---- extraction -----------------------------------------------------
+      - name: Apply Dart files from the issue body
+        if: github.event_name == 'issues'
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: |
+          python3 - <<'PY'
+          import os, re, sys, pathlib
+
+          body = os.environ.get("ISSUE_BODY") or ""
+          if not body.strip():
+              sys.exit("::error::issue body is empty; nothing to apply")
+
+          # ```dart:path/to/file.dart  ...  ```
+          pattern = re.compile(
+              r"^```dart:([^\s`]+)\r?\n(.*?)\r?\n```[ \t]*$",
+              re.MULTILINE | re.DOTALL,
+          )
+          blocks = pattern.findall(body)
+          if not blocks:
+              sys.exit(
+                  "::error::no ```dart:<path> block found. Every block must carry a "
+                  "path under lib/, for example ```dart:lib/screens/beam_screen.dart"
+              )
+
+          # A plain ```dart block with no path is a mistake under this workflow.
+          stray = re.findall(r"^```dart[ \t]*$", body, re.MULTILINE)
+          if stray:
+              sys.exit(
+                  "::error::found %d fenced block(s) with no path. Add the path to "
+                  "the opening fence, e.g. ```dart:lib/main.dart" % len(stray)
+              )
+
+          written = []
+          for path, code in blocks:
+              p = pathlib.PurePosixPath(path)
+              if p.is_absolute() or ".." in p.parts or p.parts[0] != "lib":
+                  sys.exit(
+                      "::error::refusing to write %r: paths must be relative and "
+                      "under lib/" % path
+                  )
+              if not path.endswith(".dart"):
+                  sys.exit("::error::refusing to write %r: not a .dart file" % path)
+              target = pathlib.Path(path)
+              target.parent.mkdir(parents=True, exist_ok=True)
+              data = code.rstrip("\n") + "\n"
+              target.write_text(data, encoding="utf-8")
+              written.append((path, len(data.encode())))
+
+          if not written:
+              sys.exit("::error::no files were written")
+
+          print("applied %d file(s):" % len(written))
+          for path, size in written:
+              print("  %-60s %7d bytes" % (path, size))
+              if size < 80:
+                  sys.exit("::error::%s is only %d bytes: the block looks empty or truncated"
+                           % (path, size))
+          PY
+
+      - name: Confirm the applied code parses
+        if: github.event_name == 'issues'
+        run: |
+          echo "lib/ now contains:"
+          find lib -name '*.dart' -printf '  %p %s bytes\n' | sort
+          flutter analyze
+
+      - name: Resolve dependencies
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test
+        run: flutter test
+
+      - name: Build debug APK
+        run: flutter build apk --debug
+
+      - name: Fail if no APK was produced
+        run: |
+          test -f build/app/outputs/flutter-apk/app-debug.apk || {
+            echo "::error::app-debug.apk was not produced"; exit 1; }
+
+      - name: Report APK size
+        run: ls -l build/app/outputs/flutter-apk/
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: rc-design-suite-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14

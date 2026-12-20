@@ -1,0 +1,126 @@
+@Tags(['golden'])
+library;
+
+// Golden renders of the slab screen, produced headlessly by `flutter test`.
+//
+// The test environment has no display and, by default, no real fonts: text
+// would render as boxes. Both a Latin and an Arabic face are loaded here so the
+// PNGs show what the phone shows. Surface is a phone: 360 x 800 logical pixels
+// at device pixel ratio 3 (1080 x 2400 physical).
+
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:rc_design_suite_app/main.dart';
+
+Future<void> _loadFonts() async {
+  const latin = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf';
+  const arabic = '/usr/share/fonts/truetype/noto/NotoNaskhArabic-Regular.ttf';
+  final loader = FontLoader('Roboto');
+  for (final path in [latin, arabic]) {
+    final file = File(path);
+    if (!file.existsSync()) {
+      throw StateError('font not found: $path');
+    }
+    loader.addFont(Future.value(ByteData.sublistView(file.readAsBytesSync())));
+  }
+  await loader.load();
+
+  // Icon font, so the back arrow renders instead of a box.
+  const icons = '/tmp/tc/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf';
+  final iconFile = File(icons);
+  if (iconFile.existsSync()) {
+    final iconLoader = FontLoader('MaterialIcons');
+    iconLoader.addFont(Future.value(ByteData.sublistView(iconFile.readAsBytesSync())));
+    await iconLoader.load();
+  }
+}
+
+void main() {
+  setUpAll(_loadFonts);
+
+  testWidgets('home screen, full page', (tester) async {
+    tester.view.physicalSize = const Size(1080, 4600);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const RcDesignSuiteApp());
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(RcDesignSuiteApp),
+      matchesGoldenFile('goldens/home_screen_full.png'),
+    );
+  });
+
+  testWidgets('home screen, phone viewport', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const RcDesignSuiteApp());
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(RcDesignSuiteApp),
+      matchesGoldenFile('goldens/home_screen_default.png'),
+    );
+  });
+
+  testWidgets('slab screen reached from home', (tester) async {
+    tester.view.physicalSize = const Size(1080, 4600);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const RcDesignSuiteApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Slabs'));
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(RcDesignSuiteApp),
+      matchesGoldenFile('goldens/slab_screen_full.png'),
+    );
+  });
+
+  testWidgets('panel table reached from the slab screen', (tester) async {
+    tester.view.physicalSize = const Size(1080, 5200);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const RcDesignSuiteApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Slabs'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Panel table'));
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(RcDesignSuiteApp),
+      matchesGoldenFile('goldens/panel_table_full.png'),
+    );
+  });
+
+  testWidgets('beam screen reached from home', (tester) async {
+    tester.view.physicalSize = const Size(1080, 7200);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const RcDesignSuiteApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Beams'));
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(RcDesignSuiteApp),
+      matchesGoldenFile('goldens/beam_screen_full.png'),
+    );
+  });
+
+  testWidgets('columns screen reached from home', (tester) async {
+    // The table is 10 columns wide, so this one renders on a wide surface:
+    // 800 x 1600 logical at device pixel ratio 3.
+    tester.view.physicalSize = const Size(2400, 4800);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const RcDesignSuiteApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Columns'));
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(RcDesignSuiteApp),
+      matchesGoldenFile('goldens/column_screen_full.png'),
+    );
+  });
+}

@@ -1,0 +1,18 @@
+name: rc_design_suite
+description: RC Design Suite - Professional Edition. Cross-platform structural design application (ECP 203-2025).
+publish_to: none
+version: 0.1.0
+environment:
+  sdk: ^3.14.0
+workspace:
+  - packages/engineering_units
+  - packages/engineering_core
+  - packages/validation
+  - packages/rc_engine
+  - packages/foundation_engine
+  - packages/structural_analysis
+  - packages/formula_library
+  - packages/visualization
+  - packages/reporting
+  - packages/local_database
+  - packages/licensing

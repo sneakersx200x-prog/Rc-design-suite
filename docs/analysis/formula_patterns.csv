@@ -1,0 +1,657 @@
+sheet,count,normalised_formula_pattern
+الرئيسية Home,1,release_status
+الرئيسية Home,1,"IF(proj_name="""",""—"",proj_name)"
+الرئيسية Home,1,"IF(proj_eng="""",""—"",proj_eng)"
+الرئيسية Home,1,"IF(proj_owner="""",""—"",proj_owner)"
+الرئيسية Home,1,"IF(proj_date="""",""—"",proj_date)"
+الرئيسية Home,1,"""عدد الأدوار | Floors (المسموح max ""&fl_allow&"")"""
+الرئيسية Home,1,"IF(release_block>0,""—"",sys_sel)"
+الرئيسية Home,1,"IF(release_block>0,""—"",n_floors)"
+الرئيسية Home,1,"IF(release_block>0,""—"",TEXT(LxA,""0.0"")&"" × ""&TEXT(LyA,""0.0""))"
+الرئيسية Home,1,"IF(release_block>0,""—"",A_plan)"
+الرئيسية Home,1,"IF(release_block>0,""—"",n_cols)"
+الرئيسية Home,1,"IF(release_block>0,""—"",NG)"
+الرئيسية Home,1,"IF(release_block>0,""—"",col_max)"
+الرئيسية Home,1,"IF(release_block>0,""—"",bm_tmax)"
+الرئيسية Home,1,"IF(release_block>0,""—"",t_slab)"
+الرئيسية Home,1,"IF(release_block>0,""—"",ft_n)"
+الرئيسية Home,1,"IF(release_block>0,""—"",ft_pct)"
+الرئيسية Home,1,"IF(release_block>0,""—"",fl_cap_col)"
+الرئيسية Home,1,"IF(release_block>0,""—"",V_rc)"
+الرئيسية Home,1,"IF(release_block>0,""—"",steel_t)"
+الرئيسية Home,1,"IF(release_block>0,""—"",C_bags)"
+الرئيسية Home,1,"IF(release_block>0,""—"",Sa_tot)"
+الرئيسية Home,1,"IF(release_block>0,""—"",Gr_tot)"
+الرئيسية Home,1,"IF(release_block>0,""—"",N_brick)"
+الرئيسية Home,1,"""أسمنت الخلطة (كجم/م³) | Mix cement (w/c ""&TEXT(mx_wc,""0.00"")&"")"""
+المدخلات Inputs,662,"""✓"""
+المدخلات Inputs,201,«ref»
+المدخلات Inputs,165,"IF(AND(ISNUMBER(«ref»),«ref»>0),""✓"",""⚠ عدد موجب"")"
+المدخلات Inputs,104,"IF(AND(ISNUMBER(«ref»),«ref»>0),""✓"",""⚠ > 0"")"
+المدخلات Inputs,96,"""ℹ"""
+المدخلات Inputs,62,"""ℹ REVIEW"""
+المدخلات Inputs,54,"IF(AND(ISNUMBER(«ref»),«ref»>=0),""✓"",""⚠ صفر أو أكثر"")"
+المدخلات Inputs,44,«ref»/«ref»
+المدخلات Inputs,28,«ref»*«ref»
+المدخلات Inputs,16,"IF(«ref»<=«ref»,""مقبول"",""يتجاوز الحد"")"
+المدخلات Inputs,15,"IF(«ref»>0,""✓"",""⚠ أكبر من صفر"")"
+المدخلات Inputs,15,"IF(«ref»<=«ref»,""✓"",""⚠ يتجاوز الحد"")"
+المدخلات Inputs,14,"""ℹ arithmetic-only"""
+المدخلات Inputs,14,«ref»+«ref»
+المدخلات Inputs,12,«ref»/(«ref»*«ref»)
+المدخلات Inputs,12,"IF(AND(ISNUMBER(«ref»),«ref»>0),""✓"",""⚠ أدخل قيمة موجبة"")"
+المدخلات Inputs,11,«ref»-«ref»
+المدخلات Inputs,11,"IF(OR(«ref»=1,«ref»=2),""✓"",""⚠ 1 أو 2"")"
+المدخلات Inputs,10,"IFERROR(IF(«ref»="""",""⚠ مطلوب | Required"",IF(ISNUMBER(MATCH(«ref»,dia_list,0)),""✓"",""⚠ اختر من القائمة | Pick from list"")),""⚠ مدخل غير صالح | Invalid value"")"
+المدخلات Inputs,10,"IF(ISNUMBER(«ref»),«ref»,"""")"
+المدخلات Inputs,10,"IF(«ref»<>""مستوفى"","""",IF(NOT(ISNUMBER(«ref»)),"""",IF(«ref»*1000000/«ref»/(fcd*1000*«ref»^2)>K_lim,"""",MAX(fcd*1000*«ref»*(1-SQRT(1-2*«ref»*1000000/«ref»/(fcd*1000*«ref»^2)))/fyd,MAX("
+المدخلات Inputs,10,"IF(«ref»=0,"""",fcd*«ref»*(«ref»-SQRT(MAX(0,«ref»^2-2*«ref»*1000000/(fcd*«ref»))))/fyd)"
+المدخلات Inputs,9,"MAX(«ref»,«ref»)"
+المدخلات Inputs,9,"IF(«ref»<=«ref»,«ref»,MIN(«ref»,(«ref»/«ref»)^3*«ref»+(1-(«ref»/«ref»)^3)*«ref»))"
+المدخلات Inputs,9,"IF(AND(ISNUMBER(«ref»),«ref»>=0),""✓"",""⚠ >= 0"")"
+جداول Tables,12,PI()*«ref»^2/4
+جداول Tables,12,«ref»^2/162.2
+جداول Tables,3,mt_dry/(1+«ref»)*cem_bulk
+جداول Tables,3,mt_dry*«ref»/(1+«ref»)
+جداول Tables,1,release_status
+الشبكة Layout,49,"IF(AND(«ref»<=nx,«ref»<=ny),1,0)"
+الشبكة Layout,49,"IF(«ref»=1,SUM(«ref»:«ref»),0)"
+الشبكة Layout,49,"IF(«ref»=1,""C""&«ref»,"""")"
+الشبكة Layout,49,"IF(«ref»=1,INDEX(xg_rng,«ref»+1),0)"
+الشبكة Layout,49,"IF(«ref»=1,INDEX(yg_rng,«ref»+1),0)"
+الشبكة Layout,49,"IF(«ref»=0,0,IF(AND(OR(«ref»=0,«ref»=nx),OR(«ref»=0,«ref»=ny)),3,IF(OR(«ref»=0,«ref»=nx,«ref»=0,«ref»=ny),2,1)))"
+الشبكة Layout,49,"IF(«ref»=0,"""",CHOOSE(«ref»,""داخلي Interior"",""طرفي Edge"",""ركني Corner""))"
+الشبكة Layout,49,"IF(«ref»=1,(IF(«ref»>=1,INDEX(sx_rng,«ref»),0)+IF(«ref»<nx,INDEX(sx_rng,«ref»+1),0))/2,0)"
+الشبكة Layout,49,"IF(«ref»=1,(IF(«ref»>=1,INDEX(sy_rng,«ref»),0)+IF(«ref»<ny,INDEX(sy_rng,«ref»+1),0))/2,0)"
+الشبكة Layout,49,«ref»*«ref»
+الشبكة Layout,12,«ref»+«ref»
+الشبكة Layout,7,0
+الشبكة Layout,2,"IF(0<=ny,INDEX(yg_rng,1),0)"
+الشبكة Layout,2,"IF(1<=ny,INDEX(yg_rng,2),0)"
+الشبكة Layout,2,"IF(2<=ny,INDEX(yg_rng,3),0)"
+الشبكة Layout,2,"IF(3<=ny,INDEX(yg_rng,4),0)"
+الشبكة Layout,2,"IF(4<=ny,INDEX(yg_rng,5),0)"
+الشبكة Layout,2,"IF(5<=ny,INDEX(yg_rng,6),0)"
+الشبكة Layout,2,"IF(6<=ny,INDEX(yg_rng,7),0)"
+الشبكة Layout,2,"IF(0<=nx,INDEX(xg_rng,1),0)"
+الشبكة Layout,2,"IF(1<=nx,INDEX(xg_rng,2),0)"
+الشبكة Layout,2,"IF(2<=nx,INDEX(xg_rng,3),0)"
+الشبكة Layout,2,"IF(3<=nx,INDEX(xg_rng,4),0)"
+الشبكة Layout,2,"IF(4<=nx,INDEX(xg_rng,5),0)"
+الشبكة Layout,2,"IF(5<=nx,INDEX(xg_rng,6),0)"
+الأحمال Loads,41,"IF(«ref»="""","""",SUM(«ref»:«ref»))"
+الأحمال Loads,22,"IF(«ref»="""","""",«ref»)"
+الأحمال Loads,20,"IF(OR(«ref»="""",SUMPRODUCT(«ref»:«ref»,«ref»:«ref»)=0),"""",«ref»*«ref»/SUMPRODUCT(«ref»:«ref»,«ref»:«ref»)*«ref»)"
+الأحمال Loads,20,"IF(«ref»="""","""",SUMPRODUCT(«ref»:«ref»,«ref»:«ref»)-«ref»*SUM(«ref»:«ref»))"
+الأحمال Loads,20,"IF(OR(«ref»="""",«ref»=""""),"""",«ref»*«ref»)"
+الأحمال Loads,20,"IF(OR(«ref»="""",«ref»<1,«ref»>3),"""",IF(OR(«ref»<=0,«ref»>240),0,INDEX(«ref»:«ref»,MATCH(«ref»,«ref»:«ref»,1),«ref»)))"
+الأحمال Loads,20,"IF(«ref»="""","""",«ref»*«ref»*«ref»*«ref»)"
+الأحمال Loads,3,«ref»
+الأحمال Loads,2,"IF(OR(«ref»="""",«ref»=""""),"""",«ref»-«ref»)"
+الأحمال Loads,1,release_status
+الأحمال Loads,1,k_fcd*fcu/gam_c
+الأحمال Loads,1,fy/gam_s
+الأحمال Loads,1,"MIN(fys,420)/gam_s"
+الأحمال Loads,1,SQRT(fcu/gam_c)
+الأحمال Loads,1,q_beam*sq_fc
+الأحمال Loads,1,q_slab*sq_fc
+الأحمال Loads,1,"MIN(0.7*sq_fc,4.4,q_max*sq_fc,q_cap)"
+الأحمال Loads,1,qp_k*sq_fc
+الأحمال Loads,1,ec_k*SQRT(fcu)
+الأحمال Loads,1,0.003*Es/(0.003*Es+fyd)
+الأحمال Loads,1,"IF(redist_on=0,IF(fy<=240,0.5,IF(fy>=700,0.33,INDEX({0.5,0.45,0.42,0.41,0.39,0.36,0.33},MATCH(fy,{240,350,400,420,500,600,700},1))+(fy-INDEX({240,350,400,420,500,600,700},MATCH(fy,"
+الأحمال Loads,1,"IF(redist_on=0,IF(OR(fy=240,fy=350,fy=400,fy=420,fy=500,fy=600,fy=700),""Table 4-1 row (ECP 203-2025 p.4-6)"",""REVIEW: fy outside the Table 4-1 rows; interpolated or clamped (assumpt"
+الأحمال Loads,1,k_a*cd_lim
+الأحمال Loads,1,ad_lim*(1-ad_lim/2)
+الأحمال Loads,1,"MIN(1.5,0.4+fy/700)"
+البلاطات Slabs,468,«ref»
+البلاطات Slabs,288,"IF(OR(«ref»<>1,«ref»<=0),0,FLOOR(MIN(200,PI()*«ref»^2/4*1000/«ref»),5))"
+البلاطات Slabs,288,"IF(«ref»>0,PI()*«ref»^2/4*1000/«ref»,0)"
+البلاطات Slabs,288,"IF(OR(«ref»<>1,«ref»<=0),"""",IF(«ref»<=PI()*10^2/4*1000/75,10,IF(«ref»<=PI()*12^2/4*1000/75,12,IF(«ref»<=PI()*14^2/4*1000/75,14,IF(«ref»<=PI()*16^2/4*1000/75,16,IF(«ref»<=PI()*20^2/"
+البلاطات Slabs,216,"IF(OR(«ref»="""",«ref»="""",«ref»="""",«ref»="""",«ref»<=0,«ref»<=0,fcd<=0,fyd<=0,as_min_u<=0),"""",MAX(fcd*1000*(«ref»-SQRT(MAX(0,«ref»^2-2*(«ref»*«ref»/«ref»)*1000000/(fcd*1000))))/fyd,as_"
+البلاطات Slabs,144,"IF(OR(«ref»=0,sys_i<>1,«ref»<=0,d_s<=0,abar_s<=0),0,FLOOR(MIN(200,abar_s*1000/«ref»),5))"
+البلاطات Slabs,144,"IF(«ref»>0,PI()*d_s^2/4*1000/«ref»,0)"
+البلاطات Slabs,108,"IF(AND(«ref»=1,sys_i=1),IF(«ref»<=0,""—"",IF(OR(d_s<=0,abar_s<=0),""⚠ INVALID bar diameter/area"",IF(«ref»<75,""⚠ INFEASIBLE:increase bar diameter"",""Φ""&d_s&""@""&«ref»))),IF(«ref»=0,"""",IF"
+البلاطات Slabs,108,"IF(«ref»="""","""",«ref»+«ref»)"
+البلاطات Slabs,108,"IF(«ref»="""","""",«ref»*«ref»)"
+البلاطات Slabs,108,"IF(OR(«ref»="""",«ref»="""",«ref»=0),"""",(«ref»-«ref»)/«ref»)"
+البلاطات Slabs,72,"IF(AND(«ref»=1,«ref»=1),«ref»*wu_s*«ref»^2/CHOOSE(«ref»+1,12,10,8),"""")"
+البلاطات Slabs,72,"IF(AND(«ref»=1,«ref»=1),MAX(«ref»,«ref»),"""")"
+البلاطات Slabs,72,"IF(«ref»=1,wu_s*«ref»*«ref»^2/8,0)"
+البلاطات Slabs,72,"IF(«ref»=0,0,IF(«ref»=0,0.65,IF(«ref»=1,0.7,0.3)))"
+البلاطات Slabs,72,"IF(«ref»=0,0,IF(«ref»=0,0.35,IF(«ref»=1,IF(fs_edge_i=1,0.5,0.52),0.74)))"
+البلاطات Slabs,72,"IF(«ref»=1,0.5*MIN(«ref»,«ref»),0)"
+البلاطات Slabs,72,"IF(«ref»=1,«ref»-«ref»,0)"
+البلاطات Slabs,72,"IF(«ref»<>1,0,IF(OR(«ref»<=0,«ref»<=0,«ref»<=0,«ref»<=0,«ref»<=0,«ref»<=0,fcd<=0,fyd<=0,K_lim<=0,«ref»<0,«ref»<0),0,IF(«ref»=0,0,MAX(IF((0.75*«ref»*«ref»/«ref»)<=0,0,fcd*1000*(«ref"
+البلاطات Slabs,72,"IF(«ref»<>1,0,IF(OR(«ref»<=0,«ref»<=0,«ref»<=0,«ref»<=0,«ref»<=0,«ref»<=0,fcd<=0,fyd<=0,K_lim<=0,«ref»<0,«ref»<0),0,IF(«ref»=0,0,MAX(IF((0.25*«ref»*«ref»/«ref»)<=0,0,fcd*1000*(«ref"
+البلاطات Slabs,72,"IF(«ref»<>1,0,IF(OR(«ref»<=0,«ref»<=0,«ref»<=0,«ref»<=0,«ref»<=0,«ref»<=0,fcd<=0,fyd<=0,K_lim<=0,«ref»<0,«ref»<0),0,IF(«ref»=0,0,MAX(IF((0.6*«ref»*«ref»/«ref»)<=0,0,fcd*1000*(«ref»"
+البلاطات Slabs,72,"IF(«ref»<>1,0,IF(OR(«ref»<=0,«ref»<=0,«ref»<=0,«ref»<=0,«ref»<=0,«ref»<=0,fcd<=0,fyd<=0,K_lim<=0,«ref»<0,«ref»<0),0,IF(«ref»=0,0,MAX(IF((0.4*«ref»*«ref»/«ref»)<=0,0,fcd*1000*(«ref»"
+البلاطات Slabs,72,"IF(«ref»<>1,"""",IF(LEFT(«ref»,1)=""⚠"",«ref»,IF(LEFT(«ref»,1)=""⚠"",«ref»,""Bottom-column:""&IF(«ref»<=0,""none"",""Φ""&«ref»&""@""&«ref»)&"" | ""&""Bottom-middle:""&IF(«ref»<=0,""none"",""Φ""&«ref»&""@"
+البلاطات Slabs,72,"IF(«ref»=1,K_lim*fcd*1000*«ref»^2/1000000,0)"
+البلاطات Slabs,72,"IF(«ref»<>1,0,IF(OR(«ref»<=0,«ref»<=0,«ref»<=0,«ref»<=0,«ref»<=0,«ref»<=0,fcd<=0,fyd<=0,K_lim<=0,«ref»<0,«ref»<0),0,MAX(0.75*«ref»*«ref»/«ref»,0.25*«ref»*«ref»/«ref»,0.6*«ref»*«ref"
+الكمرات Beams,446,PI()*d_bs^2/4
+الكمرات Beams,420,«ref»
+الكمرات Beams,362,"IF(AND(ISNUMBER(«ref»),«ref»<=IF(«ref»=1,1.25,2.5)),MAX(N(«ref»),IF(fys<=420,0.0030,0.0025)*«ref»),"""")"
+الكمرات Beams,362,"IF(AND(ISNUMBER(«ref»),«ref»<=IF(«ref»=1,1.25,2.5)),IF(AND(ISNUMBER(«ref»),«ref»>0),«ref»/«ref»,""""),"""")"
+الكمرات Beams,336,"IF(«ref»=1,«ref»,0)"
+الكمرات Beams,252,"IF(«ref»=1,IF(redist_on,«ref»,«ref»),0)"
+الكمرات Beams,252,"IF(OR(«ref»=0,«ref»=0),0,«ref»/«ref»)"
+الكمرات Beams,252,"IF(OR(«ref»=0,NOT(ISNUMBER(«ref»)),NOT(ISNUMBER(«ref»)),«ref»<=0,«ref»<=0,«ref»-2*(cov_b+«ref»/2)<=0,«ref»-2*(cov_b+«ref»/2)<=0),"""",IF(NOT(ISNUMBER(«ref»)),""أدخل Mtu"",IF(«ref»=0,""ل"
+الكمرات Beams,181,"IF(«ref»=0,"""",IF(NOT(AND(ISNUMBER(«ref»),«ref»<=IF(«ref»=1,1.25,2.5))),"""",IF(NOT(ISNUMBER(«ref»)),""REVIEW: ادخل الغطاء d_bs | enter the cover thickness d_bs"",IF(OR(NOT(ISNUMBER(«re"
+الكمرات Beams,181,"IF(AND(ISNUMBER(«ref»),«ref»<=IF(«ref»=1,1.25,2.5)),MAX(25,d_bs),"""")"
+الكمرات Beams,181,"IF(«ref»=0,"""",IF(NOT(AND(ISNUMBER(«ref»),«ref»<=IF(«ref»=1,1.25,2.5))),"""",IF(NOT(AND(ISNUMBER(«ref»),«ref»>0)),""REVIEW: ادخل عرض الجذع b | enter the web width b"",IF(OR(NOT(ISNUMBER"
+الكمرات Beams,168,"IF(«ref»=1,IF(«ref»=0,0,IF(sys_i=3,wu_s*IF(«ref»=1,INDEX(sl_ly,«ref»),INDEX(sl_lx,«ref»))/2,IF(INDEX(sl_ow,«ref»)=1,IF((INDEX(sl_sdir,«ref»)=«ref»),0,wu_s*INDEX(sl_S,«ref»)/2),IF(("
+الكمرات Beams,168,"IF(«ref»=1,g_conc*«ref»/1000*MAX(0,«ref»-t_slab)/1000,0)"
+الكمرات Beams,168,"IF(OR(«ref»=0,«ref»<=0),0,IF(«ref»<=«ref»,IF(«ref»<=0,0,fcd*«ref»*(«ref»-SQRT(MAX(0,(«ref»)^2-2*(«ref»)*1000000/(fcd*«ref»))))/fyd),fcd*«ref»*ad_lim*«ref»/fyd+(«ref»-«ref»)*1000000"
+الكمرات Beams,168,"IF(OR(«ref»=0,«ref»<=«ref»),0,(«ref»-«ref»)*1000000/(IF(«ref»/«ref»<=fsc_lim,fyd,MIN(fyd,MAX(0.001,Es*0.003*(1-«ref»/(«ref»*cd_lim)))))*(«ref»-«ref»)))"
+الكمرات Beams,168,"IF(«ref»=0,0,MAX(0,ROUNDUP((«ref»-2*PI()*d_bt^2/4)/(PI()*d_be^2/4),0)))"
+الكمرات Beams,168,"IF(«ref»=0,0,MIN(0.5*«ref»,MAX(«ref»+MAX(«ref»,12*d_be)/1000,0.25*«ref»)))"
+الكمرات Beams,168,"IF(in_bad>0,IF(«ref»=0,"""",""BLOCKED""),IF(«ref»=0,"""",IF(«ref»=0,""-"",«ref»&""Φ""&d_be&"" × ""&TEXT(«ref»,""0.00"")&""م"")))"
+الكمرات Beams,168,"IFERROR(IF(OR(«ref»=0,NOT(ISNUMBER(«ref»)),«ref»<=0,NOT(ISNUMBER(«ref»)),«ref»<=0),"""",IF(OR(NOT(ISNUMBER(«ref»)),«ref»<=0),"""",IF(«ref»>IF(«ref»=1,1.25,2.5),""لا ينطبق"",IF(OR(NOT(ISN"
+الكمرات Beams,168,"IF(OR(«ref»=0,NOT(ISNUMBER(«ref»)),«ref»<=0,NOT(ISNUMBER(«ref»)),«ref»<=0),"""",IF(OR(NOT(ISNUMBER(«ref»)),«ref»<=0),IF(LEN(«ref»&"""")>0,«ref»&"""",""أدخل البحر الصافي""),IF(«ref»>IF(«ref"
+الكمرات Beams,168,"IF(OR(«ref»=0,NOT(ISNUMBER(«ref»)),«ref»<=0),"""",IF(OR(NOT(ISNUMBER(«ref»)),NOT(ISNUMBER(«ref»))),""REVIEW: ادخل مسافة الانعطاف وطول الإضافي | enter the inflection distance and the e"
+الكمرات Beams,168,"IF(«ref»<=0,"""",ABS(«ref»-«ref»))"
+الكمرات Beams,166,"IFERROR(IF(OR(«ref»=0,NOT(ISNUMBER(«ref»)),NOT(ISNUMBER(«ref»)),«ref»<=0,«ref»<=0,«ref»-2*(cov_b+«ref»/2)<=0,«ref»-2*(cov_b+«ref»/2)<=0),"""",«ref»*1000000/(2*0.85*«ref»*«ref»)),"""")"
+الكمرات Beams,134,"IF(AND(«ref»=1,«ref»>0),MAX(«ref»,IF(«ref»=0,0,MAX(«ref»,MIN(MAX(bm_k1*SQRT(fcu)/fy,bm_k2/fy)*«ref»*«ref»,bm_fac*«ref»)))),0)"
+الكمرات Beams,85,"IF(«ref»=0,"""",IF(«ref»=1,IF(OR(7*(«ref»-1)+«ref»+1<1,7*«ref»+«ref»+1>49,SUMPRODUCT(MAX((co_pos=7*(«ref»-1)+«ref»+1)*(co_act=1)*co_b))=0,SUMPRODUCT(MAX((co_pos=7*«ref»+«ref»+1)*(co_"
+الأعمدة Columns,8624,"IF(«ref»=1,«ref»+IF((fcd*«ref»*MIN(k_a*«ref»,«ref»)+(PI()*d_c^2/4)*(«ref»*(MAX(-fyd,MIN(fyd,Es*0.003*(«ref»-«ref»)/«ref»))+MAX(-fyd,MIN(fyd,Es*0.003*(«ref»-(«ref»-«ref»))/«ref»)))+"
+الأعمدة Columns,1568,"IF(«ref»=1,MAX(c_min_eff,CEILING(«ref»*c_ar,50)),0)"
+الأعمدة Columns,1470,"MAX(«ref»,«ref»)"
+الأعمدة Columns,1176,"IF(«ref»=1,MAX(«ref»*«ref»,«ref»*(1+6*MAX(0,«ref»+IF(«ref»*«ref»*1000/MIN(«ref»,«ref»)>«ref»,(«ref»*«ref»*1000)^2/(2000*«ref»),0)-0.05*«ref»)/«ref»+6*MAX(0,«ref»+IF(«ref»*«ref»*100"
+الأعمدة Columns,1176,"IF(«ref»=1,MAX(c_min_eff,CEILING(SQRT(«ref»*1000/(c_k1*fcu+c_rho_t*(c_k2*fy-c_k1*fcu))/c_ar),50)),0)"
+الأعمدة Columns,784,"IF(«ref»=1,IF(«ref»>0,«ref»*«ref»*1000/«ref»,0),0)"
+الأعمدة Columns,784,"IF(«ref»=1,MAX(0,«ref»*«ref»*1000/«ref»+IF(«ref»>«ref»,(«ref»*«ref»*1000)^2/(2000*«ref»),0)-0.05*«ref»),0)"
+الأعمدة Columns,784,"IF(«ref»=1,«ref»-2*«ref»,0)"
+الأعمدة Columns,784,"IF(«ref»=1,fcd*«ref»*k_a*cb_d*(«ref»-«ref»)/1000,0)"
+الأعمدة Columns,784,"IF(«ref»=1,fcd*«ref»*(k_a*cb_d*(«ref»-«ref»))*(«ref»-k_a*cb_d*(«ref»-«ref»))/2/1000000,0)"
+الأعمدة Columns,784,"IF(«ref»=1,MAX(MAX(0.05*«ref»,20)*«ref»/1000,«ref»*«ref»+IF(«ref»>«ref»,«ref»*(«ref»*«ref»*1000)^2/(2000*«ref»)/1000,0)),0)"
+الأعمدة Columns,784,"IF(«ref»=1,IF(«ref»=1,«ref»+«ref»*(«ref»-«ref»)/(«ref»-«ref»)*«ref»,«ref»),0)"
+الأعمدة Columns,784,"IF(«ref»=1,IF(«ref»=1,«ref»,«ref»+«ref»*(«ref»-«ref»)/(«ref»-«ref»)*«ref»),0)"
+الأعمدة Columns,784,"IF(«ref»=1,MAX(2,ROUNDUP(«ref»/(PI()*d_c^2/4),0)),0)"
+الأعمدة Columns,784,"IF(«ref»=1,IF(«ref»<=«ref»,«ref»*(PI()*d_c^2/4)*fyd*«ref»/1000000+«ref»/«ref»*«ref»,(«ref»+«ref»*(PI()*d_c^2/4)*fyd*«ref»/1000000)*MAX(«ref»-«ref»,0)/MAX(«ref»-«ref»,1)),0)"
+الأعمدة Columns,784,"IF(«ref»=1,MAX(«ref»/MAX(«ref»,0.001),«ref»/MAX(«ref»,0.001)),0)"
+الأعمدة Columns,784,"IF(«ref»=1,INT((«ref»-2*(cov_c+d_cs)-d_c)/(d_c+MAX(25,d_c)))+1,0)"
+الأعمدة Columns,784,"IF(«ref»=1,MAX(0,(fcd*«ref»*MIN(k_a*«ref»,«ref»)*(«ref»/2-MIN(k_a*«ref»,«ref»)/2)+(PI()*d_c^2/4)*(«ref»*(MAX(-fyd,MIN(fyd,Es*0.003*(«ref»-«ref»)/«ref»))-(MAX(-fyd,MIN(fyd,Es*0.003*"
+الأعمدة Columns,784,"IF(«ref»=1,100*(«ref»/MAX(«ref»,0.001)-1),0)"
+الأعمدة Columns,784,"IF(«ref»=1,3*«ref»,0)"
+الأعمدة Columns,784,"IF(«ref»=1,(fcd*«ref»*MIN(k_a*«ref»,«ref»)+(PI()*d_c^2/4)*(«ref»*(MAX(-fyd,MIN(fyd,Es*0.003*(«ref»-«ref»)/«ref»))+MAX(-fyd,MIN(fyd,Es*0.003*(«ref»-(«ref»-«ref»))/«ref»)))+2*SUMPROD"
+الأعمدة Columns,784,"IF(«ref»=0,0,MAX(0,IF(«ref»<=«ref»,(«ref»-«ref»/«ref»*«ref»)*1000000/(fyd*«ref»),(«ref»*(«ref»-«ref»)/MAX(«ref»-«ref»,0.02*«ref»)-«ref»)*1000000/(fyd*«ref»))))"
+الأعمدة Columns,784,«ref»-«ref»
+الأعمدة Columns,735,SUM(«ref»:«ref»)
+الأعمدة Columns,392,"INDEX(cp_act,«ref»)"
+الحوائط Walls,30,"IF(AND(ISNUMBER(«ref»),ISNUMBER(«ref»),«ref»>0),«ref»/«ref»,"""")"
+الحوائط Walls,20,"IF(AND(ISNUMBER(«ref»),ISNUMBER(«ref»)),«ref»*«ref»,"""")"
+الحوائط Walls,20,"IF(NOT(AND(ISNUMBER(«ref»),«ref»>0)),"""",IF(NOT(ISNUMBER(«ref»)),"""",IF(NOT(ISNUMBER(«ref»)),"""",IF(NOT(ISNUMBER(«ref»)),"""",IF(NOT(OR(«ref»=0.8,«ref»=1,«ref»=2)),"""",IF((1-(«ref»*«ref»"
+الحوائط Walls,10,"IF(NOT(ISNUMBER(«ref»)),"""",IF(«ref»=1,IF(«ref»<0.5,1,IF(«ref»<=1,1.5-«ref»,1/SQRT(1+«ref»^2))),IF(«ref»<1,1,IF(«ref»<=2,1-0.423*(«ref»-1),1/SQRT(1+0.5*«ref»^2)))))"
+الحوائط Walls,10,"IF(OR(«ref»=1,«ref»=2),IF(«ref»=1,15,10),"""")"
+الحوائط Walls,10,"IF(NOT(ISNUMBER(«ref»)),"""",IF(«ref»<«ref»,""حائط قصير"",""حائط نحيف""))"
+الحوائط Walls,10,"IF(OR(«ref»=1,«ref»=2),IF(«ref»=1,IF(AND(ISNUMBER(«ref»),«ref»>=1),45,40),30),"""")"
+الحوائط Walls,10,"IF(NOT(ISNUMBER(«ref»)),""REVIEW: ادخل t و H و Lf | enter t, H and Lf"",IF(NOT(ISNUMBER(«ref»)),""REVIEW: تقييد 1 أو 2 | bracing 1 or 2"",IF(«ref»<=«ref»,""OK λ ""&TEXT(«ref»,""0.00"")&"" ≤"
+الحوائط Walls,10,"IF(AND(ISNUMBER(«ref»),ISNUMBER(«ref»)),IF(«ref»<=«ref»,0,«ref»^2*«ref»/2000),"""")"
+الحوائط Walls,10,"IF(AND(ISNUMBER(«ref»),ISNUMBER(«ref»)),«ref»*«ref»/1000,"""")"
+الحوائط Walls,10,"IF(AND(ISNUMBER(«ref»),ISNUMBER(«ref»)),MAX(0.4*«ref»+0.6*«ref»,0.4*«ref»),"""")"
+الحوائط Walls,10,"IF(ISNUMBER(«ref»),MAX(0.05*«ref»,20),"""")"
+الحوائط Walls,10,"IF(AND(ISNUMBER(«ref»),ISNUMBER(«ref»),ISNUMBER(«ref»),ISNUMBER(«ref»),ISNUMBER(«ref»),ISNUMBER(«ref»)),MAX(«ref»,«ref»+«ref»,«ref»+«ref»/2,«ref»*«ref»/1000),"""")"
+الحوائط Walls,10,"IF(ISNUMBER(«ref»),0.005*«ref»,"""")"
+الحوائط Walls,10,"IF(ISNUMBER(«ref»),0.04*«ref»,"""")"
+الحوائط Walls,10,"IF(NOT(ISNUMBER(«ref»)),"""",IF(NOT(ISNUMBER(«ref»)),"""",IF(«ref»<=0,"""",«ref»/«ref»)))"
+الحوائط Walls,10,"IF(NOT(AND(ISNUMBER(«ref»),«ref»>0)),""REVIEW: ادخل t | enter t (mm)"",IF(NOT(ISNUMBER(«ref»)),""REVIEW: ادخل H | enter H (mm)"",IF(NOT(ISNUMBER(«ref»)),""REVIEW: ادخل k | enter k"",IF(N"
+الحوائط Walls,10,«ref»
+الحوائط Walls,10,cov_w+d_cs+d_c/2
+الحوائط Walls,10,"IF(AND(ISNUMBER(«ref»),ISNUMBER(«ref»)),«ref»-2*«ref»,"""")"
+الحوائط Walls,10,"IF(AND(ISNUMBER(«ref»),ISNUMBER(«ref»)),«ref»/100*«ref»,"""")"
+الحوائط Walls,10,"IF(ISNUMBER(«ref»),«ref»/2,"""")"
+الحوائط Walls,10,"IF(AND(ISNUMBER(«ref»),ISNUMBER(«ref»),ISNUMBER(«ref»),«ref»>0),fcd*«ref»*k_a*cb_d*(«ref»-«ref»)/1000,"""")"
+الحوائط Walls,10,"IF(AND(ISNUMBER(«ref»),ISNUMBER(«ref»),ISNUMBER(«ref»),«ref»>0),fcd*«ref»*(k_a*cb_d*(«ref»-«ref»))*(«ref»-k_a*cb_d*(«ref»-«ref»))/2/1000000,"""")"
+الحوائط Walls,10,"IF(AND(ISNUMBER(«ref»),ISNUMBER(«ref»)),(fcd*«ref»+(fyd-fcd)*«ref»)/1000,"""")"
+القواعد Footings,300,«ref»+0.211324865405187*(«ref»-«ref»)
+القواعد Footings,300,«ref»+0.788675134594813*(«ref»-«ref»)
+القواعد Footings,180,«ref»+«ref»+«ref»+«ref»+«ref»
+القواعد Footings,150,0.5*(«ref»-«ref»)*(«ref»+«ref»)
+القواعد Footings,150,0.5*(«ref»-«ref»)*(«ref»^2/2+«ref»^2/2)
+القواعد Footings,150,0.5*(«ref»-«ref»)*(«ref»*«ref»+«ref»*«ref»)
+القواعد Footings,150,0.5*(«ref»-«ref»)*(«ref»^3/3+«ref»^3/3)
+القواعد Footings,150,0.5*(«ref»-«ref»)*(«ref»^2/2*«ref»+«ref»^2/2*«ref»)
+القواعد Footings,150,0.5*(«ref»-«ref»)*(«ref»*«ref»^2+«ref»*«ref»^2)
+القواعد Footings,136,«ref»+«ref»
+القواعد Footings,120,"IF(«ref»>=0,0,IF(«ref»>=0,«ref»/(IF(«ref»=«ref»,1,«ref»-«ref»)),0))"
+القواعد Footings,120,"IF(«ref»>=0,1,IF(«ref»>=0,«ref»/(IF(«ref»=«ref»,1,«ref»-«ref»)),0))"
+القواعد Footings,120,(-«ref»/2)+«ref»*((«ref»/2)-(-«ref»/2))
+القواعد Footings,120,(-«ref»/2)+«ref»*((-«ref»/2)-(-«ref»/2))
+القواعد Footings,120,(«ref»/2)+«ref»*((«ref»/2)-(«ref»/2))
+القواعد Footings,120,(«ref»/2)+«ref»*((-«ref»/2)-(«ref»/2))
+القواعد Footings,98,"IF(«ref»=1,«ref»/«ref»,0)"
+القواعد Footings,98,"IF(«ref»=1,(«ref»-«ref»/1000)/2,0)"
+القواعد Footings,98,"IF(«ref»=1,«ref»*«ref»^2/2,0)"
+القواعد Footings,98,"IF(«ref»=1,MAX(IF(«ref»<=0,0,fcd*1000*(«ref»-SQRT(MAX(0,(«ref»)^2-2*(«ref»)*1000000/(fcd*1000))))/fyd),«ref»),0)"
+القواعد Footings,98,"IF(«ref»=1,FLOOR(MIN(200,PI()*d_f^2/4*1000/«ref»),5),0)"
+القواعد Footings,98,"IF(«ref»=1,INT((«ref»*1000-2*cov_f)/«ref»)+1,0)"
+القواعد Footings,98,"IF(«ref»=1,«ref»-2*cov_f/1000+2*12*d_f/1000,0)"
+القواعد Footings,60,"IF(AND(«ref»>=0,«ref»<0),«ref»,0)+IF(AND(«ref»>=0,«ref»<0),«ref»,0)+IF(AND(«ref»>=0,«ref»<0),«ref»,0)+IF(AND(«ref»>=0,«ref»<0),«ref»,0)"
+القواعد Footings,60,"IF(AND(«ref»<0,«ref»>=0),«ref»,0)+IF(AND(«ref»<0,«ref»>=0),«ref»,0)+IF(AND(«ref»<0,«ref»>=0),«ref»,0)+IF(AND(«ref»<0,«ref»>=0),«ref»,0)"
+جداول التسليح Schedules,1219,"IF(«ref»=1,«ref»,"""")"
+جداول التسليح Schedules,966,"IF(«ref»=1,TEXT(«ref»,""0""),"""")"
+جداول التسليح Schedules,573,"IF(«ref»<sc_t2,1,IF(«ref»<sc_t3,2,IF(«ref»<sc_t4,3,IF(«ref»<sc_end,4,0))))"
+جداول التسليح Schedules,573,"IF(«ref»=0,0,«ref»-CHOOSE(«ref»,sc_t1,sc_t2,sc_t3,sc_t4))"
+جداول التسليح Schedules,573,"IF(«ref»=3,«ref»-1,0)"
+جداول التسليح Schedules,563,"IF(«ref»<>3,0,IF(«ref»=1,MATCH(«ref»,sg_s_sq,0),IF(«ref»=2,MATCH(«ref»,sg_b_sq,0),IF(«ref»=3,MATCH(«ref»,sg_c_sq,0),MATCH(«ref»,sg_f_sq,0)))))"
+جداول التسليح Schedules,561,«ref»
+جداول التسليح Schedules,561,"IF(«ref»=1,SUM(«ref»:«ref»),0)"
+جداول التسليح Schedules,560,"IF(«ref»=0,0,IF(«ref»=0,1,IF(«ref»=1,2,IF(«ref»<=CHOOSE(«ref»,sc_n1,sc_n2,sc_n3,sc_n4)+1,3,4))))"
+جداول التسليح Schedules,557,"IF(ISERROR(«ref»),"""",IF(«ref»=3,IF(in_bad>0,""BLOCKED"",IF(«ref»<>2,"""",INDEX(«ref»:«ref»,«ref»))),IF(«ref»=2,""لي | Torsion A_str/s (mm2/mm)"","""")))"
+جداول التسليح Schedules,512,"IF(«ref»=1,TEXT(«ref»,""0.00""),"""")"
+جداول التسليح Schedules,469,"IF(LEFT(«ref»,4)=""FAIL"",""BLOCKED"",IF(«ref»="""",IF(«ref»=1,«ref»,""""),IF(OR(LEFT(«ref»,1)=""✓"",«ref»=""REVIEW | numerical checks OK;beam code/detailing unverified"",«ref»=""REVIEW | numer"
+جداول التسليح Schedules,392,"IF(«ref»=1,IF(«ref»=«ref»,«ref»&"""",«ref»&""–""&«ref»),"""")"
+جداول التسليح Schedules,392,"IF(LEFT(«ref»,4)=""FAIL"",""BLOCKED"",IF(«ref»="""",IF(«ref»=1,«ref»&"" — ""&«ref»,""""),IF(OR(LEFT(«ref»,1)=""✓"",«ref»=""REVIEW | numerical checks OK;beam code/detailing unverified"",«ref»=""RE"
+جداول التسليح Schedules,392,"IF(LEFT(«ref»,4)=""FAIL"",""BLOCKED"",IF(«ref»="""",IF(«ref»=1,""Φ""&d_cs&""@""&«ref»,""""),IF(OR(LEFT(«ref»,1)=""✓"",«ref»=""REVIEW | numerical checks OK;beam code/detailing unverified"",«ref»=""R"
+جداول التسليح Schedules,392,"IF(LEFT(«ref»,4)=""FAIL"",""BLOCKED"",IF(«ref»="""",IF(«ref»=1,""Φ""&d_cs&""@""&«ref»&"" × ""&TEXT(«ref»/1000,""0.00"")&""م"",""""),IF(OR(LEFT(«ref»,1)=""✓"",«ref»=""REVIEW | numerical checks OK;beam c"
+جداول التسليح Schedules,392,"IF(LEFT(«ref»,4)=""FAIL"",""BLOCKED"",IF(«ref»="""",IF(«ref»=1,IF(«ref»=0,""كانة خارجية فقط"",""كانة خارجية + ""&«ref»&"" داخلية""),""""),IF(OR(LEFT(«ref»,1)=""✓"",«ref»=""REVIEW | numerical checks"
+جداول التسليح Schedules,392,"IF(«ref»=1,IF(LEFT(«ref»,4)=""FAIL"",«ref»,IF(LEFT(«ref»,4)=""FAIL"",«ref»,«ref»)),"""")"
+جداول التسليح Schedules,380,"IF(ISERROR(«ref»),"""",IF(«ref»=3,IF(in_bad>0,""BLOCKED"",CHOOSE(«ref»,INDEX(sg_s_6,«ref»),INDEX(sg_b_6,«ref»),INDEX(sg_c_6,«ref»),INDEX(sg_f_6,«ref»))),IF(«ref»=2,INDEX(sc_hdr,«ref»,6"
+جداول التسليح Schedules,380,"IF(ISERROR(«ref»),"""",IF(«ref»=3,IF(in_bad>0,""BLOCKED"",CHOOSE(«ref»,INDEX(sg_s_7,«ref»),INDEX(sg_b_7,«ref»),INDEX(sg_c_7,«ref»),INDEX(sg_f_7,«ref»))),IF(«ref»=2,INDEX(sc_hdr,«ref»,7"
+جداول التسليح Schedules,380,"IF(ISERROR(«ref»),"""",IF(«ref»=3,IF(in_bad>0,""BLOCKED"",CHOOSE(«ref»,INDEX(sg_s_8,«ref»),INDEX(sg_b_8,«ref»),INDEX(sg_c_8,«ref»),INDEX(sg_f_8,«ref»))),IF(«ref»=2,INDEX(sc_hdr,«ref»,8"
+جداول التسليح Schedules,380,"IF(ISERROR(«ref»),"""",IF(«ref»=3,IF(in_bad>0,""BLOCKED"",CHOOSE(«ref»,INDEX(sg_s_9,«ref»),INDEX(sg_b_9,«ref»),INDEX(sg_c_9,«ref»),INDEX(sg_f_9,«ref»))),IF(«ref»=2,INDEX(sc_hdr,«ref»,9"
+جداول التسليح Schedules,379,"IF(ISERROR(«ref»),"""",IF(«ref»=3,IF(in_bad>0,IF(OR(«ref»=2,«ref»=3),CHOOSE(«ref»,INDEX(sg_s_2,«ref»),INDEX(sg_b_2,«ref»),INDEX(sg_c_2,«ref»),INDEX(sg_f_2,«ref»)),""BLOCKED""),CHOOSE(«"
+جداول التسليح Schedules,379,"IF(ISERROR(«ref»),"""",IF(«ref»=3,IF(in_bad>0,""BLOCKED"",CHOOSE(«ref»,INDEX(sg_s_3,«ref»),INDEX(sg_b_3,«ref»),INDEX(sg_c_3,«ref»),INDEX(sg_f_3,«ref»))),IF(«ref»=2,INDEX(sc_hdr,«ref»,3"
+جداول التسليح Schedules,379,"IF(ISERROR(«ref»),"""",IF(«ref»=3,IF(in_bad>0,""BLOCKED"",CHOOSE(«ref»,INDEX(sg_s_4,«ref»),INDEX(sg_b_4,«ref»),INDEX(sg_c_4,«ref»),INDEX(sg_f_4,«ref»))),IF(«ref»=2,INDEX(sc_hdr,«ref»,4"
+الكميات BOQ,11,«ref»*(1+bq_misc/100)*(1+st_waste/100)
+الكميات BOQ,9,"SUMIF(stl_dia,«ref»,stl_gross)+IF(OR(sys_i=2,sys_i=4),((«ref»=d_s)-(«ref»=d_rb))*(SUMPRODUCT(((«ref»:«ref»>0)*((ROUNDUP(«ref»:«ref»/(PI()*d_s^2/4),0)>2)*ROUNDUP(«ref»:«ref»/(PI()*d"
+الكميات BOQ,9,«ref»/1000
+الكميات BOQ,9,«ref»/(«ref»^2/162.2*12)
+الكميات BOQ,3,"IF(in_bad>0,IFERROR(SUMIF(stl_dia,«ref»,stl_gross)+IF(OR(sys_i=2,sys_i=4),((«ref»=d_s)-(«ref»=d_rb))*(SUMPRODUCT(((«ref»:«ref»>0)*((ROUNDUP(«ref»:«ref»/(PI()*d_s^2/4),0)>2)*ROUNDUP"
+الكميات BOQ,3,"IF(in_bad>0,IFERROR(«ref»/1000,""BLOCKED""),«ref»/1000)"
+الكميات BOQ,3,"IF(in_bad>0,IFERROR(«ref»/(«ref»^2/162.2*12),""BLOCKED""),«ref»/(«ref»^2/162.2*12))"
+الكميات BOQ,2,d_bb
+الكميات BOQ,2,d_c
+الكميات BOQ,2,"IF(in_bad>0,IFERROR(SUM(«ref»:«ref»),""BLOCKED""),SUM(«ref»:«ref»))"
+الكميات BOQ,2,A_plan*n_floors
+الكميات BOQ,1,"IF(in_bad>0,""⛔ INPUT INVALID | مدخلات غير صالحة""&CHAR(10),"""")&""حصر الكميات | Bill of Quantities (BOQ)"""
+الكميات BOQ,1,release_status
+الكميات BOQ,1,SUMPRODUCT(bm_act*bm_bw/1000*bm_L)
+الكميات BOQ,1,"COUNTIF(cp_type,1)+0.5*COUNTIF(cp_type,2)+0.25*COUNTIF(cp_type,3)"
+الكميات BOQ,1,"CHOOSE(sys_i,A_plan*t_slab/1000,(A_plan-A_bstrip)*(hb_t+hb_h*hb_r/(hb_W+hb_r))/1000+A_bstrip*t_slab/1000,A_plan*t_slab/1000+fs_drop_i*n_drop_eff*(LxA/nx/3)*(LyA/ny/3)*fs_dt/1000,(A"
+الكميات BOQ,1,Vs_fl*n_floors
+الكميات BOQ,1,bm_vol_f*n_floors
+الكميات BOQ,1,co_vol_t
+الكميات BOQ,1,ft_vol_t
+الكميات BOQ,1,tb_vol
+الكميات BOQ,1,(V_slab+V_beam+V_col+V_ft+V_tb)*bq_misc/100
+الكميات BOQ,1,V_slab+V_beam+V_col+V_ft+V_tb+V_misc
+الكميات BOQ,1,ft_pc_t
+الكميات BOQ,1,(V_rc+V_pc)*(1+cn_waste/100)
+الخلطة Mix,18,«ref»/«ref»
+الخلطة Mix,9,«ref»+mx_k*mx_s
+الخلطة Mix,9,"IF(«ref»<=INDEX(wc_f,1),INDEX(wc_v,1),IF(«ref»>=INDEX(wc_f,COUNT(wc_f)),INDEX(wc_v,COUNT(wc_f)),INDEX(wc_v,MATCH(«ref»,wc_f,1))+(«ref»-INDEX(wc_f,MATCH(«ref»,wc_f,1)))/(INDEX(wc_f,"
+الخلطة Mix,9,"MIN(«ref»,mx_wcmax)"
+الخلطة Mix,9,"IF(mx_agg=40,INDEX(mx_wat40,MATCH(mx_slump,sl_names,0)),INDEX(mx_wat20,MATCH(mx_slump,sl_names,0)))"
+الخلطة Mix,9,"MAX(«ref»,mx_cmin)"
+الخلطة Mix,9,«ref»*mx_adm/100
+الخلطة Mix,9,1-«ref»/(mx_sgc*1000)-«ref»/1000-mx_air/100-«ref»/1100
+الخلطة Mix,9,«ref»*mx_sand/100*mx_sgs*1000
+الخلطة Mix,9,«ref»*(1-mx_sand/100)*mx_sgg*1000
+الخلطة Mix,9,«ref»+«ref»+«ref»+«ref»+«ref»
+الخلطة Mix,9,«ref»/cem_bag
+الخلطة Mix,9,«ref»/mx_bds
+الخلطة Mix,9,«ref»/mx_bdg
+الخلطة Mix,9,"IF(«ref»>mx_wcmax,""w/c بحد المتانة"",IF(«ref»<mx_cmin,""أسمنت بالحد الأدنى"",""""))&IF(«ref»>450,"" ⚠ أسمنت عالٍ"","""")&IF(«ref»<0.55,"" ⚠ حجم ركام صغير"",IF(«ref»>0.8,"" ⚠ حجم ركام كبير"","""")"
+الخلطة Mix,2,fcu
+الخلطة Mix,1,"IF(in_bad>0,""⛔ INPUT INVALID | مدخلات غير صالحة""&CHAR(10),"""")&""تصميم الخلطة الخرسانية | Concrete Mix Design (absolute volume)"""
+الخلطة Mix,1,release_status
+الخلطة Mix,1,"""1 : ""&TEXT(mx_sand_kg/mx_cem,""0.00"")&"" : ""&TEXT(mx_grav_kg/mx_cem,""0.00"")"
+الخلطة Mix,1,mx_fcm
+الخلطة Mix,1,"""1 : ""&TEXT(mx_sand_m3/(mx_cem/cem_bulk),""0.00"")&"" : ""&TEXT(mx_grav_m3/(mx_cem/cem_bulk),""0.00"")"
+الخلطة Mix,1,mx_wc
+الخلطة Mix,1,mx_sand_kg/mx_bags
+الخلطة Mix,1,mx_cem
+الخلطة Mix,1,mx_sand_m3/mx_bags*1000
+التحذيرات Warnings,5,n_floors
+التحذيرات Warnings,1,"IF(in_bad>0,""⛔ INPUT INVALID | مدخلات غير صالحة""&CHAR(10),"""")&""التحذيرات والمراجعة | Warnings & Design Review"""
+التحذيرات Warnings,1,release_status
+التحذيرات Warnings,1,"COUNTIF(wn_stat,""⚠*"")+COUNTIF(wn_stat,""FAIL*"")"
+التحذيرات Warnings,1,"""REVIEW: ""&COUNTIF(wn_stat,""REVIEW*"")&"" | فشل عددي: ""&COUNTIF(wn_stat,""FAIL*"")&"" | ليست موافقة تنفيذ"""
+التحذيرات Warnings,1,fl_allow
+التحذيرات Warnings,1,"IF(n_floors>fl_allow,""⚠ تحذير"",""✓ سليم"")"
+التحذيرات Warnings,1,"IF(n_floors>fl_allow,""عدد الأدوار المُدخل (""&n_floors&"") أكبر من المسموح (""&fl_allow&"") — قلّل عدد الأدوار أو راجع الترخيص"","""")"
+التحذيرات Warnings,1,"INDEX(sys_fmax,sys_i)"
+التحذيرات Warnings,1,"IF(n_floors>INDEX(sys_fmax,sys_i),""⚠ تحذير"",""✓ سليم"")"
+التحذيرات Warnings,1,"IF(n_floors>INDEX(sys_fmax,sys_i),""النظام ""&sys_sel&"" يُوصى به حتى ""&INDEX(sys_fmax,sys_i)&"" أدوار بإطارات فقط — أضف جدران قص/نواة أو غيّر النظام"","""")"
+التحذيرات Warnings,1,INT((c_max^2*(c_k1*fcu+c_rho_t*(c_k2*fy-c_k1*fcu))/1000)/(MAX(co_mf)*(MAX(co_Pb)+lf_D*g_conc*(c_max/1000)^2*h_fl)))
+التحذيرات Warnings,1,"IF(n_floors>INT((c_max^2*(c_k1*fcu+c_rho_t*(c_k2*fy-c_k1*fcu))/1000)/(MAX(co_mf)*(MAX(co_Pb)+lf_D*g_conc*(c_max/1000)^2*h_fl))),""⚠ تحذير"",""✓ سليم"")"
+التحذيرات Warnings,1,"IF(in_bad>0,IFERROR(IF(n_floors>INT((c_max^2*(c_k1*fcu+c_rho_t*(c_k2*fy-c_k1*fcu))/1000)/(MAX(co_mf)*(MAX(co_Pb)+lf_D*g_conc*(c_max/1000)^2*h_fl))),""الأعمدة تحتاج قطاعات أكبر من ""&"
+التحذيرات Warnings,1,"ROUNDUP(n_floors/fl_grp,0)"
+التحذيرات Warnings,1,"IF(ROUNDUP(n_floors/fl_grp,0)>8,""⚠ تحذير"",""✓ سليم"")"
+التحذيرات Warnings,1,"IF(ROUNDUP(n_floors/fl_grp,0)>8,""زد عدد الأدوار لكل مجموعة fl_grp — البرنامج يدعم 8 مجموعات أعمدة كحد أقصى"","""")"
+التحذيرات Warnings,1,"IF(in_bad>0,IFERROR(col_max,""BLOCKED""),col_max)"
+التحذيرات Warnings,1,c_max
+التحذيرات Warnings,1,"IF(col_max>c_max,""⚠ تحذير"",""✓ سليم"")"
+التحذيرات Warnings,1,"IF(in_bad>0,IFERROR(IF(col_max>c_max,""يوجد عمود أكبر من الحد المقبول معمارياً — ارفع fcu أو قلّل الأدوار أو غيّر الشبكة"",""""),""BLOCKED""),IF(col_max>c_max,""يوجد عمود أكبر من الحد الم"
+التحذيرات Warnings,1,"(COUNTIF(co_stat,""FAIL*"")-COUNTIF(co_stat,""FAIL | INPUT*""))+(COUNTIF(co_pstat,""FAIL*"")-COUNTIF(co_pstat,""FAIL | INPUT*""))"
+التحذيرات Warnings,1,"IF(in_bad>0,""BLOCKED | INPUT INVALID"",IF(«ref»>0,""FAIL | فشل فحص"",IF(COUNTIF(co_stat,""REVIEW*"")+COUNTIF(co_pstat,""REVIEW*"")>0,""REVIEW | مراجعة مطلوبة"",""CHECK NOT APPLICABLE"")))"
+التحذيرات Warnings,1,"""فشل عددي: ""&«ref»&"" | حالات تحتاج مراجعة: ""&(COUNTIF(co_stat,""REVIEW*"")+COUNTIF(co_pstat,""REVIEW*""))&"" | راجع تشخيص كل عنصر؛المراجعة ليست اعتمادا""&IF(IFERROR(sys_i<>3,FALSE()),"" |"
+التحذيرات Warnings,1,"COUNTIF(co_stat,""*ℹ*"")"
+تقرير Report,1,"IF(release_block>0,""محظور | BLOCKED"",IF(proj_name="""",""—"",proj_name))"
+تقرير Report,1,"IF(release_block>0,""محظور | BLOCKED"",IF(proj_owner="""",""—"",proj_owner))"
+تقرير Report,1,"IF(release_block>0,""محظور | BLOCKED"",IF(proj_eng="""",""—"",proj_eng))"
+تقرير Report,1,"IF(release_block>0,""محظور | BLOCKED"",IF(proj_date="""",""—"",proj_date))"
+تقرير Report,1,"IF(LEN(rpt_code_ed)=0,""⚠ لم يحدد الإصدار | Edition not specified"",""إصدار مدخل، لم يتحقق من مطابقته | Specified, not verified: ""&rpt_code_ed)"
+تقرير Report,1,"IF(release_block>0,""محظور | BLOCKED"",IF(in_bad>0,""—"",fcu))"
+تقرير Report,1,"IF(release_block>0,""محظور | BLOCKED"",IF(in_bad>0,""—"",fy))"
+تقرير Report,1,"IF(release_block>0,""محظور | BLOCKED"",IF(in_bad>0,""—"",fys))"
+تقرير Report,1,"IF(release_block>0,""محظور | BLOCKED"",IF(in_bad>0,""—"",TEXT(gam_c,""0.00"")&"" / ""&TEXT(gam_s,""0.00"")))"
+تقرير Report,1,"IF(release_block>0,""محظور | BLOCKED"",IF(in_bad>0,""—"",fcd))"
+تقرير Report,1,"IF(release_block>0,""محظور | BLOCKED"",IF(in_bad>0,""—"",fyd))"
+تقرير Report,1,"IF(release_block>0,""محظور | BLOCKED"",IF(in_bad>0,""—"",TEXT(lf_D,""0.0"")&"" / ""&TEXT(lf_L,""0.0"")))"
+تقرير Report,1,"IF(release_block>0,""محظور | BLOCKED"",IF(in_bad>0,""—"",q_all))"
+تقرير Report,1,"IF(release_block>0,""محظور | BLOCKED"",IF(in_bad>0,""—"",sdl_f))"
+تقرير Report,1,"IF(release_block>0,""محظور | BLOCKED"",IF(in_bad>0,""—"",wL_f))"
+تقرير Report,1,"IF(release_block>0,""محظور | BLOCKED"",IF(in_bad>0,""—"",w_wall))"
+تقرير Report,1,"IF(release_block>0,""محظور | BLOCKED"",IF(in_bad>0,""—"",wu_s))"
+تقرير Report,1,"IF(release_block>0,""محظور | BLOCKED"",IF(in_bad>0,""—"",sys_sel))"
+تقرير Report,1,"IF(release_block>0,""محظور | BLOCKED"",IF(in_bad>0,""—"",n_floors))"
+تقرير Report,1,"IF(release_block>0,""محظور | BLOCKED"",IF(in_bad>0,""—"",TEXT(LxA,""0.0"")&"" × ""&TEXT(LyA,""0.0"")))"
+تقرير Report,1,"IF(release_block>0,""محظور | BLOCKED"",IF(in_bad>0,""—"",A_plan))"
+تقرير Report,1,"IF(release_block>0,""محظور | BLOCKED"",IF(in_bad>0,""—"",nx&"" × ""&ny&"" بحر""))"
+تقرير Report,1,"IF(release_block>0,""محظور | BLOCKED"",IF(in_bad>0,""—"",n_cols))"
+تقرير Report,1,"IF(release_block>0,""محظور | BLOCKED"",IF(in_bad>0,""—"",NG))"
+تقرير Report,1,"IF(release_block>0,""محظور | BLOCKED"",IF(in_bad>0,""—"",fl_cap_col))"
+القطاعات Sections,1283,"IF(OR(AND(sys_i=3,OR(LEFT(INDEX(«ref»:«ref»,ss_row),1)=""⚠"",LEFT(INDEX(«ref»:«ref»,ss_row),1)=""⚠"")),AND(sys_i<>3,OR(LEFT(INDEX(«ref»:«ref»,ss_row),1)=""⚠"",LEFT(INDEX(«ref»:«ref»,ss_r"
+القطاعات Sections,882,"IF(«ref»=0,-1500,«ref»+«ref»*«ref»)"
+القطاعات Sections,624,"IF(«ref»=0,-1500,«ref»+«ref»*(«ref»+0.45*«ref»))"
+القطاعات Sections,374,"IF(«ref»=0,-1500,«ref»+«ref»*(«ref»+0.35*«ref»))"
+القطاعات Sections,321,"IF(«ref»=0,-1500,«ref»)"
+القطاعات Sections,288,"IF(«ref»=0,-1500,bmh_c)"
+القطاعات Sections,282,"IF(«ref»=0,-1500,«ref»+«ref»*(«ref»+0.6*«ref»*«ref»))"
+القطاعات Sections,282,"IF(«ref»=0,-1500,«ref»+«ref»*(«ref»*«ref»+0.45*«ref»*«ref»))"
+القطاعات Sections,250,"IF(«ref»=0,-1500,«ref»+«ref»*(«ref»+0.6*«ref»))"
+القطاعات Sections,192,"IF(«ref»=0,-1500,«ref»-bmh_c)"
+القطاعات Sections,162,"IF(«ref»=0,-1500,«ref»-«ref»)"
+القطاعات Sections,119,"IF(«ref»=0,-1500,0)"
+القطاعات Sections,86,"IF(«ref»=0,-1500,«ref»+«ref»*((«ref»)+0.25*(«ref»)))"
+القطاعات Sections,84,"IF(«ref»=0,-1500,«ref»+«ref»*((«ref»)+0.433*(«ref»)))"
+القطاعات Sections,80,"IF(«ref»=0,-1500,IF(sys_i=2,cov_s+d_rb/2,cov_s+d_s/2))"
+القطاعات Sections,80,"IF(«ref»=0,-1500,ft_pc+8)"
+القطاعات Sections,80,"IF(«ref»=0,-1500,cov_s+d_s*1.5)"
+القطاعات Sections,80,"IF(«ref»=0,-1500,ft_pc+30)"
+القطاعات Sections,78,"IF(«ref»=0,-1500,«ref»+«ref»*((«ref»)+0.433*(0)))"
+القطاعات Sections,78,"IF(«ref»=0,-1500,«ref»+«ref»*((«ref»)+0.25*(0)))"
+القطاعات Sections,48,INT((«ref»-1)/bmh_nm)+1
+القطاعات Sections,48,"MOD(«ref»-1,bmh_nm)+1"
+القطاعات Sections,48,"IF(OR(INDEX(bm_act,sb_row)<>1,LEFT(INDEX(bm_stat,sb_row),4)=""FAIL""),"""",«ref»+bmh_rb*COS(2*PI()*0/12))"
+القطاعات Sections,48,"IF(OR(INDEX(bm_act,sb_row)<>1,LEFT(INDEX(bm_stat,sb_row),4)=""FAIL""),"""",«ref»+bmh_rb*SIN(2*PI()*0/12))"
+القطاعات Sections,48,"IF(OR(INDEX(bm_act,sb_row)<>1,LEFT(INDEX(bm_stat,sb_row),4)=""FAIL""),"""",«ref»+bmh_rb*COS(2*PI()*1/12))"
+أشكال الحديد Bars,6,"IF(OR(INDEX(bm_act,sb_row)<>1,LEFT(INDEX(bm_stat,sb_row),4)=""FAIL""),"""",«ref»*«ref»)"
+أشكال الحديد Bars,6,"IF(OR(INDEX(bm_act,sb_row)<>1,LEFT(INDEX(bm_stat,sb_row),4)=""FAIL""),"""",«ref»*«ref»^2/162.2)"
+أشكال الحديد Bars,4,"IF(OR(INDEX(bm_act,sb_row)<>1,LEFT(INDEX(bm_stat,sb_row),4)=""FAIL""),"""",516.6/2+75)"
+أشكال الحديد Bars,4,"IF(LEFT(INDEX(ft_stat,sf_row),4)=""FAIL"","""",bs6_oy+bs6_k*(MAX(100,sf_t)))"
+أشكال الحديد Bars,4,"IF(LEFT(INDEX(ft_stat,sf_row),4)=""FAIL"","""",bs6_oy+bs6_k*(bs6_H))"
+أشكال الحديد Bars,4,"IF(LEFT(INDEX(ft_stat,sf_row),4)=""FAIL"","""",bs6_oy+bs6_k*(bs6_c))"
+أشكال الحديد Bars,3,"IF(LEFT(INDEX(ft_stat,sf_row),4)=""FAIL"","""",bs5_ox+bs5_k*(0))"
+أشكال الحديد Bars,3,"IF(LEFT(INDEX(ft_stat,sf_row),4)=""FAIL"","""",bs5_oy+bs5_k*(0))"
+أشكال الحديد Bars,3,"IF(LEFT(INDEX(ft_stat,sf_row),4)=""FAIL"","""",bs6_ox+bs6_k*(0))"
+أشكال الحديد Bars,3,"IF(LEFT(INDEX(ft_stat,sf_row),4)=""FAIL"","""",bs6_oy+bs6_k*(0))"
+أشكال الحديد Bars,3,"IF(OR(INDEX(bm_act,sb_row)<>1,LEFT(INDEX(bm_stat,sb_row),4)=""FAIL""),"""",sb_L+0.6)"
+أشكال الحديد Bars,3,"IF(«ref»="""",""ℹ -"",IF(«ref»>=«ref»,""ℹ كافٍ"",IF(«ref»>=0.75*«ref»,""⚠ بخطاف"",""⚠ قصير"")))"
+أشكال الحديد Bars,3,"IF(OR(LEFT(INDEX(co_stat,sc_row),4)=""FAIL"",LEFT(INDEX(co_pstat,sc_row),4)=""FAIL""),"""",«ref»*«ref»)"
+أشكال الحديد Bars,3,"IF(OR(LEFT(INDEX(co_stat,sc_row),4)=""FAIL"",LEFT(INDEX(co_pstat,sc_row),4)=""FAIL""),"""",«ref»*«ref»^2/162.2)"
+أشكال الحديد Bars,3,"IF(LEFT(INDEX(ft_stat,sf_row),4)=""FAIL"","""",«ref»*«ref»)"
+أشكال الحديد Bars,3,"IF(LEFT(INDEX(ft_stat,sf_row),4)=""FAIL"","""",«ref»*«ref»^2/162.2)"
+أشكال الحديد Bars,2,"IF(OR(INDEX(bm_act,sb_row)<>1,LEFT(INDEX(bm_stat,sb_row),4)=""FAIL""),"""",70)"
+أشكال الحديد Bars,2,"IF(OR(INDEX(bm_act,sb_row)<>1,LEFT(INDEX(bm_stat,sb_row),4)=""FAIL""),"""",516.6/2+75-48)"
+أشكال الحديد Bars,2,"IF(OR(INDEX(bm_act,sb_row)<>1,LEFT(INDEX(bm_stat,sb_row),4)=""FAIL""),"""",IF(bs4_ok,bs4_oy+bs4_k*(bs4_H/2),-1500))"
+أشكال الحديد Bars,2,"IF(OR(INDEX(bm_act,sb_row)<>1,LEFT(INDEX(bm_stat,sb_row),4)=""FAIL""),"""",bs1_oy+bs1_k*(bs1_H))"
+أشكال الحديد Bars,2,"IF(OR(LEFT(INDEX(co_stat,sc_row),4)=""FAIL"",LEFT(INDEX(co_pstat,sc_row),4)=""FAIL""),"""",bs2_oy+bs2_k*(bs2_H))"
+أشكال الحديد Bars,2,"IF(LEFT(INDEX(ft_stat,sf_row),4)=""FAIL"","""",bs5_ox+bs5_k*(bs5_W))"
+أشكال الحديد Bars,2,"IF(LEFT(INDEX(ft_stat,sf_row),4)=""FAIL"","""",bs6_ox+bs6_k*(bs6_W))"
+أشكال الحديد Bars,2,"IF(OR(INDEX(bm_act,sb_row)<>1,LEFT(INDEX(bm_stat,sb_row),4)=""FAIL""),"""",bs1_ox+bs1_k*(bs1_W))"
+أشكال الحديد Bars,2,"IF(OR(LEFT(INDEX(co_stat,sc_row),4)=""FAIL"",LEFT(INDEX(co_pstat,sc_row),4)=""FAIL""),"""",bs2_ox+bs2_k*(bs2_W))"
+المجسم 3D,2,"IF(AND(m3_sf=1,INDEX(cp_act,1)=1),m3_ox+m3_S*((INDEX(cp_x,1)-INDEX(ft_B,1)/2)*m3_ca+(INDEX(cp_y,1)-INDEX(ft_L,1)/2)*m3_sa),-1500)"
+المجسم 3D,2,"IF(AND(m3_sf=1,INDEX(cp_act,1)=1),m3_oy+m3_S*((-df)*m3_ce+(-(INDEX(cp_x,1)-INDEX(ft_B,1)/2)*m3_sa+(INDEX(cp_y,1)-INDEX(ft_L,1)/2)*m3_ca)*m3_se),-1500)"
+المجسم 3D,2,"IF(AND(m3_sf=1,INDEX(cp_act,2)=1),m3_ox+m3_S*((INDEX(cp_x,2)-INDEX(ft_B,2)/2)*m3_ca+(INDEX(cp_y,2)-INDEX(ft_L,2)/2)*m3_sa),-1500)"
+المجسم 3D,2,"IF(AND(m3_sf=1,INDEX(cp_act,2)=1),m3_oy+m3_S*((-df)*m3_ce+(-(INDEX(cp_x,2)-INDEX(ft_B,2)/2)*m3_sa+(INDEX(cp_y,2)-INDEX(ft_L,2)/2)*m3_ca)*m3_se),-1500)"
+المجسم 3D,2,"IF(AND(m3_sf=1,INDEX(cp_act,3)=1),m3_ox+m3_S*((INDEX(cp_x,3)-INDEX(ft_B,3)/2)*m3_ca+(INDEX(cp_y,3)-INDEX(ft_L,3)/2)*m3_sa),-1500)"
+المجسم 3D,2,"IF(AND(m3_sf=1,INDEX(cp_act,3)=1),m3_oy+m3_S*((-df)*m3_ce+(-(INDEX(cp_x,3)-INDEX(ft_B,3)/2)*m3_sa+(INDEX(cp_y,3)-INDEX(ft_L,3)/2)*m3_ca)*m3_se),-1500)"
+المجسم 3D,2,"IF(AND(m3_sf=1,INDEX(cp_act,4)=1),m3_ox+m3_S*((INDEX(cp_x,4)-INDEX(ft_B,4)/2)*m3_ca+(INDEX(cp_y,4)-INDEX(ft_L,4)/2)*m3_sa),-1500)"
+المجسم 3D,2,"IF(AND(m3_sf=1,INDEX(cp_act,4)=1),m3_oy+m3_S*((-df)*m3_ce+(-(INDEX(cp_x,4)-INDEX(ft_B,4)/2)*m3_sa+(INDEX(cp_y,4)-INDEX(ft_L,4)/2)*m3_ca)*m3_se),-1500)"
+المجسم 3D,2,"IF(AND(m3_sf=1,INDEX(cp_act,5)=1),m3_ox+m3_S*((INDEX(cp_x,5)-INDEX(ft_B,5)/2)*m3_ca+(INDEX(cp_y,5)-INDEX(ft_L,5)/2)*m3_sa),-1500)"
+المجسم 3D,2,"IF(AND(m3_sf=1,INDEX(cp_act,5)=1),m3_oy+m3_S*((-df)*m3_ce+(-(INDEX(cp_x,5)-INDEX(ft_B,5)/2)*m3_sa+(INDEX(cp_y,5)-INDEX(ft_L,5)/2)*m3_ca)*m3_se),-1500)"
+المجسم 3D,2,"IF(AND(m3_sf=1,INDEX(cp_act,6)=1),m3_ox+m3_S*((INDEX(cp_x,6)-INDEX(ft_B,6)/2)*m3_ca+(INDEX(cp_y,6)-INDEX(ft_L,6)/2)*m3_sa),-1500)"
+المجسم 3D,2,"IF(AND(m3_sf=1,INDEX(cp_act,6)=1),m3_oy+m3_S*((-df)*m3_ce+(-(INDEX(cp_x,6)-INDEX(ft_B,6)/2)*m3_sa+(INDEX(cp_y,6)-INDEX(ft_L,6)/2)*m3_ca)*m3_se),-1500)"
+المجسم 3D,2,"IF(AND(m3_sf=1,INDEX(cp_act,7)=1),m3_ox+m3_S*((INDEX(cp_x,7)-INDEX(ft_B,7)/2)*m3_ca+(INDEX(cp_y,7)-INDEX(ft_L,7)/2)*m3_sa),-1500)"
+المجسم 3D,2,"IF(AND(m3_sf=1,INDEX(cp_act,7)=1),m3_oy+m3_S*((-df)*m3_ce+(-(INDEX(cp_x,7)-INDEX(ft_B,7)/2)*m3_sa+(INDEX(cp_y,7)-INDEX(ft_L,7)/2)*m3_ca)*m3_se),-1500)"
+المجسم 3D,2,"IF(AND(m3_sf=1,INDEX(cp_act,8)=1),m3_ox+m3_S*((INDEX(cp_x,8)-INDEX(ft_B,8)/2)*m3_ca+(INDEX(cp_y,8)-INDEX(ft_L,8)/2)*m3_sa),-1500)"
+المجسم 3D,2,"IF(AND(m3_sf=1,INDEX(cp_act,8)=1),m3_oy+m3_S*((-df)*m3_ce+(-(INDEX(cp_x,8)-INDEX(ft_B,8)/2)*m3_sa+(INDEX(cp_y,8)-INDEX(ft_L,8)/2)*m3_ca)*m3_se),-1500)"
+المجسم 3D,2,"IF(AND(m3_sf=1,INDEX(cp_act,9)=1),m3_ox+m3_S*((INDEX(cp_x,9)-INDEX(ft_B,9)/2)*m3_ca+(INDEX(cp_y,9)-INDEX(ft_L,9)/2)*m3_sa),-1500)"
+المجسم 3D,2,"IF(AND(m3_sf=1,INDEX(cp_act,9)=1),m3_oy+m3_S*((-df)*m3_ce+(-(INDEX(cp_x,9)-INDEX(ft_B,9)/2)*m3_sa+(INDEX(cp_y,9)-INDEX(ft_L,9)/2)*m3_ca)*m3_se),-1500)"
+المجسم 3D,2,"IF(AND(m3_sf=1,INDEX(cp_act,10)=1),m3_ox+m3_S*((INDEX(cp_x,10)-INDEX(ft_B,10)/2)*m3_ca+(INDEX(cp_y,10)-INDEX(ft_L,10)/2)*m3_sa),-1500)"
+المجسم 3D,2,"IF(AND(m3_sf=1,INDEX(cp_act,10)=1),m3_oy+m3_S*((-df)*m3_ce+(-(INDEX(cp_x,10)-INDEX(ft_B,10)/2)*m3_sa+(INDEX(cp_y,10)-INDEX(ft_L,10)/2)*m3_ca)*m3_se),-1500)"
+المجسم 3D,2,"IF(AND(m3_sf=1,INDEX(cp_act,11)=1),m3_ox+m3_S*((INDEX(cp_x,11)-INDEX(ft_B,11)/2)*m3_ca+(INDEX(cp_y,11)-INDEX(ft_L,11)/2)*m3_sa),-1500)"
+المجسم 3D,2,"IF(AND(m3_sf=1,INDEX(cp_act,11)=1),m3_oy+m3_S*((-df)*m3_ce+(-(INDEX(cp_x,11)-INDEX(ft_B,11)/2)*m3_sa+(INDEX(cp_y,11)-INDEX(ft_L,11)/2)*m3_ca)*m3_se),-1500)"
+المجسم 3D,2,"IF(AND(m3_sf=1,INDEX(cp_act,12)=1),m3_ox+m3_S*((INDEX(cp_x,12)-INDEX(ft_B,12)/2)*m3_ca+(INDEX(cp_y,12)-INDEX(ft_L,12)/2)*m3_sa),-1500)"
+المجسم 3D,2,"IF(AND(m3_sf=1,INDEX(cp_act,12)=1),m3_oy+m3_S*((-df)*m3_ce+(-(INDEX(cp_x,12)-INDEX(ft_B,12)/2)*m3_sa+(INDEX(cp_y,12)-INDEX(ft_L,12)/2)*m3_ca)*m3_se),-1500)"
+المجسم 3D,2,"IF(AND(m3_sf=1,INDEX(cp_act,13)=1),m3_ox+m3_S*((INDEX(cp_x,13)-INDEX(ft_B,13)/2)*m3_ca+(INDEX(cp_y,13)-INDEX(ft_L,13)/2)*m3_sa),-1500)"
+تحليل Calc,3754,«ref»-«ref»*«ref»
+تحليل Calc,3752,(«ref»-«ref»*«ref»)/(«ref»-«ref»*«ref»)
+تحليل Calc,2772,«ref»+«ref»*1
+تحليل Calc,2700,«ref»+0.211324865405187*(«ref»-«ref»)
+تحليل Calc,2700,«ref»+0.788675134594813*(«ref»-«ref»)
+تحليل Calc,2688,«ref»+«ref»*0
+تحليل Calc,2361,«ref»
+تحليل Calc,1620,«ref»+«ref»+«ref»+«ref»+«ref»
+تحليل Calc,1350,0.5*(«ref»-«ref»)*(«ref»+«ref»)
+تحليل Calc,1350,0.5*(«ref»-«ref»)*(«ref»^2/2+«ref»^2/2)
+تحليل Calc,1350,0.5*(«ref»-«ref»)*(«ref»*«ref»+«ref»*«ref»)
+تحليل Calc,1350,0.5*(«ref»-«ref»)*(«ref»^3/3+«ref»^3/3)
+تحليل Calc,1350,0.5*(«ref»-«ref»)*(«ref»^2/2*«ref»+«ref»^2/2*«ref»)
+تحليل Calc,1350,0.5*(«ref»-«ref»)*(«ref»*«ref»^2+«ref»*«ref»^2)
+تحليل Calc,1080,"IF(«ref»>=0,0,IF(«ref»>=0,«ref»/(IF(«ref»=«ref»,1,«ref»-«ref»)),0))"
+تحليل Calc,1080,"IF(«ref»>=0,1,IF(«ref»>=0,«ref»/(IF(«ref»=«ref»,1,«ref»-«ref»)),0))"
+تحليل Calc,1080,(-«ref»/2)+«ref»*((«ref»/2)-(-«ref»/2))
+تحليل Calc,1080,(-«ref»/2)+«ref»*((-«ref»/2)-(-«ref»/2))
+تحليل Calc,1080,(«ref»/2)+«ref»*((«ref»/2)-(«ref»/2))
+تحليل Calc,1080,(«ref»/2)+«ref»*((-«ref»/2)-(«ref»/2))
+تحليل Calc,961,«ref»/«ref»
+تحليل Calc,938,"IF(«ref»>=1,«ref»*«ref»^2/end_an,0)"
+تحليل Calc,938,"IF(«ref»>=1,INDEX(«ref»:«ref»,«ref»)*INDEX(«ref»:«ref»,«ref»)^2/end_an,0)"
+تحليل Calc,938,"IF(1>«ref»-1,0,(«ref»*«ref»^3+«ref»*«ref»^3)/4-IF(1=1,«ref»*«ref»,0)-IF(1=«ref»-1,INDEX(«ref»:«ref»,«ref»)*«ref»,0))"
+تحليل Calc,938,"IF(2>«ref»-1,0,(«ref»*«ref»^3+«ref»*«ref»^3)/4-IF(2=1,«ref»*«ref»,0)-IF(2=«ref»-1,INDEX(«ref»:«ref»,«ref»)*«ref»,0))"
+فحص هندسي Engineering QA,712,«ref»
+فحص هندسي Engineering QA,579,"IFERROR(IF(«ref»=«ref»,0,1),1)"
+فحص هندسي Engineering QA,579,"IFERROR(IF(«ref»=""NUMBER"",IF(ISNUMBER(«ref»),0,1),IF(AND(ISTEXT(«ref»),LEN(«ref»)>0),0,1)),1)"
+فحص هندسي Engineering QA,392,"IFERROR(IF(OR(«ref»=0,sys_i=3),""— N/A"",IF(ABS((«ref»)-(«ref»+«ref»))<=0.00000001*MAX(1,ABS(«ref»),ABS(«ref»+«ref»)),""✓ PASS"",""✗ FAIL"")),""✗ ERROR"")"
+فحص هندسي Engineering QA,222,"IF(EXACT(«ref»,«ref»),""✓ PASS"",""✗ FAIL"")"
+فحص هندسي Engineering QA,93,"IFERROR(IF(«ref»=«ref»,""DEFAULT"",""CHANGED""),""CHANGED"")"
+فحص هندسي Engineering QA,93,"IFERROR(IF(AND(ISNUMBER(«ref»),«ref»>=«ref»,«ref»<=«ref»),""OK"",""INVALID""),""INVALID"")"
+فحص هندسي Engineering QA,90,"IFERROR(IF(TRUE(),IF(AND(ISNUMBER(«ref»),ISNUMBER(«ref»)),IF(ABS(«ref»-«ref»)<=«ref»*MAX(1,ABS(«ref»)),""✓ PASS"",""✗ FAIL""),""✗ ERROR""),""— N/A""),""✗ ERROR"")"
+فحص هندسي Engineering QA,56,"IF(SUM(«ref»,«ref»,«ref»,«ref»,«ref»,«ref»,«ref»,«ref»,«ref»,«ref»,«ref»,«ref»,«ref»,«ref»,«ref»,«ref»,«ref»,«ref»,«ref»,«ref»,«ref»,«ref»,«ref»,«ref»,«ref»,«ref»,«ref»,«ref»,«ref»"
+فحص هندسي Engineering QA,49,"IFERROR(IF(«ref»=0,""— N/A"",IF(AND(ABS((«ref»)-(«ref»))<=0.00000001*MAX(1,ABS(«ref»),ABS(«ref»)),ABS((«ref»)-(«ref»))<=0.00000001*MAX(1,ABS(«ref»),ABS(«ref»)),ABS((«ref»)-(«ref»))<="
+فحص هندسي Engineering QA,37,"IFERROR(IF(TRUE(),IF(«ref»=0,""— N/A"",IF(«ref»=«ref»,""✓ PASS"",""✗ FAIL"")),""— N/A""),""✗ ERROR"")"
+فحص هندسي Engineering QA,25,0
+فحص هندسي Engineering QA,24,1
+فحص هندسي Engineering QA,19,SUMPRODUCT(--((«ref»:«ref»=1)))
+فحص هندسي Engineering QA,17,"IFERROR(IF(TRUE(),IF(AND(ISNUMBER(«ref»),ISNUMBER(«ref»)),IF(ABS(«ref»-«ref»)<=«ref»*MAX(1,ABS(«ref»)),""✓ PASS"",""⚠ REVIEW""),""✗ ERROR""),""— N/A""),""✗ ERROR"")"
+فحص هندسي Engineering QA,15,SUMPRODUCT(--ISERROR(«ref»:«ref»))
+فحص هندسي Engineering QA,15,"IFERROR(IF(QA_default,IF(AND(ISNUMBER(«ref»),ISNUMBER(«ref»)),IF(ABS(«ref»-«ref»)<=«ref»*MAX(1,ABS(«ref»)),""✓ PASS (re-baselined 2026-12-07)"",""Δ CHANGED after re-baseline""),""✗ ERRO"
+فحص هندسي Engineering QA,14,"IF(«ref»=0,""⏳ لم يتحقق | Not verified"",IF(«ref»>0,""✗ فشل | Failed"",IF(«ref»>=3,""✔ تحقق عددي | Verified (numeric)"",""◐ جزئي | Partial"")))"
+فحص هندسي Engineering QA,14,"IFERROR(IF(QA_default,IF(AND(ISNUMBER(«ref»),ISNUMBER(«ref»)),IF(ABS(«ref»-«ref»)<=«ref»*MAX(1,ABS(«ref»)),""✓ SAME «ref»"",""Δ CHANGED from «ref»""),""✗ ERROR""),""— N/A""),""✗ ERROR"")"
+فحص هندسي Engineering QA,14,"IF(SUMPRODUCT(--ISERROR(«ref»:«ref»))=0,""✓ PASS"",""✗ FAIL"")"
+فحص هندسي Engineering QA,11,"IFERROR(IF(AND(ISNUMBER(«ref»),ISNUMBER(«ref»)),IF(ABS(«ref»-«ref»)<=«ref»*MAX(1,ABS(«ref»)),""✓ PASS"",""✗ FAIL""),""✗ ERROR""),""✗ ERROR"")"
+فحص هندسي Engineering QA,10,SUMPRODUCT((«ref»:«ref»=1)*(«ref»:«ref»>0)*(«ref»:«ref»>0))
+فحص هندسي Engineering QA,9,"IFERROR(IF(QA_default,IF(AND(ISNUMBER(«ref»),ISNUMBER(«ref»)),IF(ABS(«ref»-«ref»)<=«ref»*MAX(1,ABS(«ref»)),""✓ RE-ESTABLISHED | أُعيد تأسيسها بإعادة إنتاج مستقلة"",""✗ REGRESSED since"
+فحص هندسي Engineering QA,7,SUM(«ref»:«ref»)
+فحص هندسي Engineering QA,5,SUMPRODUCT((«ref»:«ref»=1)*(«ref»:«ref»=1)*(sys_i<>3))
+مراجعة Review,1,"IF(in_bad>0,""⛔ ""&in_bad&"" مدخل خاطئ — النتائج غير موثوقة حتى يصحح (شيت المدخلات) | ""&in_bad&"" invalid input(s) — results unreliable"","""")"
+Engineering Formula Library,42448,«ref»+«ref»*«ref»+«ref»*«ref»
+Engineering Formula Library,29878,«ref»*«ref»
+Engineering Formula Library,13680,"IF(«ref»=""READY | MODEL ONLY"",(«ref»+«ref»*«ref»)/«ref»,0)"
+Engineering Formula Library,13680,"IF(«ref»=""READY | MODEL ONLY"",IF(«ref»<=0,0,IF(«ref»>=1,«ref»*«ref»,«ref»*((2*«ref»-«ref»^2)*«ref»-(«ref»/«ref»)^2*«ref»^3/12))),0)"
+Engineering Formula Library,13629,«ref»
+Engineering Formula Library,10080,-«ref»*«ref»
+Engineering Formula Library,7068,"MAX(0,«ref»)"
+Engineering Formula Library,7068,"MAX(0,«ref»-«ref»)"
+Engineering Formula Library,7068,«ref»/«ref»^2*(«ref»*«ref»^3/3-«ref»^4/12+«ref»^4/12)
+Engineering Formula Library,4560,"IF(«ref»=""READY | MODEL ONLY"",«ref»+«ref»*«ref»,0)"
+Engineering Formula Library,4560,"IF(«ref»=""READY | MODEL ONLY"",IF(«ref»=0,0,MAX(-«ref»/2,MIN(«ref»/2,-«ref»/«ref»))),0)"
+Engineering Formula Library,4560,"IF(«ref»=""READY | MODEL ONLY"",IF(«ref»=0,0,MAX(-«ref»/2,MIN(«ref»/2,(«ref»-«ref»)/«ref»))),0)"
+Engineering Formula Library,4560,"IF(«ref»=""READY | MODEL ONLY"",(-«ref»/2+MIN(«ref»,«ref»))/2,0)"
+Engineering Formula Library,4560,"IF(«ref»=""READY | MODEL ONLY"",(MIN(«ref»,«ref»)--«ref»/2),0)"
+Engineering Formula Library,4560,"IF(«ref»=""READY | MODEL ONLY"",(MIN(«ref»,«ref»)+MAX(«ref»,«ref»))/2,0)"
+Engineering Formula Library,4560,"IF(«ref»=""READY | MODEL ONLY"",(MAX(«ref»,«ref»)-MIN(«ref»,«ref»)),0)"
+Engineering Formula Library,4560,"IF(«ref»=""READY | MODEL ONLY"",(MAX(«ref»,«ref»)+«ref»/2)/2,0)"
+Engineering Formula Library,4560,"IF(«ref»=""READY | MODEL ONLY"",(«ref»/2-MAX(«ref»,«ref»)),0)"
+Engineering Formula Library,4096,INT((«ref»-1)/64)+1
+Engineering Formula Library,4096,"MOD(«ref»-1,64)+1"
+Engineering Formula Library,4096,"IF(«ref»=1,-«ref»/2+(«ref»-0.5)*«ref»/64,(«ref»-0.5)*«ref»/128*COS((«ref»-0.5)*2*PI()/64))"
+Engineering Formula Library,4096,"IF(«ref»=1,-«ref»/2+(«ref»-0.5)*«ref»/64,(«ref»-0.5)*«ref»/128*SIN((«ref»-0.5)*2*PI()/64))"
+Engineering Formula Library,4096,"IF(«ref»=1,«ref»*«ref»/4096,((«ref»*«ref»/128)^2-((«ref»-1)*«ref»/128)^2)*PI()/64)"
+Engineering Formula Library,4096,"IF(«ref»=1,«ref»*«ref»,MAX(0,MIN(«ref»,«ref»*«ref»)))"
+Engineering Formula Library,3488,1*«ref»
+QA Test Register,1814,«ref»
+QA Test Register,299,"IF(ISNUMBER(«ref»),«ref»-«ref»,""n/a"")"
+QA Test Register,158,"IF(AND(ISNUMBER(«ref»),ISNUMBER(«ref»)),«ref»-«ref»,""See source QA"")"
+QA Test Register,134,ABS(«ref»-«ref»)
+QA Test Register,132,"IF(NOT(ISNUMBER(«ref»)),""n/a: inputs differ from the case tested"",IF(ABS(«ref»)<=«ref»,""MATCH TO ECP 203-2025 clause cited (2025 print, read twice) | Excel-untested"",""OPEN DIFFEREN"
+QA Test Register,80,"IF(ISNUMBER(«ref»),«ref»,«ref»&"""")"
+QA Test Register,80,"TRIM(«ref»&"""")"
+QA Test Register,80,"IF(«ref»=«ref»,""same"",""differs"")"
+QA Test Register,80,"IF(NOT(ISNUMBER(«ref»)),""✗ FAIL - not numeric (unit typed in value?)"",IF(«ref»=«ref»,""✓ PASS"",""✗ FAIL - declared unit changed""))"
+QA Test Register,69,"IF(NOT(ISNUMBER(«ref»)),""n/a: inputs differ from the case tested"",IF(ABS(«ref»)<=«ref»,""MATCH TO ECP 203-2025 clause cited (2025 print, read twice) | Excel-verified 12 Dec 2026 (Ex"
+QA Test Register,33,"IF(«ref»=«ref»,0,1)"
+QA Test Register,30,"IF(«ref»=""READY | MODEL ONLY"",«ref»+«ref»,""BLOCKED"")"
+QA Test Register,24,"IFERROR(«ref»,""error"")"
+QA Test Register,24,"IF(AND(ISNUMBER(«ref»),ISNUMBER(«ref»)),«ref»-«ref»,""n/a"")"
+QA Test Register,24,"IF(ISNUMBER(«ref»),0.000000001*MAX(1,ABS(«ref»)),""n/a"")"
+QA Test Register,24,"IF(NOT(AND(ISNUMBER(«ref»),ISNUMBER(«ref»))),""✗ FAIL - error or non-numeric"",IF(AND(«ref»=0,«ref»=0),""NOT EXERCISED - inactive or zero"",IF(ABS(«ref»)<=«ref»,""✓ PASS"",""✗ FAIL - conv"
+QA Test Register,20,"IF(«ref»<=«ref»,""PASS - formula only"",""FAIL"")"
+QA Test Register,19,"IF(«ref»=0,""PASS - geometry"",""FAIL"")"
+QA Test Register,19,"IF(«ref»=""READY | MODEL ONLY"",ABS(«ref»*lf_D+«ref»*lf_L-«ref»),""BLOCKED"")"
+QA Test Register,19,"IF(ISNUMBER(«ref»),ABS(«ref»-«ref»),""BLOCKED"")"
+QA Test Register,19,"IF(AND(«ref»=1,«ref»=3,AND(ABS(«ref»-(3))<0.0000000001,ABS(«ref»-(5))<0.0000000001,ABS(«ref»-(5))<0.0000000001,ABS(«ref»-(5))<0.0000000001,ABS(«ref»-(0))<0.0000000001,ABS(«ref»-(0)"
+QA Test Register,19,"IF(«ref»<>""INITIAL MODEL ONLY"",""NOT APPLICABLE"",IF(ISNUMBER(«ref»),IF(«ref»<0.0000001,""PASS | frozen fixture"",""FAIL""),""BLOCKED""))"
+QA Test Register,17,"IF(«ref»<=«ref»,""PASS - partial floor"",""FAIL"")"
+QA Test Register,17,"IF(NOT(ISNUMBER(«ref»)),""n/a: inputs differ from the case tested"",IF(ABS(«ref»)<=«ref»,""MATCH TO HAND ARITHMETIC from the equations as recorded in the block | Excel-untested"",""OPEN"
+QA Test Register,16,0.01*ABS(«ref»)
+الكمرة والأحمال Beam Loads,108,"IF(AND(LEFT(«ref»,2)=""OK"",«ref»=1),«ref»,""—"")"
+الكمرة والأحمال Beam Loads,18,"IF(AND(AND(LEFT(«ref»,2)=""OK"",«ref»=1),«ref»=1),«ref»,""—"")"
+الكمرة والأحمال Beam Loads,16,«ref»
+الكمرة والأحمال Beam Loads,16,"IF(LEFT(«ref»,2)=""OK"",IF(«ref»=1,«ref»,""—""),""—"")"
+الكمرة والأحمال Beam Loads,12,"IF(«ref»=0,""unused"",IF(«ref»=1,""ok"",""INVALID""))"
+الكمرة والأحمال Beam Loads,11,"IF(LEFT(«ref»,2)=""OK"",«ref»,""—"")"
+الكمرة والأحمال Beam Loads,10,"IF(AND(LEFT(«ref»,2)=""OK"",«ref»=1),-«ref»,""—"")"
+الكمرة والأحمال Beam Loads,6,"IF(«ref»=1,«ref»,""—"")"
+الكمرة والأحمال Beam Loads,6,"IF(«ref»=1,IF(«ref»=1,IF(«ref»=""FIX"",""fixed"",IF(«ref»=""FREE"",""free"",IF(«ref»=""PIN"",""pin"",""roller""))),""INVALID code""),""unused"")"
+الكمرة والأحمال Beam Loads,6,"IF(«ref»=1,«ref»,""unused"")"
+الكمرة والأحمال Beam Loads,6,"IF(AND(LEFT(«ref»,2)=""OK"",«ref»=1),«ref»,""unused"")"
+الكمرة والأحمال Beam Loads,6,"IF(AND(AND(LEFT(«ref»,2)=""OK"",«ref»=1),«ref»=1),IF(«ref»<-0.000000001,""UPLIFT"",IF(«ref»>0.000000001,""bearing"",""zero"")),""—"")"
+الكمرة والأحمال Beam Loads,6,"IF(AND(AND(LEFT(«ref»,2)=""OK"",«ref»=1),«ref»=1),-«ref»,""—"")"
+الكمرة والأحمال Beam Loads,6,"IF(AND(LEFT(«ref»,2)=""OK"",«ref»=1),""one as-entered load set"",""—"")"
+الكمرة والأحمال Beam Loads,1,"IF(LEFT(«ref»,2)=""OK"",IF(MAX(«ref»:«ref»)<0.000000001,""Cross-check: the per-span extremes agree with the whole-beam EXTREMES table above."",""CROSS-CHECK FAIL: per-span extremes diff"
+الكمرة والأحمال Beam Loads,1,"IF(AND(LEFT(«ref»,2)=""OK"",«ref»=1),IF(0>=1,0,""none""),""—"")"
+الكمرة والأحمال Beam Loads,1,"IF(AND(LEFT(«ref»,2)=""OK"",«ref»=1),IF(1<=«ref»,1,""none""),""—"")"
+الكمرة والأحمال Beam Loads,1,"IF(AND(LEFT(«ref»,2)=""OK"",«ref»=1),IF(1>=1,1,""none""),""—"")"
+الكمرة والأحمال Beam Loads,1,"IF(AND(LEFT(«ref»,2)=""OK"",«ref»=1),IF(2<=«ref»,2,""none""),""—"")"
+الكمرة والأحمال Beam Loads,1,"IF(AND(LEFT(«ref»,2)=""OK"",«ref»=1),IF(2>=1,2,""none""),""—"")"
+الكمرة والأحمال Beam Loads,1,"IF(AND(LEFT(«ref»,2)=""OK"",«ref»=1),IF(3<=«ref»,3,""none""),""—"")"
+الكمرة والأحمال Beam Loads,1,"IF(AND(LEFT(«ref»,2)=""OK"",«ref»=1),IF(3>=1,3,""none""),""—"")"
+الكمرة والأحمال Beam Loads,1,"IF(AND(LEFT(«ref»,2)=""OK"",«ref»=1),IF(4<=«ref»,4,""none""),""—"")"
+الكمرة والأحمال Beam Loads,1,"IF(AND(LEFT(«ref»,2)=""OK"",«ref»=1),IF(4>=1,4,""none""),""—"")"
+الكمرة والأحمال Beam Loads,1,"IF(AND(LEFT(«ref»,2)=""OK"",«ref»=1),IF(5<=«ref»,5,""none""),""—"")"
+Chart,652,"IF(«ref»=1,COUNTIF(«ref»:«ref»,1),-ROW())"
+Chart,652,"IF(«ref»>0,INDEX(«ref»:«ref»,«ref»),"""")"
+Chart,392,"IFERROR(MATCH(ROWS(«ref»:«ref»),«ref»:«ref»,0)+9,0)"
+Chart,244,«ref»
+Chart,192,"IF(ABS(«ref»)<0.000000001,0,«ref»/«ref»)"
+Chart,176,"IF(«ref»<«ref»*1000,«ref»,«ref»)"
+Chart,136,"IFERROR(MATCH(ROWS(«ref»:«ref»),«ref»:«ref»,0)+10,0)"
+Chart,104,"INDEX(«ref»:«ref»,«ref»)"
+Chart,96,(«ref»+«ref»)/2
+Chart,96,"MIN(k_a*«ref»,«ref»)"
+Chart,96,"MIN(«ref»,«ref»)"
+Chart,96,"IF(OR(ABS(«ref»)<0.000000001,ABS(«ref»)<0.000000001),0,MIN(MAX(«ref»*(1-«ref»/«ref»),0),«ref»))"
+Chart,96,"IF(ABS(«ref»)<0.000000001,«ref»*«ref»,IF(ABS(«ref»)<0.000000001,«ref»*«ref»,«ref»*«ref»+«ref»*(«ref»-«ref»)-«ref»*(«ref»^2-«ref»^2)/(2*«ref»)))"
+Chart,96,"fcd*«ref»+(PI()*d_c^2/4)*(SUMPRODUCT(({0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25}<=«ref»-1)*1*((0.003*(«ref»-((«ref»+«ref»*{0,1,2,3,4,5,6,7,8,9,10,11,12,1"
+Chart,88,"IFERROR(MATCH(ROWS(«ref»:«ref»),«ref»:«ref»,0)+7,0)"
+Chart,80,"IF(«ref»=1,(fcd*«ref»*MIN(k_a*«ref»,«ref»)+(PI()*d_c^2/4)*(«ref»*(MAX(-fyd,MIN(fyd,Es*0.003*(«ref»-«ref»)/«ref»))+MAX(-fyd,MIN(fyd,Es*0.003*(«ref»-(«ref»-«ref»))/«ref»)))+2*SUMPROD"
+Chart,80,"IF(«ref»=1,MAX(0,(fcd*«ref»*MIN(k_a*«ref»,«ref»)*(«ref»/2-MIN(k_a*«ref»,«ref»)/2)+(PI()*d_c^2/4)*(«ref»*(MAX(-fyd,MIN(fyd,Es*0.003*(«ref»-«ref»)/«ref»))-(MAX(-fyd,MIN(fyd,Es*0.003*"
+Chart,78,"IF(AND(«ref»>=MIN(«ref»,«ref»),«ref»<=MAX(«ref»,«ref»)),IF(ABS(«ref»-«ref»)<0.000001,MAX(«ref»,«ref»),«ref»+(«ref»-«ref»)*(«ref»-«ref»)/(«ref»-«ref»)),-1)"
+Chart,53,N(«ref»)
+Chart,40,«ref»*(0.05+2.45*(ROW()-24)/39)
+Chart,40,«ref»*(ROW()-138)/39
+Chart,40,"IF(OR(1=0,«ref»<=0),0,IF(«ref»<=«ref»,IF(«ref»<=0,0,fcd*«ref»*(«ref»-SQRT(MAX(0,(«ref»)^2-2*(«ref»)*1000000/(fcd*«ref»))))/fyd),fcd*«ref»*ad_lim*«ref»/fyd+(«ref»-«ref»)*1000000/(fy"
+Chart,40,"IF(1=1,IF(«ref»<=0,0,IF((«ref»-SQRT(MAX(0,(«ref»)^2-2*(«ref»)*1000000/(fcd*«ref»))))<=sl_hf,fcd*«ref»*(«ref»-SQRT(MAX(0,(«ref»)^2-2*(«ref»)*1000000/(fcd*«ref»))))/fyd,(fcd*(«ref»-«"
+Chart,40,«ref»*(ROW()-250)/39
+Chart,40,"IF(1=1,(-(«ref»+«ref»)*(«ref»/1000+2*«ref»/«ref»)+SQRT(((«ref»+«ref»)*(«ref»/1000+2*«ref»/«ref»))^2+4*(«ref»/1000+4*«ref»/«ref»)*(«ref»/1000)*(«ref»*«ref»*1000000-«ref»*«ref»)))/(2"
+كاب خوازيق Pile Cap,48,"IF(«ref»="""",0,MEDIAN(0,(«ref»-«ref»)/«ref»+0.5,1))"
+كاب خوازيق Pile Cap,40,«ref»
+كاب خوازيق Pile Cap,24,"IF(ROW()-28>=«ref»,"""",IF(«ref»="""",«ref»,«ref»))"
+كاب خوازيق Pile Cap,24,"IF(«ref»="""",0,(«ref»-«ref»)^2)"
+كاب خوازيق Pile Cap,24,"IF(«ref»="""",0,MAX(0,«ref»*(«ref»-(«ref»+«ref»/2))))/1000"
+كاب خوازيق Pile Cap,24,"IF(«ref»="""",0,MAX(0,«ref»*((«ref»-«ref»/2)-«ref»)))/1000"
+كاب خوازيق Pile Cap,17,"IF(«ref»="""",""NOT COMPUTED"",IF(«ref»<=1,""WITHIN LIMIT"",""OVER LIMIT""))"
+كاب خوازيق Pile Cap,12,"IFERROR(INDEX(«ref»:«ref»,MATCH(«ref»,«ref»:«ref»,0),2*(ROW()-28)+1)*«ref»,"""")"
+كاب خوازيق Pile Cap,12,"IFERROR(INDEX(«ref»:«ref»,MATCH(«ref»,«ref»:«ref»,0),2*(ROW()-28)+2)*«ref»,"""")"
+كاب خوازيق Pile Cap,12,"IF(«ref»="""","""",«ref»/«ref»+«ref»*1000*(«ref»-«ref»)/«ref»+«ref»*1000*(«ref»-«ref»)/«ref»)"
+كاب خوازيق Pile Cap,12,"IF(«ref»="""","""",IF(«ref»>«ref»,""OVER"",""WITHIN""))"
+كاب خوازيق Pile Cap,12,"IF(«ref»="""",0,MEDIAN(0,(«ref»/2-(IF(AND((ABS(«ref»-«ref»)-«ref»/2)>0,(ABS(«ref»-«ref»)-«ref»/2)>0),SQRT((ABS(«ref»-«ref»)-«ref»/2)^2+(ABS(«ref»-«ref»)-«ref»/2)^2),MAX((ABS(«ref»-«r"
+كاب خوازيق Pile Cap,12,"IF(«ref»="""",0,«ref»)"
+كاب خوازيق Pile Cap,12,"IF(«ref»="""",1000000000,MIN(IF(«ref»="""",1000000000,SQRT((«ref»-«ref»)^2+(«ref»-«ref»)^2)),IF(«ref»="""",1000000000,SQRT((«ref»-«ref»)^2+(«ref»-«ref»)^2)),IF(«ref»="""",1000000000,SQRT(("
+كاب خوازيق Pile Cap,8,SUM(«ref»:«ref»)
+كاب خوازيق Pile Cap,8,"IF(«ref»=0,"""",«ref»/«ref»)"
+كاب خوازيق Pile Cap,7,"MAX(«ref»,«ref»)"
+كاب خوازيق Pile Cap,5,«ref»*1000/(«ref»*«ref»)
+كاب خوازيق Pile Cap,4,"SUMPRODUCT(«ref»:«ref»,«ref»:«ref»)"
+كاب خوازيق Pile Cap,3,0.8*«ref»*(4*«ref»/«ref»+0.2)*SQRT(«ref»/«ref»)
+كاب خوازيق Pile Cap,3,"MIN(«ref»,«ref»,«ref»)"
+كاب خوازيق Pile Cap,2,MIN(«ref»:«ref»)
+كاب خوازيق Pile Cap,2,"IF(«ref»=0,0,«ref»/«ref»*1000)"
+كاب خوازيق Pile Cap,2,AVERAGE(«ref»:«ref»)
+كاب خوازيق Pile Cap,2,MAX(«ref»:«ref»)
+قاعدة مشتركة Combined Footing,113,«ref»*«ref»
+قاعدة مشتركة Combined Footing,78,(«ref»-(«ref»*«ref»+«ref»*«ref»+«ref»*«ref»))/«ref»
+قاعدة مشتركة Combined Footing,73,«ref»
+قاعدة مشتركة Combined Footing,46,(«ref»/1000)*(«ref»*(«ref»/1000)+(«ref»-«ref»)*(«ref»/1000)^2/(2*(«ref»/1000)))-SUMPRODUCT((«ref»:«ref»<«ref»/1000)*«ref»:«ref»)
+قاعدة مشتركة Combined Footing,43,(«ref»/1000)*(«ref»*(«ref»/1000)^2/2+(«ref»-«ref»)*(«ref»/1000)^3/(6*(«ref»/1000)))-SUMPRODUCT((«ref»:«ref»<«ref»/1000)*(«ref»/1000-«ref»:«ref»)*«ref»:«ref»)
+قاعدة مشتركة Combined Footing,43,(«ref»)/«ref»
+قاعدة مشتركة Combined Footing,42,(«ref»-(«ref»*«ref»))/«ref»
+قاعدة مشتركة Combined Footing,41,(«ref»/1000)*(«ref»+(«ref»-«ref»)*«ref»/(«ref»/1000))
+قاعدة مشتركة Combined Footing,41,(«ref»-(«ref»*«ref»+«ref»*«ref»))/«ref»
+قاعدة مشتركة Combined Footing,40,«ref»+«ref»*(«ref»+«ref»)/2
+قاعدة مشتركة Combined Footing,39,SQRT(«ref»-(«ref»^2+«ref»^2+«ref»^2))
+قاعدة مشتركة Combined Footing,21,"IF(«ref»=""FLEXIBLE"",«ref»/1000*«ref»,(«ref»+(«ref»-«ref»)*«ref»/«ref»)*«ref»/1000-«ref»*«ref»*«ref»*«ref»/1000000)"
+قاعدة مشتركة Combined Footing,21,"IF(«ref»=""FLEXIBLE"",«ref»,«ref»/1000*(«ref»*(«ref»/1000)+(«ref»-«ref»)*(«ref»/1000)^2/(2*(«ref»/1000)))-«ref»*«ref»*«ref»*«ref»/1000000*(«ref»/1000)-IF(«ref»>=«ref»,«ref»*«ref»,0)-"
+قاعدة مشتركة Combined Footing,21,"IF(«ref»=""FLEXIBLE"",«ref»,«ref»/1000*(«ref»*(«ref»/1000)^2/2+(«ref»-«ref»)*(«ref»/1000)^3/(6*(«ref»/1000)))-«ref»*«ref»*«ref»*«ref»/1000000*(«ref»/1000)^2/2-IF(«ref»>=«ref»,«ref»*«"
+قاعدة مشتركة Combined Footing,21,«ref»*(«ref»-1)/20
+قاعدة مشتركة Combined Footing,21,«ref»*1000
+قاعدة مشتركة Combined Footing,21,"IF(OR(«ref»=«ref»+1,«ref»=«ref»+1),""عمود"","""")"
+قاعدة مشتركة Combined Footing,21,«ref»*«ref»-«ref»
+قاعدة مشتركة Combined Footing,21,"«ref»-IF(«ref»=«ref»,«ref»,0)-IF(«ref»=«ref»,«ref»,0)"
+قاعدة مشتركة Combined Footing,20,-6*«ref»*«ref»+13*«ref»*«ref»/420
+قاعدة مشتركة Combined Footing,20,-12*«ref»+54*«ref»/420
+قاعدة مشتركة Combined Footing,20,2*«ref»^2*«ref»-3*«ref»^2*«ref»/420
+قاعدة مشتركة Combined Footing,20,6*«ref»*«ref»-13*«ref»*«ref»/420
+قاعدة مشتركة Combined Footing,19,24*«ref»+312*«ref»/420
+قاعدة مشتركة Combined Footing,19,8*«ref»^2*«ref»+8*«ref»^2*«ref»/420
+السلالم Stairs,21,«ref»
+السلالم Stairs,6,1*«ref»/1000
+السلالم Stairs,6,2*«ref»/1000
+السلالم Stairs,6,3*«ref»/1000
+السلالم Stairs,6,4*«ref»/1000
+السلالم Stairs,6,5*«ref»/1000
+السلالم Stairs,6,6*«ref»/1000
+السلالم Stairs,6,7*«ref»/1000
+السلالم Stairs,6,8*«ref»/1000
+السلالم Stairs,6,9*«ref»/1000
+السلالم Stairs,4,«ref»*«ref»/1000
+السلالم Stairs,4,"IF(N(«ref»)=0,"""",«ref»*«ref»*«ref»^2/162)"
+السلالم Stairs,4,0
+السلالم Stairs,3,0*«ref»/1000
+السلالم Stairs,3,10*«ref»/1000
+السلالم Stairs,2,«ref»+«ref»/1000
+السلالم Stairs,2,"MAX(«ref»,«ref»)"
+السلالم Stairs,2,«ref»+«ref»
+السلالم Stairs,2,«ref»*«ref»
+السلالم Stairs,2,"ROUNDDOWN(«ref»*1000/«ref»,0)+1"
+السلالم Stairs,1,ATAN(«ref»/«ref»)*180/PI()
+السلالم Stairs,1,1/COS(ATAN(«ref»/«ref»))
+السلالم Stairs,1,1.05*«ref»
+السلالم Stairs,1,"MIN(«ref»,MAX(«ref»,«ref»))"
+السلالم Stairs,1,"IF(«ref»=«ref»,""cap"",IF(«ref»>=«ref»,""Lc + t"",""1.05 Lc""))"
