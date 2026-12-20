@@ -30,6 +30,7 @@ class _PlanScreenState extends State<PlanScreen> {
     TextEditingController(text: '6'),
   ];
   String? _error;
+  int _tab = 0;
   final TextEditingController _floors = TextEditingController(text: '5');
   final TextEditingController _storey = TextEditingController(text: '3.1');
 
@@ -65,16 +66,53 @@ class _PlanScreenState extends State<PlanScreen> {
   Widget build(BuildContext context) {
     final m = _model;
     final cols = m.columns;
-    final totalArea = cols.fold(0.0, (a, c) => a + c.tributaryM2);
     return SheetScaffold(
       title: 'Model',
       subtitle: 'GRID / COLUMNS / TRIBUTARY',
       stateWord: '${cols.length} COLUMNS',
       stateColor: MColors.blue500,
-      tabs: const ['PLAN'],
-      tabIndex: 0,
-      onTab: (_) {},
-      children: [
+      tabs: const ['PLAN', 'ELEMENTS'],
+      tabIndex: _tab,
+      onTab: (i) => setState(() => _tab = i),
+      children: _tab == 0 ? _plan(m, cols) : _elements(m),
+    );
+  }
+
+  List<Widget> _elements(BuildingModel m) {
+    final beams = m.beams;
+    final panels = m.panels;
+    return [
+      SectionLabel('SLAB PANELS', trailing: '${panels.length} · from the grid'),
+      const SizedBox(height: 4),
+      for (final p in panels.take(6))
+        _ElementRow(
+          id: p.id,
+          title: '${(p.x1 - p.x0).toStringAsFixed(1)} × ${(p.y1 - p.y0).toStringAsFixed(1)} m',
+          detail: '${p.areaM2.toStringAsFixed(2)} m²  ·  ${p.loadKN.toStringAsFixed(1)} kN on the panel',
+          value: p.loadKN.toStringAsFixed(1),
+          unit: 'kN',
+        ),
+      if (panels.length > 6)
+        Text('and ${panels.length - 6} more panels', style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope')),
+      const SizedBox(height: 20),
+      SectionLabel('BEAMS', trailing: '${beams.length} · line load from their bays'),
+      const SizedBox(height: 4),
+      for (final b in beams.take(8))
+        _ElementRow(
+          id: b.id,
+          title: '${b.axis} · span ${b.spanM.toStringAsFixed(1)} m',
+          detail: 'tributary ${b.tributaryWidthM.toStringAsFixed(2)} m  ·  '
+              'M = ${b.simpleMomentKNm.toStringAsFixed(1)} kN·m at wL²/8',
+          value: b.lineLoadKNm.toStringAsFixed(2),
+          unit: 'kN/m',
+        ),
+      if (beams.length > 8)
+        Text('and ${beams.length - 8} more beams', style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope')),
+    ];
+  }
+
+  List<Widget> _plan(BuildingModel m, List<ColumnNode> cols) {
+    return [
         SectionLabel('THE GRID', trailing: 'spans in metres'),
         const SizedBox(height: 8),
         _SpanRow(label: 'X spans', controllers: _x, onAdd: () => _add(_x, 5), onChanged: () => setState(() {})),
@@ -135,9 +173,41 @@ class _PlanScreenState extends State<PlanScreen> {
         const SizedBox(height: 4),
         for (final c in cols) _ColumnRow(c: c, perFloor: m.loadPerFloorOn(c), base: m.loadAtBaseOn(c), floors: m.floors),
         const SizedBox(height: 8),
-        Text('Tributary areas sum to ${totalArea.toStringAsFixed(2)} m² against a plan of ${m.planAreaM2.toStringAsFixed(2)} m².',
+        Text('Tributary areas sum to ${cols.fold(0.0, (a, c) => a + c.tributaryM2).toStringAsFixed(2)} m² against a plan of ${m.planAreaM2.toStringAsFixed(2)} m².',
             style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope')),
-      ],
+      ];
+  }
+}
+
+class _ElementRow extends StatelessWidget {
+  const _ElementRow({required this.id, required this.title, required this.detail, required this.value, required this.unit});
+  final String id, title, detail, value, unit;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 9),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+          SizedBox(
+            width: 44,
+            child: Text(id, style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontSize: 13)),
+          ),
+          Expanded(
+            child: Text(title, style: MTypeSheet.item.copyWith(fontFamily: 'Manrope', fontSize: 11)),
+          ),
+          Text(value, style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontSize: 15)),
+          SizedBox(
+            width: 44,
+            child: Padding(
+              padding: const EdgeInsets.only(left: 6),
+              child: Text(unit, style: MTypeSheet.unit.copyWith(fontFamily: 'Manrope')),
+            ),
+          ),
+        ]),
+        const SizedBox(height: 3),
+        Text(detail, style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope')),
+      ]),
     );
   }
 }

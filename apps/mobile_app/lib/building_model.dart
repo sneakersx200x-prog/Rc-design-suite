@@ -27,6 +27,44 @@ class ColumnNode {
   bool get isEdge => kind == 'edge';
 }
 
+class PanelNode {
+  const PanelNode({
+    required this.id,
+    required this.i,
+    required this.j,
+    required this.x0,
+    required this.x1,
+    required this.y0,
+    required this.y1,
+    required this.areaM2,
+    required this.loadKN,
+  });
+  final String id;
+  final int i, j;
+  final double x0, x1, y0, y1;
+  final double areaM2;
+  final double loadKN;
+}
+
+class BeamNode {
+  const BeamNode({
+    required this.id,
+    required this.axis,
+    required this.spanM,
+    required this.tributaryWidthM,
+    required this.lineLoadKNm,
+  });
+  final String id;
+  final String axis;
+  final double spanM;
+  final double tributaryWidthM;
+  final double lineLoadKNm;
+
+  /// The moment a fully loaded simple span carries, w L² / 8, which is the
+  /// number the beam design will start from.
+  double get simpleMomentKNm => lineLoadKNm * spanM * spanM / 8;
+}
+
 class BuildingModel {
   BuildingModel({
     List<double>? xSpans,
@@ -110,6 +148,73 @@ class BuildingModel {
   /// accumulation he asked for, and it is arithmetic on the same model rather
   /// than a second set of numbers.
   double loadAtBaseOn(ColumnNode c) => loadPerFloorOn(c) * floors;
+
+  /// A slab panel: one bay of the grid, with the load it carries.
+  List<PanelNode> get panels {
+    final xs = xLines, ys = yLines;
+    final out = <PanelNode>[];
+    var k = 1;
+    for (var i = 0; i < xSpans.length; i++) {
+      for (var j = 0; j < ySpans.length; j++) {
+        final area = xSpans[i] * ySpans[j];
+        out.add(PanelNode(
+          id: 'S$k',
+          i: i,
+          j: j,
+          x0: xs[i],
+          x1: xs[i + 1],
+          y0: ys[j],
+          y1: ys[j + 1],
+          areaM2: area,
+          loadKN: area * designLoadKnm2,
+        ));
+        k++;
+      }
+    }
+    return out;
+  }
+
+  /// A beam on a grid line between two adjacent lines of columns. Its tributary
+  /// width is half the bay on each side, which is where its line load comes
+  /// from; the span is the distance between the columns it sits on.
+  List<BeamNode> get beams {
+    final xs = xLines, ys = yLines;
+    final out = <BeamNode>[];
+    var k = 1;
+    // Beams running in X, one per grid line in Y, between adjacent X lines.
+    for (var j = 0; j < ys.length; j++) {
+      final down = j == 0 ? 0.0 : ySpans[j - 1] / 2;
+      final up = j == ys.length - 1 ? 0.0 : ySpans[j] / 2;
+      final width = down + up;
+      for (var i = 0; i < xSpans.length; i++) {
+        out.add(BeamNode(
+          id: 'B$k',
+          axis: 'X',
+          spanM: xSpans[i],
+          tributaryWidthM: width,
+          lineLoadKNm: width * designLoadKnm2,
+        ));
+        k++;
+      }
+    }
+    // Beams running in Y, one per grid line in X.
+    for (var i = 0; i < xs.length; i++) {
+      final left = i == 0 ? 0.0 : xSpans[i - 1] / 2;
+      final right = i == xs.length - 1 ? 0.0 : xSpans[i] / 2;
+      final width = left + right;
+      for (var j = 0; j < ySpans.length; j++) {
+        out.add(BeamNode(
+          id: 'B$k',
+          axis: 'Y',
+          spanM: ySpans[j],
+          tributaryWidthM: width,
+          lineLoadKNm: width * designLoadKnm2,
+        ));
+        k++;
+      }
+    }
+    return out;
+  }
 
   /// The area his workbook's own column schedule states, for the columns it
   /// names. It is the yardstick for the geometry above.
