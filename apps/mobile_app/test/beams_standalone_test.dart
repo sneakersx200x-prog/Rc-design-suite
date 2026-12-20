@@ -1,0 +1,40 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:monsha/beams_screen.dart';
+import 'package:monsha/building_model.dart';
+
+// The Beams screen is the app's own model, with no workbook in the path. A
+// build with no file open has to show beam lines and their numbers, not an
+// error card: that is the whole point of the standalone app.
+
+void main() {
+  testWidgets('beams render from the model with no workbook', (tester) async {
+    tester.view.physicalSize = const Size(900, 3000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const MaterialApp(home: BeamsScreen()));
+    await tester.pumpAndSettle();
+
+    final model = BuildingModel();
+    // Every line in the model is on the screen, by name.
+    for (final line in model.beamLines) {
+      expect(find.text(line.name), findsOneWidget,
+          reason: '${line.name} must appear without a workbook');
+    }
+    // And no error card of the kind the workbook path shows.
+    expect(find.textContaining('WORKBOOK DID NOT LOAD'), findsNothing);
+    expect(find.textContaining('workbook'), findsNothing,
+        reason: 'the default path must not talk about a file it does not need');
+  });
+
+  testWidgets('a line row carries the engine\'s own load and section',
+      (tester) async {
+    tester.view.physicalSize = const Size(900, 3000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const MaterialApp(home: BeamsScreen()));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('load '), findsWidgets);
+    expect(find.textContaining('bottom'), findsWidgets);
+  });
+}

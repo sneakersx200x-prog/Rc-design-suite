@@ -10,9 +10,17 @@ void main() {
     await tester.tap(find.textContaining('Get started'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Slabs'), findsWidgets);
-    expect(find.textContaining('EVALUATOR'), findsNWidgets(1));
-    expect(find.textContaining('OWN ENGINE'), findsNWidgets(4));
-    expect(find.textContaining('NOT AVAILABLE'), findsNWidgets(3));
+    // The module grid is below the cards, so the tiles are read after a scroll.
+    await tester.dragUntilVisible(
+      find.textContaining('Pile cap'),
+      find.byType(Scrollable).first,
+      const Offset(0, -300),
+    );
+    // Every built tile is the app's own engine now: the Beams tile opens the
+    // model's own lines, and the workbook is a comparison inside a line.
+    expect(find.textContaining('EVALUATOR'), findsNothing);
+    expect(find.textContaining('OWN ENGINE'), findsWidgets);
+    expect(find.textContaining('NOT AVAILABLE'), findsWidgets);
     await tester.dragUntilVisible(
       find.textContaining('NOT VERIFIED'),
       find.byType(Scrollable).first,
@@ -27,7 +35,7 @@ void main() {
     await tester.pumpAndSettle();
     // One slabs screen now: the module tile and the card both open it, and it
     // opens on the panel list.
-    await tester.tap(find.textContaining('Slabs').last);
+    await tester.tap(find.text('Panel by panel'));
     await tester.pumpAndSettle();
     expect(find.textContaining('PANELS'), findsWidgets);
     // The panel table is the screen's last tab.

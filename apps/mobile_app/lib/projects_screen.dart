@@ -10,6 +10,8 @@ import 'package:material_ui/material_ui.dart';
 import 'design/sheet_dialog.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
+import 'app_state.dart';
+import 'new_project_screen.dart';
 import 'project_store.dart';
 
 class ProjectsScreen extends StatefulWidget {
@@ -52,11 +54,14 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     });
   }
 
+  /// A project is its geometry, not its name. This opens the same form the
+  /// home screen opens, and the project it makes is the active one, with the
+  /// grid, the floors and the load already in it.
   Future<void> _newProject() async {
-    final name = await _ask('New project', 'Name');
-    if (name == null || name.trim().isEmpty) return;
-    final p = await _store.create(name.trim());
-    _store.setActive(p);
+    final p = await Navigator.of(context).push<Project>(MaterialPageRoute<Project>(
+        builder: (_) => NewProjectScreen(store: _store)));
+    if (p == null) return;
+    AppState.instance.project = p;
     await _refresh();
   }
 
@@ -112,7 +117,13 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
             focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: MColors.blue500)),
           ),
-          onSubmitted: (v) => Navigator.pop(ctx, v),
+          // Enter on the keyboard is a confirmation, not a cancel: it has to
+          // come back through the dialog's own marker or the caller reads it as
+          // a dismissal and nothing happens.
+          onSubmitted: (v) {
+            c.text = v;
+            popConfirmed(ctx);
+          },
         ),
       ),
     );

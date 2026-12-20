@@ -85,3 +85,9 @@ enum _DialogResult { confirm }
 
 /// True when the dialog was confirmed.
 bool confirmed(Object? result) => result == _DialogResult.confirm;
+
+/// Pop the dialog the way its confirm button does. A field that submits on the
+/// keyboard has to come back through here, or the caller reads the submission
+/// as a cancel and nothing happens.
+void popConfirmed(BuildContext context) =>
+    Navigator.pop(context, _DialogResult.confirm);

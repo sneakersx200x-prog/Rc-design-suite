@@ -171,6 +171,28 @@ class ProjectStore {
   /// Atomic: write the temp file, flush it, then rename over the target. A
   /// rename within one directory is atomic on Android's filesystems, so a kill
   /// during a save leaves either the old file or the new one, never a partial.
+  /// A project with the geometry the user typed, saved to disk and made the
+  /// active one. This is the whole of "create a project": the name alone made a
+  /// project that had nothing in it.
+  Future<Project> createWithGeometry({
+    required String name,
+    required List<double> xSpans,
+    required List<double> ySpans,
+    required int floors,
+    required double storeyHeightM,
+    required double designLoadKnm2,
+  }) async {
+    final p = await create(name);
+    p.setValue('model', 'xSpans', xSpans);
+    p.setValue('model', 'ySpans', ySpans);
+    p.setValue('model', 'floors', floors);
+    p.setValue('model', 'storeyHeightM', storeyHeightM);
+    p.setValue('model', 'designLoadKnm2', designLoadKnm2);
+    await save(p);
+    setActive(p);
+    return p;
+  }
+
   Future<void> save(Project p) async {
     await _ensure();
     final dir = await directory();

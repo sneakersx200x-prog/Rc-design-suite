@@ -1,0 +1,123 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'app_state.dart';
+import 'beam_line_screen.dart';
+import 'beam_loads.dart';
+import 'building_model.dart';
+import 'design/system/tokens.dart';
+
+// Beams, from the app's own model: every beam line in the building, its load,
+// its section and its steel, with no workbook in the path. His file stays the
+// reference the app is checked against; it is not the thing that makes a beam
+// appear.
+//
+// The line design is the same one BeamLineScreen draws: the panel reduction for
+// the slab, the wall and the beam's own weight, both factored, solved as a
+// continuous beam over the line's own spans.
+class BeamsScreen extends StatefulWidget {
+  const BeamsScreen({super.key});
+
+  @override
+  State<BeamsScreen> createState() => _BeamsScreenState();
+}
+
+class _BeamsScreenState extends State<BeamsScreen> {
+  /// The building the project holds: its own bays, floors and load, so a grid
+  /// he typed is the grid the beams are designed on. With no project it opens
+  /// on the app's default building rather than on nothing.
+  final BuildingModel model = BuildingModel(
+    xSpans: AppState.instance.numbers('model', 'xSpans', const [5, 5, 5]),
+    ySpans: AppState.instance.numbers('model', 'ySpans', const [6, 6]),
+    floors: AppState.instance.number('model', 'floors', 5).round(),
+    storeyHeightM: AppState.instance.number('model', 'storeyHeightM', 3.1),
+    designLoadKnm2: AppState.instance.number('model', 'designLoadKnm2', 12.853),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(Theme.of(context).brightness);
+    final lines = model.beamLines;
+    return Scaffold(
+      backgroundColor: p.background,
+      appBar: AppBar(
+        backgroundColor: p.surface,
+        foregroundColor: p.textPrimary,
+        elevation: 0,
+        title: const Text('Beams'),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(Space.lg),
+        children: [
+          Row(children: [
+            Expanded(
+              child: Text('Every beam line in the model, designed by the app',
+                  style: Type.body(p)),
+            ),
+          ]),
+          const SizedBox(height: Space.xs),
+          Text(
+            'No file is needed for this list. The load is the panel reduction for the slab plus the '
+            'wall and the beam\'s own weight, both factored; the analysis is a continuous beam over '
+            'each line\'s own spans. Tap a line for its shear, moment and steel.',
+            style: Type.caption(p),
+          ),
+          const SizedBox(height: Space.lg),
+          for (final line in lines) ...[
+            _LineRow(
+              line: line,
+              design: designBeamLineWithLoads(model, line,
+                  columnWidthM: model.columnSideM),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (_) => BeamLineScreen(line: line, model: model))),
+            ),
+            const SizedBox(height: Space.sm),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _LineRow extends StatelessWidget {
+  const _LineRow({required this.line, required this.design, required this.onTap});
+
+  final BeamLine line;
+  final BeamLineDesign design;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(Theme.of(context).brightness);
+    final d = design.design;
+    final spans = line.beams.map((b) => b.spanM.toStringAsFixed(1)).join(' + ');
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(Space.md),
+        decoration: BoxDecoration(
+          color: p.surface,
+          borderRadius: BorderRadius.circular(Radii.card),
+          border: Border.all(color: p.border),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Text(line.name, style: Type.body(p).copyWith(fontWeight: FontWeight.w700)),
+            const SizedBox(width: Space.sm),
+            Expanded(child: Text(line.axis, style: Type.caption(p))),
+            Text('${d.widthMm.toStringAsFixed(0)} × ${d.depthMm.toStringAsFixed(0)}',
+                style: Type.value(p).copyWith(fontSize: 14)),
+          ]),
+          const SizedBox(height: 2),
+          Text('spans $spans m  ·  load ${design.designLoadKNm.toStringAsFixed(2)} kN/m  ·  '
+              'As ${d.asPosMm2.toStringAsFixed(0)} bottom, ${d.asNegMm2.toStringAsFixed(0)} top mm²',
+              style: Type.caption(p)),
+          if (d.governing.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(d.governing, style: Type.caption(p).copyWith(fontSize: 9.5)),
+            ),
+        ]),
+      ),
+    );
+  }
+}

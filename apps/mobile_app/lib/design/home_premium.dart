@@ -9,7 +9,11 @@
 
 import 'package:material_ui/material_ui.dart';
 
-import '../beam_screen.dart';
+import '../app_state.dart';
+import '../beams_screen.dart';
+import '../new_project_screen.dart';
+import '../project_store.dart';
+import '../inputs_screen.dart';
 import '../eval/workbook_source.dart';
 import '../settings_screen.dart';
 import '../column_screen.dart';
@@ -33,23 +37,34 @@ class _Legacy extends StatelessWidget {
       Directionality(textDirection: TextDirection.rtl, child: child);
 }
 
-class HomePremium extends StatelessWidget {
+class HomePremium extends StatefulWidget {
   const HomePremium({super.key, this.projectName, this.verdict});
+
+  final String? projectName;
+  final String? verdict;
+
+  @override
+  State<HomePremium> createState() => _HomePremiumState();
+}
+
+class _HomePremiumState extends State<HomePremium> {
 
   /// The open project, when one is loaded. Nothing is persisted here: the
   /// workbook stays the reference for every result.
-  final String? projectName;
+  String? get projectName => widget.projectName;
 
   /// The sheet's own status word, verbatim, when a project is open.
-  final String? verdict;
+  String? get verdict => widget.verdict;
 
   // The status word is what the code does, not what we hope it does. Only the
   // beam screen reads its numbers through the workbook's own formulas; the four
   // engines beside it are rebuilt in the app and checked against the sheet's
   // cached results, which is a different claim.
   static final List<_Module> _modules = [
-    _Module('Beams', 'Flexure, shear, stirrups', GlyphKind.beam, _Engine.evaluator,
-        (_) => const BeamScreen()),
+    // The tile opens the app's own beam lines, so the tile says what it is. The
+    // workbook comparison lives inside a line's screen when a file is open.
+    _Module('Beams', 'Flexure, shear, stirrups', GlyphKind.beam, _Engine.ownEngine,
+        (_) => const BeamsScreen()),
     _Module('Slabs', 'Solid, flat, panel tables', GlyphKind.slab, _Engine.ownEngine,
         (_) => const SlabScreen()),
     _Module('Columns', 'Axial and biaxial', GlyphKind.column, _Engine.ownEngine,
@@ -83,7 +98,15 @@ class HomePremium extends StatelessWidget {
             child: ListView(padding: const EdgeInsets.fromLTRB(22, 14, 22, 32), children: [
               _Header(),
               const SizedBox(height: 22),
-              _ProjectCard(projectName: projectName, verdict: verdict),
+              _ProjectCard(
+                projectName: projectName ?? AppState.instance.projectName,
+                verdict: verdict,
+                onCreate: () async {
+                  final p = await Navigator.of(context).push<Project>(MaterialPageRoute<Project>(
+                      builder: (_) => const NewProjectScreen()));
+                  if (p != null) setState(() {});
+                },
+              ),
               const SizedBox(height: 12),
               _SettingsRow(),
               const SizedBox(height: 20),
@@ -109,6 +132,19 @@ class HomePremium extends StatelessWidget {
                         MaterialPageRoute<void>(builder: (_) => const SlabScreen())),
                   ),
                 ),
+              ]),
+              const SizedBox(height: 10),
+              Row(children: [
+                const SizedBox(width: 0),
+                Expanded(
+                  child: _DesignPage(
+                    title: 'Inputs',
+                    subtitle: 'Cover and fire',
+                    icon: Icons.tune_outlined,
+                    onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(builder: (_) => const InputsScreen())),
+                  ),
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: _DesignPage(
@@ -119,6 +155,10 @@ class HomePremium extends StatelessWidget {
                         MaterialPageRoute<void>(builder: (_) => const PlanScreen())),
                   ),
                 ),
+                const SizedBox(width: 10),
+                // Keeps the second row the same width as the first, so the two
+                // cards in each are the same size.
+                const Expanded(child: SizedBox()),
               ]),
 
               const SizedBox(height: 26),
@@ -237,9 +277,10 @@ class _RulePainter extends CustomPainter {
 }
 
 class _ProjectCard extends StatelessWidget {
-  const _ProjectCard({this.projectName, this.verdict});
+  const _ProjectCard({this.projectName, this.verdict, this.onCreate});
   final String? projectName;
   final String? verdict;
+  final Future<void> Function()? onCreate;
 
   @override
   Widget build(BuildContext context) {
@@ -287,6 +328,27 @@ class _ProjectCard extends StatelessWidget {
             const SizedBox(height: 7),
             const Text('Computed by the app, in the app',
                 style: TextStyle(fontFamily: 'Manrope', fontSize: 9.5, color: Color(0xFF7E93AA))),
+            if (!open && onCreate != null) ...[
+              const SizedBox(height: 10),
+              // No project, no numbers, and nothing to open: this is the way in.
+              GestureDetector(
+                onTap: () => onCreate!(),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                  decoration: BoxDecoration(
+                    color: MColors.blue500.withValues(alpha: 0.16),
+                    borderRadius: BorderRadius.circular(9),
+                    border: Border.all(color: MColors.blue500.withValues(alpha: 0.55)),
+                  ),
+                  child: const Text('Create a project',
+                      style: TextStyle(
+                          fontFamily: 'Manrope',
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white)),
+                ),
+              ),
+            ],
           ]),
         ),
         SizedBox(
