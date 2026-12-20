@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'building_model.dart';
 import 'column_engine.dart';
+import 'column_reference.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/sheet_stored_values.dart';
 import 'design/slab_drawings.dart';
@@ -46,11 +47,19 @@ class _ColumnScreenState extends State<ColumnScreen> {
 
   ColumnGroupResult get _row => design.groups[_selected];
 
-  // His reference rows are NOT matched to these rows by code. His C8 and the
-  // app's C8 are different columns: his numbering runs across his own 5 by 5
-  // site grid, the app's runs across its 4 by 3 grid. Matching them by name
-  // showed his 300 x 300 section beside a 500 x 500 column, so the block is
-  // out until the two numbering schemes are mapped explicitly, cell by cell.
+  /// His printed row for the selected column and group.
+  ///
+  /// The codes do line up: his site numbering and the app's both run i-major
+  /// over the same zero-based grid, so his C8 is the app's C8. What differs
+  /// between the two rows is the design, not the column: his upper group at
+  /// C8 is 300 x 300 where the app keeps 500 x 500, because his sheet shrinks
+  /// the section down the building and the app's engine carries it down.
+  ColumnReferenceRow? get _ref {
+    for (final r in columnReference) {
+      if (r.code == _row.code) return r;
+    }
+    return null;
+  }
 
   double get _worstUtil {
     final g = _row;
@@ -153,6 +162,31 @@ class _ColumnScreenState extends State<ColumnScreen> {
         labels: const {'H': 'Group'},
       ),
       const SizedBox(height: 24),
+      if (_ref != null) ...[
+        SectionLabel('HIS REFERENCE', trailing: 'build374, printed'),
+        const SizedBox(height: 4),
+        SheetValue(label: 'Section', value: '${_n(_ref!.b)} × ${_n(_ref!.h)}'),
+        SheetValue(label: 'Axial utilisation  Pd / P cap', value: _ref!.axialUtil.toStringAsFixed(3)),
+        SheetValue(
+            label: 'Bending utilisation  max of the two axes',
+            value: _ref!.bendingUtil.toStringAsFixed(3)),
+        SheetValue(label: 'Governing (derived)', value: _ref!.governing.toStringAsFixed(3)),
+        SheetValue(label: 'Rebar', value: _ref!.rebar),
+        SheetValue(label: 'As provided', value: _ref!.asProvided.toStringAsFixed(0), unit: 'mm²'),
+        Padding(
+          padding: const EdgeInsets.only(top: 2, bottom: 2),
+          child: Text('Status, as printed: ${_ref!.status}',
+              style: const TextStyle(
+                  fontFamily: 'Manrope', fontSize: 10, height: 1.4, color: Color(0xFFE0A44A))),
+        ),
+        const SizedBox(height: 6),
+        const Text(
+            'His row for the same column and group, as his file prints it. The codes line up because '
+            'both number the grid the same way. Where the two rows differ it is the design that differs: '
+            'his sheet shrinks the section down the building, the app carries the lower size up.',
+            style: TextStyle(fontFamily: 'Manrope', fontSize: 9.5, height: 1.4, color: Color(0xFF5F7590))),
+        const SizedBox(height: 24),
+      ],
       SectionLabel('WHAT IT DECIDED', trailing: 'OWN ENGINE'),
       const SizedBox(height: 4),
       SheetValue(label: 'Axial capacity  P cap', value: g.pCapKN.toStringAsFixed(1), unit: 'kN'),
