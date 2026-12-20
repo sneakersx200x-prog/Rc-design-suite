@@ -51,6 +51,7 @@ class CoverField {
     required this.fireMinimumMm,
     required this.table,
     required this.absoluteMinimumMm,
+    required this.sourceCell,
     this.plasterMm = 0,
     this.plasterType = PlasterType.none,
   });
@@ -68,6 +69,10 @@ class CoverField {
   final double fireMinimumMm;
   final String table;
   final double absoluteMinimumMm;
+
+  /// The workbook cell this default came from, printed on the card so the
+  /// binding is visible rather than claimed.
+  final String sourceCell;
 
   bool get fireApplies => fireMinimumMm > 0;
 
@@ -127,6 +132,7 @@ class CoverInputs {
   List<CoverField> get fields => [
         CoverField(
           key: 'slab',
+          sourceCell: 'Inputs!C32',
           label: 'Slab cover',
           mm: slabMm,
           plasterMm: slabPlasterMm,
@@ -137,6 +143,7 @@ class CoverInputs {
         ),
         CoverField(
           key: 'beam',
+          sourceCell: 'Inputs!C33',
           label: 'Beam cover',
           mm: beamMm,
           plasterMm: beamPlasterMm,
@@ -147,6 +154,7 @@ class CoverInputs {
         ),
         CoverField(
           key: 'column',
+          sourceCell: 'Inputs!C34',
           label: 'Column cover',
           mm: columnMm,
           plasterMm: columnPlasterMm,
@@ -157,6 +165,7 @@ class CoverInputs {
         ),
         CoverField(
           key: 'footing',
+          sourceCell: 'Inputs!C35',
           label: 'Footing cover',
           mm: footingMm,
           plasterMm: footingPlasterMm,

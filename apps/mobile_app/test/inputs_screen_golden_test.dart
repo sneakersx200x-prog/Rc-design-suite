@@ -26,7 +26,20 @@ Future<void> _loadFonts() async {
 void main() {
   setUpAll(_loadFonts);
 
-  testWidgets('the four cover fields, his numbers, and the code beside each', (tester) async {
+  testWidgets('the defaults, untouched: his four numbers and no plaster', (tester) async {
+    tester.view.physicalSize = const Size(1080, 5400);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: buildMonshaTheme(Brightness.dark),
+      home: const InputsScreen(),
+    ));
+    await tester.pumpAndSettle();
+    await expectLater(find.byType(InputsScreen), matchesGoldenFile('goldens/inputs_covers_defaults.png'));
+  });
+
+  testWidgets('the two routes: one passing plain, one only through plaster', (tester) async {
     tester.view.physicalSize = const Size(1080, 5400);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);

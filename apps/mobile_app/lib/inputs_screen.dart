@@ -138,7 +138,13 @@ class _CoverCard extends StatelessWidget {
     return MonshaCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Expanded(child: Text(field.label, style: Type.body(p))),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(field.label, style: Type.body(p)),
+              Text('his entry, ${field.sourceCell}',
+                  style: Type.caption(p).copyWith(fontSize: 9.5)),
+            ]),
+          ),
           _NumberField(
             value: field.mm,
             onChanged: onCover,
