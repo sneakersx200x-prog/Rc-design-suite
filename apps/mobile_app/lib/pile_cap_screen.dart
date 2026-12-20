@@ -47,6 +47,29 @@ class _PileCapScreenState extends State<PileCapScreen> {
     }
   }
 
+  /// The status in one language, naming the check that is missing rather than
+  /// counting checks.
+  String _overallAr() {
+    // One language per line: the check names are bilingual, so the status line
+    // takes the Arabic half only.
+    String ar(CapCheck c) => c.name.split('|').first.trim();
+    if (r.overLimit > 0) {
+      final over = r.checks
+          .where((c) => c.verdict == CapVerdict.overLimit)
+          .map(ar)
+          .join('، ');
+      return 'تجاوز الحد في: $over';
+    }
+    if (r.notComputed > 0) {
+      final open = r.checks
+          .where((c) => c.verdict == CapVerdict.notComputed)
+          .map(ar)
+          .join('، ');
+      return 'مراجعة: لم يُحسب $open';
+    }
+    return 'مطابق: كل الفحوص محسوبة وداخل الحد';
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -87,7 +110,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
               style: TextStyle(
                   color: cReview, fontSize: 12, fontWeight: FontWeight.bold)),
           const SizedBox(height: 6),
-          Text(r.overall, style: const TextStyle(color: cReview, fontSize: 12)),
+          Text(_overallAr(), style: const TextStyle(color: cReview, fontSize: 12)),
           const SizedBox(height: 6),
           // The crack check is why the steel is what it is. Said in one line,
           // with the margin, so the green tick cannot read as comfortable.
@@ -95,11 +118,11 @@ class _PileCapScreenState extends State<PileCapScreen> {
           // superscript unit from its number and it reads as the wrong unit.
           // The numbers live in their own rows below, with Latin units.
           const Text(
-            'الشرخ يحكم على التسليح: المطلوب للشرخ أكبر من المطلوب للانحناء.',
+            'الشرخ هو الذي يحدد التسليح هنا: المطلوب للشرخ أكبر من المطلوب للانحناء.',
             style: TextStyle(color: cGold, fontSize: 12, height: 1.6),
           ),
           const Text(
-            'الهامش نصف في المئة من الحد، وسيخ واحد أقل يُفشل الفحص.',
+            'الهامش ضيق جدًا: سيخ واحد أقل يخرجه عن الحد.',
             style: TextStyle(color: cGold, fontSize: 12, height: 1.6),
           ),
         ],
@@ -120,13 +143,22 @@ class _PileCapScreenState extends State<PileCapScreen> {
         children: [
           Text(
             'المسقط: ${input.b.toStringAsFixed(0)} × ${input.l.toStringAsFixed(0)} مم، '
-            '${r.pileLoads.length} خوازيق φ${input.pileDia.toStringAsFixed(0)}',
+            '${r.pileLoads.length} خوازيق بقطر ${input.pileDia.toStringAsFixed(0)} مم',
             style: const TextStyle(color: kCoverFace, fontSize: 11),
           ),
           const SizedBox(height: 8),
           AspectRatio(
             aspectRatio: 1,
             child: CustomPaint(painter: CapPlanPainter(input: input, result: r)),
+          ),
+          const SizedBox(height: 6),
+          // A drawing an engineer cannot read at a glance is one he will not
+          // trust, so both gold marks are named.
+          Text(
+            'المربع الذهبي: العمود، على ${input.colX.toStringAsFixed(0)} مم من حرف الكاب — '
+            'وليس على مركز مجموعة الخوازيق ${r.centroidX.toStringAsFixed(0)} مم، وهذا ما '
+            'تنص عليه مدخلات الشيت. الخط الذهبي: الوجه الحاكم للانحناء.',
+            style: const TextStyle(color: kCoverFace, fontSize: 10, height: 1.6),
           ),
         ],
       ),
