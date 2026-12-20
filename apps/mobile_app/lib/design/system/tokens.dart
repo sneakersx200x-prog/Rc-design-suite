@@ -1,0 +1,270 @@
+import 'package:material_ui/material_ui.dart';
+
+// Monsha's design system: the single source of colour, type, spacing, radius
+// and elevation for every screen.
+//
+// The palette is the one from the brief, light and dark, with the status
+// colours kept muted on purpose: amber is REVIEW, red is FAIL, and green is
+// only ever used where a check itself says pass. The engineering screens keep
+// their own drawing colours, because a section drawing is not a card.
+//
+// The existing MColors file stays as it is while the screens are moved over one
+// at a time. Nothing here changes a number on a card: this layer decides how a
+// value is drawn, never what it is.
+
+@immutable
+class Palette {
+  const Palette({
+    required this.background,
+    required this.surface,
+    required this.surfaceAlt,
+    required this.textPrimary,
+    required this.textSecondary,
+    required this.brand,
+    required this.accent,
+    required this.border,
+    required this.success,
+    required this.warning,
+    required this.error,
+    required this.info,
+    required this.brightness,
+  });
+
+  final Color background, surface, surfaceAlt, textPrimary, textSecondary;
+  final Color brand, accent, border;
+  final Color success, warning, error, info;
+  final Brightness brightness;
+
+  static const light = Palette(
+    background: Color(0xFFF4F6F9),
+    surface: Color(0xFFFFFFFF),
+    surfaceAlt: Color(0xFFEDF1F5),
+    textPrimary: Color(0xFF172436),
+    textSecondary: Color(0xFF66758A),
+    brand: Color(0xFF2457A6),
+    accent: Color(0xFF19A7A0),
+    border: Color(0xFFE2E8F0),
+    success: Color(0xFF2E7D5B),
+    warning: Color(0xFFB26A00),
+    error: Color(0xFFB3261E),
+    info: Color(0xFF2457A6),
+    brightness: Brightness.light,
+  );
+
+  static const dark = Palette(
+    background: Color(0xFF111827),
+    surface: Color(0xFF1B2636),
+    surfaceAlt: Color(0xFF243246),
+    textPrimary: Color(0xFFF1F5F9),
+    textSecondary: Color(0xFFA6B3C4),
+    brand: Color(0xFF6D9FEA),
+    accent: Color(0xFF40C5B5),
+    border: Color(0xFF344256),
+    success: Color(0xFF4CAF87),
+    warning: Color(0xFFE0A44A),
+    error: Color(0xFFE5645B),
+    info: Color(0xFF6D9FEA),
+    brightness: Brightness.dark,
+  );
+
+  static Palette of(Brightness b) => b == Brightness.dark ? dark : light;
+}
+
+/// Spacing, in logical pixels. One scale for the whole app, so two screens
+/// cannot disagree about what "a gap" is.
+class Space {
+  const Space._();
+  static const double xs = 4;
+  static const double sm = 8;
+  static const double md = 12;
+  static const double lg = 16;
+  static const double xl = 24;
+  static const double xxl = 32;
+  static const double xxxl = 48;
+}
+
+class Radii {
+  const Radii._();
+  static const double control = 8;
+  static const double card = 14;
+  static const double sheet = 20;
+  static const double pill = 999;
+}
+
+/// Elevation is a border and a single soft shadow, never a stack of them.
+class Elevation {
+  const Elevation._();
+  static List<BoxShadow> card(Palette p) => p.brightness == Brightness.dark
+      ? const []
+      : const [
+          BoxShadow(color: Color(0x0F172436), blurRadius: 12, offset: Offset(0, 2)),
+        ];
+}
+
+/// Type. Two families: one for reading, one for numbers.
+///
+/// Engineering values are read in columns and compared digit by digit, so every
+/// numeric style carries tabular figures: a 1 and a 7 must occupy the same
+/// width or a column of values stops lining up.
+class Type {
+  const Type._();
+
+  static const String ui = 'Manrope';
+  static const String numeric = 'Manrope';
+
+  static const List<FontFeature> tabular = [FontFeature.tabularFigures()];
+
+  static TextStyle display(Palette p) => TextStyle(
+      fontFamily: ui,
+      fontSize: 30,
+      height: 1.15,
+      fontWeight: FontWeight.w700,
+      letterSpacing: -0.4,
+      color: p.textPrimary);
+
+  static TextStyle title(Palette p) => TextStyle(
+      fontFamily: ui, fontSize: 18, height: 1.25, fontWeight: FontWeight.w700, color: p.textPrimary);
+
+  static TextStyle body(Palette p) => TextStyle(
+      fontFamily: ui, fontSize: 13, height: 1.45, fontWeight: FontWeight.w500, color: p.textPrimary);
+
+  static TextStyle caption(Palette p) => TextStyle(
+      fontFamily: ui, fontSize: 11, height: 1.4, fontWeight: FontWeight.w500, color: p.textSecondary);
+
+  static TextStyle label(Palette p) => TextStyle(
+      fontFamily: ui,
+      fontSize: 10,
+      height: 1.2,
+      fontWeight: FontWeight.w700,
+      letterSpacing: 1.6,
+      color: p.textSecondary);
+
+  /// A value on a card: the number a designer reads first.
+  static TextStyle value(Palette p) => TextStyle(
+      fontFamily: numeric,
+      fontSize: 15,
+      height: 1.2,
+      fontWeight: FontWeight.w700,
+      fontFeatures: tabular,
+      color: p.textPrimary);
+
+  /// A value that decides something: bigger, still tabular.
+  static TextStyle valueLarge(Palette p) => TextStyle(
+      fontFamily: numeric,
+      fontSize: 26,
+      height: 1.1,
+      fontWeight: FontWeight.w700,
+      fontFeatures: tabular,
+      color: p.textPrimary);
+
+  /// A unit or a code reference beside a value: small, secondary, tabular so it
+  /// does not shift the number it belongs to.
+  static TextStyle unit(Palette p) => TextStyle(
+      fontFamily: numeric,
+      fontSize: 11,
+      height: 1.2,
+      fontWeight: FontWeight.w600,
+      fontFeatures: tabular,
+      color: p.textSecondary);
+}
+
+/// The theme itself. One call per brightness, used by MaterialApp and by any
+/// widget that needs the tokens without an inherited lookup.
+ThemeData buildMonshaTheme(Brightness brightness) {
+  final p = Palette.of(brightness);
+  final scheme = ColorScheme(
+    brightness: brightness,
+    primary: p.brand,
+    onPrimary: brightness == Brightness.dark ? p.background : Colors.white,
+    secondary: p.accent,
+    onSecondary: brightness == Brightness.dark ? p.background : Colors.white,
+    error: p.error,
+    onError: Colors.white,
+    surface: p.surface,
+    onSurface: p.textPrimary,
+  );
+  return ThemeData(
+    useMaterial3: true,
+    brightness: brightness,
+    colorScheme: scheme,
+    scaffoldBackgroundColor: p.background,
+    canvasColor: p.surface,
+    dividerColor: p.border,
+    fontFamily: Type.ui,
+    textTheme: TextTheme(
+      displaySmall: Type.display(p),
+      titleMedium: Type.title(p),
+      bodyMedium: Type.body(p),
+      bodySmall: Type.caption(p),
+      labelSmall: Type.label(p),
+    ),
+    appBarTheme: AppBarTheme(
+      backgroundColor: p.surface,
+      foregroundColor: p.textPrimary,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      surfaceTintColor: Colors.transparent,
+      titleTextStyle: Type.title(p),
+    ),
+    cardTheme: CardThemeData(
+      color: p.surface,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Radii.card),
+        side: BorderSide(color: p.border),
+      ),
+    ),
+    dividerTheme: DividerThemeData(color: p.border, thickness: 1, space: 1),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: p.surfaceAlt,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(Radii.control),
+        borderSide: BorderSide(color: p.border),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(Radii.control),
+        borderSide: BorderSide(color: p.border),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(Radii.control),
+        borderSide: BorderSide(color: p.brand, width: 1.5),
+      ),
+      labelStyle: Type.caption(p),
+      hintStyle: Type.caption(p),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        backgroundColor: p.brand,
+        foregroundColor: brightness == Brightness.dark ? p.background : Colors.white,
+        textStyle: Type.body(p).copyWith(fontWeight: FontWeight.w700),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.control)),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: p.textPrimary,
+        side: BorderSide(color: p.border),
+        textStyle: Type.body(p).copyWith(fontWeight: FontWeight.w600),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.control)),
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(foregroundColor: p.brand, textStyle: Type.body(p)),
+    ),
+    tabBarTheme: TabBarThemeData(
+      labelColor: p.textPrimary,
+      unselectedLabelColor: p.textSecondary,
+      indicatorColor: p.brand,
+      labelStyle: Type.label(p).copyWith(color: p.textPrimary),
+      unselectedLabelStyle: Type.label(p),
+    ),
+    snackBarTheme: SnackBarThemeData(
+      backgroundColor: p.surfaceAlt,
+      contentTextStyle: Type.body(p),
+      behavior: SnackBarBehavior.floating,
+    ),
+  );
+}
