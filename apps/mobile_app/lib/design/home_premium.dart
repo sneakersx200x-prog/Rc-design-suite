@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import '../beam_screen.dart';
 import '../eval/workbook_source.dart';
 import '../settings_screen.dart';
+import '../slabs_screen.dart';
 import '../column_screen.dart';
 import '../footing_screen.dart';
 import '../pile_cap_screen.dart';
@@ -109,6 +110,19 @@ class HomePremium extends StatelessWidget {
                         MaterialPageRoute<void>(builder: (_) => const PlanScreen())),
                   ),
                 ),
+              ]),
+              const SizedBox(height: 12),
+              Row(children: [
+                Expanded(
+                  child: _DesignPage(
+                    title: 'Slabs',
+                    subtitle: 'Panel by panel',
+                    icon: Icons.dashboard_customize_outlined,
+                    onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(builder: (_) => const SlabsScreen())),
+                  ),
+                ),
+                const Spacer(),
               ]),
               const SizedBox(height: 26),
               Row(children: const [

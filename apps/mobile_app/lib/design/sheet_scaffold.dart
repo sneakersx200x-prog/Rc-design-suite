@@ -201,11 +201,16 @@ class SectionLabel extends StatelessWidget {
       Expanded(child: Container(height: 1, color: Colors.white.withValues(alpha: 0.10))),
       if (trailing != null) ...[
         const SizedBox(width: 10),
-        Text(trailing!,
-            style: MTypeSheet.meta.copyWith(
-                fontFamily: 'Manrope',
-                letterSpacing: 1.1,
-                color: ours ? MColors.blue500 : const Color(0xFF5F7590))),
+        Flexible(
+          child: Text(trailing!,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.right,
+              style: MTypeSheet.meta.copyWith(
+                  fontFamily: 'Manrope',
+                  letterSpacing: 1.1,
+                  color: ours ? MColors.blue500 : const Color(0xFF5F7590))),
+        ),
       ],
     ]);
   }

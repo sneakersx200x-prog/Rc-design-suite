@@ -1,0 +1,213 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'building_model.dart';
+import 'design/sheet_scaffold.dart';
+import 'design/tokens.dart';
+import 'loads_engine.dart';
+import 'slab_engine.dart';
+
+// Slabs, one panel at a time, from the model's own bays.
+//
+// A panel is designed as a one-way solid slab when its long span is at least
+// twice its short span, which is his workbook's own rule and the limit of the
+// engine that came from it. A panel outside that rule is not designed here and
+// the row says which type it would need, rather than showing a number the
+// engine cannot stand behind.
+class SlabsScreen extends StatefulWidget {
+  const SlabsScreen({super.key});
+
+  @override
+  State<SlabsScreen> createState() => _SlabsScreenState();
+}
+
+class _SlabsScreenState extends State<SlabsScreen> {
+  final _thickness = TextEditingController(text: '140');
+  int? _open;
+
+  double get _wu => computeLoads(referenceLoadsInputs()).ultimate;
+
+  BuildingModel get _model => BuildingModel(
+        designLoadKnm2: _wu,
+        floors: 5,
+        storeyHeightM: 3.1,
+      );
+
+  @override
+  void dispose() {
+    _thickness.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final m = _model;
+    final panels = m.panels;
+    final t = double.tryParse(_thickness.text.trim()) ?? 0;
+    return SheetScaffold(
+      title: 'Slabs',
+      subtitle: 'PANEL BY PANEL',
+      stateWord: '${panels.length} PANELS',
+      stateColor: MColors.blue500,
+      tabs: const ['PANELS'],
+      tabIndex: 0,
+      onTab: (_) {},
+      children: [
+        SectionLabel('THE SLAB', trailing: 'one thickness for the floor'),
+        const SizedBox(height: 8),
+        Row(children: [
+          SizedBox(
+              width: 76,
+              child: Text('Thickness', style: MTypeSheet.item.copyWith(fontFamily: 'Manrope', fontSize: 11))),
+          SizedBox(
+            width: 74,
+            child: TextField(
+              controller: _thickness,
+              onChanged: (_) => setState(() {}),
+              textAlign: TextAlign.center,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontSize: 14),
+              decoration: InputDecoration(
+                isDense: true,
+                contentPadding: const EdgeInsets.symmetric(vertical: 8),
+                filled: true,
+                fillColor: Colors.white.withValues(alpha: 0.05),
+                border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.12))),
+              ),
+            ),
+          ),
+          Text(' mm', style: MTypeSheet.unit.copyWith(fontFamily: 'Manrope')),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Text('load ${_wu.toStringAsFixed(2)} kN/m2, from the Loads screen',
+                style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope')),
+          ),
+        ]),
+        const SizedBox(height: 16),
+        if (panels.every((p) {
+          final lx = p.x1 - p.x0, ly = p.y1 - p.y0;
+          final long = lx > ly ? lx : ly, short = lx > ly ? ly : lx;
+          return short > 0 && long / short < 2;
+        }))
+          Container(
+            margin: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: MColors.review.withValues(alpha: 0.10),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: MColors.review.withValues(alpha: 0.45)),
+            ),
+            child: Text(
+              'All ${panels.length} panels are two-way: every bay is 5.0 by 6.0 m, so L/S is 1.20. The '
+              'engine transcribed from his sheet is one-way solid, so none of these is designed here and '
+              'none is given a number. The two-way branch is the next piece of this screen.',
+              style: const TextStyle(fontFamily: 'Manrope', fontSize: 11, height: 1.45, color: Color(0xFFE8EFF8)),
+            ),
+          ),
+        SectionLabel('PANELS', trailing: 'tap one for its checks'),
+        const SizedBox(height: 4),
+        for (var i = 0; i < panels.length; i++) _panelRow(panels[i], i, t),
+        const SizedBox(height: 16),
+        Text(
+          'A panel is designed as a one-way solid slab when its long span is at least twice its short '
+          'span: that is his workbook\'s own rule and the limit of the engine transcribed from it. A '
+          'two-way, ribbed or flat slab panel is named as that type and left undesigned here, with the '
+          'reason, rather than given a number from an engine that does not cover it yet.',
+          style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope', height: 1.5),
+        ),
+      ],
+    );
+  }
+
+  Widget _panelRow(PanelNode p, int index, double thickness) {
+    final lx = p.x1 - p.x0, ly = p.y1 - p.y0;
+    final long = lx > ly ? lx : ly;
+    final short = lx > ly ? ly : lx;
+    final ratio = short <= 0 ? 0.0 : long / short;
+    final r = designOneWayPanel(
+      spanM: short,
+      otherSpanM: long,
+      wu: _wu,
+      fcu: 30,
+      fy: 400,
+      thickness: thickness,
+      cover: 25,
+      barDiameter: 12,
+      continuity: 1,
+    );
+    final type = ratio >= 2 ? 'one-way solid' : 'two-way';
+    final open = _open == index;
+    return InkWell(
+      onTap: () => setState(() => _open = open ? null : index),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+            SizedBox(
+                width: 44,
+                child: Text(p.id, style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontSize: 13))),
+            Expanded(
+              child: Text('${lx.toStringAsFixed(1)} × ${ly.toStringAsFixed(1)} m  ·  $type',
+                  style: MTypeSheet.item.copyWith(fontFamily: 'Manrope', fontSize: 11)),
+            ),
+            Text(p.areaM2.toStringAsFixed(1),
+                style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontSize: 14)),
+            SizedBox(
+                width: 34,
+                child: Text(' m²', style: MTypeSheet.unit.copyWith(fontFamily: 'Manrope'))),
+          ]),
+          const SizedBox(height: 3),
+          Text(
+            r.applicable
+                ? 'L/S ${ratio.toStringAsFixed(2)}  ·  d ${(thickness - 25 - 6).toStringAsFixed(0)} mm  ·  '
+                    'M+ ${r.mPos.toStringAsFixed(1)} kN.m  ·  As ${r.asPos.toStringAsFixed(0)} mm²/m  ·  '
+                    'shear ${r.q.toStringAsFixed(2)} vs ${r.qcu.toStringAsFixed(2)} MPa '
+                    '${r.shearOk ? 'OK' : 'REVIEW'}'
+                : 'L/S ${ratio.toStringAsFixed(2)}  ·  not designed: this panel is $type and the engine '
+                    'transcribed from his sheet covers one-way solid only',
+            style: MTypeSheet.meta.copyWith(
+                fontFamily: 'Manrope',
+                color: r.applicable ? const Color(0xFF7E93AA) : MColors.review),
+          ),
+          if (open) ...[
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.04),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                _kv('Span, short', '${short.toStringAsFixed(2)} m'),
+                _kv('Span, long', '${long.toStringAsFixed(2)} m'),
+                _kv('Thickness', '${thickness.toStringAsFixed(0)} mm'),
+                if (r.applicable) ...[
+                  _kv('Design moment, sagging', '${r.mPos.toStringAsFixed(2)} kN.m per metre'),
+                  _kv('Design moment, hogging', '${r.mNeg.toStringAsFixed(2)} kN.m per metre'),
+                  _kv('Steel, sagging', '${r.asPos.toStringAsFixed(0)} mm²/m'),
+                  _kv('Steel, hogging', '${r.asNeg.toStringAsFixed(0)} mm²/m'),
+                  _kv('Mu,lim', '${r.muLim.toStringAsFixed(1)} kN.m'),
+                  _kv('Shear', '${r.q.toStringAsFixed(2)} against ${r.qcu.toStringAsFixed(2)} MPa'),
+                ],
+                _kv('Type', type),
+              ]),
+            ),
+          ],
+        ]),
+      ),
+    );
+  }
+
+  Widget _kv(String k, String v) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        child: Row(children: [
+          SizedBox(
+              width: 150,
+              child: Text(k, style: const TextStyle(fontFamily: 'Manrope', fontSize: 11, color: Color(0xFF7E93AA)))),
+          Expanded(
+              child: Text(v,
+                  style: const TextStyle(fontFamily: 'Manrope', fontSize: 11, color: Color(0xFFE8EFF8)))),
+        ]),
+      );
+}

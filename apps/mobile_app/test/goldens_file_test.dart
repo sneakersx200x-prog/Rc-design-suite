@@ -27,6 +27,7 @@ import 'package:monsha/eval/workbook_source.dart';
 import 'package:monsha/footing_screen.dart';
 import 'package:monsha/loads_screen.dart';
 import 'package:monsha/plan_screen.dart';
+import 'package:monsha/slabs_screen.dart';
 import 'package:monsha/pile_cap_screen.dart';
 import 'package:monsha/slab_screen.dart';
 
@@ -197,6 +198,16 @@ void main() {
     await tester.pump(const Duration(milliseconds: 60));
     await expectLater(find.byType(BeamDiagramCard),
         matchesGoldenFile('goldens/beam_diagrams.png'));
+  });
+
+  testWidgets('slabs, panel by panel from the model', (tester) async {
+    tester.view.physicalSize = const Size(1080, 3000);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const MaterialApp(home: SlabsScreen()));
+    await tester.pumpAndSettle();
+    await expectLater(find.byType(SlabsScreen),
+        matchesGoldenFile('goldens/slabs.png'));
   });
 
   testWidgets('two floors from an angle, to prove the occlusion', (tester) async {
