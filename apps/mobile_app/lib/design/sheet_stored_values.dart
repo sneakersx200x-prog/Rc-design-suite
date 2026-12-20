@@ -31,6 +31,8 @@ class SheetStoredValues extends StatefulWidget {
     this.name,
     this.title = 'FROM YOUR FILE',
     this.labels = const {},
+    this.labelCells = const {},
+    this.unitCells = const {},
   });
 
   /// The sheet in his workbook, exactly as it is named there.
@@ -55,6 +57,13 @@ class SheetStoredValues extends StatefulWidget {
   final Map<String, String> labels;
 
   final String title;
+
+  /// The cell in his sheet that names a value, for a sheet whose labels sit
+  /// beside the numbers. His own words are used, never an invented label.
+  final Map<String, String> labelCells;
+
+  /// The cell that carries a value's unit.
+  final Map<String, String> unitCells;
 
   @override
   State<SheetStoredValues> createState() => _SheetStoredValuesState();
@@ -87,6 +96,8 @@ class _SheetStoredValuesState extends State<SheetStoredValues> {
   // Cells whose own formula produces a different value from the one stored,
   // and what it produces. The stored value stays the value on the screen.
   Map<String, String> _calculated = const {};
+  Map<String, String> _labels = const {};
+  Map<String, String> _units = const {};
   String? _error;
   int _foundRow = 0;
 
@@ -165,9 +176,30 @@ class _SheetStoredValuesState extends State<SheetStoredValues> {
           }
         }
       }
+      // A label or a unit his sheet keeps in another cell is read the same way
+      // a value is: from the file, never invented here.
+      String textOf(String ref) {
+        final v = sheetCells[ref]?.cached;
+        if (v == null) return '';
+        return v.k == VK.str ? (v.s ?? '') : (v.k == VK.num ? _asText(v) : '');
+      }
+
+      final labels = <String, String>{};
+      for (final e in widget.labelCells.entries) {
+        final t = textOf(e.value);
+        if (t.isNotEmpty) labels[e.key] = latinOnly(t);
+      }
+      final units = <String, String>{};
+      for (final e in widget.unitCells.entries) {
+        final t = textOf(e.value);
+        if (t.isNotEmpty) units[e.key] = latinOnly(t);
+      }
+
       if (!mounted) return;
       setState(() {
         _values = out;
+        _labels = labels;
+        _units = units;
         _calculated = calculated;
         _foundRow = row;
       });
@@ -208,7 +240,7 @@ class _SheetStoredValuesState extends State<SheetStoredValues> {
               ? Padding(
                   padding: const EdgeInsets.only(bottom: 10),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(widget.labels[e.key] ?? widget.labels[e.key.replaceAll(RegExp(r'[0-9]'), '')] ?? e.key,
+                    Text(widget.labels[e.key] ?? _labels[e.key] ?? widget.labels[e.key.replaceAll(RegExp(r'[0-9]'), '')] ?? e.key,
                         style: const TextStyle(
                             fontFamily: 'Manrope',
                             fontSize: 10,
@@ -234,9 +266,9 @@ class _SheetStoredValuesState extends State<SheetStoredValues> {
                 )
               : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   SheetValue(
-                    label: widget.labels[e.key] ?? widget.labels[e.key.replaceAll(RegExp(r'[0-9]'), '')] ?? e.key,
+                    label: widget.labels[e.key] ?? _labels[e.key] ?? widget.labels[e.key.replaceAll(RegExp(r'[0-9]'), '')] ?? e.key,
                     value: e.value.isEmpty ? 'not stored' : e.value,
-                    unit: '',
+                    unit: _units[e.key] ?? '',
                     source: e.key,
                     valueColor: e.value.isEmpty ? const Color(0xFF7E93AA) : null,
                   ),

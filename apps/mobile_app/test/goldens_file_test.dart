@@ -17,6 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:monsha/beam_screen.dart';
 import 'package:monsha/column_screen.dart';
+import 'package:monsha/combined_footing_screen.dart';
 import 'package:monsha/design/home_premium.dart';
 import 'package:monsha/eval/workbook_service.dart';
 import 'package:monsha/eval/workbook_source.dart';
@@ -171,6 +172,20 @@ void main() {
         matchesGoldenFile('goldens/column_file_detail.png'));
   });
 
+
+  testWidgets('combined footing read from his workbook file', (tester) async {
+    tester.view.physicalSize = const Size(1080, 4200);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    final source = await tester.runAsync(() => WorkbookFiles.open('/downloads/build334-de7afeb5.xlsx'));
+    expect(source, isNotNull);
+    await tester.pumpWidget(const MaterialApp(home: CombinedFootingScreen()));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+    await tester.pump(const Duration(milliseconds: 80));
+    await expectLater(find.byType(CombinedFootingScreen),
+        matchesGoldenFile('goldens/combined_footing_file.png'));
+  });
 
   testWidgets('footing detail read from his workbook file', (tester) async {
     tester.view.physicalSize = const Size(1080, 3200);
