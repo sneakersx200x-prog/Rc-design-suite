@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'l10n.dart';
 
 import 'building_model.dart';
 import 'design/sheet_scaffold.dart';
@@ -143,7 +144,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
                 width: 44,
                 child: Text(p.id, style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 13))),
             Expanded(
-              child: Text('${lx.toStringAsFixed(1)} × ${ly.toStringAsFixed(1)} m  ·  $type',
+              child: Text('${sizePair(lx.toStringAsFixed(1), ly.toStringAsFixed(1))} m  ·  $type',
                   style: MTypeSheet.item.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11)),
             ),
             Text(p.areaM2.toStringAsFixed(1),

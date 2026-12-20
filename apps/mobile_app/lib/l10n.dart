@@ -381,6 +381,11 @@ String _lrmNumbers(String s) => s.replaceAllMapped(
       (m) => m.group(0)!.split('-').map((p) => '\u200E$p').join('\u200E-\u200E'),
     );
 
+/// A size pair, width × depth, as one left-to-right run: inside an Arabic
+/// sentence bidi would otherwise reverse the two numbers against each other and
+/// print 450 × 250 for a 250 × 450 section.
+String sizePair(Object w, Object h) => isArabic ? '\u2066$w × $h\u2069' : '$w × $h';
+
 /// A number, unit or code symbol: kept as it is and isolated so a right-to-left
 /// line cannot reorder it.
 String sym(String s) => '\u2068$s\u2069';

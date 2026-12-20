@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'l10n.dart';
 
 import 'design/footing_drawings.dart';
 import 'design/sheet_scaffold.dart';
@@ -92,7 +93,7 @@ class _FootingScreenState extends State<FootingScreen> {
           ),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('${f.sizeBM.toStringAsFixed(2)} × ${f.sizeLM.toStringAsFixed(2)} m   ·   t ${f.thicknessMm.toStringAsFixed(0)} mm',
+              Text('${sizePair(f.sizeBM.toStringAsFixed(2), f.sizeLM.toStringAsFixed(2))} m   ·   t ${f.thicknessMm.toStringAsFixed(0)} mm',
                   style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 10.5, color: Sheet.p.inkSoft)),
               const SizedBox(height: 2),
               Text('Pu ${f.puKN.toStringAsFixed(0)} kN   ·   q ${f.maxPressure.toStringAsFixed(0)} / ${f.netAllowable.toStringAsFixed(0)} kPa',
@@ -139,7 +140,7 @@ class _FootingScreenState extends State<FootingScreen> {
       const SizedBox(height: 6),
       SheetValue(label: 'Axial  Pu', value: f.puKN.toStringAsFixed(1), unit: 'kN'),
       SheetValue(label: 'Service load', value: f.serviceKN.toStringAsFixed(1), unit: 'kN'),
-      SheetValue(label: 'Size  B × L', value: '${f.sizeBM.toStringAsFixed(2)} × ${f.sizeLM.toStringAsFixed(2)}', unit: 'm'),
+      SheetValue(label: 'Size  B × L', value: sizePair(f.sizeBM.toStringAsFixed(2), f.sizeLM.toStringAsFixed(2)), unit: 'm'),
       SheetValue(label: 'Max gross pressure, service', value: f.maxGrossPressure.toStringAsFixed(1), unit: 'kPa'),
       SheetValue(label: 'Min gross pressure, service', value: f.minGrossPressure.toStringAsFixed(1), unit: 'kPa'),
       SheetValue(label: 'Allowable gross', value: design.config.qAllow.toStringAsFixed(1), unit: 'kPa'),

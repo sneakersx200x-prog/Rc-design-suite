@@ -201,7 +201,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
       if (_ref != null) ...[
         SectionLabel(tr('HIS REFERENCE'), trailing: tr('build374, printed')),
         const SizedBox(height: 4),
-        SheetValue(label: tr('Section'), value: '${_n(_ref!.b)} × ${_n(_ref!.h)}'),
+        SheetValue(label: tr('Section'), value: sizePair(_n(_ref!.b), _n(_ref!.h))),
         SheetValue(label: tr('Axial utilisation  Pd / P cap'), value: _ref!.axialUtil.toStringAsFixed(3)),
         SheetValue(
             label: tr('Bending utilisation  max of the two axes'),

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'l10n.dart';
 
 import 'design/pile_cap_drawing.dart';
 import 'design/sheet_scaffold.dart';
@@ -162,10 +163,10 @@ class _PileCapScreenState extends State<PileCapScreen> {
       const SizedBox(height: 16),
       const SectionLabel('SIZE', trailing: "the sheet's sample cap"),
       const SizedBox(height: 6),
-      SheetFixed(label: 'Plan', value: '${_fmt(input.b)} × ${_fmt(input.l)} mm'),
+      SheetFixed(label: 'Plan', value: '${sizePair(_fmt(input.b), _fmt(input.l))} mm'),
       SheetFixed(label: 'Thickness', value: '${_fmt(input.t)} mm'),
       SheetFixed(label: 'Piles', value: '${input.pileCount} × phi ${_fmt(input.pileDia)}'),
-      SheetFixed(label: 'Column', value: '${_fmt(input.colB)} × ${_fmt(input.colH)} mm'),
+      SheetFixed(label: 'Column', value: '${sizePair(_fmt(input.colB), _fmt(input.colH))} mm'),
     ];
   }
 

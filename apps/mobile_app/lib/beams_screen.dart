@@ -164,7 +164,7 @@ class _LineRow extends StatelessWidget {
             Text(line.name, style: Type.body(p).copyWith(fontWeight: FontWeight.w700)),
             const SizedBox(width: Space.sm),
             Expanded(child: Text(_axisLabel(line), style: Type.caption(p))),
-            Text('${d.widthMm.toStringAsFixed(0)} × ${d.depthMm.toStringAsFixed(0)}',
+            Text(sizePair(d.widthMm.toStringAsFixed(0), d.depthMm.toStringAsFixed(0)),
                 style: Type.value(p).copyWith(fontSize: 14)),
           ]),
           const SizedBox(height: 2),

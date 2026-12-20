@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'l10n.dart';
 
 import 'beam_line_screen.dart';
 import 'building_model.dart';
@@ -116,7 +117,7 @@ class _PlanScreenState extends State<PlanScreen> {
       for (final p in panels.take(6))
         _ElementRow(
           id: p.id,
-          title: '${(p.x1 - p.x0).toStringAsFixed(1)} × ${(p.y1 - p.y0).toStringAsFixed(1)} m',
+          title: '${sizePair((p.x1 - p.x0).toStringAsFixed(1), (p.y1 - p.y0).toStringAsFixed(1))} m',
           detail: '${p.areaM2.toStringAsFixed(2)} m²  ·  ${p.loadKN.toStringAsFixed(1)} kN on the panel',
           value: p.loadKN.toStringAsFixed(1),
           unit: 'kN',
@@ -287,7 +288,7 @@ class _PlanScreenState extends State<PlanScreen> {
           child: CustomPaint(painter: _PlanPainter(m), child: const SizedBox.expand()),
         ),
         const SizedBox(height: 10),
-        Text('${m.widthM.toStringAsFixed(1)} × ${m.depthM.toStringAsFixed(1)} m  ·  ${m.planAreaM2.toStringAsFixed(1)} m² plan  ·  '
+        Text('${sizePair(m.widthM.toStringAsFixed(1), m.depthM.toStringAsFixed(1))} m  ·  ${m.planAreaM2.toStringAsFixed(1)} m² plan  ·  '
             '${m.floors} floors at ${m.storeyHeightM.toStringAsFixed(1)} m = ${m.heightM.toStringAsFixed(1)} m  ·  '
             'design load ${m.designLoadKnm2.toStringAsFixed(3)} kN/m²',
             style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope')),
