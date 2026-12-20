@@ -43,7 +43,7 @@ void main() {
       }
       print('${e.key.padRight(14)} ${e.value.padRight(4)} his ${s.toStringAsFixed(6).padLeft(12)}  mine ${c.toStringAsFixed(6).padLeft(12)}  ${same ? "agree" : "DIFFER"}');
     }
-    print('loads chain: ${agree} of ${LoadsResult.cells.length} agree');
+    print('loads chain: $agree of ${LoadsResult.cells.length} agree');
     for (final d in differ) {
       print('  $d');
     }
