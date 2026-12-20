@@ -395,6 +395,22 @@ void main() {
         matchesGoldenFile('goldens/slab_file_results.png'));
   });
 
+
+  testWidgets('SFD/BMD read from his workbook file', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2600);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    final source = await tester.runAsync(() => WorkbookFiles.open('/downloads/build334-de7afeb5.xlsx'));
+    expect(source, isNotNull);
+    await tester.pumpWidget(const MaterialApp(home: BeamScreen()));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+    await tester.tap(find.text('SFD / BMD'));
+    await tester.pumpAndSettle();
+    await expectLater(find.byType(BeamScreen),
+        matchesGoldenFile('goldens/beam_file_diagrams.png'));
+  });
+
   testWidgets('beam diagrams tab', (tester) async {
     tester.view.physicalSize = const Size(1080, 2600);
     tester.view.devicePixelRatio = 3.0;
