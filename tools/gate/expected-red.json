@@ -21,6 +21,6 @@
   },
   {
     "sheet": "فحص هندسي Engineering QA",
-    "reason": "3501 of 3682 cells. This sheet is the register every release_status string reads, so it is the last thing between the gate and a green status line on every screen. Its own residue is in the per-check rows."
+    "reason": "3593 of 3682 cells. This register feeds every release_status string, so it is the last thing between the gate and a green status line. Residue: 18 check rows whose quantity comparison differs (concrete volume 347.0 vs 292.14, steel 25.62 t vs 22.43 t), 4 SUMPRODUCT cells that still hand an array to a scalar function, and the rows those touch. Parse errors, dynamic ranges and array arithmetic on this sheet are fixed."
   }
 ]

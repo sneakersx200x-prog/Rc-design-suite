@@ -409,8 +409,9 @@ class Evaluator:
         if kind == 'str':
             return node[1]
         if kind == 'neg':
-            v = self.eval(node[1], sheet)
-            return -num(v)
+            # A leading minus on an array stays an array, which is what
+            # SUMPRODUCT(--(range=1)) depends on.
+            return self.map1(self.eval(node[1], sheet), lambda x: -num(x))
         if kind == 'ref':
             s, a, b = split_ref(node[1])
             if b:
@@ -573,8 +574,8 @@ class Evaluator:
         if fn == 'INT':
             return self.map1(val(0), lambda x: math.floor(num(x)))
         if fn == 'MOD':
-            a, b = num(val(0)), num(val(1))
-            return a - b * math.floor(a / b)
+            b = num(val(1))
+            return self.map1(val(0), lambda x: num(x) - b * math.floor(num(x) / b))
         if fn == 'SIN':
             return self.map1(val(0), lambda x: math.sin(num(x)))
         if fn == 'COS':
@@ -705,13 +706,16 @@ class Evaluator:
             return float(sum(1 for k in range(n)
                              if all(matches(c[0][k], c[1]) for c in cols)))
         if fn in ('CEILING', 'FLOOR'):
-            x = num(val(0))
             sig = num(val(1)) if len(arg_nodes) > 1 else 1.0
-            if sig == 0:
-                return 0.0
-            q = x / abs(sig)
-            q = math.ceil(q - 1e-12) if fn == 'CEILING' else math.floor(q + 1e-12)
-            return q * abs(sig)
+
+            def _round_sig(x):
+                if sig == 0:
+                    return 0.0
+                q = num(x) / abs(sig)
+                q = math.ceil(q - 1e-12) if fn == 'CEILING' else math.floor(q + 1e-12)
+                return q * abs(sig)
+
+            return self.map1(val(0), _round_sig)
         if fn == 'SMALL':
             vs = sorted(nums(0))
             k = int(num(val(1)))
