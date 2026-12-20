@@ -40,8 +40,12 @@ class _InputsScreenState extends State<InputsScreen> {
         children: [
           MonshaSectionLabel(
             text: 'Concrete cover',
-            trailing: 'fire period ${CoverInputs.firePeriodHours.toStringAsFixed(0)} h',
+            trailing: 'fire period ${covers.fireHours.toStringAsFixed(covers.fireHours == covers.fireHours.roundToDouble() ? 0 : 1)} h',
           ),
+          const SizedBox(height: Space.md),
+          _PeriodCard(covers: covers, onChanged: (c) => setState(() => covers = c)),
+          const SizedBox(height: Space.md),
+          _DurabilityCard(covers: covers, onChanged: (c) => setState(() => covers = c)),
           const SizedBox(height: Space.md),
           for (final f in covers.fields) ...[
             _CoverCard(
@@ -64,7 +68,7 @@ class _InputsScreenState extends State<InputsScreen> {
           const SizedBox(height: Space.md),
           Text(
             'Your number stays your number. Under each field is the cover the code asks for at '
-            '${CoverInputs.firePeriodHours.toStringAsFixed(0)} hours, from the table named beside it, measured '
+            '${covers.fireHours.toStringAsFixed(covers.fireHours == covers.fireHours.roundToDouble() ? 0 : 1)} hours, from the table named beside it, measured '
             'to the outside of the links. A plaster layer counts as additional equivalent cover at 0.6 of its '
             'thickness for cement mortar, capped at 25 mm for lightweight insulating plaster, which is the '
             'note on p 2-41 to 2-42. The app never raises a cover for you: a check that would only pass at a '
@@ -115,6 +119,135 @@ class _InputsScreenState extends State<InputsScreen> {
   }
 }
 
+/// The fire period. Each element's row moves with it, and where a row is not
+/// transcribed the card claims no value rather than borrowing one.
+class _PeriodCard extends StatelessWidget {
+  const _PeriodCard({required this.covers, required this.onChanged});
+  final CoverInputs covers;
+  final ValueChanged<CoverInputs> onChanged;
+
+  static const List<double> periods = [1, 1.5, 2, 3, 4];
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(Theme.of(context).brightness);
+    return MonshaCard(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Expanded(child: MonshaSectionLabel(text: 'Fire period', trailing: 'hours')),
+          _Choice<double>(
+            value: covers.fireHours,
+            options: periods,
+            label: (h) => h == h.roundToDouble() ? h.toStringAsFixed(0) : h.toStringAsFixed(1),
+            onChanged: (h) => onChanged(covers.withFireHours(h)),
+          ),
+        ]),
+        const SizedBox(height: Space.sm),
+        Row(children: [
+          Expanded(child: Text('Prestressed member', style: Type.caption(p))),
+          _Choice<bool>(
+            value: covers.prestressed,
+            options: const [false, true],
+            label: (v) => v ? 'yes' : 'no',
+            onChanged: (v) => onChanged(CoverInputs(
+              slabMm: covers.slabMm,
+              beamMm: covers.beamMm,
+              columnMm: covers.columnMm,
+              footingMm: covers.footingMm,
+              slabPlasterMm: covers.slabPlasterMm,
+              beamPlasterMm: covers.beamPlasterMm,
+              columnPlasterMm: covers.columnPlasterMm,
+              footingPlasterMm: covers.footingPlasterMm,
+              slabPlasterType: covers.slabPlasterType,
+              beamPlasterType: covers.beamPlasterType,
+              columnPlasterType: covers.columnPlasterType,
+              footingPlasterType: covers.footingPlasterType,
+              aggregate: covers.aggregate,
+              beamContinuous: covers.beamContinuous,
+              beamWidthMm: covers.beamWidthMm,
+              columnLeastDimensionMm: covers.columnLeastDimensionMm,
+              slabThicknessMm: covers.slabThicknessMm,
+              exposure: covers.exposure,
+              durabilityCoverMm: covers.durabilityCoverMm,
+              fireHours: covers.fireHours,
+              prestressed: v,
+              fireProtectivePaint: covers.fireProtectivePaint,
+            )),
+          ),
+        ]),
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: Text(
+            covers.prestressed
+                ? 'Prestressed members have their own rows, the lower block of \u2068جدول ٢-٥\u2069 and '
+                    '\u2068جدول ٢-٧\u2069. Neither is transcribed, so a prestressed member claims no fire '
+                    'verdict here rather than borrowing the reinforced rows'
+                : 'A slab needs 100 mm of thickness up to 2 h and 150 mm at 3 and 4 h '
+                    '(\u2068جدول ٢-٥\u2069). A period with no transcribed cover row claims no value',
+            style: Type.caption(p).copyWith(color: p.textSecondary),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
+/// The durability cover, a second requirement beside the fire one: the cover has
+/// to meet the greater of the two. The tables print a range per class, so the
+/// value is the one read off them, and unset claims nothing.
+class _DurabilityCard extends StatelessWidget {
+  const _DurabilityCard({required this.covers, required this.onChanged});
+  final CoverInputs covers;
+  final ValueChanged<CoverInputs> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(Theme.of(context).brightness);
+    final unset = covers.durabilityCoverMm <= 0;
+    return MonshaCard(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          const Expanded(
+              child: MonshaSectionLabel(text: 'Durability', trailing: 'tables 2-1 to 2-3')),
+          _Choice<ExposureClass>(
+            value: covers.exposure,
+            options: ExposureClass.values,
+            label: (e) => e.label,
+            onChanged: (e) => onChanged(covers.withDurability(e, covers.durabilityCoverMm)),
+          ),
+        ]),
+        const SizedBox(height: Space.sm),
+        Row(children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Durability cover', style: Type.caption(p)),
+              Text('${covers.exposure.label}: ${covers.exposure.printedRange}',
+                  style: Type.caption(p).copyWith(fontSize: 9.5)),
+            ]),
+          ),
+          _NumberField(
+            value: covers.durabilityCoverMm,
+            onChanged: (v) => onChanged(covers.withDurability(covers.exposure, v)),
+            tone: unset ? p.warning : p.textPrimary,
+            width: 92,
+          ),
+        ]),
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: Text(
+            unset
+                ? 'Not set. The tables print a range, so the value is the one you read off them; until then '
+                    'no durability verdict is claimed and the fire value is the only requirement shown'
+                : 'The requirement is the greater of this and the fire value. '
+                    '${covers.durabilityLine(covers.column)}',
+            style: Type.caption(p).copyWith(color: unset ? p.warning : p.textSecondary),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
 class _CoverCard extends StatelessWidget {
   const _CoverCard({
     required this.field,
@@ -156,7 +289,7 @@ class _CoverCard extends StatelessWidget {
         Text(
           field.fireApplies
               ? 'Code requires ${field.fireMinimumMm.toStringAsFixed(0)} mm at '
-                  '${CoverInputs.firePeriodHours.toStringAsFixed(0)} h  ·  ${field.table}'
+                  '${covers.fireHours.toStringAsFixed(covers.fireHours == covers.fireHours.roundToDouble() ? 0 : 1)} h  ·  ${field.table}'
               : 'No fire requirement applies  ·  ${field.table}',
           style: Type.caption(p).copyWith(color: failing ? p.error : p.textSecondary),
         ),
@@ -275,7 +408,9 @@ class _GeometryCard extends StatelessWidget {
     final p = Palette.of(Theme.of(context).brightness);
     return MonshaCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        MonshaSectionLabel(text: 'What the tables also require', trailing: '2 h'),
+        MonshaSectionLabel(
+            text: 'What the tables also require',
+            trailing: '${covers.fireHours.toStringAsFixed(covers.fireHours == covers.fireHours.roundToDouble() ? 0 : 1)} h'),
         const SizedBox(height: Space.sm),
         _line(p, 'Beam continuity', covers.beamContinuous ? 'continuous' : 'simply supported',
             'width at least ${covers.beamMinimumWidthMm.toStringAsFixed(0)} mm'),
@@ -328,7 +463,12 @@ class _GeometryCard extends StatelessWidget {
         ]),
         Padding(
           padding: const EdgeInsets.only(top: 2),
-          child: Text('100 mm is the least thickness at 2 h (\u2068جدول ٢-٥\u2069)',
+          child: Text(
+              covers.slabMinimumThicknessMm <= 0
+                  ? 'No \u2068جدول ٢-٥\u2069 thickness row is transcribed for this period'
+                  : '${covers.slabMinimumThicknessMm.toStringAsFixed(0)} mm is the least thickness at '
+                      '${covers.fireHours.toStringAsFixed(covers.fireHours == covers.fireHours.roundToDouble() ? 0 : 1)} h '
+                      '(\u2068جدول ٢-٥\u2069)',
               style: Type.caption(p).copyWith(color: covers.slabThicknessOk ? p.textSecondary : p.error)),
         ),
       ]),
