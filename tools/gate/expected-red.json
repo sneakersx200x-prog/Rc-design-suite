@@ -1,18 +1,26 @@
 [
   {
+    "sheet": "كاب خوازيق Pile Cap",
+    "reason": "510 of 511 cells. The one residue is B191, a crack-width sentence whose cached text says 23491 mm2 where the formula reads 23491.52 and rounds to 23492. A rounded-text cache, not an evaluator defect, and the builder is refreshing the stale text caches in build327."
+  },
+  {
     "sheet": "البلاطات Slabs",
-    "reason": "live circular reference in the thickness chain: I11 -> t_req_max (I6 = MAX(U24:U59)) -> a_eff_slab (QA Test Register F5664) -> I11. The workbook is not set to iterate. Builder is fixing the sheet with a one-pass resolution and an assumed thickness; the gate goes green when the fixed build lands."
+    "reason": "6783 of 6784 cells. The cycle is gone in build327 and the sheet evaluates in one pass. The one residue is the release_status string, which reads the QA register: the QA sheet is where the remaining difference lives."
   },
   {
     "sheet": "القواعد Footings",
-    "reason": "reads the slab thickness, so it inherits the Slabs cycle."
+    "reason": "6428 of 6433 cells. Residue: the release_status string (QA register) and 4 cells in the tie-beam SUMPRODUCT that still hand an array to a scalar function."
   },
   {
     "sheet": "الأعمدة Columns",
-    "reason": "reads the slab thickness for the clear height, so it inherits the Slabs cycle. With the cycle seeded the sheet is at 99.74 percent; the residue is 159 status strings that drop a fire-duration suffix which two independent engines also drop, so the cache is stale there, not the evaluator."
+    "reason": "61815 of 62342 cells, 99.15 percent. Residue is dominated by the release_status string and the fire-duration suffix that two independent engines also drop; the builder is refreshing those caches."
   },
   {
     "sheet": "الكمرات Beams",
-    "reason": "inherits the Slabs cycle. With the cycle seeded it is at 97.07 percent, 0 errors. Residue: 134 cells whose formula raises #VALUE! where the file caches a number (the unguarded IF($FN11>0,$FN11/$FQ11,0) torsion pattern, which Excel and LibreOffice also error on, so those caches are stale), 362 cells whose cache is the computed value rounded to 6 decimals, and 83 status strings. All three classes are reported by name, never folded into the match count."
+    "reason": "15527 of 15996 cells, 97.07 percent, plus 362 cells whose cache is the computed value rounded to 6 decimals. The 134 guard cells now compute numbers in build327, as promised."
+  },
+  {
+    "sheet": "فحص هندسي Engineering QA",
+    "reason": "3501 of 3682 cells. This sheet is the register every release_status string reads, so it is the last thing between the gate and a green status line on every screen. Its own residue is in the per-check rows."
   }
 ]

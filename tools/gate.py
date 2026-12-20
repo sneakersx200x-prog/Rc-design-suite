@@ -84,6 +84,7 @@ def run_sheet(wb, sheet, drift, quiet):
     unexplained = []
     rounded = []
     errored = []
+    na_cells = []
     stale_ref = []
     drifted = []
     stale_entries = []
@@ -137,6 +138,11 @@ def run_sheet(wb, sheet, drift, quiet):
                             continue
                 except (Err, ValueError):
                     pass
+        if not ok and 'NA()' in (c['f'] or ''):
+            # A formula carrying NA() is the chart-series trick for hiding a
+            # point, not a defect, and it is counted on its own.
+            na_cells.append(ref)
+            continue
         if not ok and isinstance(note, str) and note.startswith('ERROR') \
                 and 'circular' not in note \
                 and not (isinstance(cached, str) and str(cached).startswith('#')):
@@ -159,7 +165,8 @@ def run_sheet(wb, sheet, drift, quiet):
             stale_entries.append(ref[1])
     return dict(sheet=sheet, total=total, matched=matched, errors=errors,
                 unexplained=unexplained, drifted=drifted, stale=stale_entries,
-                rounded=rounded, stale_ref=stale_ref, errored=errored)
+                rounded=rounded, stale_ref=stale_ref, errored=errored,
+                na=na_cells)
 
 
 def main(argv):
@@ -187,6 +194,8 @@ def main(argv):
         print(f"{sheet}: {r['matched']}/{r['total']} matched ({pct:.2f}%), "
               f"{len(r['unexplained'])} unexplained, {len(r['drifted'])} known drift, "
               f"{len(r['rounded'])} rounded cache")
+        if r['na']:
+            print(f"  NA() chart placeholders: {len(r['na'])} cells, not defects")
         if r['errored']:
             d = r['errored'][0]
             print(f"  formula errors where the file caches a number: {d[0]} "

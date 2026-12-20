@@ -1,8 +1,1 @@
-[
-  {
-    "sheet": "كاب خوازيق Pile Cap",
-    "cell": "C240",
-    "reason": "The workbook contradicts itself. C240 builds a sentence from $D241 and $E241. Its own cached output has an empty bar count and 0.0 mm spacing, while the two cells it reads are cached as 39 and 132.89473684210526, and the summary cell B245 is cached as 'top shrinkage steel 1500 mm2/m detailed as 39 phi16 each way at 132.9 mm'. Two cells of the same file disagree about the same quantity, so one of them is stale; the evaluator follows the cells C240 reads and the summary, so the cached C240 string is the stale one. Fixing this is a recalculation of the workbook, not a change to the evaluator.",
-    "evidence": "Pile Cap D241 cached 39.0 (formula ROUNDUP(C238*(C8/1000)/(PI()/4*C43^2),0)); E241 cached 132.89473684210526 (IFERROR((C8-2*C10)/(D241-1),\"\")); B245 cached text 'detailed as 39 phi16 each way at 132.9 mm'; C240 cached text has an empty count and '0.0' spacing"
-  }
-]
+[]

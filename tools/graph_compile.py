@@ -138,7 +138,7 @@ class Parser:
         return node
 
     BP = {'=': 1, '<>': 1, '<': 1, '>': 1, '<=': 1, '>=': 1,
-          '&': 2, '+': 3, '-': 3, '*': 4, '/': 4, '^': 5}
+          '&': 2, '+': 3, '-': 3, '*': 4, '/': 4, '^': 5, ':': 6}
 
     def expr(self, min_bp):
         kind, val = self.next()
@@ -328,6 +328,33 @@ class Evaluator:
         self.memo[key] = val
         return val
 
+    def addr(self, node, sheet):
+        """Resolve a node to a cell address, for a range whose end is computed."""
+        if node[0] == 'ref':
+            s, a, b = split_ref(node[1])
+            if b:
+                raise Err('a range used where a cell address is needed')
+            return s or sheet, a
+        if node[0] == 'call' and node[1] == 'INDEX':
+            rng = self.eval(node[2][0], sheet)
+            if not (isinstance(rng, tuple) and rng[0] == 'range'):
+                raise Err('index on non-range')
+            s_, a_, b_ = rng[1], rng[2], rng[3]
+            c1, r1 = col_row(a_)
+            c2, r2 = col_row(b_)
+            rows = max(r1, r2) - min(r1, r2) + 1
+            cols = max(c1, c2) - min(c1, c2) + 1
+            ri = int(num(self.eval(node[2][1], sheet))) if len(node[2]) > 1 else 1
+            ci = int(num(self.eval(node[2][2], sheet))) if len(node[2]) > 2 else 1
+            if len(node[2]) == 2 and cols == 1:
+                ci, ri = 1, ri
+            elif len(node[2]) == 2 and rows == 1:
+                ci, ri = ri, 1
+            if not (1 <= ri <= rows and 1 <= ci <= cols):
+                raise Err('index out of range')
+            return s_, f'{col_name(min(c1, c2) + ci - 1)}{min(r1, r2) + ri - 1}'
+        raise Err('a computed range end must be a cell or an INDEX')
+
     def map1(self, v, f):
         """Element-wise for a one-argument function, so ABS over an array
         literal inside SUMPRODUCT behaves the way Excel does."""
@@ -437,6 +464,11 @@ class Evaluator:
                                             rl[i if len(rl) > 1 else 0])
                                  for i in range(n)]])
             return bin_scalar(op, l, r)
+        if kind == 'colon':
+            # A range whose far end is computed, as in $BM$6:INDEX($BO$6:$BO$21,$BD$15).
+            s1, a1 = self.addr(node[1], sheet)
+            s2, a2 = self.addr(node[2], sheet)
+            return ('range', s1 or s2, a1, a2)
         if kind == 'array':
             return ('arr', [[self.eval(x, sheet) for x in row] for row in node[1]])
         if kind == 'call':
@@ -615,14 +647,10 @@ class Evaluator:
             rng = val(1)
             if isinstance(rng, tuple) and rng[0] == 'arr':
                 vals = [x for row in rng[1] for x in row]
-                for k, v in enumerate(vals, start=1):
-                    a, b = cmp_vals(v, target)
-                    if a == b:
-                        return float(k)
-                raise Err('#N/A')
-            if not (isinstance(rng, tuple) and rng[0] == 'range'):
+            elif isinstance(rng, tuple) and rng[0] == 'range':
+                vals = self.range_values(rng[1], rng[2], rng[3])
+            else:
                 raise Err('match on non-range')
-            vals = self.range_values(rng[1], rng[2], rng[3])
             # The third argument decides the search, and omitting it means 1,
             # not 0: an approximate match over ascending values. Reading it as
             # an exact match turns every banded lookup into #N/A.
@@ -634,6 +662,8 @@ class Evaluator:
             else:
                 best = None
                 for k, v in enumerate(vals, start=1):
+                    if v is None:
+                        continue
                     try:
                         a, b = num(v), num(target)
                     except Err:
@@ -643,8 +673,8 @@ class Evaluator:
                 if best is not None:
                     return float(best)
             if os.environ.get('GC_DEBUG_MATCH'):
-                print(f'MATCH #N/A target={target!r} in {rng[1]}!{rng[2]}:{rng[3]} '
-                      f'first few {vals[:6]!r} cur={getattr(self, "cur", None)}')
+                print(f'MATCH #N/A target={target!r} mt={mt} vals={vals[:6]!r} '
+                      f'cur={getattr(self, "cur", None)}')
             raise Err('#N/A')
         if fn == 'LOOKUP':
             target = num(val(0))
@@ -705,6 +735,10 @@ class Evaluator:
                     return old.join(parts[:k]) + new + old.join(parts[k:])
                 return src
             return src.replace(old, new)
+        if fn == 'EXACT':
+            return text(val(0)) == text(val(1))
+        if fn == 'SUMPRODUCT' and False:
+            pass
         if fn == 'N':
             v = val(0)
             if isinstance(v, bool):
