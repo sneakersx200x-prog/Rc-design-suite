@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'app_state.dart';
 import 'cover_inputs.dart';
 import 'design/system/components.dart';
 import 'design/system/tokens.dart';
@@ -22,7 +23,69 @@ class InputsScreen extends StatefulWidget {
 }
 
 class _InputsScreenState extends State<InputsScreen> {
-  late CoverInputs covers = widget.initial ?? const CoverInputs();
+  /// The screen edits the project's own object, not a copy: every change goes
+  /// through AppState and is written to disk, and leaving the screen flushes
+  /// the debounce so nothing is lost to a kill.
+  late CoverInputs covers = widget.initial ?? _fromAppState();
+
+  static CoverInputs _fromAppState() {
+    final a = AppState.instance;
+    return CoverInputs(
+      slabMm: a.number('cover', 'slab', 20),
+      beamMm: a.number('cover', 'beam', 25),
+      columnMm: a.number('cover', 'column', 25),
+      footingMm: a.number('cover', 'footing', 50),
+      slabPlasterMm: a.number('cover', 'slabPlaster', 0),
+      beamPlasterMm: a.number('cover', 'beamPlaster', 0),
+      columnPlasterMm: a.number('cover', 'columnPlaster', 0),
+      footingPlasterMm: a.number('cover', 'footingPlaster', 0),
+      slabThicknessMm: a.number('cover', 'slabThickness', 140),
+      beamWidthMm: a.number('cover', 'beamWidth', 250),
+      columnLeastDimensionMm: a.number('cover', 'columnLeast', 300),
+      durabilityCoverMm: a.number('cover', 'durability', 0),
+      fireHours: a.number('cover', 'fireHours', 2),
+      prestressed: a.text('cover', 'prestressed', 'false') == 'true',
+      exposure: ExposureClass.values.firstWhere(
+        (e) => e.name == a.text('cover', 'exposure', 'carbonation'),
+        orElse: () => ExposureClass.carbonation,
+      ),
+      aggregate: AggregateType.values.firstWhere(
+        (t) => t.name == a.text('cover', 'aggregate', 'carbonate'),
+        orElse: () => AggregateType.carbonate,
+      ),
+      beamContinuous: a.text('cover', 'beamContinuous', 'true') == 'true',
+    );
+  }
+
+  /// One writer for every edit: the project object and the file behind it.
+  void _commit(CoverInputs c) {
+    setState(() => covers = c);
+    final a = AppState.instance;
+    a.touch('cover', 'slab', c.slabMm);
+    a.touch('cover', 'beam', c.beamMm);
+    a.touch('cover', 'column', c.columnMm);
+    a.touch('cover', 'footing', c.footingMm);
+    a.touch('cover', 'slabPlaster', c.slabPlasterMm);
+    a.touch('cover', 'beamPlaster', c.beamPlasterMm);
+    a.touch('cover', 'columnPlaster', c.columnPlasterMm);
+    a.touch('cover', 'footingPlaster', c.footingPlasterMm);
+    a.touch('cover', 'slabThickness', c.slabThicknessMm);
+    a.touch('cover', 'beamWidth', c.beamWidthMm);
+    a.touch('cover', 'columnLeast', c.columnLeastDimensionMm);
+    a.touch('cover', 'durability', c.durabilityCoverMm);
+    a.touch('cover', 'fireHours', c.fireHours);
+    a.touch('cover', 'prestressed', '${c.prestressed}');
+    a.touch('cover', 'exposure', c.exposure.name);
+    a.touch('cover', 'aggregate', c.aggregate.name);
+    a.touch('cover', 'beamContinuous', '${c.beamContinuous}');
+  }
+
+  @override
+  void deactivate() {
+    // Leaving the screen writes the debounce out, so a change survives a kill.
+    AppState.instance.flush();
+    super.deactivate();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -43,28 +106,28 @@ class _InputsScreenState extends State<InputsScreen> {
             trailing: 'fire period ${covers.fireHours.toStringAsFixed(covers.fireHours == covers.fireHours.roundToDouble() ? 0 : 1)} h',
           ),
           const SizedBox(height: Space.md),
-          _PeriodCard(covers: covers, onChanged: (c) => setState(() => covers = c)),
+          _PeriodCard(covers: covers, onChanged: _commit),
           const SizedBox(height: Space.md),
-          _DurabilityCard(covers: covers, onChanged: (c) => setState(() => covers = c)),
+          _DurabilityCard(covers: covers, onChanged: _commit),
           const SizedBox(height: Space.md),
           for (final f in covers.fields) ...[
             _CoverCard(
               field: f,
               covers: covers,
-              onCover: (v) => setState(() => covers = covers.withValue(f.key, v)),
-              onPlaster: (v) => setState(() => covers = covers.withPlaster(f.key, v, covers.fields
+              onCover: (v) => _commit(covers.withValue(f.key, v)),
+              onPlaster: (v) => _commit(covers.withPlaster(f.key, v, covers.fields
                           .firstWhere((x) => x.key == f.key)
                           .plasterType ==
                       PlasterType.none
                   ? PlasterType.cementMortar
                   : covers.fields.firstWhere((x) => x.key == f.key).plasterType)),
-              onPlasterType: (t) => setState(() => covers = covers.withPlaster(
+              onPlasterType: (t) => _commit(covers.withPlaster(
                   f.key, covers.fields.firstWhere((x) => x.key == f.key).plasterMm, t)),
             ),
             const SizedBox(height: Space.md),
           ],
           const SizedBox(height: Space.sm),
-          _GeometryCard(covers: covers, onChanged: (c) => setState(() => covers = c)),
+          _GeometryCard(covers: covers, onChanged: _commit),
           const SizedBox(height: Space.md),
           Text(
             'Your number stays your number. Under each field is the cover the code asks for at '

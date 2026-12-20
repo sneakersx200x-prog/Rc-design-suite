@@ -50,7 +50,7 @@ void main() {
       }
     }
 
-    tester.view.physicalSize = const Size(1080, 5400);
+    tester.view.physicalSize = const Size(1080, 7200);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(const MaterialApp(home: ColumnScreen()));
@@ -78,7 +78,7 @@ void main() {
     final design = modelColumnDesign(BuildingModel());
     final target = design.groups[3];
 
-    tester.view.physicalSize = const Size(1080, 5400);
+    tester.view.physicalSize = const Size(1080, 7200);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(const MaterialApp(home: ColumnScreen()));

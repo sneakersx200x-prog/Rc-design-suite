@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import 'project_store.dart';
 
 // ---------------------------------------------------------------------------
@@ -14,6 +16,11 @@ class AppState {
 
   ProjectStore store = ProjectStore();
   Project? project;
+
+  /// Bumped on every change the interface has to follow: the language and the
+  /// theme, and a project being opened or created.
+  final ValueNotifier<int> revision = ValueNotifier<int>(0);
+  void _bump() => revision.value++;
 
   Future<void> ensureLoaded() async {
     final projects = await store.list();
@@ -49,6 +56,7 @@ class AppState {
       designLoadKnm2: designLoadKnm2,
     );
     project = p;
+    _bump();
     return p;
   }
 
@@ -73,5 +81,30 @@ class AppState {
     if (p == null) return;
     p.setValue(module, key, value);
     store.saveSoon(p);
+  }
+
+  /// Write the open project now, not on the debounce. Called when a screen is
+  /// left and when the app is paused, so an edit cannot be lost to a kill.
+  Future<void> flush() async {
+    final p = project;
+    if (p == null) return;
+    await store.flush(p);
+  }
+
+  /// The interface language, persisted with the project so it survives a
+  /// restart. Arabic is right to left and English is left to right.
+  String get language => project?.value<String>('app', 'language') ?? 'en';
+
+  /// dark, light, or system.
+  String get themeMode => project?.value<String>('app', 'theme') ?? 'dark';
+
+  void setLanguage(String code) {
+    touch('app', 'language', code);
+    _bump();
+  }
+
+  void setThemeMode(String mode) {
+    touch('app', 'theme', mode);
+    _bump();
   }
 }

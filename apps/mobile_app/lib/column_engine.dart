@@ -290,12 +290,17 @@ double _floorTo(double v, double step) => (v / step).floorToDouble() * step;
 
 /// The whole design: every location, every group, plus the sheet's summary.
 class ColumnsDesign {
-  ColumnsDesign(this.config, this.locations) {
+  ColumnsDesign(this.config, this.locations, {this.overrides = const {}}) {
     _run();
   }
 
   final ColumnsConfig config;
   final List<ColumnLocation> locations;
+
+  /// What he typed on a column card, by 'C8-G1:b', 'C8-G1:h' and 'C8-G1:pu'.
+  /// The engine sizes every row; a value here replaces the engine's own for
+  /// that row, and every check is made on the value he set.
+  final Map<String, double> overrides;
 
   final List<ColumnGroupResult> groups = [];
   final List<List<ColumnGroupResult>> byLocation = [];
@@ -451,6 +456,19 @@ class ColumnsDesign {
     final pu = [
       for (var i = 0; i < 8; i++) i < ng ? puBase[i] + correction[i] : 0.0
     ];
+
+    // What he typed on the column card, if anything. A section or a load he set
+    // replaces the engine's own for that row and the checks are made on his
+    // numbers, not beside them: the engine sizes, he decides.
+    for (var i = 0; i < ng; i++) {
+      final code = 'C${loc.id}-G${i + 1}';
+      final b = overrides['$code:b'];
+      final h = overrides['$code:h'];
+      final p = overrides['$code:pu'];
+      if (b != null && b > 0) ap[i] = b;
+      if (h != null && h > 0) aq[i] = h;
+      if (p != null && p > 0) pu[i] = p;
+    }
 
     final rows = <ColumnGroupResult>[];
     final barArea = math.pi * c.barDiaMm * c.barDiaMm / 4;
@@ -746,7 +764,8 @@ ColumnsDesign workbookDesign([ColumnsConfig config = const ColumnsConfig()]) =>
 /// on every row. They are not his frame's numbers and the screen does not
 /// present them as his.
 ColumnsDesign modelColumnDesign(BuildingModel model,
-    [ColumnsConfig config = const ColumnsConfig()]) {
+    [ColumnsConfig config = const ColumnsConfig(),
+    Map<String, double> overrides = const {}]) {
   // The joint moment now comes from the plane frame: one beam line with the
   // columns under it, solved for its own load. What the column receives at a
   // joint is the moment the frame shares with it, not the full hogging of the
@@ -816,7 +835,7 @@ ColumnsDesign modelColumnDesign(BuildingModel model,
           'joint moment shared by the plane frame',
     ));
   }
-  return ColumnsDesign(config, locations);
+  return ColumnsDesign(config, locations, overrides: overrides);
 }
 
 

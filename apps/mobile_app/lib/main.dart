@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
+import 'design/system/tokens.dart';
 import 'design/home_premium.dart';
 import 'design/splash_vector.dart';
 import 'eval/workbook_source.dart';
-import 'theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -45,25 +45,46 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp> {
     WorkbookFiles.restore();
   }
 
+  ThemeData _theme(Brightness b) {
+    final p = Palette.of(b);
+    return ThemeData(
+      useMaterial3: true,
+      brightness: b,
+      scaffoldBackgroundColor: p.background,
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: p.brand,
+        brightness: b,
+        surface: p.surface,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Monsha',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        brightness: Brightness.dark,
-        scaffoldBackgroundColor: cInk,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: cGold,
-          brightness: Brightness.dark,
-          surface: cPanel,
-        ),
-      ),
-      home: const Directionality(
-        textDirection: TextDirection.ltr,
-        child: _Entry(),
-      ),
+    // The language and the theme are the project's own settings: they are read
+    // here, at the root, so a switch applies to the whole app at once and a
+    // restart opens on the same choice.
+    return ValueListenableBuilder<int>(
+      valueListenable: AppState.instance.revision,
+      builder: (context, _, child) {
+        final mode = AppState.instance.themeMode;
+        final arabic = AppState.instance.language == 'ar';
+        return MaterialApp(
+          title: 'Monsha',
+          debugShowCheckedModeBanner: false,
+          theme: _theme(Brightness.light),
+          darkTheme: _theme(Brightness.dark),
+          themeMode: switch (mode) {
+            'light' => ThemeMode.light,
+            'system' => ThemeMode.system,
+            _ => ThemeMode.dark,
+          },
+          home: Directionality(
+            textDirection: arabic ? TextDirection.rtl : TextDirection.ltr,
+            child: const _Entry(),
+          ),
+        );
+      },
     );
   }
 }

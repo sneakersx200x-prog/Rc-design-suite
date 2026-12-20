@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import 'building_model.dart';
+import 'app_state.dart';
 import 'column_biaxial_check.dart';
 import 'column_engine.dart';
 import 'column_reference.dart';
@@ -32,7 +33,31 @@ class _ColumnScreenState extends State<ColumnScreen> {
   /// moments are the joint moments the same frames share with the column. His
   /// sheet has no frame in it, so his rows are shown beside these rather than
   /// underneath them.
-  final ColumnsDesign design = modelColumnDesign(BuildingModel());
+  /// The design follows what he typed: the overrides live in the project, so a
+  /// section or a load he sets is the one the checks use, and it survives a
+  /// restart with the rest of the project.
+  late ColumnsDesign design = _build();
+
+  Map<String, double> get _overrides {
+    final out = <String, double>{};
+    for (final g in _base.groups) {
+      for (final k in ['b', 'h', 'pu']) {
+        final v = AppState.instance.number('columns', '${g.code}:$k', 0);
+        if (v > 0) out['${g.code}:$k'] = v;
+      }
+    }
+    return out;
+  }
+
+  late final ColumnsDesign _base = modelColumnDesign(BuildingModel());
+
+  ColumnsDesign _build() =>
+      modelColumnDesign(BuildingModel(), const ColumnsConfig(), _overrides);
+
+  void _set(String code, String key, double v) {
+    AppState.instance.touch('columns', '$code:$key', v);
+    setState(() => design = _build());
+  }
   late int _selected = _governingRow();
   int _tab = 0;
 
@@ -256,6 +281,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
       SheetValue(label: 'Confinement length', value: g.confineLengthMm.toStringAsFixed(0), unit: 'mm'),
       SheetValue(label: 'Stirrup count', value: '${g.stirrupCount}'),
       const SizedBox(height: 24),
+      _editBlock(g),
       SectionLabel('THE DETAIL', trailing: '${g.code} · group ${g.group}'),
       const SizedBox(height: 10),
       Container(
@@ -299,6 +325,42 @@ class _ColumnScreenState extends State<ColumnScreen> {
       SheetValue(label: 'Stirrup steel', value: g.stirrupSteelKg.toStringAsFixed(1), unit: 'kg'),
       SheetValue(label: 'Concrete', value: g.concreteM3.toStringAsFixed(3), unit: 'm³'),
     ];
+  }
+
+  /// His numbers for this row: the section and the load. They are the design's
+  /// own when he leaves them blank, and his when he sets them, and either way
+  /// they are written to the project.
+  Widget _editBlock(ColumnGroupResult g) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const SizedBox(height: 8),
+      const SectionLabel('YOUR SECTION AND LOAD', trailing: 'written to the project'),
+      const SizedBox(height: 6),
+      _EditRow(
+        label: 'Width  b',
+        value: AppState.instance.number('columns', '${g.code}:b', g.bMm),
+        suffix: 'mm',
+        onChanged: (v) => _set(g.code, 'b', v),
+      ),
+      _EditRow(
+        label: 'Depth  h',
+        value: AppState.instance.number('columns', '${g.code}:h', g.hMm),
+        suffix: 'mm',
+        onChanged: (v) => _set(g.code, 'h', v),
+      ),
+      _EditRow(
+        label: 'Axial  Pu',
+        value: AppState.instance.number('columns', '${g.code}:pu', g.puKN),
+        suffix: 'kN',
+        onChanged: (v) => _set(g.code, 'pu', v),
+      ),
+      const Padding(
+        padding: EdgeInsets.only(top: 2, bottom: 4),
+        child: Text(
+            'Leave a field as it is and the engine\'s own value stands. Type one and it replaces the '
+            'engine\'s for this row: the capacities, the steel and the utilisation are recomputed on yours.',
+            style: TextStyle(fontFamily: 'Manrope', fontSize: 9.5, height: 1.4, color: Color(0xFF5F7590))),
+      ),
+    ]);
   }
 
   /// His strain-compatibility cross-check, reproduced and labelled the way his
@@ -472,6 +534,75 @@ class _Hero extends StatelessWidget {
         const SizedBox(height: 8),
         Text('governed by $governing  ·  axial ${g.axialUtil.toStringAsFixed(3)}  ·  bending ${g.bendingUtil.toStringAsFixed(3)}',
             style: MTypeSheet.item.copyWith(fontFamily: 'Manrope', fontSize: 11, color: const Color(0xFF9FB3C8))),
+      ]),
+    );
+  }
+}
+
+
+/// One editable number on a card: the value, its unit, and a field that writes
+/// through to the project as it is typed.
+class _EditRow extends StatefulWidget {
+  const _EditRow({
+    required this.label,
+    required this.value,
+    required this.suffix,
+    required this.onChanged,
+  });
+
+  final String label;
+  final double value;
+  final String suffix;
+  final ValueChanged<double> onChanged;
+
+  @override
+  State<_EditRow> createState() => _EditRowState();
+}
+
+class _EditRowState extends State<_EditRow> {
+  late final TextEditingController _c =
+      TextEditingController(text: widget.value.toStringAsFixed(widget.value == widget.value.roundToDouble() ? 0 : 1));
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(children: [
+        Expanded(
+          child: Text(widget.label,
+              style: const TextStyle(fontFamily: 'Manrope', fontSize: 11, color: Color(0xFFC7D4E4))),
+        ),
+        SizedBox(
+          width: 96,
+          child: TextField(
+            controller: _c,
+            textAlign: TextAlign.right,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            style: const TextStyle(fontFamily: 'Manrope', fontSize: 13, color: Color(0xFFE8EFF8)),
+            decoration: InputDecoration(
+              isDense: true,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+              suffixText: widget.suffix,
+              suffixStyle: const TextStyle(fontFamily: 'Manrope', fontSize: 9.5, color: Color(0xFF7E93AA)),
+              enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(7),
+                  borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.18))),
+              focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(7),
+                  borderSide: const BorderSide(color: MColors.blue500)),
+            ),
+            onSubmitted: (t) {
+              final v = double.tryParse(t.trim());
+              if (v != null && v > 0) widget.onChanged(v);
+            },
+          ),
+        ),
       ]),
     );
   }

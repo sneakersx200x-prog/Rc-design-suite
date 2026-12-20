@@ -29,7 +29,9 @@ class ProjectsScreen extends StatefulWidget {
 }
 
 class _ProjectsScreenState extends State<ProjectsScreen> {
-  late final ProjectStore _store = widget.store ?? ProjectStore();
+  // One store for the whole app: the Projects tab lists what AppState is
+  // working on and what it writes, not a second copy of the same folder.
+  late final ProjectStore _store = widget.store ?? AppState.instance.store;
   List<Project> _projects = const [];
   int _tab = 0;
   bool _loaded = false;
@@ -42,6 +44,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       _projects = seed;
       _loaded = true;
     }
+    // Whatever the store holds when the tab opens is what it lists.
     _refresh();
   }
 

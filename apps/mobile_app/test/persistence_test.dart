@@ -1,0 +1,115 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:monsha/app_state.dart';
+import 'package:monsha/column_engine.dart';
+import 'package:monsha/building_model.dart';
+import 'package:monsha/project_store.dart';
+
+// The app has one source of truth: the project on disk. These hold the whole
+// chain he tested by hand: create two projects, see both, edit, leave, reopen,
+// and find the value still there.
+
+void main() {
+  late Directory dir;
+  late ProjectStore store;
+
+  setUp(() async {
+    dir = await Directory.systemTemp.createTemp('monsha-test');
+    store = ProjectStore(root: dir);
+    AppState.instance.store = store;
+    AppState.instance.project = null;
+  });
+
+  tearDown(() async {
+    AppState.instance.project = null;
+    if (await dir.exists()) await dir.delete(recursive: true);
+  });
+
+  test('two projects in a row, both on disk and both listed', () async {
+    final a = await store.createWithGeometry(
+      name: 'first',
+      xSpans: [5, 5, 5],
+      ySpans: [6, 6],
+      floors: 5,
+      storeyHeightM: 3.1,
+      designLoadKnm2: 12.853,
+    );
+    final b = await store.createWithGeometry(
+      name: 'second',
+      xSpans: [4, 4],
+      ySpans: [7],
+      floors: 3,
+      storeyHeightM: 3.0,
+      designLoadKnm2: 11.0,
+    );
+    final list = await store.list();
+    expect(list.map((p) => p.name), containsAll(<String>['first', 'second']));
+    // And the second is the active one, with its own geometry.
+    expect(store.active?.name, 'second');
+    expect(b.numbers('model', 'xSpans', const []), [4.0, 4.0]);
+    expect(a.numbers('model', 'xSpans', const []), [5.0, 5.0, 5.0]);
+  });
+
+  test('an edit is written through and read back by a new store instance',
+      () async {
+    final p = await store.createWithGeometry(
+      name: 'his building',
+      xSpans: [5, 5, 5],
+      ySpans: [6, 6],
+      floors: 5,
+      storeyHeightM: 3.1,
+      designLoadKnm2: 12.853,
+    );
+    AppState.instance.project = p;
+    // The kind of edit a screen makes.
+    AppState.instance.touch('cover', 'column', 45);
+    AppState.instance.touch('columns', 'C8-G1:b', 550);
+    AppState.instance.touch('columns', 'C8-G1:h', 600);
+    AppState.instance.touch('columns', 'C8-G1:pu', 2800);
+    await AppState.instance.flush();
+
+    // A fresh store, as a restart would make: same folder, nothing in memory.
+    final reopened = await ProjectStore(root: dir).list();
+    final again = reopened.firstWhere((x) => x.name == 'his building');
+    expect(again.number('cover', 'column', 0), 45);
+    expect(again.number('columns', 'C8-G1:b', 0), 550);
+    expect(again.number('columns', 'C8-G1:h', 0), 600);
+    expect(again.number('columns', 'C8-G1:pu', 0), 2800);
+  });
+
+  test('the design follows the section and load he set', () {
+    final design = modelColumnDesign(BuildingModel(), const ColumnsConfig(), const {
+      'C8-G1:b': 550,
+      'C8-G1:h': 600,
+      'C8-G1:pu': 2800,
+    });
+    final c8 = design.groups.firstWhere((g) => g.code == 'C8-G1');
+    expect(c8.bMm, 550);
+    expect(c8.hMm, 600);
+    expect(c8.puKN, 2800);
+    // And the checks were made on those, not on the engine's own.
+    final plain = modelColumnDesign(BuildingModel()).groups.firstWhere((g) => g.code == 'C8-G1');
+    expect(c8.axialUtil, isNot(closeTo(plain.axialUtil, 1e-9)));
+  });
+
+  test('the language and the theme are the project\'s own and survive a reopen',
+      () async {
+    final p = await store.createWithGeometry(
+      name: 'settings',
+      xSpans: [5],
+      ySpans: [5],
+      floors: 2,
+      storeyHeightM: 3.0,
+      designLoadKnm2: 10,
+    );
+    AppState.instance.project = p;
+    AppState.instance.setLanguage('ar');
+    AppState.instance.setThemeMode('light');
+    await AppState.instance.flush();
+
+    final again = (await ProjectStore(root: dir).list()).firstWhere((x) => x.name == 'settings');
+    expect(again.value<String>('app', 'language'), 'ar');
+    expect(again.value<String>('app', 'theme'), 'light');
+  });
+}

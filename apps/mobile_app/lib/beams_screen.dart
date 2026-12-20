@@ -25,13 +25,27 @@ class _BeamsScreenState extends State<BeamsScreen> {
   /// The building the project holds: its own bays, floors and load, so a grid
   /// he typed is the grid the beams are designed on. With no project it opens
   /// on the app's default building rather than on nothing.
-  final BuildingModel model = BuildingModel(
+  /// The areal load he sets is the project's, and the lines are designed on it.
+  late double loadKnm2 = AppState.instance.number('model', 'designLoadKnm2', 12.853);
+
+  late BuildingModel model = BuildingModel(
     xSpans: AppState.instance.numbers('model', 'xSpans', const [5, 5, 5]),
     ySpans: AppState.instance.numbers('model', 'ySpans', const [6, 6]),
     floors: AppState.instance.number('model', 'floors', 5).round(),
     storeyHeightM: AppState.instance.number('model', 'storeyHeightM', 3.1),
-    designLoadKnm2: AppState.instance.number('model', 'designLoadKnm2', 12.853),
+    designLoadKnm2: loadKnm2,
   );
+
+  void _setLoad(double v) {
+    AppState.instance.touch('model', 'designLoadKnm2', v);
+    setState(() => model = BuildingModel(
+          xSpans: AppState.instance.numbers('model', 'xSpans', const [5, 5, 5]),
+          ySpans: AppState.instance.numbers('model', 'ySpans', const [6, 6]),
+          floors: AppState.instance.number('model', 'floors', 5).round(),
+          storeyHeightM: AppState.instance.number('model', 'storeyHeightM', 3.1),
+          designLoadKnm2: v,
+        ));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -61,6 +75,32 @@ class _BeamsScreenState extends State<BeamsScreen> {
             'each line\'s own spans. Tap a line for its shear, moment and steel.',
             style: Type.caption(p),
           ),
+          const SizedBox(height: Space.md),
+          Row(children: [
+            Expanded(child: Text('Design load', style: Type.caption(p))),
+            SizedBox(
+              width: 96,
+              child: TextField(
+                controller: TextEditingController(text: loadKnm2.toStringAsFixed(2)),
+                textAlign: TextAlign.right,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                style: Type.value(p).copyWith(fontSize: 13),
+                decoration: InputDecoration(
+                  isDense: true,
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                  suffixText: 'kN/m²',
+                  suffixStyle: Type.caption(p),
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(Radii.control),
+                      borderSide: BorderSide(color: p.border)),
+                ),
+                onSubmitted: (t) {
+                  final v = double.tryParse(t.trim());
+                  if (v != null && v > 0) _setLoad(v);
+                },
+              ),
+            ),
+          ]),
           const SizedBox(height: Space.lg),
           for (final line in lines) ...[
             _LineRow(

@@ -30,6 +30,14 @@ class _SlabScreenState extends State<SlabScreen> {
   int _tab = 0;
 
   @override
+  void deactivate() {
+    // Leaving the screen writes the debounce out, so a value he typed is on
+    // disk before he can kill the app.
+    AppState.instance.flush();
+    super.deactivate();
+  }
+
+  @override
   void dispose() {
     for (final c in [_fcu, _fy, _cover, _db, _t]) {
       c.dispose();
