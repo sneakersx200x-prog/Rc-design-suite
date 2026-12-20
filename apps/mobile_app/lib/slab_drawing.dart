@@ -155,6 +155,7 @@ class SlabPlanPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     const pad = 26.0;
+    final canvasWidth = size.width;
     final w = size.width - 2 * pad;
     final h = size.height - 2 * pad;
     final s = math.min(w / longSpan, h / shortSpan);
@@ -174,7 +175,8 @@ class SlabPlanPainter extends CustomPainter {
 
     canvas.drawRect(Rect.fromLTWH(left, topY, pw, ph), edge);
 
-    void text(String t, Offset at, {Color? color, double size = 8, FontWeight weight = FontWeight.w400}) {
+    void text(String t, Offset at,
+        {Color? color, double size = 8, FontWeight weight = FontWeight.w400, bool leftAlign = false}) {
       final tp = TextPainter(
         text: TextSpan(
             text: t,
@@ -186,7 +188,10 @@ class SlabPlanPainter extends CustomPainter {
                 fontFamilyFallback: const ['NotoSansArabic'])),
         textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
       )..layout();
-      tp.paint(canvas, Offset(at.dx - tp.width / 2, at.dy - tp.height / 2));
+      // A call placed beside the panel is anchored on its own edge, so a long
+      // call grows away from the panel instead of lying on the bars.
+      final x = leftAlign ? at.dx : at.dx - tp.width / 2;
+      tp.paint(canvas, Offset(x.clamp(2.0, math.max(2.0, canvasWidth - 2 - tp.width)), at.dy - tp.height / 2));
     }
 
     // Every bar, at its own spacing, to the scale of the panel. The picture is
@@ -228,7 +233,7 @@ class SlabPlanPainter extends CustomPainter {
     text(sym('B1 Ø${bottomShort.diameter.toStringAsFixed(0)}@${bottomShort.spacingMm.toStringAsFixed(0)}'),
         Offset(left + pw / 2, topY + ph + 12), color: bar, size: 8.5);
     text(sym('B3 Ø${bottomLong.diameter.toStringAsFixed(0)}@${bottomLong.spacingMm.toStringAsFixed(0)}'),
-        Offset(left + pw + 20, topY + ph * 0.72), color: bar, size: 8.5);
+        Offset(left + pw + 6, topY + ph * 0.72), color: bar, size: 8.5, leftAlign: true);
     text(sym('B2 Ø${topShort.diameter.toStringAsFixed(0)}@${topShort.spacingMm.toStringAsFixed(0)}'),
         Offset(left + pw / 2, topY - 26), color: top, size: 8.5);
     text(sym('B4 Ø${topLong.diameter.toStringAsFixed(0)}@${topLong.spacingMm.toStringAsFixed(0)}'),
