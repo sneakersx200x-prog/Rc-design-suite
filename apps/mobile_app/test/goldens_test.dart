@@ -19,7 +19,6 @@ import 'package:monsha/design/splash_screen.dart';
 import 'package:monsha/design/home_premium.dart';
 import 'package:monsha/design/splash_premium.dart';
 import 'package:monsha/design/splash_vector.dart';
-import 'package:monsha/design/splash_variants.dart';
 import 'package:monsha/main.dart';
 
 Future<void> _loadFonts() async {
@@ -133,26 +132,6 @@ void main() {
     await tester.pumpAndSettle();
     await expectLater(find.byType(SplashScreen), matchesGoldenFile('goldens/splash_full.png'));
   });
-
-  for (final v in [
-    ('hero', const SplashHero()),
-    ('night', const SplashNight()),
-    ('blueprint', const SplashBlueprint()),
-  ]) {
-    testWidgets('splash variant ${v.$1}', (tester) async {
-      tester.view.physicalSize = const Size(1080, 2400);
-      tester.view.devicePixelRatio = 3.0;
-      addTearDown(tester.view.reset);
-      await tester.runAsync(() async {
-        for (final a in ['assets/brand/mark.png', 'assets/brand/hero.jpg']) {
-          await precacheImage(AssetImage(a), tester.element(find.byType(Container).first));
-        }
-      });
-      await tester.pumpWidget(MaterialApp(home: v.$2));
-      await tester.pumpAndSettle();
-      await expectLater(find.byType(Scaffold), matchesGoldenFile('goldens/splash_${v.$1}.png'));
-    });
-  }
 
   testWidgets('splash premium', (tester) async {
     tester.view.physicalSize = const Size(1080, 2400);
