@@ -155,11 +155,11 @@ class _ColumnScreenState extends State<ColumnScreen> {
           ),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(trf('{0} × {1}   ·   {2} bars   ·   {3} %', [
+              Text(trf('{0} × {1}   ·   {2}   ·   {3}', [
                 _n(g.bMm),
                 _n(g.hMm),
-                '${g.barCount}',
-                g.steelPct.toStringAsFixed(2),
+                trf('{0} bars', ['${g.barCount}']),
+                sym('${g.steelPct.toStringAsFixed(2)} %'),
               ]),
                   style: const TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 10.5, color: Color(0xFFC7D4E4))),
               const SizedBox(height: 2),

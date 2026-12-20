@@ -127,7 +127,15 @@ const Map<String, String> _ar = {
   'medium weight': 'متوسط الوزن',
 
   // Columns
-  '{0} × {1}   ·   {2} bars   ·   {3} %': '{0} × {1}   ·   {2} سيخ   ·   {3} %',
+  '{0} × {1}   ·   {2}   ·   {3}': '{0} × {1}   ·   {2}   ·   {3}',
+  '{0} bars': '{0} سيخ',
+  // Verdict chips: the words an engineer reads first, kept short.
+  'REVIEW': 'مراجعة',
+  'OK': 'سليم',
+  'FAIL': 'فاشل',
+  'BLOCKED': 'موقوف',
+  'READY': 'جاهز',
+  'NOT VERIFIED': 'غير متحقق',
   'group {0}   ·   {1} m': 'مجموعة {0}   ·   {1} م',
   'COLUMNS / STOREY GROUPS': 'الأعمدة / مجموعات الأدوار',
   'NOT VERIFIED - DO NOT USE FOR FINAL DESIGN': 'غير مُتحقَّق منه - لا يُستخدم في تصميم نهائي',

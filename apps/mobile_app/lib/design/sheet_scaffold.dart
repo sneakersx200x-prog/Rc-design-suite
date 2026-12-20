@@ -129,7 +129,10 @@ class StateChip extends StatelessWidget {
         border: Border.all(color: color.withValues(alpha: 0.5)),
         color: color.withValues(alpha: 0.10),
       ),
-      child: Text(word,
+      child: Text(tr(word),
+          maxLines: 1,
+          softWrap: false,
+          overflow: TextOverflow.visible,
           style: TextStyle(
               fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
               fontSize: 9.5,
