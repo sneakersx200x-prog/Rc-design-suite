@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'column_engine.dart';
 import 'design/sheet_scaffold.dart';
+import 'design/sheet_stored_values.dart';
 import 'design/slab_drawings.dart';
 import 'design/tokens.dart';
 
@@ -133,6 +134,19 @@ class _ColumnScreenState extends State<ColumnScreen> {
           barDiaMm: g.barDiaMm,
           stirrupDiaMm: g.stirrupDiaMm,
         ),
+      ),
+      const SizedBox(height: 18),
+      // This group's own row in his workbook, read as stored: found by the name
+      // in the sheet, never by counting rows.
+      SheetStoredValues(
+        sheet: 'الأعمدة Columns',
+        nameColumn: 'H',
+        name: g.code,
+        // Only the name column is labelled. The rest are shown by their cell,
+        // because the sheet has no header row here and a guessed label would be
+        // worse than a cell reference.
+        refs: const ['H', 'I', 'J', 'K', 'L', 'M', 'N', 'Y'],
+        labels: const {'H': 'Group'},
       ),
       const SizedBox(height: 18),
       const SectionLabel('FORCES', trailing: 'from the engine'),

@@ -25,6 +25,8 @@ class SheetStoredValues extends StatefulWidget {
     this.row = 0,
     this.refs = const [],
     this.cells = const [],
+    this.nameColumn,
+    this.name,
     this.title = 'FROM YOUR FILE',
     this.labels = const {},
   });
@@ -41,6 +43,11 @@ class SheetStoredValues extends StatefulWidget {
   /// Whole cell references, for a sheet whose values are not on one row.
   final List<String> cells;
 
+  /// When the row is found by name rather than by number: the column that holds
+  /// the name in his sheet, and the name to look for.
+  final String? nameColumn;
+  final String? name;
+
   /// A short name per column, when one is known. A column with no name shows
   /// its own cell reference rather than an invented one.
   final Map<String, String> labels;
@@ -54,6 +61,7 @@ class SheetStoredValues extends StatefulWidget {
 class _SheetStoredValuesState extends State<SheetStoredValues> {
   Map<String, String>? _values;
   String? _error;
+  int _foundRow = 0;
 
   @override
   void initState() {
@@ -68,9 +76,32 @@ class _SheetStoredValuesState extends State<SheetStoredValues> {
       final wb = await WorkbookService.load();
       final sheetCells = wb.sheet(widget.sheet);
       final out = <String, String>{};
+      var row = widget.row;
+      final nameCol = widget.nameColumn;
+      if (nameCol != null && widget.name != null) {
+        // The row is the one whose name cell says this name. If his sheet has no
+        // such row, nothing is shown rather than a guessed row.
+        row = 0;
+        for (final e in sheetCells.entries) {
+          final m = RegExp('^${nameCol}(\\d+)\$').firstMatch(e.key);
+          if (m == null) continue;
+          if ((e.value.cached.s ?? '') == widget.name) {
+            row = int.parse(m.group(1)!);
+            break;
+          }
+        }
+        if (row == 0) {
+          if (!mounted) return;
+          setState(() {
+            _values = const {};
+            _error = 'no row named ${widget.name} in ${latinOnly(widget.sheet)}';
+          });
+          return;
+        }
+      }
       final wanted = widget.cells.isNotEmpty
           ? widget.cells
-          : [for (final col in widget.refs) '$col${widget.row}'];
+          : [for (final col in widget.refs) '$col$row'];
       for (final ref in wanted) {
         final v = sheetCells[ref]?.cached;
         if (v == null) {
@@ -87,7 +118,10 @@ class _SheetStoredValuesState extends State<SheetStoredValues> {
         }
       }
       if (!mounted) return;
-      setState(() => _values = out);
+      setState(() {
+        _values = out;
+        _foundRow = row;
+      });
     } catch (e) {
       if (!mounted) return;
       setState(() => _error = '$e');
@@ -106,7 +140,7 @@ class _SheetStoredValuesState extends State<SheetStoredValues> {
               ? 'could not be read'
               : widget.cells.isNotEmpty
                   ? latinOnly(widget.sheet)
-                  : '${latinOnly(widget.sheet)} row ${widget.row}'),
+                  : '${latinOnly(widget.sheet)} row ${_foundRow == 0 ? widget.row : _foundRow}'),
       const SizedBox(height: 6),
       if (_error != null)
         Text(_error!, style: const TextStyle(fontFamily: 'Manrope', fontSize: 11, color: Color(0xFFFFB4AB)))
