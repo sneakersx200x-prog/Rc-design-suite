@@ -75,7 +75,7 @@ class Frame {
     final ea = m.eModulusKNm2 * m.areaM2 / l;
     final ei = m.eModulusKNm2 * m.inertiaM4;
     final a = ea, b = 12 * ei / (l * l * l), cc = 6 * ei / (l * l), d = 4 * ei / l, e = 2 * ei / l;
-    final t = [
+    final t = <List<double>>[
       [a, 0, 0, -a, 0, 0],
       [0, b, cc, 0, -b, cc],
       [0, cc, d, 0, -cc, e],
@@ -83,7 +83,7 @@ class Frame {
       [0, -b, -cc, 0, b, -cc],
       [0, cc, e, 0, -cc, d],
     ];
-    final r = [
+    final r = <List<double>>[
       [c, s, 0, 0, 0, 0],
       [-s, c, 0, 0, 0, 0],
       [0, 0, 1, 0, 0, 0],
@@ -175,9 +175,11 @@ class Frame {
         if (m.i != ni && m.j != ni) continue;
         final atI = m.i == ni;
         final e = endForces[mi];
-        r[0] += atI ? e[0] : e[3];
-        r[1] += atI ? e[1] : e[4];
-        r[2] += atI ? e[2] : e[5];
+        // The member end forces are what the member applies to the joint, so
+        // the support reaction is the negative of their sum. Upward positive.
+        r[0] -= atI ? e[0] : e[3];
+        r[1] -= atI ? e[1] : e[4];
+        r[2] -= atI ? e[2] : e[5];
       }
       reactions[ni] = r;
     }
