@@ -539,7 +539,7 @@ class _StatusCard extends StatelessWidget {
         border: Border(left: BorderSide(color: tone, width: 2.5)),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _Sentence(text: text, tone: tone),
+        ..._sentenceClauses(text, tone),
         const SizedBox(height: 8),
         Text(cell,
             style: const TextStyle(
@@ -551,27 +551,42 @@ class _StatusCard extends StatelessWidget {
 
 /// The sheet's sentence, unchanged, with its FAIL clauses in the fail colour so
 /// a fire requirement is not read past.
-class _Sentence extends StatelessWidget {
-  const _Sentence({required this.text, required this.tone});
-  final String text;
-  final Color tone;
-
-  @override
-  Widget build(BuildContext context) {
-    final spans = <TextSpan>[];
-    var i = 0;
-    for (final m in RegExp('FAIL').allMatches(text)) {
-      if (m.start > i) spans.add(TextSpan(text: text.substring(i, m.start)));
-      spans.add(TextSpan(text: m.group(0), style: const TextStyle(color: MColors.fail)));
-      i = m.end;
-    }
-    if (i < text.length) spans.add(TextSpan(text: text.substring(i)));
-    return Text.rich(
-      TextSpan(children: spans),
-      style: TextStyle(
-          fontFamily: 'Manrope', fontSize: 12.5, height: 1.5, fontWeight: FontWeight.w600, color: tone),
-    );
-  }
+/// The sheet's sentence, unchanged and in order, one clause to a line so the
+/// verdict it leads with and the FAIL it reports further down are both read.
+/// Only the line breaks and the colours are ours; not a character of the
+/// sentence is added, dropped or reordered.
+List<Widget> _sentenceClauses(String text, Color tone) {
+  final parts = text
+      .split(RegExp(r'\s*\|\s*'))
+      .where((p) => p.trim().isNotEmpty)
+      .toList();
+  final clauses = parts.isEmpty ? [text] : parts;
+  return [
+    for (var i = 0; i < clauses.length; i++)
+      Padding(
+        padding: EdgeInsets.only(top: i == 0 ? 0 : 7),
+        child: Text.rich(
+          // The separators the sheet wrote are kept, dimmed, at the end of
+          // every clause but the last: the sentence loses no character.
+          TextSpan(children: [
+            TextSpan(text: clauses[i]),
+            if (i < clauses.length - 1)
+              TextSpan(
+                text: '  |',
+                style: TextStyle(color: Colors.white.withValues(alpha: 0.30)),
+              ),
+          ]),
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontSize: clauses[i].contains('FAIL') ? 13.5 : 12.5,
+            height: 1.45,
+            fontWeight: clauses[i].contains('FAIL') ? FontWeight.w800 : FontWeight.w600,
+            letterSpacing: clauses[i].contains('FAIL') ? 0.2 : 0,
+            color: clauses[i].contains('FAIL') ? MColors.fail : tone,
+          ),
+        ),
+      ),
+  ];
 }
 
 class _Notice extends StatelessWidget {
