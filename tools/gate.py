@@ -25,6 +25,7 @@ SHEETS = [
     'الأعمدة Columns',
     'البلاطات Slabs',
     'الكمرات Beams',
+    'فحص هندسي Engineering QA',
 ]
 DRIFT_PATH = os.path.join(HERE, 'gate', 'known-cache-drift.json')
 RED_PATH = os.path.join(HERE, 'gate', 'expected-red.json')
@@ -34,7 +35,7 @@ def load_red():
     if not os.path.exists(RED_PATH):
         return {}
     with open(RED_PATH, encoding='utf-8') as fh:
-        return {r['sheet']: r['reason'] for r in json.load(fh)}
+        return {r['sheet']: r for r in json.load(fh)}
 
 
 class ArtifactWorkbook:
@@ -226,12 +227,35 @@ def main(argv):
             failed = True
         if r['unexplained'] or r['errors']:
             if sheet in red:
-                print(f'  expected red: {red[sheet]}')
+                print(f"  open defect: {red[sheet].get('residue', '')}")
+                print(f"    cause: {red[sheet].get('defect', '')}")
             else:
                 failed = True
         elif sheet in red:
             print(f'  STALE ENTRY {sheet}: it passes now, remove it from expected-red.json')
             failed = True
+    # The open-defect list is printed on every run, green or red, so it is
+    # visible on every build instead of only when someone opens the file. A
+    # number that never goes down is a number someone eventually asks about.
+    open_defects = []
+    for sheet in sheets:
+        if sheet in red:
+            open_defects.append((sheet, red[sheet].get('residue', '')))
+    print()
+    print(f'OPEN DEFECTS: {len(open_defects)} (not accepted states; each dies with its fix)')
+    for sheet, first in open_defects:
+        print(f'  - {sheet}: {first[:150]}')
+    summary = os.environ.get('GITHUB_STEP_SUMMARY')
+    if summary:
+        with open(summary, 'a', encoding='utf-8') as fh:
+            fh.write('\n### Evaluator gate\n\n')
+            fh.write(f'Result: **{"FAIL" if failed else "PASS"}**\n\n')
+            fh.write(f'Open defects: **{len(open_defects)}**\n\n')
+            for sheet, first in open_defects:
+                fh.write(f'- `{sheet}`: {first[:300]}\n')
+                cause = red[sheet].get('defect', '')
+                if cause:
+                    fh.write(f'  - cause: {cause[:400]}\n')
     print('GATE: ' + ('FAIL' if failed else 'PASS'))
     return 1 if failed else 0
 
