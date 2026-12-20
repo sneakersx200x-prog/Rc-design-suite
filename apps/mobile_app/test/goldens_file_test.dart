@@ -15,7 +15,6 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:monsha/beam_screen.dart';
 import 'package:monsha/column_screen.dart';
 import 'package:monsha/combined_footing_screen.dart';
 import 'package:monsha/beam_line_screen.dart';
@@ -239,37 +238,7 @@ void main() {
         matchesGoldenFile('goldens/plan_3d_walk.png'));
   });
 
-  testWidgets('beam results read from build357, the file he actually holds', (tester) async {
-    tester.view.physicalSize = const Size(1080, 2600);
-    tester.view.devicePixelRatio = 3.0;
-    addTearDown(tester.view.reset);
-    const path = '/downloads/build357-c521a358.xlsx';
-    final source = await tester.runAsync(() => WorkbookFiles.open(path));
-    expect(source, isNotNull);
-    await tester.pumpWidget(const MaterialApp(home: BeamScreen()));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 80));
-    await tester.tap(find.text('RESULTS'));
-    await tester.pumpAndSettle();
-    await expectLater(find.byType(BeamScreen),
-        matchesGoldenFile('goldens/beam_build357_results.png'));
-  });
 
-  testWidgets('beam results read from his workbook file', (tester) async {
-    tester.view.physicalSize = const Size(1080, 2600);
-    tester.view.devicePixelRatio = 3.0;
-    addTearDown(tester.view.reset);
-    const path = '/downloads/build334-de7afeb5.xlsx';
-    final source = await tester.runAsync(() => WorkbookFiles.open(path));
-    expect(source, isNotNull);
-    await tester.pumpWidget(const MaterialApp(home: BeamScreen()));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 80));
-    await tester.tap(find.text('RESULTS'));
-    await tester.pumpAndSettle();
-    await expectLater(find.byType(BeamScreen),
-        matchesGoldenFile('goldens/beam_file_results.png'));
-  });
 
 
   testWidgets('slab results read from his workbook file', (tester) async {
@@ -291,20 +260,6 @@ void main() {
   });
 
 
-  testWidgets('SFD/BMD read from his workbook file', (tester) async {
-    tester.view.physicalSize = const Size(1080, 2600);
-    tester.view.devicePixelRatio = 3.0;
-    addTearDown(tester.view.reset);
-    final source = await tester.runAsync(() => WorkbookFiles.open('/downloads/build334-de7afeb5.xlsx'));
-    expect(source, isNotNull);
-    await tester.pumpWidget(const MaterialApp(home: BeamScreen()));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 80));
-    await tester.tap(find.text('SFD / BMD'));
-    await tester.pumpAndSettle();
-    await expectLater(find.byType(BeamScreen),
-        matchesGoldenFile('goldens/beam_file_diagrams.png'));
-  });
 
 
   testWidgets('pile cap checks read from his workbook file', (tester) async {

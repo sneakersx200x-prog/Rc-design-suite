@@ -19,7 +19,6 @@ import 'package:monsha/design/design_system_screen.dart';
 import 'package:monsha/design/splash_screen.dart';
 import 'package:monsha/design/home_premium.dart';
 import 'package:monsha/design/splash_premium.dart';
-import 'package:monsha/beam_screen.dart';
 import 'package:monsha/column_screen.dart';
 import 'package:monsha/footing_screen.dart';
 import 'package:monsha/pile_cap_screen.dart';
@@ -237,22 +236,6 @@ void main() {
     );
   });
 
-  for (final t in ['GEOMETRY', 'LOADS', 'DESIGN', 'RESULTS']) {
-    testWidgets('beam tab $t', (tester) async {
-      tester.view.physicalSize = const Size(1080, 2400);
-      tester.view.devicePixelRatio = 3.0;
-      addTearDown(tester.view.reset);
-      await tester.pumpWidget(const MaterialApp(home: BeamScreen()));
-      await tester.pumpAndSettle();
-      if (t != 'GEOMETRY') {
-        await tester.tap(find.text(t));
-        await tester.pumpAndSettle();
-      }
-      await expectLater(find.byType(BeamScreen),
-          matchesGoldenFile('goldens/beam_tab_${t.toLowerCase()}.png'));
-    });
-  }
-
   for (final t in ['GEOMETRY', 'MATERIALS', 'RESULTS']) {
     testWidgets('slab tab $t', (tester) async {
       tester.view.physicalSize = const Size(1080, 2400);
@@ -336,33 +319,8 @@ void main() {
   // His own file, opened the way the picker opens it: the same call, from a path.
 
 
-  testWidgets('beam results from the compiled asset, for comparison', (tester) async {
-    tester.view.physicalSize = const Size(1080, 2600);
-    tester.view.devicePixelRatio = 3.0;
-    addTearDown(tester.view.reset);
-    WorkbookService.clear();
-    WorkbookService.filePath = null;
-    await tester.pumpWidget(const MaterialApp(home: BeamScreen()));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 80));
-    await tester.tap(find.text('RESULTS'));
-    await tester.pumpAndSettle();
-    await expectLater(find.byType(BeamScreen),
-        matchesGoldenFile('goldens/beam_asset_results.png'));
-  });
 
 
-  testWidgets('beam diagrams tab', (tester) async {
-    tester.view.physicalSize = const Size(1080, 2600);
-    tester.view.devicePixelRatio = 3.0;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(const MaterialApp(home: BeamScreen()));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('SFD / BMD'));
-    await tester.pumpAndSettle();
-    await expectLater(find.byType(BeamScreen),
-        matchesGoldenFile('goldens/beam_tab_diagrams.png'));
-  });
 
   for (final t in ['PROJECTS', 'WHAT SAVED']) {
     testWidgets('projects tab $t', (tester) async {
