@@ -35,6 +35,11 @@ class _BeamScreenState extends State<BeamScreen> {
 
   BeamSheet? _sheet;
   String? _loadError;
+
+  /// What the app's own arithmetic makes of the same row, when the row was read
+  /// from his file. Shown beside the file's stored sentence, never instead of
+  /// it, and never as the cell's value.
+  String? _computedStatus;
   _Tab _tab = _Tab.geometry;
 
   @override
@@ -52,11 +57,27 @@ class _BeamScreenState extends State<BeamScreen> {
         // A workbook opened from the user's file is read, never recalculated,
         // so the fields show the row's own stored inputs instead of whatever
         // the app last had.
-        if (wb.storedOnly) _seedFromFile(wb);
+        if (wb.storedOnly) {
+          _seedFromFile(wb);
+          _computedStatus = _computeStatus(wb);
+        }
       });
     } catch (e) {
       if (!mounted) return;
       setState(() => _loadError = '$e');
+    }
+  }
+
+  /// The same cell worked out by the app's own arithmetic. This is the only
+  /// place the file's formulas are evaluated, and the answer is used only to
+  /// warn that the file's stored values and its formulas disagree.
+  String? _computeStatus(Workbook stored) {
+    try {
+      final shadow = Workbook(stored.sheets, stored.names);
+      final v = Evaluator(shadow, beamSheetName).cell(beamSheetName, 'EG10');
+      return v.k == VK.str ? v.s : null;
+    } catch (_) {
+      return null;
     }
   }
 
@@ -326,6 +347,10 @@ class _BeamScreenState extends State<BeamScreen> {
         tone: tone,
         cell: 'EG10',
       ),
+      if (_computedStatus != null && _computedStatus != status) ...[
+        const SizedBox(height: 12),
+        _ComputedNote(computed: _computedStatus!),
+      ],
       const SizedBox(height: 18),
       _Sheet('VALUES', trailing: 'each one from its own cell'),
       const SizedBox(height: 10),
@@ -688,6 +713,44 @@ class _Notice extends StatelessWidget {
                   height: 1.4,
                   color: Color(0xFFC7D4E4))),
         ),
+      ]),
+    );
+  }
+}
+
+/// The file stores one sentence and the calculation of the same row produces
+/// another. Both are shown, neither is called wrong: a stored value can be older
+/// than the formula beside it, and that is for a person to see, not for the app
+/// to decide.
+class _ComputedNote extends StatelessWidget {
+  const _ComputedNote({required this.computed});
+  final String computed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.04),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Text('THE SAME CELL, CALCULATED',
+            style: TextStyle(
+                fontFamily: 'Manrope',
+                fontSize: 9,
+                letterSpacing: 1.5,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF8CA0B8))),
+        const SizedBox(height: 6),
+        Text(computed,
+            style: const TextStyle(
+                fontFamily: 'Manrope', fontSize: 12, height: 1.5, color: Colors.white)),
+        const SizedBox(height: 6),
+        const Text(
+            'The file stores the sentence above; the calculation of the same row produces this one. The file\'s saved values may be older than its formulas.',
+            style: TextStyle(fontFamily: 'Manrope', fontSize: 10, height: 1.45, color: Color(0xFF8CA0B8))),
       ]),
     );
   }
