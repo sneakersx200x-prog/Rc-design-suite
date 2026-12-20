@@ -47,6 +47,29 @@ class SlabDrawing extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
+        Wrap(spacing: 18, runSpacing: 6, children: [
+          for (var i = 0; i < 4; i++)
+            Row(mainAxisSize: MainAxisSize.min, children: [
+              Text(['B1', 'B2', 'B3', 'B4'][i] + '  ',
+                  style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.w700,
+                      color: Sheet.p.ink)),
+              SizedBox(
+                width: 46,
+                height: 22,
+                child: CustomPaint(
+                  painter: BarShapePainter(
+                    hook: i == 0 || i == 2 ? 1 : 0,
+                    color: i == 1 || i == 3 ? Sheet.p.review : Sheet.p.brand,
+                  ),
+                ),
+              ),
+            ]),
+        ]),
+        const SizedBox(height: 6),
         Wrap(spacing: 14, runSpacing: 4, children: [
           _mark('B1', b[0], 'bottom, short'),
           _mark('B2', b[1], 'top, short'),
@@ -78,6 +101,37 @@ class SlabDrawing extends StatelessWidget {
                 fontSize: 9.5,
                 color: Sheet.p.muted)),
       ]);
+}
+
+/// The shape of one bar: a straight bar with hooks turned up at both ends for a
+/// bottom bar, or an L with its leg down for a top bar over a support. The shape
+/// only; the cut length needs the anchorage rule, which is not built yet, so no
+/// length is printed rather than a length that is not his.
+class BarShapePainter extends CustomPainter {
+  const BarShapePainter({required this.hook, required this.color});
+  final int hook;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = color
+      ..strokeWidth = 1.6
+      ..strokeCap = StrokeCap.round;
+    const inset = 4.0;
+    final y = size.height - inset;
+    if (hook == 1) {
+      canvas.drawLine(Offset(inset, y), Offset(size.width - inset, y), p);
+      canvas.drawLine(Offset(inset, y), Offset(inset, y - 9), p);
+      canvas.drawLine(Offset(size.width - inset, y), Offset(size.width - inset, y - 9), p);
+    } else {
+      canvas.drawLine(Offset(inset, y - 9), Offset(size.width - inset, y - 9), p);
+      canvas.drawLine(Offset(inset, y - 9), Offset(inset, y), p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant BarShapePainter old) => old.hook != hook || old.color != color;
 }
 
 class SlabPlanPainter extends CustomPainter {
