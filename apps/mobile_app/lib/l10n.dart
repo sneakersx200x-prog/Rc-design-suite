@@ -129,6 +129,8 @@ const Map<String, String> _ar = {
   // Columns
   '{0} × {1}   ·   {2}   ·   {3}': '{0} × {1}   ·   {2}   ·   {3}',
   '{0} bars': '{0} سيخ',
+  '{0} spans · {1} storeys': '{0} بحور · {1} أدوار',
+  'wu per span: {0}': 'wu لكل بحر: {0}',
   // Verdict chips: the words an engineer reads first, kept short.
   'REVIEW': 'مراجعة',
   'OK': 'سليم',
@@ -292,6 +294,35 @@ const Map<String, String> _ar = {
   'Reports': 'التقارير',
   'Steel': 'الحديد',
   'Thickness  t': 'السماكة  t',
+
+  // Frame loads
+  'Frame loads': 'أحمال الإطار',
+  'LOAD CALCULATION / THE FRAME IS FED BY THIS': 'حساب الأحمال / الإطار يُغذَّى من هنا',
+  'Heaviest joint': 'أثقل عقدة',
+  'factored': 'مضروب في معاملات',
+  'Total factored on the grid': 'إجمالي الأحمال المضروبة على الشبكة',
+  'beam lines': 'خط كمرة',
+  'WHAT THE LOADS ARE': 'ما هي الأحمال',
+  'dead and live apart, then combined': 'الميت والحي منفصلين ثم مجتمعين',
+  'THE COMBINATION': 'التركيبة',
+  'as shown': 'كما هي معروضة',
+  'Dead': 'الميت',
+  'Live': 'الحي',
+  'wu = {0} × dead + {1} × live': 'wu = {0} × ميت + {1} × حي',
+  'THE LINES': 'الخطوط',
+  'each load on its own line': 'كل حمل في سطر',
+  'THE FRAME': 'الإطار',
+  'X frame on grid line {0} m': 'إطار X على خط {0} م',
+  'loads drawn on the beams': 'الأحمال مرسومة على الكمرات',
+  'Slab self weight': 'وزن البلاطة الذاتي',
+  'Finishes and services': 'التشطيبات والخدمات',
+  'Live load': 'الحمل الحي',
+  'Wall on an exterior line': 'الحائط على خط خارجي',
+  'Dead factor': 'معامل الميت',
+  'Live factor': 'معامل الحي',
+  'slab {0} · self {1} · wall {2} · live {3} kN/m': 'بلاطة {0} · ذاتي {1} · حائط {2} · حي {3} kN/m',
+  'The frame analysis is fed by these numbers: every beam line carries its slab by its own tributary width, its own weight and the wall where there is one, and the live load separately. Each field above is editable and every edit re-runs the calculation and the frame with it.':
+      'تحليل الإطار يُغذَّى من هذه الأرقام: كل خط كمرة يحمل بلاطته بعرض تجميعه الخاص، ووزنه الذاتي، والحائط حيث يوجد، والحمل الحي منفصلاً. وكل حقل أعلاه قابل للتعديل وكل تعديل يعيد حساب الأحمال والإطار معها.',
 
   // About
   'RC Design Suite · ECP 203 / 2025': 'RC Design Suite · الكود المصري 203 / 2025',

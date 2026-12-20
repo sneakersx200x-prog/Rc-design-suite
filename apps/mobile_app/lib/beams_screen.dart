@@ -4,6 +4,7 @@ import 'app_state.dart';
 import 'beam_line_screen.dart';
 import 'beam_loads.dart';
 import 'building_model.dart';
+import 'frame_loads_screen.dart';
 import 'design/system/tokens.dart';
 import 'l10n.dart';
 
@@ -59,6 +60,14 @@ class _BeamsScreenState extends State<BeamsScreen> {
         foregroundColor: p.textPrimary,
         elevation: 0,
         title: Text(tr('Beams')),
+        actions: [
+          IconButton(
+            tooltip: tr('Frame loads'),
+            icon: const Icon(Icons.stacked_line_chart),
+            onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const FrameLoadsScreen())),
+          ),
+        ],
       ),
       body: ListView(
         padding: const EdgeInsets.all(Space.lg),
