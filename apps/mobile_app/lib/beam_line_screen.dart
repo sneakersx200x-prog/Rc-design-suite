@@ -4,6 +4,7 @@ import 'bar_schedule.dart';
 import 'beam_design.dart';
 import 'building_model.dart';
 import 'continuous_beam.dart';
+import 'design/bar_shapes.dart';
 import 'design/continuous_beam_diagrams.dart';
 import 'design/tokens.dart';
 
@@ -112,6 +113,8 @@ class BeamLineScreen extends StatelessWidget {
                     : '${b.label}  ·  ${b.areaMm2.toStringAsFixed(0)} mm2 against '
                         '${b.requiredMm2.toStringAsFixed(0)}  ·  ${b.lengthM.toStringAsFixed(2)} m  ·  '
                         '${b.weightKg.toStringAsFixed(1)} kg'),
+          const SizedBox(height: 10),
+          const BeamBarShapes(),
           const SizedBox(height: 6),
           const Text(
             'Bar lengths stop at the support: anchorage and lap are not added, because his Ld table is not '
