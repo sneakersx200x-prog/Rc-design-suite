@@ -16,6 +16,8 @@ import 'package:monsha/eval/workbook_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:monsha/design/design_system_screen.dart';
 import 'package:monsha/design/splash_screen.dart';
+import 'package:monsha/design/splash_premium.dart';
+import 'package:monsha/design/splash_variants.dart';
 import 'package:monsha/main.dart';
 
 Future<void> _loadFonts() async {
@@ -30,6 +32,14 @@ Future<void> _loadFonts() async {
     loader.addFont(Future.value(ByteData.sublistView(file.readAsBytesSync())));
   }
   await loader.load();
+
+  // The app's display face, so a golden shows what the phone shows.
+  final manrope = File('assets/fonts/Manrope.ttf');
+  if (manrope.existsSync()) {
+    final l = FontLoader('Manrope');
+    l.addFont(Future.value(ByteData.sublistView(manrope.readAsBytesSync())));
+    await l.load();
+  }
 
   // Icon font, so the back arrow renders instead of a box.
   const icons = '/tmp/tc/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf';
@@ -122,6 +132,42 @@ void main() {
     await expectLater(find.byType(SplashScreen), matchesGoldenFile('goldens/splash_full.png'));
   });
 
+  for (final v in [
+    ('hero', const SplashHero()),
+    ('night', const SplashNight()),
+    ('blueprint', const SplashBlueprint()),
+  ]) {
+    testWidgets('splash variant ${v.$1}', (tester) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.reset);
+      await tester.runAsync(() async {
+        for (final a in ['assets/brand/mark.png', 'assets/brand/hero.jpg']) {
+          await precacheImage(AssetImage(a), tester.element(find.byType(Container).first));
+        }
+      });
+      await tester.pumpWidget(MaterialApp(home: v.$2));
+      await tester.pumpAndSettle();
+      await expectLater(find.byType(Scaffold), matchesGoldenFile('goldens/splash_${v.$1}.png'));
+    });
+  }
+
+  testWidgets('splash premium', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(() async {
+      for (final a in ['assets/brand/mark.png', 'assets/brand/hero.jpg']) {
+        await precacheImage(AssetImage(a), tester.element(find.byType(Container).first));
+      }
+    });
+    await tester.pumpWidget(const MaterialApp(home: SplashPremium(onStart: _noop)));
+    // The photograph drifts forever, so this screen never settles: pump past
+    // the settle animation instead of waiting for quiet.
+    await tester.pump(const Duration(milliseconds: 700));
+    await expectLater(find.byType(SplashPremium), matchesGoldenFile('goldens/splash_premium.png'));
+  });
+
   testWidgets('design system', (tester) async {
     tester.view.physicalSize = const Size(1080, 4500);
     tester.view.devicePixelRatio = 3.0;
@@ -211,7 +257,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(const RcDesignSuiteApp());
     await tester.pumpAndSettle();
-    await tester.tap(find.textContaining('Pile cap'));
+    await tester.tap(find.text('Pile cap').first);
     await tester.pumpAndSettle();
     await expectLater(
       find.byType(RcDesignSuiteApp),
@@ -225,7 +271,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(const RcDesignSuiteApp());
     await tester.pumpAndSettle();
-    await tester.tap(find.textContaining('Pile cap'));
+    await tester.tap(find.text('Pile cap').first);
     await tester.pumpAndSettle();
     await expectLater(
       find.byType(RcDesignSuiteApp),
@@ -233,3 +279,5 @@ void main() {
     );
   });
 }
+
+void _noop() {}
