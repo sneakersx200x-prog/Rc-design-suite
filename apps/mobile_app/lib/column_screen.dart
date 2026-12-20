@@ -184,8 +184,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
           ),
           const SizedBox(height: 2),
           Text(
-            '${g.barsPerFaceB} سيخ على الوجه b و${g.barsPerFaceH} سيخ على الوجه h، '
-            'والغطاء ${design.config.coverMm.round()} مم',
+            'التوزيع: ${g.barsPerFaceB} أسياخ على كل وجه أفقي و'
+            '${g.barsPerFaceH} أسياخ على كل وجه رأسي. الغطاء '
+            '${design.config.coverMm.round()} مم.',
             style: const TextStyle(color: Color(0xFF8FA3B6), fontSize: 11),
           ),
         ],
@@ -197,10 +198,10 @@ class _ColumnScreenState extends State<ColumnScreen> {
     final rows = design.groups;
     return Table(
       columnWidths: const {
-        0: FlexColumnWidth(2.2),
-        1: FlexColumnWidth(1.3),
-        2: FlexColumnWidth(1.3),
-        3: FlexColumnWidth(2.0),
+        0: FlexColumnWidth(1.7),
+        1: FlexColumnWidth(1.6),
+        2: FlexColumnWidth(1.6),
+        3: FlexColumnWidth(2.1),
       },
       border: TableBorder.all(color: const Color(0xFF25405A), width: 0.6),
       defaultVerticalAlignment: TableCellVerticalAlignment.middle,
@@ -209,8 +210,8 @@ class _ColumnScreenState extends State<ColumnScreen> {
           decoration: const BoxDecoration(color: cNav),
           children: [
             _head('الحالة'),
-            _head('الانحناء ٪'),
-            _head('محوري ٪'),
+            _head('استخدام الانحناء'),
+            _head('الاستخدام المحوري'),
             _head('العمود / المقطع'),
           ],
         ),
@@ -271,11 +272,14 @@ class _ColumnScreenState extends State<ColumnScreen> {
   }
 
   Widget _head(String label) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 3),
+        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
         child: Text(label,
             textAlign: TextAlign.center,
+            softWrap: true,
+            maxLines: 2,
             style: const TextStyle(
-                color: cGold, fontSize: 12, fontWeight: FontWeight.bold)),
+                color: cGold, fontSize: 11.5, height: 1.35,
+                fontWeight: FontWeight.bold)),
       );
 
   Widget _cell(String text, {Color color = const Color(0xFFD7E2EC)}) =>
@@ -353,7 +357,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
           'الحد الأدنى هو الحاكم، ولا يوجد تسليح مطلوب من العزم'),
       ('مقاومة الحمل المحوري',
           '${g.pCapKN.toStringAsFixed(0)} kN',
-          'بمعادلة 0.35 fcu Ac + 0.67 fy As على المساحة المنفذة'),
+          'بمعادلة الكود على المساحة المنفذة: 0.35 fcu Ac + 0.67 fy As'),
       ('مقاومة العزم ثنائي الخطي',
           '${g.mCapXKNm.toStringAsFixed(0)} kN·m',
           'نقطة الاتزان ثم خطوط مستقيمة، مع معامل β'),
