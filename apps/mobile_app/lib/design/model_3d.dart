@@ -225,18 +225,26 @@ class _Model3DPainter extends CustomPainter {
       }
     }
 
-    // Beams and the floor plate at each level.
-    final bh = model.beamDepthM / 2, bw = model.beamWidthM / 2;
+    // Beams and the floor plate at each level. Each line is drawn at the depth
+    // its own engine sized, so the drawing follows the design rather than one
+    // depth for the whole building.
+    final depths = model.beamDepthPerLine;
+    double depthOf(String line) => (depths[line] ?? model.beamDepthM * 1000) / 1000;
+    final bw = model.beamWidthM / 2;
     for (var f = 0; f < levels.length; f++) {
       if (onlyFloor != null && onlyFloor != f) continue;
       final z = levels[f];
       // The slab plate, under the beams.
       box(0, w, 0, d, z - slabZ, z, const Color(0xFF6E86A3));
-      for (final x in xs) {
-        box(x - bw, x + bw, 0, d, z - model.beamDepthM, z, const Color(0xFF9FB3C8));
+      for (var i = 0; i < xs.length; i++) {
+        final x = xs[i];
+        final h = depthOf('Y${i + 1}');
+        box(x - bw, x + bw, 0, d, z - h, z, const Color(0xFF9FB3C8));
       }
-      for (final y in ys) {
-        box(0, w, y - bh, y + bh, z - model.beamDepthM, z, const Color(0xFF9FB3C8));
+      for (var j = 0; j < ys.length; j++) {
+        final y = ys[j];
+        final h = depthOf('X${j + 1}');
+        box(0, w, y - bw, y + bw, z - h, z, const Color(0xFF9FB3C8));
       }
     }
 

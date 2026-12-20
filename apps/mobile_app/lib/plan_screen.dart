@@ -93,9 +93,15 @@ class _PlanScreenState extends State<PlanScreen> {
                   ),
                   const SizedBox(height: 14),
                   Text('Drawn as concrete: a box for every column, a box for every beam, a plate for every floor, '
-                      'all placed by the model\'s own coordinates and levels. The sections are provisional and come from his '
-                      'workbook (500 x 500 columns, 700 mm beams, 140 mm slabs) until the element engines compute their own. '
-                      'Turning it changes nothing in the model.',
+                      'all placed by the model\'s own coordinates and levels. The beams are '
+                      '${(m.beamWidthM * 1000).toStringAsFixed(0)} x ${(m.beamDepthM * 1000).toStringAsFixed(0)} mm, '
+                      'the deepest section the beam engine sized, line by line, from this model\'s own spans and loads'
+                      '${m.beamDepthIsProvisional ? ' (no line could be sized, so his workbook\'s provisional 700 mm is drawn and labelled as provisional)' : ''}'
+                      '. The columns at '
+                      '${(m.columnSideM * 1000).toStringAsFixed(0)} mm and the slabs at '
+                      '${(m.slabThicknessM * 1000).toStringAsFixed(0)} mm are still his workbook\'s provisional values '
+                      'until their engines compute their own, and they are labelled as provisional wherever they are '
+                      'shown. Turning the model changes nothing in it.',
                       style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope', height: 1.5)),
                 ],
     );

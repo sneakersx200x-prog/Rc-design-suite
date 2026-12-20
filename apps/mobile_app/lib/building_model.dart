@@ -6,6 +6,9 @@
 // is connectivity, so the tributary area is computed here by geometry, and the
 // area his schedule states for each column is kept beside it as the check.
 
+import 'beam_design.dart';
+import 'continuous_beam.dart';
+
 class ColumnNode {
   const ColumnNode({
     required this.id,
@@ -89,7 +92,36 @@ class BuildingModel {
   /// provisional wherever the model is shown as a solid.
   double get columnSideM => 0.50;
   double get beamWidthM => 0.25;
-  double get beamDepthM => 0.70;
+
+  /// The beam depth the engine designs for the heaviest line in this model, in
+  /// metres. It is computed from the model's own spans and loads, so changing a
+  /// span or a floor changes the depth everywhere it is drawn, with no rebuild.
+  /// The provisional 700 mm from his workbook is used only if no line can be
+  /// sized, and the screens say when that happened.
+  double get beamDepthM {
+    final depths = beamDepthPerLine;
+    final deepest = depths.values.fold(0.0, (a, b) => b > a ? b : a);
+    return deepest > 0 ? deepest / 1000 : 0.70;
+  }
+
+  /// The depth each line was designed to, in mm, by line name. A line that
+  /// could not be sized is absent rather than zero, so nothing reads it as a
+  /// section.
+  Map<String, double> get beamDepthPerLine {
+    final out = <String, double>{};
+    for (final line in beamLines) {
+      final r = ContinuousBeam([
+        for (final b in line.beams) BeamSpan(lengthM: b.spanM, wKnm: b.lineLoadKNm),
+      ]).solve();
+      final d = designBeamLine(r, BeamDesignInputs(widthMm: beamWidthM * 1000));
+      if (d.depthMm > 0) out[line.name] = d.depthMm;
+    }
+    return out;
+  }
+
+  /// True only when no line could be sized and the provisional 700 mm is what
+  /// is being drawn, so a screen can say which it is showing.
+  bool get beamDepthIsProvisional => beamDepthPerLine.isEmpty;
   double get slabThicknessM => 0.14;
 
   /// How many floors the building has, and the storey height. His file states

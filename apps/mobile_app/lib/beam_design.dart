@@ -140,5 +140,6 @@ String _fireLine(double? hours) {
   if (hours == 2) {
     return '2 h: cover required 30 mm (Table 2-26, p 2-39)';
   }
-  return '${hours.toStringAsFixed(0)} h: REVIEW, only the 2 hour row of Table 2-26 is transcribed';
+  return '${hours.toStringAsFixed(0)} h: REVIEW, not a pass. The ${hours.toStringAsFixed(0)} hour row of '
+      'Table 2-26 is not transcribed yet, so no cover can be checked against it';
 }
