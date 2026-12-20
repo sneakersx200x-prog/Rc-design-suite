@@ -4,9 +4,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../building_model.dart';
 
-// The building as a projection of the model, not a second construction.
-// Every line here is a column, a beam or a slab edge the model already holds,
-// placed by its own coordinates and its own floor level.
+// The building as one solid, drawn from the model.
+//
+// The renderer is deliberately small and explicit: every element becomes a
+// closed prism of six faces, faces whose normal points away from the eye are
+// dropped, the rest are sorted far to near and filled opaque, and one fixed
+// light shades them by their normal. Nothing is transparent unless the ghost
+// switch is on, so a slab hides the floor below it and the building reads as
+// concrete rather than as glass.
 class Model3D extends StatefulWidget {
   const Model3D({super.key, required this.model, this.onFloorChanged});
   final BuildingModel model;
@@ -16,288 +21,340 @@ class Model3D extends StatefulWidget {
   State<Model3D> createState() => _Model3DState();
 }
 
+enum _Mode { orbit, walk }
+
 class _Model3DState extends State<Model3D> {
-  double _azimuth = 35;
-  double _elevation = 25;
+  double _azimuth = 38;
+  double _elevation = 22;
+  double _zoom = 1.0;
   int? _isolatedFloor;
-  bool _solid = true;
+  bool _ghost = false;
+  _Mode _mode = _Mode.orbit;
+  double _walkX = 2.5;
+  double _walkY = 2.5;
+
+  // Walk mode: standing on a floor, at eye height, looking along a heading.
+  int _walkFloor = 0;
+  double _heading = 35;
 
   @override
   Widget build(BuildContext context) {
+    final floors = widget.model.floors;
     return Column(children: [
       Expanded(
         child: GestureDetector(
-          onPanUpdate: (d) => setState(() {
-            _azimuth = (_azimuth + d.delta.dx * 0.6) % 360;
-            _elevation = (_elevation - d.delta.dy * 0.4).clamp(5.0, 80.0);
+          onScaleUpdate: (d) => setState(() {
+            if (_mode == _Mode.orbit) {
+              _azimuth = (_azimuth + d.focalPointDelta.dx * 0.55) % 360;
+              _elevation = (_elevation - d.focalPointDelta.dy * 0.35).clamp(4.0, 85.0);
+              if (d.scale != 1.0) _zoom = (_zoom * d.scale).clamp(0.5, 3.2);
+            } else {
+              // Drag walks: sideways turns the head, forward moves.
+              _heading = (_heading + d.focalPointDelta.dx * 0.35) % 360;
+              final step = d.focalPointDelta.dy * 0.02;
+              final r = _heading * math.pi / 180;
+              _walkX = (_walkX + math.sin(r) * step).clamp(0.6, widget.model.widthM - 0.6);
+              _walkY = (_walkY + math.cos(r) * step).clamp(0.6, widget.model.depthM - 0.6);
+            }
           }),
           child: Container(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              color: Colors.white.withValues(alpha: 0.03),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+              borderRadius: BorderRadius.circular(14),
+              color: const Color(0xFF081420),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
             ),
+            clipBehavior: Clip.antiAlias,
             child: CustomPaint(
-              painter: _Model3DPainter(
+              painter: _ModelPainter(
                 model: widget.model,
                 azimuthDeg: _azimuth,
                 elevationDeg: _elevation,
+                zoom: _zoom,
                 onlyFloor: _isolatedFloor,
-                solid: _solid,
+                ghost: _ghost,
+                walk: _mode == _Mode.walk,
+                walkFloor: _walkFloor,
+                walkX: _walkX,
+                walkY: _walkY,
+                headingDeg: _heading,
               ),
               child: const SizedBox.expand(),
             ),
           ),
         ),
       ),
-      const SizedBox(height: 10),
+      const SizedBox(height: 8),
       Row(children: [
-        GestureDetector(
-          onTap: () => setState(() => _solid = !_solid),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(5),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
-            ),
-            child: Text(_solid ? 'SOLID' : 'LINES',
-                style: const TextStyle(
-                    fontFamily: 'Manrope', fontSize: 8.5, fontWeight: FontWeight.w700, letterSpacing: 1.0, color: Color(0xFF9FB3C8))),
+        _chip(
+          _mode == _Mode.orbit ? 'ORBIT' : 'WALK',
+          active: _mode == _Mode.walk,
+          onTap: () => setState(() => _mode = _mode == _Mode.orbit ? _Mode.walk : _Mode.orbit),
+        ),
+        const SizedBox(width: 6),
+        _chip('GHOST', active: _ghost, onTap: () => setState(() => _ghost = !_ghost)),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            _mode == _Mode.walk
+                ? 'walking on F${_walkFloor + 1} at eye height, drag to turn and move'
+                : '${_azimuth.toStringAsFixed(0)}° / ${_elevation.toStringAsFixed(0)}°  ·  drag to orbit, pinch to zoom',
+            style: const TextStyle(fontFamily: 'Manrope', fontSize: 8.5, color: Color(0xFF7E93AA)),
+            overflow: TextOverflow.ellipsis,
           ),
         ),
-        const SizedBox(width: 10),
-        const Spacer(),
-        Text('${_azimuth.toStringAsFixed(0)}° / ${_elevation.toStringAsFixed(0)}°',
-            style: const TextStyle(fontFamily: 'Manrope', fontSize: 9, color: Color(0xFF7E93AA))),
-        const SizedBox(width: 12),
-        for (var f = 0; f < widget.model.floors && f < 6; f++)
-          GestureDetector(
-            onTap: () => setState(() => _isolatedFloor = _isolatedFloor == f ? null : f),
-            child: Container(
-              margin: const EdgeInsets.only(left: 4),
-              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(5),
-                color: _isolatedFloor == f ? const Color(0xFF2F82FF).withValues(alpha: 0.25) : Colors.white.withValues(alpha: 0.05),
-                border: Border.all(
-                    color: _isolatedFloor == f ? const Color(0xFF2F82FF) : Colors.white.withValues(alpha: 0.12)),
-              ),
-              child: Text('F${f + 1}',
-                  style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontSize: 8.5,
-                      fontWeight: FontWeight.w700,
-                      color: _isolatedFloor == f ? Colors.white : const Color(0xFF9FB3C8))),
-            ),
-          ),
+      ]),
+      const SizedBox(height: 6),
+      Row(children: [
+        _chip('ALL', active: _isolatedFloor == null, onTap: () => setState(() => _isolatedFloor = null)),
+        const SizedBox(width: 4),
+        _chip('TOP 2', active: _isolatedFloor == -2, onTap: () => setState(() => _isolatedFloor = -2)),
+        const SizedBox(width: 4),
+        for (var f = 0; f < floors && f < 8; f++) ...[
+          const SizedBox(width: 4),
+          _chip('F${f + 1}', active: _isolatedFloor == f, onTap: () => setState(() {
+            _isolatedFloor = _isolatedFloor == f ? null : f;
+            _walkFloor = f;
+          })),
+        ],
       ]),
     ]);
   }
+
+  Widget _chip(String label, {required bool active, required VoidCallback onTap}) => GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(5),
+            color: active ? const Color(0xFFE0B44A).withValues(alpha: 0.18) : Colors.white.withValues(alpha: 0.04),
+            border: Border.all(
+                color: active ? const Color(0xFFE0B44A) : Colors.white.withValues(alpha: 0.12)),
+          ),
+          child: Text(label,
+              style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontSize: 8.5,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.6,
+                  color: active ? const Color(0xFFF1D48A) : const Color(0xFF9FB3C8))),
+        ),
+      );
 }
 
-class _Model3DPainter extends CustomPainter {
-  _Model3DPainter({
+// ---- geometry and camera --------------------------------------------------
+
+class _V3 {
+  const _V3(this.x, this.y, this.z);
+  final double x, y, z;
+  _V3 operator -(_V3 o) => _V3(x - o.x, y - o.y, z - o.z);
+  _V3 operator +(_V3 o) => _V3(x + o.x, y + o.y, z + o.z);
+  _V3 operator *(double s) => _V3(x * s, y * s, z * s);
+  double dot(_V3 o) => x * o.x + y * o.y + z * o.z;
+  _V3 cross(_V3 o) => _V3(y * o.z - z * o.y, z * o.x - x * o.z, x * o.y - y * o.x);
+  _V3 get unit {
+    final l = math.sqrt(dot(this));
+    return l == 0 ? this : _V3(x / l, y / l, z / l);
+  }
+}
+
+class _Quad {
+  _Quad(this.points, this.normal, this.colour);
+  final List<_V3> points;
+  final _V3 normal;
+  final Color colour;
+}
+
+class _ModelPainter extends CustomPainter {
+  _ModelPainter({
     required this.model,
     required this.azimuthDeg,
     required this.elevationDeg,
+    required this.zoom,
     this.onlyFloor,
-    this.solid = true,
+    this.ghost = false,
+    this.walk = false,
+    this.walkFloor = 0,
+    this.walkX = 1,
+    this.walkY = 1,
+    this.headingDeg = 0,
   });
 
   final BuildingModel model;
-  final double azimuthDeg;
-  final double elevationDeg;
+  final double azimuthDeg, elevationDeg, zoom;
   final int? onlyFloor;
-  final bool solid;
+  final bool ghost, walk;
+  final int walkFloor;
+  final double walkX, walkY, headingDeg;
+
+  // One light, from above and to the left, fixed in the world so a face turned
+  // away from it is visibly darker at any camera angle.
+  static const _light = _V3(-0.45, -0.55, 0.70);
+
+  static const _colColumn = Color(0xFF8FA3B8);
+  static const _colBeam = Color(0xFFA9BCCC);
+  static const _colSlab = Color(0xFF6F8497);
 
   @override
   void paint(Canvas canvas, Size size) {
-    final az = azimuthDeg * math.pi / 180;
-    final el = elevationDeg * math.pi / 180;
+    final quads = <_Quad>[];
+    _build(quads);
+    if (quads.isEmpty) return;
 
-    // The whole building, centred, scaled to fit.
     final w = model.widthM, d = model.depthM, h = model.heightM;
-    final cx = w / 2, cy = d / 2, cz = h / 2;
+    final centre = _V3(w / 2, d / 2, h / 2);
 
-    Offset project(double x, double y, double z) {
-      final dx = x - cx, dy = y - cy, dz = z - cz;
-      final u = dx * math.cos(az) - dy * math.sin(az);
-      final v = dx * math.sin(az) + dy * math.cos(az);
-      return Offset(u, v * math.sin(el) - dz * math.cos(el));
+    // Camera.
+    final _V3 eye;
+    final _V3 forward;
+    if (walk) {
+      final zFloor = walkFloor * model.storeyHeightM;
+      eye = _V3(walkX, walkY, zFloor + 1.6);
+      final r = headingDeg * math.pi / 180;
+      forward = _V3(math.sin(r), math.cos(r), -0.10).unit;
+    } else {
+      final az = azimuthDeg * math.pi / 180, el = elevationDeg * math.pi / 180;
+      final dist = math.max(w, math.max(d, h)) * 2.2 / zoom;
+      eye = centre + _V3(math.cos(az) * math.cos(el), math.sin(az) * math.cos(el), math.sin(el)) * dist;
+      forward = (centre - eye).unit;
     }
+    final right = forward.cross(const _V3(0, 0, 1)).unit;
+    final up = right.cross(forward).unit;
 
-    // Fit the projected corners to the box, so the building fills the view at
-    // any rotation instead of shrinking as it turns.
-    var minX = double.infinity, maxX = -double.infinity;
-    var minY = double.infinity, maxY = -double.infinity;
-    for (final x in [0.0, w]) {
-      for (final y in [0.0, d]) {
-        for (final z in [0.0, h]) {
-          final p = project(x, y, z);
-          if (p.dx < minX) minX = p.dx;
-          if (p.dx > maxX) maxX = p.dx;
-          if (p.dy < minY) minY = p.dy;
-          if (p.dy > maxY) maxY = p.dy;
+    final focal = walk ? size.width * 0.8 : size.width * 1.5;
+    final cx = size.width / 2, cy = size.height * (walk ? 0.56 : 0.5);
+
+    // Far to near, so a near face covers a far one and nothing shows through.
+    final visible = <(_Quad, double)>[];
+    for (final q in quads) {
+      final toEye = eye - q.points.first;
+      if (q.normal.dot(toEye) <= 0) continue;
+      var depth = 0.0;
+      var behind = false;
+      for (final p in q.points) {
+        final rel = p - eye;
+        final z = rel.dot(forward);
+        if (z < 0.08) behind = true;
+        depth += z;
+      }
+      if (behind) continue;
+      visible.add((q, depth / q.points.length));
+    }
+    visible.sort((a, b) => b.$2.compareTo(a.$2));
+
+    for (final (q, _) in visible) {
+      final path = Path();
+      var first = true;
+      for (final p in q.points) {
+        final rel = p - eye;
+        final z = rel.dot(forward);
+        final sx = cx + rel.dot(right) * focal / z;
+        final sy = cy - rel.dot(up) * focal / z;
+        if (first) {
+          path.moveTo(sx, sy);
+          first = false;
+        } else {
+          path.lineTo(sx, sy);
         }
       }
-    }
-    final pad = 26.0;
-    final scale = math.min(
-      (size.width - pad * 2) / math.max(maxX - minX, 1e-6),
-      (size.height - pad * 2) / math.max(maxY - minY, 1e-6),
-    );
-    final midX = (minX + maxX) / 2, midY = (minY + maxY) / 2;
-    Offset toScreen(double x, double y, double z) {
-      final p = project(x, y, z);
-      return Offset(size.width / 2 + (p.dx - midX) * scale, size.height / 2 + (p.dy - midY) * scale);
-    }
-
-    if (solid) {
-      _paintSolids(canvas, toScreen, project, scale);
-      return;
-    }
-
-    final columnPaint = Paint()
-      ..color = const Color(0xFF2F82FF).withValues(alpha: 0.85)
-      ..strokeWidth = 1.6;
-
-    final xs = model.xLines, ys = model.yLines;
-    final levels = [for (var f = 1; f <= model.floors; f++) f * model.storeyHeightM];
-    for (final x in xs) {
-      for (final y in ys) {
-        canvas.drawLine(toScreen(x, y, 0), toScreen(x, y, model.heightM), columnPaint);
-      }
-    }
-    for (var f = 0; f < levels.length; f++) {
-      if (onlyFloor != null && onlyFloor != f) continue;
-      final z = levels[f];
-      final bp = Paint()
-        ..color = Colors.white.withValues(alpha: 0.10 + 0.06 * f)
-        ..strokeWidth = 1;
-      for (final x in xs) {
-        canvas.drawLine(toScreen(x, 0, z), toScreen(x, d, z), bp);
-      }
-      for (final y in ys) {
-        canvas.drawLine(toScreen(0, y, z), toScreen(w, y, z), bp);
-      }
+      path.close();
+      final lambert = math.max(0.0, q.normal.unit.dot(_light.unit));
+      final k = 0.42 + 0.58 * lambert;
+      final colour = Color.fromARGB(
+        255,
+        (q.colour.r * 255 * k).round().clamp(0, 255),
+        (q.colour.g * 255 * k).round().clamp(0, 255),
+        (q.colour.b * 255 * k).round().clamp(0, 255),
+      );
+      canvas.drawPath(path, Paint()..color = ghost ? colour.withValues(alpha: 0.35) : colour);
+      canvas.drawPath(
+          path,
+          Paint()
+            ..color = const Color(0xFF0A141E).withValues(alpha: 0.55)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 0.6);
     }
   }
 
-  /// The building as concrete: a box for every column and every beam, a plate
-  /// for every floor. Provisional sections, from his workbook, until the
-  /// element engines compute their own; the label on the screen says so.
-  void _paintSolids(
-    Canvas canvas,
-    Offset Function(double, double, double) toScreen,
-    Offset Function(double, double, double) project,
-    double scale,
-  ) {
+  void _build(List<_Quad> out) {
     final w = model.widthM, d = model.depthM;
     final xs = model.xLines, ys = model.yLines;
     final levels = [for (var f = 1; f <= model.floors; f++) f * model.storeyHeightM];
-    final faces = <_Face>[];
-
-    void box(double x0, double x1, double y0, double y1, double z0, double z1, Color colour) {
-      final p = [
-        [x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0],
-        [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1],
-      ];
-      void quad(List<int> idx) {
-        final pts = [for (final i in idx) toScreen(p[i][0], p[i][1], p[i][2])];
-        final depth = [for (final i in idx) project(p[i][0], p[i][1], p[i][2]).dy].reduce((a, b) => a + b) / 4;
-        faces.add(_Face(pts, depth, colour));
-      }
-
-      quad([4, 5, 6, 7]); // top
-      quad([0, 1, 5, 4]); // front
-      quad([1, 2, 6, 5]); // right
-      quad([2, 3, 7, 6]); // back
-      quad([3, 0, 4, 7]); // left
-    }
-
     final half = model.columnSideM / 2;
     final slabZ = model.slabThicknessM;
     final bw = model.beamWidthM / 2;
     final depths = model.beamDepthPerLine;
     double depthOf(String line) => (depths[line] ?? model.beamDepthM * 1000) / 1000;
 
-    // The assembly, in the order the rules were given:
-    // a slab's top is at its floor level and its thickness goes down; a beam's
-    // top is at that slab's soffit and its depth goes down from there; a beam
-    // stops at the face of every column it meets; a column runs from the slab
-    // top below to the slab soffit above, so it never pierces a slab. Nothing
-    // here can overlap anything else.
-    for (var f = 0; f < levels.length; f++) {
-      final soffit = levels[f] - slabZ;
-      final below = f == 0 ? 0.0 : levels[f - 1];
-      if (onlyFloor != null && onlyFloor != f) continue;
+    void box(_V3 a, _V3 b, Color colour) {
+      final x0 = math.min(a.x, b.x), x1 = math.max(a.x, b.x);
+      final y0 = math.min(a.y, b.y), y1 = math.max(a.y, b.y);
+      final z0 = math.min(a.z, b.z), z1 = math.max(a.z, b.z);
+      void quad(List<_V3> p, _V3 n) => out.add(_Quad(p, n, colour));
+      final p000 = _V3(x0, y0, z0), p100 = _V3(x1, y0, z0), p110 = _V3(x1, y1, z0), p010 = _V3(x0, y1, z0);
+      final p001 = _V3(x0, y0, z1), p101 = _V3(x1, y0, z1), p111 = _V3(x1, y1, z1), p011 = _V3(x0, y1, z1);
+      quad([p001, p101, p111, p011], const _V3(0, 0, 1)); // top
+      quad([p000, p100, p110, p010], const _V3(0, 0, -1)); // bottom
+      quad([p000, p100, p101, p001], const _V3(0, -1, 0)); // front
+      quad([p110, p010, p011, p111], const _V3(0, 1, 0)); // back
+      quad([p100, p110, p111, p101], const _V3(1, 0, 0)); // right
+      quad([p010, p000, p001, p011], const _V3(-1, 0, 0)); // left
+    }
 
-      // Columns for this storey.
+    for (var f = 0; f < levels.length; f++) {
+      if (onlyFloor == -2) {
+        if (f < model.floors - 2) continue;
+      } else if (onlyFloor != null && onlyFloor != f) {
+        continue;
+      }
+      final top = levels[f];
+      final soffit = top - slabZ;
+      final below = f == 0 ? 0.0 : levels[f - 1];
+
+      // Columns: soffit of the slab below to the soffit of this slab. Nothing
+      // sticks out above a slab or below the ground.
       if (soffit > below) {
         for (final x in xs) {
           for (final y in ys) {
-            box(x - half, x + half, y - half, y + half, below, soffit, const Color(0xFF8FA6BF));
+            box(_V3(x - half, y - half, below), _V3(x + half, y + half, soffit), _colColumn);
           }
         }
       }
 
-      // The floor plate, its top at the floor level.
-      box(0, w, 0, d, soffit, levels[f], const Color(0xFF6E86A3));
+      // The floor plate: its top at the floor level, its thickness below.
+      box(_V3(0, 0, soffit), _V3(w, d, top), _colSlab);
 
-      // Beams: one segment per span, from column face to column face, so a beam
-      // never passes through a column. Where two beams meet with no column
-      // between them the deeper one is the through member and the other stops
-      // at its face; in this grid every crossing has a column, so that case
-      // does not arise yet and the rule is stated on screen rather than implied.
+      // Beams: top at the slab soffit, stopping at every column face.
       for (var j = 0; j < ys.length; j++) {
         final y = ys[j];
-        final h = depthOf('X${j + 1}');
+        final dep = depthOf('X${j + 1}');
         for (var i = 0; i < xs.length - 1; i++) {
           final xa = xs[i] + half, xb = xs[i + 1] - half;
           if (xb <= xa) continue;
-          box(xa, xb, y - bw, y + bw, soffit - h, soffit, const Color(0xFF9FB3C8));
+          box(_V3(xa, y - bw, soffit - dep), _V3(xb, y + bw, soffit), _colBeam);
         }
       }
       for (var i = 0; i < xs.length; i++) {
         final x = xs[i];
-        final h = depthOf('Y${i + 1}');
+        final dep = depthOf('Y${i + 1}');
         for (var j = 0; j < ys.length - 1; j++) {
           final ya = ys[j] + half, yb = ys[j + 1] - half;
           if (yb <= ya) continue;
-          box(x - bw, x + bw, ya, yb, soffit - h, soffit, const Color(0xFF9FB3C8));
+          box(_V3(x - bw, ya, soffit - dep), _V3(x + bw, yb, soffit), _colBeam);
         }
       }
-    }
-
-    // Back to front, so a near face covers a far one.
-    faces.sort((a, b) => a.depth.compareTo(b.depth));
-    final edge = Paint()
-      ..color = const Color(0xFF04101C).withValues(alpha: 0.55)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.5;
-    for (final f in faces) {
-      final path = Path()..moveTo(f.points[0].dx, f.points[0].dy);
-      for (var i = 1; i < f.points.length; i++) {
-        path.lineTo(f.points[i].dx, f.points[i].dy);
-      }
-      path.close();
-      canvas.drawPath(path, Paint()..color = f.colour.withValues(alpha: 0.92));
-      canvas.drawPath(path, edge);
     }
   }
 
   @override
-  bool shouldRepaint(covariant _Model3DPainter old) =>
+  bool shouldRepaint(covariant _ModelPainter old) =>
       old.azimuthDeg != azimuthDeg ||
       old.elevationDeg != elevationDeg ||
+      old.zoom != zoom ||
       old.onlyFloor != onlyFloor ||
-      old.solid != solid;
-}
-
-
-class _Face {
-  _Face(this.points, this.depth, this.colour);
-  final List<Offset> points;
-  final double depth;
-  final Color colour;
+      old.ghost != ghost ||
+      old.walk != walk ||
+      old.walkFloor != walkFloor ||
+      old.walkX != walkX ||
+      old.walkY != walkY ||
+      old.headingDeg != headingDeg;
 }
