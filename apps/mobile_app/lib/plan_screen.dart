@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'beam_line_screen.dart';
 import 'building_model.dart';
 import 'design/model_3d.dart';
 import 'design/sheet_scaffold.dart';
@@ -95,7 +96,7 @@ class _PlanScreenState extends State<PlanScreen> {
   }
 
   List<Widget> _elements(BuildingModel m) {
-    final beams = m.beams;
+    final lines = m.beamLines;
     final panels = m.panels;
     return [
       SectionLabel('SLAB PANELS', trailing: '${panels.length} · from the grid'),
@@ -111,22 +112,24 @@ class _PlanScreenState extends State<PlanScreen> {
       if (panels.length > 6)
         Text('and ${panels.length - 6} more panels', style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope')),
       const SizedBox(height: 20),
-      SectionLabel('BEAMS', trailing: '${beams.length} · line load from their bays'),
+      SectionLabel('BEAM LINES', trailing: '${lines.length} · tap one for its diagrams'),
       const SizedBox(height: 4),
-      for (final b in beams.take(8))
+      for (final line in lines)
         _ElementRow(
-          id: b.id,
-          title: '${b.axis} · span ${b.spanM.toStringAsFixed(1)} m',
+          id: 'B${lines.indexOf(line) + 1}',
+          title: '${line.axis} · ${line.beams.length} span'
+              '${line.beams.length == 1 ? '' : 's'} '
+              '${line.beams.map((b) => b.spanM.toStringAsFixed(1)).join(' + ')} m',
           // wL²/8 is a simple-span estimate and nothing more. A continuous beam
           // is governed by its support moment, so this number is labelled for
           // what it is and is never used as a design value.
-          detail: 'tributary ${b.tributaryWidthM.toStringAsFixed(2)} m  ·  '
-              'wL²/8 = ${b.simpleMomentKNm.toStringAsFixed(1)} kN·m, a simple-span estimate only',
-          value: b.lineLoadKNm.toStringAsFixed(2),
+          detail: 'tributary ${line.beams.first.tributaryWidthM.toStringAsFixed(2)} m  ·  '
+              'wL²/8 = ${line.beams.first.simpleMomentKNm.toStringAsFixed(1)} kN·m, a simple-span estimate only',
+          value: line.lineLoadKNm.toStringAsFixed(2),
           unit: 'kN/m',
+          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => BeamLineScreen(line: line, model: m))),
         ),
-      if (beams.length > 8)
-        Text('and ${beams.length - 8} more beams', style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope')),
     ];
   }
 
@@ -199,12 +202,13 @@ class _PlanScreenState extends State<PlanScreen> {
 }
 
 class _ElementRow extends StatelessWidget {
-  const _ElementRow({required this.id, required this.title, required this.detail, required this.value, required this.unit});
+  const _ElementRow({required this.id, required this.title, required this.detail, required this.value, required this.unit, this.onTap});
   final String id, title, detail, value, unit;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    final row = Padding(
       padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 9),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
@@ -227,6 +231,12 @@ class _ElementRow extends StatelessWidget {
         const SizedBox(height: 3),
         Text(detail, style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope')),
       ]),
+    );
+    if (onTap == null) return row;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Row(children: [Expanded(child: row), const Icon(Icons.chevron_right, size: 16, color: Color(0xFF5E7186))]),
     );
   }
 }

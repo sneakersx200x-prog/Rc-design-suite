@@ -43,10 +43,10 @@ class _ContinuousPainter extends CustomPainter {
     final width = size.width - padL - padR;
     double xOf(double chainageM) => padL + width * chainageM / total;
 
-    final panelH = (size.height - 44) / 3;
+    final panelH = (size.height - 84) / 3;
     final loadTop = 16.0;
-    final shearTop = loadTop + panelH + 14;
-    final momentTop = shearTop + panelH + 14;
+    final shearTop = loadTop + panelH + 34;
+    final momentTop = shearTop + panelH + 34;
 
     // Support chainages.
     final supports = <double>[];
@@ -58,7 +58,7 @@ class _ContinuousPainter extends CustomPainter {
     supports.add(acc);
 
     // ---- load panel -------------------------------------------------------
-    _label(canvas, 'LOAD', Offset(2, loadTop - 12), _dim);
+    _label(canvas, 'LOAD  kN/m', Offset(2, loadTop - 13), _dim);
     final loadBase = loadTop + panelH - 18;
     final maxW = r.spans.map((s) => s.wKnm).fold(0.0, math.max);
     final arrowH = panelH * 0.55;
@@ -93,7 +93,7 @@ class _ContinuousPainter extends CustomPainter {
     // Reactions, upward, below the beam line.
     for (var i = 0; i < supports.length; i++) {
       final x = xOf(supports[i]);
-      final h = 14 + 12 * (r.reactions[i].abs() / math.max(1, r.designShear));
+      final h = 10 + 8 * (r.reactions[i].abs() / math.max(1, r.designShear));
       canvas.drawLine(Offset(x, loadBase), Offset(x, loadBase + h),
           Paint()..color = _pos..strokeWidth = 1.4);
       _text(canvas, r.reactions[i].toStringAsFixed(1),
@@ -105,7 +105,7 @@ class _ContinuousPainter extends CustomPainter {
     }
 
     // ---- shear panel ------------------------------------------------------
-    _label(canvas, 'SHEAR  kN', Offset(2, shearTop - 12), _dim);
+    _label(canvas, 'SHEAR  kN', Offset(2, shearTop - 13), _dim);
     final vMax = math.max(1e-9, r.reactions.map((e) => e.abs()).fold(0.0, math.max));
     final shearAxis = shearTop + panelH / 2;
     final vScale = (panelH * 0.42) / vMax;
@@ -114,7 +114,7 @@ class _ContinuousPainter extends CustomPainter {
     _polyline(canvas, r, xOf, (p) => shearAxis - p.vKn * vScale, _pos, shearAxis);
 
     // ---- moment panel -----------------------------------------------------
-    _label(canvas, 'MOMENT  kN.m', Offset(2, momentTop - 12), _dim);
+    _label(canvas, 'MOMENT  kN.m', Offset(2, momentTop - 13), _dim);
     final mMax = math.max(1e-9, r.designMoment);
     final momentAxis = momentTop + panelH * 0.42;
     final mScale = (panelH * 0.36) / mMax;
@@ -245,10 +245,23 @@ class BeamDiagramCard extends StatelessWidget {
         _row('Max hogging', '${result.maxHogging.toStringAsFixed(1)} kN.m'),
         _row('Design moment', '${result.designMoment.toStringAsFixed(1)} kN.m'),
         _row('Max shear', '${result.designShear.toStringAsFixed(1)} kN'),
+        _row('Load on the beam', '${_totalLoad.toStringAsFixed(1)} kN'),
+        _row('Sum of reactions', '${_sumReactions.toStringAsFixed(1)} kN'),
         _row('Fire', firePeriodSet ? 'checked' : 'not evaluated, no fire period set'),
       ]),
     );
   }
+
+  /// The load the spans carry, and the reactions that carry it. Both are on
+  /// the screen so the reader can add them up and see them agree.
+  double get _totalLoad => result.spans.fold<double>(
+      0,
+      (a, s) =>
+          a +
+          s.wKnm * s.lengthM +
+          s.pointLoads.fold<double>(0, (b, p) => b + p.kn));
+
+  double get _sumReactions => result.reactions.fold<double>(0, (a, b) => a + b);
 
   Widget _row(String k, String v) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 2),

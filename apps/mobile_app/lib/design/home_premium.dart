@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../beam_screen.dart';
 import '../eval/workbook_source.dart';
+import '../settings_screen.dart';
 import '../column_screen.dart';
 import '../footing_screen.dart';
 import '../pile_cap_screen.dart';
@@ -84,7 +85,7 @@ class HomePremium extends StatelessWidget {
               const SizedBox(height: 22),
               _ProjectCard(projectName: projectName, verdict: verdict),
               const SizedBox(height: 12),
-              const WorkbookCard(),
+              _SettingsRow(),
               const SizedBox(height: 20),
               // The design pages he can enter now. They are not part of his
               // eight-module grid, so the count on that grid stays his.
@@ -172,7 +173,14 @@ class _Header extends StatelessWidget {
                 fontWeight: FontWeight.w600,
                 color: Color(0xFF7E93AA))),
         const SizedBox(width: 12),
-        const Icon(Icons.settings_outlined, size: 18, color: Color(0xFF9FB3C8)),
+        IconButton(
+          onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const SettingsScreen())),
+          padding: EdgeInsets.zero,
+          constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+          icon: const Icon(Icons.settings_outlined, size: 18, color: Color(0xFF9FB3C8)),
+          tooltip: 'Settings',
+        ),
       ]),
       const SizedBox(height: 12),
       const HairRule(ticks: true),
@@ -266,7 +274,7 @@ class _ProjectCard extends StatelessWidget {
               ),
             ]),
             const SizedBox(height: 7),
-            const Text('The workbook is the reference',
+            const Text('Computed by the app, in the app',
                 style: TextStyle(fontFamily: 'Manrope', fontSize: 9.5, color: Color(0xFF7E93AA))),
           ]),
         ),
@@ -283,6 +291,45 @@ class _ProjectCard extends StatelessWidget {
   }
 }
 
+
+/// One quiet line to settings. The workbook lives in there, as an optional
+/// comparison, because the app does not need it to work and must never say it
+/// does.
+class _SettingsRow extends StatelessWidget {
+  const _SettingsRow();
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(10),
+          onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const SettingsScreen())),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+            child: Row(children: const [
+              Icon(Icons.tune, size: 14, color: Color(0xFF8CA0B8)),
+              SizedBox(width: 7),
+              Text('SETTINGS',
+                  style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontSize: 9.5,
+                      letterSpacing: 1.6,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF8CA0B8))),
+              SizedBox(width: 8),
+              Expanded(
+                child: Text('units, optional workbook comparison',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontFamily: 'Manrope', fontSize: 9.5, color: Color(0xFF5E7186))),
+              ),
+              Icon(Icons.chevron_right, size: 14, color: Color(0xFF5E7186)),
+            ]),
+          ),
+        ),
+      );
+}
 
 /// The workbook the app is reading. No workbook is bundled: the file comes from
 /// the device, is read as it was saved, and is remembered so the next launch

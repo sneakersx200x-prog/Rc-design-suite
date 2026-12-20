@@ -240,3 +240,44 @@ class BuildingModel {
   /// The load his Columns sheet states for the same columns, where it states one.
   static const Map<String, double> schedulePuKN = {};
 }
+
+/// One grid line's worth of beams: the spans of a single continuous member,
+/// taken in order along the line. This is what the beam engine solves and what
+/// a tap on a beam opens.
+class BeamLine {
+  BeamLine({required this.name, required this.axis, required this.beams});
+  final String name;
+  final String axis;
+  final List<BeamNode> beams;
+
+  double get totalSpanM => beams.fold(0.0, (a, b) => a + b.spanM);
+  double get lineLoadKNm => beams.first.lineLoadKNm;
+  bool get continuous => beams.length > 1;
+}
+
+extension BeamLines on BuildingModel {
+  /// Every beam line in the model, X lines first and then Y lines, each named
+  /// by the grid line it sits on.
+  List<BeamLine> get beamLines {
+    final out = <BeamLine>[];
+    final n = beams;
+    var i = 0;
+    for (var j = 0; j < yLines.length; j++) {
+      final line = n.sublist(i, i + xSpans.length);
+      out.add(BeamLine(
+          name: 'X${j + 1}',
+          axis: 'along X, on grid line ${(yLines[j]).toStringAsFixed(1)} m',
+          beams: line));
+      i += xSpans.length;
+    }
+    for (var k = 0; k < xLines.length; k++) {
+      final line = n.sublist(i, i + ySpans.length);
+      out.add(BeamLine(
+          name: 'Y${k + 1}',
+          axis: 'along Y, on grid line ${(xLines[k]).toStringAsFixed(1)} m',
+          beams: line));
+      i += ySpans.length;
+    }
+    return out;
+  }
+}

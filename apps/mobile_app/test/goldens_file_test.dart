@@ -18,6 +18,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:monsha/beam_screen.dart';
 import 'package:monsha/column_screen.dart';
 import 'package:monsha/combined_footing_screen.dart';
+import 'package:monsha/beam_line_screen.dart';
 import 'package:monsha/continuous_beam.dart';
 import 'package:monsha/design/continuous_beam_diagrams.dart';
 import 'package:monsha/design/home_premium.dart';
@@ -129,6 +130,22 @@ void main() {
     await tester.pumpAndSettle();
     await expectLater(find.byType(PlanScreen),
         matchesGoldenFile('goldens/plan_3d.png'));
+  });
+
+  testWidgets('tapping a beam line in the model opens its diagrams', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const MaterialApp(home: PlanScreen()));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    await tester.tap(find.text('ELEMENTS'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('along X, on grid line').first);
+    await tester.pumpAndSettle();
+    expect(find.byType(BeamLineScreen), findsOneWidget);
+    await expectLater(find.byType(BeamLineScreen),
+        matchesGoldenFile('goldens/beam_line_tapped.png'));
   });
 
   testWidgets('the beam diagrams from the engine, continuity included', (tester) async {
