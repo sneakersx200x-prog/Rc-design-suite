@@ -6,9 +6,6 @@ import 'package:monsha/frame_solver.dart';
 // closed form for a fixed-ended beam, and the app's own three-moment
 // continuous-beam solution. A solver held only to itself proves nothing.
 
-const double _ei = 30000 * 0.005; // kN.m2, a concrete member
-const double _ea = 30000 * 0.125; // kN
-
 FrameMember _m(int i, int j, double w) =>
     FrameMember(i: i, j: j, eModulusKNm2: 30000, areaM2: 0.125, inertiaM4: 0.005, wKNm: w);
 
