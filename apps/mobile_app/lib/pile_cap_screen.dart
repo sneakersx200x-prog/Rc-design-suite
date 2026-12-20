@@ -106,12 +106,16 @@ class _PileCapScreenState extends State<PileCapScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // The Arabic status is the line a reader of this screen reads first,
+          // so it leads and it is the large one. The English line stays on the
+          // same panel as the safety label it is, one step quieter and second.
+          Text(_overallAr(),
+              style: const TextStyle(
+                  color: cReview, fontSize: 14, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 4),
           const Text('NOT VERIFIED - DO NOT USE FOR FINAL DESIGN',
-              style: TextStyle(
-                  color: cReview, fontSize: 12, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 6),
-          Text(_overallAr(), style: const TextStyle(color: cReview, fontSize: 12)),
-          const SizedBox(height: 6),
+              style: TextStyle(color: Color(0xFFB08050), fontSize: 10)),
+          const SizedBox(height: 8),
           // The crack check is why the steel is what it is. Said in one line,
           // with the margin, so the green tick cannot read as comfortable.
           // No digits inside the Arabic sentence: the bidi algorithm detaches a
@@ -149,16 +153,39 @@ class _PileCapScreenState extends State<PileCapScreen> {
           const SizedBox(height: 8),
           AspectRatio(
             aspectRatio: 1,
-            child: CustomPaint(painter: CapPlanPainter(input: input, result: r)),
+            child: CustomPaint(
+              painter: CapPlanPainter(
+                input: input,
+                result: r,
+                // The painter cannot inherit the theme, so the label style is
+                // handed to it. Without this the dimension text renders as
+                // boxes in a headless render and as the wrong face on a phone.
+                labelStyle: DefaultTextStyle.of(context)
+                    .style
+                    .copyWith(
+                      color: kCoverFace,
+                      fontSize: 9,
+                      fontFamily: 'Roboto',
+                      decoration: TextDecoration.none),
+              ),
+            ),
           ),
           const SizedBox(height: 6),
           // A drawing an engineer cannot read at a glance is one he will not
           // trust, so both gold marks are named.
+          // One fact per line, and no dash characters: an engineer reads this on
+          // a phone, not on a drawing sheet.
           Text(
-            'المربع الذهبي: العمود، على ${input.colX.toStringAsFixed(0)} مم من حرف الكاب — '
-            'وليس على مركز مجموعة الخوازيق ${r.centroidX.toStringAsFixed(0)} مم، وهذا ما '
-            'تنص عليه مدخلات الشيت. الخط الذهبي: الوجه الحاكم للانحناء.',
-            style: const TextStyle(color: kCoverFace, fontSize: 10, height: 1.6),
+            'المربع الذهبي هو العمود، على ${input.colX.toStringAsFixed(0)} مم من حرف الكاب.',
+            style: const TextStyle(color: kCoverFace, fontSize: 10, height: 1.7),
+          ),
+          Text(
+            'مركز مجموعة الخوازيق عند ${r.centroidX.toStringAsFixed(0)} مم، أي أن العمود ليس عليه.',
+            style: const TextStyle(color: kCoverFace, fontSize: 10, height: 1.7),
+          ),
+          const Text(
+            'الخط الذهبي هو الوجه الحاكم للانحناء.',
+            style: TextStyle(color: kCoverFace, fontSize: 10, height: 1.7),
           ),
         ],
       ),
@@ -368,14 +395,17 @@ class _PileCapScreenState extends State<PileCapScreen> {
 /// Plan of the cap: outline, the piles with their reaction, the column, and the
 /// governing face marked. Drawn from the result, never from a fixed picture.
 class CapPlanPainter extends CustomPainter {
-  CapPlanPainter({required this.input, required this.result});
+  CapPlanPainter({required this.input, required this.result, required this.labelStyle});
 
   final PileCapInput input;
   final PileCapResult result;
+  final TextStyle labelStyle;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final pad = 10.0;
+    // Margins carry the dimension lines, so the plan itself is drawn inside a
+    // band: the drawing has to be readable on site, not only in a caption.
+    final pad = 36.0;
     final scale = (size.width - 2 * pad) / input.b;
     final h = input.l * scale;
     final top = (size.height - h) / 2;
@@ -433,11 +463,73 @@ class CapPlanPainter extends CustomPainter {
         ..color = cReview
         ..strokeWidth = 1.2,
     );
+
+    _dimensions(canvas, size, p, scale, top, capRect);
+  }
+
+  /// The dimension layer: overall size, pile spacing both ways, and the edge
+  /// distance from a pile centre to the cap face. Drawn from the same numbers
+  /// the calculation uses, so a dimension can never disagree with the design.
+  void _dimensions(Canvas canvas, Size size, Offset Function(double, double) p,
+      double scale, double top, Rect capRect) {
+    final paint = Paint()
+      ..color = kCoverFace
+      ..strokeWidth = 1.0;
+    final xs = input.pileX.take(input.pileCount).toSet().toList()..sort();
+    final ys = input.pileY.take(input.pileCount).toSet().toList()..sort();
+    final tick = 3.5;
+
+    void label(String text, Offset at) {
+      final tp = TextPainter(
+        text: TextSpan(text: text, style: labelStyle),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      tp.paint(canvas, at - Offset(tp.width / 2, tp.height / 2));
+    }
+
+    void dimH(double x1, double x2, double y, String text, {double offset = 0}) {
+      final a = p(x1, 0), b = p(x2, 0);
+      final yy = y;
+      canvas.drawLine(Offset(a.dx, yy), Offset(b.dx, yy), paint);
+      canvas.drawLine(Offset(a.dx, yy - tick), Offset(a.dx, yy + tick), paint);
+      canvas.drawLine(Offset(b.dx, yy - tick), Offset(b.dx, yy + tick), paint);
+      label(text, Offset((a.dx + b.dx) / 2, yy - 8 + offset));
+    }
+
+    void dimV(double y1, double y2, double x, String text, {double labelDx = 16}) {
+      final a = p(0, y1), b = p(0, y2);
+      canvas.drawLine(Offset(x, a.dy), Offset(x, b.dy), paint);
+      canvas.drawLine(Offset(x - tick, a.dy), Offset(x + tick, a.dy), paint);
+      canvas.drawLine(Offset(x - tick, b.dy), Offset(x + tick, b.dy), paint);
+      final tp = TextPainter(
+        text: TextSpan(text: text, style: labelStyle),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      canvas.save();
+      canvas.translate(x + labelDx, (a.dy + b.dy) / 2);
+      canvas.rotate(-1.5708);
+      tp.paint(canvas, Offset(-tp.width / 2, -tp.height / 2));
+      canvas.restore();
+    }
+
+    // overall size, below and right
+    dimH(0, input.b, capRect.bottom + 20, input.b.toStringAsFixed(0));
+    dimV(0, input.l, capRect.right + 24, input.l.toStringAsFixed(0));
+    // edge distance, from the cap face to the first pile centre, above
+    dimH(0, xs.first, capRect.top - 10, xs.first.toStringAsFixed(0));
+    // pile spacing, between the first two pile lines, inside the band
+    if (xs.length > 1) {
+      dimH(xs.first, xs[1], capRect.top - 24, (xs[1] - xs.first).toStringAsFixed(0));
+    }
+    if (ys.length > 1) {
+      dimV(ys.first, ys[1], capRect.right + 8, (ys[1] - ys.first).toStringAsFixed(0),
+          labelDx: -16);
+    }
   }
 
   @override
   bool shouldRepaint(covariant CapPlanPainter old) =>
-      old.input != input || old.result != result;
+      old.input != input || old.result != result || old.labelStyle != labelStyle;
 }
 
 const Color kInkForStroke = Color(0xFF0A0F14);
