@@ -176,7 +176,13 @@ class _PileCapScreenState extends State<PileCapScreen> {
           // One fact per line, and no dash characters: an engineer reads this on
           // a phone, not on a drawing sheet.
           Text(
-            'المربع الذهبي هو العمود، على ${input.colX.toStringAsFixed(0)} مم من حرف الكاب.',
+            'المربع الذهبي هو العمود، ومقاسه '
+            '${input.colB.toStringAsFixed(0)} × ${input.colH.toStringAsFixed(0)} مم.',
+            style: const TextStyle(color: kCoverFace, fontSize: 10, height: 1.7),
+          ),
+          Text(
+            'مركز العمود على ${input.colX.toStringAsFixed(0)} مم من الحرف الأيسر '
+            'و${input.colY.toStringAsFixed(0)} مم من الحرف السفلي.',
             style: const TextStyle(color: kCoverFace, fontSize: 10, height: 1.7),
           ),
           Text(
@@ -405,7 +411,7 @@ class CapPlanPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     // Margins carry the dimension lines, so the plan itself is drawn inside a
     // band: the drawing has to be readable on site, not only in a caption.
-    final pad = 36.0;
+    final pad = 76.0;
     final scale = (size.width - 2 * pad) / input.b;
     final h = input.l * scale;
     final top = (size.height - h) / 2;
@@ -452,6 +458,20 @@ class CapPlanPainter extends CustomPainter {
           ..color = kInkForStroke
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.2);
+    // The section itself is labelled, not just pointed at: a reader should never
+    // have to guess which box is the column or how big it is.
+    _label(
+      canvas,
+      '${input.colB.toStringAsFixed(0)}×${input.colH.toStringAsFixed(0)}',
+      Offset(colRect.center.dx, colRect.top - 9),
+    );
+    // Centre mark, so the offset dimensions land on something visible.
+    final markPaint = Paint()
+      ..color = kCoverFace
+      ..strokeWidth = 0.8;
+    final cm = colRect.center;
+    canvas.drawLine(cm - const Offset(9, 0), cm + const Offset(9, 0), markPaint);
+    canvas.drawLine(cm - const Offset(0, 9), cm + const Offset(0, 9), markPaint);
 
     // The face the governing moment is taken at, so the number in the table has
     // a place on the drawing.
@@ -467,63 +487,73 @@ class CapPlanPainter extends CustomPainter {
     _dimensions(canvas, size, p, scale, top, capRect);
   }
 
-  /// The dimension layer: overall size, pile spacing both ways, and the edge
-  /// distance from a pile centre to the cap face. Drawn from the same numbers
-  /// the calculation uses, so a dimension can never disagree with the design.
+  /// The dimension layer. Two chains per direction: the pile pattern on one
+  /// side, the column position on the other, and the overall size outside both.
+  /// Every number is read from the same input the calculation uses, so a
+  /// dimension can never disagree with the design.
   void _dimensions(Canvas canvas, Size size, Offset Function(double, double) p,
       double scale, double top, Rect capRect) {
     final paint = Paint()
       ..color = kCoverFace
       ..strokeWidth = 1.0;
+    final tick = 3.5;
     final xs = input.pileX.take(input.pileCount).toSet().toList()..sort();
     final ys = input.pileY.take(input.pileCount).toSet().toList()..sort();
-    final tick = 3.5;
 
-    void label(String text, Offset at) {
-      final tp = TextPainter(
-        text: TextSpan(text: text, style: labelStyle),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      tp.paint(canvas, at - Offset(tp.width / 2, tp.height / 2));
+    void chainH(List<double> mm, double y, double labelDy) {
+      final px = mm.map((m) => p(m, 0).dx).toList();
+      canvas.drawLine(Offset(px.first, y), Offset(px.last, y), paint);
+      for (final x in px) {
+        canvas.drawLine(Offset(x, y - tick), Offset(x, y + tick), paint);
+      }
+      for (var i = 0; i < px.length - 1; i++) {
+        _label(canvas, (mm[i + 1] - mm[i]).toStringAsFixed(0),
+            Offset((px[i] + px[i + 1]) / 2, y + labelDy));
+      }
     }
 
-    void dimH(double x1, double x2, double y, String text, {double offset = 0}) {
-      final a = p(x1, 0), b = p(x2, 0);
-      final yy = y;
-      canvas.drawLine(Offset(a.dx, yy), Offset(b.dx, yy), paint);
-      canvas.drawLine(Offset(a.dx, yy - tick), Offset(a.dx, yy + tick), paint);
-      canvas.drawLine(Offset(b.dx, yy - tick), Offset(b.dx, yy + tick), paint);
-      label(text, Offset((a.dx + b.dx) / 2, yy - 8 + offset));
+    void chainV(List<double> mm, double x, double labelDx) {
+      final py = mm.map((m) => p(0, m).dy).toList();
+      canvas.drawLine(Offset(x, py.first), Offset(x, py.last), paint);
+      for (final y in py) {
+        canvas.drawLine(Offset(x - tick, y), Offset(x + tick, y), paint);
+      }
+      for (var i = 0; i < py.length - 1; i++) {
+        _label(canvas, (mm[i + 1] - mm[i]).toStringAsFixed(0),
+            Offset(x + labelDx, (py[i] + py[i + 1]) / 2),
+            rotated: true);
+      }
     }
 
-    void dimV(double y1, double y2, double x, String text, {double labelDx = 16}) {
-      final a = p(0, y1), b = p(0, y2);
-      canvas.drawLine(Offset(x, a.dy), Offset(x, b.dy), paint);
-      canvas.drawLine(Offset(x - tick, a.dy), Offset(x + tick, a.dy), paint);
-      canvas.drawLine(Offset(x - tick, b.dy), Offset(x + tick, b.dy), paint);
-      final tp = TextPainter(
-        text: TextSpan(text: text, style: labelStyle),
-        textDirection: TextDirection.ltr,
-      )..layout();
+    // pile pattern: face to first pile, then every bay, then to the far face
+    final pileX = <double>[0, ...xs, input.b];
+    final pileY = <double>[0, ...ys, input.l];
+    chainH(pileX, capRect.top - 16, -9);
+    chainV(pileY, capRect.left - 26, -16);
+
+    // column position: face to centre, centre to the far face
+    chainH(<double>[0, input.colX, input.b], capRect.bottom + 16, 9);
+    chainV(<double>[0, input.colY, input.l], capRect.right + 26, 16);
+
+    // overall size, outside both chains
+    chainH(<double>[0, input.b], capRect.bottom + 46, 9);
+    chainV(<double>[0, input.l], capRect.right + 52, 14);
+  }
+
+  void _label(Canvas canvas, String text, Offset at,
+      {bool rotated = false, TextStyle? style}) {
+    final tp = TextPainter(
+      text: TextSpan(text: text, style: style ?? labelStyle),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    if (rotated) {
       canvas.save();
-      canvas.translate(x + labelDx, (a.dy + b.dy) / 2);
+      canvas.translate(at.dx, at.dy);
       canvas.rotate(-1.5708);
       tp.paint(canvas, Offset(-tp.width / 2, -tp.height / 2));
       canvas.restore();
-    }
-
-    // overall size, below and right
-    dimH(0, input.b, capRect.bottom + 20, input.b.toStringAsFixed(0));
-    dimV(0, input.l, capRect.right + 24, input.l.toStringAsFixed(0));
-    // edge distance, from the cap face to the first pile centre, above
-    dimH(0, xs.first, capRect.top - 10, xs.first.toStringAsFixed(0));
-    // pile spacing, between the first two pile lines, inside the band
-    if (xs.length > 1) {
-      dimH(xs.first, xs[1], capRect.top - 24, (xs[1] - xs.first).toStringAsFixed(0));
-    }
-    if (ys.length > 1) {
-      dimV(ys.first, ys[1], capRect.right + 8, (ys[1] - ys.first).toStringAsFixed(0),
-          labelDx: -16);
+    } else {
+      tp.paint(canvas, at - Offset(tp.width / 2, tp.height / 2));
     }
   }
 
