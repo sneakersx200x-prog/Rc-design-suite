@@ -5,6 +5,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n.dart';
 import 'iso_frame.dart';
 import 'tokens.dart';
 
@@ -97,12 +98,14 @@ class SheetTopBar extends StatelessWidget {
             Text(title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: MTypeSheet.screen.copyWith(fontFamily: 'Manrope')),
+                style: MTypeSheet.screen.copyWith(
+                    fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'])),
             const SizedBox(height: 3),
             Text(subtitle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: MTypeSheet.eyebrow.copyWith(fontFamily: 'Manrope')),
+                style: MTypeSheet.eyebrow.copyWith(
+                    fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'])),
           ]),
         ),
         ...?actions,
@@ -196,7 +199,9 @@ class SectionLabel extends StatelessWidget {
     // it tells a reader whose number they are looking at before they read it.
     final ours = trailing != null && trailing!.toUpperCase().contains('OWN ENGINE');
     return Row(children: [
-      Text(text, style: MTypeSheet.section.copyWith(fontFamily: 'Manrope')),
+      Text(text,
+          style: MTypeSheet.section.copyWith(
+              fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'])),
       const SizedBox(width: 10),
       Expanded(child: Container(height: 1, color: Colors.white.withValues(alpha: 0.10))),
       if (trailing != null) ...[
@@ -407,11 +412,11 @@ class NoticeStrip extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: Colors.white.withValues(alpha: 0.09)),
       ),
-      child: const Row(children: [
-        Icon(Icons.info_outline, size: 15, color: Color(0xFFC77700)),
-        SizedBox(width: 10),
+      child: Row(children: [
+        const Icon(Icons.info_outline, size: 15, color: Color(0xFFC77700)),
+        const SizedBox(width: 10),
         Expanded(
-          child: Text('NOT VERIFIED - DO NOT USE FOR FINAL DESIGN',
+          child: Text(tr('NOT VERIFIED - DO NOT USE FOR FINAL DESIGN'),
               style: TextStyle(
                   fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                   fontSize: 10,

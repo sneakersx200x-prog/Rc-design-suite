@@ -127,6 +127,10 @@ const Map<String, String> _ar = {
   'medium weight': 'متوسط الوزن',
 
   // Columns
+  '{0} × {1}   ·   {2} bars   ·   {3} %': '{0} × {1}   ·   {2} سيخ   ·   {3} %',
+  'group {0}   ·   {1} m': 'مجموعة {0}   ·   {1} م',
+  'COLUMNS / STOREY GROUPS': 'الأعمدة / مجموعات الأدوار',
+  'NOT VERIFIED - DO NOT USE FOR FINAL DESIGN': 'غير مُتحقَّق منه - لا يُستخدم في تصميم نهائي',
   'GROUPS': 'المجموعات',
   'DETAIL': 'التفصيل',
   'GOVERNING CHECK': 'الحاكم',
@@ -236,6 +240,47 @@ const Map<String, String> _ar = {
       '{0} {1} مم أقل من {2} مم المطلوبة عند ساعتين، ولا تُسدّ إلا بالمحارة: {3} مم من {4} تضيف {5} مم، فيصبح {6} مم مكافئة مقابل {2} مم ({7})',
   '{0} {1} mm is below the {2} mm required at 2 h, and plaster does not close it: {3} mm equivalent against {2} mm ({4})':
       '{0} {1} مم أقل من {2} مم المطلوبة عند ساعتين، والمحارة لا تسد الفرق: {3} مم مكافئة مقابل {2} مم ({4})',
+
+  // Columns
+  'tap a row': 'اضغط صفاً',
+  '{0} GROUPS': 'المجموعات: {0}',
+  'The list opens on the governing row: the group with the higher of its two utilisations.':
+      'القائمة تبدأ بالصف الحاكم: المجموعة الأعلى في أحد استغلاليها.',
+  'WHAT DROVE IT': 'ما حكم عليه',
+  'his row, cell by cell': 'صفه، خانة بخانة',
+  'Group': 'المجموعة',
+  'build374, printed': 'build374، كما هو مطبوع',
+  'As provided': 'المسلّح الموفَّر',
+  'Governing (derived)': 'الحاكم (مشتق)',
+  'Axial utilisation  Pd / P cap': 'استغلال المحوري  Pd / P cap',
+  'Status, as printed: {0}': 'الحالة كما هي مطبوعة: {0}',
+  "Moments, his M'x then the app's Mx: Mx {0} then {1}, My {2} then {3} kN·m":
+      "العزوم، M'x عنده ثم Mx عند التطبيق: Mx {0} ثم {1}، My {2} ثم {3} kN·m",
+  'His row for the same column and group, as his file prints it. The codes line up because both number the grid the same way, so this is the same column and the difference is the method. His sheet has no frame in it: on the solid-slab system it takes the edge column moment as the beam\'s simple-span wL squared over 8 straight through, and gives an interior column none at all, so this interior column\'s design moment is its minimum-eccentricity floor. This card takes the joint moment the plane frame shares with the column. Two methods, not two frames disagreeing.':
+      'صفه لنفس العمود والمجموعة، كما يطبعه ملفه. الأكواد تتطابق لأن كليهما يرقّم الشبكة بالطريقة نفسها، فهذا هو العمود نفسه والفرق في الطريقة. ولا يوجد في شيمته إطار: في نظام البلاطات المصمتة يأخذ عزم عمود الحافة كعزم بحر بسيط wL تربيع على 8 مباشرة، ولا يعطي العمود الداخلي شيئاً، فعزم التصميم لهذا العمود الداخلي هو حد اللامركزية الأدنى. وهذه البطاقة تأخذ عزم العقدة الذي يقاسمه الإطار المستوي للعمود. طريقتان، لا إطاران متناقضان.',
+  'OVER 1.0': 'أعلى من 1.0',
+  'UNDER 1.0': 'أقل من 1.0',
+  'Steel provided  As': 'الحديد الموفَّر  As',
+  'Steel minimum  As,min': 'الحديد الأدنى  As,min',
+  'Section did not settle: the sizing iteration oscillated between two sizes on this group, and the larger of the two was taken. That is a guard, not a converged answer, and it is said here rather than hidden.':
+      'القطاع لم يستقر: تكرار التحجيم تذبذب بين مقاسين في هذه المجموعة، وأُخذ الأكبر منهما. هذا تحوّط لا جواب متقارب، ويُقال هنا بدلاً من إخفائه.',
+  'Section raised to the group above: this group sized smaller on its own load and was lifted to the size of the group above it, because a column is not detailed smaller than the one over it.':
+      'رُفع القطاع إلى المجموعة الأعلى: هذه المجموعة حُجِّمت أصغر على حملها وحدها فرُفعت إلى مقاس المجموعة التي فوقها، لأن العمود لا يُفصَّل أصغر من الذي فوقه.',
+  'Axial is the magnified load Pd over the axial capacity, which is the ratio his sheet prints; Pd carries the slenderness amplification, so Pu over the capacity would read lower and wrong. Bending is the larger of Mx over Mcap x and My over Mcap y, not a biaxial interaction surface, and it is not presented as one.':
+      'المحوري هو الحمل المضخَّم Pd على سعة المحوري، وهو النسبة التي تطبعها شيمته؛ وPd يحمل تضخيم النحافة، فلو قُسم Pu على السعة لقرأ أقل وخطأً. والانحناء هو الأكبر بين Mx على Mcap x وMy على Mcap y، وليس سطح تفاعل ثنائي المحاور، ولا يُعرض كذلك.',
+  '{0} · group {1}': '{0} · مجموعة {1}',
+  "Pu is the beam line's own support reaction at this column, the largest any load pattern puts there, times the beam's reaction correction factor. The joint moments below come from the plane frame, which is what says how the joint shares.":
+      'Pu هو رد فعل إسناد خط الكمرة عند هذا العمود، أكبر ما يضعه أي نمط أحمال هناك، مضروباً في معامل تصحيح رد الفعل للكمرة. وعزوم العقدة أدناه من الإطار المستوي، وهو ما يحدد كيف تقاسم العقدة.',
+  'The design moment is the larger of the minimum-eccentricity floor, max(max(0.05 b, 20) x Pd / 1000), and the joint moment plus the second-order term. The steel and the capacity checks use it, not the joint moment above.':
+      'عزم التصميم هو الأكبر بين حد اللامركزية الأدنى، max(max(0.05 b, 20) x Pd / 1000)، وعزم العقدة مضافاً إليه حد الرتبة الثانية. والحديد وفحوص السعة تستخدمه، لا عزم العقدة أعلاه.',
+
+  // Home and slabs words
+  'Analysis': 'التحليل',
+  'Footings': 'القواعد',
+  'Pile cap': 'قاعدة خازوقية',
+  'Reports': 'التقارير',
+  'Steel': 'الحديد',
+  'Thickness  t': 'السماكة  t',
 
   // About
   'RC Design Suite · ECP 203 / 2025': 'RC Design Suite · الكود المصري 203 / 2025',

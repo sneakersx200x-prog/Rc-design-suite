@@ -105,10 +105,10 @@ class _ColumnScreenState extends State<ColumnScreen> {
   Widget build(BuildContext context) {
     return SheetScaffold(
       title: tr('Columns'),
-      subtitle: 'COLUMNS / STOREY GROUPS',
+      subtitle: tr('COLUMNS / STOREY GROUPS'),
       stateWord: _worstUtil > 1.0 ? 'FAIL' : 'REVIEW',
       stateColor: _wordColor,
-      tabs: const ['GROUPS', 'DETAIL'],
+      tabs: [tr('GROUPS'), tr('DETAIL')],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
       children: _tab == 0 ? _groups() : _detail(),
@@ -118,11 +118,11 @@ class _ColumnScreenState extends State<ColumnScreen> {
   List<Widget> _groups() {
     final groups = design.groups;
     return [
-      SectionLabel('${groups.length} GROUPS', trailing: 'tap a row'),
+      SectionLabel(trf('{0} GROUPS', ['${groups.length}']), trailing: tr('tap a row')),
       const SizedBox(height: 8),
       for (var i = 0; i < groups.length; i++) _groupRow(i, groups[i]),
       const SizedBox(height: 14),
-      const Text('The list opens on the governing row: the group with the higher of its two utilisations.',
+      Text(tr('The list opens on the governing row: the group with the higher of its two utilisations.'),
           style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, height: 1.4, color: Color(0xFF7E93AA))),
     ];
   }
@@ -155,10 +155,15 @@ class _ColumnScreenState extends State<ColumnScreen> {
           ),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('${_n(g.bMm)} × ${_n(g.hMm)}   ·   ${g.barCount} bars   ·   ${g.steelPct.toStringAsFixed(2)} %',
+              Text(trf('{0} × {1}   ·   {2} bars   ·   {3} %', [
+                _n(g.bMm),
+                _n(g.hMm),
+                '${g.barCount}',
+                g.steelPct.toStringAsFixed(2),
+              ]),
                   style: const TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 10.5, color: Color(0xFFC7D4E4))),
               const SizedBox(height: 2),
-              Text('group ${g.group}   ·   ${g.groupHeightM.toStringAsFixed(2)} m',
+              Text(trf('group {0}   ·   {1} m', ['${g.group}', g.groupHeightM.toStringAsFixed(2)]),
                   style: const TextStyle(
                       fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 8.5, letterSpacing: 0.8, color: Color(0xFF5F7590))),
             ]),
@@ -182,7 +187,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
       // Only when his file is open: a heading with nothing under it is worse
       // than no heading.
       if (WorkbookService.source != null) ...[
-        SectionLabel('WHAT DROVE IT', trailing: 'his row, cell by cell'),
+        SectionLabel(tr('WHAT DROVE IT'), trailing: tr('his row, cell by cell')),
         const SizedBox(height: 8),
       ],
       SheetStoredValues(
@@ -190,44 +195,47 @@ class _ColumnScreenState extends State<ColumnScreen> {
         nameColumn: 'H',
         name: g.code,
         refs: const ['H', 'I', 'J', 'K', 'L', 'M', 'N', 'Y'],
-        labels: const {'H': 'Group'},
+        labels: {'H': tr('Group')},
       ),
       const SizedBox(height: 24),
       if (_ref != null) ...[
-        SectionLabel(tr('HIS REFERENCE'), trailing: 'build374, printed'),
+        SectionLabel(tr('HIS REFERENCE'), trailing: tr('build374, printed')),
         const SizedBox(height: 4),
-        SheetValue(label: 'Section', value: '${_n(_ref!.b)} × ${_n(_ref!.h)}'),
-        SheetValue(label: 'Axial utilisation  Pd / P cap', value: _ref!.axialUtil.toStringAsFixed(3)),
+        SheetValue(label: tr('Section'), value: '${_n(_ref!.b)} × ${_n(_ref!.h)}'),
+        SheetValue(label: tr('Axial utilisation  Pd / P cap'), value: _ref!.axialUtil.toStringAsFixed(3)),
         SheetValue(
             label: tr('Bending utilisation  max of the two axes'),
             value: _ref!.bendingUtil.toStringAsFixed(3)),
-        SheetValue(label: 'Governing (derived)', value: _ref!.governing.toStringAsFixed(3)),
-        SheetValue(label: 'Rebar', value: _ref!.rebar),
-        SheetValue(label: 'As provided', value: _ref!.asProvided.toStringAsFixed(0), unit: 'mm²'),
+        SheetValue(label: tr('Governing (derived)'), value: _ref!.governing.toStringAsFixed(3)),
+        SheetValue(label: tr('Rebar'), value: _ref!.rebar),
+        SheetValue(label: tr('As provided'), value: _ref!.asProvided.toStringAsFixed(0), unit: 'mm²'),
         Padding(
           padding: const EdgeInsets.only(top: 2, bottom: 2),
-          child: Text('Status, as printed: ${_ref!.status}',
+          child: Text(trf('Status, as printed: {0}', [_ref!.status]),
               style: const TextStyle(
                   fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 10, height: 1.4, color: Color(0xFFE0A44A))),
         ),
         Padding(
           padding: const EdgeInsets.only(top: 2, bottom: 2),
           child: Text(
-              'Moments, his M\'x then the app\'s Mx: Mx ${_ref!.mx.toStringAsFixed(1)} then '
-              '${_row.mxKNm.toStringAsFixed(1)}, My ${_ref!.my.toStringAsFixed(1)} then '
-              '${_row.myKNm.toStringAsFixed(1)} kN·m',
+              trf('Moments, his M\'x then the app\'s Mx: Mx {0} then {1}, My {2} then {3} kN·m', [
+                _ref!.mx.toStringAsFixed(1),
+                _row.mxKNm.toStringAsFixed(1),
+                _ref!.my.toStringAsFixed(1),
+                _row.myKNm.toStringAsFixed(1),
+              ]),
               style: const TextStyle(
                   fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 10, height: 1.4, color: Color(0xFFC7D4E4))),
         ),
         const SizedBox(height: 6),
-        const Text(
-            'His row for the same column and group, as his file prints it. The codes line up because both '
+        Text(
+            tr('His row for the same column and group, as his file prints it. The codes line up because both '
             'number the grid the same way, so this is the same column and the difference is the method. '
             'His sheet has no frame in it: on the solid-slab system it takes the edge column moment as the '
             'beam\'s simple-span wL squared over 8 straight through, and gives an interior column none at '
             'all, so this interior column\'s design moment is its minimum-eccentricity floor. This card '
             'takes the joint moment the plane frame shares with the column. Two methods, not two frames '
-            'disagreeing.',
+            'disagreeing.'),
             style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, height: 1.4, color: Color(0xFF5F7590))),
         const SizedBox(height: 24),
       ],
@@ -235,46 +243,47 @@ class _ColumnScreenState extends State<ColumnScreen> {
       const SizedBox(height: 4),
       SheetValue(label: tr('Axial capacity  P cap'), value: g.pCapKN.toStringAsFixed(1), unit: 'kN'),
       SheetValue(
-        label: 'Axial utilisation  Pd / P cap',
+        label: tr('Axial utilisation  Pd / P cap'),
         value: g.axialUtil.toStringAsFixed(3),
-        state: g.axialUtil > 1.0 ? 'OVER 1.0' : 'UNDER 1.0',
+        state: tr(g.axialUtil > 1.0 ? 'OVER 1.0' : 'UNDER 1.0'),
         stateColor: g.axialUtil > 1.0 ? MColors.fail : MColors.review,
         valueColor: g.axialUtil > 1.0 ? MColors.fail : null,
       ),
       SheetValue(
         label: tr('Bending utilisation  max of the two axes'),
         value: g.bendingUtil.toStringAsFixed(3),
-        state: g.bendingUtil > 1.0 ? 'OVER 1.0' : 'UNDER 1.0',
+        state: tr(g.bendingUtil > 1.0 ? 'OVER 1.0' : 'UNDER 1.0'),
         stateColor: g.bendingUtil > 1.0 ? MColors.fail : MColors.review,
         valueColor: g.bendingUtil > 1.0 ? MColors.fail : null,
       ),
-      SheetValue(label: 'Steel provided  As', value: g.asProvidedMm2.toStringAsFixed(0), unit: 'mm²'),
-      SheetValue(label: 'Steel minimum  As,min', value: g.asMinMm2.toStringAsFixed(0), unit: 'mm²'),
+      SheetValue(label: tr('Steel provided  As'), value: g.asProvidedMm2.toStringAsFixed(0), unit: 'mm²'),
+      SheetValue(label: tr('Steel minimum  As,min'), value: g.asMinMm2.toStringAsFixed(0), unit: 'mm²'),
       SheetValue(label: tr('Steel ratio'), value: g.steelPct.toStringAsFixed(2), unit: '%'),
       const SizedBox(height: 10),
       _fireBlock(g),
       if (g.sizeOscillated)
-        const Padding(
+        Padding(
           padding: EdgeInsets.only(top: 2, bottom: 2),
           child: Text(
-              'Section did not settle: the sizing iteration oscillated between two sizes on this group, and '
-              'the larger of the two was taken. That is a guard, not a converged answer, and it is said here '
-              'rather than hidden.',
+              tr('Section did not settle: the sizing iteration oscillated between two sizes on this group, '
+                  'and the larger of the two was taken. That is a guard, not a converged answer, and it is '
+                  'said here rather than hidden.'),
               style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 10, height: 1.4, color: Color(0xFFE0A44A))),
         ),
       if (g.sizeFromRowAbove)
-        const Padding(
+        Padding(
           padding: EdgeInsets.only(top: 2, bottom: 2),
           child: Text(
-              'Section raised to the group above: this group sized smaller on its own load and was lifted to '
-              'the size of the group above it, because a column is not detailed smaller than the one over it.',
+              tr('Section raised to the group above: this group sized smaller on its own load and was lifted '
+                  'to the size of the group above it, because a column is not detailed smaller than the one '
+                  'over it.'),
               style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 10, height: 1.4, color: Color(0xFF7E93AA))),
         ),
-      const Text(
-          'Axial is the magnified load Pd over the axial capacity, which is the ratio his sheet prints; '
+      Text(
+          tr('Axial is the magnified load Pd over the axial capacity, which is the ratio his sheet prints; '
           'Pd carries the slenderness amplification, so Pu over the capacity would read lower and wrong. '
           'Bending is the larger of Mx over Mcap x and My over Mcap y, not a biaxial interaction surface, '
-          'and it is not presented as one.',
+          'and it is not presented as one.'),
           style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, height: 1.4, color: Color(0xFF5F7590))),
       const SizedBox(height: 10),
       SheetValue(label: tr('Stirrup spacing, middle'), value: g.stirrupMidMm.toStringAsFixed(0), unit: 'mm'),
@@ -283,7 +292,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
       SheetValue(label: tr('Stirrup count'), value: '${g.stirrupCount}'),
       const SizedBox(height: 24),
       _editBlock(g),
-      SectionLabel(tr('THE DETAIL'), trailing: '${g.code} · group ${g.group}'),
+      SectionLabel(tr('THE DETAIL'), trailing: trf('{0} · group {1}', [g.code, g.group.toString()])),
       const SizedBox(height: 10),
       Container(
         height: 200,
@@ -299,24 +308,24 @@ class _ColumnScreenState extends State<ColumnScreen> {
       ),
       const SizedBox(height: 16),
       SheetValue(label: tr('Axial  Pu'), value: g.puKN.toStringAsFixed(1), unit: 'kN'),
-      const Padding(
-        padding: EdgeInsets.only(top: 2, bottom: 4),
+      Padding(
+        padding: const EdgeInsets.only(top: 2, bottom: 4),
         child: Text(
-            'Pu is the beam line\'s own support reaction at this column, the largest any load pattern '
+            tr('Pu is the beam line\'s own support reaction at this column, the largest any load pattern '
             'puts there, times the beam\'s reaction correction factor. The joint moments below come from '
-            'the plane frame, which is what says how the joint shares.',
+            'the plane frame, which is what says how the joint shares.'),
             style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, height: 1.4, color: Color(0xFF5F7590))),
       ),
       SheetValue(label: tr('Joint moment  Mx'), value: g.mxKNm.toStringAsFixed(2), unit: 'kN·m'),
       SheetValue(label: tr('Joint moment  My'), value: g.myKNm.toStringAsFixed(2), unit: 'kN·m'),
       SheetValue(label: tr('Design moment  Md x'), value: g.mdXKNm.toStringAsFixed(2), unit: 'kN·m'),
       SheetValue(label: tr('Design moment  Md y'), value: g.mdYKNm.toStringAsFixed(2), unit: 'kN·m'),
-      const Padding(
-        padding: EdgeInsets.only(top: 2, bottom: 4),
+      Padding(
+        padding: const EdgeInsets.only(top: 2, bottom: 4),
         child: Text(
-            'The design moment is the larger of the minimum-eccentricity floor, max(max(0.05 b, 20) x Pd / '
+            tr('The design moment is the larger of the minimum-eccentricity floor, max(max(0.05 b, 20) x Pd / '
             '1000), and the joint moment plus the second-order term. The steel and the capacity checks use it, '
-            'not the joint moment above.',
+            'not the joint moment above.'),
             style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, height: 1.4, color: Color(0xFF5F7590))),
       ),
       _biaxialCrossCheck(g),
