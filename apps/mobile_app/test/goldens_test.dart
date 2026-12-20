@@ -299,6 +299,19 @@ void main() {
   }
 
 
+
+  testWidgets('beam diagrams tab', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2600);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const MaterialApp(home: BeamScreen()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('SFD / BMD'));
+    await tester.pumpAndSettle();
+    await expectLater(find.byType(BeamScreen),
+        matchesGoldenFile('goldens/beam_tab_diagrams.png'));
+  });
+
   for (final t in ['PROJECTS', 'WHAT SAVED']) {
     testWidgets('projects tab $t', (tester) async {
       final dir = Directory.systemTemp.createTempSync('mansha-golden-projects');

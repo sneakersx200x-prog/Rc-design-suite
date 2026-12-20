@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
+import 'design/beam_diagram_drawing.dart';
 import 'design/beam_drawings.dart';
 import 'design/iso_frame.dart';
 import 'design/tokens.dart';
@@ -20,7 +21,7 @@ class BeamScreen extends StatefulWidget {
   State<BeamScreen> createState() => _BeamScreenState();
 }
 
-enum _Tab { geometry, loads, design, results }
+enum _Tab { geometry, loads, design, results, diagrams }
 
 class _BeamScreenState extends State<BeamScreen> {
   final _b = TextEditingController(text: AppState.instance.text('beam', 'b', 250));
@@ -169,8 +170,54 @@ class _BeamScreenState extends State<BeamScreen> {
         return _design(r);
       case _Tab.results:
         return _results(r, status);
+      case _Tab.diagrams:
+        return _diagrams();
     }
   }
+
+  /// Shear and moment, as the sheet stores them.
+  ///
+  /// The row holds one shear at the support and three moments. There is no load
+  /// run in the sheet, so there is no distribution to draw: each value is drawn
+  /// at its own section, and the screen says so rather than implying a curve.
+  List<Widget> _diagrams() => [
+        _Sheet('MOMENT  M', trailing: 'AH10, AF10, AG10'),
+        const SizedBox(height: 10),
+        Container(
+          height: 250,
+          decoration: _card,
+          padding: const EdgeInsets.fromLTRB(4, 8, 4, 4),
+          child: BeamDiagramDrawing(
+            spanM: _v(_ln),
+            mPos: _v(_mp),
+            mNegLeft: _v(_mnl),
+            mNegRight: _v(_mnr),
+            qSupport: _v(_q),
+          ),
+        ),
+        const SizedBox(height: 18),
+        _Sheet('WHAT THIS PLOT IS', trailing: 'no load run in the row'),
+        const SizedBox(height: 10),
+        Container(
+          decoration: _card,
+          padding: const EdgeInsets.fromLTRB(14, 13, 14, 13),
+          child: const Text(
+            'This plots the values stored in the sheet, each at the section it belongs to. '
+            'The row holds one moment at midspan and one at each support, and one shear at the support, '
+            'with no load run along the span. Nothing here is a computed distribution, and nothing is '
+            'interpolated between the stored values.',
+            style: TextStyle(fontFamily: 'Manrope', fontSize: 11.5, height: 1.6, color: Color(0xFFC7D4E4)),
+          ),
+        ),
+        const SizedBox(height: 18),
+        _Sheet('VALUES PLOTTED', trailing: 'as stored'),
+        const SizedBox(height: 10),
+        _Value('M+  span', _v(_mp), 'kN·m', 'AH10'),
+        _Value('M-  left support', _v(_mnl), 'kN·m', 'AF10'),
+        _Value('M-  right support', _v(_mnr), 'kN·m', 'AG10'),
+        _Value('Q  at support', _v(_q), 'kN', 'AI10 / AJ10'),
+        _Value('Clear span  L', _v(_ln), 'm', 'M10'),
+      ];
 
   List<Widget> _geometry() => [
         _Sheet('SECTION', trailing: 'row 10'),
@@ -334,7 +381,7 @@ class _Tabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const names = {_Tab.geometry: 'GEOMETRY', _Tab.loads: 'LOADS', _Tab.design: 'DESIGN', _Tab.results: 'RESULTS'};
+    const names = {_Tab.geometry: 'GEOMETRY', _Tab.loads: 'LOADS', _Tab.design: 'DESIGN', _Tab.results: 'RESULTS', _Tab.diagrams: 'SFD / BMD'};
     return Container(
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: Colors.white.withValues(alpha: 0.09))),
