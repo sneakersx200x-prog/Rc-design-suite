@@ -7,10 +7,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:monsha/app_state.dart';
-import 'package:monsha/design/system/tokens.dart';
-import 'package:monsha/design/tokens.dart';
 import 'package:monsha/project_store.dart';
-import 'package:monsha/slabs_screen.dart';
+import 'package:monsha/main.dart';
 
 Future<void> _loadFonts() async {
   for (final entry in {
@@ -26,48 +24,50 @@ Future<void> _loadFonts() async {
   }
 }
 
-Future<void> _shot(WidgetTester tester, String mode, String name) async {
+/// The slabs screen as the app draws it: the whole application, opened the way
+/// a man opens it, so the page's own padding and the sheet's own palette are in
+/// the picture. Rendering the panel list bare drops the padding the page gives
+/// it, and a paragraph that sits at the screen edge then reads as cut.
+Future<void> _open(WidgetTester t) async {
+  t.view.physicalSize = const Size(1080, 6000);
+  t.view.devicePixelRatio = 3.0;
+  addTearDown(t.view.reset);
+  await t.pumpWidget(const RcDesignSuiteApp());
+  await t.pumpAndSettle();
+  await t.tap(find.textContaining('Get started'));
+  await t.pumpAndSettle();
+  await t.tap(find.text('Panel by panel'));
+  await t.pumpAndSettle();
+  await t.tap(find.textContaining('S1').first);
+  await t.pumpAndSettle();
+}
+
+/// The screen's own settings, set the way the app reads them: the theme and the
+/// language live on the project, so a render that wants light has to put light
+/// on the project, not on the theme alone.
+void _setMode(String mode) {
   AppState.instance.project = Project(
       name: 'render',
       modules: {
         'app': {'language': 'en', 'theme': mode}
       });
-  final brightness =
-      AppState.instance.themeMode == 'light' ? Brightness.light : Brightness.dark;
-  // The sheet's own palette decides the theme, never a brightness passed in by
-  // hand: a theme that disagrees with Sheet.p paints values in the other
-  // theme's ink and they vanish into the ground.
-  expect(brightness, Sheet.p == SheetPalette.light ? Brightness.light : Brightness.dark);
-  await tester.pumpWidget(MaterialApp(
-    debugShowCheckedModeBanner: false,
-    theme: buildMonshaTheme(brightness),
-    home: Scaffold(
-      backgroundColor: Sheet.p.ground,
-      body: const SingleChildScrollView(child: SlabPanelList()),
-    ),
-  ));
-  await tester.pumpAndSettle();
-  await tester.tap(find.textContaining('S1').first);
-  await tester.pumpAndSettle();
-  await tester.drag(find.byType(SingleChildScrollView).first, const Offset(0, -300));
-  await tester.pumpAndSettle();
-  await expectLater(find.byType(Scaffold), matchesGoldenFile('goldens/zz_$name.png'));
+  AppState.instance.revision.value++;
 }
 
 void main() {
   setUpAll(_loadFonts);
 
   testWidgets('slab light', (t) async {
-    t.view.physicalSize = const Size(1080, 3400);
-    t.view.devicePixelRatio = 3.0;
-    addTearDown(t.view.reset);
-    await _shot(t, 'light', 'slab_light');
+    _setMode('light');
+    await _open(t);
+    await t.pumpAndSettle();
+    await expectLater(find.byType(Scaffold).first, matchesGoldenFile('goldens/zz_slab_light.png'));
   });
 
   testWidgets('slab dark', (t) async {
-    t.view.physicalSize = const Size(1080, 3400);
-    t.view.devicePixelRatio = 3.0;
-    addTearDown(t.view.reset);
-    await _shot(t, 'dark', 'slab_dark');
+    _setMode('dark');
+    await _open(t);
+    await t.pumpAndSettle();
+    await expectLater(find.byType(Scaffold).first, matchesGoldenFile('goldens/zz_slab_dark.png'));
   });
 }
