@@ -1,17 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'design/footing_drawings.dart';
+import 'design/sheet_scaffold.dart';
+import 'design/tokens.dart';
 import 'footing_engine.dart';
-import 'painters.dart';
-import 'port_notice.dart';
-import 'theme.dart';
 
-// ---------------------------------------------------------------------------
-// Isolated footings. One row per footing, tap to select, the plan and the
-// detail card both read the selected footing's own result. On this model the
-// thickness is set by column-bar anchorage and the steel is the minimum on most
-// footings; both are stated on the screen rather than left to be discovered.
-// ---------------------------------------------------------------------------
-
+// ---- footings -------------------------------------------------------------
+// One row per footing, from the footing engine, which is rebuilt in the app and
+// checked against the Footings sheet's cached cells; it is not the evaluator.
+// The screen opens on the governing footing: the one whose utilisation is
+// highest, which is the footing an engineer reads first.
 class FootingScreen extends StatefulWidget {
   const FootingScreen({super.key});
 
@@ -21,471 +19,158 @@ class FootingScreen extends StatefulWidget {
 
 class _FootingScreenState extends State<FootingScreen> {
   final FootingsDesign design = workbookFootings();
-
-  /// Opens on the footing that uses the most of the allowable soil pressure,
-  /// which is the one an engineer would look at first.
   late int _selected = _governing();
+  int _tab = 0;
 
   int _governing() {
     var best = 0;
     var worst = -1.0;
     for (var i = 0; i < design.results.length; i++) {
-      if (design.results[i].utilisation > worst) {
-        worst = design.results[i].utilisation;
+      final u = design.results[i].utilisation;
+      if (u > worst) {
+        worst = u;
         best = i;
       }
     }
     return best;
   }
 
-  FootingResult get _footing => design.results[_selected];
+  FootingResult get _row => design.results[_selected];
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: cNav,
-        title: const Text('القواعد المنفصلة',
-            style: TextStyle(fontSize: 16, color: cGold)),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(12),
-        children: [
-          const PortNotice(),
-          const SizedBox(height: 8),
-          _banner(),
-          const SizedBox(height: 10),
-          _summary(),
-          const SizedBox(height: 12),
-          _drawing(),
-          const SizedBox(height: 12),
-          _table(),
-          const SizedBox(height: 12),
-          _basis(),
-          const SizedBox(height: 12),
-          _detail(),
-        ],
-      ),
+    final over = _row.utilisation > 1.0;
+    return SheetScaffold(
+      title: 'Footings',
+      subtitle: 'FOOTINGS / ISOLATED',
+      stateWord: over ? 'FAIL' : 'REVIEW',
+      stateColor: over ? MColors.fail : MColors.review,
+      tabs: const ['FOOTINGS', 'DETAIL'],
+      tabIndex: _tab,
+      onTab: (i) => setState(() => _tab = i),
+      children: _tab == 0 ? _list() : _detail(),
     );
   }
 
-  Widget _banner() {
-    const reasons = [
-      'سمك القاعدة يحدده طول تماسك أسياخ العمود في كل القواعد، وليس الاختراق ولا القص ولا الانحناء.',
-      'التسليح عند الحد الأدنى في عشر من اثنتي عشرة قاعدة، والاثنتان الأخريان أعلى منه بقليل.',
-      'حمل الخدمة مقسوم على نسبة واحدة (1.445)، وليس مجموع أحمال خدمة.',
-      'اللامركزية مأخوذة من قيم مصعّدة ومطبقة على إجهاد خدمة.',
-      'أعمدة الداخل تصل بعزم صفر، لأن شاشة الأعمدة لا تعطيها عزماً.',
-      'لا يوجد وجه شد في أي قاعدة: أكبر عزم عند القاعدة أقل من عزم فك الضغط. '
-          'المطلوب تماسك الضغط أربعون ضعف القطر، أي 640 مم، والمتاح 750 مم في أصغر القواعد.',
-    ];
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: const Color(0xFF2A1A00),
-        border: Border.all(color: cReview),
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text('غير مُتحقَّق منه — لا يُستخدم لتصميم نهائي',
-              style: TextStyle(
-                  color: cReview, fontSize: 13, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 2),
-          const Text('NOT VERIFIED - DO NOT USE FOR FINAL DESIGN',
-              style: TextStyle(color: cReview, fontSize: 10)),
-          const SizedBox(height: 8),
-          for (final r in reasons)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: Text('• $r',
-                  style: const TextStyle(
-                      color: cReview, fontSize: 12, height: 1.5)),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _summary() {
-    final d = design;
-    final items = <(String, String)>[
-      ('عدد القواعد', '${d.results.length}'),
-      ('الخرسانة', '${d.totalConcreteM3.toStringAsFixed(2)} م³'),
-      ('الحديد', '${(d.totalSteelKg / 1000).toStringAsFixed(2)} طن'),
-      ('الحفر', '${d.totalExcavationM3.toStringAsFixed(1)} م³'),
-      ('أقصى إجهاد', '${(d.worstUtilisation * 100).toStringAsFixed(0)}٪ من المسموح'),
-      ('السمك', '${d.maxThicknessMm.round()} مم للجميع'),
-    ];
-    return Container(
-      padding: const EdgeInsets.all(11),
-      decoration: BoxDecoration(
-        color: cPanel,
-        border: Border.all(color: const Color(0xFF25405A)),
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Wrap(
-        spacing: 16,
-        runSpacing: 8,
-        children: [
-          for (final it in items)
-            SizedBox(
-              width: 98,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(it.$1,
-                      style: const TextStyle(
-                          color: Color(0xFF8FA3B6), fontSize: 11)),
-                  const SizedBox(height: 2),
-                  Text(it.$2,
-                      style: const TextStyle(
-                          color: cGold,
-                          fontSize: 13,
-                          fontWeight: FontWeight.bold)),
-                ],
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _drawing() {
-    final f = _footing;
-    return Container(
-      padding: const EdgeInsets.all(11),
-      decoration: BoxDecoration(
-        color: cPanel,
-        border: Border.all(color: const Color(0xFF25405A)),
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('${f.code}   ${f.sizeText} م   '
-              'Φ16@${f.spacingB.round()}/${f.spacingL.round()}',
-              style: const TextStyle(color: cGold, fontSize: 13)),
-          const SizedBox(height: 4),
-          SizedBox(
-            height: 170,
-            child:
-                CustomPaint(painter: FootingResultPainter(f), size: Size.infinite),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            'المسافة من وجه العمود إلى حرف القاعدة '
-            '${(f.cantileverBM * 1000).round()} مم، والغطاء 50 مم.',
-            style: const TextStyle(color: Color(0xFF8FA3B6), fontSize: 11),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _table() {
+  List<Widget> _list() {
     final rows = design.results;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Container(
-          color: cNav,
-          child: Row(
-            children: const [
-              Expanded(flex: 20, child: _Head('الحالة')),
-              Expanded(flex: 16, child: _Head('الإجهاد')),
-              Expanded(flex: 24, child: _Head('التسليح')),
-              Expanded(flex: 24, child: _Head('المقاس')),
-            ],
-          ),
-        ),
-        for (var i = 0; i < rows.length; i++) _tableRow(rows[i], i),
-        const SizedBox(height: 6),
-        const Text('اضغط على أي قاعدة لعرض تفصيلها ومسقطها.',
-            style: TextStyle(color: Color(0xFF8FA3B6), fontSize: 11)),
-      ],
-    );
+    return [
+      SectionLabel('${rows.length} FOOTINGS', trailing: 'tap a row'),
+      const SizedBox(height: 8),
+      for (var i = 0; i < rows.length; i++) _footingRow(i, rows[i]),
+      const SizedBox(height: 14),
+      const Text('The list opens on the footing with the highest utilisation of its bearing pressure against the allowable.',
+          style: TextStyle(fontFamily: 'Manrope', fontSize: 9.5, height: 1.4, color: Color(0xFF7E93AA))),
+    ];
   }
 
-  Widget _tableRow(FootingResult f, int i) {
+  Widget _footingRow(int i, FootingResult f) {
     final selected = i == _selected;
-    return InkWell(
-      onTap: () => setState(() => _selected = i),
+    final tone = f.utilisation > 1.0 ? MColors.fail : MColors.review;
+    return GestureDetector(
+      onTap: () => setState(() {
+        _selected = i;
+        _tab = 1;
+      }),
       child: Container(
+        margin: const EdgeInsets.only(bottom: 6),
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
         decoration: BoxDecoration(
-          color: selected
-              ? const Color(0xFF1C3A52)
-              : (i.isEven ? cPanel : const Color(0xFF0F2233)),
-          border: Border(
-            right: BorderSide(
-                color: selected ? cGold : const Color(0xFF25405A),
-                width: selected ? 3 : 0.6),
-            bottom: const BorderSide(color: Color(0xFF25405A), width: 0.6),
+          borderRadius: BorderRadius.circular(12),
+          color: Colors.white.withValues(alpha: selected ? 0.07 : 0.03),
+          border: Border.all(
+              color: selected ? MColors.blue500.withValues(alpha: 0.55) : Colors.white.withValues(alpha: 0.08)),
+        ),
+        child: Row(children: [
+          SizedBox(
+            width: 54,
+            child: Text(f.code,
+                maxLines: 1,
+                style: const TextStyle(
+                    fontFamily: 'Manrope', fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white)),
           ),
-        ),
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        child: Row(
-          children: [
-            Expanded(flex: 20, child: _statusCell(f)),
-            Expanded(
-                flex: 16,
-                child: _cell('${(f.utilisation * 100).toStringAsFixed(0)}٪',
-                    color: f.pressureWithinAllowable
-                        ? (f.utilisation > 0.95 ? cReview : const Color(0xFFD7E2EC))
-                        : cFail)),
-            Expanded(
-                flex: 24,
-                child: _cell('Φ16@${f.spacingB.round()}\n'
-                    '${f.barsB}×${f.barsL} سيخ')),
-            Expanded(
-              flex: 24,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(f.code,
-                        style: const TextStyle(
-                            color: cGold,
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold)),
-                    Text('${f.sizeBM.toStringAsFixed(2)}×'
-                        '${f.sizeLM.toStringAsFixed(2)}',
-                        style: const TextStyle(
-                            color: Color(0xFFD7E2EC),
-                            fontSize: 12,
-                            height: 1.35)),
-                    Text('سماكة ${(f.thicknessMm / 1000).toStringAsFixed(2)} م',
-                        style: const TextStyle(
-                            color: Color(0xFF8FA3B6),
-                            fontSize: 10.5,
-                            height: 1.3)),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('${f.sizeBM.toStringAsFixed(2)} × ${f.sizeLM.toStringAsFixed(2)} m   ·   t ${f.thicknessMm.toStringAsFixed(0)} mm',
+                  style: const TextStyle(fontFamily: 'Manrope', fontSize: 10.5, color: Color(0xFFC7D4E4))),
+              const SizedBox(height: 2),
+              Text('Pu ${f.puKN.toStringAsFixed(0)} kN   ·   q ${f.maxPressure.toStringAsFixed(0)} / ${f.netAllowable.toStringAsFixed(0)} kPa',
+                  style: const TextStyle(
+                      fontFamily: 'Manrope', fontSize: 8.5, letterSpacing: 0.5, color: Color(0xFF5F7590))),
+            ]),
+          ),
+          Text(f.utilisation.toStringAsFixed(3),
+              style: TextStyle(
+                  fontFamily: 'Manrope', fontSize: 13, fontWeight: FontWeight.w700, color: tone)),
+        ]),
       ),
     );
   }
 
-  Widget _statusCell(FootingResult f) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(f.fullContact ? 'تماس كامل' : 'فقدان تماس',
-                style: TextStyle(
-                    color: f.fullContact ? cPass : cFail,
-                    fontSize: 11.5)),
-            Text(f.anchorageSatisfied ? 'التماسك: مقبول' : 'التماسك: مراجعة',
-                style: TextStyle(
-                    color: f.anchorageSatisfied ? cPass : cFail,
-                    fontSize: 11.5,
-                    height: 1.35)),
-          ],
+  List<Widget> _detail() {
+    final f = _row;
+    return [
+      SectionLabel('SECTION', trailing: f.code),
+      const SizedBox(height: 10),
+      Container(
+        height: 190,
+        decoration: sheetCard(),
+        padding: const EdgeInsets.all(6),
+        child: FootingSectionDrawing(
+          sizeBM: f.sizeBM,
+          sizeLM: f.sizeLM,
+          thicknessMm: f.thicknessMm,
+          columnBMm: f.columnBMm,
+          columnHMm: f.columnHMm,
         ),
-      );
-
-  Widget _cell(String text, {Color color = const Color(0xFFD7E2EC)}) =>
-      Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 3),
-        child: Text(text,
-            textAlign: TextAlign.center,
-            style: TextStyle(color: color, fontSize: 12.5, height: 1.3)),
-      );
-
-  Widget _basis() {
-    const lines = <(String, String)>[
-      ('المقاس',
-          'من قدرة تحمل التربة المسموحة بعد خصم وزن التربة ووزن القاعدة، '
-              'ثم مضروبة في معامل لا مركزية، ومقرّبة لأعلى كل 50 مم.'),
-      ('الإجهاد',
-          'أقصى إجهاد تربة إجمالي على أساس خدمة، مقسوماً على المسموح 250.'),
-      ('التسليح',
-          'الأكبر بين تسليح الانحناء وحد التسليح الأدنى 0.15٪ من مسطح القطاع، '
-              'بتباعد لا يزيد على 200 مم.'),
-      ('الحالة',
-          'تماس كامل عندما يكون أدنى إجهاد موجباً. التماسك: المتاح هو الكابولي '
-              'ناقص الغطاء، ويقارن بوجه الشد وبوجه الضغط، بند 4-2-5-1.'),
+      ),
+      const SizedBox(height: 18),
+      const SectionLabel('BEARING', trailing: 'OWN ENGINE'),
+      const SizedBox(height: 6),
+      SheetValue(label: 'Axial  Pu', value: f.puKN.toStringAsFixed(1), unit: 'kN'),
+      SheetValue(label: 'Service load', value: f.serviceKN.toStringAsFixed(1), unit: 'kN'),
+      SheetValue(label: 'Size  B × L', value: '${f.sizeBM.toStringAsFixed(2)} × ${f.sizeLM.toStringAsFixed(2)}', unit: 'm'),
+      SheetValue(label: 'Max gross pressure, service', value: f.maxGrossPressure.toStringAsFixed(1), unit: 'kPa'),
+      SheetValue(label: 'Min gross pressure, service', value: f.minGrossPressure.toStringAsFixed(1), unit: 'kPa'),
+      SheetValue(label: 'Allowable gross', value: design.config.qAllow.toStringAsFixed(1), unit: 'kPa'),
+      SheetValue(label: 'Net allowable', value: f.netAllowable.toStringAsFixed(1), unit: 'kPa',
+          note: 'after soil and concrete overburden'),
+      SheetValue(
+        label: 'Utilisation',
+        value: f.utilisation.toStringAsFixed(3),
+        state: f.utilisation > 1.0 ? 'OVER 1.0' : 'UNDER 1.0',
+        stateColor: f.utilisation > 1.0 ? MColors.fail : MColors.review,
+        valueColor: f.utilisation > 1.0 ? MColors.fail : null,
+      ),
+      const SizedBox(height: 16),
+      const SectionLabel('THICKNESS AND STEEL', trailing: 'OWN ENGINE'),
+      const SizedBox(height: 6),
+      SheetValue(label: 'Design pressure, factored', value: f.maxPressure.toStringAsFixed(1), unit: 'kPa',
+          note: 'the pressure the thickness and steel are computed from'),
+      SheetValue(label: 'Thickness', value: f.thicknessMm.toStringAsFixed(0), unit: 'mm'),
+      SheetValue(label: 'Effective depth  d', value: f.dActualMm.toStringAsFixed(0), unit: 'mm'),
+      SheetValue(label: 'd required', value: f.dRequired.toStringAsFixed(0), unit: 'mm'),
+      SheetValue(label: 'Steel  As,B', value: f.asB.toStringAsFixed(0), unit: 'mm²'),
+      SheetValue(label: 'Steel  As,L', value: f.asL.toStringAsFixed(0), unit: 'mm²'),
+      SheetValue(label: 'Bars  B direction', value: '${f.barsB}'),
+      SheetValue(label: 'Bars  L direction', value: '${f.barsL}'),
+      SheetValue(label: 'Spacing  B', value: f.spacingB.toStringAsFixed(0), unit: 'mm'),
+      SheetValue(label: 'Spacing  L', value: f.spacingL.toStringAsFixed(0), unit: 'mm'),
+      const SizedBox(height: 16),
+      const SectionLabel('DOWELS', trailing: 'OWN ENGINE'),
+      const SizedBox(height: 6),
+      SheetValue(label: 'Dowel bars', value: '${f.dowelCount}'),
+      SheetValue(label: 'Compression lap', value: f.dowelCompressionMm.toStringAsFixed(0), unit: 'mm'),
+      SheetValue(label: 'Tension lap', value: f.dowelTensionMm.toStringAsFixed(0), unit: 'mm'),
+      const SizedBox(height: 16),
+      const SectionLabel('QUANTITIES', trailing: 'per footing'),
+      const SizedBox(height: 6),
+      SheetValue(label: 'Mesh steel', value: f.kgMesh.toStringAsFixed(1), unit: 'kg'),
+      SheetValue(label: 'Dowel steel', value: f.kgDowels.toStringAsFixed(1), unit: 'kg'),
+      SheetValue(label: 'Concrete', value: f.concreteM3.toStringAsFixed(2), unit: 'm³'),
+      SheetValue(label: 'Lean concrete', value: f.leanM3.toStringAsFixed(2), unit: 'm³'),
+      SheetValue(label: 'Formwork', value: f.formworkM2.toStringAsFixed(2), unit: 'm²'),
+      SheetValue(label: 'Excavation', value: f.excavationM3.toStringAsFixed(2), unit: 'm³'),
     ];
-    return Container(
-      padding: const EdgeInsets.all(11),
-      decoration: BoxDecoration(
-        color: const Color(0xFF0F2233),
-        border: Border.all(color: const Color(0xFF25405A)),
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text('أساس كل عمود في الجدول',
-              style: TextStyle(color: cGold, fontSize: 12.5)),
-          const SizedBox(height: 4),
-          const Text(
-              'لو زاد عزم القاعدة على عزم فك الضغط في مشروع آخر، يصبح للوجه وجه شد، '
-              'ويحتاج ذلك الوجه خمسين ضعف القطر، أي 800 مم عند سيخ 16. لم يحدث ذلك هنا.',
-              style: TextStyle(color: Color(0xFF8FA3B6), fontSize: 11, height: 1.5)),
-          const SizedBox(height: 8),
-          const SizedBox(height: 6),
-          for (final l in lines)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(l.$1,
-                      style: const TextStyle(
-                          color: Color(0xFFD7E2EC),
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 1),
-                  Text(l.$2,
-                      style: const TextStyle(
-                          color: Color(0xFF8FA3B6),
-                          fontSize: 11.5,
-                          height: 1.5)),
-                ],
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _detail() {
-    final f = _footing;
-    final rows = <(String, String, String)>[
-      ('الحمل المصعّد / حمل الخدمة',
-          '${f.puKN.toStringAsFixed(0)} / ${f.serviceKN.toStringAsFixed(0)} kN',
-          'حمل الخدمة = المصعّد مقسوماً على 1.445، وهي نسبة واحدة لكل القواعد'),
-      ('المقاس',
-          '${f.sizeBM.toStringAsFixed(2)}×${f.sizeLM.toStringAsFixed(2)} م',
-          'صافي مسموح بعد خصم وزن التربة ووزن القاعدة، وقدره '
-              '${f.netAllowable.toStringAsFixed(1)} كيلو نيوتن لكل متر مربع'),
-      ('أقصى إجهاد صافٍ مصعّد',
-          '${f.maxPressure.toStringAsFixed(0)} kN/m²',
-          'الحمل المصعّد على المساحة، مع معامل لا مركزية للعزمين'),
-      ('عزم الكابولي',
-          '${f.momentB.toStringAsFixed(0)} kN·m/m',
-          'الإجهاد الأقصى مضروباً في مربع الكابولي على 2، لكل متر عرض'),
-      ('العمق المطلوب',
-          'اختراق ${f.dPunching.round()} مم\n'
-              'قص ${f.dShear.round()} مم\n'
-              'انحناء ${f.dFlexure.round()} مم',
-          'الاختراق من معادلة الاتزان الثلاثية التكرار، والقص من الإجهاد '
-              'على الكابولي، والانحناء من حد المرونة'),
-      ('السمك',
-          '${f.thicknessMm.round()} مم',
-          'يحكمه ${_governsAr(f.thicknessGoverns)}: طول تماسك سيخ العمود '
-              'أربعون ضعف قطره، زائد الغطاء، وزائد واحد ونصف ضعف قطر سيخ القاعدة'),
-      ('التسليح',
-          'Φ16@${f.spacingB.round()} (${f.barsB} سيخ) × '
-              'Φ16@${f.spacingL.round()} (${f.barsL} سيخ)',
-          f.steelGovernsB || f.steelGovernsL
-              ? 'الانحناء أعلى من الحد الأدنى في اتجاه واحد على الأقل'
-              : 'الحد الأدنى هو الحاكم في الاتجاهين، وقدره '
-                  '${f.asMin.toStringAsFixed(0)} ملليمتر مربع لكل متر'),
-      ('التماسك',
-          'المتاح ${f.availableEmbedmentMm.round()} مم\n'
-              'المطلوب ${f.requiredEmbedmentMm.round()} مم\n'
-              'الفارق ${(f.availableEmbedmentMm - f.requiredEmbedmentMm).round()} مم',
-          'التماسك يُحسب لكل وجه عند قوة السيخ في المقطع، بند 4-2-5-1 أ صفحة 4-50. '
-              'لا وجه شد هنا: أكبر لامركزية ${(f.eccentricityRatio * 100).toStringAsFixed(0)}٪ '
-              'من نصف عرض القاعدة، فالمسار هو الضغط، أربعون ضعف القطر في جدول 4-9 '
-              'صفحة 4-53، والحد الأدنى أربعون ضعف القطر أو ثلاثمائة ملليمتر.'),
-      ('الكميات',
-          '${f.kgTotal.toStringAsFixed(0)} كجم حديد · '
-              '${f.concreteM3.toStringAsFixed(2)} م³ خرسانة · '
-              '${f.leanM3.toStringAsFixed(2)} م³ عادية',
-          'الحفر ${f.excavationM3.toStringAsFixed(1)} م³ والردم '
-              '${f.backfillM3.toStringAsFixed(1)} م³ والشدة '
-              '${f.formworkM2.toStringAsFixed(1)} م²'),
-    ];
-    return Container(
-      padding: const EdgeInsets.all(11),
-      decoration: BoxDecoration(
-        color: cPanel,
-        border: Border.all(color: const Color(0xFF25405A)),
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('تفصيل ${f.code}',
-              style: const TextStyle(color: cGold, fontSize: 13)),
-          const SizedBox(height: 8),
-          for (final r in rows)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 9),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: Text(r.$1,
-                            style: const TextStyle(
-                                color: Color(0xFFD7E2EC), fontSize: 12)),
-                      ),
-                      const SizedBox(width: 8),
-                      Flexible(
-                        child: Text(r.$2,
-                            textAlign: TextAlign.end,
-                            softWrap: true,
-                            style: const TextStyle(
-                                color: cGold,
-                                fontSize: 12.5,
-                                height: 1.35,
-                                fontWeight: FontWeight.bold)),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 1),
-                  Text(r.$3,
-                      style: const TextStyle(
-                          color: Color(0xFF8FA3B6),
-                          fontSize: 10.5,
-                          height: 1.4)),
-                ],
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  String _governsAr(String key) => switch (key) {
-        'anchorage' => 'طول التماسك',
-        'punching' => 'الاختراق',
-        'shear' => 'القص',
-        'flexure' => 'الانحناء',
-        _ => 'أقل سمك',
-      };
-}
-
-/// A table header cell: a whole phrase, allowed two lines, never clipped.
-class _Head extends StatelessWidget {
-  const _Head(this.label);
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
-      child: Text(label,
-          textAlign: TextAlign.center,
-          softWrap: true,
-          maxLines: 2,
-          style: const TextStyle(
-              color: cGold,
-              fontSize: 11.5,
-              height: 1.35,
-              fontWeight: FontWeight.bold)),
-    );
   }
 }
