@@ -1,0 +1,9 @@
+{
+  "note": "Cells where the app's evaluator and the workbook's cache disagree, named one by one. The app's oracle test fails on any disagreement not listed here, and fails when a listed cell starts matching, so an entry cannot rot into a quiet pass. Each entry repeats the build gate's own finding for the same cell.",
+  "sheets": {
+    "كاب خوازيق Pile Cap": {
+      "cells": ["B191"],
+      "reason": "stale text cache: the cache says 23491 mm2 where the formula reads 23491.52 and rounds to 23492."
+    }
+  }
+}
