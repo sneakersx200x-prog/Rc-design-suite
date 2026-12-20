@@ -5,6 +5,7 @@ import 'design/sheet_scaffold.dart';
 import 'design/sheet_stored_values.dart';
 import 'design/slab_drawings.dart';
 import 'design/tokens.dart';
+import 'eval/workbook_service.dart';
 
 // ---- columns --------------------------------------------------------------
 // One row per active column and storey group, from the column engine, which is
@@ -120,49 +121,29 @@ class _ColumnScreenState extends State<ColumnScreen> {
 
   List<Widget> _detail() {
     final g = _row;
+    // The four-part shape: what this is and what it resolved to, then what drove
+    // it, then what it decided, then the detail. A designer reads the top two
+    // blocks for the decision and only comes down here for the rest.
     return [
-      SectionLabel('SECTION', trailing: '${g.code} · group ${g.group}'),
-      const SizedBox(height: 10),
-      Container(
-        height: 200,
-        decoration: sheetCard(),
-        padding: const EdgeInsets.all(6),
-        child: ColumnSectionDrawing(
-          bMm: g.bMm,
-          hMm: g.hMm,
-          bars: g.barCount,
-          barDiaMm: g.barDiaMm,
-          stirrupDiaMm: g.stirrupDiaMm,
-        ),
-      ),
-      const SizedBox(height: 18),
-      // This group's own row in his workbook, read as stored: found by the name
-      // in the sheet, never by counting rows.
+      _Hero(g: g, util: _worstUtil),
+      const SizedBox(height: 24),
+      // Only when his file is open: a heading with nothing under it is worse
+      // than no heading.
+      if (WorkbookService.source != null) ...[
+        SectionLabel('WHAT DROVE IT', trailing: 'his row, cell by cell'),
+        const SizedBox(height: 8),
+      ],
       SheetStoredValues(
         sheet: 'الأعمدة Columns',
         nameColumn: 'H',
         name: g.code,
-        // Only the name column is labelled. The rest are shown by their cell,
-        // because the sheet has no header row here and a guessed label would be
-        // worse than a cell reference.
         refs: const ['H', 'I', 'J', 'K', 'L', 'M', 'N', 'Y'],
         labels: const {'H': 'Group'},
       ),
-      const SizedBox(height: 18),
-      const SectionLabel('FORCES', trailing: 'from the engine'),
-      const SizedBox(height: 6),
-      SheetValue(label: 'Axial  Pu', value: g.puKN.toStringAsFixed(1), unit: 'kN'),
-      SheetValue(label: 'Moment  Mx', value: g.mxKNm.toStringAsFixed(2), unit: 'kN·m'),
-      SheetValue(label: 'Moment  My', value: g.myKNm.toStringAsFixed(2), unit: 'kN·m'),
-      SheetValue(label: 'Slenderness  lambda', value: g.lambda.toStringAsFixed(2)),
-      const SizedBox(height: 16),
-      const SectionLabel('DESIGN', trailing: 'OWN ENGINE'),
-      const SizedBox(height: 6),
-      SheetValue(
-          label: 'Axial capacity  P cap',
-          value: g.pCapKN.toStringAsFixed(1),
-          unit: 'kN',
-          state: 'CAPACITY'),
+      const SizedBox(height: 24),
+      SectionLabel('WHAT IT DECIDED', trailing: 'OWN ENGINE'),
+      const SizedBox(height: 4),
+      SheetValue(label: 'Axial capacity  P cap', value: g.pCapKN.toStringAsFixed(1), unit: 'kN'),
       SheetValue(
         label: 'Axial utilisation',
         value: g.axialUtil.toStringAsFixed(3),
@@ -180,16 +161,32 @@ class _ColumnScreenState extends State<ColumnScreen> {
       SheetValue(label: 'Steel provided  As', value: g.asProvidedMm2.toStringAsFixed(0), unit: 'mm²'),
       SheetValue(label: 'Steel minimum  As,min', value: g.asMinMm2.toStringAsFixed(0), unit: 'mm²'),
       SheetValue(label: 'Steel ratio', value: g.steelPct.toStringAsFixed(2), unit: '%'),
-      const SizedBox(height: 16),
-      const SectionLabel('STIRRUPS', trailing: 'OWN ENGINE'),
-      const SizedBox(height: 6),
-      SheetValue(label: 'Spacing, middle', value: g.stirrupMidMm.toStringAsFixed(0), unit: 'mm'),
-      SheetValue(label: 'Spacing, ends', value: g.stirrupEndMm.toStringAsFixed(0), unit: 'mm'),
+      const SizedBox(height: 10),
+      SheetValue(label: 'Stirrup spacing, middle', value: g.stirrupMidMm.toStringAsFixed(0), unit: 'mm'),
+      SheetValue(label: 'Stirrup spacing, ends', value: g.stirrupEndMm.toStringAsFixed(0), unit: 'mm'),
       SheetValue(label: 'Confinement length', value: g.confineLengthMm.toStringAsFixed(0), unit: 'mm'),
       SheetValue(label: 'Stirrup count', value: '${g.stirrupCount}'),
+      const SizedBox(height: 24),
+      SectionLabel('THE DETAIL', trailing: '${g.code} · group ${g.group}'),
+      const SizedBox(height: 10),
+      Container(
+        height: 200,
+        decoration: sheetCard(),
+        padding: const EdgeInsets.all(6),
+        child: ColumnSectionDrawing(
+          bMm: g.bMm,
+          hMm: g.hMm,
+          bars: g.barCount,
+          barDiaMm: g.barDiaMm,
+          stirrupDiaMm: g.stirrupDiaMm,
+        ),
+      ),
       const SizedBox(height: 16),
-      const SectionLabel('QUANTITIES', trailing: 'per group'),
-      const SizedBox(height: 6),
+      SheetValue(label: 'Axial  Pu', value: g.puKN.toStringAsFixed(1), unit: 'kN'),
+      SheetValue(label: 'Moment  Mx', value: g.mxKNm.toStringAsFixed(2), unit: 'kN·m'),
+      SheetValue(label: 'Moment  My', value: g.myKNm.toStringAsFixed(2), unit: 'kN·m'),
+      SheetValue(label: 'Slenderness  lambda', value: g.lambda.toStringAsFixed(2)),
+      const SizedBox(height: 10),
       SheetValue(label: 'Main steel', value: g.mainSteelKg.toStringAsFixed(1), unit: 'kg'),
       SheetValue(label: 'Stirrup steel', value: g.stirrupSteelKg.toStringAsFixed(1), unit: 'kg'),
       SheetValue(label: 'Concrete', value: g.concreteM3.toStringAsFixed(3), unit: 'm³'),
@@ -197,4 +194,68 @@ class _ColumnScreenState extends State<ColumnScreen> {
   }
 
   String _n(double v) => v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(0);
+}
+
+
+/// The number that decides this column, at the size it deserves. A designer
+/// reads a screen for one decision; on a column it is how much of the section
+/// the load uses up, and it should not have to be found in a list.
+class _Hero extends StatelessWidget {
+  const _Hero({required this.g, required this.util});
+  final ColumnGroupResult g;
+  final double util;
+
+  @override
+  Widget build(BuildContext context) {
+    final over = util > 1.0;
+    final tone = over ? MColors.fail : MColors.review;
+    final governing = g.bendingUtil >= g.axialUtil ? 'bending' : 'axial';
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [tone.withValues(alpha: 0.16), tone.withValues(alpha: 0.04)],
+        ),
+        border: Border.all(color: tone.withValues(alpha: 0.35)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Text('GOVERNING CHECK',
+              style: MTypeSheet.meta.copyWith(
+                  fontFamily: 'Manrope', letterSpacing: 1.6, fontWeight: FontWeight.w700)),
+          const Spacer(),
+          Text('${g.code}  ·  group ${g.group}',
+              style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope', letterSpacing: 1.0)),
+        ]),
+        const SizedBox(height: 6),
+        Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+          Text(util.toStringAsFixed(3),
+              style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontSize: 40,
+                  height: 1.0,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -1.2,
+                  color: tone,
+                  fontFeatures: const [FontFeature.tabularFigures()])),
+          const SizedBox(width: 10),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Text(over ? 'over 1.0' : 'under 1.0',
+                style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: tone)),
+          ),
+        ]),
+        const SizedBox(height: 8),
+        Text('governed by $governing  ·  axial ${g.axialUtil.toStringAsFixed(3)}  ·  bending ${g.bendingUtil.toStringAsFixed(3)}',
+            style: MTypeSheet.item.copyWith(fontFamily: 'Manrope', fontSize: 11, color: const Color(0xFF9FB3C8))),
+      ]),
+    );
+  }
 }

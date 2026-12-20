@@ -226,7 +226,12 @@ class _ProjectCard extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                    fontFamily: 'Manrope', fontSize: 17, fontWeight: FontWeight.w700, color: Colors.white)),
+                    fontFamily: 'Manrope',
+                    fontSize: 26,
+                    height: 1.1,
+                    letterSpacing: -0.5,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white)),
             const SizedBox(height: 5),
             Row(children: [
               _Chip(
@@ -480,7 +485,9 @@ class _Tile extends StatelessWidget {
           Text(module.title,
               style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontSize: 14.5,
+                  fontSize: 16,
+                  height: 1.15,
+                  letterSpacing: -0.2,
                   fontWeight: FontWeight.w700,
                   color: built ? Colors.white : const Color(0xFF8FA2B8))),
           const SizedBox(height: 3),
