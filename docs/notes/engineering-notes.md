@@ -25,3 +25,25 @@ comes from the workbook cell, not from the engine's own previous output.
 **Rule.** Parity is per cell against the row that owns the quantity. A module is not "matching" because
 the total, the section or the drawing looks right; it is matching when each printed number equals the
 cell it came from.
+
+## EN-2 Anchorage of a column dowel is per face, not per member (footings)
+
+**Question.** The Footings sheet sizes the footing thickness on a 40 phi dowel factor and then
+checks embedment against 50 phi, which flags four of the twelve footings as REVIEW. Is the 50 phi
+check right, or is the sheet applying the tension value to a compression dowel?
+
+**What the code says.** Clause 4-2-5-1 (أ), page 4-50, sets the development length by the force in
+the bar at that section, not by the member. Table 4-9 at grade 30 with deformed fy 400 gives
+tension 50 phi and compression 40 phi, and the 40 phi / 300 mm figure in 4-2-5-1 (ج) is a floor for
+both. A column section under moment has bars in tension on one face (clause 4-2-1-3, page 4-11), so
+on a footing whose base moment exceeds the decompression moment those bars do need 50 phi.
+
+**Rule.** Never state one anchorage number for a footing dowel. State both, per face: compression
+face 40 phi, tension face 50 phi, against the available embedment, and say which faces of that
+footing are in tension. A blanket check in either direction is wrong, and so is declaring the
+sheet wrong before the per-face split is computed.
+
+**Numbers on build280.** Available embedment is the cantilever less cover, 750 mm on the 2.05 m
+footings. Compression needs 640 mm and is met everywhere. Tension needs 800 mm and is met on eight
+of twelve. Which of the four remaining footings actually has tension at its base is a per-face
+question that the workbook owner is resolving in the file.

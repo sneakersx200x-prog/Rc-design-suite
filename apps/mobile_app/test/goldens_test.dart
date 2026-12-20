@@ -136,4 +136,32 @@ void main() {
       matchesGoldenFile('goldens/column_screen_phone.png'),
     );
   });
+
+  testWidgets('footings screen reached from home', (tester) async {
+    tester.view.physicalSize = const Size(1080, 8400);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const RcDesignSuiteApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Footings'));
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(RcDesignSuiteApp),
+      matchesGoldenFile('goldens/footing_screen_full.png'),
+    );
+  });
+
+  testWidgets('footings screen, phone viewport', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const RcDesignSuiteApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Footings'));
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(RcDesignSuiteApp),
+      matchesGoldenFile('goldens/footing_screen_phone.png'),
+    );
+  });
 }

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import 'column_engine.dart';
+import 'footing_engine.dart';
 import 'theme.dart';
 
 // ---- element schematics ---------------------------------------------------
@@ -433,5 +434,50 @@ class ColumnRebarPainter extends _Base {
     }
     dimText(c, '${b.round()}×${h.round()}', Offset(s.width / 2, r.bottom + 12),
         size: 9);
+  }
+}
+
+/// Plan of one footing, drawn from the result: the footing outline at B by L,
+/// the column at b by h in the middle, and the bottom bars in both directions
+/// at the spacing the design chose.
+class FootingResultPainter extends _Base {
+  const FootingResultPainter(this.footing);
+  final FootingResult footing;
+
+  @override
+  void paint(Canvas c, Size s) {
+    final f = footing;
+    final b = f.sizeBM * 1000;
+    final l = f.sizeLM * 1000;
+    final scale = math.min((s.width - 48) / b, (s.height - 44) / l);
+    final outer = Rect.fromCenter(
+        center: Offset(s.width / 2, s.height / 2 - 4),
+        width: b * scale,
+        height: l * scale);
+    c.drawRect(outer, fillOf(kConcrete));
+    c.drawRect(outer, strokeOf(kConcreteLine));
+    final cover = 50 * scale;
+    final inner = outer.deflate(cover);
+
+    final stepX = f.spacingB * scale;
+    for (var x = inner.left + stepX; x < inner.right - 1; x += stepX) {
+      c.drawLine(Offset(x, inner.top), Offset(x, inner.bottom),
+          strokeOf(kMainBar, 0.7));
+    }
+    final stepY = f.spacingL * scale;
+    for (var y = inner.top + stepY; y < inner.bottom - 1; y += stepY) {
+      c.drawLine(Offset(inner.left, y), Offset(inner.right, y),
+          strokeOf(kStirrup, 0.7));
+    }
+
+    final col = Rect.fromCenter(
+        center: outer.center,
+        width: f.columnBMm * scale,
+        height: f.columnHMm * scale);
+    c.drawRect(col, fillOf(const Color(0xFF2C2419)));
+    c.drawRect(col, strokeOf(kDimLine, 1.4));
+
+    dimText(c, '${(f.sizeBM * 1000).round()}×${(f.sizeLM * 1000).round()}',
+        Offset(s.width / 2, outer.bottom + 10), size: 9);
   }
 }

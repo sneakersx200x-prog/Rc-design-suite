@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'beam_screen.dart';
 import 'column_screen.dart';
+import 'footing_screen.dart';
 import 'painters.dart';
 import 'slab_screen.dart';
 import 'theme.dart';
@@ -55,8 +56,8 @@ class HomeScreen extends StatelessWidget {
           const BeamSectionPainter(), (_) => const BeamScreen()),
       ModuleEntry('الأعمدة', 'Columns', ModuleState.implemented,
           const ColumnSectionPainter(), (_) => const ColumnScreen()),
-      const ModuleEntry('قواعد منفصلة', 'Footings',
-          ModuleState.notStarted, FootingPlanPainter()),
+      ModuleEntry('قواعد منفصلة', 'Footings', ModuleState.implemented,
+          const FootingPlanPainter(), (_) => const FootingScreen()),
       const ModuleEntry('كاب الخوازيق', 'Pile cap', ModuleState.notStarted,
           PileCapPainter()),
       const ModuleEntry('قاعدة مشتركة',
