@@ -21,7 +21,7 @@ class BeamLineScreen extends StatelessWidget {
   /// The flange width the positive steel is computed with: the bay the beam
   /// sits on. His workbook's AQ8 rule calls this an office rule rather than a
   /// code clause, and the screen repeats that.
-  double get flangeWidthMm => line.beams.first.tributaryWidthM * 1000;
+  double get flangeWidthMm => flangeWidthMmFor(model, line);
 
   /// The line designed the way his sheet designs it: the panel reduction plus
   /// the wall and the beam's own weight, both factored, with the section chosen
@@ -111,14 +111,16 @@ class BeamLineScreen extends StatelessWidget {
               : 'not sized'),
           _line('Design moment', '${d.muKNm.toStringAsFixed(1)} kN.m against Mu,lim ${d.muLimKNm.toStringAsFixed(1)}'),
           _line('Steel, sagging', '${d.asPosMm2.toStringAsFixed(0)} mm2 for M+ '
-              '${d.saggingKNm.toStringAsFixed(1)} kN.m, the elastic span moment'),
+              '${d.saggingKNm.toStringAsFixed(1)} kN.m, the elastic span moment, at d '
+              '${d.dBottomMm.toStringAsFixed(0)} mm'),
           _line('Steel, hogging', d.asNegMm2 < d.asMinMm2
-              ? '${d.asMinMm2.toStringAsFixed(0)} mm2, As,min governs '
-                  '(${d.asNegMm2.toStringAsFixed(0)} required)'
-              : '${d.asNegMm2.toStringAsFixed(0)} mm2'),
+              ? '${d.asMinMm2.toStringAsFixed(0)} mm2, As,min governs, and the moment '
+                  'requires ${d.asNegMm2.toStringAsFixed(0)} mm2 at d ${d.dTopMm.toStringAsFixed(0)} mm'
+              : '${d.asNegMm2.toStringAsFixed(0)} mm2 for M- ${d.hoggingKNm.toStringAsFixed(1)} kN.m '
+                  'at d ${d.dTopMm.toStringAsFixed(0)} mm'),
           _line('As,min', '${d.asMinMm2.toStringAsFixed(0)} mm2'),
-          _line('Shear, depth', 'effective depth ${(d.depthMm - 25 - 8 - 8).toStringAsFixed(0)} mm '
-              '(section depth less 25 cover, 8 stirrup and half a T16)'),
+          _line('Shear, depth', 'd ${d.dBottomMm.toStringAsFixed(0)} mm at the bottom steel, which is '
+              'the depth the shear is checked at; the top steel is at d ${d.dTopMm.toStringAsFixed(0)} mm'),
           _line('Shear', '${d.shearKN.toStringAsFixed(0)} kN at the face of a '
               '${(d.columnWidthM * 1000).toStringAsFixed(0)} mm column  ·  ${d.shearLine}'),
           _line('Stirrups, design', d.stirrupLegs > 0
@@ -141,8 +143,10 @@ class BeamLineScreen extends StatelessWidget {
               '${d.shearKN.toStringAsFixed(1)} kN at the face. The two differ, and no cause is claimed '
               'here: his frame is continuous into the columns and this one has pinned ends, but the size '
               'of that effect has not been computed'),
-          _line('T-beam flange', '${flangeWidthMm.toStringAsFixed(0)} mm, the bay the beam sits on. '
-              'His AQ8 rule is an office rule, not a code clause, and it is used only for the positive steel'),
+          _line('T-beam flange', '${flangeWidthMm.toStringAsFixed(0)} mm, from his own AQ8 formula: '
+              'the web plus half the least of the adjacent span, 16 hf and 0.2 alpha L, capped at 6 hf. '
+              'His row for this line prints 650. An office rule, not a code clause, and used only for '
+              'the positive steel'),
           _line('Torsion', 'zero by this model\'s own loading: no load on the line is eccentric. '
               'His BP8 torsion branches are not transcribed, so an eccentric load would make this REVIEW, '
               'not a number'),

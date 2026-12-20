@@ -181,7 +181,7 @@ BeamLineDesign designBeamLineWithLoads(
       r,
       BeamDesignInputs(
         widthMm: model.beamWidthM * 1000,
-        flangeWidthMm: line.beams.first.tributaryWidthM * 1000,
+        flangeWidthMm: flangeWidthMmFor(model, line),
         maxDepthMm: (model.storeyHeightM - model.slabThicknessM - 2.1) * 1000,
         columnWidthM: columnWidthM,
         firePeriodHours: firePeriodHours,
@@ -201,4 +201,47 @@ BeamLineDesign designBeamLineWithLoads(
     wallKNm: wall,
     selfWeightKNm: self,
   );
+}
+
+/// The effective flange width his Beams sheet gives a line, in mm.
+///
+/// His AQ8 is not the panel width. For a beam with slab on one side only (an
+/// edge line) it is
+///   b_w + MIN( (MIN(b_w + adjacent span, b_w + 2 x 8 x h_f,
+///                   b_w + 0.2 x alpha x L) - b_w) / 2, 6 h_f )
+/// and for a line with slab on both sides the same without the halving. The
+/// constants are his: Tables C276 = 8 and C277 = 0.2, and alpha from his AP8
+/// is 1.0 on the first span, 0.8 in the middle and 0.7 on the last.
+///
+/// On his grid X1 therefore gets 250 + MIN(800/2, 840) = 650, which is what
+/// his own row prints. Using the whole half panel instead, 3000, is four and a
+/// half times his number and is not his rule.
+double flangeWidthMmFor(BuildingModel model, BeamLine line) {
+  final axis = line.name[0];
+  final index = int.tryParse(line.name.substring(1)) ?? 1;
+  final exterior = axis == 'X'
+      ? (index == 1 || index == model.yLines.length)
+      : (index == 1 || index == model.xLines.length);
+  final hf = model.slabThicknessM * 1000;
+  final bw = model.beamWidthM * 1000;
+  final perp = axis == 'X' ? model.ySpans : model.xSpans;
+  final adjacent = perp.fold(0.0, (a, b) => b > a ? b : a) * 1000;
+
+  var governing = bw;
+  for (var k = 0; k < line.beams.length; k++) {
+    final l = line.beams[k].spanM * 1000;
+    // His AP8 is 0.8 on the end spans and 0.7 in the middle; 1.0 only when
+    // the line has a single span.
+    final alpha = line.beams.length == 1
+        ? 1.0
+        : (k == 0 || k == line.beams.length - 1 ? 0.8 : 0.7);
+    final spanLimit = bw + adjacent;
+    final slabLimit = bw + 2 * 8 * hf;
+    final alphaLimit = bw + 0.2 * alpha * l;
+    final least = [spanLimit, slabLimit, alphaLimit].reduce((a, b) => a < b ? a : b);
+    final added = (least - bw) / (exterior ? 2 : 1);
+    final bf = bw + (added < 6 * hf ? added : 6 * hf);
+    if (bf > governing) governing = bf;
+  }
+  return governing;
 }

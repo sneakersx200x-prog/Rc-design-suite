@@ -32,8 +32,7 @@ void main() {
   final d = line.design;
 
   test('the top steel carries the hogging the card prints', () {
-    final dEff = d.depthMm - 25 - 8 - 8;
-    final need = _asRequired(d.hoggingKNm, d.widthMm, dEff, 25, 400);
+    final need = _asRequired(d.hoggingKNm, d.widthMm, d.dTopMm, 25, 400);
     expect(d.asNegMm2, greaterThanOrEqualTo(0.96 * need),
         reason: 'hogging ${d.hoggingKNm} kN.m needs $need mm2, card says ${d.asNegMm2}');
     // And the moment it was sized from is the one it prints.
@@ -41,16 +40,15 @@ void main() {
   });
 
   test('the bottom steel carries the sagging the card prints, flange included', () {
-    final dEff = d.depthMm - 25 - 8 - 8;
-    final need = _asRequired(d.saggingKNm, 3000, dEff, 25, 400);
+    final flange = flangeWidthMmFor(model, x1);
+    final need = _asRequired(d.saggingKNm, flange, d.dBottomMm, 25, 400);
     expect(d.asPosMm2, greaterThanOrEqualTo(0.96 * need),
-        reason: 'sagging ${d.saggingKNm} kN.m with the 3000 mm flange needs '
+        reason: 'sagging ${d.saggingKNm} kN.m with his ${flange.toStringAsFixed(0)} mm flange needs '
             '$need mm2, card says ${d.asPosMm2}');
   });
 
   test('the stirrups carry the shear the card prints', () {
-    final dEff = d.depthMm - 25 - 8 - 8;
-    final q = d.shearKN * 1000 / (d.widthMm * dEff);
+    final q = d.shearKN * 1000 / (d.widthMm * d.dBottomMm);
     final fyds = 240 / 1.15;
     final need = d.widthMm * (q - d.qcuMPa) / fyds;
     if (need <= 0) return;
@@ -61,9 +59,12 @@ void main() {
             'card provides $provided at ${d.stirrupSpacingMm} mm');
   });
 
+  test('the flange is his AQ8 width, not the half panel', () {
+    expect(flangeWidthMmFor(model, x1), closeTo(650, 1));
+  });
+
   test('a section that needs stirrups is detailed with at least T10', () {
-    final dEff = d.depthMm - 25 - 8 - 8;
-    final q = d.shearKN * 1000 / (d.widthMm * dEff);
+    final q = d.shearKN * 1000 / (d.widthMm * d.dBottomMm);
     if (q > d.qcuMPa) {
       expect(d.stirrupBarMm, greaterThanOrEqualTo(10));
     }

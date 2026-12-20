@@ -59,6 +59,8 @@ class BeamDesign {
     required this.qcuMPa,
     required this.stirrupSpacingMm,
     required this.stirrupMaxSpacingMm,
+    required this.dBottomMm,
+    required this.dTopMm,
     required this.fireLine,
     required this.assumptions,
     required this.governing,
@@ -81,6 +83,11 @@ class BeamDesign {
   /// The spacing the minimum shear reinforcement would allow, which is not the
   /// design spacing and must never be shown as if it were.
   final double stirrupMaxSpacingMm;
+
+  /// The effective depth the bottom steel was sized at, and the one the top
+  /// steel was sized at. They are not the same number: the top steel sits on
+  /// the stirrup with a bar under it, so its lever arm is shorter.
+  final double dBottomMm, dTopMm;
 
   /// What the fire check says, in words, including when it was not evaluated.
   final String fireLine;
@@ -266,6 +273,8 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
       qcuMPa: 0,
       stirrupSpacingMm: 0,
       stirrupMaxSpacingMm: 0,
+      dBottomMm: 0,
+      dTopMm: 0,
       fireLine: _fireLine(inp.firePeriodHours),
       governing: 'not resolved',
       widthMm: 0,
@@ -320,6 +329,8 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
     qcuMPa: chosen.qcu,
     stirrupSpacingMm: spacing,
     stirrupMaxSpacingMm: chosen.sMax,
+    dBottomMm: chosen.dBottom,
+    dTopMm: chosen.dTop,
     fireLine: _fireLine(inp.firePeriodHours),
     governing: governing,
     widthMm: bestWidth,
