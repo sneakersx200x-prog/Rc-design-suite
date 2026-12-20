@@ -16,13 +16,29 @@ void main() {
     expect(result.totalReactionKN, closeTo(result.totalLoadKN, 1.0));
   });
 
-  test('every column takes a moment, and none takes the whole joint', () {
+  test('the outer columns take a moment and none takes the whole joint', () {
     final hogging = designBeamLineWithLoads(model, x2).result.maxHogging.abs();
     expect(result.columnTopMomentsKNm.length, x2.beams.length + 1);
+    // The end columns carry the frame's share of the joint moment. The
+    // interior columns sit between two equal spans with equal load, so under
+    // symmetric loading their moment is zero to within round-off: that is the
+    // frame doing its job, not a missing number. Pattern loading is what puts
+    // a moment there, and it is the next item.
+    expect(result.columnTopMomentsKNm.first.abs(), greaterThan(1.0));
+    expect(result.columnTopMomentsKNm.last.abs(), greaterThan(1.0));
     for (final m in result.columnTopMomentsKNm) {
-      expect(m.abs(), greaterThan(0.5), reason: 'a joint shares its moment');
       expect(m.abs(), lessThan(hogging), reason: 'the column never takes the whole hogging');
     }
+  });
+
+  test('the moment differs by storey, so a column group cannot read one number', () {
+    expect(result.storeys, model.floors);
+    expect(result.momentByStoreyKNm.length, model.floors);
+    final corner = [for (final level in result.momentByStoreyKNm) level.first.abs()];
+    expect(corner.toSet().length, greaterThan(1), reason: 'storeys differ');
+    // The axial falls storey by storey, as the load above it comes off.
+    final axial = [for (final level in result.axialByStoreyKN) level.first];
+    expect(axial.first, greaterThan(axial.last));
   });
 
   test('the base moments are reported, so a footing can be designed on them', () {

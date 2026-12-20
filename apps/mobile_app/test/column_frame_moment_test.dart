@@ -18,7 +18,10 @@ void main() {
   test('the column moment is the frame\'s share, not the beam hogging', () {
     // C8 is the interior column on X2's line at support index 2.
     final c8 = design.groups.firstWhere((g) => g.code == 'C8-G1');
-    expect(c8.mxKNm, closeTo(frame.columnTopMomentsKNm[2].abs(), 1e-6));
+    // The design takes the envelope over the storeys, so it is the largest of
+    // the per-storey moments at that joint, not one storey's value.
+    final byStorey = [for (final level in frame.momentByStoreyKNm) level[2].abs()];
+    expect(c8.mxKNm, closeTo(byStorey.reduce((a, b) => a > b ? a : b), 1e-6));
     expect(c8.mxKNm, lessThan(hogging),
         reason: 'the frame shares the joint moment; the hogging is the beam\'s own');
   });

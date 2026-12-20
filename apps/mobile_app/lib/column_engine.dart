@@ -782,12 +782,22 @@ ColumnsDesign modelColumnDesign(BuildingModel model,
     // support index i; the Y line at its x does the same at index j.
     final xFrame = frames['X${c.j + 1}'];
     final yFrame = frames['Y${c.i + 1}'];
-    final mx = xFrame != null && c.i < xFrame.columnTopMomentsKNm.length
-        ? xFrame.columnTopMomentsKNm[c.i].abs()
-        : 0.0;
-    final my = yFrame != null && c.j < yFrame.columnTopMomentsKNm.length
-        ? yFrame.columnTopMomentsKNm[c.j].abs()
-        : 0.0;
+    // The moment the column receives now differs by storey, because the frame
+    // is solved storey by storey. The design takes the envelope over the
+    // storeys, and the card lists what each storey gives, so a group that
+    // covers several floors cannot hide behind one number.
+    List<double> momentsAt(LineFrameResult? frame, int support) {
+      if (frame == null || support >= frame.columnTopMomentsKNm.length) return const [];
+      return [
+        for (final level in frame.momentByStoreyKNm)
+          support < level.length ? level[support].abs() : 0.0,
+      ];
+    }
+
+    final xByStorey = momentsAt(xFrame, c.i);
+    final yByStorey = momentsAt(yFrame, c.j);
+    final mx = xByStorey.isEmpty ? 0.0 : xByStorey.reduce((a, b) => a > b ? a : b);
+    final my = yByStorey.isEmpty ? 0.0 : yByStorey.reduce((a, b) => a > b ? a : b);
     // His per-floor reaction is not the frame's support reaction alone. Each
     // direction's reaction carries the beam's own reaction correction factor
     // (Beams!AE), a load-pattern ratio of the dead part plus the shear-side
