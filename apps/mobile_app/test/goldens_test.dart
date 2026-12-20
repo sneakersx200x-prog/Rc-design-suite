@@ -85,6 +85,16 @@ void main() {
     }
   });
 
+  // Every test starts from the app as it ships: no file open, no cached
+  // workbook. A test that opens his file sets it up itself and the next test
+  // does not inherit it.
+  setUp(() {
+    WorkbookService.clear();
+    WorkbookService.filePath = null;
+    WorkbookFiles.current = null;
+    WorkbookFiles.lastOpenMs = null;
+  });
+
   testWidgets('home screen, full page', (tester) async {
     tester.view.physicalSize = const Size(1080, 4600);
     tester.view.devicePixelRatio = 3.0;
@@ -325,6 +335,8 @@ void main() {
     const path = '/downloads/build334-de7afeb5.xlsx';
     final source = await tester.runAsync(() => WorkbookFiles.open(path));
     expect(source, isNotNull);
+    // A measured time changes every run; the golden holds it still.
+    WorkbookFiles.lastOpenMs = 4100;
     await tester.pumpWidget(const MaterialApp(home: HomePremium(projectName: 'Tower A')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 60));
