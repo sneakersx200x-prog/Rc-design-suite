@@ -8,7 +8,7 @@ void main() {
     await tester.pumpWidget(const RcDesignSuiteApp());
     expect(find.textContaining('NOT VERIFIED'), findsOneWidget);
     expect(find.textContaining('Slabs'), findsOneWidget);
-    expect(find.textContaining('ready'), findsNWidgets(3));
+    expect(find.textContaining('ready'), findsNWidgets(4));
   });
 
   testWidgets('slab screen opens from its entry', (WidgetTester tester) async {
