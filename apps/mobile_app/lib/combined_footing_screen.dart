@@ -119,6 +119,58 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
   }
 }
 
+/// His verdict line, cut into the clauses he wrote, in his order. The four
+/// ratios at the end become one line each; everything else keeps its place.
+List<String> verdictLines(String text) {
+  final parts = text.split(' | ');
+  final lines = <String>[];
+  var rest = parts;
+  if (parts.length > 1 && parts[1].trimLeft().toUpperCase().startsWith('VERDICT')) {
+    lines.add('${parts[0]} | ${parts[1]}');
+    rest = parts.sublist(2);
+  }
+  for (final p in rest) {
+    for (final sub in p.split(' · ')) {
+      final t = sub.trim();
+      if (t.isNotEmpty) lines.add(t);
+    }
+  }
+  return lines;
+}
+
+/// True when the clause is written in Arabic, so it is set right to left.
+bool _isArabic(String s) => RegExp(r'[\u0600-\u06FF]').hasMatch(s);
+
+class _Clause extends StatelessWidget {
+  const _Clause(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final rtl = _isArabic(text);
+    // Inside an Arabic clause, a number or a Latin word is isolated so it keeps
+    // its own direction. Without this, "(6-7-3-2)" comes out "(2-3-7-6)".
+    final shown = rtl
+        ? text.replaceAllMapped(RegExp(r'[!-~]+'),
+            (m) => '\u2068${m.group(0)!}\u2069')
+        : text;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 3),
+      child: Directionality(
+        textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+        child: Text(shown,
+            textAlign: rtl ? TextAlign.right : TextAlign.left,
+            style: const TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: ['Roboto', 'Noto Sans'],
+                fontSize: 11,
+                height: 1.5,
+                color: Color(0xFFC7D4E4))),
+      ),
+    );
+  }
+}
+
 class _VerdictCard extends StatelessWidget {
   const _VerdictCard({
     required this.text,
@@ -155,20 +207,12 @@ class _VerdictCard extends StatelessWidget {
           ),
         ),
         if (label.isNotEmpty) ...[
-          const SizedBox(height: 8),
-          // His verdict line is Arabic with numbers inside it. Set in the
-          // direction he wrote it, or the numbers jump out of their places.
-          Directionality(
-            textDirection: TextDirection.rtl,
-            child: Text(label,
-                textAlign: TextAlign.right,
-                style: const TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: ['Roboto', 'Noto Sans'],
-                    fontSize: 10.5,
-                    height: 1.5,
-                    color: Color(0xFF9FB3C8))),
-          ),
+          const SizedBox(height: 10),
+          // His verdict line is several clauses with Arabic, English and
+          // numbers in it. Each clause keeps its own line and its own
+          // direction, so a reader can run down it and stop at the one that
+          // governs. Nothing is reworded, reordered or removed.
+          for (final line in verdictLines(label)) _Clause(line),
         ],
         const SizedBox(height: 6),
         const Text('C4 his status, B5 his verdict line, exactly as his sheet writes them',
