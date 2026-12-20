@@ -133,8 +133,8 @@ class _SlabPanelListState extends State<SlabPanelList> {
       fcu: 30,
       fy: 400,
       thickness: thickness,
-      cover: 25,
-      barDiameter: 12,
+      cover: 20,
+      barDiameter: 10,
       continuity: 1,
     );
     final twoWay = ratio < 2;
@@ -147,8 +147,11 @@ class _SlabPanelListState extends State<SlabPanelList> {
             wLiveKnm2: _loads.liveFloor,
             fcu: 30,
             fy: 400,
-            coverMm: 25,
-            barMm: 12,
+            // His Inputs!C32 slab cover, and the 10 mm bar the sheet designs
+            // its slabs with. With these two the engine reproduces his row 24
+            // cells exactly: Mu,lim 39.56, steel 437/549 and 346/517.
+            coverMm: 20,
+            barMm: 10,
             shortContinuity: 1,
             longContinuity: 1,
             thicknessOverrideMm: thickness,
@@ -230,13 +233,12 @@ class _SlabPanelListState extends State<SlabPanelList> {
                   _kv('Shear', '${tw.qu.toStringAsFixed(2)} against ${tw.qcu.toStringAsFixed(2)} MPa'),
                   _kv('Steel weight, estimate', '${tw.steelKgPerM2.toStringAsFixed(1)} kg/m²'),
                   const SizedBox(height: 6),
-                  for (final note in tw.reviews)
-                    Text(note,
-                        style: MTypeSheet.meta.copyWith(
-                            fontFamily: 'Manrope',
-                            fontFamilyFallback: const ['NotoSansArabic'],
-                            color: Sheet.p.review,
-                            height: 1.4)),
+                  Text(_reviewText(tw),
+                      style: MTypeSheet.meta.copyWith(
+                          fontFamily: 'Manrope',
+                          fontFamilyFallback: const ['NotoSansArabic'],
+                          color: Sheet.p.review,
+                          height: 1.45)),
                 ] else if (r.applicable) ...[
                   _kv('Design moment, sagging', '${r.mPos.toStringAsFixed(2)} kN.m per metre'),
                   _kv('Design moment, hogging', '${r.mNeg.toStringAsFixed(2)} kN.m per metre'),
@@ -252,6 +254,25 @@ class _SlabPanelListState extends State<SlabPanelList> {
         ]),
       ),
     );
+  }
+
+  /// The review line with the two routes' numbers in it. Built here rather than
+  /// in the engine so the same sentence exists in both languages with the
+  /// numbers isolated, instead of an English paragraph sitting in an Arabic card.
+  String _reviewText(TwoWayDesign d) {
+    var out = tr('REVIEW: the source of the plate coefficient table is not identified in ECP 203-2025 (the workbook records this at Tables!A251). The code equations give {0} and {1} sagging, the table gives {2} and {3}; the design takes the larger of the two in each direction, so the sagging steel is {4} and {5} mm²/m. The hogging steel comes from the table route alone.');
+    final values = [
+      d.mPosShortCode.toStringAsFixed(2),
+      d.mPosLongCode.toStringAsFixed(2),
+      d.mPosShortTable.toStringAsFixed(2),
+      d.mPosLongTable.toStringAsFixed(2),
+      d.asPosShort.toStringAsFixed(0),
+      d.asPosLong.toStringAsFixed(0),
+    ];
+    for (var i = 0; i < values.length; i++) {
+      out = out.replaceAll('{$i}', sym(values[i]));
+    }
+    return out;
   }
 
   Widget _kv(String k, String v) => Padding(

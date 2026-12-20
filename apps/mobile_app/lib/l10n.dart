@@ -10,6 +10,7 @@ import 'app_state.dart';
 
 const Map<String, String> _ar = {
   // Slabs
+  'REVIEW: the source of the plate coefficient table is not identified in ECP 203-2025 (the workbook records this at Tables!A251). The code equations give {0} and {1} sagging, the table gives {2} and {3}; the design takes the larger of the two in each direction, so the sagging steel is {4} and {5} mm²/m. The hogging steel comes from the table route alone.': 'مراجعة: مصدر جدول معاملات البلاطة غير محدد في الكود المصري \u2066203-2025\u2069 (والشيت نفسه يسجل ذلك في جداول!A251). معادلات الكود تعطي {0} و{1} عزم موجب، والجدول يعطي {2} و{3}، والتصميم يأخذ الأكبر من الطريقتين في كل اتجاه، فيكون حديد العزم الموجب {4} و{5} مم²/م. وحديد العزم السالب من الجدول وحده لأن معادلات الكود لا تعطي عزماً عند الركيزة.',
   'THE SLAB': 'البلاطة',
   'one thickness for the floor': 'سمك واحد للأرضية',
   'tap one for its checks': 'اضغط واحدة لعرض فحوصها',
@@ -248,7 +249,7 @@ const Map<String, String> _ar = {
   'M cap sc x': 'M cap sc x',
   'M cap sc y': 'M cap sc y',
   'Utilisation sc': 'استغلال sc',
-  'Thickness': 'السُمك',
+  'Thickness': 'السماكة',
   'Main bar  db': 'السيخ الرئيسي db',
   'Clear cover': 'الغطاء الصافي',
   'Concrete  fcu': 'الخرسانة fcu',
