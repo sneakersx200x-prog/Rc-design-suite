@@ -6,6 +6,7 @@ import 'design/sheet_stored_values.dart';
 import 'design/slab_drawings.dart';
 import 'design/tokens.dart';
 import 'panel_screen.dart';
+import 'slabs_screen.dart';
 import 'slab_engine.dart';
 
 // ---- solid slab -----------------------------------------------------------
@@ -82,17 +83,22 @@ class _SlabScreenState extends State<SlabScreen> {
   @override
   Widget build(BuildContext context) {
     return SheetScaffold(
-      title: 'Solid slab',
-      subtitle: 'SLABS / ONE-WAY PANEL',
+      title: 'Slabs',
+      subtitle: 'PANELS, THEN THE ONE-WAY DESIGN',
       stateWord: _word,
       stateColor: _wordColor,
-      tabs: const ['GEOMETRY', 'MATERIALS', 'RESULTS'],
+      // One screen for the slabs. The first tab is every bay in the model, with
+      // the one thickness the floor is built to; the three after it are the
+      // solid-slab design for the panel being designed. There used to be two
+      // screens here, and two ways to reach a slab number.
+      tabs: const ['PANELS', 'GEOMETRY', 'MATERIALS', 'RESULTS'],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
       children: [
         ...switch (_tab) {
-          0 => _geometry(),
-          1 => _materials(),
+          0 => const [SlabPanelList()],
+          1 => _geometry(),
+          2 => _materials(),
           _ => _results(),
         },
       ],

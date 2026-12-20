@@ -6,21 +6,24 @@ import 'design/tokens.dart';
 import 'loads_engine.dart';
 import 'slab_engine.dart';
 
-// Slabs, one panel at a time, from the model's own bays.
+// The panel list of the slabs screen: every bay in the model, one thickness for
+// the floor, and the one-way check per bay. It is a body, not a screen: the
+// screen is SlabScreen, and this is its first tab, so there is one way into the
+// slabs and one place the numbers come from.
 //
 // A panel is designed as a one-way solid slab when its long span is at least
 // twice its short span, which is his workbook's own rule and the limit of the
 // engine that came from it. A panel outside that rule is not designed here and
 // the row says which type it would need, rather than showing a number the
 // engine cannot stand behind.
-class SlabsScreen extends StatefulWidget {
-  const SlabsScreen({super.key});
+class SlabPanelList extends StatefulWidget {
+  const SlabPanelList({super.key});
 
   @override
-  State<SlabsScreen> createState() => _SlabsScreenState();
+  State<SlabPanelList> createState() => _SlabPanelListState();
 }
 
-class _SlabsScreenState extends State<SlabsScreen> {
+class _SlabPanelListState extends State<SlabPanelList> {
   final _thickness = TextEditingController(text: '140');
   int? _open;
 
@@ -43,15 +46,7 @@ class _SlabsScreenState extends State<SlabsScreen> {
     final m = _model;
     final panels = m.panels;
     final t = double.tryParse(_thickness.text.trim()) ?? 0;
-    return SheetScaffold(
-      title: 'Slabs',
-      subtitle: 'PANEL BY PANEL',
-      stateWord: '${panels.length} PANELS',
-      stateColor: MColors.blue500,
-      tabs: const ['PANELS'],
-      tabIndex: 0,
-      onTab: (_) {},
-      children: [
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         SectionLabel('THE SLAB', trailing: 'one thickness for the floor'),
         const SizedBox(height: 8),
         Row(children: [

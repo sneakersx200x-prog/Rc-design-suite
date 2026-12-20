@@ -25,11 +25,11 @@ void main() {
     await tester.pumpWidget(const RcDesignSuiteApp());
     await tester.tap(find.textContaining('Get started'));
     await tester.pumpAndSettle();
-    // The module tile is his; the card above the grid opens the app's own
-    // panel-by-panel screen.
+    // One slabs screen now: the module tile and the card both open it, and it
+    // opens on the panel list.
     await tester.tap(find.textContaining('Slabs').last);
     await tester.pumpAndSettle();
-    expect(find.textContaining('Solid slab'), findsOneWidget);
+    expect(find.textContaining('PANELS'), findsWidgets);
     // The panel table is the screen's last tab.
     await tester.tap(find.text('RESULTS'));
     await tester.pumpAndSettle();

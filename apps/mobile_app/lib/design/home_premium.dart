@@ -12,7 +12,6 @@ import 'package:material_ui/material_ui.dart';
 import '../beam_screen.dart';
 import '../eval/workbook_source.dart';
 import '../settings_screen.dart';
-import '../slabs_screen.dart';
 import '../column_screen.dart';
 import '../footing_screen.dart';
 import '../pile_cap_screen.dart';
@@ -52,7 +51,7 @@ class HomePremium extends StatelessWidget {
     _Module('Beams', 'Flexure, shear, stirrups', GlyphKind.beam, _Engine.evaluator,
         (_) => const BeamScreen()),
     _Module('Slabs', 'Solid, flat, panel tables', GlyphKind.slab, _Engine.ownEngine,
-        (_) => const _Legacy(SlabScreen())),
+        (_) => const SlabScreen()),
     _Module('Columns', 'Axial and biaxial', GlyphKind.column, _Engine.ownEngine,
         (_) => const _Legacy(ColumnScreen())),
     _Module('Footings', 'Isolated footings', GlyphKind.footing, _Engine.ownEngine,
@@ -107,7 +106,7 @@ class HomePremium extends StatelessWidget {
                     subtitle: 'Panel by panel',
                     icon: Icons.dashboard_customize_outlined,
                     onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(builder: (_) => const SlabsScreen())),
+                        MaterialPageRoute<void>(builder: (_) => const SlabScreen())),
                   ),
                 ),
                 const SizedBox(width: 10),
