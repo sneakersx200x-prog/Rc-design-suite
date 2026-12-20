@@ -95,7 +95,7 @@ void main() {
   });
 
   testWidgets('beam screen reached from home', (tester) async {
-    tester.view.physicalSize = const Size(1080, 7200);
+    tester.view.physicalSize = const Size(1080, 9600);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(const RcDesignSuiteApp());
@@ -109,9 +109,8 @@ void main() {
   });
 
   testWidgets('columns screen reached from home', (tester) async {
-    // The table is 10 columns wide, so this one renders on a wide surface:
-    // 800 x 1600 logical at device pixel ratio 3.
-    tester.view.physicalSize = const Size(2400, 4800);
+    // Phone width, tall enough to hold the whole page: 360 x 2400 logical.
+    tester.view.physicalSize = const Size(1080, 9600);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(const RcDesignSuiteApp());
@@ -121,6 +120,20 @@ void main() {
     await expectLater(
       find.byType(RcDesignSuiteApp),
       matchesGoldenFile('goldens/column_screen_full.png'),
+    );
+  });
+
+  testWidgets('columns screen, phone viewport', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const RcDesignSuiteApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Columns'));
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(RcDesignSuiteApp),
+      matchesGoldenFile('goldens/column_screen_phone.png'),
     );
   });
 }

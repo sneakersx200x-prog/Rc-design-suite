@@ -110,7 +110,7 @@ class HomeScreen extends StatelessWidget {
             ),
             child: const Text(
               'NOT VERIFIED - DO NOT USE FOR FINAL DESIGN\n'
-              'كل الوحدات تحت التطوير ما عدا شاشة البلاطة الحسابية',
+              'معظم الوحدات تحت التطوير. المتاح الآن: البلاطات والكمرات والأعمدة.',
               style: TextStyle(color: cReview, fontSize: 12, height: 1.5),
             ),
           ),

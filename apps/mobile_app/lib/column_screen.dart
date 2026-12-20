@@ -5,10 +5,10 @@ import 'painters.dart';
 import 'theme.dart';
 
 // ---------------------------------------------------------------------------
-// Columns. One row per active column and storey group, every number with the
-// basis it was computed on, because the workbook itself says this module is
-// not code-verified and a number without its basis would make the app look
-// more certain than the file it came from.
+// Columns. One row per active column and storey group. Every number has a
+// basis, and the basis is written out under the table in the words an engineer
+// uses, because the workbook says this module is not code-verified and a bare
+// number would make the app look more certain than the file it came from.
 // ---------------------------------------------------------------------------
 
 class ColumnScreen extends StatefulWidget {
@@ -26,23 +26,25 @@ class _ColumnScreenState extends State<ColumnScreen> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: cNav,
-        title: const Text('الأعمدة | Columns',
+        title: const Text('الأعمدة',
             style: TextStyle(fontSize: 16, color: cGold)),
       ),
       body: ListView(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(12),
         children: [
           _banner(),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           if (!design.fireCoverPass) _fireStrip(),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           _summary(),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
           _drawing(),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
           _table(),
-          const SizedBox(height: 16),
-          _basisNote(),
+          const SizedBox(height: 12),
+          _basis(),
+          const SizedBox(height: 12),
+          _detail(),
         ],
       ),
     );
@@ -50,12 +52,12 @@ class _ColumnScreenState extends State<ColumnScreen> {
 
   Widget _banner() {
     const reasons = [
-      'التصميم بحمل محوري مكافئ (6e/b + 6e/h)، لا بإجراء الكود | sized on an equivalent axial load, not a code procedure',
-      'الحديد عند الحد الأدنى في كل الصفوف النشطة (0.6 / 0.8%) | steel at the minimum on every active row',
-      'فحص العزم ثنائي خطي بين نقطة الاتزان وحدود أخرى، لا منحنى تفاعل | bilinear moment check, not an interaction curve',
-      'عزم الوصلة الداخلية غير محسوب من تحليل الكمرات | interior joint moment not computed from the beam analysis',
-      'فرع النحافة من الرتبة الثانية لم يُشغَّل (λ ≤ 9.2 مقابل حد 10) | second-order branch never exercised',
-      'لا بند تمت مراجعته على الكود المطبوع | no clause read against the printed code',
+      'القطاع محدد بحمل محوري مكافئ، وليس بإجراء تصميم من الكود.',
+      'التسليح عند الحد الأدنى في كل الصفوف النشطة (من 0.6 إلى 0.8٪).',
+      'فحص العزم ثنائي الخطي، وليس منحنى تفاعل.',
+      'عزم وصلة العمود الداخلي غير محسوب من تحليل الكمرات.',
+      'فرع النحافة من الرتبة الثانية لم يعمل في أي صف.',
+      'لم تتم مراجعة أي بند على الكود المطبوع.',
     ];
     return Container(
       width: double.infinity,
@@ -68,16 +70,19 @@ class _ColumnScreenState extends State<ColumnScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('NOT VERIFIED - DO NOT USE FOR FINAL DESIGN',
+          const Text('غير مُتحقَّق منه — لا يُستخدم لتصميم نهائي',
               style: TextStyle(
-                  color: cReview, fontSize: 12, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 6),
+                  color: cReview, fontSize: 13, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 2),
+          const Text('NOT VERIFIED - DO NOT USE FOR FINAL DESIGN',
+              style: TextStyle(color: cReview, fontSize: 10)),
+          const SizedBox(height: 8),
           for (final r in reasons)
             Padding(
-              padding: const EdgeInsets.only(bottom: 3),
+              padding: const EdgeInsets.only(bottom: 4),
               child: Text('• $r',
                   style: const TextStyle(
-                      color: cReview, fontSize: 10.5, height: 1.45)),
+                      color: cReview, fontSize: 12, height: 1.5)),
             ),
         ],
       ),
@@ -88,62 +93,78 @@ class _ColumnScreenState extends State<ColumnScreen> {
     final c = design.config;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(11),
       decoration: BoxDecoration(
         color: const Color(0xFF3A1414),
         border: Border.all(color: cFail),
         borderRadius: BorderRadius.circular(6),
       ),
-      child: Text(
-        'FAIL | مقاومة الحريق: الغطاء ${c.coverMm.round()} مم أقل من '
-        '${c.fireCoverRequired.round()} مم المطلوبة لمقاومة حريق ${c.fireHours} ساعة '
-        '(جدول 2-28، ص 2-41)\n'
-        'fire cover ${c.coverMm.round()} mm against ${c.fireCoverRequired.round()} mm '
-        'required for ${c.fireHours} h, on every row',
-        style: const TextStyle(color: cFail, fontSize: 11, height: 1.5),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('فشل: مقاومة الحريق',
+              style: TextStyle(
+                  color: cFail, fontSize: 13, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 4),
+          Text(
+            'الغطاء الخرساني ${c.coverMm.round()} مم، والمطلوب '
+            '${c.fireCoverRequired.round()} مم لمقاومة حريق ${c.fireHours} ساعة '
+            '(جدول 2-28، صفحة 2-41). ينطبق على كل الأعمدة.',
+            style: const TextStyle(color: cFail, fontSize: 12, height: 1.55),
+          ),
+        ],
       ),
     );
   }
 
   Widget _summary() {
     final d = design;
+    final items = <(String, String)>[
+      ('عدد الأعمدة', '${d.activeColumns}'),
+      ('عدد الصفوف', '${d.groups.length}'),
+      ('الخرسانة', '${d.concreteM3.toStringAsFixed(2)} م³'),
+      ('الحديد', '${d.steelT.toStringAsFixed(2)} طن'),
+      ('أكبر مقطع', '${d.maxDimMm.round()} مم'),
+      ('أصغر مقطع منفذ', '${d.minDimUsedMm.round()} مم'),
+    ];
     return Container(
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(11),
       decoration: BoxDecoration(
         color: cPanel,
         border: Border.all(color: const Color(0xFF25405A)),
         borderRadius: BorderRadius.circular(6),
       ),
       child: Wrap(
-        spacing: 18,
-        runSpacing: 6,
+        spacing: 16,
+        runSpacing: 8,
         children: [
-          _kv('أعمدة نشطة | columns', '${d.activeColumns}'),
-          _kv('صفوف | rows', '${d.groups.length}'),
-          _kv('خرسانة | concrete', '${d.concreteM3.toStringAsFixed(2)} m³'),
-          _kv('حديد | steel', '${d.steelT.toStringAsFixed(2)} t'),
-          _kv('أكبر قطاع | max', '${d.maxDimMm.round()} mm'),
-          _kv('أقل قطاع مستخدم | min used', '${d.minDimUsedMm.round()} mm'),
+          for (final it in items)
+            SizedBox(
+              width: 98,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(it.$1,
+                      style: const TextStyle(
+                          color: Color(0xFF8FA3B6), fontSize: 11)),
+                  const SizedBox(height: 2),
+                  Text(it.$2,
+                      style: const TextStyle(
+                          color: cGold,
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold)),
+                ],
+              ),
+            ),
         ],
       ),
     );
   }
 
-  Widget _kv(String k, String v) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(k,
-              style: const TextStyle(color: Color(0xFF6E8399), fontSize: 9.5)),
-          Text(v,
-              style: const TextStyle(
-                  color: cGold, fontSize: 13, fontWeight: FontWeight.bold)),
-        ],
-      );
-
   Widget _drawing() {
     final g = design.groups.first;
     return Container(
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(11),
       decoration: BoxDecoration(
         color: cPanel,
         border: Border.all(color: const Color(0xFF25405A)),
@@ -154,18 +175,18 @@ class _ColumnScreenState extends State<ColumnScreen> {
         children: [
           Text('${g.code}   ${g.barCount}Φ${g.barDiaMm.round()}   '
               'Φ${g.stirrupDiaMm.round()}@${g.stirrupMidMm.round()}',
-              style: const TextStyle(color: cGold, fontSize: 12)),
-          const SizedBox(height: 6),
+              style: const TextStyle(color: cGold, fontSize: 13)),
+          const SizedBox(height: 4),
           SizedBox(
             height: 150,
-            child: CustomPaint(
-                painter: ColumnRebarPainter(g), size: Size.infinite),
+            child:
+                CustomPaint(painter: ColumnRebarPainter(g), size: Size.infinite),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 2),
           Text(
-            '${g.barsPerFaceB} سيخ/وجه b + ${g.barsPerFaceH} سيخ/وجه h، '
-            'غطاء ${design.config.coverMm.round()} مم',
-            style: const TextStyle(color: Color(0xFF8FA3B6), fontSize: 10),
+            '${g.barsPerFaceB} سيخ على الوجه b و${g.barsPerFaceH} سيخ على الوجه h، '
+            'والغطاء ${design.config.coverMm.round()} مم',
+            style: const TextStyle(color: Color(0xFF8FA3B6), fontSize: 11),
           ),
         ],
       ),
@@ -176,16 +197,10 @@ class _ColumnScreenState extends State<ColumnScreen> {
     final rows = design.groups;
     return Table(
       columnWidths: const {
-        0: FlexColumnWidth(2.0),
-        1: FlexColumnWidth(2.4),
-        2: FlexColumnWidth(2.4),
-        3: FlexColumnWidth(1.6),
-        4: FlexColumnWidth(1.5),
-        5: FlexColumnWidth(1.5),
-        6: FlexColumnWidth(1.5),
-        7: FlexColumnWidth(1.2),
-        8: FlexColumnWidth(1.3),
-        9: FlexColumnWidth(2.2),
+        0: FlexColumnWidth(2.2),
+        1: FlexColumnWidth(1.3),
+        2: FlexColumnWidth(1.3),
+        3: FlexColumnWidth(2.0),
       },
       border: TableBorder.all(color: const Color(0xFF25405A), width: 0.6),
       defaultVerticalAlignment: TableCellVerticalAlignment.middle,
@@ -193,16 +208,10 @@ class _ColumnScreenState extends State<ColumnScreen> {
         TableRow(
           decoration: const BoxDecoration(color: cNav),
           children: [
-            _head('العمود', 'كود الشيت'),
-            _head('القطاع / الأسياخ', 'من الحمل المكافئ'),
-            _head('الكانات', 'min(15φ, 200, b)'),
-            _head('Pu kN', 'رد فعل + أعلى + وزن ذاتي'),
-            _head('محوري %', '0.35fcu·Ac + 0.67fy·As'),
-            _head('انحناء %', 'ثنائي خطي + β'),
-            _head('انفعالات %', 'من الشيت، غير محسوب هنا'),
-            _head('الفرق %', 'انفعالات − ثنائي خطي'),
-            _head('حديد kg', 'طول × وزن/م'),
-            _head('الحالة', 'من الشيت'),
+            _head('الحالة'),
+            _head('الانحناء ٪'),
+            _head('محوري ٪'),
+            _head('العمود / المقطع'),
           ],
         ),
         for (var i = 0; i < rows.length; i++) _row(rows[i], i),
@@ -215,41 +224,45 @@ class _ColumnScreenState extends State<ColumnScreen> {
     return TableRow(
       decoration: BoxDecoration(color: bg),
       children: [
-        _cell(g.code, bold: true, color: cGold),
-        _cell('${g.bMm.round()}×${g.hMm.round()}\n'
-            '${g.barCount}Φ${g.barDiaMm.round()}'),
-        _cell('Φ${g.stirrupDiaMm.round()}@${g.stirrupMidMm.round()}\n'
-            '@${g.stirrupEndMm.round()}'),
-        _cell(g.puKN.toStringAsFixed(0)),
-        _cell(_pct(g.axialUtil), color: _utilColor(g.axialUtil)),
-        _cell(_pct(g.bendingUtil), color: _utilColor(g.bendingUtil)),
-        _cell(_pct(g.bendingUtil / (1 + g.scDeltaPct / 100)),
-            color: const Color(0xFF8FA3B6)),
-        _cell('${g.scDeltaPct.toStringAsFixed(0)}%',
-            color: const Color(0xFF8FA3B6)),
-        _cell(g.steelKg.toStringAsFixed(0)),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            const Padding(
-              padding: EdgeInsets.only(top: 4),
-              child: Text('REVIEW',
-                  style: TextStyle(color: cReview, fontSize: 9.5)),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: Text(design.fireCoverPass ? 'PASS' : 'FIRE FAIL',
-                  style: TextStyle(
-                      color: design.fireCoverPass ? cPass : cFail,
-                      fontSize: 9.5)),
-            ),
-          ],
+        _statusCell(),
+        _cell('${(g.bendingUtil * 100).toStringAsFixed(0)}٪',
+            color: _utilColor(g.bendingUtil)),
+        _cell('${(g.axialUtil * 100).toStringAsFixed(0)}٪',
+            color: _utilColor(g.axialUtil)),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(g.code,
+                  style: const TextStyle(
+                      color: cGold, fontSize: 12, fontWeight: FontWeight.bold)),
+              Text('${g.bMm.round()}×${g.hMm.round()}   '
+                  '${g.barCount}Φ${g.barDiaMm.round()}',
+                  style: const TextStyle(
+                      color: Color(0xFFD7E2EC), fontSize: 12, height: 1.35)),
+            ],
+          ),
         ),
       ],
     );
   }
 
-  String _pct(double v) => '${(v * 100).toStringAsFixed(0)}%';
+  Widget _statusCell() => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('مراجعة',
+                style: TextStyle(color: cReview, fontSize: 11.5)),
+            Text(design.fireCoverPass ? 'حريق: سليم' : 'حريق: فشل',
+                style: TextStyle(
+                    color: design.fireCoverPass ? cPass : cFail,
+                    fontSize: 11.5,
+                    height: 1.35)),
+          ],
+        ),
+      );
 
   Color _utilColor(double v) {
     if (v > 1.0) return cFail;
@@ -257,43 +270,149 @@ class _ColumnScreenState extends State<ColumnScreen> {
     return const Color(0xFFD7E2EC);
   }
 
-  Widget _head(String label, String basis) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 3),
-        child: Column(
-          children: [
-            Text(label,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                    color: cGold, fontSize: 10, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 2),
-            Text(basis,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                    color: Color(0xFF6E8399), fontSize: 7.5, height: 1.25)),
-          ],
-        ),
+  Widget _head(String label) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 3),
+        child: Text(label,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+                color: cGold, fontSize: 12, fontWeight: FontWeight.bold)),
       );
 
-  Widget _cell(String text,
-          {bool bold = false, Color color = const Color(0xFFD7E2EC)}) =>
+  Widget _cell(String text, {Color color = const Color(0xFFD7E2EC)}) =>
       Padding(
-        padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 3),
+        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 3),
         child: Text(text,
             textAlign: TextAlign.center,
-            style: TextStyle(
-                color: color,
-                fontSize: 10,
-                height: 1.3,
-                fontWeight: bold ? FontWeight.bold : FontWeight.normal)),
+            style: TextStyle(color: color, fontSize: 12.5)),
       );
 
-  Widget _basisNote() => const Text(
-        'كل رقم بجانبه أساسه. الاستغلال المحوري على معادلة الكود المسلطة على حمل مكافئ، '
-        'والاستغلال في الانحناء على فحص ثنائي خطي بين نقطة الاتزان وحدود أخرى مع معامل β '
-        'للانحناء ثنائي المحور. عمود الانفعالات من الشيت نفسه (تحقق مستقل)، ويظهر الفرق '
-        'بينه وبين الفحص الثنائي الخطي في العمود المجاور.\n'
-        'Pu مصعّد ويشمل وزن الأعمدة أعلى المجموعة. القطاع من MAX بين التكرار الثاني والثالث '
-        'ثم لا يقل عن المجموعة أعلاه.',
-        style: TextStyle(color: Color(0xFF6E8399), fontSize: 9.5, height: 1.55),
-      );
+  Widget _basis() {
+    const lines = <(String, String)>[
+      ('العمود والمقطع',
+          'كود الشيت: C1-G1 يعني العمود الأول والمجموعة الأولى. المقطع يحدده الحمل '
+              'المحوري المكافئ: Pu مضروبًا في معامل العزم، مضافًا إليه لا مركزية العزوم '
+              'ومقطع النحافة، ثم لا يقل المقطع عن المجموعة التي فوقه.'),
+      ('محوري',
+          'نسبة الحمل المحوري المكافئ إلى مقاومة القطاع بمعادلة الكود: '
+              '0.35 fcu Ac + 0.67 fy As.'),
+      ('الانحناء',
+          'نسبة العزم المكافئ إلى مقاومة العزم من الفحص ثنائي الخطي، مع معامل β '
+              'للانحناء ثنائي المحور (جدول 6-12-أ).'),
+      ('الحالة',
+          'مراجعة كما في الشيت. مقاومة الحريق فاشلة لأن الغطاء أقل من المطلوب.'),
+    ];
+    return Container(
+      padding: const EdgeInsets.all(11),
+      decoration: BoxDecoration(
+        color: const Color(0xFF0F2233),
+        border: Border.all(color: const Color(0xFF25405A)),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('أساس كل عمود في الجدول',
+              style: TextStyle(color: cGold, fontSize: 12.5)),
+          const SizedBox(height: 6),
+          for (final l in lines)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l.$1,
+                      style: const TextStyle(
+                          color: Color(0xFFD7E2EC),
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 1),
+                  Text(l.$2,
+                      style: const TextStyle(
+                          color: Color(0xFF8FA3B6),
+                          fontSize: 11.5,
+                          height: 1.5)),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _detail() {
+    final g = design.groups.first;
+    final rows = <(String, String, String)>[
+      ('الحمل عند قاعدة المجموعة',
+          '${g.puKN.toStringAsFixed(0)} kN',
+          'رد فعل الدور، زائد وزن الأعمدة أعلاه، زائد وزن القطاع المنفذ'),
+      ('التسليح المطلوب للحد الأدنى',
+          '${g.asMinMm2.toStringAsFixed(0)} مم²',
+          'الحد الأدنى الفعلي 0.6٪ من مقطع الخرسانة، أو 0.8٪ في حالة النحافة'),
+      ('التسليح المستخدم',
+          '${g.barCount}Φ${g.barDiaMm.round()} = ${g.asProvidedMm2.toStringAsFixed(0)} مم²',
+          'الحد الأدنى هو الحاكم، ولا يوجد تسليح مطلوب من العزم'),
+      ('مقاومة الحمل المحوري',
+          '${g.pCapKN.toStringAsFixed(0)} kN',
+          'بمعادلة 0.35 fcu Ac + 0.67 fy As على المساحة المنفذة'),
+      ('مقاومة العزم ثنائي الخطي',
+          '${g.mCapXKNm.toStringAsFixed(0)} kN·m',
+          'نقطة الاتزان ثم خطوط مستقيمة، مع معامل β'),
+      ('التحقق بالانفعالات',
+          '${g.scCapXKNm.toStringAsFixed(0)} kN·m',
+          'محسوب في الشيت ومقتبس هنا، وليس محسوبًا في التطبيق؛ '
+              'الفرق ${g.scDeltaPct.toStringAsFixed(0)}٪'),
+      ('الكانات',
+          'Φ${g.stirrupDiaMm.round()}@${g.stirrupMidMm.round()} وسط، '
+              '@${g.stirrupEndMm.round()} عند الأطراف',
+          'الطول المكثف ${g.confineLengthMm.round()} مم، والعدد ${g.stirrupCount}'),
+      ('الكميات',
+          '${g.steelKg.toStringAsFixed(0)} كجم حديد، '
+              '${g.concreteM3.toStringAsFixed(2)} م³ خرسانة',
+          'طول السيخ مضروبًا في وزن المتر، وكانات بعددها وطولها'),
+    ];
+    return Container(
+      padding: const EdgeInsets.all(11),
+      decoration: BoxDecoration(
+        color: cPanel,
+        border: Border.all(color: const Color(0xFF25405A)),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('تفصيل ${g.code}',
+              style: const TextStyle(color: cGold, fontSize: 13)),
+          const SizedBox(height: 8),
+          for (final r in rows)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 9),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(r.$1,
+                          style: const TextStyle(
+                              color: Color(0xFFD7E2EC), fontSize: 12)),
+                      Text(r.$2,
+                          style: const TextStyle(
+                              color: cGold,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.bold)),
+                    ],
+                  ),
+                  const SizedBox(height: 1),
+                  Text(r.$3,
+                      style: const TextStyle(
+                          color: Color(0xFF8FA3B6),
+                          fontSize: 10.5,
+                          height: 1.4)),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 }

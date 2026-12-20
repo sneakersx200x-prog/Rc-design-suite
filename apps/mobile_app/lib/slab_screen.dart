@@ -115,7 +115,7 @@ class _SlabScreenState extends State<SlabScreen> {
         ),
         child: const Text(
           'NOT VERIFIED - DO NOT USE FOR FINAL DESIGN\n'
-          'هذه الشاشة تعرض حسابات حسابية فقط، وليست تحققاً من الكود',
+          'هذه الشاشة تعرض الحساب كما ورد في الشيت، وليست تحققاً من الكود.',
           style: TextStyle(color: cReview, fontSize: 12, height: 1.5),
         ),
       );
