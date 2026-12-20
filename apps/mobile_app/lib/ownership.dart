@@ -1,0 +1,133 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'design/system/tokens.dart';
+
+// The ownership notice, exactly as he wrote it, in one place so no surface can
+// drift from it. His authorship rules come from the workbook and do not move:
+// his name stays, and no other name appears anywhere as author or developer.
+//
+// The Arabic lines are right to left, the Latin line under them, and the name
+// renders as written.
+class Ownership {
+  const Ownership._();
+
+  static const String copyrightAr =
+      '© 2026 عبدالرحمن ممدوح - جميع الحقوق محفوظة';
+  static const String productLine = 'Monsha - RC Design Suite';
+  static const String developedByAr = 'تطوير وتنفيذ: عبدالرحمن ممدوح، المطور الوحيد';
+  static const String developedByEn = 'All rights reserved. Developed solely by Abdelrahman Mamdouh.';
+
+  /// The block as one string, for a document footer or a text export.
+  static const String plain = '$copyrightAr\n$productLine\n$developedByAr\n$developedByEn';
+}
+
+/// The notice as a widget: Arabic right to left, the Latin line beneath.
+class OwnershipNotice extends StatelessWidget {
+  const OwnershipNotice({super.key, this.compact = false, this.onDark = true});
+
+  final bool compact;
+  final bool onDark;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(Theme.of(context).brightness);
+    final primary = onDark ? const Color(0xFFE8EFF8) : p.textPrimary;
+    final secondary = onDark ? const Color(0xFF9FB3C8) : p.textSecondary;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Directionality(
+          textDirection: TextDirection.rtl,
+          child: Text(
+            Ownership.copyrightAr,
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: compact ? 10 : 12.5,
+              height: 1.5,
+              color: primary,
+            ),
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          Ownership.productLine,
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontSize: compact ? 9.5 : 11.5,
+            letterSpacing: 0.2,
+            color: secondary,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Directionality(
+          textDirection: TextDirection.rtl,
+          child: Text(
+            Ownership.developedByAr,
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: compact ? 10 : 12.5,
+              height: 1.5,
+              color: primary,
+            ),
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          Ownership.developedByEn,
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontSize: compact ? 9.5 : 11.5,
+            height: 1.45,
+            color: secondary,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The About surface, reached from the settings gear.
+class AboutScreen extends StatelessWidget {
+  const AboutScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(Theme.of(context).brightness);
+    return Scaffold(
+      backgroundColor: p.background,
+      appBar: AppBar(
+        backgroundColor: p.surface,
+        foregroundColor: p.textPrimary,
+        elevation: 0,
+        title: const Text('About',
+            style: TextStyle(fontFamily: 'Manrope', fontSize: 16, fontWeight: FontWeight.w700)),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(Space.lg),
+        children: [
+          Text('Monsha', style: Type.title(p)),
+          const SizedBox(height: 2),
+          Text('RC Design Suite · ECP 203 / 2025', style: Type.caption(p)),
+          const SizedBox(height: Space.lg),
+          Container(
+            padding: const EdgeInsets.all(Space.md),
+            decoration: BoxDecoration(
+              color: p.surface,
+              borderRadius: BorderRadius.circular(Radii.card),
+              border: Border.all(color: p.border),
+            ),
+            child: OwnershipNotice(onDark: false),
+          ),
+          const SizedBox(height: Space.lg),
+          Text(
+            'The design engines in this app are built from the Egyptian code 2025 and checked against '
+            'his own workbook. Every screen whose numbers are not the workbook\'s own evaluator says so.',
+            style: Type.caption(p),
+          ),
+        ],
+      ),
+    );
+  }
+}

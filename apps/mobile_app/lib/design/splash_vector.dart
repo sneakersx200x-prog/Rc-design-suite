@@ -8,6 +8,8 @@ import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../ownership.dart';
+
 import 'iso_frame.dart';
 import 'tokens.dart';
 
@@ -79,6 +81,9 @@ class _SplashVectorState extends State<SplashVector> with SingleTickerProviderSt
               ),
               const SizedBox(height: 26),
               FadeTransition(opacity: settle, child: _Action(onPressed: widget.onStart)),
+              const SizedBox(height: 18),
+              // The notice is on the launch surface, exactly as he wrote it.
+              const FadeTransition(opacity: kAlwaysCompleteAnimation, child: OwnershipNotice(compact: true)),
             ]),
           ),
         ),
