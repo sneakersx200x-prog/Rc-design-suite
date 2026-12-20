@@ -217,34 +217,55 @@ class _Model3DPainter extends CustomPainter {
 
     final half = model.columnSideM / 2;
     final slabZ = model.slabThicknessM;
-
-    // Columns: full height, one box each.
-    for (final x in xs) {
-      for (final y in ys) {
-        box(x - half, x + half, y - half, y + half, 0, model.heightM, const Color(0xFF8FA6BF));
-      }
-    }
-
-    // Beams and the floor plate at each level. Each line is drawn at the depth
-    // its own engine sized, so the drawing follows the design rather than one
-    // depth for the whole building.
+    final bw = model.beamWidthM / 2;
     final depths = model.beamDepthPerLine;
     double depthOf(String line) => (depths[line] ?? model.beamDepthM * 1000) / 1000;
-    final bw = model.beamWidthM / 2;
+
+    // The assembly, in the order the rules were given:
+    // a slab's top is at its floor level and its thickness goes down; a beam's
+    // top is at that slab's soffit and its depth goes down from there; a beam
+    // stops at the face of every column it meets; a column runs from the slab
+    // top below to the slab soffit above, so it never pierces a slab. Nothing
+    // here can overlap anything else.
     for (var f = 0; f < levels.length; f++) {
+      final soffit = levels[f] - slabZ;
+      final below = f == 0 ? 0.0 : levels[f - 1];
       if (onlyFloor != null && onlyFloor != f) continue;
-      final z = levels[f];
-      // The slab plate, under the beams.
-      box(0, w, 0, d, z - slabZ, z, const Color(0xFF6E86A3));
-      for (var i = 0; i < xs.length; i++) {
-        final x = xs[i];
-        final h = depthOf('Y${i + 1}');
-        box(x - bw, x + bw, 0, d, z - h, z, const Color(0xFF9FB3C8));
+
+      // Columns for this storey.
+      if (soffit > below) {
+        for (final x in xs) {
+          for (final y in ys) {
+            box(x - half, x + half, y - half, y + half, below, soffit, const Color(0xFF8FA6BF));
+          }
+        }
       }
+
+      // The floor plate, its top at the floor level.
+      box(0, w, 0, d, soffit, levels[f], const Color(0xFF6E86A3));
+
+      // Beams: one segment per span, from column face to column face, so a beam
+      // never passes through a column. Where two beams meet with no column
+      // between them the deeper one is the through member and the other stops
+      // at its face; in this grid every crossing has a column, so that case
+      // does not arise yet and the rule is stated on screen rather than implied.
       for (var j = 0; j < ys.length; j++) {
         final y = ys[j];
         final h = depthOf('X${j + 1}');
-        box(0, w, y - bw, y + bw, z - h, z, const Color(0xFF9FB3C8));
+        for (var i = 0; i < xs.length - 1; i++) {
+          final xa = xs[i] + half, xb = xs[i + 1] - half;
+          if (xb <= xa) continue;
+          box(xa, xb, y - bw, y + bw, soffit - h, soffit, const Color(0xFF9FB3C8));
+        }
+      }
+      for (var i = 0; i < xs.length; i++) {
+        final x = xs[i];
+        final h = depthOf('Y${i + 1}');
+        for (var j = 0; j < ys.length - 1; j++) {
+          final ya = ys[j] + half, yb = ys[j + 1] - half;
+          if (yb <= ya) continue;
+          box(x - bw, x + bw, ya, yb, soffit - h, soffit, const Color(0xFF9FB3C8));
+        }
       }
     }
 

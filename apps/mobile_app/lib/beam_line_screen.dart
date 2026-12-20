@@ -93,9 +93,9 @@ class BeamLineScreen extends StatelessWidget {
                   '(${d.asNegMm2.toStringAsFixed(0)} required)'
               : '${d.asNegMm2.toStringAsFixed(0)} mm2'),
           _line('As,min', '${d.asMinMm2.toStringAsFixed(0)} mm2'),
-          _line('Shear', '${d.qMPa.toStringAsFixed(2)} MPa against ${d.qcuMPa.toStringAsFixed(2)} MPa '
-              '${d.shearOk ? 'PASS' : 'FAIL, stirrups required'}'),
+          _line('Shear', d.shearLine),
           _line('Stirrups', '${d.stirrupSpacingMm.toStringAsFixed(0)} mm centres'),
+          _line('Depth set by', d.governing),
           const SizedBox(height: 14),
           const Text('BARS',
               style: TextStyle(

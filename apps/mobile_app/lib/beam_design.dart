@@ -44,6 +44,7 @@ class BeamDesign {
     required this.stirrupSpacingMm,
     required this.fireLine,
     required this.assumptions,
+    required this.governing,
   });
 
   final double depthMm;
@@ -58,7 +59,19 @@ class BeamDesign {
   /// Everything the design rests on that is not the code: stated, not implied.
   final List<String> assumptions;
 
-  bool get shearOk => qMPa <= qcuMPa;
+  /// Which condition set the depth: flexure, shear, or the buildable stirrup
+  /// spacing. Printed on the card so the choice is not a mystery.
+  final String governing;
+
+  /// True when the shear is carried, either by the concrete alone or by
+  /// stirrups at a spacing that can be built.
+  bool get shearOk => stirrupSpacingMm >= 75;
+
+  /// What the shear row says, without a bare FAIL next to a finished section.
+  String get shearLine => qMPa <= qcuMPa
+      ? '${qMPa.toStringAsFixed(2)} MPa against ${qcuMPa.toStringAsFixed(2)} MPa, concrete alone carries it'
+      : '${qMPa.toStringAsFixed(2)} MPa against ${qcuMPa.toStringAsFixed(2)} MPa, stirrups carry the excess '
+          'at ${stirrupSpacingMm.toStringAsFixed(0)} mm centres';
   bool get flexureOk => muLimKNm >= muKNm;
   double get asGoverningMm2 => asPosMm2 > asNegMm2 ? asPosMm2 : asNegMm2;
 }
@@ -70,7 +83,13 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
   final asNegLeft = result.supportMoments.first;
   final asNegRight = result.supportMoments.last;
   BeamResult? best;
+  var governing = '';
+  // A stirrup spacing below this is not a design, it is a section that is too
+  // small. 75 mm is a judgement, not a code value, and it is named as such on
+  // the screen.
+  const minBuildableSpacingMm = 75.0;
   var depth = 300.0;
+  var flexureOnly = 0.0;
   while (depth <= 1400.0) {
     final r = designBeam(
       width: inp.widthMm,
@@ -87,8 +106,21 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
       qSupport: q,
       flangeWidth: inp.flangeWidthMm,
     );
-    if (r.muLimTop >= mu) {
+    final spacing = r.sSupport > 0 ? r.sSupport : r.sMax;
+    final flexureOk = r.muLimTop >= mu;
+    // Shear is carried by the stirrups, so the section is not rejected for
+    // needing them. It is rejected only when the stirrups would have to be so
+    // close together that the section is too small.
+    final buildable = spacing >= minBuildableSpacingMm;
+    if (flexureOk && flexureOnly == 0) flexureOnly = depth;
+    if (flexureOk && buildable) {
       best = r;
+      governing = flexureOnly < depth
+          ? 'the buildable stirrup spacing: flexure alone would have allowed '
+              '${flexureOnly.toStringAsFixed(0)} mm, where the stirrups would have to sit closer than 75 mm'
+          : (r.q <= r.qcu
+              ? 'flexure; the concrete alone carries the shear'
+              : 'flexure, with stirrups carrying the excess shear');
       break;
     }
     depth += 50;
@@ -107,9 +139,10 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
       qcuMPa: 0,
       stirrupSpacingMm: 0,
       fireLine: _fireLine(inp.firePeriodHours),
+      governing: 'not resolved',
       assumptions: const [
-        'No depth between 300 and 1400 mm has a Mu,lim that reaches this moment at this width. '
-            'The section is not sized, and nothing is shown as if it were.',
+        'No depth between 300 and 1400 mm carries this moment and this shear at this width with a '
+            'buildable stirrup spacing. The section is not sized, and nothing is shown as if it were.',
       ],
     );
   }
@@ -125,8 +158,11 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
     qcuMPa: best.qcu,
     stirrupSpacingMm: stirrup,
     fireLine: _fireLine(inp.firePeriodHours),
+    governing: governing,
     assumptions: [
       'Section width is fixed at ${inp.widthMm.toStringAsFixed(0)} mm; the depth is the one chosen here.',
+      'The depth satisfies flexure, shear, and a stirrup spacing of at least 75 mm. That floor is '
+          'engineering judgement, not a code value.',
       'Flexure and shear are his workbook\'s formulas (Beams AN8 to CF8), checked against his cells.',
       'Deflection, torsion and the T-beam flange branch are not in this design yet and are not claimed.',
     ],
