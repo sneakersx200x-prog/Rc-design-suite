@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
+import 'l10n.dart';
 import 'cover_inputs.dart';
 import 'design/system/components.dart';
 import 'design/system/tokens.dart';
@@ -13,6 +14,85 @@ import 'design/system/tokens.dart';
 // says what the code asks for and turns red when his number, with or without
 // plaster, is still short. A check that would pass by raising his value is not
 // a check.
+
+
+/// The durability sentence with its own numbers, in the chosen language. The
+/// numbers keep their place because the template carries the slots.
+String _durabilitySentence(CoverInputs covers, CoverField f) {
+  if (!f.durabilitySet) {
+    return trf(
+        '{0} durability: not set. {1} to {2} print {3} {4}. Until the value is read off the table no '
+        'durability verdict is claimed',
+        [
+          tr(f.label),
+          sym('جدول ٢-٢١'),
+          sym('٢-٢٣'),
+          tr(covers.exposure.label),
+          sym(covers.exposure.printedRange),
+        ]);
+  }
+  final fire = f.fireApplies ? f.fireMinimumMm : 0.0;
+  return trf(
+      '{0} durability {1} mm ({2}, {3} to {4}: {5}) against fire {6} mm, so {7} governs at {8} mm',
+      [
+        tr(f.label),
+        f.durabilityMinimumMm.toStringAsFixed(0),
+        tr(covers.exposure.label),
+        sym('جدول ٢-٢١'),
+        sym('٢-٢٣'),
+        sym(covers.exposure.printedRange),
+        fire.toStringAsFixed(0),
+        tr(f.durabilityGoverns ? 'durability' : 'fire'),
+        f.governingCoverMm.toStringAsFixed(0),
+      ]);
+}
+
+
+/// The one-line verdict per element, in the chosen language. Every number is
+/// the same number the English line carries; only the words change.
+String _verdictLine(CoverInputs covers, CoverField f) {
+  String cite() => f.tableName.isEmpty ? f.table : '${f.table}, ${f.tableName}';
+  final label = tr(f.label);
+  final got = f.mm.toStringAsFixed(0);
+  if (covers.prestressed) {
+    return trf(
+        '{0}: prestressed member. The reinforced rows do not apply: its fire rows are the lower block '
+        'of {1} and {2}, neither of which is transcribed, so no fire verdict is claimed',
+        [label, sym('جدول ٢-٢٥'), sym('جدول ٢-٧')]);
+  }
+  if (!f.fireValueTranscribed && f.key != 'footing') {
+    return trf('{0} {1} mm: no fire row is transcribed at {2} h, so no fire verdict is claimed ({3})',
+        [label, got, covers.fireHours.toString(), cite()]);
+  }
+  if (!f.fireApplies) {
+    return trf('{0} {1} mm: no fire requirement applies, and no fire verdict is claimed',
+        [label, got]);
+  }
+  final req = f.fireMinimumMm.toStringAsFixed(0);
+  if (f.meetsOnPlainCover) {
+    return trf('{0} {1} mm meets the {2} mm required at 2 h on plain cover ({3})',
+        [label, got, req, cite()]);
+  }
+  if (f.meetsWithPlaster) {
+    return trf(
+        '{0} {1} mm is below the {2} mm required at 2 h, and closes only through plaster: {3} mm of '
+        '{4} adds {5} mm, so {6} mm equivalent against {2} mm ({7})',
+        [
+          label,
+          got,
+          req,
+          f.plasterMm.toStringAsFixed(0),
+          tr(f.plasterType.label),
+          f.plasterEquivalentMm.toStringAsFixed(1),
+          f.effectiveCoverMm.toStringAsFixed(1),
+          cite(),
+        ]);
+  }
+  return trf(
+      '{0} {1} mm is below the {2} mm required at 2 h, and plaster does not close it: {3} mm '
+      'equivalent against {2} mm ({4})',
+      [label, got, req, f.effectiveCoverMm.toStringAsFixed(1), cite()]);
+}
 
 class InputsScreen extends StatefulWidget {
   const InputsScreen({super.key, this.initial});
@@ -96,14 +176,19 @@ class _InputsScreenState extends State<InputsScreen> {
         backgroundColor: p.surface,
         foregroundColor: p.textPrimary,
         elevation: 0,
-        title: const Text('Inputs'),
+        title: Text(tr('Inputs'),
+            style: const TextStyle(
+                fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 16, fontWeight: FontWeight.w700)),
       ),
       body: ListView(
         padding: const EdgeInsets.all(Space.lg),
         children: [
           MonshaSectionLabel(
-            text: 'Concrete cover',
-            trailing: 'fire period ${covers.fireHours.toStringAsFixed(covers.fireHours == covers.fireHours.roundToDouble() ? 0 : 1)} h',
+            text: tr('Concrete cover'),
+            trailing: trf('fire period {0} h', [
+              covers.fireHours.toStringAsFixed(
+                  covers.fireHours == covers.fireHours.roundToDouble() ? 0 : 1),
+            ]),
           ),
           const SizedBox(height: Space.md),
           _PeriodCard(covers: covers, onChanged: _commit),
@@ -130,18 +215,21 @@ class _InputsScreenState extends State<InputsScreen> {
           _GeometryCard(covers: covers, onChanged: _commit),
           const SizedBox(height: Space.md),
           Text(
-            'Your number stays your number. Under each field is the cover the code asks for at '
-            '${covers.fireHours.toStringAsFixed(covers.fireHours == covers.fireHours.roundToDouble() ? 0 : 1)} hours, from the table named beside it, measured '
-            'to the outside of the links. A plaster layer counts as additional equivalent cover at 0.6 of its '
-            'thickness for cement mortar, capped at 25 mm for lightweight insulating plaster, which is the '
-            'note on p 2-41 to 2-42. The app never raises a cover for you: a check that would only pass at a '
-            'higher cover is reported, not repaired.',
+            trf('Your number stays your number. Under each field is the cover the code asks for at {0} '
+                'hours, from the table named beside it, measured to the outside of the links. A plaster '
+                'layer counts as additional equivalent cover at 0.6 of its thickness for cement mortar, '
+                'capped at 25 mm for lightweight insulating plaster, which is the note on p 2-41 to 2-42. '
+                'The app never raises a cover for you: a check that would only pass at a higher cover is '
+                'reported, not repaired.', [
+              covers.fireHours.toStringAsFixed(
+                  covers.fireHours == covers.fireHours.roundToDouble() ? 0 : 1)
+            ]),
             style: Type.caption(p),
           ),
           const SizedBox(height: Space.lg),
           MonshaCard(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              MonshaSectionLabel(text: 'Fire verdict', trailing: 'per element'),
+              MonshaSectionLabel(text: tr('FIRE VERDICT'), trailing: tr('per element')),
               const SizedBox(height: Space.sm),
               for (final f in covers.fields)
                 Padding(
@@ -165,7 +253,7 @@ class _InputsScreenState extends State<InputsScreen> {
                     ),
                     Expanded(
                       child: Text(
-                        covers.verdictLine(f),
+                        _verdictLine(covers, f),
                         style: Type.caption(p).copyWith(
                             color: f.belowFireMinimum
                                 ? p.error
@@ -197,7 +285,7 @@ class _PeriodCard extends StatelessWidget {
     return MonshaCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Expanded(child: MonshaSectionLabel(text: 'Fire period', trailing: 'hours')),
+          Expanded(child: MonshaSectionLabel(text: tr('FIRE PERIOD'), trailing: tr('hours'))),
           _Choice<double>(
             value: covers.fireHours,
             options: periods,
@@ -207,11 +295,11 @@ class _PeriodCard extends StatelessWidget {
         ]),
         const SizedBox(height: Space.sm),
         Row(children: [
-          Expanded(child: Text('Prestressed member', style: Type.caption(p))),
+          Expanded(child: Text(tr('Prestressed member'), style: Type.caption(p))),
           _Choice<bool>(
             value: covers.prestressed,
             options: const [false, true],
-            label: (v) => v ? 'yes' : 'no',
+            label: (v) => tr(v ? 'yes' : 'no'),
             onChanged: (v) => onChanged(CoverInputs(
               slabMm: covers.slabMm,
               beamMm: covers.beamMm,
@@ -242,11 +330,15 @@ class _PeriodCard extends StatelessWidget {
           padding: const EdgeInsets.only(top: 2),
           child: Text(
             covers.prestressed
-                ? 'Prestressed members have their own rows, the lower block of \u2068جدول\u00A0٢-٢٥\u2069 and '
-                    '\u2068جدول\u00A0٢-٧\u2069. Neither is transcribed, so a prestressed member claims no fire '
-                    'verdict here rather than borrowing the reinforced rows'
-                : 'A slab needs 100 mm of thickness up to 2 h and 150 mm at 3 and 4 h '
-                    '(\u2068جدول\u00A0٢-٢٥\u2069). A period with no transcribed cover row claims no value',
+                ? trf(
+                    'Prestressed members have their own rows, the lower block of {0} and {1}. Neither is '
+                    'transcribed, so a prestressed member claims no fire verdict here rather than borrowing '
+                    'the reinforced rows',
+                    [sym('جدول\u00A0٢-٢٥'), sym('جدول\u00A0٢-٧')])
+                : trf(
+                    'A slab needs 100 mm of thickness up to 2 h and 150 mm at 3 and 4 h ({0}). A period with '
+                    'no transcribed cover row claims no value',
+                    [sym('جدول\u00A0٢-٢٥')]),
             style: Type.caption(p).copyWith(color: p.textSecondary),
           ),
         ),
@@ -270,12 +362,12 @@ class _DurabilityCard extends StatelessWidget {
     return MonshaCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          const Expanded(
-              child: MonshaSectionLabel(text: 'Durability', trailing: 'tables 2-1 to 2-3')),
+          Expanded(
+              child: MonshaSectionLabel(text: tr('DURABILITY'), trailing: tr('tables 2-1 to 2-3'))),
           _Choice<ExposureClass>(
             value: covers.exposure,
             options: ExposureClass.values,
-            label: (e) => e.label,
+            label: (e) => tr(e.label),
             onChanged: (e) => onChanged(covers.withDurability(e, covers.durabilityCoverMm)),
           ),
         ]),
@@ -283,8 +375,8 @@ class _DurabilityCard extends StatelessWidget {
         Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Durability cover', style: Type.caption(p)),
-              Text('${covers.exposure.label}: ${covers.exposure.printedRange}',
+              Text(tr('Durability cover'), style: Type.caption(p)),
+              Text('${tr(covers.exposure.label)}: ${sym(covers.exposure.printedRange)}',
                   style: Type.caption(p).copyWith(fontSize: 9.5)),
             ]),
           ),
@@ -299,10 +391,10 @@ class _DurabilityCard extends StatelessWidget {
           padding: const EdgeInsets.only(top: 2),
           child: Text(
             unset
-                ? 'Not set. The tables print a range, so the value is the one you read off them; until then '
-                    'no durability verdict is claimed and the fire value is the only requirement shown'
-                : 'The requirement is the greater of this and the fire value. '
-                    '${covers.durabilityLine(covers.column)}',
+                ? tr('Not set. The tables print a range, so the value is the one you read off them; until '
+                    'then no durability verdict is claimed and the fire value is the only requirement shown')
+                : trf('The requirement is the greater of this and the fire value. {0}',
+                    [_durabilitySentence(covers, covers.column)]),
             style: Type.caption(p).copyWith(color: unset ? p.warning : p.textSecondary),
           ),
         ),
@@ -336,8 +428,8 @@ class _CoverCard extends StatelessWidget {
         Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(field.label, style: Type.body(p)),
-              Text('his entry, ${field.sourceCell}',
+              Text(tr(field.label), style: Type.body(p)),
+              Text(trf('his entry, {0}', [field.sourceCell]),
                   style: Type.caption(p).copyWith(fontSize: 9.5)),
             ]),
           ),
@@ -351,9 +443,13 @@ class _CoverCard extends StatelessWidget {
         const SizedBox(height: Space.xs + 2),
         Text(
           field.fireApplies
-              ? 'Code requires ${field.fireMinimumMm.toStringAsFixed(0)} mm at '
-                  '${covers.fireHours.toStringAsFixed(covers.fireHours == covers.fireHours.roundToDouble() ? 0 : 1)} h  ·  ${field.table}'
-              : 'No fire requirement applies  ·  ${field.table}',
+              ? trf('Code requires {0} mm at {1} h  ·  {2}', [
+                  field.fireMinimumMm.toStringAsFixed(0),
+                  covers.fireHours.toStringAsFixed(
+                      covers.fireHours == covers.fireHours.roundToDouble() ? 0 : 1),
+                  field.table,
+                ])
+              : trf('No fire requirement applies  ·  {0}', [tr(field.table)]),
           style: Type.caption(p).copyWith(color: failing ? p.error : p.textSecondary),
         ),
         if (field.tableName.isNotEmpty)
@@ -368,7 +464,7 @@ class _CoverCard extends StatelessWidget {
         if (field.fireApplies) ...[
           const SizedBox(height: Space.sm),
           Row(children: [
-            Expanded(child: Text('Plaster', style: Type.caption(p))),
+            Expanded(child: Text(tr('Plaster'), style: Type.caption(p))),
             _NumberField(
               value: field.plasterMm,
               onChanged: onPlaster,
@@ -379,7 +475,7 @@ class _CoverCard extends StatelessWidget {
             _Choice<PlasterType>(
               value: field.plasterType,
               options: PlasterType.values,
-              label: (t) => t.label,
+              label: (t) => tr(t.label),
               onChanged: onPlasterType,
             ),
           ]),
@@ -387,9 +483,11 @@ class _CoverCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 2),
               child: Text(
-                'Plaster adds ${field.plasterEquivalentMm.toStringAsFixed(1)} mm equivalent, so '
-                '${field.effectiveCoverMm.toStringAsFixed(1)} mm against the '
-                '${field.fireMinimumMm.toStringAsFixed(0)} mm required',
+                trf('Plaster adds {0} mm equivalent, so {1} mm against the {2} mm required', [
+                  field.plasterEquivalentMm.toStringAsFixed(1),
+                  field.effectiveCoverMm.toStringAsFixed(1),
+                  field.fireMinimumMm.toStringAsFixed(0),
+                ]),
                 style: Type.caption(p).copyWith(color: closesWithPlaster ? p.warning : p.textSecondary),
               ),
             ),
@@ -398,9 +496,9 @@ class _CoverCard extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: 2),
             child: Text(
-              'Below the required ${field.fireMinimumMm.toStringAsFixed(0)} mm, and plaster does not close it. '
-              '${field.fireMinimumMm.toStringAsFixed(0)} mm is what the code asks for; '
-              '${field.mm.toStringAsFixed(0)} mm is what you entered.',
+              trf('Below the required {0} mm, and plaster does not close it. {0} mm is what the code '
+                  'asks for; {1} mm is what you entered.',
+                  [field.fireMinimumMm.toStringAsFixed(0), field.mm.toStringAsFixed(0)]),
               style: Type.caption(p).copyWith(color: p.error),
             ),
           ),
@@ -408,7 +506,8 @@ class _CoverCard extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: 2),
             child: Text(
-              'Below the ${field.absoluteMinimumMm.toStringAsFixed(0)} mm floor for bond and durability.',
+              trf('Below the {0} mm floor for bond and durability.',
+                  [field.absoluteMinimumMm.toStringAsFixed(0)]),
               style: Type.caption(p).copyWith(color: p.error),
             ),
           ),
@@ -481,13 +580,13 @@ class _GeometryCard extends StatelessWidget {
     return MonshaCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         MonshaSectionLabel(
-            text: 'What the tables also require',
-            trailing: '${covers.fireHours.toStringAsFixed(covers.fireHours == covers.fireHours.roundToDouble() ? 0 : 1)} h'),
+            text: tr('What the tables also require'),
+            trailing: sym('${covers.fireHours.toStringAsFixed(covers.fireHours == covers.fireHours.roundToDouble() ? 0 : 1)} h')),
         const SizedBox(height: Space.sm),
-        _line(p, 'Beam continuity', covers.beamContinuous ? 'continuous' : 'simply supported',
-            'width at least ${covers.beamMinimumWidthMm.toStringAsFixed(0)} mm'),
+        _line(p, tr('Beam continuity'), tr(covers.beamContinuous ? 'continuous' : 'simply supported'),
+            trf('width at least {0} mm', [covers.beamMinimumWidthMm.toStringAsFixed(0)])),
         Row(children: [
-          Expanded(child: Text('Beam width', style: Type.caption(p))),
+          Expanded(child: Text(tr('Beam width'), style: Type.caption(p))),
           _NumberField(
             value: covers.beamWidthMm,
             onChanged: (v) => onChanged(covers.withGeometry(beamWidthMm: v)),
@@ -497,17 +596,17 @@ class _GeometryCard extends StatelessWidget {
         ]),
         const SizedBox(height: Space.sm),
         Row(children: [
-          Expanded(child: Text('Column aggregate', style: Type.caption(p))),
+          Expanded(child: Text(tr('Column aggregate'), style: Type.caption(p))),
           _Choice<AggregateType>(
             value: covers.aggregate,
             options: AggregateType.values,
-            label: (a) => a.label,
+            label: (a) => tr(a.label),
             onChanged: (a) => onChanged(covers.withGeometry(aggregate: a)),
           ),
         ]),
         Row(children: [
           Expanded(
-              child: Text('Column least dimension', style: Type.caption(p))),
+              child: Text(tr('Column least dimension'), style: Type.caption(p))),
           _NumberField(
             value: covers.columnLeastDimensionMm,
             onChanged: (v) => onChanged(covers.withGeometry(columnLeastDimensionMm: v)),
@@ -518,14 +617,16 @@ class _GeometryCard extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(top: 2),
           child: Text(
-            '${covers.aggregate.label} aggregate asks for at least '
-            '${covers.columnMinimumLeastDimensionMm.toStringAsFixed(0)} mm at 2 h',
+            trf('{0} aggregate asks for at least {1} mm at 2 h', [
+              tr(covers.aggregate.label),
+              covers.columnMinimumLeastDimensionMm.toStringAsFixed(0),
+            ]),
             style: Type.caption(p).copyWith(color: covers.columnDimensionOk ? p.textSecondary : p.error),
           ),
         ),
         const SizedBox(height: Space.sm),
         Row(children: [
-          Expanded(child: Text('Slab thickness', style: Type.caption(p))),
+          Expanded(child: Text(tr('Slab thickness'), style: Type.caption(p))),
           _NumberField(
             value: covers.slabThicknessMm,
             onChanged: (v) => onChanged(covers.withGeometry(slabThicknessMm: v)),
@@ -537,10 +638,13 @@ class _GeometryCard extends StatelessWidget {
           padding: const EdgeInsets.only(top: 2),
           child: Text(
               covers.slabMinimumThicknessMm <= 0
-                  ? 'No \u2068جدول\u00A0٢-٢٥\u2069 thickness row is transcribed for this period'
-                  : '${covers.slabMinimumThicknessMm.toStringAsFixed(0)} mm is the least thickness at '
-                      '${covers.fireHours.toStringAsFixed(covers.fireHours == covers.fireHours.roundToDouble() ? 0 : 1)} h '
-                      '(\u2068جدول\u00A0٢-٢٥\u2069)',
+                  ? trf('No {0} thickness row is transcribed for this period', [sym('جدول\u00A0٢-٢٥')])
+                  : trf('{0} mm is the least thickness at {1} h ({2})', [
+                      covers.slabMinimumThicknessMm.toStringAsFixed(0),
+                      covers.fireHours.toStringAsFixed(
+                          covers.fireHours == covers.fireHours.roundToDouble() ? 0 : 1),
+                      sym('جدول\u00A0٢-٢٥'),
+                    ]),
               style: Type.caption(p).copyWith(color: covers.slabThicknessOk ? p.textSecondary : p.error)),
         ),
       ]),

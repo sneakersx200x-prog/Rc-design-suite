@@ -5,6 +5,7 @@ import 'beam_line_screen.dart';
 import 'beam_loads.dart';
 import 'building_model.dart';
 import 'design/system/tokens.dart';
+import 'l10n.dart';
 
 // Beams, from the app's own model: every beam line in the building, its load,
 // its section and its steel, with no workbook in the path. His file stays the
@@ -57,7 +58,7 @@ class _BeamsScreenState extends State<BeamsScreen> {
         backgroundColor: p.surface,
         foregroundColor: p.textPrimary,
         elevation: 0,
-        title: const Text('Beams'),
+        title: Text(tr('Beams')),
       ),
       body: ListView(
         padding: const EdgeInsets.all(Space.lg),

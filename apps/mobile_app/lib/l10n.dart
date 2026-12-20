@@ -113,8 +113,10 @@ const Map<String, String> _ar = {
   'Column least dimension': 'أصغر بُعد للعمود',
   'Slab thickness': 'سُمك البلاطة',
   'FIRE VERDICT': 'نتيجة فحص الحريق',
+  'Fire verdict': 'نتيجة فحص الحريق',
+  'Fire period': 'مدة مقاومة الحريق',
+  'Durability': 'الديمومة',
   'per element': 'لكل عنصر',
-  'continuous': 'مستمرة',
   'simply supported': 'بسيطة',
   'carbonation': 'كربنة',
   'chlorides': 'كلوريدات',
@@ -123,8 +125,6 @@ const Map<String, String> _ar = {
   'carbonate': 'جيري',
   'siliceous': 'سيليسي',
   'medium weight': 'متوسط الوزن',
-  'yes': 'نعم',
-  'no': 'لا',
 
   // Columns
   'GROUPS': 'المجموعات',
@@ -143,6 +143,100 @@ const Map<String, String> _ar = {
   'Every beam line in the model, designed by the app': 'كل خط كمرات في المجسم، يصممه التطبيق',
   'Design load': 'حمل التصميم',
 
+  'PANELS': 'البلاطات',
+  'GEOMETRY': 'الأبعاد',
+  'MATERIALS': 'المواد',
+  'RESULTS': 'النتائج',
+  'SECTION': 'القطاع',
+  'Sections': 'القطاعات',
+  'Steel provided As': 'الحديد المقدم As',
+  'Steel minimum As,min': 'أقل حديد As,min',
+  'Steel ratio': 'نسبة الحديد',
+  'Stirrup spacing, middle': 'تباعد الكانات، الوسط',
+  'Stirrup spacing, ends': 'تباعد الكانات، الأطراف',
+  'Confinement length': 'طول التكثيف',
+  'Stirrup count': 'عدد الكانات',
+  'Main steel': 'الحديد الرئيسي',
+  'Stirrup steel': 'حديد الكانات',
+  'Concrete': 'الخرسانة',
+  'Axial capacity  P cap': 'سعة المحوري P cap',
+  'Bending utilisation  max of the two axes': 'استغلال الانحناء',
+  'Slenderness  lambda': 'النحافة lambda',
+  'Joint moment  Mx': 'عزم الوصلة Mx',
+  'Joint moment  My': 'عزم الوصلة My',
+  'Design moment  Md x': 'عزم التصميم Md x',
+  'Design moment  Md y': 'عزم التصميم Md y',
+  'M cap sc x': 'M cap sc x',
+  'M cap sc y': 'M cap sc y',
+  'Utilisation sc': 'استغلال sc',
+  'Thickness': 'السُمك',
+  'Main bar  db': 'السيخ الرئيسي db',
+  'Clear cover': 'الغطاء الصافي',
+  'Concrete  fcu': 'الخرسانة fcu',
+  'Steel  fy': 'الحديد fy',
+  'Width': 'العرض',
+  'Depth': 'العمق',
+  'Span': 'البحر',
+  'Load': 'الحمل',
+  'Shear': 'القص',
+  'Moment': 'العزم',
+  'Deflection': 'الترخيم',
+  'Rebar': 'التسليح',
+  'Section': 'القطاع',
+
+  // Inputs, the sentences
+  'A slab needs 100 mm of thickness up to 2 h and 150 mm at 3 and 4 h ({0}). A period with no transcribed cover row claims no value':
+      'البلاطة تحتاج سماكة 100 مم حتى ساعتين و150 مم عند 3 و4 ساعات ({0}). والفترة التي لا يوجد لها صف غطاء منقول لا تُطالب بقيمة',
+  'Prestressed members have their own rows, the lower block of {0} and {1}. Neither is transcribed, so a prestressed member claims no fire verdict here rather than borrowing the reinforced rows':
+      'العناصر المسبقة الإجهاد لها صفوفها الخاصة، الكتلة السفلى من {0} و{1}. وكلاهما غير منقول، فلا يطالب العنصر المسبق الإجهاد بحكم حريق هنا بدلاً من استعارة صفوف المسلحة',
+  'Not set. The tables print a range, so the value is the one you read off them; until then no durability verdict is claimed and the fire value is the only requirement shown':
+      'غير محدد. الجداول تطبع نطاقاً، فالقيمة هي ما تقرأه منها؛ وإلى حين ذلك لا يُطالب بحكم ديمومة وقيمة الحريق هي الاشتراط الوحيد المعروض',
+  'The requirement is the greater of this and the fire value. {0}':
+      'الاشتراط هو الأكبر بين هذا وقيمة الحريق. {0}',
+  'Code requires {0} mm at {1} h  ·  {2}': 'الكود يشترط {0} مم عند {1} ساعة  ·  {2}',
+  'No fire requirement applies  ·  {0}': 'لا يسري اشتراط حريق  ·  {0}',
+  'Plaster adds {0} mm equivalent, so {1} mm against the {2} mm required':
+      'المحارة تضيف {0} مم مكافئة، فيصبح {1} مم مقابل {2} مم المطلوبة',
+  'Below the required {0} mm, and plaster does not close it. {0} mm is what the code asks for; {1} mm is what you entered.':
+      'أقل من {0} مم المطلوبة، والمحارة لا تسد الفرق. الكود يطلب {0} مم؛ وأنت أدخلت {1} مم.',
+  'Below the {0} mm floor for bond and durability.':
+      'أقل من الحد الأدنى {0} مم للتماسك والديمومة.',
+  '{0} durability: not set. {1} to {2} print {3} {4}. Until the value is read off the table no durability verdict is claimed':
+      'ديمومة {0}: غير محددة. {1} إلى {2} تطبع {3} {4}. وإلى أن تُقرأ القيمة من الجدول لا يُطالب بحكم ديمومة',
+  '{0} durability {1} mm ({2}, {3} to {4}: {5}) against fire {6} mm, so {7} governs at {8} mm':
+      'ديمومة {0} {1} مم ({2}، {3} إلى {4}: {5}) مقابل الحريق {6} مم، فيحكم {7} عند {8} مم',
+  'fire period {0} h': 'مدة الحريق {0} ساعة',
+  'width at least {0} mm': 'عرض لا يقل عن {0} مم',
+
+  // Inputs, remaining
+  'yes': 'نعم',
+  'no': 'لا',
+  'continuous': 'مستمرة',
+  'his entry, {0}': 'مدخله، {0}',
+  'tables 2-1 to 2-3': 'جداول ٢-١ إلى ٢-٣',
+  'no fire table applies to a footing': 'لا يسري جدول حريق على القاعدة',
+  '{0} aggregate asks for at least {1} mm at 2 h': 'ركام {0} يشترط أصغر بُعد لا يقل عن {1} مم عند ساعتين',
+  'No {0} thickness row is transcribed for this period': 'لا يوجد صف سماكة منقول من {0} لهذه الفترة',
+  '{0} mm is the least thickness at {1} h ({2})': '{0} مم هي أقل سماكة عند {1} ساعة ({2})',
+  'Your number stays your number. Under each field is the cover the code asks for at {0} hours, from the table named beside it, measured to the outside of the links. A plaster layer counts as additional equivalent cover at 0.6 of its thickness for cement mortar, capped at 25 mm for lightweight insulating plaster, which is the note on p 2-41 to 2-42. The app never raises a cover for you: a check that would only pass at a higher cover is reported, not repaired.':
+      'رقمك يبقى رقمك. تحت كل حقل الغطاء الذي يطلبه الكود عند {0} ساعة، من الجدول المسمى بجانبه، مقيساً إلى الخارج من الكانات. وتُحسب طبقة المحارة غطاءً مكافئاً إضافياً بمقدار 0.6 من سمكها لمونة الأسمنت، بحد أقصى 25 مم لطبقة العزل الخفيفة، وهي الملاحظة في ص 2-41 إلى 2-42. والتطبيق لا يرفع غطاءً عنك أبداً: الفحص الذي لا ينجح إلا بغطاء أعلى يُبلَّغ عنه ولا يُصلَح.',
+
+  'What the tables also require': 'ما تشترطه الجداول أيضاً',
+  'durability': 'الديمومة',
+  'fire': 'الحريق',
+  '{0}: prestressed member. The reinforced rows do not apply: its fire rows are the lower block of {1} and {2}, neither of which is transcribed, so no fire verdict is claimed':
+      '{0}: عنصر مسبق الإجهاد. صفوف المسلحة لا تسري: صفوف حريقه هي الكتلة السفلى من {1} و{2}، وكلاهما غير منقول، فلا يُطالب بحكم حريق',
+  '{0} {1} mm: no fire row is transcribed at {2} h, so no fire verdict is claimed ({3})':
+      '{0} {1} مم: لا يوجد صف حريق منقول عند {2} ساعة، فلا يُطالب بحكم حريق ({3})',
+  '{0} {1} mm: no fire requirement applies, and no fire verdict is claimed':
+      '{0} {1} مم: لا يسري اشتراط حريق، ولا يُطالب بحكم حريق',
+  '{0} {1} mm meets the {2} mm required at 2 h on plain cover ({3})':
+      '{0} {1} مم يفي بـ{2} مم المطلوبة عند ساعتين بغطاء عادي ({3})',
+  '{0} {1} mm is below the {2} mm required at 2 h, and closes only through plaster: {3} mm of {4} adds {5} mm, so {6} mm equivalent against {2} mm ({7})':
+      '{0} {1} مم أقل من {2} مم المطلوبة عند ساعتين، ولا تُسدّ إلا بالمحارة: {3} مم من {4} تضيف {5} مم، فيصبح {6} مم مكافئة مقابل {2} مم ({7})',
+  '{0} {1} mm is below the {2} mm required at 2 h, and plaster does not close it: {3} mm equivalent against {2} mm ({4})':
+      '{0} {1} مم أقل من {2} مم المطلوبة عند ساعتين، والمحارة لا تسد الفرق: {3} مم مكافئة مقابل {2} مم ({4})',
+
   // About
   'RC Design Suite · ECP 203 / 2025': 'RC Design Suite · الكود المصري 203 / 2025',
 };
@@ -152,6 +246,17 @@ bool get isArabic => AppState.instance.language == 'ar';
 /// The string in the chosen language. English is the key, so a missing entry is
 /// the English text and never an empty line.
 String tr(String en) => isArabic ? (_ar[en] ?? en) : en;
+
+/// A sentence with slots. `{0}`, `{1}` are filled from [args] after the
+/// translation is chosen, so the order of the numbers in Arabic is the order
+/// the Arabic sentence wants and not the English one.
+String trf(String en, List<String> args) {
+  var s = tr(en);
+  for (var i = 0; i < args.length; i++) {
+    s = s.replaceAll('{$i}', args[i]);
+  }
+  return s;
+}
 
 /// A number, unit or code symbol: kept as it is and isolated so a right-to-left
 /// line cannot reorder it.

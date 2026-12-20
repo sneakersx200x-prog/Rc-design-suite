@@ -8,6 +8,7 @@ import 'design/tokens.dart';
 import 'panel_screen.dart';
 import 'slabs_screen.dart';
 import 'slab_engine.dart';
+import 'l10n.dart';
 
 // ---- solid slab -----------------------------------------------------------
 // The numbers are the slab engine's, which is rebuilt in the app and checked
@@ -91,7 +92,7 @@ class _SlabScreenState extends State<SlabScreen> {
   @override
   Widget build(BuildContext context) {
     return SheetScaffold(
-      title: 'Slabs',
+      title: tr('Slabs'),
       subtitle: 'PANELS, THEN THE ONE-WAY DESIGN',
       stateWord: _word,
       stateColor: _wordColor,
@@ -135,18 +136,18 @@ class _SlabScreenState extends State<SlabScreen> {
       const SizedBox(height: 18),
       const SectionLabel('INPUTS', trailing: 'written to the sheet\'s cells on run'),
       const SizedBox(height: 10),
-      SheetField(label: 'Thickness  t', unit: 'mm', controller: _t, onChanged: (v) => _touch('thickness', v)),
-      SheetField(label: 'Clear cover', unit: 'mm', controller: _cover, onChanged: (v) => _touch('cover', v)),
-      SheetField(label: 'Main bar  db', unit: 'mm', controller: _db, onChanged: (v) => _touch('barDia', v)),
+      SheetField(label: tr('Thickness  t'), unit: 'mm', controller: _t, onChanged: (v) => _touch('thickness', v)),
+      SheetField(label: tr('Clear cover'), unit: 'mm', controller: _cover, onChanged: (v) => _touch('cover', v)),
+      SheetField(label: tr('Main bar  db'), unit: 'mm', controller: _db, onChanged: (v) => _touch('barDia', v)),
     ];
   }
 
   List<Widget> _materials() {
     return [
-      const SectionLabel('MATERIALS', trailing: 'saved with the project'),
+      SectionLabel(tr('MATERIALS'), trailing: 'saved with the project'),
       const SizedBox(height: 10),
-      SheetField(label: 'Concrete  fcu', unit: 'MPa', controller: _fcu, onChanged: (v) => _touch('fcu', v)),
-      SheetField(label: 'Steel  fy', unit: 'MPa', controller: _fy, onChanged: (v) => _touch('fy', v)),
+      SheetField(label: tr('Concrete  fcu'), unit: 'MPa', controller: _fcu, onChanged: (v) => _touch('fcu', v)),
+      SheetField(label: tr('Steel  fy'), unit: 'MPa', controller: _fy, onChanged: (v) => _touch('fy', v)),
       const SizedBox(height: 18),
       const SectionLabel('FIXED BY THE SHEET', trailing: 'not an input here'),
       const SizedBox(height: 12),
@@ -182,7 +183,7 @@ class _SlabScreenState extends State<SlabScreen> {
         },
       ),
       const SizedBox(height: 18),
-      const SectionLabel('RESULTS', trailing: 'each with its own cell'),
+      SectionLabel(tr('RESULTS'), trailing: 'each with its own cell'),
       const SizedBox(height: 6),
       for (final r in results)
         SheetValue(

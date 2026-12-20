@@ -13,6 +13,7 @@ import 'design/sheet_stored_values.dart';
 import 'design/slab_drawings.dart';
 import 'design/tokens.dart';
 import 'eval/workbook_service.dart';
+import 'l10n.dart';
 
 // ---- columns --------------------------------------------------------------
 // One row per active column and storey group, from the column engine, which is
@@ -103,7 +104,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
   @override
   Widget build(BuildContext context) {
     return SheetScaffold(
-      title: 'Columns',
+      title: tr('Columns'),
       subtitle: 'COLUMNS / STOREY GROUPS',
       stateWord: _worstUtil > 1.0 ? 'FAIL' : 'REVIEW',
       stateColor: _wordColor,
@@ -193,12 +194,12 @@ class _ColumnScreenState extends State<ColumnScreen> {
       ),
       const SizedBox(height: 24),
       if (_ref != null) ...[
-        SectionLabel('HIS REFERENCE', trailing: 'build374, printed'),
+        SectionLabel(tr('HIS REFERENCE'), trailing: 'build374, printed'),
         const SizedBox(height: 4),
         SheetValue(label: 'Section', value: '${_n(_ref!.b)} × ${_n(_ref!.h)}'),
         SheetValue(label: 'Axial utilisation  Pd / P cap', value: _ref!.axialUtil.toStringAsFixed(3)),
         SheetValue(
-            label: 'Bending utilisation  max of the two axes',
+            label: tr('Bending utilisation  max of the two axes'),
             value: _ref!.bendingUtil.toStringAsFixed(3)),
         SheetValue(label: 'Governing (derived)', value: _ref!.governing.toStringAsFixed(3)),
         SheetValue(label: 'Rebar', value: _ref!.rebar),
@@ -230,9 +231,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
             style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, height: 1.4, color: Color(0xFF5F7590))),
         const SizedBox(height: 24),
       ],
-      SectionLabel('WHAT IT DECIDED', trailing: 'OWN ENGINE'),
+      SectionLabel(tr('WHAT IT DECIDED'), trailing: 'OWN ENGINE'),
       const SizedBox(height: 4),
-      SheetValue(label: 'Axial capacity  P cap', value: g.pCapKN.toStringAsFixed(1), unit: 'kN'),
+      SheetValue(label: tr('Axial capacity  P cap'), value: g.pCapKN.toStringAsFixed(1), unit: 'kN'),
       SheetValue(
         label: 'Axial utilisation  Pd / P cap',
         value: g.axialUtil.toStringAsFixed(3),
@@ -241,7 +242,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
         valueColor: g.axialUtil > 1.0 ? MColors.fail : null,
       ),
       SheetValue(
-        label: 'Bending utilisation  max of the two axes',
+        label: tr('Bending utilisation  max of the two axes'),
         value: g.bendingUtil.toStringAsFixed(3),
         state: g.bendingUtil > 1.0 ? 'OVER 1.0' : 'UNDER 1.0',
         stateColor: g.bendingUtil > 1.0 ? MColors.fail : MColors.review,
@@ -249,7 +250,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
       ),
       SheetValue(label: 'Steel provided  As', value: g.asProvidedMm2.toStringAsFixed(0), unit: 'mm²'),
       SheetValue(label: 'Steel minimum  As,min', value: g.asMinMm2.toStringAsFixed(0), unit: 'mm²'),
-      SheetValue(label: 'Steel ratio', value: g.steelPct.toStringAsFixed(2), unit: '%'),
+      SheetValue(label: tr('Steel ratio'), value: g.steelPct.toStringAsFixed(2), unit: '%'),
       const SizedBox(height: 10),
       _fireBlock(g),
       if (g.sizeOscillated)
@@ -276,13 +277,13 @@ class _ColumnScreenState extends State<ColumnScreen> {
           'and it is not presented as one.',
           style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, height: 1.4, color: Color(0xFF5F7590))),
       const SizedBox(height: 10),
-      SheetValue(label: 'Stirrup spacing, middle', value: g.stirrupMidMm.toStringAsFixed(0), unit: 'mm'),
-      SheetValue(label: 'Stirrup spacing, ends', value: g.stirrupEndMm.toStringAsFixed(0), unit: 'mm'),
-      SheetValue(label: 'Confinement length', value: g.confineLengthMm.toStringAsFixed(0), unit: 'mm'),
-      SheetValue(label: 'Stirrup count', value: '${g.stirrupCount}'),
+      SheetValue(label: tr('Stirrup spacing, middle'), value: g.stirrupMidMm.toStringAsFixed(0), unit: 'mm'),
+      SheetValue(label: tr('Stirrup spacing, ends'), value: g.stirrupEndMm.toStringAsFixed(0), unit: 'mm'),
+      SheetValue(label: tr('Confinement length'), value: g.confineLengthMm.toStringAsFixed(0), unit: 'mm'),
+      SheetValue(label: tr('Stirrup count'), value: '${g.stirrupCount}'),
       const SizedBox(height: 24),
       _editBlock(g),
-      SectionLabel('THE DETAIL', trailing: '${g.code} · group ${g.group}'),
+      SectionLabel(tr('THE DETAIL'), trailing: '${g.code} · group ${g.group}'),
       const SizedBox(height: 10),
       Container(
         height: 200,
@@ -297,7 +298,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
         ),
       ),
       const SizedBox(height: 16),
-      SheetValue(label: 'Axial  Pu', value: g.puKN.toStringAsFixed(1), unit: 'kN'),
+      SheetValue(label: tr('Axial  Pu'), value: g.puKN.toStringAsFixed(1), unit: 'kN'),
       const Padding(
         padding: EdgeInsets.only(top: 2, bottom: 4),
         child: Text(
@@ -306,10 +307,10 @@ class _ColumnScreenState extends State<ColumnScreen> {
             'the plane frame, which is what says how the joint shares.',
             style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, height: 1.4, color: Color(0xFF5F7590))),
       ),
-      SheetValue(label: 'Joint moment  Mx', value: g.mxKNm.toStringAsFixed(2), unit: 'kN·m'),
-      SheetValue(label: 'Joint moment  My', value: g.myKNm.toStringAsFixed(2), unit: 'kN·m'),
-      SheetValue(label: 'Design moment  Md x', value: g.mdXKNm.toStringAsFixed(2), unit: 'kN·m'),
-      SheetValue(label: 'Design moment  Md y', value: g.mdYKNm.toStringAsFixed(2), unit: 'kN·m'),
+      SheetValue(label: tr('Joint moment  Mx'), value: g.mxKNm.toStringAsFixed(2), unit: 'kN·m'),
+      SheetValue(label: tr('Joint moment  My'), value: g.myKNm.toStringAsFixed(2), unit: 'kN·m'),
+      SheetValue(label: tr('Design moment  Md x'), value: g.mdXKNm.toStringAsFixed(2), unit: 'kN·m'),
+      SheetValue(label: tr('Design moment  Md y'), value: g.mdYKNm.toStringAsFixed(2), unit: 'kN·m'),
       const Padding(
         padding: EdgeInsets.only(top: 2, bottom: 4),
         child: Text(
@@ -319,11 +320,11 @@ class _ColumnScreenState extends State<ColumnScreen> {
             style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, height: 1.4, color: Color(0xFF5F7590))),
       ),
       _biaxialCrossCheck(g),
-      SheetValue(label: 'Slenderness  lambda', value: g.lambda.toStringAsFixed(2)),
+      SheetValue(label: tr('Slenderness  lambda'), value: g.lambda.toStringAsFixed(2)),
       const SizedBox(height: 10),
-      SheetValue(label: 'Main steel', value: g.mainSteelKg.toStringAsFixed(1), unit: 'kg'),
-      SheetValue(label: 'Stirrup steel', value: g.stirrupSteelKg.toStringAsFixed(1), unit: 'kg'),
-      SheetValue(label: 'Concrete', value: g.concreteM3.toStringAsFixed(3), unit: 'm³'),
+      SheetValue(label: tr('Main steel'), value: g.mainSteelKg.toStringAsFixed(1), unit: 'kg'),
+      SheetValue(label: tr('Stirrup steel'), value: g.stirrupSteelKg.toStringAsFixed(1), unit: 'kg'),
+      SheetValue(label: tr('Concrete'), value: g.concreteM3.toStringAsFixed(3), unit: 'm³'),
     ];
   }
 
@@ -333,22 +334,22 @@ class _ColumnScreenState extends State<ColumnScreen> {
   Widget _editBlock(ColumnGroupResult g) {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       const SizedBox(height: 8),
-      const SectionLabel('YOUR SECTION AND LOAD', trailing: 'written to the project'),
+      SectionLabel(tr('YOUR SECTION AND LOAD'), trailing: 'written to the project'),
       const SizedBox(height: 6),
       _EditRow(
-        label: 'Width  b',
+        label: tr('Width  b'),
         value: AppState.instance.number('columns', '${g.code}:b', g.bMm),
         suffix: 'mm',
         onChanged: (v) => _set(g.code, 'b', v),
       ),
       _EditRow(
-        label: 'Depth  h',
+        label: tr('Depth  h'),
         value: AppState.instance.number('columns', '${g.code}:h', g.hMm),
         suffix: 'mm',
         onChanged: (v) => _set(g.code, 'h', v),
       ),
       _EditRow(
-        label: 'Axial  Pu',
+        label: tr('Axial  Pu'),
         value: AppState.instance.number('columns', '${g.code}:pu', g.puKN),
         suffix: 'kN',
         onChanged: (v) => _set(g.code, 'pu', v),
