@@ -137,6 +137,9 @@ const Map<String, String> _ar = {
   'READY': 'جاهز',
   'NOT VERIFIED': 'غير متحقق',
   'group {0}   ·   {1} m': 'مجموعة {0}   ·   {1} م',
+  "The design moment comes from the app's frame analysis: the joint moment the plane frame shares with the column, then the second-order term. His sheet has no such cell, so there is no clause to cite. It takes the edge column as wL squared over 8 and gives an interior column none.":
+      'عزم التصميم من تحليل الإطار داخل التطبيق: عزم العقدة الذي يقاسمه الإطار المستوي للعمود، ثم حد الرتبة الثانية. ولا توجد هذه الخانة في شيمته، فلا بند يُستشهد به. وهي تأخذ عمود الحافة بعزم wL تربيع على 8 وتعطي العمود الداخلي لا شيء.',
+  'His sheet, comparison only: Mx {0}, My {1} kN·m': 'شيمته، للمقارنة فقط: Mx {0}، My {1} kN·m',
   'COLUMNS / STOREY GROUPS': 'الأعمدة / مجموعات الأدوار',
   'NOT VERIFIED - DO NOT USE FOR FINAL DESIGN': 'غير مُتحقَّق منه - لا يُستخدم في تصميم نهائي',
   'GROUPS': 'المجموعات',
@@ -310,6 +313,21 @@ String trf(String en, List<String> args) {
   }
   return s;
 }
+
+/// An Arabic name inside a Latin sentence: wrapped as a right-to-left run, so
+/// "جدول ٢-٢٥" keeps its own order instead of being reversed by the Latin line
+/// around it.
+///
+/// Inside it, each number gets a left-to-right mark around it. Without that a
+/// hyphen between Arabic-Indic digits is resolved as a right-to-left run and the
+/// reference prints as "٢٥-٢" instead of "٢-٢٥". Verified in a render before it
+/// was adopted.
+String arName(String s) => '\u2067${_lrmNumbers(s)}\u2069';
+
+String _lrmNumbers(String s) => s.replaceAllMapped(
+      RegExp(r'[\u0660-\u0669]+(?:-[\u0660-\u0669]+)*'),
+      (m) => m.group(0)!.split('-').map((p) => '\u200E$p').join('\u200E-\u200E'),
+    );
 
 /// A number, unit or code symbol: kept as it is and isolated so a right-to-left
 /// line cannot reorder it.

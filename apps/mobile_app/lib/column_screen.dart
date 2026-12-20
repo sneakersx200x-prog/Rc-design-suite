@@ -320,14 +320,39 @@ class _ColumnScreenState extends State<ColumnScreen> {
       SheetValue(label: tr('Joint moment  My'), value: g.myKNm.toStringAsFixed(2), unit: 'kN·m'),
       SheetValue(label: tr('Design moment  Md x'), value: g.mdXKNm.toStringAsFixed(2), unit: 'kN·m'),
       SheetValue(label: tr('Design moment  Md y'), value: g.mdYKNm.toStringAsFixed(2), unit: 'kN·m'),
+      // Where the design moment comes from, said where it is read. It is the
+      // app's own frame analysis, and his sheet has no such cell: his rule takes
+      // the edge column as wL squared over 8 and gives an interior column none.
+      // His number is beside it for comparison and decides nothing.
       Padding(
-        padding: const EdgeInsets.only(top: 2, bottom: 4),
+        padding: const EdgeInsets.only(top: 2, bottom: 6),
         child: Text(
-            tr('The design moment is the larger of the minimum-eccentricity floor, max(max(0.05 b, 20) x Pd / '
-            '1000), and the joint moment plus the second-order term. The steel and the capacity checks use it, '
-            'not the joint moment above.'),
-            style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, height: 1.4, color: Sheet.p.mutedDeep)),
+            tr('The design moment comes from the app\'s frame analysis: the joint moment the plane frame '
+                'shares with the column, then the second-order term. His sheet has no such cell, so there '
+                'is no clause to cite. It takes the edge column as wL squared over 8 and gives an interior '
+                'column none.'),
+            style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 9.5,
+                height: 1.4,
+                color: Sheet.p.mutedDeep)),
       ),
+      if (_ref != null)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Text(
+              trf('His sheet, comparison only: Mx {0}, My {1} kN·m', [
+                _ref!.mx.toStringAsFixed(1),
+                _ref!.my.toStringAsFixed(1),
+              ]),
+              style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 9.5,
+                  height: 1.4,
+                  color: Sheet.p.muted)),
+        ),
       _biaxialCrossCheck(g),
       SheetValue(label: tr('Slenderness  lambda'), value: g.lambda.toStringAsFixed(2)),
       const SizedBox(height: 10),

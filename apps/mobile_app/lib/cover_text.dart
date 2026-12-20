@@ -8,14 +8,14 @@ import 'l10n.dart';
 /// The one-line verdict per element: his value, the requirement, and which
 /// route closes it, if any.
 String coverVerdictLine(CoverInputs covers, CoverField f) {
-  String cite() => f.tableName.isEmpty ? f.table : '${f.table}, ${f.tableName}';
+  String cite() => f.tableName.isEmpty ? arName(f.table) : '${arName(f.table)}, ${arName(f.tableName)}';
   final label = tr(f.label);
   final got = f.mm.toStringAsFixed(0);
   if (covers.prestressed) {
     return trf(
         '{0}: prestressed member. The reinforced rows do not apply: its fire rows are the lower block '
         'of {1} and {2}, neither of which is transcribed, so no fire verdict is claimed',
-        [label, sym('جدول ٢-٢٥'), sym('جدول ٢-٧')]);
+        [label, arName('جدول ٢-٢٥'), arName('جدول ٢-٧')]);
   }
   if (!f.fireValueTranscribed && f.key != 'footing') {
     return trf('{0} {1} mm: no fire row is transcribed at {2} h, so no fire verdict is claimed ({3})',
@@ -59,8 +59,8 @@ String coverDurabilityLine(CoverInputs covers, CoverField f) {
         'durability verdict is claimed',
         [
           tr(f.label),
-          sym('جدول ٢-٢١'),
-          sym('٢-٢٣'),
+          arName('جدول ٢-٢١'),
+          arName('٢-٢٣'),
           tr(covers.exposure.label),
           sym(covers.exposure.printedRange),
         ]);
@@ -72,8 +72,8 @@ String coverDurabilityLine(CoverInputs covers, CoverField f) {
         tr(f.label),
         f.durabilityMinimumMm.toStringAsFixed(0),
         tr(covers.exposure.label),
-        sym('جدول ٢-٢١'),
-        sym('٢-٢٣'),
+        arName('جدول ٢-٢١'),
+        arName('٢-٢٣'),
         sym(covers.exposure.printedRange),
         fire.toStringAsFixed(0),
         tr(f.durabilityGoverns ? 'durability' : 'fire'),

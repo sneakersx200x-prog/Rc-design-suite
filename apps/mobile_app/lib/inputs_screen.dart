@@ -257,11 +257,11 @@ class _PeriodCard extends StatelessWidget {
                     'Prestressed members have their own rows, the lower block of {0} and {1}. Neither is '
                     'transcribed, so a prestressed member claims no fire verdict here rather than borrowing '
                     'the reinforced rows',
-                    [sym('جدول\u00A0٢-٢٥'), sym('جدول\u00A0٢-٧')])
+                    [arName('جدول\u00A0٢-٢٥'), arName('جدول\u00A0٢-٧')])
                 : trf(
                     'A slab needs 100 mm of thickness up to 2 h and 150 mm at 3 and 4 h ({0}). A period with '
                     'no transcribed cover row claims no value',
-                    [sym('جدول\u00A0٢-٢٥')]),
+                    [arName('جدول\u00A0٢-٢٥')]),
             style: Type.caption(p).copyWith(color: p.textSecondary),
           ),
         ),
@@ -370,9 +370,9 @@ class _CoverCard extends StatelessWidget {
                   field.fireMinimumMm.toStringAsFixed(0),
                   covers.fireHours.toStringAsFixed(
                       covers.fireHours == covers.fireHours.roundToDouble() ? 0 : 1),
-                  field.table,
+                  arName(field.table),
                 ])
-              : trf('No fire requirement applies  ·  {0}', [tr(field.table)]),
+              : trf('No fire requirement applies  ·  {0}', [arName(tr(field.table))]),
           style: Type.caption(p).copyWith(color: failing ? p.error : p.textSecondary),
         ),
         if (field.tableName.isNotEmpty)
@@ -561,12 +561,12 @@ class _GeometryCard extends StatelessWidget {
           padding: const EdgeInsets.only(top: 2),
           child: Text(
               covers.slabMinimumThicknessMm <= 0
-                  ? trf('No {0} thickness row is transcribed for this period', [sym('جدول\u00A0٢-٢٥')])
+                  ? trf('No {0} thickness row is transcribed for this period', [arName('جدول\u00A0٢-٢٥')])
                   : trf('{0} mm is the least thickness at {1} h ({2})', [
                       covers.slabMinimumThicknessMm.toStringAsFixed(0),
                       covers.fireHours.toStringAsFixed(
                           covers.fireHours == covers.fireHours.roundToDouble() ? 0 : 1),
-                      sym('جدول\u00A0٢-٢٥'),
+                      arName('جدول\u00A0٢-٢٥'),
                     ]),
               style: Type.caption(p).copyWith(color: covers.slabThicknessOk ? p.textSecondary : p.error)),
         ),
