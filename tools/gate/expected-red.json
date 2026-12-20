@@ -16,8 +16,8 @@
   },
   {
     "sheet": "الأعمدة Columns",
-    "residue": "62183 of 62342, 99.74 percent, down from 527 cells to 159. The release_status string, the fire-duration suffix two engines also drop, and a numeric group in rows 19 (BZ, CA, CG, CH, CI, DB, DD, DG).",
-    "defect": "The register fix reached some rows but not the concrete and steel comparisons: rows 118 and 165-171 still hold the pre-block totals (292.1400227 and 22.4279234) on both sides, so they compare equal against themselves while the BOQ carries 347.000023 and 25.619215477. The evaluator reads the name, so it sees the current BOQ value and reports the difference. The builder needs to refresh those rows, not just the two he changed."
+    "residue": "62317 of 62342, 99.96 percent, down from 527 cells to 25. The release_status string and the fire-duration suffix two engines also drop.",
+    "defect": "register rows that still hold the pre-block totals (see the QA entry), plus the stale fire-duration text."
   },
   {
     "sheet": "الكمرات Beams",
@@ -26,7 +26,7 @@
   },
   {
     "sheet": "فحص هندسي Engineering QA",
-    "residue": "3620 of 3682, 98.32 percent. The volumes chain collapsed as expected. What is left: the rows above that still hold the old totals, and four ER check rows (146, 147, 152, 154) where the evaluator counts 0 and the file counts 1 to 3.",
+    "residue": "3642 of 3682, 98.91 percent. Six cells: H118, H165, H167, H168, H169, H171, all comparing V_conc_w or steel_t, plus the status chain they feed.",
     "defect": "The register fix reached some rows but not the concrete and steel comparisons: rows 118 and 165-171 still hold the pre-block totals (292.1400227 and 22.4279234) on both sides, so they compare equal against themselves while the BOQ carries 347.000023 and 25.619215477. The evaluator reads the name, so it sees the current BOQ value and reports the difference. The builder needs to refresh those rows, not just the two he changed."
   }
 ]

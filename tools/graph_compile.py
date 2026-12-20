@@ -569,7 +569,7 @@ class Evaluator:
             return math.pi
         if fn == 'ROUND':
             d = int(num(val(1))) if len(arg_nodes) > 1 else 0
-            return self.map1(val(0), lambda x: round(num(x), d))
+            return self.map1(val(0), lambda x: round_half_away(num(x), d))
         if fn == 'ROUNDUP':
             d = int(num(val(1))) if len(arg_nodes) > 1 else 0
             f = 10 ** d
@@ -613,7 +613,9 @@ class Evaluator:
             v = num(val(0))
             fmt = text(val(1))
             dec = fmt.count('0', fmt.find('.') + 1) if '.' in fmt else 0
-            return f'{v:,.{dec}f}' if ',' in fmt else f'{v:.{dec}f}'
+            r = round_half_away(v, dec)
+            body = f'{abs(r):,.{dec}f}' if ',' in fmt else f'{abs(r):.{dec}f}'
+            return ('-' + body) if r < 0 else body
         if fn == 'CHOOSE':
             k = int(num(val(0)))
             if k < 1 or k >= len(arg_nodes):
@@ -944,6 +946,16 @@ def truthy(v):
     if isinstance(v, str):
         return v.upper() == 'TRUE'
     return False
+
+
+def round_half_away(x, d=0):
+    """Excel's ROUND is half away from zero, so ROUND(0.5,0) is 1. Python's
+    round() is half to even and returns 0, which quietly changes a bar count."""
+    f = 10.0 ** d
+    v = x * f
+    if v >= 0:
+        return math.floor(v + 0.5) / f
+    return math.ceil(v - 0.5) / f
 
 
 def type_rank(v):
