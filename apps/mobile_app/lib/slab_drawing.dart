@@ -50,7 +50,7 @@ class SlabDrawing extends StatelessWidget {
         Wrap(spacing: 18, runSpacing: 6, children: [
           for (var i = 0; i < 4; i++)
             Row(mainAxisSize: MainAxisSize.min, children: [
-              Text(['B1', 'B2', 'B3', 'B4'][i] + '  ',
+              Text('${['B1', 'B2', 'B3', 'B4'][i]}  ',
                   style: TextStyle(
                       fontFamily: 'Manrope',
                       fontFamilyFallback: const ['NotoSansArabic'],
@@ -167,10 +167,10 @@ class SlabPlanPainter extends CustomPainter {
       ..strokeWidth = 1.4;
     final bottom = Paint()
       ..color = bar.withValues(alpha: 0.85)
-      ..strokeWidth = 1.1;
+      ..strokeWidth = 0.7;
     final topPaint = Paint()
       ..color = top.withValues(alpha: 0.9)
-      ..strokeWidth = 1.1;
+      ..strokeWidth = 0.7;
 
     canvas.drawRect(Rect.fromLTWH(left, topY, pw, ph), edge);
 
@@ -189,29 +189,28 @@ class SlabPlanPainter extends CustomPainter {
       tp.paint(canvas, Offset(at.dx - tp.width / 2, at.dy - tp.height / 2));
     }
 
-    // Bottom bars resisting the short span run along the short span, which is
-    // the vertical dimension of this plan; the long-direction bars run the other
-    // way. Getting these two the wrong way round draws a slab that would be
-    // reinforced across the wrong span.
-    final shortLines = 7;
-    for (var i = 1; i < shortLines; i++) {
-      final x = left + pw * i / shortLines;
-      canvas.drawLine(Offset(x, topY + 4), Offset(x, topY + ph - 4), bottom);
+    // Every bar, at its own spacing, to the scale of the panel. The picture is
+    // dense because a real slab is dense: at 175 over 6 m that is 35 bars, and a
+    // drawing that shows seven of them tells a man on site nothing he can build.
+    double step(double spacingMm) => spacingMm / 1000 * s;
+    int count(double lengthM, double spacingMm) => (lengthM * 1000 / spacingMm).floor() + 1;
+
+    for (var x = left + step(bottomShort.spacingMm) / 2; x < left + pw; x += step(bottomShort.spacingMm)) {
+      canvas.drawLine(Offset(x, topY + 3), Offset(x, topY + ph - 3), bottom);
     }
-    final longLines = 6;
-    for (var i = 1; i < longLines; i++) {
-      final y = topY + ph * i / longLines;
-      canvas.drawLine(Offset(left + 4, y), Offset(left + pw - 4, y), bottom);
+    for (var y = topY + step(bottomLong.spacingMm) / 2; y < topY + ph; y += step(bottomLong.spacingMm)) {
+      canvas.drawLine(Offset(left + 3, y), Offset(left + pw - 3, y), bottom);
     }
     // Top bars over the four supports: a strip along each edge, inside the
-    // panel, which is where the hogging steel sits over the supporting beams.
+    // panel, filled with its own bars at their spacing.
     const stripDepth = 22.0;
-    for (var i = 1; i <= 3; i++) {
-      final d = stripDepth * i / 3;
-      canvas.drawLine(Offset(left + 2, topY + d), Offset(left + pw - 2, topY + d), topPaint);
-      canvas.drawLine(Offset(left + 2, topY + ph - d), Offset(left + pw - 2, topY + ph - d), topPaint);
-      canvas.drawLine(Offset(left + d, topY + 2), Offset(left + d, topY + ph - 2), topPaint);
-      canvas.drawLine(Offset(left + pw - d, topY + 2), Offset(left + pw - d, topY + ph - 2), topPaint);
+    for (var x = left + step(topShort.spacingMm) / 2; x < left + pw; x += step(topShort.spacingMm)) {
+      canvas.drawLine(Offset(x, topY + 2), Offset(x, topY + stripDepth), topPaint);
+      canvas.drawLine(Offset(x, topY + ph - stripDepth), Offset(x, topY + ph - 2), topPaint);
+    }
+    for (var y = topY + step(topLong.spacingMm) / 2; y < topY + ph; y += step(topLong.spacingMm)) {
+      canvas.drawLine(Offset(left + 2, y), Offset(left + stripDepth, y), topPaint);
+      canvas.drawLine(Offset(left + pw - stripDepth, y), Offset(left + pw - 2, y), topPaint);
     }
 
     // The two spans, outside the panel.
@@ -219,6 +218,12 @@ class SlabPlanPainter extends CustomPainter {
     text(sym('${shortSpan.toStringAsFixed(1)} m'), Offset(left - 34, topY + ph / 2), color: ink, size: 9, weight: FontWeight.w600);
 
     // The calls on the drawing itself.
+    // The count of each mark, so the density is stated and not guessed at.
+    text(sym('${count(longSpan, bottomShort.spacingMm)} × B1  ·  ${count(shortSpan, bottomLong.spacingMm)} × B3'),
+        Offset(left + pw / 2, topY + ph + 24), color: bar, size: 8);
+    text(sym('${count(longSpan, topShort.spacingMm)} × B2  ·  ${count(shortSpan, topLong.spacingMm)} × B4'),
+        Offset(left + pw / 2, topY - 38), color: top, size: 8);
+
     // Calls sit outside the panel so they never lie on the bars they name.
     text(sym('B1 Ø${bottomShort.diameter.toStringAsFixed(0)}@${bottomShort.spacingMm.toStringAsFixed(0)}'),
         Offset(left + pw / 2, topY + ph + 12), color: bar, size: 8.5);
