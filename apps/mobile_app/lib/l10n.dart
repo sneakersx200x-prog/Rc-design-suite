@@ -220,6 +220,8 @@ const Map<String, String> _ar = {
   // Verdict chips: the words an engineer reads first, kept short.
   'REVIEW': 'مراجعة',
   'NUMERIC': 'رقمي',
+  'The panel as a solid: {0} x {1} m, {2} mm thick, with the bottom mesh and the top strips at the depth the schedule carries.':
+      'البلاطة مجسمة: {0} × {1} م، سمك {2} مم، بشبكة الحديد السفلي وشرائح الحديد العلوي بالعمق الذي يحمله جدول التفريد.',
   'REVIEW: his workbook has no rule for a slab top strip. The length used is his own extra-top-bar rule, Bars!I42 (span/4 plus 0.15 m past the support axis); the code clause for how far a slab top bar runs is not stated here.':
       'مراجعة: لا توجد في الشيت قاعدة لشريحة الحديد العلوي في البلاطة. والطول المستخدم هو قاعدة الشيت نفسها للسيخ العلوي الإضافي في الكمرات (Bars!I42): ربع البحر زائد \u20680.15\u2069 م بعد محور الركيزة. أما بند الكود الذي يحدد امتداد سيخ البلاطة العلوي فغير مذكور هنا.',
   'Steel weight, his formula': 'وزن الحديد بمعادلة الشيت',

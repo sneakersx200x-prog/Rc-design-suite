@@ -7,6 +7,7 @@ import 'design/tokens.dart';
 import 'loads_engine.dart';
 import 'slab_drawing.dart';
 import 'slab_engine.dart';
+import 'slab_panel_3d.dart';
 import 'slab_schedule.dart';
 import 'slab_two_way.dart';
 
@@ -215,6 +216,10 @@ class _SlabPanelListState extends State<SlabPanelList> {
           ),
           if (open) ...[
             const SizedBox(height: 8),
+            if (tw != null) ...[
+              SlabPanel3D(design: tw, thicknessMm: thickness),
+              const SizedBox(height: 8),
+            ],
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
