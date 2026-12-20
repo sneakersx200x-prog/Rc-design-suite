@@ -124,6 +124,10 @@ def run_sheet(wb, sheet, drift, quiet):
             # contradicts itself and the referencing cell is the stale one,
             # because its formula leaves no room for a different value.
             f = (c['f'] or '').strip()
+            # A bare defined name is the same test: the cell must cache what the
+            # cell the name points at caches.
+            if f and '(' not in f and f.upper() in wb.names:
+                f = (wb.names.get(f) or f).strip()
             if f and '(' not in f and '&' not in f and '+' not in f:
                 try:
                     rs, ra, rb = split_ref(f)

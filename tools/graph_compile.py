@@ -693,6 +693,30 @@ class Evaluator:
             crit = text(val(1))
             vals = self.range_values(rng[1], rng[2], rng[3])
             return float(sum(1 for v in vals if matches(v, crit)))
+        if fn in ('SUMIF', 'SUMIFS'):
+            if fn == 'SUMIF':
+                sum_rng, pairs = val(0), [(val(1), text(val(2)))]
+            else:
+                sum_rng = val(0)
+                pairs = [(val(1 + 2 * i), text(val(2 + 2 * i)))
+                         for i in range((len(arg_nodes) - 1) // 2)]
+            if not (isinstance(sum_rng, tuple) and sum_rng[0] == 'range'):
+                raise Err('sumifs on non-range')
+            sums = self.range_values(sum_rng[1], sum_rng[2], sum_rng[3])
+            cols = []
+            for rng, crit in pairs:
+                if not (isinstance(rng, tuple) and rng[0] == 'range'):
+                    raise Err('sumifs on non-range')
+                cols.append((self.range_values(rng[1], rng[2], rng[3]), crit))
+            n = min([len(sums)] + [len(c[0]) for c in cols])
+            total = 0.0
+            for k in range(n):
+                if all(matches(c[0][k], c[1]) for c in cols):
+                    try:
+                        total += num(sums[k])
+                    except Err:
+                        pass
+            return total
         if fn == 'COUNTIFS':
             pairs = len(arg_nodes) // 2
             cols = []
@@ -765,6 +789,18 @@ class Evaluator:
             return text(val(0)).lower()
         if fn == 'REPT':
             return text(val(0)) * int(num(val(1)))
+        if fn == 'RADIANS':
+            return self.map1(val(0), lambda x: math.radians(num(x)))
+        if fn == 'DEGREES':
+            return self.map1(val(0), lambda x: math.degrees(num(x)))
+        if fn in ('ASIN', 'ACOS', 'TAN', 'EXP', 'LN'):
+            f = {'ASIN': math.asin, 'ACOS': math.acos, 'TAN': math.tan,
+                 'EXP': math.exp, 'LN': math.log}[fn]
+            return self.map1(val(0), lambda x: f(num(x)))
+        if fn == 'LOG10':
+            return self.map1(val(0), lambda x: math.log10(num(x)))
+        if fn == 'SIGN':
+            return self.map1(val(0), lambda x: (num(x) > 0) - (num(x) < 0))
         if fn == 'ATAN':
             return math.atan(num(val(0)))
         if fn == 'COUNT':

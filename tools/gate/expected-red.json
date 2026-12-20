@@ -1,26 +1,26 @@
 [
   {
     "sheet": "كاب خوازيق Pile Cap",
-    "reason": "510 of 511 cells. The one residue is B191, a crack-width sentence whose cached text says 23491 mm2 where the formula reads 23491.52 and rounds to 23492. A rounded-text cache, not an evaluator defect, and the builder is refreshing the stale text caches in build327."
+    "reason": "OPEN SHEET DEFECT, not an accepted state. The register compares a pre-build317 steel and concrete total against the post-build317 BOQ, which includes rows 114-120 (pile cap, combined footing, stairs). The evaluator's numbers are the correct ones: BOQ 347.000023 - 54.86 = 292.140023 and 25.619215477 - 3.191292 = 22.427923 are exactly the register's stored totals. The builder is changing the register to cover the same elements. This entry must be removed, and the gate fails if it starts passing, so it cannot become furniture. | 510 of 511 cells. The one residue is B191, a crack-width sentence whose cached text says 23491 mm2 where the formula reads 23491.52 and rounds to 23492. A rounded-text cache, not an evaluator defect, and the builder is refreshing the stale text caches in build327."
   },
   {
     "sheet": "البلاطات Slabs",
-    "reason": "6783 of 6784 cells. The cycle is gone in build327 and the sheet evaluates in one pass. The one residue is the release_status string, which reads the QA register: the QA sheet is where the remaining difference lives."
+    "reason": "OPEN SHEET DEFECT, not an accepted state. The register compares a pre-build317 steel and concrete total against the post-build317 BOQ, which includes rows 114-120 (pile cap, combined footing, stairs). The evaluator's numbers are the correct ones: BOQ 347.000023 - 54.86 = 292.140023 and 25.619215477 - 3.191292 = 22.427923 are exactly the register's stored totals. The builder is changing the register to cover the same elements. This entry must be removed, and the gate fails if it starts passing, so it cannot become furniture. | 6783 of 6784 cells. The cycle is gone in build327 and the sheet evaluates in one pass. The one residue is the release_status string, which reads the QA register: the QA sheet is where the remaining difference lives."
   },
   {
     "sheet": "القواعد Footings",
-    "reason": "6428 of 6433 cells. Residue: the release_status string (QA register) and 4 cells in the tie-beam SUMPRODUCT that still hand an array to a scalar function."
+    "reason": "OPEN SHEET DEFECT, not an accepted state. The register compares a pre-build317 steel and concrete total against the post-build317 BOQ, which includes rows 114-120 (pile cap, combined footing, stairs). The evaluator's numbers are the correct ones: BOQ 347.000023 - 54.86 = 292.140023 and 25.619215477 - 3.191292 = 22.427923 are exactly the register's stored totals. The builder is changing the register to cover the same elements. This entry must be removed, and the gate fails if it starts passing, so it cannot become furniture. | 6428 of 6433 cells. Residue: the release_status string (QA register) and 4 cells in the tie-beam SUMPRODUCT that still hand an array to a scalar function."
   },
   {
     "sheet": "الأعمدة Columns",
-    "reason": "61815 of 62342 cells, 99.15 percent. Residue is dominated by the release_status string and the fire-duration suffix that two independent engines also drop; the builder is refreshing those caches."
+    "reason": "OPEN SHEET DEFECT, not an accepted state. The register compares a pre-build317 steel and concrete total against the post-build317 BOQ, which includes rows 114-120 (pile cap, combined footing, stairs). The evaluator's numbers are the correct ones: BOQ 347.000023 - 54.86 = 292.140023 and 25.619215477 - 3.191292 = 22.427923 are exactly the register's stored totals. The builder is changing the register to cover the same elements. This entry must be removed, and the gate fails if it starts passing, so it cannot become furniture. | 61815 of 62342 cells, 99.15 percent. Residue is dominated by the release_status string and the fire-duration suffix that two independent engines also drop; the builder is refreshing those caches."
   },
   {
     "sheet": "الكمرات Beams",
-    "reason": "15527 of 15996 cells, 97.07 percent, plus 362 cells whose cache is the computed value rounded to 6 decimals. The 134 guard cells now compute numbers in build327, as promised."
+    "reason": "OPEN SHEET DEFECT, not an accepted state. The register compares a pre-build317 steel and concrete total against the post-build317 BOQ, which includes rows 114-120 (pile cap, combined footing, stairs). The evaluator's numbers are the correct ones: BOQ 347.000023 - 54.86 = 292.140023 and 25.619215477 - 3.191292 = 22.427923 are exactly the register's stored totals. The builder is changing the register to cover the same elements. This entry must be removed, and the gate fails if it starts passing, so it cannot become furniture. | 15527 of 15996 cells, 97.07 percent, plus 362 cells whose cache is the computed value rounded to 6 decimals. The 134 guard cells now compute numbers in build327, as promised."
   },
   {
     "sheet": "فحص هندسي Engineering QA",
-    "reason": "3593 of 3682 cells. This register feeds every release_status string, so it is the last thing between the gate and a green status line. Residue: 18 check rows whose quantity comparison differs (concrete volume 347.0 vs 292.14, steel 25.62 t vs 22.43 t), 4 SUMPRODUCT cells that still hand an array to a scalar function, and the rows those touch. Parse errors, dynamic ranges and array arithmetic on this sheet are fixed."
+    "reason": "OPEN SHEET DEFECT, not an accepted state. The register compares a pre-build317 steel and concrete total against the post-build317 BOQ, which includes rows 114-120 (pile cap, combined footing, stairs). The evaluator's numbers are the correct ones: BOQ 347.000023 - 54.86 = 292.140023 and 25.619215477 - 3.191292 = 22.427923 are exactly the register's stored totals. The builder is changing the register to cover the same elements. This entry must be removed, and the gate fails if it starts passing, so it cannot become furniture. | 3593 of 3682 cells. This register feeds every release_status string, so it is the last thing between the gate and a green status line. Residue: 18 check rows whose quantity comparison differs (concrete volume 347.0 vs 292.14, steel 25.62 t vs 22.43 t), 4 SUMPRODUCT cells that still hand an array to a scalar function, and the rows those touch. Parse errors, dynamic ranges and array arithmetic on this sheet are fixed."
   }
 ]
