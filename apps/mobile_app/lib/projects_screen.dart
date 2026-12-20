@@ -1,0 +1,279 @@
+// The project manager, on the same sheet language as the module screens.
+//
+// A project holds the numbers the user typed and nothing else: the results are
+// recomputed from the engines every time the screen opens, so a saved project
+// can never carry a stale answer. The workbook stays the reference for every
+// number, and the second tab says so in plain words rather than in a footnote.
+
+import 'package:material_ui/material_ui.dart';
+
+import 'design/sheet_scaffold.dart';
+import 'design/tokens.dart';
+import 'project_store.dart';
+
+class ProjectsScreen extends StatefulWidget {
+  const ProjectsScreen({super.key, this.store, this.initial});
+
+  /// Injected in tests so the list comes from a directory the test owns.
+  final ProjectStore? store;
+
+  /// Seeds the first frame, so a render does not wait on the disk. The real
+  /// list replaces it as soon as the store answers.
+  final List<Project>? initial;
+
+  @override
+  State<ProjectsScreen> createState() => _ProjectsScreenState();
+}
+
+class _ProjectsScreenState extends State<ProjectsScreen> {
+  late final ProjectStore _store = widget.store ?? ProjectStore();
+  List<Project> _projects = const [];
+  int _tab = 0;
+  bool _loaded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final seed = widget.initial;
+    if (seed != null) {
+      _projects = seed;
+      _loaded = true;
+    }
+    _refresh();
+  }
+
+  Future<void> _refresh() async {
+    final list = await _store.list();
+    if (!mounted) return;
+    setState(() {
+      _projects = list;
+      _loaded = true;
+    });
+  }
+
+  Future<void> _newProject() async {
+    final name = await _ask('New project', 'Name');
+    if (name == null || name.trim().isEmpty) return;
+    final p = await _store.create(name.trim());
+    _store.setActive(p);
+    await _refresh();
+  }
+
+  Future<void> _rename(Project p) async {
+    final name = await _ask('Rename project', 'Name', initial: p.name);
+    if (name == null || name.trim().isEmpty) return;
+    await _store.rename(p, name.trim());
+    await _refresh();
+  }
+
+  Future<void> _duplicate(Project p) async {
+    final name = await _ask('Duplicate project', 'Name', initial: '${p.name} copy');
+    if (name == null || name.trim().isEmpty) return;
+    await _store.duplicate(p, name.trim());
+    await _refresh();
+  }
+
+  Future<void> _delete(Project p) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        backgroundColor: MColors.navy900,
+        title: Text('Delete ${p.name}?', style: const TextStyle(color: Colors.white)),
+        content: const Text(
+          'The saved inputs for this project are removed. The workbook is not touched.',
+          style: TextStyle(color: Colors.white70),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Keep')),
+          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Delete')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await _store.delete(p);
+    await _refresh();
+  }
+
+  Future<String?> _ask(String title, String label, {String? initial}) async {
+    final c = TextEditingController(text: initial ?? '');
+    final out = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: MColors.navy900,
+        title: Text(title, style: const TextStyle(color: Colors.white)),
+        content: TextField(
+          controller: c,
+          autofocus: true,
+          style: const TextStyle(color: Colors.white),
+          decoration: InputDecoration(labelText: label, labelStyle: const TextStyle(color: Colors.white54)),
+          onSubmitted: (v) => Navigator.pop(ctx, v),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(ctx, c.text), child: const Text('Save')),
+        ],
+      ),
+    );
+    return out;
+  }
+
+  String _modules(Project p) {
+    if (p.modules.isEmpty) return 'no inputs yet';
+    final keys = p.modules.keys.map(englishOnly).toList()..sort();
+    return keys.join(', ');
+  }
+
+  String _when(DateTime t) {
+    String two(int v) => v.toString().padLeft(2, '0');
+    return '${t.year}-${two(t.month)}-${two(t.day)} ${two(t.hour)}:${two(t.minute)}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SheetScaffold(
+      title: 'Projects',
+      subtitle: 'the inputs you keep, by name',
+      stateWord: 'LOCAL',
+      stateColor: MColors.blue500,
+      tabs: const ['PROJECTS', 'WHAT IS SAVED'],
+      tabIndex: _tab,
+      onTab: (i) => setState(() => _tab = i),
+      actions: [
+        if (_tab == 0)
+          TextButton(
+            onPressed: _newProject,
+            child: const Text('NEW', style: TextStyle(fontFamily: 'Manrope', fontSize: 11, letterSpacing: 1.2, fontWeight: FontWeight.w700)),
+          ),
+      ],
+      children: _tab == 0 ? _projectList() : _whatIsSaved(),
+    );
+  }
+
+  List<Widget> _projectList() {
+    if (!_loaded) {
+      return const [SizedBox(height: 80, child: Center(child: CircularProgressIndicator(strokeWidth: 2)))];
+    }
+    if (_projects.isEmpty) {
+      return [
+        SectionLabel('PROJECTS', trailing: 'none yet'),
+        Container(
+          decoration: sheetCard(),
+          padding: const EdgeInsets.fromLTRB(18, 20, 18, 20),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('No projects yet',
+                style: TextStyle(fontFamily: 'Manrope', fontSize: 17, fontWeight: FontWeight.w700, color: Colors.white)),
+            const SizedBox(height: 8),
+            const Text(
+              'A project keeps the numbers you type for each module. Make one, then every screen you edit is saved into it.',
+              style: TextStyle(fontFamily: 'Manrope', fontSize: 12.5, height: 1.5, color: Colors.white60),
+            ),
+            const SizedBox(height: 16),
+            _button('CREATE A PROJECT', _newProject),
+          ]),
+        ),
+      ];
+    }
+
+    final active = _store.active;
+    return [
+      SectionLabel('PROJECTS', trailing: '${_projects.length} saved'),
+      for (final p in _projects) ...[
+        Container(
+          decoration: sheetCard(),
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Expanded(
+                child: Text(p.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        fontFamily: 'Manrope', fontSize: 17, fontWeight: FontWeight.w700, color: Colors.white)),
+              ),
+              if (active != null && active.name == p.name)
+                const StateChip(word: 'OPEN', color: MColors.blue500),
+            ]),
+            const SizedBox(height: 8),
+            Text('inputs: ${_modules(p)}',
+                style: const TextStyle(fontFamily: 'Manrope', fontSize: 11.5, height: 1.4, color: Colors.white54)),
+            const SizedBox(height: 3),
+            Text('last saved ${_when(p.modified)}',
+                style: const TextStyle(fontFamily: 'Manrope', fontSize: 10.5, letterSpacing: 0.4, color: Colors.white38)),
+            const SizedBox(height: 10),
+            Row(children: [
+              _link('OPEN', () async {
+                _store.setActive(p);
+                await _refresh();
+              }),
+              _link('RENAME', () => _rename(p)),
+              _link('COPY', () => _duplicate(p)),
+              _link('DELETE', () => _delete(p), danger: true),
+            ]),
+          ]),
+        ),
+        const SizedBox(height: 12),
+      ],
+      const SizedBox(height: 4),
+      _button('NEW PROJECT', _newProject),
+    ];
+  }
+
+  List<Widget> _whatIsSaved() => [
+        const SectionLabel('WHAT A PROJECT HOLDS', trailing: 'inputs only'),
+        const SheetValue(
+          label: 'Saved',
+          value: 'the numbers you type',
+          note: 'per module, under the name you gave the project',
+        ),
+        const SheetValue(
+          label: 'Not saved',
+          value: 'results',
+          note: 'every result is computed again from the engines when a screen opens, so a saved project cannot hold a stale answer',
+        ),
+        const SheetValue(
+          label: 'Reference',
+          value: 'the workbook',
+          note: 'the workbook stays the reference for every number; a project is your copy of the inputs, not a replacement for it',
+        ),
+        const SheetFixed(label: 'Where', value: 'app documents / mansha-projects'),
+        const SectionLabel('WHY'),
+        Container(
+          decoration: sheetCard(),
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+          child: const Text(
+            'A design changes. If a project kept the numbers that came out of an older run, the screen would show a result the current inputs no longer produce. Keeping only the inputs means what you see is always what the engines say now.',
+            style: TextStyle(fontFamily: 'Manrope', fontSize: 12.5, height: 1.6, color: Colors.white70),
+          ),
+        ),
+      ];
+
+  Widget _button(String label, VoidCallback onTap) => SizedBox(
+        width: double.infinity,
+        child: TextButton(
+          onPressed: onTap,
+          style: TextButton.styleFrom(
+            backgroundColor: MColors.blue600,
+            padding: const EdgeInsets.symmetric(vertical: 13),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          ),
+          child: Text(label,
+              style: const TextStyle(
+                  fontFamily: 'Manrope', fontSize: 11.5, letterSpacing: 1.4, fontWeight: FontWeight.w700, color: Colors.white)),
+        ),
+      );
+
+  Widget _link(String label, VoidCallback onTap, {bool danger = false}) => Padding(
+        padding: const EdgeInsets.only(right: 16),
+        child: GestureDetector(
+          onTap: onTap,
+          behavior: HitTestBehavior.opaque,
+          child: Text(label,
+              style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontSize: 10.5,
+                  letterSpacing: 1.2,
+                  fontWeight: FontWeight.w700,
+                  color: danger ? MColors.fail : Colors.white60)),
+        ),
+      );
+}

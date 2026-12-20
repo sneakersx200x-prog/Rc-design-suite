@@ -8,6 +8,7 @@ library;
 // PNGs show what the phone shows. Surface is a phone: 360 x 800 logical pixels
 // at device pixel ratio 3 (1080 x 2400 physical).
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -22,6 +23,8 @@ import 'package:monsha/beam_screen.dart';
 import 'package:monsha/column_screen.dart';
 import 'package:monsha/footing_screen.dart';
 import 'package:monsha/pile_cap_screen.dart';
+import 'package:monsha/projects_screen.dart';
+import 'package:monsha/project_store.dart';
 import 'package:monsha/slab_screen.dart';
 import 'package:monsha/design/splash_vector.dart';
 import 'package:monsha/main.dart';
@@ -292,6 +295,52 @@ void main() {
       }
       await expectLater(find.byType(PileCapScreen),
           matchesGoldenFile('goldens/pilecap_tab_${t.toLowerCase()}.png'));
+    });
+  }
+
+
+  for (final t in ['PROJECTS', 'WHAT SAVED']) {
+    testWidgets('projects tab $t', (tester) async {
+      final dir = Directory.systemTemp.createTempSync('mansha-golden-projects');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      File('${dir.path}/tower-a.json').writeAsStringSync(jsonEncode({
+        'schema': 1,
+        'name': 'Tower A',
+        'created': '2026-12-18T09:10:00.000',
+        'modified': '2026-12-20T07:42:00.000',
+        'source': {'build': '334', 'sha': 'bfe79762'},
+        'modules': {
+          'Beam': {'b': 250.0, 'h': 600.0},
+          'Slab': {'t': 160.0},
+          'Column': {'b': 300.0, 'h': 700.0},
+        },
+      }));
+      File('${dir.path}/villa-b.json').writeAsStringSync(jsonEncode({
+        'schema': 1,
+        'name': 'Villa B',
+        'created': '2026-12-19T11:00:00.000',
+        'modified': '2026-12-19T15:20:00.000',
+        'source': {'build': '334', 'sha': 'bfe79762'},
+        'modules': {
+          'Footing': {'b': 2200.0},
+        },
+      }));
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.reset);
+      final seeded = await tester.runAsync(() => ProjectStore(root: dir).list()) ?? const [];
+      await tester.pumpWidget(MaterialApp(home: ProjectsScreen(store: ProjectStore(root: dir), initial: seeded)));
+      // The list comes off disk, so let real IO finish, then pump frames.
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 120)));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      if (t == 'WHAT SAVED') {
+        await tester.tap(find.text('WHAT IS SAVED'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      await expectLater(find.byType(ProjectsScreen),
+          matchesGoldenFile('goldens/projects_tab_${t == 'WHAT SAVED' ? 'saved' : 'list'}.png'));
     });
   }
 

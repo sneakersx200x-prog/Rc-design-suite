@@ -193,7 +193,6 @@ class _ColumnPainter extends CustomPainter {
       ..color = MColors.blue500.withValues(alpha: 0.5));
 
     // Corner bars, plus a bar per intermediate position on the long faces.
-    final inset = (cover + stirrupDia + barDia / 2) * s;
     final rad = math.max(2.2, barDia / 2 * s);
     final positions = <Offset>[
       Offset(t.left, t.top), Offset(t.right, t.top), Offset(t.left, t.bottom), Offset(t.right, t.bottom),
