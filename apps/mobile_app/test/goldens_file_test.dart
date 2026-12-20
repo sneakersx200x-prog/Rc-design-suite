@@ -23,6 +23,7 @@ import 'package:monsha/eval/workbook_service.dart';
 import 'package:monsha/eval/workbook_source.dart';
 import 'package:monsha/footing_screen.dart';
 import 'package:monsha/loads_screen.dart';
+import 'package:monsha/plan_screen.dart';
 import 'package:monsha/pile_cap_screen.dart';
 import 'package:monsha/slab_screen.dart';
 
@@ -90,6 +91,17 @@ void main() {
         matchesGoldenFile('goldens/home_workbook_open.png'));
   });
 
+
+  testWidgets('the model in plan, with no workbook open', (tester) async {
+    tester.view.physicalSize = const Size(1080, 3400);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const MaterialApp(home: PlanScreen()));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    await expectLater(find.byType(PlanScreen),
+        matchesGoldenFile('goldens/plan_model.png'));
+  });
 
   testWidgets('beam results read from build357, the file he actually holds', (tester) async {
     tester.view.physicalSize = const Size(1080, 2600);
