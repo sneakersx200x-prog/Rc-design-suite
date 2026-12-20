@@ -1,0 +1,43 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:monsha/beam_loads.dart';
+import 'package:monsha/building_model.dart';
+import 'package:monsha/column_engine.dart';
+import 'package:monsha/line_frame.dart';
+
+// The column's joint moment now comes from the plane frame, not from the full
+// hogging of the beam line. This holds the wiring: the moment on the card is the
+// frame's share, and it is smaller than the hogging it replaced.
+
+void main() {
+  final model = BuildingModel();
+  final design = modelColumnDesign(model);
+  final x2 = model.beamLines.firstWhere((l) => l.name == 'X2');
+  final hogging = designBeamLineWithLoads(model, x2).result.maxHogging.abs();
+  final frame = solveLineFrame(model, x2);
+
+  test('the column moment is the frame\'s share, not the beam hogging', () {
+    // C8 is the interior column on X2's line at support index 2.
+    final c8 = design.groups.firstWhere((g) => g.code == 'C8-G1');
+    expect(c8.mxKNm, closeTo(frame.columnTopMomentsKNm[2].abs(), 1e-6));
+    expect(c8.mxKNm, lessThan(hogging),
+        reason: 'the frame shares the joint moment; the hogging is the beam\'s own');
+  });
+
+  test('every column moment is finite and none exceeds the beam hogging', () {
+    for (final g in design.groups) {
+      expect(g.mxKNm.isFinite, isTrue);
+      expect(g.myKNm.isFinite, isTrue);
+      expect(g.mxKNm, lessThanOrEqualTo(hogging + 1e-6));
+      expect(g.myKNm, lessThanOrEqualTo(hogging + 1e-6));
+    }
+  });
+
+  test('the section comes down with the moment', () {
+    // Before the frame, C8 designed at 600 square on the full hogging. With the
+    // joint moment it must be no larger, and the reference's own 300 for the
+    // upper group is the direction of travel.
+    final c8g1 = design.groups.firstWhere((g) => g.code == 'C8-G1');
+    expect(c8g1.bMm, lessThanOrEqualTo(600));
+    expect(c8g1.hMm, lessThanOrEqualTo(600));
+  });
+}

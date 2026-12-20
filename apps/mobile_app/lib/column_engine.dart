@@ -9,7 +9,7 @@
 
 import 'dart:math' as math;
 
-import 'beam_loads.dart';
+import 'line_frame.dart';
 import 'building_model.dart';
 
 enum ColumnType {
@@ -727,35 +727,28 @@ ColumnsDesign workbookDesign([ColumnsConfig config = const ColumnsConfig()]) =>
 /// present them as his.
 ColumnsDesign modelColumnDesign(BuildingModel model,
     [ColumnsConfig config = const ColumnsConfig()]) {
-  final lines = model.beamLines;
-  final xLines = lines.where((l) => l.name.startsWith('X')).toList();
-  final yLines = lines.where((l) => l.name.startsWith('Y')).toList();
-  // The hogging at each support of each line, in kN.m, once per line.
-  final xHog = <int, List<double>>{};
-  final yHog = <int, List<double>>{};
-  for (final l in xLines) {
-    xHog[int.parse(l.name.substring(1)) - 1] = designBeamLineWithLoads(model, l)
-        .result
-        .supportMoments
-        .map((m) => m.abs())
-        .toList();
-  }
-  for (final l in yLines) {
-    yHog[int.parse(l.name.substring(1)) - 1] = designBeamLineWithLoads(model, l)
-        .result
-        .supportMoments
-        .map((m) => m.abs())
-        .toList();
-  }
+  // The joint moment now comes from the plane frame: one beam line with the
+  // columns under it, solved for its own load. What the column receives at a
+  // joint is the moment the frame shares with it, not the full hogging of the
+  // beam line, which is what the card used to be designed on.
+  final frames = <String, LineFrameResult>{
+    for (final l in model.beamLines) l.name: solveLineFrame(model, l),
+  };
 
   final locations = <ColumnLocation>[];
   for (var k = 0; k < model.columns.length; k++) {
     final c = model.columns[k];
     final type = c.isCorner ? 3 : (c.isEdge ? 2 : 1);
-    final xs = xHog[c.j];
-    final ys = yHog[c.i];
-    final mx = xs != null && c.i < xs.length ? xs[c.i] : 0.0;
-    final my = ys != null && c.j < ys.length ? ys[c.j] : 0.0;
+    // The X line at this column's y shares its moment with the column at
+    // support index i; the Y line at its x does the same at index j.
+    final xFrame = frames['X${c.j + 1}'];
+    final yFrame = frames['Y${c.i + 1}'];
+    final mx = xFrame != null && c.i < xFrame.columnTopMomentsKNm.length
+        ? xFrame.columnTopMomentsKNm[c.i].abs()
+        : 0.0;
+    final my = yFrame != null && c.j < yFrame.columnTopMomentsKNm.length
+        ? yFrame.columnTopMomentsKNm[c.j].abs()
+        : 0.0;
     locations.add(ColumnLocation(
       id: k + 1,
       type: ColumnType.of(type),
@@ -763,7 +756,7 @@ ColumnsDesign modelColumnDesign(BuildingModel model,
       mxKNm: mx,
       myKNm: my,
       sourceCells: 'model: ${c.id} tributary ${c.tributaryM2.toStringAsFixed(2)} m2, '
-          'hogging of the lines framing in',
+          'joint moment shared by the plane frame',
     ));
   }
   return ColumnsDesign(config, locations);
