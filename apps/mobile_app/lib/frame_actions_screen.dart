@@ -266,14 +266,16 @@ class FrameActionDiagram extends CustomPainter {
         if (kind == 'shear') {
           // The value at each end of the span, so the drop at a support is
           // readable as a drop and not as one long descending line.
+          // Staggered: the i end above its curve, the j end below its own, so
+          // the two labels either side of a shared support do not touch.
           label(d.values.first.toStringAsFixed(1),
-              Offset(xOf(b) + 8, y - d.values.first / scale * beamReach - 5));
+              Offset(xOf(b) + 14, y - d.values.first / scale * beamReach - 6));
           label(d.values.last.toStringAsFixed(1),
-              Offset(xOf(b + 1) - 8, y - d.values.last / scale * beamReach - 5));
+              Offset(xOf(b + 1) - 14, y - d.values.last / scale * beamReach + 7));
         } else {
           final p = peakOf(d);
           label(p.value.toStringAsFixed(1),
-              Offset(xOf(b) + p.t.clamp(0.09, 0.91) * bayW, y - p.value / scale * beamReach - 5),
+              Offset(xOf(b) + p.t.clamp(0.16, 0.84) * bayW, y - p.value / scale * beamReach - 6),
               quiet: p.value.abs() < scale * 0.06);
         }
       }
