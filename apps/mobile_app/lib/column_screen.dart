@@ -580,7 +580,13 @@ class _EditRowState extends State<_EditRow> {
         ),
         SizedBox(
           width: 96,
-          child: TextField(
+          child: Focus(
+            // Leaving the field is a commit: a number he can see on the screen
+            // has to be the number that counts, whether or not he pressed done.
+            onFocusChange: (has) {
+              if (!has) _commit();
+            },
+            child: TextField(
             controller: _c,
             textAlign: TextAlign.right,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -598,12 +604,25 @@ class _EditRowState extends State<_EditRow> {
                   borderSide: const BorderSide(color: MColors.blue500)),
             ),
             onSubmitted: (t) {
-              final v = double.tryParse(t.trim());
-              if (v != null && v > 0) widget.onChanged(v);
+              _commit();
             },
+            ),
           ),
         ),
       ]),
     );
+  }
+
+  /// A value that parses and is positive is a value. Anything else leaves the
+  /// number as it was and puts the old one back in the field, so a half-typed
+  /// entry is not read as zero.
+  void _commit() {
+    final v = double.tryParse(_c.text.trim());
+    if (v == null || v <= 0) {
+      _c.text = widget.value.toStringAsFixed(
+          widget.value == widget.value.roundToDouble() ? 0 : 1);
+      return;
+    }
+    widget.onChanged(v);
   }
 }

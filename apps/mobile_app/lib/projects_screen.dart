@@ -219,7 +219,9 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
             Text('last saved ${_when(p.modified)}',
                 style: const TextStyle(fontFamily: 'Manrope', fontSize: 10.5, letterSpacing: 0.4, color: Colors.white38)),
             const SizedBox(height: 10),
-            Row(children: [
+            // A wrap, not a row: four links do not fit across a phone and the
+            // row overflowed at 360 dp.
+            Wrap(spacing: 14, runSpacing: 4, children: [
               _link('OPEN', () async {
                 _store.setActive(p);
                 await _refresh();
