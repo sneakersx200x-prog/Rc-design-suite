@@ -18,7 +18,7 @@ import 'package:monsha/design/slab_drawings.dart';
 String _detailCode(WidgetTester tester) {
   final label = tester
       .widgetList<SectionLabel>(find.byType(SectionLabel))
-      .firstWhere((l) => l.text == 'SECTION');
+      .firstWhere((l) => l.text == 'THE DETAIL');
   return label.trailing ?? '';
 }
 
@@ -87,8 +87,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(_detailCode(tester), '${target.code} · group ${target.group}');
-    await tester.scrollUntilVisible(find.text('QUANTITIES'), 300,
+    await tester.scrollUntilVisible(find.text('THE DETAIL'), 300,
         scrollable: find.byType(Scrollable).first);
-    expect(find.text('QUANTITIES'), findsOneWidget);
+    expect(find.text('THE DETAIL'), findsOneWidget);
   });
 }
