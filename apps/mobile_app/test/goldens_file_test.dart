@@ -149,7 +149,7 @@ void main() {
   });
 
   testWidgets('tapping a beam line in the model opens its diagrams', (tester) async {
-    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.physicalSize = const Size(1080, 3600);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(const MaterialApp(home: PlanScreen()));

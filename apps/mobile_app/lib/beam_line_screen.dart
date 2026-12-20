@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'bar_schedule.dart';
 import 'beam_design.dart';
 import 'building_model.dart';
 import 'continuous_beam.dart';
@@ -21,6 +22,25 @@ class BeamLineScreen extends StatelessWidget {
         for (final b in line.beams)
           BeamSpan(lengthM: b.spanM, wKnm: b.lineLoadKNm),
       ]).solve();
+
+  /// The bars the design's areas become: bottom and top, one mark each, with
+  /// the length taken as the span and no anchorage added yet.
+  List<BarChoice> get bars {
+    final d = design;
+    final span = line.beams.first.spanM;
+    return [
+      chooseBars(
+          requiredMm2: d.asPosMm2,
+          lengthM: span,
+          position: 'bottom',
+          mark: '${line.name}-B1'),
+      chooseBars(
+          requiredMm2: d.asNegMm2 > d.asMinMm2 ? d.asNegMm2 : d.asMinMm2,
+          lengthM: span,
+          position: 'top over the support',
+          mark: '${line.name}-T1'),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -76,6 +96,28 @@ class BeamLineScreen extends StatelessWidget {
           _line('Shear', '${d.qMPa.toStringAsFixed(2)} MPa against ${d.qcuMPa.toStringAsFixed(2)} MPa '
               '${d.shearOk ? 'PASS' : 'FAIL, stirrups required'}'),
           _line('Stirrups', '${d.stirrupSpacingMm.toStringAsFixed(0)} mm centres'),
+          const SizedBox(height: 14),
+          const Text('BARS',
+              style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontSize: 10,
+                  letterSpacing: 2.0,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF8CA0B8))),
+          const SizedBox(height: 8),
+          for (final b in bars)
+            _line('${b.mark} ${b.position}',
+                b.count == 0
+                    ? 'not laid out: no bar count up to 8 carries ${b.requiredMm2.toStringAsFixed(0)} mm2'
+                    : '${b.label}  ·  ${b.areaMm2.toStringAsFixed(0)} mm2 against '
+                        '${b.requiredMm2.toStringAsFixed(0)}  ·  ${b.lengthM.toStringAsFixed(2)} m  ·  '
+                        '${b.weightKg.toStringAsFixed(1)} kg'),
+          const SizedBox(height: 6),
+          const Text(
+            'Bar lengths stop at the support: anchorage and lap are not added, because his Ld table is not '
+            'transcribed yet. They are not guessed.',
+            style: TextStyle(fontFamily: 'Manrope', fontSize: 11, height: 1.4, color: Color(0xFF7E93AA)),
+          ),
           const SizedBox(height: 12),
           const Text(
             'The moments are the elastic solution for this line: three-moment equation over its own spans, '
