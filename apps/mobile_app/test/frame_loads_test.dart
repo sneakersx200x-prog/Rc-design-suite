@@ -14,12 +14,12 @@ void main() {
     final x1 = r.lines.firstWhere((l) => l.name == 'X1-1');
     expect(x1.tributaryWidthM, closeTo(3.0, 1e-9));
     // The line does not carry its full tributary: it carries its yield-line
-    // share of the panel. The X line spans the short side, 5.0 m, so it takes
-    // the trapezoids: wu x (2L - S) / 4 = 12.853 x 7 / 4 = 22.50 kN/m, split
-    // dead and live. With self weight and wall at the dead factor that is the
-    // 43.6 kN/m the card prints.
+    // share of the panel. The 45 degree lines leave the triangle against the
+    // short edge, so the X line, whose span IS the short side, takes it:
+    // wu x S / 4 = 12.853 x 5 / 4 = 16.07 kN/m. With self weight and wall at
+    // the dead factor that is the 37.2 kN/m the card prints.
     expect(x1.factoredKnm(inputs),
-        closeTo(22.50 + 1.4 * (x1.selfWeightKnm + x1.wallKnm), 0.05));
+        closeTo(16.07 + 1.4 * (x1.selfWeightKnm + x1.wallKnm), 0.05));
     expect(x1.wallKnm, closeTo(11.024, 1e-9));
     // An interior line carries both sides and has no wall.
     final x2 = r.lines.firstWhere((l) => l.name == 'X2-1');
@@ -29,12 +29,32 @@ void main() {
     final x1Share = 1.4 * x1.slabDeadKnm + 1.6 * x1.liveKnm;
     final x2Share = 1.4 * x2.slabDeadKnm + 1.6 * x2.liveKnm;
     expect(x2Share, closeTo(2 * x1Share, 0.1));
-    // His Q is kept beside the share, and it is the other way round: it loads
-    // the long-span line more than the short-span one.
+    // The Y line, whose span is the long side, takes the trapezoid:
+    // wu x S(2L - S) / (4L) = 12.853 x 5 x 7 / 24 = 18.74 kN/m.
     final y1 = r.lines.firstWhere((l) => l.name == 'Y1-1');
-    expect(y1.hisQKnm, greaterThan(x1.hisQKnm));
-    expect(1.4 * x1.slabDeadKnm + 1.6 * x1.liveKnm, greaterThan(1.4 * y1.slabDeadKnm + 1.6 * y1.liveKnm));
+    expect(1.4 * y1.slabDeadKnm + 1.6 * y1.liveKnm, closeTo(18.74, 0.05));
+    // His Q is right on X to the digit and 15.7 per cent high on Y.
+    expect(x1.hisQKnm, closeTo(16.07, 0.05));
+    expect(y1.hisQKnm, closeTo(21.68, 0.05));
     expect(x2.wallKnm, 0);
+  });
+
+  test('each line takes the region against the edge it sits on', () {
+    // One panel, 5.0 by 6.0, so there is nothing to average away. The 45 degree
+    // lines leave the triangle against the short edge: the X line spans the
+    // short side and takes w x S / 4; the Y line spans the long side and takes
+    // the trapezoid, w x S(2L - S) / (4L).
+    final one = BuildingModel(xSpans: const [5.0], ySpans: const [6.0]);
+    final r = computeFrameLoads(one, inputs);
+    const w = 8.895; // unfactored dead plus live, his 6.895 + 2.000
+    final x = r.lines.firstWhere((l) => l.name.startsWith('X'));
+    final y = r.lines.firstWhere((l) => l.name.startsWith('Y'));
+    // The shares, unfactored, before the factors are applied.
+    expect(x.slabDeadKnm + x.liveKnm, closeTo(w * 5 / 4, 0.01));
+    expect(y.slabDeadKnm + y.liveKnm, closeTo(w * 5 * 7 / 24, 0.01));
+    // And the floor balance closes with either assignment, which is why this
+    // per-line check is the guard and the floor total is not.
+    expect(r.appliedSlabKN, closeTo(r.expectedSlabKN, 0.01));
   });
 
   test('the frame is loaded from the same load model as the beams', () {
@@ -47,7 +67,7 @@ void main() {
     // The slab on the line is a share of the same factored areal load, and its
     // dead and live parts add back up to that share.
     final share = 1.4 * x1.slabDeadKnm + 1.6 * x1.liveKnm;
-    expect(share, closeTo(22.50, 0.05));
+    expect(share, closeTo(16.07, 0.05));
     expect(x1.factoredKnm(FrameLoadInputs.fromLoads(loads)),
         closeTo(share + 1.4 * (x1.selfWeightKnm + x1.wallKnm), 0.05));
     // The balance check: every line's share, summed, against the floor's own

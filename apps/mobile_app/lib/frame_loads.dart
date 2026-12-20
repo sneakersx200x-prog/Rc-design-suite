@@ -215,18 +215,24 @@ double _tributary(double here, List<double> lines) {
 /// The yield-line share of one panel, per metre of a beam whose span is
 /// [spanM].
 ///
-/// The panel is S by L with S the short side. The beam whose span is the long
-/// dimension carries the two triangles, w·S²/(4L) per metre; the beam whose
-/// span is the short dimension carries the two trapezoids, w·(2L − S)/4 per
-/// metre. Two of each around a panel add up to the panel's own load to the
-/// digit, which is what makes the frame's balance close by construction and
-/// not by a factor.
+/// The panel is S by L with S the short side. The 45 degree lines leave the
+/// TRIANGLE against the short edge, so the beam whose span is the short
+/// dimension carries it: total w·S²/4, per metre w·S/4. The beam whose span is
+/// the long dimension carries the trapezoid: total w·S(2L − S)/4, per metre
+/// w·S(2L − S)/(4L). Two of each around a panel add up to the panel's own load
+/// to the digit.
+///
+/// Note what that closure cannot do: it holds for the swapped assignment too,
+/// because either way the two shares fill the panel. The floor balance below
+/// is therefore a guard against a lost or doubled panel, not evidence that the
+/// split is the right way round. What settles the split is the geometry of the
+/// region adjacent to each edge, which is what this function encodes.
 double yieldLinePerMetre(double w, double spanM, double panelWidth, double panelDepth) {
   final s = math.min(panelWidth, panelDepth);
   final l = math.max(panelWidth, panelDepth);
   if (s <= 0 || l <= 0) return 0;
   final spanIsLong = (spanM - l).abs() <= (spanM - s).abs();
-  return spanIsLong ? w * s * s / (4 * l) : w * (2 * l - s) / 4;
+  return spanIsLong ? w * s * (2 * l - s) / (4 * l) : w * s / 4;
 }
 
 /// The whole calculation, from the model's own geometry.

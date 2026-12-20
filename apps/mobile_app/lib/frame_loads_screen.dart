@@ -139,7 +139,9 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
             width: 74,
             child: Text(
                 trf('{0} vs {1}', [
-                  '${result.balancePercent > 0.005 ? '+' : ''}${result.balancePercent.toStringAsFixed(2)}%',
+                  result.balancePercent.abs() < 0.005
+                      ? '0.00%'
+                      : '${result.balancePercent > 0 ? '+' : ''}${result.balancePercent.toStringAsFixed(2)}%',
                   result.expectedSlabKN.toStringAsFixed(1),
                 ]),
                 style: MTypeSheet.unit,
