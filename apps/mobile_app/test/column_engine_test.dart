@@ -1,4 +1,4 @@
-// Parity against the Columns sheet of build280: every active row, every
+// Parity against the Columns sheet of build280 (superseded by build311, see docs/notes/source-build.md): every active row, every
 // number the screen prints. Expected values are the sheet's own cached
 // results, read cell by cell, not numbers this engine produced earlier.
 
