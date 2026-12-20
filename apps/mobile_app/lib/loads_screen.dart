@@ -2,8 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
-import 'eval/value.dart';
-import 'eval/workbook_service.dart';
 import 'loads_engine.dart';
 
 // ---- loads ----------------------------------------------------------------
@@ -39,61 +37,25 @@ const List<_FieldSpec> _fields = [
 ];
 
 class _LoadsScreenState extends State<LoadsScreen> {
-  static const String _inputsSheet = 'المدخلات Inputs';
-  static const String _loadsSheet = 'الأحمال Loads';
-  static const String _slabsSheet = 'البلاطات Slabs';
-  static const String _tablesSheet = 'جداول Tables';
-
+  // No workbook is read here. The screen owns its inputs, they start from his
+  // file's values, and every number on it is computed by the app.
   final Map<String, TextEditingController> _edits = {};
-  LoadsInputs? _stored;
-  LoadsResult? _storedResult;
-  Map<String, double> _storedCells = const {};
-  String? _error;
-  bool _loading = true;
 
   @override
   void initState() {
     super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    try {
-      final wb = await WorkbookService.load(only: {_inputsSheet, _loadsSheet, _slabsSheet, _tablesSheet});
-      final inputs = workbookLoads(wb);
-      final sheet = wb.sheet(_loadsSheet);
-      final stored = <String, double>{};
-      for (final e in LoadsResult.cells.entries) {
-        final v = sheet[e.value]?.cached;
-        if (v != null && v.k == VK.num) stored[e.key] = v.n!;
-      }
-      if (!mounted) return;
-      setState(() {
-        _stored = inputs;
-        _storedCells = stored;
-        _storedResult = inputs == null ? null : computeLoads(inputs);
-        if (inputs != null) {
-          _set(_edits, 'gConc', inputs.gConc);
-          _set(_edits, 'tSlab', inputs.tSlab);
-          _set(_edits, 'finishes', inputs.finishes);
-          _set(_edits, 'plaster', inputs.plaster);
-          _set(_edits, 'partitions', inputs.partitions);
-          _set(_edits, 'extra', inputs.extra);
-          _set(_edits, 'roofFinishes', inputs.roofFinishes);
-          _set(_edits, 'live', inputs.live);
-          _set(_edits, 'roofLive', inputs.roofLive);
-          _set(_edits, 'gammaD', inputs.gammaD);
-          _set(_edits, 'gammaL', inputs.gammaL);
-        }
-        _loading = false;
-      });
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _error = '$e';
-        _loading = false;
-      });
-    }
+    final start = referenceLoadsInputs();
+    _set(_edits, 'gConc', start.gConc);
+    _set(_edits, 'tSlab', start.tSlab);
+    _set(_edits, 'finishes', start.finishes);
+    _set(_edits, 'plaster', start.plaster);
+    _set(_edits, 'partitions', start.partitions);
+    _set(_edits, 'extra', start.extra);
+    _set(_edits, 'roofFinishes', start.roofFinishes);
+    _set(_edits, 'live', start.live);
+    _set(_edits, 'roofLive', start.roofLive);
+    _set(_edits, 'gammaD', start.gammaD);
+    _set(_edits, 'gammaL', start.gammaL);
   }
 
   void _set(Map<String, TextEditingController> m, String key, double v) {
@@ -104,16 +66,9 @@ class _LoadsScreenState extends State<LoadsScreen> {
   double? _value(String key) => double.tryParse(_edits[key]?.text.trim() ?? '');
 
   bool _changed(String key) {
-    final stored = _stored;
-    if (stored == null) return false;
     final now = _value(key);
     if (now == null) return true;
-    final was = {
-      'gConc': stored.gConc, 'tSlab': stored.tSlab, 'finishes': stored.finishes,
-      'plaster': stored.plaster, 'partitions': stored.partitions, 'extra': stored.extra,
-      'roofFinishes': stored.roofFinishes, 'live': stored.live, 'roofLive': stored.roofLive,
-      'gammaD': stored.gammaD, 'gammaL': stored.gammaL,
-    }[key]!;
+    final was = referenceInputs[key]!;
     return (was - now).abs() > 1e-9;
   }
 
@@ -131,8 +86,7 @@ class _LoadsScreenState extends State<LoadsScreen> {
   }
 
   void _reset() {
-    final s = _stored;
-    if (s == null) return;
+    final s = referenceLoadsInputs();
     setState(() {
       _set(_edits, 'gConc', s.gConc);
       _set(_edits, 'tSlab', s.tSlab);
@@ -159,34 +113,20 @@ class _LoadsScreenState extends State<LoadsScreen> {
   @override
   Widget build(BuildContext context) {
     final mine = _computed;
-    final his = _storedResult;
     final changed = _anyChanged;
     return SheetScaffold(
       title: 'Loads',
       subtitle: 'AREAL LOADS / ECP 203',
-      stateWord: _loading ? 'READING' : (changed ? 'EDITED' : 'AS SAVED'),
+      stateWord: changed ? 'EDITED' : 'AS HIS FILE',
       stateColor: changed ? MColors.blue500 : MColors.review,
       tabs: const ['LOADS'],
       tabIndex: 0,
       onTab: (_) {},
       children: [
-        if (_error != null) ...[
-          _Banner(text: _error!, tone: MColors.fail),
-          const SizedBox(height: 18),
-        ],
-        if (_stored == null && _error == null && !_loading) ...[
-          _Banner(
-            text: 'The load inputs are not all stored in the file you opened, so the chain cannot be built. '
-                'Missing: the cells that hold the concrete weight, the slab thickness, the finishes, the '
-                'partitions, the live loads or the load factors.',
-            tone: MColors.review,
-          ),
-          const SizedBox(height: 18),
-        ],
         if (mine != null) ...[
-          _Hero(ultimate: mine.ultimate, his: his?.ultimate, changed: changed),
+          _Hero(ultimate: mine.ultimate, his: referenceLoads['ultimate'], changed: changed),
           const SizedBox(height: 24),
-          SectionLabel('WHAT DROVE IT', trailing: changed ? 'your edits' : 'his cells, untouched'),
+          SectionLabel('WHAT DROVE IT', trailing: changed ? 'your edits' : 'his file\'s values'),
           const SizedBox(height: 4),
           for (final f in _fields) _Field(
             spec: f,
@@ -199,7 +139,7 @@ class _LoadsScreenState extends State<LoadsScreen> {
             alignment: Alignment.centerLeft,
             child: TextButton(
               onPressed: changed ? _reset : null,
-              child: const Text('Reset to the values in his file'),
+              child: const Text('Reset to the values his file used'),
             ),
           ),
           const SizedBox(height: 14),
@@ -210,18 +150,11 @@ class _LoadsScreenState extends State<LoadsScreen> {
               label: _outcomeLabel(e.key),
               cell: e.value,
               mine: mine.byName[e.key]!,
-              his: _storedCells[e.key],
+              his: referenceLoads[e.key],
             ),
           const SizedBox(height: 20),
           const NoticeStrip(),
-        ] else if (_loading)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 40),
-            child: Center(
-              child: Text('Reading the loads from your file...',
-                  style: TextStyle(fontFamily: 'Manrope', fontSize: 12, color: Color(0xFF9FB3C8))),
-            ),
-          ),
+        ],
       ],
     );
   }
@@ -391,27 +324,6 @@ class _Outcome extends StatelessWidget {
                   fontFamily: 'Manrope', color: differs ? MColors.review : const Color(0xFF5F7590))),
         ]),
       ),
-    );
-  }
-}
-
-class _Banner extends StatelessWidget {
-  const _Banner({required this.text, required this.tone});
-  final String text;
-  final Color tone;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(14),
-        color: tone.withValues(alpha: 0.10),
-        border: Border.all(color: tone.withValues(alpha: 0.4)),
-      ),
-      child: Text(text,
-          style: TextStyle(fontFamily: 'Manrope', fontSize: 11.5, height: 1.45, color: tone)),
     );
   }
 }

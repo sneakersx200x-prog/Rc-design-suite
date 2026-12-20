@@ -204,15 +204,11 @@ void main() {
         matchesGoldenFile('goldens/combined_footing_file.png'));
   });
 
-  testWidgets('loads, read and editable, from his workbook file', (tester) async {
+  testWidgets('loads, with no workbook open anywhere', (tester) async {
     tester.view.physicalSize = const Size(1080, 3600);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
-    final source = await tester.runAsync(() => WorkbookFiles.open('/downloads/build334-de7afeb5.xlsx'));
-    expect(source, isNotNull);
     await tester.pumpWidget(const MaterialApp(home: LoadsScreen()));
-    await tester.pump();
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 700)));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 60));
     await expectLater(find.byType(LoadsScreen),
@@ -223,11 +219,7 @@ void main() {
     tester.view.physicalSize = const Size(1080, 3600);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
-    final source = await tester.runAsync(() => WorkbookFiles.open('/downloads/build334-de7afeb5.xlsx'));
-    expect(source, isNotNull);
     await tester.pumpWidget(const MaterialApp(home: LoadsScreen()));
-    await tester.pump();
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 700)));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 60));
     // Change the live load from 2.00 to 3.00, the way he would.

@@ -154,3 +154,52 @@ LoadsInputs? workbookLoads(Workbook wb) {
     gammaL: gammaL!,
   );
 }
+
+/// His workbook's own values for the eleven inputs, read out of build357 once
+/// and baked in here so the Loads screen works with no workbook anywhere. They
+/// are the starting values a new project begins from, and they are labelled as
+/// his file's values wherever they are shown.
+const Map<String, double> referenceInputs = {
+  'gConc': 25,
+  'tSlab': 140,
+  'finishes': 1.995,
+  'plaster': 0.4,
+  'partitions': 1,
+  'extra': 0,
+  'roofFinishes': 2,
+  'live': 2,
+  'roofLive': 2,
+  'gammaD': 1.4,
+  'gammaL': 1.6,
+};
+
+/// What his workbook produced for those inputs, from the same build, cell by
+/// cell. This is the yardstick the app's own engine is checked against, and it
+/// is a constant so that checking needs no file at runtime.
+const Map<String, double> referenceLoads = {
+  'selfWeight': 3.5,
+  'superDead': 3.395,
+  'deadFloor': 6.895,
+  'deadRoof': 5.9,
+  'liveFloor': 2,
+  'liveRoof': 2,
+  'ultimateFloor': 12.853,
+  'ultimateRoof': 11.46,
+  'ultimate': 12.853,
+  'service': 8.895,
+};
+
+/// The inputs a new project starts from: his file's values.
+LoadsInputs referenceLoadsInputs() => const LoadsInputs(
+      gConc: 25,
+      tSlab: 140,
+      finishes: 1.995,
+      plaster: 0.4,
+      partitions: 1,
+      extra: 0,
+      roofFinishes: 2,
+      live: 2,
+      roofLive: 2,
+      gammaD: 1.4,
+      gammaL: 1.6,
+    );
