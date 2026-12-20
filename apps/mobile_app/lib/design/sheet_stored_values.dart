@@ -7,6 +7,8 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../eval/evaluator.dart';
+import '../eval/graph.dart';
 import '../eval/value.dart';
 import '../eval/workbook_service.dart';
 import 'sheet_scaffold.dart';
@@ -58,8 +60,33 @@ class SheetStoredValues extends StatefulWidget {
   State<SheetStoredValues> createState() => _SheetStoredValuesState();
 }
 
+/// A value as the screen writes it: a whole number without decimals, anything
+/// else to two places, a string as the sheet wrote it.
+String _asText(V v) {
+  if (v.k == VK.num) {
+    final n = v.n!;
+    return n == n.roundToDouble() ? n.toStringAsFixed(0) : n.toStringAsFixed(2);
+  }
+  if (v.k == VK.str) return v.s ?? '';
+  return '';
+}
+
+/// Whether the file's formula produces something other than what it stored.
+/// The workbook's own caches carry six decimals of a calculated number, so a
+/// difference in the last places is rounding, not a disagreement.
+bool _differs(V stored, V calculated) {
+  if (stored.k == VK.num && calculated.k == VK.num) {
+    final d = (stored.n! - calculated.n!).abs();
+    return d > (stored.n!.abs() * 1e-6 + 1e-6);
+  }
+  return _asText(stored) != _asText(calculated);
+}
+
 class _SheetStoredValuesState extends State<SheetStoredValues> {
   Map<String, String>? _values;
+  // Cells whose own formula produces a different value from the one stored,
+  // and what it produces. The stored value stays the value on the screen.
+  Map<String, String> _calculated = const {};
   String? _error;
   int _foundRow = 0;
 
@@ -117,9 +144,31 @@ class _SheetStoredValuesState extends State<SheetStoredValues> {
           out[ref] = '';
         }
       }
+      // The same cells, worked out by the file's own formulas. This is the one
+      // place his formulas are evaluated, and the answer is used only to say
+      // that the stored value and the formula disagree: the stored value keeps
+      // its place on the screen, and nothing here replaces it.
+      final calculated = <String, String>{};
+      if (wb.storedOnly) {
+        final shadow = Workbook(wb.sheets, wb.names);
+        final ev = Evaluator(shadow, widget.sheet);
+        for (final ref in out.keys) {
+          final stored = sheetCells[ref]?.cached;
+          if (stored == null || stored.k == VK.empty) continue;
+          try {
+            final c = ev.cell(widget.sheet, ref);
+            if (_differs(stored, c)) calculated[ref] = _asText(c);
+          } catch (_) {
+            // A formula that cannot be worked out (a division by zero in the
+            // sheet's chain, for one) says nothing on the screen. It stays in
+            // the build log.
+          }
+        }
+      }
       if (!mounted) return;
       setState(() {
         _values = out;
+        _calculated = calculated;
         _foundRow = row;
       });
     } catch (e) {
@@ -174,27 +223,73 @@ class _SheetStoredValuesState extends State<SheetStoredValues> {
                             fontSize: 12,
                             height: 1.5,
                             color: e.value.isEmpty ? const Color(0xFF7E93AA) : Colors.white)),
+                    if (_calculated[e.key] != null) ...[
+                      const SizedBox(height: 6),
+                      _CalcLine(_calculated[e.key]!),
+                    ],
                     const SizedBox(height: 3),
                     Text(e.key,
                         style: const TextStyle(fontFamily: 'Manrope', fontSize: 9, color: Color(0xFF5F7590))),
                   ]),
                 )
-              : SheetValue(
-                  label: widget.labels[e.key] ?? widget.labels[e.key.replaceAll(RegExp(r'[0-9]'), '')] ?? e.key,
-                  value: e.value.isEmpty ? 'not stored' : e.value,
-                  unit: '',
-                  source: e.key,
-                  valueColor: e.value.isEmpty ? const Color(0xFF7E93AA) : null,
-                ),
+              : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  SheetValue(
+                    label: widget.labels[e.key] ?? widget.labels[e.key.replaceAll(RegExp(r'[0-9]'), '')] ?? e.key,
+                    value: e.value.isEmpty ? 'not stored' : e.value,
+                    unit: '',
+                    source: e.key,
+                    valueColor: e.value.isEmpty ? const Color(0xFF7E93AA) : null,
+                  ),
+                  if (_calculated[e.key] != null)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 2, bottom: 8),
+                      child: _CalcLine(_calculated[e.key]!),
+                    ),
+                ]),
       if (values != null)
         Padding(
           padding: const EdgeInsets.only(top: 8),
           child: Text(
-            'Read from the workbook you opened. These are the values the file stored, not values the app worked out.',
+            _calculated.isEmpty
+                ? 'Read from the workbook you opened. These are the values the file stored, not values the app worked out.'
+                : 'Read from the workbook you opened. These are the values the file stored, not values the app worked out. '
+                    'Where a second value is shown, the file stores the first and the same cell\'s own formula produces the second; '
+                    'the file\'s saved values may be older than its formulas.',
             style: TextStyle(
                 fontFamily: 'Manrope', fontSize: 10, height: 1.45, color: Colors.white.withValues(alpha: 0.42)),
           ),
         ),
+    ]);
+  }
+}
+
+/// One line under a stored value: what the same cell's own formula produces.
+/// It states the second value and leaves the reader to see the difference; it
+/// does not say which one is right.
+class _CalcLine extends StatelessWidget {
+  const _CalcLine(this.value);
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const Text('SAME CELL, CALCULATED',
+          style: TextStyle(
+              fontFamily: 'Manrope',
+              fontSize: 8,
+              letterSpacing: 1.1,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF8CA0B8))),
+      const SizedBox(width: 8),
+      Expanded(
+        child: Text(value,
+            style: const TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: ['Roboto', 'Noto Sans'],
+                fontSize: 11,
+                height: 1.4,
+                color: Color(0xFFC7D4E4))),
+      ),
     ]);
   }
 }
