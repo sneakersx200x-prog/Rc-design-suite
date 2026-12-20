@@ -43,6 +43,22 @@ enum AggregateType {
       };
 }
 
+/// The exposure classes of Tables 2-1 to 2-3, with the cover range each one
+/// prints. The ranges are the note's own, in mm, with the bracket for the more
+/// severe condition of the pair. The class does not pick a number here: the
+/// tables print a range per class and condition, so the value the check uses is
+/// the one the user reads off the table for this member.
+enum ExposureClass {
+  carbonation('carbonation', '20 to 40 (50) mm'),
+  chlorides('chlorides', '45 (55) to 60 (70) mm'),
+  seawater('seawater', '45 (55) to 60 (70) mm'),
+  sulphates('sulphates', '45 (55) to 60 (70) mm');
+
+  const ExposureClass(this.label, this.printedRange);
+  final String label;
+  final String printedRange;
+}
+
 class CoverField {
   const CoverField({
     required this.key,
@@ -52,6 +68,8 @@ class CoverField {
     required this.table,
     required this.absoluteMinimumMm,
     required this.sourceCell,
+    this.durabilityMinimumMm = 0,
+    this.fireValueTranscribed = true,
     this.plasterMm = 0,
     this.plasterType = PlasterType.none,
   });
@@ -70,6 +88,15 @@ class CoverField {
   final String table;
   final double absoluteMinimumMm;
 
+  /// The durability cover from Tables 2-1 to 2-3 for this member's exposure
+  /// class. Zero means the user has not read one off the table yet, and then no
+  /// durability verdict is claimed rather than a guessed one.
+  final double durabilityMinimumMm;
+
+  /// False where the fire row for this element at this period is not
+  /// transcribed, so no fire value is claimed.
+  final bool fireValueTranscribed;
+
   /// The workbook cell this default came from, printed on the card so the
   /// binding is visible rather than claimed.
   final String sourceCell;
@@ -85,6 +112,22 @@ class CoverField {
       };
 
   double get effectiveCoverMm => mm + plasterEquivalentMm;
+
+  /// The cover that governs: the fire value and the durability value both have
+  /// to be met, so the requirement is the greater of the two.
+  double get governingCoverMm {
+    final fire = fireApplies ? fireMinimumMm : 0.0;
+    return fire > durabilityMinimumMm ? fire : durabilityMinimumMm;
+  }
+
+  bool get durabilitySet => durabilityMinimumMm > 0;
+  bool get durabilityGoverns =>
+      durabilitySet && durabilityMinimumMm >= (fireApplies ? fireMinimumMm : 0.0);
+
+  /// Note (أ) on p 2-41: where the cover outside the links exceeds 40 mm the
+  /// cover may separate, and precautions are required, such as a plaster layer
+  /// with a reduced cover or an added mesh 20 mm from the face.
+  bool get meshRuleTriggered => governingCoverMm > 40;
 
   bool get meetsOnPlainCover => fireApplies && mm >= fireMinimumMm;
   bool get meetsWithPlaster => fireApplies && !meetsOnPlainCover && effectiveCoverMm >= fireMinimumMm;
@@ -111,6 +154,11 @@ class CoverInputs {
     this.beamWidthMm = 250,
     this.columnLeastDimensionMm = 300,
     this.slabThicknessMm = 140,
+    this.exposure = ExposureClass.carbonation,
+    this.durabilityCoverMm = 0,
+    this.fireHours = 2,
+    this.prestressed = false,
+    this.fireProtectivePaint = false,
   });
 
   final double slabMm, beamMm, columnMm, footingMm;
@@ -127,6 +175,25 @@ class CoverInputs {
   final double columnLeastDimensionMm;
   final double slabThicknessMm;
 
+  /// Tables 2-1 to 2-3: the class selects which range applies, and
+  /// [durabilityCoverMm] is the value read off that table for this member.
+  /// Zero means it has not been read yet.
+  final ExposureClass exposure;
+  final double durabilityCoverMm;
+
+  /// The period the fire rows are checked at. Two hours is his default.
+  final double fireHours;
+
+  /// Prestressed members have their own rows, in the lower block of Table 2-5
+  /// and in Table 2-7 on p 2-40. None of them is transcribed, so a prestressed
+  /// member claims no fire verdict rather than borrowing the reinforced rows.
+  final bool prestressed;
+
+  /// Fire-protective paint is allowed by note 3 only subject to tests, with no
+  /// tabulated figure, so it is recorded as an input and never computed as a
+  /// reduction of the cover.
+  final bool fireProtectivePaint;
+
   static const double firePeriodHours = 2;
 
   List<CoverField> get fields => [
@@ -137,8 +204,10 @@ class CoverInputs {
           mm: slabMm,
           plasterMm: slabPlasterMm,
           plasterType: slabPlasterType,
-          fireMinimumMm: 25,
-          table: 'cl 2-4-4-3-2-1, 2 h, \u2068جدول ٢-٥\u2069',
+          fireMinimumMm: _slabFireCoverMm,
+          fireValueTranscribed: _slabFireCoverMm > 0,
+          durabilityMinimumMm: durabilityCoverMm,
+          table: _slabTableText,
           absoluteMinimumMm: 15,
         ),
         CoverField(
@@ -148,8 +217,10 @@ class CoverInputs {
           mm: beamMm,
           plasterMm: beamPlasterMm,
           plasterType: beamPlasterType,
-          fireMinimumMm: 30,
-          table: 'cl 2-4-4-3-2-2, 2 h, \u2068جدول ٢-٦\u2069',
+          fireMinimumMm: _beamFireCoverMm,
+          fireValueTranscribed: _beamFireCoverMm > 0,
+          durabilityMinimumMm: durabilityCoverMm,
+          table: _beamTableText,
           absoluteMinimumMm: 20,
         ),
         CoverField(
@@ -159,8 +230,10 @@ class CoverInputs {
           mm: columnMm,
           plasterMm: columnPlasterMm,
           plasterType: columnPlasterType,
-          fireMinimumMm: 40,
-          table: 'cl 2-4-4-3-2-4, 2 h, \u2068جدول ٢-٨\u2069',
+          fireMinimumMm: _columnFireCoverMm,
+          fireValueTranscribed: _columnFireCoverMm > 0,
+          durabilityMinimumMm: durabilityCoverMm,
+          table: _columnTableText,
           absoluteMinimumMm: 20,
         ),
         CoverField(
@@ -171,10 +244,66 @@ class CoverInputs {
           plasterMm: footingPlasterMm,
           plasterType: footingPlasterType,
           fireMinimumMm: 0,
+          fireValueTranscribed: false,
+          durabilityMinimumMm: durabilityCoverMm,
           table: 'no fire table applies to a footing',
           absoluteMinimumMm: 40,
         ),
       ];
+
+  // The fire rows, by period. Only the rows that were read off the print are
+  // here; where a row is not transcribed the value is zero and the card claims
+  // no fire verdict for that element rather than borrowing another row.
+  //
+  // جدول ٢-٥ (slab, p 2-39): 100 mm of thickness covers 1 h, 1.5 h and 2 h,
+  // 150 mm covers 3 h and 4 h. Only the 2 h cover row is transcribed.
+  double get _slabFireCoverMm => fireHours == 2 ? 25 : 0;
+
+  // جدول ٢-٦ (beam, p 2-39): the 2 h row asks 30 mm, at a width of at least
+  // 180 continuous or 250 simply supported. The 120 mm width row's 2 h cell is
+  // a dash, so no cover reaches 2 h at that width.
+  double get _beamFireCoverMm => fireHours == 2 && !beamTwoHourImpossible ? 30 : 0;
+
+  // جدول ٢-٨ (column, p 2-41): 40 mm at 2 h, 45 at 3 h, 50 at 4 h.
+  double get _columnFireCoverMm => switch (fireHours) {
+        2 => 40,
+        3 => 45,
+        4 => 50,
+        _ => 0,
+      };
+
+  String get _slabTableText => fireHours == 2
+      ? 'cl 2-4-4-3-2-1, 2 h, \u2068جدول ٢-٥\u2069'
+      : 'no \u2068جدول ٢-٥\u2069 cover row is transcribed for ${fireHours.toString()} h';
+
+  String get _beamTableText => beamTwoHourImpossible
+      ? 'cl 2-4-4-3-2-2, 2 h, \u2068جدول ٢-٦\u2069: the 120 mm width row prints a dash at 2 h'
+      : fireHours == 2
+          ? 'cl 2-4-4-3-2-2, 2 h, \u2068جدول ٢-٦\u2069'
+          : 'no \u2068جدول ٢-٦\u2069 cover row is transcribed for ${fireHours.toString()} h';
+
+  String get _columnTableText => switch (fireHours) {
+        2 || 3 || 4 =>
+          'cl 2-4-4-3-2-4, ${fireHours.toString()} h, \u2068جدول ٢-٨\u2069',
+        _ => 'no \u2068جدول ٢-٨\u2069 cover row is transcribed for ${fireHours.toString()} h',
+      };
+
+  /// The beam width bands of جدول ٢-٦, no interpolation between them: a 150 mm
+  /// beam sits in the 120 row, whose 2 h cell is a dash.
+  double get beamBandMm => beamWidthMm < 180 ? 120 : (beamContinuous ? 180 : 250);
+
+  /// No cover reaches two hours at the 120 mm band.
+  bool get beamTwoHourImpossible => beamBandMm < 180;
+
+  /// جدول ٢-٥: the thickness a slab needs for this period.
+  double get slabMinimumThicknessMm => switch (fireHours) {
+        1 || 1.5 || 2 => 100,
+        3 || 4 => 150,
+        _ => 0,
+      };
+
+  /// Prestressed members use their own rows, which are not transcribed.
+  bool get fireVerdictAvailable => !prestressed;
 
   CoverField get slab => fields[0];
   CoverField get beam => fields[1];
@@ -189,11 +318,21 @@ class CoverInputs {
 
   bool get beamWidthOk => beamWidthMm >= beamMinimumWidthMm;
   bool get columnDimensionOk => columnLeastDimensionMm >= columnMinimumLeastDimensionMm;
-  bool get slabThicknessOk => slabThicknessMm >= 100;
+  bool get slabThicknessOk =>
+      slabMinimumThicknessMm > 0 && slabThicknessMm >= slabMinimumThicknessMm;
 
   /// One line per element: his value, the requirement, and which route closes
   /// it, if any.
   String verdictLine(CoverField f) {
+    if (prestressed) {
+      return '${f.label}: prestressed member. The reinforced rows do not apply: '
+          'its fire rows are the lower block of \u2068جدول ٢-٥\u2069 and \u2068جدول ٢-٧\u2069, '
+          'neither of which is transcribed, so no fire verdict is claimed';
+    }
+    if (!f.fireValueTranscribed && f.key != 'footing') {
+      return '${f.label} ${f.mm.toStringAsFixed(0)} mm: no fire row is transcribed at '
+          '${fireHours.toString()} h, so no fire verdict is claimed (${f.table})';
+    }
     if (!f.fireApplies) {
       return '${f.label} ${f.mm.toStringAsFixed(0)} mm: no fire requirement applies, '
           'and no fire verdict is claimed';
@@ -238,6 +377,11 @@ class CoverInputs {
         beamWidthMm: beamWidthMm,
         columnLeastDimensionMm: columnLeastDimensionMm,
         slabThicknessMm: slabThicknessMm,
+        exposure: exposure,
+        durabilityCoverMm: durabilityCoverMm,
+        fireHours: fireHours,
+        prestressed: prestressed,
+        fireProtectivePaint: fireProtectivePaint,
       );
 
   CoverInputs withGeometry({
@@ -265,7 +409,98 @@ class CoverInputs {
         beamWidthMm: beamWidthMm ?? this.beamWidthMm,
         columnLeastDimensionMm: columnLeastDimensionMm ?? this.columnLeastDimensionMm,
         slabThicknessMm: slabThicknessMm ?? this.slabThicknessMm,
+        exposure: exposure,
+        durabilityCoverMm: durabilityCoverMm,
+        fireHours: fireHours,
+        prestressed: prestressed,
+        fireProtectivePaint: fireProtectivePaint,
       );
+
+  CoverInputs withFireHours(double hours) => CoverInputs(
+        slabMm: slabMm,
+        beamMm: beamMm,
+        columnMm: columnMm,
+        footingMm: footingMm,
+        slabPlasterMm: slabPlasterMm,
+        beamPlasterMm: beamPlasterMm,
+        columnPlasterMm: columnPlasterMm,
+        footingPlasterMm: footingPlasterMm,
+        slabPlasterType: slabPlasterType,
+        beamPlasterType: beamPlasterType,
+        columnPlasterType: columnPlasterType,
+        footingPlasterType: footingPlasterType,
+        aggregate: aggregate,
+        beamContinuous: beamContinuous,
+        beamWidthMm: beamWidthMm,
+        columnLeastDimensionMm: columnLeastDimensionMm,
+        slabThicknessMm: slabThicknessMm,
+        exposure: exposure,
+        durabilityCoverMm: durabilityCoverMm,
+        fireHours: hours,
+        prestressed: prestressed,
+        fireProtectivePaint: fireProtectivePaint,
+      );
+
+  CoverInputs withDurability(ExposureClass cls, double mm) => CoverInputs(
+        slabMm: slabMm,
+        beamMm: beamMm,
+        columnMm: columnMm,
+        footingMm: footingMm,
+        slabPlasterMm: slabPlasterMm,
+        beamPlasterMm: beamPlasterMm,
+        columnPlasterMm: columnPlasterMm,
+        footingPlasterMm: footingPlasterMm,
+        slabPlasterType: slabPlasterType,
+        beamPlasterType: beamPlasterType,
+        columnPlasterType: columnPlasterType,
+        footingPlasterType: footingPlasterType,
+        aggregate: aggregate,
+        beamContinuous: beamContinuous,
+        beamWidthMm: beamWidthMm,
+        columnLeastDimensionMm: columnLeastDimensionMm,
+        slabThicknessMm: slabThicknessMm,
+        exposure: cls,
+        durabilityCoverMm: mm,
+        fireHours: fireHours,
+        prestressed: prestressed,
+        fireProtectivePaint: fireProtectivePaint,
+      );
+
+  /// The durability line for one element: the class, the range the table
+  /// prints, the value the user read off it, and which of the two requirements
+  /// governs.
+  String durabilityLine(CoverField f) {
+    if (!f.durabilitySet) {
+      return '${f.label} durability: not set. \u2068جدول ٢-١\u2069 to \u2068٢-٣\u2069 print '
+          '${exposure.label} ${exposure.printedRange}. Until the value is read off the table '
+          'no durability verdict is claimed';
+    }
+    final fire = f.fireApplies ? f.fireMinimumMm : 0.0;
+    final governing = f.durabilityGoverns ? 'durability' : 'fire';
+    return '${f.label} durability ${f.durabilityMinimumMm.toStringAsFixed(0)} mm '
+        '(${exposure.label}, \u2068جدول ٢-١\u2069 to \u2068٢-٣\u2069: ${exposure.printedRange}) '
+        'against fire ${fire.toStringAsFixed(0)} mm, so $governing governs at '
+        '${f.governingCoverMm.toStringAsFixed(0)} mm';
+  }
+
+  /// The measurement point, from the code's own sentence rather than the table,
+  /// which does not name it.
+  String get coverMeasurementPoint =>
+      'Cover is measured to the outside of the links: the code says '
+      '\u2068الغطاء الخرساني خارج الكانات\u2069.';
+
+  /// Note (أ) on p 2-41, carried as a requirement rather than accepted silently.
+  String? meshRuleLine(CoverField f) => f.meshRuleTriggered
+      ? '${f.label}: cover ${f.mm.toStringAsFixed(0)} mm is more than 40 mm outside the links, so '
+          'note (أ) applies: the cover may separate, and precautions are required, such as a plaster '
+          'layer with a reduced cover or an added mesh 20 mm from the face'
+      : null;
+
+  /// Fire-protective paint is note 3's route, allowed only subject to tests.
+  String get paintNote => fireProtectivePaint
+      ? 'Fire-protective paint is recorded as applied. Note 3 allows it only subject to tests and '
+          'prints no tabulated figure, so it is not counted as a reduction of the cover here'
+      : '';
 
   /// The element families whose own cover, with or without plaster, still falls
   /// short of their own table.

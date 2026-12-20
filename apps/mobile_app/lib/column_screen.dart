@@ -306,7 +306,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
     final dimOk = covers.columnDimensionOk;
     final short = f.belowFireMinimum || !dimOk;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('Fire, 2 h', style: TextStyle(
+      Text('Fire, ${covers.fireHours.toStringAsFixed(0)} h', style: TextStyle(
           fontFamily: 'Manrope', fontSize: 10, letterSpacing: 1.4, fontWeight: FontWeight.w700,
           color: short ? MColors.review : const Color(0xFF7E93AA))),
       const SizedBox(height: 3),
@@ -324,6 +324,24 @@ class _ColumnScreenState extends State<ColumnScreen> {
                   '${covers.aggregate.label} aggregate',
           style: TextStyle(fontFamily: 'Manrope', fontSize: 10.5, height: 1.4,
               color: dimOk ? const Color(0xFFC7D4E4) : MColors.fail)),
+      const SizedBox(height: 2),
+      // Durability is a second requirement, not a second opinion: the cover has
+      // to meet the greater of the fire value and the durability value.
+      Text(covers.durabilityLine(f),
+          style: TextStyle(fontFamily: 'Manrope', fontSize: 10.5, height: 1.4,
+              color: f.durabilitySet && !f.durabilityGoverns
+                  ? const Color(0xFFC7D4E4)
+                  : MColors.review)),
+      if (covers.meshRuleLine(f) != null) ...[
+        const SizedBox(height: 2),
+        Text(covers.meshRuleLine(f)!,
+            style: const TextStyle(fontFamily: 'Manrope', fontSize: 10.5, height: 1.4,
+                color: MColors.review)),
+      ],
+      const SizedBox(height: 2),
+      Text(covers.coverMeasurementPoint,
+          style: const TextStyle(fontFamily: 'Manrope', fontSize: 9.5, height: 1.4,
+              color: Color(0xFF5F7590))),
     ]);
   }
 
