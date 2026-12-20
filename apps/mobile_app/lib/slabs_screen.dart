@@ -263,9 +263,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
                       fontFamilyFallback: const ['NotoSansArabic'],
                       fontSize: 11.5,
                       fontWeight: FontWeight.w600,
-                      color: Theme.of(context).brightness == Brightness.light
-                          ? const Color(0xFF0B1929)
-                          : const Color(0xFFFFFFFF)))),
+                      color: Sheet.p.ink))),
         ]),
       );
 }
