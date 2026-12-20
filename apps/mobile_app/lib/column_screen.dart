@@ -151,14 +151,14 @@ class _ColumnScreenState extends State<ColumnScreen> {
       const SizedBox(height: 4),
       SheetValue(label: 'Axial capacity  P cap', value: g.pCapKN.toStringAsFixed(1), unit: 'kN'),
       SheetValue(
-        label: 'Axial utilisation',
+        label: 'Axial utilisation  Pd / P cap',
         value: g.axialUtil.toStringAsFixed(3),
         state: g.axialUtil > 1.0 ? 'OVER 1.0' : 'UNDER 1.0',
         stateColor: g.axialUtil > 1.0 ? MColors.fail : MColors.review,
         valueColor: g.axialUtil > 1.0 ? MColors.fail : null,
       ),
       SheetValue(
-        label: 'Bending utilisation',
+        label: 'Bending utilisation  max of the two axes',
         value: g.bendingUtil.toStringAsFixed(3),
         state: g.bendingUtil > 1.0 ? 'OVER 1.0' : 'UNDER 1.0',
         stateColor: g.bendingUtil > 1.0 ? MColors.fail : MColors.review,
@@ -167,6 +167,12 @@ class _ColumnScreenState extends State<ColumnScreen> {
       SheetValue(label: 'Steel provided  As', value: g.asProvidedMm2.toStringAsFixed(0), unit: 'mm²'),
       SheetValue(label: 'Steel minimum  As,min', value: g.asMinMm2.toStringAsFixed(0), unit: 'mm²'),
       SheetValue(label: 'Steel ratio', value: g.steelPct.toStringAsFixed(2), unit: '%'),
+      const Text(
+          'Axial is the magnified load Pd over the axial capacity, which is the ratio his sheet prints; '
+          'Pd carries the slenderness amplification, so Pu over the capacity would read lower and wrong. '
+          'Bending is the larger of Mx over Mcap x and My over Mcap y, not a biaxial interaction surface, '
+          'and it is not presented as one.',
+          style: TextStyle(fontFamily: 'Manrope', fontSize: 9.5, height: 1.4, color: Color(0xFF5F7590))),
       const SizedBox(height: 10),
       SheetValue(label: 'Stirrup spacing, middle', value: g.stirrupMidMm.toStringAsFixed(0), unit: 'mm'),
       SheetValue(label: 'Stirrup spacing, ends', value: g.stirrupEndMm.toStringAsFixed(0), unit: 'mm'),
