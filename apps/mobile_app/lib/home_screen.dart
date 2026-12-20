@@ -95,8 +95,33 @@ class HomeScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: cNav,
-        title: const Text('RC Design Suite',
-            style: TextStyle(fontSize: 17, color: cGold)),
+        // The app is MANSHA. The product line stays under it, because this is
+        // the same product as the workbook, not a new one.
+        title: const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('منشأ',
+                style: TextStyle(fontSize: 20, color: cGold, height: 1.1)),
+            Text('RC Design Suite',
+                style: TextStyle(fontSize: 11, color: kCoverFace, height: 1.1)),
+          ],
+        ),
+      ),
+      // The workbook's own credit line, word for word, muted so it reads as a
+      // credit and not as a control. It sits outside the scroll view so it is
+      // on screen without scrolling.
+      bottomNavigationBar: Container(
+        color: cNav,
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+        child: const SafeArea(
+          top: false,
+          child: Text(
+            '© م. عبدالرحمن ممدوح خلف — كود: 52022085',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 11, color: kCoverFace, height: 1.4),
+          ),
+        ),
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),

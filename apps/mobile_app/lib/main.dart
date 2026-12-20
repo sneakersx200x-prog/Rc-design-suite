@@ -11,7 +11,7 @@ class RcDesignSuiteApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'RC Design Suite',
+      title: 'منشأ',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
