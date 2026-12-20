@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app_state.dart';
 import '../beams_screen.dart';
 import '../new_project_screen.dart';
+import '../ownership.dart';
 import '../project_store.dart';
 import '../inputs_screen.dart';
 import '../eval/workbook_source.dart';
@@ -161,6 +162,8 @@ class _HomePremiumState extends State<HomePremium> {
                 const Expanded(child: SizedBox()),
               ]),
 
+              const SizedBox(height: 22),
+              const OwnershipNotice(compact: true),
               const SizedBox(height: 26),
               Row(children: const [
                 Text('MODULES',

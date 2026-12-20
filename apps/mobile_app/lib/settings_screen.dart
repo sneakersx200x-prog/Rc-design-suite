@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app_state.dart';
 import 'design/home_premium.dart';
 import 'ownership.dart';
-import 'design/tokens.dart';
+import 'design/system/tokens.dart';
 
 // Settings. Nothing here is needed to design: the workbook is a comparison,
 // not a dependency, and it is offered here rather than on the home screen so
@@ -13,27 +13,36 @@ class SettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = Palette.of(Theme.of(context).brightness);
+    final ar = AppState.instance.language == 'ar';
+    String t(String en, String arText) => ar ? arText : en;
     return Scaffold(
-      backgroundColor: MColors.navy950,
+      backgroundColor: p.background,
       appBar: AppBar(
-        backgroundColor: MColors.navy950,
+        backgroundColor: p.surface,
+        foregroundColor: p.textPrimary,
         elevation: 0,
-        title: const Text('Settings',
-            style: TextStyle(fontFamily: 'Manrope', fontSize: 16, fontWeight: FontWeight.w700)),
+        title: Text(t('Settings', 'الإعدادات'),
+            style: const TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: ['NotoSansArabic'],
+                fontSize: 16,
+                fontWeight: FontWeight.w700)),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(18, 8, 18, 32),
         children: [
-          const Text('LANGUAGE AND THEME',
+          Text(t('LANGUAGE AND THEME', 'اللغة والمظهر'),
               style: TextStyle(
                   fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
                   fontSize: 10,
                   letterSpacing: 2.0,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF8CA0B8))),
+                  color: p.textSecondary)),
           const SizedBox(height: 8),
           _ChoiceRow<String>(
-            label: 'Language',
+            label: t('Language', 'اللغة'),
             value: AppState.instance.language,
             options: const ['en', 'ar'],
             text: (v) => v == 'ar' ? 'العربية' : 'English',
@@ -44,40 +53,46 @@ class SettingsScreen extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           _ChoiceRow<String>(
-            label: 'Theme',
+            label: t('Theme', 'المظهر'),
             value: AppState.instance.themeMode,
             options: const ['dark', 'light', 'system'],
-            text: (v) => switch (v) { 'light' => 'Light', 'system' => 'System', _ => 'Dark' },
+            text: (v) => switch (v) {
+              'light' => t('Light', 'فاتح'),
+              'system' => t('System', 'حسب النظام'),
+              _ => t('Dark', 'غامق'),
+            },
             onChanged: (v) {
               AppState.instance.setThemeMode(v);
               AppState.instance.flush();
             },
           ),
           const SizedBox(height: 24),
-          const Text('COMPARE AGAINST A WORKBOOK',
+          Text(t('COMPARE AGAINST A WORKBOOK', 'المقارنة مع ملف إكسل'),
               style: TextStyle(
                   fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
                   fontSize: 10,
                   letterSpacing: 2.0,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF8CA0B8))),
+                  color: p.textSecondary)),
           const SizedBox(height: 6),
-          const Text(
+          Text(
             'The app designs on its own and needs no file. Opening a workbook here is optional and is for '
             'checking only: his sheet\'s stored values are shown beside the app\'s numbers so a difference can '
             'be seen. Nothing on any design screen reads from it.',
-            style: TextStyle(fontFamily: 'Manrope', fontSize: 11.5, height: 1.45, color: Color(0xFF9FB2C7)),
+            style: TextStyle(fontFamily: 'Manrope', fontSize: 11.5, height: 1.45, color: p.textSecondary),
           ),
           const SizedBox(height: 14),
           const WorkbookCard(),
           const SizedBox(height: 26),
-          const Text('ABOUT',
+          Text(t('ABOUT', 'عن التطبيق'),
               style: TextStyle(
                   fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
                   fontSize: 10,
                   letterSpacing: 2.0,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF8CA0B8))),
+                  color: p.textSecondary)),
           const SizedBox(height: 8),
           GestureDetector(
             onTap: () => Navigator.of(context)
@@ -85,15 +100,18 @@ class SettingsScreen extends StatelessWidget {
             behavior: HitTestBehavior.opaque,
             child: Row(children: [
               Expanded(
-                child: Text('Ownership and authorship',
+                child: Text(t('Ownership and authorship', 'حقوق الملكية والتطوير'),
                     style: TextStyle(
-                        fontFamily: 'Manrope', fontSize: 12.5, color: Color(0xFFE8EFF8))),
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: const ['NotoSansArabic'],
+                        fontSize: 12.5,
+                        color: p.textPrimary)),
               ),
-              Icon(Icons.chevron_right, size: 18, color: Color(0xFF8CA0B8)),
+              Icon(Icons.chevron_right, size: 18, color: p.textSecondary),
             ]),
           ),
           const SizedBox(height: 14),
-          const OwnershipNotice(compact: true),
+          const OwnershipNotice(compact: true, onDark: false),
         ],
       ),
     );
@@ -124,7 +142,11 @@ class _ChoiceRow<T> extends StatelessWidget {
     return Row(children: [
       Expanded(
         child: Text(label,
-            style: const TextStyle(fontFamily: 'Manrope', fontSize: 12.5, color: Color(0xFFE8EFF8))),
+            style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 12.5,
+                color: Palette.of(Theme.of(context).brightness).textPrimary)),
       ),
       GestureDetector(
         onTap: () {
@@ -135,16 +157,16 @@ class _ChoiceRow<T> extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(9),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
-            color: MColors.navy900,
+            border: Border.all(color: Palette.of(Theme.of(context).brightness).border),
+            color: Palette.of(Theme.of(context).brightness).surfaceAlt,
           ),
           child: Text(text(value),
-              style: const TextStyle(
+              style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontFamilyFallback: const ['NotoSansArabic'],
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
-                  color: Colors.white)),
+                  color: Palette.of(Theme.of(context).brightness).textPrimary)),
         ),
       ),
     ]);

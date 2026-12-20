@@ -12,8 +12,8 @@ class Ownership {
   const Ownership._();
 
   static const String copyrightAr =
-      '© 2026 عبدالرحمن ممدوح - جميع الحقوق محفوظة';
-  static const String productLine = 'Monsha - RC Design Suite';
+      '© 2026 عبدالرحمن ممدوح — جميع الحقوق محفوظة';
+  static const String productLine = 'Monsha — RC Design Suite';
   static const String developedByAr = 'تطوير وتنفيذ: عبدالرحمن ممدوح، المطور الوحيد';
   static const String developedByEn = 'All rights reserved. Developed solely by Abdelrahman Mamdouh.';
 
@@ -102,7 +102,11 @@ class AboutScreen extends StatelessWidget {
         foregroundColor: p.textPrimary,
         elevation: 0,
         title: const Text('About',
-            style: TextStyle(fontFamily: 'Manrope', fontSize: 16, fontWeight: FontWeight.w700)),
+            style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: ['NotoSansArabic'],
+                fontSize: 16,
+                fontWeight: FontWeight.w700)),
       ),
       body: ListView(
         padding: const EdgeInsets.all(Space.lg),
