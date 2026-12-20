@@ -21,6 +21,7 @@ import 'package:monsha/design/splash_premium.dart';
 import 'package:monsha/beam_screen.dart';
 import 'package:monsha/column_screen.dart';
 import 'package:monsha/footing_screen.dart';
+import 'package:monsha/pile_cap_screen.dart';
 import 'package:monsha/slab_screen.dart';
 import 'package:monsha/design/splash_vector.dart';
 import 'package:monsha/main.dart';
@@ -275,6 +276,22 @@ void main() {
       }
       await expectLater(find.byType(FootingScreen),
           matchesGoldenFile('goldens/footing_tab_${t.toLowerCase()}.png'));
+    });
+  }
+
+  for (final t in ['CHECKS', 'CAP', 'REINFORCEMENT']) {
+    testWidgets('pile cap tab $t', (tester) async {
+      tester.view.physicalSize = const Size(1080, 2600);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(const MaterialApp(home: PileCapScreen()));
+      await tester.pumpAndSettle();
+      if (t != 'CHECKS') {
+        await tester.tap(find.text(t));
+        await tester.pumpAndSettle();
+      }
+      await expectLater(find.byType(PileCapScreen),
+          matchesGoldenFile('goldens/pilecap_tab_${t.toLowerCase()}.png'));
     });
   }
 
