@@ -20,7 +20,12 @@ class SheetScaffold extends StatelessWidget {
     required this.onTab,
     required this.children,
     this.actions,
+    this.notice = true,
   });
+
+  /// The standing warning belongs on a screen that shows an engineering
+  /// result. A file manager shows none, so it leaves the strip off.
+  final bool notice;
 
   final String title, subtitle, stateWord;
   final Color stateColor;
@@ -51,7 +56,7 @@ class SheetScaffold extends StatelessWidget {
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
-                  children: [...children, const SizedBox(height: 18), const NoticeStrip()],
+                  children: [...children, if (notice) ...[const SizedBox(height: 18), const NoticeStrip()]],
                 ),
               ),
             ]),

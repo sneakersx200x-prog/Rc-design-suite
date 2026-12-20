@@ -135,6 +135,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       subtitle: 'the inputs you keep, by name',
       stateWord: 'LOCAL',
       stateColor: MColors.blue500,
+      notice: false,
       tabs: const ['PROJECTS', 'WHAT IS SAVED'],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),

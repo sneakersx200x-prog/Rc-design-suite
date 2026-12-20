@@ -170,8 +170,19 @@ class _PileCapScreenState extends State<PileCapScreen> {
       const SizedBox(height: 6),
       SheetValue(label: 'Moment  Mx', value: r.mX.toStringAsFixed(0), unit: 'kN·m'),
       SheetValue(label: 'Moment  My', value: r.mY.toStringAsFixed(0), unit: 'kN·m'),
-      SheetValue(label: 'Steel required, flexure', value: r.asFlexure.toStringAsFixed(0), unit: 'mm²/m'),
-      SheetValue(label: 'Steel required, crack control', value: r.asCrack.toStringAsFixed(0), unit: 'mm²/m'),
+      // The engine sizes the steel for the whole cap, then checks the minimum
+      // and the provided steel per metre. Both are shown with their own unit and
+      // the total is also given per metre, so the comparison is like for like.
+      SheetValue(
+          label: 'Steel required, flexure',
+          value: r.asFlexure.toStringAsFixed(0),
+          unit: 'mm² total',
+          note: '${(r.asFlexure / (input.l / 1000)).toStringAsFixed(0)} mm²/m over the ${_fmt(input.l)} mm width'),
+      SheetValue(
+          label: 'Steel required, crack control',
+          value: r.asCrack.toStringAsFixed(0),
+          unit: 'mm² total',
+          note: '${(r.asCrack / (input.l / 1000)).toStringAsFixed(0)} mm²/m over the ${_fmt(input.l)} mm width'),
       SheetValue(label: 'Steel minimum', value: r.asMin.toStringAsFixed(0), unit: 'mm²/m'),
       SheetValue(label: 'Steel provided', value: r.asProvidedPerM.toStringAsFixed(0), unit: 'mm²/m'),
       SheetValue(label: 'Bars', value: '${r.barCount} phi ${_fmt(input.barDia)}'),
