@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'building_model.dart';
+import 'design/model_3d.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'loads_engine.dart';
@@ -71,10 +72,23 @@ class _PlanScreenState extends State<PlanScreen> {
       subtitle: 'GRID / COLUMNS / TRIBUTARY',
       stateWord: '${cols.length} COLUMNS',
       stateColor: MColors.blue500,
-      tabs: const ['PLAN', 'ELEMENTS'],
+      tabs: const ['PLAN', 'ELEMENTS', '3D'],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
-      children: _tab == 0 ? _plan(m, cols) : _elements(m),
+      children: _tab == 0
+          ? _plan(m, cols)
+          : _tab == 1
+              ? _elements(m)
+              : [
+                  SizedBox(
+                    height: 420,
+                    child: Model3D(model: m),
+                  ),
+                  const SizedBox(height: 14),
+                  Text('Every line is a column, a beam or a floor plate the model already holds, placed by its own '
+                      'coordinates and its own level. Turning it changes nothing in the model; it is the same data seen from another side.',
+                      style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope', height: 1.5)),
+                ],
     );
   }
 
@@ -101,8 +115,11 @@ class _PlanScreenState extends State<PlanScreen> {
         _ElementRow(
           id: b.id,
           title: '${b.axis} · span ${b.spanM.toStringAsFixed(1)} m',
+          // wL²/8 is a simple-span estimate and nothing more. A continuous beam
+          // is governed by its support moment, so this number is labelled for
+          // what it is and is never used as a design value.
           detail: 'tributary ${b.tributaryWidthM.toStringAsFixed(2)} m  ·  '
-              'M = ${b.simpleMomentKNm.toStringAsFixed(1)} kN·m at wL²/8',
+              'wL²/8 = ${b.simpleMomentKNm.toStringAsFixed(1)} kN·m, a simple-span estimate only',
           value: b.lineLoadKNm.toStringAsFixed(2),
           unit: 'kN/m',
         ),

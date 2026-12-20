@@ -116,6 +116,19 @@ void main() {
         matchesGoldenFile('goldens/plan_elements.png'));
   });
 
+  testWidgets('the building in 3D, from the model', (tester) async {
+    tester.view.physicalSize = const Size(1080, 3400);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const MaterialApp(home: PlanScreen()));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    await tester.tap(find.text('3D'));
+    await tester.pumpAndSettle();
+    await expectLater(find.byType(PlanScreen),
+        matchesGoldenFile('goldens/plan_3d.png'));
+  });
+
   testWidgets('beam results read from build357, the file he actually holds', (tester) async {
     tester.view.physicalSize = const Size(1080, 2600);
     tester.view.devicePixelRatio = 3.0;
