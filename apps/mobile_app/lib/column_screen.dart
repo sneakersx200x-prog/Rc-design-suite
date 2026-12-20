@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'building_model.dart';
 import 'column_engine.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/sheet_stored_values.dart';
@@ -20,7 +21,12 @@ class ColumnScreen extends StatefulWidget {
 }
 
 class _ColumnScreenState extends State<ColumnScreen> {
-  final ColumnsDesign design = workbookDesign();
+  /// The app's own design, from its own model: the axial load from each
+  /// column's tributary area and the moments from the hogging the continuous
+  /// beam solve gives the two lines that frame into it. His sheet's reactions
+  /// and joint moments come from his frame analysis, which the app does not
+  /// have, so they are shown beside these rather than underneath them.
+  final ColumnsDesign design = modelColumnDesign(BuildingModel());
   late int _selected = _governingRow();
   int _tab = 0;
 

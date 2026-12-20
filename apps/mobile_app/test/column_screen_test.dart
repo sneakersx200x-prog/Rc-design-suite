@@ -8,6 +8,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:monsha/building_model.dart';
 import 'package:monsha/column_engine.dart';
 import 'package:monsha/column_screen.dart';
 import 'package:monsha/design/sheet_scaffold.dart';
@@ -38,7 +39,7 @@ void main() {
 
   testWidgets('opens on the governing column and follows a tap',
       (tester) async {
-    final design = workbookDesign();
+    final design = modelColumnDesign(BuildingModel());
     var worst = design.groups.first;
     var worstU = 0.0;
     for (final g in design.groups) {
@@ -74,7 +75,7 @@ void main() {
   });
 
   testWidgets('the detail card names the selected column', (tester) async {
-    final design = workbookDesign();
+    final design = modelColumnDesign(BuildingModel());
     final target = design.groups[3];
 
     tester.view.physicalSize = const Size(1080, 5400);

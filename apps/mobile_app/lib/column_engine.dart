@@ -9,6 +9,9 @@
 
 import 'dart:math' as math;
 
+import 'beam_loads.dart';
+import 'building_model.dart';
+
 enum ColumnType {
   none(0, '-'),
   interior(1, 'داخلي | interior'),
@@ -710,3 +713,58 @@ ColumnsDesign workbookDesign([ColumnsConfig config = const ColumnsConfig()]) =>
           mxKNm: 62.508229167, myKNm: 100.328672917,
           sourceCells: 'Calc!E151+Calc!D551'),
     ]);
+
+/// The columns the app designs on its own, from its own model.
+///
+/// His sheet takes each column's reaction and joint moments from the Calc
+/// sheet, which is his frame analysis. The app has no frame analysis, so it
+/// takes the two numbers it does own:
+///   the axial load, from the column's own tributary area in the model,
+///   the moments, from the hogging the app's continuous-beam solve gives the
+///   two lines that frame into that column.
+/// Both are the app's own arithmetic on its own grid, and the screen says so
+/// on every row. They are not his frame's numbers and the screen does not
+/// present them as his.
+ColumnsDesign modelColumnDesign(BuildingModel model,
+    [ColumnsConfig config = const ColumnsConfig()]) {
+  final lines = model.beamLines;
+  final xLines = lines.where((l) => l.name.startsWith('X')).toList();
+  final yLines = lines.where((l) => l.name.startsWith('Y')).toList();
+  // The hogging at each support of each line, in kN.m, once per line.
+  final xHog = <int, List<double>>{};
+  final yHog = <int, List<double>>{};
+  for (final l in xLines) {
+    xHog[int.parse(l.name.substring(1)) - 1] = designBeamLineWithLoads(model, l)
+        .result
+        .supportMoments
+        .map((m) => m.abs())
+        .toList();
+  }
+  for (final l in yLines) {
+    yHog[int.parse(l.name.substring(1)) - 1] = designBeamLineWithLoads(model, l)
+        .result
+        .supportMoments
+        .map((m) => m.abs())
+        .toList();
+  }
+
+  final locations = <ColumnLocation>[];
+  for (var k = 0; k < model.columns.length; k++) {
+    final c = model.columns[k];
+    final type = c.isCorner ? 3 : (c.isEdge ? 2 : 1);
+    final xs = xHog[c.j];
+    final ys = yHog[c.i];
+    final mx = xs != null && c.i < xs.length ? xs[c.i] : 0.0;
+    final my = ys != null && c.j < ys.length ? ys[c.j] : 0.0;
+    locations.add(ColumnLocation(
+      id: k + 1,
+      type: ColumnType.of(type),
+      reactionKN: model.loadPerFloorOn(c),
+      mxKNm: mx,
+      myKNm: my,
+      sourceCells: 'model: ${c.id} tributary ${c.tributaryM2.toStringAsFixed(2)} m2, '
+          'hogging of the lines framing in',
+    ));
+  }
+  return ColumnsDesign(config, locations);
+}
