@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'building_model.dart';
 import 'column_engine.dart';
 import 'column_reference.dart';
+import 'cover_inputs.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/sheet_stored_values.dart';
 import 'design/slab_drawings.dart';
@@ -220,6 +221,8 @@ class _ColumnScreenState extends State<ColumnScreen> {
       SheetValue(label: 'Steel provided  As', value: g.asProvidedMm2.toStringAsFixed(0), unit: 'mm²'),
       SheetValue(label: 'Steel minimum  As,min', value: g.asMinMm2.toStringAsFixed(0), unit: 'mm²'),
       SheetValue(label: 'Steel ratio', value: g.steelPct.toStringAsFixed(2), unit: '%'),
+      const SizedBox(height: 10),
+      _fireBlock(g),
       if (g.sizeOscillated)
         const Padding(
           padding: EdgeInsets.only(top: 2, bottom: 2),
@@ -273,6 +276,36 @@ class _ColumnScreenState extends State<ColumnScreen> {
       SheetValue(label: 'Stirrup steel', value: g.stirrupSteelKg.toStringAsFixed(1), unit: 'kg'),
       SheetValue(label: 'Concrete', value: g.concreteM3.toStringAsFixed(3), unit: 'm³'),
     ];
+  }
+
+  /// The fire check, from the same cover model the inputs screen edits: his
+  /// column cover, the two-hour requirement, and the least dimension the
+  /// aggregate asks for.
+  Widget _fireBlock(ColumnGroupResult g) {
+    final covers = const CoverInputs().withGeometry(columnLeastDimensionMm: g.minDimMm);
+    final f = covers.column;
+    final dimOk = covers.columnDimensionOk;
+    final short = f.belowFireMinimum || !dimOk;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text('Fire, 2 h', style: TextStyle(
+          fontFamily: 'Manrope', fontSize: 10, letterSpacing: 1.4, fontWeight: FontWeight.w700,
+          color: short ? MColors.review : const Color(0xFF7E93AA))),
+      const SizedBox(height: 3),
+      Text(covers.verdictLine(f),
+          style: TextStyle(fontFamily: 'Manrope', fontSize: 10.5, height: 1.4,
+              color: short ? MColors.review : const Color(0xFFC7D4E4))),
+      const SizedBox(height: 2),
+      Text(
+          dimOk
+              ? 'Least dimension ${g.minDimMm.toStringAsFixed(0)} mm meets the '
+                  '${covers.columnMinimumLeastDimensionMm.toStringAsFixed(0)} mm the table asks for with '
+                  '${covers.aggregate.label} aggregate'
+              : 'Least dimension ${g.minDimMm.toStringAsFixed(0)} mm is below the '
+                  '${covers.columnMinimumLeastDimensionMm.toStringAsFixed(0)} mm the table asks for with '
+                  '${covers.aggregate.label} aggregate',
+          style: TextStyle(fontFamily: 'Manrope', fontSize: 10.5, height: 1.4,
+              color: dimOk ? const Color(0xFFC7D4E4) : MColors.fail)),
+    ]);
   }
 
   String _n(double v) => v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(0);
