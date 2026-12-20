@@ -8,10 +8,10 @@ import 'package:monsha/eval/xlsx_workbook.dart';
 
 void main() {
   test('string cells around C25', () async {
-    const sheet = 'قاعدة مشتركة Combined Footing';
-    final file = await XlsxWorkbook.load('/downloads/build334-de7afeb5.xlsx');
+    const sheet = 'الكمرات Beams';
+    final file = await XlsxWorkbook.load('/downloads/build357-c521a358.xlsx');
     final cells = file.sheet(sheet);
-    for (final ref in ['C4', 'D4', 'E7', 'C7', 'B6', 'E37']) {
+    for (final ref in ['EG10', 'T10', 'M10', 'AN10']) {
       final v = cells[ref]?.cached;
       print('$ref k=${v?.k} s="${v?.s}" n=${v?.n}');
     }

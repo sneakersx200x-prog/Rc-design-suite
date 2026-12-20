@@ -91,6 +91,22 @@ void main() {
   });
 
 
+  testWidgets('beam results read from build357, the file he actually holds', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2600);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    const path = '/downloads/build357-c521a358.xlsx';
+    final source = await tester.runAsync(() => WorkbookFiles.open(path));
+    expect(source, isNotNull);
+    await tester.pumpWidget(const MaterialApp(home: BeamScreen()));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+    await tester.tap(find.text('RESULTS'));
+    await tester.pumpAndSettle();
+    await expectLater(find.byType(BeamScreen),
+        matchesGoldenFile('goldens/beam_build357_results.png'));
+  });
+
   testWidgets('beam results read from his workbook file', (tester) async {
     tester.view.physicalSize = const Size(1080, 2600);
     tester.view.devicePixelRatio = 3.0;
