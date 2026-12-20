@@ -4,3 +4,5 @@ build/
 *.iml
 .idea/
 tools/graph/*.graph.json.gz
+tools/graph/*.graph.tsv.gz
+apps/mobile_app/assets/graph/*.gz
