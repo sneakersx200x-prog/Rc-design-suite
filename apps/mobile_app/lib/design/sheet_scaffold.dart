@@ -305,9 +305,9 @@ class SheetValue extends StatelessWidget {
     // figures so digits line up down the column, the unit sits quieter than the
     // value, and the cell it came from stays under it.
     return Padding(
-      padding: const EdgeInsets.only(bottom: 2),
+      padding: const EdgeInsets.only(bottom: 1),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 13),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
             Expanded(
@@ -337,19 +337,14 @@ class SheetValue extends StatelessWidget {
             const SizedBox(height: 4),
             Row(children: [
               if (state != null) ...[
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(4),
-                    border: Border.all(color: (stateColor ?? tone).withValues(alpha: 0.5)),
-                  ),
-                  child: Text(state!,
-                      style: MTypeSheet.meta.copyWith(
-                          fontFamily: 'Manrope',
-                          letterSpacing: 1.0,
-                          fontWeight: FontWeight.w700,
-                          color: stateColor ?? tone)),
-                ),
+                // The state word is a note on the value, not a badge: no box,
+                // no border, just the word in the colour that carries meaning.
+                Text(state!,
+                    style: MTypeSheet.meta.copyWith(
+                        fontFamily: 'Manrope',
+                        letterSpacing: 1.0,
+                        fontWeight: FontWeight.w700,
+                        color: (stateColor ?? tone).withValues(alpha: 0.95))),
                 const SizedBox(width: 8),
               ],
               Expanded(

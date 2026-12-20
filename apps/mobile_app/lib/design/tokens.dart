@@ -92,19 +92,19 @@ class MTypeSheet {
 
   /// Level 2: a section inside the screen.
   static const section = TextStyle(
-      fontSize: 9.5,
+      fontSize: 10.5,
       fontWeight: FontWeight.w700,
-      color: Color(0xFF8CA0B8),
+      color: Color(0xFFA9BCCF),
       height: 1.2,
-      letterSpacing: 1.8);
+      letterSpacing: 2.0);
 
   /// Level 3: an item's own name.
   static const item = TextStyle(
-      fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFFE4EDF6), height: 1.25);
+      fontSize: 12, fontWeight: FontWeight.w500, color: Color(0xFFC7D4E4), height: 1.25);
 
   /// Level 4: a value. Tabular figures, so digits line up down a column.
   static const value = TextStyle(
-      fontSize: 16,
+      fontSize: 17,
       fontWeight: FontWeight.w700,
       color: Colors.white,
       height: 1.2,

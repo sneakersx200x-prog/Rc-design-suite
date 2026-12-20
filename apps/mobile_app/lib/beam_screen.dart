@@ -478,13 +478,7 @@ class _Sheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(children: [
-      Text(text,
-          style: TextStyle(
-              fontFamily: 'Manrope',
-              fontSize: 9.5,
-              letterSpacing: 1.8,
-              fontWeight: FontWeight.w700,
-              color: tone ?? const Color(0xFF8CA0B8))),
+      Text(text, style: MTypeSheet.section.copyWith(fontFamily: 'Manrope', color: tone)),
       const SizedBox(width: 10),
       Expanded(child: Container(height: 1, color: Colors.white.withValues(alpha: 0.10))),
       if (trailing != null) ...[
@@ -583,39 +577,37 @@ class _Value extends StatelessWidget {
         : (value! == value!.roundToDouble()
         ? value!.toStringAsFixed(0)
         : value!.toStringAsFixed(2));
+    // Same row as every other sheet screen: name, then the value in tabular
+    // figures, then a quieter unit, with the cell it came from under the name.
     return Padding(
       padding: const EdgeInsets.only(bottom: 1),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
-        decoration: BoxDecoration(
-          border: Border(bottom: BorderSide(color: Colors.white.withValues(alpha: 0.06))),
-        ),
-        child: Row(children: [
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 13),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(label,
-                  style: TextStyle(
+                  style: MTypeSheet.item.copyWith(
                       fontFamily: 'Manrope',
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w600,
-                      color: value == null ? const Color(0xFF7E93AA) : const Color(0xFFE4EDF6))),
-              const SizedBox(height: 2),
-              Text(cell,
-                  style: const TextStyle(
-                      fontFamily: 'Manrope', fontSize: 8.5, letterSpacing: 1.0, color: Color(0xFF5F7590))),
+                      color: value == null ? const Color(0xFF7E93AA) : const Color(0xFFC7D4E4))),
+              const SizedBox(height: 3),
+              Text(cell, style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope', letterSpacing: 1.0)),
             ]),
           ),
+          const SizedBox(width: 12),
           Text(text,
-              style: TextStyle(
+              style: MTypeSheet.value.copyWith(
                   fontFamily: 'Manrope',
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
                   color: value == null ? const Color(0xFF7E93AA) : Colors.white)),
-          const SizedBox(width: 6),
           SizedBox(
-            width: 42,
-            child: Text(unit,
-                style: const TextStyle(fontFamily: 'Manrope', fontSize: 9.5, color: Color(0xFF7E93AA))),
+            width: 44,
+            child: Padding(
+              padding: const EdgeInsets.only(left: 6),
+              child: Text(unit,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: MTypeSheet.unit.copyWith(fontFamily: 'Manrope')),
+            ),
           ),
         ]),
       ),
