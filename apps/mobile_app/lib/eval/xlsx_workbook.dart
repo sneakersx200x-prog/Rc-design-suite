@@ -82,7 +82,7 @@ class XlsxWorkbook {
     final sst = <String>[];
     final sstBytes = part('xl/sharedStrings.xml');
     if (sstBytes != null) {
-      final sstText = utf8.decode(sstBytes, allowMalformed: true);
+      final sstText = _stripPrefixes(utf8.decode(sstBytes, allowMalformed: true));
       for (final m in RegExp(r'<si>([\s\S]*?)</si>').allMatches(sstText)) {
         final body = m.group(1)!;
         final buf = StringBuffer();
@@ -98,11 +98,19 @@ class XlsxWorkbook {
       if (only != null && !only.contains(entry.key)) continue;
       final partBytes = part(entry.value);
       if (partBytes == null) continue;
-      sheets[entry.key] = _cells(utf8.decode(partBytes, allowMalformed: true), sst);
+      sheets[entry.key] = _cells(_stripPrefixes(utf8.decode(partBytes, allowMalformed: true)), sst);
     }
 
     return Workbook(sheets, names, storedOnly: true);
   }
+
+  /// Some writers put a namespace prefix on every element (`<ns0:si>`), and a
+  /// reader that looks for `<si>` then finds nothing and every text cell in the
+  /// file reads as empty. The prefix is dropped here, before anything else
+  /// looks at the text. Attribute names such as `r:id` are left alone: only a
+  /// tag that opens a name is rewritten.
+  static String _stripPrefixes(String xml) =>
+      xml.replaceAllMapped(RegExp(r'<(/?)([A-Za-z_][\w.-]*):'), (m) => '<${m.group(1) ?? ''}');
 
   static Map<String, Cell> _cells(String xml, List<String> sst) {
     final out = <String, Cell>{};
