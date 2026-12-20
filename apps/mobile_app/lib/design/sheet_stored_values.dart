@@ -121,7 +121,7 @@ class _SheetStoredValuesState extends State<SheetStoredValues> {
         // such row, nothing is shown rather than a guessed row.
         row = 0;
         for (final e in sheetCells.entries) {
-          final m = RegExp('^${nameCol}(\\d+)\$').firstMatch(e.key);
+          final m = RegExp('^$nameCol(\\d+)\$').firstMatch(e.key);
           if (m == null) continue;
           if ((e.value.cached.s ?? '') == widget.name) {
             row = int.parse(m.group(1)!);

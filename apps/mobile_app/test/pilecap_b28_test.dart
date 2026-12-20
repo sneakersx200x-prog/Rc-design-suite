@@ -1,5 +1,6 @@
 @Tags(['diagnostic'])
 library;
+// ignore_for_file: avoid_print
 
 // One cell, taken apart: Pile Cap B28, which his file stores as 780 and the
 // app's evaluator reads as 0. Each part of its formula is evaluated on its own

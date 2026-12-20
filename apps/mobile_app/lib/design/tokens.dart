@@ -79,6 +79,55 @@ class MType {
       fontFeatures: [FontFeature.tabularFigures()]);
 }
 
+/// The type scale for the navy sheet screens: exactly four levels, plus the
+/// cell reference that sits under a value. Nothing on a sheet screen sets its
+/// own size or weight; it takes one of these, so a section header looks the same
+/// on the beam screen and on the pile cap screen.
+class MTypeSheet {
+  const MTypeSheet._();
+
+  /// Level 1: the screen's name.
+  static const screen = TextStyle(
+      fontSize: 19, fontWeight: FontWeight.w700, color: Colors.white, height: 1.15, letterSpacing: -0.2);
+
+  /// Level 2: a section inside the screen.
+  static const section = TextStyle(
+      fontSize: 9.5,
+      fontWeight: FontWeight.w700,
+      color: Color(0xFF8CA0B8),
+      height: 1.2,
+      letterSpacing: 1.8);
+
+  /// Level 3: an item's own name.
+  static const item = TextStyle(
+      fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFFE4EDF6), height: 1.25);
+
+  /// Level 4: a value. Tabular figures, so digits line up down a column.
+  static const value = TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w700,
+      color: Colors.white,
+      height: 1.2,
+      fontFeatures: [FontFeature.tabularFigures()]);
+
+  /// The quieter things beside a value: its unit, its cell, a state word.
+  static const unit = TextStyle(
+      fontSize: 9.5, fontWeight: FontWeight.w500, color: Color(0xFF7E93AA), height: 1.2);
+  static const meta = TextStyle(
+      fontSize: 8.5,
+      fontWeight: FontWeight.w500,
+      color: Color(0xFF5F7590),
+      height: 1.2,
+      letterSpacing: 0.7,
+      fontFeatures: [FontFeature.tabularFigures()]);
+  static const eyebrow = TextStyle(
+      fontSize: 8.5,
+      fontWeight: FontWeight.w600,
+      color: Color(0xFF7E93AA),
+      height: 1.2,
+      letterSpacing: 1.4);
+}
+
 /// The shell's own text styles, for the navy screens.
 class MTypeOnNavy {
   const MTypeOnNavy._();

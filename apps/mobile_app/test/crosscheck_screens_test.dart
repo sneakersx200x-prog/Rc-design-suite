@@ -1,5 +1,6 @@
 @Tags(['diagnostic'])
 library;
+// ignore_for_file: avoid_print
 
 // The disagreement count across the five screens, against his file: what the
 // file stored for each cell a screen shows, and what the same cell's own

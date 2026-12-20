@@ -1,5 +1,6 @@
 @Tags(['diagnostic'])
 library;
+// ignore_for_file: avoid_print
 
 // The cross-check the parent asked for: what the app's own arithmetic computes,
 // against what the workbook stored for the same cell. A disagreement is printed

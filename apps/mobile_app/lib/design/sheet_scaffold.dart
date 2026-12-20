@@ -97,18 +97,12 @@ class SheetTopBar extends StatelessWidget {
             Text(title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                    fontFamily: 'Manrope', fontSize: 17, fontWeight: FontWeight.w700, color: Colors.white)),
-            const SizedBox(height: 2),
+                style: MTypeSheet.screen.copyWith(fontFamily: 'Manrope')),
+            const SizedBox(height: 3),
             Text(subtitle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                    fontFamily: 'Manrope',
-                    fontSize: 8.5,
-                    letterSpacing: 1.4,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF7E93AA))),
+                style: MTypeSheet.eyebrow.copyWith(fontFamily: 'Manrope')),
           ]),
         ),
         ...?actions,
@@ -169,16 +163,18 @@ class SheetTabs extends StatelessWidget {
                         color: index == i ? MColors.blue500 : Colors.transparent, width: 2),
                   ),
                 ),
-                child: Text(tabs[i],
-                    textAlign: TextAlign.center,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontSize: 9.5,
-                        letterSpacing: 1.2,
-                        fontWeight: FontWeight.w700,
-                        color: index == i ? Colors.white : const Color(0xFF7E93AA))),
+                child: AnimatedDefaultTextStyle(
+                  duration: const Duration(milliseconds: 160),
+                  curve: Curves.easeOut,
+                  style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontSize: 10,
+                      letterSpacing: 1.4,
+                      fontWeight: FontWeight.w700,
+                      color: index == i ? Colors.white : const Color(0xFF7E93AA)),
+                  child: Text(tabs[i],
+                      textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis),
+                ),
               ),
             ),
           ),
@@ -195,25 +191,21 @@ class SectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // A section whose numbers the app worked out says so in the accent colour;
+    // one that shows his file's values stays grey. The colour is doing a job:
+    // it tells a reader whose number they are looking at before they read it.
+    final ours = trailing != null && trailing!.toUpperCase().contains('OWN ENGINE');
     return Row(children: [
-      Text(text,
-          style: const TextStyle(
-              fontFamily: 'Manrope',
-              fontSize: 9.5,
-              letterSpacing: 1.8,
-              fontWeight: FontWeight.w700,
-              color: Color(0xFF8CA0B8))),
+      Text(text, style: MTypeSheet.section.copyWith(fontFamily: 'Manrope')),
       const SizedBox(width: 10),
       Expanded(child: Container(height: 1, color: Colors.white.withValues(alpha: 0.10))),
       if (trailing != null) ...[
         const SizedBox(width: 10),
         Text(trailing!,
-            style: const TextStyle(
+            style: MTypeSheet.meta.copyWith(
                 fontFamily: 'Manrope',
-                fontSize: 8.5,
                 letterSpacing: 1.1,
-                fontWeight: FontWeight.w600,
-                color: Color(0xFF5F7590))),
+                color: ours ? MColors.blue500 : const Color(0xFF5F7590))),
       ],
     ]);
   }
@@ -307,64 +299,63 @@ class SheetValue extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tone = valueColor ?? stateColor ?? Colors.white;
-    final missing = value.isEmpty || value == '—';
+    final missing = value.isEmpty || value == '\u2014';
+    // A value row is space, not a box: the hairline between rows was doing no
+    // work that the gap does not do better. The number is set in tabular
+    // figures so digits line up down the column, the unit sits quieter than the
+    // value, and the cell it came from stays under it.
     return Padding(
-      padding: const EdgeInsets.only(bottom: 1),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
-        decoration: BoxDecoration(
-          border: Border(bottom: BorderSide(color: Colors.white.withValues(alpha: 0.06))),
-        ),
+      padding: const EdgeInsets.only(bottom: 2),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 10),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
+          Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
             Expanded(
               child: Text(label,
-                  style: TextStyle(
+                  style: MTypeSheet.item.copyWith(
                       fontFamily: 'Manrope',
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w600,
                       color: missing ? const Color(0xFF7E93AA) : const Color(0xFFE4EDF6))),
             ),
+            const SizedBox(width: 12),
             Text(missing ? 'not read' : value,
-                style: TextStyle(
+                textAlign: TextAlign.right,
+                style: MTypeSheet.value.copyWith(
                     fontFamily: 'Manrope',
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
                     color: missing ? const Color(0xFF7E93AA) : tone)),
-            if (unit.isNotEmpty) ...[
-              const SizedBox(width: 6),
-              SizedBox(
-                width: 46,
+            SizedBox(
+              width: 44,
+              child: Padding(
+                padding: const EdgeInsets.only(left: 6),
                 child: Text(unit,
-                    style: const TextStyle(fontFamily: 'Manrope', fontSize: 9.5, color: Color(0xFF7E93AA))),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: MTypeSheet.unit.copyWith(fontFamily: 'Manrope')),
               ),
-            ],
+            ),
           ]),
           if (state != null || source != null || note != null) ...[
-            const SizedBox(height: 3),
+            const SizedBox(height: 4),
             Row(children: [
               if (state != null) ...[
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(4),
                     border: Border.all(color: (stateColor ?? tone).withValues(alpha: 0.5)),
                   ),
                   child: Text(state!,
-                      style: TextStyle(
+                      style: MTypeSheet.meta.copyWith(
                           fontFamily: 'Manrope',
-                          fontSize: 7.5,
                           letterSpacing: 1.0,
                           fontWeight: FontWeight.w700,
                           color: stateColor ?? tone)),
                 ),
-                const SizedBox(width: 7),
+                const SizedBox(width: 8),
               ],
               Expanded(
                 child: Text(
-                  [if (source != null) source!, if (note != null) note!].join('   '),
-                  style: const TextStyle(
-                      fontFamily: 'Manrope', fontSize: 8.5, letterSpacing: 0.6, color: Color(0xFF5F7590)),
+                  [?source, ?note].join('   '),
+                  style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope'),
                 ),
               ),
             ]),
@@ -375,7 +366,6 @@ class SheetValue extends StatelessWidget {
   }
 }
 
-/// A read-only fact the sheet fixes for this run, stated rather than hidden.
 class SheetFixed extends StatelessWidget {
   const SheetFixed({super.key, required this.label, required this.value, this.source});
   final String label, value;

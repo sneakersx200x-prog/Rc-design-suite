@@ -1,5 +1,6 @@
 @Tags(['diagnostic'])
 library;
+// ignore_for_file: avoid_print
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:monsha/eval/value.dart';
