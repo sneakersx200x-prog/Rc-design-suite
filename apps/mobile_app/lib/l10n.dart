@@ -10,6 +10,9 @@ import 'app_state.dart';
 
 const Map<String, String> _ar = {
   // Slabs
+  'Every bay here is 5.0 by 6.0 m, so L/S is 1.20 and all {0} panels are two-way. Each one is designed now: thickness from his own solid-slab expression, moments in both directions, steel in both directions, flexure and shear checked. Two routes are shown because they disagree, and the reason is stated on the panel: the code route of Eq 4-82 and Eq 6-8, and the plate coefficient table the workbook itself designs from, whose coefficients have no identified source in the code.': 'كل بحر هنا 5.0 في 6.0 م، أي L/S = 1.20، وعدد البلاطات {0} كلها باتجاهين. كل بلاطة مصممة الآن: السمك من تعبير الشيت نفسه للبلاطة المصمتة، والعزوم في الاتجاهين، والحديد في الاتجاهين، مع فحص الانحناء والقص. وتُعرض طريقتان لأنهما تختلفان، والسبب مكتوب على البلاطة: طريقة الكود بمعادلتي \u20664-82\u2069 و\u20666-8\u2069، وجدول معاملات اللوحة الذي يصمم به الشيت نفسه ومعاملاته بلا مصدر محدد في الكود.',
+  'load {0} kN/m2, from the Loads screen': 'الحمل {0} kN/m2 من شاشة الأحمال',
+  'A panel is designed as a one-way solid slab when its long span is at least twice its short span, which is his workbook\'s own rule, and as a two-way solid slab below it. Ribbed and flat slabs are still named as that type and left undesigned, with the reason, rather than given a number from an engine that does not cover them yet.': 'تُصمم البلاطة كبلاطة مصمتة باتجاه واحد عندما يكون بحرها الطويل ضعف بحرها القصير على الأقل، وهي قاعدة الشيت نفسه، وباتجاهين لما دون ذلك. أما البلاطات المعصبة والمسطحة فتُسمى بنوعها وتُترك بلا تصميم مع ذكر السبب، بدل إعطائها رقماً من محرك لا يغطيها بعد.',
   'REVIEW: the source of the plate coefficient table is not identified in ECP 203-2025 (the workbook records this at Tables!A251). The code equations give {0} and {1} sagging, the table gives {2} and {3}; the design takes the larger of the two in each direction, so the sagging steel is {4} and {5} mm²/m. The hogging steel comes from the table route alone.': 'مراجعة: مصدر جدول معاملات البلاطة غير محدد في الكود المصري \u2066203-2025\u2069 (والشيت نفسه يسجل ذلك في جداول!A251). معادلات الكود تعطي {0} و{1} عزم موجب، والجدول يعطي {2} و{3}، والتصميم يأخذ الأكبر من الطريقتين في كل اتجاه، فيكون حديد العزم الموجب {4} و{5} مم²/م. وحديد العزم السالب من الجدول وحده لأن معادلات الكود لا تعطي عزماً عند الركيزة.',
   'THE SLAB': 'البلاطة',
   'one thickness for the floor': 'سمك واحد للأرضية',
@@ -25,7 +28,7 @@ const Map<String, String> _ar = {
   'M- design, short / long': 'M- للتصميم، القصير / الطويل',
   'Steel, short direction': 'حديد الاتجاه القصير',
   'Steel, long direction': 'حديد الاتجاه الطويل',
-  'Steel weight, estimate': 'وزن الحديد تقديري',
+  'Steel weight, required': 'وزن الحديد المطلوب',
   'Type': 'النوع',
   'two-way solid': 'مصمتة باتجاهين',
   'one-way solid': 'مصمتة باتجاه واحد',

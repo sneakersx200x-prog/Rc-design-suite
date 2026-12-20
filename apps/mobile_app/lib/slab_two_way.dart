@@ -85,8 +85,23 @@ class TwoWayDesign {
         mPosLongCode,
       ].every((m) => m <= muLim);
   bool get shearOk => qu <= qcu;
+  /// Steel weight per square metre from the required areas, the top steel
+  /// counted at 0.4 of its area. This is what the section needs, not what the
+  /// bars weigh: his sheet weighs the areas its chosen bars provide
+  /// (Slabs!AU24 = ((BH + BJ) + 0.4*(BI + BK)) * 0.00785), which is larger
+  /// because every bar rounds up. Use [steelWeightFromProvided] once a bar and
+  /// spacing have been chosen.
   double get steelKgPerM2 =>
       (asPosShort + asNegShort * 0.4 + asPosLong + asNegLong * 0.4) * 7850 / 1e6;
+
+  /// His sheet's own weight expression, on the areas the chosen bars provide.
+  static double steelWeightFromProvided({
+    required double shortSagging,
+    required double shortHogging,
+    required double longSagging,
+    required double longHogging,
+  }) =>
+      ((shortSagging + longSagging) + 0.4 * (shortHogging + longHogging)) * 0.00785;
 }
 
 double _clamp(double v, double lo, double hi) => v < lo ? lo : (v > hi ? hi : v);

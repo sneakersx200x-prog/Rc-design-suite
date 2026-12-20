@@ -78,7 +78,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
           Text(' mm', style: MTypeSheet.unit.copyWith(fontFamily: 'Manrope')),
           const SizedBox(width: 14),
           Expanded(
-            child: Text('load ${_wu.toStringAsFixed(2)} kN/m2, from the Loads screen',
+            child: Text(tr('load {0} kN/m2, from the Loads screen').replaceAll('{0}', sym(_wu.toStringAsFixed(2))),
                 style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope')),
           ),
         ]),
@@ -97,12 +97,13 @@ class _SlabPanelListState extends State<SlabPanelList> {
               border: Border.all(color: Sheet.p.review.withValues(alpha: 0.45)),
             ),
             child: Text(
-              'Every bay here is 5.0 by 6.0 m, so L/S is 1.20 and all ${panels.length} panels are two-way. '
-              'Each one is designed now: thickness from his own solid-slab expression, moments in both '
-              'directions, steel in both directions, flexure and shear checked. Two routes are shown '
-              'because they disagree, and the reason is stated on the panel: the code route of Eq 4-82 '
-              'and Eq 6-8, and the plate coefficient table the workbook itself designs from, whose '
-              'coefficients have no identified source in the code.',
+              tr('Every bay here is 5.0 by 6.0 m, so L/S is 1.20 and all {0} panels are two-way. Each one '
+                      'is designed now: thickness from his own solid-slab expression, moments in both '
+                      'directions, steel in both directions, flexure and shear checked. Two routes are shown '
+                      'because they disagree, and the reason is stated on the panel: the code route of Eq 4-82 '
+                      'and Eq 6-8, and the plate coefficient table the workbook itself designs from, whose '
+                      'coefficients have no identified source in the code.')
+                  .replaceAll("{0}", sym(panels.length.toString())),
               style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, height: 1.45, color: Sheet.p.ink),
             ),
           ),
@@ -111,10 +112,10 @@ class _SlabPanelListState extends State<SlabPanelList> {
         for (var i = 0; i < panels.length; i++) _panelRow(panels[i], i, t),
         const SizedBox(height: 16),
         Text(
-          'A panel is designed as a one-way solid slab when its long span is at least twice its short '
-          'span, which is his workbook\'s own rule, and as a two-way solid slab below it. Ribbed and flat '
-          'slabs are still named as that type and left undesigned, with the reason, rather than given a '
-          'number from an engine that does not cover them yet.',
+          tr('A panel is designed as a one-way solid slab when its long span is at least twice its short '
+              'span, which is his workbook\'s own rule, and as a two-way solid slab below it. Ribbed and flat '
+              'slabs are still named as that type and left undesigned, with the reason, rather than given a '
+              'number from an engine that does not cover them yet.'),
           style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], height: 1.5),
         ),
       ],
@@ -172,11 +173,8 @@ class _SlabPanelListState extends State<SlabPanelList> {
               child: Text('${sizePair(lx.toStringAsFixed(1), ly.toStringAsFixed(1))} m  ·  $type',
                   style: MTypeSheet.item.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11)),
             ),
-            Text(sym(p.areaM2.toStringAsFixed(1)),
+            Text(sym('${p.areaM2.toStringAsFixed(1)} m²'),
                 style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 14)),
-            SizedBox(
-                width: 34,
-                child: Text(sym(' m²'), style: MTypeSheet.unit.copyWith(fontFamily: 'Manrope'))),
           ]),
           const SizedBox(height: 3),
           Text(
@@ -218,20 +216,20 @@ class _SlabPanelListState extends State<SlabPanelList> {
                   _kv('alpha, beta, Eq 6-8',
                       '${tw.alpha.toStringAsFixed(3)} / ${tw.beta.toStringAsFixed(4)}'),
                   _kv('M+ code route, short / long',
-                      '${tw.mPosShortCode.toStringAsFixed(2)} / ${tw.mPosLongCode.toStringAsFixed(2)} kN.m per m'),
+                      '${tw.mPosShortCode.toStringAsFixed(2)} / ${tw.mPosLongCode.toStringAsFixed(2)} kN.m/m'),
                   _kv('M+ table route, short / long',
-                      '${tw.mPosShortTable.toStringAsFixed(2)} / ${tw.mPosLongTable.toStringAsFixed(2)} kN.m per m'),
+                      '${tw.mPosShortTable.toStringAsFixed(2)} / ${tw.mPosLongTable.toStringAsFixed(2)} kN.m/m'),
                   _kv('M+ design, short / long',
-                      '${tw.mPosShort.toStringAsFixed(2)} / ${tw.mPosLong.toStringAsFixed(2)} kN.m per m'),
+                      '${tw.mPosShort.toStringAsFixed(2)} / ${tw.mPosLong.toStringAsFixed(2)} kN.m/m'),
                   _kv('M- design, short / long',
-                      '${tw.mNegShort.toStringAsFixed(2)} / ${tw.mNegLong.toStringAsFixed(2)} kN.m per m'),
+                      '${tw.mNegShort.toStringAsFixed(2)} / ${tw.mNegLong.toStringAsFixed(2)} kN.m/m'),
                   _kv('Steel, short direction',
                       'M+ ${tw.asPosShort.toStringAsFixed(0)} · M- ${tw.asNegShort.toStringAsFixed(0)} mm²/m'),
                   _kv('Steel, long direction',
                       'M+ ${tw.asPosLong.toStringAsFixed(0)} · M- ${tw.asNegLong.toStringAsFixed(0)} mm²/m'),
-                  _kv('Mu,lim', '${tw.muLim.toStringAsFixed(1)} kN.m per m'),
+                  _kv('Mu,lim', '${tw.muLim.toStringAsFixed(1)} kN.m/m'),
                   _kv('Shear', '${tw.qu.toStringAsFixed(2)} against ${tw.qcu.toStringAsFixed(2)} MPa'),
-                  _kv('Steel weight, estimate', '${tw.steelKgPerM2.toStringAsFixed(1)} kg/m²'),
+                  _kv('Steel weight, required', '${tw.steelKgPerM2.toStringAsFixed(1)} kg/m²'),
                   const SizedBox(height: 6),
                   Text(_reviewText(tw),
                       style: MTypeSheet.meta.copyWith(

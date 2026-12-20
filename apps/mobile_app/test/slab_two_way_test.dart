@@ -60,6 +60,17 @@ void main() {
     expect(d.thicknessOk, isTrue);
   });
 
+  test('his steel weight expression is the provided areas, top at 0.4', () {
+    // Slabs!AU24 for the solid slab: ((BH + BJ) + 0.4*(BI + BK)) * 0.00785 with
+    // his provided areas 448.799, 560.999, 392.699, 523.599 = 10.011 kg/m².
+    final w = TwoWayDesign.steelWeightFromProvided(
+        shortSagging: 448.798950512828,
+        shortHogging: 560.998688141035,
+        longSagging: 392.699081698724,
+        longHogging: 523.598775598299);
+    expect(w, closeTo(10.011, 0.002));
+  });
+
   test('a panel of ratio 1.2 is two-way and both directions are designed', () {
     expect(d.twoWay, isTrue);
     expect(d.asPosShort, greaterThan(d.asMin - 1e-9));
