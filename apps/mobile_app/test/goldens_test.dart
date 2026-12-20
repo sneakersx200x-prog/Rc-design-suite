@@ -19,6 +19,7 @@ import 'package:monsha/design/splash_screen.dart';
 import 'package:monsha/design/home_premium.dart';
 import 'package:monsha/design/splash_premium.dart';
 import 'package:monsha/beam_screen.dart';
+import 'package:monsha/column_screen.dart';
 import 'package:monsha/slab_screen.dart';
 import 'package:monsha/design/splash_vector.dart';
 import 'package:monsha/main.dart';
@@ -241,6 +242,22 @@ void main() {
       }
       await expectLater(find.byType(SlabScreen),
           matchesGoldenFile('goldens/slab_tab_${t.toLowerCase()}.png'));
+    });
+  }
+
+  for (final t in ['GROUPS', 'DETAIL']) {
+    testWidgets('column tab $t', (tester) async {
+      tester.view.physicalSize = const Size(1080, 2600);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(const MaterialApp(home: ColumnScreen()));
+      await tester.pumpAndSettle();
+      if (t != 'GROUPS') {
+        await tester.tap(find.text(t));
+        await tester.pumpAndSettle();
+      }
+      await expectLater(find.byType(ColumnScreen),
+          matchesGoldenFile('goldens/column_tab_${t.toLowerCase()}.png'));
     });
   }
 

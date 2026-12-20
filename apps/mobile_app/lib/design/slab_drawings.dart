@@ -123,3 +123,128 @@ class _SlabPainter extends CustomPainter {
   bool shouldRepaint(covariant _SlabPainter old) =>
       old.t != t || old.cover != cover || old.barDia != barDia || old.spacing != spacing;
 }
+
+/// A column drawn as a cut: the section, its ties and its corner bars, with b
+/// and h dimensioned and the bar call-out the engine produced.
+class ColumnSectionDrawing extends StatelessWidget {
+  const ColumnSectionDrawing({
+    super.key,
+    required this.bMm,
+    required this.hMm,
+    required this.bars,
+    this.barDiaMm = 16,
+    this.stirrupDiaMm = 8,
+    this.coverMm = 40,
+  });
+
+  final double bMm, hMm, barDiaMm, stirrupDiaMm, coverMm;
+  final int bars;
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(
+      painter: _ColumnPainter(bMm, hMm, bars, barDiaMm, stirrupDiaMm, coverMm),
+      child: const SizedBox.expand(),
+    );
+  }
+}
+
+class _ColumnPainter extends CustomPainter {
+  _ColumnPainter(this.b, this.h, this.bars, this.barDia, this.stirrupDia, this.cover);
+  final double b, h, barDia, stirrupDia, cover;
+  final int bars;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const left = 40.0, right = 26.0, top = 22.0, bottom = 46.0;
+    final s = math.min((size.width - left - right) / b, (size.height - top - bottom) / h);
+    final r = Rect.fromLTWH(left + (size.width - left - right - b * s) / 2,
+        top + (size.height - top - bottom - h * s) / 2, b * s, h * s);
+
+    final ink = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2
+      ..color = Colors.white.withValues(alpha: 0.85);
+    final soft = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.8
+      ..color = Colors.white.withValues(alpha: 0.28);
+    final dim = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.9
+      ..color = Colors.white.withValues(alpha: 0.35);
+    final bar = Paint()..color = MColors.blue500;
+
+    canvas.drawRect(r, Paint()..color = Colors.white.withValues(alpha: 0.04));
+    canvas.save();
+    canvas.clipRect(r);
+    for (var x = r.left - r.height; x < r.right + r.height; x += 7) {
+      canvas.drawLine(Offset(x, r.bottom), Offset(x + r.height, r.top), soft);
+    }
+    canvas.restore();
+    canvas.drawRect(r, ink);
+
+    // Ties.
+    final t = Rect.fromLTRB(
+        r.left + cover * s, r.top + cover * s, r.right - cover * s, r.bottom - cover * s);
+    canvas.drawRect(t, Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.1
+      ..color = MColors.blue500.withValues(alpha: 0.5));
+
+    // Corner bars, plus a bar per intermediate position on the long faces.
+    final inset = (cover + stirrupDia + barDia / 2) * s;
+    final rad = math.max(2.2, barDia / 2 * s);
+    final positions = <Offset>[
+      Offset(t.left, t.top), Offset(t.right, t.top), Offset(t.left, t.bottom), Offset(t.right, t.bottom),
+    ];
+    final perFace = ((bars - 4) / 2).round().clamp(0, 6);
+    for (var i = 1; i <= perFace; i++) {
+      final f = i / (perFace + 1);
+      positions.add(Offset(t.left + t.width * f, t.top));
+      positions.add(Offset(t.left + t.width * f, t.bottom));
+    }
+    for (final p in positions) {
+      canvas.drawCircle(p, rad, bar);
+    }
+
+    // b under, h at the left.
+    final by = r.bottom + 16;
+    canvas.drawLine(Offset(r.left, by), Offset(r.right, by), dim);
+    canvas.drawLine(Offset(r.left, by - 4), Offset(r.left, by + 4), dim);
+    canvas.drawLine(Offset(r.right, by - 4), Offset(r.right, by + 4), dim);
+    _label(canvas, 'b = ${_n(b)}', Offset(r.center.dx, by + 11));
+
+    final hx = r.left - 16;
+    canvas.drawLine(Offset(hx, r.top), Offset(hx, r.bottom), dim);
+    canvas.drawLine(Offset(hx - 4, r.top), Offset(hx + 4, r.top), dim);
+    canvas.drawLine(Offset(hx - 4, r.bottom), Offset(hx + 4, r.bottom), dim);
+    _label(canvas, 'h = ${_n(h)}', Offset(hx - 11, r.center.dy), rotate: -math.pi / 2);
+  }
+
+  String _n(double v) => v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(0);
+
+  void _label(Canvas canvas, String text, Offset at, {double rotate = 0}) {
+    final tp = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: const TextStyle(
+            fontFamily: 'Manrope',
+            fontSize: 9.5,
+            letterSpacing: 0.8,
+            fontWeight: FontWeight.w600,
+            color: Color(0xAAFFFFFF)),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    canvas.save();
+    canvas.translate(at.dx, at.dy);
+    if (rotate != 0) canvas.rotate(rotate);
+    tp.paint(canvas, Offset(-tp.width / 2, -tp.height / 2));
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _ColumnPainter old) =>
+      old.b != b || old.h != h || old.bars != bars;
+}
