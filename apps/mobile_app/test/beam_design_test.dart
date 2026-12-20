@@ -24,8 +24,10 @@ void main() {
     expect(d.asPosMm2, greaterThanOrEqualTo(d.asMinMm2 - 1e-6));
   });
 
-  test('fire is not evaluated when no period is set, and says so', () {
-    final d = designBeamLine(line, const BeamDesignInputs());
+  test('fire is not evaluated when the period is explicitly unset, and says so', () {
+    // Two hours is the app's default now that he has set it, so an unset
+    // period has to be passed as null on purpose, and then it is not evaluated.
+    final d = designBeamLine(line, const BeamDesignInputs(firePeriodHours: null));
     expect(d.fireLine, contains('not evaluated'));
     expect(d.fireLine, contains('none assumed'));
   });

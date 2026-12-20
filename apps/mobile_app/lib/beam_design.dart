@@ -1,4 +1,5 @@
 import 'beam_engine.dart';
+import 'cover_inputs.dart';
 import 'continuous_beam.dart';
 
 // The beam design pass: the section is chosen by the app from the moments the
@@ -20,18 +21,20 @@ class BeamDesignInputs {
     this.topBarMm = 16,
     this.stirrupMm = 8,
     this.flangeWidthMm = 0,
-    this.firePeriodHours,
+    this.firePeriodHours = CoverInputs.firePeriodHours,
     this.maxDepthMm = 0,
     this.headroomM = 2.1,
     this.columnWidthM = 0.5,
+    this.covers = const CoverInputs(),
     this.shearOverrideKN = 0,
   });
 
   final double widthMm, fcu, fy, coverMm, bottomBarMm, topBarMm, stirrupMm;
   final double flangeWidthMm;
 
-  /// The fire period. No default: when it is unset the fire check is not
-  /// evaluated and the screen says so instead of deciding for him.
+  /// The fire period. He set it at two hours, so two is the app's default now;
+  /// null still means unset, and an unset period is not evaluated rather than
+  /// assumed.
   final double? firePeriodHours;
 
   /// The deepest section the storey can take and still leave [headroomM] clear
@@ -41,6 +44,10 @@ class BeamDesignInputs {
 
   /// The column the beam frames into, m. The shear is taken at its face.
   final double columnWidthM;
+
+  /// The covers he typed, so the fire line reads his number and not a sentence
+  /// written into this file.
+  final CoverInputs covers;
 
   /// The design shear when it comes from a separate shear-load case, as his
   /// sheet does with the Q-equivalent slab load. 0 means take it from [result].
@@ -275,7 +282,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
       stirrupMaxSpacingMm: 0,
       dBottomMm: 0,
       dTopMm: 0,
-      fireLine: _fireLine(inp.firePeriodHours),
+      fireLine: _fireLine(inp.firePeriodHours, covers: inp.covers),
       governing: 'not resolved',
       widthMm: 0,
       stirrupLegs: 0,
@@ -331,7 +338,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
     stirrupMaxSpacingMm: chosen.sMax,
     dBottomMm: chosen.dBottom,
     dTopMm: chosen.dTop,
-    fireLine: _fireLine(inp.firePeriodHours),
+    fireLine: _fireLine(inp.firePeriodHours, covers: inp.covers),
     governing: governing,
     widthMm: bestWidth,
     stirrupLegs: bestLegs,
@@ -354,13 +361,27 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
 
 final _dummy = BeamResult(0, 0, 0, 0, 0, 0, 0, 0, 0, '', '', 0, 0, 0, 0, 0, 0, 0, 0);
 
-String _fireLine(double? hours) {
+/// The fire line, read from the cover he typed rather than from a sentence
+/// written into this file.
+///
+/// The period is two hours, which he set, so the beam's own cover field is the
+/// one that decides: plain cover, plaster as equivalent cover, or short of the
+/// requirement with the number printed beside his.
+String _fireLine(double? hours, {CoverInputs covers = const CoverInputs()}) {
+  final f = covers.beam;
   if (hours == null) {
     return 'not evaluated: no fire period set, and none assumed';
   }
-  if (hours == 2) {
-    return '2 h: cover required 30 mm (Table 2-26, p 2-39)';
+  if (hours == CoverInputs.firePeriodHours) {
+    final verdict = covers.verdictLine(f);
+    if (!covers.beamWidthOk) {
+      return '$verdict. The table also asks for a width of at least '
+          '${covers.beamMinimumWidthMm.toStringAsFixed(0)} mm '
+          '${covers.beamContinuous ? 'continuous' : 'simply supported'}, and this line is '
+          '${covers.beamWidthMm.toStringAsFixed(0)} mm';
+    }
+    return verdict;
   }
-  return '${hours.toStringAsFixed(0)} h: REVIEW, not a pass. The ${hours.toStringAsFixed(0)} hour row of '
-      'Table 2-26 is not transcribed yet, so no cover can be checked against it';
+  return '${hours.toStringAsFixed(0)} h: REVIEW, not a pass. Only the two-hour row is transcribed, so no '
+      'cover can be checked against the ${hours.toStringAsFixed(0)} hour row';
 }

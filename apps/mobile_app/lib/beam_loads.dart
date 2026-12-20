@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'beam_design.dart';
+import 'cover_inputs.dart';
 import 'building_model.dart';
 import 'continuous_beam.dart';
 
@@ -145,7 +146,7 @@ class BeamLineDesign {
 BeamLineDesign designBeamLineWithLoads(
   BuildingModel model,
   BeamLine line, {
-  double? firePeriodHours,
+  double? firePeriodHours = CoverInputs.firePeriodHours,
   double columnWidthM = 0.5,
 }) {
   final axis = line.name[0];

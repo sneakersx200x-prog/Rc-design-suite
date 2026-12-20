@@ -107,3 +107,4 @@ void main() {
     expect(c.beam.belowAbsoluteMinimum, isTrue, reason: 'under the durability floor');
   });
 }
+
