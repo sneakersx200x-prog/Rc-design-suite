@@ -81,9 +81,12 @@ jobs:
 
       - name: Build release APK
         run: |
-          flutter build apk --release --target-platform android-arm,android-arm64
-          # One universal APK for every physical phone: 64-bit and 32-bit ARM.
-          # The x86_64 engine (16.6 MB) is for emulators only and is left out.
+          flutter build apk --release --target-platform android-arm64
+          # One APK for the phone, not a bundle and not split per ABI. There is
+          # no workbook inside the APK: the 33 MB of the two-ABI build was the
+          # two Flutter engines (11.4 MB arm64, 8.5 MB arm 32-bit), so the only
+          # honest way under 19 MB is to build the one ABI every phone made
+          # since 2016 runs. A 32-bit-only phone would need the arm build back.
 
       - name: Locate the APK
         run: |
