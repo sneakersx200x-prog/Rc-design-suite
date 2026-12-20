@@ -260,6 +260,11 @@ class CoverInputs {
         ),
       ];
 
+  /// The period as the tables print it: 2 h, not 2.0 h.
+  String get periodText => fireHours == fireHours.roundToDouble()
+      ? fireHours.toStringAsFixed(0)
+      : fireHours.toStringAsFixed(1);
+
   // The fire rows, by period. Only the rows that were read off the print are
   // here; where a row is not transcribed the value is zero and the card claims
   // no fire verdict for that element rather than borrowing another row.
@@ -282,22 +287,22 @@ class CoverInputs {
       };
 
   String get _slabTableText => fireHours == 2
-      ? 'cl 2-4-4-3-2-1, ${fireHours.toString()} h'
-      : 'no cover row is transcribed for ${fireHours.toString()} h';
+      ? 'cl 2-4-4-3-2-1, $periodText h'
+      : 'no cover row is transcribed for $periodText h';
 
   String get _slabTableName => '\u2068جدول ٢-٢٥\u2069';
 
   String get _beamTableText => beamTwoHourImpossible
       ? 'cl 2-4-4-3-2-2, 2 h: the 120 mm width row prints a dash at 2 h'
       : fireHours == 2
-          ? 'cl 2-4-4-3-2-2, ${fireHours.toString()} h'
-          : 'no cover row is transcribed for ${fireHours.toString()} h';
+          ? 'cl 2-4-4-3-2-2, $periodText h'
+          : 'no cover row is transcribed for $periodText h';
 
   String get _beamTableName => '\u2068جدول ٢-٢٦\u2069';
 
   String get _columnTableText => switch (fireHours) {
-        2 || 3 || 4 => 'cl 2-4-4-3-2-4, ${fireHours.toString()} h',
-        _ => 'no cover row is transcribed for ${fireHours.toString()} h',
+        2 || 3 || 4 => 'cl 2-4-4-3-2-4, $periodText h',
+        _ => 'no cover row is transcribed for $periodText h',
       };
 
   String get _columnTableName => '\u2068جدول ٢-٢٨\u2069';
