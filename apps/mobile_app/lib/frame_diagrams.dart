@@ -62,7 +62,11 @@ const _samples = 17;
   final len = math.sqrt(math.pow(mesh.nodes[m.j].x - mesh.nodes[m.i].x, 2) +
       math.pow(mesh.nodes[m.j].y - mesh.nodes[m.i].y, 2));
   final e = result.memberEndForces[member];
-  final mi = e[2], mj = e[5];
+  // e[2] and e[5] are the member-end moments in the solver's own end-force
+  // sense, which is opposite at the j end: hogging there arrives with a plus
+  // sign. Flipping j once here keeps the diagram in a single convention,
+  // sagging positive, and stops the curve reading as sagging at every support.
+  final mi = e[2], mj = -e[5];
   final w = m.wKNm;
   final vertical = (mesh.nodes[m.i].x - mesh.nodes[m.j].x).abs() < 1e-9;
   final ms = <double>[], vs = <double>[], ns = <double>[];
@@ -72,8 +76,15 @@ const _samples = 17;
     // End-moment interpolation plus the simple-span sagging of the member's own
     // uniform load. Sagging is positive, which is the solver's own convention.
     final mm = mi * (1 - t) + mj * t + w * x * (len - x) / 2;
-    final vv = (mi - mj) / (len == 0 ? 1 : len) + w * (len / 2 - x);
-    final nn = vertical ? e[1] * (1 - t) + e[4] * t : e[0] * (1 - t) + e[3] * t;
+    final vv = (mj - mi) / (len == 0 ? 1 : len) + w * (len / 2 - x);
+    // The solver reports end forces in global axes: Fx, Fy, M. A vertical
+    // member therefore carries its axial in the Fy slots, a horizontal one in
+    // Fx, and compression is taken positive so the column diagram reads as the
+    // load the column carries.
+    // The axial force is the same at both ends of a member: e[1] and e[4] are
+    // the two ends of one equilibrium pair, so interpolating between them would
+    // draw a false gradient through zero. Take the one end's value.
+    final nn = vertical ? -e[1] : -e[0];
     ms.add(mm);
     vs.add(vv);
     ns.add(nn);

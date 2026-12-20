@@ -4,6 +4,7 @@ import 'app_state.dart';
 import 'building_model.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
+import 'frame_actions_screen.dart';
 import 'frame_loads.dart';
 import 'l10n.dart';
 
@@ -92,6 +93,20 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
       tabs: [tr('LOADS')],
       tabIndex: 0,
       onTab: (_) {},
+      actions: [
+        GestureDetector(
+          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => const FrameActionsScreen())),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              border: Border.all(color: Sheet.p.hairline),
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Text(tr('Actions'), style: MTypeSheet.meta.copyWith(color: Sheet.p.brand)),
+          ),
+        ),
+      ],
       children: [
         Row(children: [
           Expanded(
