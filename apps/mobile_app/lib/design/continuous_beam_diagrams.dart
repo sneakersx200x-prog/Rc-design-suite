@@ -1,0 +1,260 @@
+// The three diagrams the beam engine produces, drawn from the same numbers the
+// design uses: the load along the beam with its reactions, the shear, and the
+// moment with continuity at every support. Nothing is smoothed or interpolated
+// beyond the points the solver returned.
+
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../continuous_beam.dart';
+import 'tokens.dart';
+
+class ContinuousBeamDiagrams extends StatelessWidget {
+  const ContinuousBeamDiagrams({super.key, required this.result, this.height = 300});
+  final ContinuousBeamResult result;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+        size: Size.infinite,
+        painter: _ContinuousPainter(result),
+      );
+}
+
+class _ContinuousPainter extends CustomPainter {
+  _ContinuousPainter(this.r);
+
+  final ContinuousBeamResult r;
+
+  static const _ink = Color(0xFFE8EFF8);
+  static const _dim = Color(0xFF7E93AA);
+  static const _pos = MColors.blue500;
+  static const _neg = Color(0xFF8FA6C0);
+  static const _axis = Color(0xFF3A4A5E);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (r.spans.isEmpty) return;
+    final total = r.spans.fold<double>(0, (a, s) => a + s.lengthM);
+    if (total <= 0) return;
+
+    const padL = 34.0, padR = 18.0;
+    final width = size.width - padL - padR;
+    double xOf(double chainageM) => padL + width * chainageM / total;
+
+    final panelH = (size.height - 44) / 3;
+    final loadTop = 16.0;
+    final shearTop = loadTop + panelH + 14;
+    final momentTop = shearTop + panelH + 14;
+
+    // Support chainages.
+    final supports = <double>[];
+    var acc = 0.0;
+    for (final s in r.spans) {
+      supports.add(acc);
+      acc += s.lengthM;
+    }
+    supports.add(acc);
+
+    // ---- load panel -------------------------------------------------------
+    _label(canvas, 'LOAD', Offset(2, loadTop - 12), _dim);
+    final loadBase = loadTop + panelH - 18;
+    final maxW = r.spans.map((s) => s.wKnm).fold(0.0, math.max);
+    final arrowH = panelH * 0.55;
+    for (var i = 0; i < r.spans.length; i++) {
+      final s = r.spans[i];
+      final x0 = xOf(supports[i]), x1 = xOf(supports[i + 1]);
+      if (s.wKnm > 0 && maxW > 0) {
+        final h = arrowH * s.wKnm / maxW;
+        final rect = Rect.fromLTRB(x0, loadBase - h, x1, loadBase);
+        canvas.drawRect(rect, Paint()..color = _pos.withValues(alpha: 0.10));
+        canvas.drawLine(Offset(x0, loadBase - h), Offset(x1, loadBase - h),
+            Paint()..color = _pos..strokeWidth = 1.2);
+        final n = math.max(2, (s.lengthM / 1.0).round());
+        for (var k = 0; k <= n; k++) {
+          final x = x0 + (x1 - x0) * k / n;
+          canvas.drawLine(Offset(x, loadBase - h), Offset(x, loadBase),
+              Paint()..color = _pos.withValues(alpha: 0.5)..strokeWidth = 0.8);
+        }
+        _text(canvas, '${s.wKnm.toStringAsFixed(1)} kN/m',
+            Offset(x0 + 4, loadBase - h - 12), _pos, 9);
+      }
+      for (final p in s.pointLoads) {
+        final x = xOf(supports[i] + p.atM);
+        canvas.drawLine(Offset(x, loadBase - arrowH), Offset(x, loadBase),
+            Paint()..color = _ink..strokeWidth = 1.4);
+        _text(canvas, '${p.kn.toStringAsFixed(0)} kN', Offset(x + 3, loadBase - arrowH), _ink, 9);
+      }
+    }
+    canvas.drawLine(Offset(padL, loadBase), Offset(padL + width, loadBase),
+        Paint()..color = _axis..strokeWidth = 1);
+
+    // Reactions, upward, below the beam line.
+    for (var i = 0; i < supports.length; i++) {
+      final x = xOf(supports[i]);
+      final h = 14 + 12 * (r.reactions[i].abs() / math.max(1, r.designShear));
+      canvas.drawLine(Offset(x, loadBase), Offset(x, loadBase + h),
+          Paint()..color = _pos..strokeWidth = 1.4);
+      _text(canvas, r.reactions[i].toStringAsFixed(1),
+          Offset(x - 10, loadBase + h + 1), _pos, 9);
+    }
+    for (final x in supports) {
+      canvas.drawRect(Rect.fromCenter(center: Offset(xOf(x), loadBase), width: 5, height: 5),
+          Paint()..color = _dim);
+    }
+
+    // ---- shear panel ------------------------------------------------------
+    _label(canvas, 'SHEAR  kN', Offset(2, shearTop - 12), _dim);
+    final vMax = math.max(1e-9, r.reactions.map((e) => e.abs()).fold(0.0, math.max));
+    final shearAxis = shearTop + panelH / 2;
+    final vScale = (panelH * 0.42) / vMax;
+    canvas.drawLine(Offset(padL, shearAxis), Offset(padL + width, shearAxis),
+        Paint()..color = _axis..strokeWidth = 1);
+    _polyline(canvas, r, xOf, (p) => shearAxis - p.vKn * vScale, _pos, shearAxis);
+
+    // ---- moment panel -----------------------------------------------------
+    _label(canvas, 'MOMENT  kN.m', Offset(2, momentTop - 12), _dim);
+    final mMax = math.max(1e-9, r.designMoment);
+    final momentAxis = momentTop + panelH * 0.42;
+    final mScale = (panelH * 0.36) / mMax;
+    canvas.drawLine(Offset(padL, momentAxis), Offset(padL + width, momentAxis),
+        Paint()..color = _axis..strokeWidth = 1);
+    // Sagging plots upward, hogging downward.
+    _polyline(canvas, r, xOf, (p) => momentAxis - p.mKnm * mScale, _pos, momentAxis);
+
+    // Support moments marked at the support chainages.
+    var off = 0.0;
+    for (var i = 0; i < r.spans.length; i++) {
+      final l = r.spans[i].lengthM;
+      final xs = xOf(off + l);
+      final mm = r.supportMoments[i + 1];
+      if (mm.abs() > 0.05) {
+        final y = momentAxis - mm * mScale;
+        canvas.drawCircle(Offset(xs, y), 2.4, Paint()..color = _neg);
+        _text(canvas, mm.toStringAsFixed(1), Offset(xs + 4, y - 4), _neg, 9);
+      }
+      off += l;
+    }
+    off = 0;
+    for (final s in r.spanResults) {
+      if (s.maxSagging <= 0.05) {
+        off += s.span.lengthM;
+        continue;
+      }
+      final xs = xOf(off + s.maxSaggingAtM);
+      final y = momentAxis - s.maxSagging * mScale;
+      canvas.drawCircle(Offset(xs, y), 2.4, Paint()..color = _pos);
+      _text(canvas, s.maxSagging.toStringAsFixed(1), Offset(xs + 4, y - 12), _pos, 9);
+      off += s.span.lengthM;
+    }
+  }
+
+  void _polyline(Canvas canvas, ContinuousBeamResult r, double Function(double) xOf,
+      double Function(BeamPoint) yOf, Color colour, double axisY) {
+    final path = Path();
+    final fill = Path();
+    var first = true;
+    var offset = 0.0;
+    var lastX = 0.0;
+    for (final s in r.spanResults) {
+      for (final p in s.points) {
+        final x = xOf(offset + p.xM);
+        final y = yOf(p);
+        if (first) {
+          path.moveTo(x, y);
+          fill..moveTo(x, axisY)..lineTo(x, y);
+          first = false;
+        } else {
+          path.lineTo(x, y);
+          fill.lineTo(x, y);
+        }
+        lastX = x;
+      }
+      offset += s.span.lengthM;
+    }
+    fill
+      ..lineTo(lastX, axisY)
+      ..close();
+    canvas.drawPath(fill, Paint()..color = colour.withValues(alpha: 0.10));
+    canvas.drawPath(path, Paint()
+      ..color = colour
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6);
+  }
+
+  void _label(Canvas canvas, String s, Offset at, Color colour) =>
+      _text(canvas, s, at, colour, 9);
+
+  void _text(Canvas canvas, String s, Offset at, Color colour, double size) {
+    final tp = TextPainter(
+      text: TextSpan(text: s, style: TextStyle(color: colour, fontSize: size, fontFamily: 'Roboto', fontFamilyFallback: const ['Manrope'])),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    tp.paint(canvas, at);
+  }
+
+  @override
+  bool shouldRepaint(covariant _ContinuousPainter old) => old.r != r;
+}
+
+/// The screen block for one beam: what it carries, the three diagrams, and the
+/// two numbers the section is designed against, all from the same result.
+class BeamDiagramCard extends StatelessWidget {
+  const BeamDiagramCard({
+    super.key,
+    required this.name,
+    required this.result,
+    required this.widthMm,
+    required this.depthMm,
+    this.firePeriodSet = false,
+  });
+
+  final String name;
+  final ContinuousBeamResult result;
+  final double widthMm, depthMm;
+  final bool firePeriodSet;
+
+  @override
+  Widget build(BuildContext context) {
+    final spans = result.spans.map((s) => s.lengthM.toStringAsFixed(1)).join(' + ');
+    final w = result.spans.first.wKnm;
+    return Container(
+      decoration: BoxDecoration(
+        color: const Color(0xFF0E1A28),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+      ),
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Text(name, style: const TextStyle(color: Color(0xFFE8EFF8), fontSize: 15, fontWeight: FontWeight.w700)),
+          const SizedBox(width: 8),
+          Text('$spans m', style: const TextStyle(color: Color(0xFF7E93AA), fontSize: 11)),
+          const Spacer(),
+          Text('${widthMm.toStringAsFixed(0)} x ${depthMm.toStringAsFixed(0)}',
+              style: const TextStyle(color: Color(0xFF7E93AA), fontSize: 11)),
+        ]),
+        const SizedBox(height: 2),
+        Text('${w.toStringAsFixed(1)} kN/m over every span, from the model',
+            style: const TextStyle(color: Color(0xFF7E93AA), fontSize: 11)),
+        const SizedBox(height: 6),
+        SizedBox(height: 300, child: ContinuousBeamDiagrams(result: result)),
+        const SizedBox(height: 8),
+        _row('Max sagging', '${result.maxSagging.toStringAsFixed(1)} kN.m'),
+        _row('Max hogging', '${result.maxHogging.toStringAsFixed(1)} kN.m'),
+        _row('Design moment', '${result.designMoment.toStringAsFixed(1)} kN.m'),
+        _row('Max shear', '${result.designShear.toStringAsFixed(1)} kN'),
+        _row('Fire', firePeriodSet ? 'checked' : 'not evaluated, no fire period set'),
+      ]),
+    );
+  }
+
+  Widget _row(String k, String v) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        child: Row(children: [
+          Expanded(child: Text(k, style: const TextStyle(color: Color(0xFF7E93AA), fontSize: 11))),
+          Text(v, style: const TextStyle(color: Color(0xFFE8EFF8), fontSize: 11)),
+        ]),
+      );
+}

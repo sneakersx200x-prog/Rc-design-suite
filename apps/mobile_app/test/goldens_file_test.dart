@@ -18,6 +18,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:monsha/beam_screen.dart';
 import 'package:monsha/column_screen.dart';
 import 'package:monsha/combined_footing_screen.dart';
+import 'package:monsha/continuous_beam.dart';
+import 'package:monsha/design/continuous_beam_diagrams.dart';
 import 'package:monsha/design/home_premium.dart';
 import 'package:monsha/eval/workbook_service.dart';
 import 'package:monsha/eval/workbook_source.dart';
@@ -127,6 +129,41 @@ void main() {
     await tester.pumpAndSettle();
     await expectLater(find.byType(PlanScreen),
         matchesGoldenFile('goldens/plan_3d.png'));
+  });
+
+  testWidgets('the beam diagrams from the engine, continuity included', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    final result = ContinuousBeam([
+      const BeamSpan(lengthM: 6.0, wKnm: 22.4),
+      const BeamSpan(lengthM: 4.5, wKnm: 22.4),
+      const BeamSpan(lengthM: 6.0, wKnm: 22.4),
+    ]).solve();
+    await tester.pumpWidget(MaterialApp(
+      theme: ThemeData.dark(useMaterial3: true),
+      home: Scaffold(
+        backgroundColor: const Color(0xFF071019),
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: BeamDiagramCard(
+                name: 'B1',
+                result: result,
+                widthMm: 250,
+                depthMm: 700,
+              ),
+            ),
+          ),
+        ),
+      ),
+    ));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    await expectLater(find.byType(BeamDiagramCard),
+        matchesGoldenFile('goldens/beam_diagrams.png'));
   });
 
   testWidgets('beam results read from build357, the file he actually holds', (tester) async {
