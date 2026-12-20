@@ -192,11 +192,11 @@ class _ColumnScreenState extends State<ColumnScreen> {
         const Text(
             'His row for the same column and group, as his file prints it. The codes line up because '
             'both number the grid the same way, so this is the same column and the difference is the '
-            'design, and on this model the driver is the moment. The app feeds the column the full hogging '
-            'of the beam line framing into it, while his frame analysis distributes that moment between the '
-            'members that meet there, so his moment is smaller and his section with it. The app is on the '
-            'safe side of that difference, and the section difference above follows from it, not from a '
-            'sizing rule of its own.',
+            'design. The app designs the column for the moment the beam line actually hands it, the full '
+            'hogging at that joint; his frame analysis distributes that moment between the members that '
+            'meet there, so his moment is smaller and his section with it. The app is therefore larger and '
+            'conservative, by exactly that difference, and its own frame analysis is what closes it. No '
+            'distribution rule is applied, because a rule that is not his frame would be a number made up.',
             style: TextStyle(fontFamily: 'Manrope', fontSize: 9.5, height: 1.4, color: Color(0xFF5F7590))),
         const SizedBox(height: 24),
       ],
