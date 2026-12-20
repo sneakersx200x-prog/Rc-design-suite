@@ -1,0 +1,87 @@
+// Dialogs on the sheet language.
+//
+// A confirmation is the last place a screen should stop looking like itself: the
+// moment the app asks "delete this?", the answer needs to be the most legible
+// thing on the screen. So the dialog is the same navy card, the same hairline,
+// the same 11px labels, and the destructive action is the only red word.
+
+import 'package:material_ui/material_ui.dart';
+
+import 'tokens.dart';
+
+class SheetDialog extends StatelessWidget {
+  const SheetDialog({
+    super.key,
+    required this.title,
+    required this.body,
+    this.field,
+    this.confirmLabel = 'SAVE',
+    this.cancelLabel = 'CANCEL',
+    this.danger = false,
+  });
+
+  final String title, body;
+  final Widget? field;
+  final String confirmLabel, cancelLabel;
+  final bool danger;
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 14),
+        decoration: BoxDecoration(
+          color: MColors.navy900,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+        ),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(title,
+              style: const TextStyle(
+                  fontFamily: 'Manrope', fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white)),
+          const SizedBox(height: 10),
+          Text(body,
+              style: const TextStyle(
+                  fontFamily: 'Manrope', fontSize: 12.5, height: 1.55, color: Color(0xFFC7D4E4))),
+          if (field != null) ...[const SizedBox(height: 16), field!],
+          const SizedBox(height: 18),
+          Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(cancelLabel,
+                  style: const TextStyle(
+                      fontFamily: 'Manrope',
+                      fontSize: 10.5,
+                      letterSpacing: 1.2,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF9FB3C8))),
+            ),
+            const SizedBox(width: 8),
+            TextButton(
+              onPressed: () => Navigator.pop(context, _DialogResult.confirm),
+              style: TextButton.styleFrom(
+                backgroundColor: danger ? MColors.fail.withValues(alpha: 0.16) : MColors.blue600,
+                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
+              ),
+              child: Text(confirmLabel,
+                  style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontSize: 10.5,
+                      letterSpacing: 1.2,
+                      fontWeight: FontWeight.w700,
+                      color: danger ? const Color(0xFFFFB4AB) : Colors.white)),
+            ),
+          ]),
+        ]),
+      ),
+    );
+  }
+}
+
+enum _DialogResult { confirm }
+
+/// True when the dialog was confirmed.
+bool confirmed(Object? result) => result == _DialogResult.confirm;

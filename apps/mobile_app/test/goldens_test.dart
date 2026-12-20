@@ -23,6 +23,8 @@ import 'package:monsha/beam_screen.dart';
 import 'package:monsha/column_screen.dart';
 import 'package:monsha/footing_screen.dart';
 import 'package:monsha/pile_cap_screen.dart';
+import 'package:monsha/eval/workbook_service.dart';
+import 'package:monsha/eval/workbook_source.dart';
 import 'package:monsha/projects_screen.dart';
 import 'package:monsha/project_store.dart';
 import 'package:monsha/slab_screen.dart';
@@ -313,6 +315,54 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
     await expectLater(find.byType(ProjectsScreen),
         matchesGoldenFile('goldens/projects_empty.png'));
+  });
+
+
+  // His own file, opened the way the picker opens it: the same call, from a path.
+  testWidgets('home with his workbook open', (tester) async {
+    tester.view.physicalSize = const Size(1080, 3400);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    const path = '/downloads/build334-de7afeb5.xlsx';
+    final source = await tester.runAsync(() => WorkbookFiles.open(path));
+    expect(source, isNotNull);
+    await tester.pumpWidget(const MaterialApp(home: HomePremium(projectName: 'Tower A')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    await expectLater(find.byType(HomePremium),
+        matchesGoldenFile('goldens/home_workbook_open.png'));
+  });
+
+  testWidgets('beam results read from his workbook file', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2600);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    const path = '/downloads/build334-de7afeb5.xlsx';
+    final source = await tester.runAsync(() => WorkbookFiles.open(path));
+    expect(source, isNotNull);
+    await tester.pumpWidget(const MaterialApp(home: BeamScreen()));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+    await tester.tap(find.text('RESULTS'));
+    await tester.pumpAndSettle();
+    await expectLater(find.byType(BeamScreen),
+        matchesGoldenFile('goldens/beam_file_results.png'));
+  });
+
+
+  testWidgets('beam results from the compiled asset, for comparison', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2600);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    WorkbookService.clear();
+    WorkbookService.filePath = null;
+    await tester.pumpWidget(const MaterialApp(home: BeamScreen()));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+    await tester.tap(find.text('RESULTS'));
+    await tester.pumpAndSettle();
+    await expectLater(find.byType(BeamScreen),
+        matchesGoldenFile('goldens/beam_asset_results.png'));
   });
 
   testWidgets('beam diagrams tab', (tester) async {

@@ -10,22 +10,50 @@ import 'dart:typed_data';
 import 'package:flutter/services.dart' show rootBundle;
 
 import 'graph.dart';
+import 'xlsx_workbook.dart';
 
 class WorkbookService {
   WorkbookService._();
 
   static Workbook? _cached;
+
+  /// Set when the workbook on screen came from the user's own file rather than
+  /// from the asset compiled into the build. The screens label their sources
+  /// from this, so a number read out of a file never wears the same label as a
+  /// number the app computed.
+  static Object? source;
+
+  /// Adopt a workbook read from somewhere else, such as the user's file.
+  static void adopt(Workbook wb, {Object? source}) {
+    _cached = wb;
+    WorkbookService.source = source;
+  }
+
+  static void clear() {
+    _cached = null;
+    source = null;
+  }
   static const String assetPath = 'assets/graph/workbook.graph.tsv.gz';
 
   /// The path of a generated graph on disk, when the caller has one. A test
   /// sets it; the app does not.
   static String? overridePath;
 
+  /// The user's own workbook, when one has been opened. It wins over the asset,
+  /// because the point of opening a file is to see that file's numbers.
+  static String? filePath;
+
   static bool get isLoaded => _cached != null;
 
   static Future<Workbook> load({Set<String>? only}) async {
     final cached = _cached;
     if (cached != null && only == null) return cached;
+    final file = filePath;
+    if (file != null && File(file).existsSync()) {
+      final wb = await XlsxWorkbook.load(file, only: only);
+      if (only == null) _cached = wb;
+      return wb;
+    }
     final path = overridePath ?? Platform.environment['WORKBOOK_GRAPH'];
     if (path != null && File(path).existsSync()) {
       final wb = await Workbook.load(path, only: only);

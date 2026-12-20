@@ -7,6 +7,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import 'design/sheet_dialog.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'project_store.dart';
@@ -76,20 +77,16 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
   Future<void> _delete(Project p) async {
     final ok = await showDialog<bool>(
       context: context,
-      builder: (c) => AlertDialog(
-        backgroundColor: MColors.navy900,
-        title: Text('Delete ${p.name}?', style: const TextStyle(color: Colors.white)),
-        content: const Text(
-          'The saved inputs for this project are removed. The workbook is not touched.',
-          style: TextStyle(color: Colors.white70),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Keep')),
-          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Delete')),
-        ],
+      builder: (c) => SheetDialog(
+        title: 'Delete ${p.name}?',
+        body: 'The inputs saved for this project are removed. The workbook is not touched, '
+            'and the numbers in it stay exactly as they are.',
+        confirmLabel: 'DELETE',
+        cancelLabel: 'KEEP',
+        danger: true,
       ),
     );
-    if (ok != true) return;
+    if (!confirmed(ok)) return;
     await _store.delete(p);
     await _refresh();
   }
@@ -98,23 +95,30 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     final c = TextEditingController(text: initial ?? '');
     final out = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: MColors.navy900,
-        title: Text(title, style: const TextStyle(color: Colors.white)),
-        content: TextField(
+      builder: (ctx) => SheetDialog(
+        title: title,
+        body: 'The name is only for you: it is what the project is called in this list and in the file it is saved to.',
+        confirmLabel: 'SAVE',
+        field: TextField(
           controller: c,
           autofocus: true,
-          style: const TextStyle(color: Colors.white),
-          decoration: InputDecoration(labelText: label, labelStyle: const TextStyle(color: Colors.white54)),
+          style: const TextStyle(fontFamily: 'Manrope', fontSize: 14, color: Colors.white),
+          decoration: InputDecoration(
+            labelText: label,
+            labelStyle: const TextStyle(fontFamily: 'Manrope', fontSize: 11, color: Color(0xFF9FB3C8)),
+            enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.16))),
+            focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: MColors.blue500)),
+          ),
           onSubmitted: (v) => Navigator.pop(ctx, v),
         ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.pop(ctx, c.text), child: const Text('Save')),
-        ],
       ),
     );
-    return out;
+    // The confirm button pops a marker, so the text is what the field holds.
+    if (!confirmed(out)) return null;
+    return c.text;
   }
 
   String _modules(Project p) {

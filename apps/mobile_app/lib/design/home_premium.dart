@@ -10,6 +10,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../beam_screen.dart';
+import '../eval/workbook_source.dart';
 import '../column_screen.dart';
 import '../footing_screen.dart';
 import '../pile_cap_screen.dart';
@@ -80,6 +81,8 @@ class HomePremium extends StatelessWidget {
               _Header(),
               const SizedBox(height: 22),
               _ProjectCard(projectName: projectName, verdict: verdict),
+              const SizedBox(height: 12),
+              const WorkbookCard(),
               const SizedBox(height: 26),
               Row(children: const [
                 Text('MODULES',
@@ -242,6 +245,136 @@ class _ProjectCard extends StatelessWidget {
           child: Opacity(
             opacity: open ? 0.95 : 0.55,
             child: const IsoFrame(showDimensions: false, compact: true),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
+
+/// The workbook the app is reading. No workbook is bundled: the file comes from
+/// the device, is read as it was saved, and is remembered so the next launch
+/// offers it again instead of asking every time.
+class WorkbookCard extends StatefulWidget {
+  const WorkbookCard({super.key});
+
+  @override
+  State<WorkbookCard> createState() => _WorkbookCardState();
+}
+
+class _WorkbookCardState extends State<WorkbookCard> {
+  WorkbookSource? _source;
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    // A file opened earlier in this run shows immediately; the remembered one is
+    // read from disk and fills in when it arrives.
+    _source = WorkbookFiles.current;
+    _remembered();
+  }
+
+  Future<void> _remembered() async {
+    final s = await WorkbookFiles.rememberOnly();
+    if (!mounted) return;
+    if (s != null) setState(() => _source = s);
+  }
+
+  Future<void> _open() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final path = await WorkbookFiles.pick();
+      if (path == null) {
+        if (mounted) setState(() => _busy = false);
+        return;
+      }
+      final s = await WorkbookFiles.open(path);
+      if (!mounted) return;
+      setState(() {
+        _source = s;
+        _busy = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = 'That file could not be read: $e';
+        _busy = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = _source;
+    final ms = WorkbookFiles.lastOpenMs;
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16),
+        color: Colors.white.withValues(alpha: 0.035),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.09)),
+      ),
+      padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Text('WORKBOOK',
+              style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontSize: 9.5,
+                  letterSpacing: 1.8,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white.withValues(alpha: 0.42))),
+          const SizedBox(width: 10),
+          const Expanded(child: HairRule()),
+          const SizedBox(width: 10),
+          Text(s == null ? 'NONE OPEN' : 'YOUR FILE',
+              style: const TextStyle(
+                  fontFamily: 'Manrope',
+                  fontSize: 9,
+                  letterSpacing: 1.2,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF5F7590))),
+        ]),
+        const SizedBox(height: 10),
+        Text(s == null ? 'No workbook open' : s.fileName,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+                fontFamily: 'Manrope', fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white)),
+        const SizedBox(height: 4),
+        Text(
+            s == null
+                ? 'Open your own .xlsx. Nothing is bundled with the app.'
+                : '${s.sizeLabel} - read from your device; every value is the one the file stored'
+                    '${ms == null ? '' : ', opened in ${(ms / 1000).toStringAsFixed(1)} s'}',
+            style: const TextStyle(fontFamily: 'Manrope', fontSize: 10.5, height: 1.45, color: Color(0xFF8CA0B8))),
+        if (_error != null) ...[
+          const SizedBox(height: 6),
+          Text(_error!,
+              style: const TextStyle(fontFamily: 'Manrope', fontSize: 10.5, height: 1.4, color: Color(0xFFFFB4AB))),
+        ],
+        const SizedBox(height: 10),
+        SizedBox(
+          width: double.infinity,
+          child: TextButton(
+            onPressed: _busy ? null : _open,
+            style: TextButton.styleFrom(
+              backgroundColor: Colors.white.withValues(alpha: 0.07),
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
+            ),
+            child: Text(_busy ? 'READING THE FILE...' : (s == null ? 'OPEN WORKBOOK' : 'OPEN A DIFFERENT FILE'),
+                style: const TextStyle(
+                    fontFamily: 'Manrope',
+                    fontSize: 10.5,
+                    letterSpacing: 1.3,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white)),
           ),
         ),
       ]),
