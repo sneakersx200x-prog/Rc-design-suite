@@ -251,7 +251,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
                   // His expression counts the top steel at 0.4 of the panel and
                   // is the figure he compares with his sheet; the schedule is
                   // what the bars actually weigh, and is the quantity to order.
-                  _kv('Steel weight, his expression',
+                  _kv('Steel weight, his formula',
                       '${tw.steelKgPerM2Provided.toStringAsFixed(1)} kg/m², top steel at 0.4'),
                   _kv('Steel to order, from the schedule',
                       '${scheduleTotal(slabBarSchedule(tw), short * long).kg.toStringAsFixed(1)} kg  ·  '

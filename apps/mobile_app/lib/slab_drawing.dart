@@ -178,6 +178,20 @@ class SlabDrawing extends StatelessWidget {
               ]),
           style: TextStyle(
               fontFamily: _family, fontFamilyFallback: _fallback, fontSize: 9, height: 1.45, color: Sheet.p.muted)),
+      const SizedBox(height: 6),
+      // The one rule here that is his by analogy rather than his for slabs. It
+      // is stated, not hidden: his workbook has no slab strip rule, and the
+      // code clause for a slab's top-steel extent is not cited on this screen.
+      Text(
+          tr('REVIEW: his workbook has no rule for a slab top strip. The length used is his own '
+              'extra-top-bar rule, Bars!I42 (span/4 plus 0.15 m past the support axis); the code clause '
+              'for how far a slab top bar runs is not stated here.'),
+          style: TextStyle(
+              fontFamily: _family,
+              fontFamilyFallback: _fallback,
+              fontSize: 9,
+              height: 1.45,
+              color: Sheet.p.review)),
     ]);
   }
 }

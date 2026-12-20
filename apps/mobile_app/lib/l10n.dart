@@ -220,7 +220,9 @@ const Map<String, String> _ar = {
   // Verdict chips: the words an engineer reads first, kept short.
   'REVIEW': 'مراجعة',
   'NUMERIC': 'رقمي',
-  'Steel weight, his expression': 'وزن الحديد بتعبير الشيت',
+  'REVIEW: his workbook has no rule for a slab top strip. The length used is his own extra-top-bar rule, Bars!I42 (span/4 plus 0.15 m past the support axis); the code clause for how far a slab top bar runs is not stated here.':
+      'مراجعة: لا توجد في الشيت قاعدة لشريحة الحديد العلوي في البلاطة. والطول المستخدم هو قاعدة الشيت نفسها للسيخ العلوي الإضافي في الكمرات (Bars!I42): ربع البحر زائد \u20680.15\u2069 م بعد محور الركيزة. أما بند الكود الذي يحدد امتداد سيخ البلاطة العلوي فغير مذكور هنا.',
+  'Steel weight, his formula': 'وزن الحديد بمعادلة الشيت',
   'Steel to order, from the schedule': 'الحديد المطلوب حسب جدول التفريد',
   'kg/m², top steel at 0.4': 'كجم/م²، والحديد العلوي بـ 0.4',
   'INVALID': 'غير صالح',
