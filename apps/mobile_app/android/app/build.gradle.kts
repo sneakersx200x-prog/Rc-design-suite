@@ -28,11 +28,21 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        // A development key committed with the project, so every build has the
+        // same signing identity and an update installs over the previous one.
+        // It is not a store key: a release for distribution needs its own.
+        create("rc") {
+            storeFile = file("rc-release.jks")
+            storePassword = "rcdesignsuite"
+            keyAlias = "rc"
+            keyPassword = "rcdesignsuite"
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("rc")
         }
     }
 }

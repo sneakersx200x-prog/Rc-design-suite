@@ -59,14 +59,16 @@ jobs:
       - name: Test
         run: flutter test --exclude-tags golden
 
-      - name: Build debug APK
-        run: flutter build apk --debug
+      - name: Build release APK
+        run: flutter build apk --release
 
       - name: Locate the APK
-        run: find build/app/outputs -name '*.apk' -type f -printf '%p %s bytes\n'
+        run: |
+          find build/app/outputs -name '*.apk' -type f -printf '%p %s bytes\n'
+          ls -la build/app/outputs/flutter-apk/app-release.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: rc-design-suite-debug-apk
-          path: apps/mobile_app/build/app/outputs/flutter-apk/*.apk
+          name: rc-design-suite-apk
+          path: apps/mobile_app/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error

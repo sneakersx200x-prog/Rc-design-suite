@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
-        android:label="rc_design_suite_app"
+        android:label="RC Design Suite"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
