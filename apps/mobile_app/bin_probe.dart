@@ -1,6 +1,6 @@
 // ignore_for_file: avoid_print
 import 'dart:io';
-import 'package:monsha/eval/xlsx_workbook.dart';
+import 'package:astruct/eval/xlsx_workbook.dart';
 
 Future<void> main() async {
   final path = Platform.environment['XLSX'] ?? '/downloads/build334-de7afeb5.xlsx';

@@ -7,9 +7,8 @@
 
 import 'dart:io';
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/main.dart';
+import 'package:flutter/widgets.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/project_store.dart';
 
