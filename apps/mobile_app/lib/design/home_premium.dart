@@ -213,7 +213,7 @@ class _Header extends StatelessWidget {
       Row(children: [
         Image.asset('assets/brand/mark_small.png', width: 22, height: 22),
         const SizedBox(width: 9),
-        const Text('Monsha',
+        const Text('ASTRUCT',
             style: TextStyle(
                 fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                 fontSize: 16,

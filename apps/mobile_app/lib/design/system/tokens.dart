@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-// Monsha's design system: the single source of colour, type, spacing, radius
+// Astruct's design system: the single source of colour, type, spacing, radius
 // and elevation for every screen.
 //
 // The palette is the one from the brief, light and dark, with the status
@@ -182,7 +182,7 @@ class Type {
 
 /// The theme itself. One call per brightness, used by MaterialApp and by any
 /// widget that needs the tokens without an inherited lookup.
-ThemeData buildMonshaTheme(Brightness brightness) {
+ThemeData buildAstructTheme(Brightness brightness) {
   final p = Palette.of(brightness);
   final scheme = ColorScheme(
     brightness: brightness,

@@ -36,7 +36,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: buildMonshaTheme(Brightness.dark),
+      theme: buildAstructTheme(Brightness.dark),
       home: const ColumnScreen(),
     ));
     await tester.pumpAndSettle();

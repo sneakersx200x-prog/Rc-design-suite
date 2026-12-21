@@ -34,7 +34,7 @@ class SplashScreen extends StatelessWidget {
                   child: Image.asset('assets/brand/mark.png', width: 108, height: 108),
                 ),
                 const SizedBox(height: MSpace.xl),
-                const Text('Monsha',
+                const Text('ASTRUCT',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                         fontSize: 34, fontWeight: FontWeight.w700, color: Colors.white, height: 1.1)),

@@ -169,7 +169,7 @@ class _Lockup extends StatelessWidget {
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
-                    child: Text('Monsha',
+                    child: Text('ASTRUCT',
                         maxLines: 1,
                         style: TextStyle(
                             fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],

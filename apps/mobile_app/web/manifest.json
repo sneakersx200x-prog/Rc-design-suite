@@ -1,6 +1,6 @@
 {
-    "name": "rc_design_suite_app",
-    "short_name": "rc_design_suite_app",
+    "name": "ASTRUCT",
+    "short_name": "ASTRUCT",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

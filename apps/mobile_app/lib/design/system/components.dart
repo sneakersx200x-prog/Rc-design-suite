@@ -7,8 +7,8 @@ import 'tokens.dart';
 // palette, so the same widget is correct in both themes without a second
 // definition.
 
-class MonshaCard extends StatelessWidget {
-  const MonshaCard({super.key, required this.child, this.padding, this.onTap});
+class AstructCard extends StatelessWidget {
+  const AstructCard({super.key, required this.child, this.padding, this.onTap});
   final Widget child;
   final EdgeInsets? padding;
   final VoidCallback? onTap;
@@ -33,8 +33,8 @@ class MonshaCard extends StatelessWidget {
 
 /// A label and its value, the shape every engineering card is made of. The
 /// value is tabular and the unit sits beside it without moving the number.
-class MonshaValueRow extends StatelessWidget {
-  const MonshaValueRow({
+class AstructValueRow extends StatelessWidget {
+  const AstructValueRow({
     super.key,
     required this.label,
     required this.value,
@@ -77,8 +77,8 @@ class MonshaValueRow extends StatelessWidget {
 
 /// A status word with its colour. The word is the information; the colour only
 /// repeats it, so the state is readable without colour vision.
-class MonshaStatusChip extends StatelessWidget {
-  const MonshaStatusChip({super.key, required this.word, required this.tone});
+class AstructStatusChip extends StatelessWidget {
+  const AstructStatusChip({super.key, required this.word, required this.tone});
   final String word;
   final Color tone;
 
@@ -99,8 +99,8 @@ class MonshaStatusChip extends StatelessWidget {
 }
 
 /// A section heading: the small label above a block of values.
-class MonshaSectionLabel extends StatelessWidget {
-  const MonshaSectionLabel({super.key, required this.text, this.trailing});
+class AstructSectionLabel extends StatelessWidget {
+  const AstructSectionLabel({super.key, required this.text, this.trailing});
   final String text;
   final String? trailing;
 
@@ -115,8 +115,8 @@ class MonshaSectionLabel extends StatelessWidget {
 }
 
 /// The one big number a screen is about, with its state word under it.
-class MonshaMetric extends StatelessWidget {
-  const MonshaMetric({
+class AstructMetric extends StatelessWidget {
+  const AstructMetric({
     super.key,
     required this.label,
     required this.value,
@@ -131,9 +131,9 @@ class MonshaMetric extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = Palette.of(Theme.of(context).brightness);
-    return MonshaCard(
+    return AstructCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        MonshaSectionLabel(text: label),
+        AstructSectionLabel(text: label),
         const SizedBox(height: Space.sm),
         Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
           Text(value, style: Type.valueLarge(p).copyWith(fontSize: 38, color: tone)),

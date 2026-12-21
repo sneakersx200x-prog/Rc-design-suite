@@ -58,7 +58,7 @@ void main() {
 
   test('the theme builds for both brightnesses and carries the palette', () {
     for (final b in Brightness.values) {
-      final t = buildMonshaTheme(b);
+      final t = buildAstructTheme(b);
       final p = Palette.of(b);
       expect(t.brightness, b);
       expect(t.scaffoldBackgroundColor, p.background);

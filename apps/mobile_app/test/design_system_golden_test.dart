@@ -25,32 +25,32 @@ Widget _specimen(Brightness b) {
   final p = Palette.of(b);
   return MaterialApp(
     debugShowCheckedModeBanner: false,
-    theme: buildMonshaTheme(b),
+    theme: buildAstructTheme(b),
     home: Scaffold(
       backgroundColor: p.background,
       body: Padding(
         padding: const EdgeInsets.all(Space.lg),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          MonshaSectionLabel(text: 'Component specimen', trailing: b == Brightness.dark ? 'DARK' : 'LIGHT'),
+          AstructSectionLabel(text: 'Component specimen', trailing: b == Brightness.dark ? 'DARK' : 'LIGHT'),
           const SizedBox(height: Space.md),
-          MonshaMetric(
+          AstructMetric(
             label: 'Governing check',
             value: '0.965',
             state: 'under 1.0',
             tone: p.warning,
           ),
           const SizedBox(height: Space.md),
-          MonshaCard(
+          AstructCard(
             child: Column(children: [
-              MonshaValueRow(label: 'Section', value: '250 x 450', unit: 'mm'),
-              MonshaValueRow(label: 'Design moment', value: '98.9', unit: 'kN·m'),
-              MonshaValueRow(
+              AstructValueRow(label: 'Section', value: '250 x 450', unit: 'mm'),
+              AstructValueRow(label: 'Design moment', value: '98.9', unit: 'kN·m'),
+              AstructValueRow(
                 label: 'Steel, hogging',
                 value: '822',
                 unit: 'mm²',
                 note: 'sized at d 389 mm, the depth the top steel sits at',
               ),
-              MonshaValueRow(
+              AstructValueRow(
                 label: 'Fire',
                 value: 'not evaluated',
                 tone: p.warning,
@@ -60,9 +60,9 @@ Widget _specimen(Brightness b) {
           ),
           const SizedBox(height: Space.md),
           Wrap(spacing: Space.sm, children: [
-            MonshaStatusChip(word: 'REVIEW', tone: p.warning),
-            MonshaStatusChip(word: 'FAIL', tone: p.error),
-            MonshaStatusChip(word: 'NOT VERIFIED', tone: p.info),
+            AstructStatusChip(word: 'REVIEW', tone: p.warning),
+            AstructStatusChip(word: 'FAIL', tone: p.error),
+            AstructStatusChip(word: 'NOT VERIFIED', tone: p.info),
           ]),
           const SizedBox(height: Space.md),
           Text('1234567890 · 0.965 · 98.9 · 822', style: Type.value(p)),

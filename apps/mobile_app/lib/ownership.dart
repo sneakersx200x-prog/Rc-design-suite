@@ -13,7 +13,7 @@ class Ownership {
 
   static const String copyrightAr =
       '© 2026 عبدالرحمن ممدوح — جميع الحقوق محفوظة';
-  static const String productLine = 'Monsha — RC Design Suite';
+  static const String productLine = 'ASTRUCT — RC Design Suite';
   static const String developedByAr = 'تطوير وتنفيذ: عبدالرحمن ممدوح، المطور الوحيد';
   static const String developedByEn = 'All rights reserved. Developed solely by Abdelrahman Mamdouh.';
 
@@ -111,7 +111,7 @@ class AboutScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(Space.lg),
         children: [
-          Text('Monsha', style: Type.title(p)),
+          Text('ASTRUCT', style: Type.title(p)),
           const SizedBox(height: 2),
           Text('RC Design Suite · ECP 203 / 2025', style: Type.caption(p)),
           const SizedBox(height: Space.lg),

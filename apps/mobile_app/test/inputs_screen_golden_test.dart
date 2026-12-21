@@ -35,7 +35,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: buildMonshaTheme(Brightness.dark),
+      theme: buildAstructTheme(Brightness.dark),
       home: const InputsScreen(),
     ));
     await tester.pumpAndSettle();
@@ -48,7 +48,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: buildMonshaTheme(Brightness.dark),
+      theme: buildAstructTheme(Brightness.dark),
       home: InputsScreen(
         // The two cases the card has to show: the beam passing on plain cover,
         // and his column passing only through 25 mm of cement plaster.

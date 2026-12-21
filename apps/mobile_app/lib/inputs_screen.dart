@@ -106,7 +106,7 @@ class _InputsScreenState extends State<InputsScreen> {
       body: ListView(
         padding: const EdgeInsets.all(Space.lg),
         children: [
-          MonshaSectionLabel(
+          AstructSectionLabel(
             text: tr('Concrete cover'),
             trailing: trf('fire period {0} h', [
               covers.fireHours.toStringAsFixed(
@@ -150,9 +150,9 @@ class _InputsScreenState extends State<InputsScreen> {
             style: Type.caption(p),
           ),
           const SizedBox(height: Space.lg),
-          MonshaCard(
+          AstructCard(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              MonshaSectionLabel(text: tr('FIRE VERDICT'), trailing: tr('per element')),
+              AstructSectionLabel(text: tr('FIRE VERDICT'), trailing: tr('per element')),
               const SizedBox(height: Space.sm),
               for (final f in covers.fields)
                 Padding(
@@ -205,10 +205,10 @@ class _PeriodCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = Palette.of(Theme.of(context).brightness);
-    return MonshaCard(
+    return AstructCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Expanded(child: MonshaSectionLabel(text: tr('FIRE PERIOD'), trailing: tr('hours'))),
+          Expanded(child: AstructSectionLabel(text: tr('FIRE PERIOD'), trailing: tr('hours'))),
           _Choice<double>(
             value: covers.fireHours,
             options: periods,
@@ -282,11 +282,11 @@ class _DurabilityCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = Palette.of(Theme.of(context).brightness);
     final unset = covers.durabilityCoverMm <= 0;
-    return MonshaCard(
+    return AstructCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Expanded(
-              child: MonshaSectionLabel(text: tr('DURABILITY'), trailing: tr('tables 2-1 to 2-3'))),
+              child: AstructSectionLabel(text: tr('DURABILITY'), trailing: tr('tables 2-1 to 2-3'))),
           _Choice<ExposureClass>(
             value: covers.exposure,
             options: ExposureClass.values,
@@ -346,7 +346,7 @@ class _CoverCard extends StatelessWidget {
     final failing = field.belowFireMinimum;
     final closesWithPlaster = field.meetsWithPlaster;
     final tone = failing ? p.error : (closesWithPlaster ? p.warning : p.textPrimary);
-    return MonshaCard(
+    return AstructCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Expanded(
@@ -500,9 +500,9 @@ class _GeometryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = Palette.of(Theme.of(context).brightness);
-    return MonshaCard(
+    return AstructCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        MonshaSectionLabel(
+        AstructSectionLabel(
             text: tr('What the tables also require'),
             trailing: sym('${covers.fireHours.toStringAsFixed(covers.fireHours == covers.fireHours.roundToDouble() ? 0 : 1)} h')),
         const SizedBox(height: Space.sm),
