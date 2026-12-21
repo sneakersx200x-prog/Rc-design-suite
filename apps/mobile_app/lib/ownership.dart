@@ -11,11 +11,18 @@ import 'design/system/tokens.dart';
 class Ownership {
   const Ownership._();
 
+  // His credit line, character for character from his own workbook: the
+  // honorific, his family name and his code, in his order, with the © where he
+  // put it. Ours had a year we invented, no honorific, no family name and the ©
+  // at the front, which shortened his own name on his own product.
   static const String copyrightAr =
-      '© 2026 عبدالرحمن ممدوح — جميع الحقوق محفوظة';
+      'جميع الحقوق محفوظة © م. عبدالرحمن ممدوح خلف — كود: 52022085';
   static const String productLine = 'ASTRUCT · RC Design Suite';
+  // The sole-developer claim is his rule and stays: no other name appears as
+  // author or developer anywhere in the product.
   static const String developedByAr = 'تطوير وتنفيذ: عبدالرحمن ممدوح، المطور الوحيد';
-  static const String developedByEn = 'All rights reserved. Developed solely by Abdelrahman Mamdouh.';
+  static const String developedByEn =
+      'All Rights Reserved © Eng. Abdelrahman Mamdouh Khalaf — ID: 52022085';
 
   /// The block as one string, for a document footer or a text export.
   static const String plain = '$copyrightAr\n$productLine\n$developedByAr\n$developedByEn';
