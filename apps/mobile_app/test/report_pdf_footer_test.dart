@@ -13,6 +13,17 @@ import 'report_position.dart';
 // shipped with his credit line present in the content stream and printed below
 // the page box, and every check that only looked for the string passed it.
 
+
+/// Where the test writes its sample file. On this machine that is /downloads,
+/// where a person can look at it; on a build machine there is no such folder,
+/// so it falls back to the system temp directory. A test that insists on a
+/// folder only one machine has fails the build for the wrong reason.
+Directory sampleDirectory() {
+  final downloads = Directory('/downloads');
+  if (downloads.existsSync()) return downloads;
+  return Directory.systemTemp.createTempSync('astruct-sample');
+}
+
 void main() {
   test('the slab sheet draws every word inside the page', () async {
     const inputs = SlabInputs(fcu: 30, fy: 400, cover: 20, barDiameter: 10, thickness: 140);
@@ -54,7 +65,7 @@ void main() {
       config: design.config,
       group: g,
     ).build();
-    File('/downloads/column_report.pdf').writeAsBytesSync(bytes);
+    File('${sampleDirectory().path}/column_report.pdf').writeAsBytesSync(bytes);
     expectWordsInsideThePage(bytes, what: 'the column sheet');
   });
 }

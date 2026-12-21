@@ -8,6 +8,17 @@ import 'package:astruct/slab_two_way.dart';
 // The page as a file: A4, vector text, selectable. Written to disk here so the
 // page can be looked at as a page and the file searched as a file.
 
+
+/// Where the test writes its sample file. On this machine that is /downloads,
+/// where a person can look at it; on a build machine there is no such folder,
+/// so it falls back to the system temp directory. A test that insists on a
+/// folder only one machine has fails the build for the wrong reason.
+Directory sampleDirectory() {
+  final downloads = Directory('/downloads');
+  if (downloads.existsSync()) return downloads;
+  return Directory.systemTemp.createTempSync('astruct-sample');
+}
+
 void main() {
   test('the slab report is a PDF he could sign', () async {
     const inputs = SlabInputs(fcu: 30, fy: 400, cover: 20, barDiameter: 10, thickness: 140);
@@ -41,7 +52,7 @@ void main() {
       inputs: inputs,
       design: d,
     ).build();
-    final out = File('/downloads/slab_report.pdf');
+    final out = File('${sampleDirectory().path}/slab_report.pdf');
     out.writeAsBytesSync(bytes);
     expect(out.lengthSync(), greaterThan(4000));
   });

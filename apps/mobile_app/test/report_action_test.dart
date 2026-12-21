@@ -8,6 +8,17 @@ import 'package:astruct/report/report_action.dart';
 // The button's own path, without a phone: the file is written where the app
 // writes it, the bytes are a PDF, and the name is the project's name.
 
+
+/// Where the test writes its sample file. On this machine that is /downloads,
+/// where a person can look at it; on a build machine there is no such folder,
+/// so it falls back to the system temp directory. A test that insists on a
+/// folder only one machine has fails the build for the wrong reason.
+Directory sampleDirectory() {
+  final downloads = Directory('/downloads');
+  if (downloads.existsSync()) return downloads;
+  return Directory.systemTemp.createTempSync('astruct-sample');
+}
+
 void main() {
   test('the file lands on disk as a PDF, named after the project', () async {
     final tmp = Directory.systemTemp.createTempSync('astruct-report');
@@ -49,6 +60,6 @@ void main() {
       group: design.groups.first,
       isDemo: false,
     ).build();
-    File('/downloads/column_project.pdf').writeAsBytesSync(bytes);
+    File('${sampleDirectory().path}/column_project.pdf').writeAsBytesSync(bytes);
   });
 }
