@@ -342,9 +342,15 @@ List<B3Box> buildBuildingBoxes(
     final rise = model.storeyHeightM;
     const treads = 9;
     final midX = (s.x0 + s.x1) / 2;
-    final run = s.d;
-    final going = run / treads;
+    // A going and a rise a stair actually has, rather than the shaft divided
+    // into nine. Dividing the shaft gave a tread 0.67 m deep against a 0.17 m
+    // rise, a ramp with sawteeth: the flights read as shelves rather than as a
+    // stair, and the landing had nowhere to be. At 0.28 m going and half a
+    // storey of rise per flight the run is 2.52 m, which leaves the rest of the
+    // shaft for the half landing, where a stair's landing belongs.
+    const going = 0.28;
     final stepRise = rise / (treads * 2);
+    final flightRun = going * treads;
     for (var k = 0; k < treads; k++) {
       final z = below + stepRise * (k + 1);
       out.add(
@@ -364,8 +370,8 @@ List<B3Box> buildBuildingBoxes(
         'landing',
         s.x0,
         s.x1,
-        s.y0,
-        s.y0 + going,
+        s.y0 + flightRun,
+        s.y1,
         below + rise / 2 - 0.15,
         below + rise / 2,
       ),
