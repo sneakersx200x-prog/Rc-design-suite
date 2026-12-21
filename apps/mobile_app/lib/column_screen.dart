@@ -434,7 +434,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
       ),
       const SizedBox(height: 24),
       if (_ref != null) ...[
-        SectionLabel(tr('HIS SHEET, BUILD374, FROZEN'), trailing: tr('not his current file')),
+        SectionLabel(tr('HIS SHEET, BUILD374, FROZEN'), trailing: tr('not current')),
         const SizedBox(height: 4),
         SheetValue(label: tr('Section'), value: sizePair(_n(_ref!.b), _n(_ref!.h))),
         if (hisBuild399Sections[_ref!.code] case final now?)
