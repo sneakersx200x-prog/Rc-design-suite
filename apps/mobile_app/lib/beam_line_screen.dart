@@ -9,6 +9,64 @@ import 'continuous_beam.dart';
 import 'design/bar_shapes.dart';
 import 'design/continuous_beam_diagrams.dart';
 import 'design/tokens.dart';
+import 'app_state.dart';
+import 'l10n.dart';
+import 'report/beam_pdf.dart';
+import 'report/report_action.dart';
+
+/// One tap and this beam line's sheet exists as a PDF, named after his project.
+class _ReportButton extends StatefulWidget {
+  const _ReportButton({required this.line, required this.lineDesign});
+
+  final BeamLine line;
+  final BeamLineDesign lineDesign;
+
+  @override
+  State<_ReportButton> createState() => _ReportButtonState();
+}
+
+class _ReportButtonState extends State<_ReportButton> {
+  bool _making = false;
+
+  Future<void> _make() async {
+    setState(() => _making = true);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final project = AppState.instance.projectName;
+    try {
+      final name = project ?? 'Default model (demo)';
+      final path = await ReportAction.save(
+        fileName: ReportAction.fileName('Beam ${widget.line.name}', name),
+        build: () => BeamPdfReport(
+          projectName: name,
+          revision: 'A',
+          date: DateTime.now(),
+          member: 'Beam ${widget.line.name}',
+          inputs: widget.lineDesign.inputs,
+          design: widget.lineDesign.design,
+          isDemo: project == null,
+        ).build(),
+      );
+      messenger?.showSnackBar(SnackBar(content: Text(trf('Saved: {0}', [path]))));
+    } catch (e) {
+      messenger?.showSnackBar(SnackBar(content: Text(trf('Could not make the file: {0}', ['$e']))));
+    } finally {
+      if (mounted) setState(() => _making = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: SizedBox(
+          width: double.infinity,
+          child: OutlinedButton.icon(
+            icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
+            label: Text(tr('PDF report for this beam')),
+            onPressed: _making ? null : _make,
+          ),
+        ),
+      );
+}
 
 // One beam line, tapped from the model: its loading, its shear and its moment,
 // solved by the app from the line's own spans and the load the model puts on
@@ -75,6 +133,7 @@ class BeamLineScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(12, 6, 12, 28),
         children: [
+          _ReportButton(line: line, lineDesign: lineDesign),
           Text(line.axis,
               style: const TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, color: Color(0xFF8CA0B8))),
           const SizedBox(height: 10),

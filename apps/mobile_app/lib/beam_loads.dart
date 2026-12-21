@@ -128,6 +128,7 @@ class BeamLineDesign {
   const BeamLineDesign({
     required this.design,
     required this.result,
+    required this.inputs,
     required this.designLoadKNm,
     required this.slabLoadKNm,
     required this.wallKNm,
@@ -137,6 +138,10 @@ class BeamLineDesign {
 
   final BeamDesign design;
   final ContinuousBeamResult result;
+
+  /// The inputs the design was actually made with, so a report prints the
+  /// cover and the bars the section was measured with and not a copy.
+  final BeamDesignInputs inputs;
 
   /// The total uniform load the design was made against, kN/m, and its parts.
   final double designLoadKNm;
@@ -180,6 +185,7 @@ BeamLineDesign designBeamLineWithLoads(
       ? 0.0
       : (lm.liveFactor * lm.liveKnm2 / model.designLoadKnm2).clamp(0.0, 1.0);
   var depthMm = 0.0;
+  var usedInputs = const BeamDesignInputs();
   late BeamDesign d;
   late ContinuousBeamResult r;
   var envelope = const BeamPatternEnvelope(
@@ -232,9 +238,7 @@ BeamLineDesign designBeamLineWithLoads(
       ],
       columnWidthM: columnWidthM,
     );
-    d = designBeamLine(
-      r,
-      BeamDesignInputs(
+    usedInputs = BeamDesignInputs(
         widthMm: model.beamWidthM * 1000,
         flangeWidthMm: flangeWidthMmFor(model, line),
         maxDepthMm: (model.storeyHeightM - model.slabThicknessM - 2.1) * 1000,
@@ -243,8 +247,8 @@ BeamLineDesign designBeamLineWithLoads(
         shearOverrideKN: shearEnvelope.maxShearAtFaceKN,
         momentOverrideKNm: envelope.maxAbsMomentKNm,
         hoggingOverrideKNm: envelope.maxHoggingKNm,
-      ),
     );
+    d = designBeamLine(r, usedInputs);
     if (d.depthMm <= 0) break;
     depthMm = d.depthMm;
     // His AB: concrete weight of the web below the slab.
@@ -253,6 +257,7 @@ BeamLineDesign designBeamLineWithLoads(
   return BeamLineDesign(
     design: d,
     result: r,
+    inputs: usedInputs,
     designLoadKNm: slab.momentKNm.first + model.deadFactor * (wall + self),
     slabLoadKNm: slab.momentKNm.first,
     wallKNm: wall,
