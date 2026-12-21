@@ -5,6 +5,7 @@ import '../slab_engine.dart';
 import '../slab_two_way.dart';
 import 'beam_pdf.dart';
 import 'column_pdf.dart';
+import '../family_verdict.dart';
 import 'set_pdf.dart';
 import 'slab_pdf.dart';
 
@@ -42,6 +43,7 @@ SetPdfReport setForModel(
       ReportMember(
         title: 'Slab panels',
         count: panels.length,
+        verdicts: [for (final _ in panels) slabSheetStatus()],
         page: (f, doc, first, total) => [
           for (var i = 0; i < panels.length; i++)
             SlabPdfReport(
@@ -64,6 +66,10 @@ SetPdfReport setForModel(
       ReportMember(
         title: 'Column groups',
         count: columns.design.groups.length,
+        verdicts: [
+          for (final g in columns.design.groups)
+            columnGroupStatus(g, fireCoverPass: columns.design.fireCoverPass)
+        ],
         page: (f, doc, first, total) => [
           for (var i = 0; i < columns.design.groups.length; i++)
             ColumnPdfReport(
@@ -79,6 +85,7 @@ SetPdfReport setForModel(
       ReportMember(
         title: 'Beam lines',
         count: beams.length,
+        verdicts: [for (final _ in beams) beamSheetStatus()],
         page: (f, doc, first, total) => [
           for (var i = 0; i < beams.length; i++)
             BeamPdfReport(

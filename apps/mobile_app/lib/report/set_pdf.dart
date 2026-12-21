@@ -1,6 +1,7 @@
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import '../family_verdict.dart';
 import 'report_fonts.dart';
 import 'report_shell.dart';
 
@@ -10,6 +11,7 @@ class ReportMember {
     required this.title,
     required this.count,
     required this.page,
+    this.verdicts = const [],
   });
 
   /// What the contents list calls this group of sheets.
@@ -17,6 +19,11 @@ class ReportMember {
 
   /// How many sheets it contributes.
   final int count;
+
+  /// One status sentence per sheet, for the family verdict on the cover. A
+  /// sheet that passes its checks but disclaims its model is OPEN, and the
+  /// cover must say so rather than let a count of clean sheets imply it.
+  final List<String> verdicts;
 
   /// The pages, numbered by the set so the footer says "Sheet 3 of 9".
   final List<pw.Page> Function(ReportFonts f, pw.Document doc, int firstSheet, int sheetCount) page;
@@ -96,6 +103,12 @@ class SetPdfReport {
                               child: pw.Text(m.title, style: f.t(9))),
                           pw.Text('${m.count} ${m.count == 1 ? 'sheet' : 'sheets'}',
                               style: f.t(8, color: ReportShell.muted)),
+                          if (m.verdicts.isNotEmpty) ...[
+                            pw.SizedBox(width: 10),
+                            pw.Text(
+                                '${FamilyVerdict.of(m.verdicts).word}  ${FamilyVerdict.of(m.verdicts).counts}',
+                                style: f.t(7.4, color: ReportShell.muted)),
+                          ],
                         ]),
                       )),
                   pw.SizedBox(height: 10),

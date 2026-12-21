@@ -8,6 +8,7 @@ import 'column_biaxial_check.dart';
 import 'column_convergence.dart';
 import 'column_engine.dart';
 import 'column_reference.dart';
+import 'family_verdict.dart';
 import 'cover_inputs.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/sheet_stored_values.dart';
@@ -117,17 +118,16 @@ class _ColumnScreenState extends State<ColumnScreen> {
     return g.axialUtil > g.bendingUtil ? g.axialUtil : g.bendingUtil;
   }
 
-  /// Utilisation is a ratio the engine compares against 1. Above 1 is a
-  /// failure of that check, and the screen says so in red.
-  Color get _wordColor => _worstUtil > 1.0 ? Sheet.p.fail : Sheet.p.review;
-
   @override
   Widget build(BuildContext context) {
     return SheetScaffold(
       title: tr('Columns'),
       subtitle: tr('COLUMNS / STOREY GROUPS'),
-      stateWord: _worstUtil > 1.0 ? 'FAIL' : 'REVIEW',
-      stateColor: _wordColor,
+      // The header word is the family's, counted over every group in four
+      // classes, so a failure anywhere is not hidden by the row on screen and
+      // an OPEN family is not called REVIEW.
+      stateWord: FamilyVerdict.of(design.groups.map(_statusOf)).word,
+      stateColor: FamilyVerdict.of(design.groups.map(_statusOf)).color,
       tabs: [tr('GROUPS'), tr('DETAIL')],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
@@ -239,6 +239,13 @@ class _ColumnScreenState extends State<ColumnScreen> {
     );
   }
 
+  /// What one column group row claims, in the four classes: a utilisation over
+  /// 1.0 or a size that does not carry its own demand is a FAIL; a cover below
+  /// the fire requirement is a REVIEW; a row that passes the arithmetic but has
+  /// no verified code model is OPEN, never CLEAN.
+  String _statusOf(ColumnGroupResult g) =>
+      columnGroupStatus(g, fireCoverPass: design.fireCoverPass);
+
   List<Widget> _groups() {
     final groups = design.groups;
     return [
@@ -248,6 +255,10 @@ class _ColumnScreenState extends State<ColumnScreen> {
       const SizedBox(height: 6),
       SectionLabel(trf('{0} GROUPS', ['${groups.length}']), trailing: tr('tap a row')),
       const SizedBox(height: 8),
+      FamilyVerdictStrip(
+        verdict: FamilyVerdict.of(groups.map(_statusOf)),
+        label: trf('{0} groups', ['${groups.length}']),
+      ),
       for (var i = 0; i < groups.length; i++) _groupRow(i, groups[i]),
       const SizedBox(height: 14),
       Text(tr('The list opens on the governing row: the group with the higher of its two utilisations.'),

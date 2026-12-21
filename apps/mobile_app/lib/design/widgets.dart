@@ -85,10 +85,19 @@ MStatusKind statusKindOf(String text) {
     return MStatusKind.fail;
   }
   if (s.contains('REVIEW')) return MStatusKind.review;
+  // A sentence that passes a check and then disclaims the model behind it is
+  // OPEN, not CLEAN. "Not otherwise verified" is the wording his footings use,
+  // and it slipped past this list once already: the twelve footings read as
+  // checked while every one of them disclaimed its model.
   final disclaims = s.contains('UNVERIFIED') ||
       s.contains('NOT VERIFIED') ||
+      s.contains('NOT OTHERWISE VERIFIED') ||
+      s.contains('OTHERWISE VERIFIED') ||
       s.contains('NOT EVALUATED') ||
       s.contains('NOT CHECKED') ||
+      s.contains('DISCLAIM') ||
+      s.contains('NO IDENTIFIED SOURCE') ||
+      s.contains('NOT IDENTIFIED') ||
       s.contains('ASSUMED');
   final affirms = s.contains('OK') ||
       s.contains('PASS') ||

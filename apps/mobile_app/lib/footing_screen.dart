@@ -5,6 +5,7 @@ import 'design/footing_drawings.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/sheet_stored_values.dart';
 import 'design/tokens.dart';
+import 'family_verdict.dart';
 import 'footing_engine.dart';
 
 // ---- footings -------------------------------------------------------------
@@ -41,12 +42,15 @@ class _FootingScreenState extends State<FootingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final over = _row.utilisation > 1.0;
+    // The word at the top is the family's, not the selected row's: a family
+    // that is OPEN must not wear REVIEW over it, and one that holds a failure
+    // must not wear a clean word because the row on screen passed.
+    final family = FamilyVerdict.of(design.results.map(_statusOf));
     return SheetScaffold(
       title: 'Footings',
       subtitle: 'FOOTINGS / ISOLATED',
-      stateWord: over ? 'FAIL' : 'REVIEW',
-      stateColor: over ? Sheet.p.fail : Sheet.p.review,
+      stateWord: family.word,
+      stateColor: family.color,
       tabs: const ['FOOTINGS', 'DETAIL'],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
@@ -59,12 +63,25 @@ class _FootingScreenState extends State<FootingScreen> {
     return [
       SectionLabel('${rows.length} FOOTINGS', trailing: 'tap a row'),
       const SizedBox(height: 8),
+      // The family verdict, in four classes. Every footing here passes its
+      // bearing check and none of them has a verified code model, so the family
+      // is OPEN and not CLEAN: nothing failed, and nothing was proved either.
+      FamilyVerdictStrip(
+        verdict: FamilyVerdict.of(rows.map(_statusOf)),
+        label: '${rows.length} footings',
+      ),
       for (var i = 0; i < rows.length; i++) _footingRow(i, rows[i]),
       const SizedBox(height: 14),
       Text('The list opens on the footing with the highest utilisation of its bearing pressure against the allowable.',
           style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, height: 1.4, color: Sheet.p.muted)),
     ];
   }
+
+  /// What one footing row claims. A row that passes its bearing check but
+  /// whose model is not verified is OPEN, not CLEAN.
+  String _statusOf(FootingResult f) => f.utilisation > 1.0
+      ? 'FAIL: bearing utilisation ${f.utilisation.toStringAsFixed(3)} over 1.0'
+      : 'PASS on bearing pressure; footing code/model not otherwise verified';
 
   Widget _footingRow(int i, FootingResult f) {
     final selected = i == _selected;

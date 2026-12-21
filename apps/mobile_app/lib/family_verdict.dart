@@ -1,0 +1,150 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'column_engine.dart';
+import 'design/widgets.dart' show MStatusKind, statusKindOf;
+
+// A family verdict, counted in four classes and never collapsed into three.
+//
+// The classes are FAIL, REVIEW, OPEN and CLEAN. OPEN is a row that passed the
+// checks it ran but disclaims its model, the way every footing row carries
+// "footing code/model not otherwise verified" while nothing fails. OPEN is not
+// CLEAN, it is not not-applicable, and it is not the same as an empty row: a
+// family whose rows all disclaim their model is OPEN, and a family with one
+// FAIL and ten OPEN rows is a FAIL that still says OPEN 10. The counts are
+// always printed together so a failure can never hide the rows beside it.
+
+class FamilyVerdict {
+  const FamilyVerdict({
+    required this.fail,
+    required this.review,
+    required this.open,
+    required this.clean,
+    required this.empty,
+  });
+
+  final int fail;
+  final int review;
+  final int open;
+  final int clean;
+
+  /// Rows with nothing to say. Counted, and never folded into CLEAN.
+  final int empty;
+
+  int get total => fail + review + open + clean + empty;
+
+  static const FamilyVerdict none =
+      FamilyVerdict(fail: 0, review: 0, open: 0, clean: 0, empty: 0);
+
+  /// Count a family from the status sentences its rows carry.
+  static FamilyVerdict of(Iterable<String> statuses) {
+    var f = 0, r = 0, o = 0, c = 0, e = 0;
+    for (final s in statuses) {
+      switch (statusKindOf(s)) {
+        case MStatusKind.fail:
+          f++;
+        case MStatusKind.review:
+          r++;
+        case MStatusKind.open:
+          o++;
+        case MStatusKind.clean:
+          c++;
+        case MStatusKind.none:
+          e++;
+      }
+    }
+    return FamilyVerdict(fail: f, review: r, open: o, clean: c, empty: e);
+  }
+
+  /// The worst class the family holds. OPEN outranks CLEAN, because a row that
+  /// disclaims its model has not been passed by anything.
+  String get word {
+    if (fail > 0) return 'FAIL';
+    if (review > 0) return 'REVIEW';
+    if (open > 0) return 'OPEN';
+    if (clean > 0) return 'CLEAN';
+    return 'EMPTY';
+  }
+
+  Color get color => switch (word) {
+        'FAIL' => const Color(0xFFE05B5B),
+        'REVIEW' => const Color(0xFFE0A44A),
+        'OPEN' => const Color(0xFF8C93A8),
+        'CLEAN' => const Color(0xFF3FA96A),
+        _ => const Color(0xFF8C93A8),
+      };
+
+  /// Every class, every count, in one line. The four numbers always appear so
+  /// that FAIL 1 · OPEN 10 cannot be read as FAIL 1.
+  String get counts =>
+      'FAIL $fail · REVIEW $review · OPEN $open · CLEAN $clean${empty > 0 ? ' · EMPTY $empty' : ''}';
+
+  String get line => '$word · $counts';
+}
+
+/// The family verdict as a strip above a list of rows.
+class FamilyVerdictStrip extends StatelessWidget {
+  const FamilyVerdictStrip({super.key, required this.verdict, required this.label});
+  final FamilyVerdict verdict;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: verdict.color.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: verdict.color.withValues(alpha: 0.45)),
+      ),
+      child: Row(children: [
+        Text(verdict.word,
+            style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.4,
+                color: verdict.color)),
+        const SizedBox(width: 10),
+        Flexible(
+          child: Text('$label · ${verdict.counts}',
+              style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 11,
+                  height: 1.3,
+                  color: verdict.color)),
+        ),
+      ]),
+    );
+  }
+}
+
+/// What one column group row claims, in the four classes: a utilisation over
+/// 1.0 or a size that does not carry its own demand is a FAIL; a cover below
+/// the fire requirement is a REVIEW; a row that passes the arithmetic but has
+/// no verified code model is OPEN, never CLEAN.
+String columnGroupStatus(ColumnGroupResult g, {required bool fireCoverPass}) {
+  if (g.axialUtil > 1.0 || g.bendingUtil > 1.0) {
+    return 'FAIL: a utilisation over 1.0';
+  }
+  if (!g.publishedCarriesDemand) {
+    return 'FAIL: the published size does not carry its own demand';
+  }
+  if (!fireCoverPass) {
+    return 'REVIEW: cover below the fire requirement';
+  }
+  return 'PASS on the arithmetic; the column model is not verified against a code clause';
+}
+
+/// What one slab sheet claims. Its arithmetic is checked; the plate coefficient
+/// table behind the moments has no identified source in the 2025 print, so the
+/// row is OPEN.
+String slabSheetStatus() =>
+    'PASS on the arithmetic; the plate coefficient table has no identified source, so the model is not verified';
+
+/// What one beam sheet claims: his workbook has no deflection block, so the
+/// deflection line is a REVIEW on every beam.
+String beamSheetStatus() =>
+    'REVIEW: his workbook has no beam deflection block, and the span/depth rule is ours';
