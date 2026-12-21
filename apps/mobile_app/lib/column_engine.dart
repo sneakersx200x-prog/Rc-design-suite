@@ -790,7 +790,7 @@ ColumnsDesign modelColumnDesign(BuildingModel model,
   // beam line, which is what the card used to be designed on.
   final frames = <String, LineFrameResult>{
     for (final l in model.beamLines)
-      l.name: solveLineFrame(model, l, columnSideMmById: columnSideMmById),
+      l.name: solveLineFrameEnveloped(model, l, columnSideMmById: columnSideMmById),
   };
 
   final locations = <ColumnLocation>[];

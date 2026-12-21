@@ -13,7 +13,10 @@ void main() {
   final design = modelColumnDesign(model);
   final x2 = model.beamLines.firstWhere((l) => l.name == 'X2');
   final hogging = designBeamLineWithLoads(model, x2).result.maxHogging.abs();
-  final frame = solveLineFrame(model, x2);
+  // The design reads the pattern envelope, so the test reads the same solve:
+  // comparing it with the single all-spans-loaded case would test a path the
+  // design no longer takes.
+  final frame = solveLineFrameEnveloped(model, x2);
 
   test('the column moment is the frame\'s share, not the beam hogging', () {
     // C8 is the interior column on X2's line at support index 2.
@@ -43,4 +46,18 @@ void main() {
     expect(c8g1.bMm, lessThanOrEqualTo(600));
     expect(c8g1.hMm, lessThanOrEqualTo(600));
   });
+
+  test('pattern loading gives an interior support the moment a single case cancels', () {
+    final single = solveLineFrame(model, x2);
+    final enveloped = solveLineFrameEnveloped(model, x2);
+    final singleMax = [for (final l in single.momentByStoreyKNm) l[1].abs()]
+        .reduce((a, b) => a > b ? a : b);
+    final envMax = [for (final l in enveloped.momentByStoreyKNm) l[1].abs()]
+        .reduce((a, b) => a > b ? a : b);
+    expect(envMax, greaterThan(singleMax + 1e-6));
+  });
 }
+
+// Pattern loading is the only thing that puts a moment into an interior joint:
+// with every span loaded the two beam ends meeting there cancel, and the column
+// is handed zero. This holds the envelope in place.

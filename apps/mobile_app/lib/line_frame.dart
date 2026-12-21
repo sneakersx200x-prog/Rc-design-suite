@@ -176,7 +176,7 @@ int? columnIndexAtSupport(BuildingModel model, String lineName, int support) {
 /// uniform guess for the whole building; that is what makes a second pass
 /// different from the first.
 LineFrameResult solveLineFrame(BuildingModel model, BeamLine line,
-    {Map<String, int>? columnSideMmById}) {
+    {Map<String, int>? columnSideMmById, List<double>? loadKNm}) {
   final spans = [for (final b in line.beams) b.spanM];
   final supports = spans.length + 1;
   final storeys = model.floors.clamp(1, 20);
@@ -187,13 +187,14 @@ LineFrameResult solveLineFrame(BuildingModel model, BeamLine line,
   // factors. The solver is fed by that calculation, not by a second one.
   final frameLoads = computeFrameLoads(model, FrameLoadInputs.fromLoads(model.loads));
   final prefix = line.name;
-  final w = <double>[
-    for (var i = 0; i < spans.length; i++)
-      frameLoads.lines
-              .firstWhere((l) => l.name == '$prefix-${i + 1}',
-                  orElse: () => frameLoads.lines.first)
-              .factoredKnm(frameLoads.inputs),
-  ];
+  final w = loadKNm ??
+      <double>[
+        for (var i = 0; i < spans.length; i++)
+          frameLoads.lines
+                  .firstWhere((l) => l.name == '$prefix-${i + 1}',
+                      orElse: () => frameLoads.lines.first)
+                  .factoredKnm(frameLoads.inputs),
+      ];
 
   final uniformWidth = model.columnSideM;
   const eModulus = 30000.0; // kN/m2, ECP's secant modulus for fcu 25 to 30
@@ -300,6 +301,65 @@ LineFrameResult solveLineFrame(BuildingModel model, BeamLine line,
     momentByStoreyKNm: momentByStorey,
     axialByStoreyKN: axialByStorey,
     beamEndMomentsByStoreyKNm: beamByStorey,
+  );
+}
+
+/// The frame solved once per pattern case, with the column joint moment taken
+/// as the maximum over the cases at each support and each storey.
+///
+/// One load case with every span loaded cannot size a column at an interior
+/// support: the two beam ends meeting there carry equal hogging moments, their
+/// difference is zero, and the column is handed zero. Pattern loading is what
+/// breaks that symmetry, and it is the only thing that does. His sheet runs
+/// four cases per position and envelopes them (Calc rows 14903 to 14906, MAX at
+/// 14907), and Columns V and W read that envelope.
+///
+/// The axial and the reactions are taken from the fully loaded case, not from
+/// the envelope: a column's axial is largest with every span loaded, and the
+/// design's own axial comes from the beam's station envelope, a separate path
+/// this function does not touch.
+LineFrameResult solveLineFrameEnveloped(BuildingModel model, BeamLine line,
+    {Map<String, int>? columnSideMmById}) {
+  final base = spanLoads(model, line);
+  final n = line.beams.length;
+  final cases = <List<double>>[
+    [for (var i = 0; i < n; i++) base.dead[i]],
+    for (var i = 0; i < n; i++)
+      [
+        for (var k = 0; k < n; k++)
+          base.dead[k] + (k == i ? base.live[k] : 0.0),
+      ],
+    [for (var k = 0; k < n; k++) base.dead[k] + base.live[k]],
+  ];
+
+  LineFrameResult? full;
+  final momentEnv = <List<double>>[];
+  for (final w in cases) {
+    final r = solveLineFrame(model, line,
+        columnSideMmById: columnSideMmById, loadKNm: w);
+    full = r;
+    for (var l = 0; l < r.momentByStoreyKNm.length; l++) {
+      final row = r.momentByStoreyKNm[l];
+      if (l >= momentEnv.length) momentEnv.add([for (final v in row) v.abs()]);
+      for (var i = 0; i < row.length && i < momentEnv[l].length; i++) {
+        final v = row[i].abs();
+        if (v > momentEnv[l][i]) momentEnv[l][i] = v;
+      }
+    }
+  }
+
+  final f = full!;
+  return LineFrameResult(
+    columnTopMomentsKNm: momentEnv.isEmpty ? f.columnTopMomentsKNm : momentEnv.first,
+    columnBaseMomentsKNm: f.columnBaseMomentsKNm,
+    columnAxialKN: f.columnAxialKN,
+    beamEndMomentsKNm: f.beamEndMomentsKNm,
+    totalLoadKN: f.totalLoadKN,
+    totalReactionKN: f.totalReactionKN,
+    storeys: f.storeys,
+    momentByStoreyKNm: momentEnv.isEmpty ? f.momentByStoreyKNm : momentEnv,
+    axialByStoreyKN: f.axialByStoreyKN,
+    beamEndMomentsByStoreyKNm: f.beamEndMomentsByStoreyKNm,
   );
 }
 
