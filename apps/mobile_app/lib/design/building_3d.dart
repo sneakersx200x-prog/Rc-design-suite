@@ -428,17 +428,27 @@ class Building3DPainter extends CustomPainter {
   static const double _cos = 0.866;
   static const double _sin = 0.5;
 
-  Color _tone(String kind) => switch (kind) {
-    'column' => Color.lerp(ground, soft, 0.34)!,
-    'beam' => Color.lerp(ground, soft, 0.44)!,
-    'slab' => Color.lerp(ground, soft, 0.22)!,
-    'wall' => Color.lerp(ground, soft, 0.30)!,
-    'balcony' => Color.lerp(ground, soft, 0.26)!,
-    'railing' => Color.lerp(ground, soft, 0.58)!,
-    'stair' => Color.lerp(ground, soft, 0.38)!,
-    'landing' => Color.lerp(ground, soft, 0.34)!,
-    _ => Color.lerp(ground, soft, 0.30)!,
-  };
+  /// Cast concrete, not a neutral grey: a warm grey body, a darker face in
+  /// shade, and a per element shift small enough to read as one material and
+  /// large enough that a whole plate is not one flat colour.
+  static const _concreteTop = Color(0xFFC9C3B8);
+
+  Color _body(String kind, int seed, {double shade = 0}) {
+    final base = switch (kind) {
+      'column' => 0.06,
+      'beam' => 0.02,
+      'slab' => 0.0,
+      'wall' => 0.02,
+      'balcony' => 0.01,
+      'railing' => 0.08,
+      'stair' => 0.04,
+      'landing' => 0.03,
+      _ => 0.02,
+    };
+    final jitter = ((seed * 37) % 7 - 3) * 0.012;
+    final k = (base + jitter + shade).clamp(0.0, 1.0);
+    return Color.lerp(_concreteTop, ink, k)!;
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -483,8 +493,12 @@ class Building3DPainter extends CustomPainter {
       ..lineTo(d.dx, d.dy)
       ..close();
 
+    var seed = 0;
     for (final b in sorted) {
-      final tone = _tone(b.kind);
+      seed++;
+      final topTone = _body(b.kind, seed);
+      final frontTone = _body(b.kind, seed, shade: 0.16);
+      final sideTone = _body(b.kind, seed, shade: 0.30);
       final top = quad(
         p(b.x0, b.y0, b.z1),
         p(b.x1, b.y0, b.z1),
@@ -504,34 +518,54 @@ class Building3DPainter extends CustomPainter {
         p(b.x1, b.y0, b.z0),
       );
 
-      canvas.drawPath(top, Paint()..color = tone);
-      if (b.kind == 'slab' || b.kind == 'balcony') {
-        canvas.drawPath(
-          top,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 0.9
-            ..color = ink.withValues(alpha: 0.45),
-        );
-      }
-      // A cut face is poche: the dark fill is what says "this is a section" and
-      // not "this model is missing a piece". A plate's own face is 140 mm, a few
-      // pixels at a whole building scale, and a line does not read as a solid, so
-      // a cut face is never drawn thinner than a minimum weight. A floor only: a
-      // thick cut face keeps its own thickness.
-      final poche = Color.lerp(tone, ink, 0.80)!;
+      final poche = Color.lerp(frontTone, ink, 0.80)!;
+      canvas.drawPath(top, Paint()..color = topTone);
       canvas.drawPath(
         frontFace,
-        Paint()
-          ..color = b.cut && !b.cutOnX ? poche : Color.lerp(tone, ink, 0.10)!,
+        Paint()..color = b.cut && !b.cutOnX ? poche : frontTone,
       );
       canvas.drawPath(
         side,
-        Paint()
-          ..color = b.cut && b.cutOnX
-              ? poche
-              : Color.lerp(tone, ink, b.cut ? 0.55 : 0.20)!,
+        Paint()..color = b.cut && b.cutOnX ? poche : sideTone,
       );
+
+      // Formwork: board marks every 150 mm on a vertical face, and panel joints
+      // every 1.2 m on a soffit or a top, drawn inside the face so they stop at
+      // its edges. This is what makes it read as concrete and not as a fill.
+      const board = 0.15, panel = 1.2;
+      final markPaint = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.7
+        ..color = ink.withValues(alpha: 0.10);
+      for (final face in [frontFace, side]) {
+        if (b.cut && (b.cutOnX ? face == side : face == frontFace)) continue;
+        canvas.save();
+        canvas.clipPath(face);
+        for (var z = b.z0 + board; z < b.z1 - 1e-9; z += board) {
+          final a = p(b.x0, b.y1, z), c = p(b.x1, b.y1, z);
+          final a2 = p(b.x1, b.y0, z), c2 = p(b.x1, b.y1, z);
+          canvas.drawLine(
+            face == frontFace ? a : a2,
+            face == frontFace ? c : c2,
+            markPaint,
+          );
+        }
+        canvas.restore();
+      }
+      canvas.save();
+      canvas.clipPath(top);
+      final topMark = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.7
+        ..color = ink.withValues(alpha: 0.08);
+      for (var x = b.x0 + panel; x < b.x1 - 1e-9; x += panel) {
+        canvas.drawLine(p(x, b.y0, b.z1), p(x, b.y1, b.z1), topMark);
+      }
+      for (var y = b.y0 + panel; y < b.y1 - 1e-9; y += panel) {
+        canvas.drawLine(p(b.x0, y, b.z1), p(b.x1, y, b.z1), topMark);
+      }
+      canvas.restore();
+
       if (b.cut) {
         final thin = math.max(0.0, 6.0 - (b.z1 - b.z0) * scale);
         if (thin > 0) {
@@ -551,6 +585,15 @@ class Building3DPainter extends CustomPainter {
         ..color = ink.withValues(alpha: 0.35);
       canvas.drawPath(frontFace, edge);
       canvas.drawPath(side, edge);
+      if (b.kind == 'slab' || b.kind == 'balcony') {
+        canvas.drawPath(
+          top,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 0.9
+            ..color = ink.withValues(alpha: 0.45),
+        );
+      }
     }
   }
 
