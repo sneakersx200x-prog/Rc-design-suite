@@ -56,6 +56,22 @@ void main() {
     }
   });
 
+  test('every balcony slab sits at a floor level', () {
+    // Against the floor levels, not against the facade: a balcony that lands
+    // between two slabs is a balcony nobody can walk onto.
+    for (final floors in [2, 5]) {
+      final m = BuildingModel(floors: floors);
+      final levels = [for (var f = 1; f <= floors; f++) f * m.storeyHeightM];
+      final slabs = buildBuildingBoxes(m).where((b) => b.kind == 'balcony').toList();
+      expect(slabs.length, floors);
+      for (final s in slabs) {
+        final level = levels.reduce((a, b) => (a - s.z1).abs() < (b - s.z1).abs() ? a : b);
+        expect((s.z1 - level).abs(), lessThan(1e-9),
+            reason: 'balcony top ${s.z1} is not a floor level in $levels');
+      }
+    }
+  });
+
   test('the section keeps what is behind the plane and marks the cut faces', () {
     final full = buildBuildingBoxes(model);
     final cut = buildBuildingBoxes(model, cutY: 8.0);
