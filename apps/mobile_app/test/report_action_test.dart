@@ -20,6 +20,11 @@ Directory sampleDirectory() {
 }
 
 void main() {
+  // The report builds its PDF from the fonts in the app's asset bundle,
+  // and loading an asset needs the binding. Without this the test dies on
+  // the build machine with "Binding has not yet been initialized", which
+  // is a fact about the test and not about the report.
+  TestWidgetsFlutterBinding.ensureInitialized();
   test('the file lands on disk as a PDF, named after the project', () async {
     final tmp = Directory.systemTemp.createTempSync('astruct-report');
     final design = workbookDesign();

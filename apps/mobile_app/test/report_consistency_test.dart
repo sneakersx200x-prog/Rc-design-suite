@@ -15,6 +15,11 @@ import 'package:astruct/slab_two_way.dart';
 // disagree or if the arithmetic printed beside a number does not reproduce it.
 
 void main() {
+  // The report builds its PDF from the fonts in the app's asset bundle,
+  // and loading an asset needs the binding. Without this the test dies on
+  // the build machine with "Binding has not yet been initialized", which
+  // is a fact about the test and not about the report.
+  TestWidgetsFlutterBinding.ensureInitialized();
   test('the beam sheet agrees with itself', () {
     final line = ContinuousBeam([
       const BeamSpan(lengthM: 5, wKnm: 38.6),
