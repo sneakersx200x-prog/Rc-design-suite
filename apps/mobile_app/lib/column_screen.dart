@@ -501,7 +501,6 @@ class _ColumnScreenState extends State<ColumnScreen> {
                   height: 1.4,
                   color: Sheet.p.fail)),
         ),
-      SheetValue(label: tr('Axial capacity  P cap'), value: g.pCapKN.toStringAsFixed(1), unit: 'kN'),
       SheetValue(
         label: tr('Axial utilisation  Pd / P cap'),
         value: g.axialUtil.toStringAsFixed(3),
