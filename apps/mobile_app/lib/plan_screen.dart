@@ -3,7 +3,7 @@ import 'l10n.dart';
 
 import 'beam_line_screen.dart';
 import 'building_model.dart';
-import 'design/model_3d.dart';
+import 'building_screen.dart';
 import 'design/rectangle_plan.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
@@ -89,8 +89,8 @@ class _PlanScreenState extends State<PlanScreen> {
               ? _elements(m)
               : [
                   SizedBox(
-                    height: 420,
-                    child: Model3D(model: m),
+                    height: 460,
+                    child: BuildingModelView(model: m),
                   ),
                   const SizedBox(height: 14),
                   Text('Drawn as concrete: a box for every column, a box for every beam, a plate for every floor, '

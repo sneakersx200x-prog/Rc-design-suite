@@ -664,19 +664,21 @@ class Building3DPainter extends CustomPainter {
         );
       } else {
         canvas.drawCircle(at, 3.2, Paint()..color = m.color);
+        continue;
       }
+      // A number only where it is needed: a failing column carries its code in
+      // the model. Every column labelled turns the model into a table.
+      if (!m.failed) continue;
       final style = (labelStyle ?? const TextStyle()).copyWith(
-        color: m.failed ? ground : ink,
-        fontSize: m.failed ? 10 : 9,
-        fontWeight: m.failed ? FontWeight.w700 : FontWeight.w600,
+        color: ground,
+        fontSize: 10,
+        fontWeight: FontWeight.w700,
       );
       final tp = TextPainter(
         text: TextSpan(text: m.label, style: style),
         textDirection: TextDirection.ltr,
       )..layout();
-      final origin = m.failed
-          ? Offset(at.dx - tp.width / 2, at.dy - tp.height / 2)
-          : Offset(at.dx + 4, at.dy - tp.height - 2);
+      final origin = Offset(at.dx - tp.width / 2, at.dy - tp.height / 2);
       tp.paint(canvas, origin);
     }
   }
@@ -790,6 +792,10 @@ class Building3D extends StatelessWidget {
     this.onlyFloor,
     this.cutY,
     this.cutX,
+    this.yaw = 0.0,
+    this.zoom = 1.0,
+    this.markers = const [],
+    this.labelStyle,
     this.view = BuildingView.isometric,
     required this.ground,
     required this.soft,
@@ -799,6 +805,10 @@ class Building3D extends StatelessWidget {
   final int? onlyFloor;
   final double? cutY;
   final double? cutX;
+  final double yaw;
+  final double zoom;
+  final List<B3Marker> markers;
+  final TextStyle? labelStyle;
   final BuildingView view;
   final Color ground, soft, ink;
 
@@ -820,6 +830,10 @@ class Building3D extends StatelessWidget {
                 cutY: cutY,
                 cutX: cutX,
               ),
+              yaw: yaw,
+              zoom: zoom,
+              markers: markers,
+              labelStyle: labelStyle,
               ink: ink,
               soft: soft,
               ground: ground,

@@ -61,6 +61,15 @@ const Map<String, String> _ar = {
   'Beams': 'الكمرات',
   'Slabs': 'البلاطات',
   'Model': 'المجسم',
+  'The building in 3D': 'المجسم ثلاثي الأبعاد',
+  'drag to turn, pinch to zoom, and the plane cuts the building':
+      'اسحب للدوران، وقرّب بإصبعين، والمستوى يقطع المبنى',
+  'whole': 'كامل',
+  'All floors': 'كل الطوابق',
+  'no column fails in this model': 'لا يوجد عمود فاشل في هذا المجسم',
+  '{0} columns fail and carry their number in the model':
+      'الأعمدة الفاشلة {0} وتحمل رقمها في المجسم',
+
   'Loads': 'الأحمال',
   'New project': 'مشروع جديد',
 
