@@ -8,20 +8,35 @@ import '../building_model.dart';
 //
 // Geometry first: every box here is a real element with real dimensions taken
 // from the model, and the painter only projects them. A wrong plan is wrong at
-// every quality level, so the shading is deliberately plain: flat faces, one
-// tone per face direction, no lighting tricks that could hide a missing wall.
+// every quality level, so the shading stays plain: flat faces, one tone per face
+// direction, no lighting that could hide a missing wall.
 //
-// The plan is not a rectangle. It is a set of wings, which is how a building
-// stops being a box: the main rectangle plus an inset wing that shares one
-// edge, so the outline steps in and out. A balcony projects from one edge on
-// one floor, and the stair sits in its own shaft with its flights and landings
-// drawn as the steps they are.
+// The plan is not a rectangle. A back arm the full width of the grid, a front
+// arm two bays wide, and a stair tower that steps out past the back arm's end:
+// three rectangles, one outline, and the outline steps in and out. The balcony
+// is its own slab projecting from the front edge with a rail standing on that
+// slab's edge, and the stair sits inside the tower's walls, in a void through
+// every slab, so it is contained by something and can be seen.
 
 /// One element of the model, axis aligned, in metres.
 class B3Box {
-  const B3Box(this.kind, this.x0, this.x1, this.y0, this.y1, this.z0, this.z1);
-  final String kind; // column, beam, slab, wing, balcony, railing, stair, landing
+  const B3Box(
+    this.kind,
+    this.x0,
+    this.x1,
+    this.y0,
+    this.y1,
+    this.z0,
+    this.z1, {
+    this.cut = false,
+  });
+  final String
+  kind; // column, beam, slab, wall, balcony, railing, stair, landing
   final double x0, x1, y0, y1, z0, z1;
+
+  /// True when this box was shortened by the section plane, so its front face is
+  /// the cut face and gets the poché a section is read by.
+  final bool cut;
 
   double get cx => (x0 + x1) / 2;
   double get cy => (y0 + y1) / 2;
@@ -32,63 +47,151 @@ class B3Box {
 class PlanRect {
   const PlanRect(this.x0, this.y0, this.x1, this.y1);
   final double x0, y0, x1, y1;
+  double get w => x1 - x0;
+  double get d => y1 - y0;
+
   /// Inclusive: a grid line ON the edge of the plan is inside it, and a column
   /// sits on that line. An exclusive test drops every edge column and leaves a
   /// building standing on its interior columns only.
   bool contains(double x, double y) =>
       x >= x0 - 1e-6 && x <= x1 + 1e-6 && y >= y0 - 1e-6 && y <= y1 + 1e-6;
+
+  bool containsRect(PlanRect r) =>
+      r.x0 >= x0 - 1e-6 &&
+      r.x1 <= x1 + 1e-6 &&
+      r.y0 >= y0 - 1e-6 &&
+      r.y1 <= y1 + 1e-6;
 }
 
-/// The building's plan: a main rectangle and a wing that shares an edge with
-/// it, which is what makes the outline step.
+/// The plan: three rectangles on the grid, so every step lands on a column line.
 class BuildingPlan {
   BuildingPlan(this.model)
-      : main = PlanRect(0, 0, model.widthM * 0.66, model.depthM),
-        notch = PlanRect(model.widthM * 0.66, 0, model.widthM, model.depthM * 0.55),
-        wing = PlanRect(model.widthM, model.depthM * 0.55 - 4.0, model.widthM + 4.0, model.depthM * 0.55);
+    : back = PlanRect(
+        0,
+        model.yLines[model.yLines.length - 2],
+        model.widthM,
+        model.depthM,
+      ),
+      front = PlanRect(
+        0,
+        0,
+        model.xLines[model.xLines.length - 2],
+        model.yLines[model.yLines.length - 2],
+      ),
+      tower = PlanRect(
+        model.widthM,
+        model.yLines[model.yLines.length - 2],
+        model.widthM + 3.0,
+        model.depthM,
+      );
 
   final BuildingModel model;
 
-  /// The plan is an L, not a rectangle: the long arm, then a shorter arm that
-  /// steps in, then a wing that steps out again. Three rectangles, one outline,
-  /// and the outline is what a man sees first.
-  final PlanRect main;
-  final PlanRect notch;
-  final PlanRect wing;
+  /// The long arm across the back, at full depth, which the stair tower
+  /// continues past the grid's last line.
+  final PlanRect back;
 
-  List<PlanRect> get rects => [main, notch, wing];
+  /// The front arm, two bays wide: it stops at the second to last grid line,
+  /// and that stop is the step in the outline.
+  final PlanRect front;
 
-  /// The balcony hangs off the front edge of the long arm, where it is seen.
+  /// The stair tower, stepped out past the back arm's end and as deep as it.
+  final PlanRect tower;
+
+  List<PlanRect> get rects => [back, front, tower];
+
+  /// The balcony: its own slab leaving one long facade, one bay wide. It leaves
+  /// the facade the view looks at, so a balcony is seen as a balcony and not as
+  /// a box behind a roof.
   PlanRect get balcony {
     final xs = model.xLines;
-    final x0 = xs.length > 1 ? xs[1] : model.widthM * 0.3;
-    final w = math.min(3.0, model.widthM - x0);
-    return PlanRect(x0, model.depthM, x0 + w, model.depthM + 1.4);
+    return PlanRect(
+      xs[1],
+      model.depthM,
+      math.min(xs[2], model.widthM),
+      model.depthM + 1.4,
+    );
   }
 
-  /// The stair shaft, cut into the wing so it is visible from outside.
+  /// The stair shaft inside the tower, clear of its walls.
   PlanRect get stairShaft =>
-      PlanRect(wing.x0 + 0.6, wing.y0 + 0.6, wing.x0 + 3.4, wing.y0 + 4.4);
+      PlanRect(tower.x0 + 0.2, tower.y0 + 0.4, tower.x1 - 0.2, tower.y1 - 0.4);
 
-  bool inPlan(double x, double y) =>
-      rects.any((r) => r.contains(x, y));
+  /// The stairwell void: the shaft, open through every slab so the stair is seen
+  /// and not roofed over.
+  PlanRect get stairVoid => stairShaft;
+
+  bool inPlan(double x, double y) => rects.any((r) => r.contains(x, y));
+
+  /// The union's outline, as segments in plan. Each rectangle edge is broken at
+  /// every coordinate another rectangle can meet it at, and a piece survives
+  /// only if the plan does not lie just outside it. This is what proves the
+  /// outline is not a rectangle, so it is drawn and not assumed.
+  List<(double, double, double, double)> get outline {
+    final segs = <(double, double, double, double)>[];
+    const e = 0.02;
+    for (final r in rects) {
+      final xs = <double>{
+        r.x0,
+        r.x1,
+        for (final o in rects) ...[o.x0, o.x1],
+      }.where((v) => v > r.x0 + 1e-9 && v < r.x1 - 1e-9).toList()..sort();
+      final ys = <double>{
+        r.y0,
+        r.y1,
+        for (final o in rects) ...[o.y0, o.y1],
+      }.where((v) => v > r.y0 + 1e-9 && v < r.y1 - 1e-9).toList()..sort();
+      final xb = [r.x0, ...xs, r.x1];
+      final yb = [r.y0, ...ys, r.y1];
+      for (var k = 0; k < xb.length - 1; k++) {
+        final mx = (xb[k] + xb[k + 1]) / 2;
+        if (!inPlan(mx, r.y0 - e)) segs.add((xb[k], r.y0, xb[k + 1], r.y0));
+        if (!inPlan(mx, r.y1 + e)) segs.add((xb[k], r.y1, xb[k + 1], r.y1));
+      }
+      for (var k = 0; k < yb.length - 1; k++) {
+        final my = (yb[k] + yb[k + 1]) / 2;
+        if (!inPlan(r.x0 - e, my)) segs.add((r.x0, yb[k], r.x0, yb[k + 1]));
+        if (!inPlan(r.x1 + e, my)) segs.add((r.x1, yb[k], r.x1, yb[k + 1]));
+      }
+    }
+    return segs;
+  }
+}
+
+/// Split a rectangle around a hole into the pieces that remain, so a slab with
+/// a stair void is drawn as slab and not as slab with a transparent square.
+List<PlanRect> _withHole(PlanRect r, PlanRect hole) {
+  if (!r.containsRect(hole)) return [r];
+  return [
+    PlanRect(r.x0, r.y0, r.x1, hole.y0),
+    PlanRect(r.x0, hole.y1, r.x1, r.y1),
+    PlanRect(r.x0, hole.y0, hole.x0, hole.y1),
+    PlanRect(hole.x1, hole.y0, r.x1, hole.y1),
+  ].where((p) => p.w > 1e-6 && p.d > 1e-6).toList();
 }
 
 /// Every box the picture is made of.
-/// [cutY] truncates every slab at that plan coordinate, so the floors behind
-/// the cut are open to the eye. A stack of slabs seen from above shows only its
-/// top slab: the floor below is hidden by the floor above, and a picture that
-/// hides four of five floors is not a picture of the building. The cut is a
-/// section, which is also what he asked to be able to look through.
-List<B3Box> buildBuildingBoxes(BuildingModel model, {int? onlyFloor, double? cutY}) {
+///
+/// [cutY] is the section plane: everything in front of it is taken away and the
+/// faces left on it are marked, so a five storey building opens to the eye
+/// instead of showing its roof. Without a cut a stack of slabs seen from above
+/// hides every floor below it, which is correct and useless.
+List<B3Box> buildBuildingBoxes(
+  BuildingModel model, {
+  int? onlyFloor,
+  double? cutY,
+}) {
   final plan = BuildingPlan(model);
   final out = <B3Box>[];
-  final levels = [for (var f = 1; f <= model.floors; f++) f * model.storeyHeightM];
+  final levels = [
+    for (var f = 1; f <= model.floors; f++) f * model.storeyHeightM,
+  ];
   final half = model.columnSideM / 2;
   final slabZ = model.slabThicknessM;
   final bw = model.beamWidthM / 2;
   final depths = model.beamDepthPerLine;
-  double depthOf(String line) => (depths[line] ?? model.beamDepthM * 1000) / 1000;
+  double depthOf(String line) =>
+      (depths[line] ?? model.beamDepthM * 1000) / 1000;
 
   for (var f = 0; f < levels.length; f++) {
     if (onlyFloor != null && onlyFloor >= 0 && onlyFloor != f) continue;
@@ -96,10 +199,16 @@ List<B3Box> buildBuildingBoxes(BuildingModel model, {int? onlyFloor, double? cut
     final soffit = top - slabZ;
     final below = f == 0 ? 0.0 : levels[f - 1];
 
-    // Slabs, one per wing, at the real thickness.
+    // Slabs, one per rectangle, at the real thickness. The tower's slab is open
+    // over the stair: a stairwell void, so the stair inside is a stair and not a
+    // roof.
     for (final r in plan.rects) {
-      final y1 = cutY == null ? r.y1 : math.min(r.y1, cutY);
-      if (y1 > r.y0) out.add(B3Box('slab', r.x0, r.x1, r.y0, y1, soffit, top));
+      final pieces = identical(r, plan.tower)
+          ? _withHole(r, plan.stairVoid)
+          : [r];
+      for (final p in pieces) {
+        out.add(B3Box('slab', p.x0, p.x1, p.y0, p.y1, soffit, top));
+      }
     }
 
     // Columns at every grid intersection that falls inside the plan.
@@ -107,7 +216,17 @@ List<B3Box> buildBuildingBoxes(BuildingModel model, {int? onlyFloor, double? cut
       for (final y in model.yLines) {
         if (!plan.inPlan(x, y)) continue;
         if (soffit > below) {
-          out.add(B3Box('column', x - half, x + half, y - half, y + half, below, soffit));
+          out.add(
+            B3Box(
+              'column',
+              x - half,
+              x + half,
+              y - half,
+              y + half,
+              below,
+              soffit,
+            ),
+          );
         }
       }
     }
@@ -118,9 +237,9 @@ List<B3Box> buildBuildingBoxes(BuildingModel model, {int? onlyFloor, double? cut
       final dep = depthOf('X${j + 1}');
       for (var i = 0; i < model.xLines.length - 1; i++) {
         final xa = model.xLines[i] + (i == 0 ? 0 : half);
-        final xb = model.xLines[i + 1] - (i + 2 == model.xLines.length ? 0 : half);
-        final mid = (xa + xb) / 2;
-        if (!plan.inPlan(mid, y)) continue;
+        final xb =
+            model.xLines[i + 1] - (i + 2 == model.xLines.length ? 0 : half);
+        if (!plan.inPlan((xa + xb) / 2, y)) continue;
         out.add(B3Box('beam', xa, xb, y - bw, y + bw, soffit - dep, soffit));
       }
     }
@@ -129,47 +248,144 @@ List<B3Box> buildBuildingBoxes(BuildingModel model, {int? onlyFloor, double? cut
       final dep = depthOf('Y${i + 1}');
       for (var j = 0; j < model.yLines.length - 1; j++) {
         final ya = model.yLines[j] + (j == 0 ? 0 : half);
-        final yb = model.yLines[j + 1] - (j + 2 == model.yLines.length ? 0 : half);
-        final mid = (ya + yb) / 2;
-        if (!plan.inPlan(x, mid)) continue;
+        final yb =
+            model.yLines[j + 1] - (j + 2 == model.yLines.length ? 0 : half);
+        if (!plan.inPlan(x, (ya + yb) / 2)) continue;
         out.add(B3Box('beam', x - bw, x + bw, ya, yb, soffit - dep, soffit));
       }
     }
 
-    // The balcony: a slab hanging off the front edge, at the first floor and
-    // every floor above, with a solid railing on its three open sides.
-    if (f >= 0) {
-      final b = plan.balcony;
-      out.add(B3Box('balcony', b.x0, b.x1, b.y0, b.y1, top - 0.15, top));
-      out.add(B3Box('railing', b.x0, b.x1, b.y1 - 0.08, b.y1, top, top + 1.0));
-      out.add(B3Box('railing', b.x0, b.x0 + 0.08, b.y0, b.y1, top, top + 1.0));
-      out.add(B3Box('railing', b.x1 - 0.08, b.x1, b.y0, b.y1, top, top + 1.0));
-    }
+    // The balcony: one slab of its own, leaving the front edge and cantilevered,
+    // so its underside is seen; then a rail standing on that slab's own edge, a
+    // solid upstand with a continuous cap over it. A rail outside the slab is
+    // debris, and a row of blocks is not a rail.
+    final b = plan.balcony;
+    const balZ = 0.20, railH = 1.05, railT = 0.10, capH = 0.05, capT = 0.03;
+    out.add(B3Box('balcony', b.x0, b.x1, b.y0, b.y1, top - balZ, top));
+    // The rail runs the three open sides and stops at the facade, so it stands
+    // on the slab's own edge and its ends meet the building it hangs from.
+    final yf = b.y1 - railT;
+    out.add(B3Box('railing', b.x0, b.x1, yf, b.y1, top, top + railH));
+    out.add(B3Box('railing', b.x0, b.x0 + railT, b.y0, yf, top, top + railH));
+    out.add(B3Box('railing', b.x1 - railT, b.x1, b.y0, yf, top, top + railH));
+    out.add(
+      B3Box(
+        'railing',
+        b.x0 - capT,
+        b.x1 + capT,
+        yf,
+        b.y1 + capT,
+        top + railH,
+        top + railH + capH,
+      ),
+    );
+    out.add(
+      B3Box(
+        'railing',
+        b.x0 - capT,
+        b.x0 + railT,
+        b.y0,
+        yf,
+        top + railH,
+        top + railH + capH,
+      ),
+    );
+    out.add(
+      B3Box(
+        'railing',
+        b.x1 - railT,
+        b.x1 + capT,
+        b.y0,
+        yf,
+        top + railH,
+        top + railH + capH,
+      ),
+    );
 
-    // The stair: two flights and a landing per storey, inside the shaft.
+    // The stair tower's walls: three of them, full storey height, and the fourth
+    // side left open to the building, which is where the stair is entered. They
+    // are what makes the tower a tower and the stair a stair inside it.
+    final t = plan.tower;
+    const wallT = 0.20;
+    out.add(B3Box('wall', t.x1 - wallT, t.x1, t.y0, t.y1, below, top));
+    out.add(B3Box('wall', t.x0, t.x1, t.y0, t.y0 + wallT, below, top));
+    out.add(B3Box('wall', t.x0, t.x1, t.y1 - wallT, t.y1, below, top));
+
+    // The stair: two flights and a landing per storey, inside the shaft and
+    // inside the tower's footprint by construction, running up the tower's
+    // length with the flights side by side and a landing at half height.
     final s = plan.stairShaft;
     final rise = model.storeyHeightM;
     const treads = 9;
-    final run = (s.y1 - s.y0) / 2;
+    final midX = (s.x0 + s.x1) / 2;
+    final run = s.d;
+    final going = run / treads;
     final stepRise = rise / (treads * 2);
-    for (var t = 0; t < treads; t++) {
-      final z = below + stepRise * (t + 1);
-      out.add(B3Box('stair', s.x0, s.x0 + (s.x1 - s.x0) / 2, s.y0 + run * t / treads,
-          s.y0 + run * (t + 1) / treads, z - stepRise, z));
+    for (var k = 0; k < treads; k++) {
+      final z = below + stepRise * (k + 1);
+      out.add(
+        B3Box(
+          'stair',
+          s.x0,
+          midX,
+          s.y0 + going * k,
+          s.y0 + going * (k + 1),
+          math.max(below, z - stepRise),
+          z,
+        ),
+      );
     }
-    out.add(B3Box('landing', s.x0, s.x1, s.y0 + run, s.y1, below + rise / 2 - 0.15, below + rise / 2));
-    for (var t = 0; t < treads; t++) {
-      final z = below + rise / 2 + stepRise * (t + 1);
-      out.add(B3Box('stair', s.x0 + (s.x1 - s.x0) / 2, s.x1, s.y1 - run * (t + 1) / treads,
-          s.y1 - run * t / treads, z - stepRise, z));
+    out.add(
+      B3Box(
+        'landing',
+        s.x0,
+        s.x1,
+        s.y0,
+        s.y0 + going,
+        below + rise / 2 - 0.15,
+        below + rise / 2,
+      ),
+    );
+    for (var k = 0; k < treads; k++) {
+      final z = below + rise / 2 + stepRise * (k + 1);
+      out.add(
+        B3Box(
+          'stair',
+          midX,
+          s.x1,
+          s.y0 + going * (treads - 1 - k),
+          s.y0 + going * (treads - k),
+          z - stepRise,
+          z,
+        ),
+      );
     }
   }
-  return out;
+
+  if (cutY == null) return out;
+
+  // The section: keep what is behind the plane, shorten what it crosses, and
+  // mark the shortened boxes so their cut faces are filled.
+  final cut = <B3Box>[];
+  for (final b in out) {
+    if (b.y0 >= cutY - 1e-9) continue;
+    if (b.y1 <= cutY + 1e-9) {
+      cut.add(b);
+    } else {
+      cut.add(B3Box(b.kind, b.x0, b.x1, b.y0, cutY, b.z0, b.z1, cut: true));
+    }
+  }
+  return cut;
 }
 
 /// Isometric projection of the boxes, flat shaded, painted back to front.
 class Building3DPainter extends CustomPainter {
-  Building3DPainter({required this.boxes, required this.ink, required this.soft, required this.ground});
+  Building3DPainter({
+    required this.boxes,
+    required this.ink,
+    required this.soft,
+    required this.ground,
+  });
 
   final List<B3Box> boxes;
   final Color ink, soft, ground;
@@ -177,12 +393,23 @@ class Building3DPainter extends CustomPainter {
   static const double _cos = 0.866;
   static const double _sin = 0.5;
 
+  Color _tone(String kind) => switch (kind) {
+    'column' => Color.lerp(ground, soft, 0.34)!,
+    'beam' => Color.lerp(ground, soft, 0.44)!,
+    'slab' => Color.lerp(ground, soft, 0.22)!,
+    'wall' => Color.lerp(ground, soft, 0.30)!,
+    'balcony' => Color.lerp(ground, soft, 0.26)!,
+    'railing' => Color.lerp(ground, soft, 0.58)!,
+    'stair' => Color.lerp(ground, soft, 0.38)!,
+    'landing' => Color.lerp(ground, soft, 0.34)!,
+    _ => Color.lerp(ground, soft, 0.30)!,
+  };
+
   @override
   void paint(Canvas canvas, Size size) {
     if (boxes.isEmpty) return;
     var minX = double.infinity, maxX = -double.infinity;
     var minY = double.infinity, maxY = -double.infinity;
-    var maxZ = 0.0;
     for (final b in boxes) {
       for (final x in [b.x0, b.x1]) {
         for (final y in [b.y0, b.y1]) {
@@ -194,75 +421,82 @@ class Building3DPainter extends CustomPainter {
           if (py > maxY) maxY = py;
         }
       }
-      if (b.z1 > maxZ) maxZ = b.z1;
     }
     final w = math.max(0.001, maxX - minX);
     final h = math.max(0.001, maxY - minY);
-    final scale = math.min(size.width * 0.86 / w, size.height * 0.86 / h);
+    final scale = math.min(size.width * 0.88 / w, size.height * 0.88 / h);
     final ox = size.width / 2 - (minX + maxX) / 2 * scale;
     final oy = size.height / 2 - (minY + maxY) / 2 * scale;
 
     Offset p(double x, double y, double z) =>
         Offset(ox + (x - y) * _cos * scale, oy + ((x + y) * _sin - z) * scale);
 
-    // Back to front: the painter's order for an isometric view is by x + y,
-    // then by height, so nothing in front is covered by something behind it.
-    final sorted = [...boxes]..sort((a, b) {
-        // Far to near along the view direction: the camera sits above and in
-        // front, so a box is nearer the camera the larger x + y + z is. Height
-        // carries its full weight, or the floors interleave and an upper slab
-        // is painted over by a lower one.
+    // Back to front. The camera sits above and in front, so a box is nearer the
+    // larger x + y + z is. Height carries its full weight, or the floors
+    // interleave and an upper slab is painted over by a lower one.
+    final sorted = [...boxes]
+      ..sort((a, b) {
         final ka = a.cx + a.cy + a.cz;
         final kb = b.cx + b.cy + b.cz;
         return ka.compareTo(kb);
       });
 
+    Path quad(Offset a, Offset b, Offset c, Offset d) => Path()
+      ..moveTo(a.dx, a.dy)
+      ..lineTo(b.dx, b.dy)
+      ..lineTo(c.dx, c.dy)
+      ..lineTo(d.dx, d.dy)
+      ..close();
+
     for (final b in sorted) {
-      final tone = switch (b.kind) {
-        'column' => Color.lerp(ground, soft, 0.30)!,
-        'beam' => Color.lerp(ground, soft, 0.42)!,
-        'slab' => Color.lerp(ground, soft, 0.22)!,
-        'balcony' => Color.lerp(ground, soft, 0.26)!,
-        'railing' => Color.lerp(ground, soft, 0.55)!,
-        'stair' => Color.lerp(ground, soft, 0.36)!,
-        'landing' => Color.lerp(ground, soft, 0.34)!,
-        _ => Color.lerp(ground, soft, 0.3)!,
-      };
-      // Top, then the two faces that turn towards the viewer.
-      final top = Path()
-        ..moveTo(p(b.x0, b.y0, b.z1).dx, p(b.x0, b.y0, b.z1).dy)
-        ..lineTo(p(b.x1, b.y0, b.z1).dx, p(b.x1, b.y0, b.z1).dy)
-        ..lineTo(p(b.x1, b.y1, b.z1).dx, p(b.x1, b.y1, b.z1).dy)
-        ..lineTo(p(b.x0, b.y1, b.z1).dx, p(b.x0, b.y1, b.z1).dy)
-        ..close();
-      final front = Path()
-        ..moveTo(p(b.x0, b.y1, b.z1).dx, p(b.x0, b.y1, b.z1).dy)
-        ..lineTo(p(b.x1, b.y1, b.z1).dx, p(b.x1, b.y1, b.z1).dy)
-        ..lineTo(p(b.x1, b.y1, b.z0).dx, p(b.x1, b.y1, b.z0).dy)
-        ..lineTo(p(b.x0, b.y1, b.z0).dx, p(b.x0, b.y1, b.z0).dy)
-        ..close();
-      final side = Path()
-        ..moveTo(p(b.x1, b.y0, b.z1).dx, p(b.x1, b.y0, b.z1).dy)
-        ..lineTo(p(b.x1, b.y1, b.z1).dx, p(b.x1, b.y1, b.z1).dy)
-        ..lineTo(p(b.x1, b.y1, b.z0).dx, p(b.x1, b.y1, b.z0).dy)
-        ..lineTo(p(b.x1, b.y0, b.z0).dx, p(b.x1, b.y0, b.z0).dy)
-        ..close();
+      final tone = _tone(b.kind);
+      final top = quad(
+        p(b.x0, b.y0, b.z1),
+        p(b.x1, b.y0, b.z1),
+        p(b.x1, b.y1, b.z1),
+        p(b.x0, b.y1, b.z1),
+      );
+      final frontFace = quad(
+        p(b.x0, b.y1, b.z1),
+        p(b.x1, b.y1, b.z1),
+        p(b.x1, b.y1, b.z0),
+        p(b.x0, b.y1, b.z0),
+      );
+      final side = quad(
+        p(b.x1, b.y0, b.z1),
+        p(b.x1, b.y1, b.z1),
+        p(b.x1, b.y1, b.z0),
+        p(b.x1, b.y0, b.z0),
+      );
+
       canvas.drawPath(top, Paint()..color = tone);
       if (b.kind == 'slab' || b.kind == 'balcony') {
         canvas.drawPath(
-            top,
-            Paint()
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = 0.9
-              ..color = ink.withValues(alpha: 0.45));
+          top,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 0.9
+            ..color = ink.withValues(alpha: 0.45),
+        );
       }
-      canvas.drawPath(front, Paint()..color = Color.lerp(tone, ink, 0.10)!);
-      canvas.drawPath(side, Paint()..color = Color.lerp(tone, ink, 0.20)!);
+      // A cut face is poche: the dark fill is what says "this is a section" and
+      // not "this model is missing a piece".
+      canvas.drawPath(
+        frontFace,
+        Paint()
+          ..color = b.cut
+              ? Color.lerp(tone, ink, 0.80)!
+              : Color.lerp(tone, ink, 0.10)!,
+      );
+      canvas.drawPath(
+        side,
+        Paint()..color = Color.lerp(tone, ink, b.cut ? 0.55 : 0.20)!,
+      );
       final edge = Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 0.5
         ..color = ink.withValues(alpha: 0.35);
-      canvas.drawPath(front, edge);
+      canvas.drawPath(frontFace, edge);
       canvas.drawPath(side, edge);
     }
   }
@@ -271,24 +505,144 @@ class Building3DPainter extends CustomPainter {
   bool shouldRepaint(covariant Building3DPainter old) => old.boxes != boxes;
 }
 
+/// The plan, orthographic and from straight above, so the outline is read as an
+/// outline. No perspective: in an isometric a rectangle and an L can be made to
+/// look alike, and the first thing the plan has to show is that it is not a
+/// rectangle.
+class BuildingPlanPainter extends CustomPainter {
+  BuildingPlanPainter({
+    required this.model,
+    required this.ink,
+    required this.soft,
+    required this.ground,
+  });
+
+  final BuildingModel model;
+  final Color ink, soft, ground;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final plan = BuildingPlan(model);
+    final boxes = buildBuildingBoxes(model, onlyFloor: 0);
+    final b = plan.balcony;
+
+    var minX = 0.0, maxX = math.max(model.widthM, plan.tower.x1);
+    var minY = 0.0, maxY = math.max(model.depthM, b.y1);
+
+    final scale = math.min(
+      size.width * 0.82 / (maxX - minX),
+      size.height * 0.82 / (maxY - minY),
+    );
+    final ox = size.width / 2 - (minX + maxX) / 2 * scale;
+    final oy = size.height / 2 - (minY + maxY) / 2 * scale;
+    Offset p(double x, double y) =>
+        Offset(ox + x * scale, oy + (maxY + minY - y) * scale);
+
+    Rect r(PlanRect q) => Rect.fromPoints(p(q.x0, q.y1), p(q.x1, q.y0));
+
+    // The floor plate, then the balcony, so the balcony reads as leaving the
+    // outline and not as part of it.
+    for (final q in plan.rects) {
+      canvas.drawRect(r(q), Paint()..color = Color.lerp(ground, soft, 0.12)!);
+    }
+    canvas.drawRect(r(b), Paint()..color = Color.lerp(ground, soft, 0.30)!);
+
+    // Beams as bars, the tower's walls, the stair's treads, columns as solids.
+    for (final box in boxes) {
+      final q = PlanRect(box.x0, box.y0, box.x1, box.y1);
+      switch (box.kind) {
+        case 'beam':
+          canvas.drawRect(
+            r(q),
+            Paint()..color = Color.lerp(ground, soft, 0.42)!,
+          );
+        case 'wall':
+          canvas.drawRect(
+            r(q),
+            Paint()..color = Color.lerp(ground, soft, 0.55)!,
+          );
+        case 'stair':
+        case 'landing':
+          canvas.drawRect(
+            r(q),
+            Paint()..color = Color.lerp(ground, soft, 0.34)!,
+          );
+        case 'column':
+          canvas.drawRect(r(q), Paint()..color = ink.withValues(alpha: 0.72));
+      }
+    }
+
+    // The balcony's rail: a line standing on the slab's own edge.
+    final rp = Path()
+      ..moveTo(p(b.x0, b.y1).dx, p(b.x0, b.y1).dy)
+      ..lineTo(p(b.x1, b.y1).dx, p(b.x1, b.y1).dy)
+      ..lineTo(p(b.x1, b.y0).dx, p(b.x1, b.y0).dy)
+      ..lineTo(p(b.x0, b.y0).dx, p(b.x0, b.y0).dy);
+    canvas.drawPath(
+      rp,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = math.max(1.4, 0.10 * scale)
+        ..color = ink.withValues(alpha: 0.75),
+    );
+
+    // The outline itself: heavy, and computed from the rectangles rather than
+    // assumed, so a step that is not there cannot be drawn.
+    final o = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.4
+      ..strokeCap = StrokeCap.square
+      ..color = ink;
+    for (final (x0, y0, x1, y1) in plan.outline) {
+      canvas.drawLine(p(x0, y0), p(x1, y1), o);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant BuildingPlanPainter old) => old.model != model;
+}
+
 /// The building in a box, for a screen or a render harness.
 class Building3D extends StatelessWidget {
-  const Building3D({super.key, required this.model, this.onlyFloor, this.cutY, required this.ground, required this.soft, required this.ink});
+  const Building3D({
+    super.key,
+    required this.model,
+    this.onlyFloor,
+    this.cutY,
+    this.view = BuildingView.isometric,
+    required this.ground,
+    required this.soft,
+    required this.ink,
+  });
   final BuildingModel model;
   final int? onlyFloor;
   final double? cutY;
+  final BuildingView view;
   final Color ground, soft, ink;
 
   @override
   Widget build(BuildContext context) => AspectRatio(
-        aspectRatio: 1.15,
-        child: CustomPaint(
-          painter: Building3DPainter(
-            boxes: buildBuildingBoxes(model, onlyFloor: onlyFloor, cutY: cutY),
-            ink: ink,
-            soft: soft,
-            ground: ground,
-          ),
-        ),
-      );
+    aspectRatio: view == BuildingView.plan ? 1.0 : 1.15,
+    child: CustomPaint(
+      painter: view == BuildingView.plan
+          ? BuildingPlanPainter(
+              model: model,
+              ink: ink,
+              soft: soft,
+              ground: ground,
+            )
+          : Building3DPainter(
+              boxes: buildBuildingBoxes(
+                model,
+                onlyFloor: onlyFloor,
+                cutY: cutY,
+              ),
+              ink: ink,
+              soft: soft,
+              ground: ground,
+            ),
+    ),
+  );
 }
+
+enum BuildingView { isometric, plan }
