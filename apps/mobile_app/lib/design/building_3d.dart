@@ -48,6 +48,24 @@ class B3Box {
   double get cz => (z0 + z1) / 2;
 }
 
+/// Something the model has to say in the model: a column that failed, with the
+/// number it carries on the schedule. A failing column that only exists on a
+/// table is a failing column nobody sees.
+class B3Marker {
+  const B3Marker(
+    this.x,
+    this.y,
+    this.z,
+    this.label,
+    this.color, {
+    this.failed = false,
+  });
+  final double x, y, z;
+  final String label;
+  final Color color;
+  final bool failed;
+}
+
 /// A rectangle in plan.
 class PlanRect {
   const PlanRect(this.x0, this.y0, this.x1, this.y1);
@@ -420,10 +438,21 @@ class Building3DPainter extends CustomPainter {
     required this.ink,
     required this.soft,
     required this.ground,
+    this.yaw = 0.0,
+    this.zoom = 1.0,
+    this.markers = const [],
+    this.labelStyle,
   });
 
   final List<B3Box> boxes;
   final Color ink, soft, ground;
+
+  /// Turned about the plan's centre, so a man can walk round the building
+  /// instead of only looking at one face of it.
+  final double yaw;
+  final double zoom;
+  final List<B3Marker> markers;
+  final TextStyle? labelStyle;
 
   static const double _cos = 0.866;
   static const double _sin = 0.5;
@@ -453,13 +482,29 @@ class Building3DPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (boxes.isEmpty) return;
+    var bx0 = double.infinity, bx1 = -double.infinity;
+    var by0 = double.infinity, by1 = -double.infinity;
+    for (final b in boxes) {
+      bx0 = math.min(bx0, b.x0);
+      bx1 = math.max(bx1, b.x1);
+      by0 = math.min(by0, b.y0);
+      by1 = math.max(by1, b.y1);
+    }
+    final ccx = (bx0 + bx1) / 2, ccy = (by0 + by1) / 2;
+    final cs = math.cos(yaw), sn = math.sin(yaw);
+    (double, double) rot(double x, double y) {
+      final dx = x - ccx, dy = y - ccy;
+      return (ccx + dx * cs - dy * sn, ccy + dx * sn + dy * cs);
+    }
+
     var minX = double.infinity, maxX = -double.infinity;
     var minY = double.infinity, maxY = -double.infinity;
     for (final b in boxes) {
       for (final x in [b.x0, b.x1]) {
         for (final y in [b.y0, b.y1]) {
-          final px = (x - y) * _cos;
-          final py = (x + y) * _sin - b.z1;
+          final (rx, ry) = rot(x, y);
+          final px = (rx - ry) * _cos;
+          final py = (rx + ry) * _sin - b.z1;
           if (px < minX) minX = px;
           if (px > maxX) maxX = px;
           if (py < minY) minY = py;
@@ -469,22 +514,28 @@ class Building3DPainter extends CustomPainter {
     }
     final w = math.max(0.001, maxX - minX);
     final h = math.max(0.001, maxY - minY);
-    final scale = math.min(size.width * 0.88 / w, size.height * 0.88 / h);
+    final scale =
+        math.min(size.width * 0.88 / w, size.height * 0.88 / h) * zoom;
     final ox = size.width / 2 - (minX + maxX) / 2 * scale;
     final oy = size.height / 2 - (minY + maxY) / 2 * scale;
 
-    Offset p(double x, double y, double z) =>
-        Offset(ox + (x - y) * _cos * scale, oy + ((x + y) * _sin - z) * scale);
+    Offset p(double x, double y, double z) {
+      final (rx, ry) = rot(x, y);
+      return Offset(
+        ox + (rx - ry) * _cos * scale,
+        oy + ((rx + ry) * _sin - z) * scale,
+      );
+    }
 
     // Back to front. The camera sits above and in front, so a box is nearer the
-    // larger x + y + z is. Height carries its full weight, or the floors
-    // interleave and an upper slab is painted over by a lower one.
-    final sorted = [...boxes]
-      ..sort((a, b) {
-        final ka = a.cx + a.cy + a.cz;
-        final kb = b.cx + b.cy + b.cz;
-        return ka.compareTo(kb);
-      });
+    // larger x + y + z is, in the turned frame. Height carries its full weight,
+    // or the floors interleave and an upper slab is painted over by a lower one.
+    double key(B3Box b) {
+      final (rx, ry) = rot(b.cx, b.cy);
+      return rx + ry + b.cz;
+    }
+
+    final sorted = [...boxes]..sort((a, b) => key(a).compareTo(key(b)));
 
     Path quad(Offset a, Offset b, Offset c, Offset d) => Path()
       ..moveTo(a.dx, a.dy)
@@ -594,6 +645,39 @@ class Building3DPainter extends CustomPainter {
             ..color = ink.withValues(alpha: 0.45),
         );
       }
+    }
+
+    // What the model has to say, drawn in the model and on top of it: a column
+    // that failed carries its own number where it stands, so the number is found
+    // by looking at the building and not by reading a table beside it.
+    for (final m in markers) {
+      final at = p(m.x, m.y, m.z);
+      if (m.failed) {
+        canvas.drawCircle(at, 9, Paint()..color = m.color);
+        canvas.drawCircle(
+          at,
+          9,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.6
+            ..color = ink.withValues(alpha: 0.75),
+        );
+      } else {
+        canvas.drawCircle(at, 3.2, Paint()..color = m.color);
+      }
+      final style = (labelStyle ?? const TextStyle()).copyWith(
+        color: m.failed ? ground : ink,
+        fontSize: m.failed ? 10 : 9,
+        fontWeight: m.failed ? FontWeight.w700 : FontWeight.w600,
+      );
+      final tp = TextPainter(
+        text: TextSpan(text: m.label, style: style),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      final origin = m.failed
+          ? Offset(at.dx - tp.width / 2, at.dy - tp.height / 2)
+          : Offset(at.dx + 4, at.dy - tp.height - 2);
+      tp.paint(canvas, origin);
     }
   }
 
