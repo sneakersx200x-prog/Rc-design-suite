@@ -284,8 +284,9 @@ const Map<String, String> _ar = {
       'التحليل والتصميم استقرا في \u2068{0}\u2069 دورة، والعزوم محسوبة على القطاعات التي اعتمدها التصميم، فهي حديثة.',
   'NOT CONVERGED after {0} passes: the design moved {1} columns in the last pass, so its moments come from sections it no longer uses and the design is refused, not shown with a caveat.':
       'لم يستقر بعد \u2068{0}\u2069 دورة: التصميم غيّر \u2068{1}\u2069 عموداً في الدورة الأخيرة، فعزومه محسوبة على قطاعات لم يعد يستخدمها، ولذلك يُرفض التصميم ولا يُعرض بملاحظة.',
-  'Sections: {0}. Bending utilisation {1}. {2} of {3} rows STALE.':
-      'القطاعات: \u2068{0}\u2069. واستغلال الانحناء \u2068{1}\u2069. و\u2068{2}\u2069 من \u2068{3}\u2069 صفوف قديمة.',
+  '{0} at {1}': '{0} بمقاس {1}',
+  '{0} groups from {1} columns. Sizes over the {2} groups: {3}. Highest bending utilisation {4}. {5} of {6} groups STALE.':
+      '\u2068{0}\u2069 مجموعة من \u2068{1}\u2069 عموداً. المقاسات على \u2068{2}\u2069 مجموعة: {3}. وأعلى استغلال للانحناء \u2068{4}\u2069. و\u2068{5}\u2069 من \u2068{6}\u2069 مجموعة قديمة.',
   'FRESH': 'حديث',
   'STALE': 'قديم',
   'Frame basis: a 2-D frame in the plane of each grid line, gross EI, fixed base, envelope over pattern loading. Interior supports are the soft end of what a 3-D frame would give.':

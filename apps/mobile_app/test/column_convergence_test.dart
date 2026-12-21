@@ -60,4 +60,20 @@ void main() {
     expect(heavy.sectionTally.keys.reduce((a, b) => a > b ? a : b),
         greaterThanOrEqualTo(light.sectionTally.keys.reduce((a, b) => a > b ? a : b)));
   });
+
+  test('the strip tally covers every row of the list it sits above', () {
+    final model = BuildingModel(floors: 5, xSpans: const [5, 5, 5], ySpans: const [4, 4, 4]);
+    final c = convergeColumns(model);
+    final groups = c.design.groups;
+    final tally = groupSizeTally(groups);
+
+    // One row, one count: the distribution sums to the list length.
+    expect(tally.values.fold<int>(0, (a, b) => a + b), groups.length);
+
+    // Every size on a row appears in the strip, under the row's own wording.
+    for (final g in groups) {
+      expect(tally.containsKey('${g.bMm.round()} × ${g.hMm.round()}'), isTrue,
+          reason: 'size ${g.bMm} × ${g.hMm} at ${g.code} is on a row but not in the strip');
+    }
+  });
 }

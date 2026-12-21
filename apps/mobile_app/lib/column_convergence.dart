@@ -99,6 +99,22 @@ class ColumnConvergence {
 /// The first pass starts from the model's own uniform section, which is the
 /// section the app used to design on, so the first pass reproduces the old
 /// answer and the later ones show what changed.
+/// The sizes the group list actually carries, counted over the groups it shows.
+///
+/// A strip that summarises a list must count the list's own population: this
+/// screen lists storey groups, one row each, while the convergence map is keyed
+/// by column. Counting columns above a list of groups prints two populations,
+/// one above the other, and a man reads the summary as a description of the
+/// list and finds it is not. So the tally is taken from the rows themselves.
+Map<String, int> groupSizeTally(List<ColumnGroupResult> groups) {
+  final out = <String, int>{};
+  for (final g in groups) {
+    final k = '${g.bMm.round()} × ${g.hMm.round()}';
+    out[k] = (out[k] ?? 0) + 1;
+  }
+  return out;
+}
+
 ColumnConvergence convergeColumns(
   BuildingModel model, {
   ColumnsConfig config = const ColumnsConfig(),

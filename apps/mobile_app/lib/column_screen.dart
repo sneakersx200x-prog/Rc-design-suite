@@ -127,7 +127,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
 
   /// The pass count, whether it settled, and whether the moments the design was
   /// built on came from the sections it adopted.
-  Widget _convergenceLine() {
+  Widget _convergenceLine(List<ColumnGroupResult> groups) {
     final c = convergence;
     final ok = c.converged;
     final text = ok
@@ -136,6 +136,17 @@ class _ColumnScreenState extends State<ColumnScreen> {
         : trf('NOT CONVERGED after {0} passes: the design moved {1} columns in the last pass, so its moments '
             'come from sections it no longer uses and the design is refused, not shown with a caveat.',
             ['${c.passCount}', '${c.passes.isEmpty ? 0 : c.passes.last.moved}']);
+    // The distribution is over the rows this strip sits above, not over the
+    // columns behind them: a man reads the strip and then counts the list, and
+    // the two must be the same population.
+    final tally = groupSizeTally(groups);
+    final sizes = tally.entries
+        .map((e) => trf('{0} at {1}', [
+              isArabic ? '\u2068${e.value}\u2069' : '${e.value}',
+              isArabic ? '\u2068${e.key}\u2069' : e.key,
+            ]))
+        .join(isArabic ? '، ' : ', ');
+    final stale = groups.where((g) => !c.isFresh(g.code.split('-').first)).length;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -157,11 +168,15 @@ class _ColumnScreenState extends State<ColumnScreen> {
                 color: ok ? Sheet.p.pass : Sheet.p.review)),
         const SizedBox(height: 4),
         Text(
-            trf('Sections: {0}. Bending utilisation {1}. {2} of {3} rows STALE.', [
-              c.sectionTally.entries.map((e) => '${e.value} × ${e.key}').join(', '),
+            trf('{0} groups from {1} columns. Sizes over the {2} groups: {3}. Highest bending utilisation {4}. '
+                '{5} of {6} groups STALE.', [
+              '${groups.length}',
+              '${c.sectionsMm.length}',
+              '${groups.length}',
+              sizes,
               sym(c.maxBendingUtilisation.toStringAsFixed(3)),
-              '${c.passes.isEmpty ? 0 : c.passes.last.moved}',
-              '${c.sectionCount}',
+              '$stale',
+              '${groups.length}',
             ]),
             textAlign: TextAlign.start,
             textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
@@ -178,7 +193,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
   List<Widget> _groups() {
     final groups = design.groups;
     return [
-      _convergenceLine(),
+      _convergenceLine(groups),
       const SizedBox(height: 4),
       _basisLine(),
       const SizedBox(height: 6),
