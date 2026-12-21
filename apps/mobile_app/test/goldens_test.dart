@@ -336,7 +336,7 @@ void main() {
   testWidgets('projects empty state', (tester) async {
     final parent = Directory.systemTemp.createTempSync('astruct-golden-empty');
     addTearDown(() => parent.deleteSync(recursive: true));
-    final dir = Directory('${parent.path}/$kProjectsFolder')..createSync(recursive: true);
+    Directory('${parent.path}/$kProjectsFolder').createSync(recursive: true);
     tester.view.physicalSize = const Size(1080, 2000);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);

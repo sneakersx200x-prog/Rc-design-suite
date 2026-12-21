@@ -53,6 +53,28 @@ workflows:
           flutter --version
           java -version
 
+      - name: Restore any missing platform files
+        # The Gradle wrapper is not in the repository: android/.gitignore excludes
+        # gradlew and gradle-wrapper.jar, so a fresh checkout has neither and the
+        # build dies before Gradle starts. The Flutter tool will not make them
+        # back, so the scaffold does, exactly as the GitHub workflow does it.
+        script: |
+          flutter create --project-name astruct --platforms=android .
+          git status --porcelain
+
+      - name: Refuse a scaffold that touched the app
+        # The scaffold must not overwrite the signing block or the keystore: an
+        # APK signed with anything else will not install over the one on his
+        # phone. A red build here is cheaper than an APK he cannot install.
+        script: |
+          set -e
+          if [ -n "$(git status --porcelain -- lib pubspec.yaml pubspec.lock android/app/build.gradle.kts)" ]; then
+            echo "::error::the scaffold changed lib/, the pubspec or the Android signing block; refusing to build"
+            git status --porcelain -- lib pubspec.yaml pubspec.lock android/app/build.gradle.kts
+            exit 1
+          fi
+          test -f android/app/rc-release.jks || { echo "::error::the keystore is missing from the checkout"; exit 1; }
+
       - name: Get packages
         script: flutter pub get
 

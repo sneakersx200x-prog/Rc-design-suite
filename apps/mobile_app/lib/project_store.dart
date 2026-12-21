@@ -4,6 +4,13 @@ import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
 
+// The constructor takes named parameters and assigns them to private fields.
+// The linter suggests initialising formals instead, which Dart does not allow
+// for a named parameter: a named argument cannot start with an underscore. The
+// lint is impossible to satisfy here, so it is switched off for this file
+// rather than left as a permanent red mark on every analyse run.
+// ignore_for_file: prefer_initializing_formals
+
 // ---------------------------------------------------------------------------
 // Projects on disk. One JSON file per named project, in the app's own documents
 // directory, named after the project so it can be found in a file manager.
@@ -139,14 +146,14 @@ const String kMigrationMarker = '.migrated-from-mansha';
 
 class ProjectStore {
   ProjectStore({Directory? root, Directory? docsRoot})
-      : _root = root, // ignore: prefer_initializing_formals
+      : _root = root,
         _docsRoot = docsRoot;
 
   Directory? _root;
 
   /// Stands in for the phone's documents directory in a test, so the rename can
   /// be exercised against a tree that looks like a phone's.
-  Directory? _docsRoot;
+  final Directory? _docsRoot;
   String? _folder;
   Timer? _debounce;
   Project? _active;
