@@ -2,9 +2,9 @@ import 'dart:math' as math;
 // The loop that stops the app repeating his workbook's defect: a frame solved on
 // columns that the design then changed.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/building_model.dart';
-import 'package:monsha/column_convergence.dart';
-import 'package:monsha/column_engine.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/column_convergence.dart';
+import 'package:astruct/column_engine.dart';
 
 void main() {
   test('the first pass solves on the model section, as the old design did', () {

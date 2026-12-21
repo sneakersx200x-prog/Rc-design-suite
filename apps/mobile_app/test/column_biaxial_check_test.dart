@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/building_model.dart';
-import 'package:monsha/column_biaxial_check.dart';
-import 'package:monsha/column_engine.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/column_biaxial_check.dart';
+import 'package:astruct/column_engine.dart';
 
 // The strain-compatibility cross-check is his sheet's DG to DL block. These hold
 // it to his own cached numbers, hold the guards he puts on it, and hold the

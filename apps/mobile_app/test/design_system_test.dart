@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:monsha/design/system/tokens.dart';
+import 'package:astruct/design/system/tokens.dart';
 
 // The design system's own contract. The palette values are the brief's, so a
 // change to one of them is a change to the identity and has to be deliberate.

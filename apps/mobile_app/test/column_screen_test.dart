@@ -8,11 +8,11 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:monsha/building_model.dart';
-import 'package:monsha/column_engine.dart';
-import 'package:monsha/column_screen.dart';
-import 'package:monsha/design/sheet_scaffold.dart';
-import 'package:monsha/design/slab_drawings.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/column_engine.dart';
+import 'package:astruct/column_screen.dart';
+import 'package:astruct/design/sheet_scaffold.dart';
+import 'package:astruct/design/slab_drawings.dart';
 
 /// The group the DETAIL tab says it is showing, read from its section label
 /// rather than from the list behind it.

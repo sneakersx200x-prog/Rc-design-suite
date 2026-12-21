@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/beam_loads.dart';
-import 'package:monsha/building_model.dart';
-import 'package:monsha/column_engine.dart';
-import 'package:monsha/line_frame.dart';
+import 'package:astruct/beam_loads.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/column_engine.dart';
+import 'package:astruct/line_frame.dart';
 
 // The column's joint moment now comes from the plane frame, not from the full
 // hogging of the beam line. This holds the wiring: the moment on the card is the

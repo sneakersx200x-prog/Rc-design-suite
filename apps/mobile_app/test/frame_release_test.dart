@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/frame_solver.dart';
+import 'package:astruct/frame_solver.dart';
 
 // A hinged connection is a released rotational degree of freedom on the member,
 // not a smaller stiffness. This holds the solver's condensation: at a released

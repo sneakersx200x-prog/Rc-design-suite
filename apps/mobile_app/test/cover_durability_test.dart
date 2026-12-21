@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/cover_inputs.dart';
+import 'package:astruct/cover_inputs.dart';
 
 // The fire check is one requirement, not the whole cover rule. These hold the
 // five things his second read added: the durability cover as a second

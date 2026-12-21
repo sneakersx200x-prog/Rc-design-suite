@@ -8,11 +8,11 @@ library;
 // answers inside B28.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/eval/evaluator.dart';
-import 'package:monsha/eval/graph.dart';
-import 'package:monsha/eval/parser.dart';
-import 'package:monsha/eval/value.dart';
-import 'package:monsha/eval/xlsx_workbook.dart';
+import 'package:astruct/eval/evaluator.dart';
+import 'package:astruct/eval/graph.dart';
+import 'package:astruct/eval/parser.dart';
+import 'package:astruct/eval/value.dart';
+import 'package:astruct/eval/xlsx_workbook.dart';
 
 void main() {
   test('B28, one part at a time', () async {

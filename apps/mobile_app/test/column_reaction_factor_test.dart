@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/beam_loads.dart';
-import 'package:monsha/building_model.dart';
-import 'package:monsha/column_engine.dart';
+import 'package:astruct/beam_loads.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/column_engine.dart';
 
 // His per-floor column reaction is the frame's support reaction times the
 // beam's own reaction correction factor (Beams!AE), a load-pattern ratio. These

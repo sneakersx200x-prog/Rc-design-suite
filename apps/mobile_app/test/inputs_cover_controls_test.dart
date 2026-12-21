@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:monsha/cover_inputs.dart';
-import 'package:monsha/inputs_screen.dart';
+import 'package:astruct/cover_inputs.dart';
+import 'package:astruct/inputs_screen.dart';
 
 // The inputs screen edits the four things the cover model now takes. These hold
 // that each control exists, that it moves the model, and that nothing on the

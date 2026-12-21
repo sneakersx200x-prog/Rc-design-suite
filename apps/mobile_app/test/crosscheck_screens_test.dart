@@ -8,10 +8,10 @@ library;
 // line under the value.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/eval/evaluator.dart';
-import 'package:monsha/eval/graph.dart';
-import 'package:monsha/eval/value.dart';
-import 'package:monsha/eval/xlsx_workbook.dart';
+import 'package:astruct/eval/evaluator.dart';
+import 'package:astruct/eval/graph.dart';
+import 'package:astruct/eval/value.dart';
+import 'package:astruct/eval/xlsx_workbook.dart';
 
 String _text(V v) {
   if (v.k == VK.num) {

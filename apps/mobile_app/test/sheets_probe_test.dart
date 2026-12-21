@@ -6,7 +6,7 @@ library;
 // Reads his workbook from /downloads to print a header row into the build log.
 // Not a guard: it is skipped by the default run, which has no copy of his file.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/eval/xlsx_workbook.dart';
+import 'package:astruct/eval/xlsx_workbook.dart';
 
 void main() {
   test('pile cap layout', () async {

@@ -8,9 +8,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/eval/beam_sheet.dart';
-import 'package:monsha/eval/evaluator.dart';
-import 'package:monsha/eval/graph.dart';
+import 'package:astruct/eval/beam_sheet.dart';
+import 'package:astruct/eval/evaluator.dart';
+import 'package:astruct/eval/graph.dart';
 
 void main() {
   final graphPath = Platform.environment['WORKBOOK_GRAPH'] ??

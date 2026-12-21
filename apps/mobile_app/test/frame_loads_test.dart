@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/building_model.dart';
-import 'package:monsha/frame_loads.dart';
-import 'package:monsha/load_model.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/frame_loads.dart';
+import 'package:astruct/load_model.dart';
 
 void main() {
   final model = BuildingModel();

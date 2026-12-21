@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/beam_loads.dart';
-import 'package:monsha/building_model.dart';
-import 'package:monsha/line_frame.dart';
+import 'package:astruct/beam_loads.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/line_frame.dart';
 
 // One beam line and the columns under it. The frame must carry its own load:
 // what goes in comes out at the supports, and the columns take a real share of

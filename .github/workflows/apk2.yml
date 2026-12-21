@@ -59,7 +59,7 @@ jobs:
 
       - name: Restore any missing platform files
         run: |
-          flutter create --project-name monsha --platforms=android .
+          flutter create --project-name astruct --platforms=android .
           git status --porcelain
 
       - name: Refuse a scaffold that touched the app

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/continuous_beam.dart';
+import 'package:astruct/continuous_beam.dart';
 
 // The elastic solution is checked against closed-form results that follow from
 // statics alone, so nothing here depends on a remembered coefficient table.

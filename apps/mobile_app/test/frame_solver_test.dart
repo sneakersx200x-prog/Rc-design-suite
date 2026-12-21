@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/continuous_beam.dart';
-import 'package:monsha/frame_solver.dart';
+import 'package:astruct/continuous_beam.dart';
+import 'package:astruct/frame_solver.dart';
 
 // The frame solver against the answers that exist independently of it: the
 // closed form for a fixed-ended beam, and the app's own three-moment

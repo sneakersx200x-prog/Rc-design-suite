@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/building_model.dart';
-import 'package:monsha/column_engine.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/column_engine.dart';
 
 // The sizing iteration must settle, and where it does not the card has to say
 // so. This holds both halves: every group either converges or carries the

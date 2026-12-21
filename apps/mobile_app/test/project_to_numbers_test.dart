@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:monsha/app_state.dart';
-import 'package:monsha/beams_screen.dart';
-import 'package:monsha/project_store.dart';
+import 'package:astruct/app_state.dart';
+import 'package:astruct/beams_screen.dart';
+import 'package:astruct/project_store.dart';
 
 // A fresh install has to reach a number. These hold the two halves of that:
 // the project's own geometry drives the model, and the beams screen computes

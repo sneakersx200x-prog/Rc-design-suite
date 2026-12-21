@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/beam_design.dart';
-import 'package:monsha/continuous_beam.dart';
+import 'package:astruct/beam_design.dart';
+import 'package:astruct/continuous_beam.dart';
 
 // The design shear is what arrives at the section from one side, not the
 // support reaction, which is both spans pushing into the column together.

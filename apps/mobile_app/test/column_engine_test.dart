@@ -6,7 +6,7 @@
 // quantity moved; the only moves were the strip-cell repair, recorded below.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/column_engine.dart';
+import 'package:astruct/column_engine.dart';
 
 class ExpectedRow {
   const ExpectedRow(this.code, this.pu, this.b, this.h, this.bars, this.asProv,

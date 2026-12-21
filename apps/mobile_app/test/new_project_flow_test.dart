@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:monsha/new_project_screen.dart';
+import 'package:astruct/new_project_screen.dart';
 
 // A fresh install with no workbook has to reach a project, and the project has
 // to be his geometry as a starting point he can change, not an empty form and

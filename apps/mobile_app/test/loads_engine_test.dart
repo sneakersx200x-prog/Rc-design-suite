@@ -7,9 +7,9 @@ library;
 // disagreement and prints both numbers.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/eval/value.dart';
-import 'package:monsha/eval/xlsx_workbook.dart';
-import 'package:monsha/loads_engine.dart';
+import 'package:astruct/eval/value.dart';
+import 'package:astruct/eval/xlsx_workbook.dart';
+import 'package:astruct/loads_engine.dart';
 
 void main() {
   test('the load chain reproduces his Loads sheet', () async {

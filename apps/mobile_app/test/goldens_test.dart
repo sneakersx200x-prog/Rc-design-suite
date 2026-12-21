@@ -13,21 +13,21 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/eval/workbook_service.dart';
+import 'package:astruct/eval/workbook_service.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:monsha/design/design_system_screen.dart';
-import 'package:monsha/design/splash_screen.dart';
-import 'package:monsha/design/home_premium.dart';
-import 'package:monsha/design/splash_premium.dart';
-import 'package:monsha/column_screen.dart';
-import 'package:monsha/footing_screen.dart';
-import 'package:monsha/pile_cap_screen.dart';
-import 'package:monsha/eval/workbook_source.dart';
-import 'package:monsha/projects_screen.dart';
-import 'package:monsha/project_store.dart';
-import 'package:monsha/slab_screen.dart';
-import 'package:monsha/design/splash_vector.dart';
-import 'package:monsha/main.dart';
+import 'package:astruct/design/design_system_screen.dart';
+import 'package:astruct/design/splash_screen.dart';
+import 'package:astruct/design/home_premium.dart';
+import 'package:astruct/design/splash_premium.dart';
+import 'package:astruct/column_screen.dart';
+import 'package:astruct/footing_screen.dart';
+import 'package:astruct/pile_cap_screen.dart';
+import 'package:astruct/eval/workbook_source.dart';
+import 'package:astruct/projects_screen.dart';
+import 'package:astruct/project_store.dart';
+import 'package:astruct/slab_screen.dart';
+import 'package:astruct/design/splash_vector.dart';
+import 'package:astruct/main.dart';
 
 Future<void> _loadFonts() async {
   const latin = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf';

@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/beam_loads.dart';
-import 'package:monsha/building_model.dart';
-import 'package:monsha/column_engine.dart';
-import 'package:monsha/continuous_beam.dart';
+import 'package:astruct/beam_loads.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/column_engine.dart';
+import 'package:astruct/continuous_beam.dart';
 
 // The column axial is the beam line's own support reaction, the largest any
 // load pattern can put at that column, times the beam's reaction correction

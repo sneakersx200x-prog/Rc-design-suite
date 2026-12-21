@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/cover_inputs.dart';
+import 'package:astruct/cover_inputs.dart';
 
 // His four covers, his numbers, and the code's requirement at two hours. The
 // app reports the comparison; it never moves his value to make a check pass.

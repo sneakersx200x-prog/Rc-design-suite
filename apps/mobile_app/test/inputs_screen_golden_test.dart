@@ -6,9 +6,9 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:monsha/design/system/tokens.dart';
-import 'package:monsha/cover_inputs.dart';
-import 'package:monsha/inputs_screen.dart';
+import 'package:astruct/design/system/tokens.dart';
+import 'package:astruct/cover_inputs.dart';
+import 'package:astruct/inputs_screen.dart';
 
 Future<void> _loadFonts() async {
   for (final entry in {

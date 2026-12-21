@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/bar_schedule.dart';
+import 'package:astruct/bar_schedule.dart';
 
 void main() {
   test('the chosen bars always carry the required area', () {

@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/building_model.dart';
-import 'package:monsha/column_engine.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/column_engine.dart';
 
 // The columns card prints the joint moment and, under it, the design moment the
 // steel and the capacity check are made against. Two numbers on one card is how

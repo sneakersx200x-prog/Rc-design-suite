@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/column_engine.dart';
+import 'package:astruct/column_engine.dart';
 
 // His column reference, build374: 24 live rows, eight distinct designs. Every
 // number below is printed in that file; the test recomputes each one from the
