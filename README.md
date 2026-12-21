@@ -1,59 +1,31 @@
-# RC Design Suite — Professional Edition
+# ASTRUCT
 
-Cross-platform structural design application, rebuilt from the Excel workbook
-`build280-c9e52218.xlsx` (RC Design Suite). Egyptian code only: **ECP 203-2025**,
-with the previous edition as fallback where 2025 is silent. No ACI, no AISC.
+**Integrated RC Design & Quantity Takeoff**
+**تصميم المنشآت الخرسانية المسلحة وحصر الكميات**
 
-Status: **Milestone 1 complete, Milestone 2 in progress.** Nothing here is
-verified for final design.
+A cross-platform structural design application for reinforced concrete, built
+from the Egyptian code, ECP 203-2025, and from the author's own design workbook.
+Every number on every screen is computed inside the application by its own
+engines: it reads no spreadsheet and calls no service.
 
-## Layout
+## What is in it
 
-```
-packages/engineering_units   dimension-safe quantities, SI internally
-packages/engineering_core    ECP 203-2025 material properties, anchorage, result model
-packages/validation          input validation that refuses rather than clamps
-packages/rc_engine           member design engines (interface + not-migrated stub)
-packages/foundation_engine   footings and pile caps (interface)
-packages/structural_analysis continuous beams (interface)
-packages/formula_library     code formula registry (interface)
-packages/visualization       diagram geometry (interface)
-packages/reporting           PDF/XLSX output (interface)
-packages/local_database      offline project store (interface)
-packages/licensing           offline licence verification (interface)
-docs/analysis                Milestone 1 workbook inventory
-```
+Slabs (solid one-way and two-way, with the plate tables his workbook designs
+from), beams (flexure, shear, stirrups, live-load patterning), columns (axial and
+biaxial, the moment taken from the frame, storey by storey, with the frame and
+the design converged until the two agree), isolated, combined and pile-cap
+foundations, loads and cover and fire inputs, and a 3D view of the building.
 
-## Run the tests
+Each module carries its checks, its verdict and the reason for it. Where the code
+is silent, or a table's source cannot be identified, the screen says so rather
+than printing a number that looks certain.
 
-```
-dart pub get
-cd packages/engineering_units && dart test
-cd ../engineering_core && dart test
-```
+## Identity
 
-## Release build
+The mark is his: a hand-drawn A with a column section inside it and a dimension
+line beneath.
 
-The APK is built by GitHub Actions (`.github/workflows/apk2.yml`) with
-`flutter build apk --release`: one universal APK, `app-release.apk`, no ABI
-split, so there is a single file to install.
+## Authorship
 
-Signing uses the project key `apps/mobile_app/android/app/rc-release.jks`
-(alias `rc`), so every build has the same signing identity and an update
-installs over the previous build. Android refuses an update signed with a
-different key, which is why the key is fixed rather than regenerated per build.
-
-**This key is a development key.** Its password sits in
-`apps/mobile_app/android/app/build.gradle.kts`, and the keystore is committed
-with the project. That is acceptable only while this repository is private. If
-the repository is ever made public, or the app is ever published to Google Play,
-both the keystore and its password must be replaced, and a Play release needs
-its own upload key with Play App Signing.
-
-## Non-negotiable rules
-
-1. The reference workbook is never modified.
-2. No code value is invented. Where a clause is not verified the function
-   returns `REVIEW` with the reason, and the UI shows it.
-3. A calculation is never reported as PASS unless it was computed and checked.
-4. Units are SI internally; display units are converted at the edge.
+© عبدالرحمن ممدوح — جميع الحقوق محفوظة
+All rights reserved. Developed solely by Abdelrahman Mamdouh.
