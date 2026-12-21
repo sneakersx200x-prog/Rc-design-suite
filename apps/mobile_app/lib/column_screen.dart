@@ -373,9 +373,13 @@ class _ColumnScreenState extends State<ColumnScreen> {
       ),
       const SizedBox(height: 24),
       if (_ref != null) ...[
-        SectionLabel(tr('HIS REFERENCE'), trailing: tr('build374, printed')),
+        SectionLabel(tr('HIS SHEET, BUILD374, FROZEN'), trailing: tr('not his current file')),
         const SizedBox(height: 4),
         SheetValue(label: tr('Section'), value: sizePair(_n(_ref!.b), _n(_ref!.h))),
+        if (hisBuild399Sections[_ref!.code] case final now?)
+          SheetValue(
+              label: tr('His current file, build399'),
+              value: sizePair(_n(now.b), _n(now.h))),
         SheetValue(label: tr('Axial utilisation  Pd / P cap'), value: _ref!.axialUtil.toStringAsFixed(3)),
         SheetValue(
             label: tr('Bending utilisation  max of the two axes'),
@@ -385,7 +389,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
         SheetValue(label: tr('As provided'), value: _ref!.asProvided.toStringAsFixed(0), unit: 'mm²'),
         Padding(
           padding: const EdgeInsets.only(top: 2, bottom: 2),
-          child: Text(trf('Status, as printed: {0}', [_ref!.status]),
+          child: Text(trf('Status, ours (his sheet prints no per-row status): {0}', [_ref!.status]),
               style: const TextStyle(
                   fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 10, height: 1.4, color: Color(0xFFE0A44A))),
         ),

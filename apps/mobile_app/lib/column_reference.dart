@@ -69,6 +69,26 @@ const hisBeamEndMoments = <String, ({double mx, double my})>{
   'C6-G2': (mx: 39.1, my: 153.0),
 };
 
+/// His section per column code in build399, Columns AP and AQ, which is his
+/// current file. The reference table below is a frozen transcription of
+/// build374 and its sections are not these, so the card has to show both and
+/// say which is which: a block headed "his reference" that prints a section his
+/// sheet no longer has is a stale claim, not a fixture.
+const hisBuild399Sections = <String, ({double b, double h})>{
+  'C1-G1': (b: 500, h: 500),
+  'C1-G2': (b: 500, h: 500),
+  'C2-G1': (b: 450, h: 450),
+  'C2-G2': (b: 450, h: 450),
+  'C3-G1': (b: 500, h: 500),
+  'C3-G2': (b: 500, h: 500),
+  'C4-G1': (b: 500, h: 500),
+  'C4-G2': (b: 500, h: 500),
+  'C5-G1': (b: 500, h: 500),
+  'C5-G2': (b: 400, h: 400),
+  'C6-G1': (b: 500, h: 500),
+  'C6-G2': (b: 500, h: 500),
+};
+
 const columnReference = <ColumnReferenceRow>[
   ColumnReferenceRow(code: 'C1-G1', b: 450.0, h: 450.0, pu: 1041.1, mx: 31.3, my: 75.2, axialUtil: 0.5912, bendingUtil: 0.3691,
       rebar: '8Φ16', asProvided: 1608.0, tieMiddle: 200, tieEnd: 100, status: 'REVIEW: cover 25 < 40 mm for 2 h, جدول ٢-٢٨'),
