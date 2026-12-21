@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
 import 'design/system/tokens.dart';
+import 'design/tokens.dart' as palette;
 import 'design/home_premium.dart';
 import 'design/splash_vector.dart';
 import 'launch_intro.dart';
@@ -89,6 +90,13 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp> with WidgetsBinding
           debugShowCheckedModeBanner: false,
           theme: _theme(Brightness.light),
           darkTheme: _theme(Brightness.dark),
+          // The palette follows the tree, so a light theme handed to the app
+          // paints light everywhere rather than only where the project setting
+          // is read.
+          builder: (context, child) {
+            palette.Sheet.follow(Theme.of(context).brightness);
+            return child ?? const SizedBox.shrink();
+          },
           themeMode: switch (mode) {
             'light' => ThemeMode.light,
             'system' => ThemeMode.system,

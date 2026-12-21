@@ -118,8 +118,23 @@ class SheetPalette {
 /// setting, so every screen follows it.
 class Sheet {
   const Sheet._();
-  static SheetPalette get p =>
-      AppState.instance.themeMode == 'light' ? SheetPalette.light : SheetPalette.dark;
+
+  /// The brightness the widget tree is actually running in, published by the
+  /// app root on every build. The palette used to read only the project
+  /// setting, so a screen handed a light theme still painted the dark one: the
+  /// picture and the theme it claimed to be disagreed, and no test could see it
+  /// because both were "right" on their own. The project setting stays the
+  /// fallback for anything drawn outside the app's own tree.
+  static Brightness? inTree;
+
+  static void follow(Brightness brightness) => inTree = brightness;
+
+  static SheetPalette get p {
+    final light = inTree != null
+        ? inTree == Brightness.light
+        : AppState.instance.themeMode == 'light';
+    return light ? SheetPalette.light : SheetPalette.dark;
+  }
 }
 
 class MTypeOnNavy {
