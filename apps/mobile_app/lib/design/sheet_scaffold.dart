@@ -195,32 +195,79 @@ class SectionLabel extends StatelessWidget {
   final String text;
   final String? trailing;
 
+  /// Width the text needs on one line, at the size the reader's phone uses.
+  static double _wanted(BuildContext context, String s, TextStyle style) {
+    final tp = TextPainter(
+      text: TextSpan(text: s, style: style),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    // A hair of slack: a line that fits exactly otherwise draws an ellipsis.
+    return tp.width + 0.5;
+  }
+
   @override
   Widget build(BuildContext context) {
     // A section whose numbers the app worked out says so in the accent colour;
     // one that shows his file's values stays grey. The colour is doing a job:
     // it tells a reader whose number they are looking at before they read it.
     final ours = trailing != null && trailing!.toUpperCase().contains('OWN ENGINE');
-    return Row(children: [
-      Text(text,
-          style: MTypeSheet.section.copyWith(
-              fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'])),
-      const SizedBox(width: 10),
-      Expanded(child: Container(height: 1, color: Sheet.p.hairline)),
-      if (trailing != null) ...[
-        const SizedBox(width: 10),
-        Flexible(
-          child: Text(trailing!,
+    final nameStyle = MTypeSheet.section.copyWith(
+        fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic']);
+    final trailStyle = MTypeSheet.meta.copyWith(
+        fontFamily: 'Manrope',
+        fontFamilyFallback: const ['NotoSansArabic'],
+        letterSpacing: 1.1,
+        color: ours ? MColors.blue500 : Sheet.p.mutedDeep);
+
+    // The name and the note beside it are both measured before the row is laid
+    // out, so the note gives way before the name does and the hairline takes
+    // only what is left. Sharing the width out with flex factors let the
+    // hairline eat the note, which is how '13 CHECKS' came to sit beside
+    // 'demand against capa...' on a 360 dp phone.
+    return LayoutBuilder(builder: (context, box) {
+      const gap = 10.0;
+      const minRule = 16.0; // the rule keeps a visible length of its own
+      final room = box.maxWidth;
+      var nameW = _wanted(context, text, nameStyle);
+      var trailW = trailing == null ? 0.0 : _wanted(context, trailing!, trailStyle);
+      if (room.isFinite) {
+        if (trailing != null) {
+          final forNote = room - nameW - 2 * gap - minRule;
+          if (trailW > forNote) trailW = forNote < 0 ? 0 : forNote;
+          final forName = room - trailW - 2 * gap - minRule;
+          if (nameW > forName) nameW = forName < 0 ? 0 : forName;
+        } else {
+          final forName = room - gap - minRule;
+          if (nameW > forName) nameW = forName < 0 ? 0 : forName;
+        }
+      }
+      return Row(children: [
+        SizedBox(
+          width: room.isFinite ? nameW : null,
+          child: Text(text,
               maxLines: 1,
+              softWrap: false,
               overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.right,
-              style: MTypeSheet.meta.copyWith(
-                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
-                  letterSpacing: 1.1,
-                  color: ours ? MColors.blue500 : Sheet.p.mutedDeep)),
+              style: nameStyle),
         ),
-      ],
-    ]);
+        const SizedBox(width: gap),
+        Expanded(child: Container(height: 1, color: Sheet.p.hairline)),
+        if (trailing != null) ...[
+          const SizedBox(width: gap),
+          SizedBox(
+            width: room.isFinite ? trailW : null,
+            child: Text(trailing!,
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.right,
+                style: trailStyle),
+          ),
+        ],
+      ]);
+    });
   }
 }
 
