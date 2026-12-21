@@ -138,7 +138,7 @@ class ColumnPdfReport {
                   : g.sizeOscillated
                       ? 'the iteration oscillated; the larger size is used'
                       : 'the engine sized it from the load', 'HIS SHEET'),
-          ReportShell.row(f, 'Steel required  As', g.axialAsMm2.toStringAsFixed(0), 'mm²',
+          ReportShell.row(f, 'Steel required  As, axial route', g.axialAsMm2.toStringAsFixed(0), 'mm²',
               'from the axial demand', 'HIS SHEET'),
           ReportShell.row(f, 'Steel minimum  As,min', g.asMinMm2.toStringAsFixed(0), 'mm²',
               'his own minimum rule', 'HIS SHEET'),
