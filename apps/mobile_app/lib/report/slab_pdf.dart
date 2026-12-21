@@ -352,13 +352,23 @@ class SlabPdfReport {
           '${design.thicknessRequired.toStringAsFixed(1)} mm; flexure ${design.flexureOk ? 'passes' : 'fails'}, '
           'shear ${design.shearOk ? 'passes' : 'fails'}, deflection '
           '${design.deflectionOk ? 'passes' : 'fails'} on the span/depth rule that set the thickness.'
-          '${design.reviews.isEmpty ? '' : ' ${design.reviews.join('; ')}.'}',
-          style: f.t(7.4),
+          '${design.reviews.isEmpty ? '' : ' ${design.reviews.join('; ').replaceAll(RegExp(r'\.$'), '')}.'}'
+          '${_openReviews()}',
+          style: f.t(6.6),
         ),
-        pw.SizedBox(height: 4),
+        pw.SizedBox(height: 2),
         pw.Text(ReportShell.tagLegend, style: f.t(6.6, color: _muted)),
       ]),
     );
+  }
+
+  /// The rows this sheet leaves open, named on the page. A verdict word of
+  /// REVIEW with no sentence beside it is a word a man has to go hunting for.
+  String _openReviews() {
+    final open = inputs.results.where((r) => r.state == Verification.review).toList();
+    if (open.isEmpty) return '';
+    return ' Open: minimum steel, cl 6-2-1-2-3; this sheet puts 0.6/fy on d instead of Ac and reads the '
+        'steel class from fy instead of the steel type.';
   }
 
   pw.Widget _foot(ReportFonts f) => ReportShell.footer(f);

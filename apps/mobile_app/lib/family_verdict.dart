@@ -142,8 +142,8 @@ String columnGroupStatus(ColumnGroupResult g, {required bool fireCoverPass}) {
 /// the approved 2025 print (Table 6-1, clause 6-3-1-2-6) and the model's live
 /// load is inside the clause limit, so the row is verified rather than OPEN.
 String slabSheetStatus() =>
-    'PASS on the arithmetic; the plate coefficients are ECP 203-2025 Table 6-1, cl 6-3-1-2-6, and the live '
-    'load is inside the clause limit';
+    'REVIEW: the minimum-steel rule is cited (cl 6-2-1-2-3) but two points of it are not applied as '
+    'written, so the sheet is not clean until the workbook fix lands';
 
 /// What one beam sheet claims: his workbook has no deflection block, so the
 /// deflection line is a REVIEW on every beam.

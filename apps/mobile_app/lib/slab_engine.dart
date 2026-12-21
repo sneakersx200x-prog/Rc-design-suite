@@ -277,20 +277,28 @@ class SlabInputs {
         as == null ? '—' : as.toStringAsFixed(1),
         'mm²/m',
         'MAX(0.6·1000·d1/fy, 0.0015·1000·t, sl_k·1000·d1/fy, rho_s·1000·t)',
-        as == null ? Verification.review : Verification.arithmeticOnly,
+        // The clause is cited, and the row stays REVIEW: two points of the rule
+        // are not applied as written. Saying CODE-VERIFIED here would claim a
+        // rule the app does not follow.
+        as == null ? Verification.review : Verification.review,
         as == null
             ? 'فرع fy ≤ 280 غير منقول | the fy ≤ 280 branch of rho_s is not transcribed'
-            : 'Slabs!I19; sl_k = Tables!C22, rho_s = Loads!C19',
+            : 'Slabs!I19; sl_k = Tables!C22, rho_s = Loads!C19; '
+                'cl 6-2-1-2-3 item 1, pp 6-6 to 6-7. REVIEW: the 0.6/fy term is applied to the effective '
+                'depth here, where the clause applies it to the concrete area Ac, and the steel class is '
+                'taken from fy rather than from the steel type. Both are open until the workbook fix lands.',
       ),
       Computed(
         'الغطاء المطلوب لفترة الحريق | Required cover, ${firePeriodHours.toStringAsFixed(firePeriodHours == firePeriodHours.roundToDouble() ? 0 : 1)} h',
         covReq == null ? '—' : covReq.toStringAsFixed(0),
         'mm',
         'CHOOSE(fire band, 20,25,30,40,50)',
-        covReq == null ? Verification.review : Verification.arithmeticOnly,
+        covReq == null ? Verification.review : Verification.codeVerified,
         covReq == null
             ? 'السلسلة لم تُحل | the cover chain did not resolve'
-            : 'Inputs!C1886',
+            : 'Inputs!C1886; cl 2-4-4-3-2-1, Table 2-25, pp 2-38 and 2-39. The prose on 2-38 says 30 mm '
+                'gives two hours while the table gives 25 mm for carbonate aggregate at 2 h; the table is '
+                'the operative one.',
       ),
       Computed(
         'حكم الغطاء | Cover verdict',
@@ -299,10 +307,10 @@ class SlabInputs {
             : (cover >= covReq ? 'PASS' : 'FAIL  $cover < ${covReq.toStringAsFixed(0)}'),
         '',
         'cover ≥ required cover',
-        covReq == null ? Verification.review : Verification.arithmeticOnly,
+        covReq == null ? Verification.review : Verification.codeVerified,
         covReq == null
             ? 'الغطاء المطلوب غير معروف | required cover unknown'
-            : 'Slabs!M13, same comparison, no clause verified',
+            : 'Slabs!M13; the comparison is cover against Table 2-25, cl 2-4-4-3-2-1',
       ),
     ];
   }

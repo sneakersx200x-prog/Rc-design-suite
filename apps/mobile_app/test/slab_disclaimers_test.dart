@@ -3,11 +3,12 @@ import 'package:astruct/building_model.dart';
 import 'package:astruct/report/set_from_model.dart';
 import 'package:astruct/slab_engine.dart';
 
-// A family that reads CLEAN must have nothing in it that disclaims its model.
-// The slab family flipped from OPEN to CLEAN when the plate table was found, so
-// this walks all six panels and asserts that no row, and no note, disclaims
-// anything: no REVIEW state, no invalid input, and no sentence that says the
-// model is not verified or a source is not identified.
+// Every disclaimer on a slab sheet has to be one the sheet names and explains.
+// The plate table was found, so that one is gone; the minimum-steel rule is
+// cited but two of its points are not applied as written, so that one stays and
+// it is named. This walks all six panels and asserts exactly that: the only
+// REVIEW is the minimum steel, its note names both open points and the clause,
+// and no other row or note disclaims anything.
 
 const _disclaimers = [
   'REVIEW',
@@ -34,15 +35,27 @@ void main() {
     );
     var panels = 0;
     var rows = 0;
+    var reviews = 0;
     for (final r in inputs.results) {
       rows++;
-      expect(r.state, isNot(Verification.review), reason: 'input row "${r.label}" is a REVIEW');
       expect(r.state, isNot(Verification.invalid), reason: 'input row "${r.label}" is invalid');
-      final text = '${r.label} ${r.note} ${r.value}'.toUpperCase();
-      for (final bad in _disclaimers) {
-        expect(text.contains(bad), isFalse, reason: 'input row "${r.label}" carries "$bad"');
+      if (r.state == Verification.review) {
+        reviews++;
+        // The one REVIEW is the minimum steel, and it names the clause and
+        // both points that are open.
+        expect(r.label.toUpperCase(), contains('MINIMUM'),
+            reason: 'the only REVIEW must be the minimum-steel row, not "${r.label}"');
+        expect(r.note, contains('6-2-1-2-3'));
+        expect(r.note.toUpperCase(), contains('EFFECTIVE DEPTH'));
+        expect(r.note.toUpperCase(), contains('STEEL TYPE'));
+      } else {
+        final text = '${r.label} ${r.note} ${r.value}'.toUpperCase();
+        for (final bad in _disclaimers) {
+          expect(text.contains(bad), isFalse, reason: 'input row "${r.label}" carries "$bad"');
+        }
       }
     }
+    expect(reviews, 1, reason: 'one named REVIEW, not a silent one');
     for (final p in model.panels) {
       final d = twoWayDesignFor(model, p);
       if (d == null) continue;
@@ -56,7 +69,7 @@ void main() {
       }
     }
     // ignore: avoid_print
-    print('swept $panels panels, $rows computed rows, no disclaimer found');
+    print('swept $panels panels, $rows computed rows, $reviews named REVIEW, no unnamed disclaimer');
     expect(panels, 6);
   });
 }
