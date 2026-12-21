@@ -29,6 +29,7 @@ class B3Box {
     this.z0,
     this.z1, {
     this.cut = false,
+    this.cutOnX = false,
   });
   final String
   kind; // column, beam, slab, wall, balcony, railing, stair, landing
@@ -37,6 +38,10 @@ class B3Box {
   /// True when this box was shortened by the section plane, so its front face is
   /// the cut face and gets the poché a section is read by.
   final bool cut;
+
+  /// True when the section plane cuts across X instead of across Y, so the cut
+  /// face is the box's side and not its front.
+  final bool cutOnX;
 
   double get cx => (x0 + x1) / 2;
   double get cy => (y0 + y1) / 2;
@@ -180,6 +185,7 @@ List<B3Box> buildBuildingBoxes(
   BuildingModel model, {
   int? onlyFloor,
   double? cutY,
+  double? cutX,
 }) {
   final plan = BuildingPlan(model);
   final out = <B3Box>[];
@@ -362,10 +368,39 @@ List<B3Box> buildBuildingBoxes(
     }
   }
 
+  // The section. A plane across X is the one a real section is taken on: it
+  // passes through a line of columns, so the beams and the columns are cut with
+  // the plates and their faces stack into one dark band. A plane across Y cuts
+  // the plates and the beams that run the other way, and no column at all,
+  // unless it happens to fall on a column line.
+  if (cutX != null) {
+    final kept = <B3Box>[];
+    for (final b in out) {
+      if (b.x0 >= cutX - 1e-9) continue;
+      if (b.x1 <= cutX + 1e-9) {
+        kept.add(b);
+      } else {
+        kept.add(
+          B3Box(
+            b.kind,
+            b.x0,
+            cutX,
+            b.y0,
+            b.y1,
+            b.z0,
+            b.z1,
+            cut: true,
+            cutOnX: true,
+          ),
+        );
+      }
+    }
+    return kept;
+  }
   if (cutY == null) return out;
 
-  // The section: keep what is behind the plane, shorten what it crosses, and
-  // mark the shortened boxes so their cut faces are filled.
+  // Keep what is behind the plane, shorten what it crosses, and mark the
+  // shortened boxes so their cut faces are filled.
   final cut = <B3Box>[];
   for (final b in out) {
     if (b.y0 >= cutY - 1e-9) continue;
@@ -480,18 +515,36 @@ class Building3DPainter extends CustomPainter {
         );
       }
       // A cut face is poche: the dark fill is what says "this is a section" and
-      // not "this model is missing a piece".
+      // not "this model is missing a piece". A plate's own face is 140 mm, a few
+      // pixels at a whole building scale, and a line does not read as a solid, so
+      // a cut face is never drawn thinner than a minimum weight. A floor only: a
+      // thick cut face keeps its own thickness.
+      final poche = Color.lerp(tone, ink, 0.80)!;
       canvas.drawPath(
         frontFace,
         Paint()
-          ..color = b.cut
-              ? Color.lerp(tone, ink, 0.80)!
-              : Color.lerp(tone, ink, 0.10)!,
+          ..color = b.cut && !b.cutOnX ? poche : Color.lerp(tone, ink, 0.10)!,
       );
       canvas.drawPath(
         side,
-        Paint()..color = Color.lerp(tone, ink, b.cut ? 0.55 : 0.20)!,
+        Paint()
+          ..color = b.cut && b.cutOnX
+              ? poche
+              : Color.lerp(tone, ink, b.cut ? 0.55 : 0.20)!,
       );
+      if (b.cut) {
+        final thin = math.max(0.0, 6.0 - (b.z1 - b.z0) * scale);
+        if (thin > 0) {
+          canvas.drawPath(
+            b.cutOnX ? side : frontFace,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = thin
+              ..strokeJoin = StrokeJoin.miter
+              ..color = poche,
+          );
+        }
+      }
       final edge = Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 0.5
@@ -609,6 +662,7 @@ class Building3D extends StatelessWidget {
     required this.model,
     this.onlyFloor,
     this.cutY,
+    this.cutX,
     this.view = BuildingView.isometric,
     required this.ground,
     required this.soft,
@@ -617,6 +671,7 @@ class Building3D extends StatelessWidget {
   final BuildingModel model;
   final int? onlyFloor;
   final double? cutY;
+  final double? cutX;
   final BuildingView view;
   final Color ground, soft, ink;
 
@@ -636,6 +691,7 @@ class Building3D extends StatelessWidget {
                 model,
                 onlyFloor: onlyFloor,
                 cutY: cutY,
+                cutX: cutX,
               ),
               ink: ink,
               soft: soft,
