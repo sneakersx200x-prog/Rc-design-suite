@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'bar_schedule.dart';
 import 'beam_loads.dart';
+import 'beam_notes.dart';
 import 'beam_design.dart';
 import 'building_model.dart';
 import 'continuous_beam.dart';
@@ -93,6 +94,44 @@ class BeamLineScreen extends StatelessWidget {
             'so ${lineDesign.designLoadKNm.toStringAsFixed(1)} kN/m. The panel share is his own reduction '
             '(Beams column P), not a textbook spread',
             style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, height: 1.4, color: Sheet.p.muted),
+          ),
+          const SizedBox(height: 12),
+          // His note on how the shear steel and the side steel are judged, in
+          // his words and with its cell named: the sheet corrected it, and an
+          // app that prints the old sentence quotes a sheet that no longer says
+          // it.
+          ExpansionTile(
+            tilePadding: EdgeInsets.zero,
+            childrenPadding: EdgeInsets.zero,
+            title: Text('The shear and side-steel checks, as his sheet states them',
+                style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: ['NotoSansArabic'],
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    color: Sheet.p.muted)),
+            children: [
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(kBeamShearNote,
+                    style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: ['NotoSansArabic'],
+                        fontSize: 11,
+                        height: 1.45,
+                        color: Sheet.p.muted)),
+              ),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(kBeamShearNoteSource,
+                    style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: ['NotoSansArabic'],
+                        fontSize: 10,
+                        letterSpacing: 0.4,
+                        color: Sheet.p.muted)),
+              ),
+            ],
           ),
           const SizedBox(height: 14),
           Text('$spans m, continuous over ${line.beams.length + 1} supports',
