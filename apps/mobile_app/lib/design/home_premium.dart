@@ -84,14 +84,17 @@ class _HomePremiumState extends State<HomePremium> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: MColors.navy950,
+      backgroundColor: Sheet.p.ground,
       bottomNavigationBar: const _Bar(),
       body: Container(
-        decoration: const BoxDecoration(
+        // The gradient is the app's face. It is the palette's own three
+        // grounds, so on paper it is a pale blue page shading into white and on
+        // navy it is the blueprint: the same face, printed on the other stock.
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFF07172A), Color(0xFF0A1E33), Color(0xFF06121F)],
+            colors: [Sheet.p.groundTop, Sheet.p.ground, Sheet.p.groundBottom],
           ),
         ),
         child: Stack(children: [
@@ -174,7 +177,7 @@ class _HomePremiumState extends State<HomePremium> {
                         fontSize: 10.5,
                         letterSpacing: 2.4,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF8CA0B8))),
+                        color: Sheet.p.muted)),
                 SizedBox(width: 10),
                 Expanded(child: HairRule()),
                 SizedBox(width: 10),
@@ -184,7 +187,7 @@ class _HomePremiumState extends State<HomePremium> {
                         fontSize: 10,
                         letterSpacing: 1.4,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF5F7590))),
+                        color: Sheet.p.mutedDeep)),
               ]),
               const SizedBox(height: 16),
               LayoutBuilder(builder: (context, c) {
@@ -213,28 +216,28 @@ class _Header extends StatelessWidget {
       Row(children: [
         Image.asset('assets/brand/mark_small.png', width: 22, height: 22),
         const SizedBox(width: 9),
-        const Text('ASTRUCT',
+        Text('ASTRUCT',
             style: TextStyle(
                 fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
-                color: Colors.white,
+                color: Sheet.p.ink,
                 letterSpacing: -0.2)),
         const Spacer(),
-        const Text('ECP 203 / 2025',
+        Text('ECP 203 / 2025',
             style: TextStyle(
                 fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                 fontSize: 9.5,
                 letterSpacing: 1.2,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF7E93AA))),
+                color: Sheet.p.muted)),
         const SizedBox(width: 12),
         IconButton(
           onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const SettingsScreen())),
           padding: EdgeInsets.zero,
           constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
-          icon: const Icon(Icons.settings_outlined, size: 18, color: Color(0xFF9FB3C8)),
+          icon: Icon(Icons.settings_outlined, size: 18, color: Sheet.p.muted),
           tooltip: 'Settings',
         ),
       ]),
@@ -266,12 +269,12 @@ class _RulePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final line = Paint()
       ..strokeWidth = 1
-      ..color = Colors.white.withValues(alpha: 0.14);
+      ..color = Sheet.p.hairline;
     canvas.drawLine(Offset(0, size.height - 0.5), Offset(size.width, size.height - 0.5), line);
     if (!ticks) return;
     final tick = Paint()
       ..strokeWidth = 1
-      ..color = Colors.white.withValues(alpha: 0.22);
+      ..color = Sheet.p.hairline;
     for (var x = 0.0; x <= size.width; x += 44) {
       canvas.drawLine(Offset(x, 1), Offset(x, 7), tick);
     }
@@ -293,13 +296,17 @@ class _ProjectCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0x1FFFFFFF), Color(0x04FFFFFF)],
-        ),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.45), blurRadius: 28, offset: const Offset(0, 12))],
+        // The project card is the one raised surface on the page: the palette's
+        // card, its hairline, and a shadow that is a shadow on paper too rather
+        // than a black slab under a white sheet.
+        color: Sheet.p.card,
+        border: Border.all(color: Sheet.p.hairline),
+        boxShadow: [
+          BoxShadow(
+              color: Colors.black.withValues(alpha: 0.18),
+              blurRadius: 28,
+              offset: const Offset(0, 12)),
+        ],
       ),
       padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
       child: Row(children: [
@@ -311,18 +318,18 @@ class _ProjectCard extends StatelessWidget {
                     fontSize: 9.5,
                     letterSpacing: 1.8,
                     fontWeight: FontWeight.w700,
-                    color: Colors.white.withValues(alpha: 0.42))),
+                    color: Sheet.p.muted)),
             const SizedBox(height: 8),
             Text(open ? projectName! : tr('No project yet'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                     fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                     fontSize: 26,
                     height: 1.1,
                     letterSpacing: -0.5,
                     fontWeight: FontWeight.w700,
-                    color: Colors.white)),
+                    color: Sheet.p.ink)),
             const SizedBox(height: 5),
             Row(children: [
               _Chip(
@@ -332,7 +339,7 @@ class _ProjectCard extends StatelessWidget {
             ]),
             const SizedBox(height: 7),
             Text(tr('Computed by the app, in the app'),
-                style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, color: Color(0xFF7E93AA))),
+                style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, color: Sheet.p.muted)),
             if (!open && onCreate != null) ...[
               const SizedBox(height: 10),
               // No project, no numbers, and nothing to open: this is the way in.
@@ -350,7 +357,7 @@ class _ProjectCard extends StatelessWidget {
                           fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                           fontSize: 11.5,
                           fontWeight: FontWeight.w700,
-                          color: Colors.white)),
+                          color: Sheet.p.ink)),
                 ),
               ),
             ],
@@ -386,7 +393,7 @@ class _SettingsRow extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
             child: Row(children: [
-              const Icon(Icons.tune, size: 14, color: Color(0xFF8CA0B8)),
+              Icon(Icons.tune, size: 14, color: Sheet.p.muted),
               const SizedBox(width: 7),
               Text(tr('SETTINGS'),
                   style: TextStyle(
@@ -394,15 +401,15 @@ class _SettingsRow extends StatelessWidget {
                       fontSize: 9.5,
                       letterSpacing: 1.6,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF8CA0B8))),
+                      color: Sheet.p.muted)),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(tr('units, optional workbook comparison'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, color: Color(0xFF5E7186))),
+                    style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, color: Sheet.p.mutedDeep)),
               ),
-              Icon(Icons.chevron_right, size: 14, color: Color(0xFF5E7186)),
+              Icon(Icons.chevron_right, size: 14, color: Sheet.p.mutedDeep),
             ]),
           ),
         ),
@@ -618,14 +625,10 @@ class _Tile extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(13, 12, 13, 13),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: built
-                ? [Colors.white.withValues(alpha: 0.085), Colors.white.withValues(alpha: 0.025)]
-                : [Colors.white.withValues(alpha: 0.035), Colors.white.withValues(alpha: 0.012)],
-          ),
-          border: Border.all(color: Colors.white.withValues(alpha: built ? 0.12 : 0.07)),
+          // A tile is a card: the palette's surface and hairline, with the
+          // built ones raised and the unbuilt ones flat, in both themes.
+          color: built ? Sheet.p.card : Sheet.p.card.withValues(alpha: 0.55),
+          border: Border.all(color: Sheet.p.hairline),
           boxShadow: built
               ? [BoxShadow(color: Colors.black.withValues(alpha: 0.32), blurRadius: 22, offset: const Offset(0, 12))]
               : null,
@@ -638,8 +641,8 @@ class _Tile extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(12),
-                color: const Color(0xFF04101C).withValues(alpha: 0.55),
-                border: Border.all(color: Colors.white.withValues(alpha: built ? 0.13 : 0.06)),
+                color: Sheet.p.ground.withValues(alpha: 0.55),
+                border: Border.all(color: Sheet.p.hairline),
               ),
               child: ModuleGlyph(module.glyph, dim: !built, size: 40),
             ),
@@ -659,7 +662,7 @@ class _Tile extends StatelessWidget {
                   height: 1.15,
                   letterSpacing: -0.2,
                   fontWeight: FontWeight.w700,
-                  color: built ? Colors.white : const Color(0xFF8FA2B8))),
+                  color: built ? Sheet.p.ink : Sheet.p.muted)),
           const SizedBox(height: 3),
           Text(module.subtitle,
               maxLines: 2,
@@ -692,9 +695,9 @@ class _Legend extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(13),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.03),
+        color: Sheet.p.card,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: Sheet.p.hairline),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         _legendLine(MColors.blue500, 'EVALUATOR',
@@ -746,9 +749,9 @@ class _NoticeStrip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(13),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.04),
+        color: Sheet.p.card,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.09)),
+        border: Border.all(color: Sheet.p.hairline),
       ),
       child: const Row(children: [
         Icon(Icons.info_outline, size: 15, color: Color(0xFFC77700)),
@@ -776,8 +779,8 @@ class _Bar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF06111E),
-        border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.08))),
+        color: Sheet.p.groundTop,
+        border: Border(top: BorderSide(color: Sheet.p.hairline)),
       ),
       child: SafeArea(
         top: false,
@@ -845,11 +848,11 @@ class _DesignPage extends StatelessWidget {
           Icon(icon, size: 20, color: MColors.blue500),
           const SizedBox(height: 10),
           Text(title,
-              style: const TextStyle(
-                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white)),
+              style: TextStyle(
+                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 15, fontWeight: FontWeight.w700, color: Sheet.p.ink)),
           const SizedBox(height: 3),
           Text(subtitle,
-              style: const TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, height: 1.35, color: Color(0xFF9FB3C8))),
+              style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, height: 1.35, color: Sheet.p.muted)),
         ]),
       ),
     );

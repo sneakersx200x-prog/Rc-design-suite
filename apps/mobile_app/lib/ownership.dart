@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'design/tokens.dart';
+
 import 'design/system/tokens.dart';
 
 // The ownership notice, exactly as he wrote it, in one place so no surface can
@@ -30,16 +32,20 @@ class Ownership {
 
 /// The notice as a widget: Arabic right to left, the Latin line beneath.
 class OwnershipNotice extends StatelessWidget {
-  const OwnershipNotice({super.key, this.compact = false, this.onDark = true});
+  const OwnershipNotice({super.key, this.compact = false, this.onDark});
 
   final bool compact;
-  final bool onDark;
+
+  /// Whether the surface behind it is dark. Null means ask the palette, so a
+  /// credit line cannot go pale on a pale page because a caller forgot a flag.
+  final bool? onDark;
 
   @override
   Widget build(BuildContext context) {
     final p = Palette.of(Theme.of(context).brightness);
-    final primary = onDark ? const Color(0xFFE8EFF8) : p.textPrimary;
-    final secondary = onDark ? const Color(0xFF9FB3C8) : p.textSecondary;
+    final dark = onDark ?? (Sheet.p.ground.computeLuminance() < 0.5);
+    final primary = dark ? const Color(0xFFE8EFF8) : p.textPrimary;
+    final secondary = dark ? const Color(0xFF9FB3C8) : p.textSecondary;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

@@ -35,17 +35,20 @@ class _GlyphPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.1
       ..strokeCap = StrokeCap.round
-      ..color = Colors.white.withValues(alpha: dim ? 0.30 : 0.78);
+      // The glyph is ink on the card it sits on, so it comes from the palette:
+      // white on navy, dark on paper. A white glyph on a white card was the
+      // module icons disappearing in the light theme.
+      ..color = Sheet.p.ink.withValues(alpha: dim ? 0.30 : 0.78);
     final soft = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.8
-      ..color = Colors.white.withValues(alpha: dim ? 0.16 : 0.34);
+      ..color = Sheet.p.ink.withValues(alpha: dim ? 0.16 : 0.34);
     final accent = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.6
       ..strokeCap = StrokeCap.round
-      ..color = dim ? Colors.white.withValues(alpha: 0.24) : MColors.blue500;
-    final accentFill = Paint()..color = dim ? Colors.white.withValues(alpha: 0.24) : MColors.blue500;
+      ..color = dim ? Sheet.p.ink.withValues(alpha: 0.24) : MColors.blue500;
+    final accentFill = Paint()..color = dim ? Sheet.p.ink.withValues(alpha: 0.24) : MColors.blue500;
 
     void tri(Offset c, double w) {
       final path = Path()
