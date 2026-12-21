@@ -30,6 +30,7 @@ class B3Box {
     this.z1, {
     this.cut = false,
     this.cutOnX = false,
+    this.cutAway = false,
   });
   final String
   kind; // column, beam, slab, wall, balcony, railing, stair, landing
@@ -42,6 +43,14 @@ class B3Box {
   /// True when the section plane cuts across X instead of across Y, so the cut
   /// face is the box's side and not its front.
   final bool cutOnX;
+
+  /// True when the box is in the model but its outward face is drawn open, so
+  /// what stands behind it can be seen. It is a drawing decision only: the box
+  /// keeps its place in the model, the plan still draws it, and nothing that is
+  /// designed reads it. The stair tower's front wall is the one case: the stair
+  /// is built at every storey and the only opening in the shaft faces the
+  /// building, so with the wall closed the flights are invisible from outside.
+  final bool cutAway;
 
   double get cx => (x0 + x1) / 2;
   double get cy => (y0 + y1) / 2;
@@ -333,7 +342,11 @@ List<B3Box> buildBuildingBoxes(
     const wallT = 0.20;
     out.add(B3Box('wall', t.x1 - wallT, t.x1, t.y0, t.y1, below, top));
     out.add(B3Box('wall', t.x0, t.x1, t.y0, t.y0 + wallT, below, top));
-    out.add(B3Box('wall', t.x0, t.x1, t.y1 - wallT, t.y1, below, top));
+    // The front wall is in the model and drawn open: without that opening the
+    // flights are built at every storey and seen at none of them from outside,
+    // because the shaft's only doorway faces the building.
+    out.add(B3Box('wall', t.x0, t.x1, t.y1 - wallT, t.y1, below, top,
+        cutAway: true));
 
     // The stair: two flights and a landing per storey, inside the shaft and
     // inside the tower's footprint by construction, running up the tower's
@@ -571,6 +584,10 @@ class Building3DPainter extends CustomPainter {
 
     var seed = 0;
     for (final b in sorted) {
+      // A box whose outward face is drawn open is skipped here and nowhere else:
+      // it stays in the model, the plan draws it, and the section plane still
+      // cuts it. Only the 3D view looks past it.
+      if (b.cutAway) continue;
       seed++;
       final topTone = _body(b.kind, seed);
       final frontTone = _body(b.kind, seed, shade: 0.16);

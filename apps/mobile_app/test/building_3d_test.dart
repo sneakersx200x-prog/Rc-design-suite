@@ -100,4 +100,33 @@ void main() {
       }
     }
   });
+
+  test('the tower front wall is in the model and drawn open', () {
+    // The stair is built at every storey and the shaft's only doorway faces the
+    // building, so the flights are invisible from outside unless the tower's
+    // front is drawn open. The opening is a drawing decision: the wall must stay
+    // in the box list, at every storey, or the plan view and anything that
+    // measures the tower would lose it.
+    final plan = BuildingPlan(model);
+    final t = plan.tower;
+    final walls = buildBuildingBoxes(model).where((b) => b.kind == 'wall');
+    expect(walls.length, model.floors * 3, reason: 'three walls per storey');
+    final front = walls.where((b) => b.cutAway).toList();
+    expect(front.length, model.floors, reason: 'one open front per storey');
+    for (final w in front) {
+      expect(w.y1, closeTo(t.y1, 1e-9));
+      expect(w.y0, closeTo(t.y1 - 0.20, 1e-9));
+      expect(w.x0, closeTo(t.x0, 1e-9));
+      expect(w.x1, closeTo(t.x1, 1e-9));
+    }
+    // And the flights themselves are there at every storey, not only at the top.
+    for (var f = 0; f < model.floors; f++) {
+      final lo = f * model.storeyHeightM, hi = (f + 1) * model.storeyHeightM;
+      final treads = buildBuildingBoxes(model)
+          .where((b) =>
+              b.kind == 'stair' && b.z0 >= lo - 1e-6 && b.z1 <= hi + 1e-6)
+          .length;
+      expect(treads, 18, reason: 'storey ${f + 1} carries both flights');
+    }
+  });
 }
