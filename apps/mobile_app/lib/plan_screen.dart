@@ -492,7 +492,9 @@ class _PlanPainter extends CustomPainter {
 
     final node = Paint()..color = Sheet.p.ink;
     final ring = Paint()
-      ..color = const Color(0xFF06121F)
+      // The ring is the page showing through the node, so it is the palette's
+      // ground: a paper gap on a light plan, a navy one on a dark plan.
+      ..color = Sheet.p.ground
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2;
     for (final c in m.columns) {
