@@ -274,7 +274,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
           value: 'the workbook',
           note: 'the workbook stays the reference for every number; a project is your copy of the inputs, not a replacement for it',
         ),
-        const SheetFixed(label: 'Where', value: 'app documents / mansha-projects'),
+        SheetFixed(label: 'Where', value: 'app documents / ${_store.folderName}'),
         const SectionLabel('WHY'),
         Container(
           decoration: sheetCard(),

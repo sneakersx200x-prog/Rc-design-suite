@@ -87,6 +87,7 @@ Future<void> pumpHome(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+
 void main() {
   setUpAll(() async {
     await _loadFonts();
@@ -322,13 +323,14 @@ void main() {
 
 
   testWidgets('projects empty state', (tester) async {
-    final dir = Directory.systemTemp.createTempSync('mansha-golden-empty');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    final parent = Directory.systemTemp.createTempSync('astruct-golden-empty');
+    addTearDown(() => parent.deleteSync(recursive: true));
+    final dir = Directory('${parent.path}/$kProjectsFolder')..createSync(recursive: true);
     tester.view.physicalSize = const Size(1080, 2000);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(MaterialApp(
-        home: ProjectsScreen(store: ProjectStore(root: dir), initial: const [])));
+        home: ProjectsScreen(store: ProjectStore(docsRoot: parent), initial: const [])));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
     await expectLater(find.byType(ProjectsScreen),
@@ -344,8 +346,9 @@ void main() {
 
   for (final t in ['PROJECTS', 'WHAT SAVED']) {
     testWidgets('projects tab $t', (tester) async {
-      final dir = Directory.systemTemp.createTempSync('mansha-golden-projects');
-      addTearDown(() => dir.deleteSync(recursive: true));
+      final parent = Directory.systemTemp.createTempSync('astruct-golden-projects');
+      addTearDown(() => parent.deleteSync(recursive: true));
+      final dir = Directory('${parent.path}/$kProjectsFolder')..createSync(recursive: true);
       File('${dir.path}/tower-a.json').writeAsStringSync(jsonEncode({
         'schema': 1,
         'name': 'Tower A',
@@ -371,8 +374,8 @@ void main() {
       tester.view.physicalSize = const Size(1080, 2400);
       tester.view.devicePixelRatio = 3.0;
       addTearDown(tester.view.reset);
-      final seeded = await tester.runAsync(() => ProjectStore(root: dir).list()) ?? const [];
-      await tester.pumpWidget(MaterialApp(home: ProjectsScreen(store: ProjectStore(root: dir), initial: seeded)));
+      final seeded = await tester.runAsync(() => ProjectStore(docsRoot: parent).list()) ?? const [];
+      await tester.pumpWidget(MaterialApp(home: ProjectsScreen(store: ProjectStore(docsRoot: parent), initial: seeded)));
       // The list comes off disk, so let real IO finish, then pump frames.
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 120)));
       await tester.pump();

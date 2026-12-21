@@ -127,23 +127,105 @@ String _slug(String name) {
   return clean.isEmpty ? 'مشروع' : clean;
 }
 
+/// The folder projects live in now, and the one the first builds used. The
+/// rename is the app's, not the user's: a phone that has run the old build has
+/// his projects in the old folder, and losing one of those is not acceptable.
+const String kProjectsFolder = 'astruct-projects';
+const String kLegacyProjectsFolder = 'mansha-projects';
+
+/// Written into the new folder once every file from the old one is in it.
+/// Informational: the app decides by comparing files, never by this marker.
+const String kMigrationMarker = '.migrated-from-mansha';
+
 class ProjectStore {
-  ProjectStore({Directory? root}) : _root = root; // ignore: prefer_initializing_formals
+  ProjectStore({Directory? root, Directory? docsRoot})
+      : _root = root, // ignore: prefer_initializing_formals
+        _docsRoot = docsRoot;
 
   Directory? _root;
+
+  /// Stands in for the phone's documents directory in a test, so the rename can
+  /// be exercised against a tree that looks like a phone's.
+  Directory? _docsRoot;
+  String? _folder;
   Timer? _debounce;
   Project? _active;
 
   Project? get active => _active;
 
+  /// The folder this store is actually reading, for the screen that names it.
+  String get folderName => _folder ?? kProjectsFolder;
+
   void setActive(Project p) => _active = p;
 
   Future<Directory> directory() async {
-    if (_root != null) return _root!;
-    final docs = await getApplicationDocumentsDirectory();
-    final dir = Directory('${docs.path}/mansha-projects');
+    if (_root != null) {
+      _folder ??= _root!.path.split(Platform.pathSeparator).last;
+      return _root!;
+    }
+    final docs = _docsRoot ?? await getApplicationDocumentsDirectory();
+    final next = Directory('${docs.path}/$kProjectsFolder');
+    final legacy = Directory('${docs.path}/$kLegacyProjectsFolder');
+    final dir = await _openOrMigrate(next, legacy);
     _root = dir;
+    _folder = dir.path.split(Platform.pathSeparator).last;
     return dir;
+  }
+
+  /// Opens the new folder, bringing the old folder's projects with it.
+  ///
+  /// The old folder is never written to, never overwritten and never deleted
+  /// here. Files are copied only where the new folder has none of that name, so
+  /// the merge can add a project but cannot destroy one, and a copy that does
+  /// not read back byte for byte is treated as a failure: the store then keeps
+  /// working in the old folder and tries again next time. A phone that has run
+  /// this once still has every file where the old build left it.
+  Future<Directory> _openOrMigrate(Directory next, Directory legacy) async {
+    if (!await legacy.exists()) {
+      if (!await next.exists()) await next.create(recursive: true);
+      return next;
+    }
+    final carried = await _carryAcross(legacy, next);
+    if (carried == null) return legacy;
+    try {
+      await File('${next.path}/$kMigrationMarker').writeAsString(
+          'moved from $kLegacyProjectsFolder\n${carried.join('\n')}\n',
+          flush: true);
+    } on FileSystemException {
+      // The projects are already there; the marker is only a note.
+    }
+    return next;
+  }
+
+  /// Copies what the new folder is missing and proves every copy landed.
+  /// Returns the names it carried, or null when a copy could not be verified.
+  Future<List<String>?> _carryAcross(Directory from, Directory to) async {
+    final carried = <String>[];
+    try {
+      if (!await to.exists()) await to.create(recursive: true);
+      await for (final e in from.list()) {
+        if (e is! File) continue;
+        final name = e.uri.pathSegments.last;
+        final target = File('${to.path}/$name');
+        if (await target.exists()) continue; // never overwrite a newer copy
+        await target.writeAsBytes(await e.readAsBytes(), flush: true);
+        if (!await _sameBytes(e, target)) return null;
+        carried.add(name);
+      }
+    } on FileSystemException {
+      return null;
+    }
+    return carried;
+  }
+
+  static Future<bool> _sameBytes(File a, File b) async {
+    final ab = await a.readAsBytes();
+    final bb = await b.readAsBytes();
+    if (ab.length != bb.length) return false;
+    for (var i = 0; i < ab.length; i++) {
+      if (ab[i] != bb[i]) return false;
+    }
+    return true;
   }
 
   Future<void> _ensure() async {
