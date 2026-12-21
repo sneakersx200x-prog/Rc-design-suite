@@ -32,7 +32,11 @@ class SlabPanelList extends StatefulWidget {
 }
 
 class _SlabPanelListState extends State<SlabPanelList> {
-  final _thickness = TextEditingController(text: '140');
+  // His thickness is the project's, not this widget's. It used to live here as
+  // a constant: what he typed changed the screen he was looking at and nothing
+  // else, so leaving the tab and coming back showed the number it started with.
+  final _thickness =
+      TextEditingController(text: AppState.instance.text('slab', 'thickness', 140));
   int? _open;
 
   LoadsResult get _loads => computeLoads(referenceLoadsInputs());
@@ -68,7 +72,11 @@ class _SlabPanelListState extends State<SlabPanelList> {
             width: 74,
             child: TextField(
               controller: _thickness,
-              onChanged: (_) => setState(() {}),
+              onChanged: (v) {
+                AppState.instance
+                    .touch('slab', 'thickness', double.tryParse(v.trim()) ?? 140);
+                setState(() {});
+              },
               textAlign: TextAlign.center,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 14),
