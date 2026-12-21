@@ -4,6 +4,7 @@ import 'app_state.dart';
 import 'design/system/tokens.dart';
 import 'design/home_premium.dart';
 import 'design/splash_vector.dart';
+import 'launch_intro.dart';
 import 'eval/workbook_source.dart';
 
 Future<void> main() async {
@@ -21,9 +22,15 @@ class _Entry extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SplashVector(
-      onStart: () => Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(builder: (_) => const HomePremium()),
+    // The splash is built first and always, and the opening film is laid over
+    // it. So a video that fails to load, or a platform that has none, leaves a
+    // finished splash on screen instead of a black frame, and nothing waits on
+    // the film to finish starting.
+    return LaunchIntro(
+      child: SplashVector(
+        onStart: () => Navigator.of(context).pushReplacement(
+          MaterialPageRoute<void>(builder: (_) => const HomePremium()),
+        ),
       ),
     );
   }

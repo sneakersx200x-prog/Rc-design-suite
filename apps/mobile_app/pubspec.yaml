@@ -38,6 +38,7 @@ dependencies:
   cupertino_icons: ^1.0.8
   archive: ^4.7.1
   file_picker: ^13.6.3
+  video_player: ^2.14.0
 
 dev_dependencies:
   flutter_test:
