@@ -95,7 +95,14 @@ class SlabPdfReport {
       creator: 'ASTRUCT',
     );
 
-    doc.addPage(pw.Page(
+    doc.addPage(page(f, doc));
+    return doc.save();
+  }
+
+  /// This sheet as a page of its own, so a set can carry it beside the others.
+  pw.Page page(ReportFonts f, pw.Document doc,
+          {int sheetNumber = 1, int sheetCount = 1}) =>
+      pw.Page(
       pageFormat: PdfPageFormat.a4,
       margin: const pw.EdgeInsets.fromLTRB(38, 32, 38, 26),
       build: (ctx) => pw.Stack(
@@ -104,7 +111,7 @@ class SlabPdfReport {
             child: pw.Column(
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
-          _titleBlock(f),
+          _titleBlock(f, sheetNumber: sheetNumber, sheetCount: sheetCount),
           pw.SizedBox(height: 8),
           _metaStrip(f),
           pw.SizedBox(height: 12),
@@ -187,11 +194,11 @@ class SlabPdfReport {
           ),
         ],
       ),
-    ));
-    return doc.save();
-  }
+    );
 
-  pw.Widget _titleBlock(ReportFonts f) => ReportShell.titleBlock(
+  pw.Widget _titleBlock(ReportFonts f,
+          {int sheetNumber = 1, int sheetCount = 1}) =>
+      ReportShell.titleBlock(
         f,
         member: member,
         subtitle: 'ECP 203-2025 · two-way solid slab · one panel',
@@ -199,6 +206,8 @@ class SlabPdfReport {
         revision: revision,
         date: date,
         isDemo: isDemo,
+        sheetNumber: sheetNumber,
+        sheetCount: sheetCount,
       );
 
   pw.Widget _metaStrip(ReportFonts f) => ReportShell.metaStrip(f, [

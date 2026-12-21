@@ -46,6 +46,8 @@ class ReportShell {
     required pw.Widget Function(double height) drawing,
     required String note,
     required String documentTitle,
+    int sheetNumber = 1,
+    int sheetCount = 1,
   }) {
     return pw.Page(
       pageFormat: PdfPageFormat.a4,
@@ -62,7 +64,9 @@ class ReportShell {
                     projectName: projectName,
                     revision: revision,
                     date: date,
-                    isDemo: isDemo),
+                    isDemo: isDemo,
+                    sheetNumber: sheetNumber,
+                    sheetCount: sheetCount),
                 pw.SizedBox(height: 8),
                 metaStrip(f, meta),
                 pw.SizedBox(height: 10),
@@ -104,6 +108,8 @@ class ReportShell {
     required String revision,
     required DateTime date,
     required bool isDemo,
+    int sheetNumber = 1,
+    int sheetCount = 1,
   }) =>
       pw.Column(
         crossAxisAlignment: pw.CrossAxisAlignment.start,
@@ -141,7 +147,7 @@ class ReportShell {
             pw.SizedBox(width: 16),
             pw.Text('Revision  $revision', style: f.t(7.8)),
             pw.Spacer(),
-            pw.Text('Sheet 1 of 1', style: f.t(7.8, color: muted)),
+            pw.Text('Sheet $sheetNumber of $sheetCount', style: f.t(7.8, color: muted)),
           ]),
         ],
       );

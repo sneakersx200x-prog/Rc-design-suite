@@ -83,7 +83,6 @@ class BeamPdfReport {
 
   Future<List<int>> build() async {
     final f = ReportFonts.load();
-    final d = design;
     final doc = pw.Document(
       title: '$member — $projectName',
       author: 'Abdelrahman Mamdouh Khalaf',
@@ -91,7 +90,17 @@ class BeamPdfReport {
       creator: 'ASTRUCT',
     );
 
-    doc.addPage(ReportShell.page(
+    doc.addPage(page(f, doc));
+    return doc.save();
+  }
+
+  /// This sheet as a page of its own, so a set can carry it beside the others.
+  pw.Page page(ReportFonts f, pw.Document doc,
+      {int sheetNumber = 1, int sheetCount = 1}) {
+    final d = design;
+    return ReportShell.page(
+      sheetNumber: sheetNumber,
+      sheetCount: sheetCount,
       f: f,
       member: member,
       subtitle: 'ECP 203-2025 · reinforced concrete beam · one line',
@@ -163,9 +172,7 @@ class BeamPdfReport {
         painter: (canvas, size) => _section(canvas, size, doc),
       ),
       note: 'The section to scale, the stirrup inside the cover and a bar at each corner of it. '
-          'The steel areas are the ones in the table; this drawing is not a bar schedule.',
-    ));
-    return doc.save();
+          'The steel areas are the ones in the table; this drawing is not a bar schedule.');
   }
 
   /// His line carries an Arabic table name inside an English sentence. The PDF

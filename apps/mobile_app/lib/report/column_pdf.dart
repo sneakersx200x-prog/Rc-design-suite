@@ -76,7 +76,17 @@ class ColumnPdfReport {
       creator: 'ASTRUCT',
     );
 
-    doc.addPage(ReportShell.page(
+    doc.addPage(page(f, doc));
+    return doc.save();
+  }
+
+  /// This sheet as a page of its own, so a set can carry it beside the others.
+  pw.Page page(ReportFonts f, pw.Document doc,
+      {int sheetNumber = 1, int sheetCount = 1}) {
+    final g = group;
+    return ReportShell.page(
+      sheetNumber: sheetNumber,
+      sheetCount: sheetCount,
       f: f,
       member: 'Column ${g.code}',
       subtitle: 'ECP 203-2025 · tied column · group ${g.group}',
@@ -158,9 +168,7 @@ class ColumnPdfReport {
         painter: (canvas, size) => _section(canvas, size, doc),
       ),
       note: 'The section to scale, the main bars as placed and the stirrup around them. '
-          'The bars are drawn where the layout puts them, not to their own scale.',
-    ));
-    return doc.save();
+          'The bars are drawn where the layout puts them, not to their own scale.');
   }
 
   /// The ratio the utilisation is, spelled out from the two numbers printed
