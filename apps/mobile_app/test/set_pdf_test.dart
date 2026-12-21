@@ -22,6 +22,9 @@ Directory sampleDirectory() {
 }
 
 void main() {
+  // The report loads its faces from the asset bundle, which is what a phone
+  // has and a bare test process does not until the binding is up.
+  TestWidgetsFlutterBinding.ensureInitialized();
   test('the model produces a set with every member in it', () async {
     final model = BuildingModel();
     final set = setForModel(

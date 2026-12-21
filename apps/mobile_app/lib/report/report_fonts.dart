@@ -1,6 +1,6 @@
-import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
@@ -11,21 +11,34 @@ import 'package:pdf/widgets.dart' as pw;
 /// missing glyph is a box on a page he signs, so the fallback is part of the
 /// style and not a hope.
 class ReportFonts {
-  ReportFonts._(this.latin, this.arabic);
+  ReportFonts._(this.latin, this.arabic, this.latinBytes);
 
   final pw.Font latin;
   final pw.Font arabic;
 
+  /// The Latin face's own bytes, for a drawing that sets its numbers on a
+  /// canvas rather than in a widget and needs a font bound to its document.
+  final ByteData latinBytes;
+
+  static const String latinAsset = 'assets/fonts/Manrope.ttf';
+  static const String arabicAsset = 'assets/fonts/NotoSansArabic-Regular.ttf';
+
   static ReportFonts? _cached;
 
-  static ReportFonts load() {
+  /// Loaded from the app's own asset bundle, which is the only place the files
+  /// exist on a phone. Reading them as paths worked in a test run and in a
+  /// desktop run and died on the phone with PathNotFoundException, which is
+  /// how the PDF button came to fail for him five times.
+  static Future<ReportFonts> load() async {
     if (_cached != null) return _cached!;
-    final man = pw.Font.ttf(ByteData.sublistView(File('assets/fonts/Manrope.ttf').readAsBytesSync()));
-    final ar = pw.Font.ttf(
-        ByteData.sublistView(File('assets/fonts/NotoSansArabic-Regular.ttf').readAsBytesSync()));
-    _cached = ReportFonts._(man, ar);
+    final man = await rootBundle.load(latinAsset);
+    final ar = await rootBundle.load(arabicAsset);
+    _cached = ReportFonts._(pw.Font.ttf(man), pw.Font.ttf(ar), man);
     return _cached!;
   }
+
+  /// The instance once [load] has run, for code that draws after it.
+  static ReportFonts? get current => _cached;
 
   /// A style for Latin text, with the Arabic face behind it for the marks
   /// Manrope does not carry.

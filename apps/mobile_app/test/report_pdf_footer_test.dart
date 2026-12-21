@@ -25,6 +25,9 @@ Directory sampleDirectory() {
 }
 
 void main() {
+  // The report loads its faces from the asset bundle, which is what a phone
+  // has and a bare test process does not until the binding is up.
+  TestWidgetsFlutterBinding.ensureInitialized();
   test('the slab sheet draws every word inside the page', () async {
     const inputs = SlabInputs(fcu: 30, fy: 400, cover: 20, barDiameter: 10, thickness: 140);
     final d = designTwoWaySolid(

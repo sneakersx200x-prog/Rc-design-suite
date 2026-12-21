@@ -65,6 +65,10 @@ flutter:
   uses-material-design: true
   assets:
     - assets/brand/
+    # The same two faces the app draws with, readable as bytes: the PDF writer
+    # loads them through the asset bundle, because a file path that exists in a
+    # test run does not exist inside an APK.
+    - assets/fonts/
   fonts:
     - family: Manrope
       fonts:

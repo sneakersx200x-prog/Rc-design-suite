@@ -1,5 +1,3 @@
-import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -88,7 +86,7 @@ class BeamPdfReport {
   }
 
   Future<List<int>> build() async {
-    final f = ReportFonts.load();
+    final f = await ReportFonts.load();
     final doc = pw.Document(
       title: '$member — $projectName',
       author: 'Abdelrahman Mamdouh Khalaf',
@@ -283,8 +281,7 @@ class BeamPdfReport {
     }
     canvas.fillPath();
 
-    final font = PdfTtfFont(
-        doc.document, ByteData.sublistView(File('assets/fonts/Manrope.ttf').readAsBytesSync()));
+    final font = PdfTtfFont(doc.document, ReportFonts.current!.latinBytes);
     canvas
       ..setColor(ink)
       ..setLineWidth(0.5)

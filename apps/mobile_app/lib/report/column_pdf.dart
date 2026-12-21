@@ -1,5 +1,3 @@
-import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -81,7 +79,7 @@ class ColumnPdfReport {
   }
 
   Future<List<int>> build() async {
-    final f = ReportFonts.load();
+    final f = await ReportFonts.load();
     final g = group;
     final doc = pw.Document(
       title: 'Column ${g.code} — $projectName',
@@ -306,8 +304,7 @@ class ColumnPdfReport {
     }
     canvas.fillPath();
 
-    final font = PdfTtfFont(
-        doc.document, ByteData.sublistView(File('assets/fonts/Manrope.ttf').readAsBytesSync()));
+    final font = PdfTtfFont(doc.document, ReportFonts.current!.latinBytes);
     canvas
       ..setColor(ink)
       ..setLineWidth(0.5)

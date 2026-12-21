@@ -52,7 +52,7 @@ class SetPdfReport {
   final String title;
 
   Future<List<int>> build() async {
-    final f = ReportFonts.load();
+    final f = await ReportFonts.load();
     final doc = pw.Document(
       title: '$title — $projectName',
       author: 'Abdelrahman Mamdouh Khalaf',

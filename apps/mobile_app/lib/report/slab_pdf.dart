@@ -1,5 +1,3 @@
-import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -93,7 +91,7 @@ class SlabPdfReport {
   }
 
   Future<List<int>> build() async {
-    final f = ReportFonts.load();
+    final f = await ReportFonts.load();
     final doc = pw.Document(
       title: '$member — $projectName',
       author: 'Abdelrahman Mamdouh Khalaf',
@@ -318,9 +316,7 @@ class SlabPdfReport {
     // The numbers a site reads first.
     // A canvas font for the drawing's own numbers, built against this page's
     // document so the text in the drawing is text and not a shape.
-    final font = PdfTtfFont(
-        doc.document,
-        ByteData.sublistView(File('assets/fonts/Manrope.ttf').readAsBytesSync()));
+    final font = PdfTtfFont(doc.document, ReportFonts.current!.latinBytes);
     canvas
       ..setColor(_ink)
       ..drawString(font, 7, printed()['drawing.short']!, p(0, 0).x + w * scale / 2 - 11, p(0, 0).y + 27)
