@@ -60,6 +60,7 @@ class SheetPalette {
     required this.muted,
     required this.mutedDeep,
     required this.hairline,
+    required this.card,
     required this.fill,
     required this.brand,
     required this.review,
@@ -70,6 +71,10 @@ class SheetPalette {
   final Color ground, groundTop, groundBottom, grid;
   final Color ink, inkSoft, muted, mutedDeep;
   final Color hairline, fill, brand;
+
+  /// The raised surface a card sits on: one step off the ground in the dark
+  /// theme and white on paper, so a card reads as a card in both.
+  final Color card;
 
   /// The three status colours. They mean the same thing in both themes; in the
   /// light theme they are darkened so a verdict still reads as a verdict on
@@ -86,6 +91,7 @@ class SheetPalette {
     muted: Color(0xFF7E93AA),
     mutedDeep: Color(0xFF5F7590),
     hairline: Color(0x1AFFFFFF),
+    card: Color(0xFF0E1A28),
     fill: Color(0xFFFFFFFF),
     brand: Color(0xFF2F82FF),
     review: Color(0xFFC77700),
@@ -106,6 +112,7 @@ class SheetPalette {
     muted: Color(0xFF52667D),
     mutedDeep: Color(0xFF73849A),
     hairline: Color(0x1F0C1A2A),
+    card: Color(0xFFFFFFFF),
     fill: Color(0xFF0C1A2A),
     brand: Color(0xFF1E6FF3),
     review: Color(0xFF8A5200),
