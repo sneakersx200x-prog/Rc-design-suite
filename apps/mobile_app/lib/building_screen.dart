@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import 'building_model.dart';
@@ -102,7 +104,16 @@ class _BuildingModelViewState extends State<BuildingModelView> {
   late final BuildingModel _model = widget.model ?? BuildingModel();
   late final ColumnConvergence _convergence = convergeColumns(_model);
 
-  double _yaw = 0;
+  /// The default view is turned a fifth of a turn anticlockwise, and that is a
+  /// decision about what a person has to be able to see rather than a taste in
+  /// angles. At zero the balcony leaves the facade edge-on and reads as a sliver
+  /// of slab: it is in the frame, it is not occluded, and it still does not read
+  /// as a balcony. Turned twenty degrees its length comes toward the viewer, so
+  /// the rail runs across the picture instead of pointing at him, and the stair
+  /// tower keeps its flights in view. The frame is the model's own bounding box,
+  /// so a building with different spans, or a balcony on another facade, is
+  /// still fitted whole.
+  double _yaw = -20 * math.pi / 180;
   double _zoom = 1;
   double? _cutX;
   int? _floor;
