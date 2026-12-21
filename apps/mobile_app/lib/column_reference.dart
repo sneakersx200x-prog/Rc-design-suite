@@ -47,6 +47,28 @@ class ColumnReferenceRow {
   double get governing => axialUtil > bendingUtil ? axialUtil : bendingUtil;
 }
 
+/// His beam-end moment, per column code: build399 Columns V and W, which are
+/// the frame block's envelope over its four pattern cases (Calc rows 14913 and
+/// on). It is the beam's own end moment at that support, computed by a
+/// continuous-beam three-moment solution, and his design hands it to the
+/// column whole. It is a different method from ours, not a different answer to
+/// the same question, so it is shown beside our joint moment and never in
+/// place of it.
+const hisBeamEndMoments = <String, ({double mx, double my})>{
+  'C1-G1': (mx: 54.2, my: 80.4),
+  'C1-G2': (mx: 86.5, my: 125.1),
+  'C2-G1': (mx: 63.1, my: 36.8),
+  'C2-G2': (mx: 95.8, my: 50.2),
+  'C3-G1': (mx: 53.8, my: 80.4),
+  'C3-G2': (mx: 85.8, my: 125.1),
+  'C4-G1': (mx: 35.2, my: 100.7),
+  'C4-G2': (mx: 51.5, my: 153.0),
+  'C5-G1': (mx: 36.2, my: 34.0),
+  'C5-G2': (mx: 41.4, my: 35.8),
+  'C6-G1': (mx: 26.8, my: 100.7),
+  'C6-G2': (mx: 39.1, my: 153.0),
+};
+
 const columnReference = <ColumnReferenceRow>[
   ColumnReferenceRow(code: 'C1-G1', b: 450.0, h: 450.0, pu: 1041.1, mx: 31.3, my: 75.2, axialUtil: 0.5912, bendingUtil: 0.3691,
       rebar: '8Φ16', asProvided: 1608.0, tieMiddle: 200, tieEnd: 100, status: 'REVIEW: cover 25 < 40 mm for 2 h, جدول ٢-٢٨'),

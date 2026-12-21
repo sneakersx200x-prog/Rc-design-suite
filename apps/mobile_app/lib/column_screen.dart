@@ -296,6 +296,58 @@ class _ColumnScreenState extends State<ColumnScreen> {
     );
   }
 
+
+  /// Two methods, two numbers, neither presented as the answer.
+  ///
+  /// Ours is the joint moment out of a 2-D frame solve: the column takes what
+  /// the joint cannot pass to the beams and to the columns above and below. His
+  /// is the beam's own end moment at that support, from a continuous-beam
+  /// three-moment solution enveloped over four pattern cases, handed to the
+  /// column whole. The two differ by an order of magnitude at an interior
+  /// support and that is a property of the methods, not an error in either.
+  Widget _twoMethods(ColumnGroupResult g) {
+    final his = hisBeamEndMoments[g.code];
+    if (his == null) return const SizedBox.shrink();
+    final line = TextStyle(
+        fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'], fontSize: 9.5, height: 1.45, color: Sheet.p.muted);
+    final strong = line.copyWith(color: Sheet.p.inkSoft);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: Sheet.p.fill.withValues(alpha: 0.03),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: Sheet.p.fill.withValues(alpha: 0.10)),
+      ),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(tr('Two methods, two numbers. Neither is the answer to the other.'),
+            textAlign: TextAlign.start,
+            textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+            style: strong),
+        const SizedBox(height: 4),
+        Text(
+            trf('This app, frame joint moment: Mx {0}, My {1} kN·m.',
+                [sym(g.mxKNm.toStringAsFixed(1)), sym(g.myKNm.toStringAsFixed(1))]),
+            textAlign: TextAlign.start,
+            textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+            style: line),
+        Text(
+            trf('His sheet, beam-end moment: Mx {0}, My {1} kN·m.',
+                [sym(his.mx.toStringAsFixed(1)), sym(his.my.toStringAsFixed(1))]),
+            textAlign: TextAlign.start,
+            textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+            style: line),
+        Text(
+            trf('Difference: Mx {0}, My {1} kN·m. Frame equilibrium designs this app; the beam-end '
+                'moment is shown as the other method.',
+                [sym((his.mx - g.mxKNm).abs().toStringAsFixed(1)), sym((his.my - g.myKNm).abs().toStringAsFixed(1))]),
+            textAlign: TextAlign.start,
+            textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+            style: line),
+      ]),
+    );
+  }
+
   List<Widget> _detail() {
     final g = _row;
     // The four-part shape: what this is and what it resolved to, then what drove
@@ -303,6 +355,8 @@ class _ColumnScreenState extends State<ColumnScreen> {
     // blocks for the decision and only comes down here for the rest.
     return [
       _Hero(g: g, util: _worstUtil),
+      const SizedBox(height: 14),
+      _twoMethods(g),
       const SizedBox(height: 24),
       // Only when his file is open: a heading with nothing under it is worse
       // than no heading.

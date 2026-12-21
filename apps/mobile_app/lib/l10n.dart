@@ -284,6 +284,14 @@ const Map<String, String> _ar = {
       'التحليل والتصميم استقرا في \u2068{0}\u2069 دورة، والعزوم محسوبة على القطاعات التي اعتمدها التصميم، فهي حديثة.',
   'NOT CONVERGED after {0} passes: the design moved {1} columns in the last pass, so its moments come from sections it no longer uses and the design is refused, not shown with a caveat.':
       'لم يستقر بعد \u2068{0}\u2069 دورة: التصميم غيّر \u2068{1}\u2069 عموداً في الدورة الأخيرة، فعزومه محسوبة على قطاعات لم يعد يستخدمها، ولذلك يُرفض التصميم ولا يُعرض بملاحظة.',
+  'Two methods, two numbers. Neither is the answer to the other.':
+      'طريقتان ورقمان، وليس أحدهما جواباً عن الآخر.',
+  'This app, frame joint moment: Mx {0}, My {1} kN·m.':
+      'هذا التطبيق، عزم الوصلة من الإطار: \u2066Mx {0}, My {1} kN·m.\u2069',
+  'His sheet, beam-end moment: Mx {0}, My {1} kN·m.':
+      'شيت المهندس، عزم طرف الكمرة: \u2066Mx {0}, My {1} kN·m.\u2069',
+  'Difference: Mx {0}, My {1} kN·m. Frame equilibrium designs this app; the beam-end moment is shown as the other method.':
+      'الفرق: \u2066Mx {0}, My {1} kN·m.\u2069 التطبيق يصمّم على اتزان الإطار، وعزم طرف الكمرة معروض كطريقة أخرى.',
   '{0} at {1}': '{0} بمقاس {1}',
   '{0} groups from {1} columns. Sizes over the {2} groups: {3}. Highest bending utilisation {4}. {5} of {6} groups STALE.':
       '\u2068{0}\u2069 مجموعة من \u2068{1}\u2069 عموداً. المقاسات على \u2068{2}\u2069 مجموعة: {3}. وأعلى استغلال للانحناء \u2068{4}\u2069. و\u2068{5}\u2069 من \u2068{6}\u2069 مجموعة قديمة.',
