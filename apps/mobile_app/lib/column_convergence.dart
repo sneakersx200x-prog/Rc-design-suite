@@ -122,8 +122,13 @@ ColumnConvergence convergeColumns(
   int maxPasses = 6,
 }) {
   final columns = model.columns;
+  // One entry per column AND storey band, not one per column: the catalogue is
+  // the sections the building is actually built from, and a column that steps
+  // down between bands has two of them.
   var used = <String, int>{
-    for (final c in columns) c.id: (model.columnSideM * 1000).round(),
+    for (final c in columns)
+      for (var g = 1; g <= config.groupCount; g++)
+        '${c.id}-G$g': (model.columnSideM * 1000).round(),
   };
   final passes = <ColumnPass>[];
   ColumnsDesign? design;
@@ -135,9 +140,15 @@ ColumnConvergence convergeColumns(
     for (var k = 0; k < columns.length; k++) {
       final rows = k < design.byLocation.length ? design.byLocation[k] : const [];
       final id = columns[k].id;
-      adopted[id] = rows.isEmpty
-          ? used[id]!
-          : rows.map((r) => math.max(r.bMm, r.hMm)).reduce(math.max).round();
+      for (var g = 1; g <= config.groupCount; g++) {
+        final code = '$id-G$g';
+        ColumnGroupResult? row;
+        for (final r in rows) {
+          if (r.code == code) row = r;
+        }
+        adopted[code] =
+            row == null ? used[code]! : math.max(row.bMm, row.hMm).round();
+      }
     }
     final pass = ColumnPass(number: p, usedMm: Map<String, int>.of(used), adoptedMm: adopted);
     passes.add(pass);

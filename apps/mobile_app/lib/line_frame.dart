@@ -176,7 +176,9 @@ int? columnIndexAtSupport(BuildingModel model, String lineName, int support) {
 /// uniform guess for the whole building; that is what makes a second pass
 /// different from the first.
 LineFrameResult solveLineFrame(BuildingModel model, BeamLine line,
-    {Map<String, int>? columnSideMmById, List<double>? loadKNm}) {
+    {Map<String, int>? columnSideMmByCode,
+    int floorsPerGroup = 3,
+    List<double>? loadKNm}) {
   final spans = [for (final b in line.beams) b.spanM];
   final supports = spans.length + 1;
   final storeys = model.floors.clamp(1, 20);
@@ -198,10 +200,17 @@ LineFrameResult solveLineFrame(BuildingModel model, BeamLine line,
 
   final uniformWidth = model.columnSideM;
   const eModulus = 30000.0; // kN/m2, ECP's secant modulus for fcu 25 to 30
-  double widthAt(int support) {
+  // The section is read per storey band, not once per column: a column that
+  // steps down between bands is stiffer at the bottom than at the top, and a
+  // frame solved on one section for the whole height is solved on a column the
+  // design does not build. The band of a storey is its group, from the same
+  // floors-per-group the design uses to cut the groups.
+  double widthAt(int support, int level) {
     final idx = columnIndexAtSupport(model, line.name, support);
-    final id = idx == null ? null : model.columns[idx].id;
-    final mm = id == null ? null : columnSideMmById?[id];
+    if (idx == null) return uniformWidth;
+    final col = model.columns[idx];
+    final band = (level ~/ (floorsPerGroup < 1 ? 1 : floorsPerGroup)) + 1;
+    final mm = columnSideMmByCode?['${col.id}-G$band'];
     return mm == null || mm <= 0 ? uniformWidth : mm / 1000.0;
   }
   final beamWidth = model.beamWidthM;
@@ -235,7 +244,7 @@ LineFrameResult solveLineFrame(BuildingModel model, BeamLine line,
   // takes its own column's section.
   for (var l = 0; l < storeys; l++) {
     for (var i = 0; i < supports; i++) {
-      final side = widthAt(i);
+      final side = widthAt(i, l);
       members.add(FrameMember(
         i: node(i, l),
         j: node(i, l + 1),
@@ -319,7 +328,7 @@ LineFrameResult solveLineFrame(BuildingModel model, BeamLine line,
 /// design's own axial comes from the beam's station envelope, a separate path
 /// this function does not touch.
 LineFrameResult solveLineFrameEnveloped(BuildingModel model, BeamLine line,
-    {Map<String, int>? columnSideMmById}) {
+    {Map<String, int>? columnSideMmByCode, int floorsPerGroup = 3}) {
   final base = spanLoads(model, line);
   final n = line.beams.length;
   final cases = <List<double>>[
@@ -336,7 +345,9 @@ LineFrameResult solveLineFrameEnveloped(BuildingModel model, BeamLine line,
   final momentEnv = <List<double>>[];
   for (final w in cases) {
     final r = solveLineFrame(model, line,
-        columnSideMmById: columnSideMmById, loadKNm: w);
+        columnSideMmByCode: columnSideMmByCode,
+        floorsPerGroup: floorsPerGroup,
+        loadKNm: w);
     full = r;
     for (var l = 0; l < r.momentByStoreyKNm.length; l++) {
       final row = r.momentByStoreyKNm[l];

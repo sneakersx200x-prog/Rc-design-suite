@@ -209,8 +209,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
   /// FRESH or STALE on the row's own moment: whether the frame that produced it
   /// was solved on the section this row ends up with.
   Widget _freshChip(String code) {
-    final id = code.split('-').first;
-    final fresh = convergence.isFresh(id);
+    final fresh = convergence.isFresh(code);
     final tone = fresh ? Sheet.p.pass : Sheet.p.review;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -390,9 +389,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
         const SizedBox(height: 6),
         Text(
             trf('Cover, our own check: {0} mm against {1} mm required for {2} h ({4}). {3}', [
-              '${design.config.coverMm.toStringAsFixed(0)}',
-              '${design.config.fireCoverRequired.toStringAsFixed(0)}',
-              '${design.config.fireHours}',
+              design.config.coverMm.toStringAsFixed(0),
+              design.config.fireCoverRequired.toStringAsFixed(0),
+              design.config.fireHours.toString(),
               design.fireCoverPass ? tr('Passes.') : tr('Fails.'),
               arName('جدول\u00A0٢-٢٨'),
             ]),
