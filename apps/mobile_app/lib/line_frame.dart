@@ -156,7 +156,27 @@ LineFrameMesh buildLineFrame(BuildingModel model, BeamLine line, List<double> w)
   return (dead: dead, live: live);
 }
 
-LineFrameResult solveLineFrame(BuildingModel model, BeamLine line) {
+/// The column a line's support stands on: line `X{k}` runs at grid index j = k-1
+/// with its supports in increasing i, and `Y{k}` runs at i = k-1 with its
+/// supports in increasing j.
+int? columnIndexAtSupport(BuildingModel model, String lineName, int support) {
+  final columns = model.columns;
+  final axis = lineName.isEmpty ? 'X' : lineName[0];
+  final k = int.tryParse(lineName.substring(1)) ?? 1;
+  for (var c = 0; c < columns.length; c++) {
+    final col = columns[c];
+    if (axis == 'X' && col.j == k - 1 && col.i == support) return c;
+    if (axis == 'Y' && col.i == k - 1 && col.j == support) return c;
+  }
+  return null;
+}
+
+/// [columnSideMmById] carries the section each column was designed to, keyed by
+/// column id. The frame is solved on the sections the design chose, not on one
+/// uniform guess for the whole building; that is what makes a second pass
+/// different from the first.
+LineFrameResult solveLineFrame(BuildingModel model, BeamLine line,
+    {Map<String, int>? columnSideMmById}) {
   final spans = [for (final b in line.beams) b.spanM];
   final supports = spans.length + 1;
   final storeys = model.floors.clamp(1, 20);
@@ -175,10 +195,14 @@ LineFrameResult solveLineFrame(BuildingModel model, BeamLine line) {
               .factoredKnm(frameLoads.inputs),
   ];
 
-  final columnWidth = model.columnSideM;
-  final area = columnWidth * columnWidth;
-  final inertia = columnWidth * columnWidth * columnWidth * columnWidth / 12;
+  final uniformWidth = model.columnSideM;
   const eModulus = 30000.0; // kN/m2, ECP's secant modulus for fcu 25 to 30
+  double widthAt(int support) {
+    final idx = columnIndexAtSupport(model, line.name, support);
+    final id = idx == null ? null : model.columns[idx].id;
+    final mm = id == null ? null : columnSideMmById?[id];
+    return mm == null || mm <= 0 ? uniformWidth : mm / 1000.0;
+  }
   final beamWidth = model.beamWidthM;
   final design = designDepthOf(model, line);
   final beamDepth = design;
@@ -206,15 +230,17 @@ LineFrameResult solveLineFrame(BuildingModel model, BeamLine line) {
   }
 
   final members = <FrameMember>[];
-  // Columns first, storey by storey, so their indices are known.
+  // Columns first, storey by storey, so their indices are known. Each support
+  // takes its own column's section.
   for (var l = 0; l < storeys; l++) {
     for (var i = 0; i < supports; i++) {
+      final side = widthAt(i);
       members.add(FrameMember(
         i: node(i, l),
         j: node(i, l + 1),
         eModulusKNm2: eModulus,
-        areaM2: area,
-        inertiaM4: inertia,
+        areaM2: side * side,
+        inertiaM4: side * side * side * side / 12,
       ));
     }
   }

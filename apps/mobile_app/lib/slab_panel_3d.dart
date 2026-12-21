@@ -230,11 +230,11 @@ class Panel3DPainter extends CustomPainter {
       canvas.clipPath(face);
       final b = face.getBounds();
       final rnd = math.Random(seed);
-      final dark = Paint()..color = ink.withValues(alpha: 0.085);
-      final light = Paint()..color = ground.withValues(alpha: 0.16);
+      final dark = Paint()..color = ink.withValues(alpha: 0.075);
+      final light = Paint()..color = ground.withValues(alpha: 0.07);
       for (var i = 0; i < 1500; i++) {
         final o = Offset(b.left + rnd.nextDouble() * b.width, b.top + rnd.nextDouble() * b.height);
-        final r = 0.5 + rnd.nextDouble() * 1.3;
+        final r = 0.5 + rnd.nextDouble() * 1.0;
         canvas.drawCircle(o, r, rnd.nextDouble() < 0.6 ? dark : light);
       }
       // A few faint trowel marks, along the pour direction.
@@ -319,8 +319,8 @@ class Panel3DPainter extends CustomPainter {
     sides(gap + plate, gap, Color.lerp(ground, soft, 0.55)!);
     // A tone off the page's own ground: at the ground's own value the face is
     // paper, and paper in the middle of a slab reads as a hole.
-    canvas.drawPath(plateAt(gap + plate), face..color = Color.lerp(ground, soft, 0.26)!);
-    concrete(plateAt(gap + plate), Color.lerp(ground, soft, 0.26)!);
+    canvas.drawPath(plateAt(gap + plate), face..color = Color.lerp(ground, soft, 0.32)!);
+    concrete(plateAt(gap + plate), Color.lerp(ground, soft, 0.32)!);
     final dShort = math.min(topShortMm / 1000, shortSpan);
     final dLong = math.min(topLongMm / 1000, longSpan);
     canvas.save();

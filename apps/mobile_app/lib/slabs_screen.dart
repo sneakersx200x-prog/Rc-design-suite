@@ -253,7 +253,8 @@ class _SlabPanelListState extends State<SlabPanelList> {
                   // is the figure he compares with his sheet; the schedule is
                   // what the bars actually weigh, and is the quantity to order.
                   _kv('Steel weight, his formula',
-                      '${tw.steelKgPerM2Provided.toStringAsFixed(1)} kg/m², top steel at 0.4'),
+                      trf('{0} kg/m², top steel at 0.4',
+                          [sym(tw.steelKgPerM2Provided.toStringAsFixed(1))])),
                   _kv('Steel to order, from the schedule',
                       '${scheduleTotal(slabBarSchedule(tw), short * long).kg.toStringAsFixed(1)} kg  ·  '
                           '${scheduleTotal(slabBarSchedule(tw), short * long).kgPerM2.toStringAsFixed(2)} kg/m²'),

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'building_model.dart';
 import 'app_state.dart';
 import 'column_biaxial_check.dart';
+import 'column_convergence.dart';
 import 'column_engine.dart';
 import 'column_reference.dart';
 import 'cover_inputs.dart';
@@ -37,7 +38,8 @@ class _ColumnScreenState extends State<ColumnScreen> {
   /// The design follows what he typed: the overrides live in the project, so a
   /// section or a load he sets is the one the checks use, and it survives a
   /// restart with the rest of the project.
-  late ColumnsDesign design = _build();
+  late ColumnConvergence convergence = _converge();
+  late ColumnsDesign design = convergence.design;
 
   Map<String, double> get _overrides {
     final out = <String, double>{};
@@ -52,12 +54,20 @@ class _ColumnScreenState extends State<ColumnScreen> {
 
   late final ColumnsDesign _base = modelColumnDesign(BuildingModel());
 
-  ColumnsDesign _build() =>
-      modelColumnDesign(BuildingModel(), const ColumnsConfig(), _overrides);
+  /// Analyse, design, re-solve on the sections the design chose, until a pass
+  /// changes nothing. The screen refuses a design from a pass that did not
+  /// settle: a design whose moments came from sections it no longer uses is the
+  /// defect his workbook had, and printing it with a warning would be the same
+  /// defect with a note on it.
+  ColumnConvergence _converge() =>
+      convergeColumns(BuildingModel(), overrides: _overrides);
 
   void _set(String code, String key, double v) {
     AppState.instance.touch('columns', '$code:$key', v);
-    setState(() => design = _build());
+    setState(() {
+      convergence = _converge();
+      design = convergence.design;
+    });
   }
   late int _selected = _governingRow();
   int _tab = 0;
@@ -115,9 +125,54 @@ class _ColumnScreenState extends State<ColumnScreen> {
     );
   }
 
+  /// The pass count, whether it settled, and whether the moments the design was
+  /// built on came from the sections it adopted.
+  Widget _convergenceLine() {
+    final c = convergence;
+    final ok = c.converged;
+    final text = ok
+        ? trf('Analysis and design settled in {0} passes; the moments come from the sections the design '
+            'adopted, so they are FRESH.', ['${c.passCount}'])
+        : trf('NOT CONVERGED after {0} passes: the design moved {1} columns in the last pass, so its moments '
+            'come from sections it no longer uses and the design is refused, not shown with a caveat.',
+            ['${c.passCount}', '${c.passes.isEmpty ? 0 : c.passes.last.moved}']);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: (ok ? Sheet.p.pass : Sheet.p.review).withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: (ok ? Sheet.p.pass : Sheet.p.review).withValues(alpha: 0.5)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(text,
+            style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 10,
+                height: 1.4,
+                color: ok ? Sheet.p.pass : Sheet.p.review)),
+        const SizedBox(height: 4),
+        Text(
+            trf('Sections: {0}. Bending utilisation {1}.', [
+              c.sectionTally.entries.map((e) => '${e.value} x ${e.key}').join(', '),
+              sym(c.maxBendingUtilisation.toStringAsFixed(3)),
+            ]),
+            style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 9.5,
+                height: 1.4,
+                color: Sheet.p.muted)),
+      ]),
+    );
+  }
+
   List<Widget> _groups() {
     final groups = design.groups;
     return [
+      _convergenceLine(),
+      const SizedBox(height: 6),
       SectionLabel(trf('{0} GROUPS', ['${groups.length}']), trailing: tr('tap a row')),
       const SizedBox(height: 8),
       for (var i = 0; i < groups.length; i++) _groupRow(i, groups[i]),
