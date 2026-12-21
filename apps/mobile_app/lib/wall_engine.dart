@@ -1,0 +1,496 @@
+// Walls, as his workbook designs them.
+//
+// Ported from the sheet "الحوائط Walls" in build334, cell by cell, so the app and
+// the sheet cannot drift: every number below names the cell it came from and the
+// clause the sheet cites. The sheet's own notes say what it deliberately does
+// not compute, and this engine does not compute those either:
+//   - the biaxial moment (6-42, 6-43), because a wall bends in its own plane;
+//   - the beta factor;
+//   - the distribution of the steel along the length.
+//
+// Two routes, and the sheet keeps them separate:
+//   - capacity (Eq 6-56, p 6-61): the axial capacity of the wall section, with
+//     the effective length factor k the user enters, checked against Pu;
+//   - moment (6-5-2-1-1-1(a), p 6-58): the section designed as a column by
+//     6-4-2 to 6-4-6, with the minimum eccentricity, slenderness, the buckling
+//     length and Madd, and the capacity from the same interaction the columns
+//     use (Pb, Mcb, P0).
+//
+// A missing input is REVIEW and names the input, as the sheet does. FAIL comes
+// only with a real shortfall and carries both numbers. Nothing is invented.
+
+import 'dart:math' as math;
+
+/// The inputs the walls sheet reads, with the units printed on its header row.
+class WallInput {
+  const WallInput({
+    required this.id,
+    this.t,
+    this.length,
+    this.height,
+    this.lf,
+    this.bracing,
+    this.rhoPct,
+    this.puKn,
+    this.m2Knm,
+    this.m1Knm,
+    this.k,
+  });
+
+  /// "W1", "W2" ... the wall's own name.
+  final String id;
+
+  /// t (mm), row C.
+  final double? t;
+
+  /// L (mm), row D.
+  final double? length;
+
+  /// H (mm), row E.
+  final double? height;
+
+  /// Lf (mm), row F, the laterally supported length.
+  final double? lf;
+
+  /// تقييد 1/2, row G: 1 = restrained at both ends, 2 = free to rotate.
+  final int? bracing;
+
+  /// ρ %, row H, the vertical steel ratio the user enters.
+  final double? rhoPct;
+
+  /// Pu (kN), row I.
+  final double? puKn;
+
+  /// M2 (kN·m), row J, the larger end moment.
+  final double? m2Knm;
+
+  /// M1 (kN·m), row K, the smaller end moment.
+  final double? m1Knm;
+
+  /// k from Eq 6-56, row L: 0.8, 1.0 or 2.0 by restraint.
+  final double? k;
+}
+
+/// The design constants the sheet reads from other sheets.
+class WallConfig {
+  const WallConfig({
+    required this.fcu,
+    required this.fy,
+    required this.fcd,
+    required this.dc,
+    required this.dcs,
+    required this.ka,
+    required this.cbd,
+    required this.cover,
+  });
+
+  /// fcu (MPa), Inputs C27.
+  final double fcu;
+
+  /// fy (MPa), Loads C6.
+  final double fy;
+
+  /// fcd (MPa), Loads C5.
+  final double fcd;
+
+  /// d_c (mm), Inputs C44, the column bar diameter.
+  final double dc;
+
+  /// d_cs (mm), Inputs C45, the stirrup diameter.
+  final double dcs;
+
+  /// k_a, Tables C12.
+  final double ka;
+
+  /// cb_d, Loads C14.
+  final double cbd;
+
+  /// cov_w (mm), Walls C8, defaults to the column cover cov_c.
+  final double cover;
+
+  double get fyd => fy / 1.15;
+}
+
+/// One wall, designed, with the sheet's own words for its state.
+class WallDesign {
+  WallDesign({
+    required this.input,
+    required this.r,
+    required this.k2,
+    required this.he,
+    required this.lambda,
+    required this.shortLimit,
+    required this.kind,
+    required this.lambdaLimit,
+    required this.slendernessCheck,
+    required this.delta,
+    required this.madd,
+    required this.mi,
+    required this.emin,
+    required this.md,
+    required this.ac,
+    required this.areq,
+    required this.asMin,
+    required this.asMax,
+    required this.capacityKn,
+    required this.utilisation,
+    required this.capacityCheck,
+    required this.dPrime,
+    required this.z,
+    required this.asProvided,
+    required this.asPerFace,
+    required this.pb,
+    required this.mcb,
+    required this.p0,
+    required this.mCap,
+    required this.momentCheck,
+  });
+
+  final WallInput input;
+
+  /// r = H / Lf, M.
+  final double? r;
+
+  /// k from 6-54/55, N.
+  final double? k2;
+
+  /// He (mm), O.
+  final double? he;
+
+  /// λ, P.
+  final double? lambda;
+
+  /// حد الحائط القصير, Q.
+  final double? shortLimit;
+
+  /// حائط قصير or حائط نحيف, R.
+  final String? kind;
+
+  /// حد λ, S.
+  final double? lambdaLimit;
+
+  /// فحص النحافة, T.
+  final String slendernessCheck;
+
+  /// δ (mm), U.
+  final double? delta;
+
+  /// Madd (kN·m), V.
+  final double? madd;
+
+  /// Mi (kN·m), W.
+  final double? mi;
+
+  /// emin (mm), X.
+  final double? emin;
+
+  /// Md (kN·m), Y.
+  final double? md;
+
+  /// Ac (mm²), Z.
+  final double? ac;
+
+  /// Areq (mm²), AA.
+  final double? areq;
+
+  /// As,min (mm²), AB.
+  final double? asMin;
+
+  /// As,max (mm²), AC.
+  final double? asMax;
+
+  /// سعة 6-56 (kN), AD.
+  final double? capacityKn;
+
+  /// الاستغلال, AE.
+  final double? utilisation;
+
+  /// فحص السعة, AF.
+  final String capacityCheck;
+
+  /// d′ (mm), AH.
+  final double? dPrime;
+
+  /// z (mm), AI.
+  final double? z;
+
+  /// As,prov (mm²), AJ.
+  final double? asProvided;
+
+  /// As/face (mm²), AK.
+  final double? asPerFace;
+
+  /// Pb (kN), AL.
+  final double? pb;
+
+  /// Mcb (kN·m), AM.
+  final double? mcb;
+
+  /// P0 (kN), AN.
+  final double? p0;
+
+  /// Mcap (kN·m), AO.
+  final double? mCap;
+
+  /// حكم مسار العزم, AQ.
+  final String momentCheck;
+}
+
+String _n(double v) => v.toStringAsFixed(0);
+
+/// Designs one wall exactly as the sheet does. Pure: no state, no I/O.
+WallDesign designWall(WallInput w, WallConfig c) {
+  // M: r = H / Lf
+  final r = (w.height != null && w.lf != null && w.lf! > 0)
+      ? w.height! / w.lf!
+      : null;
+
+  // N: k from 6-54/55, piecewise in r and in the bracing class.
+  double? k2;
+  if (r != null) {
+    if (w.bracing == 1) {
+      k2 = r < 0.5
+          ? 1.0
+          : (r <= 1 ? 1.5 - r : 1 / math.sqrt(1 + r * r));
+    } else {
+      k2 = r < 1 ? 1.0 : (r <= 2 ? 1 - 0.423 * (r - 1) : 1 / math.sqrt(1 + 0.5 * r * r));
+    }
+  }
+
+  // O, P
+  final he = (k2 != null && w.height != null) ? k2 * w.height! : null;
+  final lambda = (he != null && w.t != null && w.t! > 0) ? he / w.t! : null;
+
+  // Q: the short-wall limit, 15 for class 1 and 10 for class 2.
+  final shortLimit =
+      (w.bracing == 1 || w.bracing == 2) ? (w.bracing == 1 ? 15.0 : 10.0) : null;
+
+  // R: short wall or slender wall.
+  final kind = lambda == null
+      ? null
+      : (lambda < (shortLimit ?? double.negativeInfinity)
+          ? 'حائط قصير'
+          : 'حائط نحيف');
+
+  // S: the lambda limit, 40, or 45 when rho is at least 1 %.
+  double? lambdaLimit;
+  if (w.bracing == 1) {
+    lambdaLimit = (w.rhoPct != null && w.rhoPct! >= 1) ? 45 : 40;
+  } else if (w.bracing == 2) {
+    lambdaLimit = 30;
+  }
+
+  // T: the slenderness check, in the sheet's own words.
+  String slendernessCheck;
+  if (lambda == null) {
+    slendernessCheck = 'REVIEW: ادخل t و H و Lf | enter t, H and Lf';
+  } else if (lambdaLimit == null) {
+    slendernessCheck = 'REVIEW: تقييد 1 أو 2 | bracing 1 or 2';
+  } else if (lambda <= lambdaLimit) {
+    slendernessCheck = 'OK λ ${lambda.toStringAsFixed(2)} ≤ ${_n(lambdaLimit)}';
+  } else {
+    slendernessCheck =
+        'FAIL λ ${lambda.toStringAsFixed(2)} > ${_n(lambdaLimit)} (Table 6-1)';
+  }
+
+  // U, V: delta and Madd, zero for a short wall.
+  double? delta;
+  if (lambda != null && shortLimit != null) {
+    delta = lambda <= shortLimit ? 0.0 : lambda * lambda * w.t! / 2000;
+  }
+  final madd = (w.puKn != null && delta != null) ? w.puKn! * delta / 1000 : null;
+
+  // W: Mi, the larger of the two end moments, with the 0.4 floor.
+  double? mi;
+  if (w.m2Knm != null && w.m1Knm != null) {
+    mi = math.max(0.4 * w.m1Knm! + 0.6 * w.m2Knm!, 0.4 * w.m1Knm!);
+  }
+
+  // X: emin, 0.05 of the length or 20 mm, whichever is larger.
+  final emin = w.length != null ? math.max(0.05 * w.length!, 20.0) : null;
+
+  // Y: Md, the largest of the four moments.
+  double? md;
+  if (w.puKn != null &&
+      w.m2Knm != null &&
+      w.m1Knm != null &&
+      madd != null &&
+      mi != null &&
+      emin != null) {
+    md = [
+      w.m2Knm!,
+      mi + madd,
+      w.m1Knm! + madd / 2,
+      w.puKn! * emin / 1000,
+    ].reduce(math.max);
+  }
+
+  // Z: Ac.
+  final ac = (w.t != null && w.length != null) ? w.t! * w.length! : null;
+
+  // AA: Areq from Eq 6-56, with the kH/32t term the equation needs.
+  final k = w.k;
+  double? kFactor;
+  if (k != null && w.height != null && w.t != null && w.t! > 0) {
+    kFactor = 1 - math.pow(k * w.height! / (32 * w.t!), 2).toDouble();
+  }
+  double? areq;
+  if (w.t != null &&
+      w.t! > 0 &&
+      w.height != null &&
+      w.puKn != null &&
+      k != null &&
+      (k == 0.8 || k == 1 || k == 2) &&
+      kFactor != null &&
+      kFactor > 0) {
+    areq = w.puKn! / (0.8 * 0.35 * c.fcu * kFactor);
+  }
+
+  // AB, AC: the steel limits, 0.50 % and 4 %.
+  final asMin = areq != null ? 0.005 * areq : null;
+  final asMax = ac != null ? 0.04 * ac : null;
+
+  // AD: the capacity of Eq 6-56 in kN.
+  double? capacityKn;
+  if (w.t != null &&
+      w.t! > 0 &&
+      w.height != null &&
+      ac != null &&
+      k != null &&
+      (k == 0.8 || k == 1 || k == 2) &&
+      kFactor != null &&
+      kFactor > 0) {
+    capacityKn = 0.8 * 0.35 * c.fcu * ac * kFactor / 1000;
+  }
+
+  // AE: utilisation.
+  final utilisation =
+      (w.puKn != null && capacityKn != null && capacityKn > 0)
+          ? w.puKn! / capacityKn
+          : null;
+
+  // AF: the capacity check, with the sheet's REVIEW wording for each gap.
+  String capacityCheck;
+  if (w.t == null || w.t! <= 0) {
+    capacityCheck = 'REVIEW: ادخل t | enter t (mm)';
+  } else if (w.height == null) {
+    capacityCheck = 'REVIEW: ادخل H | enter H (mm)';
+  } else if (k == null) {
+    capacityCheck = 'REVIEW: ادخل k | enter k';
+  } else if (w.puKn == null) {
+    capacityCheck = 'REVIEW: ادخل Pu | enter Pu (kN)';
+  } else if (kFactor != null && kFactor <= 0) {
+    capacityCheck =
+        'REVIEW: kH/(32t) ≥ 1 خارج نطاق 6-56 | kH/(32t) ≥ 1, outside Eq 6-56';
+  } else if (utilisation == null) {
+    capacityCheck = 'REVIEW: ادخل Pu و t و L و H و k | enter Pu, t, L, H and k';
+  } else if (utilisation <= 1) {
+    capacityCheck =
+        'OK ${utilisation.toStringAsFixed(2)} (Eq 6-56, p 6-61)';
+  } else {
+    capacityCheck =
+        'FAIL ${_n(w.puKn!)} > ${_n(capacityKn ?? 0)} kN (Eq 6-56, p 6-61)';
+  }
+
+  // AH, AI: the effective depth and the lever arm.
+  final dPrime = c.cover + c.dcs + c.dc / 2;
+  final zArm = w.length != null ? w.length! - 2 * dPrime : null;
+
+  // AJ, AK: the steel the user entered, and half of it per face.
+  final asProvided = (w.rhoPct != null && ac != null) ? w.rhoPct! / 100 * ac : null;
+  final asPerFace = asProvided != null ? asProvided / 2 : null;
+
+  // AL, AM, AN: the interaction points, on the section as a column.
+  final kaCbd = c.ka * c.cbd;
+  double? pb;
+  double? mcb;
+  double? p0;
+  if (w.t != null && w.t! > 0 && w.length != null) {
+    pb = c.fcd * w.t! * kaCbd * (w.length! - dPrime) / 1000;
+    final blockDepth = kaCbd * (w.length! - dPrime);
+    mcb = c.fcd *
+        w.t! *
+        blockDepth *
+        (w.length! - blockDepth) /
+        2 /
+        1000000;
+  }
+  if (ac != null && asProvided != null) {
+    p0 = (c.fcd * ac + (c.fyd - c.fcd) * asProvided) / 1000;
+  }
+
+  // AO: Mcap, by the same interaction the columns use.
+  double? mCap;
+  if (ac != null &&
+      asProvided != null &&
+      pb != null &&
+      w.puKn != null &&
+      pb > 0 &&
+      p0 != null &&
+      mcb != null &&
+      asPerFace != null &&
+      zArm != null) {
+    final steelMoment = asPerFace * c.fyd * zArm / 1000000;
+    if (w.puKn! <= pb) {
+      mCap = steelMoment + w.puKn! / pb * mcb;
+    } else {
+      final drop = math.max(0, p0 - w.puKn!);
+      final span = math.max(p0 - pb, 0.02 * p0);
+      mCap = (mcb + steelMoment) * drop / span;
+    }
+  }
+
+  // AQ: the moment route's verdict, with the sheet's REVIEW wording.
+  String momentCheck;
+  if (ac == null) {
+    momentCheck = 'REVIEW: ادخل t و L | enter t and L';
+  } else if (md == null) {
+    momentCheck = 'REVIEW: ادخل Pu و M2 و M1 | enter Pu, M2 and M1';
+  } else if (w.rhoPct == null) {
+    momentCheck = 'REVIEW: ادخل ρ | enter ρ %';
+  } else if (mCap == null) {
+    momentCheck = 'REVIEW: سعة غير محددة | capacity undefined';
+  } else if (md <= mCap) {
+    momentCheck = '';
+  } else {
+    momentCheck =
+        'FAIL Mcap ${_n(mCap)} < Md ${_n(md)} kN·m (6-4-2..6-4-6, p 6-50)';
+  }
+
+  return WallDesign(
+    input: w,
+    r: r,
+    k2: k2,
+    he: he,
+    lambda: lambda,
+    shortLimit: shortLimit,
+    kind: kind,
+    lambdaLimit: lambdaLimit,
+    slendernessCheck: slendernessCheck,
+    delta: delta,
+    madd: madd,
+    mi: mi,
+    emin: emin,
+    md: md,
+    ac: ac,
+    areq: areq,
+    asMin: asMin,
+    asMax: asMax,
+    capacityKn: capacityKn,
+    utilisation: utilisation,
+    capacityCheck: capacityCheck,
+    dPrime: dPrime,
+    z: zArm,
+    asProvided: asProvided,
+    asPerFace: asPerFace,
+    pb: pb,
+    mcb: mcb,
+    p0: p0,
+    mCap: mCap,
+    momentCheck: momentCheck,
+  );
+}
+
+/// Every wall in a project, in order, the way the sheet lists them.
+List<WallDesign> designWalls(List<WallInput> walls, WallConfig config) =>
+    [for (final w in walls) designWall(w, config)];
