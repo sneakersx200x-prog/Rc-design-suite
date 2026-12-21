@@ -18,6 +18,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:astruct/design/design_system_screen.dart';
 import 'package:astruct/design/splash_screen.dart';
 import 'package:astruct/design/home_premium.dart';
+import 'package:astruct/building_screen.dart';
 import 'package:astruct/design/splash_premium.dart';
 import 'package:astruct/column_screen.dart';
 import 'package:astruct/footing_screen.dart';
@@ -170,6 +171,16 @@ void main() {
     );
   });
 
+
+  testWidgets('building screen', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const MaterialApp(home: BuildingScreen()));
+    await tester.pumpAndSettle();
+    await expectLater(
+        find.byType(BuildingScreen), matchesGoldenFile('goldens/building_screen.png'));
+  });
 
   testWidgets('splash', (tester) async {
     tester.view.physicalSize = const Size(1080, 2400);

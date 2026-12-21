@@ -544,6 +544,25 @@ class Building3DPainter extends CustomPainter {
       ..lineTo(d.dx, d.dy)
       ..close();
 
+    // The ground the building stands on. Without it the model reads as a set
+    // of plates hovering in space: the eye has nothing to measure the floors
+    // against. A pale quad under the plan and a soft shadow just inside it, both
+    // flat, so neither invents light that would hide a missing wall.
+    final groundQuad = quad(
+      p(bx0 - 1.2, by0 - 1.2, 0),
+      p(bx1 + 1.2, by0 - 1.2, 0),
+      p(bx1 + 1.2, by1 + 1.2, 0),
+      p(bx0 - 1.2, by1 + 1.2, 0),
+    );
+    canvas.drawPath(groundQuad, Paint()..color = ground.withValues(alpha: 0.38));
+    final shadowQuad = quad(
+      p(bx0 - 0.1, by0 - 0.1, 0),
+      p(bx1 + 0.1, by0 - 0.1, 0),
+      p(bx1 + 0.1, by1 + 0.1, 0),
+      p(bx0 - 0.1, by1 + 0.1, 0),
+    );
+    canvas.drawPath(shadowQuad, Paint()..color = ink.withValues(alpha: 0.09));
+
     var seed = 0;
     for (final b in sorted) {
       seed++;
@@ -579,6 +598,7 @@ class Building3DPainter extends CustomPainter {
         side,
         Paint()..color = b.cut && b.cutOnX ? poche : sideTone,
       );
+
 
       // Formwork: board marks every 150 mm on a vertical face, and panel joints
       // every 1.2 m on a soffit or a top, drawn inside the face so they stop at
@@ -630,10 +650,17 @@ class Building3DPainter extends CustomPainter {
           );
         }
       }
+      // Every face keeps its own edge, and a plate keeps a heavier one. One
+      // flat tone per face left a slab edge, a beam and a column face reading as
+      // the same grey where they met, so the geometry could not be followed; the
+      // line is a boundary, not a highlight, and it is thick enough to survive
+      // at 360 dp where a hairline looks like a rendering fault.
       final edge = Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.5
-        ..color = ink.withValues(alpha: 0.35);
+        ..strokeWidth = 0.9
+        ..strokeJoin = StrokeJoin.round
+        ..color = ink.withValues(alpha: 0.30);
+      canvas.drawPath(top, edge);
       canvas.drawPath(frontFace, edge);
       canvas.drawPath(side, edge);
       if (b.kind == 'slab' || b.kind == 'balcony') {
@@ -641,8 +668,8 @@ class Building3DPainter extends CustomPainter {
           top,
           Paint()
             ..style = PaintingStyle.stroke
-            ..strokeWidth = 0.9
-            ..color = ink.withValues(alpha: 0.45),
+            ..strokeWidth = 1.3
+            ..color = ink.withValues(alpha: 0.55),
         );
       }
     }
