@@ -356,12 +356,7 @@ class SlabPdfReport {
           style: f.t(7.4),
         ),
         pw.SizedBox(height: 4),
-        pw.Text(
-          'Checks marked CODE-VERIFIED were made against the clause named beside them. '
-          'ARITHMETIC ONLY means the arithmetic was checked and the clause behind it was not. '
-          'REVIEW means a value could not be established and nothing was assumed to fill it.',
-          style: f.t(6.6, color: _muted),
-        ),
+        pw.Text(ReportShell.tagLegend, style: f.t(6.6, color: _muted)),
       ]),
     );
   }

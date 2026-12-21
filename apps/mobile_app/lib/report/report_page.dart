@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../ownership.dart';
 import 'report_doc.dart';
+import 'report_shell.dart';
 
 /// One A4 page, drawn as a document and not as a screen.
 ///
@@ -186,10 +187,7 @@ class ReportPage extends StatelessWidget {
           const SizedBox(height: 3),
           Text(doc.verdictNote, style: _t(7.6)),
           const SizedBox(height: 5),
-          Text('Checks marked CODE-VERIFIED were made against the clause named beside them. '
-              'ARITHMETIC ONLY means the arithmetic was checked and the clause behind it was not. '
-              'REVIEW means a value could not be established and nothing was assumed to fill it.',
-              style: _t(6.8, color: _muted)),
+          Text(ReportShell.tagLegend, style: _t(6.8, color: _muted)),
         ]),
       );
 

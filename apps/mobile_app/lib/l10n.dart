@@ -9,6 +9,8 @@ import 'app_state.dart';
 // silently blank.
 
 const Map<String, String> _ar = {
+  'The published size does not carry its own demand: at {0} × {1} mm the demand asks for {2} × {3} mm, and the capacity at the published size is {4} kN against a demand of {5} kN at that same size. The row below is a decision, not a result.': 'المقاس المنشور لا يحمل طلبه: عند {0} × {1} مم يطلب الحمل مقاساً {2} × {3} مم، وسعة المقاس المنشور {4} ك.ن مقابل طلب {5} ك.ن عند المقاس نفسه. والسطر التالي قرار، لا نتيجة.',
+  'The size settled one grid step up: the damped step came to rest on a size whose own demand asked for the next step, and the loop took that step rather than publishing the size it rested on. What is printed is the size its demand asks for at that size.': 'استقر المقاس درجة شبكة واحدة أعلى: توقفت الخطوة المخمدة على مقاس يطلب طلبه الدرجة التالية، فأخذت الحلقة تلك الدرجة بدل أن تنشر المقاس الذي توقفت عنده. والمطبوع هو المقاس الذي يطلبه الحمل عنده.',
   // Slabs
   'bottom, short': 'سفلي، القصير',
   'Mark': 'العلامة',
@@ -477,6 +479,12 @@ bool get isArabic => AppState.instance.language == 'ar';
 
 /// The string in the chosen language. English is the key, so a missing entry is
 /// the English text and never an empty line.
+/// The dictionary itself, read-only, so a test can prove that every long
+/// sentence a screen passes to tr() is in it. A missing key falls back to
+/// English, which is visible on a render but invisible in a diff: this is the
+/// hook that makes the drift catchable.
+const Map<String, String> translations = _ar;
+
 String tr(String en) => isArabic ? (_ar[en] ?? en) : en;
 
 /// A sentence with slots. `{0}`, `{1}` are filled from [args] after the

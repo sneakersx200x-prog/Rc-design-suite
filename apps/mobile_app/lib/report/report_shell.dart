@@ -12,6 +12,14 @@ import 'report_fonts.dart';
 /// carried by the flow, and [page] keeps its height clear at the end of the
 /// flow so nothing can run under it.
 class ReportShell {
+  /// The tag legend, written once. It lived in two sheets as the same sentence
+  /// and in two more as near-copies; a legend that drifts between sheets is a
+  /// sheet that explains its tags differently from the sheet beside it.
+  static const String tagLegend =
+      'Checks marked CODE-VERIFIED were made against the clause named beside them. '
+      'ARITHMETIC ONLY means the arithmetic was checked and the clause behind it was not. '
+      'REVIEW means a value could not be established and nothing was assumed to fill it.';
+
   static const ink = PdfColor.fromInt(0xFF11161C);
   static const muted = PdfColor.fromInt(0xFF5C6672);
   static const rule = PdfColor.fromInt(0xFFB9C0C7);
