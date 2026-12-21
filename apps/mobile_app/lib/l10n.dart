@@ -247,7 +247,11 @@ const Map<String, String> _ar = {
   'HIS SHEET, BUILD374, FROZEN': 'شيت المهندس، build374، نسخة مجمّدة',
   'not his current file': 'ليس ملفه الحالي',
   'His current file, build399': 'ملفه الحالي build399',
-  'Status, ours (his sheet prints no per-row status): {0}': 'الحالة عندنا (شيت المهندس لا يطبع حالة لكل صف): {0}',
+  'Cover, our own check: {0} mm against {1} mm required for {2} h ({4}). {3}':
+      'الغطاء، فحصنا نحن: \u2068{0}\u2069 مم مقابل \u2068{1}\u2069 مم مطلوبة لـ \u2068{2}\u2069 ساعة ({4}). {3}',
+  'Passes.': 'مطابق.',
+  'Fails.': 'غير مطابق.',
+  'Status, his own words': 'الحالة بكلامه هو',
   'HIS REFERENCE': 'مرجعه',
   'WHAT IT DECIDED': 'ما قرره',
   'YOUR SECTION AND LOAD': 'قطاعك وحملك',

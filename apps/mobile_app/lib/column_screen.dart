@@ -368,8 +368,8 @@ class _ColumnScreenState extends State<ColumnScreen> {
         sheet: 'الأعمدة Columns',
         nameColumn: 'H',
         name: g.code,
-        refs: const ['H', 'I', 'J', 'K', 'L', 'M', 'N', 'Y'],
-        labels: {'H': tr('Group')},
+        refs: const ['H', 'I', 'J', 'K', 'L', 'M', 'N', 'Y', 'DD'],
+        labels: {'H': tr('Group'), 'DD': tr('Status, his own words')},
       ),
       const SizedBox(height: 24),
       if (_ref != null) ...[
@@ -387,24 +387,18 @@ class _ColumnScreenState extends State<ColumnScreen> {
         SheetValue(label: tr('Governing (derived)'), value: _ref!.governing.toStringAsFixed(3)),
         SheetValue(label: tr('Rebar'), value: _ref!.rebar),
         SheetValue(label: tr('As provided'), value: _ref!.asProvided.toStringAsFixed(0), unit: 'mm²'),
-        Padding(
-          padding: const EdgeInsets.only(top: 2, bottom: 2),
-          child: Text(trf('Status, ours (his sheet prints no per-row status): {0}', [_ref!.status]),
-              style: const TextStyle(
-                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 10, height: 1.4, color: Color(0xFFE0A44A))),
-        ),
-        Padding(
-          padding: const EdgeInsets.only(top: 2, bottom: 2),
-          child: Text(
-              trf('Moments, his M\'x then the app\'s Mx: Mx {0} then {1}, My {2} then {3} kN·m', [
-                _ref!.mx.toStringAsFixed(1),
-                _row.mxKNm.toStringAsFixed(1),
-                _ref!.my.toStringAsFixed(1),
-                _row.myKNm.toStringAsFixed(1),
-              ]),
-              style: TextStyle(
-                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 10, height: 1.4, color: Sheet.p.inkSoft)),
-        ),
+        const SizedBox(height: 6),
+        Text(
+            trf('Cover, our own check: {0} mm against {1} mm required for {2} h ({4}). {3}', [
+              '${design.config.coverMm.toStringAsFixed(0)}',
+              '${design.config.fireCoverRequired.toStringAsFixed(0)}',
+              '${design.config.fireHours}',
+              design.fireCoverPass ? tr('Passes.') : tr('Fails.'),
+              arName('جدول\u00A0٢-٢٨'),
+            ]),
+            style: TextStyle(
+                fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'], fontSize: 9.5, height: 1.4,
+                color: design.fireCoverPass ? Sheet.p.pass : Sheet.p.review)),
         const SizedBox(height: 6),
         Text(
             tr('His row for the same column and group, as his file prints it. The codes line up because both '
