@@ -258,15 +258,18 @@ class _SlabPanelListState extends State<SlabPanelList> {
                       '${scheduleTotal(slabBarSchedule(tw), short * long).kg.toStringAsFixed(1)} kg  ·  '
                           '${scheduleTotal(slabBarSchedule(tw), short * long).kgPerM2.toStringAsFixed(2)} kg/m²'),
                   const SizedBox(height: 8),
-                  SlabDrawing(design: tw),
-                  const SizedBox(height: 8),
-                  SlabPanel3D(design: tw, thicknessMm: thickness),
-                  const SizedBox(height: 8),
                   _kv('Deflection, L/t rule',
                       'L/t ${tw.ltRatio.toStringAsFixed(1)}  ·  ${tw.deflectionOk ? 'OK' : 'REVIEW'}'),
                   _kv('Mu,lim', '${tw.muLim.toStringAsFixed(1)} kN.m/m'),
                   _kv('Shear', '${tw.qu.toStringAsFixed(2)} against ${tw.qcu.toStringAsFixed(2)} MPa'),
                   _kv('Steel weight, required', '${tw.steelKgPerM2.toStringAsFixed(1)} kg/m²'),
+                  // The pictures come after the numbers, not through the middle
+                  // of them: the row says tap for its checks, and a picture
+                  // between two halves of the results breaks that reading.
+                  const SizedBox(height: 10),
+                  SlabDrawing(design: tw),
+                  const SizedBox(height: 8),
+                  SlabPanel3D(design: tw, thicknessMm: thickness),
                   const SizedBox(height: 6),
                   Text(_reviewText(tw),
                       style: MTypeSheet.meta.copyWith(

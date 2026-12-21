@@ -34,8 +34,9 @@ class SlabPanel3D extends StatelessWidget {
         SizedBox(
           height: 210,
           width: double.infinity,
-          child: CustomPaint(
-            painter: Panel3DPainter(
+          child: _Turnable(
+            builder: (turn) => Panel3DPainter(
+              turn: turn,
               longSpan: design.longSpan,
               shortSpan: design.shortSpan,
               thicknessMm: thicknessMm,
@@ -70,6 +71,32 @@ class SlabPanel3D extends StatelessWidget {
                 height: 1.45,
                 color: Sheet.p.muted)),
       ]),
+    );
+  }
+}
+
+/// The solid, turnable: a horizontal drag swings it about its own centre so the
+/// underside and the far edges can be looked at. The rest angle is the one the
+/// picture opens on, so a man who never drags still sees the same solid.
+class _Turnable extends StatefulWidget {
+  const _Turnable({required this.builder});
+  final Panel3DPainter Function(double turn) builder;
+
+  @override
+  State<_Turnable> createState() => _TurnableState();
+}
+
+class _TurnableState extends State<_Turnable> {
+  late double _turn = 0.55;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onHorizontalDragUpdate: (d) => setState(() {
+        _turn = (_turn + d.delta.dx * 0.012) % (2 * math.pi);
+      }),
+      child: CustomPaint(painter: widget.builder(_turn)),
     );
   }
 }
@@ -202,7 +229,9 @@ class Panel3DPainter extends CustomPainter {
       }
     }
 
-    bottomMesh();
+    // The mesh is drawn once, inside the cutaway below. Drawn here as well it
+    // would sit under an opaque face and only show as stray lines past the
+    // concrete's outline, which reads as steel lying on the table under the slab.
 
     // The top face, opaque. A translucent surface over the bottom mesh reads as
     // one mesh lying on the top of the slab, which is the one thing this picture
@@ -238,20 +267,50 @@ class Panel3DPainter extends CustomPainter {
       ..lineTo(p(cx, cy, 0).dx, p(cx, cy, 0).dy)
       ..lineTo(p(0, cy, 0).dx, p(0, cy, 0).dy)
       ..close();
-    canvas.drawPath(cut, face..color = ground.withValues(alpha: 0.92));
+    // The floor of the opening is concrete in shadow, not paper: at the top
+    // face's own tone the opening reads as a hole through the slab.
+    final inShadow = Color.lerp(ground, ink, 0.14)!;
+    final cutFace = Color.lerp(ground, ink, 0.22)!;
+    canvas.drawPath(cut, face..color = inShadow);
     canvas.save();
     canvas.clipPath(cut);
     bottomMesh();
     canvas.restore();
-    // The section line around the cut, and the vertical face of the cut edge.
+    // The cut faces: the concrete that was cut through, hatched so the 140 mm
+    // reads as a slab in section rather than as a wire box. Each face is filled
+    // and then hatched, so an edge of the opening always shows its own concrete.
     final cutEdge = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.0
-      ..color = ink.withValues(alpha: 0.55);
-    canvas.drawPath(cut, cutEdge);
-    for (final q in [Offset(cx, 0), Offset(cx, cy), Offset(0, cy)]) {
-      canvas.drawLine(p(q.dx, q.dy, 0), p(q.dx, q.dy, t), cutEdge);
+      ..color = ink.withValues(alpha: 0.7);
+    final hatch = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.7
+      ..color = ink.withValues(alpha: 0.30);
+    for (final face2 in [
+      [Offset(cx, 0), Offset(cx, cy)],
+      [Offset(0, cy), Offset(cx, cy)],
+    ]) {
+      final a = face2[0], b = face2[1];
+      final path = Path()
+        ..moveTo(p(a.dx, a.dy, 0).dx, p(a.dx, a.dy, 0).dy)
+        ..lineTo(p(b.dx, b.dy, 0).dx, p(b.dx, b.dy, 0).dy)
+        ..lineTo(p(b.dx, b.dy, t).dx, p(b.dx, b.dy, t).dy)
+        ..lineTo(p(a.dx, a.dy, t).dx, p(a.dx, a.dy, t).dy)
+        ..close();
+      canvas.drawPath(path, face..color = cutFace);
+      final bounds = path.getBounds();
+      canvas.save();
+      canvas.clipPath(path);
+      for (var d = -bounds.height; d < bounds.width + bounds.height; d += 5) {
+        canvas.drawLine(Offset(bounds.left + d, bounds.top),
+            Offset(bounds.left + d - bounds.height, bounds.bottom), hatch);
+      }
+      canvas.restore();
+      canvas.drawPath(path, cutEdge);
     }
+    // The line where the cut meets the top face, so the opening has an edge.
+    canvas.drawPath(cut, cutEdge);
 
     // The three dimensions are in the note under the picture, not on the
     // solid: a label laid on a face at this size either covers the steel or
