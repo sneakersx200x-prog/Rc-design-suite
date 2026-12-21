@@ -13,7 +13,7 @@ class Ownership {
 
   static const String copyrightAr =
       '© 2026 عبدالرحمن ممدوح — جميع الحقوق محفوظة';
-  static const String productLine = 'ASTRUCT — RC Design Suite';
+  static const String productLine = 'ASTRUCT · RC Design Suite';
   static const String developedByAr = 'تطوير وتنفيذ: عبدالرحمن ممدوح، المطور الوحيد';
   static const String developedByEn = 'All rights reserved. Developed solely by Abdelrahman Mamdouh.';
 
