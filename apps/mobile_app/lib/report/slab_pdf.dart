@@ -264,12 +264,12 @@ class SlabPdfReport {
     canvas
       ..setColor(_ink)
       ..setLineWidth(0.5)
-      ..moveTo(p(0, 0).x, p(0, 0).y + 14)
-      ..lineTo(p(w, 0).x, p(w, 0).y + 14)
-      ..moveTo(p(0, 0).x, p(0, 0).y + 11)
-      ..lineTo(p(0, 0).x, p(0, 0).y + 17)
-      ..moveTo(p(w, 0).x, p(w, 0).y + 11)
-      ..lineTo(p(w, 0).x, p(w, 0).y + 17)
+      ..moveTo(p(0, 0).x, p(0, 0).y - 15)
+      ..lineTo(p(w, 0).x, p(w, 0).y - 15)
+      ..moveTo(p(0, 0).x, p(0, 0).y - 12)
+      ..lineTo(p(0, 0).x, p(0, 0).y - 18)
+      ..moveTo(p(w, 0).x, p(w, 0).y - 12)
+      ..lineTo(p(w, 0).x, p(w, 0).y - 18)
       ..strokePath();
 
     // The numbers a site reads first.
@@ -280,7 +280,7 @@ class SlabPdfReport {
         ByteData.sublistView(File('assets/fonts/Manrope.ttf').readAsBytesSync()));
     canvas
       ..setColor(_ink)
-      ..drawString(font, 7, '${w.toStringAsFixed(2)} m', ox + w * scale / 2 - 11, oy - 13)
+      ..drawString(font, 7, '${w.toStringAsFixed(2)} m', ox + w * scale / 2 - 11, oy - 12)
       ..drawString(font, 7, '${d.toStringAsFixed(2)} m', ox - 30, oy + d * scale / 2 - 2);
   }
 
