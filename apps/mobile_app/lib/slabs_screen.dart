@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'app_state.dart';
 import 'l10n.dart';
+import 'report/report_action.dart';
+import 'report/slab_pdf.dart';
 
 import 'building_model.dart';
 import 'design/sheet_scaffold.dart';
@@ -53,6 +56,8 @@ class _SlabPanelListState extends State<SlabPanelList> {
     final panels = m.panels;
     final t = double.tryParse(_thickness.text.trim()) ?? 0;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        _reportButton(),
+        const SizedBox(height: 10),
         SectionLabel(tr('THE SLAB'), trailing: tr('one thickness')),
         const SizedBox(height: 8),
         Row(children: [
@@ -125,6 +130,93 @@ class _SlabPanelListState extends State<SlabPanelList> {
     );
   }
 
+  /// The panel's two-way design, from the same engine call the screen uses.
+  TwoWayDesign? _twoWayDesign(PanelNode p, double thickness) {
+    final lx = p.x1 - p.x0, ly = p.y1 - p.y0;
+    final long = lx > ly ? lx : ly;
+    final short = lx > ly ? ly : lx;
+    if (short <= 0 || long / short >= 2) return null;
+    return designTwoWaySolid(
+      shortSpan: short,
+      longSpan: long,
+      wuKnm2: _wu,
+      wDeadKnm2: _loads.deadFloor,
+      wLiveKnm2: _loads.liveFloor,
+      fcu: 30,
+      fy: 400,
+      // His Inputs!C32 slab cover, and the 10 mm bar the sheet designs its
+      // slabs with. With these two the engine reproduces his row 24 cells
+      // exactly: Mu,lim 39.56, steel 437/549 and 346/517.
+      coverMm: 20,
+      barMm: 10,
+      shortContinuity: 1,
+      longContinuity: 1,
+      thicknessOverrideMm: thickness,
+    );
+  }
+
+  bool _making = false;
+
+  /// One tap and the panel on this screen exists as a PDF, named after his
+  /// project. The panel is the first one the engine designs, which is the one
+  /// the screen opens on.
+  Widget _reportButton() {
+    final t = double.tryParse(_thickness.text.trim()) ?? 0;
+    PanelNode? panel;
+    TwoWayDesign? design;
+    for (final p in _model.panels) {
+      final d = _twoWayDesign(p, t);
+      if (d != null) {
+        panel = p;
+        design = d;
+        break;
+      }
+    }
+    final ready = panel != null && design != null && !_making;
+    return SizedBox(
+      width: double.infinity,
+      child: OutlinedButton.icon(
+        icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
+        label: Text(ready
+            ? trf('PDF report for this panel ({0})', [panel.id])
+            : tr('PDF report for this panel')),
+        onPressed: ready ? () => _makeReport(panel!, design!, t) : null,
+      ),
+    );
+  }
+
+  Future<void> _makeReport(PanelNode panel, TwoWayDesign design, double thickness) async {
+    setState(() => _making = true);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final project = AppState.instance.projectName;
+    try {
+      final name = project ?? 'Default model (demo)';
+      final path = await ReportAction.save(
+        fileName: ReportAction.fileName('Slab ${panel.id}', name),
+        build: () => SlabPdfReport(
+          projectName: name,
+          revision: 'A',
+          date: DateTime.now(),
+          member: 'Two-way solid slab ${panel.id}',
+          inputs: SlabInputs(
+            fcu: 30,
+            fy: 400,
+            cover: 20,
+            barDiameter: 10,
+            thickness: thickness,
+          ),
+          design: design,
+          isDemo: project == null,
+        ).build(),
+      );
+      messenger?.showSnackBar(SnackBar(content: Text(trf('Saved: {0}', [path]))));
+    } catch (e) {
+      messenger?.showSnackBar(SnackBar(content: Text(trf('Could not make the file: {0}', ['$e']))));
+    } finally {
+      if (mounted) setState(() => _making = false);
+    }
+  }
+
   Widget _panelRow(PanelNode p, int index, double thickness) {
     final lx = p.x1 - p.x0, ly = p.y1 - p.y0;
     final long = lx > ly ? lx : ly;
@@ -142,25 +234,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
       continuity: 1,
     );
     final twoWay = ratio < 2;
-    final tw = twoWay
-        ? designTwoWaySolid(
-            shortSpan: short,
-            longSpan: long,
-            wuKnm2: _wu,
-            wDeadKnm2: _loads.deadFloor,
-            wLiveKnm2: _loads.liveFloor,
-            fcu: 30,
-            fy: 400,
-            // His Inputs!C32 slab cover, and the 10 mm bar the sheet designs
-            // its slabs with. With these two the engine reproduces his row 24
-            // cells exactly: Mu,lim 39.56, steel 437/549 and 346/517.
-            coverMm: 20,
-            barMm: 10,
-            shortContinuity: 1,
-            longContinuity: 1,
-            thicknessOverrideMm: thickness,
-          )
-        : null;
+    final tw = twoWay ? _twoWayDesign(p, thickness) : null;
     final type = tr(ratio >= 2 ? 'one-way solid' : 'two-way solid');
     final open = _open == index;
     return InkWell(

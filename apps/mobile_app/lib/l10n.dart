@@ -94,6 +94,11 @@ const Map<String, String> _ar = {
   'Steel structures': 'منشآت معدنية',
   'Frames and load cases': 'إطارات وحالات تحميل',
   'PDF and BOQ': 'تقرير وحصر',
+  'PDF report for this group': 'تقرير PDF لهذه المجموعة',
+  'PDF report for this panel': 'تقرير PDF لهذه البلاطة',
+  'PDF report for this panel ({0})': 'تقرير PDF لهذه البلاطة ({0})',
+  'Saved: {0}': 'تم الحفظ: {0}',
+  'Could not make the file: {0}': 'تعذر إنشاء الملف: {0}',
   'OWN ENGINE': 'محرك التطبيق',
   'NOT AVAILABLE': 'غير متاح',
 

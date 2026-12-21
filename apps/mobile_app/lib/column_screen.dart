@@ -15,6 +15,8 @@ import 'design/slab_drawings.dart';
 import 'design/tokens.dart';
 import 'eval/workbook_service.dart';
 import 'l10n.dart';
+import 'report/column_pdf.dart';
+import 'report/report_action.dart';
 
 // ---- columns --------------------------------------------------------------
 // One row per active column and storey group, from the column engine, which is
@@ -131,6 +133,45 @@ class _ColumnScreenState extends State<ColumnScreen> {
       onTab: (i) => setState(() => _tab = i),
       children: _tab == 0 ? _groups() : _detail(),
     );
+  }
+
+  /// One tap and this group's sheet exists as a PDF, named after his project.
+  Widget _reportButton(ColumnGroupResult g) {
+    final project = AppState.instance.projectName;
+    return SizedBox(
+      width: double.infinity,
+      child: OutlinedButton.icon(
+        icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
+        label: Text(tr('PDF report for this group')),
+        onPressed: _making ? null : () => _makeReport(g, project),
+      ),
+    );
+  }
+
+  bool _making = false;
+
+  Future<void> _makeReport(ColumnGroupResult g, String? project) async {
+    setState(() => _making = true);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    try {
+      final name = project ?? 'Default model (demo)';
+      final path = await ReportAction.save(
+        fileName: ReportAction.fileName('Column ${g.code}', name),
+        build: () => ColumnPdfReport(
+          projectName: name,
+          revision: 'A',
+          date: DateTime.now(),
+          config: design.config,
+          group: g,
+          isDemo: project == null,
+        ).build(),
+      );
+      messenger?.showSnackBar(SnackBar(content: Text(trf('Saved: {0}', [path]))));
+    } catch (e) {
+      messenger?.showSnackBar(SnackBar(content: Text(trf('Could not make the file: {0}', ['$e']))));
+    } finally {
+      if (mounted) setState(() => _making = false);
+    }
   }
 
   /// The pass count, whether it settled, and whether the moments the design was
@@ -362,6 +403,8 @@ class _ColumnScreenState extends State<ColumnScreen> {
     // blocks for the decision and only comes down here for the rest.
     return [
       _Hero(g: g, util: _worstUtil),
+      const SizedBox(height: 10),
+      _reportButton(g),
       const SizedBox(height: 14),
       _twoMethods(g),
       const SizedBox(height: 24),
