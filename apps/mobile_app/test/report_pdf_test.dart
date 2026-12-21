@@ -14,7 +14,7 @@ void main() {
     final d = designTwoWaySolid(
       shortSpan: 5.0,
       longSpan: 6.0,
-      wuKnm2: 15.5,
+      wuKnm2: 16.36,
       wDeadKnm2: 9.4,
       wLiveKnm2: 2.0,
       fcu: inputs.fcu,

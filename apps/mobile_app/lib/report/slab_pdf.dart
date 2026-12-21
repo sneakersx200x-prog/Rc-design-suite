@@ -4,10 +4,10 @@ import 'dart:typed_data';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
-import '../ownership.dart';
 import '../slab_engine.dart';
 import '../slab_two_way.dart';
 import 'report_fonts.dart';
+import 'report_shell.dart';
 
 /// The slab's page as a PDF: vector text, a vector drawing, selectable words.
 ///
@@ -37,19 +37,17 @@ class SlabPdfReport {
   /// it is not is worse than no page.
   final bool isDemo;
 
-  static const _ink = PdfColor.fromInt(0xFF11161C);
-  static const _muted = PdfColor.fromInt(0xFF5C6672);
-  static const _rule = PdfColor.fromInt(0xFFB9C0C7);
-  static const _band = PdfColor.fromInt(0xFFF2F4F6);
+  static const _ink = ReportShell.ink;
+  static const _muted = ReportShell.muted;
+  static const _rule = ReportShell.rule;
 
-  /// Height the pinned footer occupies, kept clear at the end of the flow.
-  static const _footerReserve = 46.0;
+  static const _footerReserve = ReportShell.footerReserve;
 
   /// The page's bottom margin, in points from the page edge.
-  static const bottomMargin = 26.0;
+  static const bottomMargin = ReportShell.bottomMargin;
 
   /// Where the pinned footer's bottom edge sits, in points from the page bottom.
-  static const footerBottomY = bottomMargin;
+  static const footerBottomY = ReportShell.footerBottomY;
 
   Future<List<int>> build() async {
     final f = ReportFonts.load();
@@ -77,8 +75,8 @@ class SlabPdfReport {
             _row(f, 'Thickness required', design.thicknessRequired.toStringAsFixed(1), 'mm',
                 'his own solid-slab expression', design.thicknessOk ? 'CODE-VERIFIED' : 'FAIL'),
             _row(f, 'Thickness adopted', design.thickness.toStringAsFixed(0), 'mm', 'the model', ''),
-            _row(f, 'Design load q_u', design.qu.toStringAsFixed(2), 'kN/m²',
-                'Loads screen, 1.4 D + 1.6 L', ''),
+            _row(f, 'Shear stress at the support q_u', design.qu.toStringAsFixed(2), 'N/mm²',
+                'from the loads screen\'s w_u, over the panel and d', ''),
             _row(f, 'Concrete shear q_cu', design.qcu.toStringAsFixed(3), 'N/mm²', 'Eq 4-46', ''),
           ]),
           pw.SizedBox(height: 10),
@@ -150,75 +148,30 @@ class SlabPdfReport {
     return doc.save();
   }
 
-  pw.Widget _titleBlock(ReportFonts f) => pw.Column(
-        crossAxisAlignment: pw.CrossAxisAlignment.start,
-        children: [
-          pw.Row(
-            crossAxisAlignment: pw.CrossAxisAlignment.start,
-            children: [
-              pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-                pw.Text('ASTRUCT', style: f.t(17, weight: pw.FontWeight.bold)),
-                pw.Text('Integrated RC Design & Quantity Takeoff', style: f.t(7.4, color: _muted)),
-              ]),
-              pw.Spacer(),
-              pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.end, children: [
-                pw.Text(member, style: f.t(11.5, weight: pw.FontWeight.bold)),
-                pw.Text('ECP 203-2025 · two-way solid slab · one panel',
-                    style: f.t(7.6, color: _muted)),
-              ]),
-            ],
-          ),
-          pw.SizedBox(height: 5),
-          pw.Text('Project', style: f.t(6.6, color: _muted)),
-          pw.SizedBox(height: 1),
-          pw.Text(projectName, style: f.t(10, weight: pw.FontWeight.bold)),
-          if (isDemo)
-            pw.Padding(
-              padding: const pw.EdgeInsets.only(top: 1),
-              child: pw.Text('demo model, not a project of his',
-                  style: f.t(7.2, color: _muted)),
-            ),
-          pw.SizedBox(height: 5),
-          pw.Container(height: 0.8, color: _ink),
-          pw.SizedBox(height: 3),
-          pw.Row(children: [
-            pw.Text('Date  ${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}',
-                style: f.t(7.8)),
-            pw.SizedBox(width: 16),
-            pw.Text('Revision  $revision', style: f.t(7.8)),
-            pw.Spacer(),
-            pw.Text('Sheet 1 of 1', style: f.t(7.8, color: _muted)),
-          ]),
-        ],
+  pw.Widget _titleBlock(ReportFonts f) => ReportShell.titleBlock(
+        f,
+        member: member,
+        subtitle: 'ECP 203-2025 · two-way solid slab · one panel',
+        projectName: projectName,
+        revision: revision,
+        date: date,
+        isDemo: isDemo,
       );
 
-  pw.Widget _metaStrip(ReportFonts f) => pw.Container(
-        width: double.infinity,
-        color: _band,
-        padding: const pw.EdgeInsets.symmetric(vertical: 5, horizontal: 7),
-        child: pw.Wrap(spacing: 16, children: [
-          _meta(f, 'Panel', '${design.shortSpan.toStringAsFixed(2)} × ${design.longSpan.toStringAsFixed(2)} m'),
-          _meta(f, 'L/S', design.ratio.toStringAsFixed(3)),
-          _meta(f, 'Case', '${design.caseNumber}'),
-          _meta(f, 'f_cu', '${inputs.fcu.toStringAsFixed(0)} N/mm²'),
-          _meta(f, 'f_y', '${inputs.fy.toStringAsFixed(0)} N/mm²'),
-          _meta(f, 'Cover', '${inputs.cover.toStringAsFixed(0)} mm'),
-          _meta(f, 'Bar', '${inputs.barDiameter.toStringAsFixed(0)} mm'),
-        ]),
-      );
-
-  pw.Widget _meta(ReportFonts f, String k, String v) => pw.Text('$k: $v', style: f.t(7.6));
-
-  pw.Widget _heading(ReportFonts f, String text) => pw.Row(children: [
-        pw.Text(text, style: f.t(8, weight: pw.FontWeight.bold, color: _muted)),
-        pw.SizedBox(width: 6),
-        pw.Expanded(child: pw.Container(height: 0.6, color: _rule)),
+  pw.Widget _metaStrip(ReportFonts f) => ReportShell.metaStrip(f, [
+        ('Panel', '${design.shortSpan.toStringAsFixed(2)} × ${design.longSpan.toStringAsFixed(2)} m'),
+        ('L/S', design.ratio.toStringAsFixed(3)),
+        ('Case', '${design.caseNumber}'),
+        ('f_cu', '${inputs.fcu.toStringAsFixed(0)} N/mm²'),
+        ('f_y', '${inputs.fy.toStringAsFixed(0)} N/mm²'),
+        ('Cover', '${inputs.cover.toStringAsFixed(0)} mm'),
+        ('Bar', '${inputs.barDiameter.toStringAsFixed(0)} mm'),
       ]);
 
-  pw.Widget _section(ReportFonts f, String heading, List<pw.Widget> rows) => pw.Column(
-        crossAxisAlignment: pw.CrossAxisAlignment.start,
-        children: [_heading(f, heading), pw.SizedBox(height: 2), ...rows],
-      );
+  pw.Widget _heading(ReportFonts f, String text) => ReportShell.heading(f, text);
+
+  pw.Widget _section(ReportFonts f, String heading, List<pw.Widget> rows) =>
+      ReportShell.section(f, heading, rows);
 
   pw.Widget _row(ReportFonts f, String label, String value, String unit, String source, String tag) =>
       pw.Padding(
@@ -355,17 +308,5 @@ class SlabPdfReport {
     );
   }
 
-  pw.Widget _foot(ReportFonts f) => pw.Column(
-        crossAxisAlignment: pw.CrossAxisAlignment.start,
-        children: [
-          pw.Container(height: 0.5, color: _rule),
-          pw.SizedBox(height: 4),
-          pw.Directionality(
-            textDirection: pw.TextDirection.rtl,
-            child: pw.Text(Ownership.copyrightAr, style: f.ar(7.2)),
-          ),
-          pw.Text(Ownership.developedByEn, style: f.t(6.8, color: _muted)),
-          pw.Text(Ownership.productLine, style: f.t(6.8, color: _muted)),
-        ],
-      );
+  pw.Widget _foot(ReportFonts f) => ReportShell.footer(f);
 }

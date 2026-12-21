@@ -94,10 +94,14 @@ class ColumnPdfReport {
               'HIS SHEET'),
           ReportShell.row(f, 'Axial utilisation  Pu / P cap', g.axialUtil.toStringAsFixed(3), '',
               'the ratio his sheet prints', 'HIS SHEET'),
-          ReportShell.row(f, 'Moment capacity  Mx', g.mCapXKNm.toStringAsFixed(2), 'kN·m', '',
+          ReportShell.row(f, 'Equivalent moment  Meq x / y',
+              '${g.mEqXKNm.toStringAsFixed(2)} / ${g.mEqYKNm.toStringAsFixed(2)}', 'kN·m',
+              'the joint moments after the biaxial beta', 'HIS SHEET'),
+          ReportShell.row(f, 'Moment capacity  Mx / My',
+              '${g.mCapXKNm.toStringAsFixed(2)} / ${g.mCapYKNm.toStringAsFixed(2)}', 'kN·m', '',
               'HIS SHEET'),
-          ReportShell.row(f, 'Bending utilisation',
-              g.bendingUtil.toStringAsFixed(3), '', 'the higher of the two axes, Mx ${g.mCapXKNm.toStringAsFixed(1)} / My ${g.mCapYKNm.toStringAsFixed(1)} kN·m', 'HIS SHEET'),
+          ReportShell.row(f, 'Bending utilisation', g.bendingUtil.toStringAsFixed(3), '',
+              _bendingNote(g), 'HIS SHEET'),
         ]),
         pw.SizedBox(height: 8),
         ReportShell.section(f, 'STIRRUPS AND QUANTITIES', [
@@ -110,7 +114,7 @@ class ColumnPdfReport {
           ReportShell.row(f, 'Stirrup count', '${g.stirrupCount}', '', '', 'HIS SHEET'),
           ReportShell.row(f, 'Steel, main / stirrups',
               '${g.mainSteelKg.toStringAsFixed(1)} / ${g.stirrupSteelKg.toStringAsFixed(1)}', 'kg',
-              'joint moments are shown on the screen, not here', 'HIS SHEET'),
+              'main steel and stirrups for this group', 'HIS SHEET'),
           ReportShell.row(f, 'Concrete', g.concreteM3.toStringAsFixed(3), 'm³', '', 'HIS SHEET'),
         ]),
         pw.SizedBox(height: 6),
@@ -124,6 +128,16 @@ class ColumnPdfReport {
           'The bars are drawn where the layout puts them, not to their own scale.',
     ));
     return doc.save();
+  }
+
+  /// The ratio the utilisation is, spelled out from the two numbers printed
+  /// beside it, so a man with a calculator can reach the same figure.
+  static String _bendingNote(ColumnGroupResult g) {
+    final rx = g.mEqXKNm / (g.mCapXKNm == 0 ? 0.001 : g.mCapXKNm);
+    final ry = g.mEqYKNm / (g.mCapYKNm == 0 ? 0.001 : g.mCapYKNm);
+    final x = 'Meq x ${g.mEqXKNm.toStringAsFixed(2)} / ${g.mCapXKNm.toStringAsFixed(2)}';
+    final y = 'Meq y ${g.mEqYKNm.toStringAsFixed(2)} / ${g.mCapYKNm.toStringAsFixed(2)}';
+    return rx >= ry ? '$x = ${rx.toStringAsFixed(3)}, the higher of the two' : '$y = ${ry.toStringAsFixed(3)}, the higher of the two';
   }
 
   /// The English half of the type label. The sheet is English, so the Arabic
