@@ -431,7 +431,7 @@ class Building3DPainter extends CustomPainter {
   /// Cast concrete, not a neutral grey: a warm grey body, a darker face in
   /// shade, and a per element shift small enough to read as one material and
   /// large enough that a whole plate is not one flat colour.
-  static const _concreteTop = Color(0xFFC9C3B8);
+  static const _concreteTop = Color(0xFFC5C4BF);
 
   Color _body(String kind, int seed, {double shade = 0}) {
     final base = switch (kind) {
@@ -535,8 +535,8 @@ class Building3DPainter extends CustomPainter {
       const board = 0.15, panel = 1.2;
       final markPaint = Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.7
-        ..color = ink.withValues(alpha: 0.10);
+        ..strokeWidth = 0.6
+        ..color = ink.withValues(alpha: 0.05);
       for (final face in [frontFace, side]) {
         if (b.cut && (b.cutOnX ? face == side : face == frontFace)) continue;
         canvas.save();
@@ -556,8 +556,8 @@ class Building3DPainter extends CustomPainter {
       canvas.clipPath(top);
       final topMark = Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.7
-        ..color = ink.withValues(alpha: 0.08);
+        ..strokeWidth = 0.5
+        ..color = ink.withValues(alpha: 0.035);
       for (var x = b.x0 + panel; x < b.x1 - 1e-9; x += panel) {
         canvas.drawLine(p(x, b.y0, b.z1), p(x, b.y1, b.z1), topMark);
       }
