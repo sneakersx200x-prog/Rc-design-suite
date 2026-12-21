@@ -1,0 +1,86 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/beam_loads.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/column_convergence.dart';
+import 'package:astruct/report/beam_pdf.dart';
+import 'package:astruct/report/column_pdf.dart';
+import 'package:astruct/report/slab_pdf.dart';
+import 'package:astruct/report/set_from_model.dart';
+import 'package:astruct/slab_engine.dart';
+
+// Every ratio a sheet prints must divide from the numbers printed beside it.
+// This walks the whole floor: every panel, every column group and every beam
+// line the model holds, and counts the ratio cells it checked so the count can
+// be reported rather than claimed.
+
+void main() {
+  test('every ratio on every sheet of the floor divides', () {
+    final model = BuildingModel();
+    final columns = convergeColumns(model);
+    final failures = <String>[];
+    final checked = <String>[];
+    var sheets = 0;
+
+    for (final p in model.panels) {
+      final design = twoWayDesignFor(model, p);
+      if (design == null) continue;
+      sheets++;
+      final r = SlabPdfReport(
+        projectName: 'Sweep',
+        revision: 'A',
+        date: DateTime(2026, 12, 21),
+        inputs: SlabInputs(
+          fcu: 30,
+          fy: 400,
+          cover: 20,
+          barDiameter: 10,
+          thickness: model.slabThicknessM * 1000,
+        ),
+        design: design,
+      );
+      for (final c in r.ratioCells) {
+        checked.add('slab ${p.id}: $c');
+      }
+      failures.addAll(r.disagreements().map((d) => 'slab ${p.id}: $d'));
+    }
+
+    for (final g in columns.design.groups) {
+      sheets++;
+      final r = ColumnPdfReport(
+        projectName: 'Sweep',
+        revision: 'A',
+        date: DateTime(2026, 12, 21),
+        config: columns.design.config,
+        group: g,
+      );
+      for (final c in r.ratioCells) {
+        checked.add('column ${g.code}: $c');
+      }
+      failures.addAll(r.disagreements().map((d) => 'column ${g.code}: $d'));
+    }
+
+    for (final line in model.beamLines) {
+      final d = designBeamLineWithLoads(model, line, columnWidthM: model.columnSideM);
+      sheets++;
+      final r = BeamPdfReport(
+        projectName: 'Sweep',
+        revision: 'A',
+        date: DateTime(2026, 12, 21),
+        inputs: d.inputs,
+        design: d.design,
+        member: 'Beam ${line.name}',
+      );
+      for (final c in r.ratioCells) {
+        checked.add('beam ${line.name}: $c');
+      }
+      failures.addAll(r.disagreements().map((x) => 'beam ${line.name}: $x'));
+    }
+
+    // ignore: avoid_print
+    print('swept $sheets sheets, ${checked.length} ratio cells, ${failures.length} disagreements');
+    expect(sheets, greaterThan(0));
+    expect(failures, isEmpty, reason: failures.join('\n'));
+    expect(checked.length, greaterThanOrEqualTo(sheets * 2),
+        reason: 'every sheet must check at least two ratios');
+  });
+}

@@ -5,7 +5,10 @@ import 'column_convergence.dart';
 import 'column_engine.dart';
 import 'design/building_3d.dart';
 import 'design/system/tokens.dart';
+import 'app_state.dart';
 import 'l10n.dart';
+import 'report/report_action.dart';
+import 'report/set_from_model.dart';
 
 /// The building, in the app, in his hands.
 ///
@@ -30,8 +33,58 @@ class BuildingScreen extends StatelessWidget {
                   fontFamilyFallback: ['NotoSansArabic'],
                   fontSize: 16,
                   fontWeight: FontWeight.w700)),
+          actions: [_SetReportButton(model: model)],
         ),
         body: BuildingModelView(model: model),
+      );
+}
+
+/// One tap and the whole floor is a document: a cover, then a sheet for every
+/// panel, every column group and every beam line the model holds.
+class _SetReportButton extends StatefulWidget {
+  const _SetReportButton({this.model});
+  final BuildingModel? model;
+
+  @override
+  State<_SetReportButton> createState() => _SetReportButtonState();
+}
+
+class _SetReportButtonState extends State<_SetReportButton> {
+  bool _making = false;
+
+  Future<void> _make() async {
+    setState(() => _making = true);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final project = AppState.instance.projectName;
+    try {
+      final name = project ?? 'Default model (demo)';
+      final model = widget.model ?? BuildingModel();
+      final path = await ReportAction.save(
+        fileName: ReportAction.fileName('Design report', name),
+        build: () => setForModel(
+          model,
+          projectName: name,
+          revision: 'A',
+          date: DateTime.now(),
+          isDemo: project == null,
+        ).build(),
+      );
+      messenger?.showSnackBar(SnackBar(content: Text(trf('Saved: {0}', [path]))));
+    } catch (e) {
+      messenger?.showSnackBar(SnackBar(content: Text(trf('Could not make the file: {0}', ['$e']))));
+    } finally {
+      if (mounted) setState(() => _making = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+        tooltip: tr('PDF report for the whole floor'),
+        icon: _making
+            ? const SizedBox(
+                width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+            : const Icon(Icons.picture_as_pdf_outlined),
+        onPressed: _making ? null : _make,
       );
 }
 

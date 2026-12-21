@@ -98,6 +98,7 @@ const Map<String, String> _ar = {
   'PDF report for this panel': 'تقرير PDF لهذه البلاطة',
   'PDF report for this panel ({0})': 'تقرير PDF لهذه البلاطة ({0})',
   'PDF report for this beam': 'تقرير PDF لهذا الكمر',
+  'PDF report for the whole floor': 'تقرير PDF للدور كامل',
   'Saved: {0}': 'تم الحفظ: {0}',
   'Could not make the file: {0}': 'تعذر إنشاء الملف: {0}',
   'OWN ENGINE': 'محرك التطبيق',

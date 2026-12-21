@@ -43,6 +43,13 @@ class ColumnPdfReport {
             '${group.bMm.toStringAsFixed(0)} × ${group.hMm.toStringAsFixed(0)} mm',
       };
 
+  /// Every ratio this sheet prints, named, so a sweep can count them.
+  List<String> get ratioCells => const [
+        'axial utilisation  Pd / P cap',
+        'steel ratio  As / (b h)',
+        'bending utilisation  the higher of Meq x / M cap x and Meq y / M cap y',
+      ];
+
   /// Everything on this page that could contradict something else on it.
   List<String> disagreements() {
     final g = group;
@@ -51,6 +58,13 @@ class ColumnPdfReport {
     if (p['strip.section'] != p['drawing.section']) {
       out.add('section: the strip says ${p['strip.section']}, the drawing ${p['drawing.section']}');
     }
+    final axial = g.pdKN / (g.pCapKN == 0 ? 0.001 : g.pCapKN);
+    if ((axial - g.axialUtil).abs() > 0.002) {
+      out.add('axial utilisation: Pd ${g.pdKN.toStringAsFixed(1)} over P cap '
+          '${g.pCapKN.toStringAsFixed(1)} gives ${axial.toStringAsFixed(3)}, '
+          'the design says ${g.axialUtil.toStringAsFixed(3)}');
+    }
+
     final pct = g.asProvidedMm2 / (g.bMm * g.hMm) * 100;
     if ((pct - g.steelPct).abs() > 0.02) {
       out.add('steel ratio: As over b h gives ${pct.toStringAsFixed(2)} %, '
@@ -135,8 +149,10 @@ class ColumnPdfReport {
         ReportShell.section(f, 'CAPACITIES AND UTILISATIONS', [
           ReportShell.row(f, 'Axial capacity  P cap', g.pCapKN.toStringAsFixed(1), 'kN', '',
               'HIS SHEET'),
-          ReportShell.row(f, 'Axial utilisation  Pu / P cap', g.axialUtil.toStringAsFixed(3), '',
-              'the ratio his sheet prints', 'HIS SHEET'),
+          ReportShell.row(f, 'Design axial  Pd', g.pdKN.toStringAsFixed(1), 'kN',
+              'Pu raised for slenderness and the joint moments', 'HIS SHEET'),
+          ReportShell.row(f, 'Axial utilisation  Pd / P cap', g.axialUtil.toStringAsFixed(3), '',
+              'Pd ${g.pdKN.toStringAsFixed(1)} / ${g.pCapKN.toStringAsFixed(1)}', 'HIS SHEET'),
           ReportShell.row(f, 'Equivalent moment  Meq x / y',
               '${g.mEqXKNm.toStringAsFixed(2)} / ${g.mEqYKNm.toStringAsFixed(2)}', 'kN·m',
               'the joint moments after the biaxial beta', 'HIS SHEET'),

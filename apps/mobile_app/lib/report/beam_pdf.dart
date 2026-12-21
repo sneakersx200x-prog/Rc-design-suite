@@ -47,6 +47,12 @@ class BeamPdfReport {
         'drawing.section': '${design.widthMm.toStringAsFixed(0)} × ${design.depthMm.toStringAsFixed(0)} mm',
       };
 
+  /// Every ratio this sheet prints, named, so a sweep can count them.
+  List<String> get ratioCells => const [
+        'shear stress  V over b d',
+        'effective depth  depth less cover, stirrup and half a bar',
+      ];
+
   /// Everything on this page that could contradict something else on it. Empty
   /// means the page agrees with itself.
   List<String> disagreements() {

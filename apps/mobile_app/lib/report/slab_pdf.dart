@@ -61,6 +61,12 @@ class SlabPdfReport {
         'drawing.long': '${design.longSpan.toStringAsFixed(2)} m',
       };
 
+  /// Every ratio this sheet prints, named, so a sweep can count them.
+  List<String> get ratioCells => const [
+        'shear stress  w_u s/2 share factor over d',
+        'effective depth  thickness less cover and half a bar',
+      ];
+
   /// Everything on this page that could contradict something else on it.
   List<String> disagreements() {
     final p = printed();

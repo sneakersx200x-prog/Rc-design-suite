@@ -216,6 +216,7 @@ class ColumnGroupResult {
     required this.steelPct,
     required this.pCapKN,
     required this.axialUtil,
+    required this.pdKN,
     required this.mCapXKNm,
     required this.mCapYKNm,
     required this.bendingUtil,
@@ -277,6 +278,10 @@ class ColumnGroupResult {
   final int barsPerFaceH;
   final double steelPct;
   final double pCapKN;
+  /// The magnified axial the utilisation divides: Pu raised for slenderness and
+  /// for the eccentricity the joint moments give it. The ratio on the sheet is
+  /// this over the capacity, and the sheet prints this so the ratio divides.
+  final double pdKN;
   final double axialUtil;
   final double mCapXKNm;
   final double mCapYKNm;
@@ -661,6 +666,7 @@ class ColumnsDesign {
         barsPerFaceH: barsH,
         steelPct: steelPct,
         pCapKN: pCap,
+        pdKN: pd,
         axialUtil: axialUtil,
         mCapXKNm: mCapX,
         mCapYKNm: mCapY,
