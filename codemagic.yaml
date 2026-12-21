@@ -1,0 +1,77 @@
+# Codemagic builds the APK for the phone.
+#
+# Why it exists: the GitHub Actions allowance on this private repository is
+# spent, and GitHub fails the job before it assigns a runner. This file is the
+# build route that does not depend on that allowance.
+#
+# Why it looks like this:
+#   - One workflow, on the macOS M2 machine, because that is the only machine
+#     with free minutes on Codemagic's personal plan: 250 minutes a month, and
+#     Linux and Windows have none. A build here must stay well inside that, so
+#     there is no store publishing, no iOS, and no workbook gate.
+#   - No gate step on purpose. The gate fetches build334 from a release asset
+#     with a GitHub token; Codemagic has no token for this repository, and a
+#     workflow that fails on a missing token is worse than no workflow. The
+#     gate still runs on the way into the repository, not here.
+#   - No signing setup either: the keystore is committed with the project and
+#     the Gradle build already points at it, so the APK this machine produces
+#     carries the same key as the one on his phone and installs over it.
+#   - The tests run, but not the golden images: those compare rendered pixels
+#     and this machine is not the one they were made on. A golden that fails on
+#     a different font rasteriser would stop a build that is fine.
+
+workflows:
+  astruct-android:
+    name: ASTRUCT Android APK
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    working_directory: apps/mobile_app
+    environment:
+      flutter: 3.50.3
+      java: 17
+    cache:
+      cache_paths:
+        - $FLUTTER_ROOT/.pub-cache
+        - $HOME/.gradle/caches
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: 'build/**'
+          include: true
+          source: true
+        - pattern: 'main'
+          include: true
+          source: true
+    scripts:
+      - name: Versions
+        script: |
+          flutter --version
+          java -version
+
+      - name: Get packages
+        script: flutter pub get
+
+      - name: Analyze
+        script: flutter analyze
+
+      - name: Test
+        script: flutter test --exclude-tags golden
+
+      - name: Build release APK
+        script: |
+          set -e
+          flutter build apk --release --target-platform android-arm64
+          # One APK for the phone, not a bundle and not split per ABI: the arm64
+          # build is the one every phone made since 2016 runs, and it is the only
+          # way under 19 MB without dropping a Flutter engine into the file.
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          VERSION=$(grep '^version:' pubspec.yaml | awk '{print $2}' | cut -d+ -f1)
+          cp "$APK" "build/ASTRUCT-$VERSION.apk"
+          shasum -a 256 "build/ASTRUCT-$VERSION.apk" | tee build/ASTRUCT-$VERSION.sha256
+          ls -l "build/ASTRUCT-$VERSION.apk"
+    artifacts:
+      # The APK is listed as its own item on the build page, not inside a zip,
+      # and the sha256 sits beside it so the file he installs can be checked.
+      - apps/mobile_app/build/ASTRUCT-*.apk
+      - apps/mobile_app/build/ASTRUCT-*.sha256
