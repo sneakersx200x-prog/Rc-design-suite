@@ -49,6 +49,43 @@ class SlabPdfReport {
   /// Where the pinned footer's bottom edge sits, in points from the page bottom.
   static const footerBottomY = ReportShell.footerBottomY;
 
+  /// The strings that state a cover, a bar or the panel, in one place, so the
+  /// strip, the notes and the drawing cannot disagree.
+  Map<String, String> printed() => {
+        'strip.panel': '${design.shortSpan.toStringAsFixed(2)} × ${design.longSpan.toStringAsFixed(2)} m',
+        'strip.cover': '${inputs.cover.toStringAsFixed(0)} mm',
+        'strip.bar': '${inputs.barDiameter.toStringAsFixed(0)} mm',
+        'note.depth': '${design.thickness.toStringAsFixed(0)} − ${inputs.cover.toStringAsFixed(0)} cover − '
+            'half a ${inputs.barDiameter.toStringAsFixed(0)} bar',
+        'drawing.short': '${design.shortSpan.toStringAsFixed(2)} m',
+        'drawing.long': '${design.longSpan.toStringAsFixed(2)} m',
+      };
+
+  /// Everything on this page that could contradict something else on it.
+  List<String> disagreements() {
+    final p = printed();
+    final out = <String>[];
+    final dFromNote = design.thickness - inputs.cover - inputs.barDiameter / 2;
+    if ((dFromNote - design.dShortMm).abs() > 0.51) {
+      out.add('effective depth: the note gives ${dFromNote.toStringAsFixed(0)}, '
+          'the design says ${design.dShortMm.toStringAsFixed(0)}');
+    }
+    final qFrom = design.wuKnm2 * design.shortSpan / 2 * design.shearShare * design.shearFactor /
+        design.dShortMm;
+    if ((qFrom - design.qu).abs() > 0.002) {
+      out.add('shear stress: w_u s/2 share factor over d gives ${qFrom.toStringAsFixed(3)}, '
+          'the design says ${design.qu.toStringAsFixed(3)}');
+    }
+    if (p['drawing.short'] != '${design.shortSpan.toStringAsFixed(2)} m' ||
+        p['drawing.long'] != '${design.longSpan.toStringAsFixed(2)} m') {
+      out.add('the drawing dimension does not match the panel');
+    }
+    if (!p['strip.panel']!.startsWith(design.shortSpan.toStringAsFixed(2))) {
+      out.add('the strip panel does not match the design');
+    }
+    return out;
+  }
+
   Future<List<int>> build() async {
     final f = ReportFonts.load();
     final doc = pw.Document(
@@ -80,7 +117,7 @@ class SlabPdfReport {
             _row(f, 'Shear share  ratio⁴ / (1 + ratio⁴)', design.shearShare.toStringAsFixed(4), '',
                 '× ${design.shearFactor.toStringAsFixed(2)} for a continuous panel', ''),
             _row(f, 'Effective depth d', design.dShortMm.toStringAsFixed(0), 'mm',
-                'thickness less cover and half a bar', ''),
+                printed()['note.depth']!, ''),
             _row(f, 'Shear stress at the support q_u', design.qu.toStringAsFixed(2), 'N/mm²',
                 'w_u × s / 2 × share × ${design.shearFactor.toStringAsFixed(2)}, over d', ''),
             _row(f, 'Concrete shear q_cu', design.qcu.toStringAsFixed(3), 'N/mm²', 'Eq 4-46', ''),
@@ -165,13 +202,13 @@ class SlabPdfReport {
       );
 
   pw.Widget _metaStrip(ReportFonts f) => ReportShell.metaStrip(f, [
-        ('Panel', '${design.shortSpan.toStringAsFixed(2)} × ${design.longSpan.toStringAsFixed(2)} m'),
+        ('Panel', printed()['strip.panel']!),
         ('L/S', design.ratio.toStringAsFixed(3)),
         ('Case', '${design.caseNumber}'),
         ('f_cu', '${inputs.fcu.toStringAsFixed(0)} N/mm²'),
         ('f_y', '${inputs.fy.toStringAsFixed(0)} N/mm²'),
-        ('Cover', '${inputs.cover.toStringAsFixed(0)} mm'),
-        ('Bar', '${inputs.barDiameter.toStringAsFixed(0)} mm'),
+        ('Cover', printed()['strip.cover']!),
+        ('Bar', printed()['strip.bar']!),
       ]);
 
   pw.Widget _heading(ReportFonts f, String text) => ReportShell.heading(f, text);
@@ -271,8 +308,8 @@ class SlabPdfReport {
         ByteData.sublistView(File('assets/fonts/Manrope.ttf').readAsBytesSync()));
     canvas
       ..setColor(_ink)
-      ..drawString(font, 7, '${w.toStringAsFixed(2)} m', p(0, 0).x + w * scale / 2 - 11, p(0, 0).y + 27)
-      ..drawString(font, 7, '${d.toStringAsFixed(2)} m', ox - 30, oy + d * scale / 2 - 2);
+      ..drawString(font, 7, printed()['drawing.short']!, p(0, 0).x + w * scale / 2 - 11, p(0, 0).y + 27)
+      ..drawString(font, 7, printed()['drawing.long']!, ox - 30, oy + d * scale / 2 - 2);
   }
 
   pw.Widget _verdict(ReportFonts f) {

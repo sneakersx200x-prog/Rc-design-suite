@@ -215,7 +215,10 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
           cover: inp.coverMm,
           bottomBar: inp.bottomBarMm,
           topBar: inp.topBarMm,
-          stirrup: inp.stirrupMm,
+          // The stirrup diameter the section is measured with is the one it is
+          // detailed with. Before this, the depth used the input bar (8) while
+          // the design detailed a 10, and the sheet printed both.
+          stirrup: bar,
           muPos: result.maxSagging,
           muNegLeft: asNegLeft.abs(),
           muNegRight: asNegRight.abs(),

@@ -33,6 +33,39 @@ class ColumnPdfReport {
   final ColumnGroupResult group;
   final bool isDemo;
 
+  /// The strings that state a cover, a bar or the section, in one place.
+  Map<String, String> printed() => {
+        'strip.section':
+            '${group.bMm.toStringAsFixed(0)} × ${group.hMm.toStringAsFixed(0)} mm',
+        'strip.cover': '${config.coverMm.toStringAsFixed(0)} mm',
+        'strip.bars': group.barLayout,
+        'drawing.section':
+            '${group.bMm.toStringAsFixed(0)} × ${group.hMm.toStringAsFixed(0)} mm',
+      };
+
+  /// Everything on this page that could contradict something else on it.
+  List<String> disagreements() {
+    final g = group;
+    final p = printed();
+    final out = <String>[];
+    if (p['strip.section'] != p['drawing.section']) {
+      out.add('section: the strip says ${p['strip.section']}, the drawing ${p['drawing.section']}');
+    }
+    final pct = g.asProvidedMm2 / (g.bMm * g.hMm) * 100;
+    if ((pct - g.steelPct).abs() > 0.02) {
+      out.add('steel ratio: As over b h gives ${pct.toStringAsFixed(2)} %, '
+          'the design says ${g.steelPct.toStringAsFixed(2)} %');
+    }
+    final rx = g.mEqXKNm / (g.mCapXKNm == 0 ? 0.001 : g.mCapXKNm);
+    final ry = g.mEqYKNm / (g.mCapYKNm == 0 ? 0.001 : g.mCapYKNm);
+    final worst = rx > ry ? rx : ry;
+    if ((worst - g.bendingUtil).abs() > 0.002) {
+      out.add('bending utilisation: the two ratios give ${worst.toStringAsFixed(3)}, '
+          'the design says ${g.bendingUtil.toStringAsFixed(3)}');
+    }
+    return out;
+  }
+
   Future<List<int>> build() async {
     final f = ReportFonts.load();
     final g = group;
@@ -53,13 +86,13 @@ class ColumnPdfReport {
       isDemo: isDemo,
       documentTitle: 'Column ${g.code}',
       meta: [
-        ('Section', '${g.bMm.toStringAsFixed(0)} × ${g.hMm.toStringAsFixed(0)} mm'),
+        ('Section', printed()['strip.section']!),
         ('Type', _typeEn(g.type)),
         ('Group', '${g.group}'),
         ('f_cu', '${config.fcu.toStringAsFixed(0)} N/mm²'),
         ('f_y', '${config.fy.toStringAsFixed(0)} N/mm²'),
-        ('Cover', '${config.coverMm.toStringAsFixed(0)} mm'),
-        ('Bars', g.barLayout),
+        ('Cover', printed()['strip.cover']!),
+        ('Bars', printed()['strip.bars']!),
         ('Stirrups', 'Φ${g.stirrupDiaMm.toStringAsFixed(0)}'),
       ],
       flow: [

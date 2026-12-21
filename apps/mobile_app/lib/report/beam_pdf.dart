@@ -32,6 +32,55 @@ class BeamPdfReport {
   final String member;
   final bool isDemo;
 
+  /// The strings that state a diameter, a cover or a section, in one place, so
+  /// the strip, the note and the drawing cannot disagree: they all read this.
+  Map<String, String> printed() => {
+        'strip.section': '${design.widthMm.toStringAsFixed(0)} × ${design.depthMm.toStringAsFixed(0)} mm',
+        'strip.cover': '${inputs.coverMm.toStringAsFixed(0)} mm',
+        'strip.stirrups':
+            '${design.stirrupLegs.toStringAsFixed(0)} legs T${design.stirrupBarMm.toStringAsFixed(0)}',
+        'note.depth': '${design.depthMm.toStringAsFixed(0)} − ${inputs.coverMm.toStringAsFixed(0)} cover − '
+            '${design.stirrupBarMm.toStringAsFixed(0)} stirrup − '
+            'half a ${inputs.bottomBarMm.toStringAsFixed(0)} bar',
+        'drawing.stirrups':
+            'T${design.stirrupBarMm.toStringAsFixed(0)} stirrups at ${design.stirrupSpacingMm.toStringAsFixed(0)} mm',
+        'drawing.section': '${design.widthMm.toStringAsFixed(0)} × ${design.depthMm.toStringAsFixed(0)} mm',
+      };
+
+  /// Everything on this page that could contradict something else on it. Empty
+  /// means the page agrees with itself.
+  List<String> disagreements() {
+    final p = printed();
+    final out = <String>[];
+    final strip = RegExp(r'T(\d+)').firstMatch(p['strip.stirrups']!)?.group(1);
+    final note = RegExp(r'− (\d+) stirrup').firstMatch(p['note.depth']!)?.group(1);
+    final drawing = RegExp(r'^T(\d+)').firstMatch(p['drawing.stirrups']!)?.group(1);
+    if (strip == null || note == null || drawing == null) {
+      out.add('a stirrup diameter is missing from the strip, the note or the drawing');
+    } else if (strip != note || strip != drawing) {
+      out.add('stirrup diameter: strip T$strip, depth note $note, drawing T$drawing');
+    }
+    final dFromNote =
+        design.depthMm - inputs.coverMm - design.stirrupBarMm - inputs.bottomBarMm / 2;
+    if ((dFromNote - design.dBottomMm).abs() > 0.51) {
+      out.add('effective depth: the note gives ${dFromNote.toStringAsFixed(0)}, '
+          'the design says ${design.dBottomMm.toStringAsFixed(0)}');
+    }
+    final qFrom = design.shearKN * 1000 / (design.widthMm * design.dBottomMm);
+    if ((qFrom - design.qMPa).abs() > 0.002) {
+      out.add('shear stress: V over b d gives ${qFrom.toStringAsFixed(3)}, '
+          'the design says ${design.qMPa.toStringAsFixed(3)}');
+    }
+    final cover = RegExp(r'^(\d+)').firstMatch(p['strip.cover']!)?.group(1);
+    if (cover != inputs.coverMm.toStringAsFixed(0)) {
+      out.add('cover: the strip says $cover, the inputs say ${inputs.coverMm.toStringAsFixed(0)}');
+    }
+    if (p['strip.section'] != p['drawing.section']) {
+      out.add('section: the strip says ${p['strip.section']}, the drawing ${p['drawing.section']}');
+    }
+    return out;
+  }
+
   Future<List<int>> build() async {
     final f = ReportFonts.load();
     final d = design;
@@ -52,12 +101,12 @@ class BeamPdfReport {
       isDemo: isDemo,
       documentTitle: member,
       meta: [
-        ('Section', '${d.widthMm.toStringAsFixed(0)} × ${d.depthMm.toStringAsFixed(0)} mm'),
+        ('Section', printed()['strip.section']!),
         ('f_cu', '${inputs.fcu.toStringAsFixed(0)} N/mm²'),
         ('f_y', '${inputs.fy.toStringAsFixed(0)} N/mm²'),
-        ('Cover', '${inputs.coverMm.toStringAsFixed(0)} mm'),
+        ('Cover', printed()['strip.cover']!),
         ('Bars', 'T${inputs.bottomBarMm.toStringAsFixed(0)} / T${inputs.topBarMm.toStringAsFixed(0)}'),
-        ('Stirrups', '${d.stirrupLegs.toStringAsFixed(0)} legs T${d.stirrupBarMm.toStringAsFixed(0)}'),
+        ('Stirrups', printed()['strip.stirrups']!),
       ],
       flow: [
         ReportShell.section(f, 'LOADS AND SECTION', [
@@ -72,8 +121,7 @@ class BeamPdfReport {
           ReportShell.row(f, 'Depth', d.depthMm.toStringAsFixed(0), 'mm',
               'the shallowest section that works, in 50 mm steps', 'ARITHMETIC ONLY'),
           ReportShell.row(f, 'Effective depth  d', d.dBottomMm.toStringAsFixed(0), 'mm',
-              '${d.depthMm.toStringAsFixed(0)} − ${inputs.coverMm.toStringAsFixed(0)} cover − '
-                  '${inputs.stirrupMm.toStringAsFixed(0)} stirrup − half a ${inputs.bottomBarMm.toStringAsFixed(0)} bar',
+              printed()['note.depth']!,
               ''),
         ]),
         pw.SizedBox(height: 8),
@@ -244,8 +292,6 @@ class BeamPdfReport {
       ..drawString(font, 7, '${h.toStringAsFixed(0)} mm', ox - 34, oy + ht / 2 - 2)
       ..drawString(font, 8, 'As ${d.asPosMm2.toStringAsFixed(0)} / ${d.asNegMm2.toStringAsFixed(0)} mm²',
           ox + w + 10, oy + ht / 2)
-      ..drawString(font, 7,
-          'T${inputs.stirrupMm.toStringAsFixed(0)} stirrups at ${d.stirrupSpacingMm.toStringAsFixed(0)} mm',
-          ox + w + 10, oy + ht / 2 - 11);
+      ..drawString(font, 7, printed()['drawing.stirrups']!, ox + w + 10, oy + ht / 2 - 11);
   }
 }
