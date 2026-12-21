@@ -59,6 +59,10 @@ class TwoWayDesign {
     required this.muLim,
     required this.qu,
     required this.qcu,
+    this.wuKnm2 = 0,
+    this.shearShare = 0,
+    this.shearFactor = 1,
+    this.dShortMm = 0,
     required this.caseNumber,
     required this.reviews,
   });
@@ -78,6 +82,17 @@ class TwoWayDesign {
   final double mPosShort, mNegShort, mPosLong, mNegLong, mMinTop;
   final double asPosShort, asNegShort, asPosLong, asNegLong, asMin;
   final double muLim, qu, qcu;
+
+  /// The factored load the shear stress was computed from, in kN/m², and the
+  /// share of it that reaches the support. Printed on the report so the shear
+  /// stress can be reproduced from numbers on the page.
+  final double wuKnm2;
+  final double shearShare;
+
+  /// The 1.15 the shear expression applies when the panel is continuous, and
+  /// the effective depth it divides by.
+  final double shearFactor;
+  final double dShortMm;
   final int caseNumber;
   final List<String> reviews;
 
@@ -309,6 +324,10 @@ TwoWayDesign designTwoWaySolid({
     muLim: muLim,
     qu: qu,
     qcu: qcu,
+    wuKnm2: wuKnm2,
+    shearShare: share.toDouble(),
+    shearFactor: n >= 1 ? 1.15 : 1.0,
+    dShortMm: dShort,
     caseNumber: caseNumber,
     reviews: [
       'REVIEW: the source of the plate coefficient table is not identified in ECP 203-2025 (the workbook '
