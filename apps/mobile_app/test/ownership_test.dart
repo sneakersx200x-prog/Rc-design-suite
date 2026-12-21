@@ -8,7 +8,7 @@ import 'package:monsha/ownership.dart';
 void main() {
   test('the notice is his text, character for character', () {
     expect(Ownership.copyrightAr, '© 2026 عبدالرحمن ممدوح — جميع الحقوق محفوظة');
-    expect(Ownership.productLine, 'Astruct — RC Design Suite');
+    expect(Ownership.productLine, 'ASTRUCT · RC Design Suite');
     expect(Ownership.developedByAr, 'تطوير وتنفيذ: عبدالرحمن ممدوح، المطور الوحيد');
     expect(Ownership.developedByEn,
         'All rights reserved. Developed solely by Abdelrahman Mamdouh.');
