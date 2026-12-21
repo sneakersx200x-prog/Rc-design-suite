@@ -145,7 +145,9 @@ String slabSheetStatus() =>
     'REVIEW: the minimum-steel rule is cited (cl 6-2-1-2-3) but two points of it are not applied as '
     'written, so the sheet is not clean until the workbook fix lands';
 
-/// What one beam sheet claims: his workbook has no deflection block, so the
-/// deflection line is a REVIEW on every beam.
+/// What one beam sheet claims: the after-finishes deflection row is stated with
+/// its clause (4-3-1-4-2(c), Eqs 4-78/4-79, quantity Eq 4-80) and left open,
+/// because his sheet marks it not yet checked. So every beam sheet is a REVIEW.
 String beamSheetStatus() =>
-    'REVIEW: his workbook has no beam deflection block, and the span/depth rule is ours';
+    'REVIEW: the after-finishes deflection row (cl 4-3-1-4-2(c), Eqs 4-78/4-79, Eq 4-80) is marked not yet '
+    'checked in his sheet, so no deflection number is claimed';

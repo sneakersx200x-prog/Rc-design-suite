@@ -392,7 +392,9 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
       'Flexure and shear are his workbook\'s formulas (Beams AN8 to CF8), checked against his cells.',
       'A stirrup spacing below 75 mm is treated as a section that is too small. That floor is '
           'engineering judgement, not a code value.',
-      'Deflection, torsion and the T-beam flange branch are not in this design yet and are not claimed.',
+      'The after-finishes deflection row is stated with its clause, 4-3-1-4-2(c), Eqs 4-78 and 4-79 and '
+          'quantity Eq 4-80, and left open: his sheet marks it not yet checked, so no deflection number is '
+          'claimed. Torsion is not in this design yet and is not claimed.',
     ],
   );
 }

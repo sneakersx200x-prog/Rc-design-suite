@@ -248,8 +248,10 @@ class BeamLineScreen extends StatelessWidget {
           _line('Torsion', 'zero by this model\'s own loading: no load on the line is eccentric. '
               'His BP8 torsion branches are not transcribed, so an eccentric load would make this REVIEW, '
               'not a number'),
-          _line('Deflection', 'REVIEW: his workbook has no beam deflection block, and the span/depth '
-              'limit of Table 4-10 that his Slabs sheet cites is not transcribed for beams. No number is claimed'),
+          _line('Deflection after finishes', 'limit L/480 where the element is affected by deflection and '
+              'L/240 where it is not, cl 4-3-1-4-2(c); the limits are Eqs 4-78 and 4-79 and the quantity '
+              'is Eq 4-80. His sheet marks this row as not yet checked, so this sheet claims no deflection '
+              'number either: the row is stated with its clause and left open'),
           const SizedBox(height: 14),
           const Text('BARS',
               style: TextStyle(
