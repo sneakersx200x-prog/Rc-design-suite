@@ -1,11 +1,16 @@
-// The panel as a solid: his thickness, the bars it carries, drawn in
-// axonometric so a man can see where the steel sits rather than read it off a
-// table.
+// The panel opened out: the top face with its strips above, the bottom mesh
+// below, and the distance between them stated on a leader.
 //
-// Nothing here is decorative. The box is the panel at its own proportions, the
-// bottom mesh is every bar at its own spacing, and the top strips are as deep as
-// the top bar is long, which is the same rule the plan and the schedule carry. If
-// the drawing says a bar runs a quarter of the way in, this says it too.
+// Two plates, drawn from the same direction and at the same shear as the plan
+// above them, so the picture belongs to the same drawing. There is no cutaway
+// and no hidden face: the one thing this picture has to say is how far the
+// steel sits from the face, and a pair of plates says it without a face that can
+// be read the wrong way round.
+//
+// The gap is drawn wider than it is. At 140 mm on a 5 by 6 m panel the true
+// separation is under three per cent of the width, which is a hairline; the
+// number on the leader is the real one and the note says the gap is exaggerated,
+// the same way the plan prints true spacing instead of a schematic.
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -32,7 +37,7 @@ class SlabPanel3D extends StatelessWidget {
       padding: const EdgeInsets.all(10),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         SizedBox(
-          height: 210,
+          height: 230,
           width: double.infinity,
           child: _Turnable(
             builder: (turn) => Panel3DPainter(
@@ -46,6 +51,7 @@ class SlabPanel3D extends StatelessWidget {
               topLongMm: rows[3].cutMm,
               topShortSpacing: design.bars[1].spacingMm,
               topLongSpacing: design.bars[3].spacingMm,
+              label: trf('{0} mm', [sym(thicknessMm.toStringAsFixed(0))]),
               ink: Sheet.p.ink,
               soft: Sheet.p.muted,
               bar: Sheet.p.brand,
@@ -57,12 +63,13 @@ class SlabPanel3D extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-            trf('The panel as a solid: {0} x {1} m, {2} mm thick, with the bottom mesh and the top strips '
-                'at the depth the schedule carries.',
+            trf('The panel opened out: the top face with its strips above, the bottom mesh below, {0} mm '
+                'apart. The gap is drawn wider than it is so it can be seen; {0} mm is the real distance. '
+                'Panel {1} x {2} m, {0} mm thick.',
                 [
+                  sym(thicknessMm.toStringAsFixed(0)),
                   sym(design.longSpan.toStringAsFixed(1)),
                   sym(design.shortSpan.toStringAsFixed(1)),
-                  sym(thicknessMm.toStringAsFixed(0)),
                 ]),
             style: TextStyle(
                 fontFamily: 'Manrope',
@@ -75,9 +82,9 @@ class SlabPanel3D extends StatelessWidget {
   }
 }
 
-/// The solid, turnable: a horizontal drag swings it about its own centre so the
-/// underside and the far edges can be looked at. The rest angle is the one the
-/// picture opens on, so a man who never drags still sees the same solid.
+/// The pair, turnable: a horizontal drag swings both plates about the same
+/// centre so the steel can be seen from another side. The rest angle is the one
+/// the picture opens on, so a man who never drags still sees the same picture.
 class _Turnable extends StatefulWidget {
   const _Turnable({required this.builder});
   final Panel3DPainter Function(double turn) builder;
@@ -101,10 +108,10 @@ class _TurnableState extends State<_Turnable> {
   }
 }
 
-/// An axonometric projection of the panel: x runs along the long span, y along
-/// the short span, z is the thickness. The thickness is drawn exaggerated,
-/// because at true scale 140 mm against 6 m is a sheet of paper; the note under
-/// the picture says so rather than letting the picture imply a thicker slab.
+/// An axonometric projection of the pair: x runs along the long span, y along
+/// the short span, z is up. The plate thickness and the gap are drawn at their
+/// own exaggerated scale, and the note under the picture says so rather than
+/// letting the picture imply a thicker slab.
 class Panel3DPainter extends CustomPainter {
   const Panel3DPainter({
     required this.longSpan,
@@ -116,6 +123,7 @@ class Panel3DPainter extends CustomPainter {
     required this.topLongMm,
     required this.topShortSpacing,
     required this.topLongSpacing,
+    required this.label,
     required this.ink,
     required this.soft,
     required this.bar,
@@ -128,6 +136,10 @@ class Panel3DPainter extends CustomPainter {
   final double longSpan, shortSpan, thicknessMm;
   final BarLine bottomShort, bottomLong;
   final double topShortMm, topLongMm, topShortSpacing, topLongSpacing;
+
+  /// The real distance between the two steel layers, printed on the leader.
+  final String label;
+
   final Color ink, soft, bar, top, ground, fill;
 
   /// How far round the panel is turned, radians. 0 looks along the short span.
@@ -135,24 +147,25 @@ class Panel3DPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    // Model units: metres in x and y, and the thickness scaled up so it reads.
-    const zScale = 6.0;
-    final t = thicknessMm / 1000 * zScale;
+    // Drawn thickness of one plate and the drawn gap between the plates, both
+    // exaggerated. The real distance is the label, not this.
+    const plate = 0.10;
+    const gap = 0.34;
 
     final cosA = math.cos(turn), sinA = math.sin(turn);
-    const tilt = 0.52; // how far the picture is tipped: sin of the elevation
+    const tilt = 0.52; // sin of the elevation
 
-    // Fit: project the eight corners, then scale to the canvas.
     Offset project(double x, double y, double z) {
       final rx = x * cosA - y * sinA;
       final ry = x * sinA + y * cosA;
       return Offset(rx, ry * tilt - z);
     }
 
+    // Fit: project every corner of both plates, then scale to the canvas.
     final corners = <Offset>[
       for (final x in [0.0, longSpan])
         for (final y in [0.0, shortSpan])
-          for (final z in [0.0, t]) project(x, y, z),
+          for (final z in [-plate, gap + plate]) project(x, y, z),
     ];
     var minX = corners.first.dx, maxX = corners.first.dx;
     var minY = corners.first.dy, maxY = corners.first.dy;
@@ -162,159 +175,119 @@ class Panel3DPainter extends CustomPainter {
       if (c.dy < minY) minY = c.dy;
       if (c.dy > maxY) maxY = c.dy;
     }
-    const pad = 18.0;
-    final s = math.min((size.width - 2 * pad) / (maxX - minX), (size.height - 2 * pad) / (maxY - minY));
-    final ox = (size.width - (maxX - minX) * s) / 2 - minX * s;
+    // Room on the left for the leader and its number.
+    const pad = 18.0, padLeft = 62.0;
+    final s = math.min((size.width - pad - padLeft) / (maxX - minX),
+        (size.height - 2 * pad) / (maxY - minY));
+    final ox = padLeft + (size.width - pad - padLeft - (maxX - minX) * s) / 2 - minX * s;
     final oy = (size.height - (maxY - minY) * s) / 2 - minY * s;
     Offset p(double x, double y, double z) {
       final q = project(x, y, z);
       return Offset(ox + q.dx * s, oy + q.dy * s);
     }
 
-    // The solid: the two faces that turn towards the viewer, then the top.
+    Path plateAt(double z) => Path()
+      ..moveTo(p(0, 0, z).dx, p(0, 0, z).dy)
+      ..lineTo(p(longSpan, 0, z).dx, p(longSpan, 0, z).dy)
+      ..lineTo(p(longSpan, shortSpan, z).dx, p(longSpan, shortSpan, z).dy)
+      ..lineTo(p(0, shortSpan, z).dx, p(0, shortSpan, z).dy)
+      ..close();
+
     final face = Paint()..style = PaintingStyle.fill;
     final edge = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.1
       ..color = ink.withValues(alpha: 0.75);
 
-    // Soffit.
-    final soffit = Path()
-      ..moveTo(p(0, 0, 0).dx, p(0, 0, 0).dy)
-      ..lineTo(p(longSpan, 0, 0).dx, p(longSpan, 0, 0).dy)
-      ..lineTo(p(longSpan, shortSpan, 0).dx, p(longSpan, shortSpan, 0).dy)
-      ..lineTo(p(0, shortSpan, 0).dx, p(0, shortSpan, 0).dy)
-      ..close();
-    canvas.drawPath(soffit, face..color = fill.withValues(alpha: 0.10));
-
-    // The two vertical faces at x = 0 and y = 0.
-    for (final q in [
-      [Offset.zero, const Offset(0, 1)],
-      [const Offset(1, 0), const Offset(1, 1)],
-    ]) {
-      final a = p(q[0].dx * longSpan, q[0].dy * shortSpan, 0);
-      final b = p(q[1].dx * longSpan, q[1].dy * shortSpan, 0);
-      final c = p(q[1].dx * longSpan, q[1].dy * shortSpan, t);
-      final d = p(q[0].dx * longSpan, q[0].dy * shortSpan, t);
-      final path = Path()
-        ..moveTo(a.dx, a.dy)
-        ..lineTo(b.dx, b.dy)
-        ..lineTo(c.dx, c.dy)
-        ..lineTo(d.dx, d.dy)
-        ..close();
-      canvas.drawPath(path, face..color = ink.withValues(alpha: 0.06));
-      canvas.drawPath(path, edge);
+    /// The two side faces that turn towards the viewer, between two heights.
+    void sides(double zTop, double zBot, Color tone) {
+      for (final q in [
+        [Offset.zero, Offset(1, 0)],
+        [Offset.zero, Offset(0, 1)],
+      ]) {
+        final a = p(q[0].dx * longSpan, q[0].dy * shortSpan, zBot);
+        final b = p(q[1].dx * longSpan, q[1].dy * shortSpan, zBot);
+        final c = p(q[1].dx * longSpan, q[1].dy * shortSpan, zTop);
+        final d = p(q[0].dx * longSpan, q[0].dy * shortSpan, zTop);
+        final path = Path()
+          ..moveTo(a.dx, a.dy)
+          ..lineTo(b.dx, b.dy)
+          ..lineTo(c.dx, c.dy)
+          ..lineTo(d.dx, d.dy)
+          ..close();
+        canvas.drawPath(path, face..color = tone);
+        canvas.drawPath(path, edge);
+      }
     }
 
-    // The bottom mesh, just above the soffit, at each bar's own spacing.
     final barPaint = Paint()
-      ..color = bar.withValues(alpha: 0.55)
+      ..color = bar.withValues(alpha: 0.60)
       ..strokeWidth = 0.6;
     final topPaint = Paint()
       ..color = top
       ..strokeWidth = 0.9;
 
-    double step(double spacingMm, double spanM) => spacingMm / 1000;
+    double stepOf(double spacingMm) => spacingMm / 1000;
 
-    void bottomMesh() {
-      for (var y = step(bottomShort.spacingMm, shortSpan) / 2;
-          y < shortSpan;
-          y += step(bottomShort.spacingMm, shortSpan)) {
-        canvas.drawLine(p(0.05, y, t * 0.25), p(longSpan - 0.05, y, t * 0.25), barPaint);
-      }
-      for (var x = step(bottomLong.spacingMm, longSpan) / 2;
-          x < longSpan;
-          x += step(bottomLong.spacingMm, longSpan)) {
-        canvas.drawLine(p(x, 0.05, t * 0.4), p(x, shortSpan - 0.05, t * 0.4), barPaint);
-      }
+    // The lower plate: the bottom mesh, at each bar's own spacing.
+    final lowerTop = Color.lerp(ground, soft, 0.40)!;
+    sides(0, -plate, Color.lerp(ground, soft, 0.55)!);
+    canvas.drawPath(plateAt(0), face..color = lowerTop);
+    canvas.save();
+    canvas.clipPath(plateAt(0));
+    for (var y = stepOf(bottomShort.spacingMm) / 2; y < shortSpan; y += stepOf(bottomShort.spacingMm)) {
+      canvas.drawLine(p(0.04, y, 0), p(longSpan - 0.04, y, 0), barPaint);
     }
+    for (var x = stepOf(bottomLong.spacingMm) / 2; x < longSpan; x += stepOf(bottomLong.spacingMm)) {
+      canvas.drawLine(p(x, 0.04, 0), p(x, shortSpan - 0.04, 0), barPaint);
+    }
+    canvas.restore();
+    canvas.drawPath(plateAt(0), edge);
 
-    // The mesh is drawn once, inside the cutaway below. Drawn here as well it
-    // would sit under an opaque face and only show as stray lines past the
-    // concrete's outline, which reads as steel lying on the table under the slab.
+    // The leader: the real distance, between the two plates, on the near left
+    // edge, where nothing covers it.
+    final lead = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.9
+      ..color = soft;
+    final la = p(0, shortSpan * 0.5, 0);
+    final lb = p(0, shortSpan * 0.5, gap);
+    canvas.drawLine(la, lb, lead);
+    canvas.drawLine(la, la + const Offset(-6, 0), lead);
+    canvas.drawLine(lb, lb + const Offset(-6, 0), lead);
+    final tp = TextPainter(
+      text: TextSpan(
+          text: label,
+          style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 9,
+              color: soft)),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    tp.paint(canvas, Offset(la.dx - 10 - tp.width, (la.dy + lb.dy) / 2 - tp.height / 2));
 
-    // The top face, opaque. A translucent surface over the bottom mesh reads as
-    // one mesh lying on the top of the slab, which is the one thing this picture
-    // must not say. The steel below is shown through a cutaway instead.
-    final topFace = Path()
-      ..moveTo(p(0, 0, t).dx, p(0, 0, t).dy)
-      ..lineTo(p(longSpan, 0, t).dx, p(longSpan, 0, t).dy)
-      ..lineTo(p(longSpan, shortSpan, t).dx, p(longSpan, shortSpan, t).dy)
-      ..lineTo(p(0, shortSpan, t).dx, p(0, shortSpan, t).dy)
-      ..close();
-    canvas.drawPath(topFace, face..color = ground);
-    canvas.drawPath(topFace, edge);
-
-    // The top strips, at the depth the top bar is long, on the top face. All
-    // four edges: B2 at the two long ones, B4 at the two short ones.
+    // The upper plate: the top face and its strips, at the depth the top bar is
+    // long, on all four edges: B2 at the two long ones and B4 at the two short.
+    sides(gap + plate, gap, Color.lerp(ground, soft, 0.55)!);
+    // A tone off the page's own ground: at the ground's own value the face is
+    // paper, and paper in the middle of a slab reads as a hole.
+    canvas.drawPath(plateAt(gap + plate), face..color = Color.lerp(ground, soft, 0.26)!);
     final dShort = math.min(topShortMm / 1000, shortSpan);
     final dLong = math.min(topLongMm / 1000, longSpan);
-    for (var x = step(topShortSpacing, longSpan) / 2; x < longSpan; x += step(topShortSpacing, longSpan)) {
-      canvas.drawLine(p(x, 0.03, t), p(x, dShort, t), topPaint);
-      canvas.drawLine(p(x, shortSpan - 0.03, t), p(x, shortSpan - dShort, t), topPaint);
-    }
-    for (var y = step(topLongSpacing, shortSpan) / 2; y < shortSpan; y += step(topLongSpacing, shortSpan)) {
-      canvas.drawLine(p(0.03, y, t), p(dLong, y, t), topPaint);
-      canvas.drawLine(p(longSpan - 0.03, y, t), p(longSpan - dLong, y, t), topPaint);
-    }
-
-    // The cutaway: the near quarter of the slab taken down to the soffit, so the
-    // bottom mesh is seen where it actually is, 140 mm below the top steel.
-    final cx = longSpan * 0.46, cy = shortSpan * 0.46;
-    final cut = Path()
-      ..moveTo(p(0, 0, 0).dx, p(0, 0, 0).dy)
-      ..lineTo(p(cx, 0, 0).dx, p(cx, 0, 0).dy)
-      ..lineTo(p(cx, cy, 0).dx, p(cx, cy, 0).dy)
-      ..lineTo(p(0, cy, 0).dx, p(0, cy, 0).dy)
-      ..close();
-    // The floor of the opening is concrete in shadow, not paper: at the top
-    // face's own tone the opening reads as a hole through the slab.
-    final inShadow = Color.lerp(ground, ink, 0.14)!;
-    final cutFace = Color.lerp(ground, ink, 0.22)!;
-    canvas.drawPath(cut, face..color = inShadow);
     canvas.save();
-    canvas.clipPath(cut);
-    bottomMesh();
-    canvas.restore();
-    // The cut faces: the concrete that was cut through, hatched so the 140 mm
-    // reads as a slab in section rather than as a wire box. Each face is filled
-    // and then hatched, so an edge of the opening always shows its own concrete.
-    final cutEdge = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.0
-      ..color = ink.withValues(alpha: 0.7);
-    final hatch = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.7
-      ..color = ink.withValues(alpha: 0.30);
-    for (final face2 in [
-      [Offset(cx, 0), Offset(cx, cy)],
-      [Offset(0, cy), Offset(cx, cy)],
-    ]) {
-      final a = face2[0], b = face2[1];
-      final path = Path()
-        ..moveTo(p(a.dx, a.dy, 0).dx, p(a.dx, a.dy, 0).dy)
-        ..lineTo(p(b.dx, b.dy, 0).dx, p(b.dx, b.dy, 0).dy)
-        ..lineTo(p(b.dx, b.dy, t).dx, p(b.dx, b.dy, t).dy)
-        ..lineTo(p(a.dx, a.dy, t).dx, p(a.dx, a.dy, t).dy)
-        ..close();
-      canvas.drawPath(path, face..color = cutFace);
-      final bounds = path.getBounds();
-      canvas.save();
-      canvas.clipPath(path);
-      for (var d = -bounds.height; d < bounds.width + bounds.height; d += 5) {
-        canvas.drawLine(Offset(bounds.left + d, bounds.top),
-            Offset(bounds.left + d - bounds.height, bounds.bottom), hatch);
-      }
-      canvas.restore();
-      canvas.drawPath(path, cutEdge);
+    canvas.clipPath(plateAt(gap + plate));
+    final zt = gap + plate;
+    for (var x = stepOf(topShortSpacing) / 2; x < longSpan; x += stepOf(topShortSpacing)) {
+      canvas.drawLine(p(x, 0.03, zt), p(x, dShort, zt), topPaint);
+      canvas.drawLine(p(x, shortSpan - 0.03, zt), p(x, shortSpan - dShort, zt), topPaint);
     }
-    // The line where the cut meets the top face, so the opening has an edge.
-    canvas.drawPath(cut, cutEdge);
-
-    // The three dimensions are in the note under the picture, not on the
-    // solid: a label laid on a face at this size either covers the steel or
-    // drifts onto a face it does not measure.
+    for (var y = stepOf(topLongSpacing) / 2; y < shortSpan; y += stepOf(topLongSpacing)) {
+      canvas.drawLine(p(0.03, y, zt), p(dLong, y, zt), topPaint);
+      canvas.drawLine(p(longSpan - 0.03, y, zt), p(longSpan - dLong, y, zt), topPaint);
+    }
+    canvas.restore();
+    canvas.drawPath(plateAt(zt), edge);
   }
 
   @override
@@ -324,5 +297,6 @@ class Panel3DPainter extends CustomPainter {
       old.thicknessMm != thicknessMm ||
       old.turn != turn ||
       old.topShortMm != topShortMm ||
-      old.topLongMm != topLongMm;
+      old.topLongMm != topLongMm ||
+      old.label != label;
 }

@@ -220,8 +220,8 @@ const Map<String, String> _ar = {
   // Verdict chips: the words an engineer reads first, kept short.
   'REVIEW': 'مراجعة',
   'NUMERIC': 'رقمي',
-  'The panel as a solid: {0} x {1} m, {2} mm thick, with the bottom mesh and the top strips at the depth the schedule carries.':
-      'البلاطة مجسمة: {0} × {1} م، سمك {2} مم، بشبكة الحديد السفلي وشرائح الحديد العلوي بالعمق الذي يحمله جدول التفريد.',
+  'The panel opened out: the top face with its strips above, the bottom mesh below, {0} mm apart. The gap is drawn wider than it is so it can be seen; {0} mm is the real distance. Panel {1} x {2} m, {0} mm thick.':
+      'البلاطة مفتوحة: الوجه العلوي بشرائحه فوق، وشبكة الحديد السفلي تحت، والمسافة بينهما \u2068{0}\u2069 مم. والفاصل مرسوم أوسع من حقيقته حتى يُرى، و\u2068{0}\u2069 مم هي المسافة الحقيقية. البلاطة \u2068{1}\u2069 × \u2068{2}\u2069 م، وسمكها \u2068{0}\u2069 مم.',
   'REVIEW: his workbook has no rule for a slab top strip. The length used is his own extra-top-bar rule, Bars!I42 (span/4 plus 0.15 m past the support axis); the code clause for how far a slab top bar runs is not stated here.':
       'مراجعة: لا توجد في الشيت قاعدة لشريحة الحديد العلوي في البلاطة. والطول المستخدم هو قاعدة الشيت نفسها للسيخ العلوي الإضافي في الكمرات (Bars!I42): ربع البحر زائد \u20680.15\u2069 م بعد محور الركيزة. أما بند الكود الذي يحدد امتداد سيخ البلاطة العلوي فغير مذكور هنا.',
   'Steel weight, his formula': 'وزن الحديد بمعادلة الشيت',
