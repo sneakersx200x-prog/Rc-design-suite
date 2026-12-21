@@ -230,21 +230,30 @@ class Panel3DPainter extends CustomPainter {
       canvas.clipPath(face);
       final b = face.getBounds();
       final rnd = math.Random(seed);
-      final dark = Paint()..color = ink.withValues(alpha: 0.075);
-      final light = Paint()..color = ground.withValues(alpha: 0.07);
-      for (var i = 0; i < 1500; i++) {
+      final dark = Paint()..color = ink.withValues(alpha: 0.06);
+      final light = Paint()..color = ground.withValues(alpha: 0.06);
+      // The dots are a surface, not noise: the count follows the face's own
+      // area, so a face drawn small does not carry the same fifteen hundred
+      // dots as a face drawn large and read as a smudge.
+      final dots = (b.width * b.height / 45).round().clamp(60, 1400);
+      for (var i = 0; i < dots; i++) {
         final o = Offset(b.left + rnd.nextDouble() * b.width, b.top + rnd.nextDouble() * b.height);
         final r = 0.5 + rnd.nextDouble() * 1.0;
         canvas.drawCircle(o, r, rnd.nextDouble() < 0.6 ? dark : light);
       }
-      // A few faint trowel marks, along the pour direction.
+      // A few faint trowel marks, along the pour direction. They are strokes
+      // that start and end on the face: a mark that runs edge to edge reads as
+      // a gridline drawn over the concrete, and a gridline in the middle of a
+      // slab is a false line, not a texture.
       final trowel = Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 0.5
-        ..color = ink.withValues(alpha: 0.05);
-      for (var i = 0; i < 20; i++) {
+        ..color = ink.withValues(alpha: 0.045);
+      for (var i = 0; i < 12; i++) {
         final y = b.top + rnd.nextDouble() * b.height;
-        canvas.drawLine(Offset(b.left - 4, y), Offset(b.right + 4, y + rnd.nextDouble() * 3), trowel);
+        final x0 = b.left + rnd.nextDouble() * b.width * 0.6;
+        final len = b.width * (0.15 + rnd.nextDouble() * 0.25);
+        canvas.drawLine(Offset(x0, y), Offset(x0 + len, y + rnd.nextDouble() * 2), trowel);
       }
       canvas.restore();
     }
@@ -252,9 +261,6 @@ class Panel3DPainter extends CustomPainter {
     final barPaint = Paint()
       ..color = bar.withValues(alpha: 0.60)
       ..strokeWidth = 0.6;
-    final topPaint = Paint()
-      ..color = top
-      ..strokeWidth = 0.9;
 
     double stepOf(double spacingMm) => spacingMm / 1000;
 
@@ -326,13 +332,27 @@ class Panel3DPainter extends CustomPainter {
     canvas.save();
     canvas.clipPath(plateAt(gap + plate));
     final zt = gap + plate;
+    // A bar drawn where two bars are less than two pixels apart is not two bars:
+    // each line's antialiasing lands on its neighbour's gap and the strip reads
+    // as orange concrete. Where the spacing is that tight the steel is drawn
+    // fainter, so it reads as steel at that spacing rather than as a tint on the
+    // concrete; where the bars are resolvable they keep their full weight.
+    Paint barLine(double stepM, double along) {
+      final px = (p(along + stepM, 0, zt) - p(along, 0, zt)).distance;
+      return Paint()
+        ..color = bar.withValues(alpha: px < 2.0 ? 0.28 : 0.60)
+        ..strokeWidth = 0.5;
+    }
+
+    final xPaint = barLine(stepOf(topShortSpacing), 0);
+    final yPaint = barLine(stepOf(topLongSpacing), 0);
     for (var x = stepOf(topShortSpacing) / 2; x < longSpan; x += stepOf(topShortSpacing)) {
-      canvas.drawLine(p(x, 0.03, zt), p(x, dShort, zt), topPaint);
-      canvas.drawLine(p(x, shortSpan - 0.03, zt), p(x, shortSpan - dShort, zt), topPaint);
+      canvas.drawLine(p(x, 0.03, zt), p(x, dShort, zt), xPaint);
+      canvas.drawLine(p(x, shortSpan - 0.03, zt), p(x, shortSpan - dShort, zt), xPaint);
     }
     for (var y = stepOf(topLongSpacing) / 2; y < shortSpan; y += stepOf(topLongSpacing)) {
-      canvas.drawLine(p(0.03, y, zt), p(dLong, y, zt), topPaint);
-      canvas.drawLine(p(longSpan - 0.03, y, zt), p(longSpan - dLong, y, zt), topPaint);
+      canvas.drawLine(p(0.03, y, zt), p(dLong, y, zt), yPaint);
+      canvas.drawLine(p(longSpan - 0.03, y, zt), p(longSpan - dLong, y, zt), yPaint);
     }
     canvas.restore();
     canvas.drawPath(plateAt(zt), edge);
