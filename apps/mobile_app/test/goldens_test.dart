@@ -57,6 +57,16 @@ Future<void> _loadFonts() async {
     await l.load();
   }
 
+  // The app's Arabic fallback, under the family name the styles ask for. Without
+  // it an Arabic line in a golden renders as a row of boxes, which is exactly
+  // the defect the goldens exist to show.
+  final arabicUi = File('assets/fonts/NotoSansArabic-Regular.ttf');
+  if (arabicUi.existsSync()) {
+    final l = FontLoader('NotoSansArabic');
+    l.addFont(Future.value(ByteData.sublistView(arabicUi.readAsBytesSync())));
+    await l.load();
+  }
+
   // Icon font, so the back arrow renders instead of a box.
   final icons = pick('test/fixtures/fonts/MaterialIcons-Regular.otf',
       '/tmp/tc/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
@@ -131,7 +141,9 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await pumpHome(tester);
-    await tester.tap(find.textContaining('Slabs'));
+    // The home names Slabs twice now: the module grid entry and the design page
+    // tile that opens the screen. The subtitle picks the tile.
+    await tester.tap(find.text('Panel by panel'));
     await tester.pumpAndSettle();
     await expectLater(
       find.byType(RcDesignSuiteApp),
@@ -145,7 +157,7 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await pumpHome(tester);
-    await tester.tap(find.textContaining('Slabs'));
+    await tester.tap(find.text('Panel by panel'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('RESULTS'));
     await tester.pumpAndSettle();

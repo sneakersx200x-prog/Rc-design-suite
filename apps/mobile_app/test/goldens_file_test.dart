@@ -56,6 +56,14 @@ Future<void> _loadFonts() async {
     await l.load();
   }
 
+  // The app's Arabic fallback, under the family name the styles ask for.
+  final arabicUi = File('assets/fonts/NotoSansArabic-Regular.ttf');
+  if (arabicUi.existsSync()) {
+    final l = FontLoader('NotoSansArabic');
+    l.addFont(Future.value(ByteData.sublistView(arabicUi.readAsBytesSync())));
+    await l.load();
+  }
+
   final icons = pick('test/fixtures/fonts/MaterialIcons-Regular.otf',
       '/tmp/tc/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
   final iconFile = File(icons);
