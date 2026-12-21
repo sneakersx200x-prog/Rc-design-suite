@@ -2,29 +2,31 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/column_engine.dart';
 
-// The sizing iteration must settle, and where it does not the card has to say
-// so. This holds both halves: every group either converges or carries the
-// oscillation flag, and the flag is not silently swallowed by the guard.
+// The sizing iteration must settle, and the size it publishes must carry its
+// own demand. It used to stop after three passes and take the larger of the
+// last two, which is a guard, not an answer: the size depended on the pass
+// count being odd and on the MAX, not on the load.
 
 void main() {
-  test('every group either settles or is flagged as not having settled', () {
+  test('every group settles, and the size it settles on carries its own demand', () {
     final design = modelColumnDesign(BuildingModel());
     expect(design.groups, isNotEmpty);
     for (final g in design.groups) {
-      // The guard takes the larger pass when the iteration oscillates. Either
-      // way the flag is what the card reads, so the two must agree: a flagged
-      // group is one whose section is not a converged answer.
       expect(g.bMm, greaterThan(0), reason: '${g.code} has no section');
       expect(g.hMm, greaterThan(0), reason: '${g.code} has no section');
-      if (g.sizeOscillated) {
-        expect(g.bMm, greaterThanOrEqualTo(g.minDimMm),
-            reason: '${g.code}: the guard must not take a pass below the minimum');
-      }
+      // The damped step is bounded: a few steps, never a fixed count of passes.
+      expect(g.sizeSteps, lessThanOrEqualTo(6), reason: '${g.code} did not settle');
+      // What is published is what the demand asks for at the published size.
+      expect(g.requiredBAtSizeMm, lessThanOrEqualTo(g.bMm + 1e-9),
+          reason: '${g.code}: the published b does not carry its own demand');
+      expect(g.requiredHAtSizeMm, lessThanOrEqualTo(g.hMm + 1e-9),
+          reason: '${g.code}: the published h does not carry its own demand');
+      expect(g.publishedCarriesDemand, isTrue, reason: g.code);
     }
-    // At least the flag is reachable on this model, so the card's line is not
-    // dead code.
-    expect(design.groups.any((g) => g.sizeOscillated), isTrue,
-        reason: 'no group flags an oscillation, so the card line would never show');
+    // The carry step is reachable on this model, so the card line is not dead
+    // code.
+    expect(design.groups.any((g) => g.sizeCarriedByStep), isTrue,
+        reason: 'no group needed the carry step, so the card line would never show');
   });
 
   test('a group is never smaller than the group above it', () {

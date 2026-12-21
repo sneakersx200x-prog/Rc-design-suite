@@ -206,7 +206,12 @@ class ColumnGroupResult {
     required this.bMm,
     required this.hMm,
     required this.sizeFromRowAbove,
-    required this.sizeOscillated,
+    required this.sizeIterated,
+    required this.sizeCarriedByStep,
+    required this.sizeSteps,
+    required this.requiredBAtSizeMm,
+    required this.requiredHAtSizeMm,
+    required this.publishedCarriesDemand,
     required this.axialAsMm2,
     required this.asMinMm2,
     required this.asProvidedMm2,
@@ -269,7 +274,31 @@ class ColumnGroupResult {
   final double bMm;
   final double hMm;
   final bool sizeFromRowAbove;
-  final bool sizeOscillated;
+
+  /// The damped loop moved away from the size the first pass asked for, so the
+  /// published size is a settled one rather than a first guess.
+  final bool sizeIterated;
+
+  /// The loop came to rest one grid step under its own demand and took that
+  /// step. The published size is the size its demand asks for at that size.
+  final bool sizeCarriedByStep;
+
+  /// How many damped steps the loop took.
+  final int sizeSteps;
+
+  /// The size the demand asks for at the published size: f(b, h) evaluated at
+  /// the published b and h. The published size carries its demand when this is
+  /// no larger than the published size.
+  final double requiredBAtSizeMm;
+  final double requiredHAtSizeMm;
+
+  /// The live check, not a label: the published size against its own demand.
+  /// True when the size the demand asks for at the published size fits inside
+  /// the published size, and the magnified axial at that size fits inside the
+  /// capacity at that size. It can fail: a section one grid step smaller than
+  /// its demand needs fails it, and so does any section he types that does not
+  /// carry its load.
+  final bool publishedCarriesDemand;
   final double axialAsMm2;
   final double asMinMm2;
   final double asProvidedMm2;
@@ -394,7 +423,9 @@ class ColumnsDesign {
     final ap = List<double>.filled(8, 0);
     final aq = List<double>.filled(8, 0);
     final zReq = List<double>.filled(8, 0);
-    final oscillated = List<bool>.filled(8, false);
+    final iterated = List<bool>.filled(8, false);
+    final carried = List<bool>.filled(8, false);
+    final steps = List<int>.filled(8, 0);
     final fromAbove = List<bool>.filled(8, false);
 
     double secondOrder(double lam, double divisor, double minDim) =>
@@ -439,12 +470,43 @@ class ColumnsDesign {
       zReq[i] = z;
       final b0 = math.max(c.minDimMm, _ceilTo(math.sqrt(z / c.areaRatio), 50));
       final h0 = math.max(c.minDimMm, _ceilTo(b0 * c.areaRatio, 50));
-      final s1 = sizeFrom(t, factor, b0, h0, ex, ey, lam);
-      final s2 = sizeFrom(t, factor, s1.$1, s1.$2, ex, ey, lam);
-      final s3 = sizeFrom(t, factor, s2.$1, s2.$2, ex, ey, lam);
-      an[i] = math.max(s2.$1, s3.$1);
-      ao[i] = math.max(s2.$2, s3.$2);
-      oscillated[i] = s1.$1 != s2.$1 || s1.$2 != s2.$2;
+      // The damped step: d <- (d + f(d)) / 2, rounded once per step and
+      // rounded down, so a step can never round itself up into a size its own
+      // demand did not ask for, and no MAX over passes can publish a number the
+      // loop did not settle on. What is published is the size the loop came to
+      // rest at, not whichever pass happened to be last.
+      var b = b0;
+      var h = h0;
+      var n = 0;
+      var tookCarryStep = false;
+      while (n < 40) {
+        final s = sizeFrom(t, factor, b, h, ex, ey, lam);
+        final nb = math.max(c.minDimMm, _floorTo((b + s.$1) / 2, 50));
+        final nh = math.max(c.minDimMm, _floorTo((h + s.$2) / 2, 50));
+        n++;
+        if (nb == b && nh == h) break;
+        b = nb;
+        h = nh;
+      }
+      // The mean of a size and the size one grid step above it floors back to
+      // the same size, so the damped step can rest one step under its own
+      // demand. That gap is closed here, once, by taking the size the demand
+      // asks for at the size the loop rested on. It is taken, not iterated: a
+      // mean step through it would put the loop back into the oscillation this
+      // replaced.
+      var up = sizeFrom(t, factor, b, h, ex, ey, lam);
+      while ((up.$1 > b + 1e-9 || up.$2 > h + 1e-9) && n < 44) {
+        b = math.max(b, up.$1);
+        h = math.max(h, up.$2);
+        tookCarryStep = true;
+        n++;
+        up = sizeFrom(t, factor, b, h, ex, ey, lam);
+      }
+      an[i] = b;
+      ao[i] = h;
+      steps[i] = n;
+      iterated[i] = b != b0 || h != h0;
+      carried[i] = tookCarryStep;
     }
 
     // A column is never smaller than the group above it.
@@ -576,6 +638,22 @@ class ColumnsDesign {
       final steelPct = asProv / area * 100;
       final pCap = (c.k1 * c.fcu * (area - asProv) + c.k2 * c.fy * asProv) / 1000;
       final axialUtil = pd / pCap;
+
+      // The size the demand asks for at the size that is published. This is the
+      // check the row carries: the size printed beside the demand has to be the
+      // size that demand needs, and the capacity at that size has to cover the
+      // demand at that size.
+      final requiredAtSize = sizeFrom(
+          pu[i],
+          factor,
+          b,
+          h,
+          pu[i] > 0 ? share * loc.mxKNm * 1000 / pu[i] : 0.0,
+          pu[i] > 0 ? share * loc.myKNm * 1000 / pu[i] : 0.0,
+          lamMm);
+      final carries = requiredAtSize.$1 <= b + 1e-9 &&
+          requiredAtSize.$2 <= h + 1e-9 &&
+          pd <= pCap + 1e-9;
       final p0Actual =
           (c.fcd * area + (c.fyd - c.fcd) * asProv) / 1000;
 
@@ -657,7 +735,12 @@ class ColumnsDesign {
         bMm: b,
         hMm: h,
         sizeFromRowAbove: fromAbove[i],
-        sizeOscillated: oscillated[i],
+        sizeIterated: iterated[i],
+        sizeCarriedByStep: carried[i],
+        sizeSteps: steps[i],
+        requiredBAtSizeMm: requiredAtSize.$1,
+        requiredHAtSizeMm: requiredAtSize.$2,
+        publishedCarriesDemand: carries,
         axialAsMm2: axialAs,
         asMinMm2: asMin,
         asProvidedMm2: asProv,

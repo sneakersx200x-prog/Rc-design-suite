@@ -135,8 +135,8 @@ class ColumnPdfReport {
               '${g.bMm.toStringAsFixed(0)} × ${g.hMm.toStringAsFixed(0)}', 'mm',
               g.sizeFromRowAbove
                   ? 'raised to the group above'
-                  : g.sizeOscillated
-                      ? 'the iteration oscillated; the larger size is used'
+                  : g.sizeCarriedByStep
+                      ? 'settled one grid step up, where its own demand asked for it'
                       : 'the engine sized it from the load', 'HIS SHEET'),
           ReportShell.row(f, 'Steel required  As, axial route', g.axialAsMm2.toStringAsFixed(0), 'mm²',
               'from the axial demand', 'HIS SHEET'),
@@ -210,14 +210,18 @@ class ColumnPdfReport {
     final g = group;
     final String word;
     final String text;
-    if (g.sizeOscillated || g.sizeFromRowAbove) {
+    if (!g.publishedCarriesDemand) {
       word = 'REVIEW';
-      text = g.sizeOscillated
-          ? 'The section did not settle: the sizing iteration oscillated between two sizes on this '
-              'group, so the larger of the two is shown. The numbers below are the ones for the size '
-              'shown, and the size itself is a decision, not a result.'
-          : 'The section was raised to the size of the group above: this group sized smaller on its '
-              'own load and was lifted to match. The numbers below belong to the size shown.';
+      text = 'The published size does not carry its own demand: at '
+          '${g.bMm.round()} x ${g.hMm.round()} mm the demand asks for '
+          '${g.requiredBAtSizeMm.round()} x ${g.requiredHAtSizeMm.round()} mm, and the capacity at the '
+          'published size is ${g.pCapKN.toStringAsFixed(1)} kN against a demand of '
+          '${g.pdKN.toStringAsFixed(1)} kN at that same size. The numbers below belong to the size '
+          'shown, and the size itself is a decision, not a result.';
+    } else if (g.sizeFromRowAbove) {
+      word = 'REVIEW';
+      text = 'The section was raised to the size of the group above: this group sized smaller on its '
+          'own load and was lifted to match. The numbers below belong to the size shown.';
     } else {
       word = 'ARITHMETIC ONLY';
       text = 'Every quantity tagged HIS SHEET reproduces the workbook\'s own cached cell for this row, '

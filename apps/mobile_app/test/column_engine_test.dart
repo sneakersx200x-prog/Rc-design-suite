@@ -196,10 +196,10 @@ void main() {
     expect(design.fireCoverPass, isFalse);
   });
 
-  test('every row oscillates or is lifted by the group above', () {
-    final oscillated = design.groups.where((g) => g.sizeOscillated).length;
+  test('every row either moves to a settled size or is lifted by the group above', () {
+    final iterated = design.groups.where((g) => g.sizeIterated).length;
     final lifted = design.groups.where((g) => g.sizeFromRowAbove).length;
-    expect(oscillated, 14);
+    expect(iterated, 14);
     expect(lifted, 8);
   });
 }

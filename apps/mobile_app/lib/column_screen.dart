@@ -463,6 +463,44 @@ class _ColumnScreenState extends State<ColumnScreen> {
       ],
       SectionLabel(tr('WHAT IT DECIDED'), trailing: 'OWN ENGINE'),
       const SizedBox(height: 4),
+      // The check the size carries: the size, the demand at that size and the
+      // capacity at that size, so the division is on the page and the row can
+      // be caught out if it is wrong.
+      SheetValue(
+        label: tr('Published size  b × h'),
+        value: '${g.bMm.round()} × ${g.hMm.round()}',
+        unit: 'mm',
+        state: tr(g.publishedCarriesDemand ? 'CARRIES ITS DEMAND' : 'DOES NOT CARRY'),
+        stateColor: g.publishedCarriesDemand ? Sheet.p.pass : Sheet.p.fail,
+        valueColor: g.publishedCarriesDemand ? null : Sheet.p.fail,
+      ),
+      SheetValue(
+          label: tr('Demand at that size  Pd'), value: g.pdKN.toStringAsFixed(1), unit: 'kN'),
+      SheetValue(
+          label: tr('Capacity at that size  P cap'),
+          value: g.pCapKN.toStringAsFixed(1),
+          unit: 'kN'),
+      if (!g.publishedCarriesDemand)
+        Padding(
+          padding: const EdgeInsets.only(top: 2, bottom: 4),
+          child: Text(
+              trf('The published size does not carry its own demand: at {0} × {1} mm the demand asks for '
+                  '{2} × {3} mm, and the capacity at the published size is {4} kN against a demand of {5} kN '
+                  'at that same size. The row below is a decision, not a result.', [
+                g.bMm.round().toString(),
+                g.hMm.round().toString(),
+                g.requiredBAtSizeMm.round().toString(),
+                g.requiredHAtSizeMm.round().toString(),
+                g.pCapKN.toStringAsFixed(1),
+                g.pdKN.toStringAsFixed(1),
+              ]),
+              style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 10,
+                  height: 1.4,
+                  color: Sheet.p.fail)),
+        ),
       SheetValue(label: tr('Axial capacity  P cap'), value: g.pCapKN.toStringAsFixed(1), unit: 'kN'),
       SheetValue(
         label: tr('Axial utilisation  Pd / P cap'),
@@ -483,14 +521,14 @@ class _ColumnScreenState extends State<ColumnScreen> {
       SheetValue(label: tr('Steel ratio'), value: g.steelPct.toStringAsFixed(2), unit: '%'),
       const SizedBox(height: 10),
       _fireBlock(g),
-      if (g.sizeOscillated)
+      if (g.sizeCarriedByStep)
         Padding(
           padding: EdgeInsets.only(top: 2, bottom: 2),
           child: Text(
-              tr('Section did not settle: the sizing iteration oscillated between two sizes on this group, '
-                  'and the larger of the two was taken. That is a guard, not a converged answer, and it is '
-                  'said here rather than hidden.'),
-              style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 10, height: 1.4, color: Color(0xFFE0A44A))),
+              tr('The size settled one grid step up: the damped step came to rest on a size whose own demand '
+                  'asked for the next step, and the loop took that step rather than publishing the size it '
+                  'rested on. What is printed is the size its demand asks for at that size.'),
+              style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 10, height: 1.4, color: Sheet.p.muted)),
         ),
       if (g.sizeFromRowAbove)
         Padding(
