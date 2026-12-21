@@ -3,21 +3,51 @@ name: Android APK
 # Builds the committed app. No issue body and no extraction: the tree in the
 # repository is the source of truth, so what runs here is exactly what was
 # reviewed and committed.
+#
+# This workflow is billed by the minute on a private repository, so it is
+# written to spend as few as possible and to skip work it does not need:
+#   - the gate is its own job on the 1-core runner, because it is python and
+#     curl and fails in a minute if the workbook does not match;
+#   - analyse and test run on the 1-core runner too (a third of the price of the
+#     2-core one) and are capped, because that runner has a hard 15 minute job
+#     limit;
+#   - the APK itself runs on the 2-core runner, and that is not a preference:
+#     android/gradle.properties asks Gradle for a 4 GB heap, which does not fit
+#     in the 5 GB of the 1-core runner beside the Flutter tool. A build that
+#     OOMs costs more than the minutes it saves.
+#   - Gradle, the pub cache and the Flutter SDK are cached on lockfile hashes,
+#     not on a timestamp, so a cache that is restored is a cache that hits;
+#   - a push that touches no code the build reads starts nothing;
+#   - a second push to the same branch cancels the run of the first.
 
 on:
   workflow_dispatch:
   push:
     branches: [main, 'build/**']
+    paths:
+      # Only what the build actually reads. A report, a note or a document does
+      # not start an Android build.
+      - 'apps/mobile_app/**'
+      - 'tools/**'
+      - '.github/workflows/apk2.yml'
 
 permissions:
   contents: read
 
+# One run per branch: the newer push cancels the older run instead of paying for
+# both. Never cancels a run on another branch.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_SUPPRESS_ANALYTICS: 'true'
+
 jobs:
-  apk:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: apps/mobile_app
+  gate:
+    name: Gate
+    runs-on: ubuntu-slim
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -27,7 +57,6 @@ jobs:
         # stamp the expected values were made from, the graph is compiled from
         # it, the gate runs, and the workbook is thrown away. A sha mismatch
         # fails here, before anything is compiled or built.
-        working-directory: .
         run: |
           set -euo pipefail
           BUILD=$(python3 -c "import json;print(json.load(open('tools/gate/source.json'))['build'])")
@@ -41,21 +70,34 @@ jobs:
                                 --expected "tools/graph/$BUILD.expected.json.gz"
           rm -f "/tmp/$BUILD.xlsx"
 
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
+  checks:
+    name: Analyse and test
+    needs: gate
+    runs-on: ubuntu-slim
+    # The 1-core runner is a container with a hard 15 minute job limit. If this
+    # job ever hits it, the honest move is to put this one job back on
+    # ubuntu-latest rather than to trim the tests.
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/mobile_app
+    steps:
+      - uses: actions/checkout@v4
 
+      # No Java here on purpose: analyse and the tests are Dart, and the JDK is
+      # a minute of setup the cheap runner does not need to pay for.
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.50.3'
           channel: stable
           cache: true
 
-      - name: Versions
-        run: |
-          flutter --version
-          java -version
+      - name: Restore the pub cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: ${{ runner.os }}-pub-${{ hashFiles('apps/mobile_app/pubspec.lock') }}
+          restore-keys: ${{ runner.os }}-pub-
 
       - name: Restore any missing platform files
         run: |
@@ -79,6 +121,64 @@ jobs:
       - name: Test
         run: flutter test --exclude-tags golden
 
+  build:
+    name: Build APK
+    needs: checks
+    # Not the 1-core runner: gradle.properties asks for a 4 GB heap and the
+    # 1-core runner has 5 GB in total.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: apps/mobile_app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+
+      - name: Restore the pub cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: ${{ runner.os }}-pub-${{ hashFiles('apps/mobile_app/pubspec.lock') }}
+          restore-keys: ${{ runner.os }}-pub-
+
+      - name: Restore the Gradle cache
+        # Keyed on the files that change what Gradle has to do, so a hit is a
+        # hit: the wrapper, the build scripts, the properties and the pub lock.
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('apps/mobile_app/android/**/*.gradle*', 'apps/mobile_app/android/gradle/wrapper/gradle-wrapper.properties', 'apps/mobile_app/android/gradle.properties', 'apps/mobile_app/pubspec.lock') }}
+          restore-keys: ${{ runner.os }}-gradle-
+
+      - name: Restore any missing platform files
+        run: |
+          flutter create --project-name astruct --platforms=android .
+          git status --porcelain
+
+      - name: Refuse a scaffold that touched the app
+        run: |
+          if [ -n "$(git status --porcelain -- lib pubspec.yaml pubspec.lock)" ]; then
+            echo "::error::flutter create changed lib/ or the pubspec; refusing to build"
+            git status --porcelain -- lib pubspec.yaml pubspec.lock
+            exit 1
+          fi
+
+      - name: Get packages
+        run: flutter pub get
+
       - name: Build release APK
         run: |
           flutter build apk --release --target-platform android-arm64
@@ -98,3 +198,4 @@ jobs:
           name: rc-design-suite-apk
           path: apps/mobile_app/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
+          retention-days: 3
