@@ -223,6 +223,17 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
             Text('inputs: ${_modules(p)}',
                 style: const TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11.5, height: 1.4, color: Colors.white54)),
             const SizedBox(height: 3),
+            if (p.fromOlderEngine)
+              const Padding(
+                padding: EdgeInsets.only(bottom: 3),
+                child: Text('saved on an older model: its numbers came from an engine that has changed',
+                    style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: ['NotoSansArabic'],
+                        fontSize: 10.5,
+                        height: 1.35,
+                        color: Color(0xFFFFB74D))),
+              ),
             Text('last saved ${_when(p.modified)}',
                 style: const TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 10.5, letterSpacing: 0.4, color: Colors.white38)),
             const SizedBox(height: 10),

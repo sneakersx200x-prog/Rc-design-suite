@@ -54,6 +54,14 @@ class _ColumnScreenState extends State<ColumnScreen> {
 
   late final ColumnsDesign _base = modelColumnDesign(BuildingModel());
 
+  @override
+  void dispose() {
+    // Leaving the screen writes what was typed, not on a debounce that a kill
+    // can outrun.
+    AppState.instance.flush();
+    super.dispose();
+  }
+
   /// Analyse, design, re-solve on the sections the design chose, until a pass
   /// changes nothing. The screen refuses a design from a pass that did not
   /// settle: a design whose moments came from sections it no longer uses is the

@@ -16,12 +16,18 @@ import 'package:path_provider/path_provider.dart';
 
 const int kSchemaVersion = 1;
 
+/// The model the numbers in a project were computed with. Bumped whenever a
+/// change moves a computed number, so a project saved by an older model can say
+/// so instead of quietly showing numbers from an engine that no longer exists.
+const int kEngineVersion = 2;
+
 /// One project: the numbers the user typed, the workbook it was edited against,
 /// and the timestamps. Modules are keyed by name so a new screen adds a key
 /// without a schema change.
 class Project {
   Project({
     required this.name,
+    this.engineVersion = kEngineVersion,
     Map<String, Map<String, dynamic>>? modules,
     this.sourceBuild,
     this.sourceSha,
@@ -35,6 +41,13 @@ class Project {
   final Map<String, Map<String, dynamic>> modules;
   String? sourceBuild;
   String? sourceSha;
+
+  /// The model this project's numbers were computed with.
+  int engineVersion;
+
+  /// True when the project was saved by an older model: it still opens, and it
+  /// says so, because its numbers came from an engine that has changed.
+  bool get fromOlderEngine => engineVersion < kEngineVersion;
   DateTime created;
   DateTime modified;
 
@@ -70,6 +83,7 @@ class Project {
 
   Map<String, dynamic> toJson() => {
         'schema': kSchemaVersion,
+        'engine': engineVersion,
         'name': name,
         'created': created.toIso8601String(),
         'modified': modified.toIso8601String(),
@@ -92,6 +106,9 @@ class Project {
     final src = json['source'];
     return Project(
       name: (json['name'] as String?) ?? 'مشروع',
+      // A file written before the tag existed is from the first model, and it
+      // says so rather than passing itself off as current.
+      engineVersion: (json['engine'] as int?) ?? 1,
       modules: modules,
       sourceBuild: src is Map ? src['build'] as String? : null,
       sourceSha: src is Map ? src['sha'] as String? : null,

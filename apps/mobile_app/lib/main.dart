@@ -43,10 +43,13 @@ class RcDesignSuiteApp extends StatefulWidget {
   State<RcDesignSuiteApp> createState() => _RcDesignSuiteAppState();
 }
 
-class _RcDesignSuiteAppState extends State<RcDesignSuiteApp> {
+class _RcDesignSuiteAppState extends State<RcDesignSuiteApp> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    // A phone kills a backgrounded app without warning. Everything typed is
+    // written before that happens, not four hundred milliseconds later.
+    WidgetsBinding.instance.addObserver(this);
     // Reopen the file from the last run while the splash is on screen, so the
     // first screen he reaches already has his numbers.
     WorkbookFiles.restore();

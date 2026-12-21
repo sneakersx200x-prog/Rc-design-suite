@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 
 import 'load_model.dart';
 import 'project_store.dart';
@@ -23,7 +23,23 @@ class AppState {
   final ValueNotifier<int> revision = ValueNotifier<int>(0);
   void _bump() => revision.value++;
 
+  /// False when there is nowhere to write: a browser, or a device whose
+  /// documents directory cannot be reached. The app still runs and still
+  /// computes, and it says so rather than pretending the work is kept.
+  bool persistent = true;
+
   Future<void> ensureLoaded() async {
+    try {
+      await _load();
+    } catch (_) {
+      // No storage: work in memory so the app is usable, and let the screens
+      // say that nothing will be kept.
+      persistent = false;
+      project = Project(name: 'مشروع جديد');
+    }
+  }
+
+  Future<void> _load() async {
     final projects = await store.list();
     if (projects.isEmpty) {
       project = await store.create(
@@ -96,6 +112,14 @@ class AppState {
     p.setValue(module, key, value);
     store.saveSoon(p);
   }
+
+  /// The states in which the phone may kill the app without another word. In
+  /// any of them everything typed is written first.
+  static bool mustFlushOn(AppLifecycleState state) =>
+      state == AppLifecycleState.paused ||
+      state == AppLifecycleState.inactive ||
+      state == AppLifecycleState.hidden ||
+      state == AppLifecycleState.detached;
 
   /// Write the open project now, not on the debounce. Called when a screen is
   /// left and when the app is paused, so an edit cannot be lost to a kill.
