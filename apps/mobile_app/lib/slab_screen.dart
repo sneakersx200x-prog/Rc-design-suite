@@ -5,6 +5,7 @@ import 'design/sheet_scaffold.dart';
 import 'design/sheet_stored_values.dart';
 import 'design/slab_drawings.dart';
 import 'design/tokens.dart';
+import 'design/widgets.dart';
 import 'panel_screen.dart';
 import 'slabs_screen.dart';
 import 'slab_engine.dart';
@@ -75,9 +76,16 @@ class _SlabScreenState extends State<SlabScreen> {
   }
 
   /// The word this screen has earned: the worst of what its own numbers say.
+  ///
+  /// A computed row that says FAIL is a failure of the element, not a note about
+  /// where the formula came from, so it outranks a REVIEW. The slab fire cover
+  /// is the case that made this necessary: 20 mm against the 25 mm the table
+  /// requires at two hours was computed, printed in a row, and read by no
+  /// verdict at all.
   String get _word {
     final r = _inputs.results;
     if (r.any((e) => e.state == Verification.invalid)) return 'INVALID';
+    if (r.any((e) => statusKindOf(e.value) == MStatusKind.fail)) return 'FAIL';
     if (r.any((e) => e.state == Verification.review)) return tr('REVIEW');
     return tr('NUMERIC');
   }
@@ -85,6 +93,7 @@ class _SlabScreenState extends State<SlabScreen> {
   Color get _wordColor {
     final r = _inputs.results;
     if (r.any((e) => e.state == Verification.invalid)) return Sheet.p.fail;
+    if (r.any((e) => statusKindOf(e.value) == MStatusKind.fail)) return Sheet.p.fail;
     if (r.any((e) => e.state == Verification.review)) return Sheet.p.review;
     return const Color(0xFF8CA0B8);
   }

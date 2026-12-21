@@ -52,15 +52,51 @@ class MPrimaryButton extends StatelessWidget {
 
 /// A status line is the sheet's sentence. The colour is chosen from what the
 /// sentence says, never from what a screen hopes it says.
-enum MStatusKind { review, fail, pass, none }
+///
+/// Four verdicts and an empty, and one rule above them: the verdict of a row is
+/// the worst thing on it.
+enum MStatusKind {
+  /// An affirmative pass with nothing held back: no disclaimer, no review ask.
+  clean,
+
+  /// A pass that disclaims its own model, so it is a pass about something
+  /// narrower than it looks.
+  open,
+
+  /// REVIEW with neither a failure nor a warning in it.
+  review,
+
+  /// FAIL anywhere in the sentence, or a warning sign with no FAIL in it.
+  fail,
+
+  /// Nothing was said. This is not a clean row, and a count of clean rows must
+  /// never swallow it.
+  none,
+}
 
 MStatusKind statusKindOf(String text) {
   final s = text.toUpperCase();
-  if (s.contains('FAIL')) return MStatusKind.fail;
-  if (s.contains('REVIEW') || s.contains('NOT VERIFIED')) return MStatusKind.review;
   if (s.trim().isEmpty) return MStatusKind.none;
-  if (s.contains('OK') || s.contains('PASS') || s.contains('ACCEPT')) return MStatusKind.pass;
-  return MStatusKind.none;
+  // FAIL anywhere in the sentence, not only at its start, and a warning sign is
+  // a failure even when the word FAIL is missing. A row that carries both a
+  // REVIEW and a FAIL is a FAIL, because the worst thing on a row is what the
+  // row is.
+  if (s.contains('FAIL') || s.contains('\u26A0') || s.contains('WARNING')) {
+    return MStatusKind.fail;
+  }
+  if (s.contains('REVIEW')) return MStatusKind.review;
+  final disclaims = s.contains('UNVERIFIED') ||
+      s.contains('NOT VERIFIED') ||
+      s.contains('NOT EVALUATED') ||
+      s.contains('NOT CHECKED') ||
+      s.contains('ASSUMED');
+  final affirms = s.contains('OK') ||
+      s.contains('PASS') ||
+      s.contains('ACCEPT') ||
+      s.contains('CLEAN');
+  if (affirms) return disclaims ? MStatusKind.open : MStatusKind.clean;
+  // A sentence that neither affirms nor fails has not passed anything.
+  return MStatusKind.open;
 }
 
 class MStatusChip extends StatelessWidget {
@@ -74,7 +110,8 @@ class MStatusChip extends StatelessWidget {
     final (bg, fg, label) = switch (k) {
       MStatusKind.fail => (MColors.failSoft, Sheet.p.fail, 'FAIL'),
       MStatusKind.review => (MColors.reviewSoft, Sheet.p.review, 'REVIEW'),
-      MStatusKind.pass => (MColors.passSoft, Sheet.p.pass, 'PASS'),
+      MStatusKind.open => (MColors.page, MColors.muted, 'OPEN'),
+      MStatusKind.clean => (MColors.passSoft, Sheet.p.pass, 'CLEAN'),
       MStatusKind.none => (MColors.page, MColors.muted, ''),
     };
     return Container(
