@@ -1,0 +1,266 @@
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
+
+import '../column_engine.dart';
+import 'report_fonts.dart';
+import 'report_shell.dart';
+
+/// One column group as a sheet: the numbers it was designed from, the section
+/// that came out, the capacities, and the drawing of the section.
+///
+/// The tags say where each number comes from. HIS SHEET means the engine
+/// reproduces the workbook's own cached cell for that quantity, pinned by
+/// test/column_engine_test.dart row by row. ARITHMETIC ONLY means the
+/// arithmetic was checked and the clause behind it was not. REVIEW means
+/// something about the row could not be established.
+class ColumnPdfReport {
+  ColumnPdfReport({
+    required this.projectName,
+    required this.revision,
+    required this.date,
+    required this.config,
+    required this.group,
+    this.isDemo = true,
+  });
+
+  final String projectName;
+  final String revision;
+  final DateTime date;
+  final ColumnsConfig config;
+  final ColumnGroupResult group;
+  final bool isDemo;
+
+  Future<List<int>> build() async {
+    final f = ReportFonts.load();
+    final g = group;
+    final doc = pw.Document(
+      title: 'Column ${g.code} — $projectName',
+      author: 'Abdelrahman Mamdouh Khalaf',
+      subject: 'ASTRUCT design report',
+      creator: 'ASTRUCT',
+    );
+
+    doc.addPage(ReportShell.page(
+      f: f,
+      member: 'Column ${g.code}',
+      subtitle: 'ECP 203-2025 · tied column · group ${g.group}',
+      projectName: projectName,
+      revision: revision,
+      date: date,
+      isDemo: isDemo,
+      documentTitle: 'Column ${g.code}',
+      meta: [
+        ('Section', '${g.bMm.toStringAsFixed(0)} × ${g.hMm.toStringAsFixed(0)} mm'),
+        ('Type', _typeEn(g.type)),
+        ('Group', '${g.group}'),
+        ('f_cu', '${config.fcu.toStringAsFixed(0)} N/mm²'),
+        ('f_y', '${config.fy.toStringAsFixed(0)} N/mm²'),
+        ('Cover', '${config.coverMm.toStringAsFixed(0)} mm'),
+        ('Bars', g.barLayout),
+        ('Stirrups', 'Φ${g.stirrupDiaMm.toStringAsFixed(0)}'),
+      ],
+      flow: [
+        ReportShell.section(f, 'LOADS AND MOMENTS', [
+          ReportShell.row(f, 'Axial  Pu', g.puKN.toStringAsFixed(1), 'kN',
+              'the beam line\'s reaction at this column', 'HIS SHEET'),
+          ReportShell.row(f, 'Design moment  Md x / y',
+              '${g.mdXKNm.toStringAsFixed(2)} / ${g.mdYKNm.toStringAsFixed(2)}', 'kN·m',
+              'the moments the section is checked against', 'ARITHMETIC ONLY'),
+          ReportShell.row(f, 'Slenderness  λ', g.lambda.toStringAsFixed(2), '',
+              'his own slenderness expression', 'HIS SHEET'),
+        ]),
+        pw.SizedBox(height: 8),
+        ReportShell.section(f, 'SECTION AND STEEL', [
+          ReportShell.row(f, 'Section  b × h',
+              '${g.bMm.toStringAsFixed(0)} × ${g.hMm.toStringAsFixed(0)}', 'mm',
+              g.sizeFromRowAbove
+                  ? 'raised to the group above'
+                  : g.sizeOscillated
+                      ? 'the iteration oscillated; the larger size is used'
+                      : 'the engine sized it from the load', 'HIS SHEET'),
+          ReportShell.row(f, 'Steel required  As', g.axialAsMm2.toStringAsFixed(0), 'mm²',
+              'from the axial demand', 'HIS SHEET'),
+          ReportShell.row(f, 'Steel minimum  As,min', g.asMinMm2.toStringAsFixed(0), 'mm²',
+              'his own minimum rule', 'HIS SHEET'),
+          ReportShell.row(f, 'Steel provided  As', g.asProvidedMm2.toStringAsFixed(0), 'mm²',
+              '${g.barLayout}, ratio ${g.steelPct.toStringAsFixed(2)} %', 'HIS SHEET'),
+        ]),
+        pw.SizedBox(height: 8),
+        ReportShell.section(f, 'CAPACITIES AND UTILISATIONS', [
+          ReportShell.row(f, 'Axial capacity  P cap', g.pCapKN.toStringAsFixed(1), 'kN', '',
+              'HIS SHEET'),
+          ReportShell.row(f, 'Axial utilisation  Pu / P cap', g.axialUtil.toStringAsFixed(3), '',
+              'the ratio his sheet prints', 'HIS SHEET'),
+          ReportShell.row(f, 'Moment capacity  Mx', g.mCapXKNm.toStringAsFixed(2), 'kN·m', '',
+              'HIS SHEET'),
+          ReportShell.row(f, 'Bending utilisation',
+              g.bendingUtil.toStringAsFixed(3), '', 'the higher of the two axes, Mx ${g.mCapXKNm.toStringAsFixed(1)} / My ${g.mCapYKNm.toStringAsFixed(1)} kN·m', 'HIS SHEET'),
+        ]),
+        pw.SizedBox(height: 8),
+        ReportShell.section(f, 'STIRRUPS AND QUANTITIES', [
+          ReportShell.row(f, 'Stirrup spacing, middle', g.stirrupMidMm.toStringAsFixed(0), 'mm', '',
+              'HIS SHEET'),
+          ReportShell.row(f, 'Stirrup spacing, ends', g.stirrupEndMm.toStringAsFixed(0), 'mm', '',
+              'HIS SHEET'),
+          ReportShell.row(f, 'Confinement length', g.confineLengthMm.toStringAsFixed(0), 'mm', '',
+              'HIS SHEET'),
+          ReportShell.row(f, 'Stirrup count', '${g.stirrupCount}', '', '', 'HIS SHEET'),
+          ReportShell.row(f, 'Steel, main / stirrups',
+              '${g.mainSteelKg.toStringAsFixed(1)} / ${g.stirrupSteelKg.toStringAsFixed(1)}', 'kg',
+              'joint moments are shown on the screen, not here', 'HIS SHEET'),
+          ReportShell.row(f, 'Concrete', g.concreteM3.toStringAsFixed(3), 'm³', '', 'HIS SHEET'),
+        ]),
+        pw.SizedBox(height: 6),
+        _verdict(f),
+      ],
+      drawing: (height) => pw.CustomPaint(
+        size: PdfPoint(ReportShell.pageWidth - 2 * ReportShell.sideMargin, height),
+        painter: (canvas, size) => _section(canvas, size, doc),
+      ),
+      note: 'The section to scale, the main bars as placed and the stirrup around them. '
+          'The bars are drawn where the layout puts them, not to their own scale.',
+    ));
+    return doc.save();
+  }
+
+  /// The English half of the type label. The sheet is English, so the Arabic
+  /// half is not printed here; the app's own screens carry both.
+  static String _typeEn(ColumnType t) => switch (t) {
+        ColumnType.interior => 'interior',
+        ColumnType.edge => 'edge',
+        ColumnType.corner => 'corner',
+        ColumnType.none => '-',
+      };
+
+  pw.Widget _verdict(ReportFonts f) {
+    final g = group;
+    final String word;
+    final String text;
+    if (g.sizeOscillated || g.sizeFromRowAbove) {
+      word = 'REVIEW';
+      text = g.sizeOscillated
+          ? 'The section did not settle: the sizing iteration oscillated between two sizes on this '
+              'group, so the larger of the two is shown. The numbers below are the ones for the size '
+              'shown, and the size itself is a decision, not a result.'
+          : 'The section was raised to the size of the group above: this group sized smaller on its '
+              'own load and was lifted to match. The numbers below belong to the size shown.';
+    } else {
+      word = 'ARITHMETIC ONLY';
+      text = 'Every quantity tagged HIS SHEET reproduces the workbook\'s own cached cell for this row, '
+          'pinned row by row by the column engine test. The quantities tagged ARITHMETIC ONLY are the '
+          'engine\'s own route and were checked as arithmetic; the clause behind them was not checked. '
+          'Nothing on this sheet is claimed as verified against a code clause.';
+    }
+    return pw.Container(
+      width: double.infinity,
+      padding: const pw.EdgeInsets.all(8),
+      decoration: pw.BoxDecoration(border: pw.Border.all(color: ReportShell.ink, width: 0.8)),
+      child: pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: [
+          pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+            pw.Text('VERDICT', style: f.t(7, weight: pw.FontWeight.bold, color: ReportShell.muted)),
+            pw.SizedBox(width: 8),
+            pw.Text(word, style: f.t(10.5)),
+          ]),
+          pw.SizedBox(height: 3),
+          pw.Text(text, style: f.t(7.6)),
+          pw.SizedBox(height: 3),
+          pw.Text(
+              'HIS SHEET means the workbook\'s own cell, reproduced. ARITHMETIC ONLY means the '
+              'arithmetic was checked and the clause behind it was not. REVIEW means a value could '
+              'not be established and nothing was assumed to fill it.',
+              style: f.t(6.6, color: ReportShell.muted)),
+        ],
+      ),
+    );
+  }
+
+  /// The section to scale: concrete outline, stirrup, main bars, dimensions.
+  void _section(PdfGraphics canvas, PdfPoint size, pw.Document doc) {
+    final g = group;
+    final b = g.bMm, h = g.hMm;
+    const pad = 34.0;
+    final scale = ((size.y - 2 * pad) / h).clamp(0.0, (size.x - 2 * pad) / b);
+    final w = b * scale, d = h * scale;
+    final ox = (size.x - w) / 2, oy = (size.y - d) / 2;
+
+    final ink = ReportShell.ink;
+    final muted = ReportShell.muted;
+
+    canvas
+      ..setColor(ink)
+      ..setLineWidth(1.1)
+      ..drawRect(ox, oy, w, d)
+      ..strokePath();
+
+    // The stirrup, one cover inside the face.
+    final cover = config.coverMm * scale;
+    final sInset = cover + g.stirrupDiaMm * scale / 2;
+    canvas
+      ..setColor(muted)
+      ..setLineWidth(0.7)
+      ..drawRect(ox + sInset, oy + sInset, w - 2 * sInset, d - 2 * sInset)
+      ..strokePath();
+
+    // Main bars: the ones along each face, inset a cover plus half a bar.
+    final barInset = cover + g.stirrupDiaMm * scale + g.barDiaMm * scale / 2;
+    final r = (g.barDiaMm * scale / 2).clamp(1.4, 3.4);
+    // Bars are placed so that the number drawn is the number stated. The
+    // engine's per-face counts do not always multiply out to the bar count on
+    // an oscillated row, and a drawing that shows six bars beside "8Φ16" is a
+    // contradiction on the sheet.
+    final n = g.barCount;
+    final kB = ((n + 4) / 4).ceil();
+    final kH = (n + 4) ~/ 2 - kB;
+    final xs = _spread(ox + barInset, ox + w - barInset, kB);
+    final ys = _spread(oy + barInset, oy + d - barInset, kH < 2 ? 2 : kH);
+    canvas.setColor(ink);
+    for (final x in xs) {
+      for (final y in [oy + barInset, oy + d - barInset]) {
+        canvas.drawEllipse(x, y, r, r);
+      }
+    }
+    for (final y in ys) {
+      for (final x in [ox + barInset, ox + w - barInset]) {
+        canvas.drawEllipse(x, y, r, r);
+      }
+    }
+    canvas.fillPath();
+
+    final font = PdfTtfFont(
+        doc.document, ByteData.sublistView(File('assets/fonts/Manrope.ttf').readAsBytesSync()));
+    canvas
+      ..setColor(ink)
+      ..setLineWidth(0.5)
+      // The two dimensions, outside the outline.
+      ..moveTo(ox, oy + d + 16)
+      ..lineTo(ox + w, oy + d + 16)
+      ..moveTo(ox, oy + d + 13)
+      ..lineTo(ox, oy + d + 19)
+      ..moveTo(ox + w, oy + d + 13)
+      ..lineTo(ox + w, oy + d + 19)
+      ..moveTo(ox - 16, oy)
+      ..lineTo(ox - 16, oy + d)
+      ..moveTo(ox - 19, oy)
+      ..lineTo(ox - 13, oy)
+      ..moveTo(ox - 19, oy + d)
+      ..lineTo(ox - 13, oy + d)
+      ..strokePath()
+      ..drawString(font, 7, '${b.toStringAsFixed(0)} mm', ox + w / 2 - 13, oy + d + 24)
+      ..drawString(font, 7, '${h.toStringAsFixed(0)} mm', ox - 33, oy + d / 2 - 2)
+      ..drawString(font, 8, g.barLayout, ox + w + 10, oy + d / 2)
+      ..drawString(font, 7, 'Φ${g.stirrupDiaMm.toStringAsFixed(0)} @ '
+          '${g.stirrupEndMm.toStringAsFixed(0)} ends, ${g.stirrupMidMm.toStringAsFixed(0)} middle',
+          ox + w + 10, oy + d / 2 - 11);
+  }
+
+  /// Evenly spaced bar centres between two edges, ends included.
+  static List<double> _spread(double a, double b, int n) {
+    if (n <= 1) return [(a + b) / 2];
+    return [for (var i = 0; i < n; i++) a + (b - a) * i / (n - 1)];
+  }
+}
