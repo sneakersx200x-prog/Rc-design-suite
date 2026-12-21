@@ -1,11 +1,28 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:monsha/launch_intro.dart';
 import 'package:monsha/main.dart';
+
+// The opening film lies over the splash, so a test that wants the app behind it
+// dismisses it first, exactly as a man does: one tap, or the failure path when
+// there is no video platform at all, which is the case in a test.
+Future<void> _openApp(WidgetTester tester) async {
+  await tester.pumpWidget(const RcDesignSuiteApp());
+  await tester.pump(const Duration(seconds: 1));
+  await tester.pumpAndSettle();
+  if (find.byType(LaunchIntro).evaluate().isNotEmpty) {
+    final state = tester.state<LaunchIntroState>(find.byType(LaunchIntro));
+    if (state.overlayShown) {
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+    }
+  }
+}
 
 void main() {
   testWidgets('home screen opens and marks the built modules ready',
       (WidgetTester tester) async {
-    await tester.pumpWidget(const RcDesignSuiteApp());
+    await _openApp(tester);
     // The splash comes first; the home is one tap behind it.
     await tester.tap(find.textContaining('Get started'));
     await tester.pumpAndSettle();
@@ -30,7 +47,7 @@ void main() {
   });
 
   testWidgets('slab screen opens from its entry', (WidgetTester tester) async {
-    await tester.pumpWidget(const RcDesignSuiteApp());
+    await _openApp(tester);
     await tester.tap(find.textContaining('Get started'));
     await tester.pumpAndSettle();
     // One slabs screen now: the module tile and the card both open it, and it
