@@ -23,6 +23,10 @@
 workflows:
   astruct-android:
     name: ASTRUCT Android APK
+    # The machine is named and nothing may fall back from it. Free minutes exist
+    # on macOS M2 only: if the queue is long the build waits, it does not move to
+    # a Linux machine, because a silent fallback there starts charging him at
+    # $0.045 a minute without anyone asking.
     instance_type: mac_mini_m2
     max_build_duration: 60
     working_directory: apps/mobile_app
