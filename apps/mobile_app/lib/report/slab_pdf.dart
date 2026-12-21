@@ -140,7 +140,7 @@ class SlabPdfReport {
             _row(f, 'M+ short, code route', design.mPosShortCode.toStringAsFixed(2), 'kN·m',
                 'Eq 4-82 / Eq 6-8', 'CODE-VERIFIED'),
             _row(f, 'M+ short, table route', design.mPosShortTable.toStringAsFixed(2), 'kN·m',
-                'the plate table his workbook designs from', 'ARITHMETIC ONLY'),
+                'Table 6-1, cl 6-3-1-2-6, Eqs 6-7a/b/c and 6-8', 'CODE-VERIFIED'),
             _row(f, 'M+ short, design', design.mPosShort.toStringAsFixed(2), 'kN·m',
                 'the larger of the two routes', ''),
             _row(f, 'M+ long, design', design.mPosLong.toStringAsFixed(2), 'kN·m',
@@ -352,7 +352,7 @@ class SlabPdfReport {
           '${design.thicknessRequired.toStringAsFixed(1)} mm; flexure ${design.flexureOk ? 'passes' : 'fails'}, '
           'shear ${design.shearOk ? 'passes' : 'fails'}, deflection '
           '${design.deflectionOk ? 'passes' : 'fails'} on the span/depth rule that set the thickness.'
-          '${design.reviews.isEmpty ? '' : ' Stated, not assumed: ${design.reviews.join('; ')}.'}',
+          '${design.reviews.isEmpty ? '' : ' ${design.reviews.join('; ')}.'}',
           style: f.t(7.4),
         ),
         pw.SizedBox(height: 4),

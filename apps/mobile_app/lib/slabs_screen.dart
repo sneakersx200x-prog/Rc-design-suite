@@ -373,7 +373,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
   /// in the engine so the same sentence exists in both languages with the
   /// numbers isolated, instead of an English paragraph sitting in an Arabic card.
   String _reviewText(TwoWayDesign d) {
-    var out = tr('REVIEW: the source of the plate coefficient table is not identified in ECP 203-2025 (the workbook records this at Tables!A251). The code equations give {0} and {1} sagging, the table gives {2} and {3}; the design takes the larger of the two in each direction, so the sagging steel is {4} and {5} mm²/m. The hogging steel comes from the table route alone.');
+    var out = tr('CODE-VERIFIED: the plate coefficient table is ECP 203-2025 Table 6-1, clause 6-3-1-2-6, printed page 6-8; the divisors are Eq 6-7a/b/c and the closed forms Eq 6-8. His eleven alpha and beta pairs match the printed table and the divisors match the equations. The clause\'s limit is on the live load, not the factored load: 5 kN/m2 against this model\'s 2, so every panel is inside it. The code equations give {0} and {1} sagging, the table gives {2} and {3}; the design takes the larger of the two in each direction, so the sagging steel is {4} and {5} mm2/m. The hogging steel comes from the table route alone, because the code route gives no support moment of its own.');
     final values = [
       d.mPosShortCode.toStringAsFixed(2),
       d.mPosLongCode.toStringAsFixed(2),

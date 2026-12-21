@@ -138,11 +138,12 @@ String columnGroupStatus(ColumnGroupResult g, {required bool fireCoverPass}) {
   return 'PASS on the arithmetic; the column model is not verified against a code clause';
 }
 
-/// What one slab sheet claims. Its arithmetic is checked; the plate coefficient
-/// table behind the moments has no identified source in the 2025 print, so the
-/// row is OPEN.
+/// What one slab sheet claims. The plate coefficient table is now identified in
+/// the approved 2025 print (Table 6-1, clause 6-3-1-2-6) and the model's live
+/// load is inside the clause limit, so the row is verified rather than OPEN.
 String slabSheetStatus() =>
-    'PASS on the arithmetic; the plate coefficient table has no identified source, so the model is not verified';
+    'PASS on the arithmetic; the plate coefficients are ECP 203-2025 Table 6-1, cl 6-3-1-2-6, and the live '
+    'load is inside the clause limit';
 
 /// What one beam sheet claims: his workbook has no deflection block, so the
 /// deflection line is a REVIEW on every beam.

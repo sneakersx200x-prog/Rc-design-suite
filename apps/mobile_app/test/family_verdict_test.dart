@@ -99,9 +99,10 @@ void main() {
           reason: '${m.title}: one status per sheet, or the family count is a guess');
     }
     final slabs = set.members.firstWhere((m) => m.title == 'Slab panels');
-    // The slab arithmetic is checked; the plate coefficient table has no
-    // identified source, so the family is OPEN and must not read CLEAN.
-    expect(FamilyVerdict.of(slabs.verdicts).word, 'OPEN');
+    // The plate coefficient table is identified in the 2025 print (Table 6-1,
+    // cl 6-3-1-2-6) and the live load is inside its limit, so the slab family
+    // is verified and reads CLEAN.
+    expect(FamilyVerdict.of(slabs.verdicts).word, 'CLEAN');
     final columns = set.members.firstWhere((m) => m.title == 'Column groups');
     // The cover is 25 mm against a 40 mm fire requirement, so every column
     // sheet is a REVIEW.

@@ -11,7 +11,7 @@
 //    coefficients of جداول Tables rows 179..250, positive moments times
 //    sl_kpos = 1.25, negative moments times sl_red = 0.75, both on the short
 //    span squared. That table has no identified source in the code, which the
-//    workbook itself records at Tables!A251, so a panel designed from it carries
+//    workbook itself records at Tables!A251; the table is ECP 203-2025 Table 6-1,
 //    a REVIEW line and the code route is the one the app designs from.
 //
 // Thickness is the workbook's own solid-slab expression (Slabs!U):
@@ -330,13 +330,15 @@ TwoWayDesign designTwoWaySolid({
     dShortMm: dShort,
     caseNumber: caseNumber,
     reviews: [
-      'REVIEW: the source of the plate coefficient table is not identified in ECP 203-2025 (the workbook '
-          'records this at Tables!A251). The code equations, Eq 4-82 and Eq 6-8, give '
-          '${mPosShortCode.toStringAsFixed(2)} and ${mPosLongCode.toStringAsFixed(2)} kN.m per metre sagging; '
-          'the table gives ${mPosShortTable.toStringAsFixed(2)} and ${mPosLongTable.toStringAsFixed(2)}. '
-          'The design takes the larger of the two in each direction, so the sagging steel is '
-          '${asPosShort.toStringAsFixed(0)} and ${asPosLong.toStringAsFixed(0)} mm²/m. The hogging steel comes '
-          'from the table route alone, because the code route gives no support moment of its own.',
+      'CODE-VERIFIED: the plate coefficients are ECP 203-2025 Table 6-1, cl 6-3-1-2-6 (printed page '
+          '6-8), divisors Eq 6-7a/b/c, closed forms Eq 6-8, and his alpha and beta pairs match the printed '
+          'table. The clause limits the live load to 5 kN/m2 and this model is at 2. The code equations, '
+          'Eq 4-82 and Eq 6-8, give ${mPosShortCode.toStringAsFixed(2)} and '
+          '${mPosLongCode.toStringAsFixed(2)} kN.m per metre sagging; the table gives '
+          '${mPosShortTable.toStringAsFixed(2)} and ${mPosLongTable.toStringAsFixed(2)}. The design takes '
+          'the larger of the two in each direction, so the sagging steel is '
+          '${asPosShort.toStringAsFixed(0)} and ${asPosLong.toStringAsFixed(0)} mm²/m, and the hogging '
+          'steel comes from the table route alone, because the code route gives no support moment of its own.',
     ],
   );
 }
