@@ -83,7 +83,7 @@ class _SplashPremiumState extends State<SplashPremium> with TickerProviderStateM
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text('MONSHA', style: _micro),
+                const Text('ASTRUCT', style: _micro),
                 const Spacer(),
                 FadeTransition(
                   opacity: settle,

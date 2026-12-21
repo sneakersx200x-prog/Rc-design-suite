@@ -64,7 +64,7 @@ class _SplashVectorState extends State<SplashVector> with SingleTickerProviderSt
           child: Padding(
             padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              const Text('MONSHA',
+              const Text('ASTRUCT',
                   style: TextStyle(
                       fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                       fontSize: 11,

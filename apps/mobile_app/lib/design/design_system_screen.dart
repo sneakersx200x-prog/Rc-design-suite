@@ -61,7 +61,7 @@ class DesignSystemScreen extends StatelessWidget {
               text: 'REVIEW | numerical checks OK;beam code/detailing unverified | '
                   'FAIL FIRE: cover 25 < 30 mm (Table 2-26, p 2-39, 2 h)'),
           const SizedBox(height: MSpace.sm),
-          const MStatusChip(text: 'PASS is only drawn when the sheet says pass.'),
+          const MStatusChip(text: 'CLEAN is only drawn when the sheet says pass.'),
         ])),
         const SizedBox(height: MSpace.xl),
         _section('Values'),
