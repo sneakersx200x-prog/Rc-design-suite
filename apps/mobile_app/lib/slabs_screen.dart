@@ -105,12 +105,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
               border: Border.all(color: Sheet.p.review.withValues(alpha: 0.45)),
             ),
             child: Text(
-              tr('Every bay here is 5.0 by 6.0 m, so L/S is 1.20 and all {0} panels are two-way. Each one '
-                      'is designed now: thickness from his own solid-slab expression, moments in both '
-                      'directions, steel in both directions, flexure and shear checked. Two routes are shown '
-                      'because they disagree, and the reason is stated on the panel: the code route of Eq 4-82 '
-                      'and Eq 6-8, and the plate coefficient table the workbook itself designs from, whose '
-                      'coefficients have no identified source in the code.')
+              tr('Every bay here is 5.0 by 6.0 m, so L/S is 1.20 and all {0} panels are two-way. Each one is designed now: thickness from his own solid-slab expression, moments in both directions, steel in both directions, flexure and shear checked. Two routes are shown because they disagree, and the reason is stated on the panel: the code route of Eq 4-82 and Eq 6-8, and the plate coefficient table the workbook itself designs from, which is Table 6-1 of the 2025 print, clause 6-3-1-2-6, and applies here because the live load is 2 kN/m2 against the 5 kN/m2 limit the clause sets.')
                   .replaceAll("{0}", sym(panels.length.toString())),
               style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, height: 1.45, color: Sheet.p.ink),
             ),
