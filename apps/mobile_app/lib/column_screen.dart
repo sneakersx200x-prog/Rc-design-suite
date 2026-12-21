@@ -144,8 +144,11 @@ class _ColumnScreenState extends State<ColumnScreen> {
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: (ok ? Sheet.p.pass : Sheet.p.review).withValues(alpha: 0.5)),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(text,
+            softWrap: true,
+            textAlign: TextAlign.start,
+            textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
             style: TextStyle(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: const ['NotoSansArabic'],
@@ -154,10 +157,14 @@ class _ColumnScreenState extends State<ColumnScreen> {
                 color: ok ? Sheet.p.pass : Sheet.p.review)),
         const SizedBox(height: 4),
         Text(
-            trf('Sections: {0}. Bending utilisation {1}.', [
-              c.sectionTally.entries.map((e) => '${e.value} x ${e.key}').join(', '),
+            trf('Sections: {0}. Bending utilisation {1}. {2} of {3} rows STALE.', [
+              c.sectionTally.entries.map((e) => '${e.value} × ${e.key}').join(', '),
               sym(c.maxBendingUtilisation.toStringAsFixed(3)),
+              '${c.passes.isEmpty ? 0 : c.passes.last.moved}',
+              '${c.sectionCount}',
             ]),
+            textAlign: TextAlign.start,
+            textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
             style: TextStyle(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: const ['NotoSansArabic'],
@@ -172,6 +179,8 @@ class _ColumnScreenState extends State<ColumnScreen> {
     final groups = design.groups;
     return [
       _convergenceLine(),
+      const SizedBox(height: 4),
+      _basisLine(),
       const SizedBox(height: 6),
       SectionLabel(trf('{0} GROUPS', ['${groups.length}']), trailing: tr('tap a row')),
       const SizedBox(height: 8),
@@ -181,6 +190,45 @@ class _ColumnScreenState extends State<ColumnScreen> {
           style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, height: 1.4, color: Sheet.p.muted)),
     ];
   }
+
+  /// FRESH or STALE on the row's own moment: whether the frame that produced it
+  /// was solved on the section this row ends up with.
+  Widget _freshChip(String code) {
+    final id = code.split('-').first;
+    final fresh = convergence.isFresh(id);
+    final tone = fresh ? Sheet.p.pass : Sheet.p.review;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        color: tone.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: tone.withValues(alpha: 0.45)),
+      ),
+      child: Text(fresh ? tr('FRESH') : tr('STALE'),
+          style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 8,
+              letterSpacing: 0.6,
+              fontWeight: FontWeight.w700,
+              color: tone)),
+    );
+  }
+
+  /// Rule: the frame's limits travel with its numbers. Wherever a frame moment is
+  /// read, the basis is beside it.
+  Widget _basisLine() => Text(
+        tr('Frame basis: a 2-D frame in the plane of each grid line, gross EI, fixed base, envelope over '
+            'pattern loading. Interior supports are the soft end of what a 3-D frame would give.'),
+        textAlign: TextAlign.start,
+        textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+        style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 9,
+            height: 1.4,
+            color: Sheet.p.mutedDeep),
+      );
 
   Widget _groupRow(int i, ColumnGroupResult g) {
     final selected = i == _selected;
@@ -223,6 +271,8 @@ class _ColumnScreenState extends State<ColumnScreen> {
                       fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 8.5, letterSpacing: 0.8, color: Sheet.p.mutedDeep)),
             ]),
           ),
+          _freshChip(g.code),
+          const SizedBox(width: 8),
           Text(u.toStringAsFixed(3),
               style: TextStyle(
                   fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 13, fontWeight: FontWeight.w700, color: tone)),

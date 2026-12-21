@@ -280,6 +280,16 @@ const Map<String, String> _ar = {
   'Concrete': 'الخرسانة',
   'Axial capacity  P cap': 'سعة المحوري P cap',
   'Bending utilisation  max of the two axes': 'استغلال الانحناء',
+  'Analysis and design settled in {0} passes; the moments come from the sections the design adopted, so they are FRESH.':
+      'التحليل والتصميم استقرا في \u2068{0}\u2069 دورة، والعزوم محسوبة على القطاعات التي اعتمدها التصميم، فهي حديثة.',
+  'NOT CONVERGED after {0} passes: the design moved {1} columns in the last pass, so its moments come from sections it no longer uses and the design is refused, not shown with a caveat.':
+      'لم يستقر بعد \u2068{0}\u2069 دورة: التصميم غيّر \u2068{1}\u2069 عموداً في الدورة الأخيرة، فعزومه محسوبة على قطاعات لم يعد يستخدمها، ولذلك يُرفض التصميم ولا يُعرض بملاحظة.',
+  'Sections: {0}. Bending utilisation {1}. {2} of {3} rows STALE.':
+      'القطاعات: \u2068{0}\u2069. واستغلال الانحناء \u2068{1}\u2069. و\u2068{2}\u2069 من \u2068{3}\u2069 صفوف قديمة.',
+  'FRESH': 'حديث',
+  'STALE': 'قديم',
+  'Frame basis: a 2-D frame in the plane of each grid line, gross EI, fixed base, envelope over pattern loading. Interior supports are the soft end of what a 3-D frame would give.':
+      'أساس الحل: إطار ثنائي الأبعاد في مستوى كل محور، بعزم قصور إجمالي، وقاعدة مثبتة، ومظروف على تحميل متبادل. والدعامات الداخلية هي الطرف الأكثر مرونة مما يعطيه إطار ثلاثي الأبعاد.',
   'Slenderness  lambda': 'النحافة lambda',
   'Joint moment  Mx': 'عزم الوصلة Mx',
   'Joint moment  My': 'عزم الوصلة My',
