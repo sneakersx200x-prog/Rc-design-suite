@@ -136,6 +136,10 @@ double maxOf4(double a, double b, double c, double d) {
 
 enum Verification {
   codeVerified('CODE-VERIFIED'),
+  /// A definition, not a check: effective depth is h - cover - bar/2 by
+  /// definition, so calling it verified or unverified would be noise. It
+  /// neither raises nor lowers a verdict.
+  definition('DEFINITION'),
   arithmeticOnly('ARITHMETIC ONLY'),
   review('REVIEW'),
   invalid('INVALID INPUT');
@@ -257,7 +261,7 @@ class SlabInputs {
         d.toStringAsFixed(1),
         'mm',
         'd = t - cover - db/2',
-        Verification.arithmeticOnly,
+        Verification.definition,
         'Slabs!I17',
       ),
       Computed(
@@ -265,7 +269,7 @@ class SlabInputs {
         d1.toStringAsFixed(1),
         'mm',
         'd1 = d - db',
-        Verification.arithmeticOnly,
+        Verification.definition,
         'Slabs!I18',
       ),
       Computed(

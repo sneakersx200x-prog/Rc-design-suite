@@ -235,6 +235,7 @@ const Map<String, String> _ar = {
   'X frame, grid {0} m': 'إطار X، خط {0} م',
   // Verdict chips: the words an engineer reads first, kept short.
   'REVIEW': 'مراجعة',
+  'DEFINITION': 'تعريف',
   'NUMERIC': 'رقمي',
   'The panel opened out: the top face with its strips above, the bottom mesh below, {0} mm apart. The gap is drawn wider than it is so it can be seen; {0} mm is the real distance. Panel {1} x {2} m, {0} mm thick.':
       'البلاطة مفتوحة: الوجه العلوي بشرائحه فوق، وشبكة الحديد السفلي تحت، والمسافة بينهما \u2068{0}\u2069 مم. والفاصل مرسوم أوسع من حقيقته حتى يُرى، و\u2068{0}\u2069 مم هي المسافة الحقيقية. البلاطة \u2068{1}\u2069 × \u2068{2}\u2069 م، وسمكها \u2068{0}\u2069 مم.',

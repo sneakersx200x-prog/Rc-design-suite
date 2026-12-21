@@ -66,6 +66,8 @@ class _SlabScreenState extends State<SlabScreen> {
     switch (v) {
       case Verification.codeVerified:
         return MColors.blue500;
+      case Verification.definition:
+        return MColors.muted;
       case Verification.arithmeticOnly:
         return const Color(0xFF8CA0B8);
       case Verification.review:
