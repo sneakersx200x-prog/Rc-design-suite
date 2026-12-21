@@ -36,6 +36,13 @@ void main() {
       tester.view.physicalSize = const Size(1080, 3000);
       tester.view.devicePixelRatio = 3.0;
       addTearDown(tester.view.reset);
+      // The brand mark is an asset: without precaching it, the first golden in
+      // the loop captures the header before the image has decoded, and the mark
+      // is missing for a reason that has nothing to do with the theme.
+      await tester.runAsync(() async {
+        await precacheImage(
+            const AssetImage('assets/brand/mark_small.png'), tester.element(find.byType(Container).first));
+      });
       await tester.pumpWidget(MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: buildAstructTheme(light ? Brightness.light : Brightness.dark),

@@ -214,7 +214,13 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(children: [
       Row(children: [
-        Image.asset('assets/brand/mark_small.png', width: 22, height: 22),
+        // The mark is a white-on-transparent PNG, so on a light page it was
+        // invisible. Tinted with the palette's ink it is the same mark in both
+        // themes: white on navy, dark on paper, and never a blank gap.
+        ColorFiltered(
+          colorFilter: ColorFilter.mode(Sheet.p.ink, BlendMode.srcIn),
+          child: Image.asset('assets/brand/mark_small.png', width: 22, height: 22),
+        ),
         const SizedBox(width: 9),
         Text('ASTRUCT',
             style: TextStyle(
