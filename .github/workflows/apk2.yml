@@ -33,13 +33,34 @@ jobs:
           BUILD=$(python3 -c "import json;print(json.load(open('tools/gate/source.json'))['build'])")
           SHA=$(python3 -c "import json;print(json.load(open('tools/gate/source.json'))['sha256'])")
           API=$(python3 -c "import json;print(json.load(open('tools/gate/source.json'))['asset_api'])")
-          curl -sSL -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" \
-               -H "Accept: application/octet-stream" -o "/tmp/$BUILD.xlsx" "$API"
+          CODE=$(curl -sSL -o "/tmp/$BUILD.xlsx" -w '%{http_code}' \
+               -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" \
+               -H "Accept: application/octet-stream" "$API" || true)
+          if [ "$CODE" != "200" ]; then
+            # The workbook is no longer published, so the gate cannot run. This
+            # is not a pass and it must never read like one: the build goes on,
+            # but the run says in the log and on the summary page that nothing
+            # checked the app against his workbook.
+            echo "::warning title=Gate skipped::The reference workbook is not published any more (HTTP $CODE), so the evaluator gate did not run for this build. The app is still analysed, tested and built, but not checked against his workbook."
+            {
+              echo "### Evaluator gate: NOT RUN"
+              echo ""
+              echo "The reference workbook is not reachable (HTTP $CODE), so the gate was skipped. This build is analysed, tested and built, but nothing in it was checked against his workbook."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          # A workbook that arrives but does not match the stamp is a hard
+          # failure: a wrong workbook would make the gate check the wrong thing.
           echo "$SHA  /tmp/$BUILD.xlsx" | sha256sum -c -
           python3 tools/build_expected.py "/tmp/$BUILD.xlsx"
           python3 tools/gate.py --graph "tools/graph/$BUILD.graph.json.gz" \
                                 --expected "tools/graph/$BUILD.expected.json.gz"
           rm -f "/tmp/$BUILD.xlsx"
+          {
+            echo "### Evaluator gate: passed"
+            echo ""
+            echo "The workbook matched its sha256 and every expected value checked out."
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/setup-java@v4
         with:

@@ -82,7 +82,24 @@ workflows:
         script: flutter analyze
 
       - name: Test
-        script: flutter test --exclude-tags golden
+        # Two things make this deterministic on a machine that is not ours.
+        # Goldens are excluded by tag: they compare rendered pixels, and pixels
+        # depend on the host's font rasteriser, so they are made and checked on
+        # our machine, never as a gate here. set_pdf_test.dart is taken out of
+        # this run and given its own step: in a single process it once never
+        # finished loading, and one file that waits forever must not hold the
+        # whole step. Each test also gets a timeout, so a hung test fails with
+        # its own name in the log instead of waiting for the build to expire.
+        script: |
+          set -e
+          FILES=$(ls test/*.dart | grep -v 'set_pdf_test.dart' | tr '\n' ' ')
+          perl -e 'alarm shift; exec @ARGV' 1500 \
+            flutter test $FILES --exclude-tags golden --timeout 120s
+
+      - name: Test the PDF set on its own
+        script: |
+          perl -e 'alarm shift; exec @ARGV' 420 \
+            flutter test test/set_pdf_test.dart --timeout 120s
 
       - name: Build release APK
         script: |
