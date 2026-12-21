@@ -34,10 +34,10 @@ class SlabPanel3D extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: Sheet.p.hairline),
       ),
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(6),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         SizedBox(
-          height: 230,
+          height: 300,
           width: double.infinity,
           child: _Turnable(
             builder: (turn) => Panel3DPainter(
@@ -149,8 +149,8 @@ class Panel3DPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     // Drawn thickness of one plate and the drawn gap between the plates, both
     // exaggerated. The real distance is the label, not this.
-    const plate = 0.10;
-    const gap = 0.34;
+    const plate = 0.07;
+    const gap = 1.15;
 
     final cosA = math.cos(turn), sinA = math.sin(turn);
     const tilt = 0.52; // sin of the elevation
@@ -176,7 +176,7 @@ class Panel3DPainter extends CustomPainter {
       if (c.dy > maxY) maxY = c.dy;
     }
     // Room on the left for the leader and its number.
-    const pad = 18.0, padLeft = 62.0;
+    const pad = 12.0, padLeft = 34.0;
     final s = math.min((size.width - pad - padLeft) / (maxX - minX),
         (size.height - 2 * pad) / (maxY - minY));
     final ox = padLeft + (size.width - pad - padLeft - (maxX - minX) * s) / 2 - minX * s;
@@ -244,17 +244,31 @@ class Panel3DPainter extends CustomPainter {
     canvas.restore();
     canvas.drawPath(plateAt(0), edge);
 
-    // The leader: the real distance, between the two plates, on the near left
-    // edge, where nothing covers it.
+    // The leader: the real distance, between the two plates, standing clear of
+    // both so nothing covers it. The line is vertical because the plates are
+    // separated along the picture's vertical; the ticks run from the line to the
+    // plates' own left corners, so each end touches the face it measures to.
+    Offset leftCorner(Path path) {
+      var best = Offset(double.infinity, 0);
+      for (final metric in path.computeMetrics()) {
+        for (var t = 0.0; t <= 1.0; t += 0.02) {
+          final o = metric.getTangentForOffset(metric.length * t)!.position;
+          if (o.dx < best.dx) best = o;
+        }
+      }
+      return best;
+    }
+
+    final lowerCorner = leftCorner(plateAt(0));
+    final upperCorner = leftCorner(plateAt(gap));
+    final lx = math.min(lowerCorner.dx, upperCorner.dx) - 18;
     final lead = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.9
       ..color = soft;
-    final la = p(0, shortSpan * 0.5, 0);
-    final lb = p(0, shortSpan * 0.5, gap);
-    canvas.drawLine(la, lb, lead);
-    canvas.drawLine(la, la + const Offset(-6, 0), lead);
-    canvas.drawLine(lb, lb + const Offset(-6, 0), lead);
+    canvas.drawLine(Offset(lx, upperCorner.dy), Offset(lx, lowerCorner.dy), lead);
+    canvas.drawLine(Offset(lx, upperCorner.dy), upperCorner + const Offset(-1, 0), lead);
+    canvas.drawLine(Offset(lx, lowerCorner.dy), lowerCorner + const Offset(-1, 0), lead);
     final tp = TextPainter(
       text: TextSpan(
           text: label,
@@ -265,7 +279,10 @@ class Panel3DPainter extends CustomPainter {
               color: soft)),
       textDirection: TextDirection.ltr,
     )..layout();
-    tp.paint(canvas, Offset(la.dx - 10 - tp.width, (la.dy + lb.dy) / 2 - tp.height / 2));
+    tp.paint(
+        canvas,
+        Offset(lx - 6 - tp.width,
+            (upperCorner.dy + lowerCorner.dy) / 2 - tp.height / 2));
 
     // The upper plate: the top face and its strips, at the depth the top bar is
     // long, on all four edges: B2 at the two long ones and B4 at the two short.
