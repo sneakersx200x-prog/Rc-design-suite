@@ -30,8 +30,15 @@ import 'package:astruct/design/splash_vector.dart';
 import 'package:astruct/main.dart';
 
 Future<void> _loadFonts() async {
-  const latin = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf';
-  const arabic = '/usr/share/fonts/truetype/noto/NotoNaskhArabic-Regular.ttf';
+  // The faces live in the repo so a golden renders the same on any machine,
+  // including a CI runner with no system fonts installed. The system paths stay
+  // as a fallback for a checkout that predates the bundled copies.
+  String pick(String bundled, String system) =>
+      File(bundled).existsSync() ? bundled : system;
+  final latin = pick('test/fixtures/fonts/DejaVuSans.ttf',
+      '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf');
+  final arabic = pick('test/fixtures/fonts/NotoNaskhArabic-Regular.ttf',
+      '/usr/share/fonts/truetype/noto/NotoNaskhArabic-Regular.ttf');
   final loader = FontLoader('Roboto');
   for (final path in [latin, arabic]) {
     final file = File(path);
@@ -51,7 +58,8 @@ Future<void> _loadFonts() async {
   }
 
   // Icon font, so the back arrow renders instead of a box.
-  const icons = '/tmp/tc/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf';
+  final icons = pick('test/fixtures/fonts/MaterialIcons-Regular.otf',
+      '/tmp/tc/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
   final iconFile = File(icons);
   if (iconFile.existsSync()) {
     final iconLoader = FontLoader('MaterialIcons');
