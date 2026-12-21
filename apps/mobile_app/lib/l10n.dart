@@ -265,6 +265,7 @@ const Map<String, String> _ar = {
   'GOVERNING CHECK': 'الحاكم',
   'HIS SHEET, BUILD374, FROZEN': 'شيت المهندس، build374، نسخة مجمّدة',
   'not current': 'غير الحالي',
+  'Could not save the project: {0}': 'تعذّر حفظ المشروع: {0}',
   'His current file, build399': 'ملفه الحالي build399',
   'Cover, our own check: {0} mm against {1} mm required for {2} h ({4}). {3}':
       'الغطاء، فحصنا نحن: \u2068{0}\u2069 مم مقابل \u2068{1}\u2069 مم مطلوبة لـ \u2068{2}\u2069 ساعة ({4}). {3}',

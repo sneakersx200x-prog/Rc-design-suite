@@ -1,43 +1,97 @@
+// His words: "مش عارف أضيف مشروع" - he cannot add a project. This walks the
+// screen the way a phone does and asserts what reached the disk, not what the
+// screen looked like. The tap is on the button widget, not on a piece of text.
+
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:astruct/app_state.dart';
 import 'package:astruct/new_project_screen.dart';
-
-// A fresh install with no workbook has to reach a project, and the project has
-// to be his geometry as a starting point he can change, not an empty form and
-// not a claim about his building.
+import 'package:astruct/project_store.dart';
 
 void main() {
-  testWidgets('the new project form opens on his own geometry, labelled as a start',
-      (tester) async {
-    tester.view.physicalSize = const Size(900, 2400);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(const MaterialApp(home: NewProjectScreen()));
-    await tester.pumpAndSettle();
+  TestWidgetsFlutterBinding.ensureInitialized();
 
-    expect(find.text('New project'), findsOneWidget);
-    // Every field is there and prefilled.
-    expect(find.text('Bays along X, metres'), findsOneWidget);
-    expect(find.text('Bays along Y, metres'), findsOneWidget);
-    expect(find.text('Floors'), findsOneWidget);
-    expect(find.text('Storey height, metres'), findsOneWidget);
-    expect(find.text('Design load, kN/m²'), findsOneWidget);
-    expect(find.text('5, 5, 5'), findsOneWidget);
-    expect(find.text('6, 6'), findsOneWidget);
-    // And it says what those numbers are.
-    expect(find.textContaining('starting point, not a claim'), findsOneWidget);
-    expect(find.textContaining('no workbook is read'), findsOneWidget);
+  late Directory docs;
+  late ProjectStore store;
+
+  setUp(() async {
+    docs = await Directory.systemTemp.createTemp('astruct-new-project');
+    store = ProjectStore(docsRoot: docs);
+    AppState.instance.store = store;
   });
 
-  testWidgets('an empty name is refused rather than saved', (tester) async {
-    tester.view.physicalSize = const Size(900, 2400);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(const MaterialApp(home: NewProjectScreen()));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).first, '');
-    await tester.tap(find.text('Create the project'));
-    await tester.pumpAndSettle();
+  tearDown(() async {
+    store.dispose();
+    if (await docs.exists()) await docs.delete(recursive: true);
+  });
+
+  testWidgets('the Create button writes a project to the disk', (tester) async {
+    await tester.pumpWidget(MaterialApp(home: NewProjectScreen(store: store)));
+    await tester.pump();
+
+    final button = find.byType(FilledButton);
+    expect(button, findsOneWidget, reason: 'one create control on the form');
+    expect(tester.widget<FilledButton>(button).onPressed, isNotNull,
+        reason: 'the button must be live before anything is tapped');
+
+    await tester.ensureVisible(button);
+    await tester.pump();
+    // The tap starts real file I/O, which does not run on the test's fake
+    // clock, so the tap itself is made inside runAsync.
+    await tester.runAsync(() async {
+      await tester.tap(button);
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    });
+    await tester.pump();
+
+    // The write is real I/O and does not run on the test's fake clock.
+    final saved = (await tester.runAsync(() => store.list()))!;
+    expect(saved, isNotEmpty, reason: 'the project must reach the disk');
+    expect(saved.single.name, isNotEmpty);
+    final raw = (await tester.runAsync(
+        () => File('${docs.path}/astruct-projects/${saved.single.fileName}').readAsString()))!;
+    expect(raw.contains('xSpans'), isTrue, reason: 'the geometry must be in the file');
+  });
+
+  testWidgets('an empty name is refused, and the button comes back', (tester) async {
+    await tester.pumpWidget(MaterialApp(home: NewProjectScreen(store: store)));
+    await tester.pump();
+
+    await tester.enterText(find.byType(TextField).first, '   ');
+    await tester.ensureVisible(find.byType(FilledButton));
+    await tester.pump();
+    await tester.tap(find.byType(FilledButton));
+    await tester.pump();
+
     expect(find.textContaining('needs a name'), findsOneWidget);
+    expect(tester.widget<FilledButton>(find.byType(FilledButton)).onPressed, isNotNull,
+        reason: 'a refused create must leave the button usable');
+    final saved = (await tester.runAsync(() => store.list()))!;
+    expect(saved, isEmpty);
+  });
+
+  testWidgets('a write that fails says so and gives the button back', (tester) async {
+    // A documents folder that cannot be created: the path is a file.
+    final blocked = File('${Directory.systemTemp.path}/astruct-blocked-${DateTime.now().microsecondsSinceEpoch}')
+      ..writeAsStringSync('not a folder');
+    addTearDown(() => blocked.deleteSync());
+    final broken = ProjectStore(docsRoot: Directory(blocked.path));
+
+    await tester.pumpWidget(MaterialApp(home: NewProjectScreen(store: broken)));
+    await tester.pump();
+    await tester.ensureVisible(find.byType(FilledButton));
+    await tester.pump();
+    await tester.runAsync(() async {
+      await tester.tap(find.byType(FilledButton));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    });
+    await tester.pump();
+
+    expect(find.textContaining('Could not save the project'), findsOneWidget,
+        reason: 'a failed save must not leave the screen on Saving... with no message');
+    expect(tester.widget<FilledButton>(find.byType(FilledButton)).onPressed, isNotNull);
+    broken.dispose();
   });
 }

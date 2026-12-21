@@ -71,23 +71,36 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
       _error = null;
     });
     final store = widget.store;
-    final p = store == null
-        ? await AppState.instance.createProject(
-            name: name,
-            xSpans: xs,
-            ySpans: ys,
-            floors: floors.round(),
-            storeyHeightM: storey,
-            designLoadKnm2: load ?? 12.853,
-          )
-        : await store.createWithGeometry(
-            name: name,
-            xSpans: xs,
-            ySpans: ys,
-            floors: floors.round(),
-            storeyHeightM: storey,
-            designLoadKnm2: load ?? 12.853,
-          );
+    final Project p;
+    try {
+      p = store == null
+          ? await AppState.instance.createProject(
+              name: name,
+              xSpans: xs,
+              ySpans: ys,
+              floors: floors.round(),
+              storeyHeightM: storey,
+              designLoadKnm2: load ?? 12.853,
+            )
+          : await store.createWithGeometry(
+              name: name,
+              xSpans: xs,
+              ySpans: ys,
+              floors: floors.round(),
+              storeyHeightM: storey,
+              designLoadKnm2: load ?? 12.853,
+            );
+    } catch (e) {
+      // A write that fails must say so and give the button back. Without this
+      // the screen sat on 'Saving...' with no message and no way forward, which
+      // is what "I cannot add a project" looks like from the outside.
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _error = trf('Could not save the project: {0}', ['$e']);
+      });
+      return;
+    }
     if (store != null) AppState.instance.project = p;
     if (!mounted) return;
     Navigator.of(context).pop<Project>(p);
