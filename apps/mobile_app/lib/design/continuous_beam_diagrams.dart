@@ -227,23 +227,27 @@ class BeamDiagramCard extends StatelessWidget {
     final w = result.spans.first.wKnm;
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF0E1A28),
+        // The diagram card is a card like any other: the palette's surface and
+        // its hairline, so it is white on paper and raised on navy.
+        color: Sheet.p.card,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: Sheet.p.hairline),
       ),
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Text(name, style: const TextStyle(color: Color(0xFFE8EFF8), fontSize: 15, fontWeight: FontWeight.w700)),
+          Text(name,
+              style: TextStyle(
+                  color: Sheet.p.ink, fontSize: 15, fontWeight: FontWeight.w700)),
           const SizedBox(width: 8),
-          Text('$spans m', style: const TextStyle(color: Color(0xFF7E93AA), fontSize: 11)),
+          Text('$spans m', style: TextStyle(color: Sheet.p.muted, fontSize: 11)),
           const Spacer(),
           Text('${widthMm.toStringAsFixed(0)} x ${depthMm.toStringAsFixed(0)}',
-              style: const TextStyle(color: Color(0xFF7E93AA), fontSize: 11)),
+              style: TextStyle(color: Sheet.p.muted, fontSize: 11)),
         ]),
         const SizedBox(height: 2),
         Text('${w.toStringAsFixed(1)} kN/m over every span, from the model',
-            style: const TextStyle(color: Color(0xFF7E93AA), fontSize: 11)),
+            style: TextStyle(color: Sheet.p.muted, fontSize: 11)),
         const SizedBox(height: 6),
         SizedBox(height: 300, child: ContinuousBeamDiagrams(result: result)),
         const SizedBox(height: 8),
@@ -277,12 +281,12 @@ class BeamDiagramCard extends StatelessWidget {
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           SizedBox(
             width: 104,
-            child: Text(k, style: const TextStyle(color: Color(0xFF7E93AA), fontSize: 11)),
+            child: Text(k, style: TextStyle(color: Sheet.p.muted, fontSize: 11)),
           ),
           Expanded(
             child: Text(v,
                 textAlign: TextAlign.right,
-                style: const TextStyle(color: Color(0xFFE8EFF8), fontSize: 11)),
+                style: TextStyle(color: Sheet.p.ink, fontSize: 11)),
           ),
         ]),
       );
