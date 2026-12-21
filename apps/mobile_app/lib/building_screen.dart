@@ -159,7 +159,16 @@ class _BuildingModelViewState extends State<BuildingModelView> {
     );
   }
 
-  /// The verdict each column carries, in the model, where it stands.
+  /// The columns that failed, in the model, where they stand.
+  ///
+  /// Only a column that does not pass gets a dot. The column design sizes every
+  /// column to carry its own load, so in a converged design the utilisation of
+  /// every column lands just under 1.0: in the demo model all twelve sit between
+  /// 0.97 and 0.98. A "nearly full" band therefore lit every column, which is
+  /// the same as marking nothing, and it put a dot on the far corner outside the
+  /// silhouette that read as debris on the page. So the dot means one thing: the
+  /// column failed. A building where nothing fails shows nothing to look at, and
+  /// the footer says so in words.
   List<B3Marker> _markers(ColumnsDesign design, Palette p) {
     final out = <B3Marker>[];
     for (final node in _model.columns) {
@@ -168,14 +177,14 @@ class _BuildingModelViewState extends State<BuildingModelView> {
       final worst = rows
           .map((g) => g.axialUtil > g.bendingUtil ? g.axialUtil : g.bendingUtil)
           .reduce((a, b) => a > b ? a : b);
-      final failed = worst > 1.0;
+      if (worst <= 1.0) continue;
       out.add(B3Marker(
         node.xM,
         node.yM,
         _model.heightM,
         node.id,
-        failed ? p.error : (worst > 0.95 ? p.warning : p.success),
-        failed: failed,
+        p.error,
+        failed: true,
       ));
     }
     return out;
