@@ -42,6 +42,15 @@ class SlabPdfReport {
   static const _rule = PdfColor.fromInt(0xFFB9C0C7);
   static const _band = PdfColor.fromInt(0xFFF2F4F6);
 
+  /// Height the pinned footer occupies, kept clear at the end of the flow.
+  static const _footerReserve = 46.0;
+
+  /// The page's bottom margin, in points from the page edge.
+  static const bottomMargin = 26.0;
+
+  /// Where the pinned footer's bottom edge sits, in points from the page bottom.
+  static const footerBottomY = bottomMargin;
+
   Future<List<int>> build() async {
     final f = ReportFonts.load();
     final doc = pw.Document(
@@ -54,7 +63,10 @@ class SlabPdfReport {
     doc.addPage(pw.Page(
       pageFormat: PdfPageFormat.a4,
       margin: const pw.EdgeInsets.fromLTRB(38, 32, 38, 26),
-      build: (ctx) => pw.Column(
+      build: (ctx) => pw.Stack(
+        children: [
+          pw.Positioned.fill(
+            child: pw.Column(
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
           _titleBlock(f),
@@ -91,27 +103,47 @@ class SlabPdfReport {
             _row(f, 'Hogging, long', design.asNegLong.toStringAsFixed(0), '', '', ''),
             _row(f, 'Minimum', design.asMin.toStringAsFixed(0), '', "the sheet's minimum-steel MAX", ''),
           ]),
-          pw.SizedBox(height: 10),
+          pw.SizedBox(height: 8),
+          _verdict(f),
+          pw.SizedBox(height: 8),
           _heading(f, 'PLAN OF THE PANEL'),
-          pw.SizedBox(height: 4),
-          pw.SizedBox(
-            height: 190,
-            child: pw.CustomPaint(
-              size: const PdfPoint(519, 190),
-              painter: (canvas, size) => _plan(canvas, size, doc),
+          pw.SizedBox(height: 2),
+          // The drawing takes whatever height is left in the page box, so it is
+          // never shrunk to fit a fixed band and never pushes anything off.
+          pw.Expanded(
+            child: pw.LayoutBuilder(
+              builder: (ctx, box) {
+                final left = (box?.maxHeight ?? 0) - 22;
+                // If the tables ever grow until nothing is left for the
+                // drawing, the page fails loudly instead of pushing words off
+                // the sheet the way the footer once was pushed.
+                if (left < 120) {
+                  throw StateError('page content does not fit: ${left.toStringAsFixed(0)} pt left for the plan');
+                }
+                return pw.CustomPaint(
+                size: PdfPoint(519, left),
+                painter: (canvas, size) => _plan(canvas, size, doc),
+              );
+              },
             ),
           ),
-          pw.SizedBox(height: 4),
           pw.Text(
             'Both bar directions at the bar diameter above, drawn schematically; this design '
             'does not state a spacing, so none is printed. Hatched sides are the two continuous '
             '(supported) edges; the other two are free.',
             style: f.t(6.8, color: _muted),
           ),
-          pw.Spacer(),
-          _verdict(f),
-          pw.SizedBox(height: 8),
-          _foot(f),
+          // Room kept for the pinned footer so the flow never runs under it.
+          pw.SizedBox(height: _footerReserve),
+        ],
+      ),
+          ),
+          pw.Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: _foot(f),
+          ),
         ],
       ),
     ));
