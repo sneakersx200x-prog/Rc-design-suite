@@ -220,6 +220,35 @@ class Panel3DPainter extends CustomPainter {
       }
     }
 
+    // The concrete itself: a mottled surface, not a flat fill. The dots are
+    // seeded from the panel's own dimensions, so the same slab always draws the
+    // same surface and a render can be compared with the last one; nothing here
+    // is random from run to run.
+    final seed = (longSpan * 1000 + shortSpan * 100 + thicknessMm).round();
+    void concrete(Path face, Color base) {
+      canvas.save();
+      canvas.clipPath(face);
+      final b = face.getBounds();
+      final rnd = math.Random(seed);
+      final dark = Paint()..color = ink.withValues(alpha: 0.085);
+      final light = Paint()..color = ground.withValues(alpha: 0.16);
+      for (var i = 0; i < 1500; i++) {
+        final o = Offset(b.left + rnd.nextDouble() * b.width, b.top + rnd.nextDouble() * b.height);
+        final r = 0.5 + rnd.nextDouble() * 1.3;
+        canvas.drawCircle(o, r, rnd.nextDouble() < 0.6 ? dark : light);
+      }
+      // A few faint trowel marks, along the pour direction.
+      final trowel = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.5
+        ..color = ink.withValues(alpha: 0.05);
+      for (var i = 0; i < 20; i++) {
+        final y = b.top + rnd.nextDouble() * b.height;
+        canvas.drawLine(Offset(b.left - 4, y), Offset(b.right + 4, y + rnd.nextDouble() * 3), trowel);
+      }
+      canvas.restore();
+    }
+
     final barPaint = Paint()
       ..color = bar.withValues(alpha: 0.60)
       ..strokeWidth = 0.6;
@@ -233,6 +262,7 @@ class Panel3DPainter extends CustomPainter {
     final lowerTop = Color.lerp(ground, soft, 0.40)!;
     sides(0, -plate, Color.lerp(ground, soft, 0.55)!);
     canvas.drawPath(plateAt(0), face..color = lowerTop);
+    concrete(plateAt(0), lowerTop);
     canvas.save();
     canvas.clipPath(plateAt(0));
     for (var y = stepOf(bottomShort.spacingMm) / 2; y < shortSpan; y += stepOf(bottomShort.spacingMm)) {
@@ -290,6 +320,7 @@ class Panel3DPainter extends CustomPainter {
     // A tone off the page's own ground: at the ground's own value the face is
     // paper, and paper in the middle of a slab reads as a hole.
     canvas.drawPath(plateAt(gap + plate), face..color = Color.lerp(ground, soft, 0.26)!);
+    concrete(plateAt(gap + plate), Color.lerp(ground, soft, 0.26)!);
     final dShort = math.min(topShortMm / 1000, shortSpan);
     final dLong = math.min(topLongMm / 1000, longSpan);
     canvas.save();
