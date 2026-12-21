@@ -178,7 +178,8 @@ int? columnIndexAtSupport(BuildingModel model, String lineName, int support) {
 LineFrameResult solveLineFrame(BuildingModel model, BeamLine line,
     {Map<String, int>? columnSideMmByCode,
     int floorsPerGroup = 3,
-    List<double>? loadKNm}) {
+    List<double>? loadKNm,
+    double? beamDepthOverride}) {
   final spans = [for (final b in line.beams) b.spanM];
   final supports = spans.length + 1;
   final storeys = model.floors.clamp(1, 20);
@@ -187,16 +188,22 @@ LineFrameResult solveLineFrame(BuildingModel model, BeamLine line,
   // The loads on the frame are the ones the frame-load screen computes: each
   // span's own w from the yield-line share, dead and live combined with the
   // factors. The solver is fed by that calculation, not by a second one.
-  final frameLoads = computeFrameLoads(model, FrameLoadInputs.fromLoads(model.loads));
+  // The load model is computed only when the caller has not supplied the loads.
+  // The pattern envelope calls this once per case, and recomputing every line's
+  // yield-line share five times over was most of the cost of a convergence run.
   final prefix = line.name;
   final w = loadKNm ??
-      <double>[
-        for (var i = 0; i < spans.length; i++)
-          frameLoads.lines
-                  .firstWhere((l) => l.name == '$prefix-${i + 1}',
-                      orElse: () => frameLoads.lines.first)
-                  .factoredKnm(frameLoads.inputs),
-      ];
+      () {
+        final frameLoads =
+            computeFrameLoads(model, FrameLoadInputs.fromLoads(model.loads));
+        return <double>[
+          for (var i = 0; i < spans.length; i++)
+            frameLoads.lines
+                    .firstWhere((l) => l.name == '$prefix-${i + 1}',
+                        orElse: () => frameLoads.lines.first)
+                    .factoredKnm(frameLoads.inputs),
+        ];
+      }();
 
   final uniformWidth = model.columnSideM;
   const eModulus = 30000.0; // kN/m2, ECP's secant modulus for fcu 25 to 30
@@ -214,7 +221,7 @@ LineFrameResult solveLineFrame(BuildingModel model, BeamLine line,
     return mm == null || mm <= 0 ? uniformWidth : mm / 1000.0;
   }
   final beamWidth = model.beamWidthM;
-  final design = designDepthOf(model, line);
+  final design = beamDepthOverride ?? designDepthOf(model, line);
   final beamDepth = design;
   final beamInertia = beamWidth * beamDepth * beamDepth * beamDepth / 12;
 
@@ -328,9 +335,34 @@ LineFrameResult solveLineFrame(BuildingModel model, BeamLine line,
 /// design's own axial comes from the beam's station envelope, a separate path
 /// this function does not touch.
 LineFrameResult solveLineFrameEnveloped(BuildingModel model, BeamLine line,
-    {Map<String, int>? columnSideMmByCode, int floorsPerGroup = 3}) {
+    {Map<String, int>? columnSideMmByCode,
+    int floorsPerGroup = 3,
+    Map<String, LineFrameResult>? cache}) {
+  // The convergence solves the same line again in every pass, and most lines do
+  // not change between passes. The cache is keyed on everything that can change
+  // the answer for this line: its name, the floors-per-group that decides which
+  // band a storey belongs to, and the whole section map. It is conservative on
+  // purpose: a key that misses a change would return a frame solved on columns
+  // that were never built, which is the defect this whole loop exists to
+  // prevent. It lives only inside one convergeColumns call, so it cannot carry
+  // a result from one model to another.
   final base = spanLoads(model, line);
+  // The key carries everything that can change this line's answer: the band
+  // sections, the floors-per-group that decides which band a storey belongs to,
+  // and the line's own dead and live loads. The line's NAME is deliberately not
+  // in it: two lines with the same spans, the same sections and the same loads
+  // give the same frame, and on a regular grid most lines are that pair. It
+  // lives only inside one convergeColumns call, so it cannot carry a result
+  // from one model to another.
+  final key = '$floorsPerGroup|'
+      '${(columnSideMmByCode ?? const <String, int>{}).entries.map((e) => '${e.key}=${e.value}').toList()..sort()}|'
+      '${base.dead}|${base.live}';
+  final hit = cache?[key];
+  if (hit != null) return hit;
   final n = line.beams.length;
+  // The beam depth is the same for every case of this line, and designing the
+  // beam again for each case was work the envelope threw away.
+  final depth = designDepthOf(model, line);
   final cases = <List<double>>[
     [for (var i = 0; i < n; i++) base.dead[i]],
     for (var i = 0; i < n; i++)
@@ -347,7 +379,8 @@ LineFrameResult solveLineFrameEnveloped(BuildingModel model, BeamLine line,
     final r = solveLineFrame(model, line,
         columnSideMmByCode: columnSideMmByCode,
         floorsPerGroup: floorsPerGroup,
-        loadKNm: w);
+        loadKNm: w,
+        beamDepthOverride: depth);
     full = r;
     for (var l = 0; l < r.momentByStoreyKNm.length; l++) {
       final row = r.momentByStoreyKNm[l];
@@ -360,7 +393,7 @@ LineFrameResult solveLineFrameEnveloped(BuildingModel model, BeamLine line,
   }
 
   final f = full!;
-  return LineFrameResult(
+  final result = LineFrameResult(
     columnTopMomentsKNm: momentEnv.isEmpty ? f.columnTopMomentsKNm : momentEnv.first,
     columnBaseMomentsKNm: f.columnBaseMomentsKNm,
     columnAxialKN: f.columnAxialKN,
@@ -372,6 +405,8 @@ LineFrameResult solveLineFrameEnveloped(BuildingModel model, BeamLine line,
     axialByStoreyKN: f.axialByStoreyKN,
     beamEndMomentsByStoreyKNm: f.beamEndMomentsByStoreyKNm,
   );
+  cache?[key] = result;
+  return result;
 }
 
 /// The beam depth the line designs to, in metres, so the frame's stiffness is

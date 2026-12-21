@@ -14,6 +14,7 @@ import 'dart:math' as math;
 
 import 'building_model.dart';
 import 'column_engine.dart';
+import 'line_frame.dart';
 
 /// One analyse-design pass: the sections the frame was solved on, and the
 /// sections the design then chose.
@@ -130,12 +131,13 @@ ColumnConvergence convergeColumns(
       for (var g = 1; g <= config.groupCount; g++)
         '${c.id}-G$g': (model.columnSideM * 1000).round(),
   };
+  final frameCache = <String, LineFrameResult>{};
   final passes = <ColumnPass>[];
   ColumnsDesign? design;
   var converged = false;
 
   for (var p = 1; p <= maxPasses; p++) {
-    design = modelColumnDesign(model, config, overrides, used);
+    design = modelColumnDesign(model, config, overrides, used, frameCache);
     final adopted = <String, int>{};
     for (var k = 0; k < columns.length; k++) {
       final rows = k < design.byLocation.length ? design.byLocation[k] : const [];

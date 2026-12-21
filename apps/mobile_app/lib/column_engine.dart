@@ -783,7 +783,8 @@ ColumnsDesign workbookDesign([ColumnsConfig config = const ColumnsConfig()]) =>
 ColumnsDesign modelColumnDesign(BuildingModel model,
     [ColumnsConfig config = const ColumnsConfig(),
     Map<String, double> overrides = const {},
-    Map<String, int>? columnSideMmByCode]) {
+    Map<String, int>? columnSideMmByCode,
+    Map<String, LineFrameResult>? frameCache]) {
   // The joint moment now comes from the plane frame: one beam line with the
   // columns under it, solved for its own load. What the column receives at a
   // joint is the moment the frame shares with it, not the full hogging of the
@@ -791,7 +792,9 @@ ColumnsDesign modelColumnDesign(BuildingModel model,
   final frames = <String, LineFrameResult>{
     for (final l in model.beamLines)
       l.name: solveLineFrameEnveloped(model, l,
-          columnSideMmByCode: columnSideMmByCode, floorsPerGroup: config.floorsPerGroup),
+          columnSideMmByCode: columnSideMmByCode,
+          floorsPerGroup: config.floorsPerGroup,
+          cache: frameCache),
   };
 
   final locations = <ColumnLocation>[];
