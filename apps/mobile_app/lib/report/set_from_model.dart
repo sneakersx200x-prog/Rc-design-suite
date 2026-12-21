@@ -1,0 +1,119 @@
+import '../beam_loads.dart';
+import '../building_model.dart';
+import '../column_convergence.dart';
+import '../slab_engine.dart';
+import '../slab_two_way.dart';
+import 'beam_pdf.dart';
+import 'column_pdf.dart';
+import 'set_pdf.dart';
+import 'slab_pdf.dart';
+
+/// The floor set for the project in the app: one document carrying a sheet for
+/// every panel, every column group and every beam line the model holds.
+///
+/// The numbers are the same engine calls the screens make, so a sheet in the
+/// set prints what the screen shows for that member and not a second opinion.
+SetPdfReport setForModel(
+  BuildingModel model, {
+  required String projectName,
+  required String revision,
+  required DateTime date,
+  required bool isDemo,
+}) {
+  final panels = <({String id, TwoWayDesign design})>[];
+  for (final p in model.panels) {
+    final d = twoWayDesignFor(model, p);
+    if (d != null) panels.add((id: p.id, design: d));
+  }
+
+  final columns = convergeColumns(model);
+  final lines = model.beamLines;
+  final beams = [
+    for (final line in lines)
+      (name: line.name, design: designBeamLineWithLoads(model, line, columnWidthM: model.columnSideM)),
+  ];
+
+  return SetPdfReport(
+    projectName: projectName,
+    revision: revision,
+    date: date,
+    isDemo: isDemo,
+    members: [
+      ReportMember(
+        title: 'Slab panels',
+        count: panels.length,
+        page: (f, doc, first, total) => [
+          for (var i = 0; i < panels.length; i++)
+            SlabPdfReport(
+              projectName: projectName,
+              revision: revision,
+              date: date,
+              member: 'Two-way solid slab ${panels[i].id}',
+              inputs: SlabInputs(
+                fcu: 30,
+                fy: 400,
+                cover: 20,
+                barDiameter: 10,
+                thickness: model.slabThicknessM * 1000,
+              ),
+              design: panels[i].design,
+              isDemo: isDemo,
+            ).page(f, doc, sheetNumber: first + i, sheetCount: total),
+        ],
+      ),
+      ReportMember(
+        title: 'Column groups',
+        count: columns.design.groups.length,
+        page: (f, doc, first, total) => [
+          for (var i = 0; i < columns.design.groups.length; i++)
+            ColumnPdfReport(
+              projectName: projectName,
+              revision: revision,
+              date: date,
+              config: columns.design.config,
+              group: columns.design.groups[i],
+              isDemo: isDemo,
+            ).page(f, doc, sheetNumber: first + i, sheetCount: total),
+        ],
+      ),
+      ReportMember(
+        title: 'Beam lines',
+        count: beams.length,
+        page: (f, doc, first, total) => [
+          for (var i = 0; i < beams.length; i++)
+            BeamPdfReport(
+              projectName: projectName,
+              revision: revision,
+              date: date,
+              member: 'Beam ${beams[i].name}',
+              inputs: beams[i].design.inputs,
+              design: beams[i].design.design,
+              isDemo: isDemo,
+            ).page(f, doc, sheetNumber: first + i, sheetCount: total),
+        ],
+      ),
+    ],
+  );
+}
+
+/// The panel's two-way design, from the same engine call the slab screen makes.
+TwoWayDesign? twoWayDesignFor(BuildingModel model, PanelNode p) {
+  final lx = p.x1 - p.x0, ly = p.y1 - p.y0;
+  final long = lx > ly ? lx : ly;
+  final short = lx > ly ? ly : lx;
+  if (short <= 0 || long / short >= 2) return null;
+  return designTwoWaySolid(
+    shortSpan: short,
+    longSpan: long,
+    wuKnm2: model.designLoadKnm2,
+    wDeadKnm2: model.loads.slabSelfKnm2 + model.loads.sdlKnm2,
+    wLiveKnm2: model.loads.liveKnm2,
+    fcu: 30,
+    fy: 400,
+    coverMm: 20,
+    barMm: 10,
+    shortContinuity: 1,
+    longContinuity: 1,
+    thicknessOverrideMm: model.slabThicknessM * 1000,
+  );
+}

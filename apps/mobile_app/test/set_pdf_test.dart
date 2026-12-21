@@ -6,6 +6,8 @@ import 'package:astruct/column_engine.dart';
 import 'package:astruct/continuous_beam.dart';
 import 'package:astruct/report/beam_pdf.dart';
 import 'package:astruct/report/column_pdf.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/report/set_from_model.dart';
 import 'package:astruct/report/set_pdf.dart';
 import 'package:astruct/report/slab_pdf.dart';
 import 'package:astruct/slab_engine.dart';
@@ -20,6 +22,20 @@ Directory sampleDirectory() {
 }
 
 void main() {
+  test('the model produces a set with every member in it', () async {
+    final model = BuildingModel();
+    final set = setForModel(
+      model,
+      projectName: 'Villa Maadi / Block A',
+      revision: 'A',
+      date: DateTime(2026, 12, 21),
+      isDemo: false,
+    );
+    final bytes = await set.build();
+    File('${sampleDirectory().path}/floor_set_model.pdf').writeAsBytesSync(bytes);
+    expectWordsInsideThePage(bytes, what: 'the model floor set');
+  });
+
   test('the floor set carries every member, numbered, footer on every sheet', () async {
     const slabInputs =
         SlabInputs(fcu: 30, fy: 400, cover: 20, barDiameter: 10, thickness: 140);
