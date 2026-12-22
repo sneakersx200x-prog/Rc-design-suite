@@ -341,23 +341,24 @@ List<B3Box> buildBuildingBoxes(
     // are what makes the tower a tower and the stair a stair inside it.
     final t = plan.tower;
     const wallT = 0.20;
-    // The wall drawn open is the one the camera is looking through, not always
-    // the front one: a fixed opening left the flights behind a solid wall at
-    // every other angle, so a man turning the model saw a tower and no stair.
-    //
-    // The painter turns the model by yaw before its fixed isometric projection,
-    // so in the model's own axes the camera looks along
-    // (cos y + sin y, cos y - sin y). The open wall is the one of the three
-    // whose outward face the camera meets most squarely, and it is exactly one
-    // at every angle, diagonals included.
+    // The wall drawn open is the one the line of sight actually crosses, not
+    // always the front one: a fixed opening left the flights behind a solid wall
+    // at most angles, and choosing by which face the camera faces picked the
+    // wrong wall wherever two faces tied. The camera looks along
+    // (cos y + sin y, cos y - sin y) in the model's own axes, so the wall to open
+    // is whichever of the tower's three that ray from the stair meets first.
     final camX = math.cos(yaw) + math.sin(yaw);
     final camY = math.cos(yaw) - math.sin(yaw);
-    final facingFront = camY; // outward normal (0, 1)
-    final facingBack = -camY; // outward normal (0, -1)
-    final facingEnd = camX; // outward normal (1, 0)
-    final openFront = facingFront >= facingBack && facingFront >= facingEnd;
-    final openBack = !openFront && facingBack >= facingEnd;
-    final openEnd = !openFront && !openBack;
+    final shaftCx = (plan.stairShaft.x0 + plan.stairShaft.x1) / 2;
+    final shaftCy = (plan.stairShaft.y0 + plan.stairShaft.y1) / 2;
+    final candidates = <String, double>{
+      if (camX > 1e-6) 'end': (t.x1 - shaftCx) / camX,
+      if (camY > 1e-6) 'front': (t.y1 - shaftCy) / camY,
+      if (camY < -1e-6) 'back': (t.y0 - shaftCy) / camY,
+    };
+    final open = candidates.isEmpty
+        ? 'front'
+        : candidates.entries.reduce((a, b) => a.value <= b.value ? a : b).key;
     out.add(
       B3Box(
         'wall',
@@ -367,7 +368,7 @@ List<B3Box> buildBuildingBoxes(
         t.y1,
         below,
         top,
-        cutAway: openEnd,
+        cutAway: open == 'end',
       ),
     );
     out.add(
@@ -379,7 +380,7 @@ List<B3Box> buildBuildingBoxes(
         t.y0 + wallT,
         below,
         top,
-        cutAway: openBack,
+        cutAway: open == 'back',
       ),
     );
     out.add(
@@ -391,7 +392,7 @@ List<B3Box> buildBuildingBoxes(
         t.y1,
         below,
         top,
-        cutAway: openFront,
+        cutAway: open == 'front',
       ),
     );
 
@@ -497,6 +498,50 @@ List<B3Box> buildBuildingBoxes(
   return cut;
 }
 
+/// The order the painter draws the boxes in, back to front.
+///
+/// One exception, which the cut-away needs: when a wall is drawn open, the
+/// stair is painted last, over whatever stands between it and the camera. At
+/// some angles a beam or the slab band of the floor above sits exactly on the
+/// line of sight, and no single opening in the tower's walls can clear it. The
+/// stair is the thing this view exists to show, so it is drawn as a section
+/// draws it, through the structure, and the screen says so.
+List<B3Box> painterOrder(List<B3Box> boxes, double yaw) {
+  var bx0 = double.infinity, bx1 = -double.infinity;
+  var by0 = double.infinity, by1 = -double.infinity;
+  for (final b in boxes) {
+    bx0 = math.min(bx0, b.x0);
+    bx1 = math.max(bx1, b.x1);
+    by0 = math.min(by0, b.y0);
+    by1 = math.max(by1, b.y1);
+  }
+  final ccx = (bx0 + bx1) / 2, ccy = (by0 + by1) / 2;
+  final cs = math.cos(yaw), sn = math.sin(yaw);
+  (double, double) rot(double x, double y) {
+    final dx = x - ccx, dy = y - ccy;
+    return (ccx + dx * cs - dy * sn, ccy + dx * sn + dy * cs);
+  }
+
+  // The camera sits above and in front, so a box is nearer the larger
+  // x + y + z is, in the turned frame. Height carries its full weight, or the
+  // floors interleave and an upper slab is painted over by a lower one.
+  double key(B3Box b) {
+    final (rx, ry) = rot(b.cx, b.cy);
+    return rx + ry + b.cz;
+  }
+
+  final cutAwayOn = boxes.any((b) => b.cutAway);
+  int kindOrder(B3Box b) {
+    if (!cutAwayOn) return 0;
+    return (b.kind == 'stair' || b.kind == 'landing') ? 1 : 0;
+  }
+
+  return [...boxes]..sort((a, b) {
+    final byKind = kindOrder(a).compareTo(kindOrder(b));
+    return byKind != 0 ? byKind : key(a).compareTo(key(b));
+  });
+}
+
 /// Isometric projection of the boxes, flat shaded, painted back to front.
 class Building3DPainter extends CustomPainter {
   Building3DPainter({
@@ -593,15 +638,7 @@ class Building3DPainter extends CustomPainter {
       );
     }
 
-    // Back to front. The camera sits above and in front, so a box is nearer the
-    // larger x + y + z is, in the turned frame. Height carries its full weight,
-    // or the floors interleave and an upper slab is painted over by a lower one.
-    double key(B3Box b) {
-      final (rx, ry) = rot(b.cx, b.cy);
-      return rx + ry + b.cz;
-    }
-
-    final sorted = [...boxes]..sort((a, b) => key(a).compareTo(key(b)));
+    final sorted = painterOrder(boxes, yaw);
 
     Path quad(Offset a, Offset b, Offset c, Offset d) => Path()
       ..moveTo(a.dx, a.dy)
