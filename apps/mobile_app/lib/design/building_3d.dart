@@ -350,6 +350,35 @@ List<B3Box> buildBuildingBoxes(
     final b = plan.balcony;
     const balZ = 0.20, railH = 1.05, railT = 0.10, capH = 0.05, capT = 0.03;
     out.add(B3Box('balcony', b.x0, b.x1, b.y0, b.y1, top - balZ, top));
+    // The edge beam along the three open sides and the two corbels under it at
+    // the column faces, both taken from the model: a 1.4 m cantilever without an
+    // edge beam is not what a fixer builds, and a cantilever that reads as a
+    // floating plate is a drawing that hides the structure.
+    const edgeW = 0.20;
+    final edgeTop = top - balZ;
+    final edgeBot = edgeTop - balZ;
+    out.add(B3Box('beam', b.x0, b.x1, b.y1 - edgeW, b.y1, edgeBot, edgeTop));
+    out.add(
+      B3Box('beam', b.x0, b.x0 + edgeW, b.y0, b.y1 - edgeW, edgeBot, edgeTop),
+    );
+    out.add(
+      B3Box('beam', b.x1 - edgeW, b.x1, b.y0, b.y1 - edgeW, edgeBot, edgeTop),
+    );
+    final corbW = model.columnSideM;
+    const corbH = 0.25, corbD = 0.45;
+    for (final cx in [b.x0, b.x1]) {
+      out.add(
+        B3Box(
+          'column',
+          cx - corbW / 2,
+          cx + corbW / 2,
+          b.y0 - 0.05,
+          b.y0 - 0.05 + corbD,
+          edgeBot - corbH,
+          edgeBot,
+        ),
+      );
+    }
     // The rail runs the three open sides and stops at the facade, so it stands
     // on the slab's own edge and its ends meet the building it hangs from.
     final yf = b.y1 - railT;
