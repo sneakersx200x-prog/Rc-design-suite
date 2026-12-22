@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import 'load_model.dart';
+import 'loads_engine.dart';
 import 'building_model.dart';
 import 'cover_inputs.dart';
 import 'his_project.dart';
@@ -188,6 +189,27 @@ class AppState {
   );
 
   void setLoad(String key, double v) => touch('loads', key, v);
+
+  /// The areal loads he typed on the Loads screen, with his workbook's values
+  /// behind any he has not touched. A screen that computes with loads reads
+  /// this, so an edit there reaches the model instead of dying on the screen it
+  /// was typed on.
+  LoadsInputs get loadsInputs {
+    final r = referenceLoadsInputs();
+    return LoadsInputs(
+      gConc: number('loads', 'gConc', r.gConc),
+      tSlab: number('loads', 'tSlab', r.tSlab),
+      finishes: number('loads', 'finishes', r.finishes),
+      plaster: number('loads', 'plaster', r.plaster),
+      partitions: number('loads', 'partitions', r.partitions),
+      extra: number('loads', 'extra', r.extra),
+      roofFinishes: number('loads', 'roofFinishes', r.roofFinishes),
+      live: number('loads', 'live', r.live),
+      roofLive: number('loads', 'roofLive', r.roofLive),
+      gammaD: number('loads', 'gammaD', r.gammaD),
+      gammaL: number('loads', 'gammaL', r.gammaL),
+    );
+  }
 
   void touch(String module, String key, Object? value) {
     final p = project;

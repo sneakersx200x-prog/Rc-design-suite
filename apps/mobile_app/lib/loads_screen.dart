@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'app_state.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'loads_engine.dart';
@@ -44,7 +45,9 @@ class _LoadsScreenState extends State<LoadsScreen> {
   @override
   void initState() {
     super.initState();
-    final start = referenceLoadsInputs();
+    // His project's own loads, not the workbook's every time: an edit made on
+    // this screen survives leaving it and reopening the app.
+    final start = AppState.instance.loadsInputs;
     _set(_edits, 'gConc', start.gConc);
     _set(_edits, 'tSlab', start.tSlab);
     _set(_edits, 'finishes', start.finishes);
@@ -77,16 +80,40 @@ class _LoadsScreenState extends State<LoadsScreen> {
   LoadsResult? get _computed {
     final v = {for (final f in _fields) f.key: _value(f.key)};
     if (v.values.any((x) => x == null)) return null;
-    return computeLoads(LoadsInputs(
-      gConc: v['gConc']!, tSlab: v['tSlab']!, finishes: v['finishes']!,
-      plaster: v['plaster']!, partitions: v['partitions']!, extra: v['extra']!,
-      roofFinishes: v['roofFinishes']!, live: v['live']!, roofLive: v['roofLive']!,
-      gammaD: v['gammaD']!, gammaL: v['gammaL']!,
-    ));
+    return computeLoads(
+      LoadsInputs(
+        gConc: v['gConc']!,
+        tSlab: v['tSlab']!,
+        finishes: v['finishes']!,
+        plaster: v['plaster']!,
+        partitions: v['partitions']!,
+        extra: v['extra']!,
+        roofFinishes: v['roofFinishes']!,
+        live: v['live']!,
+        roofLive: v['roofLive']!,
+        gammaD: v['gammaD']!,
+        gammaL: v['gammaL']!,
+      ),
+    );
   }
 
   void _reset() {
     final s = referenceLoadsInputs();
+    for (final f in _fields) {
+      AppState.instance.setLoad(f.key, switch (f.key) {
+        'gConc' => s.gConc,
+        'tSlab' => s.tSlab,
+        'finishes' => s.finishes,
+        'plaster' => s.plaster,
+        'partitions' => s.partitions,
+        'extra' => s.extra,
+        'roofFinishes' => s.roofFinishes,
+        'live' => s.live,
+        'roofLive' => s.roofLive,
+        'gammaD' => s.gammaD,
+        _ => s.gammaL,
+      });
+    }
     setState(() {
       _set(_edits, 'gConc', s.gConc);
       _set(_edits, 'tSlab', s.tSlab);
@@ -124,16 +151,28 @@ class _LoadsScreenState extends State<LoadsScreen> {
       onTab: (_) {},
       children: [
         if (mine != null) ...[
-          _Hero(ultimate: mine.ultimate, his: referenceLoads['ultimate'], changed: changed),
-          const SizedBox(height: 24),
-          SectionLabel('WHAT DROVE IT', trailing: changed ? 'your edits' : 'his file\'s values'),
-          const SizedBox(height: 4),
-          for (final f in _fields) _Field(
-            spec: f,
-            controller: _edits[f.key]!,
-            changed: _changed(f.key),
-            onChanged: (_) => setState(() {}),
+          _Hero(
+            ultimate: mine.ultimate,
+            his: referenceLoads['ultimate'],
+            changed: changed,
           ),
+          const SizedBox(height: 24),
+          SectionLabel(
+            'WHAT DROVE IT',
+            trailing: changed ? 'your edits' : 'his file\'s values',
+          ),
+          const SizedBox(height: 4),
+          for (final f in _fields)
+            _Field(
+              spec: f,
+              controller: _edits[f.key]!,
+              changed: _changed(f.key),
+              onChanged: (_) {
+                final v = _value(f.key);
+                if (v != null) AppState.instance.setLoad(f.key, v);
+                setState(() {});
+              },
+            ),
           const SizedBox(height: 10),
           Align(
             alignment: Alignment.centerLeft,
@@ -159,7 +198,8 @@ class _LoadsScreenState extends State<LoadsScreen> {
     );
   }
 
-  static String _outcomeLabel(String key) => {
+  static String _outcomeLabel(String key) =>
+      {
         'selfWeight': 'Slab self weight',
         'superDead': 'Superimposed dead',
         'deadFloor': 'Total dead, floor',
@@ -170,11 +210,16 @@ class _LoadsScreenState extends State<LoadsScreen> {
         'ultimateRoof': 'Design load, roof',
         'ultimate': 'Design load, the larger',
         'service': 'Service load',
-      }[key] ?? key;
+      }[key] ??
+      key;
 }
 
 class _Hero extends StatelessWidget {
-  const _Hero({required this.ultimate, required this.his, required this.changed});
+  const _Hero({
+    required this.ultimate,
+    required this.his,
+    required this.changed,
+  });
   final double ultimate;
   final double? his;
   final bool changed;
@@ -194,40 +239,77 @@ class _Hero extends StatelessWidget {
         ),
         border: Border.all(color: tone.withValues(alpha: 0.35)),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(changed ? 'DESIGN LOAD, WITH YOUR EDITS' : 'DESIGN LOAD, AS HIS FILE HAS IT',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            changed
+                ? 'DESIGN LOAD, WITH YOUR EDITS'
+                : 'DESIGN LOAD, AS HIS FILE HAS IT',
             style: MTypeSheet.meta.copyWith(
-                fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], letterSpacing: 1.6, fontWeight: FontWeight.w700)),
-        const SizedBox(height: 6),
-        Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-          Text(ultimate.toStringAsFixed(3),
-              style: TextStyle(
-                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
+              fontFamily: 'Manrope',
+              fontFamilyFallback: ['NotoSansArabic'],
+              letterSpacing: 1.6,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text(
+                ultimate.toStringAsFixed(3),
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: ['NotoSansArabic'],
                   fontSize: 40,
                   height: 1.0,
                   fontWeight: FontWeight.w800,
                   letterSpacing: -1.2,
                   color: tone,
-                  fontFeatures: const [FontFeature.tabularFigures()])),
-          const SizedBox(width: 8),
-          Padding(
-            padding: const EdgeInsets.only(bottom: 6),
-            child: Text('kN/m²',
-                style: MTypeSheet.unit.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 12)),
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Text(
+                  'kN/m²',
+                  style: MTypeSheet.unit.copyWith(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: ['NotoSansArabic'],
+                    fontSize: 12,
+                  ),
+                ),
+              ),
+            ],
           ),
-        ]),
-        if (differs) ...[
-          const SizedBox(height: 8),
-          Text('His file stores ${his!.toStringAsFixed(3)} for the same quantity.',
-              style: MTypeSheet.item.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, color: Sheet.p.muted)),
+          if (differs) ...[
+            const SizedBox(height: 8),
+            Text(
+              'His file stores ${his!.toStringAsFixed(3)} for the same quantity.',
+              style: MTypeSheet.item.copyWith(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: ['NotoSansArabic'],
+                fontSize: 11,
+                color: Sheet.p.muted,
+              ),
+            ),
+          ],
         ],
-      ]),
+      ),
     );
   }
 }
 
 class _Field extends StatelessWidget {
-  const _Field({required this.spec, required this.controller, required this.changed, required this.onChanged});
+  const _Field({
+    required this.spec,
+    required this.controller,
+    required this.changed,
+    required this.onChanged,
+  });
   final _FieldSpec spec;
   final TextEditingController controller;
   final bool changed;
@@ -240,59 +322,94 @@ class _Field extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 1),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 9),
-        child: Row(children: [
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(spec.label, style: MTypeSheet.item.copyWith(fontFamily: 'Manrope')),
-              const SizedBox(height: 3),
-              Text('${spec.sheet} ${spec.cell}${changed ? '  ·  changed by you' : ''}',
-                  style: MTypeSheet.meta.copyWith(
-                      fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    spec.label,
+                    style: MTypeSheet.item.copyWith(fontFamily: 'Manrope'),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    '${spec.sheet} ${spec.cell}${changed ? '  ·  changed by you' : ''}',
+                    style: MTypeSheet.meta.copyWith(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: ['NotoSansArabic'],
                       letterSpacing: 0.8,
-                      color: changed ? MColors.blue500 : Sheet.p.mutedDeep)),
-            ]),
-          ),
-          const SizedBox(width: 10),
-          SizedBox(
-            width: 96,
-            child: TextField(
-              controller: controller,
-              onChanged: onChanged,
-              textAlign: TextAlign.right,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 15, color: tone),
-              decoration: InputDecoration(
-                isDense: true,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                filled: true,
-                fillColor: Sheet.p.fill.withValues(alpha: 0.05),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: BorderSide(color: Sheet.p.fill.withValues(alpha: 0.12)),
+                      color: changed ? MColors.blue500 : Sheet.p.mutedDeep,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            SizedBox(
+              width: 96,
+              child: TextField(
+                controller: controller,
+                onChanged: onChanged,
+                textAlign: TextAlign.right,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
                 ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: BorderSide(
-                      color: changed ? MColors.blue500.withValues(alpha: 0.7) : Sheet.p.fill.withValues(alpha: 0.12)),
+                style: MTypeSheet.value.copyWith(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontSize: 15,
+                  color: tone,
+                ),
+                decoration: InputDecoration(
+                  isDense: true,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 8,
+                  ),
+                  filled: true,
+                  fillColor: Sheet.p.fill.withValues(alpha: 0.05),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: BorderSide(
+                      color: Sheet.p.fill.withValues(alpha: 0.12),
+                    ),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: BorderSide(
+                      color: changed
+                          ? MColors.blue500.withValues(alpha: 0.7)
+                          : Sheet.p.fill.withValues(alpha: 0.12),
+                    ),
+                  ),
                 ),
               ),
             ),
-          ),
-          SizedBox(
-            width: 46,
-            child: Padding(
-              padding: const EdgeInsets.only(left: 6),
-              child: Text(spec.unit, style: MTypeSheet.unit.copyWith(fontFamily: 'Manrope')),
+            SizedBox(
+              width: 46,
+              child: Padding(
+                padding: const EdgeInsets.only(left: 6),
+                child: Text(
+                  spec.unit,
+                  style: MTypeSheet.unit.copyWith(fontFamily: 'Manrope'),
+                ),
+              ),
             ),
-          ),
-        ]),
+          ],
+        ),
       ),
     );
   }
 }
 
 class _Outcome extends StatelessWidget {
-  const _Outcome({required this.label, required this.cell, required this.mine, required this.his});
+  const _Outcome({
+    required this.label,
+    required this.cell,
+    required this.mine,
+    required this.his,
+  });
   final String label, cell;
   final double mine;
   final double? his;
@@ -304,25 +421,53 @@ class _Outcome extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 1),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 11),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-            Expanded(child: Text(label, style: MTypeSheet.item.copyWith(fontFamily: 'Manrope'))),
-            const SizedBox(width: 12),
-            Text(mine.toStringAsFixed(3),
-                style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 16)),
-            SizedBox(
-              width: 44,
-              child: Padding(
-                padding: const EdgeInsets.only(left: 6),
-                child: Text('kN/m²', style: MTypeSheet.unit.copyWith(fontFamily: 'Manrope')),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Expanded(
+                  child: Text(
+                    label,
+                    style: MTypeSheet.item.copyWith(fontFamily: 'Manrope'),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Text(
+                  mine.toStringAsFixed(3),
+                  style: MTypeSheet.value.copyWith(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: ['NotoSansArabic'],
+                    fontSize: 16,
+                  ),
+                ),
+                SizedBox(
+                  width: 44,
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 6),
+                    child: Text(
+                      'kN/m²',
+                      style: MTypeSheet.unit.copyWith(fontFamily: 'Manrope'),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              differs
+                  ? 'his file $cell stores ${his!.toStringAsFixed(3)}'
+                  : 'his file $cell stores the same',
+              style: MTypeSheet.meta.copyWith(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: ['NotoSansArabic'],
+                color: differs ? Sheet.p.review : Sheet.p.mutedDeep,
               ),
             ),
-          ]),
-          const SizedBox(height: 4),
-          Text(differs ? 'his file $cell stores ${his!.toStringAsFixed(3)}' : 'his file $cell stores the same',
-              style: MTypeSheet.meta.copyWith(
-                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], color: differs ? Sheet.p.review : Sheet.p.mutedDeep)),
-        ]),
+          ],
+        ),
       ),
     );
   }

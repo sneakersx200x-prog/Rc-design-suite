@@ -57,7 +57,10 @@ class _PlanScreenState extends State<PlanScreen> {
     _storey = TextEditingController(text: _fmt(m.storeyHeightM));
   }
 
-  double get _designLoad => computeLoads(referenceLoadsInputs()).ultimate;
+  // The loads he typed on the Loads screen, not the workbook's every time, so
+  // an edit there reaches the model's design load.
+  double get _designLoad =>
+      computeLoads(AppState.instance.loadsInputs).ultimate;
 
   BuildingModel get _model {
     final xs = _x
