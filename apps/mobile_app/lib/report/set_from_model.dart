@@ -144,8 +144,9 @@ SetPdfReport setForModel(
         ReportMember(
           title: 'Bar schedule',
           count: (withSlabs ?? schedule).slabMarks.isEmpty ? 1 : 2,
-          verdicts: const [
+          verdicts: [
             'OPEN: bars chosen from the designs; anchorage checked, laps not carried',
+            if ((withSlabs ?? schedule).slabMarks.isNotEmpty) 'OPEN: slab marks read from the slab sheets; anchorage checked, laps not carried',
           ],
           page: (f, doc, first, total) => [
             SchedulePdfReport(

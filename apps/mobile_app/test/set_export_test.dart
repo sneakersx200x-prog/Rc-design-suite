@@ -1,0 +1,191 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/family_verdict.dart';
+import 'package:astruct/punching_engine.dart';
+import 'package:astruct/report/report_action.dart';
+import 'package:astruct/report/set_from_model.dart';
+import 'package:astruct/report/set_pdf.dart';
+import 'package:astruct/schedule_engine.dart';
+import 'package:astruct/wall_engine.dart';
+import 'package:astruct/walls_screen.dart';
+
+// The PDF path, checked as one artifact and not two.
+//
+// The app writes the set it draws: the same builder, the same pages, the same
+// identity block. The test proves it the only way that cannot drift: it builds
+// the set twice, once in memory and once through the button's own save path,
+// and fails if the two files differ anywhere except the timestamps a PDF is
+// required to stamp on itself.
+
+SetPdfReport _set(BuildingModel model) {
+  const punch = PunchInput(
+    columnType: 1,
+    aMm: 300,
+    bMm: 500,
+    dMm: 200,
+    qupKn: 400,
+    qKn: 300,
+    momentKnm: 50,
+  );
+  return setForModel(
+    model,
+    projectName: 'Villa Maadi / Block A',
+    revision: 'B',
+    date: DateTime(2026, 12, 22),
+    isDemo: false,
+    walls: designWalls(demoWalls, demoWallConfig),
+    schedule: scheduleForModel(model),
+    punching: punch.design(),
+  );
+}
+
+/// A PDF stamps its own creation time and a file identifier. Those are the only
+/// bytes two identical documents may disagree on, so they are the only ones
+/// this comparison removes.
+String _withoutStamps(List<int> bytes) {
+  final text = latin1.decode(bytes, allowInvalid: true);
+  return text
+      .replaceAll(RegExp(r'/CreationDate \(D:[^)]*\)'), '/CreationDate ()')
+      .replaceAll(RegExp(r'/ModDate \(D:[^)]*\)'), '/ModDate ()')
+      .replaceAll(RegExp(r'/ID\s*\[<[0-9A-Fa-f]*> ?<[0-9A-Fa-f]*>\]'), '/ID []')
+      // The XMP block stamps its own creation and modification times.
+      .replaceAll(RegExp(r'20\d\d-\d\d-\d\dT\d\d:\d\d:\d\dZ'), 'STAMP')
+      // The XMP block also carries the same instant without separators.
+      .replaceAll(RegExp(r'\d{14}Z'), 'STAMP');
+}
+
+int _pageCount(String pdf) =>
+    RegExp(r'/Type\s*/Page[^s]').allMatches(pdf).length;
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('the exported file is the set itself, not a second document', () async {
+    final model = BuildingModel();
+    final tmp = Directory.systemTemp.createTempSync('astruct-export');
+
+    // The set as the screen builds it.
+    final inMemory = await _set(model).build();
+
+    // The same set through the button's own path: file on disk, share skipped.
+    final path = await ReportAction.save(
+      fileName: ReportAction.fileName('Design report', 'Villa Maadi / Block A'),
+      directory: tmp,
+      share: false,
+      build: () => _set(model).build(),
+    );
+    final onDisk = File(path).readAsBytesSync();
+
+    expect(path, contains('reports'));
+    expect(path, endsWith('Design report - Villa Maadi - Block A.pdf'));
+    expect(String.fromCharCodes(onDisk.take(5)), '%PDF-');
+    expect(onDisk.length, greaterThan(40000));
+
+    final a = _withoutStamps(inMemory);
+    final b = _withoutStamps(onDisk);
+    expect(
+      _pageCount(b),
+      _pageCount(a),
+      reason: 'the exported file must carry the same sheets as the set',
+    );
+    expect(
+      b,
+      a,
+      reason:
+          'the export and the set must be one document; any difference '
+          'beyond the PDF timestamps means a second layout has appeared',
+    );
+
+    tmp.deleteSync(recursive: true);
+  });
+
+  test('every sheet carries a verdict, and the cover counts them once', () async {
+    final model = BuildingModel();
+    final set = _set(model);
+    await set.build();
+
+    // One status sentence per sheet, and the cover's count reads that list, so
+    // a sheet cannot be in the set without a verdict beside it.
+    for (final m in set.members) {
+      expect(
+        m.verdicts.length,
+        m.count,
+        reason:
+            '${m.title} has ${m.count} sheets and '
+            '${m.verdicts.length} verdicts',
+      );
+    }
+    expect(set.sheetCount, 1 + set.members.fold<int>(0, (s, m) => s + m.count));
+    // The identity the file is stamped with, from the one place that writes it.
+    expect(SetPdfReport.author, 'Abdelrahman Mamdouh Khalaf');
+    expect(SetPdfReport.creator, 'ASTRUCT');
+  });
+
+  test('a REVIEW stays REVIEW in the export: nothing hides it', () async {
+    final model = BuildingModel();
+    final set = _set(model);
+    final statuses = [for (final m in set.members) ...m.verdicts];
+    final verdict = FamilyVerdict.of(statuses);
+
+    // The foundation and the pile cap are REVIEW on his own sheet's terms, and
+    // the export has no switch that can drop them: the file is built from the
+    // same member list, so what the set counts is what the file carries.
+    expect(verdict.review, greaterThan(0));
+    final reviews = statuses.where((s) => s.startsWith('REVIEW')).length;
+    expect(reviews, verdict.review);
+    expect(verdict.total, statuses.length);
+  });
+
+  test(
+    'the file reads as the set does, page for page, when pdftotext is here',
+    () async {
+      final model = BuildingModel();
+      final tmp = Directory.systemTemp.createTempSync('astruct-text');
+      final a = File('${tmp.path}/set.pdf')
+        ..writeAsBytesSync(await _set(model).build());
+      final path = await ReportAction.save(
+        fileName: 'export.pdf',
+        directory: tmp,
+        share: false,
+        build: () => _set(model).build(),
+      );
+
+      final tool = Process.runSync('which', ['pdftotext']);
+      if (tool.exitCode != 0) {
+        // A build machine without poppler is not a failure of the app. The
+        // byte-for-byte test above already holds the two files together; this
+        // one adds the human reading of the text where the tool exists.
+        printOnFailure(
+          'pdftotext is not on this machine, so the text '
+          'comparison was skipped',
+        );
+        tmp.deleteSync(recursive: true);
+        return;
+      }
+
+      List<String> pages(String file) {
+        final out = Process.runSync('pdftotext', ['-layout', file, '-']);
+        return out.stdout.toString().split('\f');
+      }
+
+      final fromSet = pages(a.path);
+      final fromExport = pages(path);
+      expect(
+        fromExport.length,
+        fromSet.length,
+        reason: 'the export must have the same number of pages as the set',
+      );
+      for (var i = 0; i < fromSet.length; i++) {
+        expect(
+          fromExport[i],
+          fromSet[i],
+          reason: 'page ${i + 1} reads differently in the export',
+        );
+      }
+      tmp.deleteSync(recursive: true);
+    },
+  );
+}

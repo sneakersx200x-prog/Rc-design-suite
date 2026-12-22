@@ -57,6 +57,11 @@ class SetPdfReport {
   final List<ReportMember> members;
   final String title;
 
+  /// The document information the file is stamped with. Named here once, so the
+  /// export test can assert the identity the file carries rather than guess it.
+  static const String author = 'Abdelrahman Mamdouh Khalaf';
+  static const String creator = 'ASTRUCT';
+
   /// The number of sheets the set will have, cover included. The footers, the
   /// cover's counts and its closing line all read this one number.
   int get sheetCount => 1 + members.fold<int>(0, (s, m) => s + m.count);
@@ -65,9 +70,9 @@ class SetPdfReport {
     final f = await ReportFonts.load();
     final doc = pw.Document(
       title: '$title — $projectName',
-      author: 'Abdelrahman Mamdouh Khalaf',
+      author: author,
       subject: 'ASTRUCT design report',
-      creator: 'ASTRUCT',
+      creator: creator,
     );
     final total = sheetCount;
     // Where each member starts, so the cover is an index and not a list of
