@@ -12,262 +12,128 @@ import 'package:astruct/footing_engine.dart';
 // flexure, the steel from bending and the minimum, and the quantities that come
 // off all of them.
 
-class _Row {
-  const _Row(
-    this.code,
-    this.type,
-    this.pu,
-    this.b,
-    this.h,
-    this.mx,
-    this.my,
-    this.sizeB,
-    this.sizeL,
-    this.t,
-    this.dAct,
-    this.asB,
-    this.asL,
-    this.dowels,
-  );
-  final String code;
-  final int type;
-  final double pu, b, h, mx, my;
-  final double sizeB, sizeL, t, dAct, asB, asL;
-  final int dowels;
-}
+// The fixture is the engine's own: hisFootings() carries his twelve rows, and it
+// is what the foundation sheet in the set prints. This test and that page are
+// therefore the same object, not two copies of the same twelve rows.
 
-// Rows 11 to 34 of the Footings sheet, the twelve active footings.
-const _his = <_Row>[
-  _Row(
-    'F1',
-    3,
-    949.7414,
-    500,
-    500,
-    54.2347,
-    80.3542,
-    2.15,
-    2.15,
-    714,
-    640,
-    1071,
-    1071,
-    8,
-  ),
-  _Row(
-    'F2',
-    2,
-    1997.8182,
-    450,
-    450,
-    63.1329,
-    44.9509,
-    2.70,
-    2.70,
-    714,
-    640,
-    1071,
-    1071,
-    8,
-  ),
-  _Row(
-    'F3',
-    3,
-    949.7414,
-    500,
-    500,
-    53.8278,
-    80.3542,
-    2.15,
-    2.15,
-    714,
-    640,
-    1071,
-    1071,
-    8,
-  ),
-  _Row(
-    'F4',
-    2,
-    1632.8653,
-    500,
-    500,
-    40.8216,
-    100.683,
-    2.55,
-    2.55,
-    714,
-    640,
-    1071,
-    1071,
-    8,
-  ),
-  _Row(
-    'F5',
-    1,
-    2872.9026,
-    500,
-    500,
-    71.8226,
-    71.8226,
-    3.20,
-    3.20,
-    714,
-    640,
-    1289.869,
-    1289.869,
-    12,
-  ),
-  _Row(
-    'F6',
-    2,
-    1632.8653,
-    500,
-    500,
-    40.8216,
-    100.683,
-    2.55,
-    2.55,
-    714,
-    640,
-    1071,
-    1071,
-    8,
-  ),
-  _Row(
-    'F7',
-    2,
-    1632.8653,
-    500,
-    500,
-    40.8216,
-    100.496,
-    2.55,
-    2.55,
-    714,
-    640,
-    1071,
-    1071,
-    8,
-  ),
-  _Row(
-    'F8',
-    1,
-    2865.0276,
-    500,
-    500,
-    71.6257,
-    71.6257,
-    3.20,
-    3.20,
-    714,
-    640,
-    1286.236,
-    1286.236,
-    12,
-  ),
-  _Row(
-    'F9',
-    2,
-    1632.8653,
-    500,
-    500,
-    40.8216,
-    100.496,
-    2.55,
-    2.55,
-    714,
-    640,
-    1071,
-    1071,
-    8,
-  ),
-  _Row(
-    'F10',
-    3,
-    949.7414,
-    500,
-    500,
-    54.2347,
-    80.3274,
-    2.15,
-    2.15,
-    714,
-    640,
-    1071,
-    1071,
-    8,
-  ),
-  _Row(
-    'F11',
-    2,
-    1988.8932,
-    450,
-    450,
-    64.0633,
-    44.7501,
-    2.70,
-    2.70,
-    714,
-    640,
-    1071,
-    1071,
-    8,
-  ),
-  _Row(
-    'F12',
-    3,
-    949.7414,
-    500,
-    500,
-    53.8278,
-    80.3274,
-    2.15,
-    2.15,
-    714,
-    640,
-    1071,
-    1071,
-    8,
-  ),
+const _hisSizeB = [
+  2.15,
+  2.70,
+  2.15,
+  2.55,
+  3.20,
+  2.55,
+  2.55,
+  3.20,
+  2.55,
+  2.15,
+  2.70,
+  2.15,
 ];
-
-FootingsDesign _design() => FootingsDesign(const FootingsConfig(), [
-  for (var i = 0; i < _his.length; i++)
-    FootingInput(
-      code: _his[i].code,
-      type: FootingType.of(_his[i].type),
-      puKN: _his[i].pu,
-      columnBMm: _his[i].b,
-      columnHMm: _his[i].h,
-      mxKNm: _his[i].mx,
-      myKNm: _his[i].my,
-      // The dowels continue the column's own bars; the count is his own
-      // dowel column, which follows the column design.
-      dowelCount: _his[i].dowels,
-    ),
-]);
+const _hisSizeL = [
+  2.15,
+  2.70,
+  2.15,
+  2.55,
+  3.20,
+  2.55,
+  2.55,
+  3.20,
+  2.55,
+  2.15,
+  2.70,
+  2.15,
+];
+const _hisThickness = [
+  714,
+  714,
+  714,
+  714,
+  714,
+  714,
+  714,
+  714,
+  714,
+  714,
+  714,
+  714,
+];
+const _hisDepth = [640, 640, 640, 640, 640, 640, 640, 640, 640, 640, 640, 640];
+const _hisAsB = [
+  1071,
+  1071,
+  1071,
+  1071,
+  1289.869,
+  1071,
+  1071,
+  1286.236,
+  1071,
+  1071,
+  1071,
+  1071,
+];
+const _hisAsL = [
+  1071,
+  1071,
+  1071,
+  1071,
+  1289.869,
+  1071,
+  1071,
+  1286.236,
+  1071,
+  1071,
+  1071,
+  1071,
+];
+const _hisCodes = [
+  'F1',
+  'F2',
+  'F3',
+  'F4',
+  'F5',
+  'F6',
+  'F7',
+  'F8',
+  'F9',
+  'F10',
+  'F11',
+  'F12',
+];
 
 void main() {
   test(
     'every footing reproduces his plan size, thickness, depth and steel',
     () {
-      final design = _design();
-      for (var i = 0; i < _his.length; i++) {
+      final design = hisFootings();
+      expect(design.results.length, 12);
+      for (var i = 0; i < design.results.length; i++) {
         final r = design.results[i];
-        final h = _his[i];
-        expect(r.sizeBM, closeTo(h.sizeB, 0.005), reason: '${h.code} B');
-        expect(r.sizeLM, closeTo(h.sizeL, 0.005), reason: '${h.code} L');
-        expect(r.thicknessMm, closeTo(h.t, 0.5), reason: '${h.code} thickness');
-        expect(r.dActualMm, closeTo(h.dAct, 0.5), reason: '${h.code} d actual');
-        expect(r.asB, closeTo(h.asB, 1.0), reason: '${h.code} As B');
-        expect(r.asL, closeTo(h.asL, 1.0), reason: '${h.code} As L');
+        final code = _hisCodes[i];
+        expect(r.code, code);
+        expect(r.sizeBM, closeTo(_hisSizeB[i], 0.005), reason: '$code B');
+        expect(r.sizeLM, closeTo(_hisSizeL[i], 0.005), reason: '$code L');
+        expect(
+          r.thicknessMm,
+          closeTo(_hisThickness[i].toDouble(), 0.5),
+          reason: '$code thickness',
+        );
+        expect(
+          r.dActualMm,
+          closeTo(_hisDepth[i].toDouble(), 0.5),
+          reason: '$code d actual',
+        );
+        expect(r.asB, closeTo(_hisAsB[i], 1.0), reason: '$code As B');
+        expect(r.asL, closeTo(_hisAsL[i], 1.0), reason: '$code As L');
       }
     },
   );
 
+  sumOfRows();
+
   test('the summary block reproduces his own eight numbers', () {
-    final d = _design();
+    final d = hisFootings();
     var area = 0.0,
         rc = 0.0,
         plain = 0.0,
@@ -294,5 +160,30 @@ void main() {
     expect(form, closeTo(87.394, 0.001), reason: 'formwork m2');
     // J8: footing area over the plan area, 79.56 over 180.
     expect(area / 180.0, closeTo(0.442, 0.001), reason: 'footing over plan');
+  });
+}
+
+// The page and the test are one object: the sheet prints hisFootings(), and the
+// rows it prints sum to the summary it prints. A reader who adds the column up
+// gets the number under it, and this is the check that keeps that true.
+void sumOfRows() {
+  test('the rows on the page sum to the summary under them', () {
+    final d = hisFootings();
+    var area = 0.0;
+    for (final r in d.results) {
+      area += r.sizeBM * r.sizeLM;
+    }
+    expect(area, closeTo(79.56, 0.005));
+    // And the same figure the page prints: four at 2.15, two at 2.70, four at
+    // 2.55 and two at 3.20.
+    final tally = <String, int>{};
+    for (final r in d.results) {
+      final k = r.sizeBM.toStringAsFixed(2);
+      tally[k] = (tally[k] ?? 0) + 1;
+    }
+    expect(tally, {'2.15': 4, '2.70': 2, '2.55': 4, '3.20': 2});
+    final byHand =
+        4 * 2.15 * 2.15 + 2 * 2.70 * 2.70 + 4 * 2.55 * 2.55 + 2 * 3.20 * 3.20;
+    expect(byHand, closeTo(area, 0.005));
   });
 }

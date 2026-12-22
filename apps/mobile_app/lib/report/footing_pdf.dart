@@ -82,6 +82,9 @@ class FootingPdfReport {
       showDrawing: false,
       drawing: (height) => pw.SizedBox(height: height),
       note:
+          'The project banner at the head of this page names the project the set was rendered for. '
+          'The twelve rows below it are his workbook\'s, not that model\'s: they are the twelve '
+          'footings of his Footings sheet, rows 11 to 34. '
           'Every number on this page comes from the footing engine, the same call the Footings '
           'screen makes, and the summary is recomputed from the rows above rather than copied. '
           'The service action is his method: the factored load over one global ratio, not a '
@@ -91,6 +94,7 @@ class FootingPdfReport {
           'the footing model is not verified against a code clause.',
       meta: [
         ('Footings', '${results.length}'),
+        ('Rows', 'his twelve, rows 11 to 34 of his Footings sheet'),
         (
           'Soil',
           'net allowable ${_f(results.isEmpty ? 0 : results.first.netAllowable, 1)} kN/m²',
@@ -99,13 +103,15 @@ class FootingPdfReport {
         ('Design', 'the app engine, same call as the screen'),
       ],
       flow: [
-        ReportShell.section(f, 'THE FOOTINGS', [
+        ReportShell.section(f, 'THE FOOTINGS, AS HIS SHEET CARRIES THEM', [
           for (final r in results)
             ReportShell.row(
               f,
               r.code,
-              '${_f(r.sizeBM, 2)} × ${_f(r.sizeLM, 2)} × ${_f(r.thicknessMm / 1000, 2)}',
-              'm',
+              // The thickness in mm, not in metres: his sheet prints 714 mm and
+              // 0.71 m would be a different number to the man checking it.
+              '${_f(r.sizeBM, 2)} × ${_f(r.sizeLM, 2)} × ${_f(r.thicknessMm, 0)}',
+              'm × mm',
               'd ${_f(r.dActualMm, 0)} · As ${_f(r.asB, 0)} / ${_f(r.asL, 0)} mm²/m · '
                   'steel ${_f(r.kgTotal, 1)} kg · q ${_f(r.maxPressure, 1)} kN/m²',
               r.pressureWithinAllowable ? 'WITHIN' : 'OVER',
