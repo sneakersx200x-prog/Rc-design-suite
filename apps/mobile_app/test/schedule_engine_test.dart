@@ -32,7 +32,8 @@ void main() {
 
   test('the note says what the lengths and the total leave out', () {
     final schedule = scheduleForModel(BuildingModel());
-    expect(schedule.note, contains('no anchorage and no lap'));
-    expect(schedule.note, contains('stirrups'));
+    expect(schedule.note, contains('Ld is transcribed now'));
+    expect(schedule.note, contains('every row reads short'));
+    expect(schedule.note, contains('main bars only'));
   });
 }

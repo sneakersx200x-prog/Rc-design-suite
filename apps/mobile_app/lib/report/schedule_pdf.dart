@@ -5,6 +5,7 @@
 import 'package:pdf/widgets.dart' as pw;
 
 import '../schedule_engine.dart';
+import '../ld_rule.dart';
 import 'report_fonts.dart';
 import 'report_shell.dart';
 
@@ -23,8 +24,12 @@ class SchedulePdfReport {
   final BarSchedule schedule;
   final bool isDemo;
 
-  pw.Page page(ReportFonts f, pw.Document doc,
-      {int sheetNumber = 1, int sheetCount = 1}) {
+  pw.Page page(
+    ReportFonts f,
+    pw.Document doc, {
+    int sheetNumber = 1,
+    int sheetCount = 1,
+  }) {
     return ReportShell.page(
       sheetNumber: sheetNumber,
       sheetCount: sheetCount,
@@ -44,7 +49,7 @@ class SchedulePdfReport {
       flow: [
         ReportShell.section(f, 'BARS BY MEMBER', [
           _header(f),
-          for (final r in schedule.rows) _row(f, r),
+          for (final r in schedule.rows) ...[_row(f, r), _ldLine(f, r)],
           pw.SizedBox(height: 3),
           pw.Container(height: 0.5, color: ReportShell.rule),
           pw.SizedBox(height: 3),
@@ -54,62 +59,96 @@ class SchedulePdfReport {
         pw.Container(
           padding: const pw.EdgeInsets.all(6),
           decoration: pw.BoxDecoration(
-              border: pw.Border.all(color: ReportShell.rule, width: 0.6),
-              borderRadius: pw.BorderRadius.circular(2)),
+            border: pw.Border.all(color: ReportShell.rule, width: 0.6),
+            borderRadius: pw.BorderRadius.circular(2),
+          ),
           child: pw.Text(schedule.note, style: f.t(7.4)),
         ),
       ],
       // All table, nothing to draw.
       showDrawing: false,
       drawing: (height) => pw.SizedBox(height: height),
-      note: 'The schedule is built from the designs this set carries, so a bar '
+      note:
+          'The schedule is built from the designs this set carries, so a bar '
           'here is the bar the member was designed with and not a second opinion. '
-          'Nothing on this page carries a lap or an anchorage length.',
+          'Nothing on this page carries a lap, and the lengths stop at the '
+          'support: the Ld line under each row prints what the ladder asks for '
+          'and what the length gives, which is why every row reads short.',
     );
   }
 
   pw.Widget _header(ReportFonts f) => pw.Padding(
-        padding: const pw.EdgeInsets.only(bottom: 2),
-        child: pw.Row(children: [
-          _cell(f, 'Mark', 34, bold: true),
-          _cell(f, 'Member', 130, bold: true),
-          _cell(f, 'Section', 62, bold: true),
-          _cell(f, 'Bottom', 54, bold: true),
-          _cell(f, 'Top', 54, bold: true),
-          _cell(f, 'Stirrups end / max', 90, bold: true),
-          _cell(f, 'kg', 40, bold: true, right: true),
-        ]),
-      );
+    padding: const pw.EdgeInsets.only(bottom: 2),
+    child: pw.Row(
+      children: [
+        _cell(f, 'Mark', 34, bold: true),
+        _cell(f, 'Member', 130, bold: true),
+        _cell(f, 'Section', 62, bold: true),
+        _cell(f, 'Bottom', 54, bold: true),
+        _cell(f, 'Top', 54, bold: true),
+        _cell(f, 'Stirrups end / max', 90, bold: true),
+        _cell(f, 'kg', 40, bold: true, right: true),
+      ],
+    ),
+  );
 
   pw.Widget _row(ReportFonts f, ScheduleRow r) => pw.Padding(
-        padding: const pw.EdgeInsets.symmetric(vertical: 1.4),
-        child: pw.Row(children: [
-          _cell(f, r.mark, 34),
-          _cell(f, r.member, 130),
-          _cell(f, r.section, 62),
-          _cell(f, r.bottomBars, 54),
-          _cell(f, r.topBars, 54),
-          _cell(f, r.stirrups, 90),
-          _cell(f, r.steelKg.toStringAsFixed(0), 40, right: true),
-        ]),
-      );
+    padding: const pw.EdgeInsets.symmetric(vertical: 1.4),
+    child: pw.Row(
+      children: [
+        _cell(f, r.mark, 34),
+        _cell(f, r.member, 130),
+        _cell(f, r.section, 62),
+        _cell(f, r.bottomBars, 54),
+        _cell(f, r.topBars, 54),
+        _cell(f, r.stirrups, 90),
+        _cell(f, r.steelKg.toStringAsFixed(0), 40, right: true),
+      ],
+    ),
+  );
 
-  pw.Widget _total(ReportFonts f) => pw.Row(children: [
-        _cell(f, 'Total', 34, bold: true),
-        _cell(f, '${schedule.rows.length} members', 130, bold: true),
-        _cell(f, '', 62),
-        _cell(f, '', 54),
-        _cell(f, '', 54),
-        _cell(f, 'main bars only', 90, bold: true),
-        _cell(f, schedule.steelKg.toStringAsFixed(0), 40, bold: true, right: true),
-      ]);
+  /// The Ld line under a row: his ladder's value for the two bar sizes, and
+  /// what the row's own length gives against it, in English because the sheet
+  /// cannot set his Arabic.
+  pw.Widget _ldLine(ReportFonts f, ScheduleRow r) => pw.Padding(
+    padding: const pw.EdgeInsets.only(left: 34, bottom: 2),
+    child: pw.Text(
+      'Ld ${r.ldBottomMm.toStringAsFixed(0)} / ${r.ldTopMm.toStringAsFixed(0)} mm'
+      ' · anchorage 0 mm · ${LdRule.english(r.anchorage)}',
+      style: f.t(6.4),
+    ),
+  );
 
-  pw.Widget _cell(ReportFonts f, String text, double width,
-          {bool bold = false, bool right = false}) =>
-      pw.SizedBox(
-        width: width,
-        child: pw.Text(text,
-            textAlign: right ? pw.TextAlign.right : pw.TextAlign.left,
-            style: f.t(7.4, weight: bold ? pw.FontWeight.bold : pw.FontWeight.normal)),
-      );
+  pw.Widget _total(ReportFonts f) => pw.Row(
+    children: [
+      _cell(f, 'Total', 34, bold: true),
+      _cell(f, '${schedule.rows.length} members', 130, bold: true),
+      _cell(f, '', 62),
+      _cell(f, '', 54),
+      _cell(f, '', 54),
+      _cell(f, 'main bars only', 90, bold: true),
+      _cell(
+        f,
+        schedule.steelKg.toStringAsFixed(0),
+        40,
+        bold: true,
+        right: true,
+      ),
+    ],
+  );
+
+  pw.Widget _cell(
+    ReportFonts f,
+    String text,
+    double width, {
+    bool bold = false,
+    bool right = false,
+  }) => pw.SizedBox(
+    width: width,
+    child: pw.Text(
+      text,
+      textAlign: right ? pw.TextAlign.right : pw.TextAlign.left,
+      style: f.t(7.4, weight: bold ? pw.FontWeight.bold : pw.FontWeight.normal),
+    ),
+  );
 }
