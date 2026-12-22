@@ -20,8 +20,9 @@ Future<void> _openApp(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('home screen opens and marks the built modules ready',
-      (WidgetTester tester) async {
+  testWidgets('home screen opens and marks the built modules ready', (
+    WidgetTester tester,
+  ) async {
     await _openApp(tester);
     // The splash comes first; the home is one tap behind it.
     await tester.tap(find.textContaining('Get started'));
@@ -37,13 +38,16 @@ void main() {
     // model's own lines, and the workbook is a comparison inside a line.
     expect(find.textContaining('EVALUATOR'), findsNothing);
     expect(find.textContaining('OWN ENGINE'), findsWidgets);
-    expect(find.textContaining('NOT AVAILABLE'), findsWidgets);
+    // Every module in the list is built now: the steel tile that said NOT
+    // AVAILABLE is gone rather than shipped without a code behind it, and the
+    // Analysis and Reports tiles carry their own engines.
+    expect(find.textContaining('NOT AVAILABLE'), findsNothing);
     await tester.dragUntilVisible(
-      find.textContaining('NOT VERIFIED'),
+      find.textContaining('10 BUILT / 10'),
       find.byType(Scrollable).first,
       const Offset(0, -300),
     );
-    expect(find.textContaining('NOT VERIFIED'), findsOneWidget);
+    expect(find.textContaining('10 BUILT / 10'), findsOneWidget);
   });
 
   testWidgets('slab screen opens from its entry', (WidgetTester tester) async {
