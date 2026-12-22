@@ -4,6 +4,7 @@ import 'beam_design.dart';
 import 'beam_patterns.dart';
 import 'cover_inputs.dart';
 import 'building_model.dart';
+import 'flange_width.dart';
 import 'continuous_beam.dart';
 
 // The slab load a beam carries, by his Beams sheet's own method.
@@ -307,4 +308,39 @@ double flangeWidthMmFor(BuildingModel model, BeamLine line) {
     if (bf > governing) governing = bf;
   }
   return governing;
+}
+
+/// Both flange widths for a line, side by side, because they are two different
+/// things and a sheet that prints one without the other hides the difference.
+///
+/// [designMm] is his AQ8 rule, and it is the width the positive steel is
+/// designed with: the web plus half the least of the adjacent span, 16 hf and
+/// 0.2 alpha L, capped at 6 hf, with alpha 1.0 single span, 0.8 end spans, 0.7
+/// middle. His workbook's own note calls it a house rule rather than a code
+/// clause, and the clause the print cites for it (8-1-2-6) is absent from the
+/// 2025 edition, so it is never presented as code here.
+///
+/// [beMm] is b_e from cl 6-3-1-8, Eqs 6-27-a and 6-27-b, printed as a check.
+/// Nothing in his workbook reads it: it is a number the clause defines and the
+/// design does not use. Keeping it beside the design width, rather than swapping
+/// one for the other, is the point.
+({double designMm, double beMm, String? review}) flangeWidthsFor(
+    BuildingModel model, BeamLine line) {
+  final design = flangeWidthMmFor(model, line);
+  final axis = line.name[0];
+  final perp = axis == 'X' ? model.ySpans : model.xSpans;
+  final adjacent = perp.fold(0.0, (a, b) => b > a ? b : a) * 1000;
+  final longest = line.beams.map((b) => b.spanM * 1000).fold(0.0, (a, b) => b > a ? b : a);
+  final fw = flangeWidthBe(
+    webWidthMm: model.beamWidthM * 1000,
+    spanMm: longest,
+    slabThicknessMm: model.slabThicknessM * 1000,
+    // The clear spacing to the adjacent beam, not the span: his grid gives the
+    // bay, the clause wants the gap between webs.
+    spacingMm: adjacent - model.beamWidthM * 1000,
+    // The most permissive L2, so b_e here is the largest the clause allows and
+    // a design width under it is under it for every case.
+    ends: FlangeEnds.simplySupported,
+  );
+  return (designMm: design, beMm: fw.beMm, review: fw.review);
 }

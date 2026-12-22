@@ -82,6 +82,11 @@ class BeamLineScreen extends StatelessWidget {
   /// code clause, and the screen repeats that.
   double get flangeWidthMm => flangeWidthMmFor(model, line);
 
+  /// Both widths, so the screen can print the one the design uses beside the one
+  /// the clause defines, instead of resolving the difference silently.
+  ({double designMm, double beMm, String? review}) get flangeWidths =>
+      flangeWidthsFor(model, line);
+
   /// The line designed the way his sheet designs it: the panel reduction plus
   /// the wall and the beam's own weight, both factored, with the section chosen
   /// against that load.
@@ -241,10 +246,17 @@ class BeamLineScreen extends StatelessWidget {
               '${d.shearKN.toStringAsFixed(1)} kN at the face. The two differ, and no cause is claimed '
               'here: his frame is continuous into the columns and this one has pinned ends, but the size '
               'of that effect has not been computed'),
-          _line('T-beam flange', '${flangeWidthMm.toStringAsFixed(0)} mm, from his own AQ8 formula: '
-              'the web plus half the least of the adjacent span, 16 hf and 0.2 alpha L, capped at 6 hf. '
-              'His row for this line prints 650. An office rule, not a code clause, and used only for '
-              'the positive steel'),
+          _line('T-beam flange, design', '${flangeWidths.designMm.toStringAsFixed(0)} mm, from his own '
+              'AQ8 formula: the web plus half the least of the adjacent span, 16 hf and 0.2 alpha L, '
+              'capped at 6 hf, alpha 1.0 single span, 0.8 end spans, 0.7 middle. His row for this line '
+              'prints 650. This is a house rule, not a code clause: the clause the print cites for it, '
+              '8-1-2-6, is absent from the 2025 edition, and the positive steel is the only thing it is '
+              'used for'),
+          _line('T-beam flange, b_e check', '${flangeWidths.beMm.toStringAsFixed(0)} mm from cl 6-3-1-8, '
+              'Eqs 6-27-a and 6-27-b, printed beside the design width because they are two different '
+              'quantities. The design uses the AQ8 width above; b_e is a check and nothing in his '
+              'workbook reads it. '
+              '${flangeWidths.designMm <= flangeWidths.beMm ? "The design width is the smaller of the two." : "The design width is LARGER than b_e here."}'),
           _line('Torsion', 'zero by this model\'s own loading: no load on the line is eccentric. '
               'His BP8 torsion branches are not transcribed, so an eccentric load would make this REVIEW, '
               'not a number'),
