@@ -108,19 +108,22 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'column moment at a joint, top '
-                    '${_n(_worst(line.frame.columnTopMomentsKNm))} kNm, base '
-                    '${_n(_worst(line.frame.columnBaseMomentsKNm))} kNm',
+                    trf('column moment at a joint, top {0} kNm, base {1} kNm', [
+                      _n(_worst(line.frame.columnTopMomentsKNm)),
+                      _n(_worst(line.frame.columnBaseMomentsKNm)),
+                    ]),
                     style: style(11.5, FontWeight.w500, p.textPrimary),
                   ),
                   Text(
-                    'beam end moment, worst '
-                    '${_n(_worst(line.frame.beamEndMomentsKNm))} kNm',
+                    trf('beam end moment, worst {0} kNm', [
+                      _n(_worst(line.frame.beamEndMomentsKNm)),
+                    ]),
                     style: style(11.5, FontWeight.w500, p.textPrimary),
                   ),
                   Text(
-                    'column axial, worst '
-                    '${_n(_worst(line.frame.columnAxialKN), 1)} kN',
+                    trf('column axial, worst {0} kN', [
+                      _n(_worst(line.frame.columnAxialKN), 1),
+                    ]),
                     style: style(11.5, FontWeight.w500, p.textPrimary),
                   ),
                 ],

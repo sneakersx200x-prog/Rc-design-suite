@@ -174,7 +174,9 @@ class _SlabScreenState extends State<SlabScreen> {
       ),
       const SizedBox(height: 6),
       Text(
-        'Spacing is not calculated on this screen, so the drawing shows the bars without one.',
+        tr(
+          'Spacing is not calculated on this screen, so the drawing shows the bars without one.',
+        ),
         style: TextStyle(
           fontFamily: 'Manrope',
           fontFamilyFallback: ['NotoSansArabic'],
@@ -234,7 +236,9 @@ class _SlabScreenState extends State<SlabScreen> {
       SheetFixed(label: 'Aggregate', value: '2', source: 'Inputs!E1877'),
       const SizedBox(height: 8),
       Text(
-        'These three drive the cover table and are carried from the workbook as they stand, not chosen on this screen.',
+        tr(
+          'These three drive the cover table and are carried from the workbook as they stand, not chosen on this screen.',
+        ),
         style: TextStyle(
           fontFamily: 'Manrope',
           fontFamilyFallback: ['NotoSansArabic'],
@@ -305,8 +309,8 @@ class _SlabScreenState extends State<SlabScreen> {
               borderRadius: BorderRadius.circular(12),
             ),
           ),
-          child: const Text(
-            'Panel table',
+          child: Text(
+            tr('Panel table'),
             style: TextStyle(
               fontFamily: 'Manrope',
               fontFamilyFallback: ['NotoSansArabic'],

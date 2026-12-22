@@ -6,6 +6,7 @@ import 'slab_engine.dart';
 import 'app_state.dart';
 import 'port_notice.dart';
 import 'number_input.dart';
+import 'l10n.dart';
 
 // ---------------------------------------------------------------------------
 // Panel table: the per-panel moments and steel for a one-way solid slab.
@@ -23,19 +24,29 @@ class PanelScreen extends StatefulWidget {
 
 class _PanelScreenState extends State<PanelScreen> {
   late final List<TextEditingController> _spans = [
-    for (final v in AppState.instance.numbers('panels', 'spans', [5.0, 4.0, 6.0]))
+    for (final v in AppState.instance.numbers('panels', 'spans', [
+      5.0,
+      4.0,
+      6.0,
+    ]))
       TextEditingController(text: v.toStringAsFixed(1)),
   ];
   late final List<int> _continuity = [
-    for (final v in AppState.instance.numbers('panels', 'continuity', [1, 0, 2]))
+    for (final v in AppState.instance.numbers('panels', 'continuity', [
+      1,
+      0,
+      2,
+    ]))
       v.toInt(),
   ];
 
-  void _saveSpans() => AppState.instance
-      .touch('panels', 'spans', [for (final c in _spans) parseNumber(c.text) ?? 0.0]);
+  void _saveSpans() => AppState.instance.touch('panels', 'spans', [
+    for (final c in _spans) parseNumber(c.text) ?? 0.0,
+  ]);
 
-  void _saveContinuity() =>
-      AppState.instance.touch('panels', 'continuity', [for (final c in _continuity) c]);
+  void _saveContinuity() => AppState.instance.touch('panels', 'continuity', [
+    for (final c in _continuity) c,
+  ]);
 
   @override
   void dispose() {
@@ -61,8 +72,10 @@ class _PanelScreenState extends State<PanelScreen> {
         backgroundColor: Sheet.p.groundTop,
         foregroundColor: Sheet.p.ink,
         elevation: 0,
-        title: Text('لوحة البحور | Panel table',
-            style: TextStyle(fontSize: 16, color: Sheet.p.ink)),
+        title: Text(
+          tr('لوحة البحور | Panel table'),
+          style: TextStyle(fontSize: 16, color: Sheet.p.ink),
+        ),
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
@@ -78,16 +91,24 @@ class _PanelScreenState extends State<PanelScreen> {
               borderRadius: BorderRadius.circular(6),
             ),
             child: Text(
-              'NOT VERIFIED - DO NOT USE FOR FINAL DESIGN\n'
-              'wu = ${_wu(i).toStringAsFixed(3)} kN/m² محمّل من الشيت (Loads!C34)، غير محسوب هنا | carried from Loads!C34, not computed here',
-              style: TextStyle(color: Sheet.p.review, fontSize: 12, height: 1.5),
+              trf(
+                'NOT VERIFIED - DO NOT USE FOR FINAL DESIGN\nwu = {0} kN/m², carried from Loads!C34 and not computed here',
+                [_wu(i).toStringAsFixed(3)],
+              ),
+              style: TextStyle(
+                color: Sheet.p.review,
+                fontSize: 12,
+                height: 1.5,
+              ),
             ),
           ),
           const SizedBox(height: 16),
           for (var k = 0; k < _spans.length; k++) cPanelCard(context, k, i),
           const SizedBox(height: 20),
           Text(
-            'المعاملات من جداول Tables: موجب 8/10/12، سالب 10/12، حد المرونة K_lim = 0.223232 (Loads!C17).',
+            tr(
+              'المعاملات من جداول Tables: موجب 8/10/12، سالب 10/12، حد المرونة K_lim = 0.223232 (Loads!C17).',
+            ),
             style: TextStyle(color: Sheet.p.muted, fontSize: 11, height: 1.6),
           ),
         ],
@@ -116,13 +137,20 @@ class _PanelScreenState extends State<PanelScreen> {
         // card is white and the text on it is ink.
         color: Sheet.p.card,
         borderRadius: BorderRadius.circular(6),
-        border: Border(left: BorderSide(color: r.applicable ? Sheet.p.brand : Sheet.p.review, width: 3)),
+        border: Border(
+          left: BorderSide(
+            color: r.applicable ? Sheet.p.brand : Sheet.p.review,
+            width: 3,
+          ),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('بحر ${k + 1} | Panel ${k + 1}',
-              style: TextStyle(color: Sheet.p.ink, fontSize: 13)),
+          Text(
+            'بحر ${k + 1} | Panel ${k + 1}',
+            style: TextStyle(color: Sheet.p.ink, fontSize: 13),
+          ),
           const SizedBox(height: 6),
           Row(
             children: [
@@ -130,7 +158,9 @@ class _PanelScreenState extends State<PanelScreen> {
                 width: 110,
                 child: TextField(
                   controller: _spans[k],
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   textDirection: TextDirection.ltr,
                   style: TextStyle(color: Sheet.p.ink, fontSize: 14),
                   decoration: InputDecoration(
@@ -142,7 +172,9 @@ class _PanelScreenState extends State<PanelScreen> {
                     // one on a light page, instead of a dark box on both.
                     fillColor: Sheet.p.fill.withValues(alpha: 0.06),
                     isDense: true,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(4),
+                    ),
                   ),
                   onChanged: (_) {
                     _saveSpans();
@@ -157,8 +189,10 @@ class _PanelScreenState extends State<PanelScreen> {
                   children: [
                     for (var c = 0; c < 3; c++)
                       ChoiceChip(
-                        label: Text(['بسيط', 'طرف مستمر', 'طرفان'][c],
-                            style: const TextStyle(fontSize: 10)),
+                        label: Text(
+                          ['بسيط', 'طرف مستمر', 'طرفان'][c],
+                          style: const TextStyle(fontSize: 10),
+                        ),
                         selected: _continuity[k] == c,
                         onSelected: (_) {
                           setState(() => _continuity[k] = c);
@@ -172,22 +206,51 @@ class _PanelScreenState extends State<PanelScreen> {
           ),
           const SizedBox(height: 8),
           if (!r.applicable)
-            Text(r.note,
-                style: TextStyle(color: Sheet.p.review, fontSize: 12, height: 1.4))
+            Text(
+              r.note,
+              style: TextStyle(
+                color: Sheet.p.review,
+                fontSize: 12,
+                height: 1.4,
+              ),
+            )
           else
             Column(
               children: [
-                _kv('M+', '${r.mPos.toStringAsFixed(2)} kN·m/m', 'wu·L²/${[8, 10, 12][_continuity[k]]}'),
-                _kv('M-', '${r.mNeg.toStringAsFixed(2)} kN·m/m', _continuity[k] == 0 ? '—' : 'wu·L²/${[0, 10, 12][_continuity[k]]}'),
-                _kv('As+', '${r.asPos.toStringAsFixed(0)} mm²/m', 'fcd·b·x/fyd ≥ As,min'),
-                _kv('As-', '${r.asNeg.toStringAsFixed(0)} mm²/m',
-                    r.mNeg <= 0 ? '—' : 'fcd·b·x/fyd ≥ As,min'),
-                _kv('Mu,lim', '${r.muLim.toStringAsFixed(2)} kN·m/m',
-                    r.flexureOk ? 'PASS | M+ ≤ Mu,lim' : 'FAIL | M+ > Mu,lim',
-                    color: r.flexureOk ? Sheet.p.pass : Sheet.p.fail),
-                _kv('q / q_cu', '${r.q.toStringAsFixed(3)} / ${r.qcu.toStringAsFixed(3)} N/mm²',
-                    r.shearOk ? 'PASS | cl 4-2-2-2' : 'FAIL | cl 4-2-2-2',
-                    color: r.shearOk ? Sheet.p.pass : Sheet.p.fail),
+                _kv(
+                  'M+',
+                  '${r.mPos.toStringAsFixed(2)} kN·m/m',
+                  'wu·L²/${[8, 10, 12][_continuity[k]]}',
+                ),
+                _kv(
+                  'M-',
+                  '${r.mNeg.toStringAsFixed(2)} kN·m/m',
+                  _continuity[k] == 0
+                      ? '—'
+                      : 'wu·L²/${[0, 10, 12][_continuity[k]]}',
+                ),
+                _kv(
+                  'As+',
+                  '${r.asPos.toStringAsFixed(0)} mm²/m',
+                  'fcd·b·x/fyd ≥ As,min',
+                ),
+                _kv(
+                  'As-',
+                  '${r.asNeg.toStringAsFixed(0)} mm²/m',
+                  r.mNeg <= 0 ? '—' : 'fcd·b·x/fyd ≥ As,min',
+                ),
+                _kv(
+                  'Mu,lim',
+                  '${r.muLim.toStringAsFixed(2)} kN·m/m',
+                  r.flexureOk ? 'PASS | M+ ≤ Mu,lim' : 'FAIL | M+ > Mu,lim',
+                  color: r.flexureOk ? Sheet.p.pass : Sheet.p.fail,
+                ),
+                _kv(
+                  'q / q_cu',
+                  '${r.q.toStringAsFixed(3)} / ${r.qcu.toStringAsFixed(3)} N/mm²',
+                  r.shearOk ? 'PASS | cl 4-2-2-2' : 'FAIL | cl 4-2-2-2',
+                  color: r.shearOk ? Sheet.p.pass : Sheet.p.fail,
+                ),
               ],
             ),
         ],
@@ -196,34 +259,37 @@ class _PanelScreenState extends State<PanelScreen> {
   }
 
   Widget _kv(String k, String v, String note, {Color? color}) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 3),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(
-              width: 62,
-              child: Text(k,
-                  style: TextStyle(color: Sheet.p.muted, fontSize: 12)),
-            ),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(v,
-                      style: TextStyle(
-                          color: color ?? Sheet.p.ink,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600)),
-                  Text(note,
-                      textDirection: TextDirection.ltr,
-                      style: TextStyle(
-                          color: Sheet.p.muted, fontSize: 10)),
-                ],
-              ),
-            ),
-          ],
+    padding: const EdgeInsets.symmetric(vertical: 3),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 62,
+          child: Text(k, style: TextStyle(color: Sheet.p.muted, fontSize: 12)),
         ),
-      );
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                v,
+                style: TextStyle(
+                  color: color ?? Sheet.p.ink,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              Text(
+                note,
+                textDirection: TextDirection.ltr,
+                style: TextStyle(color: Sheet.p.muted, fontSize: 10),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
 
   /// Ultimate load as the workbook holds it: Loads!C34 = MAX(wu_f, wu_r) =
   /// 12.853 kN/m2 in build311, unchanged from build280. Carried, not derived, and the banner says

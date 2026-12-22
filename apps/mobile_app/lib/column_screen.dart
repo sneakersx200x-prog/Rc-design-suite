@@ -1042,8 +1042,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
         Padding(
           padding: EdgeInsets.only(top: 2, bottom: 4),
           child: Text(
-            'Leave a field as it is and the engine\'s own value stands. Type one and it replaces the '
-            'engine\'s for this row: the capacities, the steel and the utilisation are recomputed on yours.',
+            tr(
+              'Leave a field as it is and the engine\'s own value stands. Type one and it replaces the engine\'s for this row: the capacities, the steel and the utilisation are recomputed on yours.',
+            ),
             style: TextStyle(
               fontFamily: 'Manrope',
               fontFamilyFallback: ['NotoSansArabic'],
@@ -1087,7 +1088,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
       children: [
         const SizedBox(height: 8),
         Text(
-          'STRAIN-COMPATIBILITY CROSS-CHECK  NOT VERIFIED',
+          tr('STRAIN-COMPATIBILITY CROSS-CHECK  NOT VERIFIED'),
           style: TextStyle(
             fontFamily: 'Manrope',
             fontFamilyFallback: ['NotoSansArabic'],
@@ -1271,7 +1272,7 @@ class _Hero extends StatelessWidget {
           Row(
             children: [
               Text(
-                'GOVERNING CHECK',
+                tr('GOVERNING CHECK'),
                 style: MTypeSheet.meta.copyWith(
                   fontFamily: 'Manrope',
                   fontFamilyFallback: ['NotoSansArabic'],

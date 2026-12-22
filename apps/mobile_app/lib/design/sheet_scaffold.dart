@@ -101,6 +101,11 @@ class SheetTopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The screen's own title and eyebrow go through the dictionary here, so a
+    // screen passes its English and gets the reader's language without every
+    // screen remembering to wrap them.
+    final name = tr(title);
+    final eyebrow = tr(subtitle);
     return Padding(
       padding: const EdgeInsets.fromLTRB(14, 10, 16, 10),
       child: Row(
@@ -121,7 +126,7 @@ class SheetTopBar extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  title,
+                  name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: MTypeSheet.screen.copyWith(
@@ -131,7 +136,7 @@ class SheetTopBar extends StatelessWidget {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  subtitle,
+                  eyebrow,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: MTypeSheet.eyebrow.copyWith(
@@ -232,7 +237,7 @@ class SheetTabs extends StatelessWidget {
                       color: index == i ? Sheet.p.ink : Sheet.p.muted,
                     ),
                     child: Text(
-                      tabs[i],
+                      tr(tabs[i]),
                       textAlign: TextAlign.center,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -272,6 +277,8 @@ class SectionLabel extends StatelessWidget {
     // it tells a reader whose number they are looking at before they read it.
     final ours =
         trailing != null && trailing!.toUpperCase().contains('OWN ENGINE');
+    final name = tr(text);
+    final note = trailing == null ? null : tr(trailing!);
     final nameStyle = MTypeSheet.section.copyWith(
       fontFamily: 'Manrope',
       fontFamilyFallback: const ['NotoSansArabic'],
@@ -293,10 +300,10 @@ class SectionLabel extends StatelessWidget {
         const gap = 10.0;
         const minRule = 16.0; // the rule keeps a visible length of its own
         final room = box.maxWidth;
-        var nameW = _wanted(context, text, nameStyle);
+        var nameW = _wanted(context, name, nameStyle);
         var trailW = trailing == null
             ? 0.0
-            : _wanted(context, trailing!, trailStyle);
+            : _wanted(context, note!, trailStyle);
         if (room.isFinite) {
           if (trailing != null) {
             final forNote = room - nameW - 2 * gap - minRule;
@@ -315,7 +322,7 @@ class SectionLabel extends StatelessWidget {
         final stacked =
             trailing != null &&
             room.isFinite &&
-            trailW < _wanted(context, trailing!, trailStyle) - 0.5;
+            trailW < _wanted(context, note!, trailStyle) - 0.5;
         if (stacked) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -325,7 +332,7 @@ class SectionLabel extends StatelessWidget {
                   SizedBox(
                     width: room.isFinite ? nameW : null,
                     child: Text(
-                      text,
+                      name,
                       maxLines: 1,
                       softWrap: false,
                       overflow: TextOverflow.ellipsis,
@@ -342,9 +349,9 @@ class SectionLabel extends StatelessWidget {
               Align(
                 alignment: AlignmentDirectional.centerEnd,
                 child: Text(
-                  trailing!,
+                  note!,
                   maxLines: 2,
-                  textAlign: TextAlign.right,
+                  textAlign: TextAlign.end,
                   style: trailStyle,
                 ),
               ),
@@ -356,7 +363,7 @@ class SectionLabel extends StatelessWidget {
             SizedBox(
               width: room.isFinite ? nameW : null,
               child: Text(
-                text,
+                name,
                 maxLines: 1,
                 softWrap: false,
                 overflow: TextOverflow.ellipsis,
@@ -370,11 +377,11 @@ class SectionLabel extends StatelessWidget {
               SizedBox(
                 width: room.isFinite ? trailW : null,
                 child: Text(
-                  trailing!,
+                  note!,
                   maxLines: 1,
                   softWrap: false,
                   overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.right,
+                  textAlign: TextAlign.end,
                   style: trailStyle,
                 ),
               ),
@@ -450,7 +457,7 @@ class SheetField extends StatelessWidget {
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
-                textAlign: TextAlign.right,
+                textAlign: TextAlign.end,
                 textDirection: TextDirection.ltr,
                 style: TextStyle(
                   fontFamily: 'Manrope',
@@ -538,7 +545,7 @@ class SheetValue extends StatelessWidget {
                 const SizedBox(width: 12),
                 Text(
                   missing ? 'not read' : value,
-                  textAlign: TextAlign.right,
+                  textAlign: TextAlign.end,
                   style: MTypeSheet.value.copyWith(
                     fontFamily: 'Manrope',
                     fontFamilyFallback: ['NotoSansArabic'],

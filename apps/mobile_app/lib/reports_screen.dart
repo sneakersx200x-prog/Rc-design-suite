@@ -7,6 +7,7 @@ import 'design/system/tokens.dart';
 import 'report/report_action.dart';
 import 'report/report_files.dart';
 import 'report/set_for_app.dart';
+import 'l10n.dart';
 
 /// What the app has exported, in one list: the name, the date and the size,
 /// and a tap that hands the file to the phone's own share sheet.
@@ -49,8 +50,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
         await showDialog<void>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: const Text(
-              'The set is saved, but the share sheet did not open',
+            title: Text(
+              tr('The set is saved, but the share sheet did not open'),
             ),
             content: SingleChildScrollView(
               child: SelectableText('${saved.path}\n\n${saved.shareError}'),
@@ -58,7 +59,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(ctx).pop(),
-                child: const Text('Close'),
+                child: Text(tr('Close')),
               ),
             ],
           ),
@@ -76,12 +77,12 @@ class _ReportsScreenState extends State<ReportsScreen> {
         await showDialog<void>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: const Text('The set could not be made'),
+            title: Text(tr('The set could not be made')),
             content: SingleChildScrollView(child: SelectableText('$e')),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(ctx).pop(),
-                child: const Text('Close'),
+                child: Text(tr('Close')),
               ),
             ],
           ),

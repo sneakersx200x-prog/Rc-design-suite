@@ -9,6 +9,7 @@ import 'design/sheet_stored_values.dart';
 import 'design/tokens.dart';
 import 'eval/value.dart';
 import 'eval/workbook_service.dart';
+import 'l10n.dart';
 
 // ---- combined footing -----------------------------------------------------
 // His Combined Footing sheet is one design, not a table: the value in column C,
@@ -145,8 +146,9 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
         ]),
         const SizedBox(height: 4),
         Text(
-          'The app has no combined-footing calculation of its own. Every number on this screen is a value his file stored, '
-          'shown with the cell it came from, and nothing here was worked out by the app.',
+          tr(
+            'The app has no combined-footing calculation of its own. Every number on this screen is a value his file stored, shown with the cell it came from, and nothing here was worked out by the app.',
+          ),
           style: TextStyle(
             fontFamily: 'Manrope',
             fontFamilyFallback: ['NotoSansArabic'],
@@ -281,7 +283,9 @@ class _VerdictCard extends StatelessWidget {
           ],
           const SizedBox(height: 6),
           Text(
-            'C4 his status, B5 his verdict line, exactly as his sheet writes them',
+            tr(
+              'C4 his status, B5 his verdict line, exactly as his sheet writes them',
+            ),
             style: TextStyle(
               fontFamily: 'Manrope',
               fontFamilyFallback: ['NotoSansArabic'],

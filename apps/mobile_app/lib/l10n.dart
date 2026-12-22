@@ -499,6 +499,100 @@ const Map<String, String> _ar = {
   'Cell': 'الخلية',
   'This project holds no walls. Add one, and it is designed by the same engine the demo rows used.': 'هذا المشروع بلا حوائط. أضف حائطاً، وسيصممه المحرك نفسه الذي صمم به السطور التجريبية.',
 
+  // Language sweep: the strings these screens already asked tr() for and the
+  // dictionary did not yet carry. A missing key falls back to English, so an
+  // untranslated line was visible on a render but invisible in the diff.
+  'Frame analysis': 'تحليل الإطار',
+  'column moment at a joint, top {0} kNm, base {1} kNm':
+      'عزم العمود عند العقدة، أعلى {0} ك.ن.م، وأسفل {1} ك.ن.م',
+  'beam end moment, worst {0} kNm': 'عزم نهاية الكمرة، الأقصى {0} ك.ن.م',
+  'column axial, worst {0} kN': 'المحوري في العمود، الأقصى {0} ك.ن',
+  'The shear and side-steel checks, as his sheet states them':
+      'فحوص القص وحديد الجانب كما يذكرها الشيت',
+  'DESIGN': 'التصميم',
+  'BARS': 'الأسياخ',
+  'Bar lengths stop at the support: anchorage and lap are not added, because his Ld table is not transcribed yet. They are not guessed.': 'أطوال الأسياخ تتوقف عند الركيزة: التثبيت والتراكب غير مضافين، لأن جدول Ld لم يُنقل بعد. وليست مُخمَّنة.',
+  'The moments are the elastic solution for this line: three-moment equation over its own spans, end supports pinned. The section is chosen here by the app from those moments, using his workbook\\\'s own flexure and shear formulas.': 'العزوم هي الحل المرن لهذا الخط: معادلة الثلاث عزوم على بحوره، والركائز الطرفية مفصلية. والمقطع يختاره التطبيق من هذه العزوم بمعادلات الشيت نفسه للانحناء والقص.',
+  'No file is needed for this list. The load is the panel reduction for the slab plus the ': 'هذه القائمة لا تحتاج ملفاً. الحمل هو تخفيض البلاطة للبلاطة زائد ما يضيفه كل خط كمرة من وزنه وحمله.',
+  'Every group is REVIEW for one reason, and it is the cover, not the section: ': 'كل مجموعة مراجعة لسبب واحد، وهو الغطاء لا المقطع: {0} مم منفذة مقابل {1} مم يطلبها جدول ٢-٢٨ عند {2} ساعة. وحساب كل مقطع سليم؛ والغطاء أقل.',
+  '{0} groups': 'المجموعات {0}',
+  'Frame basis: a 2-D frame in the plane of each grid line, gross EI, fixed base, envelope over ': 'أساس الإطار: إطار ثنائي الأبعاد في مستوى كل خط شبكة، بعزم قصور إجمالي، وقاعدة مثبتة، ومظروف على',
+  'Published size  b × h': 'المقاس المنشور  b × h',
+  'Demand at that size  Pd': 'الطلب عند هذا المقاس  Pd',
+  'Capacity at that size  P cap': 'السعة عند هذا المقاس  P cap',
+  'Leave a field as it is and the engine\\\'s own value stands. Type one and it replaces the engine\\\'s for this row: the capacities, the steel and the utilisation are recomputed on yours.': 'اترك الحقل كما هو فيسري رقم المحرك. وإذا كتبت فيه حلاً محله في هذا السطر: السعات والحديد والاستغلال تُحسب على رقمك.',
+  'STRAIN-COMPATIBILITY CROSS-CHECK  NOT VERIFIED':
+      'تحقق توافق الانفعالات  غير مُتحقق منه',
+  'The app has no combined-footing calculation of its own. Every number on this screen is a value his file stored, shown with the cell it came from, and nothing here was worked out by the app.': 'التطبيق لا يملك حساب قاعدة مشتركة خاصاً به. كل رقم في هذه الشاشة قيمة خزّنها ملفه، معروضة مع الخلية التي جاءت منها، ولا شيء هنا حسبه التطبيق.',
+  'C4 his status, B5 his verdict line, exactly as his sheet writes them':
+      'C4 حالته، وB5 سطر حكمه، كما يكتبهما الشيت حرفياً',
+  'The list opens on the footing with the highest utilisation of its bearing pressure against the allowable.':
+      'القائمة تفتح على القاعدة الأعلى استغلالاً لضغط التربة مقابل المسموح.',
+  'LOADS': 'الأحمال',
+  'The floor has {0} kN of factored slab load; the lines apply {1} kN. The difference must be zero, ': 'حمل البلاطة المضروب على الدور {0} ك.ن، والخطوط تطبق {1} ك.ن. والفرق يجب أن يكون صفراً، فهو إما حساب خاطئ أو حمل غير موزع.',
+  'The frame analysis is fed by these numbers: every beam line carries its slab by its own ': 'تحليل الإطار يُغذَّى من هذه الأرقام: كل خط كمرة يحمل بلاطته بعرض تجميعه الخاص، ووزنه الذاتي، والحائط حيث يوجد، والحمل الحي منفصلاً. وكل حقل أعلاه قابل للتعديل، وكل تعديل يعيد حساب الأحمال والإطار معها.',
+  'Reset to the values his file used': 'أعد القيم التي استخدمها ملفه',
+  'These are his building\\\'s own numbers: three bays of 5 m one way and two of 6 m the other, five floors, 3.1 m storeys, and the areal load the Loads screen computes. They are a starting point, not a claim about your building. Change any of them.': 'هذه أرقام مبناه هو: ثلاثة بحور 5 م في اتجاه وبحران 6 م في الآخر، وخمسة أدوار، وارتفاع دور 3.1 م، والحمل المساحي الذي تحسبه شاشة الأحمال. وهي نقطة بداية لا حكم على مبناك. غيّر أي منها.',
+  'Nothing here is sent anywhere and no workbook is read. The project is a JSON file in the app\\\'s own folder, named after the project.': 'لا شيء هنا يُرسَل إلى أي مكان ولا يُقرأ أي ملف إكسل. المشروع ملف JSON في مجلد التطبيق نفسه، باسم المشروع.',
+  'Tap an intersection to take a column off, tap it again to put it back.':
+      'اضغط تقاطعاً لتُزيل عموداً، واضغطه مرة أخرى لتعيده.',
+  'Storey height': 'ارتفاع الدور',
+  'NEW': 'جديد',
+  'No projects yet': 'لا مشاريع بعد',
+  'A project keeps the numbers you type for each module. Make one, then every screen you edit is saved into it.': 'المشروع يحفظ الأرقام التي تكتبها لكل وحدة. أنشئ مشروعاً، فكل شاشة تعدّلها تُحفظ فيه.',
+  'saved on an older model: its numbers came from an engine that has changed':
+      'محفوظ على نموذج أقدم: أرقامه من محرك تغيّر',
+  'A design changes. If a project kept the numbers that came out of an older run, the screen would show a result the current inputs no longer produce. Keeping only the inputs means what you see is always what the engines say now.': 'التصميم يتغير. ولو احتفظ المشروع بأرقام خرجت من تشغيل أقدم، لعرضت الشاشة نتيجة لا تنتجها المدخلات الحالية. والاحتفاظ بالمدخلات وحدها يعني أن ما تراه هو ما يقوله المحرك الآن.',
+  'INPUTS': 'المدخلات',
+  'The set is saved, but the share sheet did not open':
+      'تم حفظ المجموعة، لكن نافذة المشاركة لم تُفتح',
+  'Close': 'إغلاق',
+  'The set could not be made': 'تعذر إنشاء المجموعة',
+  'Schedules': 'الجداول',
+  '{0} LINES': 'الخطوط {0}',
+  'one row per member': 'سطر لكل عنصر',
+  'bottom': 'سفلي',
+  'top': 'علوي',
+  'stirrups end / max': 'الكانات الطرفية / الأقصى',
+  'steel kg': 'الحديد كجم',
+  'Ld bottom / top': 'Ld سفلي / علوي',
+  'ld, code': 'ld من الكود',
+  'needs ld + 0.30d': 'يحتاج ld + 0.30d',
+  'has alpha(Mu/Qu)+la': 'لديه alpha(Mu/Qu)+la',
+  'cl 4-2-5-3-1': 'بند 4-2-5-3-1',
+  'TOTALS': 'الإجماليات',
+  'Main bars': 'الأسياخ الرئيسية',
+  'Stirrups': 'الكانات',
+  'not in the total': 'ليس في الإجمالي',
+  'printed with their spacing on each row': 'مطبوعة بتباعدها في كل سطر',
+  'Slab marks': 'علامات البلاطات',
+  '{0} marks on the schedule page, one line each':
+      '{0} علامة في صفحة الجدول، سطر لكل واحدة',
+  'The app designs on its own and needs no file. Opening a workbook here is optional and is for checking only: his sheet\\\'s stored values are shown beside the app\\\'s numbers so a difference can be seen. Nothing on any design screen reads from it.': 'التطبيق يصمم بنفسه ولا يحتاج ملفاً. وفتح ملف إكسل هنا اختياري وللمراجعة فقط: القيم المخزنة في شيت الشيت تُعرض بجانب أرقام التطبيق حتى يُرى الفرق. ولا شيء في أي شاشة تصميم يقرأ منه.',
+  'REVIEW: his workbook has no rule for a slab top strip. The length used is his own ':
+      'مراجعة: لا قاعدة في شيت الشيت لشريط علوي للبلاطة. والطول المستخدم هو',
+  'The panel opened out: the top face with its strips above, the bottom mesh below, {0} mm ':
+      'البلاطة مفتوحة: الوجه العلوي وشرائطه أعلاه، وشبكة السفلية أسفله، {0} مم',
+  'Spacing is not calculated on this screen, so the drawing shows the bars without one.':
+      'التباعد غير محسوب في هذه الشاشة، فالرسم يُظهر الأسياخ بلا تباعد.',
+  'written to the sheet\\\'s cells on run': 'مكتوب في خلايا الشيت عند التشغيل',
+  'These three drive the cover table and are carried from the workbook as they stand, not chosen on this screen.': 'هذه الثلاثة تحكم جدول الغطاء ومنقولة من الشيت كما هي، ولا تُختار في هذه الشاشة.',
+  'Panel table': 'جدول البلاطات',
+  'Name': 'الاسم',
+  'Walls': 'الحوائط',
+  '{0} WALLS': 'الحوائط {0}',
+  '{0} walls': '{0} حائط',
+  'no state': 'لا حالة',
+  'WALL {0}': 'حائط {0}',
+  'CAPACITY, EQ 6-56': 'السعة، معادلة ⁨6-56⁩',
+  'MOMENT ROUTE, 6-4-2 TO 6-4-6': 'مسار العزم، من ⁨6-4-2⁩ إلى ⁨6-4-6⁩',
+  'clears, nothing to print': 'يجتاز، فلا شيء يُطبع',
+  '{0} BUILT / {1}': '{0} مبني / {1}',
+  'This file has changed since the app last read it. Open it again to read the new version.': 'تغيّر هذا الملف منذ آخر قراءة للتطبيق. افتحه مرة أخرى لقراءة النسخة الجديدة.',
+  'The file is saved, but the share sheet did not open':
+      'تم حفظ الملف، لكن نافذة المشاركة لم تُفتح',
+  'The report could not be made': 'تعذر إنشاء التقرير',
+  'PDF report for this page': 'تقرير PDF لهذه الصفحة',
   // About
   'RC Design Suite · ECP 203 / 2025':
       'RC Design Suite · الكود المصري 203 / 2025',

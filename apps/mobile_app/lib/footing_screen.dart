@@ -100,7 +100,9 @@ class _FootingScreenState extends State<FootingScreen> {
       for (var i = 0; i < rows.length; i++) _footingRow(i, rows[i]),
       const SizedBox(height: 14),
       Text(
-        'The list opens on the footing with the highest utilisation of its bearing pressure against the allowable.',
+        tr(
+          'The list opens on the footing with the highest utilisation of its bearing pressure against the allowable.',
+        ),
         style: TextStyle(
           fontFamily: 'Manrope',
           fontFamilyFallback: ['NotoSansArabic'],

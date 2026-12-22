@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
+
 import 'number_input.dart';
 
 // The constructor takes named parameters and assigns them to private fields.
@@ -348,7 +349,20 @@ class ProjectStore {
     return p;
   }
 
-  Future<void> save(Project p) async {
+  /// Writes go one at a time. Two screens can flush at the same instant (a
+  /// language switch, then the screen that switched it closing), and two
+  /// writes to one file race: the second rename finds the first one's temp
+  /// file already gone and fails with PathNotFound. Chaining them keeps the
+  /// order the app asked for and leaves one temp file at a time.
+  Future<void> _writes = Future<void>.value();
+
+  Future<void> save(Project p) {
+    final next = _writes.then((_) => _write(p));
+    _writes = next.catchError((Object _) {});
+    return next;
+  }
+
+  Future<void> _write(Project p) async {
     await _ensure();
     final dir = await directory();
     final target = File('${dir.path}/${p.fileName}');

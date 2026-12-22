@@ -5,6 +5,7 @@ import 'design/home_premium.dart';
 import 'reports_screen.dart';
 import 'ownership.dart';
 import 'design/system/tokens.dart';
+import 'l10n.dart';
 
 // Settings. Nothing here is needed to design: the workbook is a comparison,
 // not a dependency, and it is offered here rather than on the home screen so
@@ -87,9 +88,9 @@ class SettingsScreen extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            'The app designs on its own and needs no file. Opening a workbook here is optional and is for '
-            'checking only: his sheet\'s stored values are shown beside the app\'s numbers so a difference can '
-            'be seen. Nothing on any design screen reads from it.',
+            tr(
+              'The app designs on its own and needs no file. Opening a workbook here is optional and is for checking only: his sheet\'s stored values are shown beside the app\'s numbers so a difference can be seen. Nothing on any design screen reads from it.',
+            ),
             style: TextStyle(
               fontFamily: 'Manrope',
               fontFamilyFallback: ['NotoSansArabic'],

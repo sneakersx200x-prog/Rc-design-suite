@@ -5,6 +5,7 @@ import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'loads_engine.dart';
 import 'number_input.dart';
+import 'l10n.dart';
 
 // ---- loads ----------------------------------------------------------------
 // The areal load chain, and the first screen he can change rather than read.
@@ -179,7 +180,7 @@ class _LoadsScreenState extends State<LoadsScreen> {
             alignment: Alignment.centerLeft,
             child: TextButton(
               onPressed: changed ? _reset : null,
-              child: const Text('Reset to the values his file used'),
+              child: Text(tr('Reset to the values his file used')),
             ),
           ),
           const SizedBox(height: 14),
@@ -276,7 +277,7 @@ class _Hero extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(bottom: 6),
                 child: Text(
-                  'kN/m²',
+                  tr('kN/m²'),
                   style: MTypeSheet.unit.copyWith(
                     fontFamily: 'Manrope',
                     fontFamilyFallback: ['NotoSansArabic'],
@@ -449,7 +450,7 @@ class _Outcome extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.only(left: 6),
                     child: Text(
-                      'kN/m²',
+                      tr('kN/m²'),
                       style: MTypeSheet.unit.copyWith(fontFamily: 'Manrope'),
                     ),
                   ),

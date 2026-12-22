@@ -23,11 +23,19 @@ class FrameLoadsScreen extends StatefulWidget {
 class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
   late final Map<String, TextEditingController> _edits = {};
 
-  static const _keys = ['slabDead', 'finishes', 'live', 'wall', 'deadFactor', 'liveFactor'];
+  static const _keys = [
+    'slabDead',
+    'finishes',
+    'live',
+    'wall',
+    'deadFactor',
+    'liveFactor',
+  ];
 
   /// The project's one load model, not a second set of fields of this screen's
   /// own: editing here edits the loads the beams and the slabs are designed on.
-  FrameLoadInputs get _inputs => FrameLoadInputs.fromLoads(AppState.instance.loads);
+  FrameLoadInputs get _inputs =>
+      FrameLoadInputs.fromLoads(AppState.instance.loads);
 
   @override
   void initState() {
@@ -84,7 +92,9 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
     final heaviest = result.heaviestJoint;
     // One frame, not the whole grid: the X beams on the first grid line, which
     // is the frame the elevation draws.
-    final xLines = result.lines.where((l) => l.alongX && l.gridIndex == 0).toList();
+    final xLines = result.lines
+        .where((l) => l.alongX && l.gridIndex == 0)
+        .toList();
 
     return SheetScaffold(
       title: tr('Frame loads'),
@@ -96,64 +106,98 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
       onTab: (_) {},
       actions: [
         GestureDetector(
-          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-              builder: (_) => const FrameActionsScreen())),
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const FrameActionsScreen()),
+          ),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
               border: Border.all(color: Sheet.p.hairline),
               borderRadius: BorderRadius.circular(999),
             ),
-            child: Text(tr('Actions'), style: MTypeSheet.meta.copyWith(color: Sheet.p.brand)),
+            child: Text(
+              tr('Actions'),
+              style: MTypeSheet.meta.copyWith(color: Sheet.p.brand),
+            ),
           ),
         ),
       ],
       children: [
-        Row(children: [
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(tr('Heaviest joint'), style: MTypeSheet.meta),
-              Text(
-                  heaviest == null
-                      ? '—'
-                      : '${heaviest.loadKN.toStringAsFixed(1)} ${tr('kN')}',
-                  style: MTypeSheet.value),
-              Text(heaviest == null ? '' : '${heaviest.name}  ·  ${tr('factored')}',
-                  style: MTypeSheet.unit),
-            ]),
-          ),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(tr('Total factored on the grid'), style: MTypeSheet.meta),
-              Text('${result.totalFactoredKnm.toStringAsFixed(1)} ${tr('kN/m')}',
-                  style: MTypeSheet.value),
-              Text('${result.lines.length} ${tr('beam lines')}', style: MTypeSheet.unit),
-            ]),
-          ),
-        ]),
+        Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(tr('Heaviest joint'), style: MTypeSheet.meta),
+                  Text(
+                    heaviest == null
+                        ? '—'
+                        : '${heaviest.loadKN.toStringAsFixed(1)} ${tr('kN')}',
+                    style: MTypeSheet.value,
+                  ),
+                  Text(
+                    heaviest == null
+                        ? ''
+                        : '${heaviest.name}  ·  ${tr('factored')}',
+                    style: MTypeSheet.unit,
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    tr('Total factored on the grid'),
+                    style: MTypeSheet.meta,
+                  ),
+                  Text(
+                    '${result.totalFactoredKnm.toStringAsFixed(1)} ${tr('kN/m')}',
+                    style: MTypeSheet.value,
+                  ),
+                  Text(
+                    '${result.lines.length} ${tr('beam lines')}',
+                    style: MTypeSheet.unit,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
         const SizedBox(height: 18),
-        SectionLabel(tr('WHAT THE LOADS ARE'),
-            trailing: tr('dead and live apart, then combined')),
+        SectionLabel(
+          tr('WHAT THE LOADS ARE'),
+          trailing: tr('dead and live apart, then combined'),
+        ),
         const SizedBox(height: 6),
         for (final key in _keys) _field(model, key, inputs),
         const SizedBox(height: 18),
         // The check that settles the load model: what the lines put on the
         // frame against the floor's own factored load. A wrong way of sharing
         // the slab out cannot hide behind it.
-        SectionLabel(tr('THE BALANCE'),
-            trailing: trf('{0} m² at {1} kN/m²', [
-              result.floorAreaM2.toStringAsFixed(0),
-              _num(model.designLoadKnm2.toStringAsFixed(3)),
-            ])),
+        SectionLabel(
+          tr('THE BALANCE'),
+          trailing: trf('{0} m² at {1} kN/m²', [
+            result.floorAreaM2.toStringAsFixed(0),
+            _num(model.designLoadKnm2.toStringAsFixed(3)),
+          ]),
+        ),
         const SizedBox(height: 4),
-        Row(children: [
-          Expanded(child: Text(tr('Slab on the frame'), style: MTypeSheet.item)),
-          Text('${result.appliedSlabKN.toStringAsFixed(1)} ${tr('kN')}',
-              style: MTypeSheet.value),
-          const SizedBox(width: 8),
-          SizedBox(
-            width: 74,
-            child: Text(
+        Row(
+          children: [
+            Expanded(
+              child: Text(tr('Slab on the frame'), style: MTypeSheet.item),
+            ),
+            Text(
+              '${result.appliedSlabKN.toStringAsFixed(1)} ${tr('kN')}',
+              style: MTypeSheet.value,
+            ),
+            const SizedBox(width: 8),
+            SizedBox(
+              width: 74,
+              child: Text(
                 trf('{0} vs {1}', [
                   result.balancePercent.abs() < 0.005
                       ? '0.00%'
@@ -161,17 +205,23 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
                   result.expectedSlabKN.toStringAsFixed(1),
                 ]),
                 style: MTypeSheet.unit,
-                textAlign: TextAlign.right),
-          ),
-        ]),
+                textAlign: TextAlign.right,
+              ),
+            ),
+          ],
+        ),
         const SizedBox(height: 2),
         Text(
-            trf('The floor has {0} kN of factored slab load; the lines apply {1} kN. The difference must be zero, '
-                'or the slab is not being shared out correctly.', [
+          trf(
+            'The floor has {0} kN of factored slab load; the lines apply {1} kN. The difference must be zero, '
+            'or the slab is not being shared out correctly.',
+            [
               _num(result.expectedSlabKN.toStringAsFixed(1)),
               _num(result.appliedSlabKN.toStringAsFixed(1)),
-            ]),
-            style: MTypeSheet.unit.copyWith(height: 1.35)),
+            ],
+          ),
+          style: MTypeSheet.unit.copyWith(height: 1.35),
+        ),
         const SizedBox(height: 18),
         SectionLabel(tr('THE COMBINATION'), trailing: tr('as shown')),
         const SizedBox(height: 4),
@@ -179,18 +229,21 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
         _combLine(tr('Live'), inputs.liveFactor, result.totalLiveKnm),
         const SizedBox(height: 2),
         Text(
-            trf('wu = {0} × dead + {1} × live', [
-              inputs.deadFactor.toStringAsFixed(2),
-              inputs.liveFactor.toStringAsFixed(2),
-            ]),
-            style: MTypeSheet.unit),
+          trf('wu = {0} × dead + {1} × live', [
+            inputs.deadFactor.toStringAsFixed(2),
+            inputs.liveFactor.toStringAsFixed(2),
+          ]),
+          style: MTypeSheet.unit,
+        ),
         const SizedBox(height: 18),
         SectionLabel(tr('THE LINES'), trailing: tr('one line per beam')),
         const SizedBox(height: 6),
         for (final l in result.lines) _lineRow(l, inputs),
         const SizedBox(height: 18),
-        SectionLabel(tr('THE FRAME'),
-            trailing: trf('X frame, grid {0} m', ['0.0'])),
+        SectionLabel(
+          tr('THE FRAME'),
+          trailing: trf('X frame, grid {0} m', ['0.0']),
+        ),
         const SizedBox(height: 6),
         Container(
           height: 288,
@@ -213,7 +266,9 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
                 _num('${model.floors}'),
               ]),
               legendText: trf('wu per span: {0}', [
-                _num('${xLines.map((l) => l.factoredKnm(inputs).toStringAsFixed(1)).join('  ·  ')} kN/m')
+                _num(
+                  '${xLines.map((l) => l.factoredKnm(inputs).toStringAsFixed(1)).join('  ·  ')} kN/m',
+                ),
               ]),
               rtl: isArabic,
               spanLabel: (double m) => _num(m.toStringAsFixed(1)),
@@ -223,11 +278,14 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
         ),
         const SizedBox(height: 8),
         Text(
-            tr('The frame analysis is fed by these numbers: every beam line carries its slab by its own '
-                'tributary width, its own weight and the wall where there is one, and the live load '
-                'separately. Each field above is editable and every edit re-runs the calculation and the '
-                'frame with it.'),
-            style: MTypeSheet.unit.copyWith(height: 1.4)),
+          tr(
+            'The frame analysis is fed by these numbers: every beam line carries its slab by its own '
+            'tributary width, its own weight and the wall where there is one, and the live load '
+            'separately. Each field above is editable and every edit re-runs the calculation and the '
+            'frame with it.',
+          ),
+          style: MTypeSheet.unit.copyWith(height: 1.4),
+        ),
       ],
     );
   }
@@ -235,7 +293,11 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
   Widget _field(BuildingModel model, String key, FrameLoadInputs inputs) {
     final spec = switch (key) {
       'slabDead' => (tr('Slab self weight'), 'kN/m²', inputs.slabDeadKnm2),
-      'finishes' => (tr('Finishes and services'), 'kN/m²', inputs.finishesDeadKnm2),
+      'finishes' => (
+        tr('Finishes and services'),
+        'kN/m²',
+        inputs.finishesDeadKnm2,
+      ),
       'live' => (tr('Live load'), 'kN/m²', inputs.liveKnm2),
       'wall' => (tr('Wall on an exterior line'), 'kN/m', inputs.wallKnm),
       'deadFactor' => (tr('Dead factor'), '-', inputs.deadFactor),
@@ -243,41 +305,60 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
     };
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: Row(children: [
-        Expanded(child: Text(spec.$1, style: MTypeSheet.item)),
-        SizedBox(
-          width: 78,
-          child: TextField(
-            controller: _edits[key],
-            textAlign: TextAlign.right,
-            style: MTypeSheet.item,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(isDense: true, border: InputBorder.none),
-            onSubmitted: (v) => _commit(key, v),
-            onTapOutside: (_) => _commit(key, _edits[key]!.text),
+      child: Row(
+        children: [
+          Expanded(child: Text(spec.$1, style: MTypeSheet.item)),
+          SizedBox(
+            width: 78,
+            child: TextField(
+              controller: _edits[key],
+              textAlign: TextAlign.right,
+              style: MTypeSheet.item,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              decoration: const InputDecoration(
+                isDense: true,
+                border: InputBorder.none,
+              ),
+              onSubmitted: (v) => _commit(key, v),
+              onTapOutside: (_) => _commit(key, _edits[key]!.text),
+            ),
           ),
-        ),
-        SizedBox(
+          SizedBox(
             width: 44,
-            child: Text(spec.$2, style: MTypeSheet.unit, textAlign: TextAlign.right)),
-      ]),
+            child: Text(
+              spec.$2,
+              style: MTypeSheet.unit,
+              textAlign: TextAlign.right,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
   Widget _combLine(String label, double factor, double total) => Padding(
-        padding: const EdgeInsets.only(bottom: 4),
-        child: Row(children: [
-          Expanded(child: Text(label, style: MTypeSheet.item)),
-          Text('${factor.toStringAsFixed(2)} × ${total.toStringAsFixed(1)}',
-              style: MTypeSheet.unit),
-          const SizedBox(width: 10),
-          SizedBox(
-            width: 92,
-            child: Text('${(factor * total).toStringAsFixed(1)} kN/m',
-                textAlign: TextAlign.right, style: MTypeSheet.value.copyWith(fontSize: 13)),
+    padding: const EdgeInsets.only(bottom: 4),
+    child: Row(
+      children: [
+        Expanded(child: Text(label, style: MTypeSheet.item)),
+        Text(
+          '${factor.toStringAsFixed(2)} × ${total.toStringAsFixed(1)}',
+          style: MTypeSheet.unit,
+        ),
+        const SizedBox(width: 10),
+        SizedBox(
+          width: 92,
+          child: Text(
+            '${(factor * total).toStringAsFixed(1)} kN/m',
+            textAlign: TextAlign.right,
+            style: MTypeSheet.value.copyWith(fontSize: 13),
           ),
-        ]),
-      );
+        ),
+      ],
+    ),
+  );
 
   /// A number inside an Arabic sentence: isolated, so the line cannot reorder
   /// it. In English it is left alone.
@@ -287,40 +368,62 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
   /// it sits on, both read from the line itself rather than from a stored
   /// English sentence.
   String _axisLabel(FrameLoadLine l) {
-    final grid = RegExp(r'grid line ([0-9.]+)').firstMatch(l.axis)?.group(1) ?? '';
-    return trf(l.alongX ? 'along X, on grid line {0} m' : 'along Y, on grid line {0} m', [_num(grid)]);
+    final grid =
+        RegExp(r'grid line ([0-9.]+)').firstMatch(l.axis)?.group(1) ?? '';
+    return trf(
+      l.alongX ? 'along X, on grid line {0} m' : 'along Y, on grid line {0} m',
+      [_num(grid)],
+    );
   }
 
   Widget _lineRow(FrameLoadLine l, FrameLoadInputs inputs) => Padding(
-        padding: const EdgeInsets.only(bottom: 7),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          SizedBox(
-              width: 52,
-              child: Text(l.name,
-                  style: MTypeSheet.item.copyWith(fontWeight: FontWeight.w700))),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    padding: const EdgeInsets.only(bottom: 7),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 52,
+          child: Text(
+            l.name,
+            style: MTypeSheet.item.copyWith(fontWeight: FontWeight.w700),
+          ),
+        ),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
               Text(_axisLabel(l), style: MTypeSheet.meta),
               const SizedBox(height: 1),
               Text(
-                  trf('slab {0} (his Q {1}) · self {2} · wall {3} · live {4} kN/m', [
+                trf(
+                  'slab {0} (his Q {1}) · self {2} · wall {3} · live {4} kN/m',
+                  [
                     _num(l.slabDeadKnm.toStringAsFixed(1)),
                     _num(l.hisQKnm.toStringAsFixed(1)),
                     _num(l.selfWeightKnm.toStringAsFixed(1)),
                     _num(l.wallKnm.toStringAsFixed(1)),
                     _num(l.liveKnm.toStringAsFixed(1)),
-                  ]),
-                  style: MTypeSheet.unit),
-            ]),
+                  ],
+                ),
+                style: MTypeSheet.unit,
+              ),
+            ],
           ),
-          const SizedBox(width: 8),
-          Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Text(l.factoredKnm(inputs).toStringAsFixed(1),
-                style: MTypeSheet.value.copyWith(fontSize: 13)),
-            Text('wu kN/m', style: MTypeSheet.meta),
-          ]),
-        ]),
-      );
+        ),
+        const SizedBox(width: 8),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Text(
+              l.factoredKnm(inputs).toStringAsFixed(1),
+              style: MTypeSheet.value.copyWith(fontSize: 13),
+            ),
+            Text(tr('wu kN/m'), style: MTypeSheet.meta),
+          ],
+        ),
+      ],
+    ),
+  );
 }
 
 /// The X frame in elevation, its beams carrying arrows whose length is the
@@ -357,7 +460,9 @@ class FrameLoadDiagram extends CustomPainter {
     final levels = storeys.clamp(1, 8);
     const headerH = 20.0, footerH = 48.0, pad = 10.0;
     final storeyH = (size.height - headerH - footerH) / levels;
-    final maxLoad = lines.map((l) => l.factoredKnm(inputs)).fold(1.0, (a, b) => b > a ? b : a);
+    final maxLoad = lines
+        .map((l) => l.factoredKnm(inputs))
+        .fold(1.0, (a, b) => b > a ? b : a);
 
     final total = lines.fold(0.0, (a, l) => a + l.spanM);
     final scaleX = (size.width - 2 * pad) / total;
@@ -402,10 +507,13 @@ class FrameLoadDiagram extends CustomPainter {
       }
     }
     // The ground.
-    canvas.drawLine(Offset(pad - 2, baseY), Offset(size.width - pad + 2, baseY),
-        Paint()
-          ..color = ink.withValues(alpha: 0.6)
-          ..strokeWidth = 1.4);
+    canvas.drawLine(
+      Offset(pad - 2, baseY),
+      Offset(size.width - pad + 2, baseY),
+      Paint()
+        ..color = ink.withValues(alpha: 0.6)
+        ..strokeWidth = 1.4,
+    );
 
     final dir = rtl ? TextDirection.rtl : TextDirection.ltr;
     // The bay dimensions, under the ground: the picture says its own spans.
@@ -421,44 +529,69 @@ class FrameLoadDiagram extends CustomPainter {
       final mid = (xs[k] + xs[k + 1]) / 2;
       final tp = TextPainter(
         text: TextSpan(
-            text: spanLabel(lines[k].spanM),
-            style: TextStyle(
-                color: soft, fontSize: 9, fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'])),
+          text: spanLabel(lines[k].spanM),
+          style: TextStyle(
+            color: soft,
+            fontSize: 9,
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+          ),
+        ),
         textDirection: dir,
       )..layout();
       tp.paint(canvas, Offset(mid - tp.width / 2, dimY + 2));
     }
     final unit = TextPainter(
       text: TextSpan(
-          text: metreLabel,
-          style: TextStyle(
-              color: soft, fontSize: 9, fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'])),
+        text: metreLabel,
+        style: TextStyle(
+          color: soft,
+          fontSize: 9,
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+        ),
+      ),
       textDirection: dir,
     )..layout();
-    unit.paint(canvas, Offset(rtl ? pad - unit.width - 2 : size.width - pad + 2, dimY + 2));
+    unit.paint(
+      canvas,
+      Offset(rtl ? pad - unit.width - 2 : size.width - pad + 2, dimY + 2),
+    );
 
     final title = TextPainter(
       text: TextSpan(
-          text: titleText,
-          style: TextStyle(
-              color: soft,
-              fontSize: 10.5,
-              fontWeight: FontWeight.w600,
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'])),
+        text: titleText,
+        style: TextStyle(
+          color: soft,
+          fontSize: 10.5,
+          fontWeight: FontWeight.w600,
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+        ),
+      ),
       textDirection: dir,
     )..layout();
     title.paint(canvas, Offset(rtl ? size.width - pad - title.width : pad, 2));
 
     final legend = TextPainter(
       text: TextSpan(
-          text: legendText,
-          style: TextStyle(
-              color: accent, fontSize: 9, fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'])),
+        text: legendText,
+        style: TextStyle(
+          color: accent,
+          fontSize: 9,
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+        ),
+      ),
       textDirection: dir,
     )..layout(maxWidth: size.width - 2 * pad);
-    legend.paint(canvas,
-        Offset(rtl ? size.width - pad - legend.width : pad, size.height - legend.height - 3));
+    legend.paint(
+      canvas,
+      Offset(
+        rtl ? size.width - pad - legend.width : pad,
+        size.height - legend.height - 3,
+      ),
+    );
   }
 
   @override

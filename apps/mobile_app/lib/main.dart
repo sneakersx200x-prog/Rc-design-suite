@@ -110,19 +110,22 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
           // The palette follows the tree, so a light theme handed to the app
           // paints light everywhere rather than only where the project setting
           // is read.
+          // The language is applied here, above the navigator, so every route
+          // the app pushes is in the reader's direction and not only the home
+          // screen. Wrapping `home` left every pushed screen left to right.
           builder: (context, child) {
             palette.Sheet.follow(Theme.of(context).brightness);
-            return child ?? const SizedBox.shrink();
+            return Directionality(
+              textDirection: arabic ? TextDirection.rtl : TextDirection.ltr,
+              child: child ?? const SizedBox.shrink(),
+            );
           },
           themeMode: switch (mode) {
             'light' => ThemeMode.light,
             'system' => ThemeMode.system,
             _ => ThemeMode.dark,
           },
-          home: Directionality(
-            textDirection: arabic ? TextDirection.rtl : TextDirection.ltr,
-            child: const _Entry(),
-          ),
+          home: const _Entry(),
         );
       },
     );

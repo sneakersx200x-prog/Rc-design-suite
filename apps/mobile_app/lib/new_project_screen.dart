@@ -60,11 +60,16 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
       return;
     }
     if (xs.isEmpty || ys.isEmpty) {
-      setState(() => _error = 'The grid needs at least one span in each direction.');
+      setState(
+        () => _error = 'The grid needs at least one span in each direction.',
+      );
       return;
     }
     if (floors == null || floors < 1 || storey == null || storey <= 0) {
-      setState(() => _error = 'Floors and the storey height are needed, and both are positive.');
+      setState(
+        () => _error =
+            'Floors and the storey height are needed, and both are positive.',
+      );
       return;
     }
     setState(() {
@@ -124,9 +129,9 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
           Text(tr('A project with no file behind it'), style: Type.body(p)),
           const SizedBox(height: Space.xs),
           Text(
-            'These are his building\'s own numbers: three bays of 5 m one way and two of 6 m the other, '
-            'five floors, 3.1 m storeys, and the areal load the Loads screen computes. They are a '
-            'starting point, not a claim about your building. Change any of them.',
+            tr(
+              'These are his building\'s own numbers: three bays of 5 m one way and two of 6 m the other, five floors, 3.1 m storeys, and the areal load the Loads screen computes. They are a starting point, not a claim about your building. Change any of them.',
+            ),
             style: Type.caption(p),
           ),
           const SizedBox(height: Space.lg),
@@ -139,7 +144,10 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
           if (_error != null)
             Padding(
               padding: const EdgeInsets.only(top: Space.sm),
-              child: Text(_error!, style: Type.caption(p).copyWith(color: p.error)),
+              child: Text(
+                _error!,
+                style: Type.caption(p).copyWith(color: p.error),
+              ),
             ),
           const SizedBox(height: Space.lg),
           FilledButton(
@@ -149,13 +157,17 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
               foregroundColor: p.background,
               padding: const EdgeInsets.symmetric(vertical: 14),
             ),
-            child: Text(_saving ? 'Saving…' : 'Create the project',
-                style: Type.body(p).copyWith(fontWeight: FontWeight.w700, color: p.background)),
+            child: Text(
+              _saving ? 'Saving…' : 'Create the project',
+              style: Type.body(p)
+                  .copyWith(fontWeight: FontWeight.w700, color: p.background),
+            ),
           ),
           const SizedBox(height: Space.md),
           Text(
-            'Nothing here is sent anywhere and no workbook is read. The project is a JSON file in the '
-            'app\'s own folder, named after the project.',
+            tr(
+              'Nothing here is sent anywhere and no workbook is read. The project is a JSON file in the app\'s own folder, named after the project.',
+            ),
             style: Type.caption(p),
           ),
         ],
@@ -166,27 +178,33 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
   Widget _field(Palette p, String label, TextEditingController c, String kind) {
     return Padding(
       padding: const EdgeInsets.only(bottom: Space.md),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(label, style: Type.caption(p)),
-        const SizedBox(height: 4),
-        TextField(
-          controller: c,
-          keyboardType: kind == 'text' || kind == 'spans'
-              ? TextInputType.text
-              : const TextInputType.numberWithOptions(decimal: true),
-          style: Type.value(p).copyWith(fontSize: 15),
-          decoration: InputDecoration(
-            isDense: true,
-            contentPadding: const EdgeInsets.symmetric(horizontal: Space.sm, vertical: Space.sm),
-            filled: true,
-            fillColor: p.surfaceAlt,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(Radii.control),
-              borderSide: BorderSide(color: p.border),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: Type.caption(p)),
+          const SizedBox(height: 4),
+          TextField(
+            controller: c,
+            keyboardType: kind == 'text' || kind == 'spans'
+                ? TextInputType.text
+                : const TextInputType.numberWithOptions(decimal: true),
+            style: Type.value(p).copyWith(fontSize: 15),
+            decoration: InputDecoration(
+              isDense: true,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: Space.sm,
+                vertical: Space.sm,
+              ),
+              filled: true,
+              fillColor: p.surfaceAlt,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(Radii.control),
+                borderSide: BorderSide(color: p.border),
+              ),
             ),
           ),
-        ),
-      ]),
+        ],
+      ),
     );
   }
 }

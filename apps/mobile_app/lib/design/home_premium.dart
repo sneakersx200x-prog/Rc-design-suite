@@ -71,71 +71,71 @@ class _HomePremiumState extends State<HomePremium> {
     // The tile opens the app's own beam lines, so the tile says what it is. The
     // workbook comparison lives inside a line's screen when a file is open.
     _Module(
-      tr('Beams'),
-      tr('Flexure, shear, stirrups'),
+      'Beams',
+      'Flexure, shear, stirrups',
       GlyphKind.beam,
       _Engine.ownEngine,
       (_) => const BeamsScreen(),
     ),
     _Module(
-      tr('Slabs'),
-      tr('Solid, flat, panel tables'),
+      'Slabs',
+      'Solid, flat, panel tables',
       GlyphKind.slab,
       _Engine.ownEngine,
       (_) => const SlabScreen(),
     ),
     _Module(
-      tr('Punching'),
-      tr('Critical perimeter, both methods'),
+      'Punching',
+      'Critical perimeter, both methods',
       GlyphKind.punch,
       _Engine.ownEngine,
       (_) => const PunchingScreen(),
     ),
     _Module(
-      tr('Columns'),
-      tr('Axial and biaxial'),
+      'Columns',
+      'Axial and biaxial',
       GlyphKind.column,
       _Engine.ownEngine,
       (_) => const _Legacy(ColumnScreen()),
     ),
     _Module(
-      tr('Walls'),
-      tr('Shear walls, both routes'),
+      'Walls',
+      'Shear walls, both routes',
       GlyphKind.wall,
       _Engine.ownEngine,
       (_) => const WallsScreen(),
     ),
     _Module(
-      tr('Footings'),
-      tr('Isolated footings'),
+      'Footings',
+      'Isolated footings',
       GlyphKind.footing,
       _Engine.ownEngine,
       (_) => const _Legacy(FootingScreen()),
     ),
     _Module(
-      tr('Pile cap'),
-      tr('Caps and anchorage'),
+      'Pile cap',
+      'Caps and anchorage',
       GlyphKind.pileCap,
       _Engine.ownEngine,
       (_) => const _Legacy(PileCapScreen()),
     ),
     _Module(
-      tr('Schedules'),
-      tr('Bars, counts, weights'),
+      'Schedules',
+      'Bars, counts, weights',
       GlyphKind.schedule,
       _Engine.ownEngine,
       (_) => const ScheduleScreen(),
     ),
     _Module(
-      tr('Analysis'),
-      tr('The frame, line by line'),
+      'Analysis',
+      'The frame, line by line',
       GlyphKind.analysis,
       _Engine.ownEngine,
       (_) => const AnalysisScreen(),
     ),
     _Module(
-      tr('Reports'),
-      tr('The set, as one PDF'),
+      'Reports',
+      'The set, as one PDF',
       GlyphKind.reports,
       _Engine.ownEngine,
       (_) => const ReportsScreen(),
@@ -277,8 +277,10 @@ class _HomePremiumState extends State<HomePremium> {
                       Text(
                         // Counted, not typed: a module that gains a screen
                         // changes this line without anyone remembering to.
-                        '${_modules.where((m) => m.built).length} '
-                        'BUILT / ${_modules.length}',
+                        trf('{0} BUILT / {1}', [
+                          '${_modules.where((m) => m.built).length}',
+                          '${_modules.length}',
+                        ]),
                         style: TextStyle(
                           fontFamily: 'Manrope',
                           fontFamilyFallback: ['NotoSansArabic'],
@@ -378,7 +380,7 @@ class _Header extends StatelessWidget {
             ),
             const SizedBox(width: 9),
             Text(
-              'ASTRUCT',
+              tr('ASTRUCT'),
               style: TextStyle(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: ['NotoSansArabic'],
@@ -396,7 +398,7 @@ class _Header extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
-                  'ECP 203 / 2025',
+                  tr('ECP 203 / 2025'),
                   style: TextStyle(
                     fontFamily: 'Manrope',
                     fontFamilyFallback: ['NotoSansArabic'],
@@ -739,7 +741,7 @@ class _WorkbookCardState extends State<WorkbookCard> {
           Row(
             children: [
               Text(
-                'WORKBOOK',
+                tr('WORKBOOK'),
                 style: TextStyle(
                   fontFamily: 'Manrope',
                   fontFamilyFallback: ['NotoSansArabic'],
@@ -821,7 +823,9 @@ class _WorkbookCardState extends State<WorkbookCard> {
           if (_source != null && WorkbookFiles.changedSinceLastRead) ...[
             const SizedBox(height: 6),
             Text(
-              'This file has changed since the app last read it. Open it again to read the new version.',
+              tr(
+                'This file has changed since the app last read it. Open it again to read the new version.',
+              ),
               style: TextStyle(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: ['NotoSansArabic'],
@@ -983,7 +987,7 @@ class _Tile extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              module.title,
+              tr(module.title),
               style: TextStyle(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: ['NotoSansArabic'],
@@ -996,7 +1000,7 @@ class _Tile extends StatelessWidget {
             ),
             const SizedBox(height: 3),
             Text(
-              module.subtitle,
+              tr(module.subtitle),
               maxLines: 2,
               style: TextStyle(
                 fontFamily: 'Manrope',
@@ -1010,7 +1014,7 @@ class _Tile extends StatelessWidget {
             ),
             const SizedBox(height: 9),
             Text(
-              module.status,
+              tr(module.status),
               style: TextStyle(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: ['NotoSansArabic'],
@@ -1115,13 +1119,13 @@ class _NoticeStrip extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: Sheet.p.hairline),
       ),
-      child: const Row(
+      child: Row(
         children: [
-          Icon(Icons.info_outline, size: 15, color: Color(0xFFC77700)),
+          const Icon(Icons.info_outline, size: 15, color: Color(0xFFC77700)),
           SizedBox(width: 10),
           Expanded(
             child: Text(
-              'NOT VERIFIED - DO NOT USE FOR FINAL DESIGN',
+              tr('NOT VERIFIED - DO NOT USE FOR FINAL DESIGN'),
               style: TextStyle(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: ['NotoSansArabic'],

@@ -137,16 +137,18 @@ class _PlanScreenState extends State<PlanScreen> {
               SizedBox(height: 460, child: BuildingModelView(model: m)),
               const SizedBox(height: 14),
               Text(
-                'Drawn as concrete: a box for every column, a box for every beam, a plate for every floor, '
-                'all placed by the model\'s own coordinates and levels. The beams are '
-                '${(m.beamWidthM * 1000).toStringAsFixed(0)} x ${(m.beamDepthM * 1000).toStringAsFixed(0)} mm, '
-                'the deepest section the beam engine sized, line by line, from this model\'s own spans and loads'
-                '${m.beamDepthIsProvisional ? ' (no line could be sized, so his workbook\'s provisional 700 mm is drawn and labelled as provisional)' : ''}'
-                '. The columns at '
-                '${(m.columnSideM * 1000).toStringAsFixed(0)} mm and the slabs at '
-                '${(m.slabThicknessM * 1000).toStringAsFixed(0)} mm are still his workbook\'s provisional values '
-                'until their engines compute their own, and they are labelled as provisional wherever they are '
-                'shown. Turning the model changes nothing in it.',
+                trf(
+                  'Drawn as concrete: a box for every column, a box for every beam, a plate for every floor, all placed by the model\'s own coordinates and levels. The beams are {0} x {1} mm, the deepest section the beam engine sized, line by line, from this model\'s own spans and loads{2}. The columns at {3} mm and the slabs at {4} mm are still his workbook\'s provisional values until their engines compute their own, and they are labelled as provisional wherever they are shown. Turning the model changes nothing in it.',
+                  [
+                    '${(m.beamWidthM * 1000).toStringAsFixed(0)}',
+                    '${(m.beamDepthM * 1000).toStringAsFixed(0)}',
+                    m.beamDepthIsProvisional
+                        ? ' (no line could be sized, so his workbook\'s provisional 700 mm is drawn and labelled as provisional)'
+                        : '',
+                    '${(m.columnSideM * 1000).toStringAsFixed(0)}',
+                    '${(m.slabThicknessM * 1000).toStringAsFixed(0)}',
+                  ],
+                ),
                 style: MTypeSheet.meta.copyWith(
                   fontFamily: 'Manrope',
                   fontFamilyFallback: ['NotoSansArabic'],
@@ -279,7 +281,9 @@ class _PlanScreenState extends State<PlanScreen> {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Tap an intersection to take a column off, tap it again to put it back.',
+              tr(
+                'Tap an intersection to take a column off, tap it again to put it back.',
+              ),
               style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope'),
             ),
           ),
@@ -334,7 +338,7 @@ class _PlanScreenState extends State<PlanScreen> {
           SizedBox(
             width: 66,
             child: Text(
-              'Floors',
+              tr('Floors'),
               style: MTypeSheet.item.copyWith(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: ['NotoSansArabic'],
@@ -361,7 +365,7 @@ class _PlanScreenState extends State<PlanScreen> {
           SizedBox(
             width: 96,
             child: Text(
-              'Storey height',
+              tr('Storey height'),
               style: MTypeSheet.item.copyWith(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: ['NotoSansArabic'],
@@ -387,7 +391,7 @@ class _PlanScreenState extends State<PlanScreen> {
             ),
           ),
           const SizedBox(width: 6),
-          Text('m', style: MTypeSheet.unit.copyWith(fontFamily: 'Manrope')),
+          Text(tr('m'), style: MTypeSheet.unit.copyWith(fontFamily: 'Manrope')),
         ],
       ),
       const SizedBox(height: 18),
@@ -653,7 +657,7 @@ class _ColumnRow extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.only(left: 6),
                   child: Text(
-                    'kN',
+                    tr('kN'),
                     style: MTypeSheet.unit.copyWith(fontFamily: 'Manrope'),
                   ),
                 ),

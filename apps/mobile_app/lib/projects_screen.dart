@@ -186,8 +186,8 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
         if (_tab == 0)
           TextButton(
             onPressed: _newProject,
-            child: const Text(
-              'NEW',
+            child: Text(
+              tr('NEW'),
               style: TextStyle(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: ['NotoSansArabic'],
@@ -221,7 +221,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'No projects yet',
+                tr('No projects yet'),
                 style: TextStyle(
                   fontFamily: 'Manrope',
                   fontFamilyFallback: const ['NotoSansArabic'],
@@ -232,7 +232,9 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                'A project keeps the numbers you type for each module. Make one, then every screen you edit is saved into it.',
+                tr(
+                  'A project keeps the numbers you type for each module. Make one, then every screen you edit is saved into it.',
+                ),
                 style: TextStyle(
                   fontFamily: 'Manrope',
                   fontFamilyFallback: const ['NotoSansArabic'],
@@ -297,11 +299,13 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
               ),
               const SizedBox(height: 3),
               if (p.fromOlderEngine)
-                const Padding(
-                  padding: EdgeInsets.only(bottom: 3),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 3),
                   child: Text(
-                    'saved on an older model: its numbers came from an engine that has changed',
-                    style: TextStyle(
+                    tr(
+                      'saved on an older model: its numbers came from an engine that has changed',
+                    ),
+                    style: const TextStyle(
                       fontFamily: 'Manrope',
                       fontFamilyFallback: ['NotoSansArabic'],
                       fontSize: 10.5,
@@ -369,7 +373,9 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       decoration: sheetCard(),
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
       child: Text(
-        'A design changes. If a project kept the numbers that came out of an older run, the screen would show a result the current inputs no longer produce. Keeping only the inputs means what you see is always what the engines say now.',
+        tr(
+          'A design changes. If a project kept the numbers that came out of an older run, the screen would show a result the current inputs no longer produce. Keeping only the inputs means what you see is always what the engines say now.',
+        ),
         style: TextStyle(
           fontFamily: 'Manrope',
           fontFamilyFallback: const ['NotoSansArabic'],

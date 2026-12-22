@@ -196,7 +196,7 @@ class BeamLineScreen extends StatelessWidget {
             tilePadding: EdgeInsets.zero,
             childrenPadding: EdgeInsets.zero,
             title: Text(
-              'The shear and side-steel checks, as his sheet states them',
+              tr('The shear and side-steel checks, as his sheet states them'),
               style: TextStyle(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: ['NotoSansArabic'],
@@ -246,7 +246,7 @@ class BeamLineScreen extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Text(
-            'DESIGN',
+            tr('DESIGN'),
             style: const TextStyle(
               fontFamily: 'Manrope',
               fontFamilyFallback: ['NotoSansArabic'],
@@ -355,8 +355,8 @@ class BeamLineScreen extends StatelessWidget {
                 'number either: the row is stated with its clause and left open',
           ),
           const SizedBox(height: 14),
-          const Text(
-            'BARS',
+          Text(
+            tr('BARS'),
             style: TextStyle(
               fontFamily: 'Manrope',
               fontFamilyFallback: ['NotoSansArabic'],
@@ -380,8 +380,9 @@ class BeamLineScreen extends StatelessWidget {
           const BeamBarShapes(),
           const SizedBox(height: 6),
           Text(
-            'Bar lengths stop at the support: anchorage and lap are not added, because his Ld table is not '
-            'transcribed yet. They are not guessed.',
+            tr(
+              'Bar lengths stop at the support: anchorage and lap are not added, because his Ld table is not transcribed yet. They are not guessed.',
+            ),
             style: TextStyle(
               fontFamily: 'Manrope',
               fontFamilyFallback: ['NotoSansArabic'],
@@ -391,10 +392,10 @@ class BeamLineScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          const Text(
-            'The moments are the elastic solution for this line: three-moment equation over its own spans, '
-            'end supports pinned. The section is chosen here by the app from those moments, using his '
-            'workbook\'s own flexure and shear formulas.',
+          Text(
+            tr(
+              'The moments are the elastic solution for this line: three-moment equation over its own spans, end supports pinned. The section is chosen here by the app from those moments, using his workbook\'s own flexure and shear formulas.',
+            ),
             style: TextStyle(
               fontFamily: 'Manrope',
               fontFamilyFallback: ['NotoSansArabic'],
