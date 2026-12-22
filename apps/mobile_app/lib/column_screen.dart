@@ -24,7 +24,13 @@ import 'report/report_action.dart';
 // is not the evaluator. The screen opens on the governing row, the one with the
 // highest utilisation of either kind, and every number says what it is.
 class ColumnScreen extends StatefulWidget {
-  const ColumnScreen({super.key});
+  const ColumnScreen({super.key, this.model});
+
+  /// The building to design. The app passes nothing and the screen builds its
+  /// own from the project's loads; a test passes one whose loads make the loop
+  /// alternate between two sizes, so the sentence that names those groups can
+  /// be read.
+  final BuildingModel? model;
 
   @override
   State<ColumnScreen> createState() => _ColumnScreenState();
@@ -54,7 +60,8 @@ class _ColumnScreenState extends State<ColumnScreen> {
     return out;
   }
 
-  late final ColumnsDesign _base = modelColumnDesign(BuildingModel());
+  late final BuildingModel _model = widget.model ?? BuildingModel();
+  late final ColumnsDesign _base = modelColumnDesign(_model);
 
   @override
   void dispose() {
@@ -70,7 +77,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
   /// defect his workbook had, and printing it with a warning would be the same
   /// defect with a note on it.
   ColumnConvergence _converge() =>
-      convergeColumns(BuildingModel(), overrides: _overrides);
+      convergeColumns(_model, overrides: _overrides);
 
   void _set(String code, String key, double v) {
     AppState.instance.touch('columns', '$code:$key', v);
@@ -236,6 +243,38 @@ class _ColumnScreenState extends State<ColumnScreen> {
               color: ok ? Sheet.p.pass : Sheet.p.review,
             ),
           ),
+          if (c.cycles.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            // A column that alternates between two sizes is named here, with
+            // both sizes and the reason, rather than being rounded up in
+            // silence: the section held is the larger of the two, and a man is
+            // owed the pair and the sentence that says why it does not settle.
+            Text(
+              trf(
+                'The design alternates between two sizes on {0}: the moments solved on the smaller '
+                'size ask for the larger, and on the larger they ask for the smaller. Each is held at '
+                'the larger of its pair, which carries its own demand.',
+                [
+                  c.cycles.entries
+                      .map(
+                        (e) => isArabic
+                            ? '\u2068${e.key}\u2069 (\u2068${e.value.$1}\u2069 / \u2068${e.value.$2}\u2069 mm)'
+                            : '${e.key} (${e.value.$1} / ${e.value.$2} mm)',
+                      )
+                      .join(isArabic ? '، ' : ', '),
+                ],
+              ),
+              textAlign: TextAlign.start,
+              textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 9.5,
+                height: 1.4,
+                color: Sheet.p.review,
+              ),
+            ),
+          ],
           const SizedBox(height: 4),
           Text(
             trf(

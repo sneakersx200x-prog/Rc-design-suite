@@ -19,7 +19,11 @@ import 'line_frame.dart';
 /// One analyse-design pass: the sections the frame was solved on, and the
 /// sections the design then chose.
 class ColumnPass {
-  const ColumnPass({required this.number, required this.usedMm, required this.adoptedMm});
+  const ColumnPass({
+    required this.number,
+    required this.usedMm,
+    required this.adoptedMm,
+  });
   final int number;
   final Map<String, int> usedMm;
   final Map<String, int> adoptedMm;
@@ -34,9 +38,9 @@ class ColumnPass {
   }
 
   List<String> get movedIds => [
-        for (final id in adoptedMm.keys)
-          if (usedMm[id] != adoptedMm[id]) id,
-      ];
+    for (final id in adoptedMm.keys)
+      if (usedMm[id] != adoptedMm[id]) id,
+  ];
 }
 
 /// The result of the whole loop.
@@ -47,6 +51,8 @@ class ColumnConvergence {
     required this.sectionsMm,
     required this.converged,
     required this.maxPasses,
+    this.cycles = const {},
+    this.heldMm = const {},
   });
 
   final List<ColumnPass> passes;
@@ -60,6 +66,26 @@ class ColumnConvergence {
   final bool converged;
   final int maxPasses;
 
+  /// Columns the design alternates between two sizes, and the two sizes.
+  ///
+  /// The loop is a fixed point of "solve the frame on the sections, size the
+  /// columns on the moments that come back", and that fixed point does not
+  /// always exist on a 50 mm grid: at 350 mm the frame gives this column a
+  /// moment that asks for 400, and at 400 mm the moment is small enough that it
+  /// asks for 350. Neither size is wrong and neither is a pass that did not
+  /// settle; the pair is the answer, and the section held is the larger of the
+  /// two, which carries its own demand. The key is the column code, the value
+  /// the two sizes it alternates between.
+  final Map<String, (int, int)> cycles;
+
+  /// The section held for a column that cycles: the larger of its two sizes.
+  /// Empty for every column that settled normally.
+  final Map<String, int> heldMm;
+
+  /// True when the section held for [code] is the larger of a two size cycle
+  /// rather than the size the design asked for.
+  bool isHeldByCycle(String code) => heldMm.containsKey(code);
+
   int get passCount => passes.length;
 
   /// True when the moments the design was built on came from the sections it
@@ -68,7 +94,8 @@ class ColumnConvergence {
   bool get momentsFresh => converged;
 
   /// The sections the last pass's frame was solved on.
-  Map<String, int> get momentsFromMm => passes.isEmpty ? const {} : passes.last.usedMm;
+  Map<String, int> get momentsFromMm =>
+      passes.isEmpty ? const {} : passes.last.usedMm;
 
   /// FRESH or STALE for one column: whether the moment that sized it came from
   /// the section it ended up with.
@@ -91,7 +118,9 @@ class ColumnConvergence {
   /// number to compare with his sheet's 0.853.
   double get maxBendingUtilisation => design.groups.isEmpty
       ? 0
-      : design.groups.map((g) => g.bendingUtil).reduce((a, b) => math.max(a, b));
+      : design.groups
+            .map((g) => g.bendingUtil)
+            .reduce((a, b) => math.max(a, b));
 }
 
 /// Run the loop: solve on the sections, design, compare, repeat until a pass
@@ -136,11 +165,19 @@ ColumnConvergence convergeColumns(
   ColumnsDesign? design;
   var converged = false;
 
-  for (var p = 1; p <= maxPasses; p++) {
-    design = modelColumnDesign(model, config, overrides, used, frameCache);
+  // The state the loop has already visited, so a repeat is recognised as a
+  // cycle rather than mistaken for slow progress.
+  final visited = <String, int>{};
+  String signature(Map<String, int> m) {
+    final keys = m.keys.toList()..sort();
+    return [for (final k in keys) '$k=${m[k]}'].join(',');
+  }
+
+  Map<String, int> adopt(Map<String, int> from) {
     final adopted = <String, int>{};
+    final d = design!;
     for (var k = 0; k < columns.length; k++) {
-      final rows = k < design.byLocation.length ? design.byLocation[k] : const [];
+      final rows = k < d.byLocation.length ? d.byLocation[k] : const [];
       final id = columns[k].id;
       for (var g = 1; g <= config.groupCount; g++) {
         final code = '$id-G$g';
@@ -148,17 +185,65 @@ ColumnConvergence convergeColumns(
         for (final r in rows) {
           if (r.code == code) row = r;
         }
-        adopted[code] =
-            row == null ? used[code]! : math.max(row.bMm, row.hMm).round();
+        adopted[code] = row == null
+            ? from[code]!
+            : math.max(row.bMm, row.hMm).round();
       }
     }
-    final pass = ColumnPass(number: p, usedMm: Map<String, int>.of(used), adoptedMm: adopted);
+    return adopted;
+  }
+
+  final cycles = <String, (int, int)>{};
+  final held = <String, int>{};
+
+  for (var p = 1; p <= maxPasses; p++) {
+    design = modelColumnDesign(model, config, overrides, used, frameCache);
+    final adopted = adopt(used);
+    final pass = ColumnPass(
+      number: p,
+      usedMm: Map<String, int>.of(used),
+      adoptedMm: adopted,
+    );
     passes.add(pass);
     if (pass.moved == 0) {
       converged = true;
       used = adopted;
       break;
     }
+    final sig = signature(adopted);
+    if (visited.containsKey(sig)) {
+      // A state the loop has been in before: it is going round, not getting
+      // there. Each column that differs between the two states alternates
+      // between two sizes; the section held is the larger, and one more pass on
+      // those sections proves the moments it is designed on are its own.
+      for (final code in adopted.keys) {
+        final a = used[code]!, b = adopted[code]!;
+        if (a != b) {
+          cycles[code] = (math.min(a, b), math.max(a, b));
+          held[code] = math.max(a, b);
+        }
+      }
+      final holdAt = <String, int>{...adopted, ...held};
+      design = modelColumnDesign(
+        model,
+        config,
+        overrides,
+        holdAt,
+        frameCache,
+        held,
+      );
+      passes.add(
+        ColumnPass(
+          number: p + 1,
+          usedMm: Map<String, int>.of(holdAt),
+          adoptedMm: holdAt,
+        ),
+      );
+      used = holdAt;
+      converged = true;
+      break;
+    }
+    visited[sig] = p;
     used = adopted;
   }
 
@@ -168,5 +253,7 @@ ColumnConvergence convergeColumns(
     sectionsMm: used,
     converged: converged,
     maxPasses: maxPasses,
+    cycles: cycles,
+    heldMm: held,
   );
 }

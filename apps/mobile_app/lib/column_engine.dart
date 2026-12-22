@@ -25,11 +25,11 @@ enum ColumnType {
   final String label;
 
   static ColumnType of(int code) => switch (code) {
-        1 => ColumnType.interior,
-        2 => ColumnType.edge,
-        3 => ColumnType.corner,
-        _ => ColumnType.none,
-      };
+    1 => ColumnType.interior,
+    2 => ColumnType.edge,
+    3 => ColumnType.corner,
+    _ => ColumnType.none,
+  };
 }
 
 /// Inputs and constants, all read from the workbook. Defaults are the current
@@ -125,26 +125,25 @@ class ColumnsConfig {
   double get lambdaLimit => braced ? lambdaBraced : lambdaUnbraced;
 
   /// Groups actually built, NG on the sheet: MIN(8, ROUNDUP(floors / per group)).
-  int get groupCount =>
-      math.min(8, (nFloors / floorsPerGroup).ceil());
+  int get groupCount => math.min(8, (nFloors / floorsPerGroup).ceil());
 
   double get sizingDenominator => k1 * fcu + rhoTrial * (k2 * fy - k1 * fcu);
 
   double momentFactor(ColumnType t) => switch (t) {
-        ColumnType.interior => momentInterior,
-        ColumnType.edge => momentEdge,
-        ColumnType.corner => momentCorner,
-        ColumnType.none => 0,
-      };
+    ColumnType.interior => momentInterior,
+    ColumnType.edge => momentEdge,
+    ColumnType.corner => momentCorner,
+    ColumnType.none => 0,
+  };
 
   /// Table 2-28, page 2-41, by fire rating in hours.
   double get fireCoverRequired => switch (fireHours) {
-        0 => 20,
-        1 => 25,
-        2 => 40,
-        3 => 45,
-        _ => 50,
-      };
+    0 => 20,
+    1 => 25,
+    2 => 40,
+    3 => 45,
+    _ => 50,
+  };
 }
 
 /// One column location: the reaction and moments the beam analysis gives it.
@@ -307,6 +306,7 @@ class ColumnGroupResult {
   final int barsPerFaceH;
   final double steelPct;
   final double pCapKN;
+
   /// The magnified axial the utilisation divides: Pu raised for slenderness and
   /// for the eccentricity the joint moments give it. The ratio on the sheet is
   /// this over the capacity, and the sheet prints this so the ratio divides.
@@ -339,7 +339,12 @@ double _floorTo(double v, double step) => (v / step).floorToDouble() * step;
 
 /// The whole design: every location, every group, plus the sheet's summary.
 class ColumnsDesign {
-  ColumnsDesign(this.config, this.locations, {this.overrides = const {}}) {
+  ColumnsDesign(
+    this.config,
+    this.locations, {
+    this.overrides = const {},
+    this.heldMm = const {},
+  }) {
     _run();
   }
 
@@ -351,6 +356,12 @@ class ColumnsDesign {
   /// that row, and every check is made on the value he set.
   final Map<String, double> overrides;
 
+  /// Sections held by the convergence loop because the design alternates
+  /// between two sizes on them, by 'C8-G1'. The loop holds the larger of the
+  /// pair, which carries its own demand, and the row is designed and checked at
+  /// the section that will be built, not at the smaller one it asks for.
+  final Map<String, int> heldMm;
+
   final List<ColumnGroupResult> groups = [];
   final List<List<ColumnGroupResult>> byLocation = [];
 
@@ -359,9 +370,8 @@ class ColumnsDesign {
   double get maxDimMm => groups.isEmpty
       ? 0
       : groups.map((g) => math.max(g.bMm, g.hMm)).reduce(math.max);
-  double get minDimUsedMm => groups.isEmpty
-      ? 0
-      : groups.map((g) => g.minDimMm).reduce(math.min);
+  double get minDimUsedMm =>
+      groups.isEmpty ? 0 : groups.map((g) => g.minDimMm).reduce(math.min);
   int get activeColumns => byLocation.where((l) => l.isNotEmpty).length;
   bool get fireCoverPass => config.coverMm >= config.fireCoverRequired;
 
@@ -390,9 +400,11 @@ class ColumnsDesign {
       final j = (g - 1) * c.floorsPerGroup + 1;
       final k = math.min(g * c.floorsPerGroup, c.nFloors);
       final count = k - j + 1;
-      height[i] =
-          g == 1 ? c.hGroundM + (count - 1) * c.hTypicalM : count * c.hTypicalM;
-      clear[i] = (g == 1 ? math.max(c.hGroundM, c.hTypicalM) : c.hTypicalM) -
+      height[i] = g == 1
+          ? c.hGroundM + (count - 1) * c.hTypicalM
+          : count * c.hTypicalM;
+      clear[i] =
+          (g == 1 ? math.max(c.hGroundM, c.hTypicalM) : c.hTypicalM) -
           c.beamMaxDepthMm / 1000.0;
     }
 
@@ -400,7 +412,8 @@ class ColumnsDesign {
     for (var i = ng - 1; i >= 0; i--) {
       final g = i + 1;
       final j = (g - 1) * c.floorsPerGroup + 1;
-      storeyLoad[i] = loc.reactionKN *
+      storeyLoad[i] =
+          loc.reactionKN *
           (c.firstStoreyFactor + (c.nFloors - j) * c.floorFactor);
       var q = 0.0;
       for (var k = i + 1; k < ng; k++) {
@@ -408,7 +421,8 @@ class ColumnsDesign {
       }
       above[i] = q;
       final requiredArea = (storeyLoad[i] + q) * 1000.0 / c.sizingDenominator;
-      selfEstimate[i] = c.deadFactor *
+      selfEstimate[i] =
+          c.deadFactor *
           c.concreteDensity *
           math.max(requiredArea, c.minDimMm * c.minDimMm) /
           1000000.0 *
@@ -431,30 +445,36 @@ class ColumnsDesign {
     double secondOrder(double lam, double divisor, double minDim) =>
         lam / minDim > lambdaLimit ? lam * lam / (2000 * divisor) : 0.0;
 
-    (double, double) sizeFrom(double t, double factor, double b0, double h0,
-        double ex, double ey, double lam) {
+    (double, double) sizeFrom(
+      double t,
+      double factor,
+      double b0,
+      double h0,
+      double ex,
+      double ey,
+      double lam,
+    ) {
       final pd = math.max(
-          t * factor,
-          t *
-              (1 +
-                  6 *
-                      math.max(
-                              0,
-                              ex +
-                                  secondOrder(lam, b0, math.min(b0, h0)) -
-                                  0.05 * b0) /
-                      b0 +
-                  6 *
-                      math.max(
-                              0,
-                              ey +
-                                  secondOrder(lam, h0, math.min(b0, h0)) -
-                                  0.05 * h0) /
-                      h0));
+        t * factor,
+        t *
+            (1 +
+                6 *
+                    math.max(
+                      0,
+                      ex + secondOrder(lam, b0, math.min(b0, h0)) - 0.05 * b0,
+                    ) /
+                    b0 +
+                6 *
+                    math.max(
+                      0,
+                      ey + secondOrder(lam, h0, math.min(b0, h0)) - 0.05 * h0,
+                    ) /
+                    h0),
+      );
       final b = math.max(
-          c.minDimMm,
-          _ceilTo(
-              math.sqrt(pd * 1000 / c.sizingDenominator / c.areaRatio), 50));
+        c.minDimMm,
+        _ceilTo(math.sqrt(pd * 1000 / c.sizingDenominator / c.areaRatio), 50),
+      );
       final h = math.max(c.minDimMm, _ceilTo(b * c.areaRatio, 50));
       return (b, h);
     }
@@ -536,7 +556,7 @@ class ColumnsDesign {
       correction[i] = running;
     }
     final pu = [
-      for (var i = 0; i < 8; i++) i < ng ? puBase[i] + correction[i] : 0.0
+      for (var i = 0; i < 8; i++) i < ng ? puBase[i] + correction[i] : 0.0,
     ];
 
     // What he typed on the column card, if anything. A section or a load he set
@@ -550,6 +570,13 @@ class ColumnsDesign {
       if (b != null && b > 0) ap[i] = b;
       if (h != null && h > 0) aq[i] = h;
       if (p != null && p > 0) pu[i] = p;
+      // A section held by the loop replaces the computed one: the column is
+      // built at the held size, so every check on this row is made at it.
+      final held = heldMm[code];
+      if (held != null && held > 0) {
+        ap[i] = held.toDouble();
+        aq[i] = held.toDouble();
+      }
     }
 
     final rows = <ColumnGroupResult>[];
@@ -568,57 +595,80 @@ class ColumnsDesign {
       final secondX = slender ? lamMm * lamMm / (2000 * b) : 0.0;
       final secondY = slender ? lamMm * lamMm / (2000 * h) : 0.0;
       final ex = math.max(
-          0, share * loc.mxKNm * 1000 / pu[i] + secondX - 0.05 * b);
+        0,
+        share * loc.mxKNm * 1000 / pu[i] + secondX - 0.05 * b,
+      );
       final ey = math.max(
-          0, share * loc.myKNm * 1000 / pu[i] + secondY - 0.05 * h);
-      final pd = math.max(pu[i] * factor, pu[i] * (1 + 6 * ex / b + 6 * ey / h));
+        0,
+        share * loc.myKNm * 1000 / pu[i] + secondY - 0.05 * h,
+      );
+      final pd = math.max(
+        pu[i] * factor,
+        pu[i] * (1 + 6 * ex / b + 6 * ey / h),
+      );
       final axialAs = math.max(
-          0.0, (pd * 1000 - c.k1 * c.fcu * area) / (c.k2 * c.fy - c.k1 * c.fcu));
+        0.0,
+        (pd * 1000 - c.k1 * c.fcu * area) / (c.k2 * c.fy - c.k1 * c.fcu),
+      );
       final mu = math.max(
-          c.muMin, slender ? (0.25 + 0.052 * lambda) / 100 : 0.0);
+        c.muMin,
+        slender ? (0.25 + 0.052 * lambda) / 100 : 0.0,
+      );
       final asMin = math.max(
-          mu * pd * 1000 /
-              (c.k1 * c.fcu + mu * (c.k2 * c.fy - c.k1 * c.fcu)),
-          c.muActive * area);
+        mu * pd * 1000 / (c.k1 * c.fcu + mu * (c.k2 * c.fy - c.k1 * c.fcu)),
+        c.muActive * area,
+      );
 
       final dPrime = c.coverMm + c.stirrupDiaMm + c.barDiaMm / 2;
       final depthX = b - 2 * dPrime;
       final depthY = h - 2 * dPrime;
       final pBalX = c.fcd * h * cb * (b - dPrime) / 1000;
-      final mBalX = c.fcd *
+      final mBalX =
+          c.fcd *
           h *
           (cb * (b - dPrime)) *
           (b - cb * (b - dPrime)) /
           2 /
           1000000;
       final pBalY = c.fcd * b * cb * (h - dPrime) / 1000;
-      final mBalY = c.fcd *
+      final mBalY =
+          c.fcd *
           b *
           (cb * (h - dPrime)) *
           (h - cb * (h - dPrime)) /
           2 /
           1000000;
-      final p0 = (c.fcd * area + (c.fyd - c.fcd) * math.max(axialAs, asMin)) /
-          1000;
-      final beta =
-          math.min(0.8, math.max(0.6, 0.9 - pu[i] * 1000 / (area * c.fcu) / 2));
-      final mdX = math.max(math.max(0.05 * b, 20) * pu[i] / 1000,
-          share * loc.mxKNm + (slender ? pu[i] * secondX / 1000 : 0));
-      final mdY = math.max(math.max(0.05 * h, 20) * pu[i] / 1000,
-          share * loc.myKNm + (slender ? pu[i] * secondY / 1000 : 0));
+      final p0 =
+          (c.fcd * area + (c.fyd - c.fcd) * math.max(axialAs, asMin)) / 1000;
+      final beta = math.min(
+        0.8,
+        math.max(0.6, 0.9 - pu[i] * 1000 / (area * c.fcu) / 2),
+      );
+      final mdX = math.max(
+        math.max(0.05 * b, 20) * pu[i] / 1000,
+        share * loc.mxKNm + (slender ? pu[i] * secondX / 1000 : 0),
+      );
+      final mdY = math.max(
+        math.max(0.05 * h, 20) * pu[i] / 1000,
+        share * loc.myKNm + (slender ? pu[i] * secondY / 1000 : 0),
+      );
       final majorX = mdX / depthX > mdY / depthY;
       final mEqX = majorX ? mdX + beta * depthX / depthY * mdY : mdX;
       final mEqY = majorX ? mdY : mdY + beta * depthY / depthX * mdX;
 
       double asFace(double mEq, double pBal, double mBal, double depth) {
         if (pu[i] <= pBal) {
-          return math.max(0.0, (mEq - pu[i] / pBal * mBal) * 1e6 / (c.fyd * depth));
+          return math.max(
+            0.0,
+            (mEq - pu[i] / pBal * mBal) * 1e6 / (c.fyd * depth),
+          );
         }
         return math.max(
-            0,
-            (mEq * (p0 - pBal) / math.max(p0 - pu[i], 0.02 * p0) - mBal) *
-                1e6 /
-                (c.fyd * depth));
+          0,
+          (mEq * (p0 - pBal) / math.max(p0 - pu[i], 0.02 * p0) - mBal) *
+              1e6 /
+              (c.fyd * depth),
+        );
       }
 
       final asX = majorX ? asFace(mEqX, pBalX, mBalX, depthX) : 0.0;
@@ -636,7 +686,8 @@ class ColumnsDesign {
       final barsB = bu + extra - shareH;
       final asProv = bx * barArea;
       final steelPct = asProv / area * 100;
-      final pCap = (c.k1 * c.fcu * (area - asProv) + c.k2 * c.fy * asProv) / 1000;
+      final pCap =
+          (c.k1 * c.fcu * (area - asProv) + c.k2 * c.fy * asProv) / 1000;
       final axialUtil = pd / pCap;
 
       // The size the demand asks for at the size that is published. This is the
@@ -644,18 +695,19 @@ class ColumnsDesign {
       // size that demand needs, and the capacity at that size has to cover the
       // demand at that size.
       final requiredAtSize = sizeFrom(
-          pu[i],
-          factor,
-          b,
-          h,
-          pu[i] > 0 ? share * loc.mxKNm * 1000 / pu[i] : 0.0,
-          pu[i] > 0 ? share * loc.myKNm * 1000 / pu[i] : 0.0,
-          lamMm);
-      final carries = requiredAtSize.$1 <= b + 1e-9 &&
+        pu[i],
+        factor,
+        b,
+        h,
+        pu[i] > 0 ? share * loc.mxKNm * 1000 / pu[i] : 0.0,
+        pu[i] > 0 ? share * loc.myKNm * 1000 / pu[i] : 0.0,
+        lamMm,
+      );
+      final carries =
+          requiredAtSize.$1 <= b + 1e-9 &&
           requiredAtSize.$2 <= h + 1e-9 &&
           pd <= pCap + 1e-9;
-      final p0Actual =
-          (c.fcd * area + (c.fyd - c.fcd) * asProv) / 1000;
+      final p0Actual = (c.fcd * area + (c.fyd - c.fcd) * asProv) / 1000;
 
       double mCap(double pBal, double mBal, int bars, double depth) {
         if (pu[i] <= pBal) {
@@ -669,39 +721,50 @@ class ColumnsDesign {
       final mCapX = mCap(pBalX, mBalX, barsH, depthX);
       final mCapY = mCap(pBalY, mBalY, barsB, depthY);
       final bendingUtil = math.max(
-          mEqX / math.max(mCapX, 0.001), mEqY / math.max(mCapY, 0.001));
+        mEqX / math.max(mCapX, 0.001),
+        mEqY / math.max(mCapY, 0.001),
+      );
 
       final sMid = _floorTo(
-          math.min(math.min(c.stirrupFactor * c.barDiaMm, c.stirrupMaxMm),
-              math.min(b, h)),
-          5);
+        math.min(
+          math.min(c.stirrupFactor * c.barDiaMm, c.stirrupMaxMm),
+          math.min(b, h),
+        ),
+        5,
+      );
       final sEnd = math.min(sMid, c.stirrupEndMm);
       final confine = _ceilTo(
-          math.max(math.max(b, h),
-              math.max(clear[i] * 1000 / 6, c.confineMinMm)),
-          50);
+        math.max(math.max(b, h), math.max(clear[i] * 1000 / 6, c.confineMinMm)),
+        50,
+      );
       final inner = (bx > 6 ? 1 : 0) + (bx >= 12 ? 1 : 0);
-      final storeys = math.min((i + 1) * c.floorsPerGroup, c.nFloors) -
+      final storeys =
+          math.min((i + 1) * c.floorsPerGroup, c.nFloors) -
           (i * c.floorsPerGroup + 1) +
           1;
-      final stirrupCount = (storeys *
+      final stirrupCount =
+          (storeys *
                   (2 * (confine / sEnd).ceil() +
                       math.max(
-                          0,
-                          ((height[i] * 1000 / storeys - 2 * confine) / sMid)
-                              .ceil())))
+                        0,
+                        ((height[i] * 1000 / storeys - 2 * confine) / sMid)
+                            .ceil(),
+                      )))
               .round() +
           1;
-      final cutLength = (2 * ((b - 2 * c.coverMm) + (h - 2 * c.coverMm)) +
+      final cutLength =
+          (2 * ((b - 2 * c.coverMm) + (h - 2 * c.coverMm)) +
               2 * math.max(10 * c.stirrupDiaMm, 75)) /
           1000;
       const lapMm = 1040.0;
-      final mainKg = bx *
+      final mainKg =
+          bx *
           (height[i] + math.max(0.6, lapMm / 1000)) *
           c.barDiaMm *
           c.barDiaMm /
           162.2;
-      final stirrupKg = stirrupCount *
+      final stirrupKg =
+          stirrupCount *
           cutLength *
           c.stirrupDiaMm *
           c.stirrupDiaMm /
@@ -709,65 +772,67 @@ class ColumnsDesign {
           (1 + 0.6 * inner);
 
       final strain = _strainCheck['${loc.id}|${i + 1}'];
-      rows.add(ColumnGroupResult(
-        code: 'C${loc.id}-G${i + 1}',
-        type: loc.type,
-        group: i + 1,
-        active: true,
-        groupHeightM: height[i],
-        clearHeightM: clear[i],
-        reactionKN: loc.reactionKN,
-        storeyLoadKN: storeyLoad[i],
-        momentFactor: factor,
-        mxKNm: loc.mxKNm,
-        mxByStoreyKNm: loc.mxByStoreyKNm,
-        myByStoreyKNm: loc.myByStoreyKNm,
-        mdXKNm: mdX,
-        mdYKNm: mdY,
-        mEqXKNm: mEqX,
-        mEqYKNm: mEqY,
-        myKNm: loc.myKNm,
-        puKN: pu[i],
-        lambda: lambda,
-        requiredAreaMm2: zReq[i],
-        computedBMm: an[i],
-        computedHMm: ao[i],
-        bMm: b,
-        hMm: h,
-        sizeFromRowAbove: fromAbove[i],
-        sizeIterated: iterated[i],
-        sizeCarriedByStep: carried[i],
-        sizeSteps: steps[i],
-        requiredBAtSizeMm: requiredAtSize.$1,
-        requiredHAtSizeMm: requiredAtSize.$2,
-        publishedCarriesDemand: carries,
-        axialAsMm2: axialAs,
-        asMinMm2: asMin,
-        asProvidedMm2: asProv,
-        barCount: bx,
-        barsPerFaceB: barsB,
-        barsPerFaceH: barsH,
-        steelPct: steelPct,
-        pCapKN: pCap,
-        pdKN: pd,
-        axialUtil: axialUtil,
-        mCapXKNm: mCapX,
-        mCapYKNm: mCapY,
-        bendingUtil: bendingUtil,
-        scCapXKNm: strain?.$1 ?? 0,
-        scDeltaPct: strain?.$2 ?? 0,
-        stirrupMidMm: sMid,
-        stirrupEndMm: sEnd,
-        confineLengthMm: confine,
-        stirrupCount: stirrupCount,
-        stirrupLengthM: cutLength,
-        mainSteelKg: mainKg,
-        stirrupSteelKg: stirrupKg,
-        steelKg: mainKg + stirrupKg,
-        concreteM3: concrete[i],
-        barDiaMm: c.barDiaMm,
-        stirrupDiaMm: c.stirrupDiaMm,
-      ));
+      rows.add(
+        ColumnGroupResult(
+          code: 'C${loc.id}-G${i + 1}',
+          type: loc.type,
+          group: i + 1,
+          active: true,
+          groupHeightM: height[i],
+          clearHeightM: clear[i],
+          reactionKN: loc.reactionKN,
+          storeyLoadKN: storeyLoad[i],
+          momentFactor: factor,
+          mxKNm: loc.mxKNm,
+          mxByStoreyKNm: loc.mxByStoreyKNm,
+          myByStoreyKNm: loc.myByStoreyKNm,
+          mdXKNm: mdX,
+          mdYKNm: mdY,
+          mEqXKNm: mEqX,
+          mEqYKNm: mEqY,
+          myKNm: loc.myKNm,
+          puKN: pu[i],
+          lambda: lambda,
+          requiredAreaMm2: zReq[i],
+          computedBMm: an[i],
+          computedHMm: ao[i],
+          bMm: b,
+          hMm: h,
+          sizeFromRowAbove: fromAbove[i],
+          sizeIterated: iterated[i],
+          sizeCarriedByStep: carried[i],
+          sizeSteps: steps[i],
+          requiredBAtSizeMm: requiredAtSize.$1,
+          requiredHAtSizeMm: requiredAtSize.$2,
+          publishedCarriesDemand: carries,
+          axialAsMm2: axialAs,
+          asMinMm2: asMin,
+          asProvidedMm2: asProv,
+          barCount: bx,
+          barsPerFaceB: barsB,
+          barsPerFaceH: barsH,
+          steelPct: steelPct,
+          pCapKN: pCap,
+          pdKN: pd,
+          axialUtil: axialUtil,
+          mCapXKNm: mCapX,
+          mCapYKNm: mCapY,
+          bendingUtil: bendingUtil,
+          scCapXKNm: strain?.$1 ?? 0,
+          scDeltaPct: strain?.$2 ?? 0,
+          stirrupMidMm: sMid,
+          stirrupEndMm: sEnd,
+          confineLengthMm: confine,
+          stirrupCount: stirrupCount,
+          stirrupLengthM: cutLength,
+          mainSteelKg: mainKg,
+          stirrupSteelKg: stirrupKg,
+          steelKg: mainKg + stirrupKg,
+          concreteM3: concrete[i],
+          barDiaMm: c.barDiaMm,
+          stirrupDiaMm: c.stirrupDiaMm,
+        ),
+      );
     }
     return rows;
   }
@@ -808,54 +873,102 @@ const Map<String, (double, double)> _strainCheck = {
 /// The workbook's current state: 12 active locations, two groups each.
 ColumnsDesign workbookDesign([ColumnsConfig config = const ColumnsConfig()]) =>
     ColumnsDesign(config, [
-      ColumnLocation(id: 1, type: ColumnType.of(3),
-          reactionKN: 190.040735711,
-          mxKNm: 62.508229167, myKNm: 100.328672917,
-          sourceCells: 'Calc!B51+Calc!B401'),
-      ColumnLocation(id: 2, type: ColumnType.of(2),
-          reactionKN: 363.047676201,
-          mxKNm: 72.548177083, myKNm: 0.000000000,
-          sourceCells: 'Calc!B101+Calc!C401'),
-      ColumnLocation(id: 3, type: ColumnType.of(3),
-          reactionKN: 190.040735711,
-          mxKNm: 62.508229167, myKNm: 100.328672917,
-          sourceCells: 'Calc!B151+Calc!D401'),
-      ColumnLocation(id: 8, type: ColumnType.of(2),
-          reactionKN: 313.924827064,
-          mxKNm: 0.000000000, myKNm: 122.149895833,
-          sourceCells: 'Calc!C51+Calc!B451'),
-      ColumnLocation(id: 9, type: ColumnType.of(1),
-          reactionKN: 516.679165632,
-          mxKNm: 0.000000000, myKNm: 0.000000000,
-          sourceCells: 'Calc!C101+Calc!C451'),
-      ColumnLocation(id: 10, type: ColumnType.of(2),
-          reactionKN: 313.924827064,
-          mxKNm: 0.000000000, myKNm: 122.149895833,
-          sourceCells: 'Calc!C151+Calc!D451'),
-      ColumnLocation(id: 15, type: ColumnType.of(2),
-          reactionKN: 313.924827064,
-          mxKNm: 0.000000000, myKNm: 122.149895833,
-          sourceCells: 'Calc!D51+Calc!B501'),
-      ColumnLocation(id: 16, type: ColumnType.of(1),
-          reactionKN: 516.679165632,
-          mxKNm: 0.000000000, myKNm: 0.000000000,
-          sourceCells: 'Calc!D101+Calc!C501'),
-      ColumnLocation(id: 17, type: ColumnType.of(2),
-          reactionKN: 313.924827064,
-          mxKNm: 0.000000000, myKNm: 122.149895833,
-          sourceCells: 'Calc!D151+Calc!D501'),
-      ColumnLocation(id: 22, type: ColumnType.of(3),
-          reactionKN: 190.040735711,
-          mxKNm: 62.508229167, myKNm: 100.328672917,
-          sourceCells: 'Calc!E51+Calc!B551'),
-      ColumnLocation(id: 23, type: ColumnType.of(2),
-          reactionKN: 363.047676201,
-          mxKNm: 72.548177083, myKNm: 0.000000000,
-          sourceCells: 'Calc!E101+Calc!C551'),
-      ColumnLocation(id: 24, type: ColumnType.of(3),
-          reactionKN: 190.040735711,
-          mxKNm: 62.508229167, myKNm: 100.328672917,
-          sourceCells: 'Calc!E151+Calc!D551'),
+      ColumnLocation(
+        id: 1,
+        type: ColumnType.of(3),
+        reactionKN: 190.040735711,
+        mxKNm: 62.508229167,
+        myKNm: 100.328672917,
+        sourceCells: 'Calc!B51+Calc!B401',
+      ),
+      ColumnLocation(
+        id: 2,
+        type: ColumnType.of(2),
+        reactionKN: 363.047676201,
+        mxKNm: 72.548177083,
+        myKNm: 0.000000000,
+        sourceCells: 'Calc!B101+Calc!C401',
+      ),
+      ColumnLocation(
+        id: 3,
+        type: ColumnType.of(3),
+        reactionKN: 190.040735711,
+        mxKNm: 62.508229167,
+        myKNm: 100.328672917,
+        sourceCells: 'Calc!B151+Calc!D401',
+      ),
+      ColumnLocation(
+        id: 8,
+        type: ColumnType.of(2),
+        reactionKN: 313.924827064,
+        mxKNm: 0.000000000,
+        myKNm: 122.149895833,
+        sourceCells: 'Calc!C51+Calc!B451',
+      ),
+      ColumnLocation(
+        id: 9,
+        type: ColumnType.of(1),
+        reactionKN: 516.679165632,
+        mxKNm: 0.000000000,
+        myKNm: 0.000000000,
+        sourceCells: 'Calc!C101+Calc!C451',
+      ),
+      ColumnLocation(
+        id: 10,
+        type: ColumnType.of(2),
+        reactionKN: 313.924827064,
+        mxKNm: 0.000000000,
+        myKNm: 122.149895833,
+        sourceCells: 'Calc!C151+Calc!D451',
+      ),
+      ColumnLocation(
+        id: 15,
+        type: ColumnType.of(2),
+        reactionKN: 313.924827064,
+        mxKNm: 0.000000000,
+        myKNm: 122.149895833,
+        sourceCells: 'Calc!D51+Calc!B501',
+      ),
+      ColumnLocation(
+        id: 16,
+        type: ColumnType.of(1),
+        reactionKN: 516.679165632,
+        mxKNm: 0.000000000,
+        myKNm: 0.000000000,
+        sourceCells: 'Calc!D101+Calc!C501',
+      ),
+      ColumnLocation(
+        id: 17,
+        type: ColumnType.of(2),
+        reactionKN: 313.924827064,
+        mxKNm: 0.000000000,
+        myKNm: 122.149895833,
+        sourceCells: 'Calc!D151+Calc!D501',
+      ),
+      ColumnLocation(
+        id: 22,
+        type: ColumnType.of(3),
+        reactionKN: 190.040735711,
+        mxKNm: 62.508229167,
+        myKNm: 100.328672917,
+        sourceCells: 'Calc!E51+Calc!B551',
+      ),
+      ColumnLocation(
+        id: 23,
+        type: ColumnType.of(2),
+        reactionKN: 363.047676201,
+        mxKNm: 72.548177083,
+        myKNm: 0.000000000,
+        sourceCells: 'Calc!E101+Calc!C551',
+      ),
+      ColumnLocation(
+        id: 24,
+        type: ColumnType.of(3),
+        reactionKN: 190.040735711,
+        mxKNm: 62.508229167,
+        myKNm: 100.328672917,
+        sourceCells: 'Calc!E151+Calc!D551',
+      ),
     ]);
 
 /// The columns the app designs on its own, from its own model.
@@ -869,21 +982,27 @@ ColumnsDesign workbookDesign([ColumnsConfig config = const ColumnsConfig()]) =>
 /// Both are the app's own arithmetic on its own grid, and the screen says so
 /// on every row. They are not his frame's numbers and the screen does not
 /// present them as his.
-ColumnsDesign modelColumnDesign(BuildingModel model,
-    [ColumnsConfig config = const ColumnsConfig(),
-    Map<String, double> overrides = const {},
-    Map<String, int>? columnSideMmByCode,
-    Map<String, LineFrameResult>? frameCache]) {
+ColumnsDesign modelColumnDesign(
+  BuildingModel model, [
+  ColumnsConfig config = const ColumnsConfig(),
+  Map<String, double> overrides = const {},
+  Map<String, int>? columnSideMmByCode,
+  Map<String, LineFrameResult>? frameCache,
+  Map<String, int> heldMm = const {},
+]) {
   // The joint moment now comes from the plane frame: one beam line with the
   // columns under it, solved for its own load. What the column receives at a
   // joint is the moment the frame shares with it, not the full hogging of the
   // beam line, which is what the card used to be designed on.
   final frames = <String, LineFrameResult>{
     for (final l in model.beamLines)
-      l.name: solveLineFrameEnveloped(model, l,
-          columnSideMmByCode: columnSideMmByCode,
-          floorsPerGroup: config.floorsPerGroup,
-          cache: frameCache),
+      l.name: solveLineFrameEnveloped(
+        model,
+        l,
+        columnSideMmByCode: columnSideMmByCode,
+        floorsPerGroup: config.floorsPerGroup,
+        cache: frameCache,
+      ),
   };
 
   final locations = <ColumnLocation>[];
@@ -899,7 +1018,9 @@ ColumnsDesign modelColumnDesign(BuildingModel model,
     // storeys, and the card lists what each storey gives, so a group that
     // covers several floors cannot hide behind one number.
     List<double> momentsAt(LineFrameResult? frame, int support) {
-      if (frame == null || support >= frame.columnTopMomentsKNm.length) return const [];
+      if (frame == null || support >= frame.columnTopMomentsKNm.length) {
+        return const [];
+      }
       return [
         for (final level in frame.momentByStoreyKNm)
           support < level.length ? level[support].abs() : 0.0,
@@ -908,8 +1029,12 @@ ColumnsDesign modelColumnDesign(BuildingModel model,
 
     final xByStorey = momentsAt(xFrame, c.i);
     final yByStorey = momentsAt(yFrame, c.j);
-    final mx = xByStorey.isEmpty ? 0.0 : xByStorey.reduce((a, b) => a > b ? a : b);
-    final my = yByStorey.isEmpty ? 0.0 : yByStorey.reduce((a, b) => a > b ? a : b);
+    final mx = xByStorey.isEmpty
+        ? 0.0
+        : xByStorey.reduce((a, b) => a > b ? a : b);
+    final my = yByStorey.isEmpty
+        ? 0.0
+        : yByStorey.reduce((a, b) => a > b ? a : b);
     // His per-floor reaction is not the frame's support reaction alone. Each
     // direction's reaction carries the beam's own reaction correction factor
     // (Beams!AE), a load-pattern ratio of the dead part plus the shear-side
@@ -925,43 +1050,50 @@ ColumnsDesign modelColumnDesign(BuildingModel model,
     }
 
     List<double> envelopeFor(String lineName) {
-      final line = model.beamLines
-          .cast<BeamLine?>()
-          .firstWhere((l) => l != null && l.name == lineName, orElse: () => null);
+      final line = model.beamLines.cast<BeamLine?>().firstWhere(
+        (l) => l != null && l.name == lineName,
+        orElse: () => null,
+      );
       if (line == null) return const [];
-      return reactionEnvelope(line, designBeamLineWithLoads(model, line).designLoadKNm);
+      return reactionEnvelope(
+        line,
+        designBeamLineWithLoads(model, line).designLoadKNm,
+      );
     }
 
     final fx = factorFor('X${c.j + 1}');
     final fy = factorFor('Y${c.i + 1}');
     final ex = envelopeFor('X${c.j + 1}');
     final ey = envelopeFor('Y${c.i + 1}');
-    locations.add(ColumnLocation(
-      id: k + 1,
-      type: ColumnType.of(type),
-      // The axial is what the two frames hand this column: each panel's load is
-      // split between the two directions by his own reduction, so the X line's
-      // share plus the Y line's share is the column's own, and the wall and the
-      // beam's self weight come with them. Tributary area times areal load
-      // omitted both, which is why this column read a quarter light.
-      // The axial envelope is the beam's own station maximum over the pattern
-      // cases, not the frame's share of one all-spans-loaded case: a column has
-      // to carry the largest reaction any pattern can put on it. The moments
-      // still come from the frame, which is what tells you how the joint
-      // shares.
-      reactionKN: (c.i < ex.length ? ex[c.i] : model.loadPerFloorOn(c) / 2) * fx +
-          (c.j < ey.length ? ey[c.j] : model.loadPerFloorOn(c) / 2) * fy,
-      mxKNm: mx,
-      myKNm: my,
-      mxByStoreyKNm: xByStorey,
-      myByStoreyKNm: yByStorey,
-      sourceCells: 'model: ${c.id} tributary ${c.tributaryM2.toStringAsFixed(2)} m2, '
-          'joint moment shared by the plane frame',
-    ));
+    locations.add(
+      ColumnLocation(
+        id: k + 1,
+        type: ColumnType.of(type),
+        // The axial is what the two frames hand this column: each panel's load is
+        // split between the two directions by his own reduction, so the X line's
+        // share plus the Y line's share is the column's own, and the wall and the
+        // beam's self weight come with them. Tributary area times areal load
+        // omitted both, which is why this column read a quarter light.
+        // The axial envelope is the beam's own station maximum over the pattern
+        // cases, not the frame's share of one all-spans-loaded case: a column has
+        // to carry the largest reaction any pattern can put on it. The moments
+        // still come from the frame, which is what tells you how the joint
+        // shares.
+        reactionKN:
+            (c.i < ex.length ? ex[c.i] : model.loadPerFloorOn(c) / 2) * fx +
+            (c.j < ey.length ? ey[c.j] : model.loadPerFloorOn(c) / 2) * fy,
+        mxKNm: mx,
+        myKNm: my,
+        mxByStoreyKNm: xByStorey,
+        myByStoreyKNm: yByStorey,
+        sourceCells:
+            'model: ${c.id} tributary ${c.tributaryM2.toStringAsFixed(2)} m2, '
+            'joint moment shared by the plane frame',
+      ),
+    );
   }
-  return ColumnsDesign(config, locations, overrides: overrides);
+  return ColumnsDesign(config, locations, overrides: overrides, heldMm: heldMm);
 }
-
 
 /// The largest support reaction any load pattern can put on each support of one
 /// beam line, at the line's design load: every combination of loaded and empty
@@ -977,8 +1109,9 @@ List<double> reactionEnvelope(BeamLine line, double wKnm) {
     final spans = <BeamSpan>[
       for (var i = 0; i < n; i++)
         BeamSpan(
-            lengthM: line.beams[i].spanM,
-            wKnm: ((c >> (i > 7 ? 7 : i)) & 1) == 1 ? wKnm : 0.0),
+          lengthM: line.beams[i].spanM,
+          wKnm: ((c >> (i > 7 ? 7 : i)) & 1) == 1 ? wKnm : 0.0,
+        ),
     ];
     final r = ContinuousBeam(spans).solve().reactions;
     for (var i = 0; i <= n; i++) {
