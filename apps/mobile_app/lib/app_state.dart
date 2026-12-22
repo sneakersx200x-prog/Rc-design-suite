@@ -31,13 +31,25 @@ class AppState {
   /// computes, and it says so rather than pretending the work is kept.
   bool persistent = true;
 
+  /// Why storage failed, in words a person can act on: the step, the path the
+  /// app tried, and what the platform said. Null when nothing has failed.
+  /// A silent fallback to memory is what turned three defects into five rounds
+  /// of guesswork, so the failure is kept and shown rather than swallowed.
+  String? storageError;
+
+  /// The last action that failed, in the same shape, for a screen to print
+  /// beside the button that failed.
+  String? lastActionError;
+
   Future<void> ensureLoaded() async {
     try {
       await _load();
-    } catch (_) {
-      // No storage: work in memory so the app is usable, and let the screens
-      // say that nothing will be kept.
+      storageError = null;
+    } catch (e) {
+      // No storage: work in memory so the app is usable, and say on screen
+      // that nothing will be kept and why.
       persistent = false;
+      storageError = 'Could not open the app folder: $e';
       project = Project(name: 'مشروع جديد');
     }
   }
@@ -91,17 +103,24 @@ class AppState {
     required double storeyHeightM,
     required double designLoadKnm2,
   }) async {
-    final p = await store.createWithGeometry(
-      name: name,
-      xSpans: xSpans,
-      ySpans: ySpans,
-      floors: floors,
-      storeyHeightM: storeyHeightM,
-      designLoadKnm2: designLoadKnm2,
-    );
-    project = p;
-    _bump();
-    return p;
+    try {
+      final p = await store.createWithGeometry(
+        name: name,
+        xSpans: xSpans,
+        ySpans: ySpans,
+        floors: floors,
+        storeyHeightM: storeyHeightM,
+        designLoadKnm2: designLoadKnm2,
+      );
+      project = p;
+      lastActionError = null;
+      _bump();
+      return p;
+    } catch (e) {
+      lastActionError = 'Could not create the project "$name": $e';
+      _bump();
+      rethrow;
+    }
   }
 
   /// The project's name, for the home card.

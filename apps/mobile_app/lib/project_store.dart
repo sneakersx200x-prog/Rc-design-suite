@@ -40,9 +40,9 @@ class Project {
     this.sourceSha,
     DateTime? created,
     DateTime? modified,
-  })  : modules = modules ?? <String, Map<String, dynamic>>{},
-        created = created ?? DateTime.now(),
-        modified = modified ?? DateTime.now();
+  }) : modules = modules ?? <String, Map<String, dynamic>>{},
+       created = created ?? DateTime.now(),
+       modified = modified ?? DateTime.now();
 
   String name;
   final Map<String, Map<String, dynamic>> modules;
@@ -89,19 +89,21 @@ class Project {
   }
 
   Map<String, dynamic> toJson() => {
-        'schema': kSchemaVersion,
-        'engine': engineVersion,
-        'name': name,
-        'created': created.toIso8601String(),
-        'modified': modified.toIso8601String(),
-        'source': {'build': sourceBuild, 'sha': sourceSha},
-        'modules': modules,
-      };
+    'schema': kSchemaVersion,
+    'engine': engineVersion,
+    'name': name,
+    'created': created.toIso8601String(),
+    'modified': modified.toIso8601String(),
+    'source': {'build': sourceBuild, 'sha': sourceSha},
+    'modules': modules,
+  };
 
   static Project fromJson(Map<String, dynamic> json) {
     final schema = json['schema'];
     if (schema is! int || schema > kSchemaVersion) {
-      throw FormatException('project schema $schema is newer than $kSchemaVersion');
+      throw FormatException(
+        'project schema $schema is newer than $kSchemaVersion',
+      );
     }
     final modules = <String, Map<String, dynamic>>{};
     final raw = json['modules'];
@@ -119,8 +121,12 @@ class Project {
       modules: modules,
       sourceBuild: src is Map ? src['build'] as String? : null,
       sourceSha: src is Map ? src['sha'] as String? : null,
-      created: DateTime.tryParse((json['created'] as String?) ?? '') ?? DateTime.now(),
-      modified: DateTime.tryParse((json['modified'] as String?) ?? '') ?? DateTime.now(),
+      created:
+          DateTime.tryParse((json['created'] as String?) ?? '') ??
+          DateTime.now(),
+      modified:
+          DateTime.tryParse((json['modified'] as String?) ?? '') ??
+          DateTime.now(),
     );
   }
 }
@@ -129,7 +135,10 @@ String _slug(String name) {
   final trimmed = name.trim();
   if (trimmed.isEmpty) return 'مشروع';
   // Keep letters and digits in any script, collapse everything else.
-  final kept = trimmed.replaceAll(RegExp(r'[^\p{L}\p{N}]+', unicode: true), '-');
+  final kept = trimmed.replaceAll(
+    RegExp(r'[^\p{L}\p{N}]+', unicode: true),
+    '-',
+  );
   final clean = kept.replaceAll(RegExp(r'^-+|-+$'), '');
   return clean.isEmpty ? 'مشروع' : clean;
 }
@@ -144,10 +153,23 @@ const String kLegacyProjectsFolder = 'mansha-projects';
 /// Informational: the app decides by comparing files, never by this marker.
 const String kMigrationMarker = '.migrated-from-mansha';
 
+/// A storage step that failed, named so the screen can say where it happened
+/// instead of swallowing it. The path is the one the app tried, on the phone.
+class StorageFailure implements Exception {
+  StorageFailure(this.step, this.path, this.cause);
+
+  final String step;
+  final String path;
+  final Object cause;
+
+  @override
+  String toString() => 'StorageFailure($step): $path: $cause';
+}
+
 class ProjectStore {
   ProjectStore({Directory? root, Directory? docsRoot})
-      : _root = root,
-        _docsRoot = docsRoot;
+    : _root = root,
+      _docsRoot = docsRoot;
 
   Directory? _root;
 
@@ -170,10 +192,20 @@ class ProjectStore {
       _folder ??= _root!.path.split(Platform.pathSeparator).last;
       return _root!;
     }
-    final docs = _docsRoot ?? await getApplicationDocumentsDirectory();
+    Directory docs;
+    try {
+      docs = _docsRoot ?? await getApplicationDocumentsDirectory();
+    } catch (e) {
+      throw StorageFailure('find the app documents folder', '(platform)', e);
+    }
     final next = Directory('${docs.path}/$kProjectsFolder');
     final legacy = Directory('${docs.path}/$kLegacyProjectsFolder');
-    final dir = await _openOrMigrate(next, legacy);
+    Directory dir;
+    try {
+      dir = await _openOrMigrate(next, legacy);
+    } catch (e) {
+      throw StorageFailure('open the projects folder', next.path, e);
+    }
     _root = dir;
     _folder = dir.path.split(Platform.pathSeparator).last;
     return dir;
@@ -196,8 +228,9 @@ class ProjectStore {
     if (carried == null) return legacy;
     try {
       await File('${next.path}/$kMigrationMarker').writeAsString(
-          'moved from $kLegacyProjectsFolder\n${carried.join('\n')}\n',
-          flush: true);
+        'moved from $kLegacyProjectsFolder\n${carried.join('\n')}\n',
+        flush: true,
+      );
     } on FileSystemException {
       // The projects are already there; the marker is only a note.
     }
@@ -257,7 +290,8 @@ class ProjectStore {
     try {
       final json = jsonDecode(await f.readAsString());
       if (json is Map<String, dynamic>) return Project.fromJson(json);
-      if (json is Map) return Project.fromJson(json.map((a, b) => MapEntry('$a', b)));
+      if (json is Map)
+        return Project.fromJson(json.map((a, b) => MapEntry('$a', b)));
     } on FormatException {
       return null;
     } on FileSystemException {
@@ -266,9 +300,17 @@ class ProjectStore {
     return null;
   }
 
-  Future<Project> create(String name, {String? sourceBuild, String? sourceSha}) async {
+  Future<Project> create(
+    String name, {
+    String? sourceBuild,
+    String? sourceSha,
+  }) async {
     await _ensure();
-    final p = Project(name: name, sourceBuild: sourceBuild, sourceSha: sourceSha);
+    final p = Project(
+      name: name,
+      sourceBuild: sourceBuild,
+      sourceSha: sourceSha,
+    );
     await save(p);
     _active = p;
     return p;
@@ -312,7 +354,10 @@ class ProjectStore {
   }
 
   /// Debounced save for typing: several keystrokes in a row produce one write.
-  void saveSoon(Project p, {Duration after = const Duration(milliseconds: 400)}) {
+  void saveSoon(
+    Project p, {
+    Duration after = const Duration(milliseconds: 400),
+  }) {
     _debounce?.cancel();
     _debounce = Timer(after, () {
       // Fire and forget: a failed write is reported by the next explicit save.

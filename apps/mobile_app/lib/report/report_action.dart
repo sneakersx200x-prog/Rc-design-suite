@@ -8,6 +8,21 @@ import 'package:share_plus/share_plus.dart';
 /// is opened so it can go to Files, Drive, mail or a chat.
 ///
 /// Nothing here invents a name: the caller passes the project's own name.
+/// Which step of making the file failed, and where. The screen prints this
+/// verbatim, so his next attempt is evidence instead of another complaint.
+class ReportFailure implements Exception {
+  ReportFailure(this.step, this.path, this.cause);
+
+  final String step;
+  final String path;
+  final Object cause;
+
+  @override
+  String toString() =>
+      'The report stopped at: $step. '
+      'Path: $path. What the platform said: $cause';
+}
+
 class ReportAction {
   /// Writes the file and returns its path. [share] opens the phone's sheet.
   static Future<String> save({
@@ -16,17 +31,41 @@ class ReportAction {
     bool share = true,
     Directory? directory,
   }) async {
-    final bytes = await build();
-    final dir = directory ?? await getApplicationDocumentsDirectory();
+    List<int> bytes;
+    try {
+      bytes = await build();
+    } catch (e) {
+      throw ReportFailure('building the page', fileName, e);
+    }
+    Directory dir;
+    try {
+      dir = directory ?? await getApplicationDocumentsDirectory();
+    } catch (e) {
+      throw ReportFailure('finding the app documents folder', '(platform)', e);
+    }
     final folder = Directory('${dir.path}/reports');
-    if (!folder.existsSync()) folder.createSync(recursive: true);
+    try {
+      if (!folder.existsSync()) folder.createSync(recursive: true);
+    } catch (e) {
+      throw ReportFailure('making the reports folder', folder.path, e);
+    }
     final file = File('${folder.path}/$fileName');
-    await file.writeAsBytes(bytes, flush: true);
+    try {
+      await file.writeAsBytes(bytes, flush: true);
+    } catch (e) {
+      throw ReportFailure('writing the PDF', file.path, e);
+    }
     if (share) {
-      await SharePlus.instance.share(ShareParams(
-        files: [XFile(file.path, mimeType: 'application/pdf')],
-        subject: fileName,
-      ));
+      try {
+        await SharePlus.instance.share(
+          ShareParams(
+            files: [XFile(file.path, mimeType: 'application/pdf')],
+            subject: fileName,
+          ),
+        );
+      } catch (e) {
+        throw ReportFailure('opening the share sheet', file.path, e);
+      }
     }
     return file.path;
   }
