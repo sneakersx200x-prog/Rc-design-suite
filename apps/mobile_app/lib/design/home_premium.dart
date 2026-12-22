@@ -169,7 +169,10 @@ class _HomePremiumState extends State<HomePremium> {
             SafeArea(
               bottom: false,
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(22, 14, 22, 32),
+                // The bottom padding clears the navigation bar and adds a
+                // margin, so the last row of modules is reachable in full
+                // instead of being cut off mid-title.
+                padding: const EdgeInsets.fromLTRB(22, 14, 22, 96),
                 children: [
                   _Header(),
                   if (AppState.instance.storageError != null) ...[
@@ -259,8 +262,6 @@ class _HomePremiumState extends State<HomePremium> {
                     ],
                   ),
 
-                  const SizedBox(height: 22),
-                  const OwnershipNotice(compact: true),
                   const SizedBox(height: 26),
                   Row(
                     children: [
@@ -313,6 +314,11 @@ class _HomePremiumState extends State<HomePremium> {
                   const _Legend(),
                   const SizedBox(height: 12),
                   const _NoticeStrip(),
+                  // His copyright closes the page. It used to sit between the
+                  // settings row and the modules, where it read as a divider.
+                  const SizedBox(height: 22),
+                  const OwnershipNotice(compact: true),
+                  const SizedBox(height: 8),
                 ],
               ),
             ),
