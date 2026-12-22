@@ -182,18 +182,37 @@ BarSchedule scheduleForModel(
       allowedMm: hisBeamBottomMm,
       maxBars: 12,
     );
-    final top = chooseBars(
-      requiredMm2: r.asNegMm2 > 0 ? r.asNegMm2 : r.asMinMm2,
+    // His sheet splits the top steel in two: a continuous 12 (Inputs C41) that
+    // runs the span and carries the minimum, and an extra 16 (C42) over the
+    // support that carries the rest of the negative moment. Feeding the whole
+    // top demand into the 12 is what stacked three layers into a 250 web.
+    final continuous = chooseBars(
+      requiredMm2: r.asMinMm2,
       lengthM: spanM,
       mark: '${line.name}-T',
-      position: 'top',
+      position: 'top continuous',
       allowedMm: hisBeamTopMm,
-      maxBars: 12,
+      maxBars: 6,
     );
+    final extraRequired = r.asNegMm2 - continuous.areaMm2;
+    final extra = extraRequired > 0
+        ? chooseBars(
+            requiredMm2: extraRequired,
+            // His extra top bars stop short of the span: taken as 0.30 L each
+            // side of the support, and the row says so.
+            lengthM: 0.6 * spanM,
+            mark: '${line.name}-TE',
+            position: 'extra top over the support',
+            allowedMm: hisBeamExtraTopMm,
+            maxBars: 8,
+          )
+        : null;
     // The stirrup weight is not carried on BeamDesign, so the row counts the
     // bars it can see and says the stirrups are outside its total rather than
     // inventing a number for them.
-    final steelKg = (bottom.weightKg + top.weightKg) * spanCount;
+    final steelKg =
+        (bottom.weightKg + continuous.weightKg + (extra?.weightKg ?? 0)) *
+        spanCount;
     // A count that will not fit one layer in the web is said in words on the
     // row, the way his sheet widens the count rather than the diameter. The
     // clear width is the section less the two covers and the two stirrups, and
@@ -201,7 +220,12 @@ BarSchedule scheduleForModel(
     String layerNote(BarChoice c) {
       if (c.count == 0) return '';
       final clear = r.widthMm - 2 * 25 - 2 * hisBeamStirrupMm;
-      final perLayer = (clear / (c.diameterMm + 25)).floor();
+      // The code's minimum clear spacing is the larger of the bar diameter and
+      // 25 mm, so that is what decides how many sit in one layer. Using
+      // diameter plus 25 was stricter than the code and invented a second layer
+      // that the section does not need.
+      final gap = c.diameterMm > 25 ? c.diameterMm : 25.0;
+      final perLayer = ((clear + gap) / (c.diameterMm + gap)).floor();
       if (perLayer <= 0) return '';
       final layers = (c.count / perLayer).ceil();
       if (layers <= 1) return '';
@@ -215,7 +239,14 @@ BarSchedule scheduleForModel(
     // row says that instead of printing a verdict it has not earned.
     const ld = LdRule();
     final ldBottom = ld.forBar(bottom.diameterMm);
-    final ldTop = ld.forBar(top.diameterMm, top: true);
+    // The bar that governs the top anchorage is the heavier of the two, since
+    // that is the one whose length has to reach the support.
+    final ldTop = ld.forBar(
+      (extra != null && extra.diameterMm > continuous.diameterMm)
+          ? extra.diameterMm
+          : continuous.diameterMm,
+      top: true,
+    );
     const available = 0.0; // the length stops at the support
     // The code's own anchorage, from his engine block, with the factors stated
     // rather than assumed: a straight bar (alpha 1.00), the plain beta case
@@ -241,7 +272,9 @@ BarSchedule scheduleForModel(
         section:
             '${r.widthMm.toStringAsFixed(0)}×${r.depthMm.toStringAsFixed(0)}',
         bottomBars: bottom.label,
-        topBars: top.label,
+        topBars: extra == null
+            ? '${continuous.label} cont'
+            : '${continuous.label} cont + ${extra.label} extra',
         // The spacing at the support first, then the maximum allowed, because a
         // fixer sets the tight one first and the loose one between.
         stirrups:
@@ -249,7 +282,9 @@ BarSchedule scheduleForModel(
             '${r.stirrupSpacingMm.toStringAsFixed(0)} / '
             '${r.stirrupMaxSpacingMm.toStringAsFixed(0)}',
         steelKg: steelKg,
-        status: '${layerNote(bottom)}${layerNote(top)}${r.shearLine}',
+        status:
+            '${layerNote(bottom)}${layerNote(continuous)}'
+            '${extra == null ? '' : layerNote(extra)}${r.shearLine}',
         ldBottomMm: ldBottom,
         ldTopMm: ldTop,
         availableMm: available,

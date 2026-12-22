@@ -40,6 +40,7 @@ class BarChoice {
 /// (C46).
 const hisBeamBottomMm = <double>[16];
 const hisBeamTopMm = <double>[12];
+const hisBeamExtraTopMm = <double>[16];
 const hisBeamStirrupMm = 8.0;
 const hisColumnBarMm = 16.0;
 const hisColumnTieMm = 8.0;
