@@ -100,9 +100,35 @@ jobs:
       - name: Test
         run: flutter test --exclude-tags golden
 
+      # The Gradle resolve reaches Maven Central and the Flutter plugin
+      # repository, and both answer 429 under load: two runs in a row died there
+      # after analyze and the tests had passed. The build is retried with a
+      # backoff, and the Gradle caches are kept so a retry does not have to
+      # refetch the same BOM it already had.
+      - name: Cache the Gradle dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+
       - name: Build release APK
         run: |
-          flutter build apk --release --target-platform android-arm64
+          attempt=1
+          max=4
+          until flutter build apk --release --target-platform android-arm64; do
+            if [ "$attempt" -ge "$max" ]; then
+              echo "::error::the APK build failed $attempt times; the last failure is above"
+              exit 1
+            fi
+            wait=$((attempt * 60))
+            echo "::warning::APK build attempt $attempt failed; retrying in ${wait}s (usually a 429 from Maven Central)"
+            sleep "$wait"
+            attempt=$((attempt + 1))
+          done
           # One APK for the phone, not a bundle and not split per ABI. There is
           # no workbook inside the APK: the 33 MB of the two-ABI build was the
           # two Flutter engines (11.4 MB arm64, 8.5 MB arm 32-bit), so the only
