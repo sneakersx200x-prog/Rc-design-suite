@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'beam_design.dart';
 import 'beam_patterns.dart';
 import 'cover_inputs.dart';
+import 'app_state.dart';
 import 'building_model.dart';
 import 'flange_width.dart';
 import 'continuous_beam.dart';
@@ -29,7 +30,11 @@ import 'continuous_beam.dart';
 // is the 49.39 his sheet prints for Y2.
 
 class BeamLineLoads {
-  const BeamLineLoads({required this.momentKNm, required this.shearKNm, required this.fromPanels});
+  const BeamLineLoads({
+    required this.momentKNm,
+    required this.shearKNm,
+    required this.fromPanels,
+  });
   final List<double> momentKNm;
   final List<double> shearKNm;
   final bool fromPanels;
@@ -41,7 +46,10 @@ double _pForPanel(double w, double s, double l, bool beamAlongShort) {
   if (beamAlongShort) {
     return math.max(w * s / 3, w * l / 2 / (1 + r4));
   }
-  return math.max(w * s / 6 * (3 - math.pow(s / l, 2).toDouble()), w * s / 2 * r4 / (1 + r4));
+  return math.max(
+    w * s / 6 * (3 - math.pow(s / l, 2).toDouble()),
+    w * s / 2 * r4 / (1 + r4),
+  );
 }
 
 double _qForPanel(double w, double s, double l, bool beamAlongShort) {
@@ -58,7 +66,11 @@ double _qForPanel(double w, double s, double l, bool beamAlongShort) {
 /// A span with no panel beside it keeps the model's own tributary line load,
 /// so a line outside the slab is still designed and [fromPanels] says which
 /// happened.
-BeamLineLoads computeBeamLineLoads(BuildingModel model, BeamLine line, double wu) {
+BeamLineLoads computeBeamLineLoads(
+  BuildingModel model,
+  BeamLine line,
+  double wu,
+) {
   final xs = model.xLines, ys = model.yLines;
   final panels = model.panels;
   final axis = line.name[0];
@@ -93,11 +105,13 @@ BeamLineLoads computeBeamLineLoads(BuildingModel model, BeamLine line, double wu
       bool adjacent;
       if (axis == 'X') {
         final y = ys[(index - 1).clamp(0, ys.length - 1)];
-        adjacent = ((p.y0 - y).abs() < 1e-9 || (p.y1 - y).abs() < 1e-9) &&
+        adjacent =
+            ((p.y0 - y).abs() < 1e-9 || (p.y1 - y).abs() < 1e-9) &&
             (p.x0 - xs[k]).abs() < 1e-9;
       } else {
         final x = xs[(index - 1).clamp(0, xs.length - 1)];
-        adjacent = ((p.x0 - x).abs() < 1e-9 || (p.x1 - x).abs() < 1e-9) &&
+        adjacent =
+            ((p.x0 - x).abs() < 1e-9 || (p.x1 - x).abs() < 1e-9) &&
             (p.y0 - ys[k]).abs() < 1e-9;
       }
       if (adjacent) {
@@ -110,7 +124,11 @@ BeamLineLoads computeBeamLineLoads(BuildingModel model, BeamLine line, double wu
     moment.add(found ? mp : span.lineLoadKNm);
     shear.add(found ? mq : span.lineLoadKNm);
   }
-  return BeamLineLoads(momentKNm: moment, shearKNm: shear, fromPanels: usedPanels);
+  return BeamLineLoads(
+    momentKNm: moment,
+    shearKNm: shear,
+    fromPanels: usedPanels,
+  );
 }
 
 /// The load a line is designed for: his own composition, not the slab share
@@ -190,11 +208,12 @@ BeamLineDesign designBeamLineWithLoads(
   late BeamDesign d;
   late ContinuousBeamResult r;
   var envelope = const BeamPatternEnvelope(
-      maxAbsMomentKNm: 0,
-      maxHoggingKNm: 0,
-      maxSaggingKNm: 0,
-      maxShearAtFaceKN: 0,
-      patternsSolved: 0);
+    maxAbsMomentKNm: 0,
+    maxHoggingKNm: 0,
+    maxSaggingKNm: 0,
+    maxShearAtFaceKN: 0,
+    patternsSolved: 0,
+  );
   var self = 0.0;
   for (var pass = 0; pass < 2; pass++) {
     final w = <double>[];
@@ -221,10 +240,10 @@ BeamLineDesign designBeamLineWithLoads(
       lengthsM: [for (final b in line.beams) b.spanM],
       wDeadKnm: [
         for (var i = 0; i < line.beams.length; i++)
-          slab.momentKNm[i] * (1 - lamL) + model.deadFactor * (wall + self)
+          slab.momentKNm[i] * (1 - lamL) + model.deadFactor * (wall + self),
       ],
       wLiveKnm: [
-        for (var i = 0; i < line.beams.length; i++) slab.momentKNm[i] * lamL
+        for (var i = 0; i < line.beams.length; i++) slab.momentKNm[i] * lamL,
       ],
       columnWidthM: columnWidthM,
     );
@@ -232,28 +251,34 @@ BeamLineDesign designBeamLineWithLoads(
       lengthsM: [for (final b in line.beams) b.spanM],
       wDeadKnm: [
         for (var i = 0; i < line.beams.length; i++)
-          slab.shearKNm[i] * (1 - lamL) + model.deadFactor * (wall + self)
+          slab.shearKNm[i] * (1 - lamL) + model.deadFactor * (wall + self),
       ],
       wLiveKnm: [
-        for (var i = 0; i < line.beams.length; i++) slab.shearKNm[i] * lamL
+        for (var i = 0; i < line.beams.length; i++) slab.shearKNm[i] * lamL,
       ],
       columnWidthM: columnWidthM,
     );
     usedInputs = BeamDesignInputs(
-        widthMm: model.beamWidthM * 1000,
-        flangeWidthMm: flangeWidthMmFor(model, line),
-        maxDepthMm: (model.storeyHeightM - model.slabThicknessM - 2.1) * 1000,
-        columnWidthM: columnWidthM,
-        firePeriodHours: firePeriodHours,
-        shearOverrideKN: shearEnvelope.maxShearAtFaceKN,
-        momentOverrideKNm: envelope.maxAbsMomentKNm,
-        hoggingOverrideKNm: envelope.maxHoggingKNm,
+      // The covers he edits, so the beam's fire line checks the number the
+      // cover card shows instead of a default of its own.
+      covers: coverInputsFromAppState(),
+      widthMm: model.beamWidthM * 1000,
+      flangeWidthMm: flangeWidthMmFor(model, line),
+      maxDepthMm: (model.storeyHeightM - model.slabThicknessM - 2.1) * 1000,
+      columnWidthM: columnWidthM,
+      firePeriodHours: firePeriodHours,
+      shearOverrideKN: shearEnvelope.maxShearAtFaceKN,
+      momentOverrideKNm: envelope.maxAbsMomentKNm,
+      hoggingOverrideKNm: envelope.maxHoggingKNm,
     );
     d = designBeamLine(r, usedInputs);
     if (d.depthMm <= 0) break;
     depthMm = d.depthMm;
     // His AB: concrete weight of the web below the slab.
-    self = 25.0 * (model.beamWidthM) * ((depthMm - model.slabThicknessM * 1000) / 1000);
+    self =
+        25.0 *
+        (model.beamWidthM) *
+        ((depthMm - model.slabThicknessM * 1000) / 1000);
   }
   return BeamLineDesign(
     design: d,
@@ -302,7 +327,11 @@ double flangeWidthMmFor(BuildingModel model, BeamLine line) {
     final spanLimit = bw + adjacent;
     final slabLimit = bw + 2 * 8 * hf;
     final alphaLimit = bw + 0.2 * alpha * l;
-    final least = [spanLimit, slabLimit, alphaLimit].reduce((a, b) => a < b ? a : b);
+    final least = [
+      spanLimit,
+      slabLimit,
+      alphaLimit,
+    ].reduce((a, b) => a < b ? a : b);
     final added = (least - bw) / (exterior ? 2 : 1);
     final bf = bw + (added < 6 * hf ? added : 6 * hf);
     if (bf > governing) governing = bf;
@@ -325,12 +354,16 @@ double flangeWidthMmFor(BuildingModel model, BeamLine line) {
 /// design does not use. Keeping it beside the design width, rather than swapping
 /// one for the other, is the point.
 ({double designMm, double beMm, String? review}) flangeWidthsFor(
-    BuildingModel model, BeamLine line) {
+  BuildingModel model,
+  BeamLine line,
+) {
   final design = flangeWidthMmFor(model, line);
   final axis = line.name[0];
   final perp = axis == 'X' ? model.ySpans : model.xSpans;
   final adjacent = perp.fold(0.0, (a, b) => b > a ? b : a) * 1000;
-  final longest = line.beams.map((b) => b.spanM * 1000).fold(0.0, (a, b) => b > a ? b : a);
+  final longest = line.beams
+      .map((b) => b.spanM * 1000)
+      .fold(0.0, (a, b) => b > a ? b : a);
   final fw = flangeWidthBe(
     webWidthMm: model.beamWidthM * 1000,
     spanMm: longest,
