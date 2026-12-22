@@ -190,6 +190,60 @@ class BuildingPlan {
   }
 }
 
+/// The building's silhouette in the painter's own projection, in metres, with
+/// no page scale applied.
+///
+/// This is what makes the picture answerable to the numbers: the same function
+/// the painter draws with, exposed so a test can hold two buildings side by side
+/// and say that a 5 m bay is not drawn as an 8 m bay and three storeys are not
+/// drawn as six. A picture that does not change when the numbers change is a
+/// lie in the same class as a status that vouches for a check it never read.
+List<Offset> projectedOutline(BuildingModel model, {double yaw = 0.0}) {
+  final boxes = buildBuildingBoxes(model, yaw: yaw);
+  if (boxes.isEmpty) return const [];
+  var bx0 = double.infinity, bx1 = -double.infinity;
+  var by0 = double.infinity, by1 = -double.infinity;
+  for (final b in boxes) {
+    bx0 = math.min(bx0, b.x0);
+    bx1 = math.max(bx1, b.x1);
+    by0 = math.min(by0, b.y0);
+    by1 = math.max(by1, b.y1);
+  }
+  final ccx = (bx0 + bx1) / 2, ccy = (by0 + by1) / 2;
+  final cs = math.cos(yaw), sn = math.sin(yaw);
+  const cosIso = 0.866;
+  const sinIso = 0.5;
+  final pts = <Offset>[];
+  for (final b in boxes) {
+    for (final x in [b.x0, b.x1]) {
+      for (final y in [b.y0, b.y1]) {
+        for (final z in [b.z0, b.z1]) {
+          final dx = x - ccx, dy = y - ccy;
+          final rx = ccx + dx * cs - dy * sn;
+          final ry = ccy + dx * sn + dy * cs;
+          pts.add(Offset((rx - ry) * cosIso, (rx + ry) * sinIso - z));
+        }
+      }
+    }
+  }
+  return pts;
+}
+
+/// The outline's extent, in metres: how wide and how tall the picture is. Two
+/// buildings whose numbers differ cannot share it.
+({double width, double height}) outlineExtent(List<Offset> outline) {
+  if (outline.isEmpty) return (width: 0, height: 0);
+  var minX = double.infinity, maxX = -double.infinity;
+  var minY = double.infinity, maxY = -double.infinity;
+  for (final p in outline) {
+    if (p.dx < minX) minX = p.dx;
+    if (p.dx > maxX) maxX = p.dx;
+    if (p.dy < minY) minY = p.dy;
+    if (p.dy > maxY) maxY = p.dy;
+  }
+  return (width: maxX - minX, height: maxY - minY);
+}
+
 /// Split a rectangle around a hole into the pieces that remain, so a slab with
 /// a stair void is drawn as slab and not as slab with a transparent square.
 List<PlanRect> _withHole(PlanRect r, PlanRect hole) {

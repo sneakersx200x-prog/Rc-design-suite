@@ -152,8 +152,28 @@ class BuildingModelView extends StatefulWidget {
 }
 
 class _BuildingModelViewState extends State<BuildingModelView> {
-  late final BuildingModel _model = widget.model ?? BuildingModel();
-  late final ColumnConvergence _convergence = convergeColumns(_model);
+  // The model is read from the project on every build, not captured once: the
+  // picture has to be the building the project holds, so a bay he changes is a
+  // bay the 3D draws. A model passed in wins, for a sheet that prints another
+  // building.
+  BuildingModel get _model => widget.model ?? AppState.instance.model;
+
+  String? _cacheKey;
+  ColumnConvergence? _cached;
+
+  /// The column design for the model on screen, recomputed when any number it
+  /// was made from changes and not on every rebuild.
+  ColumnConvergence get _design {
+    final m = _model;
+    final key =
+        '${m.xSpans}|${m.ySpans}|${m.floors}|'
+        '${m.storeyHeightM}|${m.designLoadKnm2}';
+    if (key != _cacheKey || _cached == null) {
+      _cacheKey = key;
+      _cached = convergeColumns(m);
+    }
+    return _cached!;
+  }
 
   /// The default view is turned a fifth of a turn anticlockwise, and that is a
   /// decision about what a person has to be able to see rather than a taste in
@@ -173,7 +193,7 @@ class _BuildingModelViewState extends State<BuildingModelView> {
   @override
   Widget build(BuildContext context) {
     final p = Palette.of(Theme.of(context).brightness);
-    final design = _convergence.design;
+    final design = _design.design;
     final markers = _markers(design, p);
 
     return ColoredBox(
@@ -268,10 +288,7 @@ class _BuildingModelViewState extends State<BuildingModelView> {
   }
 
   Widget _controls(Palette p) {
-    final failed = _markers(
-      _convergence.design,
-      p,
-    ).where((m) => m.failed).length;
+    final failed = _markers(_design.design, p).where((m) => m.failed).length;
     return Container(
       padding: const EdgeInsets.fromLTRB(
         Space.lg,

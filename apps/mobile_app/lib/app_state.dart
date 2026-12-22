@@ -123,6 +123,41 @@ class AppState {
     }
   }
 
+  /// The building the project holds, read from its own saved geometry. A screen
+  /// that draws the model reads this rather than making a demo building, which
+  /// is how the 3D came to show the same shape whatever he typed.
+  BuildingModel get model {
+    final p = project;
+    if (p == null) return BuildingModel();
+    return BuildingModel(
+      xSpans: p.numbers('model', 'xSpans', const [5, 5, 5]),
+      ySpans: p.numbers('model', 'ySpans', const [6, 6]),
+      floors: p.number('model', 'floors', 5).round(),
+      storeyHeightM: p.number('model', 'storeyHeightM', 3.1),
+      designLoadKnm2: p.number('model', 'designLoadKnm2', 12.853),
+    );
+  }
+
+  /// Writes a geometry change back to the project, so the model a screen draws
+  /// and the model the project keeps are the same model.
+  void setGeometry({
+    required List<double> xSpans,
+    required List<double> ySpans,
+    required int floors,
+    required double storeyHeightM,
+    required double designLoadKnm2,
+  }) {
+    final p = project;
+    if (p == null) return;
+    p.setValue('model', 'xSpans', xSpans);
+    p.setValue('model', 'ySpans', ySpans);
+    p.setValue('model', 'floors', floors);
+    p.setValue('model', 'storeyHeightM', storeyHeightM);
+    p.setValue('model', 'designLoadKnm2', designLoadKnm2);
+    store.saveSoon(p);
+    _bump();
+  }
+
   /// The project's name, for the home card.
   String? get projectName => project?.name;
 
