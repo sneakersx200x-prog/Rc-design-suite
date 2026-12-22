@@ -25,6 +25,11 @@ class AppState {
   /// Bumped on every change the interface has to follow: the language and the
   /// theme, and a project being opened or created.
   final ValueNotifier<int> revision = ValueNotifier<int>(0);
+
+  /// Bumped on every value written into the project. A screen that can also be
+  /// changed from elsewhere listens to this, so it shows the stored number
+  /// rather than rebuilding the whole app on every keystroke.
+  final ValueNotifier<int> valueRevision = ValueNotifier<int>(0);
   void _bump() => revision.value++;
 
   /// False when there is nowhere to write: a browser, or a device whose
@@ -216,6 +221,7 @@ class AppState {
     if (p == null) return;
     p.setValue(module, key, value);
     store.saveSoon(p);
+    valueRevision.value++;
   }
 
   /// The states in which the phone may kill the app without another word. In

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import 'app_state.dart';
 import 'l10n.dart';
 import 'report/report_action.dart';
@@ -35,21 +36,37 @@ class _SlabPanelListState extends State<SlabPanelList> {
   // His thickness is the project's, not this widget's. It used to live here as
   // a constant: what he typed changed the screen he was looking at and nothing
   // else, so leaving the tab and coming back showed the number it started with.
-  final _thickness =
-      TextEditingController(text: AppState.instance.text('slab', 'thickness', 140));
+  final _thickness = TextEditingController(
+    text: AppState.instance.text('slab', 'thickness', 140),
+  );
   int? _open;
+
+  @override
+  void initState() {
+    super.initState();
+    // The same thickness is editable on the slab screen. Whichever screen is
+    // not being typed in shows the stored value, instead of the number it was
+    // built with, which is what made his edit look reverted.
+    AppState.instance.valueRevision.addListener(_syncThickness);
+  }
+
+  void _syncThickness() {
+    if (!mounted) return;
+    final stored = AppState.instance.text('slab', 'thickness', 140);
+    if (_thickness.text.trim() != stored.trim()) {
+      setState(() => _thickness.text = stored);
+    }
+  }
 
   LoadsResult get _loads => computeLoads(referenceLoadsInputs());
   double get _wu => _loads.ultimate;
 
-  BuildingModel get _model => BuildingModel(
-        designLoadKnm2: _wu,
-        floors: 5,
-        storeyHeightM: 3.1,
-      );
+  BuildingModel get _model =>
+      BuildingModel(designLoadKnm2: _wu, floors: 5, storeyHeightM: 3.1);
 
   @override
   void dispose() {
+    AppState.instance.valueRevision.removeListener(_syncThickness);
     _thickness.dispose();
     super.dispose();
   }
@@ -59,45 +76,72 @@ class _SlabPanelListState extends State<SlabPanelList> {
     final m = _model;
     final panels = m.panels;
     final t = double.tryParse(_thickness.text.trim()) ?? 0;
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
         _reportButton(),
         const SizedBox(height: 10),
         SectionLabel(tr('THE SLAB'), trailing: tr('one thickness')),
         const SizedBox(height: 8),
-        Row(children: [
-          SizedBox(
+        Row(
+          children: [
+            SizedBox(
               width: 76,
-              child: Text(tr('Thickness'), style: MTypeSheet.item.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11))),
-          SizedBox(
-            width: 74,
-            child: TextField(
-              controller: _thickness,
-              onChanged: (v) {
-                AppState.instance
-                    .touch('slab', 'thickness', double.tryParse(v.trim()) ?? 140);
-                setState(() {});
-              },
-              textAlign: TextAlign.center,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 14),
-              decoration: InputDecoration(
-                isDense: true,
-                contentPadding: const EdgeInsets.symmetric(vertical: 8),
-                filled: true,
-                fillColor: Sheet.p.fill.withValues(alpha: 0.05),
-                border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    borderSide: BorderSide(color: Sheet.p.fill.withValues(alpha: 0.12))),
+              child: Text(
+                tr('Thickness'),
+                style: MTypeSheet.item.copyWith(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontSize: 11,
+                ),
               ),
             ),
-          ),
-          Text(' mm', style: MTypeSheet.unit.copyWith(fontFamily: 'Manrope')),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Text(tr('load {0} kN/m2, from the Loads screen').replaceAll('{0}', sym(_wu.toStringAsFixed(2))),
-                style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope')),
-          ),
-        ]),
+            SizedBox(
+              width: 74,
+              child: TextField(
+                controller: _thickness,
+                onChanged: (v) {
+                  AppState.instance.touch(
+                    'slab',
+                    'thickness',
+                    double.tryParse(v.trim()) ?? 140,
+                  );
+                  setState(() {});
+                },
+                textAlign: TextAlign.center,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                style: MTypeSheet.value.copyWith(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontSize: 14,
+                ),
+                decoration: InputDecoration(
+                  isDense: true,
+                  contentPadding: const EdgeInsets.symmetric(vertical: 8),
+                  filled: true,
+                  fillColor: Sheet.p.fill.withValues(alpha: 0.05),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: BorderSide(
+                      color: Sheet.p.fill.withValues(alpha: 0.12),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Text(' mm', style: MTypeSheet.unit.copyWith(fontFamily: 'Manrope')),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Text(
+                tr('load {0} kN/m2, from the Loads screen')
+                    .replaceAll('{0}', sym(_wu.toStringAsFixed(2))),
+                style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope'),
+              ),
+            ),
+          ],
+        ),
         const SizedBox(height: 16),
         if (panels.every((p) {
           final lx = p.x1 - p.x0, ly = p.y1 - p.y0;
@@ -113,9 +157,16 @@ class _SlabPanelListState extends State<SlabPanelList> {
               border: Border.all(color: Sheet.p.review.withValues(alpha: 0.45)),
             ),
             child: Text(
-              tr('Every bay here is 5.0 by 6.0 m, so L/S is 1.20 and all {0} panels are two-way. Each one is designed now: thickness from his own solid-slab expression, moments in both directions, steel in both directions, flexure and shear checked. Two routes are shown because they disagree, and the reason is stated on the panel: the code route of Eq 4-82 and Eq 6-8, and the plate coefficient table the workbook itself designs from, which is Table 6-1 of the 2025 print, clause 6-3-1-2-6, and applies here because the live load is 2 kN/m2 against the 5 kN/m2 limit the clause sets.')
-                  .replaceAll("{0}", sym(panels.length.toString())),
-              style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, height: 1.45, color: Sheet.p.ink),
+              tr(
+                'Every bay here is 5.0 by 6.0 m, so L/S is 1.20 and all {0} panels are two-way. Each one is designed now: thickness from his own solid-slab expression, moments in both directions, steel in both directions, flexure and shear checked. Two routes are shown because they disagree, and the reason is stated on the panel: the code route of Eq 4-82 and Eq 6-8, and the plate coefficient table the workbook itself designs from, which is Table 6-1 of the 2025 print, clause 6-3-1-2-6, and applies here because the live load is 2 kN/m2 against the 5 kN/m2 limit the clause sets.',
+              ).replaceAll("{0}", sym(panels.length.toString())),
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: ['NotoSansArabic'],
+                fontSize: 11,
+                height: 1.45,
+                color: Sheet.p.ink,
+              ),
             ),
           ),
         SectionLabel(tr('PANELS'), trailing: tr('tap one for its checks')),
@@ -123,11 +174,17 @@ class _SlabPanelListState extends State<SlabPanelList> {
         for (var i = 0; i < panels.length; i++) _panelRow(panels[i], i, t),
         const SizedBox(height: 16),
         Text(
-          tr('A panel is designed as a one-way solid slab when its long span is at least twice its short '
-              'span, which is his workbook\'s own rule, and as a two-way solid slab below it. Ribbed and flat '
-              'slabs are still named as that type and left undesigned, with the reason, rather than given a '
-              'number from an engine that does not cover them yet.'),
-          style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], height: 1.5),
+          tr(
+            'A panel is designed as a one-way solid slab when its long span is at least twice its short '
+            'span, which is his workbook\'s own rule, and as a two-way solid slab below it. Ribbed and flat '
+            'slabs are still named as that type and left undesigned, with the reason, rather than given a '
+            'number from an engine that does not cover them yet.',
+          ),
+          style: MTypeSheet.meta.copyWith(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: ['NotoSansArabic'],
+            height: 1.5,
+          ),
         ),
       ],
     );
@@ -180,15 +237,21 @@ class _SlabPanelListState extends State<SlabPanelList> {
       width: double.infinity,
       child: OutlinedButton.icon(
         icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
-        label: Text(ready
-            ? trf('PDF report for this panel ({0})', [panel.id])
-            : tr('PDF report for this panel')),
+        label: Text(
+          ready
+              ? trf('PDF report for this panel ({0})', [panel.id])
+              : tr('PDF report for this panel'),
+        ),
         onPressed: ready ? () => _makeReport(panel!, design!, t) : null,
       ),
     );
   }
 
-  Future<void> _makeReport(PanelNode panel, TwoWayDesign design, double thickness) async {
+  Future<void> _makeReport(
+    PanelNode panel,
+    TwoWayDesign design,
+    double thickness,
+  ) async {
     setState(() => _making = true);
     final messenger = ScaffoldMessenger.maybeOf(context);
     final project = AppState.instance.projectName;
@@ -212,9 +275,13 @@ class _SlabPanelListState extends State<SlabPanelList> {
           isDemo: project == null,
         ).build(),
       );
-      messenger?.showSnackBar(SnackBar(content: Text(trf('Saved: {0}', [path]))));
+      messenger?.showSnackBar(
+        SnackBar(content: Text(trf('Saved: {0}', [path]))),
+      );
     } catch (e) {
-      messenger?.showSnackBar(SnackBar(content: Text(trf('Could not make the file: {0}', ['$e']))));
+      messenger?.showSnackBar(
+        SnackBar(content: Text(trf('Could not make the file: {0}', ['$e']))),
+      );
     } finally {
       if (mounted) setState(() => _making = false);
     }
@@ -244,130 +311,217 @@ class _SlabPanelListState extends State<SlabPanelList> {
       onTap: () => setState(() => _open = open ? null : index),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-            SizedBox(
-                width: 44,
-                child: Text(p.id, style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 13))),
-            Expanded(
-              child: Text('${sizePair(lx.toStringAsFixed(1), ly.toStringAsFixed(1))} m  ·  $type',
-                  style: MTypeSheet.item.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                SizedBox(
+                  width: 44,
+                  child: Text(
+                    p.id,
+                    style: MTypeSheet.value.copyWith(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: ['NotoSansArabic'],
+                      fontSize: 13,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Text(
+                    '${sizePair(lx.toStringAsFixed(1), ly.toStringAsFixed(1))} m  ·  $type',
+                    style: MTypeSheet.item.copyWith(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: ['NotoSansArabic'],
+                      fontSize: 11,
+                    ),
+                  ),
+                ),
+                Text(
+                  sym('${p.areaM2.toStringAsFixed(1)} m²'),
+                  style: MTypeSheet.value.copyWith(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: ['NotoSansArabic'],
+                    fontSize: 14,
+                  ),
+                ),
+              ],
             ),
-            Text(sym('${p.areaM2.toStringAsFixed(1)} m²'),
-                style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 14)),
-          ]),
-          const SizedBox(height: 3),
-          // One item per line, never half an item: the separator is where a
-          // line may break, and a unit like mm²/m stays whole.
-          Wrap(
-            spacing: 10,
-            runSpacing: 2,
-            children: [
-              for (final seg in (tw != null
-                  ? <String>[
-                      'L/S ${ratio.toStringAsFixed(2)}',
-                      't ${tw.thickness.toStringAsFixed(0)} vs ${tw.thicknessRequired.toStringAsFixed(0)} mm',
-                      'M+ ${tw.mPosShort.toStringAsFixed(1)} / ${tw.mPosLong.toStringAsFixed(1)}',
-                      'As ${tw.asPosShort.toStringAsFixed(0)} / ${tw.asPosLong.toStringAsFixed(0)} mm²/m'
-                          '  ${tw.thicknessOk && tw.flexureOk && tw.shearOk ? tr('OK') : tr('REVIEW')}',
-                    ]
-                  : r.applicable
-                      ? <String>[
-                          'L/S ${ratio.toStringAsFixed(2)}',
-                          'd ${(thickness - 25 - 6).toStringAsFixed(0)} mm',
-                          'M+ ${r.mPos.toStringAsFixed(1)} kN.m',
-                          'As ${r.asPos.toStringAsFixed(0)} mm²/m',
-                          'shear ${r.q.toStringAsFixed(2)} vs ${r.qcu.toStringAsFixed(2)} MPa'
-                              '  ${r.shearOk ? tr('OK') : tr('REVIEW')}',
-                        ]
-                      : <String>[
-                          'L/S ${ratio.toStringAsFixed(2)}',
-                          'not designed: this panel is $type and the engine transcribed from his sheet covers one-way solid only',
-                        ]))
-                Text(sym(seg),
+            const SizedBox(height: 3),
+            // One item per line, never half an item: the separator is where a
+            // line may break, and a unit like mm²/m stays whole.
+            Wrap(
+              spacing: 10,
+              runSpacing: 2,
+              children: [
+                for (final seg
+                    in (tw != null
+                        ? <String>[
+                            'L/S ${ratio.toStringAsFixed(2)}',
+                            't ${tw.thickness.toStringAsFixed(0)} vs ${tw.thicknessRequired.toStringAsFixed(0)} mm',
+                            'M+ ${tw.mPosShort.toStringAsFixed(1)} / ${tw.mPosLong.toStringAsFixed(1)}',
+                            'As ${tw.asPosShort.toStringAsFixed(0)} / ${tw.asPosLong.toStringAsFixed(0)} mm²/m'
+                                '  ${tw.thicknessOk && tw.flexureOk && tw.shearOk ? tr('OK') : tr('REVIEW')}',
+                          ]
+                        : r.applicable
+                        ? <String>[
+                            'L/S ${ratio.toStringAsFixed(2)}',
+                            'd ${(thickness - 25 - 6).toStringAsFixed(0)} mm',
+                            'M+ ${r.mPos.toStringAsFixed(1)} kN.m',
+                            'As ${r.asPos.toStringAsFixed(0)} mm²/m',
+                            'shear ${r.q.toStringAsFixed(2)} vs ${r.qcu.toStringAsFixed(2)} MPa'
+                                '  ${r.shearOk ? tr('OK') : tr('REVIEW')}',
+                          ]
+                        : <String>[
+                            'L/S ${ratio.toStringAsFixed(2)}',
+                            'not designed: this panel is $type and the engine transcribed from his sheet covers one-way solid only',
+                          ]))
+                  Text(
+                    sym(seg),
                     style: MTypeSheet.meta.copyWith(
-                        fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['NotoSansArabic'],
-                        color: tw != null || r.applicable ? Sheet.p.muted : Sheet.p.review)),
-            ],
-          ),
-          if (open) ...[
-            const SizedBox(height: 8),
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: Sheet.p.fill.withValues(alpha: 0.04),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                _kv('Span, short', '${short.toStringAsFixed(2)} m'),
-                _kv('Span, long', '${long.toStringAsFixed(2)} m'),
-                _kv('Thickness', '${thickness.toStringAsFixed(0)} mm'),
-                if (tw != null) ...[
-                  _kv('Thickness required / adopted',
-                      '${tw.thicknessRequired.toStringAsFixed(0)} / ${tw.thickness.toStringAsFixed(0)} mm'),
-                  _kv('beta_p, Eq 4-82', tw.betaP.toStringAsFixed(3)),
-                  _kv('alpha, beta, Eq 6-8',
-                      '${tw.alpha.toStringAsFixed(3)} / ${tw.beta.toStringAsFixed(4)}'),
-                  _kv('M+ code route, short / long',
-                      '${tw.mPosShortCode.toStringAsFixed(2)} / ${tw.mPosLongCode.toStringAsFixed(2)} kN.m/m'),
-                  _kv('M+ table route, short / long',
-                      '${tw.mPosShortTable.toStringAsFixed(2)} / ${tw.mPosLongTable.toStringAsFixed(2)} kN.m/m'),
-                  _kv('M+ design, short / long',
-                      '${tw.mPosShort.toStringAsFixed(2)} / ${tw.mPosLong.toStringAsFixed(2)} kN.m/m'),
-                  _kv('M- design, short / long',
-                      '${tw.mNegShort.toStringAsFixed(2)} / ${tw.mNegLong.toStringAsFixed(2)} kN.m/m'),
-                  _kv('Steel, short direction',
-                      'M+ ${tw.asPosShort.toStringAsFixed(0)} · M- ${tw.asNegShort.toStringAsFixed(0)} mm²/m'),
-                  _kv('Steel, long direction',
-                      'M+ ${tw.asPosLong.toStringAsFixed(0)} · M- ${tw.asNegLong.toStringAsFixed(0)} mm²/m'),
-                  _kv('Bars, short direction',
-                      'B1 ${tw.bars[0].call}  ·  B2 ${tw.bars[1].call}'),
-                  _kv('Bars, long direction',
-                      'B3 ${tw.bars[2].call}  ·  B4 ${tw.bars[3].call}'),
-                  // Two numbers, two labels, because they answer two questions.
-                  // His expression counts the top steel at 0.4 of the panel and
-                  // is the figure he compares with his sheet; the schedule is
-                  // what the bars actually weigh, and is the quantity to order.
-                  _kv('Steel weight, his formula',
-                      trf('{0} kg/m², top steel at 0.4',
-                          [sym(tw.steelKgPerM2Provided.toStringAsFixed(1))])),
-                  _kv('Steel to order, from the schedule',
-                      '${scheduleTotal(slabBarSchedule(tw), short * long).kg.toStringAsFixed(1)} kg  ·  '
-                          '${scheduleTotal(slabBarSchedule(tw), short * long).kgPerM2.toStringAsFixed(2)} kg/m²'),
-                  const SizedBox(height: 8),
-                  _kv('Deflection, L/t rule',
-                      'L/t ${tw.ltRatio.toStringAsFixed(1)}  ·  ${tw.deflectionOk ? 'OK' : 'REVIEW'}'),
-                  _kv('Mu,lim', '${tw.muLim.toStringAsFixed(1)} kN.m/m'),
-                  _kv('Shear', '${tw.qu.toStringAsFixed(2)} against ${tw.qcu.toStringAsFixed(2)} MPa'),
-                  _kv('Steel weight, required', '${tw.steelKgPerM2.toStringAsFixed(1)} kg/m²'),
-                  // The pictures come after the numbers, not through the middle
-                  // of them: the row says tap for its checks, and a picture
-                  // between two halves of the results breaks that reading.
-                  const SizedBox(height: 10),
-                  SlabDrawing(design: tw),
-                  const SizedBox(height: 8),
-                  SlabPanel3D(design: tw, thicknessMm: thickness),
-                  const SizedBox(height: 6),
-                  Text(_reviewText(tw),
-                      style: MTypeSheet.meta.copyWith(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                      color: tw != null || r.applicable
+                          ? Sheet.p.muted
+                          : Sheet.p.review,
+                    ),
+                  ),
+              ],
+            ),
+            if (open) ...[
+              const SizedBox(height: 8),
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: Sheet.p.fill.withValues(alpha: 0.04),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _kv('Span, short', '${short.toStringAsFixed(2)} m'),
+                    _kv('Span, long', '${long.toStringAsFixed(2)} m'),
+                    _kv('Thickness', '${thickness.toStringAsFixed(0)} mm'),
+                    if (tw != null) ...[
+                      _kv(
+                        'Thickness required / adopted',
+                        '${tw.thicknessRequired.toStringAsFixed(0)} / ${tw.thickness.toStringAsFixed(0)} mm',
+                      ),
+                      _kv('beta_p, Eq 4-82', tw.betaP.toStringAsFixed(3)),
+                      _kv(
+                        'alpha, beta, Eq 6-8',
+                        '${tw.alpha.toStringAsFixed(3)} / ${tw.beta.toStringAsFixed(4)}',
+                      ),
+                      _kv(
+                        'M+ code route, short / long',
+                        '${tw.mPosShortCode.toStringAsFixed(2)} / ${tw.mPosLongCode.toStringAsFixed(2)} kN.m/m',
+                      ),
+                      _kv(
+                        'M+ table route, short / long',
+                        '${tw.mPosShortTable.toStringAsFixed(2)} / ${tw.mPosLongTable.toStringAsFixed(2)} kN.m/m',
+                      ),
+                      _kv(
+                        'M+ design, short / long',
+                        '${tw.mPosShort.toStringAsFixed(2)} / ${tw.mPosLong.toStringAsFixed(2)} kN.m/m',
+                      ),
+                      _kv(
+                        'M- design, short / long',
+                        '${tw.mNegShort.toStringAsFixed(2)} / ${tw.mNegLong.toStringAsFixed(2)} kN.m/m',
+                      ),
+                      _kv(
+                        'Steel, short direction',
+                        'M+ ${tw.asPosShort.toStringAsFixed(0)} · M- ${tw.asNegShort.toStringAsFixed(0)} mm²/m',
+                      ),
+                      _kv(
+                        'Steel, long direction',
+                        'M+ ${tw.asPosLong.toStringAsFixed(0)} · M- ${tw.asNegLong.toStringAsFixed(0)} mm²/m',
+                      ),
+                      _kv(
+                        'Bars, short direction',
+                        'B1 ${tw.bars[0].call}  ·  B2 ${tw.bars[1].call}',
+                      ),
+                      _kv(
+                        'Bars, long direction',
+                        'B3 ${tw.bars[2].call}  ·  B4 ${tw.bars[3].call}',
+                      ),
+                      // Two numbers, two labels, because they answer two questions.
+                      // His expression counts the top steel at 0.4 of the panel and
+                      // is the figure he compares with his sheet; the schedule is
+                      // what the bars actually weigh, and is the quantity to order.
+                      _kv(
+                        'Steel weight, his formula',
+                        trf('{0} kg/m², top steel at 0.4', [
+                          sym(tw.steelKgPerM2Provided.toStringAsFixed(1)),
+                        ]),
+                      ),
+                      _kv(
+                        'Steel to order, from the schedule',
+                        '${scheduleTotal(slabBarSchedule(tw), short * long).kg.toStringAsFixed(1)} kg  ·  '
+                            '${scheduleTotal(slabBarSchedule(tw), short * long).kgPerM2.toStringAsFixed(2)} kg/m²',
+                      ),
+                      const SizedBox(height: 8),
+                      _kv(
+                        'Deflection, L/t rule',
+                        'L/t ${tw.ltRatio.toStringAsFixed(1)}  ·  ${tw.deflectionOk ? 'OK' : 'REVIEW'}',
+                      ),
+                      _kv('Mu,lim', '${tw.muLim.toStringAsFixed(1)} kN.m/m'),
+                      _kv(
+                        'Shear',
+                        '${tw.qu.toStringAsFixed(2)} against ${tw.qcu.toStringAsFixed(2)} MPa',
+                      ),
+                      _kv(
+                        'Steel weight, required',
+                        '${tw.steelKgPerM2.toStringAsFixed(1)} kg/m²',
+                      ),
+                      // The pictures come after the numbers, not through the middle
+                      // of them: the row says tap for its checks, and a picture
+                      // between two halves of the results breaks that reading.
+                      const SizedBox(height: 10),
+                      SlabDrawing(design: tw),
+                      const SizedBox(height: 8),
+                      SlabPanel3D(design: tw, thicknessMm: thickness),
+                      const SizedBox(height: 6),
+                      Text(
+                        _reviewText(tw),
+                        style: MTypeSheet.meta.copyWith(
                           fontFamily: 'Manrope',
                           fontFamilyFallback: const ['NotoSansArabic'],
                           color: Sheet.p.review,
-                          height: 1.45)),
-                ] else if (r.applicable) ...[
-                  _kv('Design moment, sagging', '${r.mPos.toStringAsFixed(2)} kN.m per metre'),
-                  _kv('Design moment, hogging', '${r.mNeg.toStringAsFixed(2)} kN.m per metre'),
-                  _kv('Steel, sagging', '${r.asPos.toStringAsFixed(0)} mm²/m'),
-                  _kv('Steel, hogging', '${r.asNeg.toStringAsFixed(0)} mm²/m'),
-                  _kv('Mu,lim', '${r.muLim.toStringAsFixed(1)} kN.m'),
-                  _kv('Shear', '${r.q.toStringAsFixed(2)} against ${r.qcu.toStringAsFixed(2)} MPa'),
-                ],
-                _kv('Type', type),
-              ]),
-            ),
+                          height: 1.45,
+                        ),
+                      ),
+                    ] else if (r.applicable) ...[
+                      _kv(
+                        'Design moment, sagging',
+                        '${r.mPos.toStringAsFixed(2)} kN.m per metre',
+                      ),
+                      _kv(
+                        'Design moment, hogging',
+                        '${r.mNeg.toStringAsFixed(2)} kN.m per metre',
+                      ),
+                      _kv(
+                        'Steel, sagging',
+                        '${r.asPos.toStringAsFixed(0)} mm²/m',
+                      ),
+                      _kv(
+                        'Steel, hogging',
+                        '${r.asNeg.toStringAsFixed(0)} mm²/m',
+                      ),
+                      _kv('Mu,lim', '${r.muLim.toStringAsFixed(1)} kN.m'),
+                      _kv(
+                        'Shear',
+                        '${r.q.toStringAsFixed(2)} against ${r.qcu.toStringAsFixed(2)} MPa',
+                      ),
+                    ],
+                    _kv('Type', type),
+                  ],
+                ),
+              ),
+            ],
           ],
-        ]),
+        ),
       ),
     );
   }
@@ -376,7 +530,9 @@ class _SlabPanelListState extends State<SlabPanelList> {
   /// in the engine so the same sentence exists in both languages with the
   /// numbers isolated, instead of an English paragraph sitting in an Arabic card.
   String _reviewText(TwoWayDesign d) {
-    var out = tr('CODE-VERIFIED: the plate coefficient table is ECP 203-2025 Table 6-1, clause 6-3-1-2-6, printed page 6-8; the divisors are Eq 6-7a/b/c and the closed forms Eq 6-8. His eleven alpha and beta pairs match the printed table and the divisors match the equations. The clause\'s limit is on the live load, not the factored load: 5 kN/m2 against this model\'s 2, so every panel is inside it. The code equations give {0} and {1} sagging, the table gives {2} and {3}; the design takes the larger of the two in each direction, so the sagging steel is {4} and {5} mm2/m. The hogging steel comes from the table route alone, because the code route gives no support moment of its own.');
+    var out = tr(
+      'CODE-VERIFIED: the plate coefficient table is ECP 203-2025 Table 6-1, clause 6-3-1-2-6, printed page 6-8; the divisors are Eq 6-7a/b/c and the closed forms Eq 6-8. His eleven alpha and beta pairs match the printed table and the divisors match the equations. The clause\'s limit is on the live load, not the factored load: 5 kN/m2 against this model\'s 2, so every panel is inside it. The code equations give {0} and {1} sagging, the table gives {2} and {3}; the design takes the larger of the two in each direction, so the sagging steel is {4} and {5} mm2/m. The hogging steel comes from the table route alone, because the code route gives no support moment of its own.',
+    );
     final values = [
       d.mPosShortCode.toStringAsFixed(2),
       d.mPosLongCode.toStringAsFixed(2),
@@ -392,19 +548,34 @@ class _SlabPanelListState extends State<SlabPanelList> {
   }
 
   Widget _kv(String k, String v) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 2),
-        child: Row(children: [
-          SizedBox(
-              width: 150,
-              child: Text(tr(k), style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'], fontSize: 11, color: Sheet.p.muted))),
-          Expanded(
-              child: Text(sym(v),
-                  style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['NotoSansArabic'],
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w600,
-                      color: Sheet.p.ink))),
-        ]),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 2),
+    child: Row(
+      children: [
+        SizedBox(
+          width: 150,
+          child: Text(
+            tr(k),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 11,
+              color: Sheet.p.muted,
+            ),
+          ),
+        ),
+        Expanded(
+          child: Text(
+            sym(v),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600,
+              color: Sheet.p.ink,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }

@@ -23,13 +23,40 @@ class SlabScreen extends StatefulWidget {
 }
 
 class _SlabScreenState extends State<SlabScreen> {
-  final _fcu = TextEditingController(text: AppState.instance.text('slab', 'fcu', 30));
-  final _fy = TextEditingController(text: AppState.instance.text('slab', 'fy', 400));
-  final _cover = TextEditingController(text: AppState.instance.text('slab', 'cover', 20));
-  final _db = TextEditingController(text: AppState.instance.text('slab', 'barDia', 10));
-  final _t = TextEditingController(text: AppState.instance.text('slab', 'thickness', 140));
+  final _fcu = TextEditingController(
+    text: AppState.instance.text('slab', 'fcu', 30),
+  );
+  final _fy = TextEditingController(
+    text: AppState.instance.text('slab', 'fy', 400),
+  );
+  final _cover = TextEditingController(
+    text: AppState.instance.text('slab', 'cover', 20),
+  );
+  final _db = TextEditingController(
+    text: AppState.instance.text('slab', 'barDia', 10),
+  );
+  final _t = TextEditingController(
+    text: AppState.instance.text('slab', 'thickness', 140),
+  );
 
   int _tab = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    // The thickness is also editable on the slab list. When that value changes
+    // while this screen is alive, this screen shows the stored one instead of
+    // the number it was built with, which is what made an edit look reverted.
+    AppState.instance.valueRevision.addListener(_syncThickness);
+  }
+
+  void _syncThickness() {
+    if (!mounted) return;
+    final stored = AppState.instance.text('slab', 'thickness', 140);
+    if (_t.text.trim() != stored.trim()) {
+      setState(() => _t.text = stored);
+    }
+  }
 
   @override
   void deactivate() {
@@ -41,6 +68,7 @@ class _SlabScreenState extends State<SlabScreen> {
 
   @override
   void dispose() {
+    AppState.instance.valueRevision.removeListener(_syncThickness);
     for (final c in [_fcu, _fy, _cover, _db, _t]) {
       c.dispose();
     }
@@ -50,12 +78,12 @@ class _SlabScreenState extends State<SlabScreen> {
   double _v(TextEditingController c) => double.tryParse(c.text.trim()) ?? 0;
 
   SlabInputs get _inputs => SlabInputs(
-        fcu: _v(_fcu),
-        fy: _v(_fy),
-        cover: _v(_cover),
-        barDiameter: _v(_db),
-        thickness: _v(_t),
-      );
+    fcu: _v(_fcu),
+    fy: _v(_fy),
+    cover: _v(_cover),
+    barDiameter: _v(_db),
+    thickness: _v(_t),
+  );
 
   void _touch(String key, String v) {
     AppState.instance.touch('slab', key, double.tryParse(v.trim()));
@@ -95,7 +123,9 @@ class _SlabScreenState extends State<SlabScreen> {
   Color get _wordColor {
     final r = _inputs.results;
     if (r.any((e) => e.state == Verification.invalid)) return Sheet.p.fail;
-    if (r.any((e) => statusKindOf(e.value) == MStatusKind.fail)) return Sheet.p.fail;
+    if (r.any((e) => statusKindOf(e.value) == MStatusKind.fail)) {
+      return Sheet.p.fail;
+    }
     if (r.any((e) => e.state == Verification.review)) return Sheet.p.review;
     return const Color(0xFF8CA0B8);
   }
@@ -142,14 +172,40 @@ class _SlabScreenState extends State<SlabScreen> {
         ),
       ),
       const SizedBox(height: 6),
-      Text('Spacing is not calculated on this screen, so the drawing shows the bars without one.',
-          style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, height: 1.4, color: Sheet.p.muted)),
+      Text(
+        'Spacing is not calculated on this screen, so the drawing shows the bars without one.',
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: ['NotoSansArabic'],
+          fontSize: 9.5,
+          height: 1.4,
+          color: Sheet.p.muted,
+        ),
+      ),
       const SizedBox(height: 18),
-      SectionLabel(tr('INPUTS'), trailing: tr('written to the sheet\'s cells on run')),
+      SectionLabel(
+        tr('INPUTS'),
+        trailing: tr('written to the sheet\'s cells on run'),
+      ),
       const SizedBox(height: 10),
-      SheetField(label: tr('Thickness  t'), unit: 'mm', controller: _t, onChanged: (v) => _touch('thickness', v)),
-      SheetField(label: tr('Clear cover'), unit: 'mm', controller: _cover, onChanged: (v) => _touch('cover', v)),
-      SheetField(label: tr('Main bar  db'), unit: 'mm', controller: _db, onChanged: (v) => _touch('barDia', v)),
+      SheetField(
+        label: tr('Thickness  t'),
+        unit: 'mm',
+        controller: _t,
+        onChanged: (v) => _touch('thickness', v),
+      ),
+      SheetField(
+        label: tr('Clear cover'),
+        unit: 'mm',
+        controller: _cover,
+        onChanged: (v) => _touch('cover', v),
+      ),
+      SheetField(
+        label: tr('Main bar  db'),
+        unit: 'mm',
+        controller: _db,
+        onChanged: (v) => _touch('barDia', v),
+      ),
     ];
   }
 
@@ -157,8 +213,18 @@ class _SlabScreenState extends State<SlabScreen> {
     return [
       SectionLabel(tr('MATERIALS'), trailing: tr('saved with the project')),
       const SizedBox(height: 10),
-      SheetField(label: tr('Concrete  fcu'), unit: 'MPa', controller: _fcu, onChanged: (v) => _touch('fcu', v)),
-      SheetField(label: tr('Steel  fy'), unit: 'MPa', controller: _fy, onChanged: (v) => _touch('fy', v)),
+      SheetField(
+        label: tr('Concrete  fcu'),
+        unit: 'MPa',
+        controller: _fcu,
+        onChanged: (v) => _touch('fcu', v),
+      ),
+      SheetField(
+        label: tr('Steel  fy'),
+        unit: 'MPa',
+        controller: _fy,
+        onChanged: (v) => _touch('fy', v),
+      ),
       const SizedBox(height: 18),
       SectionLabel(tr('FIXED BY THE SHEET'), trailing: tr('not an input here')),
       const SizedBox(height: 12),
@@ -166,8 +232,16 @@ class _SlabScreenState extends State<SlabScreen> {
       SheetFixed(label: 'Slab type', value: '1', source: 'Inputs!D1877'),
       SheetFixed(label: 'Aggregate', value: '2', source: 'Inputs!E1877'),
       const SizedBox(height: 8),
-      Text('These three drive the cover table and are carried from the workbook as they stand, not chosen on this screen.',
-          style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, height: 1.4, color: Sheet.p.muted)),
+      Text(
+        'These three drive the cover table and are carried from the workbook as they stand, not chosen on this screen.',
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: ['NotoSansArabic'],
+          fontSize: 9.5,
+          height: 1.4,
+          color: Sheet.p.muted,
+        ),
+      ),
     ];
   }
 
@@ -213,19 +287,33 @@ class _SlabScreenState extends State<SlabScreen> {
         width: double.infinity,
         child: OutlinedButton(
           onPressed: _inputs.isValid
-              ? () => Navigator.of(context).push(MaterialPageRoute<void>(
-                  builder: (_) => Directionality(
-                      textDirection: TextDirection.rtl, child: PanelScreen(inputs: _inputs))))
+              ? () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => Directionality(
+                      textDirection: TextDirection.rtl,
+                      child: PanelScreen(inputs: _inputs),
+                    ),
+                  ),
+                )
               : null,
           style: OutlinedButton.styleFrom(
             foregroundColor: Sheet.p.ink,
             side: BorderSide(color: Sheet.p.fill.withValues(alpha: 0.25)),
             padding: const EdgeInsets.symmetric(vertical: 14),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
           ),
-          child: const Text('Panel table',
-              style: TextStyle(
-                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 12, letterSpacing: 1.4, fontWeight: FontWeight.w700)),
+          child: const Text(
+            'Panel table',
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: ['NotoSansArabic'],
+              fontSize: 12,
+              letterSpacing: 1.4,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
         ),
       ),
     ];
