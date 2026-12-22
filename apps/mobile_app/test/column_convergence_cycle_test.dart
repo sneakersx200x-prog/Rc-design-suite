@@ -95,6 +95,7 @@ void main() {
   });
 
   cardTests();
+  reviewReasonTests();
 }
 
 // The card has to say it, not just the engine.
@@ -121,5 +122,33 @@ void cardTests() {
       reason: 'the card does not name the pair for C2-G2',
     );
     expect(find.textContaining('held at the larger of its pair'), findsWidgets);
+  });
+}
+
+// The word above the strip is explained, so it is not read as doubt.
+void reviewReasonTests() {
+  testWidgets('the strip REVIEW is explained as the cover, not the section', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 9000);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const MaterialApp(home: ColumnScreen()));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('FAIL 0'), findsWidgets);
+    expect(
+      find.textContaining(
+        'Every group is REVIEW for one reason, and it is the cover',
+      ),
+      findsWidgets,
+      reason: 'the card leaves REVIEW unexplained',
+    );
+    expect(
+      // The numbers carry bidi isolates, so match around them.
+      find.textContaining('mm provided against the'),
+      findsWidgets,
+      reason: 'the reason must carry the two numbers',
+    );
   });
 }

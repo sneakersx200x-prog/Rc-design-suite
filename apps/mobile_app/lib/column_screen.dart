@@ -312,6 +312,29 @@ class _ColumnScreenState extends State<ColumnScreen> {
   String _statusOf(ColumnGroupResult g) =>
       columnGroupStatus(g, fireCoverPass: design.fireCoverPass);
 
+  /// Why the strip says REVIEW, in words, when every row says the same thing.
+  ///
+  /// Only one reason is named here, and only when it is the whole population:
+  /// the cover. If a row is a REVIEW for another reason, or the rows disagree,
+  /// nothing is added and the row's own sentence stands on its own.
+  String? _reviewReason() {
+    final statuses = design.groups.map(_statusOf).toList();
+    if (statuses.isEmpty) return null;
+    const cover = 'REVIEW: cover below the fire requirement';
+    if (!statuses.every((s) => s == cover)) return null;
+    final c = coverInputsFromAppState();
+    return trf(
+      'Every group is REVIEW for one reason, and it is the cover, not the section: '
+      '{0} mm provided against the {1} mm \u2068جدول ٢-٢٨\u2069 asks at {2} h. The arithmetic of '
+      'each section passes; the cover is short.',
+      [
+        sym(c.columnMm.toStringAsFixed(0)),
+        sym(c.column.fireMinimumMm.toStringAsFixed(0)),
+        sym(c.periodText),
+      ],
+    );
+  }
+
   List<Widget> _groups() {
     final groups = design.groups;
     return [
@@ -328,6 +351,25 @@ class _ColumnScreenState extends State<ColumnScreen> {
         verdict: FamilyVerdict.of(groups.map(_statusOf)),
         label: trf('{0} groups', ['${groups.length}']),
       ),
+      // What the word above is about. A reader who sees REVIEW over a card that
+      // says the design settled will take it for doubt about the sections, so
+      // the reason is printed: on this screen it is the cover, every group, at
+      // the same 25 against 40 his own sheet prints.
+      if (_reviewReason() != null) ...[
+        const SizedBox(height: 4),
+        Text(
+          _reviewReason()!,
+          textAlign: TextAlign.start,
+          textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 9.5,
+            height: 1.4,
+            color: Sheet.p.muted,
+          ),
+        ),
+      ],
       for (var i = 0; i < groups.length; i++) _groupRow(i, groups[i]),
       const SizedBox(height: 14),
       Text(
