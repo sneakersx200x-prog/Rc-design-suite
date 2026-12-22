@@ -290,8 +290,9 @@ class ProjectStore {
     try {
       final json = jsonDecode(await f.readAsString());
       if (json is Map<String, dynamic>) return Project.fromJson(json);
-      if (json is Map)
+      if (json is Map) {
         return Project.fromJson(json.map((a, b) => MapEntry('$a', b)));
+      }
     } on FormatException {
       return null;
     } on FileSystemException {
