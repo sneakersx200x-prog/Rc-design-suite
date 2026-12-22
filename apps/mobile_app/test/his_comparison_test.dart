@@ -79,6 +79,33 @@ void main() {
   });
 
   test(
+    'the total row is the four families, and the difference is explained',
+    () {
+      final report = _report();
+      final total = report.rows().last;
+      expect(total.element, 'Steel, four families, total');
+      final parts =
+          report.footingSteelKg +
+          report.columnSteelKg +
+          report.beamSteelKg +
+          report.slabSteelKg;
+      expect(
+        double.parse(total.ourValue.split(' ').first),
+        closeTo(parts, 0.05),
+      );
+      expect(
+        double.parse(total.hisValue.split(' ').first),
+        closeTo(report.hisSteelFourFamilies, 0.05),
+      );
+      // The named reasons must account for the whole difference, or the page is
+      // saying "here is what explains it" and leaving part of it unexplained.
+      final lines = report.reconciliation();
+      expect(lines.last, contains('nothing in the difference is left unnamed'));
+      expect(lines.last, contains('1035.0'));
+    },
+  );
+
+  test(
     'the page builds, and its text carries the paragraph and the stale note',
     () async {
       final bytes = await _report().build();

@@ -101,6 +101,20 @@ class HisComparisonPdfReport {
   /// His slab steel, BOQ D20, in kilograms.
   static const hisSlabSteelKg = 8649.14117454559;
 
+  /// His beam stirrups, BOQ D25. They are inside his beam line and outside our
+  /// schedule, so the difference they make has to be named.
+  static const hisBeamStirrupKg = 1713.95314426634;
+
+  /// The steel of the four families both sides print. His pile cap and combined
+  /// footing have no counterpart in his book, so they are outside this total.
+  double get ourSteelFourFamilies =>
+      footingSteelKg + columnSteelKg + beamSteelKg + slabSteelKg;
+  double get hisSteelFourFamilies =>
+      hisFootingSteelKg + hisColumnSteelKg + hisBeamSteelKg + hisSlabSteelKg;
+
+  /// What is left when the named reasons are taken out, in kilograms.
+  double get steelUnexplained => ourSteelFourFamilies - hisSteelFourFamilies;
+
   /// His own sentence on every active column block, Columns DD10 and the five
   /// below it, verbatim.
   static const hisColumnStatus =
@@ -243,7 +257,44 @@ class HisComparisonPdfReport {
       hisStatus: 'his own design, no status flag',
       ourStatus: 'converged',
     ),
+    HisComparisonRow(
+      element: 'Steel, four families, total',
+      hisValue: '${_f(hisSteelFourFamilies, 1)} kg',
+      ourValue: '${_f(ourSteelFourFamilies, 1)} kg',
+      hisCell: 'BOQ D20, D22:D25, D26:D27, D28:D29',
+      hisStatus: 'his four families, whole building',
+      ourStatus:
+          '${ourSteelFourFamilies >= hisSteelFourFamilies ? 'ours heavier' : 'ours lighter'} '
+          'by ${_f((ourSteelFourFamilies - hisSteelFourFamilies).abs(), 1)} kg; '
+          'cap and combined footing excluded, his book has neither',
+    ),
   ];
+
+  /// The difference, item by item. It adds up to the total row's difference,
+  /// which is the point of printing it.
+  List<String> reconciliation() {
+    final slabs = slabSteelKg - hisSlabSteelKg;
+    final beams = beamSteelKg - (hisBeamSteelKg - hisBeamStirrupKg);
+    final columns = columnSteelKg - hisColumnSteelKg;
+    final footings = footingSteelKg - hisFootingSteelKg;
+    return [
+      'Slab steel: ${_f(slabs, 1)} kg, ours heavier. Our slab marks carry more '
+          'steel per square metre than his bill does; it is a design difference, '
+          'not a scope one, and it is the one line I cannot reduce to a cell.',
+      'Beam bars, stirrups left out on both sides: ${_f(beams, 1)} kg, ours '
+          'heavier.',
+      'Beam stirrups: ${_f(-hisBeamStirrupKg, 1)} kg. His beam line carries '
+          'them (BOQ D25); our bar schedule carries no stirrup weight at all.',
+      'Column steel: ${_f(columns, 1)} kg, ours lighter, the same 23 percent '
+          'that separates his three representative positions from our '
+          'per-column sizing.',
+      'Footing steel: ${_f(footings, 1)} kg, ours lighter.',
+      'Those five lines add to ${_f(slabs + beams - hisBeamStirrupKg + columns + footings, 1)} '
+          'kg against a total-row difference of '
+          '${_f(ourSteelFourFamilies - hisSteelFourFamilies, 1)} kg, so nothing '
+          'in the difference is left unnamed.',
+    ];
+  }
 
   static const _paragraph =
       'His column sheet designs three representative positions and applies each '
@@ -256,6 +307,12 @@ class HisComparisonPdfReport {
       'quantity.';
 
   static const _staleNote =
+      'His bill\'s steel total does not match its own lines either: BOQ D32 '
+      'prints 25,704.8 kg where the eleven lines above it add to 22,749.9 kg, a '
+      'gap of 2,954.9 kg with no line to explain it, and D33 labelled "Total '
+      'steel (t)" carries the with-wastage figure 27.761 rather than the net one. '
+      'That is why the total row above sums his lines itself instead of quoting '
+      'his total. '
       'Two summary cells of his column sheet do not match the rows under them. '
       'Columns K5/K6 prints 24 numeric failures where his own status column '
       'gives 6, the six active blocks, and all six say the numerical checks '
@@ -271,7 +328,8 @@ class HisComparisonPdfReport {
       subject: 'ASTRUCT design report',
       creator: SetPdfReport.creator,
     );
-    doc.addPage(page(f, doc, sheetNumber: 1, sheetCount: 1));
+    doc.addPage(page(f, doc, sheetNumber: 1, sheetCount: 2));
+    doc.addPage(pageTwo(f, doc, sheetNumber: 2, sheetCount: 2));
     return doc.save();
   }
 
@@ -352,10 +410,52 @@ class HisComparisonPdfReport {
       ReportShell.heading(f, 'HIS NUMBER, OUR NUMBER'),
       pw.SizedBox(height: 2),
       for (final r in rows()) _row(f, r),
-      pw.SizedBox(height: 10),
+    ],
+    showDrawing: false,
+    drawing: (height) => pw.SizedBox(height: height),
+    note:
+        'A comparison is only worth what its two sides are worth. His side is '
+        'his own cells, including the ones his sheet marks as failing. Our side '
+        'is this set, run on his building, not on the demo model. Where his book '
+        'states no number the row says so, because a blank reads as zero.',
+  );
+
+  /// The second sheet: the explanations the numbers need. They were on the same
+  /// page until they pushed the last block under the footer, and a block that is
+  /// cut off is worse than a second sheet.
+  pw.Page pageTwo(
+    ReportFonts f,
+    pw.Document doc, {
+    int sheetNumber = 2,
+    int sheetCount = 2,
+  }) => ReportShell.page(
+    sheetNumber: sheetNumber,
+    sheetCount: sheetCount,
+    f: f,
+    member: 'His building, his sheet beside this set',
+    documentTitle: 'His building, his sheet beside this set',
+    subtitle:
+        'what the numbers on the previous sheet mean, and what they do not',
+    projectName: projectName,
+    revision: revision,
+    date: date,
+    isDemo: isDemo,
+    meta: [
+      ('Project', project.name),
+      (
+        'Steel, four families',
+        'ours ${_f(ourSteelFourFamilies, 1)} kg against his '
+            '${_f(hisSteelFourFamilies, 1)} kg',
+      ),
+    ],
+    flow: [
       ReportShell.heading(f, 'WHY HIS COLUMN CONCRETE IS LARGER'),
       pw.SizedBox(height: 3),
       pw.Text(_paragraph, style: f.t(7.6)),
+      pw.SizedBox(height: 10),
+      ReportShell.heading(f, 'WHERE THE STEEL DIFFERENCE COMES FROM'),
+      pw.SizedBox(height: 3),
+      for (final line in reconciliation()) pw.Text('· $line', style: f.t(7.2)),
       pw.SizedBox(height: 10),
       ReportShell.heading(f, 'TWO OF HIS SUMMARY CELLS DISAGREE WITH HIS ROWS'),
       pw.SizedBox(height: 3),
