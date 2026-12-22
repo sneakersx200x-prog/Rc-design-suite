@@ -377,22 +377,42 @@ class InputsPdfReport {
               ReportShell.row(
                 f,
                 l.name,
-                _f(l.design.designLoadKNm, 2),
+                _f(l.design.designLoadKNm, 3),
                 'kN/m',
-                'slab ${_f(l.design.slabLoadKNm, 2)} + wall ${_f(l.design.wallKNm, 2)} + self '
-                    '${_f(l.design.selfWeightKNm, 2)}; shear load ${_f(l.design.shearLoadKNm, 2)} kN/m',
+                'slab ${_f(l.design.slabLoadKNm, 3)} (factored) + wall '
+                    '${_f(l.design.wallKNm, 3)} x ${_f(loads.deadFactor, 2)} = '
+                    '${_f(l.design.wallKNm * loads.deadFactor, 3)} + self '
+                    '${_f(l.design.selfWeightKNm, 3)} x ${_f(loads.deadFactor, 2)} = '
+                    '${_f(l.design.selfWeightKNm * loads.deadFactor, 3)}',
                 'ARITHMETIC',
               ),
           ],
         ),
+        pw.SizedBox(height: 8),
+        ReportShell.section(f, 'THE SHEAR SIDE, A DIFFERENT SLAB LOAD', [
+          for (final l in lines)
+            ReportShell.row(
+              f,
+              l.name,
+              _f(l.design.shearLoadKNm, 2),
+              'kN/m',
+              'his Q: the slab equivalent that reproduces the panel shear, lower than the '
+                  '${_f(l.design.slabLoadKNm, 3)} moment equivalent; it sizes the stirrups and the '
+                  'support reaction, not the moment steel',
+              'ARITHMETIC',
+            ),
+        ]),
       ],
       showDrawing: false,
       drawing: (height) => pw.SizedBox(height: height),
       note:
           'These are the loads the beam sheets in this set were designed against, read from the designs '
           'themselves and not from the Loads screen, so the number a checker finds here is the number the '
-          'section was measured with. The parts are printed beside the total because a beam line that '
-          'carries a wall is a different beam from one that does not, and the total alone hides which.',
+          'section was measured with. Each row prints its own arithmetic and the parts add up to the '
+          'total: the slab figure is already factored, and the wall and the beam self weight are each '
+          'multiplied by the dead factor on the row itself. The shear side is a different slab load, his '
+          'Q, which reproduces the panel shear and sizes the stirrups; printing it beside the moment load '
+          'without saying so is what made the two look like they should agree.',
     );
   }
 }
