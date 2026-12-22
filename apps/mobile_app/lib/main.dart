@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
@@ -44,7 +46,8 @@ class RcDesignSuiteApp extends StatefulWidget {
   State<RcDesignSuiteApp> createState() => _RcDesignSuiteAppState();
 }
 
-class _RcDesignSuiteAppState extends State<RcDesignSuiteApp> with WidgetsBindingObserver {
+class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
+    with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
@@ -54,6 +57,20 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp> with WidgetsBinding
     // Reopen the file from the last run while the splash is on screen, so the
     // first screen he reaches already has his numbers.
     WorkbookFiles.restore();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // The debounce is 400 ms and a phone can kill a backgrounded app inside
+    // that window. Every state that can come before a kill writes the project
+    // first, so the last thing typed is on disk before the process goes.
+    if (AppState.mustFlushOn(state)) unawaited(AppState.instance.flush());
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
   }
 
   ThemeData _theme(Brightness b) {

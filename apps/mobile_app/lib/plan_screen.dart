@@ -24,17 +24,11 @@ class PlanScreen extends StatefulWidget {
 }
 
 class _PlanScreenState extends State<PlanScreen> {
-  // His own grid: three spans of 5 m across, two of 6 m deep. A new project
-  // starts from it, and every span is his to change.
-  final List<TextEditingController> _x = [
-    TextEditingController(text: '5'),
-    TextEditingController(text: '5'),
-    TextEditingController(text: '5'),
-  ];
-  final List<TextEditingController> _y = [
-    TextEditingController(text: '6'),
-    TextEditingController(text: '6'),
-  ];
+  // His own grid: three spans of 5 m across, two of 6 m deep on a new project,
+  // and every span is his to change. The controllers open on whatever the
+  // project already holds, so the screen shows the numbers he saved.
+  late final List<TextEditingController> _x;
+  late final List<TextEditingController> _y;
   String? _error;
   int _tab = 0;
   // Columns he has tapped off, and the bay he marked as the stair. Both are
@@ -42,8 +36,26 @@ class _PlanScreenState extends State<PlanScreen> {
   final Set<String> _off = <String>{};
   (int, int)? _stair;
   bool _markingStair = false;
-  final TextEditingController _floors = TextEditingController(text: '5');
-  final TextEditingController _storey = TextEditingController(text: '3.1');
+  late final TextEditingController _floors;
+  late final TextEditingController _storey;
+
+  // A span of 5.0 m is shown as "5", not "5.0": the fields are numbers he
+  // reads and retypes, not a formatted report.
+  static String _fmt(double v) =>
+      v == v.roundToDouble() ? v.toStringAsFixed(0) : '$v';
+
+  @override
+  void initState() {
+    super.initState();
+    // Seeded from constants, this screen showed the demo grid every time it
+    // opened, and the first keystroke wrote that grid back over the project he
+    // had saved. The grid is read from the project now.
+    final m = AppState.instance.model;
+    _x = [for (final v in m.xSpans) TextEditingController(text: _fmt(v))];
+    _y = [for (final v in m.ySpans) TextEditingController(text: _fmt(v))];
+    _floors = TextEditingController(text: '${m.floors}');
+    _storey = TextEditingController(text: _fmt(m.storeyHeightM));
+  }
 
   double get _designLoad => computeLoads(referenceLoadsInputs()).ultimate;
 

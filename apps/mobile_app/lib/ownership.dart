@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'app_version.dart';
+
 import 'design/tokens.dart';
 
 import 'design/system/tokens.dart';
@@ -22,12 +24,18 @@ class Ownership {
   static const String productLine = 'ASTRUCT · RC Design Suite';
   // The sole-developer claim is his rule and stays: no other name appears as
   // author or developer anywhere in the product.
-  static const String developedByAr = 'تطوير وتنفيذ: عبدالرحمن ممدوح، المطور الوحيد';
+  static const String developedByAr =
+      'تطوير وتنفيذ: عبدالرحمن ممدوح، المطور الوحيد';
   static const String developedByEn =
       'All Rights Reserved © Eng. Abdelrahman Mamdouh Khalaf — ID: 52022085';
 
+  /// The running build, so he can read the version off the screen and say
+  /// which build a defect came from.
+  static const String version = 'v$kAppVersion (build $kAppBuild)';
+
   /// The block as one string, for a document footer or a text export.
-  static const String plain = '$copyrightAr\n$productLine\n$developedByAr\n$developedByEn';
+  static const String plain =
+      '$copyrightAr\n$productLine\n$developedByAr\n$developedByEn';
 }
 
 /// The notice as a widget: Arabic right to left, the Latin line beneath.
@@ -66,7 +74,19 @@ class OwnershipNotice extends StatelessWidget {
         Text(
           Ownership.productLine,
           style: TextStyle(
-            fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
+            fontFamily: 'Manrope',
+            fontFamilyFallback: ['NotoSansArabic'],
+            fontSize: compact ? 9.5 : 11.5,
+            letterSpacing: 0.2,
+            color: secondary,
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          Ownership.version,
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: ['NotoSansArabic'],
             fontSize: compact ? 9.5 : 11.5,
             letterSpacing: 0.2,
             color: secondary,
@@ -90,7 +110,8 @@ class OwnershipNotice extends StatelessWidget {
         Text(
           Ownership.developedByEn,
           style: TextStyle(
-            fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
+            fontFamily: 'Manrope',
+            fontFamilyFallback: ['NotoSansArabic'],
             fontSize: compact ? 9.5 : 11.5,
             height: 1.45,
             color: secondary,
@@ -114,12 +135,15 @@ class AboutScreen extends StatelessWidget {
         backgroundColor: p.surface,
         foregroundColor: p.textPrimary,
         elevation: 0,
-        title: const Text('About',
-            style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
-                fontSize: 16,
-                fontWeight: FontWeight.w700)),
+        title: const Text(
+          'About',
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: ['NotoSansArabic'],
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
       ),
       body: ListView(
         padding: const EdgeInsets.all(Space.lg),
