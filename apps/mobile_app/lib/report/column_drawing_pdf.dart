@@ -175,17 +175,21 @@ class ColumnDrawingPdfReport {
 
     // Extension lines: the dimension lines are tied to the section's own
     // corners, so a reader can see what each dimension measures.
+    // Extension lines are perpendicular to the dimension they serve: they start
+    // a small gap off the corner and stop a small gap past the dimension line.
+    // Nothing here runs at an angle, so a dimension reads as measured rather
+    // than pointed at.
     canvas
       ..setStrokeColor(ReportShell.muted)
       ..setLineWidth(0.5)
-      ..moveTo(left, bottom)
+      ..moveTo(left, bottom - 4)
       ..lineTo(left, bottom - 20)
-      ..moveTo(right, bottom)
+      ..moveTo(right, bottom - 4)
       ..lineTo(right, bottom - 20)
-      ..moveTo(left, bottom)
-      ..lineTo(left - 28, bottom)
-      ..moveTo(left, top)
-      ..lineTo(left - 28, top)
+      ..moveTo(left - 4, bottom)
+      ..lineTo(left - 30, bottom)
+      ..moveTo(left - 4, top)
+      ..lineTo(left - 30, top)
       ..strokePath();
 
     // The width dimension, under the section.
@@ -215,15 +219,20 @@ class ColumnDrawingPdfReport {
     // statement.
     final barText = d.mainBarsLabel;
     final barWidth = barText.length * fs * 0.55;
+    // Above the section, on the same line as the link note at the left: outside
+    // the outline, clear of both dimension lines, so the leader crosses nothing
+    // but the outline it points through.
     final textX = right - barWidth;
-    final textY = bottom - 36;
+    final textY = top + 10;
     canvas.drawString(font, fs, barText, textX, textY);
     if (d.bars.isNotEmpty) {
       // The bar the callout names is the bottom right one: the leader stays
       // short and does not cross the section.
+      // The bar nearest the callout: the top right one. The leader runs inside
+      // the section, so it crosses no dimension line and no outline.
       final nearest = d.bars.reduce((a, b) {
-        final aKey = (d.bMm - a.xMm) + a.yMm;
-        final bKey = (d.bMm - b.xMm) + b.yMm;
+        final aKey = (d.bMm - a.xMm) + (d.hMm - a.yMm);
+        final bKey = (d.bMm - b.xMm) + (d.hMm - b.yMm);
         return aKey <= bKey ? a : b;
       });
       final p = at(nearest.xMm, nearest.yMm);
@@ -231,7 +240,7 @@ class ColumnDrawingPdfReport {
         ..setStrokeColor(ReportShell.muted)
         ..setLineWidth(0.4)
         ..moveTo(textX - 2, textY + fs * 0.35)
-        ..lineTo(p.x + r + 2, p.y - r - 2)
+        ..lineTo(p.x + r + 3, p.y + r + 2)
         ..strokePath();
     }
 
