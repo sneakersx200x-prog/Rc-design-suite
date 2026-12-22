@@ -12,7 +12,8 @@ import 'package:material_ui/material_ui.dart';
 import 'tokens.dart';
 
 const _display = TextStyle(
-  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
+  fontFamily: 'Manrope',
+  fontFamilyFallback: ['NotoSansArabic'],
   fontSize: 40,
   height: 1.02,
   letterSpacing: -1.4,
@@ -21,7 +22,8 @@ const _display = TextStyle(
 );
 
 const _micro = TextStyle(
-  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
+  fontFamily: 'Manrope',
+  fontFamilyFallback: ['NotoSansArabic'],
   fontSize: 11,
   height: 1.2,
   letterSpacing: 2.4,
@@ -37,11 +39,16 @@ class SplashPremium extends StatefulWidget {
   State<SplashPremium> createState() => _SplashPremiumState();
 }
 
-class _SplashPremiumState extends State<SplashPremium> with TickerProviderStateMixin {
-  late final AnimationController _settle =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 600))..forward();
-  late final AnimationController _drift =
-      AnimationController(vsync: this, duration: const Duration(seconds: 24))..repeat(reverse: true);
+class _SplashPremiumState extends State<SplashPremium>
+    with TickerProviderStateMixin {
+  late final AnimationController _settle = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 600),
+  )..forward();
+  late final AnimationController _drift = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 24),
+  )..repeat(reverse: true);
 
   @override
   void dispose() {
@@ -55,50 +62,60 @@ class _SplashPremiumState extends State<SplashPremium> with TickerProviderStateM
     final settle = CurvedAnimation(parent: _settle, curve: Curves.easeOutCubic);
     return Scaffold(
       backgroundColor: MColors.navy950,
-      body: Stack(fit: StackFit.expand, children: [
-        AnimatedBuilder(
-          animation: _drift,
-          builder: (context, child) {
-            final t = _drift.value;
-            return Transform.scale(scale: 1.06 + 0.04 * t, child: child);
-          },
-          child: Image.asset('assets/brand/hero.jpg', fit: BoxFit.cover),
-        ),
-        // Colour grade: navy wash, darker at the foot where the lockup sits.
-        const DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Color(0xE606121F), Color(0x99102A47), Color(0xFA06121F)],
-              stops: [0.0, 0.38, 0.72],
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          AnimatedBuilder(
+            animation: _drift,
+            builder: (context, child) {
+              final t = _drift.value;
+              return Transform.scale(scale: 1.06 + 0.04 * t, child: child);
+            },
+            child: Image.asset('assets/brand/hero.jpg', fit: BoxFit.cover),
+          ),
+          // Colour grade: navy wash, darker at the foot where the lockup sits.
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Color(0xE606121F),
+                  Color(0x99102A47),
+                  Color(0xFA06121F),
+                ],
+                stops: [0.0, 0.38, 0.72],
+              ),
             ),
           ),
-        ),
-        // The blueprint grid, at 4%, so it reads as engineering.
-        const CustomPaint(painter: _BlueprintOverlay()),
-        SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Text('ASTRUCT', style: _micro),
-                const Spacer(),
-                FadeTransition(
-                  opacity: settle,
-                  child: ScaleTransition(
-                    scale: Tween(begin: 0.96, end: 1.0).animate(settle),
-                    child: const _GlassLockup(),
+          // The blueprint grid, at 4%, so it reads as engineering.
+          const CustomPaint(painter: _BlueprintOverlay()),
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text('Monsha', style: _micro),
+                  const Spacer(),
+                  FadeTransition(
+                    opacity: settle,
+                    child: ScaleTransition(
+                      scale: Tween(begin: 0.96, end: 1.0).animate(settle),
+                      child: const _GlassLockup(),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 28),
-                FadeTransition(opacity: settle, child: _PrimaryAction(onPressed: widget.onStart)),
-              ],
+                  const SizedBox(height: 28),
+                  FadeTransition(
+                    opacity: settle,
+                    child: _PrimaryAction(onPressed: widget.onStart),
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-      ]),
+        ],
+      ),
     );
   }
 }
@@ -119,7 +136,11 @@ class _GlassLockup extends StatelessWidget {
           colors: [Color(0x1FFFFFFF), Color(0x05FFFFFF)],
         ),
         boxShadow: [
-          BoxShadow(color: Colors.black.withValues(alpha: 0.45), blurRadius: 60, offset: const Offset(0, 24)),
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.45),
+            blurRadius: 60,
+            offset: const Offset(0, 24),
+          ),
         ],
       ),
       padding: const EdgeInsets.all(1),
@@ -133,25 +154,41 @@ class _GlassLockup extends StatelessWidget {
               color: const Color(0xFF06121F).withValues(alpha: 0.34),
               borderRadius: BorderRadius.circular(23),
             ),
-            child: Stack(children: [
-              Positioned(
-                left: 16, right: 16, top: 0,
-                child: Container(height: 1, color: Colors.white.withValues(alpha: 0.22)),
-              ),
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [
-                  Image.asset('assets/brand/mark.png', width: 88, height: 88),
-                  const SizedBox(width: 16),
-                  const Expanded(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Text('ASTRUCT', style: _display, maxLines: 1),
-                    ),
+            child: Stack(
+              children: [
+                Positioned(
+                  left: 16,
+                  right: 16,
+                  top: 0,
+                  child: Container(
+                    height: 1,
+                    color: Colors.white.withValues(alpha: 0.22),
                   ),
-                ]),
-              ]),
-            ]),
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Image.asset(
+                          'assets/brand/mark.png',
+                          width: 88,
+                          height: 88,
+                        ),
+                        const SizedBox(width: 16),
+                        const Expanded(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text('Monsha', style: _display, maxLines: 1),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -191,34 +228,49 @@ class _PrimaryActionState extends State<_PrimaryAction> {
               colors: [MColors.blue500, Color(0xFF1257D6)],
             ),
             boxShadow: [
-              BoxShadow(color: MColors.blue600.withValues(alpha: 0.35), blurRadius: 30, offset: const Offset(0, 12)),
+              BoxShadow(
+                color: MColors.blue600.withValues(alpha: 0.35),
+                blurRadius: 30,
+                offset: const Offset(0, 12),
+              ),
             ],
           ),
-          child: Stack(children: [
-            Positioned(
-              left: 1, right: 1, top: 1,
-              child: Container(
-                height: 1,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
-                  color: Colors.white.withValues(alpha: 0.35),
+          child: Stack(
+            children: [
+              Positioned(
+                left: 1,
+                right: 1,
+                top: 1,
+                child: Container(
+                  height: 1,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    color: Colors.white.withValues(alpha: 0.35),
+                  ),
                 ),
               ),
-            ),
-            const Center(
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Text('Get started',
-                    style: TextStyle(
-                        fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
+              const Center(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Get started',
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: ['NotoSansArabic'],
                         fontSize: 17,
                         fontWeight: FontWeight.w600,
                         color: Colors.white,
-                        letterSpacing: 0.1)),
-                SizedBox(width: 10),
-                Icon(Icons.arrow_forward, size: 18, color: Colors.white),
-              ]),
-            ),
-          ]),
+                        letterSpacing: 0.1,
+                      ),
+                    ),
+                    SizedBox(width: 10),
+                    Icon(Icons.arrow_forward, size: 18, color: Colors.white),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -253,7 +305,12 @@ class _BlueprintOverlay extends CustomPainter {
       ..color = Colors.white.withValues(alpha: 0.22)
       ..strokeWidth = 1.2;
     const arm = 14.0;
-    for (final o in [Offset.zero, Offset(size.width, 0), Offset(0, size.height), Offset(size.width, size.height)]) {
+    for (final o in [
+      Offset.zero,
+      Offset(size.width, 0),
+      Offset(0, size.height),
+      Offset(size.width, size.height),
+    ]) {
       final dx = o.dx == 0 ? arm : -arm;
       final dy = o.dy == 0 ? arm : -arm;
       canvas.drawLine(o, Offset(o.dx + dx, o.dy), corner);

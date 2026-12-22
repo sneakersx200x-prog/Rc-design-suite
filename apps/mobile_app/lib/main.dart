@@ -103,7 +103,7 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
         final mode = AppState.instance.themeMode;
         final arabic = AppState.instance.language == 'ar';
         return MaterialApp(
-          title: 'ASTRUCT',
+          title: 'Monsha',
           debugShowCheckedModeBanner: false,
           theme: _theme(Brightness.light),
           darkTheme: _theme(Brightness.dark),

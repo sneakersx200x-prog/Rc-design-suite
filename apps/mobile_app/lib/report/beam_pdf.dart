@@ -1,4 +1,3 @@
-
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
@@ -33,23 +32,26 @@ class BeamPdfReport {
   /// The strings that state a diameter, a cover or a section, in one place, so
   /// the strip, the note and the drawing cannot disagree: they all read this.
   Map<String, String> printed() => {
-        'strip.section': '${design.widthMm.toStringAsFixed(0)} × ${design.depthMm.toStringAsFixed(0)} mm',
-        'strip.cover': '${inputs.coverMm.toStringAsFixed(0)} mm',
-        'strip.stirrups':
-            '${design.stirrupLegs.toStringAsFixed(0)} legs T${design.stirrupBarMm.toStringAsFixed(0)}',
-        'note.depth': '${design.depthMm.toStringAsFixed(0)} − ${inputs.coverMm.toStringAsFixed(0)} cover − '
-            '${design.stirrupBarMm.toStringAsFixed(0)} stirrup − '
-            'half a ${inputs.bottomBarMm.toStringAsFixed(0)} bar',
-        'drawing.stirrups':
-            'T${design.stirrupBarMm.toStringAsFixed(0)} stirrups at ${design.stirrupSpacingMm.toStringAsFixed(0)} mm',
-        'drawing.section': '${design.widthMm.toStringAsFixed(0)} × ${design.depthMm.toStringAsFixed(0)} mm',
-      };
+    'strip.section':
+        '${design.widthMm.toStringAsFixed(0)} × ${design.depthMm.toStringAsFixed(0)} mm',
+    'strip.cover': '${inputs.coverMm.toStringAsFixed(0)} mm',
+    'strip.stirrups':
+        '${design.stirrupLegs.toStringAsFixed(0)} legs T${design.stirrupBarMm.toStringAsFixed(0)}',
+    'note.depth':
+        '${design.depthMm.toStringAsFixed(0)} − ${inputs.coverMm.toStringAsFixed(0)} cover − '
+        '${design.stirrupBarMm.toStringAsFixed(0)} stirrup − '
+        'half a ${inputs.bottomBarMm.toStringAsFixed(0)} bar',
+    'drawing.stirrups':
+        'T${design.stirrupBarMm.toStringAsFixed(0)} stirrups at ${design.stirrupSpacingMm.toStringAsFixed(0)} mm',
+    'drawing.section':
+        '${design.widthMm.toStringAsFixed(0)} × ${design.depthMm.toStringAsFixed(0)} mm',
+  };
 
   /// Every ratio this sheet prints, named, so a sweep can count them.
   List<String> get ratioCells => const [
-        'shear stress  V over b d',
-        'effective depth  depth less cover, stirrup and half a bar',
-      ];
+    'shear stress  V over b d',
+    'effective depth  depth less cover, stirrup and half a bar',
+  ];
 
   /// Everything on this page that could contradict something else on it. Empty
   /// means the page agrees with itself.
@@ -57,30 +59,49 @@ class BeamPdfReport {
     final p = printed();
     final out = <String>[];
     final strip = RegExp(r'T(\d+)').firstMatch(p['strip.stirrups']!)?.group(1);
-    final note = RegExp(r'− (\d+) stirrup').firstMatch(p['note.depth']!)?.group(1);
-    final drawing = RegExp(r'^T(\d+)').firstMatch(p['drawing.stirrups']!)?.group(1);
+    final note = RegExp(r'− (\d+) stirrup')
+        .firstMatch(p['note.depth']!)
+        ?.group(1);
+    final drawing = RegExp(r'^T(\d+)')
+        .firstMatch(p['drawing.stirrups']!)
+        ?.group(1);
     if (strip == null || note == null || drawing == null) {
-      out.add('a stirrup diameter is missing from the strip, the note or the drawing');
+      out.add(
+        'a stirrup diameter is missing from the strip, the note or the drawing',
+      );
     } else if (strip != note || strip != drawing) {
-      out.add('stirrup diameter: strip T$strip, depth note $note, drawing T$drawing');
+      out.add(
+        'stirrup diameter: strip T$strip, depth note $note, drawing T$drawing',
+      );
     }
     final dFromNote =
-        design.depthMm - inputs.coverMm - design.stirrupBarMm - inputs.bottomBarMm / 2;
+        design.depthMm -
+        inputs.coverMm -
+        design.stirrupBarMm -
+        inputs.bottomBarMm / 2;
     if ((dFromNote - design.dBottomMm).abs() > 0.51) {
-      out.add('effective depth: the note gives ${dFromNote.toStringAsFixed(0)}, '
-          'the design says ${design.dBottomMm.toStringAsFixed(0)}');
+      out.add(
+        'effective depth: the note gives ${dFromNote.toStringAsFixed(0)}, '
+        'the design says ${design.dBottomMm.toStringAsFixed(0)}',
+      );
     }
     final qFrom = design.shearKN * 1000 / (design.widthMm * design.dBottomMm);
     if ((qFrom - design.qMPa).abs() > 0.002) {
-      out.add('shear stress: V over b d gives ${qFrom.toStringAsFixed(3)}, '
-          'the design says ${design.qMPa.toStringAsFixed(3)}');
+      out.add(
+        'shear stress: V over b d gives ${qFrom.toStringAsFixed(3)}, '
+        'the design says ${design.qMPa.toStringAsFixed(3)}',
+      );
     }
     final cover = RegExp(r'^(\d+)').firstMatch(p['strip.cover']!)?.group(1);
     if (cover != inputs.coverMm.toStringAsFixed(0)) {
-      out.add('cover: the strip says $cover, the inputs say ${inputs.coverMm.toStringAsFixed(0)}');
+      out.add(
+        'cover: the strip says $cover, the inputs say ${inputs.coverMm.toStringAsFixed(0)}',
+      );
     }
     if (p['strip.section'] != p['drawing.section']) {
-      out.add('section: the strip says ${p['strip.section']}, the drawing ${p['drawing.section']}');
+      out.add(
+        'section: the strip says ${p['strip.section']}, the drawing ${p['drawing.section']}',
+      );
     }
     return out;
   }
@@ -90,8 +111,8 @@ class BeamPdfReport {
     final doc = pw.Document(
       title: '$member — $projectName',
       author: 'Abdelrahman Mamdouh Khalaf',
-      subject: 'ASTRUCT design report',
-      creator: 'ASTRUCT',
+      subject: 'Monsha design report',
+      creator: 'Monsha',
     );
 
     doc.addPage(page(f, doc));
@@ -99,8 +120,12 @@ class BeamPdfReport {
   }
 
   /// This sheet as a page of its own, so a set can carry it beside the others.
-  pw.Page page(ReportFonts f, pw.Document doc,
-      {int sheetNumber = 1, int sheetCount = 1}) {
+  pw.Page page(
+    ReportFonts f,
+    pw.Document doc, {
+    int sheetNumber = 1,
+    int sheetCount = 1,
+  }) {
     final d = design;
     return ReportShell.page(
       sheetNumber: sheetNumber,
@@ -118,65 +143,153 @@ class BeamPdfReport {
         ('f_cu', '${inputs.fcu.toStringAsFixed(0)} N/mm²'),
         ('f_y', '${inputs.fy.toStringAsFixed(0)} N/mm²'),
         ('Cover', printed()['strip.cover']!),
-        ('Bars', 'T${inputs.bottomBarMm.toStringAsFixed(0)} / T${inputs.topBarMm.toStringAsFixed(0)}'),
+        (
+          'Bars',
+          'T${inputs.bottomBarMm.toStringAsFixed(0)} / T${inputs.topBarMm.toStringAsFixed(0)}',
+        ),
         ('Stirrups', printed()['strip.stirrups']!),
       ],
       flow: [
         ReportShell.section(f, 'LOADS AND SECTION', [
-          ReportShell.row(f, 'Design moment  M+', d.muKNm.toStringAsFixed(2), 'kN·m',
-              'the beam line\'s own solve', 'ARITHMETIC ONLY'),
-          ReportShell.row(f, 'Hogging moment  M-', d.hoggingKNm.toStringAsFixed(2), 'kN·m',
-              'the beam line\'s own solve', 'ARITHMETIC ONLY'),
-          ReportShell.row(f, 'Design shear  V', d.shearKN.toStringAsFixed(2), 'kN',
-              'taken at the face of the {0} m column'
-                  .replaceAll('{0}', d.columnWidthM.toStringAsFixed(2)),
-              'ARITHMETIC ONLY'),
-          ReportShell.row(f, 'Depth', d.depthMm.toStringAsFixed(0), 'mm',
-              'the shallowest section that works, in 50 mm steps', 'ARITHMETIC ONLY'),
-          ReportShell.row(f, 'Effective depth  d', d.dBottomMm.toStringAsFixed(0), 'mm',
-              printed()['note.depth']!,
-              ''),
+          ReportShell.row(
+            f,
+            'Design moment  M+',
+            d.muKNm.toStringAsFixed(2),
+            'kN·m',
+            'the beam line\'s own solve',
+            'ARITHMETIC ONLY',
+          ),
+          ReportShell.row(
+            f,
+            'Hogging moment  M-',
+            d.hoggingKNm.toStringAsFixed(2),
+            'kN·m',
+            'the beam line\'s own solve',
+            'ARITHMETIC ONLY',
+          ),
+          ReportShell.row(
+            f,
+            'Design shear  V',
+            d.shearKN.toStringAsFixed(2),
+            'kN',
+            'taken at the face of the {0} m column'.replaceAll(
+              '{0}',
+              d.columnWidthM.toStringAsFixed(2),
+            ),
+            'ARITHMETIC ONLY',
+          ),
+          ReportShell.row(
+            f,
+            'Depth',
+            d.depthMm.toStringAsFixed(0),
+            'mm',
+            'the shallowest section that works, in 50 mm steps',
+            'ARITHMETIC ONLY',
+          ),
+          ReportShell.row(
+            f,
+            'Effective depth  d',
+            d.dBottomMm.toStringAsFixed(0),
+            'mm',
+            printed()['note.depth']!,
+            '',
+          ),
         ]),
         pw.SizedBox(height: 8),
         ReportShell.section(f, 'STEEL', [
-          ReportShell.row(f, 'Sagging  As', d.asPosMm2.toStringAsFixed(0), 'mm²',
-              'the flexure route on M+', 'ARITHMETIC ONLY'),
-          ReportShell.row(f, 'Hogging  As', d.asNegMm2.toStringAsFixed(0), 'mm²',
-              'the flexure route on M-', 'ARITHMETIC ONLY'),
-          ReportShell.row(f, 'Minimum  As,min', d.asMinMm2.toStringAsFixed(0), 'mm²',
-              'his own minimum rule', 'ARITHMETIC ONLY'),
-          ReportShell.row(f, 'Moment capacity  Mu,lim', d.muLimKNm.toStringAsFixed(2), 'kN·m',
-              'his own Mu,lim expression', 'ARITHMETIC ONLY'),
+          ReportShell.row(
+            f,
+            'Sagging  As',
+            d.asPosMm2.toStringAsFixed(0),
+            'mm²',
+            'the flexure route on M+',
+            'ARITHMETIC ONLY',
+          ),
+          ReportShell.row(
+            f,
+            'Hogging  As',
+            d.asNegMm2.toStringAsFixed(0),
+            'mm²',
+            'the flexure route on M-',
+            'ARITHMETIC ONLY',
+          ),
+          ReportShell.row(
+            f,
+            'Minimum  As,min',
+            d.asMinMm2.toStringAsFixed(0),
+            'mm²',
+            'his own minimum rule',
+            'ARITHMETIC ONLY',
+          ),
+          ReportShell.row(
+            f,
+            'Moment capacity  Mu,lim',
+            d.muLimKNm.toStringAsFixed(2),
+            'kN·m',
+            'his own Mu,lim expression',
+            'ARITHMETIC ONLY',
+          ),
         ]),
         pw.SizedBox(height: 8),
         ReportShell.section(f, 'SHEAR AND STIRRUPS', [
-          ReportShell.row(f, 'Shear stress  q', d.qMPa.toStringAsFixed(3), 'N/mm²',
-              'V × 1000 over b × d = ${d.shearKN.toStringAsFixed(1)} × 1000 over '
-                  '${d.widthMm.toStringAsFixed(0)} × ${d.dBottomMm.toStringAsFixed(0)}',
-              ''),
-          ReportShell.row(f, 'Concrete shear  q_cu', d.qcuMPa.toStringAsFixed(3), 'N/mm²',
-              '0.16 × √(f_cu / 1.5) = 0.16 × √(${inputs.fcu.toStringAsFixed(0)} / 1.5), '
-                  '0.12 when q exceeds it',
-              ''),
-          ReportShell.row(f, 'Stirrup spacing', d.stirrupSpacingMm.toStringAsFixed(0), 'mm',
-              'from the shear the concrete does not carry', 'ARITHMETIC ONLY'),
-          ReportShell.row(f, 'Maximum spacing', d.stirrupMaxSpacingMm.toStringAsFixed(0), 'mm',
-              'his own cap on the spacing', 'ARITHMETIC ONLY'),
+          ReportShell.row(
+            f,
+            'Shear stress  q',
+            d.qMPa.toStringAsFixed(3),
+            'N/mm²',
+            'V × 1000 over b × d = ${d.shearKN.toStringAsFixed(1)} × 1000 over '
+                '${d.widthMm.toStringAsFixed(0)} × ${d.dBottomMm.toStringAsFixed(0)}',
+            '',
+          ),
+          ReportShell.row(
+            f,
+            'Concrete shear  q_cu',
+            d.qcuMPa.toStringAsFixed(3),
+            'N/mm²',
+            '0.16 × √(f_cu / 1.5) = 0.16 × √(${inputs.fcu.toStringAsFixed(0)} / 1.5), '
+                '0.12 when q exceeds it',
+            '',
+          ),
+          ReportShell.row(
+            f,
+            'Stirrup spacing',
+            d.stirrupSpacingMm.toStringAsFixed(0),
+            'mm',
+            'from the shear the concrete does not carry',
+            'ARITHMETIC ONLY',
+          ),
+          ReportShell.row(
+            f,
+            'Maximum spacing',
+            d.stirrupMaxSpacingMm.toStringAsFixed(0),
+            'mm',
+            'his own cap on the spacing',
+            'ARITHMETIC ONLY',
+          ),
         ]),
         pw.SizedBox(height: 8),
         ReportShell.section(f, 'FIRE, AND WHAT GOVERNED THE SECTION', [
-          _quote(f, 'HIS SHEET · the sheet\'s own fire line, quoted', d.fireLine),
+          _quote(
+            f,
+            'HIS SHEET · the sheet\'s own fire line, quoted',
+            d.fireLine,
+          ),
           _quote(f, 'ARITHMETIC ONLY · what governed the section', d.governing),
         ]),
         pw.SizedBox(height: 6),
         _verdict(f),
       ],
       drawing: (height) => pw.CustomPaint(
-        size: PdfPoint(ReportShell.pageWidth - 2 * ReportShell.sideMargin, height),
+        size: PdfPoint(
+          ReportShell.pageWidth - 2 * ReportShell.sideMargin,
+          height,
+        ),
         painter: (canvas, size) => _section(canvas, size, doc),
       ),
-      note: 'The section to scale, the stirrup inside the cover and a bar at each corner of it. '
-          'The steel areas are the ones in the table; this drawing is not a bar schedule.');
+      note:
+          'The section to scale, the stirrup inside the cover and a bar at each corner of it. '
+          'The steel areas are the ones in the table; this drawing is not a bar schedule.',
+    );
   }
 
   /// His line carries an Arabic table name inside an English sentence. The PDF
@@ -189,7 +302,8 @@ class BeamPdfReport {
         .replaceAll('\u2069', '')
         .replaceAll('\u200f', '')
         .replaceAll('\u200e', '');
-    final m = RegExp(r'[\u0600-\u06FF][\u0600-\u06FF\u0660-\u06690-9\-.,()\s]*').firstMatch(clean);
+    final m = RegExp(r'[\u0600-\u06FF][\u0600-\u06FF\u0660-\u06690-9\-.,()\s]*')
+        .firstMatch(clean);
     if (m == null) return [pw.Text(clean, style: f.t(8))];
     final prefix = clean.substring(0, m.start).trimRight();
     final arabic = m.group(0)!.trim();
@@ -206,42 +320,59 @@ class BeamPdfReport {
 
   /// A sentence, not a value: full width, with the tag above it.
   pw.Widget _quote(ReportFonts f, String tag, String text) => pw.Padding(
-        padding: const pw.EdgeInsets.symmetric(vertical: 2),
-        child: pw.Column(
-          crossAxisAlignment: pw.CrossAxisAlignment.start,
-          children: [
-            pw.Text(tag, style: f.t(6.2, weight: pw.FontWeight.bold, color: ReportShell.muted)),
-            pw.SizedBox(height: 1),
-            ..._runs(f, text),
-          ],
+    padding: const pw.EdgeInsets.symmetric(vertical: 2),
+    child: pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        pw.Text(
+          tag,
+          style: f.t(6.2, weight: pw.FontWeight.bold, color: ReportShell.muted),
         ),
-      );
+        pw.SizedBox(height: 1),
+        ..._runs(f, text),
+      ],
+    ),
+  );
 
   pw.Widget _verdict(ReportFonts f) {
     return pw.Container(
       width: double.infinity,
       padding: const pw.EdgeInsets.all(8),
-      decoration: pw.BoxDecoration(border: pw.Border.all(color: ReportShell.ink, width: 0.8)),
+      decoration: pw.BoxDecoration(
+        border: pw.Border.all(color: ReportShell.ink, width: 0.8),
+      ),
       child: pw.Column(
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
-          pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-            pw.Text('VERDICT', style: f.t(7, weight: pw.FontWeight.bold, color: ReportShell.muted)),
-            pw.SizedBox(width: 8),
-            pw.Text('ARITHMETIC ONLY', style: f.t(10.5)),
-          ]),
+          pw.Row(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              pw.Text(
+                'VERDICT',
+                style: f.t(
+                  7,
+                  weight: pw.FontWeight.bold,
+                  color: ReportShell.muted,
+                ),
+              ),
+              pw.SizedBox(width: 8),
+              pw.Text('ARITHMETIC ONLY', style: f.t(10.5)),
+            ],
+          ),
           pw.SizedBox(height: 3),
           pw.Text(
-              'The section, the steel and the stirrups are the beam engine\'s own route, and their '
-              'arithmetic was checked. Nothing on this sheet is claimed as verified against a code '
-              'clause. The fire line is his sheet\'s own words, printed as they are.',
-              style: f.t(7.6)),
+            'The section, the steel and the stirrups are the beam engine\'s own route, and their '
+            'arithmetic was checked. Nothing on this sheet is claimed as verified against a code '
+            'clause. The fire line is his sheet\'s own words, printed as they are.',
+            style: f.t(7.6),
+          ),
           pw.SizedBox(height: 3),
           pw.Text(
-              'ARITHMETIC ONLY means the arithmetic was checked and the clause behind it was not. '
-              'HIS SHEET means the line is the workbook\'s own, reproduced. REVIEW would mean a value '
-              'could not be established and nothing was assumed to fill it.',
-              style: f.t(6.6, color: ReportShell.muted)),
+            'ARITHMETIC ONLY means the arithmetic was checked and the clause behind it was not. '
+            'HIS SHEET means the line is the workbook\'s own, reproduced. REVIEW would mean a value '
+            'could not be established and nothing was assumed to fill it.',
+            style: f.t(6.6, color: ReportShell.muted),
+          ),
         ],
       ),
     );
@@ -273,7 +404,8 @@ class BeamPdfReport {
 
     // Two bars in the bottom, two in the top: the layout the sheet states.
     final r = (inputs.bottomBarMm * scale / 2).clamp(1.4, 3.2);
-    final inset = cover + inputs.stirrupMm * scale + inputs.bottomBarMm * scale / 2;
+    final inset =
+        cover + inputs.stirrupMm * scale + inputs.bottomBarMm * scale / 2;
     canvas.setColor(ink);
     for (final x in [ox + inset, ox + w - inset]) {
       canvas.drawEllipse(x, oy + inset, r, r);
@@ -298,10 +430,33 @@ class BeamPdfReport {
       ..moveTo(ox - 19, oy + ht)
       ..lineTo(ox - 13, oy + ht)
       ..strokePath()
-      ..drawString(font, 7, '${b.toStringAsFixed(0)} mm', ox + w / 2 - 13, oy + ht + 24)
-      ..drawString(font, 7, '${h.toStringAsFixed(0)} mm', ox - 34, oy + ht / 2 - 2)
-      ..drawString(font, 8, 'As ${d.asPosMm2.toStringAsFixed(0)} / ${d.asNegMm2.toStringAsFixed(0)} mm²',
-          ox + w + 10, oy + ht / 2)
-      ..drawString(font, 7, printed()['drawing.stirrups']!, ox + w + 10, oy + ht / 2 - 11);
+      ..drawString(
+        font,
+        7,
+        '${b.toStringAsFixed(0)} mm',
+        ox + w / 2 - 13,
+        oy + ht + 24,
+      )
+      ..drawString(
+        font,
+        7,
+        '${h.toStringAsFixed(0)} mm',
+        ox - 34,
+        oy + ht / 2 - 2,
+      )
+      ..drawString(
+        font,
+        8,
+        'As ${d.asPosMm2.toStringAsFixed(0)} / ${d.asNegMm2.toStringAsFixed(0)} mm²',
+        ox + w + 10,
+        oy + ht / 2,
+      )
+      ..drawString(
+        font,
+        7,
+        printed()['drawing.stirrups']!,
+        ox + w + 10,
+        oy + ht / 2 - 11,
+      );
   }
 }

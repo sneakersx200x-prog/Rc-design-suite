@@ -304,7 +304,7 @@ class BoqPdfReport {
     final doc = pw.Document(
       title: 'Bill of quantities — $projectName',
       author: SetPdfReport.author,
-      subject: 'ASTRUCT design report',
+      subject: 'Monsha design report',
       creator: SetPdfReport.creator,
     );
     doc.addPage(page(f, doc, sheetNumber: 1, sheetCount: 1));

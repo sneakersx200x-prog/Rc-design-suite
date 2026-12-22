@@ -8,12 +8,19 @@ import 'package:astruct/ownership.dart';
 void main() {
   test('the notice is his text, character for character', () {
     // His line from his own workbook, not ours: honorific, family name and code.
-    expect(Ownership.copyrightAr,
-        'جميع الحقوق محفوظة © م. عبدالرحمن ممدوح خلف — كود: 52022085');
-    expect(Ownership.productLine, 'ASTRUCT · RC Design Suite');
-    expect(Ownership.developedByAr, 'تطوير وتنفيذ: عبدالرحمن ممدوح، المطور الوحيد');
-    expect(Ownership.developedByEn,
-        'All Rights Reserved © Eng. Abdelrahman Mamdouh Khalaf — ID: 52022085');
+    expect(
+      Ownership.copyrightAr,
+      'جميع الحقوق محفوظة © م. عبدالرحمن ممدوح خلف — كود: 52022085',
+    );
+    expect(Ownership.productLine, 'Monsha · RC Design Suite');
+    expect(
+      Ownership.developedByAr,
+      'تطوير وتنفيذ: عبدالرحمن ممدوح، المطور الوحيد',
+    );
+    expect(
+      Ownership.developedByEn,
+      'All Rights Reserved © Eng. Abdelrahman Mamdouh Khalaf — ID: 52022085',
+    );
     expect(Ownership.plain, contains(Ownership.copyrightAr));
     expect(Ownership.plain, contains(Ownership.developedByEn));
   });
@@ -27,8 +34,9 @@ void main() {
     expect(text.toLowerCase(), isNot(contains('openai')));
   });
 
-  testWidgets('the About surface shows all four lines, Arabic right to left',
-      (tester) async {
+  testWidgets('the About surface shows all four lines, Arabic right to left', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(900, 1600);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -43,6 +51,9 @@ void main() {
         .widgetList<Directionality>(find.byType(Directionality))
         .map((d) => d.textDirection)
         .toList();
-    expect(dirs.where((d) => d == TextDirection.rtl).length, greaterThanOrEqualTo(2));
+    expect(
+      dirs.where((d) => d == TextDirection.rtl).length,
+      greaterThanOrEqualTo(2),
+    );
   });
 }

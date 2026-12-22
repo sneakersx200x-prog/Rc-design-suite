@@ -22,9 +22,12 @@ class SplashVector extends StatefulWidget {
   State<SplashVector> createState() => _SplashVectorState();
 }
 
-class _SplashVectorState extends State<SplashVector> with SingleTickerProviderStateMixin {
-  late final AnimationController _settle =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 600))..forward();
+class _SplashVectorState extends State<SplashVector>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _settle = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 600),
+  )..forward();
 
   @override
   void dispose() {
@@ -37,57 +40,81 @@ class _SplashVectorState extends State<SplashVector> with SingleTickerProviderSt
     final settle = CurvedAnimation(parent: _settle, curve: Curves.easeOutCubic);
     return Scaffold(
       backgroundColor: MColors.navy950,
-      body: Stack(fit: StackFit.expand, children: [
-        const DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Color(0xFF07172A), Color(0xFF0B2440), Color(0xFF050E19)],
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Color(0xFF07172A),
+                  Color(0xFF0B2440),
+                  Color(0xFF050E19),
+                ],
+              ),
             ),
           ),
-        ),
-        if (widget.withPhoto)
-          Opacity(
-            opacity: 0.25,
-            child: ImageFiltered(
-              imageFilter: ui.ImageFilter.blur(sigmaX: 22, sigmaY: 22),
-              child: Image.asset('assets/brand/hero.jpg', fit: BoxFit.cover),
+          if (widget.withPhoto)
+            Opacity(
+              opacity: 0.25,
+              child: ImageFiltered(
+                imageFilter: ui.ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+                child: Image.asset('assets/brand/hero.jpg', fit: BoxFit.cover),
+              ),
+            ),
+          const Positioned.fill(
+            top: 24,
+            bottom: 348,
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 8),
+              child: IsoFrame(),
             ),
           ),
-        const Positioned.fill(
-          top: 24, bottom: 348,
-          child: Padding(padding: EdgeInsets.symmetric(horizontal: 8), child: IsoFrame()),
-        ),
-        const CustomPaint(painter: _Backdrop()),
-        SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              const Text('ASTRUCT',
-                  style: TextStyle(
-                      fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
+          const CustomPaint(painter: _Backdrop()),
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text(
+                    'Monsha',
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: ['NotoSansArabic'],
                       fontSize: 11,
                       letterSpacing: 2.4,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF9FB3C8))),
-              const Spacer(),
-              FadeTransition(
-                opacity: settle,
-                child: ScaleTransition(
-                  scale: Tween(begin: 0.96, end: 1.0).animate(settle),
-                  child: const _Lockup(),
-                ),
+                      color: Color(0xFF9FB3C8),
+                    ),
+                  ),
+                  const Spacer(),
+                  FadeTransition(
+                    opacity: settle,
+                    child: ScaleTransition(
+                      scale: Tween(begin: 0.96, end: 1.0).animate(settle),
+                      child: const _Lockup(),
+                    ),
+                  ),
+                  const SizedBox(height: 26),
+                  FadeTransition(
+                    opacity: settle,
+                    child: _Action(onPressed: widget.onStart),
+                  ),
+                  const SizedBox(height: 18),
+                  // The notice is on the launch surface, exactly as he wrote it.
+                  const FadeTransition(
+                    opacity: kAlwaysCompleteAnimation,
+                    child: OwnershipNotice(compact: true),
+                  ),
+                ],
               ),
-              const SizedBox(height: 26),
-              FadeTransition(opacity: settle, child: _Action(onPressed: widget.onStart)),
-              const SizedBox(height: 18),
-              // The notice is on the launch surface, exactly as he wrote it.
-              const FadeTransition(opacity: kAlwaysCompleteAnimation, child: OwnershipNotice(compact: true)),
-            ]),
+            ),
           ),
-        ),
-      ]),
+        ],
+      ),
     );
   }
 }
@@ -117,7 +144,12 @@ class _Backdrop extends CustomPainter {
     for (var y = 96.0; y < size.height - 96; y += 64) {
       canvas.drawLine(Offset(0, y), Offset(9, y), tick);
     }
-    for (final o in [Offset.zero, Offset(size.width, 0), Offset(0, size.height), Offset(size.width, size.height)]) {
+    for (final o in [
+      Offset.zero,
+      Offset(size.width, 0),
+      Offset(0, size.height),
+      Offset(size.width, size.height),
+    ]) {
       final dx = o.dx == 0 ? 14.0 : -14.0;
       final dy = o.dy == 0 ? 14.0 : -14.0;
       canvas.drawLine(o, Offset(o.dx + dx, o.dy), tick);
@@ -143,7 +175,11 @@ class _Lockup extends StatelessWidget {
           colors: [Color(0x24FFFFFF), Color(0x05FFFFFF)],
         ),
         boxShadow: [
-          BoxShadow(color: Colors.black.withValues(alpha: 0.45), blurRadius: 60, offset: const Offset(0, 24)),
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.45),
+            blurRadius: 60,
+            offset: const Offset(0, 24),
+          ),
         ],
       ),
       padding: const EdgeInsets.all(1),
@@ -157,31 +193,44 @@ class _Lockup extends StatelessWidget {
               color: const Color(0xFF06121F).withValues(alpha: 0.38),
               borderRadius: BorderRadius.circular(23),
             ),
-            child: Stack(children: [
-              Positioned(
-                left: 16, right: 16, top: 0,
-                child: Container(height: 1, color: Colors.white.withValues(alpha: 0.22)),
-              ),
-              Row(children: [
-                Image.asset('assets/brand/mark.png', width: 88, height: 88),
-                const SizedBox(width: 16),
-                const Expanded(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Text('ASTRUCT',
-                        maxLines: 1,
-                        style: TextStyle(
-                            fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
+            child: Stack(
+              children: [
+                Positioned(
+                  left: 16,
+                  right: 16,
+                  top: 0,
+                  child: Container(
+                    height: 1,
+                    color: Colors.white.withValues(alpha: 0.22),
+                  ),
+                ),
+                Row(
+                  children: [
+                    Image.asset('assets/brand/mark.png', width: 88, height: 88),
+                    const SizedBox(width: 16),
+                    const Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          'Monsha',
+                          maxLines: 1,
+                          style: TextStyle(
+                            fontFamily: 'Manrope',
+                            fontFamilyFallback: ['NotoSansArabic'],
                             fontSize: 44,
                             height: 1.0,
                             letterSpacing: -1.5,
                             fontWeight: FontWeight.w800,
-                            color: Colors.white)),
-                  ),
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ]),
-            ]),
+              ],
+            ),
           ),
         ),
       ),
@@ -221,33 +270,48 @@ class _ActionState extends State<_Action> {
               colors: [MColors.blue500, Color(0xFF1257D6)],
             ),
             boxShadow: [
-              BoxShadow(color: MColors.blue600.withValues(alpha: 0.35), blurRadius: 30, offset: const Offset(0, 12)),
+              BoxShadow(
+                color: MColors.blue600.withValues(alpha: 0.35),
+                blurRadius: 30,
+                offset: const Offset(0, 12),
+              ),
             ],
           ),
-          child: Stack(children: [
-            Positioned(
-              left: 1, right: 1, top: 1,
-              child: Container(
-                height: 1,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
-                  color: Colors.white.withValues(alpha: 0.35),
+          child: Stack(
+            children: [
+              Positioned(
+                left: 1,
+                right: 1,
+                top: 1,
+                child: Container(
+                  height: 1,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    color: Colors.white.withValues(alpha: 0.35),
+                  ),
                 ),
               ),
-            ),
-            const Center(
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Text('Get started',
-                    style: TextStyle(
-                        fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
+              const Center(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Get started',
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: ['NotoSansArabic'],
                         fontSize: 17,
                         fontWeight: FontWeight.w600,
-                        color: Colors.white)),
-                SizedBox(width: 10),
-                Icon(Icons.arrow_forward, size: 18, color: Colors.white),
-              ]),
-            ),
-          ]),
+                        color: Colors.white,
+                      ),
+                    ),
+                    SizedBox(width: 10),
+                    Icon(Icons.arrow_forward, size: 18, color: Colors.white),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

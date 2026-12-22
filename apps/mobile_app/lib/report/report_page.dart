@@ -11,7 +11,12 @@ import 'report_shell.dart';
 /// a title block at the top and his credit line at the foot: a sheet that can be
 /// signed, not a screenshot of the app.
 class ReportPage extends StatelessWidget {
-  const ReportPage({super.key, required this.doc, this.drawing, this.pageNumber = 1});
+  const ReportPage({
+    super.key,
+    required this.doc,
+    this.drawing,
+    this.pageNumber = 1,
+  });
 
   final ReportDoc doc;
 
@@ -27,19 +32,23 @@ class ReportPage extends StatelessWidget {
   static const _muted = Color(0xFF5C6672);
   static const _band = Color(0xFFF2F4F6);
 
-  TextStyle _t(double size, {FontWeight weight = FontWeight.w400, Color color = _ink, double h = 1.35}) =>
-      TextStyle(
-        fontFamily: 'Manrope',
-        fontFamilyFallback: const ['NotoSansArabic'],
-        fontSize: size,
-        fontWeight: weight,
-        color: color,
-        height: h,
-        // The page is printed from a render, so the style states its own
-        // decoration rather than inheriting whatever the surrounding default
-        // carries.
-        decoration: TextDecoration.none,
-      );
+  TextStyle _t(
+    double size, {
+    FontWeight weight = FontWeight.w400,
+    Color color = _ink,
+    double h = 1.35,
+  }) => TextStyle(
+    fontFamily: 'Manrope',
+    fontFamilyFallback: const ['NotoSansArabic'],
+    fontSize: size,
+    fontWeight: weight,
+    color: color,
+    height: h,
+    // The page is printed from a render, so the style states its own
+    // decoration rather than inheriting whatever the surrounding default
+    // carries.
+    decoration: TextDecoration.none,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -80,131 +89,167 @@ class ReportPage extends StatelessWidget {
   }
 
   Widget _titleBlock() => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('ASTRUCT', style: _t(17, weight: FontWeight.w800)),
-            const SizedBox(height: 1),
-            Text('Integrated RC Design & Quantity Takeoff',
-                style: _t(7.6, color: _muted)),
-          ]),
-          const Spacer(),
-          Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Text(doc.title, style: _t(11.5, weight: FontWeight.w700)),
-            const SizedBox(height: 1),
-            Text(doc.subtitle, style: _t(7.8, color: _muted)),
-            const SizedBox(height: 1),
-            Text(doc.projectName, style: _t(7.8, color: _muted)),
-          ]),
+          Text('Monsha', style: _t(17, weight: FontWeight.w800)),
+          const SizedBox(height: 1),
+          Text(
+            'Integrated RC Design & Quantity Takeoff',
+            style: _t(7.6, color: _muted),
+          ),
         ],
-      );
-
-  Widget _metaRow() => Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
-        color: _band,
-        child: Wrap(spacing: 18, runSpacing: 4, children: [
-          for (final m in doc.meta)
-            Text('${m.label}: ${m.value}${m.unit.isEmpty ? '' : ' ${m.unit}'}',
-                style: _t(7.8, color: _ink)),
-        ]),
-      );
-
-  Widget _heading(String text) => Padding(
-        padding: const EdgeInsets.only(bottom: 3),
-        child: Row(children: [
-          Text(text, style: _t(8.2, weight: FontWeight.w800, color: _muted)),
-          const SizedBox(width: 6),
-          Expanded(child: Container(height: 0.6, color: _rule)),
-        ]),
-      );
-
-  Widget _section(ReportSection s) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _heading(s.heading),
-          for (final r in s.rows) _row(r),
-          if (s.note.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 3),
-              child: Text(s.note, style: _t(7.2, color: _muted)),
-            ),
-        ],
-      );
-
-  Widget _row(ReportRow r) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 2.1),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(width: 196, child: Text(r.label, style: _t(8))),
-            SizedBox(
-              width: 62,
-              child: Text(r.value,
-                  textDirection: TextDirection.ltr,
-                  textAlign: TextAlign.right,
-                  style: _t(8, weight: FontWeight.w700)),
-            ),
-            SizedBox(
-                width: 40,
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.only(start: 4),
-                  child: Text(r.unit, style: _t(7.4, color: _muted)),
-                )),
-            // One line: a table row that wraps its source cell is a row that
-            // eats the page.
-            Expanded(
-              child: Text(
-                [r.source, if (r.note.isNotEmpty) r.note].join('  ·  '),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: _t(7.2, color: _muted),
-              ),
-            ),
-            if (r.tag.isNotEmpty)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-                decoration: BoxDecoration(
-                  border: Border.all(color: _rule, width: 0.6),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-                child: Text(r.tag, style: _t(6.4, weight: FontWeight.w700, color: _muted)),
-              ),
-          ],
-        ),
-      );
-
-  Widget _verdict() => Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(9),
-        decoration: BoxDecoration(border: Border.all(color: _ink, width: 0.9)),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            Text('VERDICT', style: _t(7.6, weight: FontWeight.w800, color: _muted)),
-            const SizedBox(width: 8),
-            Text(doc.verdictWord, style: _t(10.5, weight: FontWeight.w800)),
-          ]),
-          const SizedBox(height: 3),
-          Text(doc.verdictNote, style: _t(7.6)),
-          const SizedBox(height: 5),
-          Text(ReportShell.tagLegend, style: _t(6.8, color: _muted)),
-        ]),
-      );
-
-  Widget _foot() => Row(
+      ),
+      const Spacer(),
+      Column(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Directionality(
-                textDirection: TextDirection.rtl,
-                child: Text(Ownership.copyrightAr, style: _t(7.2)),
-              ),
-              Text(Ownership.developedByEn, style: _t(6.9, color: _muted)),
-              Text(Ownership.productLine, style: _t(6.9, color: _muted)),
-            ]),
-          ),
-          Text('$pageNumber', style: _t(7.4, color: _muted)),
+          Text(doc.title, style: _t(11.5, weight: FontWeight.w700)),
+          const SizedBox(height: 1),
+          Text(doc.subtitle, style: _t(7.8, color: _muted)),
+          const SizedBox(height: 1),
+          Text(doc.projectName, style: _t(7.8, color: _muted)),
         ],
-      );
+      ),
+    ],
+  );
+
+  Widget _metaRow() => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
+    color: _band,
+    child: Wrap(
+      spacing: 18,
+      runSpacing: 4,
+      children: [
+        for (final m in doc.meta)
+          Text(
+            '${m.label}: ${m.value}${m.unit.isEmpty ? '' : ' ${m.unit}'}',
+            style: _t(7.8, color: _ink),
+          ),
+      ],
+    ),
+  );
+
+  Widget _heading(String text) => Padding(
+    padding: const EdgeInsets.only(bottom: 3),
+    child: Row(
+      children: [
+        Text(
+          text,
+          style: _t(8.2, weight: FontWeight.w800, color: _muted),
+        ),
+        const SizedBox(width: 6),
+        Expanded(child: Container(height: 0.6, color: _rule)),
+      ],
+    ),
+  );
+
+  Widget _section(ReportSection s) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      _heading(s.heading),
+      for (final r in s.rows) _row(r),
+      if (s.note.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(top: 3),
+          child: Text(s.note, style: _t(7.2, color: _muted)),
+        ),
+    ],
+  );
+
+  Widget _row(ReportRow r) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 2.1),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(width: 196, child: Text(r.label, style: _t(8))),
+        SizedBox(
+          width: 62,
+          child: Text(
+            r.value,
+            textDirection: TextDirection.ltr,
+            textAlign: TextAlign.right,
+            style: _t(8, weight: FontWeight.w700),
+          ),
+        ),
+        SizedBox(
+          width: 40,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.only(start: 4),
+            child: Text(r.unit, style: _t(7.4, color: _muted)),
+          ),
+        ),
+        // One line: a table row that wraps its source cell is a row that
+        // eats the page.
+        Expanded(
+          child: Text(
+            [r.source, if (r.note.isNotEmpty) r.note].join('  ·  '),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: _t(7.2, color: _muted),
+          ),
+        ),
+        if (r.tag.isNotEmpty)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+            decoration: BoxDecoration(
+              border: Border.all(color: _rule, width: 0.6),
+              borderRadius: BorderRadius.circular(2),
+            ),
+            child: Text(
+              r.tag,
+              style: _t(6.4, weight: FontWeight.w700, color: _muted),
+            ),
+          ),
+      ],
+    ),
+  );
+
+  Widget _verdict() => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(9),
+    decoration: BoxDecoration(border: Border.all(color: _ink, width: 0.9)),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Text(
+              'VERDICT',
+              style: _t(7.6, weight: FontWeight.w800, color: _muted),
+            ),
+            const SizedBox(width: 8),
+            Text(doc.verdictWord, style: _t(10.5, weight: FontWeight.w800)),
+          ],
+        ),
+        const SizedBox(height: 3),
+        Text(doc.verdictNote, style: _t(7.6)),
+        const SizedBox(height: 5),
+        Text(ReportShell.tagLegend, style: _t(6.8, color: _muted)),
+      ],
+    ),
+  );
+
+  Widget _foot() => Row(
+    crossAxisAlignment: CrossAxisAlignment.end,
+    children: [
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Directionality(
+              textDirection: TextDirection.rtl,
+              child: Text(Ownership.copyrightAr, style: _t(7.2)),
+            ),
+            Text(Ownership.developedByEn, style: _t(6.9, color: _muted)),
+            Text(Ownership.productLine, style: _t(6.9, color: _muted)),
+          ],
+        ),
+      ),
+      Text('$pageNumber', style: _t(7.4, color: _muted)),
+    ],
+  );
 }

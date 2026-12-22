@@ -390,7 +390,7 @@ class HisComparisonPdfReport {
     final doc = pw.Document(
       title: 'His building, his sheet beside this set — $projectName',
       author: SetPdfReport.author,
-      subject: 'ASTRUCT design report',
+      subject: 'Monsha design report',
       creator: SetPdfReport.creator,
     );
     doc.addPage(page(f, doc, sheetNumber: 1, sheetCount: 2));

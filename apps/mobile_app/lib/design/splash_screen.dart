@@ -25,33 +25,64 @@ class SplashScreen extends StatelessWidget {
         ),
         child: SafeArea(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(MSpace.xl, MSpace.xxl, MSpace.xl, MSpace.xl),
+            padding: const EdgeInsets.fromLTRB(
+              MSpace.xl,
+              MSpace.xxl,
+              MSpace.xl,
+              MSpace.xl,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const Spacer(flex: 2),
                 Center(
-                  child: Image.asset('assets/brand/mark.png', width: 108, height: 108),
+                  child: Image.asset(
+                    'assets/brand/mark.png',
+                    width: 108,
+                    height: 108,
+                  ),
                 ),
                 const SizedBox(height: MSpace.xl),
-                const Text('ASTRUCT',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                        fontSize: 34, fontWeight: FontWeight.w700, color: Colors.white, height: 1.1)),
-                const SizedBox(height: MSpace.sm),
-                Text('Structural design from the workbook',
-                    textAlign: TextAlign.center, style: MTypeOnNavy.body),
-                const Spacer(flex: 3),
-                MPrimaryButton(label: 'Get started', icon: Icons.arrow_forward, onPressed: onStart),
-                const SizedBox(height: MSpace.lg),
-                Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  Icon(Icons.offline_bolt_outlined, size: 16, color: Color(0xFF8CA0B8)),
-                  SizedBox(width: 6),
-                  Flexible(
-                    child: Text('Works offline. The workbook stays the reference.',
-                        style: MTypeOnNavy.caption),
+                const Text(
+                  'Monsha',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 34,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                    height: 1.1,
                   ),
-                ]),
+                ),
+                const SizedBox(height: MSpace.sm),
+                Text(
+                  'Structural design from the workbook',
+                  textAlign: TextAlign.center,
+                  style: MTypeOnNavy.body,
+                ),
+                const Spacer(flex: 3),
+                MPrimaryButton(
+                  label: 'Get started',
+                  icon: Icons.arrow_forward,
+                  onPressed: onStart,
+                ),
+                const SizedBox(height: MSpace.lg),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.offline_bolt_outlined,
+                      size: 16,
+                      color: Color(0xFF8CA0B8),
+                    ),
+                    SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        'Works offline. The workbook stays the reference.',
+                        style: MTypeOnNavy.caption,
+                      ),
+                    ),
+                  ],
+                ),
               ],
             ),
           ),

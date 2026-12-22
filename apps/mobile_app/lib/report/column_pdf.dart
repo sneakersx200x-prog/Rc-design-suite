@@ -91,8 +91,8 @@ class ColumnPdfReport {
     final doc = pw.Document(
       title: 'Column ${g.code} — $projectName',
       author: 'Abdelrahman Mamdouh Khalaf',
-      subject: 'ASTRUCT design report',
-      creator: 'ASTRUCT',
+      subject: 'Monsha design report',
+      creator: 'Monsha',
     );
 
     doc.addPage(page(f, doc));
