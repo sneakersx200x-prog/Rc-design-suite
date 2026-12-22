@@ -91,6 +91,18 @@ class HisProject {
   final List<String> staleSummaryCells;
 }
 
+/// Which workbook this was read from, so a page built from it can say so and a
+/// month from now neither of us has to guess what it was compared against.
+const String hisWorkbookBuild = 'b432';
+const String hisWorkbookFile = 'b432-0d12b7f2.xlsx';
+const String hisWorkbookSha =
+    '2994825fbc156fbc37ddba98a0826989a76cebe34c971712f1f9ea54eca9ea70';
+const String hisWorkbookReadOn = '22 December 2026';
+
+/// The name his project carries on the screens. It says whose it is and where
+/// it came from, so it cannot be mistaken for the demo.
+const String hisProjectName = 'His building - from his workbook';
+
 /// His building: three X bays of 5 m, two Y bays of 6 m, twelve columns at the
 /// intersections, five storeys of 15.5 m, his loads, his materials.
 HisProject hisProject() {
@@ -110,7 +122,7 @@ HisProject hisProject() {
     storeyHeightM: 3.1, // 15.5 m over 5 storeys
   );
   return HisProject(
-    name: 'His building - imported from his workbook',
+    name: hisProjectName,
     model: model,
     footings: const [
       HisFooting(

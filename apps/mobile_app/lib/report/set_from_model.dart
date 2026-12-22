@@ -6,6 +6,8 @@ import '../slab_engine.dart';
 import '../slab_two_way.dart';
 import 'beam_pdf.dart';
 import 'boq_pdf.dart';
+import 'his_comparison_pdf.dart';
+import '../his_project.dart';
 import 'inputs_pdf.dart';
 import '../footing_engine.dart';
 import 'combined_footing_pdf.dart';
@@ -402,6 +404,41 @@ SetPdfReport setForModel(
             beamLineCount: model.beamLines.length,
           ).page(f, doc, sheetNumber: first, sheetCount: total),
         ],
+      ),
+      ReportMember(
+        title: 'His building, his sheet beside this set',
+        count: 2,
+        verdicts: const [
+          'COMPARISON: his cells and ours, every value with the cell it came from',
+          'RECONCILED: the steel difference named line by line',
+        ],
+        page: (f, doc, first, total) {
+          final his = hisProject();
+          final hisModel = his.model;
+          final panels = <({String id, TwoWayDesign design})>[];
+          for (final p in hisModel.panels) {
+            final d = twoWayDesignFor(hisModel, p);
+            if (d != null) panels.add((id: p.id, design: d));
+          }
+          // These two sheets are about his building, not the project the rest
+          // of the set describes, so they carry his name and not the demo tag.
+          final report = HisComparisonPdfReport(
+            projectName: hisProjectName,
+            revision: revision,
+            date: date,
+            isDemo: false,
+            project: his,
+            footings: footingsForModel(hisModel),
+            columns: convergeColumns(hisModel).design,
+            schedule: scheduleForModel(hisModel, panels: panels),
+            pileCap: PileCapDesign(const PileCapInput()),
+            combined: CombinedFootingDesign(const CombinedFootingInput()),
+          );
+          return [
+            report.page(f, doc, sheetNumber: first, sheetCount: total),
+            report.pageTwo(f, doc, sheetNumber: first + 1, sheetCount: total),
+          ];
+        },
       ),
     ],
   );

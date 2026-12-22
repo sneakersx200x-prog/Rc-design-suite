@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'load_model.dart';
 import 'building_model.dart';
 import 'cover_inputs.dart';
+import 'his_project.dart';
 import 'project_store.dart';
 
 // ---------------------------------------------------------------------------
@@ -42,7 +43,7 @@ class AppState {
   }
 
   Future<void> _load() async {
-    final projects = await store.list();
+    var projects = await store.list();
     if (projects.isEmpty) {
       project = await store.create(
         'مشروع جديد',
@@ -53,6 +54,29 @@ class AppState {
     } else {
       project = projects.first;
       store.setActive(projects.first);
+    }
+    // His building, once, beside whatever else is here: the demo stays and both
+    // are openable, because he will want to look at each of them. The project
+    // is seeded from his own workbook and says so.
+    if (!projects.any((p) => p.name == hisProjectName)) {
+      final his = hisProject();
+      final before = project;
+      final seeded = await store.createWithGeometry(
+        name: hisProjectName,
+        xSpans: his.model.xSpans,
+        ySpans: his.model.ySpans,
+        floors: his.model.floors,
+        storeyHeightM: his.model.storeyHeightM,
+        designLoadKnm2: his.model.designLoadKnm2,
+      );
+      seeded.sourceBuild = hisWorkbookBuild;
+      seeded.sourceSha = hisWorkbookSha;
+      await store.save(seeded);
+      // Seeding must not take the app off the project it opened with.
+      if (before != null) {
+        project = before;
+        store.setActive(before);
+      }
     }
   }
 

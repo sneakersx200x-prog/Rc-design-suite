@@ -458,7 +458,11 @@ class HisComparisonPdfReport {
     isDemo: isDemo,
     meta: [
       ('Project', project.name),
-      ('His cells', '${project.provenance.length} values, each with its cell'),
+      (
+        'His workbook',
+        'build $hisWorkbookBuild, ${project.provenance.length} values read on '
+            '$hisWorkbookReadOn',
+      ),
       ('Our pages', 'footings, columns, schedule, cap, combined'),
     ],
     flow: [
@@ -504,6 +508,10 @@ class HisComparisonPdfReport {
     isDemo: isDemo,
     meta: [
       ('Project', project.name),
+      (
+        'His workbook',
+        'build $hisWorkbookBuild, file $hisWorkbookFile, read $hisWorkbookReadOn',
+      ),
       (
         'Steel, every line',
         'ours ${_f(ourSteelAll, 1)} kg against his ${_f(hisSteelAll, 1)} kg',
