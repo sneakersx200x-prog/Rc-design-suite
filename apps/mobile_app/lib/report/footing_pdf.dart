@@ -1,10 +1,11 @@
-// The foundation sheet: the twelve isolated footings of the model, one row each,
-// and his own summary block underneath.
+// The foundation sheets: the model's own footings on one page, and his twelve
+// beside them on the next as the parity case.
 //
-// The numbers are the footing engine's, which is the same engine the Footings
-// screen shows; the summary is recomputed from those rows and printed beside his
-// own eight figures, because a summary that agrees with his sheet is the check a
-// man will run himself and it must be visible on the page.
+// The numbers are the footing engine's, the same call the Footings screen makes.
+// Page one is the design a man would build from: every column of the model, its
+// ground group named on the row, and each size compared with his in words. Page
+// two is his own twelve rows through the same engine, with his summary figures
+// printed beside the app's so the two can be read against each other.
 //
 // English only, the rule every sheet in this set follows: the pdf writer neither
 // shapes nor reorders Arabic.
@@ -21,6 +22,7 @@ class FootingPdfReport {
     required this.revision,
     required this.date,
     required this.design,
+    required this.his,
     required this.isDemo,
     this.hisSummary = const {},
   });
@@ -28,23 +30,29 @@ class FootingPdfReport {
   final String projectName;
   final String revision;
   final DateTime date;
+
+  /// The footings of this model, sized from its own columns' ground groups.
   final FootingsDesign design;
+
+  /// His twelve, the parity case: the same engine on his own rows.
+  final FootingsDesign his;
   final bool isDemo;
 
-  /// His own summary figures, by the label printed here. Empty when the page is
-  /// rendered without his file open, and the comparison column then says so
-  /// rather than printing a number of its own beside nothing.
+  /// His own summary figures, by the label printed here.
   final Map<String, double> hisSummary;
 
   static String _f(double v, int places) => v.toStringAsFixed(places);
 
-  pw.Page page(
-    ReportFonts f,
-    pw.Document doc, {
-    int sheetNumber = 1,
-    int sheetCount = 1,
-  }) {
-    final results = design.results;
+  static ({
+    double area,
+    double rc,
+    double plain,
+    double steel,
+    double exc,
+    double back,
+    double form,
+  })
+  _totals(FootingsDesign d) {
     var area = 0.0,
         rc = 0.0,
         plain = 0.0,
@@ -52,7 +60,7 @@ class FootingPdfReport {
         exc = 0.0,
         back = 0.0,
         form = 0.0;
-    for (final r in results) {
+    for (final r in d.results) {
       area += r.sizeBM * r.sizeLM;
       rc += r.concreteM3;
       plain += r.leanM3;
@@ -61,12 +69,61 @@ class FootingPdfReport {
       back += r.backfillM3;
       form += r.formworkM2;
     }
+    return (
+      area: area,
+      rc: rc,
+      plain: plain,
+      steel: steel,
+      exc: exc,
+      back: back,
+      form: form,
+    );
+  }
 
-    String his(String key, String app) {
-      final v = hisSummary[key];
-      return v == null ? 'his sheet not open' : '$app · his ${_f(v, 3)}';
+  static String _size(FootingResult r) =>
+      '${_f(r.sizeBM, 2)} × ${_f(r.sizeLM, 2)} × ${_f(r.thicknessMm, 0)}';
+
+  /// The model's footing against his, in words, row by row.
+  ///
+  /// A size one grid step up from his is said so; a size equal to his is said
+  /// so; and a size SMALLER than his is never printed as a smaller footing: the
+  /// row says REVIEW and gives both plan areas, because a smaller footing than
+  /// his is the one thing on this page that could be wrong in the unsafe
+  /// direction.
+  String _against(FootingResult r, int i) {
+    if (i >= his.results.length) return 'no footing of his to compare';
+    final h = his.results[i];
+    final mine = r.sizeBM > r.sizeLM ? r.sizeBM : r.sizeLM;
+    final theirs = h.sizeBM > h.sizeLM ? h.sizeBM : h.sizeLM;
+    final d = mine - theirs;
+    if (d.abs() < 0.005) return 'matches his ${_f(theirs, 2)} m';
+    if (d > 0) {
+      final steps = (d / 0.05).round();
+      return 'his ${_f(theirs, 2)} m, ${steps <= 1 ? 'one grid step up' : '$steps grid steps up'}';
     }
+    return 'SMALLER than his ${_f(theirs, 2)} m: the app plan ${_f(r.sizeBM * r.sizeLM, 2)} m² '
+        'against his ${_f(h.sizeBM * h.sizeLM, 2)} m², so this row is REVIEW and not printed as a '
+        'smaller footing';
+  }
 
+  String _tag(FootingResult r, int i) {
+    if (i >= his.results.length) return 'NO COMPARISON';
+    final h = his.results[i];
+    final mine = r.sizeBM > r.sizeLM ? r.sizeBM : r.sizeLM;
+    final theirs = h.sizeBM > h.sizeLM ? h.sizeBM : h.sizeLM;
+    if (mine < theirs - 0.005) return 'REVIEW';
+    return r.pressureWithinAllowable ? 'WITHIN' : 'OVER';
+  }
+
+  /// Page one: the model's footings.
+  pw.Page page(
+    ReportFonts f,
+    pw.Document doc, {
+    int sheetNumber = 1,
+    int sheetCount = 1,
+  }) {
+    final results = design.results;
+    final t = _totals(design);
     return ReportShell.page(
       sheetNumber: sheetNumber,
       sheetCount: sheetCount,
@@ -78,39 +135,159 @@ class FootingPdfReport {
       date: date,
       isDemo: isDemo,
       documentTitle: 'Foundation sheet',
-      // All table, nothing to draw.
-      showDrawing: false,
-      drawing: (height) => pw.SizedBox(height: height),
-      note:
-          'The project banner at the head of this page names the project the set was rendered for. '
-          'The twelve rows below it are his workbook\'s, not that model\'s: they are the twelve '
-          'footings of his Footings sheet, rows 11 to 34. '
-          'Every number on this page comes from the footing engine, the same call the Footings '
-          'screen makes, and the summary is recomputed from the rows above rather than copied. '
-          'The service action is his method: the factored load over one global ratio, not a '
-          'computed service load, and it is labelled as a ratio wherever it prints. The net '
-          'allowable pressure is an input from the geotechnical report. His own sheet prints '
-          'review OPEN beside these twelve rows and this page prints REVIEW for the same reason: '
-          'the footing model is not verified against a code clause.',
       meta: [
         ('Footings', '${results.length}'),
-        ('Rows', 'his twelve, rows 11 to 34 of his Footings sheet'),
+        ('Load', 'each column ground group, named on its row'),
         (
           'Soil',
           'net allowable ${_f(results.isEmpty ? 0 : results.first.netAllowable, 1)} kN/m²',
         ),
-        ('Service ratio', 'Pu / ${_f(const FootingsConfig().serviceRatio, 3)}'),
-        ('Design', 'the app engine, same call as the screen'),
+        (
+          'Service ratio',
+          'Pu / ${_f(const FootingsConfig().serviceRatio, 3)}, his method',
+        ),
       ],
       flow: [
-        ReportShell.section(f, 'THE FOOTINGS, AS HIS SHEET CARRIES THEM', [
-          for (final r in results)
+        ReportShell.section(f, 'THE FOOTINGS OF THIS MODEL, FROM ITS OWN COLUMNS', [
+          for (var i = 0; i < results.length; i++)
+            ReportShell.row(
+              f,
+              results[i].code,
+              _size(results[i]),
+              'm × mm',
+              '${_against(results[i], i)} · d ${_f(results[i].dActualMm, 0)} · '
+                  'As ${_f(results[i].asB, 0)} / ${_f(results[i].asL, 0)} mm²/m · '
+                  'steel ${_f(results[i].kgTotal, 1)} kg · q ${_f(results[i].maxPressure, 1)} kN/m²',
+              _tag(results[i], i),
+            ),
+        ]),
+        pw.SizedBox(height: 8),
+        ReportShell.section(
+          f,
+          'SUMMARY OF THIS MODEL, RECOMPUTED FROM THE ROWS ABOVE',
+          [
+            ReportShell.row(
+              f,
+              'Footings',
+              '${results.length}',
+              '',
+              '',
+              'COUNTED',
+            ),
+            ReportShell.row(
+              f,
+              'Footing area',
+              _f(t.area, 2),
+              'm²',
+              '',
+              'ARITHMETIC',
+            ),
+            ReportShell.row(
+              f,
+              'Reinforced concrete',
+              _f(t.rc, 3),
+              'm³',
+              '',
+              'ARITHMETIC',
+            ),
+            ReportShell.row(
+              f,
+              'Plain concrete',
+              _f(t.plain, 3),
+              'm³',
+              '',
+              'ARITHMETIC',
+            ),
+            ReportShell.row(
+              f,
+              'Steel',
+              _f(t.steel / 1000, 3),
+              't',
+              '',
+              'ARITHMETIC',
+            ),
+            ReportShell.row(
+              f,
+              'Excavation',
+              _f(t.exc, 2),
+              'm³',
+              '',
+              'ARITHMETIC',
+            ),
+            ReportShell.row(
+              f,
+              'Backfill',
+              _f(t.back, 3),
+              'm³',
+              '',
+              'ARITHMETIC',
+            ),
+            ReportShell.row(
+              f,
+              'Formwork',
+              _f(t.form, 3),
+              'm²',
+              '',
+              'ARITHMETIC',
+            ),
+          ],
+        ),
+      ],
+      showDrawing: false,
+      drawing: (height) => pw.SizedBox(height: height),
+      note:
+          'Every number on this page is the app footing engine on this model, the same call the '
+          'Footings screen makes: each footing takes its column ground group axial and moments, the '
+          'column section and the column bar count, because the dowels continue the column bars. The '
+          'service action is his method, the factored load over one global ratio, labelled as a ratio '
+          'wherever it prints, and the net allowable pressure is an input from the geotechnical '
+          'report. Where a size differs from his, the row says by how many grid steps; where it is '
+          'smaller than his, the row is REVIEW and says both plan areas rather than printing a '
+          'smaller footing. His own twelve are on the next sheet, through the same engine.',
+    );
+  }
+
+  /// Page two: his twelve rows, the parity case.
+  pw.Page hisPage(
+    ReportFonts f,
+    pw.Document doc, {
+    int sheetNumber = 1,
+    int sheetCount = 1,
+  }) {
+    final t = _totals(his);
+    String hisFig(String key, String app) {
+      final v = hisSummary[key];
+      return v == null ? '$app · his sheet not open' : '$app · his ${_f(v, 3)}';
+    }
+
+    return ReportShell.page(
+      sheetNumber: sheetNumber,
+      sheetCount: sheetCount,
+      f: f,
+      member: 'Footings, his twelve',
+      subtitle:
+          'ECP 203-2025 · the parity case · his Footings sheet, rows 11 to 34',
+      projectName: projectName,
+      revision: revision,
+      date: date,
+      isDemo: isDemo,
+      documentTitle: 'Foundation sheet, parity case',
+      meta: [
+        ('Footings', '${his.results.length}'),
+        ('Rows', 'his, rows 11 to 34 of his Footings sheet'),
+        ('Engine', 'the same one the previous sheet used'),
+        (
+          'Service ratio',
+          'Pu / ${_f(const FootingsConfig().serviceRatio, 3)}, his method',
+        ),
+      ],
+      flow: [
+        ReportShell.section(f, 'HIS TWELVE, AS HIS SHEET CARRIES THEM', [
+          for (final r in his.results)
             ReportShell.row(
               f,
               r.code,
-              // The thickness in mm, not in metres: his sheet prints 714 mm and
-              // 0.71 m would be a different number to the man checking it.
-              '${_f(r.sizeBM, 2)} × ${_f(r.sizeLM, 2)} × ${_f(r.thicknessMm, 0)}',
+              _size(r),
               'm × mm',
               'd ${_f(r.dActualMm, 0)} · As ${_f(r.asB, 0)} / ${_f(r.asL, 0)} mm²/m · '
                   'steel ${_f(r.kgTotal, 1)} kg · q ${_f(r.maxPressure, 1)} kN/m²',
@@ -118,11 +295,11 @@ class FootingPdfReport {
             ),
         ]),
         pw.SizedBox(height: 8),
-        ReportShell.section(f, 'SUMMARY, RECOMPUTED FROM THE ROWS ABOVE', [
+        ReportShell.section(f, 'HIS SUMMARY, RECOMPUTED FROM THE ROWS ABOVE', [
           ReportShell.row(
             f,
             'Footings',
-            '${results.length}',
+            '${his.results.length}',
             '',
             '',
             'COUNTED',
@@ -130,69 +307,69 @@ class FootingPdfReport {
           ReportShell.row(
             f,
             'Footing area',
-            _f(area, 2),
+            _f(t.area, 2),
             'm²',
-            his('area', _f(area, 2)),
+            hisFig('area', _f(t.area, 2)),
             'ARITHMETIC',
           ),
           ReportShell.row(
             f,
             'Reinforced concrete',
-            _f(rc, 3),
+            _f(t.rc, 3),
             'm³',
-            his('rc', _f(rc, 3)),
+            hisFig('rc', _f(t.rc, 3)),
             'ARITHMETIC',
           ),
           ReportShell.row(
             f,
             'Plain concrete',
-            _f(plain, 3),
+            _f(t.plain, 3),
             'm³',
-            his('plain', _f(plain, 3)),
+            hisFig('plain', _f(t.plain, 3)),
             'ARITHMETIC',
           ),
           ReportShell.row(
             f,
             'Steel',
-            _f(steel / 1000, 3),
+            _f(t.steel / 1000, 3),
             't',
-            his('steel', _f(steel / 1000, 3)),
+            hisFig('steel', _f(t.steel / 1000, 3)),
             'ARITHMETIC',
           ),
           ReportShell.row(
             f,
             'Excavation',
-            _f(exc, 2),
+            _f(t.exc, 2),
             'm³',
-            his('exc', _f(exc, 2)),
+            hisFig('exc', _f(t.exc, 2)),
             'ARITHMETIC',
           ),
           ReportShell.row(
             f,
             'Backfill',
-            _f(back, 3),
+            _f(t.back, 3),
             'm³',
-            his('back', _f(back, 3)),
+            hisFig('back', _f(t.back, 3)),
             'ARITHMETIC',
           ),
           ReportShell.row(
             f,
             'Formwork',
-            _f(form, 3),
+            _f(t.form, 3),
             'm²',
-            his('form', _f(form, 3)),
+            hisFig('form', _f(t.form, 3)),
             'ARITHMETIC',
           ),
         ]),
         pw.SizedBox(height: 8),
-        ReportShell.section(f, 'WHAT THIS SHEET DOES NOT CLAIM', [
+        ReportShell.section(f, 'WHAT THIS PAIR OF SHEETS DOES NOT CLAIM', [
           ReportShell.row(
             f,
             'Footing model',
             'not verified',
             '',
-            'his own Footings sheet prints "review OPEN" and "footing code/model OPEN" '
-                'beside these same twelve rows',
+            'his own Footings sheet prints "review OPEN" and "footing code/model OPEN" beside these '
+                'same twelve rows',
             'REVIEW',
           ),
           ReportShell.row(
@@ -213,6 +390,14 @@ class FootingPdfReport {
           ),
         ]),
       ],
+      showDrawing: false,
+      drawing: (height) => pw.SizedBox(height: height),
+      note:
+          'This sheet is his case, not the model: his twelve rows, rows 11 to 34 of his Footings '
+          'sheet, through the same engine the previous sheet used, with his own summary figures '
+          'printed beside the app ones so the two can be read against each other. It exists so a '
+          'man can check the engine against a case he already trusts before he trusts it on his '
+          'building.',
     );
   }
 }

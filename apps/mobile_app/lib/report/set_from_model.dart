@@ -163,7 +163,7 @@ SetPdfReport setForModel(
         ),
       ReportMember(
         title: 'Footings',
-        count: 1,
+        count: 2,
         verdicts: const [
           'REVIEW: his own Footings sheet prints review OPEN and footing code/model OPEN; '
               'the model is not verified against a code clause',
@@ -173,7 +173,8 @@ SetPdfReport setForModel(
             projectName: projectName,
             revision: revision,
             date: date,
-            design: hisFootings(),
+            design: footingsForModel(model),
+            his: hisFootings(),
             isDemo: isDemo,
             hisSummary: const {
               'area': 79.56,
@@ -185,6 +186,23 @@ SetPdfReport setForModel(
               'form': 87.394,
             },
           ).page(f, doc, sheetNumber: first, sheetCount: total),
+          FootingPdfReport(
+            projectName: projectName,
+            revision: revision,
+            date: date,
+            design: footingsForModel(model),
+            his: hisFootings(),
+            isDemo: isDemo,
+            hisSummary: const {
+              'area': 79.56,
+              'rc': 56.806,
+              'plain': 9.228,
+              'steel': 1.749,
+              'exc': 180.9,
+              'back': 112.873,
+              'form': 87.394,
+            },
+          ).hisPage(f, doc, sheetNumber: first + 1, sheetCount: total),
         ],
       ),
       ReportMember(

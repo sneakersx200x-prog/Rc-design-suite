@@ -837,7 +837,7 @@ FootingsDesign footingsForModel(
     final ground = rows.first;
     inputs.add(
       FootingInput(
-        code: 'F${loc.id}',
+        code: 'C${loc.id}-G1',
         type: FootingType.of(loc.type.code),
         puKN: ground.puKN,
         columnBMm: ground.bMm,
