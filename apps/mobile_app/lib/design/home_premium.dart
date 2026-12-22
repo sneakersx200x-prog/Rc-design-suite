@@ -391,16 +391,36 @@ class _Header extends StatelessWidget {
               ),
             ),
             const Spacer(),
-            Text(
-              'ECP 203 / 2025',
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
-                fontSize: 9.5,
-                letterSpacing: 1.2,
-                fontWeight: FontWeight.w600,
-                color: Sheet.p.muted,
-              ),
+            // The build, on the header itself: he can read it without hunting
+            // through a menu, and a defect report names the build it came from.
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  'ECP 203 / 2025',
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: ['NotoSansArabic'],
+                    fontSize: 9.5,
+                    letterSpacing: 1.2,
+                    fontWeight: FontWeight.w600,
+                    color: Sheet.p.muted,
+                  ),
+                ),
+                const SizedBox(height: 1),
+                Text(
+                  Ownership.version,
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: ['NotoSansArabic'],
+                    fontSize: 9,
+                    letterSpacing: 0.6,
+                    fontWeight: FontWeight.w500,
+                    color: Sheet.p.muted,
+                  ),
+                ),
+              ],
             ),
             const SizedBox(width: 12),
             IconButton(
