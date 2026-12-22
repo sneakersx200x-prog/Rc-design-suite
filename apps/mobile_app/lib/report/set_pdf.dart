@@ -26,7 +26,13 @@ class ReportMember {
   final List<String> verdicts;
 
   /// The pages, numbered by the set so the footer says "Sheet 3 of 9".
-  final List<pw.Page> Function(ReportFonts f, pw.Document doc, int firstSheet, int sheetCount) page;
+  final List<pw.Page> Function(
+    ReportFonts f,
+    pw.Document doc,
+    int firstSheet,
+    int sheetCount,
+  )
+  page;
 }
 
 /// A whole floor as one document: a cover, then every sheet, numbered.
@@ -60,7 +66,16 @@ class SetPdfReport {
       creator: 'ASTRUCT',
     );
     final total = 1 + members.fold<int>(0, (s, m) => s + m.count);
-    doc.addPage(_cover(f, total));
+    // Where each member starts, so the cover is an index and not a list of
+    // names: a man looking for the wall sheet should not have to page through
+    // thirty-nine sheets to find it.
+    final firstPage = <int>[];
+    var p = 2;
+    for (final m in members) {
+      firstPage.add(p);
+      p += m.count;
+    }
+    doc.addPage(_cover(f, total, firstPage));
     var next = 2;
     for (final m in members) {
       for (final page in m.page(f, doc, next, total)) {
@@ -71,79 +86,114 @@ class SetPdfReport {
     return doc.save();
   }
 
-  pw.Page _cover(ReportFonts f, int total) => pw.Page(
-        pageFormat: PdfPageFormat.a4,
-        margin: const pw.EdgeInsets.fromLTRB(
-            ReportShell.sideMargin, ReportShell.topMargin, ReportShell.sideMargin, ReportShell.bottomMargin),
-        build: (ctx) => pw.Stack(
-          children: [
-            pw.Positioned.fill(
-              child: pw.Column(
-                crossAxisAlignment: pw.CrossAxisAlignment.start,
-                children: [
-                  ReportShell.titleBlock(
-                    f,
-                    member: title,
-                    subtitle: 'ECP 203-2025 · one floor, every member designed',
-                    projectName: projectName,
-                    revision: revision,
-                    date: date,
-                    isDemo: isDemo,
-                    sheetNumber: 1,
-                    sheetCount: total,
-                  ),
-                  pw.SizedBox(height: 18),
-                  ReportShell.heading(f, 'WHAT IS IN THIS SET'),
-                  pw.SizedBox(height: 6),
-                  ...members.map((m) => pw.Padding(
-                        padding: const pw.EdgeInsets.symmetric(vertical: 2.4),
-                        child: pw.Row(children: [
-                          pw.SizedBox(
-                              width: 300,
-                              child: pw.Text(m.title, style: f.t(9))),
-                          pw.Text('${m.count} ${m.count == 1 ? 'sheet' : 'sheets'}',
-                              style: f.t(8, color: ReportShell.muted)),
-                          if (m.verdicts.isNotEmpty) ...[
-                            pw.SizedBox(width: 10),
-                            pw.Text(
-                                '${FamilyVerdict.of(m.verdicts).word}  ${FamilyVerdict.of(m.verdicts).counts}',
-                                style: f.t(7.4, color: ReportShell.muted)),
-                          ],
-                        ]),
-                      )),
-                  pw.SizedBox(height: 10),
-                  pw.Text('$total sheets including this cover.', style: f.t(8)),
-                  pw.SizedBox(height: 18),
-                  ReportShell.heading(f, 'HOW TO READ A SHEET'),
-                  pw.SizedBox(height: 6),
-                  pw.Text(
-                      'Every quantity on every sheet carries a tag. HIS SHEET means the workbook\'s own '
-                      'cell or line, reproduced. CODE-VERIFIED means the check was made against the clause '
-                      'named beside it. ARITHMETIC ONLY means the arithmetic was checked and the clause '
-                      'behind it was not. REVIEW means a value could not be established and nothing was '
-                      'assumed to fill it.',
-                      style: f.t(7.8)),
-                  pw.SizedBox(height: 8),
-                  pw.Text(
-                      'Each sheet also checks itself: a cover, a bar diameter or a section that appears in '
-                      'two places has to agree in both, and the arithmetic printed beside a number has to '
-                      'reproduce that number.',
-                      style: f.t(7.8)),
-                  pw.SizedBox(height: 18),
-                  ReportShell.heading(f, 'WHAT THIS SET IS NOT'),
-                  pw.SizedBox(height: 6),
-                  pw.Text(
-                      'It is not a checked drawing set: there is no bar schedule, no foundation sheet and no '
-                      'frame analysis in it. It is the design of each member as the app computes it, written '
-                      'so a man can read it and check it by hand.',
-                      style: f.t(7.8)),
-                  pw.Spacer(),
-                  pw.SizedBox(height: ReportShell.footerReserve),
-                ],
+  pw.Page _cover(ReportFonts f, int total, List<int> firstPage) => pw.Page(
+    pageFormat: PdfPageFormat.a4,
+    margin: const pw.EdgeInsets.fromLTRB(
+      ReportShell.sideMargin,
+      ReportShell.topMargin,
+      ReportShell.sideMargin,
+      ReportShell.bottomMargin,
+    ),
+    build: (ctx) => pw.Stack(
+      children: [
+        pw.Positioned.fill(
+          child: pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              ReportShell.titleBlock(
+                f,
+                member: title,
+                subtitle: 'ECP 203-2025 · one floor, every member designed',
+                projectName: projectName,
+                revision: revision,
+                date: date,
+                isDemo: isDemo,
+                sheetNumber: 1,
+                sheetCount: total,
               ),
-            ),
-            pw.Positioned(left: 0, right: 0, bottom: 0, child: ReportShell.footer(f)),
-          ],
+              pw.SizedBox(height: 18),
+              ReportShell.heading(f, 'WHAT IS IN THIS SET'),
+              pw.SizedBox(height: 6),
+              for (var i = 0; i < members.length; i++)
+                pw.Padding(
+                  padding: const pw.EdgeInsets.symmetric(vertical: 2.4),
+                  child: pw.Row(
+                    children: [
+                      pw.SizedBox(
+                        width: 240,
+                        child: pw.Text(members[i].title, style: f.t(9)),
+                      ),
+                      pw.SizedBox(
+                        width: 46,
+                        child: pw.Text(
+                          members[i].count == 1
+                              ? 'p ${firstPage[i]}'
+                              : 'p ${firstPage[i]} to ${firstPage[i] + members[i].count - 1}',
+                          style: f.t(8, color: ReportShell.muted),
+                        ),
+                      ),
+                      pw.SizedBox(
+                        width: 58,
+                        child: pw.Text(
+                          '${members[i].count} ${members[i].count == 1 ? 'sheet' : 'sheets'}',
+                          style: f.t(8, color: ReportShell.muted),
+                        ),
+                      ),
+                      if (members[i].verdicts.isNotEmpty)
+                        // The counts run long, and a count clipped at the
+                        // margin is a count nobody can read: it wraps.
+                        pw.Expanded(
+                          child: pw.Text(
+                            '${FamilyVerdict.of(members[i].verdicts).word}  ${FamilyVerdict.of(members[i].verdicts).counts}',
+                            style: f.t(7.2, color: ReportShell.muted),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              pw.SizedBox(height: 10),
+              pw.Text('$total sheets including this cover.', style: f.t(8)),
+              pw.SizedBox(height: 18),
+              ReportShell.heading(f, 'HOW TO READ A SHEET'),
+              pw.SizedBox(height: 6),
+              pw.Text(
+                'Every quantity on every sheet carries a tag. HIS SHEET means the workbook\'s own '
+                'cell or line, reproduced. CODE-VERIFIED means the check was made against the clause '
+                'named beside it. ARITHMETIC ONLY means the arithmetic was checked and the clause '
+                'behind it was not. REVIEW means a value could not be established and nothing was '
+                'assumed to fill it.',
+                style: f.t(7.8),
+              ),
+              pw.SizedBox(height: 8),
+              pw.Text(
+                'Each sheet also checks itself: a cover, a bar diameter or a section that appears in '
+                'two places has to agree in both, and the arithmetic printed beside a number has to '
+                'reproduce that number.',
+                style: f.t(7.8),
+              ),
+              pw.SizedBox(height: 18),
+              ReportShell.heading(f, 'WHAT THIS SET IS NOT'),
+              pw.SizedBox(height: 6),
+              pw.Text(
+                'It is not a checked drawing set. What is in it is listed above and nothing else: the '
+                'members this set carries, the bar schedule built from their own designs, and the '
+                'punching check when the project holds one. It has no foundation sheet and no frame '
+                'analysis, and the bar schedule carries no lap lengths. Every number is the app\'s own '
+                'computation, written so a man can read it and check it by hand.',
+                style: f.t(7.8),
+              ),
+              pw.Spacer(),
+              pw.SizedBox(height: ReportShell.footerReserve),
+            ],
+          ),
         ),
-      );
+        pw.Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: ReportShell.footer(f),
+        ),
+      ],
+    ),
+  );
 }
