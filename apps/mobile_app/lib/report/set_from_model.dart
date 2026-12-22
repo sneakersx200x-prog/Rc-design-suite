@@ -6,6 +6,7 @@ import '../slab_engine.dart';
 import '../slab_two_way.dart';
 import 'beam_pdf.dart';
 import 'boq_pdf.dart';
+import 'sections_pdf.dart';
 import 'his_comparison_pdf.dart';
 import '../his_project.dart';
 import 'inputs_pdf.dart';
@@ -437,6 +438,32 @@ SetPdfReport setForModel(
           return [
             report.page(f, doc, sheetNumber: first, sheetCount: total),
             report.pageTwo(f, doc, sheetNumber: first + 1, sheetCount: total),
+          ];
+        },
+      ),
+      ReportMember(
+        title: 'Sections and bars',
+        count: 2,
+        verdicts: const [
+          'ARITHMETIC: every column group and beam line with its own bars',
+          'ARITHMETIC: every footing, and the families that choose no bar',
+        ],
+        page: (f, doc, first, total) {
+          final sections = SectionsPdfReport(
+            projectName: projectName,
+            revision: revision,
+            date: date,
+            isDemo: isDemo,
+            columns: columns.design,
+            schedule:
+                withSlabs ?? schedule ?? const BarSchedule(rows: [], note: ''),
+            footings: footingsForModel(model),
+            walls: walls,
+            slabMarkCount: (withSlabs ?? schedule)?.slabMarks.length ?? 0,
+          );
+          return [
+            sections.pageOne(f, doc, sheetNumber: first, sheetCount: total),
+            sections.pageTwo(f, doc, sheetNumber: first + 1, sheetCount: total),
           ];
         },
       ),
