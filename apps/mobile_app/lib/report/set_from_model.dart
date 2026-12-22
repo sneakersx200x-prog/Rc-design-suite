@@ -5,6 +5,8 @@ import '../slab_engine.dart';
 import '../slab_two_way.dart';
 import 'beam_pdf.dart';
 import '../footing_engine.dart';
+import 'combined_footing_pdf.dart';
+import '../combined_footing_engine.dart';
 import 'footing_pdf.dart';
 import 'column_pdf.dart';
 import '../family_verdict.dart';
@@ -206,6 +208,31 @@ SetPdfReport setForModel(
               'form': 87.394,
             },
           ).hisPage(f, doc, sheetNumber: first + 1, sheetCount: total),
+        ],
+      ),
+      ReportMember(
+        title: 'Combined footing',
+        count: 2,
+        verdicts: const [
+          'REVIEW: his own sheet prints REVIEW, and the transverse arm and the top steel are the '
+              'app\'s reading of the code rather than his cells',
+          'REVIEW: the top steel is the app own design and the transverse arm is the app reading',
+        ],
+        page: (f, doc, first, total) => [
+          CombinedFootingPdfReport(
+            projectName: projectName,
+            revision: revision,
+            date: date,
+            design: CombinedFootingDesign(const CombinedFootingInput()),
+            isDemo: isDemo,
+          ).page(f, doc, sheetNumber: first, sheetCount: total),
+          CombinedFootingPdfReport(
+            projectName: projectName,
+            revision: revision,
+            date: date,
+            design: CombinedFootingDesign(const CombinedFootingInput()),
+            isDemo: isDemo,
+          ).flexurePage(f, doc, sheetNumber: first + 1, sheetCount: total),
         ],
       ),
       ReportMember(
