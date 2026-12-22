@@ -11,6 +11,8 @@ import 'app_state.dart';
 import 'l10n.dart';
 import 'report/report_action.dart';
 import 'report/set_from_model.dart';
+import 'wall_engine.dart';
+import 'walls_screen.dart';
 
 /// The building, in the app, in his hands.
 ///
@@ -69,6 +71,9 @@ class _SetReportButtonState extends State<_SetReportButton> {
           revision: 'A',
           date: DateTime.now(),
           isDemo: project == null,
+          // The project's own walls, designed by the same engine the walls
+          // screen uses, so the sheet in the set prints what the screen shows.
+          walls: designWalls(projectWalls() ?? const [], demoWallConfig),
         ).build(),
       );
       messenger?.showSnackBar(SnackBar(content: Text(trf('Saved: {0}', [path]))));

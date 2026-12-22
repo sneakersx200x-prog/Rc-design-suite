@@ -40,6 +40,39 @@ const WallConfig demoWallConfig = WallConfig(
   cover: 25,
 );
 
+
+
+/// The project's walls, read from its own store: walls/list, one object per wall
+/// with the sheet's own keys. Anything unreadable is treated as no walls rather
+/// than as an empty wall, so a broken file cannot look like a design.
+List<WallInput>? projectWalls() {
+  final raw = AppState.instance.text('walls', 'list', '');
+  if (raw.trim().isEmpty || raw == '') return null;
+  try {
+    final list = jsonDecode(raw);
+    if (list is! List || list.isEmpty) return null;
+    return [
+      for (final e in list)
+        if (e is Map)
+          WallInput(
+            id: '${e['id'] ?? ''}',
+            t: (e['t'] as num?)?.toDouble(),
+            length: (e['L'] as num?)?.toDouble(),
+            height: (e['H'] as num?)?.toDouble(),
+            lf: (e['Lf'] as num?)?.toDouble(),
+            bracing: (e['bracing'] as num?)?.toInt(),
+            rhoPct: (e['rho'] as num?)?.toDouble(),
+            puKn: (e['Pu'] as num?)?.toDouble(),
+            m2Knm: (e['M2'] as num?)?.toDouble(),
+            m1Knm: (e['M1'] as num?)?.toDouble(),
+            k: (e['k'] as num?)?.toDouble(),
+          ),
+    ];
+  } catch (_) {
+    return null;
+  }
+}
+
 /// Four walls that show the four states a row can be in: a short wall that
 /// clears both routes, a slender one that still clears, one that is over its
 /// capacity, and one with an input missing.
@@ -61,45 +94,13 @@ const List<WallInput> demoWalls = [
 class _WallsScreenState extends State<WallsScreen> {
   late final WallConfig _config = widget.config ?? demoWallConfig;
 
-  /// The walls of the open project, read from the project's own store, or the
-  /// demo set when the project has none yet. The screen says which it is: a
-  /// demo row that looks like a designed wall is the kind of thing a man signs
-  /// by mistake.
-  late final List<WallInput> _walls = widget.walls ?? _fromProject() ?? demoWalls;
-  late final bool _isDemo = widget.walls == null && _fromProject() == null;
+  /// The walls of the open project, or the demo set when the project has none
+  /// yet. The screen says which it is: four designed-looking rows that are not
+  /// his building are the kind of thing a man signs by mistake.
+  late final List<WallInput> _walls = widget.walls ?? projectWalls() ?? demoWalls;
+  late final bool _isDemo = widget.walls == null && projectWalls() == null;
   late final List<WallDesign> _rows = designWalls(_walls, _config);
   int _tab = 0;
-
-  /// The project stores its walls as a JSON list under walls/list, one object per
-  /// wall with the sheet's own keys. Anything unreadable is treated as no walls
-  /// rather than as an empty wall, so a broken file cannot look like a design.
-  List<WallInput>? _fromProject() {
-    final raw = AppState.instance.text('walls', 'list', '');
-    if (raw.trim().isEmpty || raw == '') return null;
-    try {
-      final list = jsonDecode(raw);
-      if (list is! List || list.isEmpty) return null;
-      return [
-        for (final e in list)
-          if (e is Map)
-            WallInput(
-              id: '${e['id'] ?? ''}',
-              t: (e['t'] as num?)?.toDouble(),
-              length: (e['L'] as num?)?.toDouble(),
-              height: (e['H'] as num?)?.toDouble(),
-              lf: (e['Lf'] as num?)?.toDouble(),
-              bracing: (e['bracing'] as num?)?.toInt(),
-              rhoPct: (e['rho'] as num?)?.toDouble(),
-              puKn: (e['Pu'] as num?)?.toDouble(),
-              m2Knm: (e['M2'] as num?)?.toDouble(),
-              m1Knm: (e['M1'] as num?)?.toDouble(),
-              k: (e['k'] as num?)?.toDouble(),
-            ),
-      ];
-    } catch (_) {
-      return null;
-    }
-  }
   int _selected = 0;
 
   @override
@@ -128,7 +129,7 @@ class _WallsScreenState extends State<WallsScreen> {
     final family = FamilyVerdict.of(_rows.map(_statusOf));
     return SheetScaffold(
       title: tr('Walls'),
-      subtitle: 'WALLS / SHEAR',
+      subtitle: 'WALLS / ECP 203-2025',
       stateWord: family.word,
       stateColor: family.color,
       tabs: const ['WALLS', 'DETAIL'],
@@ -169,6 +170,16 @@ class _WallsScreenState extends State<WallsScreen> {
       const SizedBox(height: 14),
       Text(
         tr('The list opens on the wall that needs attention first. A wall can clear its capacity by Eq 6-56 and still fail the moment route, and the row shows both rather than one summary.'),
+        style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 9.5,
+            height: 1.4,
+            color: Sheet.p.muted),
+      ),
+      const SizedBox(height: 6),
+      Text(
+        tr('In-plane shear is not computed. Section 6-5 has one shear clause, 6-5-3-6 (p 6-64), and it is for walls treated as plain concrete, waived when the horizontal shear is under 0.25 of the axial or the working shear stress is under 0.40 N/mm2. Nothing on this screen is a shear pass for a reinforced wall.'),
         style: TextStyle(
             fontFamily: 'Manrope',
             fontFamilyFallback: const ['NotoSansArabic'],

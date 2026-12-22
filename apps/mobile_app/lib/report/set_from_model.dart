@@ -8,6 +8,8 @@ import 'column_pdf.dart';
 import '../family_verdict.dart';
 import 'set_pdf.dart';
 import 'slab_pdf.dart';
+import 'wall_pdf.dart';
+import '../wall_engine.dart';
 
 /// The floor set for the project in the app: one document carrying a sheet for
 /// every panel, every column group and every beam line the model holds.
@@ -20,6 +22,7 @@ SetPdfReport setForModel(
   required String revision,
   required DateTime date,
   required bool isDemo,
+  List<WallDesign> walls = const [],
 }) {
   final panels = <({String id, TwoWayDesign design})>[];
   for (final p in model.panels) {
@@ -82,6 +85,22 @@ SetPdfReport setForModel(
             ).page(f, doc, sheetNumber: first + i, sheetCount: total),
         ],
       ),
+      if (walls.isNotEmpty)
+        ReportMember(
+          title: 'Walls',
+          count: walls.length,
+          verdicts: [for (final w in walls) wallSheetStatus(w)],
+          page: (f, doc, first, total) => [
+            for (var i = 0; i < walls.length; i++)
+              WallPdfReport(
+                projectName: projectName,
+                revision: revision,
+                date: date,
+                wall: walls[i],
+                isDemo: isDemo,
+              ).page(f, doc, sheetNumber: first + i, sheetCount: total),
+          ],
+        ),
       ReportMember(
         title: 'Beam lines',
         count: beams.length,

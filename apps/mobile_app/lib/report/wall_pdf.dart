@@ -1,0 +1,207 @@
+// The wall sheet: one page per wall, carrying both routes his workbook keeps
+// apart, and saying which numbers are arithmetic and which are checked against
+// the clause.
+//
+// The tag on every row is ARITHMETIC ONLY, and that is not modesty. His walls
+// table has no filled rows in build334, so there is nothing of his to match
+// against: the formulas are ported from his cells and the arithmetic is tested,
+// but no wall of his has ever been checked through them.
+
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
+
+import '../wall_engine.dart';
+import 'report_fonts.dart';
+import 'report_shell.dart';
+
+class WallPdfReport {
+  const WallPdfReport({
+    required this.projectName,
+    required this.revision,
+    required this.date,
+    required this.wall,
+    required this.isDemo,
+  });
+
+  final String projectName;
+  final String revision;
+  final DateTime date;
+  final WallDesign wall;
+  final bool isDemo;
+
+  pw.Page page(ReportFonts f, pw.Document doc,
+      {int sheetNumber = 1, int sheetCount = 1}) {
+    final w = wall;
+    final i = w.input;
+    return ReportShell.page(
+      sheetNumber: sheetNumber,
+      sheetCount: sheetCount,
+      f: f,
+      member: 'Wall ${i.id}',
+      subtitle: 'ECP 203-2025 · shear wall · Eq 6-56 and 6-4-2 to 6-4-6',
+      projectName: projectName,
+      revision: revision,
+      date: date,
+      isDemo: isDemo,
+      documentTitle: 'Wall ${i.id}',
+      meta: [
+        ('t', i.t == null ? '-' : '${i.t!.toStringAsFixed(0)} mm'),
+        ('L', i.length == null ? '-' : '${i.length!.toStringAsFixed(0)} mm'),
+        ('H', i.height == null ? '-' : '${i.height!.toStringAsFixed(0)} mm'),
+        ('Lf', i.lf == null ? '-' : '${i.lf!.toStringAsFixed(0)} mm'),
+        ('Bracing', i.bracing == null ? '-' : '${i.bracing}'),
+        ('k (6-56)', i.k == null ? '-' : i.k!.toStringAsFixed(2)),
+      ],
+      flow: [
+        ReportShell.section(f, 'SLENDERNESS AND THE STATE WORD', [
+          ReportShell.row(f, 'r = H / Lf', _f(w.r, 3), '', 'H over the laterally supported length', 'ARITHMETIC ONLY'),
+          ReportShell.row(f, 'k, Eq 6-54/55', _f(w.k2, 3), '', 'from r and the bracing class', 'ARITHMETIC ONLY'),
+          ReportShell.row(f, 'He = k × H', _f(w.he, 1), 'mm', '', 'ARITHMETIC ONLY'),
+          ReportShell.row(f, 'λ = He / t', _f(w.lambda, 2), '', 'limit ${_f(w.lambdaLimit, 0)}: 40, or 45 when ρ ≥ 1 %; 30 for bracing 2', 'ARITHMETIC ONLY'),
+          // English only on the sheet, the same rule the column sheet follows:
+          // the pdf writer does not shape or reorder Arabic, so an Arabic word
+          // set here prints reversed. The app's screens carry both languages.
+          ReportShell.row(f, 'State', _kindEn(w.kind), '',
+              'short below ${_f(w.shortLimit, 0)}, slender above it', 'ARITHMETIC ONLY'),
+          ReportShell.row(f, 'Slenderness check', w.slendernessCheck, '', '', 'ARITHMETIC ONLY'),
+        ]),
+        pw.SizedBox(height: 8),
+        ReportShell.section(f, 'CAPACITY, EQ 6-56', [
+          ReportShell.row(f, 'Areq', _f(w.areq, 1), 'mm²', 'Pu over 0.8 × 0.35 f_cu (1 − (kH/32t)²)', 'ARITHMETIC ONLY'),
+          ReportShell.row(f, 'As,min / As,max', '${_f(w.asMin, 1)} / ${_f(w.asMax, 1)}', 'mm²', '0.50 % of Areq, 4 % of Ac', 'ARITHMETIC ONLY'),
+          ReportShell.row(f, 'Capacity', _f(w.capacityKn, 1), 'kN', 'the same bracket, on Ac', 'ARITHMETIC ONLY'),
+          ReportShell.row(f, 'Pu', _f(i.puKn, 1), 'kN', '', 'ARITHMETIC ONLY'),
+          ReportShell.row(f, 'Utilisation', _f(w.utilisation, 3), '', 'Pu over the capacity printed above', 'ARITHMETIC ONLY'),
+          ReportShell.row(f, 'Check', w.capacityCheck, '', '', 'ARITHMETIC ONLY'),
+        ]),
+        pw.SizedBox(height: 8),
+        ReportShell.section(f, 'MOMENT ROUTE, 6-4-2 TO 6-4-6', [
+          ReportShell.row(f, 'δ / Madd', '${_f(w.delta, 1)} / ${_f(w.madd, 1)}', 'mm / kN·m', 'λ² t / 2000, then Pu δ / 1000; zero for a short wall', 'ARITHMETIC ONLY'),
+          ReportShell.row(f, 'Md', _f(w.md, 1), 'kN·m', 'the largest of M2, Mi + Madd, M1 + Madd/2 and Pu emin', 'ARITHMETIC ONLY'),
+          ReportShell.row(f, "d' / z", '${_f(w.dPrime, 1)} / ${_f(w.z, 1)}', 'mm', 'cover + d_cs + d_c/2, then L − 2 d-prime', 'ARITHMETIC ONLY'),
+          ReportShell.row(f, 'As,prov / per face', '${_f(w.asProvided, 0)} / ${_f(w.asPerFace, 0)}', 'mm²', 'ρ % of Ac, split between the two faces', 'ARITHMETIC ONLY'),
+          ReportShell.row(f, 'Mcap', _f(w.mCap, 1), 'kN·m', 'Pb ${_f(w.pb, 1)} kN, Mcb ${_f(w.mcb, 1)} kN·m, P0 ${_f(w.p0, 1)} kN', 'ARITHMETIC ONLY'),
+          ReportShell.row(f, 'Check', w.momentCheck.isEmpty ? 'clears' : w.momentCheck, '', '', 'ARITHMETIC ONLY'),
+        ]),
+        pw.SizedBox(height: 6),
+        _verdict(f),
+      ],
+      drawing: (height) => pw.CustomPaint(
+        size: PdfPoint(ReportShell.pageWidth - 2 * ReportShell.sideMargin, height),
+        painter: (canvas, size) => _elevation(canvas, size, w, doc),
+      ),
+      note: 'The wall in elevation, to its own proportions, with the vertical bars as placed and the '
+          'beam it carries across the top. Not computed here, as his own sheet says: the biaxial moment '
+          '(6-42, 6-43) because a wall bends in its own plane, the β factor, and the distribution of '
+          'the steel along the length. In-plane shear is not computed either: section 6-5 has one shear '
+          'clause, 6-5-3-6 (p 6-64), and it is for walls treated as plain concrete, waived when the '
+          'horizontal shear is under 0.25 of the axial or the working shear stress is under 0.40 N/mm². '
+          'Nothing on this sheet is a shear pass for a reinforced wall.',
+    );
+  }
+
+  pw.Widget _verdict(ReportFonts f) {
+    final w = wall;
+    final failed = w.capacityCheck.startsWith('FAIL') || w.momentCheck.startsWith('FAIL');
+    final review = !failed &&
+        (w.capacityCheck.startsWith('REVIEW') || w.momentCheck.startsWith('REVIEW'));
+    final word = failed ? 'FAIL' : (review ? 'REVIEW' : 'PASS');
+    final colour = failed
+        ? PdfColor.fromInt(0xFF9B1C1C)
+        : (review ? PdfColor.fromInt(0xFF8A5A00) : PdfColor.fromInt(0xFF1B5E20));
+    final text = failed
+        ? 'One of the two routes is over its capacity, and both numbers are printed above.'
+        : review
+            ? 'A value could not be established, so nothing was assumed to fill it.'
+            : 'Both routes clear on the numbers printed above. The clause behind them has not been '
+                'checked against a worked example of his, because his walls table holds no rows.';
+    return pw.Container(
+      padding: const pw.EdgeInsets.all(6),
+      decoration: pw.BoxDecoration(
+          border: pw.Border.all(color: colour, width: 0.8),
+          borderRadius: pw.BorderRadius.circular(2)),
+      child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+        pw.Text(word, style: f.t(9, weight: pw.FontWeight.bold, color: colour)),
+        pw.SizedBox(height: 2),
+        pw.Text(text, style: f.t(7.6)),
+      ]),
+    );
+  }
+
+  /// The wall in elevation, drawn to its own proportions: the two faces, the
+  /// vertical bars inside, the beam across the top, and the dimensions.
+  void _elevation(PdfGraphics canvas, PdfPoint size, WallDesign w, pw.Document doc) {
+    final l = w.input.length ?? 3000;
+    final h = w.input.height ?? 3000;
+    const pad = 30.0;
+    final scale = ((size.y - 2 * pad) / h).clamp(0.0, (size.x - 2 * pad) / l);
+    final wPix = l * scale, hPix = h * scale;
+    final ox = (size.x - wPix) / 2, oy = (size.y - hPix) / 2;
+
+    final ink = ReportShell.ink;
+    final muted = ReportShell.muted;
+
+    // The beam the wall carries, above the outline.
+    canvas
+      ..setColor(ReportShell.band)
+      ..drawRect(ox - 8, oy - 10, wPix + 16, 9)
+      ..fillPath()
+      ..setColor(ink)
+      ..setLineWidth(0.6)
+      ..drawRect(ox - 8, oy - 10, wPix + 16, 9)
+      ..strokePath();
+
+    // The wall's own outline, and its vertical bars inside.
+    canvas
+      ..setColor(ink)
+      ..setLineWidth(1.1)
+      ..drawRect(ox, oy, wPix, hPix)
+      ..strokePath()
+      ..setColor(muted)
+      ..setLineWidth(0.5);
+    const bars = 6;
+    for (var i = 1; i < bars; i++) {
+      final x = ox + wPix * i / bars;
+      canvas
+        ..moveTo(x, oy + 2)
+        ..lineTo(x, oy + hPix - 2);
+    }
+    canvas.strokePath();
+
+    // Dimensions, outside the outline, in the same hand as the column sheet.
+    final font = PdfTtfFont(doc.document, ReportFonts.current!.latinBytes);
+    canvas
+      ..setColor(muted)
+      ..setLineWidth(0.5)
+      ..moveTo(ox, oy + hPix + 12)
+      ..lineTo(ox + wPix, oy + hPix + 12)
+      ..moveTo(ox, oy + hPix + 9)
+      ..lineTo(ox, oy + hPix + 15)
+      ..moveTo(ox + wPix, oy + hPix + 9)
+      ..lineTo(ox + wPix, oy + hPix + 15)
+      ..strokePath()
+      ..setColor(ink)
+      ..drawString(font, 7, '${l.toStringAsFixed(0)} mm', ox + wPix / 2 - 14, oy + hPix + 18)
+      ..drawString(font, 7, '${h.toStringAsFixed(0)} mm', ox + wPix + 8, oy + hPix / 2)
+      ..drawString(font, 7, 't ${(w.input.t ?? 0).toStringAsFixed(0)} mm', ox + wPix + 8, oy + hPix / 2 - 10);
+  }
+
+  static String _f(double? v, int digits) => v == null ? '-' : v.toStringAsFixed(digits);
+
+  /// The state word in English, for the sheet. The app's own screens print his
+  /// Arabic; the pdf writer does not shape it, so it is not set here.
+  static String _kindEn(String? kind) => switch (kind) {
+        'حائط قصير' => 'short wall',
+        'حائط نحيف' => 'slender wall',
+        _ => '-',
+      };
+}
+
+/// The one-line state of a wall for the set's member list.
+String wallSheetStatus(WallDesign w) {
+  if (w.capacityCheck.startsWith('FAIL')) return w.capacityCheck;
+  if (w.momentCheck.startsWith('FAIL')) return w.momentCheck;
+  if (w.capacityCheck.startsWith('REVIEW')) return w.capacityCheck;
+  if (w.momentCheck.startsWith('REVIEW')) return w.momentCheck;
+  return 'PASS on both routes; wall code/model not otherwise verified';
+}
