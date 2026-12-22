@@ -1,4 +1,3 @@
-
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
@@ -33,20 +32,20 @@ class ColumnPdfReport {
 
   /// The strings that state a cover, a bar or the section, in one place.
   Map<String, String> printed() => {
-        'strip.section':
-            '${group.bMm.toStringAsFixed(0)} × ${group.hMm.toStringAsFixed(0)} mm',
-        'strip.cover': '${config.coverMm.toStringAsFixed(0)} mm',
-        'strip.bars': group.barLayout,
-        'drawing.section':
-            '${group.bMm.toStringAsFixed(0)} × ${group.hMm.toStringAsFixed(0)} mm',
-      };
+    'strip.section':
+        '${group.bMm.toStringAsFixed(0)} × ${group.hMm.toStringAsFixed(0)} mm',
+    'strip.cover': '${config.coverMm.toStringAsFixed(0)} mm',
+    'strip.bars': group.barLayout,
+    'drawing.section':
+        '${group.bMm.toStringAsFixed(0)} × ${group.hMm.toStringAsFixed(0)} mm',
+  };
 
   /// Every ratio this sheet prints, named, so a sweep can count them.
   List<String> get ratioCells => const [
-        'axial utilisation  Pd / P cap',
-        'steel ratio  As / (b h)',
-        'bending utilisation  the higher of Meq x / M cap x and Meq y / M cap y',
-      ];
+    'axial utilisation  Pd / P cap',
+    'steel ratio  As / (b h)',
+    'bending utilisation  the higher of Meq x / M cap x and Meq y / M cap y',
+  ];
 
   /// Everything on this page that could contradict something else on it.
   List<String> disagreements() {
@@ -54,26 +53,34 @@ class ColumnPdfReport {
     final p = printed();
     final out = <String>[];
     if (p['strip.section'] != p['drawing.section']) {
-      out.add('section: the strip says ${p['strip.section']}, the drawing ${p['drawing.section']}');
+      out.add(
+        'section: the strip says ${p['strip.section']}, the drawing ${p['drawing.section']}',
+      );
     }
     final axial = g.pdKN / (g.pCapKN == 0 ? 0.001 : g.pCapKN);
     if ((axial - g.axialUtil).abs() > 0.002) {
-      out.add('axial utilisation: Pd ${g.pdKN.toStringAsFixed(1)} over P cap '
-          '${g.pCapKN.toStringAsFixed(1)} gives ${axial.toStringAsFixed(3)}, '
-          'the design says ${g.axialUtil.toStringAsFixed(3)}');
+      out.add(
+        'axial utilisation: Pd ${g.pdKN.toStringAsFixed(1)} over P cap '
+        '${g.pCapKN.toStringAsFixed(1)} gives ${axial.toStringAsFixed(3)}, '
+        'the design says ${g.axialUtil.toStringAsFixed(3)}',
+      );
     }
 
     final pct = g.asProvidedMm2 / (g.bMm * g.hMm) * 100;
     if ((pct - g.steelPct).abs() > 0.02) {
-      out.add('steel ratio: As over b h gives ${pct.toStringAsFixed(2)} %, '
-          'the design says ${g.steelPct.toStringAsFixed(2)} %');
+      out.add(
+        'steel ratio: As over b h gives ${pct.toStringAsFixed(2)} %, '
+        'the design says ${g.steelPct.toStringAsFixed(2)} %',
+      );
     }
     final rx = g.mEqXKNm / (g.mCapXKNm == 0 ? 0.001 : g.mCapXKNm);
     final ry = g.mEqYKNm / (g.mCapYKNm == 0 ? 0.001 : g.mCapYKNm);
     final worst = rx > ry ? rx : ry;
     if ((worst - g.bendingUtil).abs() > 0.002) {
-      out.add('bending utilisation: the two ratios give ${worst.toStringAsFixed(3)}, '
-          'the design says ${g.bendingUtil.toStringAsFixed(3)}');
+      out.add(
+        'bending utilisation: the two ratios give ${worst.toStringAsFixed(3)}, '
+        'the design says ${g.bendingUtil.toStringAsFixed(3)}',
+      );
     }
     return out;
   }
@@ -93,8 +100,12 @@ class ColumnPdfReport {
   }
 
   /// This sheet as a page of its own, so a set can carry it beside the others.
-  pw.Page page(ReportFonts f, pw.Document doc,
-      {int sheetNumber = 1, int sheetCount = 1}) {
+  pw.Page page(
+    ReportFonts f,
+    pw.Document doc, {
+    int sheetNumber = 1,
+    int sheetCount = 1,
+  }) {
     final g = group;
     return ReportShell.page(
       sheetNumber: sheetNumber,
@@ -119,70 +130,188 @@ class ColumnPdfReport {
       ],
       flow: [
         ReportShell.section(f, 'LOADS AND MOMENTS', [
-          ReportShell.row(f, 'Axial  Pu', g.puKN.toStringAsFixed(1), 'kN',
-              'the beam line\'s reaction at this column', 'HIS SHEET'),
-          ReportShell.row(f, 'Design moment  Md x / y',
-              '${g.mdXKNm.toStringAsFixed(2)} / ${g.mdYKNm.toStringAsFixed(2)}', 'kN·m',
-              'the moments the section is checked against', 'ARITHMETIC ONLY'),
-          ReportShell.row(f, 'Slenderness  λ', g.lambda.toStringAsFixed(2), '',
-              'his own slenderness expression', 'HIS SHEET'),
+          ReportShell.row(
+            f,
+            'Axial  Pu',
+            g.puKN.toStringAsFixed(1),
+            'kN',
+            'the beam line\'s reaction at this column',
+            'HIS SHEET',
+          ),
+          ReportShell.row(
+            f,
+            'Design moment  Md x / y',
+            '${g.mdXKNm.toStringAsFixed(2)} / ${g.mdYKNm.toStringAsFixed(2)}',
+            'kN·m',
+            'checked against these; each already carries his ${g.type.name} factor '
+                '${config.momentFactor(g.type).toStringAsFixed(2)}',
+            'ARITHMETIC ONLY',
+          ),
+          ReportShell.row(
+            f,
+            'Slenderness  λ',
+            g.lambda.toStringAsFixed(2),
+            '',
+            'his own slenderness expression',
+            'HIS SHEET',
+          ),
         ]),
         pw.SizedBox(height: 8),
         ReportShell.section(f, 'SECTION AND STEEL', [
-          ReportShell.row(f, 'Section  b × h',
-              '${g.bMm.toStringAsFixed(0)} × ${g.hMm.toStringAsFixed(0)}', 'mm',
-              g.sizeFromRowAbove
-                  ? 'raised to the group above'
-                  : g.sizeCarriedByStep
-                      ? 'settled one grid step up, where its own demand asked for it'
-                      : 'the engine sized it from the load', 'HIS SHEET'),
-          ReportShell.row(f, 'Steel required  As, axial route', g.axialAsMm2.toStringAsFixed(0), 'mm²',
-              'from the axial demand', 'HIS SHEET'),
-          ReportShell.row(f, 'Steel minimum  As,min', g.asMinMm2.toStringAsFixed(0), 'mm²',
-              'his own minimum rule', 'HIS SHEET'),
-          ReportShell.row(f, 'Steel provided  As', g.asProvidedMm2.toStringAsFixed(0), 'mm²',
-              '${g.barLayout}, ratio ${g.steelPct.toStringAsFixed(2)} %', 'HIS SHEET'),
+          ReportShell.row(
+            f,
+            'Section  b × h',
+            '${g.bMm.toStringAsFixed(0)} × ${g.hMm.toStringAsFixed(0)}',
+            'mm',
+            g.sizeFromRowAbove
+                ? 'raised to the group above'
+                : g.sizeCarriedByStep
+                ? 'settled one grid step up, where its own demand asked for it'
+                : 'the engine sized it from the load',
+            'HIS SHEET',
+          ),
+          ReportShell.row(
+            f,
+            'Steel required  As, axial route',
+            g.axialAsMm2.toStringAsFixed(0),
+            'mm²',
+            'from the axial demand',
+            'HIS SHEET',
+          ),
+          ReportShell.row(
+            f,
+            'Steel minimum  As,min',
+            g.asMinMm2.toStringAsFixed(0),
+            'mm²',
+            'his own minimum rule',
+            'HIS SHEET',
+          ),
+          ReportShell.row(
+            f,
+            'Steel provided  As',
+            g.asProvidedMm2.toStringAsFixed(0),
+            'mm²',
+            '${g.barLayout}, ratio ${g.steelPct.toStringAsFixed(2)} %; '
+                '${g.barsPerFaceB} bars on b, ${g.barsPerFaceH} on h',
+            'HIS SHEET',
+          ),
         ]),
         pw.SizedBox(height: 8),
         ReportShell.section(f, 'CAPACITIES AND UTILISATIONS', [
-          ReportShell.row(f, 'Axial capacity  P cap', g.pCapKN.toStringAsFixed(1), 'kN', '',
-              'HIS SHEET'),
-          ReportShell.row(f, 'Design axial  Pd', g.pdKN.toStringAsFixed(1), 'kN',
-              'Pu raised for slenderness and the joint moments', 'HIS SHEET'),
-          ReportShell.row(f, 'Axial utilisation  Pd / P cap', g.axialUtil.toStringAsFixed(3), '',
-              'Pd ${g.pdKN.toStringAsFixed(1)} / ${g.pCapKN.toStringAsFixed(1)}', 'HIS SHEET'),
-          ReportShell.row(f, 'Equivalent moment  Meq x / y',
-              '${g.mEqXKNm.toStringAsFixed(2)} / ${g.mEqYKNm.toStringAsFixed(2)}', 'kN·m',
-              'the joint moments after the biaxial beta', 'HIS SHEET'),
-          ReportShell.row(f, 'Moment capacity  Mx / My',
-              '${g.mCapXKNm.toStringAsFixed(2)} / ${g.mCapYKNm.toStringAsFixed(2)}', 'kN·m', '',
-              'HIS SHEET'),
-          ReportShell.row(f, 'Bending utilisation', g.bendingUtil.toStringAsFixed(3), '',
-              _bendingNote(g), 'HIS SHEET'),
+          ReportShell.row(
+            f,
+            'Axial capacity  P cap',
+            g.pCapKN.toStringAsFixed(1),
+            'kN',
+            '',
+            'HIS SHEET',
+          ),
+          ReportShell.row(
+            f,
+            'Design axial  Pd',
+            g.pdKN.toStringAsFixed(1),
+            'kN',
+            'Pu raised for slenderness and the joint moments',
+            'HIS SHEET',
+          ),
+          ReportShell.row(
+            f,
+            'Axial utilisation  Pd / P cap',
+            g.axialUtil.toStringAsFixed(3),
+            '',
+            'Pd ${g.pdKN.toStringAsFixed(1)} / ${g.pCapKN.toStringAsFixed(1)}',
+            'HIS SHEET',
+          ),
+          ReportShell.row(
+            f,
+            'Equivalent moment  Meq x / y',
+            '${g.mEqXKNm.toStringAsFixed(2)} / ${g.mEqYKNm.toStringAsFixed(2)}',
+            'kN·m',
+            'the joint moments after the biaxial beta',
+            'HIS SHEET',
+          ),
+          ReportShell.row(
+            f,
+            'Moment capacity  Mx / My',
+            '${g.mCapXKNm.toStringAsFixed(2)} / ${g.mCapYKNm.toStringAsFixed(2)}',
+            'kN·m',
+            '',
+            'HIS SHEET',
+          ),
+          ReportShell.row(
+            f,
+            'Bending utilisation',
+            g.bendingUtil.toStringAsFixed(3),
+            '',
+            _bendingNote(g),
+            'HIS SHEET',
+          ),
         ]),
         pw.SizedBox(height: 8),
         ReportShell.section(f, 'STIRRUPS AND QUANTITIES', [
-          ReportShell.row(f, 'Stirrup spacing, middle', g.stirrupMidMm.toStringAsFixed(0), 'mm', '',
-              'HIS SHEET'),
-          ReportShell.row(f, 'Stirrup spacing, ends', g.stirrupEndMm.toStringAsFixed(0), 'mm', '',
-              'HIS SHEET'),
-          ReportShell.row(f, 'Confinement length', g.confineLengthMm.toStringAsFixed(0), 'mm', '',
-              'HIS SHEET'),
-          ReportShell.row(f, 'Stirrup count', '${g.stirrupCount}', '', '', 'HIS SHEET'),
-          ReportShell.row(f, 'Steel, main / stirrups',
-              '${g.mainSteelKg.toStringAsFixed(1)} / ${g.stirrupSteelKg.toStringAsFixed(1)}', 'kg',
-              'main steel and stirrups for this group', 'HIS SHEET'),
-          ReportShell.row(f, 'Concrete', g.concreteM3.toStringAsFixed(3), 'm³', '', 'HIS SHEET'),
+          ReportShell.row(
+            f,
+            'Stirrup spacing, middle',
+            g.stirrupMidMm.toStringAsFixed(0),
+            'mm',
+            '',
+            'HIS SHEET',
+          ),
+          ReportShell.row(
+            f,
+            'Stirrup spacing, ends',
+            g.stirrupEndMm.toStringAsFixed(0),
+            'mm',
+            '',
+            'HIS SHEET',
+          ),
+          ReportShell.row(
+            f,
+            'Confinement length',
+            g.confineLengthMm.toStringAsFixed(0),
+            'mm',
+            '',
+            'HIS SHEET',
+          ),
+          ReportShell.row(
+            f,
+            'Stirrup count',
+            '${g.stirrupCount}',
+            '',
+            '',
+            'HIS SHEET',
+          ),
+          ReportShell.row(
+            f,
+            'Steel, main / stirrups',
+            '${g.mainSteelKg.toStringAsFixed(1)} / ${g.stirrupSteelKg.toStringAsFixed(1)}',
+            'kg',
+            'main steel and stirrups for this group',
+            'HIS SHEET',
+          ),
+          ReportShell.row(
+            f,
+            'Concrete',
+            g.concreteM3.toStringAsFixed(3),
+            'm³',
+            '',
+            'HIS SHEET',
+          ),
         ]),
         pw.SizedBox(height: 6),
         _verdict(f),
       ],
       drawing: (height) => pw.CustomPaint(
-        size: PdfPoint(ReportShell.pageWidth - 2 * ReportShell.sideMargin, height),
+        size: PdfPoint(
+          ReportShell.pageWidth - 2 * ReportShell.sideMargin,
+          height,
+        ),
         painter: (canvas, size) => _section(canvas, size, doc),
       ),
-      note: 'The section to scale, the main bars as placed and the stirrup around them. '
-          'The bars are drawn where the layout puts them, not to their own scale.');
+      note:
+          'The section to scale, the main bars as placed and the stirrup around them. '
+          'The bars are drawn where the layout puts them, not to their own scale.',
+    );
   }
 
   /// The ratio the utilisation is, spelled out from the two numbers printed
@@ -190,19 +319,23 @@ class ColumnPdfReport {
   static String _bendingNote(ColumnGroupResult g) {
     final rx = g.mEqXKNm / (g.mCapXKNm == 0 ? 0.001 : g.mCapXKNm);
     final ry = g.mEqYKNm / (g.mCapYKNm == 0 ? 0.001 : g.mCapYKNm);
-    final x = 'Meq x ${g.mEqXKNm.toStringAsFixed(2)} / ${g.mCapXKNm.toStringAsFixed(2)}';
-    final y = 'Meq y ${g.mEqYKNm.toStringAsFixed(2)} / ${g.mCapYKNm.toStringAsFixed(2)}';
-    return rx >= ry ? '$x = ${rx.toStringAsFixed(3)}, the higher of the two' : '$y = ${ry.toStringAsFixed(3)}, the higher of the two';
+    final x =
+        'Meq x ${g.mEqXKNm.toStringAsFixed(2)} / ${g.mCapXKNm.toStringAsFixed(2)}';
+    final y =
+        'Meq y ${g.mEqYKNm.toStringAsFixed(2)} / ${g.mCapYKNm.toStringAsFixed(2)}';
+    return rx >= ry
+        ? '$x = ${rx.toStringAsFixed(3)}, the higher of the two'
+        : '$y = ${ry.toStringAsFixed(3)}, the higher of the two';
   }
 
   /// The English half of the type label. The sheet is English, so the Arabic
   /// half is not printed here; the app's own screens carry both.
   static String _typeEn(ColumnType t) => switch (t) {
-        ColumnType.interior => 'interior',
-        ColumnType.edge => 'edge',
-        ColumnType.corner => 'corner',
-        ColumnType.none => '-',
-      };
+    ColumnType.interior => 'interior',
+    ColumnType.edge => 'edge',
+    ColumnType.corner => 'corner',
+    ColumnType.none => '-',
+  };
 
   pw.Widget _verdict(ReportFonts f) {
     final g = group;
@@ -210,7 +343,8 @@ class ColumnPdfReport {
     final String text;
     if (!g.publishedCarriesDemand) {
       word = 'REVIEW';
-      text = 'The published size does not carry its own demand: at '
+      text =
+          'The published size does not carry its own demand: at '
           '${g.bMm.round()} x ${g.hMm.round()} mm the demand asks for '
           '${g.requiredBAtSizeMm.round()} x ${g.requiredHAtSizeMm.round()} mm, and the capacity at the '
           'published size is ${g.pCapKN.toStringAsFixed(1)} kN against a demand of '
@@ -218,11 +352,13 @@ class ColumnPdfReport {
           'shown, and the size itself is a decision, not a result.';
     } else if (g.sizeFromRowAbove) {
       word = 'REVIEW';
-      text = 'The section was raised to the size of the group above: this group sized smaller on its '
+      text =
+          'The section was raised to the size of the group above: this group sized smaller on its '
           'own load and was lifted to match. The numbers below belong to the size shown.';
     } else {
       word = 'ARITHMETIC ONLY';
-      text = 'Every quantity tagged HIS SHEET reproduces the workbook\'s own cached cell for this row, '
+      text =
+          'Every quantity tagged HIS SHEET reproduces the workbook\'s own cached cell for this row, '
           'pinned row by row by the column engine test. The quantities tagged ARITHMETIC ONLY are the '
           'engine\'s own route and were checked as arithmetic; the clause behind them was not checked. '
           'Nothing on this sheet is claimed as verified against a code clause.';
@@ -230,23 +366,36 @@ class ColumnPdfReport {
     return pw.Container(
       width: double.infinity,
       padding: const pw.EdgeInsets.all(8),
-      decoration: pw.BoxDecoration(border: pw.Border.all(color: ReportShell.ink, width: 0.8)),
+      decoration: pw.BoxDecoration(
+        border: pw.Border.all(color: ReportShell.ink, width: 0.8),
+      ),
       child: pw.Column(
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
-          pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-            pw.Text('VERDICT', style: f.t(7, weight: pw.FontWeight.bold, color: ReportShell.muted)),
-            pw.SizedBox(width: 8),
-            pw.Text(word, style: f.t(10.5)),
-          ]),
+          pw.Row(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              pw.Text(
+                'VERDICT',
+                style: f.t(
+                  7,
+                  weight: pw.FontWeight.bold,
+                  color: ReportShell.muted,
+                ),
+              ),
+              pw.SizedBox(width: 8),
+              pw.Text(word, style: f.t(10.5)),
+            ],
+          ),
           pw.SizedBox(height: 3),
           pw.Text(text, style: f.t(7.6)),
           pw.SizedBox(height: 3),
           pw.Text(
-              'HIS SHEET means the workbook\'s own cell, reproduced. ARITHMETIC ONLY means the '
-              'arithmetic was checked and the clause behind it was not. REVIEW means a value could '
-              'not be established and nothing was assumed to fill it.',
-              style: f.t(6.6, color: ReportShell.muted)),
+            'HIS SHEET means the workbook\'s own cell, reproduced. ARITHMETIC ONLY means the '
+            'arithmetic was checked and the clause behind it was not. REVIEW means a value could '
+            'not be established and nothing was assumed to fill it.',
+            style: f.t(6.6, color: ReportShell.muted),
+          ),
         ],
       ),
     );
@@ -322,12 +471,29 @@ class ColumnPdfReport {
       ..moveTo(ox - 19, oy + d)
       ..lineTo(ox - 13, oy + d)
       ..strokePath()
-      ..drawString(font, 7, '${b.toStringAsFixed(0)} mm', ox + w / 2 - 13, oy + d + 24)
-      ..drawString(font, 7, '${h.toStringAsFixed(0)} mm', ox - 33, oy + d / 2 - 2)
+      ..drawString(
+        font,
+        7,
+        '${b.toStringAsFixed(0)} mm',
+        ox + w / 2 - 13,
+        oy + d + 24,
+      )
+      ..drawString(
+        font,
+        7,
+        '${h.toStringAsFixed(0)} mm',
+        ox - 33,
+        oy + d / 2 - 2,
+      )
       ..drawString(font, 8, g.barLayout, ox + w + 10, oy + d / 2)
-      ..drawString(font, 7, 'Φ${g.stirrupDiaMm.toStringAsFixed(0)} @ '
-          '${g.stirrupEndMm.toStringAsFixed(0)} ends, ${g.stirrupMidMm.toStringAsFixed(0)} middle',
-          ox + w + 10, oy + d / 2 - 11);
+      ..drawString(
+        font,
+        7,
+        'Φ${g.stirrupDiaMm.toStringAsFixed(0)} @ '
+        '${g.stirrupEndMm.toStringAsFixed(0)} ends, ${g.stirrupMidMm.toStringAsFixed(0)} middle',
+        ox + w + 10,
+        oy + d / 2 - 11,
+      );
   }
 
   /// Evenly spaced bar centres between two edges, ends included.

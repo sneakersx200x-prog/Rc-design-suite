@@ -307,6 +307,14 @@ class PileCapPdfReport {
             ),
             ReportShell.row(
               f,
+              'q_cup 4-46-a at the pile',
+              _f(d.qCupPileA, 3),
+              'N/mm²',
+              'his C97: the first of the three, computed and not printed until now',
+              'ARITHMETIC',
+            ),
+            ReportShell.row(
+              f,
               'q_cup at the pile',
               _f(d.qCupPile, 3),
               'N/mm²',
@@ -496,6 +504,22 @@ class PileCapPdfReport {
           ),
         ]),
         ReportShell.section(f, 'CRACKING, HIS BLOCK 11', [
+          ReportShell.row(
+            f,
+            'Crack steel, x / y',
+            '${_f(d.asCrackX, 0)} / ${_f(d.asCrackY, 0)}',
+            'mm²',
+            'his C265 computes x only; the app computes both directions and the cap is square',
+            'ARITHMETIC',
+          ),
+          ReportShell.row(
+            f,
+            'Governing requirement, x / y',
+            '${_f(d.asRequiredX, 0)} / ${_f(d.asRequiredY, 0)}',
+            'mm²',
+            'the greater of the flexure and the crack requirement, each direction',
+            'ARITHMETIC',
+          ),
           ReportShell.row(
             f,
             'As provided per metre',
