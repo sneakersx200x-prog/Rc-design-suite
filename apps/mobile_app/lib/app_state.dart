@@ -4,7 +4,6 @@ import 'load_model.dart';
 import 'loads_engine.dart';
 import 'building_model.dart';
 import 'cover_inputs.dart';
-import 'his_project.dart';
 import 'project_store.dart';
 
 // ---------------------------------------------------------------------------
@@ -63,39 +62,18 @@ class AppState {
   Future<void> _load() async {
     var projects = await store.list();
     if (projects.isEmpty) {
-      project = await store.create(
-        'مشروع جديد',
-        sourceBuild: 'build311',
-        sourceSha:
-            '28718e2cb740cd227f16c52ce693b3411db707fed2100665847ada485a4337fa',
-      );
+      // No source stamp: a fresh project has no workbook behind it, and the
+      // build and sha of his own file are his, not something to hand out.
+      project = await store.create('مشروع جديد');
     } else {
       project = projects.first;
       store.setActive(projects.first);
     }
-    // His building, once, beside whatever else is here: the demo stays and both
-    // are openable, because he will want to look at each of them. The project
-    // is seeded from his own workbook and says so.
-    if (!projects.any((p) => p.name == hisProjectName)) {
-      final his = hisProject();
-      final before = project;
-      final seeded = await store.createWithGeometry(
-        name: hisProjectName,
-        xSpans: his.model.xSpans,
-        ySpans: his.model.ySpans,
-        floors: his.model.floors,
-        storeyHeightM: his.model.storeyHeightM,
-        designLoadKnm2: his.model.designLoadKnm2,
-      );
-      seeded.sourceBuild = hisWorkbookBuild;
-      seeded.sourceSha = hisWorkbookSha;
-      await store.save(seeded);
-      // Seeding must not take the app off the project it opened with.
-      if (before != null) {
-        project = before;
-        store.setActive(before);
-      }
-    }
+    // Nothing of his ships. A fresh install opens on an empty project of its
+    // own and no other: his building is his data, and a build handed out in
+    // public must not carry it. His own copy lives in the app's storage on his
+    // phone, where it was written the first time he opened the app, and an
+    // update never removes it.
   }
 
   /// A project the user made, with the geometry they typed. It becomes the

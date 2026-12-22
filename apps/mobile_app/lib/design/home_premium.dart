@@ -31,6 +31,7 @@ import 'module_glyphs.dart';
 import '../loads_screen.dart';
 import '../plan_screen.dart';
 import 'tokens.dart';
+import '../reports_screen.dart';
 
 /// The screens that have not moved to the new design yet keep the reading
 /// direction they were built in, so nothing half-migrated ships.
@@ -140,10 +141,10 @@ class _HomePremiumState extends State<HomePremium> {
     ),
     _Module(
       tr('Reports'),
-      tr('PDF and BOQ'),
+      tr('The set, as one PDF'),
       GlyphKind.reports,
-      _Engine.none,
-      null,
+      _Engine.ownEngine,
+      (_) => const ReportsScreen(),
     ),
   ];
 
@@ -280,7 +281,10 @@ class _HomePremiumState extends State<HomePremium> {
                       Expanded(child: HairRule()),
                       SizedBox(width: 10),
                       Text(
-                        '5 BUILT / 8',
+                        // Counted, not typed: a module that gains a screen
+                        // changes this line without anyone remembering to.
+                        '${_modules.where((m) => m.built).length} '
+                        'BUILT / ${_modules.length}',
                         style: TextStyle(
                           fontFamily: 'Manrope',
                           fontFamilyFallback: ['NotoSansArabic'],
