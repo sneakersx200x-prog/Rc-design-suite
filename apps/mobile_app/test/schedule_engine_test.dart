@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/report/set_from_model.dart';
+import 'package:astruct/slab_schedule.dart';
 import 'package:astruct/slab_two_way.dart';
 import 'package:astruct/schedule_engine.dart';
 
@@ -66,6 +67,34 @@ void main() {
     expect(withSlabs.slabSteelKg, greaterThan(0));
     // The beam rows are untouched by adding the slabs.
     expect(withSlabs.rows.length, base.rows.length);
+  });
+
+  test('a slab mark on the schedule is the mark its own sheet prints', () {
+    // Both pages read slabBarSchedule on the same design, and this holds them to
+    // it: a cut length or a weight that differs between the two pages is the
+    // defect this test exists for.
+    final model = BuildingModel();
+    final panels = <({String id, TwoWayDesign design})>[];
+    for (final p in model.panels) {
+      final d = twoWayDesignFor(model, p);
+      if (d != null) panels.add((id: p.id, design: d));
+    }
+    final sched = scheduleWithPanels(scheduleForModel(model), panels);
+    for (final p in panels) {
+      final own = slabBarSchedule(p.design);
+      final onSchedule = sched.slabMarks.where((m) => m.panel == p.id).toList();
+      expect(
+        onSchedule.length,
+        own.length,
+        reason: 'every mark of ${p.id} is on the schedule',
+      );
+      for (var i = 0; i < own.length; i++) {
+        expect(onSchedule[i].row.mark, own[i].mark);
+        expect(onSchedule[i].row.cutMm, own[i].cutMm);
+        expect(onSchedule[i].row.weightKg, closeTo(own[i].weightKg, 1e-9));
+        expect(onSchedule[i].row.number, own[i].number);
+      }
+    }
   });
 
   test('the note says what the lengths and the total leave out', () {
