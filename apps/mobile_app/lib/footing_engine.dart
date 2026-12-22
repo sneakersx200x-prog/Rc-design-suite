@@ -1,3 +1,5 @@
+import 'building_model.dart';
+import 'column_engine.dart';
 // Isolated footings, reproducing the Footings sheet of build311.
 //
 // The chain is the workbook's: the column's factored load and moment come in,
@@ -813,3 +815,38 @@ FootingsDesign hisFootings([FootingsConfig config = const FootingsConfig()]) =>
         dowelCount: 8,
       ),
     ]);
+
+/// The footings of a building, from the model's own columns.
+///
+/// Each footing takes its column's numbers at the base: the ground-floor group's
+/// axial (the accumulated load down to the base, not one storey's reaction), its
+/// two moments, its section and its bar count, because the dowels continue the
+/// column's bars. The groups run from the ground up, so the ground group is the
+/// first one, not the last.
+FootingsDesign footingsForModel(
+  BuildingModel model, {
+  FootingsConfig config = const FootingsConfig(),
+}) {
+  final design = modelColumnDesign(model);
+  final inputs = <FootingInput>[];
+  for (var k = 0; k < design.locations.length; k++) {
+    final loc = design.locations[k];
+    if (!loc.active) continue;
+    final rows = k < design.byLocation.length ? design.byLocation[k] : const [];
+    if (rows.isEmpty) continue;
+    final ground = rows.first;
+    inputs.add(
+      FootingInput(
+        code: 'F${loc.id}',
+        type: FootingType.of(loc.type.code),
+        puKN: ground.puKN,
+        columnBMm: ground.bMm,
+        columnHMm: ground.hMm,
+        mxKNm: ground.mxKNm,
+        myKNm: ground.myKNm,
+        dowelCount: ground.barCount,
+      ),
+    );
+  }
+  return FootingsDesign(config, inputs);
+}
