@@ -20,6 +20,7 @@ import '../inputs_screen.dart';
 import '../eval/workbook_source.dart';
 import '../settings_screen.dart';
 import '../column_screen.dart';
+import '../walls_screen.dart';
 import '../footing_screen.dart';
 import '../pile_cap_screen.dart';
 import '../slab_screen.dart';
@@ -72,6 +73,8 @@ class _HomePremiumState extends State<HomePremium> {
         (_) => const SlabScreen()),
     _Module(tr('Columns'), tr('Axial and biaxial'), GlyphKind.column, _Engine.ownEngine,
         (_) => const _Legacy(ColumnScreen())),
+    _Module(tr('Walls'), tr('Shear walls, both routes'), GlyphKind.wall, _Engine.ownEngine,
+        (_) => const WallsScreen()),
     _Module(tr('Footings'), tr('Isolated footings'), GlyphKind.footing, _Engine.ownEngine,
         (_) => const _Legacy(FootingScreen())),
     _Module(tr('Pile cap'), tr('Caps and anchorage'), GlyphKind.pileCap, _Engine.ownEngine,

@@ -20,7 +20,7 @@ class ModuleGlyph extends StatelessWidget {
   }
 }
 
-enum GlyphKind { beam, slab, column, footing, pileCap, steel, analysis, reports }
+enum GlyphKind { beam, slab, column, wall, footing, pileCap, steel, analysis, reports }
 
 class _GlyphPainter extends CustomPainter {
   _GlyphPainter(this.kind, this.dim);
@@ -86,6 +86,15 @@ class _GlyphPainter extends CustomPainter {
         ]) {
           canvas.drawCircle(o, 1.7, accentFill);
         }
+      case GlyphKind.wall:
+        // A shear wall in elevation: its two faces, the vertical bars inside,
+        // and the beam it carries across the top.
+        canvas.drawRect(const Rect.fromLTRB(16, 9, 28, 35), ink);
+        for (var y = 12.0; y < 34; y += 3.4) {
+          canvas.drawLine(Offset(18, y), Offset(26, y), soft);
+        }
+        canvas.drawRect(const Rect.fromLTRB(6, 5, 38, 9), ink);
+        canvas.drawLine(const Offset(20, 9), const Offset(20, 35), accent);
       case GlyphKind.footing:
         // A pad footing in section: a wide base, the column stub on it, and
         // the reinforcement mat one line above the base.
