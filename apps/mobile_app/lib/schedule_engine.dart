@@ -170,22 +170,46 @@ BarSchedule scheduleForModel(
     final spanM = line.beams.isEmpty
         ? 0.0
         : line.beams.map((b) => b.spanM).reduce((a, b) => a > b ? a : b);
+    // His diameters only: bottom 16, top continuous 12, stirrups 8 (Inputs
+    // C40, C41, C43). When the required steel does not fit with his bar inside
+    // the count the section allows, the count rises; when it still cannot, the
+    // row says so rather than substituting a diameter he never listed.
     final bottom = chooseBars(
       requiredMm2: r.asPosMm2,
       lengthM: spanM,
       mark: '${line.name}-B',
       position: 'bottom',
+      allowedMm: hisBeamBottomMm,
+      maxBars: 12,
     );
     final top = chooseBars(
       requiredMm2: r.asNegMm2 > 0 ? r.asNegMm2 : r.asMinMm2,
       lengthM: spanM,
       mark: '${line.name}-T',
       position: 'top',
+      allowedMm: hisBeamTopMm,
+      maxBars: 12,
     );
     // The stirrup weight is not carried on BeamDesign, so the row counts the
     // bars it can see and says the stirrups are outside its total rather than
     // inventing a number for them.
     final steelKg = (bottom.weightKg + top.weightKg) * spanCount;
+    // A count that will not fit one layer in the web is said in words on the
+    // row, the way his sheet widens the count rather than the diameter. The
+    // clear width is the section less the two covers and the two stirrups, and
+    // bars are spaced at least one diameter plus 25 mm apart.
+    String layerNote(BarChoice c) {
+      if (c.count == 0) return '';
+      final clear = r.widthMm - 2 * 25 - 2 * hisBeamStirrupMm;
+      final perLayer = (clear / (c.diameterMm + 25)).floor();
+      if (perLayer <= 0) return '';
+      final layers = (c.count / perLayer).ceil();
+      if (layers <= 1) return '';
+      return '${c.count} T${c.diameterMm.toStringAsFixed(0)} need $layers layers '
+          'in a ${r.widthMm.toStringAsFixed(0)} mm web (one layer holds '
+          '$perLayer); ';
+    }
+
     // Ld from his ladder, and the anchorage this row's length actually gives:
     // the length stops at the support, so there is none to check yet, and the
     // row says that instead of printing a verdict it has not earned.
@@ -225,7 +249,7 @@ BarSchedule scheduleForModel(
             '${r.stirrupSpacingMm.toStringAsFixed(0)} / '
             '${r.stirrupMaxSpacingMm.toStringAsFixed(0)}',
         steelKg: steelKg,
-        status: r.shearLine, // q <= qcu on this line, in the design's own words
+        status: '${layerNote(bottom)}${layerNote(top)}${r.shearLine}',
         ldBottomMm: ldBottom,
         ldTopMm: ldTop,
         availableMm: available,

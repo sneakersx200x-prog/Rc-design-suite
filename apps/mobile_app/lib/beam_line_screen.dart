@@ -46,9 +46,13 @@ class _ReportButtonState extends State<_ReportButton> {
           isDemo: project == null,
         ).build(),
       );
-      messenger?.showSnackBar(SnackBar(content: Text(trf('Saved: {0}', [path]))));
+      messenger?.showSnackBar(
+        SnackBar(content: Text(trf('Saved: {0}', [path]))),
+      );
     } catch (e) {
-      messenger?.showSnackBar(SnackBar(content: Text(trf('Could not make the file: {0}', ['$e']))));
+      messenger?.showSnackBar(
+        SnackBar(content: Text(trf('Could not make the file: {0}', ['$e']))),
+      );
     } finally {
       if (mounted) setState(() => _making = false);
     }
@@ -56,16 +60,16 @@ class _ReportButtonState extends State<_ReportButton> {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 10),
-        child: SizedBox(
-          width: double.infinity,
-          child: OutlinedButton.icon(
-            icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
-            label: Text(tr('PDF report for this beam')),
-            onPressed: _making ? null : _make,
-          ),
-        ),
-      );
+    padding: const EdgeInsets.only(bottom: 10),
+    child: SizedBox(
+      width: double.infinity,
+      child: OutlinedButton.icon(
+        icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
+        label: Text(tr('PDF report for this beam')),
+        onPressed: _making ? null : _make,
+      ),
+    ),
+  );
 }
 
 // One beam line, tapped from the model: its loading, its shear and its moment,
@@ -90,11 +94,8 @@ class BeamLineScreen extends StatelessWidget {
   /// The line designed the way his sheet designs it: the panel reduction plus
   /// the wall and the beam's own weight, both factored, with the section chosen
   /// against that load.
-  BeamLineDesign get lineDesign => designBeamLineWithLoads(
-        model,
-        line,
-        columnWidthM: model.columnSideM,
-      );
+  BeamLineDesign get lineDesign =>
+      designBeamLineWithLoads(model, line, columnWidthM: model.columnSideM);
 
   BeamDesign get design => lineDesign.design;
 
@@ -104,16 +105,24 @@ class BeamLineScreen extends StatelessWidget {
     final d = design;
     final span = line.beams.first.spanM;
     return [
+      // His diameters only, the same two the schedule uses (Inputs C40, C41),
+      // so the screen and the sheet cannot show different bars.
       chooseBars(
-          requiredMm2: d.asPosMm2,
-          lengthM: span,
-          position: 'bottom',
-          mark: '${line.name}-B1'),
+        requiredMm2: d.asPosMm2,
+        lengthM: span,
+        position: 'bottom',
+        mark: '${line.name}-B1',
+        allowedMm: hisBeamBottomMm,
+        maxBars: 12,
+      ),
       chooseBars(
-          requiredMm2: d.asNegMm2 > d.asMinMm2 ? d.asNegMm2 : d.asMinMm2,
-          lengthM: span,
-          position: 'top over the support',
-          mark: '${line.name}-T1'),
+        requiredMm2: d.asNegMm2 > d.asMinMm2 ? d.asNegMm2 : d.asMinMm2,
+        lengthM: span,
+        position: 'top over the support',
+        mark: '${line.name}-T1',
+        allowedMm: hisBeamTopMm,
+        maxBars: 12,
+      ),
     ];
   }
 
@@ -131,16 +140,29 @@ class BeamLineScreen extends StatelessWidget {
         elevation: 0,
         toolbarHeight: 60,
         foregroundColor: Sheet.p.ink,
-        title: Text('Beam ${line.name}',
-            style: const TextStyle(
-                fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 16, fontWeight: FontWeight.w700)),
+        title: Text(
+          'Beam ${line.name}',
+          style: const TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: ['NotoSansArabic'],
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(12, 6, 12, 28),
         children: [
           _ReportButton(line: line, lineDesign: lineDesign),
-          Text(line.axis,
-              style: const TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, color: Color(0xFF8CA0B8))),
+          Text(
+            line.axis,
+            style: const TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: ['NotoSansArabic'],
+              fontSize: 11,
+              color: Color(0xFF8CA0B8),
+            ),
+          ),
           const SizedBox(height: 10),
           BeamDiagramCard(
             name: 'Beam ${line.name}',
@@ -157,7 +179,13 @@ class BeamLineScreen extends StatelessWidget {
             '${lineDesign.selfWeightKNm.toStringAsFixed(1)} kN/m of the beam\'s own weight, both at 1.4, '
             'so ${lineDesign.designLoadKNm.toStringAsFixed(1)} kN/m. The panel share is his own reduction '
             '(Beams column P), not a textbook spread',
-            style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, height: 1.4, color: Sheet.p.muted),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: ['NotoSansArabic'],
+              fontSize: 11,
+              height: 1.4,
+              color: Sheet.p.muted,
+            ),
           ),
           const SizedBox(height: 12),
           // His note on how the shear steel and the side steel are judged, in
@@ -167,140 +195,228 @@ class BeamLineScreen extends StatelessWidget {
           ExpansionTile(
             tilePadding: EdgeInsets.zero,
             childrenPadding: EdgeInsets.zero,
-            title: Text('The shear and side-steel checks, as his sheet states them',
-                style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: ['NotoSansArabic'],
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w600,
-                    color: Sheet.p.muted)),
+            title: Text(
+              'The shear and side-steel checks, as his sheet states them',
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: ['NotoSansArabic'],
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+                color: Sheet.p.muted,
+              ),
+            ),
             children: [
               Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: Text(kBeamShearNote,
-                    style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontFamilyFallback: ['NotoSansArabic'],
-                        fontSize: 11,
-                        height: 1.45,
-                        color: Sheet.p.muted)),
+                child: Text(
+                  kBeamShearNote,
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: ['NotoSansArabic'],
+                    fontSize: 11,
+                    height: 1.45,
+                    color: Sheet.p.muted,
+                  ),
+                ),
               ),
               Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: Text(kBeamShearNoteSource,
-                    style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontFamilyFallback: ['NotoSansArabic'],
-                        fontSize: 10,
-                        letterSpacing: 0.4,
-                        color: Sheet.p.muted)),
+                child: Text(
+                  kBeamShearNoteSource,
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: ['NotoSansArabic'],
+                    fontSize: 10,
+                    letterSpacing: 0.4,
+                    color: Sheet.p.muted,
+                  ),
+                ),
               ),
             ],
           ),
           const SizedBox(height: 14),
-          Text('$spans m, continuous over ${line.beams.length + 1} supports',
-              style: const TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11.5, color: Color(0xFF9FB2C7))),
+          Text(
+            '$spans m, continuous over ${line.beams.length + 1} supports',
+            style: const TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: ['NotoSansArabic'],
+              fontSize: 11.5,
+              color: Color(0xFF9FB2C7),
+            ),
+          ),
           const SizedBox(height: 16),
-          Text('DESIGN',
-              style: const TextStyle(
-                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
-                  fontSize: 10,
-                  letterSpacing: 2.0,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF8CA0B8))),
+          Text(
+            'DESIGN',
+            style: const TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: ['NotoSansArabic'],
+              fontSize: 10,
+              letterSpacing: 2.0,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF8CA0B8),
+            ),
+          ),
           const SizedBox(height: 8),
-          _line('Section', d.depthMm > 0
-              ? '${d.widthMm.toStringAsFixed(0)} x ${d.depthMm.toStringAsFixed(0)} mm'
-              : 'not sized'),
-          _line('Design moment', '${d.muKNm.toStringAsFixed(1)} kN.m against Mu,lim ${d.muLimKNm.toStringAsFixed(1)}'),
-          _line('Steel, sagging', '${d.asPosMm2.toStringAsFixed(0)} mm2 for M+ '
-              '${d.saggingKNm.toStringAsFixed(1)} kN.m, the elastic span moment, at d '
-              '${d.dBottomMm.toStringAsFixed(0)} mm'),
-          _line('Steel, hogging', d.asNegMm2 < d.asMinMm2
-              ? '${d.asMinMm2.toStringAsFixed(0)} mm2, As,min governs, and the moment '
-                  'requires ${d.asNegMm2.toStringAsFixed(0)} mm2 at d ${d.dTopMm.toStringAsFixed(0)} mm'
-              : '${d.asNegMm2.toStringAsFixed(0)} mm2 for M- ${d.hoggingKNm.toStringAsFixed(1)} kN.m '
-                  'at d ${d.dTopMm.toStringAsFixed(0)} mm'),
+          _line(
+            'Section',
+            d.depthMm > 0
+                ? '${d.widthMm.toStringAsFixed(0)} x ${d.depthMm.toStringAsFixed(0)} mm'
+                : 'not sized',
+          ),
+          _line(
+            'Design moment',
+            '${d.muKNm.toStringAsFixed(1)} kN.m against Mu,lim ${d.muLimKNm.toStringAsFixed(1)}',
+          ),
+          _line(
+            'Steel, sagging',
+            '${d.asPosMm2.toStringAsFixed(0)} mm2 for M+ '
+                '${d.saggingKNm.toStringAsFixed(1)} kN.m, the elastic span moment, at d '
+                '${d.dBottomMm.toStringAsFixed(0)} mm',
+          ),
+          _line(
+            'Steel, hogging',
+            d.asNegMm2 < d.asMinMm2
+                ? '${d.asMinMm2.toStringAsFixed(0)} mm2, As,min governs, and the moment '
+                      'requires ${d.asNegMm2.toStringAsFixed(0)} mm2 at d ${d.dTopMm.toStringAsFixed(0)} mm'
+                : '${d.asNegMm2.toStringAsFixed(0)} mm2 for M- ${d.hoggingKNm.toStringAsFixed(1)} kN.m '
+                      'at d ${d.dTopMm.toStringAsFixed(0)} mm',
+          ),
           _line('As,min', '${d.asMinMm2.toStringAsFixed(0)} mm2'),
-          _line('Shear, depth', 'd ${d.dBottomMm.toStringAsFixed(0)} mm at the bottom steel, which is '
-              'the depth the shear is checked at; the top steel is at d ${d.dTopMm.toStringAsFixed(0)} mm'),
-          _line('Shear', '${d.shearKN.toStringAsFixed(0)} kN at the face of a '
-              '${(d.columnWidthM * 1000).toStringAsFixed(0)} mm column  ·  ${d.shearLine}'),
-          _line('Stirrups, design', d.stirrupLegs > 0
-              ? '${d.stirrupLegs.toStringAsFixed(0)} legs T${d.stirrupBarMm.toStringAsFixed(0)} at '
-                  '${d.stirrupSpacingMm.toStringAsFixed(0)} mm centres, sized for the shear above'
-              : 'not sized'),
-          _line('Stirrups, minimum', d.stirrupMaxSpacingMm > 0
-              ? (d.stirrupSpacingMm.round() == d.stirrupMaxSpacingMm.round()
-                  ? 'the minimum is ${d.stirrupLegs.toStringAsFixed(0)} legs '
-                      'T${d.stirrupBarMm.toStringAsFixed(0)} at '
-                      '${d.stirrupMaxSpacingMm.toStringAsFixed(0)} mm and the design is the same, '
-                      'so the minimum governs nothing here'
-                  : '${d.stirrupLegs.toStringAsFixed(0)} legs T${d.stirrupBarMm.toStringAsFixed(0)} at '
-                      '${d.stirrupMaxSpacingMm.toStringAsFixed(0)} mm centres is what the minimum shear '
-                      'reinforcement would allow, and the design above is closer')
-              : 'not sized'),
-          _line('Headroom', '${d.headroomM.toStringAsFixed(2)} m clear under the soffit'),
+          _line(
+            'Shear, depth',
+            'd ${d.dBottomMm.toStringAsFixed(0)} mm at the bottom steel, which is '
+                'the depth the shear is checked at; the top steel is at d ${d.dTopMm.toStringAsFixed(0)} mm',
+          ),
+          _line(
+            'Shear',
+            '${d.shearKN.toStringAsFixed(0)} kN at the face of a '
+                '${(d.columnWidthM * 1000).toStringAsFixed(0)} mm column  ·  ${d.shearLine}',
+          ),
+          _line(
+            'Stirrups, design',
+            d.stirrupLegs > 0
+                ? '${d.stirrupLegs.toStringAsFixed(0)} legs T${d.stirrupBarMm.toStringAsFixed(0)} at '
+                      '${d.stirrupSpacingMm.toStringAsFixed(0)} mm centres, sized for the shear above'
+                : 'not sized',
+          ),
+          _line(
+            'Stirrups, minimum',
+            d.stirrupMaxSpacingMm > 0
+                ? (d.stirrupSpacingMm.round() == d.stirrupMaxSpacingMm.round()
+                      ? 'the minimum is ${d.stirrupLegs.toStringAsFixed(0)} legs '
+                            'T${d.stirrupBarMm.toStringAsFixed(0)} at '
+                            '${d.stirrupMaxSpacingMm.toStringAsFixed(0)} mm and the design is the same, '
+                            'so the minimum governs nothing here'
+                      : '${d.stirrupLegs.toStringAsFixed(0)} legs T${d.stirrupBarMm.toStringAsFixed(0)} at '
+                            '${d.stirrupMaxSpacingMm.toStringAsFixed(0)} mm centres is what the minimum shear '
+                            'reinforcement would allow, and the design above is closer')
+                : 'not sized',
+          ),
+          _line(
+            'Headroom',
+            '${d.headroomM.toStringAsFixed(2)} m clear under the soffit',
+          ),
           _line('Depth set by', d.governing),
-          _line('Against his sheet', 'his X1 prints Q = 95.61 kN at the support; this beam takes '
-              '${d.shearKN.toStringAsFixed(1)} kN at the face. The two differ, and no cause is claimed '
-              'here: his frame is continuous into the columns and this one has pinned ends, but the size '
-              'of that effect has not been computed'),
-          _line('T-beam flange, design', '${flangeWidths.designMm.toStringAsFixed(0)} mm, from his own '
-              'AQ8 formula: the web plus half the least of the adjacent span, 16 hf and 0.2 alpha L, '
-              'capped at 6 hf, alpha 1.0 single span, 0.8 end spans, 0.7 middle. His row for this line '
-              'prints 650. This is a house rule, not a code clause: the clause the print cites for it, '
-              '8-1-2-6, is absent from the 2025 edition, and the positive steel is the only thing it is '
-              'used for'),
-          _line('T-beam flange, b_e check', '${flangeWidths.beMm.toStringAsFixed(0)} mm from cl 6-3-1-8, '
-              'Eqs 6-27-a and 6-27-b, printed beside the design width because they are two different '
-              'quantities. The design uses the AQ8 width above; b_e is a check and nothing in his '
-              'workbook reads it. '
-              '${flangeWidths.designMm <= flangeWidths.beMm ? "The design width is the smaller of the two." : "The design width is LARGER than b_e here."}'),
-          _line('Torsion', 'zero by this model\'s own loading: no load on the line is eccentric. '
-              'His BP8 torsion branches are not transcribed, so an eccentric load would make this REVIEW, '
-              'not a number'),
-          _line('Deflection after finishes', 'limit L/480 where the element is affected by deflection and '
-              'L/240 where it is not, cl 4-3-1-4-2(c); the limits are Eqs 4-78 and 4-79 and the quantity '
-              'is Eq 4-80. His sheet marks this row as not yet checked, so this sheet claims no deflection '
-              'number either: the row is stated with its clause and left open'),
+          _line(
+            'Against his sheet',
+            'his X1 prints Q = 95.61 kN at the support; this beam takes '
+                '${d.shearKN.toStringAsFixed(1)} kN at the face. The two differ, and no cause is claimed '
+                'here: his frame is continuous into the columns and this one has pinned ends, but the size '
+                'of that effect has not been computed',
+          ),
+          _line(
+            'T-beam flange, design',
+            '${flangeWidths.designMm.toStringAsFixed(0)} mm, from his own '
+                'AQ8 formula: the web plus half the least of the adjacent span, 16 hf and 0.2 alpha L, '
+                'capped at 6 hf, alpha 1.0 single span, 0.8 end spans, 0.7 middle. His row for this line '
+                'prints 650. This is a house rule, not a code clause: the clause the print cites for it, '
+                '8-1-2-6, is absent from the 2025 edition, and the positive steel is the only thing it is '
+                'used for',
+          ),
+          _line(
+            'T-beam flange, b_e check',
+            '${flangeWidths.beMm.toStringAsFixed(0)} mm from cl 6-3-1-8, '
+                'Eqs 6-27-a and 6-27-b, printed beside the design width because they are two different '
+                'quantities. The design uses the AQ8 width above; b_e is a check and nothing in his '
+                'workbook reads it. '
+                '${flangeWidths.designMm <= flangeWidths.beMm ? "The design width is the smaller of the two." : "The design width is LARGER than b_e here."}',
+          ),
+          _line(
+            'Torsion',
+            'zero by this model\'s own loading: no load on the line is eccentric. '
+                'His BP8 torsion branches are not transcribed, so an eccentric load would make this REVIEW, '
+                'not a number',
+          ),
+          _line(
+            'Deflection after finishes',
+            'limit L/480 where the element is affected by deflection and '
+                'L/240 where it is not, cl 4-3-1-4-2(c); the limits are Eqs 4-78 and 4-79 and the quantity '
+                'is Eq 4-80. His sheet marks this row as not yet checked, so this sheet claims no deflection '
+                'number either: the row is stated with its clause and left open',
+          ),
           const SizedBox(height: 14),
-          const Text('BARS',
-              style: TextStyle(
-                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
-                  fontSize: 10,
-                  letterSpacing: 2.0,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF8CA0B8))),
+          const Text(
+            'BARS',
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: ['NotoSansArabic'],
+              fontSize: 10,
+              letterSpacing: 2.0,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF8CA0B8),
+            ),
+          ),
           const SizedBox(height: 8),
           for (final b in bars)
-            _line('${b.mark} ${b.position}',
-                b.count == 0
-                    ? 'not laid out: no bar count up to 8 carries ${b.requiredMm2.toStringAsFixed(0)} mm2'
-                    : '${b.label}  ·  ${b.areaMm2.toStringAsFixed(0)} mm2 against '
+            _line(
+              '${b.mark} ${b.position}',
+              b.count == 0
+                  ? 'not laid out: no bar count up to 8 carries ${b.requiredMm2.toStringAsFixed(0)} mm2'
+                  : '${b.label}  ·  ${b.areaMm2.toStringAsFixed(0)} mm2 against '
                         '${b.requiredMm2.toStringAsFixed(0)}  ·  ${b.lengthM.toStringAsFixed(2)} m  ·  '
-                        '${b.weightKg.toStringAsFixed(1)} kg'),
+                        '${b.weightKg.toStringAsFixed(1)} kg',
+            ),
           const SizedBox(height: 10),
           const BeamBarShapes(),
           const SizedBox(height: 6),
           Text(
             'Bar lengths stop at the support: anchorage and lap are not added, because his Ld table is not '
             'transcribed yet. They are not guessed.',
-            style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, height: 1.4, color: Sheet.p.muted),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: ['NotoSansArabic'],
+              fontSize: 11,
+              height: 1.4,
+              color: Sheet.p.muted,
+            ),
           ),
           const SizedBox(height: 12),
           const Text(
             'The moments are the elastic solution for this line: three-moment equation over its own spans, '
             'end supports pinned. The section is chosen here by the app from those moments, using his '
             'workbook\'s own flexure and shear formulas.',
-            style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11.5, height: 1.45, color: Color(0xFF9FB2C7)),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: ['NotoSansArabic'],
+              fontSize: 11.5,
+              height: 1.45,
+              color: Color(0xFF9FB2C7),
+            ),
           ),
           const SizedBox(height: 8),
           for (final a in d.assumptions)
             Padding(
               padding: const EdgeInsets.only(bottom: 3),
-              child: Text('· $a',
-                  style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, height: 1.4, color: Sheet.p.muted)),
+              child: Text(
+                '· $a',
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontSize: 11,
+                  height: 1.4,
+                  color: Sheet.p.muted,
+                ),
+              ),
             ),
         ],
       ),
@@ -308,15 +424,34 @@ class BeamLineScreen extends StatelessWidget {
   }
 
   Widget _line(String k, String v) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 2.5),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          SizedBox(
-            width: 108,
-            child: Text(k, style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11.5, color: Sheet.p.muted)),
+    padding: const EdgeInsets.symmetric(vertical: 2.5),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 108,
+          child: Text(
+            k,
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: ['NotoSansArabic'],
+              fontSize: 11.5,
+              color: Sheet.p.muted,
+            ),
           ),
-          Expanded(
-            child: Text(v, style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11.5, color: Sheet.p.ink)),
+        ),
+        Expanded(
+          child: Text(
+            v,
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: ['NotoSansArabic'],
+              fontSize: 11.5,
+              color: Sheet.p.ink,
+            ),
           ),
-        ]),
-      );
+        ),
+      ],
+    ),
+  );
 }
