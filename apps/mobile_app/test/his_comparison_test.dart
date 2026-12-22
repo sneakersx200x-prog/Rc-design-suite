@@ -79,29 +79,40 @@ void main() {
   });
 
   test(
-    'the total row is the four families, and the difference is explained',
+    'the total row is every line both sides print, and the difference adds up',
     () {
       final report = _report();
       final total = report.rows().last;
-      expect(total.element, 'Steel, four families, total');
-      final parts =
-          report.footingSteelKg +
-          report.columnSteelKg +
-          report.beamSteelKg +
-          report.slabSteelKg;
+      expect(total.element, 'Steel, every line both sides print');
+      final parts = report.ourSteelAll;
       expect(
         double.parse(total.ourValue.split(' ').first),
         closeTo(parts, 0.05),
       );
       expect(
         double.parse(total.hisValue.split(' ').first),
-        closeTo(report.hisSteelFourFamilies, 0.05),
+        closeTo(report.hisSteelAll, 0.05),
       );
       // The named reasons must account for the whole difference, or the page is
       // saying "here is what explains it" and leaving part of it unexplained.
       final lines = report.reconciliation();
       expect(lines.last, contains('nothing in the difference is left unnamed'));
-      expect(lines.last, contains('1035.0'));
+      expect(
+        lines.last,
+        contains('so nothing in the difference is left unnamed'),
+      );
+      // The reconciliation must add to the total row's own difference.
+      final numbers = lines
+          .take(lines.length - 1)
+          .map((l) => RegExp(r'-?\d+\.\d kg').firstMatch(l)?.group(0))
+          .whereType<String>()
+          .map((t) => double.parse(t.split(' ').first))
+          .toList();
+      expect(numbers.length, greaterThanOrEqualTo(8));
+      expect(
+        numbers.reduce((a, b) => a + b),
+        closeTo(report.steelUnexplained, 0.15),
+      );
     },
   );
 

@@ -101,19 +101,48 @@ class HisComparisonPdfReport {
   /// His slab steel, BOQ D20, in kilograms.
   static const hisSlabSteelKg = 8649.14117454559;
 
+  /// His pile cap steel, BOQ D116, in kilograms. His book carries it in a block
+  /// below the bill table, so it is not in the eleven lines of the table itself.
+  static const hisPileCapSteelKg = 2489.81541070451;
+
+  /// His combined footing steel, BOQ D117, in kilograms.
+  static const hisCombinedSteelKg = 465.056746351029;
+
+  /// His tie beam steel, BOQ D30, in kilograms.
+  static const hisTieBeamSteelKg = 602.5;
+
+  /// His cap and combined footing concrete together, BOQ D120, in m3.
+  static const hisCapAndCombinedConcreteM3 = 54.8601599795252;
+
   /// His beam stirrups, BOQ D25. They are inside his beam line and outside our
   /// schedule, so the difference they make has to be named.
   static const hisBeamStirrupKg = 1713.95314426634;
 
   /// The steel of the four families both sides print. His pile cap and combined
   /// footing have no counterpart in his book, so they are outside this total.
-  double get ourSteelFourFamilies =>
-      footingSteelKg + columnSteelKg + beamSteelKg + slabSteelKg;
-  double get hisSteelFourFamilies =>
-      hisFootingSteelKg + hisColumnSteelKg + hisBeamSteelKg + hisSlabSteelKg;
+  /// Every steel line each side prints. Ours: the four families plus the pile
+  /// cap. His: the eleven lines of his bill table plus the three below it that
+  /// his own total adds (pile cap, combined footing, stairs blank).
+  double get ourSteelAll =>
+      footingSteelKg +
+      columnSteelKg +
+      beamSteelKg +
+      slabSteelKg +
+      pileCapSteelKg;
+  double get hisSteelAll =>
+      hisFootingSteelKg +
+      hisColumnSteelKg +
+      hisBeamSteelKg +
+      hisSlabSteelKg +
+      hisTieBeamSteelKg +
+      hisPileCapSteelKg +
+      hisCombinedSteelKg;
+  double get pileCapSteelKg => pileCap.steelBottomKg + pileCap.steelTopKg;
+  double get ourCapAndCombinedConcreteM3 =>
+      pileCap.concreteM3 + combined.selfWeightKn / combined.i.concreteDensity;
 
   /// What is left when the named reasons are taken out, in kilograms.
-  double get steelUnexplained => ourSteelFourFamilies - hisSteelFourFamilies;
+  double get steelUnexplained => ourSteelAll - hisSteelAll;
 
   /// His own sentence on every active column block, Columns DD10 and the five
   /// below it, verbatim.
@@ -147,21 +176,14 @@ class HisComparisonPdfReport {
       ourStatus: 'converged in 3 passes; same cover REVIEW',
     ),
     HisComparisonRow(
-      element: 'Concrete, pile cap',
-      hisValue: '',
-      ourValue: '${_f(pileCap.concreteM3, 3)} m3',
-      hisCell: 'Footings C9: "Cap not active"',
-      hisStatus: 'his book designs no pile cap',
-      ourStatus: 'designed here, so no comparison',
-    ),
-    HisComparisonRow(
-      element: 'Concrete, combined footing',
-      hisValue: '',
-      ourValue:
-          '${_f(combined.selfWeightKn / combined.i.concreteDensity, 3)} m3',
-      hisCell: 'no combined footing in his book',
-      hisStatus: 'his book designs none',
-      ourStatus: 'designed here, so no comparison',
+      element: 'Concrete, cap and combined',
+      hisValue: '${_f(hisCapAndCombinedConcreteM3, 3)} m3',
+      ourValue: '${_f(ourCapAndCombinedConcreteM3, 3)} m3',
+      hisCell: 'BOQ D120',
+      hisStatus: 'one figure for both, below his bill table',
+      ourStatus:
+          'cap ${_f(pileCap.concreteM3, 3)} + combined '
+          '${_f(combined.selfWeightKn / combined.i.concreteDensity, 3)}',
     ),
     HisComparisonRow(
       element: 'Steel, footings',
@@ -198,6 +220,30 @@ class HisComparisonPdfReport {
       ourStatus:
           'the slab marks are one floor: ${_f(schedule.slabSteelKg, 1)} x '
           '${project.model.floors}',
+    ),
+    HisComparisonRow(
+      element: 'Steel, pile cap',
+      hisValue: '${_f(hisPileCapSteelKg, 1)} kg',
+      ourValue: '${_f(pileCapSteelKg, 1)} kg',
+      hisCell: 'BOQ D116',
+      hisStatus: 'below his bill table, inside his total',
+      ourStatus: 'the cap on the Pile cap pages',
+    ),
+    HisComparisonRow(
+      element: 'Steel, combined footing',
+      hisValue: '${_f(hisCombinedSteelKg, 1)} kg',
+      ourValue: 'not carried',
+      hisCell: 'BOQ D117',
+      hisStatus: 'below his bill table, inside his total',
+      ourStatus: 'our combined footing rolls no kilograms, and says so',
+    ),
+    HisComparisonRow(
+      element: 'Steel, tie beams',
+      hisValue: '${_f(hisTieBeamSteelKg, 1)} kg',
+      ourValue: 'none designed',
+      hisCell: 'BOQ D30',
+      hisStatus: 'his bill carries tie beams',
+      ourStatus: 'this set designs no tie beams',
     ),
     HisComparisonRow(
       element: 'Column sections',
@@ -258,41 +304,57 @@ class HisComparisonPdfReport {
       ourStatus: 'converged',
     ),
     HisComparisonRow(
-      element: 'Steel, four families, total',
-      hisValue: '${_f(hisSteelFourFamilies, 1)} kg',
-      ourValue: '${_f(ourSteelFourFamilies, 1)} kg',
-      hisCell: 'BOQ D20, D22:D25, D26:D27, D28:D29',
-      hisStatus: 'his four families, whole building',
+      element: 'Steel, every line both sides print',
+      hisValue: '${_f(hisSteelAll, 1)} kg',
+      ourValue: '${_f(ourSteelAll, 1)} kg',
+      hisCell: 'BOQ D20:D30 and D116:D118',
+      hisStatus: 'his own total, BOQ D32, is the same figure',
       ourStatus:
-          '${ourSteelFourFamilies >= hisSteelFourFamilies ? 'ours heavier' : 'ours lighter'} '
-          'by ${_f((ourSteelFourFamilies - hisSteelFourFamilies).abs(), 1)} kg; '
-          'cap and combined footing excluded, his book has neither',
+          '${ourSteelAll >= hisSteelAll ? 'ours heavier' : 'ours lighter'} by '
+          '${_f((ourSteelAll - hisSteelAll).abs(), 1)} kg, and that small '
+          'number hides offsets in both directions: the next sheet adds them up',
     ),
   ];
 
-  /// The difference, item by item. It adds up to the total row's difference,
-  /// which is the point of printing it.
+  /// The difference, item by item. The lines add to the total row's
+  /// difference, which is the point of printing them: a net figure of a few
+  /// kilograms hides offsets of tonnes in both directions.
   List<String> reconciliation() {
     final slabs = slabSteelKg - hisSlabSteelKg;
     final beams = beamSteelKg - (hisBeamSteelKg - hisBeamStirrupKg);
     final columns = columnSteelKg - hisColumnSteelKg;
     final footings = footingSteelKg - hisFootingSteelKg;
+    final cap = pileCapSteelKg - hisPileCapSteelKg;
+    final sum =
+        slabs +
+        beams -
+        hisBeamStirrupKg +
+        columns +
+        footings -
+        hisTieBeamSteelKg -
+        hisCombinedSteelKg +
+        cap;
     return [
       'Slab steel: ${_f(slabs, 1)} kg, ours heavier. Our slab marks carry more '
-          'steel per square metre than his bill does; it is a design difference, '
-          'not a scope one, and it is the one line I cannot reduce to a cell.',
+          'steel per square metre than his bill does; a design difference, not a '
+          'scope one, and the one line I cannot reduce to a cell.',
       'Beam bars, stirrups left out on both sides: ${_f(beams, 1)} kg, ours '
           'heavier.',
       'Beam stirrups: ${_f(-hisBeamStirrupKg, 1)} kg. His beam line carries '
           'them (BOQ D25); our bar schedule carries no stirrup weight at all.',
       'Column steel: ${_f(columns, 1)} kg, ours lighter, the same 23 percent '
-          'that separates his three representative positions from our '
-          'per-column sizing.',
+          'that separates his representative positions from our per-column '
+          'sizing.',
       'Footing steel: ${_f(footings, 1)} kg, ours lighter.',
-      'Those five lines add to ${_f(slabs + beams - hisBeamStirrupKg + columns + footings, 1)} '
-          'kg against a total-row difference of '
-          '${_f(ourSteelFourFamilies - hisSteelFourFamilies, 1)} kg, so nothing '
-          'in the difference is left unnamed.',
+      'Tie beam steel: ${_f(-hisTieBeamSteelKg, 1)} kg. His bill prices tie '
+          'beams (BOQ D30); this set designs none.',
+      'Combined footing steel: ${_f(-hisCombinedSteelKg, 1)} kg. His book prices '
+          'it (BOQ D117); our combined footing engine rolls no kilograms.',
+      'Pile cap steel: ${_f(cap, 1)} kg. The two engines agree on the cap to a '
+          'hundredth of a kilogram.',
+      'Those eight lines add to ${_f(sum, 1)} kg against a total-row difference '
+          'of ${_f(ourSteelAll - hisSteelAll, 1)} kg, so nothing in the '
+          'difference is left unnamed.',
     ];
   }
 
@@ -306,19 +368,19 @@ class HisComparisonPdfReport {
       'needs a decision from him, because it is a code requirement, not a '
       'quantity.';
 
+  /// Two things in his book that are worth naming, both recounted by me on
+  /// b432 after an earlier claim of mine about his status cells was wrong.
   static const _staleNote =
-      'His bill\'s steel total does not match its own lines either: BOQ D32 '
-      'prints 25,704.8 kg where the eleven lines above it add to 22,749.9 kg, a '
-      'gap of 2,954.9 kg with no line to explain it, and D33 labelled "Total '
-      'steel (t)" carries the with-wastage figure 27.761 rather than the net one. '
-      'That is why the total row above sums his lines itself instead of quoting '
-      'his total. '
-      'Two summary cells of his column sheet do not match the rows under them. '
-      'Columns K5/K6 prints 24 numeric failures where his own status column '
-      'gives 6, the six active blocks, and all six say the numerical checks '
-      'pass; Columns O6 prints a size histogram that counts the eighteen '
-      'inactive rows of the table. Both are cached values from an earlier state '
-      'of his sheet, and both are read as the state of his column design.';
+      'His column sheet carries four blocks of six rows, twenty-four blocks in '
+      'all, and every one of the twenty-four status cells reads the same: '
+      'numerical checks OK, FAIL FIRE on the cover. The count of twenty-four is '
+      'right, and the size line "18 x 500 | 3 x 450 | 2 x 400 | 1 x 350" is a '
+      'true count of those twenty-four blocks. The one thing in his book that '
+      'does not hold together is smaller and it is in the bill: D32, labelled '
+      'net, is the sum of the eleven lines plus the three below the table '
+      '(pile cap, combined footing, stairs blank), while D33, labelled "Total '
+      'steel (t)", divides the gross figure with wastage. Two bases, one under '
+      'the other, and the tonnes cell he quotes is the gross one.';
 
   Future<List<int>> build() async {
     final f = await ReportFonts.load();
@@ -443,9 +505,8 @@ class HisComparisonPdfReport {
     meta: [
       ('Project', project.name),
       (
-        'Steel, four families',
-        'ours ${_f(ourSteelFourFamilies, 1)} kg against his '
-            '${_f(hisSteelFourFamilies, 1)} kg',
+        'Steel, every line',
+        'ours ${_f(ourSteelAll, 1)} kg against his ${_f(hisSteelAll, 1)} kg',
       ),
     ],
     flow: [
@@ -457,7 +518,7 @@ class HisComparisonPdfReport {
       pw.SizedBox(height: 3),
       for (final line in reconciliation()) pw.Text('· $line', style: f.t(7.2)),
       pw.SizedBox(height: 10),
-      ReportShell.heading(f, 'TWO OF HIS SUMMARY CELLS DISAGREE WITH HIS ROWS'),
+      ReportShell.heading(f, 'ONE CELL IN HIS BILL SITS ON A DIFFERENT BASE'),
       pw.SizedBox(height: 3),
       pw.Text(_staleNote, style: f.t(7.6)),
       pw.SizedBox(height: 8),
