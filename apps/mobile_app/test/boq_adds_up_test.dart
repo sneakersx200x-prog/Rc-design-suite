@@ -1,0 +1,88 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/column_convergence.dart';
+import 'package:astruct/combined_footing_engine.dart';
+import 'package:astruct/footing_engine.dart';
+import 'package:astruct/pile_cap_engine.dart';
+import 'package:astruct/report/boq_pdf.dart';
+import 'package:astruct/schedule_engine.dart';
+
+// The bill of quantities prints a total under the lines it adds. This is the
+// test that keeps that promise: every total must equal the sum of the printed
+// parts in the same section, to the last digit the page prints, and every
+// printed string must be the quantity it stands for. A bill whose total is a
+// number of its own is worse than no bill, because a reader prices from it.
+
+BoqPdfReport _boq() {
+  final model = BuildingModel();
+  return BoqPdfReport(
+    projectName: 'Test project',
+    revision: 'A',
+    date: DateTime(2026, 12, 22),
+    isDemo: true,
+    footings: footingsForModel(model),
+    columns: convergeColumns(model).design,
+    schedule: scheduleForModel(model),
+    pileCap: PileCapDesign(const PileCapInput()),
+    combined: CombinedFootingDesign(const CombinedFootingInput()),
+    wallCount: 4,
+  );
+}
+
+void main() {
+  test('every total on the bill equals the lines above it', () {
+    final boq = _boq();
+    for (final section in boq.sections()) {
+      final total = section.totalLine;
+      if (total == null) continue;
+      expect(
+        total.amount,
+        closeTo(section.partsSum, 0.0005),
+        reason:
+            'the ${total.label} line is ${total.amount} but the parts under it '
+            'add to ${section.partsSum}',
+      );
+    }
+  });
+
+  test('each printed string is the quantity it stands for', () {
+    final boq = _boq();
+    for (final section in boq.sections()) {
+      for (final line in section.lines) {
+        final printed = double.parse(line.value);
+        final places = line.value.contains('.')
+            ? line.value.split('.').last.length
+            : 0;
+        expect(
+          printed,
+          closeTo(line.printedAmount, 0.5 * _pow10(-places) + 1e-9),
+          reason: '${line.label} prints ${line.value} ${line.unit}',
+        );
+      }
+    }
+  });
+
+  test('the bill totals are the sections the pages print, not new numbers', () {
+    final boq = _boq();
+    final concrete = boq.sections().first;
+    expect(concrete.lines.length, 6, reason: 'five parts and the total');
+    expect(concrete.parts.length, 5);
+    expect(concrete.totalLine!.amount, closeTo(boq.totalConcrete, 1e-9));
+
+    final steel = boq.sections()[1];
+    expect(steel.lines.length, 6);
+    expect(steel.totalLine!.amount, closeTo(boq.totalSteel, 1e-9));
+
+    final formwork = boq.sections()[3];
+    expect(formwork.lines.length, 3, reason: 'two parts and the total');
+    expect(formwork.totalLine!.amount, closeTo(boq.totalFormwork, 1e-9));
+  });
+}
+
+double _pow10(int places) {
+  var v = 1.0;
+  for (var i = 0; i < places; i++) {
+    v *= 10;
+  }
+  return v;
+}

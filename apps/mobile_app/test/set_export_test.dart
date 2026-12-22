@@ -354,7 +354,7 @@ void _inputsAndLoads() {
       lines.first,
       columnWidthM: model.columnSideM,
     );
-    final printed = first.designLoadKNm.toStringAsFixed(2);
+    final printed = first.designLoadKNm.toStringAsFixed(3);
     expect(
       pages[2],
       contains(printed),

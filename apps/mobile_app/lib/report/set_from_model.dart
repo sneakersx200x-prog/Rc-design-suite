@@ -5,6 +5,7 @@ import '../column_convergence.dart';
 import '../slab_engine.dart';
 import '../slab_two_way.dart';
 import 'beam_pdf.dart';
+import 'boq_pdf.dart';
 import 'inputs_pdf.dart';
 import '../footing_engine.dart';
 import 'combined_footing_pdf.dart';
@@ -373,6 +374,28 @@ SetPdfReport setForModel(
               design: beams[i].design.design,
               isDemo: isDemo,
             ).page(f, doc, sheetNumber: first + i, sheetCount: total),
+        ],
+      ),
+      ReportMember(
+        title: 'Bill of quantities',
+        count: 1,
+        verdicts: const [
+          'ARITHMETIC: summed from the designs in this set, each line naming its sheets',
+        ],
+        page: (f, doc, first, total) => [
+          BoqPdfReport(
+            projectName: projectName,
+            revision: revision,
+            date: date,
+            isDemo: isDemo,
+            footings: footingsForModel(model),
+            columns: convergeColumns(model).design,
+            schedule:
+                withSlabs ?? schedule ?? const BarSchedule(rows: [], note: ''),
+            pileCap: PileCapDesign(const PileCapInput()),
+            combined: CombinedFootingDesign(const CombinedFootingInput()),
+            wallCount: walls.length,
+          ).page(f, doc, sheetNumber: first, sheetCount: total),
         ],
       ),
     ],
