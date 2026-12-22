@@ -164,9 +164,12 @@ SetPdfReport setForModel(
       ReportMember(
         title: 'Footings',
         count: 2,
+        // One status per sheet, or the family count is a guess: page one is the
+        // model's footings, page two is his parity case, and both carry the same
+        // REVIEW for the same reason.
         verdicts: const [
-          'REVIEW: his own Footings sheet prints review OPEN and footing code/model OPEN; '
-              'the model is not verified against a code clause',
+          'REVIEW: the footing model is not verified against a code clause',
+          'REVIEW: his own Footings sheet prints review OPEN and footing code/model OPEN',
         ],
         page: (f, doc, first, total) => [
           FootingPdfReport(
