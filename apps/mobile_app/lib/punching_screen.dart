@@ -1,0 +1,375 @@
+// Punching shear on screen: the block his sheet carries at Inputs 270 to 295,
+// with the inputs he asks for at the top so the verdict can be seen moving.
+//
+// The screen says the same three things the sheet says. The exact method only
+// lights up for an interior column. A blank moment is a REVIEW and never a
+// pass. And the note under the block is printed in his own words, because the
+// quirk it describes (term 1 built as printed) is in the numbers, not in a
+// comment somewhere else.
+
+import 'package:material_ui/material_ui.dart';
+
+import 'design/sheet_scaffold.dart';
+import 'design/tokens.dart';
+import 'family_verdict.dart';
+import 'l10n.dart';
+import 'punching_engine.dart';
+
+class PunchingScreen extends StatefulWidget {
+  const PunchingScreen({super.key});
+
+  @override
+  State<PunchingScreen> createState() => _PunchingScreenState();
+}
+
+class _PunchingScreenState extends State<PunchingScreen> {
+  // His own sheet's inputs, so the screen opens on the state his workbook is
+  // in: an edge column, M blank, and the interior-only sentence.
+  int _type = 2;
+  final _a = TextEditingController(text: '300');
+  final _b = TextEditingController(text: '500');
+  final _d = TextEditingController(text: '200');
+  final _qup = TextEditingController(text: '400');
+  final _q = TextEditingController(text: '300');
+  final _m = TextEditingController(text: '');
+  int _tab = 0;
+
+  @override
+  void dispose() {
+    for (final c in [_a, _b, _d, _qup, _q, _m]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  double? _num(TextEditingController c) {
+    final t = c.text.trim();
+    if (t.isEmpty) return null;
+    return double.tryParse(t);
+  }
+
+  /// Null until the four dimensions and the punching force are held: a design
+  /// from half an input is not a design.
+  PunchDesign? get _design {
+    final a = _num(_a), b = _num(_b), d = _num(_d), qup = _num(_qup);
+    if (a == null || b == null || d == null || qup == null) return null;
+    if (a <= 0 || b <= 0 || d <= 0) return null;
+    return PunchInput(
+      columnType: _type,
+      aMm: a,
+      bMm: b,
+      dMm: d,
+      qupKn: qup,
+      qKn: _num(_q),
+      momentKnm: _num(_m),
+    ).design();
+  }
+
+  Color _tone(String v) => v.startsWith('⚠')
+      ? Sheet.p.fail
+      : (v.startsWith('✓') ? Sheet.p.pass : Sheet.p.review);
+
+  @override
+  Widget build(BuildContext context) {
+    final d = _design;
+    final verdict = d?.verdict ?? punchMNotHeld;
+    final tone = _tone(verdict);
+    // A row that clears q is OPEN, not CLEAN: it passed the check it ran, and
+    // the model behind it still disclaims itself (C_CD is defined in neither
+    // print, and the Eq 6-25 pairing is a REVIEW on his own page).
+    final family = verdict.startsWith('⚠')
+        ? const FamilyVerdict(fail: 1, review: 0, open: 0, clean: 0, empty: 0)
+        : (verdict.startsWith('✓')
+            ? const FamilyVerdict(fail: 0, review: 0, open: 1, clean: 0, empty: 0)
+            : const FamilyVerdict(fail: 0, review: 1, open: 0, clean: 0, empty: 0));
+    return SheetScaffold(
+      title: tr('Punching'),
+      subtitle: 'PUNCHING / ECP 203-2025',
+      stateWord: family.word,
+      stateColor: tone,
+      tabs: [tr('SHEAR'), tr('EXACT')],
+      tabIndex: _tab,
+      onTab: (i) => setState(() => _tab = i),
+      children: _tab == 0 ? _shear(d) : _exact(d),
+    );
+  }
+
+  Widget _verdictBox(String verdict, {String? sub}) {
+    final tone = _tone(verdict);
+    return Container(
+      margin: const EdgeInsets.only(top: 10, bottom: 8),
+      padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(10),
+        color: tone.withValues(alpha: 0.10),
+        border: Border.all(color: tone.withValues(alpha: 0.38)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(verdict,
+            style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 10.5,
+                height: 1.35,
+                fontWeight: FontWeight.w700,
+                color: tone)),
+        if (sub != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 3),
+            child: Text(sub,
+                style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 9,
+                    height: 1.35,
+                    color: Sheet.p.muted)),
+          ),
+      ]),
+    );
+  }
+
+  List<Widget> _shear(PunchDesign? d) {
+    return [
+      SectionLabel(tr('INPUTS'), trailing: tr('his sheet, C270 to C274')),
+      const SizedBox(height: 8),
+      Row(children: [
+        for (final t in [1, 2, 3])
+          Padding(
+            padding: const EdgeInsets.only(right: 6),
+            child: GestureDetector(
+              onTap: () => setState(() => _type = t),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                  color: _type == t
+                      ? MColors.blue500.withValues(alpha: 0.16)
+                      : Sheet.p.fill.withValues(alpha: 0.04),
+                  border: Border.all(
+                      color: _type == t
+                          ? MColors.blue500.withValues(alpha: 0.6)
+                          : Sheet.p.fill.withValues(alpha: 0.12)),
+                ),
+                child: Text(
+                  tr(t == 1 ? 'interior' : (t == 2 ? 'edge' : 'corner')),
+                  style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.w600,
+                      color: _type == t ? MColors.blue500 : Sheet.p.ink),
+                ),
+              ),
+            ),
+          ),
+      ]),
+      const SizedBox(height: 8),
+      _field('a', _a, 'mm', 'C271'),
+      _field('b', _b, 'mm', 'C272'),
+      _field('d', _d, 'mm', 'C273'),
+      _field('Qup', _qup, 'kN', 'C274'),
+      const SizedBox(height: 10),
+      SectionLabel(tr('CRITICAL PERIMETER AND CAPACITY, EQ 4-46')),
+      if (d == null)
+        _kv('bo', '—', 'mm', 'C275')
+      else ...[
+        _kv('bo', _f(d.boMm, 0), 'mm', 'C275'),
+        _kv('alpha', _f(d.alpha, 0), '', 'C276'),
+        _kv('lambda_s', _f(d.lambdaS, 3), '', 'C277'),
+        _kv('qcup a', _f(d.qcupA, 3), 'N/mm²', 'C278'),
+        _kv('qcup b', _f(d.qcupB, 3), 'N/mm²', 'C279'),
+        _kv('qcup c', _f(d.qcupC, 3), 'N/mm²', 'C280'),
+        _kv('qcup used', _f(d.qcupUsed, 3), 'N/mm²', 'C281'),
+        _kv('qup = Qup/(bo·d)', _f(d.qupConcentric, 3), 'N/mm²', 'C282'),
+        _kv('qup/qcup', _f(d.ratioConcentric, 3), '', 'C283'),
+        _kv('capacity', _f(d.capacityKn, 1), 'kN', 'C284'),
+      ],
+      const SizedBox(height: 10),
+      SectionLabel(tr('MOMENT TRANSFER, SIMPLIFIED, EQ 6-25')),
+      _field('Q', _q, 'kN', 'C287'),
+      _field('M', _m, 'kN·m', 'M287'),
+      if (d != null) ...[
+        _kv('beta', _f(d.beta, 2), '', 'C290'),
+        _kv('q = Q·beta/(bo·d)', _f(d.qSimplified, 3), 'N/mm²', 'C291'),
+        _kv('q/qcup', _f(d.ratioSimplified, 3), '', 'C293'),
+        _kv('Q max', _f(d.maxQKn, 1), 'kN', 'C294'),
+      ],
+      _verdictBox(
+        _design?.verdict ?? punchMNotHeld,
+        sub: tr('The exact method of 6-2-5-6 has its own tab, and it is the one that decides on an interior column.'),
+      ),
+      const SizedBox(height: 6),
+      Text(
+        tr('The pairing of Eq 6-25 with the Eq 4-46 capacity is a REVIEW on his own page, not a pass here. Nothing on this screen transfers a moment for an edge or corner column.'),
+        style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 9.5,
+            height: 1.4,
+            color: Sheet.p.muted),
+      ),
+    ];
+  }
+
+  List<Widget> _exact(PunchDesign? d) {
+    return [
+      SectionLabel(tr('EXACT METHOD, EQS 6-20 TO 6-23'), trailing: tr('interior only')),
+      const SizedBox(height: 8),
+      if (d == null || !d.exactActive) ...[
+        _verdictBox(
+          punchInteriorOnly,
+          sub: tr('The block stays blank on an edge or corner column, which is where his sheet leaves it.'),
+        ),
+      ] else ...[
+        _kv('b1 = c1 + d', _f(d.b1Mm, 0), 'mm', 'M288'),
+        _kv('b2 = c2 + d', _f(d.b2Mm, 0), 'mm', 'M289'),
+        _kv('gamma_f, Eq 6-20', _f(d.gammaF, 4), '', 'M290'),
+        _kv('gamma_v, Eq 6-21', _f(d.gammaV, 4), '', 'M291'),
+        _kv('Jcy, Eq 6-23', _f(d.jcyMm4, 0), 'mm⁴', 'M292'),
+        _kv('term 1 of Jcy', _f(d.termOneMm4, 0), 'mm⁴', 'M292'),
+        _kv('term 1 / Jcy', _f(d.termOneShare, 4), '', ''),
+        _kv('q exact, Eq 6-23', _f(d.qExact, 3), 'N/mm²', 'M293'),
+        _kv('qcup used', _f(d.qcupUsed, 3), 'N/mm²', 'C281'),
+        _verdictBox(
+          d.verdict,
+          sub: d.input.momentKnm == null
+              ? tr('M is blank, so there is nothing to compare: the sheet refuses to pass this row.')
+              : null,
+        ),
+      ],
+      const SizedBox(height: 8),
+      Container(
+        padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(10),
+          color: Sheet.p.review.withValues(alpha: 0.08),
+          border: Border.all(color: Sheet.p.review.withValues(alpha: 0.30)),
+        ),
+        child: Text(
+          punchExactNote,
+          style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 9,
+              height: 1.45,
+              color: Sheet.p.review),
+        ),
+      ),
+    ];
+  }
+
+  Widget _field(String label, TextEditingController c, String unit, String cell) => Padding(
+        padding: const EdgeInsets.only(bottom: 5),
+        child: Row(children: [
+          SizedBox(
+            width: 34,
+            child: Text(label,
+                style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 10,
+                    color: Sheet.p.muted)),
+          ),
+          Expanded(
+            child: Container(
+              height: 30,
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(7),
+                color: Sheet.p.fill.withValues(alpha: 0.05),
+                border: Border.all(color: Sheet.p.fill.withValues(alpha: 0.14)),
+              ),
+              child: TextField(
+                controller: c,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                cursorColor: Sheet.p.ink,
+                style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 11,
+                    color: Sheet.p.ink),
+                // The field paints on the sheet's own ground, not on a white
+                // Material surface: a white box on the navy sheet, with white
+                // ink in it, is an input nobody can read.
+                decoration: const InputDecoration(
+                    isDense: true,
+                    filled: false,
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    contentPadding: EdgeInsets.zero),
+                onChanged: (_) => setState(() {}),
+              ),
+            ),
+          ),
+          SizedBox(
+            width: 40,
+            child: Padding(
+              padding: const EdgeInsets.only(left: 6),
+              child: Text(unit,
+                  style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontSize: 8.5,
+                      color: Sheet.p.muted)),
+            ),
+          ),
+          SizedBox(
+            width: 34,
+            child: Text(cell,
+                textAlign: TextAlign.right,
+                style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 8,
+                    color: Sheet.p.muted.withValues(alpha: 0.8))),
+          ),
+        ]),
+      );
+
+  Widget _kv(String label, String value, String unit, String cell) => Padding(
+        padding: const EdgeInsets.only(bottom: 4),
+        child: Row(children: [
+          Expanded(
+            flex: 4,
+            child: Text(label,
+                style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 9.5,
+                    color: Sheet.p.muted)),
+          ),
+          Expanded(
+            flex: 5,
+            child: Text(value,
+                style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w600,
+                    color: Sheet.p.ink)),
+          ),
+          SizedBox(
+            width: 44,
+            child: Text(unit,
+                style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 8.5,
+                    color: Sheet.p.muted)),
+          ),
+          SizedBox(
+            width: 30,
+            child: Text(cell,
+                textAlign: TextAlign.right,
+                style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 8,
+                    color: Sheet.p.muted.withValues(alpha: 0.8))),
+          ),
+        ]),
+      );
+
+  static String _f(double? v, int digits) => v == null ? '—' : v.toStringAsFixed(digits);
+}

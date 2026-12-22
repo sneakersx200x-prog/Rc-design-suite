@@ -20,7 +20,7 @@ class ModuleGlyph extends StatelessWidget {
   }
 }
 
-enum GlyphKind { beam, slab, column, wall, footing, pileCap, schedule, steel, analysis, reports }
+enum GlyphKind { beam, slab, column, wall, footing, pileCap, schedule, punch, steel, analysis, reports }
 
 class _GlyphPainter extends CustomPainter {
   _GlyphPainter(this.kind, this.dim);
@@ -126,6 +126,20 @@ class _GlyphPainter extends CustomPainter {
           canvas.drawLine(Offset(9, y + 3), Offset(20, y + 3), accent);
           canvas.drawLine(Offset(24, y + 3), Offset(35, y + 3), ink);
         }
+      case GlyphKind.punch:
+        // Punching: the column footprint, the critical perimeter dashed round
+        // it at d from the face, and the force coming down through it.
+        canvas.drawRect(Rect.fromLTRB(17, 17, 27, 27), ink);
+        for (var i = 0; i < 4; i++) {
+          final x = 10.0 + i * 6.0;
+          canvas.drawLine(Offset(x, 12), Offset(x + 4, 12), soft);
+          canvas.drawLine(Offset(x, 32), Offset(x + 4, 32), soft);
+        }
+        canvas.drawLine(const Offset(10, 12), const Offset(10, 32), soft);
+        canvas.drawLine(const Offset(34, 12), const Offset(34, 32), soft);
+        canvas.drawLine(const Offset(22, 3), const Offset(22, 12), accent);
+        canvas.drawLine(const Offset(18.5, 8.5), const Offset(22, 12), accent);
+        canvas.drawLine(const Offset(25.5, 8.5), const Offset(22, 12), accent);
       case GlyphKind.steel:
         canvas.drawLine(const Offset(10, 13), const Offset(34, 13), ink);
         canvas.drawLine(const Offset(10, 31), const Offset(34, 31), ink);

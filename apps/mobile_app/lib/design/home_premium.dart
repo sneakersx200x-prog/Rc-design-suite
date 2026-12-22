@@ -25,6 +25,7 @@ import '../walls_screen.dart';
 import '../footing_screen.dart';
 import '../pile_cap_screen.dart';
 import '../slab_screen.dart';
+import '../punching_screen.dart';
 import 'iso_frame.dart';
 import 'module_glyphs.dart';
 import '../loads_screen.dart';
@@ -72,6 +73,8 @@ class _HomePremiumState extends State<HomePremium> {
         (_) => const BeamsScreen()),
     _Module(tr('Slabs'), tr('Solid, flat, panel tables'), GlyphKind.slab, _Engine.ownEngine,
         (_) => const SlabScreen()),
+    _Module(tr('Punching'), tr('Critical perimeter, both methods'), GlyphKind.punch, _Engine.ownEngine,
+        (_) => const PunchingScreen()),
     _Module(tr('Columns'), tr('Axial and biaxial'), GlyphKind.column, _Engine.ownEngine,
         (_) => const _Legacy(ColumnScreen())),
     _Module(tr('Walls'), tr('Shear walls, both routes'), GlyphKind.wall, _Engine.ownEngine,

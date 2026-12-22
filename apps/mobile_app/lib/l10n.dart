@@ -295,7 +295,6 @@ const Map<String, String> _ar = {
 
   'PANELS': 'البلاطات',
   'PANELS, THEN THE ONE-WAY DESIGN': 'البلاطات، ثم تصميم الاتجاه الواحد',
-  'INPUTS': 'المدخلات',
   "written to the sheet's cells on run": 'تُكتب في خلايا الشيت عند التشغيل',
   'FIXED BY THE SHEET': 'مثبّت من الشيت',
   'not an input here': 'ليس مدخلاً هنا',
@@ -481,6 +480,27 @@ const Map<String, String> _ar = {
   'Live factor': 'معامل الحي',
   'The frame analysis is fed by these numbers: every beam line carries its slab by its own tributary width, its own weight and the wall where there is one, and the live load separately. Each field above is editable and every edit re-runs the calculation and the frame with it.':
       'تحليل الإطار يُغذَّى من هذه الأرقام: كل خط كمرة يحمل بلاطته بعرض تجميعه الخاص، ووزنه الذاتي، والحائط حيث يوجد، والحمل الحي منفصلاً. وكل حقل أعلاه قابل للتعديل وكل تعديل يعيد حساب الأحمال والإطار معها.',
+
+  // Punching
+  'Punching': 'الاختراق',
+  'SHEAR': 'القص',
+  'EXACT': 'الدقيق',
+  'his sheet, C270 to C274': 'الشيت، من C270 إلى C274',
+  'interior': 'داخلي',
+  'edge': 'طرفي',
+  'corner': 'ركني',
+  'CRITICAL PERIMETER AND CAPACITY, EQ 4-46': 'المحيط الحرج والسعة، معادلة \u20684-46\u2069',
+  'MOMENT TRANSFER, SIMPLIFIED, EQ 6-25': 'نقل العزم، المبسطة، معادلة \u20686-25\u2069',
+  'EXACT METHOD, EQS 6-20 TO 6-23': 'الطريقة الدقيقة، المعادلات \u20686-20\u2069 إلى \u20686-23\u2069',
+  'interior only': 'داخلي فقط',
+  'The exact method of 6-2-5-6 has its own tab, and it is the one that decides on an interior column.':
+      'الطريقة الدقيقة للبند \u20686-2-5-6\u2069 لها تبويبها، وهي التي تحكم في العمود الداخلي.',
+  'The pairing of Eq 6-25 with the Eq 4-46 capacity is a REVIEW on his own page, not a pass here. Nothing on this screen transfers a moment for an edge or corner column.':
+      'ربط معادلة \u20686-25\u2069 بسعة \u20684-46\u2069 مراجعة على صفحة الشيت نفسه، لا نجاح هنا. ولا شيء في هذه الشاشة ينقل عزماً لعمود طرفي أو ركني.',
+  'The block stays blank on an edge or corner column, which is where his sheet leaves it.':
+      'الكتلة تبقى فارغة في العمود الطرفي أو الركني، وهكذا يتركها الشيت.',
+  'M is blank, so there is nothing to compare: the sheet refuses to pass this row.':
+      'العزم \u2068M\u2069 فارغ، فلا شيء يُقارن: الشيت يرفض تمرير هذا السطر.',
 
   // About
   'RC Design Suite · ECP 203 / 2025': 'RC Design Suite · الكود المصري 203 / 2025',
