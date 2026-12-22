@@ -18,16 +18,16 @@ enum FootingType {
   final int code;
 
   static FootingType of(int code) => switch (code) {
-        1 => FootingType.interior,
-        2 => FootingType.edge,
-        _ => FootingType.corner,
-      };
+    1 => FootingType.interior,
+    2 => FootingType.edge,
+    _ => FootingType.corner,
+  };
 
   String get labelAr => switch (this) {
-        FootingType.interior => 'داخلي',
-        FootingType.edge => 'طرفي',
-        FootingType.corner => 'ركني',
-      };
+    FootingType.interior => 'داخلي',
+    FootingType.edge => 'طرفي',
+    FootingType.corner => 'ركني',
+  };
 }
 
 /// Inputs and constants, all from the workbook's Inputs, Loads and Tables
@@ -94,10 +94,10 @@ class FootingsConfig {
   double get leanThicknessM => leanThicknessMm / 1000;
 
   double beta(FootingType t) => switch (t) {
-        FootingType.interior => betaInterior,
-        FootingType.edge => betaEdge,
-        FootingType.corner => betaCorner,
-      };
+    FootingType.interior => betaInterior,
+    FootingType.edge => betaEdge,
+    FootingType.corner => betaCorner,
+  };
 
   /// Tables!C84: 40 phi in compression for deformed bars at fy 400.
   double get dowelCompressionMm => dowelCompressionFactor * columnBarMm;
@@ -251,13 +251,15 @@ class FootingResult {
 
   /// Required embedment for this footing: the compression route unless a face
   /// is in tension, in which case that face needs the tension route.
-  double get requiredEmbedmentMm => tensionFace ? dowelTensionMm : dowelCompressionMm;
+  double get requiredEmbedmentMm =>
+      tensionFace ? dowelTensionMm : dowelCompressionMm;
   bool get anchorageSatisfied => availableEmbedmentMm >= requiredEmbedmentMm;
 
   double get footingBarMm => 16;
 
   bool get fullContact => minGrossPressure >= -1e-6;
   bool get pressureWithinAllowable => utilisation <= 1.0001;
+
   /// The item ج floor: 40 phi of the footing bar, or 300 mm, for deformed bars.
   double get embedmentFloorMm => math.max(40 * footingBarMm, 300);
   bool get embedmentFloorMet => availableEmbedmentMm >= embedmentFloorMm;
@@ -282,13 +284,12 @@ class FootingsDesign {
 
   double get totalSteelKg => results.fold(0.0, (s, r) => s + r.kgTotal);
   double get totalConcreteM3 => results.fold(0.0, (s, r) => s + r.concreteM3);
-  double get totalExcavationM3 => results.fold(0.0, (s, r) => s + r.excavationM3);
-  double get maxThicknessMm => results.isEmpty
-      ? 0
-      : results.map((r) => r.thicknessMm).reduce(math.max);
-  double get worstUtilisation => results.isEmpty
-      ? 0
-      : results.map((r) => r.utilisation).reduce(math.max);
+  double get totalExcavationM3 =>
+      results.fold(0.0, (s, r) => s + r.excavationM3);
+  double get maxThicknessMm =>
+      results.isEmpty ? 0 : results.map((r) => r.thicknessMm).reduce(math.max);
+  double get worstUtilisation =>
+      results.isEmpty ? 0 : results.map((r) => r.utilisation).reduce(math.max);
 
   FootingResult _design(FootingInput f) {
     final c = config;
@@ -301,20 +302,21 @@ class FootingsDesign {
     final ex = f.puKN == 0 ? 0.0 : f.mxKNm / f.puKN;
     final ey = f.puKN == 0 ? 0.0 : f.myKNm / f.puKN;
 
-    final netAllowable = c.qAllow -
+    final netAllowable =
+        c.qAllow -
         c.soilDensity * c.foundingDepth -
         (c.concreteDensity - c.soilDensity) * c.assumedThicknessM;
 
     final ratio = hM == 0 ? 1.0 : hM / bM;
     final area = service / math.max(1, netAllowable);
     final preliminaryB = math.sqrt(area / ratio);
-    final eccentricityFactor = 1 +
-        6 * ex.abs() / preliminaryB +
-        6 * ey.abs() / (preliminaryB * ratio);
+    final eccentricityFactor =
+        1 + 6 * ex.abs() / preliminaryB + 6 * ey.abs() / (preliminaryB * ratio);
     final sizeB = _ceilTo(math.sqrt(area * eccentricityFactor / ratio), 0.05);
     final sizeL = _ceilTo(sizeB * ratio, 0.05);
 
-    final maxPressure = f.puKN /
+    final maxPressure =
+        f.puKN /
         (sizeB * sizeL) *
         (1 + 6 * ex.abs() / sizeB + 6 * ey.abs() / sizeL);
     final cantB = (sizeB - bM) / 2;
@@ -323,27 +325,42 @@ class FootingsDesign {
     final momentL = maxPressure * cantL * cantL / 2;
 
     final beta = c.beta(f.type);
-    final qcup = 1.41319496177987 *
-        math.min(1, 0.5 + math.min(f.columnBMm, f.columnHMm) /
-            math.max(f.columnBMm, f.columnHMm));
+    final qcup =
+        1.41319496177987 *
+        math.min(
+          1,
+          0.5 +
+              math.min(f.columnBMm, f.columnHMm) /
+                  math.max(f.columnBMm, f.columnHMm),
+        );
 
     // Punching depth: the sheet iterates the size-effect factor three times.
     var dPunch = 0.0;
     for (var i = 0; i < 3; i++) {
-      final sizeEffect = math.min(1, math.pow(1000 / math.max(dPunch, 0.001), 0.25));
+      final sizeEffect = math.min(
+        1,
+        math.pow(1000 / math.max(dPunch, 0.001), 0.25),
+      );
       final q = qcup * sizeEffect / beta;
-      dPunch = _punchDepth(maxPressure / 1000, q, f.columnBMm, f.columnHMm,
-          sizeB * sizeL * 1000000);
+      dPunch = _punchDepth(
+        maxPressure / 1000,
+        q,
+        f.columnBMm,
+        f.columnHMm,
+        sizeB * sizeL * 1000000,
+      );
     }
-    final dShear = maxPressure *
+    final dShear =
+        maxPressure *
         math.max(cantB, cantL) /
         (c.qcuShear + maxPressure / 1000);
     final dFlexure = math.sqrt(
-        math.max(momentB, momentL) * 1000000 / (c.kLimit * c.fcd * 1000));
+      math.max(momentB, momentL) * 1000000 / (c.kLimit * c.fcd * 1000),
+    );
     final dRequired = [dPunch, dShear, dFlexure].reduce(math.max);
 
-    final anchorage = (c.fy <= 280 ? 35.0 : c.dowelCompressionFactor) *
-            c.columnBarMm +
+    final anchorage =
+        (c.fy <= 280 ? 35.0 : c.dowelCompressionFactor) * c.columnBarMm +
         c.coverMm +
         1.5 * c.footingBarMm;
     final thickness = [
@@ -360,7 +377,8 @@ class FootingsDesign {
       c.slabK * 1000 * dActual / c.fy,
       (c.fy <= 280
               ? c.muMinPlain
-              : c.muMinDeformed + 0.003 * math.min(10, math.max(0, c.fcu - 30))) /
+              : c.muMinDeformed +
+                    0.003 * math.min(10, math.max(0, c.fcu - 30))) /
           100 *
           1000 *
           thickness,
@@ -369,12 +387,8 @@ class FootingsDesign {
 
     double flexuralSteel(double moment) {
       if (moment <= 0) return 0;
-      final disc = dActual * dActual -
-          2 * moment * 1000000 / (c.fcd * 1000);
-      return c.fcd *
-          1000 *
-          (dActual - math.sqrt(math.max(0, disc))) /
-          c.fyd;
+      final disc = dActual * dActual - 2 * moment * 1000000 / (c.fcd * 1000);
+      return c.fcd * 1000 * (dActual - math.sqrt(math.max(0, disc))) / c.fyd;
     }
 
     final asB = math.max(flexuralSteel(momentB), asMin);
@@ -384,35 +398,52 @@ class FootingsDesign {
     final spacingL = _floorTo(math.min(200, barArea * 1000 / asL), 5);
     final barsB = ((sizeL * 1000 - 2 * c.coverMm) / spacingB).floor() + 1;
     final barsL = ((sizeB * 1000 - 2 * c.coverMm) / spacingL).floor() + 1;
-    final barLengthB = sizeB - 2 * c.coverMm / 1000 + 2 * 12 * c.footingBarMm / 1000;
-    final barLengthL = sizeL - 2 * c.coverMm / 1000 + 2 * 12 * c.footingBarMm / 1000;
+    final barLengthB =
+        sizeB - 2 * c.coverMm / 1000 + 2 * 12 * c.footingBarMm / 1000;
+    final barLengthL =
+        sizeL - 2 * c.coverMm / 1000 + 2 * 12 * c.footingBarMm / 1000;
 
-    final kgMesh = (barsB * barLengthB + barsL * barLengthL) *
-        c.footingBarMm * c.footingBarMm / 162.2;
-    final kgDowels = f.dowelCount *
+    final kgMesh =
+        (barsB * barLengthB + barsL * barLengthL) *
+        c.footingBarMm *
+        c.footingBarMm /
+        162.2;
+    final kgDowels =
+        f.dowelCount *
         ((thickness - c.coverMm - 2 * c.footingBarMm) / 1000 +
             12 * c.columnBarMm / 1000) *
-        c.columnBarMm * c.columnBarMm / 162.2;
+        c.columnBarMm *
+        c.columnBarMm /
+        162.2;
 
     final concrete = sizeB * sizeL * thickness / 1000;
     final lean = (sizeB + 0.2) * (sizeL + 0.2) * c.leanThicknessM;
     final formwork = 2 * (sizeB + sizeL) * thickness / 1000;
-    final excavation = (sizeB + 2 * c.workingSpaceM) *
+    final excavation =
+        (sizeB + 2 * c.workingSpaceM) *
         (sizeL + 2 * c.workingSpaceM) *
         c.foundingDepth;
     final backfill = math.max(
-        0.0,
-        excavation -
-            concrete -
-            lean -
-            bM * hM * math.max(0, c.foundingDepth - thickness / 1000 - c.leanThicknessM));
+      0.0,
+      excavation -
+          concrete -
+          lean -
+          bM *
+              hM *
+              math.max(
+                0,
+                c.foundingDepth - thickness / 1000 - c.leanThicknessM,
+              ),
+    );
 
-    final selfWeight = c.concreteDensity * thickness / 1000 +
+    final selfWeight =
+        c.concreteDensity * thickness / 1000 +
         c.soilDensity * (c.foundingDepth - thickness / 1000);
-    final pressureFactor =
-        6 * ex.abs() / sizeB + 6 * ey.abs() / sizeL;
-    final minGross = service / (sizeB * sizeL) * (1 - pressureFactor) + selfWeight;
-    final maxGross = service / (sizeB * sizeL) * (1 + pressureFactor) + selfWeight;
+    final pressureFactor = 6 * ex.abs() / sizeB + 6 * ey.abs() / sizeL;
+    final minGross =
+        service / (sizeB * sizeL) * (1 - pressureFactor) + selfWeight;
+    final maxGross =
+        service / (sizeB * sizeL) * (1 + pressureFactor) + selfWeight;
 
     return FootingResult(
       code: f.code,
@@ -460,7 +491,14 @@ class FootingsDesign {
       dowelCompressionMm: c.dowelCompressionMm,
       dowelTensionMm: c.dowelTensionMm,
       thicknessGoverns: _thicknessGoverns(
-          dPunch, dShear, dFlexure, anchorage, thickness, f, c),
+        dPunch,
+        dShear,
+        dFlexure,
+        anchorage,
+        thickness,
+        f,
+        c,
+      ),
       steelGovernsB: asB > asMin + 1e-9,
       steelGovernsL: asL > asMin + 1e-9,
       columnBMm: f.columnBMm,
@@ -471,15 +509,24 @@ class FootingsDesign {
     );
   }
 
-  static String _thicknessGoverns(double punch, double shear, double flex,
-      double anchorage, double thickness, FootingInput f, FootingsConfig c) {
+  static String _thicknessGoverns(
+    double punch,
+    double shear,
+    double flex,
+    double anchorage,
+    double thickness,
+    FootingInput f,
+    FootingsConfig c,
+  ) {
     final terms = <String, double>{
       'punching': punch,
       'shear': shear,
       'flexure': flex,
       'anchorage': anchorage,
-      'minimum': math.max(300, math.max(c.minThicknessMm,
-          math.min(f.columnBMm, f.columnHMm))),
+      'minimum': math.max(
+        300,
+        math.max(c.minThicknessMm, math.min(f.columnBMm, f.columnHMm)),
+      ),
     };
     final win = terms.entries.reduce((a, b) => a.value >= b.value ? a : b);
     return win.key;
@@ -491,7 +538,13 @@ double _floorTo(double v, double step) => (v / step).floorToDouble() * step;
 
 /// The punching depth from one iteration of the sheet's equation:
 /// q (Area - (b+d)(h+d)) = q_cup (2(b+h) + 4d) d, solved for d.
-double _punchDepth(double pressure, double qCup, double b, double h, double area) {
+double _punchDepth(
+  double pressure,
+  double qCup,
+  double b,
+  double h,
+  double area,
+) {
   final perimeter = b + h;
   final columnArea = b * h;
   final a = pressure + 4 * qCup;
@@ -503,43 +556,260 @@ double _punchDepth(double pressure, double qCup, double b, double h, double area
 }
 
 /// The workbook's current state: twelve active footings.
-FootingsDesign workbookFootings(
-        [FootingsConfig config = const FootingsConfig()]) =>
+FootingsDesign workbookFootings([
+  FootingsConfig config = const FootingsConfig(),
+]) => FootingsDesign(config, [
+  FootingInput(
+    code: 'F1',
+    type: FootingType.of(3),
+    puKN: 1041.055854985,
+    columnBMm: 450.0,
+    columnHMm: 450.0,
+    mxKNm: 31.254114583,
+    myKNm: 50.164336458,
+    dowelCount: 8,
+  ),
+  FootingInput(
+    code: 'F2',
+    type: FootingType.of(2),
+    puKN: 1879.864863386,
+    columnBMm: 450.0,
+    columnHMm: 450.0,
+    mxKNm: 42.296959426,
+    myKNm: 42.296959426,
+    dowelCount: 8,
+  ),
+  FootingInput(
+    code: 'F3',
+    type: FootingType.of(3),
+    puKN: 1041.055854985,
+    columnBMm: 450.0,
+    columnHMm: 450.0,
+    mxKNm: 31.254114583,
+    myKNm: 50.164336458,
+    dowelCount: 8,
+  ),
+  FootingInput(
+    code: 'F4',
+    type: FootingType.of(2),
+    puKN: 1648.087902612,
+    columnBMm: 450.0,
+    columnHMm: 450.0,
+    mxKNm: 37.081977809,
+    myKNm: 61.074947917,
+    dowelCount: 8,
+  ),
+  FootingInput(
+    code: 'F5',
+    type: FootingType.of(1),
+    puKN: 2633.752911597,
+    columnBMm: 500.0,
+    columnHMm: 500.0,
+    mxKNm: 65.843822790,
+    myKNm: 65.843822790,
+    dowelCount: 10,
+  ),
+  FootingInput(
+    code: 'F6',
+    type: FootingType.of(2),
+    puKN: 1648.087902612,
+    columnBMm: 450.0,
+    columnHMm: 450.0,
+    mxKNm: 37.081977809,
+    myKNm: 61.074947917,
+    dowelCount: 8,
+  ),
+  FootingInput(
+    code: 'F7',
+    type: FootingType.of(2),
+    puKN: 1648.087902612,
+    columnBMm: 450.0,
+    columnHMm: 450.0,
+    mxKNm: 37.081977809,
+    myKNm: 61.074947917,
+    dowelCount: 8,
+  ),
+  FootingInput(
+    code: 'F8',
+    type: FootingType.of(1),
+    puKN: 2633.752911597,
+    columnBMm: 500.0,
+    columnHMm: 500.0,
+    mxKNm: 65.843822790,
+    myKNm: 65.843822790,
+    dowelCount: 10,
+  ),
+  FootingInput(
+    code: 'F9',
+    type: FootingType.of(2),
+    puKN: 1648.087902612,
+    columnBMm: 450.0,
+    columnHMm: 450.0,
+    mxKNm: 37.081977809,
+    myKNm: 61.074947917,
+    dowelCount: 8,
+  ),
+  FootingInput(
+    code: 'F10',
+    type: FootingType.of(3),
+    puKN: 1041.055854985,
+    columnBMm: 450.0,
+    columnHMm: 450.0,
+    mxKNm: 31.254114583,
+    myKNm: 50.164336458,
+    dowelCount: 8,
+  ),
+  FootingInput(
+    code: 'F11',
+    type: FootingType.of(2),
+    puKN: 1879.864863386,
+    columnBMm: 450.0,
+    columnHMm: 450.0,
+    mxKNm: 42.296959426,
+    myKNm: 42.296959426,
+    dowelCount: 8,
+  ),
+  FootingInput(
+    code: 'F12',
+    type: FootingType.of(3),
+    puKN: 1041.055854985,
+    columnBMm: 450.0,
+    columnHMm: 450.0,
+    mxKNm: 31.254114583,
+    myKNm: 50.164336458,
+    dowelCount: 8,
+  ),
+]);
+
+/// His twelve footings, exactly as his Footings sheet carries them (rows 11 to
+/// 34 of build b432: columns E, F, G, H, I and AP).
+///
+/// These are the reference case, not the model's footings. The axial the app
+/// hands a column today is not his axial, so a footing sized from the model
+/// comes out at about half his area, and a sheet of those would be worse than no
+/// sheet. This set is what the engine reproduces his summary from: 79.56 m2,
+/// 56.806 m3 reinforced, 9.228 m3 plain, 1.749 t, 180.9 m3 excavation,
+/// 112.873 m3 backfill, 87.394 m2 formwork, 0.442 of the plan.
+FootingsDesign hisFootings([FootingsConfig config = const FootingsConfig()]) =>
     FootingsDesign(config, [
-          FootingInput(code: 'F1', type: FootingType.of(3),
-              puKN: 1041.055854985, columnBMm: 450.0, columnHMm: 450.0,
-              mxKNm: 31.254114583, myKNm: 50.164336458, dowelCount: 8),
-          FootingInput(code: 'F2', type: FootingType.of(2),
-              puKN: 1879.864863386, columnBMm: 450.0, columnHMm: 450.0,
-              mxKNm: 42.296959426, myKNm: 42.296959426, dowelCount: 8),
-          FootingInput(code: 'F3', type: FootingType.of(3),
-              puKN: 1041.055854985, columnBMm: 450.0, columnHMm: 450.0,
-              mxKNm: 31.254114583, myKNm: 50.164336458, dowelCount: 8),
-          FootingInput(code: 'F4', type: FootingType.of(2),
-              puKN: 1648.087902612, columnBMm: 450.0, columnHMm: 450.0,
-              mxKNm: 37.081977809, myKNm: 61.074947917, dowelCount: 8),
-          FootingInput(code: 'F5', type: FootingType.of(1),
-              puKN: 2633.752911597, columnBMm: 500.0, columnHMm: 500.0,
-              mxKNm: 65.843822790, myKNm: 65.843822790, dowelCount: 10),
-          FootingInput(code: 'F6', type: FootingType.of(2),
-              puKN: 1648.087902612, columnBMm: 450.0, columnHMm: 450.0,
-              mxKNm: 37.081977809, myKNm: 61.074947917, dowelCount: 8),
-          FootingInput(code: 'F7', type: FootingType.of(2),
-              puKN: 1648.087902612, columnBMm: 450.0, columnHMm: 450.0,
-              mxKNm: 37.081977809, myKNm: 61.074947917, dowelCount: 8),
-          FootingInput(code: 'F8', type: FootingType.of(1),
-              puKN: 2633.752911597, columnBMm: 500.0, columnHMm: 500.0,
-              mxKNm: 65.843822790, myKNm: 65.843822790, dowelCount: 10),
-          FootingInput(code: 'F9', type: FootingType.of(2),
-              puKN: 1648.087902612, columnBMm: 450.0, columnHMm: 450.0,
-              mxKNm: 37.081977809, myKNm: 61.074947917, dowelCount: 8),
-          FootingInput(code: 'F10', type: FootingType.of(3),
-              puKN: 1041.055854985, columnBMm: 450.0, columnHMm: 450.0,
-              mxKNm: 31.254114583, myKNm: 50.164336458, dowelCount: 8),
-          FootingInput(code: 'F11', type: FootingType.of(2),
-              puKN: 1879.864863386, columnBMm: 450.0, columnHMm: 450.0,
-              mxKNm: 42.296959426, myKNm: 42.296959426, dowelCount: 8),
-          FootingInput(code: 'F12', type: FootingType.of(3),
-              puKN: 1041.055854985, columnBMm: 450.0, columnHMm: 450.0,
-              mxKNm: 31.254114583, myKNm: 50.164336458, dowelCount: 8),
-        ]);
+      FootingInput(
+        code: 'F1',
+        type: FootingType.of(3),
+        puKN: 949.7414,
+        columnBMm: 500.0,
+        columnHMm: 500.0,
+        mxKNm: 54.2347,
+        myKNm: 80.3542,
+        dowelCount: 8,
+      ),
+      FootingInput(
+        code: 'F2',
+        type: FootingType.of(2),
+        puKN: 1997.8182,
+        columnBMm: 450.0,
+        columnHMm: 450.0,
+        mxKNm: 63.1329,
+        myKNm: 44.9509,
+        dowelCount: 8,
+      ),
+      FootingInput(
+        code: 'F3',
+        type: FootingType.of(3),
+        puKN: 949.7414,
+        columnBMm: 500.0,
+        columnHMm: 500.0,
+        mxKNm: 53.8278,
+        myKNm: 80.3542,
+        dowelCount: 8,
+      ),
+      FootingInput(
+        code: 'F4',
+        type: FootingType.of(2),
+        puKN: 1632.8653,
+        columnBMm: 500.0,
+        columnHMm: 500.0,
+        mxKNm: 40.8216,
+        myKNm: 100.683,
+        dowelCount: 8,
+      ),
+      FootingInput(
+        code: 'F5',
+        type: FootingType.of(1),
+        puKN: 2872.9026,
+        columnBMm: 500.0,
+        columnHMm: 500.0,
+        mxKNm: 71.8226,
+        myKNm: 71.8226,
+        dowelCount: 12,
+      ),
+      FootingInput(
+        code: 'F6',
+        type: FootingType.of(2),
+        puKN: 1632.8653,
+        columnBMm: 500.0,
+        columnHMm: 500.0,
+        mxKNm: 40.8216,
+        myKNm: 100.683,
+        dowelCount: 8,
+      ),
+      FootingInput(
+        code: 'F7',
+        type: FootingType.of(2),
+        puKN: 1632.8653,
+        columnBMm: 500.0,
+        columnHMm: 500.0,
+        mxKNm: 40.8216,
+        myKNm: 100.496,
+        dowelCount: 8,
+      ),
+      FootingInput(
+        code: 'F8',
+        type: FootingType.of(1),
+        puKN: 2865.0276,
+        columnBMm: 500.0,
+        columnHMm: 500.0,
+        mxKNm: 71.6257,
+        myKNm: 71.6257,
+        dowelCount: 12,
+      ),
+      FootingInput(
+        code: 'F9',
+        type: FootingType.of(2),
+        puKN: 1632.8653,
+        columnBMm: 500.0,
+        columnHMm: 500.0,
+        mxKNm: 40.8216,
+        myKNm: 100.496,
+        dowelCount: 8,
+      ),
+      FootingInput(
+        code: 'F10',
+        type: FootingType.of(3),
+        puKN: 949.7414,
+        columnBMm: 500.0,
+        columnHMm: 500.0,
+        mxKNm: 54.2347,
+        myKNm: 80.3274,
+        dowelCount: 8,
+      ),
+      FootingInput(
+        code: 'F11',
+        type: FootingType.of(2),
+        puKN: 1988.8932,
+        columnBMm: 450.0,
+        columnHMm: 450.0,
+        mxKNm: 64.0633,
+        myKNm: 44.7501,
+        dowelCount: 8,
+      ),
+      FootingInput(
+        code: 'F12',
+        type: FootingType.of(3),
+        puKN: 949.7414,
+        columnBMm: 500.0,
+        columnHMm: 500.0,
+        mxKNm: 53.8278,
+        myKNm: 80.3274,
+        dowelCount: 8,
+      ),
+    ]);

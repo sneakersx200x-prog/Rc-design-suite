@@ -104,8 +104,8 @@ class FootingPdfReport {
             ReportShell.row(
               f,
               r.code,
-              '${_f(r.sizeBM, 2)} × ${_f(r.sizeLM, 2)} × ${_f(r.thicknessMm / 1000, 2)} m',
-              '',
+              '${_f(r.sizeBM, 2)} × ${_f(r.sizeLM, 2)} × ${_f(r.thicknessMm / 1000, 2)}',
+              'm',
               'd ${_f(r.dActualMm, 0)} · As ${_f(r.asB, 0)} / ${_f(r.asL, 0)} mm²/m · '
                   'steel ${_f(r.kgTotal, 1)} kg · q ${_f(r.maxPressure, 1)} kN/m²',
               r.pressureWithinAllowable ? 'WITHIN' : 'OVER',
@@ -183,7 +183,7 @@ class FootingPdfReport {
           ReportShell.row(
             f,
             'Footing model',
-            'not verified against a code clause',
+            'not verified',
             '',
             'his own Footings sheet prints "review OPEN" and "footing code/model OPEN" '
                 'beside these same twelve rows',
@@ -192,7 +192,7 @@ class FootingPdfReport {
           ReportShell.row(
             f,
             'Service actions',
-            'Pu over the global ratio above',
+            'Pu over the ratio above',
             '',
             'his method: one ratio for the whole set, not a computed service load',
             'REVIEW',
@@ -200,7 +200,7 @@ class FootingPdfReport {
           ReportShell.row(
             f,
             'Soil',
-            'net allowable pressure is an input',
+            'pressure is an input',
             '',
             'from the geotechnical report; nothing here derives it',
             'INPUT',
