@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'app_state.dart';
 import 'l10n.dart';
 
 import 'beam_line_screen.dart';
@@ -82,6 +83,22 @@ class _PlanScreenState extends State<PlanScreen> {
       c.dispose();
     }
     super.dispose();
+  }
+
+  /// Every edit to the grid is written to the project as it is typed. The
+  /// screen used to keep its spans in its own controllers and never write them
+  /// anywhere, so the building he typed existed only until he left the screen -
+  /// the same defect he reported as "pages do not save", and the reason the 3D
+  /// could not follow him.
+  void _record() {
+    final m = _model;
+    AppState.instance.setGeometry(
+      xSpans: m.xSpans,
+      ySpans: m.ySpans,
+      floors: m.floors,
+      storeyHeightM: m.storeyHeightM,
+      designLoadKnm2: m.designLoadKnm2,
+    );
   }
 
   @override
@@ -274,14 +291,14 @@ class _PlanScreenState extends State<PlanScreen> {
         label: 'X spans',
         controllers: _x,
         onAdd: () => _add(_x, 5),
-        onChanged: () => setState(() {}),
+        onChanged: () => setState(_record),
       ),
       const SizedBox(height: 8),
       _SpanRow(
         label: 'Y spans',
         controllers: _y,
         onAdd: () => _add(_y, 6),
-        onChanged: () => setState(() {}),
+        onChanged: () => setState(_record),
       ),
       if (_error != null) ...[
         const SizedBox(height: 8),
@@ -313,7 +330,7 @@ class _PlanScreenState extends State<PlanScreen> {
             width: 62,
             child: TextField(
               controller: _floors,
-              onChanged: (_) => setState(() {}),
+              onChanged: (_) => setState(_record),
               textAlign: TextAlign.center,
               keyboardType: TextInputType.number,
               style: MTypeSheet.value.copyWith(
@@ -340,7 +357,7 @@ class _PlanScreenState extends State<PlanScreen> {
             width: 62,
             child: TextField(
               controller: _storey,
-              onChanged: (_) => setState(() {}),
+              onChanged: (_) => setState(_record),
               textAlign: TextAlign.center,
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
