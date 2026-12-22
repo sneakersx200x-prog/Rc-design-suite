@@ -35,12 +35,24 @@ SetPdfReport setForModel(
     final d = twoWayDesignFor(model, p);
     if (d != null) panels.add((id: p.id, design: d));
   }
+  // The slab marks belong on the bar schedule too, and the panels are already
+  // designed here, so the schedule reads the same designs the slab sheets print.
+  final withSlabs = schedule == null
+      ? null
+      : scheduleWithPanels(schedule, panels);
 
   final columns = convergeColumns(model);
   final lines = model.beamLines;
   final beams = [
     for (final line in lines)
-      (name: line.name, design: designBeamLineWithLoads(model, line, columnWidthM: model.columnSideM)),
+      (
+        name: line.name,
+        design: designBeamLineWithLoads(
+          model,
+          line,
+          columnWidthM: model.columnSideM,
+        ),
+      ),
   ];
 
   return SetPdfReport(
@@ -77,7 +89,7 @@ SetPdfReport setForModel(
         count: columns.design.groups.length,
         verdicts: [
           for (final g in columns.design.groups)
-            columnGroupStatus(g, fireCoverPass: columns.design.fireCoverPass)
+            columnGroupStatus(g, fireCoverPass: columns.design.fireCoverPass),
         ],
         page: (f, doc, first, total) => [
           for (var i = 0; i < columns.design.groups.length; i++)
@@ -125,16 +137,26 @@ SetPdfReport setForModel(
       if (schedule != null && schedule.rows.isNotEmpty)
         ReportMember(
           title: 'Bar schedule',
-          count: 1,
-          verdicts: const ['OPEN: bars chosen from the designs, no lap or anchorage carried'],
+          count: schedule.slabMarks.isEmpty ? 1 : 2,
+          verdicts: const [
+            'OPEN: bars chosen from the designs; anchorage checked, laps not carried',
+          ],
           page: (f, doc, first, total) => [
             SchedulePdfReport(
               projectName: projectName,
               revision: revision,
               date: date,
-              schedule: schedule,
+              schedule: withSlabs ?? schedule,
               isDemo: isDemo,
             ).page(f, doc, sheetNumber: first, sheetCount: total),
+            if ((withSlabs ?? schedule).slabMarks.isNotEmpty)
+              SchedulePdfReport(
+                projectName: projectName,
+                revision: revision,
+                date: date,
+                schedule: withSlabs ?? schedule,
+                isDemo: isDemo,
+              ).slabPage(f, doc, sheetNumber: first + 1, sheetCount: total),
           ],
         ),
       ReportMember(

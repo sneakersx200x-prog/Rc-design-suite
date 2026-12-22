@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/building_model.dart';
+import 'package:astruct/report/set_from_model.dart';
+import 'package:astruct/slab_two_way.dart';
 import 'package:astruct/schedule_engine.dart';
 
 // The schedule is built from designs the app already made, so the test is about
@@ -48,6 +50,23 @@ void main() {
       }
     },
   );
+
+  test('the slab marks join the schedule, each naming its sheet', () {
+    final model = BuildingModel();
+    final panels = <({String id, TwoWayDesign design})>[];
+    for (final p in model.panels) {
+      final d = twoWayDesignFor(model, p);
+      if (d != null) panels.add((id: p.id, design: d));
+    }
+    final base = scheduleForModel(model);
+    expect(base.slabMarks, isEmpty);
+    final withSlabs = scheduleWithPanels(base, panels);
+    expect(withSlabs.slabMarks, isNotEmpty);
+    expect(withSlabs.slabMarks.every((m) => m.panel.isNotEmpty), isTrue);
+    expect(withSlabs.slabSteelKg, greaterThan(0));
+    // The beam rows are untouched by adding the slabs.
+    expect(withSlabs.rows.length, base.rows.length);
+  });
 
   test('the note says what the lengths and the total leave out', () {
     final schedule = scheduleForModel(BuildingModel());

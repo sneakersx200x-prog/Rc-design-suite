@@ -5,6 +5,7 @@
 import 'package:pdf/widgets.dart' as pw;
 
 import '../schedule_engine.dart';
+import '../slab_schedule.dart';
 import 'report_fonts.dart';
 import 'report_shell.dart';
 
@@ -42,7 +43,9 @@ class SchedulePdfReport {
       documentTitle: 'Bar schedule',
       meta: [
         ('Lines', '${schedule.rows.length}'),
-        ('Main bars', '${schedule.steelKg.toStringAsFixed(0)} kg'),
+        ('Beams', '${schedule.steelKg.toStringAsFixed(0)} kg'),
+        if (schedule.slabMarks.isNotEmpty)
+          ('Slabs', '${schedule.slabSteelKg.toStringAsFixed(0)} kg'),
         ('Tonnes', schedule.steelTonnes.toStringAsFixed(3)),
       ],
       flow: [
@@ -74,8 +77,9 @@ class SchedulePdfReport {
           'support. The line under each row prints the code\'s ld, what cl '
           '4-2-5-3-1 asks at a simple support, what the row\'s own geometry '
           'gives, and his ladder beside it as his own sheet\'s test. This sheet '
-          'carries the beam lines: the slab marks are on each slab sheet, and '
-          'the column and wall bars on theirs.',
+          'carries the beam lines; the slab marks are on the next sheet, each '
+          'naming the slab sheet it comes from. The column and wall bars are on '
+          'their own sheets.',
     );
   }
 
@@ -123,6 +127,109 @@ class SchedulePdfReport {
       style: f.t(6.4),
     ),
   );
+
+  /// The slab marks on their own sheet: twenty-four marks and seven beam lines
+  /// do not fit on one page without losing the note that says what the sheet
+  /// leaves out.
+  pw.Page slabPage(
+    ReportFonts f,
+    pw.Document doc, {
+    int sheetNumber = 1,
+    int sheetCount = 1,
+  }) {
+    return ReportShell.page(
+      sheetNumber: sheetNumber,
+      sheetCount: sheetCount,
+      f: f,
+      member: 'Slab marks',
+      subtitle:
+          'ECP 203-2025 · bar-bending schedule · the marks of every slab sheet',
+      projectName: projectName,
+      revision: revision,
+      date: date,
+      isDemo: isDemo,
+      documentTitle: 'Slab marks',
+      meta: [
+        ('Marks', '${schedule.slabMarks.length}'),
+        ('Steel', '${schedule.slabSteelKg.toStringAsFixed(0)} kg'),
+        ('Slabs', '${schedule.slabMarks.map((m) => m.panel).toSet().length}'),
+      ],
+      flow: [
+        ReportShell.section(f, 'SLAB MARKS, FROM THEIR OWN SHEETS', [
+          _slabHeader(f),
+          for (final m in schedule.slabMarks) _slabRow(f, m),
+          pw.SizedBox(height: 3),
+          pw.Container(height: 0.5, color: ReportShell.rule),
+          pw.SizedBox(height: 3),
+          _slabTotal(f),
+        ]),
+      ],
+      drawing: (height) => pw.SizedBox(height: height),
+      showDrawing: false,
+      note:
+          'Each mark is the mark its own slab sheet prints, with the same cut length and the same '
+          'weight, so the two cannot disagree. The cut lengths carry the anchorage his own rules give '
+          'them and no lap: cl 4-2-5-4-1 on printed 4-57 is not transcribed. The weights use his own '
+          'd squared over 162.2.',
+    );
+  }
+
+  pw.Widget _slabHeader(ReportFonts f) => pw.Row(
+    children: [
+      _cell(f, 'Sheet', 40, bold: true),
+      _cell(f, 'Mark', 28, bold: true),
+      _cell(f, 'Description', 104, bold: true),
+      _cell(f, 'Bar', 44, bold: true),
+      _cell(f, 'Shape', 56, bold: true),
+      _cell(f, 'No.', 26, bold: true, right: true),
+      _cell(f, 'Cut m', 34, bold: true, right: true),
+      _cell(f, 'Total m', 38, bold: true, right: true),
+      _cell(f, 'kg', 34, bold: true, right: true),
+    ],
+  );
+
+  pw.Widget _slabRow(ReportFonts f, SlabMark m) => pw.Padding(
+    padding: const pw.EdgeInsets.symmetric(vertical: 1.2),
+    child: pw.Row(
+      children: [
+        _cell(f, m.panel, 40),
+        _cell(f, m.row.mark, 28),
+        _cell(f, m.row.role, 104),
+        _cell(f, m.row.bar.call, 44),
+        _cell(f, _shape(m.row.shape), 56),
+        _cell(f, '${m.row.number}', 26, right: true),
+        _cell(f, (m.row.cutMm / 1000).toStringAsFixed(2), 34, right: true),
+        _cell(f, m.row.totalM.toStringAsFixed(1), 38, right: true),
+        _cell(f, m.row.weightKg.toStringAsFixed(0), 34, right: true),
+      ],
+    ),
+  );
+
+  pw.Widget _slabTotal(ReportFonts f) => pw.Row(
+    children: [
+      _cell(f, 'Slabs', 40, bold: true),
+      _cell(f, '', 46, bold: true),
+      _cell(f, '${schedule.slabMarks.length} marks', 88, bold: true),
+      _cell(f, '', 44),
+      _cell(f, '', 56),
+      _cell(f, '', 26),
+      _cell(f, '', 34),
+      _cell(f, '', 38),
+      _cell(
+        f,
+        schedule.slabSteelKg.toStringAsFixed(0),
+        34,
+        bold: true,
+        right: true,
+      ),
+    ],
+  );
+
+  static String _shape(BarShape s) => switch (s) {
+    BarShape.straight => 'straight',
+    BarShape.hookedBoth => 'hooked both',
+    BarShape.hookedOne => 'hooked one',
+  };
 
   pw.Widget _total(ReportFonts f) => pw.Row(
     children: [

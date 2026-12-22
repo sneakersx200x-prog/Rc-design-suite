@@ -10,6 +10,8 @@
 
 import 'bar_schedule.dart';
 import 'ld_code.dart';
+import 'slab_schedule.dart';
+import 'slab_two_way.dart';
 import 'ld_rule.dart';
 import 'beam_loads.dart';
 import 'building_model.dart';
@@ -83,10 +85,29 @@ class ScheduleRow {
 }
 
 /// The whole schedule, with its totals and the sentence about what is missing.
+/// One slab mark on the schedule, with the sheet it comes from.
+class SlabMark {
+  const SlabMark({required this.panel, required this.row});
+  final String panel;
+  final SlabBarRow row;
+}
+
 class BarSchedule {
-  const BarSchedule({required this.rows, required this.note});
+  const BarSchedule({
+    required this.rows,
+    required this.note,
+    this.slabMarks = const [],
+  });
 
   final List<ScheduleRow> rows;
+
+  /// The slab marks, panel by panel, from the same slab schedules the slab
+  /// sheets print. His own bar-bending sheet carries the beams and the slabs on
+  /// one sheet, and a fixer works from that sheet, not from two.
+  final List<SlabMark> slabMarks;
+
+  /// The slab steel these marks account for, kg.
+  double get slabSteelKg => slabMarks.fold(0.0, (a, m) => a + m.row.weightKg);
 
   double get steelKg => rows.fold(0.0, (a, r) => a + r.steelKg);
   double get steelTonnes => steelKg / 1000;
@@ -112,11 +133,32 @@ const String scheduleNote =
     'lines: the slab marks are on each slab sheet, and the column and wall bars '
     'are on their own sheets.';
 
+/// The same schedule with the slab marks added, from the panel designs the set
+/// already carries. The beam rows are not touched.
+BarSchedule scheduleWithPanels(
+  BarSchedule base,
+  List<({String id, TwoWayDesign design})> panels,
+) => BarSchedule(
+  rows: base.rows,
+  note: base.note,
+  slabMarks: [
+    for (final p in panels)
+      for (final r in slabBarSchedule(p.design)) SlabMark(panel: p.id, row: r),
+  ],
+);
+
 /// The schedule for the beams of the project. Slabs, columns and footings join
 /// this list as their modules carry bar choices; nothing is invented for a member
 /// the app has not designed.
-BarSchedule scheduleForModel(BuildingModel model) {
+BarSchedule scheduleForModel(
+  BuildingModel model, {
+  List<({String id, TwoWayDesign design})> panels = const [],
+}) {
   final rows = <ScheduleRow>[];
+  final slabMarks = <SlabMark>[
+    for (final p in panels)
+      for (final r in slabBarSchedule(p.design)) SlabMark(panel: p.id, row: r),
+  ];
   for (final line in model.beamLines) {
     final d = designBeamLineWithLoads(
       model,
@@ -198,5 +240,5 @@ BarSchedule scheduleForModel(BuildingModel model) {
       ),
     );
   }
-  return BarSchedule(rows: rows, note: scheduleNote);
+  return BarSchedule(rows: rows, note: scheduleNote, slabMarks: slabMarks);
 }

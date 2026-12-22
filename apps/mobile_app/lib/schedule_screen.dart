@@ -186,6 +186,14 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
       tr('not in the total'),
       tr('printed with their spacing on each row'),
     ),
+    if (_schedule.slabMarks.isNotEmpty)
+      _total(
+        tr('Slab marks'),
+        '${_schedule.slabSteelKg.toStringAsFixed(0)} kg',
+        trf('{0} marks on the schedule page, one line each', [
+          '${_schedule.slabMarks.length}',
+        ]),
+      ),
     const SizedBox(height: 12),
     _note(),
   ];
