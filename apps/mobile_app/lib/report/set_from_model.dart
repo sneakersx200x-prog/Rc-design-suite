@@ -1,9 +1,11 @@
+import '../beam_design.dart';
 import '../beam_loads.dart';
 import '../building_model.dart';
 import '../column_convergence.dart';
 import '../slab_engine.dart';
 import '../slab_two_way.dart';
 import 'beam_pdf.dart';
+import 'inputs_pdf.dart';
 import '../footing_engine.dart';
 import 'combined_footing_pdf.dart';
 import 'pile_cap_pdf.dart';
@@ -20,6 +22,7 @@ import 'punch_pdf.dart';
 import '../schedule_engine.dart';
 import '../punching_engine.dart';
 import '../wall_engine.dart';
+import '../cover_inputs.dart';
 
 /// The floor set for the project in the app: one document carrying a sheet for
 /// every panel, every column group and every beam line the model holds.
@@ -35,6 +38,9 @@ SetPdfReport setForModel(
   List<WallDesign> walls = const [],
   BarSchedule? schedule,
   PunchDesign? punching,
+  WallConfig? wallConfig,
+  CoverInputs covers = const CoverInputs(),
+  List<String> movedOn = const [],
 }) {
   final panels = <({String id, TwoWayDesign design})>[];
   for (final p in model.panels) {
@@ -67,6 +73,70 @@ SetPdfReport setForModel(
     date: date,
     isDemo: isDemo,
     members: [
+      ReportMember(
+        title: 'Inputs and loads',
+        count: 2,
+        verdicts: const [
+          'ARITHMETIC: the inputs every sheet in this set was designed with',
+          'ARITHMETIC: the loads the beams were designed against, with their parts',
+        ],
+        page: (f, doc, first, total) => [
+          InputsPdfReport(
+            projectName: projectName,
+            revision: revision,
+            date: date,
+            isDemo: isDemo,
+            columns: columns.design.config,
+            beam: beams.isEmpty
+                ? const BeamDesignInputs()
+                : beams.first.design.inputs,
+            footings: footingsForModel(model).config,
+            wall:
+                wallConfig ??
+                const WallConfig(
+                  fcu: 30,
+                  fy: 400,
+                  fcd: 15,
+                  dc: 16,
+                  dcs: 8,
+                  ka: 0.8,
+                  cbd: 0.85,
+                  cover: 25,
+                ),
+            covers: covers,
+            loads: model.loads,
+            lines: beams,
+            movedOn: movedOn,
+          ).page(f, doc, sheetNumber: first, sheetCount: total),
+          InputsPdfReport(
+            projectName: projectName,
+            revision: revision,
+            date: date,
+            isDemo: isDemo,
+            columns: columns.design.config,
+            beam: beams.isEmpty
+                ? const BeamDesignInputs()
+                : beams.first.design.inputs,
+            footings: footingsForModel(model).config,
+            wall:
+                wallConfig ??
+                const WallConfig(
+                  fcu: 30,
+                  fy: 400,
+                  fcd: 15,
+                  dc: 16,
+                  dcs: 8,
+                  ka: 0.8,
+                  cbd: 0.85,
+                  cover: 25,
+                ),
+            covers: covers,
+            loads: model.loads,
+            lines: beams,
+            movedOn: movedOn,
+          ).loadsPage(f, doc, sheetNumber: first + 1, sheetCount: total),
+        ],
+      ),
       ReportMember(
         title: 'Slab panels',
         count: panels.length,
