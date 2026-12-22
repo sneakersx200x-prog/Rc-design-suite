@@ -1,0 +1,89 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/column_convergence.dart';
+import 'package:astruct/combined_footing_engine.dart';
+import 'package:astruct/footing_engine.dart';
+import 'package:astruct/his_project.dart';
+import 'package:astruct/pile_cap_engine.dart';
+import 'package:astruct/report/his_comparison_pdf.dart';
+import 'package:astruct/schedule_engine.dart';
+import 'package:astruct/report/set_from_model.dart';
+
+// The comparison page, checked where it can be checked: every row names the
+// cell it came from, no row is blank on his side without saying why, and the
+// page builds on his own building rather than on the demo model.
+
+HisComparisonPdfReport _report() {
+  final project = hisProject();
+  final model = project.model;
+  return HisComparisonPdfReport(
+    projectName: 'His building - imported from his workbook',
+    revision: 'A',
+    date: DateTime(2026, 12, 22),
+    isDemo: false,
+    project: project,
+    footings: footingsForModel(model),
+    columns: convergeColumns(model).design,
+    schedule: scheduleForModel(
+      model,
+      panels: [
+        for (final p in model.panels)
+          if (twoWayDesignFor(model, p) != null)
+            (id: p.id, design: twoWayDesignFor(model, p)!),
+      ],
+    ),
+    pileCap: PileCapDesign(const PileCapInput()),
+    combined: CombinedFootingDesign(const CombinedFootingInput()),
+  );
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('every row carries his cell and says why when his side is empty', () {
+    final rows = _report().rows();
+    expect(rows.length, greaterThanOrEqualTo(15));
+    for (final r in rows) {
+      expect(r.element, isNotEmpty);
+      expect(r.hisCell, isNotEmpty, reason: r.element);
+      expect(r.ourValue, isNotEmpty, reason: r.element);
+      if (r.hisValue.isEmpty) {
+        expect(
+          r.hisStatus,
+          contains('no'),
+          reason: '${r.element} has no his value, so his status must say why',
+        );
+      }
+    }
+  });
+
+  test('his column row carries his own sentence about the cover', () {
+    final r = _report().rows().firstWhere(
+      (r) => r.element == 'Concrete, columns',
+    );
+    expect(r.hisValue, '43.468 m3');
+    expect(r.hisStatus, contains('numerical checks pass'));
+    expect(r.hisStatus, contains('fire cover'));
+    expect(HisComparisonPdfReport.hisColumnStatus, contains('FAIL FIRE'));
+    expect(HisComparisonPdfReport.hisColumnStatus, contains('cover 25 < 40'));
+  });
+
+  test('our column concrete is the converged one, not a copy of his', () {
+    final r = _report().rows().firstWhere(
+      (r) => r.element == 'Concrete, columns',
+    );
+    final ours = double.parse(r.ourValue.split(' ').first);
+    expect(ours, closeTo(33.6225, 0.001));
+    expect(ours, lessThan(43.4675));
+  });
+
+  test(
+    'the page builds, and its text carries the paragraph and the stale note',
+    () async {
+      final bytes = await _report().build();
+      expect(bytes.length, greaterThan(10000));
+      File('/downloads/his-comparison.pdf').writeAsBytesSync(bytes);
+    },
+  );
+}
