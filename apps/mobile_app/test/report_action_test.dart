@@ -5,7 +5,7 @@ import 'package:astruct/column_engine.dart';
 import 'package:astruct/report/column_pdf.dart';
 import 'package:astruct/report/report_action.dart';
 
-// The button's own path, without a phone: the file is written where the app
+// The button's own saved.path, without a phone: the file is written where the app
 // writes it, the bytes are a PDF, and the name is the project's name.
 
 
@@ -32,7 +32,7 @@ void main() {
     final name = ReportAction.fileName('Column ${g.code}', 'Villa Maadi / Block A');
     expect(name, 'Column ${g.code} - Villa Maadi - Block A.pdf');
 
-    final path = await ReportAction.save(
+    final saved = await ReportAction.save(
       fileName: name,
       directory: tmp,
       share: false,
@@ -45,13 +45,13 @@ void main() {
         isDemo: false,
       ).build(),
     );
-    final file = File(path);
-    expect(file.existsSync(), isTrue, reason: path);
+    final file = File(saved.path);
+    expect(file.existsSync(), isTrue, reason: saved.path);
     final bytes = file.readAsBytesSync();
     expect(bytes.length, greaterThan(4000));
     expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
     // A real project is not the demo: the page must not carry the demo line.
-    expect(path.contains('reports'), isTrue);
+    expect(saved.path.contains('reports'), isTrue);
     tmp.deleteSync(recursive: true);
   });
 

@@ -163,7 +163,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
     final messenger = ScaffoldMessenger.maybeOf(context);
     try {
       final name = project ?? 'Default model (demo)';
-      final path = await ReportAction.save(
+      final saved = await ReportAction.save(
         fileName: ReportAction.fileName('Column ${g.code}', name),
         build: () => ColumnPdfReport(
           projectName: name,
@@ -175,7 +175,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
         ).build(),
       );
       messenger?.showSnackBar(
-        SnackBar(content: Text(trf('Saved: {0}', [path]))),
+        SnackBar(content: Text(trf('Saved: {0}', [saved.path]))),
       );
     } catch (e) {
       messenger?.showSnackBar(

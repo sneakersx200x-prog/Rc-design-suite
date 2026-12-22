@@ -34,7 +34,7 @@ class _ReportButtonState extends State<_ReportButton> {
     final project = AppState.instance.projectName;
     try {
       final name = project ?? 'Default model (demo)';
-      final path = await ReportAction.save(
+      final saved = await ReportAction.save(
         fileName: ReportAction.fileName('Beam ${widget.line.name}', name),
         build: () => BeamPdfReport(
           projectName: name,
@@ -47,7 +47,7 @@ class _ReportButtonState extends State<_ReportButton> {
         ).build(),
       );
       messenger?.showSnackBar(
-        SnackBar(content: Text(trf('Saved: {0}', [path]))),
+        SnackBar(content: Text(trf('Saved: {0}', [saved.path]))),
       );
     } catch (e) {
       messenger?.showSnackBar(

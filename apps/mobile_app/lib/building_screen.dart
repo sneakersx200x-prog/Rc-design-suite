@@ -93,7 +93,7 @@ class _SetReportButtonState extends State<_SetReportButton> {
     try {
       final name = project ?? 'Default model (demo)';
       final model = widget.model ?? BuildingModel();
-      final path = await ReportAction.save(
+      final saved = await ReportAction.save(
         fileName: ReportAction.fileName('Design report', name),
         build: () => setForModel(
           model,
@@ -116,7 +116,7 @@ class _SetReportButtonState extends State<_SetReportButton> {
         ).build(),
       );
       messenger?.showSnackBar(
-        SnackBar(content: Text(trf('Saved: {0}', [path]))),
+        SnackBar(content: Text(trf('Saved: {0}', [saved.path]))),
       );
     } catch (e) {
       messenger?.showSnackBar(

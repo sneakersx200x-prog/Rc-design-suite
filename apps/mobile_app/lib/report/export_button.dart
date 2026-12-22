@@ -39,17 +39,52 @@ class _ExportPdfButtonState extends State<ExportPdfButton> {
     final messenger = ScaffoldMessenger.maybeOf(context);
     try {
       final name = widget.project ?? 'Default model (demo)';
-      final path = await ReportAction.save(
+      final saved = await ReportAction.save(
         fileName: ReportAction.fileName(widget.member, name),
         build: () => widget.build(name, widget.project == null),
       );
-      messenger?.showSnackBar(
-        SnackBar(content: Text(trf('Saved: {0}', [path]))),
-      );
+      if (!saved.shared && mounted) {
+        await showDialog<void>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: Text(
+              tr('The file is saved, but the share sheet did not open'),
+            ),
+            content: SingleChildScrollView(
+              child: SelectableText('${saved.path}\n\n${saved.shareError}'),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(),
+                child: Text(tr('Close')),
+              ),
+            ],
+          ),
+        );
+      } else {
+        messenger?.showSnackBar(
+          SnackBar(content: Text(trf('Saved: {0}', [saved.path]))),
+        );
+      }
     } catch (e) {
-      messenger?.showSnackBar(
-        SnackBar(content: Text(trf('Could not make the file: {0}', ['$e']))),
-      );
+      // A snackbar fades before he can read it or photograph it, and the words
+      // are the only evidence of why the report failed on his phone. This stays
+      // on screen until he closes it, and the text can be selected and copied.
+      if (mounted) {
+        await showDialog<void>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: Text(tr('The report could not be made')),
+            content: SingleChildScrollView(child: SelectableText('$e')),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(),
+                child: Text(tr('Close')),
+              ),
+            ],
+          ),
+        );
+      }
     } finally {
       if (mounted) setState(() => _making = false);
     }

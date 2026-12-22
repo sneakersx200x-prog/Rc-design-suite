@@ -19,11 +19,11 @@ import 'package:astruct/schedule_engine.dart';
 import 'package:astruct/wall_engine.dart';
 import 'package:astruct/walls_screen.dart';
 
-// The PDF path, checked as one artifact and not two.
+// The PDF saved.path, checked as one artifact and not two.
 //
 // The app writes the set it draws: the same builder, the same pages, the same
 // identity block. The test proves it the only way that cannot drift: it builds
-// the set twice, once in memory and once through the button's own save path,
+// the set twice, once in memory and once through the button's own save saved.path,
 // and fails if the two files differ anywhere except the timestamps a PDF is
 // required to stamp on itself.
 
@@ -79,17 +79,17 @@ void main() {
     // The set as the screen builds it.
     final inMemory = await _set(model).build();
 
-    // The same set through the button's own path: file on disk, share skipped.
-    final path = await ReportAction.save(
+    // The same set through the button's own saved.path: file on disk, share skipped.
+    final saved = await ReportAction.save(
       fileName: ReportAction.fileName('Design report', 'Villa Maadi / Block A'),
       directory: tmp,
       share: false,
       build: () => _set(model).build(),
     );
-    final onDisk = File(path).readAsBytesSync();
+    final onDisk = File(saved.path).readAsBytesSync();
 
-    expect(path, contains('reports'));
-    expect(path, endsWith('Design report - Villa Maadi - Block A.pdf'));
+    expect(saved.path, contains('reports'));
+    expect(saved.path, endsWith('Design report - Villa Maadi - Block A.pdf'));
     expect(String.fromCharCodes(onDisk.take(5)), '%PDF-');
     expect(onDisk.length, greaterThan(40000));
 
@@ -155,7 +155,7 @@ void main() {
       final tmp = Directory.systemTemp.createTempSync('astruct-text');
       final a = File('${tmp.path}/set.pdf')
         ..writeAsBytesSync(await _set(model).build());
-      final path = await ReportAction.save(
+      final saved = await ReportAction.save(
         fileName: 'export.pdf',
         directory: tmp,
         share: false,
@@ -181,7 +181,7 @@ void main() {
       }
 
       final fromSet = pages(a.path);
-      final fromExport = pages(path);
+      final fromExport = pages(saved.path);
       expect(
         fromExport.length,
         fromSet.length,
@@ -201,7 +201,7 @@ void main() {
 
 /// The three foundation screens, each exporting the page it is looking at.
 ///
-/// Same path as the set: the screen's report class builds the file, the file
+/// Same saved.path as the set: the screen's report class builds the file, the file
 /// goes through the button's save, and every page must carry his ID and the
 /// footer. A page that leaves the app without them is the one that gets
 /// forwarded to someone else and loses his credit.
@@ -212,22 +212,22 @@ void _foundationExports() {
     int pages,
   ) async {
     final tmp = Directory.systemTemp.createTempSync('astruct-page');
-    final path = await ReportAction.save(
+    final saved = await ReportAction.save(
       fileName: ReportAction.fileName(member, 'Villa Maadi / Block A'),
       directory: tmp,
       share: false,
       build: build,
     );
-    final bytes = File(path).readAsBytesSync();
+    final bytes = File(saved.path).readAsBytesSync();
     expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
-    expect(path, contains(member));
+    expect(saved.path, contains(member));
     expect(bytes.length, greaterThan(4000));
 
     final tool = Process.runSync('which', ['pdftotext']);
     if (tool.exitCode == 0) {
       final text = Process.runSync('pdftotext', [
         '-layout',
-        path,
+        saved.path,
         '-',
       ]).stdout.toString();
       final sheets = text

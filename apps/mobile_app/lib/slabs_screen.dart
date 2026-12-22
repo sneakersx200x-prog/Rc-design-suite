@@ -258,7 +258,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
     final project = AppState.instance.projectName;
     try {
       final name = project ?? 'Default model (demo)';
-      final path = await ReportAction.save(
+      final saved = await ReportAction.save(
         fileName: ReportAction.fileName('Slab ${panel.id}', name),
         build: () => SlabPdfReport(
           projectName: name,
@@ -277,7 +277,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
         ).build(),
       );
       messenger?.showSnackBar(
-        SnackBar(content: Text(trf('Saved: {0}', [path]))),
+        SnackBar(content: Text(trf('Saved: {0}', [saved.path]))),
       );
     } catch (e) {
       messenger?.showSnackBar(

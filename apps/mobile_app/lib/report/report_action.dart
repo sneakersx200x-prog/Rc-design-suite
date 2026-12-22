@@ -23,9 +23,21 @@ class ReportFailure implements Exception {
       'Path: $path. What the platform said: $cause';
 }
 
+/// What came of making the file. [shared] is false when the file was written
+/// but the phone's share sheet refused to open: the file is real and he can
+/// still get at it, so that is not a failure, and saying "failed" would send
+/// him looking for a file that is sitting on his phone.
+class ReportSaved {
+  ReportSaved(this.path, {this.shared = true, this.shareError});
+
+  final String path;
+  final bool shared;
+  final Object? shareError;
+}
+
 class ReportAction {
   /// Writes the file and returns its path. [share] opens the phone's sheet.
-  static Future<String> save({
+  static Future<ReportSaved> save({
     required String fileName,
     required Future<List<int>> Function() build,
     bool share = true,
@@ -64,10 +76,12 @@ class ReportAction {
           ),
         );
       } catch (e) {
-        throw ReportFailure('opening the share sheet', file.path, e);
+        // The file exists. Report it as saved, with the share sheet's own words
+        // beside it, rather than as a failure that hides a file he can open.
+        return ReportSaved(file.path, shared: false, shareError: e);
       }
     }
-    return file.path;
+    return ReportSaved(file.path);
   }
 
   /// A file name a man can find later: the member, then the project, cleaned of
