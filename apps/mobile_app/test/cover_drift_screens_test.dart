@@ -1,0 +1,132 @@
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'package:astruct/app_state.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/beam_loads.dart';
+import 'package:astruct/column_engine.dart';
+import 'package:astruct/column_screen.dart';
+import 'package:astruct/project_store.dart';
+
+// The element sheet and the cover card must print the same fire verdict.
+//
+// cover_drift_test holds the store to one reader. This one holds the screens to
+// it: with a project whose column cover is 40 mm (the 2 h requirement) the
+// column sheet has to say so, and with 25 mm it has to say the opposite. A
+// sheet that builds its own defaults prints 25 in both cases and fails here.
+
+Future<void> _loadManrope() async {
+  final file = File('assets/fonts/Manrope.ttf');
+  if (!file.existsSync()) return;
+  final loader = FontLoader('Manrope');
+  loader.addFont(Future.value(ByteData.sublistView(file.readAsBytesSync())));
+  await loader.load();
+}
+
+void main() {
+  setUpAll(_loadManrope);
+
+  late Directory tmp;
+
+  setUp(() async {
+    tmp = await Directory.systemTemp.createTemp('mansha-cover-screens');
+    AppState.instance.store.dispose();
+    AppState.instance.store = ProjectStore(root: tmp);
+    AppState.instance.project = null;
+    await AppState.instance.ensureLoaded();
+    AppState.instance.setLanguage('en');
+  });
+
+  tearDown(() async {
+    AppState.instance.store.dispose();
+    if (await tmp.exists()) await tmp.delete(recursive: true);
+  });
+
+  Future<void> pumpColumn(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1080, 9000);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const MaterialApp(home: ColumnScreen()));
+    await tester.pumpAndSettle();
+    // The fire block lives on the detail tab: open a column first.
+    final design = modelColumnDesign(BuildingModel());
+    await tester.tap(find.text(design.groups.first.code));
+    await tester.pumpAndSettle();
+  }
+
+  String columnSentence() {
+    final covers = coverInputsFromAppState();
+    return covers.verdictLine(covers.column);
+  }
+
+  testWidgets('the column sheet prints the cover the card holds, at 40 mm', (
+    tester,
+  ) async {
+    AppState.instance.touch('cover', 'column', 40);
+    final sentence = columnSentence();
+    expect(
+      sentence,
+      contains('40'),
+      reason: 'the card should be reading 40 mm',
+    );
+
+    await pumpColumn(tester);
+    expect(
+      find.textContaining(sentence),
+      findsWidgets,
+      reason: 'the column sheet does not print the cover the card shows',
+    );
+  });
+
+  testWidgets('and it prints the short verdict when the store holds 25 mm', (
+    tester,
+  ) async {
+    AppState.instance.touch('cover', 'column', 25);
+    final sentence = columnSentence();
+    expect(
+      sentence,
+      isNot(contains('meets the 40 mm')),
+      reason: '25 mm cannot meet the 40 mm the table asks at 2 h',
+    );
+
+    await pumpColumn(tester);
+    expect(
+      find.textContaining(sentence),
+      findsWidgets,
+      reason: 'the column sheet does not print the short cover verdict',
+    );
+  });
+
+  test('the beam sheet checks the stored beam cover, not a default', () {
+    AppState.instance.touch('cover', 'beam', 25);
+    final model = BuildingModel();
+    final line = model.beamLines.first;
+    final short = designBeamLineWithLoads(model, line).design.fireLine;
+    expect(
+      short,
+      contains('below'),
+      reason: '25 mm is below the 30 mm جدول ٢-٢٦ asks at 2 h, and the sheet must say so',
+    );
+
+    AppState.instance.touch('cover', 'beam', 30);
+    final meets = designBeamLineWithLoads(model, line).design.fireLine;
+    expect(
+      meets,
+      contains('meets'),
+      reason: '30 mm meets the 30 mm the table asks, and the sheet must say so',
+    );
+  });
+
+  test('the slab cover of 20 mm is below the 25 mm the table asks at 2 h', () {
+    AppState.instance.touch('cover', 'slab', 20);
+    final covers = coverInputsFromAppState();
+    expect(
+      covers.slab.belowFireMinimum,
+      isTrue,
+      reason: '20 mm is below the 25 mm جدول ٢-٢٥ asks at 2 h',
+    );
+  });
+}
