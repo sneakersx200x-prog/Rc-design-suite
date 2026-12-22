@@ -32,6 +32,10 @@ class BeamDesignInputs {
   });
 
   final double widthMm, fcu, fy, coverMm, bottomBarMm, topBarMm, stirrupMm;
+  /// The flange width the beam is designed with, from his own AQ8 formula in
+  /// lib/beam_loads.dart: bw + MIN(alpha L / 2, ...). That is a different cell
+  /// from b_e (cl 6-3-1-8, Eqs 6-27), and the two must not be swapped: on his
+  /// grid X1 AQ8 gives 650 mm, which is what his row prints.
   final double flangeWidthMm;
 
   /// The fire period. He set it at two hours, so two is the app's default now;
