@@ -170,8 +170,23 @@ class ColumnDrawingPdfReport {
         ..fillPath();
     }
 
-    final fs = 7.2 * labelScale;
-    final small = 6.0 * labelScale;
+    final fs = 8.6 * labelScale;
+    final small = 6.6 * labelScale;
+
+    // Extension lines: the dimension lines are tied to the section's own
+    // corners, so a reader can see what each dimension measures.
+    canvas
+      ..setStrokeColor(ReportShell.muted)
+      ..setLineWidth(0.5)
+      ..moveTo(left, bottom)
+      ..lineTo(left, bottom - 20)
+      ..moveTo(right, bottom)
+      ..lineTo(right, bottom - 20)
+      ..moveTo(left, bottom)
+      ..lineTo(left - 28, bottom)
+      ..moveTo(left, top)
+      ..lineTo(left - 28, top)
+      ..strokePath();
 
     // The width dimension, under the section.
     _dimensionH(
@@ -195,11 +210,30 @@ class ColumnDrawingPdfReport {
       fs,
     );
 
-    // What the bars are, set inside the sheet at the section's right edge so
-    // nothing runs off the page, on the line under the width dimension.
+    // The bar callout: the text is the schedule's own bar string, and a leader
+    // runs from it to the nearest bar so the words and the circles are one
+    // statement.
     final barText = d.mainBarsLabel;
     final barWidth = barText.length * fs * 0.55;
-    canvas.drawString(font, fs, barText, right - barWidth, bottom - 34);
+    final textX = right - barWidth;
+    final textY = bottom - 36;
+    canvas.drawString(font, fs, barText, textX, textY);
+    if (d.bars.isNotEmpty) {
+      // The bar the callout names is the bottom right one: the leader stays
+      // short and does not cross the section.
+      final nearest = d.bars.reduce((a, b) {
+        final aKey = (d.bMm - a.xMm) + a.yMm;
+        final bKey = (d.bMm - b.xMm) + b.yMm;
+        return aKey <= bKey ? a : b;
+      });
+      final p = at(nearest.xMm, nearest.yMm);
+      canvas
+        ..setStrokeColor(ReportShell.muted)
+        ..setLineWidth(0.4)
+        ..moveTo(textX - 2, textY + fs * 0.35)
+        ..lineTo(p.x + r + 2, p.y - r - 2)
+        ..strokePath();
+    }
 
     // The links, with their spacing as the row prints them.
     canvas.drawString(font, small, d.linksLabel, left, top + 8);
@@ -273,12 +307,13 @@ class ColumnDrawingPdfReport {
         ..strokePath();
     }
     final textWidth = label.length * fs * 0.55;
+    // The figure sits above its line, clear of it.
     canvas.drawString(
       font,
       fs,
       label,
       (fromX + toX) / 2 - textWidth / 2,
-      y + 4,
+      y + 6,
     );
   }
 

@@ -45,6 +45,11 @@ class ColumnDrawing {
     required this.barsPerFaceH,
     required this.bars,
     required this.asProvidedMm2,
+    required this.sectionPrinted,
+    required this.mainBarsPrinted,
+    required this.linksPrinted,
+    required this.coverPrinted,
+    required this.asPrinted,
   });
 
   /// The mark the schedule prints, so the page and the row can be read against
@@ -73,6 +78,16 @@ class ColumnDrawing {
 
   final double asProvidedMm2;
 
+  /// The section schedule's own strings for this row, carried verbatim so a
+  /// label on the drawing is the row's text and not a number the drawing
+  /// assembled. A callout that says 8 phi 16 because the drawing computed it is
+  /// one more place for the two to drift.
+  final String sectionPrinted;
+  final String mainBarsPrinted;
+  final String linksPrinted;
+  final String coverPrinted;
+  final String asPrinted;
+
   /// The bar count the schedule prints is the count that is drawn.
   int get barCount => bars.length;
 
@@ -100,7 +115,15 @@ class ColumnDrawing {
 
   /// Builds the drawing from the same group the section schedule reads. Nothing
   /// is passed in that the group does not carry.
-  factory ColumnDrawing.fromGroup(ColumnGroupResult g, ColumnsConfig c) {
+  ///
+  /// [scheduleRow] is the section schedule's own row for this member: the six
+  /// cells the page prints. The labels on the drawing are taken from it
+  /// verbatim, so the drawing and the row cannot say different things.
+  factory ColumnDrawing.fromRow({
+    required ColumnGroupResult g,
+    required ColumnsConfig c,
+    required List<String> scheduleRow,
+  }) {
     final inset = c.coverMm + g.stirrupDiaMm + g.barDiaMm / 2;
     final b = g.bMm;
     final h = g.hMm;
@@ -140,6 +163,11 @@ class ColumnDrawing {
       barsPerFaceH: alongH,
       bars: List.unmodifiable(bars),
       asProvidedMm2: g.asProvidedMm2,
+      sectionPrinted: scheduleRow[1],
+      mainBarsPrinted: scheduleRow[2],
+      linksPrinted: scheduleRow[3],
+      coverPrinted: scheduleRow[4],
+      asPrinted: scheduleRow[5],
     );
   }
 

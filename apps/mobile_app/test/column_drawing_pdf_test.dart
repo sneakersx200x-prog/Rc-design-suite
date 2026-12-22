@@ -8,6 +8,11 @@ import 'package:astruct/column_convergence.dart';
 import 'package:astruct/report/column_drawing.dart';
 import 'package:astruct/report/column_drawing_pdf.dart';
 import 'package:astruct/report/report_fonts.dart';
+import 'package:astruct/report/sections_pdf.dart';
+import 'package:astruct/schedule_engine.dart';
+import 'package:astruct/footing_engine.dart';
+import 'package:astruct/wall_engine.dart';
+import 'package:astruct/walls_screen.dart';
 
 // The drawing as a page: A4 at full size, and the same section on a phone-width
 // page. Written where a person can look at it, and nowhere a runner does not
@@ -18,7 +23,19 @@ void main() {
 
   test('the column drawing builds at A4 and at phone width', () async {
     final design = convergeColumns(BuildingModel()).design;
-    final d = ColumnDrawing.fromGroup(design.groups.first, design.config);
+    final g = design.groups.first;
+    final row = SectionsPdfReport(
+      projectName: 'Test project',
+      revision: 'A',
+      date: DateTime(2026, 12, 22),
+      isDemo: true,
+      columns: design,
+      schedule: scheduleForModel(BuildingModel()),
+      footings: footingsForModel(BuildingModel()),
+      walls: designWalls(demoWalls, demoWallConfig),
+      slabMarkCount: 0,
+    ).columnRows.firstWhere((r) => r[0] == g.code);
+    final d = ColumnDrawing.fromRow(g: g, c: design.config, scheduleRow: row);
     final fonts = await ReportFonts.load();
 
     final a4 = pw.Document(title: 'Column drawing ${d.mark}');

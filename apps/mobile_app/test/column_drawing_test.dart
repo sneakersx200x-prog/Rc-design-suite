@@ -67,7 +67,11 @@ void _checkAll(BuildingModel model, String which) {
   for (var i = 0; i < groups.length; i++) {
     final row = rows[i];
     final p = _printed(row);
-    final d = ColumnDrawing.fromGroup(groups[i], report.columns.config);
+    final d = ColumnDrawing.fromRow(
+      g: groups[i],
+      c: report.columns.config,
+      scheduleRow: row,
+    );
     final where = '$which ${row[0]}';
 
     // The mark, so the drawing and the row are the same member.
@@ -83,7 +87,12 @@ void _checkAll(BuildingModel model, String which) {
     expect(d.bars.length, p.count, reason: where);
     expect(d.barDiaMm, p.dia, reason: where);
     expect(d.barDiameters, {p.dia}, reason: '$where: one diameter on the row');
-    expect(d.mainBarsLabel, row[2], reason: where);
+    // The labels are the row's own strings, cell for cell.
+    expect(d.sectionPrinted, row[1], reason: where);
+    expect(d.mainBarsPrinted, row[2], reason: where);
+    expect(d.linksPrinted, row[3], reason: where);
+    expect(d.coverPrinted, row[4], reason: where);
+    expect(d.asPrinted, row[5], reason: where);
 
     // The perimeter count and the count on the row are the same count.
     expect(
@@ -155,7 +164,11 @@ void main() {
   test('the bar line is inside the link, and the link inside the cover', () {
     final report = _report(BuildingModel());
     for (final g in report.columns.groups) {
-      final d = ColumnDrawing.fromGroup(g, report.columns.config);
+      final d = ColumnDrawing.fromRow(
+        g: g,
+        c: report.columns.config,
+        scheduleRow: report.columnRows.firstWhere((r) => r[0] == g.code),
+      );
       expect(
         d.linkCentreInsetMm,
         greaterThan(d.coverMm),
