@@ -48,21 +48,39 @@ class SheetScaffold extends StatelessWidget {
             colors: [Sheet.p.groundTop, Sheet.p.ground, Sheet.p.groundBottom],
           ),
         ),
-        child: Stack(children: [
-          Positioned.fill(child: CustomPaint(painter: SheetGrid(color: Sheet.p.grid))),
-          SafeArea(
-            child: Column(children: [
-              SheetTopBar(title: title, subtitle: subtitle, stateWord: stateWord, stateColor: stateColor, actions: actions),
-              SheetTabs(tabs: tabs, index: tabIndex, onTap: onTab),
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
-                  children: [...children, if (notice) ...[const SizedBox(height: 18), const NoticeStrip()]],
-                ),
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: CustomPaint(painter: SheetGrid(color: Sheet.p.grid)),
+            ),
+            SafeArea(
+              child: Column(
+                children: [
+                  SheetTopBar(
+                    title: title,
+                    subtitle: subtitle,
+                    stateWord: stateWord,
+                    stateColor: stateColor,
+                    actions: actions,
+                  ),
+                  SheetTabs(tabs: tabs, index: tabIndex, onTap: onTab),
+                  Expanded(
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
+                      children: [
+                        ...children,
+                        if (notice) ...[
+                          const SizedBox(height: 18),
+                          const NoticeStrip(),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ]),
-          ),
-        ]),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -85,32 +103,49 @@ class SheetTopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(14, 10, 16, 10),
-      child: Row(children: [
-        IconButton(
-          onPressed: () => Navigator.of(context).maybePop(),
-          icon: Icon(Icons.arrow_back_ios_new, size: 16, color: Sheet.p.muted),
-          padding: EdgeInsets.zero,
-          constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
-        ),
-        const SizedBox(width: 4),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: MTypeSheet.screen.copyWith(
-                    fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'])),
-            const SizedBox(height: 3),
-            Text(subtitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: MTypeSheet.eyebrow.copyWith(
-                    fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'])),
-          ]),
-        ),
-        ...?actions,
-        StateChip(word: stateWord, color: stateColor),
-      ]),
+      child: Row(
+        children: [
+          IconButton(
+            onPressed: () => Navigator.of(context).maybePop(),
+            icon: Icon(
+              Icons.arrow_back_ios_new,
+              size: 16,
+              color: Sheet.p.muted,
+            ),
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+          ),
+          const SizedBox(width: 4),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: MTypeSheet.screen.copyWith(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: MTypeSheet.eyebrow.copyWith(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          ...?actions,
+          StateChip(word: stateWord, color: stateColor),
+        ],
+      ),
     );
   }
 }
@@ -129,22 +164,31 @@ class StateChip extends StatelessWidget {
         border: Border.all(color: color.withValues(alpha: 0.5)),
         color: color.withValues(alpha: 0.10),
       ),
-      child: Text(tr(word),
-          maxLines: 1,
-          softWrap: false,
-          overflow: TextOverflow.visible,
-          style: TextStyle(
-              fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
-              fontSize: 9.5,
-              letterSpacing: 1.3,
-              fontWeight: FontWeight.w800,
-              color: color)),
+      child: Text(
+        tr(word),
+        maxLines: 1,
+        softWrap: false,
+        overflow: TextOverflow.visible,
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: ['NotoSansArabic'],
+          fontSize: 9.5,
+          letterSpacing: 1.3,
+          fontWeight: FontWeight.w800,
+          color: color,
+        ),
+      ),
     );
   }
 }
 
 class SheetTabs extends StatelessWidget {
-  const SheetTabs({super.key, required this.tabs, required this.index, required this.onTap});
+  const SheetTabs({
+    super.key,
+    required this.tabs,
+    required this.index,
+    required this.onTap,
+  });
   final List<String> tabs;
   final int index;
   final ValueChanged<int> onTap;
@@ -153,38 +197,52 @@ class SheetTabs extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: Sheet.p.fill.withValues(alpha: 0.09))),
+        border: Border(
+          bottom: BorderSide(color: Sheet.p.fill.withValues(alpha: 0.09)),
+        ),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 10),
-      child: Row(children: [
-        for (var i = 0; i < tabs.length; i++)
-          Expanded(
-            child: InkWell(
-              onTap: () => onTap(i),
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                decoration: BoxDecoration(
-                  border: Border(
-                    bottom: BorderSide(
-                        color: index == i ? MColors.blue500 : Colors.transparent, width: 2),
+      child: Row(
+        children: [
+          for (var i = 0; i < tabs.length; i++)
+            Expanded(
+              child: InkWell(
+                onTap: () => onTap(i),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  decoration: BoxDecoration(
+                    border: Border(
+                      bottom: BorderSide(
+                        color: index == i
+                            ? MColors.blue500
+                            : Colors.transparent,
+                        width: 2,
+                      ),
+                    ),
                   ),
-                ),
-                child: AnimatedDefaultTextStyle(
-                  duration: const Duration(milliseconds: 160),
-                  curve: Curves.easeOut,
-                  style: TextStyle(
-                      fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
+                  child: AnimatedDefaultTextStyle(
+                    duration: const Duration(milliseconds: 160),
+                    curve: Curves.easeOut,
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: ['NotoSansArabic'],
                       fontSize: 10,
                       letterSpacing: 1.4,
                       fontWeight: FontWeight.w700,
-                      color: index == i ? Sheet.p.ink : Sheet.p.muted),
-                  child: Text(tabs[i],
-                      textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis),
+                      color: index == i ? Sheet.p.ink : Sheet.p.muted,
+                    ),
+                    child: Text(
+                      tabs[i],
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
                 ),
               ),
             ),
-          ),
-      ]),
+        ],
+      ),
     );
   }
 }
@@ -212,62 +270,119 @@ class SectionLabel extends StatelessWidget {
     // A section whose numbers the app worked out says so in the accent colour;
     // one that shows his file's values stays grey. The colour is doing a job:
     // it tells a reader whose number they are looking at before they read it.
-    final ours = trailing != null && trailing!.toUpperCase().contains('OWN ENGINE');
+    final ours =
+        trailing != null && trailing!.toUpperCase().contains('OWN ENGINE');
     final nameStyle = MTypeSheet.section.copyWith(
-        fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic']);
+      fontFamily: 'Manrope',
+      fontFamilyFallback: const ['NotoSansArabic'],
+    );
     final trailStyle = MTypeSheet.meta.copyWith(
-        fontFamily: 'Manrope',
-        fontFamilyFallback: const ['NotoSansArabic'],
-        letterSpacing: 1.1,
-        color: ours ? MColors.blue500 : Sheet.p.mutedDeep);
+      fontFamily: 'Manrope',
+      fontFamilyFallback: const ['NotoSansArabic'],
+      letterSpacing: 1.1,
+      color: ours ? MColors.blue500 : Sheet.p.mutedDeep,
+    );
 
     // The name and the note beside it are both measured before the row is laid
     // out, so the note gives way before the name does and the hairline takes
     // only what is left. Sharing the width out with flex factors let the
     // hairline eat the note, which is how '13 CHECKS' came to sit beside
     // 'demand against capa...' on a 360 dp phone.
-    return LayoutBuilder(builder: (context, box) {
-      const gap = 10.0;
-      const minRule = 16.0; // the rule keeps a visible length of its own
-      final room = box.maxWidth;
-      var nameW = _wanted(context, text, nameStyle);
-      var trailW = trailing == null ? 0.0 : _wanted(context, trailing!, trailStyle);
-      if (room.isFinite) {
-        if (trailing != null) {
-          final forNote = room - nameW - 2 * gap - minRule;
-          if (trailW > forNote) trailW = forNote < 0 ? 0 : forNote;
-          final forName = room - trailW - 2 * gap - minRule;
-          if (nameW > forName) nameW = forName < 0 ? 0 : forName;
-        } else {
-          final forName = room - gap - minRule;
-          if (nameW > forName) nameW = forName < 0 ? 0 : forName;
+    return LayoutBuilder(
+      builder: (context, box) {
+        const gap = 10.0;
+        const minRule = 16.0; // the rule keeps a visible length of its own
+        final room = box.maxWidth;
+        var nameW = _wanted(context, text, nameStyle);
+        var trailW = trailing == null
+            ? 0.0
+            : _wanted(context, trailing!, trailStyle);
+        if (room.isFinite) {
+          if (trailing != null) {
+            final forNote = room - nameW - 2 * gap - minRule;
+            if (trailW > forNote) trailW = forNote < 0 ? 0 : forNote;
+            final forName = room - trailW - 2 * gap - minRule;
+            if (nameW > forName) nameW = forName < 0 ? 0 : forName;
+          } else {
+            final forName = room - gap - minRule;
+            if (nameW > forName) nameW = forName < 0 ? 0 : forName;
+          }
         }
-      }
-      return Row(children: [
-        SizedBox(
-          width: room.isFinite ? nameW : null,
-          child: Text(text,
-              maxLines: 1,
-              softWrap: false,
-              overflow: TextOverflow.ellipsis,
-              style: nameStyle),
-        ),
-        const SizedBox(width: gap),
-        Expanded(child: Container(height: 1, color: Sheet.p.hairline)),
-        if (trailing != null) ...[
-          const SizedBox(width: gap),
-          SizedBox(
-            width: room.isFinite ? trailW : null,
-            child: Text(trailing!,
+        // A note that cannot fit beside the name is not cut off: it moves to its
+        // own line under the rule and is allowed a second line there. The row
+        // that ellipsised it read 'interior ...' on a 360 dp phone, and a note cut
+        // in half says less than no note.
+        final stacked =
+            trailing != null &&
+            room.isFinite &&
+            trailW < _wanted(context, trailing!, trailStyle) - 0.5;
+        if (stacked) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  SizedBox(
+                    width: room.isFinite ? nameW : null,
+                    child: Text(
+                      text,
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
+                      style: nameStyle,
+                    ),
+                  ),
+                  const SizedBox(width: gap),
+                  Expanded(
+                    child: Container(height: 1, color: Sheet.p.hairline),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 3),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: Text(
+                  trailing!,
+                  maxLines: 2,
+                  textAlign: TextAlign.right,
+                  style: trailStyle,
+                ),
+              ),
+            ],
+          );
+        }
+        return Row(
+          children: [
+            SizedBox(
+              width: room.isFinite ? nameW : null,
+              child: Text(
+                text,
                 maxLines: 1,
                 softWrap: false,
                 overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.right,
-                style: trailStyle),
-          ),
-        ],
-      ]);
-    });
+                style: nameStyle,
+              ),
+            ),
+            const SizedBox(width: gap),
+            Expanded(child: Container(height: 1, color: Sheet.p.hairline)),
+            if (trailing != null) ...[
+              const SizedBox(width: gap),
+              SizedBox(
+                width: room.isFinite ? trailW : null,
+                child: Text(
+                  trailing!,
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.right,
+                  style: trailStyle,
+                ),
+              ),
+            ],
+          ],
+        );
+      },
+    );
   }
 }
 
@@ -296,43 +411,78 @@ class SheetField extends StatelessWidget {
           color: Sheet.p.fill.withValues(alpha: 0.035),
           border: Border.all(color: Sheet.p.fill.withValues(alpha: 0.09)),
         ),
-        child: Row(children: [
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(label,
-                  style: TextStyle(
-                      fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, fontWeight: FontWeight.w600, color: Sheet.p.inkSoft)),
-              if (source != null) ...[
-                const SizedBox(height: 2),
-                Text(source!,
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
                     style: TextStyle(
-                        fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 8.5, letterSpacing: 1.0, color: Sheet.p.mutedDeep)),
-              ],
-            ]),
-          ),
-          SizedBox(
-            width: 92,
-            child: TextField(
-              controller: controller,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              textAlign: TextAlign.right,
-              textDirection: TextDirection.ltr,
-              style: TextStyle(
-                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 16, fontWeight: FontWeight.w700, color: Sheet.p.ink),
-              decoration: InputDecoration(
-                isDense: true,
-                contentPadding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
-                suffixText: unit,
-                suffixStyle: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, color: Sheet.p.muted),
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: const UnderlineInputBorder(
-                    borderSide: BorderSide(color: MColors.blue500, width: 1.4)),
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: ['NotoSansArabic'],
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: Sheet.p.inkSoft,
+                    ),
+                  ),
+                  if (source != null) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      source!,
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: ['NotoSansArabic'],
+                        fontSize: 8.5,
+                        letterSpacing: 1.0,
+                        color: Sheet.p.mutedDeep,
+                      ),
+                    ),
+                  ],
+                ],
               ),
-              onChanged: onChanged,
             ),
-          ),
-        ]),
+            SizedBox(
+              width: 92,
+              child: TextField(
+                controller: controller,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                textAlign: TextAlign.right,
+                textDirection: TextDirection.ltr,
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: Sheet.p.ink,
+                ),
+                decoration: InputDecoration(
+                  isDense: true,
+                  contentPadding: const EdgeInsets.symmetric(
+                    vertical: 6,
+                    horizontal: 4,
+                  ),
+                  suffixText: unit,
+                  suffixStyle: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: ['NotoSansArabic'],
+                    fontSize: 9.5,
+                    color: Sheet.p.muted,
+                  ),
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: const UnderlineInputBorder(
+                    borderSide: BorderSide(color: MColors.blue500, width: 1.4),
+                  ),
+                ),
+                onChanged: onChanged,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -368,61 +518,89 @@ class SheetValue extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 1),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 13),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-            Expanded(
-              child: Text(label,
-                  style: MTypeSheet.item.copyWith(
-                      fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
-                      color: missing ? Sheet.p.muted : Sheet.p.ink)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Expanded(
+                  child: Text(
+                    label,
+                    style: MTypeSheet.item.copyWith(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: ['NotoSansArabic'],
+                      color: missing ? Sheet.p.muted : Sheet.p.ink,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Text(
+                  missing ? 'not read' : value,
+                  textAlign: TextAlign.right,
+                  style: MTypeSheet.value.copyWith(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: ['NotoSansArabic'],
+                    color: missing ? Sheet.p.muted : tone,
+                  ),
+                ),
+                SizedBox(
+                  width: 44,
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 6),
+                    child: Text(
+                      unit,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: MTypeSheet.unit.copyWith(fontFamily: 'Manrope'),
+                    ),
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(width: 12),
-            Text(missing ? 'not read' : value,
-                textAlign: TextAlign.right,
-                style: MTypeSheet.value.copyWith(
-                    fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
-                    color: missing ? Sheet.p.muted : tone)),
-            SizedBox(
-              width: 44,
-              child: Padding(
-                padding: const EdgeInsets.only(left: 6),
-                child: Text(unit,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: MTypeSheet.unit.copyWith(fontFamily: 'Manrope')),
-              ),
-            ),
-          ]),
-          if (state != null || source != null || note != null) ...[
-            const SizedBox(height: 4),
-            Row(children: [
-              if (state != null) ...[
-                // The state word is a note on the value, not a badge: no box,
-                // no border, just the word in the colour that carries meaning.
-                Text(state!,
-                    style: MTypeSheet.meta.copyWith(
-                        fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
+            if (state != null || source != null || note != null) ...[
+              const SizedBox(height: 4),
+              Row(
+                children: [
+                  if (state != null) ...[
+                    // The state word is a note on the value, not a badge: no box,
+                    // no border, just the word in the colour that carries meaning.
+                    Text(
+                      state!,
+                      style: MTypeSheet.meta.copyWith(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: ['NotoSansArabic'],
                         letterSpacing: 1.0,
                         fontWeight: FontWeight.w700,
-                        color: (stateColor ?? tone).withValues(alpha: 0.95))),
-                const SizedBox(width: 8),
-              ],
-              Expanded(
-                child: Text(
-                  [?source, ?note].join('   '),
-                  style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope'),
-                ),
+                        color: (stateColor ?? tone).withValues(alpha: 0.95),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                  ],
+                  Expanded(
+                    child: Text(
+                      [?source, ?note].join('   '),
+                      style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope'),
+                    ),
+                  ),
+                ],
               ),
-            ]),
+            ],
           ],
-        ]),
+        ),
       ),
     );
   }
 }
 
 class SheetFixed extends StatelessWidget {
-  const SheetFixed({super.key, required this.label, required this.value, this.source});
+  const SheetFixed({
+    super.key,
+    required this.label,
+    required this.value,
+    this.source,
+  });
   final String label, value;
   final String? source;
 
@@ -430,22 +608,45 @@ class SheetFixed extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: Row(children: [
-        Expanded(
-          child: Text(label,
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
               style: TextStyle(
-                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, fontWeight: FontWeight.w600, color: Sheet.p.muted)),
-        ),
-        Text(value,
+                fontFamily: 'Manrope',
+                fontFamilyFallback: ['NotoSansArabic'],
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: Sheet.p.muted,
+              ),
+            ),
+          ),
+          Text(
+            value,
             style: TextStyle(
-                fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11.5, fontWeight: FontWeight.w700, color: Sheet.p.inkSoft)),
-        if (source != null && source!.isNotEmpty) ...[
-          const SizedBox(width: 8),
-          Text(source!,
+              fontFamily: 'Manrope',
+              fontFamilyFallback: ['NotoSansArabic'],
+              fontSize: 11.5,
+              fontWeight: FontWeight.w700,
+              color: Sheet.p.inkSoft,
+            ),
+          ),
+          if (source != null && source!.isNotEmpty) ...[
+            const SizedBox(width: 8),
+            Text(
+              source!,
               style: TextStyle(
-                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 8.5, letterSpacing: 0.8, color: Sheet.p.mutedDeep)),
+                fontFamily: 'Manrope',
+                fontFamilyFallback: ['NotoSansArabic'],
+                fontSize: 8.5,
+                letterSpacing: 0.8,
+                color: Sheet.p.mutedDeep,
+              ),
+            ),
+          ],
         ],
-      ]),
+      ),
     );
   }
 }
@@ -462,33 +663,39 @@ class NoticeStrip extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: Sheet.p.fill.withValues(alpha: 0.09)),
       ),
-      child: Row(children: [
-        const Icon(Icons.info_outline, size: 15, color: Color(0xFFC77700)),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Text(tr('NOT VERIFIED - DO NOT USE FOR FINAL DESIGN'),
+      child: Row(
+        children: [
+          const Icon(Icons.info_outline, size: 15, color: Color(0xFFC77700)),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              tr('NOT VERIFIED - DO NOT USE FOR FINAL DESIGN'),
               style: TextStyle(
-                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
-                  fontSize: 10,
-                  letterSpacing: 0.8,
-                  height: 1.4,
-                  color: Sheet.p.inkSoft)),
-        ),
-      ]),
+                fontFamily: 'Manrope',
+                fontFamilyFallback: ['NotoSansArabic'],
+                fontSize: 10,
+                letterSpacing: 0.8,
+                height: 1.4,
+                color: Sheet.p.inkSoft,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
 
 /// The card the drawings sit in.
 BoxDecoration sheetCard() => BoxDecoration(
-      borderRadius: BorderRadius.circular(16),
-      gradient: const LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [Color(0x14FFFFFF), Color(0x04FFFFFF)],
-      ),
-      border: Border.all(color: Sheet.p.fill.withValues(alpha: 0.10)),
-    );
+  borderRadius: BorderRadius.circular(16),
+  gradient: const LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0x14FFFFFF), Color(0x04FFFFFF)],
+  ),
+  border: Border.all(color: Sheet.p.fill.withValues(alpha: 0.10)),
+);
 
 /// Engine labels in this app are written "Arabic | English"; the screen shows
 /// the English half only, and leaves a label that has no English as it is.
