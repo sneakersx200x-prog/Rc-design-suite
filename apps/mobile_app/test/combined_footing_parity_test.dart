@@ -51,4 +51,85 @@ void main() {
     final d = CombinedFootingDesign(const CombinedFootingInput());
     expect(d.utilisation, lessThanOrEqualTo(1.0)); // C67 WITHIN LIMIT
   });
+
+  test('the section table reproduces his twenty-one stations', () {
+    final d = CombinedFootingDesign(const CombinedFootingInput());
+    expect(d.stripLoadKnm, closeTo(502.994, 0.001)); // C93
+    // x, V and M, rows 93 to 113 of his sheet.
+    const his = [
+      [0.0, 0.0, 0.0],
+      [417.5, 210.0, 43.837],
+      [835.0, 420.0, 175.35],
+      [1252.5, 630.0, 394.538],
+      [1670.0, 840.0, 701.4],
+      [2087.5, -1050.0, 229.688],
+      [2505.0, -840.0, -164.85],
+      [2922.5, -630.0, -471.712],
+      [3340.0, -420.0, -690.9],
+      [3757.5, -210.0, -822.412],
+      [4175.0, 0.0, -866.25],
+      [4592.5, 210.0, -822.413],
+      [5010.0, 420.0, -690.9],
+      [5427.5, 630.0, -471.713],
+      [5845.0, 840.0, -164.85],
+      [6262.5, 1050.0, 229.688],
+      [6680.0, -840.0, 701.4],
+      [7097.5, -630.0, 394.538],
+      [7515.0, -420.0, 175.35],
+      [7932.5, -210.0, 43.837],
+      [8350.0, 0.0, 0.0],
+    ];
+    expect(d.sections.length, his.length);
+    for (var k = 0; k < his.length; k++) {
+      expect(
+        d.sections[k].xMm,
+        closeTo(his[k][0], 0.5),
+        reason: 'station $k x',
+      );
+      expect(
+        d.sections[k].vKn,
+        closeTo(his[k][1], 0.5),
+        reason: 'station $k V',
+      );
+      expect(
+        d.sections[k].mKnm,
+        closeTo(his[k][2], 1.0),
+        reason: 'station $k M',
+      );
+    }
+  });
+
+  test('one-way shear reproduces his four sections and his ratio', () {
+    final d = CombinedFootingDesign(const CombinedFootingInput());
+    expect(d.s1Mm, closeTo(716, 0.5)); // C117
+    expect(d.s2Mm, closeTo(2634, 0.5)); // C118
+    expect(d.s3Mm, closeTo(5716, 0.5)); // C119
+    expect(d.s4Mm, closeTo(7634, 0.5)); // C120
+    expect(d.vS1Kn, closeTo(360.144, 0.01)); // C121
+    expect(d.vS2Kn, closeTo(-775.114, 0.01)); // C122
+    expect(d.vS3Kn, closeTo(775.114, 0.01)); // C123
+    expect(d.vS4Kn, closeTo(-360.144, 0.01)); // C124
+    expect(d.vGovernKn, closeTo(775.114, 0.01)); // C125
+    expect(d.quLongitudinalNmm2, closeTo(0.547, 0.001)); // C126
+    expect(d.qcuNmm2, closeTo(0.716, 0.001)); // C127
+    expect(d.shearRatioLongitudinal, closeTo(0.764, 0.001)); // C128
+    expect(d.transverseProjectionMm, closeTo(750, 0.5)); // C129
+    expect(d.transverseSectionMm, closeTo(41, 0.5)); // C130
+    expect(d.quTransverseNmm2, closeTo(0.016, 0.001)); // C131
+    expect(d.shearRatioTransverse, closeTo(0.023, 0.001)); // C132
+  });
+
+  test('punching reproduces his perimeter, load and ratio', () {
+    final d = CombinedFootingDesign(const CombinedFootingInput());
+    expect(d.punchingPerimeterMm, closeTo(4227.389, 0.01)); // C138
+    expect(d.punchingAreaM2, closeTo(1.462, 0.001)); // C139
+    expect(d.netPressureAtColumnKnm2, closeTo(251.497, 0.001)); // C140
+    expect(d.punchingLoadKn, closeTo(1732.392, 0.01)); // C141
+    expect(d.qupNmm2, closeTo(0.578, 0.001)); // C142
+    expect(d.qcupANmm2, closeTo(3.116, 0.001)); // C146
+    expect(d.qcupBNmm2, closeTo(2.12, 0.001)); // C147
+    expect(d.qcupCNmm2, closeTo(1.413, 0.001)); // C148
+    expect(d.qcupUsedNmm2, closeTo(1.413, 0.001)); // C149
+    expect(d.punchingRatio, closeTo(0.409, 0.001)); // C150
+  });
 }

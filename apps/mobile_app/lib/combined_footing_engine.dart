@@ -91,6 +91,37 @@ class CombinedFootingDesign {
   late final double quMaxKnm2;
   late final double quMinKnm2;
 
+  /// The strip load the sheet's table carries: the factored column loads over
+  /// the length, with the footing's own weight left out because the pressure is
+  /// the net one. His C93 reads 502.994 kN/m, which is 1.4 x 3000 / 8.35.
+  late final double stripLoadKnm;
+
+  /// The section table: x, w, V and M at twenty stations along the base, with
+  /// the two column loads applied where they stand. His block 8.
+  late final List<({double xMm, double wKnm, double vKn, double mKnm})>
+  sections;
+
+  // Block 9, one-way shear.
+  late final double s1Mm, s2Mm, s3Mm, s4Mm;
+  late final double vS1Kn, vS2Kn, vS3Kn, vS4Kn;
+  late final double vGovernKn;
+  late final double quLongitudinalNmm2;
+  late final double qcuNmm2;
+  late final double shearRatioLongitudinal;
+  late final double transverseProjectionMm;
+  late final double transverseSectionMm;
+  late final double quTransverseNmm2;
+  late final double shearRatioTransverse;
+
+  // Block 10, punching at each column.
+  late final double punchingPerimeterMm;
+  late final double punchingAreaM2;
+  late final double netPressureAtColumnKnm2;
+  late final double punchingLoadKn;
+  late final double qupNmm2;
+  late final double qcupANmm2, qcupBNmm2, qcupCNmm2, qcupUsedNmm2;
+  late final double punchingRatio;
+
   /// The width the sheet's own B column carries, in m, for the pressure sums.
   double get widthM => i.widthMm / 1000;
   double get lengthM => lengthMm / 1000;
@@ -143,5 +174,103 @@ class CombinedFootingDesign {
     totalUltimateKn = i.gammaF * totalServiceKn;
     quMaxKnm2 = i.gammaF * qMaxKnm2;
     quMinKnm2 = i.gammaF * qMinKnm2;
+
+    // Block 8. The strip carries the factored columns only: the footing's own
+    // weight is already in the net pressure, so adding it here would count it
+    // twice.
+    stripLoadKnm = lengthM <= 0 ? 0 : i.gammaF * sumServiceKn / lengthM;
+    const stations = 20;
+    final step = lengthMm / stations;
+    final p1 = i.gammaF * i.p1Kn;
+    final p2 = i.gammaF * i.p2Kn;
+    final x1 = a1Mm;
+    final x2 = a1Mm + i.spacingMm;
+    sections = [
+      for (var k = 0; k <= stations; k++)
+        () {
+          final x = step * k;
+          final w = stripLoadKnm;
+          final v =
+              w * x / 1000 -
+              (x > x1 + 1e-9 ? p1 : 0) -
+              (x > x2 + 1e-9 ? p2 : 0);
+          final m =
+              w * (x / 1000) * (x / 1000) / 2 -
+              (x > x1 + 1e-9 ? p1 * (x - x1) / 1000 : 0) -
+              (x > x2 + 1e-9 ? p2 * (x - x2) / 1000 : 0);
+          return (xMm: x, wKnm: w, vKn: v, mKnm: m);
+        }(),
+    ];
+
+    // Block 9. The four sections stand d from a column face, and the shear at
+    // each is the strip load out to that section minus the columns to its left.
+    double vAt(double xMm) =>
+        stripLoadKnm * xMm / 1000 -
+        (xMm > x1 + 1e-9 ? p1 : 0) -
+        (xMm > x2 + 1e-9 ? p2 : 0);
+    s1Mm = a1Mm - i.c1xMm / 2 - effectiveDepthMm;
+    s2Mm = a1Mm + i.c1xMm / 2 + effectiveDepthMm;
+    s3Mm = a1Mm + i.spacingMm - i.c2xMm / 2 - effectiveDepthMm;
+    s4Mm = a1Mm + i.spacingMm + i.c2xMm / 2 + effectiveDepthMm;
+    vS1Kn = vAt(s1Mm);
+    vS2Kn = vAt(s2Mm);
+    vS3Kn = vAt(s3Mm);
+    vS4Kn = vAt(s4Mm);
+    vGovernKn = [
+      vS1Kn,
+      vS2Kn,
+      vS3Kn,
+      vS4Kn,
+    ].map((v) => v.abs()).reduce((a, b) => a > b ? a : b);
+    quLongitudinalNmm2 = i.widthMm * effectiveDepthMm == 0
+        ? 0
+        : vGovernKn * 1000 / (i.widthMm * effectiveDepthMm);
+    qcuNmm2 = 0.16 * math.sqrt(i.fcu / 1.5);
+    shearRatioLongitudinal = qcuNmm2 == 0 ? 0 : quLongitudinalNmm2 / qcuNmm2;
+
+    // Transverse: the cantilever out from the column face, checked at d.
+    transverseProjectionMm = (i.widthMm - math.max(i.c1yMm, i.c2yMm)) / 2;
+    transverseSectionMm = transverseProjectionMm - effectiveDepthMm;
+    quTransverseNmm2 = effectiveDepthMm == 0
+        ? 0
+        : quMaxKnm2 *
+              (transverseSectionMm <= 0 ? 0 : transverseSectionMm) /
+              (1000 * effectiveDepthMm);
+    shearRatioTransverse = qcuNmm2 == 0 ? 0 : quTransverseNmm2 / qcuNmm2;
+
+    // Block 10, punching at the heavier column. The perimeter is at d/2 with
+    // rounded corners, and the pressure is the net one, the footing's own weight
+    // taken off.
+    final cx = i.c1xMm, cy = i.c1yMm;
+    punchingPerimeterMm = 2 * (cx + cy) + math.pi * effectiveDepthMm;
+    punchingAreaM2 =
+        ((cx + effectiveDepthMm) / 1000) * ((cy + effectiveDepthMm) / 1000);
+    netPressureAtColumnKnm2 =
+        quMaxKnm2 - i.gammaF * i.concreteDensity * (i.thicknessMm / 1000);
+    punchingLoadKn =
+        i.gammaF * i.p1Kn - netPressureAtColumnKnm2 * punchingAreaM2;
+    qupNmm2 = punchingPerimeterMm * effectiveDepthMm == 0
+        ? 0
+        : punchingLoadKn * 1000 / (punchingPerimeterMm * effectiveDepthMm);
+    final sqrtFcu = math.sqrt(i.fcu / 1.5);
+    final lambdaS = math.min(
+      1.0,
+      math.pow(1000 / effectiveDepthMm, 0.25).toDouble(),
+    );
+    const alpha = 4.0; // interior column, Eq [4-46-a]
+    final aSide = math.min(cx, cy), bSide = math.max(cx, cy);
+    qcupANmm2 =
+        0.8 *
+        lambdaS *
+        (alpha * effectiveDepthMm / punchingPerimeterMm + 0.2) *
+        sqrtFcu;
+    qcupBNmm2 = 0.316 * lambdaS * (0.5 + aSide / bSide) * sqrtFcu;
+    qcupCNmm2 = math.min(0.316 * lambdaS * sqrtFcu, 1.70);
+    qcupUsedNmm2 = [
+      qcupANmm2,
+      qcupBNmm2,
+      qcupCNmm2,
+    ].reduce((a, b) => a < b ? a : b);
+    punchingRatio = qcupUsedNmm2 == 0 ? 0 : qupNmm2 / qcupUsedNmm2;
   }
 }
