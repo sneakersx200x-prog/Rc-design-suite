@@ -178,7 +178,9 @@ class SetPdfReport {
                 'It is not a checked drawing set. What is in it is listed above and nothing else: the '
                 'members this set carries, the bar schedule built from their own designs, and the '
                 'punching check when the project holds one. It has no foundation sheet and no frame '
-                'analysis, and the bar schedule carries no lap lengths. Every number is the app\'s own '
+                'analysis, and the bar schedule carries no lap lengths. The anchorage verdict on the bar '
+                'schedule is pending the clause that says what a simple support needs, so it is printed as '
+                'pending and not as a verdict. Every number is the app\'s own '
                 'computation, written so a man can read it and check it by hand.',
                 style: f.t(7.8),
               ),
