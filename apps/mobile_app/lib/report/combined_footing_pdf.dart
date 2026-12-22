@@ -463,6 +463,32 @@ class CombinedFootingPdfReport {
           ),
           ReportShell.row(
             f,
+            'Transverse steel per metre',
+            '${_f(d.asTransversePerM, 0)} / ${_f(d.asTransverseAdoptedPerM, 0)}',
+            'mm²/m',
+            'required / adopted in the transverse direction from the app arm, his C172 terms; '
+                'the minimum is ${_f(d.asTransverseMinPerM, 0)} mm²/m',
+            'APP DESIGN',
+          ),
+          ReportShell.row(
+            f,
+            'Transverse shear stress / capacity',
+            '${_f(d.quTransverseNmm2, 3)} / ${_f(d.qcupANmm2, 3)}',
+            'N/mm²',
+            'the transverse section the app uses, computed and never printed until now',
+            'APP DESIGN',
+          ),
+          ReportShell.row(
+            f,
+            'Strap beam limit / stress',
+            '${_f(d.strapMomentLimitKnm, 1)} / ${_f(d.strapShearStressNmm2, 3)}',
+            'kN·m / N/mm²',
+            'the limit the strap ratio above divides by, and the stress it is a ratio of; at his '
+                'e = 0 the beam is not required, so the stress is zero and no verdict is claimed',
+            'ARITHMETIC',
+          ),
+          ReportShell.row(
+            f,
             'Strap beam',
             d.strapRequired
                 ? 'required: M ${_f(d.strapMomentKnm, 1)} kN·m, V ${_f(d.strapShearKn, 1)} kN'

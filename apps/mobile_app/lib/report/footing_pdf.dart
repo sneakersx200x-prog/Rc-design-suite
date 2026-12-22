@@ -127,8 +127,9 @@ class FootingPdfReport {
       subject: 'ASTRUCT design report',
       creator: SetPdfReport.creator,
     );
-    doc.addPage(page(f, doc, sheetNumber: 1, sheetCount: 2));
-    doc.addPage(hisPage(f, doc, sheetNumber: 2, sheetCount: 2));
+    doc.addPage(page(f, doc, sheetNumber: 1, sheetCount: 3));
+    doc.addPage(hisPage(f, doc, sheetNumber: 2, sheetCount: 3));
+    doc.addPage(detailPage(f, doc, sheetNumber: 3, sheetCount: 3));
     return doc.save();
   }
 
@@ -139,7 +140,6 @@ class FootingPdfReport {
     int sheetCount = 1,
   }) {
     final results = design.results;
-    final t = _totals(design);
     return ReportShell.page(
       sheetNumber: sheetNumber,
       sheetCount: sheetCount,
@@ -177,6 +177,158 @@ class FootingPdfReport {
               _tag(results[i], i),
             ),
         ]),
+      ],
+      showDrawing: false,
+      drawing: (height) => pw.SizedBox(height: height),
+      note:
+          'Every number on this page is the app footing engine on this model, the same call the '
+          'Footings screen makes: each footing takes its column ground group axial and moments, the '
+          'column section and the column bar count, because the dowels continue the column bars. The '
+          'service action is his method, the factored load over one global ratio, labelled as a ratio '
+          'wherever it prints, and the net allowable pressure is an input from the geotechnical '
+          'report. Where a size differs from his, the row says by how many grid steps; where it is '
+          'smaller than his, the row is REVIEW and says both plan areas rather than printing a '
+          'smaller footing. His own twelve are on the next sheet, through the same engine.',
+    );
+  }
+
+  /// Page two: his twelve rows, the parity case.
+  /// Page three: the governing footing's depth check and dowels, and this
+  /// model's own summary. Both were on page one until the page ran out of room,
+  /// and a section that falls off a page is a section that was never printed.
+  pw.Page detailPage(
+    ReportFonts f,
+    pw.Document doc, {
+    int sheetNumber = 3,
+    int sheetCount = 3,
+  }) {
+    final results = design.results;
+    final g = results.reduce((a, b) => a.utilisation >= b.utilisation ? a : b);
+    final t = _totals(design);
+    return ReportShell.page(
+      sheetNumber: sheetNumber,
+      sheetCount: sheetCount,
+      f: f,
+      member: 'Footings, detail',
+      subtitle: 'ECP 203-2025 · depth 4-2-1 and 4-2-2, dowels 4-2-4-4',
+      projectName: projectName,
+      revision: revision,
+      date: date,
+      isDemo: isDemo,
+      documentTitle: 'Footings, detail',
+      meta: [
+        ('Governing', g.code),
+        ('d required', '${_f(g.dRequired, 0)} mm'),
+        ('Thickness', '${_f(g.thicknessMm, 0)} mm'),
+        ('Footings', '${results.length}'),
+      ],
+      flow: [
+        ReportShell.section(
+          f,
+          'THE GOVERNING FOOTING: THE DEPTH IT NEEDED AND THE DOWELS IT CARRIES',
+          [
+            ReportShell.row(
+              f,
+              'Governing footing',
+              g.code,
+              '',
+              'the highest utilisation of the ${results.length} rows above',
+              _tag(g, results.indexOf(g)),
+            ),
+            ReportShell.row(
+              f,
+              'd for punching',
+              _f(g.dPunching, 0),
+              'mm',
+              'from the punching check, cl 4-2-2-3',
+              'ARITHMETIC',
+            ),
+            ReportShell.row(
+              f,
+              'd for shear',
+              _f(g.dShear, 0),
+              'mm',
+              'from one-way shear, cl 4-2-2-1',
+              'ARITHMETIC',
+            ),
+            ReportShell.row(
+              f,
+              'd for flexure',
+              _f(g.dFlexure, 0),
+              'mm',
+              'from the flexure check, cl 4-2-1',
+              'ARITHMETIC',
+            ),
+            ReportShell.row(
+              f,
+              'd required',
+              _f(g.dRequired, 0),
+              'mm',
+              'the largest of the three, which is what fixes the thickness',
+              'ARITHMETIC',
+            ),
+            ReportShell.row(
+              f,
+              'Thickness adopted',
+              _f(g.thicknessMm, 0),
+              'mm',
+              'd actual ${_f(g.dActualMm, 0)} mm, so the depth check clears by '
+                  '${_f(g.dActualMm - g.dRequired, 0)} mm',
+              'ARITHMETIC',
+            ),
+            ReportShell.row(
+              f,
+              'Bars B',
+              '${g.barsB} φ${_f(design.config.footingBarMm, 0)}',
+              'no.',
+              'at ${_f(g.spacingB, 0)} mm, ${_f(g.asB, 0)} mm²/m against '
+                  '${_f(g.asMin, 0)} minimum',
+              'ARITHMETIC',
+            ),
+            ReportShell.row(
+              f,
+              'Bars L',
+              '${g.barsL} φ${_f(design.config.footingBarMm, 0)}',
+              'no.',
+              'at ${_f(g.spacingL, 0)} mm, ${_f(g.asL, 0)} mm²/m against '
+                  '${_f(g.asMin, 0)} minimum',
+              'ARITHMETIC',
+            ),
+            ReportShell.row(
+              f,
+              'Bar length B / L',
+              '${_f(g.barLengthB, 0)} / ${_f(g.barLengthL, 0)}',
+              'mm',
+              'the cut length the detail needs, before laps (laps are not carried)',
+              'ARITHMETIC',
+            ),
+            ReportShell.row(
+              f,
+              'Dowel count',
+              '${g.dowelCount}',
+              'no.',
+              'from the column bars, cl 4-2-4-4',
+              'ARITHMETIC',
+            ),
+            ReportShell.row(
+              f,
+              'Dowel compression length',
+              _f(g.dowelCompressionMm, 0),
+              'mm',
+              'against ${_f(g.availableEmbedmentMm, 0)} mm available; the tension length is '
+                  '${_f(g.dowelTensionMm, 0)} mm and is not needed where the column is in compression',
+              'ARITHMETIC',
+            ),
+            ReportShell.row(
+              f,
+              'Dowel steel / mesh steel',
+              '${_f(g.kgDowels, 1)} / ${_f(g.kgMesh, 1)}',
+              'kg',
+              'the two quantities that are in the total but were never on this page',
+              'ARITHMETIC',
+            ),
+          ],
+        ),
         pw.SizedBox(height: 8),
         ReportShell.section(
           f,
@@ -252,18 +404,14 @@ class FootingPdfReport {
       showDrawing: false,
       drawing: (height) => pw.SizedBox(height: height),
       note:
-          'Every number on this page is the app footing engine on this model, the same call the '
-          'Footings screen makes: each footing takes its column ground group axial and moments, the '
-          'column section and the column bar count, because the dowels continue the column bars. The '
-          'service action is his method, the factored load over one global ratio, labelled as a ratio '
-          'wherever it prints, and the net allowable pressure is an input from the geotechnical '
-          'report. Where a size differs from his, the row says by how many grid steps; where it is '
-          'smaller than his, the row is REVIEW and says both plan areas rather than printing a '
-          'smaller footing. His own twelve are on the next sheet, through the same engine.',
+          'The governing footing is the one whose utilisation is highest, and its depth check is the '
+          'one that fixed its thickness: d required is the largest of the punching, shear and flexure '
+          'depths, and the adopted depth must clear it. The dowel count and its compression length are '
+          'what the column detail needs and were never on this page before. The summary below is '
+          'recomputed from the rows on page one and not copied from anywhere.',
     );
   }
 
-  /// Page two: his twelve rows, the parity case.
   pw.Page hisPage(
     ReportFonts f,
     pw.Document doc, {
