@@ -31,7 +31,7 @@ class CombinedFootingInput {
     this.widthMm = 2000,
     this.coverMm = 75,
     this.bottomBarMm = 16,
-    this.topBarMm = 12,
+    this.topBarMm = 16,
     this.strap = false,
     this.strapWidthMm = 400,
     this.strapDepthMm = 900,

@@ -177,10 +177,14 @@ void main() {
     'the top steel his sheet does not design is computed, and labelled as ours',
     () {
       final d = CombinedFootingDesign(const CombinedFootingInput());
-      // From the top face, his top bar 12 mm, the same cover.
-      expect(d.topDepthMm, closeTo(719, 0.5));
-      expect(d.asTopRequiredMm2, closeTo(3579.43, 0.5));
-      expect(d.barsTop, greaterThan(0));
+      // From the top face, the same cover, and one bar diameter for the
+      // footing: 16 mm top and bottom, so the detail carries a single size.
+      expect(d.i.topBarMm, 16);
+      expect(d.topDepthMm, closeTo(717, 0.5));
+      expect(d.asTopRequiredMm2, closeTo(3590.11, 0.5));
+      expect(d.barsTop, 18);
+      expect(d.barSpacingTopMm, closeTo(108.8, 0.1));
+      expect(d.barsTop * 3.14159265358979 * 16 * 16 / 4, closeTo(3619.1, 1));
       expect(
         d.asTopRequiredMm2,
         greaterThan(d.asMinMm2),

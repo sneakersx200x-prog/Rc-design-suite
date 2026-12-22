@@ -28,7 +28,12 @@ class CombinedFootingPdfReport {
   final CombinedFootingDesign design;
   final bool isDemo;
 
-  static String _f(double v, int places) => v.toStringAsFixed(places);
+  static double _perMetre(double areaMm2, double widthMm) =>
+      areaMm2 * 1000 / widthMm;
+
+  double _barArea(double diaMm) => 3.14159265358979 * diaMm * diaMm / 4;
+
+  String _f(double v, int places) => v.toStringAsFixed(places);
 
   pw.Page page(
     ReportFonts f,
@@ -319,11 +324,10 @@ class CombinedFootingPdfReport {
           'number is checked against that cell. Two places do not follow him and say so above: the '
           'transverse arm, where his C171 uses twice the physical cantilever and therefore four times the '
           'moment, on the safe side; and the top steel, which his sheet does not design and the app does. '
-          'His C158 also labels the hogging moment as the one that designs the bottom steel, while his own '
-          'C161 computes that steel from the sagging moment: the app follows the arithmetic, and the '
-          'labelled discrepancy is printed rather than resolved silently. The soil pressure, the elastic '
-          'modulus and the subgrade modulus are inputs from the geotechnical report; nothing here derives '
-          'them.',
+          'The pressure is uniform because the resultant sits at the centroid by geometry, not because the '
+          'method cannot carry a trapezoid. The transverse arm difference and the moment it gives are on the '
+          'next page, with the flexure and the strap beam. The soil pressure, the elastic modulus and the '
+          'subgrade modulus are inputs from the geotechnical report; nothing here derives them.',
     );
   }
 
@@ -363,26 +367,42 @@ class CombinedFootingPdfReport {
         ReportShell.section(f, 'FLEXURE, CL 4-2-1 AND 6-7-1-2', [
           ReportShell.row(
             f,
+            'Moments, strip basis',
+            '${_f(d.maxSaggingKnm, 1)} / ${_f(d.maxHoggingKnm, 1)}',
+            'kN·m',
+            'his C156 and C157 are for the full ${_f(d.i.widthMm, 0)} mm strip, as his C161 formula shows '
+                '(it multiplies by the width); per metre they are '
+                '${_f(d.maxSaggingKnm * 1000 / d.i.widthMm, 3)} and '
+                '${_f(d.maxHoggingKnm.abs() * 1000 / d.i.widthMm, 3)} kN·m/m',
+            'ARITHMETIC',
+          ),
+          ReportShell.row(
+            f,
             'Bottom steel from M+',
-            _f(d.asBottomRequiredMm2, 1),
-            'mm²',
-            'his C161',
+            _f(_perMetre(d.asBottomRequiredMm2, d.i.widthMm), 0),
+            'mm²/m',
+            'his C161: ${_f(d.asBottomRequiredMm2, 1)} mm² across the ${_f(d.i.widthMm, 0)} mm width',
             'ARITHMETIC',
           ),
           ReportShell.row(
             f,
             'Minimum / strip minimum',
-            '${_f(d.asMinMm2, 0)} / ${_f(d.stripMinMm2, 0)}',
-            'mm²',
-            'his C165, C166: 0.15 percent at fy 400, and 5 phi 12 per metre',
+            '${_f(_perMetre(d.asMinMm2, d.i.widthMm), 0)} / ${_f(_perMetre(d.stripMinMm2, d.i.widthMm), 0)}',
+            'mm²/m',
+            'his C165, C166: 0.15 percent at fy 400 (${_f(d.asMinMm2, 0)} mm² total), and 5 phi 12 per '
+                'metre (${_f(d.stripMinMm2, 0)} total)',
             'ARITHMETIC',
           ),
           ReportShell.row(
             f,
             'Adopted bottom steel',
-            '${_f(d.asAdoptedMm2, 0)} mm²: ${d.barsLongitudinal} bars at ${_f(d.barSpacingMm, 1)} mm',
-            '',
-            'his C167 to C169',
+            '${d.barsLongitudinal} φ${_f(d.i.bottomBarMm, 0)} = '
+                '${_f(_perMetre(d.barsLongitudinal * _barArea(d.i.bottomBarMm), d.i.widthMm), 0)}',
+            'mm²/m',
+            'his C167 to C169: ${_f(d.barsLongitudinal * _barArea(d.i.bottomBarMm), 0)} mm² provided '
+                'against ${_f(d.asBottomRequiredMm2, 1)} required, bars along the ${_f(d.lengthMm, 0)} mm length '
+                'at ${_f(d.barSpacingMm, 1)} mm across the ${_f(d.i.widthMm, 0)} mm width, '
+                '${_f(d.barSpacingMm - d.i.bottomBarMm, 1)} mm clear',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -397,9 +417,24 @@ class CombinedFootingPdfReport {
           ReportShell.row(
             f,
             'Top steel from the hogging moment',
-            '${_f(d.asTopRequiredMm2, 0)} mm²: ${d.barsTop} bars at ${_f(d.barSpacingTopMm, 1)} mm',
-            '',
-            'the app design: his sheet carries none for this moment',
+            _f(_perMetre(d.asTopRequiredMm2, d.i.widthMm), 0),
+            'mm²/m',
+            'the app design: ${_f(d.asTopRequiredMm2, 0)} mm² across the ${_f(d.i.widthMm, 0)} mm width, '
+                'd ${_f(d.topDepthMm, 0)} mm from the top face, cover per 2-28; his sheet carries none '
+                'for this moment',
+            'APP DESIGN',
+          ),
+          ReportShell.row(
+            f,
+            'Adopted top steel',
+            '${d.barsTop} φ${_f(d.i.topBarMm, 0)} = '
+                '${_f(_perMetre(d.barsTop * _barArea(d.i.topBarMm), d.i.widthMm), 0)}',
+            'mm²/m',
+            '${_f(d.barSpacingTopMm, 1)} mm across the ${_f(d.i.widthMm, 0)} mm width, '
+                '${_f(d.barSpacingTopMm - d.i.topBarMm, 1)} mm clear against the 30 mm cl 7-3-7-1 floor '
+                '(the greater of the bar and 1.5 x the 20 mm aggregate); provided '
+                '${_f(d.barsTop * _barArea(d.i.topBarMm), 0)} mm² against '
+                '${_f(d.asTopRequiredMm2, 0)} required',
             'APP DESIGN',
           ),
           ReportShell.row(
@@ -437,7 +472,8 @@ class CombinedFootingPdfReport {
           'is the safe side and not an error that could have left anything unsafe. The strap beam is ported '
           'in full: at his eccentricity of zero it prints NOT REQUIRED as his C195 does, and with the '
           'resultant off centre it designs, and says so when his 400 x 900 section cannot carry the moment '
-          'it is given.',
+          'it is given. The soil pressure, the elastic modulus and the subgrade modulus are inputs from the '
+          'geotechnical report; nothing here derives them.',
     );
   }
 }
