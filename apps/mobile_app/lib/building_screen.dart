@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'footing_engine.dart';
 import 'building_model.dart';
 import 'column_convergence.dart';
 import 'column_engine.dart';
@@ -61,6 +62,30 @@ class _SetReportButton extends StatefulWidget {
 class _SetReportButtonState extends State<_SetReportButton> {
   bool _making = false;
 
+  /// The inputs where the screen has moved on since the designs were built.
+  /// It compares what the screens hold now with what the designs were made
+  /// with, and says both rather than choosing one.
+  List<String> _movedSince(BuildingModel model) {
+    final covers = coverInputsFromAppState();
+    final out = <String>[];
+    final footings = footingsForModel(model).config;
+    if (covers.footingMm != footings.coverMm) {
+      out.add(
+        'Footing cover: the designs used ${footings.coverMm.toStringAsFixed(0)} mm, the '
+        'screen holds ${covers.footingMm.toStringAsFixed(0)} mm. The footing sheets were built '
+        'with the first.',
+      );
+    }
+    if (model.loads.factoredKnm2 != model.designLoadKnm2) {
+      out.add(
+        'Areal load: the columns were sized on '
+        '${model.designLoadKnm2.toStringAsFixed(3)} kN/m2, the loads screen now gives '
+        '${model.loads.factoredKnm2.toStringAsFixed(3)} kN/m2.',
+      );
+    }
+    return out;
+  }
+
   Future<void> _make() async {
     setState(() => _making = true);
     final messenger = ScaffoldMessenger.maybeOf(context);
@@ -79,6 +104,13 @@ class _SetReportButtonState extends State<_SetReportButton> {
           // The project's own walls, designed by the same engine the walls
           // screen uses, so the sheet in the set prints what the screen shows.
           walls: designWalls(projectWalls() ?? const [], demoWallConfig),
+          wallConfig: demoWallConfig,
+          covers: coverInputsFromAppState(),
+          // What the screens say now against what the designs were built with.
+          // A page that printed the screen's value as if it had been used is
+          // worse than a page with no inputs at all, so the differences are
+          // collected here and printed as their own rows.
+          movedOn: _movedSince(model),
           schedule: scheduleForModel(model),
           punching: projectPunching(),
         ).build(),

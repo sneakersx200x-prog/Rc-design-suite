@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/beam_loads.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/combined_footing_engine.dart';
 import 'package:astruct/footing_engine.dart';
@@ -69,6 +70,7 @@ int _pageCount(String pdf) =>
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   _foundationExports();
+  _inputsAndLoads();
 
   test('the exported file is the set itself, not a second document', () async {
     final model = BuildingModel();
@@ -258,7 +260,7 @@ void _foundationExports() {
     tmp.deleteSync(recursive: true);
   }
 
-  test('the footings screen sends both of its sheets', () async {
+  test('the footings screen sends all three of its sheets', () async {
     await check(
       'Footings',
       () => FootingPdfReport(
@@ -278,7 +280,7 @@ void _foundationExports() {
           'form': 87.394,
         },
       ).build(),
-      2,
+      3,
     );
   });
 
@@ -308,5 +310,58 @@ void _foundationExports() {
       ).build(),
       3,
     );
+  });
+}
+
+/// The inputs and loads pages, and the rule they exist for: what they print is
+/// what the designs used.
+void _inputsAndLoads() {
+  test('the inputs page prints the values the designs were built with', () async {
+    final model = BuildingModel();
+    final set = _set(model);
+    final bytes = await set.build();
+    final tmp = Directory.systemTemp.createTempSync('astruct-inputs');
+    final file = File('${tmp.path}/set.pdf')..writeAsBytesSync(bytes);
+
+    final tool = Process.runSync('which', ['pdftotext']);
+    if (tool.exitCode != 0) {
+      tmp.deleteSync(recursive: true);
+      return;
+    }
+    final text = Process.runSync('pdftotext', [
+      '-layout',
+      file.path,
+      '-',
+    ]).stdout.toString();
+    final pages = text.split('\f');
+
+    // The inputs page: the two materials every sheet reads, and the row that
+    // names where each cover came from.
+    expect(pages[1], contains('fcu'));
+    expect(pages[1], contains('his Inputs C27'));
+    expect(pages[1], contains('his Inputs C34'));
+
+    // The loads page: the factored areal figure, and one row per beam line with
+    // the load the design was made against. The engine is the source, so the
+    // number on the page must equal the number the design carries.
+    expect(pages[2], contains('Factored areal load'));
+    final lines = model.beamLines;
+    for (final line in lines.take(3)) {
+      expect(pages[2], contains(line.name));
+    }
+    final first = designBeamLineWithLoads(
+      model,
+      lines.first,
+      columnWidthM: model.columnSideM,
+    );
+    final printed = first.designLoadKNm.toStringAsFixed(2);
+    expect(
+      pages[2],
+      contains(printed),
+      reason:
+          'the page must print the load the design was made against, '
+          'which is $printed kN/m',
+    );
+    tmp.deleteSync(recursive: true);
   });
 }
