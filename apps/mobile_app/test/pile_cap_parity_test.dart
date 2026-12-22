@@ -113,10 +113,48 @@ void main() {
     expect(d.crackRatio, closeTo(0.995065, 1e-5)); // C189
   });
 
+  diameterLoop();
+
   test('quantities reproduce his C287 to C291', () {
     expect(d.steelBottomKg, closeTo(1868.109, 0.01)); // C287
     expect(d.steelTopKg, closeTo(621.707, 0.01)); // C288
     expect(d.concreteM3, closeTo(40.56, 0.005)); // C290
     expect(d.formworkM2, closeTo(31.2, 0.005)); // C291
+  });
+}
+
+void diameterLoop() {
+  test('the diameter loop reproduces his C277 to C280', () {
+    final d = PileCapDesign(const PileCapInput());
+    final o = d.barOptions();
+    expect(o.length, 4);
+
+    expect(o[0].diaMm, 16);
+    expect(o[0].depthMm, closeTo(1417, 0.5)); // C277
+    expect(o[0].aCefMm2, closeTo(207500, 0.5)); // D277
+    expect(o[0].asCrackMm2, closeTo(21323.272, 0.01)); // E277
+    expect(o[0].bars, 107); // G277
+    expect(o[0].spacingMm, closeTo(47.641509, 1e-4)); // H277
+    expect(o[0].asProvidedMm2, closeTo(21513.626, 0.01)); // I277
+    expect(o[0].wkMm, closeTo(0.197146, 1e-5)); // J277
+    expect(o[0].anchorageOk, isTrue); // L277
+
+    expect(o[1].diaMm, 20);
+    expect(o[1].depthMm, closeTo(1415, 0.5));
+    expect(o[1].asCrackMm2, closeTo(23491.523, 0.01)); // E278
+    expect(o[1].bars, 75); // G278
+    expect(o[1].spacingMm, closeTo(68.243243, 1e-4)); // H278
+    expect(o[1].asProvidedMm2, closeTo(23561.945, 0.01)); // I278
+    expect(o[1].wkMm, closeTo(0.199013, 1e-5)); // J278
+
+    expect(o[2].diaMm, 25);
+    expect(o[2].bars, 54); // G279
+    expect(o[2].wkMm, closeTo(0.193835, 1e-5)); // J279
+    expect(o[2].anchorageOk, isFalse); // L279
+
+    expect(o[3].diaMm, 32);
+    expect(o[3].bars, 37); // G280
+    expect(o[3].wkMm, closeTo(0.195032, 1e-5)); // J280
+    expect(o[3].anchorageOk, isFalse); // L280
   });
 }

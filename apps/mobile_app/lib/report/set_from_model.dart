@@ -6,6 +6,8 @@ import '../slab_two_way.dart';
 import 'beam_pdf.dart';
 import '../footing_engine.dart';
 import 'combined_footing_pdf.dart';
+import 'pile_cap_pdf.dart';
+import '../pile_cap_engine.dart';
 import '../combined_footing_engine.dart';
 import 'footing_pdf.dart';
 import 'column_pdf.dart';
@@ -233,6 +235,38 @@ SetPdfReport setForModel(
             design: CombinedFootingDesign(const CombinedFootingInput()),
             isDemo: isDemo,
           ).flexurePage(f, doc, sheetNumber: first + 1, sheetCount: total),
+        ],
+      ),
+      ReportMember(
+        title: 'Pile cap',
+        count: 3,
+        verdicts: const [
+          'REVIEW: the strut-and-tie stress limit is not in this print of the code, so the tie is sized and not checked',
+          'REVIEW: the crack check governs the bar size and the loop that lands on it is printed',
+          'REVIEW: seven open items are named one row each, not counted',
+        ],
+        page: (f, doc, first, total) => [
+          PileCapPdfReport(
+            projectName: projectName,
+            revision: revision,
+            date: date,
+            design: PileCapDesign(const PileCapInput()),
+            isDemo: isDemo,
+          ).page(f, doc, sheetNumber: first, sheetCount: total),
+          PileCapPdfReport(
+            projectName: projectName,
+            revision: revision,
+            date: date,
+            design: PileCapDesign(const PileCapInput()),
+            isDemo: isDemo,
+          ).steelPage(f, doc, sheetNumber: first + 1, sheetCount: total),
+          PileCapPdfReport(
+            projectName: projectName,
+            revision: revision,
+            date: date,
+            design: PileCapDesign(const PileCapInput()),
+            isDemo: isDemo,
+          ).statusPage(f, doc, sheetNumber: first + 2, sheetCount: total),
         ],
       ),
       ReportMember(

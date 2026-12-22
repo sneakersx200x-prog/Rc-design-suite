@@ -49,6 +49,57 @@ class PileCapInput {
   final int pileCount;
   final List<(double, double)> pileFractions;
   final double bottomBarMm, topBarMm, maxAggregateMm, exposureWmaxMm;
+
+  // The names the plan drawing on the screen uses, so the screen and the sheet
+  // read the same input and cannot drift apart.
+  double get b => lengthMm;
+  double get l => widthMm;
+  double get colB => columnXMm;
+  double get colH => columnYMm;
+  double get colX => columnCentreXMm;
+  double get colY => columnCentreYMm;
+  double get pileDia => pileDiameterMm;
+  double get t => thicknessMm;
+  double get qAll => pileCapacityKn;
+  double get barDia => bottomBarMm;
+
+  /// The sample cap his sheet designs: 5200 square, 1500 thick, nine piles.
+  factory PileCapInput.sample() => const PileCapInput();
+  List<double> get pileX => [
+    for (final f in pileFractions.take(pileCount)) f.$1 * lengthMm,
+  ];
+  List<double> get pileY => [
+    for (final f in pileFractions.take(pileCount)) f.$2 * widthMm,
+  ];
+}
+
+/// One row of his diameter-selection table, C277 to C280: every diameter in
+/// the library, with what the crack check and the flexure check each ask of it.
+class PileCapBarOption {
+  const PileCapBarOption({
+    required this.diaMm,
+    required this.depthMm,
+    required this.aCefMm2,
+    required this.asCrackMm2,
+    required this.asGovernMm2,
+    required this.bars,
+    required this.spacingMm,
+    required this.asProvidedMm2,
+    required this.wkMm,
+    required this.ldMm,
+    required this.clearSpacingOk,
+    required this.anchorageOk,
+  });
+
+  final double diaMm, depthMm, aCefMm2, asCrackMm2, asGovernMm2;
+  final int bars;
+  final double spacingMm, asProvidedMm2, wkMm, ldMm;
+  final bool clearSpacingOk, anchorageOk;
+
+  bool get crackOk => wkMm <= 0.2;
+
+  /// The library his sheet tries, in the order it tries them.
+  static const diameters = [16.0, 20.0, 25.0, 32.0];
 }
 
 class PileCapDesign {
@@ -352,6 +403,53 @@ class PileCapDesign {
       spacingX - i.bottomBarMm >=
       math.max(i.bottomBarMm, 1.5 * i.maxAggregateMm);
 
+  /// His C277 to C280, recomputed here so the page can print the path to the
+  /// adopted diameter and not only its result.
+  List<PileCapBarOption> barOptions() => [
+    for (final dia in PileCapBarOption.diameters) _barOption(dia),
+  ];
+
+  PileCapBarOption _barOption(double dia) {
+    final depth = i.thicknessMm - i.coverMm - dia / 2;
+    final acef =
+        1000.0 *
+        math.min<double>(
+          2.5 * (i.coverMm + dia / 2),
+          (i.thicknessMm - i.coverMm) / 3,
+        );
+    final a = 1.7 * momentService * 1e6 / (200000 * 0.9 * depth);
+    final disc =
+        2500 * a * a +
+        4 * i.exposureWmaxMm * a * (0.1 * dia * acef * i.lengthMm / 1000);
+    final asCrack = (50 * a + math.sqrt(disc)) / (2 * i.exposureWmaxMm);
+    final asGovern = math.max(asX, asCrack);
+    final bars = (asGovern / _barArea(dia)).ceil();
+    final spacing = bars <= 1 ? 0.0 : (i.lengthMm - 2 * i.coverMm) / (bars - 1);
+    final provided = bars * _barArea(dia);
+    final wk =
+        1.7 *
+        (50 +
+            0.25 * 0.8 * 0.5 * dia / ((provided / i.lengthMm * 1000) / acef)) *
+        ((momentService * 1e6) / (provided * 0.9 * depth)) /
+        200000;
+    final ld = 1.0 * 0.75 * 1.0 * (i.fy / i.gammaS) / (4 * fBu) * dia;
+    final ldAdopted = math.max(ld, 40 * dia);
+    return PileCapBarOption(
+      diaMm: dia,
+      depthMm: depth,
+      aCefMm2: acef,
+      asCrackMm2: asCrack,
+      asGovernMm2: asGovern,
+      bars: bars,
+      spacingMm: spacing,
+      asProvidedMm2: provided,
+      wkMm: wk,
+      ldMm: ld,
+      clearSpacingOk: spacing - dia >= math.max(dia, 1.5 * i.maxAggregateMm),
+      anchorageOk: ldAdopted <= availableAnchorage,
+    );
+  }
+
   double _pileShareInPerimeter(double x, double y) {
     final dx = (x - i.columnCentreXMm).abs() - i.columnXMm / 2;
     final dy = (y - i.columnCentreYMm).abs() - i.columnYMm / 2;
@@ -439,3 +537,173 @@ class PileCapDesign {
     return value;
   }
 }
+
+/// The word a check earns, the same four his sheet uses.
+enum CapVerdict { withinLimit, overLimit, notComputed, notApplicable }
+
+/// One row of the screen's check list.
+class CapCheck {
+  const CapCheck({
+    required this.name,
+    required this.verdict,
+    this.demand,
+    this.capacity,
+    this.unit = '-',
+    this.note,
+  });
+
+  final String name;
+  final CapVerdict verdict;
+  final double? demand;
+  final double? capacity;
+  final String unit;
+  final String? note;
+}
+
+/// What the pile cap screen reads. It is a view over [PileCapDesign] so the
+/// screen and the sheet cannot disagree: both read the same engine.
+class PileCapResult {
+  PileCapResult(this.d) {
+    checks = [
+      CapCheck(
+        name: 'Pile capacity',
+        verdict: d.pilesWithinCapacity
+            ? CapVerdict.withinLimit
+            : CapVerdict.overLimit,
+        demand: d.qMax,
+        capacity: d.i.pileCapacityKn,
+        unit: 'kN',
+        note: 'Q max against Q allowable, his C71. The allowable is a geotechnical input.',
+      ),
+      CapCheck(
+        name: 'Punching at the column',
+        verdict: d.punchingOk ? CapVerdict.withinLimit : CapVerdict.overLimit,
+        demand: d.qUpColumnStress,
+        capacity: d.qCup,
+        unit: 'N/mm2',
+        note:
+            'b_o ${d.criticalPerimeter.toStringAsFixed(0)} mm, ${d.pilesDeducted.toStringAsFixed(4)} piles deducted, his C81 against C88.',
+      ),
+      CapCheck(
+        name: 'Punching at the pile',
+        verdict: d.pilePunchingRatio <= 1
+            ? CapVerdict.withinLimit
+            : CapVerdict.overLimit,
+        demand: d.qUpPileStress,
+        capacity: d.qCupPile,
+        unit: 'N/mm2',
+        note:
+            'b_o pi(phi + d) = ${d.pilePerimeter.toStringAsFixed(1)} mm, his C96 against C100.',
+      ),
+      CapCheck(
+        name: 'One-way shear, x',
+        verdict: d.shearRatioX <= 1
+            ? CapVerdict.withinLimit
+            : CapVerdict.overLimit,
+        demand: d.shearStressX,
+        capacity: d.qCu,
+        unit: 'N/mm2',
+        note:
+            'Section at ${d.shearSectionRight.toStringAsFixed(0)} mm from the cap edge, his C112 against C120.',
+      ),
+      CapCheck(
+        name: 'One-way shear, y',
+        verdict: d.shearRatioY <= 1
+            ? CapVerdict.withinLimit
+            : CapVerdict.overLimit,
+        demand: d.shearStressY,
+        capacity: d.qCu,
+        unit: 'N/mm2',
+        note: 'The cap is square, so the two axes give the same figure, his C123.',
+      ),
+      CapCheck(
+        name: 'Flexure, x',
+        verdict: d.flexureOk ? CapVerdict.withinLimit : CapVerdict.overLimit,
+        demand: d.momentX,
+        capacity: d.muMaxX,
+        unit: 'kNm',
+        note:
+            'As ${d.asX.toStringAsFixed(0)} mm2, his C137, against Mu,max of Table 4-1.',
+      ),
+      CapCheck(
+        name: 'Flexure, y',
+        verdict: d.flexureOk ? CapVerdict.withinLimit : CapVerdict.overLimit,
+        demand: d.momentY,
+        capacity: d.muMaxY,
+        unit: 'kNm',
+        note: 'As ${d.asY.toStringAsFixed(0)} mm2, his C138.',
+      ),
+      CapCheck(
+        name: 'Bearing under the column',
+        verdict: d.bearingOk ? CapVerdict.withinLimit : CapVerdict.overLimit,
+        demand: d.i.puKn,
+        capacity: d.bearingCapacityKn,
+        unit: 'kN',
+        note: 'cl 4-2-4-1 with the factor of 2, his C163.',
+      ),
+      CapCheck(
+        name: 'Anchorage',
+        verdict: d.anchorageOk ? CapVerdict.withinLimit : CapVerdict.overLimit,
+        demand: d.ldAdopted,
+        capacity: d.availableAnchorage,
+        unit: 'mm',
+        note: 'L_d against the length from the column face to the cap edge less the cover, his C175.',
+      ),
+      CapCheck(
+        name: 'Crack width',
+        verdict: d.crackOk ? CapVerdict.withinLimit : CapVerdict.overLimit,
+        demand: d.wk,
+        capacity: d.i.exposureWmaxMm,
+        unit: 'mm',
+        note: 'The tightest number on the sheet, his C189. This is what decides the bar size.',
+      ),
+      CapCheck(
+        name: 'Pile spacing',
+        verdict: d.spacingOk ? CapVerdict.withinLimit : CapVerdict.overLimit,
+        demand: d.minSpacing,
+        capacity: d.i.pileDiameterMm * 3,
+        unit: 'mm',
+        note: 'Centre to centre against 3 phi, his C54.',
+      ),
+      CapCheck(
+        name: 'Strut and node stress',
+        verdict: CapVerdict.notComputed,
+        unit: '-',
+        note: 'This print of the code sets no strut or node stress limit, so the tie is sized and its stress is not checked.',
+      ),
+    ];
+  }
+
+  final PileCapDesign d;
+  late final List<CapCheck> checks;
+
+  int get overLimit =>
+      checks.where((c) => c.verdict == CapVerdict.overLimit).length;
+  int get notComputed =>
+      checks.where((c) => c.verdict == CapVerdict.notComputed).length;
+
+  double get qMax => d.qMax;
+  double get qMin => d.qMin;
+  double get sumQ => d.sumQ;
+  double get qUpColumn => d.qUpColumnStress;
+  double get qCupColumn => d.qCup;
+  double get qUpPile => d.qUpPileStress;
+  double get qCupPile => d.qCupPile;
+  double get boColumn => d.criticalPerimeter;
+  double get dPunch => d.d;
+  double get mX => d.momentX;
+  double get mY => d.momentY;
+  double get asFlexure => d.asX;
+  double get asCrack => d.asCrackX;
+  double get asMin => d.asMinPerMetre;
+  double get asProvidedPerM => d.asPerMetre;
+  int get barCount => d.barsX;
+  double get barSpacing => d.spacingX;
+  double get clearSpacing => d.spacingX - d.i.bottomBarMm;
+  double get fs => d.fs;
+  double get wk => d.wk;
+  double get wMax => d.i.exposureWmaxMm;
+}
+
+PileCapResult designPileCap(PileCapInput input) =>
+    PileCapResult(PileCapDesign(input));
