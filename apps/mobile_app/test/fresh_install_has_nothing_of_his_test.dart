@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/app_state.dart';
-import 'package:astruct/his_project.dart';
+import 'fixtures/his_project.dart';
 import 'package:astruct/project_store.dart';
 
 // His building is his data. A build handed out in public must not carry it, so

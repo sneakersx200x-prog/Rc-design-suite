@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/building_model.dart';
-import 'package:astruct/his_project.dart';
+import 'fixtures/his_project.dart';
 import 'package:astruct/schedule_engine.dart';
 
 // The top zone, counted across both groups. The row used to test each group on

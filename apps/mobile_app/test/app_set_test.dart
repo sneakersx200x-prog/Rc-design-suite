@@ -49,6 +49,15 @@ void main() {
       1 + set.members.fold<int>(0, (s, m) => s + m.count),
       reason: 'the cover plus every sheet',
     );
+    // His building is not in the set any more: the comparison pages went with
+    // the rest of his workbook data, so the cover cannot promise them.
+    for (final m in set.members) {
+      expect(
+        m.title.toLowerCase(),
+        isNot(contains('his building')),
+        reason: 'the set must not carry his building: ${m.title}',
+      );
+    }
   });
 
   test('the file is a PDF with exactly the sheets the cover counts', () async {

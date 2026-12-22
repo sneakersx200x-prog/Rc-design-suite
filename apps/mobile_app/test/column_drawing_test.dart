@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/column_convergence.dart';
-import 'package:astruct/his_project.dart';
+import 'fixtures/his_project.dart';
 import 'package:astruct/report/column_drawing.dart';
 import 'package:astruct/report/sections_pdf.dart';
 import 'package:astruct/schedule_engine.dart';

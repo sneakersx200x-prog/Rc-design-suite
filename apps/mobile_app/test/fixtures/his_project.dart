@@ -11,8 +11,8 @@
 //
 // Pure Dart: no Flutter, no file, no workbook reader.
 
-import 'building_model.dart';
-import 'load_model.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/load_model.dart';
 
 /// One value, the cell it came from, and what it is.
 class HisCell {
