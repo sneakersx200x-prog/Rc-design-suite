@@ -135,12 +135,16 @@ class BoqPdfReport {
       columns.concreteM3 +
       capConcrete +
       combinedConcrete;
+
+  /// The bar schedule carries one storey of beams, and the slab marks one
+  /// floor of slabs; the columns and the footings carry the whole building. A
+  /// bill that mixed the two would be wrong by the number of storeys, so the
+  /// multiplication is done here and printed on the row.
+  double get beamSteel => schedule.steelKg * storeys;
+  double get slabSteel => schedule.slabSteelKg * storeys;
+
   double get totalSteel =>
-      footingSteel +
-      columnSteel +
-      capSteel +
-      schedule.steelKg +
-      schedule.slabSteelKg;
+      footingSteel + columnSteel + capSteel + beamSteel + slabSteel;
   double get totalFormwork => footingForm + pileCap.formworkM2;
 
   /// The bill as data: each section holds the lines the page prints, the parts
@@ -219,23 +223,26 @@ class BoqPdfReport {
       ),
       BoqLine(
         'Beams',
-        _f(schedule.steelKg, 1),
+        _f(beamSteel, 1),
         'kg',
-        'from the bar schedule, which is the sheet the fixer works from',
-        schedule.steelKg,
+        'the bar schedule is one storey: ${_f(schedule.steelKg, 1)} x $storeys '
+            'storeys; stirrups are outside that schedule',
+        beamSteel,
       ),
       BoqLine(
         'Slabs',
-        _f(schedule.slabSteelKg, 1),
+        _f(slabSteel, 1),
         'kg',
-        'the slab marks on the same schedule',
-        schedule.slabSteelKg,
+        'the slab marks are one floor: ${_f(schedule.slabSteelKg, 1)} x $storeys '
+            'floors',
+        slabSteel,
       ),
       BoqLine(
         'Steel, total',
         _f(totalSteel / 1000, 3),
         't',
-        'the five lines above, added; laps are in no page of this set',
+        'the five lines above, added; laps and beam stirrups are in no page of '
+            'this set',
         totalSteel,
         isTotal: true,
       ),

@@ -82,6 +82,12 @@ class HisComparisonPdfReport {
       footings.results.fold(0.0, (s, r) => s + r.formworkM2);
   double get columnSteelKg => columns.groups.fold(0.0, (s, g) => s + g.steelKg);
 
+  /// The bar schedule carries one storey and the slab marks one floor; his bill
+  /// is the whole building, so ours is multiplied before the two are put side
+  /// by side, and the row says so.
+  double get beamSteelKg => schedule.steelKg * project.model.floors;
+  double get slabSteelKg => schedule.slabSteelKg * project.model.floors;
+
   /// His footing steel, from his Footings M6, in kilograms.
   static const hisFootingSteelKg = 1749.48695437731;
 
@@ -162,18 +168,22 @@ class HisComparisonPdfReport {
     HisComparisonRow(
       element: 'Steel, beams',
       hisValue: '${_f(hisBeamSteelKg, 1)} kg',
-      ourValue: '${_f(schedule.steelKg, 1)} kg',
+      ourValue: '${_f(beamSteelKg, 1)} kg',
       hisCell: 'BOQ D22:D25',
-      hisStatus: 'bill sums four beam lines',
-      ourStatus: 'from the bar schedule, 7 beam lines',
+      hisStatus: 'his bill, whole building, four beam lines',
+      ourStatus:
+          'the schedule is one storey: ${_f(schedule.steelKg, 1)} x '
+          '${project.model.floors}; stirrups outside it',
     ),
     HisComparisonRow(
       element: 'Steel, slabs',
       hisValue: '${_f(hisSlabSteelKg, 1)} kg',
-      ourValue: '${_f(schedule.slabSteelKg, 1)} kg',
+      ourValue: '${_f(slabSteelKg, 1)} kg',
       hisCell: 'BOQ D20',
-      hisStatus: 'bill prices slab main steel',
-      ourStatus: 'the slab marks on the schedule',
+      hisStatus: 'his bill, whole building',
+      ourStatus:
+          'the slab marks are one floor: ${_f(schedule.slabSteelKg, 1)} x '
+          '${project.model.floors}',
     ),
     HisComparisonRow(
       element: 'Column sections',

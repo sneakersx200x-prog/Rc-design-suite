@@ -80,6 +80,31 @@ void main() {
     }
   });
 
+  test('beam and slab steel are carried over every storey, not one', () {
+    final boq = _boq();
+    expect(boq.storeys, 5);
+    expect(
+      boq.beamSteel,
+      closeTo(boq.schedule.steelKg * 5, 1e-9),
+      reason: 'the bar schedule is one storey; the bill is the building',
+    );
+    expect(boq.slabSteel, closeTo(boq.schedule.slabSteelKg * 5, 1e-9));
+    // The columns and the footings already carry the whole building, so their
+    // steel must not be multiplied again.
+    final steel = boq.sections()[1];
+    expect(
+      steel.partsSum,
+      closeTo(
+        boq.footingSteel +
+            boq.columnSteel +
+            boq.capSteel +
+            boq.beamSteel +
+            boq.slabSteel,
+        1e-9,
+      ),
+    );
+  });
+
   test('the bill totals are the sections the pages print, not new numbers', () {
     final boq = _boq();
     final concrete = boq.sections().first;
