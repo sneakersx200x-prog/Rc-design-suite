@@ -316,6 +316,10 @@ class HisComparisonPdfReport {
     ),
   ];
 
+  /// The word that goes with a signed difference, so a line can never say
+  /// "ours heavier" beside a negative number.
+  static String side(double v) => v >= 0 ? 'ours heavier' : 'ours lighter';
+
   /// The difference, item by item. The lines add to the total row's
   /// difference, which is the point of printing them: a net figure of a few
   /// kilograms hides offsets of tonnes in both directions.
@@ -335,17 +339,16 @@ class HisComparisonPdfReport {
         hisCombinedSteelKg +
         cap;
     return [
-      'Slab steel: ${_f(slabs, 1)} kg, ours heavier. Our slab marks carry more '
+      'Slab steel: ${_f(slabs, 1)} kg, ${side(slabs)}. Our slab marks carry more '
           'steel per square metre than his bill does; a design difference, not a '
           'scope one, and the one line I cannot reduce to a cell.',
-      'Beam bars, stirrups left out on both sides: ${_f(beams, 1)} kg, ours '
-          'heavier.',
+      'Beam bars, stirrups left out on both sides: ${_f(beams, 1)} kg, '
+          '${side(beams)}.',
       'Beam stirrups: ${_f(-hisBeamStirrupKg, 1)} kg. His beam line carries '
           'them (BOQ D25); our bar schedule carries no stirrup weight at all.',
-      'Column steel: ${_f(columns, 1)} kg, ours lighter, the same 23 percent '
-          'that separates his representative positions from our per-column '
-          'sizing.',
-      'Footing steel: ${_f(footings, 1)} kg, ours lighter.',
+      'Column steel: ${_f(columns, 1)} kg, ${side(columns)}, the same gap that '
+          'separates his representative positions from our per-column sizing.',
+      'Footing steel: ${_f(footings, 1)} kg, ${side(footings)}.',
       'Tie beam steel: ${_f(-hisTieBeamSteelKg, 1)} kg. His bill prices tie '
           'beams (BOQ D30); this set designs none.',
       'Combined footing steel: ${_f(-hisCombinedSteelKg, 1)} kg. His book prices '
