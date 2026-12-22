@@ -32,6 +32,7 @@ import '../loads_screen.dart';
 import '../plan_screen.dart';
 import 'tokens.dart';
 import '../reports_screen.dart';
+import '../analysis_screen.dart';
 
 /// The screens that have not moved to the new design yet keep the reading
 /// direction they were built in, so nothing half-migrated ships.
@@ -134,10 +135,10 @@ class _HomePremiumState extends State<HomePremium> {
     ),
     _Module(
       tr('Analysis'),
-      tr('Frames and load cases'),
+      tr('The frame, line by line'),
       GlyphKind.analysis,
-      _Engine.none,
-      null,
+      _Engine.ownEngine,
+      (_) => const AnalysisScreen(),
     ),
     _Module(
       tr('Reports'),
