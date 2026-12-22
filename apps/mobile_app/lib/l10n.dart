@@ -144,7 +144,6 @@ const Map<String, String> _ar = {
   'DELETE': 'حذف',
   'PROJECTS': 'المشاريع',
   'WHAT IS SAVED': 'ما تم حفظه',
-  'Name': 'الاسم',
   'SAVE': 'حفظ',
   'KEEP': 'إبقاء',
   'New project name': 'اسم المشروع',
@@ -501,6 +500,22 @@ const Map<String, String> _ar = {
       'الكتلة تبقى فارغة في العمود الطرفي أو الركني، وهكذا يتركها الشيت.',
   'M is blank, so there is nothing to compare: the sheet refuses to pass this row.':
       'العزم \u2068M\u2069 فارغ، فلا شيء يُقارن: الشيت يرفض تمرير هذا السطر.',
+
+  // Wall editor
+  'Add a wall': 'أضف حائطاً',
+  'Add your first wall': 'أضف أول حائط',
+  'Edit the wall': 'عدّل الحائط',
+  'Save the wall': 'احفظ الحائط',
+  'Delete': 'احذف',
+  'Edit': 'عدّل',
+  'Add': 'أضف',
+  'NO WALLS': 'لا حوائط',
+  'bracing': 'التقييد',
+  'rho': 'نسبة التسليح',
+  'Blank means not held: the engine prints REVIEW for it and never a zero.':
+      'الفارغ يعني غير متاح: المحرك يطبع مراجعة عليه ولا يقرأه صفراً أبداً.',
+  'This project holds no walls. Add one, and it is designed by the same engine the demo rows used.':
+      'هذا المشروع بلا حوائط. أضف حائطاً، وسيصممه المحرك نفسه الذي صمم به السطور التجريبية.',
 
   // About
   'RC Design Suite · ECP 203 / 2025': 'RC Design Suite · الكود المصري 203 / 2025',

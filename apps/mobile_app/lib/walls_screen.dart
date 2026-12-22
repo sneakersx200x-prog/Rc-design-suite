@@ -13,6 +13,7 @@ import 'design/tokens.dart';
 import 'family_verdict.dart';
 import 'l10n.dart';
 import 'wall_engine.dart';
+import 'wall_editor.dart';
 
 class WallsScreen extends StatefulWidget {
   const WallsScreen({super.key, this.walls, this.config});
@@ -39,8 +40,6 @@ const WallConfig demoWallConfig = WallConfig(
   cbd: 0.85,
   cover: 25,
 );
-
-
 
 /// The project's walls, read from its own store: walls/list, one object per wall
 /// with the sheet's own keys. Anything unreadable is treated as no walls rather
@@ -73,22 +72,86 @@ List<WallInput>? projectWalls() {
   }
 }
 
+/// Write the project's walls back: walls/list, the same shape [projectWalls]
+/// reads. A row the user typed is his, so it is kept as typed, blanks and all.
+void saveWalls(List<WallInput> walls) {
+  AppState.instance.touch(
+    'walls',
+    'list',
+    jsonEncode([
+      for (final w in walls)
+        {
+          'id': w.id,
+          't': w.t,
+          'L': w.length,
+          'H': w.height,
+          'Lf': w.lf,
+          'bracing': w.bracing,
+          'rho': w.rhoPct,
+          'Pu': w.puKn,
+          'M2': w.m2Knm,
+          'M1': w.m1Knm,
+          'k': w.k,
+        },
+    ]),
+  );
+}
+
 /// Four walls that show the four states a row can be in: a short wall that
 /// clears both routes, a slender one that still clears, one that is over its
 /// capacity, and one with an input missing.
 const List<WallInput> demoWalls = [
   WallInput(
-      id: 'W1', t: 200, length: 3000, height: 3000, lf: 3000, bracing: 1,
-      rhoPct: 0.6, puKn: 800, m2Knm: 120, m1Knm: 60, k: 0.8),
+    id: 'W1',
+    t: 200,
+    length: 3000,
+    height: 3000,
+    lf: 3000,
+    bracing: 1,
+    rhoPct: 0.6,
+    puKn: 800,
+    m2Knm: 120,
+    m1Knm: 60,
+    k: 0.8,
+  ),
   WallInput(
-      id: 'W2', t: 200, length: 2000, height: 3000, lf: 3000, bracing: 2,
-      rhoPct: 0.6, puKn: 1500, m2Knm: 90, m1Knm: 30, k: 2.0),
+    id: 'W2',
+    t: 200,
+    length: 2000,
+    height: 3000,
+    lf: 3000,
+    bracing: 2,
+    rhoPct: 0.6,
+    puKn: 1500,
+    m2Knm: 90,
+    m1Knm: 30,
+    k: 2.0,
+  ),
   WallInput(
-      id: 'W3', t: 150, length: 2500, height: 3100, lf: 3100, bracing: 1,
-      rhoPct: 0.8, puKn: 2600, m2Knm: 220, m1Knm: 140, k: 1.0),
+    id: 'W3',
+    t: 150,
+    length: 2500,
+    height: 3100,
+    lf: 3100,
+    bracing: 1,
+    rhoPct: 0.8,
+    puKn: 2600,
+    m2Knm: 220,
+    m1Knm: 140,
+    k: 1.0,
+  ),
   WallInput(
-      id: 'W4', t: 200, length: 3000, height: 3000, lf: 3000, bracing: 1,
-      puKn: 900, m2Knm: 100, m1Knm: 40, k: 0.8),
+    id: 'W4',
+    t: 200,
+    length: 3000,
+    height: 3000,
+    lf: 3000,
+    bracing: 1,
+    puKn: 900,
+    m2Knm: 100,
+    m1Knm: 40,
+    k: 0.8,
+  ),
 ];
 
 class _WallsScreenState extends State<WallsScreen> {
@@ -97,15 +160,19 @@ class _WallsScreenState extends State<WallsScreen> {
   /// The walls of the open project, or the demo set when the project has none
   /// yet. The screen says which it is: four designed-looking rows that are not
   /// his building are the kind of thing a man signs by mistake.
-  late final List<WallInput> _walls = widget.walls ?? projectWalls() ?? demoWalls;
-  late final bool _isDemo = widget.walls == null && projectWalls() == null;
-  late final List<WallDesign> _rows = designWalls(_walls, _config);
+  late List<WallInput> _walls;
+  late bool _isDemo;
+  late List<WallDesign> _rows;
   int _tab = 0;
   int _selected = 0;
 
   @override
   void initState() {
     super.initState();
+    final held = widget.walls ?? projectWalls();
+    _walls = [...(held ?? demoWalls)];
+    _isDemo = held == null;
+    _rows = designWalls(_walls, _config);
     // Open on the wall that needs attention first: a failure, then a review,
     // then the rest. A list that always opens on row one hides the one that
     // matters.
@@ -118,8 +185,11 @@ class _WallsScreenState extends State<WallsScreen> {
   String _statusOf(WallDesign w) {
     if (w.capacityCheck.startsWith('FAIL')) return w.capacityCheck;
     if (w.momentCheck.startsWith('FAIL')) return w.momentCheck;
-    if (w.capacityCheck.startsWith('REVIEW') || w.momentCheck.startsWith('REVIEW')) {
-      return w.capacityCheck.startsWith('REVIEW') ? w.capacityCheck : w.momentCheck;
+    if (w.capacityCheck.startsWith('REVIEW') ||
+        w.momentCheck.startsWith('REVIEW')) {
+      return w.capacityCheck.startsWith('REVIEW')
+          ? w.capacityCheck
+          : w.momentCheck;
     }
     return 'PASS on both routes; wall code/model not otherwise verified';
   }
@@ -141,7 +211,10 @@ class _WallsScreenState extends State<WallsScreen> {
 
   List<Widget> _list() {
     return [
-      SectionLabel(trf('{0} WALLS', ['${_rows.length}']), trailing: tr('tap a row')),
+      SectionLabel(
+        trf('{0} WALLS', ['${_rows.length}']),
+        trailing: tr('tap a row'),
+      ),
       const SizedBox(height: 8),
       FamilyVerdictStrip(
         verdict: FamilyVerdict.of(_rows.map(_statusOf)),
@@ -158,34 +231,73 @@ class _WallsScreenState extends State<WallsScreen> {
             border: Border.all(color: Sheet.p.review.withValues(alpha: 0.35)),
           ),
           child: Text(
-            tr('No walls in this project yet: these four are the demo set, and they are not his building.'),
+            tr(
+              'No walls in this project yet: these four are the demo set, and they are not his building.',
+            ),
             style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
-                fontSize: 9.5,
-                height: 1.4,
-                color: Sheet.p.review),
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 9.5,
+              height: 1.4,
+              color: Sheet.p.review,
+            ),
           ),
         ),
-      const SizedBox(height: 14),
-      Text(
-        tr('The list opens on the wall that needs attention first. A wall can clear its capacity by Eq 6-56 and still fail the moment route, and the row shows both rather than one summary.'),
-        style: TextStyle(
+      if (_rows.isEmpty) ...[
+        const SizedBox(height: 8),
+        Text(
+          tr(
+            'This project holds no walls. Add one, and it is designed by the same engine the demo rows used.',
+          ),
+          style: TextStyle(
             fontFamily: 'Manrope',
             fontFamilyFallback: const ['NotoSansArabic'],
-            fontSize: 9.5,
+            fontSize: 10,
             height: 1.4,
-            color: Sheet.p.muted),
+            color: Sheet.p.muted,
+          ),
+        ),
+      ],
+      const SizedBox(height: 10),
+      Row(
+        children: [
+          Expanded(
+            child: FilledButton(
+              onPressed: () => _edit(null),
+              child: Text(
+                _rows.isEmpty || _isDemo
+                    ? tr('Add your first wall')
+                    : tr('Add a wall'),
+              ),
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 14),
+      Text(
+        tr(
+          'The list opens on the wall that needs attention first. A wall can clear its capacity by Eq 6-56 and still fail the moment route, and the row shows both rather than one summary.',
+        ),
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+          fontSize: 9.5,
+          height: 1.4,
+          color: Sheet.p.muted,
+        ),
       ),
       const SizedBox(height: 6),
       Text(
-        tr('In-plane shear is not computed. Section 6-5 has one shear clause, 6-5-3-6 (p 6-64), and it is for walls treated as plain concrete, waived when the horizontal shear is under 0.25 of the axial or the working shear stress is under 0.40 N/mm2. Nothing on this screen is a shear pass for a reinforced wall.'),
+        tr(
+          'In-plane shear is not computed. Section 6-5 has one shear clause, 6-5-3-6 (p 6-64), and it is for walls treated as plain concrete, waived when the horizontal shear is under 0.25 of the axial or the working shear stress is under 0.40 N/mm2. Nothing on this screen is a shear pass for a reinforced wall.',
+        ),
         style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
-            fontSize: 9.5,
-            height: 1.4,
-            color: Sheet.p.muted),
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+          fontSize: 9.5,
+          height: 1.4,
+          color: Sheet.p.muted,
+        ),
       ),
     ];
   }
@@ -208,93 +320,204 @@ class _WallsScreenState extends State<WallsScreen> {
           borderRadius: BorderRadius.circular(12),
           color: Sheet.p.fill.withValues(alpha: selected ? 0.07 : 0.03),
           border: Border.all(
-              color: selected
-                  ? MColors.blue500.withValues(alpha: 0.55)
-                  : Sheet.p.fill.withValues(alpha: 0.08)),
+            color: selected
+                ? MColors.blue500.withValues(alpha: 0.55)
+                : Sheet.p.fill.withValues(alpha: 0.08),
+          ),
         ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            SizedBox(
-              width: 44,
-              child: Text(w.input.id,
-                  style: TextStyle(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                SizedBox(
+                  width: 44,
+                  child: Text(
+                    w.input.id,
+                    style: TextStyle(
                       fontFamily: 'Manrope',
                       fontFamilyFallback: const ['NotoSansArabic'],
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
-                      color: Sheet.p.ink)),
+                      color: Sheet.p.ink,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Text(
+                    't ${_mm(w.input.t)}  L ${_mm(w.input.length)}  H ${_mm(w.input.height)}',
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontSize: 10.5,
+                      color: Sheet.p.ink,
+                    ),
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(6),
+                    color: tone.withValues(alpha: 0.14),
+                  ),
+                  child: Text(
+                    w.kind ?? tr('no state'),
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontSize: 9,
+                      fontWeight: FontWeight.w700,
+                      color: tone,
+                    ),
+                  ),
+                ),
+              ],
             ),
-            Expanded(
-              child: Text(
-                't ${_mm(w.input.t)}  L ${_mm(w.input.length)}  H ${_mm(w.input.height)}',
-                style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
-                    fontSize: 10.5,
-                    color: Sheet.p.ink),
-              ),
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                _cell(
+                  'λ',
+                  w.lambda == null ? '—' : w.lambda!.toStringAsFixed(2),
+                ),
+                _cell('Pu', _kn(w.input.puKn)),
+                _cell('Md', _knm(w.md)),
+                _cell('Mcap', _knm(w.mCap)),
+                _cell(
+                  'Eq 6-56',
+                  w.utilisation == null
+                      ? '—'
+                      : w.utilisation!.toStringAsFixed(2),
+                ),
+              ],
             ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(6),
-                color: tone.withValues(alpha: 0.14),
-              ),
-              child: Text(
-                w.kind ?? tr('no state'),
-                style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
-                    fontSize: 9,
-                    fontWeight: FontWeight.w700,
-                    color: tone),
-              ),
-            ),
-          ]),
-          const SizedBox(height: 6),
-          Row(children: [
-            _cell('λ', w.lambda == null ? '—' : w.lambda!.toStringAsFixed(2)),
-            _cell('Pu', _kn(w.input.puKn)),
-            _cell('Md', _knm(w.md)),
-            _cell('Mcap', _knm(w.mCap)),
-            _cell('Eq 6-56', w.utilisation == null ? '—' : w.utilisation!.toStringAsFixed(2)),
-          ]),
-          const SizedBox(height: 5),
-          Text(status,
+            const SizedBox(height: 5),
+            Text(
+              status,
               style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
-                  fontSize: 9,
-                  height: 1.35,
-                  color: tone)),
-        ]),
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 9,
+                height: 1.35,
+                color: tone,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
   Widget _cell(String label, String value) => Expanded(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(label,
-              style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
-                  fontSize: 8,
-                  color: Sheet.p.muted)),
-          Text(value,
-              style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
-                  fontSize: 10,
-                  fontWeight: FontWeight.w600,
-                  color: Sheet.p.ink)),
-        ]),
-      );
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 8,
+            color: Sheet.p.muted,
+          ),
+        ),
+        Text(
+          value,
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 10,
+            fontWeight: FontWeight.w600,
+            color: Sheet.p.ink,
+          ),
+        ),
+      ],
+    ),
+  );
+
+  /// Add a wall, edit the selected one, or delete it. What is saved is the
+  /// project's own list, and the demo rows stop being the demo the moment one
+  /// is saved: they were only ever placeholders for a project with no walls.
+  Future<void> _edit(int? index) async {
+    final result = await showModalBottomSheet<WallEditResult>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => WallEditorSheet(
+        wall: index == null ? null : _walls[index],
+        defaultId: _nextId(),
+      ),
+    );
+    if (result == null) return;
+    setState(() {
+      // The demo rows are placeholders, not his building: the first wall he
+      // saves starts the project's own list, and the placeholders go.
+      if (_isDemo) _walls = [];
+      if (result.deleted) {
+        _walls.removeAt(index!);
+      } else if (index == null) {
+        _walls.add(result.wall!);
+      } else {
+        _walls[index] = result.wall!;
+      }
+      _isDemo = false;
+      saveWalls(_walls);
+      _rows = designWalls(_walls, _config);
+      if (_rows.isEmpty) {
+        _tab = 0;
+        _selected = 0;
+      } else {
+        _selected = _selected.clamp(0, _rows.length - 1);
+      }
+    });
+  }
+
+  String _nextId() {
+    var n = _walls.length + 1;
+    final used = {for (final w in _walls) w.id};
+    while (used.contains('W$n')) {
+      n++;
+    }
+    return 'W$n';
+  }
 
   List<Widget> _detail() {
+    if (_rows.isEmpty) {
+      return [
+        SectionLabel(tr('NO WALLS')),
+        const SizedBox(height: 8),
+        Text(
+          tr(
+            'This project holds no walls. Add one, and it is designed by the same engine the demo rows used.',
+          ),
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 10,
+            height: 1.4,
+            color: Sheet.p.muted,
+          ),
+        ),
+      ];
+    }
     final w = _rows[_selected];
     final i = w.input;
     return [
       SectionLabel(trf('WALL {0}', [i.id])),
+      const SizedBox(height: 8),
+      Row(
+        children: [
+          OutlinedButton(
+            onPressed: _isDemo ? null : () => _edit(_selected),
+            child: Text(tr('Edit')),
+          ),
+          const SizedBox(width: 8),
+          OutlinedButton(onPressed: () => _edit(null), child: Text(tr('Add'))),
+        ],
+      ),
       const SizedBox(height: 8),
       _kv('t', _mm(i.t), 'mm', 'C'),
       _kv('L', _mm(i.length), 'mm', 'D'),
@@ -302,7 +525,12 @@ class _WallsScreenState extends State<WallsScreen> {
       _kv('Lf', _mm(i.lf), 'mm', 'F'),
       _kv('bracing', i.bracing == null ? '—' : '${i.bracing}', '1 / 2', 'G'),
       _kv('ρ', i.rhoPct == null ? '—' : i.rhoPct!.toStringAsFixed(2), '%', 'H'),
-      _kv('k (6-56)', i.k == null ? '—' : i.k!.toStringAsFixed(2), '0.8 / 1 / 2', 'L'),
+      _kv(
+        'k (6-56)',
+        i.k == null ? '—' : i.k!.toStringAsFixed(2),
+        '0.8 / 1 / 2',
+        'L',
+      ),
       const SizedBox(height: 10),
       SectionLabel(tr('CAPACITY, EQ 6-56')),
       _kv('r = H / Lf', _f(w.r, 3), '', 'M'),
@@ -331,53 +559,72 @@ class _WallsScreenState extends State<WallsScreen> {
       _kv('Mcb', _f(w.mcb, 1), 'kN·m', 'AM'),
       _kv('P0', _f(w.p0, 1), 'kN', 'AN'),
       _kv('Mcap', _f(w.mCap, 1), 'kN·m', 'AO'),
-      _kv('check', w.momentCheck.isEmpty ? tr('clears, nothing to print') : w.momentCheck, '', 'AQ'),
+      _kv(
+        'check',
+        w.momentCheck.isEmpty ? tr('clears, nothing to print') : w.momentCheck,
+        '',
+        'AQ',
+      ),
     ];
   }
 
   Widget _kv(String label, String value, String unit, String cell) => Padding(
-        padding: const EdgeInsets.only(bottom: 4),
-        child: Row(children: [
-          Expanded(
-            flex: 4,
-            child: Text(label,
-                style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
-                    fontSize: 9.5,
-                    color: Sheet.p.muted)),
+    padding: const EdgeInsets.only(bottom: 4),
+    child: Row(
+      children: [
+        Expanded(
+          flex: 4,
+          child: Text(
+            label,
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 9.5,
+              color: Sheet.p.muted,
+            ),
           ),
-          Expanded(
-            flex: 5,
-            child: Text(value,
-                style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.w600,
-                    color: Sheet.p.ink)),
+        ),
+        Expanded(
+          flex: 5,
+          child: Text(
+            value,
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 9.5,
+              fontWeight: FontWeight.w600,
+              color: Sheet.p.ink,
+            ),
           ),
-          SizedBox(
-            width: 44,
-            child: Text(unit,
-                style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
-                    fontSize: 8.5,
-                    color: Sheet.p.muted)),
+        ),
+        SizedBox(
+          width: 44,
+          child: Text(
+            unit,
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 8.5,
+              color: Sheet.p.muted,
+            ),
           ),
-          SizedBox(
-            width: 30,
-            child: Text(cell,
-                textAlign: TextAlign.right,
-                style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
-                    fontSize: 8,
-                    color: Sheet.p.muted.withValues(alpha: 0.8))),
+        ),
+        SizedBox(
+          width: 30,
+          child: Text(
+            cell,
+            textAlign: TextAlign.right,
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 8,
+              color: Sheet.p.muted.withValues(alpha: 0.8),
+            ),
           ),
-        ]),
-      );
+        ),
+      ],
+    ),
+  );
 
   static String _f(double? v, int digits) =>
       v == null ? '—' : v.toStringAsFixed(digits);

@@ -1,0 +1,120 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:astruct/app_state.dart';
+import 'package:astruct/project_store.dart';
+import 'package:astruct/wall_engine.dart';
+import 'package:astruct/walls_screen.dart';
+
+// The wall editor, walked the way a phone walks it: a project with no walls,
+// add one, and check what reached the store, not what the screen looked like.
+// A row that appears on the screen and not in the file is the failure this test
+// exists to catch, because the sheet in the set reads the file.
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late Directory docs;
+  late ProjectStore store;
+
+  setUp(() async {
+    docs = await Directory.systemTemp.createTemp('astruct-walls');
+    store = ProjectStore(docsRoot: docs);
+    AppState.instance.store = store;
+    await AppState.instance.createProject(
+      name: 'Editor test',
+      xSpans: const [5, 5],
+      ySpans: const [6, 6],
+      floors: 2,
+      storeyHeightM: 3.0,
+      designLoadKnm2: 12.0,
+    );
+  });
+
+  tearDown(() async {
+    store.dispose();
+    if (await docs.exists()) await docs.delete(recursive: true);
+  });
+
+  List<Map<String, dynamic>> held() {
+    final raw = AppState.instance.text('walls', 'list', '');
+    if (raw.trim().isEmpty) return const [];
+    final list = jsonDecode(raw) as List;
+    return [for (final e in list) (e as Map).cast<String, dynamic>()];
+  }
+
+  testWidgets('a wall typed in the editor reaches the project file', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: WallsScreen()));
+    await tester.pumpAndSettle();
+
+    // The project holds no walls, so the screen shows the demo set and says so.
+    expect(find.textContaining('demo set'), findsOneWidget);
+
+    // The list is long and lazy, so the button at its foot is not built until
+    // the list is dragged to it.
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -900));
+    await tester.pumpAndSettle();
+    // In a project with no walls the button offers the first one, because the
+    // four rows on the screen are the demo set and not his building.
+    expect(find.text('Add your first wall'), findsOneWidget);
+    await tester.tap(find.text('Add your first wall'));
+    await tester.pumpAndSettle();
+
+    final fields = find.byType(TextField);
+    expect(fields, findsNWidgets(11), reason: 'name and the ten sheet inputs');
+    await tester.enterText(fields.at(1), '250'); // t
+    await tester.enterText(fields.at(2), '4000'); // L
+    await tester.enterText(fields.at(3), '3000'); // H
+    await tester.enterText(fields.at(4), '3000'); // Lf
+    await tester.enterText(fields.at(5), '1'); // bracing
+    await tester.enterText(fields.at(6), '0.6'); // rho
+    await tester.enterText(fields.at(7), '1200'); // Pu
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Save the wall'));
+    await tester.pumpAndSettle();
+
+    final rows = held();
+    expect(rows.length, 1, reason: 'one wall, written to walls/list');
+    expect(rows.single['t'], 250);
+    expect(rows.single['L'], 4000);
+    expect(rows.single['Pu'], 1200);
+    // A field left blank stays blank, not zero.
+    expect(rows.single['M2'], isNull);
+
+    // And the screen stops calling the rows the demo set.
+    expect(find.textContaining('demo set'), findsNothing);
+  });
+
+  testWidgets('deleting the last wall leaves a project with none, not a demo', (
+    tester,
+  ) async {
+    saveWalls([
+      const WallInput(
+        id: 'W1',
+        t: 200,
+        length: 3000,
+        height: 3000,
+        lf: 3000,
+        puKn: 800,
+        k: 0.8,
+      ),
+    ]);
+    await tester.pumpWidget(const MaterialApp(home: WallsScreen()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.textContaining('W1').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Edit'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+
+    expect(held(), isEmpty);
+    expect(find.textContaining('holds no walls'), findsOneWidget);
+  });
+}
