@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
 import 'design/home_premium.dart';
+import 'reports_screen.dart';
 import 'ownership.dart';
 import 'design/system/tokens.dart';
 
@@ -22,24 +23,30 @@ class SettingsScreen extends StatelessWidget {
         backgroundColor: p.surface,
         foregroundColor: p.textPrimary,
         elevation: 0,
-        title: Text(t('Settings', 'الإعدادات'),
-            style: const TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
-                fontSize: 16,
-                fontWeight: FontWeight.w700)),
+        title: Text(
+          t('Settings', 'الإعدادات'),
+          style: const TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: ['NotoSansArabic'],
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(18, 8, 18, 32),
         children: [
-          Text(t('LANGUAGE AND THEME', 'اللغة والمظهر'),
-              style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
-                  fontSize: 10,
-                  letterSpacing: 2.0,
-                  fontWeight: FontWeight.w700,
-                  color: p.textSecondary)),
+          Text(
+            t('LANGUAGE AND THEME', 'اللغة والمظهر'),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: ['NotoSansArabic'],
+              fontSize: 10,
+              letterSpacing: 2.0,
+              fontWeight: FontWeight.w700,
+              color: p.textSecondary,
+            ),
+          ),
           const SizedBox(height: 8),
           _ChoiceRow<String>(
             label: t('Language', 'اللغة'),
@@ -67,48 +74,89 @@ class SettingsScreen extends StatelessWidget {
             },
           ),
           const SizedBox(height: 24),
-          Text(t('COMPARE AGAINST A WORKBOOK', 'المقارنة مع ملف إكسل'),
-              style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
-                  fontSize: 10,
-                  letterSpacing: 2.0,
-                  fontWeight: FontWeight.w700,
-                  color: p.textSecondary)),
+          Text(
+            t('COMPARE AGAINST A WORKBOOK', 'المقارنة مع ملف إكسل'),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: ['NotoSansArabic'],
+              fontSize: 10,
+              letterSpacing: 2.0,
+              fontWeight: FontWeight.w700,
+              color: p.textSecondary,
+            ),
+          ),
           const SizedBox(height: 6),
           Text(
             'The app designs on its own and needs no file. Opening a workbook here is optional and is for '
             'checking only: his sheet\'s stored values are shown beside the app\'s numbers so a difference can '
             'be seen. Nothing on any design screen reads from it.',
-            style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11.5, height: 1.45, color: p.textSecondary),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: ['NotoSansArabic'],
+              fontSize: 11.5,
+              height: 1.45,
+              color: p.textSecondary,
+            ),
           ),
           const SizedBox(height: 14),
           const WorkbookCard(),
           const SizedBox(height: 26),
-          Text(t('ABOUT', 'عن التطبيق'),
-              style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
-                  fontSize: 10,
-                  letterSpacing: 2.0,
-                  fontWeight: FontWeight.w700,
-                  color: p.textSecondary)),
+          GestureDetector(
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const ReportsScreen()),
+            ),
+            behavior: HitTestBehavior.opaque,
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    t('Reports you have made', 'التقارير اللي عملتها'),
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontSize: 12.5,
+                      color: p.textPrimary,
+                    ),
+                  ),
+                ),
+                Icon(Icons.chevron_right, size: 18, color: p.textSecondary),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          Text(
+            t('ABOUT', 'عن التطبيق'),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: ['NotoSansArabic'],
+              fontSize: 10,
+              letterSpacing: 2.0,
+              fontWeight: FontWeight.w700,
+              color: p.textSecondary,
+            ),
+          ),
           const SizedBox(height: 8),
           GestureDetector(
-            onTap: () => Navigator.of(context)
-                .push(MaterialPageRoute<void>(builder: (_) => const AboutScreen())),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const AboutScreen()),
+            ),
             behavior: HitTestBehavior.opaque,
-            child: Row(children: [
-              Expanded(
-                child: Text(t('Ownership and authorship', 'حقوق الملكية والتطوير'),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    t('Ownership and authorship', 'حقوق الملكية والتطوير'),
                     style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontFamilyFallback: ['NotoSansArabic'],
-                        fontSize: 12.5,
-                        color: p.textPrimary)),
-              ),
-              Icon(Icons.chevron_right, size: 18, color: p.textSecondary),
-            ]),
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: ['NotoSansArabic'],
+                      fontSize: 12.5,
+                      color: p.textPrimary,
+                    ),
+                  ),
+                ),
+                Icon(Icons.chevron_right, size: 18, color: p.textSecondary),
+              ],
+            ),
           ),
           const SizedBox(height: 14),
           const OwnershipNotice(compact: true, onDark: false),
@@ -117,7 +165,6 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 }
-
 
 /// One settings row: the current choice, tapped to move to the next. It writes
 /// through AppState, which is the project on disk, so the choice survives a
@@ -139,36 +186,46 @@ class _ChoiceRow<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(children: [
-      Expanded(
-        child: Text(label,
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            label,
             style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: ['NotoSansArabic'],
+              fontSize: 12.5,
+              color: Palette.of(Theme.of(context).brightness).textPrimary,
+            ),
+          ),
+        ),
+        GestureDetector(
+          onTap: () {
+            final i = options.indexOf(value);
+            onChanged(options[(i + 1) % options.length]);
+          },
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(9),
+              border: Border.all(
+                color: Palette.of(Theme.of(context).brightness).border,
+              ),
+              color: Palette.of(Theme.of(context).brightness).surfaceAlt,
+            ),
+            child: Text(
+              text(value),
+              style: TextStyle(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: ['NotoSansArabic'],
-                fontSize: 12.5,
-                color: Palette.of(Theme.of(context).brightness).textPrimary)),
-      ),
-      GestureDetector(
-        onTap: () {
-          final i = options.indexOf(value);
-          onChanged(options[(i + 1) % options.length]);
-        },
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(9),
-            border: Border.all(color: Palette.of(Theme.of(context).brightness).border),
-            color: Palette.of(Theme.of(context).brightness).surfaceAlt,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: Palette.of(Theme.of(context).brightness).textPrimary,
+              ),
+            ),
           ),
-          child: Text(text(value),
-              style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: Palette.of(Theme.of(context).brightness).textPrimary)),
         ),
-      ),
-    ]);
+      ],
+    );
   }
 }
