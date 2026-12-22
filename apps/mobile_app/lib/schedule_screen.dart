@@ -1,0 +1,177 @@
+// The bar schedule, on screen: what a fixer needs, from the designs the app has
+// already made. The totals are the sum of the rows above them and nothing else,
+// and the note says what the lengths and the total leave out, because a schedule
+// that quietly omits a lap is a schedule somebody builds wrong.
+
+import 'package:material_ui/material_ui.dart';
+
+import 'building_model.dart';
+import 'design/sheet_scaffold.dart';
+import 'design/tokens.dart';
+import 'l10n.dart';
+import 'schedule_engine.dart';
+
+class ScheduleScreen extends StatefulWidget {
+  const ScheduleScreen({super.key, this.model});
+  final BuildingModel? model;
+
+  @override
+  State<ScheduleScreen> createState() => _ScheduleScreenState();
+}
+
+class _ScheduleScreenState extends State<ScheduleScreen> {
+  late final BarSchedule _schedule = scheduleForModel(widget.model ?? BuildingModel());
+  int _tab = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return SheetScaffold(
+      title: tr('Schedules'),
+      subtitle: 'SCHEDULES / BARS',
+      stateWord: 'OPEN',
+      stateColor: Sheet.p.review,
+      tabs: const ['SCHEDULE', 'TOTALS'],
+      tabIndex: _tab,
+      onTab: (i) => setState(() => _tab = i),
+      children: _tab == 0 ? _rows() : _totals(),
+    );
+  }
+
+  List<Widget> _rows() => [
+        SectionLabel(trf('{0} LINES', ['${_schedule.rows.length}']),
+            trailing: tr('one row per member')),
+        const SizedBox(height: 8),
+        for (final r in _schedule.rows) _row(r),
+        const SizedBox(height: 12),
+        _note(),
+      ];
+
+  Widget _row(ScheduleRow r) => Container(
+        margin: const EdgeInsets.only(bottom: 6),
+        padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          color: Sheet.p.fill.withValues(alpha: 0.03),
+          border: Border.all(color: Sheet.p.fill.withValues(alpha: 0.08)),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            SizedBox(
+              width: 40,
+              child: Text(r.mark,
+                  style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: Sheet.p.ink)),
+            ),
+            Expanded(
+              child: Text(r.member,
+                  style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontSize: 10.5,
+                      color: Sheet.p.ink)),
+            ),
+            Text(r.section,
+                style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w600,
+                    color: Sheet.p.ink)),
+          ]),
+          const SizedBox(height: 5),
+          Row(children: [
+            _cell(tr('bottom'), r.bottomBars),
+            _cell(tr('top'), r.topBars),
+            _cell(tr('stirrups end / max'), r.stirrups, flex: 4),
+            _cell(tr('steel kg'), r.steelKg.toStringAsFixed(0)),
+          ]),
+        ]),
+      );
+
+  Widget _cell(String label, String value, {int flex = 3}) => Expanded(
+        flex: flex,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(label,
+              style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 8,
+                  color: Sheet.p.muted)),
+          Text(value,
+              style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 9.5,
+                  fontWeight: FontWeight.w600,
+                  color: Sheet.p.ink)),
+        ]),
+      );
+
+  List<Widget> _totals() => [
+        SectionLabel(tr('TOTALS')),
+        const SizedBox(height: 8),
+        _total(tr('Main bars'), '${_schedule.steelKg.toStringAsFixed(0)} kg',
+            '${_schedule.steelTonnes.toStringAsFixed(3)} t'),
+        _total(tr('Stirrups'), tr('not in the total'),
+            tr('printed with their spacing on each row')),
+        const SizedBox(height: 12),
+        _note(),
+      ];
+
+  Widget _total(String label, String value, String sub) => Container(
+        margin: const EdgeInsets.only(bottom: 6),
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          color: Sheet.p.fill.withValues(alpha: 0.04),
+          border: Border.all(color: Sheet.p.fill.withValues(alpha: 0.10)),
+        ),
+        child: Row(children: [
+          Expanded(
+            child: Text(label,
+                style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 10,
+                    color: Sheet.p.muted)),
+          ),
+          Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+            Text(value,
+                style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: Sheet.p.ink)),
+            Text(sub,
+                style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 8.5,
+                    color: Sheet.p.muted)),
+          ]),
+        ]),
+      );
+
+  Widget _note() => Container(
+        padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(10),
+          color: Sheet.p.review.withValues(alpha: 0.10),
+          border: Border.all(color: Sheet.p.review.withValues(alpha: 0.35)),
+        ),
+        child: Text(
+          tr(_schedule.note),
+          style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 9.5,
+              height: 1.4,
+              color: Sheet.p.review),
+        ),
+      );
+}

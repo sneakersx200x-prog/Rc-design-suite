@@ -20,7 +20,7 @@ class ModuleGlyph extends StatelessWidget {
   }
 }
 
-enum GlyphKind { beam, slab, column, wall, footing, pileCap, steel, analysis, reports }
+enum GlyphKind { beam, slab, column, wall, footing, pileCap, schedule, steel, analysis, reports }
 
 class _GlyphPainter extends CustomPainter {
   _GlyphPainter(this.kind, this.dim);
@@ -117,6 +117,15 @@ class _GlyphPainter extends CustomPainter {
         canvas.drawLine(const Offset(33, 31), const Offset(28, 36), soft);
         canvas.drawLine(const Offset(7, 23.5), const Offset(37, 23.5), accent);
         canvas.drawLine(const Offset(3, 28), const Offset(41, 28), soft);
+      case GlyphKind.schedule:
+        // A bar schedule: three rows of a table, each with its bar drawn as a
+        // short line, because a schedule is a list of bars and not a member.
+        for (var i = 0; i < 3; i++) {
+          final y = 10.0 + i * 8;
+          canvas.drawRect(Rect.fromLTRB(6, y, 38, y + 6), soft);
+          canvas.drawLine(Offset(9, y + 3), Offset(20, y + 3), accent);
+          canvas.drawLine(Offset(24, y + 3), Offset(35, y + 3), ink);
+        }
       case GlyphKind.steel:
         canvas.drawLine(const Offset(10, 13), const Offset(34, 13), ink);
         canvas.drawLine(const Offset(10, 31), const Offset(34, 31), ink);

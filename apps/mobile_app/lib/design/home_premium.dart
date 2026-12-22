@@ -20,6 +20,7 @@ import '../inputs_screen.dart';
 import '../eval/workbook_source.dart';
 import '../settings_screen.dart';
 import '../column_screen.dart';
+import '../schedule_screen.dart';
 import '../walls_screen.dart';
 import '../footing_screen.dart';
 import '../pile_cap_screen.dart';
@@ -79,6 +80,8 @@ class _HomePremiumState extends State<HomePremium> {
         (_) => const _Legacy(FootingScreen())),
     _Module(tr('Pile cap'), tr('Caps and anchorage'), GlyphKind.pileCap, _Engine.ownEngine,
         (_) => const _Legacy(PileCapScreen())),
+    _Module(tr('Schedules'), tr('Bars, counts, weights'), GlyphKind.schedule, _Engine.ownEngine,
+        (_) => const ScheduleScreen()),
     _Module(tr('Steel'), tr('Steel structures'), GlyphKind.steel, _Engine.none, null),
     _Module(tr('Analysis'), tr('Frames and load cases'), GlyphKind.analysis, _Engine.none, null),
     _Module(tr('Reports'), tr('PDF and BOQ'), GlyphKind.reports, _Engine.none, null),
