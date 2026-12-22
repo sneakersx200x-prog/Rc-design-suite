@@ -125,7 +125,14 @@ void main() {
     () async {
       final bytes = await _report().build();
       expect(bytes.length, greaterThan(10000));
-      File('/downloads/his-comparison.pdf').writeAsBytesSync(bytes);
+      // The same rule as the section schedule: the sample goes in a directory
+      // the test makes and removes, so a runner without /downloads still runs
+      // the test instead of failing on a path.
+      final dir = Directory.systemTemp.createTempSync('astruct-comparison');
+      final file = File('${dir.path}/his-comparison.pdf')
+        ..writeAsBytesSync(bytes);
+      expect(file.lengthSync(), bytes.length);
+      dir.deleteSync(recursive: true);
     },
   );
 }

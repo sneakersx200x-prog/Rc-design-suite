@@ -20,7 +20,24 @@ void main() {
       expect(row.mark, isNotEmpty);
       expect(row.section, contains('×'));
       expect(row.bottomBars, matches(RegExp(r'^\d+ T\d+$')));
-      expect(row.topBars, matches(RegExp(r'^\d+ T\d+$')));
+      // The top steel is two groups on his sheet's split (469f1bc): the bars
+      // that run over the span as a continuous group, and the extra bars over
+      // the support. A row with no extra group prints one group and says cont;
+      // a row with one prints both and says which is which.
+      final groups = RegExp(r'(\d+) T(\d+)').allMatches(row.topBars).toList();
+      expect(groups, isNotEmpty, reason: '${row.mark}: ${row.topBars}');
+      expect(row.topBars, contains('cont'), reason: row.mark);
+      if (row.topBars.contains('+')) {
+        expect(groups.length, 2, reason: row.mark);
+        expect(row.topBars, contains('extra'), reason: row.mark);
+      } else {
+        expect(groups.length, 1, reason: row.mark);
+      }
+      // Every bar count on the row is a whole number of bars of one diameter.
+      for (final m in groups) {
+        expect(int.parse(m.group(1)!), greaterThan(0), reason: row.mark);
+        expect(int.parse(m.group(2)!), greaterThan(0), reason: row.mark);
+      }
       expect(row.stirrups, startsWith('T'));
       expect(row.steelKg, greaterThan(0));
     }

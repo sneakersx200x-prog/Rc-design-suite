@@ -45,13 +45,19 @@ void main() {
     }
   });
 
-  test('a light building settles too, and holds the larger size', () {
+  test('a light building settles too, and holds nothing short', () {
     final c = convergeColumns(BuildingModel(designLoadKnm2: 8));
     expect(c.converged, isTrue);
-    expect(c.cycles.keys.toSet(), {'C5-G2', 'C8-G2'});
-    for (final e in c.cycles.entries) {
-      expect(c.heldMm[e.key], e.value.$2);
-      expect(e.value.$2, greaterThan(e.value.$1));
+    // This building used to alternate on C5-G2 and C8-G2 between 300 and 350
+    // and hold the larger. After his depth rule deepened the beams (e9ccdc5)
+    // the demand those columns get back no longer crosses a grid step, so the
+    // loop settles with no cycle and holds nothing. The property the test is
+    // for is unchanged and is checked here: whatever it settles on carries its
+    // own demand, and nothing is held.
+    expect(c.cycles, isEmpty);
+    expect(c.heldMm, isEmpty);
+    for (final g in c.design.groups) {
+      expect(g.publishedCarriesDemand, isTrue, reason: g.code);
     }
   });
 

@@ -58,6 +58,13 @@ void main() {
   test('the schedule builds as two sheets', () async {
     final bytes = await _report().build();
     expect(bytes.length, greaterThan(10000));
-    File('/downloads/sections-schedule.pdf').writeAsBytesSync(bytes);
+    // Written where a person can look at it, and nowhere a build machine does
+    // not have: /downloads exists on this machine and not on a runner, and a
+    // test that insists on it fails the build for the wrong reason.
+    final dir = Directory.systemTemp.createTempSync('astruct-sections');
+    final file = File('${dir.path}/sections-schedule.pdf')
+      ..writeAsBytesSync(bytes);
+    expect(file.lengthSync(), bytes.length);
+    dir.deleteSync(recursive: true);
   });
 }
