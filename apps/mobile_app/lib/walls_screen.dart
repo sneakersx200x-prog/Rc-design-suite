@@ -3,8 +3,11 @@
 // (6-4-2 to 6-4-6) each say their own thing, so a wall can clear one and fail
 // the other, and the row shows both rather than one summary that hides which.
 
+import 'dart:convert';
+
 import 'package:material_ui/material_ui.dart';
 
+import 'app_state.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'family_verdict.dart';
@@ -57,9 +60,46 @@ const List<WallInput> demoWalls = [
 
 class _WallsScreenState extends State<WallsScreen> {
   late final WallConfig _config = widget.config ?? demoWallConfig;
-  late final List<WallDesign> _rows =
-      designWalls(widget.walls ?? demoWalls, _config);
+
+  /// The walls of the open project, read from the project's own store, or the
+  /// demo set when the project has none yet. The screen says which it is: a
+  /// demo row that looks like a designed wall is the kind of thing a man signs
+  /// by mistake.
+  late final List<WallInput> _walls = widget.walls ?? _fromProject() ?? demoWalls;
+  late final bool _isDemo = widget.walls == null && _fromProject() == null;
+  late final List<WallDesign> _rows = designWalls(_walls, _config);
   int _tab = 0;
+
+  /// The project stores its walls as a JSON list under walls/list, one object per
+  /// wall with the sheet's own keys. Anything unreadable is treated as no walls
+  /// rather than as an empty wall, so a broken file cannot look like a design.
+  List<WallInput>? _fromProject() {
+    final raw = AppState.instance.text('walls', 'list', '');
+    if (raw.trim().isEmpty || raw == '') return null;
+    try {
+      final list = jsonDecode(raw);
+      if (list is! List || list.isEmpty) return null;
+      return [
+        for (final e in list)
+          if (e is Map)
+            WallInput(
+              id: '${e['id'] ?? ''}',
+              t: (e['t'] as num?)?.toDouble(),
+              length: (e['L'] as num?)?.toDouble(),
+              height: (e['H'] as num?)?.toDouble(),
+              lf: (e['Lf'] as num?)?.toDouble(),
+              bracing: (e['bracing'] as num?)?.toInt(),
+              rhoPct: (e['rho'] as num?)?.toDouble(),
+              puKn: (e['Pu'] as num?)?.toDouble(),
+              m2Knm: (e['M2'] as num?)?.toDouble(),
+              m1Knm: (e['M1'] as num?)?.toDouble(),
+              k: (e['k'] as num?)?.toDouble(),
+            ),
+      ];
+    } catch (_) {
+      return null;
+    }
+  }
   int _selected = 0;
 
   @override
@@ -107,6 +147,25 @@ class _WallsScreenState extends State<WallsScreen> {
         label: trf('{0} walls', ['${_rows.length}']),
       ),
       for (var i = 0; i < _rows.length; i++) _wallRow(i, _rows[i]),
+      const SizedBox(height: 10),
+      if (_isDemo)
+        Container(
+          padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10),
+            color: Sheet.p.review.withValues(alpha: 0.10),
+            border: Border.all(color: Sheet.p.review.withValues(alpha: 0.35)),
+          ),
+          child: Text(
+            tr('No walls in this project yet: these four are the demo set, and they are not his building.'),
+            style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 9.5,
+                height: 1.4,
+                color: Sheet.p.review),
+          ),
+        ),
       const SizedBox(height: 14),
       Text(
         tr('The list opens on the wall that needs attention first. A wall can clear its capacity by Eq 6-56 and still fail the moment route, and the row shows both rather than one summary.'),
