@@ -180,7 +180,11 @@ class _GlassLockup extends StatelessWidget {
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
                             alignment: Alignment.centerLeft,
-                            child: Text('ASTRUCT', style: _display, maxLines: 1),
+                            child: Text(
+                              'ASTRUCT',
+                              style: _display,
+                              maxLines: 1,
+                            ),
                           ),
                         ),
                       ],
