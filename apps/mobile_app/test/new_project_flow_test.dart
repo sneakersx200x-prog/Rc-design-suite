@@ -42,7 +42,18 @@ void main() {
     // clock, so the tap itself is made inside runAsync.
     await tester.runAsync(() async {
       await tester.tap(button);
-      await Future<void>.delayed(const Duration(milliseconds: 200));
+      // Wait for the file, not for a stopwatch: a fixed delay is a race with
+      // the disk, and a loaded CI runner lost it once. The assertion is the
+      // same, and the check is not weakened, only given the time it needs.
+      final deadline = DateTime.now().add(const Duration(seconds: 10));
+      while (DateTime.now().isBefore(deadline)) {
+        final list = await store.list();
+        if (list.isNotEmpty) {
+          final f = File('${docs.path}/astruct-projects/${list.single.fileName}');
+          if (await f.exists() && (await f.readAsString()).contains('xSpans')) return;
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      }
     });
     await tester.pump();
 
