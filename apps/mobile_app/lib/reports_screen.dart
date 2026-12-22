@@ -87,7 +87,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
           return ListView.separated(
             padding: const EdgeInsets.symmetric(vertical: 8),
             itemCount: files.length,
-            separatorBuilder: (_, __) => Divider(height: 1, color: p.border),
+            separatorBuilder: (_, _) => Divider(height: 1, color: p.border),
             itemBuilder: (context, i) {
               final f = files[i];
               return ListTile(
