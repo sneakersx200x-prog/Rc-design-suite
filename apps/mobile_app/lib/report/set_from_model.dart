@@ -137,7 +137,7 @@ SetPdfReport setForModel(
       if (schedule != null && schedule.rows.isNotEmpty)
         ReportMember(
           title: 'Bar schedule',
-          count: schedule.slabMarks.isEmpty ? 1 : 2,
+          count: (withSlabs ?? schedule).slabMarks.isEmpty ? 1 : 2,
           verdicts: const [
             'OPEN: bars chosen from the designs; anchorage checked, laps not carried',
           ],

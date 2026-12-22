@@ -22,7 +22,9 @@ void main() {
         schedule: schedule);
 
     final member = set.members.firstWhere((m) => m.title == 'Bar schedule');
-    expect(member.count, 1);
+    // The schedule is two sheets when the slabs are on it: the beam lines, then
+    // the slab marks. The member's count and the pages it prints are one number.
+    expect(member.count, 2);
 
     final bytes = await set.build();
     expect(String.fromCharCodes(bytes.take(5)), '%PDF-');

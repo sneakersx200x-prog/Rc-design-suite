@@ -57,6 +57,10 @@ class SetPdfReport {
   final List<ReportMember> members;
   final String title;
 
+  /// The number of sheets the set will have, cover included. The footers, the
+  /// cover's counts and its closing line all read this one number.
+  int get sheetCount => 1 + members.fold<int>(0, (s, m) => s + m.count);
+
   Future<List<int>> build() async {
     final f = await ReportFonts.load();
     final doc = pw.Document(
@@ -65,7 +69,7 @@ class SetPdfReport {
       subject: 'ASTRUCT design report',
       creator: 'ASTRUCT',
     );
-    final total = 1 + members.fold<int>(0, (s, m) => s + m.count);
+    final total = sheetCount;
     // Where each member starts, so the cover is an index and not a list of
     // names: a man looking for the wall sheet should not have to page through
     // thirty-nine sheets to find it.
@@ -82,6 +86,15 @@ class SetPdfReport {
         doc.addPage(page);
         next++;
       }
+    }
+    // The footers and the cover both print [total]. If what was emitted does not
+    // match it, the set is wrong and it says so here rather than on a sheet a man
+    // reads: forty-five pages under footers that say forty-four is exactly the
+    // defect this guard exists for.
+    if (next - 1 != total) {
+      throw StateError(
+        'the set emitted ${next - 1} sheets but its footers and cover say $total',
+      );
     }
     return doc.save();
   }
