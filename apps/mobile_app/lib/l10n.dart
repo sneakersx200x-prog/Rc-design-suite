@@ -512,8 +512,11 @@ const Map<String, String> _ar = {
   'NO WALLS': 'لا حوائط',
   'bracing': 'التقييد',
   'rho': 'نسبة التسليح',
-  'Blank means not held: the engine prints REVIEW for it and never a zero.':
-      'الفارغ يعني غير متاح: المحرك يطبع مراجعة عليه ولا يقرأه صفراً أبداً.',
+  'A blank field stays blank. The engine prints REVIEW for it, and never reads it as a zero.':
+      'الحقل الفارغ يبقى فارغاً. المحرك يطبع عليه مراجعة، ولا يقرأه صفراً أبداً.',
+  'Field': 'الحقل',
+  'Unit': 'الوحدة',
+  'Cell': 'الخلية',
   'This project holds no walls. Add one, and it is designed by the same engine the demo rows used.':
       'هذا المشروع بلا حوائط. أضف حائطاً، وسيصممه المحرك نفسه الذي صمم به السطور التجريبية.',
 

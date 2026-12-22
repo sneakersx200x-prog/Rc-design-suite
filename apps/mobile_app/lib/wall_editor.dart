@@ -129,7 +129,7 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
             const SizedBox(height: 4),
             Text(
               tr(
-                'Blank means not held: the engine prints REVIEW for it and never a zero.',
+                'A blank field stays blank. The engine prints REVIEW for it, and never reads it as a zero.',
               ),
               style: TextStyle(
                 fontFamily: 'Manrope',
@@ -140,6 +140,54 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
               ),
             ),
             const SizedBox(height: 12),
+            // The letters at the right of each row are the cells of his Inputs
+            // sheet. Named once here, at the width the column actually is, so
+            // they read as a column heading and not as stray capitals.
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 66,
+                    child: Text(
+                      tr('Field'),
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: const ['NotoSansArabic'],
+                        fontSize: 8.5,
+                        color: Sheet.p.muted,
+                      ),
+                    ),
+                  ),
+                  const Expanded(child: SizedBox()),
+                  SizedBox(
+                    width: 56,
+                    child: Text(
+                      tr('Unit'),
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: const ['NotoSansArabic'],
+                        fontSize: 8.5,
+                        color: Sheet.p.muted,
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    width: 26,
+                    child: Text(
+                      tr('Cell'),
+                      textAlign: TextAlign.right,
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: const ['NotoSansArabic'],
+                        fontSize: 8.5,
+                        color: Sheet.p.muted,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
             _field(tr('Name'), _id, '', 'B'),
             _field(tr('t'), _t, 'mm', 'C'),
             _field(tr('L'), _length, 'mm', 'D'),
