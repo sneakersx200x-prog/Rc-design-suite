@@ -14,18 +14,24 @@ import 'report/set_for_app.dart';
 /// It is a convenience and nothing more: the export already leaves the file
 /// wherever he sent it. This saves him hunting for it in Files.
 class ReportsScreen extends StatefulWidget {
-  const ReportsScreen({super.key, this.root});
+  const ReportsScreen({super.key, this.root, this.initial});
 
   /// Where the exported files live. The app leaves it null and the platform
   /// answers; a test passes a directory it owns.
   final Directory? root;
+
+  /// Seeds the first frame so a render does not wait on the disk. The real list
+  /// replaces it as soon as the folder answers.
+  final List<ReportFile>? initial;
 
   @override
   State<ReportsScreen> createState() => _ReportsScreenState();
 }
 
 class _ReportsScreenState extends State<ReportsScreen> {
-  late Future<List<ReportFile>> _files = ReportFiles.list(root: widget.root);
+  late Future<List<ReportFile>> _files = widget.initial != null
+      ? Future.value(widget.initial)
+      : ReportFiles.list(root: widget.root);
   bool _making = false;
 
   /// The whole set for the project that is open, from the app's own engines.
