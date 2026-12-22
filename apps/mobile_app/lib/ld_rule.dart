@@ -1,5 +1,5 @@
 // His anchorage ladder, ported cell by cell from the bar-bending sheet: Ld in
-// Bars!L39 to L41 and the Table 9-4 check in Bars!N39 to N41.
+// Bars!L39 to L41 and the check in Bars!N39 to N41.
 //
 // Ld = max(40 d, 300, K d), where K is 60, 55, 50, 45, 42 or 40 by fcu band,
 // multiplied by 1.3 on a top bar. The check reads what anchorage the cut length
@@ -45,6 +45,12 @@ class LdRule {
   }
 
   /// His N39 to N41 verdict, in his own three words.
+  ///
+  /// His own note under those cells names a table number, and the workbook line
+  /// has since mapped the print: that number is not an anchorage table in the
+  /// 2025 edition, so the app prints no table number here at all. The words
+  /// stand on their own: at or above the Ld the ladder gives, at or above
+  /// three quarters of it, below that.
   ///
   /// NOT applied to a simple support by the schedule. His cell compares against
   /// the full Ld, while the print normally asks for a fraction of Ld beyond the

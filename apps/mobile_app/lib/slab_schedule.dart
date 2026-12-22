@@ -7,7 +7,9 @@
 // the app:
 //
 //   bottom bar  span + 2 x 0.75 Ld, hooked both ends. The 0.75 is his own
-//               Bars!I46: a hooked bar counts 0.75 Ld of anchorage (Table 9-4).
+//               Bars!I46: a hooked bar counts 0.75 Ld of anchorage. His note
+//               under that cell names a table number; it is not an anchorage
+//               table in the 2025 print, so no table number is cited here.
 //   top bar     span/4 + 0.15 m past the support axis, hooked one end. His own
 //               rule for an extra top bar, Bars!I42 (B4: 1.65 m on a 6.00 m
 //               span = 6.00/4 + 0.15).
@@ -74,7 +76,8 @@ class SlabBarRow {
   double get totalM => number * cutMm / 1000;
 
   /// The weight of one bar, kg, from his 0.00785 on the bar's own area.
-  double get barKg => cutMm / 1000 * _kgPerMm2M * math.pi * bar.diameter * bar.diameter / 4;
+  double get barKg =>
+      cutMm / 1000 * _kgPerMm2M * math.pi * bar.diameter * bar.diameter / 4;
 
   double get weightKg => number * barKg;
 }
@@ -172,13 +175,17 @@ class SlabAnchorage {
 }
 
 SlabAnchorage slabAnchorage(TwoWayDesign d, {double fcu = 30}) => SlabAnchorage(
-      bottomMm: anchorageLengthMm(barMm: d.bars[0].diameter, fcu: fcu),
-      topMm: anchorageLengthMm(barMm: d.bars[1].diameter, fcu: fcu, top: true),
-    );
+  bottomMm: anchorageLengthMm(barMm: d.bars[0].diameter, fcu: fcu),
+  topMm: anchorageLengthMm(barMm: d.bars[1].diameter, fcu: fcu, top: true),
+);
 
 /// The schedule's own total, kg, and what that is over the panel's area.
 class SlabScheduleTotal {
-  const SlabScheduleTotal({required this.kg, required this.kgPerM2, required this.areaM2});
+  const SlabScheduleTotal({
+    required this.kg,
+    required this.kgPerM2,
+    required this.areaM2,
+  });
   final double kg;
   final double kgPerM2;
   final double areaM2;
@@ -186,5 +193,9 @@ class SlabScheduleTotal {
 
 SlabScheduleTotal scheduleTotal(List<SlabBarRow> rows, double areaM2) {
   final kg = rows.fold<double>(0, (a, r) => a + r.weightKg);
-  return SlabScheduleTotal(kg: kg, kgPerM2: areaM2 <= 0 ? 0 : kg / areaM2, areaM2: areaM2);
+  return SlabScheduleTotal(
+    kg: kg,
+    kgPerM2: areaM2 <= 0 ? 0 : kg / areaM2,
+    areaM2: areaM2,
+  );
 }

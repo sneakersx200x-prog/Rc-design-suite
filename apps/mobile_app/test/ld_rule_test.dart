@@ -30,7 +30,7 @@ void main() {
     expect(ld.forBar(25), 1250); // 50 d
   });
 
-  test('the Table 9-4 check, in his three words', () {
+  test('his anchorage check, in his three words', () {
     expect(ld.check(availableMm: 800, diameterMm: 16), 'ℹ كافٍ');
     expect(ld.check(availableMm: 600, diameterMm: 16), '⚠ بخطاف');
     expect(ld.check(availableMm: 300, diameterMm: 16), '⚠ قصير');
@@ -43,6 +43,9 @@ void main() {
     // His B12 bottom bar: cut 6.60 m on a 6.00 m span, half of what is past.
     expect(LdRule.availableFromCut(cutM: 6.6, spanM: 6.0), closeTo(300, 1e-6));
     // An extra top bar carries all of it.
-    expect(LdRule.availableFromCut(cutM: 1.65, spanM: 1.5, extra: true), closeTo(150, 1e-6));
+    expect(
+      LdRule.availableFromCut(cutM: 1.65, spanM: 1.5, extra: true),
+      closeTo(150, 1e-6),
+    );
   });
 }

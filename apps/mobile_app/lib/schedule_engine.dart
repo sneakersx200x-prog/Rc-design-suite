@@ -58,11 +58,12 @@ class ScheduleRow {
   /// printed as one.
   final double availableMm;
 
-  /// The state of the comparison, and NOT his verdict. His own Table 9-4 check
-  /// compares against the full Ld, and at a simple support the print normally
-  /// asks for a fraction of Ld beyond the face rather than all of it. Until that
-  /// clause is reported by the workbook line, the row prints the length it has,
-  /// the Ld it needs and the ratio, and says the verdict is pending.
+  /// The state of the comparison, and NOT his verdict. His own check compares
+  /// against the full Ld, and at a simple support the print normally asks for a
+  /// fraction of Ld beyond the face rather than all of it. Until that clause is
+  /// reported by the workbook line, the row prints the length it has, the Ld it
+  /// needs, and says the verdict is pending. No table number is printed: the one
+  /// his note carries is not an anchorage table in the edition he designs to.
   final String anchorage;
 }
 
@@ -86,7 +87,7 @@ const String scheduleNote =
     'on a top bar. Each row prints the Ld it needs and the anchorage its own '
     'length gives, which is nothing, because the lengths here stop at the '
     'support. No short or sufficient verdict is printed at a simple support: his '
-    'Table 9-4 check compares against the full Ld, and the print normally asks '
+    'check compares against the full Ld, and the print normally asks '
     'for a fraction of Ld beyond the face, so the verdict is pending the clause. '
     'Weights use his d squared over 162.2. The row total counts the main bars only.';
 
