@@ -9,6 +9,16 @@ import 'app_state.dart';
 // silently blank.
 
 const Map<String, String> _ar = {
+  // Walls
+  'No walls in this project yet: these four are the demo set, and they are not his building.':
+      'لا حوائط في هذا المشروع بعد: الأربعة الظاهرة هي مجموعة تجريبية، وليست مبناه.',
+  'The list opens on the wall that needs attention first. A wall can clear its capacity by Eq 6-56 and still fail the moment route, and the row shows both rather than one summary.':
+      'القائمة تفتح على الحائط الذي يحتاج الانتباه أولاً. والحائط قد يجتاز سعته بمعادلة \u20686-56\u2069 ويظل راسباً في مسار العزم، والسطر يعرض الاثنين لا خلاصة واحدة.',
+  'In-plane shear is not computed. Section 6-5 has one shear clause, 6-5-3-6 (p 6-64), and it is for walls treated as plain concrete, waived when the horizontal shear is under 0.25 of the axial or the working shear stress is under 0.40 N/mm2. Nothing on this screen is a shear pass for a reinforced wall.':
+      'القص في المستوى غير محسوب. البند \u20686-5\u2069 فيه بند قص واحد، \u20686-5-3-6\u2069 (ص \u20686-64\u2069)، وهو لحائط يُعامَل كخرسانة عادية، ويُعفى منه إذا كان القص الأفقي أقل من \u20680.25\u2069 من المحوري أو إجهاد القص العامل أقل من \u20680.40\u2069 نيوتن/مم². ولا شيء في هذه الشاشة يمثل نجاحاً في القص لحائط مسلح.',
+  // Schedules
+  'Bar lengths here carry no anchorage and no lap: his Ld table is not transcribed, so a length stops at the support and says so. Weights use his own d squared over 162.2. The row total counts the main bars only; the stirrups are printed with their spacing and their weight is not in the total.':
+      'أطوال الأسياخ هنا بلا تثبيت وبلا تراكب: جدول \u2068Ld\u2069 لم يُنقل بعد، فالطول يتوقف عند الركيزة ويقول ذلك. والأوزان بمعادلة الشيت نفسه، مربع القطر على \u2068162.2\u2069. وإجمالي السطر يحسب الأسياخ الرئيسية فقط؛ الكانات مطبوعة بتباعدها ووزنها ليس في الإجمالي.',
   'The published size does not carry its own demand: at {0} × {1} mm the demand asks for {2} × {3} mm, and the capacity at the published size is {4} kN against a demand of {5} kN at that same size. The row below is a decision, not a result.': 'المقاس المنشور لا يحمل طلبه: عند {0} × {1} مم يطلب الحمل مقاساً {2} × {3} مم، وسعة المقاس المنشور {4} ك.ن مقابل طلب {5} ك.ن عند المقاس نفسه. والسطر التالي قرار، لا نتيجة.',
   'The size settled one grid step up: the damped step came to rest on a size whose own demand asked for the next step, and the loop took that step rather than publishing the size it rested on. What is printed is the size its demand asks for at that size.': 'استقر المقاس درجة شبكة واحدة أعلى: توقفت الخطوة المخمدة على مقاس يطلب طلبه الدرجة التالية، فأخذت الحلقة تلك الدرجة بدل أن تنشر المقاس الذي توقفت عنده. والمطبوع هو المقاس الذي يطلبه الحمل عنده.',
   // Slabs
