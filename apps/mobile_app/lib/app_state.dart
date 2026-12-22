@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 
 import 'load_model.dart';
+import 'building_model.dart';
+import 'cover_inputs.dart';
 import 'project_store.dart';
 
 // ---------------------------------------------------------------------------
@@ -45,7 +47,8 @@ class AppState {
       project = await store.create(
         'مشروع جديد',
         sourceBuild: 'build311',
-        sourceSha: '28718e2cb740cd227f16c52ce693b3411db707fed2100665847ada485a4337fa',
+        sourceSha:
+            '28718e2cb740cd227f16c52ce693b3411db707fed2100665847ada485a4337fa',
       );
     } else {
       project = projects.first;
@@ -83,7 +86,8 @@ class AppState {
   String text(String module, String key, Object fallback) {
     final v = project?.modules[module]?[key];
     if (v == null) return '$fallback';
-    if (v is num) return v == v.roundToDouble() ? v.toInt().toString() : v.toString();
+    if (v is num)
+      return v == v.roundToDouble() ? v.toInt().toString() : v.toString();
     return v.toString();
   }
 
@@ -96,13 +100,13 @@ class AppState {
   /// The project's one load model, read from the project and written back
   /// through [setLoad] so every screen sees the same loads.
   LoadModel get loads => LoadModel(
-        slabSelfKnm2: number('loads', 'slabSelf', 3.500),
-        sdlKnm2: number('loads', 'sdl', 3.395),
-        liveKnm2: number('loads', 'live', 2.000),
-        deadFactor: number('loads', 'deadFactor', 1.400),
-        liveFactor: number('loads', 'liveFactor', 1.600),
-        wallKnm: number('loads', 'wall', 11.024),
-      );
+    slabSelfKnm2: number('loads', 'slabSelf', 3.500),
+    sdlKnm2: number('loads', 'sdl', 3.395),
+    liveKnm2: number('loads', 'live', 2.000),
+    deadFactor: number('loads', 'deadFactor', 1.400),
+    liveFactor: number('loads', 'liveFactor', 1.600),
+    wallKnm: number('loads', 'wall', 11.024),
+  );
 
   void setLoad(String key, double v) => touch('loads', key, v);
 
@@ -145,4 +149,41 @@ class AppState {
     touch('app', 'theme', mode);
     _bump();
   }
+}
+
+/// The covers as the project holds them, read in one place.
+///
+/// Every screen that prints a fire or a durability verdict takes its numbers
+/// from here, so the cover card he edits and the element sheet that checks the
+/// same cover cannot drift apart: one store, one reader.
+CoverInputs coverInputsFromAppState() {
+  final a = AppState.instance;
+  return CoverInputs(
+    slabMm: a.number('cover', 'slab', 20),
+    beamMm: a.number('cover', 'beam', 25),
+    columnMm: a.number('cover', 'column', 25),
+    footingMm: a.number('cover', 'footing', 50),
+    slabPlasterMm: a.number('cover', 'slabPlaster', 0),
+    beamPlasterMm: a.number('cover', 'beamPlaster', 0),
+    columnPlasterMm: a.number('cover', 'columnPlaster', 0),
+    footingPlasterMm: a.number('cover', 'footingPlaster', 0),
+    slabThicknessMm: a.number('cover', 'slabThickness', 140),
+    // The beam's width is the beam's own and its case is continuous, because
+    // the frame is solved as a continuous line: جدول ٢-٢٦ reads them, it is not
+    // fed by a selection on a screen.
+    beamWidthMm: BuildingModel().beamWidthM * 1000,
+    columnLeastDimensionMm: a.number('cover', 'columnLeast', 300),
+    durabilityCoverMm: a.number('cover', 'durability', 0),
+    fireHours: a.number('cover', 'fireHours', 2),
+    prestressed: a.text('cover', 'prestressed', 'false') == 'true',
+    exposure: ExposureClass.values.firstWhere(
+      (e) => e.name == a.text('cover', 'exposure', 'carbonation'),
+      orElse: () => ExposureClass.carbonation,
+    ),
+    aggregate: AggregateType.values.firstWhere(
+      (t) => t.name == a.text('cover', 'aggregate', 'carbonate'),
+      orElse: () => AggregateType.carbonate,
+    ),
+    beamContinuous: true,
+  );
 }

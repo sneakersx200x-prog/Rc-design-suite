@@ -29,20 +29,23 @@ class BuildingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(
-          backgroundColor: Palette.of(Theme.of(context).brightness).surface,
-          foregroundColor: Palette.of(Theme.of(context).brightness).textPrimary,
-          elevation: 0,
-          title: Text(tr('The building in 3D'),
-              style: const TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700)),
-          actions: [_SetReportButton(model: model)],
+    appBar: AppBar(
+      backgroundColor: Palette.of(Theme.of(context).brightness).surface,
+      foregroundColor: Palette.of(Theme.of(context).brightness).textPrimary,
+      elevation: 0,
+      title: Text(
+        tr('The building in 3D'),
+        style: const TextStyle(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: ['NotoSansArabic'],
+          fontSize: 16,
+          fontWeight: FontWeight.w700,
         ),
-        body: BuildingModelView(model: model),
-      );
+      ),
+      actions: [_SetReportButton(model: model)],
+    ),
+    body: BuildingModelView(model: model),
+  );
 }
 
 /// One tap and the whole floor is a document: a cover, then a sheet for every
@@ -80,9 +83,13 @@ class _SetReportButtonState extends State<_SetReportButton> {
           punching: projectPunching(),
         ).build(),
       );
-      messenger?.showSnackBar(SnackBar(content: Text(trf('Saved: {0}', [path]))));
+      messenger?.showSnackBar(
+        SnackBar(content: Text(trf('Saved: {0}', [path]))),
+      );
     } catch (e) {
-      messenger?.showSnackBar(SnackBar(content: Text(trf('Could not make the file: {0}', ['$e']))));
+      messenger?.showSnackBar(
+        SnackBar(content: Text(trf('Could not make the file: {0}', ['$e']))),
+      );
     } finally {
       if (mounted) setState(() => _making = false);
     }
@@ -90,13 +97,16 @@ class _SetReportButtonState extends State<_SetReportButton> {
 
   @override
   Widget build(BuildContext context) => IconButton(
-        tooltip: tr('PDF report for the whole floor'),
-        icon: _making
-            ? const SizedBox(
-                width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-            : const Icon(Icons.picture_as_pdf_outlined),
-        onPressed: _making ? null : _make,
-      );
+    tooltip: tr('PDF report for the whole floor'),
+    icon: _making
+        ? const SizedBox(
+            width: 18,
+            height: 18,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          )
+        : const Icon(Icons.picture_as_pdf_outlined),
+    onPressed: _making ? null : _make,
+  );
 }
 
 /// The interactive model itself, so the Model screen's 3D tab and a full page
@@ -155,10 +165,34 @@ class _BuildingModelViewState extends State<BuildingModelView> {
                 zoom: _zoom,
                 markers: markers,
                 labelStyle: const TextStyle(
-                    fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic']),
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: ['NotoSansArabic'],
+                ),
                 ground: p.background,
                 soft: p.textSecondary,
                 ink: p.textPrimary,
+              ),
+            ),
+          ),
+          // The view removes a wall, and a view that removes structure has to
+          // say so or it reads as a building with a missing wall. Both halves
+          // are named: the wall is open, and the stair is drawn through the
+          // structure behind it.
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+            child: Text(
+              tr(
+                'The wall facing you is drawn open, and the flights are drawn '
+                'through the structure so they can be seen. Nothing else is '
+                'removed from the model.',
+              ),
+              textAlign: TextAlign.start,
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 10.5,
+                height: 1.4,
+                color: p.textSecondary,
               ),
             ),
           ),
@@ -187,22 +221,32 @@ class _BuildingModelViewState extends State<BuildingModelView> {
           .map((g) => g.axialUtil > g.bendingUtil ? g.axialUtil : g.bendingUtil)
           .reduce((a, b) => a > b ? a : b);
       if (worst <= 1.0) continue;
-      out.add(B3Marker(
-        node.xM,
-        node.yM,
-        _model.heightM,
-        node.id,
-        p.error,
-        failed: true,
-      ));
+      out.add(
+        B3Marker(
+          node.xM,
+          node.yM,
+          _model.heightM,
+          node.id,
+          p.error,
+          failed: true,
+        ),
+      );
     }
     return out;
   }
 
   Widget _controls(Palette p) {
-    final failed = _markers(_convergence.design, p).where((m) => m.failed).length;
+    final failed = _markers(
+      _convergence.design,
+      p,
+    ).where((m) => m.failed).length;
     return Container(
-      padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, Space.lg),
+      padding: const EdgeInsets.fromLTRB(
+        Space.lg,
+        Space.sm,
+        Space.lg,
+        Space.lg,
+      ),
       color: p.surface,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -210,59 +254,81 @@ class _BuildingModelViewState extends State<BuildingModelView> {
           Text(
             tr('drag to turn, pinch to zoom, and the plane cuts the building'),
             style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
-                fontSize: 11,
-                color: p.textSecondary),
-          ),
-          Row(children: [
-            Text(tr('Section'),
-                style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: ['NotoSansArabic'],
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: p.textPrimary)),
-            Expanded(
-              child: Slider(
-                value: _cutX ?? _model.widthM,
-                min: 0,
-                max: _model.widthM,
-                divisions: 40,
-                onChanged: (v) => setState(() {
-                  // Past the far edge there is nothing to cut, and that is the
-                  // whole building again.
-                  _cutX = v >= _model.widthM - 1e-6 ? null : v;
-                }),
-              ),
+              fontFamily: 'Manrope',
+              fontFamilyFallback: ['NotoSansArabic'],
+              fontSize: 11,
+              color: p.textSecondary,
             ),
-            Text(_cutX == null ? tr('whole') : '${_cutX!.toStringAsFixed(1)} m',
+          ),
+          Row(
+            children: [
+              Text(
+                tr('Section'),
                 style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: ['NotoSansArabic'],
-                    fontSize: 12,
-                    color: p.textPrimary)),
-          ]),
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: p.textPrimary,
+                ),
+              ),
+              Expanded(
+                child: Slider(
+                  value: _cutX ?? _model.widthM,
+                  min: 0,
+                  max: _model.widthM,
+                  divisions: 40,
+                  onChanged: (v) => setState(() {
+                    // Past the far edge there is nothing to cut, and that is the
+                    // whole building again.
+                    _cutX = v >= _model.widthM - 1e-6 ? null : v;
+                  }),
+                ),
+              ),
+              Text(
+                _cutX == null ? tr('whole') : '${_cutX!.toStringAsFixed(1)} m',
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontSize: 12,
+                  color: p.textPrimary,
+                ),
+              ),
+            ],
+          ),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            child: Row(children: [
-              _chip(p, tr('All floors'), _floor == null, () => setState(() => _floor = null)),
-              for (var f = 0; f < _model.floors; f++)
-                _chip(p, '${f + 1}', _floor == f, () => setState(() => _floor = f)),
-            ]),
+            child: Row(
+              children: [
+                _chip(
+                  p,
+                  tr('All floors'),
+                  _floor == null,
+                  () => setState(() => _floor = null),
+                ),
+                for (var f = 0; f < _model.floors; f++)
+                  _chip(
+                    p,
+                    '${f + 1}',
+                    _floor == f,
+                    () => setState(() => _floor = f),
+                  ),
+              ],
+            ),
           ),
           const SizedBox(height: Space.xs),
           Text(
             failed == 0
                 ? tr('no column fails in this model')
                 : tr('{0} columns fail and carry their number in the model')
-                    .replaceAll('{0}', '$failed'),
+                      .replaceAll('{0}', '$failed'),
             style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
-                fontSize: 11.5,
-                fontWeight: FontWeight.w600,
-                color: failed == 0 ? p.success : p.error),
+              fontFamily: 'Manrope',
+              fontFamilyFallback: ['NotoSansArabic'],
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600,
+              color: failed == 0 ? p.success : p.error,
+            ),
           ),
         ],
       ),
@@ -270,24 +336,27 @@ class _BuildingModelViewState extends State<BuildingModelView> {
   }
 
   Widget _chip(Palette p, String label, bool on, VoidCallback tap) => Padding(
-        padding: const EdgeInsets.only(right: Space.xs, top: Space.xs),
-        child: GestureDetector(
-          onTap: tap,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: Space.sm, vertical: 6),
-            decoration: BoxDecoration(
-              color: on ? p.brand : p.surfaceAlt,
-              borderRadius: BorderRadius.circular(999),
-              border: Border.all(color: on ? p.brand : p.border),
-            ),
-            child: Text(label,
-                style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: ['NotoSansArabic'],
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w600,
-                    color: on ? Colors.white : p.textSecondary)),
+    padding: const EdgeInsets.only(right: Space.xs, top: Space.xs),
+    child: GestureDetector(
+      onTap: tap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: Space.sm, vertical: 6),
+        decoration: BoxDecoration(
+          color: on ? p.brand : p.surfaceAlt,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: on ? p.brand : p.border),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: ['NotoSansArabic'],
+            fontSize: 11.5,
+            fontWeight: FontWeight.w600,
+            color: on ? Colors.white : p.textSecondary,
           ),
         ),
-      );
+      ),
+    ),
+  );
 }
