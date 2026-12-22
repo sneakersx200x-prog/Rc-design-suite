@@ -172,4 +172,49 @@ void main() {
       reason: 'his C172 comes from his own moment',
     );
   });
+
+  test(
+    'the top steel his sheet does not design is computed, and labelled as ours',
+    () {
+      final d = CombinedFootingDesign(const CombinedFootingInput());
+      // From the top face, his top bar 12 mm, the same cover.
+      expect(d.topDepthMm, closeTo(719, 0.5));
+      expect(d.asTopRequiredMm2, closeTo(3579.43, 0.5));
+      expect(d.barsTop, greaterThan(0));
+      expect(
+        d.asTopRequiredMm2,
+        greaterThan(d.asMinMm2),
+        reason: 'the hogging moment asks for more than the minimum',
+      );
+    },
+  );
+
+  test(
+    'the strap beam is NOT REQUIRED at his e = 0, as his own sheet says',
+    () {
+      final d = CombinedFootingDesign(const CombinedFootingInput());
+      expect(d.eccentricityMm, closeTo(0, 0.5)); // C62
+      expect(d.strapMomentKnm, closeTo(0, 0.01)); // C188
+      expect(d.strapClearSpanMm, closeTo(4500, 0.5)); // C189
+      expect(d.strapShearKn, closeTo(0, 0.01)); // C190
+      expect(d.strapDepthMm, closeTo(817, 0.5)); // C191
+      expect(d.asStrapMm2, closeTo(0, 0.01)); // C192
+      expect(d.strapRequired, isFalse); // C195
+    },
+  );
+
+  test('with the resultant off centre the strap beam actually designs', () {
+    // The same sheet with the property line clamped to 1000 mm, which puts the
+    // resultant off the base centre: the block has to design, not just decline.
+    final d = CombinedFootingDesign(const CombinedFootingInput(a1MaxMm: 1000));
+    expect(d.eccentricityMm, greaterThan(0));
+    expect(d.strapRequired, isTrue);
+    expect(d.strapMomentKnm, greaterThan(0));
+    expect(d.strapShearKn, greaterThan(0));
+    // His 400 x 900 strap cannot carry this moment as a singly reinforced beam,
+    // and the engine says so rather than printing a steel of zero.
+    expect(d.strapSectionAdequate, isFalse);
+    expect(d.strapMomentKnm, greaterThan(d.strapMomentLimitKnm));
+    expect(d.strapShearRatio, greaterThan(1.0));
+  });
 }

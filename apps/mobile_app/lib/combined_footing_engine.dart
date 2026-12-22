@@ -149,6 +149,29 @@ class CombinedFootingDesign {
   double get transverseMomentWithHisArm =>
       quMaxKnm2 * math.pow((i.widthMm - i.c1yMm) / 1000, 2) / 2;
 
+  // Top steel: his sheet designs none for the hogging moment, so the app does
+  // it with the same flexure routine from the top face and says it is the app's.
+  late final double topDepthMm;
+  late final double asTopRequiredMm2;
+  late final int barsTop;
+  late final double barSpacingTopMm;
+
+  // Block 12, the strap beam.
+  late final double strapMomentKnm;
+  late final double strapClearSpanMm;
+  late final double strapShearKn;
+  late final double strapDepthMm;
+  late final double asStrapMm2;
+  late final double strapShearStressNmm2;
+  late final double strapShearRatio;
+  late final bool strapRequired;
+
+  /// False when the moment is beyond what his strap section can carry as a
+  /// singly reinforced beam: the engine then claims no steel rather than
+  /// printing a zero, and the page says which number overran which.
+  late final bool strapSectionAdequate;
+  late final double strapMomentLimitKnm;
+
   /// The width the sheet's own B column carries, in m, for the pressure sums.
   double get widthM => i.widthMm / 1000;
   double get lengthM => lengthMm / 1000;
@@ -368,5 +391,65 @@ class CombinedFootingDesign {
       asTransversePerM,
       asTransverseMinPerM,
     ].where((v) => v.isFinite).reduce((a, b) => a > b ? a : b);
+
+    // The top steel his sheet does not design. Same routine, from the top face,
+    // with the top bar he names (C31, 12 mm) and the same cover.
+    topDepthMm = i.thicknessMm - i.coverMm - i.topBarMm / 2;
+    final kbdTop = stressBlockNmm2 * i.widthMm * topDepthMm;
+    final ratioTop =
+        2 *
+        maxHoggingKnm.abs() *
+        1e6 /
+        (stressBlockNmm2 * i.widthMm * topDepthMm * topDepthMm);
+    asTopRequiredMm2 = ratioTop >= 1
+        ? double.nan
+        : kbdTop / (i.fy / 1.15) * (1 - math.sqrt(1 - ratioTop));
+    final topBarArea = math.pi * i.topBarMm * i.topBarMm / 4;
+    final asTopAdopted =
+        asTopRequiredMm2.isFinite && asTopRequiredMm2 > asMinMm2
+        ? asTopRequiredMm2
+        : asMinMm2;
+    barsTop = (asTopAdopted / topBarArea).ceil();
+    barSpacingTopMm = barsTop <= 1
+        ? 0
+        : (i.widthMm - 2 * i.coverMm) / (barsTop - 1);
+
+    // Block 12. The strap equalises the pressure when the resultant is not under
+    // the base centre: M_s = V_u |e|, carried over the clear span between the
+    // column faces, in a beam of his b_s and h_s.
+    strapMomentKnm = totalUltimateKn * (eccentricityMm.abs() / 1000);
+    strapClearSpanMm = i.spacingMm - (i.c1xMm + i.c2xMm) / 2;
+    strapShearKn = strapClearSpanMm <= 0
+        ? 0
+        : strapMomentKnm * 1000 / strapClearSpanMm;
+    strapDepthMm = i.strapDepthMm - i.coverMm - i.bottomBarMm / 2;
+    final kbdS = stressBlockNmm2 * i.strapWidthMm * strapDepthMm;
+    final ratioS = (strapDepthMm <= 0 || i.strapWidthMm <= 0)
+        ? 1.0
+        : 2 *
+              strapMomentKnm *
+              1e6 /
+              (stressBlockNmm2 * i.strapWidthMm * strapDepthMm * strapDepthMm);
+    asStrapMm2 = (ratioS >= 1 || strapMomentKnm <= 0)
+        ? 0
+        : kbdS / (i.fy / 1.15) * (1 - math.sqrt(1 - ratioS));
+    strapShearStressNmm2 = (i.strapWidthMm * strapDepthMm) <= 0
+        ? 0
+        : strapShearKn * 1000 / (i.strapWidthMm * strapDepthMm);
+    strapShearRatio = qcuNmm2 == 0 ? 0 : strapShearStressNmm2 / qcuNmm2;
+    strapRequired = i.strap || strapMomentKnm.abs() > 1e-9;
+
+    // The singly reinforced limit of his strap section, from the same k: a
+    // moment past it is a section that is not adequate, not a steel of zero.
+    final muLimit =
+        0.189 *
+        stressBlockNmm2 *
+        i.strapWidthMm *
+        strapDepthMm *
+        strapDepthMm /
+        1e6;
+    strapMomentLimitKnm = muLimit;
+    strapSectionAdequate =
+        strapMomentKnm.abs() <= muLimit && strapShearRatio <= 1.0;
   }
 }
