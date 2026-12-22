@@ -3,6 +3,12 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/building_model.dart';
+import 'package:astruct/combined_footing_engine.dart';
+import 'package:astruct/footing_engine.dart';
+import 'package:astruct/pile_cap_engine.dart';
+import 'package:astruct/report/combined_footing_pdf.dart';
+import 'package:astruct/report/footing_pdf.dart';
+import 'package:astruct/report/pile_cap_pdf.dart';
 import 'package:astruct/family_verdict.dart';
 import 'package:astruct/punching_engine.dart';
 import 'package:astruct/report/report_action.dart';
@@ -62,6 +68,7 @@ int _pageCount(String pdf) =>
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  _foundationExports();
 
   test('the exported file is the set itself, not a second document', () async {
     final model = BuildingModel();
@@ -188,4 +195,118 @@ void main() {
       tmp.deleteSync(recursive: true);
     },
   );
+}
+
+/// The three foundation screens, each exporting the page it is looking at.
+///
+/// Same path as the set: the screen's report class builds the file, the file
+/// goes through the button's save, and every page must carry his ID and the
+/// footer. A page that leaves the app without them is the one that gets
+/// forwarded to someone else and loses his credit.
+void _foundationExports() {
+  Future<void> check(
+    String member,
+    Future<List<int>> Function() build,
+    int pages,
+  ) async {
+    final tmp = Directory.systemTemp.createTempSync('astruct-page');
+    final path = await ReportAction.save(
+      fileName: ReportAction.fileName(member, 'Villa Maadi / Block A'),
+      directory: tmp,
+      share: false,
+      build: build,
+    );
+    final bytes = File(path).readAsBytesSync();
+    expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+    expect(path, contains(member));
+    expect(bytes.length, greaterThan(4000));
+
+    final tool = Process.runSync('which', ['pdftotext']);
+    if (tool.exitCode == 0) {
+      final text = Process.runSync('pdftotext', [
+        '-layout',
+        path,
+        '-',
+      ]).stdout.toString();
+      final sheets = text
+          .split('\f')
+          .where((p) => p.trim().isNotEmpty)
+          .toList();
+      expect(
+        sheets.length,
+        pages,
+        reason: '$member exported the wrong number of pages',
+      );
+      for (var i = 0; i < sheets.length; i++) {
+        expect(
+          sheets[i],
+          contains('52022085'),
+          reason: '$member page ${i + 1} has lost his ID',
+        );
+        expect(
+          sheets[i],
+          contains('ASTRUCT'),
+          reason: '$member page ${i + 1} has lost the footer',
+        );
+      }
+      // The pile cap page states its own status and does not hide it.
+      if (member == 'Pile cap') {
+        expect(text, contains('REVIEW'));
+        expect(text, contains('strut-and-tie stress limit'));
+      }
+    }
+    tmp.deleteSync(recursive: true);
+  }
+
+  test('the footings screen sends both of its sheets', () async {
+    await check(
+      'Footings',
+      () => FootingPdfReport(
+        projectName: 'Villa Maadi / Block A',
+        revision: 'B',
+        date: DateTime(2026, 12, 22),
+        design: workbookFootings(),
+        his: hisFootings(),
+        isDemo: false,
+        hisSummary: const {
+          'area': 79.56,
+          'rc': 56.806,
+          'plain': 9.228,
+          'steel': 1.749,
+          'exc': 180.9,
+          'back': 112.873,
+          'form': 87.394,
+        },
+      ).build(),
+      2,
+    );
+  });
+
+  test('the combined footing screen sends both of its sheets', () async {
+    await check(
+      'Combined footing',
+      () => CombinedFootingPdfReport(
+        projectName: 'Villa Maadi / Block A',
+        revision: 'B',
+        date: DateTime(2026, 12, 22),
+        design: CombinedFootingDesign(const CombinedFootingInput()),
+        isDemo: false,
+      ).build(),
+      2,
+    );
+  });
+
+  test('the pile cap screen sends all three of its sheets', () async {
+    await check(
+      'Pile cap',
+      () => PileCapPdfReport(
+        projectName: 'Villa Maadi / Block A',
+        revision: 'B',
+        date: DateTime(2026, 12, 22),
+        design: PileCapDesign(const PileCapInput()),
+        isDemo: false,
+      ).build(),
+      3,
+    );
+  });
 }

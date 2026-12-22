@@ -1,11 +1,15 @@
 import 'package:material_ui/material_ui.dart';
+
 import 'l10n.dart';
 
 import 'design/footing_drawings.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/sheet_stored_values.dart';
 import 'design/tokens.dart';
+import 'app_state.dart';
 import 'family_verdict.dart';
+import 'report/export_button.dart';
+import 'report/footing_pdf.dart';
 import 'footing_engine.dart';
 
 // ---- footings -------------------------------------------------------------
@@ -54,6 +58,29 @@ class _FootingScreenState extends State<FootingScreen> {
       tabs: const ['FOOTINGS', 'DETAIL'],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
+      actions: [
+        ExportPdfButton(
+          member: 'Footings',
+          project: AppState.instance.projectName,
+          build: (name, isDemo) => FootingPdfReport(
+            projectName: name,
+            revision: 'A',
+            date: DateTime.now(),
+            design: design,
+            his: hisFootings(),
+            isDemo: isDemo,
+            hisSummary: const {
+              'area': 79.56,
+              'rc': 56.806,
+              'plain': 9.228,
+              'steel': 1.749,
+              'exc': 180.9,
+              'back': 112.873,
+              'form': 87.394,
+            },
+          ).build(),
+        ),
+      ],
       children: _tab == 0 ? _list() : _detail(),
     );
   }
@@ -72,8 +99,16 @@ class _FootingScreenState extends State<FootingScreen> {
       ),
       for (var i = 0; i < rows.length; i++) _footingRow(i, rows[i]),
       const SizedBox(height: 14),
-      Text('The list opens on the footing with the highest utilisation of its bearing pressure against the allowable.',
-          style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9.5, height: 1.4, color: Sheet.p.muted)),
+      Text(
+        'The list opens on the footing with the highest utilisation of its bearing pressure against the allowable.',
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: ['NotoSansArabic'],
+          fontSize: 9.5,
+          height: 1.4,
+          color: Sheet.p.muted,
+        ),
+      ),
     ];
   }
 
@@ -98,30 +133,66 @@ class _FootingScreenState extends State<FootingScreen> {
           borderRadius: BorderRadius.circular(12),
           color: Sheet.p.fill.withValues(alpha: selected ? 0.07 : 0.03),
           border: Border.all(
-              color: selected ? MColors.blue500.withValues(alpha: 0.55) : Sheet.p.fill.withValues(alpha: 0.08)),
+            color: selected
+                ? MColors.blue500.withValues(alpha: 0.55)
+                : Sheet.p.fill.withValues(alpha: 0.08),
+          ),
         ),
-        child: Row(children: [
-          SizedBox(
-            width: 54,
-            child: Text(f.code,
+        child: Row(
+          children: [
+            SizedBox(
+              width: 54,
+              child: Text(
+                f.code,
                 maxLines: 1,
                 style: TextStyle(
-                    fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, fontWeight: FontWeight.w700, color: Sheet.p.ink)),
-          ),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('${sizePair(f.sizeBM.toStringAsFixed(2), f.sizeLM.toStringAsFixed(2))} m   ·   t ${f.thicknessMm.toStringAsFixed(0)} mm',
-                  style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 10.5, color: Sheet.p.inkSoft)),
-              const SizedBox(height: 2),
-              Text('Pu ${f.puKN.toStringAsFixed(0)} kN   ·   q ${f.maxPressure.toStringAsFixed(0)} / ${f.netAllowable.toStringAsFixed(0)} kPa',
-                  style: TextStyle(
-                      fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 8.5, letterSpacing: 0.5, color: Sheet.p.mutedDeep)),
-            ]),
-          ),
-          Text(f.utilisation.toStringAsFixed(3),
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: Sheet.p.ink,
+                ),
+              ),
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${sizePair(f.sizeBM.toStringAsFixed(2), f.sizeLM.toStringAsFixed(2))} m   ·   t ${f.thicknessMm.toStringAsFixed(0)} mm',
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: ['NotoSansArabic'],
+                      fontSize: 10.5,
+                      color: Sheet.p.inkSoft,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Pu ${f.puKN.toStringAsFixed(0)} kN   ·   q ${f.maxPressure.toStringAsFixed(0)} / ${f.netAllowable.toStringAsFixed(0)} kPa',
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: ['NotoSansArabic'],
+                      fontSize: 8.5,
+                      letterSpacing: 0.5,
+                      color: Sheet.p.mutedDeep,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Text(
+              f.utilisation.toStringAsFixed(3),
               style: TextStyle(
-                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 13, fontWeight: FontWeight.w700, color: tone)),
-        ]),
+                fontFamily: 'Manrope',
+                fontFamilyFallback: ['NotoSansArabic'],
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: tone,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -155,14 +226,45 @@ class _FootingScreenState extends State<FootingScreen> {
       const SizedBox(height: 18),
       const SectionLabel('BEARING', trailing: 'OWN ENGINE'),
       const SizedBox(height: 6),
-      SheetValue(label: 'Axial  Pu', value: f.puKN.toStringAsFixed(1), unit: 'kN'),
-      SheetValue(label: 'Service load', value: f.serviceKN.toStringAsFixed(1), unit: 'kN'),
-      SheetValue(label: 'Size  B × L', value: sizePair(f.sizeBM.toStringAsFixed(2), f.sizeLM.toStringAsFixed(2)), unit: 'm'),
-      SheetValue(label: 'Max gross pressure, service', value: f.maxGrossPressure.toStringAsFixed(1), unit: 'kPa'),
-      SheetValue(label: 'Min gross pressure, service', value: f.minGrossPressure.toStringAsFixed(1), unit: 'kPa'),
-      SheetValue(label: 'Allowable gross', value: design.config.qAllow.toStringAsFixed(1), unit: 'kPa'),
-      SheetValue(label: 'Net allowable', value: f.netAllowable.toStringAsFixed(1), unit: 'kPa',
-          note: 'after soil and concrete overburden'),
+      SheetValue(
+        label: 'Axial  Pu',
+        value: f.puKN.toStringAsFixed(1),
+        unit: 'kN',
+      ),
+      SheetValue(
+        label: 'Service load',
+        value: f.serviceKN.toStringAsFixed(1),
+        unit: 'kN',
+      ),
+      SheetValue(
+        label: 'Size  B × L',
+        value: sizePair(
+          f.sizeBM.toStringAsFixed(2),
+          f.sizeLM.toStringAsFixed(2),
+        ),
+        unit: 'm',
+      ),
+      SheetValue(
+        label: 'Max gross pressure, service',
+        value: f.maxGrossPressure.toStringAsFixed(1),
+        unit: 'kPa',
+      ),
+      SheetValue(
+        label: 'Min gross pressure, service',
+        value: f.minGrossPressure.toStringAsFixed(1),
+        unit: 'kPa',
+      ),
+      SheetValue(
+        label: 'Allowable gross',
+        value: design.config.qAllow.toStringAsFixed(1),
+        unit: 'kPa',
+      ),
+      SheetValue(
+        label: 'Net allowable',
+        value: f.netAllowable.toStringAsFixed(1),
+        unit: 'kPa',
+        note: 'after soil and concrete overburden',
+      ),
       SheetValue(
         label: 'Utilisation',
         value: f.utilisation.toStringAsFixed(3),
@@ -173,32 +275,96 @@ class _FootingScreenState extends State<FootingScreen> {
       const SizedBox(height: 16),
       const SectionLabel('THICKNESS AND STEEL', trailing: 'OWN ENGINE'),
       const SizedBox(height: 6),
-      SheetValue(label: 'Design pressure, factored', value: f.maxPressure.toStringAsFixed(1), unit: 'kPa',
-          note: 'the pressure the thickness and steel are computed from'),
-      SheetValue(label: 'Thickness', value: f.thicknessMm.toStringAsFixed(0), unit: 'mm'),
-      SheetValue(label: 'Effective depth  d', value: f.dActualMm.toStringAsFixed(0), unit: 'mm'),
-      SheetValue(label: 'd required', value: f.dRequired.toStringAsFixed(0), unit: 'mm'),
-      SheetValue(label: 'Steel  As,B', value: f.asB.toStringAsFixed(0), unit: 'mm²'),
-      SheetValue(label: 'Steel  As,L', value: f.asL.toStringAsFixed(0), unit: 'mm²'),
+      SheetValue(
+        label: 'Design pressure, factored',
+        value: f.maxPressure.toStringAsFixed(1),
+        unit: 'kPa',
+        note: 'the pressure the thickness and steel are computed from',
+      ),
+      SheetValue(
+        label: 'Thickness',
+        value: f.thicknessMm.toStringAsFixed(0),
+        unit: 'mm',
+      ),
+      SheetValue(
+        label: 'Effective depth  d',
+        value: f.dActualMm.toStringAsFixed(0),
+        unit: 'mm',
+      ),
+      SheetValue(
+        label: 'd required',
+        value: f.dRequired.toStringAsFixed(0),
+        unit: 'mm',
+      ),
+      SheetValue(
+        label: 'Steel  As,B',
+        value: f.asB.toStringAsFixed(0),
+        unit: 'mm²',
+      ),
+      SheetValue(
+        label: 'Steel  As,L',
+        value: f.asL.toStringAsFixed(0),
+        unit: 'mm²',
+      ),
       SheetValue(label: 'Bars  B direction', value: '${f.barsB}'),
       SheetValue(label: 'Bars  L direction', value: '${f.barsL}'),
-      SheetValue(label: 'Spacing  B', value: f.spacingB.toStringAsFixed(0), unit: 'mm'),
-      SheetValue(label: 'Spacing  L', value: f.spacingL.toStringAsFixed(0), unit: 'mm'),
+      SheetValue(
+        label: 'Spacing  B',
+        value: f.spacingB.toStringAsFixed(0),
+        unit: 'mm',
+      ),
+      SheetValue(
+        label: 'Spacing  L',
+        value: f.spacingL.toStringAsFixed(0),
+        unit: 'mm',
+      ),
       const SizedBox(height: 16),
       const SectionLabel('DOWELS', trailing: 'OWN ENGINE'),
       const SizedBox(height: 6),
       SheetValue(label: 'Dowel bars', value: '${f.dowelCount}'),
-      SheetValue(label: 'Compression lap', value: f.dowelCompressionMm.toStringAsFixed(0), unit: 'mm'),
-      SheetValue(label: 'Tension lap', value: f.dowelTensionMm.toStringAsFixed(0), unit: 'mm'),
+      SheetValue(
+        label: 'Compression lap',
+        value: f.dowelCompressionMm.toStringAsFixed(0),
+        unit: 'mm',
+      ),
+      SheetValue(
+        label: 'Tension lap',
+        value: f.dowelTensionMm.toStringAsFixed(0),
+        unit: 'mm',
+      ),
       const SizedBox(height: 16),
       const SectionLabel('QUANTITIES', trailing: 'per footing'),
       const SizedBox(height: 6),
-      SheetValue(label: 'Mesh steel', value: f.kgMesh.toStringAsFixed(1), unit: 'kg'),
-      SheetValue(label: 'Dowel steel', value: f.kgDowels.toStringAsFixed(1), unit: 'kg'),
-      SheetValue(label: 'Concrete', value: f.concreteM3.toStringAsFixed(2), unit: 'm³'),
-      SheetValue(label: 'Lean concrete', value: f.leanM3.toStringAsFixed(2), unit: 'm³'),
-      SheetValue(label: 'Formwork', value: f.formworkM2.toStringAsFixed(2), unit: 'm²'),
-      SheetValue(label: 'Excavation', value: f.excavationM3.toStringAsFixed(2), unit: 'm³'),
+      SheetValue(
+        label: 'Mesh steel',
+        value: f.kgMesh.toStringAsFixed(1),
+        unit: 'kg',
+      ),
+      SheetValue(
+        label: 'Dowel steel',
+        value: f.kgDowels.toStringAsFixed(1),
+        unit: 'kg',
+      ),
+      SheetValue(
+        label: 'Concrete',
+        value: f.concreteM3.toStringAsFixed(2),
+        unit: 'm³',
+      ),
+      SheetValue(
+        label: 'Lean concrete',
+        value: f.leanM3.toStringAsFixed(2),
+        unit: 'm³',
+      ),
+      SheetValue(
+        label: 'Formwork',
+        value: f.formworkM2.toStringAsFixed(2),
+        unit: 'm²',
+      ),
+      SheetValue(
+        label: 'Excavation',
+        value: f.excavationM3.toStringAsFixed(2),
+        unit: 'm³',
+      ),
     ];
   }
 }

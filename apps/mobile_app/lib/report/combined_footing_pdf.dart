@@ -12,6 +12,7 @@ import 'package:pdf/widgets.dart' as pw;
 import '../combined_footing_engine.dart';
 import 'report_fonts.dart';
 import 'report_shell.dart';
+import 'set_pdf.dart';
 
 class CombinedFootingPdfReport {
   const CombinedFootingPdfReport({
@@ -34,6 +35,21 @@ class CombinedFootingPdfReport {
   double _barArea(double diaMm) => 3.14159265358979 * diaMm * diaMm / 4;
 
   String _f(double v, int places) => v.toStringAsFixed(places);
+
+  /// The two pages as one file, which is what the screen's export button sends
+  /// and what the set carries: the same builder, so the file cannot drift.
+  Future<List<int>> build() async {
+    final f = await ReportFonts.load();
+    final doc = pw.Document(
+      title: 'Combined footing — $projectName',
+      author: SetPdfReport.author,
+      subject: 'ASTRUCT design report',
+      creator: SetPdfReport.creator,
+    );
+    doc.addPage(page(f, doc, sheetNumber: 1, sheetCount: 2));
+    doc.addPage(flexurePage(f, doc, sheetNumber: 2, sheetCount: 2));
+    return doc.save();
+  }
 
   pw.Page page(
     ReportFonts f,

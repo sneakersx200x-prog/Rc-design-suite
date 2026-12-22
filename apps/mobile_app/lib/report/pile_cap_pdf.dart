@@ -14,6 +14,7 @@ import 'package:pdf/widgets.dart' as pw;
 import '../pile_cap_engine.dart';
 import 'report_fonts.dart';
 import 'report_shell.dart';
+import 'set_pdf.dart';
 
 class PileCapPdfReport {
   const PileCapPdfReport({
@@ -39,6 +40,22 @@ class PileCapPdfReport {
   static const String geoNote =
       'The soil pressure, the elastic modulus and the subgrade modulus are inputs from the geotechnical '
       'report; nothing here derives them.';
+
+  /// The three pages as one file, which is what the screen's export button
+  /// sends and what the set carries.
+  Future<List<int>> build() async {
+    final f = await ReportFonts.load();
+    final doc = pw.Document(
+      title: 'Pile cap — $projectName',
+      author: SetPdfReport.author,
+      subject: 'ASTRUCT design report',
+      creator: SetPdfReport.creator,
+    );
+    doc.addPage(page(f, doc, sheetNumber: 1, sheetCount: 3));
+    doc.addPage(steelPage(f, doc, sheetNumber: 2, sheetCount: 3));
+    doc.addPage(statusPage(f, doc, sheetNumber: 3, sheetCount: 3));
+    return doc.save();
+  }
 
   pw.Page page(
     ReportFonts f,

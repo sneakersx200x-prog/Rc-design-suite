@@ -15,6 +15,7 @@ import 'package:pdf/widgets.dart' as pw;
 import '../footing_engine.dart';
 import 'report_fonts.dart';
 import 'report_shell.dart';
+import 'set_pdf.dart';
 
 class FootingPdfReport {
   const FootingPdfReport({
@@ -116,6 +117,21 @@ class FootingPdfReport {
   }
 
   /// Page one: the model's footings.
+  /// The two pages as one file: the model's footings, then his twelve as the
+  /// parity case. The screen's export button sends exactly this.
+  Future<List<int>> build() async {
+    final f = await ReportFonts.load();
+    final doc = pw.Document(
+      title: 'Footings — $projectName',
+      author: SetPdfReport.author,
+      subject: 'ASTRUCT design report',
+      creator: SetPdfReport.creator,
+    );
+    doc.addPage(page(f, doc, sheetNumber: 1, sheetCount: 2));
+    doc.addPage(hisPage(f, doc, sheetNumber: 2, sheetCount: 2));
+    return doc.save();
+  }
+
   pw.Page page(
     ReportFonts f,
     pw.Document doc, {

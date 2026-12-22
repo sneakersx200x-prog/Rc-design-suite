@@ -1,6 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'app_state.dart';
+import 'combined_footing_engine.dart';
 import 'design/sheet_scaffold.dart';
+import 'report/combined_footing_pdf.dart';
+import 'report/export_button.dart';
 import 'design/sheet_stored_values.dart';
 import 'design/tokens.dart';
 import 'eval/value.dart';
@@ -70,33 +74,86 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
       tabs: const ['DESIGN'],
       tabIndex: 0,
       onTab: (_) {},
+      actions: [
+        ExportPdfButton(
+          member: 'Combined footing',
+          project: AppState.instance.projectName,
+          build: (name, isDemo) => CombinedFootingPdfReport(
+            projectName: name,
+            revision: 'A',
+            date: DateTime.now(),
+            design: CombinedFootingDesign(const CombinedFootingInput()),
+            isDemo: isDemo,
+          ).build(),
+        ),
+      ],
       children: [
         SectionLabel('VERDICT', trailing: 'cell C4, as the sheet writes it'),
         const SizedBox(height: 10),
         _VerdictCard(
-          text: _verdict.isEmpty ? 'The sheet returned no verdict for this design.' : _verdict,
+          text: _verdict.isEmpty
+              ? 'The sheet returned no verdict for this design.'
+              : _verdict,
           label: _verdictLabel,
           tone: _tone,
           loaded: _loaded,
         ),
         const SizedBox(height: 18),
         _block('COLUMNS AND LOAD', const [
-          'C7', 'C8', 'C9', 'C10', 'C11', 'C12', 'C13', 'C14',
+          'C7',
+          'C8',
+          'C9',
+          'C10',
+          'C11',
+          'C12',
+          'C13',
+          'C14',
         ]),
         _block('SOIL AND MATERIALS', const [
-          'C16', 'C17', 'C18', 'C19', 'C20', 'C21', 'C22', 'C23', 'C24',
+          'C16',
+          'C17',
+          'C18',
+          'C19',
+          'C20',
+          'C21',
+          'C22',
+          'C23',
+          'C24',
         ]),
         _block('FOOTING AND DETAILS', const [
-          'C26', 'C27', 'C28', 'C29', 'C30', 'C31', 'C32', 'C33', 'C34', 'C35',
+          'C26',
+          'C27',
+          'C28',
+          'C29',
+          'C30',
+          'C31',
+          'C32',
+          'C33',
+          'C34',
+          'C35',
         ]),
         _block('VALIDATION', const [
-          'C37', 'C38', 'C39', 'C40', 'C41', 'C42', 'C43', 'C44', 'C45',
+          'C37',
+          'C38',
+          'C39',
+          'C40',
+          'C41',
+          'C42',
+          'C43',
+          'C44',
+          'C45',
         ]),
         const SizedBox(height: 4),
         Text(
           'The app has no combined-footing calculation of its own. Every number on this screen is a value his file stored, '
           'shown with the cell it came from, and nothing here was worked out by the app.',
-          style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 10, height: 1.45, color: Sheet.p.muted),
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: ['NotoSansArabic'],
+            fontSize: 10,
+            height: 1.45,
+            color: Sheet.p.muted,
+          ),
         ),
       ],
     );
@@ -125,7 +182,8 @@ List<String> verdictLines(String text) {
   final parts = text.split(' | ');
   final lines = <String>[];
   var rest = parts;
-  if (parts.length > 1 && parts[1].trimLeft().toUpperCase().startsWith('VERDICT')) {
+  if (parts.length > 1 &&
+      parts[1].trimLeft().toUpperCase().startsWith('VERDICT')) {
     lines.add('${parts[0]} | ${parts[1]}');
     rest = parts.sublist(2);
   }
@@ -151,21 +209,26 @@ class _Clause extends StatelessWidget {
     // Inside an Arabic clause, a number or a Latin word is isolated so it keeps
     // its own direction. Without this, "(6-7-3-2)" comes out "(2-3-7-6)".
     final shown = rtl
-        ? text.replaceAllMapped(RegExp(r'[!-~]+'),
-            (m) => '\u2068${m.group(0)!}\u2069')
+        ? text.replaceAllMapped(
+            RegExp(r'[!-~]+'),
+            (m) => '\u2068${m.group(0)!}\u2069',
+          )
         : text;
     return Padding(
       padding: const EdgeInsets.only(bottom: 3),
       child: Directionality(
         textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
-        child: Text(shown,
-            textAlign: rtl ? TextAlign.right : TextAlign.left,
-            style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: ['Roboto', 'Noto Sans'],
-                fontSize: 11,
-                height: 1.5,
-                color: Sheet.p.inkSoft)),
+        child: Text(
+          shown,
+          textAlign: rtl ? TextAlign.right : TextAlign.left,
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: ['Roboto', 'Noto Sans'],
+            fontSize: 11,
+            height: 1.5,
+            color: Sheet.p.inkSoft,
+          ),
+        ),
       ),
     );
   }
@@ -194,30 +257,40 @@ class _VerdictCard extends StatelessWidget {
         color: tone.withValues(alpha: 0.10),
         border: Border.all(color: tone.withValues(alpha: 0.42)),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(
-          loaded ? text : 'Reading your file...',
-          style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['Roboto', 'Noto Sans'],
-            fontSize: 14,
-            height: 1.5,
-            fontWeight: FontWeight.w700,
-            color: tone,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            loaded ? text : 'Reading your file...',
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['Roboto', 'Noto Sans'],
+              fontSize: 14,
+              height: 1.5,
+              fontWeight: FontWeight.w700,
+              color: tone,
+            ),
           ),
-        ),
-        if (label.isNotEmpty) ...[
-          const SizedBox(height: 10),
-          // His verdict line is several clauses with Arabic, English and
-          // numbers in it. Each clause keeps its own line and its own
-          // direction, so a reader can run down it and stop at the one that
-          // governs. Nothing is reworded, reordered or removed.
-          for (final line in verdictLines(label)) _Clause(line),
+          if (label.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            // His verdict line is several clauses with Arabic, English and
+            // numbers in it. Each clause keeps its own line and its own
+            // direction, so a reader can run down it and stop at the one that
+            // governs. Nothing is reworded, reordered or removed.
+            for (final line in verdictLines(label)) _Clause(line),
+          ],
+          const SizedBox(height: 6),
+          Text(
+            'C4 his status, B5 his verdict line, exactly as his sheet writes them',
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: ['NotoSansArabic'],
+              fontSize: 9,
+              color: Sheet.p.mutedDeep,
+            ),
+          ),
         ],
-        const SizedBox(height: 6),
-        Text('C4 his status, B5 his verdict line, exactly as his sheet writes them',
-            style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9, color: Sheet.p.mutedDeep)),
-      ]),
+      ),
     );
   }
 }
