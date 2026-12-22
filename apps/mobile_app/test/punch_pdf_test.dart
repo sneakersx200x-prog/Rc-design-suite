@@ -1,0 +1,81 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/punching_engine.dart';
+import 'package:astruct/report/set_from_model.dart';
+
+// The punching sheet in the set. The page is written to a file a person can
+// open, because a page that compiles and does not print is the failure this
+// test exists to catch.
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('the set carries the punching page when the project holds a case', () async {
+    final model = BuildingModel();
+    const edge = PunchInput(
+      columnType: 2,
+      aMm: 300,
+      bMm: 500,
+      dMm: 200,
+      qupKn: 400,
+      qKn: 300,
+    );
+    const interior = PunchInput(
+      columnType: 1,
+      aMm: 300,
+      bMm: 500,
+      dMm: 200,
+      qupKn: 400,
+      qKn: 300,
+      momentKnm: 50,
+    );
+
+    final without = setForModel(
+      model,
+      projectName: 'Test project',
+      revision: 'A',
+      date: DateTime(2026, 12, 22),
+      isDemo: true,
+    );
+    final withEdge = setForModel(
+      model,
+      projectName: 'Test project',
+      revision: 'A',
+      date: DateTime(2026, 12, 22),
+      isDemo: true,
+      punching: edge.design(),
+    );
+    final withInterior = setForModel(
+      model,
+      projectName: 'Test project',
+      revision: 'A',
+      date: DateTime(2026, 12, 22),
+      isDemo: true,
+      punching: interior.design(),
+    );
+
+    expect(withEdge.members.length, without.members.length + 1);
+    final member = withEdge.members.firstWhere(
+      (m) => m.title == 'Punching check',
+    );
+    expect(member.count, 1);
+    // The family word on the page is the sheet's own sentence, not a clean one.
+    expect(member.verdicts.single, punchInteriorOnly);
+
+    final bytes = await withEdge.build();
+    expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+    expect(bytes.length, greaterThan(20000));
+
+    // The interior case carries the exact block, so the page has more to print.
+    final interiorBytes = await withInterior.build();
+    expect(interiorBytes.length, greaterThan(20000));
+
+    final downloads = Directory('/downloads');
+    if (downloads.existsSync()) {
+      File('${downloads.path}/astruct-set-with-punch.pdf')
+          .writeAsBytesSync(interiorBytes);
+    }
+  });
+}

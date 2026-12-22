@@ -10,7 +10,9 @@ import 'set_pdf.dart';
 import 'slab_pdf.dart';
 import 'wall_pdf.dart';
 import 'schedule_pdf.dart';
+import 'punch_pdf.dart';
 import '../schedule_engine.dart';
+import '../punching_engine.dart';
 import '../wall_engine.dart';
 
 /// The floor set for the project in the app: one document carrying a sheet for
@@ -26,6 +28,7 @@ SetPdfReport setForModel(
   required bool isDemo,
   List<WallDesign> walls = const [],
   BarSchedule? schedule,
+  PunchDesign? punching,
 }) {
   final panels = <({String id, TwoWayDesign design})>[];
   for (final p in model.panels) {
@@ -102,6 +105,21 @@ SetPdfReport setForModel(
                 wall: walls[i],
                 isDemo: isDemo,
               ).page(f, doc, sheetNumber: first + i, sheetCount: total),
+          ],
+        ),
+      if (punching != null)
+        ReportMember(
+          title: 'Punching check',
+          count: 1,
+          verdicts: [punching.verdict],
+          page: (f, doc, first, total) => [
+            PunchPdfReport(
+              projectName: projectName,
+              revision: revision,
+              date: date,
+              design: punching,
+              isDemo: isDemo,
+            ).page(f, doc, sheetNumber: first, sheetCount: total),
           ],
         ),
       if (schedule != null && schedule.rows.isNotEmpty)

@@ -14,6 +14,7 @@ import 'report/set_from_model.dart';
 import 'schedule_engine.dart';
 import 'wall_engine.dart';
 import 'walls_screen.dart';
+import 'punching_screen.dart';
 
 /// The building, in the app, in his hands.
 ///
@@ -76,6 +77,7 @@ class _SetReportButtonState extends State<_SetReportButton> {
           // screen uses, so the sheet in the set prints what the screen shows.
           walls: designWalls(projectWalls() ?? const [], demoWallConfig),
           schedule: scheduleForModel(model),
+          punching: projectPunching(),
         ).build(),
       );
       messenger?.showSnackBar(SnackBar(content: Text(trf('Saved: {0}', [path]))));

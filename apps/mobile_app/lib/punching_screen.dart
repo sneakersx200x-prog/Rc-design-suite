@@ -7,13 +7,44 @@
 // quirk it describes (term 1 built as printed) is in the numbers, not in a
 // comment somewhere else.
 
+import 'dart:convert';
+
 import 'package:material_ui/material_ui.dart';
 
+import 'app_state.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'family_verdict.dart';
 import 'l10n.dart';
 import 'punching_engine.dart';
+
+/// The project's punching case, read from its own store: punching/case, one
+/// object with the sheet's own keys. Null when the project holds no case, so a
+/// page is printed only when there is a case to print.
+PunchDesign? projectPunching() {
+  final raw = AppState.instance.text('punching', 'case', '');
+  if (raw.trim().isEmpty) return null;
+  try {
+    final m = jsonDecode(raw);
+    if (m is! Map) return null;
+    final a = (m['a'] as num?)?.toDouble();
+    final b = (m['b'] as num?)?.toDouble();
+    final d = (m['d'] as num?)?.toDouble();
+    final qup = (m['Qup'] as num?)?.toDouble();
+    if (a == null || b == null || d == null || qup == null) return null;
+    return PunchInput(
+      columnType: (m['type'] as num?)?.toInt() ?? 1,
+      aMm: a,
+      bMm: b,
+      dMm: d,
+      qupKn: qup,
+      qKn: (m['Q'] as num?)?.toDouble(),
+      momentKnm: (m['M'] as num?)?.toDouble(),
+    ).design();
+  } catch (_) {
+    return null;
+  }
+}
 
 class PunchingScreen extends StatefulWidget {
   const PunchingScreen({super.key});
@@ -33,6 +64,46 @@ class _PunchingScreenState extends State<PunchingScreen> {
   final _q = TextEditingController(text: '300');
   final _m = TextEditingController(text: '');
   int _tab = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    // A project that already holds a case opens on it, not on the demo one.
+    final held = projectPunching();
+    if (held != null) {
+      _type = held.input.columnType;
+      _a.text = _txt(held.input.aMm);
+      _b.text = _txt(held.input.bMm);
+      _d.text = _txt(held.input.dMm);
+      _qup.text = _txt(held.input.qupKn);
+      _q.text = held.input.qKn == null ? '' : _txt(held.input.qKn!);
+      _m.text = held.input.momentKnm == null ? '' : _txt(held.input.momentKnm!);
+    }
+  }
+
+  static String _txt(double v) =>
+      v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toString();
+
+  /// The case the screen is showing, written back to the project so the sheet
+  /// in the set prints what the screen shows and not a second case.
+  void _persist() {
+    final d = _design;
+    if (d == null) return;
+    final i = d.input;
+    AppState.instance.touch(
+      'punching',
+      'case',
+      jsonEncode({
+        'type': i.columnType,
+        'a': i.aMm,
+        'b': i.bMm,
+        'd': i.dMm,
+        'Qup': i.qupKn,
+        'Q': i.qKn,
+        'M': i.momentKnm,
+      }),
+    );
+  }
 
   @override
   void dispose() {
@@ -80,8 +151,20 @@ class _PunchingScreenState extends State<PunchingScreen> {
     final family = verdict.startsWith('⚠')
         ? const FamilyVerdict(fail: 1, review: 0, open: 0, clean: 0, empty: 0)
         : (verdict.startsWith('✓')
-            ? const FamilyVerdict(fail: 0, review: 0, open: 1, clean: 0, empty: 0)
-            : const FamilyVerdict(fail: 0, review: 1, open: 0, clean: 0, empty: 0));
+              ? const FamilyVerdict(
+                  fail: 0,
+                  review: 0,
+                  open: 1,
+                  clean: 0,
+                  empty: 0,
+                )
+              : const FamilyVerdict(
+                  fail: 0,
+                  review: 1,
+                  open: 0,
+                  clean: 0,
+                  empty: 0,
+                ));
     return SheetScaffold(
       title: tr('Punching'),
       subtitle: 'PUNCHING / ECP 203-2025',
@@ -104,27 +187,36 @@ class _PunchingScreenState extends State<PunchingScreen> {
         color: tone.withValues(alpha: 0.10),
         border: Border.all(color: tone.withValues(alpha: 0.38)),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(verdict,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            verdict,
             style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
-                fontSize: 10.5,
-                height: 1.35,
-                fontWeight: FontWeight.w700,
-                color: tone)),
-        if (sub != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 3),
-            child: Text(sub,
-                style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
-                    fontSize: 9,
-                    height: 1.35,
-                    color: Sheet.p.muted)),
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 10.5,
+              height: 1.35,
+              fontWeight: FontWeight.w700,
+              color: tone,
+            ),
           ),
-      ]),
+          if (sub != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 3),
+              child: Text(
+                sub,
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 9,
+                  height: 1.35,
+                  color: Sheet.p.muted,
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 
@@ -132,37 +224,47 @@ class _PunchingScreenState extends State<PunchingScreen> {
     return [
       SectionLabel(tr('INPUTS'), trailing: tr('his sheet, C270 to C274')),
       const SizedBox(height: 8),
-      Row(children: [
-        for (final t in [1, 2, 3])
-          Padding(
-            padding: const EdgeInsets.only(right: 6),
-            child: GestureDetector(
-              onTap: () => setState(() => _type = t),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  color: _type == t
-                      ? MColors.blue500.withValues(alpha: 0.16)
-                      : Sheet.p.fill.withValues(alpha: 0.04),
-                  border: Border.all(
+      Row(
+        children: [
+          for (final t in [1, 2, 3])
+            Padding(
+              padding: const EdgeInsets.only(right: 6),
+              child: GestureDetector(
+                onTap: () => setState(() {
+                  _type = t;
+                  _persist();
+                }),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8),
+                    color: _type == t
+                        ? MColors.blue500.withValues(alpha: 0.16)
+                        : Sheet.p.fill.withValues(alpha: 0.04),
+                    border: Border.all(
                       color: _type == t
                           ? MColors.blue500.withValues(alpha: 0.6)
-                          : Sheet.p.fill.withValues(alpha: 0.12)),
-                ),
-                child: Text(
-                  tr(t == 1 ? 'interior' : (t == 2 ? 'edge' : 'corner')),
-                  style: TextStyle(
+                          : Sheet.p.fill.withValues(alpha: 0.12),
+                    ),
+                  ),
+                  child: Text(
+                    tr(t == 1 ? 'interior' : (t == 2 ? 'edge' : 'corner')),
+                    style: TextStyle(
                       fontFamily: 'Manrope',
                       fontFamilyFallback: const ['NotoSansArabic'],
                       fontSize: 9.5,
                       fontWeight: FontWeight.w600,
-                      color: _type == t ? MColors.blue500 : Sheet.p.ink),
+                      color: _type == t ? MColors.blue500 : Sheet.p.ink,
+                    ),
+                  ),
                 ),
               ),
             ),
-          ),
-      ]),
+        ],
+      ),
       const SizedBox(height: 8),
       _field('a', _a, 'mm', 'C271'),
       _field('b', _b, 'mm', 'C272'),
@@ -196,29 +298,39 @@ class _PunchingScreenState extends State<PunchingScreen> {
       ],
       _verdictBox(
         _design?.verdict ?? punchMNotHeld,
-        sub: tr('The exact method of 6-2-5-6 has its own tab, and it is the one that decides on an interior column.'),
+        sub: tr(
+          'The exact method of 6-2-5-6 has its own tab, and it is the one that decides on an interior column.',
+        ),
       ),
       const SizedBox(height: 6),
       Text(
-        tr('The pairing of Eq 6-25 with the Eq 4-46 capacity is a REVIEW on his own page, not a pass here. Nothing on this screen transfers a moment for an edge or corner column.'),
+        tr(
+          'The pairing of Eq 6-25 with the Eq 4-46 capacity is a REVIEW on his own page, not a pass here. Nothing on this screen transfers a moment for an edge or corner column.',
+        ),
         style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
-            fontSize: 9.5,
-            height: 1.4,
-            color: Sheet.p.muted),
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+          fontSize: 9.5,
+          height: 1.4,
+          color: Sheet.p.muted,
+        ),
       ),
     ];
   }
 
   List<Widget> _exact(PunchDesign? d) {
     return [
-      SectionLabel(tr('EXACT METHOD, EQS 6-20 TO 6-23'), trailing: tr('interior only')),
+      SectionLabel(
+        tr('EXACT METHOD, EQS 6-20 TO 6-23'),
+        trailing: tr('interior only'),
+      ),
       const SizedBox(height: 8),
       if (d == null || !d.exactActive) ...[
         _verdictBox(
           punchInteriorOnly,
-          sub: tr('The block stays blank on an edge or corner column, which is where his sheet leaves it.'),
+          sub: tr(
+            'The block stays blank on an edge or corner column, which is where his sheet leaves it.',
+          ),
         ),
       ] else ...[
         _kv('b1 = c1 + d', _f(d.b1Mm, 0), 'mm', 'M288'),
@@ -233,7 +345,9 @@ class _PunchingScreenState extends State<PunchingScreen> {
         _verdictBox(
           d.verdict,
           sub: d.input.momentKnm == null
-              ? tr('M is blank, so there is nothing to compare: the sheet refuses to pass this row.')
+              ? tr(
+                  'M is blank, so there is nothing to compare: the sheet refuses to pass this row.',
+                )
               : null,
         ),
       ],
@@ -248,128 +362,167 @@ class _PunchingScreenState extends State<PunchingScreen> {
         child: Text(
           punchExactNote,
           style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
-              fontSize: 9,
-              height: 1.45,
-              color: Sheet.p.review),
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 9,
+            height: 1.45,
+            color: Sheet.p.review,
+          ),
         ),
       ),
     ];
   }
 
-  Widget _field(String label, TextEditingController c, String unit, String cell) => Padding(
-        padding: const EdgeInsets.only(bottom: 5),
-        child: Row(children: [
-          SizedBox(
-            width: 34,
-            child: Text(label,
-                style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
-                    fontSize: 10,
-                    color: Sheet.p.muted)),
+  Widget _field(
+    String label,
+    TextEditingController c,
+    String unit,
+    String cell,
+  ) => Padding(
+    padding: const EdgeInsets.only(bottom: 5),
+    child: Row(
+      children: [
+        SizedBox(
+          width: 34,
+          child: Text(
+            label,
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 10,
+              color: Sheet.p.muted,
+            ),
           ),
-          Expanded(
-            child: Container(
-              height: 30,
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(7),
-                color: Sheet.p.fill.withValues(alpha: 0.05),
-                border: Border.all(color: Sheet.p.fill.withValues(alpha: 0.14)),
+        ),
+        Expanded(
+          child: Container(
+            height: 30,
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(7),
+              color: Sheet.p.fill.withValues(alpha: 0.05),
+              border: Border.all(color: Sheet.p.fill.withValues(alpha: 0.14)),
+            ),
+            child: TextField(
+              controller: c,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
               ),
-              child: TextField(
-                controller: c,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                cursorColor: Sheet.p.ink,
-                style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
-                    fontSize: 11,
-                    color: Sheet.p.ink),
-                // The field paints on the sheet's own ground, not on a white
-                // Material surface: a white box on the navy sheet, with white
-                // ink in it, is an input nobody can read.
-                decoration: const InputDecoration(
-                    isDense: true,
-                    filled: false,
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    contentPadding: EdgeInsets.zero),
-                onChanged: (_) => setState(() {}),
+              cursorColor: Sheet.p.ink,
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 11,
+                color: Sheet.p.ink,
+              ),
+              // The field paints on the sheet's own ground, not on a white
+              // Material surface: a white box on the navy sheet, with white
+              // ink in it, is an input nobody can read.
+              decoration: const InputDecoration(
+                isDense: true,
+                filled: false,
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                contentPadding: EdgeInsets.zero,
+              ),
+              onChanged: (_) {
+                setState(() {});
+                _persist();
+              },
+            ),
+          ),
+        ),
+        SizedBox(
+          width: 40,
+          child: Padding(
+            padding: const EdgeInsets.only(left: 6),
+            child: Text(
+              unit,
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 8.5,
+                color: Sheet.p.muted,
               ),
             ),
           ),
-          SizedBox(
-            width: 40,
-            child: Padding(
-              padding: const EdgeInsets.only(left: 6),
-              child: Text(unit,
-                  style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['NotoSansArabic'],
-                      fontSize: 8.5,
-                      color: Sheet.p.muted)),
+        ),
+        SizedBox(
+          width: 34,
+          child: Text(
+            cell,
+            textAlign: TextAlign.right,
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 8,
+              color: Sheet.p.muted.withValues(alpha: 0.8),
             ),
           ),
-          SizedBox(
-            width: 34,
-            child: Text(cell,
-                textAlign: TextAlign.right,
-                style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
-                    fontSize: 8,
-                    color: Sheet.p.muted.withValues(alpha: 0.8))),
-          ),
-        ]),
-      );
+        ),
+      ],
+    ),
+  );
 
   Widget _kv(String label, String value, String unit, String cell) => Padding(
-        padding: const EdgeInsets.only(bottom: 4),
-        child: Row(children: [
-          Expanded(
-            flex: 4,
-            child: Text(label,
-                style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
-                    fontSize: 9.5,
-                    color: Sheet.p.muted)),
+    padding: const EdgeInsets.only(bottom: 4),
+    child: Row(
+      children: [
+        Expanded(
+          flex: 4,
+          child: Text(
+            label,
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 9.5,
+              color: Sheet.p.muted,
+            ),
           ),
-          Expanded(
-            flex: 5,
-            child: Text(value,
-                style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.w600,
-                    color: Sheet.p.ink)),
+        ),
+        Expanded(
+          flex: 5,
+          child: Text(
+            value,
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 9.5,
+              fontWeight: FontWeight.w600,
+              color: Sheet.p.ink,
+            ),
           ),
-          SizedBox(
-            width: 44,
-            child: Text(unit,
-                style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
-                    fontSize: 8.5,
-                    color: Sheet.p.muted)),
+        ),
+        SizedBox(
+          width: 44,
+          child: Text(
+            unit,
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 8.5,
+              color: Sheet.p.muted,
+            ),
           ),
-          SizedBox(
-            width: 30,
-            child: Text(cell,
-                textAlign: TextAlign.right,
-                style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
-                    fontSize: 8,
-                    color: Sheet.p.muted.withValues(alpha: 0.8))),
+        ),
+        SizedBox(
+          width: 30,
+          child: Text(
+            cell,
+            textAlign: TextAlign.right,
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 8,
+              color: Sheet.p.muted.withValues(alpha: 0.8),
+            ),
           ),
-        ]),
-      );
+        ),
+      ],
+    ),
+  );
 
-  static String _f(double? v, int digits) => v == null ? '—' : v.toStringAsFixed(digits);
+  static String _f(double? v, int digits) =>
+      v == null ? '—' : v.toStringAsFixed(digits);
 }
