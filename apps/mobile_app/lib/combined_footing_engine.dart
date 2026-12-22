@@ -122,6 +122,33 @@ class CombinedFootingDesign {
   late final double qcupANmm2, qcupBNmm2, qcupCNmm2, qcupUsedNmm2;
   late final double punchingRatio;
 
+  // Block 11, flexure along the length.
+  late final double maxSaggingKnm;
+  late final double maxHoggingKnm;
+  late final double flexureDepthMm;
+  late final double stressBlockNmm2;
+  late final double asBottomRequiredMm2;
+  late final double asMinMm2;
+  late final double stripMinMm2;
+  late final double asAdoptedMm2;
+  late final int barsLongitudinal;
+  late final double barSpacingMm;
+
+  // Block 11, the transverse direction.
+  late final double transverseArmMm;
+  late final double transverseMomentKnmPerM;
+  late final double asTransversePerM;
+  late final double asTransverseMinPerM;
+  late final double asTransverseAdoptedPerM;
+
+  /// The transverse arm the sheet appears to use, for the record: his C171
+  /// 314.434 kNm/m is q_u times (B - c_y)^2 / 2, i.e. the FULL projection, and
+  /// the app uses half of it, which is the physical cantilever from the column
+  /// face. The two differ by a factor of four in moment, so the engine reports
+  /// both rather than adopting his number.
+  double get transverseMomentWithHisArm =>
+      quMaxKnm2 * math.pow((i.widthMm - i.c1yMm) / 1000, 2) / 2;
+
   /// The width the sheet's own B column carries, in m, for the pressure sums.
   double get widthM => i.widthMm / 1000;
   double get lengthM => lengthMm / 1000;
@@ -272,5 +299,74 @@ class CombinedFootingDesign {
       qcupCNmm2,
     ].reduce((a, b) => a < b ? a : b);
     punchingRatio = qcupUsedNmm2 == 0 ? 0 : qupNmm2 / qcupUsedNmm2;
+
+    // Block 11. His C161 takes the bottom steel from the sagging moment, which
+    // is what a bottom mat resists; his C158 labels the hogging moment as the
+    // one that designs it, and that label does not match his own arithmetic
+    // (2905.731 is the M+ value, not the M- one). The engine follows the
+    // arithmetic: bottom steel from M+, and the top steel his sheet does not
+    // design is left as a REVIEW rather than invented.
+    // The critical stations are not on the twenty-point grid: the largest
+    // sagging moment sits over each column, which is where the cantilever's own
+    // arm is longest, so the two column centres are evaluated exactly. His C156
+    // says the same in its note: grid plus the exact critical stations.
+    double mAt(double xMm) {
+      final w = stripLoadKnm, xm = xMm / 1000;
+      return w * xm * xm / 2 -
+          (xMm > x1 + 1e-9 ? p1 * (xMm - x1) / 1000 : 0) -
+          (xMm > x2 + 1e-9 ? p2 * (xMm - x2) / 1000 : 0);
+    }
+
+    final critical = [...sections.map((e) => e.mKnm), mAt(x1), mAt(x2)];
+    maxSaggingKnm = critical.reduce((a, b) => a > b ? a : b);
+    maxHoggingKnm = critical.reduce((a, b) => a < b ? a : b);
+    flexureDepthMm = i.thicknessMm - i.coverMm - i.bottomBarMm / 2;
+    stressBlockNmm2 = 0.67 * i.fcu / 1.5;
+    final fyd = i.fy / 1.15;
+    double asFrom(double mKnm) {
+      final kbd = stressBlockNmm2 * i.widthMm * flexureDepthMm;
+      final ratio =
+          2 *
+          mKnm *
+          1e6 /
+          (stressBlockNmm2 * i.widthMm * flexureDepthMm * flexureDepthMm);
+      if (ratio >= 1) return double.nan;
+      return kbd / fyd * (1 - math.sqrt(1 - ratio));
+    }
+
+    asBottomRequiredMm2 = asFrom(maxSaggingKnm);
+    // cl 6-7-1-2: 0.15 percent for high strength steel on the gross section, and
+    // the strip minimum of 5 bars of 12 per metre across B.
+    asMinMm2 = 0.0015 * i.widthMm * i.thicknessMm;
+    stripMinMm2 = 5 * math.pi * 12 * 12 / 4 * (i.widthMm / 1000);
+    asAdoptedMm2 = [
+      asBottomRequiredMm2,
+      asMinMm2,
+      stripMinMm2,
+    ].where((v) => v.isFinite).reduce((a, b) => a > b ? a : b);
+    final barArea = math.pi * i.bottomBarMm * i.bottomBarMm / 4;
+    barsLongitudinal = (asAdoptedMm2 / barArea).ceil();
+    barSpacingMm = barsLongitudinal <= 1
+        ? 0
+        : (i.widthMm - 2 * i.coverMm) / (barsLongitudinal - 1);
+
+    // Transverse: the cantilever out from the column face, per metre of width.
+    transverseArmMm = (i.widthMm - i.c1yMm) / 2;
+    transverseMomentKnmPerM =
+        quMaxKnm2 * math.pow(transverseArmMm / 1000, 2) / 2;
+    final kbdT = stressBlockNmm2 * 1000 * flexureDepthMm;
+    final ratioT =
+        2 *
+        transverseMomentKnmPerM *
+        1e6 /
+        (stressBlockNmm2 * 1000 * flexureDepthMm * flexureDepthMm);
+    asTransversePerM = ratioT >= 1
+        ? double.nan
+        : kbdT / (i.fy / 1.15) * (1 - math.sqrt(1 - ratioT));
+    asTransverseMinPerM = 0.0015 * 1000 * i.thicknessMm;
+    asTransverseAdoptedPerM = [
+      asTransversePerM,
+      asTransverseMinPerM,
+    ].where((v) => v.isFinite).reduce((a, b) => a > b ? a : b);
   }
 }

@@ -132,4 +132,44 @@ void main() {
     expect(d.qcupUsedNmm2, closeTo(1.413, 0.001)); // C149
     expect(d.punchingRatio, closeTo(0.409, 0.001)); // C150
   });
+
+  test('flexure along the length reproduces his cells exactly', () {
+    final d = CombinedFootingDesign(const CombinedFootingInput());
+    expect(d.maxSaggingKnm, closeTo(705.606, 0.01)); // C156
+    expect(d.maxHoggingKnm, closeTo(-866.25, 0.01)); // C157
+    expect(d.flexureDepthMm, closeTo(717, 0.5)); // C159
+    expect(d.stressBlockNmm2, closeTo(13.4, 0.01)); // C160
+    expect(d.asBottomRequiredMm2, closeTo(2905.731, 0.01)); // C161
+    expect(d.asMinMm2, closeTo(2400, 0.5)); // C165
+    expect(d.stripMinMm2, closeTo(1131, 0.5)); // C166
+    expect(d.asAdoptedMm2, closeTo(2905.731, 0.01)); // C167
+    expect(d.barsLongitudinal, 15); // C168
+    expect(d.barSpacingMm, closeTo(132.143, 0.01)); // C169
+  });
+
+  test('the transverse moment does NOT reproduce his cell, and that is reported', () {
+    // His C171 carries 314.434 kNm/m. That is q_u times the FULL projection
+    // (B - c_y)^2 / 2, twice the physical cantilever arm from the column face.
+    // The app uses the physical arm, so its moment is a quarter of his. The two
+    // are printed side by side on the page as a REVIEW until he decides which
+    // arm he meant; nothing here is adjusted to match him.
+    final d = CombinedFootingDesign(const CombinedFootingInput());
+    expect(d.transverseArmMm, closeTo(750, 0.5));
+    expect(d.transverseMomentKnmPerM, closeTo(78.609, 0.01));
+    expect(d.transverseMomentWithHisArm, closeTo(314.434, 0.01));
+    expect(
+      d.transverseMomentKnmPerM * 4,
+      closeTo(d.transverseMomentWithHisArm, 0.5),
+    );
+    expect(
+      d.asTransverseAdoptedPerM,
+      closeTo(1200, 0.5),
+      reason: 'the app falls to the minimum',
+    );
+    expect(
+      d.asTransversePerM,
+      lessThan(1290.974),
+      reason: 'his C172 comes from his own moment',
+    );
+  });
 }
