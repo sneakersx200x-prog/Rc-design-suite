@@ -74,17 +74,32 @@ void main() {
       await tester.pump();
     }
 
-    final stored = await tester.runAsync(() async {
-      await Future<void>.delayed(const Duration(milliseconds: 200));
-      return AppState.instance.store.list();
-    });
-    final names = stored!.map((p) => p.name).toList();
+    // Poll for the finished project: the form saves the file, then the
+    // geometry, and a fixed wait reads whichever landed first.
+    late List<Project> stored;
+    var found = null as Project?;
+    for (var i = 0; i < 60 && found == null; i++) {
+      stored = (await tester.runAsync(() => AppState.instance.store.list()))!;
+      for (final p in stored) {
+        if (p.name == 'فيلا زهراء المعادي' &&
+            p.numbers('model', 'xSpans', const []).isNotEmpty) {
+          found = p;
+        }
+      }
+      if (found == null) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+        await tester.pump();
+      }
+    }
+    final names = stored.map((p) => p.name).toList();
     expect(
       names,
       contains('فيلا زهراء المعادي'),
       reason: 'the project must be created and stored; the list is $names',
     );
-    final p = stored.firstWhere((p) => p.name == 'فيلا زهراء المعادي');
+    final p = found!;
     expect(p.numbers('model', 'xSpans', const []), [4.0, 6.5, 5.25]);
     expect(p.numbers('model', 'ySpans', const []), [7.0, 5.5]);
     expect(p.number('model', 'floors', 0), 6);

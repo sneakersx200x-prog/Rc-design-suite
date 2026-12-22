@@ -88,18 +88,36 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    final stored = await tester.runAsync(() => AppState.instance.store.list());
-    final created = stored!.firstWhere(
-      (p) => p.name != 'المشروع القديم',
-      orElse: () => throw StateError(
-        'no project was created by the button; the list is '
-        '${stored.map((p) => p.name).toList()}',
-      ),
+    // The button writes the project and then its geometry in two saves. Poll
+    // for the finished one instead of guessing how many pumps it takes: on a
+    // slower machine the old fixed wait read the first save and saw no grid.
+    late List<Project> stored;
+    var created = null as Project?;
+    for (var i = 0; i < 60 && created == null; i++) {
+      stored = (await tester.runAsync(() => AppState.instance.store.list()))!;
+      for (final p in stored) {
+        if (p.name == 'المشروع القديم') continue;
+        if (p.numbers('model', 'xSpans', const []).isNotEmpty) created = p;
+      }
+      if (created == null) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+        await tester.pump();
+      }
+    }
+    expect(
+      created,
+      isNotNull,
+      reason:
+          'the button must create a project with a grid; the list is '
+          '${stored.map((p) => p.name).toList()}',
     );
-    expect(created.numbers('model', 'xSpans', const []), [5, 5, 5]);
-    expect(created.numbers('model', 'ySpans', const []), [6, 6]);
-    expect(created.number('model', 'floors', 0), 5);
-    expect(created.number('model', 'storeyHeightM', 0), 3.1);
+    final made = created!;
+    expect(made.numbers('model', 'xSpans', const []), [5, 5, 5]);
+    expect(made.numbers('model', 'ySpans', const []), [6, 6]);
+    expect(made.number('model', 'floors', 0), 5);
+    expect(made.number('model', 'storeyHeightM', 0), 3.1);
 
     // And the project he had open is still its own self.
     final old = stored.firstWhere((p) => p.name == 'المشروع القديم');
