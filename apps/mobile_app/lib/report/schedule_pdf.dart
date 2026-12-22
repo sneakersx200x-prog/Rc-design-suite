@@ -74,7 +74,8 @@ class SchedulePdfReport {
           'support. The Ld line under each row prints what the ladder asks for, '
           'what the length gives and the ratio, with no verdict: whether a '
           'simple support needs the full Ld or a fraction of it beyond the face '
-          'is pending the clause.',
+          'is pending the clause. This sheet carries the beam lines: the slab '
+          'marks are on each slab sheet, and the column and wall bars on theirs.',
     );
   }
 

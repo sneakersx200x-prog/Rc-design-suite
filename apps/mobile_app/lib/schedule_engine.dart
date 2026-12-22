@@ -89,7 +89,9 @@ const String scheduleNote =
     'support. No short or sufficient verdict is printed at a simple support: his '
     'check compares against the full Ld, and the print normally asks '
     'for a fraction of Ld beyond the face, so the verdict is pending the clause. '
-    'Weights use his d squared over 162.2. The row total counts the main bars only.';
+    'Weights use his d squared over 162.2. The row total counts the main bars '
+    'only. This schedule carries the beam lines: the slab marks are on each slab '
+    'sheet, and the column and wall bars are on their own sheets.';
 
 /// The schedule for the beams of the project. Slabs, columns and footings join
 /// this list as their modules carry bar choices; nothing is invented for a member
