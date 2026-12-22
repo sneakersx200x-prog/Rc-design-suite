@@ -130,7 +130,7 @@ void main() {
     expect(set.sheetCount, 1 + set.members.fold<int>(0, (s, m) => s + m.count));
     // The identity the file is stamped with, from the one place that writes it.
     expect(SetPdfReport.author, 'Abdelrahman Mamdouh Khalaf');
-    expect(SetPdfReport.creator, 'Monsha');
+    expect(SetPdfReport.creator, 'ASTRUCT');
   });
 
   test('a REVIEW stays REVIEW in the export: nothing hides it', () async {
@@ -247,7 +247,7 @@ void _foundationExports() {
         );
         expect(
           sheets[i],
-          contains('Monsha'),
+          contains('ASTRUCT'),
           reason: '$member page ${i + 1} has lost the footer',
         );
       }

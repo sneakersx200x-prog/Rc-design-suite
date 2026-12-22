@@ -96,7 +96,7 @@ class _SplashPremiumState extends State<SplashPremium>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text('Monsha', style: _micro),
+                  const Text('ASTRUCT', style: _micro),
                   const Spacer(),
                   FadeTransition(
                     opacity: settle,
@@ -180,7 +180,7 @@ class _GlassLockup extends StatelessWidget {
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
                             alignment: Alignment.centerLeft,
-                            child: Text('Monsha', style: _display, maxLines: 1),
+                            child: Text('ASTRUCT', style: _display, maxLines: 1),
                           ),
                         ),
                       ],

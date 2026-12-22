@@ -21,6 +21,6 @@ void main() {
 
   test('the notice carries the version in the words he reads', () {
     expect(Ownership.version, 'v1.11.1 (build 9)');
-    expect(Ownership.plain, contains('Monsha'));
+    expect(Ownership.plain, contains('ASTRUCT'));
   });
 }

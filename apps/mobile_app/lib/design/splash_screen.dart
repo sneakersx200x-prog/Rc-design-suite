@@ -44,7 +44,7 @@ class SplashScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: MSpace.xl),
                 const Text(
-                  'Monsha',
+                  'ASTRUCT',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 34,

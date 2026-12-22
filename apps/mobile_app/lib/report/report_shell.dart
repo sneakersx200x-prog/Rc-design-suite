@@ -2,6 +2,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import '../ownership.dart';
+import 'arabic_shape.dart';
 import 'report_fonts.dart';
 
 /// The parts every report sheet shares: the page box, the title block, the
@@ -144,7 +145,7 @@ class ReportShell {
           pw.Column(
             crossAxisAlignment: pw.CrossAxisAlignment.start,
             children: [
-              pw.Text('Monsha', style: f.t(17, weight: pw.FontWeight.bold)),
+              pw.Text('ASTRUCT', style: f.t(17, weight: pw.FontWeight.bold)),
               pw.Text(
                 'Integrated RC Design & Quantity Takeoff',
                 style: f.t(7.4, color: muted),
@@ -164,7 +165,15 @@ class ReportShell {
       pw.SizedBox(height: 5),
       pw.Text('Project', style: f.t(6.6, color: muted)),
       pw.SizedBox(height: 1),
-      pw.Text(projectName, style: f.t(10, weight: pw.FontWeight.bold)),
+      // A project name in Arabic is shaped and set in the Arabic face: the
+      // writer does not join letters, so an unshaped name prints as loose
+      // letters in the wrong order.
+      pw.Text(
+        shapeArabic(projectName),
+        style: projectName.runes.any((c) => c >= 0x0600 && c <= 0x06FF)
+            ? f.ar(10)
+            : f.t(10, weight: pw.FontWeight.bold),
+      ),
       if (isDemo)
         pw.Padding(
           padding: const pw.EdgeInsets.only(top: 1),

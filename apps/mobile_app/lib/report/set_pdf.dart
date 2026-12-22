@@ -60,7 +60,7 @@ class SetPdfReport {
   /// The document information the file is stamped with. Named here once, so the
   /// export test can assert the identity the file carries rather than guess it.
   static const String author = 'Abdelrahman Mamdouh Khalaf';
-  static const String creator = 'Monsha';
+  static const String creator = 'ASTRUCT';
 
   /// The number of sheets the set will have, cover included. The footers, the
   /// cover's counts and its closing line all read this one number.
@@ -71,7 +71,7 @@ class SetPdfReport {
     final doc = pw.Document(
       title: '$title — $projectName',
       author: author,
-      subject: 'Monsha design report',
+      subject: 'ASTRUCT design report',
       creator: creator,
     );
     final total = sheetCount;

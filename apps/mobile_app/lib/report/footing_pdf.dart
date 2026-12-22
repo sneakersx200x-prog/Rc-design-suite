@@ -124,7 +124,7 @@ class FootingPdfReport {
     final doc = pw.Document(
       title: 'Footings — $projectName',
       author: SetPdfReport.author,
-      subject: 'Monsha design report',
+      subject: 'ASTRUCT design report',
       creator: SetPdfReport.creator,
     );
     doc.addPage(page(f, doc, sheetNumber: 1, sheetCount: 3));

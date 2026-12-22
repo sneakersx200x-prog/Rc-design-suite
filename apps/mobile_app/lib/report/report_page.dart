@@ -94,7 +94,7 @@ class ReportPage extends StatelessWidget {
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Monsha', style: _t(17, weight: FontWeight.w800)),
+          Text('ASTRUCT', style: _t(17, weight: FontWeight.w800)),
           const SizedBox(height: 1),
           Text(
             'Integrated RC Design & Quantity Takeoff',

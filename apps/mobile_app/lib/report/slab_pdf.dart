@@ -105,8 +105,8 @@ class SlabPdfReport {
     final doc = pw.Document(
       title: '$member — $projectName',
       author: 'Abdelrahman Mamdouh Khalaf',
-      subject: 'Monsha design report',
-      creator: 'Monsha',
+      subject: 'ASTRUCT design report',
+      creator: 'ASTRUCT',
     );
 
     doc.addPage(page(f, doc));

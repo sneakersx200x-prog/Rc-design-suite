@@ -378,7 +378,7 @@ class _Header extends StatelessWidget {
             ),
             const SizedBox(width: 9),
             Text(
-              'Monsha',
+              'ASTRUCT',
               style: TextStyle(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: ['NotoSansArabic'],

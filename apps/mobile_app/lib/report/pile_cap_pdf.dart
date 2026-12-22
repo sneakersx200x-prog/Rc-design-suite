@@ -48,7 +48,7 @@ class PileCapPdfReport {
     final doc = pw.Document(
       title: 'Pile cap — $projectName',
       author: SetPdfReport.author,
-      subject: 'Monsha design report',
+      subject: 'ASTRUCT design report',
       creator: SetPdfReport.creator,
     );
     doc.addPage(page(f, doc, sheetNumber: 1, sheetCount: 3));

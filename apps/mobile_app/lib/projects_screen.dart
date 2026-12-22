@@ -220,25 +220,25 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 'No projects yet',
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontFamilyFallback: const ['NotoSansArabic'],
                   fontSize: 17,
                   fontWeight: FontWeight.w700,
-                  color: Colors.white,
+                  color: Palette.of(Theme.of(context).brightness).textPrimary,
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 'A project keeps the numbers you type for each module. Make one, then every screen you edit is saved into it.',
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontFamilyFallback: const ['NotoSansArabic'],
                   fontSize: 12.5,
                   height: 1.5,
-                  color: Colors.white60,
+                  color: Palette.of(Theme.of(context).brightness).textSecondary,
                 ),
               ),
               const SizedBox(height: 16),
@@ -368,14 +368,14 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     Container(
       decoration: sheetCard(),
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-      child: const Text(
+      child: Text(
         'A design changes. If a project kept the numbers that came out of an older run, the screen would show a result the current inputs no longer produce. Keeping only the inputs means what you see is always what the engines say now.',
         style: TextStyle(
           fontFamily: 'Manrope',
-          fontFamilyFallback: ['NotoSansArabic'],
+          fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: 12.5,
           height: 1.6,
-          color: Colors.white70,
+          color: Palette.of(Theme.of(context).brightness).textSecondary,
         ),
       ),
     ),

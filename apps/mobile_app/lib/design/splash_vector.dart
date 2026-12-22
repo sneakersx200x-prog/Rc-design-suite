@@ -80,7 +80,7 @@ class _SplashVectorState extends State<SplashVector>
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const Text(
-                    'Monsha',
+                    'ASTRUCT',
                     style: TextStyle(
                       fontFamily: 'Manrope',
                       fontFamilyFallback: ['NotoSansArabic'],
@@ -213,7 +213,7 @@ class _Lockup extends StatelessWidget {
                         fit: BoxFit.scaleDown,
                         alignment: Alignment.centerLeft,
                         child: Text(
-                          'Monsha',
+                          'ASTRUCT',
                           maxLines: 1,
                           style: TextStyle(
                             fontFamily: 'Manrope',
