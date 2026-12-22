@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/design/building_3d.dart';
@@ -8,6 +10,57 @@ import 'package:astruct/design/building_3d.dart';
 // rectangle.
 
 void main() {
+  test('exactly one tower wall is open at every yaw, and it follows the camera', () {
+    final model = BuildingModel();
+    final t = BuildingPlan(model).tower;
+    String sideOf(B3Box w) {
+      // The end wall runs the tower's whole depth; the two side walls are the
+      // thin ones at y0 and y1.
+      if ((w.y1 - w.y0) > 0.3) return 'end';
+      if ((w.y1 - t.y1).abs() < 1e-6) return 'front';
+      return 'back';
+    }
+
+    final seen = <String>{};
+    for (var deg = 0; deg < 360; deg += 15) {
+      final yaw = deg * math.pi / 180;
+      final walls = buildBuildingBoxes(
+        model,
+        yaw: yaw,
+      ).where((b) => b.kind == 'wall').toList();
+      final open = walls.where((b) => b.cutAway).toList();
+      expect(
+        open.length,
+        model.floors,
+        reason: 'one open tower wall per storey at $deg degrees',
+      );
+      // The open wall is one of the tower's three, the same one at every storey.
+      final sides = open.map(sideOf).toSet();
+      expect(
+        sides.length,
+        1,
+        reason: 'the same wall is open on every storey at $deg degrees',
+      );
+      seen.add(sides.single);
+      // And it is the one the camera meets: its outward normal is the most
+      // aligned with the camera direction in the model's own axes.
+      final camX = math.cos(yaw) + math.sin(yaw);
+      final camY = math.cos(yaw) - math.sin(yaw);
+      final best = [
+        ('front', camY),
+        ('back', -camY),
+        ('end', camX),
+      ].reduce((a, b) => a.$2 >= b.$2 ? a : b).$1;
+      expect(
+        sides.single,
+        best,
+        reason: 'at $deg degrees the camera faces $best',
+      );
+    }
+    // The opening is not a fixed one: it visits every side as the model turns.
+    expect(seen, containsAll(['front', 'back', 'end']));
+  });
+
   final model = BuildingModel(floors: 5);
   final plan = BuildingPlan(model);
 
@@ -24,7 +77,10 @@ void main() {
     // outline is computed from the rectangles rather than declared.
     expect(plan.outline.length, greaterThan(4));
     final area = plan.rects.fold<double>(0, (a, r) => a + r.w * r.d);
-    expect(area, lessThan(model.widthM * model.depthM + plan.tower.w * plan.tower.d - 1));
+    expect(
+      area,
+      lessThan(model.widthM * model.depthM + plan.tower.w * plan.tower.d - 1),
+    );
   });
 
   test('the stair stays inside the tower it stands in', () {
@@ -62,25 +118,35 @@ void main() {
     for (final floors in [2, 5]) {
       final m = BuildingModel(floors: floors);
       final levels = [for (var f = 1; f <= floors; f++) f * m.storeyHeightM];
-      final slabs = buildBuildingBoxes(m).where((b) => b.kind == 'balcony').toList();
+      final slabs = buildBuildingBoxes(m)
+          .where((b) => b.kind == 'balcony')
+          .toList();
       expect(slabs.length, floors);
       for (final s in slabs) {
-        final level = levels.reduce((a, b) => (a - s.z1).abs() < (b - s.z1).abs() ? a : b);
-        expect((s.z1 - level).abs(), lessThan(1e-9),
-            reason: 'balcony top ${s.z1} is not a floor level in $levels');
+        final level = levels.reduce(
+          (a, b) => (a - s.z1).abs() < (b - s.z1).abs() ? a : b,
+        );
+        expect(
+          (s.z1 - level).abs(),
+          lessThan(1e-9),
+          reason: 'balcony top ${s.z1} is not a floor level in $levels',
+        );
       }
     }
   });
 
-  test('the section keeps what is behind the plane and marks the cut faces', () {
-    final full = buildBuildingBoxes(model);
-    final cut = buildBuildingBoxes(model, cutY: 8.0);
-    expect(cut.length, lessThan(full.length));
-    for (final b in cut) {
-      expect(b.y1, lessThanOrEqualTo(8.0 + 1e-9));
-    }
-    expect(cut.where((b) => b.cut), isNotEmpty);
-  });
+  test(
+    'the section keeps what is behind the plane and marks the cut faces',
+    () {
+      final full = buildBuildingBoxes(model);
+      final cut = buildBuildingBoxes(model, cutY: 8.0);
+      expect(cut.length, lessThan(full.length));
+      for (final b in cut) {
+        expect(b.y1, lessThanOrEqualTo(8.0 + 1e-9));
+      }
+      expect(cut.where((b) => b.cut), isNotEmpty);
+    },
+  );
 
   test('no two slabs or columns share volume', () {
     final boxes = buildBuildingBoxes(model)
@@ -95,8 +161,11 @@ void main() {
         b.z0 < a.z1 - 1e-6;
     for (var i = 0; i < boxes.length; i++) {
       for (var j = i + 1; j < boxes.length; j++) {
-        expect(overlaps(boxes[i], boxes[j]), isFalse,
-            reason: '${boxes[i].kind} overlaps ${boxes[j].kind}');
+        expect(
+          overlaps(boxes[i], boxes[j]),
+          isFalse,
+          reason: '${boxes[i].kind} overlaps ${boxes[j].kind}',
+        );
       }
     }
   });
@@ -123,8 +192,9 @@ void main() {
     for (var f = 0; f < model.floors; f++) {
       final lo = f * model.storeyHeightM, hi = (f + 1) * model.storeyHeightM;
       final treads = buildBuildingBoxes(model)
-          .where((b) =>
-              b.kind == 'stair' && b.z0 >= lo - 1e-6 && b.z1 <= hi + 1e-6)
+          .where(
+            (b) => b.kind == 'stair' && b.z0 >= lo - 1e-6 && b.z1 <= hi + 1e-6,
+          )
           .length;
       expect(treads, 18, reason: 'storey ${f + 1} carries both flights');
     }

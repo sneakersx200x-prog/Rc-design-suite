@@ -34,45 +34,49 @@ void main() {
       ? Directory('/downloads')
       : Directory.systemTemp.createTempSync('astruct-shot');
 
-  testWidgets('the cut-away, with the stair showing through the open wall', (
-    tester,
-  ) async {
-    Sheet.follow(Brightness.dark);
-    tester.view.physicalSize = const Size(1080, 1800);
-    tester.view.devicePixelRatio = 3.0;
-    addTearDown(tester.view.reset);
-    final model = BuildingModel();
-    final boxes = buildBuildingBoxes(model);
-    expect(
-      boxes.where((b) => b.cutAway),
-      isNotEmpty,
-      reason: 'the cut-away exists in the model, not only in the painter',
-    );
-    await tester.pumpWidget(
-      MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: buildAstructTheme(Brightness.dark),
-        home: Scaffold(
-          backgroundColor: Sheet.p.ground,
-          body: RepaintBoundary(
-            child: CustomPaint(
-              size: const Size(360, 600),
-              painter: Building3DPainter(
-                boxes: boxes,
-                ink: Sheet.p.ink,
-                soft: Sheet.p.muted,
-                ground: Sheet.p.ground,
-                yaw: 0.55,
+  for (final yaw in [0.55, 2.60]) {
+    testWidgets(
+      'the cut-away at yaw $yaw, with the stair behind the open wall',
+      (tester) async {
+        Sheet.follow(Brightness.dark);
+        tester.view.physicalSize = const Size(1080, 1800);
+        tester.view.devicePixelRatio = 3.0;
+        addTearDown(tester.view.reset);
+        final model = BuildingModel();
+        final boxes = buildBuildingBoxes(model, yaw: yaw);
+        // The opening follows the camera: one tower wall per storey, and which one
+        // changes with the yaw, so this render is a check on that too.
+        final open = boxes.where((b) => b.kind == 'wall' && b.cutAway).toList();
+        expect(open.length, model.floors);
+        await tester.pumpWidget(
+          MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: buildAstructTheme(Brightness.dark),
+            home: Scaffold(
+              backgroundColor: Sheet.p.ground,
+              body: RepaintBoundary(
+                child: CustomPaint(
+                  size: const Size(360, 600),
+                  painter: Building3DPainter(
+                    boxes: boxes,
+                    ink: Sheet.p.ink,
+                    soft: Sheet.p.muted,
+                    ground: Sheet.p.ground,
+                    yaw: yaw,
+                  ),
+                ),
               ),
             ),
           ),
-        ),
-      ),
+        );
+        await tester.pumpAndSettle();
+        await expectLater(
+          find.byType(CustomPaint).last,
+          matchesGoldenFile(
+            '${dir.path}/cutaway_${yaw.toStringAsFixed(2)}.png',
+          ),
+        );
+      },
     );
-    await tester.pumpAndSettle();
-    await expectLater(
-      find.byType(CustomPaint).last,
-      matchesGoldenFile('${dir.path}/cutaway_now.png'),
-    );
-  });
+  }
 }

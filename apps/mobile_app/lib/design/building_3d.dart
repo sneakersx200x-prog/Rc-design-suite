@@ -213,6 +213,7 @@ List<B3Box> buildBuildingBoxes(
   int? onlyFloor,
   double? cutY,
   double? cutX,
+  double yaw = 0,
 }) {
   final plan = BuildingPlan(model);
   final out = <B3Box>[];
@@ -340,13 +341,59 @@ List<B3Box> buildBuildingBoxes(
     // are what makes the tower a tower and the stair a stair inside it.
     final t = plan.tower;
     const wallT = 0.20;
-    out.add(B3Box('wall', t.x1 - wallT, t.x1, t.y0, t.y1, below, top));
-    out.add(B3Box('wall', t.x0, t.x1, t.y0, t.y0 + wallT, below, top));
-    // The front wall is in the model and drawn open: without that opening the
-    // flights are built at every storey and seen at none of them from outside,
-    // because the shaft's only doorway faces the building.
-    out.add(B3Box('wall', t.x0, t.x1, t.y1 - wallT, t.y1, below, top,
-        cutAway: true));
+    // The wall drawn open is the one the camera is looking through, not always
+    // the front one: a fixed opening left the flights behind a solid wall at
+    // every other angle, so a man turning the model saw a tower and no stair.
+    //
+    // The painter turns the model by yaw before its fixed isometric projection,
+    // so in the model's own axes the camera looks along
+    // (cos y + sin y, cos y - sin y). The open wall is the one of the three
+    // whose outward face the camera meets most squarely, and it is exactly one
+    // at every angle, diagonals included.
+    final camX = math.cos(yaw) + math.sin(yaw);
+    final camY = math.cos(yaw) - math.sin(yaw);
+    final facingFront = camY; // outward normal (0, 1)
+    final facingBack = -camY; // outward normal (0, -1)
+    final facingEnd = camX; // outward normal (1, 0)
+    final openFront = facingFront >= facingBack && facingFront >= facingEnd;
+    final openBack = !openFront && facingBack >= facingEnd;
+    final openEnd = !openFront && !openBack;
+    out.add(
+      B3Box(
+        'wall',
+        t.x1 - wallT,
+        t.x1,
+        t.y0,
+        t.y1,
+        below,
+        top,
+        cutAway: openEnd,
+      ),
+    );
+    out.add(
+      B3Box(
+        'wall',
+        t.x0,
+        t.x1,
+        t.y0,
+        t.y0 + wallT,
+        below,
+        top,
+        cutAway: openBack,
+      ),
+    );
+    out.add(
+      B3Box(
+        'wall',
+        t.x0,
+        t.x1,
+        t.y1 - wallT,
+        t.y1,
+        below,
+        top,
+        cutAway: openFront,
+      ),
+    );
 
     // The stair: two flights and a landing per storey, inside the shaft and
     // inside the tower's footprint by construction, running up the tower's
@@ -573,7 +620,10 @@ class Building3DPainter extends CustomPainter {
       p(bx1 + 1.2, by1 + 1.2, 0),
       p(bx0 - 1.2, by1 + 1.2, 0),
     );
-    canvas.drawPath(groundQuad, Paint()..color = ground.withValues(alpha: 0.38));
+    canvas.drawPath(
+      groundQuad,
+      Paint()..color = ground.withValues(alpha: 0.38),
+    );
     final shadowQuad = quad(
       p(bx0 - 0.1, by0 - 0.1, 0),
       p(bx1 + 0.1, by0 - 0.1, 0),
@@ -621,7 +671,6 @@ class Building3DPainter extends CustomPainter {
         side,
         Paint()..color = b.cut && b.cutOnX ? poche : sideTone,
       );
-
 
       // Formwork: board marks every 150 mm on a vertical face, and panel joints
       // every 1.2 m on a soffit or a top, drawn inside the face so they stop at
@@ -879,6 +928,7 @@ class Building3D extends StatelessWidget {
                 onlyFloor: onlyFloor,
                 cutY: cutY,
                 cutX: cutX,
+                yaw: yaw,
               ),
               yaw: yaw,
               zoom: zoom,
