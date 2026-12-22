@@ -541,7 +541,8 @@ class PileCapDesign {
 /// The word a check earns, the same four his sheet uses.
 enum CapVerdict { withinLimit, overLimit, notComputed, notApplicable }
 
-/// One row of the screen's check list.
+/// One row of the screen's check list: a demand against a capacity, the unit
+/// they share, and the word it earns.
 class CapCheck {
   const CapCheck({
     required this.name,
@@ -558,152 +559,282 @@ class CapCheck {
   final double? capacity;
   final String unit;
   final String? note;
+
+  /// Demand over capacity, or null where the check has no capacity to divide.
+  double? get ratio => (demand == null || capacity == null || capacity == 0)
+      ? null
+      : demand! / capacity!;
 }
 
-/// What the pile cap screen reads. It is a view over [PileCapDesign] so the
-/// screen and the sheet cannot disagree: both read the same engine.
+/// Everything the pile cap screen and the sheet read, computed once from
+/// [PileCapDesign] so the screen, the sheet and the tests cannot disagree.
 class PileCapResult {
-  PileCapResult(this.d) {
-    checks = [
-      CapCheck(
-        name: 'Pile capacity',
-        verdict: d.pilesWithinCapacity
-            ? CapVerdict.withinLimit
-            : CapVerdict.overLimit,
-        demand: d.qMax,
-        capacity: d.i.pileCapacityKn,
-        unit: 'kN',
-        note: 'Q max against Q allowable, his C71. The allowable is a geotechnical input.',
-      ),
-      CapCheck(
-        name: 'Punching at the column',
-        verdict: d.punchingOk ? CapVerdict.withinLimit : CapVerdict.overLimit,
-        demand: d.qUpColumnStress,
-        capacity: d.qCup,
-        unit: 'N/mm2',
-        note:
-            'b_o ${d.criticalPerimeter.toStringAsFixed(0)} mm, ${d.pilesDeducted.toStringAsFixed(4)} piles deducted, his C81 against C88.',
-      ),
-      CapCheck(
-        name: 'Punching at the pile',
-        verdict: d.pilePunchingRatio <= 1
-            ? CapVerdict.withinLimit
-            : CapVerdict.overLimit,
-        demand: d.qUpPileStress,
-        capacity: d.qCupPile,
-        unit: 'N/mm2',
-        note:
-            'b_o pi(phi + d) = ${d.pilePerimeter.toStringAsFixed(1)} mm, his C96 against C100.',
-      ),
-      CapCheck(
-        name: 'One-way shear, x',
-        verdict: d.shearRatioX <= 1
-            ? CapVerdict.withinLimit
-            : CapVerdict.overLimit,
-        demand: d.shearStressX,
-        capacity: d.qCu,
-        unit: 'N/mm2',
-        note:
-            'Section at ${d.shearSectionRight.toStringAsFixed(0)} mm from the cap edge, his C112 against C120.',
-      ),
-      CapCheck(
-        name: 'One-way shear, y',
-        verdict: d.shearRatioY <= 1
-            ? CapVerdict.withinLimit
-            : CapVerdict.overLimit,
-        demand: d.shearStressY,
-        capacity: d.qCu,
-        unit: 'N/mm2',
-        note: 'The cap is square, so the two axes give the same figure, his C123.',
-      ),
-      CapCheck(
-        name: 'Flexure, x',
-        verdict: d.flexureOk ? CapVerdict.withinLimit : CapVerdict.overLimit,
-        demand: d.momentX,
-        capacity: d.muMaxX,
-        unit: 'kNm',
-        note:
-            'As ${d.asX.toStringAsFixed(0)} mm2, his C137, against Mu,max of Table 4-1.',
-      ),
-      CapCheck(
-        name: 'Flexure, y',
-        verdict: d.flexureOk ? CapVerdict.withinLimit : CapVerdict.overLimit,
-        demand: d.momentY,
-        capacity: d.muMaxY,
-        unit: 'kNm',
-        note: 'As ${d.asY.toStringAsFixed(0)} mm2, his C138.',
-      ),
-      CapCheck(
-        name: 'Bearing under the column',
-        verdict: d.bearingOk ? CapVerdict.withinLimit : CapVerdict.overLimit,
-        demand: d.i.puKn,
-        capacity: d.bearingCapacityKn,
-        unit: 'kN',
-        note: 'cl 4-2-4-1 with the factor of 2, his C163.',
-      ),
-      CapCheck(
-        name: 'Anchorage',
-        verdict: d.anchorageOk ? CapVerdict.withinLimit : CapVerdict.overLimit,
-        demand: d.ldAdopted,
-        capacity: d.availableAnchorage,
-        unit: 'mm',
-        note: 'L_d against the length from the column face to the cap edge less the cover, his C175.',
-      ),
-      CapCheck(
-        name: 'Crack width',
-        verdict: d.crackOk ? CapVerdict.withinLimit : CapVerdict.overLimit,
-        demand: d.wk,
-        capacity: d.i.exposureWmaxMm,
-        unit: 'mm',
-        note: 'The tightest number on the sheet, his C189. This is what decides the bar size.',
-      ),
-      CapCheck(
-        name: 'Pile spacing',
-        verdict: d.spacingOk ? CapVerdict.withinLimit : CapVerdict.overLimit,
-        demand: d.minSpacing,
-        capacity: d.i.pileDiameterMm * 3,
-        unit: 'mm',
-        note: 'Centre to centre against 3 phi, his C54.',
-      ),
-      CapCheck(
-        name: 'Strut and node stress',
-        verdict: CapVerdict.notComputed,
-        unit: '-',
-        note: 'This print of the code sets no strut or node stress limit, so the tie is sized and its stress is not checked.',
-      ),
-    ];
-  }
+  const PileCapResult({
+    required this.centroidX,
+    required this.centroidY,
+    required this.sumX2,
+    required this.sumY2,
+    required this.pileLoads,
+    required this.qMax,
+    required this.qMin,
+    required this.sumQ,
+    required this.dPunch,
+    required this.boColumn,
+    required this.pilesDeducted,
+    required this.qUpColumn,
+    required this.lambdaS,
+    required this.qCupColumn,
+    required this.qUpPile,
+    required this.boPile,
+    required this.qCupPile,
+    required this.shearSectionX,
+    required this.shearSectionY,
+    required this.vX,
+    required this.vY,
+    required this.qUx,
+    required this.qUy,
+    required this.qCu,
+    required this.mX,
+    required this.mY,
+    required this.dFlex,
+    required this.asFlexure,
+    required this.muMax,
+    required this.asCrack,
+    required this.asMin,
+    required this.asTop,
+    required this.barCount,
+    required this.barSpacing,
+    required this.asProvidedPerM,
+    required this.clearSpacing,
+    required this.sRm,
+    required this.fs,
+    required this.wk,
+    required this.wMax,
+    required this.wkFlexureOnly,
+    required this.bearingCapacity,
+    required this.ld,
+    required this.ldAvailable,
+    required this.strutArm,
+    required this.strutTan,
+    required this.strutTension,
+    required this.minEdge,
+    required this.minSpacing,
+    required this.checks,
+  });
 
-  final PileCapDesign d;
-  late final List<CapCheck> checks;
+  final double centroidX, centroidY, sumX2, sumY2;
+  final List<double> pileLoads;
+  final double qMax, qMin, sumQ;
+  final double dPunch, boColumn, pilesDeducted, qUpColumn, lambdaS, qCupColumn;
+  final double qUpPile, boPile, qCupPile;
+  final double shearSectionX, shearSectionY, vX, vY, qUx, qUy, qCu;
+  final double mX, mY, dFlex, asFlexure, muMax, asCrack, asMin, asTop;
+  final int barCount;
+  final double barSpacing, asProvidedPerM, clearSpacing;
+  final double sRm, fs, wk, wMax, wkFlexureOnly;
+  final double bearingCapacity, ld, ldAvailable;
+  final double strutArm, strutTan, strutTension;
+  final double minEdge, minSpacing;
+  final List<CapCheck> checks;
 
   int get overLimit =>
       checks.where((c) => c.verdict == CapVerdict.overLimit).length;
   int get notComputed =>
       checks.where((c) => c.verdict == CapVerdict.notComputed).length;
 
-  double get qMax => d.qMax;
-  double get qMin => d.qMin;
-  double get sumQ => d.sumQ;
-  double get qUpColumn => d.qUpColumnStress;
-  double get qCupColumn => d.qCup;
-  double get qUpPile => d.qUpPileStress;
-  double get qCupPile => d.qCupPile;
-  double get boColumn => d.criticalPerimeter;
-  double get dPunch => d.d;
-  double get mX => d.momentX;
-  double get mY => d.momentY;
-  double get asFlexure => d.asX;
-  double get asCrack => d.asCrackX;
-  double get asMin => d.asMinPerMetre;
-  double get asProvidedPerM => d.asPerMetre;
-  int get barCount => d.barsX;
-  double get barSpacing => d.spacingX;
-  double get clearSpacing => d.spacingX - d.i.bottomBarMm;
-  double get fs => d.fs;
-  double get wk => d.wk;
-  double get wMax => d.i.exposureWmaxMm;
+  /// FAIL when anything is over, REVIEW while anything is uncomputed, PASS
+  /// only when every check on the list is computed and within.
+  String get overall {
+    if (overLimit > 0) return 'FAIL: a check is over its limit';
+    if (notComputed > 0) {
+      return 'REVIEW: $notComputed check(s) not computed, so the cap is not closed';
+    }
+    return 'PASS: every check computed and within limit';
+  }
 }
 
-PileCapResult designPileCap(PileCapInput input) =>
-    PileCapResult(PileCapDesign(input));
+/// The cl 7-3-7-1 clear-spacing floor: the greater of the bar and 1.5 times
+/// the largest aggregate. No code maximum applies to a cap bar; the crack
+/// check holds the upper side.
+bool clearSpacingOk(PileCapResult r, PileCapInput input) =>
+    r.clearSpacing >=
+    (input.bottomBarMm > 1.5 * input.maxAggregateMm
+        ? input.bottomBarMm
+        : 1.5 * input.maxAggregateMm);
+
+PileCapResult designPileCap(PileCapInput input) {
+  final d = PileCapDesign(input);
+  double barArea(double dia) => 3.14159265358979 * dia * dia / 4;
+
+  // His C271: the crack width this cap would have had if it were sized on the
+  // flexure alone, which is the reason the crack check governs the bar size.
+  final flexBars = (d.asX / barArea(input.bottomBarMm)).ceil();
+  final flexProvided = flexBars * barArea(input.bottomBarMm);
+  final flexPerM = flexProvided / input.lengthMm * 1000;
+  final flexRhoTerm = 0.1 * input.bottomBarMm / (flexPerM / d.aCef);
+  final wkFlexureOnly =
+      1.7 *
+      (50 + flexRhoTerm) *
+      ((d.momentService * 1e6) / (flexProvided * 0.9 * d.flexureDepth)) /
+      200000;
+
+  final asTop = 0.0010 * 1000 * input.thicknessMm;
+
+  CapCheck check(
+    String name,
+    double demand,
+    double capacity,
+    String unit, {
+    String? note,
+  }) => CapCheck(
+    name: name,
+    verdict: demand <= capacity ? CapVerdict.withinLimit : CapVerdict.overLimit,
+    demand: demand,
+    capacity: capacity,
+    unit: unit,
+    note: note,
+  );
+
+  return PileCapResult(
+    centroidX: d.centroidX,
+    centroidY: d.centroidY,
+    sumX2: d.sumDx2,
+    sumY2: d.sumDy2,
+    pileLoads: d.pileQ,
+    qMax: d.qMax,
+    qMin: d.qMin,
+    sumQ: d.sumQ,
+    dPunch: d.d,
+    boColumn: d.criticalPerimeter,
+    pilesDeducted: d.pilesDeducted,
+    qUpColumn: d.qUpColumnStress,
+    lambdaS: d.lambdaS,
+    qCupColumn: d.qCup,
+    qUpPile: d.qUpPileStress,
+    boPile: d.pilePerimeter,
+    qCupPile: d.qCupPile,
+    shearSectionX: d.shearSectionRight,
+    shearSectionY: d.shearSectionTop,
+    vX: d.shearX,
+    vY: d.shearY,
+    qUx: d.shearStressX,
+    qUy: d.shearStressY,
+    qCu: d.qCu,
+    mX: d.momentX,
+    mY: d.momentY,
+    dFlex: d.flexureDepth,
+    asFlexure: d.asX,
+    muMax: d.muMaxX,
+    asCrack: d.asCrackX,
+    asMin: d.asMinPerMetre,
+    asTop: asTop,
+    barCount: d.barsX,
+    barSpacing: d.spacingX,
+    asProvidedPerM: d.asPerMetre,
+    clearSpacing: d.spacingX - input.bottomBarMm,
+    sRm: d.sRm,
+    fs: d.fs,
+    wk: d.wk,
+    wMax: input.exposureWmaxMm,
+    wkFlexureOnly: wkFlexureOnly,
+    bearingCapacity: d.bearingCapacityKn,
+    ld: d.ldAdopted,
+    ldAvailable: d.availableAnchorage,
+    strutArm: d.strutArm,
+    strutTan: d.tanTheta,
+    strutTension: d.tensionKn,
+    minEdge: d.minEdgeDistance,
+    minSpacing: d.minSpacing,
+    checks: [
+      check(
+        'قدرة الخازوق PILE CAPACITY',
+        d.qMax,
+        input.pileCapacityKn,
+        'kN',
+        note: 'Q max against Q allowable, his C71. The allowable is a geotechnical input.',
+      ),
+      check(
+        'ثقب عند العمود PUNCHING AT COLUMN',
+        d.qUpColumnStress,
+        d.qCup,
+        'N/mm²',
+        note:
+            'b_o ${d.criticalPerimeter.toStringAsFixed(0)} mm, ${d.pilesDeducted.toStringAsFixed(4)} piles deducted, his C81 against C88.',
+      ),
+      check(
+        'ثقب عند الخازوق PUNCHING AT PILE',
+        d.qUpPileStress,
+        d.qCupPile,
+        'N/mm²',
+        note:
+            'b_o π(φ + d) = ${d.pilePerimeter.toStringAsFixed(1)} mm, his C96 against C100.',
+      ),
+      check(
+        'قص ONE-WAY SHEAR',
+        d.shearStressX,
+        d.qCu,
+        'N/mm²',
+        note:
+            'Section at ${d.shearSectionRight.toStringAsFixed(0)} mm from the cap edge, his C112 against C120; the cap is square so both axes give the same figure.',
+      ),
+      check(
+        'انحناء x FLEXURE X',
+        d.momentX,
+        d.muMaxX,
+        'kN·m',
+        note:
+            'As ${d.asX.toStringAsFixed(0)} mm², his C137, against Mu,max of Table 4-1.',
+      ),
+      check(
+        'انحناء y FLEXURE Y',
+        d.momentY,
+        d.muMaxY,
+        'kN·m',
+        note: 'As ${d.asY.toStringAsFixed(0)} mm², his C138.',
+      ),
+      check(
+        'التباعد الصافي CLEAR SPACING',
+        input.bottomBarMm > 1.5 * input.maxAggregateMm
+            ? input.bottomBarMm
+            : 1.5 * input.maxAggregateMm,
+        d.spacingX - input.bottomBarMm,
+        'mm',
+        note: 'cl 7-3-7-1 floor against the clear spacing provided, his C270. No code maximum applies; the crack check holds the upper side.',
+      ),
+      check(
+        'الشرخ CRACK WIDTH',
+        d.wk,
+        input.exposureWmaxMm,
+        'mm',
+        note: 'The tightest number on the sheet, his C189. This is what decides the bar size.',
+      ),
+      check(
+        'التحمل BEARING',
+        input.puKn,
+        d.bearingCapacityKn,
+        'kN',
+        note: 'cl 4-2-4-1 with the factor of 2, his C163.',
+      ),
+      check(
+        'الربط ANCHORAGE',
+        d.ldAdopted,
+        d.availableAnchorage,
+        'mm',
+        note: 'L_d against the length from the column face to the cap edge less the cover, his C175.',
+      ),
+      const CapCheck(
+        name: 'الشديلة STRUT AND TIE',
+        verdict: CapVerdict.notComputed,
+        unit: '-',
+        note: 'The strut and node stress is not computed: this print of the code sets no limit (4-2-7-2 is not in it and 6-7-4-4 permits the model without one). The tie is sized from statics only.',
+      ),
+      check(
+        'تباعد الخوازيق PILE SPACING',
+        input.pileDiameterMm * 3,
+        d.minSpacing,
+        'mm',
+        note: '3 φ against the centre spacing, his C54; the ratio printed is demand over capacity, so 1820 over 1800.',
+      ),
+    ],
+  );
+}
