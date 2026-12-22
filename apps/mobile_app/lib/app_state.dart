@@ -86,8 +86,9 @@ class AppState {
   String text(String module, String key, Object fallback) {
     final v = project?.modules[module]?[key];
     if (v == null) return '$fallback';
-    if (v is num)
+    if (v is num) {
       return v == v.roundToDouble() ? v.toInt().toString() : v.toString();
+    }
     return v.toString();
   }
 
