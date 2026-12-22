@@ -559,6 +559,56 @@ class ColumnsDesign {
       for (var i = 0; i < 8; i++) i < ng ? puBase[i] + correction[i] : 0.0,
     ];
 
+    // The correction above can lift a group's demand past the grid step its
+    // section was sized on, and a section its own corrected demand does not fit
+    // inside is not a section to build, flag or no flag. So the step the demand
+    // asks for is taken here on the corrected load, and the correction is
+    // recomputed for the sections actually adopted, until nothing moves. It only
+    // ever grows, so it settles.
+    for (var pass = 0; pass < 6; pass++) {
+      var moved = false;
+      for (var i = 0; i < ng; i++) {
+        final t = pu[i];
+        if (t <= 0) continue;
+        final factor = c.momentFactor(loc.type);
+        final share = i + 1 == ng ? 1.0 : 0.5;
+        final lam = c.effectiveLengthFactor * clear[i] * 1000;
+        final exi = share * loc.mxKNm * 1000 / t;
+        final eyi = share * loc.myKNm * 1000 / t;
+        var up = sizeFrom(t, factor, ap[i], aq[i], exi, eyi, lam);
+        var guard = 0;
+        while ((up.$1 > ap[i] + 1e-9 || up.$2 > aq[i] + 1e-9) && guard < 8) {
+          ap[i] = math.max(ap[i], up.$1);
+          aq[i] = math.max(aq[i], up.$2);
+          moved = true;
+          guard++;
+          up = sizeFrom(t, factor, ap[i], aq[i], exi, eyi, lam);
+        }
+      }
+      if (!moved) break;
+      // A group is never smaller than the group above it.
+      for (var i = ng - 1; i >= 0; i--) {
+        ap[i] = math.max(ap[i], i + 1 < ng ? ap[i + 1] : 0.0);
+        aq[i] = math.max(aq[i], i + 1 < ng ? aq[i + 1] : 0.0);
+      }
+      for (var i = 0; i < ng; i++) {
+        concrete[i] = ap[i] / 1000 * aq[i] / 1000 * height[i];
+        weight[i] = c.deadFactor * c.concreteDensity * concrete[i];
+        diff[i] = math.max(0.0, weight[i] - selfEstimate[i]);
+      }
+      running = 0.0;
+      for (var i = ng - 1; i >= 0; i--) {
+        running += diff[i];
+        correction[i] = running;
+      }
+      for (var i = 0; i < ng; i++) {
+        pu[i] = puBase[i] + correction[i];
+      }
+    }
+    for (var i = ng - 1; i >= 0; i--) {
+      fromAbove[i] = ap[i] > an[i] + 1e-9 || aq[i] > ao[i] + 1e-9;
+    }
+
     // What he typed on the column card, if anything. A section or a load he set
     // replaces the engine's own for that row and the checks are made on his
     // numbers, not beside them: the engine sizes, he decides.
