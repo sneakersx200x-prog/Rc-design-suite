@@ -75,22 +75,27 @@ void main() {
       );
     }
 
-    // Create it the way the form does, from the values the form shows, and
-    // read what was actually stored. The button itself is driven next; this
-    // leg holds the storage side of the claim.
-    final stored = await tester.runAsync(() async {
-      final p = await AppState.instance.store.createWithGeometry(
-        name: 'مشروع جديد ٢',
-        xSpans: const [5, 5, 5],
-        ySpans: const [6, 6],
-        floors: 5,
-        storeyHeightM: 3.1,
-        designLoadKnm2: 12.853,
-      );
-      await AppState.instance.store.save(p);
-      return AppState.instance.store.list();
-    });
-    final created = stored!.firstWhere((p) => p.name == 'مشروع جديد ٢');
+    // Drive the button itself. The create path does real file I/O, so wall
+    // clock has to pass in the real zone, and the fake zone's microtasks are
+    // flushed after it: tap, real delay, pump.
+    final button = find.text('Create the project');
+    await tester.ensureVisible(button);
+    await tester.pump();
+    await tester.tap(button);
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 400)),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    final stored = await tester.runAsync(() => AppState.instance.store.list());
+    final created = stored!.firstWhere(
+      (p) => p.name != 'المشروع القديم',
+      orElse: () => throw StateError(
+        'no project was created by the button; the list is '
+        '${stored.map((p) => p.name).toList()}',
+      ),
+    );
     expect(created.numbers('model', 'xSpans', const []), [5, 5, 5]);
     expect(created.numbers('model', 'ySpans', const []), [6, 6]);
     expect(created.number('model', 'floors', 0), 5);

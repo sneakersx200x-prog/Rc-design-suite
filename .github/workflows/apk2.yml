@@ -94,6 +94,29 @@ jobs:
       - name: Get packages
         run: flutter pub get
 
+      - name: Format, changed files only
+        # Scoped on purpose. `dart format lib test` across the package under a
+        # newer Dart rewrites 173 files at once, which buries a real change in
+        # a wall of whitespace and makes every diff unreviewable. Only the Dart
+        # files this push touches are checked, so the gate stays honest and
+        # cheap. If a formatter upgrade is ever wanted, it is its own commit
+        # with nothing else in it.
+        working-directory: .
+        run: |
+          set -euo pipefail
+          base="${{ github.event.before }}"
+          if [ -z "$base" ] || [ "$base" = "0000000000000000000000000000000000000000" ]; then
+            base="HEAD~1"
+          fi
+          git fetch --depth=1 origin "$base" 2>/dev/null || true
+          files=$(git diff --name-only "$base" HEAD -- '*.dart' || true)
+          if [ -z "$files" ]; then
+            echo "no Dart files changed in this push"
+            exit 0
+          fi
+          echo "$files"
+          dart format --output=none --set-exit-if-changed $files
+
       - name: Analyze
         run: flutter analyze
 
