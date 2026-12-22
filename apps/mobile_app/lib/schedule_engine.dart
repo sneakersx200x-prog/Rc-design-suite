@@ -9,6 +9,7 @@
 // worse than a length that says where it stops.
 
 import 'bar_schedule.dart';
+import 'ld_code.dart';
 import 'ld_rule.dart';
 import 'beam_loads.dart';
 import 'building_model.dart';
@@ -27,6 +28,9 @@ class ScheduleRow {
     required this.ldBottomMm,
     required this.ldTopMm,
     required this.availableMm,
+    required this.ldCodeMm,
+    required this.ldRequiredMm,
+    required this.ldLeftMm,
     required this.anchorage,
   });
 
@@ -58,6 +62,17 @@ class ScheduleRow {
   /// printed as one.
   final double availableMm;
 
+  /// The code's development length for this row's bottom bar: cl 4-2-5-1,
+  /// Eq 4-66 and 4-67 with the minimum on printed 4-51 and the Table 4-9
+  /// multiple, all from his own engine block at Inputs 1719 to 1730.
+  final double ldCodeMm;
+
+  /// What cl 4-2-5-3-1 asks at a simple support: ld + 0.30 d, mm.
+  final double ldRequiredMm;
+
+  /// What the row's own geometry gives: alpha (Mu / Qu) + la, mm.
+  final double ldLeftMm;
+
   /// The state of the comparison, and NOT his verdict. His own check compares
   /// against the full Ld, and at a simple support the print normally asks for a
   /// fraction of Ld beyond the face rather than all of it. Until that clause is
@@ -82,16 +97,20 @@ class BarSchedule {
 }
 
 const String scheduleNote =
-    'Ld is transcribed from his own ladder at Bars L39 to L41: the maximum of '
-    '40 d, 300 mm and K d, with K 60, 55, 50, 45, 42 or 40 by fcu band and 1.3 '
-    'on a top bar. Each row prints the Ld it needs and the anchorage its own '
-    'length gives, which is nothing, because the lengths here stop at the '
-    'support. No short or sufficient verdict is printed at a simple support: his '
-    'check compares against the full Ld, and the print normally asks '
-    'for a fraction of Ld beyond the face, so the verdict is pending the clause. '
-    'Weights use his d squared over 162.2. The row total counts the main bars '
-    'only. This schedule carries the beam lines: the slab marks are on each slab '
-    'sheet, and the column and wall bars are on their own sheets.';
+    'The anchorage is the code\'s now, from his own engine block at Inputs 1719 '
+    'to 1730: cl 4-2-5-1, Eq 4-66 and 4-67, the minimum on printed 4-51 and the '
+    'Table 4-9 multiples he transcribed. The factors are stated on the row, not '
+    'assumed: a straight bar, the plain beta case and no concrete below the bar, '
+    'which are the conservative choices. cl 4-2-5-3-1 on printed 4-56 gives the '
+    'comparison at a simple support: alpha (Mu/Qu) + la against ld + 0.30 d, and '
+    'the row prints both sides. What the row cannot check is said on it: whether '
+    'a third of the positive steel runs into the support, and the 150 mm from the '
+    'support axis to the bar end. His ladder from Bars L39 to L41 is printed '
+    'beside it as his own sheet\'s test. Lap lengths are not built: cl 4-2-5-4-1 '
+    'on printed 4-57 is not transcribed. Weights use his d squared over 162.2, '
+    'and the row total counts the main bars only. This schedule carries the beam '
+    'lines: the slab marks are on each slab sheet, and the column and wall bars '
+    'are on their own sheets.';
 
 /// The schedule for the beams of the project. Slabs, columns and footings join
 /// this list as their modules carry bar choices; nothing is invented for a member
@@ -132,6 +151,22 @@ BarSchedule scheduleForModel(BuildingModel model) {
     final ldBottom = ld.forBar(bottom.diameterMm);
     final ldTop = ld.forBar(top.diameterMm, top: true);
     const available = 0.0; // the length stops at the support
+    // The code's own anchorage, from his engine block, with the factors stated
+    // rather than assumed: a straight bar (alpha 1.00), the plain beta case
+    // (1.00) and no concrete below the bar (eta 1.00) are the conservative
+    // choices, and each is printed on the row.
+    const code = LdCode();
+    final ldCode = code.finalLd(bottom.diameterMm);
+    final simple = code.simpleSupport(
+      ldMm: ldCode,
+      dMm:
+          r.depthMm -
+          40, // d to the bottom steel, from the cover the design used
+      muKNm: r.muKNm,
+      quKN: r.shearKN,
+      laMm: available,
+      endSupportWithCompressionOnLowerEdge: false,
+    );
     rows.add(
       ScheduleRow(
         mark: line.name,
@@ -152,10 +187,14 @@ BarSchedule scheduleForModel(BuildingModel model) {
         ldBottomMm: ldBottom,
         ldTopMm: ldTop,
         availableMm: available,
+        ldCodeMm: ldCode,
+        ldRequiredMm: simple.right,
+        ldLeftMm: simple.left,
         anchorage:
-            'the length stops at the support and carries no anchorage past '
-            'its face; it needs Ld ${ldBottom.toStringAsFixed(0)} mm; verdict '
-            'pending the clause',
+            'cl 4-2-5-3-1: 1.00 x (Mu/Qu) + la = ${simple.left.toStringAsFixed(0)} mm '
+            'against ld + 0.30d = ${simple.right.toStringAsFixed(0)} mm, '
+            '${simple.met ? 'met' : 'below'}; the third-of-steel rule and the '
+            '150 mm minimum are not checkable from a cut length',
       ),
     );
   }

@@ -71,11 +71,11 @@ class SchedulePdfReport {
           'The schedule is built from the designs this set carries, so a bar '
           'here is the bar the member was designed with and not a second opinion. '
           'Nothing on this page carries a lap, and the lengths stop at the '
-          'support. The Ld line under each row prints what the ladder asks for, '
-          'what the length gives and the ratio, with no verdict: whether a '
-          'simple support needs the full Ld or a fraction of it beyond the face '
-          'is pending the clause. This sheet carries the beam lines: the slab '
-          'marks are on each slab sheet, and the column and wall bars on theirs.',
+          'support. The line under each row prints the code\'s ld, what cl '
+          '4-2-5-3-1 asks at a simple support, what the row\'s own geometry '
+          'gives, and his ladder beside it as his own sheet\'s test. This sheet '
+          'carries the beam lines: the slab marks are on each slab sheet, and '
+          'the column and wall bars on theirs.',
     );
   }
 
@@ -109,15 +109,17 @@ class SchedulePdfReport {
     ),
   );
 
-  /// The Ld line under a row: his ladder's value for the two bar sizes, and
-  /// what the row's own length gives against it, in English because the sheet
-  /// cannot set his Arabic.
+  /// The anchorage line under a row: the code's ld, what the clause asks at a
+  /// simple support, what the row's own geometry gives, and his ladder beside
+  /// it as his own sheet's test.
   pw.Widget _ldLine(ReportFonts f, ScheduleRow r) => pw.Padding(
     padding: const pw.EdgeInsets.only(left: 34, bottom: 2),
     child: pw.Text(
-      'Ld ${r.ldBottomMm.toStringAsFixed(0)} / ${r.ldTopMm.toStringAsFixed(0)} mm'
-      ' · the length stops at the support, so no anchorage past its face'
-      ' · verdict pending the clause',
+      'ld (cl 4-2-5-1) ${r.ldCodeMm.toStringAsFixed(0)} mm'
+      ' · needs ld + 0.30d = ${r.ldRequiredMm.toStringAsFixed(0)} mm'
+      ' · has 1.00(Mu/Qu) + la = ${r.ldLeftMm.toStringAsFixed(0)} mm'
+      ' · ${r.ldRequiredMm <= r.ldLeftMm ? 'met' : 'below'}'
+      ' · his ladder ${r.ldBottomMm.toStringAsFixed(0)} / ${r.ldTopMm.toStringAsFixed(0)} mm',
       style: f.t(6.4),
     ),
   );

@@ -116,9 +116,28 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
               '${r.ldBottomMm.toStringAsFixed(0)} / ${r.ldTopMm.toStringAsFixed(0)}',
               flex: 4,
             ),
-            // The comparison in words, and no verdict: the clause that says
-            // what a simple support needs against Ld has not been reported.
-            _cell(tr('anchorage'), r.anchorage, flex: 6, tone: Sheet.p.muted),
+            _cell(tr('ld, code'), r.ldCodeMm.toStringAsFixed(0), flex: 3),
+            _cell(
+              tr('needs ld + 0.30d'),
+              r.ldRequiredMm.toStringAsFixed(0),
+              flex: 4,
+            ),
+            _cell(
+              tr('has alpha(Mu/Qu)+la'),
+              r.ldLeftMm.toStringAsFixed(0),
+              flex: 4,
+            ),
+          ],
+        ),
+        const SizedBox(height: 3),
+        Row(
+          children: [
+            _cell(
+              tr('cl 4-2-5-3-1'),
+              r.anchorage,
+              flex: 10,
+              tone: Sheet.p.muted,
+            ),
           ],
         ),
       ],
