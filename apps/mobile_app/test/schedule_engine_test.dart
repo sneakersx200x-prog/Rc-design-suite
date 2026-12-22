@@ -30,10 +30,27 @@ void main() {
     expect(schedule.steelTonnes, closeTo(sum / 1000, 1e-9));
   });
 
+  test(
+    'no row prints a short or sufficient verdict while the clause is open',
+    () {
+      final schedule = scheduleForModel(BuildingModel());
+      for (final r in schedule.rows) {
+        expect(r.anchorage, contains('verdict pending the clause'));
+        expect(r.anchorage, isNot(contains('قصير')));
+        expect(r.anchorage, isNot(contains('كافٍ')));
+        // The words say what the zero means, so the row cannot be read as a
+        // measurement that came out at zero.
+        expect(r.anchorage, contains('stops at the support'));
+        expect(r.anchorage, contains('no anchorage past its face'));
+        expect(r.anchorage, isNot(contains('available 0')));
+      }
+    },
+  );
+
   test('the note says what the lengths and the total leave out', () {
     final schedule = scheduleForModel(BuildingModel());
-    expect(schedule.note, contains('Ld is transcribed now'));
-    expect(schedule.note, contains('every row reads short'));
+    expect(schedule.note, contains('Ld is transcribed'));
+    expect(schedule.note, contains('verdict is pending the clause'));
     expect(schedule.note, contains('main bars only'));
   });
 }

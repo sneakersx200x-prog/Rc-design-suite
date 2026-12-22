@@ -26,6 +26,7 @@ class ScheduleRow {
     required this.status,
     required this.ldBottomMm,
     required this.ldTopMm,
+    required this.availableMm,
     required this.anchorage,
   });
 
@@ -52,9 +53,16 @@ class ScheduleRow {
   final double ldBottomMm;
   final double ldTopMm;
 
-  /// What the row's own length gives that anchorage, in his three words
-  /// (Bars N39 to N41). The lengths here stop at the support, so the anchorage
-  /// is nil and the verdict says so rather than staying silent.
+  /// What the row's own length gives of that anchorage, mm: nothing, because
+  /// the length stops at the support. It is not a measured zero and it is not
+  /// printed as one.
+  final double availableMm;
+
+  /// The state of the comparison, and NOT his verdict. His own Table 9-4 check
+  /// compares against the full Ld, and at a simple support the print normally
+  /// asks for a fraction of Ld beyond the face rather than all of it. Until that
+  /// clause is reported by the workbook line, the row prints the length it has,
+  /// the Ld it needs and the ratio, and says the verdict is pending.
   final String anchorage;
 }
 
@@ -73,14 +81,14 @@ class BarSchedule {
 }
 
 const String scheduleNote =
-    'Ld is transcribed now, from his own ladder at Bars L39 to L41: the '
-    'maximum of 40 d, 300 mm and K d, with K 60, 55, 50, 45, 42 or 40 by fcu '
-    'band and 1.3 on a top bar. Each row prints its Ld and the anchorage its '
-    'own length gives, checked the way his Table 9-4 note reads it: at or above '
-    'Ld is sufficient, at or above 0.75 Ld needs its hook, below that is short. '
-    'The lengths here still stop at the support, so every row reads short; his '
-    'own beam B12 prints the same verdict against its own lengths. Weights use '
-    'his d squared over 162.2. The row total counts the main bars only.';
+    'Ld is transcribed from his own ladder at Bars L39 to L41: the maximum of '
+    '40 d, 300 mm and K d, with K 60, 55, 50, 45, 42 or 40 by fcu band and 1.3 '
+    'on a top bar. Each row prints the Ld it needs and the anchorage its own '
+    'length gives, which is nothing, because the lengths here stop at the '
+    'support. No short or sufficient verdict is printed at a simple support: his '
+    'Table 9-4 check compares against the full Ld, and the print normally asks '
+    'for a fraction of Ld beyond the face, so the verdict is pending the clause. '
+    'Weights use his d squared over 162.2. The row total counts the main bars only.';
 
 /// The schedule for the beams of the project. Slabs, columns and footings join
 /// this list as their modules carry bar choices; nothing is invented for a member
@@ -88,7 +96,11 @@ const String scheduleNote =
 BarSchedule scheduleForModel(BuildingModel model) {
   final rows = <ScheduleRow>[];
   for (final line in model.beamLines) {
-    final d = designBeamLineWithLoads(model, line, columnWidthM: model.columnSideM);
+    final d = designBeamLineWithLoads(
+      model,
+      line,
+      columnWidthM: model.columnSideM,
+    );
     final r = d.design;
     final spanCount = line.beams.length;
     final spanM = line.beams.isEmpty
@@ -116,24 +128,33 @@ BarSchedule scheduleForModel(BuildingModel model) {
     const ld = LdRule();
     final ldBottom = ld.forBar(bottom.diameterMm);
     final ldTop = ld.forBar(top.diameterMm, top: true);
-    final anchorage = ld.check(availableMm: 0, diameterMm: bottom.diameterMm);
-    rows.add(ScheduleRow(
-      mark: line.name,
-      member: 'Beam ${line.name}, $spanCount span${spanCount == 1 ? '' : 's'}',
-      section: '${r.widthMm.toStringAsFixed(0)}×${r.depthMm.toStringAsFixed(0)}',
-      bottomBars: bottom.label,
-      topBars: top.label,
-      // The spacing at the support first, then the maximum allowed, because a
-      // fixer sets the tight one first and the loose one between.
-      stirrups: 'T${r.stirrupBarMm.toStringAsFixed(0)}@'
-          '${r.stirrupSpacingMm.toStringAsFixed(0)} / '
-          '${r.stirrupMaxSpacingMm.toStringAsFixed(0)}',
-      steelKg: steelKg,
-      status: r.shearLine, // q <= qcu on this line, in the design's own words
-      ldBottomMm: ldBottom,
-      ldTopMm: ldTop,
-      anchorage: anchorage,
-    ));
+    const available = 0.0; // the length stops at the support
+    rows.add(
+      ScheduleRow(
+        mark: line.name,
+        member:
+            'Beam ${line.name}, $spanCount span${spanCount == 1 ? '' : 's'}',
+        section:
+            '${r.widthMm.toStringAsFixed(0)}×${r.depthMm.toStringAsFixed(0)}',
+        bottomBars: bottom.label,
+        topBars: top.label,
+        // The spacing at the support first, then the maximum allowed, because a
+        // fixer sets the tight one first and the loose one between.
+        stirrups:
+            'T${r.stirrupBarMm.toStringAsFixed(0)}@'
+            '${r.stirrupSpacingMm.toStringAsFixed(0)} / '
+            '${r.stirrupMaxSpacingMm.toStringAsFixed(0)}',
+        steelKg: steelKg,
+        status: r.shearLine, // q <= qcu on this line, in the design's own words
+        ldBottomMm: ldBottom,
+        ldTopMm: ldTop,
+        availableMm: available,
+        anchorage:
+            'the length stops at the support and carries no anchorage past '
+            'its face; it needs Ld ${ldBottom.toStringAsFixed(0)} mm; verdict '
+            'pending the clause',
+      ),
+    );
   }
   return BarSchedule(rows: rows, note: scheduleNote);
 }

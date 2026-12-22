@@ -45,6 +45,13 @@ class LdRule {
   }
 
   /// His N39 to N41 verdict, in his own three words.
+  ///
+  /// NOT applied to a simple support by the schedule. His cell compares against
+  /// the full Ld, while the print normally asks for a fraction of Ld beyond the
+  /// face of the support; until the clause is reported, the schedule prints the
+  /// available length, the Ld and the ratio and leaves the verdict open. The
+  /// rule itself stays here, tested, because it is his cell and it will be the
+  /// rule again the moment the clause settles what it is applied to.
   String check({
     required double availableMm,
     required double diameterMm,

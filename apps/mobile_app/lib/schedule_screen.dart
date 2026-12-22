@@ -116,15 +116,9 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
               '${r.ldBottomMm.toStringAsFixed(0)} / ${r.ldTopMm.toStringAsFixed(0)}',
               flex: 4,
             ),
-            // His word, without the cell's leading symbol: the symbol has no
-            // glyph in the app's fonts and prints as a box, and the colour on
-            // the row already carries the severity.
-            _cell(
-              tr('anchorage'),
-              r.anchorage.replaceFirst(RegExp(r'^[⚠ℹ✓]\s*'), ''),
-              flex: 6,
-              tone: Sheet.p.review,
-            ),
+            // The comparison in words, and no verdict: the clause that says
+            // what a simple support needs against Ld has not been reported.
+            _cell(tr('anchorage'), r.anchorage, flex: 6, tone: Sheet.p.muted),
           ],
         ),
       ],

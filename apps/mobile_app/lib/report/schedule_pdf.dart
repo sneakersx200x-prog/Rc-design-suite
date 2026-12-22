@@ -5,7 +5,6 @@
 import 'package:pdf/widgets.dart' as pw;
 
 import '../schedule_engine.dart';
-import '../ld_rule.dart';
 import 'report_fonts.dart';
 import 'report_shell.dart';
 
@@ -72,8 +71,10 @@ class SchedulePdfReport {
           'The schedule is built from the designs this set carries, so a bar '
           'here is the bar the member was designed with and not a second opinion. '
           'Nothing on this page carries a lap, and the lengths stop at the '
-          'support: the Ld line under each row prints what the ladder asks for '
-          'and what the length gives, which is why every row reads short.',
+          'support. The Ld line under each row prints what the ladder asks for, '
+          'what the length gives and the ratio, with no verdict: whether a '
+          'simple support needs the full Ld or a fraction of it beyond the face '
+          'is pending the clause.',
     );
   }
 
@@ -114,7 +115,8 @@ class SchedulePdfReport {
     padding: const pw.EdgeInsets.only(left: 34, bottom: 2),
     child: pw.Text(
       'Ld ${r.ldBottomMm.toStringAsFixed(0)} / ${r.ldTopMm.toStringAsFixed(0)} mm'
-      ' · anchorage 0 mm · ${LdRule.english(r.anchorage)}',
+      ' · the length stops at the support, so no anchorage past its face'
+      ' · verdict pending the clause',
       style: f.t(6.4),
     ),
   );
