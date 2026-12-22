@@ -1,0 +1,122 @@
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:astruct/pile_cap_engine.dart';
+
+/// Every expectation here is a cell of his `كاب خوازيق Pile Cap` sheet.
+/// Nothing is rounded to make a check pass: where the app disagrees, the
+/// test fails and says by how much.
+void main() {
+  final d = PileCapDesign(const PileCapInput());
+
+  test('inputs and depth reproduce his C7 to C25 and C77', () {
+    expect(d.d, closeTo(1405, 0.5)); // C77
+    expect(d.pileX.first, closeTo(780, 0.5)); // C28 through the 9-grid preset
+    expect(d.centroidX, closeTo(2600, 0.5)); // C64
+    expect(d.sumDx2, closeTo(19874400, 1)); // C66
+    expect(d.sumDy2, closeTo(19874400, 1)); // C67
+  });
+
+  test('pile reactions reproduce his C68 to C71', () {
+    expect(d.qMax, closeTo(666.667, 0.01)); // C68
+    expect(d.qMin, closeTo(666.667, 0.01)); // C69
+    expect(d.sumQ, closeTo(6000, 0.01)); // C70
+    expect(d.pileRatio, closeTo(0.444444, 1e-5)); // C71
+    expect(d.pilesWithinCapacity, isTrue);
+  });
+
+  test('validation reproduces his C51, C53 and C57 to C59', () {
+    expect(d.minEdgeDistance, closeTo(780, 0.5)); // C51
+    expect(d.minSpacing, closeTo(1820, 0.5)); // C53
+    expect(d.exMm, closeTo(0, 1e-9)); // C57
+    expect(d.insideKern, isTrue); // C59
+    expect(d.spacingOk, isTrue); // C54
+    expect(d.edgeOk, isTrue); // C52
+  });
+
+  test('punching at the column reproduces his C78 to C89', () {
+    expect(d.criticalPerimeter, closeTo(8020, 0.5)); // C78
+    expect(d.pilesDeducted, closeTo(1.010722, 1e-5)); // C79
+    expect(d.qUpColumn, closeTo(5326.185, 0.01)); // C80
+    expect(d.qUpColumnStress, closeTo(0.472678, 1e-5)); // C81
+    expect(d.lambdaS, closeTo(0.918504, 1e-5)); // C82
+    expect(d.qCupA, closeTo(2.959983, 1e-5)); // C85
+    expect(d.qCupB, closeTo(1.947037, 1e-5)); // C86
+    expect(d.qCupCap, closeTo(1.298025, 1e-5)); // C87
+    expect(d.qCup, closeTo(1.298025, 1e-5)); // C88
+    expect(d.punchingRatio, closeTo(0.364152, 1e-5)); // C89
+  });
+
+  test('punching at the pile reproduces his C95 to C101', () {
+    expect(d.pilePerimeter, closeTo(6298.893, 0.01)); // C95
+    expect(d.qUpPileStress, closeTo(0.075330, 1e-5)); // C96
+    expect(d.qCupPileA, closeTo(3.589187, 1e-5)); // C97
+    expect(d.qCupPile, closeTo(1.298025, 1e-5)); // C100
+    expect(d.pilePunchingRatio, closeTo(0.058034, 1e-5)); // C101
+  });
+
+  test('one-way shear reproduces his C106 to C123', () {
+    expect(d.shearSectionRight, closeTo(3205, 0.5)); // C106
+    expect(d.shearSectionLeft, closeTo(-205, 0.5)); // C107
+    expect(d.shearX, closeTo(2000, 0.5)); // C110
+    expect(d.shearStressX, closeTo(0.273748, 1e-5)); // C112
+    expect(d.qCu, closeTo(0.715542, 1e-5)); // C120
+    expect(d.qUMax, closeTo(3.130495, 1e-5)); // C121
+    expect(d.shearRatioX, closeTo(0.382574, 1e-5)); // C122
+    expect(d.shearRatioY, closeTo(0.382574, 1e-5)); // C123
+  });
+
+  test('flexure reproduces his C129 to C145', () {
+    expect(d.momentX, closeTo(6840, 0.5)); // C131
+    expect(d.momentY, closeTo(6840, 0.5)); // C134
+    expect(d.flexureDepth, closeTo(1415, 0.5)); // C135
+    expect(d.k, closeTo(13.4, 1e-6)); // C136
+    expect(d.asX, closeTo(14256.005, 0.5)); // C137
+    expect(d.rMax, closeTo(0.189, 1e-9)); // C139
+    expect(d.muMaxX, closeTo(39355.7346, 0.5)); // C140
+    expect(d.barsX, 75); // C142
+    expect(d.spacingX, closeTo(68.243243, 1e-4)); // C144
+    expect(d.asMinPerMetre, closeTo(2250, 0.5)); // C237
+  });
+
+  test('strut and tie reproduces his C150 to C156', () {
+    expect(d.strutArm, closeTo(2620, 0.5)); // C152
+    expect(d.tanTheta, closeTo(0.540076, 1e-5)); // C153
+    expect(d.thetaDeg, closeTo(28.372432, 1e-5)); // C154
+    expect(d.tensionKn, closeTo(1234.393, 0.01)); // C155
+    expect(d.compressionKn, closeTo(1402.915, 0.01)); // C156
+  });
+
+  test('bearing reproduces his C161 to C165', () {
+    expect(d.bearingArea, closeTo(360000, 0.5)); // C161
+    expect(d.bearingFactor, closeTo(2, 1e-9)); // C162
+    expect(d.bearingCapacityKn, closeTo(9648, 0.5)); // C163
+    expect(d.bearingRatio, closeTo(0.621891, 1e-5)); // C165
+  });
+
+  test('anchorage reproduces his C170 to C175', () {
+    expect(d.fBu, closeTo(1.341641, 1e-5)); // C170
+    expect(d.ld, closeTo(972.203, 0.01)); // C171
+    expect(d.ldMin, closeTo(800, 0.5)); // C172
+    expect(d.availableAnchorage, closeTo(1125, 0.5)); // C174
+    expect(d.anchorageRatio, closeTo(0.864181, 1e-5)); // C175
+  });
+
+  test('cracking reproduces his C181 to C189', () {
+    expect(d.asPerMetre, closeTo(4531.143, 0.01)); // C181
+    expect(d.aCef, closeTo(212500, 0.5)); // C182
+    expect(d.rhoR, closeTo(0.021323, 1e-5)); // C183
+    expect(d.sRm, closeTo(143.795313, 1e-5)); // C184
+    expect(d.momentService, closeTo(4885.714, 0.01)); // C185
+    expect(d.fs, closeTo(162.823835, 1e-5)); // C186
+    expect(d.epsSm, closeTo(0.000814119, 1e-8)); // C187
+    expect(d.wk, closeTo(0.199013, 1e-5)); // C188
+    expect(d.crackRatio, closeTo(0.995065, 1e-5)); // C189
+  });
+
+  test('quantities reproduce his C287 to C291', () {
+    expect(d.steelBottomKg, closeTo(1868.109, 0.01)); // C287
+    expect(d.steelTopKg, closeTo(621.707, 0.01)); // C288
+    expect(d.concreteM3, closeTo(40.56, 0.005)); // C290
+    expect(d.formworkM2, closeTo(31.2, 0.005)); // C291
+  });
+}
