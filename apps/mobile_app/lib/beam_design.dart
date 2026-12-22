@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'beam_engine.dart';
 import 'cover_inputs.dart';
 import 'continuous_beam.dart';
@@ -32,6 +34,7 @@ class BeamDesignInputs {
   });
 
   final double widthMm, fcu, fy, coverMm, bottomBarMm, topBarMm, stirrupMm;
+
   /// The flange width the beam is designed with, from his own AQ8 formula in
   /// lib/beam_loads.dart: bw + MIN(alpha L / 2, ...). That is a different cell
   /// from b_e (cl 6-3-1-8, Eqs 6-27), and the two must not be swapped: on his
@@ -150,13 +153,15 @@ class BeamDesign {
   String get shearLine => qMPa <= qcuMPa
       ? '${qMPa.toStringAsFixed(2)} MPa against ${qcuMPa.toStringAsFixed(2)} MPa, concrete alone carries it'
       : '${qMPa.toStringAsFixed(2)} MPa against ${qcuMPa.toStringAsFixed(2)} MPa, stirrups carry the excess '
-          'at ${stirrupSpacingMm.toStringAsFixed(0)} mm centres';
+            'at ${stirrupSpacingMm.toStringAsFixed(0)} mm centres';
   bool get flexureOk => muLimKNm >= muKNm;
   double get asGoverningMm2 => asPosMm2 > asNegMm2 ? asPosMm2 : asNegMm2;
 }
 
 BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
-  final mu = inp.momentOverrideKNm > 0 ? inp.momentOverrideKNm : result.designMoment;
+  final mu = inp.momentOverrideKNm > 0
+      ? inp.momentOverrideKNm
+      : result.designMoment;
   // The design shear is what arrives from one side at the face of the column,
   // not the support reaction, which is both spans pushing in together.
   final q = inp.shearOverrideKN > 0
@@ -172,6 +177,55 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
   // moment of 98.9 and size 315 mm2 against it.
   final asNegLeft = asNeg;
   final asNegRight = asNeg;
+
+  // His depth rule, read out of his Beams sheet cell by cell (Z and AA columns):
+  // the depth is the larger of the deflection depth and the moment depth, each
+  // rounded up to 50 mm, and the engine may not choose a shallower section.
+  //
+  // Deflection depth: U = L(mm) / (ratio x mf_fy) with the span/depth ratio from
+  // his Tables C60/C61/C62 (12 simply supported, 14 one end continuous, 16 both
+  // ends) and mf_fy 0.9714286 from Loads C18; never below tb_min 400 (Inputs
+  // C65); rounded up to 50.
+  // Moment depth: d = sqrt(M / (bm_kstr x K_lim x fcd x b)) with bm_kstr 0.8
+  // (Tables C21) and K_lim 0.223232 (Loads C17), then t = d + cover 25 (Inputs
+  // C33) + stirrup 8 (C43) + the larger top/extra bar 16 (C41/C42) + half of
+  // max(25, extra) for the bar below; rounded up to 50.
+  double hisDepthMm() {
+    final spanM = result.spans.isEmpty
+        ? 0.0
+        : result.spans.map((e) => e.lengthM).reduce((a, b) => a > b ? a : b);
+    if (spanM <= 0) return 0;
+    final spanCount = result.spans.length;
+    var deflection = 0.0;
+    for (var i = 0; i < spanCount; i++) {
+      final d = i + 1;
+      final ratio = spanCount == 1
+          ? 12.0
+          : d == 1
+          ? 14.0
+          : d == spanCount
+          ? 16.0
+          : 14.0;
+      final u = spanM * 1000 / (ratio * 0.971428571428571);
+      if (u > deflection) deflection = u;
+    }
+    final v = deflection < 400 ? 400.0 : (deflection / 50).ceil() * 50.0;
+    const bmKstr = 0.8;
+    const kLim = 0.223232;
+    final fcd = 0.67 * inp.fcu / 1.5;
+    final m = mu > asNeg ? mu : asNeg;
+    final dReq = math.sqrt(m * 1000000 / (bmKstr * kLim * fcd * 250.0));
+    final tMoment =
+        dReq +
+        inp.coverMm +
+        inp.stirrupMm +
+        (inp.topBarMm > inp.stirrupMm ? inp.topBarMm : inp.stirrupMm) +
+        ((25.0 > inp.stirrupMm ? 25.0 : inp.stirrupMm) / 2);
+    final z = (tMoment / 50).ceil() * 50.0;
+    return v > z ? v : z;
+  }
+
+  final hisDepth = hisDepthMm();
 
   // A stirrup spacing below this is not a design, it is a section that is too
   // small. 75 mm is engineering judgement, not a code value, and the screen
@@ -204,11 +258,17 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
     }
     return out;
   }
+
   var flexureOnly = 0.0;
 
-  (bool, BeamResult, double, double, double, double) tryAt(double depth, double w,
-      {required bool cap}) {
-    if (cap && inp.maxDepthMm > 0 && depth > inp.maxDepthMm) return (false, _dummy, 0, 0, 0, 0);
+  (bool, BeamResult, double, double, double, double) tryAt(
+    double depth,
+    double w, {
+    required bool cap,
+  }) {
+    if (cap && inp.maxDepthMm > 0 && depth > inp.maxDepthMm) {
+      return (false, _dummy, 0, 0, 0, 0);
+    }
     for (final legs in legOptions) {
       for (final bar in barOptions) {
         final r = designBeam(
@@ -251,6 +311,9 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
   // web will do, and it does not get wider when a little depth will do.
   var bestArea = double.infinity;
   for (var depth = 300.0; depth <= 1400.0; depth += 50) {
+    // His rule sets a floor on the depth: a shallower section is not one he
+    // would design, whatever it might carry.
+    if (hisDepth > 0 && depth < hisDepth) continue;
     if (flexureOnly == 0) {
       final probe = designBeam(
         width: 250,
@@ -344,18 +407,28 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
       : inp.headroomM;
   if (overran) {
     governing = gov(
-        'no section fits the {0} m headroom: the shallowest section that works still leaves {1} m, and the card says so',
-        [inp.headroomM.toStringAsFixed(1), headroom.toStringAsFixed(2)]);
+      'no section fits the {0} m headroom: the shallowest section that works still leaves {1} m, and the card says so',
+      [inp.headroomM.toStringAsFixed(1), headroom.toStringAsFixed(2)],
+    );
   } else if (flexureOnly > 0 && flexureOnly < bestDepth) {
-    governing = gov('shear and the buildable stirrup spacing: flexure alone would have allowed {0} mm',
-        [flexureOnly.toStringAsFixed(0)]);
+    governing = gov(
+      'shear and the buildable stirrup spacing: flexure alone would have allowed {0} mm',
+      [flexureOnly.toStringAsFixed(0)],
+    );
   } else if (bestWidth > 250) {
-    governing = gov('shear: the web was widened from 250 mm to {0} mm rather than making the beam deeper',
-        [bestWidth.toStringAsFixed(0)]);
+    governing = gov(
+      'shear: the web was widened from 250 mm to {0} mm rather than making the beam deeper',
+      [bestWidth.toStringAsFixed(0)],
+    );
   } else if (bestLegs > 2 || bestBar > inp.stirrupMm) {
     governing = gov(
-        'shear: carried by {0} legs of T{1} at {2} mm, so the depth did not have to grow for it',
-        [bestLegs.toStringAsFixed(0), bestBar.toStringAsFixed(0), spacing.toStringAsFixed(0)]);
+      'shear: carried by {0} legs of T{1} at {2} mm, so the depth did not have to grow for it',
+      [
+        bestLegs.toStringAsFixed(0),
+        bestBar.toStringAsFixed(0),
+        spacing.toStringAsFixed(0),
+      ],
+    );
   } else {
     governing = chosen.q <= chosen.qcu
         ? gov('flexure; the concrete alone carries the shear', const [])
@@ -368,7 +441,9 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
     // The area, not the moment. This line once passed the moment through as
     // the area, which is why the card printed a hogging requirement of 99 mm2
     // beside a design moment of 98.9.
-    asNegMm2: chosen.asNegLeft > chosen.asNegRight ? chosen.asNegLeft : chosen.asNegRight,
+    asNegMm2: chosen.asNegLeft > chosen.asNegRight
+        ? chosen.asNegLeft
+        : chosen.asNegRight,
     asMinMm2: chosen.asMin,
     muLimKNm: chosen.muLimTop,
     muKNm: mu,
@@ -403,7 +478,27 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
   );
 }
 
-final _dummy = BeamResult(0, 0, 0, 0, 0, 0, 0, 0, 0, '', '', 0, 0, 0, 0, 0, 0, 0, 0);
+final _dummy = BeamResult(
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  '',
+  '',
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+);
 
 /// The fire line, read from the cover he typed rather than from a sentence
 /// written into this file.
