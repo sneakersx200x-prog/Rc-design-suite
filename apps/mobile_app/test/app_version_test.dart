@@ -20,7 +20,7 @@ void main() {
   });
 
   test('the notice carries the version in the words he reads', () {
-    expect(Ownership.version, 'v1.11.0 (build 8)');
+    expect(Ownership.version, 'v1.11.1 (build 9)');
     expect(Ownership.plain, contains('Monsha'));
   });
 }

@@ -127,13 +127,6 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const ScheduleScreen(),
     ),
     _Module(
-      tr('Steel'),
-      tr('Steel structures'),
-      GlyphKind.steel,
-      _Engine.none,
-      null,
-    ),
-    _Module(
       tr('Analysis'),
       tr('The frame, line by line'),
       GlyphKind.analysis,
