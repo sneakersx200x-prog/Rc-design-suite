@@ -11,6 +11,7 @@ import 'app_state.dart';
 import 'l10n.dart';
 import 'report/report_action.dart';
 import 'report/set_from_model.dart';
+import 'schedule_engine.dart';
 import 'wall_engine.dart';
 import 'walls_screen.dart';
 
@@ -74,6 +75,7 @@ class _SetReportButtonState extends State<_SetReportButton> {
           // The project's own walls, designed by the same engine the walls
           // screen uses, so the sheet in the set prints what the screen shows.
           walls: designWalls(projectWalls() ?? const [], demoWallConfig),
+          schedule: scheduleForModel(model),
         ).build(),
       );
       messenger?.showSnackBar(SnackBar(content: Text(trf('Saved: {0}', [path]))));

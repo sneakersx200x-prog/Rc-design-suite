@@ -9,6 +9,8 @@ import '../family_verdict.dart';
 import 'set_pdf.dart';
 import 'slab_pdf.dart';
 import 'wall_pdf.dart';
+import 'schedule_pdf.dart';
+import '../schedule_engine.dart';
 import '../wall_engine.dart';
 
 /// The floor set for the project in the app: one document carrying a sheet for
@@ -23,6 +25,7 @@ SetPdfReport setForModel(
   required DateTime date,
   required bool isDemo,
   List<WallDesign> walls = const [],
+  BarSchedule? schedule,
 }) {
   final panels = <({String id, TwoWayDesign design})>[];
   for (final p in model.panels) {
@@ -99,6 +102,21 @@ SetPdfReport setForModel(
                 wall: walls[i],
                 isDemo: isDemo,
               ).page(f, doc, sheetNumber: first + i, sheetCount: total),
+          ],
+        ),
+      if (schedule != null && schedule.rows.isNotEmpty)
+        ReportMember(
+          title: 'Bar schedule',
+          count: 1,
+          verdicts: const ['OPEN: bars chosen from the designs, no lap or anchorage carried'],
+          page: (f, doc, first, total) => [
+            SchedulePdfReport(
+              projectName: projectName,
+              revision: revision,
+              date: date,
+              schedule: schedule,
+              isDemo: isDemo,
+            ).page(f, doc, sheetNumber: first, sheetCount: total),
           ],
         ),
       ReportMember(

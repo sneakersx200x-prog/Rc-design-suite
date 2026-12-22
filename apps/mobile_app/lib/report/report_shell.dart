@@ -54,6 +54,10 @@ class ReportShell {
     required pw.Widget Function(double height) drawing,
     required String note,
     required String documentTitle,
+    /// A sheet that is all table, like the bar schedule, has nothing to draw.
+    /// It says so here rather than printing an empty DRAWING heading with a
+    /// blank box under it, which reads as a drawing that failed to appear.
+    bool showDrawing = true,
     int sheetNumber = 1,
     int sheetCount = 1,
   }) {
@@ -80,23 +84,26 @@ class ReportShell {
                 pw.SizedBox(height: 10),
                 ...flow,
                 pw.SizedBox(height: 8),
-                heading(f, 'DRAWING'),
-                pw.SizedBox(height: 2),
-                pw.Expanded(
-                  child: pw.LayoutBuilder(
-                    builder: (ctx, box) {
-                      final left = (box?.maxHeight ?? 0) - 22;
-                      // If the tables ever grow until nothing is left for the
-                      // drawing, the sheet fails loudly instead of pushing words
-                      // off the page the way the footer once was pushed.
-                      if (left < 90) {
-                        throw StateError('page content does not fit: '
-                            '${left.toStringAsFixed(0)} pt left for the drawing');
-                      }
-                      return drawing(left);
-                    },
+                if (showDrawing) ...[
+                  heading(f, 'DRAWING'),
+                  pw.SizedBox(height: 2),
+                  pw.Expanded(
+                    child: pw.LayoutBuilder(
+                      builder: (ctx, box) {
+                        final left = (box?.maxHeight ?? 0) - 22;
+                        // If the tables ever grow until nothing is left for the
+                        // drawing, the sheet fails loudly instead of pushing words
+                        // off the page the way the footer once was pushed.
+                        if (left < 90) {
+                          throw StateError('page content does not fit: '
+                              '${left.toStringAsFixed(0)} pt left for the drawing');
+                        }
+                        return drawing(left);
+                      },
+                    ),
                   ),
-                ),
+                ] else
+                  pw.Spacer(),
                 pw.Text(note, style: f.t(6.8, color: muted)),
                 pw.SizedBox(height: footerReserve),
               ],

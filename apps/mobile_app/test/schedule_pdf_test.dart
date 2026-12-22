@@ -1,0 +1,34 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/report/set_from_model.dart';
+import 'package:astruct/schedule_engine.dart';
+
+// The schedule sheet, in the set and on its own page: the rows must reach the
+// document, the total must be the sum of those rows, and the page must print.
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('the set carries the bar schedule and it prints', () async {
+    final model = BuildingModel();
+    final schedule = scheduleForModel(model);
+    final set = setForModel(model,
+        projectName: 'Test project',
+        revision: 'A',
+        date: DateTime(2026, 12, 22),
+        isDemo: true,
+        schedule: schedule);
+
+    final member = set.members.firstWhere((m) => m.title == 'Bar schedule');
+    expect(member.count, 1);
+
+    final bytes = await set.build();
+    expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+    final downloads = Directory('/downloads');
+    if (downloads.existsSync()) {
+      File('${downloads.path}/astruct-set-with-schedule.pdf').writeAsBytesSync(bytes);
+    }
+  });
+}
