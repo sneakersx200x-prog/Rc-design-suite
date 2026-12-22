@@ -24,6 +24,7 @@ class ScheduleRow {
     required this.section,
     required this.bottomBars,
     required this.topBars,
+    required this.topLayers,
     required this.stirrups,
     required this.steelKg,
     required this.status,
@@ -45,6 +46,11 @@ class ScheduleRow {
   final String section;
   final String bottomBars;
   final String topBars;
+
+  /// How many layers the top steel needs in this web, counted across both top
+  /// groups together. The string says it too; this is the number the drawing
+  /// reads rather than parsing the words back.
+  final int topLayers;
   final String stirrups;
 
   /// The steel this row accounts for, kg: the bars as chosen, plus the stirrups
@@ -133,6 +139,27 @@ const String scheduleNote =
     'lines: the slab marks are on each slab sheet, and the column and wall bars '
     'are on their own sheets.';
 
+/// How many layers a group of bars needs in a web, counting every group in the
+/// zone together: the clear width is the section less the two covers and the two
+/// links, and the code's minimum clear spacing is the larger of the bar diameter
+/// and 25 mm, so the governing diameter is the largest in the zone.
+int layersInWeb({
+  required double widthMm,
+  required double coverMm,
+  required double stirrupMm,
+  required List<(int, double)> groups,
+}) {
+  final live = groups.where((g) => g.$1 > 0).toList();
+  if (live.isEmpty) return 0;
+  final clear = widthMm - 2 * coverMm - 2 * stirrupMm;
+  final dia = live.map((g) => g.$2).reduce((a, b) => a > b ? a : b);
+  final gap = dia > 25 ? dia : 25.0;
+  final perLayer = ((clear + gap) / (dia + gap)).floor();
+  if (perLayer <= 0) return 0;
+  final total = live.fold<int>(0, (a, g) => a + g.$1);
+  return (total / perLayer).ceil();
+}
+
 /// The same schedule with the slab marks added, from the panel designs the set
 /// already carries. The beam rows are not touched.
 BarSchedule scheduleWithPanels(
@@ -207,6 +234,31 @@ BarSchedule scheduleForModel(
             maxBars: 8,
           )
         : null;
+    // The top arrangement, counted across both groups together. The layer note
+    // below tests one group at a time, which is right for a group on its own
+    // and wrong for the support, where the continuous bars and the extra bars
+    // sit in the same top zone: 4 T12 + 2 T16 is six bars, and six bars at the
+    // code's pitch do not fit one line in a 250 web. The count that matters is
+    // the count in the zone.
+    final topGroups = <(int, double)>[
+      (continuous.count, continuous.diameterMm),
+      if (extra != null) (extra.count, extra.diameterMm),
+    ];
+    final topLayers = layersInWeb(
+      widthMm: r.widthMm,
+      coverMm: 25,
+      stirrupMm: hisBeamStirrupMm,
+      groups: topGroups,
+    );
+    final topCount = topGroups.fold<int>(0, (a, g) => a + g.$1);
+    final topLabels = extra == null
+        ? continuous.label
+        : '${continuous.label} + ${extra.label}';
+    final topZoneNote = topLayers <= 1
+        ? ''
+        : '$topCount top bars ($topLabels) need $topLayers layers '
+              'in a ${r.widthMm.toStringAsFixed(0)} mm web; ';
+
     // The stirrup weight is not carried on BeamDesign, so the row counts the
     // bars it can see and says the stirrups are outside its total rather than
     // inventing a number for them.
@@ -274,7 +326,9 @@ BarSchedule scheduleForModel(
         bottomBars: bottom.label,
         topBars: extra == null
             ? '${continuous.label} cont'
-            : '${continuous.label} cont + ${extra.label} extra',
+            : '${continuous.label} cont + ${extra.label} extra'
+                  '${topLayers > 1 ? ', $topLayers layers' : ''}',
+        topLayers: topLayers,
         // The spacing at the support first, then the maximum allowed, because a
         // fixer sets the tight one first and the loose one between.
         stirrups:
@@ -283,7 +337,7 @@ BarSchedule scheduleForModel(
             '${r.stirrupMaxSpacingMm.toStringAsFixed(0)}',
         steelKg: steelKg,
         status:
-            '${layerNote(bottom)}${layerNote(continuous)}'
+            '${layerNote(bottom)}$topZoneNote${layerNote(continuous)}'
             '${extra == null ? '' : layerNote(extra)}${r.shearLine}',
         ldBottomMm: ldBottom,
         ldTopMm: ldTop,
