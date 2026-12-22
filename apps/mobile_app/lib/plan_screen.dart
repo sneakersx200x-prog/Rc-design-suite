@@ -10,6 +10,7 @@ import 'design/rectangle_plan.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'loads_engine.dart';
+import 'number_input.dart';
 
 // ---- the model, in plan ---------------------------------------------------
 // He draws the grid and the app places a column at every intersection, works
@@ -64,11 +65,11 @@ class _PlanScreenState extends State<PlanScreen> {
 
   BuildingModel get _model {
     final xs = _x
-        .map((c) => double.tryParse(c.text.trim()) ?? 0)
+        .map((c) => parseNumber(c.text) ?? 0)
         .where((v) => v > 0)
         .toList();
     final ys = _y
-        .map((c) => double.tryParse(c.text.trim()) ?? 0)
+        .map((c) => parseNumber(c.text) ?? 0)
         .where((v) => v > 0)
         .toList();
     return BuildingModel(
@@ -76,7 +77,7 @@ class _PlanScreenState extends State<PlanScreen> {
       ySpans: ys.isEmpty ? const [6] : ys,
       designLoadKnm2: _designLoad,
       floors: int.tryParse(_floors.text.trim()) ?? 1,
-      storeyHeightM: double.tryParse(_storey.text.trim()) ?? 3.1,
+      storeyHeightM: parseNumber(_storey.text) ?? 3.1,
     );
   }
 

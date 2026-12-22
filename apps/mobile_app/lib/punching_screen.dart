@@ -17,6 +17,7 @@ import 'design/tokens.dart';
 import 'family_verdict.dart';
 import 'l10n.dart';
 import 'punching_engine.dart';
+import 'number_input.dart';
 
 /// The project's punching case, read from its own store: punching/case, one
 /// object with the sheet's own keys. Null when the project holds no case, so a
@@ -116,7 +117,7 @@ class _PunchingScreenState extends State<PunchingScreen> {
   double? _num(TextEditingController c) {
     final t = c.text.trim();
     if (t.isEmpty) return null;
-    return double.tryParse(t);
+    return parseNumber(t);
   }
 
   /// Null until the four dimensions and the punching force are held: a design

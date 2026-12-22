@@ -4,6 +4,7 @@ import 'app_state.dart';
 import 'design/system/tokens.dart';
 import 'project_store.dart';
 import 'l10n.dart';
+import 'number_input.dart';
 
 // A project, from nothing, with no workbook anywhere in the path.
 //
@@ -43,7 +44,7 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
   List<double> _spans(String text) => text
       .split(RegExp(r'[,\s]+'))
       .where((s) => s.trim().isNotEmpty)
-      .map((s) => double.tryParse(s.trim()) ?? 0)
+      .map((s) => parseNumber(s) ?? 0)
       .where((v) => v > 0)
       .toList();
 
@@ -51,9 +52,9 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
     final name = _name.text.trim();
     final xs = _spans(_xSpans.text);
     final ys = _spans(_ySpans.text);
-    final floors = double.tryParse(_floors.text.trim());
-    final storey = double.tryParse(_storey.text.trim());
-    final load = double.tryParse(_load.text.trim());
+    final floors = parseNumber(_floors.text);
+    final storey = parseNumber(_storey.text);
+    final load = parseNumber(_load.text);
     if (name.isEmpty) {
       setState(() => _error = 'The project needs a name.');
       return;

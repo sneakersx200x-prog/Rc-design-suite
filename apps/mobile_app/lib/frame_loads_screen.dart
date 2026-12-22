@@ -7,6 +7,7 @@ import 'design/tokens.dart';
 import 'frame_actions_screen.dart';
 import 'frame_loads.dart';
 import 'l10n.dart';
+import 'number_input.dart';
 
 // The frame load calculation, on screen: every load on its own line, dead and
 // live apart, the combination with its factors shown, and the joint loads that
@@ -56,7 +57,7 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
   };
 
   void _commit(String key, String raw) {
-    final v = double.tryParse(raw.trim());
+    final v = parseNumber(raw);
     if (v == null) return;
     AppState.instance.setLoad(_loadKey[key]!, v);
     setState(() {});

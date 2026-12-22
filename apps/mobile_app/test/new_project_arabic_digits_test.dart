@@ -1,0 +1,93 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'package:astruct/app_state.dart';
+import 'package:astruct/new_project_screen.dart';
+import 'package:astruct/project_store.dart';
+
+// "صلحت إضافة المشروع؟" He adds a project on an Arabic keyboard, so the name is
+// Arabic and the numbers arrive as Arabic-Indic digits with the Arabic decimal
+// separator. A field that rejects those makes adding a project fail with no
+// message, which is what he reported.
+void main() {
+  late Directory tmp;
+
+  setUp(() async {
+    tmp = await Directory.systemTemp.createTemp('astruct-arabic');
+    AppState.instance.store.dispose();
+    AppState.instance.store = ProjectStore(root: tmp);
+    AppState.instance.project = null;
+  });
+
+  tearDown(() async {
+    AppState.instance.store.dispose();
+    if (await tmp.exists()) await tmp.delete(recursive: true);
+    AppState.instance.store = ProjectStore();
+    AppState.instance.project = null;
+  });
+
+  testWidgets('a project typed on an Arabic keyboard is created and stored', (
+    tester,
+  ) async {
+    await tester.runAsync(() => AppState.instance.ensureLoaded());
+
+    tester.view.physicalSize = const Size(1290, 2796);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      MaterialApp(home: NewProjectScreen(store: AppState.instance.store)),
+    );
+    await tester.pump();
+
+    Finder fieldWithText(String t) => find.byWidgetPredicate(
+      (w) => w is TextField && w.controller?.text == t,
+      description: 'a field showing "$t"',
+    );
+
+    // Typed the way his keyboard types: Arabic name, Arabic-Indic digits, the
+    // Arabic decimal separator.
+    await tester.enterText(fieldWithText('مشروع جديد'), 'فيلا زهراء المعادي');
+    await tester.pump();
+    await tester.enterText(fieldWithText('5, 5, 5'), '٤ ٦٫٥ ٥٫٢٥');
+    await tester.pump();
+    await tester.enterText(fieldWithText('6, 6'), '٧ ٥٫٥');
+    await tester.pump();
+    await tester.enterText(fieldWithText('5'), '٦');
+    await tester.pump();
+    await tester.enterText(fieldWithText('3.1'), '٣٫٢٠');
+    await tester.pump();
+
+    final button = find.text('Create the project');
+    await tester.ensureVisible(button);
+    await tester.pump();
+    await tester.tap(button);
+    // The create path awaits real file I/O several times over, so wall clock
+    // has to pass in the real zone and the fake zone has to be flushed between
+    // each step. One round of each is not enough: the button sat on "Saving…".
+    for (var i = 0; i < 14; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 60)),
+      );
+      await tester.pump();
+    }
+
+    final stored = await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      return AppState.instance.store.list();
+    });
+    final names = stored!.map((p) => p.name).toList();
+    expect(
+      names,
+      contains('فيلا زهراء المعادي'),
+      reason: 'the project must be created and stored; the list is $names',
+    );
+    final p = stored.firstWhere((p) => p.name == 'فيلا زهراء المعادي');
+    expect(p.numbers('model', 'xSpans', const []), [4.0, 6.5, 5.25]);
+    expect(p.numbers('model', 'ySpans', const []), [7.0, 5.5]);
+    expect(p.number('model', 'floors', 0), 6);
+    expect(p.number('model', 'storeyHeightM', 0), 3.2);
+  });
+}

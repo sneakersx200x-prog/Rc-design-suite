@@ -10,6 +10,7 @@ import 'panel_screen.dart';
 import 'slabs_screen.dart';
 import 'slab_engine.dart';
 import 'l10n.dart';
+import 'number_input.dart';
 
 // ---- solid slab -----------------------------------------------------------
 // The numbers are the slab engine's, which is rebuilt in the app and checked
@@ -75,7 +76,7 @@ class _SlabScreenState extends State<SlabScreen> {
     super.dispose();
   }
 
-  double _v(TextEditingController c) => double.tryParse(c.text.trim()) ?? 0;
+  double _v(TextEditingController c) => parseNumber(c.text) ?? 0;
 
   SlabInputs get _inputs => SlabInputs(
     fcu: _v(_fcu),
@@ -86,7 +87,7 @@ class _SlabScreenState extends State<SlabScreen> {
   );
 
   void _touch(String key, String v) {
-    AppState.instance.touch('slab', key, double.tryParse(v.trim()));
+    AppState.instance.touch('slab', key, parseNumber(v));
     setState(() {});
   }
 

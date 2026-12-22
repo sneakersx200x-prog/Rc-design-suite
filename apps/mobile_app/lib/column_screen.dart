@@ -17,6 +17,7 @@ import 'eval/workbook_service.dart';
 import 'l10n.dart';
 import 'report/column_pdf.dart';
 import 'report/report_action.dart';
+import 'number_input.dart';
 
 // ---- columns --------------------------------------------------------------
 // One row per active column and storey group, from the column engine, which is
@@ -1447,7 +1448,7 @@ class _EditRowState extends State<_EditRow> {
   /// number as it was and puts the old one back in the field, so a half-typed
   /// entry is not read as zero.
   void _commit() {
-    final v = double.tryParse(_c.text.trim());
+    final v = parseNumber(_c.text);
     if (v == null || v <= 0) {
       _c.text = widget.value.toStringAsFixed(
         widget.value == widget.value.roundToDouble() ? 0 : 1,

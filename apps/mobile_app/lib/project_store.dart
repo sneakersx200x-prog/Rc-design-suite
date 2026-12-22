@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
+import 'number_input.dart';
 
 // The constructor takes named parameters and assigns them to private fields.
 // The linter suggests initialising formals instead, which Dart does not allow
@@ -70,7 +71,7 @@ class Project {
   double number(String module, String key, double fallback) {
     final v = modules[module]?[key];
     if (v is num) return v.toDouble();
-    if (v is String) return double.tryParse(v) ?? fallback;
+    if (v is String) return parseNumber(v) ?? fallback;
     return fallback;
   }
 

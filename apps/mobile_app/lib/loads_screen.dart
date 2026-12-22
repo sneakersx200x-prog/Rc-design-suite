@@ -4,6 +4,7 @@ import 'app_state.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'loads_engine.dart';
+import 'number_input.dart';
 
 // ---- loads ----------------------------------------------------------------
 // The areal load chain, and the first screen he can change rather than read.
@@ -66,7 +67,7 @@ class _LoadsScreenState extends State<LoadsScreen> {
     (m[key] ??= TextEditingController()).text = text;
   }
 
-  double? _value(String key) => double.tryParse(_edits[key]?.text.trim() ?? '');
+  double? _value(String key) => parseNumber(_edits[key]?.text);
 
   bool _changed(String key) {
     final now = _value(key);

@@ -6,6 +6,7 @@ import 'cover_inputs.dart';
 import 'cover_text.dart';
 import 'design/system/components.dart';
 import 'design/system/tokens.dart';
+import 'number_input.dart';
 
 // The four covers he types, each with the code's own requirement printed under
 // it for the two-hour period he set, plus the second route the code allows: a
@@ -587,7 +588,7 @@ class _NumberFieldState extends State<_NumberField> {
           ),
         ),
         onChanged: (t) {
-          final v = double.tryParse(t.trim());
+          final v = parseNumber(t);
           if (v != null) widget.onChanged(v);
         },
       ),

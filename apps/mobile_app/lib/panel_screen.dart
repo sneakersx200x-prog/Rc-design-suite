@@ -5,6 +5,7 @@ import 'design/tokens.dart';
 import 'slab_engine.dart';
 import 'app_state.dart';
 import 'port_notice.dart';
+import 'number_input.dart';
 
 // ---------------------------------------------------------------------------
 // Panel table: the per-panel moments and steel for a one-way solid slab.
@@ -31,7 +32,7 @@ class _PanelScreenState extends State<PanelScreen> {
   ];
 
   void _saveSpans() => AppState.instance
-      .touch('panels', 'spans', [for (final c in _spans) double.tryParse(c.text.trim()) ?? 0.0]);
+      .touch('panels', 'spans', [for (final c in _spans) parseNumber(c.text) ?? 0.0]);
 
   void _saveContinuity() =>
       AppState.instance.touch('panels', 'continuity', [for (final c in _continuity) c]);
@@ -47,7 +48,7 @@ class _PanelScreenState extends State<PanelScreen> {
     super.dispose();
   }
 
-  double _v(TextEditingController c) => double.tryParse(c.text.trim()) ?? 0;
+  double _v(TextEditingController c) => parseNumber(c.text) ?? 0;
 
   @override
   Widget build(BuildContext context) {

@@ -14,6 +14,7 @@ import 'slab_engine.dart';
 import 'slab_panel_3d.dart';
 import 'slab_schedule.dart';
 import 'slab_two_way.dart';
+import 'number_input.dart';
 
 // The panel list of the slabs screen: every bay in the model, one thickness for
 // the floor, and the one-way check per bay. It is a body, not a screen: the
@@ -75,7 +76,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
   Widget build(BuildContext context) {
     final m = _model;
     final panels = m.panels;
-    final t = double.tryParse(_thickness.text.trim()) ?? 0;
+    final t = parseNumber(_thickness.text) ?? 0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -104,7 +105,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
                   AppState.instance.touch(
                     'slab',
                     'thickness',
-                    double.tryParse(v.trim()) ?? 140,
+                    parseNumber(v) ?? 140,
                   );
                   setState(() {});
                 },
@@ -221,7 +222,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
   /// project. The panel is the first one the engine designs, which is the one
   /// the screen opens on.
   Widget _reportButton() {
-    final t = double.tryParse(_thickness.text.trim()) ?? 0;
+    final t = parseNumber(_thickness.text) ?? 0;
     PanelNode? panel;
     TwoWayDesign? design;
     for (final p in _model.panels) {

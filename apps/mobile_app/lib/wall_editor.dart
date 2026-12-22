@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'design/tokens.dart';
 import 'l10n.dart';
 import 'wall_engine.dart';
+import 'number_input.dart';
 
 /// What the editor hands back: a wall to keep, or a row to remove.
 class WallEditResult {
@@ -72,7 +73,7 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
 
   double? _num(TextEditingController c) {
     final t = c.text.trim();
-    return t.isEmpty ? null : double.tryParse(t);
+    return t.isEmpty ? null : parseNumber(t);
   }
 
   void _save() {
