@@ -117,7 +117,7 @@ class Project {
       name: (json['name'] as String?) ?? 'مشروع',
       // A file written before the tag existed is from the first model, and it
       // says so rather than passing itself off as current.
-      engineVersion: (json['engine'] as int?) ?? 1,
+      engineVersion: (json['engine'] as num?)?.toInt() ?? 1,
       modules: modules,
       sourceBuild: src is Map ? src['build'] as String? : null,
       sourceSha: src is Map ? src['sha'] as String? : null,
@@ -296,6 +296,11 @@ class ProjectStore {
     } on FormatException {
       return null;
     } on FileSystemException {
+      return null;
+    } catch (_) {
+      // One unreadable file must not hide every other project. A throw here
+      // used to escape list() and leave the screen on its spinner, which reads
+      // as "all my projects are gone".
       return null;
     }
     return null;
