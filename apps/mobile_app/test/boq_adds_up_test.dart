@@ -26,10 +26,28 @@ BoqPdfReport _boq() {
     pileCap: PileCapDesign(const PileCapInput()),
     combined: CombinedFootingDesign(const CombinedFootingInput()),
     wallCount: 4,
+    storeys: model.floors,
+    overallHeightM: model.heightM,
+    columnLocations: convergeColumns(model).design.byLocation.length,
+    columnGroups: convergeColumns(model).design.groups.length,
+    beamLineCount: model.beamLines.length,
   );
 }
 
 void main() {
+  test('the bill states its scope before it prints a total', () {
+    final boq = _boq();
+    final scope = boq.scopeText;
+    expect(scope, contains('${boq.storeys} storeys'));
+    expect(scope, contains('15.5 m overall'));
+    expect(scope, contains('12 column locations'));
+    expect(scope, contains('24 groups'));
+    expect(
+      scope,
+      contains('cannot be set beside a bill drawn from a different model'),
+    );
+  });
+
   test('every total on the bill equals the lines above it', () {
     final boq = _boq();
     for (final section in boq.sections()) {

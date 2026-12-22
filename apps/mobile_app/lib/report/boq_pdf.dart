@@ -69,6 +69,11 @@ class BoqPdfReport {
     required this.pileCap,
     required this.combined,
     required this.wallCount,
+    required this.storeys,
+    required this.overallHeightM,
+    required this.columnLocations,
+    required this.columnGroups,
+    required this.beamLineCount,
   });
 
   final String projectName;
@@ -81,6 +86,22 @@ class BoqPdfReport {
   final PileCapDesign pileCap;
   final CombinedFootingDesign combined;
   final int wallCount;
+  final int storeys;
+  final double overallHeightM;
+  final int columnLocations;
+  final int columnGroups;
+  final int beamLineCount;
+
+  /// What this bill is a bill of. A total without a scope is a number nobody
+  /// can price from, so the page says the model it was summed from in words,
+  /// the way the loads page says what it was designed against.
+  String get scopeText =>
+      'Scope: the model as designed - $storeys storeys, '
+      '${_f(overallHeightM, 1)} m overall, $columnLocations column locations in '
+      '$columnGroups groups, ${footings.results.length} footings, '
+      '$beamLineCount beam lines. Every figure below is this model. It is not a '
+      'whole-building bill of any other layout, so its totals cannot be set '
+      'beside a bill drawn from a different model.';
 
   String _f(double v, int places) => v.toStringAsFixed(places);
 
@@ -312,6 +333,8 @@ class BoqPdfReport {
         ),
       ],
       flow: [
+        pw.Text(scopeText, style: f.t(7.4, color: ReportShell.muted)),
+        pw.SizedBox(height: 8),
         for (var i = 0; i < secs.length; i++) ...[
           if (i > 0) pw.SizedBox(height: 6),
           ReportShell.section(f, secs[i].heading, [
