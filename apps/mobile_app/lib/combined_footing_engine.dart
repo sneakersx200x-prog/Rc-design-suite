@@ -27,6 +27,8 @@ class CombinedFootingInput {
     this.kSoilKnm3 = 20000,
     this.fcu = 30,
     this.fy = 400,
+    this.gammaC = 1.5,
+    this.columnType = 1,
     this.thicknessMm = 800,
     this.widthMm = 2000,
     this.coverMm = 75,
@@ -46,6 +48,14 @@ class CombinedFootingInput {
   final double gammaF;
   final double qAllKnm2, eSoilKnm2, kSoilKnm3;
   final double fcu, fy;
+
+  /// The concrete partial factor, gamma_c of the resistance equations. It was
+  /// 1.5 written into each expression.
+  final double gammaC;
+
+  /// The column's position on the footing: 1 interior, 2 edge, 3 corner. It
+  /// selects alpha in 4-46-a of 4-2-4-2-3, which was a const 4 before.
+  final int columnType;
   final double thicknessMm, widthMm, coverMm, bottomBarMm, topBarMm;
   final bool strap;
   final double strapWidthMm, strapDepthMm, minThicknessMm;
@@ -302,23 +312,36 @@ class CombinedFootingDesign {
     qupNmm2 = punchingPerimeterMm * effectiveDepthMm == 0
         ? 0
         : punchingLoadKn * 1000 / (punchingPerimeterMm * effectiveDepthMm);
-    final sqrtFcu = math.sqrt(i.fcu / 1.5);
+    final sqrtFcu = math.sqrt(i.fcu / i.gammaC);
     final lambdaS = math.min(
       1.0,
       math.pow(1000 / effectiveDepthMm, 0.25).toDouble(),
     );
-    const alpha = 4.0; // interior column, Eq [4-46-a]
+    // 4-2-4-2-3 by column position: alpha = 4 interior / 3 edge / 2 corner in
+    // 4-46-a. It was a const 4, so an edge or corner column was given the
+    // interior capacity.
+    final alpha = switch (i.columnType) {
+      1 => 4.0,
+      2 => 3.0,
+      _ => 2.0,
+    };
     final aSide = math.min(cx, cy), bSide = math.max(cx, cy);
     qcupANmm2 =
         0.8 *
         lambdaS *
         (alpha * effectiveDepthMm / punchingPerimeterMm + 0.2) *
         sqrtFcu;
-    qcupBNmm2 = 0.316 * lambdaS * (0.5 + aSide / bSide) * sqrtFcu;
-    qcupCNmm2 = math.min(0.316 * lambdaS * sqrtFcu, 1.70);
+    // 4-46-c's first half caps this bracket at 1.0: the printed inequality
+    // qcup <= 0.316 lambda_s sqrt(fcu/gamma_c) divided through says
+    // [0.5 + a/b] <= 1.0.
+    qcupBNmm2 = 0.316 * lambdaS * math.min(1, 0.5 + aSide / bSide) * sqrtFcu;
+    // 4-46-c's second half, the absolute 1.70 N/mm2 ceiling, applied to
+    // whichever of 4-46-a and 4-46-b wins. It used to be a third branch written
+    // as min(0.316 lambda_s sqrt(fcu/gamma_c), 1.70), which is 4-46-b at
+    // a/b = 0.5 and sat below both printed equations.
+    qcupCNmm2 = 1.70;
     qcupUsedNmm2 = [
-      qcupANmm2,
-      qcupBNmm2,
+      math.min(qcupANmm2, qcupBNmm2),
       qcupCNmm2,
     ].reduce((a, b) => a < b ? a : b);
     punchingRatio = qcupUsedNmm2 == 0 ? 0 : qupNmm2 / qcupUsedNmm2;

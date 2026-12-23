@@ -127,9 +127,16 @@ void main() {
     expect(d.punchingLoadKn, closeTo(1732.392, 0.01)); // C141
     expect(d.qupNmm2, closeTo(0.578, 0.001)); // C142
     expect(d.qcupANmm2, closeTo(3.116, 0.001)); // C146
-    expect(d.qcupBNmm2, closeTo(2.12, 0.001)); // C147
-    expect(d.qcupCNmm2, closeTo(1.413, 0.001)); // C148
-    expect(d.qcupUsedNmm2, closeTo(1.413, 0.001)); // C149
+    // C147 is his 4-46-b without the bracket cap, C148 is the same number
+    // written again as min(0.316 lambda_s sqrt(fcu/gamma_c), 1.70), and C149 is
+    // the smaller of the two. The printed 4-46-c caps the bracket at 1.0, which
+    // is exactly what C148 was doing by another route, so the engine's used
+    // value is unchanged: 1.413 at fcu 30 either way. What changed is that the
+    // cap is now stated as the cap, and alpha comes from the column's position
+    // instead of a const 4.
+    expect(d.qcupBNmm2, closeTo(1.413, 0.001)); // was C147 = 2.12, uncapped
+    expect(d.qcupCNmm2, closeTo(1.70, 0.001)); // C148: the ceiling itself
+    expect(d.qcupUsedNmm2, closeTo(1.413, 0.001)); // C149, unchanged
     expect(d.punchingRatio, closeTo(0.409, 0.001)); // C150
   });
 
