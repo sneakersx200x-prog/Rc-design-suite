@@ -614,6 +614,20 @@ const Map<String, String> _ar = {
       'فحوص القص وحديد الجانب كما يذكرها الشيت',
   'DESIGN': 'التصميم',
   'BARS': 'الأسياخ',
+  'The cap is designed here, from these numbers. No workbook is opened: '
+          'the engine is the calculation and this table is the input.':
+      'الهامة بتتحسب هنا، من الأرقام دي. مفيش ملف بيتفتح: المحرك هو الحساب والجدول ده هو المدخل.',
+  'The footing is designed here, from these numbers. No workbook is opened: '
+          'the engine is the calculation and this table is the input.':
+      'القاعدة بتتحسب هنا، من الأرقام دي. مفيش ملف بيتفتح: المحرك هو الحساب والجدول ده هو المدخل.',
+  'The footing is designed here, from these numbers. No workbook is opened: '
+          'the engine is the calculation and this table is the input. ':
+      'القاعدة بتتحسب هنا، من الأرقام دي. مفيش ملف بيتفتح: المحرك هو الحساب والجدول ده هو المدخل.',
+  'Q max against Q allowable. The allowable is a geotechnical input.':
+      'أقصى حمل على الخازوق مقابل الحمل المسموح. المسموح مدخل جيوتقني.',
+  'Section at {0} mm from the cap edge; the cap is square so both axes give the same figure.': 'القطاع على {0} مم من حرف الهامة؛ الهامة مربعة فال اتجاهين بيدوا نفس الرقم.',
+  'cl 7-3-7-1 floor against the clear spacing provided, and the spacing clears it. No code maximum applies; the crack check holds the upper side.': 'حد ٧-٣-٧-١ للتباعد الصافي، والتباعد عدّاه. مفيش حد أقصى في الكود؛ فحص الشروخ هو اللي بيمسك الناحية التانية.',
+  'The tightest number on this cap, and what decides the bar size. The margin to the limit is what is left above it.': 'أضيق رقم في الهامة، وهو اللي بيحدد قطر السيخ. الهامش فوق الحد هو اللي فاضل.',
   'Bar lengths stop at the support: anchorage and lap are not added, because his Ld table is not transcribed yet. They are not guessed.': 'أطوال الأسياخ تتوقف عند الركيزة: التثبيت والتراكب غير مضافين، لأن جدول Ld لم يُنقل بعد. وليست مُخمَّنة.',
   'The moments are the elastic solution for this line: three-moment equation over its own spans, end supports pinned. The section is chosen here by the app from those moments, using his workbook\\\'s own flexure and shear formulas.': 'العزوم هي الحل المرن لهذا الخط: معادلة الثلاث عزوم على بحوره، والركائز الطرفية مفصلية. والمقطع يختاره التطبيق من هذه العزوم بمعادلات الشيت نفسه للانحناء والقص.',
   'No file is needed for this list. The load is the panel reduction for the slab plus the ': 'هذه القائمة لا تحتاج ملفاً. الحمل هو تخفيض البلاطة للبلاطة زائد ما يضيفه كل خط كمرة من وزنه وحمله.',

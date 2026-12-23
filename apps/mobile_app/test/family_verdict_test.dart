@@ -106,15 +106,16 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(const MaterialApp(home: FootingScreen()));
     await tester.pumpAndSettle();
-    // The header word and the strip both say OPEN: twelve footings pass their
-    // bearing check and none has a verified model.
+    // The header word says OPEN: every footing passes its bearing check and none
+    // has a verified model. The strip carries the total and no chip, because one
+    // class holds every row and a chip would only repeat the total.
     expect(
       find.text('OPEN'),
       findsWidgets,
-      reason: 'twelve footings pass bearing and none has a verified model',
+      reason: 'every footing passes bearing and none has a verified model',
     );
-    expect(find.textContaining('OPEN: 12'), findsOneWidget);
-    expect(find.text('CLEAN'), findsNothing);
+    expect(find.textContaining('footings'), findsWidgets);
+    expect(find.textContaining('CLEAN:'), findsNothing);
   });
 
   test('the floor set cover counts each family in the four classes', () {
