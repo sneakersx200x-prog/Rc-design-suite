@@ -438,7 +438,7 @@ const Map<String, String> _ar = {
   // Home and slabs words
   'Analysis': 'التحليل',
   // Bar schedules: one table for every element.
-  'Bar schedules': 'جداول التسليح',
+  'Bar schedules': 'جدول تسليح',
   'Every element the app designs has its own schedule here, in the same six columns: mark, bar, shape, cut length, number, weight. Every count comes from that element\'s own engine, and every length from the rule printed under its table.': 'لكل عنصر يصممه التطبيق جدول تسليح هنا، بنفس الأعمدة الستة: العلامة، والسيخ، والشكل، وطول القص، والعدد، والوزن. كل عدد من محرك العنصر نفسه، وكل طول من القاعدة المكتوبة تحت جدوله.',
   'A row that prints no number is a row the app cannot count yet, and it says why where the number would be. None of these lengths carries an anchorage or a lap that the app has not transcribed, and no count is typed in anywhere: each one is the element\'s own engine\'s.': 'الصف الذي لا يطبع رقماً هو صف لا يستطيع التطبيق حصره بعد، ويقول السبب في موضع الرقم. ولا طول من هذه الأطوال يحمل ربطاً أو تراكباً لم ينقله التطبيق، ولا عدد مكتوب يدوياً: كل عدد من محرك العنصر نفسه.',
 

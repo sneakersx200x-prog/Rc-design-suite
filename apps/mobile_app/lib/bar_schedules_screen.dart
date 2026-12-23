@@ -14,13 +14,17 @@ import 'bar_schedules.dart';
 import 'beam_loads.dart';
 import 'building_model.dart';
 import 'column_convergence.dart';
+import 'combined_footing_engine.dart';
 import 'design/bar_schedule_table.dart';
 import 'design/tokens.dart';
 import 'footing_engine.dart';
 import 'l10n.dart';
 import 'loads_engine.dart';
 import 'pile_cap_engine.dart';
+import 'slab_engine.dart';
 import 'slab_two_way.dart';
+import 'wall_engine.dart';
+import 'walls_screen.dart';
 
 class BarSchedulesScreen extends StatefulWidget {
   const BarSchedulesScreen({super.key});
@@ -37,6 +41,8 @@ class _ScheduleSet {
     required this.columns,
     required this.footings,
     required this.caps,
+    required this.walls,
+    required this.combined,
     required this.others,
   });
 
@@ -45,10 +51,20 @@ class _ScheduleSet {
   final List<ElementSchedule> columns;
   final List<ElementSchedule> footings;
   final List<ElementSchedule> caps;
+  final List<ElementSchedule> walls;
+  final List<ElementSchedule> combined;
   final List<ElementSchedule> others;
 
-  List<ElementSchedule> get all =>
-      [...slabs, ...beams, ...columns, ...footings, ...caps, ...others];
+  List<ElementSchedule> get all => [
+        ...slabs,
+        ...beams,
+        ...columns,
+        ...footings,
+        ...caps,
+        ...walls,
+        ...combined,
+        ...others,
+      ];
 
   double get totalKg => all.fold(0.0, (a, s) => a + s.totalKg);
   int get uncountedRows =>
@@ -81,11 +97,26 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
       final ly = p.y1 - p.y0;
       final long = lx > ly ? lx : ly;
       final short = lx > ly ? ly : lx;
-      if (short <= 0 || long / short >= 2) {
-        // One-way panels are not designed by the two-way engine, and the app
-        // has no one-way schedule of its own: the row says so rather than
-        // borrowing the two-way numbers.
-        slabs.add(notDesignedElementSchedule('one-way slab panel', p.id));
+      if (short <= 0) {
+        slabs.add(notDesignedElementSchedule('slab panel', p.id));
+        continue;
+      }
+      if (long / short >= 2) {
+        // A one-way panel: the one-way engine designs it, and its steel per metre
+        // becomes a bar call through the app's own slab chooser.
+        final oneWay = designOneWayPanel(
+          spanM: short,
+          otherSpanM: long,
+          wu: loads.ultimate,
+          fcu: 30,
+          fy: 400,
+          thickness: thicknessMm,
+          cover: 20,
+          barDiameter: 10,
+          continuity: 1,
+        );
+        slabs.add(oneWayPanelSchedule(oneWay,
+            shortSpan: short, longSpan: long, code: p.id));
         continue;
       }
       final design = designTwoWaySolid(
@@ -124,10 +155,20 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
     final capInput = PileCapInput.sample();
     final caps = <ElementSchedule>[pileCapElementSchedule(capInput, designPileCap(capInput))];
 
+    final walls = <ElementSchedule>[
+      for (final w in designWalls(projectWalls() ?? demoWalls, demoWallConfig))
+        wallElementSchedule(w),
+    ];
+
+    final combined = <ElementSchedule>[
+      combinedFootingElementSchedule(CombinedFootingDesign(const CombinedFootingInput())),
+    ];
+
     final others = <ElementSchedule>[
-      combinedFootingElementSchedule(),
-      notDesignedElementSchedule('wall', 'W1'),
+      notDesignedElementSchedule('hollow-block slab', 'HB1'),
+      notDesignedElementSchedule('waffle slab', 'WF1'),
       notDesignedElementSchedule('stair', 'ST1'),
+      notDesignedElementSchedule('tank', 'TK1'),
     ];
 
     return _ScheduleSet(
@@ -136,6 +177,8 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
       columns: columns,
       footings: footings,
       caps: caps,
+      walls: walls,
+      combined: combined,
       others: others,
     );
   }
@@ -175,6 +218,8 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
                 ..._section(tr('Columns'), set.columns),
                 ..._section(tr('Footings'), set.footings),
                 ..._section(tr('Pile cap'), set.caps),
+                ..._section(tr('Walls'), set.walls),
+                ..._section(tr('Combined footings'), set.combined),
                 ..._section(tr('Not counted'), set.others),
                 const SizedBox(height: 8),
                 _closingNote(),

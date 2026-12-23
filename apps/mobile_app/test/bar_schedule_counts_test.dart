@@ -1,0 +1,105 @@
+// A count is only worth printing if it is right. These three checks take a row
+// from three different elements, recompute its count by hand from the design's
+// own spacing and the member's own length, and fail if the page's number and the
+// hand number differ. The arithmetic is printed so a reader can follow it.
+import 'dart:math' as math;
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/bar_schedules.dart';
+import 'package:astruct/beam_loads.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/column_convergence.dart';
+import 'package:astruct/combined_footing_engine.dart';
+import 'package:astruct/footing_engine.dart';
+import 'package:astruct/slab_two_way.dart';
+
+void main() {
+  test('slab S1, bottom bar B1: bars across the long span at the design spacing', () {
+    final d = designTwoWaySolid(
+      shortSpan: 5.0,
+      longSpan: 6.0,
+      wuKnm2: 12.85,
+      wDeadKnm2: 6.4,
+      wLiveKnm2: 2.0,
+      fcu: 30,
+      fy: 400,
+      coverMm: 20,
+      barMm: 10,
+      shortContinuity: 1,
+      longContinuity: 1,
+      thicknessOverrideMm: 140,
+    );
+    final row = slabElementSchedule(d, code: 'S1').rows.first;
+    final spacing = row.spacingMm;
+    final spanMm = d.longSpan * 1000;
+    final hand = (spanMm / spacing).floor() + 1;
+    // ignore: avoid_print
+    print('SLAB  ${row.mark}: design spacing ${spacing.toStringAsFixed(0)} mm, '
+        'long span ${spanMm.toStringAsFixed(0)} mm, '
+        'floor(${spanMm.toStringAsFixed(0)}/${spacing.toStringAsFixed(0)}) + 1 = $hand; '
+        'page prints ${row.count}');
+    expect(row.count, hand);
+  });
+
+  test('beam X1-1, link S1: links along the span at the design spacing', () {
+    final model = BuildingModel();
+    final line = model.beamLines.first;
+    final design = designBeamLineWithLoads(model, line);
+    final row = beamElementSchedules(model, line, design).first.rows.last;
+    final spacing = design.design.stirrupSpacingMm;
+    final spanMm = line.beams.first.spanM * 1000;
+    final hand = (spanMm / spacing).ceil() + 1;
+    // ignore: avoid_print
+    print('BEAM  ${row.mark}: design spacing ${spacing.toStringAsFixed(0)} mm, '
+        'span ${spanMm.toStringAsFixed(0)} mm, '
+        'ceil(${spanMm.toStringAsFixed(0)}/${spacing.toStringAsFixed(0)}) + 1 = $hand; '
+        'page prints ${row.count}');
+    expect(row.count, hand);
+  });
+
+  test('footing F1, mesh B: bars across the footing at the design spacing', () {
+    final design = workbookFootings();
+    final f = design.results.first;
+    final row = footingElementSchedule(design.config, f).rows.first;
+    final hand = ((f.sizeLM * 1000 - 2 * design.config.coverMm) / f.spacingB).floor() + 1;
+    // ignore: avoid_print
+    print('FOOT  ${row.mark}: design spacing ${f.spacingB.toStringAsFixed(0)} mm, '
+        'width ${(f.sizeLM * 1000).toStringAsFixed(0)} mm less two covers '
+        '(${design.config.coverMm.toStringAsFixed(0)} mm), '
+        'floor(${(f.sizeLM * 1000 - 2 * design.config.coverMm).toStringAsFixed(0)}/'
+        '${f.spacingB.toStringAsFixed(0)}) + 1 = $hand; page prints ${row.count}');
+    expect(row.count, hand);
+  });
+
+  test('combined footing CF1, bottom B: bars across the width at the design spacing', () {
+    final d = CombinedFootingDesign(const CombinedFootingInput());
+    final row = combinedFootingElementSchedule(d).rows.first;
+    final clear = d.i.widthMm - 2 * d.i.coverMm;
+    final hand = (clear / d.barSpacingMm).floor() + 1;
+    // ignore: avoid_print
+    print('CFoot ${row.mark}: design spacing ${d.barSpacingMm.toStringAsFixed(1)} mm, '
+        'width ${d.i.widthMm.toStringAsFixed(0)} mm less two covers, '
+        'floor(${clear.toStringAsFixed(0)}/${d.barSpacingMm.toStringAsFixed(1)}) + 1 = $hand; '
+        'page prints ${row.count}');
+    expect(row.count, hand);
+  });
+
+  test('column C5-G1, links S: links over the group height at the two spacings', () {
+    final model = BuildingModel();
+    final g = convergeColumns(model).design.groups.firstWhere((g) => g.code == 'C5-G1');
+    final row = columnElementSchedule(g).rows.last;
+    // The engine's own rule, written out: the band is a whole number of storeys,
+    // each carrying two confinement lengths at the end spacing and the rest at
+    // the middle spacing.
+    final storeys = (g.groupHeightM / model.storeyHeightM).round();
+    final perStorey = 2 * (g.confineLengthMm / g.stirrupEndMm).ceil() +
+        math.max(0, ((g.groupHeightM * 1000 / storeys - 2 * g.confineLengthMm) / g.stirrupMidMm).ceil());
+    final hand = storeys * perStorey + 1;
+    // ignore: avoid_print
+    print('COL   ${row.mark}: height ${(g.groupHeightM * 1000).toStringAsFixed(0)} mm, '
+        'confine ${g.confineLengthMm.toStringAsFixed(0)} mm, ends at '
+        '${g.stirrupEndMm.toStringAsFixed(0)} mm, middle at ${g.stirrupMidMm.toStringAsFixed(0)} mm, '
+        'per storey $perStorey, x $storeys + 1 = $hand; page prints ${row.count}');
+    expect(row.count, hand);
+  });
+}
