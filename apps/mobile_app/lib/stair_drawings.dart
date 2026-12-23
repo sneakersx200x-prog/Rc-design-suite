@@ -221,7 +221,102 @@ class StairDrawing {
   // ---------------------------------------------------------------------------
   // PLAN — from above: the flights, the steps, the arrow, the bars' direction.
   // ---------------------------------------------------------------------------
+  /// The plan of a cantilever: one flight, fixed at the beam and free at its
+  /// other end. The dog-leg plan beside it was a plan of a different stair: two
+  /// flights and a half landing, when there is one flight and no landing.
+  static StairView _cantileverPlan(StairDetail detail) {
+    final space = detail.space;
+    final segs = <SheetSeg>[];
+    final texts = <SheetText>[];
+    final arrows = <SheetArrow>[];
+    final dims = <SheetDim>[];
+
+    final tread = space.treadMm;
+    final width = space.widthMm;
+    final goings = math.max(1, space.totalRisers - 1);
+    final run = goings * tread;
+
+    segs.addAll(_rect(0, 0, run, width));
+    for (var k = 1; k <= goings; k++) {
+      final x = k * tread;
+      if (x > run - 1) break;
+      segs.add(SheetSeg(SheetPoint(x, 0), SheetPoint(x, width)));
+    }
+    // The fixed end is the beam: a heavy line across it, and the arrow runs
+    // from the free end to it, because that is the way the flight is walked.
+    segs.add(
+      SheetSeg(
+        SheetPoint(0, 0),
+        SheetPoint(0, width),
+        strong: true,
+        layer: SheetLayer.concrete,
+      ),
+    );
+    texts.add(
+      SheetText(SheetPoint(20, width * 0.5), 'FIXED AT THE BEAM', heightMm: 42),
+    );
+    arrows.add(
+      SheetArrow(
+        SheetPoint(run - tread * 0.5, width * 0.5),
+        SheetPoint(tread * 0.5, width * 0.5),
+        label: 'UP',
+      ),
+    );
+    dims.add(
+      SheetDim(
+        const SheetPoint(0, 0),
+        SheetPoint(run, 0),
+        'RUN ${(run / 1000).toStringAsFixed(2)} m',
+        offset: -150,
+      ),
+    );
+    dims.add(
+      SheetDim(
+        SheetPoint(0, 0),
+        SheetPoint(0, width),
+        '${(width / 1000).toStringAsFixed(2)} m',
+        offset: -150,
+      ),
+    );
+    texts.add(
+      const SheetText(SheetPoint(0, -620), 'PLAN', heightMm: 90, bold: true),
+    );
+    texts.add(
+      SheetText(
+        SheetPoint(0, -420),
+        'CANTILEVER · ONE FLIGHT · GOING ${space.treadMm.round()} / RISER '
+        '${space.riserMm.round()} mm · ${space.risersTotal} RISERS = '
+        '${(space.riseFromRisers / 1000).toStringAsFixed(2)} m',
+        heightMm: 46,
+      ),
+    );
+    texts.add(
+      SheetText(
+        SheetPoint(0, -250),
+        'ONE FLIGHT: $goings GOINGS · NO LANDING',
+        heightMm: 42,
+      ),
+    );
+
+    return StairView(
+      title: 'PLAN',
+      segs: segs,
+      texts: texts,
+      arrows: arrows,
+      dims: dims,
+      widthMm: run,
+      heightMm: width + 680,
+      direction: 1,
+      note:
+          'A cantilever is one flight, fixed at the beam and free at its other '
+          'end: there is no landing to turn on, so there is none in the plan.',
+    );
+  }
+
   static StairView planView(StairDetail detail) {
+    if (detail.restraint == StairRestraint.cantilever) {
+      return _cantileverPlan(detail);
+    }
     final space = detail.space;
     final segs = <SheetSeg>[];
     final texts = <SheetText>[];
@@ -890,7 +985,11 @@ class StairDrawing {
     final dims = <SheetDim>[];
 
     final w = space.widthMm;
-    final dogLeg = space.layout == StairLayout.dogLeg;
+    // A cantilever is one flight, so its elevation is the one-flight elevation
+    // whatever the space solver split the storey into: two columns of flights
+    // beside a single cantilever drawing is the screen saying two things.
+    final dogLeg = detail.restraint != StairRestraint.cantilever &&
+        space.layout == StairLayout.dogLeg;
     final gap = dogLeg ? StairRules.flightGap.value : 0.0;
     final depth = dogLeg ? 2 * w + gap : w;
     final riser = space.riserMm;

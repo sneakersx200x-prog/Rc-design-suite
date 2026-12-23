@@ -85,6 +85,34 @@ void main() {
     expect(judged.detail, contains(withBeam.ldHookedMm.round().toString()));
   });
 
+  test('the plan, the elevation and the side view all say one flight', () {
+    const room = StairSpaceInput();
+    final d = StairDetailer.detail(
+      spaceInput: room,
+      base: const StairInput(restraint: StairRestraint.cantilever),
+      space: StairSpaceSolver.solve(room),
+    );
+    final goings = d.space.totalRisers - 1;
+    final plan = StairDrawing.planView(d);
+    final planText = plan.texts.map((t) => t.text).join(' ');
+    expect(planText, contains('ONE FLIGHT'));
+    expect(planText, contains('$goings GOINGS'));
+    expect(planText, isNot(contains(' then ')));
+    // One flight in the elevation too: no FLIGHT 2 column.
+    final elev = StairDrawing.elevationView(d);
+    final elevText = elev.texts.map((t) => t.text).join(' ');
+    expect(elevText, isNot(contains('FLIGHT 2')));
+    expect(elevText, contains('ONE FLIGHT · ${d.space.totalRisers}'));
+    // And the side view draws the same run the plan dimensions.
+    final side = StairDrawing.sideView(d);
+    final runDim = plan.dims.map((x) => x.text).firstWhere(
+          (x) => x.startsWith('RUN'),
+        );
+    expect(runDim, contains(((goings * d.space.treadMm) / 1000)
+        .toStringAsFixed(2)));
+    expect(side.dims.map((x) => x.text), contains(runDim));
+  });
+
   test('a cantilever is drawn, not refused', () {
     const room = StairSpaceInput();
     final d = StairDetailer.detail(

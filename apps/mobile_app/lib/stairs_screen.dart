@@ -863,10 +863,15 @@ class _StairsScreenState extends State<StairsScreen> {
       state: governing > 0 ? 'OK' : 'CHECK',
       stateColor: governing > 0 ? MColors.pass : MColors.fail,
       source: governing > 0
-          ? '$which governs: fire ${f.fireApplies ? '${f.fireMinimumMm.toStringAsFixed(0)} mm' : 'not transcribed'} '
-                'against durability ${f.durabilitySet ? '${f.durabilityMinimumMm.toStringAsFixed(0)} mm' : 'not set'}'
-          : 'the cover module has no value for a slab at this fire period and '
-                'exposure, so the stair cannot state its cover',
+          ? (f.durabilitySet
+                ? '$which governs: fire '
+                      '${f.fireApplies ? '${f.fireMinimumMm.toStringAsFixed(0)} mm' : 'not transcribed'} '
+                      'against durability ${f.durabilityMinimumMm.toStringAsFixed(0)} mm'
+                : '$which governs at ${governing.toStringAsFixed(0)} mm. '
+                      'Durability is not computed: the exposure table is not '
+                      'transcribed, so no durability value is claimed')
+          : 'the cover module has no value for a slab at this fire period, so '
+                'the stair cannot state its cover',
     );
   }
 
