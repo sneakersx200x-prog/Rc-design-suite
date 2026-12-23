@@ -28,12 +28,32 @@
 
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/eval/graph.dart';
 import 'package:astruct/eval/xlsx_workbook.dart';
 
-const _file = '/downloads/b498-153735a0-353aeb56.xlsx';
+/// b499o, by content. The file on this machine was called b498 and held a
+/// different building (D26 = 3018.97, not 4102.31), and the test failed for a
+/// reason that had nothing to do with the app: a name is not evidence of what a
+/// file holds, so the file is found by the hash of its bytes.
+const _sha256 =
+    '64ad58e1db22009a0d3ab2762519334c304f5358f7ffce895479bd00497e3dd8';
+
+/// Every .xlsx under the downloads folder, hashed, looking for the one workbook
+/// this test is about. Null when it is not on this machine.
+String? _findWorkbook() {
+  final dir = Directory('/downloads');
+  if (!dir.existsSync()) return null;
+  for (final f in dir.listSync()) {
+    if (f is! File || !f.path.toLowerCase().endsWith('.xlsx')) continue;
+    if (sha256.convert(f.readAsBytesSync()).toString() == _sha256)
+      return f.path;
+  }
+  return null;
+}
+
 const _sheet = 'الكميات BOQ';
 
 double? _number(Workbook wb, String cell) {
@@ -46,11 +66,14 @@ void main() {
   // His file is not in the tree: it is his, and the build reads it from where he
   // keeps it. When it is not there this test says so and stops rather than
   // failing the tree for a file that is not ours to ship.
-  final present = File(_file).existsSync();
+  final file = _findWorkbook();
+  final absent = file == null
+      ? 'his b499o workbook is not on this machine: no .xlsx under /downloads '
+            'has sha256 $_sha256'
+      : false;
 
-  test('the column steel and the total on his bill, read by the app\'s reader',
-      () async {
-    final wb = await XlsxWorkbook.load(_file);
+  test('the column steel and the total on his bill, read by the app\'s reader', () async {
+    final wb = await XlsxWorkbook.load(file!);
 
     final barsNet = _number(wb, 'D26');
     final tiesNet = _number(wb, 'D27');
@@ -72,5 +95,5 @@ void main() {
     expect(totalAfterWaste!, closeTo(29144.44, 0.01));
     expect(totalTonnes!, closeTo(29.144, 0.001));
     expect(totalAfterWaste - totalNet, closeTo(2158.85, 0.01));
-  }, skip: present ? false : 'his workbook is not at $_file on this machine');
+  }, skip: absent);
 }

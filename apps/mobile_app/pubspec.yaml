@@ -53,6 +53,11 @@ dev_dependencies:
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
 
+  # The bill's parity test pins his workbook by the sha256 of the file, not by
+  # its name: a file called b498 on disk can hold b499o's numbers, and a name is
+  # not evidence of content.
+  crypto: ^3.0.6
+
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
 
