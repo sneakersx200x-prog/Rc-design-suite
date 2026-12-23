@@ -303,6 +303,47 @@ class StairDetailer {
     final marks = <StairBarMark>[];
     final checks = <StairCheck>[];
     final clearance = stackedClearance(flights, base, space);
+    // The landing beam: the stair width is its span, the heaviest flight
+    // reaction its load, and the beam engine designs it the same way it designs
+    // a floor beam.
+    StairLandingBeam? landingBeamDesign;
+    if (base.landingBeam) {
+      final span = space.widthMm / 1000;
+      const own = 0.25 * 0.40 * 24;
+      final wu =
+          flights.map((f) => f.reactionKnm).reduce(math.max) + 1.4 * own;
+      final mu = wu * span * span / 8;
+      final q = wu * span / 2;
+      final depth = math.max(300.0, (span * 1000 / 10 / 50).ceil() * 50.0);
+      final r = designBeam(
+        width: 250,
+        depth: depth,
+        fcu: base.fcu,
+        fy: base.fy,
+        cover: 25,
+        bottomBar: 16,
+        topBar: 16,
+        stirrup: 8,
+        muPos: mu,
+        muNegLeft: 0,
+        muNegRight: 0,
+        qSupport: q,
+        clearSpanM: span,
+      );
+      landingBeamDesign = StairLandingBeam(
+        spanMm: space.widthMm,
+        widthMm: 250,
+        depthMm: depth,
+        loadKnm: wu,
+        momentKnm: mu,
+        shearKn: q,
+        asMm2: r.asPos,
+        stirrupSpacingMm: r.sSupport,
+        passes: r.sectionOk && r.flexureOk,
+      );
+    }
+
+
     // A dog-leg has two flights and a half landing; a straight flight is one
     // flight and no intermediate landing.
     final flightCount = math.max(1, space.flights);
@@ -553,6 +594,25 @@ class StairDetailer {
             'gamma_s 1.15 · gamma_c 1.50 - ECP p.3-5, Eq 3-15',
       ),
     );
+    if (landingBeamDesign != null) {
+      checks.add(
+        StairCheck(
+          name: 'Landing beam carries the flights',
+          passes: landingBeamDesign.passes,
+          detail: landingBeamDesign.passes
+              ? '${landingBeamDesign.section}, moment '
+                    '${landingBeamDesign.momentKnm.toStringAsFixed(1)} kN.m and '
+                    'shear ${landingBeamDesign.shearKn.toStringAsFixed(1)} kN '
+                    'inside the section'
+              : 'the section cannot carry what the flights put on it: moment '
+                    '${landingBeamDesign.momentKnm.toStringAsFixed(1)} kN.m, '
+                    'shear ${landingBeamDesign.shearKn.toStringAsFixed(1)} kN at '
+                    '${landingBeamDesign.section}. Deepen the beam or shorten the '
+                    'stair width it spans',
+          source: 'the beam engine: designBeam, ECP 203 ch.4',
+        ),
+      );
+    }
     checks.add(
       StairCheck(
         name: 'Beam at the landing level',
@@ -588,46 +648,6 @@ class StairDetailer {
         source: 'practice: 4 phi internal bend diameter',
       ),
     );
-
-    // The landing beam: the stair width is its span, the heaviest flight
-    // reaction its load, and the beam engine designs it the same way it designs
-    // a floor beam.
-    StairLandingBeam? landingBeamDesign;
-    if (base.landingBeam) {
-      final span = space.widthMm / 1000;
-      const own = 0.25 * 0.40 * 24;
-      final wu =
-          flights.map((f) => f.reactionKnm).reduce(math.max) + 1.4 * own;
-      final mu = wu * span * span / 8;
-      final q = wu * span / 2;
-      final depth = math.max(300.0, (span * 1000 / 10 / 50).ceil() * 50.0);
-      final r = designBeam(
-        width: 250,
-        depth: depth,
-        fcu: base.fcu,
-        fy: base.fy,
-        cover: 25,
-        bottomBar: 16,
-        topBar: 16,
-        stirrup: 8,
-        muPos: mu,
-        muNegLeft: 0,
-        muNegRight: 0,
-        qSupport: q,
-        clearSpanM: span,
-      );
-      landingBeamDesign = StairLandingBeam(
-        spanMm: space.widthMm,
-        widthMm: 250,
-        depthMm: depth,
-        loadKnm: wu,
-        momentKnm: mu,
-        shearKn: q,
-        asMm2: r.asPos,
-        stirrupSpacingMm: r.sSupport,
-        passes: r.sectionOk && r.flexureOk,
-      );
-    }
 
     final total = marks.fold<double>(0, (s, m) => s + m.massKg);
 
