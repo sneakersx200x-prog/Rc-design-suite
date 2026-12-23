@@ -102,10 +102,26 @@ void main() {
       list = await AppState.instance.store.list();
     });
 
-    // The projects list itself is not captured: every row prints when it was
-    // last saved, so the image changes with the clock and no two runs agree.
-    // The form and the reopened project below are the guard; the list's layout
-    // needs a frozen clock before it can have one.
+    // The row prints when the project was last saved, so the list read off the
+    // store is a different picture every run. The times below are the test's
+    // own: a golden has to be a function of the code, not of the clock.
+    final frozen = [
+      for (final p in list)
+        Project(
+          name: p.name,
+          modules: p.modules,
+          engineVersion: p.engineVersion,
+          created: DateTime.utc(2026, 1, 1, 12),
+          modified: DateTime.utc(2026, 1, 1, 12),
+        ),
+    ];
+
+    await render(
+      tester,
+      ProjectsScreen(store: AppState.instance.store, initial: frozen),
+      'goldens/zz_add_project_list.png',
+    );
+
 
     await render(
       tester,

@@ -98,8 +98,18 @@ void main() {
 
   testWidgets('the footings section of the set page', (t) async {
     _setMode('dark');
-    // The app holds no workbook: the footings element stands as SAMPLE INPUT,
-    // which is what this golden shows.
+    // The footings section says whether an open workbook gave it the rows, and
+    // the golden records the answer. It does not open one: a golden that
+    // depends on a file some machines have and others do not is a snapshot of
+    // the machine, not of the screen. The workbook path is exercised by
+    // footings_from_his_file_test, which reads the file when it is there.
+    WorkbookService.clear();
+    WorkbookService.filePath = null;
+    addTearDown(() {
+      WorkbookService.clear();
+      WorkbookService.filePath = null;
+    });
+>>>>>>> 9a0c048 (3D: the block is one page, and the line under the picture stays on it)
     t.view.physicalSize = const Size(1200, 9000);
     t.view.devicePixelRatio = 3.0;
     addTearDown(t.view.reset);

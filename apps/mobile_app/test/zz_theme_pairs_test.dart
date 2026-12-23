@@ -103,14 +103,28 @@ void main() {
       );
       list = await AppState.instance.store.list();
     });
+    // The row prints when the project was last saved, so a list read off the
+    // store makes a different picture every run. The times are the test's own:
+    // a golden has to be a function of the code, not of the clock.
+    final frozen = [
+      for (final p in list)
+        Project(
+          name: p.name,
+          modules: p.modules,
+          engineVersion: p.engineVersion,
+          created: DateTime.utc(2026, 1, 1, 12),
+          modified: DateTime.utc(2026, 1, 1, 12),
+        ),
+    ];
 
     for (final b in [Brightness.light, Brightness.dark]) {
       await shot(tester, const HomePremium(), 'home', b);
-      // The projects list is not in the pair: every row prints when it was last
-      // saved, so its golden changes with the clock and no two runs agree. A
-      // capture that rewrites itself is not a guard; the list's own layout is
-      // checked by zz_add_project, and the clock is the reason it cannot be a
-      // golden until the render freezes time.
+      await shot(
+        tester,
+        ProjectsScreen(store: AppState.instance.store, initial: frozen),
+        'projects',
+        b,
+      );
       await shot(tester, const PlanScreen(), 'model', b);
       await shot(tester, const LoadsScreen(), 'loads', b);
       await shot(tester, const AnalysisScreen(), 'analysis', b);

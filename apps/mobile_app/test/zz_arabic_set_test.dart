@@ -43,7 +43,12 @@ void main() {
       // Skips the no-project gate on purpose: this test builds the page itself.
       requireProject: false,
       fileName: 'Design report - arabic.pdf',
-      directory: Directory('/downloads'),
+      // /downloads when it exists, a temp directory when it does not: this
+      // writes a file for a person to open, and a machine without the folder
+      // must not fail on the path.
+      directory: Directory('/downloads').existsSync()
+          ? Directory('/downloads')
+          : Directory.systemTemp.createTempSync('astruct-set'),
       share: false,
       build: () => set.build(),
     );

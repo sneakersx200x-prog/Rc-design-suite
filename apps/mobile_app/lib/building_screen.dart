@@ -521,15 +521,36 @@ class _BuildingModelViewState extends State<BuildingModelView> {
     return ColoredBox(
       color: p.background,
       child: LayoutBuilder(
-        builder: (context, box) => Column(
-          mainAxisSize: box.maxHeight.isFinite
-              ? MainAxisSize.max
-              : MainAxisSize.min,
-          children: [
-            if (box.maxHeight.isFinite) Expanded(child: model) else model,
-            ...rest,
-          ],
-        ),
+        builder: (context, box) {
+          // The block is one page, and it never grows past the screen it is
+          // drawn on. It used to take its height from its content, so every
+          // line added under the picture pushed the line that matters off the
+          // bottom: at eight floors the block went from 615 to 724 points and
+          // "no column fails" sat at 835 on a 691-point page. The picture now
+          // takes what the words leave, and the words scroll inside a share of
+          // the page instead of pushing it, so eight floors or twenty the line
+          // under the picture stays on the screen.
+          final limit = box.maxHeight.isFinite
+              ? box.maxHeight
+              : MediaQuery.sizeOf(context).height - 150;
+          return SizedBox(
+            height: limit,
+            child: Column(
+              children: [
+                Expanded(child: model),
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: limit * 0.72),
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: rest,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }
