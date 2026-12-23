@@ -606,6 +606,25 @@ class _ColumnScreenState extends State<ColumnScreen> {
                       color: context.palette.mutedDeep,
                     ),
                   ),
+                  const SizedBox(height: 2),
+                  // The tie on the row itself: what a man buying steel needs
+                  // from the list without opening the detail - the bar, the two
+                  // spacings, how many, and how long each one is cut.
+                  Text(
+                    trf('tie {0} @ {1}/{2}   ·   {3} no.   ·   {4} m', [
+                      sym('Ø${mm(g.tie.diaMm)}'),
+                      sym(mm(g.tie.spacingMidMm)),
+                      sym(mm(g.tie.spacingEndMm)),
+                      sym('${g.tie.count}'),
+                      sym(g.tie.cutLengthM.toStringAsFixed(2)),
+                    ]),
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: ['NotoSansArabic'],
+                      fontSize: 8.5,
+                      color: context.palette.muted,
+                    ),
+                  ),
                 ],
               ),
             ),

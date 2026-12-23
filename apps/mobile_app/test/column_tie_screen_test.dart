@@ -58,6 +58,28 @@ void main() {
 
   final design = modelColumnDesign(BuildingModel());
 
+  testWidgets('every group row carries its own tie', (tester) async {
+    tester.view.physicalSize = const Size(1080, 7200);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const MaterialApp(home: ColumnScreen()));
+    await tester.pumpAndSettle();
+
+    final printed = _printed(tester);
+    for (final g in design.groups) {
+      expect(
+          printed,
+          contains(trf('tie {0} @ {1}/{2}   ·   {3} no.   ·   {4} m', [
+            sym('Ø${g.tie.diaMm.toStringAsFixed(0)}'),
+            sym(g.tie.spacingMidMm.toStringAsFixed(0)),
+            sym(g.tie.spacingEndMm.toStringAsFixed(0)),
+            sym('${g.tie.count}'),
+            sym(g.tie.cutLengthM.toStringAsFixed(2)),
+          ])),
+          reason: g.code);
+    }
+  });
+
   testWidgets('the drawn tie is the selected row\'s tie', (tester) async {
     await _openDetail(tester);
 
