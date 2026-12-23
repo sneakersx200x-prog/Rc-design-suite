@@ -56,26 +56,26 @@ class _BeamsScreenState extends State<BeamsScreen> {
   Widget build(BuildContext context) {
     final p = Palette.of(Theme.of(context).brightness);
     final lines = model.beamLines;
-    return Scaffold(
-      backgroundColor: p.background,
-      appBar: AppBar(
-        backgroundColor: p.surface,
-        foregroundColor: p.textPrimary,
-        elevation: 0,
-        title: Text(tr('Beams')),
-        actions: [
-          IconButton(
-            tooltip: tr('Frame loads'),
-            icon: const Icon(Icons.stacked_line_chart),
-            onPressed: () =>
-                Navigator.of(context)
-                    .push(appRoute<void>((_) => const FrameLoadsScreen())),
+    // The same chrome as the other four sheets: back arrow, name, eyebrow, its
+    // own actions. No state chip: the beams screen computes a design per line
+    // and does not reduce it to one word, and a chip that says WORKING because
+    // the screen happens to look fine is a claim nobody measured.
+    return SheetScaffold(
+      title: 'Beams',
+      subtitle: 'BEAMS / BY LINE',
+      tabs: const ['BEAMS'],
+      tabIndex: 0,
+      onTab: (_) {},
+      actions: [
+        IconButton(
+          tooltip: tr('Frame loads'),
+          icon: const Icon(Icons.stacked_line_chart),
+          onPressed: () => Navigator.of(context).push(
+            appRoute<void>((_) => const FrameLoadsScreen()),
           ),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(Space.lg),
-        children: [
+        ),
+      ],
+      children: [
           // The guide is content about this sheet's own steps, not a general
           // action: named where a reader looks for content, not a book icon in
           // the bar beside the frame-loads button.
@@ -139,8 +139,7 @@ class _BeamsScreenState extends State<BeamsScreen> {
             ),
             const SizedBox(height: Space.sm),
           ],
-        ],
-      ),
+      ],
     );
   }
 }

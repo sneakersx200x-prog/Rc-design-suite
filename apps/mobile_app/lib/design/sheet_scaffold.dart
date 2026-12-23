@@ -15,8 +15,8 @@ class SheetScaffold extends StatelessWidget {
     super.key,
     required this.title,
     required this.subtitle,
-    required this.stateWord,
-    required this.stateColor,
+    this.stateWord,
+    this.stateColor,
     required this.tabs,
     required this.tabIndex,
     required this.onTab,
@@ -36,8 +36,13 @@ class SheetScaffold extends StatelessWidget {
   /// the last line the reader sees.
   final String? footer;
 
-  final String title, subtitle, stateWord;
-  final Color stateColor;
+  final String title, subtitle;
+
+  /// The state word and its colour. A sheet that cannot compute one honestly
+  /// passes neither and shows no chip: a screen with no state is a smaller
+  /// defect than a screen that claims a state it never measured.
+  final String? stateWord;
+  final Color? stateColor;
   final List<String> tabs;
   final int tabIndex;
   final ValueChanged<int> onTab;
@@ -118,8 +123,9 @@ class SheetTopBar extends StatelessWidget {
     this.stateHint,
     this.actions,
   });
-  final String title, subtitle, stateWord;
-  final Color stateColor;
+  final String title, subtitle;
+  final String? stateWord;
+  final Color? stateColor;
   final String? stateHint;
   final List<Widget>? actions;
 
@@ -198,10 +204,11 @@ class SheetTopBar extends StatelessWidget {
               ),
               child: Row(mainAxisSize: MainAxisSize.min, children: actions!),
             ),
-          Tooltip(
-            message: stateHint == null ? '' : tr(stateHint!),
-            child: StateChip(word: stateWord, color: stateColor),
-          ),
+          if (stateWord != null && stateColor != null)
+            Tooltip(
+              message: stateHint == null ? '' : tr(stateHint!),
+              child: StateChip(word: stateWord!, color: stateColor!),
+            ),
         ],
       ),
     );
