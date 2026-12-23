@@ -45,9 +45,34 @@ class SitePoint {
 /// plus the cover to the boundary), not a code clause.
 const double kEdgeClearanceM = 0.25;
 
-/// Two candidate positions closer than this are one column. 0.60 m covers a
-/// 500 mm column plus the face tolerance. Engineering origin, not a code clause.
-const double kMergeToleranceM = 0.60;
+/// The column the app draws, from his workbook's own column schedule: 500 x 500
+/// for the lower group (BuildingModel.columnSideM). It is the width that has to
+/// fit twice in the gap between two columns.
+const double kColumnSideM = 0.50;
+
+/// How far a footing must project beyond the column face: enough for the dowel
+/// to be developed and the mesh to be covered on that side. Engineering origin,
+/// not a code clause.
+const double kFootingProjectionM = 0.20;
+
+/// The clear space two separate footings need between them: enough to excavate
+/// and cast each one on its own. Below this the two are one combined footing,
+/// which is the moment the two columns should have been one column.
+/// Engineering origin, not a code clause.
+const double kFootingWorkingGapM = 0.30;
+
+/// The smallest centre-to-centre distance two columns may have, m.
+///
+/// Two footings under two columns touch when the centres are one footing width
+/// apart, and a footing is the column plus its projection on each side. Add the
+/// working gap and that is the distance below which the pair is one column with
+/// a combined footing, not two columns:
+///
+///   0.50 (column) + 2 x 0.20 (projection) + 0.30 (gap) = 1.20 m.
+///
+/// It is computed here rather than typed into the layout, so the number on
+/// screen and the number the merge uses are the same number.
+double get minColumnSpacingM => kColumnSideM + 2 * kFootingProjectionM + kFootingWorkingGapM;
 
 /// A panel longer than this ratio of its short span is designed one-way, where
 /// ECP 203-2025 Table 4-10 (p.4-65) governs and the two-way thickness rule used
@@ -236,6 +261,7 @@ class SiteInput {
     required this.fcuMpa,
     this.deadLoadKnm2,
     this.minBayM,
+    this.minSpacingM,
     this.slopePercent,
     this.slopeDirectionDeg,
     this.use = '',
@@ -256,6 +282,10 @@ class SiteInput {
   /// The smallest bay worth having, when the engineer sets one. Absent means no
   /// lower limit is applied - a narrow bay is uneconomical, not unsafe.
   final double? minBayM;
+
+  /// The smallest centre-to-centre distance between two columns, when the
+  /// engineer wants one other than the computed [minColumnSpacingM].
+  final double? minSpacingM;
 
   /// Ground slope, percent, falling towards [slopeDirectionDeg] (0 = +x).
   final double? slopePercent;
@@ -282,6 +312,7 @@ class SiteInput {
     if (fyMpa == null || fyMpa! <= 0) out.add('Steel grade fy is missing.');
     if (fcuMpa == null || fcuMpa! <= 0) out.add('Concrete grade fcu is missing.');
     if (minBayM != null && minBayM! <= 0) out.add('The minimum bay you set is not a length.');
+    if (minSpacingM != null && minSpacingM! <= 0) out.add('The column spacing you set is not a length.');
     if (slopePercent != null && slopeDirectionDeg == null) {
       out.add('A slope was entered without the direction it falls in.');
     }
@@ -451,6 +482,9 @@ class LayoutSuggestion {
     required this.levelDropM,
     required this.mergedCandidates,
     required this.droppedNearBoundary,
+    required this.minSpacingM,
+    required this.closestPairM,
+    required this.closestPair,
   });
 
   final SiteInput input;
@@ -489,6 +523,12 @@ class LayoutSuggestion {
   final int mergedCandidates;
   final int droppedNearBoundary;
 
+  /// The smallest centre-to-centre distance the layout allows between two
+  /// columns, m, and the closest pair it actually produced.
+  final double minSpacingM;
+  final double closestPairM;
+  final String closestPair;
+
   int get columnCount => columns.length;
   double get worstThicknessRequiredMm =>
       panels.isEmpty ? 0 : panels.map((p) => p.thicknessRequiredMm).reduce(math.max);
@@ -524,6 +564,9 @@ class LayoutSuggestion {
         'levelDropM': levelDropM,
         'mergedCandidates': mergedCandidates,
         'droppedNearBoundary': droppedNearBoundary,
+        'minSpacingM': minSpacingM,
+        'closestPairM': closestPairM,
+        'closestPair': closestPair,
         'boundary': [for (final p in boundary) [p.x, p.y]],
         'columns': [for (final c in columns) c.toJson()],
         'panels': [for (final p in panels) p.toJson()],
@@ -692,6 +735,7 @@ _Frame _buildFrame(
   required double fyMpa,
   required double betaP,
   double? minBayM,
+  required double spacingM,
 }) {
   final e1 = SitePoint(math.cos(angle), math.sin(angle));
   final e2 = SitePoint(-math.sin(angle), math.cos(angle));
@@ -777,13 +821,15 @@ _Frame _buildFrame(
     }
   }
 
-  // One column per place: a corner wins over an edge point, an edge point over
-  // a grid intersection.
+  // One column per place, and never two closer than the spacing a pair of
+  // footings needs. A corner wins over an edge point, an edge point over a grid
+  // intersection, so the column that survives is the one the geometry needs; the
+  // one that goes is carried by it.
   candidates.sort((a, b) => a.priority.compareTo(b.priority));
   final kept = <_Candidate>[];
   var merged = 0;
   for (final c in candidates) {
-    final near = kept.any((k) => k.at.distanceTo(c.at) < kMergeToleranceM);
+    final near = kept.any((k) => k.at.distanceTo(c.at) < spacingM - 1e-9);
     if (near) {
       merged++;
       continue;
@@ -806,6 +852,7 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
 
   final poly = _normaliseBoundary(input.boundary);
   final area = polygonArea(poly);
+  final spacing = input.minSpacingM ?? minColumnSpacingM;
   final thickness = input.slabThicknessMm!;
   final fy = input.fyMpa!;
   final floors = input.floors!;
@@ -824,7 +871,11 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
   _Frame? best;
   for (final a in orientations) {
     final f = _buildFrame(poly, a,
-        thicknessMm: thickness, fyMpa: fy, betaP: governingBetaP, minBayM: input.minBayM);
+        thicknessMm: thickness,
+        fyMpa: fy,
+        betaP: governingBetaP,
+        minBayM: input.minBayM,
+        spacingM: spacing);
     trials.add(OrientationTrial(a * 180 / math.pi, f.candidates.length, f.longestBay));
     if (best == null) {
       best = f;
@@ -846,7 +897,11 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
     // is the edge panel's beta_p = 1, and the bay can be longer.
     governingBetaP = 1.0;
     frame = _buildFrame(poly, frame.angle,
-        thicknessMm: thickness, fyMpa: fy, betaP: governingBetaP, minBayM: input.minBayM);
+        thicknessMm: thickness,
+        fyMpa: fy,
+        betaP: governingBetaP,
+        minBayM: input.minBayM,
+        spacingM: spacing);
   }
   final sMax = maxShortSpanForThicknessM(
       thicknessMm: thickness, fyMpa: fy, ratio: 1.0, betaP: governingBetaP);
@@ -906,6 +961,21 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
       edgeDistanceM: distanceToBoundary(poly, c.at),
     ));
   }
+
+  // The closest two columns came out, which is the number the spacing rule has
+  // to hold against.
+  var closest = double.infinity;
+  var closestPair = '';
+  for (var i = 0; i < columns.length; i++) {
+    for (var j = i + 1; j < columns.length; j++) {
+      final d = columns[i].at.distanceTo(columns[j].at);
+      if (d < closest) {
+        closest = d;
+        closestPair = '${columns[i].id}-${columns[j].id}';
+      }
+    }
+  }
+  if (columns.isEmpty) closest = 0;
 
   // Panels: every grid cell clipped to the plot, each checked with the same
   // expression the bay was derived from.
@@ -1010,9 +1080,25 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
   final edgeCount = columns.where((c) => c.kind == 'edge').length;
   reasons.add(LayoutReason(
     '{0} columns: {1} at the plot corners, {2} on the boundary, {3} inside. A boundary corner is a support, not a '
-    'place to span across; the boundary columns keep every edge beam within one bay.',
+    'place to span across; the boundary columns stand where the grid lines cross the edge, and where the spacing rule '
+    'removed one, the gap it left is listed below.',
     ['${columns.length}', '$cornerCount', '$edgeCount', '${columns.length - cornerCount - edgeCount}'],
     'engineering origin (geometry)',
+  ));
+  reasons.add(LayoutReason(
+    'No two columns are closer than {0} m. The closest pair is {1} at {2} m. The limit is {3} m = {4} m column + '
+    '2 x {5} m footing projection + {6} m clear between two footings: below that the pair is one column on a combined '
+    'footing, so it is merged into one.',
+    [
+      spacing.toStringAsFixed(2),
+      closestPair.isEmpty ? '-' : closestPair,
+      closest.toStringAsFixed(2),
+      spacing.toStringAsFixed(2),
+      kColumnSideM.toStringAsFixed(2),
+      kFootingProjectionM.toStringAsFixed(2),
+      kFootingWorkingGapM.toStringAsFixed(2),
+    ],
+    'engineering origin (footing geometry), computed in minColumnSpacingM',
   ));
   final tributarySum = columns.fold<double>(0, (a, c) => a + c.tributaryM2);
   reasons.add(LayoutReason(
@@ -1054,7 +1140,7 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
     reasons.add(LayoutReason(
       '{0} candidate positions were within {1} m of a stronger one and became that column: two columns that close are '
       'one column.',
-      ['${frame.merged}', kMergeToleranceM.toStringAsFixed(2)],
+      ['${frame.merged}', spacing.toStringAsFixed(2)],
       'engineering origin (merge tolerance)',
     ));
   }
@@ -1090,6 +1176,45 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
           input.minBayM!.toStringAsFixed(2),
         ],
       ));
+    }
+  }
+  if (columns.length > 1 && closest < spacing - 1e-9) {
+    warnings.add(LayoutWarning(
+      'Two columns are {0} m apart, under the {1} m the footings need: {2}.',
+      [closest.toStringAsFixed(2), spacing.toStringAsFixed(2), closestPair],
+      severe: true,
+    ));
+  }
+  // An edge beam still has to be checked: where the spacing rule merged a
+  // column out, the run between the two that remain is longer than a bay.
+  final bayLimit = <double>[...frame.baysU, ...frame.baysV].reduce(math.max);
+  for (var i = 0; i < poly.length; i++) {
+    final a = poly[i], b = poly[(i + 1) % poly.length];
+    final len = a.distanceTo(b);
+    if (len < 1e-9) continue;
+    final onEdge = <double>[];
+    for (final c in columns) {
+      if (_distanceToSegment(c.at, a, b) > 0.05) continue;
+      final t = (c.at - a).dot(b - a) / (len * len);
+      onEdge.add(t * len);
+    }
+    if (onEdge.length < 2) continue;
+    onEdge.sort();
+    for (var k = 0; k < onEdge.length - 1; k++) {
+      final gap = onEdge[k + 1] - onEdge[k];
+      if (gap > bayLimit + 1e-6) {
+        warnings.add(LayoutWarning(
+          'Along the boundary between {0} m and {1} m from the corner, the two columns left are {2} m apart, more than '
+          'the {3} m bay: the column that stood between them was merged out by the spacing rule. That edge beam is '
+          'longer than a bay and needs its own check.',
+          [
+            onEdge[k].toStringAsFixed(2),
+            onEdge[k + 1].toStringAsFixed(2),
+            gap.toStringAsFixed(2),
+            bayLimit.toStringAsFixed(2),
+          ],
+        ));
+      }
     }
   }
   for (final c in columns) {
@@ -1137,6 +1262,9 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
     levelDropM: levelDrop,
     mergedCandidates: frame.merged,
     droppedNearBoundary: frame.dropped,
+    minSpacingM: spacing,
+    closestPairM: closest,
+    closestPair: closestPair,
   );
 }
 

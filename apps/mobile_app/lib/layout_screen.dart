@@ -282,6 +282,24 @@ class _LayoutScreenState extends State<LayoutScreen> {
           ),
           style: MTypeSheet.of(context).meta.copyWith(fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic']),
         ),
+        const SizedBox(height: 6),
+        Text(
+          trf(
+            'Closest two columns {0} m ({1}). The limit is {2} m: a column, its footing projection on both sides, and '
+            'the clear space two footings need. Anything closer is merged into one column.',
+            [
+              s.closestPairM.toStringAsFixed(2),
+              s.closestPair,
+              s.minSpacingM.toStringAsFixed(2),
+            ],
+          ),
+          style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 10,
+              height: 1.45,
+              color: Sheet.p.mutedDeep),
+        ),
         if (_selected != null) ...[
           const SizedBox(height: 10),
           _selectedColumn(s),
@@ -662,6 +680,56 @@ class _LayoutScreenState extends State<LayoutScreen> {
           style: MTypeSheet.of(context).meta.copyWith(fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic']))];
     }
     return [
+      SectionLabel(tr('ORIENTATIONS TRIED'), trailing: '${s.trials.length}'),
+      const SizedBox(height: 8),
+      for (final t in s.trials)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 4),
+          child: Row(children: [
+            SizedBox(
+              width: 54,
+              child: Text('${t.angleDeg.toStringAsFixed(1)}°',
+                  style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontSize: 10.5,
+                      color: Sheet.p.inkSoft,
+                      fontFeatures: const [FontFeature.tabularFigures()])),
+            ),
+            Expanded(
+              child: Text(
+                trf('{0} columns', ['${t.columns}']),
+                style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 10.5,
+                    fontWeight: (t.angleDeg - s.angleDeg).abs() < 0.05 ? FontWeight.w700 : FontWeight.w400,
+                    color: (t.angleDeg - s.angleDeg).abs() < 0.05 ? MColors.blue500 : Sheet.p.inkSoft,
+                    fontFeatures: const [FontFeature.tabularFigures()]),
+              ),
+            ),
+            Text('${t.longestBayM.toStringAsFixed(2)} m',
+                style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 9.5,
+                    color: Sheet.p.muted,
+                    fontFeatures: const [FontFeature.tabularFigures()])),
+          ]),
+        ),
+      const SizedBox(height: 6),
+      Text(
+        tr('The grid direction is the one that needs the fewest columns after the spacing limit is applied, among the '
+            'directions of the plot\'s own edges. Every direction tried is listed with what it would cost, so the '
+            'choice can be argued with.'),
+        style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 9.5,
+            height: 1.45,
+            color: Sheet.p.mutedDeep),
+      ),
+      const SizedBox(height: 16),
       SectionLabel(tr('WHY THIS GRID'), trailing: '${s.reasons.length}'),
       const SizedBox(height: 10),
       for (final r in s.reasons) ...[
