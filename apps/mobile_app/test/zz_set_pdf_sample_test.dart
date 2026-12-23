@@ -28,6 +28,7 @@ void main() {
 
     final set = appSet(date: DateTime(2026, 12, 22));
     final saved = await ReportAction.save(
+        requireProject: false,
       fileName: 'Design report - sample.pdf',
       directory: Directory('/downloads'),
       share: false,

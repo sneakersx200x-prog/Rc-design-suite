@@ -83,6 +83,7 @@ void main() {
 
     // The same set through the button's own saved.path: file on disk, share skipped.
     final saved = await ReportAction.save(
+        requireProject: false,
       fileName: ReportAction.fileName('Design report', 'Villa Maadi / Block A'),
       directory: tmp,
       share: false,
@@ -158,6 +159,7 @@ void main() {
       final a = File('${tmp.path}/set.pdf')
         ..writeAsBytesSync(await _set(model).build());
       final saved = await ReportAction.save(
+        requireProject: false,
         fileName: 'export.pdf',
         directory: tmp,
         share: false,
@@ -215,6 +217,7 @@ void _foundationExports() {
   ) async {
     final tmp = Directory.systemTemp.createTempSync('astruct-page');
     final saved = await ReportAction.save(
+        requireProject: false,
       fileName: ReportAction.fileName(member, 'Villa Maadi / Block A'),
       directory: tmp,
       share: false,

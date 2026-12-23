@@ -33,6 +33,7 @@ void main() {
     expect(name, 'Column ${g.code} - Villa Maadi - Block A.pdf');
 
     final saved = await ReportAction.save(
+        requireProject: false,
       fileName: name,
       directory: tmp,
       share: false,

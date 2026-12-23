@@ -22,6 +22,7 @@ void main() {
       Object? caught;
       try {
         await ReportAction.save(
+        requireProject: false,
           fileName: 'test.pdf',
           build: () async => List<int>.filled(32, 7),
           share: false,
@@ -46,6 +47,7 @@ void main() {
       Object? caught;
       try {
         await ReportAction.save(
+        requireProject: false,
           fileName: 'test.pdf',
           build: () async => throw StateError('no font'),
           share: false,

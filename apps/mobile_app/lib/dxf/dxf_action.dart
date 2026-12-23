@@ -13,6 +13,8 @@
 
 import 'dart:io';
 
+import '../app_state.dart';
+
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -49,7 +51,15 @@ class DxfAction {
     required Future<List<int>> Function() build,
     bool share = true,
     Directory? directory,
+    bool requireProject = true,
   }) async {
+    if (requireProject && AppState.instance.project == null) {
+      throw DxfFailure(
+        'no project open',
+        fileName,
+        'a drawing of the demo building is not a drawing of his',
+      );
+    }
     List<int> bytes;
     try {
       bytes = await build();

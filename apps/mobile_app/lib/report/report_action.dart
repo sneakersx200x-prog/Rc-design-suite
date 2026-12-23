@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import '../app_state.dart';
+
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -23,6 +25,16 @@ class ReportFailure implements Exception {
       'Path: $path. What the platform said: $cause';
 }
 
+/// Thrown when a page is asked for with no project open. A report of the app's
+/// demo building is not a report of his, and a title-block note is not a warning
+/// an engineer reads before signing: the page is not made at all.
+class NoProjectOpen implements Exception {
+  @override
+  String toString() =>
+      'No project is open, so there is nothing to report. Open a project, or '
+      'make one, and the page is made from its own numbers.';
+}
+
 /// What came of making the file. [shared] is false when the file was written
 /// but the phone's share sheet refused to open: the file is real and he can
 /// still get at it, so that is not a failure, and saying "failed" would send
@@ -42,7 +54,11 @@ class ReportAction {
     required Future<List<int>> Function() build,
     bool share = true,
     Directory? directory,
+    bool requireProject = true,
   }) async {
+    if (requireProject && AppState.instance.project == null) {
+      throw ReportFailure('no project open', fileName, NoProjectOpen());
+    }
     List<int> bytes;
     try {
       bytes = await build();
