@@ -20,7 +20,7 @@
 
 import 'dart:math' as math;
 
-import 'slab_engine.dart' show flexureAs, kKlim;
+import 'slab_engine.dart' show flexureAs, kKlimFor;
 import 'slab_two_way_tables.dart';
 
 /// Denominators for M+ by end continuity: simply supported, one end, both ends.
@@ -316,7 +316,7 @@ TwoWayDesign designTwoWaySolid({
   final asPosLong = steel(mPosLong, dLong);
   final asNegLong = steel(mNegLong, dLong);
 
-  final muLim = kKlim * fcd * 1000 * dShort * dShort / 1e6;
+  final muLim = kKlimFor(fy) * fcd * 1000 * dShort * dShort / 1e6;
   final share = math.pow(ratio, 4) / (1 + math.pow(ratio, 4));
   final qu =
       wuKnm2 * s / 2 * share * (n >= 1 ? 1.15 : 1.0) * 1000 / (1000 * dShort);

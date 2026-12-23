@@ -115,7 +115,7 @@ BeamResult designBeam({
       asPosFlex > asMin ? asPosFlex : asMin,
       flexureAs(muNegLeft, dT, fcd, fyd, b: width),
       flexureAs(muNegRight, dT, fcd, fyd, b: width),
-      kKlim * fcd * width * dT * dT / 1e6,
+      kKlimFor(fy) * fcd * width * dT * dT / 1e6,
       q,
       qcu,
       'FAIL | qu ${q.toStringAsFixed(2)} > q_umax ${qUmax.toStringAsFixed(2)} N/mm2 '
@@ -170,7 +170,7 @@ BeamResult designBeam({
     asPosFlex > asMin ? asPosFlex : asMin,
     flexureAs(muNegLeft, dT, fcd, fyd, b: width),
     flexureAs(muNegRight, dT, fcd, fyd, b: width),
-    kKlim * fcd * width * dT * dT / 1e6,
+    kKlimFor(fy) * fcd * width * dT * dT / 1e6,
     q,
     qcu,
     q <= qcu ? 'PASS | qu ≤ q_cu (Eq 4-29)' : 'FAIL | qu > q_cu (Eq 4-29)',
