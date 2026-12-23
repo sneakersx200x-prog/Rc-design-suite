@@ -185,6 +185,18 @@ class _StairsScreenState extends State<StairsScreen> {
       _note(
         context,
         tr(
+          'Where the numbers come from: the executive regulations of the '
+          'Egyptian unified building law 119/2008, article 100, read from a '
+          'free published copy of the regulation, not from an official print. '
+          'The numbers agree with what engineers work to; formal verification '
+          'needs the paper edition. They are building regulations, not a design '
+          'code: the design clauses are ECP 203 below, and the two are kept '
+          'apart on this screen and on the sheet.',
+        ),
+      ),
+      _note(
+        context,
+        tr(
           'The building code is the executive regulations of the Egyptian '
           'unified building law 119/2008, article 100: the going not less than '
           '270 mm, the riser not more than 170 mm, not more than 14 risers '
@@ -602,6 +614,10 @@ class _StairsScreenState extends State<StairsScreen> {
   List<Widget> _inputsTab(BuildContext context) {
     return [
       const SectionLabel('THE SPACE IT IS BUILT IN', trailing: 'STARTS HERE'),
+      if (AppState.instance.model.stairBayM != null) ...[
+        _bayRow(context),
+        const SizedBox(height: 6),
+      ],
       _numField(
         context,
         'Opening length',
@@ -707,6 +723,57 @@ class _StairsScreenState extends State<StairsScreen> {
   }
 
   // ---------------------------------------------------------------------------
+
+  /// The bay he marked for the stair in the plan, and a button that puts its
+  /// size into the opening. He marked the bay in the building, so the stair has
+  /// to start from that bay and not from a number typed twice.
+  Widget _bayRow(BuildContext context) {
+    final bay = AppState.instance.model.stairBayM!;
+    final lengthMm = (bay.$3 - bay.$1) * 1000;
+    final widthMm = (bay.$4 - bay.$2) * 1000;
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: MColors.blue500.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: MColors.blue500.withValues(alpha: 0.3)),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  tr('The bay you marked in the plan'),
+                  style: TextStyle(fontSize: 11, color: context.palette.ink),
+                ),
+                Text(
+                  '${(lengthMm / 1000).toStringAsFixed(2)} × '
+                  '${(widthMm / 1000).toStringAsFixed(2)} m',
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: context.palette.ink,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          TextButton(
+            onPressed: () => _setSpace(
+              space.copyWith(
+                openingLengthMm: lengthMm,
+                openingWidthMm: widthMm,
+              ),
+            ),
+            child: Text(tr('USE IT'), style: const TextStyle(fontSize: 11)),
+          ),
+        ],
+      ),
+    );
+  }
 
   Widget _note(BuildContext context, String text) => Padding(
     padding: const EdgeInsets.only(top: 6, bottom: 6),

@@ -47,7 +47,9 @@ class StairPdfReport {
         pageFormat: PdfPageFormat.a3.landscape,
         margin: const pw.EdgeInsets.all(10),
         build: (ctx) {
-          const size = PdfPoint(400, 270);
+          // The page is A3 landscape: 1190 x 842 points. The drawing takes the
+          // width it has, less the margins, the heading and the footer.
+          const size = PdfPoint(1170, 735);
           return pw.Column(
             crossAxisAlignment: pw.CrossAxisAlignment.start,
             children: [
@@ -71,11 +73,9 @@ class StairPdfReport {
                 style: f.t(8.5, weight: pw.FontWeight.bold, color: ReportShell.ink),
               ),
               pw.SizedBox(height: 4),
-              pw.Expanded(
-                child: pw.CustomPaint(
-                  size: PdfPoint(size.x, size.y - 40),
-                  painter: (canvas, box) => _paint(canvas, box, sheets, doc),
-                ),
+              pw.CustomPaint(
+                size: size,
+                painter: (canvas, box) => _paint(canvas, box, sheets, doc),
               ),
               pw.SizedBox(height: 4),
               pw.Text(
@@ -150,39 +150,67 @@ class StairPdfReport {
     double cellW,
     double cellH,
   ) {
-    const padL = 16.0, padR = 8.0, padT = 14.0, padB = 20.0;
-    final wMm = math.max(view.widthMm, 1);
-    final hMm = math.max(view.heightMm, 1);
-    final scale = math.min(
-      (cellW - padL - padR) / wMm,
-      (cellH - padT - padB) / hMm,
-    );
-    final left = origin.x + padL;
-    final bottom = origin.y + padB;
+    // A reserved strip for the title and one for the note, and the drawing gets
+    // what is left. Nothing is drawn outside its own cell, so a label cannot
+    // land on the drawing next door.
+    const titleH = 8.0, noteH = 7.0, pad = 5.0;
+    final areaLeft = origin.x + pad;
+    final areaBottom = origin.y + noteH;
+    final areaW = cellW - 2 * pad;
+    final areaH = cellH - titleH - noteH;
 
-    // The frame of the cell, so four views read as four drawings.
     canvas
       ..setStrokeColor(ReportShell.rule)
       ..setLineWidth(0.4)
       ..drawRect(origin.x + 1, origin.y + 1, cellW - 2, cellH - 2)
       ..strokePath();
 
-    // The geometry's own extent, so a view that runs back under a landing is
-    // not clipped by its own box.
-    var minX = double.infinity, minY = double.infinity;
-    for (final s in view.segs) {
-      minX = math.min(minX, math.min(s.a.x, s.b.x));
-      minY = math.min(minY, math.min(s.a.y, s.b.y));
+    // The scale comes from the geometry alone. Text is measured in its own
+    // units and does not decide how big the drawing is: letting a long note set
+    // the extent is how the four views came out at half the size of the cell.
+    var minX = double.infinity, maxX = -double.infinity;
+    var minY = double.infinity, maxY = -double.infinity;
+    void take(SheetPoint p) {
+      minX = math.min(minX, p.x);
+      maxX = math.max(maxX, p.x);
+      minY = math.min(minY, p.y);
+      maxY = math.max(maxY, p.y);
     }
-    for (final t in view.texts) {
-      minX = math.min(minX, t.at.x);
-      minY = math.min(minY, t.at.y);
-    }
-    if (!minX.isFinite) minX = 0;
-    if (!minY.isFinite) minY = 0;
 
-    PdfPoint at(SheetPoint p) =>
-        PdfPoint(left + (p.x - minX) * scale, bottom + (p.y - minY) * scale);
+    for (final s in view.segs) {
+      take(s.a);
+      take(s.b);
+    }
+    for (final d in view.dims) {
+      take(d.a);
+      take(d.b);
+    }
+    for (final a in view.arrows) {
+      take(a.from);
+      take(a.to);
+    }
+    if (!minX.isFinite) {
+      minX = 0;
+      maxX = 1;
+      minY = 0;
+      maxY = 1;
+    }
+    final geoW = math.max(maxX - minX, 1);
+    final geoH = math.max(maxY - minY, 1);
+    final scale = math.min(areaW / geoW, areaH / geoH);
+
+    // The paper scale, stated: 1 point is 0.3528 mm, and the geometry is in
+    // millimetres, so the drawing is 1 : 1 / (scale x 0.3528).
+    final ratio = 1 / (scale * 0.3528);
+    final nice = _niceScale(ratio);
+
+    PdfPoint at(SheetPoint p) => PdfPoint(
+      areaLeft + (p.x - minX) * scale,
+      areaBottom + (p.y - minY) * scale,
+    );
+    bool inside(PdfPoint p) =>
+        p.x >= origin.x && p.x <= origin.x + cellW &&
+        p.y >= origin.y && p.y <= origin.y + cellH;
 
     for (final s in view.segs) {
       final a = at(s.a), b = at(s.b);
@@ -212,7 +240,9 @@ class StairPdfReport {
         ..lineTo(b.x + nx, b.y + ny)
         ..strokePath();
       final mid = PdfPoint((a.x + b.x) / 2 + nx, (a.y + b.y) / 2 + ny);
-      canvas.drawString(font, 4.2, d.text, mid.x - d.text.length * 1.0, mid.y + 1);
+      if (inside(mid)) {
+        canvas.drawString(font, 4.2, d.text, mid.x - d.text.length, mid.y + 1);
+      }
     }
 
     for (final a in view.arrows) {
@@ -234,14 +264,17 @@ class StairPdfReport {
           ..closePath()
           ..fillPath();
       }
-      if (a.label.isNotEmpty) {
+      if (a.label.isNotEmpty && inside(to)) {
         canvas.drawString(font, 4.2, a.label, to.x + 1.5, to.y + 1.5);
       }
     }
 
+    // Labels last, and only where they land inside the cell: a label that would
+    // sit on another drawing is dropped rather than printed over it.
     for (final t in view.texts) {
       final p = at(t.at);
-      final fs = math.max(3.4, t.heightMm * scale);
+      if (!inside(p)) continue;
+      final fs = math.max(3.2, math.min(t.heightMm * scale, 9.0));
       final w = t.text.length * fs * 0.5;
       final x = switch (t.align) {
         SheetAlign.left => p.x,
@@ -253,13 +286,31 @@ class StairPdfReport {
         ..drawString(font, fs, t.text, x, p.y);
     }
 
-    // The view's own name and its note, under the frame.
+    // The view's name, its paper scale, and its note, in their own strips.
     canvas
       ..setFillColor(ReportShell.ink)
-      ..drawString(font, 6.4, view.title, origin.x + 4, origin.y + cellH - 9);
+      ..drawString(font, 6.6, view.title, origin.x + 4, origin.y + cellH - 9);
     canvas
       ..setFillColor(ReportShell.muted)
-      ..drawString(font, 4.4, _clip(view.note, 118), origin.x + 4, origin.y + 5);
+      ..drawString(font, 5.4, '1:$nice', origin.x + cellW - 22, origin.y + cellH - 9);
+    canvas
+      ..setFillColor(ReportShell.muted)
+      ..drawString(
+        font,
+        4.4,
+        _clip(view.note, ((cellW - 8) / 2.2).floor()),
+        origin.x + 4,
+        origin.y + 3,
+      );
+  }
+
+  /// The nearest scale a reader recognises: 1:10, 1:20, 1:25, 1:50, 1:100.
+  static int _niceScale(double ratio) {
+    const steps = [5, 10, 20, 25, 50, 75, 100, 150, 200, 250, 500, 1000];
+    for (final s in steps) {
+      if (ratio <= s) return s;
+    }
+    return steps.last;
   }
 
   static String _clip(String s, int max) =>
