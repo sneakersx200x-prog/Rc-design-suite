@@ -1323,6 +1323,13 @@ const Map<String, String> _ar = {
   'Nothing below is computed until they are numbers above zero.':
       'مفيش حاجة تحت بتتحسب لحد ما تبقى أرقام أكبر من صفر.',
   'INVALID INPUT': 'مدخلات ناقصة',
+  'today {0}': 'النهاردة {0}',
+  'yesterday {0}': 'امبارح {0}',
+  '{0} days ago': 'من {0} يوم',
+  '{0}/{1}/{2}': '{0}/{1}/{2}',
+  'am': 'ص',
+  'pm': 'م',
+  'PROJECTS · {0} saved': 'المشاريع · {0} محفوظ',
   'With a 90 degree hook': 'بركنة ٩٠°',
   'Bend diameter, table 4-7': 'قطر الانحناء الداخلي، جدول 4-7',
   'Bar end, 150 mm from the axis': 'نهاية السيخ، 150 مم من المحور',

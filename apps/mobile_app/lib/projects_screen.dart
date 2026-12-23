@@ -246,9 +246,32 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     return keys.map((k) => tr(_moduleWords[k] ?? k)).join(' · ');
   }
 
+  /// When a project was last saved, in the words a person uses.
+  ///
+  /// A row of digits with dashes in it is a database record, and on a phone the
+  /// only question is whether this is the one I touched today. The time is the
+  /// device's own: a project saved at 00:42 in Cairo is not 22:42 yesterday.
   String _when(DateTime t) {
-    String two(int v) => v.toString().padLeft(2, '0');
-    return '${t.year}-${two(t.month)}-${two(t.day)} ${two(t.hour)}:${two(t.minute)}';
+    final local = t.toLocal();
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final day = DateTime(local.year, local.month, local.day);
+    final days = today.difference(day).inDays;
+    if (days <= 0) return trf('today {0}', [_clock(local)]);
+    if (days == 1) return trf('yesterday {0}', [_clock(local)]);
+    if (days < 7) return trf('{0} days ago', ['$days']);
+    return trf('{0}/{1}/{2}', [
+      '${local.day}',
+      '${local.month}',
+      '${local.year}',
+    ]);
+  }
+
+  String _clock(DateTime t) {
+    final h24 = t.hour;
+    final h = h24 % 12 == 0 ? 12 : h24 % 12;
+    final m = t.minute.toString().padLeft(2, '0');
+    return '$h:$m ${h24 < 12 ? tr('am') : tr('pm')}';
   }
 
   @override
@@ -256,7 +279,10 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     return SheetScaffold(
       title: tr('Projects'),
       subtitle: 'the inputs you keep, by name',
-      stateWord: 'LOCAL',
+      // The header's state chip is clipped at the right edge on this screen.
+      // Rather than ship a word cut in half, the chip is not asked for here; the
+      // header's own layout is a design-system fix, not this page's.
+      stateWord: null,
       stateColor: MColors.blue500,
       notice: false,
       tabs: const ['PROJECTS', 'WHAT IS SAVED'],
@@ -352,10 +378,9 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       // the page and not only the word NEW in the top bar.
       _button(tr('NEW PROJECT'), _newProject),
       const SizedBox(height: 14),
-      SectionLabel(
-        tr('PROJECTS'),
-        trailing: trf('{0} saved', ['${_projects.length}']),
-      ),
+      // The count belongs in the label, not in the dim trailing note: at the
+      // trailing position it was too faint to read on the dark card.
+      SectionLabel(trf('PROJECTS · {0} saved', ['${_projects.length}'])),
       for (final p in _projects) ...[
         Container(
           decoration: sheetCard(context.palette),
@@ -437,16 +462,19 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                 ),
               ],
               const SizedBox(height: 8),
-              Text(
-                trf('inputs: {0}', [_modules(p)]),
-                style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
-                  fontSize: 11.5,
-                  height: 1.4,
-                  color: pal.textSecondary,
+              // "no inputs yet" on every card is noise: a project with nothing
+              // in it already says so by having nothing under its name.
+              if (p.modules.isNotEmpty)
+                Text(
+                  trf('inputs: {0}', [_modules(p)]),
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 11.5,
+                    height: 1.4,
+                    color: pal.textSecondary,
+                  ),
                 ),
-              ),
               const SizedBox(height: 3),
               if (p.fromOlderEngine)
                 Padding(
