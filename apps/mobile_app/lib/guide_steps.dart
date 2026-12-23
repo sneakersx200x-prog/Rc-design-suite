@@ -211,16 +211,20 @@ class GuideStepCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 6),
-          Text(
-            tr(step.check),
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: arabic,
-              fontSize: 11.5,
-              height: 1.45,
-              color: p.inkSoft,
+          // A check that states several cases is written one case per line,
+          // and the line breaks are kept: joined into a paragraph they reorder
+          // into an order the formula does not have.
+          for (final line in tr(step.check).split('\n'))
+            Text(
+              line,
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: arabic,
+                fontSize: 11.5,
+                height: 1.45,
+                color: p.inkSoft,
+              ),
             ),
-          ),
           if (step.cell != null) ...[
             const SizedBox(height: 5),
             Text(

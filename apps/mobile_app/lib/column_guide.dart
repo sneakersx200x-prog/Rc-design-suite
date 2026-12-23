@@ -41,7 +41,15 @@ const List<ColumnGuideStep> columnGuideSteps = [
     key: 'braced',
     n: '١',
     title: 'مقيد ولا غير مقيد',
-    check: 'أربعة اشتراطات للتدعيم، ثم α يساوي Hb في جذر N على مجموع EcIg، ويجب ألا يزيد على ٠٫٦ لمبنى أقل من ٤ طوابق، أو على ٠٫٢ + ٠٫١ في عدد الطوابق n لـ ٤ طوابق أو أكثر',
+    // One case per line, and each formula in its own isolate: the single
+    // sentence it was scrambled 0.6, 0.2, 0.1n and the floor count into an
+    // order the formula does not have, and a reader could not tell which limit
+    // belongs to which case.
+    check:
+        'أربعة اشتراطات للتدعيم، ثم معامل α من الارتفاع Hb والقوة N وجساءة الأعمدة:\n'
+        '\u2066α = Hb·√N / ΣEcIg\u2069\n'
+        'لمبنى أقل من ٤ طوابق: α لا يزيد على ٠٫٦\n'
+        'لمبنى ٤ طوابق أو أكثر: α لا يزيد على \u2066٠٫٢ + ٠٫١n\u2069',
     cell: 'حالة التدعيم',
     note: 'التطبيق بياخد الحالة من المستخدم (braced، افتراضه false) ومش بيحسب α خالص. يعني مسار الحساب الافتراضي هو غير المقيد، من غير ما يتحقق من الشرط.',
     clauses: [
