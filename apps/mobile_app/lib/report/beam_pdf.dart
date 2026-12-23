@@ -1,6 +1,7 @@
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import '../beam_bars.dart';
 import '../beam_design.dart';
 import 'report_fonts.dart';
 import 'report_shell.dart';
@@ -402,16 +403,26 @@ class BeamPdfReport {
       ..drawRect(ox + sInset, oy + sInset, w - 2 * sInset, ht - 2 * sInset)
       ..strokePath();
 
-    // Two bars in the bottom, two in the top: the layout the sheet states.
-    final r = (inputs.bottomBarMm * scale / 2).clamp(1.4, 3.2);
-    final inset =
-        cover + inputs.stirrupMm * scale + inputs.bottomBarMm * scale / 2;
-    canvas.setColor(ink);
-    for (final x in [ox + inset, ox + w - inset]) {
-      canvas.drawEllipse(x, oy + inset, r, r);
-      canvas.drawEllipse(x, oy + ht - inset, r, r);
+    // The bars the design needs, at the count beam_bars.dart works out: the
+    // section draws every bar the call names, because a fixer builds what is
+    // drawn and two bars drawn where four are needed is a cage two bars light.
+    final call = BeamBarCall.of(d, inputs);
+    void row(BeamBarRow b, double cy) {
+      final r = (b.diaMm * scale / 2).clamp(1.4, 3.2);
+      final inset = cover + inputs.stirrupMm * scale + b.diaMm * scale / 2;
+      final span = w - 2 * inset;
+      canvas.setColor(ink);
+      for (var k = 0; k < b.count; k++) {
+        final x = b.count == 1
+            ? ox + inset + span / 2
+            : ox + inset + span * k / (b.count - 1);
+        canvas.drawEllipse(x, cy, r, r);
+      }
+      canvas.fillPath();
     }
-    canvas.fillPath();
+
+    row(call.bottom, oy + cover + inputs.stirrupMm * scale + call.bottom.diaMm * scale / 2);
+    row(call.top, oy + ht - cover - inputs.stirrupMm * scale - call.top.diaMm * scale / 2);
 
     final font = PdfTtfFont(doc.document, ReportFonts.current!.latinBytes);
     canvas
