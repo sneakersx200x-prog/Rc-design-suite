@@ -1326,6 +1326,8 @@ const Map<String, String> _ar = {
   'With a 90 degree hook': 'بركنة ٩٠°',
   'Bend diameter, table 4-7': 'قطر الانحناء الداخلي، جدول 4-7',
   'Bar end, 150 mm from the axis': 'نهاية السيخ، 150 مم من المحور',
+  'The chain now gives {0} a load of {1} kN, and this footing was designed on {2} kN. {3} of {4} rows are designed on less than the chain gives them.': 'السلسلة بقت بتدي {0} حمل {1} كN، والقاعدة دي متصممة على {2} كN. {3} من {4} صفوف متصممة على أقل من اللي السلسلة بتديه.',
+  'That is {0} kN/m on every exterior beam line, and the beams, the frame and the load chain all read this one number.': 'ده {0} كN/م على كل خط كمرة خارجي، والكمرات والإطار وسلسلة الأحمال كلهم بيقرأوا الرقم الواحد ده.',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

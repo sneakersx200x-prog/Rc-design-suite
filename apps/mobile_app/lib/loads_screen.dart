@@ -175,6 +175,8 @@ class _LoadsScreenState extends State<LoadsScreen> {
                 setState(() {});
               },
             ),
+          const SizedBox(height: 16),
+          const _WallSection(),
           const SizedBox(height: 10),
           Align(
             alignment: Alignment.centerLeft,
@@ -481,4 +483,133 @@ class _Outcome extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The wall on the exterior beam lines: one input, one product.
+///
+/// A wall is a weight per square metre and a height, and every module reads the
+/// product in kN/m. The app used to carry his C43 as a typed line load in one
+/// place and a typed areal figure in another, so the same wall weighed 11.024
+/// kN/m in the beams and 37 kN/m in the load chain. The number is the product
+/// here, printed beside the two inputs, so a unit slip shows in the same frame
+/// it is typed instead of after the footings have doubled.
+class _WallSection extends StatefulWidget {
+  const _WallSection();
+
+  @override
+  State<_WallSection> createState() => _WallSectionState();
+}
+
+class _WallSectionState extends State<_WallSection> {
+  late final TextEditingController _perM2 = TextEditingController(
+    text: _trim(AppState.instance.loads.wallKnm2),
+  );
+  late final TextEditingController _height = TextEditingController(
+    text: _trim(AppState.instance.loads.wallHeightM),
+  );
+
+  static String _trim(double v) =>
+      v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(3);
+
+  @override
+  void dispose() {
+    _perM2.dispose();
+    _height.dispose();
+    super.dispose();
+  }
+
+  void _write(String key, String raw, double fallback) {
+    final v = parseNumber(raw);
+    AppState.instance.setLoad(key, v ?? fallback);
+    setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final loads = AppState.instance.loads;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SectionLabel(
+          'THE WALL ON THE EXTERIOR LINES',
+          trailing: 'ONE INPUT',
+        ),
+        const SizedBox(height: 4),
+        _WallField(
+          label: tr('Wall weight'),
+          unit: 'kN/m²',
+          controller: _perM2,
+          onChanged: (v) => _write('wallKnm2', v, loads.wallKnm2),
+        ),
+        _WallField(
+          label: tr('Clear height of the wall'),
+          unit: 'm',
+          controller: _height,
+          onChanged: (v) => _write('wallHeight', v, loads.wallHeightM),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          trf(
+            'That is {0} kN/m on every exterior beam line, and the beams, the '
+            'frame and the load chain all read this one number.',
+            [loads.wallKnm.toStringAsFixed(2)],
+          ),
+          style: MTypeSheet.of(context).meta.copyWith(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            color: context.palette.inkSoft,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _WallField extends StatelessWidget {
+  const _WallField({
+    required this.label,
+    required this.unit,
+    required this.controller,
+    required this.onChanged,
+  });
+  final String label, unit;
+  final TextEditingController controller;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(
+            label,
+            style: MTypeSheet.of(context).item.copyWith(fontFamily: 'Manrope'),
+          ),
+        ),
+        SizedBox(
+          width: 96,
+          child: TextField(
+            controller: controller,
+            onChanged: onChanged,
+            textAlign: TextAlign.right,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            style: MTypeSheet.of(context).value.copyWith(fontFamily: 'Manrope'),
+            decoration: const InputDecoration(
+              isDense: true,
+              border: InputBorder.none,
+            ),
+          ),
+        ),
+        SizedBox(
+          width: 46,
+          child: Text(
+            unit,
+            textAlign: TextAlign.end,
+            style: MTypeSheet.of(context).unit.copyWith(fontFamily: 'Manrope'),
+          ),
+        ),
+      ],
+    ),
+  );
 }

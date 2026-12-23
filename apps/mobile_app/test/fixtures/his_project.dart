@@ -112,7 +112,11 @@ HisProject hisProject() {
     liveKnm2: 2.000, // Loads C30
     deadFactor: 1.400, // Tables C9
     liveFactor: 1.600, // Tables C9
-    wallKnm: 11.024, // Loads C43
+    // Loads C43 prints 11.024 kN/m. The app now holds the wall as a weight per
+    // square metre and a height, so this is that line load divided by the clear
+    // height his levels give: 11.024 / 2.96 = 3.7243 kN/m2.
+    wallKnm2: 11.024 / 2.96,
+    wallHeightM: 2.96,
   );
   final model = BuildingModel(
     xSpans: const [5, 5, 5], // Layout B19:B21

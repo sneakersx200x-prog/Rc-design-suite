@@ -339,7 +339,8 @@ class AppState {
     liveKnm2: number('loads', 'live', 2.000),
     deadFactor: number('loads', 'deadFactor', 1.400),
     liveFactor: number('loads', 'liveFactor', 1.600),
-    wallKnm: number('loads', 'wall', 11.024),
+    wallKnm2: number('loads', 'wallKnm2', 11.024 / 2.96),
+    wallHeightM: number('loads', 'wallHeight', 2.96),
   );
 
   void setLoad(String key, double v) => touch('loads', key, v);
@@ -404,10 +405,27 @@ class AppState {
   /// screen says so. Saying so is not enough: without this the engineer can see
   /// the drift and has no way to act on it. The moments he typed are kept - the
   /// load is the chain's, the moments are his.
-  void reseedFootingsFromChain() {
+  /// Returns what changed, footing by footing, so the screen can show it:
+  /// twelve footings changing size in silence is not a result he can check.
+  List<
+    ({
+      String code,
+      double oldB,
+      double oldL,
+      double oldT,
+      double newB,
+      double newL,
+      double newT,
+    })
+  >
+  reseedFootingsFromChain() {
     final m = model;
-    if (m.columns.isEmpty) return;
+    if (m.columns.isEmpty) return const [];
     final old = FootingsProject.shared;
+    final was = <String, (double, double, double)>{
+      for (final r in old.design().results)
+        r.code: (r.sizeBM, r.sizeLM, r.thicknessMm),
+    };
     final fresh = FootingsProject.fromModel(m, loadChain);
     for (final row in fresh.columns) {
       for (final was in old.columns) {
@@ -419,6 +437,23 @@ class AppState {
     }
     FootingsProject.shared = fresh;
     saveFootings();
+    final now = <String, (double, double, double)>{
+      for (final r in fresh.design().results)
+        r.code: (r.sizeBM, r.sizeLM, r.thicknessMm),
+    };
+    return [
+      for (final e in now.entries)
+        if (was.containsKey(e.key))
+          (
+            code: e.key,
+            oldB: was[e.key]!.$1,
+            oldL: was[e.key]!.$2,
+            oldT: was[e.key]!.$3,
+            newB: e.value.$1,
+            newL: e.value.$2,
+            newT: e.value.$3,
+          ),
+    ];
   }
 
   void seedFootingsFromModel() {
@@ -461,12 +496,6 @@ class AppState {
     store.saveSoon(p);
     valueRevision.value++;
   }
-
-  /// The wall the exterior beam lines carry, per square metre of elevation:
-  /// 25 cm of brick with plaster either side, which is the 12 to 13 kN/m2 he
-  /// states. It is one number here so a wall that changes is one edit, not a
-  /// search through the screens.
-  static const double wallKnm2 = 12.5;
 
   /// The load chain over this project: the model's own grid and areal load,
   /// with the footings the footings screen designed under it. One graph, so a
@@ -511,8 +540,11 @@ class AppState {
       columnLengthsM: lengths,
       loads: loads,
       openings: openings,
-      wallKnm2: wallKnm2,
-      wallHeightM: clearHeight > 0 ? clearHeight : 0,
+      // The wall is one input on the Loads screen - a weight per square metre
+      // and a height - and the chain, the beams and the frame all read the
+      // product. The height falls back to the levels when the input is zero.
+      wallKnm2: loads.wallKnm2,
+      wallHeightM: loads.wallHeightM > 0 ? loads.wallHeightM : clearHeight,
     );
   }
 

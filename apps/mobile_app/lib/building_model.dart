@@ -268,7 +268,12 @@ class BuildingModel {
 
   /// The wall line load on an exterior beam line, kN/m. His Loads C43 gives
   /// 11.024, and his Beams sheet adds it, factored, to every exterior line.
-  double get wallLoadKNm => 11.024;
+  ///
+  /// It is not a constant here any more: it is the wall's weight per square
+  /// metre times the height it stands in, the same product the load chain uses.
+  /// A wall weighed twice, differently, in two modules is a number nobody can
+  /// trust.
+  double get wallLoadKNm => loads.wallKnm;
 
   /// His dead-load factor, Tables C9.
   double get deadFactor => 1.4;

@@ -222,12 +222,17 @@ class _FootingScreenState extends State<FootingScreen> {
             ),
             const SizedBox(height: 8),
             GestureDetector(
-              onTap: () {
-                AppState.instance.reseedFootingsFromChain();
+              onTap: () async {
+                final changes = AppState.instance.reseedFootingsFromChain();
                 setState(() {
                   _design = _project.design();
                   _selected = 0;
                 });
+                if (!mounted || changes.isEmpty) return;
+                await showDialog<void>(
+                  context: context,
+                  builder: (c) => _Reseeded(changes: changes),
+                );
               },
               child: Container(
                 padding: const EdgeInsets.symmetric(
@@ -864,4 +869,97 @@ class _FootingScreenState extends State<FootingScreen> {
       ScheduleBlock(schedule: footingElementSchedule(design.config, f)),
     ];
   }
+}
+
+/// What the re-design changed, footing by footing: the size it was and the size
+/// it is. A button that moves twelve numbers and shows none of them is a button
+/// he has to trust; this is the list he can check.
+class _Reseeded extends StatelessWidget {
+  const _Reseeded({required this.changes});
+  final List<
+    ({
+      String code,
+      double oldB,
+      double oldL,
+      double oldT,
+      double newB,
+      double newL,
+      double newT,
+    })
+  >
+  changes;
+
+  String _size(double b, double l) =>
+      '${b.toStringAsFixed(2)} x ${l.toStringAsFixed(2)}';
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    backgroundColor: context.palette.card,
+    title: Text(
+      tr('Re-designed on the chain\'s load'),
+      style: TextStyle(
+        fontFamily: 'Manrope',
+        fontFamilyFallback: const ['NotoSansArabic'],
+        fontSize: 14,
+        fontWeight: FontWeight.w700,
+        color: context.palette.ink,
+      ),
+    ),
+    content: SizedBox(
+      width: 340,
+      child: ListView(
+        shrinkWrap: true,
+        children: [
+          for (final c in changes)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 46,
+                    child: Text(
+                      c.code,
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: context.palette.ink,
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: Text(
+                      '${_size(c.oldB, c.oldL)} m  \u2192  ${_size(c.newB, c.newL)} m',
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontSize: 11,
+                        color: c.newB != c.oldB || c.newL != c.oldL
+                            ? MColors.blue500
+                            : context.palette.muted,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    't ${c.oldT.toStringAsFixed(0)} \u2192 ${c.newT.toStringAsFixed(0)}',
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontSize: 10,
+                      color: c.newT != c.oldT
+                          ? MColors.blue500
+                          : context.palette.muted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.of(context).pop(),
+        child: Text(tr('Close')),
+      ),
+    ],
+  );
 }
