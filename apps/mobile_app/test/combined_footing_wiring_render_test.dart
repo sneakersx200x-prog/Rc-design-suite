@@ -1,0 +1,68 @@
+@Tags(['golden'])
+library;
+
+// The combined footing screen as it is now: designed from the app's own numbers,
+// on the engine, with no workbook anywhere. Two renders - the design and the
+// inputs it came from.
+
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'package:astruct/combined_footing_project.dart';
+import 'package:astruct/combined_footing_screen.dart';
+
+Future<void> _loadFonts() async {
+  for (final e in {
+    'Manrope': 'assets/fonts/Manrope.ttf',
+    'NotoSansArabic': 'assets/fonts/NotoSansArabic-Regular.ttf',
+    'NotoSansMath': 'assets/fonts/NotoSansMath-Regular.ttf',
+    'MaterialIcons': '/tmp/tc/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+  }.entries) {
+    final f = File(e.value);
+    if (!f.existsSync()) continue;
+    final l = FontLoader(e.key);
+    l.addFont(Future.value(ByteData.sublistView(f.readAsBytesSync())));
+    await l.load();
+  }
+}
+
+void main() {
+  setUp(CombinedFootingProject.resetShared);
+  setUpAll(_loadFonts);
+
+  Future<void> pump(WidgetTester t, String tab) async {
+    t.view.physicalSize = const Size(360, 1400);
+    t.view.devicePixelRatio = 1.0;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(
+      const MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: CombinedFootingScreen(),
+      ),
+    );
+    await t.pumpAndSettle();
+    if (tab != 'DESIGN') {
+      await t.tap(find.text(tab));
+      await t.pumpAndSettle();
+    }
+  }
+
+  testWidgets('combined footing, designed here', (t) async {
+    await pump(t, 'DESIGN');
+    await expectLater(
+      find.byType(Scaffold).first,
+      matchesGoldenFile('goldens/x_combined_design.png'),
+    );
+  });
+
+  testWidgets('combined footing, the inputs', (t) async {
+    await pump(t, 'INPUTS');
+    await expectLater(
+      find.byType(Scaffold).first,
+      matchesGoldenFile('goldens/x_combined_inputs.png'),
+    );
+  });
+}
