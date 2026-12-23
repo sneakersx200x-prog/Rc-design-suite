@@ -26,6 +26,15 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+
+        // One ABI, arm64-v8a, which is every phone made since about 2016 and
+        // his own. Passing --target-platform android-arm64 was not enough: the
+        // APK still carried the arm32 and x86_64 engines, 24.4 MB of download
+        // on metered data where 13 MB does the same job. This is a filter, not
+        // a split: one file, one APK, still the same app.
+        ndk {
+            abiFilters += listOf("arm64-v8a")
+        }
     }
 
     signingConfigs {
