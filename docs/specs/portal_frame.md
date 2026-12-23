@@ -71,6 +71,9 @@ chose is **anchored** through the joint, at the development length of 4-2-5-3.
 | Quantity | Expression | Source | Status |
 | --- | --- | --- | --- |
 | L_d | `alpha beta eta (f_y / gamma_s) / (4 f_bu) phi` | Eq [4-66], printed 4-50 | read, in `lib/development_length.dart` |
+| eta | 1.30 for a horizontal tension bar with more than 300 mm of concrete cast below it; 1.00 otherwise | Eq [4-66], printed 4-50 | read. The beam's top bar is the 1.30 case, so a 16 mm bar at f_y 400 / f_cu 30 needs **1011 mm**, not the 778 mm eta = 1.00 would give |
+| the permitted reduction | `A_s required / A_s provided`, never below the floor | 4-2-5-3 | read; applied, and printed next to the unreduced length |
+| cover | not less than `2 phi` | 4-2-5-4-1 | read |
 | f_bu | `0.30 sqrt(f_cu / gamma_c)` | Eq [4-67], printed 4-51 | read |
 | floor | 40 phi or 300 mm for a deformed bar | item ج, printed 4-51 | read |
 | offered through the joint | the column's depth less the cover | geometry | statics, not a clause |
@@ -78,7 +81,10 @@ chose is **anchored** through the joint, at the development length of 4-2-5-3.
 
 The contribution of a hook or a bend to that anchorage is **not** added: the
 print's treatment of bends has not been read in this pass, so the check is the
-straight length only and is the conservative one.
+straight length only and is the conservative one. When the straight bar does not
+fit, the screen says what would: the column's depth that would work, the largest
+bar that would work, the hook as a fourth option, and the reduction that is
+already applied.
 
 ## Not built, and why
 

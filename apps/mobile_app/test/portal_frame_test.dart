@@ -225,11 +225,30 @@ void main() {
 
   test('the continuous cage is checked at the development length', () {
     final d = designPortalFrame(_input);
-    // 16 mm deformed, fy 400, fcu 30: L_d from Eq [4-66] is 778 mm, and the
-    // joint offers the column's depth less the cover, 450 mm.
-    expect(d.continuity.beamTopLdMm, closeTo(777.7, 0.5));
+    // 16 mm deformed, fy 400, fcu 30, and the beam's top bar is the print's own
+    // case for eta = 1.30: horizontal, in tension, with more than 300 mm of
+    // concrete below it. Eq [4-66] then gives 1011 mm, not the 778 mm a bar
+    // with eta = 1.00 would take.
+    expect(d.continuity.beamTopLdMm, closeTo(1011.0, 1.0));
+    expect(d.continuity.beamTopLdMm / 777.7, closeTo(1.3, 1e-3));
+    // The joint offers the column's depth less the cover.
     expect(d.continuity.beamTopAvailableMm, closeTo(450, 1e-9));
+    // The permitted reduction is applied, and never below the floor of 40 phi.
+    expect(d.continuity.reductionRatio, inInclusiveRange(0.0, 1.0));
+    expect(d.continuity.beamTopLdReducedMm, greaterThanOrEqualTo(40 * 16));
+    expect(
+      d.continuity.beamTopLdReducedMm,
+      lessThanOrEqualTo(d.continuity.beamTopLdMm + 1e-9),
+    );
     expect(d.continuity.beamTopAnchored, isFalse);
+    // Cover not less than 2 phi, 4-2-5-4-1.
+    expect(d.continuity.coverOk, isTrue);
+    // What would fix it, so the screen can say it rather than leave a question.
+    expect(
+      d.continuity.columnDepthNeededMm,
+      closeTo(d.continuity.beamTopLdReducedMm + _input.coverMm, 1e-9),
+    );
+    expect(d.continuity.barNeededMm, lessThan(_input.topBarMm));
     expect(d.verdict, 'REVIEW');
     expect(d.reason, contains('anchored'));
   });

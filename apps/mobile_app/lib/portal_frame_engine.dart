@@ -313,19 +313,32 @@ class PortalContinuityDesign {
   const PortalContinuityDesign({
     required this.continuous,
     required this.beamTopLdMm,
+    required this.beamTopLdReducedMm,
+    required this.reductionRatio,
     required this.beamTopAvailableMm,
     required this.columnBarLdMm,
     required this.columnBarAvailableMm,
     required this.beamTopAnchored,
     required this.columnBarAnchored,
+    required this.coverOk,
+    required this.columnDepthNeededMm,
+    required this.barNeededMm,
   });
 
   final bool continuous;
 
   /// The development length of the beam's top bar, mm, from 4-2-5-3: Eq [4-66]
   /// on printed 4-50 with f_bu of Eq [4-67] on 4-51, never below the floor of
-  /// item ج on 4-51.
+  /// item ج on 4-51. The top bar of a beam is the print's own case for eta =
+  /// 1.30: a horizontal tension bar with more than 300 mm of concrete cast
+  /// below it.
   final double beamTopLdMm;
+
+  /// The same length after the reduction the print permits, A_s required over
+  /// A_s provided, and never below the floor.
+  final double beamTopLdReducedMm;
+
+  final double reductionRatio;
 
   /// What the joint actually offers that bar, mm: the column's depth less the
   /// cover, measured through the joint. Statics and geometry, not a clause.
@@ -334,6 +347,17 @@ class PortalContinuityDesign {
   final double columnBarLdMm, columnBarAvailableMm;
 
   final bool beamTopAnchored, columnBarAnchored;
+
+  /// Cover not less than 2 phi, 4-2-5-4-1.
+  final bool coverOk;
+
+  /// What the column's depth would have to be for the straight bar to be
+  /// anchored, mm. A finding, not a design: the frame may want a hook instead.
+  final double columnDepthNeededMm;
+
+  /// The largest bar that would be anchored straight through the joint as it
+  /// is, mm, rounded down to a half millimetre.
+  final double barNeededMm;
 
   bool get anchored => beamTopAnchored && columnBarAnchored;
 }
@@ -375,7 +399,7 @@ PortalFrameDesign designPortalFrame(PortalFrameInput input) {
   final beam = _designBeam(input, analysis);
   final column = _checkColumn(input, analysis);
   final joint = _designJoint(input, beam, analysis);
-  final continuity = _designContinuity(input);
+  final continuity = _designContinuity(input, beam);
 
   var verdict = 'WORKING';
   var reason = 'every check ran and passed';
@@ -621,14 +645,20 @@ double _kj(bool continuous, PortalConfinement faces) {
   };
 }
 
-PortalContinuityDesign _designContinuity(PortalFrameInput input) {
+PortalContinuityDesign _designContinuity(
+  PortalFrameInput input,
+  BeamResult beam,
+) {
+  // The beam's top bar is the print's own case for eta = 1.30: it is horizontal
+  // and in tension, and the beam's depth puts far more than 300 mm of concrete
+  // below it. The column's bar is vertical, so eta is 1.00 there.
   final beamLd = developmentLengthMm(
     phiMm: input.topBarMm,
     fy: input.fy,
     fcu: input.fcu,
     surface: BarSurface.deformed,
     end: BarEnd.straight,
-    position: BarPosition.other,
+    position: BarPosition.belowThreeHundredMm,
     tension: true,
   );
   final columnLd = developmentLengthMm(
@@ -640,19 +670,41 @@ PortalContinuityDesign _designContinuity(PortalFrameInput input) {
     position: BarPosition.other,
     tension: true,
   );
+  // The reduction the print permits: the steel required over the steel there.
+  final provided = _providedSteelMm2(
+    beam.asNegLeft,
+    input.topBarMm,
+    input.beamWidthMm,
+  );
+  final ratio = provided <= 0
+      ? 1.0
+      : (beam.asNegLeft / provided).clamp(0.0, 1.0);
+  final reduced = math.max(
+    beamLd * ratio,
+    ldMinimumMm(phiMm: input.topBarMm, surface: BarSurface.deformed),
+  );
+
   // The joint's own definition, 6-6 on printed 6-64: the part of the column
   // inside the beam's depth. The bar runs across the column's depth, so that
   // is the length the joint offers it, less the cover at the far face.
   final beamAvailable = input.columnDepthMm - input.coverMm;
   final columnAvailable = input.beamDepthMm - input.coverMm;
+  final barNeeded = beamLd <= 0
+      ? input.topBarMm
+      : input.topBarMm * beamAvailable / reduced;
   return PortalContinuityDesign(
     continuous: true,
     beamTopLdMm: beamLd,
+    beamTopLdReducedMm: reduced,
+    reductionRatio: ratio,
     beamTopAvailableMm: beamAvailable,
     columnBarLdMm: columnLd,
     columnBarAvailableMm: columnAvailable,
-    beamTopAnchored: beamAvailable >= beamLd,
+    beamTopAnchored: beamAvailable >= reduced,
     columnBarAnchored: columnAvailable >= columnLd,
+    coverOk: input.coverMm >= 2 * input.topBarMm,
+    columnDepthNeededMm: reduced + input.coverMm,
+    barNeededMm: (barNeeded * 2).floorToDouble() / 2,
   );
 }
 

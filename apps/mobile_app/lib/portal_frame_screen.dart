@@ -185,7 +185,12 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
         _row(tr('Q_ujmax'), d.joint.qUjmaxKN, 'kN'),
         _row(tr('Demand over capacity'), d.joint.utilisation * 100, '%'),
         SectionLabel('THE CAGE, CONTINUOUS', trailing: 'OWN ENGINE'),
-        _row(tr('Beam bar L_d'), d.continuity.beamTopLdMm, 'mm'),
+        _row(tr('Beam bar L_d, eta 1.30'), d.continuity.beamTopLdMm, 'mm'),
+        _row(
+          tr('After A_s req / A_s prov'),
+          d.continuity.beamTopLdReducedMm,
+          'mm',
+        ),
         _row(
           tr('Offered through the joint'),
           d.continuity.beamTopAvailableMm,
@@ -234,9 +239,14 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
           'وk_j هنا مقروء لوصلة محصورة، فالناتج مراجعة مش تمرير.';
     }
     if (!d.continuity.anchored) {
-      return 'الحديد المستمر مش متمكّن في الوصلة: الكمرة عايزة '
-          '${d.continuity.beamTopLdMm.toStringAsFixed(0)} مم والوصلة بتدي '
-          '${d.continuity.beamTopAvailableMm.toStringAsFixed(0)} مم.';
+      return 'الحديد المستمر مش متمكّن في الوصلة: سيخ الكمرة العلوي عايز '
+          '${d.continuity.beamTopLdReducedMm.toStringAsFixed(0)} مم '
+          '(η = ١٫٣٠ لأنه أفقي وتحت منه أكتر من ٣٠٠ مم خرسانة)، والوصلة بتدي '
+          '${d.continuity.beamTopAvailableMm.toStringAsFixed(0)} مم. '
+          'أربع حلول: عمود بعمق ${d.continuity.columnDepthNeededMm.toStringAsFixed(0)} مم، '
+          'أو سيخ مش أكبر من ${d.continuity.barNeededMm.toStringAsFixed(1)} مم، '
+          'أو ركنة (مساهمتها لسه مش مقروءة من الطبعة)، '
+          'أو تقليل بنسبة الحديد المطلوب/الموجود — وده مطبَّق فوق أصلاً.';
     }
     return 'كل الفحوصات عدّت: القص، والعمود، والوصلة، والتمكين.';
   }
