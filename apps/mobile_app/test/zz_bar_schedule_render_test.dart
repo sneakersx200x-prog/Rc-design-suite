@@ -1,0 +1,158 @@
+@Tags(['golden'])
+library;
+
+// Renders of the bar schedule set, produced headlessly by `flutter test`:
+// the combined page at its top and at its bottom, and one element's schedule
+// on its own (the pile cap, which carries both a counted row and a row that
+// says in words why it has no count).
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:monsha/app_state.dart';
+import 'package:monsha/bar_schedules_screen.dart';
+import 'package:monsha/beam_line_screen.dart';
+import 'package:monsha/building_model.dart';
+import 'package:monsha/column_screen.dart';
+import 'package:monsha/pile_cap_screen.dart';
+import 'package:monsha/project_store.dart';
+
+Future<void> _loadFonts() async {
+  for (final entry in {
+    'Manrope': 'assets/fonts/Manrope.ttf',
+    'NotoSansArabic': 'assets/fonts/NotoSansArabic-Regular.ttf',
+    'MaterialIcons': '/tmp/tc/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+  }.entries) {
+    final file = File(entry.value);
+    if (!file.existsSync()) continue;
+    final loader = FontLoader(entry.key);
+    loader.addFont(Future.value(ByteData.sublistView(file.readAsBytesSync())));
+    await loader.load();
+  }
+}
+
+void _setMode(String mode, {String language = 'en'}) {
+  AppState.instance.project = Project(
+      name: 'render',
+      modules: {
+        'app': {'language': language, 'theme': mode}
+      });
+  AppState.instance.revision.value++;
+}
+
+void main() {
+  setUpAll(_loadFonts);
+
+  testWidgets('the combined page, top', (t) async {
+    _setMode('dark');
+    t.view.physicalSize = const Size(1200, 3900);
+    t.view.devicePixelRatio = 3.0;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(const MaterialApp(home: BarSchedulesScreen()));
+    // The set is built off the first frame: the column design solves the frame.
+    for (var i = 0; i < 40 && find.text('S1-B1').evaluate().isEmpty; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    await t.pumpAndSettle();
+    await expectLater(find.byType(BarSchedulesScreen),
+        matchesGoldenFile('goldens/zz_schedules_page_top.png'));
+  });
+
+  testWidgets('the combined page, bottom', (t) async {
+    _setMode('dark');
+    t.view.physicalSize = const Size(1200, 3900);
+    t.view.devicePixelRatio = 3.0;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(const MaterialApp(home: BarSchedulesScreen()));
+    for (var i = 0; i < 40 && find.text('S1-B1').evaluate().isEmpty; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    await t.pumpAndSettle();
+    await t.dragUntilVisible(
+      find.text('ST1-1'),
+      find.byType(Scrollable).first,
+      const Offset(0, -600),
+    );
+    await t.pumpAndSettle();
+    await expectLater(find.byType(BarSchedulesScreen),
+        matchesGoldenFile('goldens/zz_schedules_page_bottom.png'));
+  });
+
+  testWidgets('one element: the pile cap schedule', (t) async {
+    _setMode('dark');
+    t.view.physicalSize = const Size(1080, 2600);
+    t.view.devicePixelRatio = 3.0;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(const MaterialApp(home: PileCapScreen()));
+    await t.pumpAndSettle();
+    await t.tap(find.text('REINFORCEMENT'));
+    await t.pumpAndSettle();
+    await t.dragUntilVisible(
+      find.text('PC1-T'),
+      find.byType(Scrollable).first,
+      const Offset(0, -300),
+    );
+    await t.pumpAndSettle();
+    await expectLater(find.byType(PileCapScreen),
+        matchesGoldenFile('goldens/zz_pilecap_schedule.png'));
+  });
+
+  testWidgets('one element: a beam line', (t) async {
+    _setMode('dark');
+    // 420 logical points wide: the beam card's own header row overflows at 360
+    // in this renderer, before any schedule is drawn, and that is not this
+    // change's to fix.
+    t.view.physicalSize = const Size(1440, 3600);
+    t.view.devicePixelRatio = 3.0;
+    addTearDown(t.view.reset);
+    final model = BuildingModel();
+    await t.pumpWidget(MaterialApp(
+        home: BeamLineScreen(line: model.beamLines.first, model: model)));
+    await t.pumpAndSettle();
+    await t.dragUntilVisible(
+      find.text('BAR SCHEDULE'),
+      find.byType(Scrollable).first,
+      const Offset(0, -400),
+    );
+    await t.pumpAndSettle();
+    await expectLater(find.byType(BeamLineScreen),
+        matchesGoldenFile('goldens/zz_beam_schedule.png'));
+  });
+
+  testWidgets('one element: a column group', (t) async {
+    _setMode('dark');
+    t.view.physicalSize = const Size(1080, 3400);
+    t.view.devicePixelRatio = 3.0;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(const MaterialApp(home: ColumnScreen()));
+    for (var i = 0; i < 40 && find.text('DETAIL').evaluate().isEmpty; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    await t.pumpAndSettle();
+    await t.tap(find.text('DETAIL'));
+    await t.pumpAndSettle();
+    // The schedule is the last block on the detail page: go to the end.
+    for (var i = 0; i < 14; i++) {
+      await t.drag(find.byType(Scrollable).first, const Offset(0, -600));
+      await t.pump();
+    }
+    await t.pumpAndSettle();
+    await expectLater(find.byType(ColumnScreen),
+        matchesGoldenFile('goldens/zz_column_schedule.png'));
+  });
+
+  testWidgets('the combined page, Arabic', (t) async {
+    _setMode('dark', language: 'ar');
+    t.view.physicalSize = const Size(1200, 3900);
+    t.view.devicePixelRatio = 3.0;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(const MaterialApp(home: BarSchedulesScreen()));
+    for (var i = 0; i < 40 && find.text('S1-B1').evaluate().isEmpty; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    await t.pumpAndSettle();
+    await expectLater(find.byType(BarSchedulesScreen),
+        matchesGoldenFile('goldens/zz_schedules_page_ar.png'));
+  });
+}

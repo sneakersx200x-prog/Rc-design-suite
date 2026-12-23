@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'bar_schedule.dart';
+import 'bar_schedules.dart';
+import 'design/bar_schedule_table.dart';
 import 'beam_loads.dart';
 import 'beam_design.dart';
 import 'building_model.dart';
@@ -33,25 +34,6 @@ class BeamLineScreen extends StatelessWidget {
       );
 
   BeamDesign get design => lineDesign.design;
-
-  /// The bars the design's areas become: bottom and top, one mark each, with
-  /// the length taken as the span and no anchorage added yet.
-  List<BarChoice> get bars {
-    final d = design;
-    final span = line.beams.first.spanM;
-    return [
-      chooseBars(
-          requiredMm2: d.asPosMm2,
-          lengthM: span,
-          position: 'bottom',
-          mark: '${line.name}-B1'),
-      chooseBars(
-          requiredMm2: d.asNegMm2 > d.asMinMm2 ? d.asNegMm2 : d.asMinMm2,
-          lengthM: span,
-          position: 'top over the support',
-          mark: '${line.name}-T1'),
-    ];
-  }
 
   ContinuousBeamResult get result => lineDesign.result;
 
@@ -153,7 +135,7 @@ class BeamLineScreen extends StatelessWidget {
           _line('Deflection', 'REVIEW: his workbook has no beam deflection block, and the span/depth '
               'limit of Table 4-10 that his Slabs sheet cites is not transcribed for beams. No number is claimed'),
           const SizedBox(height: 14),
-          const Text('BARS',
+          const Text('BAR SCHEDULE',
               style: TextStyle(
                   fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
                   fontSize: 10,
@@ -161,14 +143,11 @@ class BeamLineScreen extends StatelessWidget {
                   fontWeight: FontWeight.w700,
                   color: Color(0xFF8CA0B8))),
           const SizedBox(height: 8),
-          for (final b in bars)
-            _line('${b.mark} ${b.position}',
-                b.count == 0
-                    ? 'not laid out: no bar count up to 8 carries ${b.requiredMm2.toStringAsFixed(0)} mm2'
-                    : '${b.label}  ·  ${b.areaMm2.toStringAsFixed(0)} mm2 against '
-                        '${b.requiredMm2.toStringAsFixed(0)}  ·  ${b.lengthM.toStringAsFixed(2)} m  ·  '
-                        '${b.weightKg.toStringAsFixed(1)} kg'),
-          const SizedBox(height: 10),
+          // The same table the slab, the column, the footing and the pile cap
+          // print: one row per bar, six columns, one set of units.
+          for (final schedule in beamElementSchedules(model, line, lineDesign))
+            ScheduleBlock(schedule: schedule),
+          const SizedBox(height: 6),
           const BeamBarShapes(),
           const SizedBox(height: 6),
           Text(

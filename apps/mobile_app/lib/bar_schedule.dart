@@ -1,11 +1,15 @@
-// Reinforcement as real bars: a mark, a count, a diameter, a length and a
-// weight, chosen from the area the design requires. The area comes from the
-// beam engine; nothing here re-derives it.
+// Reinforcement as real bars: a mark, a diameter, a shape, a cut length, a
+// count and a weight, chosen from the area the design requires. The area comes
+// from the element's own engine; nothing here re-derives it.
+//
+// One row type and one table serve every element in the app, so the slab, the
+// beam, the column, the footing and the pile cap read as one document: the same
+// six columns in the same order, the same units, the same shape letters.
 //
 // Deliberately absent, and named on screen rather than guessed: anchorage and
-// lap lengths are not added to these lengths yet, because his Ld table is not
-// transcribed. A bar length that quietly carried a guessed Ld would be worse
-// than a bar length that says it stops at the support.
+// lap lengths are not added to every length, because his Ld table is not
+// transcribed for every element. A bar length that quietly carried a guessed Ld
+// would be worse than a bar length that says it stops at the support.
 
 class BarChoice {
   const BarChoice({
@@ -87,4 +91,131 @@ BarChoice chooseBars({
     weightKg: bestCount * lengthM * barKgPerM(bestD),
     position: position,
   );
+}
+
+// ---------------------------------------------------------------------------
+// The schedule itself.
+// ---------------------------------------------------------------------------
+
+/// The shape a bar is bent to, as one letter in the table. The slab's schedule
+/// has always printed U, L and ST; a closed link joins them so a column's
+/// stirrup is in the same column of the same table as a slab's bottom bar.
+enum ScheduleShape {
+  /// A straight bar, no hook.
+  straight,
+
+  /// Hooked at one end.
+  hookedOne,
+
+  /// Hooked at both ends.
+  hookedBoth,
+
+  /// A closed link around a section: a stirrup or a tie.
+  closedLink,
+}
+
+extension ScheduleShapeLetter on ScheduleShape {
+  String get letter => switch (this) {
+        ScheduleShape.straight => 'ST',
+        ScheduleShape.hookedOne => 'L',
+        ScheduleShape.hookedBoth => 'U',
+        ScheduleShape.closedLink => 'CL',
+      };
+}
+
+/// One line of the schedule. Every bar the app can count is one of these; a bar
+/// it cannot count is also one of these, with [cannotCount] saying why in
+/// words, so the row is never silently absent and never carries a number the
+/// design did not produce.
+class BarScheduleRow {
+  const BarScheduleRow({
+    required this.mark,
+    required this.role,
+    required this.diameterMm,
+    required this.shape,
+    required this.cutMm,
+    required this.count,
+    this.spacingMm = 0,
+    this.rule = '',
+    this.cannotCount = '',
+  });
+
+  /// A row that states, in words, why it has no number.
+  const BarScheduleRow.uncounted({
+    required this.mark,
+    required this.role,
+    required this.cannotCount,
+    this.rule = '',
+  })  : diameterMm = 0,
+        shape = ScheduleShape.straight,
+        cutMm = 0,
+        count = 0,
+        spacingMm = 0;
+
+  /// The mark, unique inside its element: S1-B1, X1-B1, C1-G1-M, F1-B.
+  final String mark;
+
+  /// Where the bar sits, in words: 'bottom, short', 'main, per column'.
+  final String role;
+
+  final double diameterMm;
+
+  /// The spacing when the bar is a layer at centres; 0 when the count is the
+  /// bar call itself (a column's main bars, a stirrup).
+  final double spacingMm;
+
+  final ScheduleShape shape;
+
+  /// The cut length of one bar, mm.
+  final double cutMm;
+
+  /// How many bars this row is. For a layer it is the count across the element;
+  /// for a link it is every link in the element.
+  final int count;
+
+  /// Where the length and the count come from, in words, with the cell or the
+  /// engine that produced them.
+  final String rule;
+
+  /// Empty when the row carries a number; otherwise the sentence that says why
+  /// it does not.
+  final String cannotCount;
+
+  bool get counted => cannotCount.isEmpty && count > 0 && diameterMm > 0;
+
+  /// Ø16, or Ø10@150 for a layer.
+  String get barLabel => spacingMm > 0
+      ? 'Ø${diameterMm.toStringAsFixed(0)}@${spacingMm.toStringAsFixed(0)}'
+      : 'Ø${diameterMm.toStringAsFixed(0)}';
+
+  /// The weight of the row, kg, from his own d^2/162.2 on the bar's diameter.
+  double get weightKg => counted ? count * (cutMm / 1000) * barKgPerM(diameterMm) : 0;
+}
+
+/// One element's schedule: its rows, what they are counted per, and the notes
+/// that belong under its table.
+class ElementSchedule {
+  const ElementSchedule({
+    required this.code,
+    required this.kind,
+    required this.basis,
+    required this.rows,
+    this.notes = const [],
+  });
+
+  /// S1, X1, C1-G1, F1, PC1, CF1: the element's own name in the app.
+  final String code;
+
+  /// Slab, Beam, Column, Footing, Pile cap, Combined footing.
+  final String kind;
+
+  /// What one row set is: 'per panel', 'per column of the group', 'per footing'.
+  final String basis;
+
+  final List<BarScheduleRow> rows;
+  final List<String> notes;
+
+  double get totalKg => rows.fold(0.0, (a, r) => a + r.weightKg);
+  int get countedRows => rows.where((r) => r.counted).length;
+  bool get allCounted => rows.every((r) => r.counted);
 }

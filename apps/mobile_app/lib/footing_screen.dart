@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'l10n.dart';
 
+import 'bar_schedules.dart';
+import 'design/bar_schedule_table.dart';
 import 'design/footing_drawings.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/sheet_stored_values.dart';
@@ -182,6 +184,9 @@ class _FootingScreenState extends State<FootingScreen> {
       SheetValue(label: 'Lean concrete', value: f.leanM3.toStringAsFixed(2), unit: 'm³'),
       SheetValue(label: 'Formwork', value: f.formworkM2.toStringAsFixed(2), unit: 'm²'),
       SheetValue(label: 'Excavation', value: f.excavationM3.toStringAsFixed(2), unit: 'm³'),
+      const SizedBox(height: 18),
+      // The same six columns the slab, the beam, the column and the cap print.
+      ScheduleBlock(schedule: footingElementSchedule(design.config, f)),
     ];
   }
 }

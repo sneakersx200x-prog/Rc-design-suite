@@ -1,0 +1,271 @@
+// The set: one bar schedule for every element the app designs, on one page, in
+// one table. Slabs, beams, columns, footings and the pile cap each hand their
+// own engine's numbers to the same six columns, so a man reading the set does
+// not have to learn five layouts.
+//
+// What the app cannot count is on the page too, in words: the combined footing
+// has no engine of ours, the cap's top mesh is sized by area without a bar
+// call, and the walls and stairs have no design yet. A missing schedule that is
+// simply absent reads as an oversight; one that says why reads as the truth.
+import 'package:material_ui/material_ui.dart';
+
+import 'bar_schedule.dart';
+import 'bar_schedules.dart';
+import 'beam_loads.dart';
+import 'building_model.dart';
+import 'column_convergence.dart';
+import 'design/bar_schedule_table.dart';
+import 'design/tokens.dart';
+import 'footing_engine.dart';
+import 'l10n.dart';
+import 'loads_engine.dart';
+import 'pile_cap_engine.dart';
+import 'slab_two_way.dart';
+
+class BarSchedulesScreen extends StatefulWidget {
+  const BarSchedulesScreen({super.key});
+
+  @override
+  State<BarSchedulesScreen> createState() => _BarSchedulesScreenState();
+}
+
+/// Everything the page shows, built once.
+class _ScheduleSet {
+  const _ScheduleSet({
+    required this.slabs,
+    required this.beams,
+    required this.columns,
+    required this.footings,
+    required this.caps,
+    required this.others,
+  });
+
+  final List<ElementSchedule> slabs;
+  final List<ElementSchedule> beams;
+  final List<ElementSchedule> columns;
+  final List<ElementSchedule> footings;
+  final List<ElementSchedule> caps;
+  final List<ElementSchedule> others;
+
+  List<ElementSchedule> get all =>
+      [...slabs, ...beams, ...columns, ...footings, ...caps, ...others];
+
+  double get totalKg => all.fold(0.0, (a, s) => a + s.totalKg);
+  int get uncountedRows =>
+      all.fold(0, (a, s) => a + s.rows.where((r) => !r.counted).length);
+  int get countedRows => all.fold(0, (a, s) => a + s.countedRows);
+}
+
+class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
+  _ScheduleSet? _set;
+
+  @override
+  void initState() {
+    super.initState();
+    // The column design solves the frame until it settles, so it is not built
+    // inside a build method: the page paints its heading first and the set
+    // arrives when it is ready.
+    Future(() => _build()).then((s) {
+      if (mounted) setState(() => _set = s);
+    });
+  }
+
+  _ScheduleSet _build() {
+    final loads = computeLoads(referenceLoadsInputs());
+    final model = BuildingModel(designLoadKnm2: loads.ultimate);
+    final thicknessMm = model.slabThicknessM * 1000;
+
+    final slabs = <ElementSchedule>[];
+    for (final p in model.panels) {
+      final lx = p.x1 - p.x0;
+      final ly = p.y1 - p.y0;
+      final long = lx > ly ? lx : ly;
+      final short = lx > ly ? ly : lx;
+      if (short <= 0 || long / short >= 2) {
+        // One-way panels are not designed by the two-way engine, and the app
+        // has no one-way schedule of its own: the row says so rather than
+        // borrowing the two-way numbers.
+        slabs.add(notDesignedElementSchedule('one-way slab panel', p.id));
+        continue;
+      }
+      final design = designTwoWaySolid(
+        shortSpan: short,
+        longSpan: long,
+        wuKnm2: loads.ultimate,
+        wDeadKnm2: loads.deadFloor,
+        wLiveKnm2: loads.liveFloor,
+        fcu: 30,
+        fy: 400,
+        coverMm: 20,
+        barMm: 10,
+        shortContinuity: 1,
+        longContinuity: 1,
+        thicknessOverrideMm: thicknessMm,
+      );
+      slabs.add(slabElementSchedule(design, code: p.id));
+    }
+
+    final beams = <ElementSchedule>[];
+    for (final line in model.beamLines) {
+      beams.addAll(beamElementSchedules(model, line, designBeamLineWithLoads(model, line)));
+    }
+
+    final columns = <ElementSchedule>[];
+    for (final g in convergeColumns(model).design.groups) {
+      columns.add(columnElementSchedule(g));
+    }
+
+    final footings = <ElementSchedule>[];
+    final footingDesign = workbookFootings();
+    for (final f in footingDesign.results) {
+      footings.add(footingElementSchedule(footingDesign.config, f));
+    }
+
+    final capInput = PileCapInput.sample();
+    final caps = <ElementSchedule>[pileCapElementSchedule(capInput, designPileCap(capInput))];
+
+    final others = <ElementSchedule>[
+      combinedFootingElementSchedule(),
+      notDesignedElementSchedule('wall', 'W1'),
+      notDesignedElementSchedule('stair', 'ST1'),
+    ];
+
+    return _ScheduleSet(
+      slabs: slabs,
+      beams: beams,
+      columns: columns,
+      footings: footings,
+      caps: caps,
+      others: others,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final set = _set;
+    return Scaffold(
+      backgroundColor: Sheet.p.ground,
+      appBar: AppBar(
+        backgroundColor: Sheet.p.ground,
+        elevation: 0,
+        toolbarHeight: 60,
+        foregroundColor: Sheet.p.ink,
+        title: Text(tr('Bar schedules'),
+            style: const TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: ['NotoSansArabic'],
+                fontSize: 16,
+                fontWeight: FontWeight.w700)),
+      ),
+      body: set == null
+          ? Center(
+              child: Text(tr('Counting the bars of every element...'),
+                  style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontSize: 12,
+                      color: Sheet.p.muted)))
+          : ListView(
+              padding: const EdgeInsets.fromLTRB(12, 6, 12, 28),
+              children: [
+                _intro(set),
+                const SizedBox(height: 14),
+                ..._section(tr('Slabs'), set.slabs),
+                ..._section(tr('Beams'), set.beams),
+                ..._section(tr('Columns'), set.columns),
+                ..._section(tr('Footings'), set.footings),
+                ..._section(tr('Pile cap'), set.caps),
+                ..._section(tr('Not counted'), set.others),
+                const SizedBox(height: 8),
+                _closingNote(),
+              ],
+            ),
+    );
+  }
+
+  Widget _intro(_ScheduleSet set) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Sheet.p.fill.withValues(alpha: 0.03),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Sheet.p.hairline),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(
+            tr('Every element the app designs has its own schedule here, in the same six columns: '
+                'mark, bar, shape, cut length, number, weight. Every count comes from that element\'s '
+                'own engine, and every length from the rule printed under its table.'),
+            style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 11.5,
+                height: 1.45,
+                color: Sheet.p.ink)),
+        const SizedBox(height: 10),
+        Wrap(spacing: 18, runSpacing: 6, children: [
+          _stat(tr('Elements'), '${set.all.length}'),
+          _stat(tr('Bars counted'), '${set.countedRows}'),
+          _stat(tr('Not counted'), '${set.uncountedRows}'),
+          _stat(tr('Steel in these rows'), '${set.totalKg.toStringAsFixed(1)} kg'),
+        ]),
+      ]),
+    );
+  }
+
+  Widget _stat(String label, String value) => Row(mainAxisSize: MainAxisSize.min, children: [
+        Text('$label ',
+            style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 10,
+                color: Sheet.p.muted)),
+        Text(sym(value),
+            style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+                color: Sheet.p.ink)),
+      ]);
+
+  List<Widget> _section(String title, List<ElementSchedule> schedules) {
+    if (schedules.isEmpty) return const [];
+    return [
+      Row(children: [
+        Text(title,
+            style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 10,
+                letterSpacing: 2.0,
+                fontWeight: FontWeight.w700,
+                color: Sheet.p.muted)),
+        const SizedBox(width: 8),
+        Text(sym('${schedules.length}'),
+            style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 10,
+                color: Sheet.p.muted)),
+        const SizedBox(width: 10),
+        Expanded(child: Container(height: 0.5, color: Sheet.p.hairline)),
+      ]),
+      const SizedBox(height: 8),
+      for (final s in schedules) ScheduleBlock(schedule: s, dense: true),
+      const SizedBox(height: 8),
+    ];
+  }
+
+  Widget _closingNote() => Text(
+        tr('A row that prints no number is a row the app cannot count yet, and it says why where the '
+            'number would be. None of these lengths carries an anchorage or a lap that the app has not '
+            'transcribed, and no count is typed in anywhere: each one is the element\'s own engine\'s.'),
+        style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 10,
+            height: 1.45,
+            color: Sheet.p.muted),
+      );
+}

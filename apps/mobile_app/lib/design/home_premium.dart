@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app_state.dart';
 import '../l10n.dart';
 import 'system/tokens.dart';
+import '../bar_schedules_screen.dart';
 import '../beams_screen.dart';
 import '../new_project_screen.dart';
 import '../ownership.dart';
@@ -159,9 +160,15 @@ class _HomePremiumState extends State<HomePremium> {
                   ),
                 ),
                 const SizedBox(width: 10),
-                // Keeps the second row the same width as the first, so the two
-                // cards in each are the same size.
-                const Expanded(child: SizedBox()),
+                Expanded(
+                  child: _DesignPage(
+                    title: tr('Schedules'),
+                    subtitle: tr('Bars, every element'),
+                    icon: Icons.table_rows_outlined,
+                    onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(builder: (_) => const BarSchedulesScreen())),
+                  ),
+                ),
               ]),
 
               const SizedBox(height: 22),
