@@ -116,4 +116,30 @@ void main() {
       expect(t.rowText(), contains('unchecked'));
     },
   );
+
+  test('the clause is in force only when all five conditions pass', () {
+    // A 5.9 m panel inside every readable condition, with both declarations
+    // made: the clause applies, and the fifth condition (thickness at least
+    // 100 mm or Eq 4-82) passes on the equation route.
+    final inside = _panel();
+    expect(inside.clauseApplies, isTrue);
+    expect(inside.conditionsMet.length, 5);
+    expect(inside.conditionLines().first, startsWith('PASS'));
+
+    // A 6.00 m panel: the page says «بحور أقل من ٦ متر», so it fails the first
+    // condition, and the thickness is then judged on the ratio route.
+    final outside = _panel(longMm: 6000);
+    expect(outside.clauseApplies, isFalse);
+    expect(outside.conditionLines().first, startsWith('FAIL'));
+    expect(outside.conditionLines().first, contains('6.00 m'));
+
+    // A declared load that is not ordinary fails the second condition even
+    // though every other one holds.
+    expect(_panel(ordinaryUse: false).clauseApplies, isFalse);
+    expect(_panel(live: 7.5).clauseApplies, isFalse);
+    expect(_panel(finishesTolerate: false).clauseApplies, isFalse);
+
+    // Every condition is printed, not only the first failure.
+    expect(outside.conditionLines().length, 5);
+  });
 }

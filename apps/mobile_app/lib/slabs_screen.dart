@@ -542,6 +542,34 @@ class _SlabPanelListState extends State<SlabPanelList> {
                         '${tw.thicknessRequired.toStringAsFixed(0)} / ${tw.thickness.toStringAsFixed(0)} mm',
                       ),
                       _kv('beta_p, Eq 4-82', tw.betaP.toStringAsFixed(3)),
+                      // The clause's five conditions, each with its verdict and
+                      // what it was held against. A thickness from Eq 4-82 is
+                      // only an exemption from the deflection check while all
+                      // five hold, so they are printed rather than assumed.
+                      _kv(
+                        'Clause 4-82 (p. 4-66) in force',
+                        tw.thicknessPath.clauseApplies
+                            ? tr('yes, all five conditions pass')
+                            : tr('no, see the five below'),
+                      ),
+                      for (final line in tw.thicknessPath.conditionLines())
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 2),
+                          child: Text(
+                            line,
+                            style: MTypeSheet.of(context).meta.copyWith(
+                              fontFamily: 'Manrope',
+                              fontFamilyFallback: ['NotoSansArabic'],
+                              fontSize: 10.5,
+                              height: 1.35,
+                              color: line.startsWith('FAIL')
+                                  ? context.palette.fail
+                                  : line.startsWith('UNKNOWN')
+                                  ? context.palette.review
+                                  : context.palette.muted,
+                            ),
+                          ),
+                        ),
                       _kv(
                         'alpha, beta, Eq 6-8',
                         '${tw.alpha.toStringAsFixed(3)} / ${tw.beta.toStringAsFixed(4)}',

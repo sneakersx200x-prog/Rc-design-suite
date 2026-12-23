@@ -72,6 +72,22 @@ class SlabThickness {
   /// The unfloored span/depth result, when that route was taken.
   final double? ratioMm;
 
+  /// True only when every one of the clause's five conditions passes. An
+  /// unknown condition is not a pass: it is a condition nobody has settled.
+  bool get clauseApplies =>
+      conditionsMet.every((c) => c.result == ConditionResult.pass);
+
+  /// The five conditions, each with its verdict and what it was held against,
+  /// for a screen that has to show why the clause does or does not apply.
+  List<String> conditionLines() => [
+    for (final c in conditionsMet)
+      '${switch (c.result) {
+        ConditionResult.pass => 'PASS',
+        ConditionResult.fail => 'FAIL',
+        ConditionResult.unknown => 'UNKNOWN',
+      }}  ${c.name}  (${c.against})',
+  ];
+
   bool get provisional =>
       route == SlabThicknessRoute.codeEquation && !stiffnessChecked;
 
@@ -104,10 +120,17 @@ class SlabThickness {
   }
 }
 
+/// What a condition of the clause came out as. [unknown] is not [pass]: a
+/// condition the screen cannot settle is a condition nobody has checked, and
+/// the clause is not in force until it is.
+enum ConditionResult { pass, fail, unknown }
+
 class SlabCondition {
-  const SlabCondition(this.name, this.holds, this.against);
+  const SlabCondition(this.name, this.result, this.against);
   final String name;
-  final bool holds;
+  final ConditionResult result;
+
+  bool get holds => result == ConditionResult.pass;
 
   /// What it was held against, so the reader can check it.
   final String against;
@@ -143,30 +166,39 @@ SlabThickness slabThickness({
       // The page says «بحور أقل من ٦ متر» - less than six, with no "or equal":
       // a 6.00 m bay is outside the clause, so the comparison is strict.
       'spans less than 6 m',
-      s < 6 && l < 6,
+      (s < 6 && l < 6) ? ConditionResult.pass : ConditionResult.fail,
       'short ${s.toStringAsFixed(2)} m, long ${l.toStringAsFixed(2)} m',
     ),
     SlabCondition(
+      'loads uniformly distributed, ordinary building, no heavy load',
+      ordinaryUse ? ConditionResult.pass : ConditionResult.fail,
+      ordinaryUse ? 'declared by the engineer' : 'declared not',
+    ),
+    SlabCondition(
       'live load not more than 5 kN/m2',
-      liveKnm2 <= 5,
+      liveKnm2 <= 5 ? ConditionResult.pass : ConditionResult.fail,
       '${liveKnm2.toStringAsFixed(1)} kN/m2',
     ),
     SlabCondition(
-      'ordinary building, uniformly distributed, no heavy load',
-      ordinaryUse,
-      ordinaryUse ? 'declared' : 'declared not',
-    ),
-    SlabCondition(
       'non-structural elements tolerate deflection',
-      finishesTolerate,
-      finishesTolerate ? 'declared' : 'declared not',
+      finishesTolerate ? ConditionResult.pass : ConditionResult.fail,
+      finishesTolerate ? 'declared by the engineer' : 'declared not',
+    ),
+    // The fifth is the thickness itself: at least 100 mm or Eq 4-82, whichever
+    // is greater. It is settled below, once a thickness has been chosen.
+    const SlabCondition(
+      'thickness at least 100 mm or Eq 4-82, whichever is greater',
+      ConditionResult.unknown,
+      'checked against the thickness chosen',
     ),
   ];
 
   final eq = shortMm * (0.85 + fy / 1600) / (15 + 25 / ratio + 10 * betaP);
   final equationValue = eq < 100 ? 100.0 : eq;
 
-  final firstFailure = conditions.where((c) => !c.holds).firstOrNull;
+  final firstFailure = conditions
+      .where((c) => c.result == ConditionResult.fail)
+      .firstOrNull;
   if (firstFailure != null) {
     final divisor = kSpanDepthDivisor[shortContinuity.clamp(0, 2)];
     // The ratio is taken on the short span: cl. 6-2-3-1-2-4 (pp. 6-7, 6-8) is
@@ -176,8 +208,16 @@ SlabThickness slabThickness({
     // minimum «في أي حال», and Eq 4-82 is the deflection exemption on top of
     // it. Using one of them alone sizes the panel by half the rule.
     final floorGoverns = byRatio < equationValue;
+    final chosen = floorGoverns ? equationValue : byRatio;
+    conditions[4] = SlabCondition(
+      conditions[4].name,
+      chosen >= equationValue && chosen >= 100
+          ? ConditionResult.pass
+          : ConditionResult.fail,
+      '${chosen.toStringAsFixed(1)} mm against ${equationValue.toStringAsFixed(1)} mm',
+    );
     return SlabThickness(
-      requiredMm: floorGoverns ? equationValue : byRatio,
+      requiredMm: chosen,
       route: SlabThicknessRoute.spanDepth,
       failedCondition: '${firstFailure.name} (${firstFailure.against})',
       conditionsMet: conditions,
@@ -188,6 +228,11 @@ SlabThickness slabThickness({
     );
   }
 
+  conditions[4] = SlabCondition(
+    conditions[4].name,
+    equationValue >= 100 ? ConditionResult.pass : ConditionResult.fail,
+    '${equationValue.toStringAsFixed(1)} mm against 100 mm',
+  );
   return SlabThickness(
     requiredMm: equationValue,
     route: SlabThicknessRoute.codeEquation,
