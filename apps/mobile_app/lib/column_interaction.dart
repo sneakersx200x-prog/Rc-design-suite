@@ -291,12 +291,19 @@ class ColumnInteractionCurve {
     return (mKNm.abs() / cap - 1) * 100;
   }
 
-  /// The utilisation on the same measure: 1.0 is exactly on the curve.
+  /// Demand over capacity on the measure that governs: the larger of the axial
+  /// against the axial capacity and the moment against the contour at that
+  /// axial. 1.0 is exactly on the diagram.
+  ///
+  /// It is the same pair [outsidePct] reports, so a screen that prints one and
+  /// a badge that prints the other cannot disagree.
   double utilisation(double mKNm, double nKN) {
-    if (nKN > axialCapacityKN) return nKN / axialCapacityKN;
+    final uAxial = nKN / axialCapacityKN;
     final cap = momentCapacityAt(nKN);
-    if (cap <= 1e-9) return mKNm.abs() > 1e-9 ? double.infinity : 0;
-    return mKNm.abs() / cap;
+    final uMoment = cap <= 1e-9
+        ? (mKNm.abs() > 1e-9 ? double.infinity : 0.0)
+        : mKNm.abs() / cap;
+    return math.max(uAxial, uMoment);
   }
 }
 

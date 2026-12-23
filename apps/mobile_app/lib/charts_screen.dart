@@ -161,8 +161,11 @@ class _ChartsScreenState extends State<ChartsScreen> {
           text:
               '${g.code}  ·  ${g.bMm.round()}×${g.hMm.round()} mm'
               '  ·  ${g.barLayout}  ·  ${tr('group')} ${g.group}'
-              '  ·  ${tr('utilisation')} '
-              '${(g.axialUtil > g.bendingUtil ? g.axialUtil : g.bendingUtil).toStringAsFixed(3)}',
+              '  ·  ${tr('row utilisation')} '
+              '${(g.axialUtil > g.bendingUtil ? g.axialUtil : g.bendingUtil).toStringAsFixed(3)}'
+              ' (${tr('governed by')} '
+              '${g.axialUtil >= g.bendingUtil ? tr('the axial') : tr('the biaxial chord')})'
+              '  ·  ${tr('biaxial chord')} ${g.bendingUtil.toStringAsFixed(3)}',
         ),
         const SizedBox(height: 8),
         _ColumnPicker(
@@ -217,6 +220,11 @@ class _ColumnPicker extends StatelessWidget {
         itemBuilder: (context, i) {
           final on = i == selected;
           final g = groups[i];
+          final u = g.axialUtil > g.bendingUtil ? g.axialUtil : g.bendingUtil;
+          // A column at or over 0.95 of its own capacity is marked, so a row
+          // that is one rounding from failing is not read as comfortable.
+          final edge = u >= 0.95;
+          final edgeColor = u >= 1.0 ? p.fail : p.review;
           return GestureDetector(
             onTap: () => onPick(i),
             child: Container(
@@ -225,7 +233,9 @@ class _ColumnPicker extends StatelessWidget {
               decoration: BoxDecoration(
                 color: on ? p.brand.withValues(alpha: 0.16) : p.card,
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: on ? p.brand : p.hairline),
+                border: Border.all(
+                  color: on ? p.brand : (edge ? edgeColor : p.hairline),
+                ),
               ),
               child: Text(
                 '${g.code}  ${g.bMm.round()}×${g.hMm.round()}',
@@ -234,7 +244,7 @@ class _ColumnPicker extends StatelessWidget {
                   fontFamilyFallback: const ['NotoSansArabic'],
                   fontSize: 11,
                   fontWeight: on ? FontWeight.w800 : FontWeight.w600,
-                  color: on ? p.brand : p.inkSoft,
+                  color: on ? p.brand : (edge ? edgeColor : p.inkSoft),
                 ),
               ),
             ),
@@ -308,9 +318,16 @@ class _MnPanel extends StatelessWidget {
                   _Key(label: tr('M'), value: '${mEq.toStringAsFixed(1)} kN·m'),
                   const SizedBox(width: 14),
                   _Key(label: tr('N'), value: '${n.toStringAsFixed(1)} kN'),
-                  const Spacer(),
-                  _Verdict(inside: inside, pct: pct),
                 ],
+              ),
+              const SizedBox(height: 8),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: _Verdict(
+                  inside: inside,
+                  utilisation: curve.utilisation(mEq, n),
+                  pct: pct,
+                ),
               ),
               const SizedBox(height: 10),
               AspectRatio(
@@ -416,7 +433,9 @@ class _MnPanel extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  '${tr('OUTSIDE BY')} ${pct.toStringAsFixed(1)}%',
+                  '${tr('OUTSIDE')} · ${tr('demand')} '
+                  '${curve.utilisation(mEq, n).toStringAsFixed(2)}× '
+                  '${tr('capacity')} (${pct.toStringAsFixed(0)}% ${tr('over')})',
                   style: TextStyle(
                     fontFamily: 'Manrope',
                     fontFamilyFallback: const ['NotoSansArabic'],
@@ -450,8 +469,8 @@ class _MnPanel extends StatelessWidget {
                     text:
                         '· ${o.kind == 'steel' ? tr('steel') : tr('section')} '
                         '${o.bMm.round()}×${o.hMm.round()} ${o.barCount}Φ'
-                        '  ${o.inside ? tr('inside') : tr('still outside')} '
-                        '${o.utilisation.toStringAsFixed(2)}',
+                        '  ${o.inside ? tr('inside at') : tr('still outside at')} '
+                        '${o.utilisation.toStringAsFixed(2)}× ${tr('capacity')}',
                     small: true,
                   ),
               ],
@@ -498,9 +517,16 @@ class _BiaxialPanel extends StatelessWidget {
                     label: 'My/M0',
                     value: contour.ratioY.toStringAsFixed(3),
                   ),
-                  const Spacer(),
-                  _Verdict(inside: contour.inside, pct: contour.outsidePct),
                 ],
+              ),
+              const SizedBox(height: 8),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: _Verdict(
+                  inside: contour.inside,
+                  utilisation: contour.utilisation,
+                  pct: contour.outsidePct,
+                ),
               ),
               const SizedBox(height: 10),
               AspectRatio(
@@ -840,8 +866,16 @@ class _Key extends StatelessWidget {
 }
 
 class _Verdict extends StatelessWidget {
-  const _Verdict({required this.inside, required this.pct});
+  const _Verdict({
+    required this.inside,
+    required this.utilisation,
+    required this.pct,
+  });
   final bool inside;
+
+  /// Demand over capacity. 1.0 is exactly on the curve; 2.13 is more than
+  /// twice what the section carries.
+  final double utilisation;
   final double pct;
 
   @override
@@ -856,7 +890,10 @@ class _Verdict extends StatelessWidget {
         border: Border.all(color: color.withValues(alpha: 0.5)),
       ),
       child: Text(
-        inside ? tr('INSIDE') : '${tr('OUTSIDE')} ${pct.toStringAsFixed(1)}%',
+        inside
+            ? '${tr('INSIDE')} · ${tr('demand')} ${utilisation.toStringAsFixed(2)}× ${tr('capacity')}'
+            : '${tr('OUTSIDE')} · ${tr('demand')} ${utilisation.toStringAsFixed(2)}× '
+                  '${tr('capacity')} (${pct.toStringAsFixed(0)}% ${tr('over')})',
         style: TextStyle(
           fontFamily: 'Manrope',
           fontFamilyFallback: const ['NotoSansArabic'],
