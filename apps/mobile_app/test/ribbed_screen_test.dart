@@ -59,7 +59,7 @@ void _project({bool panel = false}) {
           'bearingMm': 250.0,
           'colAMm': 400.0,
           'colBMm': 400.0,
-          'flange': 'complete',
+          'flange': 'incomplete',
         },
     },
   );
@@ -145,13 +145,21 @@ void main() {
     expect(find.textContaining('6-1-3-6-10'), findsNothing);
   });
 
-  testWidgets('a heavy live load on a complete flange is refused, no numbers', (
-    t,
-  ) async {
-    _project(panel: true);
-    AppState.instance.project!.setValue('ribbed', 'liveKnm2', 6.0);
-    await _pump(t);
-    expect(find.textContaining('table (6-3)'), findsOneWidget);
-    expect(find.text('alpha'), findsNothing);
-  });
+  testWidgets(
+    'a complete flange is refused: the p.6-9 table is not identified',
+    (t) async {
+      // Changed on 24 Dec 2026: a complete flange used to design from the table
+      // printed on p.6-9. Two readings of that page disagree on its number and
+      // its subject, so the panel is refused at any live load until the page is
+      // read again. The heavy-load branch is no longer reached from a complete
+      // flange.
+      _project(panel: true);
+      AppState.instance.project!.setValue('ribbed', 'flange', 'complete');
+      await _pump(t);
+      expect(find.textContaining('under confirmation'), findsOneWidget);
+      expect(find.textContaining('(6-1-a)'), findsOneWidget);
+      expect(find.text('alpha'), findsNothing);
+      expect(find.textContaining('M short'), findsNothing);
+    },
+  );
 }

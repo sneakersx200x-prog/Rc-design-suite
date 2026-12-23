@@ -197,6 +197,13 @@ RibbedTwoWayBranch ribbedTwoWayBranch({
     );
   }
   if (liveLoadKnm2 <= kRibbedHeavyLiveKnm2) {
+    // The branch still names the table, and the table is the one the sheet
+    // reads. Its identity is under confirmation: the page prints (أ-٢-٦), which
+    // under the mirror numbering this print uses reads 6-2-a, while a second
+    // reading of the page recorded (6-1-a). Until the page is confirmed the
+    // panel is refused in refusalReason, not designed on a guess. If the print
+    // is 6-2-a and its title covers ribbed slabs with a complete flange, this
+    // branch's table stands and the refusal goes.
     return const RibbedTwoWayBranch(
       table: RibbedTwoWayTable.completeFlange,
       clause: '6-2-2-3-b-1 p.6-15',
@@ -858,7 +865,14 @@ class RibbedPanelDesign {
   /// True when nothing could be designed: a value the panel needs is missing,
   /// the code prints no α/β for its case, or the transverse rib has no main rib
   /// to copy. All three leave the panel without a number a sheet can carry.
-  bool get refused => rib == null || topping == null || transverse == null;
+  /// Refused when a part is missing, and when a clause or an identified table
+  /// stops the design: a panel that cannot be designed shows no figure at all,
+  /// so the reason has to reach the screen the same way a missing part does.
+  bool get refused =>
+      rib == null ||
+      topping == null ||
+      transverse == null ||
+      refusalReason.isNotEmpty;
 
   /// Everything the sheet must say above the numbers, in the order it matters:
   /// what is not included, what was inferred, and what was interpolated.
@@ -876,7 +890,26 @@ class RibbedPanelDesign {
   ];
 
   /// Why it is refused, in words for the screen. Empty when it is not.
+  /// The identity of the table printed on p.6-9 is under confirmation. The page
+  /// prints (أ-٢-٦), which under the mirror numbering this print uses reads
+  /// 6-2-a; a second reading of the same page recorded (6-1-a). The numbers are
+  /// not the closed form of table (6-1) either, so whichever number it carries
+  /// it is not that table.
+  static const String unconfirmedTable =
+      'A complete compression flange reads its coefficients from the table '
+      'printed on p.6-9, and the identity of that table is under confirmation: '
+      'the page prints (أ-٢-٦), which under the mirror numbering this print '
+      'uses reads 6-2-a, with a title naming two-way ribbed slabs with a '
+      'complete flange; a second reading of the same page recorded (6-1-a) '
+      'titled solid slabs on walls. Its numbers are not the closed form of '
+      'table (6-1) either. This app does not design a complete-flange ribbed '
+      'panel while that is open. State the flange as incomplete and table '
+      '(6-2-b) is used, or design the panel as a solid slab.';
+
   String get refusalReason {
+    if (branch != null && branch!.table == RibbedTwoWayTable.completeFlange) {
+      return unconfirmedTable;
+    }
     if (spanCheck != null && spanCheck!.impossible) return spanCheck!.caveat;
     if (bearingMm != null && bearingMm! < kRibbedBearingMm) {
       return 'The bearing is ${bearingMm!.toStringAsFixed(0)} mm. 6-2-2-4 '

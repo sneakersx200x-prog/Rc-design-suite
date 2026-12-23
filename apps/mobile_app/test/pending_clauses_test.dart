@@ -48,7 +48,9 @@ void main() {
   });
 
   test('a tail of a longer number is not marked', () {
-    expect(markClauses('cl 6-2-1-2-2-3'), 'cl 6-2-1-2-2-3*');
+    // 6-2-1-2-2-3 is absent from the print, so it is not pending and carries no
+    // mark; the number that ends in a longer one is not marked either.
+    expect(markClauses('cl 6-2-1-2-2-3'), 'cl 6-2-1-2-2-3');
     expect(markClauses('cl 6-3-1-90'), 'cl 6-3-1-90');
   });
 }

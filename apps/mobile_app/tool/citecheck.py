@@ -47,8 +47,9 @@ def read_allow(path):
     """
     verified, pending, workbook = set(), set(), {}
     printed = set()
+    absent = set()
     if not path.exists():
-        return verified, pending, workbook, printed
+        return verified, pending, workbook, printed, absent
     where = None
     for raw in path.read_text().splitlines():
         # A group header is a comment that starts in the first column. A wrapped
@@ -70,6 +71,8 @@ def read_allow(path):
                 where = workbook
             elif head.startswith("printed"):
                 where = printed
+            elif head.startswith("absent") or head.startswith("old edition"):
+                where = absent
             continue
         if where is workbook:
             # A workbook number without its cell is a classification with no
@@ -78,9 +81,11 @@ def read_allow(path):
             workbook[number.strip()] = cell.strip()
         elif where is printed:
             printed.add(line.partition("|")[0].strip())
+        elif where is absent:
+            absent.add(line.partition("|")[0].strip())
         elif where is not None:
             where.add(line)
-    return verified, pending, workbook, printed
+    return verified, pending, workbook, printed, absent
 
 
 # A number that looks like a clause but is not one: "p.6-80" and "printed 6-67"
@@ -153,12 +158,12 @@ def selftest():
         (root / "lib").mkdir()
         (root / "lib" / "x.dart").write_text(code)
         (root / "citations.txt").write_text(allow)
-        verified, pending, workbook, printed = read_allow(root / "citations.txt")
+        verified, pending, workbook, printed, absent = read_allow(root / "citations.txt")
         seen, unknown = set(), set()
         for f in sorted((root / "lib").rglob("*.dart")):
             for number, _ in citations_in(f.read_text()):
                 seen.add(number)
-                if number not in verified | pending | set(workbook) | printed:
+                if number not in verified | pending | set(workbook) | printed | absent:
                     unknown.add(number)
         got = {
             "read in the code": len(verified & seen),
@@ -189,8 +194,8 @@ def main():
     if args.selftest:
         return selftest()
 
-    verified, pending, workbook, printed = read_allow(pathlib.Path(args.allow))
-    allow = verified | pending | set(workbook) | printed
+    verified, pending, workbook, printed, absent = read_allow(pathlib.Path(args.allow))
+    allow = verified | pending | set(workbook) | printed | absent
     files = sorted(pathlib.Path(args.root).rglob("*.dart"))
     bad = []
     unknown = []
@@ -209,7 +214,8 @@ def main():
         f"({len(verified & seen)} read in the code, "
         f"{len(set(workbook) & seen)} from a workbook cell, "
         f"{len(pending & seen)} pending a reading, "
-        f"{len(printed & seen)} a printed-order note)"
+        f"{len(printed & seen)} a printed-order note, "
+        f"{len(absent & seen)} absent from the print or from an earlier one)"
     )
     for f, line, number in bad:
         print(f"  WRONG   {f}:{line}  {number} - {FORBIDDEN[number]}")
