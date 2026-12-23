@@ -304,6 +304,11 @@ PanelResult designOneWayPanel({
   );
 }
 
+/// The steel ratio of 6-2-1-2-3, as this engine reads it. Public so another
+/// element (a rib) takes the same minimum instead of a second copy of the
+/// formula: two copies drift, and the one that drifts is the one nobody reads.
+double rhoSFor(double fy, double fcu) => _rhoS(fy, fcu);
+
 double _rhoS(double fy, double fcu) {
   final base = 0.6 / fy;
   if (fy <= 280) return base;

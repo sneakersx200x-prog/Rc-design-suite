@@ -21,6 +21,7 @@
 //   (6-3), and table (6-3) is the flat slab's minimum **thickness** table, not
 //   an α/β table. There is no printed α/β for it, so it is refused here rather
 //   than distributed with (6-2-a), which is a different assumption.
+import 'slab_engine.dart';
 import 'slab_ribbed_two_way_tables.dart';
 
 /// Which ribbed slab the limits are being checked against.
@@ -345,4 +346,93 @@ TransverseRibs transverseRibsFor({
     return const TransverseRibs(count: 3, caveat: caveat);
   }
   return const TransverseRibs(count: 1, caveat: caveat);
+}
+
+/// The steel of one rib, and whether the minimum governs it.
+class RibSteel {
+  const RibSteel({
+    required this.momentPerRibKNm,
+    required this.effectiveDepthMm,
+    required this.asRequiredMm2,
+    required this.asMinMm2,
+    required this.governedByMinimum,
+    required this.overStressed,
+    required this.basis,
+  });
+
+  /// The moment one rib carries: the moment per metre times its tributary
+  /// width, which is the rib spacing.
+  final double momentPerRibKNm;
+  final double effectiveDepthMm;
+
+  /// The steel the moment asks for, or the minimum when that is larger.
+  final double asRequiredMm2;
+  final double asMinMm2;
+
+  /// True when the minimum, not the moment, set [asRequiredMm2].
+  final bool governedByMinimum;
+
+  /// True when the section cannot carry the moment at all: the concrete is
+  /// exhausted before the steel yields, so there is no area to report.
+  final bool overStressed;
+
+  /// The clause and the reading the minimum comes from.
+  final String basis;
+}
+
+/// The steel of a rib at one section.
+///
+/// The moment per metre becomes a moment per rib through the rib's tributary
+/// width, which is the spacing between ribs. The flexure steel and the minimum
+/// use the app's own slab functions (flexureAs, and the four-term floor of
+/// 6-2-1-2-3 read on the gross rib section b·t, not on d), so a rib and a solid
+/// strip of the same depth cannot end up with two different minimums.
+///
+/// Null when a dimension is not positive: a section that is not described
+/// cannot be designed, and a zero here would print a number that looks like a
+/// design.
+RibSteel? ribSteelFor({
+  required double momentKNmPerM,
+  required double ribSpacingM,
+  required double ribWidthMm,
+  required double depthMm,
+  required double coverMm,
+  required double barMm,
+  required double fcu,
+  required double fy,
+}) {
+  if (ribSpacingM <= 0 ||
+      ribWidthMm <= 0 ||
+      depthMm <= 0 ||
+      coverMm < 0 ||
+      barMm <= 0 ||
+      fcu <= 0 ||
+      fy <= 0) {
+    return null;
+  }
+  final d = depthMm - coverMm - barMm / 2;
+  if (d <= 0) return null;
+  final fcd = 0.67 * fcu / 1.5;
+  final fyd = fy / 1.15;
+  final mRib = momentKNmPerM * ribSpacingM;
+  // The four-term floor of 6-2-1-2-3, on the gross rib section b·t.
+  final asMin = [
+    0.6 * ribWidthMm * depthMm / fy,
+    0.0015 * ribWidthMm * depthMm,
+    0.6 * ribWidthMm * depthMm / fy,
+    rhoSFor(fy, fcu) * ribWidthMm * depthMm,
+  ].reduce((a, b) => a > b ? a : b);
+  final asFlex = flexureAs(mRib, d, fcd, fyd, b: ribWidthMm);
+  final over = asFlex.isInfinite || asFlex.isNaN;
+  return RibSteel(
+    momentPerRibKNm: mRib,
+    effectiveDepthMm: d,
+    asRequiredMm2: over ? double.infinity : (asFlex > asMin ? asFlex : asMin),
+    asMinMm2: asMin,
+    governedByMinimum: !over && asFlex <= asMin,
+    overStressed: over,
+    basis:
+        'flexure: the app\'s flexureAs at b = rib width; minimum: 6-2-1-2-3 '
+        'on b·t',
+  );
 }

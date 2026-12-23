@@ -103,8 +103,75 @@ void _momentsAndRibs() {
   });
 }
 
+void _ribSteel() {
+  group('the steel of one rib', () {
+    test('a rib carries the moment per metre over its own spacing', () {
+      final st = ribSteelFor(
+        momentKNmPerM: 20,
+        ribSpacingM: 0.6,
+        ribWidthMm: 120,
+        depthMm: 300,
+        coverMm: 25,
+        barMm: 12,
+        fcu: 30,
+        fy: 400,
+      )!;
+      expect(st.momentPerRibKNm, closeTo(12.0, 1e-9));
+      expect(st.effectiveDepthMm, closeTo(300 - 25 - 6, 1e-9));
+      expect(st.overStressed, isFalse);
+      expect(st.asRequiredMm2, greaterThan(0));
+    });
+
+    test('a small moment is governed by the minimum, not by flexure', () {
+      final st = ribSteelFor(
+        momentKNmPerM: 1,
+        ribSpacingM: 0.6,
+        ribWidthMm: 120,
+        depthMm: 300,
+        coverMm: 25,
+        barMm: 12,
+        fcu: 30,
+        fy: 400,
+      )!;
+      expect(st.governedByMinimum, isTrue);
+      expect(st.asRequiredMm2, closeTo(st.asMinMm2, 1e-9));
+    });
+
+    test('wider spacing means more steel in the rib', () {
+      RibSteel? at(double spacing) => ribSteelFor(
+        momentKNmPerM: 20,
+        ribSpacingM: spacing,
+        ribWidthMm: 120,
+        depthMm: 300,
+        coverMm: 25,
+        barMm: 12,
+        fcu: 30,
+        fy: 400,
+      );
+      expect(at(0.7)!.asRequiredMm2, greaterThan(at(0.5)!.asRequiredMm2));
+    });
+
+    test('a section that is not described returns null, not a number', () {
+      expect(
+        ribSteelFor(
+          momentKNmPerM: 20,
+          ribSpacingM: 0,
+          ribWidthMm: 120,
+          depthMm: 300,
+          coverMm: 25,
+          barMm: 12,
+          fcu: 30,
+          fy: 400,
+        ),
+        isNull,
+      );
+    });
+  });
+}
+
 void main() {
   _momentsAndRibs();
+  _ribSteel();
   group('the ribbed limits of 6-2-2-1', () {
     test('a panel inside every limit reports nothing', () {
       expect(_dims().failures(), isEmpty);
