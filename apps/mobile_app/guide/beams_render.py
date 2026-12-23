@@ -5,7 +5,7 @@ BUILD = _osp.path.join(HERE, 'build')
 _osp.makedirs(BUILD, exist_ok=True)
 import json, pathlib, re, importlib.util as _iu
 _s=_iu.spec_from_file_location('bidi',HERE + '/bidi.py');_b=_iu.module_from_spec(_s);_s.loader.exec_module(_b)
-iso=_b.iso; fold=_b.fold; fix_pages=_b.fix_pages
+iso=_b.iso; fold=_b.fold; fix_pages=_b.fix_pages; iso_dia=_b.iso_dia
 
 import re as _re
 _DIG = _re.compile(r'[\u0660-\u0669]+(?:-[\u0660-\u0669]+)+(?:-[\u0621-\u064A])?')
@@ -109,7 +109,7 @@ dr = ["// GENERATED from beams-guide.json — do not hand-edit.",
 for s in S:
     cl = ", ".join("BeamClause(%s, %s)" % (q(r), q(p)) for r, p in s['clauses'])
     dr.append("  BeamGuideStep(key: %s, n: %s, title: %s, check: %s," % (q(s['key']), q(s['n']), q(s['title']), q(s['check'])))
-    dr.append("    cell: %s, note: %s," % (q(s['cell']) if s['cell'] else 'null', q(s['note']) if s['note'] else 'null'))
+    dr.append("    cell: %s, note: %s," % (q(s['cell']) if s['cell'] else 'null', q(iso_dia(s['note'])) if s['note'] else 'null'))
     dr.append("    clauses: [%s], status: BeamStepStatus.%s)," % (cl, s['status']))
 dr += ["];", "", "const List<BeamGap> beamGuideGaps = ["]
 for g in G: dr.append("  BeamGap(%s, %s, %s, %s)," % (q(g['t']), q(g['clause']), q(g['app']), q(g['why'])))

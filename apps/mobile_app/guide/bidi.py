@@ -23,7 +23,10 @@ _LAT = r'[A-Za-z][A-Za-z0-9_./^+=<>*()\u00b7\u00b2\u03c6-]*'
 _OP = r'(?:×|÷|\+|−|-|·|=|≈|≤|≥|<|>|\*|/|\^)'
 _ATOM = r'(?:' + _NUM + r'|' + _LAT + r')'
 _EXPR = _ATOM + r'(?:\s*' + _OP + r'\s*' + _ATOM + r')+'
-_DIA = r'(?:' + _NUM + r'\s*[\u03c6\u03a6]|[\u03c6\u03a6]\s*' + _NUM + r')'
+_DIA = r'(?:' + _NUM + r'\s*[\u03c6\u03a6]\s*' + _NUM + r'|' + _NUM + r'\s*[\u03c6\u03a6]|[\u03c6\u03a6]\s*' + _NUM + r')'
+# a count-Phi-diameter spec (٥Φ٨ = five bars of Phi 8) is ONE unit: the Phi is neutral between
+# two number runs, so a renderer splits the count from the diameter and parks the Phi
+# against the neighbouring unit. The three-glyph form must come first in the alternation.
 
 TOK = re.compile('|'.join([_CLAUSE, _EXPR, _DIA, _LAT]))
 
@@ -41,6 +44,13 @@ def iso(x):
         part = TOK.sub(lambda m: '<span class=ltr>%s</span>' % m.group(0), part)
         out.append(part if i % 2 == 0 else '<b>%s</b>' % part)
     return ''.join(out)
+
+_DIA_TOK = re.compile(_DIA)
+
+def iso_dia(x):
+    """The same diameter unit wrapped in LRI/PDI, for a plain-text target such as the app's
+    Dart string, where no span can carry the direction."""
+    return _DIA_TOK.sub(lambda m: '\u2066' + m.group(0) + '\u2069', x) if x else x
 
 def ltr(x):
     """One unit that must not be reordered by its Arabic neighbours:
