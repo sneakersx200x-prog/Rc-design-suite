@@ -36,7 +36,8 @@ const double columnLapMm = 1040;
 /// printed 4-58, read at 4x on the 2025 copy ("مساوياً ١,٣ طول التماسك"). L_d for
 /// the app's φ16 at fcu 30, fy 400, deformed, is 778 mm, so the splice is
 /// 1011 mm, and the engine's own 1040 mm lap clears it.
-final double columnTensionSpliceMm = 1.3 *
+final double columnTensionSpliceMm =
+    1.3 *
     developmentLengthMm(
       phiMm: hisColumnBarMm,
       fy: 400,
@@ -47,7 +48,8 @@ final double columnTensionSpliceMm = 1.3 *
 /// The same splice at any diameter. L_d moves with the bar, so the splice does:
 /// a column's bars are not all φ16, and a fixed 1040 mm would be the sheet's
 /// defect carried over rather than the code's answer.
-double columnSpliceMm(double barMm) => 1.3 *
+double columnSpliceMm(double barMm) =>
+    1.3 *
     developmentLengthMm(
       phiMm: barMm,
       fy: 400,
@@ -336,12 +338,12 @@ List<ElementSchedule> beamElementSchedules(
         rows: rows,
         notes: [
           trf(
-                'Link length: two sides each way inside a {0} mm cover, plus a 10 d hook at '
-                'each end, the same rule the column engine uses for its stirrups, plus the '
-                'quarter turn of each hook at the bend diameter the hook table on printed '
-                '4-52 gives for the bar: 6 phi under 25 mm, 8 phi at 25 mm and above.',
-                [sym(coverMm.toStringAsFixed(0))],
-              ),
+            'Link length: two sides each way inside a {0} mm cover, plus a 10 d hook at '
+            'each end, the same rule the column engine uses for its stirrups, plus the '
+            'quarter turn of each hook at the bend diameter the hook table on printed '
+            '4-52 gives for the bar: 6 phi under 25 mm, 8 phi at 25 mm and above.',
+            [sym(coverMm.toStringAsFixed(0))],
+          ),
           tr(
             'Every bond length here is above the floor the same chapter sets for a deformed '
             'bar in 4-2-5-1, printed 4-51, the greater of 40 phi and 300 mm, so the floor governs no '
@@ -482,7 +484,11 @@ ElementSchedule columnElementSchedule(ColumnGroupResult g) => ElementSchedule(
     trf(
       'The count is one column of this group: {0} bars on one face and {1} on the other, '
       '{2} in all.',
-      [sym('${g.barsPerFaceB}'), sym('${g.barsPerFaceH}'), sym('${g.barCount}')],
+      [
+        sym('${g.barsPerFaceB}'),
+        sym('${g.barsPerFaceH}'),
+        sym('${g.barCount}'),
+      ],
     ),
   ],
 );
@@ -534,87 +540,90 @@ ElementSchedule footingElementSchedule(FootingsConfig c, FootingResult f) {
     }
   }
   return ElementSchedule(
-      code: f.code,
-      kind: 'Footing',
-      basis: trf('per footing, {0} × {1} × {2} m, punching {3}', [
-        sym(f.sizeBM.toStringAsFixed(2)),
-        sym(f.sizeLM.toStringAsFixed(2)),
-        sym((f.thicknessMm / 1000).toStringAsFixed(2)),
-        sym(f.punchGovernedBy),
-      ]),
-      rows: [
-        BarScheduleRow(
-          mark: '${f.code}-B',
-          role: 'bottom, B direction',
-          diameterMm: f.footingBarMm,
-          spacingMm: f.spacingB,
-          cutMm: f.barLengthB * 1000,
-          count: f.barsB,
-          shape: ScheduleShape.hookedBoth,
-          rule:
-              'the engine\'s own bar count and length: the footing width, less the cover, '
-              'plus 12 d at each end',
-        ),
-        BarScheduleRow(
-          mark: '${f.code}-L',
-          role: 'bottom, L direction',
-          diameterMm: f.footingBarMm,
-          spacingMm: f.spacingL,
-          cutMm: f.barLengthL * 1000,
-          count: f.barsL,
-          shape: ScheduleShape.hookedBoth,
-          rule:
-              'the engine\'s own bar count and length: the footing length, less the cover, '
-              'plus 12 d at each end',
-        ),
-        BarScheduleRow(
-          mark: '${f.code}-D',
-          role: 'dowels',
-          diameterMm: c.columnBarMm,
-          cutMm: dowelMm,
-          count: f.dowelCount,
-          shape: ScheduleShape.straight,
-          rule:
-              'the engine\'s own dowel count and length: the thickness less the cover and two '
-              'bar diameters, plus the compression development length into the column '
-              '(${dowelEmbedMm.toStringAsFixed(0)} mm at φ${c.columnBarMm.toStringAsFixed(0)}, '
-              'where 12 d gave 192). The 640 is the floor item ج of 4-2-5-1 sets on printed '
-              '4-51, 40 φ, not a development length worked out for this bar',
-        ),
-      ],
-      notes: [
-        trf('Punching: {0} governs, {1} N/mm² against 4-46-a {2} and 4-46-b {3}.', [
+    code: f.code,
+    kind: 'Footing',
+    basis: trf('per footing, {0} × {1} × {2} m, punching {3}', [
+      sym(f.sizeBM.toStringAsFixed(2)),
+      sym(f.sizeLM.toStringAsFixed(2)),
+      sym((f.thicknessMm / 1000).toStringAsFixed(2)),
+      sym(f.punchGovernedBy),
+    ]),
+    rows: [
+      BarScheduleRow(
+        mark: '${f.code}-B',
+        role: 'bottom, B direction',
+        diameterMm: f.footingBarMm,
+        spacingMm: f.spacingB,
+        cutMm: f.barLengthB * 1000,
+        count: f.barsB,
+        shape: ScheduleShape.hookedBoth,
+        rule:
+            'the engine\'s own bar count and length: the footing width, less the cover, '
+            'plus 12 d at each end',
+      ),
+      BarScheduleRow(
+        mark: '${f.code}-L',
+        role: 'bottom, L direction',
+        diameterMm: f.footingBarMm,
+        spacingMm: f.spacingL,
+        cutMm: f.barLengthL * 1000,
+        count: f.barsL,
+        shape: ScheduleShape.hookedBoth,
+        rule:
+            'the engine\'s own bar count and length: the footing length, less the cover, '
+            'plus 12 d at each end',
+      ),
+      BarScheduleRow(
+        mark: '${f.code}-D',
+        role: 'dowels',
+        diameterMm: c.columnBarMm,
+        cutMm: dowelMm,
+        count: f.dowelCount,
+        shape: ScheduleShape.straight,
+        rule:
+            'the engine\'s own dowel count and length: the thickness less the cover and two '
+            'bar diameters, plus the compression development length into the column '
+            '(${dowelEmbedMm.toStringAsFixed(0)} mm at φ${c.columnBarMm.toStringAsFixed(0)}, '
+            'where 12 d gave 192). The 640 is the floor item ج of 4-2-5-1 sets on printed '
+            '4-51, 40 φ, not a development length worked out for this bar',
+      ),
+    ],
+    notes: [
+      trf(
+        'Punching: {0} governs, {1} N/mm² against 4-46-a {2} and 4-46-b {3}.',
+        [
           sym(f.punchGovernedBy),
           sym(f.punchQcupNmm2.toStringAsFixed(3)),
           sym(f.punchQaNmm2.toStringAsFixed(3)),
           sym(f.punchQbNmm2.toStringAsFixed(3)),
-        ]),
-        trf(
-          '{0} mm, set by {1}; punching would have needed {2}, one-way shear {3} and '
-          'flexure {4}.',
-          [
-            sym(f.thicknessMm.toStringAsFixed(0)),
-            governs,
-            sym(f.dPunching.toStringAsFixed(0)),
-            sym(f.dShear.toStringAsFixed(0)),
-            sym(f.dFlexure.toStringAsFixed(0)),
-          ],
-        ),
-        minimumSteel
-            ? trf(
-                'The steel is the minimum, {0} mm² each way; bending asked for less.',
-                [sym(f.asMin.toStringAsFixed(0))],
-              )
-            : trf(
-                'The steel comes from bending: {0} mm² in B and {1} in L, against the minimum {2}.',
-                [
-                  sym(f.asB.toStringAsFixed(0)),
-                  sym(f.asL.toStringAsFixed(0)),
-                  sym(f.asMin.toStringAsFixed(0)),
-                ],
-              ),
-      ],
-    );
+        ],
+      ),
+      trf(
+        '{0} mm, set by {1}; punching would have needed {2}, one-way shear {3} and '
+        'flexure {4}.',
+        [
+          sym(f.thicknessMm.toStringAsFixed(0)),
+          governs,
+          sym(f.dPunching.toStringAsFixed(0)),
+          sym(f.dShear.toStringAsFixed(0)),
+          sym(f.dFlexure.toStringAsFixed(0)),
+        ],
+      ),
+      minimumSteel
+          ? trf(
+              'The steel is the minimum, {0} mm² each way; bending asked for less.',
+              [sym(f.asMin.toStringAsFixed(0))],
+            )
+          : trf(
+              'The steel comes from bending: {0} mm² in B and {1} in L, against the minimum {2}.',
+              [
+                sym(f.asB.toStringAsFixed(0)),
+                sym(f.asL.toStringAsFixed(0)),
+                sym(f.asMin.toStringAsFixed(0)),
+              ],
+            ),
+    ],
+  );
 }
 
 /// A model with no footings in it: the page says so rather than printing a set
@@ -733,10 +742,10 @@ ElementSchedule pileCapElementSchedule(
         'engine\'s answer for the sample and do not pass for his cap.',
     'The cap\'s bottom bars are counted in one direction only: the engine sizes one '
         'direction, and a second direction would be a number this file invented.',
-    trf('Anchorage: the engine needs {0} mm and has {1} mm, so the bottom bars are straight.', [
-      sym(r.ld.toStringAsFixed(0)),
-      sym(r.ldAvailable.toStringAsFixed(0)),
-    ]),
+    trf(
+      'Anchorage: the engine needs {0} mm and has {1} mm, so the bottom bars are straight.',
+      [sym(r.ld.toStringAsFixed(0)), sym(r.ldAvailable.toStringAsFixed(0))],
+    ),
     // The same check at the code's L_d: a cap bar lies under more than 300 mm of
     // concrete, so eta is 1.30 and the length grows by that factor.
     () {
@@ -761,14 +770,20 @@ ElementSchedule pileCapElementSchedule(
           : trf(
               'At the code L_d the same bar needs {0} mm at eta 1.30 and has {1}, so it '
               'clears it.',
-              [sym(ldCode.toStringAsFixed(0)), sym(r.ldAvailable.toStringAsFixed(0))],
+              [
+                sym(ldCode.toStringAsFixed(0)),
+                sym(r.ldAvailable.toStringAsFixed(0)),
+              ],
             );
     }(),
-    trf('Clear spacing {0} mm between the bottom bars; crack width {1} against {2}.', [
-      sym(r.clearSpacing.toStringAsFixed(0)),
-      sym(r.wk.toStringAsFixed(3)),
-      sym(r.wMax.toStringAsFixed(2)),
-    ]),
+    trf(
+      'Clear spacing {0} mm between the bottom bars; crack width {1} against {2}.',
+      [
+        sym(r.clearSpacing.toStringAsFixed(0)),
+        sym(r.wk.toStringAsFixed(3)),
+        sym(r.wMax.toStringAsFixed(2)),
+      ],
+    ),
   ],
 );
 
@@ -852,40 +867,40 @@ ElementSchedule mergeIdentical(List<ElementSchedule> group) {
 
 /// His allowance, as a row of its own.
 ///
-/// The percentages are his sheet's, on the Tables sheet: C81 = 8 for steel and
-/// C82 = 3 for concrete. They are not applied to any element row - a factor
-/// folded into a cut length is invisible, and a reader cannot tell whether a
-/// bar is long or the number is inflated. The row states the allowance and what
-/// it would be, and the elements stay as they are.
+/// The waste allowance is an input of the app's, not a cell: the app reads no
+/// workbook, so 8% on steel and 3% on concrete are practice stated as practice,
+/// never a code value and never a cell reference. They are not applied to any
+/// element row - a factor folded into a cut length is invisible, and a reader
+/// cannot tell whether a bar is long or the number is inflated. The row states
+/// the allowance and what it would be, and the elements stay as they are.
 ElementSchedule wasteAllowanceSchedule(double steelKg) => ElementSchedule(
   code: 'WASTE',
   kind: 'Waste allowance',
-  basis: tr('the allowance in his sheet, as a row of its own'),
+  basis: tr('the waste allowance, as a row of its own'),
   rows: [
     BarScheduleRow.uncounted(
       mark: 'WASTE-S',
       role: 'steel',
       cannotCount: trf(
-        'his allowance on steel, {0}% of the steel in these rows: {1} kg. The percentage is cell '
-        'Tables!C81, and it is not folded into any element row above',
-        [
-          sym('8'),
-          sym((steelKg * 0.08).toStringAsFixed(1)),
-        ],
+        'the steel waste allowance, {0}% of the steel in these rows: {1} kg. The percentage is '
+        'the app\'s own input - practice, not a code value - and it is not folded into any '
+        'element row above',
+        [sym('8'), sym((steelKg * 0.08).toStringAsFixed(1))],
       ),
     ),
     BarScheduleRow.uncounted(
       mark: 'WASTE-C',
       role: 'concrete',
       cannotCount: trf(
-        'his allowance on concrete, {0}%, is cell Tables!C82. No row in this set carries a '
-        'concrete volume, so there is nothing here for the percentage to act on',
+        'the concrete waste allowance, {0}%, is the app\'s own input - practice, not a code '
+        'value. No row in this set carries a concrete volume, so there is nothing here for the '
+        'percentage to act on',
         [sym('3')],
       ),
     ),
   ],
   notes: const [
-    'The percentages are his, from the Tables sheet, and they are shown rather than applied: '
+    'The percentages are practice, stated as practice, and they are shown rather than applied: '
         'no cut length above is inflated by them.',
   ],
 );
@@ -1197,19 +1212,19 @@ ElementSchedule notDesignedElementSchedule(
   required String note,
   GapKind gap = GapKind.notBuiltYet,
 }) => ElementSchedule(
-      code: code,
-      kind: kind,
+  code: code,
+  kind: kind,
+  gap: gap,
+  basis: tr('per element'),
+  rows: [
+    BarScheduleRow.uncounted(
+      mark: '$code-1',
+      role: 'all bars',
       gap: gap,
-      basis: tr('per element'),
-      rows: [
-        BarScheduleRow.uncounted(
-          mark: '$code-1',
-          role: 'all bars',
-          gap: gap,
-          cannotCount: note,
-        ),
-      ],
-    );
+      cannotCount: note,
+    ),
+  ],
+);
 
 /// The stair the app holds, designed and detailed, ready for the schedule.
 ///
@@ -1288,11 +1303,7 @@ ElementSchedule stairScheduleForBuilding({
       ],
     );
   }
-  final d = StairDetailer.detail(
-    spaceInput: space,
-    base: base,
-    space: solved,
-  );
+  final d = StairDetailer.detail(spaceInput: space, base: base, space: solved);
   return stairElementSchedule(d, space: space, base: base);
 }
 
@@ -1387,7 +1398,8 @@ ElementSchedule stairElementSchedule(
       ),
       for (final c in failing)
         trf('REVIEW: {0} - {1}', [sym(c.name), sym(c.detail)]),
-      for (final n in d.notes) trf("the stair engine's own note: {0}", [sym(n)]),
+      for (final n in d.notes)
+        trf("the stair engine's own note: {0}", [sym(n)]),
     ],
   );
 }
