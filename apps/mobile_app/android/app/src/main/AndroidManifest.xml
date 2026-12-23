@@ -1,4 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The only thing that uses the network: the launch check that asks which
+         release is the newest. It is allowed to fail - no signal, a timeout or
+         an error all leave the app opening as it always did - but without this
+         permission the check could never succeed on a phone. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="ASTRUCT"
         android:name="${applicationName}"

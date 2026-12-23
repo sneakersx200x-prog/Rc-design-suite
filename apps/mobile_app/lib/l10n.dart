@@ -817,6 +817,14 @@ const Map<String, String> _ar = {
   // About
   'RC Design Suite · ECP 203 / 2025':
       'RC Design Suite · الكود المصري 203 / 2025',
+  // The update gate. It is the one screen the app puts in front of everything
+  // else, so it says which build is on the phone and which one it wants.
+  'Update required': 'تحديث مطلوب',
+  'A newer release is published.': 'نزل إصدار أحدث من التطبيق.',
+  'Installed': 'المثبَّت عندك',
+  'Newest release': 'أحدث إصدار',
+  'DOWNLOAD UPDATE': 'تحميل التحديث',
+  'The link, if the browser did not open:': 'الرابط، إذا لم يفتح المتصفح:',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
