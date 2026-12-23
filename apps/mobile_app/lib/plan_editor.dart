@@ -269,6 +269,12 @@ class PlanEditorPainter extends CustomPainter {
     final paper = Paint()..color = panel;
     canvas.drawRect(Offset.zero & size, paper);
 
+    // The gutter the axis numbers are written in. Without it the numbers sit on
+    // the edge of the canvas and the left column is cut in half, and an axis
+    // that is cut in half is an axis a man reads wrong.
+    const gutter = 30.0;
+    const footer = 16.0;
+
     // The grid: a hairline every half metre and a full line every metre, with
     // the metre numbered along the bottom. The numbers are what make the grid a
     // scale and not a texture.
@@ -281,12 +287,21 @@ class PlanEditorPainter extends CustomPainter {
 
     final origin = toScreen(Offset.zero, size);
     final step = snapM < 0.5 ? 0.5 : snapM;
+    // How often a number is written: every metre only when a metre is wide
+    // enough to hold one, and every two or five when it is not.
+    final every = pixelsPerMetre >= 44
+        ? 1
+        : pixelsPerMetre >= 22
+        ? 2
+        : 5;
     // The ground the canvas is showing, in metres, so the grid follows the pan
     // and covers what is behind the origin as well as what is in front of it.
     final leftM = -origin.dx / pixelsPerMetre;
     final rightM = (size.width - origin.dx) / pixelsPerMetre;
-    final bottomM = -origin.dy / pixelsPerMetre;
-    final topM = (size.height - origin.dy) / pixelsPerMetre;
+    // The plan's y runs up the page and the canvas's runs down it, so the
+    // ground on show runs from the bottom of the canvas up to its top.
+    final topM = origin.dy / pixelsPerMetre;
+    final bottomM = (origin.dy - size.height) / pixelsPerMetre;
     for (var m = (leftM / step).floor() * step; m <= rightM; m += step) {
       final x = origin.dx + m * pixelsPerMetre;
       final onMetre = (m - m.roundToDouble()).abs() < 1e-9;
@@ -295,14 +310,6 @@ class PlanEditorPainter extends CustomPainter {
         Offset(x, size.height),
         onMetre ? metre : fine,
       );
-      if (onMetre && m != 0) {
-        _label(
-          canvas,
-          '${m.toStringAsFixed(0)} m',
-          Offset(x + 2, size.height - 12),
-          soft,
-        );
-      }
     }
     for (var m = (bottomM / step).floor() * step; m <= topM; m += step) {
       final y = origin.dy - m * pixelsPerMetre;
@@ -312,9 +319,35 @@ class PlanEditorPainter extends CustomPainter {
         Offset(size.width, y),
         onMetre ? metre : fine,
       );
-      if (onMetre && m != 0) {
-        _label(canvas, '${m.toStringAsFixed(0)}', Offset(2, y - 12), soft);
-      }
+    }
+
+    // The gutter, drawn over the grid: the numbers sit on paper, not on the
+    // lines they are measuring against.
+    final strip = Paint()..color = panel;
+    canvas.drawRect(Rect.fromLTWH(0, 0, gutter, size.height), strip);
+    canvas.drawRect(
+      Rect.fromLTWH(0, size.height - footer, size.width, footer),
+      strip,
+    );
+    for (var m = (leftM / step).floor() * step; m <= rightM; m += step) {
+      final onMetre = (m - m.roundToDouble()).abs() < 1e-9;
+      if (!onMetre || m == 0 || m % every != 0) continue;
+      _label(
+        canvas,
+        '${m.toStringAsFixed(0)} m',
+        Offset(origin.dx + m * pixelsPerMetre + 2, size.height - footer + 3),
+        soft,
+      );
+    }
+    for (var m = (bottomM / step).floor() * step; m <= topM; m += step) {
+      final onMetre = (m - m.roundToDouble()).abs() < 1e-9;
+      if (!onMetre || m == 0 || m % every != 0) continue;
+      _label(
+        canvas,
+        '${m.toStringAsFixed(0)}',
+        Offset(6, origin.dy - m * pixelsPerMetre - 6),
+        soft,
+      );
     }
 
     // The drawn lines, in the ink of the page, with their lengths on them.
@@ -333,7 +366,12 @@ class PlanEditorPainter extends CustomPainter {
       canvas.drawCircle(b, 2.4, Paint()..color = ink);
       _label(
         canvas,
-        '${l.lengthM.toStringAsFixed(2)} m',
+        _lengthText(
+          l.lengthM,
+          l.dxM,
+          l.dyM,
+          straight: l.isHorizontal || l.isVertical,
+        ),
         Offset((a.dx + b.dx) / 2 + 4, (a.dy + b.dy) / 2 - 14),
         ink,
       );
@@ -357,13 +395,25 @@ class PlanEditorPainter extends CustomPainter {
       final dx = t.dx - f.dx, dy = t.dy - f.dy;
       _label(
         canvas,
-        '${live.toStringAsFixed(2)} m  '
-        '(${dx.abs().toStringAsFixed(2)} × ${dy.abs().toStringAsFixed(2)})',
+        _lengthText(live, dx, dy, straight: dx.abs() < 1e-9 || dy.abs() < 1e-9),
         Offset(math.min(a.dx, b.dx) + 6, math.min(a.dy, b.dy) - 18),
         ink,
       );
     }
   }
+
+  /// The length, and the spans it is made of only when it is a diagonal: a
+  /// straight line has one number, and two brackets around it on a line that
+  /// runs along the grid are noise a man has to read past.
+  static String _lengthText(
+    double lengthM,
+    double dxM,
+    double dyM, {
+    required bool straight,
+  }) => straight
+      ? '${lengthM.toStringAsFixed(2)} m'
+      : '${lengthM.toStringAsFixed(2)} m '
+            '(${dxM.abs().toStringAsFixed(2)} × ${dyM.abs().toStringAsFixed(2)})';
 
   void _label(Canvas canvas, String text, Offset at, Color color) {
     final tp = TextPainter(
