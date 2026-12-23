@@ -692,3 +692,128 @@ TransverseRib? transverseRibFor({
     caveat: ribs.caveat,
   );
 }
+
+/// One ribbed panel, designed or refused, in one object.
+class RibbedPanelDesign {
+  const RibbedPanelDesign({
+    required this.dimensions,
+    required this.limitFailures,
+    required this.branch,
+    required this.moments,
+    required this.rib,
+    required this.topping,
+    required this.transverse,
+    required this.oneWay,
+  });
+
+  final RibbedDimensions dimensions;
+
+  /// The dimensional limits this panel does not meet. Empty means it meets all
+  /// of them; the panel is still designed, because a limit is a code question
+  /// the engineer answers, not a crash.
+  final List<RibLimitFailure> limitFailures;
+
+  /// The two-way branch, when the panel is two-way. Null for a one-way panel.
+  final RibbedTwoWayBranch? branch;
+  final RibbedTwoWayMoments? moments;
+  final RibSteel? rib;
+  final ToppingSteel? topping;
+  final TransverseRib? transverse;
+
+  /// True when the panel runs in one direction only.
+  final bool oneWay;
+
+  /// True when nothing could be designed: a value the panel needs is missing,
+  /// or the code prints no α/β for its case.
+  bool get refused => rib == null || topping == null;
+
+  /// Why it is refused, in words for the screen. Empty when it is not.
+  String get refusalReason {
+    if (rib != null && topping != null) return '';
+    if (branch != null && !branch!.hasTable) return branch!.refusal ?? '';
+    return 'The panel has no design: a dimension or a material it needs is '
+        'missing or not positive.';
+  }
+}
+
+/// The whole ribbed panel: the limits, the branch, the moments, the rib, the
+/// topping and the transverse ribs.
+///
+/// [oneWay] takes the panel down one direction: the moment is the short span's
+/// alone and no α/β is read, which is what a panel whose long side is twice the
+/// short side or more is.
+RibbedPanelDesign ribbedPanelDesign({
+  required RibbedDimensions dimensions,
+  required double shortSpanM,
+  required double longSpanM,
+  required double wuKnm2,
+  required double liveLoadKnm2,
+  required bool flangeComplete,
+  required double toppingMm,
+  required double coverMm,
+  required double barMm,
+  required double fcu,
+  required double fy,
+  required bool oneWay,
+}) {
+  final branch = oneWay
+      ? null
+      : ribbedTwoWayBranch(
+          liveLoadKnm2: liveLoadKnm2,
+          flangeComplete: flangeComplete,
+        );
+  final moments = oneWay
+      ? null
+      : ribbedTwoWayMoments(
+          shortSpanM: shortSpanM,
+          longSpanM: longSpanM,
+          wuKnm2: wuKnm2,
+          liveLoadKnm2: liveLoadKnm2,
+          flangeComplete: flangeComplete,
+          momentCase: SlabMomentCase.simplySupported,
+        );
+  // One-way: the rib carries the short span's moment on its own.
+  final momentPerM = oneWay
+      ? wuKnm2 * shortSpanM * shortSpanM / 8
+      : (moments?.mShortKNmPerM.abs() ?? 0);
+  final rib = oneWay || moments != null
+      ? ribSteelFor(
+          momentKNmPerM: momentPerM,
+          ribSpacingM: dimensions.ribSpacingMm / 1000,
+          ribWidthMm: dimensions.ribWidthMm,
+          depthMm: dimensions.depthMm,
+          coverMm: coverMm,
+          barMm: barMm,
+          fcu: fcu,
+          fy: fy,
+        )
+      : null;
+  final topping = toppingSteelFor(
+    clearBetweenRibsM: dimensions.ribSpacingMm / 1000,
+    toppingMm: toppingMm,
+    coverMm: coverMm,
+    barMm: barMm,
+    wuKnm2: wuKnm2,
+    fcu: fcu,
+    fy: fy,
+    momentCase: SlabMomentCase.simplySupported,
+  );
+  return RibbedPanelDesign(
+    dimensions: dimensions,
+    limitFailures: dimensions.failures(),
+    branch: branch,
+    moments: moments,
+    rib: rib,
+    topping: topping,
+    transverse: rib == null
+        ? null
+        : transverseRibFor(
+            mainRib: rib,
+            mainRibWidthMm: dimensions.ribWidthMm,
+            mainRibDepthMm: dimensions.depthMm,
+            liveLoadKnm2: liveLoadKnm2,
+            spanM: longSpanM,
+          ),
+    oneWay: oneWay,
+  );
+}

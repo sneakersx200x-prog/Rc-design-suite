@@ -384,8 +384,77 @@ void _transverseRib() {
   });
 }
 
+void _panel() {
+  RibbedPanelDesign panel({
+    bool oneWay = false,
+    bool flangeComplete = true,
+    double live = 3,
+  }) => ribbedPanelDesign(
+    dimensions: _dims(e: 500, b: 120, ts: 70, t: 300),
+    shortSpanM: 5,
+    longSpanM: 7,
+    wuKnm2: 12,
+    liveLoadKnm2: live,
+    flangeComplete: flangeComplete,
+    toppingMm: 70,
+    coverMm: 25,
+    barMm: 12,
+    fcu: 30,
+    fy: 400,
+    oneWay: oneWay,
+  );
+
+  group('the whole panel in one object', () {
+    test('a two-way panel is designed, with its branch and its moments', () {
+      final d = panel();
+      expect(d.refused, isFalse);
+      expect(d.oneWay, isFalse);
+      expect(d.branch!.table, RibbedTwoWayTable.completeFlange);
+      expect(d.moments!.basis, 'Table 6-2-a, p.6-9');
+      expect(d.rib!.asRequiredMm2, greaterThan(0));
+      expect(d.topping!.distributionMeshMm2PerM, closeTo(84.82, 0.01));
+      expect(d.transverse!.bottomSteelMm2, d.rib!.asRequiredMm2);
+    });
+
+    test('a one-way panel reads no alpha and beta at all', () {
+      final d = panel(oneWay: true);
+      expect(d.oneWay, isTrue);
+      expect(d.branch, isNull);
+      expect(d.moments, isNull);
+      expect(d.refused, isFalse);
+      expect(d.rib!.momentPerRibKNm, closeTo(12 * 25 / 8 * 0.5, 1e-9));
+    });
+
+    test('a case with no printed table is refused, with its reason', () {
+      final d = panel(flangeComplete: true, live: 6);
+      expect(d.refused, isTrue);
+      expect(d.refusalReason, contains('table (6-3)'));
+    });
+
+    test('a dimension outside the limits is reported, and still designed', () {
+      final d = ribbedPanelDesign(
+        dimensions: _dims(e: 800, b: 120, ts: 70, t: 300),
+        shortSpanM: 5,
+        longSpanM: 7,
+        wuKnm2: 12,
+        liveLoadKnm2: 3,
+        flangeComplete: true,
+        toppingMm: 70,
+        coverMm: 25,
+        barMm: 12,
+        fcu: 30,
+        fy: 400,
+        oneWay: false,
+      );
+      expect(d.limitFailures, isNotEmpty);
+      expect(d.refused, isFalse);
+    });
+  });
+}
+
 void main() {
   _momentsAndRibs();
+  _panel();
   _transverseRib();
   _topping();
   _momentCases();
