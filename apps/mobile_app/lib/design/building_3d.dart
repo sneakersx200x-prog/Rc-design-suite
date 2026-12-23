@@ -241,6 +241,7 @@ List<B3Box> buildBuildingBoxes(
   double? cutZ,
   bool hideTopSlab = false,
   double yaw = 0,
+  bool cutWalls = false,
 }) {
   final plan = BuildingPlan(model);
   final out = <B3Box>[];
@@ -343,6 +344,25 @@ List<B3Box> buildBuildingBoxes(
   // The walls and the footings the project holds, when it holds any. Nothing
   // is invented for a model that has none: no wall appears, no footing appears,
   // and the view says which of the two it is drawing.
+  // The wall the camera meets most squarely, when the view is asked to open
+  // one. It is his wall, opened for the look, not a wall drawn where he drew
+  // none: with the shaft closed the room behind it is a black band, and this
+  // is the same opening the stair's tower needed. One wall at a time, chosen
+  // from the camera, so a man turning the model always looks through one.
+  final camX = math.cos(yaw) + math.sin(yaw);
+  final camY = math.cos(yaw) - math.sin(yaw);
+  String? openWall;
+  if (cutWalls) {
+    var best = -1.0;
+    for (final w in model.walls ?? const <WallNode>[]) {
+      final horizontal = (w.y1 - w.y0).abs() < 1e-9;
+      final facing = horizontal ? camY.abs() : camX.abs();
+      if (facing > best) {
+        best = facing;
+        openWall = w.id;
+      }
+    }
+  }
   for (final w in model.walls ?? const <WallNode>[]) {
     final half = w.thicknessM / 2;
     final horizontal = (w.y1 - w.y0).abs() < 1e-9;
@@ -355,6 +375,7 @@ List<B3Box> buildBuildingBoxes(
         horizontal ? math.max(w.y0, w.y1) + half : math.max(w.y0, w.y1),
         0,
         w.heightM,
+        cutAway: cutWalls && w.id == openWall,
       ),
     );
   }
@@ -1158,6 +1179,7 @@ class Building3D extends StatelessWidget {
     this.cutX,
     this.cutZ,
     this.hideTopSlab = false,
+    this.cutWalls = false,
     this.yaw = 0.0,
     this.pitch = Building3DPainter.defaultPitch,
     this.zoom = 1.0,
@@ -1180,6 +1202,11 @@ class Building3D extends StatelessWidget {
 
   /// The roof taken off, so the floor under it is seen from above.
   final bool hideTopSlab;
+
+  /// One of his walls drawn open, the one the camera meets most squarely, so
+  /// the room behind it is seen instead of a closed box. A look, not geometry:
+  /// the wall stays in the model, the plan draws it, and the section cuts it.
+  final bool cutWalls;
   final double yaw;
 
   /// The camera's height above the horizon, in degrees: see
@@ -1217,6 +1244,7 @@ class Building3D extends StatelessWidget {
                 cutX: cutX,
                 cutZ: cutZ,
                 hideTopSlab: hideTopSlab,
+                cutWalls: cutWalls,
                 yaw: yaw,
               ),
               yaw: yaw,

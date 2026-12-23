@@ -301,6 +301,11 @@ class _BuildingModelViewState extends State<BuildingModelView> {
   /// the height the picture has always been taken from, so a screen that is
   /// never dragged draws exactly what it drew before; the drag moves it from
   /// under the ground to straight down.
+  /// One of his walls drawn open for the look, so the room behind it is seen.
+  /// The option is only offered when the project holds a wall: a model with
+  /// none has nothing to open, and the screen says so by not offering it.
+  bool _cutWalls = true;
+
   double _pitch = Building3DPainter.defaultPitch;
   double? _cutX;
 
@@ -453,6 +458,7 @@ class _BuildingModelViewState extends State<BuildingModelView> {
           cutX: _cutX,
           cutZ: _cutZ,
           hideTopSlab: _hideRoof,
+          cutWalls: _cutWalls,
           yaw: _yaw,
           pitch: _pitch,
           zoom: _zoom,
@@ -677,6 +683,16 @@ class _BuildingModelViewState extends State<BuildingModelView> {
                 _hideRoof,
                 () => setState(() => _hideRoof = !_hideRoof),
               ),
+              // One of his walls drawn open, so the room behind it is seen.
+              // Offered only when he has a wall: a model with none has nothing
+              // to open, and a switch that does nothing is worse than no switch.
+              if (_drawnModel.walls?.isNotEmpty ?? false)
+                _chip(
+                  p,
+                  _cutWalls ? tr('Wall open') : tr('Wall closed'),
+                  _cutWalls,
+                  () => setState(() => _cutWalls = !_cutWalls),
+                ),
             ],
           ),
           Row(
