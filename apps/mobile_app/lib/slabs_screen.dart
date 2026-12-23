@@ -99,10 +99,36 @@ class _SlabPanelListState extends State<SlabPanelList> {
     super.dispose();
   }
 
+  /// The live load this project carries, for the sentences that quote the
+  /// clause's limit against it. It was "2" written into the prose, which was the
+  /// default building's live load and not the project's.
+  double get _live => AppState.instance.loadsInputs.live;
+
+  /// The widest bay on the screen and its long-to-short ratio, read from the
+  /// panels rather than written into the sentence.
+  double _widestLong = 0, _widestShort = 0, _widestRatio = 0;
+  void _measure(List<PanelNode> panels) {
+    var long = 0.0, short = 0.0, ratio = 0.0;
+    for (final p in panels) {
+      final lx = p.x1 - p.x0, ly = p.y1 - p.y0;
+      final l = lx > ly ? lx : ly, s = lx > ly ? ly : lx;
+      if (s <= 0) continue;
+      if (l / s > ratio) {
+        ratio = l / s;
+        long = l;
+        short = s;
+      }
+    }
+    _widestLong = long;
+    _widestShort = short;
+    _widestRatio = ratio;
+  }
+
   @override
   Widget build(BuildContext context) {
     final m = _model;
     final panels = m.panels;
+    _measure(panels);
     final t = parseNumber(_thickness.text) ?? 0;
     if (widget.onStatus != null && panels.isNotEmpty) {
       final word = _panelsWord(panels, t);
@@ -200,22 +226,17 @@ class _SlabPanelListState extends State<SlabPanelList> {
             ),
             child: Text(
               tr(
-                    'Every bay here is {0} by {1} m, so L/S is {2} and all {3} panels are two-way. Each one is designed now: thickness from his own solid-slab expression, moments in both directions, steel in both directions, flexure and shear checked. Two routes are shown because they disagree, and the reason is stated on the panel: the code route of Eq 4-82 and Eq 6-8, and the plate coefficient table the workbook itself designs from, which is Table 6-1 of the 2025 print, clause 6-3-1-2-6, and applies here because the live load is 2 kN/m2 against the 5 kN/m2 limit the clause sets.',
-                  )
-                  .replaceAll(
-                    "{0}",
-                    sym((_shortOf(panels.first)).toStringAsFixed(1)),
-                  )
-                  .replaceAll(
-                    "{1}",
-                    sym(_longOf(panels.first).toStringAsFixed(1)),
-                  )
-                  .replaceAll(
-                    "{2}",
-                    (_longOf(panels.first) / _shortOf(panels.first))
-                        .toStringAsFixed(2),
-                  )
-                  .replaceAll("{3}", sym(panels.length.toString())),
+                'Every bay here is at most {0} by {1} m, so L/S is {2} at the widest and all {3} panels are two-way. Each one is designed now: thickness from his own solid-slab expression, moments in both directions, steel in both directions, flexure and shear checked. Two routes are shown because they disagree, and the reason is stated on the panel: the code route of Eq 4-82 and Eq 6-8, and the plate coefficient table the workbook itself designs from, which is Table 6-1 of the 2025 print, clause 6-3-1-2-6, and applies here because the live load is {4} kN/m2 against the 5 kN/m2 limit the clause sets.',
+              )
+                  // The bay and the ratio are read from the panels on screen,
+                  // not written in: they were 5.0 by 6.0 and 1.20 on every
+                  // project, which was the default building's bay.
+                  .replaceAll("{0}", sym(_widestLong.toStringAsFixed(1)))
+                  .replaceAll("{1}", sym(_widestShort.toStringAsFixed(1)))
+                  .replaceAll("{2}", sym(_widestRatio.toStringAsFixed(2)))
+                  .replaceAll("{3}", sym(panels.length.toString()))
+                  .replaceAll("{4}", sym(_live.toStringAsFixed(2))),
+>>>>>>> 5d46076 (slabs: the sentence reads the bays on screen and the live load the project carries)
               style: TextStyle(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: ['NotoSansArabic'],
@@ -774,7 +795,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
   /// numbers isolated, instead of an English paragraph sitting in an Arabic card.
   String _reviewText(TwoWayDesign d) {
     var out = tr(
-      'CODE-VERIFIED: the plate coefficient table is ECP 203-2025 Table 6-1, clause 6-3-1-2-6, printed page 6-8; the divisors are Eq 6-7a/b/c and the closed forms Eq 6-8. His eleven alpha and beta pairs match the printed table and the divisors match the equations. The clause\'s limit is on the live load, not the factored load: 5 kN/m2 against this model\'s 2, so every panel is inside it. The code equations give {0} and {1} sagging, the table gives {2} and {3}; the design takes the larger of the two in each direction, so the sagging steel is {4} and {5} mm2/m. The hogging steel comes from the table route alone, because the code route gives no support moment of its own.',
+      'CODE-VERIFIED: the plate coefficient table is ECP 203-2025 Table 6-1, clause 6-3-1-2-6, printed page 6-8; the divisors are Eq 6-7a/b/c and the closed forms Eq 6-8. His eleven alpha and beta pairs match the printed table and the divisors match the equations. The clause\'s limit is on the live load, not the factored load: 5 kN/m2 against this model\'s {6}, so every panel is inside it. The code equations give {0} and {1} sagging, the table gives {2} and {3}; the design takes the larger of the two in each direction, so the sagging steel is {4} and {5} mm2/m. The hogging steel comes from the table route alone, because the code route gives no support moment of its own.',
     );
     final values = [
       d.mPosShortCode.toStringAsFixed(2),
@@ -783,6 +804,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
       d.mPosLongTable.toStringAsFixed(2),
       d.asPosShort.toStringAsFixed(0),
       d.asPosLong.toStringAsFixed(0),
+      _live.toStringAsFixed(2),
     ];
     for (var i = 0; i < values.length; i++) {
       out = out.replaceAll('{$i}', sym(values[i]));
