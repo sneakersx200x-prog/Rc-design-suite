@@ -100,6 +100,52 @@ void main() {
     await expectLater(find.byType(LayoutScreen), matchesGoldenFile('goldens/layout_arabic.png'));
   });
 
+  // The empty-model case main asked for: a 12 x 18 m plot, no columns drawn, a
+  // 1% fall, residential loads. Then the same plot with a steeper fall and a
+  // heavier live load, so the two suggestions can be compared.
+  void plot12x18({required double slope, required double live}) {
+    AppState.instance.project = Project(name: 'Empty model', modules: {
+      'layout': {
+        'floors': 5,
+        'thickness': 140.0,
+        'fy': 400.0,
+        'live': live,
+        'slope': slope,
+        'slopeDir': 0.0,
+      },
+      'slab': {'fcu': 30.0},
+      'loads': {'live': live},
+    });
+  }
+
+  testWidgets('12 x 18 m plot, 1% fall, residential: the suggestion', (tester) async {
+    plot12x18(slope: 1.0, live: 2.0);
+    await pump(tester);
+    await tester.enterText(find.byType(TextField).first, '12');
+    await tester.pump();
+    // Width 12, depth 18.
+    await tester.enterText(find.byType(TextField).at(1), '18');
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView).first, const Offset(0, -760));
+    await tester.pumpAndSettle();
+    await expectLater(find.byType(LayoutScreen), matchesGoldenFile('goldens/layout_empty_12x18_slope1.png'));
+    await tester.tap(find.text('COLUMNS'));
+    await tester.pumpAndSettle();
+    await expectLater(find.byType(LayoutScreen), matchesGoldenFile('goldens/layout_empty_12x18_columns.png'));
+  });
+
+  testWidgets('same plot, 3% fall and a 5 kN/m2 live load', (tester) async {
+    plot12x18(slope: 3.0, live: 5.0);
+    await pump(tester);
+    await tester.enterText(find.byType(TextField).first, '12');
+    await tester.pump();
+    await tester.enterText(find.byType(TextField).at(1), '18');
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView).first, const Offset(0, -760));
+    await tester.pumpAndSettle();
+    await expectLater(find.byType(LayoutScreen), matchesGoldenFile('goldens/layout_empty_12x18_slope3_ll5.png'));
+  });
+
   testWidgets('an L-shaped plot', (tester) async {
     await pump(tester);
     await tester.tap(find.text('L shape'));

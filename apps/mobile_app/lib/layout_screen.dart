@@ -408,7 +408,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
                 fontFamilyFallback: const ['NotoSansArabic'],
                 fontSize: 9.5,
                 height: 1.45,
-                color: Sheet.p.mutedDeep),
+                color: context.palette.mutedDeep),
           ),
           const SizedBox(height: 6),
           for (final p in s.combinedFootingPairs)
@@ -471,7 +471,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
                 fontFamilyFallback: const ['NotoSansArabic'],
                 fontSize: 9,
                 height: 1.4,
-                color: Sheet.p.mutedDeep),
+                color: context.palette.mutedDeep),
           ),
         ],
         if (s.warnings.isNotEmpty) ...[
@@ -753,8 +753,21 @@ class _LayoutScreenState extends State<LayoutScreen> {
               fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 11.5,
               fontWeight: FontWeight.w700,
-              color: context.palette.ink,
-            ),
+              color: context.palette.ink),
+        ),
+        const SizedBox(height: 5),
+        Text(
+          trf(
+            'at {0}, {1} m  ·  carries {2} m²  ·  live load {3} kN over {4} floors  ·  base {5} m below the highest '
+            'ground point',
+            [
+              c.at.x.toStringAsFixed(2),
+              c.at.y.toStringAsFixed(2),
+              c.tributaryM2.toStringAsFixed(2),
+              c.liveLoadKN.toStringAsFixed(1),
+              '${s.input.floors}',
+              c.levelOffsetM.abs().toStringAsFixed(2),
+            ],
           ),
           const SizedBox(height: 5),
           Text(
@@ -869,28 +882,15 @@ class _LayoutScreenState extends State<LayoutScreen> {
     return [
       SectionLabel(tr('EVERY COLUMN'), trailing: '${s.columnCount}'),
       const SizedBox(height: 4),
-      Row(
-        children: [
-          SizedBox(width: 34, child: Text(tr('No.'), style: _head())),
-          Expanded(flex: 3, child: Text(tr('kind'), style: _head())),
-          Expanded(
-            flex: 3,
-            child: Text(tr('x, y'), style: _head(), textAlign: TextAlign.right),
-          ),
-          Expanded(
-            flex: 3,
-            child: Text(
-              tr('carries'),
-              style: _head(),
-              textAlign: TextAlign.right,
-            ),
-          ),
-          Expanded(
-            flex: 3,
-            child: Text(tr('live'), style: _head(), textAlign: TextAlign.right),
-          ),
-        ],
-      ),
+      Row(children: [
+        SizedBox(width: 34, child: Text(tr('No.'), style: _head())),
+        Expanded(flex: 3, child: Text(tr('kind'), style: _head())),
+        Expanded(flex: 3, child: Text(tr('x, y'), style: _head(), textAlign: TextAlign.right)),
+        Expanded(flex: 3, child: Text(tr('carries'), style: _head(), textAlign: TextAlign.right)),
+        Expanded(flex: 3, child: Text(tr('live'), style: _head(), textAlign: TextAlign.right)),
+        if (s.levelDropM > 0)
+          Expanded(flex: 3, child: Text(tr('base'), style: _head(), textAlign: TextAlign.right)),
+      ]),
       const SizedBox(height: 4),
       for (final c in s.columns)
         InkWell(
@@ -954,14 +954,13 @@ class _LayoutScreenState extends State<LayoutScreen> {
                 ),
                 Expanded(
                   flex: 3,
-                  child: Text(
-                    '${c.liveLoadKN.toStringAsFixed(0)} kN',
-                    textAlign: TextAlign.right,
-                    style: _value(),
-                  ),
-                ),
-              ],
-            ),
+                  child: Text('${c.liveLoadKN.toStringAsFixed(0)} kN', textAlign: TextAlign.right, style: _value())),
+              if (s.levelDropM > 0)
+                Expanded(
+                    flex: 3,
+                    child: Text('−${c.levelOffsetM.abs().toStringAsFixed(2)}',
+                        textAlign: TextAlign.right, style: _value())),
+            ]),
           ),
         ),
       const SizedBox(height: 12),
