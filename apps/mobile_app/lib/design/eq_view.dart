@@ -87,16 +87,35 @@ class EqView extends StatelessWidget {
   /// ceiling, the residual shear, a minimum. They arrive as one sequence of
   /// sequences, and drawn as one row a reader cannot tell where one ends. Each
   /// sub-sequence is its own row.
-  List<EqNode> _rows(EqNode n) {
+  /// Two splits, in this order: one row per law, then one line per branch inside
+  /// a law. A card that skipped the first split drew three different laws as one
+  /// line.
+  static List<EqNode> rowsOf(EqNode n, {bool breakAtBars = true}) => [
+    for (final row in _rows(n)) ...(breakAtBars ? _barLines(row) : [row]),
+  ];
+
+  static List<EqNode> _rows(EqNode n) {
     if (n is EqSeq && n.items.isNotEmpty && n.items.every((e) => e is EqSeq)) {
       return [...n.items];
     }
     return [n];
   }
 
+  /// The clause and page a row carries, when the guide attached one to the law
+  /// itself. A step with two laws from two pages must not print one citation.
+  static String citeOf(EqNode n) {
+    if (n is! EqCited) return '';
+    final ref = n.ref.trim();
+    final page = n.page.trim();
+    if (ref.isEmpty && page.isEmpty) return '';
+    if (page.isEmpty) return ref;
+    if (ref.isEmpty) return 'p $page';
+    return '$ref \u00B7 p $page';
+  }
+
   /// Splits a sequence at the branch bars. A bar inside a fraction's numerator
   /// is left alone: only the top level is a list of branches.
-  List<EqNode> _barLines(EqNode n) {
+  static List<EqNode> _barLines(EqNode n) {
     if (n is! EqSeq) return [n];
     final lines = <List<EqNode>>[[]];
     void add(EqNode x) => lines.last.add(x);
@@ -153,6 +172,8 @@ class EqView extends StatelessWidget {
             ),
           ),
         ];
+      case EqCited(:final node):
+        return _spans(node, size, style);
       case EqSeq(:final items):
         return [for (final item in items) ..._spans(item, size, style)];
     }
@@ -327,7 +348,8 @@ class EqCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ink = color ?? const Color(0xFF11161C);
-    final citeText = cite ?? _cite();
+    final rows = EqView.rowsOf(eq.node);
+    final outer = cite ?? _cite();
     return Container(
       width: double.infinity,
       padding: padding,
@@ -339,17 +361,36 @@ class EqCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 2),
-              child: EqView(eq.node, size: size, color: ink, breakAtBars: true),
+          for (var i = 0; i < rows.length; i++) ...[
+            if (i > 0) SizedBox(height: size * 0.7),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                child: EqView(rows[i], size: size, color: ink),
+              ),
             ),
-          ),
-          if (citeText.isNotEmpty) ...[
+            // A row that carries its own clause and page prints them under
+            // itself: two laws from two pages never share one citation.
+            if (EqView.citeOf(rows[i]).isNotEmpty) ...[
+              SizedBox(height: size * 0.28),
+              Text(
+                EqView.citeOf(rows[i]),
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: size * 0.72,
+                  height: 1.3,
+                  color: ink.withValues(alpha: 0.62),
+                ),
+              ),
+            ],
+          ],
+          if (outer.isNotEmpty &&
+              !rows.any((r) => EqView.citeOf(r).isNotEmpty)) ...[
             SizedBox(height: size * 0.5),
             Text(
-              citeText,
+              outer,
               style: TextStyle(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: const ['NotoSansArabic'],

@@ -23,6 +23,7 @@ import 'dart:math' as math;
 import 'k_limits.dart';
 
 import 'slab_engine.dart' show flexureAs, kKlimFor;
+import 'slab_thickness_path.dart';
 import 'slab_two_way_tables.dart';
 
 /// Denominators for M+ by end continuity: simply supported, one end, both ends.
@@ -41,6 +42,7 @@ class TwoWayDesign {
     required this.betaP,
     required this.thicknessRequired,
     required this.thickness,
+    required this.thicknessPath,
     required this.ltRatio,
     required this.alpha,
     required this.beta,
@@ -73,6 +75,9 @@ class TwoWayDesign {
   final bool twoWay;
   final double betaP;
   final double thicknessRequired, thickness;
+
+  /// Which code path set the thickness, and why, if it fell back.
+  final SlabThickness thicknessPath;
 
   /// The span/effective-depth ratio the thickness requirement implies, which is
   /// the code's own deflection control for a two-way slab: his sheet carries no
@@ -259,6 +264,9 @@ TwoWayDesign designTwoWaySolid({
   required int shortContinuity,
   required int longContinuity,
   double? thicknessOverrideMm,
+  bool ordinaryUse = true,
+  bool finishesTolerate = true,
+  bool stiffnessChecked = false,
 }) {
   final s = shortSpan, l = longSpan;
   final ratio = l / s;
@@ -268,10 +276,21 @@ TwoWayDesign designTwoWaySolid({
   final fyd = fy / 1.15;
 
   final betaP = 1 - (n * l + o * s) / (2 * (s + l));
-  final thicknessRequired = math.max(
-    100.0,
-    s * 1000 * (0.85 + fy / 1600) / (15 + 25 / ratio + 10 * betaP),
+  // The thickness is a code path with conditions, not one formula applied to
+  // every panel: Eq 4-82 while its conditions stand, the span/depth ratios of
+  // 6-2-1-3-2 when one of them does not, and the row says which happened.
+  final thicknessPath = slabThickness(
+    shortMm: s * 1000,
+    longMm: l * 1000,
+    liveKnm2: wLiveKnm2,
+    fy: fy,
+    betaP: betaP,
+    shortContinuity: n,
+    ordinaryUse: ordinaryUse,
+    finishesTolerate: finishesTolerate,
+    stiffnessChecked: stiffnessChecked,
   );
+  final thicknessRequired = math.max(100.0, thicknessPath.requiredMm);
   final thickness =
       thicknessOverrideMm ??
       math.max(120.0, (thicknessRequired / 10).ceilToDouble() * 10);
@@ -333,6 +352,7 @@ TwoWayDesign designTwoWaySolid({
     betaP: betaP,
     thicknessRequired: thicknessRequired,
     thickness: thickness,
+    thicknessPath: thicknessPath,
     ltRatio: shortSpan * 1000 / thicknessRequired,
     alpha: alpha,
     beta: beta,

@@ -32,6 +32,14 @@ sealed class EqNode {
     if (json is! Map) {
       throw FormatException('equation node is not a map or a list: $json');
     }
+    final node = _bare(json);
+    final ref = json['ref'];
+    final page = json['page'];
+    if (ref == null && page == null) return node;
+    return EqCited(node, ref: '${ref ?? ''}', page: '${page ?? ''}');
+  }
+
+  static EqNode _bare(Map json) {
     final k = json['k'];
     switch (k) {
       case 'text':
@@ -63,6 +71,17 @@ sealed class EqNode {
   /// The same equation on one line, for a log, a test, or a place that has no
   /// room to draw it. Never used where the reader is meant to read the law.
   String get plain;
+}
+
+/// A law with the clause and page it was read from. The guides attach a citation
+/// to each law, and a step that carries two laws from two pages must not print
+/// one citation for both.
+class EqCited extends EqNode {
+  const EqCited(this.node, {this.ref = '', this.page = ''});
+  final EqNode node;
+  final String ref, page;
+  @override
+  String get plain => node.plain;
 }
 
 class EqText extends EqNode {
