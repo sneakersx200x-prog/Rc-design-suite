@@ -73,9 +73,14 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
     // A phone kills a backgrounded app without warning. Everything typed is
     // written before that happens, not four hundred milliseconds later.
     WidgetsBinding.instance.addObserver(this);
-    // Reopen the file from the last run while the splash is on screen, so the
-    // first screen he reaches already has his numbers.
-    WorkbookFiles.restore();
+    // The workbook from the last run is reopened after the first frame, not
+    // before it. Reading and parsing it here held the first frame back: the
+    // splash appeared late and the app read as frozen on the way in. It still
+    // lands before he can reach a screen that asks for numbers, and a screen
+    // that asks early says it is loading rather than showing nothing.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      unawaited(WorkbookFiles.restore());
+    });
     // Ask which release is the newest, beside the splash and not in front of
     // it. The answer only ever adds the update gate: a missing network, a
     // timeout, an HTTP error or a body that is not what was expected all leave

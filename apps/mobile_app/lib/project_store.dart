@@ -41,6 +41,7 @@ const int kEngineVersion = 2;
 class Project {
   Project({
     required this.name,
+    String? id,
     this.engineVersion = kEngineVersion,
     Map<String, Map<String, dynamic>>? modules,
     this.sourceBuild,
@@ -48,8 +49,19 @@ class Project {
     DateTime? created,
     DateTime? modified,
   }) : modules = modules ?? <String, Map<String, dynamic>>{},
+       id = id ?? newProjectId(),
        created = created ?? DateTime.now(),
        modified = modified ?? DateTime.now();
+
+  /// The project's own identity, and the name of its file.
+  ///
+  /// It used to be the name the engineer typed, which made the identity of a
+  /// project a thing he could change: a rename moved the file, a rename that
+  /// failed to remove the old one left two files carrying one project, and a
+  /// delete had to work out which file a project was from the name it happened
+  /// to be showing. The id is made once and never changes; the name is a label
+  /// on it.
+  final String id;
 
   String name;
   final Map<String, Map<String, dynamic>> modules;
@@ -65,9 +77,8 @@ class Project {
   DateTime created;
   DateTime modified;
 
-  /// File stem for this project. Arabic is kept as it is, because the point of
-  /// naming the file after the project is that a person can read it.
-  String get fileName => '${_slug(name)}.json';
+  /// The file this project lives in. It does not move when the name changes.
+  String get fileName => '$id.json';
 
   T? value<T>(String module, String key) {
     final v = modules[module]?[key];
@@ -98,6 +109,7 @@ class Project {
   Map<String, dynamic> toJson() => {
     'schema': kSchemaVersion,
     'engine': engineVersion,
+    'id': id,
     'name': name,
     'created': created.toIso8601String(),
     'modified': modified.toIso8601String(),
@@ -123,6 +135,10 @@ class Project {
     _migrate(modules, schema);
     return Project(
       name: (json['name'] as String?) ?? 'مشروع',
+      // A file written before the id existed has none: one is made for it and
+      // the store writes it under that id the first time it is read, so the
+      // migration happens once and nothing has to be renamed by hand.
+      id: json['id'] as String?,
       // A file written before the tag existed is from the first model, and it
       // says so rather than passing itself off as current.
       engineVersion: (json['engine'] as num?)?.toInt() ?? 1,
@@ -154,17 +170,14 @@ void _migrate(Map<String, Map<String, dynamic>> modules, int schema) {
   model['storeyHeights'] = List<double>.filled(floors < 1 ? 1 : floors, height);
 }
 
-String _slug(String name) {
-  final trimmed = name.trim();
-  if (trimmed.isEmpty) return 'مشروع';
-  // Keep letters and digits in any script, collapse everything else.
-  final kept = trimmed.replaceAll(
-    RegExp(r'[^\p{L}\p{N}]+', unicode: true),
-    '-',
-  );
-  final clean = kept.replaceAll(RegExp(r'^-+|-+$'), '');
-  return clean.isEmpty ? 'مشروع' : clean;
-}
+/// A new project's identity: the clock in microseconds plus a counter, so two
+/// projects made in the same microsecond still differ. It is not a security
+/// token and does not need to be one; it only has to be unique among this
+/// phone's projects and stable for the life of the project.
+int _idCounter = 0;
+String newProjectId() =>
+    '${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}-${(_idCounter++).toRadixString(36)}';
+
 
 /// The folder projects live in now, and the one the first builds used. The
 /// rename is the app's, not the user's: a phone that has run the old build has
@@ -214,6 +227,12 @@ class ProjectStore {
 
   void setActive(Project p) => _active = p;
 
+  /// What the store had to say while reading: a file it could not remove after
+  /// migrating it, or two files that turned out to be one project. A screen
+  /// shows these; the store never hides them and never deletes anything to make
+  /// one go away.
+  final List<String> migrationNotes = <String>[];
+
   /// Where the app keeps its projects, as the platform's own storage.
   ///
   /// Everything goes through here, and here is overridable: a test that needs a
@@ -247,10 +266,30 @@ class ProjectStore {
       final text = await files.read(name);
       if (text == null) return null;
       final json = jsonDecode(text);
-      if (json is Map<String, dynamic>) return Project.fromJson(json);
-      if (json is Map) {
-        return Project.fromJson(json.map((a, b) => MapEntry('$a', b)));
+      final Project? p;
+      if (json is Map<String, dynamic>) {
+        p = Project.fromJson(json);
+      } else if (json is Map) {
+        p = Project.fromJson(json.map((a, b) => MapEntry('$a', b)));
+      } else {
+        p = null;
       }
+      if (p != null && p.fileName != name) {
+        // A file from before the id existed: it is written under its own id and
+        // the old name is removed, once. A file left behind is exactly the
+        // duplicate this migration exists to stop, so a failed removal is
+        // reported rather than swallowed.
+        await _write(p);
+        try {
+          await files.remove(name);
+        } catch (e) {
+          migrationNotes.add(
+            '$name could not be removed after the project was written as '
+            '${p.fileName}: $e',
+          );
+        }
+      }
+      if (p != null) return p;
     } on FormatException {
       return null;
     } on FileSystemException {
@@ -372,35 +411,22 @@ class ProjectStore {
   /// another project's file is refused rather than overwritten: two projects
   /// cannot share one file, and losing one of them to a typo is not a rename.
   Future<Project> rename(Project p, String newName) async {
-    final files = await directory();
-    final oldFile = p.fileName;
+    final name = newName.trim();
+    if (name.isEmpty) {
+      throw StorageFailure('rename', p.fileName, 'the name is empty');
+    }
+    // A rename is a label change, not a move. The file is named after the
+    // project's id, so nothing on disk has to be created or removed: the whole
+    // class of failure where a new file was written and the old one was left
+    // behind - the list then showing the project twice, once under each name -
+    // cannot happen.
     final oldDisplay = p.name;
-    p.name = newName;
-    final newFile = p.fileName;
-    if (newFile == oldFile) {
-      await save(p);
-      return p;
-    }
-    if ((await files.names()).contains(newFile)) {
-      p.name = oldDisplay;
-      throw StorageFailure(
-        'rename',
-        newFile,
-        'another project already uses this name',
-      );
-    }
+    p.name = name;
     try {
       await save(p);
     } catch (_) {
       p.name = oldDisplay;
       rethrow;
-    }
-    // The new file is on disk and flushed; only now does the old one go.
-    try {
-      await files.remove(oldFile);
-    } catch (_) {
-      // A leftover old file is harmless: the list reads both, and the new one
-      // carries this name. Losing the rename would not be.
     }
     return p;
   }

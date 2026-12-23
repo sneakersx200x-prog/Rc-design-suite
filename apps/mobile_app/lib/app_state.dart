@@ -14,6 +14,7 @@ import 'model_walls.dart';
 import 'walls_store.dart';
 import 'cover_inputs.dart';
 import 'stairs_project.dart';
+import 'app_settings.dart';
 import 'project_store.dart';
 
 // ---------------------------------------------------------------------------
@@ -518,8 +519,14 @@ class AppState {
 
   /// Take the stored theme as the session's starting value. Called when a
   /// project is loaded or opened, never from a build.
+  ///
+  /// The app's own settings file is the source: the theme is a setting of the
+  /// app, not a number of his building. A project that still carries one - every
+  /// project written before the setting moved - seeds the session the first
+  /// time, so his choice is not lost by the move.
   void adoptStoredTheme() {
-    final stored = project?.value<String>('app', 'theme');
+    final stored =
+        AppSettings.instance['theme'] ?? project?.value<String>('app', 'theme');
     _themeMode = switch (stored) {
       'light' => 'light',
       'system' => 'system',
@@ -540,7 +547,11 @@ class AppState {
       'system' => 'system',
       _ => 'dark',
     };
-    touch('app', 'theme', _themeMode);
+    // And only the settings file is written. This used to go through touch(),
+    // which wrote the whole project: a theme tap is not an edit to his building,
+    // and writing megabytes of JSON on the frame the palette changes is where
+    // the dark/light switch's delay came from.
+    AppSettings.instance.set('theme', _themeMode);
     _bump();
   }
 }
