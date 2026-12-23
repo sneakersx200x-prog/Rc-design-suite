@@ -422,38 +422,47 @@ ElementSchedule oneWayPanelSchedule(
   final bottom = chooseBar(r.asPos);
   final ldBottom = anchorageLengthMm(barMm: bottom.diameter, fcu: fcu);
   final embed = 0.75 * ldBottom;
-  rows.add(BarScheduleRow(
-    mark: '${prefix}B1',
-    role: 'bottom, the span direction',
-    diameterMm: bottom.diameter,
-    spacingMm: bottom.spacingMm,
-    cutMm: shortMm + 2 * embed,
-    count: (longMm / bottom.spacingMm).floor() + 1,
-    shape: ScheduleShape.hookedBoth,
-    rule: 'the engine\'s sagging steel turned into bars by the app\'s slab chooser; '
-        'span + 2 x 0.75 Ld, hooked (Bars!I46)',
-  ));
+  rows.add(
+    BarScheduleRow(
+      mark: '${prefix}B1',
+      role: 'bottom, the span direction',
+      diameterMm: bottom.diameter,
+      spacingMm: bottom.spacingMm,
+      cutMm: shortMm + 2 * embed,
+      count: (longMm / bottom.spacingMm).floor() + 1,
+      shape: ScheduleShape.hookedBoth,
+      rule:
+          'the engine\'s sagging steel turned into bars by the app\'s slab chooser; '
+          'span + 2 x 0.75 Ld, hooked (Bars!I46)',
+    ),
+  );
 
   if (r.asNeg > 0) {
     final top = chooseBar(r.asNeg);
-    rows.add(BarScheduleRow(
-      mark: '${prefix}T1',
-      role: 'top, over the supports',
-      diameterMm: top.diameter,
-      spacingMm: top.spacingMm,
-      cutMm: shortMm / 4 + 150,
-      count: 2 * ((longMm / top.spacingMm).floor() + 1),
-      shape: ScheduleShape.hookedOne,
-      rule: 'the engine\'s hogging steel; span/4 + 0.15 m past the support axis, two strips '
-          '(Bars!I42)',
-    ));
+    rows.add(
+      BarScheduleRow(
+        mark: '${prefix}T1',
+        role: 'top, over the supports',
+        diameterMm: top.diameter,
+        spacingMm: top.spacingMm,
+        cutMm: shortMm / 4 + 150,
+        count: 2 * ((longMm / top.spacingMm).floor() + 1),
+        shape: ScheduleShape.hookedOne,
+        rule:
+            'the engine\'s hogging steel; span/4 + 0.15 m past the support axis, two strips '
+            '(Bars!I42)',
+      ),
+    );
   } else {
-    rows.add(BarScheduleRow.uncounted(
-      mark: '${prefix}T1',
-      role: 'top, over the supports',
-      cannotCount: 'the one-way engine gives no hogging steel for this panel, so there is no top '
-          'bar call to schedule',
-    ));
+    rows.add(
+      BarScheduleRow.uncounted(
+        mark: '${prefix}T1',
+        role: 'top, over the supports',
+        cannotCount:
+            'the one-way engine gives no hogging steel for this panel, so there is no top '
+            'bar call to schedule',
+      ),
+    );
   }
 
   return ElementSchedule(
@@ -498,13 +507,15 @@ ElementSchedule combinedFootingElementSchedule(CombinedFootingDesign d) {
               cutMm: cut,
               count: d.barsLongitudinal,
               shape: ScheduleShape.straight,
-              rule: 'the engine\'s own bar count and spacing; the length is the footing length '
+              rule:
+                  'the engine\'s own bar count and spacing; the length is the footing length '
                   'less the cover, with no anchorage added',
             )
           : BarScheduleRow.uncounted(
               mark: 'CF1-B',
               role: 'bottom, along the length',
-              cannotCount: 'the engine produced no bottom bar count for this footing, so there is '
+              cannotCount:
+                  'the engine produced no bottom bar count for this footing, so there is '
                   'no layout to schedule',
             ),
       d.barsTop > 0 && d.barSpacingTopMm > 0
@@ -516,19 +527,22 @@ ElementSchedule combinedFootingElementSchedule(CombinedFootingDesign d) {
               cutMm: cut,
               count: d.barsTop,
               shape: ScheduleShape.straight,
-              rule: 'the engine\'s own top bar count and spacing, designed from the top face; the '
+              rule:
+                  'the engine\'s own top bar count and spacing, designed from the top face; the '
                   'length is the footing length less the cover',
             )
           : BarScheduleRow.uncounted(
               mark: 'CF1-T',
               role: 'top, along the length',
-              cannotCount: 'the engine produced no top bar count for this footing, so there is no '
+              cannotCount:
+                  'the engine produced no top bar count for this footing, so there is no '
                   'layout to schedule',
             ),
       BarScheduleRow.uncounted(
         mark: 'CF1-R',
         role: 'transverse',
-        cannotCount: 'the engine sizes the transverse steel by area only, '
+        cannotCount:
+            'the engine sizes the transverse steel by area only, '
             '${d.asTransverseAdoptedPerM.toStringAsFixed(0)} mm²/m, and chooses no bar and no '
             'spacing, so there is no count here',
       ),
@@ -562,8 +576,8 @@ ElementSchedule wallElementSchedule(WallDesign w) {
         cannotCount: perFace == null || perFace <= 0
             ? 'the wall design produced no steel area, so there is nothing to count'
             : 'the wall engine gives the steel each face (${perFace.toStringAsFixed(0)} mm²) and '
-                'chooses no diameter and no spacing, so there is no count; a bar call here would '
-                'be a design decision the engine has not made',
+                  'chooses no diameter and no spacing, so there is no count; a bar call here would '
+                  'be a design decision the engine has not made',
       ),
     ],
   );

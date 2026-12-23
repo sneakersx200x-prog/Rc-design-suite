@@ -19,7 +19,10 @@ void main() {
       'heavy 24': BuildingModel(designLoadKnm2: 24),
       '3 floors': BuildingModel(floors: 3),
       '8 floors': BuildingModel(floors: 8),
-      'narrow bays': BuildingModel(xSpans: const [3, 3, 3], ySpans: const [3, 3]),
+      'narrow bays': BuildingModel(
+        xSpans: const [3, 3, 3],
+        ySpans: const [3, 3],
+      ),
       'wide bays': BuildingModel(xSpans: const [8, 8, 8], ySpans: const [7, 7]),
     };
     var bad = 0;
@@ -34,18 +37,26 @@ void main() {
         final positions = (spanMm / d.stirrupSpacingMm).ceil() + 1;
         final per = (d.stirrupLegs / 2).ceil();
         final links = positions * per;
-        final cut = 2 * ((d.widthMm - 2 * 25) + (d.depthMm - 2 * 25)) + 2 * math.max(10 * d.stirrupBarMm, 75);
+        final cut =
+            2 * ((d.widthMm - 2 * 25) + (d.depthMm - 2 * 25)) +
+            2 * math.max(10 * d.stirrupBarMm, 75);
         final kg = links * cut / 1000 * d.stirrupBarMm * d.stirrupBarMm / 162.2;
-        final row = beamElementSchedules(e.value, line, b)
-            .first
-            .rows
-            .firstWhere((r) => r.mark.endsWith('-S1'));
-        final agree = row.count == links && (row.cutMm - cut).abs() < 1e-6 && (row.weightKg - kg).abs() < 0.05;
+        final row = beamElementSchedules(
+          e.value,
+          line,
+          b,
+        ).first.rows.firstWhere((r) => r.mark.endsWith('-S1'));
+        final agree =
+            row.count == links &&
+            (row.cutMm - cut).abs() < 1e-6 &&
+            (row.weightKg - kg).abs() < 0.05;
         if (!agree) bad++;
         // ignore: avoid_print
-        print('CHECK ${e.key} ${line.name}: hand links=$links steel=${kg.toStringAsFixed(1)} | '
-            'page count=${row.count} cut=${row.cutMm.toStringAsFixed(0)} '
-            'steel=${row.weightKg.toStringAsFixed(1)} | ${agree ? 'AGREE' : 'DISAGREE'}');
+        print(
+          'CHECK ${e.key} ${line.name}: hand links=$links steel=${kg.toStringAsFixed(1)} | '
+          'page count=${row.count} cut=${row.cutMm.toStringAsFixed(0)} '
+          'steel=${row.weightKg.toStringAsFixed(1)} | ${agree ? 'AGREE' : 'DISAGREE'}',
+        );
       }
     }
     expect(bad, 0);

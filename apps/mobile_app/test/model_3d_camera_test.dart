@@ -372,7 +372,6 @@ void main() {
       matchesGoldenFile('goldens/model_3d_ground_off.png'),
     );
 
-
     // A section through the footings with the ground off: this is where a
     // buried footing and its depth actually read, and the section control is
     // the one already on the screen.
