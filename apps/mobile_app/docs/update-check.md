@@ -69,9 +69,16 @@ on a bar that never moves.
    dialog. Failures are classified: no connection, file gone, server, no room.
 2. The bytes are hashed as they arrive (`lib/update/sha256.dart`) and compared
    with the `digest` the release publishes beside the APK. A mismatch deletes
-   the file and reports it: an APK that fails its hash is never offered. A
-   release that publishes no digest leaves the check out and the file is
-   installed on the strength of the download alone.
+   the file and reports it: an APK that fails its hash is never offered.
+
+   **A missing digest is not protection.** When a release publishes no `digest`,
+   there is nothing to compare against, so the app installs the file on the
+   strength of the download alone and the check disappears without saying so.
+   That is deliberate rather than overlooked: refusing to install would turn a
+   release published without a digest into a dead end that looks like a broken
+   updater, and the absence is something the release step can see before anyone
+   is told there is an update. Which makes that step not optional: after
+   publishing, look at the asset and confirm `digest` is there.
 3. `install_apk.dart` hands the path to the Android side, which returns
    `started`, `needsPermission`, `noInstaller` or `failed`.
 4. `MainActivity.installApk` checks `canRequestPackageInstalls()` on Android 8+
