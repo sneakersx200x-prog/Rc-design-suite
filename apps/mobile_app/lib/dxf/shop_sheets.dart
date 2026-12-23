@@ -1423,7 +1423,7 @@ DxfDocument wallsSheet({
     ],
   );
 
-  final area = sheet.drawingArea;
+  final area = sheet.drawingAreaFor(0, noteCount: 5);
   final list = walls.take(6).toList();
   if (list.isEmpty) {
     doc.text(
@@ -1467,8 +1467,10 @@ DxfDocument wallsSheet({
       heightMm: sheet.smallMm,
       layer: DxfLayers.text,
     );
+    // Two short lines, not one long one: the note has to fit inside the wall's
+    // own width, or the dimension's extension lines run through it.
     doc.text(
-      'NO BAR CALL - the engine chooses no diameter or spacing',
+      'NO BAR CALL',
       x: cx,
       y: cy - sheet.smallMm * 1.2,
       heightMm: sheet.smallMm,
@@ -1478,7 +1480,7 @@ DxfDocument wallsSheet({
       a: DxfPoint(cx, cy),
       b: DxfPoint(cx + l * fit, cy),
       axis: DxfDimAxis.x,
-      lineAtMm: cy - sheet.smallMm * 4.0,
+      lineAtMm: cy - sheet.smallMm * 3.6,
       layer: DxfLayers.dims,
     );
   }
