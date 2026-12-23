@@ -122,8 +122,7 @@ void main() {
     final before = FootingsProject().design().results.first.sizeBM;
     final bigger = FootingsProject(
       columns: [
-        FootingsProject.starterColumns().first
-          ..puKN = 3000,
+        FootingsProject.starterColumns().first..puKN = 3000,
         ...FootingsProject.starterColumns().skip(1),
       ],
     ).design().results.first.sizeBM;

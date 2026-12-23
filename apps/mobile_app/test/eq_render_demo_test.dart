@@ -79,17 +79,19 @@ void main() {
     t.view.physicalSize = const Size(360, 780);
     t.view.devicePixelRatio = 1.0;
     addTearDown(t.view.reset);
-    await t.pumpWidget(MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: GuideStepsScreen(
-        title: 'Beam guide',
-        subtitle: 'ECP 203/2025',
-        steps: beamGuideStepData(),
-        gaps: const [],
-        moves: const [],
-        intro: beamGuideIntro,
+    await t.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: GuideStepsScreen(
+          title: 'Beam guide',
+          subtitle: 'ECP 203/2025',
+          steps: beamGuideStepData(),
+          gaps: const [],
+          moves: const [],
+          intro: beamGuideIntro,
+        ),
       ),
-    ));
+    );
     await t.pumpAndSettle();
     await t.scrollUntilVisible(
       find.textContaining('مقاومة الخرسانة للقص'),
@@ -103,15 +105,18 @@ void main() {
     );
   });
 
-  testWidgets('walls guide, the k step: three levels inside a denominator',
-      (t) async {
+  testWidgets('walls guide, the k step: three levels inside a denominator', (
+    t,
+  ) async {
     t.view.physicalSize = const Size(360, 780);
     t.view.devicePixelRatio = 1.0;
     addTearDown(t.view.reset);
-    await t.pumpWidget(MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: WallGuideScreen(input: _wallInput),
-    ));
+    await t.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: WallGuideScreen(input: _wallInput),
+      ),
+    );
     await t.pumpAndSettle();
     await t.scrollUntilVisible(
       find.textContaining('معامل k'),
@@ -148,7 +153,8 @@ void main() {
             ReportRow(label: 'As,min', value: '410', unit: 'mm2'),
             ReportRow(label: 'qcu', value: '0.96', unit: 'N/mm2'),
           ],
-          note: 'The laws these rows come from, drawn with the same renderer as '
+          note:
+              'The laws these rows come from, drawn with the same renderer as '
               'the screens.',
           eqs: [qcuStep.eq!, kStep.eq!],
         ),
@@ -156,10 +162,12 @@ void main() {
       verdictWord: 'OK',
       verdictNote: 'Arithmetic only on this page; no code check behind it.',
     );
-    await t.pumpWidget(MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: Center(child: ReportPage(doc: doc)),
-    ));
+    await t.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: Center(child: ReportPage(doc: doc)),
+      ),
+    );
     await t.pumpAndSettle();
     await expectLater(
       find.byType(ReportPage),

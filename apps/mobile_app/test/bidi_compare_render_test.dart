@@ -23,28 +23,30 @@ void main() {
       height: 1.6,
       color: Color(0xFF11161C),
     );
-    await t.pumpWidget(MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: Scaffold(
-        backgroundColor: Colors.white,
-        body: Directionality(
-          textDirection: TextDirection.rtl,
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('BEFORE', style: TextStyle(fontSize: 10)),
-                Text(_line, style: style),
-                const SizedBox(height: 18),
-                const Text('AFTER', style: TextStyle(fontSize: 10)),
-                Text(isolateRuns(_line), style: style),
-              ],
+    await t.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: Scaffold(
+          backgroundColor: Colors.white,
+          body: Directionality(
+            textDirection: TextDirection.rtl,
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('BEFORE', style: TextStyle(fontSize: 10)),
+                  Text(_line, style: style),
+                  const SizedBox(height: 18),
+                  const Text('AFTER', style: TextStyle(fontSize: 10)),
+                  Text(isolateRuns(_line), style: style),
+                ],
+              ),
             ),
           ),
         ),
       ),
-    ));
+    );
     await t.pumpAndSettle();
     await expectLater(
       find.byType(Scaffold),

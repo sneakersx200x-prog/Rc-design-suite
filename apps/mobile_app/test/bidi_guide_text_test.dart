@@ -39,7 +39,9 @@ void main() {
   test('a run holding a law keeps its own order inside the sentence', () {
     const s = 'الحد 0.4/fy أو 0.15٪';
     final out = isolateRuns(s);
-    final isolated = RegExp('\u202D(.*?)\u202C').allMatches(out).map((m) => m[1]);
+    final isolated = RegExp('\u202D(.*?)\u202C')
+        .allMatches(out)
+        .map((m) => m[1]);
     expect(isolated, contains('0.4/fy'));
   });
 }
