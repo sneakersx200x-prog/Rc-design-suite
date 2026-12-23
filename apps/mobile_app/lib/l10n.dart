@@ -591,6 +591,8 @@ const Map<String, String> _ar = {
   'Panel table': 'جدول البلاطات',
   'Name': 'الاسم',
   'Walls': 'الحوائط',
+  'Design guide: the fifteen wall steps, each with its clause and its page':
+      'دليل التصميم: خطوات الحائط الخمسة عشر، كل خطوة ببندها وصفحتها',
   '{0} WALLS': 'الحوائط {0}',
   '{0} walls': '{0} حائط',
   'no state': 'لا حالة',
