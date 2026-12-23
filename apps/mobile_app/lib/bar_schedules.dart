@@ -28,12 +28,11 @@ import 'wall_engine.dart';
 /// there. Named once so the schedule and the quantity cannot drift.
 const double columnLapMm = 1040;
 
-/// The lap the code gives a column bar in tension: item ج on 4-58 takes 1.5 L_d
-/// when the steel at the section is less than twice what is required, and a
-/// column in a frame carries moment, so the conservative value is taken here.
-/// L_d for the app's φ16 at fcu 30, fy 400, deformed, is 778 mm, so the lap is
-/// 1167 mm against the engine's 1040.
-final double columnCodeLapMm = 1.5 *
+/// The splice the code asks of a column bar in tension: 1.3 L_d, item ج on
+/// printed 4-58, read at 4x on the 2025 copy ("مساوياً ١,٣ طول التماسك"). L_d for
+/// the app's φ16 at fcu 30, fy 400, deformed, is 778 mm, so the splice is
+/// 1011 mm, and the engine's own 1040 mm lap clears it.
+final double columnTensionSpliceMm = 1.3 *
     developmentLengthMm(
       phiMm: hisColumnBarMm,
       fy: 400,
@@ -126,16 +125,20 @@ List<ElementSchedule> beamElementSchedules(
     final code = '${line.name}-${i + 1}';
     final rows = <BarScheduleRow>[];
 
-    // The code's end anchorage, cl. 4-2-5-3 on printed 4-54: a bar extends at
-    // least L_d + 0.30d past the critical section. The support is the column.
-    // Where that does not fit inside the column the bar needs a hook, and the
-    // app has no hook detail read yet, so the row carries the number and says
-    // it needs one rather than printing a bar longer than the column.
+    // The code's end anchorage is Eq [4-69] on printed 4-56, not a length:
+    //   alpha (M_u / Q_u) + l_a >= L_d + 0.3 d
+    // with l_a the continuation past the end support axis or past the point of
+    // zero moment, capped at max(12 phi, d). The bars here stop at the support
+    // axis, so l_a is 0. alpha is 1.3 where the end is simply supported and the
+    // loads put vertical compression on the bottom edge, 1.0 otherwise.
     ({double cut, String note}) anchored(
       double phi,
       double dEff,
-      String steel,
-    ) {
+      double momentKNm,
+      double shearKN,
+      String steel, {
+      required bool simplySupportedEnd,
+    }) {
       final ld = developmentLengthMm(
         phiMm: phi,
         fy: 400,
@@ -143,25 +146,32 @@ List<ElementSchedule> beamElementSchedules(
         surface: BarSurface.deformed,
       );
       final need = ld + 0.3 * dEff;
-      final columnMm = lineDesign.inputs.columnWidthM * 1000;
-      final available = columnMm - coverMm;
-      if (need <= available) {
-        return (
-          cut: spanMm + 2 * need,
-          note:
-              '$steel; the code\'s end anchorage L_d + 0.30d = '
-              '${need.toStringAsFixed(0)} mm each end, inside the '
-              '${columnMm.toStringAsFixed(0)} mm column',
-        );
-      }
+      final alpha = simplySupportedEnd ? 1.3 : 1.0;
+      final mOverQ = shearKN > 0 ? momentKNm / shearKN * 1000 : 0.0;
+      final lhs = alpha * mOverQ;
+      final clear = lhs - need;
+      final basis =
+          'alpha(M_u/Q_u) = ${alpha.toStringAsFixed(1)} x ${mOverQ.toStringAsFixed(0)} = '
+          '${lhs.toStringAsFixed(0)} mm, l_a 0 because the bar stops at the support axis, '
+          'against L_d + 0.3d = ${need.toStringAsFixed(0)} mm (Eq [4-69], printed 4-56)';
+      // Where a bar does stop, 4-2-5-4 item أ on the same page takes the greater
+      // of 0.3d + 10 phi, 0.3d + L/20 and d. The bars here run the full span, so
+      // no cut-off applies to them; the figure is printed so the rule is visible.
+      final cutoff = [
+        0.3 * dEff + 10 * phi,
+        0.3 * dEff + spanMm / 20,
+        dEff,
+      ].reduce((a, b) => a > b ? a : b);
+      final cutoffNote =
+          ' Where a bar stops instead, 4-2-5-4 item أ takes the greater of 0.3d + 10φ, '
+          '0.3d + L/20 and d = ${cutoff.toStringAsFixed(0)} mm.';
       return (
         cut: spanMm,
-        note:
-            '$steel; the span only. The code\'s end anchorage is L_d + 0.30d = '
-            '${need.toStringAsFixed(0)} mm each end (cl. 4-2-5-3, printed 4-54) and a '
-            '${columnMm.toStringAsFixed(0)} mm column gives '
-            '${available.toStringAsFixed(0)} mm, so this bar needs a hook the app has '
-            'not detailed: REVIEW',
+        note: clear >= 0
+            ? '$steel; the span. $basis: clears by ${clear.toStringAsFixed(0)} mm.$cutoffNote'
+            : '$steel; the span. $basis: SHORT by ${(-clear).toStringAsFixed(0)} mm, and the '
+                  'continuation that would close it needs a detail the app has not read: '
+                  'REVIEW.$cutoffNote',
       );
     }
 
@@ -184,7 +194,10 @@ List<ElementSchedule> beamElementSchedules(
               final a = anchored(
                 bottom.diameterMm,
                 d.dBottomMm,
+                d.saggingKNm,
+                d.shearKN,
                 'the design\'s sagging steel, ${d.asPosMm2.toStringAsFixed(0)} mm²',
+                simplySupportedEnd: true,
               );
               return BarScheduleRow(
                 mark: '$code-B1',
@@ -218,10 +231,13 @@ List<ElementSchedule> beamElementSchedules(
               final a = anchored(
                 top.diameterMm,
                 d.dTopMm,
+                d.hoggingKNm,
+                d.shearKN,
                 d.asNegMm2 > d.asMinMm2
                     ? 'the design\'s hogging steel, ${d.asNegMm2.toStringAsFixed(0)} mm²'
                     : 'As,min governs at ${d.asMinMm2.toStringAsFixed(0)} mm², the design\'s '
                           'hogging steel being ${d.asNegMm2.toStringAsFixed(0)} mm²',
+                simplySupportedEnd: false,
               );
               return BarScheduleRow(
                 mark: '$code-T1',
@@ -319,13 +335,14 @@ ElementSchedule columnElementSchedule(ColumnGroupResult g) => ElementSchedule(
       mark: '${g.code}-M',
       role: 'main',
       diameterMm: g.barDiaMm,
-      cutMm: (g.groupHeightM + columnCodeLapMm / 1000) * 1000,
+      cutMm: (g.groupHeightM + columnLapMm / 1000) * 1000,
       count: g.barCount,
       shape: ScheduleShape.straight,
       rule:
-          'the group\'s own bar count and diameter; the height plus the code\'s tension lap, '
-          '1.5 L_d = ${columnCodeLapMm.toStringAsFixed(0)} mm at φ16 (item ج on 4-58), where '
-          'the engine carries ${columnLapMm.toStringAsFixed(0)}',
+          'the group\'s own bar count and diameter; the height plus the engine\'s '
+          '${columnLapMm.toStringAsFixed(0)} mm lap, which clears the code\'s tension splice of '
+          '1.3 L_d = ${columnTensionSpliceMm.toStringAsFixed(0)} mm at φ16 (item ج on printed '
+          '4-58, read at 4x on the 2025 copy)',
     ),
     BarScheduleRow(
       mark: '${g.code}-S',
@@ -357,7 +374,7 @@ ElementSchedule columnElementSchedule(ColumnGroupResult g) => ElementSchedule(
         rule:
             'the engine\'s own crosstie rule: ${crosstiesPerPosition(g)} a position for '
             '${g.barCount} bars, 0.6 of a link\'s length plus a 10 d hook at each end, over '
-            'the same ${g.stirrupCount} positions',
+            'the same ${g.stirrupCount} positions . Provisional against the print: the clause reading behind it is being re-read off the 2025 copy',
       ),
   ],
   notes: [
@@ -458,7 +475,9 @@ ElementSchedule footingElementSchedule(FootingsConfig c, FootingResult f) {
           shape: ScheduleShape.straight,
           rule:
               'the engine\'s own dowel count and length: the thickness less the cover and two '
-              'bar diameters, plus 12 d into the column',
+              'bar diameters, plus the compression development length into the column '
+              '(${dowelEmbedMm.toStringAsFixed(0)} mm at φ${c.columnBarMm.toStringAsFixed(0)}, '
+              'where 12 d gave 192) . Provisional against the print: the clause reading behind it is being re-read off the 2025 copy',
         ),
       ],
       notes: [

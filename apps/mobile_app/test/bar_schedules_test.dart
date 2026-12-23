@@ -106,13 +106,13 @@ void main() {
     final links = s.rows[1];
     expect(main.count, g.barCount);
     expect(main.diameterMm, g.barDiaMm);
-    // The main bar carries the code's tension lap now, 1.5 L_d, not the
-    // engine's own 1040: item ج on 4-58, and a column in a frame carries moment.
+    // The main bar keeps the engine's 1040 mm lap, which clears the code's
+    // tension splice of 1.3 L_d (item ج on printed 4-58) at 1011 mm.
     expect(
       main.cutMm,
-      closeTo((g.groupHeightM + columnCodeLapMm / 1000) * 1000, 1e-9),
+      closeTo((g.groupHeightM + columnLapMm / 1000) * 1000, 1e-9),
     );
-    expect(columnCodeLapMm, greaterThan(columnLapMm));
+    expect(columnTensionSpliceMm, lessThan(columnLapMm));
     expect(links.count, g.stirrupCount);
     expect(links.cutMm, closeTo(g.stirrupLengthM * 1000, 1e-9));
     for (final r in s.rows) {
