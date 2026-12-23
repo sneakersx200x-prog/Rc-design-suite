@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
-import 'design/home_premium.dart';
 import 'reports_screen.dart';
 import 'ownership.dart';
 import 'design/system/tokens.dart';
@@ -109,7 +108,6 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
-          const WorkbookCard(),
           const SizedBox(height: 26),
           GestureDetector(
             onTap: () =>

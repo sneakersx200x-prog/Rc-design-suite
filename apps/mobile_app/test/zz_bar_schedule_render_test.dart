@@ -26,7 +26,6 @@ import 'package:astruct/building_model.dart';
 import 'package:astruct/column_screen.dart';
 import 'package:astruct/combined_footing_screen.dart';
 import 'package:astruct/pile_cap_screen.dart';
-import 'package:astruct/eval/workbook_service.dart';
 import 'package:astruct/project_store.dart';
 
 import 'app_frame.dart';
@@ -99,15 +98,8 @@ void main() {
 
   testWidgets('the footings section of the set page', (t) async {
     _setMode('dark');
-    // The footings are the open workbook's own rows. This render opens his file
-    // when the sandbox has it; when it does not, the section must say so rather
-    // than print a sample set, and that is what the golden then shows.
-    const b498 = '/downloads/b498-153735a0-353aeb56.xlsx';
-    if (File(b498).existsSync()) WorkbookService.filePath = b498;
-    addTearDown(() {
-      WorkbookService.clear();
-      WorkbookService.filePath = null;
-    });
+    // The app holds no workbook: the footings element stands as SAMPLE INPUT,
+    // which is what this golden shows.
     t.view.physicalSize = const Size(1200, 9000);
     t.view.devicePixelRatio = 3.0;
     addTearDown(t.view.reset);

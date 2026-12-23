@@ -13,7 +13,6 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/eval/workbook_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astruct/design/design_system_screen.dart';
 import 'package:astruct/design/splash_screen.dart';
@@ -21,7 +20,6 @@ import 'package:astruct/design/home_premium.dart';
 import 'package:astruct/building_screen.dart';
 import 'package:astruct/design/splash_premium.dart';
 import 'package:astruct/column_screen.dart';
-import 'package:astruct/eval/workbook_source.dart';
 import 'package:astruct/projects_screen.dart';
 import 'package:astruct/project_store.dart';
 import 'package:astruct/slab_screen.dart';
@@ -99,27 +97,6 @@ Future<void> pumpHome(WidgetTester tester) async {
 void main() {
   setUpAll(() async {
     await _loadFonts();
-    // The beam screen computes from the workbook, so the goldens need the
-    // generated graph. It is a build artifact, not a committed file.
-    final graph =
-        Platform.environment['WORKBOOK_GRAPH'] ??
-        '../../tools/graph/build334.graph.tsv.gz';
-    if (File(graph).existsSync()) {
-      WorkbookService.overridePath = graph;
-      // Load it here, outside the widget tests' fake clock, so the screen has
-      // its numbers on the first frame instead of a loading line.
-      await WorkbookService.load();
-    }
-  });
-
-  // Every test starts from the app as it ships: no file open, no cached
-  // workbook. A test that opens his file sets it up itself and the next test
-  // does not inherit it.
-  setUp(() {
-    WorkbookService.clear();
-    WorkbookService.filePath = null;
-    WorkbookFiles.current = null;
-    WorkbookFiles.lastOpenMs = null;
   });
 
   testWidgets('home screen, full page', (tester) async {

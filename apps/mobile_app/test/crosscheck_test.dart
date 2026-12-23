@@ -11,7 +11,7 @@ import 'package:astruct/eval/beam_sheet.dart';
 import 'package:astruct/eval/evaluator.dart';
 import 'package:astruct/eval/graph.dart';
 import 'package:astruct/eval/value.dart';
-import 'package:astruct/eval/xlsx_workbook.dart';
+import 'support/xlsx_workbook.dart';
 
 void main() {
   test('beam row 10: computed against stored', () async {

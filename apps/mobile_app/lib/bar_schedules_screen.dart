@@ -12,7 +12,6 @@ import 'package:material_ui/material_ui.dart';
 import 'bar_schedule.dart';
 import 'app_state.dart';
 import 'bar_schedules.dart';
-import 'combined_footing_cells.dart';
 import 'beam_loads.dart';
 import 'building_model.dart';
 import 'column_convergence.dart';
@@ -96,26 +95,10 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
     });
   }
 
-  /// The set, built after the one read that has to wait: the combined footing's
-  /// own cells, when his file is open. No file open means no read at all and the
-  /// element stays SAMPLE INPUT, so a closed file can never leave an old number
-  /// standing.
-  Future<_ScheduleSet> _build() async {
-    CombinedFootingInput? fromFile;
-    String? fromCells;
-    try {
-      fromFile = await combinedFootingInputFromFile();
-      if (fromFile != null) {
-        fromCells = combinedFootingCells.keys
-            .where((c) => c != 'C32')
-            .join(', ');
-      }
-    } catch (_) {
-      fromFile = null;
-      fromCells = null;
-    }
-    return _buildScheduleSet(fromFile, fromCells);
-  }
+  /// The set. No workbook is read here: the combined footing's element stays
+  /// SAMPLE INPUT, because the app holds no file to take it from.
+  Future<_ScheduleSet> _build() async =>
+      _buildScheduleSet(null, null);
 
   @override
   Widget build(BuildContext context) {

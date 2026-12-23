@@ -8,7 +8,7 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/eval/value.dart';
-import 'package:astruct/eval/xlsx_workbook.dart';
+import 'support/xlsx_workbook.dart';
 import 'package:astruct/loads_engine.dart';
 
 void main() {

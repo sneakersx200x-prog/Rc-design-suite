@@ -4,7 +4,7 @@ library;
 // ignore_for_file: avoid_print
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/eval/value.dart';
-import 'package:astruct/eval/xlsx_workbook.dart';
+import 'support/xlsx_workbook.dart';
 
 void main() {
   test('how long the file takes to read', () async {

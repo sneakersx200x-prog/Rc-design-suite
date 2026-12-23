@@ -12,7 +12,7 @@ import 'package:astruct/eval/evaluator.dart';
 import 'package:astruct/eval/graph.dart';
 import 'package:astruct/eval/parser.dart';
 import 'package:astruct/eval/value.dart';
-import 'package:astruct/eval/xlsx_workbook.dart';
+import 'support/xlsx_workbook.dart';
 
 void main() {
   test('B28, one part at a time', () async {

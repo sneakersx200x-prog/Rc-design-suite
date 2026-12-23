@@ -19,8 +19,8 @@ import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 
-import 'graph.dart';
-import 'value.dart';
+import 'package:astruct/eval/graph.dart';
+import 'package:astruct/eval/value.dart';
 
 class XlsxWorkbook {
   XlsxWorkbook._();
@@ -33,16 +33,59 @@ class XlsxWorkbook {
     return fromBytes(bytes, only: only);
   }
 
+  /// Open a workbook without decoding a single cell: the sheet names and the
+  /// defined names only.
+  ///
+  /// Opening a file is not the same act as reading all of it. His 15 MB file is
+  /// 806,685 cells across 29 sheets, and a launch that decodes every one of
+  /// them to draw a home screen spends a phone's memory on numbers nothing has
+  /// asked for yet. The sheets are then read one at a time, by name, as screens
+  /// ask for them.
+  static Future<Workbook> namesOnly(String path) async {
+    final bytes = await File(path).readAsBytes();
+    return namesFromBytes(bytes);
+  }
+
+  static Workbook namesFromBytes(Uint8List bytes) {
+    final archive = ZipDecoder().decodeBytes(bytes, verify: false);
+    final wbXml = _entry(archive, 'xl/workbook.xml');
+    if (wbXml == null) {
+      throw const FormatException(
+        'this file is not a workbook: xl/workbook.xml is missing',
+      );
+    }
+    final names = _definedNames(utf8.decode(wbXml, allowMalformed: true));
+    return Workbook(<String, Map<String, Cell>>{}, names, storedOnly: true);
+  }
+
+  /// The decompressed bytes of one part, or null when the file has no such
+  /// part. The bytes are handed back as the archive holds them, with no copy:
+  /// his shared-string table is 20 MB and a second copy of it is a second 20 MB
+  /// on a phone.
+  static List<int>? _entry(Archive archive, String name) {
+    for (final f in archive.files) {
+      if (f.name == name && f.isFile) return f.content as List<int>;
+    }
+    return null;
+  }
+
+  static Map<String, String> _definedNames(String wbText) {
+    final names = <String, String>{};
+    for (final m in RegExp(
+      r'<definedName\b[^>]*>([\s\S]*?)</definedName>',
+    ).allMatches(wbText)) {
+      final tag = m.group(0)!;
+      final name = _attr(tag, 'name');
+      if (name == null) continue;
+      names[name] = _unescape(m.group(1)!.trim());
+    }
+    return names;
+  }
+
   static Workbook fromBytes(Uint8List bytes, {Set<String>? only}) {
     final archive = ZipDecoder().decodeBytes(bytes, verify: false);
 
-    Uint8List? part(String name) {
-      for (final f in archive.files) {
-        if (f.name == name && f.isFile)
-          return Uint8List.fromList(f.content as List<int>);
-      }
-      return null;
-    }
+    List<int>? part(String name) => _entry(archive, name);
 
     final wbXml = part('xl/workbook.xml');
     if (wbXml == null) {
@@ -91,12 +134,15 @@ class XlsxWorkbook {
     // time to turn all 36,850 of them into Dart strings for a screen that shows
     // forty cells. The table is indexed once, cheaply, and a string is built
     // only when a cell asks for it.
-    final sstBytes = part('xl/sharedStrings.xml');
-    final sstText = sstBytes == null
-        ? ''
-        : _stripPrefixes(utf8.decode(sstBytes, allowMalformed: true));
+    // Built only when a cell actually asks for a string. A read limited to the
+    // sheet names decodes none of it.
     _SstTable? table;
-    _SstTable sst() => table ??= _SstTable(sstText);
+    _SstTable sst() => table ??= _SstTable(() {
+      final sstBytes = part('xl/sharedStrings.xml');
+      return sstBytes == null
+          ? ''
+          : _stripPrefixes(utf8.decode(sstBytes, allowMalformed: true));
+    });
 
     final sheets = <String, Map<String, Cell>>{};
     for (final entry in sheetPart.entries) {
@@ -199,7 +245,7 @@ class XlsxWorkbook {
 /// records where each entry starts with a plain scan, and turns an entry into a
 /// string only when a cell refers to it, caching what it builds.
 class _SstTable {
-  _SstTable(this.text) {
+  _SstTable(String Function() read) : text = read() {
     var i = text.indexOf('<si>');
     while (i >= 0) {
       _starts.add(i);

@@ -15,13 +15,11 @@ import 'family_verdict.dart';
 import 'bar_schedules.dart';
 import 'design/bar_schedule_table.dart';
 import 'design/sheet_scaffold.dart';
-import 'design/sheet_stored_values.dart';
 import 'dxf/column_dxf.dart';
 import 'dxf/dxf_action.dart';
 import 'dxf/dxf_document.dart';
 import 'design/slab_drawings.dart';
 import 'design/tokens.dart';
-import 'eval/workbook_service.dart';
 import 'l10n.dart';
 import 'guide_steps.dart';
 import 'report/column_pdf.dart';
@@ -708,22 +706,6 @@ class _ColumnScreenState extends State<ColumnScreen> {
       const SizedBox(height: 14),
       _twoMethods(g),
       const SizedBox(height: 24),
-      // Only when his file is open: a heading with nothing under it is worse
-      // than no heading.
-      if (WorkbookService.source != null) ...[
-        SectionLabel(
-          tr('WHAT DROVE IT'),
-          trailing: tr('his row, cell by cell'),
-        ),
-        const SizedBox(height: 8),
-      ],
-      SheetStoredValues(
-        sheet: 'الأعمدة Columns',
-        nameColumn: 'H',
-        name: g.code,
-        refs: const ['H', 'I', 'J', 'K', 'L', 'M', 'N', 'Y', 'DD'],
-        labels: {'H': tr('Group'), 'DD': tr('Status, his own words')},
-      ),
       const SizedBox(height: 24),
       if (_ref != null) ...[
         SectionLabel(

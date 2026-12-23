@@ -8,7 +8,6 @@ import 'design/tokens.dart' as palette;
 import 'design/home_premium.dart';
 import 'design/splash_vector.dart';
 import 'launch_intro.dart';
-import 'eval/workbook_source.dart';
 import 'app_route.dart';
 import 'update/update_gate.dart';
 
@@ -79,7 +78,6 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
     // lands before he can reach a screen that asks for numbers, and a screen
     // that asks early says it is loading rather than showing nothing.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      unawaited(WorkbookFiles.restore());
     });
     // Ask which release is the newest, beside the splash and not in front of
     // it. This is the launch ask; a return from the background asks again. The answer only ever adds the update gate: a missing network, a

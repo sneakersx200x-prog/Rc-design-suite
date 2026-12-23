@@ -4,7 +4,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:astruct/eval/xlsx_workbook.dart';
+import 'support/xlsx_workbook.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

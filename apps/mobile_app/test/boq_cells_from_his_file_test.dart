@@ -32,7 +32,7 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/eval/graph.dart';
-import 'package:astruct/eval/xlsx_workbook.dart';
+import 'support/xlsx_workbook.dart';
 
 /// b499o, by content. The file on this machine was called b498 and held a
 /// different building (D26 = 3018.97, not 4102.31), and the test failed for a
