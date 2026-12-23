@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n.dart';
 import 'dxf_action.dart';
+import '../report/no_project_dialog.dart';
 
 /// The export button for a shop drawing. [build] returns the DXF bytes; the
 /// screen decides which element it is.
@@ -76,20 +77,16 @@ class _ExportDxfButtonState extends State<ExportDxfButton> {
       }
     } catch (e) {
       // The words are the only evidence of why the drawing failed on his phone,
-      // so they stay on screen until he closes them and can be copied.
+      // so they stay on screen until he closes them and can be copied; and when
+      // nothing is open, the dialog offers the way to open something.
       if (mounted) {
-        await showDialog<void>(
-          context: context,
-          builder: (ctx) => AlertDialog(
-            title: Text(tr('The drawing could not be made')),
-            content: SingleChildScrollView(child: SelectableText('$e')),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(ctx).pop(),
-                child: Text(tr('Close')),
-              ),
-            ],
-          ),
+        // The button stops spinning before the dialog opens: a spinner behind a
+        // message reads as work still going on, and the work has stopped.
+        setState(() => _making = false);
+        await showExportFailure(
+          context,
+          e,
+          title: tr('The drawing could not be made'),
         );
       }
     } finally {

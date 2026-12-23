@@ -33,6 +33,7 @@ void main() {
     expect(name, 'Column ${g.code} - Villa Maadi - Block A.pdf');
 
     final saved = await ReportAction.save(
+        // Skips the no-project gate on purpose: this test builds the page itself.
         requireProject: false,
       fileName: name,
       directory: tmp,

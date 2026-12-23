@@ -83,6 +83,7 @@ void main() {
 
     // The same set through the button's own saved.path: file on disk, share skipped.
     final saved = await ReportAction.save(
+        // Skips the no-project gate on purpose: this test builds the page itself.
         requireProject: false,
       fileName: ReportAction.fileName('Design report', 'Villa Maadi / Block A'),
       directory: tmp,
@@ -159,6 +160,7 @@ void main() {
       final a = File('${tmp.path}/set.pdf')
         ..writeAsBytesSync(await _set(model).build());
       final saved = await ReportAction.save(
+        // Skips the no-project gate on purpose: this test builds the page itself.
         requireProject: false,
         fileName: 'export.pdf',
         directory: tmp,
@@ -217,6 +219,7 @@ void _foundationExports() {
   ) async {
     final tmp = Directory.systemTemp.createTempSync('astruct-page');
     final saved = await ReportAction.save(
+        // Skips the no-project gate on purpose: this test builds the page itself.
         requireProject: false,
       fileName: ReportAction.fileName(member, 'Villa Maadi / Block A'),
       directory: tmp,

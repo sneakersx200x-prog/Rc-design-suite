@@ -13,6 +13,7 @@ void main() {
     AppState.instance.project = Project(name: 'مشروع التقرير');
     final tmp = Directory.systemTemp.createTempSync('astruct-save');
     final saved = await ReportAction.save(
+        // Skips the no-project gate on purpose: this test builds the page itself.
         requireProject: false,
       fileName: appSetFileName(),
       build: () => appSet(date: DateTime(2026, 12, 23)).build(),

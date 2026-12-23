@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n.dart';
 import 'report_action.dart';
+import 'no_project_dialog.dart';
 
 /// The export button every screen that has a page of its own carries: one tap
 /// builds the page the man is looking at and hands it to the phone's share
@@ -69,20 +70,16 @@ class _ExportPdfButtonState extends State<ExportPdfButton> {
     } catch (e) {
       // A snackbar fades before he can read it or photograph it, and the words
       // are the only evidence of why the report failed on his phone. This stays
-      // on screen until he closes it, and the text can be selected and copied.
+      // on screen until he closes it, and when the reason is that no project is
+      // open it offers the way to open one.
       if (mounted) {
-        await showDialog<void>(
-          context: context,
-          builder: (ctx) => AlertDialog(
-            title: Text(tr('The report could not be made')),
-            content: SingleChildScrollView(child: SelectableText('$e')),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(ctx).pop(),
-                child: Text(tr('Close')),
-              ),
-            ],
-          ),
+        // The button stops spinning before the dialog opens: a spinner behind a
+        // message reads as work still going on, and the work has stopped.
+        setState(() => _making = false);
+        await showExportFailure(
+          context,
+          e,
+          title: tr('The report could not be made'),
         );
       }
     } finally {

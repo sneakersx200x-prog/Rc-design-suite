@@ -28,6 +28,7 @@ void main() {
 
     final set = appSet(date: DateTime(2026, 12, 22));
     final saved = await ReportAction.save(
+        // Skips the no-project gate on purpose: this test builds the page itself.
         requireProject: false,
       fileName: 'Design report - sample.pdf',
       directory: Directory('/downloads'),
