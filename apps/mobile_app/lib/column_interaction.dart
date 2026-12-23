@@ -473,6 +473,70 @@ List<InteractionOption> optionsToFit({
   return (barsB, barsH);
 }
 
+/// The ceiling on a column's longitudinal steel, and the clause it comes from.
+///
+/// ECP 203, cl. 6-4-7-b, p.6-55: 4% of the concrete section for an interior
+/// column, 5% for an edge column, 6% for a corner one, and never more than 8%
+/// at a lap splice. The limit follows the column's position, so it is read from
+/// the row's own type and never written as one number.
+///
+/// The minimum is not here: the engine already applies it (0.80% of the
+/// required section, and 0.60% of the actual section, `ColumnsConfig.muMin` and
+/// `muActive`). The maximum is what the engine sizes without ever checking - at
+/// 250x500 carrying 3794 kN it produced 48 bars, 7.72% of the section, and
+/// called the row inside.
+class SteelLimit {
+  const SteelLimit({
+    required this.pct,
+    required this.maxPct,
+    required this.type,
+    this.atLap = false,
+  });
+
+  /// The steel provided, per cent of the gross concrete section.
+  final double pct;
+
+  /// The ceiling, per cent of the gross concrete section.
+  final double maxPct;
+
+  /// The column's position, which is what the ceiling depends on.
+  final ColumnType type;
+
+  /// A lap splice region allows up to 8%, and no more.
+  final bool atLap;
+
+  /// ECP 203 cl. 6-4-7-b, p.6-55.
+  static const String clause = '6-4-7-b';
+  static const String page = 'p.6-55';
+
+  /// 4% interior, 5% edge, 6% corner; 8% at a lap splice.
+  static double maxPctFor(ColumnType type) => switch (type) {
+    ColumnType.interior => 4.0,
+    ColumnType.edge => 5.0,
+    ColumnType.corner => 6.0,
+    ColumnType.none => 4.0,
+  };
+
+  static String positionWord(ColumnType type) => switch (type) {
+    ColumnType.interior => 'interior',
+    ColumnType.edge => 'edge',
+    ColumnType.corner => 'corner',
+    ColumnType.none => 'interior',
+  };
+
+  bool get over => pct > maxPct + 1e-9;
+
+  /// Steel over the ceiling, as a multiple of it. Zero when inside.
+  double get ratio => maxPct <= 1e-9 ? (pct > 0 ? 99 : 0) : pct / maxPct;
+
+  /// The whole sentence, so the row's verdict and the screen cannot word it
+  /// two ways.
+  String get sentence =>
+      'steel ${pct.toStringAsFixed(2)}% over the '
+      '${maxPct.toStringAsFixed(0)}% ${positionWord(type)}-column maximum '
+      '(cl. $clause, $page)';
+}
+
 /// The biaxial check at the design axial, in the ratios the screen plots.
 ///
 /// The contour is the engine's own inequality, not a second one: the bending

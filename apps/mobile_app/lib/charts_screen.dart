@@ -37,6 +37,12 @@ class ChartsScreen extends StatefulWidget {
 
 class _ChartsScreenState extends State<ChartsScreen> {
   ColumnConvergence? _convergence;
+
+  /// The what-if ring. Off by default: the room shows his design. On, it draws
+  /// the section with a ring he picks, and every number it prints carries the
+  /// word WHAT-IF so it can never be read as the design's own.
+  bool _whatIf = false;
+  int? _whatIfBars;
   ColumnConvergence get convergence => _convergence ??= _converge();
 
   ColumnsDesign get design => convergence.design;
@@ -114,7 +120,7 @@ class _ChartsScreenState extends State<ChartsScreen> {
     // The ring is the engine's: it sizes the steel from the section and the
     // load, so a bar count typed here would be a second design. Changing the
     // section changes the steel with it, which is what he asked to watch.
-    final total = g.barCount;
+    final total = _whatIf ? (_whatIfBars ?? g.barCount) : g.barCount;
     final ring = ringLayout(total, bMm: b, hMm: h);
     return ColumnSectionInput(
       depthMm: b,
@@ -198,10 +204,19 @@ class _ChartsScreenState extends State<ChartsScreen> {
           text:
               '${tr('the row checks')} ${engineU.toStringAsFixed(3)}'
               ' (${tr('governed by')} ${axialGoverns ? tr('the axial') : tr('the biaxial chord')})'
-              '  ·  ${tr('the curve reads')} ${read.utilisation.toStringAsFixed(3)}'
+              '  ·  ${_whatIf ? 'WHAT-IF ' : ''}${tr('the curve reads')} ${read.utilisation.toStringAsFixed(3)}'
               ' (${read.axialOnly ? tr('the axial alone') : read.axialGoverns ? tr('the axial') : tr('the moment')})'
               '  ·  ${tr('biaxial chord')} ${g.bendingUtil.toStringAsFixed(3)}',
         ),
+        if (_whatIf)
+          _Line(
+            text:
+                'WHAT-IF · ${tr('the curve is drawn for')} '
+                '${g.bMm.round()}×${g.hMm.round()} mm ${_section.barCount}Φ${g.barDiaMm.round()}'
+                '  ·  ${tr('the row is')} ${g.bMm.round()}×${g.hMm.round()} mm '
+                '${g.barLayout} (${engineU.toStringAsFixed(3)})',
+            small: true,
+          ),
         const SizedBox(height: 8),
         _ColumnPicker(
           groups: design.groups,
@@ -216,6 +231,17 @@ class _ChartsScreenState extends State<ChartsScreen> {
             config: design.config,
             section: _section,
             read: read,
+            steel: SteelLimit(
+              pct: _section.steelAreaMm2 / _section.grossAreaMm2 * 100,
+              maxPct: SteelLimit.maxPctFor(g.type),
+              type: g.type,
+            ),
+            whatIf: _whatIf,
+            onWhatIf: (on) => setState(() {
+              _whatIf = on;
+              _whatIfBars ??= g.barCount;
+            }),
+            onWhatIfBars: (n) => setState(() => _whatIfBars = n),
             onB: (v) => _setSection(b: v),
             onH: (v) => _setSection(h: v),
             onReset: _reset,
@@ -296,6 +322,10 @@ class _MnPanel extends StatelessWidget {
     required this.config,
     required this.section,
     required this.read,
+    required this.steel,
+    required this.whatIf,
+    required this.onWhatIf,
+    required this.onWhatIfBars,
     required this.onB,
     required this.onH,
     required this.onReset,
@@ -309,6 +339,13 @@ class _MnPanel extends StatelessWidget {
   /// The demand read against this section's own diagram, computed once in the
   /// screen and used by the badge and the note under it.
   final DemandReadout read;
+
+  /// The steel provided against the ceiling the engine carries in its config.
+  final SteelLimit steel;
+
+  final bool whatIf;
+  final ValueChanged<bool> onWhatIf;
+  final ValueChanged<int> onWhatIfBars;
   final ValueChanged<double> onB;
   final ValueChanged<double> onH;
   final VoidCallback onReset;
@@ -325,8 +362,14 @@ class _MnPanel extends StatelessWidget {
     final rawN = group.puKN;
 
     final capAtN = curve.momentCapacityAt(n);
-    final inside = read.inside;
-    final badge = demandWords(read, utilisation: read.utilisation);
+    // A ring over the code's ceiling is not buildable, so the section is
+    // outside whatever the curve carries. The curve cannot say that: it is
+    // drawn from the steel, and the steel is the problem.
+    final inside = read.inside && !steel.over;
+    final badge = steel.over
+        ? '${whatIf ? 'WHAT-IF · ' : ''}${tr('OUTSIDE')} · ${steel.sentence}'
+        : '${whatIf ? 'WHAT-IF · ' : ''}'
+              '${demandWords(read, utilisation: read.utilisation)}';
     final options = inside
         ? const <InteractionOption>[]
         : optionsToFit(
@@ -442,13 +485,49 @@ class _MnPanel extends StatelessWidget {
                   ),
                 ],
               ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  _Chip(
+                    label: 'WHAT-IF',
+                    on: whatIf,
+                    onTap: () => onWhatIf(!whatIf),
+                  ),
+                  if (whatIf) ...[
+                    const SizedBox(width: 8),
+                    _Step(
+                      onMinus: section.barCount > 4
+                          ? () => onWhatIfBars(section.barCount - 2)
+                          : null,
+                      onPlus: () => onWhatIfBars(section.barCount + 2),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      '${section.barCount}Φ${section.barDiaMm.round()}',
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontSize: 13,
+                        fontWeight: FontWeight.w800,
+                        color: p.ink,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
               const SizedBox(height: 8),
+              _Line(
+                text:
+                    '${tr('the steel ceiling')}: ${SteelLimit.maxPctFor(group.type).toStringAsFixed(0)}% '
+                    '(${SteelLimit.positionWord(group.type)} column)  ·  '
+                    'ECP ${SteelLimit.page}, cl. ${SteelLimit.clause}',
+                small: true,
+              ),
               Row(
                 children: [
                   Expanded(
                     child: _Line(
                       text:
-                          '${tr('ring')}: ${section.barCount}Φ${section.barDiaMm.round()}'
+                          '${whatIf ? 'WHAT-IF ' : ''}${tr('ring')}: ${section.barCount}Φ${section.barDiaMm.round()}'
                           '  ·  ${tr('steel')} ${(section.steelAreaMm2 / section.grossAreaMm2 * 100).toStringAsFixed(2)}%'
                           '  ·  ${tr('the ring is the engine\'s, from this section and this load')}',
                     ),
@@ -982,6 +1061,84 @@ class _Line extends StatelessWidget {
           color: context.palette.inkSoft,
         ),
       ),
+    );
+  }
+}
+
+/// A switch that says what it is in the word he will read on the verdict.
+class _Chip extends StatelessWidget {
+  const _Chip({required this.label, required this.on, required this.onTap});
+
+  final String label;
+  final bool on;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        decoration: BoxDecoration(
+          color: on ? p.review.withValues(alpha: 0.16) : p.card,
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(color: on ? p.review : p.hairline),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontSize: 10,
+            letterSpacing: 1.1,
+            fontWeight: FontWeight.w800,
+            color: on ? p.review : p.muted,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Two bars at a time: a ring is a ring, and an odd bar on a four-face layout
+/// is not one.
+class _Step extends StatelessWidget {
+  const _Step({required this.onMinus, required this.onPlus});
+
+  final VoidCallback? onMinus;
+  final VoidCallback onPlus;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    Widget button(String t, VoidCallback? on) => GestureDetector(
+      onTap: on,
+      child: Container(
+        width: 30,
+        height: 30,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: p.card,
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(color: p.hairline),
+        ),
+        child: Text(
+          t,
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontSize: 15,
+            fontWeight: FontWeight.w800,
+            color: on == null ? p.muted : p.ink,
+          ),
+        ),
+      ),
+    );
+    return Row(
+      children: [
+        button('−', onMinus),
+        const SizedBox(width: 6),
+        button('+', onPlus),
+      ],
     );
   }
 }

@@ -26,6 +26,7 @@ class BeamFlexureCurve {
     required this.fcu,
     required this.fy,
     required this.asMinMm2,
+    required this.flangeWidthMm,
   });
 
   /// From a designed beam, so the curve is the section the design used.
@@ -36,6 +37,12 @@ class BeamFlexureCurve {
         fcu: inputs.fcu,
         fy: inputs.fy,
         asMinMm2: design.asMinMm2,
+        // The engine designs the section on the effective flange width when
+        // there is one, so the curve has to as well or the two would be
+        // different sections with the same name.
+        flangeWidthMm: inputs.flangeWidthMm > design.widthMm
+            ? inputs.flangeWidthMm
+            : design.widthMm,
       );
 
   final double widthMm;
@@ -46,12 +53,16 @@ class BeamFlexureCurve {
   final double fy;
   final double asMinMm2;
 
+  /// The width the compression block acts on: the effective flange width when
+  /// the section has a flange, the web width otherwise. The engine's `bf`.
+  final double flangeWidthMm;
+
   double get fcd => 0.67 * fcu / 1.5;
   double get fyd => fy / 1.15;
 
   /// The neutral axis at a steel area, from As fyd = fcd b x.
   double neutralAxisMm(double asMm2) =>
-      math.min(depthMm, asMm2 * fyd / (fcd * widthMm));
+      math.min(depthMm, asMm2 * fyd / (fcd * flangeWidthMm));
 
   /// The moment that steel carries: Mu = fcd b x (d - x/2), kN·m.
   ///
@@ -59,21 +70,21 @@ class BeamFlexureCurve {
   /// and the extra bars add nothing to the moment. The turnover is returned as
   /// it is rather than hidden, because it is the real ceiling on this section.
   double momentKNm(double asMm2) {
-    final x = math.min(depthMm, asMm2 * fyd / (fcd * widthMm));
-    return fcd * widthMm * x * (depthMm - x / 2) / 1e6;
+    final x = math.min(depthMm, asMm2 * fyd / (fcd * flangeWidthMm));
+    return fcd * flangeWidthMm * x * (depthMm - x / 2) / 1e6;
   }
 
   /// The steel a moment needs: the engine's own relation, solved the other way.
   double steelMm2(double muKNm) {
     final m = math.max(0.0, muKNm) * 1e6;
-    final disc = depthMm * depthMm - 2 * m / (fcd * widthMm);
+    final disc = depthMm * depthMm - 2 * m / (fcd * flangeWidthMm);
     if (disc <= 0) return double.nan;
     final x = depthMm - math.sqrt(disc);
-    return fcd * widthMm * x / fyd;
+    return fcd * flangeWidthMm * x / fyd;
   }
 
   /// The steel at which the section is full: x = d.
-  double get fullSteelMm2 => fcd * widthMm * depthMm / fyd;
+  double get fullSteelMm2 => fcd * flangeWidthMm * depthMm / fyd;
 
   /// The most moment this section can take at all.
   double get maxMomentKNm => momentKNm(fullSteelMm2);
@@ -91,10 +102,16 @@ class BeamFlexureCurve {
       asMm2 >= asMinMm2 - 1e-6 && asMm2 <= fullSteelMm2 + 1e-6;
 
   /// A point on the curve, for a beam the project already designed.
+  ///
+  /// The positive steel is sized for the sagging moment, not for the governing
+  /// one: the engine hands `designBeam` the sagging moment for the bottom bars
+  /// and the hogging for the top, and `design.muKNm` is whichever governs. A
+  /// point drawn against the governing moment would be a point for a bar that
+  /// was never sized for it.
   BeamPoint pointFor(BeamDesign design) => BeamPoint(
     asMm2: design.asPosMm2,
     momentKNm: momentKNm(design.asPosMm2),
-    demandKNm: design.muKNm,
+    demandKNm: design.saggingKNm,
     inRange: steelInRange(design.asPosMm2),
   );
 }

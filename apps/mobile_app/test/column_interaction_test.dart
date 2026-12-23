@@ -258,6 +258,45 @@ void main() {
     }
   });
 
+  test('the steel ceiling follows the column position, and it is the clause\'s', () {
+    // ECP 203 cl. 6-4-7-b, p.6-55.
+    expect(SteelLimit.maxPctFor(ColumnType.interior), 4.0);
+    expect(SteelLimit.maxPctFor(ColumnType.edge), 5.0);
+    expect(SteelLimit.maxPctFor(ColumnType.corner), 6.0);
+
+    // The case that found the gap: 48 bars of 16 in 250 x 500.
+    const s = ColumnSectionInput(
+      depthMm: 250,
+      widthMm: 500,
+      dPrimeMm: 41,
+      faceBars: 13,
+      sideBars: 13,
+      barDiaMm: 16,
+      fcu: 30,
+      fy: 400,
+    );
+    final pct = s.steelAreaMm2 / s.grossAreaMm2 * 100;
+    final limit = SteelLimit(
+      pct: pct,
+      maxPct: SteelLimit.maxPctFor(ColumnType.interior),
+      type: ColumnType.interior,
+    );
+    expect(pct, closeTo(7.72, 0.01));
+    expect(limit.over, isTrue);
+    expect(limit.sentence, contains('4% interior-column maximum'));
+    expect(limit.sentence, contains('6-4-7-b'));
+
+    // The same ring on a corner column is over its own ceiling too, and the
+    // sentence says which ceiling it broke.
+    final corner = SteelLimit(
+      pct: pct,
+      maxPct: SteelLimit.maxPctFor(ColumnType.corner),
+      type: ColumnType.corner,
+    );
+    expect(corner.over, isTrue);
+    expect(corner.sentence, contains('6% corner-column maximum'));
+  });
+
   test('the biaxial chord is the engine\'s own inequality', () {
     final row = design.groups.first;
     final curve = ColumnInteractionCurve.of(sectionOf(row, design.config));

@@ -80,6 +80,22 @@ void main() {
     await tester.pumpAndSettle();
     await _shoot(tester, '/downloads/charts-mn-outside.png');
 
+    // The what-if ring, on the row's own section: the curve moves to a ring he
+    // picked, and every number it prints says WHAT-IF.
+    await tester.enterText(fields.at(0), '500');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('WHAT-IF'));
+    await tester.pumpAndSettle();
+    final minus = find.text('−');
+    for (var i = 0; i < 3; i++) {
+      await tester.tap(minus);
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+    await _shoot(tester, '/downloads/charts-whatif.png');
+
     await tester.tap(find.text('BIAXIAL'));
     await tester.pumpAndSettle();
     await _shoot(tester, '/downloads/charts-biaxial.png');

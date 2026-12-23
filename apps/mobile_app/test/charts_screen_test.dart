@@ -144,6 +144,44 @@ void main() {
     expect(plotted, isNotEmpty);
   });
 
+  testWidgets('a ring over the code maximum is outside, whatever the curve says',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 7200);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const MaterialApp(home: ChartsScreen()));
+    await tester.pumpAndSettle();
+
+    // The what-if ring, turned on and walked up past the ceiling.
+    await tester.tap(find.text('WHAT-IF'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('WHAT-IF'), findsWidgets);
+
+    final plus = find.text('+');
+    expect(plus, findsOneWidget);
+    for (var i = 0; i < 30; i++) {
+      await tester.tap(plus);
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+
+    final painter = tester
+        .widgetList<CustomPaint>(find.byType(CustomPaint))
+        .map((w) => w.painter)
+        .whereType<InteractionPainter>()
+        .first;
+    final pct =
+        painter.curve.section.steelAreaMm2 / painter.curve.section.grossAreaMm2 * 100;
+    expect(pct, greaterThan(4.0));
+    // The verdict is about the steel, and it says so in the same line.
+    expect(
+      find.textContaining('interior-column maximum'),
+      findsWidgets,
+      reason: 'a ring the code does not allow is not a section that carries',
+    );
+    expect(find.textContaining('WHAT-IF'), findsWidgets);
+  });
+
   testWidgets('changing the section moves the curve and the point',
       (tester) async {
     tester.view.physicalSize = const Size(1080, 7200);
