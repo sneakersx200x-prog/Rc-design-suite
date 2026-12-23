@@ -336,50 +336,6 @@ class _FootingScreenState extends State<FootingScreen> {
     ],
   );
 
-  /// The fire ratings of Table 2-28, which is the table the columns already
-  /// read. The rating is his: it comes off the building's use, not off the app.
-  Widget _fireRow() => Wrap(
-    spacing: 6,
-    runSpacing: 6,
-    children: [
-      for (final h in const [0, 1, 2, 3, 4])
-        GestureDetector(
-          onTap: () {
-            setState(() {
-              _project.setFireHours(h);
-              _design = _project.design();
-            });
-          },
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
-              color: _project.config.fireHours == h
-                  ? MColors.blue500.withValues(alpha: 0.16)
-                  : context.palette.fill.withValues(alpha: 0.05),
-              border: Border.all(
-                color: _project.config.fireHours == h
-                    ? MColors.blue500
-                    : context.palette.hairline,
-              ),
-            ),
-            child: Text(
-              h == 0 ? tr('none') : '$h h',
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
-                fontSize: 10,
-                fontWeight: FontWeight.w700,
-                color: _project.config.fireHours == h
-                    ? MColors.blue500
-                    : context.palette.inkSoft,
-              ),
-            ),
-          ),
-        ),
-    ],
-  );
-
   /// The inputs the design comes from: one row per column, each number the
   /// engineer's own. A field that does not parse keeps the value it had and the
   /// row says so rather than designing on a number nobody typed.
@@ -392,21 +348,15 @@ class _FootingScreenState extends State<FootingScreen> {
       ),
       const SizedBox(height: 6),
       _exposureRow(),
-      const SizedBox(height: 8),
-      SectionLabel(tr('Fire rating'), trailing: tr('Table 2-28, p 2-41')),
-      const SizedBox(height: 6),
-      _fireRow(),
       const SizedBox(height: 4),
       Text(
         trf(
-          'The cover is the largest of: exposure class {0} ({1} mm, Table 4-13 '
-          'p 4-72, the general column - beams, columns, footings), fire {2} h '
-          '({3} mm, Table 2-28 p 2-41), and the largest bar. {4} governs.',
+          'The cover is exposure class {0}: {1} mm from Table 4-13 p 4-72, the '
+          'general column for beams, columns and footings, and never less than '
+          'the largest bar. {2} governs.',
           [
             '${_project.config.exposureClass}',
             _project.config.coverFromTableMm.toStringAsFixed(0),
-            '${_project.config.fireHours}',
-            _project.config.fireCoverMm.toStringAsFixed(0),
             _project.config.coverGoverns,
           ],
         ),

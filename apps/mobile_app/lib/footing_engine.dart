@@ -50,7 +50,6 @@ class FootingsConfig {
     this.workingSpaceM = 0.3,
     this.concreteDensity = 25,
     this.exposureClass = 2,
-    this.fireHours = 2,
     this.coverOverrideMm,
     this.columnBarMm = 16,
     this.footingBarMm = 16,
@@ -136,35 +135,23 @@ class FootingsConfig {
     _ => fcu > 25 ? 40 : 45,
   };
 
-  /// The fire rating in hours: Table 2-28, page 2-41.
-  final int fireHours;
-
-  /// Table 2-28, page 2-41: the cover a fire rating demands.
-  double get fireCoverMm => switch (fireHours) {
-    0 => 20,
-    1 => 25,
-    2 => 40,
-    3 => 45,
-    _ => 50,
-  };
-
-  /// The cover the section is designed with: the largest of the exposure
-  /// table's value, the fire table's value, and the largest bar in the section
-  /// (Table 4-13's second sentence).
+  /// The cover the section is designed with: the exposure table's value, and
+  /// never less than the largest bar in it (Table 4-13's second sentence).
+  ///
+  /// The fire table is not read here. A footing is buried: it is not an element
+  /// exposed to a fire, and a fire rating would add 15 mm of concrete to every
+  /// pad in the building for a condition it never sees. Fire cover belongs to
+  /// the beams, columns, slabs and walls, where it already is.
   double get coverMm {
     final override = coverOverrideMm;
     if (override != null) return override;
-    var c = coverFromTableMm;
-    if (fireCoverMm > c) c = fireCoverMm;
-    if (footingBarMm > c) c = footingBarMm;
-    return c;
+    return coverFromTableMm > footingBarMm ? coverFromTableMm : footingBarMm;
   }
 
   /// Which of the three governs, in the words the screen prints.
   String get coverGoverns {
-    if (coverOverrideMm != null) return 'the cover typed over the tables';
+    if (coverOverrideMm != null) return 'the cover typed over the table';
     final c = coverMm;
-    if (c == fireCoverMm) return 'Table 2-28, p 2-41 (fire $fireHours h)';
     if (c == coverFromTableMm) {
       return 'Table 4-13, p 4-72, general column (class $exposureClass)';
     }

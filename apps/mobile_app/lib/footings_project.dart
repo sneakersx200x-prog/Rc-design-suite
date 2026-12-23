@@ -191,15 +191,11 @@ class FootingsProject {
   FootingsConfig config;
 
   /// The exposure class from Table 4-11, and the cover that follows from it.
-  void setFireHours(int hours) {
-    config = _copyConfig(fireHours: hours);
-  }
-
   void setExposure(int exposureClass) {
     config = _copyConfig(exposureClass: exposureClass);
   }
 
-  FootingsConfig _copyConfig({int? exposureClass, int? fireHours}) {
+  FootingsConfig _copyConfig({int? exposureClass}) {
     return FootingsConfig(
       qAllow: config.qAllow,
       soilDensity: config.soilDensity,
@@ -210,7 +206,6 @@ class FootingsProject {
       workingSpaceM: config.workingSpaceM,
       concreteDensity: config.concreteDensity,
       exposureClass: exposureClass ?? config.exposureClass,
-      fireHours: fireHours ?? config.fireHours,
       coverOverrideMm: config.coverOverrideMm,
       columnBarMm: config.columnBarMm,
       footingBarMm: config.footingBarMm,

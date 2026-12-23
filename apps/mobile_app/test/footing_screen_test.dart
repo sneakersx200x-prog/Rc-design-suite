@@ -101,9 +101,9 @@ void main() {
     await tester.pumpAndSettle();
     final project = FootingsProject.shared;
     expect(find.text(project.columns.first.code), findsWidgets);
-    // The two tables the cover comes from are inputs at the top of this tab.
+    // The table the cover comes from is an input at the top of this tab.
     expect(find.textContaining('Exposure class'), findsWidgets);
-    expect(find.textContaining('Fire rating'), findsWidgets);
+    expect(find.textContaining('Table 4-13'), findsWidgets);
     // The rows below the fold are built as they are scrolled to, so the last
     // one is reached rather than assumed on screen.
     await tester.scrollUntilVisible(

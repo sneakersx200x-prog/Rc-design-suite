@@ -2,16 +2,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/footing_engine.dart';
 
 // Table 4-13, p 4-72 (PDF 152), read as it is printed: the cover by exposure
-// class and f_cu, and never less than the largest bar in the section.
+// class and f_cu, on the general column for beams, columns and footings, and
+// never less than the largest bar in the section.
+//
+// The fire table is deliberately not here: a footing is buried and a fire
+// rating would add 15 mm of concrete to every pad for a condition it never
+// sees.
 void main() {
-  // Fire set to none, so the exposure table is what is being read. The fire
-  // cover is its own test below.
   double cover(int exposure, {double fcu = 30, double bar = 16}) =>
       FootingsConfig(
         exposureClass: exposure,
         fcu: fcu,
         footingBarMm: bar,
-        fireHours: 0,
       ).coverMm;
 
   test('the general column of the table, class by class', () {
@@ -34,9 +36,9 @@ void main() {
 
   test('the thickness follows the cover, on the seeded corner column', () {
     // 640 of dowel anchorage (40 x 16) + the cover + one bar diameter of 16.
-    FootingResult design(int exposure, {int fire = 0, double fcu = 30}) =>
+    FootingResult design(int exposure, {double fcu = 30}) =>
         FootingsDesign(
-      FootingsConfig(exposureClass: exposure, fireHours: fire, fcu: fcu),
+      FootingsConfig(exposureClass: exposure, fcu: fcu),
       [
         FootingInput(
           code: 'C1',
@@ -60,15 +62,8 @@ void main() {
     // 640 + 40 + 16 = 696 at class 4, f_cu 30.
     expect(design(4).thicknessMm, 696);
     // 640 + 45 + 16 = 701 on f_cu <= 25 at class 4.
-    // The fire table takes over when it is the larger: 2 h is 40 mm, so every
-    // class from 1 to 3 lands on 640 + 40 + 16 = 696.
-    expect(design(1, fire: 2).thicknessMm, 696);
-    expect(design(2, fire: 2).thicknessMm, 696);
-    // 4 h is 50 mm: 640 + 50 + 16 = 706.
-    expect(design(1, fire: 4).thicknessMm, 706);
-
     final c4 = FootingsDesign(
-      FootingsConfig(exposureClass: 4, fcu: 25, fireHours: 0),
+      FootingsConfig(exposureClass: 4, fcu: 25),
       [
         FootingInput(
           code: 'C1',
