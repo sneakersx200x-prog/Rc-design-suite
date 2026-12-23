@@ -21,5 +21,9 @@
 tags:
   diagnostic:
     skip: "reads his workbook to print a number; run with --tags diagnostic"
-  golden:
-    skip: "the font path is not in this machine; fixed one file at a time, see dart_test.yaml"
+  # The goldens are cut and they pass; they are kept out of the ordinary run by
+  # CI's --exclude-tags golden, not by a skip that claims the machine cannot
+  # draw them. A skip that is always on is a red that nobody reads, and thirteen
+  # golden expectations lived in that skip until they were deleted for naming
+  # files the repository never had.
+  golden: {}

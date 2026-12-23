@@ -72,13 +72,31 @@ def read_allow(path):
     return verified, pending, workbook
 
 
+# A number that looks like a clause but is not one: "p.6-80" and "printed 6-67"
+# are pages of the print, and "Eq 4-71-b" is an equation, not a clause. Both
+# were counted as citations, which put five numbers on the pending list that
+# nobody could ever read as clauses.
+PAGE = re.compile(r"(?:\bp\.|\bpp\.|\bprinted\s*|\bpages?\s*)$", re.I)
+EQ = re.compile(r"-[a-z]\b")
+
+
+def _is_page_or_equation(line, m):
+    if PAGE.search(line[max(0, m.start() - 12) : m.start()]):
+        return True
+    return bool(EQ.match(line[m.end() :]))
+
+
 def citations_in(text):
     """Every clause-shaped number on a line, with the line number."""
     for number, line in enumerate(text.splitlines(), start=1):
         for m in LONG.finditer(line):
+            if _is_page_or_equation(line, m):
+                continue
             yield m.group(0), number
         if CUE.search(line):
             for m in SHORT.finditer(line):
+                if _is_page_or_equation(line, m):
+                    continue
                 yield m.group(0), number
 
 
