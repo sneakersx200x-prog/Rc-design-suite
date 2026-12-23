@@ -14,7 +14,10 @@
 // different numbers for the same dimension in two different slabs, and reading
 // the wrong one gives a rib too thin.
 //
-// The branch is read from 6-2-2-3 p.6-15 and 6-2-1-5-2 p.6-9:
+// The branch is read from 6-2-2-3 p.6-15, the ribbed clause: type 1 (a
+// complete compression flange) splits on the live load, type 2 (incomplete)
+// goes to table (6-2-b) at any live load. 6-2-1-5-2 p.6-9 is the solid slab
+// clause and is not cited for a ribbed panel.
 //   flange incomplete (type 2)  → table (6-2-b), α + β = 1, at any live load.
 //   flange complete (type 1), live load ≤ 5 kN/m² → table (6-2-a), α + β < 1.
 //   flange complete, live load > 5 kN/m² → the code sends this case to table
@@ -196,14 +199,14 @@ RibbedTwoWayBranch ribbedTwoWayBranch({
   if (liveLoadKnm2 <= kRibbedHeavyLiveKnm2) {
     return const RibbedTwoWayBranch(
       table: RibbedTwoWayTable.completeFlange,
-      clause: '6-2-1-5-2 p.6-9',
+      clause: '6-2-2-3-b-1 p.6-15',
     );
   }
-  // The heavy live load with a complete flange: 6-2-1-5-2 sends it to table
+  // The heavy live load with a complete flange: 6-2-2-3-b-1 sends it to table
   // (6-3), and (6-3) is the flat slab's minimum thickness table. No α/β is
   // printed for this case, and (6-2-a) is a different assumption.
   return const RibbedTwoWayBranch(
-    clause: '6-2-1-5-2 p.6-9',
+    clause: '6-2-2-3-b-1 p.6-15',
     refusal:
         'The code sends a complete compression flange with a live load above '
         '5 kN/m² to table (6-3), and table (6-3) is the flat slab minimum '

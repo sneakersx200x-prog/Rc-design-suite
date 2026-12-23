@@ -49,4 +49,22 @@ void main() {
     );
     expect(ribRatio, greaterThan(1.0));
   });
+
+  test('the citation is the ribbed clause, not the solid slab one', () {
+    // 6-2-1 is the solid slab clause. A ribbed panel is 6-2-2-3, and citing
+    // 6-2-1-5-2 on the screen sends the reader to a clause about another
+    // element.
+    final light = ribbedTwoWayBranch(liveLoadKnm2: 3, flangeComplete: true);
+    final heavy = ribbedTwoWayBranch(liveLoadKnm2: 6, flangeComplete: true);
+    final incomplete = ribbedTwoWayBranch(
+      liveLoadKnm2: 3,
+      flangeComplete: false,
+    );
+    expect(light.clause, '6-2-2-3-b-1 p.6-15');
+    expect(heavy.clause, '6-2-2-3-b-1 p.6-15');
+    expect(incomplete.clause, '6-2-2-3-b-2 p.6-15');
+    for (final b in [light, heavy, incomplete]) {
+      expect(b.clause.contains('6-2-1'), isFalse);
+    }
+  });
 }
