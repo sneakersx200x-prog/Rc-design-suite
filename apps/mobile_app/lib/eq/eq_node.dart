@@ -115,6 +115,21 @@ class EqSqrt extends EqNode {
   String get plain => 'sqrt(${of.plain})';
 }
 
+/// A line break inside one formula, so a law printed on two lines stays two
+/// lines. It carries nothing of its own.
+class EqBrk extends EqNode {
+  const EqBrk();
+
+  @override
+  String get plain => '\n';
+
+  @override
+  bool operator ==(Object other) => other is EqBrk;
+
+  @override
+  int get hashCode => 0x62726B;
+}
+
 class EqSeq extends EqNode {
   const EqSeq(this.items);
   final List<EqNode> items;

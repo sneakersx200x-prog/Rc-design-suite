@@ -103,28 +103,22 @@ class GuideStepData {
   final EqRef? eq;
 }
 
-GuideStatus _beamStatus(BeamStepStatus s) => switch (s) {
-  BeamStepStatus.missing => GuideStatus.missing,
-  BeamStepStatus.sheetOnly => GuideStatus.sheetOnly,
-  BeamStepStatus.inApp => GuideStatus.inApp,
-  BeamStepStatus.assumption => GuideStatus.assumption,
-};
+/// A generated guide's status, matched by name against the renderer's own
+/// states. The generator emits only the states a guide actually uses, so a
+/// switch that names them would stop compiling the moment a guide loses one;
+/// the name is the contract instead.
+GuideStatus _statusOf(Enum s) {
+  for (final g in GuideStatus.values) {
+    if (g.name == s.name) return g;
+  }
+  return GuideStatus.missing;
+}
 
-GuideStatus _footingStatus(FootingStepStatus s) => switch (s) {
-  FootingStepStatus.missing => GuideStatus.missing,
-  FootingStepStatus.sheetOnly => GuideStatus.sheetOnly,
-  FootingStepStatus.inApp => GuideStatus.inApp,
-  FootingStepStatus.assumption => GuideStatus.assumption,
-  FootingStepStatus.notRead => GuideStatus.notRead,
-};
+GuideStatus _beamStatus(BeamStepStatus s) => _statusOf(s);
 
-GuideStatus _columnStatus(ColumnStepStatus s) => switch (s) {
-  ColumnStepStatus.missing => GuideStatus.missing,
-  ColumnStepStatus.sheetOnly => GuideStatus.sheetOnly,
-  ColumnStepStatus.inApp => GuideStatus.inApp,
-  ColumnStepStatus.assumption => GuideStatus.assumption,
-  ColumnStepStatus.notRead => GuideStatus.notRead,
-};
+GuideStatus _footingStatus(FootingStepStatus s) => _statusOf(s);
+
+GuideStatus _columnStatus(ColumnStepStatus s) => _statusOf(s);
 
 List<GuideStepData> beamGuideStepData() => [
   for (final s in beamGuideSteps)

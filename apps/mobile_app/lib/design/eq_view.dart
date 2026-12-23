@@ -193,6 +193,8 @@ class EqView extends StatelessWidget {
             ),
           ),
         ];
+      case EqBrk():
+        return [const TextSpan(text: '\n')];
       case EqCited(:final node):
         return _spans(node, size, style);
       case EqSeq(:final items):

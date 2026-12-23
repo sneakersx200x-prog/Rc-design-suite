@@ -204,6 +204,10 @@ class FamilyVerdictStrip extends StatelessWidget {
                       fontFamilyFallback: const ['NotoSansArabic'],
                       fontSize: 11,
                       height: 1.3,
+                      // The same weight as the label beside them: at 11 pt
+                      // regular on a light page the counts read as pale grey
+                      // even in the palette's own ink.
+                      fontWeight: FontWeight.w600,
                       color: tone,
                     ),
                   ),
