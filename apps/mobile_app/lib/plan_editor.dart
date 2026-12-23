@@ -1,0 +1,388 @@
+import 'dart:math' as math;
+
+import 'package:flutter/gestures.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'design/tokens.dart';
+
+/// One line he drew on the plan, in metres from the origin at the plan's
+/// bottom-left corner, with what he decided it is once it was drawn.
+///
+/// A line is drawn first and named after: the finger knows where the part goes,
+/// and the finger does not know what the part is. Naming it first would ask him
+/// to choose a column before he has decided where the column stands.
+class PlanDrawnLine {
+  const PlanDrawnLine({
+    required this.a,
+    required this.b,
+    this.kind = PlanLineKind.undecided,
+  });
+
+  /// The two ends, in metres, already snapped.
+  final Offset a, b;
+
+  /// What he said the line is. Undecided until he says.
+  final PlanLineKind kind;
+
+  double get lengthM => (b - a).distance;
+
+  /// The length along each axis, which is what a plan is read by.
+  double get dxM => b.dx - a.dx;
+  double get dyM => b.dy - a.dy;
+
+  bool get isHorizontal => (b.dy - a.dy).abs() < 1e-6;
+  bool get isVertical => (b.dx - a.dx).abs() < 1e-6;
+
+  PlanDrawnLine withKind(PlanLineKind k) => PlanDrawnLine(a: a, b: b, kind: k);
+}
+
+/// What a drawn line can become.
+enum PlanLineKind {
+  undecided('undecided'),
+  column('column'),
+  wall('wall'),
+  beam('beam');
+
+  const PlanLineKind(this.label);
+
+  /// The word the screen prints, and the word the dictionary is keyed by.
+  final String label;
+}
+
+/// The plan he draws on: a grid with the metre on it, a finger that draws a
+/// snapped line, the length in numbers while the line is being drawn, and an
+/// undo that takes back the last line.
+///
+/// Nothing here touches the project. The lines come out of [onChanged] and the
+/// screen decides what to store: a drawing surface that writes as it draws
+/// cannot be undone, and a man drawing with a finger draws a wrong line often.
+class PlanEditor extends StatefulWidget {
+  const PlanEditor({
+    super.key,
+    this.initial = const <PlanDrawnLine>[],
+    this.onChanged,
+    this.metresAcross = 20,
+    this.metresDeep = 15,
+    this.snapM = 0.25,
+  });
+
+  /// The lines already drawn, so the surface can be reopened on them.
+  final List<PlanDrawnLine> initial;
+
+  /// Every change to the drawing: a line added, a line named, a line undone.
+  final ValueChanged<List<PlanDrawnLine>>? onChanged;
+
+  /// How much ground the surface shows before it is zoomed or panned.
+  final double metresAcross, metresDeep;
+
+  /// What the finger snaps to, in metres. A quarter metre is the finest a
+  /// drawing on a phone can mean.
+  final double snapM;
+
+  @override
+  State<PlanEditor> createState() => PlanEditorState();
+}
+
+class PlanEditorState extends State<PlanEditor> {
+  late List<PlanDrawnLine> _lines = [...widget.initial];
+
+  /// Pixels per metre. The zoom multiplies this.
+  double _zoom = 1;
+  static const double _basePixelsPerMetre = 28;
+
+  /// The ground the surface has been slid by, in pixels.
+  Offset _pan = Offset.zero;
+
+  /// The line under the finger, before it is let go.
+  Offset? _from;
+  Offset? _to;
+
+  /// The pointer that is drawing, so a second finger does not start a second
+  /// line in the middle of the first.
+  int? _drawing;
+
+  double _pinchStart = 0;
+  double _pinchZoom = 1;
+
+  /// The lines, as they stand.
+  List<PlanDrawnLine> get lines => List.unmodifiable(_lines);
+
+  double get pixelsPerMetre => _basePixelsPerMetre * _zoom;
+
+  /// Where a point of the plan lands on the canvas.
+  Offset _toScreen(Offset m, Size size) => Offset(
+    size.width / 2 +
+        (m.dx - widget.metresAcross / 2) * pixelsPerMetre +
+        _pan.dx,
+    size.height / 2 + (widget.metresDeep / 2 - m.dy) * pixelsPerMetre + _pan.dy,
+  );
+
+  /// Where a point on the canvas lands in the plan. The plan's y runs up the
+  /// page, so the screen's y runs down it.
+  Offset _toPlan(Offset px, Size size) => Offset(
+    (px.dx - size.width / 2 - _pan.dx) / pixelsPerMetre +
+        widget.metresAcross / 2,
+    widget.metresDeep / 2 -
+        (px.dy - size.height / 2 - _pan.dy) / pixelsPerMetre,
+  );
+
+  /// The nearest point the finger may draw to. Snapping is what makes a line
+  /// drawn with a thumb a line an engineer can read: 5.00 m, not 4.87.
+  Offset _snap(Offset m) {
+    final s = widget.snapM;
+    return Offset(
+      (m.dx / s).roundToDouble() * s,
+      (m.dy / s).roundToDouble() * s,
+    );
+  }
+
+  void _emit() {
+    setState(() {});
+    widget.onChanged?.call(List.unmodifiable(_lines));
+  }
+
+  /// Takes back the last line. The undo is the reason the drawing surface does
+  /// not write to the project: a line drawn wrong is drawn again, not edited.
+  void undo() {
+    if (_lines.isEmpty) return;
+    _lines.removeLast();
+    _emit();
+  }
+
+  /// Names the last line, which is the step after drawing it.
+  void nameLast(PlanLineKind kind) {
+    if (_lines.isEmpty) return;
+    _lines[_lines.length - 1] = _lines.last.withKind(kind);
+    _emit();
+  }
+
+  void _start(PointerDownEvent e, Size size) {
+    if (_drawing != null) return;
+    _drawing = e.pointer;
+    final at = _snap(_toPlan(e.localPosition, size));
+    setState(() {
+      _from = at;
+      _to = at;
+    });
+  }
+
+  void _move(PointerMoveEvent e, Size size) {
+    if (_drawing != e.pointer) return;
+    setState(() => _to = _snap(_toPlan(e.localPosition, size)));
+  }
+
+  void _end(PointerEvent e) {
+    if (_drawing != e.pointer) return;
+    final from = _from, to = _to;
+    _drawing = null;
+    setState(() {
+      _from = null;
+      _to = null;
+    });
+    // A tap is not a line: a line with no length is not drawn.
+    if (from == null || to == null || (to - from).distance < 1e-9) return;
+    _lines.add(PlanDrawnLine(a: from, b: to));
+    _emit();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette.asPalette;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final size = Size(constraints.maxWidth, constraints.maxHeight);
+        return Listener(
+          onPointerDown: (e) => _start(e, size),
+          onPointerMove: (e) => _move(e, size),
+          onPointerUp: _end,
+          onPointerCancel: _end,
+          onPointerSignal: (e) {
+            if (e is! PointerScrollEvent) return;
+            setState(
+              () => _zoom = (_zoom * math.exp(-e.scrollDelta.dy / 320)).clamp(
+                0.4,
+                4.0,
+              ),
+            );
+          },
+          child: GestureDetector(
+            // Two fingers zoom; one draws. The scale gesture does not take the
+            // single finger, so the two never fight over the same pointer.
+            onScaleStart: (d) => _pinchStart = d.pointerCount >= 2 ? _zoom : 0,
+            onScaleUpdate: (d) {
+              if (_pinchStart == 0 || d.pointerCount < 2) return;
+              _pinchZoom = (_zoom * d.scale).clamp(0.4, 4.0);
+            },
+            onScaleEnd: (d) {
+              if (_pinchStart != 0) setState(() => _zoom = _pinchZoom);
+              _pinchStart = 0;
+            },
+            child: CustomPaint(
+              size: size,
+              painter: PlanEditorPainter(
+                lines: _lines,
+                from: _from,
+                to: _to,
+                toScreen: _toScreen,
+                pixelsPerMetre: pixelsPerMetre,
+                snapM: widget.snapM,
+                grid: p.brand,
+                ink: p.textPrimary,
+                soft: p.textSecondary,
+                panel: p.background,
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// The grid, the lines, and the line under the finger with its length on it.
+class PlanEditorPainter extends CustomPainter {
+  PlanEditorPainter({
+    required this.lines,
+    required this.from,
+    required this.to,
+    required this.toScreen,
+    required this.pixelsPerMetre,
+    required this.snapM,
+    required this.grid,
+    required this.ink,
+    required this.soft,
+    required this.panel,
+  });
+
+  final List<PlanDrawnLine> lines;
+  final Offset? from, to;
+  final Offset Function(Offset m, Size size) toScreen;
+
+  /// Pixels to the metre: the scale the grid is drawn at, and the one a drawn
+  /// length is read back with.
+  final double pixelsPerMetre;
+  final double snapM;
+  final Color grid, ink, soft, panel;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paper = Paint()..color = panel;
+    canvas.drawRect(Offset.zero & size, paper);
+
+    // The grid: a hairline every half metre and a full line every metre, with
+    // the metre numbered along the bottom. The numbers are what make the grid a
+    // scale and not a texture.
+    final fine = Paint()
+      ..color = grid.withValues(alpha: 0.10)
+      ..strokeWidth = 0.6;
+    final metre = Paint()
+      ..color = grid.withValues(alpha: 0.22)
+      ..strokeWidth = 1.0;
+
+    final origin = toScreen(Offset.zero, size);
+    final step = snapM < 0.5 ? 0.5 : snapM;
+    // The ground the canvas is showing, in metres, so the grid follows the pan
+    // and covers what is behind the origin as well as what is in front of it.
+    final leftM = -origin.dx / pixelsPerMetre;
+    final rightM = (size.width - origin.dx) / pixelsPerMetre;
+    final bottomM = -origin.dy / pixelsPerMetre;
+    final topM = (size.height - origin.dy) / pixelsPerMetre;
+    for (var m = (leftM / step).floor() * step; m <= rightM; m += step) {
+      final x = origin.dx + m * pixelsPerMetre;
+      final onMetre = (m - m.roundToDouble()).abs() < 1e-9;
+      canvas.drawLine(
+        Offset(x, 0),
+        Offset(x, size.height),
+        onMetre ? metre : fine,
+      );
+      if (onMetre && m != 0) {
+        _label(
+          canvas,
+          '${m.toStringAsFixed(0)} m',
+          Offset(x + 2, size.height - 12),
+          soft,
+        );
+      }
+    }
+    for (var m = (bottomM / step).floor() * step; m <= topM; m += step) {
+      final y = origin.dy - m * pixelsPerMetre;
+      final onMetre = (m - m.roundToDouble()).abs() < 1e-9;
+      canvas.drawLine(
+        Offset(0, y),
+        Offset(size.width, y),
+        onMetre ? metre : fine,
+      );
+      if (onMetre && m != 0) {
+        _label(canvas, '${m.toStringAsFixed(0)}', Offset(2, y - 12), soft);
+      }
+    }
+
+    // The drawn lines, in the ink of the page, with their lengths on them.
+    for (final l in lines) {
+      final a = toScreen(l.a, size);
+      final b = toScreen(l.b, size);
+      canvas.drawLine(
+        a,
+        b,
+        Paint()
+          ..color = ink
+          ..strokeWidth = 2.0
+          ..strokeCap = StrokeCap.round,
+      );
+      canvas.drawCircle(a, 2.4, Paint()..color = ink);
+      canvas.drawCircle(b, 2.4, Paint()..color = ink);
+      _label(
+        canvas,
+        '${l.lengthM.toStringAsFixed(2)} m',
+        Offset((a.dx + b.dx) / 2 + 4, (a.dy + b.dy) / 2 - 14),
+        ink,
+      );
+    }
+
+    // The line under the finger: the length while it is being drawn, not after.
+    final f = from, t = to;
+    if (f != null && t != null) {
+      final a = toScreen(f, size);
+      final b = toScreen(t, size);
+      final live = (t - f).distance;
+      final paint = Paint()
+        ..color = ink.withValues(alpha: 0.75)
+        ..strokeWidth = 1.6;
+      canvas.drawLine(a, b, paint);
+      canvas.drawCircle(a, 3.0, Paint()..color = ink);
+      canvas.drawCircle(b, 3.0, Paint()..color = ink);
+      // The length, and the two spans it is made of: a line 5.00 m long that
+      // runs 3.00 across and 4.00 up is a different line from one that runs
+      // 5.00 across, and a plan is read by both.
+      final dx = t.dx - f.dx, dy = t.dy - f.dy;
+      _label(
+        canvas,
+        '${live.toStringAsFixed(2)} m  '
+        '(${dx.abs().toStringAsFixed(2)} × ${dy.abs().toStringAsFixed(2)})',
+        Offset(math.min(a.dx, b.dx) + 6, math.min(a.dy, b.dy) - 18),
+        ink,
+      );
+    }
+  }
+
+  void _label(Canvas canvas, String text, Offset at, Color color) {
+    final tp = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: TextStyle(
+          color: color,
+          fontSize: 10,
+          fontWeight: FontWeight.w600,
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    tp.paint(canvas, at);
+  }
+
+  @override
+  bool shouldRepaint(covariant PlanEditorPainter old) =>
+      old.lines != lines || old.from != from || old.to != to;
+}
