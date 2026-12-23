@@ -61,9 +61,8 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
-    await expectLater(
-      find.byType(BeamLineScreen),
-      matchesGoldenFile('/downloads/beam_deflection_full.png'),
-    );
+    await expectLater(find.byType(BeamLineScreen),
+        matchesGoldenFile('goldens/beam_deflection_full.png'));
+>>>>>>> 4ccb292 (goldens: the ten files that wrote to /downloads, into the repository with the rest)
   });
 }

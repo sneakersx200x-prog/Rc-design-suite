@@ -46,7 +46,7 @@ void main() {
       await t.pumpAndSettle();
       await expectLater(
         find.byType(Scaffold).first,
-        matchesGoldenFile('/downloads/sweep_model3d_${b.name}.png'),
+        matchesGoldenFile('goldens/sweep_model3d_${b.name}.png'),
       );
     });
   }

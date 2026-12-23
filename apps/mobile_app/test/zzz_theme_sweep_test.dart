@@ -2,7 +2,8 @@
 library;
 
 // Every screen, both themes, 360 dp. Written to be looked at, not to pass:
-// the images land in /downloads so a person can see what the phone shows.
+// the images land in test/goldens with the rest, so a red one is a diff a
+// person can open, not a file only this machine has.
 
 import 'dart:io';
 
@@ -76,7 +77,7 @@ void main() {
         await t.pumpAndSettle();
         await expectLater(
           find.byType(Scaffold).first,
-          matchesGoldenFile('/downloads/sweep_${e.key}_${b.name}.png'),
+          matchesGoldenFile('goldens/sweep_${e.key}_${b.name}.png'),
         );
       });
     }

@@ -59,10 +59,9 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await expectLater(
-        find.byType(HomePremium),
-        matchesGoldenFile('/downloads/home_${light ? 'light' : 'dark'}.png'),
-      );
+      await expectLater(find.byType(HomePremium),
+          matchesGoldenFile('goldens/home_${light ? 'light' : 'dark'}.png'));
+>>>>>>> 4ccb292 (goldens: the ten files that wrote to /downloads, into the repository with the rest)
     });
   }
 }

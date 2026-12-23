@@ -54,7 +54,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await expectLater(
       find.byType(MaterialApp),
-      matchesGoldenFile('/downloads/diag-home-dark.png'),
+      matchesGoldenFile('goldens/diag-home-dark.png'),
     );
   });
 }

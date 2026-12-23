@@ -82,7 +82,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await expectLater(
       find.byType(MaterialApp),
-      matchesGoldenFile('/downloads/v1112-reports.png'),
+      matchesGoldenFile('goldens/v1112-reports.png'),
     );
   });
 }

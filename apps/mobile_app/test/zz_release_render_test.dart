@@ -98,16 +98,16 @@ void main() {
         tester.element(find.byType(Container).first),
       );
     });
-    await render(tester, const HomePremium(), '/downloads/v1110-home.png');
+    await render(tester, const HomePremium(), 'goldens/v1110-home.png');
   });
 
   testWidgets('the Model screen opens on his grid', (tester) async {
     await hisProject(tester);
-    await render(tester, const PlanScreen(), '/downloads/v1110-model.png');
+    await render(tester, const PlanScreen(), 'goldens/v1110-model.png');
   });
 
   testWidgets('the Loads screen opens on his loads', (tester) async {
     await hisProject(tester);
-    await render(tester, const LoadsScreen(), '/downloads/v1110-loads.png');
+    await render(tester, const LoadsScreen(), 'goldens/v1110-loads.png');
   });
 }
