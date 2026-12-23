@@ -259,6 +259,21 @@ class StairDetailer {
     required StairInput base,
     required StairSpaceResult space,
   }) {
+    // The bars are counted across the stair the space gave, not across the
+    // default 1.20 m: a schedule that counts bars on a width the drawing does
+    // not show is a schedule the site cannot order from.
+    return _detail(
+      spaceInput: spaceInput,
+      base: base.copyWith(flightWidthM: space.widthMm / 1000),
+      space: space,
+    );
+  }
+
+  static StairDetail _detail({
+    required StairSpaceInput spaceInput,
+    required StairInput base,
+    required StairSpaceResult space,
+  }) {
     final flights = _designFlights(spaceInput, base, space);
     final worst = flights.reduce((a, b) => a.spanMm >= b.spanMm ? a : b);
     final d = worst.design;
@@ -359,7 +374,10 @@ class StairDetailer {
     final asMain = _areaFor(base.barMm, d.spacingMm);
     final spacingMain = d.spacingMm;
     final flightWidth = base.flightWidthM * 1000;
-    final mainCount = (flightWidth / spacingMain).floor() + 1;
+    // Bars at no more than the design spacing across the whole width: a
+    // floor() here leaves the last gap wider than the spacing the design asked
+    // for, which is under-provided steel that still passes every check.
+    final mainCount = (flightWidth / spacingMain).ceil() + 1;
     final inclined = space.flightRunMm / math.cos(theta);
     final legBottom = math.min(ld, landing);
     final legTop = math.min(ld, landing);
@@ -397,7 +415,7 @@ class StairDetailer {
     // is where the moment is.
     final asTop = math.max(asMain / 3, d.asMin);
     final spacingTop = _spacingFor(base.barMm, asTop, capMm: 200);
-    final topCount = (flightWidth / spacingTop).floor() + 1;
+    final topCount = (flightWidth / spacingTop).ceil() + 1;
     // L/4 into the flight and L/4 into the landing, from the support face.
     final topLength = space.flightRunMm / 4 + landing / 4 + 2 * bendProjection;
     marks.add(
@@ -422,7 +440,7 @@ class StairDetailer {
     final asDist = d.distribution;
     final distDia = 8.0;
     final spacingDist = _spacingFor(distDia, asDist, capMm: 200);
-    final distCount = (space.flightRunMm / spacingDist).floor() + 1;
+    final distCount = (space.flightRunMm / spacingDist).ceil() + 1;
     marks.add(
       StairBarMark(
         mark: 'S3',
@@ -456,7 +474,7 @@ class StairDetailer {
       landingDesign.asProvided,
       capMm: 200,
     );
-    final landingBars = (landing / spacingLanding).floor() + 1;
+    final landingBars = (landing / spacingLanding).ceil() + 1;
     marks.add(
       StairBarMark(
         mark: 'S4',
@@ -483,7 +501,7 @@ class StairDetailer {
       landingDesign.asMin,
     );
     final spacingLandingTop = _spacingFor(base.barMm, asLandingTop, capMm: 200);
-    final landingTopBars = (landing / spacingLandingTop).floor() + 1;
+    final landingTopBars = (landing / spacingLandingTop).ceil() + 1;
     marks.add(
       StairBarMark(
         mark: 'S5',

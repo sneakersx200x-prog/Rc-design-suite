@@ -1,13 +1,16 @@
-// The stair's four views as an A3 sheet a site can read.
+// The stair's views as an A3 sheet a site can read.
 //
 // The screen draws the same geometry, but a drawing that only exists on a phone
-// is not a drawing: the man who builds the stair takes a sheet to the site. So
-// the four views, the numbers behind them and the limits they were judged
-// against go on one A3 landscape page, at a scale that fits the four views side
-// by side.
+// is not a drawing: the man who builds the stair takes a sheet to the site.
 //
-// The geometry is the same StairView the screen paints: stair_drawings.dart
-// owns it, this file only puts it on paper.
+// The sheet is placed, not flowed. Every box - heading, plan, side view,
+// elevation, one section per flight, the bar schedule, the title block - has its
+// own place on the page, so a longer sentence in the heading can never push the
+// schedule down or the title block off the sheet. That is why the whole page is
+// one canvas: a flow was what put the plan over the heading the first time.
+//
+// Nothing prints below 7 points, because 7 points is 2.5 mm on paper and 2.5 mm
+// is the smallest thing that survives a site printer.
 
 import 'dart:math' as math;
 
@@ -33,226 +36,202 @@ class StairPdfReport {
   final DateTime date;
   final String revision;
 
+  /// The smallest type on the sheet, in points: 2.5 mm on paper.
+  static const double minPt = 7.1;
+
   Future<List<int>> build() async {
     final f = await ReportFonts.load();
     final doc = pw.Document(
       title: 'Stair — $projectName',
-      subject: 'Stair: plan, side view, elevation and section',
+      subject: 'Stair: plan, side view, elevation, sections and schedule',
       creator: 'ASTRUCT',
     );
-
     doc.addPage(sheetPage(f, doc));
-
     return doc.save();
   }
 
-  /// The stair sheet, as one page of a set.
-  ///
-  /// This is the interface the shop-drawing pack calls: the same A3 landscape
-  /// page, the same title block, numbered like every other sheet in the set. A
-  /// sheet that only builds its own document cannot be put in a pack without
-  /// being copied, and two copies drift.
+  /// The stair sheet as one page of a set: A3 landscape.
   pw.Page sheetPage(
     ReportFonts f,
     pw.Document doc, {
     int sheetNumber = 1,
     int sheetCount = 1,
-    // False when the sheet joins a pack that prints its own title block: one
-    // title block per sheet, and the pack's is the one that counts.
     bool includeTitleBlock = true,
   }) {
-    final sheets = StairDrawing.sheets(detail);
     return pw.Page(
       pageFormat: PdfPageFormat.a3.landscape,
       margin: const pw.EdgeInsets.all(10),
-      build: (ctx) {
-        // The page is A3 landscape: 1190 x 842 points. The drawing takes the
-        // width it has, less the margins, the heading and the title block.
-        const size = PdfPoint(1170, 700);
-        return pw.Column(
-          crossAxisAlignment: pw.CrossAxisAlignment.start,
-          children: [
-            pw.Row(
-              mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-              children: [
-                pw.Text(
-                  _sheetTitle,
-                  style: f.t(
-                    11,
-                    weight: pw.FontWeight.bold,
-                    color: ReportShell.ink,
-                  ),
-                ),
-                pw.Text(
-                  '$projectName${revision.isEmpty ? '' : ' · $revision'} · '
-                  '${date.day}/${date.month}/${date.year}',
-                  style: f.t(8, color: ReportShell.muted),
-                ),
-              ],
-            ),
-            pw.SizedBox(height: 3),
-            pw.Text(
-              _headline,
-              style: f.t(
-                8.5,
-                weight: pw.FontWeight.bold,
-                color: ReportShell.ink,
-              ),
-            ),
-            pw.SizedBox(height: 4),
-            pw.CustomPaint(
-              size: size,
-              painter: (canvas, box) => _paint(canvas, box, sheets, doc),
-            ),
-            if (includeTitleBlock) ...[
-              pw.SizedBox(height: 4),
-              _titleBlock(f, sheetNumber, sheetCount),
-            ],
-          ],
-        );
-      },
-    );
-  }
-
-  /// One title block shape, the same one the pack will print: project, sheet,
-  /// revision, date and the sheet number, with the bar marks and the limits
-  /// under it.
-  pw.Widget _titleBlock(ReportFonts f, int sheetNumber, int sheetCount) {
-    pw.Widget cell(String label, String value) => pw.Expanded(
-      child: pw.Padding(
-        padding: const pw.EdgeInsets.symmetric(horizontal: 5, vertical: 3),
-        child: pw.Column(
-          crossAxisAlignment: pw.CrossAxisAlignment.start,
-          children: [
-            pw.Text(label, style: f.t(5.4, color: ReportShell.muted)),
-            pw.Text(value, style: f.t(7.2, color: ReportShell.ink)),
-          ],
-        ),
-      ),
-    );
-    return pw.Container(
-      decoration: pw.BoxDecoration(
-        border: pw.Border.all(color: ReportShell.rule, width: 0.6),
-      ),
-      child: pw.Column(
-        children: [
-          pw.Row(
-            children: [
-              cell('PROJECT', projectName),
-              cell('SHEET', 'Stair: plan, side view, elevation, section'),
-              cell('REVISION', revision.isEmpty ? 'A' : revision),
-              cell('DATE', '${date.day}/${date.month}/${date.year}'),
-              cell('SHEET NO.', '$sheetNumber of $sheetCount'),
-            ],
-          ),
-          pw.Container(
-            padding: const pw.EdgeInsets.symmetric(horizontal: 5, vertical: 3),
-            alignment: pw.Alignment.centerLeft,
-            child: pw.Text(_footer, style: f.t(5.2, color: ReportShell.muted)),
-          ),
-        ],
+      build: (ctx) => pw.CustomPaint(
+        size: const PdfPoint(1170.55, 821.89),
+        painter: (canvas, box) => _paint(canvas, box, doc, sheetNumber,
+            sheetCount, includeTitleBlock),
       ),
     );
   }
 
-  /// The sheet's title says what the sheet is: the element, the arrangement
-  /// and the storey. The numbers go on the line under it.
-  String get _sheetTitle {
-    final f = detail.space.flights;
-    final arrangement = switch (f) {
-      1 => 'ONE FLIGHT',
-      2 => 'TWO FLIGHTS',
-      _ => 'THREE FLIGHTS',
-    };
-    return 'STAIR — $arrangement, TYPICAL FLOOR';
-  }
-
-  String get _headline {
-    final s = detail.space;
-    return '${s.totalRisers} risers of ${s.riserMm.round()} mm, going '
-        '${s.treadMm.round()} mm, 2R + T = ${s.comfortMm.round()} mm, slope '
-        '${s.slopeDeg.toStringAsFixed(1)} deg. Waist ${detail.waistMm.round()} mm, '
-        'cover ${detail.coverMm.round()} mm, L_d = ${detail.ldMm.round()} mm. '
-        'Steel ${detail.totalMassKg.round()} kg.';
-  }
-
-  String get _footer {
-    final marks = detail.marks
-        .map(
-          (m) =>
-              '${m.mark} ${m.count}x phi${m.diameterMm.round()}@'
-              '${m.spacingMm.round()} (${m.position}, ${m.cutLengthMm.round()} mm)',
-        )
-        .join('   ');
-    return '$marks\n'
-        'Limits: riser ${StairRules.riserMax.value.round()} max, going '
-        '${StairRules.treadMin.value.round()} min, '
-        '${StairRules.risersPerFlightMax.value.round()} risers in a row, landing '
-        '${StairRules.landingTreadsMin.value.round()} goings, clear height '
-        '${StairRules.headroomMin.value.round()} — ${StairRules.buildingCode} '
-        '(the building code, not ECP 203). Comfort 2R + T 600-640: practice.\n'
-        'ECP 203-2025 has no stair clause: the flight is designed as a one-way '
-        'solid slab under 6-2-1-1-1, 6-2-1-2 and 6-2-1-3. The steel over a '
-        'support is at the top face: the moment there is negative. '
-        'Slope rises with the plan arrow, which is the direction the flights in '
-        'the elevation rise.';
-  }
-
+  // ---------------------------------------------------------------------------
+  // The page.
+  // ---------------------------------------------------------------------------
   void _paint(
     PdfGraphics canvas,
     PdfPoint size,
-    StairSheets sheets,
     pw.Document doc,
+    int sheetNumber,
+    int sheetCount,
+    bool includeTitleBlock,
   ) {
     final font = PdfTtfFont(doc.document, ReportFonts.current!.latinBytes);
-    // A 2 by 2 grid: plan and side view on top, elevation and section below.
-    // The plan and the side view are wide; the elevation is a tall, narrow
-    // shape and the section is a long, thin one. Each cell is given the shape
-    // its view needs, so no view sits in a box half its size with white around
-    // it: that is the same fault as a wrong scale, only harder to see.
-    final half = size.x / 2;
-    // The bottom row is shorter than the top: the section is a long, thin
-    // shape, and a half-height cell left half of it white.
-    final cellH = size.y * 0.52;
-    final bottomH = size.y - cellH;
-    final narrow = size.x * 0.22;
-    final cells = [
-      (sheets.plan, 0.0, cellH, half, cellH),
-      (sheets.side, half, cellH, half, cellH),
-      (sheets.elevation, 0.0, 0.0, narrow, bottomH),
-      (sheets.section, narrow, 0.0, size.x - narrow, bottomH),
-    ];
-    for (final (view, x, y, w, h) in cells) {
-      _view(canvas, font, view, PdfPoint(x, y), w, h);
+    final w = size.x, h = size.y;
+
+    // Everything below is written top-down; the page's own y axis runs up.
+    double y(double fromTop) => h - fromTop;
+
+    // Heading.
+    canvas
+      ..setFillColor(ReportShell.ink)
+      ..drawString(font, 13, _sheetTitle, 0, y(16));
+    canvas
+      ..setFillColor(ReportShell.muted)
+      ..drawString(
+        font,
+        8,
+        '$projectName${revision.isEmpty ? '' : ' · $revision'} · '
+        '${date.day}/${date.month}/${date.year}',
+        w - 240,
+        y(16),
+      );
+    canvas
+      ..setFillColor(ReportShell.ink)
+      ..drawString(font, 8.6, _headline, 0, y(30));
+
+    // The drawing bands: plan, side view and elevation across the top; one
+    // section for every flight under them.
+    // The bands are measured up from the bottom of the sheet, not down from the
+    // top: the title block and the two notes under the schedule are the fixed
+    // things, and the drawings take what is left.
+    const bandTop = 38.0;
+    const titleBlockH = 30.0;
+    final tableH = 26.0 + 15.0 * (detail.marks.length + 2);
+    final tableTop = h - 66.0 - tableH;
+    final bandH = tableTop - 8.0 - bandTop;
+    final topH = bandH * 0.58;
+    final bottomH = bandH - topH;
+    final planW = w * 0.40;
+    final sideW = w * 0.25;
+
+    final sheets = StairDrawing.sheets(detail);
+    // _view takes the cell's top edge in the page's own coordinates, so a band
+    // measured from the top is turned round once, here.
+    final topEdge = y(bandTop);
+    final midEdge = y(bandTop + topH);
+    _view(canvas, font, sheets.plan, 0, topEdge, planW, topH);
+    _view(canvas, font, sheets.side, planW, topEdge, sideW, topH);
+    _view(
+      canvas,
+      font,
+      sheets.elevation,
+      planW + sideW,
+      topEdge,
+      w - planW - sideW,
+      topH,
+    );
+
+    final flights = detail.flights;
+    final cw = w / math.max(1, flights.length);
+    for (var i = 0; i < flights.length; i++) {
+      final fl = flights[i];
+      final v = StairDrawing.sectionForFlight(detail, fl);
+      _view(
+        canvas,
+        font,
+        v,
+        i * cw,
+        midEdge,
+        cw,
+        bottomH,
+        lines: [
+          'FLIGHT ${fl.index}  ·  ${fl.risers} risers  ·  span '
+              '${(fl.spanMm / 1000).toStringAsFixed(2)} m  ·  waist '
+              '${fl.thicknessMm.round()} mm',
+          'S1 bottom ${_barsInFlight(fl)} @ '
+              '${fl.design.spacingMm.round()} c/c  ·  '
+              'As ${fl.design.asRequired.round()} mm2/m',
+          'S3 distribution across the flight  ·  S2 top over the supports',
+        ],
+      );
+    }
+
+    _schedule(canvas, font, y(tableTop));
+
+    // The two sentences that decide how this sheet may be read, above the title
+    // block where they cannot be mistaken for a footnote: the design clause
+    // that does not exist, and the code that does set the geometry.
+    canvas
+      ..setFillColor(ReportShell.ink)
+      ..drawString(
+        font,
+        minPt,
+        'ECP 203-2025 has no design clause for stairs: the flight is designed as '
+        'a one-way solid slab under 6-2-1-1-1, 6-2-1-2 and 6-2-1-3.',
+        0,
+        58,
+      );
+    canvas
+      ..setFillColor(ReportShell.muted)
+      ..drawString(
+        font,
+        minPt,
+        'Geometry limits: ${StairRules.buildingCode} (the building code, not '
+        'ECP 203). Top steel over a support: the moment there is negative. '
+        'L_d = ${detail.ldMm.round()} mm.',
+        0,
+        44,
+      );
+
+    if (includeTitleBlock) {
+      _titleBlock(canvas, font, sheetNumber, sheetCount, titleBlockH);
     }
   }
 
+  // ---------------------------------------------------------------------------
+  // One view in one cell. [yTop] is the cell's top edge, in the page's own
+  // coordinates.
+  // ---------------------------------------------------------------------------
   void _view(
     PdfGraphics canvas,
     PdfFont font,
     StairView view,
-    PdfPoint origin,
+    double x0,
+    double yTop,
     double cellW,
-    double cellH,
-  ) {
-    // A reserved strip for the title and one for the note, and the drawing gets
-    // what is left. Nothing is drawn outside its own cell, so a label cannot
-    // land on the drawing next door.
-    const titleH = 13.0, noteH = 9.0, pad = 6.0;
-    final areaLeft = origin.x + pad;
-    final areaBottom = origin.y + noteH;
-    final areaW = cellW - 2 * pad;
-    final areaH = cellH - titleH - noteH;
-
+    double cellH, {
+    List<String> lines = const [],
+  }) {
+    final yBottom = yTop - cellH;
+    // Four lines, not drawRect: a rectangle left in the path connects itself to
+    // the next thing stroked, and that drew a stray line across every cell.
     canvas
       ..setStrokeColor(ReportShell.rule)
-      ..setLineWidth(0.4)
-      ..drawRect(origin.x + 1, origin.y + 1, cellW - 2, cellH - 2)
+      ..setLineWidth(0.5)
+      ..moveTo(x0 + 1, yBottom + 1)
+      ..lineTo(x0 + cellW - 1, yBottom + 1)
+      ..moveTo(x0 + cellW - 1, yBottom + 1)
+      ..lineTo(x0 + cellW - 1, yTop - 1)
+      ..moveTo(x0 + cellW - 1, yTop - 1)
+      ..lineTo(x0 + 1, yTop - 1)
+      ..moveTo(x0 + 1, yTop - 1)
+      ..lineTo(x0 + 1, yBottom + 1)
       ..strokePath();
 
-    // The scale comes from the geometry alone. Text is measured in its own
-    // units and does not decide how big the drawing is: letting a long note set
-    // the extent is how the four views came out at half the size of the cell.
+    // A title strip across the top, and a pad all round so a label at the edge
+    // of the geometry still lands inside the cell. Text does not set the scale,
+    // so it has to be given room instead.
+    const titleH = 20.0, pad = 12.0, textRoom = 16.0;
+    final areaLeft = x0 + pad;
+    final areaBottom = yBottom + pad + 6;
+    final areaW = cellW - 2 * pad;
+    final areaH = cellH - titleH - 2 * pad - textRoom;
+
     var minX = double.infinity, maxX = -double.infinity;
     var minY = double.infinity, maxY = -double.infinity;
     void take(SheetPoint p) {
@@ -274,6 +253,17 @@ class StairPdfReport {
       take(a.from);
       take(a.to);
     }
+    // A label's anchor is part of the extent, its length is not: a view whose
+    // own heading sat below the geometry was drawn and then clipped away, and a
+    // drawing that silently loses its labels is worse than one drawn smaller.
+    // The cell prints the view's name, so the copy inside the geometry is
+    // dropped here rather than drawn twice.
+    final labels = view.texts
+        .where((t) => t.text.trim() != view.title.trim())
+        .toList();
+    for (final t in labels) {
+      take(t.at);
+    }
     if (!minX.isFinite) {
       minX = 0;
       maxX = 1;
@@ -282,28 +272,33 @@ class StairPdfReport {
     }
     final geoW = math.max(maxX - minX, 1);
     final geoH = math.max(maxY - minY, 1);
-    final scale = math.min(areaW / geoW, areaH / geoH);
+    final scale = math.min(areaW / geoW, areaH / geoH) * 0.97;
+    final nice = _niceScale(1 / (scale * 0.3528));
 
-    // The paper scale, stated: 1 point is 0.3528 mm, and the geometry is in
-    // millimetres, so the drawing is 1 : 1 / (scale x 0.3528).
-    final ratio = 1 / (scale * 0.3528);
-    final nice = _niceScale(ratio);
-
+    final drawnW = geoW * scale, drawnH = geoH * scale;
+    final ox = areaLeft + (areaW - drawnW) / 2;
+    final oy = areaBottom + (areaH - drawnH) / 2;
     PdfPoint at(SheetPoint p) => PdfPoint(
-      areaLeft + (p.x - minX) * scale,
-      areaBottom + (p.y - minY) * scale,
+      ox + (p.x - minX) * scale,
+      oy + (p.y - minY) * scale,
     );
     bool inside(PdfPoint p) =>
-        p.x >= origin.x &&
-        p.x <= origin.x + cellW &&
-        p.y >= origin.y &&
-        p.y <= origin.y + cellH;
+        p.x >= x0 && p.x <= x0 + cellW && p.y >= yBottom && p.y <= yTop;
 
     for (final s in view.segs) {
       final a = at(s.a), b = at(s.b);
+      // Steel is its own colour, so a reader finds it without reading: a
+      // drawing where the bars look like the concrete is a drawing a bar bender
+      // cannot work from.
       canvas
-        ..setStrokeColor(s.strong ? ReportShell.ink : ReportShell.muted)
-        ..setLineWidth(s.strong ? 1.2 : 0.5);
+        ..setStrokeColor(
+          s.layer == SheetLayer.rebar
+              ? const PdfColor.fromInt(0xFF1E6FF3)
+              : (s.layer == SheetLayer.hidden
+                    ? const PdfColor.fromInt(0xFFC77700)
+                    : ReportShell.ink),
+        )
+        ..setLineWidth(s.strong ? 1.6 : 0.5);
       if (s.dashed) {
         _dashed(canvas, a, b);
       } else {
@@ -319,25 +314,24 @@ class StairPdfReport {
       final dx = b.x - a.x, dy = b.y - a.y;
       final len = math.sqrt(dx * dx + dy * dy);
       if (len < 1e-6) continue;
-      // The sign of the offset is which side of the measured line the dimension
-      // sits on: a run measured below a flight has a negative offset, and
-      // dropping the sign put it above the drawing with a cell of white between.
       final nx = -dy / len * d.offset, ny = dx / len * d.offset;
       canvas
         ..setStrokeColor(ReportShell.muted)
-        ..setLineWidth(0.35)
+        ..setLineWidth(0.4)
         ..moveTo(a.x + nx, a.y + ny)
         ..lineTo(b.x + nx, b.y + ny)
         ..strokePath();
       final mid = PdfPoint((a.x + b.x) / 2 + nx, (a.y + b.y) / 2 + ny);
       if (inside(mid)) {
-        canvas.drawString(
-          font,
-          5.6,
-          d.text,
-          mid.x - d.text.length * 1.4,
-          mid.y + 1,
-        );
+        canvas
+          ..setFillColor(ReportShell.muted)
+          ..drawString(
+            font,
+            minPt,
+            d.text,
+            mid.x - d.text.length * 1.8,
+            mid.y + 1,
+          );
       }
     }
 
@@ -345,7 +339,8 @@ class StairPdfReport {
       final from = at(a.from), to = at(a.to);
       canvas
         ..setStrokeColor(ReportShell.ink)
-        ..setLineWidth(0.7)
+        ..setFillColor(ReportShell.ink)
+        ..setLineWidth(0.8)
         ..moveTo(from.x, from.y)
         ..lineTo(to.x, to.y)
         ..strokePath();
@@ -355,60 +350,66 @@ class StairPdfReport {
         final ux = dx / len, uy = dy / len;
         canvas
           ..moveTo(to.x, to.y)
-          ..lineTo(to.x - ux * 3 - uy * 1.4, to.y - uy * 3 + ux * 1.4)
-          ..lineTo(to.x - ux * 3 + uy * 1.4, to.y - uy * 3 - ux * 1.4)
+          ..lineTo(to.x - ux * 4 - uy * 1.8, to.y - uy * 4 + ux * 1.8)
+          ..lineTo(to.x - ux * 4 + uy * 1.8, to.y - uy * 4 - ux * 1.8)
           ..closePath()
           ..fillPath();
       }
       if (a.label.isNotEmpty && inside(to)) {
-        canvas.drawString(font, 5.6, a.label, to.x + 1.5, to.y + 1.5);
+        canvas.drawString(font, minPt, a.label, to.x + 2, to.y + 2);
       }
     }
 
-    // Labels last, and only where they land inside the cell: a label that would
-    // sit on another drawing is dropped rather than printed over it.
-    for (final t in view.texts) {
+    for (final t in labels) {
       final p = at(t.at);
       if (!inside(p)) continue;
-      // Nothing smaller than 5.5 points: a label that cannot be read on the
-      // printed sheet is not a label.
-      final fs = math.max(5.5, math.min(t.heightMm * scale, 11.0));
-      final w = t.text.length * fs * 0.5;
-      final x = switch (t.align) {
+      final fs = math.max(minPt, math.min(t.heightMm * scale, 13.0));
+      final tw = t.text.length * fs * 0.52;
+      var x = switch (t.align) {
         SheetAlign.left => p.x,
-        SheetAlign.centre => p.x - w / 2,
-        SheetAlign.right => p.x - w,
+        SheetAlign.centre => p.x - tw / 2,
+        SheetAlign.right => p.x - tw,
       };
+      x = math.min(x, x0 + cellW - tw - 3);
+      x = math.max(x, x0 + 3);
       canvas
         ..setFillColor(t.bold ? ReportShell.ink : ReportShell.muted)
         ..drawString(font, fs, t.text, x, p.y);
     }
 
-    // The view's name, its paper scale, and its note, in their own strips.
+    canvas.restoreContext();
+
     canvas
       ..setFillColor(ReportShell.ink)
-      ..drawString(font, 9.0, view.title, origin.x + 4, origin.y + cellH - 11);
+      ..drawString(font, 9.5, view.title, x0 + 6, yTop - 13);
+    for (var i = 0; i < lines.length; i++) {
+      canvas
+        ..setFillColor(i == 0 ? ReportShell.ink : ReportShell.muted)
+        ..drawString(font, i == 0 ? 8.2 : minPt, lines[i], x0 + 8, yTop - 30 - i * 12);
+    }
     canvas
       ..setFillColor(ReportShell.muted)
-      ..drawString(
-        font,
-        5.4,
-        '1:$nice',
-        origin.x + cellW - 22,
-        origin.y + cellH - 9,
-      );
-    canvas
-      ..setFillColor(ReportShell.muted)
-      ..drawString(
-        font,
-        6.0,
-        _clip(view.note, ((cellW - 8) / 3.0).floor()),
-        origin.x + 4,
-        origin.y + 3,
-      );
+      ..drawString(font, minPt, '1:$nice', x0 + cellW - 30, yTop - 13);
   }
 
-  /// The nearest scale a reader recognises: 1:10, 1:20, 1:25, 1:50, 1:100.
+  /// Which flights a mark serves: a bar over the landing serves the landings,
+  /// every other bar runs in all the flights.
+  String _flightsOf(StairBarMark m) {
+    final role = m.role.toLowerCase();
+    if (role.contains('landing') || role.contains('support')) {
+      return 'landings';
+    }
+    return '1-${detail.flights.length}';
+  }
+
+  /// The bars a section across this flight actually shows: as many as fit
+  /// across the stair, at the spacing the design gives.
+  String _barsInFlight(StairFlight fl) {
+    final spacing = math.max(fl.design.spacingMm, 1.0);
+    final n = ((detail.space.widthMm - spacing / 2) / spacing).floor();
+    return '${math.max(n, 1)} phi${detail.barDiaMm.round()}';
+  }
+
   static int _niceScale(double ratio) {
     const steps = [5, 10, 20, 25, 50, 75, 100, 150, 200, 250, 500, 1000];
     for (final s in steps) {
@@ -417,16 +418,13 @@ class StairPdfReport {
     return steps.last;
   }
 
-  static String _clip(String s, int max) =>
-      s.length <= max ? s : '${s.substring(0, max - 1)}…';
-
   void _dashed(PdfGraphics canvas, PdfPoint a, PdfPoint b) {
     final dx = b.x - a.x, dy = b.y - a.y;
     final len = math.sqrt(dx * dx + dy * dy);
     if (len < 1e-6) return;
     final ux = dx / len, uy = dy / len;
     var t = 0.0;
-    const dash = 2.2, gap = 1.4;
+    const dash = 2.6, gap = 1.8;
     while (t < len) {
       final end = math.min(t + dash, len);
       canvas
@@ -436,4 +434,149 @@ class StairPdfReport {
       t = end + gap;
     }
   }
+
+  // ---------------------------------------------------------------------------
+  // The bar schedule. One row per mark; the weight column adds up to the steel
+  // in the heading, and the last row says so.
+  // ---------------------------------------------------------------------------
+  void _schedule(PdfGraphics canvas, PdfFont font, double yTop) {
+    const rowH = 15.0;
+    const cols = [
+      (0.0, 'MARK'),
+      (0.045, 'WHAT IT IS'),
+      (0.235, 'FACE'),
+      (0.272, 'FLIGHTS'),
+      (0.330, 'BAR'),
+      (0.380, 'SPACING'),
+      (0.440, 'COUNT'),
+      (0.490, 'CUT'),
+      (0.570, 'TOTAL LENGTH'),
+      (0.690, 'WEIGHT'),
+    ];
+    final w = 1170.55;
+
+    canvas
+      ..setFillColor(ReportShell.ink)
+      ..drawString(font, 12, 'BAR SCHEDULE', 0, yTop - 11);
+    var y = yTop - 26;
+
+    void rule(double at) {
+      canvas
+        ..setStrokeColor(ReportShell.rule)
+        ..setLineWidth(0.5)
+        ..moveTo(0, at)
+        ..lineTo(w, at)
+        ..strokePath();
+    }
+
+    // Header.
+    canvas.setFillColor(ReportShell.ink);
+    for (final c in cols) {
+      canvas.drawString(font, minPt, c.$2, c.$1 * w, y);
+    }
+    rule(y - 4);
+    y -= rowH;
+
+    void row(List<String> cells, {bool bold = false}) {
+      canvas.setFillColor(bold ? ReportShell.ink : ReportShell.muted);
+      for (var i = 0; i < cells.length && i < cols.length; i++) {
+        canvas.drawString(font, minPt, cells[i], cols[i].$1 * w, y);
+      }
+      y -= rowH;
+    }
+
+    for (final m in detail.marks) {
+      row([
+        m.mark,
+        m.role,
+        m.position,
+        _flightsOf(m),
+        'phi ${m.diameterMm.round()}',
+        '${m.spacingMm.round()} mm',
+        '${m.count}',
+        '${m.cutLengthMm.round()} mm',
+        '${(m.count * m.cutLengthMm / 1000).toStringAsFixed(1)} m',
+        '${m.massKg.toStringAsFixed(1)} kg',
+      ]);
+    }
+    rule(y + rowH - 4);
+    final count = detail.marks.fold<int>(0, (a, m) => a + m.count);
+    final length = detail.marks.fold<double>(
+      0,
+      (a, m) => a + m.count * m.cutLengthMm,
+    );
+    row([
+      'TOTAL',
+      '${detail.marks.length} marks',
+      '',
+      '',
+      '',
+      '',
+      '$count',
+      '',
+      '${(length / 1000).toStringAsFixed(1)} m',
+      '${detail.totalMassKg.toStringAsFixed(1)} kg',
+    ], bold: true);
+  }
+
+  // ---------------------------------------------------------------------------
+  // The title block, at the bottom edge where a sheet carries it.
+  // ---------------------------------------------------------------------------
+  void _titleBlock(
+    PdfGraphics canvas,
+    PdfFont font,
+    int sheetNumber,
+    int sheetCount,
+    double h,
+  ) {
+    final w = 1170.55;
+    canvas
+      ..setStrokeColor(ReportShell.rule)
+      ..setLineWidth(0.6)
+      ..drawRect(0.5, 0.5, w - 1, h)
+      ..strokePath();
+
+    final cells = [
+      (0.0, 'PROJECT', projectName),
+      (0.25, 'SHEET', 'Stair: plan, elevation, sections, schedule'),
+      (0.62, 'REVISION', revision.isEmpty ? 'A' : revision),
+      (0.72, 'DATE', '${date.day}/${date.month}/${date.year}'),
+      (0.86, 'SHEET NO.', '$sheetNumber of $sheetCount'),
+    ];
+    for (final c in cells) {
+      canvas
+        ..setFillColor(ReportShell.muted)
+        ..drawString(font, minPt, c.$2, c.$1 * w + 6, h - 9);
+      canvas
+        ..setFillColor(ReportShell.ink)
+        ..drawString(font, 8, c.$3, c.$1 * w + 6, h - 22);
+    }
+  }
+
+  String get _sheetTitle {
+    final n = detail.space.flights;
+    final arrangement = switch (n) {
+      1 => 'ONE FLIGHT',
+      2 => 'TWO FLIGHTS',
+      _ => 'THREE FLIGHTS',
+    };
+    return 'STAIR — $arrangement, TYPICAL FLOOR';
+  }
+
+  String get _headline {
+    final s = detail.space;
+    return '${s.totalRisers} risers of ${s.riserMm.round()} mm, going '
+        '${s.treadMm.round()} mm, 2R + T = ${s.comfortMm.round()} mm, slope '
+        '${s.slopeDeg.toStringAsFixed(1)} deg  ·  waist '
+        '${detail.flights.map((f) => f.thicknessMm.round()).join('/')} mm, '
+        'cover ${detail.coverMm.round()} mm, L_d = ${detail.ldMm.round()} mm  ·  '
+        'Steel ${detail.totalMassKg.toStringAsFixed(1)} kg';
+  }
+
+  /// The note the pack prints under its title block.
+  String get notes =>
+      'ECP 203-2025 has no stair clause: the flight is designed as a one-way '
+      'solid slab under 6-2-1-1-1, 6-2-1-2 and 6-2-1-3. Geometry limits: '
+      '${StairRules.buildingCode} (the building code, not ECP 203). The steel '
+      'over a support is at the top face: the moment there is negative.';
 }

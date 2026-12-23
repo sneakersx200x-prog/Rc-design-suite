@@ -245,15 +245,15 @@ class StairDrawing {
       // is drawn dashed, because a solid line would read as a flight at this
       // level.
       if (space.flights == 3) {
-        for (final g in _rect(0, 0, run, w)) {
+        const inset = 60.0;
+        for (final g in _rect(inset, inset, run - 2 * inset, w - 2 * inset)) {
           segs.add(SheetSeg(g.a, g.b, dashed: true, layer: SheetLayer.hidden));
         }
         texts.add(
           SheetText(
-            SheetPoint(run * 0.5, w * 0.5),
+            SheetPoint(inset + 80, w - 120),
             'FLIGHT 3 ABOVE',
             heightMm: 45,
-            align: SheetAlign.centre,
           ),
         );
       }
@@ -281,7 +281,7 @@ class StairDrawing {
       if (x > run - 1) break;
       texts.add(
         SheetText(
-          SheetPoint(x, w * 0.5),
+          SheetPoint(x, w * 0.28),
           '$k',
           heightMm: 45,
           align: SheetAlign.centre,
@@ -692,6 +692,26 @@ class StairDrawing {
       }
       segs.add(SheetSeg(SheetPoint(0, y), SheetPoint(depth, y)));
       final half = space.risersPerFlight.first * riser;
+      // The levels, at every landing: a stair elevation without them is a
+      // picture, not a drawing.
+      var level = 0.0;
+      texts.add(
+        SheetText(
+          SheetPoint(depth + 40, 0),
+          '+0.00',
+          heightMm: 55,
+        ),
+      );
+      for (var f = 0; f < space.flights; f++) {
+        level += space.risersPerFlight[f] * riser;
+        texts.add(
+          SheetText(
+            SheetPoint(depth + 40, level),
+            '+${(level / 1000).toStringAsFixed(2)}',
+            heightMm: 55,
+          ),
+        );
+      }
       segs.add(SheetSeg(const SheetPoint(0, 0), SheetPoint(0, half)));
       segs.add(SheetSeg(SheetPoint(depth, half), SheetPoint(depth, y)));
       dims.add(
@@ -897,6 +917,106 @@ class StairDrawing {
           'The bottom bars are S1, the distribution steel above them is S3, and '
           'the steel over a support is S2 at the top face, because the moment '
           'there is negative.',
+    );
+  }
+
+  /// The section through one flight, at its own thickness and with its own bars
+  /// named: a dog-leg whose flights differ in span must not be drawn at one
+  /// flight's section.
+  static StairView sectionForFlight(StairDetail detail, StairFlight flight) {
+    final space = detail.space;
+    final segs = <SheetSeg>[];
+    final texts = <SheetText>[];
+    final arrows = <SheetArrow>[];
+    final dims = <SheetDim>[];
+
+    final w = space.widthMm;
+    final waist = flight.thicknessMm;
+    final cover = detail.coverMm;
+    final phi = detail.barDiaMm;
+    final spacing = flight.design.spacingMm;
+    final rise = space.riserMm;
+    final tread = space.treadMm;
+
+    segs.addAll(_rect(0, 0, w, waist));
+    segs.addAll(_rect(0, waist, tread, rise));
+    segs.add(
+      SheetSeg(
+        const SheetPoint(0, 0),
+        SheetPoint(w, waist),
+        dashed: true,
+        layer: SheetLayer.hidden,
+      ),
+    );
+
+    // As many bars as the schedule counts for this flight: one at each edge and
+    // the rest at no more than the design spacing between them. A section that
+    // draws five bars under a schedule that orders seven is a section a bar
+    // bender cannot use.
+    final barY = cover + phi / 2;
+    final bars = (w / spacing).ceil() + 1;
+    final step = bars > 1 ? w / (bars - 1) : w;
+    for (var i = 0; i < bars; i++) {
+      final x = i * step;
+      segs.add(
+        SheetSeg(
+          SheetPoint(x - phi / 2, barY),
+          SheetPoint(x + phi / 2, barY),
+          strong: true,
+          layer: SheetLayer.rebar,
+        ),
+      );
+    }
+    final distY = cover + phi + 12;
+    segs.add(
+      SheetSeg(
+        SheetPoint(0, distY),
+        SheetPoint(w, distY),
+        strong: true,
+        layer: SheetLayer.rebar,
+      ),
+    );
+
+    dims.add(SheetDim(const SheetPoint(0, 0), SheetPoint(0, waist), 't ${waist.round()}'));
+    dims.add(
+      SheetDim(
+        const SheetPoint(0, 0),
+        SheetPoint(0, cover),
+        'c ${cover.round()}',
+        offset: -70,
+      ),
+    );
+    dims.add(
+      SheetDim(
+        SheetPoint(0, waist),
+        SheetPoint(tread, waist),
+        'GOING ${tread.round()}',
+      ),
+    );
+
+    final area = flight.design.asRequired;
+    texts.add(
+      SheetText(
+        SheetPoint(w - 10, barY + 26),
+        'S1 ${bars} phi${phi.round()} @ ${spacing.round()}',
+        heightMm: 40,
+        align: SheetAlign.right,
+      ),
+    );
+
+    return StairView(
+      title: 'SECTION ${flight.index}',
+      segs: segs,
+      texts: texts,
+      arrows: arrows,
+      dims: dims,
+      widthMm: w,
+      heightMm: waist + rise + 220,
+      direction: 0,
+      note:
+          'Flight ${flight.index}: ${bars} bars of phi ${phi.round()} at '
+          '${spacing.round()} mm, As ${area.round()} mm2/m, waist '
+          '${waist.round()} mm.',
     );
   }
 
