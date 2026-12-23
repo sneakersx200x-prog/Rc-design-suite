@@ -741,24 +741,41 @@ class _FoldableNoteState extends State<_FoldableNote> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        guideText(widget.text, widget.style, maxLines: _open ? null : 4),
-        GestureDetector(
-          onTap: () => setState(() => _open = !_open),
-          child: Padding(
-            padding: const EdgeInsets.only(top: 2),
-            child: Text(
-              _open ? tr('أقل') : tr('الباقي'),
-              style: widget.style.copyWith(
-                fontWeight: FontWeight.w700,
-                color: Sheet.p.muted,
-              ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // The tap only exists when there is something behind it: a short note
+        // that fits in four lines gets no control at all.
+        final painter = TextPainter(
+          text: TextSpan(text: widget.text, style: widget.style),
+          textDirection: directionOf(widget.text),
+          maxLines: 4,
+        )..layout(maxWidth: constraints.maxWidth);
+        final overflows = painter.didExceedMaxLines;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            guideText(
+              widget.text,
+              widget.style,
+              maxLines: _open || !overflows ? null : 4,
             ),
-          ),
-        ),
-      ],
+            if (overflows)
+              GestureDetector(
+                onTap: () => setState(() => _open = !_open),
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Text(
+                    _open ? tr('أقل') : tr('الباقي'),
+                    style: widget.style.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: Sheet.p.muted,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }
