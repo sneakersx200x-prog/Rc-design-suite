@@ -234,8 +234,11 @@ double _floorLimit(double mm) => (mm * 10).floorToDouble() / 10;
 
 const String kAggregateClause = 'بند الركام — اشتراطات استخدام الركام';
 const String kAggregatePage = 'ص.٢-٣';
-const String kSpacingClause = '7-3-3-1';
-const String kSpacingPage = 'ص.٧-٦';
+
+/// The spacing clause and its page, in one place: the page is still being
+/// confirmed against the copy's own footer, and when it changes it changes here.
+const String kSpacingClause = SpacingRequirement.clause;
+const String kSpacingPage = SpacingRequirement.page;
 
 AggregateResult computeAggregate(AggregateInputs i) {
   final checks = <AggregateCheck>[];
@@ -644,6 +647,14 @@ class SpacingAudit {
 
   /// One sentence for the screen and the schedule.
   final String line;
+
+  /// True where at least one move makes the section pour.
+  bool get hasFix => fixes.isNotEmpty;
+
+  /// What the screen says when nothing fits: no invented fix.
+  String get noFixLine =>
+      'مفيش حل بالمقاسات المتاحة: مش صفوف ولا قطر أصغر ولا توسيع '
+      'بيدخل جوه ${_mm(0)} — القطاع نفسه محتاج مراجعة';
 }
 
 /// The clear spacing a row of bars leaves, and whether that is enough.
