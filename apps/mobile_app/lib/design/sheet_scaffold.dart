@@ -52,19 +52,13 @@ class SheetScaffold extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              context.palette.groundTop,
-              context.palette.ground,
-              context.palette.groundBottom,
-            ],
+            colors: [context.palette.groundTop, context.palette.ground, context.palette.groundBottom],
           ),
         ),
         child: Stack(
           children: [
             Positioned.fill(
-              child: CustomPaint(
-                painter: SheetGrid(color: context.palette.grid),
-              ),
+              child: CustomPaint(painter: SheetGrid(color: context.palette.grid)),
             ),
             SafeArea(
               child: Column(
@@ -214,59 +208,96 @@ class SheetTabs extends StatelessWidget {
   final int index;
   final ValueChanged<int> onTap;
 
+  /// The tab's own text style, so the width can be measured before it is drawn.
+  TextStyle _style(BuildContext context, int i) => TextStyle(
+    fontFamily: 'Manrope',
+    fontFamilyFallback: const ['NotoSansArabic'],
+    fontSize: 10,
+    letterSpacing: 1.4,
+    fontWeight: FontWeight.w700,
+    color: index == i ? context.palette.ink : context.palette.muted,
+  );
+
+  /// One tab. [expanded] fills an equal share of the bar; otherwise the tab is
+  /// as wide as its own label, which is what a scrolling bar needs.
+  Widget _tab(BuildContext context, int i, {required bool expanded}) {
+    final child = InkWell(
+      onTap: () => onTap(i),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              color: index == i ? MColors.blue500 : Colors.transparent,
+              width: 2,
+            ),
+          ),
+        ),
+        child: AnimatedDefaultTextStyle(
+          duration: const Duration(milliseconds: 160),
+          curve: Curves.easeOut,
+          style: _style(context, i),
+          child: Text(
+            tr(tabs[i]),
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            softWrap: false,
+          ),
+        ),
+      ),
+    );
+    return expanded ? Expanded(child: child) : child;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
         border: Border(
-          bottom: BorderSide(
-            color: context.palette.fill.withValues(alpha: 0.09),
-          ),
+          bottom: BorderSide(color: context.palette.fill.withValues(alpha: 0.09)),
         ),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 10),
-      child: Row(
-        children: [
-          for (var i = 0; i < tabs.length; i++)
-            Expanded(
-              child: InkWell(
-                onTap: () => onTap(i),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  decoration: BoxDecoration(
-                    border: Border(
-                      bottom: BorderSide(
-                        color: index == i
-                            ? MColors.blue500
-                            : Colors.transparent,
-                        width: 2,
-                      ),
-                    ),
-                  ),
-                  child: AnimatedDefaultTextStyle(
-                    duration: const Duration(milliseconds: 160),
-                    curve: Curves.easeOut,
-                    style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: ['NotoSansArabic'],
-                      fontSize: 10,
-                      letterSpacing: 1.4,
-                      fontWeight: FontWeight.w700,
-                      color: index == i
-                          ? context.palette.ink
-                          : context.palette.muted,
-                    ),
-                    child: Text(
-                      tr(tabs[i]),
-                      textAlign: TextAlign.center,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ),
-              ),
+      // The bar is as wide as the screen, and the labels are not: on a 360 dp
+      // phone at 1.5 or 2.0 text, four tabs do not fit in equal shares and the
+      // ellipsis turns "COLUMN M-N" into "COLUMN...". Measured first, then the
+      // bar scrolls rather than cutting the words - a label that is cut is a
+      // tab he cannot read.
+      child: LayoutBuilder(
+        builder: (context, cons) {
+          var needed = 0.0;
+          for (var i = 0; i < tabs.length; i++) {
+            final tp = TextPainter(
+              text: TextSpan(text: tr(tabs[i]), style: _style(context, i)),
+              textDirection: Directionality.of(context),
+              // The measure has to use the reader's text size, or the bar
+              // decides it fits and then cuts the label at 1.5 and 2.0.
+              textScaler: MediaQuery.textScalerOf(context),
+              maxLines: 1,
+            )..layout();
+            needed += tp.width + 24;
+          }
+          if (needed <= cons.maxWidth || tabs.isEmpty) {
+            return Row(
+              children: [
+                for (var i = 0; i < tabs.length; i++)
+                  _tab(context, i, expanded: true),
+              ],
+            );
+          }
+          // The bar scrolls rather than cutting a label: on a phone the next
+          // tab peeking past the edge is the sign that there is more to the
+          // right, which a half-drawn word with an ellipsis never was.
+          return SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (var i = 0; i < tabs.length; i++)
+                  _tab(context, i, expanded: false),
+              ],
             ),
-        ],
+          );
+        },
       ),
     );
   }
@@ -361,10 +392,7 @@ class SectionLabel extends StatelessWidget {
                   ),
                   const SizedBox(width: gap),
                   Expanded(
-                    child: Container(
-                      height: 1,
-                      color: context.palette.hairline,
-                    ),
+                    child: Container(height: 1, color: context.palette.hairline),
                   ),
                 ],
               ),
@@ -394,9 +422,7 @@ class SectionLabel extends StatelessWidget {
               ),
             ),
             const SizedBox(width: gap),
-            Expanded(
-              child: Container(height: 1, color: context.palette.hairline),
-            ),
+            Expanded(child: Container(height: 1, color: context.palette.hairline)),
             if (trailing != null) ...[
               const SizedBox(width: gap),
               SizedBox(
@@ -441,9 +467,7 @@ class SheetField extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
           color: context.palette.fill.withValues(alpha: 0.035),
-          border: Border.all(
-            color: context.palette.fill.withValues(alpha: 0.09),
-          ),
+          border: Border.all(color: context.palette.fill.withValues(alpha: 0.09)),
         ),
         child: Row(
           children: [
@@ -565,9 +589,7 @@ class SheetValue extends StatelessWidget {
                     style: MTypeSheet.of(context).item.copyWith(
                       fontFamily: 'Manrope',
                       fontFamilyFallback: ['NotoSansArabic'],
-                      color: missing
-                          ? context.palette.muted
-                          : context.palette.ink,
+                      color: missing ? context.palette.muted : context.palette.ink,
                     ),
                   ),
                 ),
@@ -589,8 +611,7 @@ class SheetValue extends StatelessWidget {
                       unit,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: MTypeSheet.of(context).unit
-                          .copyWith(fontFamily: 'Manrope'),
+                      style: MTypeSheet.of(context).unit.copyWith(fontFamily: 'Manrope'),
                     ),
                   ),
                 ),
@@ -618,8 +639,7 @@ class SheetValue extends StatelessWidget {
                   Expanded(
                     child: Text(
                       [?source, ?note].join('   '),
-                      style: MTypeSheet.of(context).meta
-                          .copyWith(fontFamily: 'Manrope'),
+                      style: MTypeSheet.of(context).meta.copyWith(fontFamily: 'Manrope'),
                     ),
                   ),
                 ],
