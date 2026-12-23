@@ -319,11 +319,12 @@ class StairEngine {
         : 0.0;
     final dist = math.max(0.2 * as, 4 * math.pi * i.barMm * i.barMm / 4);
 
-    // The reference designs a step strip: one going wide (S), one metre along
-    // the slope, loaded over S, with the steel given per step and bars counted
-    // per step (ref. pp.18-19). It is the same design as the per-metre one
-    // scaled by S, so both are reported: the per-metre number is what the code
-    // form takes, the per-step number is what a bender counts.
+    // The reference designs a step strip one metre wide and one going (S) long
+    // along the slope, loaded over S, with the steel given per step and bars
+    // counted per step (ref. pp.18-19). S is the going; the 1.0 m in the
+    // reference's O.W. is the width of the strip, so a going and a width are
+    // never multiplied together. The per-step number is the per-metre number
+    // times S, and the bar count is what a bender counts for one step.
     final goingM = i.goingMm / 1000;
     final loadPerStepStripKnm = wu * goingM;
     final momentPerStepKnm = mDesign * goingM;

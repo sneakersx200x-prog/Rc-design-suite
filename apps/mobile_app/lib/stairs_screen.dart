@@ -435,7 +435,15 @@ class _StairsScreenState extends State<StairsScreen> {
         label: 'Steel per step',
         value: r.asPerStepMm2.toStringAsFixed(0),
         unit: 'mm2/step',
-        source: 'step strip S = ${(r.goingM * 1000).round()} mm, ref. pp.18-19',
+        source:
+            'S = going (${(r.goingM * 1000).round()} mm), 1.0 m = width; '
+            'reference p.18-19',
+      ),
+      SheetValue(
+        label: 'Bars per step',
+        value: '${r.barsPerStep}',
+        unit: 'bars / step',
+        source: 'per step, not the S1 count across the width',
       ),
       SheetValue(
         label: 'Design moment M cos theta',
