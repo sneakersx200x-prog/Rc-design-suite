@@ -121,7 +121,7 @@ class SheetTopBar extends StatelessWidget {
     final name = tr(title);
     final eyebrow = tr(subtitle);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 10, 16, 10),
+      padding: const EdgeInsets.fromLTRB(8, 10, 10, 10),
       child: Row(
         children: [
           IconButton(
@@ -132,38 +132,63 @@ class SheetTopBar extends StatelessWidget {
               color: context.palette.muted,
             ),
             padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+            constraints: const BoxConstraints(minWidth: 28, minHeight: 34),
           ),
           const SizedBox(width: 4),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: MTypeSheet.of(context).screen.copyWith(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
+                // The name is the first thing read on a screen and it is
+                // never cut. A screen that adds a fourth action has to take
+                // that room from somewhere, and it does not take it from the
+                // title: the title keeps its whole word and shrinks by the few
+                // percent it needs instead of turning 'Footings' into 'Footi…'.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    name,
+                    maxLines: 1,
+                    style: MTypeSheet.of(context).screen.copyWith(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                    ),
                   ),
                 ),
                 const SizedBox(height: 3),
-                Text(
-                  eyebrow,
-                  // Two lines, not one: an eyebrow that clips reads as a bug at
-                  // the top of a screen, and a wrapped one reads as a label.
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: MTypeSheet.of(context).eyebrow.copyWith(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
+                // One line, and it stays one line: the eyebrow names the sheet
+                // and the tab, and a wrapped eyebrow pushes the tabs down on
+                // one screen and not on the next.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    eyebrow,
+                    maxLines: 1,
+                    style: MTypeSheet.of(context).eyebrow.copyWith(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                    ),
                   ),
                 ),
               ],
             ),
           ),
-          ...?actions,
+          // The actions take the room their icons need and not the room a
+          // thumb target wants: this bar is one row of a sheet, and every
+          // pixel an empty margin takes is a pixel the screen's name loses.
+          if (actions != null)
+            IconButtonTheme(
+              data: IconButtonThemeData(
+                style: IconButton.styleFrom(
+                  minimumSize: const Size(34, 34),
+                  padding: EdgeInsets.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+              ),
+              child: Row(mainAxisSize: MainAxisSize.min, children: actions!),
+            ),
           StateChip(word: stateWord, color: stateColor),
         ],
       ),
