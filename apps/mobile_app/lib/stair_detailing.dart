@@ -399,21 +399,51 @@ class StairDetailer {
     final inclined = space.flightRunMm / math.cos(theta);
     final legBottom = math.min(ld, landing);
     final legTop = math.min(ld, landing);
-    final s1Length = legBottom + inclined + legTop + 2 * bendProjection;
+    // One bend, at the bottom kink, and that is all: the bottom kink is convex
+    // and its bend closes towards the cover, so the thrust the bend develops
+    // pushes into the concrete. The top kink is concave - the flight meets the
+    // upper landing - and a bend there throws the thrust outward, away from the
+    // corner, which straightens the bar and spalls the cover off. The bars run
+    // straight through a concave kink, each side passing the corner by L_d.
+    final s1Length = legBottom + inclined + legTop + bendProjection;
     marks.add(
       StairBarMark(
         mark: 'S1',
-        role: 'main bottom, cranked at both kinks',
+        role: 'main bottom, one crank at the bottom kink, straight into the '
+            'top landing',
         diameterMm: base.barMm,
         spacingMm: spacingMain,
         count: mainCount * flightCount,
         cutLengthMm: s1Length,
-        shape: 'crank',
+        shape: 'one crank',
         position: 'bottom',
         areaPerMetre: asMain,
         source:
             'As from the one-way slab design, 6-2-1-1-1 to 6-2-1-3; '
-            'anchorage L_d, Eq 4-66 (4-50)',
+            'anchorage L_d, Eq 4-66 (4-50); no bend at the concave kink, '
+            'detailing practice',
+      ),
+    );
+
+    // ---- S1A: the upper landing's bottom bars, straight into the flight ----
+    // The other half of the same rule. At a concave kink the two bars cross
+    // rather than bend: the flight's bars run into the landing (S1) and the
+    // landing's bars run into the flight (S1A), and each passes the corner by
+    // L_d, so the two lengths overlap and the corner is tied without a bend.
+    marks.add(
+      StairBarMark(
+        mark: 'S1A',
+        role: 'upper landing bottom, straight into the flight',
+        diameterMm: base.barMm,
+        spacingMm: spacingMain,
+        count: mainCount * flightCount,
+        cutLengthMm: legTop + math.min(ld, landing),
+        shape: 'straight',
+        position: 'bottom',
+        areaPerMetre: asMain,
+        source:
+            'the landing side of the concave kink; L_d past the corner, '
+            'Eq 4-66 (4-50); detailing practice',
       ),
     );
 
@@ -702,10 +732,14 @@ class StairDetailer {
         'The 2025 print has no stair clause. The flight is designed as a '
             'one-way solid slab under 6-2-1-1-1, 6-2-1-2 and 6-2-1-3, and the '
             'drawing says so where a reader will look for a clause.',
-        'The main bar is cranked at both kinks: ${space.slopeDeg.toStringAsFixed(1)} '
-            'degrees at each, a 4 phi bend, and L_d = ${ld.toStringAsFixed(0)} mm '
-            'into the landing at each end. The crank is practice, the anchorage '
-            'is Eq 4-66.',
+        'The main bar is cranked at the bottom kink only: '
+            '${space.slopeDeg.toStringAsFixed(1)} degrees, a 4 phi bend, with '
+            'L_d = ${ld.toStringAsFixed(0)} mm into the bottom landing. At the '
+            'top kink the kink is concave and the bars are not bent: S1 runs '
+            'straight into the landing and S1A, the landing bar, runs straight '
+            'into the flight, each passing the corner by L_d. A bend at a '
+            'concave kink throws its thrust away from the corner and spalls the '
+            'cover. The crank is practice, the anchorage is Eq 4-66.',
         'The steel over each support is at the top face, because the moment '
             'there is negative: S2. The workbook row that reads a third of the '
             'midspan steel over the support is the bottom bars continuing past '

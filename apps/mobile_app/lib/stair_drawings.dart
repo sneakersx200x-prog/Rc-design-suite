@@ -496,8 +496,10 @@ class StairDrawing {
       ),
     );
 
-    // The cranked main bar: cover above the soffit, flat in each landing, bent
-    // at both kinks.
+    // The main bar: cover above the soffit, flat in the bottom landing, one
+    // bend at the bottom kink, and then straight through the top kink and on
+    // into the landing. The top kink is concave, and a bar bent there throws
+    // its thrust away from the corner and spalls the cover.
     final barLine = cover + phi / 2;
     final proj = barLine * math.tan(theta / 2);
     final bottomBarY = soffitAt(0) + barLine;
@@ -518,10 +520,27 @@ class StairDrawing {
         layer: SheetLayer.rebar,
       ),
     );
+    // Straight past the top kink by L_d, still on the slope: the bar does not
+    // turn at a concave corner, it runs on into the landing's concrete.
+    final past = math.min(landing, runEnd * 0.5);
     segs.add(
       SheetSeg(
         SheetPoint(runEnd - proj, topBarY),
+        SheetPoint(
+          runEnd - proj + past * math.cos(theta),
+          topBarY - past * math.sin(theta),
+        ),
+        strong: true,
+        layer: SheetLayer.rebar,
+      ),
+    );
+    // S1A: the landing's own bottom bar, running the other way through the same
+    // corner and passing it by L_d, so the two overlap without a bend.
+    segs.add(
+      SheetSeg(
         SheetPoint(runEnd + landing - cover, topBarY),
+        SheetPoint(runEnd - proj + (past - landing) * math.cos(theta),
+            topBarY - (past - landing) * math.sin(theta)),
         strong: true,
         layer: SheetLayer.rebar,
       ),
@@ -552,7 +571,7 @@ class StairDrawing {
     texts.add(
       SheetText(
         SheetPoint(runEnd * 0.45, topBarY - 90),
-        'S1 CRANKED',
+        'S1 ONE CRANK · S1A STRAIGHT',
         heightMm: 45,
       ),
     );
@@ -618,7 +637,7 @@ class StairDrawing {
       SheetText(
         SheetPoint(-landing, soffitAt(0) - 320),
         'WAIST ${waist.round()} mm  ·  COVER ${cover.round()} mm  ·  '
-        'MAIN BARS CRANKED AT BOTH KINKS',
+        'ONE CRANK AT THE BOTTOM KINK, STRAIGHT AT THE CONCAVE TOP KINK',
         heightMm: 50,
       ),
     );

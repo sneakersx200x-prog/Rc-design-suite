@@ -22,7 +22,7 @@ StairDetail _detail([StairSpaceInput? space, StairInput? base]) {
 void main() {
   test('the marks a stair is built from', () {
     final d = _detail();
-    expect(d.marks.map((m) => m.mark), ['S1', 'S2', 'S3', 'S4', 'S5']);
+    expect(d.marks.map((m) => m.mark), ['S1', 'S1A', 'S2', 'S3', 'S4', 'S5']);
     for (final m in d.marks) {
       expect(m.cutLengthMm, greaterThan(0));
       expect(m.count, greaterThan(0));
@@ -34,7 +34,9 @@ void main() {
   test('the main bar is cranked and its bend fits the waist', () {
     final d = _detail();
     final s1 = d.marks.firstWhere((m) => m.mark == 'S1');
-    expect(s1.shape, 'crank');
+    // One crank, at the bottom kink. The top kink is concave and the bar
+    // passes it straight, which is why S1A exists.
+    expect(s1.shape, 'one crank');
     expect(d.crank.angleDeg, greaterThan(0));
     expect(d.crank.bendRadiusMm, 2 * d.barDiaMm);
     expect(d.crank.fits, isTrue);
