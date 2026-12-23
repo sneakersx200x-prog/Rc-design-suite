@@ -498,7 +498,7 @@ List<EquationRow> beamFlexureRows({
           ? 'the section carries nothing at this steel'
           : '${_n(point.demandKNm, 1)} / ${_n(mu, 1)}',
       result: mu <= 1e-9 ? '-' : _n(point.demandKNm / mu, 3),
-      unit: '-',
+      unit: '',
       source: EquationSource.office,
     ),
   ];
