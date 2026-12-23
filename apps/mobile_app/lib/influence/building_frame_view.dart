@@ -39,14 +39,48 @@ class _BuildingFrameViewState extends State<BuildingFrameView> {
   int _ilKind = 2; // 0 = R (reaction at the first base), 1 = Q, 2 = M
   double _targetX = 0.5;
 
-  /// The project's own model, read the same way the beams and columns screens
-  /// read it. Nothing is typed on this screen: it shows the building.
-  BuildingModel get _building => BuildingModel(
-    xSpans: AppState.instance.numbers('model', 'xSpans', const [5, 5, 5]),
-    ySpans: AppState.instance.numbers('model', 'ySpans', const [6, 6]),
-    floors: AppState.instance.number('model', 'floors', 5).round(),
-    storeyHeightM: AppState.instance.number('model', 'storeyHeightM', 3.1),
-    loads: AppState.instance.loads,
+  /// The project's own model, exactly as every other screen reads it, storey
+  /// heights included. This screen used to build its own from a single height,
+  /// which threw away the per-storey heights the project holds and solved a
+  /// building whose storeys are all equal - a model of its own making, not the
+  /// one on screen. Nothing is typed here: it shows the building.
+  BuildingModel get _building => AppState.instance.model;
+
+  /// No open project, no building. The screen says so instead of drawing a
+  /// default one: a number about a building that is not his is worse than no
+  /// number.
+  bool get _hasProject => AppState.instance.project != null;
+
+  /// No open project: say what is missing, and draw nothing.
+  Widget _missingInputs(Palette p) => Padding(
+    padding: const EdgeInsets.all(16),
+    child: Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: p.surface,
+        borderRadius: BorderRadius.circular(Radii.card),
+        border: Border.all(color: p.warning),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'مدخلات ناقصة',
+            style: TextStyle(
+              color: p.warning,
+              fontSize: 14,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'مفيش مشروع مفتوح، فمفيش مبنى أقرأ منه المناسيب والبحور. '
+            'افتح مشروع أو اكتب أبعاده من شاشة المشروع، والشاشة تقرا منه.',
+            style: TextStyle(color: p.textSecondary, fontSize: 12, height: 1.6),
+          ),
+        ],
+      ),
+    ),
   );
 
   @override
@@ -58,6 +92,7 @@ class _BuildingFrameViewState extends State<BuildingFrameView> {
       p.accent,
       p.warning,
     );
+    if (!_hasProject) return _missingInputs(p);
     final building = _building;
     final lines = _axis == 'X' ? building.ySpans : building.xSpans;
     final line = _line < 0

@@ -9,6 +9,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../influence/influence_screen.dart';
 import '../levels_screen.dart';
 import '../load_chain_screen.dart';
 
@@ -171,6 +172,16 @@ class _HomePremiumState extends State<HomePremium> {
       GlyphKind.analysis,
       _Engine.ownEngine,
       (_) => const AnalysisScreen(),
+    ),
+    // The internal actions and influence lines: N, Q, M at a section of a beam,
+    // a truss or the project's own frame, and the unit-load line that goes with
+    // them. It reads the open project, so it sits beside Analysis.
+    _Module(
+      'Influence',
+      'N, Q, M and influence lines',
+      GlyphKind.analysis,
+      _Engine.ownEngine,
+      (_) => const InfluenceScreen(),
     ),
     _Module(
       'Reports',
