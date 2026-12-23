@@ -714,7 +714,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
       if (t.innerTieCount > 0)
         line([
           'S2',
-          tr('inner tie, 0.6 of the outer'),
+          trf('inner ties, {0} per set at 0.6 of the outer', [sym('${t.innerTieCount}')]),
           sym('Ø${mm(t.diaMm)}'),
           '\u2014',
           sym('${t.innerTieCount * t.count}'),

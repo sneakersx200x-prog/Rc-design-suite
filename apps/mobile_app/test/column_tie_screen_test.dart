@@ -113,7 +113,13 @@ void main() {
     if (tie.innerTieCount > 0) {
       expect(printed, contains('S2'));
       expect(printed, contains(sym('${tie.innerKg.toStringAsFixed(1)} kg')));
+      // The number is the inner ties of the whole group: so many per set, times
+      // the sets. The row says how many per set, or the number reads as double.
       expect(printed, contains(sym('${tie.innerTieCount * tie.count}')));
+      expect(
+          printed,
+          contains(trf('inner ties, {0} per set at 0.6 of the outer',
+              [sym('${tie.innerTieCount}')])));
     }
 
     // The row above the detail prints the same length, in millimetres.
