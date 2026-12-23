@@ -196,7 +196,9 @@ class ProjectStore {
     }
     Directory docs;
     try {
-      docs = _docsRoot ?? await getApplicationDocumentsDirectory();
+      docs = _docsRoot ?? await _platformFolder();
+    } on StorageFailure {
+      rethrow;
     } catch (e) {
       throw StorageFailure('find the app documents folder', '(platform)', e);
     }
@@ -211,6 +213,37 @@ class ProjectStore {
     _root = dir;
     _folder = dir.path.split(Platform.pathSeparator).last;
     return dir;
+  }
+
+  /// Where the app keeps its projects, with a fallback chain.
+  ///
+  /// One call to one platform folder is a single point of failure: a phone that
+  /// refuses the documents directory (scoped storage, a folder that was never
+  /// created, a permission the manifest does not carry) would leave the app
+  /// unable to save anything, and the button would look like it did nothing.
+  /// Each candidate is tried in turn and the first one that exists or can be
+  /// created wins; only when every one of them fails is an error raised, and it
+  /// names each attempt rather than the first.
+  Future<Directory> _platformFolder() async {
+    final attempts = <String>[];
+    for (final candidate in <Future<Directory> Function()>[
+      getApplicationDocumentsDirectory,
+      getApplicationSupportDirectory,
+      getTemporaryDirectory,
+    ]) {
+      try {
+        final dir = await candidate();
+        if (!await dir.exists()) await dir.create(recursive: true);
+        return dir;
+      } catch (e) {
+        attempts.add('$e');
+      }
+    }
+    throw StorageFailure(
+      'find a folder the app can write to',
+      '(documents, support, temporary)',
+      attempts.join(' | '),
+    );
   }
 
   /// Opens the new folder, bringing the old folder's projects with it.
