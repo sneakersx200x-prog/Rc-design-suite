@@ -188,6 +188,7 @@ class SheetTopBar extends StatelessWidget {
                   minimumSize: const Size(34, 34),
                   padding: EdgeInsets.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  iconSize: 18,
                   // An action reads as an action. At the default onSurface
                   // variant these two sat at a third of the title's contrast
                   // and read as disabled buttons rather than exports.
