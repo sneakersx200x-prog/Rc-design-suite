@@ -104,6 +104,13 @@ def main():
                             print('%s %s card %d: status منفّذ but the note says %s'
                                   % (f, el.get('element'), i, phrase))
                             break
+                note0 = card.get('note') or ''
+                for phrase in ('كان قبل', 'اتصلح في', 'اتصلحوا', 'كان بيعمل'):
+                    if phrase in note0:
+                        bad += 1
+                        print('%s %s card %d: the note carries history (%s)'
+                              % (f, el.get('element'), i, phrase))
+                        break
                 strings = card_strings(card)
                 seen = {}
                 for s in strings:
