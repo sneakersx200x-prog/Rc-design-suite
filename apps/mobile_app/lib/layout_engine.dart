@@ -340,6 +340,7 @@ class SiteInput {
     this.minBayM,
     this.minSpacingM,
     this.columnSideM,
+    this.openings = const [],
     this.slopePercent,
     this.slopeDirectionDeg,
     this.use = '',
@@ -364,6 +365,10 @@ class SiteInput {
   /// The smallest centre-to-centre distance between two columns, when the
   /// engineer wants one other than the computed [minColumnSpacingM].
   final double? minSpacingM;
+
+  /// Openings in the slab: a light well, a shaft. No column stands in one, and
+  /// the floor it takes out is not carried by the columns around it.
+  final List<List<SitePoint>> openings;
 
   /// The widest column the project has designed, m. The spacing limit is the
   /// column plus its footing projection on both sides plus the gap two footings
@@ -579,6 +584,8 @@ class LayoutSuggestion {
     required this.orientationsTried,
     required this.trials,
     required this.levelDropM,
+    required this.openingAreaM2,
+    required this.columnsInOpening,
     required this.mergedCandidates,
     required this.droppedNearBoundary,
     required this.minSpacingM,
@@ -621,6 +628,10 @@ class LayoutSuggestion {
 
   /// Candidate positions merged into a neighbour, and grid points dropped for
   /// standing too close to the boundary.
+  final double openingAreaM2;
+
+  /// Grid positions that would have been columns but stand in an opening.
+  final int columnsInOpening;
   final int mergedCandidates;
   final int droppedNearBoundary;
 
@@ -671,6 +682,8 @@ class LayoutSuggestion {
         'governingBetaP': governingBetaP,
         'orientationsTried': orientationsTried,
         'levelDropM': levelDropM,
+        'openingAreaM2': openingAreaM2,
+        'columnsInOpening': columnsInOpening,
         'mergedCandidates': mergedCandidates,
         'droppedNearBoundary': droppedNearBoundary,
         'minSpacingM': minSpacingM,
@@ -705,13 +718,16 @@ class _Candidate {
 
 class _Frame {
   _Frame(this.angle, this.e1, this.e2, this.uMin, this.uMax, this.vMin, this.vMax, this.baysU, this.baysV,
-      this.candidates, this.merged, this.dropped, this.relaxedMin, this.added);
+      this.candidates, this.merged, this.dropped, this.relaxedMin, this.added, this.inOpening);
   final double angle;
   final SitePoint e1, e2;
   final double uMin, uMax, vMin, vMax;
   final List<double> baysU, baysV;
   final List<_Candidate> candidates;
   final int merged, dropped;
+
+  /// Grid intersections that fell inside an opening and are not columns.
+  final int inOpening;
 
   /// True when the smallest-bay limit could not be met and was dropped.
   final bool relaxedMin;
@@ -860,6 +876,7 @@ _Frame _buildFrame(
   required double betaP,
   double? minBayM,
   required double spacingM,
+  List<List<SitePoint>> openings = const [],
 }) {
   final e1 = SitePoint(math.cos(angle), math.sin(angle));
   final e2 = SitePoint(-math.sin(angle), math.cos(angle));
@@ -936,10 +953,15 @@ _Frame _buildFrame(
   }
   // The grid itself, clipped to the plot.
   var dropped = 0;
+  var inOpening = 0;
   for (var i = 0; i <= nU; i++) {
     for (var j = 0; j <= nV; j++) {
       final p = e1.scaled(uMin + i * bayU) + e2.scaled(vMin + j * bayV);
       if (!pointInPolygon(poly, p)) continue;
+      if (openings.any((o) => pointInPolygon(o, p))) {
+        inOpening++;
+        continue;
+      }
       if (distanceToBoundary(poly, p) < kEdgeClearanceM) {
         dropped++;
         continue;
@@ -997,7 +1019,7 @@ _Frame _buildFrame(
 
   return _Frame(angle, e1, e2, uMin, uMax, vMin, vMax,
       List<double>.generate(nU, (_) => bayU), List<double>.generate(nV, (_) => bayV),
-      kept, merged, dropped, plan.relaxedMin, added);
+      kept, merged, dropped, plan.relaxedMin, added, inOpening);
 }
 
 /// The suggested layout. Throws [StateError] when the inputs are incomplete:
@@ -1029,18 +1051,14 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
   final trials = <OrientationTrial>[];
   _Frame? best;
   for (final a in orientations) {
-    final f = _buildFrame(
-      poly,
-      a,
-      thicknessMm: thickness,
-      fyMpa: fy,
-      betaP: governingBetaP,
-      minBayM: input.minBayM,
-      spacingM: spacing,
-    );
-    trials.add(
-      OrientationTrial(a * 180 / math.pi, f.candidates.length, f.longestBay),
-    );
+    final f = _buildFrame(poly, a,
+        thicknessMm: thickness,
+        fyMpa: fy,
+        betaP: governingBetaP,
+        minBayM: input.minBayM,
+        spacingM: spacing,
+        openings: input.openings);
+    trials.add(OrientationTrial(a * 180 / math.pi, f.candidates.length, f.longestBay));
     if (best == null) {
       best = f;
       continue;
@@ -1061,15 +1079,13 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
     // A plot that fits in one bay each way has no interior panel, so the bound
     // is the edge panel's beta_p = 1, and the bay can be longer.
     governingBetaP = 1.0;
-    frame = _buildFrame(
-      poly,
-      frame.angle,
-      thicknessMm: thickness,
-      fyMpa: fy,
-      betaP: governingBetaP,
-      minBayM: input.minBayM,
-      spacingM: spacing,
-    );
+    frame = _buildFrame(poly, frame.angle,
+        thicknessMm: thickness,
+        fyMpa: fy,
+        betaP: governingBetaP,
+        minBayM: input.minBayM,
+        spacingM: spacing,
+        openings: input.openings);
   }
   final sMax = maxShortSpanForThicknessM(
     thicknessMm: thickness,
@@ -1082,6 +1098,7 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
   // is the area a column actually carries, computed from the layout rather than
   // assumed from the bay.
   final cells = <List<SitePoint>>[];
+  final openingParts = <double>[];
   for (var i = 0; i < frame.candidates.length; i++) {
     var cell = poly;
     final ci = frame.candidates[i].at;
@@ -1096,7 +1113,18 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
         ci,
       );
     }
+    // The floor an opening takes out is not carried by the column whose cell it
+    // sits in. Openings are rectangles, so the overlap is exact clipping.
+    var openingPart = 0.0;
+    for (final o in input.openings) {
+      final xs = [for (final p in o) p.x], ys = [for (final p in o) p.y];
+      if (xs.isEmpty || ys.isEmpty) continue;
+      final x0 = xs.reduce(math.min), x1 = xs.reduce(math.max);
+      final y0 = ys.reduce(math.min), y1 = ys.reduce(math.max);
+      openingPart += polygonArea(_clipToRect(cell, x0, y0, x1, y1));
+    }
     cells.add(cell);
+    openingParts.add(openingPart);
   }
 
   // Slope: the ground falls across the plot, so the bases step. The plan does
@@ -1128,21 +1156,17 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
   for (var k = 0; k < order.length; k++) {
     final idx = order[k];
     final c = frame.candidates[idx];
-    final a = polygonArea(cells[idx]);
-    final offset = slope == 0
-        ? 0.0
-        : -(c.at.dot(slopeDir) - projMin) * slope / 100;
-    columns.add(
-      LayoutColumn(
-        id: 'C${k + 1}',
-        at: c.at,
-        kind: c.kind,
-        tributaryM2: a,
-        liveLoadKN: a * floors * live,
-        levelOffsetM: offset,
-        edgeDistanceM: distanceToBoundary(poly, c.at),
-      ),
-    );
+    final a = math.max(0.0, polygonArea(cells[idx]) - openingParts[idx]);
+    final offset = slope == 0 ? 0.0 : -(c.at.dot(slopeDir) - projMin) * slope / 100;
+    columns.add(LayoutColumn(
+      id: 'C${k + 1}',
+      at: c.at,
+      kind: c.kind,
+      tributaryM2: a,
+      liveLoadKN: a * floors * live,
+      levelOffsetM: offset,
+      edgeDistanceM: distanceToBoundary(poly, c.at),
+    ));
   }
 
   // The closest two columns came out, which is the number the spacing rule has
@@ -1373,6 +1397,17 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
       ),
     );
   }
+  if (input.openings.isNotEmpty) {
+    reasons.add(LayoutReason(
+      'The opening takes {0} m² of floor out of the plot, and {1} grid positions inside it are not columns. The floor '
+      'it removes is not carried by the columns whose cells touch it.',
+      [
+        input.openings.fold<double>(0, (a, o) => a + polygonArea(o)).toStringAsFixed(2),
+        '${frame.inOpening}',
+      ],
+      'computed from the opening you entered',
+    ));
+  }
   if (frame.added > 0) {
     reasons.add(LayoutReason(
       '{0} column(s) were put back along the boundary after the merge, so no edge beam is left spanning more than a '
@@ -1544,6 +1579,8 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
     orientationsTried: orientations.length,
     trials: trials,
     levelDropM: levelDrop,
+    openingAreaM2: input.openings.fold<double>(0, (a, o) => a + polygonArea(o)),
+    columnsInOpening: frame.inOpening,
     mergedCandidates: frame.merged,
     droppedNearBoundary: frame.dropped,
     minSpacingM: spacing,

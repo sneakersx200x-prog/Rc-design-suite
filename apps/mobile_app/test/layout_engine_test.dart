@@ -480,6 +480,45 @@ void main() {
     });
   });
 
+  group('an opening in the slab', () {
+    final opening = [
+      const SitePoint(8, 5),
+      const SitePoint(12, 5),
+      const SitePoint(12, 10),
+      const SitePoint(8, 10),
+    ];
+
+    test('takes its grid positions out, and its floor out of the columns', () {
+      final without = suggestColumnLayout(rectangle());
+      final with_ = suggestColumnLayout(SiteInput(
+        boundary: rectangleBoundary(20, 15),
+        floors: 5,
+        liveLoadKnm2: 2.0,
+        slabThicknessMm: 140,
+        fyMpa: 400,
+        fcuMpa: 30,
+        openings: [opening],
+      ));
+      // The 10.00, 5.00 and 10.00, 10.00 intersections are inside the hole.
+      expect(with_.columnCount, lessThan(without.columnCount));
+      expect(with_.columnsInOpening, greaterThan(0));
+      for (final c in with_.columns) {
+        expect(pointInPolygon(opening, c.at), isFalse, reason: '${c.id} stands in the opening');
+      }
+      // The hole's floor is not carried: the tributary areas add up to the plot
+      // less the opening.
+      expect(_sumTributary(with_), closeTo(300 - 20, 1e-6));
+      expect(with_.openingAreaM2, closeTo(20, 1e-9));
+      expect(with_.reasons.any((r) => r.text.contains('opening')), isTrue);
+    });
+
+    test('with no opening the same plot keeps its columns', () {
+      final s = suggestColumnLayout(rectangle());
+      expect(s.columnsInOpening, 0);
+      expect(_sumTributary(s), closeTo(300, 1e-6));
+    });
+  });
+
   group('the slope', () {
     test('drops the levels and leaves the plan alone', () {
       final flat = suggestColumnLayout(rectangle());

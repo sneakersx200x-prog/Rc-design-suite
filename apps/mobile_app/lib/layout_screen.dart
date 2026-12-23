@@ -57,6 +57,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
     ),
   );
   late final _thickness = TextEditingController(
+<<<<<<< HEAD
     text: AppState.instance.text(
       'layout',
       'thickness',
@@ -79,6 +80,19 @@ class _LayoutScreenState extends State<LayoutScreen> {
   late final _slopeDir = TextEditingController(
     text: AppState.instance.text('layout', 'slopeDir', '0'),
   );
+=======
+      text: AppState.instance.text('layout', 'thickness', AppState.instance.text('slab', 'thickness', '')));
+  late final _fy =
+      TextEditingController(text: AppState.instance.text('layout', 'fy', AppState.instance.text('slab', 'fy', '')));
+  late final _minBay = TextEditingController(text: AppState.instance.text('layout', 'minBay', ''));
+  late final _slope = TextEditingController(text: AppState.instance.text('layout', 'slope', ''));
+  late final _slopeDir = TextEditingController(text: AppState.instance.text('layout', 'slopeDir', '0'));
+  // An opening in the slab: a light well or a shaft, entered as a rectangle.
+  late final _opX = TextEditingController(text: AppState.instance.text('layout', 'opX', ''));
+  late final _opY = TextEditingController(text: AppState.instance.text('layout', 'opY', ''));
+  late final _opW = TextEditingController(text: AppState.instance.text('layout', 'opW', ''));
+  late final _opD = TextEditingController(text: AppState.instance.text('layout', 'opD', ''));
+>>>>>>> 0bdfab9 (Model and layout: name the plot, drop the schedule line, and take an opening)
 
   @override
   void deactivate() {
@@ -89,6 +103,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
   @override
   void dispose() {
     for (final c in [
+<<<<<<< HEAD
       _w,
       _d,
       _notchW,
@@ -104,6 +119,11 @@ class _LayoutScreenState extends State<LayoutScreen> {
       _minBay,
       _slope,
       _slopeDir,
+=======
+      _w, _d, _notchW, _notchD, _base, _height, _apex, _custom,
+      _floors, _live, _thickness, _fy, _minBay, _slope, _slopeDir,
+      _opX, _opY, _opW, _opD,
+>>>>>>> 0bdfab9 (Model and layout: name the plot, drop the schedule line, and take an opening)
     ]) {
       c.dispose();
     }
@@ -168,6 +188,18 @@ class _LayoutScreenState extends State<LayoutScreen> {
     return side > 0 ? side / 1000 : kDefaultColumnSideM;
   }
 
+  /// The opening, when the four numbers make a rectangle.
+  List<List<SitePoint>> get _openings {
+    final x = double.tryParse(_opX.text.trim());
+    final y = double.tryParse(_opY.text.trim());
+    final w = double.tryParse(_opW.text.trim());
+    final d = double.tryParse(_opD.text.trim());
+    if (x == null || y == null || w == null || d == null || w <= 0 || d <= 0) return const [];
+    return [
+      [SitePoint(x, y), SitePoint(x + w, y), SitePoint(x + w, y + d), SitePoint(x, y + d)],
+    ];
+  }
+
   SiteInput? get _input {
     final b = _boundary();
     if (b == null) return null;
@@ -181,6 +213,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
       fcuMpa: double.tryParse(AppState.instance.text('slab', 'fcu', '30')),
       minBayM: double.tryParse(_minBay.text.trim()),
       columnSideM: _projectColumnSideM,
+      openings: _openings,
       slopePercent: slopeText.isEmpty ? null : double.tryParse(slopeText),
       slopeDirectionDeg: slopeText.isEmpty
           ? null
@@ -319,6 +352,32 @@ class _LayoutScreenState extends State<LayoutScreen> {
         source: tr('0 is +x, 90 is +y; used only when a slope is entered'),
         controller: _slopeDir,
         onChanged: (v) => _touch('slopeDir', v),
+      ),
+      SectionLabel(tr('AN OPENING, IF THERE IS ONE'), trailing: tr('optional')),
+      const SizedBox(height: 8),
+      SheetField(
+        label: tr('Opening from x'),
+        unit: 'm',
+        controller: _opX,
+        onChanged: (v) => _touch('opX', v),
+      ),
+      SheetField(
+        label: tr('Opening from y'),
+        unit: 'm',
+        controller: _opY,
+        onChanged: (v) => _touch('opY', v),
+      ),
+      SheetField(
+        label: tr('Opening width'),
+        unit: 'm',
+        controller: _opW,
+        onChanged: (v) => _touch('opW', v),
+      ),
+      SheetField(
+        label: tr('Opening depth'),
+        unit: 'm',
+        controller: _opD,
+        onChanged: (v) => _touch('opD', v),
       ),
       const SizedBox(height: 8),
       if (s == null)

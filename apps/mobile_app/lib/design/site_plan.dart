@@ -155,6 +155,22 @@ class _SitePlanPainter extends CustomPainter {
       }
     }
 
+    for (final o in s.input.openings) {
+      final path = Path();
+      for (var i = 0; i < o.length; i++) {
+        final p = _p(o[i]);
+        i == 0 ? path.moveTo(p.dx, p.dy) : path.lineTo(p.dx, p.dy);
+      }
+      path.close();
+      canvas.drawPath(path, Paint()..color = const Color(0xFF06121F));
+      canvas.drawPath(
+          path,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 0.9
+            ..color = _dim);
+    }
+
     if (s.columns.length <= 44) {
       for (final c in s.columns) {
         final at = _p(c.at);

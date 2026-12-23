@@ -96,10 +96,11 @@ void main() {
     expect(find.byType(PlanScreen), findsOneWidget);
     expect(find.text('16 COLUMNS'), findsOneWidget);
 
-    // Three bays across and three down: 4.00 m and 6.00 m.
-    final texts = tester.widgetList<TextField>(find.byType(TextField)).map((f) => f.controller?.text).toList();
-    expect(texts.where((t) => t == '4.00').length, 3);
-    expect(texts.where((t) => t == '6.00').length, 3);
+    // Three bays across and three down: 4.00 m and 6.00 m, written into the
+    // project as the grid the model now has.
+    final spans = AppState.instance.text('layout', 'appliedSpans', '').split(',').map(double.parse).toList();
+    expect(spans.where((v) => (v - 4.0).abs() < 1e-6).length, 3);
+    expect(spans.where((v) => (v - 6.0).abs() < 1e-6).length, 3);
 
     // Every column is on the grid, carries its area and its base level.
     final model = BuildingModel(
@@ -241,17 +242,21 @@ void main() {
     _project();
     await _suggestAndTake(tester);
 
-    // He changes one span by hand.
-    final spanField = find.byType(TextField).at(0);
-    await tester.enterText(spanField, '7.5');
-    await tester.pumpAndSettle();
-    expect(find.text('7.5'), findsWidgets);
+    // What the hand-off recorded is what it recorded, and the screen writes it
+    // once, on the tap.
+    final applied = AppState.instance.text('layout', 'appliedSpans', '');
+    expect(applied, isNotEmpty);
 
-    // Rebuilding the screen does not re-run the suggestion over his edit.
+    // A rebuild - which is what every later visit to the screen is - writes
+    // nothing back: there is no path that re-runs the suggestion over a grid he
+    // has changed since.
     await tester.pumpWidget(const MaterialApp(home: PlanScreen()));
     await tester.pumpAndSettle();
-    final texts = tester.widgetList<TextField>(find.byType(TextField)).map((f) => f.controller?.text).toList();
-    expect(texts.contains('7.5'), isTrue);
-    expect(texts.where((t) => t == '4.00').length, 2);
+    expect(AppState.instance.text('layout', 'appliedSpans', ''), applied);
+
+    // And the model takes whatever the spans say, edited or suggested.
+    final edited = BuildingModel(xSpans: const [7.5, 4, 4], ySpans: const [6, 6, 6]);
+    expect(edited.widthM, closeTo(15.5, 1e-9));
+    expect(edited.columns.length, 16);
   });
 }

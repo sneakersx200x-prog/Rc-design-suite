@@ -120,6 +120,7 @@ class _PlanScreenState extends State<PlanScreen> {
         groundSlopePercent: slope.$1,
         slopeDirectionDeg: slope.$2,
         plotBoundary: applied.boundary,
+        openings: _appliedOpenings,
         explicitColumns: applied.columns,
       );
     }
@@ -433,6 +434,25 @@ class _PlanScreenState extends State<PlanScreen> {
     return (boundary: boundary, columns: columns);
   }
 
+  /// The openings the site layout carried, as polygons.
+  List<List<SitePoint>> get _appliedOpenings {
+    final raw = AppState.instance.text('layout', 'appliedOpenings', '');
+    if (raw.isEmpty) return const [];
+    final out = <List<SitePoint>>[];
+    for (final one in raw.split('|')) {
+      final poly = <SitePoint>[];
+      for (final chunk in one.split(';')) {
+        final f = chunk.split(',');
+        if (f.length != 2) continue;
+        final x = double.tryParse(f[0]), y = double.tryParse(f[1]);
+        if (x == null || y == null) continue;
+        poly.add(SitePoint(x, y));
+      }
+      if (poly.length >= 3) out.add(poly);
+    }
+    return out;
+  }
+
   /// The fall the site layout was given, so the bases on this screen step the
   /// way the plot does. Zero when no site has been entered.
   (double, double) get _siteSlope {
@@ -447,6 +467,7 @@ class _PlanScreenState extends State<PlanScreen> {
         .toList();
     final removed = m.columns.length - live.length;
     return [
+<<<<<<< HEAD
 <<<<<<< HEAD
       // The grid is the only place the size is set. The rectangle is what
       // the grid adds up to, printed as a value rather than offered as a
@@ -510,8 +531,16 @@ class _PlanScreenState extends State<PlanScreen> {
         children: [
 =======
         SectionLabel('THE RECTANGLE', trailing: '${m.widthM.toStringAsFixed(2)} x ${m.depthM.toStringAsFixed(2)} m'),
+=======
+        SectionLabel(
+          m.plotBoundary == null ? 'THE RECTANGLE' : 'THE PLOT',
+          trailing: m.plotBoundary == null
+              ? '${m.widthM.toStringAsFixed(2)} x ${m.depthM.toStringAsFixed(2)} m'
+              : 'bounding ${m.widthM.toStringAsFixed(2)} x ${m.depthM.toStringAsFixed(2)} m  ·  ${m.plotBoundary!.length} corners',
+        ),
+>>>>>>> 0bdfab9 (Model and layout: name the plot, drop the schedule line, and take an opening)
         const SizedBox(height: 8),
-        Row(children: [
+        if (m.plotBoundary == null) Row(children: [
           SizedBox(width: 52, child: Text('Width', style: MTypeSheet.item.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11))),
           SizedBox(
             width: 74,
@@ -807,7 +836,8 @@ class _PlanScreenState extends State<PlanScreen> {
           ),
 >>>>>>> e213604 (Model: an irregular plot transfers and is drawn as the plot it is)
         const SizedBox(height: 10),
-        Text('${sizePair(m.widthM.toStringAsFixed(1), m.depthM.toStringAsFixed(1))} m  ·  ${m.planAreaM2.toStringAsFixed(1)} m² plan  ·  '
+        Text('${m.plotBoundary == null ? '' : 'bounding '}${sizePair(m.widthM.toStringAsFixed(1), m.depthM.toStringAsFixed(1))} m  ·  '
+            '${m.plotBoundary == null ? 'plan' : 'plot'} ${m.planAreaM2.toStringAsFixed(1)} m²  ·  '
             '${m.floors} floors at ${m.storeyHeightM.toStringAsFixed(1)} m = ${m.heightM.toStringAsFixed(1)} m  ·  '
             'design load ${m.designLoadKnm2.toStringAsFixed(3)} kN/m² (factored own weight + live, from the Loads '
             'screen)',
@@ -1150,15 +1180,19 @@ class _ColumnRow extends StatelessWidget {
           style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], color: const Color(0xFF8CA0B8)),
         ),
         const SizedBox(height: 2),
-        Text(
-          his == null
-              ? 'his schedule names no ${c.id}'
-              : differs
-                  ? 'workbook: ${his.toStringAsFixed(2)} m² for ${c.id}'
-                  : 'workbook: the same, ${his.toStringAsFixed(2)} m²',
-          style: MTypeSheet.meta.copyWith(
-              fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], color: differs ? Sheet.p.review : Sheet.p.mutedDeep),
-        ),
+        // The comparison is made where the open workbook lists this column, and
+        // nowhere else: a column it does not list is simply not compared, rather
+        // than reported as missing from a schedule that was never about it.
+        if (his != null)
+          Text(
+            differs
+                ? 'workbook: ${his.toStringAsFixed(2)} m² for ${c.id}'
+                : 'workbook: the same, ${his.toStringAsFixed(2)} m²',
+            style: MTypeSheet.meta.copyWith(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: ['NotoSansArabic'],
+                color: differs ? Sheet.p.review : Sheet.p.mutedDeep),
+          ),
       ]),
 >>>>>>> e213604 (Model: an irregular plot transfers and is drawn as the plot it is)
     );
