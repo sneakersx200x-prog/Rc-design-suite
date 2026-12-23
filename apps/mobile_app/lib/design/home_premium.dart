@@ -1314,7 +1314,11 @@ class _DesignPage extends StatelessWidget {
               style: TextStyle(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: ['NotoSansArabic'],
-                fontSize: 15,
+                // 13.5, not 15: at 15 the longest single word in the row
+                // ('Aggregate') is wider than the slot it is given, and Flutter
+                // breaks a word it cannot fit. A word is the unit; the size is
+                // what moves.
+                fontSize: 12.5,
                 fontWeight: FontWeight.w700,
                 color: context.palette.ink,
               ),
