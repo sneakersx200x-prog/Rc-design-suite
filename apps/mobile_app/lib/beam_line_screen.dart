@@ -9,6 +9,7 @@ import 'beam_design.dart';
 import 'beam_engine.dart';
 import 'beam_verdict.dart';
 import 'building_model.dart';
+import 'cover_inputs.dart';
 import 'continuous_beam.dart';
 import 'design/bar_shapes.dart';
 import 'design/continuous_beam_diagrams.dart';
@@ -219,8 +220,16 @@ class BeamLineScreen extends StatelessWidget {
   /// The line designed the way his sheet designs it: the panel reduction plus
   /// the wall and the beam's own weight, both factored, with the section chosen
   /// against that load.
-  BeamLineDesign get lineDesign =>
-      designBeamLineWithLoads(model, line, columnWidthM: model.columnSideM);
+  BeamLineDesign get lineDesign => designBeamLineWithLoads(
+    model,
+    line,
+    columnWidthM: model.columnSideM,
+    // His fire period, not the app's two hours: a project set to one hour is
+    // judged against one hour, and the verdict says the row is not transcribed
+    // rather than passing it on a number he never entered.
+    firePeriodHours:
+        AppState.instance.projectFireHours ?? CoverInputs.firePeriodHours,
+  );
 
   BeamDesign get design => lineDesign.design;
 

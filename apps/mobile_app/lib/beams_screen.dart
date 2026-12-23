@@ -6,6 +6,7 @@ import 'beam_loads.dart';
 import 'beam_verdict.dart';
 import 'design/element_status.dart';
 import 'building_model.dart';
+import 'cover_inputs.dart';
 import 'frame_loads_screen.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/system/tokens.dart';
@@ -63,7 +64,14 @@ class _BeamsScreenState extends State<BeamsScreen> {
     final verdicts = [
       for (final line in lines)
         beamVerdictOf(
-          designBeamLineWithLoads(model, line, columnWidthM: model.columnSideM),
+          designBeamLineWithLoads(
+            model,
+            line,
+            columnWidthM: model.columnSideM,
+            firePeriodHours:
+                AppState.instance.projectFireHours ??
+                CoverInputs.firePeriodHours,
+          ),
         ),
     ];
     final worst = verdicts.isEmpty
