@@ -63,6 +63,20 @@ void main() {
         home: home,
       ),
     );
+    // An asset Image had not decoded by the first capture and had by the
+    // third: the golden was cut with the wordmark missing and every later run
+    // failed by 517 pixels. Three settled turns first, as the theme captures do.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    // The wordmark is an asset Image. In a fake-async zone it decodes on a
+    // real turn, so pumping frames alone left it out of the capture in a run
+    // with other files beside it: 516 pixels, and the golden and the render
+    // were each right on their own turn. Decode it, then capture.
+    await tester.runAsync(() async {
+      for (final e in find.byType(Image).evaluate()) {
+        await precacheImage((e.widget as Image).image, e);
+      }
+    });
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     await expectLater(find.byType(MaterialApp), matchesGoldenFile(path));
@@ -91,19 +105,19 @@ void main() {
     await render(
       tester,
       ProjectsScreen(store: AppState.instance.store, initial: list),
-      '/downloads/v1111-projects.png',
+      'goldens/zz_add_project_list.png',
     );
 
     await render(
       tester,
       NewProjectScreen(store: AppState.instance.store),
-      '/downloads/v1111-new-project.png',
+      'goldens/zz_add_project_form.png',
     );
 
     await render(
       tester,
       const PlanScreen(),
-      '/downloads/v1111-model-reopened.png',
+      'goldens/zz_add_project_reopened.png',
     );
   });
 }

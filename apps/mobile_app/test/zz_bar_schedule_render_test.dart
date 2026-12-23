@@ -128,7 +128,9 @@ void main() {
     addTearDown(t.view.reset);
     await t.pumpWidget(appFrame(const PileCapScreen()));
     await t.pumpAndSettle();
-    await t.tap(find.text('REINFORCEMENT'));
+    // The pile cap screen's tabs are CHECKS / CAP / BARS / INPUTS since the
+    // footing rework; the reinforcement table is behind BARS.
+    await t.tap(find.text('BARS'));
     await t.pumpAndSettle();
     await t.dragUntilVisible(
       find.text('PC1-T'),
