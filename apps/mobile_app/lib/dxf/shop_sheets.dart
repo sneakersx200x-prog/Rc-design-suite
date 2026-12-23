@@ -5,7 +5,6 @@
 import 'dart:math' as math;
 
 import '../bar_spacing.dart';
-import '../beam_bars.dart';
 import '../report/column_drawing.dart';
 import '../report/set_from_model.dart' show twoWayDesignFor;
 import '../beam_design.dart';
@@ -491,13 +490,17 @@ DxfDocument beamFramePlanSheet({
   final rows = <BarRow>[];
   for (final line in model.beamLines) {
     final design = designBeamLineWithLoads(model, line);
-    final call = BeamBarCall.of(design.design, design.inputs);
+    // The bars are the schedule's, not a second rule's: the same chooser that
+    // prices this line is what the plan and the schedule both print.
+    final call = drawnBeamCalls(
+      beamElementSchedules(model, line, design).first,
+    );
     final spanMm = line.totalSpanM * 1000;
     rows.add(
       BarRow(
         mark: '${line.name} BOT',
-        diaMm: call.bottom.diaMm,
-        count: call.bottom.count,
+        diaMm: call.bottomDiaMm,
+        count: call.bottomCount,
         spacingMm: 0,
         lengthMm: spanMm,
         purpose: 'bottom bars',
@@ -506,8 +509,8 @@ DxfDocument beamFramePlanSheet({
     rows.add(
       BarRow(
         mark: '${line.name} TOP',
-        diaMm: call.top.diaMm,
-        count: call.top.count,
+        diaMm: call.topDiaMm,
+        count: call.topCount,
         spacingMm: 0,
         lengthMm: spanMm,
         purpose: 'top bars',
@@ -1193,13 +1196,13 @@ DxfDocument beamDetailsSheet({
   for (final line in model.beamLines) {
     final d = designBeamLineWithLoads(model, line);
     designs.add((name: line.name, design: d.design, inputs: d.inputs));
-    final call = BeamBarCall.of(d.design, d.inputs);
+    final call = drawnBeamCalls(beamElementSchedules(model, line, d).first);
     final spanMm = line.totalSpanM * 1000;
     rows.add(
       BarRow(
         mark: '${line.name} BOT',
-        diaMm: call.bottom.diaMm,
-        count: call.bottom.count,
+        diaMm: call.bottomDiaMm,
+        count: call.bottomCount,
         spacingMm: 0,
         lengthMm: spanMm,
         purpose: 'bottom bars',
@@ -1208,8 +1211,8 @@ DxfDocument beamDetailsSheet({
     rows.add(
       BarRow(
         mark: '${line.name} TOP',
-        diaMm: call.top.diaMm,
-        count: call.top.count,
+        diaMm: call.topDiaMm,
+        count: call.topCount,
         spacingMm: 0,
         lengthMm: spanMm,
         purpose: 'top bars',
@@ -1334,7 +1337,7 @@ DxfDocument beamDetailsSheet({
 
     // The words, written here at 2.5 mm: what the drawing is, its steel, and
     // the scale it is drawn at.
-    final bars = BeamBarCall.of(d.design, d.inputs);
+    final bars = beamCalls;
     final labelH = sheet.smallMm;
     var ly = cy - labelH * 2.0;
     doc.text(
@@ -1348,7 +1351,7 @@ DxfDocument beamDetailsSheet({
     );
     ly -= labelH * 1.6;
     doc.text(
-      'BOTTOM: ${bars.bottom.label}  As ${bars.bottom.requiredMm2.round()}',
+      'BOTTOM: ${bars.bottomLabel}  As ${d.design.asPosMm2.round()}',
       x: cx,
       y: ly,
       heightMm: labelH,
@@ -1356,7 +1359,7 @@ DxfDocument beamDetailsSheet({
     );
     ly -= labelH * 1.6;
     doc.text(
-      'TOP: ${bars.top.label}  As ${bars.top.requiredMm2.round()}',
+      'TOP: ${bars.topLabel}  As ${d.design.asNegMm2.round()}',
       x: cx,
       y: ly,
       heightMm: labelH,

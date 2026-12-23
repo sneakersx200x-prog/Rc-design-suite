@@ -14,6 +14,7 @@ import 'package:astruct/slab_engine.dart';
 import 'package:astruct/slab_two_way.dart';
 
 import 'report_position.dart';
+import 'fixtures/beam_calls.dart';
 
 Directory sampleDirectory() {
   final downloads = Directory('/downloads');
@@ -138,6 +139,7 @@ void main() {
                 date: DateTime(2026, 12, 21),
                 inputs: beamInputs,
                 design: beam,
+                calls: drawnBeamCallsForDesign(beam, beamInputs),
                 member: 'Beam X1',
                 isDemo: false,
               ).page(f, doc, sheetNumber: first, sheetCount: total),

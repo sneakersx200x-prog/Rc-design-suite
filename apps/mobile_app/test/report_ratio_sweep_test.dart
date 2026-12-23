@@ -1,4 +1,5 @@
 import 'package:astruct/app_state.dart';
+import 'package:astruct/bar_schedules.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/beam_loads.dart';
 import 'package:astruct/building_model.dart';
@@ -81,6 +82,7 @@ void main() {
         date: DateTime(2026, 12, 21),
         inputs: d.inputs,
         design: d.design,
+        calls: drawnBeamCalls(beamElementSchedules(model, line, d).first),
         member: 'Beam ${line.name}',
       );
       for (final c in r.ratioCells) {

@@ -1,11 +1,11 @@
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
-import '../beam_bars.dart';
 import '../torsion_engine.dart';
 import '../torsion_screen.dart';
 import '../beam_design.dart';
 import 'report_fonts.dart';
+import '../bar_schedules.dart';
 import 'drawing_palette.dart';
 import 'report_shell.dart';
 
@@ -21,6 +21,7 @@ class BeamPdfReport {
     required this.date,
     required this.inputs,
     required this.design,
+    required this.calls,
     this.member = 'Beam',
     this.isDemo = true,
     this.torsion,
@@ -32,6 +33,12 @@ class BeamPdfReport {
   final DateTime date;
   final BeamDesignInputs inputs;
   final BeamDesign design;
+
+  /// The bars, as the bar schedule prints them. The sheet is what the site
+  /// reads, so it prints the schedule's call and draws the bars that call
+  /// names: a sheet that worked out its own call put 3 phi 16 on a beam the
+  /// schedule prices at 7Ø10.
+  final DrawnCalls calls;
   final String member;
   final bool isDemo;
 
@@ -160,10 +167,10 @@ class BeamPdfReport {
         ('f_cu', '${inputs.fcu.toStringAsFixed(0)} N/mm²'),
         ('f_y', '${inputs.fy.toStringAsFixed(0)} N/mm²'),
         ('Cover', printed()['strip.cover']!),
-        (
-          'Bars',
-          'T${inputs.bottomBarMm.toStringAsFixed(0)} / T${inputs.topBarMm.toStringAsFixed(0)}',
-        ),
+        // The call as the bar schedule prints it, not the diameter the inputs
+        // happen to name. A row the schedule could not count says so here
+        // instead of leaving the line looking like a bar call.
+        ('Bars', '${calls.bottomLabel} / ${calls.topLabel}'),
         ('Stirrups', printed()['strip.stirrups']!),
       ],
       flow: [
@@ -441,31 +448,33 @@ class BeamPdfReport {
       ..drawRect(ox + sInset, oy + sInset, w - 2 * sInset, ht - 2 * sInset)
       ..strokePath();
 
-    // The bars the design needs, at the count beam_bars.dart works out: the
-    // section draws every bar the call names, because a fixer builds what is
-    // drawn and two bars drawn where four are needed is a cage two bars light.
-    final call = BeamBarCall.of(d, inputs);
-    void row(BeamBarRow b, double cy) {
-      final r = (b.diaMm * scale / 2).clamp(1.4, 3.2);
-      final inset = cover + inputs.stirrupMm * scale + b.diaMm * scale / 2;
+    // The bars the schedule prints, at the count and the diameter it prints
+    // them at: a fixer builds what is drawn, and three bars drawn under a call
+    // of seven is a cage four bars light.
+    void row(int count, double diaMm, double cy) {
+      if (count <= 0 || diaMm <= 0) return;
+      final r = (diaMm * scale / 2).clamp(1.4, 3.2);
+      final inset = cover + inputs.stirrupMm * scale + diaMm * scale / 2;
       final span = w - 2 * inset;
       canvas.setColor(DrawingPalette.mainSteel);
-      for (var k = 0; k < b.count; k++) {
-        final x = b.count == 1
+      for (var k = 0; k < count; k++) {
+        final x = count == 1
             ? ox + inset + span / 2
-            : ox + inset + span * k / (b.count - 1);
+            : ox + inset + span * k / (count - 1);
         canvas.drawEllipse(x, cy, r, r);
       }
       canvas.fillPath();
     }
 
     row(
-      call.bottom,
-      oy + cover + inputs.stirrupMm * scale + call.bottom.diaMm * scale / 2,
+      calls.bottomCount,
+      calls.bottomDiaMm,
+      oy + cover + inputs.stirrupMm * scale + calls.bottomDiaMm * scale / 2,
     );
     row(
-      call.top,
-      oy + ht - cover - inputs.stirrupMm * scale - call.top.diaMm * scale / 2,
+      calls.topCount,
+      calls.topDiaMm,
+      oy + ht - cover - inputs.stirrupMm * scale - calls.topDiaMm * scale / 2,
     );
 
     final font = PdfTtfFont(doc.document, ReportFonts.current!.latinBytes);

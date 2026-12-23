@@ -24,10 +24,15 @@ import 'report/report_action.dart';
 
 /// One tap and this beam line's sheet exists as a PDF, named after his project.
 class _ReportButton extends StatefulWidget {
-  const _ReportButton({required this.line, required this.lineDesign});
+  const _ReportButton({
+    required this.line,
+    required this.lineDesign,
+    required this.model,
+  });
 
   final BeamLine line;
   final BeamLineDesign lineDesign;
+  final BuildingModel model;
 
   @override
   State<_ReportButton> createState() => _ReportButtonState();
@@ -52,6 +57,13 @@ class _ReportButtonState extends State<_ReportButton> {
           inputs: widget.lineDesign.inputs,
           design: widget.lineDesign.design,
           review: widget.lineDesign.design.review,
+          calls: drawnBeamCalls(
+            beamElementSchedules(
+              widget.model,
+              widget.line,
+              widget.lineDesign,
+            ).first,
+          ),
           isDemo: project == null,
         ).build(),
       );
@@ -229,7 +241,11 @@ class BeamLineScreen extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: _ReportButton(line: line, lineDesign: lineDesign),
+                child: _ReportButton(
+                  line: line,
+                  lineDesign: lineDesign,
+                  model: model,
+                ),
               ),
               ExportDxfButton(
                 member: 'Beam ${line.name}',

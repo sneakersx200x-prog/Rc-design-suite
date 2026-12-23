@@ -10,6 +10,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'fixtures/beam_calls.dart';
+
 import 'package:astruct/beam_design.dart';
 import 'package:astruct/continuous_beam.dart';
 import 'package:astruct/report/beam_pdf.dart';
@@ -88,6 +90,7 @@ void main() {
       date: DateTime(2026, 12, 23),
       inputs: inputs,
       design: designBeamLine(line, inputs),
+      calls: drawnBeamCallsForDesign(designBeamLine(line, inputs), inputs),
     ).build();
     final dir = Directory('/downloads');
     if (dir.existsSync()) {

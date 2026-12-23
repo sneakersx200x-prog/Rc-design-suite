@@ -4,6 +4,7 @@ import '../building_model.dart';
 import '../column_convergence.dart';
 import '../slab_engine.dart';
 import '../slab_two_way.dart';
+import '../bar_schedules.dart';
 import 'beam_pdf.dart';
 import 'boq_pdf.dart';
 import 'sections_pdf.dart';
@@ -350,6 +351,13 @@ SetPdfReport setForModel(
               member: 'Beam ${beams[i].name}',
               inputs: beams[i].design.inputs,
               design: beams[i].design.design,
+              calls: drawnBeamCalls(
+                beamElementSchedules(
+                  model,
+                  model.beamLines[i],
+                  beams[i].design,
+                ).first,
+              ),
               isDemo: isDemo,
             ).page(f, doc, sheetNumber: first + i, sheetCount: total),
         ],

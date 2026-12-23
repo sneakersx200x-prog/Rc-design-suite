@@ -1,4 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
+
+import 'fixtures/beam_calls.dart';
+
 import 'package:astruct/beam_design.dart';
 import 'package:astruct/column_engine.dart';
 import 'package:astruct/continuous_beam.dart';
@@ -33,6 +36,7 @@ void main() {
       date: DateTime(2026, 12, 21),
       inputs: inputs,
       design: designBeamLine(line, inputs),
+      calls: drawnBeamCallsForDesign(designBeamLine(line, inputs), inputs),
     );
     expect(r.disagreements(), isEmpty, reason: r.disagreements().join('; '));
   });

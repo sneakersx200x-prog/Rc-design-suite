@@ -259,6 +259,7 @@ class DxfDimension extends DxfEntity {
     this.textHeightMm = 120,
     this.arrowMm = 50,
     this.textOverride,
+    this.textOutside = false,
   }) : super(layer);
 
   /// The two points measured, in mm.
@@ -278,6 +279,13 @@ class DxfDimension extends DxfEntity {
   /// prints that string instead, which is how a bar mark or a note is attached
   /// to a dimension.
   final String? textOverride;
+
+  /// Puts the number on the far side of its own line instead of the near side.
+  /// A dimension whose line sits to the right of the member puts its number
+  /// back across the member otherwise, where the extension lines run through
+  /// it: measured on a 450 mm column, a 140 mm-high "500" reached 17 mm past
+  /// the outline and sat across its own extension line.
+  final bool textOutside;
 
   /// The measurement this dimension prints, in mm. Written out here because the
   /// block's own text has to agree with it, and a test can hold the two.
@@ -417,6 +425,7 @@ class DxfDocument {
     double textHeightMm = 120,
     double arrowMm = 50,
     String? textOverride,
+    bool textOutside = false,
   }) => entities.add(
     DxfDimension(
       a: a,
@@ -427,6 +436,7 @@ class DxfDocument {
       textHeightMm: textHeightMm,
       arrowMm: arrowMm,
       textOverride: textOverride,
+      textOutside: textOutside,
     ),
   );
 
@@ -458,6 +468,7 @@ class DxfDocument {
           textHeightMm: e.textHeightMm * k,
           arrowMm: e.arrowMm * k,
           textOverride: e.textOverride,
+          textOutside: e.textOutside,
         );
       }
     }
@@ -574,6 +585,7 @@ class DxfDocument {
           // is fixed here, before the points move, and the dimension prints the
           // member's own length at whatever scale it is drawn.
           textOverride: textOverride ?? (s == 1 ? null : _mm(e.measuredMm)),
+          textOutside: e.textOutside,
         ),
     };
   }
@@ -1336,12 +1348,13 @@ class _DxfBuilder {
     // so it can be read from the left or the bottom of the sheet.
     if (rot > 90.0001) rot -= 180;
     if (rot < -90.0001) rot += 180;
+    final side = dim.textOutside ? DxfPoint(-off.x, -off.y) : off;
     out.add(
       DxfText(
         label,
         at: DxfPoint(
-          mid.x + off.x * (textH * 1.05 + 20),
-          mid.y + off.y * (textH * 1.05 + 20),
+          mid.x + side.x * (textH * 1.05 + 20),
+          mid.y + side.y * (textH * 1.05 + 20),
         ),
         heightMm: textH,
         layer: dim.layer,
@@ -1398,9 +1411,10 @@ class _DxfBuilder {
     final off = nlen == 0
         ? const DxfPoint(0, 1)
         : DxfPoint(nx / nlen, ny / nlen);
+    final side = dim.textOutside ? DxfPoint(-off.x, -off.y) : off;
     final mid = DxfPoint(
-      midLine.x + off.x * (dim.textHeightMm * 1.05 + 20),
-      midLine.y + off.y * (dim.textHeightMm * 1.05 + 20),
+      midLine.x + side.x * (dim.textHeightMm * 1.05 + 20),
+      midLine.y + side.y * (dim.textHeightMm * 1.05 + 20),
     );
 
     _g(0, 'DIMENSION');

@@ -378,7 +378,10 @@ class ColumnDxf {
       arrowMm: 70,
       textOverride: view.heightMm.toStringAsFixed(0),
     );
-    // The width, at the foot.
+    // The width, at the foot. The line is dropped far enough that the number
+    // clears the outline: the writer sets the number 167 mm above its own line,
+    // and at 140 mm high a number on a line 300 mm down pokes 7 mm into the
+    // column. Measured on the sheet, not guessed.
     doc.dimension(
       a: DxfPoint(x, y),
       b: DxfPoint(x + width, y),
@@ -399,7 +402,11 @@ class ColumnDxf {
         a: DxfPoint(x + width, y),
         b: DxfPoint(x + width, y + endZone),
         axis: DxfDimAxis.y,
+        // The line is right of the column, so the number goes to its far side:
+        // inside, a 140 mm-high "500" reached back across the outline and sat
+        // across its own extension line.
         lineAtMm: x + width + 220,
+        textOutside: true,
         layer: DxfLayers.dims,
         textHeightMm: 50,
         arrowMm: 70,
@@ -409,6 +416,7 @@ class ColumnDxf {
         b: DxfPoint(x + width, y + drawnH),
         axis: DxfDimAxis.y,
         lineAtMm: x + width + 220,
+        textOutside: true,
         layer: DxfLayers.dims,
         textHeightMm: 50,
         arrowMm: 70,

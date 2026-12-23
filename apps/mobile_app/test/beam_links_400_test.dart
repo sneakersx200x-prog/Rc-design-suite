@@ -37,11 +37,9 @@ void main() {
         final positions = (spanMm / d.stirrupSpacingMm).ceil() + 1;
         final per = (d.stirrupLegs / 2).ceil();
         final links = positions * per;
-        // A closed link is the perimeter plus both ends. Each end is the
-        // straight 10 phi the table on printed 4-52 asks for, and the bend that
-        // turns it: the bend is the app's own geometry, so it is asked of the
-        // same function the page asks. Leaving the bend out was the old figure,
-        // and it made the steel 4 to 5 percent light on every link row.
+        // The cut carries the two hook bends as well as the two 10 d tails: a
+        // link cut without them does not close on its cover, and this test used
+        // to leave them out while the page counted them.
         final cut =
             2 * ((d.widthMm - 2 * 25) + (d.depthMm - 2 * 25)) +
             2 * math.max(10 * d.stirrupBarMm, 75) +
