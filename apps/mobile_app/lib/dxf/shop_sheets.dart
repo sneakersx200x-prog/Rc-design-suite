@@ -1423,6 +1423,10 @@ DxfDocument wallsSheet({
     ],
   );
 
+  // The warning layer: the one thing on a shop drawing that is not a drawing,
+  // and must not be read as one.
+  doc.layer('WARNING', 1);
+
   final area = sheet.drawingAreaFor(0, noteCount: 5);
   final list = walls.take(6).toList();
   if (list.isEmpty) {
@@ -1467,14 +1471,23 @@ DxfDocument wallsSheet({
       heightMm: sheet.smallMm,
       layer: DxfLayers.text,
     );
-    // Two short lines, not one long one: the note has to fit inside the wall's
-    // own width, or the dimension's extension lines run through it.
+    // What the sheet says where the bars would be. A wall whose steel the
+    // engine could not resolve is not a wall that needs no steel: "NO BAR CALL"
+    // on every wall with 0 kg in the schedule reads as "no steel required",
+    // which is the opposite of the truth. The number the engine returned is
+    // printed with it, in the warning colour, so the sheet says what it does
+    // not know instead of saying something false.
+    final engineArea = w.asPerFace ?? w.asMin;
+    final unresolved = engineArea == null || engineArea < 100;
     doc.text(
-      'NO BAR CALL',
+      unresolved
+          ? 'STEEL NOT RESOLVED - wall engine returned '
+                '${engineArea == null ? 'no area' : '${engineArea.toStringAsFixed(0)} mm2/m'}'
+          : 'NO BAR CALL',
       x: cx,
       y: cy - sheet.smallMm * 1.2,
       heightMm: sheet.smallMm,
-      layer: DxfLayers.text,
+      layer: unresolved ? 'WARNING' : DxfLayers.text,
     );
     doc.dimension(
       a: DxfPoint(cx, cy),

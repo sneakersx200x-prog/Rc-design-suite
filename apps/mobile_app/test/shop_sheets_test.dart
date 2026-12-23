@@ -8,6 +8,8 @@ import 'package:astruct/column_engine.dart';
 import 'package:astruct/dxf/shop_set.dart';
 import 'package:astruct/dxf/shop_sheet.dart';
 import 'package:astruct/dxf/stair_dxf.dart';
+import 'package:astruct/dxf/stair_sheet.dart';
+import 'package:astruct/stairs_project.dart';
 import 'package:astruct/stair_engine.dart';
 import 'package:astruct/dxf/shop_sheets.dart';
 import 'package:astruct/dxf/dxf_document.dart';
@@ -336,6 +338,39 @@ void main() {
     File('${dir.path}/sheet-S07.dxf')
         .writeAsStringSync(sheets.beamDetails.toDxf());
   });
+  test('the stair is S-09 when the project has one', () {
+    final project = StairsProject();
+    final stair = stairSheetDxf(
+      detail: project.detail,
+      projectName: 'Test project',
+      levelNote: '3.100 m',
+      coverNote: '25 mm',
+      date: DateTime(2026, 12, 23),
+    );
+    final sheets = builtShopSheets(
+      model: model,
+      columns: convergeColumns(model).design,
+      footings: footings,
+      projectName: 'Test project',
+      levelNote: '-1.500 m',
+      coverNote: '50 mm',
+      concreteNote: 'fcu 30 N/mm2',
+      stairSheet: stair,
+      date: DateTime(2026, 12, 23),
+    );
+    final numbers = sheets.map((s) => s.number).toList();
+    expect(numbers, contains('S-09'));
+    expect(
+      numbers.indexOf('S-09'),
+      numbers.indexOf('S-08') + 1,
+      reason: 'the stair follows the slabs and comes before the walls',
+    );
+    // The sheet is the set's own, and it says so on the paper.
+    final text = stair.toDxf();
+    expect(text, contains('S-09'));
+    expect(text, contains('STAIR DETAILS'));
+    expect(sheetProblems(text), isEmpty, reason: 'S-09 passes the guard');
+  });
 }
 
 typedef DxfDocumentBundle = ({
@@ -347,4 +382,6 @@ typedef DxfDocumentBundle = ({
   DxfDocument beamDetails,
   DxfDocument beams,
   DxfDocument plan,
+
+
 });
