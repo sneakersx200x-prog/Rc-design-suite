@@ -220,6 +220,7 @@ class StairResult {
     required this.minThicknessFromSpanMm,
     required this.minThicknessAbsoluteMm,
     required this.minThicknessMm,
+    required this.thicknessMm,
     required this.selfWeightKnm2,
     required this.deadKnm2,
     required this.factoredKnm2,
@@ -246,6 +247,9 @@ class StairResult {
   final double clearSpanM, branchLcPlusT, branchOneOhFiveLc, capM, spanM;
   final StairSpanBranch branch;
   final double minThicknessFromSpanMm, minThicknessAbsoluteMm, minThicknessMm;
+
+  /// The waist thickness that was entered, which the check compares against.
+  final double thicknessMm;
   final double selfWeightKnm2, deadKnm2, factoredKnm2;
   final bool coefficientRouteAllowed;
   final double momentKnmPerM, momentDesignKnmPerM, effectiveDepthMm;
@@ -258,7 +262,15 @@ class StairResult {
   final double goingM, loadPerStepStripKnm, momentPerStepKnm, asPerStepMm2;
   final int barsPerStep;
 
-  bool get thicknessPasses => minThicknessMm <= 0 || true;
+  /// The waist's thickness against the minimum. It used to read
+  /// `minThicknessMm <= 0 || true`, which is true for every stair ever
+  /// computed: a check that reported "passes" without comparing anything, and
+  /// a pass is a promise the engineer reads as one.
+  ///
+  /// A stair whose minimum was not computed does not pass either: an unanswered
+  /// check is not a satisfied one.
+  bool get thicknessPasses =>
+      minThicknessMm > 0 && thicknessMm >= minThicknessMm;
 }
 
 class StairEngine {
@@ -384,6 +396,7 @@ class StairEngine {
       minThicknessFromSpanMm: tFromSpan,
       minThicknessAbsoluteMm: tAbs,
       minThicknessMm: tMin,
+      thicknessMm: i.thicknessMm,
       selfWeightKnm2: selfWeight,
       deadKnm2: dead,
       factoredKnm2: wu,
