@@ -9,12 +9,14 @@ import 'package:astruct/dxf/dxf_document.dart';
 import 'package:astruct/dxf/dxf_set.dart';
 import 'package:astruct/dxf/pile_cap_dxf.dart';
 import 'package:astruct/dxf/slab_dxf.dart';
+import 'package:astruct/dxf/stair_dxf.dart';
 import 'package:astruct/dxf/wall_dxf.dart';
 import 'package:astruct/footing_engine.dart';
 import 'package:astruct/pile_cap_engine.dart';
 import 'package:astruct/report/sections_pdf.dart';
 import 'package:astruct/schedule_engine.dart';
 import 'package:astruct/slab_two_way.dart';
+import 'package:astruct/stair_engine.dart';
 import 'package:astruct/wall_engine.dart';
 import 'package:astruct/walls_screen.dart';
 
@@ -124,6 +126,16 @@ Map<String, String> _sheets() {
       date: DateTime(2026, 12, 23),
     ).build(),
   );
+  // The stair, from the engine the stairs screen uses: its default input is
+  // his sheet's own case, so the sheet is checked on the numbers a man reads.
+  const stair = StairInput();
+  out['stair'] = StairDxf(
+    input: stair,
+    design: StairEngine.run(stair),
+    projectName: 'Guard',
+    date: DateTime(2026, 12, 23),
+  ).build().toDxf();
+
   out['set'] = set.build(date: DateTime(2026, 12, 23)).toDxf();
 
 
@@ -136,7 +148,7 @@ void main() {
   final sheets = _sheets();
 
   test('every sheet was built', () {
-    expect(sheets.keys, hasLength(8));
+    expect(sheets.keys, hasLength(9));
     for (final e in sheets.entries) {
       expect(e.value, contains('EOF'), reason: '${e.key} is a whole file');
     }
