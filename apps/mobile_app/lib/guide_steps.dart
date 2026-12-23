@@ -520,7 +520,6 @@ class GuideStepCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = Sheet.p;
-    const manrope = ['Manrope'];
     const arabic = ['NotoSansArabic'];
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),

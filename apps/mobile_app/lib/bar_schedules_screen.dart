@@ -16,7 +16,6 @@ import 'building_model.dart';
 import 'column_convergence.dart';
 import 'design/bar_schedule_table.dart';
 import 'design/tokens.dart';
-import 'footing_engine.dart';
 import 'footings_project.dart';
 import 'l10n.dart';
 import 'loads_engine.dart';

@@ -21,8 +21,6 @@ import 'package:astruct/design/home_premium.dart';
 import 'package:astruct/building_screen.dart';
 import 'package:astruct/design/splash_premium.dart';
 import 'package:astruct/column_screen.dart';
-import 'package:astruct/footing_screen.dart';
-import 'package:astruct/pile_cap_screen.dart';
 import 'package:astruct/eval/workbook_source.dart';
 import 'package:astruct/projects_screen.dart';
 import 'package:astruct/project_store.dart';

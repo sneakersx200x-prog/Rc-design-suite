@@ -47,21 +47,7 @@ class _FootingScreenState extends State<FootingScreen> {
     });
   }
 
-  FootingsDesign get design => _design!;
-
-  // ignore: unused_element
-  int _governing() {
-    var best = 0;
-    var worst = -1.0;
-    for (var i = 0; i < design.results.length; i++) {
-      final u = design.results[i].utilisation;
-      if (u > worst) {
-        worst = u;
-        best = i;
-      }
-    }
-    return best;
-  }
+  FootingsDesign get design => _design;
 
   FootingResult get _row => design.results[_selected];
 

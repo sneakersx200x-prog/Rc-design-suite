@@ -13,7 +13,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:astruct/beam_guide.dart';
-import 'package:astruct/eq/eq_node.dart';
 import 'package:astruct/guide_steps.dart';
 import 'package:astruct/report/report_doc.dart';
 import 'package:astruct/report/report_page.dart';
