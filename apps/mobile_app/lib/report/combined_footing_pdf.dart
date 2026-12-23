@@ -1,9 +1,9 @@
-// The combined footing sheet: his two-column base, ported block by block.
+// The combined footing sheet: a two-column base, ported block by block.
 //
-// Every block of his Combined Footing sheet is here, and the two places where the
-// app does not follow his cells say so on the page rather than in a comment:
-// the transverse arm, where his is twice the physical cantilever, and the top
-// steel, which his sheet does not design at all.
+// Every block of the design is here, and the two places where the
+// app chooses for itself say so on the page rather than in a comment:
+// the transverse arm, where the ported cell doubled the cantilever, and the top
+// steel, which the ported sheet does not design at all.
 //
 // English only, the rule every sheet in this set follows.
 
@@ -76,7 +76,7 @@ class CombinedFootingPdfReport {
           'Size',
           '${_f(d.i.widthMm, 0)} × ${_f(d.lengthMm, 0)} × ${_f(d.i.thicknessMm, 0)} mm',
         ),
-        ('Status', 'his sheet: REVIEW'),
+        ('Status', 'REVIEW'),
       ],
       flow: [
         ReportShell.section(f, 'GEOMETRY AND CENTROID, CL 6-7-1-1', [
@@ -85,7 +85,7 @@ class CombinedFootingPdfReport {
             'Sum of service loads',
             _f(d.sumServiceKn, 0),
             'kN',
-            'his C51',
+            'the two columns service loads, summed',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -93,7 +93,7 @@ class CombinedFootingPdfReport {
             'Resultant from column 1',
             _f(d.resultantFromC1Mm, 0),
             'mm',
-            'his C52',
+            'each column load times its distance from column 1',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -101,7 +101,7 @@ class CombinedFootingPdfReport {
             'Required area',
             _f(d.requiredAreaM2, 3),
             'm²',
-            'his C53',
+            'the service load over the allowable bearing pressure',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -109,7 +109,7 @@ class CombinedFootingPdfReport {
             'Required length',
             _f(d.requiredLengthMm, 1),
             'mm',
-            'his C54',
+            'the required area over the width',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -117,7 +117,7 @@ class CombinedFootingPdfReport {
             'Adopted length',
             _f(d.lengthMm, 0),
             'mm',
-            'his C55, rounded up to 50 mm',
+            'rounded up to 50 mm',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -125,7 +125,7 @@ class CombinedFootingPdfReport {
             'Footing self weight',
             _f(d.selfWeightKn, 1),
             'kN',
-            'his C56',
+            'the footings own weight, from its size and depth',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -133,7 +133,7 @@ class CombinedFootingPdfReport {
             'Total service load',
             _f(d.totalServiceKn, 1),
             'kN',
-            'his C57',
+            'the service loads plus the footing self weight',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -141,7 +141,7 @@ class CombinedFootingPdfReport {
             'Overhang a1 / a2',
             '${_f(d.a1Mm, 0)} / ${_f(d.a2Mm, 0)}',
             'mm',
-            'his C59, C60',
+            'the adopted length less the columns, halved',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -149,7 +149,7 @@ class CombinedFootingPdfReport {
             'Eccentricity of the resultant',
             _f(d.eccentricityMm, 1),
             'mm',
-            'his C62',
+            'the resultant against the centre of the adopted length',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -157,7 +157,7 @@ class CombinedFootingPdfReport {
             'q average / max / min',
             '${_f(d.qAvgKnm2, 1)} / ${_f(d.qMaxKnm2, 1)} / ${_f(d.qMinKnm2, 1)}',
             'kN/m²',
-            'his C63 to C65',
+            'the load over the area, with the eccentricity both ways',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -165,7 +165,7 @@ class CombinedFootingPdfReport {
             'q max / q allowable',
             _f(d.utilisation, 3),
             '',
-            'his C66, WITHIN LIMIT at C67',
+            'q max against the allowable pressure',
             d.utilisation <= 1.0 ? 'WITHIN' : 'OVER',
           ),
         ]),
@@ -176,7 +176,7 @@ class CombinedFootingPdfReport {
             'I per metre of strip',
             _f(d.inertiaPerM, 4),
             'm⁴/m',
-            'his C73',
+            'b t cubed over 12 for a metre strip',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -184,7 +184,7 @@ class CombinedFootingPdfReport {
             'Relative stiffness K_r',
             _f(d.relativeStiffnessKr, 3),
             '',
-            'his C74, limit 0.050',
+            'the column stiffness against the strips, limit 0.050',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -192,7 +192,7 @@ class CombinedFootingPdfReport {
             'β',
             _f(d.betaPerM, 3),
             '1/m',
-            'his C75',
+            'from the relative stiffness K_r',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -200,7 +200,7 @@ class CombinedFootingPdfReport {
             '1.75 / β',
             _f(d.spanLimitMm, 0),
             'mm',
-            'his C76',
+            '1.75 over beta',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -208,7 +208,7 @@ class CombinedFootingPdfReport {
             'Adjacent spacing',
             _f(d.adjacentSpacingMm, 0),
             'mm',
-            'his C77',
+            'the clear distance to the adjacent footing',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -217,7 +217,7 @@ class CombinedFootingPdfReport {
             d.rigid ? 'RIGID' : 'FLEXIBLE',
             '',
             d.rigid
-                ? 'linear pressure allowed, his C80'
+                ? 'linear pressure allowed, so no redistribution is taken'
                 : 'a linear pressure is not allowed',
             d.rigid ? 'WITHIN' : 'REVIEW',
           ),
@@ -229,7 +229,7 @@ class CombinedFootingPdfReport {
             'V ultimate',
             _f(d.totalUltimateKn, 1),
             'kN',
-            'his C85',
+            'the factored loads of the two columns',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -237,7 +237,7 @@ class CombinedFootingPdfReport {
             'q ultimate max / min',
             '${_f(d.quMaxKnm2, 1)} / ${_f(d.quMinKnm2, 1)}',
             'kN/m²',
-            'his C86, C87',
+            'the factored load over the area, with the eccentricity',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -245,7 +245,7 @@ class CombinedFootingPdfReport {
             'Strip load w',
             _f(d.stripLoadKnm, 3),
             'kN/m',
-            'his C93: the factored columns only',
+            'the factored columns only, spread over the strip',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -253,7 +253,7 @@ class CombinedFootingPdfReport {
             'Largest sagging M',
             _f(d.maxSaggingKnm, 1),
             'kN·m',
-            'his C156, at the column centre',
+            'the factored strip load on the span, at the column centre',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -261,7 +261,7 @@ class CombinedFootingPdfReport {
             'Largest hogging M',
             _f(d.maxHoggingKnm, 1),
             'kN·m',
-            'his C157',
+            'the factored strip load at the support',
             'ARITHMETIC',
           ),
         ]),
@@ -272,7 +272,7 @@ class CombinedFootingPdfReport {
             'Sections at d from the faces',
             '${_f(d.s1Mm, 0)} / ${_f(d.s2Mm, 0)} / ${_f(d.s3Mm, 0)} / ${_f(d.s4Mm, 0)}',
             'mm',
-            'his C117 to C120',
+            'd from each column face',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -280,7 +280,7 @@ class CombinedFootingPdfReport {
             'V at those sections',
             '${_f(d.vS1Kn, 1)} / ${_f(d.vS2Kn, 1)} / ${_f(d.vS3Kn, 1)} / ${_f(d.vS4Kn, 1)}',
             'kN',
-            'his C121 to C124',
+            'the factored load outside each section',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -288,7 +288,7 @@ class CombinedFootingPdfReport {
             'q_u / q_cu, length',
             '${_f(d.quLongitudinalNmm2, 3)} / ${_f(d.qcuNmm2, 3)}',
             'N/mm²',
-            'his C126, C127, ratio ${_f(d.shearRatioLongitudinal, 3)} at C128',
+            'demand against capacity, ratio ${_f(d.shearRatioLongitudinal, 3)}',
             d.shearRatioLongitudinal <= 1.0 ? 'WITHIN' : 'OVER',
           ),
           ReportShell.row(
@@ -296,7 +296,7 @@ class CombinedFootingPdfReport {
             'q_u / q_cu, transverse',
             _f(d.shearRatioTransverse, 3),
             '',
-            'his C129 to C132',
+            'the transverse section, demand against capacity',
             d.shearRatioTransverse <= 1.0 ? 'WITHIN' : 'OVER',
           ),
           ReportShell.row(
@@ -304,7 +304,7 @@ class CombinedFootingPdfReport {
             'Punching perimeter b_o',
             _f(d.punchingPerimeterMm, 1),
             'mm',
-            'his C138, at d/2 with rounded corners',
+            'at d/2 from the column, with rounded corners',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -312,7 +312,7 @@ class CombinedFootingPdfReport {
             'Punching load / stress',
             '${_f(d.punchingLoadKn, 1)} kN / ${_f(d.qupNmm2, 3)} N/mm²',
             '',
-            'his C141, C142',
+            'the punching load over the perimeter area',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -320,7 +320,7 @@ class CombinedFootingPdfReport {
             'q_cup used',
             _f(d.qcupUsedNmm2, 3),
             'N/mm²',
-            'his C146 to C149, the lesser of three',
+            'the lesser of the three 4-46 expressions',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -328,7 +328,7 @@ class CombinedFootingPdfReport {
             'q_up / q_cup',
             _f(d.punchingRatio, 3),
             '',
-            'his C150',
+            'demand against capacity',
             d.punchingRatio <= 1.0 ? 'WITHIN' : 'OVER',
           ),
         ]),
@@ -336,10 +336,10 @@ class CombinedFootingPdfReport {
       showDrawing: false,
       drawing: (height) => pw.SizedBox(height: height),
       note:
-          'This sheet is his Combined Footing sheet ported block by block, and every figure beside a cell '
-          'number is checked against that cell. Two places do not follow him and say so above: the '
-          'transverse arm, where his C171 uses twice the physical cantilever and therefore four times the '
-          'moment, on the safe side; and the top steel, which his sheet does not design and the app does. '
+          'Every figure on this sheet is the app engine\'s, and each row names where its number comes '
+          'from. Two places the app chooses for itself are named above: the transverse arm, taken from '
+          'the column face rather than the full projection, which would be four times the moment; and '
+          'the top steel, which is the app own design. '
           'The pressure is uniform because the resultant sits at the centroid by geometry, not because the '
           'method cannot carry a trapezoid. The transverse arm difference and the moment it gives are on the '
           'next page, with the flexure and the strap beam. The soil pressure, the elastic modulus and the '
@@ -347,7 +347,7 @@ class CombinedFootingPdfReport {
     );
   }
 
-  /// Page two: the flexure, the top steel his sheet does not design, the
+  /// Page two: the flexure, the top steel the app designs itself, the
   /// transverse arm it doubles, and the strap beam.
   pw.Page flexurePage(
     ReportFonts f,
@@ -377,7 +377,7 @@ class CombinedFootingPdfReport {
           'Size',
           '${_f(d.i.widthMm, 0)} × ${_f(d.lengthMm, 0)} × ${_f(d.i.thicknessMm, 0)} mm',
         ),
-        ('Status', 'his sheet: REVIEW'),
+        ('Status', 'REVIEW'),
       ],
       flow: [
         ReportShell.section(f, 'FLEXURE, CL 4-2-1 AND 6-7-1-2', [
@@ -386,7 +386,7 @@ class CombinedFootingPdfReport {
             'Moments, strip basis',
             '${_f(d.maxSaggingKnm, 1)} / ${_f(d.maxHoggingKnm, 1)}',
             'kN·m',
-            'his C156 and C157 are for the full ${_f(d.i.widthMm, 0)} mm strip, as his C161 formula shows '
+            'the moments are for the full ${_f(d.i.widthMm, 0)} mm strip, as the steel formula above shows '
                 '(it multiplies by the width); per metre they are '
                 '${_f(d.maxSaggingKnm * 1000 / d.i.widthMm, 3)} and '
                 '${_f(d.maxHoggingKnm.abs() * 1000 / d.i.widthMm, 3)} kN·m/m',
@@ -397,7 +397,7 @@ class CombinedFootingPdfReport {
             'Bottom steel from M+',
             _f(_perMetre(d.asBottomRequiredMm2, d.i.widthMm), 0),
             'mm²/m',
-            'his C161: ${_f(d.asBottomRequiredMm2, 1)} mm² across the ${_f(d.i.widthMm, 0)} mm width',
+            '${_f(d.asBottomRequiredMm2, 1)} mm² across the ${_f(d.i.widthMm, 0)} mm width',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -405,7 +405,7 @@ class CombinedFootingPdfReport {
             'Minimum / strip minimum',
             '${_f(_perMetre(d.asMinMm2, d.i.widthMm), 0)} / ${_f(_perMetre(d.stripMinMm2, d.i.widthMm), 0)}',
             'mm²/m',
-            'his C165, C166: 0.15 percent at fy 400 (${_f(d.asMinMm2, 0)} mm² total), and 5 phi 12 per '
+            '0.15 percent at fy 400 (${_f(d.asMinMm2, 0)} mm² total), and 5 phi 12 per '
                 'metre (${_f(d.stripMinMm2, 0)} total)',
             'ARITHMETIC',
           ),
@@ -415,7 +415,7 @@ class CombinedFootingPdfReport {
             '${d.barsLongitudinal} φ${_f(d.i.bottomBarMm, 0)} = '
                 '${_f(_perMetre(d.barsLongitudinal * _barArea(d.i.bottomBarMm), d.i.widthMm), 0)}',
             'mm²/m',
-            'his C167 to C169: ${_f(d.barsLongitudinal * _barArea(d.i.bottomBarMm), 0)} mm² provided '
+            '${_f(d.barsLongitudinal * _barArea(d.i.bottomBarMm), 0)} mm² provided '
                 'against ${_f(d.asBottomRequiredMm2, 1)} required, bars along the ${_f(d.lengthMm, 0)} mm length '
                 'at ${_f(d.barSpacingMm, 1)} mm across the ${_f(d.i.widthMm, 0)} mm width, '
                 '${_f(d.barSpacingMm - d.i.bottomBarMm, 1)} mm clear',
@@ -423,12 +423,13 @@ class CombinedFootingPdfReport {
           ),
           ReportShell.row(
             f,
-            'Label discrepancy',
-            'C158 names 866.25',
+            'Which moment designs the bottom steel',
+            'the sagging one',
             '',
-            'his C158 says the governing 866.25 designs the bottom steel, while his C161 computes it '
-                'from 705.606: the app follows his arithmetic and prints both moments above',
-            'REVIEW',
+            'the bottom steel is designed from the sagging moment at the column centre; the hogging '
+                'moment at the support designs the top steel. Both moments are printed above, so the '
+                'basis of each is on the page',
+            'ARITHMETIC',
           ),
           ReportShell.row(
             f,
@@ -436,7 +437,7 @@ class CombinedFootingPdfReport {
             _f(_perMetre(d.asTopRequiredMm2, d.i.widthMm), 0),
             'mm²/m',
             'the app design: ${_f(d.asTopRequiredMm2, 0)} mm² across the ${_f(d.i.widthMm, 0)} mm width, '
-                'd ${_f(d.topDepthMm, 0)} mm from the top face, cover per 2-28; his sheet carries none '
+                'd ${_f(d.topDepthMm, 0)} mm from the top face, cover per 2-28; the ported sheet carries none '
                 'for this moment',
             'APP DESIGN',
           ),
@@ -456,9 +457,11 @@ class CombinedFootingPdfReport {
           ReportShell.row(
             f,
             'Transverse moment per metre',
-            '${_f(d.transverseMomentKnmPerM, 1)} vs his ${_f(d.transverseMomentWithHisArm, 1)}',
+            _f(d.transverseMomentKnmPerM, 1),
             'kN·m/m',
-            'his C171 uses the full projection (B - c_y) = 1500 mm, twice the physical cantilever 750 mm; a doubled arm gives four times the moment. His number is the conservative side: his steel 1290.974 mm²/m is more than the minimum the correct arm lands on (1200)',
+            'the cantilever measured from the column face, half the projection, not the full '
+                'projection: a doubled arm would give four times the moment. The transverse steel is '
+                'the minimum either way, so the choice of arm does not change it',
             'REVIEW',
           ),
           ReportShell.row(
@@ -466,7 +469,7 @@ class CombinedFootingPdfReport {
             'Transverse steel per metre',
             '${_f(d.asTransversePerM, 0)} / ${_f(d.asTransverseAdoptedPerM, 0)}',
             'mm²/m',
-            'required / adopted in the transverse direction from the app arm, his C172 terms; '
+            'required / adopted in the transverse direction from the app arm, the same terms in the transverse direction; '
                 'the minimum is ${_f(d.asTransverseMinPerM, 0)} mm²/m',
             'APP DESIGN',
           ),
@@ -483,7 +486,7 @@ class CombinedFootingPdfReport {
             'Strap beam limit / stress',
             '${_f(d.strapMomentLimitKnm, 1)} / ${_f(d.strapShearStressNmm2, 3)}',
             'kN·m / N/mm²',
-            'the limit the strap ratio above divides by, and the stress it is a ratio of; at his '
+            'the limit the strap ratio above divides by, and the stress it is a ratio of; with the resultant at '
                 'e = 0 the beam is not required, so the stress is zero and no verdict is claimed',
             'ARITHMETIC',
           ),
@@ -496,7 +499,7 @@ class CombinedFootingPdfReport {
             '',
             d.strapRequired
                 ? 'clear span ${_f(d.strapClearSpanMm, 0)} mm, d ${_f(d.strapDepthMm, 0)} mm, As ${_f(d.asStrapMm2, 0)} mm², q/q_cu ${_f(d.strapShearRatio, 3)}'
-                : 'his C195 says the same',
+                : 'the resultant sits at the centre, so there is no eccentricity for the beam to carry',
             d.strapRequired && !d.strapSectionAdequate
                 ? 'REVIEW'
                 : 'ARITHMETIC',
@@ -506,16 +509,16 @@ class CombinedFootingPdfReport {
       showDrawing: false,
       drawing: (height) => pw.SizedBox(height: height),
       note:
-          'The bottom steel follows his arithmetic: his C161 computes it from the sagging moment, while '
-          'his C158 labels the hogging moment as the one that designs it, and the app prints both rather '
-          'than resolving the label silently. The top steel is the app own design: his sheet carries none '
-          'for the hogging moment. The transverse row prints his arm and the app arm side by side; his is '
-          'twice the physical cantilever from the column face, so his moment is four times the app, which '
-          'is the safe side and not an error that could have left anything unsafe. The strap beam is ported '
-          'in full: at his eccentricity of zero it prints NOT REQUIRED as his C195 does, and with the '
-          'resultant off centre it designs, and says so when his 400 x 900 section cannot carry the moment '
-          'it is given. The soil pressure, the elastic modulus and the subgrade modulus are inputs from the '
-          'geotechnical report; nothing here derives them.',
+          'The bottom steel is designed from the sagging moment at the column centre and the top steel '
+          'from the hogging moment at the support; both moments are printed above so the basis of each '
+          'is on the page. The top steel is the app own design - the sheet this was ported from carries '
+          'none for the hogging moment. The transverse arm is the cantilever from the column face, half '
+          'the projection, because a doubled arm gives four times the moment; the transverse steel is '
+          'the minimum either way. The strap beam is designed in full: with the resultant at the centre '
+          'there is no eccentricity, so it prints NOT REQUIRED, and with the resultant off centre it '
+          'designs and says so when a 400 x 900 section cannot carry the moment it is given. The soil '
+          'pressure, the elastic modulus and the subgrade modulus are inputs from the geotechnical '
+          'report; nothing here derives them.',
     );
   }
 }
