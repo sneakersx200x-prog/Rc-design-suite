@@ -25,7 +25,11 @@ void main() {
     var building = 0.0;
     for (final e in elements) {
       final rows = e.rows.fold<double>(0, (a, r) => a + r.weightKg);
-      expect(rows, closeTo(e.totalKg, 1e-9), reason: '${e.code}: rows vs total');
+      expect(
+        rows,
+        closeTo(e.totalKg, 1e-9),
+        reason: '${e.code}: rows vs total',
+      );
       building += e.totalKg;
     }
     expect(building, greaterThan(0));
@@ -64,7 +68,11 @@ void main() {
     for (final e in scheduleElementsForTest()) {
       for (final r in e.rows) {
         if (r.count == 0) {
-          expect(r.weightKg, 0, reason: '${r.mark} has no count but carries weight');
+          expect(
+            r.weightKg,
+            0,
+            reason: '${r.mark} has no count but carries weight',
+          );
         }
       }
     }

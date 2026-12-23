@@ -13,8 +13,10 @@ void main() {
     final s16 = columnSpliceMm(16);
     final s20 = columnSpliceMm(20);
     // ignore: avoid_print
-    print('φ12 ${s12.toStringAsFixed(0)} mm, φ16 ${s16.toStringAsFixed(0)} mm, '
-        'φ20 ${s20.toStringAsFixed(0)} mm');
+    print(
+      'φ12 ${s12.toStringAsFixed(0)} mm, φ16 ${s16.toStringAsFixed(0)} mm, '
+      'φ20 ${s20.toStringAsFixed(0)} mm',
+    );
     expect(s12, lessThan(s16));
     expect(s16, lessThan(s20));
     // Not a small difference: a fixed value would show as equal here.

@@ -17,7 +17,11 @@ void main() {
     final sample = sampleElementsForTest();
     expect(sample, isNotEmpty, reason: 'the cap and the combined footing');
     for (final s in sample) {
-      expect(s.gap, GapKind.sampleInput, reason: '${s.code} in the sample block');
+      expect(
+        s.gap,
+        GapKind.sampleInput,
+        reason: '${s.code} in the sample block',
+      );
     }
     for (final b in building) {
       expect(
@@ -28,19 +32,22 @@ void main() {
     }
   });
 
-  test('the steel figure excludes the sample, and says how many it leaves out', () {
-    final sample = sampleElementsForTest();
-    final building = buildingElementsForTest();
-    final buildingKg = building.fold<double>(0, (a, s) => a + s.totalKg);
-    expect(setTotalKgForTest(), closeTo(buildingKg, 1e-6));
-    expect(setSampleKgForTest(), greaterThan(0));
-    expect(
-      setTotalKgForTest(),
-      lessThan(setTotalKgForTest() + setSampleKgForTest()),
-    );
-    // Every element on the page is in exactly one of the two lists.
-    expect(building.length + sample.length, scheduleElementsForTest().length);
-  });
+  test(
+    'the steel figure excludes the sample, and says how many it leaves out',
+    () {
+      final sample = sampleElementsForTest();
+      final building = buildingElementsForTest();
+      final buildingKg = building.fold<double>(0, (a, s) => a + s.totalKg);
+      expect(setTotalKgForTest(), closeTo(buildingKg, 1e-6));
+      expect(setSampleKgForTest(), greaterThan(0));
+      expect(
+        setTotalKgForTest(),
+        lessThan(setTotalKgForTest() + setSampleKgForTest()),
+      );
+      // Every element on the page is in exactly one of the two lists.
+      expect(building.length + sample.length, scheduleElementsForTest().length);
+    },
+  );
 
   test('the strip adds up: the four states are the building list', () {
     final building = buildingElementsForTest();
@@ -48,14 +55,15 @@ void main() {
     final noBarCall = building
         .where((e) => e.gap == null && !e.rows.any((r) => r.counted))
         .length;
-    final notBuilt =
-        building.where((e) => e.gap == GapKind.notBuiltYet).length;
-    final notInEither =
-        building.where((e) => e.gap == GapKind.notInEither).length;
+    final notBuilt = building.where((e) => e.gap == GapKind.notBuiltYet).length;
+    final notInEither = building
+        .where((e) => e.gap == GapKind.notInEither)
+        .length;
     expect(
       counted + noBarCall + notBuilt + notInEither,
       building.length,
-      reason: 'the strip must partition the list, not mix element and row counts',
+      reason:
+          'the strip must partition the list, not mix element and row counts',
     );
   });
 }

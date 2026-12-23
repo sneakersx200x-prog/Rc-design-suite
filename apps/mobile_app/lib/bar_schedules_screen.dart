@@ -94,8 +94,9 @@ class _ScheduleSet {
   /// and elements that are an allowance rather than a member. They are the
   /// remainder of the building's list once the counted and the gapped are taken
   /// out, so the strip's figures always add up to [building]'s length.
-  int get noBarCallElements =>
-      building.where((e) => e.gap == null && !e.rows.any((r) => r.counted)).length;
+  int get noBarCallElements => building
+      .where((e) => e.gap == null && !e.rows.any((r) => r.counted))
+      .length;
 
   /// The marks of the elements that carry no count yet, for the line under the
   /// figure that says what it is not.
@@ -135,8 +136,7 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
   /// The set. No workbook is read here: the app no longer carries a reader, so
   /// the combined footing's element stays SAMPLE INPUT and no column lap is
   /// taken from a sheet. The lap is the code's own and it moves with the bar.
-  Future<_ScheduleSet> _build() async =>
-      _buildScheduleSet(null, null);
+  Future<_ScheduleSet> _build() async => _buildScheduleSet(null, null);
 
   @override
   Widget build(BuildContext context) {
@@ -251,8 +251,8 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
               _stat(
                 tr('Counted so far'),
                 '${set.totalKg.toStringAsFixed(1)} kg - '
-                    '${tr('elements counted')} ${set.countedElements} '
-                    '${tr('of')} ${set.building.length}',
+                '${tr('elements counted')} ${set.countedElements} '
+                '${tr('of')} ${set.building.length}',
               ),
               // The figure an engineer buys with: the same steel with his own
               // waste percentage on it. Named as the allowance, never folded into
@@ -482,163 +482,161 @@ _ScheduleSet _buildScheduleSet(
   CombinedFootingInput? fromFile,
   String? fromCells,
 ) {
-    final loads = computeLoads(referenceLoadsInputs());
-    final model = BuildingModel(designLoadKnm2: loads.ultimate);
-    final thicknessMm = model.slabThicknessM * 1000;
+  final loads = computeLoads(referenceLoadsInputs());
+  final model = BuildingModel(designLoadKnm2: loads.ultimate);
+  final thicknessMm = model.slabThicknessM * 1000;
 
-    final slabs = <ElementSchedule>[];
-    for (final p in model.panels) {
-      final lx = p.x1 - p.x0;
-      final ly = p.y1 - p.y0;
-      final long = lx > ly ? lx : ly;
-      final short = lx > ly ? ly : lx;
-      if (short <= 0) {
-        slabs.add(
-          notDesignedElementSchedule(
-            'slab panel',
-            p.id,
-            note: trf(
-              'the app has no slab panel design yet for this panel, so there is nothing to '
-              'count; his workbook designs slab systems on {0}, so this is a gap in the app',
-              ['البلاطات Slabs'],
-            ),
+  final slabs = <ElementSchedule>[];
+  for (final p in model.panels) {
+    final lx = p.x1 - p.x0;
+    final ly = p.y1 - p.y0;
+    final long = lx > ly ? lx : ly;
+    final short = lx > ly ? ly : lx;
+    if (short <= 0) {
+      slabs.add(
+        notDesignedElementSchedule(
+          'slab panel',
+          p.id,
+          note: trf(
+            'the app has no slab panel design yet for this panel, so there is nothing to '
+            'count; his workbook designs slab systems on {0}, so this is a gap in the app',
+            ['البلاطات Slabs'],
           ),
-        );
-        continue;
-      }
-      if (long / short >= 2) {
-        // A one-way panel: the one-way engine designs it, and its steel per metre
-        // becomes a bar call through the app's own slab chooser.
-        final oneWay = designOneWayPanel(
-          spanM: short,
-          otherSpanM: long,
-          wu: loads.ultimate,
-          fcu: 30,
-          fy: 400,
-          thickness: thicknessMm,
-          cover: 20,
-          barDiameter: 10,
-          continuity: 1,
-        );
-        slabs.add(
-          oneWayPanelSchedule(
-            oneWay,
-            shortSpan: short,
-            longSpan: long,
-            code: p.id,
-          ),
-        );
-        continue;
-      }
-      final design = designTwoWaySolid(
-        shortSpan: short,
-        longSpan: long,
-        wuKnm2: loads.ultimate,
-        wDeadKnm2: loads.deadFloor,
-        wLiveKnm2: loads.liveFloor,
+        ),
+      );
+      continue;
+    }
+    if (long / short >= 2) {
+      // A one-way panel: the one-way engine designs it, and its steel per metre
+      // becomes a bar call through the app's own slab chooser.
+      final oneWay = designOneWayPanel(
+        spanM: short,
+        otherSpanM: long,
+        wu: loads.ultimate,
         fcu: 30,
         fy: 400,
-        coverMm: 20,
-        barMm: 10,
-        shortContinuity: 1,
-        longContinuity: 1,
-        thicknessOverrideMm: thicknessMm,
+        thickness: thicknessMm,
+        cover: 20,
+        barDiameter: 10,
+        continuity: 1,
       );
-      slabs.add(slabElementSchedule(design, code: p.id));
-    }
-
-    final beams = <ElementSchedule>[];
-    for (final line in model.beamLines) {
-      beams.addAll(
-        beamElementSchedules(model, line, designBeamLineWithLoads(model, line)),
+      slabs.add(
+        oneWayPanelSchedule(
+          oneWay,
+          shortSpan: short,
+          longSpan: long,
+          code: p.id,
+        ),
       );
+      continue;
     }
-
-    final columns = <ElementSchedule>[];
-    for (final g in convergeColumns(model).design.groups) {
-      columns.add(
-      columnElementSchedule(g),
+    final design = designTwoWaySolid(
+      shortSpan: short,
+      longSpan: long,
+      wuKnm2: loads.ultimate,
+      wDeadKnm2: loads.deadFloor,
+      wLiveKnm2: loads.liveFloor,
+      fcu: 30,
+      fy: 400,
+      coverMm: 20,
+      barMm: 10,
+      shortContinuity: 1,
+      longContinuity: 1,
+      thicknessOverrideMm: thicknessMm,
     );
-    }
+    slabs.add(slabElementSchedule(design, code: p.id));
+  }
 
-    // The footings are the model's own: one per active column location, from
-    // that column's ground group. No file, no sample set.
-    final footings = <ElementSchedule>[];
-    final footingDesign = footingsForModel(model);
-    for (final f in footingDesign.results) {
-      footings.add(footingElementSchedule(footingDesign.config, f));
-    }
-    if (footingDesign.results.isEmpty) {
-      footings.add(noFootingsInModelSchedule());
-    }
+  final beams = <ElementSchedule>[];
+  for (final line in model.beamLines) {
+    beams.addAll(
+      beamElementSchedules(model, line, designBeamLineWithLoads(model, line)),
+    );
+  }
 
-    final capInput = PileCapInput.sampleCap();
-    final caps = <ElementSchedule>[
-      pileCapElementSchedule(capInput, designPileCap(capInput)),
-    ];
+  final columns = <ElementSchedule>[];
+  for (final g in convergeColumns(model).design.groups) {
+    columns.add(columnElementSchedule(g));
+  }
 
-    final walls = <ElementSchedule>[
-      for (final w in designWalls(projectWalls() ?? demoWalls, demoWallConfig))
-        wallElementSchedule(w),
-    ];
+  // The footings are the model's own: one per active column location, from
+  // that column's ground group. No file, no sample set.
+  final footings = <ElementSchedule>[];
+  final footingDesign = footingsForModel(model);
+  for (final f in footingDesign.results) {
+    footings.add(footingElementSchedule(footingDesign.config, f));
+  }
+  if (footingDesign.results.isEmpty) {
+    footings.add(noFootingsInModelSchedule());
+  }
 
-    final combined = <ElementSchedule>[
-      combinedFootingElementSchedule(
-        CombinedFootingDesign(const CombinedFootingInput()),
-      ),
-    ];
+  final capInput = PileCapInput.sampleCap();
+  final caps = <ElementSchedule>[
+    pileCapElementSchedule(capInput, designPileCap(capInput)),
+  ];
 
-    final others = <ElementSchedule>[
-      notDesignedElementSchedule(
-        'hollow-block slab',
-        'HB1',
-        note:
-            'the app has no hollow-block slab design yet, so there is nothing to count; his '
-            'workbook designs it on tab 6 «البلاطات Slabs», one of the four slab systems it '
-            'branches on, so this is a gap in the app, not a feature the product never had',
-      ),
-      notDesignedElementSchedule(
-        'waffle slab',
-        'WF1',
-        note:
-            'the app has no waffle slab design yet, so there is nothing to count; his workbook '
-            'designs it on tab 6 «البلاطات Slabs», one of the four slab systems it branches '
-            'on, so this is a gap in the app, not a feature the product never had',
-      ),
-      stairScheduleForBuilding(floorHeightMm: model.storeyHeightM * 1000),
-      notDesignedElementSchedule(
-        'bar cut-off check',
-        'CUT1',
-        note:
-            'nothing in the app or in his sheet checks the section where a bar stops: clause '
-            '4-2-5-3 item ب, Eq[4-68], printed 4-54, requires q_u <= (2/3)(q_cu cracked + q_su) at '
-            'that section, stirrups there of at least A_st = 0.40 b s / f_y, and extra '
-            'stirrups at d/(8 beta) over three-quarters of the depth beyond the stop. None of '
-            'it is computed, so no cut-off in this set is verified against it',
-      ),
-      notDesignedElementSchedule(
-        'lap in axial tension',
-        'AXT1',
-        note:
-            '4-2-5-4-1, item هـ, printed 4-58, forbids lap splices entirely in a member under axial '
-            'tension: those bars must be welded or mechanically coupled, staggered at least '
-            '750 mm apart. It is a prohibition, not a length, so no lap in this set can '
-            'satisfy it by being longer',
-      ),
-      notDesignedElementSchedule(
-        'tank',
-        'TK1',
-        gap: GapKind.notInEither,
-        note:
-            'neither product designs a tank: his workbook has no tank design sheet at all, '
-            'only an isolated calculator inside tab 23 «Engineering Formula Library» whose '
-            'own header says it reads from and feeds nothing (tab 26 «Chart» displays it and '
-            'tab 16 «القطاعات Sections» draws it). There is nothing to schedule in either '
-            'product, and no number is invented for it',
-      ),
-    ];
+  final walls = <ElementSchedule>[
+    for (final w in designWalls(projectWalls() ?? demoWalls, demoWallConfig))
+      wallElementSchedule(w),
+  ];
 
-    // Elements that are the same element repeated get one schedule, not one each.
+  final combined = <ElementSchedule>[
+    combinedFootingElementSchedule(
+      CombinedFootingDesign(const CombinedFootingInput()),
+    ),
+  ];
+
+  final others = <ElementSchedule>[
+    notDesignedElementSchedule(
+      'hollow-block slab',
+      'HB1',
+      note:
+          'the app has no hollow-block slab design yet, so there is nothing to count; his '
+          'workbook designs it on tab 6 «البلاطات Slabs», one of the four slab systems it '
+          'branches on, so this is a gap in the app, not a feature the product never had',
+    ),
+    notDesignedElementSchedule(
+      'waffle slab',
+      'WF1',
+      note:
+          'the app has no waffle slab design yet, so there is nothing to count; his workbook '
+          'designs it on tab 6 «البلاطات Slabs», one of the four slab systems it branches '
+          'on, so this is a gap in the app, not a feature the product never had',
+    ),
+    stairScheduleForBuilding(floorHeightMm: model.storeyHeightM * 1000),
+    notDesignedElementSchedule(
+      'bar cut-off check',
+      'CUT1',
+      note:
+          'nothing in the app or in his sheet checks the section where a bar stops: clause '
+          '4-2-5-3 item ب, Eq[4-68], printed 4-54, requires q_u <= (2/3)(q_cu cracked + q_su) at '
+          'that section, stirrups there of at least A_st = 0.40 b s / f_y, and extra '
+          'stirrups at d/(8 beta) over three-quarters of the depth beyond the stop. None of '
+          'it is computed, so no cut-off in this set is verified against it',
+    ),
+    notDesignedElementSchedule(
+      'lap in axial tension',
+      'AXT1',
+      note:
+          '4-2-5-4-1, item هـ, printed 4-58, forbids lap splices entirely in a member under axial '
+          'tension: those bars must be welded or mechanically coupled, staggered at least '
+          '750 mm apart. It is a prohibition, not a length, so no lap in this set can '
+          'satisfy it by being longer',
+    ),
+    notDesignedElementSchedule(
+      'tank',
+      'TK1',
+      gap: GapKind.notInEither,
+      note:
+          'neither product designs a tank: his workbook has no tank design sheet at all, '
+          'only an isolated calculator inside tab 23 «Engineering Formula Library» whose '
+          'own header says it reads from and feeds nothing (tab 26 «Chart» displays it and '
+          'tab 16 «القطاعات Sections» draws it). There is nothing to schedule in either '
+          'product, and no number is invented for it',
+    ),
+  ];
+
+  // Elements that are the same element repeated get one schedule, not one each.
   List<ElementSchedule> mergeRepeats(List<ElementSchedule> list) {
     final out = <ElementSchedule>[];
     final used = <int>{};
@@ -675,18 +673,17 @@ _ScheduleSet _buildScheduleSet(
     ...mergedCaps,
     ...mergedWalls,
     ...mergedCombined,
-  ]
-      .fold<double>(0, (a, e) => a + e.totalKg);
+  ].fold<double>(0, (a, e) => a + e.totalKg);
   final waste = <ElementSchedule>[wasteAllowanceSchedule(steelKg)];
 
   return _ScheduleSet(
-      slabs: mergedSlabs,
-      beams: mergedBeams,
-      columns: mergedColumns,
-      footings: mergedFootings,
-      caps: mergedCaps,
-      walls: mergedWalls,
-      combined: mergedCombined,
-      others: [...others, ...waste],
-    );
-  }
+    slabs: mergedSlabs,
+    beams: mergedBeams,
+    columns: mergedColumns,
+    footings: mergedFootings,
+    caps: mergedCaps,
+    walls: mergedWalls,
+    combined: mergedCombined,
+    others: [...others, ...waste],
+  );
+}
