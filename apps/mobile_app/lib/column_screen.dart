@@ -641,6 +641,17 @@ class _ColumnScreenState extends State<ColumnScreen> {
 
   List<Widget> _detail() {
     final g = _row;
+    // The card below prints from this schedule, and the body above reads the
+    // same rows rather than the engine's own quantities: the engine's mainKg
+    // still carries the 1040 mm a bar that the sheet does not have, so a body
+    // read from it printed 199.6 kg above a card that printed 179.9 kg for the
+    // same steel on the same screen.
+    final schedule = columnElementSchedule(g);
+    double rowKg(String suffix) => schedule.rows
+        .where((r) => r.mark == '${g.code}-$suffix')
+        .fold(0.0, (a, r) => a + r.weightKg);
+    final mainKg = rowKg('M');
+    final stirrupKg = rowKg('S') + rowKg('C') + rowKg('SB');
     // The four-part shape: what this is and what it resolved to, then what drove
     // it, then what it decided, then the detail. A designer reads the top two
     // blocks for the decision and only comes down here for the rest.
@@ -1033,14 +1044,16 @@ class _ColumnScreenState extends State<ColumnScreen> {
         value: g.lambda.toStringAsFixed(2),
       ),
       const SizedBox(height: 10),
+      // Once, and from the card's own rows. The splice the sheet does not
+      // compute is not folded in here: it is a row of its own, marked proposed.
       SheetValue(
         label: tr('Main steel'),
-        value: g.mainSteelKg.toStringAsFixed(1),
+        value: mainKg.toStringAsFixed(1),
         unit: 'kg',
       ),
       SheetValue(
         label: tr('Stirrup steel'),
-        value: g.stirrupSteelKg.toStringAsFixed(1),
+        value: stirrupKg.toStringAsFixed(1),
         unit: 'kg',
       ),
       SheetValue(
@@ -1048,25 +1061,33 @@ class _ColumnScreenState extends State<ColumnScreen> {
         value: g.concreteM3.toStringAsFixed(3),
         unit: 'm³',
       ),
-      SheetValue(
-        label: tr('Main steel'),
-        value: g.mainSteelKg.toStringAsFixed(1),
-        unit: 'kg',
-      ),
-      SheetValue(
-        label: tr('Stirrup steel'),
-        value: g.stirrupSteelKg.toStringAsFixed(1),
-        unit: 'kg',
-      ),
-      SheetValue(
-        label: tr('Concrete'),
-        value: g.concreteM3.toStringAsFixed(3),
-        unit: 'm³',
+      // The difference from his sheet is stated once, where the number is, so
+      // the two cannot look like the same quantity disagreeing with itself.
+      Padding(
+        padding: const EdgeInsets.only(top: 4),
+        child: Text(
+          trf(
+            'The steel above is the schedule\'s: the column height with no splice. His sheet\'s own '
+            'cached cell for this row reads {0} kg of main steel, because its quantity expression '
+            'carries a {1} mm a bar term that its Lap column leaves blank.',
+            [
+              sym(g.mainSteelKg.toStringAsFixed(1)),
+              sym(columnLapMm.toStringAsFixed(0)),
+            ],
+          ),
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 9.5,
+            height: 1.4,
+            color: Sheet.p.muted,
+          ),
+        ),
       ),
       const SizedBox(height: 18),
       // The same six columns every other element prints. The counts here are the
       // group's own: the bars per column, and the links over its height.
-      ScheduleBlock(schedule: columnElementSchedule(g)),
+      ScheduleBlock(schedule: schedule),
     ];
   }
 
