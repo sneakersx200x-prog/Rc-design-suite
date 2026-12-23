@@ -34,7 +34,10 @@ void main() {
           // language in one small file of its own, and the updater writes the
           // APK it downloaded. Neither is a sheet that leaves the app.
           f.path.endsWith('app_settings.dart') ||
-          f.path.endsWith('update/apk_download_io.dart');
+          f.path.endsWith('update/apk_download_io.dart') ||
+          // The updater's own check log: a line saying when it last looked and
+          // what it found. Not a design, and not a sheet that leaves the app.
+          f.path.endsWith('update/check_log.dart');
       if (!allowed) writers.add(f.path);
     }
     expect(
