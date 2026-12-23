@@ -290,6 +290,10 @@ BeamLineDesign designBeamLineWithLoads(
               2.1) *
           1000,
       columnWidthM: columnWidthM,
+      // The bearing length is the column the beam lands on, taken from the
+      // model's own column, not typed again on each beam. When the model has no
+      // column, the engine says so with a review instead of assuming one.
+      supportWidthMm: columnWidthM > 0 ? columnWidthM * 1000 : 0,
       firePeriodHours: firePeriodHours,
       shearOverrideKN: shearEnvelope.maxShearAtFaceKN,
       momentOverrideKNm: envelope.maxAbsMomentKNm,
