@@ -36,6 +36,9 @@ class SlabThickness {
     required this.failedCondition,
     required this.conditionsMet,
     required this.stiffnessChecked,
+    this.equationFloorMm,
+    this.floorGoverns = false,
+    this.ratioMm,
   });
 
   /// The thickness the route requires, before rounding up to a buildable size.
@@ -53,6 +56,21 @@ class SlabThickness {
   /// False when 6-2-1-2-1 and 6-2-1-2-2 have not been read, which makes a pass
   /// on the code equation provisional.
   final bool stiffnessChecked;
+
+  /// On the span/depth route, the value Eq 4-82 would give this panel's short
+  /// span. The fallback is never allowed to come out under it: a panel that
+  /// fails a condition of the equation is still a panel, and a ratio that sizes
+  /// it thinner than the equation would is a thinner slab than the code's own
+  /// expression asks for.
+  final double? equationFloorMm;
+
+  /// True when the span/depth ratio came out under [equationFloorMm] and the
+  /// floor governed. The case is recorded rather than passed over: it means one
+  /// of the two routes is sizing this panel wrongly, and the row says so.
+  final bool floorGoverns;
+
+  /// The unfloored span/depth result, when that route was taken.
+  final double? ratioMm;
 
   bool get provisional =>
       route == SlabThicknessRoute.codeEquation && !stiffnessChecked;
@@ -75,8 +93,14 @@ class SlabThickness {
       return 't = $t mm by Eq 4-82 (cl. $clauseRef, p $clausePage), its five '
           'readable conditions standing.$tail';
     }
+    final floor = floorGoverns
+        ? ' The ratio came out at ${(ratioMm ?? 0).toStringAsFixed(1)} mm, under '
+              'the ${equationFloorMm!.toStringAsFixed(1)} mm Eq 4-82 gives this '
+              'short span, so the equation value governs: one of the two routes '
+              'is sizing this panel wrongly and the case is recorded.'
+        : '';
     return 't = $t mm by the span/depth ratio (cl. $clauseRef): '
-        '$failedCondition did not hold, so Eq 4-82 does not apply.';
+        '$failedCondition did not hold, so Eq 4-82 does not apply.$floor';
   }
 }
 
@@ -139,21 +163,34 @@ SlabThickness slabThickness({
     ),
   ];
 
+  final eq = shortMm * (0.85 + fy / 1600) / (15 + 25 / ratio + 10 * betaP);
+  final equationValue = eq < 100 ? 100.0 : eq;
+
   final firstFailure = conditions.where((c) => !c.holds).firstOrNull;
   if (firstFailure != null) {
     final divisor = kSpanDepthDivisor[shortContinuity.clamp(0, 2)];
+    // The ratio is taken on the long span. A 5 by 6 m panel is not a square
+    // panel: it bends most over the span it crosses furthest, and judging it on
+    // the short span would size it for a bending it does not do.
+    final byRatio = longMm / divisor;
+    // ... and it is never allowed under what Eq 4-82 would give the same short
+    // span. A panel outside the equation's conditions is not thereby a panel
+    // the equation would size thicker than the ratio does.
+    final floorGoverns = byRatio < equationValue;
     return SlabThickness(
-      requiredMm: shortMm / divisor,
+      requiredMm: floorGoverns ? equationValue : byRatio,
       route: SlabThicknessRoute.spanDepth,
       failedCondition: '${firstFailure.name} (${firstFailure.against})',
       conditionsMet: conditions,
       stiffnessChecked: false,
+      equationFloorMm: equationValue,
+      floorGoverns: floorGoverns,
+      ratioMm: byRatio,
     );
   }
 
-  final eq = shortMm * (0.85 + fy / 1600) / (15 + 25 / ratio + 10 * betaP);
   return SlabThickness(
-    requiredMm: eq < 100 ? 100 : eq,
+    requiredMm: equationValue,
     route: SlabThicknessRoute.codeEquation,
     failedCondition: null,
     conditionsMet: conditions,

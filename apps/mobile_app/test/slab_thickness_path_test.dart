@@ -36,7 +36,10 @@ void main() {
   test('a span over 6 m falls back to the span/depth ratio and says why', () {
     final t = _panel(longMm: 7000);
     expect(t.route, SlabThicknessRoute.spanDepth);
-    expect(t.requiredMm, closeTo(5000 / 40, 0.01));
+    // The ratio is taken on the long span: a 5 by 7 m panel is judged over the
+    // 7 m it bends across, not the 5 m it does not.
+    expect(t.requiredMm, closeTo(7000 / 40, 0.01));
+    expect(t.floorGoverns, isFalse);
     expect(t.failedCondition, contains('6 m'));
     expect(t.rowText(), contains('6-2-1-3-2'));
     expect(t.rowText(), contains('did not hold'));
@@ -67,7 +70,31 @@ void main() {
     ).requiredMm;
     expect(at(0), closeTo(7000 / 35, 0.01));
     expect(at(1), closeTo(7000 / 40, 0.01));
-    expect(at(2), closeTo(7000 / 45, 0.01));
+    // 7000/45 = 155.6 mm is under the 171.1 mm Eq 4-82 gives this short span,
+    // so the equation value governs and the case is recorded rather than the
+    // thinner ratio being taken.
+    expect(at(2), closeTo(171.11, 0.05));
+  });
+
+  test('the fallback never comes out under the equation for the short span', () {
+    // Both ends continuous, so the ratio is the thinnest one, 6000/45 = 133.3,
+    // which is under the 134.529 the equation gives this panel's short span.
+    final t = slabThickness(
+      shortMm: 5000,
+      longMm: 6000,
+      liveKnm2: 2,
+      fy: 400,
+      betaP: 0.5,
+      shortContinuity: 2,
+      ordinaryUse: true,
+      finishesTolerate: true,
+    );
+    expect(t.route, SlabThicknessRoute.spanDepth);
+    expect(t.floorGoverns, isTrue);
+    expect(t.ratioMm, closeTo(6000 / 45, 0.01));
+    expect(t.equationFloorMm, closeTo(134.694, 0.01));
+    expect(t.requiredMm, closeTo(134.694, 0.01));
+    expect(t.rowText(), contains('governs'));
   });
 
   test('the thickness never goes under 100 mm on the code path', () {

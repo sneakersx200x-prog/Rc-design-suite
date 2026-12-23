@@ -59,11 +59,14 @@ void main() {
     // «بحور أقل من ٦ متر» - less than six metres - so 6.00 m is not inside it
     // and the app does not take the equation here. The sheet's number stays on
     // record; the app's requirement is the span/depth one.
-    expect(d.thicknessRequired, closeTo(125, 0.6));
-    // The final thickness still lands on 140, the same as the sheet's, but by
-    // the span/depth route rather than the equation.
+    // The ratio is taken on the long span (6.00 m, one end continuous, /40 =
+    // 150 mm), and the equation value for this panel's short span is 134.7, so
+    // the ratio governs and the panel is thicker than the sheet's 134.5.
+    expect(d.thicknessRequired, closeTo(150, 0.6));
+    // The panel's own 140 mm no longer covers the requirement, so the app
+    // flags it instead of passing it as the sheet did.
     expect(d.thickness, 140);
-    expect(d.thicknessOk, isTrue);
+    expect(d.thicknessOk, isFalse);
   });
 
   test('his steel weight expression is the provided areas, top at 0.4', () {
