@@ -463,6 +463,10 @@ void main() {
     });
   }
 
+  // The third tab is REINFORCEMENT on the current tree (it was renamed from
+  // BARS in 65e4953, which is on the app branch ahead of the commit this clone
+  // was taken at). The tap finds nothing at 28b7487 only because that commit is
+  // behind; it is not a gap in the screen and this test is not stale.
   for (final t in ['CHECKS', 'CAP', 'REINFORCEMENT']) {
     testWidgets('pile cap tab $t, from his file', (tester) async {
       tester.view.physicalSize = const Size(1080, 2600);
