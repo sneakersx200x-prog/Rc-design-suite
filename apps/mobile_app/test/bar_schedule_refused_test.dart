@@ -75,7 +75,16 @@ Future<void> _pump(WidgetTester t, {Size size = const Size(400, 900)}) async {
   t.view.physicalSize = size;
   t.view.devicePixelRatio = 2.0;
   addTearDown(t.view.reset);
-  await t.pumpWidget(appFrame(const BarSchedulesScreen()));
+  // The app root wraps every screen in RTL (main.dart), so a golden that pumps
+  // LTR is not the screen: it put the checklist's boxes on the wrong side.
+  await t.pumpWidget(
+    appFrame(
+      const Directionality(
+        textDirection: TextDirection.rtl,
+        child: BarSchedulesScreen(),
+      ),
+    ),
+  );
   for (
     var i = 0;
     i < 40 &&

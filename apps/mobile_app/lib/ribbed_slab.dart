@@ -1,0 +1,235 @@
+// Ribbed and hollow-block slabs (الهوردي) and waffle slabs: the dimensional
+// limits of 6-2-2 and the branch that decides which α/β table a two-way panel
+// is distributed with.
+//
+// Pure Dart: no Flutter, no file, no AppState.
+//
+// The limits are read from 203-2025:
+//   6-2-2-1 p.6-14  ribbed: clear space between ribs e ≤ 700 mm;
+//                   rib width b ≥ 100 mm or t/3, whichever is larger;
+//                   topping ts ≥ 50 mm or e/10, whichever is larger.
+//   6-2-2-5 p.6-15  waffle: spacing between rib centres ≤ 1500 mm;
+//                   ts ≥ 50 mm or e/12; b ≥ 100 mm or t/4.
+// A third of the depth in the ribbed slab and a quarter in the waffle: two
+// different numbers for the same dimension in two different slabs, and reading
+// the wrong one gives a rib too thin.
+//
+// The branch is read from 6-2-2-3 p.6-15 and 6-2-1-5-2 p.6-9:
+//   flange incomplete (type 2)  → table (6-2-b), α + β = 1, at any live load.
+//   flange complete (type 1), live load ≤ 5 kN/m² → table (6-2-a), α + β < 1.
+//   flange complete, live load > 5 kN/m² → the code sends this case to table
+//   (6-3), and table (6-3) is the flat slab's minimum **thickness** table, not
+//   an α/β table. There is no printed α/β for it, so it is refused here rather
+//   than distributed with (6-2-a), which is a different assumption.
+import 'slab_ribbed_two_way_tables.dart';
+
+/// Which ribbed slab the limits are being checked against.
+enum RibbedKind {
+  /// 6-2-2-1: hollow blocks between ribs. Rib width a third of the depth.
+  ribbed,
+
+  /// 6-2-2-5: waffle. Rib width a quarter of the depth.
+  waffle,
+}
+
+/// One dimensional requirement that is not met, with the clause that states it.
+class RibLimitFailure {
+  const RibLimitFailure({
+    required this.clause,
+    required this.what,
+    required this.required,
+    required this.given,
+    required this.unit,
+  });
+
+  final String clause;
+
+  /// The dimension, as the clause names it.
+  final String what;
+
+  /// The limit, as a sentence with the number in it.
+  final String required;
+  final double given;
+  final String unit;
+
+  @override
+  String toString() =>
+      '$clause: $what is $given $unit, the code requires '
+      '$required';
+}
+
+/// The dimensions of a ribbed panel that the code puts limits on.
+class RibbedDimensions {
+  const RibbedDimensions({
+    required this.kind,
+    required this.ribSpacingMm,
+    required this.ribWidthMm,
+    required this.toppingMm,
+    required this.depthMm,
+  });
+
+  final RibbedKind kind;
+
+  /// Clear space between ribs, e (ribbed), or the spacing between rib centres,
+  /// a or b (waffle).
+  final double ribSpacingMm;
+
+  /// The rib's own width, b.
+  final double ribWidthMm;
+
+  /// The topping, ts.
+  final double toppingMm;
+
+  /// The overall depth, t.
+  final double depthMm;
+
+  /// e/10 for a ribbed slab, e/12 for a waffle: the topping the spacing asks
+  /// for before the 50 mm floor.
+  double get toppingFromSpacingMm =>
+      ribSpacingMm / (kind == RibbedKind.ribbed ? 10 : 12);
+
+  /// t/3 in the ribbed slab, t/4 in the waffle.
+  double get ribWidthFromDepthMm =>
+      depthMm / (kind == RibbedKind.ribbed ? 3 : 4);
+
+  /// The largest spacing the code allows: 700 mm ribbed, 1500 mm waffle.
+  double get spacingLimitMm => kind == RibbedKind.ribbed ? 700 : 1500;
+
+  /// Every limit this panel does not meet. Empty means it meets all of them.
+  List<RibLimitFailure> failures() {
+    final out = <RibLimitFailure>[];
+    final clause = kind == RibbedKind.ribbed
+        ? '6-2-2-1 p.6-14'
+        : '6-2-2-5 p.6-15';
+    if (ribSpacingMm > spacingLimitMm) {
+      out.add(
+        RibLimitFailure(
+          clause: clause,
+          what: kind == RibbedKind.ribbed
+              ? 'the clear space between ribs'
+              : 'the spacing between rib centres',
+          required: 'not more than ${spacingLimitMm.toStringAsFixed(0)} mm',
+          given: ribSpacingMm,
+          unit: 'mm',
+        ),
+      );
+    }
+    final widthFloor = 100.0 > ribWidthFromDepthMm
+        ? 100.0
+        : ribWidthFromDepthMm;
+    if (ribWidthMm < widthFloor) {
+      out.add(
+        RibLimitFailure(
+          clause: clause,
+          what: 'the rib width',
+          required:
+              'at least ${widthFloor.toStringAsFixed(0)} mm '
+              '(100 mm or ${kind == RibbedKind.ribbed ? 't/3' : 't/4'}, '
+              'whichever is larger)',
+          given: ribWidthMm,
+          unit: 'mm',
+        ),
+      );
+    }
+    final toppingFloor = 50.0 > toppingFromSpacingMm
+        ? 50.0
+        : toppingFromSpacingMm;
+    if (toppingMm < toppingFloor) {
+      out.add(
+        RibLimitFailure(
+          clause: clause,
+          what: 'the topping',
+          required:
+              'at least ${toppingFloor.toStringAsFixed(1)} mm '
+              '(50 mm or ${kind == RibbedKind.ribbed ? 'e/10' : 'e/12'}, '
+              'whichever is larger)',
+          given: toppingMm,
+          unit: 'mm',
+        ),
+      );
+    }
+    return out;
+  }
+}
+
+/// Which α/β table a two-way ribbed panel is distributed with.
+enum RibbedTwoWayTable {
+  /// Table (6-2-a) p.6-9: complete compression flange, α + β < 1.
+  completeFlange,
+
+  /// Table (6-2-b) p.6-15: incomplete compression flange, α + β = 1.
+  incompleteFlange,
+}
+
+/// The branch, or the reason there is none.
+class RibbedTwoWayBranch {
+  const RibbedTwoWayBranch({this.table, this.refusal, required this.clause});
+
+  /// Null when the code prints no α/β table for this case.
+  final RibbedTwoWayTable? table;
+
+  /// Why there is no table, in words the screen can print.
+  final String? refusal;
+
+  /// The clause the answer comes from.
+  final String clause;
+
+  bool get hasTable => table != null;
+}
+
+/// The live load above which the code stops pointing at table (6-2-a).
+const double kRibbedHeavyLiveKnm2 = 5.0;
+
+/// Which table, and from which clause. See the file header for the reading.
+RibbedTwoWayBranch ribbedTwoWayBranch({
+  required double liveLoadKnm2,
+  required bool flangeComplete,
+}) {
+  if (!flangeComplete) {
+    // Type 2: the incomplete flange, table (6-2-b), whatever the live load.
+    return const RibbedTwoWayBranch(
+      table: RibbedTwoWayTable.incompleteFlange,
+      clause: '6-2-2-3-b-2 p.6-15',
+    );
+  }
+  if (liveLoadKnm2 <= kRibbedHeavyLiveKnm2) {
+    return const RibbedTwoWayBranch(
+      table: RibbedTwoWayTable.completeFlange,
+      clause: '6-2-1-5-2 p.6-9',
+    );
+  }
+  // The heavy live load with a complete flange: 6-2-1-5-2 sends it to table
+  // (6-3), and (6-3) is the flat slab's minimum thickness table. No α/β is
+  // printed for this case, and (6-2-a) is a different assumption.
+  return const RibbedTwoWayBranch(
+    clause: '6-2-1-5-2 p.6-9',
+    refusal:
+        'The code sends a complete compression flange with a live load above '
+        '5 kN/m² to table (6-3), and table (6-3) is the flat slab minimum '
+        'thickness table, not an α/β table. No α/β values are printed for this '
+        'case, and table (6-2-a) is not used for it: the two rest on different '
+        'assumptions. Design the panel as a flat slab, or state the flange as '
+        'incomplete and use table (6-2-b).',
+  );
+}
+
+/// α and β for a two-way ribbed panel, or null when the case has no table or r
+/// is outside the printed range.
+TwoWayAlphaBeta? ribbedTwoWayAlphaBeta({
+  required double r,
+  required double liveLoadKnm2,
+  required bool flangeComplete,
+}) {
+  final branch = ribbedTwoWayBranch(
+    liveLoadKnm2: liveLoadKnm2,
+    flangeComplete: flangeComplete,
+  );
+  final table = branch.table;
+  if (table == null) return null;
+  return twoWayAlphaBeta(
+    r,
+    flange: table == RibbedTwoWayTable.incompleteFlange
+        ? CompressionFlange.incomplete
+        : CompressionFlange.complete,
+  );
+}
