@@ -1,7 +1,6 @@
 // Eq 4-27 is a stop, not a warning: above q_umax the concrete section itself
 // fails and no stirrup spacing saves it, so the design refuses and gives no s.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/beam_design.dart';
 import 'package:astruct/beam_engine.dart';
 import 'package:astruct/beam_loads.dart';
 import 'package:astruct/building_model.dart';
