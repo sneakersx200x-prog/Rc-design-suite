@@ -274,9 +274,15 @@ class _WallsScreenState extends State<WallsScreen> {
         trailing: tr('tap a row'),
       ),
       const SizedBox(height: 8),
-      FamilyVerdictStrip(
-        verdict: FamilyVerdict.of(_rows.map(_statusOf)),
-        label: trf('{0} walls', ['${_rows.length}']),
+      // The strip's Row lays out LTR in this screen, which put the family word
+      // after the counts and against the FAIL chip: it read as «فاشل: 2 فاشل».
+      // Read it RTL so the word comes first and each count keeps its label.
+      Directionality(
+        textDirection: TextDirection.rtl,
+        child: FamilyVerdictStrip(
+          verdict: FamilyVerdict.of(_rows.map(_statusOf)),
+          label: trf('{0} walls', ['${_rows.length}']),
+        ),
       ),
       for (var i = 0; i < _rows.length; i++) _wallRow(i, _rows[i]),
       const SizedBox(height: 10),
