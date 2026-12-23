@@ -46,7 +46,9 @@ class FootingsConfig {
     this.leanThicknessMm = 100,
     this.workingSpaceM = 0.3,
     this.concreteDensity = 25,
-    this.coverMm = 50,
+    this.exposureClass = 2,
+    this.coverOverrideMm,
+    this.correctedCover = false,
     this.columnBarMm = 16,
     this.footingBarMm = 16,
     // 40 phi, cl. 4-2-5-1-ج p 4-51: the code floor for a ribbed bar in
@@ -76,7 +78,73 @@ class FootingsConfig {
   final double leanThicknessMm;
   final double workingSpaceM;
   final double concreteDensity;
-  final double coverMm;
+
+  /// The exposure class he picks from the geotechnical report: Table 4-11,
+  /// p 4-68 (PDF 148). It is an input and it stays visible on the screen,
+  /// because a cover is not a setting to bury.
+  final int exposureClass;
+
+  /// A cover typed over the table. Null means the table governs, which is the
+  /// normal case.
+  final double? coverOverrideMm;
+
+  /// Which of the two rules sets the cover and the depth to the steel.
+  ///
+  /// Off - the default - is his own workbook's rule: a 50 mm cover and 1.5 bar
+  /// diameters to the steel. His sheets are the reference every number on this
+  /// screen is checked against, so the app reproduces them.
+  ///
+  /// On is the corrected reading: the cover comes off Table 4-13 (never less
+  /// than the largest bar) and the depth to the steel is one bar diameter, not
+  /// one and a half. It is the more accurate reading of the code and it comes
+  /// out thinner - 33 mm on F1, 681 against his 714 - so it is an option he
+  /// turns on, never something the app decides for him.
+  final bool correctedCover;
+
+  /// The cover his workbook designs with.
+  static const double sheetCoverMm = 50;
+
+  /// The depth from the top of the footing to the steel: his sheet adds one and
+  /// a half bar diameters, the corrected rule adds one.
+  double get barDepthMm => correctedCover ? footingBarMm : 1.5 * footingBarMm;
+
+  /// Table 4-13, p 4-72 (PDF 152), the **general** column: beams, columns and
+  /// footings. The table has a second pair of columns for walls and solid
+  /// slabs, which is smaller; a footing does not read that pair.
+  /// Weaker concrete takes the larger cover, which is the direction the table
+  /// runs: f_cu <= 25 is one step more than f_cu > 25 in every class.
+  double get coverFromTableMm => switch (exposureClass) {
+    1 => fcu > 25 ? 20 : 25,
+    2 => fcu > 25 ? 25 : 30,
+    3 => fcu > 25 ? 30 : 35,
+    _ => fcu > 25 ? 40 : 45,
+  };
+
+  /// The cover the section is designed with: the exposure table's value, and
+  /// never less than the largest bar in it (Table 4-13's second sentence).
+  ///
+  /// The fire table is not read here. A footing is buried: it is not an element
+  /// exposed to a fire, and a fire rating would add 15 mm of concrete to every
+  /// pad in the building for a condition it never sees. Fire cover belongs to
+  /// the beams, columns, slabs and walls, where it already is.
+  double get coverMm {
+    final override = coverOverrideMm;
+    if (override != null) return override;
+    if (!correctedCover) return sheetCoverMm;
+    return coverFromTableMm > footingBarMm ? coverFromTableMm : footingBarMm;
+  }
+
+  /// Which of the three governs, in the words the screen prints.
+  String get coverGoverns {
+    if (coverOverrideMm != null) return 'the cover typed over the table';
+    if (!correctedCover) return 'his sheet\'s cover, 50 mm';
+    final c = coverMm;
+    if (c == coverFromTableMm) {
+      return 'Table 4-13, p 4-72, general column (class $exposureClass)';
+    }
+    return 'the largest bar, ${footingBarMm.toStringAsFixed(0)} mm';
+  }
+
   final double columnBarMm;
   final double footingBarMm;
   final double dowelCompressionFactor;
@@ -265,7 +333,7 @@ class FootingResult {
   final double excavationM3;
   final double backfillM3;
 
-  /// The punching resistance of 4-2-4-2-3: both printed equations, the value
+  /// The punching resistance of 4-2-2-3: both printed equations, the value
   /// that governed after the 1.70 cap, and which of the three it was.
   final double punchQaNmm2;
   final double punchQbNmm2;
@@ -412,7 +480,7 @@ class FootingsDesign {
     final momentB = maxPressure * cantB * cantB / 2;
     final momentL = maxPressure * cantL * cantL / 2;
 
-    // Punching resistance, 4-2-4-2-3, both equations as printed on p.4-28, with
+    // Punching resistance, 4-2-2-3, both equations as printed on p.4-28, with
     // the clause's own column-position factor:
     //   4-46-a  qcup = 0.8 lambda_s (alpha d / b0 + 0.2) sqrt(fcu / gamma_c)
     //   4-46-b  qcup = 0.316 lambda_s (0.5 + a/b) sqrt(fcu / gamma_c)
@@ -479,15 +547,19 @@ class FootingsDesign {
     final anchorage =
         (c.fy <= 280 ? 35.0 : c.dowelCompressionFactor) * c.columnBarMm +
         c.coverMm +
-        1.5 * c.footingBarMm;
+        // His sheet carries one and a half bar diameters to the steel; the
+        // corrected rule carries one. Which one applies is the config's, not
+        // this line's, so the number on a sheet and the number on the screen
+        // cannot disagree.
+        c.barDepthMm;
     final thickness = [
       300.0,
       math.min(f.columnBMm, f.columnHMm),
       c.minThicknessMm,
       anchorage,
-      _ceilTo(dRequired + c.coverMm + 1.5 * c.footingBarMm, c.minThicknessStep),
+      _ceilTo(dRequired + c.coverMm + c.barDepthMm, c.minThicknessStep),
     ].reduce(math.max);
-    final dActual = thickness - c.coverMm - 1.5 * c.footingBarMm;
+    final dActual = thickness - c.coverMm - c.barDepthMm;
 
     final asMin = [
       math.max(0.0025 * 240 / c.fy, 0.0015) * 1000 * thickness,

@@ -14,51 +14,57 @@ import 'package:astruct/design/system/tokens.dart';
 /// The test this replaces expected five open walls on a model with no walls in
 /// it at all: it was asserting an opening in a tower the drawing no longer has.
 BuildingModel withWalls() => BuildingModel(
-      walls: const [
-        WallNode(
-          id: 'W1',
-          x0: 0,
-          y0: 0,
-          x1: 15,
-          y1: 0,
-          thicknessM: 0.20,
-          heightM: 3.1,
-        ),
-        WallNode(
-          id: 'W2',
-          x0: 0,
-          y0: 12,
-          x1: 15,
-          y1: 12,
-          thicknessM: 0.20,
-          heightM: 3.1,
-        ),
-        WallNode(
-          id: 'W3',
-          x0: 15,
-          y0: 0,
-          x1: 15,
-          y1: 12,
-          thicknessM: 0.20,
-          heightM: 3.1,
-        ),
-      ],
-    );
+  walls: const [
+    WallNode(
+      id: 'W1',
+      x0: 0,
+      y0: 0,
+      x1: 15,
+      y1: 0,
+      thicknessM: 0.20,
+      heightM: 3.1,
+    ),
+    WallNode(
+      id: 'W2',
+      x0: 0,
+      y0: 12,
+      x1: 15,
+      y1: 12,
+      thicknessM: 0.20,
+      heightM: 3.1,
+    ),
+    WallNode(
+      id: 'W3',
+      x0: 15,
+      y0: 0,
+      x1: 15,
+      y1: 12,
+      thicknessM: 0.20,
+      heightM: 3.1,
+    ),
+  ],
+);
 
 void main() {
-  test('one of his walls is drawn open, and it is the one facing the camera',
-      () {
-    for (final yaw in [0.0, 0.5, 1.0, 2.6]) {
-      final open = buildBuildingBoxes(withWalls(), yaw: yaw, cutWalls: true)
-          .where((b) => b.kind == 'wall' && b.cutAway)
-          .toList();
-      expect(open.length, 1, reason: 'yaw $yaw: exactly one wall is open');
-    }
-  });
+  test(
+    'one of his walls is drawn open, and it is the one facing the camera',
+    () {
+      for (final yaw in [0.0, 0.5, 1.0, 2.6]) {
+        final open = buildBuildingBoxes(
+          withWalls(),
+          yaw: yaw,
+          cutWalls: true,
+        ).where((b) => b.kind == 'wall' && b.cutAway).toList();
+        expect(open.length, 1, reason: 'yaw $yaw: exactly one wall is open');
+      }
+    },
+  );
 
   test('with the option off, every wall is closed', () {
-    final open = buildBuildingBoxes(withWalls(), cutWalls: false)
-        .where((b) => b.kind == 'wall' && b.cutAway);
+    final open = buildBuildingBoxes(
+      withWalls(),
+      cutWalls: false,
+    ).where((b) => b.kind == 'wall' && b.cutAway);
     expect(open, isEmpty);
   });
 
@@ -83,12 +89,18 @@ void main() {
     }
 
     await pump(withWalls());
-    expect(find.text('Wall open'), findsOneWidget,
-        reason: 'a model with a wall offers the switch');
+    expect(
+      find.text('Wall open'),
+      findsOneWidget,
+      reason: 'a model with a wall offers the switch',
+    );
     await t.tap(find.text('Wall open'));
     await t.pumpAndSettle();
-    expect(find.text('Wall closed'), findsOneWidget,
-        reason: 'the switch turns the opening off');
+    expect(
+      find.text('Wall closed'),
+      findsOneWidget,
+      reason: 'the switch turns the opening off',
+    );
 
     await pump(BuildingModel());
     expect(find.textContaining('Wall open'), findsNothing);

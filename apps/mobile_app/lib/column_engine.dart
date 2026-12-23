@@ -13,6 +13,7 @@ import 'beam_loads.dart';
 import 'continuous_beam.dart';
 import 'building_model.dart';
 import 'line_frame.dart';
+import 'stirrup_detail.dart';
 
 enum ColumnType {
   none(0, '-'),
@@ -260,6 +261,7 @@ class ColumnGroupResult {
     required this.concreteM3,
     required this.barDiaMm,
     required this.stirrupDiaMm,
+    required this.tie,
   });
 
   final String code;
@@ -359,6 +361,11 @@ class ColumnGroupResult {
   final double concreteM3;
   final double barDiaMm;
   final double stirrupDiaMm;
+
+  /// The tie as a detail: shape, net dimensions, cover, hook, cut length and
+  /// the zones its count comes from. The quantities above are read off it, so
+  /// the drawing and the schedule show the numbers the design used.
+  final StirrupDetail tie;
 
   double get minDimMm => math.min(bMm, hMm);
   bool get axialSteelGoverns => axialAsMm2 > asMinMm2;
@@ -823,20 +830,27 @@ class ColumnsDesign {
           math.min((i + 1) * c.floorsPerGroup, c.nFloors) -
           (i * c.floorsPerGroup + 1) +
           1;
-      final stirrupCount =
-          (storeys *
-                  (2 * (confine / sEnd).ceil() +
-                      math.max(
-                        0,
-                        ((height[i] * 1000 / storeys - 2 * confine) / sMid)
-                            .ceil(),
-                      )))
-              .round() +
-          1;
-      final cutLength =
-          (2 * ((b - 2 * c.coverMm) + (h - 2 * c.coverMm)) +
-              2 * math.max(10 * c.stirrupDiaMm, 75)) /
-          1000;
+      // The tie is built once, here, and both the quantity below and the
+      // detail the screen draws read it. Neither the cut length nor the count
+      // is a formula in this file: they are the tie's own, so a drawing that
+      // printed a different number would be printing a different object. The
+      // count is what the zones give - so many at each end of a storey, so many
+      // in the middle, over these storeys, plus the closing tie.
+      final tie = StirrupDetail.forColumn(
+        bMm: b,
+        hMm: h,
+        coverMm: c.coverMm,
+        diaMm: c.stirrupDiaMm,
+        barDiaMm: c.barDiaMm,
+        spacingMidMm: sMid,
+        spacingEndMm: sEnd,
+        confineLengthMm: confine,
+        storeyHeightMm: height[i] * 1000 / storeys,
+        storeys: storeys,
+        innerTieCount: inner,
+      );
+      final stirrupCount = tie.count;
+      final cutLength = tie.cutLengthM;
       const lapMm = 1040.0;
       final mainKg =
           bx *
@@ -844,13 +858,7 @@ class ColumnsDesign {
           c.barDiaMm *
           c.barDiaMm /
           162.2;
-      final stirrupKg =
-          stirrupCount *
-          cutLength *
-          c.stirrupDiaMm *
-          c.stirrupDiaMm /
-          162.2 *
-          (1 + 0.6 * inner);
+      final stirrupKg = tie.totalKg;
 
       final strain = _strainCheck['${loc.id}|${i + 1}'];
       rows.add(
@@ -914,6 +922,7 @@ class ColumnsDesign {
           concreteM3: concrete[i],
           barDiaMm: c.barDiaMm,
           stirrupDiaMm: c.stirrupDiaMm,
+          tie: tie,
         ),
       );
     }

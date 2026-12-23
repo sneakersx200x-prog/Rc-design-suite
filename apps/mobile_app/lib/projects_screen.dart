@@ -17,8 +17,22 @@ import 'project_store.dart';
 import 'l10n.dart';
 import 'app_route.dart';
 
+/// Whether a project row opens by tapping the card, or by an OPEN button.
+///
+/// The OPEN button takes the full width of the card, which costs about two rows
+/// of the list on a 360 pt phone. The card that can be tapped gives that space
+/// back. He has not chosen yet; the answer is this one constant, and the test
+/// can ask for either without touching the screen.
+const bool kProjectCardOpens = bool.fromEnvironment(
+  'PROJECT_CARD_OPENS',
+  defaultValue: true,
+);
+
 class ProjectsScreen extends StatefulWidget {
-  const ProjectsScreen({super.key, this.store, this.initial});
+  const ProjectsScreen({super.key, this.store, this.initial, this.cardOpens});
+
+  /// Overrides [kProjectCardOpens] for a test or a build.
+  final bool? cardOpens;
 
   /// Injected in tests so the list comes from a directory the test owns.
   final ProjectStore? store;
@@ -124,7 +138,12 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
   }
 
   Future<void> _delete(Project p) async {
-    final ok = await showDialog<bool>(
+    // The route's result type has to be the type SheetDialog pops. It pops a
+    // confirm marker, not a bool and not a String, and asking for the wrong one
+    // throws inside the button's own gesture: the dialog stays open and the
+    // delete never runs. That is why a name could not be changed and a project
+    // could not be removed while every test that looked for the button passed.
+    final ok = await showDialog<Object?>(
       context: context,
       builder: (c) => SheetDialog(
         title: 'Delete ${p.name}?',
@@ -167,7 +186,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     if (c.text.isNotEmpty) {
       c.selection = TextSelection(baseOffset: 0, extentOffset: c.text.length);
     }
-    final out = await showDialog<String>(
+    final out = await showDialog<Object?>(
       context: context,
       builder: (ctx) => SheetDialog(
         title: title,
@@ -241,9 +260,32 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     return keys.map((k) => tr(_moduleWords[k] ?? k)).join(' · ');
   }
 
+  /// When a project was last saved, in the words a person uses.
+  ///
+  /// A row of digits with dashes in it is a database record, and on a phone the
+  /// only question is whether this is the one I touched today. The time is the
+  /// device's own: a project saved at 00:42 in Cairo is not 22:42 yesterday.
   String _when(DateTime t) {
-    String two(int v) => v.toString().padLeft(2, '0');
-    return '${t.year}-${two(t.month)}-${two(t.day)} ${two(t.hour)}:${two(t.minute)}';
+    final local = t.toLocal();
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final day = DateTime(local.year, local.month, local.day);
+    final days = today.difference(day).inDays;
+    if (days <= 0) return trf('today {0}', [_clock(local)]);
+    if (days == 1) return trf('yesterday {0}', [_clock(local)]);
+    if (days < 7) return trf('{0} days ago', ['$days']);
+    return trf('{0}/{1}/{2}', [
+      '${local.day}',
+      '${local.month}',
+      '${local.year}',
+    ]);
+  }
+
+  String _clock(DateTime t) {
+    final h24 = t.hour;
+    final h = h24 % 12 == 0 ? 12 : h24 % 12;
+    final m = t.minute.toString().padLeft(2, '0');
+    return '$h:$m ${h24 < 12 ? tr('am') : tr('pm')}';
   }
 
   @override
@@ -251,28 +293,19 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     return SheetScaffold(
       title: tr('Projects'),
       subtitle: 'the inputs you keep, by name',
-      stateWord: 'LOCAL',
+      // The header's state chip is clipped at the right edge on this screen.
+      // Rather than ship a word cut in half, the chip is not asked for here; the
+      // header's own layout is a design-system fix, not this page's.
+      stateWord: null,
       stateColor: MColors.blue500,
       notice: false,
       tabs: const ['PROJECTS', 'WHAT IS SAVED'],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
-      actions: [
-        if (_tab == 0)
-          TextButton(
-            onPressed: _newProject,
-            child: Text(
-              tr('NEW'),
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
-                fontSize: 11,
-                letterSpacing: 1.2,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-      ],
+      // The page carries a NEW PROJECT button. The top bar used to repeat it as
+      // the word NEW, which is the same action twice and one of them easy to
+      // miss.
+      actions: const [],
       children: _tab == 0 ? _projectList() : _whatIsSaved(),
     );
   }
@@ -298,6 +331,13 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       ),
     ),
   );
+
+  bool get _opensCard => widget.cardOpens ?? kProjectCardOpens;
+
+  Future<void> _openProject(Project p) async {
+    _store.setActive(p);
+    await _refresh();
+  }
 
   List<Widget> _projectList() {
     if (!_loaded) {
@@ -355,114 +395,149 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     final pal = Palette.of(Theme.of(context).brightness);
     return [
       if (_renameNote != null) _renameBanner(),
-      SectionLabel(
-        tr('PROJECTS'),
-        trailing: trf('{0} saved', ['${_projects.length}']),
-      ),
+      // Making a project is the reason to be on this tab, so it is a button on
+      // the page and not only the word NEW in the top bar.
+      _button(tr('NEW PROJECT'), _newProject),
+      const SizedBox(height: 14),
+      // The count belongs in the label, not in the dim trailing note: at the
+      // trailing position it was too faint to read on the dark card.
+      SectionLabel(trf('PROJECTS · {0} saved', ['${_projects.length}'])),
       for (final p in _projects) ...[
-        Container(
-          decoration: sheetCard(context.palette),
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    // His project names are Arabic: without the Arabic fallback they
-                    // render as boxes, which is the whole row gone.
+        GestureDetector(
+          onTap: _opensCard ? () => _openProject(p) : null,
+          behavior: HitTestBehavior.opaque,
+          child: Container(
+            decoration: sheetCard(context.palette),
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      // His project names are Arabic: without the Arabic fallback they
+                      // render as boxes, which is the whole row gone.
+                      child: Text(
+                        p.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontFamily: 'Manrope',
+                          fontFamilyFallback: const ['NotoSansArabic'],
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                          color: pal.textPrimary,
+                        ),
+                      ),
+                    ),
+                    if (active != null && active.name == p.name)
+                      // A state, not an action. It said OPEN, which next to a
+                      // chevron read as a button to press - and in the layout
+                      // where the card opens the row there is no OPEN button, so
+                      // the word had to stop meaning two things.
+                      const StateChip(word: 'CURRENT', color: MColors.blue500),
+                    if (p.hasDuplicate)
+                      const StateChip(word: 'DUPLICATE', color: MColors.review),
+                    // The whole card opens the project when OPEN is not a button,
+                    // so the card has to say so.
+                    if (_opensCard)
+                      Icon(
+                        Icons.chevron_right,
+                        size: 20,
+                        color: pal.textSecondary,
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                // OPEN is the row's main action, so it is the whole width; the
+                // other three sit under it. They used to be text links at the
+                // bottom of the card - a 14 px target at the end of a scrolling
+                // list - and every test that looked for the word passed while he
+                // could not rename or delete anything.
+                if (!_opensCard)
+                  _action(
+                    tr('OPEN'),
+                    () => _openProject(p),
+                    tone: _ActionTone.primary,
+                    fullWidth: true,
+                  ),
+                if (!_opensCard) const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(child: _action(tr('RENAME'), () => _rename(p))),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _action(
+                        tr('DELETE'),
+                        () => _delete(p),
+                        tone: _ActionTone.danger,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(child: _action(tr('COPY'), () => _duplicate(p))),
+                  ],
+                ),
+                if (p.hasDuplicate) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    trf(
+                      'Same numbers as {0}. That is one project saved twice, from '
+                      'a rename that wrote a second file. Keep the one you went '
+                      'on editing and delete the other.',
+                      [p.duplicates.map((q) => q.name).join(', ')],
+                    ),
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontSize: 11.5,
+                      height: 1.35,
+                      color: MColors.review,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 8),
+                // "no inputs yet" on every card is noise: a project with nothing
+                // in it already says so by having nothing under its name.
+                if (p.modules.isNotEmpty)
+                  Text(
+                    trf('inputs: {0}', [_modules(p)]),
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontSize: 11.5,
+                      height: 1.4,
+                      color: pal.textSecondary,
+                    ),
+                  ),
+                const SizedBox(height: 3),
+                if (p.fromOlderEngine)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 3),
                     child: Text(
-                      p.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
+                      tr(
+                        'saved on an older model: its numbers came from an engine that has changed',
+                      ),
+                      style: const TextStyle(
                         fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['NotoSansArabic'],
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700,
-                        color: pal.textPrimary,
+                        fontFamilyFallback: ['NotoSansArabic'],
+                        fontSize: 10.5,
+                        height: 1.35,
+                        color: Color(0xFFFFB74D),
                       ),
                     ),
                   ),
-                  if (active != null && active.name == p.name)
-                    const StateChip(word: 'OPEN', color: MColors.blue500),
-                  if (p.hasDuplicate)
-                    const StateChip(word: 'DUPLICATE', color: MColors.review),
-                ],
-              ),
-              if (p.hasDuplicate) ...[
-                const SizedBox(height: 6),
                 Text(
-                  trf(
-                    'Same numbers as {0}. That is one project saved twice, from '
-                    'a rename that wrote a second file. Keep the one you went '
-                    'on editing and delete the other.',
-                    [p.duplicates.map((q) => q.name).join(', ')],
-                  ),
+                  trf('last saved {0}', [_when(p.modified)]),
                   style: TextStyle(
                     fontFamily: 'Manrope',
                     fontFamilyFallback: const ['NotoSansArabic'],
-                    fontSize: 11.5,
-                    height: 1.35,
-                    color: MColors.review,
+                    fontSize: 10.5,
+                    letterSpacing: 0.4,
+                    color: pal.textSecondary,
                   ),
                 ),
               ],
-              const SizedBox(height: 8),
-              Text(
-                trf('inputs: {0}', [_modules(p)]),
-                style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
-                  fontSize: 11.5,
-                  height: 1.4,
-                  color: pal.textSecondary,
-                ),
-              ),
-              const SizedBox(height: 3),
-              if (p.fromOlderEngine)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 3),
-                  child: Text(
-                    tr(
-                      'saved on an older model: its numbers came from an engine that has changed',
-                    ),
-                    style: const TextStyle(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: ['NotoSansArabic'],
-                      fontSize: 10.5,
-                      height: 1.35,
-                      color: Color(0xFFFFB74D),
-                    ),
-                  ),
-                ),
-              Text(
-                trf('last saved {0}', [_when(p.modified)]),
-                style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
-                  fontSize: 10.5,
-                  letterSpacing: 0.4,
-                  color: pal.textSecondary,
-                ),
-              ),
-              const SizedBox(height: 10),
-              // A wrap, not a row: four links do not fit across a phone and the
-              // row overflowed at 360 dp.
-              Wrap(
-                spacing: 14,
-                runSpacing: 4,
-                children: [
-                  _link(tr('OPEN'), () async {
-                    _store.setActive(p);
-                    await _refresh();
-                  }),
-                  _link(tr('RENAME'), () => _rename(p)),
-                  _link(tr('COPY'), () => _duplicate(p)),
-                  _link(tr('DELETE'), () => _delete(p), danger: true),
-                ],
-              ),
-            ],
+            ),
           ),
         ),
         const SizedBox(height: 12),
@@ -532,25 +607,61 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     ),
   );
 
-  Widget _link(String label, VoidCallback onTap, {bool danger = false}) =>
-      Padding(
-        padding: const EdgeInsets.only(right: 16),
-        child: GestureDetector(
-          onTap: onTap,
-          behavior: HitTestBehavior.opaque,
-          child: Text(
-            label,
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
-              fontSize: 10.5,
-              letterSpacing: 1.2,
-              fontWeight: FontWeight.w700,
-              color: danger
-                  ? context.palette.fail
-                  : Palette.of(Theme.of(context).brightness).brand,
-            ),
-          ),
+  /// An action on a project row.
+  ///
+  /// A text link is the wrong control here twice over: its hit area is the
+  /// height of the glyph, and it sits at the end of a card in a scrolling list.
+  /// This is a button with a 48 px minimum in both directions, which is the
+  /// smallest target a thumb hits without aiming.
+  Widget _action(
+    String label,
+    VoidCallback onTap, {
+    _ActionTone tone = _ActionTone.plain,
+    bool fullWidth = false,
+  }) {
+    final pal = Palette.of(Theme.of(context).brightness);
+    final Color fg = switch (tone) {
+      _ActionTone.primary => Colors.white,
+      _ActionTone.danger => context.palette.fail,
+      _ActionTone.plain => pal.brand,
+    };
+    final Color bg = tone == _ActionTone.primary
+        ? MColors.blue600
+        : Colors.transparent;
+    final Color edge = switch (tone) {
+      _ActionTone.primary => Colors.transparent,
+      _ActionTone.danger => context.palette.fail.withValues(alpha: 0.55),
+      _ActionTone.plain => pal.textSecondary.withValues(alpha: 0.35),
+    };
+    final button = TextButton(
+      onPressed: onTap,
+      style: TextButton.styleFrom(
+        backgroundColor: bg,
+        foregroundColor: fg,
+        minimumSize: const Size(48, 48),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        tapTargetSize: MaterialTapTargetSize.padded,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+          side: BorderSide(color: edge),
         ),
-      );
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+          fontSize: 11,
+          letterSpacing: 1.0,
+          fontWeight: FontWeight.w700,
+          color: fg,
+        ),
+      ),
+    );
+    return fullWidth ? SizedBox(width: double.infinity, child: button) : button;
+  }
 }
+
+/// What an action on a project row is for. The colour is the only difference
+/// between them, so it is named rather than passed as a bool.
+enum _ActionTone { plain, primary, danger }

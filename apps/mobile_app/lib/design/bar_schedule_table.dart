@@ -44,6 +44,16 @@ class BarScheduleTable extends StatelessWidget {
     color: p.ink,
   );
 
+  /// True when the printed rows do not add up to the printed total at the
+  /// precision they print to: the difference a reader finds with a pencil.
+  static bool _roundedRowsDiffer(List<BarScheduleRow> rows, double totalKg) {
+    final printed = rows.fold<double>(
+      0,
+      (a, r) => a + double.parse(r.weightKg.toStringAsFixed(1)),
+    );
+    return (printed - totalKg).abs() >= 0.05;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -74,6 +84,23 @@ class BarScheduleTable extends StatelessWidget {
               ],
             ),
           ),
+          // The rows print to a tenth and the total is computed from the
+          // unrounded values, so a reader adding the column by eye can land a
+          // tenth away. Said where it happens rather than left to be wondered at.
+          if (_roundedRowsDiffer(rows, totalKg!))
+            Padding(
+              padding: const EdgeInsets.only(top: 2, bottom: 2),
+              child: Text(
+                tr(
+                  'The rows are rounded; the total is computed from the unrounded values.',
+                ),
+                style: _cell(context.palette).copyWith(
+                  fontSize: 9.5,
+                  color: context.palette.muted,
+                  fontWeight: FontWeight.w400,
+                ),
+              ),
+            ),
         ],
         for (final n in notes)
           Padding(

@@ -6,9 +6,13 @@ import 'l10n.dart';
 import 'beam_line_screen.dart';
 import 'building_model.dart';
 import 'building_screen.dart';
+import 'design/polygon_plan.dart';
 import 'design/rectangle_plan.dart';
+import 'design/site_geometry.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
+import 'layout_engine.dart';
+import 'layout_screen.dart';
 import 'loads_engine.dart';
 import 'number_input.dart';
 import 'app_route.dart';
@@ -74,6 +78,124 @@ class _PlanScreenState extends State<PlanScreen> {
   double get _designLoad =>
       computeLoads(AppState.instance.loadsInputs).ultimate;
 
+  /// The grid the site layout put into the project, when one has been taken.
+  /// The boundary is the plot it was drawn on; the columns are the ones it
+  /// placed, each with its own coordinate, because a grid on an L or a triangle
+  /// is not two lists of spans.
+  ({List<SitePoint> boundary, List<ColumnNode> columns})? get _appliedLayout {
+    final b = AppState.instance.text('layout', 'appliedBoundary', '');
+    final c = AppState.instance.text('layout', 'appliedColumnList', '');
+    if (b.isEmpty || c.isEmpty) return null;
+    final boundary = <SitePoint>[];
+    for (final chunk in b.split(';')) {
+      final p = chunk.split(',');
+      if (p.length != 2) continue;
+      final x = double.tryParse(p[0]), y = double.tryParse(p[1]);
+      if (x == null || y == null) continue;
+      boundary.add(SitePoint(x, y));
+    }
+    final columns = <ColumnNode>[];
+    var k = 1;
+    for (final chunk in c.split(';')) {
+      final p = chunk.split(',');
+      if (p.length != 4) continue;
+      final x = double.tryParse(p[0]),
+          y = double.tryParse(p[1]),
+          area = double.tryParse(p[2]);
+      if (x == null || y == null || area == null) continue;
+      columns.add(
+        ColumnNode(
+          id: 'C${k++}',
+          i: 0,
+          j: 0,
+          xM: x,
+          yM: y,
+          tributaryM2: area,
+          kind: p[3],
+        ),
+      );
+    }
+    if (boundary.length < 3 || columns.isEmpty) return null;
+    return (boundary: boundary, columns: columns);
+  }
+
+  /// The empty-model path: the plot in, a suggested grid out, and his tap is
+  /// what writes it into the project. Nothing re-applies a suggestion over a
+  /// grid he has since edited, because this is the only place it is written.
+  Future<void> _suggestGrid() async {
+    final s = await Navigator.of(context).push<LayoutSuggestion>(
+      MaterialPageRoute<LayoutSuggestion>(builder: (_) => const LayoutScreen()),
+    );
+    if (s == null || !mounted) return;
+    // A grid turned 90 degrees is the same grid with the two axes swapped.
+    final acrossX = s.angleDeg.abs() < 45;
+    final xs = acrossX ? s.baysU : s.baysV;
+    final ys = acrossX ? s.baysV : s.baysU;
+    setState(() {
+      _applySpans(_x, xs);
+      _applySpans(_y, ys);
+    });
+    AppState.instance.touch('layout', 'appliedSpans', [...xs, ...ys].join(','));
+    AppState.instance.touch('layout', 'appliedColumns', s.columnCount);
+    AppState.instance.touch(
+      'layout',
+      'appliedAt',
+      DateTime.now().toIso8601String(),
+    );
+    // The plot and the columns themselves, so a shape the spans cannot express
+    // still reaches the model: an L, a triangle, a grid turned off the axes.
+    AppState.instance.touch(
+      'layout',
+      'appliedBoundary',
+      [
+        for (final p in s.boundary)
+          '${p.x.toStringAsFixed(3)},${p.y.toStringAsFixed(3)}',
+      ].join(';'),
+    );
+    AppState.instance.touch(
+      'layout',
+      'appliedColumnList',
+      [
+        for (final c in s.columns)
+          '${c.at.x.toStringAsFixed(3)},${c.at.y.toStringAsFixed(3)},${c.tributaryM2.toStringAsFixed(3)},${c.kind}',
+      ].join(';'),
+    );
+    AppState.instance.touch(
+      'layout',
+      'appliedRotated',
+      s.fitsModelGrid ? 0 : 1,
+    );
+  }
+
+  /// One list of spans replaced by another, in the fields he reads them in.
+  void _applySpans(List<TextEditingController> list, List<double> values) {
+    for (final c in list) {
+      c.dispose();
+    }
+    list
+      ..clear()
+      ..addAll([for (final v in values) TextEditingController(text: _fmt(v))]);
+  }
+
+  /// The openings the site layout carried, as polygons.
+  List<List<SitePoint>> get _appliedOpenings {
+    final raw = AppState.instance.text('layout', 'appliedOpenings', '');
+    if (raw.isEmpty) return const [];
+    final out = <List<SitePoint>>[];
+    for (final one in raw.split('|')) {
+      final poly = <SitePoint>[];
+      for (final chunk in one.split(';')) {
+        final f = chunk.split(',');
+        if (f.length != 2) continue;
+        final x = double.tryParse(f[0]), y = double.tryParse(f[1]);
+        if (x == null || y == null) continue;
+        poly.add(SitePoint(x, y));
+      }
+      if (poly.length >= 3) out.add(poly);
+    }
+    return out;
+  }
+
   BuildingModel get _model {
     final xs = _x
         .map((c) => parseNumber(c.text) ?? 0)
@@ -87,6 +209,7 @@ class _PlanScreenState extends State<PlanScreen> {
     // rather than a second model built from these fields. The 3D tab on this
     // screen was drawing a building with no footings because it never asked.
     final appModel = AppState.instance.model;
+    final applied = _appliedLayout;
     return BuildingModel(
       xSpans: xs.isEmpty ? const [5] : xs,
       ySpans: ys.isEmpty ? const [6] : ys,
@@ -103,6 +226,12 @@ class _PlanScreenState extends State<PlanScreen> {
       beamWidthM: (parseNumber(_beamWidth.text) ?? 250) / 1000,
       slabThicknessM: (parseNumber(_slabThickness.text) ?? 140) / 1000,
       footings: appModel.footings,
+      // One plot per model: the polygon is the site's outline, not a second
+      // field beside it. Without a site the model stands on the rectangle its
+      // spans make, which is what it always did.
+      site: applied == null ? null : SiteModel(outline: applied.boundary),
+      explicitColumns: applied?.columns,
+      openings: _appliedOpenings,
     );
   }
 
@@ -275,12 +404,30 @@ class _PlanScreenState extends State<PlanScreen> {
         .toList();
     final removed = m.columns.length - live.length;
     return [
+      // The empty-model path: a plot in, a suggested column grid out. It is
+      // here and not on a screen of its own, because the grid it hands back is
+      // this model's grid and this is the model.
+      Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton(
+          onPressed: _suggestGrid,
+          child: Text(
+            tr('Suggest a grid from the plot'),
+            style: MTypeSheet.of(context).item.copyWith(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 11,
+            ),
+          ),
+        ),
+      ),
+      const SizedBox(height: 6),
       // The grid is the only place the size is set. The rectangle is what
       // the grid adds up to, printed as a value rather than offered as a
       // second field: two writable controls for one dimension is how a
       // building comes out as one he did not draw.
       SectionLabel(
-        'THE RECTANGLE',
+        m.site == null ? 'THE RECTANGLE' : 'THE PLOT',
         trailing:
             '${m.widthM.toStringAsFixed(2)} x ${m.depthM.toStringAsFixed(2)} m',
       ),
@@ -304,34 +451,37 @@ class _PlanScreenState extends State<PlanScreen> {
         ),
       ),
       const SizedBox(height: 12),
-      RectanglePlan(
-        model: m,
-        off: _off,
-        stairBay: _stair,
-        markingStair: _markingStair,
-        onToggleColumn: (i, j) => setState(() {
-          final k = '$i,$j';
-          _off.contains(k) ? _off.remove(k) : _off.add(k);
-        }),
-        onTapBay: (i, j) => setState(() {
-          // The bay he marks is part of the project, not a decoration of this
-          // screen: it is saved, and the drawing shows an opening there. Tapping
-          // the same bay again takes the mark off, because a mark he cannot undo
-          // is worse than no mark.
-          final same = _stair == (i, j);
-          _stair = same ? null : (i, j);
-          AppState.instance.setGeometry(
-            xSpans: _model.xSpans,
-            ySpans: _model.ySpans,
-            floors: _model.floors,
-            storeyHeightM: _model.storeyHeightM,
-            designLoadKnm2: _model.designLoadKnm2,
-            stair: _stair == null
-                ? const <double>[]
-                : <double>[_stair!.$1.toDouble(), _stair!.$2.toDouble()],
-          );
-        }),
-      ),
+      if (m.site != null)
+        SizedBox(height: 300, child: PolygonPlan(model: m))
+      else
+        RectanglePlan(
+          model: m,
+          off: _off,
+          stairBay: _stair,
+          markingStair: _markingStair,
+          onToggleColumn: (i, j) => setState(() {
+            final k = '$i,$j';
+            _off.contains(k) ? _off.remove(k) : _off.add(k);
+          }),
+          onTapBay: (i, j) => setState(() {
+            // The bay he marks is part of the project, not a decoration of this
+            // screen: it is saved, and the drawing shows an opening there. Tapping
+            // the same bay again takes the mark off, because a mark he cannot undo
+            // is worse than no mark.
+            final same = _stair == (i, j);
+            _stair = same ? null : (i, j);
+            AppState.instance.setGeometry(
+              xSpans: _model.xSpans,
+              ySpans: _model.ySpans,
+              floors: _model.floors,
+              storeyHeightM: _model.storeyHeightM,
+              designLoadKnm2: _model.designLoadKnm2,
+              stair: _stair == null
+                  ? const <double>[]
+                  : <double>[_stair!.$1.toDouble(), _stair!.$2.toDouble()],
+            );
+          }),
+        ),
       const SizedBox(height: 8),
       Row(
         children: [
@@ -661,37 +811,45 @@ class _SpanRow extends StatelessWidget {
             ),
           ),
         ),
-        for (var i = 0; i < controllers.length; i++) ...[
-          SizedBox(
-            width: 62,
-            child: TextField(
-              controller: controllers[i],
-              onChanged: (_) => onChanged(),
-              textAlign: TextAlign.center,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              style: MTypeSheet.of(context).value.copyWith(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
-                fontSize: 14,
-              ),
-              decoration: InputDecoration(
-                isDense: true,
-                contentPadding: const EdgeInsets.symmetric(vertical: 8),
-                filled: true,
-                fillColor: context.palette.fill.withValues(alpha: 0.05),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: BorderSide(
-                    color: context.palette.fill.withValues(alpha: 0.12),
+        // The fields share what the label leaves, instead of holding a fixed
+        // width: a grid of four bays in one direction is four fields, and a
+        // fixed 62 px each ran off the screen.
+        Expanded(
+          child: Row(
+            children: [
+              for (var i = 0; i < controllers.length; i++) ...[
+                Expanded(
+                  child: TextField(
+                    controller: controllers[i],
+                    onChanged: (_) => onChanged(),
+                    textAlign: TextAlign.center,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    style: MTypeSheet.of(context).value.copyWith(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: ['NotoSansArabic'],
+                      fontSize: 14,
+                    ),
+                    decoration: InputDecoration(
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 8),
+                      filled: true,
+                      fillColor: context.palette.fill.withValues(alpha: 0.05),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: BorderSide(
+                          color: context.palette.fill.withValues(alpha: 0.12),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            ),
+                const SizedBox(width: 6),
+              ],
+            ],
           ),
-          const SizedBox(width: 6),
-        ],
+        ),
         IconButton(
           onPressed: onAdd,
           icon: Icon(Icons.add, size: 16, color: context.palette.muted),

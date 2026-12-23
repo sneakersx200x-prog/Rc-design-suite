@@ -57,6 +57,43 @@ String torsionSourceSummary(TorsionDesign d) {
       '$workbook are workbook values · $origin are engineering origins';
 }
 
+/// The torsion section as plain lines, for any renderer that is not the screen:
+/// a PDF report, an exported sheet, a printed page. It is the same rows the
+/// card draws, so a report cannot print a number the engine did not compute,
+/// and it cannot print a table without the closing line that says how much of
+/// it is verified.
+List<String> torsionReportLines(TorsionDesign d, {bool hollow = false}) {
+  final out = <String>[];
+  // The section geometry the card keeps compact but a report should show in
+  // full: the stirrup centreline and what it encloses.
+  for (final q in d.quantities) {
+    if (q.name == 'x1' ||
+        q.name == 'y1' ||
+        q.name == 'A_oh' ||
+        q.name == 'p_h') {
+      out.add(
+        '${q.name}: ${q.valueText} ${q.unit}  [${q.source.badge}: ${q.source.label}]',
+      );
+    }
+  }
+  for (final r in torsionCardRows(d, hollow: hollow)) {
+    final source = r.source.isEmpty
+        ? ''
+        : '  [${r.badge.isEmpty ? '' : '${r.badge}: '}${r.source}]';
+    final line = '${r.label}: ${r.value}$source';
+    // The closing count is the last thing on the page, so its explanation goes
+    // above it rather than after it.
+    if (r.label == 'How much of this is verified') {
+      if (r.note.isNotEmpty) out.add('    ${r.note}');
+      out.add(line);
+    } else {
+      out.add(line);
+      if (r.note.isNotEmpty) out.add('    ${r.note}');
+    }
+  }
+  return out;
+}
+
 /// The rows of the torsion card for one design.
 List<TorsionRow> torsionCardRows(
   TorsionDesign d, {
@@ -118,7 +155,7 @@ List<TorsionRow> torsionCardRows(
         '${steel.providedAslMm2.toStringAsFixed(0)} mm2 as '
             '${steel.longBarCount.toStringAsFixed(0)} T${steel.longBarMm.toStringAsFixed(0)} around the perimeter, '
             'against ${steel.aslMm2.toStringAsFixed(0)} required',
-        source: 'Eq. 4-63-a and Eq. 4-63-b, p. 4-47',
+        source: 'Eq. 4-63-a, p. 4-46 and Eq. 4-63-b, p. 4-47',
         kind: TorsionSourceKind.codeVerified,
         badge: '● code, verified',
         note:
@@ -126,6 +163,98 @@ List<TorsionRow> torsionCardRows(
             'steel in the Beams sheet, so this row has nothing to match there and is not a difference in his numbers',
       ),
     );
+  }
+
+  // What his workbook does with the same section, said in the card rather than
+  // in a report: it carries the perimeter-spacing input for the longitudinal
+  // torsion bars and computes A_sl = 0 in the Beams sheet. That is not a
+  // feature the sheet lacks, it is a beam with no longitudinal torsion steel.
+  rows.add(
+    const TorsionRow(
+      'What his sheet does with this',
+      'no beam there carries a torsion moment at all: M_tu is a hard zero in all 84 rows and the torsion '
+          'block in the Loads sheet is empty, so A_sl = 0 is correct there, not a violation',
+      source: 'Workbook Beams column CZ and the Loads torsion block',
+      kind: TorsionSourceKind.workbook,
+      badge: '○ workbook value',
+      note:
+          'what is missing is the input path, not the arithmetic. Column DM carries two different formulas: '
+          'rows 8 to 24 gate on Eq. 4-28 and add DM/2 to the steel, rows 25 to 91 do neither, so a torsion '
+          'moment entered in a row from 25 up would be computed and shown and never added to the '
+          'reinforcement. That is a defect in his sheet to fix there, not a code violation',
+    ),
+  );
+
+  // The detailing the code makes mandatory, read off p. 4-47, printed whether or
+  // not this section happens to satisfy it.
+  rows.add(
+    const TorsionRow(
+      'Detail, and it is not optional',
+      'a longitudinal bar in every corner of the section, and no longitudinal bar smaller than a fifteenth '
+          'of the stirrup spacing or 12 mm, whichever is larger',
+      source: 'ECP 203-2025 p. 4-47',
+      kind: TorsionSourceKind.codeVerified,
+      badge: '● code, verified',
+      note:
+          'A_sl of zero is a violation of this clause, not a design choice: both forms of Eq. 4-63 give a '
+          'minimum above zero wherever the section carries torsion',
+    ),
+  );
+
+  // A number that can only fall: what A_st means in Eq. 4-62 is not settled.
+  rows.add(
+    const TorsionRow(
+      'A_st in Eq. 4-62 is not defined yet',
+      'the floor on the transverse steel is written (2 A_str + A_st) >= 0.4 s b / f_yst. If A_st is the leg of '
+          'the ordinary shear stirrup, as its place in the equation suggests, then the shear stirrup helps meet '
+          'that floor and the requirement here is met by the sum, not by A_str alone',
+      source: 'ECP 203-2025 Eq. 4-62; the definition of A_st is not settled',
+      kind: TorsionSourceKind.codeUnverified,
+      badge: '◐ code, not verified',
+      note:
+          'so the stirrup number above is an upper bound: it can fall, and it will not rise, when the '
+          'definition is settled',
+    ),
+  );
+
+  // The cover is an input, and the whole torsion design moves with it: p_h, the
+  // p_h/8 ceiling, the spacing, and the weight.
+  rows.add(
+    const TorsionRow(
+      'The cover is an input, and everything here moves with it',
+      'p_h, the p_h/8 spacing ceiling, the spacing itself and the weight all follow the cover entered for the '
+          'beam; the 25 mm used here is the app default, not a settled value',
+      source: 'input',
+      kind: TorsionSourceKind.engineering,
+      badge: '◇ engineering origin',
+      note:
+          'at cover 30 the same beam gets a smaller p_h and a closer ceiling, while each stirrup is shorter: '
+          'the two effects pull opposite ways, so the weight can fall even though the spacing tightened',
+    ),
+  );
+
+  if (steel != null) {
+    // The length the detailer acts on, as two parts, never as one number.
+    final settled = d.quantities
+        .where((q) => q.name == 'bar length, region plus d')
+        .firstOrNull;
+    final unverified = d.quantities
+        .where((q) => q.name == 'bar length, plus Ld')
+        .firstOrNull;
+    if (settled != null && unverified != null) {
+      rows.add(
+        TorsionRow(
+          'Bar length to detail',
+          '${settled.valueText} m confirmed  +  ${unverified.valueText} m unverified (Table 4-9)',
+          source: 'the region plus d is settled; Ld is not',
+          kind: TorsionSourceKind.codeUnverified,
+          badge: '◐ partly unverified',
+          note:
+              'no single number is printed for this: the second part moves if Table 4-9 is read differently, '
+              'and only the first is safe to cut',
+        ),
+      );
+    }
   }
 
   if (hollow) {

@@ -1,0 +1,265 @@
+/// The building frame: the project's own grid and the project's own sections,
+/// turned into a frame the engine can solve — one grid line at a time, every
+/// storey, columns and beams at the sizes the app's design engines chose.
+///
+/// Nothing here invents geometry or a section. The spans come from
+/// BuildingModel.xSpans / ySpans, the levels from floors and storeyHeightM, the
+/// column sections from ColumnsDesign (the same engine the columns screen
+/// reads, including the user's own typed overrides), and the beam section from
+/// the beam engine's design for that line. This file is the adapter: the shared
+/// model is read, never changed.
+library;
+
+import 'dart:math' as math;
+
+import '../beam_loads.dart';
+import '../building_model.dart';
+import '../column_engine.dart';
+import 'frame_model.dart';
+import 'frame_solver.dart';
+
+/// A real concrete section, as the design engine sized it.
+class FrameSection {
+  const FrameSection({
+    required this.bMm,
+    required this.hMm,
+    required this.source,
+  });
+
+  final double bMm;
+  final double hMm;
+
+  /// Where the number came from, so the screen can name it instead of saying
+  /// "assumed".
+  final String source;
+
+  double get bM => bMm / 1000;
+  double get hM => hMm / 1000;
+
+  /// Axial stiffness b·h and flexural stiffness b·h³/12, in metres.
+  double get ea => bM * hM;
+  double get ei => bM * math.pow(hM, 3) / 12;
+
+  String get label => '${bMm.round()}×${hMm.round()}';
+}
+
+/// One grid line of the building, as a frame.
+class BuildingFrame {
+  BuildingFrame({
+    required this.model,
+    required this.label,
+    required this.axis,
+    required this.lineIndex,
+    required this.floors,
+    required this.storeyHeight,
+    required this.baseSupport,
+    required this.spanTotal,
+    required this.perFloorKN,
+    required this.bays,
+    required this.columnSections,
+    required this.beamSection,
+  });
+
+  final FrameModel model;
+  final String label;
+
+  /// 'X' means the frame runs along X, so its bays are the X spans.
+  final String axis;
+
+  /// Which grid line this frame stands on, as an index into the other axis.
+  final int lineIndex;
+
+  final int floors;
+  final double storeyHeight;
+  final FrameSupport baseSupport;
+
+  final double spanTotal;
+
+  /// What the frame carries on one floor, kN: every beam's own line load times
+  /// its own span. The sum of the vertical reactions must equal
+  /// floors × this.
+  final double perFloorKN;
+
+  final List<double> bays;
+
+  /// Column section per storey (1 = ground storey) per column line, as the
+  /// column engine sized it for that storey's group.
+  final List<List<FrameSection>> columnSections;
+  final FrameSection beamSection;
+
+  double get heightM => floors * storeyHeight;
+
+  /// The section of every member, by member label, so a screen can print the
+  /// section beside the member it solved.
+  Map<String, FrameSection> get sectionByMember {
+    final out = <String, FrameSection>{};
+    for (var i = 0; i < model.members.length; i++) {
+      final m = model.members[i];
+      if (m.label.startsWith('C')) {
+        final parts = m.label.substring(1).split('-');
+        final col = int.parse(parts[0]) - 1;
+        final st = int.parse(parts[1]) - 1;
+        out[m.label] = columnSections[st][col];
+      } else {
+        out[m.label] = beamSection;
+      }
+    }
+    return out;
+  }
+}
+
+/// Build the frame standing on grid line [lineIndex] of [building].
+///
+/// [columnOverrides] are the user's typed column sizes, keyed exactly as the
+/// project stores them ('C8-G1:b', 'C8-G1:h'), so the frame and the columns
+/// screen size a column the same way.
+BuildingFrame buildBuildingFrame(
+  BuildingModel building, {
+  String axis = 'X',
+  int lineIndex = 0,
+  FrameSupport baseSupport = FrameSupport.fixed,
+  Map<String, double> columnOverrides = const {},
+}) {
+  final spans = axis == 'X' ? building.xSpans : building.ySpans;
+  final floors = building.floors;
+  final h = building.storeyHeightM;
+
+  final xs = <double>[0];
+  for (final s in spans) {
+    xs.add(xs.last + s);
+  }
+
+  // --- the sections, from the design engines -------------------------------
+  final config = ColumnsConfig(nFloors: floors, hGroundM: h, hTypicalM: h);
+  final columns = modelColumnDesign(building, config, columnOverrides);
+  final lineName = '${axis == 'X' ? 'X' : 'Y'}${lineIndex + 1}';
+  final line = building.beamLines.firstWhere(
+    (l) => l.name == lineName,
+    orElse: () => building.beamLines.first,
+  );
+  final beamDesign = designBeamLineWithLoads(building, line).design;
+  final beamSection = FrameSection(
+    bMm: beamDesign.widthMm,
+    hMm: beamDesign.depthMm,
+    source: 'كمرة $lineName من محرك الكمرات',
+  );
+
+  FrameSection columnSectionAt(int i, int storey) {
+    final k = building.columns.indexWhere(
+      (c) => axis == 'X'
+          ? (c.i == i && c.j == lineIndex)
+          : (c.i == lineIndex && c.j == i),
+    );
+    final group = (storey - 1) ~/ config.floorsPerGroup + 1;
+    if (k >= 0 && k < columns.byLocation.length) {
+      for (final row in columns.byLocation[k]) {
+        if (row.group == group) {
+          return FrameSection(
+            bMm: row.bMm,
+            hMm: row.hMm,
+            source: 'عمود ${row.code} من محرك الأعمدة',
+          );
+        }
+      }
+    }
+    return beamSection;
+  }
+
+  final columnSections = <List<FrameSection>>[];
+  for (var f = 0; f < floors; f++) {
+    columnSections.add([
+      for (var i = 0; i < xs.length; i++) columnSectionAt(i, f + 1),
+    ]);
+  }
+
+  // --- the frame ------------------------------------------------------------
+  final nodes = <FrameNode>[];
+  for (var f = 0; f <= floors; f++) {
+    for (var i = 0; i < xs.length; i++) {
+      nodes.add(FrameNode(xs[i], f * h));
+    }
+  }
+  int at(int floor, int col) => floor * xs.length + col;
+
+  final members = <FrameMember>[];
+  for (var f = 0; f < floors; f++) {
+    for (var i = 0; i < xs.length; i++) {
+      final sec = columnSections[f][i];
+      members.add(
+        FrameMember(
+          at(f, i),
+          at(f + 1, i),
+          label: 'C${i + 1}-${f + 1}',
+          ea: sec.ea,
+          ei: sec.ei,
+        ),
+      );
+    }
+  }
+
+  // The beams carry the model's own line load for this line, bay by bay.
+  var perFloor = 0.0;
+  for (var f = 1; f <= floors; f++) {
+    for (var i = 0; i < xs.length - 1; i++) {
+      final w = i < line.beams.length ? line.beams[i].lineLoadKNm : 0.0;
+      if (f == 1) perFloor += w * spans[i];
+      members.add(
+        FrameMember(
+          at(f, i),
+          at(f, i + 1),
+          label: 'B${i + 1}-$f',
+          ea: beamSection.ea,
+          ei: beamSection.ei,
+          loads: w != 0 ? [MemberLoad.uniform(-w)] : const [],
+        ),
+      );
+    }
+  }
+
+  return BuildingFrame(
+    model: FrameModel(
+      nodes: nodes,
+      members: members,
+      supports: {for (var i = 0; i < xs.length; i++) at(0, i): baseSupport},
+      label: lineName,
+    ),
+    label:
+        'فريم على المحور ${axis == 'X' ? 'X' : 'Y'} رقم ${lineIndex + 1} · '
+        'بحور ${spans.map((s) => s.toStringAsFixed(1)).join(' + ')} م · '
+        '$floors دور × ${h.toStringAsFixed(2)} م',
+    axis: axis,
+    lineIndex: lineIndex,
+    floors: floors,
+    storeyHeight: h,
+    baseSupport: baseSupport,
+    spanTotal: xs.last,
+    perFloorKN: perFloor,
+    bays: List<double>.unmodifiable(spans),
+    columnSections: columnSections,
+    beamSection: beamSection,
+  );
+}
+
+/// The largest bending moment in a solved frame, with the member and the place
+/// that carry it.
+({double value, String member, double x}) worstMoment(
+  FrameSolution s, {
+  int samples = 20,
+}) {
+  var worst = 0.0;
+  var label = '';
+  var where = 0.0;
+  for (var i = 0; i < s.model.members.length; i++) {
+    final len = s.model.memberLength(s.model.members[i]);
+    for (var k = 0; k <= samples; k++) {
+      final x = len * k / samples;
+      final v = s.at(i, x).m;
+      if (v.abs() > worst.abs()) {
+        worst = v;
+        label = s.model.members[i].label;
+        where = x;
+      }
+    }
+  }
+  return (value: worst, member: label, x: where);
+}

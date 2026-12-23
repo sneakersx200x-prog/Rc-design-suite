@@ -56,6 +56,8 @@ class LevelsInput {
       ),
     ],
     this.foundingDepthM = 1.500,
+    this.groundSlopeX = 0.0,
+    this.groundSlopeY = 0.0,
   });
 
   /// The name the mark is called on site, and the level he has given it.
@@ -72,6 +74,12 @@ class LevelsInput {
   /// The model holds the footing's thickness, not how deep it was founded, so
   /// this is the one number here that is his to set and the app cannot derive.
   final double foundingDepthM;
+
+  /// How the ground falls across the plan, in metres per metre, positive where
+  /// it rises with x and with y. A flat site is zero, which is what a project
+  /// opens on until he says otherwise.
+  final double groundSlopeX;
+  final double groundSlopeY;
 }
 
 /// One line of the level schedule: a name, its level, and how the number was
@@ -146,6 +154,45 @@ class Levels {
     return p == null ? null : levelOfReading(p.readingM);
   }
 
+  /// The natural ground at a point in plan, from the one reading and the fall
+  /// of the site.
+  double? naturalGroundAt(double xM, double yM) {
+    final ngl = naturalGroundM;
+    if (ngl == null) return null;
+    return ngl + input.groundSlopeX * xM + input.groundSlopeY * yM;
+  }
+
+  /// The bottom of the footing under a column at (x, y): the founding depth is
+  /// below the ground there, not below one corner of the site.
+  double? bottomOfFootingAt(double xM, double yM) {
+    final ground = naturalGroundAt(xM, yM);
+    if (ground == null) return null;
+    return ground - input.foundingDepthM;
+  }
+
+  /// The length of a column at (x, y): from the top of its footing all the way
+  /// up to the roof, which is the concrete that actually exists in it.
+  ///
+  /// It used to stop at the ground floor, which made every column 1.2 m tall
+  /// and its weight a fraction of what it is: the column above the ground
+  /// floor was in no length at all. It is longer where the ground falls away,
+  /// and the column's own weight follows this number.
+  double? columnLengthAt(double xM, double yM) {
+    final roof = roofLevelM;
+    final bottom = bottomOfFootingAt(xM, yM);
+    if (roof == null || bottom == null) return null;
+    return roof - (bottom + footingThicknessM);
+  }
+
+  /// The stub of column between the top of the footing and the ground floor:
+  /// the part a section through the ground shows.
+  double? pedestalHeightAt(double xM, double yM) {
+    final ffl = groundFloorM;
+    final bottom = bottomOfFootingAt(xM, yM);
+    if (ffl == null || bottom == null) return null;
+    return ffl - (bottom + footingThicknessM);
+  }
+
   /// The bottom of the footing, from the ground floor down by the founding
   /// depth.
   double? get bottomOfFootingM {
@@ -158,6 +205,13 @@ class Levels {
   double? get topOfFootingM {
     final bottom = bottomOfFootingM;
     return bottom == null ? null : bottom + footingThicknessM;
+  }
+
+  /// The top of a footing of this thickness: its bottom plus the thickness.
+  /// Each footing has its own, because they are not all the same depth.
+  double? topOfFootingFor(double thicknessM) {
+    final bottom = bottomOfFootingM;
+    return bottom == null ? null : bottom + thicknessM;
   }
 
   /// How far the excavation goes below the natural ground: the dig depth.

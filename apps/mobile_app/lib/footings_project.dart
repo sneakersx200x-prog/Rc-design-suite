@@ -12,7 +12,9 @@
 // a design, and nothing on the screen calls them anything else.
 import 'dart:convert';
 
+import 'building_model.dart';
 import 'footing_engine.dart';
+import 'load_chain.dart';
 
 class FootingColumn {
   FootingColumn({
@@ -24,6 +26,7 @@ class FootingColumn {
     required this.mxKNm,
     required this.myKNm,
     this.dowelCount = 8,
+    this.momentsEntered = true,
   });
 
   final String code;
@@ -32,6 +35,12 @@ class FootingColumn {
   double columnBMm, columnHMm;
   double mxKNm, myKNm;
   int dowelCount;
+
+  /// Whether the two moments are his numbers. A row the app made from the
+  /// model's own columns carries the chain's axial load and no moment, and it
+  /// says so: the footing is then designed for the axial load alone and the
+  /// screen calls it what it is. Zero is a moment; "not entered" is not.
+  bool momentsEntered;
 
   FootingInput toInput() => FootingInput(
     code: code,
@@ -51,7 +60,47 @@ class FootingsProject {
   FootingsProject({
     List<FootingColumn>? columns,
     this.config = const FootingsConfig(),
+    this.seededFromModel = false,
   }) : columns = columns ?? starterColumns();
+
+  /// True when the rows came from the model's own columns rather than from the
+  /// starter example. The app seeds a project once and then leaves the list to
+  /// him: a redesign must not overwrite a moment he typed. Not final: a list
+  /// read back from the project file is his too, and the reader marks it.
+  bool seededFromModel;
+
+  /// One row per column the model actually has, carrying the load the load
+  /// chain gives that column.
+  ///
+  /// This is the fix for the defect the chain found: the footings screen used
+  /// to open on four example rows with typed loads (C1 1500 kN for a column the
+  /// chain says carries 481.99), and a footing designed on an example is a
+  /// footing designed on the wrong number. The moments are not known here, so
+  /// the rows are marked as not having them instead of carrying a zero that
+  /// reads like one.
+  factory FootingsProject.fromModel(BuildingModel model, LoadChain chain) {
+    final rows = <FootingColumn>[];
+    for (final c in model.columns) {
+      final perFloor = chain.arrivingAt(c.id).fold(0.0, (a, l) => a + l.loadKN);
+      rows.add(
+        FootingColumn(
+          code: c.id,
+          type: switch (c.kind) {
+            'corner' => FootingType.corner,
+            'edge' => FootingType.edge,
+            _ => FootingType.interior,
+          },
+          puKN: perFloor * model.floors,
+          columnBMm: model.columnSideM * 1000,
+          columnHMm: model.columnSideM * 1000,
+          mxKNm: 0,
+          myKNm: 0,
+          momentsEntered: false,
+        ),
+      );
+    }
+    return FootingsProject(columns: rows, seededFromModel: true);
+  }
 
   /// The project the app is working on. One instance, so a column the engineer
   /// edits on the footings screen is the same column the schedules and the
@@ -64,7 +113,55 @@ class FootingsProject {
   static void resetShared() => shared = FootingsProject();
 
   final List<FootingColumn> columns;
-  final FootingsConfig config;
+
+  /// The config the design runs on. Mutable so the exposure class he picks on
+  /// the screen reaches the engine, instead of living only on the screen.
+  FootingsConfig config;
+
+  /// The exposure class from Table 4-11, and the cover that follows from it.
+  void setExposure(int exposureClass) {
+    config = _copyConfig(exposureClass: exposureClass);
+  }
+
+  /// Which cover rule the design follows. Off is his workbook's rule and the
+  /// default; on is the corrected Table 4-13 reading. The choice is his, and it
+  /// is held with the project so the sheet and the screen stay on one rule.
+  void setCorrectedCover(bool corrected) {
+    config = _copyConfig(correctedCover: corrected);
+  }
+
+  FootingsConfig _copyConfig({int? exposureClass, bool? correctedCover}) {
+    return FootingsConfig(
+      qAllow: config.qAllow,
+      soilDensity: config.soilDensity,
+      foundingDepth: config.foundingDepth,
+      assumedThicknessM: config.assumedThicknessM,
+      minThicknessMm: config.minThicknessMm,
+      leanThicknessMm: config.leanThicknessMm,
+      workingSpaceM: config.workingSpaceM,
+      concreteDensity: config.concreteDensity,
+      exposureClass: exposureClass ?? config.exposureClass,
+      coverOverrideMm: config.coverOverrideMm,
+      correctedCover: correctedCover ?? config.correctedCover,
+      columnBarMm: config.columnBarMm,
+      footingBarMm: config.footingBarMm,
+      dowelCompressionFactor: config.dowelCompressionFactor,
+      dowelTensionFactor: config.dowelTensionFactor,
+      slabK: config.slabK,
+      muMinPlain: config.muMinPlain,
+      muMinDeformed: config.muMinDeformed,
+      maxSizeM: config.maxSizeM,
+      fcu: config.fcu,
+      fy: config.fy,
+      betaInterior: config.betaInterior,
+      betaEdge: config.betaEdge,
+      betaCorner: config.betaCorner,
+      gammaC: config.gammaC,
+      serviceRatio: config.serviceRatio,
+      minThicknessStep: config.minThicknessStep,
+      iterateSizing: config.iterateSizing,
+    );
+  }
 
   FootingsDesign design() =>
       FootingsDesign(config, [for (final c in columns) c.toInput()]);
@@ -85,6 +182,9 @@ class FootingsProject {
         'h': c.columnHMm,
         'Mx': c.mxKNm,
         'My': c.myKNm,
+        // Whether the two moments are his. A row saved without this flag would
+        // come back claiming a zero moment it never had.
+        'moments': c.momentsEntered,
         'dowels': c.dowelCount,
       },
   ];
@@ -119,6 +219,9 @@ class FootingsProject {
           mxKNm: (e['Mx'] as num?)?.toDouble() ?? 0,
           myKNm: (e['My'] as num?)?.toDouble() ?? 0,
           dowelCount: (e['dowels'] as num?)?.toInt() ?? 8,
+          // Absent means the file predates the flag, and its moments were
+          // typed by him: that is what the old screen only let him do.
+          momentsEntered: (e['moments'] as bool?) ?? true,
         ),
       );
     }
@@ -143,6 +246,8 @@ class FootingsProject {
     if (columnHMm != null) c.columnHMm = columnHMm;
     if (dowelCount != null) c.dowelCount = dowelCount;
     if (type != null) c.type = type;
+    // A moment he types is his, and the row stops calling itself axial only.
+    if (mxKNm != null || myKNm != null) c.momentsEntered = true;
   }
 
   /// A two-by-two grid: four interior columns, two edge, one corner, with the

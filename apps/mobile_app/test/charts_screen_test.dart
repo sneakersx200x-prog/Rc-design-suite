@@ -53,7 +53,12 @@ void main() {
     tester.view.physicalSize = const Size(1080, 7200);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(const MaterialApp(home: ChartsScreen()));
+    await tester.pumpWidget(
+      const MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: ChartsScreen(),
+      ),
+    );
     await tester.pumpAndSettle();
 
     // The picker carries the governing row, and the diagram was built.
@@ -107,7 +112,12 @@ void main() {
     tester.view.physicalSize = const Size(1080, 7200);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(const MaterialApp(home: ChartsScreen()));
+    await tester.pumpWidget(
+      const MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: ChartsScreen(),
+      ),
+    );
     await tester.pumpAndSettle();
 
     final painter = tester
@@ -191,7 +201,12 @@ void main() {
     tester.view.physicalSize = const Size(1080, 7200);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(const MaterialApp(home: ChartsScreen()));
+    await tester.pumpWidget(
+      const MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: ChartsScreen(),
+      ),
+    );
     await tester.pumpAndSettle();
 
     InteractionPainter painterNow() => tester
@@ -225,5 +240,292 @@ void main() {
     // moment, and it is not the same polyline redrawn.
     expect(after.axialCapacityKN, greaterThan(before.axialCapacityKN));
     expect(after.momentCapacityAt(0), greaterThan(before.momentCapacityAt(0)));
+  });
+
+  testWidgets('the diagram says what bounds it, and measures itself', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 7200);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      const MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: ChartsScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Which of the three limits decides this column, in words.
+    expect(find.textContaining('the diagram is bounded by'), findsOneWidget);
+    // The curve's own measure: how many points, and the range and unit each way.
+    final measure = find.textContaining('points');
+    expect(measure, findsOneWidget);
+    final text = tester.widget<Text>(measure).data!;
+    expect(text, contains('kN·m'));
+    expect(text, contains('kN'));
+    expect(text, contains('M 0…'));
+  });
+
+  testWidgets('touching the diagram reads the curve at that axial', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 7200);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      const MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: ChartsScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Nothing is probed until a finger lands on the diagram.
+    expect(find.textContaining('probe:'), findsNothing);
+
+    final chart = find.byKey(const ValueKey('mn-chart'));
+    expect(chart, findsOneWidget);
+    final box = tester.getRect(chart);
+    await tester.tapAt(Offset(box.center.dx, box.top + box.height * 0.55));
+    await tester.pumpAndSettle();
+
+    final probe = find.textContaining('probe:');
+    expect(probe, findsOneWidget);
+    final text = tester.widget<Text>(probe).data!;
+    expect(text, contains('kN'));
+    expect(text, contains('kN·m'));
+    // The read is a number, not a placeholder.
+    expect(text, isNot(contains('NaN')));
+    expect(text, isNot(contains('Infinity')));
+  });
+
+  testWidgets(
+    'the screen says the point is the load, and what-if is not a design',
+    (tester) async {
+      tester.view.physicalSize = const Size(1080, 7200);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        const MaterialApp(
+          debugShowCheckedModeBanner: false,
+          home: ChartsScreen(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // The question he will ask first, answered on the screen.
+      expect(
+        find.textContaining('it does not move when the steel changes'),
+        findsOneWidget,
+      );
+      // And the ring he tries on is labelled as not a design, once it is on.
+      expect(find.textContaining('WHAT-IF is not a design'), findsNothing);
+      await tester.ensureVisible(find.text('WHAT-IF'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('WHAT-IF'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('WHAT-IF is not a design'), findsOneWidget);
+    },
+  );
+
+  testWidgets('the chip the header names is the chip on screen', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      const MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: ChartsScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // The header names a row; that row's chip has to be visible, not parked
+    // off the end of the strip while three other chips sit under his thumb.
+    final header = tester
+        .widgetList<Text>(find.byType(Text))
+        .map((t) => t.data ?? '')
+        .firstWhere(
+          (t) => t.contains('×') && t.contains('mm') && t.contains('·'),
+        );
+    final code = header.split('·').first.trim();
+    final chip = find.textContaining(code);
+    expect(chip, findsWidgets, reason: 'the header names $code');
+    expect(
+      chip.hitTestable(),
+      findsWidgets,
+      reason:
+          'the chip for $code is off screen while the header talks about it',
+    );
+
+    // Whole, not half: a chip parked on the edge shows the header's code and
+    // loses the section after it.
+    final strip = tester.getRect(
+      find.byWidgetPredicate(
+        (w) =>
+            w is SingleChildScrollView && w.scrollDirection == Axis.horizontal,
+      ),
+    );
+    final label = tester.getRect(chip.first);
+    expect(
+      label.left,
+      greaterThanOrEqualTo(strip.left - 0.5),
+      reason: 'the left of "$code" is cut off by the strip edge',
+    );
+    expect(
+      label.right,
+      lessThanOrEqualTo(strip.right + 0.5),
+      reason: 'the right of "$code" is cut off by the strip edge',
+    );
+  });
+
+  testWidgets('every chip on the strip has room for its own name', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      const MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: ChartsScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final strip = find.byWidgetPredicate(
+      (w) => w is SingleChildScrollView && w.scrollDirection == Axis.horizontal,
+    );
+    expect(strip, findsOneWidget);
+    final chips = find.descendant(
+      of: strip,
+      matching: find.byWidgetPredicate(
+        (w) =>
+            w is Text &&
+            RegExp(r'^[A-Z]\d+-G\d+\s+\d+×\d+$').hasMatch(w.data ?? ''),
+      ),
+    );
+    expect(chips, findsWidgets, reason: 'the strip drew no chips');
+
+    // A name that does not fit its own chip is a name he reads short: the chip
+    // "C2-G1 450×45" is not C2-G1 450×450. The measurement is the one the
+    // painter makes, not a guess from the picture.
+    for (var i = 0; i < chips.evaluate().length; i++) {
+      final f = chips.at(i);
+      final name = tester.widget<Text>(f).data!;
+      final box = tester.getRect(
+        find.ancestor(of: f, matching: find.byType(Container)).first,
+      );
+      final text = tester.getRect(f);
+      expect(
+        text.width,
+        lessThanOrEqualTo(box.width - 2 * 12 + 0.5),
+        reason: '"$name" is wider than the chip that holds it',
+      );
+      final painter = TextPainter(
+        text: TextSpan(text: name, style: tester.widget<Text>(f).style),
+        textDirection: TextDirection.ltr,
+        textScaler: MediaQuery.of(tester.element(f)).textScaler,
+        maxLines: 1,
+      )..layout();
+      expect(
+        painter.didExceedMaxLines,
+        isFalse,
+        reason: '"$name" needs more than the one line the chip gives it',
+      );
+    }
+  });
+
+  testWidgets('the selected chip is whole at the first and the last column', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      const MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: ChartsScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final strip = find.byWidgetPredicate(
+      (w) => w is SingleChildScrollView && w.scrollDirection == Axis.horizontal,
+    );
+    final stripRect = tester.getRect(strip);
+    final chips = find.descendant(
+      of: strip,
+      matching: find.byWidgetPredicate(
+        (w) =>
+            w is Text &&
+            RegExp(r'^[A-Z]\d+-G\d+\s+\d+×\d+$').hasMatch(w.data ?? ''),
+      ),
+    );
+    expect(chips, findsWidgets);
+
+    String header() => tester
+        .widgetList<Text>(find.byType(Text))
+        .map((t) => t.data ?? '')
+        .firstWhere(
+          (t) => t.contains('×') && t.contains('mm') && t.contains('·'),
+        )
+        .split('·')
+        .first
+        .trim();
+
+    // The chip the header names has to be whole, wherever in the strip it is:
+    // the faded edge may only ever be a neighbour, never the selection.
+    void selectedIsWhole(String when) {
+      final code = header();
+      final chip = find.descendant(
+        of: strip,
+        matching: find.textContaining(code),
+      );
+      expect(chip, findsWidgets, reason: '$when: no chip for $code');
+      final r = tester.getRect(chip.first);
+      expect(
+        r.left,
+        greaterThanOrEqualTo(stripRect.left - 0.5),
+        reason: '$when: the selected chip $code runs off the left edge',
+      );
+      expect(
+        r.right,
+        lessThanOrEqualTo(stripRect.right + 0.5),
+        reason: '$when: the selected chip $code runs off the right edge',
+      );
+    }
+
+    // Walk to the first column.
+    for (var i = 0; i < 30; i++) {
+      final live = chips.hitTestable();
+      final before = header();
+      await tester.tap(live.first);
+      await tester.pumpAndSettle();
+      selectedIsWhole('walking left, step $i');
+      if (header() == before) break;
+    }
+    final firstCode = header();
+    expect(firstCode, startsWith('C'));
+    selectedIsWhole('at the first column');
+
+    // And to the last.
+    for (var i = 0; i < 40; i++) {
+      final live = chips.hitTestable();
+      final before = header();
+      await tester.tap(live.last);
+      await tester.pumpAndSettle();
+      selectedIsWhole('walking right, step $i');
+      if (header() == before) break;
+    }
+    expect(
+      header(),
+      isNot(firstCode),
+      reason: 'the walk never reached another column',
+    );
+    selectedIsWhole('at the last column');
   });
 }

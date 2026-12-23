@@ -1,4 +1,10 @@
 import 'k_limits.dart';
+import 'slab_thickness_path.dart'
+    show
+        kMinThicknessDynamicMm,
+        kMinThicknessStaticMm,
+        kOneWaySpanDepthDivisor,
+        kSpanDepthDivisor;
 
 // ---------------------------------------------------------------------------
 // One-way solid slab: per-panel design, transcribed from Slabs rows 24..59.
@@ -19,6 +25,108 @@ const List<double> kOcPos = [8, 10, 12];
 const List<double> kOcNeg = [0, 10, 12];
 const double kOcNe = 24;
 
+/// The minimum thickness of a solid slab, from the two clauses that set one.
+///
+/// One-way, cl. 6-2-1-2-2, p. 6-4: L/30 simply supported, L/35 continuous one
+/// end, L/40 continuous both ends, on the effective span L, and never under the
+/// absolute minimum of that clause - 80 mm for a slab cast in place under
+/// static loads, 120 mm under dynamic or moving loads.
+///
+/// Two-way, cl. 6-2-1-3-2, pp. 6-7 and 6-8: a/35, a/40, a/45 by end continuity
+/// on the effective short span a, required «بأية حال» - in any case. The clause
+/// gives no second floor of its own, so the absolute minimum above stands in as
+/// the floor for a two-way panel too, and [floorIsFromOneWayClause] says so
+/// rather than letting a reader believe the two-way page stated it.
+class SlabMinThickness {
+  const SlabMinThickness({
+    required this.requiredMm,
+    required this.ratioMm,
+    required this.absoluteMm,
+    required this.twoWay,
+    required this.continuity,
+  });
+
+  /// The governing value: the span/depth ratio, or the absolute minimum when
+  /// that is larger.
+  final double requiredMm;
+
+  /// The span/depth value alone, before the absolute minimum is applied.
+  final double ratioMm;
+
+  /// The absolute minimum applied: 80 mm static, 120 mm dynamic.
+  final double absoluteMm;
+
+  final bool twoWay;
+
+  /// 0 simply supported, 1 one end continuous, 2 both ends continuous.
+  final int continuity;
+
+  bool get floorGoverns => absoluteMm >= ratioMm - 1e-9;
+
+  /// True when the floor came from cl. 6-2-1-2-2 on a two-way panel, i.e. the
+  /// two-way page gave no floor and another clause's number is standing in.
+  bool get floorIsFromOneWayClause => twoWay;
+
+  String get clause => twoWay ? '6-2-1-3-2' : '6-2-1-2-2';
+  String get page => twoWay ? '6-7, 6-8' : '6-4';
+
+  /// The divisor behind the ratio, printed so the number can be checked.
+  double get divisor => twoWay
+      ? kSpanDepthDivisor[continuity.clamp(0, 2)]
+      : kOneWaySpanDepthDivisor[continuity.clamp(0, 2)];
+
+  bool passes(double thicknessMm) => thicknessMm + 1e-9 >= requiredMm;
+
+  /// The verdict line, in the same shape the other checks print: PASS or FAIL,
+  /// the thickness against the required one, then where the requirement came
+  /// from. A failing row names the required thickness, never only the fact of
+  /// the failure.
+  String verdict(double thicknessMm) {
+    final t = thicknessMm.toStringAsFixed(0);
+    final req = requiredMm.toStringAsFixed(0);
+    final head = passes(thicknessMm)
+        ? 'PASS  t = $t ≥ $req mm'
+        : 'FAIL  t = $t < $req mm required';
+    final basis = floorGoverns
+        ? 'the absolute minimum of cl. $clause, p $page'
+        : '${twoWay ? 'a' : 'L'}/${divisor.toStringAsFixed(0)}, cl. $clause, p $page';
+    return '$head  ($basis)'.trimRight();
+  }
+}
+
+/// The minimum thickness of a solid slab panel: [spanMm] is the effective span
+/// for a one-way panel and the effective short span for a two-way one.
+SlabMinThickness slabMinThickness({
+  required double spanMm,
+  required int continuity,
+  bool twoWay = false,
+  bool dynamicLoads = false,
+}) {
+  final c = continuity.clamp(0, 2);
+  final absolute = dynamicLoads
+      ? kMinThicknessDynamicMm
+      : kMinThicknessStaticMm;
+  if (spanMm <= 0) {
+    return SlabMinThickness(
+      requiredMm: absolute,
+      ratioMm: 0,
+      absoluteMm: absolute,
+      twoWay: twoWay,
+      continuity: c,
+    );
+  }
+  final ratioMm = twoWay
+      ? spanMm / kSpanDepthDivisor[c]
+      : spanMm / kOneWaySpanDepthDivisor[c];
+  return SlabMinThickness(
+    requiredMm: ratioMm < absolute ? absolute : ratioMm,
+    ratioMm: ratioMm,
+    absoluteMm: absolute,
+    twoWay: twoWay,
+    continuity: c,
+  );
+}
+
 class PanelResult {
   const PanelResult({
     required this.spanM,
@@ -33,6 +141,8 @@ class PanelResult {
     required this.muLim,
     required this.q,
     required this.qcu,
+    required this.minThickness,
+    required this.thickness,
   });
   final double spanM;
   final double ratio;
@@ -51,8 +161,25 @@ class PanelResult {
   final double q;
   final double qcu;
 
+  /// The minimum thickness this panel's span and continuity require, whether or
+  /// not the panel is one this engine designs. A two-way panel is refused a
+  /// design, not a thickness check: a 60 mm slab is under the code's minimum in
+  /// either direction, and saying so costs nothing.
+  final SlabMinThickness minThickness;
+
+  /// The thickness that was entered.
+  final double thickness;
+
   bool get flexureOk => mPos <= muLim;
   bool get shearOk => q <= qcu;
+
+  /// False when the entered thickness is under the minimum. The panel used to
+  /// pass this without a check: a 60 mm slab came back with its moments, its
+  /// steel and no word about the section being under the code's floor.
+  bool get thicknessOk => minThickness.passes(thickness);
+
+  /// The thickness verdict, naming the required thickness when it fails.
+  String get thicknessVerdict => minThickness.verdict(thickness);
 }
 
 double flexureAs(
@@ -82,6 +209,11 @@ double sqrtOf(double v) {
 
 /// Designs one panel. [continuity] is 0 simply supported, 1 one end
 /// continuous, 2 both ends continuous, matching the sheet's R column.
+///
+/// The minimum thickness of the panel's span and continuity is computed for
+/// every panel, one-way or two-way, and carried on the result. A panel under
+/// that minimum is a failing verdict, not a design with a small note beside it:
+/// the section is under the code's floor whatever its steel works out to.
 PanelResult designOneWayPanel({
   required double spanM,
   required double otherSpanM,
@@ -92,6 +224,7 @@ PanelResult designOneWayPanel({
   required double cover,
   required double barDiameter,
   required int continuity,
+  bool dynamicLoads = false,
 }) {
   final fcd = 0.67 * fcu / 1.5;
   final fyd = fy / 1.15;
@@ -108,12 +241,23 @@ PanelResult designOneWayPanel({
   final ratio = otherSpanM <= 0
       ? 0.0
       : (otherSpanM > spanM ? otherSpanM / spanM : spanM / otherSpanM);
-  if (ratio < 2) {
+  final twoWay = ratio < 2;
+  final minThickness = slabMinThickness(
+    spanMm: spanM * 1000,
+    continuity: continuity,
+    twoWay: twoWay,
+    dynamicLoads: dynamicLoads,
+  );
+  if (twoWay) {
     return PanelResult(
       spanM: spanM,
       ratio: ratio,
       applicable: false,
-      note: 'لوح اتجاهين | two-way panel (L/S < 2): outside this module',
+      note:
+          'لوح اتجاهين | two-way panel (L/S < 2): outside this module. '
+          'Thickness checked against a/${minThickness.divisor.toStringAsFixed(0)} '
+          '(cl. ${minThickness.clause}, p ${minThickness.page}); '
+          'the load distribution and the moments are not designed here.',
       mPos: 0,
       mNeg: 0,
       asPos: 0,
@@ -122,6 +266,8 @@ PanelResult designOneWayPanel({
       muLim: 0,
       q: 0,
       qcu: 0,
+      minThickness: minThickness,
+      thickness: thickness,
     );
   }
   final c = continuity.clamp(0, 2);
@@ -149,6 +295,8 @@ PanelResult designOneWayPanel({
     muLim: muLim,
     q: qNmm,
     qcu: qcu,
+    minThickness: minThickness,
+    thickness: thickness,
   );
 }
 

@@ -73,6 +73,9 @@ class CoverField {
     this.tableName = '',
     this.plasterMm = 0,
     this.plasterType = PlasterType.none,
+    this.aggregate = AggregateType.carbonate,
+    this.fireHours = 2,
+    this.exposure,
   });
 
   final String key;
@@ -93,6 +96,16 @@ class CoverField {
   /// that must stay whole.
   final String tableName;
   final double absoluteMinimumMm;
+
+  /// The aggregate the fire row was read for, and the fire period. The slab
+  /// table's cover is not one number for every aggregate: at two hours a
+  /// siliceous slab asks 30 mm where the others ask 25, so a row that printed
+  /// one number for both would be wrong for half the buildings.
+  final AggregateType aggregate;
+  final double fireHours;
+
+  /// The exposure class the durability value was read for, when one has been.
+  final ExposureClass? exposure;
 
   /// The durability cover from Tables 2-1 to 2-3 for this member's exposure
   /// class. Zero means the user has not read one off the table yet, and then no
@@ -218,6 +231,9 @@ class CoverInputs {
   List<CoverField> get fields => [
     CoverField(
       key: 'slab',
+      aggregate: aggregate,
+      fireHours: fireHours,
+      exposure: exposure,
       sourceCell: 'Inputs!C32',
       label: 'Slab cover',
       mm: slabMm,
@@ -232,6 +248,9 @@ class CoverInputs {
     ),
     CoverField(
       key: 'beam',
+      aggregate: aggregate,
+      fireHours: fireHours,
+      exposure: exposure,
       sourceCell: 'Inputs!C33',
       label: 'Beam cover',
       mm: beamMm,
@@ -246,6 +265,9 @@ class CoverInputs {
     ),
     CoverField(
       key: 'column',
+      aggregate: aggregate,
+      fireHours: fireHours,
+      exposure: exposure,
       sourceCell: 'Inputs!C34',
       label: 'Column cover',
       mm: columnMm,
@@ -260,6 +282,9 @@ class CoverInputs {
     ),
     CoverField(
       key: 'footing',
+      aggregate: aggregate,
+      fireHours: fireHours,
+      exposure: exposure,
       sourceCell: 'Inputs!C35',
       label: 'Footing cover',
       mm: footingMm,
@@ -284,7 +309,16 @@ class CoverInputs {
   //
   // جدول ٢-٢٥ (slab, p 2-39): 100 mm of thickness covers 1 h, 1.5 h and 2 h,
   // 150 mm covers 3 h and 4 h. Only the 2 h cover row is transcribed.
-  double get _slabFireCoverMm => fireHours == 2 ? 25 : 0;
+  //
+  // The cover is not one number for every aggregate. جدول ٢-٢٥ prints 30 mm at
+  // 2 h for a siliceous aggregate where the other aggregates take 25, and the
+  // note on p 2-38 says the same in words: 30 mm on slabs and beams is good
+  // protection up to two hours. The row reads the aggregate, so a siliceous
+  // slab at 2 h asks 30 and not 25.
+  double get _slabFireCoverMm {
+    if (fireHours != 2) return 0;
+    return aggregate == AggregateType.siliceous ? 30 : 25;
+  }
 
   // جدول ٢-٢٦ (beam, p 2-39): the 2 h row asks 30 mm, at a width of at least
   // 180 continuous or 250 simply supported. The 120 mm width row's 2 h cell is

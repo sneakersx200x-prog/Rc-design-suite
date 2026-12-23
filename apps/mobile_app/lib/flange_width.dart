@@ -2,17 +2,25 @@
 //
 // ECP 203 cl 6-3-1-8, p 6-42, printed 6-38, heading «العرض الفعال لشفة
 // القطاعات على شكل حرف T أو L», Eqs 6-27-a and 6-27-b, read at 600 dpi with the
-// digits in one frame.
+// digits in one frame. That clause is the T section: the flange runs out on
+// both sides of the web.
+//
+// The L section is a clause of its own, 6-3-1-9, printed p 6-39: the flange
+// runs out on one side only, so both of its limits are tighter than the T's.
+// This file used the T limits for both shapes, which overstates b_e on every
+// edge beam and weakens the check the width is printed against.
 //
 // The clause was cited here as 6-1-3-8, which is a transposition: the number
 // came from a note in his workbook (Inputs!L323) that itself reads the 2025
 // print as 6-1-3-8. The page says 6-3-1-8, and the three other files that carry
 // it were right.
 //
-// b_e = MIN(b + L2/5, b + 16 ts, b + s/2), with L2 chosen by how the span ends:
-// 0.70 L both ends continuous, 0.80 L one end continuous, L simply supported.
-// The slab thickness ts is checked against 80 mm and is never dropped: a flange
-// thinner than that is not a flange this rule will lean on.
+// T: b_e = MIN(b + L2/5, b + 16 ts, b + s/2).
+// L: b_e = MIN(b + L2/10, b + 6 ts, b + s/2).
+// L2 is chosen by how the span ends: 0.70 L both ends continuous, 0.80 L one end
+// continuous, L simply supported. The slab thickness ts is checked against
+// 80 mm and is never dropped: a flange thinner than that is not a flange this
+// rule will lean on.
 //
 // Nothing here is a table. Every term is computed from the three inputs, and the
 // term that governs is named, so a sheet can print which one decided b_e.
@@ -35,6 +43,18 @@ enum FlangeEnds {
 const String flangeClause =
     'ECP 203 cl 6-3-1-8, p 6-42 (printed 6-38), Eqs 6-27-a and 6-27-b';
 
+/// The L section's own clause. One-sided flange, tighter limits.
+const String flangeClauseL = 'ECP 203 cl 6-3-1-9 (printed 6-39)';
+
+/// Which side of the web the flange runs out on, which picks the clause.
+enum FlangeSection {
+  /// Flange both sides: cl 6-3-1-8, 16 ts and L2/5.
+  t,
+
+  /// Flange one side: cl 6-3-1-9, 6 ts and L2/10.
+  l,
+}
+
 /// What the flange width rule produced, and which term governed it.
 class FlangeWidth {
   const FlangeWidth({
@@ -45,6 +65,7 @@ class FlangeWidth {
     required this.spacingTermMm,
     required this.governing,
     required this.tsOk,
+    required this.section,
     this.review,
   });
 
@@ -58,8 +79,17 @@ class FlangeWidth {
   final double slabTermMm;
   final double spacingTermMm;
 
-  /// Which of the three terms is the smallest: 'L2/5', '16 ts' or 's/2'.
+  /// Which of the three terms is the smallest: 'L2/5', '16 ts' or 's/2' for a
+  /// T section, 'L2/10', '6 ts' or 's/2' for an L.
   final String governing;
+
+  /// The shape the width was computed for, so a sheet can print the clause that
+  /// actually governs it instead of the T clause on both.
+  final FlangeSection section;
+
+  /// The clause this width came from.
+  String get clause =>
+      section == FlangeSection.l ? flangeClauseL : flangeClause;
 
   /// ts >= 80 mm, checked rather than assumed.
   final bool tsOk;
@@ -85,6 +115,7 @@ FlangeWidth flangeWidthBe({
   required double slabThicknessMm,
   required double spacingMm,
   required FlangeEnds ends,
+  FlangeSection section = FlangeSection.t,
 }) {
   if (webWidthMm <= 0) {
     return FlangeWidth(
@@ -95,6 +126,7 @@ FlangeWidth flangeWidthBe({
       spacingTermMm: 0,
       governing: '-',
       tsOk: false,
+      section: section,
       review: 'REVIEW: web width b not held',
     );
   }
@@ -107,6 +139,7 @@ FlangeWidth flangeWidthBe({
       spacingTermMm: 0,
       governing: '-',
       tsOk: false,
+      section: section,
       review: 'REVIEW: span not held',
     );
   }
@@ -119,6 +152,7 @@ FlangeWidth flangeWidthBe({
       spacingTermMm: 0,
       governing: '-',
       tsOk: false,
+      section: section,
       review: 'REVIEW: slab thickness ts not held',
     );
   }
@@ -131,18 +165,25 @@ FlangeWidth flangeWidthBe({
       spacingTermMm: 0,
       governing: '-',
       tsOk: false,
+      section: section,
       review: 'REVIEW: spacing input not held',
     );
   }
 
   final l2 = l2For(spanMm, ends);
-  final spanTerm = webWidthMm + l2 / 5;
-  final slabTerm = webWidthMm + 16 * slabThicknessMm;
+  // The L section's flange runs out on one side only, so both of its limits
+  // are tighter than the T's: cl 6-3-1-9 gives L2/10 instead of L2/5 (half)
+  // and 6 ts instead of 16 ts.
+  final isL = section == FlangeSection.l;
+  final spanTerm = webWidthMm + l2 / (isL ? 10 : 5);
+  final slabTerm = webWidthMm + (isL ? 6 : 16) * slabThicknessMm;
   final spacingTerm = webWidthMm + spacingMm / 2;
   final be = math.min(spanTerm, math.min(slabTerm, spacingTerm));
+  final spanLabel = isL ? 'L2/10' : 'L2/5';
+  final slabLabel = isL ? '6 ts' : '16 ts';
   final governing = be == spanTerm
-      ? 'L2/5'
-      : (be == slabTerm ? '16 ts' : 's/2');
+      ? spanLabel
+      : (be == slabTerm ? slabLabel : 's/2');
 
   return FlangeWidth(
     beMm: be,
@@ -151,6 +192,7 @@ FlangeWidth flangeWidthBe({
     slabTermMm: slabTerm,
     spacingTermMm: spacingTerm,
     governing: governing,
+    section: section,
     tsOk: slabThicknessMm >= 80,
     review: slabThicknessMm >= 80
         ? null

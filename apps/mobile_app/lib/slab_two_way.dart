@@ -27,7 +27,15 @@ import 'slab_thickness_path.dart';
 import 'slab_two_way_tables.dart';
 
 /// Denominators for M+ by end continuity: simply supported, one end, both ends.
-const List<double> _spanDenominator = [12, 10, 8];
+///
+/// Eq 6-7-a/b/c, p. 6-8: Ms = α·w·a²/8 for a panel simply supported on its four
+/// edges, /10 with one end continuous, /12 with both. The list read [12, 10, 8]
+/// until now, which is those three values reversed: a simply supported panel was
+/// given the smallest sagging moment of the three, a third under the clause's
+/// own 8, and a panel continuous both ends the largest. The panel his sheet
+/// pins is continuous one end, so its /10 was right and the reversal never
+/// showed on it.
+const List<double> _spanDenominator = [8, 10, 12];
 
 /// The workbook's case number from its two continuity codes (Slabs!P):
 /// CHOOSE(n*3+o+1, 1, 2, 5, 3, 4, 7, 6, 8, 9).

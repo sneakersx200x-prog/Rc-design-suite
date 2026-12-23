@@ -30,6 +30,7 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
   int _tab = 0;
   String? _column;
   String? _panel;
+  String? _element;
 
   @override
   Widget build(BuildContext context) {
@@ -43,6 +44,16 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
         ? context.palette.review
         : context.palette.pass;
 
+    // The elements that take a load and hand none on: the cuts.
+    final cuts = [
+      for (final e in chain.elements)
+        // The soil is where the chain ends, not a cut: it is the last edge and
+        // it has nowhere further to go by design.
+        if (e.kind != ChainKind.soil &&
+            chain.leavingFrom(e.id).isEmpty &&
+            chain.arrivingAt(e.id).isNotEmpty)
+          e,
+    ];
     final columns = [
       for (final e in chain.elements)
         if (e.kind == ChainKind.column) e,
@@ -64,7 +75,7 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
           ? 'NO FOOTING'
           : 'BALANCED',
       stateColor: tone,
-      tabs: const ['Columns', 'Panels', 'Totals'],
+      tabs: const ['Columns', 'Panels', 'Element', 'Tree', 'Totals'],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
       children: [
@@ -87,6 +98,57 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
           ..._panelRows(chain, selectedPanel),
         ],
         if (_tab == 2) ...[
+          const SectionLabel(
+            'One element, both ways',
+            trailing: 'CARRIES FROM / HANDS TO',
+          ),
+          _Picker(
+            ids: [for (final e in chain.elements) e.id],
+            selected: _element ?? chain.elements.first.id,
+            onPick: (id) => setState(() => _element = id),
+          ),
+          ..._elementRows(chain, _element ?? chain.elements.first.id),
+        ],
+        if (_tab == 3) ...[
+          const SectionLabel(
+            'The tree, level by level',
+            trailing: 'EVERY NUMBER SOURCED',
+          ),
+          for (final st in chain.stages)
+            SheetValue(
+              label: st.name,
+              value: st.totalKN.toStringAsFixed(2),
+              unit: 'kN',
+              source: st.perFloorKN > 0
+                  ? '${st.perFloorKN.toStringAsFixed(2)} kN a floor x '
+                        '${chain.floors} floors \u00b7 ${st.source}'
+                  : st.source,
+            ),
+          const SizedBox(height: 6),
+          SheetValue(
+            label: 'Slab against soil',
+            value: chain.firstToLastKN.toStringAsFixed(2),
+            unit: 'kN',
+            state: 'THE DIFFERENCE',
+            stateColor: context.palette.inkSoft,
+            source:
+                'the soil takes the floors plus the columns\' own weight; '
+                'the slabs are the floors alone, so the gap is the columns',
+          ),
+          SheetValue(
+            label: 'Columns with no footing',
+            value: chain.unfoundedBaseKN.toStringAsFixed(2),
+            unit: 'kN',
+            state: chain.unfoundedBaseKN > LoadChain.toleranceKN
+                ? 'NOT IN THE SOIL'
+                : 'NONE',
+            stateColor: chain.unfoundedBaseKN > LoadChain.toleranceKN
+                ? context.palette.review
+                : context.palette.pass,
+            source: 'the only line that leaves the last stage short',
+          ),
+        ],
+        if (_tab == 4) ...[
           const SectionLabel('The whole chain', trailing: 'OWN ENGINE'),
           SheetValue(
             label: 'Slab area the chain carries',
@@ -94,11 +156,50 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
             unit: 'm2',
             source: 'every panel, once',
           ),
+          if (chain.loads != null) ...[
+            SheetValue(
+              label: 'Slab self weight',
+              value: chain.loads!.slabSelfKnm2.toStringAsFixed(3),
+              unit: 'kN/m2',
+              source:
+                  'thickness ${(chain.loads!.slabThicknessM * 1000).toStringAsFixed(0)} mm '
+                  'x ${chain.loads!.concreteKnm3.toStringAsFixed(0)} kN/m3',
+            ),
+            SheetValue(
+              label: 'Finishes, partitions, plaster',
+              value: chain.loads!.sdlKnm2.toStringAsFixed(3),
+              unit: 'kN/m2',
+              source: 'an input, not computed here',
+            ),
+            SheetValue(
+              label: 'Live load',
+              value: chain.loads!.liveKnm2.toStringAsFixed(3),
+              unit: 'kN/m2',
+              source: 'an input, not computed here',
+            ),
+          ],
           SheetValue(
             label: 'Areal design load',
             value: chain.arealKNm2.toStringAsFixed(3),
             unit: 'kN/m2',
-            source: 'the Loads screen',
+            source: chain.loads == null
+                ? 'the Loads screen'
+                : '1.4 x ${chain.loads!.totalDeadKnm2.toStringAsFixed(3)} dead '
+                      '+ 1.6 x ${chain.loads!.liveKnm2.toStringAsFixed(3)} live',
+          ),
+          SheetValue(
+            label: 'Area of holes in the floors',
+            value: chain.openingAreaM2.toStringAsFixed(2),
+            unit: 'm2',
+            source: 'taken out of the panels, not carried',
+          ),
+          SheetValue(
+            label: 'Columns\' own weight, ${columns.length} columns',
+            value: chain.selfWeightKN.toStringAsFixed(2),
+            unit: 'kN',
+            source:
+                'every column, section x its own length x 25 kN/m3, counted '
+                'once at the base',
           ),
           SheetValue(
             label: 'Into the slabs, one floor',
@@ -133,7 +234,9 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
             unit: 'kN',
             state: conserved ? 'BALANCED' : 'LEAK',
             stateColor: tone,
-            source: 'the chain closes when this is zero',
+            source:
+                'slabs over ${chain.floors} floors + columns\' weight, less '
+                'what the soil and the columns with no footing take',
           ),
           const SizedBox(height: 8),
           const SectionLabel(
@@ -150,11 +253,52 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
               source: c.note,
             ),
           if (chain.checks.every((c) => c.ok))
-            const SheetFixed(
-              label: 'Every beam and column in the middle',
+            const SheetValue(
+              label: 'Beams and columns',
               value: 'in equals out',
-              source: 'each edge counted once',
+              unit: '',
+              source:
+                  'every beam and column in the middle: what arrives also '
+                  'leaves, and each edge is counted once',
             ),
+          const SizedBox(height: 8),
+          const SectionLabel('Holes in the floors', trailing: 'AN INPUT'),
+          _Openings(
+            openings: AppState.instance.openings,
+            onChange: (list) {
+              AppState.instance.setOpenings(list);
+              setState(() {});
+            },
+          ),
+          const SizedBox(height: 10),
+          const SectionLabel('Where the load stops', trailing: 'EVERY CUT'),
+          if (cuts.isEmpty)
+            // The section above already says what this is, so the row carries
+            // the answer and nothing else: a long caption beside a big value
+            // and a note on one line is three things fighting for one line, and
+            // it read as a collision. The sentence that explains it goes under
+            // the value, where it has the whole width.
+            const SheetValue(
+              label: '',
+              value: 'no cut',
+              unit: '',
+              source:
+                  'every element that takes a load hands it on, and each '
+                  'edge has a next one',
+            )
+          else
+            for (final e in cuts)
+              SheetValue(
+                label: e.label,
+                value: chain
+                    .arrivingAt(e.id)
+                    .fold(0.0, (a, l) => a + l.loadKN)
+                    .toStringAsFixed(2),
+                unit: 'kN',
+                state: 'STOPS',
+                stateColor: context.palette.review,
+                source: 'nothing carries it on: no footing under this column',
+              ),
           const SizedBox(height: 8),
           const SectionLabel('Columns reaching no soil', trailing: 'NAMED'),
           if (unfounded)
@@ -195,7 +339,17 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
     for (final e in chain.elements) {
       if (e.kind != ChainKind.column || have.contains(e.id)) continue;
       final node = byId[e.id];
-      final perFloor = chain.arrivingAt(e.id).fold(0.0, (a, l) => a + l.loadKN);
+      // The floors' share once per floor, and the column's own weight once:
+      // summing every edge and multiplying by the floors would count the
+      // column five times.
+      final perFloor = chain
+          .arrivingAt(e.id)
+          .where((l) => l.from != LoadChain.kSelfWeight)
+          .fold(0.0, (a, l) => a + l.loadKN);
+      final own = chain
+          .arrivingAt(e.id)
+          .where((l) => l.from == LoadChain.kSelfWeight)
+          .fold(0.0, (a, l) => a + l.loadKN);
       final type = switch (node?.kind) {
         'corner' => FootingType.corner,
         'edge' => FootingType.edge,
@@ -205,7 +359,7 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
         FootingColumn(
           code: e.id,
           type: type,
-          puKN: perFloor * chain.floors,
+          puKN: perFloor * chain.floors + own,
           columnBMm: model.columnSideM * 1000,
           columnHMm: model.columnSideM * 1000,
           mxKNm: 0,
@@ -223,6 +377,64 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
         ),
       ),
     );
+  }
+
+  /// One element, read both ways: what arrives on it and where each of those
+  /// numbers came from, and what it hands on. An element with something
+  /// arriving and nothing leaving is where the load stops, and the screen says
+  /// that in words instead of printing an empty list.
+  List<Widget> _elementRows(LoadChain chain, String id) {
+    final arriving = chain.arrivingAt(id);
+    final leaving = chain.leavingFrom(id);
+    final out = <Widget>[
+      SheetValue(
+        label: 'Arrives here',
+        value: arriving.fold(0.0, (a, l) => a + l.loadKN).toStringAsFixed(2),
+        unit: 'kN',
+        source: arriving.isEmpty
+            ? 'nothing: this is where the load starts'
+            : '${arriving.length} edge${arriving.length == 1 ? "" : "s"}',
+      ),
+      SheetValue(
+        label: 'Hands on',
+        value: leaving.fold(0.0, (a, l) => a + l.loadKN).toStringAsFixed(2),
+        unit: 'kN',
+        state: leaving.isEmpty && arriving.isNotEmpty ? 'STOPS HERE' : null,
+        stateColor: leaving.isEmpty && arriving.isNotEmpty
+            ? context.palette.review
+            : null,
+        source: leaving.isEmpty
+            ? (arriving.isEmpty
+                  ? 'nothing arrives, nothing leaves'
+                  : 'nothing carries it: the load reaches no soil from here')
+            : '${leaving.length} edge${leaving.length == 1 ? "" : "s"}',
+      ),
+      const SizedBox(height: 6),
+      const SectionLabel('Carries from', trailing: 'SOURCES'),
+    ];
+    for (final l in arriving) {
+      out.add(
+        SheetValue(
+          label: l.from,
+          value: l.loadKN.toStringAsFixed(2),
+          unit: 'kN',
+          source: l.basis,
+        ),
+      );
+    }
+    out.add(const SizedBox(height: 6));
+    out.add(const SectionLabel('Hands to', trailing: 'SOURCES'));
+    for (final l in leaving) {
+      out.add(
+        SheetValue(
+          label: l.to,
+          value: l.loadKN.toStringAsFixed(2),
+          unit: 'kN',
+          source: l.basis,
+        ),
+      );
+    }
+    return out;
   }
 
   List<Widget> _columnRows(LoadChain chain, String columnId) {
@@ -282,7 +494,12 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
           label: '${p.panelId} via ${p.beamId}',
           value: p.areaM2.toStringAsFixed(3),
           unit: 'm2',
-          source: '${p.loadKN.toStringAsFixed(2)} kN a floor',
+          // The area is geometric; the load the column takes is the
+          // continuous beam's reaction, which is a different number on
+          // purpose and is printed above.
+          source:
+              'geometric share, ${p.loadKN.toStringAsFixed(2)} kN at the '
+              'areal load',
         ),
       );
     }
@@ -422,5 +639,119 @@ class _AddFootings extends StatelessWidget {
         ),
       ),
     ),
+  );
+}
+
+/// The holes in the floors, as rectangles in plan.
+///
+/// A hole takes its area out of the panel it stands in, so the load that would
+/// have stood on it never reaches a beam. The editor is here because the chain
+/// is where the effect shows: add a hole and the slab stage, the beams, the
+/// columns, the footings and the soil all come down by the same load.
+class _Openings extends StatefulWidget {
+  const _Openings({required this.openings, required this.onChange});
+
+  final List<SlabOpening> openings;
+  final ValueChanged<List<SlabOpening>> onChange;
+
+  @override
+  State<_Openings> createState() => _OpeningsState();
+}
+
+class _OpeningsState extends State<_Openings> {
+  late List<SlabOpening> _list = [...widget.openings];
+
+  void _set(int i, int field, String raw) {
+    final v = double.tryParse(raw.trim());
+    if (v == null) return;
+    final o = _list[i];
+    final next = SlabOpening(
+      x0: field == 0 ? v : o.x0,
+      y0: field == 1 ? v : o.y0,
+      x1: field == 2 ? v : o.x1,
+      y1: field == 3 ? v : o.y1,
+    );
+    _list = [..._list]..[i] = next;
+    widget.onChange(_list);
+    setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      for (var i = 0; i < _list.length; i++)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Row(
+            children: [
+              Expanded(
+                child: Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  children: [
+                    for (final (field, label) in const [
+                      (0, 'x0'),
+                      (1, 'y0'),
+                      (2, 'x1'),
+                      (3, 'y1'),
+                    ])
+                      SizedBox(
+                        width: 66,
+                        child: TextFormField(
+                          initialValue: switch (field) {
+                            0 => _list[i].x0.toStringAsFixed(2),
+                            1 => _list[i].y0.toStringAsFixed(2),
+                            2 => _list[i].x1.toStringAsFixed(2),
+                            _ => _list[i].y1.toStringAsFixed(2),
+                          },
+                          style: const TextStyle(fontSize: 11),
+                          decoration: InputDecoration(
+                            labelText: label,
+                            isDense: true,
+                          ),
+                          onChanged: (v) => _set(i, field, v),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              Text(
+                '${_list[i].areaM2.toStringAsFixed(2)} m2',
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontSize: 10.5,
+                  color: context.palette.inkSoft,
+                ),
+              ),
+              IconButton(
+                icon: const Icon(Icons.close, size: 15),
+                onPressed: () {
+                  _list = [..._list]..removeAt(i);
+                  widget.onChange(_list);
+                  setState(() {});
+                },
+              ),
+            ],
+          ),
+        ),
+      TextButton.icon(
+        onPressed: () {
+          // A 2 x 2 m hole at the middle of the first bay: a starting point he
+          // moves, not a hole the app decided the building has.
+          final m = AppState.instance.model;
+          final cx = (m.xSpans.isEmpty ? 5.0 : m.xSpans.first) / 2;
+          final cy = (m.ySpans.isEmpty ? 6.0 : m.ySpans.first) / 2;
+          _list = [
+            ..._list,
+            SlabOpening(x0: cx - 1, y0: cy - 1, x1: cx + 1, y1: cy + 1),
+          ];
+          widget.onChange(_list);
+          setState(() {});
+        },
+        icon: const Icon(Icons.add, size: 15),
+        label: const Text('Add a hole'),
+      ),
+    ],
   );
 }

@@ -96,7 +96,8 @@ void main() {
       ...s.section.texts.map((t) => t.text),
       ...s.section.dims.map((d) => d.text),
     ].join(' | ');
-    expect(text, contains('t 150'));
+    // The waist is written inside the section, as a value with a sign: 't = 150'.
+    expect(text, contains('t = 150'));
     expect(text, contains('c 20'));
     expect(text, contains('S1'));
     expect(text, contains('S3'));

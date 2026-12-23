@@ -1,0 +1,106 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/app_state.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/footings_project.dart';
+import 'package:astruct/load_chain.dart';
+
+// The footings screen starts from the model's own columns.
+//
+// It used to start from four example rows with typed loads: C1 carried 1500 kN
+// and was called interior, on a grid where C1 is a corner column that the load
+// chain says carries 481.99. The test below is the number main asked for.
+void main() {
+  test('every column gets a row, on the chain load, with no moment claimed', () {
+    final model = BuildingModel(
+      xSpans: const [5, 5, 5],
+      ySpans: const [6, 6],
+      designLoadKnm2: 12.853,
+      floors: 5,
+    );
+    final chain = LoadChain.build(model);
+    final project = FootingsProject.fromModel(model, chain);
+
+    expect(project.seededFromModel, isTrue);
+    expect(project.columns.length, model.columns.length); // 12
+    // C1 is an end support of two continuous beam lines, so its load is the
+    // reactions, not its 7.5 m2 tributary.
+    //
+    // The number changed on 23 December 2026, when the chain started carrying
+    // the beams' own weight. Before that it was 74.30640625 kN a floor and
+    // 371.53203125 at the base, which was the panels alone - a footing sized on
+    // less than the building weighs. Now, by hand, per floor:
+    //
+    //   X1 line (Y line 1, the edge, 500 mm deep): the three 5 m segments carry
+    //   one 45 degree triangle each, 6.25 m2, so 18.75 m2 x 12.853 = 240.99375
+    //   kN over 15 m, which is 16.06625 kN/m; plus its own weight,
+    //   0.25 x (0.500 - 0.140) x 25 = 2.25 kN/m. 18.31625 kN/m on three equal
+    //   spans gives an end reaction of 0.4 w L = 36.6325 kN.
+    //
+    //   Y1 line (X line 1, 650 mm deep): two 6 m segments, one 45 degree
+    //   trapezoid each, 8.75 m2, so 17.5 m2 x 12.853 = 224.9275 kN over 12 m,
+    //   which is 18.74395833 kN/m; plus 0.25 x (0.650 - 0.140) x 25 = 3.1875.
+    //   21.93145833 kN/m on two equal spans gives 0.375 w L = 49.34578125 kN.
+    //
+    //   36.6325 + 49.34578125 = 85.97828125 kN a floor, 429.89140625 at the
+    //   base over five. The 58.359375 the old number was short by is exactly
+    //   the two lines' own weight in those reactions.
+    //
+    // No wall is in this number: the wall is a parameter the chain is given,
+    // and this test builds the chain without one.
+    final c1 = project.columns.firstWhere((c) => c.code == 'C1');
+    expect(c1.puKN, closeTo(429.89140625, 1e-9));
+    expect(c1.type.name, 'corner');
+    // An interior column takes more than a corner does: C5 is an interior
+    // support of two lines, and the chain's own edges give its load.
+    final c5 = project.columns.firstWhere((c) => c.code == 'C5');
+    final chainBase =
+        chain.arrivingAt('C5').fold(0.0, (a, l) => a + l.loadKN) * model.floors;
+    expect(c5.puKN, closeTo(chainBase, 1e-9));
+    expect(c5.puKN, greaterThan(c1.puKN));
+    // No row claims a moment it was not given.
+    expect(project.columns.every((c) => !c.momentsEntered), isTrue);
+  });
+
+  test('the footings the model gives close the chain', () {
+    final model = BuildingModel(
+      xSpans: const [5, 5, 5],
+      ySpans: const [6, 6],
+      designLoadKnm2: 12.853,
+      floors: 5,
+    );
+    final project = FootingsProject.fromModel(model, LoadChain.build(model));
+    final design = project.design();
+    final footings = [
+      for (final r in design.results)
+        ChainFooting(
+          code: r.code,
+          columnId: r.code,
+          sizeBM: r.sizeBM,
+          sizeLM: r.sizeLM,
+          designedPuKN: r.puKN,
+        ),
+    ];
+    final chain = LoadChain.build(model, footings: footings);
+    expect(chain.noPathKN, closeTo(0, 1e-9));
+    expect(chain.differenceKN, closeTo(0, 1e-6));
+    // And the load each footing was designed on is the chain's own.
+    for (final c in model.columns) {
+      final base =
+          chain.arrivingAt(c.id).fold(0.0, (a, l) => a + l.loadKN) *
+          model.floors;
+      expect(chain.designedPuFor(c.id), closeTo(base, 1e-9));
+    }
+  });
+
+  test('the app seeds the footings from the open project, once', () {
+    FootingsProject.shared = FootingsProject(columns: []);
+    AppState.instance.startProjectIfNone('seed test');
+    final seeded = FootingsProject.shared;
+    expect(seeded.seededFromModel, isTrue);
+    expect(seeded.columns.length, AppState.instance.model.columns.length);
+    // A second call does not overwrite what he may have edited.
+    seeded.columns.first.puKN = 1234;
+    AppState.instance.seedFootingsFromModel();
+    expect(FootingsProject.shared.columns.first.puKN, 1234);
+  });
+}

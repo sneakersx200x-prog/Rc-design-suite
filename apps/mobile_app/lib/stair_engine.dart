@@ -42,6 +42,12 @@ enum StairType { waistSlab, sawTooth }
 /// flight needed, so the difference is visible rather than silent.
 enum StairThicknessMode { auto, manual }
 
+/// What the landing sits on. The app cannot know this from the numbers it has,
+/// and a check that fails without asking is a check that tells the engineer his
+/// work is wrong before he has stated his assumption. So it is a question with
+/// three answers, and the check reads the answer.
+enum LandingSupport { notStated, beam, wall, slabOnly }
+
 class StairInput {
   const StairInput({
     this.goingMm = 300,
@@ -60,6 +66,8 @@ class StairInput {
     this.barMm = 12,
     this.coverMm = 20,
     this.landingBeam = false,
+    this.landingSupport = LandingSupport.notStated,
+    this.cantileverSupportMm,
     this.type = StairType.waistSlab,
     this.thicknessMode = StairThicknessMode.auto,
   });
@@ -68,6 +76,13 @@ class StairInput {
   final int goingsPerFlight;
   final double flightWidthM, thicknessMm, bearingMm, centrelineMm;
   final StairRestraint restraint;
+  final LandingSupport landingSupport;
+
+  /// The depth of the beam the cantilever's top steel is anchored into, read
+  /// from the building model. A cantilever's whole moment arrives at that
+  /// support, so its depth is not a number this app may invent: null means the
+  /// model does not have it, and the detailing says so instead of guessing.
+  final double? cantileverSupportMm;
   final StairLoading loading;
   final double finishesKnm2, liveKnm2, fcu, fy;
   final double barMm, coverMm;
@@ -100,6 +115,8 @@ class StairInput {
     double? barMm,
     double? coverMm,
     bool? landingBeam,
+    LandingSupport? landingSupport,
+    double? cantileverSupportMm,
     StairType? type,
     StairThicknessMode? thicknessMode,
   }) => StairInput(
@@ -119,6 +136,8 @@ class StairInput {
     barMm: barMm ?? this.barMm,
     coverMm: coverMm ?? this.coverMm,
     landingBeam: landingBeam ?? this.landingBeam,
+    landingSupport: landingSupport ?? this.landingSupport,
+    cantileverSupportMm: cantileverSupportMm ?? this.cantileverSupportMm,
     type: type ?? this.type,
     thicknessMode: thicknessMode ?? this.thicknessMode,
   );
@@ -140,6 +159,8 @@ class StairInput {
     'barMm': barMm,
     'coverMm': coverMm,
     'landingBeam': landingBeam,
+    'landingSupport': landingSupport.name,
+    'cantileverSupportMm': cantileverSupportMm,
     'type': type.name,
     'thicknessMode': thicknessMode.name,
   };
@@ -167,6 +188,11 @@ class StairInput {
     barMm: (j['barMm'] as num?)?.toDouble() ?? 12,
     coverMm: (j['coverMm'] as num?)?.toDouble() ?? 20,
     landingBeam: j['landingBeam'] == true,
+    landingSupport: LandingSupport.values.firstWhere(
+      (v) => v.name == j['landingSupport'],
+      orElse: () => LandingSupport.notStated,
+    ),
+    cantileverSupportMm: (j['cantileverSupportMm'] as num?)?.toDouble(),
     type: StairType.values.firstWhere(
       (e) => e.name == j['type'],
       orElse: () => StairType.waistSlab,
@@ -191,9 +217,11 @@ class StairResult {
     required this.capM,
     required this.spanM,
     required this.branch,
+    required this.restraint,
     required this.minThicknessFromSpanMm,
     required this.minThicknessAbsoluteMm,
     required this.minThicknessMm,
+    required this.thicknessMm,
     required this.selfWeightKnm2,
     required this.deadKnm2,
     required this.factoredKnm2,
@@ -219,7 +247,26 @@ class StairResult {
   final double thetaDeg, inclinedFactor;
   final double clearSpanM, branchLcPlusT, branchOneOhFiveLc, capM, spanM;
   final StairSpanBranch branch;
+
+  /// What the flight is held by. The minimum thickness is taken by it, and the
+  /// clause that gives it is named from it, so the screen and the sheet print
+  /// one string instead of each keeping its own copy of the mapping.
+  final StairRestraint restraint;
   final double minThicknessFromSpanMm, minThicknessAbsoluteMm, minThicknessMm;
+
+  /// The clause, or the practice, behind the minimum: printed by the screen and
+  /// by the sheet.
+  String get minThicknessBasis => switch (restraint) {
+    StairRestraint.cantilever =>
+      'Lc / 10, reference p.27: practice, not a code clause',
+    StairRestraint.continuousBothEnds => 'span / 40, 6-2-1-3-2',
+    StairRestraint.continuousOneEnd => 'span / 35, 6-2-1-3-2',
+    StairRestraint.simplySupported =>
+      'span / 30 for a simply supported slab, 6-2-1-3-2',
+  };
+
+  /// The waist thickness that was entered, which the check compares against.
+  final double thicknessMm;
   final double selfWeightKnm2, deadKnm2, factoredKnm2;
   final bool coefficientRouteAllowed;
   final double momentKnmPerM, momentDesignKnmPerM, effectiveDepthMm;
@@ -232,7 +279,32 @@ class StairResult {
   final double goingM, loadPerStepStripKnm, momentPerStepKnm, asPerStepMm2;
   final int barsPerStep;
 
-  bool get thicknessPasses => minThicknessMm <= 0 || true;
+  /// The waist's thickness against the minimum. It used to read
+  /// `minThicknessMm <= 0 || true`, which is true for every stair ever
+  /// computed: a check that reported "passes" without comparing anything, and
+  /// a pass is a promise the engineer reads as one.
+  ///
+  /// A stair whose minimum was not computed does not pass either: an unanswered
+  /// check is not a satisfied one.
+  bool get thicknessPasses =>
+      minThicknessMm > 0 && thicknessMm >= minThicknessMm;
+
+  /// The verdict line, in the shape the slab engine prints: PASS or FAIL, the
+  /// waist against the one it needs, then which of the two minima governs. The
+  /// clause behind the span/depth value is on the row above it on the screen,
+  /// where the restraint is known; this line does not repeat a citation the
+  /// engine cannot check.
+  String get thicknessVerdict {
+    final t = thicknessMm.toStringAsFixed(0);
+    final req = minThicknessMm.toStringAsFixed(0);
+    final head = thicknessPasses
+        ? 'PASS  t = $t ≥ $req mm'
+        : 'FAIL  t = $t < $req mm required';
+    final basis = minThicknessFromSpanMm >= minThicknessAbsoluteMm
+        ? 'the span/depth minimum'
+        : 'the absolute minimum';
+    return '$head  ($basis)';
+  }
 }
 
 class StairEngine {
@@ -355,9 +427,11 @@ class StairEngine {
       capM: cap,
       spanM: span,
       branch: branch,
+      restraint: i.restraint,
       minThicknessFromSpanMm: tFromSpan,
       minThicknessAbsoluteMm: tAbs,
       minThicknessMm: tMin,
+      thicknessMm: i.thicknessMm,
       selfWeightKnm2: selfWeight,
       deadKnm2: dead,
       factoredKnm2: wu,

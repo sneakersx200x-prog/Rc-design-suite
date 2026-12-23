@@ -83,6 +83,7 @@ class AppState {
     adoptStoredTheme();
     adoptFootings();
     loadStairs();
+    seedFootingsFromModel();
     // Nothing of his ships. A fresh install opens on an empty project of its
     // own and no other: his building is his data, and a build handed out in
     // public must not carry it. His own copy lives in the app's storage on his
@@ -114,6 +115,7 @@ class AppState {
       adoptStoredTheme();
       adoptFootings();
       loadStairs();
+      seedFootingsFromModel();
       lastActionError = null;
       _bump();
       return p;
@@ -154,6 +156,7 @@ class AppState {
     adoptStoredTheme();
     adoptFootings();
     loadStairs();
+    seedFootingsFromModel();
     startedOnOpen = true;
     store.setActive(p);
     store.saveSoon(p);
@@ -186,7 +189,9 @@ class AppState {
         stairJ: p.numbers('model', 'stair', const []).length == 2
             ? p.numbers('model', 'stair', const [])[1].round()
             : null,
-        designLoadKnm2: p.number('model', 'designLoadKnm2', 12.853),
+        // The areal load is the loads screen's own chain, computed from the
+        // thickness, the finishes and the live load. It is not a stored total.
+        loads: loads,
       ),
     );
   }
@@ -203,9 +208,13 @@ class AppState {
   /// thing the footings screen has always opened on, and nothing is drawn from
   /// them until he edits one and it is saved.
   void adoptFootings() {
-    FootingsProject.shared =
-        FootingsProject.fromJson(project?.modules['footings']?['list']) ??
-        FootingsProject();
+    final saved = FootingsProject.fromJson(
+      project?.modules['footings']?['list'],
+    );
+    // A list the project kept is his: it is not the starter example, and the
+    // seeding below must not replace it with rows made from the model.
+    if (saved != null) saved.seededFromModel = true;
+    FootingsProject.shared = saved ?? FootingsProject();
   }
 
   /// Writes the footings back into the project file. Called by the footings
@@ -322,12 +331,16 @@ class AppState {
   /// The project's one load model, read from the project and written back
   /// through [setLoad] so every screen sees the same loads.
   LoadModel get loads => LoadModel(
-    slabSelfKnm2: number('loads', 'slabSelf', 3.500),
+    // The self weight is not read from a stored number: it follows the slab
+    // thickness this project holds, so a thicker slab is a heavier one on
+    // every screen that carries a load.
+    slabThicknessM: number('model', 'slabThicknessM', 0.14),
     sdlKnm2: number('loads', 'sdl', 3.395),
     liveKnm2: number('loads', 'live', 2.000),
     deadFactor: number('loads', 'deadFactor', 1.400),
     liveFactor: number('loads', 'liveFactor', 1.600),
-    wallKnm: number('loads', 'wall', 11.024),
+    wallKnm2: number('loads', 'wallKnm2', 11.024 / 2.96),
+    wallHeightM: number('loads', 'wallHeight', 2.96),
   );
 
   void setLoad(String key, double v) => touch('loads', key, v);
@@ -357,8 +370,17 @@ class AppState {
       backsightM: number('levels', 'backsight', 1.420),
       points: points,
       foundingDepthM: number('levels', 'foundingDepth', 1.500),
+      groundSlopeX: number('levels', 'slopeX', 0.0),
+      groundSlopeY: number('levels', 'slopeY', 0.0),
     );
   }
+
+  /// Each footing's code and thickness, in mm, so a level can be printed per
+  /// footing rather than one for the deepest.
+  List<(String, double)> footingsForTable() => [
+    for (final r in FootingsProject.shared.design().results)
+      (r.code, r.thicknessMm),
+  ];
 
   /// The deepest footing the footings design produced, in metres: the thickness
   /// the top-of-footing level is built from.
@@ -368,6 +390,79 @@ class AppState {
     return d.maxThicknessMm / 1000.0;
   }
 
+  /// Gives the footings screen one row per column this model has, on the loads
+  /// the chain computes, the first time the project is opened.
+  ///
+  /// Once only: after that the list is his, and a redesign must not overwrite a
+  /// moment he typed. A project whose footings already came from a model keeps
+  /// them; the starter example is only what an older project without one still
+  /// opens on.
+  /// Re-designs every footing on the load the chain gives it now, replacing the
+  /// number the row was seeded with.
+  ///
+  /// The chain grew two loads (the beams' own weight and the walls), so a
+  /// project opened today holds rows designed on a smaller number and the
+  /// screen says so. Saying so is not enough: without this the engineer can see
+  /// the drift and has no way to act on it. The moments he typed are kept - the
+  /// load is the chain's, the moments are his.
+  /// Returns what changed, footing by footing, so the screen can show it:
+  /// twelve footings changing size in silence is not a result he can check.
+  List<
+    ({
+      String code,
+      double oldB,
+      double oldL,
+      double oldT,
+      double newB,
+      double newL,
+      double newT,
+    })
+  >
+  reseedFootingsFromChain() {
+    final m = model;
+    if (m.columns.isEmpty) return const [];
+    final old = FootingsProject.shared;
+    final was = <String, (double, double, double)>{
+      for (final r in old.design().results)
+        r.code: (r.sizeBM, r.sizeLM, r.thicknessMm),
+    };
+    final fresh = FootingsProject.fromModel(m, loadChain);
+    for (final row in fresh.columns) {
+      for (final was in old.columns) {
+        if (was.code != row.code || !was.momentsEntered) continue;
+        row.mxKNm = was.mxKNm;
+        row.myKNm = was.myKNm;
+        row.momentsEntered = true;
+      }
+    }
+    FootingsProject.shared = fresh;
+    saveFootings();
+    final now = <String, (double, double, double)>{
+      for (final r in fresh.design().results)
+        r.code: (r.sizeBM, r.sizeLM, r.thicknessMm),
+    };
+    return [
+      for (final e in now.entries)
+        if (was.containsKey(e.key))
+          (
+            code: e.key,
+            oldB: was[e.key]!.$1,
+            oldL: was[e.key]!.$2,
+            oldT: was[e.key]!.$3,
+            newB: e.value.$1,
+            newL: e.value.$2,
+            newT: e.value.$3,
+          ),
+    ];
+  }
+
+  void seedFootingsFromModel() {
+    if (FootingsProject.shared.seededFromModel) return;
+    final m = model;
+    if (m.columns.isEmpty) return;
+    FootingsProject.shared = FootingsProject.fromModel(m, LoadChain.build(m));
+  }
+
   /// The project's levels: the survey's datum, the model's heights, and the
   /// one place a level is computed. A drawing asks this, never its own copy.
   Levels get levels => Levels.of(
@@ -375,6 +470,32 @@ class AppState {
     input: levelsInput,
     footingThicknessM: deepestFootingThicknessM,
   );
+
+  /// The holes in the floors: skylights, stair wells, ducts. Each is a
+  /// rectangle in plan, and the load that would have stood on it reaches no
+  /// beam.
+  List<SlabOpening> get openings {
+    final raw = project?.modules['model']?['openings'];
+    if (raw is! List) return const [];
+    final out = <SlabOpening>[];
+    for (final e in raw) {
+      if (e is! List || e.length != 4) continue;
+      final n = e.whereType<num>().map((v) => v.toDouble()).toList();
+      if (n.length != 4) continue;
+      out.add(SlabOpening(x0: n[0], y0: n[1], x1: n[2], y1: n[3]));
+    }
+    return out;
+  }
+
+  void setOpenings(List<SlabOpening> list) {
+    final p = project;
+    if (p == null) return;
+    p.setValue('model', 'openings', [
+      for (final o in list) [o.x0, o.y0, o.x1, o.y1],
+    ]);
+    store.saveSoon(p);
+    valueRevision.value++;
+  }
 
   /// The load chain over this project: the model's own grid and areal load,
   /// with the footings the footings screen designed under it. One graph, so a
@@ -395,7 +516,36 @@ class AppState {
         ),
       );
     }
-    return LoadChain.build(model, footings: footings);
+    // The column lengths come from the levels: the ground falls across the
+    // plan, so the footing under each column sits at its own level and the
+    // column above it is its own length. A column whose length cannot be
+    // computed is left out of the self weight rather than given a zero.
+    final m = model;
+    final lv = levels;
+    final lengths = <String, double>{};
+    for (final c in m.columns) {
+      final len = lv.columnLengthAt(c.xM, c.yM);
+      if (len != null && len > 0) lengths[c.id] = len;
+    }
+    // The wall on the exterior lines: 25 cm brick and plaster, which is the
+    // 12 to 13 kN/m2 he works to, and the clear height the levels give between
+    // one floor and the slab under the next.
+    final storeyTop = lv.storeyLevelM(1);
+    final clearHeight = storeyTop == null
+        ? 0.0
+        : storeyTop - (lv.groundFloorM ?? storeyTop) - m.slabThicknessM;
+    return LoadChain.build(
+      m,
+      footings: footings,
+      columnLengthsM: lengths,
+      loads: loads,
+      openings: openings,
+      // The wall is one input on the Loads screen - a weight per square metre
+      // and a height - and the chain, the beams and the frame all read the
+      // product. The height falls back to the levels when the input is zero.
+      wallKnm2: loads.wallKnm2,
+      wallHeightM: loads.wallHeightM > 0 ? loads.wallHeightM : clearHeight,
+    );
   }
 
   /// The areal loads he typed on the Loads screen, with his workbook's values

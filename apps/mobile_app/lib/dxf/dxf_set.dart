@@ -56,8 +56,8 @@ class DxfSet {
   /// per cent of the sheet empty is a list.
   DxfDocument indexSheet({double? widthMm}) {
     final doc = DxfDocument(title: 'Index - $projectName');
-    doc.layer('TITLE', 6);
-    doc.layer('TEXT', 2);
+    doc.layer('TITLE', kDxfBlack, lineWeightMm: 0.35);
+    doc.layer('TEXT', kDxfBlack, lineWeightMm: 0.25);
     final n = members.length;
     final cols = n > 36 ? 4 : (n > 24 ? 3 : (n > 8 ? 2 : 1));
     final perCol = (n / cols).ceil();
@@ -180,7 +180,7 @@ class DxfSet {
         : '${d.year}-${d.month.toString().padLeft(2, '0')}-'
               '${d.day.toString().padLeft(2, '0')}';
     sheet.text(
-      'Rev $revision   $stamp${isDemo ? '   DEFAULT MODEL' : ''}   '
+      'Rev $revision   $stamp   '
       '${members.length} drawings   + index',
       x: 0,
       y: footY - 800,

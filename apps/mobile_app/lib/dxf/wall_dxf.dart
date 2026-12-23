@@ -167,7 +167,7 @@ class WallDxf {
         : '${d.year}-${d.month.toString().padLeft(2, '0')}-'
               '${d.day.toString().padLeft(2, '0')}';
     doc.text(
-      'Rev $revision   $stamp${isDemo ? '   DEFAULT MODEL' : ''}',
+      'Rev $revision   $stamp',
       x: 0,
       y: y - 620,
       heightMm: 75,

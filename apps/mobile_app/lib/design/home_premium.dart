@@ -9,6 +9,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../influence/influence_screen.dart';
 import '../levels_screen.dart';
 import '../load_chain_screen.dart';
 
@@ -28,9 +29,14 @@ import '../schedule_screen.dart';
 import '../stairs_screen.dart';
 import '../walls_screen.dart';
 import '../footing_screen.dart';
+import '../aggregate_screen.dart';
+import '../building_screen.dart';
+import '../combined_footing_screen.dart';
+import '../geotech_screen.dart';
 import '../pile_cap_screen.dart';
 import '../slab_screen.dart';
 import '../punching_screen.dart';
+import '../portal_frame_screen.dart';
 import 'iso_frame.dart';
 import 'module_glyphs.dart';
 import '../loads_screen.dart';
@@ -113,6 +119,13 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const _Legacy(ColumnScreen()),
     ),
     _Module(
+      'Rigid frame',
+      'One bay, monolithic joint',
+      GlyphKind.analysis,
+      _Engine.ownEngine,
+      (_) => const PortalFrameScreen(),
+    ),
+    _Module(
       'Walls',
       'Shear walls, both routes',
       GlyphKind.wall,
@@ -167,6 +180,16 @@ class _HomePremiumState extends State<HomePremium> {
       GlyphKind.analysis,
       _Engine.ownEngine,
       (_) => const AnalysisScreen(),
+    ),
+    // The internal actions and influence lines: N, Q, M at a section of a beam,
+    // a truss or the project's own frame, and the unit-load line that goes with
+    // them. It reads the open project, so it sits beside Analysis.
+    _Module(
+      'Influence',
+      'N, Q, M and influence lines',
+      GlyphKind.analysis,
+      _Engine.ownEngine,
+      (_) => const InfluenceScreen(),
     ),
     _Module(
       'Reports',
@@ -299,6 +322,56 @@ class _HomePremiumState extends State<HomePremium> {
                           onTap: () => Navigator.of(
                             context,
                           ).push(appRoute<void>((_) => const ChartsScreen())),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _DesignPage(
+                          title: tr('Geotech'),
+                          subtitle: tr('Boreholes, piles'),
+                          icon: Icons.terrain_outlined,
+                          onTap: () => Navigator.of(
+                            context,
+                          ).push(appRoute<void>((_) => const GeotechScreen())),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _DesignPage(
+                          title: tr('Aggregate'),
+                          subtitle: tr('Size, type, clear spacing'),
+                          icon: Icons.grain_outlined,
+                          onTap: () => Navigator.of(context).push(
+                            appRoute<void>((_) => const AggregateScreen()),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _DesignPage(
+                          title: tr('Building'),
+                          subtitle: tr('Elevation, floors, loads'),
+                          icon: Icons.apartment_outlined,
+                          onTap: () => Navigator.of(
+                            context,
+                          ).push(appRoute<void>((_) => const BuildingScreen())),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _DesignPage(
+                          title: tr('Combined footing'),
+                          subtitle: tr('Two columns, one base'),
+                          icon: Icons.crop_landscape_outlined,
+                          onTap: () => Navigator.of(context).push(
+                            appRoute<void>(
+                              (_) => const CombinedFootingScreen(),
+                            ),
+                          ),
                         ),
                       ),
                     ],

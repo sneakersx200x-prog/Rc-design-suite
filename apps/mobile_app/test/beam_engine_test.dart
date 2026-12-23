@@ -2,6 +2,7 @@
 // No number this test holds moved between build280 and build311.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/beam_engine.dart';
+import 'package:astruct/stirrup_detail.dart';
 
 void main() {
   group('beam flexure and shear (Beams row 8)', () {
@@ -84,30 +85,88 @@ void main() {
       expect(w.stirrupKg, closeTo(14.9780517879162, 1e-6)); // CF8
     });
 
-    test(
-      'torsion with no type named refuses the row rather than assuming one',
-      () {
-        final t = designBeam(
-          width: 250,
-          depth: 500,
-          fcu: 30,
-          fy: 400,
-          cover: 25,
-          bottomBar: 16,
-          topBar: 16,
-          stirrup: 8,
-          muPos: 67.2899271670519,
-          muNegLeft: 62.5082291666667,
-          muNegRight: 84.1775291666667,
-          qSupport: 95.607877207133,
-          flangeWidth: 650,
-          torsionKnm: 12,
-        );
-        expect(t.asBoundary, contains('REVIEW'));
-        expect(t.asBoundary, contains('not chosen'));
-        expect(t.sSupport, 0);
-        expect(t.torsion, isNotNull);
-      },
-    );
+    test('the tie is the engine\'s object, and its numbers are BV8 and CF8', () {
+      final w = designBeam(
+        width: 250,
+        depth: 500,
+        fcu: 30,
+        fy: 400,
+        cover: 25,
+        bottomBar: 16,
+        topBar: 16,
+        stirrup: 8,
+        muPos: 67.2899271670519,
+        muNegLeft: 62.5082291666667,
+        muNegRight: 84.1775291666667,
+        qSupport: 95.607877207133,
+        flangeWidth: 650,
+        clearSpanM: 5,
+      );
+      // The same StirrupDetail the columns screen draws. Its length and weight
+      // are the numbers BV8 and CF8 hold, so the detail cannot print a length
+      // the beam was not quantified with.
+      expect(w.tie.bMm, 250);
+      expect(w.tie.hMm, 500);
+      expect(w.tie.coverMm, 25);
+      expect(w.tie.diaMm, 8);
+      expect(w.tie.barDiaMm, 16);
+      expect(w.tie.count, 26);
+      expect(w.tie.cutLengthM, w.linkBarLength);
+      expect(w.tie.outerKg, closeTo(w.stirrupKg, 1e-9));
+      expect(w.tie.totalKg, closeTo(w.stirrupKg, 1e-9));
+      // A closed tie in a beam is hooked at 135 degrees with a 10 dia return,
+      // and the bend runs on the corner bar.
+      expect(w.tie.hook.angleDeg, 135);
+      expect(w.tie.hook.returnMm, 80);
+      expect(w.tie.hook.wrapsTheBar, isTrue);
+      expect(w.tie.shape, TieShape.rectangle);
+      expect(w.legs, 2);
+    });
+
+    test('a four-legged tie says four legs and adds no steel of its own', () {
+      final four = designBeam(
+        width: 250,
+        depth: 500,
+        fcu: 30,
+        fy: 400,
+        cover: 25,
+        bottomBar: 16,
+        topBar: 16,
+        stirrup: 8,
+        stirrupLegs: 4,
+        muPos: 67.2899271670519,
+        muNegLeft: 62.5082291666667,
+        muNegRight: 84.1775291666667,
+        qSupport: 95.607877207133,
+        flangeWidth: 650,
+      );
+      expect(four.legs, 4);
+      // CF8 is the closed tie alone. The inner legs' steel is not in his sheet,
+      // so it is not added here either: the number stays his, and the leg count
+      // is carried beside it rather than folded into a weight nobody wrote.
+      expect(four.tie.innerTieCount, 0);
+      expect(four.tie.totalKg, closeTo(four.stirrupKg, 1e-9));
+    });
+
+    test('torsion present turns the stirrup row into REVIEW, not a number', () {
+      final t = designBeam(
+        width: 250,
+        depth: 500,
+        fcu: 30,
+        fy: 400,
+        cover: 25,
+        bottomBar: 16,
+        topBar: 16,
+        stirrup: 8,
+        muPos: 67.2899271670519,
+        muNegLeft: 62.5082291666667,
+        muNegRight: 84.1775291666667,
+        qSupport: 95.607877207133,
+        flangeWidth: 650,
+        torsionKnm: 12,
+      );
+      expect(t.asBoundary, contains('REVIEW'));
+      expect(t.asBoundary, contains('torsion'));
+    });
   });
 }

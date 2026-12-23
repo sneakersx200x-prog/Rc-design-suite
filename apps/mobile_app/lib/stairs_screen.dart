@@ -54,6 +54,10 @@ class _StairsScreenState extends State<StairsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // The stair is designed to the cover the cover module decides, so the
+    // covers are read before the design is: the screen and the sheet then print
+    // the same number for the same reason.
+    _project.covers = coverInputsFromAppState();
     final l = layout;
     return SheetScaffold(
       title: 'Stairs',
@@ -69,31 +73,61 @@ class _StairsScreenState extends State<StairsScreen> {
       onTab: (i) => setState(() => _tab = i),
       actions: [
         // The sheet for the flight on the screen, from the same engine the
-        // screen's numbers come from.
-        ExportDxfButton(
-          member: 'Stair ST1',
-          project: null,
-          build: (name, isDemo) async => dxfBytes(
-            StairDxf(
-              input: base,
-              design: _project.design,
-              projectName: name,
-              revision: 'A',
-              date: DateTime.now(),
-              isDemo: isDemo,
-            ).build(),
+        // screen's numbers come from. A stair the space refused has no flight
+        // to export, so the button is not offered rather than crashing when it
+        // is pressed.
+        if (l.fits)
+          ExportDxfButton(
+            member: 'Stair ST1',
+            project: null,
+            build: (name, isDemo) async => dxfBytes(
+              StairDxf(
+                input: base,
+                design: _project.design,
+                projectName: name,
+                revision: 'A',
+                date: DateTime.now(),
+                isDemo: isDemo,
+              ).build(),
+            ),
           ),
-        ),
       ],
       footer: null,
       children: switch (_tab) {
         0 => _spaceTab(context),
+        // DESIGN, STEEL and DRAWINGS are all built from a detailed flight. A
+        // stair the space refused has none, so those three print the refusal
+        // with its number instead of a schedule for a stair that is not there.
+        _ when !l.fits => _refusedTab(context),
         1 => _designTab(context),
         2 => _steelTab(context),
         3 => _drawingsTab(context),
         _ => _inputsTab(context),
       },
     );
+  }
+
+  // ---------------------------------------------------------------------------
+  // A REFUSED STAIR — the number the opening has to reach, on every tab that
+  // would otherwise draw one.
+  // ---------------------------------------------------------------------------
+  List<Widget> _refusedTab(BuildContext context) {
+    final l = layout;
+    return [
+      const SectionLabel('NO STAIR TO DRAW', trailing: 'REFUSED, NOT HIDDEN'),
+      const SizedBox(height: 6),
+      _verdictCard(context, l),
+      const SizedBox(height: 10),
+      _note(
+        context,
+        tr(
+          'The other tabs are empty because there is no stair: the space '
+          'refused this one, and a schedule drawn for it would be a schedule '
+          'for a stair the opening cannot hold. Change the opening or the '
+          'floor height and the tabs fill in.',
+        ),
+      ),
+    ];
   }
 
   // ---------------------------------------------------------------------------
@@ -371,6 +405,7 @@ class _StairsScreenState extends State<StairsScreen> {
           stateColor: d.landingBeamDesign!.passes ? MColors.pass : MColors.fail,
         ),
       ],
+      _coverRow(context),
       const SizedBox(height: 12),
       const SectionLabel('THE FLIGHT', trailing: 'ONE-WAY SOLID SLAB'),
       SheetValue(
@@ -393,24 +428,30 @@ class _StairsScreenState extends State<StairsScreen> {
         label: 'Minimum thickness',
         value: r.minThicknessMm.toStringAsFixed(0),
         unit: 'mm',
-        source: switch (base.restraint) {
-          StairRestraint.cantilever =>
-            'Lc / 10, reference p.27: practice, not a code clause',
-          StairRestraint.continuousBothEnds => 'span / 40, 6-2-1-3-2',
-          StairRestraint.continuousOneEnd => 'span / 35, 6-2-1-3-2',
-          StairRestraint.simplySupported =>
-            'span / 30 for a simply supported slab, 6-2-1-3-2',
-        },
-        state: base.thicknessMm + 1e-6 >= r.minThicknessMm ? 'OK' : 'THIN',
-        stateColor: base.thicknessMm + 1e-6 >= r.minThicknessMm
-            ? MColors.pass
-            : MColors.fail,
+        // The engine names the clause, so the screen and the sheet cannot
+        // print two different ones for the same waist.
+        source: r.minThicknessBasis,
       ),
       SheetValue(
         label: 'Waist adopted',
-        value: base.thicknessMm.toStringAsFixed(0),
+        value: worst.thicknessMm.toStringAsFixed(0),
         unit: 'mm',
-        source: 'his input',
+        source: worst.thicknessRaisedFromMm == null
+            ? 'his input'
+            : 'auto: raised from '
+                  '${worst.thicknessRaisedFromMm!.toStringAsFixed(0)} mm by the '
+                  'minimum',
+      ),
+      // The check, from the engine's own verdict. The screen used to compare the
+      // entered number against the minimum itself, so the engine's check had no
+      // reader and the two could disagree about the same waist.
+      SheetValue(
+        label: 'Thickness check',
+        value: r.thicknessPasses ? 'PASS' : 'FAIL',
+        unit: '',
+        source: r.thicknessVerdict,
+        state: r.thicknessPasses ? 'OK' : 'FAIL',
+        stateColor: r.thicknessPasses ? MColors.pass : MColors.fail,
       ),
       SheetValue(
         label: 'Self weight',
@@ -727,19 +768,30 @@ class _StairsScreenState extends State<StairsScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                 decoration: BoxDecoration(
-                  color:
-                      (m.position == 'top' ? MColors.review : MColors.blue500)
-                          .withValues(alpha: 0.14),
+                  // The badge is the face the bar sits on, and a practice mark
+                  // says so in its own colour: a nosing bar is not a clause's
+                  // steel, and it must not read like one.
+                  color: switch (m.position) {
+                    'top' => MColors.review.withValues(alpha: 0.14),
+                    'nosing' => MColors.muted.withValues(alpha: 0.18),
+                    _ => MColors.blue500.withValues(alpha: 0.14),
+                  },
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
-                  m.position == 'top' ? tr('TOP') : tr('BOTTOM'),
+                  tr(switch (m.position) {
+                    'top' => 'TOP',
+                    'nosing' => 'NOSING · PRACTICE',
+                    _ => 'BOTTOM',
+                  }),
                   style: TextStyle(
                     fontSize: 9,
                     fontWeight: FontWeight.w800,
-                    color: m.position == 'top'
-                        ? MColors.review
-                        : MColors.blue500,
+                    color: switch (m.position) {
+                      'top' => MColors.review,
+                      'nosing' => context.palette.muted,
+                      _ => MColors.blue500,
+                    },
                   ),
                 ),
               ),
@@ -753,8 +805,18 @@ class _StairsScreenState extends State<StairsScreen> {
               _kv(context, 'Bar', 'phi ${m.diameterMm.round()}'),
               _kv(context, 'Spacing', '${m.spacingMm.round()} mm'),
               _kv(context, 'Count', '${m.count}'),
-              _kv(context, 'Cut', '${m.cutLengthMm.round()} mm'),
-              _kv(context, 'Area', '${m.areaPerMetre.round()} mm2/m'),
+              _kv(
+                context,
+                'Cut',
+                m.lengthBreakdown == null
+                    ? '${m.cutLengthMm.round()} mm'
+                    : '${m.cutLengthMm.round()} mm = ${m.lengthBreakdown}',
+              ),
+              _kv(
+                context,
+                'Area',
+                m.areaPerMetre <= 0 ? '—' : '${m.areaPerMetre.round()} mm2/m',
+              ),
               _kv(context, 'Mass', '${m.massKg.toStringAsFixed(1)} kg'),
             ],
           ),
@@ -790,6 +852,116 @@ class _StairsScreenState extends State<StairsScreen> {
       ),
     ],
   );
+
+  /// The floor to floor against the storey the building is drawn with.
+  ///
+  /// Every other number on this stair comes from this one: the risers, their
+  /// height, the levels, the run. A project that keeps an old floor to floor
+  /// keeps every one of those wrong with it, and the drawing looks perfectly
+  /// consistent while it is 300 mm short of the floor. So the two numbers are
+  /// put side by side where the height is typed, and the difference is named.
+  Widget _storeyAgainstRise(BuildContext context) {
+    final storeyMm = AppState.instance.model.storeyHeightM * 1000;
+    final s = detail.space;
+    final rise = s.riseFromRisers;
+    final diff = (rise - storeyMm).abs();
+    final ok = diff <= 5;
+    return SheetValue(
+      label: 'The stair against the storey',
+      value: (rise / 1000).toStringAsFixed(2),
+      unit: 'm rise',
+      state: ok ? 'OK' : 'REVIEW',
+      stateColor: ok ? MColors.pass : MColors.review,
+      source: ok
+          ? '${s.risersTotal} risers of ${s.riserMm.round()} mm make '
+                '${(rise / 1000).toStringAsFixed(2)} m, which is the storey in '
+                'the building'
+          : 'the height is what is wrong here, not the design: '
+                '${s.risersTotal} risers of ${s.riserMm.round()} mm make '
+                '${(rise / 1000).toStringAsFixed(2)} m and the storey is '
+                '${(storeyMm / 1000).toStringAsFixed(2)} m, so the stair is '
+                '${(diff / 1000).toStringAsFixed(2)} m '
+                '${rise < storeyMm ? 'short of the floor' : 'over the storey'}. '
+                'Set floor to floor to ${storeyMm.round()} mm and the risers '
+                'are counted again from the height',
+    );
+  }
+
+  /// The cover the stair is detailed with, from the cover module and not from
+  /// a number typed here: fire and durability, the greater of the two, and the
+  /// screen says which one governs.
+  Widget _coverRow(BuildContext context) {
+    final f = coverInputsFromAppState().slab;
+    final governing = f.governingCoverMm;
+    final fireText = f.fireApplies
+        ? 'fire ${f.fireMinimumMm.toStringAsFixed(0)} '
+              '(${f.aggregate.label}, ${f.fireHours.round()} h, ${f.tableName})'
+        : 'fire not transcribed';
+    // The durability value is the one read off the exposure table for this
+    // member. Until it is entered it says so; it is never filled in from the
+    // class's printed range, which is a range and not a value.
+    final durText = f.durabilitySet
+        ? 'durability ${f.durabilityMinimumMm.toStringAsFixed(0)} '
+              '(${f.exposure?.label ?? 'exposure not chosen'})'
+        : 'durability not entered';
+    final which = f.durabilityGoverns ? 'durability' : 'fire';
+    return SheetValue(
+      label: 'Cover, from the cover module',
+      value: governing.toStringAsFixed(0),
+      unit: 'mm',
+      state: governing > 0 ? 'OK' : 'CHECK',
+      stateColor: governing > 0 ? MColors.pass : MColors.fail,
+      source: governing > 0
+          ? '$fireText vs $durText. $which governs'
+          : '$fireText vs $durText. No value is claimed',
+    );
+  }
+
+  /// How the flight is held: the one choice that changes where the steel goes.
+  Widget _restraintRow(BuildContext context) {
+    const labels = {
+      StairRestraint.simplySupported: 'Simply supported',
+      StairRestraint.continuousOneEnd: 'Held one end',
+      StairRestraint.continuousBothEnds: 'Held both ends',
+      StairRestraint.cantilever: 'Cantilever',
+    };
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            tr('How the flight is held'),
+            style: TextStyle(fontSize: 11, color: context.palette.inkSoft),
+          ),
+          const SizedBox(height: 6),
+          SegmentedButton<StairRestraint>(
+            segments: [
+              for (final e in labels.entries)
+                ButtonSegment(value: e.key, label: Text(tr(e.value))),
+            ],
+            selected: {base.restraint},
+            showSelectedIcon: false,
+            onSelectionChanged: (v) =>
+                _setBase(base.copyWith(restraint: v.first)),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            tr(
+              'A cantilever puts every main bar at the top face, over the beam '
+              'it hangs from. The other three put them at the bottom with a '
+              'crank at the kink.',
+            ),
+            style: TextStyle(
+              fontSize: 9.5,
+              height: 1.4,
+              color: context.palette.muted,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   // ---------------------------------------------------------------------------
   // DRAWINGS — the four views, from one geometry.
@@ -884,6 +1056,7 @@ class _StairsScreenState extends State<StairsScreen> {
         (v) => _setSpace(space.copyWith(floorHeightMm: v)),
         'mm',
       ),
+      _storeyAgainstRise(context),
       _numField(
         context,
         'Units on the floor',
@@ -899,6 +1072,25 @@ class _StairsScreenState extends State<StairsScreen> {
         'mm',
       ),
       const SectionLabel('THE FLIGHT', trailing: 'MATERIALS AND LOADS'),
+      _restraintRow(context),
+      if (base.restraint == StairRestraint.cantilever) ...[
+        _numField(
+          context,
+          'Beam depth it hangs from',
+          base.cantileverSupportMm ?? 0,
+          (v) => _setBase(base.copyWith(cantileverSupportMm: v)),
+          'mm',
+        ),
+        _note(
+          context,
+          tr(
+            'A cantilever\'s whole moment arrives at the beam it hangs from, so '
+            'that depth is what its top bars are anchored into. Take it from '
+            'the beam in the model; 0 means the app does not know it, and the '
+            'anchorage check then asks instead of guessing.',
+          ),
+        ),
+      ],
       _numField(
         context,
         'Waist thickness',
@@ -991,22 +1183,48 @@ class _StairsScreenState extends State<StairsScreen> {
           ],
         ),
       ),
+      // The landing's support is a question the app has to ask: it cannot see
+      // the building. Three answers, and the check reads the one chosen.
       Padding(
         padding: const EdgeInsets.only(bottom: 8),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: Text(
-                tr('Beam at the landing level'),
-                style: TextStyle(
-                  fontSize: 11,
-                  color: context.palette.mutedDeep,
+            Text(
+              tr('What does the landing sit on?'),
+              style: TextStyle(fontSize: 11, color: context.palette.mutedDeep),
+            ),
+            const SizedBox(height: 6),
+            SegmentedButton<LandingSupport>(
+              segments: [
+                ButtonSegment(
+                  value: LandingSupport.beam,
+                  label: Text(tr('Beam'), style: const TextStyle(fontSize: 10)),
+                ),
+                ButtonSegment(
+                  value: LandingSupport.wall,
+                  label: Text(tr('Wall'), style: const TextStyle(fontSize: 10)),
+                ),
+                ButtonSegment(
+                  value: LandingSupport.slabOnly,
+                  label: Text(
+                    tr('Slab alone'),
+                    style: const TextStyle(fontSize: 10),
+                  ),
+                ),
+              ],
+              selected: {
+                base.landingSupport == LandingSupport.notStated
+                    ? LandingSupport.beam
+                    : base.landingSupport,
+              },
+              emptySelectionAllowed: false,
+              onSelectionChanged: (v) => _setBase(
+                base.copyWith(
+                  landingSupport: v.first,
+                  landingBeam: v.first == LandingSupport.beam,
                 ),
               ),
-            ),
-            Switch(
-              value: base.landingBeam,
-              onChanged: (v) => _setBase(base.copyWith(landingBeam: v)),
             ),
           ],
         ),
@@ -1076,17 +1294,34 @@ class _StairsScreenState extends State<StairsScreen> {
     );
   }
 
-  Widget _note(BuildContext context, String text) => Padding(
-    padding: const EdgeInsets.only(top: 6, bottom: 6),
-    child: Text(
-      text,
-      style: TextStyle(
-        fontSize: 10,
-        height: 1.5,
-        color: context.palette.mutedDeep,
+  Widget _note(BuildContext context, String text) {
+    // A note that starts with WARNING is not a note: it is something that can
+    // cost the engineer on site, so it is set in the review colour on its own
+    // band rather than in the grey the other sentences use.
+    final warn = text.startsWith('WARNING');
+    return Container(
+      margin: const EdgeInsets.only(top: 6, bottom: 6),
+      padding: warn
+          ? const EdgeInsets.symmetric(horizontal: 10, vertical: 8)
+          : EdgeInsets.zero,
+      decoration: warn
+          ? BoxDecoration(
+              color: MColors.review.withValues(alpha: 0.10),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: MColors.review.withValues(alpha: 0.35)),
+            )
+          : null,
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: warn ? 10.5 : 10,
+          height: 1.5,
+          fontWeight: warn ? FontWeight.w700 : FontWeight.w400,
+          color: warn ? MColors.review : context.palette.mutedDeep,
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   Widget _numField(
     BuildContext context,

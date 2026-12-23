@@ -10,6 +10,8 @@
 // stair survives closing the app. Before this it lived in a static and was lost
 // on every reload, which is the gap the caps and the combined footings still
 // have.
+import 'cover_inputs.dart';
+import 'stair_cover.dart';
 import 'stair_detailing.dart';
 import 'stair_drawings.dart';
 import 'stair_engine.dart';
@@ -31,6 +33,23 @@ class StairsProject {
   /// The flight's materials, loads and bar.
   StairInput base;
 
+  /// The covers the project holds, when the app has read them. The stair takes
+  /// its cover from here: a stair that falls back on its own default is a stair
+  /// designed to a number no table asked for.
+  CoverInputs? covers;
+
+  /// The cover this stair is designed to, and what decided it.
+  StairCover get cover => covers == null
+      ? StairCover(
+          mm: base.coverMm,
+          governs: 'input',
+          requiredMm: base.coverMm,
+          fireMm: 0,
+          durabilityMm: 0,
+          plasterEquivalentMm: 0,
+        )
+      : StairCover.forStair(covers!);
+
   StairSpaceResult get layout => StairSpaceSolver.solve(space);
 
   /// The design, with the waist the design itself asks for when he has not
@@ -38,16 +57,44 @@ class StairsProject {
   /// drawing of a slab that will deflect.
   StairDetail get detail {
     final l = layout;
-    return StairDetailer.detail(spaceInput: space, base: base, space: l);
+    return StairDetailer.detail(
+      spaceInput: space,
+      base: baseWithGoverningCover,
+      space: l,
+    );
   }
 
-  StairSheets get sheets => StairDrawing.sheets(detail);
+  /// The flight's cover, taken from the cover module the columns read: fire and
+  /// durability, the greater of the two. A stair is a structural element inside
+  /// the building, so its cover is not the notes' 20 mm and not a number typed
+  /// here; the module decides it and the screen prints which case governs.
+  StairInput get baseWithGoverningCover {
+    // The number the stair is designed to is the one [cover] decided, so the
+    // sheet, the check and the steel cannot disagree about it: when the module
+    // holds the covers, its governing value is used; when it does not, the
+    // value he typed is used and [cover] says 'input'.
+    final governing = cover.mm;
+    return governing > 0 ? base.copyWith(coverMm: governing) : base;
+  }
+
+  StairSheets get sheets {
+    final d = detail;
+    if (d.refused) throw StairDetailUnsupported(d.refusal!);
+    return StairDrawing.sheets(d);
+  }
+
+  /// Why there is no stair, when the space refused it. The screen prints this
+  /// instead of a schedule, and the drawings are not built at all.
+  String? get refusal => detail.refusal;
 
   /// The flight the steel is designed on: the worst one, which is the flight
   /// the detailer details and the DXF writer draws. The old stair object held
   /// this as `design` and the DXF code still reads it by that name.
-  StairResult get design =>
-      detail.flights.reduce((a, b) => a.spanMm >= b.spanMm ? a : b).design;
+  StairResult get design {
+    final d = detail;
+    if (d.flights.isEmpty) throw StairDetailUnsupported(d.refusal!);
+    return d.flights.reduce((a, b) => a.spanMm >= b.spanMm ? a : b).design;
+  }
 
   /// The flight's materials, loads and bar, under the name the DXF code and
   /// the set's sources still read them by.

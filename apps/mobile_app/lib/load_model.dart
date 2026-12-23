@@ -13,16 +13,32 @@
 
 class LoadModel {
   const LoadModel({
-    this.slabSelfKnm2 = 3.500,
+    this.slabThicknessM = 0.14,
+    this.concreteKnm3 = 25,
     this.sdlKnm2 = 3.395,
     this.liveKnm2 = 2.000,
     this.deadFactor = 1.400,
     this.liveFactor = 1.600,
-    this.wallKnm = 11.024,
+    // His Loads C43 is 11.024 kN/m. Until the wall's own weight is confirmed,
+    // the app holds that same line load as a weight and a height, so nothing
+    // that was designed before this input existed moves: 3.72432 x 2.96 =
+    // 11.024 kN/m. 5.30 (25 cm brick and plaster) and 12.50 are presets on the
+    // screen, and one of them is what he picks when the wall is confirmed.
+    this.wallKnm2 = 11.024 / 2.96,
+    this.wallHeightM = 2.96,
   });
 
-  /// His Loads C27: 140 mm of concrete at 25.
-  final double slabSelfKnm2;
+  /// The slab's thickness, which is the input the self weight is computed
+  /// from. It used to be a stored 3.500 kN/m2: change the thickness on the
+  /// plan and the load did not move, which is the one thing a load model must
+  /// not do.
+  final double slabThicknessM;
+
+  /// kN/m3, his Inputs C30.
+  final double concreteKnm3;
+
+  /// His Loads C27, computed: 140 mm of concrete at 25 gives 3.500.
+  double get slabSelfKnm2 => slabThicknessM * concreteKnm3;
 
   /// His Loads C25: flooring 1.995 + soffit plaster 0.400 + partitions and
   /// extra 1.000.
@@ -35,8 +51,21 @@ class LoadModel {
   final double deadFactor;
   final double liveFactor;
 
-  /// His Loads C43: the wall line load on an exterior beam line, kN/m.
-  final double wallKnm;
+  /// The wall on the exterior beam lines: what a square metre of it weighs,
+  /// and the clear height it stands in.
+  ///
+  /// One input, and one product. His Loads C43 prints a line load in kN/m, and
+  /// the app used to carry that number in three places - here, in the model as
+  /// a constant, and on the frame screen - so the same wall weighed 11.024 in
+  /// the beams, 11.024 in the frame and 37 in the load chain. A wall is not
+  /// three numbers: it is a weight per square metre and a height, and every
+  /// module reads the product.
+  final double wallKnm2;
+  final double wallHeightM;
+
+  /// The wall line load on an exterior beam line, kN/m: the product of the two
+  /// above. This is his C43, computed instead of typed.
+  double get wallKnm => wallKnm2 * wallHeightM;
 
   double get totalDeadKnm2 => slabSelfKnm2 + sdlKnm2;
 
@@ -45,18 +74,20 @@ class LoadModel {
   double get factoredKnm2 => deadFactor * totalDeadKnm2 + liveFactor * liveKnm2;
 
   LoadModel copyWith({
-    double? slabSelfKnm2,
+    double? slabThicknessM,
     double? sdlKnm2,
     double? liveKnm2,
     double? deadFactor,
     double? liveFactor,
-    double? wallKnm,
+    double? wallKnm2,
+    double? wallHeightM,
   }) => LoadModel(
-    slabSelfKnm2: slabSelfKnm2 ?? this.slabSelfKnm2,
+    slabThicknessM: slabThicknessM ?? this.slabThicknessM,
     sdlKnm2: sdlKnm2 ?? this.sdlKnm2,
     liveKnm2: liveKnm2 ?? this.liveKnm2,
     deadFactor: deadFactor ?? this.deadFactor,
     liveFactor: liveFactor ?? this.liveFactor,
-    wallKnm: wallKnm ?? this.wallKnm,
+    wallKnm2: wallKnm2 ?? this.wallKnm2,
+    wallHeightM: wallHeightM ?? this.wallHeightM,
   );
 }

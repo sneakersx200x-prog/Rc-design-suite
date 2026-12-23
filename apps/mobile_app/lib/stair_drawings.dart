@@ -25,6 +25,7 @@
 
 import 'dart:math' as math;
 
+import 'stair_engine.dart';
 import 'stair_detailing.dart';
 import 'stair_space.dart';
 
@@ -220,7 +221,105 @@ class StairDrawing {
   // ---------------------------------------------------------------------------
   // PLAN — from above: the flights, the steps, the arrow, the bars' direction.
   // ---------------------------------------------------------------------------
+  /// The plan of a cantilever: one flight, fixed at the beam and free at its
+  /// other end. The dog-leg plan beside it was a plan of a different stair: two
+  /// flights and a half landing, when there is one flight and no landing.
+  static StairView _cantileverPlan(StairDetail detail) {
+    final space = detail.space;
+    final segs = <SheetSeg>[];
+    final texts = <SheetText>[];
+    final arrows = <SheetArrow>[];
+    final dims = <SheetDim>[];
+
+    final tread = space.treadMm;
+    final width = space.widthMm;
+    final goings = math.max(1, space.totalRisers - 1);
+    final run = goings * tread;
+
+    segs.addAll(_rect(0, 0, run, width));
+    for (var k = 1; k <= goings; k++) {
+      final x = k * tread;
+      if (x > run - 1) break;
+      segs.add(SheetSeg(SheetPoint(x, 0), SheetPoint(x, width)));
+    }
+    // The fixed end is the beam: a heavy line across it, and the arrow runs
+    // from the free end to it, because that is the way the flight is walked.
+    segs.add(
+      SheetSeg(
+        SheetPoint(0, 0),
+        SheetPoint(0, width),
+        strong: true,
+        layer: SheetLayer.concrete,
+      ),
+    );
+    texts.add(
+      // Above the flight, between it and the run dimension: on the flight the
+      // label sat on the step lines and on the up arrow, and a label that
+      // crosses a line is a label that is not read.
+      SheetText(SheetPoint(20, width + 55), 'FIXED AT THE BEAM', heightMm: 42),
+    );
+    arrows.add(
+      SheetArrow(
+        SheetPoint(run - tread * 0.5, width * 0.5),
+        SheetPoint(tread * 0.5, width * 0.5),
+        label: 'UP',
+      ),
+    );
+    dims.add(
+      SheetDim(
+        const SheetPoint(0, 0),
+        SheetPoint(run, 0),
+        'RUN ${(run / 1000).toStringAsFixed(2)} m',
+        offset: -150,
+      ),
+    );
+    dims.add(
+      SheetDim(
+        SheetPoint(0, 0),
+        SheetPoint(0, width),
+        '${(width / 1000).toStringAsFixed(2)} m',
+        offset: -150,
+      ),
+    );
+    texts.add(
+      const SheetText(SheetPoint(0, -620), 'PLAN', heightMm: 90, bold: true),
+    );
+    texts.add(
+      SheetText(
+        SheetPoint(0, -420),
+        'CANTILEVER · ONE FLIGHT · GOING ${space.treadMm.round()} / RISER '
+        '${space.riserMm.round()} mm · ${space.risersTotal} RISERS = '
+        '${(space.riseFromRisers / 1000).toStringAsFixed(2)} m',
+        heightMm: 46,
+      ),
+    );
+    texts.add(
+      SheetText(
+        SheetPoint(0, -250),
+        'ONE FLIGHT: $goings GOINGS · NO LANDING',
+        heightMm: 42,
+      ),
+    );
+
+    return StairView(
+      title: 'PLAN',
+      segs: segs,
+      texts: texts,
+      arrows: arrows,
+      dims: dims,
+      widthMm: run,
+      heightMm: width + 680,
+      direction: 1,
+      note:
+          'A cantilever is one flight, fixed at the beam and free at its other '
+          'end: there is no landing to turn on, so there is none in the plan.',
+    );
+  }
+
   static StairView planView(StairDetail detail) {
+    if (detail.restraint == StairRestraint.cantilever) {
+      return _cantileverPlan(detail);
+    }
     final space = detail.space;
     final segs = <SheetSeg>[];
     final texts = <SheetText>[];
@@ -393,8 +492,22 @@ class StairDrawing {
       SheetText(
         SheetPoint(0, -320),
         'GOING ${space.treadMm.round()} / RISER ${space.riserMm.round()} mm'
-        '  ·  ${space.totalRisers} RISERS',
+        '  ·  ${space.risersTotal} RISERS = '
+        '${(space.riseFromRisers / 1000).toStringAsFixed(2)} m',
         heightMm: 50,
+      ),
+    );
+    // The count and the rise are printed on the drawing so the multiplication
+    // can be checked where it is used: 18 risers of 167 is 3.01 m, and a
+    // drawing that prints 18 beside 2.66 m is a drawing that fails here.
+    texts.add(
+      SheetText(
+        SheetPoint(0, -245),
+        space.flights > 1
+            ? 'EACH FLIGHT: ${space.goingsPerFlightList.join(' + ')} GOINGS, '
+                  '${space.risersPerFlight.join(' + ')} RISERS'
+            : 'ONE FLIGHT: ${space.goingsPerFlight} GOINGS',
+        heightMm: 42,
       ),
     );
 
@@ -416,7 +529,171 @@ class StairDrawing {
   // ---------------------------------------------------------------------------
   // SIDE VIEW — the flight in profile: the slope, the waist, the cranks.
   // ---------------------------------------------------------------------------
+  /// The side view of a cantilever: the flight hangs from the beam at the top
+  /// and its free end is at the bottom. The steel is at the TOP face, runs the
+  /// slope, is anchored into the beam with a 90 degree bend, and turns down at
+  /// the free end. Nothing is drawn under the flight: there is no bottom landing
+  /// to draw.
+  static StairView _cantileverSideView(StairDetail detail) {
+    final space = detail.space;
+    final segs = <SheetSeg>[];
+    final texts = <SheetText>[];
+    final dims = <SheetDim>[];
+
+    final tread = space.treadMm;
+    final riser = space.riserMm;
+    final goings = math.max(1, space.totalRisers - 1);
+    final waist = detail.waistMm;
+    final cover = detail.coverMm;
+    final phi = detail.barDiaMm;
+    final theta = math.atan2(riser, tread);
+    final cosT = math.cos(theta);
+    final tanT = math.tan(theta);
+
+    // The nosing line: the free end is at x = 0, the beam at x = runEnd.
+    var x = 0.0, y = 0.0;
+    for (var k = 0; k < goings; k++) {
+      segs.add(SheetSeg(SheetPoint(x, y), SheetPoint(x + tread, y)));
+      segs.add(
+        SheetSeg(SheetPoint(x + tread, y), SheetPoint(x + tread, y + riser)),
+      );
+      x += tread;
+      y += riser;
+    }
+    final runEnd = x;
+    final riseEnd = y;
+
+    double innerAt(double xx) => tanT * xx - riser;
+    final soffitDrop = waist / cosT;
+    double soffitAt(double xx) => innerAt(xx) - soffitDrop;
+
+    // The slab: its soffit and its ends. The beam at the top end is drawn as
+    // deep as the model says, or as a dashed question when it does not.
+    segs.add(
+      SheetSeg(
+        SheetPoint(0, soffitAt(0)),
+        SheetPoint(runEnd, soffitAt(runEnd)),
+      ),
+    );
+    segs.add(SheetSeg(SheetPoint(0, innerAt(0)), SheetPoint(0, soffitAt(0))));
+    segs.add(
+      SheetSeg(
+        SheetPoint(0, innerAt(0)),
+        SheetPoint(runEnd, innerAt(runEnd)),
+        dashed: true,
+        layer: SheetLayer.hidden,
+      ),
+    );
+    final beamDepth = detail.supportMm > 0 ? detail.supportMm : 400.0;
+    segs.addAll(
+      _rect(
+        runEnd,
+        riseEnd - riser - beamDepth,
+        math.max(240.0, detail.supportMm),
+        beamDepth,
+      ).map(
+        (s) => detail.supportMm > 0
+            ? s
+            : SheetSeg(s.a, s.b, dashed: true, layer: SheetLayer.hidden),
+      ),
+    );
+    texts.add(
+      SheetText(
+        // Clear of the beam's own box: it used to start 900 mm left of the
+        // beam's face and run into its top corner.
+        SheetPoint(runEnd - 2200, riseEnd + 55),
+        detail.supportMm > 0
+            ? 'BEAM ${detail.supportMm.round()} DEEP, FROM THE MODEL'
+            : 'BEAM DEPTH NOT KNOWN — ASKED ON THE SCREEN',
+        heightMm: 36,
+      ),
+    );
+
+    // The main top bar: the top face, the slope, the 90 degree bend into the
+    // beam, and the down-turn at the free end.
+    final barLine = cover + phi / 2;
+    double topFaceAt(double xx) => innerAt(xx) - barLine / cosT;
+    final freeDrop = waist - cover;
+    segs.add(
+      SheetSeg(
+        SheetPoint(0, topFaceAt(0) - freeDrop),
+        SheetPoint(0, topFaceAt(0)),
+        strong: true,
+        layer: SheetLayer.rebar,
+      ),
+    );
+    segs.add(
+      SheetSeg(
+        SheetPoint(0, topFaceAt(0)),
+        SheetPoint(runEnd, topFaceAt(runEnd)),
+        strong: true,
+        layer: SheetLayer.rebar,
+      ),
+    );
+    segs.add(
+      SheetSeg(
+        SheetPoint(runEnd, topFaceAt(runEnd)),
+        SheetPoint(runEnd + detail.ldHookedMm, topFaceAt(runEnd)),
+        strong: true,
+        layer: SheetLayer.rebar,
+      ),
+    );
+    dims.add(
+      SheetDim(
+        const SheetPoint(0, 0),
+        SheetPoint(runEnd, 0),
+        'RUN ${(runEnd / 1000).toStringAsFixed(2)} m',
+        offset: -160,
+      ),
+    );
+    dims.add(
+      SheetDim(
+        SheetPoint(runEnd, 0),
+        SheetPoint(runEnd, riseEnd),
+        'RISE ${(riseEnd / 1000).toStringAsFixed(2)} m',
+        offset: 140,
+      ),
+    );
+    texts.add(
+      const SheetText(
+        SheetPoint(0, -920),
+        'SIDE VIEW',
+        heightMm: 90,
+        bold: true,
+      ),
+    );
+    texts.add(
+      SheetText(
+        SheetPoint(0, -600),
+        'CANTILEVER · WAIST ${waist.round()} · COVER ${cover.round()} · '
+        'ALL STEEL AT THE TOP',
+        heightMm: 45,
+      ),
+    );
+
+    return StairView(
+      title: 'SIDE VIEW',
+      segs: segs,
+      texts: texts,
+      arrows: const [],
+      dims: dims,
+      widthMm: runEnd + math.max(240.0, detail.supportMm),
+      heightMm: riseEnd + 1000,
+      direction: 1,
+      note:
+          'A cantilever hangs from the beam at the top. C1, the main steel, is '
+          'at the top face: it is anchored into the beam with a '
+          '${detail.ldHookedMm.round()} mm leg and a 90 degree bend, and turned '
+          'down ${(detail.waistMm - detail.coverMm).round()} mm at the free end. '
+          'C2 is the distribution above it. There is no bottom landing and no '
+          'bottom main steel.',
+    );
+  }
+
   static StairView sideView(StairDetail detail) {
+    if (detail.restraint == StairRestraint.cantilever) {
+      return _cantileverSideView(detail);
+    }
     final space = detail.space;
     final segs = <SheetSeg>[];
     final texts = <SheetText>[];
@@ -496,15 +773,20 @@ class StairDrawing {
       ),
     );
 
-    // The cranked main bar: cover above the soffit, flat in each landing, bent
-    // at both kinks.
+    // The main bar: cover above the soffit, flat in the bottom landing, one
+    // bend at the bottom kink, and then straight through the top kink and on
+    // into the landing. The top kink is concave, and a bar bent there throws
+    // its thrust away from the corner and spalls the cover.
     final barLine = cover + phi / 2;
     final proj = barLine * math.tan(theta / 2);
     final bottomBarY = soffitAt(0) + barLine;
     final topBarY = soffitAt(runEnd) + barLine;
+    // The bottom leg is L_d long, measured from the kink: a bar drawn from the
+    // landing's far edge is longer on the drawing than the schedule cuts it.
+    final bottomLeg = math.min(detail.ldMm, landing);
     segs.add(
       SheetSeg(
-        SheetPoint(-landing + cover, bottomBarY),
+        SheetPoint(-bottomLeg, bottomBarY),
         SheetPoint(-proj, bottomBarY),
         strong: true,
         layer: SheetLayer.rebar,
@@ -518,10 +800,35 @@ class StairDrawing {
         layer: SheetLayer.rebar,
       ),
     );
+    // At the top the bar turns at the soffit kink and runs HORIZONTAL in the
+    // landing, L_d from the support face. On the slope it would rise 313 mm
+    // against a 150 mm landing and come out through the top face; the kink it
+    // must not bend at is the one at the top face, and it does not go there.
+    final past = math.min(detail.ldMm, landing);
     segs.add(
       SheetSeg(
         SheetPoint(runEnd - proj, topBarY),
+        SheetPoint(runEnd - proj + past, topBarY),
+        strong: true,
+        layer: SheetLayer.rebar,
+      ),
+    );
+    texts.add(
+      SheetText(
+        SheetPoint(runEnd * 0.10, riseEnd * 0.88),
+        'L_d ${past.round()} HORIZONTAL IN THE LANDING',
+        heightMm: 36,
+      ),
+    );
+    // S1A: the landing's own bottom bar, running the other way through the same
+    // corner and passing it by L_d, so the two overlap without a bend.
+    segs.add(
+      SheetSeg(
         SheetPoint(runEnd + landing - cover, topBarY),
+        SheetPoint(
+          runEnd - proj + (past - landing) * math.cos(theta),
+          topBarY - (past - landing) * math.sin(theta),
+        ),
         strong: true,
         layer: SheetLayer.rebar,
       ),
@@ -548,11 +855,52 @@ class StairDrawing {
       ),
     );
 
+    // S2 over the support, measured from the support face: L/4 into the flight
+    // and L/4 into the landing, which is the length the bender cuts to.
+    final s2Mark = detail.marks.firstWhere((m) => m.mark == 'S2');
+    // A dimension line here ran off the top of the view; the numbers go where
+    // there is room, beside the bar they describe.
+    texts.add(
+      SheetText(
+        SheetPoint(runEnd * 0.10, riseEnd * 0.99),
+        'S2 ${s2Mark.cutLengthMm.round()} · L/4 = '
+        '${(space.flightRunMm / 4).round()} EACH SIDE OF THE SUPPORT',
+        heightMm: 38,
+      ),
+    );
+
+    // The crank line: every S1 bar bends at the same place, and the drawing
+    // says where and how many, from the schedule rather than from a second
+    // count. A bender who sets the crank at a different distance on each bar has
+    // a flight whose steel does not follow the moment.
+    final s1Mark = detail.marks.firstWhere((m) => m.mark == 'S1');
+    segs.add(
+      SheetSeg(
+        SheetPoint(-proj, bottomBarY - 90),
+        SheetPoint(-proj, bottomBarY + 90),
+        layer: SheetLayer.dim,
+      ),
+    );
+    dims.add(
+      SheetDim(
+        SheetPoint(-landing, bottomBarY),
+        SheetPoint(-proj, bottomBarY),
+        'CRANK ${(-proj + landing).round()}',
+        offset: 120,
+      ),
+    );
+    texts.add(
+      SheetText(
+        SheetPoint(-proj + 30, bottomBarY + 130),
+        'CRANK LINE · ALL ${s1Mark.count} S1 BARS',
+        heightMm: 38,
+      ),
+    );
     // Leaders: what the two heavy lines are.
     texts.add(
       SheetText(
-        SheetPoint(runEnd * 0.45, topBarY - 90),
-        'S1 CRANKED',
+        SheetPoint(-landing + 60, soffitAt(runEnd) - 560),
+        'S1 TWO CRANKS · S1A STRAIGHT',
         heightMm: 45,
       ),
     );
@@ -617,8 +965,8 @@ class StairDrawing {
     texts.add(
       SheetText(
         SheetPoint(-landing, soffitAt(0) - 320),
-        'WAIST ${waist.round()} mm  ·  COVER ${cover.round()} mm  ·  '
-        'MAIN BARS CRANKED AT BOTH KINKS',
+        'WAIST ${waist.round()}  ·  COVER ${cover.round()}  ·  '
+        'CRANK BELOW, TURNS HORIZONTAL AT THE TOP',
         heightMm: 50,
       ),
     );
@@ -629,8 +977,14 @@ class StairDrawing {
       texts: texts,
       arrows: arrows,
       dims: dims,
-      widthMm: runEnd + landing,
-      heightMm: riseEnd + 500,
+      // The drawing runs back under the bottom landing, so its width is the
+      // run plus a landing at each end, not one. A view that understates its own
+      // width is scaled too large for its box and the top of the stair is cut
+      // off on the screen.
+      widthMm: runEnd + 2 * landing,
+      // The captions sit under the soffit, which is one waist below the nosing
+      // line: the height is measured from there, not from the nosing line.
+      heightMm: riseEnd - soffitAt(0) + 620,
       direction: 1,
       note:
           'The flight rises to the right, the direction the plan arrow runs. '
@@ -650,7 +1004,12 @@ class StairDrawing {
     final dims = <SheetDim>[];
 
     final w = space.widthMm;
-    final dogLeg = space.layout == StairLayout.dogLeg;
+    // A cantilever is one flight, so its elevation is the one-flight elevation
+    // whatever the space solver split the storey into: two columns of flights
+    // beside a single cantilever drawing is the screen saying two things.
+    final dogLeg =
+        detail.restraint != StairRestraint.cantilever &&
+        space.layout == StairLayout.dogLeg;
     final gap = dogLeg ? StairRules.flightGap.value : 0.0;
     final depth = dogLeg ? 2 * w + gap : w;
     final riser = space.riserMm;
@@ -726,7 +1085,7 @@ class StairDrawing {
       );
     } else {
       var y = 0.0;
-      for (var k = 0; k < space.totalRisers; k++) {
+      for (var k = 0; k < space.risersTotal; k++) {
         segs.add(SheetSeg(SheetPoint(0, y), SheetPoint(w, y)));
         y += riser;
         segs.add(SheetSeg(SheetPoint(0, y), SheetPoint(w, y)));
@@ -741,19 +1100,44 @@ class StairDrawing {
           offset: 160,
         ),
       );
+      // The levels, for the same reason the dog-leg has them: a stair
+      // elevation without its levels is a picture, not a drawing.
+      texts.add(SheetText(SheetPoint(w + 40, 0), '+0.00', heightMm: 55));
       texts.add(
         SheetText(
-          SheetPoint(w * 0.5, y * 0.5),
-          'ONE FLIGHT · ${space.totalRisers}',
+          SheetPoint(w + 40, y),
+          '+${(y / 1000).toStringAsFixed(2)}',
+          heightMm: 55,
+        ),
+      );
+      // Outside the flight, on its left: every line inside the flight is a
+      // riser line across its full width, so a label in there crosses one
+      // whichever row it is put on.
+      texts.add(
+        SheetText(
+          SheetPoint(w * 0.5, y + 50),
+          'ONE FLIGHT · ${space.risersTotal}',
           heightMm: 50,
           align: SheetAlign.centre,
         ),
       );
+      // The arrow stops three risers short of the top, so its label lands
+      // inside the drawing instead of on the line that closes it.
+      // The arrow carries no label: the renderer puts a label on the line it
+      // points along, and every line here is a riser line. The word is placed
+      // in the band between two of them instead.
       arrows.add(
         SheetArrow(
           SheetPoint(w * 0.5, riser * 0.4),
-          SheetPoint(w * 0.5, y - riser * 0.8),
-          label: 'UP',
+          SheetPoint(w * 0.5, y - riser * 3),
+        ),
+      );
+      texts.add(
+        SheetText(
+          SheetPoint(w * 0.5, y - riser * 4.5),
+          'UP',
+          heightMm: 42,
+          align: SheetAlign.centre,
         ),
       );
     }
@@ -766,6 +1150,16 @@ class StairDrawing {
         bold: true,
       ),
     );
+    // The count the drawing is built from, printed on the drawing: the same
+    // number the plan caption prints, from the same field.
+    texts.add(
+      SheetText(
+        SheetPoint(0, -200),
+        '${space.risersTotal} RISERS OF ${space.riserMm.round()} mm = '
+        '${(space.riseFromRisers / 1000).toStringAsFixed(2)} m',
+        heightMm: 45,
+      ),
+    );
 
     return StairView(
       title: 'ELEVATION',
@@ -773,12 +1167,15 @@ class StairDrawing {
       texts: texts,
       arrows: arrows,
       dims: dims,
-      widthMm: depth,
+      // Wide enough for the storey dimension and its text: the label was cut
+      // off at the view's edge.
+      widthMm: depth + 900,
       heightMm: space.riseMm + 400,
       direction: 1,
       note:
           'Every flight carries the same number of risers the plan numbers: '
-          '${space.risersPerFlight.join(' then ')}.',
+          '${space.risersPerFlight.join(' then ')}, '
+          '${space.risersTotal} in all.',
     );
   }
 
@@ -812,8 +1209,11 @@ class StairDrawing {
       ),
     );
 
-    // The bottom layer: the main bars at their spacing, at the cover.
-    final barY = cover + phi / 2;
+    // A cantilever's main bars are at the top face, because that is where its
+    // moment is. A section drawn with them at the bottom is a section of a
+    // different stair.
+    final cantilever = detail.restraint == StairRestraint.cantilever;
+    final barY = cantilever ? waist - cover - phi / 2 : cover + phi / 2;
     for (var x = spacing / 2; x < w; x += spacing) {
       segs.add(
         SheetSeg(
@@ -824,17 +1224,27 @@ class StairDrawing {
         ),
       );
     }
+    // The waist inside the section, not on a dimension line outside it: the
+    // line's text landed on the box edge on the left and fell outside the view
+    // on the right. Inside, it is clear of the dashed diagonal.
     texts.add(
       SheetText(
-        SheetPoint(spacing * 0.5, barY - 30),
-        'S1',
+        SheetPoint(30, waist * 0.35),
+        't = ${waist.round()}',
+        heightMm: 45,
+      ),
+    );
+    texts.add(
+      SheetText(
+        SheetPoint(spacing * 0.5, cantilever ? barY + 22 : barY - 30),
+        cantilever ? 'C1' : 'S1',
         heightMm: 26,
         align: SheetAlign.centre,
       ),
     );
 
     // The distribution bars sit above the main bars, running across the cut.
-    final distY = cover + phi + 12;
+    final distY = cantilever ? waist - cover - phi - 12 : cover + phi + 12;
     segs.add(
       SheetSeg(
         SheetPoint(0, distY),
@@ -843,15 +1253,14 @@ class StairDrawing {
         layer: SheetLayer.rebar,
       ),
     );
-    texts.add(SheetText(SheetPoint(20, distY + 18), 'S3', heightMm: 26));
-
-    dims.add(
-      SheetDim(
-        const SheetPoint(0, 0),
-        SheetPoint(0, waist),
-        't ${waist.round()}',
+    texts.add(
+      SheetText(
+        SheetPoint(20, cantilever ? distY - 26 : distY + 18),
+        cantilever ? 'C2' : 'S3',
+        heightMm: 26,
       ),
     );
+
     dims.add(
       SheetDim(
         const SheetPoint(0, 0),
@@ -865,6 +1274,7 @@ class StairDrawing {
         SheetPoint(0, waist),
         SheetPoint(tread, waist),
         'GOING ${tread.round()}',
+        offset: -80,
       ),
     );
     dims.add(
@@ -872,19 +1282,19 @@ class StairDrawing {
         SheetPoint(tread, waist),
         SheetPoint(tread, waist + rise),
         'RISER ${rise.round()}',
-        offset: 90,
+        offset: 170,
       ),
     );
     arrows.add(
       SheetArrow(SheetPoint(w * 0.9, barY), SheetPoint(w * 0.9, distY)),
     );
 
-    texts.add(
-      const SheetText(SheetPoint(0, -300), 'SECTION', heightMm: 90, bold: true),
-    );
+    // No heading here: the view's own title is printed by the card above it,
+    // and two SECTIONs on one drawing is one too many. The first line below
+    // says what the section is, which is what a heading here was doing twice.
     texts.add(
       SheetText(
-        SheetPoint(0, -200),
+        SheetPoint(0, -110),
         'ACROSS THE FLIGHT  ·  BEND ${(detail.crank.bendRadiusMm * 2).round()} mm DIA  ·  '
         'ANGLE ${detail.crank.angleDeg.toStringAsFixed(1)} deg',
         heightMm: 30,
@@ -892,7 +1302,7 @@ class StairDrawing {
     );
     texts.add(
       SheetText(
-        SheetPoint(0, -110),
+        SheetPoint(0, -200),
         'S2 IS AT THE TOP FACE OVER THE SUPPORT — SEE THE SIDE VIEW',
         heightMm: 28,
       ),
@@ -904,7 +1314,7 @@ class StairDrawing {
       texts: texts,
       arrows: arrows,
       dims: dims,
-      widthMm: w,
+      widthMm: w + 300,
       heightMm: waist + rise + 420,
       direction: 0,
       note:
@@ -996,23 +1406,29 @@ class StairDrawing {
       );
     }
 
-    // The bottom bar of this flight, as it is bent: straight, cranked up at
-    // both ends over the supports. Two cranks per flight, as the detail says.
-    final lt = w * 0.20;
-    final run = w * 0.13;
-    final bar = <SheetPoint>[
-      SheetPoint(0, top(0) + d),
-      SheetPoint(lt, top(lt) + d),
-      SheetPoint(lt + run, soffit(lt + run) - d),
-      SheetPoint(w - lt - run, soffit(w - lt - run) - d),
-      SheetPoint(w - lt, top(w - lt) + d),
+    // The bottom bar of this flight, at the cover above the soffit, drawn
+    // straight along the slope. The one crank is at the bottom kink, which is
+    // in the landing and not inside this cut; the top kink is concave and the
+    // bar runs straight through it, so there is no second crank to draw. A
+    // section that showed two cranks was a section disagreeing with its own
+    // schedule.
+    final s1Seg = SheetSeg(
+      SheetPoint(0, soffit(0) - d),
+      SheetPoint(w, soffit(w) - d),
+      strong: true,
+      layer: SheetLayer.rebar,
+    );
+    segs.add(s1Seg);
+    // S2 over the upper support, at the top face: the moment there is negative.
+    // The flight rises to the right in this cut, so the upper support is the
+    // right-hand end and that is where the hogging bar belongs.
+    final topBar = SheetSeg(
+      SheetPoint(w * 0.75, top(w * 0.75) + d),
       SheetPoint(w, top(w) + d),
-    ];
-    for (var i = 0; i + 1 < bar.length; i++) {
-      segs.add(
-        SheetSeg(bar[i], bar[i + 1], strong: true, layer: SheetLayer.rebar),
-      );
-    }
+      strong: true,
+      layer: SheetLayer.rebar,
+    );
+    segs.add(topBar);
 
     final area = flight.design.asRequired;
     // The count comes off the schedule, not out of a second calculation: the
@@ -1023,7 +1439,7 @@ class StairDrawing {
     texts.add(
       SheetText(
         SheetPoint(w * 0.5, -wv - 70),
-        'S1 ${bars} phi${phi.round()} @ ${spacing.round()} - As ${area.round()}',
+        'S1 $bars phi${phi.round()} @ ${spacing.round()} - As ${area.round()}',
         heightMm: 60,
         align: SheetAlign.centre,
       ),
@@ -1039,7 +1455,7 @@ class StairDrawing {
       heightMm: h + wv + rise + 200,
       direction: 0,
       note:
-          'Flight ${flight.index}: ${bars} bars of phi ${phi.round()} at '
+          'Flight ${flight.index}: $bars bars of phi ${phi.round()} at '
           '${spacing.round()} mm, As ${area.round()} mm2/m, waist '
           '${waist.round()} mm.',
     );

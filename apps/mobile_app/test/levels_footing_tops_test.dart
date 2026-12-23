@@ -1,0 +1,139 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'package:astruct/app_state.dart';
+import 'package:astruct/design/sheet_scaffold.dart';
+import 'package:astruct/footings_project.dart';
+import 'package:astruct/levels.dart';
+import 'package:astruct/levels_screen.dart';
+
+import 'app_frame.dart';
+
+// One level for every footing, and the level it is.
+//
+// The levels list prints a single "Top of footing" line, built from the deepest
+// footing in the project. That is correct only while the footings are all the
+// same thickness. The moment one of them is poured thicker its top is a
+// different level, and a sheet that printed one number for all of them would be
+// wrong for that footing. So the screen prints the level each footing's own
+// thickness gives it, and these tests hold every printed number to the engine
+// that computed it - the same rule the rest of the module follows.
+
+/// The level as the screen prints it: signed, three places.
+String t(double? v) => levelText(v);
+
+Future<void> openLevelsTab(WidgetTester tester) async {
+  tester.view.physicalSize = const Size(1080, 2400);
+  tester.view.devicePixelRatio = 3.0;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(appFrame(const LevelsScreen()));
+  await tester.pumpAndSettle();
+  await tester.tap(
+    find.descendant(of: find.byType(SheetTabs), matching: find.text('Levels')),
+  );
+  await tester.pumpAndSettle();
+}
+
+/// The list is long and scrolls; a row below the fold is not built until it is
+/// scrolled to, so the test goes down to the footing block the way a reader
+/// would.
+Future<void> scrollToFootingBlock(WidgetTester tester) async {
+  await tester.drag(find.byType(Scrollable).first, const Offset(0, -4000));
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  setUp(() {
+    AppState.instance.startProjectIfNone('footing tops test');
+  });
+
+  test('the top of a footing is its bottom plus its own thickness', () {
+    final levels = AppState.instance.levels;
+    expect(levels.bottomOfFootingM, isNotNull);
+
+    // Two thicknesses, two levels, both computed from the same bottom.
+    expect(t(levels.topOfFootingFor(0.681)), '+11.196');
+    expect(t(levels.topOfFootingFor(0.750)), '+11.265');
+
+    // The schedule's single line is the deepest footing's level, which is the
+    // one the project holds today.
+    // The schedule's line follows the deepest footing the project holds, which
+    // is now his sheet's 714 mm: 10.515 + 0.714 = 11.229.
+    final deepest = AppState.instance.deepestFootingThicknessM;
+    expect(t(levels.topOfFootingM), t(levels.topOfFootingFor(deepest)));
+    expect(t(levels.topOfFootingM), '+11.229');
+  });
+
+  testWidgets(
+    'while every footing is the same thickness, one level serves them',
+    (tester) async {
+      final levels = AppState.instance.levels;
+      final rows = AppState.instance.footingsForTable();
+      expect(rows, isNotEmpty);
+      final thicknesses = rows.map((r) => r.$2).toSet();
+      expect(
+        thicknesses.length,
+        1,
+        reason:
+            'this test is the all-the-same case; the project holds '
+            '${thicknesses.length} thicknesses',
+      );
+
+      await openLevelsTab(tester);
+      await scrollToFootingBlock(tester);
+
+      // The number on the screen is the engine's number, printed once.
+      expect(find.text('All ${rows.length} footings'), findsOneWidget);
+      expect(
+        find.text(t(levels.topOfFootingFor(rows.first.$2 / 1000))),
+        findsWidgets,
+      );
+    },
+  );
+
+  testWidgets('a thicker footing gets its own line and its own level', (
+    tester,
+  ) async {
+    final levels = AppState.instance.levels;
+    // A footing is never thinner than the column standing on it, so a wider
+    // column is poured on a thicker footing: the design's own rule, not a
+    // number typed into the test.
+    final project = FootingsProject.shared;
+    project.columns.first.columnBMm = 800;
+    project.columns.first.columnHMm = 800;
+
+    final rows = AppState.instance.footingsForTable();
+    final thicknesses = rows.map((r) => r.$2).toSet();
+    expect(
+      thicknesses.length,
+      greaterThan(1),
+      reason: 'the wider column should have designed a thicker footing',
+    );
+
+    await openLevelsTab(tester);
+    await scrollToFootingBlock(tester);
+
+    // Not collapsed into one number: each footing is named, and the level
+    // beside each name is the one its own thickness gives.
+    expect(find.text('All ${rows.length} footings'), findsNothing);
+
+    final last = rows.last;
+    final own = levels.topOfFootingFor(last.$2 / 1000);
+    expect(
+      find.text(t(own)),
+      findsWidgets,
+      reason:
+          '${last.$1} is ${last.$2.toStringAsFixed(0)} mm thick and its '
+          'top is ${t(own)}',
+    );
+
+    // The single "Top of footing" line above is the deepest footing's level -
+    // a different number from the one this footing is poured to - so the block
+    // is the only place the right level is printed for it.
+    final thick = levels.topOfFootingFor(rows.first.$2 / 1000);
+    // Read again after the change: the schedule is rebuilt from the project,
+    // and its single line follows the deepest footing.
+    expect(t(AppState.instance.levels.topOfFootingM), t(thick));
+    expect(t(thick), isNot(t(own)));
+  });
+}

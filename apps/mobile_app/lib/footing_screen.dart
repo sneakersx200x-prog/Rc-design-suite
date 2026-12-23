@@ -12,6 +12,7 @@ import 'design/sheet_scaffold.dart';
 import 'design/element_status.dart';
 import 'design/tokens.dart';
 import 'app_state.dart';
+import 'model_footings.dart';
 import 'family_verdict.dart';
 import 'dxf/dxf_document.dart';
 import 'dxf/dxf_export_button.dart';
@@ -127,6 +128,7 @@ class _FootingScreenState extends State<FootingScreen> {
   List<Widget> _list() {
     final rows = design.results;
     return [
+      ..._chainDrift(),
       SectionLabel(
         trf('{0} FOOTINGS', ['${rows.length}']),
         trailing: 'tap a row',
@@ -155,6 +157,106 @@ class _FootingScreenState extends State<FootingScreen> {
           fontSize: 9.5,
           height: 1.4,
           color: context.palette.muted,
+        ),
+      ),
+    ];
+  }
+
+  /// The chain's load against the number this row was designed on.
+  ///
+  /// The footings are seeded once and then left to him, so a chain that grows -
+  /// the beams' own weight, the walls - leaves every row designed on a smaller
+  /// number. The screen says which rows drifted and how far, and gives him the
+  /// one action that closes the gap. A row that agrees prints nothing.
+  List<Widget> _chainDrift() {
+    final chain = AppState.instance.loadChain;
+    final drifted = <(String, double, double)>[];
+    for (final row in _project.columns) {
+      final n = columnNumberIn(row.code);
+      if (n == null) continue;
+      final now =
+          chain.arrivingAt('C$n').fold(0.0, (a, l) => a + l.loadKN) *
+          chain.floors;
+      if (row.puKN <= 0) continue;
+      if ((now - row.puKN).abs() / row.puKN < 0.02) continue;
+      drifted.add((row.code, row.puKN, now));
+    }
+    if (drifted.isEmpty) return const [];
+    final worst = drifted.reduce(
+      (a, b) => (b.$3 / b.$2) > (a.$3 / a.$2) ? b : a,
+    );
+    return [
+      Container(
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          color: context.palette.review.withValues(alpha: 0.10),
+          border: Border.all(
+            color: context.palette.review.withValues(alpha: 0.5),
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              trf(
+                'The chain now gives {0} a load of {1} kN, and this footing was '
+                'designed on {2} kN. {3} of {4} rows are designed on less than '
+                'the chain gives them.',
+                [
+                  worst.$1,
+                  worst.$3.toStringAsFixed(1),
+                  worst.$2.toStringAsFixed(1),
+                  '${drifted.length}',
+                  '${_project.columns.length}',
+                ],
+              ),
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 10,
+                height: 1.4,
+                color: context.palette.inkSoft,
+              ),
+            ),
+            const SizedBox(height: 8),
+            GestureDetector(
+              onTap: () async {
+                final changes = AppState.instance.reseedFootingsFromChain();
+                setState(() {
+                  _design = _project.design();
+                  _selected = 0;
+                });
+                if (!mounted || changes.isEmpty) return;
+                await showDialog<void>(
+                  context: context,
+                  builder: (c) => _Reseeded(changes: changes),
+                );
+              },
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                  color: MColors.blue500.withValues(alpha: 0.18),
+                  border: Border.all(color: MColors.blue500),
+                ),
+                child: Text(
+                  tr('Re-design every footing on the chain\'s load'),
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                    color: MColors.blue500,
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     ];
@@ -251,12 +353,145 @@ class _FootingScreenState extends State<FootingScreen> {
     );
   }
 
+  /// The four classes of Table 4-11, each with the surface it describes. He
+  /// picks one from the geotechnical report; the app does not guess it.
+  /// The two cover rules, side by side. His workbook's rule is the default and
+  /// the one the sheet's numbers are checked against; the corrected reading of
+  /// the code is a choice he makes, with what it costs printed beside it.
+  Widget _ruleRow() => Wrap(
+    spacing: 6,
+    runSpacing: 6,
+    children: [
+      for (final (corrected, label) in const [
+        (false, 'His sheet: 50 mm, 1.5 bar'),
+        (true, 'Table 4-13: one bar layer'),
+      ])
+        GestureDetector(
+          onTap: () {
+            setState(() {
+              _project.setCorrectedCover(corrected);
+              _design = _project.design();
+            });
+          },
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+              color: _project.config.correctedCover == corrected
+                  ? MColors.blue500.withValues(alpha: 0.16)
+                  : context.palette.fill.withValues(alpha: 0.05),
+              border: Border.all(
+                color: _project.config.correctedCover == corrected
+                    ? MColors.blue500
+                    : context.palette.hairline,
+              ),
+            ),
+            child: Text(
+              tr(label),
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
+                color: _project.config.correctedCover == corrected
+                    ? MColors.blue500
+                    : context.palette.inkSoft,
+              ),
+            ),
+          ),
+        ),
+    ],
+  );
+
+  Widget _exposureRow() => Wrap(
+    spacing: 6,
+    runSpacing: 6,
+    children: [
+      for (final (n, label) in const [
+        (1, '1  protected'),
+        (2, '2  exposed'),
+        (3, '3  harmful'),
+        (4, '4  severe'),
+      ])
+        GestureDetector(
+          onTap: () {
+            setState(() {
+              _project.setExposure(n);
+              _design = _project.design();
+            });
+          },
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+              color: _project.config.exposureClass == n
+                  ? MColors.blue500.withValues(alpha: 0.16)
+                  : context.palette.fill.withValues(alpha: 0.05),
+              border: Border.all(
+                color: _project.config.exposureClass == n
+                    ? MColors.blue500
+                    : context.palette.hairline,
+              ),
+            ),
+            child: Text(
+              tr(label),
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
+                color: _project.config.exposureClass == n
+                    ? MColors.blue500
+                    : context.palette.inkSoft,
+              ),
+            ),
+          ),
+        ),
+    ],
+  );
+
   /// The inputs the design comes from: one row per column, each number the
   /// engineer's own. A field that does not parse keeps the value it had and the
   /// row says so rather than designing on a number nobody typed.
   List<Widget> _inputs() {
     final rows = _project.columns;
     return [
+      SectionLabel(tr('The cover rule'), trailing: tr('YOURS TO SET')),
+      const SizedBox(height: 6),
+      _ruleRow(),
+      const SizedBox(height: 4),
+      Text(
+        _project.config.correctedCover
+            ? trf(
+                'The cover is exposure class {0}: {1} mm from Table 4-13 p '
+                '4-72, the general column for beams, columns and footings, and '
+                'never less than the largest bar. {2} governs.',
+                [
+                  '${_project.config.exposureClass}',
+                  _project.config.coverFromTableMm.toStringAsFixed(0),
+                  _project.config.coverGoverns,
+                ],
+              )
+            : tr(
+                'The cover is his workbook\'s 50 mm and the depth to the steel '
+                'is one and a half bar diameters, so every thickness here is the '
+                'thickness his own sheet prints. The corrected rule - Table 4-13 '
+                'and one bar diameter - is the second chip, and it comes out '
+                'thinner.',
+              ),
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+          fontSize: 9,
+          height: 1.4,
+          color: context.palette.muted,
+        ),
+      ),
+      const SizedBox(height: 10),
+      SectionLabel(tr('Exposure class'), trailing: tr('Table 4-11, p 4-68')),
+      const SizedBox(height: 6),
+      _exposureRow(),
+      const SizedBox(height: 12),
       SectionLabel(
         trf('{0} COLUMNS', ['${rows.length}']),
         trailing: tr('the design follows these'),
@@ -328,6 +563,40 @@ class _FootingScreenState extends State<FootingScreen> {
                 ),
             ],
           ),
+          // Its own line, not a chip in the header row: on a 360 dp phone the
+          // header with the size on it has no room left, and the sentence that
+          // says the moment is missing must not be the thing that gets cut.
+          if (!c.momentsEntered) ...[
+            const SizedBox(height: 6),
+            // A warning, not a footnote: a footing sized on the axial load
+            // alone is smaller than the real one, and the reader has to be
+            // told the consequence and not only the missing input.
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.fromLTRB(9, 7, 9, 7),
+              decoration: BoxDecoration(
+                color: context.palette.review.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: context.palette.review.withValues(alpha: 0.55),
+                ),
+              ),
+              child: Text(
+                tr(
+                  'Axial load only: the frame\'s moments are not entered, so '
+                  'this size is smaller than the real one.',
+                ),
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 9.5,
+                  height: 1.35,
+                  fontWeight: FontWeight.w700,
+                  color: context.palette.review,
+                ),
+              ),
+            ),
+          ],
           const SizedBox(height: 6),
           Wrap(
             spacing: 10,
@@ -337,14 +606,16 @@ class _FootingScreenState extends State<FootingScreen> {
                 _project.update(i, puKN: v);
                 _redesign();
               }),
+              // An empty box, not a zero: a moment that was never entered must
+              // not read as a moment of zero.
               _numField(tr('Mx kNm'), c.mxKNm, (v) {
                 _project.update(i, mxKNm: v);
                 _redesign();
-              }),
+              }, blank: !c.momentsEntered),
               _numField(tr('My kNm'), c.myKNm, (v) {
                 _project.update(i, myKNm: v);
                 _redesign();
-              }),
+              }, blank: !c.momentsEntered),
               _numField(tr('column b mm'), c.columnBMm, (v) {
                 _project.update(i, columnBMm: v);
                 _redesign();
@@ -362,8 +633,15 @@ class _FootingScreenState extends State<FootingScreen> {
 
   /// A number the engineer types. Arabic-Indic digits are the normal input on
   /// his keyboard, so every field parses through parseNumber.
-  Widget _numField(String label, double value, ValueChanged<double> onValue) {
-    final text = value == value.roundToDouble()
+  Widget _numField(
+    String label,
+    double value,
+    ValueChanged<double> onValue, {
+    bool blank = false,
+  }) {
+    final text = blank
+        ? ''
+        : value == value.roundToDouble()
         ? value.toStringAsFixed(0)
         : value.toString();
     return SizedBox(
@@ -591,4 +869,97 @@ class _FootingScreenState extends State<FootingScreen> {
       ScheduleBlock(schedule: footingElementSchedule(design.config, f)),
     ];
   }
+}
+
+/// What the re-design changed, footing by footing: the size it was and the size
+/// it is. A button that moves twelve numbers and shows none of them is a button
+/// he has to trust; this is the list he can check.
+class _Reseeded extends StatelessWidget {
+  const _Reseeded({required this.changes});
+  final List<
+    ({
+      String code,
+      double oldB,
+      double oldL,
+      double oldT,
+      double newB,
+      double newL,
+      double newT,
+    })
+  >
+  changes;
+
+  String _size(double b, double l) =>
+      '${b.toStringAsFixed(2)} x ${l.toStringAsFixed(2)}';
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    backgroundColor: context.palette.card,
+    title: Text(
+      tr('Re-designed on the chain\'s load'),
+      style: TextStyle(
+        fontFamily: 'Manrope',
+        fontFamilyFallback: const ['NotoSansArabic'],
+        fontSize: 14,
+        fontWeight: FontWeight.w700,
+        color: context.palette.ink,
+      ),
+    ),
+    content: SizedBox(
+      width: 340,
+      child: ListView(
+        shrinkWrap: true,
+        children: [
+          for (final c in changes)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 46,
+                    child: Text(
+                      c.code,
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: context.palette.ink,
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: Text(
+                      '${_size(c.oldB, c.oldL)} m  \u2192  ${_size(c.newB, c.newL)} m',
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontSize: 11,
+                        color: c.newB != c.oldB || c.newL != c.oldL
+                            ? MColors.blue500
+                            : context.palette.muted,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    't ${c.oldT.toStringAsFixed(0)} \u2192 ${c.newT.toStringAsFixed(0)}',
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontSize: 10,
+                      color: c.newT != c.oldT
+                          ? MColors.blue500
+                          : context.palette.muted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.of(context).pop(),
+        child: Text(tr('Close')),
+      ),
+    ],
+  );
 }

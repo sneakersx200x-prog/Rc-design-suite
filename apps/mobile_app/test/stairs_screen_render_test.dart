@@ -6,7 +6,12 @@ library;
 // The engine is checked cell by cell in stair_engine_test.dart; this is the
 // picture, so a screen that overflows or draws white on white is caught before
 // he sees it.
-
+//
+// Tagged `golden`, like the other rendered screens in this package: the picture
+// is produced by the renderer on the machine that made it, and the APK build
+// runs a different Flutter patch than the one it was made on. Untagged, this
+// file made the APK build depend on pixel equality across two SDKs, and it
+// stopped the build while every test that judges the app itself passed.
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';

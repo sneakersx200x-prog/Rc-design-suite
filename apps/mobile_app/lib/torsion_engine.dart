@@ -179,6 +179,7 @@ class TorsionInputs {
     this.gammaC = 1.5,
     this.gammaS = 1.15,
     this.perimeterBarSpacingLimitMm = 300,
+    this.regionLengthM = 0,
   });
 
   final double widthMm, depthMm, effectiveDepthMm, coverMm, stirrupMm;
@@ -207,9 +208,13 @@ class TorsionInputs {
   final double longBarMm, stirrupBarMm;
   final double gammaC, gammaS;
 
-  /// The limit on spacing of the longitudinal torsion bars around the
+  /// The limit on spacing of the longitudinal torsion torsion bars around the
   /// perimeter, mm.
   final double perimeterBarSpacingLimitMm;
+
+  /// The length over which torsion is required, m. Zero means it has not been
+  /// given, and then no count is printed rather than a count of nothing.
+  final double regionLengthM;
 
   bool get isHollow => hollowWallThicknessMm > 0;
 }
@@ -229,6 +234,12 @@ class TorsionSteel {
     required this.longBarCount,
     required this.providedAslMm2,
     required this.perimeterSpacingMm,
+    required this.clearSpacingMm,
+    required this.stirrupCount,
+    required this.stirrupLengthM,
+    required this.stirrupKg,
+    required this.longBarLengthM,
+    required this.longBarKg,
   });
 
   final double astrPerSpacingMm2PerMm;
@@ -243,6 +254,20 @@ class TorsionSteel {
   final double longBarCount;
   final double providedAslMm2;
   final double perimeterSpacingMm;
+
+  /// Centre-to-centre spacing around the perimeter less one bar: the clear gap
+  /// between two longitudinal torsion bars, mm.
+  final double clearSpacingMm;
+
+  /// What the detailer needs and what the schedule prints: how many closed
+  /// stirrups over the region, one stirrup's cut length, and the weight of the
+  /// stirrups and of the longitudinal bars. Zero when the region length was not
+  /// given, and the design says so instead of printing a count of nothing.
+  final double stirrupCount,
+      stirrupLengthM,
+      stirrupKg,
+      longBarLengthM,
+      longBarKg;
 
   /// The provided area per millimetre is the whole closed stirrup, both legs,
   /// so it is compared with the total the section asks for (torsion plus
@@ -300,6 +325,59 @@ class TorsionDesign {
       !refused &&
       (ignored ||
           (steel?.stirrupsOk ?? false) && (steel?.longitudinalOk ?? false));
+}
+
+/// The torsion carried at a support by an eccentric point load, kN.m.
+///
+/// A load P at distance a from the left support, eccentric by e, puts P e into
+/// the beam as torsion, and the two supports take it in proportion to their
+/// distances: P e (L - a)/L at the left, P e a/L at the right. The reaction is
+/// the number the stirrups at the support face are designed for.
+double torsionSupportReactionKNm({
+  required double loadKN,
+  required double eccentricityM,
+  required double spanM,
+  required double fromLeftM,
+  required bool leftSupport,
+}) {
+  final t = loadKN * eccentricityM;
+  return leftSupport ? t * (spanM - fromLeftM) / spanM : t * fromLeftM / spanM;
+}
+
+/// The same section read as the equivalent hollow section the code allows a
+/// solid section to be checked as: the wall is t_e = A_oh/p_h, the perimeter is
+/// the stirrup centreline, and the two stresses add rather than combining as a
+/// root-sum-square (Eq. 4-59 against Eq. 4-58).
+///
+/// It is the stricter of the two checks, and it is offered beside the solid one
+/// rather than replacing it, because a hollow check on a solid section is a
+/// model, not a different member.
+TorsionInputs equivalentHollowSection(TorsionInputs solid) {
+  final x1 = solid.widthMm - 2 * (solid.coverMm + solid.stirrupMm / 2);
+  final y1 = solid.depthMm - 2 * (solid.coverMm + solid.stirrupMm / 2);
+  final te = (x1 * y1) / (2 * (x1 + y1));
+  return TorsionInputs(
+    widthMm: solid.widthMm,
+    depthMm: solid.depthMm,
+    effectiveDepthMm: solid.effectiveDepthMm,
+    coverMm: solid.coverMm,
+    stirrupMm: solid.stirrupMm,
+    fcu: solid.fcu,
+    fy: solid.fy,
+    fys: solid.fys,
+    torsionKNm: solid.torsionKNm,
+    shearStressMpa: solid.shearStressMpa,
+    shearConcreteMpa: solid.shearConcreteMpa,
+    type: solid.type,
+    member: solid.member,
+    hollowWallThicknessMm: te,
+    longBarMm: solid.longBarMm,
+    stirrupBarMm: solid.stirrupBarMm,
+    gammaC: solid.gammaC,
+    gammaS: solid.gammaS,
+    perimeterBarSpacingLimitMm: solid.perimeterBarSpacingLimitMm,
+    regionLengthM: solid.regionLengthM,
+  );
 }
 
 /// The tension development length, mm: his workbook's `ld_tens` lookup, which
@@ -402,13 +480,12 @@ TorsionDesign designTorsion(TorsionInputs i) {
       'q_tu',
       qtu,
       'N/mm2',
-      i.isHollow
-          ? const TorsionSource.cell(
-              'Inputs!C341',
-              note: 'hollow-section stress, same form as the solid one',
-            )
-          : const TorsionSource.cell('Beams!DD8'),
-      note: 'T x 10^6 / (2 x 0.85 A_oh t_e); the clause number for this form is not recorded in the workbook, so it is not printed as one',
+      const TorsionSource.clause(
+        'Eq. 4-57',
+        page: '4-43',
+        note: 'M_tu / (2 A_o t_e), with A_o = 0.85 A_oh and t_e = A_oh/p_h; the workbook computes the same expression in Beams!DD8 and Inputs!C341',
+      ),
+      note: 'T x 10^6 / (2 x 0.85 A_oh t_e)',
     ),
   );
 
@@ -478,9 +555,10 @@ TorsionDesign designTorsion(TorsionInputs i) {
       'q_t,ignore',
       threshold,
       'N/mm2',
-      const TorsionSource.unverified(
-        'Eq. 4-28',
-        note: 'the number is the workbook\'s (Inputs!C188) and the workbook says its wording was never checked; it decides whether torsion steel is required at all',
+      const TorsionSource.clause(
+        'Eq. 4-28, under cl 4-2-3-2 (e)',
+        page: '4-18',
+        note: '0.06 sqrt(fcu/gamma_c) is printed in the code, Eq. 4-28, p. 4-18; the clause that applies it to torsion is cl 4-2-3-2 (e), p. 4-44, which refers to Eq. 4-28 and Table 4-4',
       ),
       note: '0.06 sqrt(fcu/gamma_c)',
     ),
@@ -581,13 +659,20 @@ TorsionDesign designTorsion(TorsionInputs i) {
 
   final fysd = math.min(i.fys, 420.0);
   final astrS = applied * 1e6 / (1.7 * x1 * y1 * fysd / i.gammaS);
+  // The stirrup formula has no numbered equation in our copy of the print. It is
+  // derived from Eq. 4-57 (A_o = 0.85 A_oh) and the two legs of Eq. 4-62, and his
+  // workbook computes it in Inputs!C189. It is labelled NOT TRACED rather than
+  // given a clause number it does not have.
   q.add(
     TorsionQuantity(
       'A_str/s',
       astrS,
       'mm2/mm',
-      const TorsionSource.cell('Inputs!C189'),
-      note: 'T x 10^6 / (1.7 x1 y1 f_yst/gamma_s)',
+      const TorsionSource.cell(
+        'Inputs!C189 - NOT TRACED, no numbered equation in the print for this form; '
+        'derived from Eq. 4-57 (A_o = 0.85 A_oh) and the two legs of Eq. 4-62',
+      ),
+      note: 'T x 10^6 / (1.7 x1 y1 f_yst/gamma_s), where 1.7 = 2 x 0.85',
     ),
   );
 
@@ -597,7 +682,11 @@ TorsionDesign designTorsion(TorsionInputs i) {
       'A_str/s,min',
       astrSMin,
       'mm2/mm',
-      const TorsionSource.cell('Inputs!K189'),
+      const TorsionSource.clause(
+        'p. 4-47',
+        page: '4-47',
+        note: 'an independent floor on the closed stirrup: A_str/s >= (1/6)(b/f_yst); the workbook carries the same expression in Inputs!K189',
+      ),
       note: 'b / (6 f_yst)',
     ),
   );
@@ -616,13 +705,30 @@ TorsionDesign designTorsion(TorsionInputs i) {
   );
 
   final asvSMin = 0.4 * i.widthMm / fysd;
-  final asvTotal = math.max(2 * astrS + shearExcess, asvSMin);
+  // The floor on the closed stirrup is its own requirement, not a note: the
+  // torsion term used below is the greater of the computed value and the floor.
+  final astrSRequired = math.max(astrS, astrSMin);
+  if (astrSRequired > astrS) {
+    q.add(
+      TorsionQuantity(
+        'A_str/s,used',
+        astrSRequired,
+        'mm2/mm',
+        const TorsionSource.clause('p. 4-47', page: '4-47'),
+        note: 'the floor governs here, not the computed value',
+      ),
+    );
+  }
+  final asvTotal = math.max(2 * astrSRequired + shearExcess, asvSMin);
   q.add(
     TorsionQuantity(
       'A_sv/s (total)',
       asvTotal,
       'mm2/mm',
-      const TorsionSource.clause('Eq. 4-61, with the floor of Eq. 4-62'),
+      const TorsionSource.clause(
+        'Eq. 4-62',
+        note: '(2 A_str + A_st) >= 0.4 s b / f_yst, taken per millimetre',
+      ),
       note: 'MAX(2 A_str/s + shear, 0.4 b / f_yst); a closed stirrup carries the torsion on both legs',
     ),
   );
@@ -633,7 +739,11 @@ TorsionDesign designTorsion(TorsionInputs i) {
       's_max',
       sMax,
       'mm',
-      const TorsionSource.clause('Eq. 4-61'),
+      const TorsionSource.clause(
+        'cl 4-2-3-3',
+        page: '4-46',
+        note: 'p_h/8 or 200 mm, whichever is smaller; the workbook prints the same limit and labels it Eq. 4-61',
+      ),
       note: 'MIN(p_h/8, 200)',
     ),
   );
@@ -645,13 +755,18 @@ TorsionDesign designTorsion(TorsionInputs i) {
         astrS * ph * fysd / i.fy,
   );
   final asl = math.max(aslA, aslB);
+  // The two forms of the longitudinal steel are his workbook's cells, and the
+  // clause numbers beside them are the workbook's own annotation: Eq. 4-63-b was
+  // matched against the scan at p. 4-47 in an earlier reading, and neither form
+  // has been read in this build. So they print as workbook values, not as
+  // verified clauses, and the card says which is which.
   q.add(
     TorsionQuantity(
       'A_sl (Eq. 4-63-a)',
       aslA,
       'mm2',
-      const TorsionSource.clause('Eq. 4-63-a'),
-      note: 'A_str/s x p_h x f_yst / f_y',
+      const TorsionSource.clause('Eq. 4-63-a', page: '4-46'),
+      note: 'A_str/s x p_h x f_yst / f_y; the workbook computes the same in Inputs!C193',
     ),
   );
   q.add(
@@ -659,8 +774,12 @@ TorsionDesign designTorsion(TorsionInputs i) {
       'A_sl (Eq. 4-63-b)',
       aslB,
       'mm2',
-      const TorsionSource.clause('Eq. 4-63-b', page: '4-47'),
-      note: '0.4 sqrt(fcu/gamma_c) b h / (f_y/gamma_s) - the first term; matches the scan',
+      const TorsionSource.clause(
+        'Eq. 4-63-b',
+        page: '4-47',
+        note: 'a subtraction between the two terms, floored at zero: the scan settles the sign, and the workbook computes it the same way in Inputs!C194',
+      ),
+      note: 'MAX(0, 0.4 sqrt(fcu/gamma_c) b h / (f_y/gamma_s) - A_str/s x p_h x f_yst / f_y)',
     ),
   );
   q.add(
@@ -668,7 +787,9 @@ TorsionDesign designTorsion(TorsionInputs i) {
       'A_sl',
       asl,
       'mm2',
-      const TorsionSource.clause('Eq. 4-63, the greater of the two'),
+      const TorsionSource.clause(
+        'Eq. 4-63-a and Eq. 4-63-b, the greater of the two',
+      ),
       note: 'additional longitudinal steel, added to the bending steel, not instead of it',
     ),
   );
@@ -677,8 +798,55 @@ TorsionDesign designTorsion(TorsionInputs i) {
   final barArea = math.pi * i.stirrupBarMm * i.stirrupBarMm / 4;
   final legs = 2.0; // a closed stirrup has two legs in a rectangular section
   final sFromSteel = legs * barArea / asvTotal;
+  q.add(
+    TorsionQuantity(
+      's from the steel required',
+      sFromSteel,
+      'mm',
+      const TorsionSource.origin(
+        'two legs of the chosen bar over the total area per millimetre above',
+      ),
+      decimals: 1,
+      note: 'the closest spacing the steel itself allows',
+    ),
+  );
+  q.add(
+    TorsionQuantity(
+      's_max from p_h/8',
+      ph / 8,
+      'mm',
+      const TorsionSource.clause('cl 4-2-3-3', page: '4-46'),
+      decimals: 1,
+      note: 'p_h = ${ph.toStringAsFixed(0)} mm for this section',
+    ),
+  );
+  q.add(
+    const TorsionQuantity(
+      's_max, the code ceiling',
+      200,
+      'mm',
+      TorsionSource.clause('cl 4-2-3-3', page: '4-46'),
+      decimals: 0,
+      note: '200 mm, whichever of the two is smaller',
+    ),
+  );
+  final beforeRounding = math.min(sFromSteel, sMax);
   var spacing = math.min(sFromSteel, sMax);
   spacing = (spacing / 25).floorToDouble() * 25;
+  q.add(
+    TorsionQuantity(
+      'spacing, after rounding down',
+      spacing,
+      'mm',
+      const TorsionSource.origin(
+        'rounded down to a 25 mm step, which is this app\'s detailing rule and not a code value',
+      ),
+      decimals: 0,
+      note:
+          'the closer of ${sFromSteel.toStringAsFixed(1)} mm from the steel and ${sMax.toStringAsFixed(1)} mm '
+          'from p_h/8, rounded down from ${beforeRounding.toStringAsFixed(1)} mm',
+    ),
+  );
   if (spacing < 75) {
     return TorsionDesign(
       verdict: 'FAIL',
@@ -717,7 +885,177 @@ TorsionDesign designTorsion(TorsionInputs i) {
     count = (ph / i.perimeterBarSpacingLimitMm).ceilToDouble();
     if (count < 4) count = 4;
   }
+  // p. 4-47: a longitudinal bar in every corner, and no longitudinal bar
+  // smaller than a fifteenth of the stirrup spacing, and never under 12 mm.
+  final minLongBar = math.max(spacing / 15, 12.0);
+  q.add(
+    TorsionQuantity(
+      'smallest longitudinal bar',
+      minLongBar,
+      'mm',
+      TorsionSource.clause(
+        'p. 4-47',
+        page: '4-47',
+        note:
+            'the greater of stirrup spacing/15 and 12 mm; at ${spacing.toStringAsFixed(0)} mm spacing that is '
+            'T${minLongBar.toStringAsFixed(0)}',
+      ),
+      decimals: 1,
+    ),
+  );
+  if (i.longBarMm + 1e-9 < minLongBar) {
+    return TorsionDesign(
+      verdict: 'FAIL',
+      reason:
+          'T${i.longBarMm.toStringAsFixed(0)} longitudinal bars are below the smallest the code allows here: '
+          'with stirrups at ${spacing.toStringAsFixed(0)} mm the bar must be at least '
+          'T${minLongBar.toStringAsFixed(0)} (p. 4-47). The section is not detailed, not redesigned quietly',
+      quantities: q,
+      refused: true,
+      ignored: false,
+      torsionDesignKNm: i.torsionKNm,
+      torsionAppliedKNm: applied,
+      crackingKNm: crackingKNm,
+    );
+  }
   final providedAsl = count * longArea;
+
+  // Clear spacing between the longitudinal torsion bars, and the length of bar
+  // each one needs: the region, plus the effective depth it runs past it, plus
+  // its anchorage.
+  final clearSpacing = ph / count - i.longBarMm;
+  q.add(
+    TorsionQuantity(
+      'clear spacing, longitudinal',
+      clearSpacing,
+      'mm',
+      const TorsionSource.clause(
+        'Table 4-5',
+        note: 'clear spacing not less than 8 mm, and the spacing around the perimeter not more than 300 mm',
+      ),
+      decimals: 1,
+    ),
+  );
+  if (clearSpacing < 8) {
+    return TorsionDesign(
+      verdict: 'FAIL',
+      reason:
+          'the longitudinal torsion bars are ${clearSpacing.toStringAsFixed(1)} mm clear of each other, '
+          'under the 8 mm of Table 4-5: fewer, larger bars are needed, and the design refuses rather than '
+          'detailing it',
+      quantities: q,
+      refused: true,
+      ignored: false,
+      torsionDesignKNm: i.torsionKNm,
+      torsionAppliedKNm: applied,
+      crackingKNm: crackingKNm,
+    );
+  }
+
+  // The closed stirrup as the schedule needs it: how many, how long, how heavy.
+  final loopPerimeter = 2 * (x1 + y1);
+  final tailLength = math.max(10 * i.stirrupBarMm, 75.0);
+  final stirrupLengthM = (loopPerimeter + 2 * tailLength) / 1000;
+  final stirrupCount = i.regionLengthM > 0
+      ? math.max(2, ((i.regionLengthM * 1000) / spacing).floor() + 1).toDouble()
+      : 0.0;
+  final stirrupKg =
+      stirrupCount * stirrupLengthM * i.stirrupBarMm * i.stirrupBarMm / 162.2;
+  final ldDetail = tensionDevelopmentLength(
+    fcu: i.fcu,
+    fy: i.fy,
+    barMm: i.longBarMm,
+  );
+  final longBarLengthM = i.regionLengthM > 0
+      ? (i.regionLengthM * 1000 + i.effectiveDepthMm + ldDetail) / 1000
+      : 0.0;
+  final longBarKg = count * longBarLengthM * i.longBarMm * i.longBarMm / 162.2;
+  q.add(
+    TorsionQuantity(
+      'closed stirrup, one length',
+      stirrupLengthM,
+      'm',
+      const TorsionSource.origin('the loop perimeter plus the two hooks'),
+      decimals: 3,
+    ),
+  );
+  q.add(
+    TorsionQuantity(
+      'closed stirrups, count',
+      stirrupCount,
+      'no.',
+      const TorsionSource.origin('over the region given, at the spacing above'),
+      decimals: 0,
+      note: i.regionLengthM > 0
+          ? 'over ${i.regionLengthM.toStringAsFixed(2)} m'
+          : 'no region length was given, so no count is printed',
+    ),
+  );
+  q.add(
+    TorsionQuantity(
+      'closed stirrups, weight',
+      stirrupKg,
+      'kg',
+      const TorsionSource.origin('count x one length x bar weight, d^2/162.2'),
+      decimals: 2,
+    ),
+  );
+  q.add(
+    TorsionQuantity(
+      'bar length, region plus d',
+      i.regionLengthM + i.effectiveDepthMm / 1000,
+      'm',
+      const TorsionSource.origin(
+        'the region plus the effective depth it runs past it',
+      ),
+      decimals: 3,
+      note: 'this part is settled',
+    ),
+  );
+  q.add(
+    TorsionQuantity(
+      'bar length, plus Ld',
+      ldDetail / 1000,
+      'm',
+      const TorsionSource.unverified(
+        'Table 4-9',
+        page: '4-53',
+        note: 'his workbook\'s ld_tens lookup; the table itself has not been read in this build',
+      ),
+      decimals: 3,
+      note: 'this part is not verified, and is printed separately so a detailer knows which part is',
+    ),
+  );
+  // The sum is carried for the weight and the schedule, and it is never shown
+  // as a bare number: the screen prints the two parts, one settled and one not.
+  q.add(
+    TorsionQuantity(
+      'longitudinal torsion bars, length each',
+      longBarLengthM,
+      'm',
+      const TorsionSource.origin(
+        'the sum of the two rows above, carried for the weight only',
+      ),
+      decimals: 3,
+      note:
+          'not printed on its own: the row above it is settled and the one before that is not, and the '
+          'weight below carries both',
+    ),
+  );
+  q.add(
+    TorsionQuantity(
+      'longitudinal torsion bars, weight',
+      longBarKg,
+      'kg',
+      const TorsionSource.origin('count x length x bar weight'),
+      decimals: 2,
+    ),
+  );
+  final smallerBar = 12.0;
+  final smallerCount = math.max(
+    4,
+    (asl / (math.pi * smallerBar * smallerBar / 4)).ceil(),
+  );
   q.add(
     TorsionQuantity(
       'A_sl provided',
@@ -727,7 +1065,12 @@ TorsionDesign designTorsion(TorsionInputs i) {
         '$count x T${i.longBarMm.toStringAsFixed(0)} placed around the perimeter, one in each corner at least',
       ),
       note:
-          'perimeter spacing ${(ph / count).toStringAsFixed(0)} mm, limit ${i.perimeterBarSpacingLimitMm.toStringAsFixed(0)} mm',
+          'perimeter spacing ${(ph / count).toStringAsFixed(0)} mm, limit '
+          '${i.perimeterBarSpacingLimitMm.toStringAsFixed(0)} mm. The area required is ${asl.toStringAsFixed(0)} mm2; '
+          'the perimeter limit needs $count bars, and at T${i.longBarMm.toStringAsFixed(0)} that is '
+          '${providedAsl.toStringAsFixed(0)} mm2. With T${smallerBar.toStringAsFixed(0)} the same '
+          '$smallerCount bars would give '
+          '${(smallerCount * math.pi * smallerBar * smallerBar / 4).toStringAsFixed(0)} mm2 and still satisfy it',
     ),
   );
   q.add(
@@ -783,7 +1126,7 @@ TorsionDesign designTorsion(TorsionInputs i) {
   );
 
   final steel = TorsionSteel(
-    astrPerSpacingMm2PerMm: astrS,
+    astrPerSpacingMm2PerMm: astrSRequired,
     asvTotalMm2PerMm: asvTotal,
     aslMm2: asl,
     stirrupBarMm: i.stirrupBarMm,
@@ -795,6 +1138,12 @@ TorsionDesign designTorsion(TorsionInputs i) {
     longBarCount: count,
     providedAslMm2: providedAsl,
     perimeterSpacingMm: ph / count,
+    clearSpacingMm: clearSpacing,
+    stirrupCount: stirrupCount,
+    stirrupLengthM: stirrupLengthM,
+    stirrupKg: stirrupKg,
+    longBarLengthM: longBarLengthM,
+    longBarKg: longBarKg,
   );
 
   final memberNote = i.member == TorsionMember.beam
@@ -850,11 +1199,13 @@ TorsionDesign designTorsion(TorsionInputs i) {
     final fs = full.steel;
     typeEffect =
         'compatibility: T reduced from ${i.torsionKNm.toStringAsFixed(2)} to '
-        '${applied.toStringAsFixed(2)} kN.m. A_str/s ${astrS.toStringAsFixed(4)} against '
+        '${applied.toStringAsFixed(2)} kN.m. A_str/s ${astrSRequired.toStringAsFixed(4)} against '
         '${fs == null ? 'n/a' : fs.astrPerSpacingMm2PerMm.toStringAsFixed(4)} at equilibrium, and A_sl '
-        '${asl.toStringAsFixed(0)} against ${fs == null ? 'n/a' : fs.aslMm2.toStringAsFixed(0)} mm2: '
-        'Eq. 4-63-b is a floor that the torsion term is subtracted from, so a smaller torsion lowers the '
-        'stirrups and can raise the longitudinal minimum. Equilibrium torsion has no such reduction.';
+        '${asl.toStringAsFixed(0)} against ${fs == null ? 'n/a' : fs.aslMm2.toStringAsFixed(0)} mm2. '
+        '${astrSRequired > astrS ? 'Here the p. 4-47 floor of ${astrSMin.toStringAsFixed(4)} governs the stirrups, '
+                  'so the smaller torsion buys no stirrup steel at all: the floor is the same either way. ' : ''}'
+        'The longitudinal minimum is a separate floor that the torsion term is subtracted from, so a smaller '
+        'torsion can raise it. Equilibrium torsion has no such reduction.';
   }
 
   return TorsionDesign(

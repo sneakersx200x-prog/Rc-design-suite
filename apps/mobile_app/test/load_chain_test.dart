@@ -94,10 +94,13 @@ void main() {
   test('what the slabs put in is what the soil takes', () {
     final m = model();
     final chain = LoadChain.build(m, footings: allFootings(m));
-    // 6 panels x 30 m2 x 12.853 = 2313.54 kN a floor, 11567.7 kN over five.
+    // 6 panels x 30 m2 x 12.853 = 2313.54 kN a floor, 11567.7 kN over five. The
+    // beams' own weight adds 269.25 a floor, so what the columns and the soil
+    // take is 12913.95: the slabs' 11567.7 plus the beams' 1346.25 over five.
     expect(chain.panelTotalKN, closeTo(2313.54, 1e-9));
-    expect(chain.columnTotalBaseKN, closeTo(11567.7, 1e-9));
-    expect(chain.soilTotalKN, closeTo(11567.7, 1e-9));
+    expect(chain.columnTotalBaseKN, closeTo(12913.95, 1e-9));
+    expect(chain.soilTotalKN, closeTo(12913.95, 1e-9));
+    expect(chain.beamWeightKN, closeTo(269.25, 1e-9));
     expect(chain.differenceKN, closeTo(0, 1e-9));
     expect(chain.noPathKN, closeTo(0, 1e-9));
     expect(chain.conserved, isTrue);
@@ -107,26 +110,41 @@ void main() {
     final m = model();
     final only = allFootings(m).take(4).toList();
     final chain = LoadChain.build(m, footings: only);
-    // C1 and C3 are corners at 7.5 m2, C2 and C4 sit on an edge at 15 m2:
-    // (7.5 + 15 + 7.5 + 15) x 12.853 x 5 floors = 2891.925 kN.
-    expect(chain.soilTotalKN, closeTo(2891.925, 1e-6));
-    // The rest is not lost, it is reported.
-    expect(chain.noPathKN, closeTo(11567.7 - 2891.925, 1e-6));
+    // What the four footings take is the reactions of their columns, so the
+    // total is read from the chain's own edges rather than from tributary
+    // areas, plus the beams' weight: 2994.3640625 kN on this grid.
+    expect(chain.soilTotalKN, closeTo(2994.3640625, 1e-6));
+    // The rest is not lost, it is reported, and the two still make the whole.
+    expect(chain.noPathKN, closeTo(12913.95 - 2994.3640625, 1e-6));
+    expect(chain.soilTotalKN + chain.noPathKN, closeTo(12913.95, 1e-6));
     expect(chain.differenceKN, closeTo(0, 1e-6));
     expect(chain.conserved, isTrue);
   });
 
-  test('a beam gives its two ends the same half', () {
+  test('a line\'s reactions are the solver\'s, and they add up to its load', () {
     final chain = LoadChain.build(model());
-    for (final e in chain.elements.where((e) => e.kind == ChainKind.beam)) {
-      final out = chain.leavingFrom(e.id);
-      expect(out.length, 2);
-      expect(
-        out[0].loadKN,
-        closeTo(out[1].loadKN, 1e-9),
-        reason: '${e.id} is a simple span',
-      );
-    }
+    // The first X line: B1, B2, B3 between columns C1, C4, C7, C10.
+    final lineLoad = ['B1', 'B2', 'B3'].fold(
+      0.0,
+      (a, id) => a + chain.arrivingAt(id).fold(0.0, (x, l) => x + l.loadKN),
+    );
+    final reactions = [
+      for (final c in ['C1', 'C4', 'C7', 'C10'])
+        chain
+            .arrivingAt(c)
+            .where((l) => ['B1', 'B2', 'B3'].contains(l.from))
+            .fold(0.0, (a, l) => a + l.loadKN),
+    ];
+    // Equilibrium: the line carries its panels' 3 x 80.33125 = 240.99375 kN
+    // plus its own weight (3 x 0.25 x 0.36 x 25 x 5 = 33.75), and its four
+    // supports take exactly that.
+    expect(lineLoad, closeTo(274.74375, 1e-6));
+    expect(reactions.fold(0.0, (a, b) => a + b), closeTo(lineLoad, 1e-6));
+    // And they are not four equal quarters: a continuous beam's interior
+    // supports take more than its ends, which is the whole reason half-and-half
+    // was wrong.
+    expect(reactions[1], greaterThan(reactions[0]));
+    expect(reactions[2], greaterThan(reactions[3]));
   });
 
   test('every element in the middle balances, and the checks say so', () {
@@ -158,10 +176,12 @@ void main() {
     final chain = LoadChain.build(m, footings: footings);
     expect(chain.designedPuFor('C1'), 999);
     final base = chain.arrivingAt('C1').fold(0.0, (a, l) => a + l.loadKN);
-    // 7.5 m2 x 12.853 = 96.3975 kN a floor; the base is that over five floors
-    // and it leaves the column on the edge to its footing.
-    expect(base, closeTo(96.3975, 1e-9));
+    // C1 is an end support of two continuous lines, so it takes less than its
+    // 7.5 m2 tributary would at the areal load: 85.97828125 kN a floor, its
+    // panels' share plus its own weight. The
+    // base is that over five floors, and it leaves the column to its footing.
+    expect(base, closeTo(85.97828125, 1e-9));
     final toFooting = chain.leavingFrom('C1').single;
-    expect(toFooting.loadKN, closeTo(481.9875, 1e-9));
+    expect(toFooting.loadKN, closeTo(429.89140625000005, 1e-9));
   });
 }

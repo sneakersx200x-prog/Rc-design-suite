@@ -1,0 +1,120 @@
+// One verdict for a beam line, from the checks the design already made.
+//
+// The beams screen printed no verdict at all: a line that could not be designed
+// looked like a line that was. This is a layer over the design, not a change to
+// it - the engine that computes the section stays as it is, and this reads what
+// it computed and says where the line stands.
+//
+// The order is: a check that broke, then an input that was never entered, then
+// a question, then a pass. A broken check outranks a missing input because the
+// design still computes shear and flexure without the fire period, so both can
+// be true at once and the broken one is what a person has to act on.
+
+import 'beam_loads.dart';
+import 'cover_inputs.dart';
+
+enum BeamVerdict {
+  /// A required input is missing, so the checks below it never ran.
+  inputBlocked('INPUT BLOCKED', 'مدخلات ناقصة'),
+
+  /// A check from the code broke.
+  fail('FAIL', 'راسب'),
+
+  /// The check could not be applied with confidence, or the design had to be
+  /// changed to make it hold. A person has to look before this is approved.
+  review('REVIEW', 'مراجعة'),
+
+  /// Every check that ran passed.
+  pass('PASS', 'مقبول');
+
+  const BeamVerdict(this.en, this.ar);
+  final String en, ar;
+
+  /// Which verdict wins when a sheet holds several. A check that broke outranks
+  /// an input that was never entered, because the design still computes shear
+  /// and flexure without the fire period: both can be true, and the broken one
+  /// is what a person has to act on.
+  int get priority => switch (this) {
+    BeamVerdict.fail => 0,
+    BeamVerdict.inputBlocked => 1,
+    BeamVerdict.review => 2,
+    BeamVerdict.pass => 3,
+  };
+}
+
+/// Why a line stands where it stands, in the words of the check that decided it.
+class BeamVerdictResult {
+  const BeamVerdictResult(this.verdict, this.reason);
+  final BeamVerdict verdict;
+  final String reason;
+}
+
+BeamVerdictResult beamVerdictOf(BeamLineDesign line) {
+  final d = line.design;
+  final covers = line.inputs.covers;
+
+  // A check that broke comes first. A missing input means the checks below it
+  // did not run, but it does not mean nothing ran: shear and flexure are
+  // computed without a fire period, so a broken check and a missing input can
+  // both be true, and the broken one is the thing a person must act on.
+  if (d.qUmaxMPa > 0 && d.qMPa > d.qUmaxMPa) {
+    return BeamVerdictResult(
+      BeamVerdict.fail,
+      'q ${d.qMPa.toStringAsFixed(2)} MPa over q_umax '
+      '${d.qUmaxMPa.toStringAsFixed(2)} MPa (Eq 4-27): the section is too small '
+      'in shear',
+    );
+  }
+
+  // overran is not a field on the design; it is only visible as the governing
+  // sentence it writes. It is read here rather than recomputed, so the two can
+  // never disagree.
+  if (d.governing.startsWith('no section fits the')) {
+    return BeamVerdictResult(BeamVerdict.fail, 'no section fits the headroom');
+  }
+
+  // A code table limit: table 2-26 asks a beam to be 180 mm wide when it is
+  // continuous and 250 mm when it is simply supported.
+  if (!covers.beamWidthOk) {
+    return BeamVerdictResult(
+      BeamVerdict.fail,
+      'the width is ${covers.beamWidthMm.toStringAsFixed(0)} mm against the '
+      '${covers.beamMinimumWidthMm.toStringAsFixed(0)} mm table 2-26 asks for '
+      '${covers.beamContinuous ? 'continuous' : 'simply supported'}',
+    );
+  }
+
+  // The fire period is an input. With none set the cover was never checked, and
+  // calling that a pass would show a line as clean that was never checked for
+  // fire at all.
+  if (line.inputs.firePeriodHours == null) {
+    return const BeamVerdictResult(
+      BeamVerdict.inputBlocked,
+      'no fire period set, so the cover was never checked against the table',
+    );
+  }
+
+  if (line.inputs.firePeriodHours != CoverInputs.firePeriodHours) {
+    return BeamVerdictResult(
+      BeamVerdict.review,
+      '${line.inputs.firePeriodHours!.toStringAsFixed(0)} h fire period: only '
+      'the two-hour row is transcribed, so no cover was checked against it',
+    );
+  }
+
+  // 75 mm is engineering judgement, not a code value (see beam_design.dart's
+  // own note on the floor). A person has to look at it; it is not a clause the
+  // line broke.
+  if (!d.shearOk) {
+    return BeamVerdictResult(
+      BeamVerdict.review,
+      'stirrups at ${d.stirrupSpacingMm.toStringAsFixed(0)} mm centres, below '
+      'the 75 mm the app treats as too tight to build',
+    );
+  }
+
+  return const BeamVerdictResult(
+    BeamVerdict.pass,
+    'every check that ran passed',
+  );
+}

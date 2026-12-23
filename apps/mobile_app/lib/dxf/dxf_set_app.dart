@@ -185,9 +185,10 @@ DxfDocument appShopSet({DxfDocument? stairSheet, DateTime? date}) {
       (stairIsSet()
           ? stairSheetDxf(
               detail: StairsProject.shared.detail,
+              model: model,
               projectName: name,
               levelNote: 'typical floor',
-              coverNote: coverNote,
+              cover: StairsProject.shared.cover,
               date: stamp,
               isDemo: isDemo,
             )
@@ -201,6 +202,8 @@ DxfDocument appShopSet({DxfDocument? stairSheet, DateTime? date}) {
     levelNote: levelNote,
     coverNote: coverNote,
     concreteNote: concreteNote,
+    covers: covers,
+    levels: AppState.instance.levels,
     stairSheet: stair,
     slabSettings: slabSettingsFromAppState(),
     walls: designWalls(projectWalls() ?? const <WallInput>[], demoWallConfig),

@@ -26,19 +26,95 @@ import 'dart:math' as math;
 /// would print a 400 mm column as 400 inches on a site copy.
 const int kDxfMillimetres = 4;
 
-/// One layer: the name a man sees in AutoCAD, and its colour number.
+/// One layer: the name a man sees in AutoCAD, and its colour.
 class DxfLayer {
-  const DxfLayer(this.name, this.color, {this.lineType = 'Continuous'});
+  const DxfLayer(
+    this.name,
+    this.color, {
+    this.lineType = 'Continuous',
+    this.lineWeightMm,
+    this.trueColor,
+  });
 
   final String name;
 
   /// An AutoCAD colour index: 1 red, 2 yellow, 3 green, 4 cyan, 5 blue,
   /// 6 magenta, 7 white/black, 8 grey, 9 light grey.
+  ///
+  /// 7 is white in model space on a black screen and black on paper, which is
+  /// the sheet a fixer takes to site and the sheet an office printer makes in
+  /// black and white. Colour on this drawing is not decoration: it says what a
+  /// line is, and the palette is [kDxfPalette].
   final int color;
+
+  /// The layer's colour as 24-bit RGB, when the index is not the colour wanted.
+  /// AutoCAD writes both and plots the true colour, so a shade that has to be
+  /// exact - the olive of a warning, which must print as a middle grey and not
+  /// as a pale hairline - is set here and [color] stays the nearest index for a
+  /// reader who opens the file in something that knows only the index.
+  final int? trueColor;
 
   /// The linetype every entity on the layer takes unless it names its own.
   final String lineType;
+
+  /// The printed width of every line on the layer, in mm, or null for the
+  /// drawing's default. Colour carried the weight in these drawings before
+  /// they were printed in one colour; the weight has to carry it now, or a
+  /// bar and the concrete around it print as the same grey.
+  final double? lineWeightMm;
 }
+
+/// The palette the sheets print in. Colour says what a line is, and nothing
+/// else on a sheet is coloured to look nice.
+///
+/// * [kDxfBlack] - the geometry: outlines, dimensions, text, tables, the frame.
+/// * [kDxfMainBarColor] - the main bars, bottom and top.
+/// * [kDxfLinkColor] - the links and stirrups.
+/// * [kDxfMeshColor] - the secondary steel and the mesh mats.
+/// * [kDxfNoteColor] - the notes.
+/// * [kDxfWarnColor] - a warning, and a conflict shown as a filled area.
+///
+/// Yellow (2) is not in the palette at all: it is AutoCAD's default model-space
+/// colour, and on white paper it is nearly invisible.
+const int kDxfBlack = 7;
+const int kDxfMainBarColor = 1;
+const int kDxfLinkColor = 5;
+
+/// The links, as the exact RGB. Index 5 is a full blue, and its luminance (29)
+/// is darker than the main bars' red (76): on a greyscale plot the links would
+/// print heavier than the bars they hold, which is backwards. This blue prints
+/// at 111, between the bars and the mesh.
+const int kDxfLinkRgb = 0x008CFF;
+const int kDxfMeshColor = 3;
+const int kDxfNoteColor = 30;
+
+/// The warning colour: a dark olive, written as true colour because the index
+/// for it does not exist. AutoCAD's index 50 is not a khaki at all - it is
+/// (255,255,0), plain yellow, which is the one colour this palette bans. The
+/// index written beside the true colour is the orange of [kDxfNoteColor], so a
+/// reader whose software ignores true colour still sees a colour from the
+/// palette rather than yellow.
+///
+/// The RGB is chosen for the print, not the screen: (128,100,0) has a luminance
+/// of 97, so on a greyscale plot it lands as a middle grey between the black
+/// geometry and the white paper.
+const int kDxfWarnColor = 30;
+const int kDxfWarnRgb = 0x806400;
+
+/// Every colour index a printed sheet may use. The warning's own shade is a
+/// true colour on top of its index; see [kDxfWarnRgb].
+const Set<int> kDxfPalette = {
+  kDxfBlack,
+  kDxfMainBarColor,
+  kDxfLinkColor,
+  kDxfMeshColor,
+  kDxfNoteColor,
+};
+
+/// The colours that must never appear on a printed sheet. Yellow and its
+/// index 50 are here twice over: 2 is the model-space default that made the
+/// first sheets unreadable, and 50 is the same yellow under another number.
+const Set<int> kDxfBannedColors = {2, 4, 6, 8, 9, 50};
 
 /// A point in millimetres.
 class DxfPoint {
@@ -233,9 +309,23 @@ class DxfDocument {
   /// Adds a layer once. A second call with the same name is ignored, so an
   /// element module can declare the layers it needs without knowing whether
   /// another already did.
-  void layer(String name, int color, {String lineType = 'Continuous'}) {
+  void layer(
+    String name,
+    int color, {
+    String lineType = 'Continuous',
+    double? lineWeightMm,
+    int? trueColor,
+  }) {
     if (layers.any((l) => l.name == name)) return;
-    layers.add(DxfLayer(name, color, lineType: lineType));
+    layers.add(
+      DxfLayer(
+        name,
+        color,
+        lineType: lineType,
+        lineWeightMm: lineWeightMm,
+        trueColor: trueColor,
+      ),
+    );
   }
 
   void line(
@@ -340,6 +430,39 @@ class DxfDocument {
     ),
   );
 
+  /// Grows every text and every dimension's own text by [k], leaving the
+  /// geometry where it is. A detail drawn at 1:1 and then placed on a sheet at
+  /// a scale of its own has its words shrunk with it; this puts the words back
+  /// at the size the sheet prints at, without moving a line.
+  void scaleText(double k) {
+    if (k == 1) return;
+    for (var i = 0; i < entities.length; i++) {
+      final e = entities[i];
+      if (e is DxfText) {
+        entities[i] = DxfText(
+          e.text,
+          at: e.at,
+          heightMm: e.heightMm * k,
+          layer: e.layer,
+          rotationDeg: e.rotationDeg,
+          align: e.align,
+          lineType: e.lineType,
+        );
+      } else if (e is DxfDimension) {
+        entities[i] = DxfDimension(
+          a: e.a,
+          b: e.b,
+          axis: e.axis,
+          lineAtMm: e.lineAtMm,
+          layer: e.layer,
+          textHeightMm: e.textHeightMm * k,
+          arrowMm: e.arrowMm * k,
+          textOverride: e.textOverride,
+        );
+      }
+    }
+  }
+
   /// Adds another drawing to this one, moved by [dx] and [dy]: the sheet of a
   /// set is an element's drawing placed at its own corner of the sheet.
   /// Adds [other]'s entities, moved and - when [scale] is not 1 - drawn at
@@ -354,7 +477,12 @@ class DxfDocument {
     double scale = 1,
   }) {
     for (final l in other.layers) {
-      layer(l.name, l.color);
+      layer(
+        l.name,
+        l.color,
+        lineWeightMm: l.lineWeightMm,
+        trueColor: l.trueColor,
+      );
     }
     for (final e in other.entities) {
       entities.add(_translated(e, dx, dy, scale));
@@ -467,9 +595,33 @@ class DxfDocument {
   ({double minX, double minY, double maxX, double maxY}) get extent =>
       _extent();
 
+  /// The extent of the drawing's geometry: every entity except text. A drawing
+  /// whose words are written by the sheet it lands on is measured by its lines,
+  /// not by words it did not draw.
+  ({double minX, double minY, double maxX, double maxY}) get geometryExtent =>
+      _extent(includeText: false);
+
+  /// The smallest text on the drawing, in drawing units. A drawing placed on a
+  /// sheet at a scale of its own prints its words at that scale, so this is the
+  /// number that decides whether the words are still readable on the paper.
+  double get smallestText {
+    var min = double.infinity;
+    for (final e in entities) {
+      final h = switch (e) {
+        DxfText(:final heightMm) => heightMm,
+        DxfDimension(:final textHeightMm) => textHeightMm,
+        _ => double.infinity,
+      };
+      if (h < min) min = h;
+    }
+    return min.isFinite ? min : 0;
+  }
+
   /// The drawing's own bounding box, so AutoCAD opens zoomed to the drawing
   /// rather than to the origin.
-  ({double minX, double minY, double maxX, double maxY}) _extent() {
+  ({double minX, double minY, double maxX, double maxY}) _extent({
+    bool includeText = true,
+  }) {
     var minX = double.infinity, minY = double.infinity;
     var maxX = -double.infinity, maxY = -double.infinity;
     void take(double x, double y) {
@@ -498,19 +650,49 @@ class DxfDocument {
           for (final p in [a, b, c, ?d]) {
             take(p.x, p.y);
           }
-        case DxfText(:final at, :final heightMm, :final text):
-          take(at.x, at.y);
-          take(at.x + text.length * heightMm * 0.6, at.y + heightMm);
-        case DxfDimension(:final a, :final b, :final axis, :final lineAtMm):
+        case DxfText(:final at, :final heightMm, :final text, :final align):
+          if (!includeText) continue;
+          // The box the words occupy, not the point they are anchored at: a
+          // right-aligned note grows leftwards, and a drawing measured by its
+          // anchor claims a width it does not take and then runs off the paper
+          // it is placed on.
+          final w = text.length * heightMm * 0.7;
+          final left = switch (align) {
+            DxfAlign.right => at.x - w,
+            DxfAlign.centre => at.x - w / 2,
+            DxfAlign.left => at.x,
+          };
+          take(left, at.y);
+          take(left + w, at.y + heightMm);
+        case DxfDimension(
+          :final a,
+          :final b,
+          :final axis,
+          :final lineAtMm,
+          :final textHeightMm,
+          :final textOverride,
+          :final measuredMm,
+        ):
           take(a.x, a.y);
           take(b.x, b.y);
+          var lineMidX = (a.x + b.x) / 2, lineMidY = (a.y + b.y) / 2;
           if (axis == DxfDimAxis.x) {
             take(a.x, lineAtMm);
             take(b.x, lineAtMm);
+            lineMidY = lineAtMm;
           } else if (axis == DxfDimAxis.y) {
             take(lineAtMm, a.y);
             take(lineAtMm, b.y);
+            lineMidX = lineAtMm;
           }
+          if (!includeText) continue;
+          // The number the dimension prints sits above its line, and a set that
+          // places a caption against the box the lines make writes it across
+          // the number: the words are part of the drawing's extent.
+          final label = textOverride ?? measuredMm.toStringAsFixed(0);
+          final lw = label.length * textHeightMm * 0.7;
+          take(lineMidX - lw / 2, lineMidY);
+          take(lineMidX + lw / 2, lineMidY + textHeightMm * 1.6);
       }
     }
     if (minX == double.infinity) {
@@ -549,6 +731,45 @@ class _DxfBuilder {
 
   /// A group code and its value. Codes are right-aligned in three columns, the
   /// way AutoCAD's own files write them.
+  /// A printed line width as the code the DXF's layer table carries:
+  /// hundredths of a millimetre, snapped to the widths AutoCAD's own table
+  /// offers. Null keeps -3, the drawing's default width.
+  static int _lineWeightCode(double? mm) {
+    if (mm == null || mm <= 0) return -3;
+    const table = [
+      0,
+      5,
+      9,
+      13,
+      15,
+      18,
+      20,
+      25,
+      30,
+      35,
+      40,
+      50,
+      53,
+      60,
+      70,
+      80,
+      90,
+      100,
+      106,
+      120,
+      140,
+      158,
+      200,
+      211,
+    ];
+    final want = (mm * 100).round();
+    var best = table.first;
+    for (final v in table) {
+      if ((v - want).abs() < (best - want).abs()) best = v;
+    }
+    return best;
+  }
+
   void _g(int code, Object value) {
     _out
       ..writeln(code.toString().padLeft(3))
@@ -766,9 +987,12 @@ class _DxfBuilder {
       _g(2, l.name);
       _g(70, 0);
       _g(62, l.color);
+      // 420 is the layer's true colour: AutoCAD plots it in preference to 62,
+      // so the shade on paper is the one this file asked for.
+      if (l.trueColor != null) _g(420, l.trueColor!);
       _g(6, l.lineType);
       if (l.name == 'Defpoints') _g(290, 0);
-      _g(370, -3);
+      _g(370, _lineWeightCode(l.lineWeightMm));
       _g(390, 'F'); // the default plot style handle, written below
     }
     _g(0, 'ENDTAB');

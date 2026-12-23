@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 // The bar shapes as his workbook's Bars sheet draws them, one per mark:
@@ -30,7 +32,7 @@ extension BarShapeText on BarShape {
     BarShape.topContinuous => 'top continuous',
     BarShape.extraTopLeft => 'extra top left',
     BarShape.extraTopRight => 'extra top right',
-    BarShape.stirrup => 'stirrups',
+    BarShape.stirrup => 'stirrups, closed, 135° hook',
   };
 }
 
@@ -67,47 +69,85 @@ class _ShapePainter extends CustomPainter {
         t = size.height * 0.30,
         b = size.height * 0.70;
     switch (shape) {
+      // One language for the ends, so a shape reads without its label: a plain
+      // end is a dot, a bar that runs past the box is a break (two slashes), and
+      // a bend is drawn as a bend. The upturns that used to sit on the straight
+      // and continuous bars read as hooks, and a bar that is cut straight would
+      // have been bent on site to match the picture.
       case BarShape.bottomStraight:
         canvas.drawLine(Offset(l, b), Offset(r, b), p);
-        // End hooks, the way his sheet shows a straight bar with its ends.
-        canvas.drawLine(Offset(l, b), Offset(l, b - 8), p);
-        canvas.drawLine(Offset(r, b), Offset(r, b - 8), p);
+        _end(canvas, Offset(l, b));
+        _end(canvas, Offset(r, b));
         break;
       case BarShape.bottomBentUp:
         canvas.drawLine(Offset(l, b), Offset(r * 0.55, b), p);
         canvas.drawLine(Offset(r * 0.55, b), Offset(r, t), p);
-        canvas.drawLine(Offset(l, b), Offset(l, b - 8), p);
+        _end(canvas, Offset(l, b));
+        _end(canvas, Offset(r, t));
         break;
       case BarShape.topContinuous:
-        canvas.drawLine(Offset(l, t), Offset(r, t), p);
-        canvas.drawLine(Offset(l, t), Offset(l, t + 8), p);
-        canvas.drawLine(Offset(r, t), Offset(r, t + 8), p);
+        canvas.drawLine(Offset(l - 3, t), Offset(r + 3, t), p);
+        _break(canvas, p, Offset(l - 1, t));
+        _break(canvas, p, Offset(r + 1, t));
         break;
       case BarShape.extraTopLeft:
         canvas.drawLine(Offset(l, t), Offset(r * 0.5, t), p);
-        canvas.drawLine(Offset(l, t), Offset(l, t + 8), p);
-        canvas.drawLine(Offset(r * 0.5, t), Offset(r * 0.5, t + 8), p);
+        _end(canvas, Offset(l, t));
+        _end(canvas, Offset(r * 0.5, t));
         break;
       case BarShape.extraTopRight:
         canvas.drawLine(Offset(r * 0.5, t), Offset(r, t), p);
-        canvas.drawLine(Offset(r, t), Offset(r, t + 8), p);
-        canvas.drawLine(Offset(r * 0.5, t), Offset(r * 0.5, t + 8), p);
+        _end(canvas, Offset(r * 0.5, t));
+        _end(canvas, Offset(r, t));
         break;
       case BarShape.stirrup:
-        final rect = Rect.fromLTRB(l + 6, t - 4, r - 6, b + 4);
-        canvas.drawRect(rect, p);
-        canvas.drawLine(
-          Offset(rect.left + 4, rect.top),
-          Offset(rect.left + 10, rect.top - 6),
+        // The closed tie with its hook, bent around the corner bar: the same
+        // detail the columns screen draws, small. A rectangle with two loose
+        // ticks at opposite corners (what was here) reads as a tie that is not
+        // closed and says nothing about the hook.
+        final rect = Rect.fromLTRB(l + 8, t - 2, r - 8, b + 2);
+        final legX = rect.left + 1;
+        final bar = Offset(legX + 3.4, rect.top + 3.4);
+        final tiePath = Path()
+          ..moveTo(bar.dx, rect.top)
+          ..lineTo(rect.right - 2, rect.top)
+          ..lineTo(rect.right - 2, rect.bottom)
+          ..lineTo(legX, rect.bottom)
+          ..lineTo(legX, bar.dy);
+        canvas.drawPath(tiePath, p..strokeJoin = StrokeJoin.round);
+        canvas.drawCircle(
+          bar,
+          2.2,
+          Paint()..color = _steel.withValues(alpha: 0.85),
+        );
+        canvas.drawArc(
+          Rect.fromCircle(center: bar, radius: 3.4),
+          math.pi,
+          135 * math.pi / 180,
+          false,
           p,
         );
+        final end = Offset(
+          bar.dx + 3.4 * math.cos(-math.pi / 4),
+          bar.dy + 3.4 * math.sin(-math.pi / 4),
+        );
         canvas.drawLine(
-          Offset(rect.right - 4, rect.bottom),
-          Offset(rect.right - 10, rect.bottom + 6),
+          end,
+          end + Offset(math.cos(math.pi / 4), math.sin(math.pi / 4)) * 9,
           p,
         );
         break;
     }
+  }
+
+  /// A plain end: the bar stops here and is cut straight.
+  void _end(Canvas canvas, Offset at) =>
+      canvas.drawCircle(at, 2.0, Paint()..color = _steel);
+
+  /// A bar that runs past the box: two short slashes across it, the usual break.
+  void _break(Canvas canvas, Paint p, Offset at) {
+    canvas.drawLine(at + const Offset(-1, -5), at + const Offset(3, 5), p);
+    canvas.drawLine(at + const Offset(3, -5), at + const Offset(7, 5), p);
   }
 
   @override

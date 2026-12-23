@@ -132,7 +132,7 @@ class StairDxf {
         barStart.x + (barEnd.x - barStart.x) * f,
         barStart.y + (barEnd.y - barStart.y) * f,
         input.barMm / 2 + 12,
-        layer: DxfLayers.links,
+        layer: DxfLayers.mesh,
       );
     }
 
@@ -248,7 +248,7 @@ class StairDxf {
       distAt,
       x + w - input.coverMm,
       distAt,
-      layer: DxfLayers.links,
+      layer: DxfLayers.mesh,
     );
 
     doc.dimension(
@@ -353,7 +353,7 @@ class StairDxf {
         : '${d.year}-${d.month.toString().padLeft(2, '0')}-'
               '${d.day.toString().padLeft(2, '0')}';
     doc.text(
-      'Rev $revision   $stamp${isDemo ? '   DEFAULT MODEL' : ''}',
+      'Rev $revision   $stamp',
       x: 0,
       y: y - 620,
       heightMm: 75,

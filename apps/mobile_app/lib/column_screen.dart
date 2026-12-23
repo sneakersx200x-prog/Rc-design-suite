@@ -20,12 +20,14 @@ import 'dxf/dxf_action.dart';
 import 'dxf/dxf_document.dart';
 import 'design/slab_drawings.dart';
 import 'design/element_status.dart';
+import 'design/tie_detail_drawing.dart';
 import 'design/tokens.dart';
 import 'l10n.dart';
 import 'guide_steps.dart';
 import 'report/column_pdf.dart';
 import 'report/report_action.dart';
 import 'number_input.dart';
+import 'stirrup_detail.dart';
 
 // ---- columns --------------------------------------------------------------
 // One row per active column and storey group, from the column engine, which is
@@ -173,13 +175,14 @@ class _ColumnScreenState extends State<ColumnScreen> {
       tabs: [tr('GROUPS'), tr('DETAIL')],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
-      actions: [
-        IconButton(
-          tooltip: tr(
-            'Design guide: every column step, with its clause and page',
-          ),
-          icon: const Icon(Icons.menu_book_outlined),
-          onPressed: () => Navigator.of(context).push(
+      children: [
+        // The guide is content about this sheet's own steps, not a general
+        // action: named where a reader looks for content, not a book icon in a
+        // row of four.
+        GuideRow(
+          title: 'Column guide',
+          subtitle: 'ECP 203/2025 · every step, its clause and its page',
+          onTap: () => Navigator.of(context).push(
             appRoute<void>(
               (_) => GuideStepsScreen(
                 title: tr('Column guide'),
@@ -191,8 +194,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
             ),
           ),
         ),
+        const SizedBox(height: 6),
+        ...(_tab == 0 ? _groups() : _detail()),
       ],
-      children: _tab == 0 ? _groups() : _detail(),
     );
   }
 
@@ -602,6 +606,25 @@ class _ColumnScreenState extends State<ColumnScreen> {
                       color: context.palette.mutedDeep,
                     ),
                   ),
+                  const SizedBox(height: 2),
+                  // The tie on the row itself: what a man buying steel needs
+                  // from the list without opening the detail - the bar, the two
+                  // spacings, how many, and how long each one is cut.
+                  Text(
+                    trf('tie {0} @ {1}/{2}   ·   {3} no.   ·   {4} m', [
+                      sym('Ø${mm(g.tie.diaMm)}'),
+                      sym(mm(g.tie.spacingMidMm)),
+                      sym(mm(g.tie.spacingEndMm)),
+                      sym('${g.tie.count}'),
+                      sym(g.tie.cutLengthM.toStringAsFixed(2)),
+                    ]),
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: ['NotoSansArabic'],
+                      fontSize: 8.5,
+                      color: context.palette.muted,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -944,6 +967,11 @@ class _ColumnScreenState extends State<ColumnScreen> {
         unit: 'mm',
       ),
       SheetValue(label: tr('Stirrup count'), value: '${g.stirrupCount}'),
+      SheetValue(
+        label: tr('Tie cut length, one'),
+        value: g.tie.cutLengthMm.toStringAsFixed(0),
+        unit: 'mm',
+      ),
       const SizedBox(height: 24),
       _editBlock(g),
       SectionLabel(
@@ -961,8 +989,13 @@ class _ColumnScreenState extends State<ColumnScreen> {
           bars: g.barCount,
           barDiaMm: g.barDiaMm,
           stirrupDiaMm: g.stirrupDiaMm,
+          // The cover is the design's, not this drawing's default: the tie has
+          // to sit where the engine put it or the picture is of another column.
+          coverMm: design.config.coverMm,
         ),
       ),
+      const SizedBox(height: 18),
+      _tieBlock(g),
       const SizedBox(height: 16),
       SheetValue(
         label: tr('Axial  Pu'),
@@ -1120,6 +1153,278 @@ class _ColumnScreenState extends State<ColumnScreen> {
       // group's own: the bars per column, and the links over its height.
       ScheduleBlock(schedule: columnElementSchedule(g)),
     ];
+  }
+
+  /// The tie as a detail: its shape, its hook, its dimensions, and the schedule
+  /// row that carries its length, its count and its weight.
+  ///
+  /// Every number here is read from [ColumnGroupResult.tie], the same object the
+  /// engine quantified this group with, so the drawing, the table and the
+  /// "Stirrup steel" line above cannot print three different answers.
+  Widget _tieBlock(ColumnGroupResult g) {
+    final t = g.tie;
+    final note = TextStyle(
+      fontFamily: 'Manrope',
+      fontFamilyFallback: const ['NotoSansArabic'],
+      fontSize: 9,
+      height: 1.5,
+      color: context.palette.mutedDeep,
+    );
+    return Column(
+      key: const ValueKey('tie-block'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SectionLabel(tr('THE TIE'), trailing: 'OWN ENGINE'),
+        const SizedBox(height: 8),
+        Container(
+          height: 230,
+          decoration: sheetCard(context.palette),
+          padding: const EdgeInsets.fromLTRB(2, 4, 2, 2),
+          child: TieDetailDrawing(tie: t, barCount: g.barCount),
+        ),
+        const SizedBox(height: 10),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(width: 150, height: 190, child: TieSpacingDrawing(tie: t)),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    trf(
+                      '{0} closed tie, {1} x {2} mm outside, {3} mm cover, hooked on the corner bar.',
+                      [
+                        tr(t.shape.label),
+                        sym(mm(t.widthNetMm)),
+                        sym(mm(t.depthNetMm)),
+                        sym(mm(t.coverMm)),
+                      ],
+                    ),
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontSize: 10.5,
+                      height: 1.35,
+                      color: context.palette.inkSoft,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    trf(
+                      '{0} at {1} centres in the middle of the storey and {2} over the confinement length at '
+                      'each end, which is the lap zone at the bottom of every storey. The hooks change corner '
+                      'from one tie to the next, so the column is not tied on one face all the way up '
+                      '(أصل تفصيل).',
+                      [
+                        sym('Ø${mm(t.diaMm)}'),
+                        sym(mm(t.spacingMidMm)),
+                        sym(mm(t.spacingEndMm)),
+                        sym('${t.count}'),
+                      ],
+                    ),
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontSize: 10,
+                      height: 1.4,
+                      color: context.palette.muted,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    trf(
+                      'The first tie sits half an end spacing off the face - {0} mm here - so it is not on '
+                      'the beam soffit where the beam\'s own bars run. The 2025 print we hold gives no '
+                      'explicit dimension for this, so it is a detailing principle (أصل تفصيل), not a cited '
+                      'clause; it changes no quantity, because the zone takes the same number of ties.',
+                      [sym(mm(t.spacingEndMm / 2))],
+                    ),
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontSize: 10,
+                      height: 1.4,
+                      color: context.palette.muted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        _tieSchedule(g),
+        if (t.hasZones) ...[
+          const SizedBox(height: 6),
+          Text(
+            trf(
+              'Per storey: {0} ties in each end zone at {1} mm, {2} in the middle at {3} mm, so {4} ties a '
+              'storey; {5} storeys plus the closing tie is {6}, the count above.',
+              [
+                sym('${t.endZoneTies}'),
+                sym(mm(t.spacingEndMm)),
+                sym('${t.midZoneTies}'),
+                sym(mm(t.spacingMidMm)),
+                sym('${t.tiesPerStorey}'),
+                sym('${t.storeys}'),
+                sym('${t.count}'),
+              ],
+            ),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 9.5,
+              height: 1.45,
+              color: context.palette.muted,
+            ),
+          ),
+        ],
+        const SizedBox(height: 10),
+        Text(
+          tr(
+            'The hook: a closed tie with a 135° bend and a 10Ø straight return, ECP 203-2025 '
+            'fig. 4-24, page 4-54. His workbook keeps a 75 mm floor on the return as well; it does not '
+            'bind at the Ø8 tie these columns use, and it is carried so the cut length is his cell\'s '
+            'number.',
+          ),
+          style: note,
+        ),
+        const SizedBox(height: 4),
+        Text(
+          tr(
+            'The net width and depth are the section less two covers, measured on the outside face of '
+            'the tie. That is a detailing convention (أصل تفصيل), not a code clause: measured on the '
+            'bar centreline the cut would be 4Ø shorter. Measured outside, a cut length comes out long '
+            'rather than short, which is the safe direction for a tie that has to close.',
+          ),
+          style: note,
+        ),
+      ],
+    );
+  }
+
+  /// The schedule: one row per mark, then the total. The total is the sum of the
+  /// rows above it, which is the only reason a total is worth printing.
+  Widget _tieSchedule(ColumnGroupResult g) {
+    final t = g.tie;
+    final cell = TextStyle(
+      fontFamily: 'Manrope',
+      fontFamilyFallback: const ['NotoSansArabic'],
+      fontSize: 9.5,
+      color: context.palette.ink,
+    );
+
+    Widget line(List<String> v, {bool bold = false}) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2.5),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 26,
+            child: Text(
+              v[0],
+              style: cell.copyWith(
+                fontWeight: bold ? FontWeight.w700 : FontWeight.w600,
+              ),
+            ),
+          ),
+          Expanded(
+            flex: 3,
+            child: Text(
+              v[1],
+              style: cell.copyWith(color: context.palette.muted, fontSize: 9),
+            ),
+          ),
+          SizedBox(
+            width: 40,
+            child: Text(
+              v[2],
+              style: cell.copyWith(color: context.palette.muted, fontSize: 9),
+            ),
+          ),
+          SizedBox(
+            width: 52,
+            child: Text(
+              v[3],
+              style: cell.copyWith(
+                fontWeight: bold ? FontWeight.w700 : FontWeight.w400,
+              ),
+            ),
+          ),
+          SizedBox(
+            width: 26,
+            child: Text(v[4], style: cell, textAlign: TextAlign.right),
+          ),
+          SizedBox(
+            width: 56,
+            child: Padding(
+              padding: const EdgeInsets.only(right: 4),
+              child: Text(v[5], style: cell, textAlign: TextAlign.right),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    final rows = <Widget>[
+      line([
+        'S1',
+        trf('closed tie, {0}, hook {1}°', [
+          tr(t.shape.label),
+          sym(mm(t.hook.angleDeg)),
+        ]),
+        sym('Ø${mm(t.diaMm)}'),
+        sym('${t.cutLengthM.toStringAsFixed(2)} m'),
+        sym('${t.count}'),
+        sym('${t.outerKg.toStringAsFixed(1)} kg'),
+      ]),
+      if (t.innerTieCount > 0)
+        line([
+          'S2',
+          trf('inner ties, {0} per set at 0.6 of the outer', [
+            sym('${t.innerTieCount}'),
+          ]),
+          sym('Ø${mm(t.diaMm)}'),
+          '\u2014',
+          sym('${t.innerTieCount * t.count}'),
+          sym('${t.innerKg.toStringAsFixed(1)} kg'),
+        ]),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        line([
+          tr('Mark'),
+          tr('Shape'),
+          tr('Bar'),
+          tr('Cut'),
+          tr('No.'),
+          tr('Weight'),
+        ]),
+        Divider(height: 8, thickness: 0.5, color: context.palette.hairline),
+        ...rows,
+        Divider(height: 8, thickness: 0.5, color: context.palette.hairline),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 3),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  tr('Total'),
+                  style: cell.copyWith(fontWeight: FontWeight.w700),
+                ),
+              ),
+              Text(
+                sym('${t.totalKg.toStringAsFixed(1)} kg'),
+                style: cell.copyWith(fontWeight: FontWeight.w700),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
   }
 
   /// His numbers for this row: the section and the load. They are the design's

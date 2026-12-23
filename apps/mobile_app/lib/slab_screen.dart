@@ -137,12 +137,31 @@ class _SlabScreenState extends State<SlabScreen> {
   String get _statusWord =>
       _tab == 0 && _panelWord != null ? _panelWord! : _status.label();
 
+  /// The sentence behind the chip: what the word means here, and how many
+  /// panels are asking.
+  String get _statusHint {
+    final full = _statusWord;
+    final parts = full.split(' · ');
+    final count = parts.length > 1 ? parts[1] : null;
+    final word = parts.first;
+    if (count == null) {
+      return '$word: what a panel asks is written on its own row.';
+    }
+    return '$word: $count panels still ask something, and what each one asks '
+        'is written on its row.';
+  }
+
   @override
   Widget build(BuildContext context) {
     return SheetScaffold(
       title: tr('Slabs'),
       subtitle: tr('PANELS, THEN THE ONE-WAY DESIGN'),
-      stateWord: _statusWord,
+      // The chip carries one word. The count that used to ride with it
+      // ('PARTIAL · 6 of 6') widened the chip until the eyebrow beside it
+      // clipped, and an eyebrow that reads 'PANELS, THEN THE ONE-WAY DES…' is
+      // worse than a count the reader can find one line down.
+      stateWord: _statusWord.split(' · ').first,
+      stateHint: _statusHint,
       stateColor: _status.colour(context),
       // One screen for the slabs. The first tab is every bay in the model, with
       // the one thickness the floor is built to; the three after it are the

@@ -54,7 +54,7 @@ class CombinedFootingInput {
   final double gammaC;
 
   /// The column's position on the footing: 1 interior, 2 edge, 3 corner. It
-  /// selects alpha in 4-46-a of 4-2-4-2-3, which was a const 4 before.
+  /// selects alpha in 4-46-a of 4-2-2-3, which was a const 4 before.
   final int columnType;
   final double thicknessMm, widthMm, coverMm, bottomBarMm, topBarMm;
   final bool strap;
@@ -370,7 +370,7 @@ class CombinedFootingDesign {
       1.0,
       math.pow(1000 / effectiveDepthMm, 0.25).toDouble(),
     );
-    // 4-2-4-2-3 by column position: alpha = 4 interior / 3 edge / 2 corner in
+    // 4-2-2-3 by column position: alpha = 4 interior / 3 edge / 2 corner in
     // 4-46-a. It was a const 4, so an edge or corner column was given the
     // interior capacity.
     final alpha = switch (i.columnType) {

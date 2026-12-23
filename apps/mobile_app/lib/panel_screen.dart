@@ -215,13 +215,27 @@ class _PanelScreenState extends State<PanelScreen> {
           ),
           const SizedBox(height: 8),
           if (!r.applicable)
-            Text(
-              r.note,
-              style: TextStyle(
-                color: context.palette.review,
-                fontSize: 12,
-                height: 1.4,
-              ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  r.note,
+                  style: TextStyle(
+                    color: context.palette.review,
+                    fontSize: 12,
+                    height: 1.4,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                _kv(
+                  't',
+                  '${r.thickness.toStringAsFixed(0)} mm',
+                  r.thicknessVerdict,
+                  color: r.thicknessOk
+                      ? context.palette.pass
+                      : context.palette.fail,
+                ),
+              ],
             )
           else
             Column(
@@ -247,6 +261,14 @@ class _PanelScreenState extends State<PanelScreen> {
                   'As-',
                   '${r.asNeg.toStringAsFixed(0)} mm²/m',
                   r.mNeg <= 0 ? '—' : 'fcd·b·x/fyd ≥ As,min',
+                ),
+                _kv(
+                  't',
+                  '${r.thickness.toStringAsFixed(0)} mm',
+                  r.thicknessVerdict,
+                  color: r.thicknessOk
+                      ? context.palette.pass
+                      : context.palette.fail,
                 ),
                 _kv(
                   'Mu,lim',

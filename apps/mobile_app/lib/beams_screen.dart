@@ -3,8 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import 'app_state.dart';
 import 'beam_line_screen.dart';
 import 'beam_loads.dart';
+import 'beam_verdict.dart';
+import 'design/element_status.dart';
 import 'building_model.dart';
 import 'frame_loads_screen.dart';
+import 'design/sheet_scaffold.dart';
 import 'design/system/tokens.dart';
 import 'l10n.dart';
 import 'guide_steps.dart';
@@ -55,89 +58,119 @@ class _BeamsScreenState extends State<BeamsScreen> {
   Widget build(BuildContext context) {
     final p = Palette.of(Theme.of(context).brightness);
     final lines = model.beamLines;
-    return Scaffold(
-      backgroundColor: p.background,
-      appBar: AppBar(
-        backgroundColor: p.surface,
-        foregroundColor: p.textPrimary,
-        elevation: 0,
-        title: Text(tr('Beams')),
-        actions: [
-          IconButton(
-            tooltip: tr(
-              'Design guide: every beam step, with its clause and page',
-            ),
-            icon: const Icon(Icons.menu_book_outlined),
-            onPressed: () => Navigator.of(context).push(
-              appRoute<void>(
-                (_) => GuideStepsScreen(
-                  title: tr('Beam guide'),
-                  subtitle: tr(
-                    'ECP 203/2025 · every step, its clause and its page',
-                  ),
-                  steps: beamGuideStepData(),
+    // One verdict for the sheet, from the worst line: a screen that says PASS
+    // while one beam cannot be designed is the defect this fixes.
+    final verdicts = [
+      for (final line in lines)
+        beamVerdictOf(
+          designBeamLineWithLoads(model, line, columnWidthM: model.columnSideM),
+        ),
+    ];
+    final worst = verdicts.isEmpty
+        ? null
+        : verdicts.reduce(
+            (a, b) => a.verdict.priority <= b.verdict.priority ? a : b,
+          );
+    final failing = verdicts
+        .where((v) => v.verdict != BeamVerdict.pass)
+        .toList();
+    // The same chrome as the other four sheets: back arrow, name, eyebrow, its
+    // own actions. No state chip: the beams screen computes a design per line
+    // and does not reduce it to one word, and a chip that says WORKING because
+    // the screen happens to look fine is a claim nobody measured.
+    return SheetScaffold(
+      title: 'Beams',
+      subtitle: 'BEAMS / BY LINE',
+      stateWord: worst?.verdict.en,
+      stateColor: worst == null
+          ? null
+          : switch (worst.verdict) {
+              BeamVerdict.pass => ElementStatus.working.colour(context),
+              BeamVerdict.review => ElementStatus.review.colour(context),
+              BeamVerdict.fail ||
+              BeamVerdict.inputBlocked => ElementStatus.fail.colour(context),
+            },
+      stateHint: worst == null
+          ? null
+          : '${worst.verdict.en}: ${worst.reason}. '
+                '${failing.isEmpty ? 'All ${verdicts.length} lines pass.' : '${failing.length} of ${verdicts.length} lines ask something; the first is: ${failing.first.reason}.'}',
+      tabs: const ['BEAMS'],
+      tabIndex: 0,
+      onTab: (_) {},
+      actions: [
+        IconButton(
+          tooltip: tr('Frame loads'),
+          icon: const Icon(Icons.stacked_line_chart),
+          onPressed: () =>
+              Navigator.of(context)
+                  .push(appRoute<void>((_) => const FrameLoadsScreen())),
+        ),
+      ],
+      children: [
+        // The guide is content about this sheet's own steps, not a general
+        // action: named where a reader looks for content, not a book icon in
+        // the bar beside the frame-loads button.
+        GuideRow(
+          title: 'Beam guide',
+          subtitle: 'ECP 203/2025 · every step, its clause and its page',
+          onTap: () => Navigator.of(context).push(
+            appRoute<void>(
+              (_) => GuideStepsScreen(
+                title: tr('Beam guide'),
+                subtitle: tr(
+                  'ECP 203/2025 · every step, its clause and its page',
                 ),
+                steps: beamGuideStepData(),
               ),
             ),
           ),
-          IconButton(
-            tooltip: tr('Frame loads'),
-            icon: const Icon(Icons.stacked_line_chart),
-            onPressed: () =>
-                Navigator.of(context)
-                    .push(appRoute<void>((_) => const FrameLoadsScreen())),
-          ),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(Space.lg),
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  tr('Every beam line in the model, designed by the app'),
-                  style: Type.body(p),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: Space.xs),
-          Text(
-            tr(
-              'No file is needed for this list. The load is the panel reduction for the slab plus the '
-              'wall and the beam\'s own weight, both factored; the analysis is a continuous beam over '
-              'each line\'s own spans. Tap a line for its shear, moment and steel.',
-            ),
-            style: Type.caption(p),
-          ),
-          const SizedBox(height: Space.md),
-          Row(
-            children: [
-              Expanded(child: Text(tr('Design load'), style: Type.caption(p))),
-              Text(
-                '${loadKnm2.toStringAsFixed(3)} kN/m²',
-                style: Type.value(p).copyWith(fontSize: 13),
-              ),
-            ],
-          ),
-          const SizedBox(height: Space.lg),
-          for (final line in lines) ...[
-            _LineRow(
-              line: line,
-              design: designBeamLineWithLoads(
-                model,
-                line,
-                columnWidthM: model.columnSideM,
-              ),
-              onTap: () => Navigator.of(context).push(
-                appRoute<void>((_) => BeamLineScreen(line: line, model: model)),
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                tr('Every beam line in the model, designed by the app'),
+                style: Type.body(p),
               ),
             ),
-            const SizedBox(height: Space.sm),
           ],
+        ),
+        const SizedBox(height: Space.xs),
+        Text(
+          tr(
+            'No file is needed for this list. The load is the panel reduction for the slab plus the '
+            'wall and the beam\'s own weight, both factored; the analysis is a continuous beam over '
+            'each line\'s own spans. Tap a line for its shear, moment and steel.',
+          ),
+          style: Type.caption(p),
+        ),
+        const SizedBox(height: Space.md),
+        Row(
+          children: [
+            Expanded(child: Text(tr('Design load'), style: Type.caption(p))),
+            Text(
+              '${loadKnm2.toStringAsFixed(3)} kN/m²',
+              style: Type.value(p).copyWith(fontSize: 13),
+            ),
+          ],
+        ),
+        const SizedBox(height: Space.lg),
+        for (final line in lines) ...[
+          _LineRow(
+            line: line,
+            design: designBeamLineWithLoads(
+              model,
+              line,
+              columnWidthM: model.columnSideM,
+            ),
+            onTap: () => Navigator.of(context).push(
+              appRoute<void>((_) => BeamLineScreen(line: line, model: model)),
+            ),
+          ),
+          const SizedBox(height: Space.sm),
         ],
-      ),
+      ],
     );
   }
 }

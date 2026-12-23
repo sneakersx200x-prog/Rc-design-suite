@@ -16,8 +16,8 @@ import 'loads_engine.dart';
 import 'slab_drawing.dart';
 import 'slab_engine.dart';
 import 'slab_panel_3d.dart';
+import 'slab_panel_continuity.dart';
 import 'slab_schedule.dart';
-import 'slab_thickness_path.dart';
 import 'slab_two_way.dart';
 import 'number_input.dart';
 import 'design/project_model.dart';
@@ -265,7 +265,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
     final long = lx > ly ? lx : ly;
     final short = lx > ly ? ly : lx;
     if (short <= 0 || long / short >= 2) return null;
-    final c = _continuityOf(p, _model.panels);
+    final c = panelContinuity(p, _model.panels);
     return designTwoWaySolid(
       shortSpan: short,
       longSpan: long,
@@ -391,64 +391,6 @@ class _SlabPanelListState extends State<SlabPanelList> {
   /// the row prints. The row and the badge both read this, so the word at the
   /// top of the screen and the word on a row can never disagree.
 
-  /// The continuity of a panel's two directions, read from the panels beside
-  /// it: an edge that another panel shares is a continuous edge. The short
-  /// direction's edges are the two that run the long way, and the long
-  /// direction's are the two that run the short way.
-  ///
-  /// It used to be the literals 1 and 1, which is the sheet's own panel and
-  /// nothing else: every panel in a project was designed as if both of its
-  /// directions continued, whether it sat in the middle of a floor or on the
-  /// edge of the building.
-  ({int shortSide, int longSide}) _continuityOf(
-    PanelNode p,
-    List<PanelNode> all,
-  ) {
-    const eps = 1e-6;
-    bool shares(bool Function(PanelNode q) test) => all.any(test);
-    // Short direction: the edges at y0 and y1, each running along x.
-    final south = shares(
-      (q) =>
-          q.id != p.id &&
-          (q.y1 - p.y0).abs() < eps &&
-          q.x0 < p.x1 - eps &&
-          q.x1 > p.x0 + eps,
-    );
-    final north = shares(
-      (q) =>
-          q.id != p.id &&
-          (q.y0 - p.y1).abs() < eps &&
-          q.x0 < p.x1 - eps &&
-          q.x1 > p.x0 + eps,
-    );
-    final west = shares(
-      (q) =>
-          q.id != p.id &&
-          (q.x1 - p.x0).abs() < eps &&
-          q.y0 < p.y1 - eps &&
-          q.y1 > p.y0 + eps,
-    );
-    final east = shares(
-      (q) =>
-          q.id != p.id &&
-          (q.x0 - p.x1).abs() < eps &&
-          q.y0 < p.y1 - eps &&
-          q.y1 > p.y0 + eps,
-    );
-    final lx = p.x1 - p.x0, ly = p.y1 - p.y0;
-    // Which pair is the short direction depends on the panel's own shape.
-    final shortIsX = lx <= ly;
-    return shortIsX
-        ? (
-            shortSide: (south ? 1 : 0) + (north ? 1 : 0),
-            longSide: (west ? 1 : 0) + (east ? 1 : 0),
-          )
-        : (
-            shortSide: (west ? 1 : 0) + (east ? 1 : 0),
-            longSide: (south ? 1 : 0) + (north ? 1 : 0),
-          );
-  }
-
   ElementStatus _panelStatus(PanelNode p, double thickness) {
     final lx = p.x1 - p.x0, ly = p.y1 - p.y0;
     final long = lx > ly ? lx : ly, short = lx > ly ? ly : lx;
@@ -465,6 +407,12 @@ class _SlabPanelListState extends State<SlabPanelList> {
         hasDeflectionPath: false,
       );
     }
+    // One continuity for the panel, read once and used by the design and by
+    // the check. The row used to be designed at the literal 1 - the sheet's own
+    // panel and nothing else - while its thickness was checked at the
+    // continuity the panels beside it actually give, so one panel had two
+    // answers and the design was not the one the badge described.
+    final c = panelContinuity(p, _model.panels);
     final r = designOneWayPanel(
       spanM: short,
       otherSpanM: long,
@@ -474,16 +422,12 @@ class _SlabPanelListState extends State<SlabPanelList> {
       thickness: thickness,
       cover: 20,
       barDiameter: 10,
-      continuity: 1,
+      continuity: c.shortSide,
     );
     if (!r.applicable) return ElementStatus.partial;
-    // One-way: cl. 6-2-1-2-2 puts a floor under the thickness too, L/30, L/35
-    // or L/40 by support condition, and never under 80 mm.
-    final minMm = oneWayMinThicknessMm(
-      spanMm: short * 1000,
-      continuity: _continuityOf(p, _model.panels).shortSide,
-    );
-    if (thickness < minMm) return ElementStatus.review;
+    // The thickness verdict is the engine's own: cl. 6-2-1-2-2, L/30, L/35 or
+    // L/40 by support condition and never under 80 mm.
+    if (!r.thicknessOk) return ElementStatus.review;
     return r.shearOk ? ElementStatus.working : ElementStatus.review;
   }
 
@@ -511,6 +455,9 @@ class _SlabPanelListState extends State<SlabPanelList> {
     final long = lx > ly ? lx : ly;
     final short = lx > ly ? ly : lx;
     final ratio = short <= 0 ? 0.0 : long / short;
+    // The same continuity the badge is computed from, so the row and the word
+    // above it describe one design.
+    final c = panelContinuity(p, _model.panels);
     final r = designOneWayPanel(
       spanM: short,
       otherSpanM: long,
@@ -520,7 +467,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
       thickness: thickness,
       cover: 20,
       barDiameter: 10,
-      continuity: 1,
+      continuity: c.shortSide,
     );
     final twoWay = ratio < 2;
     final tw = twoWay ? _twoWayDesign(p, thickness) : null;

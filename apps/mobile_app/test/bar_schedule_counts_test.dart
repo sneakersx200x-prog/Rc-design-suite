@@ -5,6 +5,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/bar_schedule.dart';
 import 'package:astruct/bar_schedules.dart';
 import 'package:astruct/beam_design.dart';
 import 'package:astruct/beam_loads.dart';
@@ -171,7 +172,23 @@ void main() {
       '${links.count} links + ${cross.count} crossties = ${links.weightKg + cross.weightKg} kg '
       'against the engine\'s stirrup steel ${g.stirrupSteelKg.toStringAsFixed(1)} kg',
     );
-    expect(links.weightKg + cross.weightKg, closeTo(g.stirrupSteelKg, 0.01));
+    // The rows carry steel the engine's length leaves out: the 10 d hooks on the
+    // crossties and the quarter turn at every bend, on the links and on the
+    // crossties. That steel is named here and added to the engine's figure, so
+    // the test is an equation rather than an inequality that hides a drift.
+    // The links already carry their own bend in the cut length; the crossties
+    // are the rows that add the 10 d hooks and the quarter turns the engine's
+    // 0.6-of-a-link figure leaves out.
+    final chairsKg =
+        (2 * hookBendMm(g.stirrupDiaMm) +
+            2 * math.max(10 * g.stirrupDiaMm, 75)) *
+        cross.count /
+        1000 *
+        barKgPerM(g.stirrupDiaMm);
+    expect(
+      links.weightKg + cross.weightKg,
+      closeTo(g.stirrupSteelKg + chairsKg, 0.01),
+    );
   });
 
   test('a web that widens in the search cannot leave a link cut for the old width', () {

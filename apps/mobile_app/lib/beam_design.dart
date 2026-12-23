@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'k_limits.dart';
 
 import 'beam_engine.dart';
+import 'stirrup_detail.dart';
+import 'torsion_engine.dart';
 import 'cover_inputs.dart';
 import 'continuous_beam.dart';
 
@@ -33,6 +35,10 @@ class BeamDesignInputs {
     this.shearOverrideKN = 0,
     this.momentOverrideKNm = 0,
     this.hoggingOverrideKNm = 0,
+    this.torsionKNm = 0,
+    this.torsionType,
+    this.torsionWallMm = 0,
+    this.torsionLongBarMm = 16,
   });
 
   final double widthMm, fcu, fy, coverMm, bottomBarMm, topBarMm, stirrupMm;
@@ -70,6 +76,18 @@ class BeamDesignInputs {
 
   /// The hogging the top steel is sized for, from the same envelope.
   final double hoggingOverrideKNm;
+
+  /// The torsion this beam carries, kN.m, and which kind it is. The section is
+  /// chosen with it, not designed first and checked after: a section that cannot
+  /// carry the torsion is not a candidate at all.
+  final double torsionKNm;
+  final TorsionType? torsionType;
+
+  /// A hollow section's wall thickness, mm. Zero is a solid section.
+  final double torsionWallMm;
+
+  /// The diameter of the additional longitudinal torsion bars.
+  final double torsionLongBarMm;
 }
 
 class BeamDesign {
@@ -100,6 +118,10 @@ class BeamDesign {
     required this.hoggingKNm,
     required this.columnWidthM,
     required this.shearKN,
+    required this.lateralLine,
+    required this.bearingLine,
+    this.lateralOk = false,
+    this.bearingOk = false,
   });
 
   final double depthMm;
@@ -151,6 +173,15 @@ class BeamDesign {
 
   /// The design shear the stirrups were sized against, kN.
   final double shearKN;
+
+  /// cl 6-3-1-7, in words, including when the unbraced length was not held so
+  /// the check was not made. Never empty: a check that was not made says so.
+  final String lateralLine;
+
+  /// cl 4-2-4-1, in words, on the same terms as [lateralLine].
+  final String bearingLine;
+
+  final bool lateralOk, bearingOk;
 
   /// True when the shear is carried, either by the concrete alone or by
   /// stirrups at a spacing that can be built.
@@ -246,6 +277,25 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
 
   final hisDepth = hisDepthMm();
 
+  // The length over which the torsion steel is counted: the longest span on the
+  // line, because that is where a torsion moment has the most length to run.
+  final torsionRegionM = result.spans.isEmpty
+      ? 0.0
+      : result.spans.map((s) => s.lengthM).reduce(math.max);
+  // The two checks the engine makes beyond flexure and shear, and the inputs
+  // each needs. The unbraced lateral length is taken as the longest span: the
+  // slab does restrain the top flange, but crediting it is a claim about
+  // continuous restraint that nothing here measures, so the check runs on the
+  // span and a beam over the limit is flagged rather than passed.
+  final longestSpanM = result.spans.isEmpty
+      ? 0.0
+      : result.spans.map((e) => e.lengthM).reduce(math.max);
+  final unbracedMm = longestSpanM * 1000;
+  // Bearing is the reaction at the support, which is every span pushing in
+  // together. That is not the one-sided shear at the face the stirrups are
+  // sized for, and the two must not be swapped.
+  final bearingKN = result.designShear;
+
   // A stirrup spacing below this is not a design, it is a section that is too
   // small. 75 mm is engineering judgement, not a code value, and the screen
   // says so.
@@ -312,6 +362,15 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
           flangeWidth: inp.flangeWidthMm,
           stirrupLegs: legs,
           stirrupBar: bar,
+          torsionKnm: inp.torsionKNm,
+          torsionType: inp.torsionType,
+          torsionStirrupBar: bar,
+          torsionLongBarMm: inp.torsionLongBarMm,
+          hollowWallMm: inp.torsionWallMm,
+          clearSpanM: torsionRegionM,
+          unbracedLengthMm: unbracedMm,
+          supportWidthMm: inp.columnWidthM * 1000,
+          bearingReactionKN: bearingKN,
         );
         final spacing = r.sSupport > 0 ? r.sSupport : r.sMax;
         // When the concrete alone cannot carry the shear, the stirrups are
@@ -320,6 +379,13 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
         // not a margin, so a section that needs stirrups is detailed with at
         // least T10. It is a detailing rule of this app, not a code clause.
         if (r.q > r.qcu && bar < 10) continue;
+        // A section that cannot carry the torsion is not a candidate.
+        if (inp.torsionKNm > 0 &&
+            (r.torsion == null ||
+                r.torsion!.refused ||
+                r.torsion!.steel == null)) {
+          continue;
+        }
         if (r.muLimTop >= mu && spacing >= minBuildableSpacingMm) {
           return (true, r, depth, w, legs, bar);
         }
@@ -416,6 +482,12 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
       hoggingKNm: asNeg,
       columnWidthM: inp.columnWidthM,
       shearKN: q,
+      lateralLine:
+          'not checked: no section was sized, so there is no section to '
+          'check for lateral slenderness (cl 6-3-1-7, p.6-3-8)',
+      bearingLine:
+          'not checked: no section was sized, so there is no loaded area to '
+          'check for bearing (cl 4-2-4-1, p.4-49)',
       assumptions: const [
         'No section up to 1400 mm deep and 400 mm wide carries this moment and this shear with a '
             'buildable stirrup spacing. The section is not sized, and nothing is shown as if it were.',
@@ -489,6 +561,10 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
     hoggingKNm: asNeg,
     columnWidthM: inp.columnWidthM,
     shearKN: q,
+    lateralLine: chosen.lateralLine,
+    bearingLine: chosen.bearingLine,
+    lateralOk: chosen.lateralOk,
+    bearingOk: chosen.bearingOk,
     assumptions: [
       'The section is the engine\'s: depth, width and stirrup arrangement are chosen here, starting '
           'from his 250 mm width.',
@@ -505,26 +581,38 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
 }
 
 final _dummy = BeamResult(
-  0,
-  0,
-  0,
-  0,
-  0,
-  0,
-  0,
-  0,
-  0,
-  '',
-  '',
-  0,
-  0,
-  0,
-  0,
-  0,
-  0,
-  0,
-  0,
-  0,
+  0, // dBottom
+  0, // dTop
+  0, // asMin
+  0, // asPos
+  0, // asNegLeft
+  0, // asNegRight
+  0, // muLimTop
+  0, // q
+  0, // qcu
+  '', // qBoundary
+  '', // asBoundary
+  0, // sSupport
+  0, // sCalc
+  0, // sMax
+  0, // asv
+  0, // asvReq
+  0, // count
+  0, // linkBarLength
+  0, // stirrupKg
+  0, // qUmax
+  StirrupDetail.of(
+    bMm: 0,
+    hMm: 0,
+    coverMm: 0,
+    diaMm: 8,
+    barDiaMm: 16,
+    spacingMidMm: 0,
+    spacingEndMm: 0,
+    count: 0,
+    innerTieCount: 0,
+  ),
+  2, // legs
 );
 
 /// The fire line, read from the cover he typed rather than from a sentence

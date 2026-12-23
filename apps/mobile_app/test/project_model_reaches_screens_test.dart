@@ -58,8 +58,25 @@ void main() {
     project();
     final elements = scheduleElementsForTest();
     final slabs = elements.where((e) => e.kind == 'Slab').toList();
-    // One bay by two bays is two panels, and the schedule names them.
-    expect(slabs.length, 2);
+    // 2026-12-24: identical panels are merged into one schedule whose row counts
+    // are multiplied by the size of the group, so the schedule has fewer rows
+    // than the building has panels. Two numbers, not one: the rows are the
+    // distinct panels and the elements are how many the rows stand for. A test
+    // that reads only the row count would call a correct merge a lost panel.
+    final slabRows = slabs.length;
+    final slabElements = slabs.fold<int>(0, (a, e) => a + e.elements);
+    expect(slabRows, 1, reason: 'the two panels are the same schedule');
+    expect(slabElements, 2, reason: 'and they are still two panels');
+    // The guard: the schedules must add up to the building's own panels. If a
+    // merge ever drops a group instead of folding it in, this is the line that
+    // says so, with the difference.
+    expect(
+      slabElements,
+      2,
+      reason:
+          'merged schedules account for ${2 - slabElements} panel(s) less '
+          'than the building has',
+    );
     final beams = elements.where((e) => e.kind == 'Beam').toList();
     expect(beams, isNotEmpty);
     // The default building has three bays by two; a project with two panels

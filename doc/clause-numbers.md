@@ -23,7 +23,7 @@ a screen. A wrong clause number in a comment is worse than no comment.**
 | 4-2-2-4 | shear friction | 4-32 | 4-2-2-4 |
 | 4-2-2-5 | short cantilevers | 4-33 | 5-2-2-4 |
 | 4-2-3 | elements under bending moments | 4-37 | 3-2-4 |
-| 4-2-4 | deep beams | 4-40 | 4-2-4 |
+| 4-2-4 | bearing at a support | 4-49 | 4-2-4 |
 | 4-2-5 | critical sections for moments | 4-43 | 5-2-4 |
 | 4-4 | serviceability limit states | 4-60 | 4-4 |
 

@@ -7,8 +7,9 @@
 // area his schedule states for each column is kept beside it as the check.
 
 import 'beam_loads.dart';
-import 'load_model.dart';
 import 'design/site_geometry.dart';
+import 'layout_engine.dart';
+import 'load_model.dart';
 
 class ColumnNode {
   const ColumnNode({
@@ -206,6 +207,8 @@ class BuildingModel {
     this.beamWidthMmPerLine = const {},
     this.footings,
     this.site,
+    this.openings = const [],
+    this.explicitColumns,
   }) : xSpans = xSpans ?? const [5, 5, 5],
        ySpans = ySpans ?? const [6, 6],
        loads = loads ?? const LoadModel(),
@@ -240,9 +243,37 @@ class BuildingModel {
   final List<WallNode>? walls;
   final List<FootingNode>? footings;
 
+  /// The plot the building stands on, as the project stores it: the outline,
+  /// the setbacks and the datum. Null means the rectangle the spans make, which
+  /// is what every project had before the site existed.
+  final SiteModel? site;
+
+  /// The site as geometry: his polygon when he drew one, the rectangle from his
+  /// spans when he did not, with every setback pushed in. Everything that places
+  /// or clips a column reads this, so a column outside the buildable polygon is
+  /// not in the model at all.
+  SiteGeometry? get siteGeometry => _siteGeometry ??= site != null
+      ? SiteGeometry.of(site!)
+      : SiteGeometry.of(SiteModel.rectangle(widthM: widthM, depthM: depthM));
+  SiteGeometry? _siteGeometry;
+
+  /// Openings in the slab (a light well, a shaft). A column inside one is not a
+  /// column: it is removed from the model.
+  final List<List<SitePoint>> openings;
+
+  /// The columns the site layout put down, when a grid was taken from it. A grid
+  /// the engine placed on a plot that is not a rectangle cannot be written as
+  /// two lists of spans, so the columns themselves are what the model keeps.
+  final List<ColumnNode>? explicitColumns;
+
   /// The wall line load on an exterior beam line, kN/m. His Loads C43 gives
   /// 11.024, and his Beams sheet adds it, factored, to every exterior line.
-  double get wallLoadKNm => 11.024;
+  ///
+  /// It is not a constant here any more: it is the wall's weight per square
+  /// metre times the height it stands in, the same product the load chain uses.
+  /// A wall weighed twice, differently, in two modules is a number nobody can
+  /// trust.
+  double get wallLoadKNm => loads.wallKnm;
 
   /// His dead-load factor, Tables C9.
   double get deadFactor => 1.4;
@@ -358,19 +389,16 @@ class BuildingModel {
   double get widthM => xSpans.fold(0.0, (a, b) => a + b);
   double get depthM => ySpans.fold(0.0, (a, b) => a + b);
 
-  /// The site, when the project has an outline of its own. Null means the
-  /// building stands on the rectangle its spans make, which is what every
-  /// project had before the site existed.
-  final SiteModel? site;
-
-  /// The site as geometry: his polygon when he drew one, the rectangle from his
-  /// spans when he did not. Everything that clips the drawing reads this, so a
-  /// column outside his buildable polygon is not drawn at all.
-  SiteGeometry? get siteGeometry => _siteGeometry ??= site != null
-      ? SiteGeometry.of(site!)
-      : SiteGeometry.of(SiteModel.rectangle(widthM: widthM, depthM: depthM));
-  SiteGeometry? _siteGeometry;
-  double get planAreaM2 => widthM * depthM;
+  /// The floor the columns carry: the buildable area of the site, less the
+  /// floor an opening takes out.
+  double get planAreaM2 {
+    final g = siteGeometry;
+    var a = g?.buildableAreaM2 ?? (widthM * depthM);
+    for (final o in openings) {
+      a -= polygonArea(o);
+    }
+    return a;
+  }
 
   List<double> get xLines {
     final out = <double>[0];
@@ -390,6 +418,8 @@ class BuildingModel {
 
   /// A column at every intersection of the grid lines.
   List<ColumnNode> get columns {
+    final explicit = explicitColumns;
+    if (explicit != null) return explicit;
     final xs = xLines, ys = yLines;
     final out = <ColumnNode>[];
     var k = 1;
@@ -407,6 +437,10 @@ class BuildingModel {
         final kind = onEdgeX && onEdgeY
             ? 'corner'
             : (onEdgeX || onEdgeY ? 'edge' : 'interior');
+        final at = SitePoint(xs[i], ys[j]);
+        final g = siteGeometry;
+        if (g != null && !g.contains(at.x, at.y)) continue;
+        if (openings.any((o) => pointInPolygon(o, at))) continue;
         out.add(
           ColumnNode(
             id: 'C$k',

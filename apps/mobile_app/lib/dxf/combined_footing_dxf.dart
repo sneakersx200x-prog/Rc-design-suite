@@ -74,7 +74,7 @@ class CombinedFootingDxf {
     final transverse = _transverseCall();
     at = i.coverMm + i.bottomBarMm / 2;
     while (at <= l - i.coverMm) {
-      doc.line(at, i.coverMm, at, w - i.coverMm, layer: DxfLayers.links);
+      doc.line(at, i.coverMm, at, w - i.coverMm, layer: DxfLayers.mesh);
       at += transverse.spacingMm;
     }
 
@@ -281,7 +281,7 @@ class CombinedFootingDxf {
         : '${d.year}-${d.month.toString().padLeft(2, '0')}-'
               '${d.day.toString().padLeft(2, '0')}';
     doc.text(
-      'Rev $revision   $stamp${isDemo ? '   DEFAULT MODEL' : ''}',
+      'Rev $revision   $stamp',
       x: 0,
       y: at - 620,
       heightMm: 75,

@@ -15,13 +15,14 @@ class SheetScaffold extends StatelessWidget {
     super.key,
     required this.title,
     required this.subtitle,
-    required this.stateWord,
-    required this.stateColor,
+    this.stateWord,
+    this.stateColor,
     required this.tabs,
     required this.tabIndex,
     required this.onTab,
     required this.children,
     this.actions,
+    this.stateHint,
     this.notice = true,
     this.footer,
   });
@@ -35,13 +36,24 @@ class SheetScaffold extends StatelessWidget {
   /// the last line the reader sees.
   final String? footer;
 
-  final String title, subtitle, stateWord;
-  final Color stateColor;
+  final String title, subtitle;
+
+  /// The state word and its colour. A sheet that cannot compute one honestly
+  /// passes neither and shows no chip: a screen with no state is a smaller
+  /// defect than a screen that claims a state it never measured.
+  final String? stateWord;
+  final Color? stateColor;
   final List<String> tabs;
   final int tabIndex;
   final ValueChanged<int> onTab;
   final List<Widget> children;
   final List<Widget>? actions;
+
+  /// What the state word means on this screen, in a sentence. A reader who
+  /// learns PARTIAL once on the slabs has no way to know it means "checked for
+  /// pressure, no verified code model yet" on the footings; the chip alone is
+  /// a word, and a word is not information.
+  final String? stateHint;
 
   @override
   Widget build(BuildContext context) {
@@ -74,6 +86,7 @@ class SheetScaffold extends StatelessWidget {
                     subtitle: subtitle,
                     stateWord: stateWord,
                     stateColor: stateColor,
+                    stateHint: stateHint,
                     actions: actions,
                   ),
                   SheetTabs(tabs: tabs, index: tabIndex, onTap: onTab),
@@ -107,10 +120,13 @@ class SheetTopBar extends StatelessWidget {
     required this.subtitle,
     required this.stateWord,
     required this.stateColor,
+    this.stateHint,
     this.actions,
   });
-  final String title, subtitle, stateWord;
-  final Color stateColor;
+  final String title, subtitle;
+  final String? stateWord;
+  final Color? stateColor;
+  final String? stateHint;
   final List<Widget>? actions;
 
   @override
@@ -121,7 +137,7 @@ class SheetTopBar extends StatelessWidget {
     final name = tr(title);
     final eyebrow = tr(subtitle);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 10, 16, 10),
+      padding: const EdgeInsets.fromLTRB(8, 10, 10, 10),
       child: Row(
         children: [
           IconButton(
@@ -132,13 +148,17 @@ class SheetTopBar extends StatelessWidget {
               color: context.palette.muted,
             ),
             padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+            constraints: const BoxConstraints(minWidth: 28, minHeight: 34),
           ),
           const SizedBox(width: 4),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // The name is the first thing read on a screen, and it is
+                // set at one size on every screen. The room it needs comes
+                // from the row: an action that is not the screen's own
+                // business lives in the sheet, not in this bar.
                 Text(
                   name,
                   maxLines: 1,
@@ -149,11 +169,12 @@ class SheetTopBar extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 3),
+                // One line, and it stays one line: the eyebrow names the sheet
+                // and the tab, and a wrapped eyebrow pushes the tabs down on
+                // one screen and not on the next.
                 Text(
                   eyebrow,
-                  // Two lines, not one: an eyebrow that clips reads as a bug at
-                  // the top of a screen, and a wrapped one reads as a label.
-                  maxLines: 2,
+                  maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: MTypeSheet.of(context).eyebrow.copyWith(
                     fontFamily: 'Manrope',
@@ -163,8 +184,30 @@ class SheetTopBar extends StatelessWidget {
               ],
             ),
           ),
-          ...?actions,
-          StateChip(word: stateWord, color: stateColor),
+          // The actions take the room their icons need and not the room a
+          // thumb target wants: this bar is one row of a sheet, and every
+          // pixel an empty margin takes is a pixel the screen's name loses.
+          if (actions != null)
+            IconButtonTheme(
+              data: IconButtonThemeData(
+                style: IconButton.styleFrom(
+                  minimumSize: const Size(34, 34),
+                  padding: EdgeInsets.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  iconSize: 18,
+                  // An action reads as an action. At the default onSurface
+                  // variant these two sat at a third of the title's contrast
+                  // and read as disabled buttons rather than exports.
+                  foregroundColor: context.palette.ink.withValues(alpha: 0.82),
+                ),
+              ),
+              child: Row(mainAxisSize: MainAxisSize.min, children: actions!),
+            ),
+          if (stateWord != null && stateColor != null)
+            Tooltip(
+              message: stateHint == null ? '' : tr(stateHint!),
+              child: StateChip(word: stateWord!, color: stateColor!),
+            ),
         ],
       ),
     );
@@ -789,22 +832,130 @@ String englishOnly(String s) {
 class _StartedOnOpen extends StatelessWidget {
   const _StartedOnOpen();
 
+  /// An icon, not a strip.
+  ///
+  /// The sentence is worth having once and is noise every time after that: it
+  /// took a line off the top of every module screen. The information is still
+  /// here, one tap away, and the strip is gone.
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(20, 2, 14, 0),
+    child: Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: InkWell(
+        onTap: () => showDialog<void>(
+          context: context,
+          builder: (c) => AlertDialog(
+            backgroundColor: context.palette.card,
+            content: Text(
+              tr(
+                'This project was started when you opened this screen, with the same numbers the New project form opens on. Rename it in Projects.',
+              ),
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 12,
+                height: 1.5,
+                color: context.palette.inkSoft,
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(c).pop(),
+                child: Text(tr('Got it')),
+              ),
+            ],
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.info_outline, size: 14, color: context.palette.muted),
+            const SizedBox(width: 6),
+            Text(
+              tr('New project'),
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 9.5,
+                letterSpacing: 0.6,
+                color: context.palette.muted,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// A guide that belongs to the sheet it explains, written where a reader looks
+/// for content: named, with the sentence that says what is inside it. It used
+/// to be a book icon in the top bar, where it was one of four icons and read as
+/// chrome rather than as a page about the screen you are on.
+class GuideRow extends StatelessWidget {
+  const GuideRow({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+  final String title, subtitle;
+  final VoidCallback onTap;
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
-      color: context.palette.card,
-      child: Text(
-        tr(
-          'This project was started when you opened this screen, with the same numbers the New project form opens on. Rename it in Projects.',
-        ),
-        style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: ['NotoSansArabic'],
-          fontSize: 10,
-          height: 1.45,
-          color: context.palette.muted,
+    final p = context.palette;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: p.fill.withValues(alpha: 0.12)),
+            color: p.fill.withValues(alpha: 0.04),
+          ),
+          child: Row(
+            children: [
+              Icon(Icons.menu_book_outlined, size: 18, color: p.brand),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      tr(title),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: const ['NotoSansArabic'],
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: p.ink,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      tr(subtitle),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: const ['NotoSansArabic'],
+                        fontSize: 10,
+                        color: p.muted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right, size: 18, color: p.muted),
+            ],
+          ),
         ),
       ),
     );

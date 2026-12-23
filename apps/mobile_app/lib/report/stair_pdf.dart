@@ -21,6 +21,7 @@ import '../stair_detailing.dart';
 import '../stair_drawings.dart';
 import '../stair_space.dart';
 import 'report_fonts.dart';
+import 'drawing_palette.dart';
 import 'report_shell.dart';
 
 /// The rectangles the sheet drew its views inside, in PDF points from the
@@ -48,6 +49,35 @@ class StairPdfReport {
 
   /// The smallest type on the sheet, in points: 2.5 mm on paper.
   static const double minPt = 7.1;
+
+  /// The waist and its check, in the words the sheet prints: the thickness each
+  /// flight is designed at, the number auto mode replaced, and the verdict with
+  /// the limit and the clause behind it.
+  ///
+  /// Public because it is a sentence a test can read. The screen shows the same
+  /// three facts on the design tab; a sheet that printed the entered thickness
+  /// while the design used the minimum would carry the error off the phone and
+  /// onto a site.
+  String thicknessLine() {
+    final flights = detail.flights;
+    if (flights.isEmpty) return '';
+    final adopted = <String>[];
+    for (final f in flights) {
+      final raised = f.thicknessRaisedFromMm;
+      adopted.add(
+        'F${f.index} ${f.thicknessMm.round()} mm'
+        '${raised == null ? '' : ' (auto: raised from ${raised.round()} mm by '
+                  'the minimum)'}',
+      );
+    }
+    final governing = flights.firstWhere(
+      (f) => f.isWorst,
+      orElse: () => flights.first,
+    );
+    final d = governing.design;
+    return 'Waist adopted: ${adopted.join(' · ')} · Thickness check: '
+        '${d.thicknessVerdict} — ${d.minThicknessBasis}';
+  }
 
   Future<List<int>> build() async {
     final f = await ReportFonts.load();
@@ -118,7 +148,7 @@ class StairPdfReport {
       );
     canvas
       ..setFillColor(ReportShell.ink)
-      ..drawString(font, 8.6, _headline, 0, y(30));
+      ..drawString(font, 8.6, headline, 0, y(30));
 
     lastCellRects.clear();
     // The drawing bands: plan, side view and elevation across the top; one
@@ -216,6 +246,12 @@ class StairPdfReport {
         0,
         58,
       );
+    // The waist the sheet is drawn at, and the check on it, in the same words
+    // the design tab prints. Above the two sentences below it, because it is
+    // about this stair and they are about how to read any stair.
+    canvas
+      ..setFillColor(ReportShell.ink)
+      ..drawString(font, minPt, thicknessLine(), 0, 72);
     canvas
       ..setFillColor(ReportShell.muted)
       ..drawString(
@@ -358,12 +394,18 @@ class StairPdfReport {
       canvas
         ..setStrokeColor(
           s.layer == SheetLayer.rebar
-              ? const PdfColor.fromInt(0xFF1E6FF3)
-              : (s.layer == SheetLayer.hidden
-                    ? const PdfColor.fromInt(0xFFC77700)
-                    : ReportShell.ink),
+              ? DrawingPalette.mainSteel
+              : DrawingPalette.ink,
         )
-        ..setLineWidth(s.strong ? 1.6 : 0.5);
+        ..setLineWidth(
+          s.layer == SheetLayer.rebar
+              ? (s.strong
+                    ? DrawingPalette.strokeMain
+                    : DrawingPalette.strokeLinks)
+              : (s.layer == SheetLayer.dim
+                    ? DrawingPalette.strokeDim
+                    : DrawingPalette.strokeOutline),
+        );
       if (s.dashed) {
         _dashed(canvas, a, b);
       } else {
@@ -735,9 +777,12 @@ class StairPdfReport {
     return 'STAIR — $arrangement, TYPICAL FLOOR';
   }
 
-  String get _headline {
+  /// The one line a reader checks the whole sheet against: the risers, the
+  /// height they make, and the going. Public so a test can read it.
+  String get headline {
     final s = detail.space;
-    return '${s.totalRisers} risers of ${s.riserMm.round()} mm, going '
+    return '${s.risersTotal} risers of ${s.riserMm.round()} mm = '
+        '${(s.riseFromRisers / 1000).toStringAsFixed(2)} m, going '
         '${s.treadMm.round()} mm, 2R + T = ${s.comfortMm.round()} mm, slope '
         '${s.slopeDeg.toStringAsFixed(1)} deg  ·  waist '
         '${detail.flights.map((f) => f.thicknessMm.round()).join('/')} mm, '
@@ -750,5 +795,11 @@ class StairPdfReport {
       'ECP 203-2025 has no stair clause: the flight is designed as a one-way '
       'solid slab under 6-2-1-1-1, 6-2-1-2 and 6-2-1-3. Geometry limits: '
       '${StairRules.buildingCode} (the building code, not ECP 203). The steel '
-      'over a support is at the top face: the moment there is negative.';
+      'over a support is at the top face: the moment there is negative. '
+      'Landing bars: L_d = ${detail.ldMm.round()} mm straight, '
+      '${detail.ldHookedMm.round()} mm with a '
+      '${detail.hookAngleDeg.round()} deg hook, '
+      '${detail.availableMm.round()} mm available (bearing '
+      '${detail.bearingMm.round()} plus a ${detail.supportMm.round()} mm '
+      'support).';
 }
