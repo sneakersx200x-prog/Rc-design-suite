@@ -312,7 +312,10 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
 @visibleForTesting
 List<ElementSchedule> scheduleElementsForTest() => _buildScheduleSet(null, null).all;
 
-_ScheduleSet _buildScheduleSet() {
+_ScheduleSet _buildScheduleSet(
+  CombinedFootingInput? fromFile,
+  String? fromCells,
+) {
     final loads = computeLoads(referenceLoadsInputs());
     final model = BuildingModel(designLoadKnm2: loads.ultimate);
     final thicknessMm = model.slabThicknessM * 1000;

@@ -1,5 +1,7 @@
+import 'eq/eq_node.dart';
+
 // GENERATED from columns-guide.json — do not hand-edit.
-// Source: ECP 203/2025 printed headings, read at 400 dpi.
+// Source: ECP 203/2025 printed headings, read at 400-600 dpi.
 
 enum ColumnStepStatus { missing, inApp, assumption }
 
@@ -14,6 +16,7 @@ class ColumnGuideStep {
   final String? cell, note;
   final List<ColumnClause> clauses;
   final ColumnStepStatus status;
+  final EqRef? eq;
   const ColumnGuideStep({
     required this.key,
     required this.n,
@@ -23,6 +26,7 @@ class ColumnGuideStep {
     this.note,
     required this.clauses,
     required this.status,
+    this.eq,
   });
 }
 
@@ -36,20 +40,16 @@ class ColumnMove {
   const ColumnMove(this.ref, this.was, this.now);
 }
 
+const List<String> columnGuideIntro = [
+  'عزم التصميم أكبر من أربع حالات (٦-٣٨، ص.٦-٤٦)، واللامركزية الصغرى أكبر من ٠٫٠٥ × بُعد القطاع و٢٠ مم (٦-٤-٣، ص.٦-٤٢).',
+  'العزم الثاني بيتحسب للأعمدة النحيفة بس: Madd = P·δav، وδav متوسط إزاحات الأعمدة في الدور (٦-٤٠ و٦-٤١).',
+];
 const List<ColumnGuideStep> columnGuideSteps = [
   ColumnGuideStep(
     key: 'braced',
     n: '١',
     title: 'مقيد ولا غير مقيد',
-    // One case per line, and each formula in its own isolate: the single
-    // sentence it was scrambled 0.6, 0.2, 0.1n and the floor count into an
-    // order the formula does not have, and a reader could not tell which limit
-    // belongs to which case.
-    check:
-        'أربعة اشتراطات للتدعيم، ثم معامل α من الارتفاع Hb والقوة N وجساءة الأعمدة:\n'
-        '\u2066α = Hb·√N / ΣEcIg\u2069\n'
-        'لمبنى أقل من ٤ طوابق: α لا يزيد على ٠٫٦\n'
-        'لمبنى ٤ طوابق أو أكثر: α لا يزيد على \u2066٠٫٢ + ٠٫١n\u2069',
+    check: 'أربعة اشتراطات، وα مش أكتر من ٠٫٦ أو ٠٫٢+٠٫١n.',
     cell: 'حالة التدعيم',
     note: 'أربعة اشتراطات للتدعيم، ثم α يساوي Hb في جذر N على مجموع ⁦EcIg⁩، ويجب ألا يزيد على ٠٫٦ لمبنى أقل من ٤ طوابق، أو على ٠٫٢ + ٠٫١ في عدد الطوابق n لـ ٤ طوابق أو أكثر\n\nالتطبيق بياخد الحالة من المستخدم (⁦braced⁩، افتراضه ⁦false⁩) ومش بيحسب α خالص. يعني مسار الحساب الافتراضي هو غير المقيد، من غير ما يتحقق من الشرط.',
     clauses: [
@@ -113,6 +113,17 @@ const List<ColumnGuideStep> columnGuideSteps = [
       ColumnClause('٦-٣٧-ب', '٦-٤٦'),
       ColumnClause('٦-٣٧-ج', '٦-٤٦'),
     ],
+    eq: EqRef(
+      node: EqSeq([
+        EqSym('M', sub: 'add'),
+        EqText(' = '),
+        EqSym('P'),
+        EqText('·'),
+        EqSym('δ'),
+      ]),
+      ref: '٦-٣٦',
+      page: '٦-٤٥',
+    ),
     status: ColumnStepStatus.inApp,
   ),
   ColumnGuideStep(
@@ -127,6 +138,17 @@ const List<ColumnGuideStep> columnGuideSteps = [
       ColumnClause('٦-٤١', '٦-٤٩'),
       ColumnClause('جدول ٦-١١', '٦-٤٨'),
     ],
+    eq: EqRef(
+      node: EqSeq([
+        EqSym('M', sub: 'add'),
+        EqText(' = '),
+        EqSym('P'),
+        EqText('·'),
+        EqSym('δ', sub: 'av'),
+      ]),
+      ref: '٦-٤٠',
+      page: '٦-٤٩',
+    ),
     status: ColumnStepStatus.missing,
   ),
   ColumnGuideStep(
@@ -137,6 +159,15 @@ const List<ColumnGuideStep> columnGuideSteps = [
     cell: '—',
     note: 'يجوز تحليل المبنى بالطريقة الهندسية من الرتبة التانية باستخدام عزوم القصور الذاتي الفعال، بدل حساب العزوم الإضافية\n\nبديل عن الخطوتين ٥ و٦، مش إضافة عليهم. لو اتعمل، العزوم الكلية منه بتحل محل Madd كلها. التطبيق مش بيعرضه كخيار أصلاً.',
     clauses: [ColumnClause('٦-٤-٥-٤', '٦-٥٠')],
+    eq: EqRef(
+      node: EqSeq([
+        EqSym('δ', sub: 'av'),
+        EqText(' = '),
+        EqFrac(EqText('Σδ'), EqText('n')),
+      ]),
+      ref: '٦-٤١',
+      page: '٦-٤٩',
+    ),
     status: ColumnStepStatus.missing,
   ),
   ColumnGuideStep(
@@ -242,7 +273,6 @@ const List<ColumnGuideStep> columnGuideSteps = [
     status: ColumnStepStatus.missing,
   ),
 ];
-
 const List<ColumnGap> columnGuideGaps = [
   ColumnGap(
     'عزوم غير المقيد',
@@ -275,7 +305,6 @@ const List<ColumnGap> columnGuideGaps = [
     'استثناء بيوسّع حد النحافة للدائري لما نسبة Pu إلى مقاومة القطاع القصوى ما تزيدش على ٠٫٥٠، والتطبيق بيطبّق الحد العام عليها.',
   ),
 ];
-
 const List<ColumnMove> columnGuideMoves = [
   ColumnMove(
     '٦-٤-٣ أ',
@@ -296,8 +325,8 @@ const List<ColumnMove> columnGuideMoves = [
   ColumnMove('جدول ٦-١٢-ب', 'مش مقروء', '٢٥ خانة ٠٫٩٠–١٫٧٥ ص.٦-٥٣'),
   ColumnMove(
     '٦-٤-٧-ز',
-    'تباعد الكانات = ٤-٢-٢-١-٤ في الكمرات',
-    '٦-٤-٧-ز ص.٦-٥٦: ١٥ مرة أصغر قطر وبحد ٢٠٠ مم',
+    'كان مكتوب إن تباعد الكانات في الكمرات = ٤-٢-٢-١-٤',
+    '٤-٢-٢-١-٤ بند مقاومة صلب التسليح الجذعي للقص على ص.٤-٢١، ومش حد للتباعد؛ حد التباعد في الكمرات ٤-٢-٢-١-٦-و ص.٤-٢٣ (٢٠٠ مم)، وسقف مقاومة تسليح القص معادلة ٤-٣٩ تحت ٤-٢-٢-١-٥ ص.٤-٢٣. البند بتاع العمود نفسه ٦-٤-٧-ز ص.٦-٥٦: ١٥ مرة أصغر قطر وبحد ٢٠٠ مم',
   ),
   ColumnMove(
     'معامل ٠٫٠٥٢',
