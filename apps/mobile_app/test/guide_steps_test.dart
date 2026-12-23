@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:astruct/beam_guide.dart';
 import 'package:astruct/column_guide.dart';
+import 'package:astruct/footing_guide.dart';
 import 'package:astruct/guide_steps.dart';
 
 import 'app_frame.dart';
@@ -51,6 +52,60 @@ void main() {
     }
   });
 
+  test('every footing step becomes a card with its clauses', () {
+    final steps = footingGuideStepData();
+    expect(steps.length, footingGuideSteps.length);
+    expect(steps.length, 13);
+    for (var i = 0; i < steps.length; i++) {
+      final s = steps[i];
+      expect(s.n, isNotEmpty);
+      expect(s.title, isNotEmpty);
+      expect(s.check, isNotEmpty);
+      expect(
+        s.clauses.length,
+        footingGuideSteps[i].clauses.length,
+        reason: 'step ${s.n} lost or gained a clause',
+      );
+    }
+  });
+
+  test('every pile cap step becomes a card with its clauses', () {
+    final steps = capGuideStepData();
+    expect(steps.length, capGuideSteps.length);
+    expect(steps.length, 7);
+    for (var i = 0; i < steps.length; i++) {
+      final s = steps[i];
+      expect(s.n, isNotEmpty);
+      expect(s.title, isNotEmpty);
+      expect(s.check, isNotEmpty);
+      expect(
+        s.clauses.length,
+        capGuideSteps[i].clauses.length,
+        reason: 'step ${s.n} lost or gained a clause',
+      );
+    }
+  });
+
+  // The five gaps and the four moved citations are the reason the footings
+  // guide exists: they are what the app still does not do, and what the page
+  // says rather than the sheet. A gap that disappears without a commit fixing
+  // it, or a moved citation that loses its page, is the reader being told the
+  // wrong thing about the code.
+  test('the footings guide keeps its five gaps and four moves', () {
+    expect(footingGuideGaps.length, 5);
+    expect(footingGuideMoves.length, 4);
+    for (final g in footingGuideGaps) {
+      expect(g.title, isNotEmpty);
+      expect(g.app, isNotEmpty);
+      expect(g.why, isNotEmpty);
+    }
+    for (final m in footingGuideMoves) {
+      expect(m.ref, isNotEmpty);
+      expect(m.was, isNotEmpty);
+      expect(m.now, isNotEmpty);
+    }
+  });
+
   testWidgets('the beam guide draws its steps on a phone', (tester) async {
     tester.view.physicalSize = const Size(1080, 3200);
     tester.view.devicePixelRatio = 3.0;
@@ -86,6 +141,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(GuideStepCard), findsWidgets);
     expect(find.text('15 STEPS'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the footings guide draws its steps on a phone', (tester) async {
+    tester.view.physicalSize = const Size(1080, 3200);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      appFrame(
+        GuideStepsScreen(
+          title: 'Footing guide',
+          subtitle: 'ECP 203/2025',
+          steps: footingGuideStepData(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(GuideStepCard), findsWidgets);
+    expect(find.text('13 STEPS'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

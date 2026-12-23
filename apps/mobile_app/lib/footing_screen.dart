@@ -2,6 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import 'l10n.dart';
 
+import 'app_route.dart';
+import 'guide_steps.dart';
+
 import 'bar_schedules.dart';
 import 'design/bar_schedule_table.dart';
 import 'design/footing_drawings.dart';
@@ -61,6 +64,21 @@ class _FootingScreenState extends State<FootingScreen> {
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
       actions: [
+        IconButton(
+          tooltip: tr('Design guide: every step, with its clause and page'),
+          icon: const Icon(Icons.menu_book_outlined),
+          onPressed: () => Navigator.of(context).push(
+            appRoute<void>(
+              (_) => GuideStepsScreen(
+                title: tr('Footing guide'),
+                subtitle: tr(
+                  'ECP 203/2025 · every step, its clause and its page',
+                ),
+                steps: footingGuideStepData(),
+              ),
+            ),
+          ),
+        ),
         ExportPdfButton(
           member: 'Footings',
           project: AppState.instance.projectName,

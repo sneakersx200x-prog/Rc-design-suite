@@ -1,4 +1,4 @@
-// One guide, three elements: walls, beams, columns.
+// One guide, five elements: walls, beams, columns, footings, pile caps.
 //
 // The walls guide is a screen of its own, built from wall_guide.dart. The beams
 // and columns guides are data files of the same shape, so they are shown by the
@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'beam_guide.dart';
 import 'column_guide.dart';
+import 'footing_guide.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/system/tokens.dart';
 import 'design/tokens.dart';
@@ -70,6 +71,14 @@ GuideStatus _beamStatus(BeamStepStatus s) => switch (s) {
   BeamStepStatus.assumption => GuideStatus.assumption,
 };
 
+GuideStatus _footingStatus(FootingStepStatus s) => switch (s) {
+  FootingStepStatus.missing => GuideStatus.missing,
+  FootingStepStatus.sheetOnly => GuideStatus.sheetOnly,
+  FootingStepStatus.inApp => GuideStatus.inApp,
+  FootingStepStatus.assumption => GuideStatus.assumption,
+  FootingStepStatus.notRead => GuideStatus.notRead,
+};
+
 GuideStatus _columnStatus(ColumnStepStatus s) => switch (s) {
   ColumnStepStatus.missing => GuideStatus.missing,
   ColumnStepStatus.sheetOnly => GuideStatus.sheetOnly,
@@ -101,6 +110,32 @@ List<GuideStepData> columnGuideStepData() => [
       note: s.note,
       clauses: [for (final c in s.clauses) '${c.ref} · p ${c.page}'],
       status: _columnStatus(s.status),
+    ),
+];
+
+List<GuideStepData> footingGuideStepData() => [
+  for (final s in footingGuideSteps)
+    GuideStepData(
+      n: s.n,
+      title: s.title,
+      check: s.check,
+      cell: s.cell,
+      note: s.note,
+      clauses: [for (final c in s.clauses) '${c.ref} · p ${c.page}'],
+      status: _footingStatus(s.status),
+    ),
+];
+
+List<GuideStepData> capGuideStepData() => [
+  for (final s in capGuideSteps)
+    GuideStepData(
+      n: s.n,
+      title: s.title,
+      check: s.check,
+      cell: s.cell,
+      note: s.note,
+      clauses: [for (final c in s.clauses) '${c.ref} · p ${c.page}'],
+      status: _footingStatus(s.status),
     ),
 ];
 
