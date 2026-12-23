@@ -39,4 +39,10 @@ that the finer split comes from the text and not from a heading. Do not invent t
   live loads above ٥ ك.ن/م² to جدول ٦-٣, which is not read yet.
 - Slabs card ١٣: ٦-٢-١-٢-٣ ص.٦-٦ و٦-٧ ✓, plus ٦-٢-١-٣-٦ ص.٦-٩ for two-way detailing.
 - Still to verify: walls ٦-٨-٣-٣ و٦-٨-٣-٦ (ص.٦-٩١ و٦-٩٣), جدول ٦-٣.
-- Beams, columns: not started. Slabs: cards ١٢ (المعصبة والمسطحة) has no clause read yet.
+- Slabs card ١٢ (المعصبة والمسطحة): read and verified this run.
+  - ص.٦-١٤ (PDF 205): ٦-٢-٢ البلاطات ذات الأعصاب والقوالب المفرغة + ٦-٢-٢-١ عام + شكل ٦-٤ (e ≤ ٧٠٠ مم، b ≥ ١٠٠ مم أو ⅓ العمق، t ≥ ٥٠ مم أو ١/١٠) + ٦-٢-٢-٢ الاتجاه الواحد. Prints reversed as ٢-٢-٢-٦ and ١-٢-٢-٦.
+  - ص.٦-١٥ (PDF 206): ٦-٢-٢-٣ الاتجاهين + ٦-٢-٢-٤ ملاحظات عامة + جدول ٦-٢ (ب) + ٦-٢-٣ الوافل (بداية).
+  - ص.٦-١٦ (PDF 207): ٦-٢-٤ الكمرات المتقاطعة + ٦-٢-٥ البلاطات المسطحة اللاكمرية يبدأ هنا (٦-٢-٥-١ عام). Prints reversed as ٤-٢-٦ و٥-٢-٦.
+  - ص.٦-١٨ (PDF 209): جدول ٦-٦ الحد الأدنى لسمك البلاطات. ص.٦-١٩ (PDF 210): السقوط بالبلاطة Drop Panel.
+  - Pages 203/204 (ص.٦-١٢ و٦-١٣) are still solid slab (٦-٢-١-٢-٥/٦، معادلات ٦-١١ و٦-١٢ و٦-١٣ و٦-١٤ و٦-١٥) — the ribbed section starts at PDF 205, not 203.
+- Beams, columns: not started.
