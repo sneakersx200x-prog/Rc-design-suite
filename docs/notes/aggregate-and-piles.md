@@ -39,9 +39,34 @@ spare. It is written here because an engineer reading the page will see
 ### a is for bundles, b is for single bars
 
 Clause 7-3-3-1 prints the spacing in words («مرة ونصف»), not as 1.5×. Figures
-٧-٢-أ and ٧-٢-ب (ص.٧-٧) put that dimension at **b** for single bars; **a** is
-the gap between bundles. The engine applies b to a single bar and leaves a
-bundle at REVIEW, because a's own rule was not read in the copy we hold.
+٧-٢-أ and ٧-٢-ب put that dimension at **b** for single bars; **a** is the gap
+between bundles, and it carries a third term:
+
+- single bar: b ≥ max(φmax, 1.5 × D)
+- bundle: a ≥ max(φe, 1.5 × D, D + 15 mm)
+
+where D is the **nominal** maximum aggregate size, not the maximum size. The
+screen's field is named for that, and the difference is stated on it: entering
+the maximum size makes the spacing larger than required, which errs safe, never
+small.
+
+A bundle whose equivalent diameter φe has not been read is REVIEW, not a
+verdict. The clause and its page live in one constant in `aggregate_engine.dart`
+so a corrected page is corrected once.
+
+### Cover
+
+Table ٤-١٣ (ص.٤-٧٢), by exposure class from جدول ٤-١١: 20/20, 20/25, 25/30,
+35/40 for fcu above 25 and at or below 25, and never less than the largest bar.
+`codeCover` holds it; the exposure class and fcu are meant to be project inputs,
+which is not wired yet.
+
+### What a section that cannot pour does
+
+`spacingAudit` returns the clear spacing the section leaves, the requirement,
+the verdict and the moves: a smaller bar in more bars, more rows, or a wider
+section, each with the width it lands on and the arithmetic behind it. Where no
+move fits, it says so instead of offering a fix that does not fix.
 
 ## Where the aggregate type matters: the fire tables, and only there
 
