@@ -132,7 +132,13 @@ BeamResult designBeam({
   // stir_min/MIN(fys,420)); the third term cannot govern for any stir_min the
   // workbook carries, so it is named here and left out of the arithmetic.
   final den = maxOf2(0.001, 0.4 / (fys < 420 ? fys : 420));
-  final sMax = minOf4(200, 200, asv / (width * den), 9999);
+  // The sheet's BO8 is MIN(200, s_max, IF(DH>0,DB/8,9999), n_leg*BN/(T*...)),
+  // where s_max is the named range جداول Tables!C32 = 200. The two 200s are
+  // the clause limit and the table value, not a copy-paste: named here so they
+  // cannot drift apart the way two bare 200s would.
+  const sMaxClause = 200.0;
+  const sMaxTable = 200.0; // جداول Tables!C32, s_max
+  final sMax = minOf4(sMaxClause, sMaxTable, asv / (width * den), 9999);
   final sReq = q > qcu ? asv * fyds / ((q - qcu) * width) : 9999.0;
   final sSupport = torsionKnm > 0 ? 0.0 : maxOf2(50, sReq < sMax ? sReq : sMax);
   final asvReq = sSupport > 0 ? (q - qcu) * width * sSupport / fyds : 0.0;
