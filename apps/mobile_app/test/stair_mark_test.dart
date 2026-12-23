@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/design/building_3d.dart';
@@ -125,5 +126,72 @@ void main() {
         .where((b) => (b.z1 - level).abs() < 1e-6)
         .fold<double>(0, (a, b) => a + (b.x1 - b.x0) * (b.y1 - b.y0));
     expect(area, closeTo(m.widthM * m.depthM, 1e-6));
+  });
+  // The edge of the opening is drawn, and it is drawn only where he marked: the
+  // painter is handed the bay and the levels of the floors on the screen, and
+  // with no mark it is handed nothing.
+  Future<Building3DPainter> painterFor(
+    WidgetTester tester,
+    BuildingModel m, {
+    int? onlyFloor,
+  }) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: SizedBox(
+              width: 300,
+              height: 300,
+              child: Building3D(
+                model: m,
+                onlyFloor: onlyFloor,
+                ground: const Color(0xFFE6E1D6),
+                soft: const Color(0xFF9A9488),
+                ink: const Color(0xFF1E1B16),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final paint = tester.widget<CustomPaint>(
+      find.byWidgetPredicate(
+        (w) => w is CustomPaint && w.painter is Building3DPainter,
+      ),
+    );
+    return paint.painter! as Building3DPainter;
+  }
+
+  testWidgets('no mark: the painter is given no opening to draw', (t) async {
+    final p = await painterFor(t, plain);
+    expect(p.stairBay, isNull);
+    expect(p.stairEdges, isEmpty);
+  });
+
+  testWidgets('marked: one edge at every floor, at the slab and its soffit', (
+    t,
+  ) async {
+    final p = await painterFor(t, marked);
+    expect(p.stairBay, isNotNull);
+    expect(p.stairBay!.x0, closeTo(5, 1e-9));
+    expect(p.stairBay!.y0, closeTo(0, 1e-9));
+    expect(p.stairBay!.x1, closeTo(10, 1e-9));
+    expect(p.stairBay!.y1, closeTo(6, 1e-9));
+    expect(p.stairEdges.length, marked.floors);
+    for (var f = 0; f < marked.floors; f++) {
+      final (top, soffit) = p.stairEdges[f];
+      expect(top, closeTo(marked.levelOf(f + 1), 1e-9));
+      expect(
+        soffit,
+        closeTo(marked.levelOf(f + 1) - marked.slabThicknessM, 1e-9),
+      );
+    }
+  });
+
+  testWidgets('one floor on the screen: one edge, on that floor', (t) async {
+    final p = await painterFor(t, marked, onlyFloor: 1);
+    expect(p.stairEdges.length, 1);
+    expect(p.stairEdges.single.$1, closeTo(marked.levelOf(2), 1e-9));
   });
 }

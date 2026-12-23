@@ -464,10 +464,25 @@ class Building3DPainter extends CustomPainter {
     this.showGround = true,
     this.markers = const [],
     this.labelStyle,
+    this.stairBay,
+    this.stairEdges = const [],
+    this.stairCutX,
+    this.stairCutY,
   });
 
   final List<B3Box> boxes;
   final Color ink, soft, ground;
+
+  /// The bay he marked for the stair, so the opening's edge can be drawn. Null
+  /// when he marked none, and then no edge is drawn. Each entry is one floor's
+  /// slab: the level it is poured to, and the soffit underneath it.
+  final PlanRect? stairBay;
+  final List<(double, double)> stairEdges;
+
+  /// The section planes, so the opening's edge is taken away with the rest of
+  /// the structure in front of them instead of being drawn across the cut.
+  final double? stairCutX;
+  final double? stairCutY;
 
   /// Turned about the plan's centre, so a man can walk round the building
   /// instead of only looking at one face of it.
@@ -886,6 +901,63 @@ class Building3DPainter extends CustomPainter {
       final origin = Offset(at.dx - tp.width / 2, at.dy - tp.height / 2);
       tp.paint(canvas, origin);
     }
+
+    // The stair opening's edge, at every floor. The slabs are cut around the bay
+    // he marked, and seen from below a cut slab and a slab that ends read the
+    // same; the rim is what makes it an opening. It is the edge of the void he
+    // marked - no element is added, and its four corners are the bay's own.
+    final marked = stairBay;
+    if (marked == null) return;
+    // The section planes take the opening's edge away the way they take the
+    // boxes away: what is in front of the plane is gone, and the edge that lay
+    // on the plane goes with it, because the cut face is already drawn.
+    var x0 = marked.x0, x1 = marked.x1, y0 = marked.y0, y1 = marked.y1;
+    var cutXEdge = false, cutYEdge = false;
+    if (stairCutX != null) {
+      if (x0 >= stairCutX! - 1e-9) return;
+      if (x1 > stairCutX! - 1e-9) {
+        x1 = stairCutX!;
+        cutXEdge = true;
+      }
+    }
+    if (stairCutY != null) {
+      if (y0 >= stairCutY! - 1e-9) return;
+      if (y1 > stairCutY! - 1e-9) {
+        y1 = stairCutY!;
+        cutYEdge = true;
+      }
+    }
+    final rim = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2
+      ..strokeJoin = StrokeJoin.round
+      ..color = ink.withValues(alpha: _edge(0.55));
+    for (final (top, soffit) in stairEdges) {
+      // Both edges of the cut: the rim of the opening in the floor's top, and
+      // the rim of its soffit under it. Between them the throat, so the hole
+      // reads as a hole and not as a rectangle laid on a plate.
+      for (final z in [top, soffit]) {
+        final c = [p(x0, y0, z), p(x1, y0, z), p(x1, y1, z), p(x0, y1, z)];
+        for (final (i, j, gone) in [
+          (0, 1, false),
+          (1, 2, cutXEdge),
+          (2, 3, cutYEdge),
+          (3, 0, false),
+        ]) {
+          if (gone) continue;
+          canvas.drawLine(c[i], c[j], rim);
+        }
+      }
+      for (final (cx, cy, gone) in [
+        (x0, y0, false),
+        (x1, y0, cutXEdge),
+        (x1, y1, cutXEdge || cutYEdge),
+        (x0, y1, cutYEdge),
+      ]) {
+        if (gone) continue;
+        canvas.drawLine(p(cx, cy, top), p(cx, cy, soffit), rim);
+      }
+    }
   }
 
   @override
@@ -1081,6 +1153,27 @@ class Building3D extends StatelessWidget {
               showGround: showGround,
               markers: markers,
               labelStyle: labelStyle,
+              stairBay: BuildingPlan(model).stairVoid,
+              // Only the floors that are on the screen: a single floor drawn on
+              // its own has one opening, not a stack of frames over nothing.
+              // The floors are the same ones buildBuildingBoxes draws: the
+              // floor chip is 0-based, and floor f is poured at levelOf(f + 1).
+              stairEdges: BuildingPlan(model).stairVoid == null
+                  ? const []
+                  : [
+                      for (final f in [
+                        if (onlyFloor != null)
+                          onlyFloor!.clamp(0, model.floors - 1)
+                        else
+                          for (var f = 0; f < model.floors; f++) f,
+                      ])
+                        (
+                          model.levelOf(f + 1),
+                          model.levelOf(f + 1) - model.slabThicknessM,
+                        ),
+                    ],
+              stairCutX: cutX,
+              stairCutY: cutY,
               ink: ink,
               soft: soft,
               ground: ground,
