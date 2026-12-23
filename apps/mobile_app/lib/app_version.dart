@@ -3,3 +3,18 @@
 // app_version_test.dart fails if this and pubspec.yaml ever disagree.
 const String kAppVersion = '1.11.1';
 const int kAppBuild = 9;
+
+/// The commit this binary was built from, passed in by the build script. He
+/// could not tell which file was on his phone and there was no way to ask him
+/// again, so the binary now says it itself: the version, the build number and
+/// the first characters of the commit, on the home and the settings screens.
+const String kAppCommit = String.fromEnvironment(
+  'BUILD_COMMIT',
+  defaultValue: 'local',
+);
+
+/// "v1.11.1 (build 9) · 545c04a", the one line that identifies a binary.
+String get buildStamp {
+  final c = kAppCommit.length > 7 ? kAppCommit.substring(0, 7) : kAppCommit;
+  return 'v$kAppVersion (build $kAppBuild) · $c';
+}

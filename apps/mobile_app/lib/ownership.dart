@@ -35,7 +35,7 @@ class Ownership {
 
   /// The running build, so he can read the version off the screen and say
   /// which build a defect came from.
-  static const String version = 'v$kAppVersion (build $kAppBuild)';
+  static String get version => buildStamp;
 
   /// The block as one string, for a document footer or a text export.
   static String get plain =>

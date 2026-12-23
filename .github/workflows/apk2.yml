@@ -142,7 +142,8 @@ jobs:
         run: |
           attempt=1
           max=4
-          until flutter build apk --release --target-platform android-arm64; do
+          until flutter build apk --release --target-platform android-arm64 \
+            --dart-define=BUILD_COMMIT=$(git rev-parse --short HEAD); do
             if [ "$attempt" -ge "$max" ]; then
               echo "::error::the APK build failed $attempt times; the last failure is above"
               exit 1
