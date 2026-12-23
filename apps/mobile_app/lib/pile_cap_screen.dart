@@ -379,21 +379,6 @@ class _PileCapScreenState extends State<PileCapScreen> {
         value: r.fs.toStringAsFixed(1),
         unit: 'N/mm²',
       ),
-      SheetValue(
-        label: 'Crack width  wk',
-        value: r.wk.toStringAsFixed(3),
-        unit: 'mm',
-      ),
-      SheetValue(
-        label: 'Limit  wmax',
-        value: r.wMax.toStringAsFixed(3),
-        unit: 'mm',
-      ),
-      SheetValue(
-        label: 'Steel stress  fs',
-        value: r.fs.toStringAsFixed(1),
-        unit: 'N/mm²',
-      ),
       const SizedBox(height: 18),
       // The same six columns the slab, the beam, the column and the footing
       // print; the top mesh has no count and says so.
