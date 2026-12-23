@@ -222,44 +222,6 @@ class _WallsScreenState extends State<WallsScreen> {
         verdict: FamilyVerdict.of(_rows.map(_statusOf)),
         label: trf('{0} walls', ['${_rows.length}']),
       ),
-      const SizedBox(height: 6),
-      InkWell(
-        onTap: () =>
-            Navigator.of(context)
-                .push(appRoute((_) => const WallGuideScreen())),
-        borderRadius: BorderRadius.circular(10),
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-              color: Theme.of(context).colorScheme.outlineVariant,
-            ),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  tr(
-                    'Design guide: the fifteen wall steps, each with its clause and its page',
-                  ),
-                  style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
-                    fontSize: 10,
-                    color: Theme.of(context).colorScheme.onSurface,
-                  ),
-                ),
-              ),
-              Icon(
-                Icons.chevron_right,
-                size: 16,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ],
-          ),
-        ),
-      ),
       for (var i = 0; i < _rows.length; i++) _wallRow(i, _rows[i]),
       const SizedBox(height: 10),
       if (_isDemo)
@@ -312,6 +274,44 @@ class _WallsScreenState extends State<WallsScreen> {
             ),
           ),
         ],
+      ),
+      const SizedBox(height: 6),
+      InkWell(
+        onTap: () =>
+            Navigator.of(context)
+                .push(appRoute((_) => const WallGuideScreen())),
+        borderRadius: BorderRadius.circular(10),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color: Theme.of(context).colorScheme.outlineVariant,
+            ),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  tr(
+                    'Design guide: the fifteen wall steps, each with its clause and its page',
+                  ),
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 10,
+                    color: Theme.of(context).colorScheme.onSurface,
+                  ),
+                ),
+              ),
+              Icon(
+                Icons.chevron_right,
+                size: 16,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ],
+          ),
+        ),
       ),
       const SizedBox(height: 14),
       Text(
