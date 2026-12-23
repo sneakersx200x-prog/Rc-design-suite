@@ -35,7 +35,6 @@ import '../plan_screen.dart';
 import 'tokens.dart';
 import '../reports_screen.dart';
 import '../analysis_screen.dart';
-import '../app_route.dart';
 
 /// The screens that have not moved to the new design yet keep the reading
 /// direction they were built in, so nothing half-migrated ships.
@@ -325,32 +324,83 @@ class _HomePremiumState extends State<HomePremium> {
 /// Shown when the app could not open its own folder. It says the step, the path
 /// and what the platform said, because a silent fallback to memory is how three
 /// defects turned into five rounds of guessing.
-class _StorageBanner extends StatelessWidget {
+/// What the app says when it cannot keep the work, in the reader's language,
+/// with the platform's own words one tap away.
+///
+/// The strip used to print the raw exception: an English sentence about a
+/// MissingPluginException, in an Arabic app, in the place where a person needs
+/// the least jargon and the most reassurance. The sentence is the app's; the
+/// technical text is evidence for whoever fixes it, so it is behind a toggle.
+class _StorageBanner extends StatefulWidget {
   const _StorageBanner({required this.message});
 
   final String message;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(12),
-    decoration: BoxDecoration(
-      color: Sheet.p.card,
-      border: Border.all(color: Sheet.p.fail.withValues(alpha: 0.6)),
-      borderRadius: BorderRadius.circular(10),
-    ),
-    child: Row(
-      children: [
-        Icon(Icons.warning_amber_rounded, size: 18, color: Sheet.p.fail),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            message,
-            style: MTypeOnNavy.caption.copyWith(color: Sheet.p.ink),
+  State<_StorageBanner> createState() => _StorageBannerState();
+}
+
+class _StorageBannerState extends State<_StorageBanner> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final said = tr(
+      'This device did not give the app a folder it can write to, so nothing you type now will be kept when the app closes. You can carry on working; the numbers are still computed.',
+    );
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Sheet.p.card,
+        border: Border.all(color: Sheet.p.fail.withValues(alpha: 0.6)),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.warning_amber_rounded, size: 18, color: Sheet.p.fail),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  said,
+                  style: MTypeOnNavy.caption.copyWith(color: Sheet.p.ink),
+                ),
+              ),
+            ],
           ),
-        ),
-      ],
-    ),
-  );
+          const SizedBox(height: 6),
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => setState(() => _open = !_open),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Text(
+                _open ? tr('Hide the details') : tr('What exactly failed'),
+                style: MTypeOnNavy.caption.copyWith(
+                  color: MColors.blue500,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ),
+          if (_open) ...[
+            const SizedBox(height: 4),
+            SelectableText(
+              widget.message,
+              style: MTypeOnNavy.caption.copyWith(
+                color: Sheet.p.ink.withValues(alpha: 0.75),
+                fontSize: 10,
+                height: 1.4,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
 }
 
 class _Header extends StatelessWidget {

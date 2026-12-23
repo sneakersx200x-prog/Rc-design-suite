@@ -8,8 +8,10 @@ import 'project_files.dart';
 /// Nothing here is a file. One key per project under a fixed prefix, which is
 /// enough for the save-and-load path to be exercised in a browser: create a
 /// project, reload the page, it is still there and still selected.
-Future<ProjectFiles> openProjectFiles({String? rootPath, String? docsPath}) async =>
-    _WebFiles();
+Future<ProjectFiles> openProjectFiles({
+  String? rootPath,
+  String? docsPath,
+}) async => _WebFiles();
 
 const String kProjectsFolderName = 'browser storage';
 const String kLegacyProjectsFolderName = 'mansha-projects';

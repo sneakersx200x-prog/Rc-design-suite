@@ -720,6 +720,21 @@ const Map<String, String> _ar = {
   'met': 'مستوفى',
   'below': 'أقل',
   'capacity': 'السعة',
+
+  'This device did not give the app a folder it can write to, so nothing you type now will be kept when the app closes. You can carry on working; the numbers are still computed.': 'هذا الجهاز لم يعطِ التطبيق مجلداً يكتب فيه، فلن يُحفظ ما تكتبه الآن بعد إغلاق التطبيق. ويمكنك أن تعمل؛ فالأرقام تُحسب كما هي.',
+  'What exactly failed': 'ما الذي فشل بالضبط',
+  'Hide the details': 'أخفِ التفاصيل',
+  'The grid and the floors': 'الشبكة والأدوار',
+  'The areal loads': 'الأحمال المساحية',
+  'The slab': 'البلاطة',
+  'The beam line': 'خط الكمرة',
+  'The column groups': 'مجموعات الأعمدة',
+  'The footings': 'القواعد',
+  'The pile cap': 'القاعدة الخازوقية',
+  'The punching checks': 'فحوص الاختراق',
+  'The walls': 'الحوائط',
+  'The cover inputs': 'مدخلات الغطاء',
+  'The frame loads': 'أحمال الإطار',
   // About
   'RC Design Suite · ECP 203 / 2025':
       'RC Design Suite · الكود المصري 203 / 2025',

@@ -159,10 +159,26 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     return c.text;
   }
 
+  /// What the project carries, in words a reader uses: a module's key is the
+  /// app's own name for a group of numbers, not something to show him.
+  static const Map<String, String> _moduleWords = {
+    'model': 'The grid and the floors',
+    'loads': 'The areal loads',
+    'slab': 'The slab',
+    'beam': 'The beam line',
+    'column': 'The column groups',
+    'footing': 'The footings',
+    'pileCap': 'The pile cap',
+    'punch': 'The punching checks',
+    'wall': 'The walls',
+    'cover': 'The cover inputs',
+    'frame': 'The frame loads',
+  };
+
   String _modules(Project p) {
     if (p.modules.isEmpty) return tr('no inputs yet');
-    final keys = p.modules.keys.map(englishOnly).toList()..sort();
-    return keys.join(', ');
+    final keys = p.modules.keys.toList()..sort();
+    return keys.map((k) => tr(_moduleWords[k] ?? k)).join(' · ');
   }
 
   String _when(DateTime t) {

@@ -1,5 +1,6 @@
 import 'project_files_io.dart'
-    if (dart.library.html) 'project_files_web.dart' as impl;
+    if (dart.library.html) 'project_files_web.dart'
+    as impl;
 
 /// Where a project's files live, as four operations and a name.
 ///

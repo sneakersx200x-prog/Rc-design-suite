@@ -10,7 +10,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:astruct/analysis_screen.dart';
 import 'package:astruct/app_state.dart';
-import 'package:astruct/beam_line_screen.dart';
 import 'package:astruct/beams_screen.dart';
 import 'package:astruct/building_screen.dart';
 import 'package:astruct/column_screen.dart';

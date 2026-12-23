@@ -7,7 +7,10 @@ import '../project_store.dart' show StorageFailure;
 import 'project_files.dart';
 
 /// The phone's own folders: documents, then support, then temporary.
-Future<ProjectFiles> openProjectFiles({String? rootPath, String? docsPath}) async {
+Future<ProjectFiles> openProjectFiles({
+  String? rootPath,
+  String? docsPath,
+}) async {
   if (rootPath != null) {
     final dir = Directory(rootPath);
     if (!await dir.exists()) await dir.create(recursive: true);
@@ -156,4 +159,5 @@ class _IoFiles implements ProjectFiles {
 String projectsFolderName() => kProjectsFolderName;
 
 /// Unused on this platform, but the interface has one shape everywhere.
-String encodeJson(Object value) => const JsonEncoder.withIndent('  ').convert(value);
+String encodeJson(Object value) =>
+    const JsonEncoder.withIndent('  ').convert(value);

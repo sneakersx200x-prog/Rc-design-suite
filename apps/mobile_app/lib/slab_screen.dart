@@ -55,9 +55,14 @@ class _SlabScreenState extends State<SlabScreen> {
   void _syncThickness() {
     if (!mounted) return;
     final stored = AppState.instance.text('slab', 'thickness', 140);
-    if (_t.text.trim() != stored.trim()) {
-      setState(() => _t.text = stored);
-    }
+    // Only when the stored number differs from what this field says. Rewriting
+    // the controller on every change meant the field fought the typist: each
+    // keystroke was stored, the store bumped, the text was replaced from the
+    // store, and a number typed in Arabic-Indic digits came out as 0 with the
+    // whole floor INVALID. The comparison is on the numbers, not the text, so
+    // "140" and "140.0" and "١٤٠" are the same value and nothing is replaced.
+    if (parseNumber(_t.text) == parseNumber(stored)) return;
+    setState(() => _t.text = stored);
   }
 
   @override
