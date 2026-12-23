@@ -27,6 +27,10 @@ jobs:
         working-directory: apps/mobile_app
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The string-table guard below diffs against the commit this push
+          # replaced, so the whole history has to be there.
+          fetch-depth: 0
 
       - uses: subosito/flutter-action@v2
         with:
@@ -39,6 +43,53 @@ jobs:
 
       - name: Format
         run: dart format --output=none --set-exit-if-changed .
+
+      # The string table is the one file where a merge can lose work without
+      # breaking a build. It happened twice: a squash built on an old tree turned
+      # 223 lines of other people's Arabic into deletions, and a bundle arrived
+      # with the same sentence typed with a long dash where the dictionary had a
+      # short one, so the analyzer saw two keys where a person saw one. Neither
+      # showed up in a diff read by eye. Both are mechanical, so they are checked
+      # here, before anything that compiles.
+      - name: l10n guards
+        run: |
+          set -eu
+          F=lib/l10n.dart
+          PREFIX=$(git rev-parse --show-prefix)
+          keys() { grep -cE "^  ['\"]" "$1" || true; }
+          NOW=$(keys "$F")
+          echo "keys in $F: $NOW"
+          # A floor, for a push whose base cannot be read.
+          [ "$NOW" -ge 1116 ] || {
+            echo "::error::$F has $NOW keys, below the recorded floor of 1116"
+            exit 1
+          }
+          BASE="${{ github.event.before }}"
+          case "$BASE" in ''|0000000000000000000000000000000000000000)
+            echo "no base commit on this push; the floor is all that was checked"
+            exit 0 ;;
+          esac
+          if ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            echo "base $BASE is not in this clone; the floor is all that was checked"
+            exit 0
+          fi
+          DEL=$(git diff "$BASE" -- "$F" | grep -c '^-[^-]' || true)
+          echo "lines deleted from $F since $BASE: $DEL"
+          if [ "$DEL" -ne 0 ]; then
+            echo "::error::$F lost $DEL lines since $BASE"
+            git diff "$BASE" -- "$F" | grep '^-[^-]' | head -5
+            exit 1
+          fi
+          if ! git show "$BASE:$PREFIX$F" > /tmp/l10n_base.dart 2>/dev/null; then
+            echo "::error::could not read $BASE:$PREFIX$F"
+            exit 1
+          fi
+          OLD=$(keys /tmp/l10n_base.dart)
+          echo "keys at $BASE: $OLD"
+          if [ "$NOW" -lt "$OLD" ]; then
+            echo "::error::$F key count fell from $OLD to $NOW"
+            exit 1
+          fi
 
       - name: Analyze
         run: flutter analyze --no-fatal-infos
