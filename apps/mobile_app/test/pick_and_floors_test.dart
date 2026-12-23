@@ -26,14 +26,18 @@ Future<void> _pump(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-Building3DPainter _painter(WidgetTester tester) => tester
-    .widgetList<CustomPaint>(find.byType(CustomPaint))
-    .where((w) => w.painter is Building3DPainter)
-    .first
-    .painter! as Building3DPainter;
+Building3DPainter _painter(WidgetTester tester) =>
+    tester
+            .widgetList<CustomPaint>(find.byType(CustomPaint))
+            .where((w) => w.painter is Building3DPainter)
+            .first
+            .painter!
+        as Building3DPainter;
 
 Finder get _canvas => find
-    .byWidgetPredicate((w) => w is CustomPaint && w.painter is Building3DPainter)
+    .byWidgetPredicate(
+      (w) => w is CustomPaint && w.painter is Building3DPainter,
+    )
     .first;
 
 String? _caption(WidgetTester tester) {
@@ -71,10 +75,7 @@ void main() {
     expect(caption, isNotNull);
     expect(caption, contains(picked!.kind));
     // The size is the box's own, to the centimetre.
-    expect(
-      caption,
-      contains((picked.x1 - picked.x0).toStringAsFixed(2)),
-    );
+    expect(caption, contains((picked.x1 - picked.x0).toStringAsFixed(2)));
   });
 
   testWidgets('tapping away from the building selects nothing', (tester) async {
@@ -110,19 +111,23 @@ void main() {
     expect(_painter(tester).boxes.length, all);
   });
 
-  testWidgets('the floor chips are a set: a third tap on the same floor clears it', (
-    tester,
-  ) async {
-    await _pump(tester);
-    final model = AppState.instance.model;
-    final all = buildBuildingBoxes(model).length;
+  testWidgets(
+    'the floor chips are a set: a third tap on the same floor clears it',
+    (tester) async {
+      await _pump(tester);
+      final model = AppState.instance.model;
+      final all = buildBuildingBoxes(model).length;
 
-    await tester.tap(find.text('3'));
-    await tester.pumpAndSettle();
-    expect(_painter(tester).boxes.length, buildBuildingBoxes(model, floors: {2}).length);
+      await tester.tap(find.text('3'));
+      await tester.pumpAndSettle();
+      expect(
+        _painter(tester).boxes.length,
+        buildBuildingBoxes(model, floors: {2}).length,
+      );
 
-    await tester.tap(find.text('3'));
-    await tester.pumpAndSettle();
-    expect(_painter(tester).boxes.length, all);
-  });
+      await tester.tap(find.text('3'));
+      await tester.pumpAndSettle();
+      expect(_painter(tester).boxes.length, all);
+    },
+  );
 }
