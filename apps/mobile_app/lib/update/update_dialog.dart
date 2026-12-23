@@ -163,9 +163,9 @@ class _UpdateDialogState extends State<UpdateDialog> {
             const SizedBox(height: 14),
             _progress(),
           ],
-          if (_phase == _Phase.failed) ...[
+          if (_phase == _Phase.failed && _reason().isNotEmpty) ...[
             const SizedBox(height: 12),
-            Text(_failureLine(), style: _labelStyle),
+            Text(_reason(), style: _labelStyle),
           ],
         ],
       ),
@@ -187,7 +187,12 @@ class _UpdateDialogState extends State<UpdateDialog> {
     _Phase.needsPermission => tr(
       'Android needs your permission once: allow this app to install apps, then come back and press Install.',
     ),
-    _Phase.failed => tr('The update did not finish.'),
+    _Phase.failed =>
+      _failedAtTheInstall()
+          ? tr(
+              'The update is downloaded, but the phone did not open the install screen.',
+            )
+          : tr('The download did not finish.'),
   };
 
   String _confirmLabel() => switch (_phase) {
@@ -205,24 +210,22 @@ class _UpdateDialogState extends State<UpdateDialog> {
     _Phase.needsPermission => _askForPermission,
   };
 
-  String _failureLine() {
-    final failure = _failure?.failure ?? DownloadFailure.server;
-    return switch (failure) {
-      DownloadFailure.noNetwork => tr(
-        'The download stopped: the phone has no connection.',
-      ),
-      DownloadFailure.notFound => tr(
-        'The download stopped: the release file is not there.',
-      ),
-      DownloadFailure.disk => tr(
-        'The download stopped: there is no room on the phone for it.',
-      ),
-      DownloadFailure.unsupported => tr(
-        'The phone did not open the install screen.',
-      ),
-      DownloadFailure.server || DownloadFailure.none => tr(
-        'The download stopped: the server answered with an error.',
-      ),
+  /// True when the file arrived and the phone would not open the install
+  /// screen, which is a different sentence from a download that stopped.
+  bool _failedAtTheInstall() =>
+      _failure?.failure == DownloadFailure.unsupported;
+
+  /// The cause, on its own line under the sentence. Empty when the sentence
+  /// already said it.
+  String _reason() {
+    if (_failedAtTheInstall()) return '';
+    return switch (_failure?.failure ?? DownloadFailure.server) {
+      DownloadFailure.noNetwork => tr('No connection.'),
+      DownloadFailure.notFound => tr('The release file is not there.'),
+      DownloadFailure.disk => tr('No room on the phone for it.'),
+      DownloadFailure.server ||
+      DownloadFailure.none => tr('The server answered with an error.'),
+      DownloadFailure.unsupported => '',
     };
   }
 

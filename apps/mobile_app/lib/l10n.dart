@@ -837,15 +837,13 @@ const Map<String, String> _ar = {
   'Retry': 'إعادة المحاولة',
   'Later': 'لاحقاً',
   'Starting the download…': 'بيبدأ التنزيل…',
-  'The download stopped: the phone has no connection.':
-      'التنزيل وقف: مفيش اتصال بالنت.',
-  'The download stopped: the release file is not there.':
-      'التنزيل وقف: ملف الإصدار مش موجود.',
-  'The download stopped: there is no room on the phone for it.':
-      'التنزيل وقف: مفيش مساحة على الموبايل.',
-  'The download stopped: the server answered with an error.':
-      'التنزيل وقف: السيرفر رد بخطأ.',
-  'The phone did not open the install screen.': 'الموبايل مافتحش شاشة التثبيت.',
+  'The download did not finish.': 'التنزيل ما كمّلش.',
+  'The update is downloaded, but the phone did not open the install screen.':
+      'التحديث اتنزّل، بس الموبايل مافتحش شاشة التثبيت.',
+  'No connection.': 'مفيش اتصال بالنت.',
+  'The release file is not there.': 'ملف الإصدار مش موجود.',
+  'No room on the phone for it.': 'مفيش مساحة على الموبايل.',
+  'The server answered with an error.': 'السيرفر رد بخطأ.',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

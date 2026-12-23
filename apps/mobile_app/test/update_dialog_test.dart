@@ -113,10 +113,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Download update'));
     await tester.pumpAndSettle();
-    expect(
-      find.text('The download stopped: there is no room on the phone for it.'),
-      findsOneWidget,
-    );
+    expect(find.text('The download did not finish.'), findsOneWidget);
+    expect(find.text('No room on the phone for it.'), findsOneWidget);
     expect(find.text('Retry'), findsOneWidget);
     expect(find.text('Later'), findsOneWidget);
   });
