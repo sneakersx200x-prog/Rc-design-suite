@@ -52,7 +52,7 @@ that the finer split comes from the text and not from a heading. Do not invent t
 - Beams: جدول ٤-١ prints on ص.٤-٦ (PDF 86) and جدول ٤-٢ on ص.٤-٧ (PDF 87) — both read with the page
   footer in the crop. Beams cards ٢ (٤-١١، ٤-١٣), ٤، ٥ (٤-١، ٤-٢)، ١٢ (٤-٢-٢-١-٦، ٤-٢-٢-١-٥)،
   ١٤، ١٦ (٧-٣-٣-٢) now read مؤكد in clause-sweep.md.
-- Beams card ١٢: the stirrup floor prints as «وعلى ألا تقل الكانات عن ٨٥٠ مم٢ لكل متر» above حرف ب
+- Beams card ١٢: the stirrup floor prints as «وعلى ألا تقل الكانات عن ٥Φ٨ مم/م» above حرف ب — five Φ8 stirrups per metre. The middle glyph is a Φ (a circle with a vertical stroke running above and below it), not a zero: every zero in this print is a plain dot, as in «٠,١٥» و«٠,١٠» و«٤٠٠» و«٢٥٠» on the same page. Φ is neutral between two number runs in an RTL paragraph, so «٥Φ٨» renders visually as «٨ Φ ٥». The same mechanism prints the equation reference «(٤-٤٠)» as «(٤٠-٤)». No area, no mm², no footnote on the card: the sentence reads correctly once the Φ is a Φ. Parent confirmed the reading and is running one calibration test on how count-Φ-diameter renders elsewhere in the same print.
   on ص.٤-٢٣, with «٠٫١٠٪ للصلب ذي النتوءات عالي المقاومة» on the line above and «ب. في الكمرات التي
   يساوي أو يزيد عرض جذعها على ٤٠٠ مم» below — the neighbours read twice and both agree.
 - Still to verify: walls ٦-٨-٣-٣ و٦-٨-٣-٦ (ص.٦-٩١ و٦-٩٣), جدول ٦-٣.
