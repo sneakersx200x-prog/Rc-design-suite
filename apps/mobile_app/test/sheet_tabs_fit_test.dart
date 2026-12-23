@@ -29,8 +29,9 @@ Widget _bar({required double width, required double textScale}) => MediaQuery(
 
 void main() {
   for (final scale in [1.0, 1.5, 2.0]) {
-    testWidgets('every label is drawn in full at 360 dp, text $scale',
-        (tester) async {
+    testWidgets('every label is drawn in full at 360 dp, text $scale', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(360, 640);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
@@ -43,7 +44,11 @@ void main() {
       // Cut text is the failure this guards: no label may be ellipsised.
       for (final label in _labels) {
         final text = tester.widget<Text>(find.text(label));
-        expect(text.overflow, isNot(TextOverflow.ellipsis), reason: '$label at $scale');
+        expect(
+          text.overflow,
+          isNot(TextOverflow.ellipsis),
+          reason: '$label at $scale',
+        );
       }
       // And the bar can reach the last tab by scrolling when it does not fit.
       final scroller = find.byType(SingleChildScrollView);
@@ -59,8 +64,9 @@ void main() {
     });
   }
 
-  testWidgets('on a wide screen the tabs still share the bar equally',
-      (tester) async {
+  testWidgets('on a wide screen the tabs still share the bar equally', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(900, 640);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);

@@ -52,13 +52,19 @@ class SheetScaffold extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [context.palette.groundTop, context.palette.ground, context.palette.groundBottom],
+            colors: [
+              context.palette.groundTop,
+              context.palette.ground,
+              context.palette.groundBottom,
+            ],
           ),
         ),
         child: Stack(
           children: [
             Positioned.fill(
-              child: CustomPaint(painter: SheetGrid(color: context.palette.grid)),
+              child: CustomPaint(
+                painter: SheetGrid(color: context.palette.grid),
+              ),
             ),
             SafeArea(
               child: Column(
@@ -254,7 +260,9 @@ class SheetTabs extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         border: Border(
-          bottom: BorderSide(color: context.palette.fill.withValues(alpha: 0.09)),
+          bottom: BorderSide(
+            color: context.palette.fill.withValues(alpha: 0.09),
+          ),
         ),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -392,7 +400,10 @@ class SectionLabel extends StatelessWidget {
                   ),
                   const SizedBox(width: gap),
                   Expanded(
-                    child: Container(height: 1, color: context.palette.hairline),
+                    child: Container(
+                      height: 1,
+                      color: context.palette.hairline,
+                    ),
                   ),
                 ],
               ),
@@ -422,7 +433,9 @@ class SectionLabel extends StatelessWidget {
               ),
             ),
             const SizedBox(width: gap),
-            Expanded(child: Container(height: 1, color: context.palette.hairline)),
+            Expanded(
+              child: Container(height: 1, color: context.palette.hairline),
+            ),
             if (trailing != null) ...[
               const SizedBox(width: gap),
               SizedBox(
@@ -467,7 +480,9 @@ class SheetField extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
           color: context.palette.fill.withValues(alpha: 0.035),
-          border: Border.all(color: context.palette.fill.withValues(alpha: 0.09)),
+          border: Border.all(
+            color: context.palette.fill.withValues(alpha: 0.09),
+          ),
         ),
         child: Row(
           children: [
@@ -589,7 +604,9 @@ class SheetValue extends StatelessWidget {
                     style: MTypeSheet.of(context).item.copyWith(
                       fontFamily: 'Manrope',
                       fontFamilyFallback: ['NotoSansArabic'],
-                      color: missing ? context.palette.muted : context.palette.ink,
+                      color: missing
+                          ? context.palette.muted
+                          : context.palette.ink,
                     ),
                   ),
                 ),
@@ -611,7 +628,8 @@ class SheetValue extends StatelessWidget {
                       unit,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: MTypeSheet.of(context).unit.copyWith(fontFamily: 'Manrope'),
+                      style: MTypeSheet.of(context).unit
+                          .copyWith(fontFamily: 'Manrope'),
                     ),
                   ),
                 ),
@@ -639,7 +657,8 @@ class SheetValue extends StatelessWidget {
                   Expanded(
                     child: Text(
                       [?source, ?note].join('   '),
-                      style: MTypeSheet.of(context).meta.copyWith(fontFamily: 'Manrope'),
+                      style: MTypeSheet.of(context).meta
+                          .copyWith(fontFamily: 'Manrope'),
                     ),
                   ),
                 ],
