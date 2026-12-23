@@ -40,6 +40,9 @@ class TwoWayDesign {
     required this.ratio,
     required this.twoWay,
     required this.betaP,
+    required this.continuousEdgeM,
+    required this.perimeterM,
+    required this.continuousEdgeCount,
     required this.thicknessRequired,
     required this.thickness,
     required this.thicknessPath,
@@ -74,6 +77,13 @@ class TwoWayDesign {
   final double shortSpan, longSpan, ratio;
   final bool twoWay;
   final double betaP;
+
+  /// The continuous edges' total length, the perimeter, and how many edges the
+  /// two continuity codes add up to. beta_p is the first over the second, and a
+  /// screen prints all three so the number can be checked by eye.
+  final double continuousEdgeM;
+  final double perimeterM;
+  final int continuousEdgeCount;
   final double thicknessRequired, thickness;
 
   /// Which code path set the thickness, and why, if it fell back.
@@ -280,7 +290,13 @@ TwoWayDesign designTwoWaySolid({
   // edge, not one minus it: inverted, a panel with no continuous edge came out
   // with beta_p 1, which is a fully continuous panel, and sized it thinner than
   // the code asks in exactly the case the code protects most.
-  final betaP = (n * l + o * s) / (2 * (s + l));
+  // The continuous edges, named: in the short direction a continuous edge runs
+  // the long way (length l), and in the long direction it runs the short way
+  // (length s). beta_p is their total over the perimeter, and both are carried
+  // out so a screen can print where the number came from.
+  final continuousEdgeM = n * l + o * s;
+  final perimeterM = 2 * (s + l);
+  final betaP = continuousEdgeM / perimeterM;
   // The thickness is a code path with conditions, not one formula applied to
   // every panel: Eq 4-82 while its conditions stand, the span/depth ratios of
   // 6-2-1-3-2 when one of them does not, and the row says which happened.
@@ -361,6 +377,9 @@ TwoWayDesign designTwoWaySolid({
     ratio: ratio,
     twoWay: ratio < 2,
     betaP: betaP,
+    continuousEdgeM: continuousEdgeM,
+    perimeterM: perimeterM,
+    continuousEdgeCount: n + o,
     thicknessRequired: thicknessRequired,
     thickness: thickness,
     thicknessPath: thicknessPath,

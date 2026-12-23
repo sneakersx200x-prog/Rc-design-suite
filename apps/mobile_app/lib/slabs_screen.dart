@@ -548,6 +548,15 @@ class _SlabPanelListState extends State<SlabPanelList> {
                         '${tw.thicknessRequired.toStringAsFixed(0)} / ${tw.thickness.toStringAsFixed(0)} mm',
                       ),
                       _kv('beta_p, Eq 4-82', tw.betaP.toStringAsFixed(3)),
+                      // Where beta_p came from: the continuous edges, their
+                      // total, and the perimeter. A reader can divide the two
+                      // and check the number instead of trusting it.
+                      _kv(
+                        'Continuous edges',
+                        '${tw.continuousEdgeCount} · '
+                            '${tw.continuousEdgeM.toStringAsFixed(2)} m of '
+                            '${tw.perimeterM.toStringAsFixed(2)} m perimeter',
+                      ),
                       // The clause's five conditions, each with its verdict and
                       // what it was held against. A thickness from Eq 4-82 is
                       // only an exemption from the deflection check while all
