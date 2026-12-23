@@ -139,16 +139,26 @@ class BuildingModel {
     LoadModel? loads,
     this.floors = 5,
     this.storeyHeightM = 3.1,
+    this.storeyHeights,
     this.columnSideM = 0.50,
+    this.beamWidthM = 0.25,
+    this.slabThicknessM = 0.14,
+    this.stairI,
+    this.stairJ,
+    this.walls,
+    this.columnSectionsMm = const {},
+    this.beamWidthMmPerLine = const {},
+    this.footings,
     this.groundSlopePercent = 0,
     this.slopeDirectionDeg = 0,
     this.plotBoundary,
     this.openings = const [],
     this.explicitColumns,
-  })  : xSpans = xSpans ?? const [5, 5, 5],
-        ySpans = ySpans ?? const [6, 6],
-        loads = loads ?? const LoadModel(),
-        designLoadKnm2 = designLoadKnm2 ?? (loads ?? const LoadModel()).factoredKnm2;
+  }) : xSpans = xSpans ?? const [5, 5, 5],
+       ySpans = ySpans ?? const [6, 6],
+       loads = loads ?? const LoadModel(),
+       designLoadKnm2 =
+           designLoadKnm2 ?? (loads ?? const LoadModel()).factoredKnm2;
 
   /// The project's one load model. A typed areal figure no longer stands on
   /// its own: it is either given explicitly or derived from these loads.
@@ -185,12 +195,19 @@ class BuildingModel {
   /// His dead-load factor, Tables C9.
   double get deadFactor => 1.4;
 
+  /// The sections the drawing uses, and his to set. They open on the numbers
+  /// from his own workbook - his column schedule gives 500 x 500 for the lower
+  /// group, his 3D summary block gives 250 mm beam width and a 140 mm slab - and
+  /// they are inputs, not constants: a dimension on the drawing that he did not
+  /// enter is a design decision the app made for him.
+  final double columnSideM;
+  final double beamWidthM;
+
   /// The column the model draws, m. It is his workbook's 500 mm until the
   /// project has designed columns of its own; then the screen passes the widest
   /// one the columns module holds, so the model is drawn at the size the design
   /// actually has. The provisional value is labelled as provisional wherever
   /// the model is shown as a solid.
-  final double columnSideM;
 
   /// The plot the model stands on, when it is not the rectangle the spans
   /// describe: an L, a triangle, any polygon. Columns are the ones the site
@@ -231,7 +248,6 @@ class BuildingModel {
     }
     return -((c.xM * d + c.yM * e) - lo) * groundSlopePercent / 100;
   }
-  double get beamWidthM => 0.25;
 
   /// The beam depth the engine designs for the heaviest line in this model, in
   /// metres. It is computed from the model's own spans and loads, so changing a
@@ -381,20 +397,37 @@ class BuildingModel {
         final area = (left + right) * (down + up);
         final onEdgeX = i == 0 || i == xs.length - 1;
         final onEdgeY = j == 0 || j == ys.length - 1;
-        final kind = onEdgeX && onEdgeY ? 'corner' : (onEdgeX || onEdgeY ? 'edge' : 'interior');
+        final kind = onEdgeX && onEdgeY
+            ? 'corner'
+            : (onEdgeX || onEdgeY ? 'edge' : 'interior');
+        out.add(
+          ColumnNode(
+            id: 'C$k',
+            i: i,
+            j: j,
+            xM: xs[i],
+            yM: ys[j],
+            tributaryM2: area,
+            kind: onEdgeX && onEdgeY
+                ? 'corner'
+                : (onEdgeX || onEdgeY ? 'edge' : 'interior'),
+          ),
+        );
         final at = SitePoint(xs[i], ys[j]);
         final boundary = plotBoundary;
         if (boundary != null && !pointInPolygon(boundary, at)) continue;
         if (openings.any((o) => pointInPolygon(o, at))) continue;
-        out.add(ColumnNode(
-          id: 'C$k',
-          i: i,
-          j: j,
-          xM: xs[i],
-          yM: ys[j],
-          tributaryM2: area,
-          kind: kind,
-        ));
+        out.add(
+          ColumnNode(
+            id: 'C$k',
+            i: i,
+            j: j,
+            xM: xs[i],
+            yM: ys[j],
+            tributaryM2: area,
+            kind: kind,
+          ),
+        );
         k++;
       }
     }
