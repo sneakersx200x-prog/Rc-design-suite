@@ -54,9 +54,8 @@ SetPdfReport setForModel(
   }
   // The slab marks belong on the bar schedule too, and the panels are already
   // designed here, so the schedule reads the same designs the slab sheets print.
-  final withSlabs = schedule == null
-      ? null
-      : scheduleWithPanels(schedule, panels);
+  final withSlabs =
+      schedule == null ? null : scheduleWithPanels(schedule, panels);
 
   final columns = convergeColumns(
     model,
@@ -99,8 +98,7 @@ SetPdfReport setForModel(
                 ? const BeamDesignInputs()
                 : beams.first.design.inputs,
             footings: footingsForModel(model).config,
-            wall:
-                wallConfig ??
+            wall: wallConfig ??
                 const WallConfig(
                   fcu: 30,
                   fy: 400,
@@ -127,8 +125,7 @@ SetPdfReport setForModel(
                 ? const BeamDesignInputs()
                 : beams.first.design.inputs,
             footings: footingsForModel(model).config,
-            wall:
-                wallConfig ??
+            wall: wallConfig ??
                 const WallConfig(
                   fcu: 30,
                   fy: 400,
@@ -227,7 +224,8 @@ SetPdfReport setForModel(
           count: (withSlabs ?? schedule).slabMarks.isEmpty ? 1 : 2,
           verdicts: [
             'OPEN: bars chosen from the designs; anchorage checked, laps not carried',
-            if ((withSlabs ?? schedule).slabMarks.isNotEmpty) 'OPEN: slab marks read from the slab sheets; anchorage checked, laps not carried',
+            if ((withSlabs ?? schedule).slabMarks.isNotEmpty)
+              'OPEN: slab marks read from the slab sheets; anchorage checked, laps not carried',
           ],
           page: (f, doc, first, total) => [
             SchedulePdfReport(
