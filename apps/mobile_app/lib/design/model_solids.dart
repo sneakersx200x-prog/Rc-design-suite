@@ -38,12 +38,15 @@ List<Solid> buildSolids(BuildingModel model, {int? onlyFloor}) {
   final out = <Solid>[];
   final w = model.widthM, d = model.depthM;
   final xs = model.xLines, ys = model.yLines;
-  final levels = [for (var f = 1; f <= model.floors; f++) f * model.storeyHeightM];
+  final levels = [
+    for (var f = 1; f <= model.floors; f++) f * model.storeyHeightM,
+  ];
   final half = model.columnSideM / 2;
   final slabZ = model.slabThicknessM;
   final bw = model.beamWidthM / 2;
   final depths = model.beamDepthPerLine;
-  double depthOf(String line) => (depths[line] ?? model.beamDepthM * 1000) / 1000;
+  double depthOf(String line) =>
+      (depths[line] ?? model.beamDepthM * 1000) / 1000;
 
   for (var f = 0; f < levels.length; f++) {
     if (onlyFloor == -2) {
@@ -58,7 +61,17 @@ List<Solid> buildSolids(BuildingModel model, {int? onlyFloor}) {
     if (soffit > below) {
       for (final x in xs) {
         for (final y in ys) {
-          out.add(Solid(SolidKind.column, x - half, x + half, y - half, y + half, below, soffit));
+          out.add(
+            Solid(
+              SolidKind.column,
+              x - half,
+              x + half,
+              y - half,
+              y + half,
+              below,
+              soffit,
+            ),
+          );
         }
       }
     }
@@ -71,7 +84,9 @@ List<Solid> buildSolids(BuildingModel model, {int? onlyFloor}) {
       for (var i = 0; i < xs.length - 1; i++) {
         final xa = xs[i] + half, xb = xs[i + 1] - half;
         if (xb <= xa) continue;
-        out.add(Solid(SolidKind.beam, xa, xb, y - bw, y + bw, soffit - dep, soffit));
+        out.add(
+          Solid(SolidKind.beam, xa, xb, y - bw, y + bw, soffit - dep, soffit),
+        );
       }
     }
     for (var i = 0; i < xs.length; i++) {
@@ -80,7 +95,9 @@ List<Solid> buildSolids(BuildingModel model, {int? onlyFloor}) {
       for (var j = 0; j < ys.length - 1; j++) {
         final ya = ys[j] + half, yb = ys[j + 1] - half;
         if (yb <= ya) continue;
-        out.add(Solid(SolidKind.beam, x - bw, x + bw, ya, yb, soffit - dep, soffit));
+        out.add(
+          Solid(SolidKind.beam, x - bw, x + bw, ya, yb, soffit - dep, soffit),
+        );
       }
     }
   }

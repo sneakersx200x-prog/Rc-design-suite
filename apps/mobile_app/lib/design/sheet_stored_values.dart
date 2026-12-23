@@ -18,7 +18,12 @@ import 'sheet_scaffold.dart';
 /// A sheet name in his file is written in Arabic and English. The screen is in
 /// English, so the Latin half is shown and the Arabic is left to the workbook.
 String latinOnly(String s) {
-  final latin = s.replaceAll(RegExp(r'[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]'), '').trim();
+  final latin = s
+      .replaceAll(
+        RegExp(r'[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]'),
+        '',
+      )
+      .trim();
   return latin.isEmpty ? s : latin;
 }
 
@@ -135,7 +140,8 @@ class _SheetStoredValuesState extends State<SheetStoredValues> {
           if (!mounted) return;
           setState(() {
             _values = const {};
-            _error = 'no row named ${widget.name} in ${latinOnly(widget.sheet)}';
+            _error =
+                'no row named ${widget.name} in ${latinOnly(widget.sheet)}';
           });
           return;
         }
@@ -151,7 +157,9 @@ class _SheetStoredValuesState extends State<SheetStoredValues> {
         }
         if (v.k == VK.num) {
           final n = v.n!;
-          out[ref] = n == n.roundToDouble() ? n.toStringAsFixed(0) : n.toStringAsFixed(2);
+          out[ref] = n == n.roundToDouble()
+              ? n.toStringAsFixed(0)
+              : n.toStringAsFixed(2);
         } else if (v.k == VK.str) {
           out[ref] = v.s ?? '';
         } else {
@@ -218,83 +226,145 @@ class _SheetStoredValuesState extends State<SheetStoredValues> {
     // his file: the block stays out rather than wearing the wrong label.
     if (WorkbookService.source == null) return const SizedBox.shrink();
     final values = _values;
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      SectionLabel(widget.title,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SectionLabel(
+          widget.title,
           trailing: _error != null
               ? 'could not be read'
               : widget.cells.isNotEmpty
-                  ? latinOnly(widget.sheet)
-                  : '${latinOnly(widget.sheet)} row ${_foundRow == 0 ? widget.row : _foundRow}'),
-      const SizedBox(height: 6),
-      if (_error != null)
-        Text(_error!, style: const TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, color: Color(0xFFFFB4AB)))
-      else if (values == null)
-        Padding(
-          padding: EdgeInsets.symmetric(vertical: 10),
-          child: Text('Reading your file...',
-              style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11, color: Sheet.p.muted)),
-        )
-      else
-        for (final e in values.entries)
-          // A long stored string, such as a review sentence, is the sheet's own
-          // wording and has to wrap: it is set as a block, not squeezed into a
-          // number row.
-          (e.value.length > 22 || e.value.contains(' ') || e.value.runes.any((r) => r > 0x2000))
-              ? Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(widget.labels[e.key] ?? _labels[e.key] ?? widget.labels[e.key.replaceAll(RegExp(r'[0-9]'), '')] ?? e.key,
-                        style: TextStyle(
-                            fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
+              ? latinOnly(widget.sheet)
+              : '${latinOnly(widget.sheet)} row ${_foundRow == 0 ? widget.row : _foundRow}',
+        ),
+        const SizedBox(height: 6),
+        if (_error != null)
+          Text(
+            _error!,
+            style: const TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: ['NotoSansArabic'],
+              fontSize: 11,
+              color: Color(0xFFFFB4AB),
+            ),
+          )
+        else if (values == null)
+          Padding(
+            padding: EdgeInsets.symmetric(vertical: 10),
+            child: Text(
+              'Reading your file...',
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: ['NotoSansArabic'],
+                fontSize: 11,
+                color: Sheet.p.muted,
+              ),
+            ),
+          )
+        else
+          for (final e in values.entries)
+            // A long stored string, such as a review sentence, is the sheet's own
+            // wording and has to wrap: it is set as a block, not squeezed into a
+            // number row.
+            (e.value.length > 22 ||
+                    e.value.contains(' ') ||
+                    e.value.runes.any((r) => r > 0x2000))
+                ? Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          widget.labels[e.key] ??
+                              _labels[e.key] ??
+                              widget.labels[e.key.replaceAll(
+                                RegExp(r'[0-9]'),
+                                '',
+                              )] ??
+                              e.key,
+                          style: TextStyle(
+                            fontFamily: 'Manrope',
+                            fontFamilyFallback: ['NotoSansArabic'],
                             fontSize: 10,
                             letterSpacing: 1.1,
                             fontWeight: FontWeight.w700,
-                            color: Sheet.p.muted)),
-                    const SizedBox(height: 4),
-                    Text(e.value.isEmpty ? 'not stored' : e.value,
-                        style: TextStyle(
+                            color: Sheet.p.muted,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          e.value.isEmpty ? 'not stored' : e.value,
+                          style: TextStyle(
                             fontFamily: 'Manrope',
                             fontFamilyFallback: const ['Roboto', 'Noto Sans'],
                             fontSize: 12,
                             height: 1.5,
-                            color: e.value.isEmpty ? Sheet.p.muted : Sheet.p.ink)),
-                    if (_calculated[e.key] != null) ...[
-                      const SizedBox(height: 6),
-                      _CalcLine(_calculated[e.key]!),
-                    ],
-                    const SizedBox(height: 3),
-                    Text(e.key,
-                        style: TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 9, color: Sheet.p.mutedDeep)),
-                  ]),
-                )
-              : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  SheetValue(
-                    label: widget.labels[e.key] ?? _labels[e.key] ?? widget.labels[e.key.replaceAll(RegExp(r'[0-9]'), '')] ?? e.key,
-                    value: e.value.isEmpty ? 'not stored' : e.value,
-                    unit: _units[e.key] ?? '',
-                    source: e.key,
-                    valueColor: e.value.isEmpty ? Sheet.p.muted : null,
-                  ),
-                  if (_calculated[e.key] != null)
-                    Padding(
-                      padding: const EdgeInsets.only(left: 2, bottom: 8),
-                      child: _CalcLine(_calculated[e.key]!),
+                            color: e.value.isEmpty
+                                ? Sheet.p.muted
+                                : Sheet.p.ink,
+                          ),
+                        ),
+                        if (_calculated[e.key] != null) ...[
+                          const SizedBox(height: 6),
+                          _CalcLine(_calculated[e.key]!),
+                        ],
+                        const SizedBox(height: 3),
+                        Text(
+                          e.key,
+                          style: TextStyle(
+                            fontFamily: 'Manrope',
+                            fontFamilyFallback: ['NotoSansArabic'],
+                            fontSize: 9,
+                            color: Sheet.p.mutedDeep,
+                          ),
+                        ),
+                      ],
                     ),
-                ]),
-      if (values != null)
-        Padding(
-          padding: const EdgeInsets.only(top: 8),
-          child: Text(
-            _calculated.isEmpty
-                ? 'Read from the workbook you opened. These are the values the file stored, not values the app worked out.'
-                : 'Read from the workbook you opened. These are the values the file stored, not values the app worked out. '
-                    'Where a second value is shown, the file stores the first and the same cell\'s own formula produces the second; '
-                    'the file\'s saved values may be older than its formulas.',
-            style: TextStyle(
-                fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 10, height: 1.45, color: Sheet.p.fill.withValues(alpha: 0.42)),
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SheetValue(
+                        label:
+                            widget.labels[e.key] ??
+                            _labels[e.key] ??
+                            widget.labels[e.key.replaceAll(
+                              RegExp(r'[0-9]'),
+                              '',
+                            )] ??
+                            e.key,
+                        value: e.value.isEmpty ? 'not stored' : e.value,
+                        unit: _units[e.key] ?? '',
+                        source: e.key,
+                        valueColor: e.value.isEmpty ? Sheet.p.muted : null,
+                      ),
+                      if (_calculated[e.key] != null)
+                        Padding(
+                          padding: const EdgeInsets.only(left: 2, bottom: 8),
+                          child: _CalcLine(_calculated[e.key]!),
+                        ),
+                    ],
+                  ),
+        if (values != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              _calculated.isEmpty
+                  ? 'Read from the workbook you opened. These are the values the file stored, not values the app worked out.'
+                  : 'Read from the workbook you opened. These are the values the file stored, not values the app worked out. '
+                        'Where a second value is shown, the file stores the first and the same cell\'s own formula produces the second; '
+                        'the file\'s saved values may be older than its formulas.',
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: ['NotoSansArabic'],
+                fontSize: 10,
+                height: 1.45,
+                color: Sheet.p.fill.withValues(alpha: 0.42),
+              ),
+            ),
           ),
-        ),
-    ]);
+      ],
+    );
   }
 }
 
@@ -307,24 +377,34 @@ class _CalcLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const Text('SAME CELL, CALCULATED',
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'SAME CELL, CALCULATED',
           style: TextStyle(
-              fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
-              fontSize: 8,
-              letterSpacing: 1.1,
-              fontWeight: FontWeight.w700,
-              color: Color(0xFF8CA0B8))),
-      const SizedBox(width: 8),
-      Expanded(
-        child: Text(value,
+            fontFamily: 'Manrope',
+            fontFamilyFallback: ['NotoSansArabic'],
+            fontSize: 8,
+            letterSpacing: 1.1,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF8CA0B8),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            value,
             style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: ['Roboto', 'Noto Sans'],
-                fontSize: 11,
-                height: 1.4,
-                color: Sheet.p.inkSoft)),
-      ),
-    ]);
+              fontFamily: 'Manrope',
+              fontFamilyFallback: ['Roboto', 'Noto Sans'],
+              fontSize: 11,
+              height: 1.4,
+              color: Sheet.p.inkSoft,
+            ),
+          ),
+        ),
+      ],
+    );
   }
 }

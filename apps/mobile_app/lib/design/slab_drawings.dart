@@ -44,7 +44,12 @@ class _SlabPainter extends CustomPainter {
     final depthPx = math.min(size.height - top - bottom, 120.0);
     final s = depthPx / math.max(t, 1);
     final w = math.min(size.width - left - right, (t * 6.5) * s);
-    final r = Rect.fromLTWH(left + (size.width - left - right - w) / 2, top, w, t * s);
+    final r = Rect.fromLTWH(
+      left + (size.width - left - right - w) / 2,
+      top,
+      w,
+      t * s,
+    );
 
     final ink = Paint()
       ..style = PaintingStyle.stroke
@@ -70,14 +75,22 @@ class _SlabPainter extends CustomPainter {
 
     // Cover line and the bottom layer of bars.
     final coverY = r.bottom - cover * s;
-    canvas.drawLine(Offset(r.left, coverY), Offset(r.right, coverY), Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.0
-      ..color = MColors.blue500.withValues(alpha: 0.45));
+    canvas.drawLine(
+      Offset(r.left, coverY),
+      Offset(r.right, coverY),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.0
+        ..color = MColors.blue500.withValues(alpha: 0.45),
+    );
     final barY = coverY - barDia * s / 2;
     final step = spacing == null ? (r.width / 7) : math.max(9.0, spacing! * s);
     for (var x = r.left + 8; x <= r.right - 6; x += step) {
-      canvas.drawCircle(Offset(x, barY), math.max(2.2, barDia * s / 2), Paint()..color = MColors.blue500);
+      canvas.drawCircle(
+        Offset(x, barY),
+        math.max(2.2, barDia * s / 2),
+        Paint()..color = MColors.blue500,
+      );
     }
 
     // Thickness at the left, cover at the right.
@@ -85,25 +98,37 @@ class _SlabPainter extends CustomPainter {
     canvas.drawLine(Offset(tx, r.top), Offset(tx, r.bottom), dim);
     canvas.drawLine(Offset(tx - 4, r.top), Offset(tx + 4, r.top), dim);
     canvas.drawLine(Offset(tx - 4, r.bottom), Offset(tx + 4, r.bottom), dim);
-    _label(canvas, 't = ${_n(t)}', Offset(tx - 11, r.center.dy), rotate: -math.pi / 2);
+    _label(
+      canvas,
+      't = ${_n(t)}',
+      Offset(tx - 11, r.center.dy),
+      rotate: -math.pi / 2,
+    );
 
     final cx = r.right + 12;
     canvas.drawLine(Offset(cx, coverY), Offset(cx, r.bottom), dim);
     canvas.drawLine(Offset(cx - 3, coverY), Offset(cx + 3, coverY), dim);
     canvas.drawLine(Offset(cx - 3, r.bottom), Offset(cx + 3, r.bottom), dim);
-    _label(canvas, 'cover ${_n(cover)}', Offset(cx + 14, (coverY + r.bottom) / 2), rotate: -math.pi / 2);
+    _label(
+      canvas,
+      'cover ${_n(cover)}',
+      Offset(cx + 14, (coverY + r.bottom) / 2),
+      rotate: -math.pi / 2,
+    );
 
     _label(canvas, 'bars  ${_n(barDia)} mm', Offset(r.center.dx, r.top - 14));
   }
 
-  String _n(double v) => v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
+  String _n(double v) =>
+      v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
 
   void _label(Canvas canvas, String text, Offset at, {double rotate = 0}) {
     final tp = TextPainter(
       text: TextSpan(
         text: text,
         style: const TextStyle(
-          fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
+          fontFamily: 'Manrope',
+          fontFamilyFallback: ['NotoSansArabic'],
           fontSize: 9.5,
           letterSpacing: 0.8,
           fontWeight: FontWeight.w600,
@@ -121,7 +146,10 @@ class _SlabPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _SlabPainter old) =>
-      old.t != t || old.cover != cover || old.barDia != barDia || old.spacing != spacing;
+      old.t != t ||
+      old.cover != cover ||
+      old.barDia != barDia ||
+      old.spacing != spacing;
 }
 
 /// A column drawn as a cut: the section, its ties and its corner bars, with b
@@ -150,16 +178,30 @@ class ColumnSectionDrawing extends StatelessWidget {
 }
 
 class _ColumnPainter extends CustomPainter {
-  _ColumnPainter(this.b, this.h, this.bars, this.barDia, this.stirrupDia, this.cover);
+  _ColumnPainter(
+    this.b,
+    this.h,
+    this.bars,
+    this.barDia,
+    this.stirrupDia,
+    this.cover,
+  );
   final double b, h, barDia, stirrupDia, cover;
   final int bars;
 
   @override
   void paint(Canvas canvas, Size size) {
     const left = 40.0, right = 26.0, top = 22.0, bottom = 46.0;
-    final s = math.min((size.width - left - right) / b, (size.height - top - bottom) / h);
-    final r = Rect.fromLTWH(left + (size.width - left - right - b * s) / 2,
-        top + (size.height - top - bottom - h * s) / 2, b * s, h * s);
+    final s = math.min(
+      (size.width - left - right) / b,
+      (size.height - top - bottom) / h,
+    );
+    final r = Rect.fromLTWH(
+      left + (size.width - left - right - b * s) / 2,
+      top + (size.height - top - bottom - h * s) / 2,
+      b * s,
+      h * s,
+    );
 
     final ink = Paint()
       ..style = PaintingStyle.stroke
@@ -186,16 +228,26 @@ class _ColumnPainter extends CustomPainter {
 
     // Ties.
     final t = Rect.fromLTRB(
-        r.left + cover * s, r.top + cover * s, r.right - cover * s, r.bottom - cover * s);
-    canvas.drawRect(t, Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.1
-      ..color = MColors.blue500.withValues(alpha: 0.5));
+      r.left + cover * s,
+      r.top + cover * s,
+      r.right - cover * s,
+      r.bottom - cover * s,
+    );
+    canvas.drawRect(
+      t,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.1
+        ..color = MColors.blue500.withValues(alpha: 0.5),
+    );
 
     // Corner bars, plus a bar per intermediate position on the long faces.
     final rad = math.max(2.2, barDia / 2 * s);
     final positions = <Offset>[
-      Offset(t.left, t.top), Offset(t.right, t.top), Offset(t.left, t.bottom), Offset(t.right, t.bottom),
+      Offset(t.left, t.top),
+      Offset(t.right, t.top),
+      Offset(t.left, t.bottom),
+      Offset(t.right, t.bottom),
     ];
     final perFace = ((bars - 4) / 2).round().clamp(0, 6);
     for (var i = 1; i <= perFace; i++) {
@@ -218,21 +270,29 @@ class _ColumnPainter extends CustomPainter {
     canvas.drawLine(Offset(hx, r.top), Offset(hx, r.bottom), dim);
     canvas.drawLine(Offset(hx - 4, r.top), Offset(hx + 4, r.top), dim);
     canvas.drawLine(Offset(hx - 4, r.bottom), Offset(hx + 4, r.bottom), dim);
-    _label(canvas, 'h = ${_n(h)}', Offset(hx - 11, r.center.dy), rotate: -math.pi / 2);
+    _label(
+      canvas,
+      'h = ${_n(h)}',
+      Offset(hx - 11, r.center.dy),
+      rotate: -math.pi / 2,
+    );
   }
 
-  String _n(double v) => v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(0);
+  String _n(double v) =>
+      v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(0);
 
   void _label(Canvas canvas, String text, Offset at, {double rotate = 0}) {
     final tp = TextPainter(
       text: TextSpan(
         text: text,
         style: const TextStyle(
-            fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
-            fontSize: 9.5,
-            letterSpacing: 0.8,
-            fontWeight: FontWeight.w600,
-            color: Color(0xAAFFFFFF)),
+          fontFamily: 'Manrope',
+          fontFamilyFallback: ['NotoSansArabic'],
+          fontSize: 9.5,
+          letterSpacing: 0.8,
+          fontWeight: FontWeight.w600,
+          color: Color(0xAAFFFFFF),
+        ),
       ),
       textDirection: TextDirection.ltr,
     )..layout();

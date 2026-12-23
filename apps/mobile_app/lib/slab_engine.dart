@@ -46,8 +46,13 @@ class PanelResult {
   bool get shearOk => q <= qcu;
 }
 
-double flexureAs(double momentKnm, double d, double fcd, double fyd,
-    {double b = 1000}) {
+double flexureAs(
+  double momentKnm,
+  double d,
+  double fcd,
+  double fyd, {
+  double b = 1000,
+}) {
   if (momentKnm <= 0) return 0;
   final disc = d * d - 2 * momentKnm * 1e6 / (fcd * b);
   if (disc <= 0) return double.infinity;
@@ -82,15 +87,28 @@ PanelResult designOneWayPanel({
   final fcd = 0.67 * fcu / 1.5;
   final fyd = fy / 1.15;
   final d = thickness - cover - barDiameter / 2;
-  final asMin = maxOf4(0.6 * 1000 * (d - barDiameter) / fy,
-      0.0015 * 1000 * thickness, 0.6 * 1000 * (d - barDiameter) / fy,
-      _rhoS(fy, fcu) * 1000 * thickness);
-  final ratio = otherSpanM <= 0 ? 0.0 : (otherSpanM > spanM ? otherSpanM / spanM : spanM / otherSpanM);
+  final asMin = maxOf4(
+    0.6 * 1000 * (d - barDiameter) / fy,
+    0.0015 * 1000 * thickness,
+    0.6 * 1000 * (d - barDiameter) / fy,
+    _rhoS(fy, fcu) * 1000 * thickness,
+  );
+  final ratio = otherSpanM <= 0
+      ? 0.0
+      : (otherSpanM > spanM ? otherSpanM / spanM : spanM / otherSpanM);
   if (ratio < 2) {
     return PanelResult(
-      spanM: spanM, ratio: ratio, applicable: false,
+      spanM: spanM,
+      ratio: ratio,
+      applicable: false,
       note: 'لوح اتجاهين | two-way panel (L/S < 2): outside this module',
-      mPos: 0, mNeg: 0, asPos: 0, asNeg: 0, muLim: 0, q: 0, qcu: 0,
+      mPos: 0,
+      mNeg: 0,
+      asPos: 0,
+      asNeg: 0,
+      muLim: 0,
+      q: 0,
+      qcu: 0,
     );
   }
   final c = continuity.clamp(0, 2);
@@ -104,9 +122,17 @@ PanelResult designOneWayPanel({
   final sqFc = sqrtOf(fcu / 1.5);
   final qcu = qNmm > 0.16 * sqFc ? 0.12 * sqFc : 0.16 * sqFc;
   return PanelResult(
-    spanM: spanM, ratio: ratio, applicable: true, note: '',
-    mPos: mPos, mNeg: mNeg, asPos: asPos, asNeg: asNeg,
-    muLim: muLim, q: qNmm, qcu: qcu,
+    spanM: spanM,
+    ratio: ratio,
+    applicable: true,
+    note: '',
+    mPos: mPos,
+    mNeg: mNeg,
+    asPos: asPos,
+    asNeg: asNeg,
+    muLim: muLim,
+    q: qNmm,
+    qcu: qcu,
   );
 }
 
@@ -126,6 +152,7 @@ double minOf4(double a, double b, double c, double d) {
   }
   return m;
 }
+
 double maxOf4(double a, double b, double c, double d) {
   var m = a;
   for (final v in [b, c, d]) {
@@ -136,6 +163,7 @@ double maxOf4(double a, double b, double c, double d) {
 
 enum Verification {
   codeVerified('CODE-VERIFIED'),
+
   /// A definition, not a check: effective depth is h - cover - bar/2 by
   /// definition, so calling it verified or unverified would be noise. It
   /// neither raises nor lowers a verdict.
@@ -149,8 +177,14 @@ enum Verification {
 }
 
 class Computed {
-  const Computed(this.label, this.value, this.unit, this.formula, this.state,
-      this.note);
+  const Computed(
+    this.label,
+    this.value,
+    this.unit,
+    this.formula,
+    this.state,
+    this.note,
+  );
   final String label;
   final String value;
   final String unit;
@@ -249,8 +283,14 @@ class SlabInputs {
   List<Computed> get results {
     if (!isValid) {
       return const [
-        Computed('Inputs', '', '', '', Verification.invalid,
-            'كل القيم لازم تكون أكبر من صفر | every value must be greater than zero'),
+        Computed(
+          'Inputs',
+          '',
+          '',
+          '',
+          Verification.invalid,
+          'كل القيم لازم تكون أكبر من صفر | every value must be greater than zero',
+        ),
       ];
     }
     final covReq = requiredCover;
@@ -284,9 +324,9 @@ class SlabInputs {
         as == null
             ? 'فرع fy ≤ 280 غير منقول | the fy ≤ 280 branch of rho_s is not transcribed'
             : 'Slabs!I19; sl_k = Tables!C22, rho_s = Loads!C19; '
-                'cl 6-2-1-2-3 item 1, pp 6-6 to 6-7. REVIEW: the 0.6/fy term is applied to the effective '
-                'depth here, where the clause applies it to the concrete area Ac, and the steel class is '
-                'taken from fy rather than from the steel type. Both are open until the workbook fix lands.',
+                  'cl 6-2-1-2-3 item 1, pp 6-6 to 6-7. REVIEW: the 0.6/fy term is applied to the effective '
+                  'depth here, where the clause applies it to the concrete area Ac, and the steel class is '
+                  'taken from fy rather than from the steel type. Both are open until the workbook fix lands.',
       ),
       Computed(
         'الغطاء المطلوب لفترة الحريق | Required cover, ${firePeriodHours.toStringAsFixed(firePeriodHours == firePeriodHours.roundToDouble() ? 0 : 1)} h',
@@ -297,20 +337,20 @@ class SlabInputs {
         covReq == null
             ? 'السلسلة لم تُحل | the cover chain did not resolve'
             : 'Inputs!C1886; cl 2-4-4-3-2-1, Table 2-25, pp 2-38 and 2-39. The prose on 2-38 says 30 mm '
-                'gives two hours while the table gives 25 mm for carbonate aggregate at 2 h; the table is '
-                'the operative one.',
+                  'gives two hours while the table gives 25 mm for carbonate aggregate at 2 h; the table is '
+                  'the operative one.',
       ),
       Computed(
         'حكم الغطاء | Cover verdict',
         covReq == null
             ? 'REVIEW'
-            : (cover >= covReq ? 'PASS' : 'FAIL  $cover < ${covReq.toStringAsFixed(0)}'),
+            : (cover >= covReq
+                  ? 'PASS'
+                  : 'FAIL  $cover < ${covReq.toStringAsFixed(0)}'),
         '',
         'cover ≥ required cover',
         covReq == null ? Verification.review : Verification.codeVerified,
-        covReq == null
-            ? 'الغطاء المطلوب غير معروف | required cover unknown'
-            : 'Slabs!M13; the comparison is cover against Table 2-25, cl 2-4-4-3-2-1',
+        covReq == null ? 'الغطاء المطلوب غير معروف | required cover unknown' : 'Slabs!M13; the comparison is cover against Table 2-25, cl 2-4-4-3-2-1',
       ),
     ];
   }

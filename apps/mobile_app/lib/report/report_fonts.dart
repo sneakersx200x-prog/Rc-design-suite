@@ -42,24 +42,27 @@ class ReportFonts {
 
   /// A style for Latin text, with the Arabic face behind it for the marks
   /// Manrope does not carry.
-  pw.TextStyle t(double size,
-          {PdfColor? color, pw.FontWeight? weight, double? lineSpacing}) =>
-      pw.TextStyle(
-        font: latin,
-        fontFallback: [arabic],
-        fontSize: size,
-        color: color,
-        fontWeight: weight,
-        lineSpacing: lineSpacing ?? 1.6,
-      );
+  pw.TextStyle t(
+    double size, {
+    PdfColor? color,
+    pw.FontWeight? weight,
+    double? lineSpacing,
+  }) => pw.TextStyle(
+    font: latin,
+    fontFallback: [arabic],
+    fontSize: size,
+    color: color,
+    fontWeight: weight,
+    lineSpacing: lineSpacing ?? 1.6,
+  );
 
   /// A style for his Arabic, with the Latin face behind it so © and the dash
   /// resolve instead of printing as boxes on his own credit line.
   pw.TextStyle ar(double size, {PdfColor? color}) => pw.TextStyle(
-        font: arabic,
-        fontFallback: [latin],
-        fontSize: size,
-        color: color,
-        lineSpacing: 1.7,
-      );
+    font: arabic,
+    fontFallback: [latin],
+    fontSize: size,
+    color: color,
+    lineSpacing: 1.7,
+  );
 }

@@ -12,7 +12,6 @@ import 'theme.dart';
 // secondary steel, and the cover face. Dimensions are drawn from the values the
 // calculation used, never typed in, and a dimension that is not known says so.
 
-
 abstract class _Base extends CustomPainter {
   const _Base();
   Paint strokeOf(Color c, [double w = 1.3]) => Paint()
@@ -27,20 +26,27 @@ abstract class _Base extends CustomPainter {
   void dimText(Canvas c, String text, Offset at, {double size = 8.5}) {
     final tp = TextPainter(
       text: TextSpan(
-          text: text,
-          style: TextStyle(
-              color: kDimLine,
-              fontSize: size,
-              height: 1,
-              fontFamily: 'Roboto')),
+        text: text,
+        style: TextStyle(
+          color: kDimLine,
+          fontSize: size,
+          height: 1,
+          fontFamily: 'Roboto',
+        ),
+      ),
       textDirection: TextDirection.ltr,
     )..layout();
     tp.paint(c, at);
   }
 
   /// A dimension line with arrowheads at both ends.
-  void dimLine(Canvas c, Offset a, Offset b, String label,
-      {bool horizontal = true}) {
+  void dimLine(
+    Canvas c,
+    Offset a,
+    Offset b,
+    String label, {
+    bool horizontal = true,
+  }) {
     final p = strokeOf(kDimLine, 0.9);
     c.drawLine(a, b, p);
     const k = 3.0;
@@ -49,7 +55,11 @@ abstract class _Base extends CustomPainter {
       c.drawLine(a, a + const Offset(k, k / 2), p);
       c.drawLine(b, b + const Offset(-k, -k / 2), p);
       c.drawLine(b, b + const Offset(-k, k / 2), p);
-      dimText(c, label, Offset((a.dx + b.dx) / 2 - label.length * 2.4, a.dy - 11));
+      dimText(
+        c,
+        label,
+        Offset((a.dx + b.dx) / 2 - label.length * 2.4, a.dy - 11),
+      );
     } else {
       c.drawLine(a, a + const Offset(-k / 2, k), p);
       c.drawLine(a, a + const Offset(k / 2, k), p);
@@ -81,17 +91,29 @@ class SlabSectionPainter extends _Base {
 
   @override
   void paint(Canvas c, Size s) {
-    final r = Rect.fromLTRB(s.width * .20, s.height * .30, s.width * .86, s.height * .62);
+    final r = Rect.fromLTRB(
+      s.width * .20,
+      s.height * .30,
+      s.width * .86,
+      s.height * .62,
+    );
     // concrete mass
     c.drawRect(r, fillOf(kConcrete));
     c.drawRect(r, strokeOf(kConcreteLine));
     for (var x = r.left + 4; x < r.right; x += 9) {
-      c.drawLine(Offset(x, r.bottom), Offset(x + 5, r.bottom - 6),
-          strokeOf(kConcreteLine, 0.6));
+      c.drawLine(
+        Offset(x, r.bottom),
+        Offset(x + 5, r.bottom - 6),
+        strokeOf(kConcreteLine, 0.6),
+      );
     }
     // cover face
     final coverY = r.bottom - (coverMm == null ? 0 : 4);
-    c.drawLine(Offset(r.left, coverY), Offset(r.right, coverY), strokeOf(kCoverFace, 1.6));
+    c.drawLine(
+      Offset(r.left, coverY),
+      Offset(r.right, coverY),
+      strokeOf(kCoverFace, 1.6),
+    );
     // main bars on the bottom layer
     final barY = coverY - 3;
     final spacing = spacingMm;
@@ -102,20 +124,38 @@ class SlabSectionPainter extends _Base {
       }
     } else {
       for (var i = 1; i <= 6; i++) {
-        c.drawCircle(Offset(r.left + r.width * i / 7, barY), 2.2, fillOf(kMainBar));
+        c.drawCircle(
+          Offset(r.left + r.width * i / 7, barY),
+          2.2,
+          fillOf(kMainBar),
+        );
       }
     }
     if (!showDimensions) return;
     // dimensions
-    dimLine(c, Offset(r.left - 10, r.top), Offset(r.left - 10, r.bottom),
-        thicknessMm == null ? 't ?' : 't ${_n(thicknessMm!)}',
-        horizontal: false);
-    dimLine(c, Offset(r.right - 30, r.bottom + 14), Offset(r.right, r.bottom + 14),
-        coverMm == null ? 'cover ?' : _n(coverMm!));
-    dimText(c, barDiameterMm == null ? 'db ?' : 'db ${_n(barDiameterMm!)}',
-        Offset(r.left + 4, r.top - 12));
-    dimText(c, spacing == null ? 's —' : 's ${_n(spacing)}',
-        Offset(r.right - 44, r.bottom + 22));
+    dimLine(
+      c,
+      Offset(r.left - 10, r.top),
+      Offset(r.left - 10, r.bottom),
+      thicknessMm == null ? 't ?' : 't ${_n(thicknessMm!)}',
+      horizontal: false,
+    );
+    dimLine(
+      c,
+      Offset(r.right - 30, r.bottom + 14),
+      Offset(r.right, r.bottom + 14),
+      coverMm == null ? 'cover ?' : _n(coverMm!),
+    );
+    dimText(
+      c,
+      barDiameterMm == null ? 'db ?' : 'db ${_n(barDiameterMm!)}',
+      Offset(r.left + 4, r.top - 12),
+    );
+    dimText(
+      c,
+      spacing == null ? 's —' : 's ${_n(spacing)}',
+      Offset(r.right - 44, r.bottom + 22),
+    );
   }
 
   static String _n(double v) =>
@@ -137,7 +177,12 @@ class BeamSectionPainter extends _Base {
   final double? depthMm;
   @override
   void paint(Canvas c, Size s) {
-    final r = Rect.fromLTRB(s.width * .16, s.height * .22, s.width * .84, s.height * .78);
+    final r = Rect.fromLTRB(
+      s.width * .16,
+      s.height * .22,
+      s.width * .84,
+      s.height * .78,
+    );
     c.drawRect(r, fillOf(kConcrete));
     c.drawRect(r, strokeOf(kConcreteLine));
     c.drawRect(r.deflate(3), strokeOf(kCoverFace, 1.4));
@@ -152,7 +197,12 @@ class BeamSectionPainter extends _Base {
       c.drawCircle(p, 2.4, fillOf(kMainBar));
     }
     if (widthMm != null) {
-      dimLine(c, Offset(r.left, r.bottom + 12), Offset(r.right, r.bottom + 12), widthMm!.toStringAsFixed(0));
+      dimLine(
+        c,
+        Offset(r.left, r.bottom + 12),
+        Offset(r.right, r.bottom + 12),
+        widthMm!.toStringAsFixed(0),
+      );
     }
   }
 }
@@ -162,7 +212,12 @@ class ColumnSectionPainter extends _Base {
   const ColumnSectionPainter();
   @override
   void paint(Canvas c, Size s) {
-    final r = Rect.fromLTRB(s.width * .24, s.height * .12, s.width * .76, s.height * .88);
+    final r = Rect.fromLTRB(
+      s.width * .24,
+      s.height * .12,
+      s.width * .76,
+      s.height * .88,
+    );
     c.drawRect(r, fillOf(kConcrete));
     c.drawRect(r, strokeOf(kConcreteLine));
     final inner = r.deflate(6);
@@ -181,17 +236,36 @@ class FootingPlanPainter extends _Base {
   const FootingPlanPainter();
   @override
   void paint(Canvas c, Size s) {
-    final r = Rect.fromLTRB(s.width * .08, s.height * .20, s.width * .92, s.height * .80);
+    final r = Rect.fromLTRB(
+      s.width * .08,
+      s.height * .20,
+      s.width * .92,
+      s.height * .80,
+    );
     c.drawRect(r, fillOf(kConcrete));
     c.drawRect(r, strokeOf(kConcreteLine));
     for (var x = r.left + 5; x < r.right; x += 8) {
-      c.drawLine(Offset(x, r.top + 2), Offset(x, r.bottom - 2), strokeOf(kStirrup, 0.7));
+      c.drawLine(
+        Offset(x, r.top + 2),
+        Offset(x, r.bottom - 2),
+        strokeOf(kStirrup, 0.7),
+      );
     }
     for (var y = r.top + 5; y < r.bottom; y += 8) {
-      c.drawLine(Offset(r.left + 2, y), Offset(r.right - 2, y), strokeOf(kStirrup, 0.7));
+      c.drawLine(
+        Offset(r.left + 2, y),
+        Offset(r.right - 2, y),
+        strokeOf(kStirrup, 0.7),
+      );
     }
-    c.drawRect(Rect.fromCenter(center: r.center, width: s.width * .20, height: s.height * .22),
-        strokeOf(kCoverFace, 1.5));
+    c.drawRect(
+      Rect.fromCenter(
+        center: r.center,
+        width: s.width * .20,
+        height: s.height * .22,
+      ),
+      strokeOf(kCoverFace, 1.5),
+    );
   }
 }
 
@@ -200,7 +274,12 @@ class PileCapPainter extends _Base {
   const PileCapPainter();
   @override
   void paint(Canvas c, Size s) {
-    final r = Rect.fromLTRB(s.width * .08, s.height * .18, s.width * .92, s.height * .82);
+    final r = Rect.fromLTRB(
+      s.width * .08,
+      s.height * .18,
+      s.width * .92,
+      s.height * .82,
+    );
     c.drawRect(r, fillOf(kConcrete));
     c.drawRect(r, strokeOf(kConcreteLine));
     for (final p in [
@@ -211,8 +290,14 @@ class PileCapPainter extends _Base {
     ]) {
       c.drawCircle(p, s.width * .07, fillOf(kStirrup));
     }
-    c.drawRect(Rect.fromCenter(center: r.center, width: s.width * .16, height: s.height * .16),
-        strokeOf(kCoverFace, 1.5));
+    c.drawRect(
+      Rect.fromCenter(
+        center: r.center,
+        width: s.width * .16,
+        height: s.height * .16,
+      ),
+      strokeOf(kCoverFace, 1.5),
+    );
   }
 }
 
@@ -221,17 +306,29 @@ class CombinedFootingPainter extends _Base {
   const CombinedFootingPainter();
   @override
   void paint(Canvas c, Size s) {
-    final base = Rect.fromLTRB(s.width * .06, s.height * .60, s.width * .94, s.height * .80);
+    final base = Rect.fromLTRB(
+      s.width * .06,
+      s.height * .60,
+      s.width * .94,
+      s.height * .80,
+    );
     c.drawRect(base, fillOf(kConcrete));
     c.drawRect(base, strokeOf(kConcreteLine));
     for (final dx in [.30, .70]) {
-      final col = Rect.fromLTRB(s.width * dx - s.width * .09, s.height * .22,
-          s.width * dx + s.width * .09, s.height * .60);
+      final col = Rect.fromLTRB(
+        s.width * dx - s.width * .09,
+        s.height * .22,
+        s.width * dx + s.width * .09,
+        s.height * .60,
+      );
       c.drawRect(col, fillOf(kConcrete));
       c.drawRect(col, strokeOf(kCoverFace, 1.4));
     }
-    c.drawLine(Offset(base.left + 4, base.top + 6), Offset(base.right - 4, base.top + 6),
-        strokeOf(kMainBar, 1.4));
+    c.drawLine(
+      Offset(base.left + 4, base.top + 6),
+      Offset(base.right - 4, base.top + 6),
+      strokeOf(kMainBar, 1.4),
+    );
   }
 }
 
@@ -240,10 +337,20 @@ class RetainingWallPainter extends _Base {
   const RetainingWallPainter();
   @override
   void paint(Canvas c, Size s) {
-    final wall = Rect.fromLTRB(s.width * .34, s.height * .18, s.width * .50, s.height * .86);
+    final wall = Rect.fromLTRB(
+      s.width * .34,
+      s.height * .18,
+      s.width * .50,
+      s.height * .86,
+    );
     c.drawRect(wall, fillOf(kConcrete));
     c.drawRect(wall, strokeOf(kConcreteLine));
-    final toe = Rect.fromLTRB(wall.right, s.height * .78, s.width * .90, s.height * .86);
+    final toe = Rect.fromLTRB(
+      wall.right,
+      s.height * .78,
+      s.width * .90,
+      s.height * .86,
+    );
     c.drawRect(toe, fillOf(kConcrete));
     c.drawRect(toe, strokeOf(kConcreteLine));
     for (var i = 0; i < 4; i++) {
@@ -275,8 +382,11 @@ class StairPainter extends _Base {
       y -= dy;
     }
     c.drawPath(path, strokeOf(kCoverFace, 1.6));
-    c.drawLine(Offset(s.width * .10, s.height * .92), Offset(x, s.height * .92),
-        strokeOf(kMainBar, 1.2));
+    c.drawLine(
+      Offset(s.width * .10, s.height * .92),
+      Offset(x, s.height * .92),
+      strokeOf(kMainBar, 1.2),
+    );
   }
 }
 
@@ -285,13 +395,26 @@ class TankPainter extends _Base {
   const TankPainter();
   @override
   void paint(Canvas c, Size s) {
-    final r = Rect.fromLTRB(s.width * .14, s.height * .28, s.width * .86, s.height * .80);
+    final r = Rect.fromLTRB(
+      s.width * .14,
+      s.height * .28,
+      s.width * .86,
+      s.height * .80,
+    );
     c.drawRect(r, strokeOf(kConcreteLine, 1.6));
     c.drawRect(r.deflate(3), fillOf(kConcrete));
     final wl = r.top + r.height * .35;
-    c.drawLine(Offset(r.left + 5, wl), Offset(r.right - 5, wl), strokeOf(kCoverFace, 1.4));
+    c.drawLine(
+      Offset(r.left + 5, wl),
+      Offset(r.right - 5, wl),
+      strokeOf(kCoverFace, 1.4),
+    );
     for (var x = r.left + 10; x < r.right - 6; x += 12) {
-      c.drawLine(Offset(x, wl + 3), Offset(x + 5, wl + 3), strokeOf(kCoverFace, 0.8));
+      c.drawLine(
+        Offset(x, wl + 3),
+        Offset(x + 5, wl + 3),
+        strokeOf(kCoverFace, 0.8),
+      );
     }
   }
 }
@@ -302,7 +425,11 @@ class LoadsPainter extends _Base {
   @override
   void paint(Canvas c, Size s) {
     final y = s.height * .70;
-    c.drawLine(Offset(s.width * .08, y), Offset(s.width * .92, y), strokeOf(kCoverFace, 1.6));
+    c.drawLine(
+      Offset(s.width * .08, y),
+      Offset(s.width * .92, y),
+      strokeOf(kCoverFace, 1.6),
+    );
     for (var i = 0; i < 5; i++) {
       final x = s.width * (.16 + i * .17);
       final p = strokeOf(kMainBar, 1.2);
@@ -318,14 +445,26 @@ class BoqPainter extends _Base {
   const BoqPainter();
   @override
   void paint(Canvas c, Size s) {
-    final r = Rect.fromLTRB(s.width * .12, s.height * .16, s.width * .88, s.height * .84);
+    final r = Rect.fromLTRB(
+      s.width * .12,
+      s.height * .16,
+      s.width * .88,
+      s.height * .84,
+    );
     c.drawRect(r, strokeOf(kConcreteLine));
     for (var i = 1; i < 4; i++) {
       final y = r.top + r.height * i / 4;
-      c.drawLine(Offset(r.left, y), Offset(r.right, y), strokeOf(kStirrup, 0.8));
+      c.drawLine(
+        Offset(r.left, y),
+        Offset(r.right, y),
+        strokeOf(kStirrup, 0.8),
+      );
     }
-    c.drawLine(Offset(r.left + r.width * .55, r.top), Offset(r.left + r.width * .55, r.bottom),
-        strokeOf(kStirrup, 0.8));
+    c.drawLine(
+      Offset(r.left + r.width * .55, r.top),
+      Offset(r.left + r.width * .55, r.bottom),
+      strokeOf(kStirrup, 0.8),
+    );
   }
 }
 
@@ -334,11 +473,20 @@ class ReportPainter extends _Base {
   const ReportPainter();
   @override
   void paint(Canvas c, Size s) {
-    final r = Rect.fromLTRB(s.width * .22, s.height * .12, s.width * .78, s.height * .88);
+    final r = Rect.fromLTRB(
+      s.width * .22,
+      s.height * .12,
+      s.width * .78,
+      s.height * .88,
+    );
     c.drawRect(r, strokeOf(kConcreteLine));
     for (var i = 0; i < 5; i++) {
       final y = r.top + r.height * (.18 + i * .15);
-      c.drawLine(Offset(r.left + 5, y), Offset(r.right - 5, y), strokeOf(kStirrup, 0.8));
+      c.drawLine(
+        Offset(r.left + 5, y),
+        Offset(r.right - 5, y),
+        strokeOf(kStirrup, 0.8),
+      );
     }
   }
 }
@@ -355,9 +503,16 @@ class SettingsPainter extends _Base {
       final a = i * 3.14159265 / 4;
       final p = strokeOf(kStirrup, 1.2);
       c.drawLine(
-          Offset(centre.dx + s.width * .24 * _cos(a), centre.dy + s.width * .24 * _sin(a)),
-          Offset(centre.dx + s.width * .33 * _cos(a), centre.dy + s.width * .33 * _sin(a)),
-          p);
+        Offset(
+          centre.dx + s.width * .24 * _cos(a),
+          centre.dy + s.width * .24 * _sin(a),
+        ),
+        Offset(
+          centre.dx + s.width * .33 * _cos(a),
+          centre.dy + s.width * .33 * _sin(a),
+        ),
+        p,
+      );
     }
   }
 }
@@ -367,9 +522,16 @@ class AboutPainter extends _Base {
   const AboutPainter();
   @override
   void paint(Canvas c, Size s) {
-    c.drawCircle(s.center(Offset.zero), s.width * .30, strokeOf(kConcreteLine, 1.4));
-    c.drawLine(Offset(s.width * .5, s.height * .44), Offset(s.width * .5, s.height * .68),
-        strokeOf(kMainBar, 1.6));
+    c.drawCircle(
+      s.center(Offset.zero),
+      s.width * .30,
+      strokeOf(kConcreteLine, 1.4),
+    );
+    c.drawLine(
+      Offset(s.width * .5, s.height * .44),
+      Offset(s.width * .5, s.height * .68),
+      strokeOf(kMainBar, 1.6),
+    );
     c.drawCircle(Offset(s.width * .5, s.height * .34), 1.8, fillOf(kMainBar));
   }
 }
@@ -388,9 +550,13 @@ class ModuleSketch extends StatelessWidget {
   final CustomPainter painter;
   final double size;
   @override
-  Widget build(BuildContext context) =>
-      SizedBox(width: size, height: size, child: CustomPaint(painter: painter));
+  Widget build(BuildContext context) => SizedBox(
+    width: size,
+    height: size,
+    child: CustomPaint(painter: painter),
+  );
 }
+
 /// The adopted section of one column, drawn from the numbers the design used:
 /// outline, stirrup, and the bars on each face. Bar positions come from the
 /// result, so the drawing cannot disagree with the table beside it.
@@ -404,16 +570,18 @@ class ColumnRebarPainter extends _Base {
     final h = group.hMm;
     final scale = math.min((s.width - 56) / b, (s.height - 48) / h);
     final r = Rect.fromCenter(
-        center: Offset(s.width / 2, s.height / 2 - 6),
-        width: b * scale,
-        height: h * scale);
+      center: Offset(s.width / 2, s.height / 2 - 6),
+      width: b * scale,
+      height: h * scale,
+    );
     c.drawRect(r, fillOf(kConcrete));
     c.drawRect(r, strokeOf(kConcreteLine));
     final cover = (group.stirrupDiaMm + 25) * scale;
     final inner = r.deflate(cover);
     c.drawRRect(
-        RRect.fromRectAndRadius(inner, const Radius.circular(3)),
-        strokeOf(kStirrup, 1.4));
+      RRect.fromRectAndRadius(inner, const Radius.circular(3)),
+      strokeOf(kStirrup, 1.4),
+    );
     final bar = inner.deflate(group.barDiaMm * scale * 0.6);
     final rBar = math.max(2.2, group.barDiaMm * scale / 2);
     void dot(Offset p) => c.drawCircle(p, rBar, fillOf(kMainBar));
@@ -429,11 +597,20 @@ class ColumnRebarPainter extends _Base {
       dot(Offset(bar.left, y));
       dot(Offset(bar.right, y));
     }
-    for (final p in [bar.topLeft, bar.topRight, bar.bottomLeft, bar.bottomRight]) {
+    for (final p in [
+      bar.topLeft,
+      bar.topRight,
+      bar.bottomLeft,
+      bar.bottomRight,
+    ]) {
       dot(p);
     }
-    dimText(c, '${b.round()}×${h.round()}', Offset(s.width / 2, r.bottom + 12),
-        size: 9);
+    dimText(
+      c,
+      '${b.round()}×${h.round()}',
+      Offset(s.width / 2, r.bottom + 12),
+      size: 9,
+    );
   }
 }
 
@@ -451,9 +628,10 @@ class FootingResultPainter extends _Base {
     final l = f.sizeLM * 1000;
     final scale = math.min((s.width - 48) / b, (s.height - 44) / l);
     final outer = Rect.fromCenter(
-        center: Offset(s.width / 2, s.height / 2 - 4),
-        width: b * scale,
-        height: l * scale);
+      center: Offset(s.width / 2, s.height / 2 - 4),
+      width: b * scale,
+      height: l * scale,
+    );
     c.drawRect(outer, fillOf(kConcrete));
     c.drawRect(outer, strokeOf(kConcreteLine));
     final cover = 50 * scale;
@@ -461,23 +639,34 @@ class FootingResultPainter extends _Base {
 
     final stepX = f.spacingB * scale;
     for (var x = inner.left + stepX; x < inner.right - 1; x += stepX) {
-      c.drawLine(Offset(x, inner.top), Offset(x, inner.bottom),
-          strokeOf(kMainBar, 0.7));
+      c.drawLine(
+        Offset(x, inner.top),
+        Offset(x, inner.bottom),
+        strokeOf(kMainBar, 0.7),
+      );
     }
     final stepY = f.spacingL * scale;
     for (var y = inner.top + stepY; y < inner.bottom - 1; y += stepY) {
-      c.drawLine(Offset(inner.left, y), Offset(inner.right, y),
-          strokeOf(kStirrup, 0.7));
+      c.drawLine(
+        Offset(inner.left, y),
+        Offset(inner.right, y),
+        strokeOf(kStirrup, 0.7),
+      );
     }
 
     final col = Rect.fromCenter(
-        center: outer.center,
-        width: f.columnBMm * scale,
-        height: f.columnHMm * scale);
+      center: outer.center,
+      width: f.columnBMm * scale,
+      height: f.columnHMm * scale,
+    );
     c.drawRect(col, fillOf(const Color(0xFF2C2419)));
     c.drawRect(col, strokeOf(kDimLine, 1.4));
 
-    dimText(c, '${(f.sizeBM * 1000).round()}×${(f.sizeLM * 1000).round()}',
-        Offset(s.width / 2, outer.bottom + 10), size: 9);
+    dimText(
+      c,
+      '${(f.sizeBM * 1000).round()}×${(f.sizeLM * 1000).round()}',
+      Offset(s.width / 2, outer.bottom + 10),
+      size: 9,
+    );
   }
 }

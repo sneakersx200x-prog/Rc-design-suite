@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'column_engine.dart';
 import 'design/widgets.dart' show MStatusKind, statusKindOf;
+import 'l10n.dart';
 
 // A family verdict, counted in four classes and never collapsed into three.
 //
@@ -32,8 +33,13 @@ class FamilyVerdict {
 
   int get total => fail + review + open + clean + empty;
 
-  static const FamilyVerdict none =
-      FamilyVerdict(fail: 0, review: 0, open: 0, clean: 0, empty: 0);
+  static const FamilyVerdict none = FamilyVerdict(
+    fail: 0,
+    review: 0,
+    open: 0,
+    clean: 0,
+    empty: 0,
+  );
 
   /// Count a family from the status sentences its rows carry.
   static FamilyVerdict of(Iterable<String> statuses) {
@@ -66,24 +72,28 @@ class FamilyVerdict {
   }
 
   Color get color => switch (word) {
-        'FAIL' => const Color(0xFFE05B5B),
-        'REVIEW' => const Color(0xFFE0A44A),
-        'OPEN' => const Color(0xFF8C93A8),
-        'CLEAN' => const Color(0xFF3FA96A),
-        _ => const Color(0xFF8C93A8),
-      };
+    'FAIL' => const Color(0xFFE05B5B),
+    'REVIEW' => const Color(0xFFE0A44A),
+    'OPEN' => const Color(0xFF8C93A8),
+    'CLEAN' => const Color(0xFF3FA96A),
+    _ => const Color(0xFF8C93A8),
+  };
 
   /// Every class, every count, in one line. The four numbers always appear so
   /// that FAIL 1 · OPEN 10 cannot be read as FAIL 1.
   String get counts =>
-      'FAIL $fail · REVIEW $review · OPEN $open · CLEAN $clean${empty > 0 ? ' · EMPTY $empty' : ''}';
+      '${tr('FAIL')} $fail · ${tr('REVIEW')} $review · ${tr('OPEN')} $open · ${tr('CLEAN')} $clean${empty > 0 ? ' · ${tr('EMPTY')} $empty' : ''}';
 
-  String get line => '$word · $counts';
+  String get line => '${tr(word)} · $counts';
 }
 
 /// The family verdict as a strip above a list of rows.
 class FamilyVerdictStrip extends StatelessWidget {
-  const FamilyVerdictStrip({super.key, required this.verdict, required this.label});
+  const FamilyVerdictStrip({
+    super.key,
+    required this.verdict,
+    required this.label,
+  });
   final FamilyVerdict verdict;
   final String label;
 
@@ -97,26 +107,34 @@ class FamilyVerdictStrip extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: verdict.color.withValues(alpha: 0.45)),
       ),
-      child: Row(children: [
-        Text(verdict.word,
+      child: Row(
+        children: [
+          Text(
+            tr(verdict.word),
             style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.4,
+              color: verdict.color,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Flexible(
+            child: Text(
+              '$label · ${verdict.counts}',
+              style: TextStyle(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: const ['NotoSansArabic'],
                 fontSize: 11,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.4,
-                color: verdict.color)),
-        const SizedBox(width: 10),
-        Flexible(
-          child: Text('$label · ${verdict.counts}',
-              style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
-                  fontSize: 11,
-                  height: 1.3,
-                  color: verdict.color)),
-        ),
-      ]),
+                height: 1.3,
+                color: verdict.color,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

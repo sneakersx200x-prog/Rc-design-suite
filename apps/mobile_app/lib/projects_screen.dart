@@ -161,7 +161,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
   }
 
   String _modules(Project p) {
-    if (p.modules.isEmpty) return 'no inputs yet';
+    if (p.modules.isEmpty) return tr('no inputs yet');
     final keys = p.modules.keys.map(englishOnly).toList()..sort();
     return keys.join(', ');
   }
@@ -256,7 +256,10 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     // card is light, and white on white hid every project name from him.
     final pal = Palette.of(Theme.of(context).brightness);
     return [
-      SectionLabel('PROJECTS', trailing: '${_projects.length} saved'),
+      SectionLabel(
+        tr('PROJECTS'),
+        trailing: trf('{0} saved', ['${_projects.length}']),
+      ),
       for (final p in _projects) ...[
         Container(
           decoration: sheetCard(),
@@ -288,7 +291,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                'inputs: ${_modules(p)}',
+                trf('inputs: {0}', [_modules(p)]),
                 style: TextStyle(
                   fontFamily: 'Manrope',
                   fontFamilyFallback: const ['NotoSansArabic'],
@@ -315,7 +318,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                   ),
                 ),
               Text(
-                'last saved ${_when(p.modified)}',
+                trf('last saved {0}', [_when(p.modified)]),
                 style: TextStyle(
                   fontFamily: 'Manrope',
                   fontFamilyFallback: const ['NotoSansArabic'],
@@ -331,13 +334,13 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                 spacing: 14,
                 runSpacing: 4,
                 children: [
-                  _link('OPEN', () async {
+                  _link(tr('OPEN'), () async {
                     _store.setActive(p);
                     await _refresh();
                   }),
-                  _link('RENAME', () => _rename(p)),
-                  _link('COPY', () => _duplicate(p)),
-                  _link('DELETE', () => _delete(p), danger: true),
+                  _link(tr('RENAME'), () => _rename(p)),
+                  _link(tr('COPY'), () => _duplicate(p)),
+                  _link(tr('DELETE'), () => _delete(p), danger: true),
                 ],
               ),
             ],
@@ -346,7 +349,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
         const SizedBox(height: 12),
       ],
       const SizedBox(height: 4),
-      _button('NEW PROJECT', _newProject),
+      _button(tr('NEW PROJECT'), _newProject),
     ];
   }
 

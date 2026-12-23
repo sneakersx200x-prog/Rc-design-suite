@@ -170,7 +170,7 @@ class StateChip extends StatelessWidget {
         color: color.withValues(alpha: 0.10),
       ),
       child: Text(
-        tr(word),
+        statusText(word),
         maxLines: 1,
         softWrap: false,
         overflow: TextOverflow.visible,

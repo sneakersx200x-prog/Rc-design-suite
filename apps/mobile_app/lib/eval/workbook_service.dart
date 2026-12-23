@@ -33,6 +33,7 @@ class WorkbookService {
     _cached = null;
     source = null;
   }
+
   static const String assetPath = 'assets/graph/workbook.graph.tsv.gz';
 
   /// The path of a generated graph on disk, when the caller has one. A test
@@ -52,7 +53,8 @@ class WorkbookService {
     // the rest are added to them, so opening his 15 MB file costs one sheet the
     // first time and nothing after that. Reading all 29 sheets took 7.4 s here;
     // on a phone that is the difference between a screen and a blank page.
-    if (cached != null && only != null && only.every(cached.sheets.containsKey)) return cached;
+    if (cached != null && only != null && only.every(cached.sheets.containsKey))
+      return cached;
     final file = filePath;
     if (file != null && File(file).existsSync()) {
       final wb = await XlsxWorkbook.load(file, only: only);
@@ -75,11 +77,19 @@ class WorkbookService {
     if (filePath == null && overridePath == null) {
       // Nothing to read at all. Say so rather than failing with a bundle error
       // the person on the phone cannot act on.
-      throw const WorkbookMissing('No workbook is open. Open your file from the home screen.');
+      throw const WorkbookMissing(
+        'No workbook is open. Open your file from the home screen.',
+      );
     }
     final bytes = await rootBundle.load(assetPath);
-    final data = bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes);
-    final wb = await Workbook.fromStream(Stream.value(Uint8List.fromList(data)), only: only);
+    final data = bytes.buffer.asUint8List(
+      bytes.offsetInBytes,
+      bytes.lengthInBytes,
+    );
+    final wb = await Workbook.fromStream(
+      Stream.value(Uint8List.fromList(data)),
+      only: only,
+    );
     if (only == null) _cached = wb;
     return wb;
   }

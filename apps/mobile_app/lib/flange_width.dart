@@ -64,7 +64,8 @@ class FlangeWidth {
 }
 
 /// The three-case selector for L2, on its own so a test can hold each case.
-double l2For(double spanMm, FlangeEnds ends) => spanMm *
+double l2For(double spanMm, FlangeEnds ends) =>
+    spanMm *
     switch (ends) {
       FlangeEnds.bothContinuous => 0.70,
       FlangeEnds.oneContinuous => 0.80,

@@ -31,13 +31,13 @@ class FrameLoadInputs {
   /// The same loads the rest of the app designs on: one load model, no second
   /// set of numbers on this screen.
   factory FrameLoadInputs.fromLoads(LoadModel l) => FrameLoadInputs(
-        slabDeadKnm2: l.slabSelfKnm2,
-        finishesDeadKnm2: l.sdlKnm2,
-        liveKnm2: l.liveKnm2,
-        wallKnm: l.wallKnm,
-        deadFactor: l.deadFactor,
-        liveFactor: l.liveFactor,
-      );
+    slabDeadKnm2: l.slabSelfKnm2,
+    finishesDeadKnm2: l.sdlKnm2,
+    liveKnm2: l.liveKnm2,
+    wallKnm: l.wallKnm,
+    deadFactor: l.deadFactor,
+    liveFactor: l.liveFactor,
+  );
 
   /// The slab's own weight, from its thickness and concrete density.
   final double slabDeadKnm2;
@@ -62,15 +62,14 @@ class FrameLoadInputs {
     double? wallKnm,
     double? deadFactor,
     double? liveFactor,
-  }) =>
-      FrameLoadInputs(
-        slabDeadKnm2: slabDeadKnm2 ?? this.slabDeadKnm2,
-        finishesDeadKnm2: finishesDeadKnm2 ?? this.finishesDeadKnm2,
-        liveKnm2: liveKnm2 ?? this.liveKnm2,
-        wallKnm: wallKnm ?? this.wallKnm,
-        deadFactor: deadFactor ?? this.deadFactor,
-        liveFactor: liveFactor ?? this.liveFactor,
-      );
+  }) => FrameLoadInputs(
+    slabDeadKnm2: slabDeadKnm2 ?? this.slabDeadKnm2,
+    finishesDeadKnm2: finishesDeadKnm2 ?? this.finishesDeadKnm2,
+    liveKnm2: liveKnm2 ?? this.liveKnm2,
+    wallKnm: wallKnm ?? this.wallKnm,
+    deadFactor: deadFactor ?? this.deadFactor,
+    liveFactor: liveFactor ?? this.liveFactor,
+  );
 }
 
 /// One beam line's loads, each on its own line and in kN/m.
@@ -123,7 +122,8 @@ class FrameLoadLine {
   double get deadKnm => slabDeadKnm + selfWeightKnm + wallKnm;
 
   /// The factored load per metre that goes to the frame.
-  double factoredKnm(FrameLoadInputs i) => i.deadFactor * deadKnm + i.liveFactor * liveKnm;
+  double factoredKnm(FrameLoadInputs i) =>
+      i.deadFactor * deadKnm + i.liveFactor * liveKnm;
 
   /// The reaction this line puts on each of its two supports, factored.
   double endReactionKN(FrameLoadInputs i) => factoredKnm(i) * spanM / 2;
@@ -133,7 +133,12 @@ class FrameLoadLine {
 
 /// One joint of the frame: the column, and the beams that meet it.
 class FrameLoadJoint {
-  const FrameLoadJoint({required this.name, required this.xM, required this.yM, required this.loadKN});
+  const FrameLoadJoint({
+    required this.name,
+    required this.xM,
+    required this.yM,
+    required this.loadKN,
+  });
   final String name;
 
   /// Where the joint sits on the grid, in metres from the origin.
@@ -177,8 +182,9 @@ class FrameLoadResult {
   final double wallKN;
 
   /// How far the applied slab load is from the floor's own load, per cent.
-  double get balancePercent =>
-      expectedSlabKN <= 0 ? 0 : (appliedSlabKN - expectedSlabKN) / expectedSlabKN * 100;
+  double get balancePercent => expectedSlabKN <= 0
+      ? 0
+      : (appliedSlabKN - expectedSlabKN) / expectedSlabKN * 100;
 
   /// Everything the frame carries, factored: the slab as applied, plus the
   /// dead self weight and walls at the dead factor.
@@ -187,7 +193,8 @@ class FrameLoadResult {
 
   double get totalDeadKnm => lines.fold(0.0, (a, l) => a + l.deadKnm);
   double get totalLiveKnm => lines.fold(0.0, (a, l) => a + l.liveKnm);
-  double get totalFactoredKnm => lines.fold(0.0, (a, l) => a + l.factoredKnm(inputs));
+  double get totalFactoredKnm =>
+      lines.fold(0.0, (a, l) => a + l.factoredKnm(inputs));
 
   /// The load arriving at the heaviest joint, which is the number a column
   /// design starts from.
@@ -227,7 +234,12 @@ double _tributary(double here, List<double> lines) {
 /// is therefore a guard against a lost or doubled panel, not evidence that the
 /// split is the right way round. What settles the split is the geometry of the
 /// region adjacent to each edge, which is what this function encodes.
-double yieldLinePerMetre(double w, double spanM, double panelWidth, double panelDepth) {
+double yieldLinePerMetre(
+  double w,
+  double spanM,
+  double panelWidth,
+  double panelDepth,
+) {
   final s = math.min(panelWidth, panelDepth);
   final l = math.max(panelWidth, panelDepth);
   if (s <= 0 || l <= 0) return 0;
@@ -263,8 +275,14 @@ FrameLoadResult computeFrameLoads(BuildingModel model, FrameLoadInputs inputs) {
     // His Q, for comparison only, taken at the factored load so it sits on
     // the same footing as the applied share.
     final share = computeBeamLineLoads(
-        model, beamLine, inputs.deadFactor * inputs.totalDeadKnm2 + inputs.liveFactor * inputs.liveKnm2);
-    final trib = alongX ? _tributary(ys[index - 1], ys) : _tributary(xs[index - 1], xs);
+      model,
+      beamLine,
+      inputs.deadFactor * inputs.totalDeadKnm2 +
+          inputs.liveFactor * inputs.liveKnm2,
+    );
+    final trib = alongX
+        ? _tributary(ys[index - 1], ys)
+        : _tributary(xs[index - 1], xs);
     var start = 0.0;
     for (var k = 0; k < beamLine.beams.length; k++) {
       // Q, the shear-equivalent share of the panels beside this span. A line
@@ -277,36 +295,42 @@ FrameLoadResult computeFrameLoads(BuildingModel model, FrameLoadInputs inputs) {
       for (final panel in model.panels) {
         final adjacent = alongX
             ? ((panel.y0 - ys[index - 1]).abs() < 1e-9 ||
-                    (panel.y1 - ys[index - 1]).abs() < 1e-9) &&
-                (panel.x0 - spanStart).abs() < 1e-9
+                      (panel.y1 - ys[index - 1]).abs() < 1e-9) &&
+                  (panel.x0 - spanStart).abs() < 1e-9
             : ((panel.x0 - xs[index - 1]).abs() < 1e-9 ||
-                    (panel.x1 - xs[index - 1]).abs() < 1e-9) &&
-                (panel.y0 - spanStart).abs() < 1e-9;
+                      (panel.x1 - xs[index - 1]).abs() < 1e-9) &&
+                  (panel.y0 - spanStart).abs() < 1e-9;
         if (!adjacent) continue;
         perMetre += yieldLinePerMetre(
-            totalKnm2, spanM, panel.x1 - panel.x0, panel.y1 - panel.y0);
+          totalKnm2,
+          spanM,
+          panel.x1 - panel.x0,
+          panel.y1 - panel.y0,
+        );
         found = true;
       }
       if (!found) perMetre = trib * totalKnm2;
-      lines.add(FrameLoadLine(
-        name: '${beamLine.name}-${k + 1}',
-        axis: alongX
-            ? 'along X, on grid line ${ys[index - 1].toStringAsFixed(1)} m'
-            : 'along Y, on grid line ${xs[index - 1].toStringAsFixed(1)} m',
-        alongX: alongX,
-        gridIndex: index - 1,
-        spanIndex: k,
-        startM: start,
-        spanM: beamLine.beams[k].spanM,
-        tributaryWidthM: trib,
-        // The share arrives unfactored, split into its dead and live parts by
-        // the live fraction; the factors are applied once, by the line itself.
-        slabDeadKnm: perMetre * (1 - liveFrac),
-        hisQKnm: share.fromPanels ? share.shearKNm[k] : perMetre,
-        selfWeightKnm: beamSelfKnm,
-        wallKnm: exterior ? inputs.wallKnm : 0,
-        liveKnm: perMetre * liveFrac,
-      ));
+      lines.add(
+        FrameLoadLine(
+          name: '${beamLine.name}-${k + 1}',
+          axis: alongX
+              ? 'along X, on grid line ${ys[index - 1].toStringAsFixed(1)} m'
+              : 'along Y, on grid line ${xs[index - 1].toStringAsFixed(1)} m',
+          alongX: alongX,
+          gridIndex: index - 1,
+          spanIndex: k,
+          startM: start,
+          spanM: beamLine.beams[k].spanM,
+          tributaryWidthM: trib,
+          // The share arrives unfactored, split into its dead and live parts by
+          // the live fraction; the factors are applied once, by the line itself.
+          slabDeadKnm: perMetre * (1 - liveFrac),
+          hisQKnm: share.fromPanels ? share.shearKNm[k] : perMetre,
+          selfWeightKnm: beamSelfKnm,
+          wallKnm: exterior ? inputs.wallKnm : 0,
+          liveKnm: perMetre * liveFrac,
+        ),
+      );
       start += beamLine.beams[k].spanM;
     }
   }
@@ -330,12 +354,14 @@ FrameLoadResult computeFrameLoads(BuildingModel model, FrameLoadInputs inputs) {
           }
         }
       }
-      joints.add(FrameLoadJoint(
-        name: 'J${j + 1}-${k + 1}',
-        xM: xs[k],
-        yM: ys[j],
-        loadKN: load,
-      ));
+      joints.add(
+        FrameLoadJoint(
+          name: 'J${j + 1}-${k + 1}',
+          xM: xs[k],
+          yM: ys[j],
+          loadKN: load,
+        ),
+      );
     }
   }
 
@@ -344,7 +370,8 @@ FrameLoadResult computeFrameLoads(BuildingModel model, FrameLoadInputs inputs) {
   var appliedSlab = 0.0, selfKN = 0.0, wallKN = 0.0;
   for (final l in lines) {
     appliedSlab +=
-        (inputs.deadFactor * l.slabDeadKnm + inputs.liveFactor * l.liveKnm) * l.spanM;
+        (inputs.deadFactor * l.slabDeadKnm + inputs.liveFactor * l.liveKnm) *
+        l.spanM;
     selfKN += l.selfWeightKnm * l.spanM;
     wallKN += l.wallKnm * l.spanM;
   }
@@ -360,7 +387,9 @@ FrameLoadResult computeFrameLoads(BuildingModel model, FrameLoadInputs inputs) {
     floorAreaM2: area,
     appliedSlabKN: appliedSlab,
     expectedSlabKN:
-        area * (inputs.deadFactor * inputs.totalDeadKnm2 + inputs.liveFactor * inputs.liveKnm2),
+        area *
+        (inputs.deadFactor * inputs.totalDeadKnm2 +
+            inputs.liveFactor * inputs.liveKnm2),
     selfWeightKN: selfKN,
     wallKN: wallKN,
   );

@@ -11,7 +11,8 @@ import 'parser.dart';
 import 'value.dart';
 
 final RegExp _refRe = RegExp(
-    r"^(?:(?<sheet>'(?:[^']|'')+'|[^!]+)!)?(?<a>\$?[A-Z]{1,3}\$?\d+)(?::(?<b>\$?[A-Z]{1,3}\$?\d+))?$");
+  r"^(?:(?<sheet>'(?:[^']|'')+'|[^!]+)!)?(?<a>\$?[A-Z]{1,3}\$?\d+)(?::(?<b>\$?[A-Z]{1,3}\$?\d+))?$",
+);
 
 /// sheet, first cell, last cell (empty when it is a single cell).
 List<String> splitRef(String ref) {
@@ -153,7 +154,7 @@ class Evaluator {
   V map1(V v, V Function(V) f) {
     if (v.k == VK.arr) {
       return V.arr([
-        for (final row in v.rows!) [for (final x in row) f(x)]
+        for (final row in v.rows!) [for (final x in row) f(x)],
       ]);
     }
     if (v.k == VK.range && arrayCtx > 0) {
@@ -196,7 +197,8 @@ class Evaluator {
     }
     if (node.kind == NodeKind.ref) {
       final r = splitRef(node.name);
-      if (r[2].isNotEmpty) throw EvalErr('a range used where a cell address is needed');
+      if (r[2].isNotEmpty)
+        throw EvalErr('a range used where a cell address is needed');
       return [r[0].isEmpty ? s : r[0], r[1]];
     }
     if (node.kind == NodeKind.call && node.name == 'INDEX') {
@@ -204,8 +206,10 @@ class Evaluator {
       if (rng.k != VK.range) throw EvalErr('index on non-range');
       final a = colRow(rng.a!);
       final b = colRow(rng.bb!);
-      final rows = (a[1] > b[1] ? a[1] : b[1]) - (a[1] < b[1] ? a[1] : b[1]) + 1;
-      final cols = (a[0] > b[0] ? a[0] : b[0]) - (a[0] < b[0] ? a[0] : b[0]) + 1;
+      final rows =
+          (a[1] > b[1] ? a[1] : b[1]) - (a[1] < b[1] ? a[1] : b[1]) + 1;
+      final cols =
+          (a[0] > b[0] ? a[0] : b[0]) - (a[0] < b[0] ? a[0] : b[0]) + 1;
       var ri = node.kids.length > 1 ? num(eval(node.kids[1], s)).toInt() : 1;
       var ci = node.kids.length > 2 ? num(eval(node.kids[2], s)).toInt() : 1;
       if (node.kids.length == 2 && cols == 1) {
@@ -235,7 +239,8 @@ class Evaluator {
         return map1(eval(node.kids[0], sheetIn), (x) => V.num(-num(x)));
       case NodeKind.ref:
         final r = splitRef(node.name);
-        if (r[2].isNotEmpty) return V.range(r[0].isEmpty ? sheetIn : r[0], r[1], r[2]);
+        if (r[2].isNotEmpty)
+          return V.range(r[0].isEmpty ? sheetIn : r[0], r[1], r[2]);
         return cell(r[0].isEmpty ? sheetIn : r[0], r[1]);
       case NodeKind.name:
         if (node.name == 'TRUE') return const V.boolean(true);
@@ -249,7 +254,8 @@ class Evaluator {
           return eval(parseFormula(target), sheetIn);
         }
         final r = splitRef(target);
-        if (r[2].isNotEmpty) return V.range(r[0].isEmpty ? sheetIn : r[0], r[1], r[2]);
+        if (r[2].isNotEmpty)
+          return V.range(r[0].isEmpty ? sheetIn : r[0], r[1], r[2]);
         return cell(r[0].isEmpty ? sheetIn : r[0], r[1]);
       case NodeKind.bin:
         final op = node.op;
@@ -277,23 +283,29 @@ class Evaluator {
           final lv = ll ?? [l];
           final rv = rl ?? [r];
           final n = math.max(lv.length, rv.length);
-          if ((lv.length != 1 && lv.length != n) || (rv.length != 1 && rv.length != n)) {
+          if ((lv.length != 1 && lv.length != n) ||
+              (rv.length != 1 && rv.length != n)) {
             throw EvalErr('shape mismatch');
           }
           return V.arr([
             [
               for (var i = 0; i < n; i++)
-                binScalar(op, lv[lv.length > 1 ? i : 0], rv[rv.length > 1 ? i : 0])
-            ]
+                binScalar(
+                  op,
+                  lv[lv.length > 1 ? i : 0],
+                  rv[rv.length > 1 ? i : 0],
+                ),
+            ],
           ]);
         }
         return binScalar(op, l, r);
       case NodeKind.array:
         return V.arr([
-          for (final row in node.rows) [for (final x in row) eval(x, sheetIn)]
+          for (final row in node.rows) [for (final x in row) eval(x, sheetIn)],
         ]);
       case NodeKind.call:
-        final wide = node.name == 'SUMPRODUCT' ||
+        final wide =
+            node.name == 'SUMPRODUCT' ||
             node.name == 'SUMIF' ||
             node.name == 'SUMIFS' ||
             node.name == 'COUNTIFS';
@@ -311,7 +323,12 @@ class Evaluator {
 
   V binScalar(String op, V l, V r) {
     if (op == '&') return V.str(text(l) + text(r));
-    if (op == '=' || op == '<>' || op == '<' || op == '>' || op == '<=' || op == '>=') {
+    if (op == '=' ||
+        op == '<>' ||
+        op == '<' ||
+        op == '>' ||
+        op == '<=' ||
+        op == '>=') {
       final c = cmpVals(l, r);
       final a = c[0];
       final b = c[1];
@@ -352,7 +369,8 @@ class Evaluator {
 
   /// The values of an array, or null when the value is not one.
   List<V>? asList(V v) {
-    if (v.k == VK.range) throw EvalErr('range in a context that needs one value');
+    if (v.k == VK.range)
+      throw EvalErr('range in a context that needs one value');
     if (v.k == VK.arr) return [for (final row in v.rows!) ...row];
     return null;
   }
@@ -363,12 +381,16 @@ class Evaluator {
     List<V> flat(int i) {
       final v = val(i);
       if (v.k == VK.range) {
-        return rangeValues(v.sheet!, v.a!, v.bb!)
-            .where((x) => x.k != VK.empty)
-            .toList();
+        return rangeValues(
+          v.sheet!,
+          v.a!,
+          v.bb!,
+        ).where((x) => x.k != VK.empty).toList();
       }
       if (v.k == VK.arr) {
-        return [for (final row in v.rows!) ...row].where((x) => x.k != VK.empty).toList();
+        return [for (final row in v.rows!) ...row]
+            .where((x) => x.k != VK.empty)
+            .toList();
       }
       return [v];
     }
@@ -455,7 +477,9 @@ class Evaluator {
         return V.num(total);
       case 'AVERAGE':
         final vs = allNums();
-        return V.num(vs.isEmpty ? 0.0 : vs.fold(0.0, (a, b) => a + b) / vs.length);
+        return V.num(
+          vs.isEmpty ? 0.0 : vs.fold(0.0, (a, b) => a + b) / vs.length,
+        );
       case 'MEDIAN':
         final vs = allNums()..sort();
         if (vs.isEmpty) return const V.num(0);
@@ -486,7 +510,10 @@ class Evaluator {
         return map1(val(0), (x) => V.num(num(x).floorToDouble()));
       case 'MOD':
         final b = num(val(1));
-        return map1(val(0), (x) => V.num(num(x) - b * (num(x) / b).floorToDouble()));
+        return map1(
+          val(0),
+          (x) => V.num(num(x) - b * (num(x) / b).floorToDouble()),
+        );
       case 'SIN':
         return map1(val(0), (x) => V.num(math.sin(num(x))));
       case 'COS':
@@ -494,12 +521,20 @@ class Evaluator {
       case 'ATAN2':
         return V.num(math.atan2(num(val(0)), num(val(1))));
       case 'ISNUMBER':
-        return map1(val(0), (x) => V.boolean(x.k == VK.num || x.k == VK.boolean));
+        return map1(
+          val(0),
+          (x) => V.boolean(x.k == VK.num || x.k == VK.boolean),
+        );
       case 'ISTEXT':
         return map1(val(0), (x) => V.boolean(x.k == VK.str));
       case 'ISERROR':
         try {
-          return map1(val(0), (x) => V.boolean(x.k == VK.err || (x.k == VK.str && x.s!.startsWith('#'))));
+          return map1(
+            val(0),
+            (x) => V.boolean(
+              x.k == VK.err || (x.k == VK.str && x.s!.startsWith('#')),
+            ),
+          );
         } on EvalErr {
           return const V.boolean(true);
         }
@@ -515,7 +550,9 @@ class Evaluator {
         final v = num(val(0));
         final fmt = text(val(1));
         final dot = fmt.indexOf('.');
-        final dec = dot < 0 ? 0 : RegExp('0').allMatches(fmt.substring(dot + 1)).length;
+        final dec = dot < 0
+            ? 0
+            : RegExp('0').allMatches(fmt.substring(dot + 1)).length;
         final r = roundHalfAway(v, dec);
         var body = r.abs().toStringAsFixed(dec);
         if (fmt.contains(',')) body = _grouped(r.abs(), dec);
@@ -548,7 +585,10 @@ class Evaluator {
             ci = ri;
             ri = 1;
           }
-          if (!(ri >= 1 && ri <= rows.length && ci >= 1 && ci <= rows[0].length)) {
+          if (!(ri >= 1 &&
+              ri <= rows.length &&
+              ci >= 1 &&
+              ci <= rows[0].length)) {
             throw EvalErr('#REF!');
           }
           return rows[ri - 1][ci - 1];
@@ -556,8 +596,10 @@ class Evaluator {
         if (rng.k != VK.range) throw EvalErr('#VALUE!');
         final a = colRow(rng.a!);
         final b = colRow(rng.bb!);
-        final rows = (a[1] > b[1] ? a[1] : b[1]) - (a[1] < b[1] ? a[1] : b[1]) + 1;
-        final cols = (a[0] > b[0] ? a[0] : b[0]) - (a[0] < b[0] ? a[0] : b[0]) + 1;
+        final rows =
+            (a[1] > b[1] ? a[1] : b[1]) - (a[1] < b[1] ? a[1] : b[1]) + 1;
+        final cols =
+            (a[0] > b[0] ? a[0] : b[0]) - (a[0] < b[0] ? a[0] : b[0]) + 1;
         if (args.length == 2 && cols == 1) {
           ci = 1;
         } else if (args.length == 2 && rows == 1) {
@@ -573,19 +615,27 @@ class Evaluator {
           if (ri == 0 && ci == 0) {
             return V.arr([
               for (var rr = 0; rr < rows; rr++)
-                [for (var cc = 0; cc < cols; cc++) cell(rng.sheet, '${colName(loC + cc)}${loR + rr}')]
+                [
+                  for (var cc = 0; cc < cols; cc++)
+                    cell(rng.sheet, '${colName(loC + cc)}${loR + rr}'),
+                ],
             ]);
           }
           if (ri == 0) {
             return V.arr([
-              for (var rr = 0; rr < rows; rr++) [cell(rng.sheet, '${colName(loC + ci - 1)}${loR + rr}')]
+              for (var rr = 0; rr < rows; rr++)
+                [cell(rng.sheet, '${colName(loC + ci - 1)}${loR + rr}')],
             ]);
           }
           return V.arr([
-            [for (var cc = 0; cc < cols; cc++) cell(rng.sheet, '${colName(loC + cc)}${loR + ri - 1}')]
+            [
+              for (var cc = 0; cc < cols; cc++)
+                cell(rng.sheet, '${colName(loC + cc)}${loR + ri - 1}'),
+            ],
           ]);
         }
-        if (!(ri >= 1 && ri <= rows && ci >= 1 && ci <= cols)) throw EvalErr('#REF!');
+        if (!(ri >= 1 && ri <= rows && ci >= 1 && ci <= cols))
+          throw EvalErr('#REF!');
         return cell(rng.sheet, '${colName(loC + ci - 1)}${loR + ri - 1}');
       case 'MATCH':
         final target = val(0);
@@ -743,7 +793,9 @@ class Evaluator {
         return map1(val(0), (x) {
           if (sig == 0) return const V.num(0);
           var q = num(x) / sig.abs();
-          q = fn == 'CEILING' ? (q - 1e-12).ceilToDouble() : (q + 1e-12).floorToDouble();
+          q = fn == 'CEILING'
+              ? (q - 1e-12).ceilToDouble()
+              : (q + 1e-12).floorToDouble();
           return V.num(q * sig.abs());
         });
       case 'SMALL':
@@ -764,7 +816,9 @@ class Evaluator {
           final k = num(val(3)).toInt();
           final parts = src.split(old);
           if (k >= 1 && k < parts.length) {
-            return V.str(parts.sublist(0, k).join(old) + rep + parts.sublist(k).join(old));
+            return V.str(
+              parts.sublist(0, k).join(old) + rep + parts.sublist(k).join(old),
+            );
           }
           return V.str(src);
         }
@@ -784,11 +838,21 @@ class Evaluator {
         final length = num(val(2)).toInt();
         final from = math.max<int>(0, start - 1);
         final to = from + math.max<int>(0, length);
-        return V.str(src.substring(from > src.length ? src.length : from, to > src.length ? src.length : to));
+        return V.str(
+          src.substring(
+            from > src.length ? src.length : from,
+            to > src.length ? src.length : to,
+          ),
+        );
       case 'CHAR':
         return V.str(String.fromCharCode(num(val(0)).toInt()));
       case 'TRIM':
-        return V.str(text(val(0)).split(RegExp(r'\s+')).where((x) => x.isNotEmpty).join(' '));
+        return V.str(
+          text(val(0))
+              .split(RegExp(r'\s+'))
+              .where((x) => x.isNotEmpty)
+              .join(' '),
+        );
       case 'UPPER':
         return V.str(text(val(0)).toUpperCase());
       case 'LOWER':
@@ -810,7 +874,10 @@ class Evaluator {
       case 'LOG10':
         return map1(val(0), (x) => V.num(math.log(num(x)) / math.ln10));
       case 'SIGN':
-        return map1(val(0), (x) => V.num(num(x) > 0 ? 1 : (num(x) < 0 ? -1 : 0)));
+        return map1(
+          val(0),
+          (x) => V.num(num(x) > 0 ? 1 : (num(x) < 0 ? -1 : 0)),
+        );
       case 'ATAN':
         return V.num(math.atan(num(val(0))));
       case 'COUNT':
@@ -840,12 +907,12 @@ class Evaluator {
           if (fn == 'ROW') {
             return V.arr([
               for (var r = loR; r <= hiR; r++)
-                [for (var c = loC; c <= hiC; c++) V.num(r.toDouble())]
+                [for (var c = loC; c <= hiC; c++) V.num(r.toDouble())],
             ]);
           }
           return V.arr([
             for (var r = loR; r <= hiR; r++)
-              [for (var c = loC; c <= hiC; c++) V.num(c.toDouble())]
+              [for (var c = loC; c <= hiC; c++) V.num(c.toDouble())],
           ]);
         }
         final a = addr(args[0], sheetIn);

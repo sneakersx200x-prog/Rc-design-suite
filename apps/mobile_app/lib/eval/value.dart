@@ -11,19 +11,67 @@ enum VK { num, str, boolean, empty, range, arr, err }
 
 class V {
   const V.num(this.n)
-      : k = VK.num, s = null, b = null, sheet = null, a = null, bb = null, rows = null, err = null;
+    : k = VK.num,
+      s = null,
+      b = null,
+      sheet = null,
+      a = null,
+      bb = null,
+      rows = null,
+      err = null;
   const V.str(this.s)
-      : k = VK.str, n = null, b = null, sheet = null, a = null, bb = null, rows = null, err = null;
+    : k = VK.str,
+      n = null,
+      b = null,
+      sheet = null,
+      a = null,
+      bb = null,
+      rows = null,
+      err = null;
   const V.boolean(this.b)
-      : k = VK.boolean, n = null, s = null, sheet = null, a = null, bb = null, rows = null, err = null;
+    : k = VK.boolean,
+      n = null,
+      s = null,
+      sheet = null,
+      a = null,
+      bb = null,
+      rows = null,
+      err = null;
   const V.empty()
-      : k = VK.empty, n = null, s = null, b = null, sheet = null, a = null, bb = null, rows = null, err = null;
+    : k = VK.empty,
+      n = null,
+      s = null,
+      b = null,
+      sheet = null,
+      a = null,
+      bb = null,
+      rows = null,
+      err = null;
   const V.range(this.sheet, this.a, this.bb)
-      : k = VK.range, n = null, s = null, b = null, rows = null, err = null;
+    : k = VK.range,
+      n = null,
+      s = null,
+      b = null,
+      rows = null,
+      err = null;
   const V.arr(this.rows)
-      : k = VK.arr, n = null, s = null, b = null, sheet = null, a = null, bb = null, err = null;
+    : k = VK.arr,
+      n = null,
+      s = null,
+      b = null,
+      sheet = null,
+      a = null,
+      bb = null,
+      err = null;
   const V.err(this.err)
-      : k = VK.err, n = null, s = null, b = null, sheet = null, a = null, bb = null, rows = null;
+    : k = VK.err,
+      n = null,
+      s = null,
+      b = null,
+      sheet = null,
+      a = null,
+      bb = null,
+      rows = null;
 
   final VK k;
   final double? n;
@@ -40,14 +88,14 @@ class V {
   bool get isErr => k == VK.err;
   @override
   String toString() => switch (k) {
-        VK.num => '${n!}',
-        VK.str => s!,
-        VK.boolean => b! ? 'TRUE' : 'FALSE',
-        VK.empty => '',
-        VK.range => '$sheet!$a:$bb',
-        VK.arr => rows.toString(),
-        VK.err => err!,
-      };
+    VK.num => '${n!}',
+    VK.str => s!,
+    VK.boolean => b! ? 'TRUE' : 'FALSE',
+    VK.empty => '',
+    VK.range => '$sheet!$a:$bb',
+    VK.arr => rows.toString(),
+    VK.err => err!,
+  };
 }
 
 class EvalErr implements Exception {
@@ -203,7 +251,8 @@ bool matches(V v, String critIn) {
     };
   }
   if (crit.contains('*') || crit.contains('?')) {
-    final pat = '^${RegExp.escape(crit).replaceAll(r'\*', '.*').replaceAll(r'\?', '.')}\$';
+    final pat =
+        '^${RegExp.escape(crit).replaceAll(r'\*', '.*').replaceAll(r'\?', '.')}\$';
     return RegExp(pat, caseSensitive: false).hasMatch(text(v));
   }
   final t = double.tryParse(crit);

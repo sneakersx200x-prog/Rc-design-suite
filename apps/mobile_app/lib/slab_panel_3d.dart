@@ -21,7 +21,11 @@ import 'slab_schedule.dart';
 import 'slab_two_way.dart';
 
 class SlabPanel3D extends StatelessWidget {
-  const SlabPanel3D({super.key, required this.design, required this.thicknessMm});
+  const SlabPanel3D({
+    super.key,
+    required this.design,
+    required this.thicknessMm,
+  });
   final TwoWayDesign design;
   final double thicknessMm;
 
@@ -35,49 +39,56 @@ class SlabPanel3D extends StatelessWidget {
         border: Border.all(color: Sheet.p.hairline),
       ),
       padding: const EdgeInsets.all(6),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        SizedBox(
-          height: 300,
-          width: double.infinity,
-          child: _Turnable(
-            builder: (turn) => Panel3DPainter(
-              turn: turn,
-              longSpan: design.longSpan,
-              shortSpan: design.shortSpan,
-              thicknessMm: thicknessMm,
-              bottomShort: design.bars[0],
-              bottomLong: design.bars[2],
-              topShortMm: rows[1].cutMm,
-              topLongMm: rows[3].cutMm,
-              topShortSpacing: design.bars[1].spacingMm,
-              topLongSpacing: design.bars[3].spacingMm,
-              label: trf('{0} mm', [sym(thicknessMm.toStringAsFixed(0))]),
-              ink: Sheet.p.ink,
-              soft: Sheet.p.muted,
-              bar: Sheet.p.brand,
-              top: Sheet.p.review,
-              ground: Sheet.p.groundTop,
-              fill: Sheet.p.fill,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            height: 300,
+            width: double.infinity,
+            child: _Turnable(
+              builder: (turn) => Panel3DPainter(
+                turn: turn,
+                longSpan: design.longSpan,
+                shortSpan: design.shortSpan,
+                thicknessMm: thicknessMm,
+                bottomShort: design.bars[0],
+                bottomLong: design.bars[2],
+                topShortMm: rows[1].cutMm,
+                topLongMm: rows[3].cutMm,
+                topShortSpacing: design.bars[1].spacingMm,
+                topLongSpacing: design.bars[3].spacingMm,
+                label: trf('{0} mm', [sym(thicknessMm.toStringAsFixed(0))]),
+                ink: Sheet.p.ink,
+                soft: Sheet.p.muted,
+                bar: Sheet.p.brand,
+                top: Sheet.p.review,
+                ground: Sheet.p.groundTop,
+                fill: Sheet.p.fill,
+              ),
             ),
           ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-            trf('The panel opened out: the top face with its strips above, the bottom mesh below, {0} mm '
-                'apart. The gap is drawn wider than it is so it can be seen; {0} mm is the real distance. '
-                'Panel {1} x {2} m, {0} mm thick.',
-                [
-                  sym(thicknessMm.toStringAsFixed(0)),
-                  sym(design.longSpan.toStringAsFixed(1)),
-                  sym(design.shortSpan.toStringAsFixed(1)),
-                ]),
+          const SizedBox(height: 4),
+          Text(
+            trf(
+              'The panel opened out: the top face with its strips above, the bottom mesh below, {0} mm '
+              'apart. The gap is drawn wider than it is so it can be seen; {0} mm is the real distance. '
+              'Panel {1} x {2} m, {0} mm thick.',
+              [
+                sym(thicknessMm.toStringAsFixed(0)),
+                sym(design.longSpan.toStringAsFixed(1)),
+                sym(design.shortSpan.toStringAsFixed(1)),
+              ],
+            ),
             style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
-                fontSize: 9,
-                height: 1.45,
-                color: Sheet.p.muted)),
-      ]),
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 9,
+              height: 1.45,
+              color: Sheet.p.muted,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -177,9 +188,14 @@ class Panel3DPainter extends CustomPainter {
     }
     // Room on the left for the leader and its number.
     const pad = 12.0, padLeft = 34.0;
-    final s = math.min((size.width - pad - padLeft) / (maxX - minX),
-        (size.height - 2 * pad) / (maxY - minY));
-    final ox = padLeft + (size.width - pad - padLeft - (maxX - minX) * s) / 2 - minX * s;
+    final s = math.min(
+      (size.width - pad - padLeft) / (maxX - minX),
+      (size.height - 2 * pad) / (maxY - minY),
+    );
+    final ox =
+        padLeft +
+        (size.width - pad - padLeft - (maxX - minX) * s) / 2 -
+        minX * s;
     final oy = (size.height - (maxY - minY) * s) / 2 - minY * s;
     Offset p(double x, double y, double z) {
       final q = project(x, y, z);
@@ -237,7 +253,10 @@ class Panel3DPainter extends CustomPainter {
       // dots as a face drawn large and read as a smudge.
       final dots = (b.width * b.height / 45).round().clamp(60, 1400);
       for (var i = 0; i < dots; i++) {
-        final o = Offset(b.left + rnd.nextDouble() * b.width, b.top + rnd.nextDouble() * b.height);
+        final o = Offset(
+          b.left + rnd.nextDouble() * b.width,
+          b.top + rnd.nextDouble() * b.height,
+        );
         final r = 0.5 + rnd.nextDouble() * 1.0;
         canvas.drawCircle(o, r, rnd.nextDouble() < 0.6 ? dark : light);
       }
@@ -253,7 +272,11 @@ class Panel3DPainter extends CustomPainter {
         final y = b.top + rnd.nextDouble() * b.height;
         final x0 = b.left + rnd.nextDouble() * b.width * 0.6;
         final len = b.width * (0.15 + rnd.nextDouble() * 0.25);
-        canvas.drawLine(Offset(x0, y), Offset(x0 + len, y + rnd.nextDouble() * 2), trowel);
+        canvas.drawLine(
+          Offset(x0, y),
+          Offset(x0 + len, y + rnd.nextDouble() * 2),
+          trowel,
+        );
       }
       canvas.restore();
     }
@@ -271,10 +294,18 @@ class Panel3DPainter extends CustomPainter {
     concrete(plateAt(0), lowerTop);
     canvas.save();
     canvas.clipPath(plateAt(0));
-    for (var y = stepOf(bottomShort.spacingMm) / 2; y < shortSpan; y += stepOf(bottomShort.spacingMm)) {
+    for (
+      var y = stepOf(bottomShort.spacingMm) / 2;
+      y < shortSpan;
+      y += stepOf(bottomShort.spacingMm)
+    ) {
       canvas.drawLine(p(0.04, y, 0), p(longSpan - 0.04, y, 0), barPaint);
     }
-    for (var x = stepOf(bottomLong.spacingMm) / 2; x < longSpan; x += stepOf(bottomLong.spacingMm)) {
+    for (
+      var x = stepOf(bottomLong.spacingMm) / 2;
+      x < longSpan;
+      x += stepOf(bottomLong.spacingMm)
+    ) {
       canvas.drawLine(p(x, 0.04, 0), p(x, shortSpan - 0.04, 0), barPaint);
     }
     canvas.restore();
@@ -302,30 +333,50 @@ class Panel3DPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.9
       ..color = soft;
-    canvas.drawLine(Offset(lx, upperCorner.dy), Offset(lx, lowerCorner.dy), lead);
-    canvas.drawLine(Offset(lx, upperCorner.dy), upperCorner + const Offset(-1, 0), lead);
-    canvas.drawLine(Offset(lx, lowerCorner.dy), lowerCorner + const Offset(-1, 0), lead);
+    canvas.drawLine(
+      Offset(lx, upperCorner.dy),
+      Offset(lx, lowerCorner.dy),
+      lead,
+    );
+    canvas.drawLine(
+      Offset(lx, upperCorner.dy),
+      upperCorner + const Offset(-1, 0),
+      lead,
+    );
+    canvas.drawLine(
+      Offset(lx, lowerCorner.dy),
+      lowerCorner + const Offset(-1, 0),
+      lead,
+    );
     final tp = TextPainter(
       text: TextSpan(
-          text: label,
-          style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
-              fontSize: 9,
-              color: soft)),
+        text: label,
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+          fontSize: 9,
+          color: soft,
+        ),
+      ),
       textDirection: TextDirection.ltr,
     )..layout();
     tp.paint(
-        canvas,
-        Offset(lx - 6 - tp.width,
-            (upperCorner.dy + lowerCorner.dy) / 2 - tp.height / 2));
+      canvas,
+      Offset(
+        lx - 6 - tp.width,
+        (upperCorner.dy + lowerCorner.dy) / 2 - tp.height / 2,
+      ),
+    );
 
     // The upper plate: the top face and its strips, at the depth the top bar is
     // long, on all four edges: B2 at the two long ones and B4 at the two short.
     sides(gap + plate, gap, Color.lerp(ground, soft, 0.55)!);
     // A tone off the page's own ground: at the ground's own value the face is
     // paper, and paper in the middle of a slab reads as a hole.
-    canvas.drawPath(plateAt(gap + plate), face..color = Color.lerp(ground, soft, 0.32)!);
+    canvas.drawPath(
+      plateAt(gap + plate),
+      face..color = Color.lerp(ground, soft, 0.32)!,
+    );
     concrete(plateAt(gap + plate), Color.lerp(ground, soft, 0.32)!);
     final dShort = math.min(topShortMm / 1000, shortSpan);
     final dLong = math.min(topLongMm / 1000, longSpan);
@@ -346,13 +397,29 @@ class Panel3DPainter extends CustomPainter {
 
     final xPaint = barLine(stepOf(topShortSpacing), 0);
     final yPaint = barLine(stepOf(topLongSpacing), 0);
-    for (var x = stepOf(topShortSpacing) / 2; x < longSpan; x += stepOf(topShortSpacing)) {
+    for (
+      var x = stepOf(topShortSpacing) / 2;
+      x < longSpan;
+      x += stepOf(topShortSpacing)
+    ) {
       canvas.drawLine(p(x, 0.03, zt), p(x, dShort, zt), xPaint);
-      canvas.drawLine(p(x, shortSpan - 0.03, zt), p(x, shortSpan - dShort, zt), xPaint);
+      canvas.drawLine(
+        p(x, shortSpan - 0.03, zt),
+        p(x, shortSpan - dShort, zt),
+        xPaint,
+      );
     }
-    for (var y = stepOf(topLongSpacing) / 2; y < shortSpan; y += stepOf(topLongSpacing)) {
+    for (
+      var y = stepOf(topLongSpacing) / 2;
+      y < shortSpan;
+      y += stepOf(topLongSpacing)
+    ) {
       canvas.drawLine(p(0.03, y, zt), p(dLong, y, zt), yPaint);
-      canvas.drawLine(p(longSpan - 0.03, y, zt), p(longSpan - dLong, y, zt), yPaint);
+      canvas.drawLine(
+        p(longSpan - 0.03, y, zt),
+        p(longSpan - dLong, y, zt),
+        yPaint,
+      );
     }
     canvas.restore();
     canvas.drawPath(plateAt(zt), edge);

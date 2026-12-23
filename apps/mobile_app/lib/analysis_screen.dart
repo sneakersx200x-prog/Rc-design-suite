@@ -93,17 +93,24 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
                       ),
                       const Spacer(),
                       Text(
-                        '${line.frame.storeys} storeys',
+                        trf('{0} storeys', ['${line.frame.storeys}']),
                         style: style(10.5, FontWeight.w500, p.textSecondary),
                       ),
                     ],
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'load ${_n(line.frame.totalLoadKN, 1)} kN   ·   '
-                    'reactions ${_n(line.frame.totalReactionKN, 1)} kN   ·   '
-                    'out of balance '
-                    '${_n(line.frame.totalReactionKN - line.frame.totalLoadKN, 4)} kN',
+                    trf(
+                      'load {0} kN   ·   reactions {1} kN   ·   out of balance {2} kN',
+                      [
+                        _n(line.frame.totalLoadKN, 1),
+                        _n(line.frame.totalReactionKN, 1),
+                        _n(
+                          line.frame.totalReactionKN - line.frame.totalLoadKN,
+                          4,
+                        ),
+                      ],
+                    ),
                     style: style(11, FontWeight.w400, p.textSecondary),
                   ),
                   const SizedBox(height: 8),

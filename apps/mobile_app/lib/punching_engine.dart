@@ -10,8 +10,10 @@
 
 import 'dart:math' as math;
 
+import 'l10n.dart';
+
 /// The verdict sentences, verbatim from M294.
-const String punchInteriorOnly = 'ℹ داخلي فقط | interior only';
+const String punchInteriorOnly = 'ℹ داخلي فقط';
 const String punchMNotHeld = 'ℹ REVIEW: M not held';
 const String punchQOk = '✓ q ≤ qcup';
 const String punchQOver = '⚠ q > qcup';
@@ -41,10 +43,10 @@ class PunchConfig {
   final double betaCorner;
 
   double betaFor(int columnType) => switch (columnType) {
-        1 => betaInterior,
-        2 => betaEdge,
-        _ => betaCorner,
-      };
+    1 => betaInterior,
+    2 => betaEdge,
+    _ => betaCorner,
+  };
 }
 
 /// His workbook's own defaults for this block.
@@ -157,11 +159,16 @@ class PunchDesign {
   /// Term 1 as a share of Jcy, from the numbers this design prints, so the
   /// ratio on the screen divides from the figures beside it.
   double? get termOneShare =>
-      (jcyMm4 == null || termOneMm4 == null || jcyMm4 == 0) ? null : termOneMm4! / jcyMm4!;
+      (jcyMm4 == null || termOneMm4 == null || jcyMm4 == 0)
+      ? null
+      : termOneMm4! / jcyMm4!;
 }
 
 /// The block, exactly as the sheet computes it.
-PunchDesign designPunching(PunchInput i, [PunchConfig config = demoPunchConfig]) {
+PunchDesign designPunching(
+  PunchInput i, [
+  PunchConfig config = demoPunchConfig,
+]) {
   // C275, Fig 4-13.
   final bo = switch (i.columnType) {
     1 => 2 * (i.aMm + i.bMm + 2 * i.dMm),
@@ -179,7 +186,11 @@ PunchDesign designPunching(PunchInput i, [PunchConfig config = demoPunchConfig])
   final root = math.sqrt(config.fcu / config.gammaC);
   // C278 to C280.
   final qa = 0.8 * lambdaS * (alpha * i.dMm / bo + 0.2) * root;
-  final qb = 0.316 * lambdaS * (0.5 + math.min(i.aMm, i.bMm) / math.max(i.aMm, i.bMm)) * root;
+  final qb =
+      0.316 *
+      lambdaS *
+      (0.5 + math.min(i.aMm, i.bMm) / math.max(i.aMm, i.bMm)) *
+      root;
   final qc = 0.316 * lambdaS * root;
   // C281, the 1.70 cap.
   final qcup = math.min(math.min(qa, qb), math.min(qc, 1.70));
@@ -190,8 +201,9 @@ PunchDesign designPunching(PunchInput i, [PunchConfig config = demoPunchConfig])
 
   // C287 to C294, Eq 6-25.
   final beta = config.betaFor(i.columnType);
-  final qSimplified =
-      (bo <= 0 || i.dMm <= 0 || i.qKn == null) ? null : i.qKn! * beta * 1000 / (bo * i.dMm);
+  final qSimplified = (bo <= 0 || i.dMm <= 0 || i.qKn == null)
+      ? null
+      : i.qKn! * beta * 1000 / (bo * i.dMm);
   final ratioSimplified = qSimplified == null ? null : qSimplified / qcup;
   final maxQ = qcup * bo * i.dMm / beta / 1000;
 
@@ -208,12 +220,14 @@ PunchDesign designPunching(PunchInput i, [PunchConfig config = demoPunchConfig])
     // formula and normalising it here would be the silent correction his note
     // forbids.
     termOne = i.dMm * math.pow((i.aMm + i.dMm) / 6, 3).toDouble();
-    jcy = termOne +
+    jcy =
+        termOne +
         math.pow(i.dMm, 3) * ((i.aMm + i.dMm) / 6) +
         i.dMm * (math.pow(i.aMm + i.dMm, 2) * (i.bMm + i.dMm)) / 2;
     // M293. The sheet requires M to be a number before it computes anything.
     if (i.momentKnm != null && i.qKn != null) {
-      qExact = i.qKn! * 1000 / (bo * i.dMm) +
+      qExact =
+          i.qKn! * 1000 / (bo * i.dMm) +
           i.momentKnm! * 1000000 * gv * ((i.aMm + i.dMm) / 2) / jcy;
     }
   }
@@ -222,8 +236,8 @@ PunchDesign designPunching(PunchInput i, [PunchConfig config = demoPunchConfig])
   final verdict = i.columnType != 1
       ? punchInteriorOnly
       : (i.momentKnm == null
-          ? punchMNotHeld
-          : (qExact != null && qExact <= qcup ? punchQOk : punchQOver));
+            ? punchMNotHeld
+            : (qExact != null && qExact <= qcup ? punchQOk : punchQOver));
 
   return PunchDesign(
     input: i,

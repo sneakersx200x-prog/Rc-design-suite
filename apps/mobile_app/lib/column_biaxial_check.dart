@@ -85,7 +85,8 @@ class _Section {
     final block = math.min(blockFactor * c, depthMm);
     var p = fcd * widthMm * block;
     // The two face groups: the near one at d', the far one at depth - d'.
-    p += barAreaMm2 *
+    p +=
+        barAreaMm2 *
         faceBars *
         (_clampFy(_eps(c, dPrimeMm), fyd) +
             _clampFy(_eps(c, depthMm - dPrimeMm), fyd));
@@ -173,22 +174,24 @@ StrainCompatResult strainCompatCheck({
   // His guard: the bar layout has to be a perimeter ring with at least two bars
   // on each face and at most 26 side positions, and the axial at the depth it
   // lands on has to be within one per cent of the design axial.
-  final ringOk = 2 * barsFaceB + 2 * barsFaceH - 4 > 0 &&
+  final ringOk =
+      2 * barsFaceB + 2 * barsFaceH - 4 > 0 &&
       barsFaceB >= 2 &&
       barsFaceH >= 2 &&
       barsFaceB <= 26 &&
       barsFaceH <= 26;
-  final inRange = (px - puKN).abs() <= 0.01 * math.max(puKN, 1) &&
+  final inRange =
+      (px - puKN).abs() <= 0.01 * math.max(puKN, 1) &&
       (py - puKN).abs() <= 0.01 * math.max(puKN, 1);
   final valid = ringOk && inRange;
 
   final note = !ringOk
       ? 'bar layout is not a perimeter ring, or has more than 24 side positions: not valid'
       : !inRange
-          ? 'the cross-check is out of range: the design axial is beyond the section range at this '
-              'bar arrangement'
-          : 'the cross-check agrees with the design path within one per cent of the axial at the '
-              'depth it lands on, and the section capacity itself is not verified against the clause';
+      ? 'the cross-check is out of range: the design axial is beyond the section range at this '
+            'bar arrangement'
+      : 'the cross-check agrees with the design path within one per cent of the axial at the '
+            'depth it lands on, and the section capacity itself is not verified against the clause';
 
   return StrainCompatResult(
     mCapXKNm: math.max(0, x.momentAt(cx)),

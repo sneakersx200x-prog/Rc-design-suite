@@ -124,7 +124,7 @@ class _PlanScreenState extends State<PlanScreen> {
     return SheetScaffold(
       title: 'Model',
       subtitle: 'GRID / COLUMNS / TRIBUTARY',
-      stateWord: '${cols.length} COLUMNS',
+      stateWord: trf('{0} COLUMNS', ['${cols.length}']),
       stateColor: MColors.blue500,
       tabs: const ['PLAN', 'ELEMENTS', '3D'],
       tabIndex: _tab,
@@ -227,12 +227,17 @@ class _PlanScreenState extends State<PlanScreen> {
       ),
       const SizedBox(height: 6),
       Text(
-        'Derived from THE GRID below: ${m.xSpans.length} bays across '
-        '${m.xSpans.map((v) => v.toStringAsFixed(2)).join(' + ')} = '
-        '${m.widthM.toStringAsFixed(2)} m, and ${m.ySpans.length} deep '
-        '${m.ySpans.map((v) => v.toStringAsFixed(2)).join(' + ')} = '
-        '${m.depthM.toStringAsFixed(2)} m. Change the grid to change the '
-        'building; this line follows it.',
+        trf(
+          'Derived from the grid below: {0} bays across {1} = {2} m, and {3} deep {4} = {5} m. Change the grid to change the building; this line follows it.',
+          [
+            '${m.xSpans.length}',
+            m.xSpans.map((v) => v.toStringAsFixed(2)).join(' + '),
+            m.widthM.toStringAsFixed(2),
+            '${m.ySpans.length}',
+            m.ySpans.map((v) => v.toStringAsFixed(2)).join(' + '),
+            m.depthM.toStringAsFixed(2),
+          ],
+        ),
         style: MTypeSheet.item.copyWith(
           fontFamily: 'Manrope',
           fontFamilyFallback: ['NotoSansArabic'],
@@ -269,7 +274,9 @@ class _PlanScreenState extends State<PlanScreen> {
               minimumSize: const Size(0, 30),
             ),
             child: Text(
-              _markingStair ? 'TAP A BAY FOR THE STAIR' : 'MARK THE STAIR',
+              _markingStair
+                  ? tr('TAP A BAY FOR THE STAIR')
+                  : tr('MARK THE STAIR'),
               style: const TextStyle(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: ['NotoSansArabic'],
@@ -308,14 +315,14 @@ class _PlanScreenState extends State<PlanScreen> {
       SectionLabel('THE GRID', trailing: 'spans in metres'),
       const SizedBox(height: 8),
       _SpanRow(
-        label: 'X spans',
+        label: tr('X spans'),
         controllers: _x,
         onAdd: () => _add(_x, 5),
         onChanged: () => setState(_record),
       ),
       const SizedBox(height: 8),
       _SpanRow(
-        label: 'Y spans',
+        label: tr('Y spans'),
         controllers: _y,
         onAdd: () => _add(_y, 6),
         onChanged: () => setState(_record),

@@ -33,8 +33,10 @@ class _FrameActionsScreenState extends State<FrameActionsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final line = model.beamLines
-        .firstWhere((l) => l.name == _line, orElse: () => model.beamLines.first);
+    final line = model.beamLines.firstWhere(
+      (l) => l.name == _line,
+      orElse: () => model.beamLines.first,
+    );
     final env = envelopeLineFrame(model, line);
     return SheetScaffold(
       title: tr('Straining actions'),
@@ -45,87 +47,145 @@ class _FrameActionsScreenState extends State<FrameActionsScreen> {
       tabIndex: 0,
       onTab: (_) {},
       children: [
-        Wrap(spacing: 6, runSpacing: 6, children: [
-          for (final l in model.beamLines)
-            GestureDetector(
-              onTap: () => setState(() => _line = l.name),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                decoration: BoxDecoration(
-                  color: l.name == _line
-                      ? Sheet.p.brand.withValues(alpha: 0.12)
-                      : Colors.transparent,
-                  border: Border.all(color: l.name == _line ? Sheet.p.brand : Sheet.p.hairline),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Text(l.name,
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            for (final l in model.beamLines)
+              GestureDetector(
+                onTap: () => setState(() => _line = l.name),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: l.name == _line
+                        ? Sheet.p.brand.withValues(alpha: 0.12)
+                        : Colors.transparent,
+                    border: Border.all(
+                      color: l.name == _line ? Sheet.p.brand : Sheet.p.hairline,
+                    ),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    l.name,
                     style: MTypeSheet.meta.copyWith(
-                        color: l.name == _line ? Sheet.p.brand : Sheet.p.ink,
-                        fontWeight: FontWeight.w700)),
+                      color: l.name == _line ? Sheet.p.brand : Sheet.p.ink,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
               ),
-            ),
-        ]),
+          ],
+        ),
         const SizedBox(height: 14),
         Text(
-            trf('{0} spans · {1} storeys · envelope over {2} runs', [
-              '${env.spans}',
-              '${env.storeys}',
-              '${env.patterns}',
-            ]),
-            style: MTypeSheet.meta),
+          trf('{0} spans · {1} storeys · envelope over {2} runs', [
+            '${env.spans}',
+            '${env.storeys}',
+            '${env.patterns}',
+          ]),
+          style: MTypeSheet.meta,
+        ),
         const SizedBox(height: 12),
-        _panel(tr('Bending moment'), 'kN·m', env.maxMomentKNm, (m) => env.moment[m], env, 'moment'),
+        _panel(
+          tr('Bending moment'),
+          'kN·m',
+          env.maxMomentKNm,
+          (m) => env.moment[m],
+          env,
+          'moment',
+        ),
         const SizedBox(height: 18),
-        _panel(tr('Shear'), 'kN', env.maxShearKN, (m) => env.shear[m], env, 'shear'),
+        _panel(
+          tr('Shear'),
+          'kN',
+          env.maxShearKN,
+          (m) => env.shear[m],
+          env,
+          'shear',
+        ),
         const SizedBox(height: 18),
-        _panel(tr('Axial force'), 'kN', env.maxAxialKN, (m) => env.axial[m], env, 'axial'),
+        _panel(
+          tr('Axial force'),
+          'kN',
+          env.maxAxialKN,
+          (m) => env.axial[m],
+          env,
+          'axial',
+        ),
         const SizedBox(height: 14),
         Text(
-            tr('The envelope is taken across the frame runs: the dead load on every span, then every live '
-                'pattern on top of it, solved separately each time, because a pattern changes the joint '
-                'equilibrium itself and not only one member. A diagram drawn from a single pattern would put '
-                'no moment in the interior columns.'),
-            style: MTypeSheet.unit.copyWith(height: 1.4)),
+          tr(
+            'The envelope is taken across the frame runs: the dead load on every span, then every live '
+            'pattern on top of it, solved separately each time, because a pattern changes the joint '
+            'equilibrium itself and not only one member. A diagram drawn from a single pattern would put '
+            'no moment in the interior columns.',
+          ),
+          style: MTypeSheet.unit.copyWith(height: 1.4),
+        ),
       ],
     );
   }
 
-  Widget _panel(String title, String unit, double scale, MemberDiagram? Function(int) of,
-      FrameActionEnvelope env, String kind) {
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Row(children: [
-        Expanded(
-            child: Text(title,
-                style: MTypeSheet.item.copyWith(fontWeight: FontWeight.w700, fontSize: 13))),
-        Text('${tr('max')} ${scale.toStringAsFixed(1)} $unit', style: MTypeSheet.meta),
-      ]),
-      const SizedBox(height: 4),
-      Container(
-        decoration: BoxDecoration(
-          color: Sheet.p.fill.withValues(alpha: 0.04),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Sheet.p.hairline),
+  Widget _panel(
+    String title,
+    String unit,
+    double scale,
+    MemberDiagram? Function(int) of,
+    FrameActionEnvelope env,
+    String kind,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                title,
+                style: MTypeSheet.item.copyWith(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13,
+                ),
+              ),
+            ),
+            Text(
+              '${tr('max')} ${scale.toStringAsFixed(1)} $unit',
+              style: MTypeSheet.meta,
+            ),
+          ],
         ),
-        padding: const EdgeInsets.all(6),
-        child: SizedBox(
-          height: 240,
-          width: double.infinity,
-          child: CustomPaint(
-          size: Size.infinite,
-          painter: FrameActionDiagram(
-            env: env,
-            of: of,
-            scale: scale,
-            ink: Sheet.p.ink,
-            soft: Sheet.p.muted,
-            accent: Sheet.p.brand,
-            rtl: isArabic,
-            showJointValues: unit == 'kN·m',
-            kind: kind,
+        const SizedBox(height: 4),
+        Container(
+          decoration: BoxDecoration(
+            color: Sheet.p.fill.withValues(alpha: 0.04),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: Sheet.p.hairline),
           ),
-        )),
-      ),
-    ]);
+          padding: const EdgeInsets.all(6),
+          child: SizedBox(
+            height: 240,
+            width: double.infinity,
+            child: CustomPaint(
+              size: Size.infinite,
+              painter: FrameActionDiagram(
+                env: env,
+                of: of,
+                scale: scale,
+                ink: Sheet.p.ink,
+                soft: Sheet.p.muted,
+                accent: Sheet.p.brand,
+                rtl: isArabic,
+                showJointValues: unit == 'kN·m',
+                kind: kind,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
   }
 }
 
@@ -202,12 +262,20 @@ class FrameActionDiagram extends CustomPainter {
 
     for (var l = 0; l < storeys; l++) {
       for (var s = 0; s < supports; s++) {
-        canvas.drawLine(Offset(xOf(s), yOf(l)), Offset(xOf(s), yOf(l + 1)), member);
+        canvas.drawLine(
+          Offset(xOf(s), yOf(l)),
+          Offset(xOf(s), yOf(l + 1)),
+          member,
+        );
       }
     }
     for (var l = 1; l <= storeys; l++) {
       for (var b = 0; b < env.spans; b++) {
-        canvas.drawLine(Offset(xOf(b), yOf(l)), Offset(xOf(b + 1), yOf(l)), member);
+        canvas.drawLine(
+          Offset(xOf(b), yOf(l)),
+          Offset(xOf(b + 1), yOf(l)),
+          member,
+        );
       }
     }
 
@@ -215,12 +283,14 @@ class FrameActionDiagram extends CustomPainter {
       if (quiet) return;
       final tp = TextPainter(
         text: TextSpan(
-            text: text,
-            style: TextStyle(
-                color: soft,
-                fontSize: 7.5,
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'])),
+          text: text,
+          style: TextStyle(
+            color: soft,
+            fontSize: 7.5,
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+          ),
+        ),
         textDirection: dir,
       )..layout();
       final dx = (at.dx - tp.width / 2).clamp(1.0, size.width - tp.width - 1.0);
@@ -268,15 +338,24 @@ class FrameActionDiagram extends CustomPainter {
           // readable as a drop and not as one long descending line.
           // Staggered: the i end above its curve, the j end below its own, so
           // the two labels either side of a shared support do not touch.
-          label(d.values.first.toStringAsFixed(1),
-              Offset(xOf(b) + 14, y - d.values.first / scale * beamReach - 6));
-          label(d.values.last.toStringAsFixed(1),
-              Offset(xOf(b + 1) - 14, y - d.values.last / scale * beamReach + 7));
+          label(
+            d.values.first.toStringAsFixed(1),
+            Offset(xOf(b) + 14, y - d.values.first / scale * beamReach - 6),
+          );
+          label(
+            d.values.last.toStringAsFixed(1),
+            Offset(xOf(b + 1) - 14, y - d.values.last / scale * beamReach + 7),
+          );
         } else {
           final p = peakOf(d);
-          label(p.value.toStringAsFixed(1),
-              Offset(xOf(b) + p.t.clamp(0.16, 0.84) * bayW, y - p.value / scale * beamReach - 6),
-              quiet: p.value.abs() < scale * 0.06);
+          label(
+            p.value.toStringAsFixed(1),
+            Offset(
+              xOf(b) + p.t.clamp(0.16, 0.84) * bayW,
+              y - p.value / scale * beamReach - 6,
+            ),
+            quiet: p.value.abs() < scale * 0.06,
+          );
         }
       }
     }
@@ -291,9 +370,10 @@ class FrameActionDiagram extends CustomPainter {
           if (left.values.isEmpty || right.values.isEmpty) continue;
           final y = yOf(l);
           canvas.drawLine(
-              Offset(xOf(s), y - left.values.last / scale * beamReach),
-              Offset(xOf(s), y - right.values.first / scale * beamReach),
-              curve);
+            Offset(xOf(s), y - left.values.last / scale * beamReach),
+            Offset(xOf(s), y - right.values.first / scale * beamReach),
+            curve,
+          );
         }
       }
     }
@@ -320,14 +400,20 @@ class FrameActionDiagram extends CustomPainter {
         // the beam's own peak label.
         final p = peakOf(d);
         final side = p.value >= 0 ? 1.0 : -1.0;
-        label(p.value.toStringAsFixed(1),
-            Offset(x + side * (columnReach + 9), yOf(l) - 0.5 * storeyH),
-            quiet: p.value.abs() < columnPeak * 0.06);
+        label(
+          p.value.toStringAsFixed(1),
+          Offset(x + side * (columnReach + 9), yOf(l) - 0.5 * storeyH),
+          quiet: p.value.abs() < columnPeak * 0.06,
+        );
       }
     }
   }
 
   @override
   bool shouldRepaint(covariant FrameActionDiagram old) =>
-      old.env != env || old.scale != scale || old.ink != ink || old.accent != accent || old.rtl != rtl;
+      old.env != env ||
+      old.scale != scale ||
+      old.ink != ink ||
+      old.accent != accent ||
+      old.rtl != rtl;
 }

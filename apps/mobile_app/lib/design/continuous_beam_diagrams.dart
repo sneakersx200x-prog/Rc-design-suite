@@ -11,15 +11,17 @@ import '../continuous_beam.dart';
 import 'tokens.dart';
 
 class ContinuousBeamDiagrams extends StatelessWidget {
-  const ContinuousBeamDiagrams({super.key, required this.result, this.height = 300});
+  const ContinuousBeamDiagrams({
+    super.key,
+    required this.result,
+    this.height = 300,
+  });
   final ContinuousBeamResult result;
   final double height;
 
   @override
-  Widget build(BuildContext context) => CustomPaint(
-        size: Size.infinite,
-        painter: _ContinuousPainter(result),
-      );
+  Widget build(BuildContext context) =>
+      CustomPaint(size: Size.infinite, painter: _ContinuousPainter(result));
 }
 
 class _ContinuousPainter extends CustomPainter {
@@ -69,60 +71,130 @@ class _ContinuousPainter extends CustomPainter {
         final h = arrowH * s.wKnm / maxW;
         final rect = Rect.fromLTRB(x0, loadBase - h, x1, loadBase);
         canvas.drawRect(rect, Paint()..color = _pos.withValues(alpha: 0.10));
-        canvas.drawLine(Offset(x0, loadBase - h), Offset(x1, loadBase - h),
-            Paint()..color = _pos..strokeWidth = 1.2);
+        canvas.drawLine(
+          Offset(x0, loadBase - h),
+          Offset(x1, loadBase - h),
+          Paint()
+            ..color = _pos
+            ..strokeWidth = 1.2,
+        );
         final n = math.max(2, (s.lengthM / 1.0).round());
         for (var k = 0; k <= n; k++) {
           final x = x0 + (x1 - x0) * k / n;
-          canvas.drawLine(Offset(x, loadBase - h), Offset(x, loadBase),
-              Paint()..color = _pos.withValues(alpha: 0.5)..strokeWidth = 0.8);
+          canvas.drawLine(
+            Offset(x, loadBase - h),
+            Offset(x, loadBase),
+            Paint()
+              ..color = _pos.withValues(alpha: 0.5)
+              ..strokeWidth = 0.8,
+          );
         }
-        _text(canvas, '${s.wKnm.toStringAsFixed(1)} kN/m',
-            Offset(x0 + 4, loadBase - h - 12), _pos, 9);
+        _text(
+          canvas,
+          '${s.wKnm.toStringAsFixed(1)} kN/m',
+          Offset(x0 + 4, loadBase - h - 12),
+          _pos,
+          9,
+        );
       }
       for (final p in s.pointLoads) {
         final x = xOf(supports[i] + p.atM);
-        canvas.drawLine(Offset(x, loadBase - arrowH), Offset(x, loadBase),
-            Paint()..color = _ink..strokeWidth = 1.4);
-        _text(canvas, '${p.kn.toStringAsFixed(0)} kN', Offset(x + 3, loadBase - arrowH), _ink, 9);
+        canvas.drawLine(
+          Offset(x, loadBase - arrowH),
+          Offset(x, loadBase),
+          Paint()
+            ..color = _ink
+            ..strokeWidth = 1.4,
+        );
+        _text(
+          canvas,
+          '${p.kn.toStringAsFixed(0)} kN',
+          Offset(x + 3, loadBase - arrowH),
+          _ink,
+          9,
+        );
       }
     }
-    canvas.drawLine(Offset(padL, loadBase), Offset(padL + width, loadBase),
-        Paint()..color = _axis..strokeWidth = 1);
+    canvas.drawLine(
+      Offset(padL, loadBase),
+      Offset(padL + width, loadBase),
+      Paint()
+        ..color = _axis
+        ..strokeWidth = 1,
+    );
 
     // Reactions, upward, below the beam line.
     for (var i = 0; i < supports.length; i++) {
       final x = xOf(supports[i]);
       final h = 10 + 8 * (r.reactions[i].abs() / math.max(1, r.designShear));
-      canvas.drawLine(Offset(x, loadBase), Offset(x, loadBase + h),
-          Paint()..color = _pos..strokeWidth = 1.4);
-      _text(canvas, r.reactions[i].toStringAsFixed(1),
-          Offset(x - 10, loadBase + h + 1), _pos, 9);
+      canvas.drawLine(
+        Offset(x, loadBase),
+        Offset(x, loadBase + h),
+        Paint()
+          ..color = _pos
+          ..strokeWidth = 1.4,
+      );
+      _text(
+        canvas,
+        r.reactions[i].toStringAsFixed(1),
+        Offset(x - 10, loadBase + h + 1),
+        _pos,
+        9,
+      );
     }
     for (final x in supports) {
-      canvas.drawRect(Rect.fromCenter(center: Offset(xOf(x), loadBase), width: 5, height: 5),
-          Paint()..color = _dim);
+      canvas.drawRect(
+        Rect.fromCenter(center: Offset(xOf(x), loadBase), width: 5, height: 5),
+        Paint()..color = _dim,
+      );
     }
 
     // ---- shear panel ------------------------------------------------------
     _label(canvas, 'SHEAR  kN', Offset(2, shearTop - 13), _dim);
-    final vMax = math.max(1e-9, r.reactions.map((e) => e.abs()).fold(0.0, math.max));
+    final vMax = math.max(
+      1e-9,
+      r.reactions.map((e) => e.abs()).fold(0.0, math.max),
+    );
     final shearAxis = shearTop + panelH / 2;
     final vScale = (panelH * 0.42) / vMax;
-    canvas.drawLine(Offset(padL, shearAxis), Offset(padL + width, shearAxis),
-        Paint()..color = _axis..strokeWidth = 1);
-    _polyline(canvas, r, xOf, (p) => shearAxis - p.vKn * vScale, _pos, shearAxis);
+    canvas.drawLine(
+      Offset(padL, shearAxis),
+      Offset(padL + width, shearAxis),
+      Paint()
+        ..color = _axis
+        ..strokeWidth = 1,
+    );
+    _polyline(
+      canvas,
+      r,
+      xOf,
+      (p) => shearAxis - p.vKn * vScale,
+      _pos,
+      shearAxis,
+    );
 
     // ---- moment panel -----------------------------------------------------
     _label(canvas, 'MOMENT  kN.m', Offset(2, momentTop - 13), _dim);
     final mMax = math.max(1e-9, r.designMoment);
     final momentAxis = momentTop + panelH * 0.42;
     final mScale = (panelH * 0.36) / mMax;
-    canvas.drawLine(Offset(padL, momentAxis), Offset(padL + width, momentAxis),
-        Paint()..color = _axis..strokeWidth = 1);
+    canvas.drawLine(
+      Offset(padL, momentAxis),
+      Offset(padL + width, momentAxis),
+      Paint()
+        ..color = _axis
+        ..strokeWidth = 1,
+    );
     // The diagram is drawn on the tension side, which is his sheet's
     // convention and the Egyptian one: sagging below the axis, hogging above.
-    _polyline(canvas, r, xOf, (p) => momentAxis + p.mKnm * mScale, _pos, momentAxis);
+    _polyline(
+      canvas,
+      r,
+      xOf,
+      (p) => momentAxis + p.mKnm * mScale,
+      _pos,
+      momentAxis,
+    );
 
     // Support moments marked at the support chainages.
     var off = 0.0;
@@ -146,13 +218,25 @@ class _ContinuousPainter extends CustomPainter {
       final xs = xOf(off + s.maxSaggingAtM);
       final y = momentAxis + s.maxSagging * mScale;
       canvas.drawCircle(Offset(xs, y), 2.4, Paint()..color = _pos);
-      _text(canvas, s.maxSagging.toStringAsFixed(1), Offset(xs + 4, y + 2), _pos, 9);
+      _text(
+        canvas,
+        s.maxSagging.toStringAsFixed(1),
+        Offset(xs + 4, y + 2),
+        _pos,
+        9,
+      );
       off += s.span.lengthM;
     }
   }
 
-  void _polyline(Canvas canvas, ContinuousBeamResult r, double Function(double) xOf,
-      double Function(BeamPoint) yOf, Color colour, double axisY) {
+  void _polyline(
+    Canvas canvas,
+    ContinuousBeamResult r,
+    double Function(double) xOf,
+    double Function(BeamPoint) yOf,
+    Color colour,
+    double axisY,
+  ) {
     final path = Path();
     final fill = Path();
     var first = true;
@@ -164,7 +248,9 @@ class _ContinuousPainter extends CustomPainter {
         final y = yOf(p);
         if (first) {
           path.moveTo(x, y);
-          fill..moveTo(x, axisY)..lineTo(x, y);
+          fill
+            ..moveTo(x, axisY)
+            ..lineTo(x, y);
           first = false;
         } else {
           path.lineTo(x, y);
@@ -178,10 +264,13 @@ class _ContinuousPainter extends CustomPainter {
       ..lineTo(lastX, axisY)
       ..close();
     canvas.drawPath(fill, Paint()..color = colour.withValues(alpha: 0.10));
-    canvas.drawPath(path, Paint()
-      ..color = colour
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.6);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = colour
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.6,
+    );
   }
 
   void _label(Canvas canvas, String s, Offset at, Color colour) =>
@@ -189,7 +278,15 @@ class _ContinuousPainter extends CustomPainter {
 
   void _text(Canvas canvas, String s, Offset at, Color colour, double size) {
     final tp = TextPainter(
-      text: TextSpan(text: s, style: TextStyle(color: colour, fontSize: size, fontFamily: 'Roboto', fontFamilyFallback: const ['Manrope'])),
+      text: TextSpan(
+        text: s,
+        style: TextStyle(
+          color: colour,
+          fontSize: size,
+          fontFamily: 'Roboto',
+          fontFamilyFallback: const ['Manrope'],
+        ),
+      ),
       textDirection: TextDirection.ltr,
     )..layout();
     tp.paint(canvas, at);
@@ -223,7 +320,9 @@ class BeamDiagramCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final spans = result.spans.map((s) => s.lengthM.toStringAsFixed(1)).join(' + ');
+    final spans = result.spans
+        .map((s) => s.lengthM.toStringAsFixed(1))
+        .join(' + ');
     final w = result.spans.first.wKnm;
     return Container(
       decoration: BoxDecoration(
@@ -234,60 +333,94 @@ class BeamDiagramCard extends StatelessWidget {
         border: Border.all(color: Sheet.p.hairline),
       ),
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Text(name,
-              style: TextStyle(
-                  color: Sheet.p.ink, fontSize: 15, fontWeight: FontWeight.w700)),
-          const SizedBox(width: 8),
-          Text('$spans m', style: TextStyle(color: Sheet.p.muted, fontSize: 11)),
-          const Spacer(),
-          Text('${widthMm.toStringAsFixed(0)} x ${depthMm.toStringAsFixed(0)}',
-              style: TextStyle(color: Sheet.p.muted, fontSize: 11)),
-        ]),
-        const SizedBox(height: 2),
-        Text('${w.toStringAsFixed(1)} kN/m over every span, from the model',
-            style: TextStyle(color: Sheet.p.muted, fontSize: 11)),
-        const SizedBox(height: 6),
-        SizedBox(height: 300, child: ContinuousBeamDiagrams(result: result)),
-        const SizedBox(height: 8),
-        _row('Max sagging', '${result.maxSagging.toStringAsFixed(1)} kN.m'),
-        _row('Max hogging', '${result.maxHogging.toStringAsFixed(1)} kN.m'),
-        _row('Design moment', '${result.designMoment.toStringAsFixed(1)} kN.m'),
-        _row('Design shear at face',
-            '${(designShearKN ?? result.designShearAtFace(0.5)).toStringAsFixed(1)} kN'),
-        _row('Shear, moment case', '${result.designShearAtFace(0.5).toStringAsFixed(1)} kN at the face'),
-        _row('Largest reaction', '${result.designShear.toStringAsFixed(1)} kN'),
-        _row('Load on the beam', '${_totalLoad.toStringAsFixed(1)} kN'),
-        _row('Sum of reactions', '${_sumReactions.toStringAsFixed(1)} kN'),
-        _row('Fire', fireLine),
-      ]),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(
+                name,
+                style: TextStyle(
+                  color: Sheet.p.ink,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                '$spans m',
+                style: TextStyle(color: Sheet.p.muted, fontSize: 11),
+              ),
+              const Spacer(),
+              Text(
+                '${widthMm.toStringAsFixed(0)} x ${depthMm.toStringAsFixed(0)}',
+                style: TextStyle(color: Sheet.p.muted, fontSize: 11),
+              ),
+            ],
+          ),
+          const SizedBox(height: 2),
+          Text(
+            '${w.toStringAsFixed(1)} kN/m over every span, from the model',
+            style: TextStyle(color: Sheet.p.muted, fontSize: 11),
+          ),
+          const SizedBox(height: 6),
+          SizedBox(height: 300, child: ContinuousBeamDiagrams(result: result)),
+          const SizedBox(height: 8),
+          _row('Max sagging', '${result.maxSagging.toStringAsFixed(1)} kN.m'),
+          _row('Max hogging', '${result.maxHogging.toStringAsFixed(1)} kN.m'),
+          _row(
+            'Design moment',
+            '${result.designMoment.toStringAsFixed(1)} kN.m',
+          ),
+          _row(
+            'Design shear at face',
+            '${(designShearKN ?? result.designShearAtFace(0.5)).toStringAsFixed(1)} kN',
+          ),
+          _row(
+            'Shear, moment case',
+            '${result.designShearAtFace(0.5).toStringAsFixed(1)} kN at the face',
+          ),
+          _row(
+            'Largest reaction',
+            '${result.designShear.toStringAsFixed(1)} kN',
+          ),
+          _row('Load on the beam', '${_totalLoad.toStringAsFixed(1)} kN'),
+          _row('Sum of reactions', '${_sumReactions.toStringAsFixed(1)} kN'),
+          _row('Fire', fireLine),
+        ],
+      ),
     );
   }
 
   /// The load the spans carry, and the reactions that carry it. Both are on
   /// the screen so the reader can add them up and see them agree.
   double get _totalLoad => result.spans.fold<double>(
-      0,
-      (a, s) =>
-          a +
-          s.wKnm * s.lengthM +
-          s.pointLoads.fold<double>(0, (b, p) => b + p.kn));
+    0,
+    (a, s) =>
+        a +
+        s.wKnm * s.lengthM +
+        s.pointLoads.fold<double>(0, (b, p) => b + p.kn),
+  );
 
   double get _sumReactions => result.reactions.fold<double>(0, (a, b) => a + b);
 
   Widget _row(String k, String v) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 2),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          SizedBox(
-            width: 104,
-            child: Text(k, style: TextStyle(color: Sheet.p.muted, fontSize: 11)),
+    padding: const EdgeInsets.symmetric(vertical: 2),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 104,
+          child: Text(k, style: TextStyle(color: Sheet.p.muted, fontSize: 11)),
+        ),
+        Expanded(
+          child: Text(
+            v,
+            textAlign: TextAlign.right,
+            style: TextStyle(color: Sheet.p.ink, fontSize: 11),
           ),
-          Expanded(
-            child: Text(v,
-                textAlign: TextAlign.right,
-                style: TextStyle(color: Sheet.p.ink, fontSize: 11)),
-          ),
-        ]),
-      );
+        ),
+      ],
+    ),
+  );
 }

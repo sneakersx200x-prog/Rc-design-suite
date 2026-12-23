@@ -88,7 +88,10 @@ class _FootingScreenState extends State<FootingScreen> {
   List<Widget> _list() {
     final rows = design.results;
     return [
-      SectionLabel('${rows.length} FOOTINGS', trailing: 'tap a row'),
+      SectionLabel(
+        trf('{0} FOOTINGS', ['${rows.length}']),
+        trailing: 'tap a row',
+      ),
       const SizedBox(height: 8),
       // The family verdict, in four classes. Every footing here passes its
       // bearing check and none of them has a verified code model, so the family
@@ -171,7 +174,11 @@ class _FootingScreenState extends State<FootingScreen> {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'Pu ${f.puKN.toStringAsFixed(0)} kN   ·   q ${f.maxPressure.toStringAsFixed(0)} / ${f.netAllowable.toStringAsFixed(0)} kPa',
+                    trf('Pu {0} kN   ·   q {1} / {2} kPa', [
+                      f.puKN.toStringAsFixed(0),
+                      f.maxPressure.toStringAsFixed(0),
+                      f.netAllowable.toStringAsFixed(0),
+                    ]),
                     style: TextStyle(
                       fontFamily: 'Manrope',
                       fontFamilyFallback: ['NotoSansArabic'],

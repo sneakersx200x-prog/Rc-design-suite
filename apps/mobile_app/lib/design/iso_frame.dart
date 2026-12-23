@@ -29,7 +29,12 @@ class IsoFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CustomPaint(painter: IsoFramePainter(showDimensions: showDimensions, compact: compact));
+    return CustomPaint(
+      painter: IsoFramePainter(
+        showDimensions: showDimensions,
+        compact: compact,
+      ),
+    );
   }
 }
 
@@ -45,8 +50,10 @@ class IsoFramePainter extends CustomPainter {
     // Room for the height dimension on the left and the bay chain below.
     final left = compact ? 3.0 : 38.0, right = compact ? 4.0 : 16.0;
     final top = compact ? 3.0 : 8.0, bottom = compact ? 6.0 : 50.0;
-    final s = math.min((size.width - left - right) / (span + _cos30 * _returnDepth + 0.5),
-        (size.height - top - bottom) / (height + _sin30 * _returnDepth + 0.9));
+    final s = math.min(
+      (size.width - left - right) / (span + _cos30 * _returnDepth + 0.5),
+      (size.height - top - bottom) / (height + _sin30 * _returnDepth + 0.9),
+    );
     final ox = left + (size.width - left - right - span * s) / 2;
     final oy = size.height - bottom;
 
@@ -55,20 +62,31 @@ class IsoFramePainter extends CustomPainter {
     // Glow falling from the top of the drawing.
     final glowCentre = Offset(size.width / 2, oy - height * s * 1.02);
     final glow = Paint()
-      ..shader = RadialGradient(colors: [
-        MColors.blue500.withValues(alpha: 0.42),
-        MColors.blue600.withValues(alpha: 0.10),
-        MColors.blue600.withValues(alpha: 0.0),
-      ], stops: const [0.0, 0.45, 1.0])
-          .createShader(Rect.fromCircle(center: glowCentre, radius: size.width * 1.05));
+      ..shader =
+          RadialGradient(
+            colors: [
+              MColors.blue500.withValues(alpha: 0.42),
+              MColors.blue600.withValues(alpha: 0.10),
+              MColors.blue600.withValues(alpha: 0.0),
+            ],
+            stops: const [0.0, 0.45, 1.0],
+          ).createShader(
+            Rect.fromCircle(center: glowCentre, radius: size.width * 1.05),
+          );
     canvas.drawCircle(glowCentre, size.width * 1.05, glow);
 
     // Line work fades down the drawing, so the base sits back and the top reads.
-    _fade = LinearGradient(
-      begin: Alignment.topCenter,
-      end: Alignment.bottomCenter,
-      colors: [Sheet.p.fill.withValues(alpha: 0.95), Sheet.p.fill.withValues(alpha: 0.12)],
-    ).createShader(Rect.fromLTRB(0, oy - height * s - s, size.width, oy + s * 0.4));
+    _fade =
+        LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Sheet.p.fill.withValues(alpha: 0.95),
+            Sheet.p.fill.withValues(alpha: 0.12),
+          ],
+        ).createShader(
+          Rect.fromLTRB(0, oy - height * s - s, size.width, oy + s * 0.4),
+        );
 
     // Footings and the soil hatch: the cut line a section sits on.
     final soil = Paint()
@@ -84,7 +102,12 @@ class IsoFramePainter extends CustomPainter {
       ..shader = _fade;
     for (var i = 0; i <= _bays; i++) {
       final x = i * _bay;
-      final r = Rect.fromLTRB(p(x - 0.9, 0).dx, p(x, 0).dy, p(x + 0.9, -0.55).dx, p(x, -0.55).dy);
+      final r = Rect.fromLTRB(
+        p(x - 0.9, 0).dx,
+        p(x, 0).dy,
+        p(x + 0.9, -0.55).dx,
+        p(x, -0.55).dy,
+      );
       canvas.drawRect(r, footing);
       _hatchRect(canvas, r, soil, s * 0.5);
     }
@@ -124,29 +147,48 @@ class IsoFramePainter extends CustomPainter {
 
     // Ground line.
     final g0 = p(-1.4, 0), g1 = p(span + 1.4, 0);
-    canvas.drawLine(g0, g1, Paint()
-      ..strokeWidth = 1.4
-      ..shader = _fade);
+    canvas.drawLine(
+      g0,
+      g1,
+      Paint()
+        ..strokeWidth = 1.4
+        ..shader = _fade,
+    );
 
     // Slabs and beams at every level.
     for (var k = 1; k <= _levels; k++) {
       final zTop = k * _storey;
       final slabRect = Rect.fromLTRB(
-          p(0, zTop).dx, p(0, zTop).dy, p(span, zTop - _slab).dx, p(span, zTop - _slab).dy);
-      canvas.drawRect(slabRect, Paint()..color = Sheet.p.fill.withValues(alpha: 0.07));
+        p(0, zTop).dx,
+        p(0, zTop).dy,
+        p(span, zTop - _slab).dx,
+        p(span, zTop - _slab).dy,
+      );
+      canvas.drawRect(
+        slabRect,
+        Paint()..color = Sheet.p.fill.withValues(alpha: 0.07),
+      );
       canvas.drawRect(slabRect, line);
       _hatchRect(canvas, slabRect, hatch, s * 0.55);
 
       // The beam soffit, one line across the bays, its ends landing on columns.
       final soffit = p(0, zTop - _slab - _beam).dy;
-      canvas.drawLine(Offset(p(0, 0).dx, soffit), Offset(p(span, 0).dx, soffit), soft);
+      canvas.drawLine(
+        Offset(p(0, 0).dx, soffit),
+        Offset(p(span, 0).dx, soffit),
+        soft,
+      );
     }
 
     // Columns, cut and hatched.
     for (var i = 0; i <= _bays; i++) {
       final x = i * _bay;
-      final r = Rect.fromLTRB(p(x - _col / 2, _levels * _storey).dx, p(x, _levels * _storey).dy,
-          p(x + _col / 2, 0).dx, p(x, 0).dy);
+      final r = Rect.fromLTRB(
+        p(x - _col / 2, _levels * _storey).dx,
+        p(x, _levels * _storey).dy,
+        p(x + _col / 2, 0).dx,
+        p(x, 0).dy,
+      );
       canvas.drawRect(r, line);
       _hatchRect(canvas, r, hatch, s * 0.5);
     }
@@ -190,8 +232,14 @@ class IsoFramePainter extends CustomPainter {
     canvas.restore();
   }
 
-  void _dimensions(Canvas canvas, Offset Function(double, double) p, double s, Size size,
-      double span, double height) {
+  void _dimensions(
+    Canvas canvas,
+    Offset Function(double, double) p,
+    double s,
+    Size size,
+    double span,
+    double height,
+  ) {
     final dim = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.9
@@ -203,21 +251,47 @@ class IsoFramePainter extends CustomPainter {
 
     // Storey chain on the left, one tick per floor.
     final chainX = p(0, 0).dx - 16;
-    canvas.drawLine(Offset(chainX, p(0, 0).dy), Offset(chainX, p(0, height).dy), dim);
+    canvas.drawLine(
+      Offset(chainX, p(0, 0).dy),
+      Offset(chainX, p(0, height).dy),
+      dim,
+    );
     for (var k = 0; k <= _levels; k++) {
       final y = p(0, k * _storey).dy;
       canvas.drawLine(Offset(chainX - 3.5, y), Offset(chainX + 3.5, y), tick);
     }
-    _label(canvas, '3.00', Offset(chainX - 11, p(0, height).dy + (_levels * _storey * s) / 2),
-        rotate: -math.pi / 2, size: 11.0);
+    _label(
+      canvas,
+      '3.00',
+      Offset(chainX - 11, p(0, height).dy + (_levels * _storey * s) / 2),
+      rotate: -math.pi / 2,
+      size: 11.0,
+    );
 
     // Overall height, further out.
     final overallX = chainX - 20;
-    canvas.drawLine(Offset(overallX, p(0, 0).dy), Offset(overallX, p(0, height).dy), dim);
-    canvas.drawLine(Offset(overallX - 4, p(0, 0).dy), Offset(overallX + 4, p(0, 0).dy), tick);
-    canvas.drawLine(Offset(overallX - 4, p(0, height).dy), Offset(overallX + 4, p(0, height).dy), tick);
-    _label(canvas, '18.00', Offset(overallX - 12, p(0, height).dy + (_levels * _storey * s) / 2),
-        rotate: -math.pi / 2, size: 11.0);
+    canvas.drawLine(
+      Offset(overallX, p(0, 0).dy),
+      Offset(overallX, p(0, height).dy),
+      dim,
+    );
+    canvas.drawLine(
+      Offset(overallX - 4, p(0, 0).dy),
+      Offset(overallX + 4, p(0, 0).dy),
+      tick,
+    );
+    canvas.drawLine(
+      Offset(overallX - 4, p(0, height).dy),
+      Offset(overallX + 4, p(0, height).dy),
+      tick,
+    );
+    _label(
+      canvas,
+      '18.00',
+      Offset(overallX - 12, p(0, height).dy + (_levels * _storey * s) / 2),
+      rotate: -math.pi / 2,
+      size: 11.0,
+    );
 
     // Level datum on the ground line, the way a sheet marks zero.
     final datumAt = p(-0.9, 0);
@@ -246,12 +320,19 @@ class IsoFramePainter extends CustomPainter {
     }
   }
 
-  void _label(Canvas canvas, String text, Offset at, {double rotate = 0, double size = 9.0}) {
+  void _label(
+    Canvas canvas,
+    String text,
+    Offset at, {
+    double rotate = 0,
+    double size = 9.0,
+  }) {
     final tp = TextPainter(
       text: TextSpan(
         text: text,
         style: TextStyle(
-          fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
+          fontFamily: 'Manrope',
+          fontFamilyFallback: ['NotoSansArabic'],
           fontSize: size,
           letterSpacing: size >= 10 ? 1.1 : 0.9,
           fontWeight: FontWeight.w600,
@@ -274,7 +355,11 @@ class IsoFramePainter extends CustomPainter {
 
 /// The blueprint grid the sheet sits on: 24 px squares at 3 percent.
 class SheetGrid extends CustomPainter {
-  const SheetGrid({this.step = 24, this.alpha = 0.03, this.color = const Color(0x08FFFFFF)});
+  const SheetGrid({
+    this.step = 24,
+    this.alpha = 0.03,
+    this.color = const Color(0x08FFFFFF),
+  });
   final double step;
   final double alpha;
 

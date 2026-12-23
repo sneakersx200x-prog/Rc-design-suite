@@ -49,7 +49,20 @@ class BeamSheet {
   final Evaluator ev;
 
   static const List<String> outputColumns = [
-    'AN', 'AO', 'AS', 'AT', 'AZ', 'BA', 'BF', 'BL', 'BM', 'BP', 'BU', 'BV', 'CF', 'EG',
+    'AN',
+    'AO',
+    'AS',
+    'AT',
+    'AZ',
+    'BA',
+    'BF',
+    'BL',
+    'BM',
+    'BP',
+    'BU',
+    'BV',
+    'CF',
+    'EG',
   ];
 
   /// Write the inputs the screen owns, then read the row.

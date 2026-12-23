@@ -593,9 +593,162 @@ const Map<String, String> _ar = {
       'تم حفظ الملف، لكن نافذة المشاركة لم تُفتح',
   'The report could not be made': 'تعذر إنشاء التقرير',
   'PDF report for this page': 'تقرير PDF لهذه الصفحة',
+
+  // Language sweep, second batch: the headers, tab words and field labels the
+  // screens pass to widgets that now translate at the point they draw.
+  'AREAL LOADS / ECP 203': 'أحمال المسطحات / الكود 203',
+  'AS HIS FILE': 'كما في ملفه',
+  'EDITED': 'معدّل',
+  'DESIGN LOAD, AS HIS FILE HAS IT': 'حمل التصميم كما في ملفه',
+  'DESIGN LOAD, WITH YOUR EDITS': 'حمل التصميم بتعديلاتك',
+  'your edits': 'تعديلاتك',
+  'his file\'s values': 'قيم ملفه',
+  'PUNCHING / ECP 203-2025': 'الاختراق / الكود 203-2025',
+  'PILE CAP / THE SHEET SAMPLE CAP': 'قاعدة خازوقية / نموذج الشيت',
+  'CHECKS': 'الفحوص',
+  'CAP': 'القاعدة',
+  'REINFORCEMENT': 'التسليح',
+  'CHECKS PASS': 'الفحوص ناجحة',
+  'WITHIN LIMIT': 'داخل الحد',
+  'OVER LIMIT': 'تجاوز الحد',
+  'NOT COMPUTED': 'غير محسوب',
+  'NOT APPLICABLE': 'لا يسري',
+  'SCHEDULES / BARS': 'الجداول / الأسياخ',
+  'SCHEDULE': 'الجدول',
+  'PLAN': 'المسقط',
+  'ELEMENTS': 'العناصر',
+  '3D': 'ثلاثي الأبعاد',
+  'GRID / COLUMNS / TRIBUTARY': 'الشبكة / الأعمدة / التجميع',
+  'THE RECTANGLE': 'المستطيل',
+  'THE GRID': 'الشبكة',
+  'spans in metres': 'البحور بالمتر',
+  'X spans': 'بحور X',
+  'Y spans': 'بحور Y',
+  'MARK THE STAIR': 'علّم السلم',
+  'TAP A BAY FOR THE STAIR': 'اضغط بحراً للسلم',
+  'LOCAL': 'محلي',
+  '{0} COLUMNS': 'الأعمدة {0}',
+  '{0} FOOTINGS': 'القواعد {0}',
+  '{0} CHECKS': 'الفحوص {0}',
+  '{0} storeys': '{0} أدوار',
+  'Pu {0} kN   ·   q {1} / {2} kPa': 'Pu {0} ك.ن   ·   q {1} / {2} ك.ب',
+  'load {0} kN   ·   reactions {1} kN   ·   out of balance {2} kN':
+      'الحمل {0} ك.ن   ·   ردود الفعل {1} ك.ن   ·   الفرق {2} ك.ن',
+  'Concrete unit weight': 'وزن المتر المكعب للخرسانة',
+  'Floor finishes': 'تشطيبات الأرضيات',
+  'Soffit plaster': 'محارة السقف',
+  'Partitions': 'قواطيع',
+  'Extra dead': 'ميت إضافي',
+  'Roof finishes': 'تشطيبات السطح',
+  'Live load, floor': 'الحمل الحي، الأدوار',
+  'Live load, roof': 'الحمل الحي، السطح',
+  'Dead load factor': 'معامل الحمل الميت',
+  'Live load factor': 'معامل الحمل الحي',
+  'Bars, counts, weights': 'أسياخ وأعداد وأوزان',
+  'Critical perimeter, both methods': 'المحيط الحرج، الطريقتان',
+  'Shear walls, both routes': 'حوائط القص، المساران',
+  'The frame, line by line': 'الإطار، خطاً بخط',
+  'The set, as one PDF': 'المجموعة في ملف PDF واحد',
+  'FOOTINGS': 'القواعد',
+  'FOOTINGS / ISOLATED': 'القواعد / المنفصلة',
+  'FOOTINGS / COMBINED': 'القواعد / المشتركة',
+  'Combined footing': 'قاعدة مشتركة',
+  'VERDICT': 'الحكم',
+  'cell C4, as the sheet writes it': 'الخلية C4 كما يكتبها الشيت',
+  'The sheet returned no verdict for this design.':
+      'لم يُرجع الشيت حكماً على هذا التصميم.',
+  'WALLS / ECP 203-2025': 'الحوائط / الكود 203-2025',
+  'PASS on both routes; wall code/model not otherwise verified':
+      'ناجح في المسارين؛ ونموذج الكود للحائط غير متحقق منه بغير ذلك',
+  'MAKE THE FULL SET': 'أنشئ المجموعة كاملة',
+  'Making the set…': 'جارٍ إنشاء المجموعة…',
+  'PILE CAPACITY': 'قدرة الخازوق',
+  'ONE-WAY SHEAR': 'قص باتجاه واحد',
+  'FLEXURE X': 'انحناء x',
+  'FLEXURE Y': 'انحناء y',
+  'PUNCHING AT PILE': 'ثقب عند الخازوق',
+  'PUNCHING AT COLUMN': 'ثقب عند العمود',
+  'CLEAR SPACING': 'التباعد الصافي',
+  'CRACK WIDTH': 'الشرخ',
+  'demand against capacity': 'الطلب مقابل السعة',
+  'beam end moment': 'عزم نهاية الكمرة',
+  'Six storeys': 'ستة أدوار',
+  'PASS': 'ناجح',
+  'CLEAN': 'سليم',
+  'EMPTY': 'فارغ',
+
+  // Language sweep, third batch: sentences that were built by interpolation
+  // or carried a quoted word, keyed by the string as it comes out at runtime.
+  'One plane frame per grid line, solved storey by storey for that line\'s own load. The column moment at a joint is the share the frame gives it, not the beam\'s full hogging. The frames are in-plane and carry gravity only: no lateral load, no diaphragm and no bracing between parallel lines, so a column moment here is a gravity moment and nothing else.': 'إطار مستوٍ لكل خط شبكة، يُحل دوراً بدور لحمل ذلك الخط وحده. وعزم العمود عند العقدة هو نصيب الإطار منه، لا عزم الكمرة السالب كاملاً. والإطارات في المستوى وتحمل رأسياً فقط: لا حمل جانبي ولا بلاطة تعمل كحجاب ولا تقييد بين الخطوط المتوازية، فعزم العمود هنا عزم رأسي ولا شيء غيره.',
+  'Q max against Q allowable, his C71. The allowable is a geotechnical input.':
+      'Q max مقابل Q المسموح، خليته C71. والمسموح مدخل جيوتقني.',
+  'Section at {0} mm from the cap edge, his C112 against C120; the cap is square so both axes give the same figure.': 'المقطع على {0} مم من حافة الكاب، خليته C112 مقابل C120؛ والكاب مربع فالاتجاهان يعطيان الرقم نفسه.',
+  'The tightest number on the sheet, his C189. This is what decides the bar size.':
+      'أضيق رقم في الشيت، خليته C189. وهو الذي يحدد قطر السيخ.',
+  'cl 7-3-7-1 floor against the clear spacing provided, his C270. No code maximum applies; the crack check holds the upper side.': 'حد البند 7-3-7-1 مقابل التباعد الصافي المنفذ، خليته C270. ولا حد أقصى من الكود يسري؛ وفحص الشرخ يحكم الحد الأعلى.',
+  'b_o {0} mm, {1} piles deducted, his C81 against C88.':
+      'b_o {0} مم، مخصوماً منها {1} خازوق، خليته C81 مقابل C88.',
+  'b_o π(φ + d) = {0} mm, his C96 against C100.':
+      'b_o π(φ + d) = {0} مم، خليته C96 مقابل C100.',
+  'As {0} mm², his C137, against Mu,max of Table 4-1.':
+      'As {0} مم²، خليته C137، مقابل Mu,max من جدول 4-1.',
+  'As {0} mm², his C138.': 'As {0} مم²، خليته C138.',
+  'Nothing here is sent anywhere and no workbook is read. The project is a JSON file in the app\'s own folder, named after the project.': 'لا شيء هنا يُرسَل إلى أي مكان ولا يُقرأ أي ملف إكسل. المشروع ملف JSON في مجلد التطبيق نفسه، باسم المشروع.',
+  'These are his building\'s own numbers: three bays of 5 m one way and two of 6 m the other, five floors, 3.1 m storeys, and the areal load the Loads screen computes. They are a starting point, not a claim about your building. Change any of them.': 'هذه أرقام مبناه هو: ثلاثة بحور 5 م في اتجاه وبحران 6 م في الآخر، وخمسة أدوار، وارتفاع دور 3.1 م، والحمل المساحي الذي تحسبه شاشة الأحمال. وهي نقطة بداية لا حكم على مبناك. غيّر أي منها.',
+  'The app designs on its own and needs no file. Opening a workbook here is optional and is for checking only: his sheet\'s stored values are shown beside the app\'s numbers so a difference can be seen. Nothing on any design screen reads from it.': 'التطبيق يصمم بنفسه ولا يحتاج ملفاً. وفتح ملف إكسل هنا اختياري وللمراجعة فقط: القيم المخزنة في الشيت تُعرض بجانب أرقام التطبيق حتى يُرى الفرق. ولا شيء في أي شاشة تصميم يقرأ منه.',
+  'Derived from the grid below: {0} bays across {1} = {2} m, and {3} deep {4} = {5} m. Change the grid to change the building; this line follows it.': 'مشتق من الشبكة أدناه: {0} بحراً في اتجاه {1} = {2} م، و{3} في الآخر {4} = {5} م. غيّر الشبكة يتغير المبنى؛ وهذا السطر يتبعها.',
+  'Beam {0}, {1} spans': 'الكمرة {0}، {1} بحراً',
+  '{0} saved': '{0} محفوظ',
+  'inputs: {0}': 'المدخلات: {0}',
+  'last saved {0}': 'آخر حفظ {0}',
+  'no inputs yet': 'لا مدخلات بعد',
+  'WALLS': 'الحوائط',
+  'Open your own .xlsx. Nothing is bundled with the app.':
+      'افتح ملف .xlsx من عندك. ولا ملف مرفق مع التطبيق.',
+  'All Rights Reserved © Eng. Abdelrahman Mamdouh Khalaf — ID: 52022085':
+      'جميع الحقوق محفوظة © م. عبدالرحمن ممدوح خلف — رقم: 52022085',
+
+  'changed by you': 'معدّل منك',
+  '{0} cont': '{0} مستمر',
+  '{0} cont + {1} extra{2}': '{0} مستمر + {1} إضافي{2}',
+  ', {0} layers': ', {0} طبقة',
+  'REVIEW: enter Pu, M2 and M1': 'مراجعة: أدخل Pu و M2 و M1',
+  'REVIEW: enter ρ %': 'مراجعة: أدخل ρ %',
+  'REVIEW: capacity undefined': 'مراجعة: السعة غير محددة',
+
+  'cl 4-2-5-3-1: 1.00 x (Mu/Qu) + la = {0} mm against ld + 0.30d = {1} mm, {2}; the third-of-steel rule and the 150 mm minimum are not checkable from a cut length': 'بند ⁨4-2-5-3-1⁩: ⁨1.00⁩ × (Mu/Qu) + la = {0} مم مقابل ld + ⁨0.30d⁩ = {1} مم، {2}؛ وقاعدة ثلث الحديد وحد ⁨150⁩ مم لا يمكن فحصهما من طول قص',
+  'met': 'مستوفى',
+  'below': 'أقل',
+  'capacity': 'السعة',
   // About
   'RC Design Suite · ECP 203 / 2025':
       'RC Design Suite · الكود المصري 203 / 2025',
+};
+
+/// A verdict sentence whose first word is the app's own status and whose rest
+/// is the sheet's sentence verbatim: the status word is translated, the sheet's
+/// words are not touched.
+String statusText(String s) {
+  for (final w in const ['FAIL', 'REVIEW', 'PASS', 'OPEN', 'CLEAN', 'EMPTY']) {
+    if (s == w) return _statusAr[w] ?? w;
+    if (s.startsWith('$w ')) {
+      return '${_statusAr[w] ?? w}${s.substring(w.length)}';
+    }
+  }
+  // A state word that is not a verdict ('AS HIS FILE', 'LOCAL') still goes
+  // through the dictionary, so a chip is never the one English word on screen.
+  return tr(s);
+}
+
+/// The status words on their own. 'OPEN' is a button word in the projects list
+/// and a status word on a row, and one key cannot carry both meanings.
+const Map<String, String> _statusAr = {
+  'FAIL': 'راسب',
+  'REVIEW': 'مراجعة',
+  'PASS': 'ناجح',
+  'OPEN': 'غير متحقق',
+  'CLEAN': 'سليم',
+  'EMPTY': 'فارغ',
 };
 
 bool get isArabic => AppState.instance.language == 'ar';

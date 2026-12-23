@@ -57,9 +57,8 @@ class ReportDoc {
   /// Every verification state that appears on the page, so the reader knows what
   /// the tags mean without being told.
   List<String> get tags => {
-        for (final s in sections)
-          for (final r in s.rows)
-            if (r.tag.isNotEmpty) r.tag,
-      }.toList()
-        ..sort();
+    for (final s in sections)
+      for (final r in s.rows)
+        if (r.tag.isNotEmpty) r.tag,
+  }.toList()..sort();
 }

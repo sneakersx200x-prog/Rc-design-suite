@@ -27,58 +27,60 @@ class RectanglePlan extends StatelessWidget {
   final bool markingStair;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
-        final w = c.maxWidth;
-        final h = math.min(300.0, w * model.depthM / math.max(0.1, model.widthM));
-        return GestureDetector(
-          onTapUp: (d) {
-            final xs = model.xLines, ys = model.yLines;
-            double u = d.localPosition.dx / w;
-            double v = d.localPosition.dy / h;
-            u = u.clamp(0.0, 1.0);
-            v = v.clamp(0.0, 1.0);
-            final x = u * model.widthM, y = v * model.depthM;
-            // Nearest intersection wins when the tap is close to one.
-            var bi = 0, bj = 0;
-            var best = double.infinity;
-            for (var i = 0; i < xs.length; i++) {
-              for (var j = 0; j < ys.length; j++) {
-                final d2 = math.pow(xs[i] - x, 2) + math.pow(ys[j] - y, 2);
-                if (d2 < best) {
-                  best = d2.toDouble();
-                  bi = i;
-                  bj = j;
-                }
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, c) {
+      final w = c.maxWidth;
+      final h = math.min(300.0, w * model.depthM / math.max(0.1, model.widthM));
+      return GestureDetector(
+        onTapUp: (d) {
+          final xs = model.xLines, ys = model.yLines;
+          double u = d.localPosition.dx / w;
+          double v = d.localPosition.dy / h;
+          u = u.clamp(0.0, 1.0);
+          v = v.clamp(0.0, 1.0);
+          final x = u * model.widthM, y = v * model.depthM;
+          // Nearest intersection wins when the tap is close to one.
+          var bi = 0, bj = 0;
+          var best = double.infinity;
+          for (var i = 0; i < xs.length; i++) {
+            for (var j = 0; j < ys.length; j++) {
+              final d2 = math.pow(xs[i] - x, 2) + math.pow(ys[j] - y, 2);
+              if (d2 < best) {
+                best = d2.toDouble();
+                bi = i;
+                bj = j;
               }
             }
-            final hit = math.sqrt(best);
-            if (markingStair) {
-              var i = 0, j = 0;
-              for (var k = 0; k < model.xSpans.length; k++) {
-                if (x > xs[k]) i = k;
-              }
-              for (var k = 0; k < model.ySpans.length; k++) {
-                if (y > ys[k]) j = k;
-              }
-              onTapBay(i, j);
-            } else if (hit < 0.9) {
-              onToggleColumn(bi, bj);
+          }
+          final hit = math.sqrt(best);
+          if (markingStair) {
+            var i = 0, j = 0;
+            for (var k = 0; k < model.xSpans.length; k++) {
+              if (x > xs[k]) i = k;
             }
-          },
-          child: CustomPaint(
-            size: Size(w, h),
-            painter: _PlanPainter(
-              model: model,
-              off: off,
-              stairBay: stairBay,
-            ),
-          ),
-        );
-      });
+            for (var k = 0; k < model.ySpans.length; k++) {
+              if (y > ys[k]) j = k;
+            }
+            onTapBay(i, j);
+          } else if (hit < 0.9) {
+            onToggleColumn(bi, bj);
+          }
+        },
+        child: CustomPaint(
+          size: Size(w, h),
+          painter: _PlanPainter(model: model, off: off, stairBay: stairBay),
+        ),
+      );
+    },
+  );
 }
 
 class _PlanPainter extends CustomPainter {
-  _PlanPainter({required this.model, required this.off, required this.stairBay});
+  _PlanPainter({
+    required this.model,
+    required this.off,
+    required this.stairBay,
+  });
 
   final BuildingModel model;
   final Set<String> off;
@@ -101,24 +103,35 @@ class _PlanPainter extends CustomPainter {
     final rect = Rect.fromLTWH(0, 0, size.width, size.height);
     canvas.drawRect(rect, Paint()..color = const Color(0xFF0D1B2A));
     canvas.drawRect(
-        rect.deflate(0.5),
-        Paint()
-          ..color = _ink.withValues(alpha: 0.55)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.4);
+      rect.deflate(0.5),
+      Paint()
+        ..color = _ink.withValues(alpha: 0.55)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.4,
+    );
 
     // The stair bay, filled under the grid so the lines stay readable.
     if (stairBay != null) {
       final (i, j) = stairBay!;
       if (i < model.xSpans.length && j < model.ySpans.length) {
-        final r = Rect.fromLTRB(px(xs[i]), py(ys[j]), px(xs[i + 1]), py(ys[j + 1]));
+        final r = Rect.fromLTRB(
+          px(xs[i]),
+          py(ys[j]),
+          px(xs[i + 1]),
+          py(ys[j + 1]),
+        );
         canvas.drawRect(r, Paint()..color = _accent.withValues(alpha: 0.10));
         // Treads, so it reads as a stair and not as a tinted bay.
         final n = 8;
         for (var k = 1; k < n; k++) {
           final y = r.top + r.height * k / n;
-          canvas.drawLine(Offset(r.left + 4, y), Offset(r.right - 4, y),
-              Paint()..color = _accent.withValues(alpha: 0.35)..strokeWidth = 0.8);
+          canvas.drawLine(
+            Offset(r.left + 4, y),
+            Offset(r.right - 4, y),
+            Paint()
+              ..color = _accent.withValues(alpha: 0.35)
+              ..strokeWidth = 0.8,
+          );
         }
         _text(canvas, 'STAIR', Offset(r.left + 5, r.top + 4), _accent, 9);
       }
@@ -126,12 +139,22 @@ class _PlanPainter extends CustomPainter {
 
     // Grid lines.
     for (final x in xs) {
-      canvas.drawLine(Offset(px(x), 0), Offset(px(x), size.height),
-          Paint()..color = _grid..strokeWidth = 1);
+      canvas.drawLine(
+        Offset(px(x), 0),
+        Offset(px(x), size.height),
+        Paint()
+          ..color = _grid
+          ..strokeWidth = 1,
+      );
     }
     for (final y in ys) {
-      canvas.drawLine(Offset(0, py(y)), Offset(size.width, py(y)),
-          Paint()..color = _grid..strokeWidth = 1);
+      canvas.drawLine(
+        Offset(0, py(y)),
+        Offset(size.width, py(y)),
+        Paint()
+          ..color = _grid
+          ..strokeWidth = 1,
+      );
     }
 
     // Columns: on at every intersection unless he turned one off.
@@ -141,21 +164,24 @@ class _PlanPainter extends CustomPainter {
         final centre = Offset(px(xs[i]), py(ys[j]));
         if (on) {
           canvas.drawRect(
-              Rect.fromCenter(center: centre, width: 9, height: 9),
-              Paint()..color = _ink);
+            Rect.fromCenter(center: centre, width: 9, height: 9),
+            Paint()..color = _ink,
+          );
           canvas.drawRect(
-              Rect.fromCenter(center: centre, width: 9, height: 9),
-              Paint()
-                ..color = const Color(0xFF0D1B2A)
-                ..style = PaintingStyle.stroke
-                ..strokeWidth = 1);
+            Rect.fromCenter(center: centre, width: 9, height: 9),
+            Paint()
+              ..color = const Color(0xFF0D1B2A)
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 1,
+          );
         } else {
           canvas.drawRect(
-              Rect.fromCenter(center: centre, width: 9, height: 9),
-              Paint()
-                ..color = _dim
-                ..style = PaintingStyle.stroke
-                ..strokeWidth = 1);
+            Rect.fromCenter(center: centre, width: 9, height: 9),
+            Paint()
+              ..color = _dim
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 1,
+          );
         }
       }
     }
@@ -163,16 +189,33 @@ class _PlanPainter extends CustomPainter {
     // Dimensions along the edges.
     // Both dimensions inside the rectangle, clear of the edges and of the
     // corner columns.
-    _text(canvas, '${model.widthM.toStringAsFixed(2)} m', Offset(size.width / 2 - 16, size.height - 15), _dim, 9);
-    _text(canvas, '${model.depthM.toStringAsFixed(2)} m', Offset(size.width - 52, size.height - 15), _dim, 9);
+    _text(
+      canvas,
+      '${model.widthM.toStringAsFixed(2)} m',
+      Offset(size.width / 2 - 16, size.height - 15),
+      _dim,
+      9,
+    );
+    _text(
+      canvas,
+      '${model.depthM.toStringAsFixed(2)} m',
+      Offset(size.width - 52, size.height - 15),
+      _dim,
+      9,
+    );
   }
 
   void _text(Canvas canvas, String s, Offset at, Color colour, double size) {
     final tp = TextPainter(
       text: TextSpan(
-          text: s,
-          style: TextStyle(
-              color: colour, fontSize: size, fontFamily: 'Manrope', fontFamilyFallback: const ['Roboto'])),
+        text: s,
+        style: TextStyle(
+          color: colour,
+          fontSize: size,
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['Roboto'],
+        ),
+      ),
       textDirection: TextDirection.ltr,
     )..layout();
     tp.paint(canvas, at);

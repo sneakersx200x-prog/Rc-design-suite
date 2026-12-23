@@ -101,8 +101,8 @@ class _PileCapScreenState extends State<PileCapScreen> {
       ),
       const SizedBox(height: 18),
       SectionLabel(
-        '${checks.length} CHECKS',
-        trailing: 'demand against capacity',
+        trf('{0} CHECKS', ['${checks.length}']),
+        trailing: tr('demand against capacity'),
       ),
       const SizedBox(height: 8),
       for (final c in checks) _checkRow(c),
@@ -155,7 +155,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
                   border: Border.all(color: tone.withValues(alpha: 0.5)),
                 ),
                 child: Text(
-                  _verdictWord(c.verdict),
+                  tr(_verdictWord(c.verdict)),
                   style: TextStyle(
                     fontFamily: 'Manrope',
                     fontFamilyFallback: ['NotoSansArabic'],

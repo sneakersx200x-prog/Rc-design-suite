@@ -14,7 +14,10 @@ class PileCapPlanDrawing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CustomPaint(painter: _PlanPainter(input), child: const SizedBox.expand());
+    return CustomPaint(
+      painter: _PlanPainter(input),
+      child: const SizedBox.expand(),
+    );
   }
 }
 
@@ -25,7 +28,10 @@ class _PlanPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     const pad = 34.0;
-    final s = math.min((size.width - 2 * pad) / i.b, (size.height - 2 * pad - 18) / i.l);
+    final s = math.min(
+      (size.width - 2 * pad) / i.b,
+      (size.height - 2 * pad - 18) / i.l,
+    );
     final w = i.b * s, h = i.l * s;
     final r = Rect.fromLTWH((size.width - w) / 2, pad, w, h);
 
@@ -58,22 +64,31 @@ class _PlanPainter extends CustomPainter {
     }
 
     // Column stub.
-    final col = Rect.fromLTWH(r.left + (i.colX / i.b) * w - i.colB / 2 * s,
-        r.top + (i.colY / i.l) * h - i.colH / 2 * s, i.colB * s, i.colH * s);
+    final col = Rect.fromLTWH(
+      r.left + (i.colX / i.b) * w - i.colB / 2 * s,
+      r.top + (i.colY / i.l) * h - i.colH / 2 * s,
+      i.colB * s,
+      i.colH * s,
+    );
     canvas.drawRect(col, Paint()..color = Colors.white.withValues(alpha: 0.07));
     canvas.drawRect(col, ink);
 
     // Piles.
     final rad = math.max(4.0, i.pileDia / 2 * s);
     for (final c in centres) {
-      canvas.drawCircle(c, rad, Paint()..color = MColors.blue500.withValues(alpha: 0.18));
       canvas.drawCircle(
-          c,
-          rad,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.3
-            ..color = MColors.blue500);
+        c,
+        rad,
+        Paint()..color = MColors.blue500.withValues(alpha: 0.18),
+      );
+      canvas.drawCircle(
+        c,
+        rad,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.3
+          ..color = MColors.blue500,
+      );
     }
 
     // b under, l at the left.
@@ -87,21 +102,29 @@ class _PlanPainter extends CustomPainter {
     canvas.drawLine(Offset(lx, r.top), Offset(lx, r.bottom), dim);
     canvas.drawLine(Offset(lx - 4, r.top), Offset(lx + 4, r.top), dim);
     canvas.drawLine(Offset(lx - 4, r.bottom), Offset(lx + 4, r.bottom), dim);
-    _label(canvas, 'l = ${_n(i.l)}', Offset(lx - 12, r.center.dy), rotate: -math.pi / 2);
+    _label(
+      canvas,
+      'l = ${_n(i.l)}',
+      Offset(lx - 12, r.center.dy),
+      rotate: -math.pi / 2,
+    );
   }
 
-  String _n(double v) => v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
+  String _n(double v) =>
+      v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
 
   void _label(Canvas canvas, String text, Offset at, {double rotate = 0}) {
     final tp = TextPainter(
       text: TextSpan(
         text: text,
         style: const TextStyle(
-            fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
-            fontSize: 9.5,
-            letterSpacing: 0.8,
-            fontWeight: FontWeight.w600,
-            color: Color(0xAAFFFFFF)),
+          fontFamily: 'Manrope',
+          fontFamilyFallback: ['NotoSansArabic'],
+          fontSize: 9.5,
+          letterSpacing: 0.8,
+          fontWeight: FontWeight.w600,
+          color: Color(0xAAFFFFFF),
+        ),
       ),
       textDirection: TextDirection.ltr,
     )..layout();

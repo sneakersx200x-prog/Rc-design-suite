@@ -183,15 +183,15 @@ class _WallsScreenState extends State<WallsScreen> {
 
   /// What one wall claims, in the sheet's own two routes.
   String _statusOf(WallDesign w) {
-    if (w.capacityCheck.startsWith('FAIL')) return w.capacityCheck;
-    if (w.momentCheck.startsWith('FAIL')) return w.momentCheck;
+    if (w.capacityCheck.startsWith('FAIL')) return statusText(w.capacityCheck);
+    if (w.momentCheck.startsWith('FAIL')) return statusText(w.momentCheck);
     if (w.capacityCheck.startsWith('REVIEW') ||
         w.momentCheck.startsWith('REVIEW')) {
       return w.capacityCheck.startsWith('REVIEW')
           ? w.capacityCheck
           : w.momentCheck;
     }
-    return 'PASS on both routes; wall code/model not otherwise verified';
+    return tr('PASS on both routes; wall code/model not otherwise verified');
   }
 
   @override

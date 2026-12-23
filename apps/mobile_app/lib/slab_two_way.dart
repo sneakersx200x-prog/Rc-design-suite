@@ -103,14 +103,15 @@ class TwoWayDesign {
   /// method his sheet does not use.
   bool get deflectionOk => thicknessOk;
   bool get flexureOk => [
-        mPosShort,
-        mNegShort,
-        mPosLong,
-        mNegLong,
-        mPosShortCode,
-        mPosLongCode,
-      ].every((m) => m <= muLim);
+    mPosShort,
+    mNegShort,
+    mPosLong,
+    mNegLong,
+    mPosShortCode,
+    mPosLongCode,
+  ].every((m) => m <= muLim);
   bool get shearOk => qu <= qcu;
+
   /// Steel weight per square metre from the required areas, the top steel
   /// counted at 0.4 of its area. This is what the section needs, not what the
   /// bars weigh: his sheet weighs the areas its chosen bars provide
@@ -118,15 +119,17 @@ class TwoWayDesign {
   /// because every bar rounds up. Use [steelWeightFromProvided] once a bar and
   /// spacing have been chosen.
   double get steelKgPerM2 =>
-      (asPosShort + asNegShort * 0.4 + asPosLong + asNegLong * 0.4) * 7850 / 1e6;
+      (asPosShort + asNegShort * 0.4 + asPosLong + asNegLong * 0.4) *
+      7850 /
+      1e6;
 
   /// The four bar lines the design calls for, chosen by the app.
   List<BarLine> get bars => [
-        chooseBar(asPosShort),
-        chooseBar(asNegShort),
-        chooseBar(asPosLong),
-        chooseBar(asNegLong),
-      ];
+    chooseBar(asPosShort),
+    chooseBar(asNegShort),
+    chooseBar(asPosLong),
+    chooseBar(asNegLong),
+  ];
 
   /// The weight of the bars actually chosen, by his own expression.
   double get steelKgPerM2Provided {
@@ -146,20 +149,27 @@ class TwoWayDesign {
     required double longSagging,
     required double longHogging,
   }) =>
-      ((shortSagging + longSagging) + 0.4 * (shortHogging + longHogging)) * 0.00785;
+      ((shortSagging + longSagging) + 0.4 * (shortHogging + longHogging)) *
+      0.00785;
 }
 
-double _clamp(double v, double lo, double hi) => v < lo ? lo : (v > hi ? hi : v);
+double _clamp(double v, double lo, double hi) =>
+    v < lo ? lo : (v > hi ? hi : v);
 
 /// One bar line: the diameter, the spacing and the area it provides per metre.
 class BarLine {
-  const BarLine({required this.diameter, required this.spacingMm, required this.providedMm2});
+  const BarLine({
+    required this.diameter,
+    required this.spacingMm,
+    required this.providedMm2,
+  });
   final double diameter;
   final double spacingMm;
   final double providedMm2;
 
   /// The way a bar is called on a drawing: 10 @ 180.
-  String get call => '${diameter.toStringAsFixed(0)} @ ${spacingMm.toStringAsFixed(0)}';
+  String get call =>
+      '${diameter.toStringAsFixed(0)} @ ${spacingMm.toStringAsFixed(0)}';
 }
 
 /// The diameters his schedule carries, smallest first.
@@ -170,7 +180,11 @@ const List<double> kSlabBars = [10, 12, 16];
 /// diameter that tightens as the concrete weakens, 60 at fcu 20 down to 40 at
 /// fcu 45 and above, times 1.3 for a top bar. No value here is from memory: the
 /// ladder is his cells.
-double anchorageLengthMm({required double barMm, required double fcu, bool top = false}) {
+double anchorageLengthMm({
+  required double barMm,
+  required double fcu,
+  bool top = false,
+}) {
   final double k;
   if (fcu <= 20) {
     k = 60;
@@ -197,7 +211,12 @@ double anchorageLengthMm({required double barMm, required double fcu, bool top =
 BarLine chooseBar(double requiredMm2) {
   for (final d in kSlabBars) {
     final area = math.pi * d * d / 4;
-    if (requiredMm2 <= 0) return BarLine(diameter: d, spacingMm: 250, providedMm2: 1000 / 250 * area);
+    if (requiredMm2 <= 0)
+      return BarLine(
+        diameter: d,
+        spacingMm: 250,
+        providedMm2: 1000 / 250 * area,
+      );
     final spacing = (1000 * area / requiredMm2 / 25).floorToDouble() * 25;
     if (spacing < 75) continue;
     final s = math.min(spacing, 250.0);
@@ -247,10 +266,13 @@ TwoWayDesign designTwoWaySolid({
   final fyd = fy / 1.15;
 
   final betaP = 1 - (n * l + o * s) / (2 * (s + l));
-  final thicknessRequired =
-      math.max(100.0, s * 1000 * (0.85 + fy / 1600) / (15 + 25 / ratio + 10 * betaP));
+  final thicknessRequired = math.max(
+    100.0,
+    s * 1000 * (0.85 + fy / 1600) / (15 + 25 / ratio + 10 * betaP),
+  );
   final thickness =
-      thicknessOverrideMm ?? math.max(120.0, (thicknessRequired / 10).ceilToDouble() * 10);
+      thicknessOverrideMm ??
+      math.max(120.0, (thicknessRequired / 10).ceilToDouble() * 10);
 
   final alpha = _clamp(0.5 * ratio - 0.15, 0, 1);
   final beta = math.min(1.0, 0.35 / (ratio * ratio));
@@ -276,12 +298,16 @@ TwoWayDesign designTwoWaySolid({
 
   // Eq 6-5: a minimum mid-span moment when the live load is heavy against the
   // dead, which also asks for top steel over the middle of the span.
-  final mMinTop = wLiveKnm2 > 2 * wDeadKnm2 ? (wDeadKnm2 - wLiveKnm2 / 2) * s * s / 24 : 0.0;
+  final mMinTop = wLiveKnm2 > 2 * wDeadKnm2
+      ? (wDeadKnm2 - wLiveKnm2 / 2) * s * s / 24
+      : 0.0;
 
   final dShort = thickness - coverMm - barMm / 2;
   final dLong = thickness - coverMm - barMm - barMm / 2;
   final asMin = math.max(
-      0.6 * 1000 * (dShort - barMm) / fy, 0.0015 * 1000 * thickness);
+    0.6 * 1000 * (dShort - barMm) / fy,
+    0.0015 * 1000 * thickness,
+  );
   double steel(double m, double d) =>
       m <= 0 ? 0.0 : math.max(flexureAs(m, d, fcd, fyd), asMin);
 
@@ -292,7 +318,8 @@ TwoWayDesign designTwoWaySolid({
 
   final muLim = kKlim * fcd * 1000 * dShort * dShort / 1e6;
   final share = math.pow(ratio, 4) / (1 + math.pow(ratio, 4));
-  final qu = wuKnm2 * s / 2 * share * (n >= 1 ? 1.15 : 1.0) * 1000 / (1000 * dShort);
+  final qu =
+      wuKnm2 * s / 2 * share * (n >= 1 ? 1.15 : 1.0) * 1000 / (1000 * dShort);
   var qcu = 0.16 * math.sqrt(fcu / 1.5);
   if (qu > qcu) qcu = 0.12 * math.sqrt(fcu / 1.5);
 

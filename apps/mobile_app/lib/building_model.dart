@@ -76,10 +76,11 @@ class BuildingModel {
     LoadModel? loads,
     this.floors = 5,
     this.storeyHeightM = 3.1,
-  })  : xSpans = xSpans ?? const [5, 5, 5],
-        ySpans = ySpans ?? const [6, 6],
-        loads = loads ?? const LoadModel(),
-        designLoadKnm2 = designLoadKnm2 ?? (loads ?? const LoadModel()).factoredKnm2;
+  }) : xSpans = xSpans ?? const [5, 5, 5],
+       ySpans = ySpans ?? const [6, 6],
+       loads = loads ?? const LoadModel(),
+       designLoadKnm2 =
+           designLoadKnm2 ?? (loads ?? const LoadModel()).factoredKnm2;
 
   /// The project's one load model. A typed areal figure no longer stands on
   /// its own: it is either given explicitly or derived from these loads.
@@ -178,16 +179,20 @@ class BuildingModel {
         final area = (left + right) * (down + up);
         final onEdgeX = i == 0 || i == xs.length - 1;
         final onEdgeY = j == 0 || j == ys.length - 1;
-        final kind = onEdgeX && onEdgeY ? 'corner' : (onEdgeX || onEdgeY ? 'edge' : 'interior');
-        out.add(ColumnNode(
-          id: 'C$k',
-          i: i,
-          j: j,
-          xM: xs[i],
-          yM: ys[j],
-          tributaryM2: area,
-          kind: kind,
-        ));
+        final kind = onEdgeX && onEdgeY
+            ? 'corner'
+            : (onEdgeX || onEdgeY ? 'edge' : 'interior');
+        out.add(
+          ColumnNode(
+            id: 'C$k',
+            i: i,
+            j: j,
+            xM: xs[i],
+            yM: ys[j],
+            tributaryM2: area,
+            kind: kind,
+          ),
+        );
         k++;
       }
     }
@@ -210,17 +215,19 @@ class BuildingModel {
     for (var i = 0; i < xSpans.length; i++) {
       for (var j = 0; j < ySpans.length; j++) {
         final area = xSpans[i] * ySpans[j];
-        out.add(PanelNode(
-          id: 'S$k',
-          i: i,
-          j: j,
-          x0: xs[i],
-          x1: xs[i + 1],
-          y0: ys[j],
-          y1: ys[j + 1],
-          areaM2: area,
-          loadKN: area * designLoadKnm2,
-        ));
+        out.add(
+          PanelNode(
+            id: 'S$k',
+            i: i,
+            j: j,
+            x0: xs[i],
+            x1: xs[i + 1],
+            y0: ys[j],
+            y1: ys[j + 1],
+            areaM2: area,
+            loadKN: area * designLoadKnm2,
+          ),
+        );
         k++;
       }
     }
@@ -240,13 +247,15 @@ class BuildingModel {
       final up = j == ys.length - 1 ? 0.0 : ySpans[j] / 2;
       final width = down + up;
       for (var i = 0; i < xSpans.length; i++) {
-        out.add(BeamNode(
-          id: 'B$k',
-          axis: 'X',
-          spanM: xSpans[i],
-          tributaryWidthM: width,
-          lineLoadKNm: width * designLoadKnm2,
-        ));
+        out.add(
+          BeamNode(
+            id: 'B$k',
+            axis: 'X',
+            spanM: xSpans[i],
+            tributaryWidthM: width,
+            lineLoadKNm: width * designLoadKnm2,
+          ),
+        );
         k++;
       }
     }
@@ -256,13 +265,15 @@ class BuildingModel {
       final right = i == xs.length - 1 ? 0.0 : xSpans[i] / 2;
       final width = left + right;
       for (var j = 0; j < ySpans.length; j++) {
-        out.add(BeamNode(
-          id: 'B$k',
-          axis: 'Y',
-          spanM: ySpans[j],
-          tributaryWidthM: width,
-          lineLoadKNm: width * designLoadKnm2,
-        ));
+        out.add(
+          BeamNode(
+            id: 'B$k',
+            axis: 'Y',
+            spanM: ySpans[j],
+            tributaryWidthM: width,
+            lineLoadKNm: width * designLoadKnm2,
+          ),
+        );
         k++;
       }
     }
@@ -307,18 +318,24 @@ extension BeamLines on BuildingModel {
     var i = 0;
     for (var j = 0; j < yLines.length; j++) {
       final line = n.sublist(i, i + xSpans.length);
-      out.add(BeamLine(
+      out.add(
+        BeamLine(
           name: 'X${j + 1}',
           axis: 'along X, on grid line ${(yLines[j]).toStringAsFixed(1)} m',
-          beams: line));
+          beams: line,
+        ),
+      );
       i += xSpans.length;
     }
     for (var k = 0; k < xLines.length; k++) {
       final line = n.sublist(i, i + ySpans.length);
-      out.add(BeamLine(
+      out.add(
+        BeamLine(
           name: 'Y${k + 1}',
           axis: 'along Y, on grid line ${(xLines[k]).toStringAsFixed(1)} m',
-          beams: line));
+          beams: line,
+        ),
+      );
       i += ySpans.length;
     }
     return out;

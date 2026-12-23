@@ -16,11 +16,26 @@ class ModuleGlyph extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CustomPaint(size: Size.square(size), painter: _GlyphPainter(kind, dim));
+    return CustomPaint(
+      size: Size.square(size),
+      painter: _GlyphPainter(kind, dim),
+    );
   }
 }
 
-enum GlyphKind { beam, slab, column, wall, footing, pileCap, schedule, punch, steel, analysis, reports }
+enum GlyphKind {
+  beam,
+  slab,
+  column,
+  wall,
+  footing,
+  pileCap,
+  schedule,
+  punch,
+  steel,
+  analysis,
+  reports,
+}
 
 class _GlyphPainter extends CustomPainter {
   _GlyphPainter(this.kind, this.dim);
@@ -48,7 +63,8 @@ class _GlyphPainter extends CustomPainter {
       ..strokeWidth = 1.6
       ..strokeCap = StrokeCap.round
       ..color = dim ? Sheet.p.ink.withValues(alpha: 0.24) : MColors.blue500;
-    final accentFill = Paint()..color = dim ? Sheet.p.ink.withValues(alpha: 0.24) : MColors.blue500;
+    final accentFill = Paint()
+      ..color = dim ? Sheet.p.ink.withValues(alpha: 0.24) : MColors.blue500;
 
     void tri(Offset c, double w) {
       final path = Path()
@@ -81,8 +97,10 @@ class _GlyphPainter extends CustomPainter {
         canvas.drawRect(const Rect.fromLTRB(14, 11, 30, 33), ink);
         canvas.drawRect(const Rect.fromLTRB(17, 14, 27, 30), soft);
         for (final o in [
-          const Offset(16, 13), const Offset(28, 13),
-          const Offset(16, 31), const Offset(28, 31),
+          const Offset(16, 13),
+          const Offset(28, 13),
+          const Offset(16, 31),
+          const Offset(28, 31),
         ]) {
           canvas.drawCircle(o, 1.7, accentFill);
         }
@@ -164,7 +182,10 @@ class _GlyphPainter extends CustomPainter {
         canvas.drawLine(const Offset(15, 18), const Offset(29, 18), soft);
         for (var i = 0; i < 4; i++) {
           final h = 3.0 + i * 2.4;
-          canvas.drawRect(Rect.fromLTRB(16.0 + i * 3.4, 30 - h, 18.2 + i * 3.4, 30), accentFill);
+          canvas.drawRect(
+            Rect.fromLTRB(16.0 + i * 3.4, 30 - h, 18.2 + i * 3.4, 30),
+            accentFill,
+          );
         }
     }
   }

@@ -40,105 +40,156 @@ class _Model3DState extends State<Model3D> {
   @override
   Widget build(BuildContext context) {
     final floors = widget.model.floors;
-    return Column(children: [
-      Expanded(
-        child: GestureDetector(
-          onScaleUpdate: (d) => setState(() {
-            if (_mode == _Mode.orbit) {
-              _azimuth = (_azimuth + d.focalPointDelta.dx * 0.55) % 360;
-              _elevation = (_elevation - d.focalPointDelta.dy * 0.35).clamp(4.0, 85.0);
-              if (d.scale != 1.0) _zoom = (_zoom * d.scale).clamp(0.5, 3.2);
-            } else {
-              // Drag walks: sideways turns the head, forward moves.
-              _heading = (_heading + d.focalPointDelta.dx * 0.35) % 360;
-              final step = d.focalPointDelta.dy * 0.02;
-              final r = _heading * math.pi / 180;
-              _walkX = (_walkX + math.sin(r) * step).clamp(0.6, widget.model.widthM - 0.6);
-              _walkY = (_walkY + math.cos(r) * step).clamp(0.6, widget.model.depthM - 0.6);
-            }
-          }),
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
-              color: const Color(0xFF081420),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: CustomPaint(
-              painter: _ModelPainter(
-                model: widget.model,
-                azimuthDeg: _azimuth,
-                elevationDeg: _elevation,
-                zoom: _zoom,
-                onlyFloor: _isolatedFloor,
-                ghost: _ghost,
-                walk: _mode == _Mode.walk,
-                walkFloor: _walkFloor,
-                walkX: _walkX,
-                walkY: _walkY,
-                headingDeg: _heading,
-              ),
-              child: const SizedBox.expand(),
-            ),
-          ),
-        ),
-      ),
-      const SizedBox(height: 8),
-      Row(children: [
-        _chip(
-          _mode == _Mode.orbit ? 'ORBIT' : 'WALK',
-          active: _mode == _Mode.walk,
-          onTap: () => setState(() => _mode = _mode == _Mode.orbit ? _Mode.walk : _Mode.orbit),
-        ),
-        const SizedBox(width: 6),
-        _chip('GHOST', active: _ghost, onTap: () => setState(() => _ghost = !_ghost)),
-        const SizedBox(width: 10),
+    return Column(
+      children: [
         Expanded(
-          child: Text(
-            _mode == _Mode.walk
-                ? 'walking on F${_walkFloor + 1} at eye height, drag to turn and move'
-                : '${_azimuth.toStringAsFixed(0)}° / ${_elevation.toStringAsFixed(0)}°  ·  drag to orbit, pinch to zoom',
-            style: const TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 8.5, color: Color(0xFF7E93AA)),
-            overflow: TextOverflow.ellipsis,
+          child: GestureDetector(
+            onScaleUpdate: (d) => setState(() {
+              if (_mode == _Mode.orbit) {
+                _azimuth = (_azimuth + d.focalPointDelta.dx * 0.55) % 360;
+                _elevation = (_elevation - d.focalPointDelta.dy * 0.35).clamp(
+                  4.0,
+                  85.0,
+                );
+                if (d.scale != 1.0) _zoom = (_zoom * d.scale).clamp(0.5, 3.2);
+              } else {
+                // Drag walks: sideways turns the head, forward moves.
+                _heading = (_heading + d.focalPointDelta.dx * 0.35) % 360;
+                final step = d.focalPointDelta.dy * 0.02;
+                final r = _heading * math.pi / 180;
+                _walkX = (_walkX + math.sin(r) * step).clamp(
+                  0.6,
+                  widget.model.widthM - 0.6,
+                );
+                _walkY = (_walkY + math.cos(r) * step).clamp(
+                  0.6,
+                  widget.model.depthM - 0.6,
+                );
+              }
+            }),
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                color: const Color(0xFF081420),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: CustomPaint(
+                painter: _ModelPainter(
+                  model: widget.model,
+                  azimuthDeg: _azimuth,
+                  elevationDeg: _elevation,
+                  zoom: _zoom,
+                  onlyFloor: _isolatedFloor,
+                  ghost: _ghost,
+                  walk: _mode == _Mode.walk,
+                  walkFloor: _walkFloor,
+                  walkX: _walkX,
+                  walkY: _walkY,
+                  headingDeg: _heading,
+                ),
+                child: const SizedBox.expand(),
+              ),
+            ),
           ),
         ),
-      ]),
-      const SizedBox(height: 6),
-      Row(children: [
-        _chip('ALL', active: _isolatedFloor == null, onTap: () => setState(() => _isolatedFloor = null)),
-        const SizedBox(width: 4),
-        _chip('TOP 2', active: _isolatedFloor == -2, onTap: () => setState(() => _isolatedFloor = -2)),
-        const SizedBox(width: 4),
-        for (var f = 0; f < floors && f < 8; f++) ...[
-          const SizedBox(width: 4),
-          _chip('F${f + 1}', active: _isolatedFloor == f, onTap: () => setState(() {
-            _isolatedFloor = _isolatedFloor == f ? null : f;
-            _walkFloor = f;
-          })),
-        ],
-      ]),
-    ]);
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            _chip(
+              _mode == _Mode.orbit ? 'ORBIT' : 'WALK',
+              active: _mode == _Mode.walk,
+              onTap: () => setState(
+                () => _mode = _mode == _Mode.orbit ? _Mode.walk : _Mode.orbit,
+              ),
+            ),
+            const SizedBox(width: 6),
+            _chip(
+              'GHOST',
+              active: _ghost,
+              onTap: () => setState(() => _ghost = !_ghost),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                _mode == _Mode.walk
+                    ? 'walking on F${_walkFloor + 1} at eye height, drag to turn and move'
+                    : '${_azimuth.toStringAsFixed(0)}° / ${_elevation.toStringAsFixed(0)}°  ·  drag to orbit, pinch to zoom',
+                style: const TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontSize: 8.5,
+                  color: Color(0xFF7E93AA),
+                ),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Row(
+          children: [
+            _chip(
+              'ALL',
+              active: _isolatedFloor == null,
+              onTap: () => setState(() => _isolatedFloor = null),
+            ),
+            const SizedBox(width: 4),
+            _chip(
+              'TOP 2',
+              active: _isolatedFloor == -2,
+              onTap: () => setState(() => _isolatedFloor = -2),
+            ),
+            const SizedBox(width: 4),
+            for (var f = 0; f < floors && f < 8; f++) ...[
+              const SizedBox(width: 4),
+              _chip(
+                'F${f + 1}',
+                active: _isolatedFloor == f,
+                onTap: () => setState(() {
+                  _isolatedFloor = _isolatedFloor == f ? null : f;
+                  _walkFloor = f;
+                }),
+              ),
+            ],
+          ],
+        ),
+      ],
+    );
   }
 
-  Widget _chip(String label, {required bool active, required VoidCallback onTap}) => GestureDetector(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(5),
-            color: active ? const Color(0xFFE0B44A).withValues(alpha: 0.18) : Colors.white.withValues(alpha: 0.04),
-            border: Border.all(
-                color: active ? const Color(0xFFE0B44A) : Colors.white.withValues(alpha: 0.12)),
-          ),
-          child: Text(label,
-              style: TextStyle(
-                  fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
-                  fontSize: 8.5,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.6,
-                  color: active ? const Color(0xFFF1D48A) : const Color(0xFF9FB3C8))),
+  Widget _chip(
+    String label, {
+    required bool active,
+    required VoidCallback onTap,
+  }) => GestureDetector(
+    onTap: onTap,
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(5),
+        color: active
+            ? const Color(0xFFE0B44A).withValues(alpha: 0.18)
+            : Colors.white.withValues(alpha: 0.04),
+        border: Border.all(
+          color: active
+              ? const Color(0xFFE0B44A)
+              : Colors.white.withValues(alpha: 0.12),
         ),
-      );
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: ['NotoSansArabic'],
+          fontSize: 8.5,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.6,
+          color: active ? const Color(0xFFF1D48A) : const Color(0xFF9FB3C8),
+        ),
+      ),
+    ),
+  );
 }
 
 // ---- geometry and camera --------------------------------------------------
@@ -150,7 +201,8 @@ class _V3 {
   _V3 operator +(_V3 o) => _V3(x + o.x, y + o.y, z + o.z);
   _V3 operator *(double s) => _V3(x * s, y * s, z * s);
   double dot(_V3 o) => x * o.x + y * o.y + z * o.z;
-  _V3 cross(_V3 o) => _V3(y * o.z - z * o.y, z * o.x - x * o.z, x * o.y - y * o.x);
+  _V3 cross(_V3 o) =>
+      _V3(y * o.z - z * o.y, z * o.x - x * o.z, x * o.y - y * o.x);
   _V3 get unit {
     final l = math.sqrt(dot(this));
     return l == 0 ? this : _V3(x / l, y / l, z / l);
@@ -214,7 +266,14 @@ class _ModelPainter extends CustomPainter {
     } else {
       final az = azimuthDeg * math.pi / 180, el = elevationDeg * math.pi / 180;
       final dist = math.max(w, math.max(d, h)) * 2.2 / zoom;
-      eye = centre + _V3(math.cos(az) * math.cos(el), math.sin(az) * math.cos(el), math.sin(el)) * dist;
+      eye =
+          centre +
+          _V3(
+                math.cos(az) * math.cos(el),
+                math.sin(az) * math.cos(el),
+                math.sin(el),
+              ) *
+              dist;
       forward = (centre - eye).unit;
     }
     final right = forward.cross(const _V3(0, 0, 1)).unit;
@@ -265,33 +324,46 @@ class _ModelPainter extends CustomPainter {
         (q.colour.g * 255 * k).round().clamp(0, 255),
         (q.colour.b * 255 * k).round().clamp(0, 255),
       );
-      canvas.drawPath(path, Paint()..color = ghost ? colour.withValues(alpha: 0.35) : colour);
       canvas.drawPath(
-          path,
-          Paint()
-            ..color = const Color(0xFF0A141E).withValues(alpha: 0.55)
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 0.6);
+        path,
+        Paint()..color = ghost ? colour.withValues(alpha: 0.35) : colour,
+      );
+      canvas.drawPath(
+        path,
+        Paint()
+          ..color = const Color(0xFF0A141E).withValues(alpha: 0.55)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 0.6,
+      );
     }
   }
 
   void _build(List<_Quad> out) {
     final w = model.widthM, d = model.depthM;
     final xs = model.xLines, ys = model.yLines;
-    final levels = [for (var f = 1; f <= model.floors; f++) f * model.storeyHeightM];
+    final levels = [
+      for (var f = 1; f <= model.floors; f++) f * model.storeyHeightM,
+    ];
     final half = model.columnSideM / 2;
     final slabZ = model.slabThicknessM;
     final bw = model.beamWidthM / 2;
     final depths = model.beamDepthPerLine;
-    double depthOf(String line) => (depths[line] ?? model.beamDepthM * 1000) / 1000;
+    double depthOf(String line) =>
+        (depths[line] ?? model.beamDepthM * 1000) / 1000;
 
     void box(_V3 a, _V3 b, Color colour) {
       final x0 = math.min(a.x, b.x), x1 = math.max(a.x, b.x);
       final y0 = math.min(a.y, b.y), y1 = math.max(a.y, b.y);
       final z0 = math.min(a.z, b.z), z1 = math.max(a.z, b.z);
       void quad(List<_V3> p, _V3 n) => out.add(_Quad(p, n, colour));
-      final p000 = _V3(x0, y0, z0), p100 = _V3(x1, y0, z0), p110 = _V3(x1, y1, z0), p010 = _V3(x0, y1, z0);
-      final p001 = _V3(x0, y0, z1), p101 = _V3(x1, y0, z1), p111 = _V3(x1, y1, z1), p011 = _V3(x0, y1, z1);
+      final p000 = _V3(x0, y0, z0),
+          p100 = _V3(x1, y0, z0),
+          p110 = _V3(x1, y1, z0),
+          p010 = _V3(x0, y1, z0);
+      final p001 = _V3(x0, y0, z1),
+          p101 = _V3(x1, y0, z1),
+          p111 = _V3(x1, y1, z1),
+          p011 = _V3(x0, y1, z1);
       quad([p001, p101, p111, p011], const _V3(0, 0, 1)); // top
       quad([p000, p100, p110, p010], const _V3(0, 0, -1)); // bottom
       quad([p000, p100, p101, p001], const _V3(0, -1, 0)); // front
@@ -315,7 +387,11 @@ class _ModelPainter extends CustomPainter {
       if (soffit > below) {
         for (final x in xs) {
           for (final y in ys) {
-            box(_V3(x - half, y - half, below), _V3(x + half, y + half, soffit), _colColumn);
+            box(
+              _V3(x - half, y - half, below),
+              _V3(x + half, y + half, soffit),
+              _colColumn,
+            );
           }
         }
       }

@@ -37,7 +37,8 @@ List<Tok> tokenize(String text) {
     final m = _tok.matchAsPrefix(text, pos);
     if (m == null) {
       throw FormatException(
-          'cannot tokenize at ${text.substring(pos, pos + 20 > text.length ? text.length : pos + 20)}');
+        'cannot tokenize at ${text.substring(pos, pos + 20 > text.length ? text.length : pos + 20)}',
+      );
     }
     pos = m.end;
     final t = m.group(0)!;

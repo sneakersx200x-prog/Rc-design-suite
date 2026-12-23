@@ -145,7 +145,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
                 child: Text(
-                  _making ? 'Making the set…' : 'MAKE THE FULL SET',
+                  _making ? tr('Making the set…') : tr('MAKE THE FULL SET'),
                   style: const TextStyle(
                     fontFamily: 'Manrope',
                     fontFamilyFallback: ['NotoSansArabic'],

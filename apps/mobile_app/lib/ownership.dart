@@ -5,6 +5,7 @@ import 'app_version.dart';
 import 'design/tokens.dart';
 
 import 'design/system/tokens.dart';
+import 'l10n.dart';
 
 // The ownership notice, exactly as he wrote it, in one place so no surface can
 // drift from it. His authorship rules come from the workbook and do not move:
@@ -26,15 +27,18 @@ class Ownership {
   // author or developer anywhere in the product.
   static const String developedByAr =
       'تطوير وتنفيذ: عبدالرحمن ممدوح، المطور الوحيد';
-  static const String developedByEn =
-      'All Rights Reserved © Eng. Abdelrahman Mamdouh Khalaf — ID: 52022085';
+  // The English line is a sentence, not a name, so it follows the reader's
+  // language: in Arabic it prints his Arabic line with his code.
+  static String get developedByEn => tr(
+    'All Rights Reserved © Eng. Abdelrahman Mamdouh Khalaf — ID: 52022085',
+  );
 
   /// The running build, so he can read the version off the screen and say
   /// which build a defect came from.
   static const String version = 'v$kAppVersion (build $kAppBuild)';
 
   /// The block as one string, for a document footer or a text export.
-  static const String plain =
+  static String get plain =>
       '$copyrightAr\n$productLine\n$developedByAr\n$developedByEn';
 }
 

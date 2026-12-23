@@ -35,12 +35,15 @@ class Workbook {
     final direct = names[upper];
     if (direct != null) return direct;
     final lower = _namesLc ??= {
-      for (final e in names.entries) e.key.toLowerCase(): e.value
+      for (final e in names.entries) e.key.toLowerCase(): e.value,
     };
     return lower[upper.toLowerCase()];
   }
 
-  static Future<Workbook> fromStream(Stream<List<int>> gz, {Set<String>? only}) async {
+  static Future<Workbook> fromStream(
+    Stream<List<int>> gz, {
+    Set<String>? only,
+  }) async {
     final sheets = <String, Map<String, Cell>>{};
     final names = <String, String>{};
     var section = '';

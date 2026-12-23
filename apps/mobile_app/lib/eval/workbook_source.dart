@@ -16,7 +16,11 @@ import 'xlsx_workbook.dart';
 
 /// One opened file: enough to name it on screen and to reopen it.
 class WorkbookSource {
-  const WorkbookSource({required this.path, required this.fileName, required this.bytes});
+  const WorkbookSource({
+    required this.path,
+    required this.fileName,
+    required this.bytes,
+  });
 
   final String path, fileName;
   final int bytes;

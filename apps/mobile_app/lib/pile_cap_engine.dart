@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'l10n.dart';
+
 /// Pile cap design, ported from his `كاب خوازيق Pile Cap` sheet, block by
 /// block, against ECP 203-2025. Every figure this engine produces is checked
 /// in `test/pile_cap_parity_test.dart` against the cell his sheet computes it
@@ -747,69 +749,81 @@ PileCapResult designPileCap(PileCapInput input) {
     minSpacing: d.minSpacing,
     checks: [
       check(
-        'قدرة الخازوق PILE CAPACITY',
+        tr('PILE CAPACITY'),
         d.qMax,
         input.pileCapacityKn,
         'kN',
-        note: 'Q max against Q allowable, his C71. The allowable is a geotechnical input.',
+        note: tr(
+          'Q max against Q allowable, his C71. The allowable is a geotechnical input.',
+        ),
       ),
       check(
-        'ثقب عند العمود PUNCHING AT COLUMN',
+        tr('PUNCHING AT COLUMN'),
         d.qUpColumnStress,
         d.qCup,
         'N/mm²',
-        note:
-            'b_o ${d.criticalPerimeter.toStringAsFixed(0)} mm, ${d.pilesDeducted.toStringAsFixed(4)} piles deducted, his C81 against C88.',
+        note: trf('b_o {0} mm, {1} piles deducted, his C81 against C88.', [
+          d.criticalPerimeter.toStringAsFixed(0),
+          d.pilesDeducted.toStringAsFixed(4),
+        ]),
       ),
       check(
-        'ثقب عند الخازوق PUNCHING AT PILE',
+        tr('PUNCHING AT PILE'),
         d.qUpPileStress,
         d.qCupPile,
         'N/mm²',
-        note:
-            'b_o π(φ + d) = ${d.pilePerimeter.toStringAsFixed(1)} mm, his C96 against C100.',
+        note: trf('b_o π(φ + d) = {0} mm, his C96 against C100.', [
+          d.pilePerimeter.toStringAsFixed(1),
+        ]),
       ),
       check(
-        'قص ONE-WAY SHEAR',
+        tr('ONE-WAY SHEAR'),
         d.shearStressX,
         d.qCu,
         'N/mm²',
-        note:
-            'Section at ${d.shearSectionRight.toStringAsFixed(0)} mm from the cap edge, his C112 against C120; the cap is square so both axes give the same figure.',
+        note: trf(
+          'Section at {0} mm from the cap edge, his C112 against C120; the cap is square so both axes give the same figure.',
+          [d.shearSectionRight.toStringAsFixed(0)],
+        ),
       ),
       check(
-        'انحناء x FLEXURE X',
+        tr('FLEXURE X'),
         d.momentX,
         d.muMaxX,
         'kN·m',
-        note:
-            'As ${d.asX.toStringAsFixed(0)} mm², his C137, against Mu,max of Table 4-1.',
+        note: trf('As {0} mm², his C137, against Mu,max of Table 4-1.', [
+          d.asX.toStringAsFixed(0),
+        ]),
       ),
       check(
-        'انحناء y FLEXURE Y',
+        tr('FLEXURE Y'),
         d.momentY,
         d.muMaxY,
         'kN·m',
-        note: 'As ${d.asY.toStringAsFixed(0)} mm², his C138.',
+        note: trf('As {0} mm², his C138.', [d.asY.toStringAsFixed(0)]),
       ),
       check(
-        'التباعد الصافي CLEAR SPACING',
+        tr('CLEAR SPACING'),
         input.bottomBarMm > 1.5 * input.maxAggregateMm
             ? input.bottomBarMm
             : 1.5 * input.maxAggregateMm,
         d.spacingX - input.bottomBarMm,
         'mm',
-        note: 'cl 7-3-7-1 floor against the clear spacing provided, his C270. No code maximum applies; the crack check holds the upper side.',
+        note: tr(
+          'cl 7-3-7-1 floor against the clear spacing provided, his C270. No code maximum applies; the crack check holds the upper side.',
+        ),
       ),
       check(
-        'الشرخ CRACK WIDTH',
+        tr('CRACK WIDTH'),
         d.wk,
         input.exposureWmaxMm,
         'mm',
-        note: 'The tightest number on the sheet, his C189. This is what decides the bar size.',
+        note: tr(
+          'The tightest number on the sheet, his C189. This is what decides the bar size.',
+        ),
       ),
       check(
-        'التحمل BEARING',
+        tr('BEARING'),
         input.puKn,
         d.bearingCapacityKn,
         'kN',

@@ -5,7 +5,12 @@ import 'package:material_ui/material_ui.dart';
 import 'tokens.dart';
 
 class MCard extends StatelessWidget {
-  const MCard({super.key, required this.child, this.padding = const EdgeInsets.all(MSpace.lg), this.onTap});
+  const MCard({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(MSpace.lg),
+    this.onTap,
+  });
   final Widget child;
   final EdgeInsets padding;
   final VoidCallback? onTap;
@@ -22,12 +27,21 @@ class MCard extends StatelessWidget {
       child: child,
     );
     if (onTap == null) return body;
-    return InkWell(borderRadius: BorderRadius.circular(MRadius.lg), onTap: onTap, child: body);
+    return InkWell(
+      borderRadius: BorderRadius.circular(MRadius.lg),
+      onTap: onTap,
+      child: body,
+    );
   }
 }
 
 class MPrimaryButton extends StatelessWidget {
-  const MPrimaryButton({super.key, required this.label, this.onPressed, this.icon});
+  const MPrimaryButton({
+    super.key,
+    required this.label,
+    this.onPressed,
+    this.icon,
+  });
   final String label;
   final VoidCallback? onPressed;
   final IconData? icon;
@@ -39,11 +53,16 @@ class MPrimaryButton extends StatelessWidget {
       child: FilledButton.icon(
         onPressed: onPressed,
         icon: icon == null ? const SizedBox.shrink() : Icon(icon, size: 20),
-        label: Text(label, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+        label: Text(
+          label,
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        ),
         style: FilledButton.styleFrom(
           backgroundColor: MColors.blue600,
           foregroundColor: Sheet.p.ink,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(MRadius.md)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(MRadius.md),
+          ),
         ),
       ),
     );
@@ -89,7 +108,8 @@ MStatusKind statusKindOf(String text) {
   // OPEN, not CLEAN. "Not otherwise verified" is the wording his footings use,
   // and it slipped past this list once already: the twelve footings read as
   // checked while every one of them disclaimed its model.
-  final disclaims = s.contains('UNVERIFIED') ||
+  final disclaims =
+      s.contains('UNVERIFIED') ||
       s.contains('NOT VERIFIED') ||
       s.contains('NOT OTHERWISE VERIFIED') ||
       s.contains('OTHERWISE VERIFIED') ||
@@ -99,7 +119,8 @@ MStatusKind statusKindOf(String text) {
       s.contains('NO IDENTIFIED SOURCE') ||
       s.contains('NOT IDENTIFIED') ||
       s.contains('ASSUMED');
-  final affirms = s.contains('OK') ||
+  final affirms =
+      s.contains('OK') ||
       s.contains('PASS') ||
       s.contains('ACCEPT') ||
       s.contains('CLEAN');
@@ -125,22 +146,46 @@ class MStatusChip extends StatelessWidget {
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(MRadius.sm)),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        if (label.isNotEmpty) ...[
-          Text(label,
-              style: TextStyle(color: fg, fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 0.4)),
-          const SizedBox(width: 8),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(MRadius.sm),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (label.isNotEmpty) ...[
+            Text(
+              label,
+              style: TextStyle(
+                color: fg,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.4,
+              ),
+            ),
+            const SizedBox(width: 8),
+          ],
+          Flexible(
+            child: Text(
+              text,
+              style: TextStyle(color: fg, fontSize: 12, height: 1.3),
+            ),
+          ),
         ],
-        Flexible(child: Text(text, style: TextStyle(color: fg, fontSize: 12, height: 1.3))),
-      ]),
+      ),
     );
   }
 }
 
 /// A labelled number, the unit beside it, and the cell it came from.
 class MValueTile extends StatelessWidget {
-  const MValueTile({super.key, required this.label, required this.value, this.unit, this.source});
+  const MValueTile({
+    super.key,
+    required this.label,
+    required this.value,
+    this.unit,
+    this.source,
+  });
   final String label;
   final String value;
   final String? unit;
@@ -148,14 +193,29 @@ class MValueTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(label, style: MType.label),
-      const SizedBox(height: 4),
-      Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-        Flexible(child: Text(value, style: MType.mono.copyWith(fontSize: 20))),
-        if (unit != null) ...[const SizedBox(width: 4), Text(unit!, style: MType.caption)],
-      ]),
-      if (source != null) ...[const SizedBox(height: 2), Text(source!, style: MType.caption.copyWith(fontSize: 11))],
-    ]);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: MType.label),
+        const SizedBox(height: 4),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            Flexible(
+              child: Text(value, style: MType.mono.copyWith(fontSize: 20)),
+            ),
+            if (unit != null) ...[
+              const SizedBox(width: 4),
+              Text(unit!, style: MType.caption),
+            ],
+          ],
+        ),
+        if (source != null) ...[
+          const SizedBox(height: 2),
+          Text(source!, style: MType.caption.copyWith(fontSize: 11)),
+        ],
+      ],
+    );
   }
 }

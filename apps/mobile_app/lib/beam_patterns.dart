@@ -64,9 +64,9 @@ BeamPatternEnvelope envelopeBeam({
   required double columnWidthM,
 }) {
   ContinuousBeamResult solve(List<double> w) => ContinuousBeam([
-        for (var i = 0; i < lengthsM.length; i++)
-          BeamSpan(lengthM: lengthsM[i], wKnm: w[i]),
-      ]).solve();
+    for (var i = 0; i < lengthsM.length; i++)
+      BeamSpan(lengthM: lengthsM[i], wKnm: w[i]),
+  ]).solve();
 
   final dead = solve(wDeadKnm);
 
@@ -77,21 +77,27 @@ BeamPatternEnvelope envelopeBeam({
 
   final patterns = livePatterns(lengthsM.length);
   for (final p in patterns) {
-    final live = solve([for (var i = 0; i < lengthsM.length; i++) p[i] ? wLiveKnm[i] : 0.0]);
+    final live = solve([
+      for (var i = 0; i < lengthsM.length; i++) p[i] ? wLiveKnm[i] : 0.0,
+    ]);
     for (var s = 0; s <= lengthsM.length; s++) {
       final m = dead.supportMoments[s] + live.supportMoments[s];
       if (m.abs() > maxAbs) maxAbs = m.abs();
       if (m < maxHog) maxHog = m;
     }
     for (var i = 0; i < lengthsM.length; i++) {
-      final sag = dead.spanResults[i].maxSagging + live.spanResults[i].maxSagging;
-      final hog = dead.spanResults[i].maxHogging + live.spanResults[i].maxHogging;
+      final sag =
+          dead.spanResults[i].maxSagging + live.spanResults[i].maxSagging;
+      final hog =
+          dead.spanResults[i].maxHogging + live.spanResults[i].maxHogging;
       if (sag > maxSag) maxSag = sag;
       if (hog < maxHog) maxHog = hog;
       if (sag.abs() > maxAbs) maxAbs = sag.abs();
       if (hog.abs() > maxAbs) maxAbs = hog.abs();
     }
-    final shear = dead.designShearAtFace(columnWidthM) + live.designShearAtFace(columnWidthM);
+    final shear =
+        dead.designShearAtFace(columnWidthM) +
+        live.designShearAtFace(columnWidthM);
     if (shear > maxShear) maxShear = shear;
   }
 

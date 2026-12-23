@@ -51,13 +51,12 @@ class LoadModel {
     double? deadFactor,
     double? liveFactor,
     double? wallKnm,
-  }) =>
-      LoadModel(
-        slabSelfKnm2: slabSelfKnm2 ?? this.slabSelfKnm2,
-        sdlKnm2: sdlKnm2 ?? this.sdlKnm2,
-        liveKnm2: liveKnm2 ?? this.liveKnm2,
-        deadFactor: deadFactor ?? this.deadFactor,
-        liveFactor: liveFactor ?? this.liveFactor,
-        wallKnm: wallKnm ?? this.wallKnm,
-      );
+  }) => LoadModel(
+    slabSelfKnm2: slabSelfKnm2 ?? this.slabSelfKnm2,
+    sdlKnm2: sdlKnm2 ?? this.sdlKnm2,
+    liveKnm2: liveKnm2 ?? this.liveKnm2,
+    deadFactor: deadFactor ?? this.deadFactor,
+    liveFactor: liveFactor ?? this.liveFactor,
+    wallKnm: wallKnm ?? this.wallKnm,
+  );
 }

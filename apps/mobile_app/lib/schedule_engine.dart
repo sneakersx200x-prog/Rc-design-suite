@@ -15,6 +15,7 @@ import 'slab_two_way.dart';
 import 'ld_rule.dart';
 import 'beam_loads.dart';
 import 'building_model.dart';
+import 'l10n.dart';
 
 /// One line of the schedule.
 class ScheduleRow {
@@ -319,15 +320,17 @@ BarSchedule scheduleForModel(
     rows.add(
       ScheduleRow(
         mark: line.name,
-        member:
-            'Beam ${line.name}, $spanCount span${spanCount == 1 ? '' : 's'}',
+        member: trf('Beam {0}, {1} spans', [line.name, '$spanCount']),
         section:
             '${r.widthMm.toStringAsFixed(0)}×${r.depthMm.toStringAsFixed(0)}',
         bottomBars: bottom.label,
         topBars: extra == null
-            ? '${continuous.label} cont'
-            : '${continuous.label} cont + ${extra.label} extra'
-                  '${topLayers > 1 ? ', $topLayers layers' : ''}',
+            ? trf('{0} cont', [continuous.label])
+            : trf('{0} cont + {1} extra{2}', [
+                continuous.label,
+                extra.label,
+                topLayers > 1 ? trf(', {0} layers', ['$topLayers']) : '',
+              ]),
         topLayers: topLayers,
         // The spacing at the support first, then the maximum allowed, because a
         // fixer sets the tight one first and the loose one between.
@@ -345,11 +348,14 @@ BarSchedule scheduleForModel(
         ldCodeMm: ldCode,
         ldRequiredMm: simple.right,
         ldLeftMm: simple.left,
-        anchorage:
-            'cl 4-2-5-3-1: 1.00 x (Mu/Qu) + la = ${simple.left.toStringAsFixed(0)} mm '
-            'against ld + 0.30d = ${simple.right.toStringAsFixed(0)} mm, '
-            '${simple.met ? 'met' : 'below'}; the third-of-steel rule and the '
-            '150 mm minimum are not checkable from a cut length',
+        anchorage: trf(
+          'cl 4-2-5-3-1: 1.00 x (Mu/Qu) + la = {0} mm against ld + 0.30d = {1} mm, {2}; the third-of-steel rule and the 150 mm minimum are not checkable from a cut length',
+          [
+            simple.left.toStringAsFixed(0),
+            simple.right.toStringAsFixed(0),
+            simple.met ? tr('met') : tr('below'),
+          ],
+        ),
       ),
     );
   }

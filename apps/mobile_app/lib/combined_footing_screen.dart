@@ -89,11 +89,14 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
         ),
       ],
       children: [
-        SectionLabel('VERDICT', trailing: 'cell C4, as the sheet writes it'),
+        SectionLabel(
+          tr('VERDICT'),
+          trailing: tr('cell C4, as the sheet writes it'),
+        ),
         const SizedBox(height: 10),
         _VerdictCard(
           text: _verdict.isEmpty
-              ? 'The sheet returned no verdict for this design.'
+              ? tr('The sheet returned no verdict for this design.')
               : _verdict,
           label: _verdictLabel,
           tone: _tone,

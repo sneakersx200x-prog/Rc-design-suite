@@ -285,7 +285,7 @@ class _PunchingScreenState extends State<PunchingScreen> {
         _kv('qcup used', _f(d.qcupUsed, 3), 'N/mm²', 'C281'),
         _kv('qup = Qup/(bo·d)', _f(d.qupConcentric, 3), 'N/mm²', 'C282'),
         _kv('qup/qcup', _f(d.ratioConcentric, 3), '', 'C283'),
-        _kv('capacity', _f(d.capacityKn, 1), 'kN', 'C284'),
+        _kv(tr('capacity'), _f(d.capacityKn, 1), 'kN', 'C284'),
       ],
       const SizedBox(height: 10),
       SectionLabel(tr('MOMENT TRANSFER, SIMPLIFIED, EQ 6-25')),

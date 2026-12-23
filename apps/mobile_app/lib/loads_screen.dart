@@ -246,8 +246,8 @@ class _Hero extends StatelessWidget {
         children: [
           Text(
             changed
-                ? 'DESIGN LOAD, WITH YOUR EDITS'
-                : 'DESIGN LOAD, AS HIS FILE HAS IT',
+                ? tr('DESIGN LOAD, WITH YOUR EDITS')
+                : tr('DESIGN LOAD, AS HIS FILE HAS IT'),
             style: MTypeSheet.meta.copyWith(
               fontFamily: 'Manrope',
               fontFamilyFallback: ['NotoSansArabic'],
@@ -331,12 +331,12 @@ class _Field extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    spec.label,
+                    tr(spec.label),
                     style: MTypeSheet.item.copyWith(fontFamily: 'Manrope'),
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    '${spec.sheet} ${spec.cell}${changed ? '  ·  changed by you' : ''}',
+                    '${spec.sheet} ${spec.cell}${changed ? '  ·  ${tr('changed by you')}' : ''}',
                     style: MTypeSheet.meta.copyWith(
                       fontFamily: 'Manrope',
                       fontFamilyFallback: ['NotoSansArabic'],

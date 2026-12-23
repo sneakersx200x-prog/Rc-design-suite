@@ -32,41 +32,47 @@ class SlabDrawing extends StatelessWidget {
         border: Border.all(color: Sheet.p.hairline),
       ),
       padding: const EdgeInsets.all(10),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        SizedBox(
-          height: 220,
-          width: double.infinity,
-          child: CustomPaint(
-            size: Size.infinite,
-            painter: SlabPlanPainter(
-              longSpan: design.longSpan,
-              shortSpan: design.shortSpan,
-              bottomShort: b[0],
-              topShort: b[1],
-              bottomLong: b[2],
-              topLong: b[3],
-              topShortLengthMm: rows[1].cutMm,
-              topLongLengthMm: rows[3].cutMm,
-              ink: Sheet.p.ink,
-              soft: Sheet.p.muted,
-              bar: Sheet.p.brand,
-              top: Sheet.p.review,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            height: 220,
+            width: double.infinity,
+            child: CustomPaint(
+              size: Size.infinite,
+              painter: SlabPlanPainter(
+                longSpan: design.longSpan,
+                shortSpan: design.shortSpan,
+                bottomShort: b[0],
+                topShort: b[1],
+                bottomLong: b[2],
+                topLong: b[3],
+                topShortLengthMm: rows[1].cutMm,
+                topLongLengthMm: rows[3].cutMm,
+                ink: Sheet.p.ink,
+                soft: Sheet.p.muted,
+                bar: Sheet.p.brand,
+                top: Sheet.p.review,
+              ),
             ),
           ),
-        ),
-        const SizedBox(height: 10),
-        // Two and two, deliberately: four across does not fit, and three then
-        // one reads as a mistake.
-        for (var i = 0; i < 4; i += 2) ...[
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(child: _shapeCell(rows[i])),
-            const SizedBox(width: 10),
-            Expanded(child: _shapeCell(rows[i + 1])),
-          ]),
           const SizedBox(height: 10),
+          // Two and two, deliberately: four across does not fit, and three then
+          // one reads as a mistake.
+          for (var i = 0; i < 4; i += 2) ...[
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: _shapeCell(rows[i])),
+                const SizedBox(width: 10),
+                Expanded(child: _shapeCell(rows[i + 1])),
+              ],
+            ),
+            const SizedBox(height: 10),
+          ],
+          _schedule(rows, total),
         ],
-        _schedule(rows, total),
-      ]),
+      ),
     );
   }
 
@@ -74,125 +80,220 @@ class SlabDrawing extends StatelessWidget {
   /// dimension text, the cut length under it, and where the bar sits.
   Widget _shapeCell(SlabBarRow r) {
     final top = r.mark == 'B2' || r.mark == 'B4';
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Row(children: [
-        Text(r.mark,
-            style: const TextStyle(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Text(
+              r.mark,
+              style: const TextStyle(
                 fontFamily: _family,
                 fontFamilyFallback: _fallback,
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
-                color: null)),
-        const SizedBox(width: 6),
-        Flexible(
-          child: Text(
-              sym('Ø${r.bar.diameter.toStringAsFixed(0)} @ ${r.bar.spacingMm.toStringAsFixed(0)}'),
-              style: TextStyle(
-                  fontFamily: _family, fontFamilyFallback: _fallback, fontSize: 10, color: Sheet.p.muted)),
+                color: null,
+              ),
+            ),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                sym(
+                  'Ø${r.bar.diameter.toStringAsFixed(0)} @ ${r.bar.spacingMm.toStringAsFixed(0)}',
+                ),
+                style: TextStyle(
+                  fontFamily: _family,
+                  fontFamilyFallback: _fallback,
+                  fontSize: 10,
+                  color: Sheet.p.muted,
+                ),
+              ),
+            ),
+          ],
         ),
-      ]),
-      const SizedBox(height: 4),
-      SizedBox(
-        height: 34,
-        width: double.infinity,
-        child: CustomPaint(
-          painter: BarShapePainter(
-            hook: r.shape == BarShape.hookedBoth ? 1 : 0,
-            color: top ? Sheet.p.review : Sheet.p.brand,
+        const SizedBox(height: 4),
+        SizedBox(
+          height: 34,
+          width: double.infinity,
+          child: CustomPaint(
+            painter: BarShapePainter(
+              hook: r.shape == BarShape.hookedBoth ? 1 : 0,
+              color: top ? Sheet.p.review : Sheet.p.brand,
+            ),
           ),
         ),
-      ),
-      const SizedBox(height: 3),
-      Text(sym('${(r.cutMm / 1000).toStringAsFixed(2)} m'),
+        const SizedBox(height: 3),
+        Text(
+          sym('${(r.cutMm / 1000).toStringAsFixed(2)} m'),
           style: TextStyle(
-              fontFamily: _family,
-              fontFamilyFallback: _fallback,
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              color: Sheet.p.ink)),
-      Text(tr(r.role),
-          style: TextStyle(fontFamily: _family, fontFamilyFallback: _fallback, fontSize: 9.5, color: Sheet.p.muted)),
-    ]);
+            fontFamily: _family,
+            fontFamilyFallback: _fallback,
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+            color: Sheet.p.ink,
+          ),
+        ),
+        Text(
+          tr(r.role),
+          style: TextStyle(
+            fontFamily: _family,
+            fontFamilyFallback: _fallback,
+            fontSize: 9.5,
+            color: Sheet.p.muted,
+          ),
+        ),
+      ],
+    );
   }
 
   /// His sheet's schedule, in his order: mark, bar, shape, cut length, number,
   /// weight. The number is the one the drawing prints for that mark, so the two
   /// cannot disagree.
   Widget _schedule(List<SlabBarRow> rows, SlabScheduleTotal total) {
-    TextStyle cell() =>
-        TextStyle(fontFamily: _family, fontFamilyFallback: _fallback, fontSize: 9.5, color: Sheet.p.ink);
+    TextStyle cell() => TextStyle(
+      fontFamily: _family,
+      fontFamilyFallback: _fallback,
+      fontSize: 9.5,
+      color: Sheet.p.ink,
+    );
 
     Widget line(List<String> v, {bool bold = false}) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 2.5),
-          child: Row(children: [
-            SizedBox(width: 26, child: Text(v[0], style: cell().copyWith(fontWeight: bold ? FontWeight.w700 : FontWeight.w600))),
-            Expanded(flex: 3, child: Text(v[1], style: cell().copyWith(color: Sheet.p.muted, fontSize: 9))),
-            SizedBox(width: 34, child: Text(v[2], style: cell().copyWith(color: Sheet.p.muted, fontSize: 9))),
-            SizedBox(width: 46, child: Text(v[3], style: cell().copyWith(fontWeight: bold ? FontWeight.w700 : FontWeight.w400))),
-            SizedBox(width: 32, child: Text(v[4], style: cell(), textAlign: TextAlign.right)),
-            SizedBox(width: 54, child: Text(v[5], style: cell(), textAlign: TextAlign.right)),
-          ]),
-        );
-
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const SizedBox(height: 2),
-      line([tr('Mark'), tr('Bar'), tr('Shape'), tr('Cut'), tr('No.'), tr('Weight')]),
-      Divider(height: 8, thickness: 0.5, color: Sheet.p.hairline),
-      for (final r in rows)
-        line([
-          r.mark,
-          sym('Ø${r.bar.diameter.toStringAsFixed(0)}@${r.bar.spacingMm.toStringAsFixed(0)}'),
-          switch (r.shape) {
-            BarShape.hookedBoth => tr('U'),
-            BarShape.hookedOne => tr('L'),
-            BarShape.straight => tr('ST'),
-          },
-          sym('${(r.cutMm / 1000).toStringAsFixed(2)} m'),
-          sym('${r.number}'),
-          sym('${r.weightKg.toStringAsFixed(1)} kg'),
-        ]),
-      Divider(height: 8, thickness: 0.5, color: Sheet.p.hairline),
-      // The total is its own row: the label gets the width it needs instead of
-      // the mark column's 26 points, which split the Arabic word in two.
-      Padding(
-        padding: const EdgeInsets.symmetric(vertical: 3),
-        child: Row(children: [
+      padding: const EdgeInsets.symmetric(vertical: 2.5),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 26,
+            child: Text(
+              v[0],
+              style: cell().copyWith(
+                fontWeight: bold ? FontWeight.w700 : FontWeight.w600,
+              ),
+            ),
+          ),
           Expanded(
-              child: Text(tr('Total'),
-                  style: cell().copyWith(fontWeight: FontWeight.w700))),
-          Text(sym('${total.kg.toStringAsFixed(1)} kg'),
-              style: cell().copyWith(fontWeight: FontWeight.w700)),
-        ]),
+            flex: 3,
+            child: Text(
+              v[1],
+              style: cell().copyWith(color: Sheet.p.muted, fontSize: 9),
+            ),
+          ),
+          SizedBox(
+            width: 34,
+            child: Text(
+              v[2],
+              style: cell().copyWith(color: Sheet.p.muted, fontSize: 9),
+            ),
+          ),
+          SizedBox(
+            width: 46,
+            child: Text(
+              v[3],
+              style: cell().copyWith(
+                fontWeight: bold ? FontWeight.w700 : FontWeight.w400,
+              ),
+            ),
+          ),
+          SizedBox(
+            width: 32,
+            child: Text(v[4], style: cell(), textAlign: TextAlign.right),
+          ),
+          SizedBox(
+            width: 54,
+            child: Text(v[5], style: cell(), textAlign: TextAlign.right),
+          ),
+        ],
       ),
-      const SizedBox(height: 6),
-      Text(
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 2),
+        line([
+          tr('Mark'),
+          tr('Bar'),
+          tr('Shape'),
+          tr('Cut'),
+          tr('No.'),
+          tr('Weight'),
+        ]),
+        Divider(height: 8, thickness: 0.5, color: Sheet.p.hairline),
+        for (final r in rows)
+          line([
+            r.mark,
+            sym(
+              'Ø${r.bar.diameter.toStringAsFixed(0)}@${r.bar.spacingMm.toStringAsFixed(0)}',
+            ),
+            switch (r.shape) {
+              BarShape.hookedBoth => tr('U'),
+              BarShape.hookedOne => tr('L'),
+              BarShape.straight => tr('ST'),
+            },
+            sym('${(r.cutMm / 1000).toStringAsFixed(2)} m'),
+            sym('${r.number}'),
+            sym('${r.weightKg.toStringAsFixed(1)} kg'),
+          ]),
+        Divider(height: 8, thickness: 0.5, color: Sheet.p.hairline),
+        // The total is its own row: the label gets the width it needs instead of
+        // the mark column's 26 points, which split the Arabic word in two.
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 3),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  tr('Total'),
+                  style: cell().copyWith(fontWeight: FontWeight.w700),
+                ),
+              ),
+              Text(
+                sym('${total.kg.toStringAsFixed(1)} kg'),
+                style: cell().copyWith(fontWeight: FontWeight.w700),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
           trf(
-              'Cut lengths: a bottom bar is the span plus 0.75 Ld at each end, hooked (his Bars!I46); '
-              'a top bar is span/4 plus 0.15 m past the support axis (his Bars!I42). Ld is his ladder, '
-              'Bars!L39 and L40: 50 d at fcu 30, 1.3 on a top bar. The plan prints the total of each '
-              'top mark, which is two strips, one at each support. Total {0} kg over {1} m² is {2} kg/m².',
-              [
-                sym(total.kg.toStringAsFixed(1)),
-                sym(total.areaM2.toStringAsFixed(1)),
-                sym(total.kgPerM2.toStringAsFixed(2)),
-              ]),
+            'Cut lengths: a bottom bar is the span plus 0.75 Ld at each end, hooked (his Bars!I46); '
+            'a top bar is span/4 plus 0.15 m past the support axis (his Bars!I42). Ld is his ladder, '
+            'Bars!L39 and L40: 50 d at fcu 30, 1.3 on a top bar. The plan prints the total of each '
+            'top mark, which is two strips, one at each support. Total {0} kg over {1} m² is {2} kg/m².',
+            [
+              sym(total.kg.toStringAsFixed(1)),
+              sym(total.areaM2.toStringAsFixed(1)),
+              sym(total.kgPerM2.toStringAsFixed(2)),
+            ],
+          ),
           style: TextStyle(
-              fontFamily: _family, fontFamilyFallback: _fallback, fontSize: 9, height: 1.45, color: Sheet.p.muted)),
-      const SizedBox(height: 6),
-      // The one rule here that is his by analogy rather than his for slabs. It
-      // is stated, not hidden: his workbook has no slab strip rule, and the
-      // code clause for a slab's top-steel extent is not cited on this screen.
-      Text(
-          tr('REVIEW: his workbook has no rule for a slab top strip. The length used is his own '
-              'extra-top-bar rule, Bars!I42 (span/4 plus 0.15 m past the support axis); the code clause '
-              'for how far a slab top bar runs is not stated here.'),
+            fontFamily: _family,
+            fontFamilyFallback: _fallback,
+            fontSize: 9,
+            height: 1.45,
+            color: Sheet.p.muted,
+          ),
+        ),
+        const SizedBox(height: 6),
+        // The one rule here that is his by analogy rather than his for slabs. It
+        // is stated, not hidden: his workbook has no slab strip rule, and the
+        // code clause for a slab's top-steel extent is not cited on this screen.
+        Text(
+          tr(
+            'REVIEW: his workbook has no rule for a slab top strip. The length used is his own '
+            'extra-top-bar rule, Bars!I42 (span/4 plus 0.15 m past the support axis); the code clause '
+            'for how far a slab top bar runs is not stated here.',
+          ),
           style: TextStyle(
-              fontFamily: _family,
-              fontFamilyFallback: _fallback,
-              fontSize: 9,
-              height: 1.45,
-              color: Sheet.p.review)),
-    ]);
+            fontFamily: _family,
+            fontFamilyFallback: _fallback,
+            fontSize: 9,
+            height: 1.45,
+            color: Sheet.p.review,
+          ),
+        ),
+      ],
+    );
   }
 }
 
@@ -216,15 +317,24 @@ class BarShapePainter extends CustomPainter {
     if (hook == 1) {
       canvas.drawLine(Offset(inset, y), Offset(size.width - inset, y), p);
       canvas.drawLine(Offset(inset, y), Offset(inset, y - 9), p);
-      canvas.drawLine(Offset(size.width - inset, y), Offset(size.width - inset, y - 9), p);
+      canvas.drawLine(
+        Offset(size.width - inset, y),
+        Offset(size.width - inset, y - 9),
+        p,
+      );
     } else {
-      canvas.drawLine(Offset(inset, y - 9), Offset(size.width - inset, y - 9), p);
+      canvas.drawLine(
+        Offset(inset, y - 9),
+        Offset(size.width - inset, y - 9),
+        p,
+      );
       canvas.drawLine(Offset(inset, y - 9), Offset(inset, y), p);
     }
   }
 
   @override
-  bool shouldRepaint(covariant BarShapePainter old) => old.hook != hook || old.color != color;
+  bool shouldRepaint(covariant BarShapePainter old) =>
+      old.hook != hook || old.color != color;
 }
 
 class SlabPlanPainter extends CustomPainter {
@@ -278,21 +388,26 @@ class SlabPlanPainter extends CustomPainter {
 
     canvas.drawRect(Rect.fromLTWH(left, topY, pw, ph), edge);
 
-    void text(String t, Offset at,
-        {Color? color,
-        double size = 8,
-        FontWeight weight = FontWeight.w400,
-        bool leftAlign = false,
-        bool rightAlign = false}) {
+    void text(
+      String t,
+      Offset at, {
+      Color? color,
+      double size = 8,
+      FontWeight weight = FontWeight.w400,
+      bool leftAlign = false,
+      bool rightAlign = false,
+    }) {
       final tp = TextPainter(
         text: TextSpan(
-            text: t,
-            style: TextStyle(
-                color: color ?? soft,
-                fontSize: size,
-                fontWeight: weight,
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'])),
+          text: t,
+          style: TextStyle(
+            color: color ?? soft,
+            fontSize: size,
+            fontWeight: weight,
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+          ),
+        ),
         textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
       )..layout();
       // A call placed beside the panel is anchored on its own edge, so a long
@@ -300,21 +415,36 @@ class SlabPlanPainter extends CustomPainter {
       final x = leftAlign
           ? at.dx
           : rightAlign
-              ? at.dx - tp.width
-              : at.dx - tp.width / 2;
-      tp.paint(canvas, Offset(x.clamp(2.0, math.max(2.0, canvasWidth - 2 - tp.width)), at.dy - tp.height / 2));
+          ? at.dx - tp.width
+          : at.dx - tp.width / 2;
+      tp.paint(
+        canvas,
+        Offset(
+          x.clamp(2.0, math.max(2.0, canvasWidth - 2 - tp.width)),
+          at.dy - tp.height / 2,
+        ),
+      );
     }
 
     // Every bar, at its own spacing, to the scale of the panel. The picture is
     // dense because a real slab is dense: at 175 over 6 m that is 35 bars, and a
     // drawing that shows seven of them tells a man on site nothing he can build.
     double step(double spacingMm) => spacingMm / 1000 * s;
-    int count(double lengthM, double spacingMm) => (lengthM * 1000 / spacingMm).floor() + 1;
+    int count(double lengthM, double spacingMm) =>
+        (lengthM * 1000 / spacingMm).floor() + 1;
 
-    for (var x = left + step(bottomShort.spacingMm) / 2; x < left + pw; x += step(bottomShort.spacingMm)) {
+    for (
+      var x = left + step(bottomShort.spacingMm) / 2;
+      x < left + pw;
+      x += step(bottomShort.spacingMm)
+    ) {
       canvas.drawLine(Offset(x, topY + 3), Offset(x, topY + ph - 3), bottom);
     }
-    for (var y = topY + step(bottomLong.spacingMm) / 2; y < topY + ph; y += step(bottomLong.spacingMm)) {
+    for (
+      var y = topY + step(bottomLong.spacingMm) / 2;
+      y < topY + ph;
+      y += step(bottomLong.spacingMm)
+    ) {
       canvas.drawLine(Offset(left + 3, y), Offset(left + pw - 3, y), bottom);
     }
     // Top bars over the four supports: a strip along each edge, as deep as the
@@ -323,41 +453,117 @@ class SlabPlanPainter extends CustomPainter {
     // schedule does not carry.
     final stripShort = topShortLengthMm / 1000 * s; // B2, along the long edges
     final stripLong = topLongLengthMm / 1000 * s; // B4, along the short edges
-    for (var x = left + step(topShort.spacingMm) / 2; x < left + pw; x += step(topShort.spacingMm)) {
-      canvas.drawLine(Offset(x, topY + 2), Offset(x, topY + stripShort), topPaint);
-      canvas.drawLine(Offset(x, topY + ph - stripShort), Offset(x, topY + ph - 2), topPaint);
+    for (
+      var x = left + step(topShort.spacingMm) / 2;
+      x < left + pw;
+      x += step(topShort.spacingMm)
+    ) {
+      canvas.drawLine(
+        Offset(x, topY + 2),
+        Offset(x, topY + stripShort),
+        topPaint,
+      );
+      canvas.drawLine(
+        Offset(x, topY + ph - stripShort),
+        Offset(x, topY + ph - 2),
+        topPaint,
+      );
     }
-    for (var y = topY + step(topLong.spacingMm) / 2; y < topY + ph; y += step(topLong.spacingMm)) {
-      canvas.drawLine(Offset(left + 2, y), Offset(left + stripLong, y), topPaint);
-      canvas.drawLine(Offset(left + pw - stripLong, y), Offset(left + pw - 2, y), topPaint);
+    for (
+      var y = topY + step(topLong.spacingMm) / 2;
+      y < topY + ph;
+      y += step(topLong.spacingMm)
+    ) {
+      canvas.drawLine(
+        Offset(left + 2, y),
+        Offset(left + stripLong, y),
+        topPaint,
+      );
+      canvas.drawLine(
+        Offset(left + pw - stripLong, y),
+        Offset(left + pw - 2, y),
+        topPaint,
+      );
     }
 
     // The two spans, outside the panel.
-    text(sym('${longSpan.toStringAsFixed(1)} m'), Offset(left + pw / 2, topY - 12), color: ink, size: 9, weight: FontWeight.w600);
-    text(sym('${shortSpan.toStringAsFixed(1)} m'), Offset(left - sideGutter + 18, topY + ph / 2), color: ink, size: 9, weight: FontWeight.w600);
+    text(
+      sym('${longSpan.toStringAsFixed(1)} m'),
+      Offset(left + pw / 2, topY - 12),
+      color: ink,
+      size: 9,
+      weight: FontWeight.w600,
+    );
+    text(
+      sym('${shortSpan.toStringAsFixed(1)} m'),
+      Offset(left - sideGutter + 18, topY + ph / 2),
+      color: ink,
+      size: 9,
+      weight: FontWeight.w600,
+    );
 
     // The calls on the drawing itself.
     // The count of each mark, so the density is stated and not guessed at.
-    text(sym('${count(longSpan, bottomShort.spacingMm)} × B1  ·  ${count(shortSpan, bottomLong.spacingMm)} × B3'),
-        Offset(left + pw / 2, topY + ph + 24), color: bar, size: 8);
+    text(
+      sym(
+        '${count(longSpan, bottomShort.spacingMm)} × B1  ·  ${count(shortSpan, bottomLong.spacingMm)} × B3',
+      ),
+      Offset(left + pw / 2, topY + ph + 24),
+      color: bar,
+      size: 8,
+    );
     // The total of each top mark, not the per-strip count: the schedule prints
     // one number per mark, and two numbers for the same mark on one screen read
     // as a contradiction however carefully the note explains them.
-    text(sym('${count(longSpan, topShort.spacingMm) * 2} × B2  ·  ${count(shortSpan, topLong.spacingMm) * 2} × B4'),
-        Offset(left + pw / 2, topY - 38), color: top, size: 8);
+    text(
+      sym(
+        '${count(longSpan, topShort.spacingMm) * 2} × B2  ·  ${count(shortSpan, topLong.spacingMm) * 2} × B4',
+      ),
+      Offset(left + pw / 2, topY - 38),
+      color: top,
+      size: 8,
+    );
 
     // Calls sit outside the panel so they never lie on the bars they name.
-    text(sym('B1 Ø${bottomShort.diameter.toStringAsFixed(0)}@${bottomShort.spacingMm.toStringAsFixed(0)}'),
-        Offset(left + pw / 2, topY + ph + 12), color: bar, size: 8.5);
-    text(sym('B3 ${bottomLong.diameter.toStringAsFixed(0)}@${bottomLong.spacingMm.toStringAsFixed(0)}'),
-        Offset(left + pw + 6, topY + ph * 0.72), color: bar, size: 9, leftAlign: true);
-    text(sym('B2 Ø${topShort.diameter.toStringAsFixed(0)}@${topShort.spacingMm.toStringAsFixed(0)}'),
-        Offset(left + pw / 2, topY - 26), color: top, size: 8.5);
-    text(sym('B4 ${topLong.diameter.toStringAsFixed(0)}@${topLong.spacingMm.toStringAsFixed(0)}'),
-        Offset(left - 6, topY + ph * 0.86), color: top, size: 9, rightAlign: true);
+    text(
+      sym(
+        'B1 Ø${bottomShort.diameter.toStringAsFixed(0)}@${bottomShort.spacingMm.toStringAsFixed(0)}',
+      ),
+      Offset(left + pw / 2, topY + ph + 12),
+      color: bar,
+      size: 8.5,
+    );
+    text(
+      sym(
+        'B3 ${bottomLong.diameter.toStringAsFixed(0)}@${bottomLong.spacingMm.toStringAsFixed(0)}',
+      ),
+      Offset(left + pw + 6, topY + ph * 0.72),
+      color: bar,
+      size: 9,
+      leftAlign: true,
+    );
+    text(
+      sym(
+        'B2 Ø${topShort.diameter.toStringAsFixed(0)}@${topShort.spacingMm.toStringAsFixed(0)}',
+      ),
+      Offset(left + pw / 2, topY - 26),
+      color: top,
+      size: 8.5,
+    );
+    text(
+      sym(
+        'B4 ${topLong.diameter.toStringAsFixed(0)}@${topLong.spacingMm.toStringAsFixed(0)}',
+      ),
+      Offset(left - 6, topY + ph * 0.86),
+      color: top,
+      size: 9,
+      rightAlign: true,
+    );
   }
 
   @override
   bool shouldRepaint(covariant SlabPlanPainter old) =>
-      old.longSpan != longSpan || old.shortSpan != shortSpan || old.bottomShort.spacingMm != bottomShort.spacingMm;
+      old.longSpan != longSpan ||
+      old.shortSpan != shortSpan ||
+      old.bottomShort.spacingMm != bottomShort.spacingMm;
 }

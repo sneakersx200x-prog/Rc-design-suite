@@ -44,7 +44,6 @@ class MColors {
   static const passSoft = Color(0xFFE3F5EC);
 }
 
-
 /// The sheet chrome's colours in the two themes. The layout does not change
 /// between them and neither does the brand: the ground, the grid and the ink
 /// invert, and that is all. Every module screen draws from this one palette, so
@@ -147,11 +146,23 @@ class Sheet {
 class MTypeOnNavy {
   const MTypeOnNavy._();
   static TextStyle get title => TextStyle(
-      fontSize: 22, fontWeight: FontWeight.w700, color: Sheet.p.ink, height: 1.2);
+    fontSize: 22,
+    fontWeight: FontWeight.w700,
+    color: Sheet.p.ink,
+    height: 1.2,
+  );
   static TextStyle get body => TextStyle(
-      fontSize: 14, fontWeight: FontWeight.w400, color: Sheet.p.inkSoft, height: 1.35);
+    fontSize: 14,
+    fontWeight: FontWeight.w400,
+    color: Sheet.p.inkSoft,
+    height: 1.35,
+  );
   static TextStyle get caption => TextStyle(
-      fontSize: 12, fontWeight: FontWeight.w400, color: Sheet.p.muted, height: 1.3);
+    fontSize: 12,
+    fontWeight: FontWeight.w400,
+    color: Sheet.p.muted,
+    height: 1.3,
+  );
 }
 
 class MRadius {
@@ -175,20 +186,48 @@ class MSpace {
 class MType {
   const MType._();
   static const display = TextStyle(
-      fontSize: 30, fontWeight: FontWeight.w700, color: MColors.ink, height: 1.15);
+    fontSize: 30,
+    fontWeight: FontWeight.w700,
+    color: MColors.ink,
+    height: 1.15,
+  );
   static const title = TextStyle(
-      fontSize: 22, fontWeight: FontWeight.w700, color: MColors.ink, height: 1.2);
+    fontSize: 22,
+    fontWeight: FontWeight.w700,
+    color: MColors.ink,
+    height: 1.2,
+  );
   static const heading = TextStyle(
-      fontSize: 17, fontWeight: FontWeight.w600, color: MColors.ink, height: 1.25);
+    fontSize: 17,
+    fontWeight: FontWeight.w600,
+    color: MColors.ink,
+    height: 1.25,
+  );
   static const body = TextStyle(
-      fontSize: 15, fontWeight: FontWeight.w400, color: MColors.ink, height: 1.35);
+    fontSize: 15,
+    fontWeight: FontWeight.w400,
+    color: MColors.ink,
+    height: 1.35,
+  );
   static const label = TextStyle(
-      fontSize: 13, fontWeight: FontWeight.w600, color: MColors.muted, height: 1.3);
+    fontSize: 13,
+    fontWeight: FontWeight.w600,
+    color: MColors.muted,
+    height: 1.3,
+  );
   static const caption = TextStyle(
-      fontSize: 12, fontWeight: FontWeight.w400, color: MColors.muted, height: 1.3);
+    fontSize: 12,
+    fontWeight: FontWeight.w400,
+    color: MColors.muted,
+    height: 1.3,
+  );
   static const mono = TextStyle(
-      fontSize: 15, fontWeight: FontWeight.w600, color: MColors.ink, height: 1.3,
-      fontFeatures: [FontFeature.tabularFigures()]);
+    fontSize: 15,
+    fontWeight: FontWeight.w600,
+    color: MColors.ink,
+    height: 1.3,
+    fontFeatures: [FontFeature.tabularFigures()],
+  );
 }
 
 /// The type scale for the navy sheet screens: exactly four levels, plus the
@@ -200,44 +239,60 @@ class MTypeSheet {
 
   /// Level 1: the screen's name.
   static TextStyle get screen => TextStyle(
-      fontSize: 19, fontWeight: FontWeight.w700, color: Sheet.p.ink, height: 1.15, letterSpacing: -0.2);
+    fontSize: 19,
+    fontWeight: FontWeight.w700,
+    color: Sheet.p.ink,
+    height: 1.15,
+    letterSpacing: -0.2,
+  );
 
   /// Level 2: a section inside the screen.
   static TextStyle get section => TextStyle(
-      fontSize: 10.5,
-      fontWeight: FontWeight.w700,
-      color: Sheet.p.inkSoft,
-      height: 1.2,
-      letterSpacing: 2.0);
+    fontSize: 10.5,
+    fontWeight: FontWeight.w700,
+    color: Sheet.p.inkSoft,
+    height: 1.2,
+    letterSpacing: 2.0,
+  );
 
   /// Level 3: an item's own name.
   static TextStyle get item => TextStyle(
-      fontSize: 12, fontWeight: FontWeight.w500, color: Sheet.p.inkSoft, height: 1.25);
+    fontSize: 12,
+    fontWeight: FontWeight.w500,
+    color: Sheet.p.inkSoft,
+    height: 1.25,
+  );
 
   /// Level 4: a value. Tabular figures, so digits line up down a column, and the
   /// heaviest ink on the screen in both themes.
   static TextStyle get value => TextStyle(
-      fontSize: 17,
-      fontWeight: FontWeight.w700,
-      color: Sheet.p.ink,
-      height: 1.2,
-      fontFeatures: const [FontFeature.tabularFigures()]);
+    fontSize: 17,
+    fontWeight: FontWeight.w700,
+    color: Sheet.p.ink,
+    height: 1.2,
+    fontFeatures: const [FontFeature.tabularFigures()],
+  );
 
   /// The quieter things beside a value: its unit, its cell, a state word.
   static TextStyle get unit => TextStyle(
-      fontSize: 9.5, fontWeight: FontWeight.w500, color: Sheet.p.muted, height: 1.2);
+    fontSize: 9.5,
+    fontWeight: FontWeight.w500,
+    color: Sheet.p.muted,
+    height: 1.2,
+  );
   static TextStyle get meta => TextStyle(
-      fontSize: 8.5,
-      fontWeight: FontWeight.w500,
-      color: Sheet.p.mutedDeep,
-      height: 1.2,
-      letterSpacing: 0.7,
-      fontFeatures: const [FontFeature.tabularFigures()]);
+    fontSize: 8.5,
+    fontWeight: FontWeight.w500,
+    color: Sheet.p.mutedDeep,
+    height: 1.2,
+    letterSpacing: 0.7,
+    fontFeatures: const [FontFeature.tabularFigures()],
+  );
   static TextStyle get eyebrow => TextStyle(
-      fontSize: 8.5,
-      fontWeight: FontWeight.w600,
-      color: Sheet.p.muted,
-      height: 1.2,
-      letterSpacing: 1.4);
+    fontSize: 8.5,
+    fontWeight: FontWeight.w600,
+    color: Sheet.p.muted,
+    height: 1.2,
+    letterSpacing: 1.4,
+  );
 }
-

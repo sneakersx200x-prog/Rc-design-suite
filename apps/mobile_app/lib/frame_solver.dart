@@ -16,7 +16,13 @@ import 'dart:math' as math;
 // method and the only honest cross-check available without his frame.
 
 class FrameNode {
-  FrameNode({required this.x, required this.y, this.fixX = false, this.fixY = false, this.fixR = false});
+  FrameNode({
+    required this.x,
+    required this.y,
+    this.fixX = false,
+    this.fixY = false,
+    this.fixR = false,
+  });
   final double x, y;
   final bool fixX, fixY, fixR;
   int dofX = -1, dofY = -1, dofR = -1;
@@ -54,7 +60,11 @@ class FrameMember {
 }
 
 class FrameResult {
-  FrameResult({required this.displacements, required this.memberEndForces, required this.reactions});
+  FrameResult({
+    required this.displacements,
+    required this.memberEndForces,
+    required this.reactions,
+  });
   final List<double> displacements;
 
   /// Per member: axial at i, shear at i, moment at i, axial at j, shear at j,
@@ -62,7 +72,8 @@ class FrameResult {
   final List<List<double>> memberEndForces;
   final Map<int, List<double>> reactions;
 
-  double momentAt(int member, {required bool atJ}) => memberEndForces[member][atJ ? 5 : 2];
+  double momentAt(int member, {required bool atJ}) =>
+      memberEndForces[member][atJ ? 5 : 2];
 }
 
 class Frame {
@@ -73,7 +84,10 @@ class Frame {
 
   late final List<double> _lengths = [
     for (final m in members)
-      math.sqrt(math.pow(nodes[m.j].x - nodes[m.i].x, 2) + math.pow(nodes[m.j].y - nodes[m.i].y, 2)),
+      math.sqrt(
+        math.pow(nodes[m.j].x - nodes[m.i].x, 2) +
+            math.pow(nodes[m.j].y - nodes[m.i].y, 2),
+      ),
   ];
 
   double memberLength(int m) => _lengths[m];
@@ -84,7 +98,11 @@ class Frame {
     final c = (p.x - n.x) / l, s = (p.y - n.y) / l;
     final ea = m.eModulusKNm2 * m.areaM2 / l;
     final ei = m.eModulusKNm2 * m.inertiaM4;
-    final a = ea, b = 12 * ei / (l * l * l), cc = 6 * ei / (l * l), d = 4 * ei / l, e = 2 * ei / l;
+    final a = ea,
+        b = 12 * ei / (l * l * l),
+        cc = 6 * ei / (l * l),
+        d = 4 * ei / l,
+        e = 2 * ei / l;
     final t = <List<double>>[
       [a, 0, 0, -a, 0, 0],
       [0, b, cc, 0, -b, cc],
@@ -167,8 +185,12 @@ class Frame {
       final l = _lengths[mi];
       final (km, fe) = _condensed(m, l);
       final map = [
-        nodes[m.i].dofX, nodes[m.i].dofY, nodes[m.i].dofR,
-        nodes[m.j].dofX, nodes[m.j].dofY, nodes[m.j].dofR,
+        nodes[m.i].dofX,
+        nodes[m.i].dofY,
+        nodes[m.i].dofR,
+        nodes[m.j].dofX,
+        nodes[m.j].dofY,
+        nodes[m.j].dofR,
       ];
       for (var a = 0; a < 6; a++) {
         final ra = map[a];
@@ -188,8 +210,12 @@ class Frame {
       final km = _k(m, l);
       final fe = _fixedEnd(m, l);
       final map = [
-        nodes[m.i].dofX, nodes[m.i].dofY, nodes[m.i].dofR,
-        nodes[m.j].dofX, nodes[m.j].dofY, nodes[m.j].dofR,
+        nodes[m.i].dofX,
+        nodes[m.i].dofY,
+        nodes[m.i].dofR,
+        nodes[m.j].dofX,
+        nodes[m.j].dofY,
+        nodes[m.j].dofR,
       ];
       final du = [for (final d in map) d >= 0 ? u[d] : 0.0];
       // A released end does not share the node's rotation: the member's own
@@ -251,7 +277,11 @@ class Frame {
       }
       reactions[ni] = r;
     }
-    return FrameResult(displacements: u, memberEndForces: endForces, reactions: reactions);
+    return FrameResult(
+      displacements: u,
+      memberEndForces: endForces,
+      reactions: reactions,
+    );
   }
 }
 
@@ -286,7 +316,9 @@ List<double> _gauss(List<List<double>> a0, List<double> b0) {
       if (a[r][col].abs() > a[piv][col].abs()) piv = r;
     }
     if (a[piv][col].abs() < 1e-12) {
-      throw StateError('the frame is unstable: zero pivot at degree of freedom $col');
+      throw StateError(
+        'the frame is unstable: zero pivot at degree of freedom $col',
+      );
     }
     if (piv != col) {
       final tr = a[piv];

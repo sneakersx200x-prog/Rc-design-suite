@@ -59,7 +59,10 @@ class _SectionPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     const left = 34.0, right = 18.0, top = 16.0, bottom = 34.0;
-    final s = math.min((size.width - left - right) / widthMm, (size.height - top - bottom) / depthMm);
+    final s = math.min(
+      (size.width - left - right) / widthMm,
+      (size.height - top - bottom) / depthMm,
+    );
     final ox = left + (size.width - left - right - widthMm * s) / 2;
     final oy = top + (size.height - top - bottom - depthMm * s) / 2;
     final r = Rect.fromLTWH(ox, oy, widthMm * s, depthMm * s);
@@ -90,11 +93,18 @@ class _SectionPainter extends CustomPainter {
 
     // Stirrup.
     final st = Rect.fromLTRB(
-      r.left + cover * s, r.top + cover * s, r.right - cover * s, r.bottom - cover * s);
-    canvas.drawRect(st, Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.1
-      ..color = MColors.blue500.withValues(alpha: 0.55));
+      r.left + cover * s,
+      r.top + cover * s,
+      r.right - cover * s,
+      r.bottom - cover * s,
+    );
+    canvas.drawRect(
+      st,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.1
+        ..color = MColors.blue500.withValues(alpha: 0.55),
+    );
 
     // Bars: the count the steel area asks for, at the bar diameter shown.
     final areaOne = math.pi * barDia * barDia / 4;
@@ -106,7 +116,11 @@ class _SectionPainter extends CustomPainter {
       final step = n > 1 ? usable / (n - 1) : 0.0;
       final y = bottomRow ? r.bottom - inset : r.top + inset;
       for (var i = 0; i < n; i++) {
-        canvas.drawCircle(Offset(r.left + inset + step * i, y), math.max(2.2, barDia / 2 * s), accent);
+        canvas.drawCircle(
+          Offset(r.left + inset + step * i, y),
+          math.max(2.2, barDia / 2 * s),
+          accent,
+        );
       }
     }
 
@@ -119,24 +133,35 @@ class _SectionPainter extends CustomPainter {
     canvas.drawLine(Offset(r.left, bY - 4), Offset(r.left, bY + 4), dim);
     canvas.drawLine(Offset(r.right, bY - 4), Offset(r.right, bY + 4), dim);
     canvas.drawLine(Offset(r.left, r.bottom + 2), Offset(r.left, bY - 4), dim);
-    canvas.drawLine(Offset(r.right, r.bottom + 2), Offset(r.right, bY - 4), dim);
+    canvas.drawLine(
+      Offset(r.right, r.bottom + 2),
+      Offset(r.right, bY - 4),
+      dim,
+    );
     _label(canvas, 'b = ${_n(widthMm)}', Offset(r.center.dx, bY + 11));
 
     final tX = r.left - 16;
     canvas.drawLine(Offset(tX, r.top), Offset(tX, r.bottom), dim);
     canvas.drawLine(Offset(tX - 4, r.top), Offset(tX + 4, r.top), dim);
     canvas.drawLine(Offset(tX - 4, r.bottom), Offset(tX + 4, r.bottom), dim);
-    _label(canvas, 't = ${_n(depthMm)}', Offset(tX - 12, r.center.dy), rotate: -math.pi / 2);
+    _label(
+      canvas,
+      't = ${_n(depthMm)}',
+      Offset(tX - 12, r.center.dy),
+      rotate: -math.pi / 2,
+    );
   }
 
-  String _n(double v) => v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
+  String _n(double v) =>
+      v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
 
   void _label(Canvas canvas, String text, Offset at, {double rotate = 0}) {
     final tp = TextPainter(
       text: TextSpan(
         text: text,
         style: const TextStyle(
-          fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
+          fontFamily: 'Manrope',
+          fontFamilyFallback: ['NotoSansArabic'],
           fontSize: 9.5,
           letterSpacing: 0.9,
           fontWeight: FontWeight.w600,
@@ -191,7 +216,11 @@ class _MomentPainter extends CustomPainter {
     const left = 26.0, right = 26.0, top = 22.0, bottom = 30.0;
     final w = size.width - left - right;
     final h = size.height - top - bottom;
-    final maxM = [muPos.abs(), muNegLeft.abs(), muNegRight.abs()].reduce(math.max);
+    final maxM = [
+      muPos.abs(),
+      muNegLeft.abs(),
+      muNegRight.abs(),
+    ].reduce(math.max);
     if (maxM <= 0) return;
 
     final ink = Paint()
@@ -239,23 +268,41 @@ class _MomentPainter extends CustomPainter {
     ]) {
       final p = e[0] as Offset;
       canvas.drawLine(Offset(p.dx, p.dy - 3), Offset(p.dx, p.dy + 3), ink);
-      _label(canvas, e[1] as String, Offset(p.dx + (p.dx == x0 ? 2 : -2), p.dy - 10),
-          align: p.dx == x0 ? TextAlign.left : TextAlign.right);
+      _label(
+        canvas,
+        e[1] as String,
+        Offset(p.dx + (p.dx == x0 ? 2 : -2), p.dy - 10),
+        align: p.dx == x0 ? TextAlign.left : TextAlign.right,
+      );
     }
-    _label(canvas, 'M+ ${muPos.toStringAsFixed(2)}', Offset((x0 + x1) / 2, mP + 10));
+    _label(
+      canvas,
+      'M+ ${muPos.toStringAsFixed(2)}',
+      Offset((x0 + x1) / 2, mP + 10),
+    );
 
     // Span dimension under the supports.
     final dY = baseY + 18;
     canvas.drawLine(Offset(x0, dY), Offset(x1, dY), soft);
-    _label(canvas, 'L = ${spanM.toStringAsFixed(2)} m', Offset((x0 + x1) / 2, dY + 9));
+    _label(
+      canvas,
+      'L = ${spanM.toStringAsFixed(2)} m',
+      Offset((x0 + x1) / 2, dY + 9),
+    );
   }
 
-  void _label(Canvas canvas, String text, Offset at, {TextAlign align = TextAlign.center}) {
+  void _label(
+    Canvas canvas,
+    String text,
+    Offset at, {
+    TextAlign align = TextAlign.center,
+  }) {
     final tp = TextPainter(
       text: TextSpan(
         text: text,
         style: const TextStyle(
-          fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'],
+          fontFamily: 'Manrope',
+          fontFamilyFallback: ['NotoSansArabic'],
           fontSize: 9.5,
           letterSpacing: 0.7,
           fontWeight: FontWeight.w600,
@@ -264,11 +311,16 @@ class _MomentPainter extends CustomPainter {
       ),
       textDirection: TextDirection.ltr,
     )..layout();
-    final dx = align == TextAlign.center ? -tp.width / 2 : (align == TextAlign.left ? 0 : -tp.width);
+    final dx = align == TextAlign.center
+        ? -tp.width / 2
+        : (align == TextAlign.left ? 0 : -tp.width);
     tp.paint(canvas, Offset(at.dx + dx, at.dy - tp.height / 2));
   }
 
   @override
   bool shouldRepaint(covariant _MomentPainter old) =>
-      old.muPos != muPos || old.muNegLeft != muNegLeft || old.muNegRight != muNegRight || old.spanM != spanM;
+      old.muPos != muPos ||
+      old.muNegLeft != muNegLeft ||
+      old.muNegRight != muNegRight ||
+      old.spanM != spanM;
 }

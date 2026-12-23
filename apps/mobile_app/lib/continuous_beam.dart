@@ -75,8 +75,16 @@ class BeamPoint {
 }
 
 class BeamSpanResult {
-  BeamSpanResult(this.span, this.leftMoment, this.rightMoment, this.points,
-      this.leftReaction, this.rightReaction, this.maxSagging, this.maxHogging);
+  BeamSpanResult(
+    this.span,
+    this.leftMoment,
+    this.rightMoment,
+    this.points,
+    this.leftReaction,
+    this.rightReaction,
+    this.maxSagging,
+    this.maxHogging,
+  );
 
   final BeamSpan span;
   final double leftMoment, rightMoment;
@@ -116,7 +124,8 @@ class ContinuousBeam {
       if (row > 0) lower[row] = left.lengthM;
       diag[row] = 2 * (left.lengthM + right.lengthM);
       if (row < size - 1) upper[row] = right.lengthM;
-      rhs[row] = -6 *
+      rhs[row] =
+          -6 *
           (left.m0FirstMoment() / left.lengthM +
               (right.m0Area() * right.lengthM - right.m0FirstMoment()) /
                   right.lengthM);
@@ -150,15 +159,12 @@ class ContinuousBeam {
       double vAt(double x) {
         var v = slope + s.wKnm * (l / 2 - x);
         for (final p in s.pointLoads) {
-          v += x > p.atM
-              ? -p.kn * p.atM / l
-              : p.kn * (l - p.atM) / l;
+          v += x > p.atM ? -p.kn * p.atM / l : p.kn * (l - p.atM) / l;
         }
         return v;
       }
 
-      double mAt(double x) =>
-          ma * (1 - x / l) + mb * (x / l) + s.m0(x);
+      double mAt(double x) => ma * (1 - x / l) + mb * (x / l) + s.m0(x);
 
       final xs = <double>{0.0, l};
       for (var k = 1; k <= 40; k++) {
@@ -219,7 +225,12 @@ class ContinuousBeam {
 }
 
 class ContinuousBeamResult {
-  ContinuousBeamResult(this.spans, this.supportMoments, this.reactions, this.spanResults);
+  ContinuousBeamResult(
+    this.spans,
+    this.supportMoments,
+    this.reactions,
+    this.spanResults,
+  );
   final List<BeamSpan> spans;
   final List<double> supportMoments;
   final List<double> reactions;
@@ -233,8 +244,7 @@ class ContinuousBeamResult {
 
   /// The moment the section is designed for: the larger of the sagging peak and
   /// the hogging peak at any support, as an absolute value.
-  double get designMoment =>
-      math.max(maxSagging, maxHogging.abs());
+  double get designMoment => math.max(maxSagging, maxHogging.abs());
 
   /// The shear arriving at each support from one side. A support reaction is
   /// what both spans push in together; the section is designed for what comes
@@ -251,8 +261,7 @@ class ContinuousBeamResult {
   }
 
   /// The largest one-sided shear, before the column it frames into is taken off.
-  double get designShearOneSide =>
-      oneSidedShearAtSupports.fold(0.0, math.max);
+  double get designShearOneSide => oneSidedShearAtSupports.fold(0.0, math.max);
 
   /// The shear at the face of the column at the governing support: the
   /// one-sided shear less the load on the half column the section sits clear
@@ -271,8 +280,7 @@ class ContinuousBeamResult {
 
   /// The largest reaction, kept for the equilibrium line on the card. It is not
   /// a design shear.
-  double get designShear =>
-      reactions.map((r) => r.abs()).fold(0.0, math.max);
+  double get designShear => reactions.map((r) => r.abs()).fold(0.0, math.max);
 
   /// Labelled critical points across the whole beam, in order along it, with the
   /// chainage measured from the first span's left end.
@@ -283,8 +291,14 @@ class ContinuousBeamResult {
       final r = spanResults[i];
       for (final p in r.points) {
         if (p.label != null) {
-          out.add(BeamPoint(offset + p.xM, p.vKn, p.mKnm,
-              i == 0 && p.xM == 0 ? 'support 1' : p.label));
+          out.add(
+            BeamPoint(
+              offset + p.xM,
+              p.vKn,
+              p.mKnm,
+              i == 0 && p.xM == 0 ? 'support 1' : p.label,
+            ),
+          );
         }
       }
       offset += r.span.lengthM;

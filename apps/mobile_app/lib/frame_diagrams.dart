@@ -21,7 +21,11 @@ import 'line_frame.dart';
 
 /// One sampled diagram: the values along a member, from its i end to its j end.
 class MemberDiagram {
-  const MemberDiagram({required this.values, required this.minValue, required this.maxValue});
+  const MemberDiagram({
+    required this.values,
+    required this.minValue,
+    required this.maxValue,
+  });
   final List<double> values;
   final double minValue, maxValue;
 }
@@ -57,10 +61,15 @@ const _samples = 17;
 
 /// Sample a member's diagram for one solved case.
 ({List<double> m, List<double> v, List<double> n}) _sample(
-    LineFrameMesh mesh, FrameResult result, int member) {
+  LineFrameMesh mesh,
+  FrameResult result,
+  int member,
+) {
   final m = mesh.members[member];
-  final len = math.sqrt(math.pow(mesh.nodes[m.j].x - mesh.nodes[m.i].x, 2) +
-      math.pow(mesh.nodes[m.j].y - mesh.nodes[m.i].y, 2));
+  final len = math.sqrt(
+    math.pow(mesh.nodes[m.j].x - mesh.nodes[m.i].x, 2) +
+        math.pow(mesh.nodes[m.j].y - mesh.nodes[m.i].y, 2),
+  );
   final e = result.memberEndForces[member];
   // e[2] and e[5] are the member-end moments in the solver's own end-force
   // sense, which is opposite at the j end: hogging there arrives with a plus
@@ -106,7 +115,9 @@ FrameActionEnvelope envelopeLineFrame(BuildingModel model, BeamLine line) {
     final mesh = buildLineFrame(model, line, w);
     final result = Frame(nodes: mesh.nodes, members: mesh.members).solve();
     solved++;
-    final mm = <int, MemberDiagram>{}, vv = <int, MemberDiagram>{}, nn = <int, MemberDiagram>{};
+    final mm = <int, MemberDiagram>{},
+        vv = <int, MemberDiagram>{},
+        nn = <int, MemberDiagram>{};
     for (var i = 0; i < mesh.members.length; i++) {
       final s = _sample(mesh, result, i);
       final prevM = moment?[i];
@@ -132,23 +143,41 @@ FrameActionEnvelope envelopeLineFrame(BuildingModel model, BeamLine line) {
       // The diagram drawn is the larger of the two envelopes at each point, in
       // absolute value, so one curve carries the worst of both signs.
       mm[i] = MemberDiagram(
-        values: [for (var k = 0; k < _samples; k++) maxs[k].abs() >= mins[k].abs() ? maxs[k] : mins[k]],
+        values: [
+          for (var k = 0; k < _samples; k++)
+            maxs[k].abs() >= mins[k].abs() ? maxs[k] : mins[k],
+        ],
         minValue: mins.reduce(math.min),
         maxValue: maxs.reduce(math.max),
       );
       vv[i] = MemberDiagram(
-        values: [for (var k = 0; k < _samples; k++) maxsV[k].abs() >= minsV[k].abs() ? maxsV[k] : minsV[k]],
+        values: [
+          for (var k = 0; k < _samples; k++)
+            maxsV[k].abs() >= minsV[k].abs() ? maxsV[k] : minsV[k],
+        ],
         minValue: minsV.reduce(math.min),
         maxValue: maxsV.reduce(math.max),
       );
       nn[i] = MemberDiagram(
-        values: [for (var k = 0; k < _samples; k++) maxsN[k].abs() >= minsN[k].abs() ? maxsN[k] : minsN[k]],
+        values: [
+          for (var k = 0; k < _samples; k++)
+            maxsN[k].abs() >= minsN[k].abs() ? maxsN[k] : minsN[k],
+        ],
         minValue: minsN.reduce(math.min),
         maxValue: maxsN.reduce(math.max),
       );
-      maxM = math.max(maxM, math.max(mm[i]!.minValue.abs(), mm[i]!.maxValue.abs()));
-      maxV = math.max(maxV, math.max(vv[i]!.minValue.abs(), vv[i]!.maxValue.abs()));
-      maxN = math.max(maxN, math.max(nn[i]!.minValue.abs(), nn[i]!.maxValue.abs()));
+      maxM = math.max(
+        maxM,
+        math.max(mm[i]!.minValue.abs(), mm[i]!.maxValue.abs()),
+      );
+      maxV = math.max(
+        maxV,
+        math.max(vv[i]!.minValue.abs(), vv[i]!.maxValue.abs()),
+      );
+      maxN = math.max(
+        maxN,
+        math.max(nn[i]!.minValue.abs(), nn[i]!.maxValue.abs()),
+      );
     }
     moment = mm;
     shear = vv;
@@ -158,7 +187,9 @@ FrameActionEnvelope envelopeLineFrame(BuildingModel model, BeamLine line) {
   // Dead on every span, then every live pattern on top of it.
   run([for (var i = 0; i < dead.length; i++) dead[i]]);
   for (final p in patterns) {
-    run([for (var i = 0; i < dead.length; i++) dead[i] + (p[i] ? live[i] : 0.0)]);
+    run([
+      for (var i = 0; i < dead.length; i++) dead[i] + (p[i] ? live[i] : 0.0),
+    ]);
   }
 
   final mesh = buildLineFrame(model, line, dead);

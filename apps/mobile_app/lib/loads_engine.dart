@@ -37,9 +37,17 @@ class LoadsInputs {
   final double gammaL; // -      Tables!C10
 
   static const Map<String, String> cells = {
-    'gConc': 'C30', 'tSlab': 'I11', 'finishes': 'C23', 'plaster': 'C24',
-    'partitions': 'C76', 'extra': 'C77', 'roofFinishes': 'C78',
-    'live': 'C135', 'roofLive': 'C79', 'gammaD': 'C9', 'gammaL': 'C10',
+    'gConc': 'C30',
+    'tSlab': 'I11',
+    'finishes': 'C23',
+    'plaster': 'C24',
+    'partitions': 'C76',
+    'extra': 'C77',
+    'roofFinishes': 'C78',
+    'live': 'C135',
+    'roofLive': 'C79',
+    'gammaD': 'C9',
+    'gammaL': 'C10',
   };
 }
 
@@ -70,23 +78,30 @@ class LoadsResult {
   final double service; // C35  wD_f + wL_f
 
   static const Map<String, String> cells = {
-    'selfWeight': 'C27', 'superDead': 'C25', 'deadFloor': 'C28', 'deadRoof': 'C29',
-    'liveFloor': 'C30', 'liveRoof': 'C31', 'ultimateFloor': 'C32',
-    'ultimateRoof': 'C33', 'ultimate': 'C34', 'service': 'C35',
+    'selfWeight': 'C27',
+    'superDead': 'C25',
+    'deadFloor': 'C28',
+    'deadRoof': 'C29',
+    'liveFloor': 'C30',
+    'liveRoof': 'C31',
+    'ultimateFloor': 'C32',
+    'ultimateRoof': 'C33',
+    'ultimate': 'C34',
+    'service': 'C35',
   };
 
   Map<String, double> get byName => {
-        'selfWeight': selfWeight,
-        'superDead': superDead,
-        'deadFloor': deadFloor,
-        'deadRoof': deadRoof,
-        'liveFloor': liveFloor,
-        'liveRoof': liveRoof,
-        'ultimateFloor': ultimateFloor,
-        'ultimateRoof': ultimateRoof,
-        'ultimate': ultimate,
-        'service': service,
-      };
+    'selfWeight': selfWeight,
+    'superDead': superDead,
+    'deadFloor': deadFloor,
+    'deadRoof': deadRoof,
+    'liveFloor': liveFloor,
+    'liveRoof': liveRoof,
+    'ultimateFloor': ultimateFloor,
+    'ultimateRoof': ultimateRoof,
+    'ultimate': ultimate,
+    'service': service,
+  };
 }
 
 /// The chain, in the order his sheet runs it.
@@ -136,8 +151,19 @@ LoadsInputs? workbookLoads(Workbook wb) {
   final roofLive = _num(wb, inputs, 'C79');
   final gammaD = _num(wb, tables, 'C9');
   final gammaL = _num(wb, tables, 'C10');
-  if ([gConc, tSlab, finishes, plaster, partitions, extra, roofFinishes, live, roofLive, gammaD, gammaL]
-      .any((v) => v == null)) {
+  if ([
+    gConc,
+    tSlab,
+    finishes,
+    plaster,
+    partitions,
+    extra,
+    roofFinishes,
+    live,
+    roofLive,
+    gammaD,
+    gammaL,
+  ].any((v) => v == null)) {
     return null;
   }
   return LoadsInputs(
@@ -191,15 +217,15 @@ const Map<String, double> referenceLoads = {
 
 /// The inputs a new project starts from: his file's values.
 LoadsInputs referenceLoadsInputs() => const LoadsInputs(
-      gConc: 25,
-      tSlab: 140,
-      finishes: 1.995,
-      plaster: 0.4,
-      partitions: 1,
-      extra: 0,
-      roofFinishes: 2,
-      live: 2,
-      roofLive: 2,
-      gammaD: 1.4,
-      gammaL: 1.6,
-    );
+  gConc: 25,
+  tSlab: 140,
+  finishes: 1.995,
+  plaster: 0.4,
+  partitions: 1,
+  extra: 0,
+  roofFinishes: 2,
+  live: 2,
+  roofLive: 2,
+  gammaD: 1.4,
+  gammaL: 1.6,
+);

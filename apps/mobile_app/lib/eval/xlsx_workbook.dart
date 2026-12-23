@@ -38,19 +38,25 @@ class XlsxWorkbook {
 
     Uint8List? part(String name) {
       for (final f in archive.files) {
-        if (f.name == name && f.isFile) return Uint8List.fromList(f.content as List<int>);
+        if (f.name == name && f.isFile)
+          return Uint8List.fromList(f.content as List<int>);
       }
       return null;
     }
 
     final wbXml = part('xl/workbook.xml');
     if (wbXml == null) {
-      throw const FormatException('this file is not a workbook: xl/workbook.xml is missing');
+      throw const FormatException(
+        'this file is not a workbook: xl/workbook.xml is missing',
+      );
     }
     final wbText = utf8.decode(wbXml, allowMalformed: true);
 
     // Sheet name to part name, through the relationship ids.
-    final relsText = utf8.decode(part('xl/_rels/workbook.xml.rels') ?? Uint8List(0), allowMalformed: true);
+    final relsText = utf8.decode(
+      part('xl/_rels/workbook.xml.rels') ?? Uint8List(0),
+      allowMalformed: true,
+    );
     final relTarget = <String, String>{};
     for (final m in RegExp(r'<Relationship\b[^>]*>').allMatches(relsText)) {
       final tag = m.group(0)!;
@@ -72,7 +78,9 @@ class XlsxWorkbook {
     }
 
     final names = <String, String>{};
-    for (final m in RegExp(r'<definedName\b[^>]*>([\s\S]*?)</definedName>').allMatches(wbText)) {
+    for (final m in RegExp(
+      r'<definedName\b[^>]*>([\s\S]*?)</definedName>',
+    ).allMatches(wbText)) {
       final tag = m.group(0)!;
       final name = _attr(tag, 'name');
       if (name == null) continue;
@@ -95,8 +103,10 @@ class XlsxWorkbook {
       if (only != null && !only.contains(entry.key)) continue;
       final partBytes = part(entry.value);
       if (partBytes == null) continue;
-      sheets[entry.key] =
-          _cells(_stripPrefixes(utf8.decode(partBytes, allowMalformed: true)), sst);
+      sheets[entry.key] = _cells(
+        _stripPrefixes(utf8.decode(partBytes, allowMalformed: true)),
+        sst,
+      );
     }
 
     return Workbook(sheets, names, storedOnly: true);
@@ -107,18 +117,24 @@ class XlsxWorkbook {
   /// file reads as empty. The prefix is dropped here, before anything else
   /// looks at the text. Attribute names such as `r:id` are left alone: only a
   /// tag that opens a name is rewritten.
-  static String _stripPrefixes(String xml) =>
-      xml.replaceAllMapped(RegExp(r'<(/?)([A-Za-z_][\w.-]*):'), (m) => '<${m.group(1) ?? ''}');
+  static String _stripPrefixes(String xml) => xml.replaceAllMapped(
+    RegExp(r'<(/?)([A-Za-z_][\w.-]*):'),
+    (m) => '<${m.group(1) ?? ''}',
+  );
 
   static Map<String, Cell> _cells(String xml, _SstTable Function() sst) {
     final out = <String, Cell>{};
-    for (final m in RegExp(r'<c\b([^>]*?)(?:/>|>([\s\S]*?)</c>)').allMatches(xml)) {
+    for (final m in RegExp(
+      r'<c\b([^>]*?)(?:/>|>([\s\S]*?)</c>)',
+    ).allMatches(xml)) {
       final attrs = m.group(1) ?? '';
       final body = m.group(2) ?? '';
       final ref = _attr(attrs, 'r');
       if (ref == null) continue;
       final type = _attr(attrs, 't');
-      final formula = RegExp(r'<f\b[^>]*>([\s\S]*?)</f>').firstMatch(body)?.group(1);
+      final formula = RegExp(r'<f\b[^>]*>([\s\S]*?)</f>')
+          .firstMatch(body)
+          ?.group(1);
 
       String? raw;
       final vm = RegExp(r'<v>([\s\S]*?)</v>').firstMatch(body);
@@ -127,7 +143,10 @@ class XlsxWorkbook {
       } else if (type == 'inlineStr') {
         final im = RegExp(r'<is>([\s\S]*?)</is>').firstMatch(body);
         if (im != null) {
-          raw = RegExp(r'<t[^>]*>([\s\S]*?)</t>').allMatches(im.group(1)!).map((t) => t.group(1)!).join();
+          raw = RegExp(r'<t[^>]*>([\s\S]*?)</t>')
+              .allMatches(im.group(1)!)
+              .map((t) => t.group(1)!)
+              .join();
         }
       }
 

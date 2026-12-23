@@ -434,7 +434,7 @@ class _Header extends StatelessWidget {
                 size: 18,
                 color: Sheet.p.muted,
               ),
-              tooltip: 'Settings',
+              tooltip: tr('Settings'),
             ),
           ],
         ),
@@ -548,7 +548,7 @@ class _ProjectCard extends StatelessWidget {
                 Row(
                   children: [
                     _Chip(
-                      open && verdict != null ? verdict! : 'NO RESULTS YET',
+                      open && verdict != null ? verdict! : tr('NO RESULTS YET'),
                       accent: open && verdict != null,
                     ),
                   ],
@@ -755,7 +755,7 @@ class _WorkbookCardState extends State<WorkbookCard> {
               const Expanded(child: HairRule()),
               const SizedBox(width: 10),
               Text(
-                s == null ? 'NONE OPEN' : 'YOUR FILE',
+                s == null ? tr('NONE OPEN') : tr('YOUR FILE'),
                 style: TextStyle(
                   fontFamily: 'Manrope',
                   fontFamilyFallback: ['NotoSansArabic'],
@@ -769,7 +769,7 @@ class _WorkbookCardState extends State<WorkbookCard> {
           ),
           const SizedBox(height: 10),
           Text(
-            s == null ? 'No workbook open' : s.fileName,
+            s == null ? tr('No workbook open') : s.fileName,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
@@ -783,7 +783,7 @@ class _WorkbookCardState extends State<WorkbookCard> {
           const SizedBox(height: 4),
           Text(
             s == null
-                ? 'Open your own .xlsx. Nothing is bundled with the app.'
+                ? tr('Open your own .xlsx. Nothing is bundled with the app.')
                 : '${s.sizeLabel} - read from your device; every value is the one the file stored'
                       '${ms == null ? '' : ', opened in ${(ms / 1000).toStringAsFixed(1)} s'}',
             style: TextStyle(
@@ -850,7 +850,9 @@ class _WorkbookCardState extends State<WorkbookCard> {
               child: Text(
                 _busy
                     ? 'READING THE FILE...'
-                    : (s == null ? 'OPEN WORKBOOK' : 'OPEN A DIFFERENT FILE'),
+                    : (s == null
+                          ? tr('OPEN WORKBOOK')
+                          : tr('OPEN A DIFFERENT FILE')),
                 style: TextStyle(
                   fontFamily: 'Manrope',
                   fontFamilyFallback: ['NotoSansArabic'],

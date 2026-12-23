@@ -97,7 +97,11 @@ class Elevation {
   static List<BoxShadow> card(Palette p) => p.brightness == Brightness.dark
       ? const []
       : const [
-          BoxShadow(color: Color(0x0F172436), blurRadius: 12, offset: Offset(0, 2)),
+          BoxShadow(
+            color: Color(0x0F172436),
+            blurRadius: 12,
+            offset: Offset(0, 2),
+          ),
         ];
 }
 
@@ -119,65 +123,85 @@ class Type {
   static const List<FontFeature> tabular = [FontFeature.tabularFigures()];
 
   static TextStyle display(Palette p) => TextStyle(
-      fontFamilyFallback: arabicFallback,
-      fontFamily: ui,
-      fontSize: 30,
-      height: 1.15,
-      fontWeight: FontWeight.w700,
-      letterSpacing: -0.4,
-      color: p.textPrimary);
+    fontFamilyFallback: arabicFallback,
+    fontFamily: ui,
+    fontSize: 30,
+    height: 1.15,
+    fontWeight: FontWeight.w700,
+    letterSpacing: -0.4,
+    color: p.textPrimary,
+  );
 
   static TextStyle title(Palette p) => TextStyle(
-      fontFamilyFallback: arabicFallback,
-      fontFamily: ui, fontSize: 18, height: 1.25, fontWeight: FontWeight.w700, color: p.textPrimary);
+    fontFamilyFallback: arabicFallback,
+    fontFamily: ui,
+    fontSize: 18,
+    height: 1.25,
+    fontWeight: FontWeight.w700,
+    color: p.textPrimary,
+  );
 
   static TextStyle body(Palette p) => TextStyle(
-      fontFamilyFallback: arabicFallback,
-      fontFamily: ui, fontSize: 13, height: 1.45, fontWeight: FontWeight.w500, color: p.textPrimary);
+    fontFamilyFallback: arabicFallback,
+    fontFamily: ui,
+    fontSize: 13,
+    height: 1.45,
+    fontWeight: FontWeight.w500,
+    color: p.textPrimary,
+  );
 
   static TextStyle caption(Palette p) => TextStyle(
-      fontFamilyFallback: arabicFallback,
-      fontFamily: ui, fontSize: 11, height: 1.4, fontWeight: FontWeight.w500, color: p.textSecondary);
+    fontFamilyFallback: arabicFallback,
+    fontFamily: ui,
+    fontSize: 11,
+    height: 1.4,
+    fontWeight: FontWeight.w500,
+    color: p.textSecondary,
+  );
 
   static TextStyle label(Palette p) => TextStyle(
-      fontFamilyFallback: arabicFallback,
-      fontFamily: ui,
-      fontSize: 10,
-      height: 1.2,
-      fontWeight: FontWeight.w700,
-      letterSpacing: 1.6,
-      color: p.textSecondary);
+    fontFamilyFallback: arabicFallback,
+    fontFamily: ui,
+    fontSize: 10,
+    height: 1.2,
+    fontWeight: FontWeight.w700,
+    letterSpacing: 1.6,
+    color: p.textSecondary,
+  );
 
   /// A value on a card: the number a designer reads first.
   static TextStyle value(Palette p) => TextStyle(
-      fontFamilyFallback: arabicFallback,
-      fontFamily: numeric,
-      fontSize: 15,
-      height: 1.2,
-      fontWeight: FontWeight.w700,
-      fontFeatures: tabular,
-      color: p.textPrimary);
+    fontFamilyFallback: arabicFallback,
+    fontFamily: numeric,
+    fontSize: 15,
+    height: 1.2,
+    fontWeight: FontWeight.w700,
+    fontFeatures: tabular,
+    color: p.textPrimary,
+  );
 
   /// A value that decides something: bigger, still tabular.
   static TextStyle valueLarge(Palette p) => TextStyle(
-      fontFamilyFallback: arabicFallback,
-      fontFamily: numeric,
-      fontSize: 26,
-      height: 1.1,
-      fontWeight: FontWeight.w700,
-      fontFeatures: tabular,
-      color: p.textPrimary);
+    fontFamilyFallback: arabicFallback,
+    fontFamily: numeric,
+    fontSize: 26,
+    height: 1.1,
+    fontWeight: FontWeight.w700,
+    fontFeatures: tabular,
+    color: p.textPrimary,
+  );
 
   /// A unit or a code reference beside a value: small, secondary, tabular so it
   /// does not shift the number it belongs to.
   static TextStyle unit(Palette p) => TextStyle(
-      fontFamilyFallback: arabicFallback,
-      fontFamily: numeric,
-      fontSize: 11,
-      height: 1.2,
-      fontWeight: FontWeight.w600,
-      fontFeatures: tabular,
-      color: p.textSecondary);
+    fontFamilyFallback: arabicFallback,
+    fontFamily: numeric,
+    fontSize: 11,
+    height: 1.2,
+    fontWeight: FontWeight.w600,
+    fontFeatures: tabular,
+    color: p.textSecondary,
+  );
 }
 
 /// The theme itself. One call per brightness, used by MaterialApp and by any
@@ -250,9 +274,13 @@ ThemeData buildAstructTheme(Brightness brightness) {
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         backgroundColor: p.brand,
-        foregroundColor: brightness == Brightness.dark ? p.background : Colors.white,
+        foregroundColor: brightness == Brightness.dark
+            ? p.background
+            : Colors.white,
         textStyle: Type.body(p).copyWith(fontWeight: FontWeight.w700),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.control)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(Radii.control),
+        ),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
@@ -260,11 +288,16 @@ ThemeData buildAstructTheme(Brightness brightness) {
         foregroundColor: p.textPrimary,
         side: BorderSide(color: p.border),
         textStyle: Type.body(p).copyWith(fontWeight: FontWeight.w600),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.control)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(Radii.control),
+        ),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
-      style: TextButton.styleFrom(foregroundColor: p.brand, textStyle: Type.body(p)),
+      style: TextButton.styleFrom(
+        foregroundColor: p.brand,
+        textStyle: Type.body(p),
+      ),
     ),
     tabBarTheme: TabBarThemeData(
       labelColor: p.textPrimary,

@@ -135,12 +135,12 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
             style: Type.caption(p),
           ),
           const SizedBox(height: Space.lg),
-          _field(p, 'Project name', _name, 'text'),
-          _field(p, 'Bays along X, metres', _xSpans, 'spans'),
-          _field(p, 'Bays along Y, metres', _ySpans, 'spans'),
-          _field(p, 'Floors', _floors, 'number'),
-          _field(p, 'Storey height, metres', _storey, 'decimal'),
-          _field(p, 'Design load, kN/m²', _load, 'decimal'),
+          _field(p, tr('Project name'), _name, 'text'),
+          _field(p, tr('Bays along X, metres'), _xSpans, 'spans'),
+          _field(p, tr('Bays along Y, metres'), _ySpans, 'spans'),
+          _field(p, tr('Floors'), _floors, 'number'),
+          _field(p, tr('Storey height, metres'), _storey, 'decimal'),
+          _field(p, tr('Design load, kN/m²'), _load, 'decimal'),
           if (_error != null)
             Padding(
               padding: const EdgeInsets.only(top: Space.sm),
@@ -158,7 +158,7 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
               padding: const EdgeInsets.symmetric(vertical: 14),
             ),
             child: Text(
-              _saving ? 'Saving…' : 'Create the project',
+              _saving ? tr('Saving…') : tr('Create the project'),
               style: Type.body(p)
                   .copyWith(fontWeight: FontWeight.w700, color: p.background),
             ),

@@ -77,7 +77,11 @@ class LineFrameMesh {
       storeys * supports + (level - 1) * spanCount + span;
 }
 
-LineFrameMesh buildLineFrame(BuildingModel model, BeamLine line, List<double> w) {
+LineFrameMesh buildLineFrame(
+  BuildingModel model,
+  BeamLine line,
+  List<double> w,
+) {
   final spans = [for (final b in line.beams) b.spanM];
   final supports = spans.length + 1;
   final storeys = model.floors.clamp(1, 20);
@@ -99,38 +103,44 @@ LineFrameMesh buildLineFrame(BuildingModel model, BeamLine line, List<double> w)
       x += spans[k];
     }
     for (var l = 0; l <= storeys; l++) {
-      nodes.add(FrameNode(
-        x: x,
-        y: l * height,
-        fixX: l == 0,
-        fixY: l == 0,
-        fixR: l == 0,
-      ));
+      nodes.add(
+        FrameNode(
+          x: x,
+          y: l * height,
+          fixX: l == 0,
+          fixY: l == 0,
+          fixR: l == 0,
+        ),
+      );
     }
   }
 
   final members = <FrameMember>[];
   for (var l = 0; l < storeys; l++) {
     for (var i = 0; i < supports; i++) {
-      members.add(FrameMember(
-        i: node(i, l),
-        j: node(i, l + 1),
-        eModulusKNm2: eModulus,
-        areaM2: area,
-        inertiaM4: inertia,
-      ));
+      members.add(
+        FrameMember(
+          i: node(i, l),
+          j: node(i, l + 1),
+          eModulusKNm2: eModulus,
+          areaM2: area,
+          inertiaM4: inertia,
+        ),
+      );
     }
   }
   for (var l = 1; l <= storeys; l++) {
     for (var i = 0; i < spans.length; i++) {
-      members.add(FrameMember(
-        i: node(i, l),
-        j: node(i + 1, l),
-        eModulusKNm2: eModulus,
-        areaM2: beamWidth * beamDepth,
-        inertiaM4: beamInertia,
-        wKNm: w[i],
-      ));
+      members.add(
+        FrameMember(
+          i: node(i, l),
+          j: node(i + 1, l),
+          eModulusKNm2: eModulus,
+          areaM2: beamWidth * beamDepth,
+          inertiaM4: beamInertia,
+          wKNm: w[i],
+        ),
+      );
     }
   }
   return LineFrameMesh(
@@ -144,12 +154,20 @@ LineFrameMesh buildLineFrame(BuildingModel model, BeamLine line, List<double> w)
 
 /// The span loads of a line: the factored load from the frame-load screen,
 /// split into its dead and live parts so the live load can be patterned.
-({List<double> dead, List<double> live}) spanLoads(BuildingModel model, BeamLine line) {
-  final frameLoads = computeFrameLoads(model, FrameLoadInputs.fromLoads(model.loads));
+({List<double> dead, List<double> live}) spanLoads(
+  BuildingModel model,
+  BeamLine line,
+) {
+  final frameLoads = computeFrameLoads(
+    model,
+    FrameLoadInputs.fromLoads(model.loads),
+  );
   final dead = <double>[], live = <double>[];
   for (var i = 0; i < line.beams.length; i++) {
-    final l = frameLoads.lines.firstWhere((e) => e.name == '${line.name}-${i + 1}',
-        orElse: () => frameLoads.lines.first);
+    final l = frameLoads.lines.firstWhere(
+      (e) => e.name == '${line.name}-${i + 1}',
+      orElse: () => frameLoads.lines.first,
+    );
     dead.add(frameLoads.inputs.deadFactor * l.deadKnm);
     live.add(frameLoads.inputs.liveFactor * l.liveKnm);
   }
@@ -175,11 +193,14 @@ int? columnIndexAtSupport(BuildingModel model, String lineName, int support) {
 /// column id. The frame is solved on the sections the design chose, not on one
 /// uniform guess for the whole building; that is what makes a second pass
 /// different from the first.
-LineFrameResult solveLineFrame(BuildingModel model, BeamLine line,
-    {Map<String, int>? columnSideMmByCode,
-    int floorsPerGroup = 3,
-    List<double>? loadKNm,
-    double? beamDepthOverride}) {
+LineFrameResult solveLineFrame(
+  BuildingModel model,
+  BeamLine line, {
+  Map<String, int>? columnSideMmByCode,
+  int floorsPerGroup = 3,
+  List<double>? loadKNm,
+  double? beamDepthOverride,
+}) {
   final spans = [for (final b in line.beams) b.spanM];
   final supports = spans.length + 1;
   final storeys = model.floors.clamp(1, 20);
@@ -192,16 +213,21 @@ LineFrameResult solveLineFrame(BuildingModel model, BeamLine line,
   // The pattern envelope calls this once per case, and recomputing every line's
   // yield-line share five times over was most of the cost of a convergence run.
   final prefix = line.name;
-  final w = loadKNm ??
+  final w =
+      loadKNm ??
       () {
-        final frameLoads =
-            computeFrameLoads(model, FrameLoadInputs.fromLoads(model.loads));
+        final frameLoads = computeFrameLoads(
+          model,
+          FrameLoadInputs.fromLoads(model.loads),
+        );
         return <double>[
           for (var i = 0; i < spans.length; i++)
             frameLoads.lines
-                    .firstWhere((l) => l.name == '$prefix-${i + 1}',
-                        orElse: () => frameLoads.lines.first)
-                    .factoredKnm(frameLoads.inputs),
+                .firstWhere(
+                  (l) => l.name == '$prefix-${i + 1}',
+                  orElse: () => frameLoads.lines.first,
+                )
+                .factoredKnm(frameLoads.inputs),
         ];
       }();
 
@@ -220,6 +246,7 @@ LineFrameResult solveLineFrame(BuildingModel model, BeamLine line,
     final mm = columnSideMmByCode?['${col.id}-G$band'];
     return mm == null || mm <= 0 ? uniformWidth : mm / 1000.0;
   }
+
   final beamWidth = model.beamWidthM;
   final design = beamDepthOverride ?? designDepthOf(model, line);
   final beamDepth = design;
@@ -230,19 +257,21 @@ LineFrameResult solveLineFrame(BuildingModel model, BeamLine line,
   final nodes = <FrameNode>[];
   for (var i = 0; i < supports; i++) {
     for (var l = 0; l <= storeys; l++) {
-      nodes.add(FrameNode(
-        x: () {
-          var x = 0.0;
-          for (var k = 0; k < i; k++) {
-            x += spans[k];
-          }
-          return x;
-        }(),
-        y: l * height,
-        fixX: l == 0,
-        fixY: l == 0,
-        fixR: l == 0,
-      ));
+      nodes.add(
+        FrameNode(
+          x: () {
+            var x = 0.0;
+            for (var k = 0; k < i; k++) {
+              x += spans[k];
+            }
+            return x;
+          }(),
+          y: l * height,
+          fixX: l == 0,
+          fixY: l == 0,
+          fixR: l == 0,
+        ),
+      );
     }
   }
 
@@ -252,26 +281,30 @@ LineFrameResult solveLineFrame(BuildingModel model, BeamLine line,
   for (var l = 0; l < storeys; l++) {
     for (var i = 0; i < supports; i++) {
       final side = widthAt(i, l);
-      members.add(FrameMember(
-        i: node(i, l),
-        j: node(i, l + 1),
-        eModulusKNm2: eModulus,
-        areaM2: side * side,
-        inertiaM4: side * side * side * side / 12,
-      ));
+      members.add(
+        FrameMember(
+          i: node(i, l),
+          j: node(i, l + 1),
+          eModulusKNm2: eModulus,
+          areaM2: side * side,
+          inertiaM4: side * side * side * side / 12,
+        ),
+      );
     }
   }
   final firstBeam = members.length;
   for (var l = 1; l <= storeys; l++) {
     for (var i = 0; i < spans.length; i++) {
-      members.add(FrameMember(
-        i: node(i, l),
-        j: node(i + 1, l),
-        eModulusKNm2: eModulus,
-        areaM2: beamWidth * beamDepth,
-        inertiaM4: beamInertia,
-        wKNm: w[i],
-      ));
+      members.add(
+        FrameMember(
+          i: node(i, l),
+          j: node(i + 1, l),
+          eModulusKNm2: eModulus,
+          areaM2: beamWidth * beamDepth,
+          inertiaM4: beamInertia,
+          wKNm: w[i],
+        ),
+      );
     }
   }
 
@@ -334,10 +367,13 @@ LineFrameResult solveLineFrame(BuildingModel model, BeamLine line,
 /// the envelope: a column's axial is largest with every span loaded, and the
 /// design's own axial comes from the beam's station envelope, a separate path
 /// this function does not touch.
-LineFrameResult solveLineFrameEnveloped(BuildingModel model, BeamLine line,
-    {Map<String, int>? columnSideMmByCode,
-    int floorsPerGroup = 3,
-    Map<String, LineFrameResult>? cache}) {
+LineFrameResult solveLineFrameEnveloped(
+  BuildingModel model,
+  BeamLine line, {
+  Map<String, int>? columnSideMmByCode,
+  int floorsPerGroup = 3,
+  Map<String, LineFrameResult>? cache,
+}) {
   // The convergence solves the same line again in every pass, and most lines do
   // not change between passes. The cache is keyed on everything that can change
   // the answer for this line: its name, the floors-per-group that decides which
@@ -354,7 +390,8 @@ LineFrameResult solveLineFrameEnveloped(BuildingModel model, BeamLine line,
   // give the same frame, and on a regular grid most lines are that pair. It
   // lives only inside one convergeColumns call, so it cannot carry a result
   // from one model to another.
-  final key = '$floorsPerGroup|'
+  final key =
+      '$floorsPerGroup|'
       '${(columnSideMmByCode ?? const <String, int>{}).entries.map((e) => '${e.key}=${e.value}').toList()..sort()}|'
       '${base.dead}|${base.live}';
   final hit = cache?[key];
@@ -376,11 +413,14 @@ LineFrameResult solveLineFrameEnveloped(BuildingModel model, BeamLine line,
   LineFrameResult? full;
   final momentEnv = <List<double>>[];
   for (final w in cases) {
-    final r = solveLineFrame(model, line,
-        columnSideMmByCode: columnSideMmByCode,
-        floorsPerGroup: floorsPerGroup,
-        loadKNm: w,
-        beamDepthOverride: depth);
+    final r = solveLineFrame(
+      model,
+      line,
+      columnSideMmByCode: columnSideMmByCode,
+      floorsPerGroup: floorsPerGroup,
+      loadKNm: w,
+      beamDepthOverride: depth,
+    );
     full = r;
     for (var l = 0; l < r.momentByStoreyKNm.length; l++) {
       final row = r.momentByStoreyKNm[l];
@@ -394,7 +434,9 @@ LineFrameResult solveLineFrameEnveloped(BuildingModel model, BeamLine line,
 
   final f = full!;
   final result = LineFrameResult(
-    columnTopMomentsKNm: momentEnv.isEmpty ? f.columnTopMomentsKNm : momentEnv.first,
+    columnTopMomentsKNm: momentEnv.isEmpty
+        ? f.columnTopMomentsKNm
+        : momentEnv.first,
     columnBaseMomentsKNm: f.columnBaseMomentsKNm,
     columnAxialKN: f.columnAxialKN,
     beamEndMomentsKNm: f.beamEndMomentsKNm,

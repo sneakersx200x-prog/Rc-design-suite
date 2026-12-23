@@ -9,21 +9,53 @@ enum NodeKind { num, str, ref, name, call, array, neg, bin }
 
 class Node {
   Node.num(double v)
-      : kind = NodeKind.num, value = v, name = '', op = '', kids = const [], rows = const [];
+    : kind = NodeKind.num,
+      value = v,
+      name = '',
+      op = '',
+      kids = const [],
+      rows = const [];
   Node.str(String v)
-      : kind = NodeKind.str, value = v, name = '', op = '', kids = const [], rows = const [];
+    : kind = NodeKind.str,
+      value = v,
+      name = '',
+      op = '',
+      kids = const [],
+      rows = const [];
   Node.ref(this.name)
-      : kind = NodeKind.ref, value = null, op = '', kids = const [], rows = const [];
+    : kind = NodeKind.ref,
+      value = null,
+      op = '',
+      kids = const [],
+      rows = const [];
   Node.refName(this.name)
-      : kind = NodeKind.name, value = null, op = '', kids = const [], rows = const [];
+    : kind = NodeKind.name,
+      value = null,
+      op = '',
+      kids = const [],
+      rows = const [];
   Node.call(this.name, this.kids)
-      : kind = NodeKind.call, value = null, op = '', rows = const [];
+    : kind = NodeKind.call,
+      value = null,
+      op = '',
+      rows = const [];
   Node.array(this.rows)
-      : kind = NodeKind.array, value = null, name = '', op = '', kids = const [];
+    : kind = NodeKind.array,
+      value = null,
+      name = '',
+      op = '',
+      kids = const [];
   Node.neg(this.kids)
-      : kind = NodeKind.neg, value = null, name = '', op = '', rows = const [];
+    : kind = NodeKind.neg,
+      value = null,
+      name = '',
+      op = '',
+      rows = const [];
   Node.bin(this.op, this.kids)
-      : kind = NodeKind.bin, value = null, name = '', rows = const [];
+    : kind = NodeKind.bin,
+      value = null,
+      name = '',
+      rows = const [];
 
   final NodeKind kind;
   final Object? value;
@@ -41,8 +73,19 @@ class ParseError implements Exception {
 }
 
 const Map<String, int> _bp = {
-  '=': 1, '<>': 1, '<': 1, '>': 1, '<=': 1, '>=': 1,
-  '&': 2, '+': 3, '-': 3, '*': 4, '/': 4, '^': 5, ':': 6,
+  '=': 1,
+  '<>': 1,
+  '<': 1,
+  '>': 1,
+  '<=': 1,
+  '>=': 1,
+  '&': 2,
+  '+': 3,
+  '-': 3,
+  '*': 4,
+  '/': 4,
+  '^': 5,
+  ':': 6,
 };
 
 class Parser {
@@ -70,7 +113,9 @@ class Parser {
     } else if (first.kind == TokKind.num) {
       left = Node.num(double.parse(first.text));
     } else if (first.kind == TokKind.str) {
-      left = Node.str(first.text.substring(1, first.text.length - 1).replaceAll('""', '"'));
+      left = Node.str(
+        first.text.substring(1, first.text.length - 1).replaceAll('""', '"'),
+      );
     } else if (first.kind == TokKind.ref) {
       left = Node.ref(first.text);
     } else if (first.kind == TokKind.name) {

@@ -21,6 +21,8 @@
 
 import 'dart:math' as math;
 
+import 'l10n.dart';
+
 /// The inputs the walls sheet reads, with the units printed on its header row.
 class WallInput {
   const WallInput({
@@ -249,11 +251,11 @@ WallDesign designWall(WallInput w, WallConfig c) {
   double? k2;
   if (r != null) {
     if (w.bracing == 1) {
-      k2 = r < 0.5
-          ? 1.0
-          : (r <= 1 ? 1.5 - r : 1 / math.sqrt(1 + r * r));
+      k2 = r < 0.5 ? 1.0 : (r <= 1 ? 1.5 - r : 1 / math.sqrt(1 + r * r));
     } else {
-      k2 = r < 1 ? 1.0 : (r <= 2 ? 1 - 0.423 * (r - 1) : 1 / math.sqrt(1 + 0.5 * r * r));
+      k2 = r < 1
+          ? 1.0
+          : (r <= 2 ? 1 - 0.423 * (r - 1) : 1 / math.sqrt(1 + 0.5 * r * r));
     }
   }
 
@@ -262,15 +264,16 @@ WallDesign designWall(WallInput w, WallConfig c) {
   final lambda = (he != null && w.t != null && w.t! > 0) ? he / w.t! : null;
 
   // Q: the short-wall limit, 15 for class 1 and 10 for class 2.
-  final shortLimit =
-      (w.bracing == 1 || w.bracing == 2) ? (w.bracing == 1 ? 15.0 : 10.0) : null;
+  final shortLimit = (w.bracing == 1 || w.bracing == 2)
+      ? (w.bracing == 1 ? 15.0 : 10.0)
+      : null;
 
   // R: short wall or slender wall.
   final kind = lambda == null
       ? null
       : (lambda < (shortLimit ?? double.negativeInfinity)
-          ? 'حائط قصير'
-          : 'حائط نحيف');
+            ? 'حائط قصير'
+            : 'حائط نحيف');
 
   // S: the lambda limit, 40, or 45 when rho is at least 1 %.
   double? lambdaLimit;
@@ -298,7 +301,9 @@ WallDesign designWall(WallInput w, WallConfig c) {
   if (lambda != null && shortLimit != null) {
     delta = lambda <= shortLimit ? 0.0 : lambda * lambda * w.t! / 2000;
   }
-  final madd = (w.puKn != null && delta != null) ? w.puKn! * delta / 1000 : null;
+  final madd = (w.puKn != null && delta != null)
+      ? w.puKn! * delta / 1000
+      : null;
 
   // W: Mi, the larger of the two end moments, with the 0.4 floor.
   double? mi;
@@ -364,10 +369,9 @@ WallDesign designWall(WallInput w, WallConfig c) {
   }
 
   // AE: utilisation.
-  final utilisation =
-      (w.puKn != null && capacityKn != null && capacityKn > 0)
-          ? w.puKn! / capacityKn
-          : null;
+  final utilisation = (w.puKn != null && capacityKn != null && capacityKn > 0)
+      ? w.puKn! / capacityKn
+      : null;
 
   // AF: the capacity check, with the sheet's REVIEW wording for each gap.
   String capacityCheck;
@@ -385,8 +389,7 @@ WallDesign designWall(WallInput w, WallConfig c) {
   } else if (utilisation == null) {
     capacityCheck = 'REVIEW: ادخل Pu و t و L و H و k | enter Pu, t, L, H and k';
   } else if (utilisation <= 1) {
-    capacityCheck =
-        'OK ${utilisation.toStringAsFixed(2)} (Eq 6-56, p 6-61)';
+    capacityCheck = 'OK ${utilisation.toStringAsFixed(2)} (Eq 6-56, p 6-61)';
   } else {
     capacityCheck =
         'FAIL ${_n(w.puKn!)} > ${_n(capacityKn ?? 0)} kN (Eq 6-56, p 6-61)';
@@ -397,7 +400,9 @@ WallDesign designWall(WallInput w, WallConfig c) {
   final zArm = w.length != null ? w.length! - 2 * dPrime : null;
 
   // AJ, AK: the steel the user entered, and half of it per face.
-  final asProvided = (w.rhoPct != null && ac != null) ? w.rhoPct! / 100 * ac : null;
+  final asProvided = (w.rhoPct != null && ac != null)
+      ? w.rhoPct! / 100 * ac
+      : null;
   final asPerFace = asProvided != null ? asProvided / 2 : null;
 
   // AL, AM, AN: the interaction points, on the section as a column.
@@ -408,12 +413,7 @@ WallDesign designWall(WallInput w, WallConfig c) {
   if (w.t != null && w.t! > 0 && w.length != null) {
     pb = c.fcd * w.t! * kaCbd * (w.length! - dPrime) / 1000;
     final blockDepth = kaCbd * (w.length! - dPrime);
-    mcb = c.fcd *
-        w.t! *
-        blockDepth *
-        (w.length! - blockDepth) /
-        2 /
-        1000000;
+    mcb = c.fcd * w.t! * blockDepth * (w.length! - blockDepth) / 2 / 1000000;
   }
   if (ac != null && asProvided != null) {
     p0 = (c.fcd * ac + (c.fyd - c.fcd) * asProvided) / 1000;
@@ -445,11 +445,11 @@ WallDesign designWall(WallInput w, WallConfig c) {
   if (ac == null) {
     momentCheck = 'REVIEW: ادخل t و L | enter t and L';
   } else if (md == null) {
-    momentCheck = 'REVIEW: ادخل Pu و M2 و M1 | enter Pu, M2 and M1';
+    momentCheck = tr('REVIEW: enter Pu, M2 and M1');
   } else if (w.rhoPct == null) {
-    momentCheck = 'REVIEW: ادخل ρ | enter ρ %';
+    momentCheck = tr('REVIEW: enter ρ %');
   } else if (mCap == null) {
-    momentCheck = 'REVIEW: سعة غير محددة | capacity undefined';
+    momentCheck = tr('REVIEW: capacity undefined');
   } else if (md <= mCap) {
     momentCheck = '';
   } else {
@@ -492,5 +492,6 @@ WallDesign designWall(WallInput w, WallConfig c) {
 }
 
 /// Every wall in a project, in order, the way the sheet lists them.
-List<WallDesign> designWalls(List<WallInput> walls, WallConfig config) =>
-    [for (final w in walls) designWall(w, config)];
+List<WallDesign> designWalls(List<WallInput> walls, WallConfig config) => [
+  for (final w in walls) designWall(w, config),
+];
