@@ -345,12 +345,14 @@ class _SpacingPainter extends CustomPainter {
     canvas.drawLine(Offset(ox + w, base), Offset(ox + w, topY), face);
 
     final ys = <double>[0, end, end + mid, end + mid * 2];
-    for (final y in ys) {
-      final yy = base - y * s;
+    for (var i = 0; i < ys.length; i++) {
+      final yy = base - ys[i] * s;
       canvas.drawLine(Offset(ox, yy), Offset(ox + w, yy), steel);
-      // The hook seen end-on: a short tick into the core at each end.
-      canvas.drawLine(Offset(ox, yy), Offset(ox + 6, yy), steel);
-      canvas.drawLine(Offset(ox + w, yy), Offset(ox + w - 6, yy), steel);
+      // The hook seen end-on: a short tick into the core, on alternate sides, so
+      // the elevation shows the hooks changing corner from one tie to the next.
+      final left = i.isEven;
+      canvas.drawLine(Offset(ox, yy), Offset(ox + (left ? 7 : 3), yy), steel);
+      canvas.drawLine(Offset(ox + w, yy), Offset(ox + w - (left ? 3 : 7), yy), steel);
     }
 
     final dx = ox + w + 8;
