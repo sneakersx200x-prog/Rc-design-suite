@@ -214,4 +214,46 @@ void main() {
     await tester.pumpAndSettle();
     await expectLater(find.byType(LayoutScreen), matchesGoldenFile('goldens/layout_plan_L.png'));
   });
+
+  // Table (4-10) at the two grades that matter: 420, which is what the table is
+  // stated for, and 400, where the printed division and the multiplier used
+  // disagree and the screen has to say so.
+  void grade(double fy) {
+    AppState.instance.project = Project(name: 'Empty model', modules: {
+      'layout': {
+        'floors': 5,
+        'thickness': 140.0,
+        'fy': fy,
+        'live': 2.0,
+        'slope': 1.0,
+        'slopeDir': 0.0,
+      },
+      'slab': {'fcu': 30.0},
+      'loads': {'live': 2.0},
+    });
+  }
+
+  testWidgets('fy 420: the table as printed, no correction', (tester) async {
+    grade(420);
+    await pump(tester);
+    await tester.enterText(find.byType(TextField).first, '12');
+    await tester.pump();
+    await tester.enterText(find.byType(TextField).at(1), '18');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('WHY'));
+    await tester.pumpAndSettle();
+    await expectLater(find.byType(LayoutScreen), matchesGoldenFile('goldens/layout_why_fy420.png'));
+  });
+
+  testWidgets('fy 400: the multiplier is applied and the screen says REVIEW', (tester) async {
+    grade(400);
+    await pump(tester);
+    await tester.enterText(find.byType(TextField).first, '12');
+    await tester.pump();
+    await tester.enterText(find.byType(TextField).at(1), '18');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('WHY'));
+    await tester.pumpAndSettle();
+    await expectLater(find.byType(LayoutScreen), matchesGoldenFile('goldens/layout_why_fy400.png'));
+  });
 }

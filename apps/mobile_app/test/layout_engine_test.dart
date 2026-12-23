@@ -277,8 +277,8 @@ void main() {
       // one warning is the correction that has not been applied - not a defect
       // in the grid.
       expect(s.warnings.length, 1);
-      expect(s.warnings.single.text, contains('Eq (4-81) correction not applied'));
-      expect(s.warnings.single.text, contains('direction unresolved'));
+      expect(s.warnings.single.text, contains('prints "divide by Eq (4-81)"'));
+      expect(s.warnings.single.text, contains('division reverses the direction'));
       expect(s.warnings.single.text, contains('400'));
     });
 
@@ -740,8 +740,10 @@ void main() {
       // Eq 4-81's direction is unresolved, so nothing is applied: the ratio is
       // the table's 25 at the fy = 420 it is stated for, and the reader is told
       // that a correction exists and has not been made.
+      // Applied as a multiplier: 25 x (0.40 + 400/700) = 24.29, thicker than at
+      // 420, which is the direction physics asks for.
       final w = deflectionWaiver(shortSpanM: 4.0, fyMpa: 400, shortContinuity: 0);
-      expect(w.ratio, closeTo(25, 1e-9));
+      expect(w.ratio, closeTo(25 * (0.40 + 400 / 700), 1e-9));
       expect(w.fyCorrectionPending, isTrue);
       final at420 = deflectionWaiver(shortSpanM: 4.0, fyMpa: 420, shortContinuity: 0);
       expect(at420.fyCorrectionPending, isFalse);

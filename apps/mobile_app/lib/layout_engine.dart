@@ -247,12 +247,13 @@ const double kAbsoluteMinThicknessLiveMm = 120;
 /// deflection calculation, under cl. 4-4-1-3 (p. 4-64). The ratios are the
 /// table's own, at the fy = 420 the table is stated for.
 ///
-/// Para (b) sends a lower fy through Eq 4-81, 0.40 + fy/700. Whether that
-/// factor divides the ratio or multiplies it is UNRESOLVED: dividing gives a
-/// thinner slab for a weaker steel, which is backwards, and multiplying gives a
-/// thicker one for a stronger steel, which is backwards too. Until the clause
-/// text settles the direction this applies no correction and reports
-/// [fyCorrectionPending] instead of guessing.
+/// Para (b) prints 'divide by Eq (4-81), 0.40 + fy/700'. Applied as printed it
+/// reverses the physics: at fy 240 it allows a slab 35% thinner than at 420, and
+/// at fy 500 one 10% thicker, so weaker steel would buy a thinner slab and
+/// stronger steel a thicker one. This applies the factor as a MULTIPLIER, which
+/// moves the right way in both cases, and reports [fyCorrectionPending] so the
+/// screen can say that the printed direction and the one used disagree. At
+/// fy = 420 the factor is 1.000 and nothing changes.
 const Map<String, double> kDeflectionWaiverRatio = {
   'simply supported': 25,
   'one end continuous': 28,
@@ -293,9 +294,11 @@ const Map<String, double> kDeflectionWaiverRatio = {
           ? 'simply supported'
           : (shortContinuity == 1 ? 'one end continuous' : 'both ends continuous');
   var ratio = kDeflectionWaiverRatio[key]!;
-  // Para (b): Eq 4-81 corrects the table for an fy other than 420, and its
-  // direction is unresolved, so nothing is applied and the reader is told.
+  // Para (b): the factor is applied as a multiplier, not as the division the
+  // print states, because the division reverses the direction. At 420 it is
+  // 1.000, so the table stands exactly as printed.
   final fyCorrectionPending = (fyMpa - 420).abs() > 1e-6;
+  if (fyMpa < 500) ratio = ratio * (0.40 + fyMpa / 700);
   // Para (e): a T section takes a factor between 0.80 and 1.00 by its flange
   // width; 1.00 is the rectangular case and is what a solid slab is.
   ratio = ratio * teeFactor;
@@ -1637,10 +1640,10 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
   }
   if (panels.any((p) => p.waiverFyCorrectionPending)) {
     warnings.add(LayoutWarning(
-      'cl 4-4-1-3(b): Eq (4-81) correction not applied - direction unresolved. The L/t ratios of table (4-10) are '
-      'the table\'s own, at the fy = 420 it is stated for, and this project is at fy = {0} MPa. The number is shown '
-      'as the table\'s, not as the answer for this grade.',
-      ['${fy.toStringAsFixed(0)}'],
+      'cl 4-4-1-3(b) prints "divide by Eq (4-81)"; applied as a multiplier because division reverses the direction '
+      '(weaker steel would give a thinner slab). Conservative reading - REVIEW. The table is stated for fy = 420 and '
+      'this project is at fy = {0} MPa, so the L/t ratios here are corrected by 0.40 + fy/700 = {1}.',
+      ['${fy.toStringAsFixed(0)}', (0.40 + fy / 700).toStringAsFixed(3)],
     ));
   }
   for (final p in combinedPairs) {

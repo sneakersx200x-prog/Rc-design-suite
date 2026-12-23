@@ -1143,7 +1143,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
         tr('cl 4-4-1-3 · table (4-10), L/t at fy = 420'),
         s.worstWaiverMm > 0 ? '${s.worstWaiverMm.toStringAsFixed(0)} mm' : tr('not applicable'),
         s.waiverFyCorrectionPending
-            ? tr('cl 4-4-1-3(b): Eq (4-81) correction not applied - direction unresolved')
+            ? tr('cl 4-4-1-3(b) prints divide; applied as a multiplier (division reverses the direction) - REVIEW')
             : s.anyOutsideWaiver
             ? tr('a panel is outside the table: the deflection is calculated')
             : (s.input.slabThicknessMm ?? 0) >= s.worstWaiverMm
