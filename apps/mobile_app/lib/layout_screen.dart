@@ -364,12 +364,13 @@ class _LayoutScreenState extends State<LayoutScreen> {
         const SizedBox(height: 6),
         Text(
           trf(
-            'Closest two columns {0} m ({1}). The limit is {2} m: a column, its footing projection on both sides, and '
-            'the clear space two footings need. Anything closer is merged into one column.',
+            'Closest two columns: {0} m apart ({1}). Smallest allowed: {2} m - a {3} m column, its footing projection '
+            'on both sides, and the clear space two footings need. Anything closer is merged into one column.',
             [
               s.closestPairM.toStringAsFixed(2),
               s.closestPair,
               s.minSpacingM.toStringAsFixed(2),
+              s.columnSideM.toStringAsFixed(2),
             ],
           ),
           style: TextStyle(
@@ -383,6 +384,80 @@ class _LayoutScreenState extends State<LayoutScreen> {
         if (_selected != null) ...[
           const SizedBox(height: 10),
           _selectedColumn(s),
+        ],
+        if (s.combinedFootingPairs.isNotEmpty) ...[
+          const SizedBox(height: 14),
+          SectionLabel(tr('COMBINED FOOTING PAIRS'), trailing: '${s.combinedFootingPairs.length}'),
+          const SizedBox(height: 8),
+          Text(
+            trf(
+              'Two footings cannot stand apart under {0} m: each is at least {1} m wide before it carries any load. '
+              'These pairs go to the footings module as combined footings.',
+              [
+                kCombinedFootingSpacingM.toStringAsFixed(2),
+                (s.columnSideM + 2 * kFootingProjectionM).toStringAsFixed(2),
+              ],
+            ),
+            style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 9.5,
+                height: 1.45,
+                color: Sheet.p.mutedDeep),
+          ),
+          const SizedBox(height: 6),
+          for (final p in s.combinedFootingPairs)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text(
+                trf('{0} + {1} · {2} m apart', [p.a, p.b, p.distanceM.toStringAsFixed(2)]),
+                style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 10.5,
+                    color: MColors.review,
+                    fontFeatures: const [FontFeature.tabularFigures()]),
+              ),
+            ),
+          const SizedBox(height: 6),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton(
+              onPressed: () {
+                // The hand-off: the pair list is written into the project so the
+                // footings module can read it instead of designing two footings
+                // that overlap.
+                AppState.instance.touch('layout', 'combinedPairs',
+                    [for (final p in s.combinedFootingPairs) '${p.a}+${p.b}:${p.distanceM.toStringAsFixed(2)}'].join(';'));
+                AppState.instance.touch('layout', 'combinedPairsSpacing', kCombinedFootingSpacingM);
+                setState(() {});
+              },
+              style: OutlinedButton.styleFrom(
+                foregroundColor: MColors.review,
+                side: BorderSide(color: MColors.review.withValues(alpha: 0.6)),
+                padding: const EdgeInsets.symmetric(vertical: 10),
+              ),
+              child: Text(
+                tr('Send these pairs to the footings module'),
+                style: const TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: ['NotoSansArabic'],
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700),
+              ),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            tr('Written to the project as layout.combinedPairs. The footings module does not read it yet: that wiring '
+                'is the next step, and until it is done this list is what it has to be given.'),
+            style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 9,
+                height: 1.4,
+                color: Sheet.p.mutedDeep),
+          ),
         ],
         if (s.warnings.isNotEmpty) ...[
           const SizedBox(height: 14),

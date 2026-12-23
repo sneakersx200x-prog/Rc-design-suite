@@ -382,6 +382,25 @@ void main() {
       expect(s.closestPairM, greaterThanOrEqualTo(minColumnSpacingM - 1e-9));
     });
 
+    test('a pair whose footings would touch is named for the footings module', () {
+      final tri = suggestColumnLayout(SiteInput(
+        boundary: triangleBoundary(24, 14, 10),
+        floors: 3,
+        liveLoadKnm2: 2.0,
+        slabThicknessMm: 130,
+        fyMpa: 400,
+        fcuMpa: 30,
+      ));
+      expect(tri.combinedFootingPairs, isNotEmpty);
+      for (final p in tri.combinedFootingPairs) {
+        expect(p.distanceM, lessThan(kCombinedFootingSpacingM));
+        expect(tri.warnings.any((w) => w.text.contains('${p.a} and ${p.b}')), isTrue);
+      }
+      // The rectangle is clear of the threshold.
+      final rect = suggestColumnLayout(rectangle());
+      expect(rect.combinedFootingPairs, isEmpty);
+    });
+
     test('the engineer can set his own spacing, and it is enforced', () {
       final s = suggestColumnLayout(SiteInput(
         boundary: rectangleBoundary(20, 15),

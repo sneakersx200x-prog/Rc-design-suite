@@ -64,6 +64,13 @@ const double kFootingProjectionM = 0.20;
 /// Engineering origin, not a code clause.
 const double kFootingWorkingGapM = 0.30;
 
+/// Below this centre-to-centre distance two separate footings are one footing:
+/// each is at least column + 2 x projection = 0.90 m wide before it carries any
+/// load, and once each is sized for its own column the soil between them is
+/// gone. The pair is a combined footing, or the two columns are one column.
+/// Engineering origin, and the number is printed beside every pair it catches.
+const double kCombinedFootingSpacingM = 2.00;
+
 /// The smallest centre-to-centre distance two columns may have, m.
 ///
 /// Two footings under two columns touch when the centres are one footing width
@@ -535,6 +542,13 @@ class LayoutWarning {
   }
 }
 
+/// Two columns close enough that their footings are one footing.
+class ColumnPair {
+  const ColumnPair(this.a, this.b, this.distanceM);
+  final String a, b;
+  final double distanceM;
+}
+
 /// What one grid orientation would have cost, so the choice can be shown
 /// against the ones it beat.
 class OrientationTrial {
@@ -571,6 +585,7 @@ class LayoutSuggestion {
     required this.columnSideM,
     required this.closestPairM,
     required this.closestPair,
+    required this.combinedFootingPairs,
   });
 
   final SiteInput input;
@@ -618,6 +633,10 @@ class LayoutSuggestion {
   final double closestPairM;
   final String closestPair;
 
+  /// Pairs whose two footings cannot stand apart: they are handed to the
+  /// footings module as combined-footing pairs, not left for it to discover.
+  final List<ColumnPair> combinedFootingPairs;
+
   int get columnCount => columns.length;
   double get worstThicknessRequiredMm => panels.isEmpty
       ? 0
@@ -658,6 +677,9 @@ class LayoutSuggestion {
         'columnSideM': columnSideM,
         'closestPairM': closestPairM,
         'closestPair': closestPair,
+        'combinedFootingPairs': [
+          for (final p in combinedFootingPairs) {'a': p.a, 'b': p.b, 'distanceM': p.distanceM}
+        ],
         'boundary': [for (final p in boundary) [p.x, p.y]],
         'columns': [for (final c in columns) c.toJson()],
         'panels': [for (final p in panels) p.toJson()],
@@ -1137,6 +1159,15 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
     }
   }
   if (columns.isEmpty) closest = 0;
+  final combinedPairs = <ColumnPair>[];
+  for (var i = 0; i < columns.length; i++) {
+    for (var j = i + 1; j < columns.length; j++) {
+      final d = columns[i].at.distanceTo(columns[j].at);
+      if (d < kCombinedFootingSpacingM) {
+        combinedPairs.add(ColumnPair(columns[i].id, columns[j].id, d));
+      }
+    }
+  }
 
   // Panels: every grid cell clipped to the plot, each checked with the same
   // expression the bay was derived from.
@@ -1408,6 +1439,19 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
       );
     }
   }
+  for (final p in combinedPairs) {
+    warnings.add(LayoutWarning(
+      'Columns {0} and {1} are {2} m apart. The two footings cannot stand apart at that spacing - each is at least '
+      '{3} m wide before it carries any load - so the pair is a combined footing, or the two columns are one column. '
+      'The pair is carried to the footings module as a combined-footing pair.',
+      [
+        p.a,
+        p.b,
+        p.distanceM.toStringAsFixed(2),
+        (columnSide + 2 * kFootingProjectionM).toStringAsFixed(2),
+      ],
+    ));
+  }
   if (columns.length > 1 && closest < spacing - 1e-9) {
     warnings.add(
       LayoutWarning(
@@ -1506,6 +1550,7 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
     columnSideM: columnSide,
     closestPairM: closest,
     closestPair: closestPair,
+    combinedFootingPairs: combinedPairs,
   );
 }
 
