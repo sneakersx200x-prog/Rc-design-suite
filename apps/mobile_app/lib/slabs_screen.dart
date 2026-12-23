@@ -38,6 +38,17 @@ class SlabPanelList extends StatefulWidget {
 }
 
 class _SlabPanelListState extends State<SlabPanelList> {
+  /// The two spans of a panel, the way its row prints them: the smaller first.
+  static double _shortOf(dynamic p) {
+    final lx = p.x1 - p.x0, ly = p.y1 - p.y0;
+    return lx < ly ? lx : ly;
+  }
+
+  static double _longOf(dynamic p) {
+    final lx = p.x1 - p.x0, ly = p.y1 - p.y0;
+    return lx > ly ? lx : ly;
+  }
+
   // His thickness is the project's, not this widget's. It used to live here as
   // a constant: what he typed changed the screen he was looking at and nothing
   // else, so leaving the tab and coming back showed the number it started with.
@@ -175,8 +186,22 @@ class _SlabPanelListState extends State<SlabPanelList> {
             ),
             child: Text(
               tr(
-                'Every bay here is 5.0 by 6.0 m, so L/S is 1.20 and all {0} panels are two-way. Each one is designed now: thickness from his own solid-slab expression, moments in both directions, steel in both directions, flexure and shear checked. Two routes are shown because they disagree, and the reason is stated on the panel: the code route of Eq 4-82 and Eq 6-8, and the plate coefficient table the workbook itself designs from, which is Table 6-1 of the 2025 print, clause 6-3-1-2-6, and applies here because the live load is 2 kN/m2 against the 5 kN/m2 limit the clause sets.',
-              ).replaceAll("{0}", sym(panels.length.toString())),
+                    'Every bay here is {0} by {1} m, so L/S is {2} and all {3} panels are two-way. Each one is designed now: thickness from his own solid-slab expression, moments in both directions, steel in both directions, flexure and shear checked. Two routes are shown because they disagree, and the reason is stated on the panel: the code route of Eq 4-82 and Eq 6-8, and the plate coefficient table the workbook itself designs from, which is Table 6-1 of the 2025 print, clause 6-3-1-2-6, and applies here because the live load is 2 kN/m2 against the 5 kN/m2 limit the clause sets.',
+                  )
+                  .replaceAll(
+                    "{0}",
+                    sym((_shortOf(panels.first)).toStringAsFixed(1)),
+                  )
+                  .replaceAll(
+                    "{1}",
+                    sym(_longOf(panels.first).toStringAsFixed(1)),
+                  )
+                  .replaceAll(
+                    "{2}",
+                    (_longOf(panels.first) / _shortOf(panels.first))
+                        .toStringAsFixed(2),
+                  )
+                  .replaceAll("{3}", sym(panels.length.toString())),
               style: TextStyle(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: ['NotoSansArabic'],

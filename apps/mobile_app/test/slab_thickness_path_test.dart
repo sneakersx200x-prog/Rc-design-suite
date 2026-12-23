@@ -36,10 +36,11 @@ void main() {
   test('a span over 6 m falls back to the span/depth ratio and says why', () {
     final t = _panel(longMm: 7000);
     expect(t.route, SlabThicknessRoute.spanDepth);
-    // The ratio is taken on the long span: a 5 by 7 m panel is judged over the
-    // 7 m it bends across, not the 5 m it does not.
-    expect(t.requiredMm, closeTo(7000 / 40, 0.01));
-    expect(t.floorGoverns, isFalse);
+    // The ratio is on the short span (cl. 6-2-3-1-2-4), and the design takes
+    // the larger of it and Eq 4-82: 5000/40 = 125 mm against 145.3 mm from the
+    // equation, so the equation governs and the case is recorded.
+    expect(t.requiredMm, closeTo(145.3, 0.5));
+    expect(t.floorGoverns, isTrue);
     expect(t.failedCondition, contains('6 m'));
     expect(t.rowText(), contains('6-2-1-3-2'));
     expect(t.rowText(), contains('did not hold'));
@@ -91,7 +92,9 @@ void main() {
     );
     expect(t.route, SlabThicknessRoute.spanDepth);
     expect(t.floorGoverns, isTrue);
-    expect(t.ratioMm, closeTo(6000 / 45, 0.01));
+    // The ratio is on the short span now: 5000/45 = 111.1 mm, under the
+    // 134.69 the equation gives, so the equation governs.
+    expect(t.ratioMm, closeTo(5000 / 45, 0.01));
     expect(t.equationFloorMm, closeTo(134.694, 0.01));
     expect(t.requiredMm, closeTo(134.694, 0.01));
     expect(t.rowText(), contains('governs'));

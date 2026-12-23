@@ -169,13 +169,12 @@ SlabThickness slabThickness({
   final firstFailure = conditions.where((c) => !c.holds).firstOrNull;
   if (firstFailure != null) {
     final divisor = kSpanDepthDivisor[shortContinuity.clamp(0, 2)];
-    // The ratio is taken on the long span. A 5 by 6 m panel is not a square
-    // panel: it bends most over the span it crosses furthest, and judging it on
-    // the short span would size it for a bending it does not do.
-    final byRatio = longMm / divisor;
-    // ... and it is never allowed under what Eq 4-82 would give the same short
-    // span. A panel outside the equation's conditions is not thereby a panel
-    // the equation would size thicker than the ratio does.
+    // The ratio is taken on the short span: cl. 6-2-3-1-2-4 (pp. 6-7, 6-8) is
+    // t_min = a/35, a/40, a/45 by support condition, «حيث a هي البحر القصير».
+    final byRatio = shortMm / divisor;
+    // ... and the design takes the larger of the two: that clause asks for the
+    // minimum «في أي حال», and Eq 4-82 is the deflection exemption on top of
+    // it. Using one of them alone sizes the panel by half the rule.
     final floorGoverns = byRatio < equationValue;
     return SlabThickness(
       requiredMm: floorGoverns ? equationValue : byRatio,

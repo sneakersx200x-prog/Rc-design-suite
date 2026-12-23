@@ -17,4 +17,39 @@ void main() {
       expect(find.text(t), findsWidgets);
     }
   });
+
+  testWidgets('the sentence and the panel rows print the same two spans', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 3000);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const MaterialApp(home: SlabScreen()));
+    await tester.pumpAndSettle();
+
+    // The notice used to carry 5.0 by 6.0 and L/S 1.20 as text, so a project
+    // with other spans was told its own bays were 5 by 6. Both numbers now come
+    // from the first panel in the table, and this checks they agree with it.
+    final notice = tester
+        .widgetList<Text>(find.byType(Text))
+        .map((t) => t.data ?? '')
+        .firstWhere((d) => d.startsWith('Every bay here is'));
+    // The numbers carry bidi isolates around them, so the pattern allows for
+    // the isolate characters the screen inserts.
+    const n = r'\u2068?([0-9.]+)\u2069?';
+    final spans = RegExp('Every bay here is $n by $n m').firstMatch(notice)!;
+    final ratio = RegExp('L/S is $n').firstMatch(notice)!;
+    final short = double.parse(spans.group(1)!);
+    final long = double.parse(spans.group(2)!);
+    expect(short, lessThan(long));
+    expect(double.parse(ratio.group(1)!), closeTo(long / short, 0.01));
+
+    // The first panel row prints the same pair.
+    final row = tester
+        .widgetList<Text>(find.byType(Text))
+        .map((t) => t.data ?? '')
+        .firstWhere((d) => d.contains('\u00d7') && d.contains('m'));
+    expect(row, contains(short.toStringAsFixed(1)));
+    expect(row, contains(long.toStringAsFixed(1)));
+  });
 }
