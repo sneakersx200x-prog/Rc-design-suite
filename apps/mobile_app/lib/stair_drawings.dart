@@ -1224,6 +1224,16 @@ class StairDrawing {
         ),
       );
     }
+    // The waist inside the section, not on a dimension line outside it: the
+    // line's text landed on the box edge on the left and fell outside the view
+    // on the right. Inside, it is clear of the dashed diagonal.
+    texts.add(
+      SheetText(
+        SheetPoint(30, waist * 0.35),
+        't = ${waist.round()}',
+        heightMm: 45,
+      ),
+    );
     texts.add(
       SheetText(
         SheetPoint(spacing * 0.5, cantilever ? barY + 22 : barY - 30),
@@ -1254,13 +1264,6 @@ class StairDrawing {
     dims.add(
       SheetDim(
         const SheetPoint(0, 0),
-        SheetPoint(0, waist),
-        't ${waist.round()}',
-      ),
-    );
-    dims.add(
-      SheetDim(
-        const SheetPoint(0, 0),
         SheetPoint(0, cover),
         'c ${cover.round()}',
         offset: -80,
@@ -1271,6 +1274,7 @@ class StairDrawing {
         SheetPoint(0, waist),
         SheetPoint(tread, waist),
         'GOING ${tread.round()}',
+        offset: -80,
       ),
     );
     dims.add(
@@ -1278,19 +1282,19 @@ class StairDrawing {
         SheetPoint(tread, waist),
         SheetPoint(tread, waist + rise),
         'RISER ${rise.round()}',
-        offset: 90,
+        offset: 170,
       ),
     );
     arrows.add(
       SheetArrow(SheetPoint(w * 0.9, barY), SheetPoint(w * 0.9, distY)),
     );
 
-    texts.add(
-      const SheetText(SheetPoint(0, -300), 'SECTION', heightMm: 90, bold: true),
-    );
+    // No heading here: the view's own title is printed by the card above it,
+    // and two SECTIONs on one drawing is one too many. The first line below
+    // says what the section is, which is what a heading here was doing twice.
     texts.add(
       SheetText(
-        SheetPoint(0, -200),
+        SheetPoint(0, -110),
         'ACROSS THE FLIGHT  ·  BEND ${(detail.crank.bendRadiusMm * 2).round()} mm DIA  ·  '
         'ANGLE ${detail.crank.angleDeg.toStringAsFixed(1)} deg',
         heightMm: 30,
@@ -1298,7 +1302,7 @@ class StairDrawing {
     );
     texts.add(
       SheetText(
-        SheetPoint(0, -110),
+        SheetPoint(0, -200),
         'S2 IS AT THE TOP FACE OVER THE SUPPORT — SEE THE SIDE VIEW',
         heightMm: 28,
       ),
@@ -1310,7 +1314,7 @@ class StairDrawing {
       texts: texts,
       arrows: arrows,
       dims: dims,
-      widthMm: w,
+      widthMm: w + 300,
       heightMm: waist + rise + 420,
       direction: 0,
       note:
