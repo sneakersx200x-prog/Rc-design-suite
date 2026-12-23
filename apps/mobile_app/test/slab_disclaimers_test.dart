@@ -68,7 +68,10 @@ void main() {
               'the only REVIEW must be the minimum-steel row, not "${r.label}"',
         );
         expect(r.note, contains('6-2-1-2-3'));
-        expect(r.note.toUpperCase(), contains('EFFECTIVE DEPTH'));
+        // The area is now the gross section, as the clause states it, and the
+        // row says so and says it differs from the sheet. The steel-type caveat
+        // is what keeps the row REVIEW.
+        expect(r.note.toUpperCase(), contains('GROSS SECTION'));
         expect(r.note.toUpperCase(), contains('STEEL TYPE'));
       } else {
         final text = '${r.label} ${r.note} ${r.value}'.toUpperCase();

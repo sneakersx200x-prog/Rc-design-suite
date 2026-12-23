@@ -27,6 +27,7 @@ class PanelResult {
     required this.mNeg,
     required this.asPos,
     required this.asNeg,
+    required this.asMin,
     required this.muLim,
     required this.q,
     required this.qcu,
@@ -39,6 +40,11 @@ class PanelResult {
   final double mNeg;
   final double asPos;
   final double asNeg;
+
+  /// The minimum steel the floor asks for, per metre, so a test can assert the
+  /// floor itself rather than reading it off a panel whose flexure steel
+  /// happens to be larger.
+  final double asMin;
   final double muLim;
   final double q;
   final double qcu;
@@ -88,10 +94,13 @@ PanelResult designOneWayPanel({
   final fcd = 0.67 * fcu / 1.5;
   final fyd = fy / 1.15;
   final d = thickness - cover - barDiameter / 2;
+  // The minimum-steel floor is a ratio of the gross concrete section, 1000 t
+  // for a metre strip, not of d1: clause 6-2-1-2-3 names Ac. Both terms that
+  // carry a ratio use the gross section; only the flexure steel uses d.
   final asMin = maxOf4(
-    0.6 * 1000 * (d - barDiameter) / fy,
+    0.6 * 1000 * thickness / fy,
     0.0015 * 1000 * thickness,
-    0.6 * 1000 * (d - barDiameter) / fy,
+    0.6 * 1000 * thickness / fy,
     _rhoS(fy, fcu) * 1000 * thickness,
   );
   final ratio = otherSpanM <= 0
@@ -107,6 +116,7 @@ PanelResult designOneWayPanel({
       mNeg: 0,
       asPos: 0,
       asNeg: 0,
+      asMin: 0,
       muLim: 0,
       q: 0,
       qcu: 0,
@@ -131,6 +141,7 @@ PanelResult designOneWayPanel({
     mNeg: mNeg,
     asPos: asPos,
     asNeg: asNeg,
+    asMin: asMin,
     muLim: muLim,
     q: qNmm,
     qcu: qcu,
@@ -140,7 +151,7 @@ PanelResult designOneWayPanel({
 double _rhoS(double fy, double fcu) {
   final base = 0.6 / fy;
   if (fy <= 280) return base;
-  final v = 0.0015 + 0.003 * ((fcu - 30).clamp(0.0, 10.0));
+  final v = 0.0015 + 0.00003 * ((fcu - 30).clamp(0.0, 10.0));
   return base > v ? base : v;
 }
 
@@ -283,7 +294,7 @@ class SlabInputs {
     const slPh = 0.0015;
     final base = 0.6 / fy;
     if (fy <= 280) return null;
-    final variable = slPh + 0.003 * ((fcu - 30).clamp(0.0, 10.0));
+    final variable = slPh + 0.00003 * ((fcu - 30).clamp(0.0, 10.0));
     return base > variable ? base : variable;
   }
 
@@ -291,10 +302,11 @@ class SlabInputs {
     final rho = rhoS;
     if (rho == null) return null;
     const slK = 0.6;
+    // Gross section, not d1: 6-2-1-2-3 states the ratios against Ac.
     final terms = <double>[
-      0.6 * 1000 * d1 / fy,
+      0.6 * 1000 * thickness / fy,
       0.0015 * 1000 * thickness,
-      slK * 1000 * d1 / fy,
+      slK * 1000 * thickness / fy,
       rho * 1000 * thickness,
     ];
     return terms.reduce((a, b) => a > b ? a : b);
@@ -336,7 +348,7 @@ class SlabInputs {
         'الحد الأدنى للتسليح | Minimum steel As,min',
         as == null ? '—' : as.toStringAsFixed(1),
         'mm²/m',
-        'MAX(0.6·1000·d1/fy, 0.0015·1000·t, sl_k·1000·d1/fy, rho_s·1000·t)',
+        'MAX(0.6·1000·t/fy, 0.0015·1000·t, sl_k·1000·t, rho_s·1000·t)',
         // The clause is cited, and the row stays REVIEW: two points of the rule
         // are not applied as written. Saying CODE-VERIFIED here would claim a
         // rule the app does not follow.
@@ -344,9 +356,10 @@ class SlabInputs {
         as == null
             ? 'فرع fy ≤ 280 غير منقول | the fy ≤ 280 branch of rho_s is not transcribed'
             : 'Slabs!I19; sl_k = Tables!C22, rho_s = Loads!C19; '
-                  'cl 6-2-1-2-3 item 1, pp 6-6 to 6-7. REVIEW: the 0.6/fy term is applied to the effective '
-                  'depth here, where the clause applies it to the concrete area Ac, and the steel class is '
-                  'taken from fy rather than from the steel type. Both are open until the workbook fix lands.',
+                  'cl 6-2-1-2-3 item 1, pp 6-6 to 6-7. REVIEW: the steel class is taken from fy rather '
+                  'than from the steel type, which is open until the steel-type read lands. The area is '
+                  'the gross section 1000 t, as the clause states it, so this row differs from the sheet, '
+                  'which uses d1.',
       ),
       Computed(
         'الغطاء المطلوب لفترة الحريق | Required cover, ${firePeriodHours.toStringAsFixed(firePeriodHours == firePeriodHours.roundToDouble() ? 0 : 1)} h',

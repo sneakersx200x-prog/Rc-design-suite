@@ -325,9 +325,13 @@ TwoWayDesign designTwoWaySolid({
 
   final dShort = thickness - coverMm - barMm / 2;
   final dLong = thickness - coverMm - barMm - barMm / 2;
+  // 6-2-1-2-3: 0.15% of the gross section at fcu 30 and 0.18% at fcu 40, linear
+  // between, against the 0.6/fy floor. Both are ratios of Ac, 1000 t, not of
+  // the effective depth.
+  final rhoMin = 0.0015 + 0.00003 * ((fcu - 30).clamp(0.0, 10.0));
   final asMin = math.max(
-    0.6 * 1000 * (dShort - barMm) / fy,
-    0.0015 * 1000 * thickness,
+    0.6 * 1000 * thickness / fy,
+    rhoMin * 1000 * thickness,
   );
   double steel(double m, double d) =>
       m <= 0 ? 0.0 : math.max(flexureAs(m, d, fcd, fyd), asMin);
