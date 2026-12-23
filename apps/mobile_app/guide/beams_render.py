@@ -118,43 +118,8 @@ for a,b,c in M: dr.append("  BeamMove(%s, %s, %s)," % (q(a), q(b), q(c)))
 dr += ["];", ""]
 (out/'beam_guide.dart').write_text(fix_pages("\n".join(dr)), encoding='utf-8')
 
-CSS = """
-*{box-sizing:border-box;margin:0;padding:0}
-body{width:390px;background:#F4F1EC;font-family:"Noto Naskh Arabic","Noto Sans Arabic","DejaVu Sans",sans-serif;color:#1D1B19;padding:14px 14px 20px}
-h1{font-size:22px;font-weight:700}
-.sub{font-size:12.5px;color:#6B655D;line-height:1.55;margin:3px 0 12px}
-.card{background:#fff;border:1px solid #E2DCD2;border-radius:12px;padding:11px 12px 10px;margin-bottom:9px}
-.hd{display:flex;align-items:center;gap:8px;margin-bottom:7px}
-.num{flex:0 0 auto;width:22px;height:22px;border-radius:6px;background:#1D1B19;color:#F4F1EC;font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center}
-.ttl{font-size:15.5px;font-weight:700}
-.row{display:flex;gap:6px;font-size:12.8px;line-height:1.55;padding:1.5px 0}
-.k{flex:0 0 46px;color:#8A8377;font-size:11.5px;padding-top:2px}
-.v{flex:1 1 auto}
-.pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;font-weight:700}
-.missing{background:#F0E2E0;color:#9B3B2E}
-.inApp{background:#DFEBDD;color:#2F6B3C}.assumption{background:#EDE4F3;color:#5B3B7A}
-.note{background:#FBEFD9;border-right:3px solid #D9A441;border-radius:8px;padding:7px 9px;font-size:12.3px;line-height:1.5;color:#5C4A22;margin-top:7px}
-.sec{font-size:16px;font-weight:700;margin:16px 0 8px}
-.gap{background:#fff;border:1px solid #E2DCD2;border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:12.6px;line-height:1.55}
-.gap b{font-size:13.5px}
-.eq{direction:ltr;unicode-bidi:isolate;text-align:left;display:block;width:fit-content;margin-left:auto;margin-right:0;font-family:"DejaVu Serif","Noto Naskh Arabic",serif;font-size:14.5px;line-height:1.9}
-.eq .sqwrap{display:inline-flex;align-items:center;vertical-align:middle;margin:0 1px}
-.eq .sq{font-size:17px;line-height:1;transform:scaleY(1.55);transform-origin:center;margin-right:-1px}
-.eq .sqi{display:inline-block;border-top:1.5px solid #1D1B19;padding:6px 5px 0;margin-left:-1px;margin-top:3px;line-height:1.15;vertical-align:middle}
-.eq .fr{display:inline-flex;flex-direction:column;align-items:stretch;text-align:center;margin:0 2px;line-height:1.25}
-.eq .fn{border-bottom:1.5px solid #1D1B19;padding:0 5px 1px;text-align:center;white-space:nowrap}
-.eq .fd{padding:1px 5px 0;text-align:center;white-space:nowrap}
-.eq sub,.eq sup{font-size:.62em;line-height:0}
-.eqline{display:block;white-space:nowrap;overflow-x:auto;overflow-y:hidden;padding-bottom:2px;max-width:100%}
-.eqrow{display:flex;align-items:flex-start;gap:6px;padding:2px 0}
-.eqrow>.k{flex:0 0 46px}
-.eqrow>.v{flex:1 1 auto;min-width:0;text-align:right}
-.eqref{display:block;font-size:12px;color:#6B655D;margin-top:3px;direction:rtl;font-family:"Noto Naskh Arabic",sans-serif}
-.mv{font-size:12.4px;line-height:1.5;padding:3px 0;border-bottom:1px dashed #E2DCD2}
-.dim{color:#8A8377}
-.ltr{unicode-bidi:isolate-override;direction:ltr;display:inline-block;font-family:"DejaVu Sans",sans-serif;font-size:12.4px}
-details{margin-top:0}summary{display:flex;gap:8px;align-items:baseline;font-size:12.3px;color:#5C4A22;cursor:pointer}summary .prev{flex:1 1 auto;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}summary .more{flex:0 0 auto;font-size:11.5px;color:#8A8377}details[open] summary{display:none}details[open] .rest{border-top:0;margin-top:0;padding-top:0}
-"""
+from card_css import css as _card_css
+CSS = _card_css('beams')
 h = ["<!doctype html><html dir=\"rtl\"><meta charset=utf-8><style>%s</style><body>" % CSS,
      "<h1>الكمرات — دليل من الكود</h1>",
      "<div class=sub>١٩ خطوة. كل رقم بند مقروء من عنوانه المطبوع في النسخة اللي معانا (سكان ٢٠٠ ppi). الحالة بتقول التطبيق بيعمل إيه.</div>",

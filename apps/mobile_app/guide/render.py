@@ -213,50 +213,8 @@ dr += ["];", ""]
 (out / 'wall_guide.dart').write_text(fix_pages("\n".join(dr)), encoding='utf-8')
 
 # ---------- html ----------
-CSS = """
-*{box-sizing:border-box;margin:0;padding:0}
-body{width:390px;background:#F4F1EC;font-family:"Noto Naskh Arabic","Noto Sans Arabic","DejaVu Sans",sans-serif;color:#1D1B19;padding:14px 14px 20px}
-h1{font-size:22px;font-weight:700}
-.sub{font-size:12.5px;color:#6B655D;line-height:1.55;margin:3px 0 12px}
-.card{background:#fff;border:1px solid #E2DCD2;border-radius:12px;padding:11px 12px 10px;margin-bottom:9px}
-.hd{display:flex;align-items:center;gap:8px;margin-bottom:7px}
-.num{flex:0 0 auto;width:22px;height:22px;border-radius:6px;background:#1D1B19;color:#F4F1EC;font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center}
-.ttl{font-size:15.5px;font-weight:700}
-.row{display:flex;gap:6px;font-size:12.8px;line-height:1.55;padding:1.5px 0}
-.k{flex:0 0 46px;color:#8A8377;font-size:11.5px;padding-top:2px}
-.v{flex:1 1 auto}
-.pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;font-weight:700}
-.missing{background:#F0E2E0;color:#9B3B2E}
-.inApp{background:#DFEBDD;color:#2F6B3C}.assumption{background:#EDE4F3;color:#5B3B7A}
-.ltr{unicode-bidi:isolate-override;direction:ltr;display:inline-block}
-details{margin-top:0}summary{display:flex;gap:8px;align-items:baseline;font-size:12.3px;color:#5C4A22;cursor:pointer}summary .prev{flex:1 1 auto;color:#5C4A22;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}summary .more{flex:0 0 auto;font-size:11.5px;color:#8A8377}details[open] summary{display:none}details[open] .rest{border-top:0;margin-top:0;padding-top:0}
-.note{background:#FBEFD9;border-right:3px solid #D9A441;border-radius:8px;padding:7px 9px;font-size:12.3px;line-height:1.5;color:#5C4A22;margin-top:7px}
-.sec{font-size:16px;font-weight:700;margin:16px 0 8px}
-.intro{background:#fff;border:1px solid #E2DCD2;border-radius:12px;padding:10px 12px;margin-bottom:10px}
-.intro div{font-size:12.6px;line-height:1.6;color:#3B3733;padding:3px 0;border-top:1px dashed #EDE7DC}
-.intro div:first-child{border-top:0}
-.eqrow{display:flex;align-items:flex-start;gap:6px;padding:2px 0}
-.eqrow>.k{flex:0 0 46px}
-.eqrow>.v{flex:1 1 auto;min-width:0;text-align:right}
-.eq{direction:ltr;unicode-bidi:isolate;text-align:left;display:block;width:fit-content;margin-left:auto;margin-right:0;font-family:"DejaVu Serif","Noto Naskh Arabic",serif;font-size:11.5px;line-height:1.12;max-width:100%}
-.eq.long{font-size:10.5px}
-.eq .sqwrap{display:inline-flex;align-items:center;vertical-align:middle;margin:0 1px}
-.eq .sq{font-size:13px;line-height:1;transform:scaleY(1.3);transform-origin:center;margin-right:-1px}
-.eq .sqi{display:inline-block;border-top:1.2px solid #1D1B19;padding:3px 4px 0;margin-left:-1px;margin-top:1px;line-height:1.02;vertical-align:middle}
-.ifr{white-space:nowrap;direction:ltr;unicode-bidi:isolate}
-.eq .fr{display:inline-flex;flex-direction:column;align-items:stretch;text-align:center;margin:0 1.5px;line-height:1.02}
-.eq .fn{border-bottom:1.2px solid #1D1B19;padding:0 4px 0;text-align:center;white-space:nowrap}
-.eq .fd{padding:0 4px 0;text-align:center;white-space:nowrap}
-.eq sub,.eq sup{font-size:.62em;line-height:0}
-.eqline{display:block;white-space:nowrap;overflow-x:auto;overflow-y:hidden;padding-bottom:2px;max-width:100%}
-.eqline.cont{padding-left:14px}
-.branch{margin:0;width:100%;height:44px;display:flex;align-items:center}
-.case{display:flex;align-items:center;gap:10px;direction:rtl;width:100%;height:100%}
-.ceq{direction:ltr;unicode-bidi:isolate;white-space:nowrap;flex:0 0 auto}
-.ccond{font-size:11.5px;color:#5B554C;flex:0 0 196px;text-align:right;direction:ltr;unicode-bidi:isolate;border-right:2px solid #E2DBD0;padding-right:10px;line-height:1.25}
-.ccond.ar{direction:rtl}
-.eqref{display:block;font-size:12px;color:#6B655D;margin-top:3px;direction:rtl;font-family:"Noto Naskh Arabic",sans-serif}
-"""
+from card_css import css as _card_css
+CSS = _card_css('walls')
 
 def card(s):
     h = ['<div class="card"><div class="hd"><span class="num">%s</span><span class="ttl">%s</span></div>' % (s['n'], iso(s['title']))]
