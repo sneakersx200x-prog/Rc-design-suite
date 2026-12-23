@@ -1,0 +1,284 @@
+// The stair's four views as an A3 sheet a site can read.
+//
+// The screen draws the same geometry, but a drawing that only exists on a phone
+// is not a drawing: the man who builds the stair takes a sheet to the site. So
+// the four views, the numbers behind them and the limits they were judged
+// against go on one A3 landscape page, at a scale that fits the four views side
+// by side.
+//
+// The geometry is the same StairView the screen paints: stair_drawings.dart
+// owns it, this file only puts it on paper.
+
+import 'dart:math' as math;
+
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
+
+import '../stair_detailing.dart';
+import '../stair_drawings.dart';
+import '../stair_space.dart';
+import 'report_fonts.dart';
+import 'report_shell.dart';
+
+class StairPdfReport {
+  StairPdfReport({
+    required this.detail,
+    required this.projectName,
+    required this.date,
+    this.revision = '',
+  });
+
+  final StairDetail detail;
+  final String projectName;
+  final DateTime date;
+  final String revision;
+
+  Future<List<int>> build() async {
+    final f = await ReportFonts.load();
+    final sheets = StairDrawing.sheets(detail);
+    final doc = pw.Document(
+      title: 'Stair — $projectName',
+      subject: 'Stair: plan, side view, elevation and section',
+      creator: 'ASTRUCT',
+    );
+
+    doc.addPage(
+      pw.Page(
+        pageFormat: PdfPageFormat.a3.landscape,
+        margin: const pw.EdgeInsets.all(10),
+        build: (ctx) {
+          const size = PdfPoint(400, 270);
+          return pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              pw.Row(
+                mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                children: [
+                  pw.Text(
+                    'STAIR — PLAN, SIDE VIEW, ELEVATION, SECTION',
+                    style: f.t(11, weight: pw.FontWeight.bold, color: ReportShell.ink),
+                  ),
+                  pw.Text(
+                    '$projectName${revision.isEmpty ? '' : ' · $revision'} · '
+                    '${date.day}/${date.month}/${date.year}',
+                    style: f.t(8, color: ReportShell.muted),
+                  ),
+                ],
+              ),
+              pw.SizedBox(height: 3),
+              pw.Text(
+                _headline,
+                style: f.t(8.5, weight: pw.FontWeight.bold, color: ReportShell.ink),
+              ),
+              pw.SizedBox(height: 4),
+              pw.Expanded(
+                child: pw.CustomPaint(
+                  size: PdfPoint(size.x, size.y - 40),
+                  painter: (canvas, box) => _paint(canvas, box, sheets, doc),
+                ),
+              ),
+              pw.SizedBox(height: 4),
+              pw.Text(
+                _footer,
+                style: f.t(6.4, color: ReportShell.muted),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+
+    return doc.save();
+  }
+
+  String get _headline {
+    final s = detail.space;
+    return '${s.totalRisers} risers of ${s.riserMm.round()} mm, going '
+        '${s.treadMm.round()} mm, 2R + T = ${s.comfortMm.round()} mm, slope '
+        '${s.slopeDeg.toStringAsFixed(1)} deg. Waist ${detail.waistMm.round()} mm, '
+        'cover ${detail.coverMm.round()} mm, L_d = ${detail.ldMm.round()} mm. '
+        'Steel ${detail.totalMassKg.round()} kg.';
+  }
+
+  String get _footer {
+    final marks = detail.marks
+        .map(
+          (m) => '${m.mark} ${m.count}x phi${m.diameterMm.round()}@'
+              '${m.spacingMm.round()} (${m.position}, ${m.cutLengthMm.round()} mm)',
+        )
+        .join('   ');
+    return '$marks\n'
+        'Limits: riser ${StairRules.riserMax.value.round()} max, going '
+        '${StairRules.treadMin.value.round()} min, '
+        '${StairRules.risersPerFlightMax.value.round()} risers in a row, landing '
+        '${StairRules.landingTreadsMin.value.round()} goings, clear height '
+        '${StairRules.headroomMin.value.round()} — ${StairRules.buildingCode} '
+        '(the building code, not ECP 203). Comfort 2R + T 600-640: practice.\n'
+        'ECP 203-2025 has no stair clause: the flight is designed as a one-way '
+        'solid slab under 6-2-1-1-1, 6-2-1-2 and 6-2-1-3. The steel over a '
+        'support is at the top face: the moment there is negative. '
+        'Slope rises with the plan arrow, which is the direction the flights in '
+        'the elevation rise.';
+  }
+
+  void _paint(
+    PdfGraphics canvas,
+    PdfPoint size,
+    StairSheets sheets,
+    pw.Document doc,
+  ) {
+    final font = PdfTtfFont(doc.document, ReportFonts.current!.latinBytes);
+    // A 2 by 2 grid: plan and side view on top, elevation and section below.
+    final cellW = size.x / 2;
+    final cellH = size.y / 2;
+    final cells = [
+      (sheets.plan, PdfPoint(0, cellH)),
+      (sheets.side, PdfPoint(cellW, cellH)),
+      (sheets.elevation, PdfPoint(0, 0)),
+      (sheets.section, PdfPoint(cellW, 0)),
+    ];
+    for (final (view, origin) in cells) {
+      _view(canvas, font, view, origin, cellW, cellH);
+    }
+  }
+
+  void _view(
+    PdfGraphics canvas,
+    PdfFont font,
+    StairView view,
+    PdfPoint origin,
+    double cellW,
+    double cellH,
+  ) {
+    const padL = 16.0, padR = 8.0, padT = 14.0, padB = 20.0;
+    final wMm = math.max(view.widthMm, 1);
+    final hMm = math.max(view.heightMm, 1);
+    final scale = math.min(
+      (cellW - padL - padR) / wMm,
+      (cellH - padT - padB) / hMm,
+    );
+    final left = origin.x + padL;
+    final bottom = origin.y + padB;
+
+    // The frame of the cell, so four views read as four drawings.
+    canvas
+      ..setStrokeColor(ReportShell.rule)
+      ..setLineWidth(0.4)
+      ..drawRect(origin.x + 1, origin.y + 1, cellW - 2, cellH - 2)
+      ..strokePath();
+
+    // The geometry's own extent, so a view that runs back under a landing is
+    // not clipped by its own box.
+    var minX = double.infinity, minY = double.infinity;
+    for (final s in view.segs) {
+      minX = math.min(minX, math.min(s.a.x, s.b.x));
+      minY = math.min(minY, math.min(s.a.y, s.b.y));
+    }
+    for (final t in view.texts) {
+      minX = math.min(minX, t.at.x);
+      minY = math.min(minY, t.at.y);
+    }
+    if (!minX.isFinite) minX = 0;
+    if (!minY.isFinite) minY = 0;
+
+    PdfPoint at(SheetPoint p) =>
+        PdfPoint(left + (p.x - minX) * scale, bottom + (p.y - minY) * scale);
+
+    for (final s in view.segs) {
+      final a = at(s.a), b = at(s.b);
+      canvas
+        ..setStrokeColor(s.strong ? ReportShell.ink : ReportShell.muted)
+        ..setLineWidth(s.strong ? 1.2 : 0.5);
+      if (s.dashed) {
+        _dashed(canvas, a, b);
+      } else {
+        canvas
+          ..moveTo(a.x, a.y)
+          ..lineTo(b.x, b.y)
+          ..strokePath();
+      }
+    }
+
+    for (final d in view.dims) {
+      final a = at(d.a), b = at(d.b);
+      final dx = b.x - a.x, dy = b.y - a.y;
+      final len = math.sqrt(dx * dx + dy * dy);
+      if (len < 1e-6) continue;
+      final nx = -dy / len * d.offset.abs(), ny = dx / len * d.offset.abs();
+      canvas
+        ..setStrokeColor(ReportShell.muted)
+        ..setLineWidth(0.35)
+        ..moveTo(a.x + nx, a.y + ny)
+        ..lineTo(b.x + nx, b.y + ny)
+        ..strokePath();
+      final mid = PdfPoint((a.x + b.x) / 2 + nx, (a.y + b.y) / 2 + ny);
+      canvas.drawString(font, 4.2, d.text, mid.x - d.text.length * 1.0, mid.y + 1);
+    }
+
+    for (final a in view.arrows) {
+      final from = at(a.from), to = at(a.to);
+      canvas
+        ..setStrokeColor(ReportShell.ink)
+        ..setLineWidth(0.7)
+        ..moveTo(from.x, from.y)
+        ..lineTo(to.x, to.y)
+        ..strokePath();
+      final dx = to.x - from.x, dy = to.y - from.y;
+      final len = math.sqrt(dx * dx + dy * dy);
+      if (len > 1e-6) {
+        final ux = dx / len, uy = dy / len;
+        canvas
+          ..moveTo(to.x, to.y)
+          ..lineTo(to.x - ux * 3 - uy * 1.4, to.y - uy * 3 + ux * 1.4)
+          ..lineTo(to.x - ux * 3 + uy * 1.4, to.y - uy * 3 - ux * 1.4)
+          ..closePath()
+          ..fillPath();
+      }
+      if (a.label.isNotEmpty) {
+        canvas.drawString(font, 4.2, a.label, to.x + 1.5, to.y + 1.5);
+      }
+    }
+
+    for (final t in view.texts) {
+      final p = at(t.at);
+      final fs = math.max(3.4, t.heightMm * scale);
+      final w = t.text.length * fs * 0.5;
+      final x = switch (t.align) {
+        SheetAlign.left => p.x,
+        SheetAlign.centre => p.x - w / 2,
+        SheetAlign.right => p.x - w,
+      };
+      canvas
+        ..setFillColor(t.bold ? ReportShell.ink : ReportShell.muted)
+        ..drawString(font, fs, t.text, x, p.y);
+    }
+
+    // The view's own name and its note, under the frame.
+    canvas
+      ..setFillColor(ReportShell.ink)
+      ..drawString(font, 6.4, view.title, origin.x + 4, origin.y + cellH - 9);
+    canvas
+      ..setFillColor(ReportShell.muted)
+      ..drawString(font, 4.4, _clip(view.note, 118), origin.x + 4, origin.y + 5);
+  }
+
+  static String _clip(String s, int max) =>
+      s.length <= max ? s : '${s.substring(0, max - 1)}…';
+
+  void _dashed(PdfGraphics canvas, PdfPoint a, PdfPoint b) {
+    final dx = b.x - a.x, dy = b.y - a.y;
+    final len = math.sqrt(dx * dx + dy * dy);
+    if (len < 1e-6) return;
+    final ux = dx / len, uy = dy / len;
+    var t = 0.0;
+    const dash = 2.2, gap = 1.4;
+    while (t < len) {
+      final end = math.min(t + dash, len);
+      canvas
+        ..moveTo(a.x + ux * t, a.y + uy * t)
+        ..lineTo(a.x + ux * end, a.y + uy * end)
+        ..strokePath();
+      t = end + gap;
+    }
+  }
+}

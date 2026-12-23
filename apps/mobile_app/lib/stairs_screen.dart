@@ -9,6 +9,8 @@ import 'design/stair_view.dart';
 import 'design/tokens.dart';
 import 'l10n.dart';
 import 'number_input.dart';
+import 'report/export_button.dart';
+import 'report/stair_pdf.dart';
 import 'stair_detailing.dart';
 import 'stair_engine.dart';
 import 'stair_space.dart';
@@ -545,6 +547,17 @@ class _StairsScreenState extends State<StairsScreen> {
     final s = _project.sheets;
     return [
       const SectionLabel('FOUR VIEWS, ONE STAIR', trailing: 'A3 READABLE'),
+      ExportPdfButton(
+        member: 'Stair',
+        project: AppState.instance.projectName,
+        build: (name, isDemo) => StairPdfReport(
+          projectName: name,
+          revision: 'A',
+          date: DateTime.now(),
+          detail: detail,
+        ).build(),
+      ),
+      const SizedBox(height: 8),
       if (!s.directionsAgree)
         _note(
           context,

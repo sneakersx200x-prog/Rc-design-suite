@@ -20,9 +20,9 @@ StairDetail _detail([StairSpaceInput? space, StairInput? base]) {
 }
 
 void main() {
-  test('the four marks a stair is built from', () {
+  test('the marks a stair is built from', () {
     final d = _detail();
-    expect(d.marks.map((m) => m.mark), ['S1', 'S2', 'S3', 'S4']);
+    expect(d.marks.map((m) => m.mark), ['S1', 'S2', 'S3', 'S4', 'S5']);
     for (final m in d.marks) {
       expect(m.cutLengthMm, greaterThan(0));
       expect(m.count, greaterThan(0));

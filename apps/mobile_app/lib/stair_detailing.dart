@@ -263,10 +263,18 @@ class StairDetailer {
 
     // ---- S2: hogging over each support, at the top -------------------------
     // The flight is restrained by the landing at each end, so the moment there
-    // is negative and the steel is at the top face. The quantity is the same
-    // third of the midspan steel the workbook's item 5 carries, which is the
-    // only quantity the print gives for the support; it is placed where the
-    // moment is, which is the top.
+    // is negative and the steel is at the top face.
+    //
+    // The quantity is engineering judgement, not a clause. No clause gives a
+    // support moment for a stair flight. A flight built into its landings is
+    // partially restrained: the elastic support moment runs from zero, for a
+    // true pin, to two thirds of the sagging moment, for full fixity. Steel is
+    // very nearly proportional to moment at these ratios, so a third of the
+    // sagging steel is what partial restraint at the low end of that range asks
+    // for. It is also the quantity the workbook carries at the support, which
+    // keeps the drawing in step with the sheet he checks it against. It is
+    // printed as engineering judgement, and it is at the top face because that
+    // is where the moment is.
     final asTop = math.max(asMain / 3, d.asMin);
     final spacingTop = _spacingFor(base.barMm, asTop, capMm: 200);
     final topCount = (flightWidth / spacingTop).floor() + 1;
@@ -285,8 +293,9 @@ class StairDetailer {
         position: 'top',
         areaPerMetre: _areaFor(base.barMm, spacingTop),
         source:
-            'As/3 over the support (6-2-1-3 item 5 as the workbook reads it), '
-            'placed at the top face; L/4 each side, practice',
+            'As/3 at the top face: engineering judgement for partial restraint '
+            '(0 to 2/3 of the sagging moment), not a clause; L/4 each side, '
+            'practice',
       ),
     );
 
@@ -347,6 +356,38 @@ class StairDetailer {
     );
 
     // ---- The checks --------------------------------------------------------
+    // ---- S5: the landing's own top steel over the flight edge --------------
+    // The landing spans across the stair, so its edge where the flight frames
+    // into it is a support, and the moment there is negative too: without top
+    // steel along that edge the flight's end moment cracks the landing's top
+    // face. Same judgement as S2, on the landing's own steel.
+    final asLandingTop = math.max(
+      landingDesign.asProvided / 3,
+      landingDesign.asMin,
+    );
+    final spacingLandingTop = _spacingFor(
+      base.barMm,
+      asLandingTop,
+      capMm: 200,
+    );
+    final landingTopBars = (landing / spacingLandingTop).floor() + 1;
+    marks.add(
+      StairBarMark(
+        mark: 'S5',
+        role: 'landing top over the flight edge',
+        diameterMm: base.barMm,
+        spacingMm: spacingLandingTop,
+        count: landingTopBars * landings,
+        cutLengthMm: landing / 4 + 2 * bendProjection,
+        shape: 'straight',
+        position: 'top',
+        areaPerMetre: _areaFor(base.barMm, spacingLandingTop),
+        source:
+            'As/3 at the top over the flight edge: engineering judgement for '
+            'partial restraint, not a clause',
+      ),
+    );
+
     checks.add(
       StairCheck(
         name: 'Main steel provided against required',
@@ -383,6 +424,19 @@ class StairDetailer {
             '${_areaFor(distDia, spacingDist).toStringAsFixed(0)} mm2/m '
             'provided, ${asDist.toStringAsFixed(0)} mm2/m required',
         source: '6-2-1-3 item 7',
+      ),
+    );
+    checks.add(
+      StairCheck(
+        name: 'Landing top steel over the flight edge',
+        passes: _areaFor(base.barMm, spacingLandingTop) + 1e-6 >= asLandingTop,
+        detail:
+            '${_areaFor(base.barMm, spacingLandingTop).toStringAsFixed(0)} mm2/m '
+            'provided, ${asLandingTop.toStringAsFixed(0)} mm2/m required at the '
+            'top of the landing edge',
+        source:
+            'engineering judgement: the landing edge is a support, so the '
+            'moment there is negative',
       ),
     );
     checks.add(
