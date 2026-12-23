@@ -49,7 +49,23 @@ void main() {
     exposureClass: 2,
     fireMin: 120,
   );
+  // A wall that fails the simplified gate and is slender: t 150, H 3600,
+  // Lf 8000, so k = 1.0, lambda = 24. It takes the general route.
+  const slenderWall = WallInput(
+    t: 150,
+    hw: 3600,
+    lw: 4000,
+    lf: 8000,
+    braced: true,
+    support: Support.multiple,
+    n: 300,
+    m: 15,
+    rho: 0.5,
+    fcu: 25,
+    fy: 360,
+  );
   final baseOut = dump(WallsEngine.run(base));
   final probe = dump(WallsEngine.run(full));
-  print(jsonEncode({...baseOut, 'probe': probe}));
+  final slenderOut = dump(WallsEngine.run(slenderWall));
+  print(jsonEncode({...baseOut, 'probe': probe, 'slender': slenderOut}));
 }

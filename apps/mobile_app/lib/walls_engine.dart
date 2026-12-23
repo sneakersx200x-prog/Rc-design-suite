@@ -78,8 +78,8 @@ class WallsEngine {
   static const minThickness = 120.0; // 6-5-1-1, p.6-58
   static const shortBraced = 15.0; // Table 6-13-a, p.6-59
   static const shortUnbraced = 10.0; // Table 6-13-a, p.6-59
-  static const slenderBracedLow = 40.0; // Table 6-13-b, p.6-59
-  static const slenderBracedHigh = 45.0; // Table 6-13-b, p.6-59
+  static const slenderBracedHighSteel = 40.0; // Table 6-13-b, p.6-59, rho > 1%
+  static const slenderBracedLowSteel = 45.0; // Table 6-13-b, p.6-59, rho <= 1%
   static const slenderUnbraced = 30.0; // Table 6-13-b, p.6-59
 
   static const gamC = 1.5; // γc — the sheet's gam_c
@@ -131,14 +131,16 @@ class WallsEngine {
 
     // ٣ — slenderness on the effective height, Tables 6-13-a/b p.6-59
     final limitShort = i.braced ? shortBraced : shortUnbraced;
+    // Table 6-13-b p.6-59: braced with rho > 1% takes 40, braced with
+    // rho <= 1% takes 45, unbraced takes 30.
     final limitSlender = i.braced
-        ? (i.rho >= 1.0 ? slenderBracedHigh : slenderBracedLow)
+        ? (i.rho > 1.0 ? slenderBracedHighSteel : slenderBracedLowSteel)
         : slenderUnbraced;
-    final isShort = lambda <= limitShort;
+    final isShort = lambda < limitShort;
     out.add(
       StepValue.computed(
         'slender',
-        'λt = (k·H) / t = ${fmt(lambda)} — ${isShort ? "حائط قصير، الحد ${fmt(limitShort, 0)}" : "أطول من حد الحوائط القصيرة ${fmt(limitShort, 0)}، فبيتحاكم على حد الحوائط النحيفة ${fmt(limitSlender, 0)}"}',
+        'λt = (k·H) / t = ${fmt(lambda)} — ${isShort ? "حائط قصير، أقل من الحد ${fmt(limitShort, 0)}" : "حائط نحيف: λt ≥ حد الحوائط القصيرة ${fmt(limitShort, 0)}، وحد الحوائط النحيفة ${fmt(limitSlender, 0)}"}',
         StepBasis.code,
       ),
     );
@@ -181,7 +183,11 @@ class WallsEngine {
     out.add(
       StepValue.computed(
         'method',
-        'أ) المحصلة ${inCore ? "داخل" : "برّه"} القلب (e = ${fmt(e)} مم، القلب ${fmt(i.t / 6.0)} مم) · ب) ${fmt(i.rho, 2)}٪ ≥ ${fmt(minRatio, 2)}٪ · ج) t = ${fmt(i.t, 0)} ≥ ${fmt(math.max(minThickness, tNeeded), 0)} مم — الحكم: ${simplifiedOk ? "الطريقة المبسطة مسموحة" : "الطريقة المبسطة مش مسموحة، فعزم التصميم والسعة لازم من المسار العام في ٦-٥-٢-١-٢، والخطوتين ٧ و٨ مش نتايج"}',
+        'أ) المحصلة ${inCore ? "داخل" : "برّه"} القلب (e = ${fmt(e)} مم، القلب ${fmt(i.t / 6.0)} مم) · ب) ${fmt(i.rho, 2)}٪ ≥ ${fmt(minRatio, 2)}٪ · ج) t = ${fmt(i.t, 0)} ≥ ${fmt(math.max(minThickness, tNeeded), 0)} مم — الحكم: ${simplifiedOk ? "الطريقة المبسطة مسموحة (٦-٥-٢-١-٢)، والسعة من ٦-٥٦" : "الطريقة المبسطة مش مسموحة: شرط ${!inCore
+                  ? "أ (المحصلة برّه القلب)"
+                  : !thickOk
+                  ? "ج (السمك)"
+                  : "ب (التسليح)"} فشل — فالحائط بيتصمم كقطاع عمود بالمسار العام ٦-٥-٢-١-١ (ص.٦-٥٨) طبقاً للبنود ٦-٤-٤ إلى ٦-٤-٦، وسعة ٦-٥٦ مش منطبقة"}',
         StepBasis.code,
       ),
     );
@@ -201,49 +207,47 @@ class WallsEngine {
     final delta = lambda * lambda * i.t / 2000.0;
     final madd = i.n * delta / 1000.0;
 
-    // ٧ — design moment: eq 6-38 p.6-46 takes the greatest of four cases.
-    // With one moment given, M1 = M2 = M.
+    // ٧ — design moment. The general route (6-5-2-1-1-أ p.6-58) designs the wall
+    // as a column section by 6-4-4..6-4-6. Its moments are 6-38 and 6-39
+    // (p.6-46), and 6-4-5-2 scopes them to slender members; a wall that is not
+    // slender carries M2 and P·e_min alone. With one moment given M1 = M2.
+    final slender = !isShort;
     final m2 = i.m;
     final m1 = i.m;
-    final md = [
+    final mdCases = [
       m2,
       m1 + madd,
       m2 + madd / 2,
       i.n * emin / 1000.0,
     ].reduce((a, b) => a > b ? a : b);
-    if (simplifiedOk) {
-      out.add(
-        StepValue.computed(
-          'md',
-          'عزم التصميم Md = ${fmt(md, 1)} ك.ن.م — أكبر الأربع حالات في ٦-٣٨ (M2، M1+Madd، M2+Madd/٢، N·e_min)',
-          StepBasis.arithmetic,
-        ),
-      );
-    } else {
-      out.add(
-        const StepValue.notComputed(
-          'md',
-          'مش منطبق: خطوة ٥ رفضت الطريقة المبسطة (المحصلة برّه القلب) — عزم التصميم لازم من المسار العام في ٦-٥-٢-١-٢، مش محسوب',
-        ),
-      );
-    }
+    final mdShort = math.max(m2, i.n * emin / 1000.0);
+    final md = slender ? mdCases : mdShort;
+    out.add(
+      StepValue.computed(
+        'md',
+        slender
+            ? 'Md = ${fmt(md, 1)} ك.ن.م — أكبر أربع حالات في ٦-٣٨ (M2، M1+Madd، M2+Madd/٢، P·e_min) وM1 من ٦-٣٩ (ص.٦-٤٦) — الحائط نحيف'
+            : 'Md = ${fmt(md, 1)} ك.ن.م — أكبر من M2 وP·e_min بس: الحائط مش نحيف (λt = ${fmt(lambda)} أقل من ${fmt(limitShort, 0)}) فمفيش Madd، و٦-٤-٥-٢ مكتوب للأعمدة والحوائط النحيفة (ص.٦-٤٥)'
+                  ' · المسار: ${simplifiedOk ? "الطريقة المبسطة ٦-٥-٢-١-٢" : "المسار العام ٦-٥-٢-١-١ كقطاع عمود (٦-٤-٤ إلى ٦-٤-٦)"}',
+        StepBasis.code,
+      ),
+    );
 
-    // ٨ — second-order moment: the formula is the code's (eq 6-37a p.6-46)
-    // but it is written for columns; applying it to a wall is the sheet's
-    // assumption.
-    if (simplifiedOk) {
+    // ٨ — second-order moment: 6-4-5-2 p.6-45/46, slender members only.
+    if (slender) {
       out.add(
         StepValue.computed(
           'second_order',
-          'δ = ${fmt(delta)} مم و Madd = ${fmt(madd, 1)} ك.ن.م — δ من معادلة ٦-٣٧-أ (مكتوبة للأعمدة)، وتطبيقها على الحائط افتراض الشيت',
-          StepBasis.assumption,
+          'δ = ${fmt(delta)} مم من ٦-٣٧-أ وMadd = ${fmt(madd, 1)} ك.ن.م من ٦-٣٦ — الحائط نحيف في مبنى مقيد جانبياً (٦-٤-٥-٢ ص.٦-٤٥ و٦-٤٦)',
+          StepBasis.code,
         ),
       );
     } else {
       out.add(
-        const StepValue.notComputed(
+        StepValue.computed(
           'second_order',
-          'مش منطبق: خطوة ٥ رفضت الطريقة المبسطة — العزم الثاني من المسار العام في ٦-٥-٢-١-٢، مش محسوب',
+          'مفيش عزم ثاني: الحائط مش نحيف — λt = ${fmt(lambda)} أقل من ${fmt(limitShort, 0)}، و٦-٤-٥-٢ مكتوب للأعمدة والحوائط النحيفة (ص.٦-٤٥) فـ Madd = صفر',
+          StepBasis.code,
         ),
       );
     }

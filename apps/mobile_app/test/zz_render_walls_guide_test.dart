@@ -48,7 +48,7 @@ Future<void> _loadFonts() async {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(_loadFonts);
-  for (final c in [('ar', 'light', 'guide'), ('ar', 'light', 'walls')]) {
+  for (final c in [('ar', 'light', 'guide'), ('ar', 'light', 'walls'), ('ar', 'light', 'guide-empty')]) {
     testWidgets('walls ${c.$3} ${c.$1} ${c.$2}', (t) async {
       AppState.instance.project = Project(
         name: 'r',
@@ -57,30 +57,30 @@ void main() {
         },
       );
       AppState.instance.revision.value++;
-      t.view.physicalSize = Size(360, c.$3 == 'guide' ? 6000 : 800);
+      t.view.physicalSize = Size(360, c.$3.startsWith('guide') ? 6400 : 800);
       t.view.devicePixelRatio = 1.0;
       addTearDown(t.view.reset);
+      final filled = c.$3 == 'guide';
+      final guideInput = WallInput(
+        t: 200,
+        hw: 3000,
+        lw: 4000,
+        lf: 4000,
+        braced: true,
+        support: Support.multiple,
+        n: 1500,
+        m: 150,
+        rho: 0.5,
+        fcu: 30,
+        fy: 360,
+        qU: filled ? 120 : null,
+        exposureClass: filled ? 2 : null,
+        fireMin: filled ? 60 : null,
+      );
       await t.pumpWidget(
         MaterialApp(
-          home: c.$3 == 'guide'
-              ? WallGuideScreen(
-                  input: const WallInput(
-                    t: 200,
-                    hw: 3000,
-                    lw: 4000,
-                    lf: 4000,
-                    braced: true,
-                    support: Support.multiple,
-                    n: 1500,
-                    m: 150,
-                    rho: 0.5,
-                    fcu: 30,
-                    fy: 360,
-                    qU: 120,
-                    exposureClass: 2,
-                    fireMin: 60,
-                  ),
-                )
+          home: c.$3.startsWith('guide')
+              ? WallGuideScreen(input: guideInput)
               : const WallsScreen(),
         ),
       );
