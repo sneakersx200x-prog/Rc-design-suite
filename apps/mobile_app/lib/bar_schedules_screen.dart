@@ -574,9 +574,17 @@ _ScheduleSet _buildScheduleSet(
     pileCapElementSchedule(capInput, designPileCap(capInput)),
   ];
 
+  // The project's walls, or none. The four demo walls are what the wall
+  // screen opens on, not what this project holds: printing them here put W1 to
+  // W4 on the schedule page, in the PDF set and in the DXF set of a project
+  // that has no walls. An empty list schedules the one row that says so.
+  final projectWallInputs = projectWalls();
   final walls = <ElementSchedule>[
-    for (final w in designWalls(projectWalls() ?? demoWalls, demoWallConfig))
-      wallElementSchedule(w),
+    if (projectWallInputs == null || projectWallInputs.isEmpty)
+      noWallsInProjectSchedule()
+    else
+      for (final w in designWalls(projectWallInputs, demoWallConfig))
+        wallElementSchedule(w),
   ];
 
   final combined = <ElementSchedule>[
