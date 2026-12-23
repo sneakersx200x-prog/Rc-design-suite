@@ -43,6 +43,17 @@ class StairsProject {
 
   StairSheets get sheets => StairDrawing.sheets(detail);
 
+  /// The flight the steel is designed on: the worst one, which is the flight
+  /// the detailer details and the DXF writer draws. The old stair object held
+  /// this as `design` and the DXF code still reads it by that name.
+  StairResult get design =>
+      detail.flights.reduce((a, b) => a.spanMm >= b.spanMm ? a : b).design;
+
+  /// The flight's materials, loads and bar, under the name the DXF code and
+  /// the set's sources still read them by.
+  StairInput get input => base;
+  set input(StairInput next) => base = next;
+
   void setSpace(StairSpaceInput next) => space = next;
 
   void setBase(StairInput next) => base = next;

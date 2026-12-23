@@ -58,7 +58,9 @@ class _StairsScreenState extends State<StairsScreen> {
     return SheetScaffold(
       title: 'Stairs',
       subtitle: 'ONE-WAY SLAB',
-      stateWord: l.fits ? (detail.passes ? 'CHECKS PASS' : 'REVIEW') : 'DOES NOT FIT',
+      stateWord: l.fits
+          ? (detail.passes ? 'CHECKS PASS' : 'REVIEW')
+          : 'DOES NOT FIT',
       stateColor: l.fits
           ? (detail.passes ? MColors.pass : MColors.review)
           : MColors.fail,
@@ -73,8 +75,8 @@ class _StairsScreenState extends State<StairsScreen> {
           project: null,
           build: (name, isDemo) async => dxfBytes(
             StairDxf(
-              input: input,
-              design: r,
+              input: base,
+              design: _project.design,
               projectName: name,
               revision: 'A',
               date: DateTime.now(),
@@ -149,7 +151,9 @@ class _StairsScreenState extends State<StairsScreen> {
       ),
       SheetValue(
         label: 'Half landing',
-        value: l.midLandingMm == 0 ? '—' : (l.midLandingMm / 1000).toStringAsFixed(2),
+        value: l.midLandingMm == 0
+            ? '—'
+            : (l.midLandingMm / 1000).toStringAsFixed(2),
         unit: l.midLandingMm == 0 ? '' : 'm',
         source: 'four goings, art. 100',
       ),
@@ -170,14 +174,25 @@ class _StairsScreenState extends State<StairsScreen> {
         source: 'art. 100 at ${space.unitsPerFloor} units on the floor',
       ),
       const SizedBox(height: 14),
-      const SectionLabel('THE LIMITS IT WAS JUDGED BY', trailing: 'WITH SOURCES'),
+      const SectionLabel(
+        'THE LIMITS IT WAS JUDGED BY',
+        trailing: 'WITH SOURCES',
+      ),
       _ruleRow(context, 'Riser, maximum', StairRules.riserMax),
       _ruleRow(context, 'Going, minimum', StairRules.treadMin),
       _ruleRow(context, 'Risers in a row', StairRules.risersPerFlightMax),
       _ruleRow(context, 'Landing, in goings', StairRules.landingTreadsMin),
       _ruleRow(context, 'Clear height', StairRules.headroomMin),
-      _ruleRow(context, 'Width, up to four units', StairRules.widthMinUpToFourUnits),
-      _ruleRow(context, 'Width, over four units', StairRules.widthMinOverFourUnits),
+      _ruleRow(
+        context,
+        'Width, up to four units',
+        StairRules.widthMinUpToFourUnits,
+      ),
+      _ruleRow(
+        context,
+        'Width, over four units',
+        StairRules.widthMinOverFourUnits,
+      ),
       _ruleRow(context, 'Comfort 2R + T, low', StairRules.comfortMin),
       _ruleRow(context, 'Comfort 2R + T, high', StairRules.comfortMax),
       _ruleRow(context, 'Going, maximum', StairRules.treadMax),
@@ -492,14 +507,18 @@ class _StairsScreenState extends State<StairsScreen> {
               Expanded(
                 child: Text(
                   tr(m.role),
-                  style: TextStyle(fontSize: 11, color: context.palette.inkSoft),
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: context.palette.inkSoft,
+                  ),
                 ),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                 decoration: BoxDecoration(
-                  color: (m.position == 'top' ? MColors.review : MColors.blue500)
-                      .withValues(alpha: 0.14),
+                  color:
+                      (m.position == 'top' ? MColors.review : MColors.blue500)
+                          .withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
@@ -507,7 +526,9 @@ class _StairsScreenState extends State<StairsScreen> {
                   style: TextStyle(
                     fontSize: 9,
                     fontWeight: FontWeight.w800,
-                    color: m.position == 'top' ? MColors.review : MColors.blue500,
+                    color: m.position == 'top'
+                        ? MColors.review
+                        : MColors.blue500,
                   ),
                 ),
               ),
@@ -529,7 +550,11 @@ class _StairsScreenState extends State<StairsScreen> {
           const SizedBox(height: 6),
           Text(
             tr(m.source),
-            style: TextStyle(fontSize: 9.5, height: 1.4, color: context.palette.muted),
+            style: TextStyle(
+              fontSize: 9.5,
+              height: 1.4,
+              color: context.palette.muted,
+            ),
           ),
         ],
       ),
@@ -539,7 +564,10 @@ class _StairsScreenState extends State<StairsScreen> {
   Widget _kv(BuildContext context, String k, String v) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      Text('${tr(k)} ', style: TextStyle(fontSize: 10, color: context.palette.muted)),
+      Text(
+        '${tr(k)} ',
+        style: TextStyle(fontSize: 10, color: context.palette.muted),
+      ),
       Text(
         v,
         style: TextStyle(
@@ -573,7 +601,9 @@ class _StairsScreenState extends State<StairsScreen> {
       if (!s.directionsAgree)
         _note(
           context,
-          tr('The views disagree about the direction of travel, so this drawing is wrong.'),
+          tr(
+            'The views disagree about the direction of travel, so this drawing is wrong.',
+          ),
         ),
       for (final v in s.all) ...[
         Padding(
@@ -593,7 +623,11 @@ class _StairsScreenState extends State<StairsScreen> {
           padding: const EdgeInsets.only(top: 4, bottom: 10),
           child: Text(
             tr(v.note),
-            style: TextStyle(fontSize: 9.5, height: 1.4, color: context.palette.muted),
+            style: TextStyle(
+              fontSize: 9.5,
+              height: 1.4,
+              color: context.palette.muted,
+            ),
           ),
         ),
       ],
