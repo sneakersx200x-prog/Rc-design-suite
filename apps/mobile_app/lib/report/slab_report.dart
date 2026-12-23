@@ -60,7 +60,7 @@ ReportDoc slabReportDoc({
           label: 'Thickness required',
           value: d.thicknessRequired.toStringAsFixed(1),
           unit: 'mm',
-          source: 'his own solid-slab expression',
+          source: d.thicknessPath.basis,
           tag: d.thicknessOk ? 'CODE-VERIFIED' : 'FAIL',
         ),
         ReportRow(

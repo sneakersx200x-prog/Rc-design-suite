@@ -72,9 +72,10 @@ class SlabThickness {
   /// design to.
   final bool skipDeflectionAvailable;
 
-  /// True when the span/depth ratio came out under [equationFloorMm] and the
-  /// floor governed. The case is recorded rather than passed over: it means one
-  /// of the two routes is sizing this panel wrongly, and the row says so.
+  /// True when the span/depth minimum governed the thickness: on the fallback
+  /// route that means the ratio came out under [equationFloorMm], and on the
+  /// equation route it means the ratio floor came out over the equation's own
+  /// value. Either way the row says which of the two set the number.
   final bool floorGoverns;
 
   /// The unfloored span/depth result, when that route was taken.
@@ -105,6 +106,17 @@ class SlabThickness {
   String get clausePage =>
       route == SlabThicknessRoute.codeEquation ? '4-66' : '6-7, 6-8';
 
+  /// What set the number, in one line, for a row that has to say where a
+  /// requirement came from. The report used to call this "his own solid-slab
+  /// expression", which was true of the sheet and not of the app: the app's
+  /// thickness is Eq 4-82 with the span/depth minimum under it.
+  String get basis => route == SlabThicknessRoute.codeEquation
+      ? (floorGoverns
+            ? 'the span/depth minimum, cl. 6-2-1-3-2, which holds بأية حال; '
+                  'Eq 4-82 asks less'
+            : 'Eq 4-82, cl. 4-3-1-3-2, its five readable conditions standing')
+      : 'the span/depth ratio, cl. 6-2-1-3-2';
+
   /// What the row says, with the clause and, when it applies, the condition that
   /// did not hold.
   String rowText() {
@@ -114,8 +126,13 @@ class SlabThickness {
           ? ''
           : ' Provisional: the stiffness conditions of 6-2-1-2-1 and 6-2-1-2-2 '
                 'are not read on our copy, so they are unchecked, not satisfied.';
+      final floor = floorGoverns
+          ? ' The span/depth minimum governs: Eq 4-82 gives '
+                '${(equationFloorMm ?? 0).toStringAsFixed(1)} mm on this short '
+                'span, and the clause requires $t mm بأية حال.'
+          : '';
       return 't = $t mm by Eq 4-82 (cl. $clauseRef, p $clausePage), its five '
-          'readable conditions standing.$tail';
+          'readable conditions standing.$floor$tail';
     }
     final floor = floorGoverns
         ? ' The ratio came out at ${(ratioMm ?? 0).toStringAsFixed(1)} mm, under '
@@ -229,25 +246,30 @@ SlabThickness slabThickness({
   final eq = shortMm * (0.85 + fy / 1600) / (15 + 25 / ratio + 10 * betaP);
   final equationValue = eq < 100 ? 100.0 : eq;
 
+  // The span/depth minimum is a floor in any case: 6-2-1-2-2 item 2 and
+  // 6-2-1-3-2 both print «بأية حال», and Eq 4-82 is a permission to skip the
+  // deflection calculation, not a licence to go under that floor. It used to be
+  // applied on the fallback route only, so a panel whose conditions held was
+  // sized by the equation alone and could come out under a/35 with nothing on
+  // the row saying so.
+  final ratioMm = shortMm / kSpanDepthDivisor[shortContinuity.clamp(0, 2)];
+  final ratioFloorMm = ratioMm < kMinThicknessStaticMm
+      ? kMinThicknessStaticMm
+      : ratioMm;
+
   final firstFailure = conditions
       .where((c) => c.result == ConditionResult.fail)
       .firstOrNull;
   if (firstFailure != null) {
-    final divisor = kSpanDepthDivisor[shortContinuity.clamp(0, 2)];
-    // The ratio is the floor in any case: cl. 6-2-1-3-2 gives t_min = a/35,
-    // a/40, a/45 by support condition, with a the effective short span, and
-    // the page requires it «بأية حال».
-    final byRatio = shortMm / divisor;
-    final chosen = byRatio < kMinThicknessStaticMm
-        ? kMinThicknessStaticMm
-        : byRatio;
+    // cl. 6-2-1-3-2 gives t_min = a/35, a/40, a/45 by support condition, with a
+    // the effective short span, and the page requires it «بأية حال».
     conditions[4] = SlabCondition(
       conditions[4].name,
-      chosen >= 100 ? ConditionResult.pass : ConditionResult.fail,
-      '${chosen.toStringAsFixed(1)} mm against 100 mm',
+      ratioFloorMm >= 100 ? ConditionResult.pass : ConditionResult.fail,
+      '${ratioFloorMm.toStringAsFixed(1)} mm against 100 mm',
     );
     return SlabThickness(
-      requiredMm: chosen,
+      requiredMm: ratioFloorMm,
       route: SlabThicknessRoute.spanDepth,
       failedCondition: '${firstFailure.name} (${firstFailure.against})',
       conditionsMet: conditions,
@@ -256,23 +278,29 @@ SlabThickness slabThickness({
       // The equation's value is not available as a permission here, so it
       // does not govern the thickness. It is carried for the screen to show.
       floorGoverns: false,
-      ratioMm: byRatio,
+      ratioMm: ratioMm,
       skipDeflectionAvailable: false,
     );
   }
 
+  // Both routes stand: the equation sets the thickness it can justify, and the
+  // span/depth minimum of the clause still holds under it.
+  final floorGoverns = ratioFloorMm > equationValue + 1e-9;
   conditions[4] = SlabCondition(
     conditions[4].name,
     equationValue >= 100 ? ConditionResult.pass : ConditionResult.fail,
     '${equationValue.toStringAsFixed(1)} mm against 100 mm',
   );
   return SlabThickness(
-    requiredMm: equationValue,
+    requiredMm: floorGoverns ? ratioFloorMm : equationValue,
     skipDeflectionAvailable: true,
     route: SlabThicknessRoute.codeEquation,
     failedCondition: null,
     conditionsMet: conditions,
     stiffnessChecked: stiffnessChecked,
+    equationFloorMm: equationValue,
+    floorGoverns: floorGoverns,
+    ratioMm: ratioMm,
   );
 }
 
