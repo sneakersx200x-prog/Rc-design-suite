@@ -29,6 +29,8 @@ import '../stairs_screen.dart';
 import '../walls_screen.dart';
 import '../footing_screen.dart';
 import '../aggregate_screen.dart';
+import '../building_screen.dart';
+import '../combined_footing_screen.dart';
 import '../geotech_screen.dart';
 import '../pile_cap_screen.dart';
 import '../slab_screen.dart';
@@ -330,7 +332,27 @@ class _HomePremiumState extends State<HomePremium> {
                         ),
                       ),
                       const SizedBox(width: 10),
-                      const Expanded(child: SizedBox()),
+                      Expanded(
+                        child: _DesignPage(
+                          title: tr('Building'),
+                          subtitle: tr('Elevation, floors, loads'),
+                          icon: Icons.apartment_outlined,
+                          onTap: () => Navigator.of(context).push(
+                            appRoute<void>((_) => const BuildingScreen()),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _DesignPage(
+                          title: tr('Combined footing'),
+                          subtitle: tr('Two columns, one base'),
+                          icon: Icons.crop_landscape_outlined,
+                          onTap: () => Navigator.of(context).push(
+                            appRoute<void>((_) => const CombinedFootingScreen()),
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                     ],
