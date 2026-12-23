@@ -28,13 +28,16 @@ const int kDxfMillimetres = 4;
 
 /// One layer: the name a man sees in AutoCAD, and its colour number.
 class DxfLayer {
-  const DxfLayer(this.name, this.color);
+  const DxfLayer(this.name, this.color, {this.lineType = 'Continuous'});
 
   final String name;
 
   /// An AutoCAD colour index: 1 red, 2 yellow, 3 green, 4 cyan, 5 blue,
   /// 6 magenta, 7 white/black, 8 grey, 9 light grey.
   final int color;
+
+  /// The linetype every entity on the layer takes unless it names its own.
+  final String lineType;
 }
 
 /// A point in millimetres.
@@ -59,29 +62,43 @@ enum DxfAlign {
 
 /// One entity, kept as data until the file is written.
 sealed class DxfEntity {
-  const DxfEntity(this.layer);
+  const DxfEntity(this.layer, {this.lineType});
 
   final String layer;
+
+  /// The linetype the entity is drawn with, or null to take the layer's. A
+  /// hidden edge or a line above the cut is DASHED because the entity says so,
+  /// not because a reader guesses it from the drawing.
+  final String? lineType;
 }
 
 class DxfLine extends DxfEntity {
-  const DxfLine(this.a, this.b, {required String layer}) : super(layer);
+  const DxfLine(this.a, this.b, {required String layer, super.lineType})
+    : super(layer);
 
   final DxfPoint a;
   final DxfPoint b;
 }
 
 class DxfPolyline extends DxfEntity {
-  const DxfPolyline(this.points, {required String layer, this.closed = true})
-    : super(layer);
+  const DxfPolyline(
+    this.points, {
+    required String layer,
+    this.closed = true,
+    super.lineType,
+  }) : super(layer);
 
   final List<DxfPoint> points;
   final bool closed;
 }
 
 class DxfCircle extends DxfEntity {
-  const DxfCircle(this.centre, this.radiusMm, {required String layer})
-    : super(layer);
+  const DxfCircle(
+    this.centre,
+    this.radiusMm, {
+    required String layer,
+    super.lineType,
+  }) : super(layer);
 
   final DxfPoint centre;
   final double radiusMm;
@@ -94,6 +111,7 @@ class DxfArc extends DxfEntity {
     required this.startDeg,
     required this.endDeg,
     required String layer,
+    super.lineType,
   }) : super(layer);
 
   final DxfPoint centre;
@@ -107,8 +125,14 @@ class DxfArc extends DxfEntity {
 /// DXF's SOLID takes four corners, and its third and fourth are crossed (1, 2,
 /// 4, 3) so the fill does not pinch. [d] is null for a triangle.
 class DxfSolid extends DxfEntity {
-  const DxfSolid(this.a, this.b, this.c, {this.d, required String layer})
-    : super(layer);
+  const DxfSolid(
+    this.a,
+    this.b,
+    this.c, {
+    this.d,
+    required String layer,
+    super.lineType,
+  }) : super(layer);
 
   final DxfPoint a;
   final DxfPoint b;
@@ -124,6 +148,7 @@ class DxfText extends DxfEntity {
     required String layer,
     this.rotationDeg = 0,
     this.align = DxfAlign.left,
+    super.lineType,
   }) : super(layer);
 
   final String text;
@@ -154,6 +179,7 @@ class DxfDimension extends DxfEntity {
     required this.axis,
     required this.lineAtMm,
     required String layer,
+    super.lineType,
     this.textHeightMm = 120,
     this.arrowMm = 50,
     this.textOverride,
@@ -207,9 +233,9 @@ class DxfDocument {
   /// Adds a layer once. A second call with the same name is ignored, so an
   /// element module can declare the layers it needs without knowing whether
   /// another already did.
-  void layer(String name, int color) {
+  void layer(String name, int color, {String lineType = 'Continuous'}) {
     if (layers.any((l) => l.name == name)) return;
-    layers.add(DxfLayer(name, color));
+    layers.add(DxfLayer(name, color, lineType: lineType));
   }
 
   void line(
@@ -218,8 +244,14 @@ class DxfDocument {
     double x2,
     double y2, {
     required String layer,
+    String? lineType,
   }) => entities.add(
-    DxfLine(DxfPoint(x1, y1), DxfPoint(x2, y2), layer: layer),
+    DxfLine(
+      DxfPoint(x1, y1),
+      DxfPoint(x2, y2),
+      layer: layer,
+      lineType: lineType,
+    ),
   );
 
   /// A rectangle, as a closed polyline.
@@ -312,33 +344,49 @@ class DxfDocument {
 
   /// Adds another drawing to this one, moved by [dx] and [dy]: the sheet of a
   /// set is an element's drawing placed at its own corner of the sheet.
-  void addDrawing(DxfDocument other, {double dx = 0, double dy = 0}) {
+  /// Adds [other]'s entities, moved and - when [scale] is not 1 - drawn at
+  /// another size. A detail sheet takes an element's own drawing at 1:1 and puts
+  /// it on a smaller sheet, so the move has to carry a scale or the detail does
+  /// not fit: every coordinate, every radius, every text height and every
+  /// dimension's own text and arrow scale together, so the drawing stays true.
+  void addDrawing(
+    DxfDocument other, {
+    double dx = 0,
+    double dy = 0,
+    double scale = 1,
+  }) {
     for (final l in other.layers) {
       layer(l.name, l.color);
     }
     for (final e in other.entities) {
-      entities.add(_translated(e, dx, dy));
+      entities.add(_translated(e, dx, dy, scale));
     }
   }
 
   /// One entity, moved. Dimensions carry their own placement, so the axis
   /// decides which of their numbers moves.
-  DxfEntity _translated(DxfEntity e, double dx, double dy) {
-    DxfPoint p(DxfPoint q) => DxfPoint(q.x + dx, q.y + dy);
+  DxfEntity _translated(DxfEntity e, double dx, double dy, double s) {
+    DxfPoint p(DxfPoint q) => DxfPoint(dx + q.x * s, dy + q.y * s);
     return switch (e) {
       DxfLine(:final a, :final b, :final layer) =>
-        DxfLine(p(a), p(b), layer: layer),
+        DxfLine(p(a), p(b), layer: layer, lineType: e.lineType),
       DxfPolyline(:final points, :final closed, :final layer) =>
-        DxfPolyline(points.map(p).toList(), layer: layer, closed: closed),
+        DxfPolyline(
+          points.map(p).toList(),
+          layer: layer,
+          closed: closed,
+          lineType: e.lineType,
+        ),
       DxfCircle(:final centre, :final radiusMm, :final layer) =>
-        DxfCircle(p(centre), radiusMm, layer: layer),
+        DxfCircle(p(centre), radiusMm * s, layer: layer, lineType: e.lineType),
       DxfArc(:final centre, :final radiusMm, :final startDeg, :final endDeg, :final layer) =>
         DxfArc(
           p(centre),
-          radiusMm,
+          radiusMm * s,
           startDeg: startDeg,
           endDeg: endDeg,
           layer: layer,
+          lineType: e.lineType,
         ),
       DxfSolid(:final a, :final b, :final c, :final d, :final layer) =>
         DxfSolid(p(a), p(b), p(c), d: d == null ? null : p(d), layer: layer),
@@ -346,10 +394,11 @@ class DxfDocument {
         DxfText(
           text,
           at: p(at),
-          heightMm: heightMm,
+          heightMm: heightMm * s,
           layer: layer,
           rotationDeg: rotationDeg,
           align: align,
+          lineType: e.lineType,
         ),
       DxfDimension(
         :final a,
@@ -366,14 +415,19 @@ class DxfDocument {
           b: p(b),
           axis: axis,
           lineAtMm: switch (axis) {
-            DxfDimAxis.x => lineAtMm + dy,
-            DxfDimAxis.y => lineAtMm + dx,
-            DxfDimAxis.aligned => lineAtMm,
+            DxfDimAxis.x => dy + lineAtMm * s,
+            DxfDimAxis.y => dx + lineAtMm * s,
+            DxfDimAxis.aligned => lineAtMm * s,
           },
           layer: layer,
-          textHeightMm: textHeightMm,
-          arrowMm: arrowMm,
-          textOverride: textOverride,
+          textHeightMm: textHeightMm * s,
+          arrowMm: arrowMm * s,
+          // A scaled detail measures its own scaled geometry, so a dimension
+          // left to print "<>" would print the size it was drawn at and not
+          // the size the member is: 6113 mm becomes 611.3 at 1:10. The number
+          // is fixed here, before the points move, and the dimension prints the
+          // member's own length at whatever scale it is drawn.
+          textOverride: textOverride ?? (s == 1 ? null : _mm(e.measuredMm)),
         ),
     };
   }
@@ -638,7 +692,7 @@ class _DxfBuilder {
     _g(5, _ltypeTable);
     _g(330, '0');
     _g(100, 'AcDbSymbolTable');
-    _g(70, 3);
+    _g(70, 5);
     for (final name in ['ByBlock', 'ByLayer', 'Continuous']) {
       _g(0, 'LTYPE');
       _g(5, _h());
@@ -651,6 +705,28 @@ class _DxfBuilder {
       _g(72, 65);
       _g(73, 0);
       _d(40, 0);
+    }
+    // The two patterns the drawings use, with their own dash lengths so the
+    // dashes look the same on every machine: DASHED for a hidden edge, HIDDEN
+    // for a line above the cut, which is drawn lighter and shorter.
+    for (final pattern in const [
+      (name: 'DASHED', description: 'Dashed __ __ __', dashes: [12.0, -6.0]),
+      (name: 'HIDDEN', description: 'Hidden _ _ _', dashes: [6.0, -3.0]),
+    ]) {
+      _g(0, 'LTYPE');
+      _g(5, _h());
+      _g(330, _ltypeTable);
+      _g(100, 'AcDbSymbolTableRecord');
+      _g(100, 'AcDbLinetypeTableRecord');
+      _g(2, pattern.name);
+      _g(70, 0);
+      _g(3, pattern.description);
+      _g(72, 65);
+      _g(73, pattern.dashes.length);
+      _d(40, pattern.dashes.fold<double>(0, (a, b) => a + b.abs()));
+      for (final d in pattern.dashes) {
+        _d(49, d);
+      }
     }
     _g(0, 'ENDTAB');
 
@@ -670,7 +746,7 @@ class _DxfBuilder {
       _g(2, l.name);
       _g(70, 0);
       _g(62, l.color);
-      _g(6, 'Continuous');
+      _g(6, l.lineType);
       if (l.name == 'Defpoints') _g(290, 0);
       _g(370, -3);
       _g(390, 'F'); // the default plot style handle, written below
@@ -1088,6 +1164,7 @@ class _DxfBuilder {
     _g(330, _modelSpaceRecord);
     _g(100, 'AcDbEntity');
     _g(8, dim.layer);
+    if (dim.lineType != null) _g(6, dim.lineType!);
     _g(100, 'AcDbDimension');
     _g(2, _dimBlockName(i));
     _g(3, 'Standard');
@@ -1113,6 +1190,7 @@ class _DxfBuilder {
         _g(330, owner);
         _g(100, 'AcDbEntity');
         _g(8, layer);
+        if (e.lineType != null) _g(6, e.lineType!);
         _g(100, 'AcDbLine');
         _p(10, a.x, a.y);
         _p(11, b.x, b.y);
@@ -1122,6 +1200,7 @@ class _DxfBuilder {
         _g(330, owner);
         _g(100, 'AcDbEntity');
         _g(8, layer);
+        if (e.lineType != null) _g(6, e.lineType!);
         _g(100, 'AcDbPolyline');
         _g(90, points.length);
         _g(70, closed ? 1 : 0);
@@ -1136,6 +1215,7 @@ class _DxfBuilder {
         _g(330, owner);
         _g(100, 'AcDbEntity');
         _g(8, layer);
+        if (e.lineType != null) _g(6, e.lineType!);
         _g(100, 'AcDbCircle');
         _p(10, centre.x, centre.y);
         _d(40, radiusMm);
@@ -1151,6 +1231,7 @@ class _DxfBuilder {
         _g(330, owner);
         _g(100, 'AcDbEntity');
         _g(8, layer);
+        if (e.lineType != null) _g(6, e.lineType!);
         _g(100, 'AcDbCircle');
         _p(10, centre.x, centre.y);
         _d(40, radiusMm);
@@ -1163,6 +1244,7 @@ class _DxfBuilder {
         _g(330, owner);
         _g(100, 'AcDbEntity');
         _g(8, layer);
+        if (e.lineType != null) _g(6, e.lineType!);
         _g(100, 'AcDbTrace');
         _p(10, a.x, a.y);
         _p(11, b.x, b.y);
@@ -1182,6 +1264,7 @@ class _DxfBuilder {
         _g(330, owner);
         _g(100, 'AcDbEntity');
         _g(8, layer);
+        if (e.lineType != null) _g(6, e.lineType!);
         _g(100, 'AcDbText');
         _p(10, at.x, at.y);
         _d(40, heightMm);

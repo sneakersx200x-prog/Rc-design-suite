@@ -50,33 +50,44 @@ class DxfSet {
     return cols < 1 ? 1 : cols;
   }
 
-  /// The sheet that lists the rest: number, name, and the count. A set of
-  /// forty-seven frames with no index is a hunt; a man on site reads the index
-  /// first, then turns to the sheet it names.
-  DxfDocument indexSheet() {
+  /// The sheet that lists the rest: number, name, and the count, in columns so
+  /// the sheet is used rather than a thin column down its left edge. A set of
+  /// forty-seven frames with no index is a hunt; an index that leaves ninety
+  /// per cent of the sheet empty is a list.
+  DxfDocument indexSheet({double? widthMm}) {
     final doc = DxfDocument(title: 'Index - $projectName');
     doc.layer('TITLE', 6);
     doc.layer('TEXT', 2);
-    var at = 0.0;
-    doc.text('SHEET INDEX', x: 0, y: at, heightMm: 400, layer: 'TITLE');
-    at -= 900;
+    final n = members.length;
+    final cols = n > 36 ? 4 : (n > 24 ? 3 : (n > 8 ? 2 : 1));
+    final perCol = (n / cols).ceil();
+    const rowPitch = 330.0;
+    // The columns are spread across the sheet's own width, so the index reads
+    // as a page rather than as a column down one edge with the rest left empty.
+    final colPitch = widthMm == null || widthMm <= 0
+        ? 4600.0
+        : widthMm / cols;
+    const textH = 150.0;
+
+    doc.text('SHEET INDEX', x: 0, y: 0, heightMm: 400, layer: 'TITLE');
     doc.text(
-      '$projectName   -   ${members.length} drawings',
+      '$projectName   -   $n drawings',
       x: 0,
-      y: at,
+      y: -700,
       heightMm: 200,
       layer: 'TEXT',
     );
-    at -= 600;
-    for (var i = 0; i < members.length; i++) {
+
+    for (var i = 0; i < n; i++) {
+      final col = i ~/ perCol;
+      final row = i % perCol;
       doc.text(
         '${i + 1}.   ${members[i].name}',
-        x: 0,
-        y: at,
-        heightMm: 150,
+        x: col * colPitch,
+        y: -1300 - row * rowPitch,
+        heightMm: textH,
         layer: 'TEXT',
       );
-      at -= 330;
     }
     return doc;
   }
@@ -103,7 +114,7 @@ class DxfSet {
     // The index is a sheet of the set: it sits above the grid, in a strip of
     // its own, so it is not squeezed into a cell sized for a drawing and the
     // drawings are not stretched to fit its height.
-    final index = indexSheet();
+    final index = indexSheet(widthMm: cols * (cellW + gapMm));
     final idx = index.extent;
     final idxH = idx.maxY - idx.minY;
     final gridTop = -(idxH + gapMm * 2);

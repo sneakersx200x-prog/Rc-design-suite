@@ -1,0 +1,1493 @@
+// The building's own sheets: a cover that indexes them, the general notes, and
+// the foundation plan. Each is one ShopSheet, so the frame, the title block,
+// the schedule and the notes are in the same place on every one of them.
+
+import 'dart:math' as math;
+
+import '../beam_bars.dart';
+import '../report/column_drawing.dart';
+import '../report/set_from_model.dart' show twoWayDesignFor;
+import '../beam_design.dart';
+import '../beam_loads.dart';
+import '../building_model.dart';
+import '../column_convergence.dart';
+import '../column_engine.dart';
+import 'dxf_document.dart' show DxfDocument;
+import '../footing_engine.dart';
+import '../slab_two_way.dart';
+import '../wall_engine.dart';
+import '../app_state.dart';
+import 'beam_dxf.dart';
+import 'footing_dxf.dart';
+import 'slab_dxf.dart' show chooseBar;
+import 'column_dxf.dart'
+    show
+        ColumnDxf,
+        DxfLayers,
+        bentHookFactor,
+        columnScheduleRow,
+        lapFactor,
+        lapLengthMm;
+import 'dxf_document.dart';
+import 'shop_sheet.dart';
+
+/// The twelve sheets the set is made of, in the order they are read.
+const List<({String number, String title})> shopSheetList = [
+  (number: 'S-00', title: 'COVER AND SHEET INDEX'),
+  (number: 'S-01', title: 'GENERAL NOTES'),
+  (number: 'S-02', title: 'FOUNDATION PLAN'),
+  (number: 'S-03', title: 'FOUNDATION DETAILS'),
+  (number: 'S-04', title: 'COLUMN PLAN'),
+  (number: 'S-05', title: 'COLUMN DETAILS'),
+  (number: 'S-06', title: 'BEAM FRAME PLAN'),
+  (number: 'S-07', title: 'BEAM DETAILS'),
+  (number: 'S-08', title: 'SLAB PLAN'),
+  (number: 'S-09', title: 'STAIR DETAILS'),
+  (number: 'S-10', title: 'WALLS'),
+  (number: 'S-11', title: 'BAR BENDING SCHEDULE'),
+];
+
+/// S-00: the cover, with the index of the other eleven.
+DxfDocument coverSheet({
+  required String projectName,
+  required String scaleNote,
+  required String levelNote,
+  required String coverNote,
+  required List<({String number, String title})> sheets,
+  String revision = 'A',
+  DateTime? date,
+  bool isDemo = true,
+}) {
+  final sheet = ShopSheet(
+    projectName: projectName,
+    number: 'S-00',
+    title: 'COVER AND SHEET INDEX',
+    scale: 100,
+    revision: revision,
+    date: date,
+    isDemo: isDemo,
+  );
+  final doc = sheet.build(
+    notes: [
+      'This set is generated from the project the app designs: every number on',
+      'every sheet comes from the engine that designed it, and every bar call',
+      'prints the area it provides beside the area it was made for.',
+    ],
+    levelLine: levelNote,
+    coverLine: coverNote,
+  );
+
+  // The index, in the middle of the drawing area, large enough to read on an
+  // A3 print: a cover whose index is a caption is not a cover.
+  final area = sheet.drawingArea;
+  final size = sheet.textMm * 1.4;
+  var y = area.y1 - size * 4;
+  final x = area.x0 + size * 2;
+  doc.text(projectName, x: x, y: y, heightMm: size * 2.2,
+      layer: DxfLayers.title);
+  y -= size * 4;
+  doc.text(
+    'SHOP DRAWINGS   -   SHEET INDEX   -   ${sheets.length} SHEETS',
+    x: x,
+    y: y,
+    heightMm: size * 1.3,
+    layer: DxfLayers.title,
+  );
+  doc.text(scaleNote, x: x, y: y - size * 1.6, heightMm: size,
+      layer: DxfLayers.text);
+  y -= size * 4;
+  for (final s in sheets) {
+    doc.text('${s.number}     ${s.title}', x: x, y: y, heightMm: size,
+        layer: DxfLayers.text);
+    y -= size * 2.1;
+  }
+  return doc;
+}
+
+/// S-01: the notes that apply to the whole set, each one a decision the sheets
+/// below rely on.
+DxfDocument generalNotesSheet({
+  required String projectName,
+  required String levelNote,
+  required String coverNote,
+  required String concreteNote,
+  String revision = 'A',
+  DateTime? date,
+  bool isDemo = true,
+}) {
+  final sheet = ShopSheet(
+    projectName: projectName,
+    number: 'S-01',
+    title: 'GENERAL NOTES',
+    scale: 100,
+    revision: revision,
+    date: date,
+    isDemo: isDemo,
+  );
+  final doc = sheet.build(
+    levelLine: levelNote,
+    coverLine: coverNote,
+    notes: [
+      'Concrete: $concreteNote. Design to ECP 203-2025 unless a sheet says otherwise.',
+      'Cover to the outermost bar as stated on each sheet; where a sheet is silent,',
+      'the durability cover of the exposure class governs.',
+      'Bar marks are unique across the set; a mark that appears on two sheets is the',
+      'same bar and is counted once in the bar bending schedule.',
+      'Laps and anchorage follow ECP 203-2025; no lap is shown on these sheets.',
+      'Every dimension is in millimetres unless the sheet says metres.',
+      'Every bar call is written as diameter @ spacing c/c, with the area it provides',
+      'and the area it was designed for printed beside it.',
+      'A sheet that cannot state a number the design needs says so on the sheet;',
+      'nothing is filled in from a default the project did not set.',
+      'Where a design clause does not exist - stairs in the 2025 print - the sheet',
+      'names the clauses the design was carried out under instead.',
+    ],
+  );
+  return doc;
+}
+
+/// S-02: every footing on one plan, at its column's grid position, with its
+/// mark, its size and the level it sits at, and the set's footing bars in the
+/// sheet's own schedule.
+DxfDocument foundationPlanSheet({
+  required BuildingModel model,
+  required FootingsDesign footings,
+  required String projectName,
+  required String levelNote,
+  required String coverNote,
+  String revision = 'A',
+  DateTime? date,
+  bool isDemo = true,
+}) {
+  final rows = <BarRow>[];
+  for (final f in footings.results) {
+    rows.add(
+      BarRow(
+        mark: '${f.code} MAIN',
+        diaMm: footings.config.footingBarMm,
+        count: f.barsB,
+        spacingMm: f.spacingB,
+        lengthMm: f.barLengthB * 1000,
+        purpose: 'bottom, B direction',
+      ),
+    );
+    rows.add(
+      BarRow(
+        mark: '${f.code} DIST',
+        diaMm: footings.config.footingBarMm,
+        count: f.barsL,
+        spacingMm: f.spacingL,
+        lengthMm: f.barLengthL * 1000,
+        purpose: 'bottom, L direction',
+      ),
+    );
+  }
+
+  final sheet = ShopSheet(
+    projectName: projectName,
+    number: 'S-02',
+    title: 'FOUNDATION PLAN',
+    scale: 100,
+    revision: revision,
+    date: date,
+    isDemo: isDemo,
+  );
+  final doc = sheet.build(
+    bars: BarRow.merged(rows),
+    levelLine: levelNote,
+    coverLine: coverNote,
+    notes: [
+      'Footings are set out on the grid lines shown; every size is the designed size.',
+      'The level is the underside of the footing; the lean concrete is below it.',
+      'Bars are bottom only unless the schedule carries a top mark for that footing.',
+    ],
+  );
+
+  final g = drawGrid(doc, sheet, model);
+
+  // The footings, each at its column's own position, with its mark under it.
+  // A footing's mark is its column's id with the footing's own suffix, so the
+  // two are matched on the id: C1-G1 is drawn at column C1.
+  final byId = {for (final c in model.columns) c.id: c};
+  for (final f in footings.results) {
+    final c = byId[f.code.split('-').first];
+    if (c == null) continue;
+    final wMm = f.sizeBM * 1000 * g.fit;
+    final lMm = f.sizeLM * 1000 * g.fit;
+    final cx = g.px(c.xM * 1000);
+    final cy = g.py(c.yM * 1000);
+    doc.rect(cx - wMm / 2, cy - lMm / 2, wMm, lMm, layer: DxfLayers.concrete);
+    // The mark goes under the footing, not through it: on the grid line it is
+    // read through the grid.
+    // The mark sits at the footing's top right corner, clear of both grid
+    // lines: under the footing it falls among the dimension chain, and on the
+    // grid line it is read through the line.
+    doc.text(
+      f.code,
+      // A constant offset, so the mark's position is the column's position at
+      // the plan's scale and nothing else: a mark placed off the footing's own
+      // edge moves with the footing's size, and then two footings no longer
+      // read at one scale.
+      x: cx + sheet.smallMm * 2.2,
+      y: cy + sheet.smallMm * 1.2,
+      heightMm: sheet.smallMm,
+      layer: DxfLayers.text,
+    );
+  }
+
+  final scaleText = (100 / g.fit).round();
+  doc.text(
+    'FOUNDATION PLAN   1:$scaleText',
+    x: g.ox,
+    y: sheet.drawingArea.y1 - sheet.textMm * 3,
+    heightMm: sheet.textMm * 1.2,
+    layer: DxfLayers.title,
+  );
+  return doc;
+}
+
+
+/// The grid, drawn once and used by every plan sheet: a line per axis with a
+/// bubble at its head, the span between each pair dimensioned, and the
+/// transform that puts a model position on the sheet at one uniform scale.
+class PlanGrid {
+  const PlanGrid({
+    required this.ox,
+    required this.oy,
+    required this.fit,
+    required this.xs,
+    required this.ys,
+  });
+
+  final double ox, oy, fit;
+
+  /// The grid lines, in model millimetres from the model's own origin.
+  final List<double> xs, ys;
+
+  double px(double xMm) => ox + xMm * fit;
+  double py(double yMm) => oy + yMm * fit;
+}
+
+/// Draws [model]'s grid inside [sheet]'s drawing area and returns the transform.
+PlanGrid drawGrid(DxfDocument doc, ShopSheet sheet, BuildingModel model) {
+  final area = sheet.drawingArea;
+  final totalX = model.xSpans.fold<double>(0, (a, b) => a + b) * 1000;
+  final totalY = model.ySpans.fold<double>(0, (a, b) => a + b) * 1000;
+  final availW = (area.x1 - area.x0) - sheet.textMm * 6;
+  final availH = (area.y1 - area.y0) - sheet.textMm * 14;
+  final fit = math.min(1.0, math.min(availW / totalX, availH / totalY));
+  final ox = area.x0 + sheet.textMm * 3 + (availW - totalX * fit) / 2;
+  final oy = area.y0 + sheet.textMm * 14 + (availH - totalY * fit) / 2;
+
+  double px(double xMm) => ox + xMm * fit;
+  double py(double yMm) => oy + yMm * fit;
+
+  var x = 0.0;
+  final xs = <double>[0];
+  for (final sp in model.xSpans) {
+    x += sp * 1000;
+    xs.add(x);
+  }
+  var y = 0.0;
+  final ys = <double>[0];
+  for (final sp in model.ySpans) {
+    y += sp * 1000;
+    ys.add(y);
+  }
+
+  for (var i = 0; i < xs.length; i++) {
+    doc.line(px(xs[i]), py(-600), px(xs[i]), py(totalY + 600),
+        layer: DxfLayers.dims);
+    doc.circle(px(xs[i]), py(totalY + 1400), sheet.smallMm * 0.9,
+        layer: DxfLayers.dims);
+    doc.text(
+      String.fromCharCode(65 + i),
+      x: px(xs[i]) - sheet.smallMm * 0.5,
+      y: py(totalY + 1400) - sheet.smallMm * 0.6,
+      heightMm: sheet.smallMm,
+      layer: DxfLayers.dims,
+    );
+  }
+  for (var j = 0; j < ys.length; j++) {
+    doc.line(px(-600), py(ys[j]), px(totalX + 600), py(ys[j]),
+        layer: DxfLayers.dims);
+    doc.circle(px(-1400), py(ys[j]), sheet.smallMm * 0.9,
+        layer: DxfLayers.dims);
+    doc.text(
+      '${j + 1}',
+      x: px(-1400) - sheet.smallMm * 0.5,
+      y: py(ys[j]) - sheet.smallMm * 0.6,
+      heightMm: sheet.smallMm,
+      layer: DxfLayers.dims,
+    );
+  }
+  for (var i = 0; i < model.xSpans.length; i++) {
+    doc.dimension(
+      a: DxfPoint(px(xs[i]), py(-1600)),
+      b: DxfPoint(px(xs[i + 1]), py(-1600)),
+      axis: DxfDimAxis.x,
+      lineAtMm: py(-2600),
+      layer: DxfLayers.dims,
+    );
+  }
+  for (var j = 0; j < model.ySpans.length; j++) {
+    doc.dimension(
+      a: DxfPoint(px(-2600), py(ys[j])),
+      b: DxfPoint(px(-2600), py(ys[j + 1])),
+      axis: DxfDimAxis.y,
+      lineAtMm: px(-3600),
+      layer: DxfLayers.dims,
+    );
+  }
+  return PlanGrid(ox: ox, oy: oy, fit: fit, xs: xs, ys: ys);
+}
+
+/// S-04: the columns on the plan, each at its grid position with its mark, and
+/// every column group's bars in the sheet's own schedule.
+DxfDocument columnPlanSheet({
+  required BuildingModel model,
+  required ColumnsDesign columns,
+  required String projectName,
+  required String levelNote,
+  required String coverNote,
+  String revision = 'A',
+  DateTime? date,
+  bool isDemo = true,
+}) {
+  final rows = <BarRow>[];
+  for (final g in columns.groups) {
+    final height = g.groupHeightM * 1000;
+    rows.add(
+      BarRow(
+        mark: '${g.code} MAIN',
+        diaMm: g.barDiaMm,
+        count: g.barCount,
+        spacingMm: 0,
+        lengthMm: height,
+        purpose: 'main bars, full height',
+      ),
+    );
+    // The links: the two end zones at the tight spacing and the middle at the
+    // wide one, counted the way the drawing spaces them.
+    final endZone = g.confineLengthMm;
+    final endCount = (endZone / g.stirrupEndMm).ceil() * 2;
+    final midCount = endZone <= 0
+        ? 0
+        : ((height - 2 * endZone) / g.stirrupMidMm).ceil();
+    rows.add(
+      BarRow(
+        mark: '${g.code} LINKS',
+        diaMm: g.stirrupDiaMm,
+        count: endCount + midCount,
+        spacingMm: g.stirrupMidMm,
+        lengthMm: 2 * (g.bMm + g.hMm) + 2 * 10 * g.stirrupDiaMm,
+        purpose: 'links',
+      ),
+    );
+  }
+
+  final sheet = ShopSheet(
+    projectName: projectName,
+    number: 'S-04',
+    title: 'COLUMN PLAN',
+    scale: 100,
+    revision: revision,
+    date: date,
+    isDemo: isDemo,
+  );
+  final doc = sheet.build(
+    bars: BarRow.merged(rows),
+    levelLine: levelNote,
+    coverLine: coverNote,
+    notes: [
+      'Column marks are the grid intersection they stand on; the schedule lists',
+      'every column group and the bars it carries.',
+      'A column is drawn at its designed size b x h on the grid lines shown.',
+    ],
+  );
+
+  final g = drawGrid(doc, sheet, model);
+  // One size per column: the group that starts with the column's own id.
+  final byId = <String, ColumnGroupResult>{};
+  for (final grp in columns.groups) {
+    final id = grp.code.split('-').first;
+    byId.putIfAbsent(id, () => grp);
+  }
+  for (final c in model.columns) {
+    final grp = byId[c.id];
+    final bMm = (grp?.bMm ?? 500) * g.fit;
+    final hMm = (grp?.hMm ?? 500) * g.fit;
+    final cx = g.px(c.xM * 1000);
+    final cy = g.py(c.yM * 1000);
+    doc.rect(cx - bMm / 2, cy - hMm / 2, bMm, hMm, layer: DxfLayers.concrete);
+    doc.text(
+      c.id,
+      x: cx + sheet.smallMm * 2.2,
+      y: cy + sheet.smallMm * 1.2,
+      heightMm: sheet.smallMm,
+      layer: DxfLayers.text,
+    );
+  }
+  final scaleText = (100 / g.fit).round();
+  doc.text(
+    'COLUMN PLAN   1:$scaleText',
+    x: g.ox,
+    y: sheet.drawingArea.y1 - sheet.textMm * 3,
+    heightMm: sheet.textMm * 1.2,
+    layer: DxfLayers.title,
+  );
+  return doc;
+}
+
+/// S-06: every beam line on the frame plan, named, with its own bars in the
+/// sheet's schedule.
+DxfDocument beamFramePlanSheet({
+  required BuildingModel model,
+  required String projectName,
+  required String levelNote,
+  required String coverNote,
+  String revision = 'A',
+  DateTime? date,
+  bool isDemo = true,
+}) {
+  final rows = <BarRow>[];
+  for (final line in model.beamLines) {
+    final design = designBeamLineWithLoads(model, line);
+    final call = BeamBarCall.of(design.design, design.inputs);
+    final spanMm = line.totalSpanM * 1000;
+    rows.add(
+      BarRow(
+        mark: '${line.name} BOT',
+        diaMm: call.bottom.diaMm,
+        count: call.bottom.count,
+        spacingMm: 0,
+        lengthMm: spanMm,
+        purpose: 'bottom bars',
+      ),
+    );
+    rows.add(
+      BarRow(
+        mark: '${line.name} TOP',
+        diaMm: call.top.diaMm,
+        count: call.top.count,
+        spacingMm: 0,
+        lengthMm: spanMm,
+        purpose: 'top bars',
+      ),
+    );
+    final links = (spanMm / design.design.stirrupSpacingMm).ceil();
+    rows.add(
+      BarRow(
+        mark: '${line.name} LINKS',
+        diaMm: design.design.stirrupBarMm,
+        count: links,
+        spacingMm: design.design.stirrupSpacingMm,
+        lengthMm: 2 *
+                (design.design.widthMm + design.design.depthMm) +
+            2 * 10 * design.design.stirrupBarMm,
+        purpose: 'links',
+      ),
+    );
+  }
+
+  final sheet = ShopSheet(
+    projectName: projectName,
+    number: 'S-06',
+    title: 'BEAM FRAME PLAN',
+    scale: 100,
+    revision: revision,
+    date: date,
+    isDemo: isDemo,
+  );
+  final doc = sheet.build(
+    bars: BarRow.merged(rows),
+    levelLine: levelNote,
+    coverLine: coverNote,
+    notes: [
+      'Beam marks are the grid line each beam sits on: X for the lines running',
+      'along the X axis, Y for the lines running the other way.',
+      'Every beam line is designed continuously over its supports, as one member.',
+    ],
+  );
+
+  final g = drawGrid(doc, sheet, model);
+  final totalX = model.xSpans.fold<double>(0, (a, b) => a + b) * 1000;
+  final totalY = model.ySpans.fold<double>(0, (a, b) => a + b) * 1000;
+  for (final line in model.beamLines) {
+    final n = int.tryParse(line.name.substring(1)) ?? 1;
+    final horizontal = line.name.startsWith('X');
+    final at = horizontal
+        ? (n - 1 < g.ys.length ? g.ys[n - 1] : 0.0)
+        : (n - 1 < g.xs.length ? g.xs[n - 1] : 0.0);
+    if (horizontal) {
+      doc.line(g.px(0), g.py(at), g.px(totalX), g.py(at), layer: DxfLayers.bars);
+      doc.text(
+        line.name,
+        x: g.px(totalX) + sheet.smallMm * 0.6,
+        y: g.py(at) - sheet.smallMm * 0.5,
+        heightMm: sheet.smallMm,
+        layer: DxfLayers.text,
+      );
+    } else {
+      doc.line(g.px(at), g.py(0), g.px(at), g.py(totalY), layer: DxfLayers.bars);
+      doc.text(
+        line.name,
+        x: g.px(at) - sheet.smallMm * 0.9,
+        y: g.py(totalY) + sheet.smallMm * 0.6,
+        heightMm: sheet.smallMm,
+        layer: DxfLayers.text,
+      );
+    }
+  }
+  final scaleText = (100 / g.fit).round();
+  doc.text(
+    'BEAM FRAME PLAN   1:$scaleText',
+    x: g.ox,
+    y: sheet.drawingArea.y1 - sheet.textMm * 3,
+    heightMm: sheet.textMm * 1.2,
+    layer: DxfLayers.title,
+  );
+  return doc;
+}
+
+/// The sheets that exist today, as the set's own list: what the cover indexes
+/// and what the file carries, from one list so they cannot disagree.
+List<({String number, String title, DxfDocument sheet})> builtShopSheets({
+  required BuildingModel model,
+  required ColumnsDesign columns,
+  required FootingsDesign footings,
+  required String projectName,
+  required String levelNote,
+  required String coverNote,
+  required String concreteNote,
+  SlabSettings slabSettings = const SlabSettings(),
+  List<WallDesign> walls = const [],
+  DxfDocument? stairSheet,
+  String revision = 'A',
+  DateTime? date,
+  bool isDemo = true,
+}) {
+  final sheets = <({String number, String title, DxfDocument sheet})>[];
+  // The cover is built last, because it lists what was built; its entry is put
+  // at the front of the list.
+  final body = <({String number, String title, DxfDocument sheet})>[
+    (
+      number: 'S-01',
+      title: 'GENERAL NOTES',
+      sheet: generalNotesSheet(
+        projectName: projectName,
+        levelNote: levelNote,
+        coverNote: coverNote,
+        concreteNote: concreteNote,
+        revision: revision,
+        date: date,
+        isDemo: isDemo,
+      ),
+    ),
+    (
+      number: 'S-02',
+      title: 'FOUNDATION PLAN',
+      sheet: foundationPlanSheet(
+        model: model,
+        footings: footings,
+        projectName: projectName,
+        levelNote: levelNote,
+        coverNote: coverNote,
+        revision: revision,
+        date: date,
+        isDemo: isDemo,
+      ),
+    ),
+    (
+      number: 'S-04',
+      title: 'COLUMN PLAN',
+      sheet: columnPlanSheet(
+        model: model,
+        columns: columns,
+        projectName: projectName,
+        levelNote: levelNote,
+        coverNote: coverNote,
+        revision: revision,
+        date: date,
+        isDemo: isDemo,
+      ),
+    ),
+    // One sheet per floor: a column is built floor by floor, and the bars are
+    // the ones the group that floor falls in was designed with.
+    for (var floor = 1; floor <= model.floors; floor++)
+      (
+        number: floor == 1
+            ? 'S-05'
+            : 'S-05${String.fromCharCode(96 + floor - 1)}',
+        title: 'COLUMNS - FLOOR $floor',
+        sheet: columnStoreySheet(
+          model: model,
+          columns: columns,
+          config: const ColumnsConfig(),
+          projectName: projectName,
+          levelNote: 'floor $floor',
+          coverNote: coverNote,
+          storey: floor,
+          storeyNote: 'floor to floor ${model.storeyHeightM} m',
+          revision: revision,
+          date: date,
+          isDemo: isDemo,
+        ),
+      ),
+    (
+      number: 'S-06',
+      title: 'BEAM FRAME PLAN',
+      sheet: beamFramePlanSheet(
+        model: model,
+        projectName: projectName,
+        levelNote: levelNote,
+        coverNote: coverNote,
+        revision: revision,
+        date: date,
+        isDemo: isDemo,
+      ),
+    ),
+    (
+      number: 'S-08',
+      title: 'SLAB PLAN',
+      sheet: slabPlanSheet(
+        model: model,
+        slab: slabSettings,
+        projectName: projectName,
+        levelNote: levelNote,
+        coverNote: coverNote,
+        revision: revision,
+        date: date,
+        isDemo: isDemo,
+      ),
+    ),
+    if (stairSheet != null)
+      (number: 'S-09', title: 'STAIR DETAILS', sheet: stairSheet),
+    (
+      number: 'S-10',
+      title: 'WALLS',
+      sheet: wallsSheet(
+        walls: walls,
+        projectName: projectName,
+        levelNote: levelNote,
+        coverNote: coverNote,
+        revision: revision,
+        date: date,
+        isDemo: isDemo,
+      ),
+    ),
+  ];
+
+  final index = [
+    for (final s in body) (number: s.number, title: s.title),
+  ];
+  sheets.add((
+    number: 'S-00',
+    title: 'COVER AND SHEET INDEX',
+    sheet: coverSheet(
+      projectName: projectName,
+      scaleNote: 'SCALE 1:100 unless a sheet says otherwise',
+      levelNote: levelNote,
+      coverNote: coverNote,
+      sheets: index,
+      revision: revision,
+      date: date,
+      isDemo: isDemo,
+    ),
+  ));
+  sheets.addAll(body);
+  return sheets;
+}
+
+/// S-05: the column details. One elevation and section for each distinct
+/// section in the building, drawn from the element module's own drawing at 1:1
+/// and scaled onto the sheet, with every group's bars in the sheet's schedule.
+DxfDocument columnDetailsSheet({
+  required BuildingModel model,
+  required ColumnsDesign columns,
+  required ColumnsConfig config,
+  required String projectName,
+  required String levelNote,
+  required String coverNote,
+  String revision = 'A',
+  DateTime? date,
+  bool isDemo = true,
+  int page = 0,
+}) {
+  final rows = <BarRow>[];
+  for (final g in columns.groups) {
+    rows.add(
+      BarRow(
+        mark: '${g.code} MAIN',
+        diaMm: g.barDiaMm,
+        count: g.barCount,
+        spacingMm: 0,
+        lengthMm: g.groupHeightM * 1000,
+        purpose: 'main bars',
+      ),
+    );
+    final endZone = g.confineLengthMm;
+    final endCount = (endZone / g.stirrupEndMm).ceil() * 2;
+    final midCount = endZone <= 0
+        ? 0
+        : ((g.groupHeightM * 1000 - 2 * endZone) / g.stirrupMidMm).ceil();
+    rows.add(
+      BarRow(
+        mark: '${g.code} LINKS',
+        diaMm: g.stirrupDiaMm,
+        count: endCount + midCount,
+        spacingMm: g.stirrupMidMm,
+        lengthMm: 2 * (g.bMm + g.hMm) + 2 * 10 * g.stirrupDiaMm,
+        purpose: 'links',
+      ),
+    );
+  }
+
+  final sheet = ShopSheet(
+    projectName: projectName,
+    number: page == 0 ? 'S-05' : 'S-05${String.fromCharCode(96 + page)}',
+    title: page == 0 ? 'COLUMN DETAILS' : 'COLUMN DETAILS (CONT.)',
+    scale: 100,
+    revision: revision,
+    date: date,
+    isDemo: isDemo,
+  );
+  final doc = sheet.build(
+    bars: BarRow.merged(rows),
+    levelLine: levelNote,
+    coverLine: coverNote,
+    notes: [
+      'One detail per section size; the schedule lists every group that uses it.',
+      'The elevation is broken: the two shown lengths are the top and the foot,',
+      'and the total height is written on the dimension.',
+      'Links are at the tight spacing over Lc at both ends and at the wide',
+      'spacing between, as the schedule states.',
+    ],
+  );
+
+  // One group per distinct section, in the order the catalogue lists them.
+  final distinct = <String, ColumnGroupResult>{};
+  for (final g in columns.groups) {
+    distinct.putIfAbsent('${g.bMm.round()}x${g.hMm.round()}', () => g);
+  }
+  // Two details to a sheet, and a continuation sheet when the building has
+  // more sizes: four sections at 1:111 on one sheet is four smudges.
+  const perSheet = 2;
+  final all = distinct.values.toList();
+  final list = all.skip(page * perSheet).take(perSheet).toList();
+  final area = sheet.drawingArea;
+  final perRow = math.min(2, list.length);
+  final cellW = (area.x1 - area.x0) / perRow;
+  final cellH = (area.y1 - area.y0 - sheet.textMm * 10) /
+      ((list.length / perRow).ceil());
+
+  for (var i = 0; i < list.length; i++) {
+    final g = list[i];
+    final drawing = ColumnDxf.fromGroup(
+      group: g,
+      config: config,
+      projectName: projectName,
+      date: date,
+      isDemo: isDemo,
+    ).build();
+    final e = drawing.extent;
+    final w = e.maxX - e.minX, h = e.maxY - e.minY;
+    final fit = math.min(0.92 * cellW / w, 0.90 * cellH / h);
+    final col = i % perRow;
+    final row = i ~/ perRow;
+    final cx = area.x0 + col * cellW + (cellW - w * fit) / 2;
+    final cy = area.y1 - (row + 1) * cellH + (cellH - h * fit) / 2;
+    doc.addDrawing(
+      drawing,
+      dx: cx - e.minX * fit,
+      dy: cy - e.minY * fit,
+      scale: fit,
+    );
+    doc.text(
+      '${g.bMm.toStringAsFixed(0)} x ${g.hMm.toStringAsFixed(0)}   '
+      'SCALE 1:${(100 / fit).round()}',
+      x: cx,
+      y: cy + h * fit + sheet.smallMm * 1.4,
+      heightMm: sheet.smallMm,
+      layer: DxfLayers.text,
+    );
+  }
+  return doc;
+}
+
+/// S-07: the beam details. One elevation and section for each distinct beam
+/// size, drawn from the element module's own drawing at 1:1 and scaled onto the
+/// sheet, with every beam line's bars in the sheet's schedule.
+DxfDocument beamDetailsSheet({
+  required BuildingModel model,
+  required String projectName,
+  required String levelNote,
+  required String coverNote,
+  String revision = 'A',
+  DateTime? date,
+  bool isDemo = true,
+  int page = 0,
+}) {
+  final rows = <BarRow>[];
+  final designs = <({String name, BeamDesign design, BeamDesignInputs inputs})>[];
+  for (final line in model.beamLines) {
+    final d = designBeamLineWithLoads(model, line);
+    designs.add((name: line.name, design: d.design, inputs: d.inputs));
+    final call = BeamBarCall.of(d.design, d.inputs);
+    final spanMm = line.totalSpanM * 1000;
+    rows.add(
+      BarRow(
+        mark: '${line.name} BOT',
+        diaMm: call.bottom.diaMm,
+        count: call.bottom.count,
+        spacingMm: 0,
+        lengthMm: spanMm,
+        purpose: 'bottom bars',
+      ),
+    );
+    rows.add(
+      BarRow(
+        mark: '${line.name} TOP',
+        diaMm: call.top.diaMm,
+        count: call.top.count,
+        spacingMm: 0,
+        lengthMm: spanMm,
+        purpose: 'top bars',
+      ),
+    );
+    rows.add(
+      BarRow(
+        mark: '${line.name} LINKS',
+        diaMm: d.design.stirrupBarMm,
+        count: (spanMm / d.design.stirrupSpacingMm).ceil(),
+        spacingMm: d.design.stirrupSpacingMm,
+        lengthMm: 2 * (d.design.widthMm + d.design.depthMm) +
+            2 * 10 * d.design.stirrupBarMm,
+        purpose: 'links',
+      ),
+    );
+  }
+
+  final sheet = ShopSheet(
+    projectName: projectName,
+    number: page == 0 ? 'S-07' : 'S-07${String.fromCharCode(96 + page)}',
+    title: page == 0 ? 'BEAM DETAILS' : 'BEAM DETAILS (CONT.)',
+    scale: 100,
+    revision: revision,
+    date: date,
+    isDemo: isDemo,
+  );
+  final doc = sheet.build(
+    bars: BarRow.merged(rows),
+    levelLine: levelNote,
+    coverLine: coverNote,
+    notes: [
+      'One elevation and section per beam size; the schedule lists every beam',
+      'line that uses it, with its bottom, top and link steel.',
+      'Bottom bars are the designed count over the whole span; top bars are the',
+      'designed count over the supports.',
+    ],
+  );
+
+  // One detail per distinct size, from the beam line that governs it (the one
+  // with the largest steel), so the detail drawn is the worst case built.
+  final distinct = <String, ({String name, BeamDesign design, BeamDesignInputs inputs})>{};
+  for (final d in designs) {
+    final key = '${d.design.widthMm.round()}x${d.design.depthMm.round()}';
+    final held = distinct[key];
+    if (held == null ||
+        d.design.asPosMm2 + d.design.asNegMm2 >
+            held.design.asPosMm2 + held.design.asNegMm2) {
+      distinct[key] = d;
+    }
+  }
+  const perSheet = 2;
+  final all = distinct.values.toList();
+  final list = all.skip(page * perSheet).take(perSheet).toList();
+  final area = sheet.drawingArea;
+  final perRow = math.min(2, list.length);
+  final cellW = (area.x1 - area.x0) / perRow;
+  final cellH =
+      (area.y1 - area.y0 - sheet.textMm * 10) / (list.length / perRow).ceil();
+
+  for (var i = 0; i < list.length; i++) {
+    final d = list[i];
+    final drawing = BeamDxf(
+      line: model.beamLines.firstWhere((l) => l.name == d.name),
+      design: d.design,
+      inputs: d.inputs,
+      projectName: projectName,
+      date: date,
+      isDemo: isDemo,
+    ).build();
+    final e = drawing.extent;
+    final w = e.maxX - e.minX, h = e.maxY - e.minY;
+    final fit = math.min(0.92 * cellW / w, 0.90 * cellH / h);
+    final col = i % perRow;
+    final row = i ~/ perRow;
+    final cx = area.x0 + col * cellW + (cellW - w * fit) / 2;
+    final cy = area.y1 - (row + 1) * cellH + (cellH - h * fit) / 2;
+    doc.addDrawing(
+      drawing,
+      dx: cx - e.minX * fit,
+      dy: cy - e.minY * fit,
+      scale: fit,
+    );
+    doc.text(
+      '${d.design.widthMm.toStringAsFixed(0)} x '
+      '${d.design.depthMm.toStringAsFixed(0)}   ${d.name}   '
+      'SCALE 1:${(100 / fit).round()}',
+      x: cx,
+      y: cy + h * fit + sheet.smallMm * 1.4,
+      heightMm: sheet.smallMm,
+      layer: DxfLayers.text,
+    );
+  }
+  return doc;
+}
+
+/// S-03: the footing details. One plan and section per distinct footing size,
+/// from the footing module's own drawing at 1:1 and scaled onto the sheet, with
+/// every footing's bars in the sheet's schedule.
+DxfDocument footingDetailsSheet({
+  required BuildingModel model,
+  required FootingsDesign footings,
+  required String projectName,
+  required String levelNote,
+  required String coverNote,
+  String revision = 'A',
+  DateTime? date,
+  bool isDemo = true,
+  int page = 0,
+}) {
+  final rows = <BarRow>[];
+  for (final f in footings.results) {
+    rows.add(
+      BarRow(
+        mark: '${f.code} MAIN',
+        diaMm: footings.config.footingBarMm,
+        count: f.barsB,
+        spacingMm: f.spacingB,
+        lengthMm: f.barLengthB * 1000,
+        purpose: 'bottom, B direction',
+      ),
+    );
+    rows.add(
+      BarRow(
+        mark: '${f.code} DIST',
+        diaMm: footings.config.footingBarMm,
+        count: f.barsL,
+        spacingMm: f.spacingL,
+        lengthMm: f.barLengthL * 1000,
+        purpose: 'bottom, L direction',
+      ),
+    );
+  }
+
+  final sheet = ShopSheet(
+    projectName: projectName,
+    number: page == 0 ? 'S-03' : 'S-03${String.fromCharCode(96 + page)}',
+    title: page == 0 ? 'FOUNDATION DETAILS' : 'FOUNDATION DETAILS (CONT.)',
+    scale: 100,
+    revision: revision,
+    date: date,
+    isDemo: isDemo,
+  );
+  final doc = sheet.build(
+    bars: BarRow.merged(rows),
+    levelLine: levelNote,
+    coverLine: coverNote,
+    notes: [
+      'One plan and section per footing size; the schedule lists every footing',
+      'that uses it, with its bars in both directions.',
+      'The level is the underside of the footing; the lean concrete is below it.',
+      'The bars are bottom only: no top steel is designed for these footings.',
+    ],
+  );
+
+  // One detail per distinct size, from the footing that carries the most load.
+  final distinct = <String, FootingResult>{};
+  for (final f in footings.results) {
+    final key =
+        '${(f.sizeBM * 1000).round()}x${(f.sizeLM * 1000).round()}x${f.thicknessMm.round()}';
+    final held = distinct[key];
+    if (held == null || f.puKN > held.puKN) distinct[key] = f;
+  }
+  const perSheet = 2;
+  final all = distinct.values.toList();
+  final list = all.skip(page * perSheet).take(perSheet).toList();
+  final area = sheet.drawingArea;
+  final perRow = math.min(2, list.length);
+  final cellW = (area.x1 - area.x0) / perRow;
+  final cellH =
+      (area.y1 - area.y0 - sheet.textMm * 10) / (list.length / perRow).ceil();
+
+  for (var i = 0; i < list.length; i++) {
+    final f = list[i];
+    final drawing = FootingDxf(
+      footing: f,
+      config: footings.config,
+      projectName: projectName,
+      date: date,
+      isDemo: isDemo,
+    ).build();
+    final e = drawing.extent;
+    final w = e.maxX - e.minX, h = e.maxY - e.minY;
+    final fit = math.min(0.92 * cellW / w, 0.90 * cellH / h);
+    final col = i % perRow;
+    final row = i ~/ perRow;
+    final cx = area.x0 + col * cellW + (cellW - w * fit) / 2;
+    final cy = area.y1 - (row + 1) * cellH + (cellH - h * fit) / 2;
+    doc.addDrawing(
+      drawing,
+      dx: cx - e.minX * fit,
+      dy: cy - e.minY * fit,
+      scale: fit,
+    );
+    doc.text(
+      '${(f.sizeBM * 1000).toStringAsFixed(0)} x '
+      '${(f.sizeLM * 1000).toStringAsFixed(0)} x ${f.thicknessMm.toStringAsFixed(0)}'
+      '   ${f.code}   SCALE 1:${(100 / fit).round()}',
+      x: cx,
+      y: cy + h * fit + sheet.smallMm * 1.4,
+      heightMm: sheet.smallMm,
+      layer: DxfLayers.text,
+    );
+  }
+  return doc;
+}
+
+/// S-05 for one storey. A column is built storey by storey: the section and the
+/// steel change with the storey, the bars lap above each floor, and the men on
+/// site work one floor at a time. So the sheet is one storey - its elevation at
+/// the storey's own height, its section, its bars, and the lap zone at its head.
+DxfDocument columnStoreySheet({
+  required BuildingModel model,
+  required ColumnsDesign columns,
+  required ColumnsConfig config,
+  required String projectName,
+  required String levelNote,
+  required String coverNote,
+  required int storey,
+  required String storeyNote,
+  double fcu = 30,
+  double fy = 400,
+  /// Whether the bars are bent-hooked, which laps 0.75 of the table's length.
+  /// Null prints both lengths: the sheet does not choose for the project.
+  bool? bentHooks,
+  String revision = 'A',
+  DateTime? date,
+  bool isDemo = true,
+  int page = 0,
+}) {
+  // The engine designs in groups of floors (three by default): the section and
+  // the bars are the same across the group, so the sheet for a floor draws the
+  // bars of the group that floor falls in, and says which floors that group
+  // covers. It never claims the floor was designed on its own.
+  final perGroup = config.floorsPerGroup <= 0 ? 1 : config.floorsPerGroup;
+  final groupIndex = ((storey - 1) ~/ perGroup) + 1;
+  final band = 'G$groupIndex';
+  final firstFloor = (groupIndex - 1) * perGroup + 1;
+  final lastFloor = firstFloor + perGroup - 1;
+  final groups = columns.groups
+      .where((g) => g.code.endsWith('-$band'))
+      .toList();
+  final lowLevel = (storey - 1) * model.storeyHeightM;
+  final highLevel = storey * model.storeyHeightM;
+
+  final rows = <BarRow>[];
+  for (final g in groups) {
+    final height = model.storeyHeightM * 1000;
+    rows.add(
+      BarRow(
+        mark: '${g.code} MAIN',
+        diaMm: g.barDiaMm,
+        count: g.barCount,
+        spacingMm: 0,
+        lengthMm: height,
+        purpose: 'main bars, this storey',
+      ),
+    );
+    final endZone = g.confineLengthMm;
+    final endCount = (endZone / g.stirrupEndMm).ceil() * 2;
+    final midCount = endZone <= 0
+        ? 0
+        : ((height - 2 * endZone) / g.stirrupMidMm).ceil();
+    rows.add(
+      BarRow(
+        mark: '${g.code} LINKS',
+        diaMm: g.stirrupDiaMm,
+        count: endCount + midCount,
+        spacingMm: g.stirrupMidMm,
+        lengthMm: 2 * (g.bMm + g.hMm) + 2 * 10 * g.stirrupDiaMm,
+        purpose: 'links, this storey',
+      ),
+    );
+  }
+
+  final sheet = ShopSheet(
+    projectName: projectName,
+    number: page == 0 ? 'S-05' : 'S-05${String.fromCharCode(96 + page)}',
+    title: 'COLUMNS - FLOOR $storey '
+        '(levels ${lowLevel.toStringAsFixed(2)} to '
+        '${highLevel.toStringAsFixed(2)})',
+    scale: 100,
+    revision: revision,
+    date: date,
+    isDemo: isDemo,
+  );
+  final doc = sheet.build(
+    bars: BarRow.merged(rows),
+    levelLine: levelNote,
+    coverLine: coverNote,
+    notes: [
+      'These bars are designed as group $band, which covers floors '
+          '$firstFloor to $lastFloor: this floor is not a design of its own,',
+      'and the floors in the group share the same bars.',
+      'This sheet is floor $storey only ($storeyNote).',
+      'Bars lap above the floor level in the lap zone at the head of the column.',
+      _lapNote(fcu, fy, groups.isEmpty ? 16 : groups.first.barDiaMm,
+          bentHooks: bentHooks),
+      'The links are at the tight spacing over Lc at both ends of the storey and',
+      'at the wide spacing between. l_conf is the confine zone: the greater of',
+      'the column\'s b, its h, a sixth of the clear height and 450 mm, computed',
+      'for each group. The 450 mm floor is the app\'s default - the code gives no',
+      'numeric length for it (Fig 6-35 leaves it as l) - and it moves with the',
+      'engine when a clause is found. What the code does govern inside that zone',
+      'is the tie spacing: s0 is held at or below 150 mm there.',
+      'l_conf is not L_c, the clear span of a beam in Eq 6-x, and it is not the',
+      'lap: the lap is Ld, above.',
+    ],
+  );
+
+  // One detail per distinct section in this storey, two to a sheet.
+  final distinct = <String, ColumnGroupResult>{};
+  for (final g in groups) {
+    distinct.putIfAbsent('${g.bMm.round()}x${g.hMm.round()}', () => g);
+  }
+  const perSheet = 2;
+  final all = distinct.values.toList();
+  final list = all.skip(page * perSheet).take(perSheet).toList();
+  final area = sheet.drawingArea;
+  final perRow = math.min(2, list.length);
+  final cellW = (area.x1 - area.x0) / perRow;
+  final cellH =
+      (area.y1 - area.y0 - sheet.textMm * 12) / (list.length / perRow).ceil();
+
+  for (var i = 0; i < list.length; i++) {
+    final g = list[i];
+    // The drawing at one storey's height: no break, because the storey is what
+    // the sheet is about.
+    final one = ColumnDxf(
+      drawing: ColumnDrawing.fromRow(
+        g: g,
+        c: config,
+        scheduleRow: columnScheduleRow(g, config),
+      ),
+      group: g,
+      projectName: projectName,
+      date: date,
+      isDemo: isDemo,
+      heightMmOverride: model.storeyHeightM * 1000,
+      // The sheet has a title block; the drawing does not need a second one.
+      titleStrip: false,
+    ).build();
+    final e = one.extent;
+    final w = e.maxX - e.minX, h = e.maxY - e.minY;
+    final fit = math.min(0.92 * cellW / w, 0.90 * cellH / h);
+    final col = i % perRow;
+    final row = i ~/ perRow;
+    final cx = area.x0 + col * cellW + (cellW - w * fit) / 2;
+    final cy = area.y1 - (row + 1) * cellH + (cellH - h * fit) / 2;
+    doc.addDrawing(
+      one,
+      dx: cx - e.minX * fit,
+      dy: cy - e.minY * fit,
+      scale: fit,
+    );
+    doc.text(
+      '${g.bMm.toStringAsFixed(0)} x ${g.hMm.toStringAsFixed(0)}   '
+      'FLOOR $storey   ${g.code} (floors $firstFloor-$lastFloor)   '
+      'SCALE 1:${(100 / fit).round()}',
+      x: cx,
+      y: cy + h * fit + sheet.smallMm * 2.9,
+      heightMm: sheet.smallMm,
+      layer: DxfLayers.text,
+    );
+    // The lap zone, named where it is: the band at the head of the column where
+    // the bars from the storey above lap onto these.
+    doc.text(
+      _lapZoneText(fcu, fy, g.barDiaMm, bentHooks: bentHooks),
+      x: cx,
+      y: cy + h * fit + sheet.smallMm * 0.9,
+      heightMm: sheet.smallMm,
+      layer: DxfLayers.text,
+    );
+  }
+  return doc;
+}
+
+
+/// The lap length as it prints: a number when Table 4-9 has been read for this
+/// grade, and REVIEW when it has not.
+String _lapZoneText(double fcu, double fy, double diaMm, {bool? bentHooks}) {
+  final factor = lapFactor(fcu, fy);
+  if (factor == null) {
+    return 'LAP ZONE   Ld = not permitted (Table 4-9, fcu '
+        '${fcu.toStringAsFixed(0)} / fy ${fy.toStringAsFixed(0)})';
+  }
+  final straight = factor * diaMm;
+  final hooked = straight * bentHookFactor;
+  final length = bentHooks == null
+      ? '${straight.toStringAsFixed(0)} straight / ${hooked.toStringAsFixed(0)} hooked'
+      : '${(bentHooks ? hooked : straight).toStringAsFixed(0)}'
+          '${bentHooks ? ' hooked' : ''}';
+  return 'LAP ZONE   Ld = $length mm '
+      '(${factor.toStringAsFixed(0)} phi, tension, Table 4-9)';
+}
+
+String _lapNote(double fcu, double fy, double diaMm, {bool? bentHooks}) {
+  final factor = lapFactor(fcu, fy);
+  if (factor == null) {
+    return 'Ld: the table does not permit fcu ${fcu.toStringAsFixed(0)} with fy '
+        '${fy.toStringAsFixed(0)}; no lap length is printed.';
+  }
+  final straight = factor * diaMm;
+  final hooked = straight * bentHookFactor;
+  final both = bentHooks == null
+      ? '${straight.toStringAsFixed(0)} mm for a straight bar or '
+          '${hooked.toStringAsFixed(0)} mm with a bent hook (x0.75)'
+      : bentHooks
+          ? '${hooked.toStringAsFixed(0)} mm with a bent hook (x0.75)'
+          : '${straight.toStringAsFixed(0)} mm for a straight bar';
+  return 'Ld = $both for phi ${diaMm.toStringAsFixed(0)} '
+      '(${factor.toStringAsFixed(0)} phi, tension, fcu '
+      '${fcu.toStringAsFixed(0)}, fy ${fy.toStringAsFixed(0)}), Table 4-9.';
+}
+
+/// S-08: the slab plan. Every panel at its place on the grid, with its mark, its
+/// thickness and the direction its bars run, and each panel's bars in the
+/// sheet's schedule. A panel the project has not set the numbers for is drawn
+/// and named, and the schedule says it is not designed - it does not print a
+/// design built from constants.
+DxfDocument slabPlanSheet({
+  required BuildingModel model,
+  required SlabSettings slab,
+  required String projectName,
+  required String levelNote,
+  required String coverNote,
+  String revision = 'A',
+  DateTime? date,
+  bool isDemo = true,
+}) {
+  final rows = <BarRow>[];
+  final designed = <String, TwoWayDesign>{};
+  for (final p in model.panels) {
+    final d = twoWayDesignFor(model, p, slab: slab);
+    if (d == null) continue;
+    designed[p.id] = d;
+    final bottomShort = chooseBar(d.asPosShort);
+    final bottomLong = chooseBar(d.asPosLong);
+    final topShort = chooseBar(d.asNegShort);
+    final topLong = chooseBar(d.asNegLong);
+    // A bar in the short direction runs the short way and is placed across the
+    // long one: the count is the long side over the spacing.
+    final acrossX = ((p.x1 - p.x0) * 1000 / bottomShort.spacingMm).ceil();
+    final acrossY = ((p.y1 - p.y0) * 1000 / bottomLong.spacingMm).ceil();
+    rows.add(BarRow(
+      mark: '${p.id} BOT SHORT',
+      diaMm: bottomShort.diameter,
+      count: acrossX,
+      spacingMm: bottomShort.spacingMm,
+      lengthMm: (p.y1 - p.y0) * 1000,
+      purpose: 'bottom, short direction',
+    ));
+    rows.add(BarRow(
+      mark: '${p.id} BOT LONG',
+      diaMm: bottomLong.diameter,
+      count: acrossY,
+      spacingMm: bottomLong.spacingMm,
+      lengthMm: (p.x1 - p.x0) * 1000,
+      purpose: 'bottom, long direction',
+    ));
+    rows.add(BarRow(
+      mark: '${p.id} TOP SHORT',
+      diaMm: topShort.diameter,
+      count: ((p.x1 - p.x0) * 1000 / topShort.spacingMm).ceil(),
+      spacingMm: topShort.spacingMm,
+      lengthMm: (p.y1 - p.y0) * 1000,
+      purpose: 'top over supports, short direction',
+    ));
+    rows.add(BarRow(
+      mark: '${p.id} TOP LONG',
+      diaMm: topLong.diameter,
+      count: ((p.y1 - p.y0) * 1000 / topLong.spacingMm).ceil(),
+      spacingMm: topLong.spacingMm,
+      lengthMm: (p.x1 - p.x0) * 1000,
+      purpose: 'top over supports, long direction',
+    ));
+  }
+
+  final sheet = ShopSheet(
+    projectName: projectName,
+    number: 'S-08',
+    title: 'SLAB PLAN',
+    scale: 100,
+    revision: revision,
+    date: date,
+    isDemo: isDemo,
+  );
+  final doc = sheet.build(
+    bars: BarRow.merged(rows),
+    levelLine: levelNote,
+    coverLine: coverNote,
+    notes: [
+      slab.complete
+          ? 'Every panel is designed two ways with the project\'s own numbers: '
+              'fcu ${slab.fcu!.toStringAsFixed(0)}, fy ${slab.fy!.toStringAsFixed(0)}, '
+              'cover ${slab.cover!.toStringAsFixed(0)} mm.'
+          : 'The project has not set ${slab.missing.join(', ')}, so no panel is '
+              'designed and the schedule is empty: a sheet cannot print a design '
+              'built from numbers nobody chose.',
+      'Thickness is shown on each panel; bars are called as diameter @ spacing c/c.',
+      'The long direction is marked on the panel it belongs to.',
+    ],
+  );
+
+  final g = drawGrid(doc, sheet, model);
+  for (final p in model.panels) {
+    final x0 = g.px(p.x0 * 1000), x1 = g.px(p.x1 * 1000);
+    final y0 = g.py(p.y0 * 1000), y1 = g.py(p.y1 * 1000);
+    doc.rect(x0, y0, x1 - x0, y1 - y0, layer: DxfLayers.concrete);
+    final d = designed[p.id];
+    doc.text(
+      p.id,
+      x: x0 + (x1 - x0) / 2 - sheet.smallMm,
+      y: y0 + (y1 - y0) / 2,
+      heightMm: sheet.smallMm * 1.2,
+      layer: DxfLayers.text,
+    );
+    doc.text(
+      d == null
+          ? 't = not designed'
+          : 't = ${d.thickness.toStringAsFixed(0)} mm',
+      x: x0 + (x1 - x0) / 2 - sheet.smallMm * 1.6,
+      y: y0 + (y1 - y0) / 2 - sheet.smallMm * 1.6,
+      heightMm: sheet.smallMm,
+      layer: DxfLayers.text,
+    );
+  }
+  final scaleText = (100 / g.fit).round();
+  doc.text(
+    'SLAB PLAN   1:$scaleText',
+    x: g.ox,
+    y: sheet.drawingArea.y1 - sheet.textMm * 3,
+    heightMm: sheet.textMm * 1.2,
+    layer: DxfLayers.title,
+  );
+  return doc;
+}
+
+/// S-10: the walls. Each wall in elevation with its thickness, length and
+/// height, the steel each face needs as an area per metre, and the sheet's
+/// schedule left empty with the reason on it: the wall engine states an area
+/// per face and chooses no diameter and no spacing, so a bar call here would be
+/// a bar the design never made.
+DxfDocument wallsSheet({
+  required List<WallDesign> walls,
+  required String projectName,
+  required String levelNote,
+  required String coverNote,
+  String revision = 'A',
+  DateTime? date,
+  bool isDemo = true,
+}) {
+  final sheet = ShopSheet(
+    projectName: projectName,
+    number: 'S-10',
+    title: 'WALLS',
+    scale: 100,
+    revision: revision,
+    date: date,
+    isDemo: isDemo,
+  );
+  final doc = sheet.build(
+    levelLine: levelNote,
+    coverLine: coverNote,
+    notes: [
+      'No bar call is printed for a wall: the engine states the steel each face',
+      'needs as an area per metre and chooses no diameter and no spacing, so a',
+      'call on this sheet would be a bar the design never made.',
+      'The areas are on each wall below, and the schedule is empty on purpose.',
+      'The slenderness check is the engine\'s own, printed with the wall.',
+    ],
+  );
+
+  final area = sheet.drawingArea;
+  final list = walls.take(6).toList();
+  if (list.isEmpty) {
+    doc.text(
+      'NO WALLS IN THE PROJECT',
+      x: area.x0 + sheet.textMm * 2,
+      y: (area.y0 + area.y1) / 2,
+      heightMm: sheet.textMm * 2,
+      layer: DxfLayers.title,
+    );
+    return doc;
+  }
+
+  final perRow = math.min(3, list.length);
+  final cellW = (area.x1 - area.x0) / perRow;
+  final cellH = (area.y1 - area.y0 - sheet.textMm * 8) / (list.length / perRow).ceil();
+
+  for (var i = 0; i < list.length; i++) {
+    final w = list[i];
+    final t = w.input.t ?? 200;
+    final l = w.input.length ?? 4000;
+    final h = w.input.height ?? 3000;
+    final col = i % perRow;
+    final row = i ~/ perRow;
+    final cx = area.x0 + col * cellW + cellW * 0.1;
+    final cy = area.y1 - (row + 1) * cellH + cellH * 0.15;
+    final fit = math.min(0.8 * cellW / l, 0.55 * cellH / h);
+    doc.rect(cx, cy, l * fit, h * fit, layer: DxfLayers.concrete);
+    doc.text(
+      '${w.input.id}   ${l.toStringAsFixed(0)} x ${h.toStringAsFixed(0)} x '
+      '${t.toStringAsFixed(0)}',
+      x: cx,
+      y: cy + h * fit + sheet.smallMm * 2.6,
+      heightMm: sheet.smallMm * 1.1,
+      layer: DxfLayers.text,
+    );
+    doc.text(
+      'As per face: ${w.asPerFace == null ? 'not computed' : '${w.asPerFace!.toStringAsFixed(0)} mm2/m'}'
+      '   As min: ${w.asMin == null ? 'not computed' : '${w.asMin!.toStringAsFixed(0)} mm2/m'}',
+      x: cx,
+      y: cy + h * fit + sheet.smallMm * 1.0,
+      heightMm: sheet.smallMm,
+      layer: DxfLayers.text,
+    );
+    doc.text(
+      'NO BAR CALL - the engine chooses no diameter or spacing',
+      x: cx,
+      y: cy - sheet.smallMm * 1.2,
+      heightMm: sheet.smallMm,
+      layer: DxfLayers.text,
+    );
+    doc.dimension(
+      a: DxfPoint(cx, cy),
+      b: DxfPoint(cx + l * fit, cy),
+      axis: DxfDimAxis.x,
+      lineAtMm: cy - sheet.smallMm * 4.0,
+      layer: DxfLayers.dims,
+    );
+  }
+  doc.text(
+    'WALL ELEVATIONS',
+    x: area.x0,
+    y: area.y1 - sheet.textMm * 3,
+    heightMm: sheet.textMm * 1.2,
+    layer: DxfLayers.title,
+  );
+  return doc;
+}

@@ -33,28 +33,43 @@ import 'dxf_document.dart';
 
 /// The layer names. A man opening the file in AutoCAD sees these names in the
 /// layer manager, so they are the names of the things he thinks in.
+/// The layers, named for what the geometry is rather than for which element
+/// drew it: a man opening the file turns off everything but REBAR and sees the
+/// steel on every sheet.
 class DxfLayers {
+  /// Concrete: outlines, sections, the solid the steel sits in. Grey, so the
+  /// steel reads on top of it.
   static const concrete = 'CONCRETE';
-  static const bars = 'BARS';
-  static const links = 'LINKS';
-  static const dims = 'DIMS';
+
+  /// Main bars and links: the steel. Gold, the colour a bar is drawn in.
+  static const bars = 'REBAR';
+  static const links = 'REBAR';
+
+  /// Edges that are hidden, or above the cut: light grey and dashed, because
+  /// the geometry says so and not because a reader guesses it.
+  static const hidden = 'HIDDEN';
+
+  /// Dimensions and their lines: grey, so a number never competes with the
+  /// drawing it measures.
+  static const dims = 'DIM';
+
   static const text = 'TEXT';
   static const title = 'TITLE';
 
-  /// The column outline on a footing plan, on its own colour so a setting-out
-  /// line is not lost among the bars.
+  /// The column outline on a footing plan, on its own layer so a setting-out
+  /// line is not lost among the bars. Concrete's grey, its own switch.
   static const column = 'COLUMN';
 }
 
 /// Declares the layers every element drawing uses, with a colour each.
 void addElementLayers(DxfDocument doc) {
-  doc.layer(DxfLayers.concrete, 7); // white
-  doc.layer(DxfLayers.bars, 1); // red
-  doc.layer(DxfLayers.links, 3); // green
-  doc.layer(DxfLayers.dims, 4); // cyan
-  doc.layer(DxfLayers.text, 2); // yellow
-  doc.layer(DxfLayers.title, 6); // magenta
-  doc.layer(DxfLayers.column, 5); // blue
+  doc.layer(DxfLayers.concrete, 8); // grey: the concrete
+  doc.layer(DxfLayers.bars, 2); // gold: the steel
+  doc.layer(DxfLayers.hidden, 9, lineType: 'DASHED'); // light grey, dashed
+  doc.layer(DxfLayers.dims, 8); // grey: the dimensions
+  doc.layer(DxfLayers.text, 7); // white: the words
+  doc.layer(DxfLayers.title, 7); // white: the title strip
+  doc.layer(DxfLayers.column, 8); // grey: the column outline
 }
 
 /// The six cells the section schedule prints for a column group.
@@ -108,6 +123,8 @@ class ColumnDxf {
     this.revision = 'A',
     this.date,
     this.isDemo = true,
+    this.heightMmOverride,
+    this.titleStrip = true,
   });
 
   final ColumnDrawing drawing;
@@ -116,6 +133,16 @@ class ColumnDxf {
   final String revision;
   final DateTime? date;
   final bool isDemo;
+
+  /// The height the elevation is drawn at, when the sheet shows one storey of a
+  /// column that runs through several: a column is built storey by storey, so
+  /// the detail is one storey, not the whole shaft with a break in it.
+  final double? heightMmOverride;
+
+  /// Whether the drawing carries its own title strip. On a sheet that already
+  /// has a title block, a second one is a strip of the same words twice - and
+  /// the room it takes is room the detail could have been bigger with.
+  final bool titleStrip;
 
   /// The length shown at the foot of the elevation and at its head, mm. The
   /// middle is cut out and the break lines say so.
@@ -132,14 +159,15 @@ class ColumnDxf {
     addElementLayers(doc);
 
     final b = drawing.bMm;
-    final height = (group.groupHeightM * 1000).roundToDouble();
+    final height =
+        heightMmOverride ?? (group.groupHeightM * 1000).roundToDouble();
     final view = _BrokenElevation(height);
 
     _elevation(doc, x: 0, y: 0, width: b, view: view);
     final sectionX = b + math.max(900, b * 1.6);
     _section(doc, x: sectionX, y: 0);
     _labels(doc, x: sectionX, y: 0);
-    _title(doc, width: sectionX + b + 700, footY: 1900);
+    if (titleStrip) _title(doc, width: sectionX + b + 700, footY: 1900);
     return doc;
   }
 
@@ -158,8 +186,10 @@ class ColumnDxf {
     doc.line(x + width, y, x + width, y + drawnH, layer: DxfLayers.concrete);
     doc.line(x, y, x + width, y, layer: DxfLayers.concrete);
     doc.line(x, y + drawnH, x + width, y + drawnH, layer: DxfLayers.concrete);
-    _breakLines(doc, x: x, width: width, at: view.breakStartDrawnMm);
-    _breakLines(doc, x: x, width: width, at: view.breakEndDrawnMm);
+    if (view.broken) {
+      _breakLines(doc, x: x, width: width, at: view.breakStartDrawnMm);
+      _breakLines(doc, x: x, width: width, at: view.breakEndDrawnMm);
+    }
 
     // The bars of the face the section shows: the bottom row of the section,
     // carried up both shown lengths at the same positions.
@@ -230,28 +260,33 @@ class ColumnDxf {
       // Each note says which zone it belongs to, in words. "100/200" on its own
       // leaves the reader to guess where the 100 is, and the zone is the whole
       // point of two spacings: a link at 100 is confinement, at 200 it is not.
+      // Right-aligned at the column's left face, so the words grow away from the
+      // drawing instead of across it: a note that runs into the bars is a note
+      // read through a grid.
       void note(double atY, String spacing, String where) {
         doc.line(x, atY, noteX + 300, atY, layer: DxfLayers.dims);
         doc.text(
           spacing,
-          x: noteX,
+          x: noteX + 150,
           y: atY - 20,
           heightMm: 60,
           layer: DxfLayers.text,
+          align: DxfAlign.right,
         );
         doc.text(
           where,
-          x: noteX,
+          x: noteX + 150,
           y: atY - 105,
           heightMm: 55,
           layer: DxfLayers.text,
+          align: DxfAlign.right,
         );
       }
 
       note(
         y + endZone / 2,
         'phi ${_whole(drawing.linkDiaMm)} @ ${_whole(endSpacing)}',
-        'top & bottom, Lc = ${_whole(group.confineLengthMm)}',
+        'top & bottom, ℓ_conf = ${_whole(group.confineLengthMm)}',
       );
       note(
         y + view.breakStartDrawnMm / 2,
@@ -489,12 +524,28 @@ class ColumnDxf {
     if (drawing.linkSpacingEndMm != drawing.linkSpacingMidMm) {
       line(
         '   @ ${_whole(drawing.linkSpacingEndMm)} at top & bottom over '
-        'Lc = ${_whole(group.confineLengthMm)}',
+        'ℓ_conf = ${_whole(group.confineLengthMm)}',
         size: 65,
       );
       line('   @ ${_whole(drawing.linkSpacingMidMm)} between', size: 65);
     }
     line('As = ${drawing.asPrinted} mm2   BARS: ${drawing.barCount}');
+    final minSide = math.min(drawing.bMm, drawing.hMm);
+    final maxSide = math.max(drawing.bMm, drawing.hMm);
+    final ratio = maxSide <= 0 ? 0.0 : minSide / maxSide;
+    line(
+      'SECTION: least side ${_whole(minSide)} >= 300 (6-8-2-2-3-a) '
+      '${minSide >= 300 ? 'OK' : 'REVIEW'}   '
+      'ratio ${ratio.toStringAsFixed(2)} >= 0.40 '
+      '${ratio >= 0.40 ? 'OK' : 'REVIEW'}',
+      size: 65,
+    );
+    line(
+      'ℓ_conf = ${_whole(group.confineLengthMm)} (computed: max(b, h, clear/6, '
+      '450); the 450 minimum is the app\'s default - the code gives no numeric '
+      'length, Fig 6-35 leaves it as l)',
+      size: 55,
+    );
   }
 
   /// The strip at the foot: what the sheet is, whose project, and the revision.
@@ -572,4 +623,73 @@ class _BrokenElevation {
     }
     return null;
   }
+}
+
+
+/// The lap factor from ECP 203-2025 Table 4-9, in multiples of the bar's
+/// diameter. Tension and compression are different columns of that table and a
+/// lap is one or the other, never both.
+///
+/// The table as it was read for this app:
+///
+///   fcu   fy 500 tension   fy 400/420/350 tension   fy 240/280 tension
+///   20    not permitted    60                       38
+///   25    67               55                       36
+///   30    65               50                       35
+///   35    57               45                       35
+///   40    53               42                       35
+///   45+   50               40                       35
+///
+///   compression: 40 for fy 400 and above, 35 below, at every grade.
+///
+/// Null means the table does not permit the combination - a cell that is a dash
+/// is not a zero, and it does not go on a sheet as a number.
+double? lapFactor(
+  double fcu,
+  double fy, {
+  bool tension = true,
+}) {
+  if (fy >= 450) {
+    if (!tension) return 40;
+    if (fcu < 25) return null; // fy 500 is not permitted at fcu 20
+    if (fcu < 30) return 67;
+    if (fcu < 35) return 65;
+    if (fcu < 40) return 57;
+    if (fcu < 45) return 53;
+    return 50;
+  }
+  if (fy >= 350) {
+    if (!tension) return 40;
+    if (fcu < 25) return 60;
+    if (fcu < 30) return 55;
+    if (fcu < 35) return 50;
+    if (fcu < 40) return 45;
+    if (fcu < 45) return 42;
+    return 40;
+  }
+  // fy 240 and 280
+  if (!tension) return 35;
+  if (fcu < 25) return 38;
+  if (fcu < 30) return 36;
+  return 35;
+}
+
+/// A ribbed bar with a bent hook laps 0.75 of the table's length.
+const double bentHookFactor = 0.75;
+
+/// The lap length in millimetres, or null when the table does not permit the
+/// combination. [bentHooks] applies the table's 0.75 for hooked bars; when it is
+/// null the sheet prints both lengths rather than choosing.
+double? lapLengthMm({
+  required double fcu,
+  required double fy,
+  required double diaMm,
+  bool tension = true,
+  bool? bentHooks,
+}) {
+  final factor = lapFactor(fcu, fy, tension: tension);
+  if (factor == null) return null;
+  final straight = factor * diaMm;
+  if (bentHooks == null) return straight;
+  return bentHooks ? straight * bentHookFactor : straight;
 }

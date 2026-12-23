@@ -24,6 +24,10 @@ import 'combined_footing_dxf.dart';
 import 'dxf_set_sources.dart';
 import 'column_dxf.dart';
 import 'dxf_set.dart';
+import 'dxf_document.dart';
+import 'shop_set.dart';
+import 'stair_sheet.dart';
+import 'shop_sheets.dart';
 import 'footing_dxf.dart';
 import 'pile_cap_dxf.dart';
 import 'slab_dxf.dart';
@@ -39,10 +43,7 @@ DxfSet appDxfSet({DateTime? date}) {
 
   final set = DxfSet(projectName: name, columns: 0);
 
-  final columns = convergeColumns(
-    model,
-    overrides: AppState.instance.columnOverrides,
-  );
+  final columns = convergeColumns(model);
   for (final g in columns.design.groups) {
     set.add(
       'Column ${g.code}',
@@ -85,12 +86,7 @@ DxfSet appDxfSet({DateTime? date}) {
     );
   }
 
-  // Only the project's own walls: the demo rows are a screen's starting point,
-  // not a sheet to hand out.
-  final walls = designWalls(
-    projectWalls() ?? const <WallInput>[],
-    demoWallConfig,
-  );
+  final walls = designWalls(projectWalls() ?? const <WallInput>[], demoWallConfig);
   for (final w in walls) {
     set.add(
       'Wall ${w.input.id}',
@@ -158,4 +154,54 @@ DxfSet appDxfSet({DateTime? date}) {
   }
 
   return set;
+}
+
+/// The building's shop drawing set, from the open project: the sheets that
+/// exist today, assembled in their order, with the cover built from that same
+/// list. [stairSheet] is the stair module's own A3 sheet: when it is passed it
+/// becomes S-09, and until then the set says nothing about a stair.
+DxfDocument appShopSet({DxfDocument? stairSheet, DateTime? date}) {
+  final model = AppState.instance.model;
+  final name = AppState.instance.projectName ?? 'Default model (demo)';
+  final isDemo = AppState.instance.project == null;
+  final stamp = date ?? DateTime.now();
+  final footings = footingsForModel(model);
+  final covers = coverInputsFromAppState();
+  final coverNote = covers.durabilityCoverMm > 0
+      ? '${covers.durabilityCoverMm.toStringAsFixed(0)} mm'
+      : 'not set in the project';
+  final levelNote =
+      '-${footings.config.foundingDepth.toStringAsFixed(2)} m (founding depth)';
+  final concreteNote = 'fcu ${footings.config.fcu.toStringAsFixed(0)} N/mm2';
+
+  // The stair is the project's own: when it has been designed, S-09 is the
+  // stair module's four views on this set's own sheet; until then the set says
+  // nothing about a stair rather than drawing a default one.
+  final stair = stairSheet ??
+      (stairIsSet()
+          ? stairSheetDxf(
+              detail: StairsProject.shared.detail,
+              projectName: name,
+              levelNote: 'typical floor',
+              coverNote: coverNote,
+              date: stamp,
+              isDemo: isDemo,
+            )
+          : null);
+
+  final sheets = builtShopSheets(
+    model: model,
+    columns: convergeColumns(model).design,
+    footings: footings,
+    projectName: name,
+    levelNote: levelNote,
+    coverNote: coverNote,
+    concreteNote: concreteNote,
+    stairSheet: stair,
+    slabSettings: slabSettingsFromAppState(),
+    walls: designWalls(projectWalls() ?? const <WallInput>[], demoWallConfig),
+    date: stamp,
+    isDemo: isDemo,
+  );
+  return shopSet(sheets, projectName: name);
 }
