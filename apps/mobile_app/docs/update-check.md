@@ -40,9 +40,19 @@ change to this code can make the app fail to open, the change is wrong.
 
 ## The launch notice
 
-`UpdateGate.check` (in `lib/update/update_gate.dart`) is called once from
+`UpdateGate.check` (in `lib/update/update_gate.dart`) is called from
 `main.dart` in a post-frame callback, with the app's navigator key, so it never
 holds up the splash. If a newer release exists it shows `UpdateDialog`.
+
+It is called a second time when the app comes back to the foreground, and for
+one reason: a launch that was closed inside the six-second timeout used to say
+nothing at all, so a phone whose owner opens the app for five seconds and puts
+it away was never told anything. The second call is not a poll. It is dropped
+when a check is already in flight, when the notice is already on screen, when
+the last answer is less than 30 s old, and when he closed this same version's
+notice in this run of the app. A notice closed with "Later" comes back at the
+next launch, because the app does have to say it; it does not come back because
+he switched to another app for a minute.
 
 `UpdateDialog` has five states and the way out of each is deliberate:
 
@@ -155,6 +165,29 @@ No battery-optimisation exemption is requested (Play-restricted, intrusive) and
 no exact alarms are used (special access on Android 12+, meant for user-facing
 timing). So: the notification is best effort, and opening the app always tells
 the truth.
+
+## The record of the last check
+
+A notice that never arrives, with nothing written anywhere, is the one failure
+nobody can describe. So every check writes one line to
+`<cache>/update/last_check.txt`, from both halves:
+
+```
+2026-12-23T18:59:04.120Z ok 1.15.0 app
+2026-12-23T19:12:40.500Z fail nonetwork bg
+```
+
+The fields are the time (UTC), `ok` or `fail`, the newest version or the reason,
+and which half wrote it (`app` or `bg`). The reasons are `nonetwork`, `timeout`,
+`notfound`, `server`, `malformed`, `unsupported` and `noversion`. The file keeps
+the last twenty lines, and the APK sweep in `clearDownloadedApks` only touches
+`.apk` and `.part` files, so it never takes the record with it.
+
+Settings shows the newest line under "About the app": «فحص التحديث: نجح · أحدث
+إصدار v1.15.0 · الساعة 20:59» or «فحص التحديث: فشل · مفيش اتصال بالنت · الساعة
+21:12», and «لسه ما اتعملش» before the first check. The same line goes to
+logcat under the `update-check` tag, so a phone plugged into a computer can be
+read without opening anything.
 
 ## Coverage: which update is the first real one
 

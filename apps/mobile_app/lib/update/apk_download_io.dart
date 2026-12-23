@@ -157,6 +157,11 @@ Future<void> clearDownloadedApks({String? keep}) async {
     if (!await dir.exists()) return;
     await for (final entity in dir.list()) {
       if (entity is! File) continue;
+      // Only what a download writes. The check log lives in the same folder and
+      // is not a download.
+      if (!entity.path.endsWith('.apk') && !entity.path.endsWith('.part')) {
+        continue;
+      }
       if (keep != null && entity.path == keep) continue;
       try {
         await entity.delete();

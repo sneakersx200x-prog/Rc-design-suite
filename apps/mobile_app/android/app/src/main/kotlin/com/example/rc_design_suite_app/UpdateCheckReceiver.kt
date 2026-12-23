@@ -11,9 +11,16 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.util.Log
 import org.json.JSONObject
+import java.io.File
 import java.net.HttpURLConnection
+import java.net.SocketTimeoutException
 import java.net.URL
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
 
 /**
  * The half of the update check that runs while the app is closed.
@@ -46,12 +53,56 @@ class UpdateCheckReceiver : BroadcastReceiver() {
     }
 
     private fun check(context: Context) {
-        val installed = installedVersion(context) ?: return
-        val release = fetchLatestRelease() ?: return
+        val installed = installedVersion(context)
+        if (installed == null) {
+            record(context, null, REASON_NO_VERSION)
+            return
+        }
+        val fetched = fetchLatestRelease()
+        val release = fetched.release
+        if (release == null) {
+            record(context, null, fetched.reason)
+            return
+        }
+        // The answer arrived, whatever the app then does with it.
+        record(context, release.version, null)
         if (!isNewer(release.version, installed)) return
         if (release.version == declinedVersion(context)) return
         post(context, release.version)
     }
+
+    /**
+     * One line about this check, in the same file and the same shape the app
+     * writes, so Settings can say what the last check found - including the
+     * ones that happened while the app was closed and nobody was looking.
+     */
+    private fun record(context: Context, version: String?, failure: String?) {
+        val line = buildString {
+            append(stamp())
+            append(if (failure == null) " ok " else " fail ")
+            append(version ?: failure)
+            append(" bg")
+        }
+        Log.d(TAG, "update check: $line")
+        try {
+            val dir = File(context.cacheDir, "update")
+            if (!dir.exists()) dir.mkdirs()
+            val file = File(dir, "last_check.txt")
+            val kept = if (file.exists()) {
+                file.readLines().filter { it.isNotBlank() }.takeLast(19)
+            } else {
+                emptyList()
+            }
+            file.writeText((kept + line).joinToString("\n") + "\n")
+        } catch (t: Throwable) {
+            // A file that will not write costs the line, not the check.
+        }
+    }
+
+    private fun stamp(): String =
+        SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US)
+            .apply { timeZone = TimeZone.getTimeZone("UTC") }
+            .format(Date())
 
     private fun post(context: Context, version: String) {
         // The app is open: the notice inside it says the same thing, and a
@@ -113,8 +164,8 @@ class UpdateCheckReceiver : BroadcastReceiver() {
         null
     }
 
-    /** The newest published release, or null when it could not be read. */
-    private fun fetchLatestRelease(): Release? {
+    /** The newest published release, or the reason there is none to read. */
+    private fun fetchLatestRelease(): Fetched {
         var connection: HttpURLConnection? = null
         try {
             connection = URL(RELEASE_URL).openConnection() as HttpURLConnection
@@ -122,29 +173,38 @@ class UpdateCheckReceiver : BroadcastReceiver() {
             connection.readTimeout = 8000
             connection.setRequestProperty("User-Agent", "ASTRUCT-update-check")
             connection.setRequestProperty("Accept", "application/vnd.github+json")
-            if (connection.responseCode != 200) return null
+            val code = connection.responseCode
+            if (code == 404) return Fetched(null, REASON_NOT_FOUND)
+            if (code != 200) return Fetched(null, REASON_SERVER)
             val body = connection.inputStream.bufferedReader().use { it.readText() }
             val json = JSONObject(body)
             val tag = json.optString("tag_name")
-            if (tag.isEmpty()) return null
-            val assets = json.optJSONArray("assets") ?: return null
+            if (tag.isEmpty()) return Fetched(null, REASON_MALFORMED)
+            val assets = json.optJSONArray("assets") ?: return Fetched(null, REASON_MALFORMED)
             for (i in 0 until assets.length()) {
                 val asset = assets.optJSONObject(i) ?: continue
                 val name = asset.optString("name")
                 val url = asset.optString("browser_download_url")
                 if (!name.endsWith(".apk", ignoreCase = true)) continue
                 if (!url.startsWith("https://")) continue
-                return Release(tag.removePrefix("v").removePrefix("V"), url)
+                return Fetched(
+                    Release(tag.removePrefix("v").removePrefix("V"), url),
+                    null,
+                )
             }
-            return null
+            return Fetched(null, REASON_MALFORMED)
+        } catch (t: SocketTimeoutException) {
+            return Fetched(null, REASON_TIMEOUT)
         } catch (t: Throwable) {
-            return null
+            return Fetched(null, REASON_NO_NETWORK)
         } finally {
             connection?.disconnect()
         }
     }
 
     private class Release(val version: String, val downloadUrl: String)
+
+    private class Fetched(val release: Release?, val reason: String?)
 
     companion object {
         const val ACTION = "com.example.rc_design_suite_app.CHECK_UPDATES"
@@ -153,8 +213,18 @@ class UpdateCheckReceiver : BroadcastReceiver() {
         const val RELEASE_URL =
             "https://api.github.com/repos/sneakersx200x-prog/Rc-design-suite/releases/latest"
         private const val INTERVAL_MS = 6L * 60L * 60L * 1000L
+        private const val TAG = "update-check"
         private const val PREFS = "update-check"
         private const val DECLINED = "declined-version"
+
+        // The same words the app writes, so one line reads the same whichever
+        // half of the check wrote it.
+        private const val REASON_NO_NETWORK = "nonetwork"
+        private const val REASON_TIMEOUT = "timeout"
+        private const val REASON_NOT_FOUND = "notfound"
+        private const val REASON_SERVER = "server"
+        private const val REASON_MALFORMED = "malformed"
+        private const val REASON_NO_VERSION = "noversion"
 
         /** Sets the next check. Inexact on purpose: the phone may move it to save
          *  battery, and a check that arrives an hour late is still a check. */
