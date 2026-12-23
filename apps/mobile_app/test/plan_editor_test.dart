@@ -73,7 +73,10 @@ void main() {
 
     final line = emitted.last.single;
     expect(line.dxM, closeTo(3.5, 1e-9));
-    expect((line.dxM / 0.25 - (line.dxM / 0.25).roundToDouble()).abs(), lessThan(1e-9));
+    expect(
+      (line.dxM / 0.25 - (line.dxM / 0.25).roundToDouble()).abs(),
+      lessThan(1e-9),
+    );
   });
 
   testWidgets('a tap is not a line', (tester) async {
