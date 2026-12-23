@@ -77,8 +77,13 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    // The strip prints the label and one chip per class, each written
+    // "WORD: count". It does not print the verdict word on its own: the word
+    // lives in the header chip above it, and repeating it here was the fifth
+    // thing in a row that fits four. This test used to ask for the bare word,
+    // which the strip had already stopped printing - a failure that said
+    // nothing about the strip and only about the test being older than it.
     await show(FamilyVerdict.of(List.filled(12, _unverified)), '12 footings');
-    expect(find.text('OPEN'), findsOneWidget);
     expect(find.textContaining('OPEN: 12'), findsOneWidget);
     expect(find.textContaining('12 footings'), findsOneWidget);
 
@@ -86,7 +91,7 @@ void main() {
       FamilyVerdict.of([_failed, ...List.filled(11, _unverified)]),
       '12 footings',
     );
-    expect(find.text('FAIL'), findsOneWidget);
+    expect(find.textContaining('FAIL: 1'), findsOneWidget);
     expect(
       find.textContaining('OPEN: 11'),
       findsOneWidget,
@@ -94,8 +99,8 @@ void main() {
     );
 
     await show(FamilyVerdict.of(List.filled(5, _verified)), '5 footings');
-    expect(find.text('CLEAN'), findsOneWidget);
     expect(find.textContaining('CLEAN: 5'), findsOneWidget);
+    expect(find.textContaining('5 footings'), findsOneWidget);
   });
 
   testWidgets('the footings screen shows its family as OPEN, not CLEAN', (
