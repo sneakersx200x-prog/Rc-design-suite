@@ -40,9 +40,19 @@ change to this code can make the app fail to open, the change is wrong.
 
 ## The launch notice
 
-`UpdateGate.check` (in `lib/update/update_gate.dart`) is called once from
+`UpdateGate.check` (in `lib/update/update_gate.dart`) is called from
 `main.dart` in a post-frame callback, with the app's navigator key, so it never
 holds up the splash. If a newer release exists it shows `UpdateDialog`.
+
+It is called a second time when the app comes back to the foreground, and for
+one reason: a launch that was closed inside the six-second timeout used to say
+nothing at all, so a phone whose owner opens the app for five seconds and puts
+it away was never told anything. The second call is not a poll. It is dropped
+when a check is already in flight, when the notice is already on screen, when
+the last answer is less than 30 s old, and when he closed this same version's
+notice in this run of the app. A notice closed with "Later" comes back at the
+next launch, because the app does have to say it; it does not come back because
+he switched to another app for a minute.
 
 `UpdateDialog` has five states and the way out of each is deliberate:
 
@@ -67,19 +77,38 @@ on a bar that never moves.
    `<cache>/update/astruct-update.apk`, streaming to `.part` first so a broken
    connection never leaves something installable behind. Progress goes to the
    dialog. Failures are classified: no connection, file gone, server, no room.
-2. `install_apk.dart` hands the path to the Android side, which returns
+2. The bytes are hashed as they arrive (`lib/update/sha256.dart`) and compared
+   with the `digest` the release publishes beside the APK. A mismatch deletes
+   the file and reports it: an APK that fails its hash is never offered.
+
+   **No usable digest means no update.** If the release publishes no `digest`,
+   or one that is not 64 hex characters, the app does not download and does not
+   install: the notice says the release came without a usable hash and offers
+   only Close. There is no path in this app that installs a file it could not
+   verify, and that is a condition rather than a preference. It also means the
+   release step is not optional: after publishing, look at the asset and confirm
+   `digest` is there.
+3. `install_apk.dart` hands the path to the Android side, which returns
    `started`, `needsPermission`, `noInstaller` or `failed`.
-3. `MainActivity.installApk` checks `canRequestPackageInstalls()` on Android 8+
+4. `MainActivity.installApk` checks `canRequestPackageInstalls()` on Android 8+
    and returns `needsPermission` if the person has not allowed it. The dialog
    then opens `ACTION_MANAGE_UNKNOWN_APP_SOURCES` for this package, which is a
    settings screen and not a browser, and offers Install again.
-4. The file goes to the installer as a `content://` URI from `ApkProvider`,
+5. The file goes to the installer as a `content://` URI from `ApkProvider`,
    because a `file://` URI from one app to another has been refused since
    Android 7.0. `ApkProvider` serves read-only files from `<cache>/update/` and
    nothing else. It is written in the app rather than pulled from androidx so
    the build needs no dependency it does not already have.
-5. The APK is swept at the **next launch**, not after the install: the installer
-   reads the file after the app has handed it over.
+6. A downloaded APK **survives a restart**. At launch the app re-hashes the file
+   against the published digest: a match opens the notice on Install, so a
+   phone on a metered connection does not pay for the same 25 MB twice because
+   the app was closed before installing; a mismatch deletes it. Everything else
+   in that folder is swept at the same moment, and the file is never deleted on
+   the way out of the app, because the installer reads it after the hand-off.
+
+The download is restartable rather than resumable: a retry starts from zero, and
+the `.part` file is deleted on every failure, so a broken connection can never
+leave something installable behind.
 
 **The one tap at the install screen is the platform, not a gap.** No ordinary
 app installs a package by itself on any Android version. Only the Play Store
@@ -103,11 +132,19 @@ can, and that is the road to a silent update later.
   notice.
 - **Silence is the default.** No network, a timeout, an error, no APK, no
   update, or a dismissed version all produce nothing at all.
-- **Dismissed version.** Pressing "Later" calls `declineVersion` on the
-  `astruct/update` channel; `MainActivity` stores it in SharedPreferences and
-  the background check skips exactly that version until a newer one exists. The
-  in-app notice still appears on open for a dismissed version: the notification
-  is the one that stops nagging, not the notice.
+- **Dismissed version.** Closing the notice at all — the button, the back
+  gesture or the barrier — records that version, because `UpdateGate` records it
+  after the dialog route returns and nothing else closes that route. The version
+  is stored in SharedPreferences through `declineVersion`, and the background
+  check skips exactly that version until a newer one exists. The in-app notice
+  still appears on open for a dismissed version: the notification is the one
+  that stops nagging, not the notice.
+- **Never while the app is open.** `MainActivity` keeps a foreground flag and the
+  receiver returns before posting if it is set: a notification on top of the app
+  that is already showing him the same version is noise.
+- **A refused permission is visible.** The settings screen asks the channel
+  whether Android will show notifications and prints one line when it will not:
+  «الإشعارات مقفولة: هنقولك جوه التطبيق لما يبقى فيه تحديث.»
 
 ### What survives, and what goes quiet
 
@@ -128,6 +165,43 @@ No battery-optimisation exemption is requested (Play-restricted, intrusive) and
 no exact alarms are used (special access on Android 12+, meant for user-facing
 timing). So: the notification is best effort, and opening the app always tells
 the truth.
+
+## The record of the last check
+
+A notice that never arrives, with nothing written anywhere, is the one failure
+nobody can describe. So every check writes one line to
+`<cache>/update/last_check.txt`, from both halves:
+
+```
+2026-12-23T18:59:04.120Z ok 1.15.0 app
+2026-12-23T19:12:40.500Z fail nonetwork bg
+```
+
+The fields are the time (UTC), `ok` or `fail`, the newest version or the reason,
+and which half wrote it (`app` or `bg`). The reasons are `nonetwork`, `timeout`,
+`notfound`, `server`, `malformed`, `unsupported` and `noversion`. The file keeps
+the last twenty lines, and the APK sweep in `clearDownloadedApks` only touches
+`.apk` and `.part` files, so it never takes the record with it.
+
+Settings shows the newest line under "About the app": «فحص التحديث: نجح · أحدث
+إصدار v1.15.0 · الساعة 20:59» or «فحص التحديث: فشل · مفيش اتصال بالنت · الساعة
+21:12», and «لسه ما اتعملش» before the first check. The same line goes to
+logcat under the `update-check` tag, so a phone plugged into a computer can be
+read without opening anything.
+
+## Coverage: which update is the first real one
+
+The notice, the notification and the in-app installer first shipped in **build
+1.13.0**, the build tagged `v1.13.0` at `7ef3bda`. Every build before it has no
+check in it at all, so it can neither see an update nor be moved by one.
+
+That makes the update **from 1.13.0 to the next release the first real update**:
+the only one in which a phone that is out of date can be told so and update
+itself. Anything earlier is not covered, and 1.13.0 has to be installed by hand
+once, by whatever route it was sent.
+
+The digest check landed after 1.13.0 (`79d71f5`), so the next release is also
+the first whose download is verified against the published hash.
 
 ## Merging this, and cutting a release
 

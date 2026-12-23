@@ -16,6 +16,7 @@ import 'release_manifest.dart';
 typedef ApkDownloader = Future<DownloadResult> Function(
   String url, {
   required void Function(int received, int total) onProgress,
+  String expectedSha256,
 });
 
 typedef ApkInstaller = Future<InstallOutcome> Function(String path);
@@ -36,12 +37,18 @@ class UpdateDialog extends StatefulWidget {
   const UpdateDialog({
     super.key,
     required this.release,
+    this.downloadedPath,
     this.download,
     this.install,
     this.openSettings,
   });
 
   final ReleaseInfo release;
+
+  /// The file an earlier attempt already downloaded and that still matches the
+  /// published hash. When it is here the notice opens on Install instead of
+  /// asking him to download the same 25 MB again.
+  final String? downloadedPath;
   final ApkDownloader? download;
   final ApkInstaller? install;
   final Future<bool> Function()? openSettings;
@@ -51,10 +58,12 @@ class UpdateDialog extends StatefulWidget {
 }
 
 class _UpdateDialogState extends State<UpdateDialog> {
-  _Phase _phase = _Phase.offer;
+  late _Phase _phase = widget.downloadedPath == null
+      ? _Phase.offer
+      : _Phase.ready;
   int _received = 0;
   int _total = 0;
-  String? _path;
+  late String? _path = widget.downloadedPath;
   DownloadResult? _failure;
 
   /// Bumped on every attempt, so a download that finishes after a newer one
@@ -99,6 +108,7 @@ class _UpdateDialogState extends State<UpdateDialog> {
     });
     final result = await _download(
       widget.release.downloadUrl,
+      expectedSha256: widget.release.sha256,
       onProgress: (received, total) {
         if (!mounted || _attempt != attempt) return;
         setState(() {
@@ -169,46 +179,71 @@ class _UpdateDialogState extends State<UpdateDialog> {
           ],
         ],
       ),
-      confirmOnly: _phase == _Phase.offer || _phase == _Phase.downloading,
+      confirmOnly:
+          !widget.release.hasVerifiableDigest ||
+          _phase == _Phase.offer ||
+          _phase == _Phase.downloading,
       confirmEnabled: _phase != _Phase.downloading,
       confirmLabel: _confirmLabel(),
       onConfirm: _confirmAction(),
       cancelLabel: tr('Later'),
-      onCancel: () => recordDeclinedVersion(widget.release.version),
     );
   }
 
-  String _sentence() => switch (_phase) {
-    _Phase.offer => tr(
-      'A newer release is published. The app downloads it and opens the install screen.',
-    ),
-    _Phase.downloading => tr('Downloading the update…'),
-    _Phase.ready => tr('The update is downloaded. Install it to finish.'),
-    _Phase.needsPermission => tr(
-      'Android needs your permission once: allow this app to install apps, then come back and press Install.',
-    ),
-    _Phase.failed =>
-      _failedAtTheInstall()
-          ? tr(
-              'The update is downloaded, but the phone did not open the install screen.',
-            )
-          : tr('The download did not finish.'),
-  };
+  String _sentence() {
+    // A release with no usable hash is not offered at all: nothing is installed
+    // in this app without something to check it against.
+    if (!widget.release.hasVerifiableDigest) {
+      return tr(
+        'This release was published without a usable hash, so it will not be downloaded or installed.',
+      );
+    }
+    return switch (_phase) {
+      _Phase.offer => tr(
+        'A newer release is published. The app downloads it and opens the install screen.',
+      ),
+      _Phase.downloading => tr('Downloading the update…'),
+      _Phase.ready => tr('The update is downloaded. Install it to finish.'),
+      _Phase.needsPermission => tr(
+        'Android needs your permission once: allow this app to install apps, then come back and press Install.',
+      ),
+      _Phase.failed => switch (_failure?.failure) {
+        DownloadFailure.unsupported => tr(
+          'The update is downloaded, but the phone did not open the install screen.',
+        ),
+        DownloadFailure.corrupt => tr(
+          'The file did not match what was published, so it was deleted and nothing was installed.',
+        ),
+        DownloadFailure.unverified => tr(
+          'This release was published without a usable hash, so it will not be downloaded or installed.',
+        ),
+        _ => tr('The download did not finish.'),
+      },
+    };
+  }
 
-  String _confirmLabel() => switch (_phase) {
-    _Phase.offer => tr('Download update'),
-    _Phase.downloading => tr('Downloading…'),
-    _Phase.ready => tr('Install'),
-    _Phase.needsPermission => tr('Open settings'),
-    _Phase.failed => tr('Retry'),
-  };
+  String _confirmLabel() {
+    if (!widget.release.hasVerifiableDigest) return tr('Close');
+    return switch (_phase) {
+      _Phase.offer => tr('Download update'),
+      _Phase.downloading => tr('Downloading…'),
+      _Phase.ready => tr('Install'),
+      _Phase.needsPermission => tr('Open settings'),
+      _Phase.failed => tr('Retry'),
+    };
+  }
 
-  VoidCallback? _confirmAction() => switch (_phase) {
-    _Phase.offer || _Phase.failed => _startDownload,
-    _Phase.downloading => null,
-    _Phase.ready => _handToInstaller,
-    _Phase.needsPermission => _askForPermission,
-  };
+  VoidCallback? _confirmAction() {
+    if (!widget.release.hasVerifiableDigest) {
+      return () => Navigator.pop(context);
+    }
+    return switch (_phase) {
+      _Phase.offer || _Phase.failed => _startDownload,
+      _Phase.downloading => null,
+      _Phase.ready => _handToInstaller,
+      _Phase.needsPermission => _askForPermission,
+    };
+  }
 
   /// True when the file arrived and the phone would not open the install
   /// screen, which is a different sentence from a download that stopped.
@@ -219,13 +254,17 @@ class _UpdateDialogState extends State<UpdateDialog> {
   /// already said it.
   String _reason() {
     if (_failedAtTheInstall()) return '';
+    if (_failure?.failure == DownloadFailure.corrupt) return '';
+    if (_failure?.failure == DownloadFailure.unverified) return '';
     return switch (_failure?.failure ?? DownloadFailure.server) {
       DownloadFailure.noNetwork => tr('No connection.'),
       DownloadFailure.notFound => tr('The release file is not there.'),
       DownloadFailure.disk => tr('No room on the phone for it.'),
       DownloadFailure.server ||
       DownloadFailure.none => tr('The server answered with an error.'),
-      DownloadFailure.unsupported => '',
+      DownloadFailure.unsupported ||
+      DownloadFailure.corrupt ||
+      DownloadFailure.unverified => '',
     };
   }
 

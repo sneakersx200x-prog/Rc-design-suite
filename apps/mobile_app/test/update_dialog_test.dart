@@ -17,12 +17,20 @@ import 'package:astruct/update/update_dialog.dart';
 const ReleaseInfo _release = ReleaseInfo(
   version: '1.13.0',
   downloadUrl: 'https://example.test/ASTRUCT-v1.13.0.apk',
+  sha256: 'e363c13fe3a3723a6e6927f45d0a35955c343cdaedf2ac665b76b7e27ddf314b',
+);
+
+/// The same release as it would be published without a usable digest.
+const ReleaseInfo _unhashed = ReleaseInfo(
+  version: '1.13.0',
+  downloadUrl: 'https://example.test/ASTRUCT-v1.13.0.apk',
 );
 
 Widget _host({
   ApkDownloader? download,
   ApkInstaller? install,
   Future<bool> Function()? openSettings,
+  ReleaseInfo release = _release,
 }) => MaterialApp(
   home: Builder(
     builder: (context) {
@@ -31,7 +39,7 @@ Widget _host({
           context: context,
           barrierDismissible: false,
           builder: (_) => UpdateDialog(
-            release: _release,
+            release: release,
             download: download,
             install: install,
             openSettings: openSettings,
@@ -44,6 +52,33 @@ Widget _host({
 );
 
 void main() {
+  testWidgets('a release with no usable hash is never offered', (tester) async {
+    var downloaded = false;
+    await tester.pumpWidget(
+      _host(
+        release: _unhashed,
+        download:
+            (url, {required onProgress, String expectedSha256 = ''}) async {
+              downloaded = true;
+              return const DownloadResult.done('/tmp/x.apk');
+            },
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'This release was published without a usable hash, so it will not be downloaded or installed.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Download update'), findsNothing);
+    expect(find.text('Close'), findsOneWidget);
+    await tester.tap(find.text('Close'));
+    await tester.pumpAndSettle();
+    expect(downloaded, isFalse);
+    expect(find.text('Update required'), findsNothing);
+  });
+
   testWidgets('before the file is on the phone there is no way past it', (
     tester,
   ) async {
@@ -62,7 +97,7 @@ void main() {
     final gate = Completer<DownloadResult>();
     await tester.pumpWidget(
       _host(
-        download: (url, {required onProgress}) {
+        download: (url, {required onProgress, String expectedSha256 = ''}) {
           onProgress(4 * 1024 * 1024, 12 * 1024 * 1024);
           return gate.future;
         },
@@ -83,10 +118,11 @@ void main() {
     String? handed;
     await tester.pumpWidget(
       _host(
-        download: (url, {required onProgress}) async {
-          onProgress(2400, 2400);
-          return const DownloadResult.done('/tmp/astruct-update.apk');
-        },
+        download:
+            (url, {required onProgress, String expectedSha256 = ''}) async {
+              onProgress(2400, 2400);
+              return const DownloadResult.done('/tmp/astruct-update.apk');
+            },
         install: (path) async {
           handed = path;
           return InstallOutcome.started;
@@ -106,8 +142,11 @@ void main() {
   ) async {
     await tester.pumpWidget(
       _host(
-        download: (url, {required onProgress}) async =>
-            const DownloadResult.failed(DownloadFailure.disk),
+        download: (
+          url, {
+          required onProgress,
+          String expectedSha256 = '',
+        }) async => const DownloadResult.failed(DownloadFailure.disk),
       ),
     );
     await tester.pumpAndSettle();
@@ -124,8 +163,11 @@ void main() {
     var opened = false;
     await tester.pumpWidget(
       _host(
-        download: (url, {required onProgress}) async =>
-            const DownloadResult.done('/tmp/astruct-update.apk'),
+        download: (
+          url, {
+          required onProgress,
+          String expectedSha256 = '',
+        }) async => const DownloadResult.done('/tmp/astruct-update.apk'),
         install: (path) async => InstallOutcome.needsPermission,
         openSettings: () async {
           opened = true;

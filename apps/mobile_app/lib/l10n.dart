@@ -1007,12 +1007,32 @@ const Map<String, String> _ar = {
   'Later': 'لاحقاً',
   'Starting the download…': 'بيبدأ التنزيل…',
   'The download did not finish.': 'التنزيل ما كمّلش.',
+  'This release was published without a usable hash, so it will not be downloaded or installed.':
+      'الإصدار ده نزل من غير بصمة صالحة، فمش هينزل ومش هيتثبت.',
+  'Notifications are off: the app will tell you here when there is an update.':
+      'الإشعارات مقفولة: هنقولك جوه التطبيق لما يبقى فيه تحديث.',
   'The update is downloaded, but the phone did not open the install screen.':
       'التحديث اتنزّل، بس الموبايل مافتحش شاشة التثبيت.',
   'No connection.': 'مفيش اتصال بالنت.',
+  'The file did not match what was published, so it was deleted and nothing was installed.':
+      'الملف مش مطابق للنسخة المنشورة، فاتحذف ومفيش حاجة اتثبتت.',
   'The release file is not there.': 'ملف الإصدار مش موجود.',
   'No room on the phone for it.': 'مفيش مساحة على الموبايل.',
   'The server answered with an error.': 'السيرفر رد بخطأ.',
+  // The last update check, in one line in Settings. It is the trail behind a
+  // notice that did or did not arrive, so it names the reason and the clock.
+  'Update check: not run yet': 'فحص التحديث: لسه ما اتعملش',
+  'Update check: succeeded · newest {0} · {1}':
+      'فحص التحديث: نجح · أحدث إصدار {0} · الساعة {1}',
+  'Update check: failed · {0} · {1}': 'فحص التحديث: فشل · {0} · الساعة {1}',
+  'no connection': 'مفيش اتصال بالنت',
+  'no answer in time': 'مفيش رد في الوقت',
+  'the release is not there': 'الإصدار مش موجود',
+  'the server answered with an error': 'السيرفر رد بخطأ',
+  'an answer it could not read': 'الرد مش مقروء',
+  'not supported on this platform': 'مش مدعوم على المنصة دي',
+  'it could not read its own version': 'مش قادر يقرأ إصدار التطبيق',
+  'an unknown reason': 'سبب غير معروف',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

@@ -18,7 +18,8 @@ const String _latest = '''
   "assets": [
     {
       "name": "ASTRUCT-v1.13.0.apk",
-      "browser_download_url": "https://github.com/sneakersx200x-prog/Rc-design-suite/releases/download/v1.13.0/ASTRUCT-v1.13.0.apk"
+      "browser_download_url": "https://github.com/sneakersx200x-prog/Rc-design-suite/releases/download/v1.13.0/ASTRUCT-v1.13.0.apk",
+      "digest": "sha256:E363C13FE3A3723A6E6927F45D0A35955C343CDAEDF2AC665B76B7E27DDF314B"
     }
   ]
 }
@@ -32,6 +33,19 @@ void main() {
     expect(release.downloadUrl, endsWith('ASTRUCT-v1.13.0.apk'));
     expect(release.downloadUrl, startsWith('https://'));
     expect(release.notes, contains('Build 14'));
+    // GitHub publishes the digest with a prefix and in upper case; the app
+    // compares it lower-case against what it hashed.
+    expect(
+      release.sha256,
+      'e363c13fe3a3723a6e6927f45d0a35955c343cdaedf2ac665b76b7e27ddf314b',
+    );
+  });
+
+  test('a release that publishes no digest leaves the hash empty', () {
+    final body = _latest.replaceAll(RegExp(r',\s*"digest": "[^"]*"'), '');
+    final release = ReleaseInfo.fromLatestReleaseJson(body);
+    expect(release, isNotNull);
+    expect(release!.sha256, isEmpty);
   });
 
   test('a release with no APK is not an update the app can offer', () {

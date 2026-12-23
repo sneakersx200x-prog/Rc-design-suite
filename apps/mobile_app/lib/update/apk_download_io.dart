@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 
 import 'download_report.dart';
+import 'sha256.dart';
 
 /// One name, so the sweep at launch knows which files are ours.
 const String kApkName = 'astruct-update.apk';
@@ -25,16 +26,25 @@ Future<Directory> _downloadDir() async {
 Future<DownloadResult> downloadApk(
   String url, {
   required void Function(int received, int total) onProgress,
+  String expectedSha256 = '',
+  String? intoPath,
 }) async {
+  // No usable hash, no download. There is no path in this app that installs a
+  // file it could not verify, so the attempt stops before it starts.
+  if (!_usableSha256(expectedSha256)) {
+    return const DownloadResult.failed(DownloadFailure.unverified);
+  }
   final Directory dir;
   try {
-    dir = await _downloadDir();
+    dir = intoPath == null ? await _downloadDir() : Directory(intoPath);
+    if (!await dir.exists()) await dir.create(recursive: true);
   } catch (e) {
     return DownloadResult.failed(DownloadFailure.disk, '$e');
   }
   final target = File('${dir.path}/$kApkName');
   final partial = File('${dir.path}/$kApkName.part');
   final client = HttpClient()..connectionTimeout = const Duration(seconds: 15);
+  final hasher = expectedSha256.isEmpty ? null : Sha256();
   IOSink? sink;
   try {
     final request = await client
@@ -59,6 +69,7 @@ Future<DownloadResult> downloadApk(
     onProgress(0, total);
     await for (final chunk in response) {
       sink.add(chunk);
+      hasher?.add(chunk);
       received += chunk.length;
       onProgress(received, total);
     }
@@ -70,6 +81,14 @@ Future<DownloadResult> downloadApk(
         DownloadFailure.server,
         'stopped at $received of $total bytes',
       );
+    }
+    if (hasher != null) {
+      final actual = hasher.close();
+      if (actual != expectedSha256.toLowerCase()) {
+        // The bytes are not the published file. The partial is swept in the
+        // finally below, so nothing installable is left on the phone.
+        return DownloadResult.failed(DownloadFailure.corrupt, 'sha256 $actual');
+      }
     }
     if (await target.exists()) await target.delete();
     await partial.rename(target.path);
@@ -99,6 +118,34 @@ Future<DownloadResult> downloadApk(
   }
 }
 
+/// True when [value] is a SHA-256 the app can compare against.
+bool _usableSha256(String value) =>
+    RegExp(r'^[0-9a-f]{64}$').hasMatch(value.toLowerCase());
+
+/// The APK an earlier attempt downloaded, if it is still the file the release
+/// published.
+///
+/// A file that does not match is deleted here, so a stale one can never be
+/// installed and a good one does not cost 25 MB again on a phone that may be on
+/// a metered connection.
+Future<String?> verifiedApk(String expectedSha256, {String? intoPath}) async {
+  if (!_usableSha256(expectedSha256)) return null;
+  try {
+    final dir = intoPath == null ? await _downloadDir() : Directory(intoPath);
+    final file = File('${dir.path}/$kApkName');
+    if (!await file.exists()) return null;
+    final hasher = Sha256();
+    await for (final chunk in file.openRead()) {
+      hasher.add(chunk);
+    }
+    if (hasher.close() == expectedSha256.toLowerCase()) return file.path;
+    await file.delete();
+    return null;
+  } catch (_) {
+    return null;
+  }
+}
+
 /// Deletes every APK an earlier attempt left behind, except [keep].
 ///
 /// It runs at launch, not after the install screen: the installer reads the
@@ -110,6 +157,11 @@ Future<void> clearDownloadedApks({String? keep}) async {
     if (!await dir.exists()) return;
     await for (final entity in dir.list()) {
       if (entity is! File) continue;
+      // Only what a download writes. The check log lives in the same folder and
+      // is not a download.
+      if (!entity.path.endsWith('.apk') && !entity.path.endsWith('.part')) {
+        continue;
+      }
       if (keep != null && entity.path == keep) continue;
       try {
         await entity.delete();

@@ -82,7 +82,7 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
       unawaited(WorkbookFiles.restore());
     });
     // Ask which release is the newest, beside the splash and not in front of
-    // it. The answer only ever adds the update gate: a missing network, a
+    // it. This is the launch ask; a return from the background asks again. The answer only ever adds the update gate: a missing network, a
     // timeout, an HTTP error or a body that is not what was expected all leave
     // the app opening exactly as it did.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -96,6 +96,14 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
     // that window. Every state that can come before a kill writes the project
     // first, so the last thing typed is on disk before the process goes.
     if (AppState.mustFlushOn(state)) unawaited(AppState.instance.flush());
+    // Coming back asks the question again, once. A launch that was closed
+    // inside the six-second timeout used to say nothing at all, and he would be
+    // told nothing while a newer release was published. UpdateGate drops the
+    // call when a check is already running, when the notice is already up, or
+    // when the last answer is seconds old, so this is one ask and not a poll.
+    if (state == AppLifecycleState.resumed) {
+      unawaited(UpdateGate.check(_navigatorKey, onResume: true));
+    }
   }
 
   @override

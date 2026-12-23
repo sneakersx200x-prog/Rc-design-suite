@@ -22,7 +22,6 @@ class SheetDialog extends StatelessWidget {
     this.confirmOnly = false,
     this.onConfirm,
     this.confirmEnabled = true,
-    this.onCancel,
   });
 
   final String title, body;
@@ -44,10 +43,6 @@ class SheetDialog extends StatelessWidget {
   /// False greys the action out while there is nothing to press yet, which is
   /// how a download in progress says so without a button that does nothing.
   final bool confirmEnabled;
-
-  /// Runs before the cancel closes the dialog, for a caller that has to
-  /// remember the answer.
-  final VoidCallback? onCancel;
 
   /// Arabic letters join, so tracking them apart breaks the word. The label is
   /// tracked only where the script allows it.
@@ -99,10 +94,7 @@ class SheetDialog extends StatelessWidget {
                 children: [
                   if (!confirmOnly)
                     TextButton(
-                      onPressed: () {
-                        onCancel?.call();
-                        Navigator.pop(context);
-                      },
+                      onPressed: () => Navigator.pop(context),
                       child: Text(
                         cancelLabel,
                         style: TextStyle(

@@ -7,12 +7,20 @@ import 'ownership.dart';
 import 'design/system/tokens.dart';
 import 'l10n.dart';
 import 'app_route.dart';
+import 'update/check_log.dart';
+import 'update/install_apk.dart';
+import 'update/release_check.dart';
 
 // Settings. Nothing here is needed to design: the workbook is a comparison,
 // not a dependency, and it is offered here rather than on the home screen so
 // the app never reads as a reader of his file.
 class SettingsScreen extends StatelessWidget {
-  const SettingsScreen({super.key});
+  const SettingsScreen({super.key, this.readLastCheck});
+
+  /// Where the one-line record of the last update check comes from. The default
+  /// is the file the app and the background alarm both write; a test passes its
+  /// own, so a recorded screen does not depend on a real cache folder.
+  final Future<LastCheck?> Function()? readLastCheck;
 
   @override
   Widget build(BuildContext context) {
@@ -137,6 +145,15 @@ class SettingsScreen extends StatelessWidget {
               color: p.textSecondary,
             ),
           ),
+          // Android will not show the update notification once the permission
+          // has been refused, and it cannot be asked for twice. The line says
+          // where the signal went instead of leaving him to wonder why it never
+          // came.
+          _NotificationNotice(t: t),
+          // What the last check found, and when. A notice that never arrives
+          // with nothing written anywhere is the one failure he cannot even
+          // describe, so the app keeps one line and shows it here.
+          _LastCheckLine(t: t, read: readLastCheck ?? CheckLog.read),
           const SizedBox(height: 8),
           GestureDetector(
             onTap: () =>
@@ -165,6 +182,120 @@ class SettingsScreen extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// A line that appears only when notifications are switched off for this app.
+class _NotificationNotice extends StatelessWidget {
+  const _NotificationNotice({required this.t});
+
+  final String Function(String, String) t;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(Theme.of(context).brightness);
+    return FutureBuilder<bool>(
+      future: notificationsEnabled(),
+      builder: (context, snapshot) {
+        if (snapshot.data != false) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Text(
+            t(
+              'Notifications are off: the app will tell you here when there is an update.',
+              'الإشعارات مقفولة: هنقولك جوه التطبيق لما يبقى فيه تحديث.',
+            ),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 11.5,
+              height: 1.5,
+              color: p.textSecondary,
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// The last update check, in one line: what it found or why it found nothing.
+class _LastCheckLine extends StatelessWidget {
+  const _LastCheckLine({required this.t, required this.read});
+
+  final String Function(String, String) t;
+  final Future<LastCheck?> Function() read;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(Theme.of(context).brightness);
+    return FutureBuilder<LastCheck?>(
+      future: read(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const SizedBox.shrink();
+        }
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Text(
+            _sentence(snapshot.data),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 11.5,
+              height: 1.5,
+              color: p.textSecondary,
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  String _sentence(LastCheck? last) {
+    if (last == null) {
+      return t('Update check: not run yet', 'فحص التحديث: لسه ما اتعملش');
+    }
+    // The clock is two numbers and a colon: it reads left to right on its own,
+    // and isolating it here put the separator hard against it.
+    final clock =
+        '${last.at.hour.toString().padLeft(2, '0')}:'
+        '${last.at.minute.toString().padLeft(2, '0')}';
+    if (last.ok) {
+      // The version is fenced so it keeps its own left-to-right shape inside an
+      // Arabic line: without the fence the separators beside it reorder the
+      // whole line.
+      final version = '\u2066v${last.version ?? '?'}\u2069';
+      return t(
+        'Update check: succeeded · newest {0} · {1}',
+        'فحص التحديث: نجح · أحدث إصدار {0} · الساعة {1}',
+      ).replaceAll('{0}', version).replaceAll('{1}', clock);
+    }
+    return t(
+      'Update check: failed · {0} · {1}',
+      'فحص التحديث: فشل · {0} · الساعة {1}',
+    ).replaceAll('{0}', _reason(last.failure)).replaceAll('{1}', clock);
+  }
+
+  String _reason(String? failure) {
+    switch (failure) {
+      case CheckFailure.noNetwork:
+        return t('no connection', 'مفيش اتصال بالنت');
+      case CheckFailure.timeout:
+        return t('no answer in time', 'مفيش رد في الوقت');
+      case CheckFailure.notFound:
+        return t('the release is not there', 'الإصدار مش موجود');
+      case CheckFailure.server:
+        return t('the server answered with an error', 'السيرفر رد بخطأ');
+      case CheckFailure.malformed:
+        return t('an answer it could not read', 'الرد مش مقروء');
+      case CheckFailure.unsupported:
+        return t('not supported on this platform', 'مش مدعوم على المنصة دي');
+      case CheckFailure.noVersion:
+        return t('it could not read its own version', 'مش قادر يقرأ إصدار التطبيق');
+      default:
+        return t('an unknown reason', 'سبب غير معروف');
+    }
   }
 }
 

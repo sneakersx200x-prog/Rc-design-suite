@@ -1,7 +1,9 @@
 package com.example.rc_design_suite_app
 
 import android.Manifest
+import android.app.NotificationManager
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -18,6 +20,16 @@ import java.io.File
 // else in the app is Dart.
 class MainActivity : FlutterActivity() {
     private val channelName = "astruct/update"
+
+    override fun onResume() {
+        super.onResume()
+        inForeground = true
+    }
+
+    override fun onPause() {
+        inForeground = false
+        super.onPause()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -42,6 +54,7 @@ class MainActivity : FlutterActivity() {
                 when (call.method) {
                     "installApk" -> installApk(call.argument<String>("path"), result)
                     "openInstallSettings" -> openInstallSettings(result)
+                    "notificationsEnabled" -> notificationsEnabled(result)
                     "declineVersion" -> {
                         val version = call.argument<String>("version")
                         if (version != null) {
@@ -95,6 +108,20 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    // Whether Android will actually show the update notification. The settings
+    // screen says so when it will not, because a refused permission cannot be
+    // asked for twice.
+    private fun notificationsEnabled(result: MethodChannel.Result) {
+        // areNotificationsEnabled arrived in Android 7; before it there is no
+        // per-app switch to report.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
+            result.success(true)
+            return
+        }
+        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+        result.success(manager?.areNotificationsEnabled() ?: true)
+    }
+
     // The one Android screen that turns on "install unknown apps" for this app.
     // Before Android 8 the setting is global and there is no per-app screen, so
     // there is nothing to open and the Dart side says so.
@@ -113,5 +140,13 @@ class MainActivity : FlutterActivity() {
         } catch (e: Exception) {
             result.success(false)
         }
+    }
+
+    companion object {
+        // The background check reads this before it posts: a notification on top
+        // of the app that is showing him the same version is noise, and the
+        // notice inside the app already says it.
+        @Volatile
+        var inForeground = false
     }
 }

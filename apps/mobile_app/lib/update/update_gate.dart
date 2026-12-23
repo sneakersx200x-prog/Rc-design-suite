@@ -4,39 +4,107 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_version.dart';
 import 'apk_download.dart';
+import 'check_log.dart';
+import 'install_apk.dart';
 import 'release_manifest.dart';
 import 'release_source.dart';
 import 'update_dialog.dart';
 
-/// The launch check, and the notice it can put in front of the app.
+/// The check inside the app, and the notice it can put in front of it.
 ///
-/// It runs once, at launch, and it never holds the app up while it waits: the
-/// splash and the home screen are already there when the answer comes back.
-/// When the answer is a newer release the notice appears and offers to download
-/// it. When there is no answer at all, nothing happens.
+/// It runs twice, and only twice: once when the app opens, and once when it
+/// comes back from the background. It never holds the app up while it waits -
+/// the splash and the home screen are already there when the answer comes back -
+/// and when there is no answer at all, nothing happens beyond a line in the log.
 ///
-/// The background check is the other half, and it lives on the Android side:
-/// a scheduled alarm asks the same question while the app is closed and posts a
-/// notification. Both read the same release, so they cannot disagree.
+/// The second run is what makes the notice dependable: a launch that was closed
+/// inside the six-second timeout used to be a launch that said nothing, and he
+/// would be told nothing while a newer release was published. It is not a poll:
+/// a run that is already going, a notice that is already up, and a return within
+/// [resumeGap] of the last answer all stop it.
+///
+/// The background half lives on the Android side: a scheduled alarm asks the
+/// same question while the app is closed and posts a notification. Both read the
+/// same release, and both write the same one-line record, so they cannot
+/// disagree and the app can say afterwards which of them found nothing and why.
 class UpdateGate {
   const UpdateGate._();
 
+  /// A check is in the network right now.
+  static bool _running = false;
+
+  /// The notice is on screen. A second one would stack on top of it.
+  static bool _noticeUp = false;
+
+  /// When the last check finished, whatever it found.
+  static DateTime? _lastFinishedAt;
+
+  /// The version whose notice he closed in this run of the app. The notice
+  /// comes back at the next launch - the app does have to say it - but not
+  /// because he switched to another app for a minute.
+  static String? _dismissedVersion;
+
+  /// How long after an answer a return to the foreground is not a new question.
+  static const Duration resumeGap = Duration(seconds: 30);
+
   /// Asks what the newest release is and shows the notice when this build is
   /// older than it.
-  static Future<void> check(GlobalKey<NavigatorState> navigator) async {
-    // The APK from an earlier attempt goes here and not after the install: the
-    // installer reads the file after the app has handed it over, so deleting it
-    // on the way out would pull it out from under the install.
-    unawaited(clearDownloadedApks());
-    final latest = await latestRelease();
+  static Future<void> check(
+    GlobalKey<NavigatorState> navigator, {
+    bool onResume = false,
+  }) async {
+    if (_running || _noticeUp) return;
+    if (onResume) {
+      final last = _lastFinishedAt;
+      if (last != null && DateTime.now().difference(last) < resumeGap) return;
+    }
+    _running = true;
+    try {
+      await _run(navigator);
+    } finally {
+      _running = false;
+      _lastFinishedAt = DateTime.now();
+    }
+  }
+
+  static Future<void> _run(GlobalKey<NavigatorState> navigator) async {
+    final result = await checkForLatestRelease();
+    // Written before anything is shown, so the trail exists even when the
+    // notice is about to take the app away.
+    await CheckLog.record(result);
+    final latest = result.release;
     if (latest == null) return;
-    if (!isNewerRelease(latest.version, kAppVersion)) return;
+    if (!isNewerRelease(latest.version, kAppVersion)) {
+      // Nothing to offer this build, so a file an earlier attempt left is not an
+      // update for it.
+      unawaited(clearDownloadedApks());
+      return;
+    }
+    if (latest.version == _dismissedVersion) return;
+    // A file an earlier attempt downloaded is reused when it still matches the
+    // published hash. His connection is not free, and closing the app before
+    // installing should not cost him the same 25 MB twice. A file that no longer
+    // matches is deleted here rather than offered.
+    final ready = await verifiedApk(latest.sha256);
+    unawaited(clearDownloadedApks(keep: ready));
     final context = navigator.currentContext;
     if (context == null || !context.mounted) return;
-    await showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => UpdateDialog(release: latest),
-    );
+    _noticeUp = true;
+    try {
+      await showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => UpdateDialog(release: latest, downloadedPath: ready),
+      );
+    } finally {
+      _noticeUp = false;
+    }
+    // Anything that closes the notice is a refusal, whichever way he did it: the
+    // button, the back gesture or the barrier. It is what stops the
+    // notification for this version, and it keeps the notice off a resume in
+    // this same run. A successful install never returns here: the system
+    // installer takes the app away.
+    _dismissedVersion = latest.version;
+    await recordDeclinedVersion(latest.version);
   }
 }
