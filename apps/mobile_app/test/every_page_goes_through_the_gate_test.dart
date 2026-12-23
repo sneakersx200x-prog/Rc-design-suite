@@ -31,13 +31,16 @@ void main() {
           f.path.contains('project_store') ||
           f.path.contains('storage/') ||
           // Not pages, and not a design: app_settings keeps the theme and the
-          // language in one small file of its own, and the updater writes the
-          // APK it downloaded. Neither is a sheet that leaves the app.
+          // language in one small file of its own, the updater writes the APK it
+          // downloaded, and its check log says when it last looked and what it
+          // found. None is a sheet that leaves the app.
           f.path.endsWith('app_settings.dart') ||
           f.path.endsWith('update/apk_download_io.dart') ||
-          // The updater's own check log: a line saying when it last looked and
-          // what it found. Not a design, and not a sheet that leaves the app.
-          f.path.endsWith('update/check_log.dart');
+          f.path.endsWith('update/check_log.dart') ||
+          // eval/workbook_source.dart: copies his workbook into a temp folder so
+          // the eval harness can read it. It is his own file, moved, not a page
+          // the app makes; nothing in it is a design the app produced.
+          f.path.endsWith('eval/workbook_source.dart') ||
       if (!allowed) writers.add(f.path);
     }
     expect(

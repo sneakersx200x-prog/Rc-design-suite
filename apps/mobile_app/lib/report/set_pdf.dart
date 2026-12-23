@@ -144,7 +144,13 @@ class SetPdfReport {
                       pw.SizedBox(
                         width: 46,
                         child: pw.Text(
-                          members[i].count == 1
+                          // A group with no sheets has no pages, and a range
+                          // printed for it read "p 4 to 3": a number that is
+                          // right about where the next group starts and wrong
+                          // about this one. It says nothing instead.
+                          members[i].count == 0
+                              ? '—'
+                              : members[i].count == 1
                               ? 'p ${firstPage[i]}'
                               : 'p ${firstPage[i]} to ${firstPage[i] + members[i].count - 1}',
                           style: f.t(8, color: ReportShell.muted),
