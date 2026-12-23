@@ -13,6 +13,9 @@ import 'design/sheet_stored_values.dart';
 import 'design/tokens.dart';
 import 'app_state.dart';
 import 'family_verdict.dart';
+import 'dxf/dxf_document.dart';
+import 'dxf/dxf_export_button.dart';
+import 'dxf/footing_dxf.dart';
 import 'report/export_button.dart';
 import 'report/footing_pdf.dart';
 import 'footing_engine.dart';
@@ -93,6 +96,24 @@ class _FootingScreenState extends State<FootingScreen> {
             design: design,
             isDemo: isDemo,
           ).build(),
+        ),
+        // The same footings as DXF: the plan and the section, for AutoCAD.
+        // The button exports the family's governing footing, because a sheet of
+        // twelve plans on one drawing is a schedule, and the schedule is the
+        // PDF's job.
+        ExportDxfButton(
+          member: 'Footings',
+          project: AppState.instance.projectName,
+          build: (name, isDemo) async => dxfBytes(
+            FootingDxf(
+              footing: design.results.first,
+              config: design.config,
+              projectName: name,
+              revision: 'A',
+              date: DateTime.now(),
+              isDemo: isDemo,
+            ).build(),
+          ),
         ),
       ],
       children: _tab == 0 ? _list() : (_tab == 1 ? _detail() : _inputs()),
