@@ -45,17 +45,6 @@ class SlabPanelList extends StatefulWidget {
 }
 
 class _SlabPanelListState extends State<SlabPanelList> {
-  /// The two spans of a panel, the way its row prints them: the smaller first.
-  static double _shortOf(dynamic p) {
-    final lx = p.x1 - p.x0, ly = p.y1 - p.y0;
-    return lx < ly ? lx : ly;
-  }
-
-  static double _longOf(dynamic p) {
-    final lx = p.x1 - p.x0, ly = p.y1 - p.y0;
-    return lx > ly ? lx : ly;
-  }
-
   // His thickness is the project's, not this widget's. It used to live here as
   // a constant: what he typed changed the screen he was looking at and nothing
   // else, so leaving the tab and coming back showed the number it started with.

@@ -15,7 +15,6 @@ import 'package:astruct/building_screen.dart';
 import 'package:astruct/column_engine.dart';
 import 'package:astruct/design/building_3d.dart';
 import 'package:astruct/design/system/tokens.dart';
-import 'package:astruct/footings_project.dart';
 import 'package:astruct/footing_engine.dart';
 import 'package:astruct/model_footings.dart';
 
@@ -51,7 +50,9 @@ BuildingModel _withFootings(BuildingModel m) {
   final design = modelColumnDesign(m);
   final nodes = <FootingNode>[];
   for (final node in m.columns) {
-    final rows = design.groups.where((g) => g.code.startsWith(node.id)).toList();
+    final rows = design.groups
+        .where((g) => g.code.startsWith(node.id))
+        .toList();
     if (rows.isEmpty) continue;
     final ground = rows.first;
     final one = FootingsDesign(const FootingsConfig(), [
@@ -82,10 +83,12 @@ BuildingModel _withFootings(BuildingModel m) {
     );
   }
   // ignore: avoid_print
-  print('SWEEP footings: ${nodes.length} nodes, '
-      'first ${nodes.isEmpty ? "-" : "${nodes.first.widthM.toStringAsFixed(2)}x"
-          "${nodes.first.lengthM.toStringAsFixed(2)}x"
-          "${nodes.first.depthM.toStringAsFixed(2)}"}');
+  print(
+    'SWEEP footings: ${nodes.length} nodes, '
+    'first ${nodes.isEmpty ? "-" : "${nodes.first.widthM.toStringAsFixed(2)}x"
+              "${nodes.first.lengthM.toStringAsFixed(2)}x"
+              "${nodes.first.depthM.toStringAsFixed(2)}"}',
+  );
   return BuildingModel(
     xSpans: m.xSpans,
     ySpans: m.ySpans,
@@ -118,7 +121,8 @@ void _report(String name, WidgetTester tester, Object? exception) {
   for (final s in tester.stateList<ScrollableState>(find.byType(Scrollable))) {
     final p = s.position;
     if (p.axis == Axis.vertical) {
-      page = 'max=${p.maxScrollExtent.toStringAsFixed(0)} '
+      page =
+          'max=${p.maxScrollExtent.toStringAsFixed(0)} '
           'viewport=${p.viewportDimension.toStringAsFixed(0)}';
     }
   }
@@ -127,7 +131,8 @@ void _report(String name, WidgetTester tester, Object? exception) {
   for (final s in tester.stateList<ScrollableState>(find.byType(Scrollable))) {
     final p = s.position;
     if (p.axis == Axis.horizontal) {
-      chipRow = 'max=${p.maxScrollExtent.toStringAsFixed(0)} '
+      chipRow =
+          'max=${p.maxScrollExtent.toStringAsFixed(0)} '
           'viewport=${p.viewportDimension.toStringAsFixed(0)}';
     }
   }
@@ -154,15 +159,23 @@ void _report(String name, WidgetTester tester, Object? exception) {
     final r = rectOf(label, exact: true);
     if (r == null) continue;
     final cut = (r['r'] as double) > _w + 0.5 || (r['l'] as double) < -0.5;
-    floorChips.add(cut
-        ? '$label:${(r['l'] as double).toStringAsFixed(0)}-${(r['r'] as double).toStringAsFixed(0)} CUT'
-        : '$label:ok');
+    floorChips.add(
+      cut
+          ? '$label:${(r['l'] as double).toStringAsFixed(0)}-${(r['r'] as double).toStringAsFixed(0)} CUT'
+          : '$label:ok',
+    );
   }
 
   final green = rectOf('no column fails');
   final chips = <String>[];
   for (final label in [
-    'All floors', 'Top', 'Front', 'Side', 'Under', 'Reset', 'Ground on',
+    'All floors',
+    'Top',
+    'Front',
+    'Side',
+    'Under',
+    'Reset',
+    'Ground on',
     'Ground off',
   ]) {
     final r = rectOf(label, exact: true);
@@ -173,21 +186,7 @@ void _report(String name, WidgetTester tester, Object? exception) {
 
   // ignore: avoid_print
   print(
-    'SWEEP ${jsonEncode({
-      'name': name,
-      'exception': exception?.toString().split('\n').first,
-      'block': '${block.width.toStringAsFixed(0)}x${block.height.toStringAsFixed(0)} @t${block.top.toStringAsFixed(0)}',
-      'canvas': '${canvas.width.toStringAsFixed(0)}x${canvas.height.toStringAsFixed(0)} @${canvas.left.toStringAsFixed(0)},${canvas.top.toStringAsFixed(0)}',
-      'inside': canvas.left >= block.left - 0.5 &&
-          canvas.right <= block.right + 0.5 &&
-          canvas.top >= block.top - 0.5 &&
-          canvas.bottom <= block.bottom + 0.5,
-      'page': page,
-      'chipRow': chipRow,
-      'green': green == null ? 'MISSING' : 'b=${green['b']}',
-      'chips': chips.join(' '),
-      'floorChips': floorChips.join(' '),
-    })}',
+    'SWEEP ${jsonEncode({'name': name, 'exception': exception?.toString().split('\n').first, 'block': '${block.width.toStringAsFixed(0)}x${block.height.toStringAsFixed(0)} @t${block.top.toStringAsFixed(0)}', 'canvas': '${canvas.width.toStringAsFixed(0)}x${canvas.height.toStringAsFixed(0)} @${canvas.left.toStringAsFixed(0)},${canvas.top.toStringAsFixed(0)}', 'inside': canvas.left >= block.left - 0.5 && canvas.right <= block.right + 0.5 && canvas.top >= block.top - 0.5 && canvas.bottom <= block.bottom + 0.5, 'page': page, 'chipRow': chipRow, 'green': green == null ? 'MISSING' : 'b=${green['b']}', 'chips': chips.join(' '), 'floorChips': floorChips.join(' ')})}',
   );
 }
 
@@ -234,7 +233,10 @@ void main() {
   });
 
   testWidgets('one bay: a single span each way', (tester) async {
-    await _pump(tester, model: BuildingModel(xSpans: const [5], ySpans: const [6]));
+    await _pump(
+      tester,
+      model: BuildingModel(xSpans: const [5], ySpans: const [6]),
+    );
     await _sweep(tester, 'onebay');
   });
 
@@ -250,8 +252,10 @@ void main() {
         '${n.xM.toStringAsFixed(2)},${n.yM.toStringAsFixed(2)}',
     };
     // ignore: avoid_print
-    print('SWEEP stacked: ${design.results.length} footings on '
-        '${places.length} places, grid 2x1 spans');
+    print(
+      'SWEEP stacked: ${design.results.length} footings on '
+      '${places.length} places, grid 2x1 spans',
+    );
     final m = BuildingModel(
       xSpans: small.xSpans,
       ySpans: small.ySpans,
