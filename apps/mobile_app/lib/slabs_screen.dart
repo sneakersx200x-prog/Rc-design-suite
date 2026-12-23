@@ -251,6 +251,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
     final long = lx > ly ? lx : ly;
     final short = lx > ly ? ly : lx;
     if (short <= 0 || long / short >= 2) return null;
+    final c = _continuityOf(p, _model.panels);
     return designTwoWaySolid(
       shortSpan: short,
       longSpan: long,
@@ -264,8 +265,8 @@ class _SlabPanelListState extends State<SlabPanelList> {
       // exactly: Mu,lim 39.56, steel 437/549 and 346/517.
       coverMm: 20,
       barMm: 10,
-      shortContinuity: 1,
-      longContinuity: 1,
+      shortContinuity: c.shortSide,
+      longContinuity: c.longSide,
       thicknessOverrideMm: thickness,
     );
   }
@@ -375,6 +376,65 @@ class _SlabPanelListState extends State<SlabPanelList> {
   /// A panel's own state, in the app's one vocabulary, from the same design
   /// the row prints. The row and the badge both read this, so the word at the
   /// top of the screen and the word on a row can never disagree.
+
+  /// The continuity of a panel's two directions, read from the panels beside
+  /// it: an edge that another panel shares is a continuous edge. The short
+  /// direction's edges are the two that run the long way, and the long
+  /// direction's are the two that run the short way.
+  ///
+  /// It used to be the literals 1 and 1, which is the sheet's own panel and
+  /// nothing else: every panel in a project was designed as if both of its
+  /// directions continued, whether it sat in the middle of a floor or on the
+  /// edge of the building.
+  ({int shortSide, int longSide}) _continuityOf(
+    PanelNode p,
+    List<PanelNode> all,
+  ) {
+    const eps = 1e-6;
+    bool shares(bool Function(PanelNode q) test) => all.any(test);
+    // Short direction: the edges at y0 and y1, each running along x.
+    final south = shares(
+      (q) =>
+          q.id != p.id &&
+          (q.y1 - p.y0).abs() < eps &&
+          q.x0 < p.x1 - eps &&
+          q.x1 > p.x0 + eps,
+    );
+    final north = shares(
+      (q) =>
+          q.id != p.id &&
+          (q.y0 - p.y1).abs() < eps &&
+          q.x0 < p.x1 - eps &&
+          q.x1 > p.x0 + eps,
+    );
+    final west = shares(
+      (q) =>
+          q.id != p.id &&
+          (q.x1 - p.x0).abs() < eps &&
+          q.y0 < p.y1 - eps &&
+          q.y1 > p.y0 + eps,
+    );
+    final east = shares(
+      (q) =>
+          q.id != p.id &&
+          (q.x0 - p.x1).abs() < eps &&
+          q.y0 < p.y1 - eps &&
+          q.y1 > p.y0 + eps,
+    );
+    final lx = p.x1 - p.x0, ly = p.y1 - p.y0;
+    // Which pair is the short direction depends on the panel's own shape.
+    final shortIsX = lx <= ly;
+    return shortIsX
+        ? (
+            shortSide: (south ? 1 : 0) + (north ? 1 : 0),
+            longSide: (west ? 1 : 0) + (east ? 1 : 0),
+          )
+        : (
+            shortSide: (west ? 1 : 0) + (east ? 1 : 0),
+            longSide: (south ? 1 : 0) + (north ? 1 : 0),
+          );
+  }
+
   ElementStatus _panelStatus(PanelNode p, double thickness) {
     final lx = p.x1 - p.x0, ly = p.y1 - p.y0;
     final long = lx > ly ? lx : ly, short = lx > ly ? ly : lx;

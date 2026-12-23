@@ -138,13 +138,32 @@ double instantLiveDeflectionMm({
   required double deadMm,
 }) => deadPlusLiveMm - deadMm;
 
+/// Eq 4-80, p. 4-64: the deflection added after the non-structural elements
+/// are in place.
+///
+///   delta_incr = [delta_D + delta_Ls] (alpha1 - alpha2) + (delta_L - delta_Ls)
+///
+/// The creep difference multiplies the dead plus the sustained part of the
+/// live load only; the term for the live load that arrives later is added, not
+/// multiplied. The dimensions are then mm times a factor, plus mm.
+double deltaIncrementalMm({
+  required double deltaDeadMm,
+  required double deltaLiveSustainedMm,
+  required double deltaLiveMm,
+  required double alpha1,
+  required double alpha2,
+}) =>
+    (deltaDeadMm + deltaLiveSustainedMm) * (alpha1 - alpha2) +
+    (deltaLiveMm - deltaLiveSustainedMm);
+
 /// The elastic deflection of a uniformly loaded span, in mm.
 ///
 /// [factor] is the share of w L^4 / (E I) the support condition gives: 5/384
-/// for a span simply supported at both ends, 1/384 for one fixed at both. It is
-/// an argument rather than a default because the app has not transcribed the
-/// page's own table of these yet, and a coefficient this file invented would be
-/// a deflection nobody could trace.
+/// for a span simply supported at both ends, 1/384 for one fixed at both. **The
+/// code does not print these coefficients**: 5/384 is structural analysis, not
+/// a code value, and any screen that shows it must say "from structural
+/// analysis" rather than citing a clause. It is an argument rather than a
+/// default so the caller states where its number came from.
 double elasticDeflectionMm({
   required double wKnm2,
   required double spanMm,
@@ -159,12 +178,37 @@ double elasticDeflectionMm({
   return factor * w * math.pow(spanMm, 4) / (eNmm2 * inertiaMm4);
 }
 
+/// The cracked inertia, by transformed-section analysis.
+///
+/// **ECP 2025 uses I_cr in Eq 4-70 and never defines it**: it is not in
+/// chapter four and not in its index. The value is therefore a section
+/// analysis, and it must never be labelled as a code value. This is the
+/// standard transformed cracked section: the neutral axis from
+/// `b x^2 / 2 = n As (d - x)`, and the inertia about it.
+double crackedInertiaMm4({
+  required double bMm,
+  required double dMm,
+  required double asMm2,
+  required double modularRatio,
+}) {
+  final n = modularRatio;
+  final nAs = n * asMm2;
+  if (bMm <= 0 || nAs <= 0) return double.nan;
+  // b x^2 / 2 + nAs x - nAs d = 0
+  final a = bMm / 2;
+  final b = nAs;
+  final c = -nAs * dMm;
+  final disc = b * b - 4 * a * c;
+  if (disc < 0) return double.nan;
+  final x = (-b + math.sqrt(disc)) / (2 * a);
+  return bMm * math.pow(x, 3) / 3 + nAs * math.pow(dMm - x, 2);
+}
+
 /// The span the limit is measured on, per p. 4-64.
 ///
 /// The page says the span of the beam or slab, and for a two-way slab it is the
-/// short span. It does not say whether that span is clear, effective or centre
-/// to centre, so [clearSpanMm] is passed in and the caller states which one it
-/// used. The smaller of the two is the safe side until the page settles it.
+/// **short** span. It does not say whether that span is clear, effective or
+/// centre to centre, so the caller states which one it passed.
 double limitSpanMm({required double shortSpanMm}) => shortSpanMm;
 
 /// Whether a computed deflection passes a limit.
