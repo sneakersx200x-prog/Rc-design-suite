@@ -35,24 +35,40 @@ class StairPdfReport {
 
   Future<List<int>> build() async {
     final f = await ReportFonts.load();
-    final sheets = StairDrawing.sheets(detail);
     final doc = pw.Document(
       title: 'Stair — $projectName',
       subject: 'Stair: plan, side view, elevation and section',
       creator: 'ASTRUCT',
     );
 
-    doc.addPage(
-      pw.Page(
-        pageFormat: PdfPageFormat.a3.landscape,
-        margin: const pw.EdgeInsets.all(10),
-        build: (ctx) {
-          // The page is A3 landscape: 1190 x 842 points. The drawing takes the
-          // width it has, less the margins, the heading and the footer.
-          const size = PdfPoint(1170, 735);
-          return pw.Column(
-            crossAxisAlignment: pw.CrossAxisAlignment.start,
-            children: [
+    doc.addPage(sheetPage(f, doc));
+
+    return doc.save();
+  }
+
+  /// The stair sheet, as one page of a set.
+  ///
+  /// This is the interface the shop-drawing pack calls: the same A3 landscape
+  /// page, the same title block, numbered like every other sheet in the set. A
+  /// sheet that only builds its own document cannot be put in a pack without
+  /// being copied, and two copies drift.
+  pw.Page sheetPage(
+    ReportFonts f,
+    pw.Document doc, {
+    int sheetNumber = 1,
+    int sheetCount = 1,
+  }) {
+    final sheets = StairDrawing.sheets(detail);
+    return pw.Page(
+      pageFormat: PdfPageFormat.a3.landscape,
+      margin: const pw.EdgeInsets.all(10),
+      build: (ctx) {
+        // The page is A3 landscape: 1190 x 842 points. The drawing takes the
+        // width it has, less the margins, the heading and the title block.
+        const size = PdfPoint(1170, 700);
+        return pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: [
               pw.Row(
                 mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                 children: [
@@ -78,17 +94,52 @@ class StairPdfReport {
                 painter: (canvas, box) => _paint(canvas, box, sheets, doc),
               ),
               pw.SizedBox(height: 4),
-              pw.Text(
-                _footer,
-                style: f.t(6.4, color: ReportShell.muted),
-              ),
+              _titleBlock(f, sheetNumber, sheetCount),
             ],
           );
         },
+      );
+  }
+
+  /// One title block shape, the same one the pack will print: project, sheet,
+  /// revision, date and the sheet number, with the bar marks and the limits
+  /// under it.
+  pw.Widget _titleBlock(ReportFonts f, int sheetNumber, int sheetCount) {
+    pw.Widget cell(String label, String value) => pw.Expanded(
+      child: pw.Padding(
+        padding: const pw.EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+        child: pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: [
+            pw.Text(label, style: f.t(5.4, color: ReportShell.muted)),
+            pw.Text(value, style: f.t(7.2, color: ReportShell.ink)),
+          ],
+        ),
       ),
     );
-
-    return doc.save();
+    return pw.Container(
+      decoration: pw.BoxDecoration(
+        border: pw.Border.all(color: ReportShell.rule, width: 0.6),
+      ),
+      child: pw.Column(
+        children: [
+          pw.Row(
+            children: [
+              cell('PROJECT', projectName),
+              cell('SHEET', 'Stair: plan, side view, elevation, section'),
+              cell('REVISION', revision.isEmpty ? 'A' : revision),
+              cell('DATE', '${date.day}/${date.month}/${date.year}'),
+              cell('SHEET NO.', '$sheetNumber of $sheetCount'),
+            ],
+          ),
+          pw.Container(
+            padding: const pw.EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+            alignment: pw.Alignment.centerLeft,
+            child: pw.Text(_footer, style: f.t(5.2, color: ReportShell.muted)),
+          ),
+        ],
+      ),
+    );
   }
 
   String get _headline {

@@ -156,6 +156,7 @@ class StairDetail {
     required this.waistMm,
     required this.coverMm,
     required this.barDiaMm,
+    required this.clearanceMm,
   });
 
   final StairSpaceResult space;
@@ -173,6 +174,12 @@ class StairDetail {
   /// detailed with: the drawings read these rather than guessing them back out
   /// of an effective depth.
   final double waistMm, coverMm, barDiaMm;
+
+  /// The least clear height between a flight and the flight stacked over it,
+  /// from the soffit above to the nosing line below. The building code asks
+  /// 2.10 m, and for a three-flight stair this is the number that decides
+  /// whether the third flight can sit over the first at all.
+  final double clearanceMm;
 
   /// The sentences the screen prints under the table, each with its source.
   final List<String> notes;
@@ -227,6 +234,7 @@ class StairDetailer {
 
     final marks = <StairBarMark>[];
     final checks = <StairCheck>[];
+    final clearance = stackedClearance(flights, base, space);
     // A dog-leg has two flights and a half landing; a straight flight is one
     // flight and no intermediate landing.
     final flightCount = math.max(1, space.flights);
@@ -431,6 +439,16 @@ class StairDetailer {
     );
     checks.add(
       StairCheck(
+        name: 'Clear height between stacked flights',
+        passes: clearance + 1e-6 >= StairRules.headroomMin.value,
+        detail:
+            '${clearance.toStringAsFixed(0)} mm of clear height against the '
+            '${StairRules.headroomMin.value.round()} mm the building code asks',
+        source: StairRules.buildingCode,
+      ),
+    );
+    checks.add(
+      StairCheck(
         name: 'Landing top steel over the flight edge',
         passes: _areaFor(base.barMm, spacingLandingTop) + 1e-6 >= asLandingTop,
         detail:
@@ -477,6 +495,7 @@ class StairDetailer {
       waistMm: base.thicknessMm,
       coverMm: base.coverMm,
       barDiaMm: base.barMm,
+      clearanceMm: clearance,
       notes: [
         'The 2025 print has no stair clause. The flight is designed as a '
             'one-way solid slab under 6-2-1-1-1, 6-2-1-2 and 6-2-1-3, and the '
@@ -493,6 +512,38 @@ class StairDetailer {
             'and is not a second mark.',
       ],
     );
+  }
+
+  /// The least clear height between two flights that share a column.
+  ///
+  /// Flights alternate columns, so flight 1 and flight 3 are stacked. The
+  /// soffit of the upper one, one waist below its own nosing line, against the
+  /// nosing line of the lower one: that difference is what a head passes
+  /// through, and the building code asks 2.10 m. With two flights nothing is
+  /// stacked and the number is the storey's own headroom.
+  static double stackedClearance(
+    List<StairFlight> flights,
+    StairInput base,
+    StairSpaceResult space,
+  ) {
+    if (flights.length < 3) return space.headroomMm;
+    final lower = flights[0];
+    final upper = flights[2];
+    final drop =
+        base.thicknessMm / math.cos(upper.design.thetaDeg * math.pi / 180);
+    final riser = space.riserMm;
+    // Flight 3 starts one storey above flight 1, which is the whole rise.
+    final startOfThird = space.riseMm - upper.risers * riser;
+    var least = double.infinity;
+    const steps = 40;
+    for (var k = 0; k <= steps; k++) {
+      final x = math.min(lower.spanMm, upper.spanMm) * k / steps;
+      final lowerTop = x / lower.spanMm * (lower.risers * riser);
+      final upperBottom =
+          startOfThird + x / upper.spanMm * (upper.risers * riser);
+      least = math.min(least, upperBottom - drop - lowerTop);
+    }
+    return least;
   }
 
   static List<StairFlight> _designFlights(
