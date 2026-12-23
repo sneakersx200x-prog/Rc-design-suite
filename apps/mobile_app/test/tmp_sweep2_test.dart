@@ -51,7 +51,11 @@ Finder _floorsField(WidgetTester tester) {
   throw StateError('floors field not found');
 }
 
-Future<void> _report(String name, WidgetTester tester, Object? exception) async {
+Future<void> _report(
+  String name,
+  WidgetTester tester,
+  Object? exception,
+) async {
   final block = tester.getRect(find.byType(BuildingModelView));
   final canvas = tester.getRect(
     find
@@ -104,27 +108,7 @@ Future<void> _report(String name, WidgetTester tester, Object? exception) async 
 
   // ignore: avoid_print
   print(
-    'SWEEP ${jsonEncode({
-      'name': name,
-      'exception': exception?.toString().split('\n').first,
-      'block': '${block.width.toStringAsFixed(0)}x${block.height.toStringAsFixed(0)} @t${block.top.toStringAsFixed(0)}',
-      'model': '${canvas.width.toStringAsFixed(0)}x${canvas.height.toStringAsFixed(0)} @t${canvas.top.toStringAsFixed(0)}',
-      'inside': canvas.left >= block.left - 0.5 &&
-          canvas.right <= block.right + 0.5 &&
-          canvas.top >= block.top - 0.5 &&
-          canvas.bottom <= block.bottom + 0.5,
-      'page': 'max=${page.maxScrollExtent.toStringAsFixed(0)} viewport=${page.viewportDimension.toStringAsFixed(0)} at=${page.pixels.toStringAsFixed(0)}',
-      'footerAtRest': footerAtRest == null
-          ? 'MISSING'
-          : 'b=${footerAtRest['b']} onScreen=${(footerAtRest['b'] as double) <= _h + 0.5}',
-      'footerAtEnd': footerAtEnd == null
-          ? 'MISSING'
-          : 'b=${footerAtEnd['b']} r=${footerAtEnd['r']} fullyOnScreen=${(footerAtEnd['b'] as double) <= _h + 0.5 && (footerAtEnd['r'] as double) <= _w + 0.5}',
-      'green': green == null
-          ? 'MISSING'
-          : 'b=${green['b']} onScreen=${(green['b'] as double) <= _h + 0.5}',
-      'floorChips': floorChips.join(' '),
-    })}',
+    'SWEEP ${jsonEncode({'name': name, 'exception': exception?.toString().split('\n').first, 'block': '${block.width.toStringAsFixed(0)}x${block.height.toStringAsFixed(0)} @t${block.top.toStringAsFixed(0)}', 'model': '${canvas.width.toStringAsFixed(0)}x${canvas.height.toStringAsFixed(0)} @t${canvas.top.toStringAsFixed(0)}', 'inside': canvas.left >= block.left - 0.5 && canvas.right <= block.right + 0.5 && canvas.top >= block.top - 0.5 && canvas.bottom <= block.bottom + 0.5, 'page': 'max=${page.maxScrollExtent.toStringAsFixed(0)} viewport=${page.viewportDimension.toStringAsFixed(0)} at=${page.pixels.toStringAsFixed(0)}', 'footerAtRest': footerAtRest == null ? 'MISSING' : 'b=${footerAtRest['b']} onScreen=${(footerAtRest['b'] as double) <= _h + 0.5}', 'footerAtEnd': footerAtEnd == null ? 'MISSING' : 'b=${footerAtEnd['b']} r=${footerAtEnd['r']} fullyOnScreen=${(footerAtEnd['b'] as double) <= _h + 0.5 && (footerAtEnd['r'] as double) <= _w + 0.5}', 'green': green == null ? 'MISSING' : 'b=${green['b']} onScreen=${(green['b'] as double) <= _h + 0.5}', 'floorChips': floorChips.join(' ')})}',
   );
 }
 
@@ -171,7 +155,9 @@ void main() {
     await tester.enterText(_floorsField(tester), '8');
     await tester.pumpAndSettle();
     // ignore: avoid_print
-    print('SWEEP eight-floor field="${tester.widget<TextField>(_floorsField(tester)).controller?.text}"');
+    print(
+      'SWEEP eight-floor field="${tester.widget<TextField>(_floorsField(tester)).controller?.text}"',
+    );
     await _sweep(tester, 'eight');
   });
 }
