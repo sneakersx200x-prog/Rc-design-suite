@@ -9,6 +9,9 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../levels_screen.dart';
+import '../load_chain_screen.dart';
+
 import '../app_route.dart';
 import '../app_state.dart';
 import '../l10n.dart';
@@ -75,7 +78,7 @@ class _HomePremiumState extends State<HomePremium> {
   /// built count comes from here and from nowhere else: counted from the tiles
   /// on screen it grew with every module added, so "11 / 11" read as finished
   /// while Mix, Chart, Warnings and the analysis module were still missing.
-  static const int _plannedModules = 16;
+  static const int _plannedModules = 18;
 
   static final List<_Module> _modules = [
     // The tile opens the app's own beam lines, so the tile says what it is. The
@@ -135,6 +138,20 @@ class _HomePremiumState extends State<HomePremium> {
       GlyphKind.slab,
       _Engine.ownEngine,
       (_) => const StairsScreen(),
+    ),
+    _Module(
+      'Levels',
+      'Benchmark and the survey',
+      GlyphKind.slab,
+      _Engine.ownEngine,
+      (_) => const LevelsScreen(),
+    ),
+    _Module(
+      'Load chain',
+      'Slab to beam to column to soil',
+      GlyphKind.analysis,
+      _Engine.ownEngine,
+      (_) => const LoadChainScreen(),
     ),
     _Module(
       'Schedules',

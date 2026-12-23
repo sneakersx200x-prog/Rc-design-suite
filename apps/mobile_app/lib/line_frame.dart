@@ -105,8 +105,11 @@ LineFrameMesh buildLineFrame(
       nodes.add(
         FrameNode(
           x: x,
+<<<<<<< HEAD
           // The level comes from the model, so a building with storeys of
           // different heights is solved on the geometry it actually has.
+=======
+>>>>>>> lc
           y: model.levelOf(l),
           fixX: l == 0,
           fixY: l == 0,
@@ -266,8 +269,11 @@ LineFrameResult solveLineFrame(
             }
             return x;
           }(),
+<<<<<<< HEAD
           // The level comes from the model, so a building with storeys of
           // different heights is solved on the geometry it actually has.
+=======
+>>>>>>> lc
           y: model.levelOf(l),
           fixX: l == 0,
           fixY: l == 0,

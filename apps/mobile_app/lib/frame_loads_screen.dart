@@ -80,6 +80,12 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
     super.dispose();
   }
 
+  /// The project's own heights, or null when it holds only one.
+  static List<double>? _storeyHeights() {
+    final h = AppState.instance.numbers('model', 'storeyHeights', const []);
+    return h.isEmpty ? null : h;
+  }
+
   @override
   Widget build(BuildContext context) {
     final model = BuildingModel(
@@ -87,6 +93,10 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
       ySpans: AppState.instance.numbers('model', 'ySpans', const [6, 6]),
       floors: AppState.instance.number('model', 'floors', 5).round(),
       storeyHeightM: AppState.instance.number('model', 'storeyHeightM', 3.1),
+      // The per-storey heights the project holds. Without these the model
+      // repeated one height for every floor, and a building whose storeys
+      // differ was solved as one that does not.
+      storeyHeights: _storeyHeights(),
     );
     final inputs = _inputs;
     final result = computeFrameLoads(model, inputs);

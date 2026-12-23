@@ -1,0 +1,147 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/levels.dart';
+
+// The arithmetic is worked by hand on the defaults, not read back from the
+// engine: a test that asks the code what the code does proves nothing. The
+// numbers below are the ones on the screen.
+void main() {
+  Levels defaults({LevelsInput? input}) => Levels(
+    input: input ?? const LevelsInput(),
+    floors: 5,
+    heightsM: const [3.1, 3.1, 3.1, 3.1, 3.1],
+    slabThicknessM: 0.14,
+    footingThicknessM: 0.60,
+  );
+
+  test('instrument height is the benchmark plus the backsight', () {
+    // 12.500 + 1.420 = 13.920
+    expect(defaults().instrumentHeightM, closeTo(13.920, 1e-9));
+  });
+
+  test('a point level is the instrument height less the reading', () {
+    final l = defaults();
+    // 13.920 - 2.315 = 11.605 natural ground
+    expect(l.naturalGroundM, closeTo(11.605, 1e-9));
+    // 13.920 - 1.905 = 12.015 ground floor
+    expect(l.groundFloorM, closeTo(12.015, 1e-9));
+  });
+
+  test('the footing hangs off the ground floor by the founding depth', () {
+    final l = defaults();
+    // 12.015 - 1.500 = 10.515
+    expect(l.bottomOfFootingM, closeTo(10.515, 1e-9));
+    // 10.515 + 0.600 = 11.115
+    expect(l.topOfFootingM, closeTo(11.115, 1e-9));
+    // 11.605 - 10.515 = 1.090 of dig
+    expect(l.excavationDepthM, closeTo(1.090, 1e-9));
+  });
+
+  test('storeys are counted from the ground floor, not from zero', () {
+    final l = defaults();
+    // 12.015 + 3.1 = 15.115, soffit 15.115 - 0.14 = 14.975
+    expect(l.storeyLevelM(1), closeTo(15.115, 1e-9));
+    expect(l.soffitOfM(1), closeTo(14.975, 1e-9));
+    // five storeys: 12.015 + 15.5 = 27.515
+    expect(l.roofLevelM, closeTo(27.515, 1e-9));
+  });
+
+  test('moving the benchmark moves every level by the same amount', () {
+    final before = defaults();
+    final after = defaults(
+      input: const LevelsInput(benchmarkLevelM: 13.000),
+    );
+    // The benchmark moved 0.5 m, so every level is 0.5 m higher and none of
+    // the differences between them moves at all.
+    expect(
+      after.instrumentHeightM - before.instrumentHeightM,
+      closeTo(0.5, 1e-9),
+    );
+    expect(after.naturalGroundM! - before.naturalGroundM!, closeTo(0.5, 1e-9));
+    expect(after.groundFloorM! - before.groundFloorM!, closeTo(0.5, 1e-9));
+    expect(
+      after.bottomOfFootingM! - before.bottomOfFootingM!,
+      closeTo(0.5, 1e-9),
+    );
+    expect(after.roofLevelM! - before.roofLevelM!, closeTo(0.5, 1e-9));
+    expect(
+      after.excavationDepthM! - before.excavationDepthM!,
+      closeTo(0, 1e-9),
+    );
+  });
+
+  test('a survey with no ground floor reading has no ground floor', () {
+    final l = defaults(
+      input: const LevelsInput(
+        points: [
+          SurveyPoint(
+            label: 'Natural ground',
+            readingM: 2.315,
+            role: SurveyRole.naturalGround,
+          ),
+        ],
+      ),
+    );
+    expect(l.groundFloorM, isNull);
+    expect(l.bottomOfFootingM, isNull);
+    expect(l.storeyLevelM(1), isNull);
+    // Not a pass and not a failure: the check says what is missing.
+    expect(l.checks.every((c) => c.ok != false), isTrue);
+    expect(l.checks.any((c) => c.ok == null), isTrue);
+  });
+
+  test('a floor below the ground is a failure, not a rounding', () {
+    final l = defaults(
+      input: const LevelsInput(
+        points: [
+          SurveyPoint(
+            label: 'Natural ground',
+            readingM: 1.000, // level 12.920, above the floor at 12.015
+            role: SurveyRole.naturalGround,
+          ),
+          SurveyPoint(
+            label: 'Ground floor slab',
+            readingM: 1.905,
+            role: SurveyRole.groundFloor,
+          ),
+        ],
+      ),
+    );
+    final check = l.checks.firstWhere(
+      (c) => c.name == 'Ground floor above natural ground',
+    );
+    expect(check.ok, isFalse);
+    expect(check.state, 'FAIL');
+  });
+
+  test('the schedule prints every level with how it was got', () {
+    final rows = defaults().schedule();
+    final names = [for (final r in rows) r.name];
+    expect(names.first, 'Benchmark BM1');
+    expect(names, contains('Instrument height'));
+    expect(names, contains('Bottom of footing'));
+    expect(names, contains('Top of footing'));
+    expect(names, contains('Storey 5 top'));
+    expect(names, contains('Storey 5 soffit'));
+    // 2 survey + benchmark + HI + 2 footing + 5 storeys x 2
+    expect(rows.length, 2 + 2 + 2 + 10);
+    for (final r in rows) {
+      expect(r.source, isNotEmpty);
+    }
+    expect(levelText(12.015), '+12.015');
+    expect(levelText(-1.25), '-1.250');
+  });
+
+  test('the model supplies the heights, the survey the datum', () {
+    final model = BuildingModel(
+      floors: 3,
+      storeyHeightM: 3.4,
+      slabThicknessM: 0.16,
+    );
+    final l = Levels.of(model);
+    // 12.015 + 3 x 3.4 = 22.215
+    expect(l.storeyLevelM(3), closeTo(22.215, 1e-9));
+    // 22.215 - 0.16 = 22.055
+    expect(l.soffitOfM(3), closeTo(22.055, 1e-9));
+  });
+}

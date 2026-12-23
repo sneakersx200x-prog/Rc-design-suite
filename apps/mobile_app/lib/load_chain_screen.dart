@@ -1,0 +1,313 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'app_state.dart';
+import 'design/sheet_scaffold.dart';
+import 'design/tokens.dart';
+import 'load_chain.dart';
+
+// The load chain screen: one graph, read from two ends.
+//
+// A column is opened and it says what stands on it: which panels reach it,
+// through which beam, how many square metres and how many kilonewtons. A panel
+// is opened and it says where its load goes. Every row is an edge of the chain,
+// so the two lists are the same list read in opposite directions, and neither
+// can show a number the other does not.
+//
+// The verdict at the top is the module's whole point: what the slabs put in
+// against what the soil takes. A difference is named in kN and the columns that
+// have no footing are listed, because a total that silently drops them is the
+// kind of number that gets built.
+class LoadChainScreen extends StatefulWidget {
+  const LoadChainScreen({super.key});
+
+  @override
+  State<LoadChainScreen> createState() => _LoadChainScreenState();
+}
+
+class _LoadChainScreenState extends State<LoadChainScreen> {
+  int _tab = 0;
+  String? _column;
+  String? _panel;
+
+  @override
+  Widget build(BuildContext context) {
+    final chain = AppState.instance.loadChain;
+    final diff = chain.differenceKN;
+    final conserved = chain.conserved;
+    final unfounded = chain.noPathKN > LoadChain.toleranceKN;
+    final tone = !conserved
+        ? context.palette.fail
+        : unfounded
+        ? context.palette.review
+        : context.palette.pass;
+
+    final columns = [
+      for (final e in chain.elements)
+        if (e.kind == ChainKind.column) e,
+    ];
+    final panels = [
+      for (final e in chain.elements)
+        if (e.kind == ChainKind.panel) e,
+    ];
+
+    final selectedColumn = _column ?? columns.first.id;
+    final selectedPanel = _panel ?? panels.first.id;
+
+    return SheetScaffold(
+      title: 'Load chain',
+      subtitle: 'Slab to beam to column to soil',
+      stateWord: !conserved
+          ? 'LEAK'
+          : unfounded
+          ? 'NO FOOTING'
+          : 'BALANCED',
+      stateColor: tone,
+      tabs: const ['Columns', 'Panels', 'Totals'],
+      tabIndex: _tab,
+      onTab: (i) => setState(() => _tab = i),
+      children: [
+        if (_tab == 0) ...[
+          const SectionLabel('What a column carries', trailing: 'OWN ENGINE'),
+          _Picker(
+            ids: [for (final e in columns) e.id],
+            selected: selectedColumn,
+            onPick: (id) => setState(() => _column = id),
+          ),
+          ..._columnRows(chain, selectedColumn),
+        ],
+        if (_tab == 1) ...[
+          const SectionLabel('Where a panel goes', trailing: 'OWN ENGINE'),
+          _Picker(
+            ids: [for (final e in panels) e.id],
+            selected: selectedPanel,
+            onPick: (id) => setState(() => _panel = id),
+          ),
+          ..._panelRows(chain, selectedPanel),
+        ],
+        if (_tab == 2) ...[
+          const SectionLabel('The whole chain', trailing: 'OWN ENGINE'),
+          SheetValue(
+            label: 'Slab area the chain carries',
+            value: chain.panelAreaM2.toStringAsFixed(2),
+            unit: 'm2',
+            source: 'every panel, once',
+          ),
+          SheetValue(
+            label: 'Areal design load',
+            value: chain.arealKNm2.toStringAsFixed(3),
+            unit: 'kN/m2',
+            source: 'the Loads screen',
+          ),
+          SheetValue(
+            label: 'Into the slabs, one floor',
+            value: chain.panelTotalKN.toStringAsFixed(2),
+            unit: 'kN',
+            source: 'area x areal load',
+          ),
+          SheetValue(
+            label: 'Out of the columns, one floor',
+            value: chain.columnTotalPerFloorKN.toStringAsFixed(2),
+            unit: 'kN',
+            source: 'the sum of the edges, not a copy of the line above',
+          ),
+          SheetValue(
+            label: 'Into the soil, all floors',
+            value: chain.soilTotalKN.toStringAsFixed(2),
+            unit: 'kN',
+            source: 'every footing, ${chain.floors} floors',
+          ),
+          SheetValue(
+            label: 'Columns with no footing under them',
+            value: chain.noPathKN.toStringAsFixed(2),
+            unit: 'kN',
+            source: 'named below, not dropped',
+            valueColor: chain.noPathKN > LoadChain.toleranceKN
+                ? context.palette.fail
+                : null,
+          ),
+          SheetValue(
+            label: 'Difference, in less out',
+            value: diff.toStringAsFixed(6),
+            unit: 'kN',
+            state: conserved ? 'BALANCED' : 'LEAK',
+            stateColor: tone,
+            source: 'the chain closes when this is zero',
+          ),
+          const SizedBox(height: 8),
+          const SectionLabel('Elements that do not balance', trailing: 'EVERY EDGE'),
+          for (final c in chain.checks.where((c) => !c.ok))
+            SheetValue(
+              label: c.elementId,
+              value: c.differenceKN.toStringAsFixed(3),
+              unit: 'kN',
+              state: 'LEAK',
+              stateColor: context.palette.fail,
+              source: c.note,
+            ),
+          if (chain.checks.every((c) => c.ok))
+            const SheetFixed(
+              label: 'Every beam and column in the middle',
+              value: 'in equals out',
+              source: 'each edge counted once',
+            ),
+          const SizedBox(height: 8),
+          const SectionLabel('Columns reaching no soil', trailing: 'NAMED'),
+          for (final e in columns)
+            if (chain.leavingFrom(e.id).isEmpty)
+              SheetValue(
+                label: e.label,
+                value: (chain
+                            .arrivingAt(e.id)
+                            .fold(0.0, (a, l) => a + l.loadKN) *
+                        chain.floors)
+                    .toStringAsFixed(2),
+                unit: 'kN',
+                source: 'no footing in the footings screen',
+              ),
+        ],
+      ],
+    );
+  }
+
+  List<Widget> _columnRows(LoadChain chain, String columnId) {
+    final paths = chain.pathsTo(columnId);
+    final perFloor = chain.arrivingAt(columnId).fold(0.0, (a, l) => a + l.loadKN);
+    final area = paths.fold(0.0, (a, p) => a + p.areaM2);
+    final designed = chain.designedPuFor(columnId);
+    final base = perFloor * chain.floors;
+    final out = <Widget>[
+      SheetValue(
+        label: 'Area of slab it stands under',
+        value: area.toStringAsFixed(3),
+        unit: 'm2',
+        source: '${paths.length} routes, each counted once',
+      ),
+      SheetValue(
+        label: 'Load, one floor',
+        value: perFloor.toStringAsFixed(2),
+        unit: 'kN',
+        source: 'area x ${chain.arealKNm2.toStringAsFixed(3)} kN/m2',
+      ),
+      SheetValue(
+        label: 'Load at the base',
+        value: base.toStringAsFixed(2),
+        unit: 'kN',
+        source: 'one floor x ${chain.floors} floors',
+      ),
+    ];
+    if (designed > 0) {
+      final gap = base - designed;
+      out.add(
+        SheetValue(
+          label: 'The footing was designed on',
+          value: designed.toStringAsFixed(2),
+          unit: 'kN',
+          state: gap.abs() <= 0.5 ? 'MATCHES' : 'DIFFERS',
+          stateColor: gap.abs() <= 0.5 ? context.palette.pass : context.palette.fail,
+          source:
+              'the chain gives ${base.toStringAsFixed(2)}, a gap of '
+              '${gap.toStringAsFixed(2)} kN',
+        ),
+      );
+    }
+    out.add(const SizedBox(height: 6));
+    out.add(const SectionLabel('Through which beam', trailing: 'ROUTES'));
+    for (final p in paths) {
+      out.add(
+        SheetValue(
+          label: '${p.panelId} via ${p.beamId}',
+          value: p.areaM2.toStringAsFixed(3),
+          unit: 'm2',
+          source: '${p.loadKN.toStringAsFixed(2)} kN a floor',
+        ),
+      );
+    }
+    return out;
+  }
+
+  List<Widget> _panelRows(LoadChain chain, String panelId) {
+    final leaving = chain.leavingFrom(panelId);
+    final out = <Widget>[
+      SheetValue(
+        label: 'Area',
+        value: leaving.fold(0.0, (a, l) => a + l.areaM2).toStringAsFixed(3),
+        unit: 'm2',
+        source: 'split between the beams around it',
+      ),
+      SheetValue(
+        label: 'Load, one floor',
+        value: leaving.fold(0.0, (a, l) => a + l.loadKN).toStringAsFixed(2),
+        unit: 'kN',
+        source: 'area x ${chain.arealKNm2.toStringAsFixed(3)} kN/m2',
+      ),
+      const SizedBox(height: 6),
+      const SectionLabel('Which beams take it', trailing: 'EDGES'),
+    ];
+    for (final l in leaving) {
+      out.add(
+        SheetValue(
+          label: l.to,
+          value: l.areaM2.toStringAsFixed(3),
+          unit: 'm2',
+          source: l.basis,
+        ),
+      );
+    }
+    return out;
+  }
+}
+
+/// A row of small chips, one per element, so a reader can move from one column
+/// to the next without leaving the screen.
+class _Picker extends StatelessWidget {
+  const _Picker({
+    required this.ids,
+    required this.selected,
+    required this.onPick,
+  });
+
+  final List<String> ids;
+  final String selected;
+  final ValueChanged<String> onPick;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      children: [
+        for (final id in ids)
+          GestureDetector(
+            onTap: () => onPick(id),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(8),
+                color: id == selected
+                    ? MColors.blue500.withValues(alpha: 0.18)
+                    : context.palette.fill.withValues(alpha: 0.05),
+                border: Border.all(
+                  color: id == selected
+                      ? MColors.blue500
+                      : context.palette.hairline,
+                ),
+              ),
+              child: Text(
+                id,
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: id == selected
+                      ? MColors.blue500
+                      : context.palette.inkSoft,
+                ),
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
+}

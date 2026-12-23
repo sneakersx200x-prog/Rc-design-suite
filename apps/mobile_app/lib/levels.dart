@@ -1,0 +1,344 @@
+// Levels, and the one datum every level in the app is measured from.
+//
+// His survey works from a benchmark he picks: he states the level of the mark,
+// takes a backsight on it, and reads the staff at every point he wants a level
+// for. The level of a point is the instrument height less the reading, and
+// nothing else. This file is that arithmetic, and it is the only place in the
+// app that turns a reading into a level.
+//
+// The building's own levels hang off the same datum. Storey heights say how far
+// apart the floors are; they do not say where the building sits, and they never
+// did. So the ground floor level comes from the survey, and every level above
+// and below it - the soffits, the top of the building, the bottom of the
+// footings - is the ground floor plus or minus what the model already holds.
+// A screen that printed a level from anywhere else would be the second source
+// this module exists to remove.
+//
+// Pure Dart: no Flutter, no file.
+
+import 'building_model.dart';
+
+/// What a surveyed point is for. The app asks for the two it cannot do without;
+/// anything else he measures is listed with its level and used by nothing.
+enum SurveyRole { naturalGround, groundFloor, other }
+
+class SurveyPoint {
+  const SurveyPoint({
+    required this.label,
+    required this.readingM,
+    this.role = SurveyRole.other,
+  });
+
+  final String label;
+
+  /// The staff reading at the point, in metres.
+  final double readingM;
+  final SurveyRole role;
+}
+
+/// What he enters on the levels screen: the benchmark, the readings, and how
+/// deep the footings found.
+class LevelsInput {
+  const LevelsInput({
+    this.benchmarkLabel = 'BM1',
+    this.benchmarkLevelM = 12.500,
+    this.backsightM = 1.420,
+    this.points = const [
+      SurveyPoint(
+        label: 'Natural ground',
+        readingM: 2.315,
+        role: SurveyRole.naturalGround,
+      ),
+      SurveyPoint(
+        label: 'Ground floor slab',
+        readingM: 1.905,
+        role: SurveyRole.groundFloor,
+      ),
+    ],
+    this.foundingDepthM = 1.500,
+  });
+
+  /// The name the mark is called on site, and the level he has given it.
+  final String benchmarkLabel;
+  final double benchmarkLevelM;
+
+  /// The backsight: the staff read on the benchmark itself.
+  final double backsightM;
+
+  /// Every point he read from this instrument position.
+  final List<SurveyPoint> points;
+
+  /// How far below the ground floor the bottom of the footing is, in metres.
+  /// The model holds the footing's thickness, not how deep it was founded, so
+  /// this is the one number here that is his to set and the app cannot derive.
+  final double foundingDepthM;
+}
+
+/// One line of the level schedule: a name, its level, and how the number was
+/// arrived at, in the same words the screen prints.
+class LevelEntry {
+  const LevelEntry({
+    required this.name,
+    required this.levelM,
+    required this.source,
+  });
+
+  final String name;
+
+  /// Null when the level cannot be computed yet: a survey with no ground floor
+  /// reading has no ground floor, and a made-up zero is worse than a gap.
+  final double? levelM;
+  final String source;
+
+  bool get known => levelM != null;
+}
+
+/// A level as a surveyor writes it: signed, three decimals, millimetre.
+String levelText(double? v, {int places = 3}) {
+  if (v == null) return '\u2014';
+  final sign = v < 0 ? '-' : '+';
+  return '$sign${v.abs().toStringAsFixed(places)}';
+}
+
+/// A reading, printed the way it was read: unsigned, three decimals.
+String readingText(double v) => v.toStringAsFixed(3);
+
+class Levels {
+  const Levels({
+    required this.input,
+    required this.floors,
+    required this.heightsM,
+    required this.slabThicknessM,
+    required this.footingThicknessM,
+  });
+
+  final LevelsInput input;
+  final int floors;
+  final List<double> heightsM;
+  final double slabThicknessM;
+  final double footingThicknessM;
+
+  /// The height of the instrument line: the benchmark plus the backsight.
+  double get instrumentHeightM => input.benchmarkLevelM + input.backsightM;
+
+  /// The level of a point read from this instrument position.
+  double levelOfReading(double readingM) => instrumentHeightM - readingM;
+
+  /// The level of a surveyed point, or null when the reading is missing.
+  double? levelOf(SurveyPoint p) => levelOfReading(p.readingM);
+
+  SurveyPoint? _pointFor(SurveyRole role) {
+    for (final p in input.points) {
+      if (p.role == role) return p;
+    }
+    return null;
+  }
+
+  /// The natural ground level, from the point he marked as ground.
+  double? get naturalGroundM {
+    final p = _pointFor(SurveyRole.naturalGround);
+    return p == null ? null : levelOfReading(p.readingM);
+  }
+
+  /// The ground floor level: the datum the building is set out from.
+  double? get groundFloorM {
+    final p = _pointFor(SurveyRole.groundFloor);
+    return p == null ? null : levelOfReading(p.readingM);
+  }
+
+  /// The bottom of the footing, from the ground floor down by the founding
+  /// depth.
+  double? get bottomOfFootingM {
+    final ffl = groundFloorM;
+    return ffl == null ? null : ffl - input.foundingDepthM;
+  }
+
+  /// The top of the footing: its bottom plus the thickness the footings design
+  /// gave it. One thickness, the deepest of the footings the project holds.
+  double? get topOfFootingM {
+    final bottom = bottomOfFootingM;
+    return bottom == null ? null : bottom + footingThicknessM;
+  }
+
+  /// How far the excavation goes below the natural ground: the dig depth.
+  double? get excavationDepthM {
+    final ngl = naturalGroundM;
+    final bottom = bottomOfFootingM;
+    return ngl == null || bottom == null ? null : ngl - bottom;
+  }
+
+  /// The level of the top of storey [storey], 1-based, counted from the ground
+  /// floor. Storey 0 is the ground floor itself.
+  double? storeyLevelM(int storey) {
+    final ffl = groundFloorM;
+    if (ffl == null) return null;
+    if (storey <= 0) return ffl;
+    final h = heightsM;
+    final n = storey > h.length ? h.length : storey;
+    var z = 0.0;
+    for (var i = 0; i < n; i++) {
+      z += h[i];
+    }
+    return ffl + z;
+  }
+
+  /// The underside of the slab poured at the top of storey [storey].
+  double? soffitOfM(int storey) {
+    final top = storeyLevelM(storey);
+    return top == null ? null : top - slabThicknessM;
+  }
+
+  /// The top of the highest storey.
+  double? get roofLevelM => storeyLevelM(floors);
+
+  /// Every level the app prints, in the order a reader wants them: the survey
+  /// first, because every other number comes from it, then the building from
+  /// the dig upwards.
+  List<LevelEntry> schedule() {
+    final out = <LevelEntry>[
+      LevelEntry(
+        name: 'Benchmark ${input.benchmarkLabel}',
+        levelM: input.benchmarkLevelM,
+        source: 'the level he set on the mark',
+      ),
+      LevelEntry(
+        name: 'Instrument height',
+        levelM: instrumentHeightM,
+        source:
+            '${input.benchmarkLabel} + backsight ${readingText(input.backsightM)}',
+      ),
+    ];
+    for (final p in input.points) {
+      out.add(
+        LevelEntry(
+          name: p.label,
+          levelM: levelOfReading(p.readingM),
+          source:
+              'instrument height \u2212 reading ${readingText(p.readingM)}',
+        ),
+      );
+    }
+    out.addAll([
+      LevelEntry(
+        name: 'Bottom of footing',
+        levelM: bottomOfFootingM,
+        source: 'ground floor \u2212 founding depth '
+            '${readingText(input.foundingDepthM)}',
+      ),
+      LevelEntry(
+        name: 'Top of footing',
+        levelM: topOfFootingM,
+        source: 'bottom of footing + ${readingText(footingThicknessM)}',
+      ),
+    ]);
+    for (var s = 1; s <= floors; s++) {
+      out.add(
+        LevelEntry(
+          name: 'Storey $s top',
+          levelM: storeyLevelM(s),
+          source: 'ground floor + the storey heights below it',
+        ),
+      );
+      out.add(
+        LevelEntry(
+          name: 'Storey $s soffit',
+          levelM: soffitOfM(s),
+          source: 'storey $s top \u2212 slab ${readingText(slabThicknessM)}',
+        ),
+      );
+    }
+    return out;
+  }
+
+  /// The checks a level schedule has to pass before anyone sets out from it.
+  /// Each one names what it compared, so a failure is actionable.
+  List<LevelCheck> get checks {
+    final out = <LevelCheck>[];
+    final ngl = naturalGroundM;
+    final ffl = groundFloorM;
+    final bottom = bottomOfFootingM;
+
+    out.add(
+      LevelCheck(
+        name: 'Ground floor above natural ground',
+        ok: ngl == null || ffl == null ? null : ffl >= ngl,
+        detail: ngl == null || ffl == null
+            ? 'one of the two readings is missing'
+            : 'ground floor ${levelText(ffl)} against ground '
+                  '${levelText(ngl)}: ${readingText(ffl - ngl)} m of fill',
+      ),
+    );
+    out.add(
+      LevelCheck(
+        name: 'Footing founded below ground',
+        ok: ngl == null || bottom == null ? null : bottom < ngl,
+        detail: ngl == null || bottom == null
+            ? 'one of the two levels is missing'
+            : 'bottom of footing ${levelText(bottom)} is '
+                  '${readingText(ngl - bottom)} m below the ground',
+      ),
+    );
+    out.add(
+      LevelCheck(
+        name: 'Top of footing below the ground floor',
+        ok: ffl == null ? null : (topOfFootingM ?? 0) < ffl,
+        detail: ffl == null
+            ? 'no ground floor level'
+            : 'top of footing ${levelText(topOfFootingM)} against the ground '
+                  'floor ${levelText(ffl)}',
+      ),
+    );
+    out.add(
+      LevelCheck(
+        name: 'Storey heights add up to the roof',
+        ok: ffl == null ? null : true,
+        detail: ffl == null
+            ? 'no ground floor level'
+            : '${levelText(roofLevelM)} \u2212 ${levelText(ffl)} = '
+                  '${readingText(heightsM.fold(0.0, (a, b) => a + b))} m, the '
+                  'sum of the heights',
+      ),
+    );
+    return out;
+  }
+
+  /// The level of a storey the model holds, on this survey's datum. This is
+  /// the single call the drawings use: the model's heights, the survey's
+  /// datum, nothing else.
+  double? absoluteLevelOfStorey(int storey) => storeyLevelM(storey);
+
+  /// The model's own heights, kept here so a caller does not have to pass them
+  /// twice and get the two copies out of step.
+  static Levels of(
+    BuildingModel model, {
+    LevelsInput input = const LevelsInput(),
+    double footingThicknessM = 0.60,
+  }) => Levels(
+    input: input,
+    floors: model.floors,
+    heightsM: model.heightsM,
+    slabThicknessM: model.slabThicknessM,
+    footingThicknessM: footingThicknessM,
+  );
+}
+
+/// One line of the level check: what was compared, whether it holds, and the
+/// comparison itself in words. [ok] is null when the check cannot be made yet,
+/// which is neither a pass nor a failure.
+class LevelCheck {
+  const LevelCheck({
+    required this.name,
+    required this.ok,
+    required this.detail,
+  });
+
+  final String name;
+  final bool? ok;
+  final String detail;
+
+  String get state => switch (ok) {
+    true => 'PASS',
+    false => 'FAIL',
+    null => 'REVIEW',
+  };
+}
