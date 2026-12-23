@@ -1217,15 +1217,11 @@ ElementSchedule stairScheduleForBuilding({
       ],
       notes: [
         trf(
-          'The cover is {0} mm, the greater of the fire requirement {1} mm at {2} hours ({3}) and the durability one {4} mm, from the cover module the columns and footings read.',
+          'The cover this stair would be built to is {0} mm, set by fire at {1} hours ({2}); the durability value is not set, so fire governs. It is the cover module\'s slab field, the same module the columns and footings read.',
           [
             sym(slabCoverMm().toStringAsFixed(0)),
-            sym(slabCoverField().fireMinimumMm.toStringAsFixed(0)),
             sym(CoverInputs.firePeriodHours.toStringAsFixed(0)),
             sym(slabCoverField().table),
-            sym(slabCoverField().durabilitySet
-                ? slabCoverField().durabilityMinimumMm.toStringAsFixed(0)
-                : 'not set'),
           ],
         ),
         trf(
@@ -1291,18 +1287,30 @@ ElementSchedule stairElementSchedule(
     ),
     rows: rows,
     notes: [
-      trf(
-        'The cover is {0} mm, the greater of the fire requirement {1} mm at {2} hours ({3}) and the durability one {4} mm, from the cover module the columns and footings read. Cover is measured to the outside of the links.',
-        [
-          sym(d.coverMm.toStringAsFixed(0)),
-          sym(slabCoverField().fireMinimumMm.toStringAsFixed(0)),
-          sym(CoverInputs.firePeriodHours.toStringAsFixed(0)),
-          sym(slabCoverField().table),
-          sym(slabCoverField().durabilitySet
-              ? slabCoverField().durabilityMinimumMm.toStringAsFixed(0)
-              : 'not set'),
-        ],
-      ),
+      // Which of the two requirements governs is a fact about this member, not
+      // a phrase: with no durability value read off the table, fire governs and
+      // the line says so rather than leaving a reader to work it out.
+      if (slabCoverField().durabilitySet)
+        trf(
+          'The cover is {0} mm: the greater of the fire requirement {1} mm at {2} hours ({3}) and the durability one {4} mm, from the cover module the columns and footings read. Durability governs here. Cover is measured to the outside of the links.',
+          [
+            sym(d.coverMm.toStringAsFixed(0)),
+            sym(slabCoverField().fireMinimumMm.toStringAsFixed(0)),
+            sym(CoverInputs.firePeriodHours.toStringAsFixed(0)),
+            sym(slabCoverField().table),
+            sym(slabCoverField().durabilityMinimumMm.toStringAsFixed(0)),
+          ],
+        )
+      else
+        trf(
+          'The cover is {0} mm, and fire governs it: fire asks {1} mm at {2} hours ({3}). The durability value is not set, so no durability requirement is claimed and none competes with the fire one. The cover is the cover module\'s, the same module the columns and footings read, and it is measured to the outside of the links.',
+          [
+            sym(d.coverMm.toStringAsFixed(0)),
+            sym(slabCoverField().fireMinimumMm.toStringAsFixed(0)),
+            sym(CoverInputs.firePeriodHours.toStringAsFixed(0)),
+            sym(slabCoverField().table),
+          ],
+        ),
       trf(
         'fcu {0} and fy {1} are the app\'s own values for every element in this set: no fcu is read from the project file yet, and the stair was carrying the engine\'s own 25 until it was given the same concrete as the rest.',
         [sym(base.fcu.toStringAsFixed(0)), sym(base.fy.toStringAsFixed(0))],
