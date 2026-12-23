@@ -232,6 +232,11 @@ List<ElementSchedule> beamElementSchedules(
 // Column
 // ---------------------------------------------------------------------------
 
+/// How many crossties a column section carries at each link position, from the
+/// column engine's own rule: one for more than six bars, a second from twelve.
+int crosstiesPerPosition(ColumnGroupResult g) =>
+    (g.barCount > 6 ? 1 : 0) + (g.barCount >= 12 ? 1 : 0);
+
 /// One column group: its main bars and its links, per column of the group.
 ElementSchedule columnElementSchedule(ColumnGroupResult g) => ElementSchedule(
   code: g.code,
@@ -264,6 +269,23 @@ ElementSchedule columnElementSchedule(ColumnGroupResult g) => ElementSchedule(
           'the group\'s own link count, cut length and diameter, from its confinement '
           'length and the two spacings',
     ),
+    // The same class of row as a beam's links: the engine carries crosstie steel
+    // as a factor on the link weight, one crosstie for a section of more than six
+    // bars and a second from twelve, at 0.6 of a link's length. It is a count, so
+    // it is printed as one rather than left inside a weight.
+    if (crosstiesPerPosition(g) > 0)
+      BarScheduleRow(
+        mark: '${g.code}-C',
+        role: 'crossties',
+        diameterMm: g.stirrupDiaMm,
+        cutMm: 0.6 * g.stirrupLengthM * 1000,
+        count: g.stirrupCount * crosstiesPerPosition(g),
+        shape: ScheduleShape.straight,
+        rule:
+            'the engine\'s own crosstie rule: ${crosstiesPerPosition(g)} a position for '
+            '${g.barCount} bars, each 0.6 of a link\'s length, over the same '
+            '${g.stirrupCount} positions',
+      ),
   ],
   notes: [
     'The count is one column of this group: ${g.barsPerFaceB} bars on one face and '

@@ -129,10 +129,77 @@ void main() {
     expect(row.count, positions * 2);
   });
 
+  test('a column with crossties prints them, and the two rows add up to the engine', () {
+    // A section of twelve bars carries two crossties a position in the engine's
+    // own rule, at 0.6 of a link's length. If the schedule left them out, its
+    // weight would be the engine's over the factor and nothing would notice.
+    final g = convergeColumns(BuildingModel()).design.groups.firstWhere((g) => g.barCount >= 12);
+    final s = columnElementSchedule(g);
+    final links = s.rows.firstWhere((r) => r.mark.endsWith('-S'));
+    final cross = s.rows.firstWhere((r) => r.mark.endsWith('-C'));
+    final per = crosstiesPerPosition(g);
+    expect(per, greaterThan(0));
+    expect(cross.count, links.count * per);
+    // ignore: avoid_print
+    print('CROSS ${g.code}: ${g.barCount} bars, $per crosstie(s) a position, '
+        '${links.count} links + ${cross.count} crossties = ${links.weightKg + cross.weightKg} kg '
+        'against the engine\'s stirrup steel ${g.stirrupSteelKg.toStringAsFixed(1)} kg');
+    expect(links.weightKg + cross.weightKg, closeTo(g.stirrupSteelKg, 0.01));
+  });
+
+  test('a web that widens in the search cannot leave a link cut for the old width', () {
+    // The width search starts at 250 and climbs; the row must read the section
+    // the design ended on, not the one it started from.
+    final result = ContinuousBeam([BeamSpan(lengthM: 6.0, wKnm: 100)]).solve();
+    final inputs = BeamDesignInputs(widthMm: 250, flangeWidthMm: 650, maxDepthMm: 700);
+    final design = designBeamLine(result, inputs);
+    final model = BuildingModel();
+    final line = BeamLine(
+      name: 'H1',
+      axis: 'heavy',
+      beams: const [
+        BeamNode(id: 'H1-1', axis: 'X', spanM: 6.0, tributaryWidthM: 3.0, lineLoadKNm: 100),
+      ],
+    );
+    final row = beamElementSchedules(
+      model,
+      line,
+      BeamLineDesign(
+        design: design,
+        result: result,
+        inputs: inputs,
+        designLoadKNm: 100,
+        slabLoadKNm: 0,
+        shearLoadKNm: 0,
+        wallKNm: 0,
+        selfWeightKNm: 0,
+      ),
+    ).first.rows.firstWhere((r) => r.mark.endsWith('-S1'));
+    final onFinal = closedLinkCutMm(
+      widthMm: design.widthMm,
+      depthMm: design.depthMm,
+      coverMm: 25,
+      linkDiaMm: design.stirrupBarMm,
+    );
+    final onStart = closedLinkCutMm(
+      widthMm: 250,
+      depthMm: design.depthMm,
+      coverMm: 25,
+      linkDiaMm: design.stirrupBarMm,
+    );
+    // ignore: avoid_print
+    print('WIDTH ${row.mark}: design ends at ${design.widthMm.toStringAsFixed(0)} mm, '
+        'cut ${row.cutMm.toStringAsFixed(0)} mm; the final section gives '
+        '${onFinal.toStringAsFixed(0)}, the starting 250 would give '
+        '${onStart.toStringAsFixed(0)}');
+    expect(row.cutMm, onFinal);
+    expect(row.cutMm, isNot(onStart));
+  });
+
   test('column C5-G1, links S: links over the group height at the two spacings', () {
     final model = BuildingModel();
     final g = convergeColumns(model).design.groups.firstWhere((g) => g.code == 'C5-G1');
-    final row = columnElementSchedule(g).rows.last;
+    final row = columnElementSchedule(g).rows.firstWhere((r) => r.mark.endsWith('-S'));
     // The engine's own rule, written out: the band is a whole number of storeys,
     // each carrying two confinement lengths at the end spacing and the rest at
     // the middle spacing.
