@@ -239,6 +239,12 @@ enum GapKind {
   /// The app designs the element from a sample or a default input, not from the
   /// building itself.
   sampleInput,
+
+  /// The project carries no concrete grade or no steel grade, so the element
+  /// cannot be designed from it at all. Nothing is printed for that element:
+  /// this page is where steel is cut from, and a row built on a grade the
+  /// project does not hold is a row for another building.
+  noMaterials,
 }
 
 extension GapKindLabel on GapKind {
@@ -247,6 +253,7 @@ extension GapKindLabel on GapKind {
     GapKind.notInEither => 'NOT IN EITHER',
     GapKind.noBarCall => 'NO BAR CALL',
     GapKind.sampleInput => 'SAMPLE INPUT',
+    GapKind.noMaterials => 'NO MATERIALS',
   };
 
   /// What the label means, in one clause. The page's legend is built from these
@@ -262,6 +269,9 @@ extension GapKindLabel on GapKind {
     GapKind.sampleInput =>
       'the element is designed from a sample or a default input, not from this '
           'building',
+    GapKind.noMaterials =>
+      'the project carries no concrete grade or no steel grade, so no steel is '
+          'printed for that element',
   };
 }
 

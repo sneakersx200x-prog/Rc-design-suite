@@ -9,11 +9,13 @@
 // simply absent reads as an oversight; one that says why reads as the truth.
 import 'package:material_ui/material_ui.dart';
 
+import 'app_state.dart';
 import 'bar_schedule.dart';
 import 'bar_schedules.dart';
 import 'beam_loads.dart';
 import 'building_model.dart';
 import 'column_convergence.dart';
+import 'column_engine.dart';
 import 'combined_footing_engine.dart';
 import 'design/bar_schedule_table.dart';
 import 'design/project_model.dart';
@@ -581,14 +583,85 @@ double setTotalKgForTest() => _buildScheduleSet(null, null).totalKg;
 @visibleForTesting
 double setSampleKgForTest() => _buildScheduleSet(null, null).sampleKg;
 
+/// The concrete and steel grades the project holds, and nothing else.
+///
+/// This page cuts steel. A grade typed in the schedule's own code is a grade for
+/// another building, so an element whose materials the project does not carry is
+/// not printed at all: the row says which input is missing instead of a number
+/// built on a default.
+class ScheduleMaterials {
+  const ScheduleMaterials({this.fcu, this.fy});
+
+  final double? fcu, fy;
+
+  bool get complete => fcu != null && fy != null;
+
+  /// What is missing, in words, for the page that has to say why it is blank.
+  String get missing => [
+    if (fcu == null) 'the concrete grade (fcu)',
+    if (fy == null) 'the steel grade (fy)',
+  ].join(' and ');
+}
+
+ScheduleMaterials projectMaterialsForSchedule() {
+  final project = AppState.instance.project;
+  double? v(String module, String key) {
+    final m = project?.modules[module]?[key];
+    return m is num ? m.toDouble() : null;
+  }
+
+  return ScheduleMaterials(
+    fcu: v('model', 'fcu') ?? v('slab', 'fcu'),
+    fy: v('model', 'fy') ?? v('slab', 'fy'),
+  );
+}
+
+/// One element per family, none of them counted: the project has no materials,
+/// so there is no steel to print. The page still names every family, so a reader
+/// sees what is missing rather than a blank screen.
+_ScheduleSet _noMaterialsSet(ScheduleMaterials m) {
+  ElementSchedule none(String code, String kind) => ElementSchedule(
+    code: code,
+    kind: kind,
+    gap: GapKind.noMaterials,
+    basis: tr('per element'),
+    rows: [
+      BarScheduleRow.uncounted(
+        mark: '$code-1',
+        role: 'all bars',
+        gap: GapKind.noMaterials,
+        cannotCount: trf(
+          'this project carries no {0}, so no bar of this element can be designed from it and none is printed. Set the grade in the project, and this schedule fills itself from that one value',
+          [sym(m.missing)],
+        ),
+      ),
+    ],
+  );
+
+  return _ScheduleSet(
+    slabs: [none('S', 'Slab')],
+    beams: [none('X', 'Beam')],
+    columns: [none('C', 'Column')],
+    footings: [none('F', 'Footing')],
+    caps: [none('PC', 'Pile cap')],
+    walls: [none('W', 'Wall')],
+    combined: [none('CF', 'Combined footing')],
+    others: const [],
+  );
+}
+
 _ScheduleSet _buildScheduleSet(
   CombinedFootingInput? fromFile,
   String? fromCells,
 ) {
-  // The project's building, not the app's default one. This built a
-  // `BuildingModel(...)` of its own, so the bar schedule printed bars for the
-  // default building whatever the project held: a sheet that goes to the site
-  // and is not the engineer's building.
+  // The project's own materials, before anything is designed: with no grade
+  // there is no design, and this page does not print a number it cannot stand
+  // behind.
+  final materials = projectMaterialsForSchedule();
+  if (!materials.complete) return _noMaterialsSet(materials);
+  final fcu = materials.fcu!;
+  final fy = materials.fy!;
+
   final loads = computeLoads(referenceLoadsInputs());
   // The project's building, not the default one: every other screen designs the
   // model the project holds, and a schedule that counted the default three-bay
@@ -665,14 +738,18 @@ _ScheduleSet _buildScheduleSet(
   final beams = <ElementSchedule>[];
   for (final line in model.beamLines) {
     beams.addAll(
-      beamElementSchedules(model, line, designBeamLineWithLoads(model, line)),
+      beamElementSchedules(
+        model,
+        line,
+        designBeamLineWithLoads(model, line, fcu: fcu, fy: fy),
+      ),
     );
   }
 
   final columns = <ElementSchedule>[];
   for (final g in convergeColumns(
     model,
-    config: ColumnsConfig(fcu: materials.fcu ?? 30, fy: materials.fy ?? 400),
+    config: ColumnsConfig(fcu: fcu, fy: fy),
   ).design.groups) {
     columns.add(columnElementSchedule(g));
   }
@@ -682,7 +759,7 @@ _ScheduleSet _buildScheduleSet(
   final footings = <ElementSchedule>[];
   final footingDesign = footingsForModel(
     model,
-    config: FootingsConfig(fcu: materials.fcu ?? 30, fy: materials.fy ?? 400),
+    config: FootingsConfig(fcu: fcu, fy: fy),
   );
   for (final f in footingDesign.results) {
     footings.add(footingElementSchedule(footingDesign.config, f));
@@ -696,16 +773,15 @@ _ScheduleSet _buildScheduleSet(
     pileCapElementSchedule(capInput, designPileCap(capInput)),
   ];
 
-  // The project's walls, or none. The four demo walls are what the wall
-  // screen opens on, not what this project holds: printing them here put W1 to
-  // W4 on the schedule page, in the PDF set and in the DXF set of a project
-  // that has no walls. An empty list schedules the one row that says so.
-  final projectWallInputs = projectWalls();
+  // His walls, or a row that says he has none: the four demo walls are what the
+  // walls screen opens on, and printing them as this project's walls is the
+  // defect the page was fixed for.
+  final wallInputs = projectWalls();
   final walls = <ElementSchedule>[
-    if (projectWallInputs == null || projectWallInputs.isEmpty)
+    if (wallInputs == null)
       noWallsInProjectSchedule()
     else
-      for (final w in designWalls(projectWallInputs, demoWallConfig))
+      for (final w in designWalls(wallInputs, demoWallConfig))
         wallElementSchedule(w),
   ];
 

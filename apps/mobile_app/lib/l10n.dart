@@ -221,6 +221,12 @@ const Map<String, String> _ar = {
   "the concrete waste allowance, {0}%, is the app's own input - practice, not a code value. No row in this set carries a concrete volume, so there is nothing here for the percentage to act on": 'سماح هدر الخرسانة، \u2068{0}\u2069٪، مدخل التطبيق نفسه — ممارسة لا قيمة كود. ولا صف في هذه المجموعة يحمل حجم خرسانة، فلا شيء هنا تعمل عليه النسبة.',
   'The percentages are practice, stated as practice, and they are shown rather than applied: no cut length above is inflated by them.': 'النسبتان ممارسة، مذكورتان كممارسة، وتُعرضان ولا تُطبَّقان: لا طول قص أعلاه مرفوع بهما.',
   "a LAP splice at each casting joint, two laps a bar: 1.3 L_d from 4-2-5-4-1 item ج on printed 4-58, computed at this group's own φ{0}. L_d at φ{0}, fcu 30 and fy 400 is {1} mm, so the splice is {2} mm and the two laps are {3} mm of bar. The sheet carries one 1040 mm for every diameter, which is this same rule at φ16 only": 'وصلة تراكب عند كل فاصل صب، وصلتان لكل سيخ: \u20681.3 L_d\u2069 من البند \u20684-2-5-4-1\u2069 فقرة ج في الصفحة المطبوعة \u20684-58\u2069، محسوبة عند φ\u2068{0}\u2069 الخاص بهذه المجموعة. و\u2068L_d\u2069 عند φ\u2068{0}\u2069 و\u2068fcu 30\u2069 و\u2068fy 400\u2069 هو \u2068{1}\u2069 مم، فالوصلة \u2068{2}\u2069 مم والوصلتان \u2068{3}\u2069 مم من السيخ.',
+  'NO MATERIALS': 'لا مواد',
+  'the project carries no concrete grade or no steel grade, so no steel is printed for that element':
+      'المشروع لا يحمل رتبة خرسانة ولا رتبة حديد، فلا يُطبع حديد لذلك العنصر',
+  'this project carries no {0}, so no bar of this element can be designed from it and none is printed. Set the grade in the project, and this schedule fills itself from that one value': 'هذا المشروع لا يحمل \u2068{0}\u2069، فلا يمكن تصميم أي سيخ لهذا العنصر منه ولا يُطبع شيء. اضبط الرتبة في المشروع، وهذا الجدول يمتلئ من تلك القيمة وحدها',
+  'the concrete grade (fcu)': 'رتبة الخرسانة (fcu)',
+  'the steel grade (fy)': 'رتبة الحديد (fy)',
   'elements counted': 'عناصر محسوبة',
   'of': 'من',
   'This is one schedule for {0} elements that are the same element: {1}. Their marks differ because their positions do, not because the bar does, so the count below is the count for one of them multiplied by {0}': 'هذا جدول واحد لـ\u2068{0}\u2069 عناصر هي العنصر نفسه: \u2068{1}\u2069. ماركاتهم مختلفة لأن مواضعهم مختلفة، لا لأن السيخ مختلف، فالعدد أدناه هو عدد واحد منهم مضروباً في \u2068{0}\u2069.',

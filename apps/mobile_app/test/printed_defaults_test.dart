@@ -6,15 +6,23 @@ import 'package:astruct/report/set_for_app.dart';
 import 'package:astruct/wall_engine.dart';
 import 'package:astruct/walls_store.dart';
 
+import 'schedule_materials_fixture.dart';
+
 // A default is what a screen opens on, not something a page prints as the
 // project's. The four demo walls were printed as his walls on the schedule page,
 // in the PDF set and in the DXF set; these tests hold the three shut.
 
 void main() {
+  setUp(projectWithMaterials);
+
   tearDown(() => AppState.instance.project = null);
 
   test('a project with no walls schedules no walls, and does not print the demo rows', () {
-    AppState.instance.project = Project(name: 'مشروع');
+    // A project carries its grades; without them the schedule prints no steel at
+    // all, which is the guard it now holds.
+    AppState.instance.project = Project(name: 'مشروع')
+      ..setValue('model', 'fcu', 30.0)
+      ..setValue('model', 'fy', 400.0);
     final elements = scheduleElementsForTest();
     final walls = elements.where((e) => e.kind == 'Wall').toList();
     expect(walls.length, 1);
@@ -30,7 +38,11 @@ void main() {
   });
 
   test('the walls he typed are the ones scheduled', () {
-    AppState.instance.project = Project(name: 'مشروع');
+    // A project carries its grades; without them the schedule prints no steel at
+    // all, which is the guard it now holds.
+    AppState.instance.project = Project(name: 'مشروع')
+      ..setValue('model', 'fcu', 30.0)
+      ..setValue('model', 'fy', 400.0);
     saveWalls([
       const WallInput(
         id: 'W9',
@@ -57,7 +69,11 @@ void main() {
   });
 
   test('the PDF set carries no wall page for a project with no walls', () {
-    AppState.instance.project = Project(name: 'مشروع');
+    // A project carries its grades; without them the schedule prints no steel at
+    // all, which is the guard it now holds.
+    AppState.instance.project = Project(name: 'مشروع')
+      ..setValue('model', 'fcu', 30.0)
+      ..setValue('model', 'fy', 400.0);
     final set = appSet();
     final wallMembers = set.members
         .where((m) => m.title.toLowerCase().startsWith('wall'))
@@ -66,7 +82,11 @@ void main() {
   });
 
   test('the PDF set carries a page for the wall he typed', () {
-    AppState.instance.project = Project(name: 'مشروع');
+    // A project carries its grades; without them the schedule prints no steel at
+    // all, which is the guard it now holds.
+    AppState.instance.project = Project(name: 'مشروع')
+      ..setValue('model', 'fcu', 30.0)
+      ..setValue('model', 'fy', 400.0);
     saveWalls([
       const WallInput(
         id: 'W9',

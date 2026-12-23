@@ -187,6 +187,8 @@ BeamLineDesign designBeamLineWithLoads(
   BeamLine line, {
   double? firePeriodHours = CoverInputs.firePeriodHours,
   double columnWidthM = 0.5,
+  double fcu = 30,
+  double fy = 400,
 }) {
   final axis = line.name[0];
   final index = int.tryParse(line.name.substring(1)) ?? 1;
@@ -259,10 +261,11 @@ BeamLineDesign designBeamLineWithLoads(
       columnWidthM: columnWidthM,
     );
     usedInputs = BeamDesignInputs(
-      // The project's concrete and steel. The engine's own 30/400 answered for
-      // them until now, on every beam the app designed, drew and scheduled.
-      fcu: materialsFromAppState().fcu ?? 30,
-      fy: materialsFromAppState().fy ?? 400,
+      // The grades the project holds, passed in rather than taken from the
+      // engine's own defaults: a beam designed on a grade the project does not
+      // carry is a beam for another building.
+      fcu: fcu,
+      fy: fy,
       // The covers he edits, so the beam's fire line checks the number the
       // cover card shows instead of a default of its own.
       covers: coverInputsFromAppState(),

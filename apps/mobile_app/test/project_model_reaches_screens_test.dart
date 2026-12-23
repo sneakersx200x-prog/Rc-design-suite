@@ -23,6 +23,10 @@ void project({
   p.setValue('model', 'beamWidthM', 0.20);
   p.setValue('model', 'slabThicknessM', 0.16);
   p.setValue('model', 'designLoadKnm2', 12.0);
+  // The grades the schedule designs from: without them the page prints no steel
+  // at all, which is the point of the guard the schedule carries.
+  p.setValue('model', 'fcu', 30.0);
+  p.setValue('model', 'fy', 400.0);
   AppState.instance.project = p;
 }
 

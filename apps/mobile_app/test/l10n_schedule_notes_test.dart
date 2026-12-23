@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/bar_schedules_screen.dart';
 import 'package:astruct/l10n.dart';
+import 'schedule_materials_fixture.dart';
 
 // The schedule page is bilingual, and its notes are passed to tr() as values
 // rather than as literals, so l10n_keys_test cannot see them: that test scans
@@ -12,6 +13,8 @@ import 'package:astruct/l10n.dart';
 // exactly what happened to the slab and footing notes.
 
 void main() {
+  setUp(projectWithMaterials);
+
   test('every sentence the schedule page can print has an Arabic key', () {
     String norm(String s) => s
         .replaceAll('\u2068', '')

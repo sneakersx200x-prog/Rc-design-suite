@@ -10,8 +10,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/bar_schedule.dart';
 import 'package:astruct/bar_schedules_screen.dart';
+import 'schedule_materials_fixture.dart';
 
 void main() {
+  setUp(projectWithMaterials);
+
   test('the sample elements are not in the building list', () {
     final building = buildingElementsForTest();
     final sample = sampleElementsForTest();

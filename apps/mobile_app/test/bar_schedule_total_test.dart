@@ -11,8 +11,11 @@
 // lap; it is a lie the moment the sheet computes one.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/bar_schedules_screen.dart';
+import 'schedule_materials_fixture.dart';
 
 void main() {
+  setUp(projectWithMaterials);
+
   test('the printed rows add up to the printed total, on every element', () {
     final elements = scheduleElementsForTest();
     expect(elements, isNotEmpty);
