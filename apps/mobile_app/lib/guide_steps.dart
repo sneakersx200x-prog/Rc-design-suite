@@ -24,6 +24,43 @@ import 'l10n.dart';
 /// which the layout engine honours, rather than left to the paragraph.
 final RegExp _numberRun = RegExp('[\u0660-\u0669]+(?:-[\u0660-\u0669]+)*');
 
+/// A run of Latin letters, Western digits, or the symbols a law is made of. A
+/// guide sentence is Arabic and carries laws inside it, and the layout engine
+/// reorders a Latin or numeric run that sits in a right-to-left paragraph: the
+/// words stay where they were written and the numbers move, so the sentence
+/// prints something nobody wrote and reads as correct while it does it. Each
+/// such run is set as its own left-to-right span.
+final RegExp _latinRun = RegExp(
+  r'[A-Za-z0-9][A-Za-z0-9._\-+/=<>≤≥√·×%()^ ]*[A-Za-z0-9%)\]]|[A-Za-z]',
+);
+
+/// True when the string mixes Arabic and Latin script, which is the only case
+/// that needs the isolation: a pure Arabic line and a pure Latin line are each
+/// laid out in their own direction and neither reorders.
+bool mixesScripts(String s) =>
+    RegExp('[\u0600-\u06FF]').hasMatch(s) && RegExp('[A-Za-z]').hasMatch(s);
+
+/// Isolates every Latin or numeric run inside an Arabic sentence, so the runs
+/// keep their own order. Arabic-Indic numbers are isolated too, for the same
+/// reason and with the same pair, which the layout engine honours inside a
+/// right-to-left paragraph unlike the isolate pair it drops.
+String isolateRuns(String s) {
+  if (!mixesScripts(s)) return citeNumber(s);
+  final out = StringBuffer();
+  var i = 0;
+  for (final m in _latinRun.allMatches(s)) {
+    out.write(citeNumber(s.substring(i, m.start)));
+    out.write('\u202D${m[0]}\u202C');
+    i = m.end;
+  }
+  out.write(citeNumber(s.substring(i)));
+  return out.toString();
+}
+
+/// The one way a guide string reaches the reader: isolated, then drawn.
+Widget guideText(String s, TextStyle style, {int? maxLines}) =>
+    Text(isolateRuns(s), style: style, maxLines: maxLines);
+
 /// The strong left-to-right override (U+202D) and its pop (U+202C), which the
 /// layout engine honours inside a right-to-left paragraph, unlike the isolate
 /// pair that Skia drops.
@@ -294,7 +331,7 @@ class GuideGapCard extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  plain(tr(gap.title)),
+                  isolateRuns(plain(tr(gap.title))),
                   style: TextStyle(
                     fontFamily: 'Manrope',
                     fontFamilyFallback: const ['NotoSansArabic'],
@@ -582,7 +619,7 @@ class GuideStepCard extends StatelessWidget {
           // into an order the formula does not have.
           for (final line in plain(tr(step.check)).split('\n'))
             Text(
-              line,
+              isolateRuns(line),
               style: TextStyle(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: arabic,
@@ -607,7 +644,7 @@ class GuideStepCard extends StatelessWidget {
           if (step.cell != null) ...[
             const SizedBox(height: 5),
             Text(
-              plain(step.cell!),
+              isolateRuns(plain(step.cell!)),
               style: TextStyle(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: arabic,
@@ -619,7 +656,7 @@ class GuideStepCard extends StatelessWidget {
           if (step.note != null) ...[
             const SizedBox(height: 5),
             Text(
-              plain(tr(step.note!)),
+              isolateRuns(plain(tr(step.note!))),
               style: TextStyle(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: manrope.isEmpty ? null : arabic,
