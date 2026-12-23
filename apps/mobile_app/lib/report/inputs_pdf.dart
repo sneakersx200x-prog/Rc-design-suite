@@ -18,6 +18,7 @@ import 'package:pdf/widgets.dart' as pw;
 import '../beam_design.dart';
 import '../beam_loads.dart';
 import '../column_engine.dart';
+import '../app_state.dart';
 import '../cover_inputs.dart';
 import '../footing_engine.dart';
 import '../load_model.dart';
@@ -37,6 +38,7 @@ class InputsPdfReport {
     required this.footings,
     required this.wall,
     required this.covers,
+    this.slab = const SlabSettings(),
     required this.loads,
     required this.lines,
     required this.movedOn,
@@ -53,6 +55,11 @@ class InputsPdfReport {
   final FootingsConfig footings;
   final WallConfig wall;
   final CoverInputs covers;
+
+  /// The slab inputs as the project holds them. A null is printed as "not set":
+  /// the sheet is the record of what the set was designed from, and a value the
+  /// project never held is not one of them.
+  final SlabSettings slab;
   final LoadModel loads;
 
   /// One row per beam line, with the loads it was designed against.
@@ -146,6 +153,50 @@ class InputsPdfReport {
             'mm',
             'his Inputs C32; used by every slab sheet',
             'ARITHMETIC',
+          ),
+          // The slab design's own inputs, as the project holds them. These were
+          // constants in the report builder (30, 400, 20, 10) until b6b7a2e, and
+          // a project that has not set one designs no slab at all: the page says
+          // so here instead of leaving the set quietly without slab sheets.
+          ReportShell.row(
+            f,
+            'Slab design fcu',
+            slab.fcu == null ? 'not set' : _f(slab.fcu!, 0),
+            slab.fcu == null ? '' : 'N/mm²',
+            slab.fcu == null
+                ? 'the project has not set it, so no slab sheet is designed'
+                : 'the Slab screen; every slab sheet reads it',
+            slab.fcu == null ? 'REVIEW' : 'ARITHMETIC',
+          ),
+          ReportShell.row(
+            f,
+            'Slab design fy',
+            slab.fy == null ? 'not set' : _f(slab.fy!, 0),
+            slab.fy == null ? '' : 'N/mm²',
+            slab.fy == null ? 'the project has not set it' : 'the Slab screen',
+            slab.fy == null ? 'REVIEW' : 'ARITHMETIC',
+          ),
+          ReportShell.row(
+            f,
+            'Slab design bar',
+            slab.barDiameter == null ? 'not set' : _f(slab.barDiameter!, 0),
+            slab.barDiameter == null ? '' : 'mm',
+            slab.barDiameter == null
+                ? 'the project has not set it'
+                : 'the Slab screen',
+            slab.barDiameter == null ? 'REVIEW' : 'ARITHMETIC',
+          ),
+          ReportShell.row(
+            f,
+            'Slab durability cover',
+            slab.durabilityCoverMm == null
+                ? 'not set'
+                : _f(slab.durabilityCoverMm!, 0),
+            slab.durabilityCoverMm == null ? '' : 'mm',
+            slab.durabilityCoverMm == null
+                ? 'not set in this project, so the greater of durability and fire cannot be taken'
+                : 'the cover card; cov_s = MAX(durability, fire)',
+            slab.durabilityCoverMm == null ? 'REVIEW' : 'ARITHMETIC',
           ),
           ReportShell.row(
             f,
