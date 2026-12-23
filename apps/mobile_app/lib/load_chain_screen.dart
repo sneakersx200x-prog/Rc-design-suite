@@ -251,10 +251,12 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
               source: c.note,
             ),
           if (chain.checks.every((c) => c.ok))
-            const SheetFixed(
-              label: 'Every beam and column in the middle',
+            const SheetValue(
+              label: 'Beams and columns',
               value: 'in equals out',
-              source: 'each edge counted once',
+              unit: '',
+              source: 'every beam and column in the middle: what arrives also '
+                  'leaves, and each edge is counted once',
             ),
           const SizedBox(height: 8),
           const SectionLabel('Holes in the floors', trailing: 'AN INPUT'),
@@ -268,10 +270,17 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
           const SizedBox(height: 10),
           const SectionLabel('Where the load stops', trailing: 'EVERY CUT'),
           if (cuts.isEmpty)
-            const SheetFixed(
-              label: 'Every element that takes a load hands it on',
+            // The section above already says what this is, so the row carries
+            // the answer and nothing else: a long caption beside a big value
+            // and a note on one line is three things fighting for one line, and
+            // it read as a collision. The sentence that explains it goes under
+            // the value, where it has the whole width.
+            const SheetValue(
+              label: '',
               value: 'no cut',
-              source: 'each edge has a next one',
+              unit: '',
+              source: 'every element that takes a load hands it on, and each '
+                  'edge has a next one',
             )
           else
             for (final e in cuts)
