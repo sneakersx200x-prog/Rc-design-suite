@@ -194,8 +194,7 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
             source: 'taken out of the panels, not carried',
           ),
           SheetValue(
-            label:
-                'Columns\' own weight, ${columns.length} columns',
+            label: 'Columns\' own weight, ${columns.length} columns',
             value: chain.selfWeightKN.toStringAsFixed(2),
             unit: 'kN',
             source:
@@ -240,7 +239,10 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
                 'what the soil and the columns with no footing take',
           ),
           const SizedBox(height: 8),
-          const SectionLabel('Elements that do not balance', trailing: 'EVERY EDGE'),
+          const SectionLabel(
+            'Elements that do not balance',
+            trailing: 'EVERY EDGE',
+          ),
           for (final c in chain.checks.where((c) => !c.ok))
             SheetValue(
               label: c.elementId,
@@ -255,7 +257,8 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
               label: 'Beams and columns',
               value: 'in equals out',
               unit: '',
-              source: 'every beam and column in the middle: what arrives also '
+              source:
+                  'every beam and column in the middle: what arrives also '
                   'leaves, and each edge is counted once',
             ),
           const SizedBox(height: 8),
@@ -279,7 +282,8 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
               label: '',
               value: 'no cut',
               unit: '',
-              source: 'every element that takes a load hands it on, and each '
+              source:
+                  'every element that takes a load hands it on, and each '
                   'edge has a next one',
             )
           else
@@ -309,11 +313,10 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
             if (chain.leavingFrom(e.id).isEmpty)
               SheetValue(
                 label: e.label,
-                value: (chain
-                            .arrivingAt(e.id)
-                            .fold(0.0, (a, l) => a + l.loadKN) *
-                        chain.floors)
-                    .toStringAsFixed(2),
+                value:
+                    (chain.arrivingAt(e.id).fold(0.0, (a, l) => a + l.loadKN) *
+                            chain.floors)
+                        .toStringAsFixed(2),
                 unit: 'kN',
                 source: 'no footing in the footings screen',
               ),
@@ -436,7 +439,9 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
 
   List<Widget> _columnRows(LoadChain chain, String columnId) {
     final paths = chain.pathsTo(columnId);
-    final perFloor = chain.arrivingAt(columnId).fold(0.0, (a, l) => a + l.loadKN);
+    final perFloor = chain
+        .arrivingAt(columnId)
+        .fold(0.0, (a, l) => a + l.loadKN);
     final area = paths.fold(0.0, (a, p) => a + p.areaM2);
     final designed = chain.designedPuFor(columnId);
     final base = perFloor * chain.floors;
@@ -588,7 +593,6 @@ class _Picker extends StatelessWidget {
   );
 }
 
-
 /// The one action this screen takes: a footing row for every column that has
 /// none, loaded with the chain's own number instead of leaving him to hunt for
 /// the columns by hand.
@@ -612,7 +616,11 @@ class _AddFootings extends StatelessWidget {
         ),
         child: Row(
           children: [
-            const Icon(Icons.add_circle_outline, size: 16, color: MColors.blue500),
+            const Icon(
+              Icons.add_circle_outline,
+              size: 16,
+              color: MColors.blue500,
+            ),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
@@ -633,7 +641,6 @@ class _AddFootings extends StatelessWidget {
     ),
   );
 }
-
 
 /// The holes in the floors, as rectangles in plan.
 ///

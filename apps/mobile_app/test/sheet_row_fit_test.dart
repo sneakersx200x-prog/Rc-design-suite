@@ -43,7 +43,8 @@ void main() {
     expect(
       offenders,
       isEmpty,
-      reason: 'a caption of more than three words wraps into the value and the '
+      reason:
+          'a caption of more than three words wraps into the value and the '
           'note beside it. Move it to the row\'s source, or shorten it:\n'
           '${offenders.map((r) => '${r.file}: "${r.label}"').join('\n')}',
     );

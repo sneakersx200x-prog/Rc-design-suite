@@ -115,7 +115,7 @@ class AppState {
       adoptStoredTheme();
       adoptFootings();
       loadStairs();
-    seedFootingsFromModel();
+      seedFootingsFromModel();
       lastActionError = null;
       _bump();
       return p;

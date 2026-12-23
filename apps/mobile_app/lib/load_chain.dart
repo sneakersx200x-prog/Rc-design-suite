@@ -222,19 +222,27 @@ class LoadChain {
   }
 
   /// What arrives at [id]: the edges that end on it.
-  List<ChainLink> arrivingAt(String id) =>
-      [for (final l in links) if (l.to == id) l];
+  List<ChainLink> arrivingAt(String id) => [
+    for (final l in links)
+      if (l.to == id) l,
+  ];
 
   /// What [id] sends on: the edges that leave it.
-  List<ChainLink> leavingFrom(String id) =>
-      [for (final l in links) if (l.from == id) l];
+  List<ChainLink> leavingFrom(String id) => [
+    for (final l in links)
+      if (l.from == id) l,
+  ];
 
   /// Every route from a panel to a column, optionally narrowed.
-  List<ChainPath> pathsTo(String columnId) =>
-      [for (final p in paths) if (p.columnId == columnId) p];
+  List<ChainPath> pathsTo(String columnId) => [
+    for (final p in paths)
+      if (p.columnId == columnId) p,
+  ];
 
-  List<ChainPath> pathsFrom(String panelId) =>
-      [for (final p in paths) if (p.panelId == panelId) p];
+  List<ChainPath> pathsFrom(String panelId) => [
+    for (final p in paths)
+      if (p.panelId == panelId) p,
+  ];
 
   /// The area of one panel that reaches one column, through one beam. Null when
   /// the beam carries no part of that panel, which is a different answer from
@@ -378,8 +386,7 @@ class LoadChain {
   /// True when every edge's source holds as much as it sends, and the base
   /// total is accounted for.
   bool get conserved =>
-      differenceKN.abs() <= toleranceKN &&
-      checks.every((c) => c.ok);
+      differenceKN.abs() <= toleranceKN && checks.every((c) => c.ok);
 
   /// True when the arithmetic closes and every column has something under it.
   /// [conserved] is the arithmetic alone: a chain whose columns stand on
@@ -458,11 +465,13 @@ class LoadChain {
     BuildingModel model, {
     List<ChainFooting> footings = const [],
     List<SlabOpening> openings = const [],
+
     /// The length of each column from the top of its footing to the floor it
     /// carries, by column id, in metres. Empty means the self weight is not
     /// counted, and the chain says so rather than adding a zero.
     Map<String, double> columnLengthsM = const {},
     double concreteKnm3 = 25,
+
     /// The loads the areal figure is made of, so the screen can print the three
     /// lines separately instead of one total nobody can take apart.
     LoadModel? loads,
@@ -483,8 +492,7 @@ class LoadChain {
     String xBeamId(int i, int j) => 'B${j * nx + i + 1}';
     // The X-running beams come first in the model's own list, one per Y line
     // (ny + 1 of them), so the Y-running beams start after that block.
-    String yBeamId(int i, int j) =>
-        'B${nx * (ny + 1) + i * ny + j + 1}';
+    String yBeamId(int i, int j) => 'B${nx * (ny + 1) + i * ny + j + 1}';
 
     // Panels first: one per bay, with the area the model already holds, less
     // whatever hole stands in it.
@@ -497,12 +505,7 @@ class LoadChain {
         final gross = model.xSpans[i] * model.ySpans[j];
         var holes = 0.0;
         for (final o in openings) {
-          holes += o.areaWithin(
-            xs[i],
-            ys[j],
-            xs[i + 1],
-            ys[j + 1],
-          );
+          holes += o.areaWithin(xs[i], ys[j], xs[i + 1], ys[j + 1]);
         }
         if (holes > gross) holes = gross;
         final area = gross - holes;
@@ -550,7 +553,8 @@ class LoadChain {
           ChainElement(
             id: id,
             kind: ChainKind.column,
-            label: '$id  (at ${xs[i].toStringAsFixed(2)}, '
+            label:
+                '$id  (at ${xs[i].toStringAsFixed(2)}, '
                 '${ys[j].toStringAsFixed(2)} m)',
           ),
         );
@@ -749,10 +753,8 @@ class LoadChain {
         final id = columnId(i, j);
         final length = columnLengthsM[id];
         if (length == null) continue;
-        final kn = model.columnSideM *
-            model.columnSideM *
-            length *
-            concreteKnm3;
+        final kn =
+            model.columnSideM * model.columnSideM * length * concreteKnm3;
         if (kn <= 0) continue;
         selfWeight[id] = kn;
       }

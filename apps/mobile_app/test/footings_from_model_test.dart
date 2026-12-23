@@ -63,7 +63,8 @@ void main() {
     expect(chain.differenceKN, closeTo(0, 1e-6));
     // And the load each footing was designed on is the chain's own.
     for (final c in model.columns) {
-      final base = chain.arrivingAt(c.id).fold(0.0, (a, l) => a + l.loadKN) *
+      final base =
+          chain.arrivingAt(c.id).fold(0.0, (a, l) => a + l.loadKN) *
           model.floors;
       expect(chain.designedPuFor(c.id), closeTo(base, 1e-9));
     }

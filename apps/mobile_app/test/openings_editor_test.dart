@@ -56,7 +56,10 @@ void main() {
   ) async {
     AppState.instance.startProjectIfNone('slope test');
     AppState.instance.touch('levels', 'slopeX', 0.0);
-    expect(AppState.instance.levels.columnLengthAt(0, 0), closeTo(16.729, 1e-9));
+    expect(
+      AppState.instance.levels.columnLengthAt(0, 0),
+      closeTo(16.729, 1e-9),
+    );
 
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3.0;
@@ -67,10 +70,7 @@ void main() {
     // The two fields are on the survey tab, and the project holds what they
     // write. (The field itself is exercised through the project, because a
     // label and its box are separate widgets on this sheet.)
-    expect(
-      find.text('Fall of the ground along X'),
-      findsWidgets,
-    );
+    expect(find.text('Fall of the ground along X'), findsWidgets);
     expect(find.text('Fall of the ground along Y'), findsWidgets);
 
     AppState.instance.touch('levels', 'slopeX', -0.02);

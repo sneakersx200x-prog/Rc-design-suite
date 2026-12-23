@@ -112,7 +112,6 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text(project.columns.last.code), findsWidgets);
-
   });
 
   testWidgets('editing a load redesigns the footing it belongs to', (

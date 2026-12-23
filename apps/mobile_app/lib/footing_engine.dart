@@ -114,6 +114,7 @@ class FootingsConfig {
   final double leanThicknessMm;
   final double workingSpaceM;
   final double concreteDensity;
+
   /// The exposure class he picks from the geotechnical report: Table 4-11,
   /// p 4-68 (PDF 148). It is an input and it stays visible on the screen,
   /// because a cover is not a setting to bury.
@@ -157,6 +158,7 @@ class FootingsConfig {
     }
     return 'the largest bar, ${footingBarMm.toStringAsFixed(0)} mm';
   }
+
   final double columnBarMm;
   final double footingBarMm;
   final double dowelCompressionFactor;

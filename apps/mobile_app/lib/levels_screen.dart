@@ -98,18 +98,25 @@ class _LevelsScreenState extends State<LevelsScreen> {
     if (same) {
       final first = rows.first;
       return [
-        const SectionLabel('Top of footing, footing by footing', trailing: 'OWN ENGINE'),
+        const SectionLabel(
+          'Top of footing, footing by footing',
+          trailing: 'OWN ENGINE',
+        ),
         SheetValue(
           label: 'All ${rows.length} footings',
           value: levelText(distinct.first),
           unit: 'm',
-          source: 'every one of them '
+          source:
+              'every one of them '
               '${first.$2.toStringAsFixed(0)} mm thick, so one level serves them all',
         ),
       ];
     }
     return [
-      const SectionLabel('Top of footing, footing by footing', trailing: 'OWN ENGINE'),
+      const SectionLabel(
+        'Top of footing, footing by footing',
+        trailing: 'OWN ENGINE',
+      ),
       for (final r in rows)
         SheetValue(
           label: r.$1,

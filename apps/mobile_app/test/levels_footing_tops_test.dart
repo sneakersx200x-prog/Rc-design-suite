@@ -60,27 +60,36 @@ void main() {
     expect(t(levels.topOfFootingM), t(levels.topOfFootingFor(0.681)));
   });
 
-  testWidgets('while every footing is the same thickness, one level serves them',
-      (tester) async {
-    final levels = AppState.instance.levels;
-    final rows = AppState.instance.footingsForTable();
-    expect(rows, isNotEmpty);
-    final thicknesses = rows.map((r) => r.$2).toSet();
-    expect(thicknesses.length, 1,
-        reason: 'this test is the all-the-same case; the project holds '
-            '${thicknesses.length} thicknesses');
+  testWidgets(
+    'while every footing is the same thickness, one level serves them',
+    (tester) async {
+      final levels = AppState.instance.levels;
+      final rows = AppState.instance.footingsForTable();
+      expect(rows, isNotEmpty);
+      final thicknesses = rows.map((r) => r.$2).toSet();
+      expect(
+        thicknesses.length,
+        1,
+        reason:
+            'this test is the all-the-same case; the project holds '
+            '${thicknesses.length} thicknesses',
+      );
 
-    await openLevelsTab(tester);
-    await scrollToFootingBlock(tester);
+      await openLevelsTab(tester);
+      await scrollToFootingBlock(tester);
 
-    // The number on the screen is the engine's number, printed once.
-    expect(find.text('All ${rows.length} footings'), findsOneWidget);
-    expect(find.text(t(levels.topOfFootingFor(rows.first.$2 / 1000))),
-        findsWidgets);
-  });
+      // The number on the screen is the engine's number, printed once.
+      expect(find.text('All ${rows.length} footings'), findsOneWidget);
+      expect(
+        find.text(t(levels.topOfFootingFor(rows.first.$2 / 1000))),
+        findsWidgets,
+      );
+    },
+  );
 
-  testWidgets('a thicker footing gets its own line and its own level',
-      (tester) async {
+  testWidgets('a thicker footing gets its own line and its own level', (
+    tester,
+  ) async {
     final levels = AppState.instance.levels;
     // A footing is never thinner than the column standing on it, so a wider
     // column is poured on a thicker footing: the design's own rule, not a
@@ -91,8 +100,11 @@ void main() {
 
     final rows = AppState.instance.footingsForTable();
     final thicknesses = rows.map((r) => r.$2).toSet();
-    expect(thicknesses.length, greaterThan(1),
-        reason: 'the wider column should have designed a thicker footing');
+    expect(
+      thicknesses.length,
+      greaterThan(1),
+      reason: 'the wider column should have designed a thicker footing',
+    );
 
     await openLevelsTab(tester);
     await scrollToFootingBlock(tester);
@@ -103,9 +115,13 @@ void main() {
 
     final last = rows.last;
     final own = levels.topOfFootingFor(last.$2 / 1000);
-    expect(find.text(t(own)), findsWidgets,
-        reason: '${last.$1} is ${last.$2.toStringAsFixed(0)} mm thick and its '
-            'top is ${t(own)}');
+    expect(
+      find.text(t(own)),
+      findsWidgets,
+      reason:
+          '${last.$1} is ${last.$2.toStringAsFixed(0)} mm thick and its '
+          'top is ${t(own)}',
+    );
 
     // The single "Top of footing" line above is the deepest footing's level -
     // a different number from the one this footing is poured to - so the block

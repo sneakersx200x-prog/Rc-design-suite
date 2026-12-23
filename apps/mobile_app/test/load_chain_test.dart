@@ -171,9 +171,7 @@ void main() {
     ];
     final chain = LoadChain.build(m, footings: footings);
     expect(chain.designedPuFor('C1'), 999);
-    final base = chain
-        .arrivingAt('C1')
-        .fold(0.0, (a, l) => a + l.loadKN);
+    final base = chain.arrivingAt('C1').fold(0.0, (a, l) => a + l.loadKN);
     // C1 is an end support of two continuous lines, so it takes less than its
     // 7.5 m2 tributary would at the areal load: 74.30640625 kN a floor. The
     // base is that over five floors, and it leaves the column to its footing.

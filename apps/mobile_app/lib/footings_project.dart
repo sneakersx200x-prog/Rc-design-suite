@@ -151,9 +151,7 @@ class FootingsProject {
   factory FootingsProject.fromModel(BuildingModel model, LoadChain chain) {
     final rows = <FootingColumn>[];
     for (final c in model.columns) {
-      final perFloor = chain
-          .arrivingAt(c.id)
-          .fold(0.0, (a, l) => a + l.loadKN);
+      final perFloor = chain.arrivingAt(c.id).fold(0.0, (a, l) => a + l.loadKN);
       rows.add(
         FootingColumn(
           code: c.id,

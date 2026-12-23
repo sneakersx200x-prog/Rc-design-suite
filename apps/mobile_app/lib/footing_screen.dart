@@ -342,10 +342,7 @@ class _FootingScreenState extends State<FootingScreen> {
   List<Widget> _inputs() {
     final rows = _project.columns;
     return [
-      SectionLabel(
-        tr('Exposure class'),
-        trailing: tr('Table 4-11, p 4-68'),
-      ),
+      SectionLabel(tr('Exposure class'), trailing: tr('Table 4-11, p 4-68')),
       const SizedBox(height: 6),
       _exposureRow(),
       const SizedBox(height: 4),
