@@ -23,7 +23,7 @@ void main() {
 
   test('Eq 4-66 with his factors', () {
     expect(
-      c.formulaFor(16, alpha: 0.75, beta: 0.75),
+      c.formulaFor(16, alphaBond: 0.75, beta: 0.75),
       closeTo(583.322081086902, 1e-9),
     );
   });
@@ -39,14 +39,14 @@ void main() {
   test('the table value and the design length', () {
     expect(c.tableFor(16), 800); // 50 x 16 x 1.00
     expect(
-      c.finalLd(16, alpha: 0.75, beta: 0.75),
+      c.finalLd(16, alphaBond: 0.75, beta: 0.75),
       800,
     ); // the larger of 640 and 800
   });
 
   test('As required over provided scales the design length', () {
     expect(
-      c.finalLd(16, alpha: 0.75, beta: 0.75, asRatio: 0.8),
+      c.finalLd(16, alphaBond: 0.75, beta: 0.75, asRatio: 0.8),
       closeTo(640, 1e-9),
     );
   });

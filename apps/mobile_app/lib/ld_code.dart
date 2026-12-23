@@ -85,12 +85,15 @@ class LdCode {
       fy <= 280 ? math.max(35 * phiMm, 400) : math.max(40 * phiMm, 300);
 
   /// C1720, Eq 4-66.
+  // Eq 4-66's alpha is the bond coefficient of C1712 (1.00, 0.75, ...), not
+  // the simple-support multiplier of 4-2-5-3-1 below. Same letter, two
+  // clauses, two meanings: they carry their clauses in their names.
   double formulaFor(
     double phiMm, {
-    double alpha = 1,
+    double alphaBond = 1,
     double beta = 1,
     double eta = 1,
-  }) => alpha * beta * eta * (fy / gammaS) / (4 * fbu) * phiMm;
+  }) => alphaBond * beta * eta * (fy / gammaS) / (4 * fbu) * phiMm;
 
   /// C1727, the table value: multiple x phi x eta.
   double? tableFor(double phiMm, {double eta = 1, bool tension = true}) {
@@ -102,14 +105,14 @@ class LdCode {
   /// reduction. [asRatio] is required / provided and must not exceed 1.
   double finalLd(
     double phiMm, {
-    double alpha = 1,
+    double alphaBond = 1,
     double beta = 1,
     double eta = 1,
     double asRatio = 1,
     bool tension = true,
   }) {
     final withMin = math.max(
-      formulaFor(phiMm, alpha: alpha, beta: beta, eta: eta),
+      formulaFor(phiMm, alphaBond: alphaBond, beta: beta, eta: eta),
       minimumFor(phiMm),
     );
     final table = tableFor(phiMm, eta: eta, tension: tension);
@@ -128,9 +131,10 @@ class LdCode {
     required double laMm,
     required bool endSupportWithCompressionOnLowerEdge,
   }) {
-    final alpha = endSupportWithCompressionOnLowerEdge ? 1.30 : 1.00;
+    final alphaSimpleSupport =
+        endSupportWithCompressionOnLowerEdge ? 1.30 : 1.00;
     final muOverQu = quKN <= 0 ? 0.0 : muKNm / quKN * 1000;
-    final left = alpha * muOverQu + laMm;
+    final left = alphaSimpleSupport * muOverQu + laMm;
     final right = ldMm + 0.30 * dMm;
     return (left: left, right: right, met: left >= right);
   }
