@@ -11,7 +11,7 @@
 // spacing is dimensioned and named, so a fixer reads the number from the same
 // place the design printed it.
 
-import '../beam_bars.dart';
+import '../bar_schedules.dart';
 import '../beam_design.dart';
 import '../building_model.dart';
 import 'column_dxf.dart' show DxfLayers, addElementLayers;
@@ -25,6 +25,7 @@ class BeamDxf {
     required this.design,
     required this.inputs,
     required this.projectName,
+    required this.calls,
     this.revision = 'A',
     this.date,
     this.isDemo = true,
@@ -37,6 +38,10 @@ class BeamDxf {
   final BeamDesign design;
   final BeamDesignInputs inputs;
   final String projectName;
+
+  /// The bars, as the bar schedule prints them. The drawing does not work out
+  /// its own call: one member, one call, and the table is where it is decided.
+  final DrawnCalls calls;
   final String revision;
   final DateTime? date;
   final bool isDemo;
@@ -86,7 +91,6 @@ class BeamDxf {
     required double length,
     required double depth,
   }) {
-    final bars = BeamBarCall.of(design, inputs);
     if (drawText) {
       doc.text(
         'ELEVATION',
@@ -165,7 +169,7 @@ class BeamDxf {
     // says the wrong thing about the top row, which is not the mid-span steel.
     if (drawText) {
       doc.text(
-        '${bars.top.label}   As ${_whole(bars.top.requiredMm2)}',
+        '${calls.topLabel}   As ${_whole(design.asNegMm2)}',
         x: inset + 40,
         y: topBarY + _t(70),
         heightMm: _t(70),
@@ -174,7 +178,7 @@ class BeamDxf {
     }
     if (drawText) {
       doc.text(
-        '${bars.bottom.label}   As ${_whole(bars.bottom.requiredMm2)}',
+        '${calls.bottomLabel}   As ${_whole(design.asPosMm2)}',
         x: length * 0.5,
         y: bottomBarY - _t(140),
         heightMm: _t(70),
@@ -192,7 +196,6 @@ class BeamDxf {
     required double b,
     required double h,
   }) {
-    final bars = BeamBarCall.of(design, inputs);
     if (drawText) {
       doc.text(
         'SECTION',
@@ -213,26 +216,31 @@ class BeamDxf {
       layer: DxfLayers.links,
     );
 
-    // The rows, at the count the design's steel needs: every bar the label
-    // names is a bar on the drawing.
-    void row(BeamBarRow r, double cy) {
-      final inset = inputs.coverMm + design.stirrupBarMm + r.diaMm / 2;
+    // The rows, at the count and the diameter the schedule prints: every bar
+    // the label names is a bar on the drawing, drawn at the size the label
+    // says. A drawing that draws three bars under a label that says seven is
+    // the defect this is here to stop.
+    void row(int count, double diaMm, double cy) {
+      if (count <= 0 || diaMm <= 0) return;
+      final inset = inputs.coverMm + design.stirrupBarMm + diaMm / 2;
       final span = b - 2 * inset;
-      for (var k = 0; k < r.count; k++) {
-        final at = r.count == 1
+      for (var k = 0; k < count; k++) {
+        final at = count == 1
             ? inset + span / 2
-            : inset + span * k / (r.count - 1);
-        doc.circle(x + at, y + cy, r.diaMm / 2, layer: DxfLayers.bars);
+            : inset + span * k / (count - 1);
+        doc.circle(x + at, y + cy, diaMm / 2, layer: DxfLayers.bars);
       }
     }
 
     row(
-      bars.bottom,
-      inputs.coverMm + design.stirrupBarMm + bars.bottom.diaMm / 2,
+      calls.bottomCount,
+      calls.bottomDiaMm,
+      inputs.coverMm + design.stirrupBarMm + calls.bottomDiaMm / 2,
     );
     row(
-      bars.top,
-      h - inputs.coverMm - design.stirrupBarMm - bars.top.diaMm / 2,
+      calls.topCount,
+      calls.topDiaMm,
+      h - inputs.coverMm - design.stirrupBarMm - calls.topDiaMm / 2,
     );
 
     doc.dimension(
@@ -262,7 +270,6 @@ class BeamDxf {
     required double b,
     required double h,
   }) {
-    final bars = BeamBarCall.of(design, inputs);
     var at = y - _t(800);
     void row(String s, {double size = 80}) {
       size = _t(size);
@@ -271,8 +278,8 @@ class BeamDxf {
     }
 
     row('${line.name}   ${_whole(b)} x ${_whole(h)}', size: 140);
-    row('BOTTOM: ${bars.bottom.label}  As ${_whole(bars.bottom.requiredMm2)}');
-    row('TOP: ${bars.top.label}  As ${_whole(bars.top.requiredMm2)}');
+    row('BOTTOM: ${calls.bottomLabel}  As ${_whole(design.asPosMm2)}');
+    row('TOP: ${calls.topLabel}  As ${_whole(design.asNegMm2)}');
     row('As min = ${_whole(design.asMinMm2)} mm2');
   }
 

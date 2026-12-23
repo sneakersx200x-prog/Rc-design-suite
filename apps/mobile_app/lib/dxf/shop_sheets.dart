@@ -19,6 +19,7 @@ import '../levels.dart';
 import '../slab_two_way.dart';
 import '../wall_engine.dart';
 import '../app_state.dart';
+import '../bar_schedules.dart';
 import 'beam_dxf.dart';
 import 'footing_dxf.dart';
 import 'column_dxf.dart'
@@ -1281,10 +1282,18 @@ DxfDocument beamDetailsSheet({
     // the sheet's own size. Growing a drawing's own text cannot work - the
     // words and the drawing grow together, so the printed size does not move
     // (measured: 151 units before, 160 after four passes).
+    final beamCalls = drawnBeamCalls(
+      beamElementSchedules(
+        model,
+        line,
+        designBeamLineWithLoads(model, line),
+      ).first,
+    );
     var drawing = BeamDxf(
       line: line,
       design: d.design,
       inputs: d.inputs,
+      calls: beamCalls,
       projectName: projectName,
       date: date,
       isDemo: isDemo,
@@ -1300,6 +1309,7 @@ DxfDocument beamDetailsSheet({
       line: line,
       design: d.design,
       inputs: d.inputs,
+      calls: beamCalls,
       projectName: projectName,
       date: date,
       isDemo: isDemo,

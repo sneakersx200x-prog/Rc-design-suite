@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/bar_schedules.dart';
 import 'package:astruct/beam_loads.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/column_convergence.dart';
@@ -59,6 +60,7 @@ Map<String, String> _sheets() {
     line: line,
     design: beam.design,
     inputs: beam.inputs,
+    calls: drawnBeamCalls(beamElementSchedules(model, line, beam).first),
     projectName: 'Guard',
     date: DateTime(2026, 12, 23),
   ).build().toDxf();
@@ -124,6 +126,7 @@ Map<String, String> _sheets() {
       line: line,
       design: beam.design,
       inputs: beam.inputs,
+      calls: drawnBeamCalls(beamElementSchedules(model, line, beam).first),
       projectName: 'Guard',
       date: DateTime(2026, 12, 23),
     ).build(),

@@ -19,6 +19,7 @@ import '../stairs_project.dart';
 import '../wall_engine.dart';
 import '../walls_store.dart';
 import '../walls_screen.dart';
+import '../bar_schedules.dart';
 import 'beam_dxf.dart';
 import 'combined_footing_dxf.dart';
 import 'dxf_set_sources.dart';
@@ -59,12 +60,17 @@ DxfSet appDxfSet({DateTime? date}) {
 
   for (final line in model.beamLines) {
     final design = designBeamLineWithLoads(model, line);
+    // The call the drawing writes is the call the bar schedule prints.
+    final calls = drawnBeamCalls(
+      beamElementSchedules(model, line, design).first,
+    );
     set.add(
       'Beam ${line.name}',
       BeamDxf(
         line: line,
         design: design.design,
         inputs: design.inputs,
+        calls: calls,
         projectName: name,
         date: stamp,
         isDemo: isDemo,

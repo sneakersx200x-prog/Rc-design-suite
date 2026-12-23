@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/bar_schedules.dart';
 import 'package:astruct/beam_loads.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/column_convergence.dart';
@@ -55,6 +56,7 @@ void main() {
         line: line,
         design: beam.design,
         inputs: beam.inputs,
+        calls: drawnBeamCalls(beamElementSchedules(model, line, beam).first),
         projectName: 'Test project',
         date: DateTime(2026, 12, 23),
       ).build(),

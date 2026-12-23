@@ -239,6 +239,9 @@ class BeamLineScreen extends StatelessWidget {
                     line: line,
                     design: lineDesign.design,
                     inputs: lineDesign.inputs,
+                    calls: drawnBeamCalls(
+                      beamElementSchedules(model, line, lineDesign).first,
+                    ),
                     projectName: name,
                     revision: 'A',
                     date: DateTime.now(),

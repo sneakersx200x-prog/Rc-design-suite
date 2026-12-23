@@ -1431,3 +1431,99 @@ ElementSchedule stairGapSchedule() => ElementSchedule(
         'loads, the design itself, and the bar layout rules.',
   ],
 );
+
+// ---------------------------------------------------------------------------
+// The call a drawing writes
+// ---------------------------------------------------------------------------
+
+/// The bars of one element as a drawing writes them: the count and the
+/// diameter of each group, and the links' diameter and spacing.
+///
+/// It is read off the schedule's own rows, never computed a second time. A
+/// drawing that works out its own call and a table that works out another is
+/// two answers to one question, and the site cuts to whichever it read first.
+class DrawnCalls {
+  const DrawnCalls({
+    required this.bottomLabel,
+    required this.topLabel,
+    required this.linkLabel,
+    required this.bottomCount,
+    required this.topCount,
+    required this.bottomDiaMm,
+    required this.topDiaMm,
+    required this.linkDiaMm,
+    required this.linkSpacingMm,
+  });
+
+  final String bottomLabel, topLabel, linkLabel;
+  final int bottomCount, topCount;
+  final double bottomDiaMm, topDiaMm, linkDiaMm, linkSpacingMm;
+}
+
+/// The call for a beam element, from its own rows. A row that carries no number
+/// prints as NOT BUILT YET rather than as an empty label.
+DrawnCalls drawnBeamCalls(ElementSchedule e) {
+  BarScheduleRow? find(String suffix) {
+    for (final r in e.rows) {
+      if (r.mark.endsWith(suffix)) return r;
+    }
+    return null;
+  }
+
+  final bottom = find('-B1');
+  final top = find('-T1');
+  final links = find('-S1');
+  String label(BarScheduleRow? r) => r == null
+      ? 'NOT SCHEDULED'
+      : (r.counted
+            ? '${r.count}Ø${r.diameterMm.toStringAsFixed(0)}'
+            : 'NOT BUILT YET');
+  return DrawnCalls(
+    bottomLabel: label(bottom),
+    topLabel: label(top),
+    linkLabel: links == null
+        ? 'NOT SCHEDULED'
+        : (links.counted
+              ? 'Ø${links.diameterMm.toStringAsFixed(0)}@${links.spacingMm.toStringAsFixed(0)}'
+              : 'NOT BUILT YET'),
+    bottomCount: bottom?.count ?? 0,
+    topCount: top?.count ?? 0,
+    bottomDiaMm: bottom?.diameterMm ?? 0,
+    topDiaMm: top?.diameterMm ?? 0,
+    linkDiaMm: links?.diameterMm ?? 0,
+    linkSpacingMm: links?.spacingMm ?? 0,
+  );
+}
+
+/// The same for a column group: the main bars of one column and its links.
+DrawnCalls drawnColumnCalls(ElementSchedule e) {
+  BarScheduleRow? find(String suffix) {
+    for (final r in e.rows) {
+      if (r.mark.endsWith(suffix)) return r;
+    }
+    return null;
+  }
+
+  final main = find('-M');
+  final links = find('-S');
+  String label(BarScheduleRow? r) => r == null
+      ? 'NOT SCHEDULED'
+      : (r.counted
+            ? '${r.count}Ø${r.diameterMm.toStringAsFixed(0)}'
+            : 'NOT BUILT YET');
+  return DrawnCalls(
+    bottomLabel: label(main),
+    topLabel: '',
+    linkLabel: links == null
+        ? 'NOT SCHEDULED'
+        : (links.counted
+              ? 'Ø${links.diameterMm.toStringAsFixed(0)}'
+              : 'NOT BUILT YET'),
+    bottomCount: main?.count ?? 0,
+    topCount: 0,
+    bottomDiaMm: main?.diameterMm ?? 0,
+    topDiaMm: 0,
+    linkDiaMm: links?.diameterMm ?? 0,
+    linkSpacingMm: links?.spacingMm ?? 0,
+  );
+}

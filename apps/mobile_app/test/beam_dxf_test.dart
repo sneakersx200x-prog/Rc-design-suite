@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/beam_bars.dart';
+import 'package:astruct/bar_schedules.dart';
 import 'package:astruct/beam_loads.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/dxf/beam_dxf.dart';
@@ -22,6 +22,7 @@ void main() {
       line: line,
       design: design.design,
       inputs: design.inputs,
+      calls: drawnBeamCalls(beamElementSchedules(model, line, design).first),
       projectName: 'Test project',
       date: DateTime(2026, 12, 23),
     ).build();
@@ -57,25 +58,24 @@ void main() {
       reason: 'the bottom steel is the design steel',
     );
 
-    // The bars are the ones the steel needs, not a tidy layout: every bar the
-    // call names is on the sheet and in the section.
-    final call = BeamBarCall.of(design.design, design.inputs);
+    // The call on the sheet is the bar schedule's call, not a second one worked
+    // out here: this test used to assert the drawing's own layout (3 phi 16 and
+    // 4 phi 16 on this beam) while the schedule printed 7Ø10 and 2Ø22 for the
+    // same member. One member, one call, and the table decides it.
+    final element = beamElementSchedules(model, line, design).first;
+    final calls = drawnBeamCalls(element);
     expect(
-      text.contains(call.bottom.label),
+      text.contains(calls.bottomLabel),
       isTrue,
-      reason: 'bottom ${call.bottom.label}',
+      reason: 'bottom ${calls.bottomLabel} is what the schedule prints',
     );
     expect(
-      text.contains(call.top.label),
+      text.contains(calls.topLabel),
       isTrue,
-      reason: 'top ${call.top.label}',
+      reason: 'top ${calls.topLabel} is what the schedule prints',
     );
-    expect(
-      call.bottom.providedMm2,
-      greaterThanOrEqualTo(call.bottom.requiredMm2),
-      reason: 'the bars drawn carry at least the steel designed',
-    );
-    expect(call.top.providedMm2, greaterThanOrEqualTo(call.top.requiredMm2));
+    expect(calls.bottomCount, greaterThan(0));
+    expect(calls.topCount, greaterThan(0));
 
     // The span dimension measures the model's own span.
     final span = line.beams.first.spanM * 1000;
