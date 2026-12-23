@@ -268,16 +268,12 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
     ];
   }
 
+  /// Built from [GapKind] itself, so the legend cannot describe a label the rows
+  /// have stopped printing.
   Widget _closingNote() => Text(
-    tr(
-      'A row that prints no number says why where the number would be, and which of three things '
-      'it is: NOT DESIGNED means the app has no design for that element yet (the row names the '
-      'workbook tab where his does design it, unless neither product does); NO BAR CALL means the '
-      'element is designed but its engine chooses no bar for that steel; SAMPLE INPUT means the '
-      'element is designed from a sample or a default input rather than from this building. None of '
-      'these lengths carries an anchorage or a lap the app has not transcribed, and no count is '
-      'typed in anywhere: each one is the element\'s own engine\'s.',
-    ),
+    '${tr('A row that prints no number says which of these it is, in the label it carries:')} '
+    '${GapKind.values.map((g) => '${tr(g.label)} - ${tr(g.description)}').join('; ')}. '
+    '${tr('None of these lengths carries an anchorage or a lap the app has not transcribed, and no count is typed in anywhere: each one is the element\'s own engine\'s.')}',
     style: TextStyle(
       fontFamily: 'Manrope',
       fontFamilyFallback: const ['NotoSansArabic'],

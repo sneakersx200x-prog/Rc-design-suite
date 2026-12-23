@@ -168,6 +168,21 @@ extension GapKindLabel on GapKind {
     GapKind.noBarCall => 'NO BAR CALL',
     GapKind.sampleInput => 'SAMPLE INPUT',
   };
+
+  /// What the label means, in one clause. The page's legend is built from these
+  /// so it cannot describe a label the rows no longer print.
+  String get description => switch (this) {
+    GapKind.notBuiltYet =>
+      'the app has no design for that element yet, and the row names the workbook '
+          'tab where his does design it',
+    GapKind.notInEither =>
+      'neither product designs it, so there is no gap to close',
+    GapKind.noBarCall =>
+      'the element is designed, but its engine chooses no bar for that steel',
+    GapKind.sampleInput =>
+      'the element is designed from a sample or a default input, not from this '
+          'building',
+  };
 }
 
 /// One line of the schedule. Every bar the app can count is one of these; a bar

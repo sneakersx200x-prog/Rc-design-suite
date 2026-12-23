@@ -499,6 +499,22 @@ const Map<String, String> _ar = {
   'NOT DESIGNED': 'غير مصمم',
   'NO BAR CALL': 'لا نداء حديد',
   'SAMPLE INPUT': 'مدخلات عينة',
+  'the app has no stair design, so there is no bar to count; his workbook designs stairs on tab 29 «السلالم Stairs», a real design sheet that cites 6-2-1-1-1, 6-2-1-2 and 6-2-1-3 (pages 6-3 to 6-7) and returns a verdict, so this is a gap in the app, not a feature the product never had':
+      'التطبيق ليس عنده تصميم سلالم، فلا يوجد سيخ يُعد؛ وشيته يصمم السلالم على تبويب \u206829\u2069 «السلالم Stairs»، ورقة تصميم حقيقية تستشهد بـ \u20686-2-1-1-1\u2069 و\u20686-2-1-2\u2069 و\u20686-2-1-3\u2069 (ص \u20686-3\u2069 إلى \u20686-7\u2069) وتخرج حكماً، فهذه ثغرة في التطبيق لا خاصية لم تكن في المنتج',
+  'Before a stair schedule can exist the module needs four things it does not have: the flight geometry (going, riser, flights, clear width, waist thickness); the loads (waist self-weight on the slope, finishes, live); the design itself (waist slab bending and shear, or the landing beams if the stair is carried on them); and the bar layout rules (the main bars of each flight, the distribution steel, and where a bar stops at a landing).':
+      'قبل أن يوجد جدول سلالم يحتاج الموديول أربعة أشياء ليست فيه: هندسة القلبة (الدرج، القائمة، القلبات، العرض الصافي، سمك الخصر)؛ والأحمال (وزن الخصر على الميل، والتشطيبات، والحي)؛ والتصميم نفسه (انحناء وقص بلاطة الخصر، أو كمرات البسطة إذا كانت السلالم محمولة عليها)؛ وقواعد توزيع الحديد (أسياخ كل قلبة، وحديد التوزيع، وأين يقف السيخ عند البسطة).',
+  'A row that prints no number says which of these it is, in the label it carries:':
+      'السطر الذي لا يطبع رقماً يقول أي واحد من هؤلاء هو، في العلامة التي يحملها:',
+  'the app has no design for that element yet, and the row names the workbook tab where his does design it':
+      'التطبيق ليس عنده تصميم لهذا العنصر بعد، والسطر يسمّي ورقة الشيت التي يصممها عليها هو',
+  'neither product designs it, so there is no gap to close':
+      'لا أحد من المنتجين يصممه، فلا توجد ثغرة تُغلق',
+  'the element is designed, but its engine chooses no bar for that steel':
+      'العنصر مصمم، لكن محركه لا يختار حديداً لهذا التسليح',
+  'the element is designed from a sample or a default input, not from this building':
+      'العنصر مصمم من مدخل عينة أو مدخل افتراضي، لا من هذا المبنى',
+  'None of these lengths carries an anchorage or a lap the app has not transcribed, and no count is typed in anywhere: each one is the element\'s own engine\'s.':
+      'ولا طول من هذه الأطوال يحمل تثبيتاً أو تراكباً لم ينقله التطبيق، ولا عدد مكتوب بيد في أي مكان: كل واحد منها من محرك العنصر نفسه.',
   'Link length: two sides each way inside a {0} mm cover, plus a 10 d hook at each end, the same rule the column engine uses for its stirrups.':
       'طول الكانة: ضلعان في كل اتجاه داخل غطاء \u2068{0}\u2069 مم، زائد خطاف \u206810 d\u2069 في كل نهاية، وهي القاعدة نفسها التي يستخدمها محرك الأعمدة لكاناته.',
   'The count is one column of this group: {0} bars on one face and {1} on the other, {2} in all.':
@@ -519,8 +535,6 @@ const Map<String, String> _ar = {
       'لا أحد من المنتجين يصمم خزاناً: شيت المستخدم ليس فيه ورقة تصميم خزان أصلاً، بل حاسبة منفصلة داخل تبويب \u206823\u2069 «Engineering Formula Library» ورأسها نفسه يقول إنها تقرأ من غيرها ولا تغذي شيئاً (تبويب \u206826\u2069 «Chart» يعرضها وتبويب \u206816\u2069 «القطاعات Sections» يرسمها). فلا شيء يُجدول في أي من المنتجين، ولا يُؤلف له رقم.',
   'the wall design produced no steel area, so there is nothing to count; the row is blocked on the wall chooser as well':
       'تصميم الحافة لم ينتج مساحة حديد، فلا يوجد ما يُعد؛ والسطر موقوف على منتقي الحوائط كذلك',
-  'the app has no stair design, so there is no bar to count. Before a schedule can exist the module needs four things it does not have: the flight geometry (going, riser, flights, clear width, waist thickness); the loads (waist self-weight on the slope, finishes, live); the design itself (waist slab bending and shear, or the landing beams if the stair is carried on them); and the bar layout rules (the main bars of each flight, the distribution steel, and where a bar stops at a landing). That is a module, not a row: nothing here can be counted until it exists. His workbook designs stairs on tab 29 «السلالم Stairs», a real design sheet: it cites 6-2-1-1-1, 6-2-1-2 and 6-2-1-3 (ص 6-3 to 6-7), takes the going, the riser, the goings, the width, the waist and the bearing, and returns a verdict. So this is a gap in the app, not a feature the product never had.':
-      'التطبيق ليس عنده تصميم سلالم، فلا يوجد سيخ يُعد. وقبل أن يوجد جدول يحتاج الموديول أربعة أشياء ليست فيه: هندسة القلبة (الدرج، القائمة، القلبات، العرض الصافي، سمك الخصر)؛ والأحمال (وزن الخصر على الميل، والتشطيبات، والحي)؛ والتصميم نفسه (انحناء وقص بلاطة الخصر، أو كمرات البسطة إذا كانت السلالم محمولة عليها)؛ وقواعد توزيع الحديد (أسياخ كل قلبة، وحديد التوزيع، وأين يقف السيخ عند البسطة). هذا موديول لا سطر: لا شيء هنا يمكن عده حتى يوجد. وشيته يصمم السلالم على تبويب \u206829\u2069 «السلالم Stairs»، ورقة تصميم حقيقية: تستشهد بـ \u20686-2-1-1-1\u2069 و\u20686-2-1-2\u2069 و\u20686-2-1-3\u2069 (ص \u20686-3\u2069 إلى \u20686-7\u2069)، وتأخذ الدرج والقائمة والدرجات والعرض والخصر والارتكاز، وتخرج حكماً. فهذه ثغرة في التطبيق لا خاصية لم تكن في المنتج.',
   'the app has no hollow-block slab design yet, so there is nothing to count; his workbook designs it on tab 6 «البلاطات Slabs», one of the four slab systems it branches on, so this is a gap in the app, not a feature the product never had':
       'التطبيق ليس عنده تصميم بلاطة هولوك بلوك بعد، فلا يوجد ما يُعد؛ وشيته يصممها على تبويب \u20686\u2069 «البلاطات Slabs»، وهي واحدة من أربعة أنظمة بلاطات يتفرع عليها، فهذه ثغرة في التطبيق لا خاصية لم تكن في المنتج',
   'the app has no waffle slab design yet, so there is nothing to count; his workbook designs it on tab 6 «البلاطات Slabs», one of the four slab systems it branches on, so this is a gap in the app, not a feature the product never had':

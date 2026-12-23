@@ -730,17 +730,18 @@ ElementSchedule stairGapSchedule() => ElementSchedule(
       role: 'all bars',
       gap: GapKind.notBuiltYet,
       cannotCount:
-          'the app has no stair design, so there is no bar to count. Before a '
-          'schedule can exist the module needs four things it does not have: the flight '
-          'geometry (going, riser, flights, clear width, waist thickness); the loads (waist '
-          'self-weight on the slope, finishes, live); the design itself (waist slab bending '
-          'and shear, or the landing beams if the stair is carried on them); and the bar '
-          'layout rules (the main bars of each flight, the distribution steel, and where a '
-          'bar stops at a landing). That is a module, not a row: nothing here can be counted '
-          'until it exists. His workbook designs stairs on tab 29 «السلالم Stairs», a real design '
-          'sheet: it cites 6-2-1-1-1, 6-2-1-2 and 6-2-1-3 (ص 6-3 to 6-7), takes the going, the '
-          'riser, the goings, the width, the waist and the bearing, and returns a verdict. So '
-          'this is a gap in the app, not a feature the product never had.',
+          'the app has no stair design, so there is no bar to count; his workbook designs '
+          'stairs on tab 29 «السلالم Stairs», a real design sheet that cites 6-2-1-1-1, '
+          '6-2-1-2 and 6-2-1-3 (pages 6-3 to 6-7) and returns a verdict, so this is a gap in '
+          'the app, not a feature the product never had',
     ),
+  ],
+  notes: [
+    'Before a stair schedule can exist the module needs four things it does not have: the '
+        'flight geometry (going, riser, flights, clear width, waist thickness); the loads '
+        '(waist self-weight on the slope, finishes, live); the design itself (waist slab '
+        'bending and shear, or the landing beams if the stair is carried on them); and the '
+        'bar layout rules (the main bars of each flight, the distribution steel, and where a '
+        'bar stops at a landing).',
   ],
 );
