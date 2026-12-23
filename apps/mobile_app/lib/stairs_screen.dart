@@ -814,13 +814,14 @@ class _StairsScreenState extends State<StairsScreen> {
           ? '${s.risersTotal} risers of ${s.riserMm.round()} mm make '
                 '${(rise / 1000).toStringAsFixed(2)} m, which is the storey in '
                 'the building'
-          : '${s.risersTotal} risers of ${s.riserMm.round()} mm make '
-                '${(rise / 1000).toStringAsFixed(2)} m, and the storey in the '
-                'building is ${(storeyMm / 1000).toStringAsFixed(2)} m: the '
-                'stair is ${(diff / 1000).toStringAsFixed(2)} m '
+          : 'the height is what is wrong here, not the design: '
+                '${s.risersTotal} risers of ${s.riserMm.round()} mm make '
+                '${(rise / 1000).toStringAsFixed(2)} m and the storey is '
+                '${(storeyMm / 1000).toStringAsFixed(2)} m, so the stair is '
+                '${(diff / 1000).toStringAsFixed(2)} m '
                 '${rise < storeyMm ? 'short of the floor' : 'over the storey'}. '
-                'Set floor to floor to ${storeyMm.round()} mm, or the storey to '
-                '${(rise / 1000).toStringAsFixed(2)} m',
+                'Set floor to floor to ${storeyMm.round()} mm and the risers '
+                'are counted again from the height',
     );
   }
 

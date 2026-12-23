@@ -237,6 +237,96 @@ void main() {
     expect(headline, contains('${d.availableMm.round()} mm available'));
   });
 
+  test('the storeys in use: 2.90 to 3.50 m, and 20 or 21 risers', () {
+    // The heights a Cairene floor actually is, checked one by one rather than
+    // through the sweep's 20 mm grid.
+    for (final h in [2900.0, 3000.0, 3100.0, 3200.0, 3500.0]) {
+      checkOne(
+        StairSpaceInput(
+          floorHeightMm: h,
+          openingLengthMm: 2600,
+          openingWidthMm: 3400,
+        ),
+        const StairInput(),
+        'storey ${h.round()} mm',
+      );
+    }
+
+    // The tall ones: 20 and 21 risers. The riser has to stay a riser.
+    for (final n in [20, 21]) {
+      final si = StairSpaceInput(
+        floorHeightMm: n * 165.0,
+        openingLengthMm: 2600,
+        openingWidthMm: 3400,
+      );
+      final s = StairSpaceSolver.solve(si);
+      expect(s.risersTotal, n, reason: '$n risers');
+      expect(s.riserMm, lessThanOrEqualTo(StairRules.riserMax.value + 0.5));
+      expect(
+        s.riserMm,
+        greaterThanOrEqualTo(StairRules.riserMin.value - 0.5),
+        reason: 'a $n-riser stair must not be a row of trip edges',
+      );
+      expect(s.comfortMm, greaterThanOrEqualTo(StairRules.comfortMin.value - 0.5));
+      expect(s.comfortMm, lessThanOrEqualTo(StairRules.comfortMax.value + 0.5));
+      checkOne(si, const StairInput(), '$n risers');
+    }
+  });
+
+  test('the plan and the section draw the goings, the caption counts the risers', () {
+    // The plan draws one line per going and the section cuts along the same
+    // flight, so both show 8 steps for a 9-riser flight: the ninth riser is the
+    // step onto the landing, and it is drawn as the landing's own edge, not as
+    // a step inside the flight.
+    final d = _detail(
+      const StairSpaceInput(floorHeightMm: 3000),
+      const StairInput(),
+    );
+    final s = d.space;
+    expect(s.goingsPerFlightList, isNotEmpty);
+    for (var i = 0; i < d.flights.length; i++) {
+      final f = d.flights[i];
+      expect(
+        f.spanMm,
+        closeTo(s.goingsPerFlightList[i] * s.treadMm, 1e-6),
+        reason: 'flight ${i + 1} is cut to its goings, not to its risers',
+      );
+      expect(f.risers, s.goingsPerFlightList[i] + 1);
+    }
+  });
+
+  test('the riser and the going are checks, with the limit printed', () {
+    final d = _detail(const StairSpaceInput(), const StairInput());
+    final c = d.checks.firstWhere(
+      (c) => c.name == 'Riser, going and the comfort relation',
+    );
+    expect(c.passes, isTrue);
+    expect(c.detail, contains('riser 167 mm'));
+    expect(c.detail, contains('170'));
+    expect(c.detail, contains('270'));
+    // The code limit and the practice limit are named apart, never blended.
+    expect(c.source, contains('119/2008'));
+    expect(c.source, contains('practice'));
+  });
+
+  test('a new floor height counts the risers again', () {
+    // 2.664 m is 16 risers of 166.5; 3.10 m is 19 risers of 163.2. The count is
+    // not carried over: it comes from the height every time.
+    final short = StairSpaceSolver.solve(
+      const StairSpaceInput(floorHeightMm: 2664),
+    );
+    final tall = StairSpaceSolver.solve(
+      const StairSpaceInput(floorHeightMm: 3100),
+    );
+    expect(short.risersTotal, 16);
+    expect(tall.risersTotal, 19);
+    expect(tall.riserMm, closeTo(3100 / 19, 1e-9));
+    for (final s in [short, tall]) {
+      expect(s.riseFromRisers, closeTo(s.riseMm, 1e-6));
+      expect(s.riserMm, inInclusiveRange(100, 170));
+    }
+  });
+
   test('the height he is looking at: 3.00 m is 18 risers, and 2.664 m is 16', () {
     final three = _detail(const StairSpaceInput(), const StairInput());
     expect(three.space.risersTotal, 18);

@@ -587,6 +587,36 @@ class StairDetailer {
       ),
     );
 
+    // The geometry limits, as a check beside the steel: the riser and the going
+    // are what a stair is walked on, and a stair that is 22 risers of 136 mm is
+    // not a stair. The solver refuses these before it draws anything; the check
+    // prints the number and the limit it is judged against, so the screen says
+    // why rather than only that.
+    final riserOk = space.riserMm <= StairRules.riserMax.value + 0.5 &&
+        space.riserMm >= StairRules.riserMin.value - 0.5;
+    final goingOk = space.treadMm >= StairRules.treadMin.value - 0.5 &&
+        space.treadMm <= StairRules.treadMax.value + 0.5;
+    final comfortOk = space.comfortMm >= StairRules.comfortMin.value - 0.5 &&
+        space.comfortMm <= StairRules.comfortMax.value + 0.5;
+    checks.add(
+      StairCheck(
+        name: 'Riser, going and the comfort relation',
+        passes: riserOk && goingOk && comfortOk,
+        detail:
+            'riser ${space.riserMm.toStringAsFixed(0)} mm in '
+            '${StairRules.riserMin.value.round()} to '
+            '${StairRules.riserMax.value.round()}, going '
+            '${space.treadMm.toStringAsFixed(0)} mm in '
+            '${StairRules.treadMin.value.round()} to '
+            '${StairRules.treadMax.value.round()}, 2R + T = '
+            '${space.comfortMm.toStringAsFixed(0)} mm in '
+            '${StairRules.comfortMin.value.round()} to '
+            '${StairRules.comfortMax.value.round()}',
+        source:
+            'riser 170 mm and going 270 mm: ${StairRules.buildingCode}. '
+            'Riser 100 mm, going 320 mm and 2R + T: practice, no clause',
+      ),
+    );
     checks.add(
       StairCheck(
         name: 'Main steel provided against required',
