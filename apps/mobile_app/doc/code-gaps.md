@@ -150,3 +150,19 @@ a missing sheet.
 So: no tank sheet until a tank engine exists. When one does, it arrives the way
 the stair did - an engine with a test against his own case, then `lib/dxf/` reads
 it.
+
+## Coverage gap: the reads from his workbook
+
+`test/goldens_file_test.dart` has eight tests that open his workbook
+(`b498-153735a0-353aeb56.xlsx`) and print what it holds: the home capture, the
+slab results, the pile cap checks and its three tabs, the column detail, the
+combined footing and the footing tabs. The file is 15 MB of his own work and he
+edits it daily, so it is not in the repository: a copy would be a conflict on
+every edit and CI would run against a stale one.
+
+Those tests are skipped when the file is absent, with the reason on the run:
+`requires the user's workbook (not in the repo) - this path is not covered by
+CI`. This is a gap in coverage, not a defect: the reads are exercised on his
+machine, and nowhere else. A synthetic fixture would close it only for a test
+that reads cells it already knows; these compare the screen against his numbers,
+so a made-up workbook would assert a screen against made-up numbers.
