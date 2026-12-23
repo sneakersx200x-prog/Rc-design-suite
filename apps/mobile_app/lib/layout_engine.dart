@@ -47,10 +47,11 @@ class SitePoint {
 /// plus the cover to the boundary), not a code clause.
 const double kEdgeClearanceM = 0.25;
 
-/// The column the app draws, from his workbook's own column schedule: 500 x 500
-/// for the lower group (BuildingModel.columnSideM). It is the width that has to
-/// fit twice in the gap between two columns.
-const double kColumnSideM = 0.50;
+/// The column width used when the project has no column sections of its own:
+/// his workbook's schedule gives 500 x 500 for the lower group
+/// (BuildingModel.columnSideM). A project that has designed its columns passes
+/// the largest of them in, and this is only the fallback.
+const double kDefaultColumnSideM = 0.50;
 
 /// How far a footing must project beyond the column face: enough for the dowel
 /// to be developed and the mesh to be covered on that side. Engineering origin,
@@ -74,8 +75,11 @@ const double kFootingWorkingGapM = 0.30;
 ///
 /// It is computed here rather than typed into the layout, so the number on
 /// screen and the number the merge uses are the same number.
-double get minColumnSpacingM =>
-    kColumnSideM + 2 * kFootingProjectionM + kFootingWorkingGapM;
+double minColumnSpacingFor(double columnSideM) =>
+    columnSideM + 2 * kFootingProjectionM + kFootingWorkingGapM;
+
+/// The same with the fallback column.
+double get minColumnSpacingM => minColumnSpacingFor(kDefaultColumnSideM);
 
 /// A panel longer than this ratio of its short span is designed one-way, where
 /// ECP 203-2025 Table 4-10 (p.4-65) governs and the two-way thickness rule used
@@ -328,6 +332,7 @@ class SiteInput {
     this.deadLoadKnm2,
     this.minBayM,
     this.minSpacingM,
+    this.columnSideM,
     this.slopePercent,
     this.slopeDirectionDeg,
     this.use = '',
@@ -352,6 +357,11 @@ class SiteInput {
   /// The smallest centre-to-centre distance between two columns, when the
   /// engineer wants one other than the computed [minColumnSpacingM].
   final double? minSpacingM;
+
+  /// The widest column the project has designed, m. The spacing limit is the
+  /// column plus its footing projection on both sides plus the gap two footings
+  /// need, so a 300 mm column allows 1.00 m and a 500 mm one 1.20 m.
+  final double? columnSideM;
 
   /// Ground slope, percent, falling towards [slopeDirectionDeg] (0 = +x).
   final double? slopePercent;
@@ -558,6 +568,7 @@ class LayoutSuggestion {
     required this.mergedCandidates,
     required this.droppedNearBoundary,
     required this.minSpacingM,
+    required this.columnSideM,
     required this.closestPairM,
     required this.closestPair,
   });
@@ -601,6 +612,9 @@ class LayoutSuggestion {
   /// The smallest centre-to-centre distance the layout allows between two
   /// columns, m, and the closest pair it actually produced.
   final double minSpacingM;
+
+  /// The column width the spacing limit was computed from, m.
+  final double columnSideM;
   final double closestPairM;
   final String closestPair;
 
@@ -630,31 +644,30 @@ class LayoutSuggestion {
   }
 
   Map<String, dynamic> toJson() => {
-    'areaM2': areaM2,
-    'angleDeg': angleDeg,
-    'baysU': baysU,
-    'baysV': baysV,
-    'maxShortSpanM': maxShortSpanM,
-    'governingBetaP': governingBetaP,
-    'orientationsTried': orientationsTried,
-    'levelDropM': levelDropM,
-    'mergedCandidates': mergedCandidates,
-    'droppedNearBoundary': droppedNearBoundary,
-    'minSpacingM': minSpacingM,
-    'closestPairM': closestPairM,
-    'closestPair': closestPair,
-    'boundary': [
-      for (final p in boundary) [p.x, p.y],
-    ],
-    'columns': [for (final c in columns) c.toJson()],
-    'panels': [for (final p in panels) p.toJson()],
-    'reasons': [
-      for (final r in reasons) {'text': r.text, 'source': r.source},
-    ],
-    'warnings': [
-      for (final w in warnings) {'text': w.text, 'severe': w.severe},
-    ],
-  };
+        'areaM2': areaM2,
+        'angleDeg': angleDeg,
+        'baysU': baysU,
+        'baysV': baysV,
+        'maxShortSpanM': maxShortSpanM,
+        'governingBetaP': governingBetaP,
+        'orientationsTried': orientationsTried,
+        'levelDropM': levelDropM,
+        'mergedCandidates': mergedCandidates,
+        'droppedNearBoundary': droppedNearBoundary,
+        'minSpacingM': minSpacingM,
+        'columnSideM': columnSideM,
+        'closestPairM': closestPairM,
+        'closestPair': closestPair,
+        'boundary': [for (final p in boundary) [p.x, p.y]],
+        'columns': [for (final c in columns) c.toJson()],
+        'panels': [for (final p in panels) p.toJson()],
+        'reasons': [
+          for (final r in reasons) {'text': r.text, 'source': r.source}
+        ],
+        'warnings': [
+          for (final w in warnings) {'text': w.text, 'severe': w.severe}
+        ],
+      };
 }
 
 /// ---------------------------------------------------------------- engine --
@@ -669,21 +682,8 @@ class _Candidate {
 }
 
 class _Frame {
-  _Frame(
-    this.angle,
-    this.e1,
-    this.e2,
-    this.uMin,
-    this.uMax,
-    this.vMin,
-    this.vMax,
-    this.baysU,
-    this.baysV,
-    this.candidates,
-    this.merged,
-    this.dropped,
-    this.relaxedMin,
-  );
+  _Frame(this.angle, this.e1, this.e2, this.uMin, this.uMax, this.vMin, this.vMax, this.baysU, this.baysV,
+      this.candidates, this.merged, this.dropped, this.relaxedMin, this.added);
   final double angle;
   final SitePoint e1, e2;
   final double uMin, uMax, vMin, vMax;
@@ -693,6 +693,10 @@ class _Frame {
 
   /// True when the smallest-bay limit could not be met and was dropped.
   final bool relaxedMin;
+
+  /// Columns added along the boundary after the merge, so no edge beam is left
+  /// spanning more than a bay.
+  final int added;
 
   double get width => uMax - uMin;
   double get depth => vMax - vMin;
@@ -938,21 +942,40 @@ _Frame _buildFrame(
     kept.add(c);
   }
 
-  return _Frame(
-    angle,
-    e1,
-    e2,
-    uMin,
-    uMax,
-    vMin,
-    vMax,
-    List<double>.generate(nU, (_) => bayU),
-    List<double>.generate(nV, (_) => bayV),
-    kept,
-    merged,
-    dropped,
-    plan.relaxedMin,
-  );
+  // A merge can leave a boundary run longer than a bay. That is a beam, not a
+  // column, so the fix belongs here: put a column back in the middle of the run,
+  // as long as the spacing rule leaves room for one. If it does not, the run
+  // stays and is reported.
+  var added = 0;
+  for (var pass = 0; pass < 6; pass++) {
+    var changed = false;
+    for (var i = 0; i < poly.length && !changed; i++) {
+      final a = poly[i], b = poly[(i + 1) % poly.length];
+      final len = a.distanceTo(b);
+      if (len < 1e-9) continue;
+      final ts = <double>[];
+      for (final c in kept) {
+        if (_distanceToSegment(c.at, a, b) > 0.05) continue;
+        ts.add((c.at - a).dot(b - a) / (len * len));
+      }
+      if (ts.length < 2) continue;
+      ts.sort();
+      for (var k = 0; k < ts.length - 1; k++) {
+        if ((ts[k + 1] - ts[k]) * len <= edgeMax + 1e-9) continue;
+        final at = a + (b - a).scaled((ts[k] + ts[k + 1]) / 2);
+        if (kept.any((c) => c.at.distanceTo(at) < spacingM - 1e-9)) continue;
+        kept.add(_Candidate(at, 'edge'));
+        added++;
+        changed = true;
+        break;
+      }
+    }
+    if (!changed) break;
+  }
+
+  return _Frame(angle, e1, e2, uMin, uMax, vMin, vMax,
+      List<double>.generate(nU, (_) => bayU), List<double>.generate(nV, (_) => bayV),
+      kept, merged, dropped, plan.relaxedMin, added);
 }
 
 /// The suggested layout. Throws [StateError] when the inputs are incomplete:
@@ -965,7 +988,8 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
 
   final poly = _normaliseBoundary(input.boundary);
   final area = polygonArea(poly);
-  final spacing = input.minSpacingM ?? minColumnSpacingM;
+  final columnSide = input.columnSideM ?? kDefaultColumnSideM;
+  final spacing = input.minSpacingM ?? minColumnSpacingFor(columnSide);
   final thickness = input.slabThicknessMm!;
   final fy = input.fyMpa!;
   final floors = input.floors!;
@@ -1246,37 +1270,28 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
   );
   final cornerCount = columns.where((c) => c.kind == 'corner').length;
   final edgeCount = columns.where((c) => c.kind == 'edge').length;
-  reasons.add(
-    LayoutReason(
-      '{0} columns: {1} at the plot corners, {2} on the boundary, {3} inside. A boundary corner is a support, not a '
-          'place to span across; the boundary columns stand where the grid lines cross the edge, and where the spacing rule '
-          'removed one, the gap it left is listed below.',
-      [
-        '${columns.length}',
-        '$cornerCount',
-        '$edgeCount',
-        '${columns.length - cornerCount - edgeCount}',
-      ],
-      'engineering origin (geometry)',
-    ),
-  );
-  reasons.add(
-    LayoutReason(
-      'No two columns are closer than {0} m. The closest pair is {1} at {2} m. The limit is {3} m = {4} m column + '
-          '2 x {5} m footing projection + {6} m clear between two footings: below that the pair is one column on a combined '
-          'footing, so it is merged into one.',
-      [
-        spacing.toStringAsFixed(2),
-        closestPair.isEmpty ? '-' : closestPair,
-        closest.toStringAsFixed(2),
-        spacing.toStringAsFixed(2),
-        kColumnSideM.toStringAsFixed(2),
-        kFootingProjectionM.toStringAsFixed(2),
-        kFootingWorkingGapM.toStringAsFixed(2),
-      ],
-      'engineering origin (footing geometry), computed in minColumnSpacingM',
-    ),
-  );
+  reasons.add(LayoutReason(
+    '{0} columns: {1} at the plot corners, {2} on the boundary, {3} inside. A boundary corner is a support, not a '
+    'place to span across; the boundary columns stand where the grid lines cross the edge, and where the spacing rule '
+    'removed one, the gap it left is listed below.',
+    ['${columns.length}', '$cornerCount', '$edgeCount', '${columns.length - cornerCount - edgeCount}'],
+    'engineering origin (geometry)',
+  ));
+  reasons.add(LayoutReason(
+    'No two columns are closer than {0} m. The closest pair is {1} at {2} m. The limit is {3} m = {4} m column + '
+    '2 x {5} m footing projection + {6} m clear between two footings: below that the pair is one column on a combined '
+    'footing, so it is merged into one.',
+    [
+      spacing.toStringAsFixed(2),
+      closestPair.isEmpty ? '-' : closestPair,
+      closest.toStringAsFixed(2),
+      spacing.toStringAsFixed(2),
+      columnSide.toStringAsFixed(2),
+      kFootingProjectionM.toStringAsFixed(2),
+      kFootingWorkingGapM.toStringAsFixed(2),
+    ],
+    'engineering origin (footing geometry), computed in minColumnSpacingM',
+  ));
   final tributarySum = columns.fold<double>(0, (a, c) => a + c.tributaryM2);
   reasons.add(
     LayoutReason(
@@ -1326,6 +1341,15 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
         'computed from your slope',
       ),
     );
+  }
+  if (frame.added > 0) {
+    reasons.add(LayoutReason(
+      '{0} column(s) were put back along the boundary after the merge, so no edge beam is left spanning more than a '
+      'bay. Each one sits in the middle of a run that the spacing rule had emptied, and is clear of both ends by the '
+      '{1} m limit.',
+      ['${frame.added}', spacing.toStringAsFixed(2)],
+      'engineering origin (edge beam within a bay)',
+    ));
   }
   if (frame.merged > 0) {
     reasons.add(
@@ -1479,6 +1503,7 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
     mergedCandidates: frame.merged,
     droppedNearBoundary: frame.dropped,
     minSpacingM: spacing,
+    columnSideM: columnSide,
     closestPairM: closest,
     closestPair: closestPair,
   );

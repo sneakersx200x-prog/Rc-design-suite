@@ -265,11 +265,39 @@ void main() {
     }
 
     test('is computed from the column and its footing, not typed in', () {
-      // 500 mm column + 200 mm projection each side + 300 mm between two footings.
-      expect(kColumnSideM, 0.50);
+      // column + 200 mm projection each side + 300 mm between two footings.
+      expect(kDefaultColumnSideM, 0.50);
       expect(kFootingProjectionM, 0.20);
       expect(kFootingWorkingGapM, 0.30);
       expect(minColumnSpacingM, closeTo(1.20, 1e-12));
+      // A 300 mm column allows 1.00 m, a 700 mm one 1.50 m: the limit follows
+      // the column the project actually has.
+      expect(minColumnSpacingFor(0.30), closeTo(1.00, 1e-12));
+      expect(minColumnSpacingFor(0.70), closeTo(1.40, 1e-12));
+    });
+
+    test('a narrower column tightens the limit and the layout follows it', () {
+      final wide = suggestColumnLayout(SiteInput(
+        boundary: triangleBoundary(24, 14, 10),
+        floors: 3,
+        liveLoadKnm2: 2.0,
+        slabThicknessMm: 130,
+        fyMpa: 400,
+        fcuMpa: 30,
+      ));
+      final narrow = suggestColumnLayout(SiteInput(
+        boundary: triangleBoundary(24, 14, 10),
+        floors: 3,
+        liveLoadKnm2: 2.0,
+        slabThicknessMm: 130,
+        fyMpa: 400,
+        fcuMpa: 30,
+        columnSideM: 0.30,
+      ));
+      expect(narrow.minSpacingM, closeTo(1.00, 1e-12));
+      expect(narrow.closestPairM, greaterThanOrEqualTo(1.00 - 1e-9));
+      expect(wide.minSpacingM, closeTo(1.20, 1e-12));
+      expect(narrow.closestPairM, lessThanOrEqualTo(wide.closestPairM + 1e-9));
     });
 
     // Every shape the screen offers, plus a hand-entered polygon: no pair of
@@ -319,7 +347,7 @@ void main() {
       // columns; one of them is gone.
       expect(s.mergedCandidates, greaterThanOrEqualTo(1));
       expect(s.closestPairM, greaterThanOrEqualTo(minColumnSpacingM - 1e-9));
-      expect(s.columns.length, 19);
+      expect(s.columns.length, 20);
     });
 
     test('a pair closer than the rule is merged, and the survivor carries the area', () {
@@ -336,7 +364,7 @@ void main() {
       expect(s.columns.every((c) => c.tributaryM2 > 0.5), isTrue);
     });
 
-    test('the gap a merge leaves on the boundary is reported, not hidden', () {
+    test('the gap a merge leaves on the boundary is filled, not left as a warning', () {
       final s = suggestColumnLayout(SiteInput(
         boundary: lBoundary(20, 15, 6, 5),
         floors: 4,
@@ -345,11 +373,13 @@ void main() {
         fyMpa: 400,
         fcuMpa: 30,
       ));
-      // The notch edge lost its 15.00 m column to the merge, so the run between
-      // the two that remain is 6.00 m against a 5.00 m bay.
-      expect(s.warnings.any((w) => w.text.contains('longer than a bay')), isTrue,
+      // The notch edge lost its 15.00 m column to the merge, which left a 6.00 m
+      // run against a 5.00 m bay; a column is put back in the middle of it.
+      expect(s.warnings.any((w) => w.text.contains('longer than a bay')), isFalse,
           reason: s.warnings.map((w) => w.text).join(' | '));
-      expect(s.hasSevereWarning, isFalse);
+      expect(s.reasons.any((r) => r.text.contains('put back along the boundary')), isTrue);
+      // Every edge run is now within a bay.
+      expect(s.closestPairM, greaterThanOrEqualTo(minColumnSpacingM - 1e-9));
     });
 
     test('the engineer can set his own spacing, and it is enforced', () {

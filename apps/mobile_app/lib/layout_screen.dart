@@ -10,6 +10,8 @@
 // off the axes, or not a rectangle) is not offered to it at all rather than
 // straightened into one.
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
@@ -149,6 +151,23 @@ class _LayoutScreenState extends State<LayoutScreen> {
     return null;
   }
 
+  /// The widest column the project has designed, m, or the fallback 0.50 when it
+  /// has none. The spacing limit is built from it, so a project with 300 mm
+  /// columns is not held to a 500 mm column's limit.
+  double get _projectColumnSideM {
+    final m = AppState.instance.project?.modules['columns'];
+    var side = 0.0;
+    if (m != null) {
+      for (final e in m.entries) {
+        final v = e.value;
+        if (v is num && (e.key.endsWith(':b') || e.key.endsWith(':h'))) {
+          side = math.max(side, v.toDouble());
+        }
+      }
+    }
+    return side > 0 ? side / 1000 : kDefaultColumnSideM;
+  }
+
   SiteInput? get _input {
     final b = _boundary();
     if (b == null) return null;
@@ -161,6 +180,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
       fyMpa: double.tryParse(_fy.text.trim()),
       fcuMpa: double.tryParse(AppState.instance.text('slab', 'fcu', '30')),
       minBayM: double.tryParse(_minBay.text.trim()),
+      columnSideM: _projectColumnSideM,
       slopePercent: slopeText.isEmpty ? null : double.tryParse(slopeText),
       slopeDirectionDeg: slopeText.isEmpty
           ? null
