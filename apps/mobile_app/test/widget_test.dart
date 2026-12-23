@@ -1,11 +1,29 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:monsha/launch_intro.dart';
 import 'package:monsha/main.dart';
+
+/// The opening film lies over the splash and ends on a tap anywhere. A test has
+/// no decoder, so the film never ends by itself and its poster stays over the
+/// button: this is the tap a person gives it. Without it the tap on "Get
+/// started" lands on the poster and the screen never opens.
+Future<void> _pastTheFilm(WidgetTester tester) async {
+  // The film's overlay leaves the tree a frame after it fails to start, so the
+  // first frame still carries it over the button: settle first, then tap it
+  // away if it is still there.
+  await tester.pumpAndSettle();
+  final intro = find.byType(LaunchIntro);
+  if (intro.evaluate().isEmpty) return;
+  if (!tester.state<LaunchIntroState>(intro).overlayShown) return;
+  await tester.tapAt(const Offset(20, 20));
+  await tester.pumpAndSettle();
+}
 
 void main() {
   testWidgets('home screen opens and marks the built modules ready',
       (WidgetTester tester) async {
     await tester.pumpWidget(const RcDesignSuiteApp());
+    await _pastTheFilm(tester);
     // The splash comes first; the home is one tap behind it.
     await tester.tap(find.textContaining('Get started'));
     await tester.pumpAndSettle();
@@ -31,6 +49,7 @@ void main() {
 
   testWidgets('slab screen opens from its entry', (WidgetTester tester) async {
     await tester.pumpWidget(const RcDesignSuiteApp());
+    await _pastTheFilm(tester);
     await tester.tap(find.textContaining('Get started'));
     await tester.pumpAndSettle();
     // One slabs screen now: the module tile and the card both open it, and it

@@ -296,6 +296,7 @@ const Map<String, String> _ar = {
   '{0} at {1} centres in the middle of the storey and {2} at each end, {3} ties for this group. The elevation beside this is those two spacings, from the side.':
       '{0} بتباعد {1} في وسط الدور و{2} عند كل طرف، و{3} كانة لهذه المجموعة. والمسقط الجانبي المجاور يبين هذين التباعدين من الجانب.',
   'inner tie, weight only': 'كانة داخلية، وزن فقط',
+  'inner tie, 0.6 of the outer': 'كانة داخلية، 0.6 من وزن الخارجية',
   'The hook: a closed tie with a 135° bend and a 10Ø straight return, ECP 203-2025 fig. 4-24, page 4-54. His workbook keeps a 75 mm floor on the return as well; it does not bind at the Ø8 tie these columns use, and it is carried so the cut length is his cell\'s number.':
       'القفل: كانة مقفولة بزاوية \u2068135°\u2069 وطول رجوع \u206810Ø\u2069، الكود المصري \u2068203-2025\u2069 شكل \u20684-24\u2069 صفحة \u20684-54\u2069. وشيت المهندس يحتفظ بحد أدنى \u206875\u2069 مم للرجوع أيضاً، وهو لا يحكم عند كانة \u2068Ø8\u2069 المستخدمة في هذه الأعمدة، ومحمول هنا حتى يكون طول القص هو رقم خانته هو لا رقماً آخر.',
   'The net width and depth are the section less two covers, measured on the outside face of the tie. That is a detailing convention (أصل تفصيل), not a code clause: measured on the bar centreline the cut would be 4Ø shorter. Measured outside, a cut length comes out long rather than short, which is the safe direction for a tie that has to close.':
