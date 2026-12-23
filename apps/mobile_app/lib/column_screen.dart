@@ -13,6 +13,7 @@ import 'column_engine.dart';
 import 'column_reference.dart';
 import 'family_verdict.dart';
 import 'bar_schedules.dart';
+import 'column_laps_cells.dart';
 import 'design/bar_schedule_table.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/sheet_stored_values.dart';
@@ -44,6 +45,20 @@ class ColumnScreen extends StatefulWidget {
 }
 
 class _ColumnScreenState extends State<ColumnScreen> {
+  /// This group's lap cell from his schedule, when a file is open. The card and
+  /// the body read the same cell, so neither can say something the other does
+  /// not.
+  ColumnLapCell? _lap;
+
+  @override
+  void initState() {
+    super.initState();
+    columnLapsFromFile().then((laps) {
+      if (!mounted) return;
+      setState(() => _lap = laps[_row.code]);
+    }).catchError((_) {});
+  }
+
   /// The app's own design, from its own model: the axial load is the two plane
   /// frames' support reactions at that column, each carrying the beam's own
   /// reaction correction factor computed from this model's loads, and the
@@ -646,7 +661,10 @@ class _ColumnScreenState extends State<ColumnScreen> {
     // still carries the 1040 mm a bar that the sheet does not have, so a body
     // read from it printed 199.6 kg above a card that printed 179.9 kg for the
     // same steel on the same screen.
-    final schedule = columnElementSchedule(g);
+    final schedule = columnElementSchedule(
+      g,
+      lapFromSheet: _lap?.code == g.code ? _lap : null,
+    );
     double rowKg(String suffix) => schedule.rows
         .where((r) => r.mark == '${g.code}-$suffix')
         .fold(0.0, (a, r) => a + r.weightKg);
@@ -1064,24 +1082,24 @@ class _ColumnScreenState extends State<ColumnScreen> {
       // The card's total includes the proposed splice, so the body carries it
       // too: a body that adds up to less than the card by exactly that row is
       // the same defect as two numbers for one quantity.
-      SheetValue(
-        label: tr('Column splice  proposed'),
-        value: rowKg('LP').toStringAsFixed(1),
-        unit: 'kg',
-      ),
+      // Only when his schedule gives a lap for this group: the row and this
+      // number come from the same cell, so an empty schedule means no line at
+      // all rather than a proposed zero.
+      if (schedule.rows.any((r) => r.mark.endsWith('-LP')))
+        SheetValue(
+          label: tr('Column splice'),
+          value: rowKg('LP').toStringAsFixed(1),
+          unit: 'kg',
+        ),
       // The difference from his sheet is stated once, where the number is, so
       // the two cannot look like the same quantity disagreeing with itself.
       Padding(
         padding: const EdgeInsets.only(top: 4),
         child: Text(
           trf(
-            'The steel above is the schedule\'s: the column height with no splice. His sheet\'s own '
-            'cached cell for this row reads {0} kg of main steel, because its quantity expression '
-            'carries a {1} mm a bar term that its Lap column leaves blank.',
-            [
-              sym(g.mainSteelKg.toStringAsFixed(1)),
-              sym(columnLapMm.toStringAsFixed(0)),
-            ],
+            'The steel above is the schedule\'s: the column height, with the splice carried on '
+            'its own line. His sheet\'s own cached cell for this row reads {0} kg of main steel.',
+            [sym(g.mainSteelKg.toStringAsFixed(1))],
           ),
           style: TextStyle(
             fontFamily: 'Manrope',
