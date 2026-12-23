@@ -101,7 +101,7 @@ void main() {
               ),
               const SizedBox(height: 4),
               Text(
-                'b498، تسع قواعد فعّالة. الشمال: الشيت بمسحة واحدة على ٦٠٠ مم. '
+                'b498، تسع قواعد فعّالة. الشمال: الشيت بمرور واحد على ٦٠٠ مم. '
                 'اليمين: التطبيق على السمك اللي التصميم اعتمده.',
                 textDirection: TextDirection.rtl,
                 style: TextStyle(
@@ -113,54 +113,57 @@ void main() {
                 ),
               ),
               const SizedBox(height: 12),
-              Table(
-                columnWidths: const {
-                  0: FixedColumnWidth(50),
-                  1: FixedColumnWidth(40),
-                  2: FixedColumnWidth(52),
-                  3: FixedColumnWidth(52),
-                  4: FixedColumnWidth(46),
-                  5: FixedColumnWidth(46),
-                  6: FixedColumnWidth(46),
-                },
-                border: TableBorder.all(color: Sheet.p.hairline, width: 0.6),
-                children: [
-                  TableRow(
-                    decoration: BoxDecoration(
-                      color: Sheet.p.fill.withValues(alpha: 0.05),
-                    ),
-                    children: [
-                      cell('القاعدة', head: true, rtl: true),
-                      cell('السمك مم', head: true, rtl: true),
-                      cell('المسموح شيت', head: true, rtl: true),
-                      cell('المسموح تطبيق', head: true, rtl: true),
-                      cell('مقاس شيت', head: true, rtl: true),
-                      cell('مقاس تطبيق', head: true, rtl: true),
-                      cell('خطوة', head: true, rtl: true),
-                    ],
-                  ),
-                  for (final l in lines)
+              Directionality(
+                textDirection: TextDirection.rtl,
+                child: Table(
+                  columnWidths: const {
+                    0: FixedColumnWidth(50),
+                    1: FixedColumnWidth(40),
+                    2: FixedColumnWidth(52),
+                    3: FixedColumnWidth(52),
+                    4: FixedColumnWidth(46),
+                    5: FixedColumnWidth(46),
+                    6: FixedColumnWidth(46),
+                  },
+                  border: TableBorder.all(color: Sheet.p.hairline, width: 0.6),
+                  children: [
                     TableRow(
+                      decoration: BoxDecoration(
+                        color: Sheet.p.fill.withValues(alpha: 0.05),
+                      ),
                       children: [
-                        cell(l[0]),
-                        cell(l[1]),
-                        cell(l[2]),
-                        cell(l[3], color: const Color(0xFF2F6B3C)),
-                        cell(l[4]),
-                        cell(l[5]),
-                        cell(
-                          l[8] == 'no' ? 'لأ' : 'أيوه',
-                          color: const Color(0xFF52667D),
-                          rtl: true,
-                        ),
+                        cell('القاعدة', head: true, rtl: true),
+                        cell('السمك مم', head: true, rtl: true),
+                        cell('المسموح شيت', head: true, rtl: true),
+                        cell('المسموح تطبيق', head: true, rtl: true),
+                        cell('مقاس شيت', head: true, rtl: true),
+                        cell('مقاس تطبيق', head: true, rtl: true),
+                        cell('خطوة', head: true, rtl: true),
                       ],
                     ),
-                ],
+                    for (final l in lines)
+                      TableRow(
+                        children: [
+                          cell(l[0]),
+                          cell(l[1]),
+                          cell(l[2]),
+                          cell(l[3], color: const Color(0xFF2F6B3C)),
+                          cell(l[4]),
+                          cell(l[5]),
+                          cell(
+                            l[8] == 'no' ? 'لأ' : 'أيوه',
+                            color: const Color(0xFF52667D),
+                            rtl: true,
+                          ),
+                        ],
+                      ),
+                  ],
+                ),
               ),
               const SizedBox(height: 10),
               Text(
                 ltrNums(
-                  'المسموح بينزل ٠٫٨٠ كN/م² في كل صف. ومقاس القاعدة وعمق الثقب ما '
+                  'المسموح بينزل ٠٫٨٠ كيلو نيوتن/م² في كل صف. ومقاس القاعدة وعمق الثقب ما '
                   'اتحركوش في ولا صف: التسعة كلهم نفس المقاس ونفس العمق قبل وبعد، '
                   'لأن ٠٫٣٦٪ مش بتعدّي خطوة ٥٠ مم. ونفس العيب موجود في شيت صاحب '
                   'المشروع، فالطرفين بينزلوا مع بعض وكلاهما عالي بـ ٠٫٨٠، وعشان كده '
