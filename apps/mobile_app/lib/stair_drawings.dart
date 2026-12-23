@@ -230,10 +230,13 @@ class StairDrawing {
           label: 'UP',
         ),
       );
+      // The turn across the half landing: short, and labelled, because an
+      // arrow hanging in the middle of a landing says nothing.
       arrows.add(
         SheetArrow(
-          SheetPoint(run + landing * 0.5, w * 0.5),
-          SheetPoint(run + landing * 0.5, w + gap + w * 0.5),
+          SheetPoint(run + landing * 0.5, w * 0.62),
+          SheetPoint(run + landing * 0.5, w + gap + w * 0.38),
+          label: 'UP',
         ),
       );
       arrows.add(
@@ -645,12 +648,12 @@ class StairDrawing {
         ),
       );
     }
-    texts.add(SheetText(SheetPoint(spacing * 0.5, barY - 40), 'S1', heightMm: 45, align: SheetAlign.centre));
+    texts.add(SheetText(SheetPoint(spacing * 0.5, barY - 30), 'S1', heightMm: 26, align: SheetAlign.centre));
 
     // The distribution bars sit above the main bars, running across the cut.
     final distY = cover + phi + 12;
     segs.add(SheetSeg(SheetPoint(0, distY), SheetPoint(w, distY), strong: true));
-    texts.add(SheetText(SheetPoint(20, distY + 25), 'S3 DISTRIBUTION', heightMm: 45));
+    texts.add(SheetText(SheetPoint(20, distY + 18), 'S3', heightMm: 26));
 
     dims.add(SheetDim(const SheetPoint(0, 0), SheetPoint(0, waist), 't ${waist.round()}'));
     dims.add(
@@ -675,14 +678,14 @@ class StairDrawing {
         SheetPoint(0, -200),
         'ACROSS THE FLIGHT  ·  BEND ${(detail.crank.bendRadiusMm * 2).round()} mm DIA  ·  '
         'ANGLE ${detail.crank.angleDeg.toStringAsFixed(1)} deg',
-        heightMm: 48,
+        heightMm: 30,
       ),
     );
     texts.add(
       SheetText(
         SheetPoint(0, -110),
         'S2 IS AT THE TOP FACE OVER THE SUPPORT — SEE THE SIDE VIEW',
-        heightMm: 45,
+        heightMm: 28,
       ),
     );
 

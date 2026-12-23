@@ -129,16 +129,21 @@ class StairPdfReport {
   ) {
     final font = PdfTtfFont(doc.document, ReportFonts.current!.latinBytes);
     // A 2 by 2 grid: plan and side view on top, elevation and section below.
-    final cellW = size.x / 2;
+    // The plan and the side view are wide; the elevation is a tall, narrow
+    // shape and the section is a long, thin one. Each cell is given the shape
+    // its view needs, so no view sits in a box half its size with white around
+    // it: that is the same fault as a wrong scale, only harder to see.
+    final half = size.x / 2;
     final cellH = size.y / 2;
+    final narrow = size.x * 0.32;
     final cells = [
-      (sheets.plan, PdfPoint(0, cellH)),
-      (sheets.side, PdfPoint(cellW, cellH)),
-      (sheets.elevation, PdfPoint(0, 0)),
-      (sheets.section, PdfPoint(cellW, 0)),
+      (sheets.plan, 0.0, cellH, half, cellH),
+      (sheets.side, half, cellH, half, cellH),
+      (sheets.elevation, 0.0, 0.0, narrow, cellH),
+      (sheets.section, narrow, 0.0, size.x - narrow, cellH),
     ];
-    for (final (view, origin) in cells) {
-      _view(canvas, font, view, origin, cellW, cellH);
+    for (final (view, x, y, w, h) in cells) {
+      _view(canvas, font, view, PdfPoint(x, y), w, h);
     }
   }
 
@@ -153,7 +158,7 @@ class StairPdfReport {
     // A reserved strip for the title and one for the note, and the drawing gets
     // what is left. Nothing is drawn outside its own cell, so a label cannot
     // land on the drawing next door.
-    const titleH = 8.0, noteH = 7.0, pad = 5.0;
+    const titleH = 13.0, noteH = 9.0, pad = 6.0;
     final areaLeft = origin.x + pad;
     final areaBottom = origin.y + noteH;
     final areaW = cellW - 2 * pad;
@@ -232,7 +237,10 @@ class StairPdfReport {
       final dx = b.x - a.x, dy = b.y - a.y;
       final len = math.sqrt(dx * dx + dy * dy);
       if (len < 1e-6) continue;
-      final nx = -dy / len * d.offset.abs(), ny = dx / len * d.offset.abs();
+      // The sign of the offset is which side of the measured line the dimension
+      // sits on: a run measured below a flight has a negative offset, and
+      // dropping the sign put it above the drawing with a cell of white between.
+      final nx = -dy / len * d.offset, ny = dx / len * d.offset;
       canvas
         ..setStrokeColor(ReportShell.muted)
         ..setLineWidth(0.35)
@@ -241,7 +249,7 @@ class StairPdfReport {
         ..strokePath();
       final mid = PdfPoint((a.x + b.x) / 2 + nx, (a.y + b.y) / 2 + ny);
       if (inside(mid)) {
-        canvas.drawString(font, 4.2, d.text, mid.x - d.text.length, mid.y + 1);
+        canvas.drawString(font, 5.6, d.text, mid.x - d.text.length * 1.4, mid.y + 1);
       }
     }
 
@@ -265,7 +273,7 @@ class StairPdfReport {
           ..fillPath();
       }
       if (a.label.isNotEmpty && inside(to)) {
-        canvas.drawString(font, 4.2, a.label, to.x + 1.5, to.y + 1.5);
+        canvas.drawString(font, 5.6, a.label, to.x + 1.5, to.y + 1.5);
       }
     }
 
@@ -274,7 +282,9 @@ class StairPdfReport {
     for (final t in view.texts) {
       final p = at(t.at);
       if (!inside(p)) continue;
-      final fs = math.max(3.2, math.min(t.heightMm * scale, 9.0));
+      // Nothing smaller than 5.5 points: a label that cannot be read on the
+      // printed sheet is not a label.
+      final fs = math.max(5.5, math.min(t.heightMm * scale, 11.0));
       final w = t.text.length * fs * 0.5;
       final x = switch (t.align) {
         SheetAlign.left => p.x,
@@ -289,7 +299,7 @@ class StairPdfReport {
     // The view's name, its paper scale, and its note, in their own strips.
     canvas
       ..setFillColor(ReportShell.ink)
-      ..drawString(font, 6.6, view.title, origin.x + 4, origin.y + cellH - 9);
+      ..drawString(font, 9.0, view.title, origin.x + 4, origin.y + cellH - 11);
     canvas
       ..setFillColor(ReportShell.muted)
       ..drawString(font, 5.4, '1:$nice', origin.x + cellW - 22, origin.y + cellH - 9);
@@ -297,8 +307,8 @@ class StairPdfReport {
       ..setFillColor(ReportShell.muted)
       ..drawString(
         font,
-        4.4,
-        _clip(view.note, ((cellW - 8) / 2.2).floor()),
+        6.0,
+        _clip(view.note, ((cellW - 8) / 3.0).floor()),
         origin.x + 4,
         origin.y + 3,
       );

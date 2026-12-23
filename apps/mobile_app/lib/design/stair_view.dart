@@ -147,7 +147,7 @@ class _StairViewPainter extends CustomPainter {
       m = math.min(m, t.at.x);
     }
     for (final d in view.dims) {
-      m = math.min(m, math.min(d.a.x, d.b.x) - d.offset.abs());
+      m = math.min(m, math.min(d.a.x, d.b.x) - d.offset);
     }
     return m.isFinite ? m : 0;
   }
@@ -161,7 +161,7 @@ class _StairViewPainter extends CustomPainter {
       m = math.min(m, t.at.y);
     }
     for (final d in view.dims) {
-      m = math.min(m, math.min(d.a.y, d.b.y) - d.offset.abs());
+      m = math.min(m, math.min(d.a.y, d.b.y) - d.offset);
     }
     return m.isFinite ? m : 0;
   }
@@ -178,7 +178,9 @@ class _StairViewPainter extends CustomPainter {
     final dir = (b - a);
     final len = dir.distance;
     if (len < 1e-6) return;
-    final n = Offset(-dir.dy / len, dir.dx / len) * d.offset.abs();
+    // The sign of the offset is which side of the measured line the dimension
+    // sits on, and it is kept: a run measured under a flight stays under it.
+    final n = Offset(-dir.dy / len, dir.dx / len) * d.offset;
     final a2 = a + n;
     final b2 = b + n;
     canvas.drawLine(a2, b2, paint);
