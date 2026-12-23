@@ -489,7 +489,27 @@ const Map<String, String> _ar = {
   'Total {0} kg over {1} m² is {2} kg/m².':
       'الإجمالي {0} كجم على {1} م² أي {2} كجم/م².',
   'Footings': 'القواعد',
+  'Not designed': 'غير مصمم',
+  'No bar call': 'لا نداء حديد',
+  'Sample input': 'مدخلات عينة',
+  'NOT DESIGNED': 'غير مصمم',
+  'NO BAR CALL': 'لا نداء حديد',
+  'SAMPLE INPUT': 'مدخلات عينة',
   'Pile cap': 'قاعدة خازوقية',
+  'Punching: {0} governs, {1} N/mm² against 4-46-a {2} and 4-46-b {3}.':
+      'الاختراق: \u2068{0}\u2069 هو الحاكم، \u2068{1}\u2069 نيوتن/مم² مقابل \u20684-46-a\u2069 \u2068{2}\u2069 و\u20684-46-b\u2069 \u2068{3}\u2069.',
+  '{0} mm, set by {1}; punching would have needed {2}, one-way shear {3} and flexure {4}.':
+      'السماكة \u2068{0}\u2069 مم، حددها {1}؛ والاختراق كان يحتاج \u2068{2}\u2069، والقص باتجاه واحد \u2068{3}\u2069، والانحناء \u2068{4}\u2069.',
+  'The steel is the minimum, {0} mm² each way; bending asked for less.':
+      'الحديد هو الحد الأدنى، \u2068{0}\u2069 مم² في كل اتجاه؛ والانحناء طلب أقل.',
+  'The steel comes from bending: {0} mm² in B and {1} in L, against the minimum {2}.':
+      'الحديد من الانحناء: \u2068{0}\u2069 مم² في اتجاه \u2068B\u2069 و\u2068{1}\u2069 في اتجاه \u2068L\u2069، مقابل الحد الأدنى \u2068{2}\u2069.',
+  'Anchorage: the engine needs {0} mm and has {1} mm, so the bottom bars are straight.':
+      'التثبيت: المحرك يحتاج \u2068{0}\u2069 مم والمتاح \u2068{1}\u2069 مم، فحديد القاع مستقيم.',
+  'Clear spacing {0} mm between the bottom bars; crack width {1} against {2}.':
+      'الفراغ الصافي \u2068{0}\u2069 مم بين حديد القاع؛ وعرض الشرخ \u2068{1}\u2069 مقابل \u2068{2}\u2069.',
+  'A row that prints no number says why where the number would be, and which of three things it is: NOT DESIGNED means the app has no design for that element yet (the row names the workbook tab where his does design it, unless neither product does); NO BAR CALL means the element is designed but its engine chooses no bar for that steel; SAMPLE INPUT means the element is designed from a sample or a default input rather than from this building. None of these lengths carries an anchorage or a lap the app has not transcribed, and no count is typed in anywhere: each one is the element\'s own engine\'s.':
+      'السطر الذي لا يطبع رقماً يقول السبب مكان الرقم، ويقول أي واحد من ثلاثة هو: «غير مصمم» يعني أن التطبيق ليس عنده تصميم لهذا العنصر بعد (والسطر يسمّي ورقة الشيت التي يصممها عليها هو، إلا إذا لم يكن أي من المنتجين يصممها)؛ «لا نداء حديد» يعني أن العنصر مصمم لكن محركه لا يختار حديداً لهذا التسليح؛ «مدخلات عينة» يعني أن العنصر مصمم من مدخل عينة أو مدخل افتراضي لا من هذا المبنى. ولا طول من هذه الأطوال يحمل تثبيتاً أو تراكباً لم ينقله التطبيق، ولا عدد مكتوب بيد في أي مكان: كل واحد منها من محرك العنصر نفسه.',
   'Reports': 'التقارير',
   'Steel': 'الحديد',
   'Thickness  t': 'السماكة  t',

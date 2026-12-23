@@ -304,6 +304,31 @@ ElementSchedule footingElementSchedule(FootingsConfig c, FootingResult f) {
   final minimumSteel = f.asB <= f.asMin + 0.5 && f.asL <= f.asMin + 0.5;
   final dowelMm =
       (f.thicknessMm - c.coverMm - 2 * c.footingBarMm) + 12 * c.columnBarMm;
+  // Which requirement set the thickness. The engine takes the largest of these,
+  // in this order, so the name is the one the engine would give: naming it is
+  // what tells a reader where to look if he wants to slim the footing.
+  final toThickness = c.coverMm + 1.5 * c.footingBarMm;
+  final anchorageMm =
+      (c.fy <= 280 ? 35.0 : c.dowelCompressionFactor) * c.columnBarMm +
+      toThickness;
+  final depthName = f.dPunching >= f.dRequired - 1e-6
+      ? 'punching'
+      : (f.dShear >= f.dRequired - 1e-6 ? 'one-way shear' : 'flexure');
+  final options = <(String, double)>[
+    ('the 300 mm floor', 300),
+    ('the column section', math.min(f.columnBMm, f.columnHMm)),
+    ('the minimum thickness', c.minThicknessMm),
+    ('the dowel anchorage', anchorageMm),
+    (depthName, f.dRequired + toThickness),
+  ];
+  var governs = options.first.$1;
+  var best = options.first.$2;
+  for (final o in options.skip(1)) {
+    if (o.$2 > best + 1e-9) {
+      best = o.$2;
+      governs = o.$1;
+    }
+  }
   return ElementSchedule(
       code: f.code,
       kind: 'Footing',
@@ -358,10 +383,11 @@ ElementSchedule footingElementSchedule(FootingsConfig c, FootingResult f) {
           sym(f.punchQbNmm2.toStringAsFixed(3)),
         ]),
         trf(
-          'The {0} mm thickness is the largest of punching {1}, one-way shear {2}, flexure {3} '
-          'and the dowel anchorage, so no one of them sets it alone.',
+          '{0} mm, set by {1}; punching would have needed {2}, one-way shear {3} and '
+          'flexure {4}.',
           [
             sym(f.thicknessMm.toStringAsFixed(0)),
+            governs,
             sym(f.dPunching.toStringAsFixed(0)),
             sym(f.dShear.toStringAsFixed(0)),
             sym(f.dFlexure.toStringAsFixed(0)),
@@ -663,6 +689,7 @@ ElementSchedule notDesignedElementSchedule(
   String kind,
   String code, {
   required String sheetTab,
+  String? note,
 }) => ElementSchedule(
       code: code,
       kind: kind,
@@ -674,9 +701,10 @@ ElementSchedule notDesignedElementSchedule(
           role: 'all bars',
           gap: GapKind.notDesigned,
           cannotCount:
+              note ??
               'the app has no $kind design yet, so there is nothing to count; his workbook '
-              'designs it on $sheetTab, so this is a gap in the app, not a feature the '
-              'product never had',
+                  'designs it on $sheetTab, so this is a gap in the app, not a feature the '
+                  'product never had',
         ),
       ],
     );
@@ -701,9 +729,10 @@ ElementSchedule stairGapSchedule() => ElementSchedule(
           'and shear, or the landing beams if the stair is carried on them); and the bar '
           'layout rules (the main bars of each flight, the distribution steel, and where a '
           'bar stops at a landing). That is a module, not a row: nothing here can be counted '
-          'until it exists. His workbook designs stairs on its own sheet (the tab name is not '
-          'recorded in the app), so this is a gap in the app, not a feature the product never '
-          'had.',
+          'until it exists. His workbook designs stairs on tab 29 «السلالم Stairs», a real design '
+          'sheet: it cites 6-2-1-1-1, 6-2-1-2 and 6-2-1-3 (ص 6-3 to 6-7), takes the going, the '
+          'riser, the goings, the width, the waist and the bearing, and returns a verdict. So '
+          'this is a gap in the app, not a feature the product never had.',
     ),
   ],
 );

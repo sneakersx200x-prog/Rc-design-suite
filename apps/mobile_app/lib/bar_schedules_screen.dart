@@ -209,7 +209,13 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
       notDesignedElementSchedule(
         'tank',
         'TK1',
-        sheetTab: 'the tank sheet (its name is not recorded in the app)',
+        sheetTab: 'no tank design sheet',
+        note:
+            'neither product designs a tank: his workbook has no tank design sheet at all, '
+            'only an isolated calculator inside tab 23 «Engineering Formula Library» whose '
+            'own header says it reads from and feeds nothing (tab 26 «Chart» displays it and '
+            'tab 16 «القطاعات Sections» draws it). There is nothing to schedule in either '
+            'product, and no number is invented for it',
       ),
     ];
 
@@ -396,9 +402,13 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
 
   Widget _closingNote() => Text(
     tr(
-      'A row that prints no number is a row the app cannot count yet, and it says why where the '
-      'number would be. None of these lengths carries an anchorage or a lap that the app has not '
-      'transcribed, and no count is typed in anywhere: each one is the element\'s own engine\'s.',
+      'A row that prints no number says why where the number would be, and which of three things '
+      'it is: NOT DESIGNED means the app has no design for that element yet (the row names the '
+      'workbook tab where his does design it, unless neither product does); NO BAR CALL means the '
+      'element is designed but its engine chooses no bar for that steel; SAMPLE INPUT means the '
+      'element is designed from a sample or a default input rather than from this building. None of '
+      'these lengths carries an anchorage or a lap the app has not transcribed, and no count is '
+      'typed in anywhere: each one is the element\'s own engine\'s.',
     ),
     style: TextStyle(
       fontFamily: 'Manrope',
