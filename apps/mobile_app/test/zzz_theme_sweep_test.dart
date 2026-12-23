@@ -44,7 +44,10 @@ void main() {
 
   final screens = <String, Widget Function()>{
     'home': () => const HomePremium(),
-    'projects': () => const ProjectsScreen(),
+    // The list loads from the platform's filesystem, which the test has none
+    // of: handed no seed the screen sits on its spinner and pumpAndSettle never
+    // returns. The seed is the empty list the store would have returned.
+    'projects': () => const ProjectsScreen(initial: []),
     'plan': () => const PlanScreen(),
     'building': () => const BuildingScreen(),
     'slabs': () => const SlabScreen(),

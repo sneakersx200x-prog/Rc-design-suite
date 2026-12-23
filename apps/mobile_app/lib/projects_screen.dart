@@ -55,11 +55,22 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
   }
 
   Future<void> _refresh() async {
-    final list = await _store.list();
+    List<Project> list;
+    String? why;
+    try {
+      list = await _store.list();
+    } catch (e) {
+      // A load that fails must end in words, not in a spinner. A spinner that
+      // never stops is a screen with no answer on it, and the reader has no
+      // way to tell a slow disk from a broken app.
+      list = const [];
+      why = '$e';
+    }
     if (!mounted) return;
     setState(() {
       _projects = list;
       _loaded = true;
+      if (why != null) _renameNote = trf('the list could not be read: {0}', [why]);
     });
   }
 

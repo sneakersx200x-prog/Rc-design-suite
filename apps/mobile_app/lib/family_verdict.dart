@@ -162,27 +162,16 @@ class FamilyVerdictStrip extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: tone.withValues(alpha: 0.45)),
       ),
-      // One Wrap, not a fixed word beside an Expanded block: on the walls
-      // strip the word, the label and four counts were five things in a row
-      // that fits four, and the row squeezed EMPTY against the counts instead
-      // of moving it. Wrapped, the same five take a second line when they must
-      // and nothing is pushed off the pill.
+      // One row, one job: the label says what the row is about and the four
+      // counts say how it stands. The verdict word lives in the header chip,
+      // which is the one place a reader looks for it, so it is not repeated
+      // here - repeated, it was the fifth thing in a row that fits four, and
+      // it was pushed against the counts instead of moving.
       child: Wrap(
         spacing: 8,
         runSpacing: 4,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          Text(
-            tr(verdict.word),
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.4,
-              color: tone,
-            ),
-          ),
           // Each count is its own chip with a colon between the word and the
           // number, so bidi cannot reorder a label away from its count. One
           // string of them, separated by dots, read as «فاشل · فاشل 2».

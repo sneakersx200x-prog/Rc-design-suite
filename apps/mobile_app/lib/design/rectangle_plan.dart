@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../building_model.dart';
+import 'tokens.dart';
 
 // The plan as a rectangle he controls: the grid follows the rectangle, the
 // columns sit on the intersections and can be tapped off or back on, and one
@@ -86,10 +87,15 @@ class _PlanPainter extends CustomPainter {
   final Set<String> off;
   final (int, int)? stairBay;
 
-  static const _grid = Color(0xFF22384E);
-  static const _ink = Color(0xFFE8EFF8);
-  static const _dim = Color(0xFF7E93AA);
-  static const _accent = Color(0xFF2F82FF);
+  // The plan is a drawing, not a panel, and it used to be four fixed hexes:
+  // a navy rectangle with white grid dots on a light page. Its ink is derived
+  // from the page palette here, in one place, the same way the 3D viewport's
+  // is, so a theme change cannot leave the drawing behind.
+  Color get _ground => Sheet.p.card;
+  Color get _grid => Sheet.p.hairline;
+  Color get _ink => Sheet.p.ink;
+  Color get _dim => Sheet.p.mutedDeep;
+  Color get _accent => Sheet.p.brand;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -101,7 +107,7 @@ class _PlanPainter extends CustomPainter {
 
     // The rectangle itself.
     final rect = Rect.fromLTWH(0, 0, size.width, size.height);
-    canvas.drawRect(rect, Paint()..color = const Color(0xFF0D1B2A));
+    canvas.drawRect(rect, Paint()..color = _ground);
     canvas.drawRect(
       rect.deflate(0.5),
       Paint()
@@ -170,7 +176,7 @@ class _PlanPainter extends CustomPainter {
           canvas.drawRect(
             Rect.fromCenter(center: centre, width: 9, height: 9),
             Paint()
-              ..color = const Color(0xFF0D1B2A)
+              ..color = _ground
               ..style = PaintingStyle.stroke
               ..strokeWidth = 1,
           );

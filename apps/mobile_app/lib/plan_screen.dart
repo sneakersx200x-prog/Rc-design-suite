@@ -703,6 +703,37 @@ class _ColumnRow extends StatelessWidget {
   }
 }
 
+/// The plan's ink, in one place.
+///
+/// The plan is a drawing, not a panel: its grid, its panel fill and its column
+/// marks all have to come from the same palette or the drawing keeps a dark
+/// page's colour on a light one. Nothing here is a fixed hex.
+class _PlanInk {
+  const _PlanInk({
+    required this.grid,
+    required this.panel,
+    required this.node,
+    required this.ring,
+  });
+
+  final Color grid, panel, node, ring;
+
+  factory _PlanInk.of(SheetPalette p) => _PlanInk(
+    // The brand blue carries the grid in both themes; the light theme's is the
+    // darker one, so the lines read on paper without being redrawn.
+    grid: p.brand.withValues(
+      alpha: p.brightness == Brightness.light ? 0.65 : 0.55,
+    ),
+    // A tint of the grid, not a surface colour: the panels are the page with a
+    // little ink in it, never a filled block.
+    panel: p.brand.withValues(
+      alpha: p.brightness == Brightness.light ? 0.05 : 0.07,
+    ),
+    node: p.ink,
+    ring: p.ground,
+  );
+}
+
 class _PlanPainter extends CustomPainter {
   _PlanPainter(this.m);
   final BuildingModel m;
@@ -718,11 +749,17 @@ class _PlanPainter extends CustomPainter {
     Offset at(double x, double y) =>
         Offset(ox + x * scale, oy + (d - y) * scale);
 
+    // Every colour on the plan is decided here, once, from the page palette.
+    // The fill used to be Sheet.p.fill at 5 percent, which is the dark theme's
+    // surface colour: on paper the drawing was a solid navy block with white
+    // dots in it. One place, derived from the palette, is the same rule the 3D
+    // viewport follows, so a theme change cannot leave the drawing behind.
+    final ink = _PlanInk.of(Sheet.p);
     final line = Paint()
-      ..color = const Color(0xFF2F82FF).withValues(alpha: 0.55)
+      ..color = ink.grid
       ..strokeWidth = 1;
     final slab = Paint()
-      ..color = Sheet.p.fill.withValues(alpha: 0.05)
+      ..color = ink.panel
       ..style = PaintingStyle.fill;
 
     // The panels between grid lines.
@@ -739,11 +776,11 @@ class _PlanPainter extends CustomPainter {
       canvas.drawLine(at(0, y), at(w, y), line);
     }
 
-    final node = Paint()..color = Sheet.p.ink;
+    final node = Paint()..color = ink.node;
     final ring = Paint()
       // The ring is the page showing through the node, so it is the palette's
       // ground: a paper gap on a light plan, a navy one on a dark plan.
-      ..color = Sheet.p.ground
+      ..color = ink.ring
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2;
     for (final c in m.columns) {
