@@ -53,6 +53,27 @@ class LineFrameResult {
   final double totalReactionKN;
 }
 
+/// Refuses a member that is not vertical.
+///
+/// The three reads this file makes from a member's end forces only hold for a
+/// vertical member: the solver reports them in global axes, so index 1 is the
+/// vertical force - the column's axial only while the member is vertical - and
+/// a sloped member would carry its axial in a combination of Fx and Fy. A
+/// sloped member added here would then design every column from the wrong
+/// force, silently. It stops instead, and says which member and by how much it
+/// leans.
+void _requireVertical(FrameMember member, List<FrameNode> nodes) {
+  final lean = (nodes[member.j].x - nodes[member.i].x).abs();
+  if (lean > 1e-9) {
+    throw StateError(
+      'line_frame reads a member\'s end forces as a vertical member: index 1 '
+      'is taken as the axial, which only holds when the member is vertical. '
+      'This member leans ${lean.toStringAsFixed(4)} m. Read the axial from Fx '
+      'and Fy for a sloped member before using this path.',
+    );
+  }
+}
+
 /// The frame's geometry and members, for a given set of span loads. One
 /// builder, so the single-case solve and the pattern envelope cannot drift
 /// apart: the same nodes, the same members, the same stiffness.
@@ -318,7 +339,12 @@ LineFrameResult solveLineFrame(
   for (var l = 0; l < storeys; l++) {
     final top = <double>[], base = <double>[], axial = <double>[];
     for (var i = 0; i < supports; i++) {
+      _requireVertical(members[l * supports + i], nodes);
       final f = result.memberEndForces[l * supports + i];
+      // The solver's end forces are in global axes: Fx, Fy, M at each end.
+      // [2] and [5] are the end moments, which read the same in any axes, and
+      // [1] is the vertical force - the column's axial only while the member is
+      // vertical, which is why the guard above runs first.
       base.add(f[2]);
       top.add(f[5]);
       axial.add(-f[1]);
