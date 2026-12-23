@@ -5,6 +5,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import 'app_state.dart';
 import 'app_route.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
@@ -44,7 +45,6 @@ const WallConfig demoWallConfig = WallConfig(
   cbd: 0.85,
   cover: 25,
 );
-
 
 /// Four walls that show the four states a row can be in: a short wall that
 /// clears both routes, a slender one that still clears, one that is over its
@@ -251,7 +251,9 @@ class _WallsScreenState extends State<WallsScreen> {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
             color: context.palette.review.withValues(alpha: 0.10),
-            border: Border.all(color: context.palette.review.withValues(alpha: 0.35)),
+            border: Border.all(
+              color: context.palette.review.withValues(alpha: 0.35),
+            ),
           ),
           child: Text(
             tr(
@@ -373,7 +375,9 @@ class _WallsScreenState extends State<WallsScreen> {
     final status = _statusOf(w);
     final tone = status.startsWith('FAIL')
         ? context.palette.fail
-        : (status.startsWith('REVIEW') ? context.palette.review : context.palette.pass);
+        : (status.startsWith('REVIEW')
+              ? context.palette.review
+              : context.palette.pass);
     return GestureDetector(
       onTap: () => setState(() {
         _selected = i;
