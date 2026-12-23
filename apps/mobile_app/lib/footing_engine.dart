@@ -195,6 +195,31 @@ class FootingsConfig {
 
   /// The tension multiple from the same table, used by the sheet's own check.
   double get dowelTensionMm => dowelTensionFactor * columnBarMm;
+
+  /// A copy with the haunch thickness replaced, and nothing else touched.
+  ///
+  /// Only the one field: this class is a workbook's constants, and a general
+  /// copyWith would invite a caller to change a constant that is a clause.
+  FootingsConfig withMinThickness(double mm) => FootingsConfig(
+    qAllow: qAllow,
+    soilDensity: soilDensity,
+    foundingDepth: foundingDepth,
+    assumedThicknessM: assumedThicknessM,
+    minThicknessMm: mm,
+    leanThicknessMm: leanThicknessMm,
+    workingSpaceM: workingSpaceM,
+    concreteDensity: concreteDensity,
+    exposureClass: exposureClass,
+    coverOverrideMm: coverOverrideMm,
+    correctedCover: correctedCover,
+    columnBarMm: columnBarMm,
+    footingBarMm: footingBarMm,
+    dowelCompressionFactor: dowelCompressionFactor,
+    dowelTensionFactor: dowelTensionFactor,
+    slabK: slabK,
+    muMinPlain: muMinPlain,
+    muMinDeformed: muMinDeformed,
+  );
 }
 
 /// One footing: the column it carries, from the columns module.

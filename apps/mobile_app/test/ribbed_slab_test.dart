@@ -216,8 +216,8 @@ void _momentCases() {
         slabThicknessMm: 140,
         centreToCentreMm: 5400,
       )!;
-      expect(e.mm, closeTo(5140, 1e-9));
-      expect(e.governedBy, 'clear span plus the slab thickness');
+      expect(e.mm, closeTo(5250, 1e-9));
+      expect(e.governedBy, '1.05 times the clear span');
     });
 
     test('1.05 times the clear span caps it', () {
@@ -226,8 +226,8 @@ void _momentCases() {
         slabThicknessMm: 400,
         centreToCentreMm: 6000,
       )!;
-      expect(e.mm, closeTo(5250, 1e-9));
-      expect(e.governedBy, '1.05 times the clear span');
+      expect(e.mm, closeTo(5400, 1e-9));
+      expect(e.governedBy, 'clear span plus the slab thickness');
     });
 
     test('centre to centre is the ceiling', () {

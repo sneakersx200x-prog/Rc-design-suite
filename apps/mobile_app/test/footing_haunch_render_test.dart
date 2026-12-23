@@ -1,0 +1,54 @@
+library;
+
+// The footing screen's INPUTS tab with the haunch field on it: the one number
+// the footing depth cannot be designed without, and the screen had no field for.
+//
+// The font is loaded from the repo, as in bar_schedule_refused_test: a golden
+// that looks for MaterialIcons in an SDK path fails before it measures a pixel.
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'package:astruct/footing_screen.dart';
+import 'package:astruct/footings_project.dart';
+
+Future<void> _loadFonts() async {
+  for (final entry in {
+    'Manrope': 'assets/fonts/Manrope.ttf',
+    'NotoSansArabic': 'assets/fonts/NotoSansArabic-Regular.ttf',
+    'MaterialIcons': 'test/fixtures/fonts/MaterialIcons-Regular.otf',
+  }.entries) {
+    final file = File(entry.value);
+    if (!file.existsSync()) continue;
+    final loader = FontLoader(entry.key);
+    loader.addFont(Future.value(ByteData.sublistView(file.readAsBytesSync())));
+    await loader.load();
+  }
+}
+
+void main() {
+  setUp(FootingsProject.resetShared);
+  setUpAll(_loadFonts);
+
+  testWidgets('the haunch field is on the inputs tab', (t) async {
+    t.view.physicalSize = const Size(360, 780);
+    t.view.devicePixelRatio = 1.0;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(
+      const MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: FootingScreen(),
+      ),
+    );
+    await t.pumpAndSettle();
+    await t.tap(find.text('INPUTS'));
+    await t.pumpAndSettle();
+    expect(find.text('Haunch mm'), findsOneWidget);
+    await expectLater(
+      find.byType(Scaffold).first,
+      matchesGoldenFile('goldens/x_footings_haunch.png'),
+    );
+  });
+}

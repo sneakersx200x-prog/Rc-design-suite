@@ -522,11 +522,14 @@ class EffectiveSpan {
 /// The clause adds the **slab thickness** to the clear span, not the beam's
 /// width: the beam's width only enters the centre-to-centre ceiling.
 ///
-/// The clause is also read as capped: the clear span plus the slab, but not
-/// more than 1.05 times the clear span, and never more than centre to centre.
-/// The literal reading "clear span plus the greater of the slab thickness and
-/// 1.05 times the clear span" would make a 5.00 m span 10.25 m, which is not a
-/// span, so the capped reading is used and the caveat says so.
+/// The printed sentence is "the clear span between supports plus the slab
+/// thickness or 1.05 times the clear span, whichever is **greater**, and not
+/// more than the centre-to-centre distance". "Whichever is greater" stands
+/// between two whole expressions, so the value is the larger of
+/// (clear + t) and (1.05 * clear), capped by centre to centre. Read on the 2025
+/// scan at 600 dpi. A reading of "whichever is smaller" is possible in other
+/// printings and would give a span 2 per cent shorter and moments 4 per cent
+/// lower; that is recorded as a printing conflict, not as a reading of this one.
 EffectiveSpan? effectiveSpanMm({
   required double clearSpanMm,
   required double slabThicknessMm,
@@ -539,7 +542,7 @@ EffectiveSpan? effectiveSpanMm({
   final byRatio = 1.05 * clearSpanMm;
   var value = plusSlab;
   var governed = 'clear span plus the slab thickness';
-  if (byRatio < value) {
+  if (byRatio > value) {
     value = byRatio;
     governed = '1.05 times the clear span';
   }
@@ -551,8 +554,9 @@ EffectiveSpan? effectiveSpanMm({
     mm: value,
     governedBy: governed,
     caveat:
-        '6-2-1-1-1 p.6-3: clear span plus the slab thickness, not more than 1.05 '
-        'times the clear span and never more than centre to centre. The slab '
-        'thickness is the number added; the beam width only enters the ceiling.',
+        '6-2-1-1-1 p.6-3: the greater of the clear span plus the slab thickness '
+        'and 1.05 times the clear span, never more than centre to centre. The '
+        'slab thickness is the number added; the beam width only enters the '
+        'ceiling.',
   );
 }

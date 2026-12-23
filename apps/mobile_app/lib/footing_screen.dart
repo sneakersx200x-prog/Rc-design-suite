@@ -40,6 +40,15 @@ class _FootingScreenState extends State<FootingScreen> {
   /// engineer's own table is the input, the engine is the calculation, and the
   /// screen says which of the two it is showing.
   final FootingsProject _project = FootingsProject.shared;
+
+  /// The project's haunch, applied to the config before every design. The
+  /// engine's own 400 mm answers for it until the project sets one, and the
+  /// strip says so: a thickness nobody entered must not read as a design.
+  FootingsConfig get _configWithHaunch {
+    final h = haunchFromAppState().singleFootingMm;
+    return h == null ? _project.config : _project.config.withMinThickness(h);
+  }
+
   late FootingsDesign _design = _project.design();
   int _selected = 0;
   int _tab = 0;
@@ -50,7 +59,9 @@ class _FootingScreenState extends State<FootingScreen> {
     // them from there.
     AppState.instance.saveFootings();
     setState(() {
-      _design = _project.design();
+      _design = FootingsDesign(_configWithHaunch, [
+        for (final c in _project.columns) c.toInput(),
+      ]);
       if (_selected >= _design.results.length) _selected = 0;
     });
   }
@@ -72,6 +83,8 @@ class _FootingScreenState extends State<FootingScreen> {
         ...coverReadinessFromAppState().unset,
         // f_cu and f_y: the engine would design on its own 30/400 otherwise.
         ...materialsFromAppState().unset,
+        // The haunch: the engine's 400 mm is a suggestion, not this project's.
+        ...haunchFromAppState().unset,
       ],
       title: 'Footings',
       subtitle: 'FOOTINGS / ISOLATED',
@@ -495,6 +508,10 @@ class _FootingScreenState extends State<FootingScreen> {
         ),
       ),
       const SizedBox(height: 10),
+      SectionLabel(tr('The haunch'), trailing: tr('YOURS TO SET')),
+      const SizedBox(height: 6),
+      _haunchRow(),
+      const SizedBox(height: 12),
       SectionLabel(tr('Exposure class'), trailing: tr('Table 4-11, p 4-68')),
       const SizedBox(height: 6),
       _exposureRow(),
@@ -520,6 +537,69 @@ class _FootingScreenState extends State<FootingScreen> {
         ),
       ),
     ];
+  }
+
+  /// The haunch thickness, the one number the footing's depth cannot be
+  /// designed without and the project had no field for.
+  ///
+  /// Empty is not zero: the box shows nothing and the line under it says the
+  /// engine's 400 mm is a suggestion, so a thickness that was never entered
+  /// cannot be mistaken for one that was.
+  Widget _haunchRow() {
+    final h = haunchFromAppState();
+    final value = h.singleFootingMm;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(
+          spacing: 10,
+          runSpacing: 8,
+          children: [
+            _numField(tr('Haunch mm'), value ?? 0, (v) {
+              AppState.instance.project?.setValue(
+                'footings',
+                'haunchSingle',
+                v,
+              );
+              _redesign();
+            }, blank: value == null),
+            if (value == null)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  trf('suggested {0} mm', ['400']),
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 10,
+                    color: context.palette.muted,
+                  ),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Text(
+          value == null
+              ? tr(
+                  'Not set. 400 mm is the engine suggestion, not this project '
+                  'number: the footing depth is designed on it and the strip at '
+                  'the top says so until you enter one.',
+                )
+              : tr(
+                  'The footing depth is never less than this, and the thickness '
+                  'that governs is printed with the row that won.',
+                ),
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 9.5,
+            height: 1.4,
+            color: context.palette.muted,
+          ),
+        ),
+      ],
+    );
   }
 
   Widget _inputRow(int i, FootingColumn c) {
