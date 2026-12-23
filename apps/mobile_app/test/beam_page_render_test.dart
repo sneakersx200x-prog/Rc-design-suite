@@ -4,9 +4,10 @@ library;
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:astruct/app_theme.dart';
 import 'package:astruct/beam_line_screen.dart';
 import 'package:astruct/building_model.dart';
-import 'package:astruct/design/system/tokens.dart';
+import 'package:astruct/design/tokens.dart' as palette;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -48,7 +49,21 @@ void main() {
         key: const ValueKey('beam-page'),
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
-          theme: buildAstructTheme(Brightness.light),
+          // The app's own theme and its own palette scope, not a bare
+          // MaterialApp. A bare one is light by default and paints a light
+          // tree under a dark sheet: the first run of this test showed a dark
+          // ground with a dark page title, and that title was a harness
+          // artifact, not a defect. app_theme.dart records the same trap.
+          theme: appTheme(Brightness.dark),
+          darkTheme: appTheme(Brightness.dark),
+          themeMode: ThemeMode.dark,
+          builder: (context, child) => palette.SheetScope(
+            palette: palette.SheetPalette.dark,
+            child: Directionality(
+              textDirection: TextDirection.ltr,
+              child: child ?? const SizedBox.shrink(),
+            ),
+          ),
           home: BeamLineScreen(line: line, model: model),
         ),
       ),
@@ -92,5 +107,18 @@ void main() {
     await tester.drag(find.byType(Scrollable).first, const Offset(0, -600));
     await tester.pumpAndSettle();
     await picture('beam-page-steel.png');
+    // And the foot of it, where the BARS block is: the page's own bar rows.
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -2400));
+    await tester.pumpAndSettle();
+    await picture('beam-page-bars.png');
+    // The page's own BARS block, above the schedule card: what the design's
+    // areas became in his diameters.
+    await tester.scrollUntilVisible(
+      find.textContaining('against').first,
+      -300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await picture('beam-page-bars-block.png');
   });
 }
