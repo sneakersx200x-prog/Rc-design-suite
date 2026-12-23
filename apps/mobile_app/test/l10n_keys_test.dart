@@ -49,7 +49,8 @@ String? _literalAt(String src, int start) {
   var i = start;
   final parts = <String>[];
   while (i < src.length) {
-    while (i < src.length && (src[i] == ' ' || src[i] == '\n' || src[i] == '\r')) {
+    while (i < src.length &&
+        (src[i] == ' ' || src[i] == '\n' || src[i] == '\r')) {
       i++;
     }
     if (i >= src.length || src[i] != "'") break;
@@ -94,7 +95,9 @@ void main() {
           final line = '\n'.split('').isEmpty
               ? 0
               : src.substring(0, m.start).split('\n').length;
-          missing.add('${f.path}:$line  ${lit.substring(0, lit.length.clamp(0, 70))}...');
+          missing.add(
+            '${f.path}:$line  ${lit.substring(0, lit.length.clamp(0, 70))}...',
+          );
         }
       }
     }

@@ -31,9 +31,17 @@ import 'package:astruct/plan_screen.dart';
 import 'package:astruct/projects_screen.dart';
 import 'package:astruct/slab_screen.dart';
 import 'package:astruct/walls_screen.dart';
+
 import 'app_frame.dart';
 
-const _dir = '/downloads';
+// The pictures live beside the test, not in the attachments folder: that folder
+// changes with every message, so a test that reads from it passes on one
+// machine and cannot find its reference on the build server.
+// Two bases on purpose: matchesGoldenFile resolves a relative path against the
+// test file's own folder, and File() resolves it against the package root. The
+// pictures are one folder, reached from each by the path that base needs.
+const _goldenDir = 'goldens/theme_toggle';
+const _fileDir = 'test/goldens/theme_toggle';
 
 final _screens = <String, Widget Function()>{
   'home': () => const HomePremium(),
@@ -79,7 +87,7 @@ Future<String> _render(
 }) async {
   // The third pass writes its own file: reading the first pass's path after
   // the third render would compare the third render with itself and pass.
-  final path = '$_dir/toggle_${name}_${b.name}$tag.png';
+  final path = '$_goldenDir/toggle_${name}_${b.name}$tag.png';
   await t.pumpWidget(
     MaterialApp(
       debugShowCheckedModeBanner: false,
@@ -118,9 +126,12 @@ void main() {
         tag: '_again',
       );
 
-      final darkBytes = File(dark).readAsBytesSync();
-      final lightBytes = File(light).readAsBytesSync();
-      final againBytes = File(again).readAsBytesSync();
+      // The render returns the golden path it wrote; File reads from the
+      // package root, so the same file is named from there.
+      String onDisk(String p) => p.replaceFirst(_goldenDir, _fileDir);
+      final darkBytes = File(onDisk(dark)).readAsBytesSync();
+      final lightBytes = File(onDisk(light)).readAsBytesSync();
+      final againBytes = File(onDisk(again)).readAsBytesSync();
 
       expect(
         darkBytes,

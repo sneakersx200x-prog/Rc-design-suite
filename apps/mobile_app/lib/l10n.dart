@@ -893,6 +893,16 @@ const Map<String, String> _ar = {
   'The walls': 'الحوائط',
   'The cover inputs': 'مدخلات الغطاء',
   'The frame loads': 'أحمال الإطار',
+  'there are no footings in the project yet, so there is nothing to schedule':
+      'مفيش قواعد في المشروع لسه، فمفيش حاجة تتجدول.',
+  'there is no pile cap in the project yet, so there is nothing to schedule':
+      'مفيش قاعدة خازوقية في المشروع لسه، فمفيش حاجة تتجدول.',
+  'there is no combined footing in the project yet, so there is nothing to schedule':
+      'مفيش قاعدة مشتركة في المشروع لسه، فمفيش حاجة تتجدول.',
+  'there are no walls in the project yet, so there is nothing to schedule':
+      'مفيش حوائط في المشروع لسه، فمفيش حاجة تتجدول.',
+  '{0} columns have no designed section for every storey, so the storeys without one are drawn on the section you entered.': '{0} عمود من غير مقطع مصمّم لكل دور، فالأدوار اللي مفيهاش مقطع مرسومة على المقطع اللي إنت دخّلته.',
+  'No project is open, so there is nothing to report. Open a project, or make one, and the page is made from its own numbers.': 'مفيش مشروع مفتوح، فمفيش حاجة تتطبع. افتح مشروع أو اعمل واحد، والورقة تتعمل من أرقامه هو.',
   // About
   'RC Design Suite · ECP 203 / 2025':
       'RC Design Suite · الكود المصري 203 / 2025',

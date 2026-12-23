@@ -78,7 +78,9 @@ void main() {
     }
 
     await show(FamilyVerdict.of(List.filled(12, _unverified)), '12 footings');
-    expect(find.text('OPEN'), findsOneWidget);
+    // The verdict word lives in the header chip now, not in the row: repeated
+    // here it was the fifth thing in a row that fits four. The row carries the
+    // label and the counts, so that is what this checks.
     expect(find.textContaining('OPEN: 12'), findsOneWidget);
     expect(find.textContaining('12 footings'), findsOneWidget);
 
@@ -86,7 +88,7 @@ void main() {
       FamilyVerdict.of([_failed, ...List.filled(11, _unverified)]),
       '12 footings',
     );
-    expect(find.text('FAIL'), findsOneWidget);
+    expect(find.textContaining('FAIL: 1'), findsOneWidget);
     expect(
       find.textContaining('OPEN: 11'),
       findsOneWidget,
@@ -94,7 +96,6 @@ void main() {
     );
 
     await show(FamilyVerdict.of(List.filled(5, _verified)), '5 footings');
-    expect(find.text('CLEAN'), findsOneWidget);
     expect(find.textContaining('CLEAN: 5'), findsOneWidget);
   });
 

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astruct/app_state.dart';
@@ -26,6 +28,22 @@ SheetPalette _paletteAt(WidgetTester t, Finder f) =>
     SheetPalette.of(t.element(f));
 
 void main() {
+  // setThemeMode saves the project, and the store debounces the write: the
+  // timer outlives the test and the framework fails the run for it. The store
+  // is a temporary one here, so the write lands nowhere and is disposed with
+  // the test.
+  late Directory tmp;
+  setUp(() async {
+    tmp = await Directory.systemTemp.createTemp('astruct-theme');
+    AppState.instance.store.dispose();
+    AppState.instance.store = ProjectStore(root: tmp);
+  });
+  tearDown(() async {
+    AppState.instance.store.dispose();
+    if (await tmp.exists()) await tmp.delete(recursive: true);
+    AppState.instance.store = ProjectStore();
+  });
+
   testWidgets('a light tree paints the light palette even when the project '
       'says dark', (t) async {
     // The project says dark. The tree says light, and the tree is what the
@@ -63,6 +81,8 @@ void main() {
       },
     );
     AppState.instance.setThemeMode('light');
+    // Let the debounced save fire inside the test rather than after it.
+    await t.pump(const Duration(milliseconds: 600));
 
     await t.pumpWidget(
       MaterialApp(
@@ -79,7 +99,9 @@ void main() {
     expect(_contrast(p.ink, p.ground), greaterThan(4.5));
   });
 
-  testWidgets('with no scope above it, a widget gets the dark palette', (t) async {
+  testWidgets('with no scope above it, a widget gets the dark palette', (
+    t,
+  ) async {
     // The app root always publishes a scope. A widget drawn outside it - a
     // painter built by a unit test, a golden pumped bare - has no palette of
     // its own to read, and the default is the app's own dark theme. It is
@@ -92,6 +114,8 @@ void main() {
       },
     );
     AppState.instance.setThemeMode('light');
+    // Let the debounced save fire inside the test rather than after it.
+    await t.pump(const Duration(milliseconds: 600));
 
     await t.pumpWidget(
       MaterialApp(
