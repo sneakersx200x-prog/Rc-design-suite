@@ -345,8 +345,10 @@ TwoWayDesign designTwoWaySolid({
   final share = math.pow(ratio, 4) / (1 + math.pow(ratio, 4));
   final qu =
       wuKnm2 * s / 2 * share * (n >= 1 ? 1.15 : 1.0) * 1000 / (1000 * dShort);
-  var qcu = 0.16 * math.sqrt(fcu / 1.5);
-  if (qu > qcu) qcu = 0.12 * math.sqrt(fcu / 1.5);
+  // The limit the check uses is the limit the page prints: 0.16 sqrt(fcu/gamma_c)
+  // for a solid slab, in the failing case as well. The old halving to 0.12 when
+  // the demand exceeded it showed a limit the clause does not state.
+  final qcu = 0.16 * math.sqrt(fcu / 1.5);
 
   return TwoWayDesign(
     shortSpan: s,

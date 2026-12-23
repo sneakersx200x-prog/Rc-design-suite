@@ -10,8 +10,10 @@ import 'k_limits.dart';
 //   sl_kpos   = 1.25, sl_red = 0.75   two-way only, not used here
 //   K_lim     = 0.223232  Loads!C17, = ad_lim*(1-ad_lim/2)
 // Flexure follows AG24: x = d - sqrt(d^2 - 2*M*1e6/(fcd*b)), As = fcd*b*x/fyd.
-// Shear follows AN/AO/AW: q = Q*1000/(b*d), q_cu = 0.16*sqrt(fcu/gamma_c),
-// halved to 0.12*sqrt(fcu/gamma_c) when q already exceeds it.
+// Shear follows AN/AO/AW: q = Q*1000/(b*d), q_cu = 0.16*sqrt(fcu/gamma_c).
+// The limit printed is the limit the check used, in the failing case too: a
+// section that exceeds 0.16 used to be reported against 0.12, which made the
+// comparison on the page worse than the clause's own limit.
 
 const List<double> kOcPos = [8, 10, 12];
 const List<double> kOcNeg = [0, 10, 12];
@@ -131,7 +133,9 @@ PanelResult designOneWayPanel({
   final q = wu * spanM / 2 * (c >= 1 ? 1.15 : 1.0);
   final qNmm = q * 1000 / (1000 * d);
   final sqFc = sqrtOf(fcu / 1.5);
-  final qcu = qNmm > 0.16 * sqFc ? 0.12 * sqFc : 0.16 * sqFc;
+  // 0.16 sqrt(fcu/gamma_c) is the limit, whether or not the demand passes it.
+  // 0.12 is the beam value in this code and does not belong on a solid slab.
+  final qcu = 0.16 * sqFc;
   return PanelResult(
     spanM: spanM,
     ratio: ratio,
