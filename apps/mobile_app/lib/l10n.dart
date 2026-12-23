@@ -19,6 +19,38 @@ const Map<String, String> _ar = {
       'اللوحات مختلفة في اتجاه الصعود، فالرسمة غلط.',
   'The plan arrow, the side view slope and the elevation flights are drawn from one geometry, so the three cannot disagree: a test reads the direction out of all three and fails when they differ.': 'سهم المسقط وميل السايد فيو وقلبات الإليفيشن مرسومة من هندسة واحدة، فلا يمكن أن تختلف الثلاثة: فيه تست بيقرأ الاتجاه من التلاتة ويفشل لو اختلفوا.',
   'The stair is laid out from the space, not from a waist typed first: change the opening or the storey height and the riser, the going, the flights and the landing all follow.': 'السلم بيتحدد من المساحة، مش من سماكة مكتوبة الأول: غيّر الفتحة أو ارتفاع الدور، وتتبعه القائمة والنائمة والقلبات والبسطة.',
+  // Charts — the interaction room
+  'Charts': 'الرسومات البيانية',
+  'Interaction, live': 'تفاعل حي مع التصميم',
+  'CHARTS / INTERACTION': 'الرسومات البيانية / التفاعل',
+  'LIVE': 'حي',
+  'COLUMN M–N': 'العمود M–N',
+  'BIAXIAL': 'ثنائي الاتجاه',
+  'INSIDE': 'جوه',
+  'OUTSIDE': 'بره',
+  'OUTSIDE BY': 'بره بنسبة',
+  'The section carries at this axial': 'المقطع بيشيل عند الحمل ده',
+  'axial capacity': 'أقصى حمل محوري',
+  'Raw demand': 'الطلب الخام',
+  'shown, not used for the verdict': 'معروض، ومش بيحكم',
+  'THE SECTION THE CURVE IS DRAWN FOR': 'المقطع اللي المنحنى مرسوم عليه',
+  'b (mm)': 'b (مم)',
+  'h (mm)': 'h (مم)',
+  'bars': 'عدد الأسياخ',
+  'ring': 'التسليح',
+  'steel': 'الحديد',
+  'Back to the row': 'ارجع لسطر الجدول',
+  'More steel': 'زيادة التسليح',
+  'A bigger section': 'مقطع أكبر',
+  'carries': 'بيشيل',
+  'utilisation': 'الاستغلال',
+  'section': 'مقطع',
+  'inside': 'جوه',
+  'still outside': 'لسه بره',
+  'Nothing on the grid tried brings it inside: the axial itself is over.': 'مفيش حاجة في المدى اللي جربته بترجّعه جوه: الحمل المحوري نفسه أعلى من القدرة.',
+  'the chord is the check the row runs': 'الخط ده هو الفحص اللي السطر بيعمله',
+  'M': 'عزم',
+  'N': 'محوري',
   // Walls
   'No walls in this project yet: these four are the demo set, and they are not his building.': 'لا حوائط في هذا المشروع بعد: الأربعة الظاهرة هي مجموعة تجريبية، وليست مبناه.',
   'The list opens on the wall that needs attention first. A wall can clear its capacity by Eq 6-56 and still fail the moment route, and the row shows both rather than one summary.': 'القائمة تفتح على الحائط الذي يحتاج الانتباه أولاً. والحائط قد يجتاز سعته بمعادلة \u20686-56\u2069 ويظل راسباً في مسار العزم، والسطر يعرض الاثنين لا خلاصة واحدة.',
@@ -643,9 +675,6 @@ const Map<String, String> _ar = {
   'The cap is designed here, from these numbers. No workbook is opened: '
           'the engine is the calculation and this table is the input.':
       'الهامة بتتحسب هنا، من الأرقام دي. مفيش ملف بيتفتح: المحرك هو الحساب والجدول ده هو المدخل.',
-  'The footing is designed here, from these numbers. No workbook is opened: '
-          'the engine is the calculation and this table is the input.':
-      'القاعدة بتتحسب هنا، من الأرقام دي. مفيش ملف بيتفتح: المحرك هو الحساب والجدول ده هو المدخل.',
   'The footing is designed here, from these numbers. No workbook is opened: '
           'the engine is the calculation and this table is the input. ':
       'القاعدة بتتحسب هنا، من الأرقام دي. مفيش ملف بيتفتح: المحرك هو الحساب والجدول ده هو المدخل.',

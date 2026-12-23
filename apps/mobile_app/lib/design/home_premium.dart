@@ -40,6 +40,7 @@ import '../plan_screen.dart';
 import 'tokens.dart';
 import '../reports_screen.dart';
 import '../analysis_screen.dart';
+import '../charts_screen.dart';
 
 /// The screens that have not moved to the new design yet keep the reading
 /// direction they were built in, so nothing half-migrated ships.
@@ -292,9 +293,16 @@ class _HomePremiumState extends State<HomePremium> {
                         ),
                       ),
                       const SizedBox(width: 10),
-                      // Keeps the second row the same width as the first, so the two
-                      // cards in each are the same size.
-                      const Expanded(child: SizedBox()),
+                      Expanded(
+                        child: _DesignPage(
+                          title: tr('Charts'),
+                          subtitle: tr('Interaction, live'),
+                          icon: Icons.show_chart,
+                          onTap: () => Navigator.of(context).push(
+                            appRoute<void>((_) => const ChartsScreen()),
+                          ),
+                        ),
+                      ),
                     ],
                   ),
 
