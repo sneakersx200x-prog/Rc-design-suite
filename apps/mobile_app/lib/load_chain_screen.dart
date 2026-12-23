@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'app_state.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
+import 'footing_engine.dart';
+import 'footings_project.dart';
 import 'load_chain.dart';
 
 // The load chain screen: one graph, read from two ends.
@@ -152,6 +154,14 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
             ),
           const SizedBox(height: 8),
           const SectionLabel('Columns reaching no soil', trailing: 'NAMED'),
+          if (unfounded)
+            _AddFootings(
+              count: [
+                for (final e in columns)
+                  if (chain.leavingFrom(e.id).isEmpty) e,
+              ].length,
+              onAdd: () => _addMissingFootings(chain),
+            ),
           for (final e in columns)
             if (chain.leavingFrom(e.id).isEmpty)
               SheetValue(
@@ -166,6 +176,52 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
               ),
         ],
       ],
+    );
+  }
+
+  /// Adds a footing row for every column the chain has none under, carrying
+  /// the load the chain computes for that column.
+  ///
+  /// The two moments are left at zero and the screen says so: a moment is not
+  /// something the chain knows, and a footing designed on an invented one would
+  /// be worse than a footing that says its moment has not been entered.
+  void _addMissingFootings(LoadChain chain) {
+    final model = AppState.instance.model;
+    final byId = {for (final c in model.columns) c.id: c};
+    final have = {for (final f in chain.footings) f.columnId};
+    var added = 0;
+    for (final e in chain.elements) {
+      if (e.kind != ChainKind.column || have.contains(e.id)) continue;
+      final node = byId[e.id];
+      final perFloor = chain
+          .arrivingAt(e.id)
+          .fold(0.0, (a, l) => a + l.loadKN);
+      final type = switch (node?.kind) {
+        'corner' => FootingType.corner,
+        'edge' => FootingType.edge,
+        _ => FootingType.interior,
+      };
+      FootingsProject.shared.columns.add(
+        FootingColumn(
+          code: e.id,
+          type: type,
+          puKN: perFloor * chain.floors,
+          columnBMm: model.columnSideM * 1000,
+          columnHMm: model.columnSideM * 1000,
+          mxKNm: 0,
+          myKNm: 0,
+        ),
+      );
+      added++;
+    }
+    if (!mounted) return;
+    setState(() {});
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      SnackBar(
+        content: Text(
+          '$added footing rows added: the chain\'s load, moments still zero.',
+        ),
+      ),
     );
   }
 
@@ -199,14 +255,20 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
       final gap = base - designed;
       out.add(
         SheetValue(
-          label: 'The footing was designed on',
+          label: 'The footings screen holds',
           value: designed.toStringAsFixed(2),
           unit: 'kN',
-          state: gap.abs() <= 0.5 ? 'MATCHES' : 'DIFFERS',
-          stateColor: gap.abs() <= 0.5 ? context.palette.pass : context.palette.fail,
+          state: gap.abs() <= 0.5 ? 'MATCHES THE CHAIN' : 'ITS OWN VALUE',
+          stateColor: gap.abs() <= 0.5
+              ? context.palette.pass
+              : context.palette.review,
+          // Both numbers, always, and whose each one is. The footing's load is
+          // a number the footings screen holds - the app's starting value until
+          // he edits it - and it is not the chain's. Printing only the smaller
+          // of the two would hide the difference that matters.
           source:
-              'the chain gives ${base.toStringAsFixed(2)}, a gap of '
-              '${gap.toStringAsFixed(2)} kN',
+              'the chain gives ${base.toStringAsFixed(2)} kN; the footings '
+              "screen's own figure differs by ${gap.toStringAsFixed(2)} kN",
         ),
       );
     }
@@ -308,6 +370,52 @@ class _Picker extends StatelessWidget {
             ),
           ),
       ],
+    ),
+  );
+}
+
+
+/// The one action this screen takes: a footing row for every column that has
+/// none, loaded with the chain's own number instead of leaving him to hunt for
+/// the columns by hand.
+class _AddFootings extends StatelessWidget {
+  const _AddFootings({required this.count, required this.onAdd});
+
+  final int count;
+  final VoidCallback onAdd;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: GestureDetector(
+      onTap: onAdd,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          color: MColors.blue500.withValues(alpha: 0.14),
+          border: Border.all(color: MColors.blue500.withValues(alpha: 0.6)),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.add_circle_outline, size: 16, color: MColors.blue500),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'Add $count footing row${count == 1 ? "" : "s"}, on the '
+                'chain\'s load',
+                style: const TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700,
+                  color: MColors.blue500,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     ),
   );
 }

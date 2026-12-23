@@ -1,0 +1,55 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:astruct/app_state.dart';
+import 'package:astruct/footings_project.dart';
+import 'package:astruct/load_chain_screen.dart';
+
+import 'app_frame.dart';
+
+// The one action the chain screen takes: a footing row for every column that
+// has none, carrying the load the chain computed for it. What the test holds is
+// that the number written into the footings is the chain's number and not a
+// second one, and that the chain closes afterwards.
+void main() {
+  testWidgets('every column without a footing gets one, on the chain load', (
+    tester,
+  ) async {
+    AppState.instance.startProjectIfNone('add footings test');
+    // A project with no footings at all, so every column is missing one.
+    FootingsProject.shared = FootingsProject(columns: []);
+
+    final before = AppState.instance.loadChain;
+    expect(before.noPathKN, greaterThan(0));
+    final baseOnC1 = before
+            .arrivingAt('C1')
+            .fold(0.0, (a, l) => a + l.loadKN) *
+        before.floors;
+
+    await tester.pumpWidget(appFrame(const LoadChainScreen()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Totals').last);
+    await tester.pumpAndSettle();
+
+    final button = find.textContaining('footing row');
+    await tester.scrollUntilVisible(
+      button,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(button.first);
+    await tester.pumpAndSettle();
+
+    final after = AppState.instance.loadChain;
+    // One footing per column, and nothing reaching no soil any more.
+    expect(after.footings.length, 12);
+    expect(after.noPathKN, closeTo(0, 1e-9));
+    // The row that was added carries the chain's own base load, to the kN.
+    final added = FootingsProject.shared.columns.firstWhere(
+      (c) => c.code == 'C1',
+    );
+    expect(added.puKN, closeTo(baseOnC1, 1e-9));
+    // 7.5 m2 x 12.853 x 5 = 481.9875 kN
+    expect(added.puKN, closeTo(481.9875, 1e-9));
+  });
+}
