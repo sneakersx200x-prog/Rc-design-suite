@@ -170,10 +170,23 @@ class Levels {
     return ground - input.foundingDepthM;
   }
 
-  /// The length of a column at (x, y): from the top of its footing up to the
-  /// ground floor. It is longer where the ground falls away, and the column's
-  /// own weight follows this number.
+  /// The length of a column at (x, y): from the top of its footing all the way
+  /// up to the roof, which is the concrete that actually exists in it.
+  ///
+  /// It used to stop at the ground floor, which made every column 1.2 m tall
+  /// and its weight a fraction of what it is: the column above the ground
+  /// floor was in no length at all. It is longer where the ground falls away,
+  /// and the column's own weight follows this number.
   double? columnLengthAt(double xM, double yM) {
+    final roof = roofLevelM;
+    final bottom = bottomOfFootingAt(xM, yM);
+    if (roof == null || bottom == null) return null;
+    return roof - (bottom + footingThicknessM);
+  }
+
+  /// The stub of column between the top of the footing and the ground floor:
+  /// the part a section through the ground shows.
+  double? pedestalHeightAt(double xM, double yM) {
     final ffl = groundFloorM;
     final bottom = bottomOfFootingAt(xM, yM);
     if (ffl == null || bottom == null) return null;
