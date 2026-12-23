@@ -58,6 +58,23 @@ int _countIn(String line) =>
 Slider _level(WidgetTester tester) =>
     tester.widgetList<Slider>(find.byType(Slider)).last;
 
+
+/// A cut is a promise about every box on the screen: nothing stands above the
+/// plane. This walks the drawing the screen is showing and reports the first
+/// box that breaks it, so a plane that leaks at one level cannot pass because
+/// the picture happens to look right.
+void _nothingAbove(WidgetTester tester, double level) {
+  final above = _painter(tester).boxes.where((b) => b.z1 > level + 0.001).toList();
+  if (above.isEmpty) return;
+  final b = above.first;
+  fail(
+    'the plane is at ${level.toStringAsFixed(2)} m and ${above.length} of '
+    '${_painter(tester).boxes.length} boxes stand above it; first is '
+    '${b.kind} at z ${b.z0.toStringAsFixed(3)}..${b.z1.toStringAsFixed(3)} m, '
+    'x ${b.x0.toStringAsFixed(2)}..${b.x1.toStringAsFixed(2)}',
+  );
+}
+
 void main() {
   testWidgets('with nothing hidden the screen prints no line', (tester) async {
     await _pump(tester);
@@ -115,6 +132,18 @@ void main() {
               '${b.z0.toStringAsFixed(3)},${b.z1.toStringAsFixed(3)}',
       ]..sort(),
     );
+  });
+
+  testWidgets('nothing stands above the plane, at any level', (tester) async {
+    await _pump(tester);
+    final max = _level(tester).max;
+    // On a slab, and between two slabs: the second is the one that catches a
+    // comparison written against storey levels instead of against the plane.
+    for (final level in [7.0, max * 0.5, 5.5, 1.2]) {
+      _level(tester).onChanged!(level);
+      await tester.pumpAndSettle();
+      _nothingAbove(tester, level);
+    }
   });
 
   testWidgets('the plan cut and the floor chip say what they hold back', (

@@ -379,9 +379,9 @@ class _BuildingModelViewState extends State<BuildingModelView> {
       if (_hideRoof) tr('roof off'),
       if (_cutZ != null) '${tr('cut at')} ${_cutZ!.toStringAsFixed(1)} m',
       if (_cutX != null) '${tr('section at')} ${_cutX!.toStringAsFixed(1)} m',
-      if (_floor != null) '${tr('floor')} ${_floor! + 1}',
+      if (_floor != null) '${tr('floorLabel')} ${_floor! + 1}',
     ];
-    return '${tr('not drawn')}: $notDrawn ${tr('of')} ${full.length}'
+    return '${tr('not drawn')}: $notDrawn ${tr('notDrawnOf')} ${full.length}'
         '${why.isEmpty ? '' : ' \u00b7 ${why.join(' \u00b7 ')}'}';
   }
 
