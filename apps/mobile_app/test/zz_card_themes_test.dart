@@ -61,13 +61,9 @@ void main() {
         scrollable: find.byType(Scrollable).first,
       );
       await tester.pumpAndSettle();
-      final dir = Directory('/downloads').existsSync()
-          ? Directory('/downloads')
-          : Directory.systemTemp.createTempSync('astruct-shot');
-      await expectLater(
-        find.byType(ColumnScreen),
-        matchesGoldenFile('${dir.path}/card_$mode.png'),
-      );
+      await expectLater(find.byType(ColumnScreen),
+          matchesGoldenFile('goldens/card_$mode.png'));
+>>>>>>> c86684c (goldens: the release number is the test's, and eight more files leave /downloads)
     });
   }
 }

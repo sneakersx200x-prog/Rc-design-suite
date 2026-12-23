@@ -34,9 +34,6 @@ Future<void> _loadFonts() async {
 void main() {
   setUpAll(_loadFonts);
 
-  final dir = Directory('/downloads').existsSync()
-      ? Directory('/downloads')
-      : Directory.systemTemp.createTempSync('astruct-shot');
 
   for (final yaw in [0.55, 2.60]) {
     testWidgets(
@@ -76,7 +73,7 @@ void main() {
         await expectLater(
           find.byType(CustomPaint).last,
           matchesGoldenFile(
-            '${dir.path}/cutaway_${yaw.toStringAsFixed(2)}.png',
+            'goldens/cutaway_${yaw.toStringAsFixed(2)}.png',
           ),
         );
       },

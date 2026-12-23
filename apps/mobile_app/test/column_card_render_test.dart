@@ -55,12 +55,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final dir = Directory('/downloads').existsSync()
-        ? Directory('/downloads')
-        : Directory.systemTemp.createTempSync('astruct-shot');
     await expectLater(
       find.byType(ColumnScreen),
-      matchesGoldenFile('${dir.path}/column_card.png'),
+      matchesGoldenFile('goldens/column_card.png'),
     );
   });
 }

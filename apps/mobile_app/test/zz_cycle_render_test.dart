@@ -25,9 +25,6 @@ Future<void> _loadFonts() async {
 
 void main() {
   setUpAll(_loadFonts);
-  final dir = Directory('/downloads').existsSync()
-      ? Directory('/downloads')
-      : Directory.systemTemp.createTempSync('astruct-shot');
 
   testWidgets('the card that names a cycle', (tester) async {
     tester.view.physicalSize = const Size(1080, 2400);
@@ -41,9 +38,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await expectLater(
-      find.byType(MaterialApp),
-      matchesGoldenFile('${dir.path}/column_cycle_card.png'),
-    );
+    await expectLater(find.byType(MaterialApp),
+        matchesGoldenFile('goldens/column_cycle_card.png'));
+>>>>>>> c86684c (goldens: the release number is the test's, and eight more files leave /downloads)
   });
 }

@@ -24,6 +24,8 @@ import 'package:astruct/slab_screen.dart';
 import 'package:astruct/walls_screen.dart';
 import 'package:astruct/beams_screen.dart';
 
+import 'package:astruct/app_version.dart';
+>>>>>>> c5ac554 (goldens: the release number is the test's, and eight more files leave /downloads)
 import 'app_frame.dart';
 
 Future<void> _loadFonts() async {
@@ -41,6 +43,12 @@ Future<void> _loadFonts() async {
 }
 
 void main() {
+  // The release number is not in the picture: it changes every release, and a
+  // golden re-cut every release is a picture nobody reads. zz_release_render
+  // is the one guard on the real number.
+  setUp(() => setBuildStampForTest('v1.0.0 · 1'));
+  tearDown(() => setBuildStampForTest(null));
+
   setUpAll(_loadFonts);
 
   final screens = <String, Widget Function()>{

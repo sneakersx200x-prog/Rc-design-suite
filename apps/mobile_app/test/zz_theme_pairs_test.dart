@@ -17,6 +17,8 @@ import 'package:astruct/project_store.dart';
 import 'package:astruct/projects_screen.dart';
 import 'package:astruct/reports_screen.dart';
 
+import 'package:astruct/app_version.dart';
+>>>>>>> c5ac554 (goldens: the release number is the test's, and eight more files leave /downloads)
 import 'app_frame.dart';
 
 // Every main screen in both themes, so a colour that only works in one of them
@@ -36,6 +38,12 @@ Future<void> _loadFonts() async {
 }
 
 void main() {
+  // The release number is not in the picture: it changes every release, and a
+  // golden re-cut every release is a picture nobody reads. zz_release_render
+  // is the one guard on the real number.
+  setUp(() => setBuildStampForTest('v1.0.0 · 1'));
+  tearDown(() => setBuildStampForTest(null));
+
   setUpAll(_loadFonts);
 
   late Directory tmp;

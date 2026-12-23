@@ -39,12 +39,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final dir = Directory('/downloads').existsSync()
-        ? Directory('/downloads')
-        : Directory.systemTemp.createTempSync('astruct-shot');
     await expectLater(
       find.byType(FootingScreen),
-      matchesGoldenFile('${dir.path}/footings_open.png'),
+      matchesGoldenFile('goldens/footings_open.png'),
     );
   });
 }

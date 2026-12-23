@@ -32,9 +32,6 @@ Future<void> _loadFonts() async {
 void main() {
   setUpAll(_loadFonts);
 
-  final dir = Directory('/downloads').existsSync()
-      ? Directory('/downloads')
-      : Directory.systemTemp.createTempSync('astruct-shot');
 
   testWidgets('the punching screen, his own state', (tester) async {
     tester.view.physicalSize = const Size(1080, 2400);
@@ -51,7 +48,7 @@ void main() {
     await tester.pumpAndSettle();
     await expectLater(
       find.byType(PunchingScreen),
-      matchesGoldenFile('${dir.path}/punch_shear.png'),
+      matchesGoldenFile('goldens/punch_shear.png'),
     );
   });
 
@@ -79,7 +76,7 @@ void main() {
     await tester.pumpAndSettle();
     await expectLater(
       find.byType(PunchingScreen),
-      matchesGoldenFile('${dir.path}/punch_exact.png'),
+      matchesGoldenFile('goldens/punch_exact.png'),
     );
   });
 }

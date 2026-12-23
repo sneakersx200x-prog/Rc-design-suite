@@ -13,12 +13,22 @@ const String kAppCommit = String.fromEnvironment(
   defaultValue: 'local',
 );
 
+/// The stamp a golden prints. The release number changes every release, so a
+/// picture that carries it has to be re-cut every release and nobody looks at
+/// the difference. The golden tests set a fixed one here; the app never does,
+/// and zz_release_render stays the one guard on the real number.
+String? _stampOverride;
+
+/// Freeze the stamp for a render, or clear it with null. Tests only.
+void setBuildStampForTest(String? stamp) => _stampOverride = stamp;
+
 /// "v1.13.0 · 14", what fits in the home header without an ellipsis. The full
 /// stamp, with the commit, stays on the settings screen.
-String get buildStampShort => 'v$kAppVersion · $kAppBuild';
+String get buildStampShort => _stampOverride ?? 'v$kAppVersion · $kAppBuild';
 
 /// "v1.11.1 (build 9) · 545c04a", the one line that identifies a binary.
 String get buildStamp {
+  if (_stampOverride != null) return _stampOverride!;
   final c = kAppCommit.length > 7 ? kAppCommit.substring(0, 7) : kAppCommit;
   return 'v$kAppVersion (build $kAppBuild) · $c';
 }

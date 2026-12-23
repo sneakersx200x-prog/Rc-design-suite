@@ -28,9 +28,6 @@ Future<void> _loadFonts() async {
 void main() {
   setUpAll(_loadFonts);
 
-  final dir = Directory('/downloads').existsSync()
-      ? Directory('/downloads')
-      : Directory.systemTemp.createTempSync('astruct-shot');
 
   testWidgets('the schedule rows with their Ld line', (tester) async {
     tester.view.physicalSize = const Size(1080, 2400);
@@ -48,7 +45,7 @@ void main() {
     await tester.pumpAndSettle();
     await expectLater(
       find.byType(ScheduleScreen),
-      matchesGoldenFile('${dir.path}/schedule_ld.png'),
+      matchesGoldenFile('goldens/schedule_ld.png'),
     );
   });
 }

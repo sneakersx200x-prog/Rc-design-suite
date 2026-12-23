@@ -31,9 +31,6 @@ Future<void> _loadFonts() async {
 void main() {
   setUpAll(_loadFonts);
 
-  final dir = Directory('/downloads').existsSync()
-      ? Directory('/downloads')
-      : Directory.systemTemp.createTempSync('astruct-shot');
 
   testWidgets('the wall editor, empty', (tester) async {
     tester.view.physicalSize = const Size(1080, 2400);
@@ -53,7 +50,7 @@ void main() {
     await tester.pumpAndSettle();
     await expectLater(
       find.byType(WallEditorSheet),
-      matchesGoldenFile('${dir.path}/wall_editor.png'),
+      matchesGoldenFile('goldens/wall_editor.png'),
     );
   });
 
@@ -75,7 +72,7 @@ void main() {
     await tester.pumpAndSettle();
     await expectLater(
       find.byType(WallsScreen),
-      matchesGoldenFile('${dir.path}/walls_add_button.png'),
+      matchesGoldenFile('goldens/walls_add_button.png'),
     );
   });
 }
