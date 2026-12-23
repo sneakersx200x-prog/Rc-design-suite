@@ -24,6 +24,7 @@ import '../eval/workbook_source.dart';
 import '../settings_screen.dart';
 import '../column_screen.dart';
 import '../schedule_screen.dart';
+import '../stairs_screen.dart';
 import '../walls_screen.dart';
 import '../footing_screen.dart';
 import '../pile_cap_screen.dart';
@@ -123,6 +124,13 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const _Legacy(PileCapScreen()),
     ),
     _Module(
+      'Stairs',
+      'One flight, one-way slab',
+      GlyphKind.slab,
+      _Engine.ownEngine,
+      (_) => const StairsScreen(),
+    ),
+    _Module(
       'Schedules',
       'Bars, counts, weights',
       GlyphKind.schedule,
@@ -161,7 +169,11 @@ class _HomePremiumState extends State<HomePremium> {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [context.palette.groundTop, context.palette.ground, context.palette.groundBottom],
+            colors: [
+              context.palette.groundTop,
+              context.palette.ground,
+              context.palette.groundBottom,
+            ],
           ),
         ),
         child: Stack(
@@ -373,12 +385,17 @@ class _StorageBannerState extends State<_StorageBanner> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.warning_amber_rounded, size: 18, color: context.palette.fail),
+              Icon(
+                Icons.warning_amber_rounded,
+                size: 18,
+                color: context.palette.fail,
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   said,
-                  style: MTypeOnNavy.of(context).caption.copyWith(color: context.palette.ink),
+                  style: MTypeOnNavy.of(context).caption
+                      .copyWith(color: context.palette.ink),
                 ),
               ),
             ],
@@ -426,7 +443,10 @@ class _Header extends StatelessWidget {
             // invisible. Tinted with the palette's ink it is the same mark in both
             // themes: white on navy, dark on paper, and never a blank gap.
             ColorFiltered(
-              colorFilter: ColorFilter.mode(context.palette.ink, BlendMode.srcIn),
+              colorFilter: ColorFilter.mode(
+                context.palette.ink,
+                BlendMode.srcIn,
+              ),
               child: Image.asset(
                 'assets/brand/mark_small.png',
                 width: 22,
@@ -724,7 +744,11 @@ class _SettingsRow extends StatelessWidget {
                 ),
               ),
             ),
-            Icon(Icons.chevron_right, size: 14, color: context.palette.mutedDeep),
+            Icon(
+              Icons.chevron_right,
+              size: 14,
+              color: context.palette.mutedDeep,
+            ),
           ],
         ),
       ),
@@ -1020,7 +1044,9 @@ class _Tile extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
           // A tile is a card: the palette's surface and hairline, with the
           // built ones raised and the unbuilt ones flat, in both themes.
-          color: built ? context.palette.card : context.palette.card.withValues(alpha: 0.55),
+          color: built
+              ? context.palette.card
+              : context.palette.card.withValues(alpha: 0.55),
           border: Border.all(color: context.palette.hairline),
           boxShadow: built
               ? [

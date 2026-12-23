@@ -178,7 +178,11 @@ class StairEngine {
     final cap = clearSpan + i.bearingMm / 1000;
     final span = math.min(cap, math.max(b1, b2));
     // The two branches are equal in decimal whenever the waist is a tenth of
-    // the clear span, and his sheet reports the first of them in that case.
+    // the clear span, and his sheet reports the first of them in that case:
+    // Excel shows 3.15 for both, while 1.05 * 3 is 3.1500000000000004 in binary
+    // floating point. A raw comparison would name the wrong branch, and the
+    // branch is printed on the screen, so it is compared with the tolerance the
+    // sheet's own arithmetic implies.
     // Comparing raw doubles would pick the second on a 4e-16 difference, so the
     // comparison carries the tolerance the sheet's own arithmetic implies.
     const eq = 1e-9;

@@ -45,6 +45,21 @@ void main() {
     expect(r.bottomAtSupports, closeTo(156.432813049963, 1e-6), reason: 'C49');
   });
 
+  test('the governing branch is the one the sheet names, in three cases', () {
+    // The number can agree while the branch differs, and the branch is what the
+    // screen shows him. The sheet's own case reports Lc + t.
+    expect(StairEngine.run(sheet).branch, StairSpanBranch.lcPlusT);
+    // A thin waist makes 1.05 Lc the greater branch: 150 -> 60 mm.
+    final thin = StairEngine.run(sheet.copyWith(thicknessMm: 60));
+    expect(thin.branchLcPlusT, closeTo(3.06, 1e-9));
+    expect(thin.branchOneOhFiveLc, closeTo(3.15, 1e-9));
+    expect(thin.branch, StairSpanBranch.oneOhFiveLc);
+    // A short bearing caps the span below both branches: 200 -> 50 mm.
+    final capped = StairEngine.run(sheet.copyWith(bearingMm: 50));
+    expect(capped.capM, closeTo(3.05, 1e-9));
+    expect(capped.branch, StairSpanBranch.cap);
+  });
+
   test('the coefficient route is refused when the live load exceeds the dead', () {
     // Same flight, live load raised above the total dead: the sheet's C39 turns
     // from "allowed" to "use continuous beam", and the refusal is a result the
