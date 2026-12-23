@@ -42,6 +42,60 @@ class MColors {
   static const failSoft = Color(0xFFFCE7E4);
   static const pass = Color(0xFF17794B);
   static const passSoft = Color(0xFFE3F5EC);
+
+  // One colour per element type, and nowhere else.
+  //
+  // Every module drew in the same blue: a slab tile, a beam tile and a footing
+  // tile were the same colour, and the only thing that told them apart was the
+  // word under the icon. These are hues the app did not have, kept away from
+  // the three status colours on purpose - a slab is not a verdict, and a screen
+  // that paints a slab amber makes the reader look for what failed.
+  static const _elementDark = <String, Color>{
+    'slab': Color(0xFF3FC7B4),
+    'beam': Color(0xFF4C9BFF),
+    'column': Color(0xFFA98BFF),
+    'footing': Color(0xFFE0709A),
+    'wall': Color(0xFF8FA6BD),
+    'stair': Color(0xFF59C1E8),
+    'cap': Color(0xFFC9A227),
+    'combined': Color(0xFFD98C4A),
+    'schedule': Color(0xFF7FB2C9),
+    'other': Color(0xFF9AA9B8),
+  };
+
+  static const _elementLight = <String, Color>{
+    'slab': Color(0xFF0E8C7C),
+    'beam': Color(0xFF1E6FF3),
+    'column': Color(0xFF6B4FD1),
+    'footing': Color(0xFFB23A64),
+    'wall': Color(0xFF4E6478),
+    'stair': Color(0xFF14708F),
+    'cap': Color(0xFF8A6E12),
+    'combined': Color(0xFF9A5620),
+    'schedule': Color(0xFF356C84),
+    'other': Color(0xFF5D6B7A),
+  };
+
+  /// The colour of an element type in the theme it is drawn in.
+  static Color element(String kind, Brightness brightness) =>
+      (brightness == Brightness.dark ? _elementDark : _elementLight)[kind] ??
+      (brightness == Brightness.dark ? _elementDark : _elementLight)['other']!;
+
+  /// The element a bar-schedule code belongs to: S, X, C, F, W, ST, PC, CF.
+  static String elementOfCode(String code) {
+    final c = code.trim().toUpperCase();
+    if (c.startsWith('CF')) return 'combined';
+    if (c.startsWith('PC')) return 'cap';
+    if (c.startsWith('ST')) return 'stair';
+    return switch (c.isEmpty ? '' : c[0]) {
+      'S' => 'slab',
+      'X' || 'B' => 'beam',
+      'C' => 'column',
+      'F' => 'footing',
+      'W' => 'wall',
+      _ => 'other',
+    };
+  }
 }
 
 /// The sheet chrome's colours in the two themes. The layout does not change

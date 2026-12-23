@@ -9,16 +9,27 @@ import 'package:material_ui/material_ui.dart';
 import 'tokens.dart';
 
 class ModuleGlyph extends StatelessWidget {
-  const ModuleGlyph(this.kind, {super.key, this.dim = false, this.size = 44});
+  const ModuleGlyph(
+    this.kind, {
+    super.key,
+    this.dim = false,
+    this.size = 44,
+    this.accent,
+  });
+
   final GlyphKind kind;
   final bool dim;
   final double size;
+
+  /// The colour of the element this glyph stands for. Every glyph used to draw
+  /// its accent in the same blue, so a slab and a footing looked alike.
+  final Color? accent;
 
   @override
   Widget build(BuildContext context) {
     return CustomPaint(
       size: Size.square(size),
-      painter: _GlyphPainter(kind, dim, context.palette),
+      painter: _GlyphPainter(kind, dim, context.palette, accent),
     );
   }
 }
@@ -38,7 +49,10 @@ enum GlyphKind {
 }
 
 class _GlyphPainter extends CustomPainter {
-  _GlyphPainter(this.kind, this.dim, this.pal);
+  _GlyphPainter(this.kind, this.dim, this.pal, this.accent);
+
+  /// The element's colour, or null to keep the brand accent.
+  final Color? accent;
   final GlyphKind kind;
   final bool dim;
 
@@ -62,13 +76,14 @@ class _GlyphPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.8
       ..color = pal.ink.withValues(alpha: dim ? 0.16 : 0.34);
+    final accentColour = this.accent ?? MColors.blue500;
     final accent = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.6
       ..strokeCap = StrokeCap.round
-      ..color = dim ? pal.ink.withValues(alpha: 0.24) : MColors.blue500;
+      ..color = dim ? pal.ink.withValues(alpha: 0.24) : accentColour;
     final accentFill = Paint()
-      ..color = dim ? pal.ink.withValues(alpha: 0.24) : MColors.blue500;
+      ..color = dim ? pal.ink.withValues(alpha: 0.24) : accentColour;
 
     void tri(Offset c, double w) {
       final path = Path()

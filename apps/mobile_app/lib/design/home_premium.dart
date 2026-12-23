@@ -913,6 +913,19 @@ class _Module {
     _Engine.ownEngine => 'OWN ENGINE',
     _Engine.none => 'NOT AVAILABLE',
   };
+  /// Which element this module is about, so its tile carries that element's
+  /// colour instead of the one blue every tile used to have.
+  String get element => switch (glyph) {
+    GlyphKind.slab => 'slab',
+    GlyphKind.beam => 'beam',
+    GlyphKind.column => 'column',
+    GlyphKind.footing => 'footing',
+    GlyphKind.wall => 'wall',
+    GlyphKind.pileCap => 'cap',
+    GlyphKind.schedule => 'schedule',
+    _ => 'other',
+  };
+
   Color get statusColor => switch (engine) {
     _Engine.evaluator => MColors.blue500,
     _Engine.ownEngine => const Color(0xFFC77700),
@@ -927,6 +940,10 @@ class _Tile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final built = module.built;
+    final tileColour = MColors.element(
+      module.element,
+      Theme.of(context).brightness,
+    );
     return GestureDetector(
       onTap: built
           ? () {
@@ -968,10 +985,17 @@ class _Tile extends StatelessWidget {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(12),
-                    color: context.palette.ground.withValues(alpha: 0.55),
-                    border: Border.all(color: context.palette.hairline),
+                    color: tileColour.withValues(alpha: built ? 0.16 : 0.07),
+                    border: Border.all(
+                      color: tileColour.withValues(alpha: built ? 0.45 : 0.18),
+                    ),
                   ),
-                  child: ModuleGlyph(module.glyph, dim: !built, size: 40),
+                  child: ModuleGlyph(
+                    module.glyph,
+                    dim: !built,
+                    size: 40,
+                    accent: tileColour,
+                  ),
                 ),
                 const Spacer(),
                 if (built)
