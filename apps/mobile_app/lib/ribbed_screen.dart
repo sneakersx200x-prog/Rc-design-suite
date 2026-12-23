@@ -1,0 +1,358 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'app_state.dart';
+import 'design/sheet_scaffold.dart';
+import 'design/tokens.dart';
+import 'l10n.dart';
+import 'loads_engine.dart';
+import 'ribbed_slab.dart';
+
+// ---- hollow block slab (الهوردي) ------------------------------------------
+// Ribbed and waffle slabs, designed by the app's own module from the engineer's
+// numbers: the dimensional limits of 6-2-2-1 and 6-2-2-5, the branch of
+// 6-2-2-3 that picks the α/β table, the moments, the rib's steel, the topping
+// with its 3 φ6 mesh, and the transverse ribs.
+//
+// Nothing here is read from a file. Every number on the page is either the
+// engineer's input or the module's, and where the module has no printed source
+// for a case the panel is refused with the clause that refused it.
+class RibbedScreen extends StatefulWidget {
+  const RibbedScreen({super.key});
+
+  @override
+  State<RibbedScreen> createState() => _RibbedScreenState();
+}
+
+class _RibbedScreenState extends State<RibbedScreen> {
+  int _tab = 0;
+
+  /// A number the project holds for this module, or null when it holds none.
+  double? _in(String key) =>
+      AppState.instance.project?.value<num>('ribbed', key)?.toDouble();
+
+  bool get _flangeComplete =>
+      (AppState.instance.project?.value<String>('ribbed', 'flange') ??
+          'incomplete') ==
+      'complete';
+
+  /// The names of this screen's own inputs that the project has not set.
+  List<String> get _unset => [
+    if (_in('shortSpanM') == null) 'short span',
+    if (_in('longSpanM') == null) 'long span',
+    if (_in('liveKnm2') == null) 'live load',
+    if (_in('ribSpacingMm') == null) 'rib spacing',
+    if (_in('ribWidthMm') == null) 'rib width',
+    if (_in('toppingMm') == null) 'topping thickness',
+    if (_in('depthMm') == null) 'overall depth',
+  ];
+
+  /// The panel, or null when this screen's own inputs are not all set.
+  RibbedPanelDesign? get _design {
+    final materials = materialsFromAppState();
+    final covers = coverReadinessFromAppState();
+    if (_unset.isNotEmpty || !materials.complete) return null;
+    final short = _in('shortSpanM')!;
+    final long = _in('longSpanM')!;
+    return ribbedPanelDesign(
+      dimensions: RibbedDimensions(
+        kind: RibbedKind.ribbed,
+        ribSpacingMm: _in('ribSpacingMm')!,
+        ribWidthMm: _in('ribWidthMm')!,
+        toppingMm: _in('toppingMm')!,
+        depthMm: _in('depthMm')!,
+      ),
+      shortSpanM: short,
+      longSpanM: long,
+      wuKnm2: computeLoads(referenceLoadsInputs()).ultimate,
+      liveLoadKnm2: _in('liveKnm2')!,
+      flangeComplete: _flangeComplete,
+      toppingMm: _in('toppingMm')!,
+      coverMm: covers.covers.slabMm,
+      barMm: 12,
+      fcu: materials.fcu!,
+      fy: materials.fy!,
+      oneWay: long / short >= 2,
+    );
+  }
+
+  void _set(String key, double v) {
+    AppState.instance.touch('ribbed', key, v);
+    setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final d = _design;
+    return SheetScaffold(
+      unsetInputs: [
+        ..._unset,
+        ...materialsFromAppState().unset,
+        ...coverReadinessFromAppState().unset,
+      ],
+      title: 'Hollow block',
+      subtitle: 'RIBBED SLAB / 6-2-2',
+      stateWord: d == null || d.refused
+          ? 'REVIEW'
+          : (d.limitFailures.isEmpty ? 'OPEN' : 'REVIEW'),
+      stateColor: d == null || d.refused || d.limitFailures.isNotEmpty
+          ? context.palette.review
+          : context.palette.pass,
+      tabs: const ['DESIGN', 'INPUTS'],
+      tabIndex: _tab,
+      onTab: (i) => setState(() => _tab = i),
+      children: _tab == 0 ? _designTab(d) : _inputsTab(),
+    );
+  }
+
+  List<Widget> _designTab(RibbedPanelDesign? d) {
+    if (d == null) {
+      return [
+        _block(
+          tr(
+            'No panel is designed yet. The project has not set the values '
+            'listed above. Enter them on the INPUTS tab.',
+          ),
+        ),
+      ];
+    }
+    if (d.refused) {
+      // No number beside the word refused: a figure next to it reads as a
+      // design, grey or not.
+      return [_block(tr(d.refusalReason))];
+    }
+    return [
+      // The caveats come first, whole. A caveat under a table is one the reader
+      // has already used the table without.
+      for (final c in d.caveats) ...[_caveat(c), const SizedBox(height: 8)],
+      SectionLabel(
+        tr(d.oneWay ? 'ONE WAY' : 'TWO WAY'),
+        trailing: d.oneWay ? tr('no alpha, no beta') : tr(d.branch!.clause),
+      ),
+      const SizedBox(height: 4),
+      if (!d.oneWay) ...[
+        // The table's short name in the value slot: the whole citation does
+        // not fit the row on a phone, and a clipped citation is worse than a
+        // short one with its clause beside it.
+        SheetValue(
+          label: tr('Table'),
+          value: d.moments!.basis.contains('6-2-a') ? '6-2-a' : '6-2-b',
+          source: d.moments!.basis,
+        ),
+        SheetValue(
+          label: tr('alpha'),
+          value: d.moments!.alpha.toStringAsFixed(3),
+          note: tr('share of the load on the short direction'),
+        ),
+        SheetValue(
+          label: tr('beta'),
+          value: d.moments!.beta.toStringAsFixed(3),
+          note: tr('share on the long direction'),
+        ),
+        SheetValue(
+          label: tr('alpha + beta'),
+          value: d.moments!.sum.toStringAsFixed(3),
+          note: d.moments!.sum < 1
+              ? tr('the rest is carried by the beams and walls')
+              : tr('the whole load is on the two directions'),
+        ),
+        SheetValue(
+          label: tr('M short'),
+          value: d.moments!.mShortKNmPerM.toStringAsFixed(1),
+          unit: 'kNm/m',
+        ),
+        SheetValue(
+          label: tr('M long'),
+          value: d.moments!.mLongKNmPerM.toStringAsFixed(1),
+          unit: 'kNm/m',
+        ),
+      ],
+      const SizedBox(height: 10),
+      SectionLabel(tr('THE RIB'), trailing: '6-2-2-1'),
+      const SizedBox(height: 4),
+      SheetValue(
+        label: tr('Steel in the rib'),
+        value: d.rib!.asRequiredMm2.toStringAsFixed(0),
+        unit: 'mm²',
+        note: d.rib!.governedByMinimum
+            ? tr('the minimum governs, not the moment')
+            : tr('the moment governs'),
+      ),
+      SheetValue(
+        label: tr('Moment on one rib'),
+        value: d.rib!.momentPerRibKNm.toStringAsFixed(1),
+        unit: 'kNm',
+        note: tr('the moment per metre over the rib spacing'),
+      ),
+      const SizedBox(height: 10),
+      SectionLabel(tr('THE TOPPING'), trailing: '6-2-2-2'),
+      const SizedBox(height: 4),
+      SheetValue(
+        label: tr('Steel in the topping'),
+        value:
+            (d.topping!.asFlexureMm2PerM > d.topping!.asMinMm2PerM
+                    ? d.topping!.asFlexureMm2PerM
+                    : d.topping!.asMinMm2PerM)
+                .toStringAsFixed(0),
+        unit: 'mm²/m',
+        note: d.topping!.governedByMinimum
+            ? tr('the minimum governs')
+            : tr('the moment governs'),
+      ),
+      SheetValue(
+        label: tr('Distribution mesh'),
+        value: d.topping!.distributionMeshMm2PerM.toStringAsFixed(0),
+        unit: 'mm²/m',
+        note: tr('3 phi 6 per metre, the clause floor'),
+      ),
+      const SizedBox(height: 10),
+      SectionLabel(tr('TRANSVERSE RIBS'), trailing: '6-2-2-2 p.6-15'),
+      const SizedBox(height: 4),
+      SheetValue(
+        label: tr('Count'),
+        value: '${d.transverse!.count}',
+        note: tr('at mid-span'),
+      ),
+      SheetValue(
+        label: tr('Bottom steel'),
+        value: d.transverse!.bottomSteelMm2.toStringAsFixed(0),
+        unit: 'mm²',
+        note: tr('never less than the main rib'),
+      ),
+      SheetValue(
+        label: tr('Top steel'),
+        value: d.transverse!.topSteelMm2.toStringAsFixed(0),
+        unit: 'mm²',
+        note: tr('half the bottom, not less'),
+      ),
+      if (d.limitFailures.isNotEmpty) ...[
+        const SizedBox(height: 10),
+        SectionLabel(tr('LIMITS NOT MET'), trailing: '6-2-2-1'),
+        const SizedBox(height: 4),
+        for (final f in d.limitFailures)
+          _caveat(
+            '${f.clause}: ${f.what} is ${f.given.toStringAsFixed(0)} '
+            '${f.unit}, the code requires ${f.required}',
+          ),
+      ],
+    ];
+  }
+
+  List<Widget> _inputsTab() {
+    return [
+      SectionLabel(tr('THE PANEL'), trailing: tr('YOURS TO SET')),
+      const SizedBox(height: 8),
+      Wrap(
+        spacing: 10,
+        runSpacing: 10,
+        children: [
+          _num('Short span m', 'shortSpanM'),
+          _num('Long span m', 'longSpanM'),
+          _num('Live kN/m²', 'liveKnm2'),
+          _num('Rib spacing mm', 'ribSpacingMm'),
+          _num('Rib width mm', 'ribWidthMm'),
+          _num('Topping mm', 'toppingMm'),
+          _num('Depth mm', 'depthMm'),
+        ],
+      ),
+      const SizedBox(height: 12),
+      SectionLabel(tr('COMPRESSION FLANGE'), trailing: '6-2-2-3'),
+      const SizedBox(height: 6),
+      Wrap(
+        spacing: 8,
+        children: [
+          for (final complete in [true, false])
+            ChoiceChip(
+              label: Text(tr(complete ? 'complete' : 'incomplete')),
+              selected: _flangeComplete == complete,
+              onSelected: (_) {
+                AppState.instance.project?.setValue(
+                  'ribbed',
+                  'flange',
+                  complete ? 'complete' : 'incomplete',
+                );
+                setState(() {});
+              },
+            ),
+        ],
+      ),
+      const SizedBox(height: 10),
+      Text(
+        tr(
+          'A complete flange with a live load above 5 kN/m² has no printed '
+          'alpha and beta: the code sends it to table (6-3), which is the flat '
+          'slab thickness table. That panel is refused rather than distributed '
+          'with (6-2-a).',
+        ),
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+          fontSize: 9.5,
+          height: 1.45,
+          color: context.palette.muted,
+        ),
+      ),
+    ];
+  }
+
+  Widget _num(String label, String key) {
+    final v = _in(key);
+    return SizedBox(
+      width: 108,
+      child: TextFormField(
+        initialValue: v == null
+            ? ''
+            : (v == v.roundToDouble() ? v.toStringAsFixed(0) : '$v'),
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        decoration: InputDecoration(labelText: tr(label)),
+        onChanged: (t) {
+          final p = double.tryParse(t.trim());
+          if (p == null || p <= 0) return;
+          _set(key, p);
+        },
+      ),
+    );
+  }
+
+  Widget _block(String text) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: context.palette.review.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: context.palette.review.withValues(alpha: 0.55),
+        ),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+          fontSize: 11.5,
+          height: 1.5,
+          color: context.palette.ink,
+        ),
+      ),
+    );
+  }
+
+  Widget _caveat(String text) => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(10),
+    decoration: BoxDecoration(
+      color: context.palette.review.withValues(alpha: 0.12),
+      borderRadius: BorderRadius.circular(10),
+      border: Border.all(color: context.palette.review.withValues(alpha: 0.5)),
+    ),
+    child: Text(
+      text,
+      style: TextStyle(
+        fontFamily: 'Manrope',
+        fontFamilyFallback: const ['NotoSansArabic'],
+        fontSize: 10.5,
+        height: 1.45,
+        color: context.palette.ink,
+      ),
+    ),
+  );
+}

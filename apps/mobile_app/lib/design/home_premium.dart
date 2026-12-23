@@ -32,6 +32,7 @@ import '../footing_screen.dart';
 import '../aggregate_screen.dart';
 import '../building_screen.dart';
 import '../combined_footing_screen.dart';
+import '../ribbed_screen.dart';
 import '../geotech_screen.dart';
 import '../pile_cap_screen.dart';
 import '../slab_screen.dart';
@@ -384,7 +385,23 @@ class _HomePremiumState extends State<HomePremium> {
                         ),
                       ),
                       const SizedBox(width: 10),
-                      const Expanded(child: SizedBox()),
+                      Expanded(
+                        child: _DesignPage(
+                          title: tr('Hollow block'),
+                          subtitle: tr('Ribbed slab, 6-2-2'),
+                          icon: Icons.grid_on_outlined,
+                          // A hollow block is a slab, so its tile carries the
+                          // slab's colour. Loads, Inputs, Model and Charts are
+                          // tools, not elements, and stay neutral.
+                          accent: MColors.element(
+                            'slab',
+                            Theme.of(context).brightness,
+                          ),
+                          onTap: () => Navigator.of(
+                            context,
+                          ).push(appRoute<void>((_) => const RibbedScreen())),
+                        ),
+                      ),
                       const SizedBox(width: 10),
                       const Expanded(child: SizedBox()),
                     ],
@@ -1277,7 +1294,12 @@ class _DesignPage extends StatelessWidget {
     required this.subtitle,
     required this.icon,
     required this.onTap,
+    this.accent,
   });
+
+  /// The element's colour, when this page is about an element. A tool page has
+  /// none and draws in the palette's own ink.
+  final Color? accent;
   final String title, subtitle;
   final IconData icon;
   final VoidCallback onTap;
@@ -1303,7 +1325,11 @@ class _DesignPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, size: 20, color: MColors.blue500),
+            Icon(
+              icon,
+              size: 20,
+              color: accent ?? MColors.blue500,
+            ),
             const SizedBox(height: 10),
             Text(
               title,

@@ -1,0 +1,113 @@
+library;
+
+// The hollow block screen: the refusal when the project has not set the panel,
+// and the design when it has, with the caveats above the numbers.
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'package:astruct/app_state.dart';
+import 'package:astruct/project_store.dart';
+import 'package:astruct/ribbed_screen.dart';
+
+Future<void> _loadFonts() async {
+  for (final entry in {
+    'Manrope': 'assets/fonts/Manrope.ttf',
+    'NotoSansArabic': 'assets/fonts/NotoSansArabic-Regular.ttf',
+    'MaterialIcons': 'test/fixtures/fonts/MaterialIcons-Regular.otf',
+  }.entries) {
+    final file = File(entry.value);
+    if (!file.existsSync()) continue;
+    final loader = FontLoader(entry.key);
+    loader.addFont(Future.value(ByteData.sublistView(file.readAsBytesSync())));
+    await loader.load();
+  }
+}
+
+/// A project with every input the screen needs, or with the panel left out.
+void _project({bool panel = false}) {
+  AppState.instance.project = Project(
+    name: 'ribbed',
+    modules: {
+      'app': {'language': 'en'},
+      'slab': {'fcu': 30.0, 'fy': 400.0},
+      'cover': {
+        'slab': 20.0,
+        'beam': 25.0,
+        'column': 25.0,
+        'footing': 50.0,
+        'fireHours': 2.0,
+        'slabThickness': 160.0,
+        'exposure': 'carbonation',
+        'aggregate': 'carbonate',
+      },
+      if (panel)
+        'ribbed': {
+          'shortSpanM': 5.0,
+          'longSpanM': 7.0,
+          'liveKnm2': 3.0,
+          'ribSpacingMm': 500.0,
+          'ribWidthMm': 120.0,
+          'toppingMm': 70.0,
+          'depthMm': 300.0,
+          'flange': 'complete',
+        },
+    },
+  );
+  AppState.instance.revision.value++;
+}
+
+Future<void> _pump(WidgetTester t) async {
+  t.view.physicalSize = const Size(400, 900);
+  t.view.devicePixelRatio = 1.0;
+  addTearDown(t.view.reset);
+  await t.pumpWidget(
+    const MaterialApp(debugShowCheckedModeBanner: false, home: RibbedScreen()),
+  );
+  await t.pumpAndSettle();
+}
+
+void main() {
+  setUpAll(_loadFonts);
+  tearDown(() => AppState.instance.project = null);
+
+  testWidgets('no panel: refused, and the inputs it names are listed', (
+    t,
+  ) async {
+    _project();
+    await _pump(t);
+    expect(find.textContaining('No panel is designed yet'), findsOneWidget);
+    expect(find.text('short span'), findsWidgets);
+  });
+
+  testWidgets('a set panel designs, and the caveats sit above the numbers', (
+    t,
+  ) async {
+    _project(panel: true);
+    await _pump(t);
+    expect(find.textContaining('No panel is designed yet'), findsNothing);
+    // The caveats are the first thing on the page, above any number.
+    expect(find.textContaining('6-1-3-6-10'), findsOneWidget);
+    expect(find.text('TWO WAY'), findsOneWidget);
+    await expectLater(
+      find.byType(RibbedScreen),
+      matchesGoldenFile('goldens/x_ribbed_design.png'),
+    );
+    // The numbers are below the fold; scrolling to them proves they are there.
+    await t.scrollUntilVisible(find.text('alpha'), 200);
+    await t.pumpAndSettle();
+    expect(find.text('alpha'), findsOneWidget);
+  });
+
+  testWidgets('a heavy live load on a complete flange is refused, no numbers', (
+    t,
+  ) async {
+    _project(panel: true);
+    AppState.instance.project!.setValue('ribbed', 'liveKnm2', 6.0);
+    await _pump(t);
+    expect(find.textContaining('table (6-3)'), findsOneWidget);
+    expect(find.text('alpha'), findsNothing);
+  });
+}
