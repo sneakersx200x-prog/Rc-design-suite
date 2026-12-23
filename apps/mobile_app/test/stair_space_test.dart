@@ -6,6 +6,8 @@
 // limit and both numbers.
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/stair_detailing.dart';
+import 'package:astruct/stair_engine.dart';
 import 'package:astruct/stair_space.dart';
 
 void main() {
@@ -162,5 +164,43 @@ void main() {
       expect(StairRules.riserMax.source, StairRuleSource.code);
       expect(StairRules.comfortMin.source, StairRuleSource.practice);
     });
+  });
+
+  threeFlights();
+}
+
+// Three flights: a storey too tall for two, and the third flight costs no more
+// room because it sits over the first.
+void threeFlights() {
+  test('a 4.90 m storey needs three flights and still fits the same well', () {
+    const room = StairSpaceInput(
+      openingLengthMm: 4000,
+      openingWidthMm: 2800,
+      floorHeightMm: 4900,
+    );
+    final r = StairSpaceSolver.solve(room);
+    expect(r.totalRisers, 29);
+    expect(r.flights, 3);
+    expect(r.risersPerFlight, [10, 10, 9]);
+    expect(r.fits, isTrue);
+    expect(r.requiredWidthMm, lessThanOrEqualTo(room.openingWidthMm + 0.5));
+    expect(r.verdict, contains('three flights'));
+  });
+
+  test('the third flight is detailed with two landings', () {
+    const room = StairSpaceInput(
+      openingLengthMm: 4000,
+      openingWidthMm: 2800,
+      floorHeightMm: 4900,
+    );
+    final d = StairDetailer.detail(
+      spaceInput: room,
+      base: const StairInput(),
+      space: StairSpaceSolver.solve(room),
+    );
+    expect(d.flights.length, 3);
+    expect(d.space.flights, 3);
+    final s1 = d.marks.firstWhere((m) => m.mark == 'S1');
+    expect(s1.count, greaterThan(14));
   });
 }

@@ -420,7 +420,7 @@ class StairSpaceSolver {
       1,
       (totalRisers / StairRules.risersPerFlightMax.value).ceil(),
     );
-    if (flightCount > 2) {
+    if (flightCount > 3) {
       refusals.add(
         StairRefusal(
           rule: StairRules.risersPerFlightMax,
@@ -428,8 +428,8 @@ class StairSpaceSolver {
           required: 2 * StairRules.risersPerFlightMax.value,
           message:
               'A ${_mm(height)} rise needs $totalRisers risers, which is more '
-              'than two flights of ${StairRules.risersPerFlightMax.value.round()} '
-              'can carry. Three flights are not laid out here.',
+              'than three flights of '
+              '${StairRules.risersPerFlightMax.value.round()} can carry.',
         ),
       );
       return _result(
@@ -632,8 +632,11 @@ class StairSpaceSolver {
       return (run, widthMm, run, 0);
     }
 
-    // Two flights, side by side, with a half landing between them. The landing
-    // is at least four goings (art. 100) and never narrower than the flight.
+    // Two flights side by side with a half landing between them, or three
+    // flights where the third sits over the first: in plan both are the same
+    // footprint, and that is why the third flight costs no more room. The
+    // landing is at least four goings (art. 100) and never narrower than the
+    // flight.
     final longest = perFlight.reduce(math.max);
     final run = (longest - 1) * treadMm;
     final landing = math.max(
@@ -721,9 +724,11 @@ class StairSpaceSolver {
     if (fits) {
       final shape = switch (layout) {
         StairLayout.straight => 'one straight flight',
-        StairLayout.dogLeg =>
-          'two flights of ${risersPerFlight.join(' and ')} with a '
-              '${_m(midLandingMm)} half landing',
+        StairLayout.dogLeg => risersPerFlight.length == 3
+            ? 'three flights of ${risersPerFlight.join(', ')} with '
+                  '${_m(midLandingMm)} half landings'
+            : 'two flights of ${risersPerFlight.join(' and ')} with a '
+                  '${_m(midLandingMm)} half landing',
         StairLayout.unsupported => 'an arrangement this app does not model',
       };
       return 'Fits: $stair, $shape, inside '

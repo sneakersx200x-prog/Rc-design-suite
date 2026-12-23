@@ -188,6 +188,22 @@ class StairDrawing {
       segs.addAll(_rect(0, 0, run, w));
       segs.addAll(_rect(0, w + gap, run, w));
       segs.addAll(_rect(run, 0, landing, stairDepth));
+      // A third flight sits over the first: same footprint, one storey up. It
+      // is drawn dashed, because a solid line would read as a flight at this
+      // level.
+      if (space.flights == 3) {
+        for (final g in _rect(0, 0, run, w)) {
+          segs.add(SheetSeg(g.a, g.b, dashed: true));
+        }
+        texts.add(
+          SheetText(
+            SheetPoint(run * 0.5, w * 0.5),
+            'FLIGHT 3 ABOVE',
+            heightMm: 45,
+            align: SheetAlign.centre,
+          ),
+        );
+      }
     } else {
       segs.addAll(_rect(0, 0, run, w));
       segs.addAll(_rect(run, 0, landing, w));
@@ -529,53 +545,54 @@ class StairDrawing {
     final riser = space.riserMm;
 
     if (dogLeg) {
-      final first = space.risersPerFlight.first;
-      final second = space.risersPerFlight.last;
-      // The near flight rises from the ground to the half landing; the far one
-      // rises from the half landing to the floor above.
+      // Each flight rises in its own column, left and right in turn, with a
+      // landing band across the whole depth where it turns. Two flights and
+      // three flights are the same drawing with one more column, which is why
+      // this loops rather than naming two.
       var y = 0.0;
-      for (var k = 0; k < first; k++) {
-        segs.add(SheetSeg(SheetPoint(0, y), SheetPoint(w, y)));
-        y += riser;
-        segs.add(SheetSeg(SheetPoint(0, y), SheetPoint(w, y)));
+      for (var f = 0; f < space.flights; f++) {
+        final left = f.isEven;
+        final x0 = left ? 0.0 : w + gap;
+        final x1 = left ? w : depth;
+        if (f > 0) {
+          segs.add(SheetSeg(SheetPoint(0, y), SheetPoint(depth, y)));
+        }
+        final flightBase = y;
+        for (var k = 0; k < space.risersPerFlight[f]; k++) {
+          segs.add(SheetSeg(SheetPoint(x0, y), SheetPoint(x1, y)));
+          y += riser;
+          segs.add(SheetSeg(SheetPoint(x0, y), SheetPoint(x1, y)));
+        }
+        texts.add(
+          SheetText(
+            SheetPoint((x0 + x1) / 2, (flightBase + y) / 2),
+            'FLIGHT ${f + 1} · ${space.risersPerFlight[f]}',
+            heightMm: 45,
+            align: SheetAlign.centre,
+          ),
+        );
+        arrows.add(
+          SheetArrow(
+            SheetPoint((x0 + x1) / 2, flightBase + riser * 0.4),
+            SheetPoint((x0 + x1) / 2, y - riser * 0.8),
+            label: 'UP',
+          ),
+        );
       }
       segs.add(SheetSeg(SheetPoint(0, y), SheetPoint(depth, y)));
-      var y2 = y;
-      for (var k = 0; k < second; k++) {
-        y2 += riser;
-        segs.add(SheetSeg(SheetPoint(w + gap, y2), SheetPoint(depth, y2)));
-      }
-      segs.add(SheetSeg(SheetPoint(0, y2), SheetPoint(depth, y2)));
-      segs.add(SheetSeg(const SheetPoint(0, 0), SheetPoint(0, y)));
-      segs.add(SheetSeg(SheetPoint(depth, y), SheetPoint(depth, y2)));
+      final half = space.risersPerFlight.first * riser;
+      segs.add(SheetSeg(const SheetPoint(0, 0), SheetPoint(0, half)));
+      segs.add(SheetSeg(SheetPoint(depth, half), SheetPoint(depth, y)));
       dims.add(
-        SheetDim(const SheetPoint(0, 0), SheetPoint(0, y), 'HALF ${(y / 1000).toStringAsFixed(2)} m', offset: -140),
-      );
-      dims.add(
-        SheetDim(SheetPoint(depth, 0), SheetPoint(depth, y2), 'STOREY ${(y2 / 1000).toStringAsFixed(2)} m', offset: 160),
-      );
-      texts.add(
-        SheetText(SheetPoint(w * 0.5, y * 0.5), 'FLIGHT 1 · $first', heightMm: 50, align: SheetAlign.centre),
-      );
-      texts.add(
-        SheetText(SheetPoint(depth - w * 0.5, y + (y2 - y) * 0.5), 'FLIGHT 2 · $second', heightMm: 50, align: SheetAlign.centre),
-      );
-      texts.add(
-        SheetText(SheetPoint(depth * 0.5, y + 90), 'HALF LANDING', heightMm: 45, align: SheetAlign.centre),
-      );
-      arrows.add(
-        SheetArrow(
-          SheetPoint(w * 0.5, riser * 0.4),
-          SheetPoint(w * 0.5, y - riser * 0.8),
-          label: 'UP',
+        SheetDim(
+          const SheetPoint(0, 0),
+          SheetPoint(0, half),
+          'HALF ${(half / 1000).toStringAsFixed(2)} m',
+          offset: -140,
         ),
       );
-      arrows.add(
-        SheetArrow(
-          SheetPoint(depth - w * 0.5, y + riser * 0.4),
-          SheetPoint(depth - w * 0.5, y2 - riser * 0.8),
-          label: 'UP',
-        ),
+      dims.add(
+        SheetDim(SheetPoint(depth, 0), SheetPoint(depth, y), 'STOREY ${(y / 1000).toStringAsFixed(2)} m', offset: 160),
       );
     } else {
       var y = 0.0;

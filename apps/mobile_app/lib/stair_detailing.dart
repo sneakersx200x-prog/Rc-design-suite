@@ -230,7 +230,10 @@ class StairDetailer {
     // A dog-leg has two flights and a half landing; a straight flight is one
     // flight and no intermediate landing.
     final flightCount = math.max(1, space.flights);
-    final landings = space.layout == StairLayout.dogLeg ? 1 : 0;
+    // One half landing between each pair of flights.
+    final landings = space.layout == StairLayout.dogLeg
+        ? math.max(0, space.flights - 1)
+        : 0;
 
     // ---- S1: the main bottom bars, cranked ---------------------------------
     // The area the bar and the spacing actually give, not the area the design
