@@ -206,17 +206,13 @@ void main() {
   near('a slab: fire 25 against exposure 35', slabDefault.requiredMm, 35);
   isTrue('the exposure governs and is named',
       slabDefault.governing.contains('الغطاء البيئي'));
-  isTrue('the exposure cover is confirmed off the page',
-      kExposureCoverConfirmed);
-  isTrue('and it cites its page',
-      ExposureCondition.page == 'ص.٢-٣٢');
+  isTrue(
+      'the exposure cover is confirmed off the page', kExposureCoverConfirmed);
+  isTrue('and it cites its page', ExposureCondition.page == 'ص.٢-٣٢');
   isTrue(
       'the bond floor is named as the bond floor',
       coverGoverns(
-              fireMm: 0,
-              durabilityMm: 20,
-              absoluteMinMm: 35,
-              largestBarMm: 16)
+              fireMm: 0, durabilityMm: 20, absoluteMinMm: 35, largestBarMm: 16)
           .governing
           .contains('التماسك'));
 
@@ -242,12 +238,22 @@ void main() {
   isTrue('a bigger one shows fewer', grainCountFor(38) < grainCountFor(20));
   isTrue(
       'a crushed grain is more angular than a rounded one',
-      grain(sizeMm: 10, at: const IsoVec(0, 0, 0), angular: true).outline.length <
-          grain(sizeMm: 10, at: const IsoVec(0, 0, 0), angular: false).outline.length);
+      grain(sizeMm: 10, at: const IsoVec(0, 0, 0), angular: true)
+              .outline
+              .length <
+          grain(sizeMm: 10, at: const IsoVec(0, 0, 0), angular: false)
+              .outline
+              .length);
   isTrue(
       'the same seed draws the same grain twice',
-      grain(sizeMm: 10, at: const IsoVec(0, 0, 0), angular: true, seed: 7).outline.first.x ==
-          grain(sizeMm: 10, at: const IsoVec(0, 0, 0), angular: true, seed: 7).outline.first.x);
+      grain(sizeMm: 10, at: const IsoVec(0, 0, 0), angular: true, seed: 7)
+              .outline
+              .first
+              .x ==
+          grain(sizeMm: 10, at: const IsoVec(0, 0, 0), angular: true, seed: 7)
+              .outline
+              .first
+              .x);
 
   if (checks != expectedChecks) {
     failures++;

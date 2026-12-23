@@ -64,9 +64,9 @@ class _GeotechScreenState extends State<GeotechScreen> {
     // The pile numbers are the project's, not the screen's: they come back
     // with the boreholes. A project that never had them opens on the
     // defaults with the card saying so.
-    _type = PileType.values[(decoded?.pileTypeIndex ??
-            PileType.boredCastInSitu.index)
-        .clamp(0, PileType.values.length - 1)];
+    _type = PileType.values[
+        (decoded?.pileTypeIndex ?? PileType.boredCastInSitu.index)
+            .clamp(0, PileType.values.length - 1)];
     _diameter = decoded?.pileDiameterMm ?? 600;
     _length = decoded?.pileLengthM ?? 15;
     _alpha = decoded?.pileAlpha ?? 0;
@@ -139,8 +139,8 @@ class _GeotechScreenState extends State<GeotechScreen> {
         plan: (m['plan'] as num?)?.toDouble() ?? 0,
         spacing: (m['spacing'] as num?)?.toDouble() ?? 0,
         columns: (m['columns'] as num?)?.toInt() ?? 0,
-        pileTypeIndex: (m['pileType'] as num?)?.toInt() ??
-            PileType.boredCastInSitu.index,
+        pileTypeIndex:
+            (m['pileType'] as num?)?.toInt() ?? PileType.boredCastInSitu.index,
         pileDiameterMm: (m['pileDiameterMm'] as num?)?.toDouble() ?? 600,
         pileLengthM: (m['pileLengthM'] as num?)?.toDouble() ?? 15,
         pileAlpha: (m['pileAlpha'] as num?)?.toDouble() ?? 0,
@@ -164,7 +164,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
             'x': h.xM,
             'y': h.yM,
             'gwt': h.gwtDepthM,
-      'groundLevel': h.groundLevelM,
+            'groundLevel': h.groundLevelM,
             'layers': [
               for (final l in h.layers)
                 {
@@ -944,9 +944,7 @@ class _LayerRow extends StatelessWidget {
                   : 'منسوب ${(groundLevelM - layer.fromM).toStringAsFixed(2)}'
                       ' لـ ${(groundLevelM - layer.toM).toStringAsFixed(2)} · '
                       'سمك ${(layer.toM - layer.fromM).toStringAsFixed(2)} م',
-              style: MTypeSheet.of(context)
-                  .meta
-                  .copyWith(color: p.inkSoft),
+              style: MTypeSheet.of(context).meta.copyWith(color: p.inkSoft),
             ),
           ),
         ]),

@@ -195,9 +195,8 @@ class _FootingScreenState extends State<FootingScreen> {
 
   Widget _footingRow(int i, FootingResult f) {
     final selected = i == _selected;
-    final tone = f.utilisation > 1.0
-        ? context.palette.fail
-        : context.palette.review;
+    final tone =
+        f.utilisation > 1.0 ? context.palette.fail : context.palette.review;
     return GestureDetector(
       onTap: () => setState(() {
         _selected = i;
@@ -564,9 +563,8 @@ class _FootingScreenState extends State<FootingScreen> {
         label: 'Utilisation',
         value: f.utilisation.toStringAsFixed(3),
         state: f.utilisation > 1.0 ? 'OVER 1.0' : 'UNDER 1.0',
-        stateColor: f.utilisation > 1.0
-            ? context.palette.fail
-            : context.palette.review,
+        stateColor:
+            f.utilisation > 1.0 ? context.palette.fail : context.palette.review,
         valueColor: f.utilisation > 1.0 ? context.palette.fail : null,
       ),
       const SizedBox(height: 16),

@@ -337,8 +337,8 @@ class _AggregateScreenState extends State<AggregateScreen> {
                 setState(() {
                   _size = chosen;
                   _sizeConfirmed = true;
-                  _market = _marketFrom(
-                      AppState.instance.text('aggregate', 'market', 'crushedStone'));
+                  _market = _marketFrom(AppState.instance
+                      .text('aggregate', 'market', 'crushedStone'));
                 });
               },
             ),
@@ -360,8 +360,7 @@ class _AggregateScreenState extends State<AggregateScreen> {
               for (final c in ExposureCondition.all)
                 _Chip(
                   key: ValueKey('exposure-${c.id}'),
-                  text:
-                      '${c.labelAr} · ${c.coverMm.toStringAsFixed(0)} مم'
+                  text: '${c.labelAr} · ${c.coverMm.toStringAsFixed(0)} مم'
                       '${c == kDefaultExposureCondition && !_conditionTouched ? ' · افتراضي' : ''}',
                   selected: c.id == _condition.id,
                   onTap: () {
@@ -369,7 +368,8 @@ class _AggregateScreenState extends State<AggregateScreen> {
                       _condition = c;
                       _conditionTouched = true;
                     });
-                    AppState.instance.touch('aggregate', 'exposureCondition', c.id);
+                    AppState.instance
+                        .touch('aggregate', 'exposureCondition', c.id);
                   },
                 ),
             ],

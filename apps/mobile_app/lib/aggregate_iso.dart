@@ -65,7 +65,8 @@ class AggregateIsoPainter extends CustomPainter {
     final origin =
         IsoPoint(size.width * 0.66, size.height * 0.80 - referenceMm * scale);
     final corners = [
-      for (final c in cubeCorners(referenceMm)) project(c, scale: scale, origin: origin)
+      for (final c in cubeCorners(referenceMm))
+        project(c, scale: scale, origin: origin)
     ];
 
     final facePaint = Paint()..color = fill;
@@ -142,8 +143,8 @@ class AggregateIsoPainter extends CustomPainter {
     );
     final facet = Path();
     for (var k = 0; k < g.facet.length; k++) {
-      final p = project(g.facet[k],
-          scale: scale, origin: IsoPoint(at.dx, at.dy));
+      final p =
+          project(g.facet[k], scale: scale, origin: IsoPoint(at.dx, at.dy));
       if (k == 0) {
         facet.moveTo(p.x, p.y);
       } else {
@@ -191,8 +192,8 @@ class _AggregateIsoSheetState extends State<AggregateIsoSheet> {
         .number('aggregate', 'nominalMaxMm', kDefaultNominalMaxMm)
         .toStringAsFixed(0),
   );
-  late MarketAggregate _market = switch (
-      AppState.instance.text('aggregate', 'market', 'crushedStone')) {
+  late MarketAggregate _market =
+      switch (AppState.instance.text('aggregate', 'market', 'crushedStone')) {
     'gravel' => MarketAggregate.gravel,
     'manufactured' => MarketAggregate.manufactured,
     _ => MarketAggregate.crushedStone,
@@ -227,18 +228,20 @@ class _AggregateIsoSheetState extends State<AggregateIsoSheet> {
     final p = SheetPalette.of(context);
     final type = MTypeSheet.of(context);
     return Container(
-      padding: EdgeInsets.fromLTRB(
-          MSpace.lg, MSpace.lg, MSpace.lg, MSpace.lg + MediaQuery.of(context).padding.bottom),
+      padding: EdgeInsets.fromLTRB(MSpace.lg, MSpace.lg, MSpace.lg,
+          MSpace.lg + MediaQuery.of(context).padding.bottom),
       decoration: BoxDecoration(
         color: p.ground,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(MRadius.lg)),
+        borderRadius:
+            const BorderRadius.vertical(top: Radius.circular(MRadius.lg)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('الركام — الشكل والمقاس',
-              style: type.item.copyWith(color: p.ink, fontWeight: FontWeight.w700)),
+              style: type.item
+                  .copyWith(color: p.ink, fontWeight: FontWeight.w700)),
           const SizedBox(height: MSpace.sm),
           Text(
             'الحبيبة جنب مكعب ٢٠ مم بنفس المقياس. المقاس مش درجة من الكود — '
@@ -273,7 +276,8 @@ class _AggregateIsoSheetState extends State<AggregateIsoSheet> {
                   decoration: BoxDecoration(
                     color: m == _market ? p.brand : p.fill,
                     borderRadius: BorderRadius.circular(MSpace.xl),
-                    border: Border.all(color: m == _market ? p.brand : p.hairline),
+                    border:
+                        Border.all(color: m == _market ? p.brand : p.hairline),
                   ),
                   child: Text(m.labelAr,
                       style: type.item.copyWith(

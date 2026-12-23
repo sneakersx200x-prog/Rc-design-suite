@@ -850,14 +850,12 @@ PileCapacityResult pileCapacity(PileInputs i) {
         // a zero that looks like a result is the thing to refuse - except in
         // fill, where zero skin is the ordinary reading and not a gap.
         if (l.kind == SoilKind.fill) {
-          notes.add(
-              'طبقة الردم من ${from.toStringAsFixed(1)} لـ'
+          notes.add('طبقة الردم من ${from.toStringAsFixed(1)} لـ'
               '${to.toStringAsFixed(1)} م مش داخلة في الاحتكاك (صفر) — عادةً، '
               'ولو عايزها تتحسب إدخل φ');
         } else {
           review = true;
-          notes.add(
-              'طبقة ${l.kind.labelAr} من ${from.toStringAsFixed(1)} لـ'
+          notes.add('طبقة ${l.kind.labelAr} من ${from.toStringAsFixed(1)} لـ'
               '${to.toStringAsFixed(1)} م: ${l.sptN > 0 ? 'فيها SPT = ${l.sptN} بس مفيش φ' : 'مفيش φ ولا SPT'}. '
               'الاحتكاك فيها اتحسب صفر، والسعة أقل من الحقيقة — إدخل φ من التقرير '
               '(أو العلاقة اللي التقرير استخدمها) قبل ما تعتمد الرقم');
@@ -895,8 +893,7 @@ PileCapacityResult pileCapacity(PileInputs i) {
     }
     if (baseUnit > kPileBaseReviewKpa) {
       review = true;
-      notes.add(
-          'ارتكاز الوحدة ${baseUnit.toStringAsFixed(0)} ك.ب فوق '
+      notes.add('ارتكاز الوحدة ${baseUnit.toStringAsFixed(0)} ك.ب فوق '
           '${kPileBaseReviewKpa.toStringAsFixed(0)} ك.ب: مفيش سقف مطبّق، '
           'والرقم متساب زي ما هو — راجع الارتكاز مع تقرير الجسات '
           '(فحص ممارسة، مفيش بند)');

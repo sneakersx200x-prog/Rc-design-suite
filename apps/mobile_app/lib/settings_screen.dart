@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'aggregate_engine.dart'
-    show kDefaultKind, kDefaultNominalMaxMm;
+import 'aggregate_engine.dart' show kDefaultKind, kDefaultNominalMaxMm;
 import 'app_state.dart';
 import 'reports_screen.dart';
 import 'ownership.dart';
@@ -126,9 +125,8 @@ class SettingsScreen extends StatelessWidget {
           const SizedBox(height: 14),
           const SizedBox(height: 26),
           GestureDetector(
-            onTap: () =>
-                Navigator.of(context)
-                    .push(appRoute<void>((_) => const ReportsScreen())),
+            onTap: () => Navigator.of(context)
+                .push(appRoute<void>((_) => const ReportsScreen())),
             behavior: HitTestBehavior.opaque,
             child: Row(
               children: [
@@ -170,9 +168,8 @@ class SettingsScreen extends StatelessWidget {
           _LastCheckLine(t: t, read: readLastCheck ?? CheckLog.read),
           const SizedBox(height: 8),
           GestureDetector(
-            onTap: () =>
-                Navigator.of(context)
-                    .push(appRoute<void>((_) => const AboutScreen())),
+            onTap: () => Navigator.of(context)
+                .push(appRoute<void>((_) => const AboutScreen())),
             behavior: HitTestBehavior.opaque,
             child: Row(
               children: [
@@ -272,8 +269,7 @@ class _LastCheckLine extends StatelessWidget {
     }
     // The clock is two numbers and a colon: it reads left to right on its own,
     // and isolating it here put the separator hard against it.
-    final clock =
-        '${last.at.hour.toString().padLeft(2, '0')}:'
+    final clock = '${last.at.hour.toString().padLeft(2, '0')}:'
         '${last.at.minute.toString().padLeft(2, '0')}';
     if (last.ok) {
       // The version is fenced so it keeps its own left-to-right shape inside an

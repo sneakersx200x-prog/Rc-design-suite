@@ -399,15 +399,16 @@ void main() {
     lengthM: 15,
     gwtDepthM: 4,
     layers: [
-      SoilLayer(fromM: 0, toM: 15, kind: SoilKind.sand, sptN: 18, gammaKnm3: 18),
+      SoilLayer(
+          fromM: 0, toM: 15, kind: SoilKind.sand, sptN: 18, gammaKnm3: 18),
     ],
   );
   final gapPile = pileCapacity(sandNoPhi);
   check('the capacity is flagged as incomplete', gapPile.review, true);
   check('and the note names phi',
       gapPile.notes.any((n) => n.contains('مفيش φ')), true);
-  check('the skin it could not compute is zero, and says so',
-      gapPile.skinKN, 0.0);
+  check('the skin it could not compute is zero, and says so', gapPile.skinKN,
+      0.0);
   const sandWithPhi = PileInputs(
     type: PileType.boredCastInSitu,
     diameterMm: 600,
@@ -470,9 +471,11 @@ void main() {
   check('the toe pressure is left as computed',
       deepPile.baseUnitKpa > kPileBaseReviewKpa, true);
   check('and the pile is marked for review', deepPile.review, true);
-  check('the note says there is no cap applied and it is practice, not a clause',
-      deepPile.notes.any((n) =>
-          n.contains('مفيش سقف مطبّق') && n.contains('فحص ممارسة')), true);
+  check(
+      'the note says there is no cap applied and it is practice, not a clause',
+      deepPile.notes
+          .any((n) => n.contains('مفيش سقف مطبّق') && n.contains('فحص ممارسة')),
+      true);
   check('the threshold is the practice one', kPileBaseReviewKpa, 10000.0);
   final shallowPile = pileCapacity(const PileInputs(
     type: PileType.boredCastInSitu,

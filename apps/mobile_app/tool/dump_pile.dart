@@ -99,8 +99,8 @@ void main() {
     'gapSkinKN': gap.skinKN,
     'gapAllowableKN': gap.allowableKN,
     'gapReview': gap.review,
-    'gapNote': gap.notes.firstWhere((n) => n.contains('مفيش φ'),
-        orElse: () => ''),
+    'gapNote':
+        gap.notes.firstWhere((n) => n.contains('مفيش φ'), orElse: () => ''),
     'basis': kPileBasis,
   };
   print(jsonEncode(out));

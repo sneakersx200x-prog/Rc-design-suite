@@ -28,7 +28,8 @@ class IsoPoint {
 /// True isometric projection: the x axis runs right and down, y left and down,
 /// z straight up. A millimetre is the same length on every axis, so a cube
 /// reads as a cube and a grain's size can be compared with it directly.
-IsoPoint project(IsoVec v, {double scale = 1, IsoPoint origin = const IsoPoint(0, 0)}) {
+IsoPoint project(IsoVec v,
+    {double scale = 1, IsoPoint origin = const IsoPoint(0, 0)}) {
   const c = 0.8660254037844386; // cos 30
   const s = 0.5; // sin 30
   final sx = (v.x - v.y) * c * scale;
@@ -56,9 +57,18 @@ List<IsoVec> cubeCorners(double sideMm) => [
 
 /// The cube's twelve edges as index pairs into [cubeCorners].
 const List<List<int>> cubeEdges = [
-  [0, 1], [1, 2], [2, 3], [3, 0],
-  [4, 5], [5, 6], [6, 7], [7, 4],
-  [0, 4], [1, 5], [2, 6], [3, 7],
+  [0, 1],
+  [1, 2],
+  [2, 3],
+  [3, 0],
+  [4, 5],
+  [5, 6],
+  [6, 7],
+  [7, 4],
+  [0, 4],
+  [1, 5],
+  [2, 6],
+  [3, 7],
 ];
 
 /// The three faces of the cube that face the reader, as index quads. Drawn in
@@ -106,7 +116,9 @@ IsoGrain grain({
   for (var i = 0; i < corners; i++) {
     final a = 2 * math.pi * i / corners;
     // A crushed grain is uneven; a rounded one is nearly even.
-    final wobble = angular ? 0.72 + 0.5 * seededUnit(seed, i) : 0.94 + 0.12 * seededUnit(seed, i);
+    final wobble = angular
+        ? 0.72 + 0.5 * seededUnit(seed, i)
+        : 0.94 + 0.12 * seededUnit(seed, i);
     outline.add(IsoVec(
       at.x + r * wobble * math.cos(a),
       at.y + r * wobble * math.sin(a),

@@ -71,16 +71,12 @@ void main() {
         'fcu': fcu,
         'colDim': member == AggregateMember.column
             ? columnDimensionCheck(
-                    leastMm: 250,
-                    kind: AggregateType.carbonate,
-                    fireHours: 2)
+                    leastMm: 250, kind: AggregateType.carbonate, fireHours: 2)
                 .requiredMm
             : 0,
         'colPass': member == AggregateMember.column
             ? columnDimensionCheck(
-                    leastMm: 250,
-                    kind: AggregateType.carbonate,
-                    fireHours: 2)
+                    leastMm: 250, kind: AggregateType.carbonate, fireHours: 2)
                 .pass
             : true,
       });

@@ -29,7 +29,8 @@ void main() {
   };
 
   final declared = <String, String>{}; // class -> file
-  final classRe = RegExp(r'^class\s+([A-Za-z0-9_]+)\s+extends\s+(?:Stateful|Stateless)Widget',
+  final classRe = RegExp(
+      r'^class\s+([A-Za-z0-9_]+)\s+extends\s+(?:Stateful|Stateless)Widget',
       multiLine: true);
   for (final e in sources.entries) {
     for (final m in classRe.allMatches(e.value)) {
