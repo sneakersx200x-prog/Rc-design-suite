@@ -6,10 +6,12 @@ import 'design/bar_schedule_table.dart';
 import 'beam_loads.dart';
 import 'beam_notes.dart';
 import 'beam_design.dart';
+import 'beam_verdict.dart';
 import 'building_model.dart';
 import 'continuous_beam.dart';
 import 'design/bar_shapes.dart';
 import 'design/continuous_beam_diagrams.dart';
+import 'design/element_status.dart';
 import 'design/tokens.dart';
 import 'torsion_engine.dart';
 import 'torsion_screen.dart';
@@ -20,6 +22,62 @@ import 'dxf/dxf_document.dart';
 import 'dxf/dxf_export_button.dart';
 import 'report/beam_pdf.dart';
 import 'report/report_action.dart';
+
+/// The line's verdict, in one vocabulary: the word the list screen shows and
+/// the reason the check gave, side by side.
+class BeamVerdictStrip extends StatelessWidget {
+  const BeamVerdictStrip({super.key, required this.verdict});
+
+  final BeamVerdictResult verdict;
+
+  @override
+  Widget build(BuildContext context) {
+    final status = switch (verdict.verdict) {
+      BeamVerdict.pass => ElementStatus.working,
+      BeamVerdict.review => ElementStatus.review,
+      BeamVerdict.fail => ElementStatus.fail,
+      BeamVerdict.inputBlocked => ElementStatus.invalid,
+    };
+    final c = status.colour(context);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          decoration: BoxDecoration(
+            color: c.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: c.withValues(alpha: 0.45)),
+          ),
+          child: Text(
+            verdict.verdict.en,
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 10,
+              letterSpacing: 1.2,
+              fontWeight: FontWeight.w700,
+              color: c,
+            ),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            verdict.reason,
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 11,
+              height: 1.35,
+              color: context.palette.muted,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
 
 /// One tap and this beam line's sheet exists as a PDF, named after his project.
 class _ReportButton extends StatefulWidget {
@@ -247,6 +305,12 @@ class BeamLineScreen extends StatelessWidget {
               color: Color(0xFF8CA0B8),
             ),
           ),
+          const SizedBox(height: 10),
+          // The line's own verdict, from the same function the beams list uses.
+          // A line that could not be designed must not open on a screen that
+          // looks like it was, and a question the engineer has to answer is
+          // said in the words of the check that asked it.
+          BeamVerdictStrip(verdict: beamVerdictOf(lineDesign)),
           const SizedBox(height: 10),
           BeamDiagramCard(
             name: 'Beam ${line.name}',
