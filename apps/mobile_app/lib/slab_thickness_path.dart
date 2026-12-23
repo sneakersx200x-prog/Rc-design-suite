@@ -241,6 +241,11 @@ SlabThickness slabThickness({
     );
   }
 
+  conditions[4] = SlabCondition(
+    conditions[4].name,
+    equationValue >= 100 ? ConditionResult.pass : ConditionResult.fail,
+    '${equationValue.toStringAsFixed(1)} mm against 100 mm',
+  );
   return SlabThickness(
     requiredMm: equationValue,
     skipDeflectionAvailable: true,

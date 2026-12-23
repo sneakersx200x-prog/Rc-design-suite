@@ -59,10 +59,12 @@ void main() {
     // «بحور أقل من ٦ متر» - less than six metres - so 6.00 m is not inside it
     // and the app does not take the equation here. The sheet's number stays on
     // record; the app's requirement is the span/depth one.
-    // The ratio is on the short span (5.00 m, one end continuous, /40 = 125 mm)
-    // and the equation gives 134.69 for the same short span, so the design
-    // takes the larger of the two: 134.69 mm, the same figure the sheet has.
-    expect(d.thicknessRequired, closeTo(134.69, 0.6));
+    // The ratio is on the short span: 5000/40 = 125 mm. Eq 4-82's 134.69 is
+    // the skip-deflection permission, and a 6.00 m span is outside it, so it
+    // does not size this panel: 125 mm governs and the deflection calculation
+    // is what closes it, which the screen shows as PARTIAL until it exists.
+    expect(d.thicknessRequired, closeTo(125, 0.6));
+    expect(d.thicknessPath.skipDeflectionAvailable, isFalse);
     expect(d.thickness, 140);
     expect(d.thicknessOk, isTrue);
   });

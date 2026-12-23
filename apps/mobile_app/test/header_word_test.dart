@@ -27,11 +27,14 @@ void main() {
         if (!lines[i].contains('stateWord:')) continue;
         // The argument may run onto the next line; join two lines to read it.
         final arg = '${lines[i]} ${i + 1 < lines.length ? lines[i + 1] : ''}';
+        // The word comes from the app's one vocabulary: either the family
+        // verdict's own class name or ElementStatus, which reads that verdict.
         expect(
-          arg.contains('.word'),
+          arg.contains('FamilyVerdict') || arg.contains('ElementStatus'),
           isTrue,
           reason:
-              '${f.path}:${i + 1} types the header word instead of taking it from FamilyVerdict',
+              '${f.path}:${i + 1} types the header word instead of taking it '
+              'from FamilyVerdict or ElementStatus',
         );
       }
     }

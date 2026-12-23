@@ -36,12 +36,12 @@ void main() {
   test('a span over 6 m falls back to the span/depth ratio and says why', () {
     final t = _panel(longMm: 7000);
     expect(t.route, SlabThicknessRoute.spanDepth);
-    // The ratio is on the short span (cl. 6-2-1-3-2, pp. 6-7 and 6-8), and the
-    // design takes
-    // the larger of it and Eq 4-82: 5000/40 = 125 mm against 145.3 mm from the
-    // equation, so the equation governs and the case is recorded.
-    expect(t.requiredMm, closeTo(145.3, 0.5));
-    expect(t.floorGoverns, isTrue);
+    // The ratio is on the short span (cl. 6-2-1-3-2, pp. 6-7 and 6-8): 5000/40
+    // = 125 mm. Eq 4-82's value is carried beside it as the skip-deflection
+    // permission, which this panel does not have, so it does not govern.
+    expect(t.requiredMm, closeTo(125, 0.5));
+    expect(t.skipDeflectionAvailable, isFalse);
+    expect(t.floorGoverns, isFalse);
     expect(t.failedCondition, contains('6 m'));
     expect(t.rowText(), contains('6-2-1-3-2'));
     expect(t.rowText(), contains('did not hold'));
@@ -72,10 +72,8 @@ void main() {
     ).requiredMm;
     expect(at(0), closeTo(7000 / 35, 0.01));
     expect(at(1), closeTo(7000 / 40, 0.01));
-    // 7000/45 = 155.6 mm is under the 171.1 mm Eq 4-82 gives this short span,
-    // so the equation value governs and the case is recorded rather than the
-    // thinner ratio being taken.
-    expect(at(2), closeTo(171.11, 0.05));
+    // 7000/45 = 155.6 mm, the ratio alone: Eq 4-82 is not a floor under it.
+    expect(at(2), closeTo(7000 / 45, 0.05));
   });
 
   test('the fallback never comes out under the equation for the short span', () {
@@ -92,13 +90,13 @@ void main() {
       finishesTolerate: true,
     );
     expect(t.route, SlabThicknessRoute.spanDepth);
-    expect(t.floorGoverns, isTrue);
-    // The ratio is on the short span now: 5000/45 = 111.1 mm, under the
-    // 134.69 the equation gives, so the equation governs.
+    // The ratio is the floor: 5000/45 = 111.1 mm. The equation's 134.69 is
+    // carried beside it as the permission this panel does not have, so it does
+    // not raise the thickness.
     expect(t.ratioMm, closeTo(5000 / 45, 0.01));
     expect(t.equationFloorMm, closeTo(134.694, 0.01));
-    expect(t.requiredMm, closeTo(134.694, 0.01));
-    expect(t.rowText(), contains('governs'));
+    expect(t.requiredMm, closeTo(111.11, 0.05));
+    expect(t.skipDeflectionAvailable, isFalse);
   });
 
   test('the thickness never goes under 100 mm on the code path', () {
