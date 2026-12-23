@@ -127,7 +127,12 @@ class SlabDxf {
       layer: DxfLayers.dims,
     );
 
-    // The calls for this mat, outside the plan, each on the direction it runs.
+    // The two calls for this mat, in the same two places under every plan: the
+    // short direction on the first line, the long on the second. They used to
+    // hang off the plan's left edge, which put the bottom mat's long call far
+    // outside the sheet and the top mat's between the two plans, so the same
+    // kind of note sat somewhere different on each plan and the reader had to
+    // find it twice.
     doc.text(
       '$mat SHORT ${alongShort.call}',
       x: x + lx * 0.15,
@@ -135,15 +140,12 @@ class SlabDxf {
       heightMm: 70,
       layer: DxfLayers.text,
     );
-    final longAt = y + ly * 0.5;
-    doc.line(x - 60, longAt, x - 700, longAt, layer: DxfLayers.dims);
     doc.text(
       '$mat LONG ${alongLong.call}',
-      x: x - 720,
-      y: longAt - 25,
+      x: x + lx * 0.15,
+      y: y - 320,
       heightMm: 70,
       layer: DxfLayers.text,
-      align: DxfAlign.right,
     );
   }
 

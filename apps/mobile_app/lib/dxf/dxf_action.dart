@@ -2,10 +2,14 @@
 // app's own folder, under the project's name, and then to the phone's share
 // sheet so it can go to Drive, mail, WhatsApp or a computer.
 //
-// It is a separate file from report_action.dart on purpose. The report module
-// writes PDFs and owns the "reports" folder; this owns the "dxf" folder. A file
-// written here can never be mistaken for a report, and a failure names the step
-// it stopped at rather than "the export failed".
+// It writes into the same "reports" folder the PDFs go to, because that is the
+// folder the Reports screen lists. A drawing in a folder of its own would be a
+// file he cannot find from the app: the extension filter there accepts .dxf,
+// and that only means something if the file is where the list looks.
+//
+// It stays a separate file from report_action.dart: this module owns the DXF
+// and a failure here names the step it stopped at rather than "the export
+// failed".
 
 import 'dart:io';
 
@@ -58,11 +62,11 @@ class DxfAction {
     } catch (e) {
       throw DxfFailure('finding the app documents folder', '(platform)', e);
     }
-    final folder = Directory('${dir.path}/dxf');
+    final folder = Directory('${dir.path}/reports');
     try {
       if (!folder.existsSync()) folder.createSync(recursive: true);
     } catch (e) {
-      throw DxfFailure('making the dxf folder', folder.path, e);
+      throw DxfFailure('making the reports folder', folder.path, e);
     }
     final file = File('${folder.path}/$fileName');
     try {

@@ -11,6 +11,9 @@ import 'app_route.dart';
 import 'app_state.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
+import 'dxf/dxf_document.dart';
+import 'dxf/dxf_export_button.dart';
+import 'dxf/wall_dxf.dart';
 import 'family_verdict.dart';
 import 'l10n.dart';
 import 'wall_engine.dart';
@@ -265,6 +268,24 @@ class _WallsScreenState extends State<WallsScreen> {
       tabs: const ['WALLS', 'DETAIL'],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
+      actions: [
+        // The wall the screen is on, not the whole row of them: a sheet per
+        // wall, from the design this screen already has.
+        if (_rows.isNotEmpty)
+          ExportDxfButton(
+            member: 'Wall ${_rows[_selected].input.id}',
+            project: AppState.instance.projectName,
+            build: (name, isDemo) async => dxfBytes(
+              WallDxf(
+                wall: _rows[_selected],
+                projectName: name,
+                revision: 'A',
+                date: DateTime.now(),
+                isDemo: isDemo,
+              ).build(),
+            ),
+          ),
+      ],
       children: _tab == 0 ? _list() : _detail(),
     );
   }

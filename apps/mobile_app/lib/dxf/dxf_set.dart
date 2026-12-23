@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 // A set: every element drawing the project has, laid out on one sheet, so the
 // office gets a file it can open and plot rather than fifteen files it has to
 // sort.
@@ -24,7 +26,10 @@ class DxfSet {
   final String projectName;
 
   /// How many drawings across. Two is what an A3 at 1:50 holds without the
-  /// drawings becoming unreadable.
+  /// drawings becoming unreadable. A whole building is more than an A3 holds,
+  /// so zero asks for a block as square as the drawings allow: fifty-three
+  /// sheets in two columns made a strip 45 m wide and 342 m tall, which is not
+  /// a sheet anybody can look at, let alone print.
   final int columns;
 
   /// The space between one drawing's box and the next, mm.
@@ -34,6 +39,16 @@ class DxfSet {
 
   void add(String name, DxfDocument drawing) =>
       members.add(DxfSetMember(name, drawing));
+
+  /// The column count that makes the block closest to square, given the cell
+  /// the drawings need.
+  int _squareColumns(double cellW, double cellH) {
+    if (cellW <= 0 || cellH <= 0) return 1;
+    final n = members.length;
+    final ideal = math.sqrt(n * cellH / cellW);
+    final cols = ideal.round();
+    return cols < 1 ? 1 : cols;
+  }
 
   /// The whole set as one drawing.
   DxfDocument build({DateTime? date, String revision = 'A', bool isDemo = true}) {
@@ -52,7 +67,7 @@ class DxfSet {
       if (w > cellW) cellW = w;
       if (h > cellH) cellH = h;
     }
-    final cols = columns <= 0 ? 1 : columns;
+    final cols = columns <= 0 ? _squareColumns(cellW, cellH) : columns;
 
     for (var i = 0; i < members.length; i++) {
       final m = members[i];
