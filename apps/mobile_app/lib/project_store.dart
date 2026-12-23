@@ -422,6 +422,7 @@ class ProjectStore {
   }
 
   Future<void> _write(Project p) async {
+    if (_removed.contains(p.id)) return;
     final files = await directory();
     p.modified = DateTime.now();
     // Compact, not indented: the file is read by the app and by nothing else,
@@ -448,8 +449,23 @@ class ProjectStore {
     await save(p);
   }
 
+  /// Ids whose file has been removed. A save that was already in the queue - the
+  /// 400 ms one a keystroke starts, or a write the last screen began - would
+  /// otherwise land after the file is gone and put the project back, and the
+  /// list would show it again on the next read. The delete waits for the queue
+  /// and then refuses every later write for that id.
+  final Set<String> _removed = <String>{};
+
   Future<void> delete(Project p) async {
     final files = await directory();
+    _removed.add(p.id);
+    _debounce?.cancel();
+    _debounce = null;
+    try {
+      await _writes;
+    } catch (_) {
+      // A failed write before the delete is not the delete's problem.
+    }
     await files.remove(p.fileName);
     if (_active?.fileName == p.fileName) _active = null;
   }
