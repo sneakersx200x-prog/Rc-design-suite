@@ -108,7 +108,7 @@ void main() {
     tester.view.physicalSize = const Size(1080, 3400);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
-    const path = '/downloads/build334-de7afeb5.xlsx';
+    const path = '/downloads/b498-153735a0-353aeb56.xlsx';
     final source = await tester.runAsync(() => WorkbookFiles.open(path));
     expect(source, isNotNull);
     // A measured time changes every run; the golden holds it still.
@@ -311,7 +311,7 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     final source = await tester.runAsync(
-      () => WorkbookFiles.open('/downloads/build334-de7afeb5.xlsx'),
+      () => WorkbookFiles.open('/downloads/b498-153735a0-353aeb56.xlsx'),
     );
     expect(source, isNotNull);
     await tester.pumpWidget(appFrame(const SlabScreen()));
@@ -335,7 +335,7 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     final source = await tester.runAsync(
-      () => WorkbookFiles.open('/downloads/build334-de7afeb5.xlsx'),
+      () => WorkbookFiles.open('/downloads/b498-153735a0-353aeb56.xlsx'),
     );
     expect(source, isNotNull);
     await tester.pumpWidget(appFrame(const PileCapScreen()));
@@ -352,7 +352,7 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     final source = await tester.runAsync(
-      () => WorkbookFiles.open('/downloads/build334-de7afeb5.xlsx'),
+      () => WorkbookFiles.open('/downloads/b498-153735a0-353aeb56.xlsx'),
     );
     expect(source, isNotNull);
     await tester.pumpWidget(appFrame(const ColumnScreen()));
@@ -372,7 +372,7 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     final source = await tester.runAsync(
-      () => WorkbookFiles.open('/downloads/build334-de7afeb5.xlsx'),
+      () => WorkbookFiles.open('/downloads/b498-153735a0-353aeb56.xlsx'),
     );
     expect(source, isNotNull);
     await tester.pumpWidget(appFrame(const CombinedFootingScreen()));
@@ -422,7 +422,7 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     final source = await tester.runAsync(
-      () => WorkbookFiles.open('/downloads/build334-de7afeb5.xlsx'),
+      () => WorkbookFiles.open('/downloads/b498-153735a0-353aeb56.xlsx'),
     );
     expect(source, isNotNull);
     await tester.pumpWidget(appFrame(const FootingScreen()));
