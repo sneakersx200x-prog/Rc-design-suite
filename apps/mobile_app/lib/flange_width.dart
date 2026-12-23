@@ -1,8 +1,13 @@
 // The effective flange width of a T or L beam, as his workbook builds it.
 //
-// ECP 203-2020 cl 6-3-1-8, p 6-42, Eqs 6-27-a and 6-27-b. The 2025 print cites
-// the same clause as 6-1-3-8, with the digits transposed, and the app says both
-// so a reader on either print can find it.
+// ECP 203 cl 6-3-1-8, p 6-42, printed 6-38, heading «العرض الفعال لشفة
+// القطاعات على شكل حرف T أو L», Eqs 6-27-a and 6-27-b, read at 600 dpi with the
+// digits in one frame.
+//
+// The clause was cited here as 6-1-3-8, which is a transposition: the number
+// came from a note in his workbook (Inputs!L323) that itself reads the 2025
+// print as 6-1-3-8. The page says 6-3-1-8, and the three other files that carry
+// it were right.
 //
 // b_e = MIN(b + L2/5, b + 16 ts, b + s/2), with L2 chosen by how the span ends:
 // 0.70 L both ends continuous, 0.80 L one end continuous, L simply supported.
@@ -28,7 +33,7 @@ enum FlangeEnds {
 
 /// The clause this rule comes from, printed on any sheet that uses it.
 const String flangeClause =
-    'ECP 203-2020 cl 6-3-1-8, p 6-42, Eqs 6-27-a and 6-27-b (2025 print: 6-1-3-8)';
+    'ECP 203 cl 6-3-1-8, p 6-42 (printed 6-38), Eqs 6-27-a and 6-27-b';
 
 /// What the flange width rule produced, and which term governed it.
 class FlangeWidth {
