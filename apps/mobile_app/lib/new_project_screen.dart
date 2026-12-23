@@ -126,56 +126,71 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
         elevation: 0,
         title: Text(tr('New project')),
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(Space.lg),
+      // The button is pinned under the list, not the last item in it: with the
+      // keyboard up and the font large the form is taller than the screen, and
+      // a create button at the end of the scroll is a button he never sees. "I
+      // cannot add a project" is what that reads as.
+      body: Column(
         children: [
-          Text(tr('A project with no file behind it'), style: Type.body(p)),
-          const SizedBox(height: Space.xs),
-          Text(
-            tr(
-              // The values are not repeated here. They are in the fields right
-              // below, and a sentence that lists them goes false the moment he
-              // edits one: it said "three bays of 5 m" over a field he had just
-              // changed to four.
-              'These are his building\'s own numbers, filled in below: the bays he measured, the floors, the storey height, and the areal load the Loads screen computes. They are a starting point, not a claim about your building. Change any of them.',
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.all(Space.lg),
+              children: [
+                Text(
+                  tr('A project with no file behind it'),
+                  style: Type.body(p),
+                ),
+                const SizedBox(height: Space.xs),
+                Text(
+                  tr(
+                    // The values are not repeated here. They are in the fields right
+                    // below, and a sentence that lists them goes false the moment he
+                    // edits one: it said "three bays of 5 m" over a field he had just
+                    // changed to four.
+                    'These are his building\'s own numbers, filled in below: the bays he measured, the floors, the storey height, and the areal load the Loads screen computes. They are a starting point, not a claim about your building. Change any of them.',
+                  ),
+                  style: Type.caption(p),
+                ),
+                const SizedBox(height: Space.lg),
+                _field(p, tr('Project name'), _name, 'text'),
+                _field(p, tr('Bays along X, metres'), _xSpans, 'spans'),
+                _field(p, tr('Bays along Y, metres'), _ySpans, 'spans'),
+                _field(p, tr('Floors'), _floors, 'number'),
+                _field(p, tr('Storey height, metres'), _storey, 'decimal'),
+                _field(p, tr('Design load, kN/m²'), _load, 'decimal'),
+                if (_error != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: Space.sm),
+                    child: Text(
+                      _error!,
+                      style: Type.caption(p).copyWith(color: p.error),
+                    ),
+                  ),
+                const SizedBox(height: Space.md),
+                Text(
+                  tr(
+                    'Nothing here is sent anywhere and no workbook is read. The project is a JSON file in the app\'s own folder, named after the project.',
+                  ),
+                  style: Type.caption(p),
+                ),
+              ],
             ),
-            style: Type.caption(p),
           ),
-          const SizedBox(height: Space.lg),
-          _field(p, tr('Project name'), _name, 'text'),
-          _field(p, tr('Bays along X, metres'), _xSpans, 'spans'),
-          _field(p, tr('Bays along Y, metres'), _ySpans, 'spans'),
-          _field(p, tr('Floors'), _floors, 'number'),
-          _field(p, tr('Storey height, metres'), _storey, 'decimal'),
-          _field(p, tr('Design load, kN/m²'), _load, 'decimal'),
-          if (_error != null)
-            Padding(
-              padding: const EdgeInsets.only(top: Space.sm),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.md),
+            child: FilledButton(
+              onPressed: _saving ? null : _create,
+              style: FilledButton.styleFrom(
+                backgroundColor: p.brand,
+                foregroundColor: p.background,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+              ),
               child: Text(
-                _error!,
-                style: Type.caption(p).copyWith(color: p.error),
+                _saving ? tr('Saving…') : tr('Create the project'),
+                style: Type.body(p)
+                    .copyWith(fontWeight: FontWeight.w700, color: p.background),
               ),
             ),
-          const SizedBox(height: Space.lg),
-          FilledButton(
-            onPressed: _saving ? null : _create,
-            style: FilledButton.styleFrom(
-              backgroundColor: p.brand,
-              foregroundColor: p.background,
-              padding: const EdgeInsets.symmetric(vertical: 14),
-            ),
-            child: Text(
-              _saving ? tr('Saving…') : tr('Create the project'),
-              style: Type.body(p)
-                  .copyWith(fontWeight: FontWeight.w700, color: p.background),
-            ),
-          ),
-          const SizedBox(height: Space.md),
-          Text(
-            tr(
-              'Nothing here is sent anywhere and no workbook is read. The project is a JSON file in the app\'s own folder, named after the project.',
-            ),
-            style: Type.caption(p),
           ),
         ],
       ),
