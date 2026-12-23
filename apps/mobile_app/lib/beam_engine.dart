@@ -259,6 +259,11 @@ BeamResult designBeam({
   required double muNegRight,
   required double qSupport,
   double flangeWidth = 0,
+  /// The effective flange width cl 6-3-1-8/6-3-1-9 allows for this line, from
+  /// lib/flange_width.dart. Zero means the limit was not computed, and then a
+  /// width entered by hand is not used: a flange the engine cannot bound is
+  /// not a flange it will design on.
+  double flangeLimitMm = 0,
   double torsionKnm = 0,
   TorsionType? torsionType,
   double torsionStirrupBar = 0,
@@ -301,7 +306,25 @@ BeamResult designBeam({
   // Positive steel: AT8. The section is treated as an L/T beam with the
   // effective flange width AQ8 when the neutral axis falls inside the flange,
   // and as a T-section otherwise. bf is an office rule, not a code clause.
-  final bf = flangeWidth > width ? flangeWidth : width;
+  // The entered width is bounded by the clause's limit, and both numbers are
+  // named when they disagree. Before this the entered width was used as given,
+  // so a flange wider than the clause allows designed the beam on a moment the
+  // slab does not deliver.
+  final String? flangeReview = flangeWidth <= 0
+      ? null
+      : flangeLimitMm <= 0
+      ? 'REVIEW | flange: a width of ${flangeWidth.toStringAsFixed(0)} mm was '
+          'entered and the clause limit was not computed for this line, so the '
+          'design does not use it (cl 6-3-1-8 / 6-3-1-9)'
+      : flangeWidth > flangeLimitMm + 1e-9
+      ? 'REVIEW | flange: the width entered is '
+          '${flangeWidth.toStringAsFixed(0)} mm against the clause limit of '
+          '${flangeLimitMm.toStringAsFixed(0)} mm (cl 6-3-1-8 / 6-3-1-9); the '
+          'design uses ${flangeLimitMm.toStringAsFixed(0)} mm'
+      : null;
+  final bf = flangeWidth <= 0
+      ? width
+      : minOf2(flangeWidth, flangeLimitMm > 0 ? flangeLimitMm : width);
   final xRect = dB - sqrtOf(maxOf2(0, dB * dB - 2 * muPos * 1e6 / (fcd * bf)));
   double asPosFlex;
   if (xRect <= depth) {
@@ -504,6 +527,6 @@ BeamResult designBeam({
     torsion,
     lateral,
     bearing,
-    torsionReview,
+    torsionReview ?? flangeReview,
   );
 }

@@ -27,6 +27,8 @@ BeamResult _beam({double torsionKnm = 0, TorsionType? type}) => designBeam(
     );
 
 void main() {
+  flangeTests();
+
   test('no torsion is not a review: the row designs', () {
     final r = _beam();
     expect(r.review, isNull);
@@ -44,5 +46,47 @@ void main() {
     // saying it was not a design.
     expect(r.sSupport, 0);
     expect(r.count, 0);
+  });
+}
+
+// cl 6-3-1-8 / 6-3-1-9: the effective flange width has a limit, and
+// lib/flange_width.dart computes it. The engine took whatever width was handed
+// to it, so a flange wider than the clause allows designed the beam on a
+// moment the slab does not deliver.
+
+void flangeTests() {
+  BeamResult beam({double flange = 0, double limit = 0}) => designBeam(
+        width: 250,
+        depth: 500,
+        fcu: 30,
+        fy: 400,
+        cover: 25,
+        bottomBar: 16,
+        topBar: 16,
+        stirrup: 8,
+        muPos: 100,
+        muNegLeft: 80,
+        muNegRight: 80,
+        qSupport: 100,
+        clearSpanM: 5,
+        flangeWidth: flange,
+        flangeLimitMm: limit,
+      );
+
+  test('a width over the clause limit is refused with both numbers', () {
+    final r = beam(flange: 3000, limit: 1800);
+    expect(r.review, isNotNull);
+    expect(r.review, contains('3000'));
+    expect(r.review, contains('1800'));
+    expect(r.review, contains('6-3-1-8'));
+    // And the design is the clamped one, not the entered one.
+    expect(r.asPos, beam(flange: 1800, limit: 1800).asPos);
+  });
+
+  test('a width with no computed limit is not used silently', () {
+    final r = beam(flange: 3000);
+    expect(r.review, isNotNull);
+    expect(r.review, contains('not computed'));
+    expect(r.asPos, beam().asPos);
   });
 }
