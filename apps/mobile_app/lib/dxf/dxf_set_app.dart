@@ -39,7 +39,10 @@ DxfSet appDxfSet({DateTime? date}) {
 
   final set = DxfSet(projectName: name, columns: 0);
 
-  final columns = convergeColumns(model);
+  final columns = convergeColumns(
+    model,
+    overrides: AppState.instance.columnOverrides,
+  );
   for (final g in columns.design.groups) {
     set.add(
       'Column ${g.code}',

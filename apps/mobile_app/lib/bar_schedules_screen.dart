@@ -10,6 +10,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'bar_schedule.dart';
+import 'app_state.dart';
 import 'bar_schedules.dart';
 import 'combined_footing_cells.dart';
 import 'beam_loads.dart';
@@ -280,7 +281,9 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
             ),
           ),
           const SizedBox(width: 10),
-          Expanded(child: Container(height: 0.5, color: context.palette.hairline)),
+          Expanded(
+            child: Container(height: 0.5, color: context.palette.hairline),
+          ),
         ],
       ),
       const SizedBox(height: 8),
@@ -308,7 +311,8 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
 /// The page's own element list, built by the same code the page uses. A test
 /// walks it to prove every sentence it can print has an Arabic key.
 @visibleForTesting
-List<ElementSchedule> scheduleElementsForTest() => _buildScheduleSet(null, null).all;
+List<ElementSchedule> scheduleElementsForTest() =>
+    _buildScheduleSet(null, null).all;
 
 _ScheduleSet _buildScheduleSet(
   CombinedFootingInput? fromFile,
@@ -387,7 +391,10 @@ _ScheduleSet _buildScheduleSet(
   }
 
   final columns = <ElementSchedule>[];
-  for (final g in convergeColumns(model).design.groups) {
+  for (final g in convergeColumns(
+    model,
+    overrides: AppState.instance.columnOverrides,
+  ).design.groups) {
     columns.add(columnElementSchedule(g));
   }
 

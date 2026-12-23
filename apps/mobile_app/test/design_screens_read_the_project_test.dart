@@ -77,4 +77,40 @@ void main() {
       );
     },
   );
+
+  test(
+    'a section he typed reaches every reader, not only the column screen',
+    () async {
+      final p = await AppState.instance.store.createWithGeometry(
+        name: 'اختبار',
+        xSpans: const [5, 5, 5],
+        ySpans: const [6, 6],
+        floors: 5,
+        storeyHeightM: 3.1,
+        designLoadKnm2: 12.853,
+      );
+      await AppState.instance.store.flush(p);
+      AppState.instance.project = p;
+
+      final plain = convergeColumns(AppState.instance.model).design;
+      final code = plain.groups.first.code;
+
+      // He types a 300 x 500 section on the first group.
+      p.setValue('columns', '$code:b', 300.0);
+      p.setValue('columns', '$code:h', 500.0);
+      AppState.instance.project = p;
+
+      final overrides = AppState.instance.columnOverrides;
+      expect(overrides['$code:b'], 300);
+      expect(overrides['$code:h'], 500);
+
+      final withOverride = convergeColumns(
+        AppState.instance.model,
+        overrides: overrides,
+      ).design;
+      final row = withOverride.groups.firstWhere((g) => g.code == code);
+      expect(row.bMm, 300, reason: 'the section he typed was not used');
+      expect(row.hMm, 500, reason: 'the section he typed was not used');
+    },
+  );
 }

@@ -57,7 +57,10 @@ SetPdfReport setForModel(
       ? null
       : scheduleWithPanels(schedule, panels);
 
-  final columns = convergeColumns(model);
+  final columns = convergeColumns(
+    model,
+    overrides: AppState.instance.columnOverrides,
+  );
   final lines = model.beamLines;
   final beams = [
     for (final line in lines)
@@ -357,7 +360,10 @@ SetPdfReport setForModel(
             date: date,
             isDemo: isDemo,
             footings: footingsForModel(model),
-            columns: convergeColumns(model).design,
+            columns: convergeColumns(
+              model,
+              overrides: AppState.instance.columnOverrides,
+            ).design,
             schedule:
                 withSlabs ?? schedule ?? const BarSchedule(rows: [], note: ''),
             pileCap: PileCapDesign(const PileCapInput()),
@@ -365,8 +371,14 @@ SetPdfReport setForModel(
             wallCount: walls.length,
             storeys: model.floors,
             overallHeightM: model.heightM,
-            columnLocations: convergeColumns(model).design.byLocation.length,
-            columnGroups: convergeColumns(model).design.groups.length,
+            columnLocations: convergeColumns(
+              model,
+              overrides: AppState.instance.columnOverrides,
+            ).design.byLocation.length,
+            columnGroups: convergeColumns(
+              model,
+              overrides: AppState.instance.columnOverrides,
+            ).design.groups.length,
             beamLineCount: model.beamLines.length,
           ).page(f, doc, sheetNumber: first, sheetCount: total),
         ],

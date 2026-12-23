@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'load_model.dart';
 import 'loads_engine.dart';
 import 'building_model.dart';
+import 'column_engine.dart';
 import 'footings_project.dart';
 import 'model_footings.dart';
 import 'model_walls.dart';
@@ -323,6 +324,27 @@ class AppState {
       gammaD: number('loads', 'gammaD', r.gammaD),
       gammaL: number('loads', 'gammaL', r.gammaL),
     );
+  }
+
+  /// The sections and loads he typed on the column cards, as the engine takes
+  /// them: `C8-G1:b`, `C8-G1:h`, `C8-G1:pu`.
+  ///
+  /// They lived in the column screen and nowhere else, so the screen honoured
+  /// them and every other reader - the report, the DXF set, the bar schedule,
+  /// the 3D - designed the engine's own sections. A number he typed has to reach
+  /// every page that prints it, so it is read here once and passed by all of
+  /// them.
+  Map<String, double> get columnOverrides {
+    final p = project;
+    if (p == null) return const {};
+    final out = <String, double>{};
+    for (final g in modelColumnDesign(model).groups) {
+      for (final k in ['b', 'h', 'pu']) {
+        final v = p.number('columns', '${g.code}:$k', 0);
+        if (v > 0) out['${g.code}:$k'] = v;
+      }
+    }
+    return out;
   }
 
   /// Renames a project, in the store and in the state that screens read.

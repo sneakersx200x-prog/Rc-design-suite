@@ -213,7 +213,10 @@ class _BuildingModelViewState extends State<BuildingModelView> {
         '${m.columnSideM}|${m.beamWidthM}|${m.slabThicknessM}';
     if (key != _cacheKey || _cached == null) {
       _cacheKey = key;
-      _cached = convergeColumns(m);
+      _cached = convergeColumns(
+        m,
+        overrides: AppState.instance.columnOverrides,
+      );
     }
     return _cached!;
   }
