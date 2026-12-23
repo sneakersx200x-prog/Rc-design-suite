@@ -350,6 +350,7 @@ class ElementSchedule {
     required this.rows,
     this.notes = const [],
     this.gap,
+    this.elements = 1,
   });
 
   /// S1, X1, C1-G1, F1, PC1, CF1: the element's own name in the app.
@@ -368,7 +369,23 @@ class ElementSchedule {
   /// its counted rows cannot pass for the building's own.
   final GapKind? gap;
 
-  double get totalKg => rows.fold(0.0, (a, r) => a + r.weightKg);
+  /// How many elements of the building this one schedule stands for. One, until
+  /// identical elements are merged into a single schedule: then it is the size
+  /// of that group and the row counts are already multiplied by it. It is a
+  /// field rather than a number inside the basis sentence, so a reader - and a
+  /// test - can add the schedules up and land on the building's element count.
+  final int elements;
+
+  /// The element's steel, kg: the sum of the weights the rows print, to the
+  /// tenth they print them to. Computed from the printed values, not from the
+  /// unrounded ones, so a reader adding the column by eye lands on the same
+  /// number the page prints and never has to be told about a rounding
+  /// difference.
+  double get totalKg => rows.fold(
+    0.0,
+    (a, r) =>
+        a + (r.counted ? double.parse(r.weightKg.toStringAsFixed(1)) : 0.0),
+  );
   int get countedRows => rows.where((r) => r.counted).length;
   bool get allCounted => rows.every((r) => r.counted);
 }

@@ -23,11 +23,16 @@ void main() {
     expect(elements, isNotEmpty);
     var building = 0.0;
     for (final e in elements) {
-      final rows = e.rows.fold<double>(0, (a, r) => a + r.weightKg);
+      // The total is the sum of the weights the rows PRINT, not of the unrounded
+      // ones: a reader adding the column by eye lands on the page's own number.
+      final printed = e.rows.fold<double>(
+        0,
+        (a, r) => a + double.parse(r.weightKg.toStringAsFixed(1)),
+      );
       expect(
-        rows,
+        printed,
         closeTo(e.totalKg, 1e-9),
-        reason: '${e.code}: rows vs total',
+        reason: '${e.code}: printed rows vs total',
       );
       building += e.totalKg;
     }

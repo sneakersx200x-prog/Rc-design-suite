@@ -16,6 +16,7 @@ import 'building_model.dart';
 import 'column_convergence.dart';
 import 'combined_footing_engine.dart';
 import 'design/bar_schedule_table.dart';
+import 'design/project_model.dart';
 import 'design/tokens.dart';
 import 'footing_engine.dart';
 import 'l10n.dart';
@@ -482,7 +483,10 @@ _ScheduleSet _buildScheduleSet(
   String? fromCells,
 ) {
   final loads = computeLoads(referenceLoadsInputs());
-  final model = BuildingModel(designLoadKnm2: loads.ultimate);
+  // The project's building, not the default one: every other screen designs the
+  // model the project holds, and a schedule that counted the default three-bay
+  // building for a two-panel project was counting someone else's steel.
+  final model = projectModelForScreen(loads.ultimate);
   final thicknessMm = model.slabThicknessM * 1000;
 
   final slabs = <ElementSchedule>[];

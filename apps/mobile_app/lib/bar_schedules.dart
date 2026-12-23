@@ -832,6 +832,7 @@ ElementSchedule mergeIdentical(List<ElementSchedule> group) {
     code: first.code,
     kind: first.kind,
     gap: first.gap,
+    elements: first.elements * n,
     basis: trf('{0} identical, {1}', [sym('$n'), sym(first.basis)]),
     rows: [
       for (final r in first.rows)
