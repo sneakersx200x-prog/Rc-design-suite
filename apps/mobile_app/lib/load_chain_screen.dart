@@ -30,6 +30,7 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
   int _tab = 0;
   String? _column;
   String? _panel;
+  String? _element;
 
   @override
   Widget build(BuildContext context) {
@@ -64,7 +65,7 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
           ? 'NO FOOTING'
           : 'BALANCED',
       stateColor: tone,
-      tabs: const ['Columns', 'Panels', 'Tree', 'Totals'],
+      tabs: const ['Columns', 'Panels', 'Element', 'Tree', 'Totals'],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
       children: [
@@ -87,6 +88,18 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
           ..._panelRows(chain, selectedPanel),
         ],
         if (_tab == 2) ...[
+          const SectionLabel(
+            'One element, both ways',
+            trailing: 'CARRIES FROM / HANDS TO',
+          ),
+          _Picker(
+            ids: [for (final e in chain.elements) e.id],
+            selected: _element ?? chain.elements.first.id,
+            onPick: (id) => setState(() => _element = id),
+          ),
+          ..._elementRows(chain, _element ?? chain.elements.first.id),
+        ],
+        if (_tab == 3) ...[
           const SectionLabel(
             'The tree, level by level',
             trailing: 'EVERY NUMBER SOURCED',
@@ -125,7 +138,7 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
             source: 'the only line that leaves the last stage short',
           ),
         ],
-        if (_tab == 3) ...[
+        if (_tab == 4) ...[
           const SectionLabel('The whole chain', trailing: 'OWN ENGINE'),
           SheetValue(
             label: 'Slab area the chain carries',
@@ -234,6 +247,33 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
               source: 'each edge counted once',
             ),
           const SizedBox(height: 8),
+          const SectionLabel('Where the load stops', trailing: 'EVERY CUT'),
+          if (chain.elements.any(
+            (e) =>
+                chain.leavingFrom(e.id).isEmpty &&
+                chain.arrivingAt(e.id).isNotEmpty,
+          ))
+            for (final e in chain.elements)
+              if (chain.leavingFrom(e.id).isEmpty &&
+                  chain.arrivingAt(e.id).isNotEmpty)
+                SheetValue(
+                  label: e.label,
+                  value: chain
+                      .arrivingAt(e.id)
+                      .fold(0.0, (a, l) => a + l.loadKN)
+                      .toStringAsFixed(2),
+                  unit: 'kN',
+                  state: 'STOPS',
+                  stateColor: context.palette.review,
+                  source: 'nothing carries it on: no footing under this column',
+                )
+          else
+            const SheetFixed(
+              label: 'Every element that takes a load hands it on',
+              value: 'no cut',
+              source: 'each edge has a next one',
+            ),
+          const SizedBox(height: 8),
           const SectionLabel('Columns reaching no soil', trailing: 'NAMED'),
           if (unfounded)
             _AddFootings(
@@ -312,6 +352,64 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
         ),
       ),
     );
+  }
+
+  /// One element, read both ways: what arrives on it and where each of those
+  /// numbers came from, and what it hands on. An element with something
+  /// arriving and nothing leaving is where the load stops, and the screen says
+  /// that in words instead of printing an empty list.
+  List<Widget> _elementRows(LoadChain chain, String id) {
+    final arriving = chain.arrivingAt(id);
+    final leaving = chain.leavingFrom(id);
+    final out = <Widget>[
+      SheetValue(
+        label: 'Arrives here',
+        value: arriving.fold(0.0, (a, l) => a + l.loadKN).toStringAsFixed(2),
+        unit: 'kN',
+        source: arriving.isEmpty
+            ? 'nothing: this is where the load starts'
+            : '${arriving.length} edge${arriving.length == 1 ? "" : "s"}',
+      ),
+      SheetValue(
+        label: 'Hands on',
+        value: leaving.fold(0.0, (a, l) => a + l.loadKN).toStringAsFixed(2),
+        unit: 'kN',
+        state: leaving.isEmpty && arriving.isNotEmpty ? 'STOPS HERE' : null,
+        stateColor: leaving.isEmpty && arriving.isNotEmpty
+            ? context.palette.review
+            : null,
+        source: leaving.isEmpty
+            ? (arriving.isEmpty
+                  ? 'nothing arrives, nothing leaves'
+                  : 'nothing carries it: the load reaches no soil from here')
+            : '${leaving.length} edge${leaving.length == 1 ? "" : "s"}',
+      ),
+      const SizedBox(height: 6),
+      const SectionLabel('Carries from', trailing: 'SOURCES'),
+    ];
+    for (final l in arriving) {
+      out.add(
+        SheetValue(
+          label: l.from,
+          value: l.loadKN.toStringAsFixed(2),
+          unit: 'kN',
+          source: l.basis,
+        ),
+      );
+    }
+    out.add(const SizedBox(height: 6));
+    out.add(const SectionLabel('Hands to', trailing: 'SOURCES'));
+    for (final l in leaving) {
+      out.add(
+        SheetValue(
+          label: l.to,
+          value: l.loadKN.toStringAsFixed(2),
+          unit: 'kN',
+          source: l.basis,
+        ),
+      );
+    }
+    return out;
   }
 
   List<Widget> _columnRows(LoadChain chain, String columnId) {
