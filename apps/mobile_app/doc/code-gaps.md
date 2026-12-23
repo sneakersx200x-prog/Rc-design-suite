@@ -128,3 +128,32 @@ Two consequences worth keeping in view when the two are compared:
 
 Pinned by `test/boq_cells_from_his_file_test.dart`, which reads the cells with
 the app's own reader and states both pairs.
+
+## A card's edge, and why the hairline is exempt - decided, for the next screen
+
+`cardEdge` is the edge of a card. It clears 3:1 against both the card and the
+page behind it, which is what a graphical object needs, and it exists because a
+card was 1.06:1 against the light page and 1.09:1 against the dark one: the same
+colour as the page behind it, so a reader saw a card only because the tiles had
+blue in them. If you draw a card, outline it with `cardEdge`.
+
+`hairline` is not a card edge and must not become one. It separates rows inside
+a table, at about 1.3:1, and it stays there: a rule drawn at 3:1 turns a table
+into a grid of fences. The reason is written beside the token in
+`design/tokens.dart` and in `test/graphical_contrast_test.dart`, so a later
+reader does not "fix" it.
+
+## Memory: a workbook costs about 440 MB for its cells - known debt, not fixed
+
+Reading his 15 MB workbook used to cost 580 MB per open and killed the process
+on the second. It now costs about 476 MB per open, ten opens finish, and the
+process settles instead of growing: the archive is streamed and released part by
+part, the shared-string table works on bytes and decodes one entry at a time,
+and cells with no value are not stored.
+
+What is left is not a leak, it is the data model: about 630 bytes per cell for
+698,552 cells, which is 440 MB for the sheet map. Making that smaller means
+changing how a sheet is stored, and that model feeds every screen, so it is debt
+to be paid deliberately - with its own measurements - not an optimisation to
+slip into another change. Until then a phone with a real project open should be
+assumed to be near its limit.
