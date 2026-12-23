@@ -95,6 +95,9 @@ jobs:
           if [ -n "$(git status --porcelain -- lib pubspec.yaml pubspec.lock)" ]; then
             echo "::error::flutter create changed lib/ or the pubspec; refusing to build"
             git status --porcelain -- lib pubspec.yaml pubspec.lock
+            # The names alone sent one run hunting: print what actually differs,
+            # so the next failure says which lines the scaffold touched.
+            git --no-pager diff -- lib pubspec.yaml pubspec.lock | head -60
             exit 1
           fi
 
