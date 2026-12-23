@@ -14,6 +14,7 @@ import 'model_footings.dart';
 import 'column_convergence.dart';
 import 'column_engine.dart';
 import 'design/building_3d.dart';
+import 'design/column_sections.dart';
 import 'design/tokens.dart';
 import 'design/system/tokens.dart';
 import 'app_state.dart';
@@ -259,29 +260,9 @@ class _BuildingModelViewState extends State<BuildingModelView> {
     final m = _model;
     final key = _cacheKey;
     if (_sectionsKey == key && _sections != null) return _sections!;
-    final columns = <String, (double, double)>{};
     final design = _design.design;
-    // The group the engine numbers covers storeys (g-1)*floorsPerGroup+1 to
-    // min(g*floorsPerGroup, floors), counted from the ground: that is how the
-    // engine builds them, so the drawing reads the same arithmetic instead of
-    // guessing an order.
-    final perGroup = design.config.floorsPerGroup;
-    var unplaced = 0;
-    for (final node in m.columns) {
-      final rows = design.groups.where((g) => g.code.startsWith(node.id));
-      if (rows.isEmpty) continue;
-      var covered = 0;
-      for (final r in rows) {
-        final from = (r.group - 1) * perGroup + 1;
-        final to = math.min(r.group * perGroup, m.floors);
-        for (var storey = from; storey <= to; storey++) {
-          columns['${node.id}#$storey'] = (r.bMm, r.hMm);
-          covered++;
-        }
-      }
-      if (covered < m.floors) unplaced++;
-    }
-    _steppedColumns = unplaced;
+    final columns = columnSectionsMm(m, design);
+    _steppedColumns = columnsWithoutDesignedSection(m, design);
     final widths = <String, double>{};
     for (final line in m.beamLines) {
       final d = designBeamLineWithLoads(m, line).design;
