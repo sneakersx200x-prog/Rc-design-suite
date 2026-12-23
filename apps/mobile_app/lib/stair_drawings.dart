@@ -1110,19 +1110,34 @@ class StairDrawing {
           heightMm: 55,
         ),
       );
+      // Outside the flight, on its left: every line inside the flight is a
+      // riser line across its full width, so a label in there crosses one
+      // whichever row it is put on.
       texts.add(
         SheetText(
-          SheetPoint(w * 0.5, y * 0.5),
+          SheetPoint(w * 0.5, y + 50),
           'ONE FLIGHT · ${space.risersTotal}',
           heightMm: 50,
           align: SheetAlign.centre,
         ),
       );
+      // The arrow stops three risers short of the top, so its label lands
+      // inside the drawing instead of on the line that closes it.
+      // The arrow carries no label: the renderer puts a label on the line it
+      // points along, and every line here is a riser line. The word is placed
+      // in the band between two of them instead.
       arrows.add(
         SheetArrow(
           SheetPoint(w * 0.5, riser * 0.4),
-          SheetPoint(w * 0.5, y - riser * 0.8),
-          label: 'UP',
+          SheetPoint(w * 0.5, y - riser * 3),
+        ),
+      );
+      texts.add(
+        SheetText(
+          SheetPoint(w * 0.5, y - riser * 4.5),
+          'UP',
+          heightMm: 42,
+          align: SheetAlign.centre,
         ),
       );
     }
@@ -1152,7 +1167,9 @@ class StairDrawing {
       texts: texts,
       arrows: arrows,
       dims: dims,
-      widthMm: depth + 220,
+      // Wide enough for the storey dimension and its text: the label was cut
+      // off at the view's edge.
+      widthMm: depth + 900,
       heightMm: space.riseMm + 400,
       direction: 1,
       note:
