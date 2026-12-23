@@ -1,4 +1,5 @@
 import 'slab_engine.dart';
+import 'stirrup_detail.dart';
 
 // ---- beam flexure and shear, rectangular section (Beams rows 8..93) --------
 // Transcribed: AN8 d = t - cov_b - d_bs - d_bb/2;
@@ -13,11 +14,22 @@ class BeamResult {
   const BeamResult(this.dBottom, this.dTop, this.asMin, this.asPos,
       this.asNegLeft, this.asNegRight, this.muLimTop, this.q, this.qcu,
       this.qBoundary, this.asBoundary, this.sSupport, this.sCalc,
-      this.sMax, this.asv, this.asvReq, this.count, this.devLen, this.stirrupKg);
+      this.sMax, this.asv, this.asvReq, this.count, this.devLen, this.stirrupKg,
+      this.tie, this.legs);
   final double dBottom, dTop, asMin, asPos, asNegLeft, asNegRight;
   final double muLimTop, q, qcu;
   final String qBoundary, asBoundary;
   final double sSupport, sCalc, sMax, asv, asvReq, count, devLen, stirrupKg;
+
+  /// The closed tie as a detail: the same object the column screen draws and
+  /// the same one its cut length and weight are read off. [devLen] and
+  /// [stirrupKg] are this object's own numbers, not a second formula beside it.
+  final StirrupDetail tie;
+
+  /// How many legs the tie has. The closed tie is the outer two; a four-legged
+  /// tie has inner legs whose steel CF8 does not carry, and the detail says so
+  /// rather than adding a weight his sheet does not have.
+  final double legs;
   bool get shearOk => q <= qcu;
   bool get flexureOk => muLimTop > 0;
 }
@@ -85,10 +97,23 @@ BeamResult designBeam({
               1)
           .toDouble()
       : 0.0;
-  final devLen = (2 * ((width - 2 * cover) + (depth - 2 * cover)) +
-          2 * (10 * stirrupBar > 75 ? 10 * stirrupBar : 75)) /
-      1000;
-  final stirrupKg = count * devLen * stirrupBar * stirrupBar / 162.2;
+  // The tie is built once here: the closed tie around the section, hooked at
+  // 135 degrees with a 10 dia return, cut length measured on its outside face.
+  // BV8 and CF8 are read off it, so the drawing the screen shows and the weight
+  // the schedule prints cannot disagree.
+  final tie = StirrupDetail.of(
+    bMm: width,
+    hMm: depth,
+    coverMm: cover,
+    diaMm: stirrupBar,
+    barDiaMm: bottomBar,
+    spacingMidMm: sMax,
+    spacingEndMm: sSupport,
+    count: count.round(),
+    innerTieCount: 0,
+  );
+  final devLen = tie.cutLengthM;
+  final stirrupKg = tie.outerKg;
   return BeamResult(
     dB, dT, asMin,
     asPosFlex > asMin ? asPosFlex : asMin,
@@ -101,6 +126,6 @@ BeamResult designBeam({
         ? 'REVIEW | torsion present: BP8 torsion branches not migrated'
         : 's عند الركيزة | s at support ${sSupport.toStringAsFixed(0)} mm, '
             'max ${sMax.toStringAsFixed(0)} mm, shear only (DH = 0, no torsion)',
-    sSupport, sReq, sMax, asv, asvReq, count, devLen, stirrupKg,
+    sSupport, sReq, sMax, asv, asvReq, count, devLen, stirrupKg, tie, stirrupLegs,
   );
 }

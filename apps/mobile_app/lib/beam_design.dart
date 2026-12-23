@@ -1,4 +1,5 @@
 import 'beam_engine.dart';
+import 'stirrup_detail.dart';
 import 'cover_inputs.dart';
 import 'continuous_beam.dart';
 
@@ -394,7 +395,21 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
   );
 }
 
-final _dummy = BeamResult(0, 0, 0, 0, 0, 0, 0, 0, 0, '', '', 0, 0, 0, 0, 0, 0, 0, 0);
+final _dummy = BeamResult(
+  0, 0, 0, 0, 0, 0, 0, 0, 0, '', '', 0, 0, 0, 0, 0, 0, 0, 0,
+  StirrupDetail.of(
+    bMm: 0,
+    hMm: 0,
+    coverMm: 0,
+    diaMm: 8,
+    barDiaMm: 16,
+    spacingMidMm: 0,
+    spacingEndMm: 0,
+    count: 0,
+    innerTieCount: 0,
+  ),
+  2,
+);
 
 /// The fire line, read from the cover he typed rather than from a sentence
 /// written into this file.
