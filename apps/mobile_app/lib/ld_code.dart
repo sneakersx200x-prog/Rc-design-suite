@@ -131,8 +131,9 @@ class LdCode {
     required double laMm,
     required bool endSupportWithCompressionOnLowerEdge,
   }) {
-    final alphaSimpleSupport =
-        endSupportWithCompressionOnLowerEdge ? 1.30 : 1.00;
+    final alphaSimpleSupport = endSupportWithCompressionOnLowerEdge
+        ? 1.30
+        : 1.00;
     final muOverQu = quKN <= 0 ? 0.0 : muKNm / quKN * 1000;
     final left = alphaSimpleSupport * muOverQu + laMm;
     final right = ldMm + 0.30 * dMm;
