@@ -10,6 +10,17 @@ looks like a clause.
 Read a band of the page at 400 ppi with the page's own footer inside the same crop, so the page
 number and the heading are settled in one look. One read per page.
 
+## Crop coordinates
+
+Measure every crop on the page's real pixel dimensions, never on the preview image shown in the
+transcript. A 600 ppi A4 page is 4961×7016; the preview is downscaled, so a fraction read off the
+preview lands somewhere else on the page. Several wrong reads this session came from measuring on
+the preview and re-cropping until the right band appeared.
+
+Read a digit that decides a clause level, a table number or a limit at 1200 ppi. At 600 ppi ٥ and ٦
+merge and a ٢ and a ٣ are the same blob; at 1200 the printed glyph separates. When the same digit is
+printed twice on one page, read the second one too: the same glyph shape settles which digit it is.
+
 ## What does not work on this scan
 
 Cropping the right margin and filtering to short ink runs to isolate the clause numbers. Arabic body
@@ -38,6 +49,12 @@ that the finer split comes from the text and not from a heading. Do not invent t
 - Slabs card ١١ (جدول المعاملات): ٦-٢-١-٣-٣ وجدول ٦-٧ ومعادلة ٦-٨ — all on ص.٦-٨ ✓. ص.٦-٩ sends
   live loads above ٥ ك.ن/م² to جدول ٦-٣, which is not read yet.
 - Slabs card ١٣: ٦-٢-١-٢-٣ ص.٦-٦ و٦-٧ ✓, plus ٦-٢-١-٣-٦ ص.٦-٩ for two-way detailing.
+- Beams: جدول ٤-١ prints on ص.٤-٦ (PDF 86) and جدول ٤-٢ on ص.٤-٧ (PDF 87) — both read with the page
+  footer in the crop. Beams cards ٢ (٤-١١، ٤-١٣), ٤، ٥ (٤-١، ٤-٢)، ١٢ (٤-٢-٢-١-٦، ٤-٢-٢-١-٥)،
+  ١٤، ١٦ (٧-٣-٣-٢) now read مؤكد in clause-sweep.md.
+- Beams card ١٢: the stirrup floor prints as «وعلى ألا تقل الكانات عن ٨٥٠ مم٢ لكل متر» above حرف ب
+  on ص.٤-٢٣, with «٠٫١٠٪ للصلب ذي النتوءات عالي المقاومة» on the line above and «ب. في الكمرات التي
+  يساوي أو يزيد عرض جذعها على ٤٠٠ مم» below — the neighbours read twice and both agree.
 - Still to verify: walls ٦-٨-٣-٣ و٦-٨-٣-٦ (ص.٦-٩١ و٦-٩٣), جدول ٦-٣.
 - Slabs card ١٢ (المعصبة والمسطحة): read and verified this run.
   - ص.٦-١٤ (PDF 205): ٦-٢-٢ البلاطات ذات الأعصاب والقوالب المفرغة + ٦-٢-٢-١ عام + شكل ٦-٤ (e ≤ ٧٠٠ مم، b ≥ ١٠٠ مم أو ⅓ العمق، t ≥ ٥٠ مم أو ١/١٠) + ٦-٢-٢-٢ الاتجاه الواحد. Prints reversed as ٢-٢-٢-٦ and ١-٢-٢-٦.
