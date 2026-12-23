@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/widgets.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/project_store.dart';
+import 'package:astruct/storage/project_files.dart';
 
 void main() {
   late Directory tmp;
@@ -112,5 +113,6 @@ void lifecycle() {
 /// look like from here.
 class _NoStorageStore extends ProjectStore {
   @override
-  Future<Directory> directory() async => throw const FileSystemException('no storage');
+  Future<ProjectFiles> directory() async =>
+      throw const FileSystemException('no storage');
 }

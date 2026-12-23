@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/new_project_screen.dart';
 import 'package:astruct/project_store.dart';
+import 'package:astruct/storage/project_files.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -84,11 +85,10 @@ void main() {
   });
 
   testWidgets('a write that fails says so and gives the button back', (tester) async {
-    // A documents folder that cannot be created: the path is a file.
-    final blocked = File('${Directory.systemTemp.path}/astruct-blocked-${DateTime.now().microsecondsSinceEpoch}')
-      ..writeAsStringSync('not a folder');
-    addTearDown(() => blocked.deleteSync());
-    final broken = ProjectStore(docsRoot: Directory(blocked.path));
+    // A store whose storage refuses: the same failure a locked device or a
+    // browser without storage produces, raised by the store so the screen's own
+    // job - report it and give the button back - is what is under test.
+    final broken = _RefusingStore();
 
     await tester.pumpWidget(MaterialApp(home: NewProjectScreen(store: broken)));
     await tester.pump();
@@ -105,4 +105,14 @@ void main() {
     expect(tester.widget<FilledButton>(find.byType(FilledButton)).onPressed, isNotNull);
     broken.dispose();
   });
+}
+
+/// A store that cannot open its storage at all.
+class _RefusingStore extends ProjectStore {
+  @override
+  Future<ProjectFiles> directory() async => throw StorageFailure(
+    'find a folder the app can write to',
+    '(none)',
+    'refused',
+  );
 }
