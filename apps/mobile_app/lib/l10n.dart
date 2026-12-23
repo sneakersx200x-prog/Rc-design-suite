@@ -53,6 +53,8 @@ const Map<String, String> _ar = {
   'biaxial chord': 'الخط الثنائي',
   'demand': 'الطلب',
   'over': 'زيادة',
+  "the ring is the engine's, from this section and this load": 'التسليح من المحرك، من المقطع والحمل دول',
+  'raised for slenderness and the minimum eccentricity, which is what the row checks': 'مرفوع للنحافة وللانحراف الأدنى، وده اللي السطر بيفحصه',
   'the axial alone is': 'الحمل المحوري لوحده',
   'the axial is': 'الحمل المحوري',
   'its capacity': 'من قدرته',

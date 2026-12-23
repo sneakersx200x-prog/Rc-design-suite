@@ -18,6 +18,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/charts_screen.dart';
+import 'package:astruct/app_state.dart';
+import 'package:astruct/project_store.dart';
 
 Future<void> _load(String family, String path) async {
   final file = File(path);
@@ -47,6 +49,13 @@ void main() {
     await _load('NotoSansMath', 'assets/fonts/NotoSansMath-Regular.ttf');
   });
 
+  setUp(() async {
+    final tmp = await Directory.systemTemp.createTemp('charts-shot');
+    AppState.instance.store.dispose();
+    AppState.instance.store = ProjectStore(root: tmp);
+    AppState.instance.project = await AppState.instance.store.create('charts');
+  });
+
   testWidgets('the room, photographed', (tester) async {
     tester.view.physicalSize = const Size(1080, 4200);
     tester.view.devicePixelRatio = 3.0;
@@ -55,20 +64,19 @@ void main() {
     await tester.pumpWidget(
       RepaintBoundary(
         key: const ValueKey('shot'),
-        child: MaterialApp(home: ChartsScreen(model: BuildingModel())),
+        child: const MaterialApp(home: ChartsScreen()),
       ),
     );
     await tester.pumpAndSettle();
     await _shoot(tester, '/downloads/charts-mn.png');
 
-    // A section too small for the column it is carrying: the room has to say by
-    // how much and what would bring it back.
+    // A section too small for the column it is carrying: the edit goes into the
+    // project, so the row, the curve and the verdict move together.
     final fields = find.byType(TextField);
     await tester.enterText(fields.at(0), '250');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
-    await tester.enterText(fields.at(2), '4');
-    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
     await _shoot(tester, '/downloads/charts-mn-outside.png');
 

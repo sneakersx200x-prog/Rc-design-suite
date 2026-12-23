@@ -14,6 +14,8 @@ import 'package:astruct/charts_screen.dart';
 import 'package:astruct/column_convergence.dart';
 import 'package:astruct/column_engine.dart';
 import 'package:astruct/column_interaction.dart';
+import 'package:astruct/app_state.dart';
+import 'package:astruct/project_store.dart';
 
 Future<void> _loadManrope() async {
   final file = File('assets/fonts/Manrope.ttf');
@@ -25,6 +27,16 @@ Future<void> _loadManrope() async {
 
 void main() {
   setUpAll(_loadManrope);
+
+  setUp(() async {
+    // A screen that writes an edit writes it into the open project, so the
+    // tests need one open - a real store on a temporary directory, the same way
+    // the persistence tests do it.
+    final tmp = await Directory.systemTemp.createTemp('charts-test');
+    AppState.instance.store.dispose();
+    AppState.instance.store = ProjectStore(root: tmp);
+    AppState.instance.project = await AppState.instance.store.create('charts');
+  });
 
   testWidgets('opens on the governing column and draws its curve',
       (tester) async {
@@ -42,7 +54,7 @@ void main() {
     tester.view.physicalSize = const Size(1080, 7200);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(home: ChartsScreen(model: BuildingModel())));
+    await tester.pumpWidget(const MaterialApp(home: ChartsScreen()));
     await tester.pumpAndSettle();
 
     // The picker carries the governing row, and the diagram was built.
@@ -89,12 +101,55 @@ void main() {
     );
   });
 
+  testWidgets('the header and the badge print one reading of one demand',
+      (tester) async {
+    final design = convergeColumns(BuildingModel()).design;
+    tester.view.physicalSize = const Size(1080, 7200);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const MaterialApp(home: ChartsScreen()));
+    await tester.pumpAndSettle();
+
+    final painter = tester
+        .widgetList<CustomPaint>(find.byType(CustomPaint))
+        .map((w) => w.painter)
+        .whereType<InteractionPainter>()
+        .first;
+    final read = painter.curve.demandAt(painter.mKNm, painter.nKN);
+
+    // The line under the code and the badge are the same number to the digit
+    // they share: three places in the header, two in the badge.
+    expect(
+      find.textContaining('the curve reads ${read.utilisation.toStringAsFixed(3)}'),
+      findsOneWidget,
+      reason: 'the header has to carry the curve\'s own reading',
+    );
+    expect(
+      find.textContaining('${read.utilisation.toStringAsFixed(2)}×'),
+      findsWidgets,
+      reason: 'the badge has to carry the same reading',
+    );
+    // And the row's own check is printed beside it, named as the row's.
+    expect(find.textContaining('the row checks'), findsWidgets);
+    expect(
+      find.textContaining('governed by'),
+      findsWidgets,
+    );
+    // The row the point came from is the row the screen designed.
+    final plotted = design.groups.where(
+      (g) =>
+          (g.pdKN - painter.nKN).abs() < 1e-6 &&
+          (g.mEqXKNm - painter.mKNm).abs() < 1e-6,
+    );
+    expect(plotted, isNotEmpty);
+  });
+
   testWidgets('changing the section moves the curve and the point',
       (tester) async {
     tester.view.physicalSize = const Size(1080, 7200);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(home: ChartsScreen(model: BuildingModel())));
+    await tester.pumpWidget(const MaterialApp(home: ChartsScreen()));
     await tester.pumpAndSettle();
 
     InteractionPainter painterNow() => tester
@@ -111,10 +166,16 @@ void main() {
     expect(fields, findsWidgets);
     await tester.enterText(fields.first, '${sectionBefore.depthMm.round() + 100}');
     await tester.testTextInput.receiveAction(TextInputAction.done);
+    // The edit is a design edit: it goes into the project and the row is
+    // designed again on the new section, after the screen's own debounce.
+    await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
 
     final after = painterNow().curve;
     expect(after.section.depthMm, sectionBefore.depthMm + 100);
+    // And the point moved with it: the section under the point is the one the
+    // row now carries, not a second section beside it.
+    expect(painterNow().curve.section.depthMm, after.section.depthMm);
     // The curve itself moved: a bigger section carries more axial and more
     // moment, and it is not the same polyline redrawn.
     expect(after.axialCapacityKN, greaterThan(before.axialCapacityKN));

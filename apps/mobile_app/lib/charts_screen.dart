@@ -10,6 +10,7 @@
 // design path carries (see column_interaction.dart), so the diagram and the
 // column row are two readings of one section, and the tests hold them together.
 
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -43,13 +44,23 @@ class _ChartsScreenState extends State<ChartsScreen> {
   late int _row = _governingRow();
   int _tab = 0;
 
-  /// What he typed on this screen. The row's own numbers are the starting
-  /// point; a section or a ring he sets here is swept like any other, so the
-  /// curve he sees is the curve of the section he set. Nothing here is written
-  /// into the project: this room draws, it does not redesign the building.
-  double? _bEdit;
-  double? _hEdit;
-  int? _barsEdit;
+  /// What he typed on this screen goes into the project, exactly as it does on
+  /// the columns screen. There is one section on this screen because there is
+  /// one section in the design: the curve, the header, the verdict and the
+  /// column row all read the same row. A room that drew its own section beside
+  /// the row's would be two designs wearing one label.
+  Timer? _settle;
+
+  void _setSection({double? b, double? h}) {
+    if (b != null && b > 0) AppState.instance.touch('columns', '${_group.code}:b', b);
+    if (h != null && h > 0) AppState.instance.touch('columns', '${_group.code}:h', h);
+    setState(() {});
+    _settle?.cancel();
+    _settle = Timer(const Duration(milliseconds: 250), () {
+      if (!mounted) return;
+      setState(() => _convergence = _converge());
+    });
+  }
 
   /// The design before anything he typed, which is where the override keys
   /// come from. Reading them off [design] would ask for the design to build
@@ -58,12 +69,9 @@ class _ChartsScreenState extends State<ChartsScreen> {
     widget.model ?? AppState.instance.model,
   );
 
-  /// A model handed in is a whole building in itself - a test's, or another
-  /// project's - so the open project's typed values do not apply to it.
-  Map<String, double> get _overrides =>
-      widget.model != null ? const {} : _projectOverrides;
-
-  Map<String, double> get _projectOverrides {
+  /// What he typed on this screen and on the columns screen: one set of
+  /// overrides, so the section on the chart is the section in the design.
+  Map<String, double> get _overrides {
     final out = <String, double>{};
     for (final g in _base.groups) {
       for (final k in ['b', 'h', 'pu']) {
@@ -101,9 +109,12 @@ class _ChartsScreenState extends State<ChartsScreen> {
     final g = _group;
     final c = design.config;
     final dPrime = c.coverMm + c.stirrupDiaMm + g.barDiaMm / 2;
-    final b = _bEdit ?? g.bMm;
-    final h = _hEdit ?? g.hMm;
-    final total = _barsEdit ?? g.barCount;
+    final b = g.bMm;
+    final h = g.hMm;
+    // The ring is the engine's: it sizes the steel from the section and the
+    // load, so a bar count typed here would be a second design. Changing the
+    // section changes the steel with it, which is what he asked to watch.
+    final total = g.barCount;
     final ring = ringLayout(total, bMm: b, hMm: h);
     return ColumnSectionInput(
       depthMm: b,
@@ -138,16 +149,33 @@ class _ChartsScreenState extends State<ChartsScreen> {
     return built;
   }
 
-  void _reset() => setState(() {
-    _bEdit = null;
-    _hEdit = null;
-    _barsEdit = null;
-  });
+  void _reset() {
+    AppState.instance.touch('columns', '${_group.code}:b', 0);
+    AppState.instance.touch('columns', '${_group.code}:h', 0);
+    setState(() {});
+    _settle?.cancel();
+    _settle = Timer(const Duration(milliseconds: 250), () {
+      if (!mounted) return;
+      setState(() => _convergence = _converge());
+    });
+  }
+
+  @override
+  void dispose() {
+    _settle?.cancel();
+    AppState.instance.flush();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final g = _group;
     final c = curve;
+    // One demand, two readings of it, both computed here so the header and the
+    // badge cannot come from different numbers.
+    final read = c.demandAt(g.mEqXKNm, g.pdKN);
+    final engineU = g.axialUtil > g.bendingUtil ? g.axialUtil : g.bendingUtil;
+    final axialGoverns = g.axialUtil >= g.bendingUtil;
     return SheetScaffold(
       title: tr('Charts'),
       subtitle: tr('CHARTS / INTERACTION'),
@@ -160,21 +188,25 @@ class _ChartsScreenState extends State<ChartsScreen> {
         _Line(
           text:
               '${g.code}  ·  ${g.bMm.round()}×${g.hMm.round()} mm'
-              '  ·  ${g.barLayout}  ·  ${tr('group')} ${g.group}'
-              '  ·  ${tr('row utilisation')} '
-              '${(g.axialUtil > g.bendingUtil ? g.axialUtil : g.bendingUtil).toStringAsFixed(3)}'
-              ' (${tr('governed by')} '
-              '${g.axialUtil >= g.bendingUtil ? tr('the axial') : tr('the biaxial chord')})'
+              '  ·  ${g.barLayout}  ·  ${tr('group')} ${g.group}',
+        ),
+        _Line(
+          // Two models, each named. The row's own check is the engine's
+          // bilinear one; the curve reads the same demand against the section's
+          // real diagram. When they disagree the screen says which is which
+          // instead of printing one and hiding the other.
+          text:
+              '${tr('the row checks')} ${engineU.toStringAsFixed(3)}'
+              ' (${tr('governed by')} ${axialGoverns ? tr('the axial') : tr('the biaxial chord')})'
+              '  ·  ${tr('the curve reads')} ${read.utilisation.toStringAsFixed(3)}'
+              ' (${read.axialOnly ? tr('the axial alone') : read.axialGoverns ? tr('the axial') : tr('the moment')})'
               '  ·  ${tr('biaxial chord')} ${g.bendingUtil.toStringAsFixed(3)}',
         ),
         const SizedBox(height: 8),
         _ColumnPicker(
           groups: design.groups,
           selected: _row,
-          onPick: (i) => setState(() {
-            _row = i;
-            _reset();
-          }),
+          onPick: (i) => setState(() => _row = i),
         ),
         const SizedBox(height: 12),
         if (_tab == 0)
@@ -183,9 +215,9 @@ class _ChartsScreenState extends State<ChartsScreen> {
             curve: c,
             config: design.config,
             section: _section,
-            onB: (v) => setState(() => _bEdit = v),
-            onH: (v) => setState(() => _hEdit = v),
-            onBars: (v) => setState(() => _barsEdit = v),
+            read: read,
+            onB: (v) => _setSection(b: v),
+            onH: (v) => _setSection(h: v),
             onReset: _reset,
           )
         else
@@ -263,9 +295,9 @@ class _MnPanel extends StatelessWidget {
     required this.curve,
     required this.config,
     required this.section,
+    required this.read,
     required this.onB,
     required this.onH,
-    required this.onBars,
     required this.onReset,
   });
 
@@ -273,9 +305,12 @@ class _MnPanel extends StatelessWidget {
   final ColumnInteractionCurve curve;
   final ColumnsConfig config;
   final ColumnSectionInput section;
+
+  /// The demand read against this section's own diagram, computed once in the
+  /// screen and used by the badge and the note under it.
+  final DemandReadout read;
   final ValueChanged<double> onB;
   final ValueChanged<double> onH;
-  final ValueChanged<int> onBars;
   final VoidCallback onReset;
 
   @override
@@ -290,7 +325,6 @@ class _MnPanel extends StatelessWidget {
     final rawN = group.puKN;
 
     final capAtN = curve.momentCapacityAt(n);
-    final read = curve.demandAt(mEq, n);
     final inside = read.inside;
     final badge = demandWords(read, utilisation: read.utilisation);
     final options = inside
@@ -354,8 +388,13 @@ class _MnPanel extends StatelessWidget {
               _Line(
                 text:
                     '${tr('Raw demand')}: M ${rawM.toStringAsFixed(1)} kN·m, '
-                    'N ${rawN.toStringAsFixed(1)} kN  ·  '
-                    '${tr('shown, not used for the verdict')}',
+                    'N ${rawN.toStringAsFixed(1)} kN  ·  ${tr('shown, not used for the verdict')}',
+              ),
+              _Line(
+                text:
+                    'Pu ${rawN.toStringAsFixed(1)} kN → pd ${n.toStringAsFixed(1)} kN '
+                    '(${tr('raised for slenderness and the minimum eccentricity, which is what the row checks')})',
+                small: true,
               ),
             ],
           ),
@@ -396,10 +435,9 @@ class _MnPanel extends StatelessWidget {
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: _EditField(
+                    child: _ReadOut(
                       label: tr('bars'),
-                      value: section.barCount.toDouble(),
-                      onChanged: (v) => onBars(v.round()),
+                      value: '${section.barCount}Φ${section.barDiaMm.round()}',
                     ),
                   ),
                 ],
@@ -411,7 +449,8 @@ class _MnPanel extends StatelessWidget {
                     child: _Line(
                       text:
                           '${tr('ring')}: ${section.barCount}Φ${section.barDiaMm.round()}'
-                          '  ·  ${tr('steel')} ${(section.steelAreaMm2 / section.grossAreaMm2 * 100).toStringAsFixed(2)}%',
+                          '  ·  ${tr('steel')} ${(section.steelAreaMm2 / section.grossAreaMm2 * 100).toStringAsFixed(2)}%'
+                          '  ·  ${tr('the ring is the engine\'s, from this section and this load')}',
                     ),
                   ),
                   TextButton(
@@ -943,6 +982,54 @@ class _Line extends StatelessWidget {
           color: context.palette.inkSoft,
         ),
       ),
+    );
+  }
+}
+
+/// A number the engine produced, not one he types: shown in the same row of
+/// fields so the section reads as one line, and deliberately not editable.
+class _ReadOut extends StatelessWidget {
+  const _ReadOut({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 10,
+            color: p.muted,
+          ),
+        ),
+        const SizedBox(height: 3),
+        Container(
+          height: 34,
+          alignment: AlignmentDirectional.centerEnd,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          decoration: BoxDecoration(
+            color: p.fill.withValues(alpha: 0.4),
+            borderRadius: BorderRadius.circular(6),
+            border: Border.all(color: p.hairline),
+          ),
+          child: Text(
+            value,
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: p.inkSoft,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

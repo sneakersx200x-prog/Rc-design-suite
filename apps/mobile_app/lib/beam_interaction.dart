@@ -1,0 +1,196 @@
+// The beam's two charts, from the beam engine's own arithmetic.
+//
+// Flexure: the moment a rectangular section carries against the steel in it,
+// with the section's own minimum steel drawn on the same axis. The engine sizes
+// steel from a moment and the chart reads the moment back from the steel, so the
+// two have to agree - a curve drawn from one model with a point from another is
+// a failure of the test, not a rounding difference.
+//
+// Shear: what the section carries against the stirrup spacing, concrete plus
+// stirrups, under the same q_cu and the same ceiling Eq 4-27 puts on the
+// section (q_umax).
+//
+// Every constant here is the engine's: fcd = 0.67 fcu / 1.5, fyd = fy / 1.15,
+// As,min = max(0.225 sqrt(fcu)/fy, 1.1/fy) b d, q_cu = 0.16 or 0.12 sqrt(fcu/1.5),
+// q_umax = min(0.70 sqrt(fcu/1.5), 4.4).
+
+import 'dart:math' as math;
+
+import 'beam_design.dart';
+
+/// The moment a rectangular section carries against the steel in it.
+class BeamFlexureCurve {
+  BeamFlexureCurve({
+    required this.widthMm,
+    required this.depthMm,
+    required this.fcu,
+    required this.fy,
+    required this.asMinMm2,
+  });
+
+  /// From a designed beam, so the curve is the section the design used.
+  factory BeamFlexureCurve.of(BeamDesign design, BeamDesignInputs inputs) =>
+      BeamFlexureCurve(
+        widthMm: design.widthMm,
+        depthMm: design.dBottomMm,
+        fcu: inputs.fcu,
+        fy: inputs.fy,
+        asMinMm2: design.asMinMm2,
+      );
+
+  final double widthMm;
+
+  /// The effective depth, the one the engine measures steel from.
+  final double depthMm;
+  final double fcu;
+  final double fy;
+  final double asMinMm2;
+
+  double get fcd => 0.67 * fcu / 1.5;
+  double get fyd => fy / 1.15;
+
+  /// The neutral axis at a steel area, from As fyd = fcd b x.
+  double neutralAxisMm(double asMm2) =>
+      math.min(depthMm, asMm2 * fyd / (fcd * widthMm));
+
+  /// The moment that steel carries: Mu = fcd b x (d - x/2), kN·m.
+  ///
+  /// Past x = d the section cannot use more steel: the curve turns over there
+  /// and the extra bars add nothing to the moment. The turnover is returned as
+  /// it is rather than hidden, because it is the real ceiling on this section.
+  double momentKNm(double asMm2) {
+    final x = math.min(depthMm, asMm2 * fyd / (fcd * widthMm));
+    return fcd * widthMm * x * (depthMm - x / 2) / 1e6;
+  }
+
+  /// The steel a moment needs: the engine's own relation, solved the other way.
+  double steelMm2(double muKNm) {
+    final m = math.max(0.0, muKNm) * 1e6;
+    final disc = depthMm * depthMm - 2 * m / (fcd * widthMm);
+    if (disc <= 0) return double.nan;
+    final x = depthMm - math.sqrt(disc);
+    return fcd * widthMm * x / fyd;
+  }
+
+  /// The steel at which the section is full: x = d.
+  double get fullSteelMm2 => fcd * widthMm * depthMm / fyd;
+
+  /// The most moment this section can take at all.
+  double get maxMomentKNm => momentKNm(fullSteelMm2);
+
+  /// The steel as a percentage of the gross section.
+  double steelPct(double asMm2) =>
+      asMm2 / (widthMm * (depthMm + 60)) * 100;
+
+  /// The moment at the minimum steel, which is the smallest a beam may be.
+  double get momentAtMinSteelKNm => momentKNm(asMinMm2);
+
+  /// Is this steel area inside the two limits the engine enforces: at least the
+  /// minimum, and no more than the section can use?
+  bool steelInRange(double asMm2) =>
+      asMm2 >= asMinMm2 - 1e-6 && asMm2 <= fullSteelMm2 + 1e-6;
+
+  /// A point on the curve, for a beam the project already designed.
+  BeamPoint pointFor(BeamDesign design) => BeamPoint(
+    asMm2: design.asPosMm2,
+    momentKNm: momentKNm(design.asPosMm2),
+    demandKNm: design.muKNm,
+    inRange: steelInRange(design.asPosMm2),
+  );
+}
+
+/// One designed beam, read against its own section's curve.
+class BeamPoint {
+  const BeamPoint({
+    required this.asMm2,
+    required this.momentKNm,
+    required this.demandKNm,
+    required this.inRange,
+  });
+
+  final double asMm2;
+
+  /// What the steel provided carries.
+  final double momentKNm;
+
+  /// What the beam is asked to carry.
+  final double demandKNm;
+
+  final bool inRange;
+
+  bool get carries => momentKNm + 1e-9 >= demandKNm;
+
+  double get utilisation => momentKNm <= 1e-9 ? double.nan : demandKNm / momentKNm;
+}
+
+/// What the section carries against the stirrup spacing.
+class BeamShearCurve {
+  BeamShearCurve({
+    required this.widthMm,
+    required this.depthMm,
+    required this.fcu,
+    required this.fys,
+    required this.stirrupLegs,
+    required this.stirrupBarMm,
+    required this.qcuMPa,
+    required this.qUmaxMPa,
+  });
+
+  /// [fys] is the stirrup steel's own grade. The beam engine passes 240 by
+  /// default and no screen changes it, so it is 240 here for the same reason:
+  /// the curve must be the section the engine designed, not one beside it.
+  factory BeamShearCurve.of(
+    BeamDesign design,
+    BeamDesignInputs inputs, {
+    double fys = 240,
+  }) =>
+      BeamShearCurve(
+        widthMm: design.widthMm,
+        depthMm: design.dBottomMm,
+        fcu: inputs.fcu,
+        fys: fys,
+        stirrupLegs: design.stirrupLegs,
+        stirrupBarMm: design.stirrupBarMm,
+        qcuMPa: design.qcuMPa,
+        qUmaxMPa: design.qUmaxMPa,
+      );
+
+  final double widthMm;
+  final double depthMm;
+  final double fcu;
+
+  /// The stirrup steel's own strength, which the engine takes as fys / 1.15
+  /// with fys the mild-steel grade, not the main bars'.
+  final double fys;
+  final double stirrupLegs;
+  final double stirrupBarMm;
+  final double qcuMPa;
+  final double qUmaxMPa;
+
+  double get fyds => fys / 1.15;
+
+  double get asvMm2 => stirrupLegs * math.pi * stirrupBarMm * stirrupBarMm / 4;
+
+  /// What the concrete carries on its own, kN.
+  double get concreteKN => qcuMPa * widthMm * depthMm / 1000;
+
+  /// What the section may carry at all, kN: Eq 4-27's ceiling on the stress.
+  double get ceilingKN => qUmaxMPa * widthMm * depthMm / 1000;
+
+  /// What the section carries at a spacing: concrete plus stirrups, held to the
+  /// ceiling the code puts on the stress.
+  double capacityKN(double spacingMm) {
+    if (spacingMm <= 0) return ceilingKN;
+    final steel = asvMm2 * fyds * depthMm / spacingMm / 1000;
+    return math.min(ceilingKN, concreteKN + steel);
+  }
+
+  /// The spacing that carries a shear: the engine's own relation, solved the
+  /// other way. Null when the concrete alone cannot and no spacing would help.
+  double? spacingFor(double shearKN) {
+    if (shearKN > ceilingKN) return null;
+    final steel = shearKN - concreteKN;
+    if (steel <= 0) return null;
+    return asvMm2 * fyds * depthMm / (steel * 1000);
+  }
+}
