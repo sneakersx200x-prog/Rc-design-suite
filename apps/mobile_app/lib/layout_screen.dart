@@ -365,7 +365,8 @@ class _LayoutScreenState extends State<LayoutScreen> {
         Text(
           trf(
             'Closest two columns: {0} m apart ({1}). Smallest allowed: {2} m - a {3} m column, its footing projection '
-            'on both sides, and the clear space two footings need. Anything closer is merged into one column.',
+            'on both sides, and the clear space two footings need (office rule, computed in minColumnSpacingM). '
+            'Anything closer is merged into one column.',
             [
               s.closestPairM.toStringAsFixed(2),
               s.closestPair,
@@ -672,6 +673,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
   }
 
   Widget _summary(LayoutSuggestion s) {
+<<<<<<< HEAD
     return Row(
       children: [
         _metric(tr('Columns'), '${s.columnCount}'),
@@ -686,9 +688,22 @@ class _LayoutScreenState extends State<LayoutScreen> {
         ),
       ],
     );
+=======
+    // Every tile carries where its number came from, in the same 8 pt line the
+    // rest of the app uses for a cell reference.
+    return Row(children: [
+      _metric(tr('Columns'), '${s.columnCount}', tr('computed')),
+      const SizedBox(width: 8),
+      _metric(tr('Bays'), '${s.baysU.length} × ${s.baysV.length}', tr('computed')),
+      const SizedBox(width: 8),
+      _metric(tr('Max bay'), '${s.longestBayM.toStringAsFixed(2)} m', 'Eq 4-82 + Slabs!U'),
+      const SizedBox(width: 8),
+      _metric(tr('Slab'), '${s.worstThicknessRequiredMm.toStringAsFixed(0)} mm', 'Eq 4-82 + Slabs!U'),
+    ]);
+>>>>>>> 4c72313 (Model: take the suggested grid with its levels and its column sizes)
   }
 
-  Widget _metric(String label, String value) {
+  Widget _metric(String label, String value, String source) {
     return Expanded(
       child: Container(
         padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
@@ -717,6 +732,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
+<<<<<<< HEAD
                 fontFamily: 'Manrope',
                 fontFamilyFallback: const ['NotoSansArabic'],
                 fontSize: 13,
@@ -727,6 +743,25 @@ class _LayoutScreenState extends State<LayoutScreen> {
             ),
           ],
         ),
+=======
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: Sheet.p.ink,
+                  fontFeatures: const [FontFeature.tabularFigures()])),
+          const SizedBox(height: 2),
+          Text(source,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 7.5,
+                  letterSpacing: 0.3,
+                  color: Sheet.p.mutedDeep)),
+        ]),
+>>>>>>> 4c72313 (Model: take the suggested grid with its levels and its column sizes)
       ),
     );
   }

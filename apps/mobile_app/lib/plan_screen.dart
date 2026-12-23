@@ -1,5 +1,10 @@
-import 'package:material_ui/material_ui.dart';
+import 'dart:math' as math;
 
+import 'package:material_ui/material_ui.dart';
+<<<<<<< HEAD
+
+=======
+>>>>>>> 4c72313 (Model: take the suggested grid with its levels and its column sizes)
 import 'app_state.dart';
 import 'l10n.dart';
 
@@ -77,6 +82,7 @@ class _PlanScreenState extends State<PlanScreen> {
       computeLoads(AppState.instance.loadsInputs).ultimate;
 
   BuildingModel get _model {
+<<<<<<< HEAD
     final xs = _x
         .map((c) => parseNumber(c.text) ?? 0)
         .where((v) => v > 0)
@@ -89,11 +95,17 @@ class _PlanScreenState extends State<PlanScreen> {
     // rather than a second model built from these fields. The 3D tab on this
     // screen was drawing a building with no footings because it never asked.
     final appModel = AppState.instance.model;
+=======
+    final xs = _x.map((c) => double.tryParse(c.text.trim()) ?? 0).where((v) => v > 0).toList();
+    final ys = _y.map((c) => double.tryParse(c.text.trim()) ?? 0).where((v) => v > 0).toList();
+    final slope = _siteSlope;
+>>>>>>> 4c72313 (Model: take the suggested grid with its levels and its column sizes)
     return BuildingModel(
       xSpans: xs.isEmpty ? const [5] : xs,
       ySpans: ys.isEmpty ? const [6] : ys,
       designLoadKnm2: _designLoad,
       floors: int.tryParse(_floors.text.trim()) ?? 1,
+<<<<<<< HEAD
       storeyHeightM: parseNumber(_storey.text) ?? 3.1,
       // One height per storey, from the single field while the building has one
       // height: the list is what the project keeps, the field is what he types.
@@ -105,6 +117,12 @@ class _PlanScreenState extends State<PlanScreen> {
       beamWidthM: (parseNumber(_beamWidth.text) ?? 250) / 1000,
       slabThicknessM: (parseNumber(_slabThickness.text) ?? 140) / 1000,
       footings: appModel.footings,
+=======
+      storeyHeightM: double.tryParse(_storey.text.trim()) ?? 3.1,
+      columnSideM: _designedColumnSideM,
+      groundSlopePercent: slope.$1,
+      slopeDirectionDeg: slope.$2,
+>>>>>>> 4c72313 (Model: take the suggested grid with its levels and its column sizes)
     );
   }
 
@@ -303,6 +321,12 @@ class _PlanScreenState extends State<PlanScreen> {
       _applySpans(_x, xs);
       _applySpans(_y, ys);
     });
+    // What was taken is recorded, so the model can say where its grid came
+    // from. It is written once, here, on his tap: nothing re-applies a
+    // suggestion over a grid he has since edited.
+    AppState.instance.touch('layout', 'appliedSpans', [...xs, ...ys].join(','));
+    AppState.instance.touch('layout', 'appliedColumns', s.columnCount);
+    AppState.instance.touch('layout', 'appliedAt', DateTime.now().toIso8601String());
   }
 
   void _applySpans(List<TextEditingController> list, List<double> spans) {
@@ -325,6 +349,31 @@ class _PlanScreenState extends State<PlanScreen> {
         }
       });
     }
+  }
+
+  /// The widest column the project has designed, m. His workbook's 500 mm is
+  /// only the fallback: a project that has sized its columns is drawn at the
+  /// size those columns are, and a suggestion never overwrites them.
+  double get _designedColumnSideM {
+    final m = AppState.instance.project?.modules['columns'];
+    var side = 0.0;
+    if (m != null) {
+      for (final e in m.entries) {
+        final v = e.value;
+        if (v is num && (e.key.endsWith(':b') || e.key.endsWith(':h'))) {
+          side = math.max(side, v.toDouble());
+        }
+      }
+    }
+    return side > 0 ? side / 1000 : 0.50;
+  }
+
+  /// The fall the site layout was given, so the bases on this screen step the
+  /// way the plot does. Zero when no site has been entered.
+  (double, double) get _siteSlope {
+    final s = double.tryParse(AppState.instance.text('layout', 'slope', '')) ?? 0;
+    final d = double.tryParse(AppState.instance.text('layout', 'slopeDir', '')) ?? 0;
+    return (s, d);
   }
 
   List<Widget> _plan(BuildingModel m, List<ColumnNode> cols) {
@@ -582,6 +631,7 @@ class _PlanScreenState extends State<PlanScreen> {
             color: context.palette.fill.withValues(alpha: 0.10),
           ),
         ),
+<<<<<<< HEAD
         padding: const EdgeInsets.all(14),
         child: CustomPaint(
           painter: _PlanPainter(m, context.palette),
@@ -611,6 +661,28 @@ class _PlanScreenState extends State<PlanScreen> {
         style: MTypeSheet.of(context).meta.copyWith(fontFamily: 'Manrope'),
       ),
     ];
+=======
+        const SizedBox(height: 10),
+        Text('${sizePair(m.widthM.toStringAsFixed(1), m.depthM.toStringAsFixed(1))} m  ·  ${m.planAreaM2.toStringAsFixed(1)} m² plan  ·  '
+            '${m.floors} floors at ${m.storeyHeightM.toStringAsFixed(1)} m = ${m.heightM.toStringAsFixed(1)} m  ·  '
+            'design load ${m.designLoadKnm2.toStringAsFixed(3)} kN/m²',
+            style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope')),
+        const SizedBox(height: 20),
+        SectionLabel('WHAT EACH COLUMN CARRIES', trailing: 'OWN ENGINE'),
+        const SizedBox(height: 4),
+        for (final c in cols)
+          _ColumnRow(
+            c: c,
+            perFloor: m.loadPerFloorOn(c),
+            base: m.loadAtBaseOn(c),
+            floors: m.floors,
+            levelM: m.baseLevelBelowHighestOn(c),
+          ),
+        const SizedBox(height: 8),
+        Text('Tributary areas sum to ${cols.fold(0.0, (a, c) => a + c.tributaryM2).toStringAsFixed(2)} m² against a plan of ${m.planAreaM2.toStringAsFixed(2)} m².',
+            style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope')),
+      ];
+>>>>>>> 4c72313 (Model: take the suggested grid with its levels and its column sizes)
   }
 }
 
@@ -787,11 +859,18 @@ class _ColumnRow extends StatelessWidget {
     required this.perFloor,
     required this.base,
     required this.floors,
+<<<<<<< HEAD
+=======
+    this.levelM = 0,
+>>>>>>> 4c72313 (Model: take the suggested grid with its levels and its column sizes)
   });
   final ColumnNode c;
   final double perFloor;
   final double base;
   final int floors;
+
+  /// How far this column's base sits below the highest ground point, m.
+  final double levelM;
 
   @override
   Widget build(BuildContext context) {
@@ -849,6 +928,7 @@ class _ColumnRow extends StatelessWidget {
               ),
             ],
           ),
+<<<<<<< HEAD
           const SizedBox(height: 3),
           Text(
             '$floors floors × ${perFloor.toStringAsFixed(1)} kN, so ${base.toStringAsFixed(1)} kN at the base',
@@ -856,6 +936,21 @@ class _ColumnRow extends StatelessWidget {
               fontFamily: 'Manrope',
               fontFamilyFallback: ['NotoSansArabic'],
               color: const Color(0xFF8CA0B8),
+=======
+          Expanded(
+            child: Text(
+                '${c.kind}  ·  ${c.tributaryM2.toStringAsFixed(2)} m²'
+                '${levelM < -0.005 ? '  ·  base −${levelM.abs().toStringAsFixed(2)} m' : ''}',
+                style: MTypeSheet.item.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11)),
+          ),
+          Text(base.toStringAsFixed(1),
+              style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 16)),
+          SizedBox(
+            width: 40,
+            child: Padding(
+              padding: const EdgeInsets.only(left: 6),
+              child: Text('kN', style: MTypeSheet.unit.copyWith(fontFamily: 'Manrope')),
+>>>>>>> 4c72313 (Model: take the suggested grid with its levels and its column sizes)
             ),
           ),
           const SizedBox(height: 2),
