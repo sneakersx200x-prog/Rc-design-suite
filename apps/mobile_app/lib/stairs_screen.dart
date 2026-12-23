@@ -389,7 +389,14 @@ class _StairsScreenState extends State<StairsScreen> {
         label: 'Minimum thickness',
         value: r.minThicknessMm.toStringAsFixed(0),
         unit: 'mm',
-        source: 'span / 30 for a simply supported slab, 6-2-1-3-2',
+        source: switch (base.restraint) {
+          StairRestraint.cantilever =>
+            'Lc / 10, reference p.27: practice, not a code clause',
+          StairRestraint.continuousBothEnds => 'span / 40, 6-2-1-3-2',
+          StairRestraint.continuousOneEnd => 'span / 35, 6-2-1-3-2',
+          StairRestraint.simplySupported =>
+            'span / 30 for a simply supported slab, 6-2-1-3-2',
+        },
         state: base.thicknessMm + 1e-6 >= r.minThicknessMm ? 'OK' : 'THIN',
         stateColor: base.thicknessMm + 1e-6 >= r.minThicknessMm
             ? MColors.pass
@@ -423,7 +430,10 @@ class _StairsScreenState extends State<StairsScreen> {
         label: 'Sagging moment',
         value: r.momentKnmPerM.toStringAsFixed(2),
         unit: 'kN.m/m',
-        source: 'wu L2 / 8, 6-2-1-2-1',
+        source: base.restraint == StairRestraint.cantilever
+            ? 'wu Lc2 / 2 at the support, reference p.27: practice, not a code '
+                  'clause'
+            : 'wu L2 / 8, 6-2-1-2-1',
       ),
       // The section of a flight is cut normal to the slope, so the moment it
       // carries is M cos(theta). Both are shown: the strip moment is what the
