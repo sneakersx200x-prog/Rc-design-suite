@@ -7,6 +7,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n.dart';
 import 'tokens.dart';
 
 class SheetDialog extends StatelessWidget {
@@ -18,6 +19,10 @@ class SheetDialog extends StatelessWidget {
     this.confirmLabel = 'SAVE',
     this.cancelLabel = 'CANCEL',
     this.danger = false,
+    this.confirmOnly = false,
+    this.onConfirm,
+    this.confirmEnabled = true,
+    this.onCancel,
   });
 
   final String title, body;
@@ -25,93 +30,126 @@ class SheetDialog extends StatelessWidget {
   final String confirmLabel, cancelLabel;
   final bool danger;
 
+  /// A gate rather than a question: one action, and no way past the dialog.
+  ///
+  /// The cancel button is not built, the barrier does not close it and the back
+  /// button does not pop it. Everything that asks a question keeps the pair of
+  /// actions, because a question with one answer is not a question.
+  final bool confirmOnly;
+
+  /// Runs instead of closing the dialog. The update gate needs its action to
+  /// open the download and leave the dialog standing, so it cannot pop.
+  final VoidCallback? onConfirm;
+
+  /// False greys the action out while there is nothing to press yet, which is
+  /// how a download in progress says so without a button that does nothing.
+  final bool confirmEnabled;
+
+  /// Runs before the cancel closes the dialog, for a caller that has to
+  /// remember the answer.
+  final VoidCallback? onCancel;
+
+  /// Arabic letters join, so tracking them apart breaks the word. The label is
+  /// tracked only where the script allows it.
+  double get _labelSpacing => isArabic ? 0 : 1.2;
+
   @override
   Widget build(BuildContext context) {
-    return Dialog(
-      backgroundColor: Colors.transparent,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 24),
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 14),
-        decoration: BoxDecoration(
-          color: MColors.navy900,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: Sheet.p.fill.withValues(alpha: 0.12)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              title,
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: Sheet.p.ink,
-              ),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              body,
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
-                fontSize: 12.5,
-                height: 1.55,
-                color: Sheet.p.inkSoft,
-              ),
-            ),
-            if (field != null) ...[const SizedBox(height: 16), field!],
-            const SizedBox(height: 18),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: Text(
-                    cancelLabel,
-                    style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: ['NotoSansArabic'],
-                      fontSize: 10.5,
-                      letterSpacing: 1.2,
-                      fontWeight: FontWeight.w700,
-                      color: Sheet.p.muted,
-                    ),
-                  ),
+    return PopScope(
+      canPop: !confirmOnly,
+      child: Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 14),
+          decoration: BoxDecoration(
+            color: MColors.navy900,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: Sheet.p.fill.withValues(alpha: 0.12)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: Sheet.p.ink,
                 ),
-                const SizedBox(width: 8),
-                TextButton(
-                  onPressed: () =>
-                      Navigator.pop(context, _DialogResult.confirm),
-                  style: TextButton.styleFrom(
-                    backgroundColor: danger
-                        ? Sheet.p.fail.withValues(alpha: 0.16)
-                        : MColors.blue600,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 18,
-                      vertical: 10,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(9),
-                    ),
-                  ),
-                  child: Text(
-                    confirmLabel,
-                    style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: ['NotoSansArabic'],
-                      fontSize: 10.5,
-                      letterSpacing: 1.2,
-                      fontWeight: FontWeight.w700,
-                      color: danger ? const Color(0xFFFFB4AB) : Sheet.p.ink,
-                    ),
-                  ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                body,
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontSize: 12.5,
+                  height: 1.55,
+                  color: Sheet.p.inkSoft,
                 ),
-              ],
-            ),
-          ],
+              ),
+              if (field != null) ...[const SizedBox(height: 16), field!],
+              const SizedBox(height: 18),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  if (!confirmOnly)
+                    TextButton(
+                      onPressed: () {
+                        onCancel?.call();
+                        Navigator.pop(context);
+                      },
+                      child: Text(
+                        cancelLabel,
+                        style: TextStyle(
+                          fontFamily: 'Manrope',
+                          fontFamilyFallback: ['NotoSansArabic'],
+                          fontSize: 10.5,
+                          letterSpacing: _labelSpacing,
+                          fontWeight: FontWeight.w700,
+                          color: Sheet.p.muted,
+                        ),
+                      ),
+                    ),
+                  if (!confirmOnly) const SizedBox(width: 8),
+                  TextButton(
+                    onPressed: !confirmEnabled
+                        ? null
+                        : onConfirm ??
+                              () =>
+                                  Navigator.pop(context, _DialogResult.confirm),
+                    style: TextButton.styleFrom(
+                      backgroundColor: danger
+                          ? Sheet.p.fail.withValues(alpha: 0.16)
+                          : MColors.blue600,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 10,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(9),
+                      ),
+                    ),
+                    child: Text(
+                      confirmLabel,
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: ['NotoSansArabic'],
+                        fontSize: 10.5,
+                        letterSpacing: _labelSpacing,
+                        fontWeight: FontWeight.w700,
+                        color: danger ? const Color(0xFFFFB4AB) : Sheet.p.ink,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -1,0 +1,123 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:path_provider/path_provider.dart';
+
+import 'download_report.dart';
+
+/// One name, so the sweep at launch knows which files are ours.
+const String kApkName = 'astruct-update.apk';
+
+/// The APK is written here and handed to the installer from here. The phone's
+/// temporary folder, because it is the one place a phone lets an app write a
+/// file it then hands to another app.
+Future<Directory> _downloadDir() async {
+  final dir = Directory('${(await getTemporaryDirectory()).path}/update');
+  if (!await dir.exists()) await dir.create(recursive: true);
+  return dir;
+}
+
+/// Downloads [url] into the app's own temporary folder, reporting progress.
+///
+/// The bytes go to a `.part` file and only become the real name once the whole
+/// file has arrived, so a connection that dies halfway leaves nothing that could
+/// be handed to the installer as an update.
+Future<DownloadResult> downloadApk(
+  String url, {
+  required void Function(int received, int total) onProgress,
+}) async {
+  final Directory dir;
+  try {
+    dir = await _downloadDir();
+  } catch (e) {
+    return DownloadResult.failed(DownloadFailure.disk, '$e');
+  }
+  final target = File('${dir.path}/$kApkName');
+  final partial = File('${dir.path}/$kApkName.part');
+  final client = HttpClient()..connectionTimeout = const Duration(seconds: 15);
+  IOSink? sink;
+  try {
+    final request = await client
+        .getUrl(Uri.parse(url))
+        .timeout(const Duration(seconds: 20));
+    request.headers.set(HttpHeaders.userAgentHeader, 'ASTRUCT-update-check');
+    final response = await request.close().timeout(const Duration(seconds: 20));
+    if (response.statusCode == HttpStatus.notFound) {
+      await response.drain<void>();
+      return const DownloadResult.failed(DownloadFailure.notFound);
+    }
+    if (response.statusCode != HttpStatus.ok) {
+      await response.drain<void>();
+      return DownloadResult.failed(
+        DownloadFailure.server,
+        'HTTP ${response.statusCode}',
+      );
+    }
+    final total = response.contentLength;
+    var received = 0;
+    sink = partial.openWrite();
+    onProgress(0, total);
+    await for (final chunk in response) {
+      sink.add(chunk);
+      received += chunk.length;
+      onProgress(received, total);
+    }
+    await sink.flush();
+    await sink.close();
+    sink = null;
+    if (total > 0 && received != total) {
+      return DownloadResult.failed(
+        DownloadFailure.server,
+        'stopped at $received of $total bytes',
+      );
+    }
+    if (await target.exists()) await target.delete();
+    await partial.rename(target.path);
+    return DownloadResult.done(target.path);
+  } on SocketException catch (e) {
+    return DownloadResult.failed(DownloadFailure.noNetwork, e.message);
+  } on HandshakeException catch (e) {
+    return DownloadResult.failed(DownloadFailure.noNetwork, e.message);
+  } on TimeoutException catch (e) {
+    return DownloadResult.failed(DownloadFailure.noNetwork, '$e');
+  } on FileSystemException catch (e) {
+    return DownloadResult.failed(DownloadFailure.disk, e.message);
+  } catch (e) {
+    return DownloadResult.failed(DownloadFailure.server, '$e');
+  } finally {
+    try {
+      await sink?.close();
+    } catch (_) {
+      // The file is already gone or the socket died; nothing to add.
+    }
+    client.close(force: true);
+    try {
+      if (await partial.exists()) await partial.delete();
+    } catch (_) {
+      // A partial file that will not delete is swept at the next launch.
+    }
+  }
+}
+
+/// Deletes every APK an earlier attempt left behind, except [keep].
+///
+/// It runs at launch, not after the install screen: the installer reads the
+/// file after the app has handed it over, so deleting it on the way out would
+/// pull the file out from under the install.
+Future<void> clearDownloadedApks({String? keep}) async {
+  try {
+    final dir = Directory('${(await getTemporaryDirectory()).path}/update');
+    if (!await dir.exists()) return;
+    await for (final entity in dir.list()) {
+      if (entity is! File) continue;
+      if (keep != null && entity.path == keep) continue;
+      try {
+        await entity.delete();
+      } catch (_) {
+        // Locked by another process; it goes at the next launch.
+      }
+    }
+  } catch (_) {
+    // No temporary folder this run: nothing to sweep.
+  }
+}

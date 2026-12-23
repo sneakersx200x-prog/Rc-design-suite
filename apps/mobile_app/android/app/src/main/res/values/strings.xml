@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The two lines of the update notification. It says a new version is
+     available and what tapping does; it never says the app has already
+     updated itself. -->
+<resources>
+    <string name="update_title">A new version of ASTRUCT is available</string>
+    <string name="update_body">Tap to download it and open the install screen.</string>
+</resources>

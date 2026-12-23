@@ -10,6 +10,11 @@ import 'design/splash_vector.dart';
 import 'launch_intro.dart';
 import 'eval/workbook_source.dart';
 import 'app_route.dart';
+import 'update/update_gate.dart';
+
+/// The one navigator. The launch check asks the network from outside any build
+/// method, and the dialog it may raise has to land on whatever screen is up.
+final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -66,6 +71,13 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
     // Reopen the file from the last run while the splash is on screen, so the
     // first screen he reaches already has his numbers.
     WorkbookFiles.restore();
+    // Ask which release is the newest, beside the splash and not in front of
+    // it. The answer only ever adds the update gate: a missing network, a
+    // timeout, an HTTP error or a body that is not what was expected all leave
+    // the app opening exactly as it did.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      unawaited(UpdateGate.check(_navigatorKey));
+    });
   }
 
   @override
@@ -93,6 +105,7 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
         final mode = AppState.instance.themeMode;
         final arabic = AppState.instance.language == 'ar';
         return MaterialApp(
+          navigatorKey: _navigatorKey,
           title: 'ASTRUCT',
           debugShowCheckedModeBanner: false,
           theme: appTheme(Brightness.light),

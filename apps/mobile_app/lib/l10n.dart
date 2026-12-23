@@ -883,6 +883,33 @@ const Map<String, String> _ar = {
   // About
   'RC Design Suite · ECP 203 / 2025':
       'RC Design Suite · الكود المصري 203 / 2025',
+  // The update notice. It is the one screen the app puts in front of
+  // everything else, so it says which build is on the phone, which one it
+  // wants, and what the phone is doing about it right now.
+  'Update required': 'تحديث مطلوب',
+  'Installed': 'المثبَّت عندك',
+  'Newest release': 'أحدث إصدار',
+  'A newer release is published. The app downloads it and opens the install screen.':
+      'نزل إصدار أحدث من التطبيق. التطبيق ينزّله ويفتح شاشة التثبيت.',
+  'Downloading the update…': 'بيتنزّل التحديث…',
+  'The update is downloaded. Install it to finish.':
+      'التحديث اتنزّل. ثبّته عشان يخلص.',
+  'Android needs your permission once: allow this app to install apps, then come back and press Install.': 'أندرويد محتاج إذن منك مرة واحدة: اسمح للتطبيق إنه يثبّت تطبيقات، وبعدين ارجع واضغط تثبيت.',
+  'The update did not finish.': 'التحديث ما كمّلش.',
+  'Download update': 'تحميل التحديث',
+  'Downloading…': 'بيتنزّل…',
+  'Install': 'تثبيت',
+  'Open settings': 'فتح الإعدادات',
+  'Retry': 'إعادة المحاولة',
+  'Later': 'لاحقاً',
+  'Starting the download…': 'بيبدأ التنزيل…',
+  'The download did not finish.': 'التنزيل ما كمّلش.',
+  'The update is downloaded, but the phone did not open the install screen.':
+      'التحديث اتنزّل، بس الموبايل مافتحش شاشة التثبيت.',
+  'No connection.': 'مفيش اتصال بالنت.',
+  'The release file is not there.': 'ملف الإصدار مش موجود.',
+  'No room on the phone for it.': 'مفيش مساحة على الموبايل.',
+  'The server answered with an error.': 'السيرفر رد بخطأ.',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

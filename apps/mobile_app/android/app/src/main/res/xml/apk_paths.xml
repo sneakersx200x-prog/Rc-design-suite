@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The only folder the update provider serves: where the app writes the APK
+     it downloaded, inside its own cache. -->
+<paths>
+    <cache-path name="update" path="update/" />
+</paths>

@@ -1,0 +1,149 @@
+# The update check, and the updater it feeds
+
+Everything about how this app learns that a newer version exists, and what it
+does about it. Written for whoever merges or maintains it, because most of the
+wiring is on the Android side and none of it is visible from the Dart.
+
+## The one remote fact
+
+The newest published release, read from the app's own repository:
+
+```
+https://api.github.com/repos/sneakersx200x-prog/Rc-design-suite/releases/latest
+```
+
+No credential, no token, nothing write-capable in the binary: the release list
+is public and the APK comes from the same response. Publishing a release is the
+whole update. Nothing else has to be edited for the app to learn about it.
+
+Two readers ask that one URL and nothing else:
+
+| Reader | Where | When |
+| --- | --- | --- |
+| Launch check | `lib/update/release_source_io.dart` | once per app start |
+| Background check | `UpdateCheckReceiver.kt` | an alarm, about every six hours |
+
+Both compare the release's tag against the version installed and do nothing
+unless the release is newer. They cannot disagree, because it is one number
+compared to one number.
+
+## Fail-open, and why it is not negotiable
+
+The app is offline-first and he works on sites with no signal. Every failure
+comes back as "no answer" and the app opens and works exactly as it did: no
+network, a timeout, a 404, a 403 from GitHub's 60-an-hour anonymous limit, a
+body that is not the JSON expected, or a release with no APK attached. The 6 s
+ceiling is `kReleaseCheckTimeout` in `lib/update/release_source.dart`.
+
+A version check must never be able to stop a working build from starting. If a
+change to this code can make the app fail to open, the change is wrong.
+
+## The launch notice
+
+`UpdateGate.check` (in `lib/update/update_gate.dart`) is called once from
+`main.dart` in a post-frame callback, with the app's navigator key, so it never
+holds up the splash. If a newer release exists it shows `UpdateDialog`.
+
+`UpdateDialog` has five states and the way out of each is deliberate:
+
+| State | Action | Can he dismiss it? |
+| --- | --- | --- |
+| offer | Download update | No. This is the gate he asked for. |
+| downloading | (disabled) with a bar and a byte count | No |
+| ready (downloaded, install screen opened) | Install | Yes, "Later" |
+| needsPermission (Android wants its one permission) | Open settings | Yes, "Later" |
+| failed | Retry | Yes, "Later" |
+
+No cancel before the file is on the phone, and one after that, or after a
+failure, or when Android is waiting on a permission. A gate the app cannot
+satisfy would leave him with an app he cannot use.
+
+A download that has not moved for 90 s gives up on its own rather than sitting
+on a bar that never moves.
+
+## The updater
+
+1. `lib/update/apk_download_io.dart` fetches the APK into
+   `<cache>/update/astruct-update.apk`, streaming to `.part` first so a broken
+   connection never leaves something installable behind. Progress goes to the
+   dialog. Failures are classified: no connection, file gone, server, no room.
+2. `install_apk.dart` hands the path to the Android side, which returns
+   `started`, `needsPermission`, `noInstaller` or `failed`.
+3. `MainActivity.installApk` checks `canRequestPackageInstalls()` on Android 8+
+   and returns `needsPermission` if the person has not allowed it. The dialog
+   then opens `ACTION_MANAGE_UNKNOWN_APP_SOURCES` for this package, which is a
+   settings screen and not a browser, and offers Install again.
+4. The file goes to the installer as a `content://` URI from `ApkProvider`,
+   because a `file://` URI from one app to another has been refused since
+   Android 7.0. `ApkProvider` serves read-only files from `<cache>/update/` and
+   nothing else. It is written in the app rather than pulled from androidx so
+   the build needs no dependency it does not already have.
+5. The APK is swept at the **next launch**, not after the install: the installer
+   reads the file after the app has handed it over.
+
+**The one tap at the install screen is the platform, not a gap.** No ordinary
+app installs a package by itself on any Android version. Only the Play Store
+can, and that is the road to a silent update later.
+
+## The background check
+
+`UpdateCheckReceiver.kt`:
+
+- **Interval.** Six hours, set as a one-shot and re-armed on every fire, on app
+  start (`MainActivity.onCreate`) and on `BOOT_COMPLETED`. Inexact on purpose:
+  the phone may move it to save battery.
+- **Work.** One `HttpURLConnection` GET of the same URL, 8 s timeouts, on a
+  thread behind `goAsync()`. It parses `tag_name` and the first `https` `.apk`
+  asset, compares against the version `PackageManager` reports for the package,
+  and posts one notification if the release is newer.
+- **Notification.** Channel `updates`, one notification id. Text lives in
+  `res/values/strings.xml` and `res/values-ar/strings.xml`. It says a new
+  version is available and that tapping downloads it; it never says the app has
+  already updated itself. Tapping opens the app, and the launch check raises the
+  notice.
+- **Silence is the default.** No network, a timeout, an error, no APK, no
+  update, or a dismissed version all produce nothing at all.
+- **Dismissed version.** Pressing "Later" calls `declineVersion` on the
+  `astruct/update` channel; `MainActivity` stores it in SharedPreferences and
+  the background check skips exactly that version until a newer one exists. The
+  in-app notice still appears on open for a dismissed version: the notification
+  is the one that stops nagging, not the notice.
+
+### What survives, and what goes quiet
+
+- Swiping the app out of recents does **not** lose the check: the alarm belongs
+  to the system, which starts the receiver whether or not the app is running.
+- A **force-stop** does. The app is in the stopped state, its alarms are gone,
+  and it receives no broadcasts, including `BOOT_COMPLETED`, until it is opened
+  once.
+- A **reboot** clears all alarms; `BOOT_COMPLETED` re-arms them.
+- **Doze**: alarms do not fire while the device is in Doze and are deferred
+  until it leaves, so a six-hourly check can arrive late.
+- **App standby buckets**: the bucket decides how often an app may trigger
+  alarms, and the restricted bucket on Android 12+ is the most restrictive.
+- **Hibernation** on Android 12+: months without interaction let the system
+  reset permissions and hibernate the app, cancelling its alarms.
+
+No battery-optimisation exemption is requested (Play-restricted, intrusive) and
+no exact alarms are used (special access on Android 12+, meant for user-facing
+timing). So: the notification is best effort, and opening the app always tells
+the truth.
+
+## Merging this, and cutting a release
+
+- `lib/app_version.dart` holds `kAppVersion` and `kAppBuild`; `pubspec.yaml`
+  holds `version: <same>+<build>`. They must be bumped **together**, and
+  `test/app_version_test.dart` fails the build if they drift.
+- That same test also hardcodes the stamp it expects
+  (`startsWith('v1.12.3 (build 13) · ')`), so a version bump has to edit it.
+- **The feature is dormant until a release with a higher tag exists.** The
+  launch check and the background check both compare against the release list,
+  so a build at the version already published stays silent. Publishing the
+  release with the APK attached is what turns it on.
+- `INTERNET` is the app's only network use; `REQUEST_INSTALL_PACKAGES`,
+  `POST_NOTIFICATIONS` and `RECEIVE_BOOT_COMPLETED` are the three the updater
+  needs. The provider authority is `${applicationId}.apkprovider`, so it follows
+  the application id and needs no edit if that ever changes.
+- The check reads the repository that is public today. If it is ever made
+  private, both the check and the download stop working: release assets on a
+  private repository need a login.
