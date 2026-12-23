@@ -40,10 +40,24 @@ final double columnTensionSpliceMm = 1.3 *
       surface: BarSurface.deformed,
     );
 
+/// The bend diameter the hook table gives, printed 4-52: 4 phi for steel 240,
+/// 6 phi for high-grade steel from 6 to 25 mm, 8 phi at 25 mm and above. All the
+/// steel in these schedules is high grade. It is a diameter, so the radius is
+/// D/2.
+double bendDiameterMm(double phiMm) => phiMm >= 25 ? 8 * phiMm : 6 * phiMm;
+
+/// The developed length of one quarter-turn bend along the bar's centreline, at
+/// the bend diameter of the table on printed 4-52: a quarter of a turn of radius
+/// (D + phi) / 2. Taken as a quarter turn for every hook, which is what a 90
+/// degree hook develops and less than a 135 degree one.
+double hookBendMm(double phiMm) =>
+    math.pi / 2 * (bendDiameterMm(phiMm) / 2 + phiMm / 2);
+
 /// A closed link's cut length, mm: two sides each way inside the cover, plus a
-/// 10 d hook at each end (never under 75 mm). This is the rule the column
-/// engine already uses for its stirrup length, applied here to a beam's link
-/// so the two elements print the same shape of number.
+/// 10 d hook at each end (never under 75 mm), plus the quarter turn of each
+/// hook. The 10 d tail is the rule the column engine already uses for its
+/// stirrup length; the bend is the table on printed 4-52. A cut that leaves the
+/// bend out is a link that does not close on its cover.
 double closedLinkCutMm({
   required double widthMm,
   required double depthMm,
@@ -51,7 +65,8 @@ double closedLinkCutMm({
   required double linkDiaMm,
 }) =>
     2 * ((widthMm - 2 * coverMm) + (depthMm - 2 * coverMm)) +
-    2 * math.max(10 * linkDiaMm, 75);
+    2 * math.max(10 * linkDiaMm, 75) +
+    2 * hookBendMm(linkDiaMm);
 
 // ---------------------------------------------------------------------------
 // Slab panel
@@ -125,20 +140,22 @@ List<ElementSchedule> beamElementSchedules(
     final code = '${line.name}-${i + 1}';
     final rows = <BarScheduleRow>[];
 
-    // The code's end anchorage is Eq [4-69] on printed 4-56, not a length:
-    //   alpha (M_u / Q_u) + l_a >= L_d + 0.3 d
-    // It cannot be evaluated per bar here. The app's M_u and Q_u are the line's
-    // own maxima and they belong to different sections: M_u is the largest
-    // sagging moment of any span (mid-span) or the hogging moment over a
-    // support, and Q_u is the shear arriving at the column face. The ratio of
-    // one to the other is not the section this bar ends at, and at a pinned end
-    // support M_u is zero, which would fail the row outright. So every row
-    // carries the requirement it must beat and the gap, and claims no credit.
+    // The rule is a length, and it is 4-2-5-3 item أ, printed 4-54:
+    // a bar extends not less than (L_d + 0.30d) measured from the critical
+    // section where its maximum stress occurs, and the strap from the bar's end
+    // back to the section where it is no longer required is not less than the
+    // greater of d and (0.3d + 10 phi).
+    //
+    // The critical section is the support face. The bars here stop at the
+    // support axis, so what a bar has beyond the critical section is half the
+    // column. The strap needs the moment diagram - the section where the bar is
+    // no longer required - which the app does not carry, so that limb is stated
+    // as a gap rather than guessed.
     ({double cut, String note}) anchored(
       double phi,
       double dEff,
       String steel, {
-      required bool simplySupportedEnd,
+      required bool overSupport,
     }) {
       final ld = developmentLengthMm(
         phiMm: phi,
@@ -147,21 +164,25 @@ List<ElementSchedule> beamElementSchedules(
         surface: BarSurface.deformed,
       );
       final need = ld + 0.3 * dEff;
-      final cutoff = [
-        0.3 * dEff + 10 * phi,
-        0.3 * dEff + spanMm / 20,
-        dEff,
-      ].reduce((a, b) => a > b ? a : b);
+      final strap = math.max(dEff, 0.3 * dEff + 10 * phi);
+      final columnMm = lineDesign.inputs.columnWidthM * 1000;
+      // A bottom bar ends at the support axis: half the column past the face.
+      // A top bar runs the whole span over the support, so it has the span.
+      final have = overSupport ? spanMm : columnMm / 2;
+      final short = need - have;
+      final rule =
+          '4-2-5-3 item أ, printed 4-54: L_d + 0.30d = '
+          '${need.toStringAsFixed(0)} mm from the critical section at the support face, and '
+          'the bar has ${have.toStringAsFixed(0)} mm';
       return (
         cut: spanMm,
-        note:
-            '$steel; the span. Eq [4-69] on printed 4-56 needs '
-            'alpha(M_u/Q_u) + l_a >= L_d + 0.3d = ${need.toStringAsFixed(0)} mm at this end, '
-            'and the row cannot show it: the app holds the line\'s largest sagging and '
-            'hogging moments and its shear at the column face, not the M_u and Q_u of the '
-            'section this bar ends at, and a pinned end gives M_u = 0. REVIEW. Where a bar '
-            'stops instead, 4-2-5-4 item أ takes the greater of 0.3d + 10φ, 0.3d + L/20 and '
-            'd = ${cutoff.toStringAsFixed(0)} mm.',
+        note: short > 0
+            ? '$steel; the span. $rule: SHORT by ${short.toStringAsFixed(0)} mm, and the strap '
+                  'of ${strap.toStringAsFixed(0)} mm from the bar\'s end to where it is no '
+                  'longer required needs the moment diagram the app does not carry. REVIEW'
+            : '$steel; the span. $rule: clears it by ${(-short).toStringAsFixed(0)} mm. The '
+                  'strap of ${strap.toStringAsFixed(0)} mm from the bar\'s end to where it is '
+                  'no longer required needs the moment diagram the app does not carry: gap',
       );
     }
 
@@ -185,7 +206,7 @@ List<ElementSchedule> beamElementSchedules(
                 bottom.diameterMm,
                 d.dBottomMm,
                 'the design\'s sagging steel, ${d.asPosMm2.toStringAsFixed(0)} mm²',
-                simplySupportedEnd: true,
+                overSupport: false,
               );
               return BarScheduleRow(
                 mark: '$code-B1',
@@ -223,7 +244,7 @@ List<ElementSchedule> beamElementSchedules(
                     ? 'the design\'s hogging steel, ${d.asNegMm2.toStringAsFixed(0)} mm²'
                     : 'As,min governs at ${d.asMinMm2.toStringAsFixed(0)} mm², the design\'s '
                           'hogging steel being ${d.asNegMm2.toStringAsFixed(0)} mm²',
-                simplySupportedEnd: false,
+                overSupport: true,
               );
               return BarScheduleRow(
                 mark: '$code-T1',
@@ -288,9 +309,18 @@ List<ElementSchedule> beamElementSchedules(
         notes: [
           trf(
                 'Link length: two sides each way inside a {0} mm cover, plus a 10 d hook at '
-                'each end, the same rule the column engine uses for its stirrups.',
+                'each end, the same rule the column engine uses for its stirrups, plus the '
+                'quarter turn of each hook at the bend diameter the hook table on printed '
+                '4-52 gives for the bar: 6 phi under 25 mm, 8 phi at 25 mm and above.',
                 [sym(coverMm.toStringAsFixed(0))],
               ),
+          tr(
+            'Every bond length here is above the floor the same chapter sets for a deformed '
+            'bar in 4-2-5-1, printed 4-51, the greater of 40 phi and 300 mm, so the floor governs no '
+            'row on this page. The same page allows a bond length in a flexural member to be '
+            'shortened in the ratio of steel required to steel provided, and no such credit '
+            'is taken on any row.',
+          ),
         ],
       ),
     );
@@ -327,7 +357,7 @@ ElementSchedule columnElementSchedule(ColumnGroupResult g) => ElementSchedule(
       rule:
           'the group\'s own bar count and diameter; the height plus the engine\'s '
           '${columnLapMm.toStringAsFixed(0)} mm lap, which clears the code\'s tension splice of '
-          '1.3 L_d = ${columnTensionSpliceMm.toStringAsFixed(0)} mm at φ16 (item ج on printed '
+          '1.3 L_d = ${columnTensionSpliceMm.toStringAsFixed(0)} mm at φ16 (4-2-5-4-1, item ج on printed '
           '4-58, read at 4x on the 2025 copy)',
     ),
     BarScheduleRow(
@@ -350,17 +380,20 @@ ElementSchedule columnElementSchedule(ColumnGroupResult g) => ElementSchedule(
         mark: '${g.code}-C',
         role: 'crossties',
         diameterMm: g.stirrupDiaMm,
-        // 0.6 of a link for the straight run, plus the 10 d hook the code asks
-        // of a tie at each end, the same rule the links already use.
+        // 0.6 of a link for the straight run, plus the 10 d hook the links
+        // already use at each end, plus the quarter turn of each hook at the
+        // bend diameter the table on printed 4-52 gives.
         cutMm:
             0.6 * g.stirrupLengthM * 1000 +
-            2 * math.max(10 * g.stirrupDiaMm, 75),
+            2 * math.max(10 * g.stirrupDiaMm, 75) +
+            2 * hookBendMm(g.stirrupDiaMm),
         count: g.stirrupCount * crosstiesPerPosition(g),
         shape: ScheduleShape.hookedBoth,
         rule:
             'the engine\'s own crosstie rule: ${crosstiesPerPosition(g)} a position for '
             '${g.barCount} bars, 0.6 of a link\'s length plus a 10 d hook at each end, over '
-            'the same ${g.stirrupCount} positions . Provisional against the print: the clause reading behind it is being re-read off the 2025 copy',
+            'the same ${g.stirrupCount} positions. The hook is the app\'s own link rule, not '
+            'a clause read on this branch; the bend diameter is the table on printed 4-52',
       ),
   ],
   notes: [

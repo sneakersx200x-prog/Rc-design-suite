@@ -175,9 +175,18 @@ void main() {
     // The crossties carry a 10 d hook at each end now, which the engine's own
     // steel does not: the two rows equal the engine's weight plus the hooks.
     final hookKg = cross.count * (2 * 10 * g.stirrupDiaMm / 1000) * barKgPerM(g.stirrupDiaMm);
+    // The quarter turn of each hook, at the bend diameter the table on printed
+    // 4-52 gives, is in the schedule's cuts on the links and on the crossties
+    // both, and in neither of the engine's own numbers.
+    // Only the crossties: a column's link cut length is the engine's own
+    // number and carries no bend, so the bend in this element sits on the
+    // crosstie row alone.
+    final bendKg = cross.count *
+        (2 * hookBendMm(g.stirrupDiaMm) / 1000) *
+        barKgPerM(g.stirrupDiaMm);
     expect(
       links.weightKg + cross.weightKg,
-      closeTo(g.stirrupSteelKg + hookKg, 0.01),
+      closeTo(g.stirrupSteelKg + hookKg + bendKg, 0.01),
     );
   });
 

@@ -416,6 +416,25 @@ _ScheduleSet _buildScheduleSet() {
       ),
       stairGapSchedule(),
       notDesignedElementSchedule(
+        'bar cut-off check',
+        'CUT1',
+        note:
+            'nothing in the app or in his sheet checks the section where a bar stops: clause '
+            '4-2-5-3 item ب, Eq[4-68], printed 4-54, requires q_u <= (2/3)(q_cu cracked + q_su) at '
+            'that section, stirrups there of at least A_st = 0.40 b s / f_y, and extra '
+            'stirrups at d/(8 beta) over three-quarters of the depth beyond the stop. None of '
+            'it is computed, so no cut-off in this set is verified against it',
+      ),
+      notDesignedElementSchedule(
+        'lap in axial tension',
+        'AXT1',
+        note:
+            '4-2-5-4-1, item هـ, printed 4-58, forbids lap splices entirely in a member under axial '
+            'tension: those bars must be welded or mechanically coupled, staggered at least '
+            '750 mm apart. It is a prohibition, not a length, so no lap in this set can '
+            'satisfy it by being longer',
+      ),
+      notDesignedElementSchedule(
         'tank',
         'TK1',
         gap: GapKind.notInEither,
