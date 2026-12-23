@@ -218,9 +218,11 @@ List<ElementSchedule> beamElementSchedules(
         ]),
         rows: rows,
         notes: [
-          'Link length: two sides each way inside a ${coverMm.toStringAsFixed(0)} mm cover, '
-              'plus a 10 d hook at each end, the same rule the column engine uses for its '
-              'stirrups.',
+          trf(
+                'Link length: two sides each way inside a {0} mm cover, plus a 10 d hook at '
+                'each end, the same rule the column engine uses for its stirrups.',
+                [sym(coverMm.toStringAsFixed(0))],
+              ),
         ],
       ),
     );
@@ -288,8 +290,11 @@ ElementSchedule columnElementSchedule(ColumnGroupResult g) => ElementSchedule(
       ),
   ],
   notes: [
-    'The count is one column of this group: ${g.barsPerFaceB} bars on one face and '
-        '${g.barsPerFaceH} on the other, ${g.barCount} in all.',
+    trf(
+      'The count is one column of this group: {0} bars on one face and {1} on the other, '
+      '{2} in all.',
+      [sym('${g.barsPerFaceB}'), sym('${g.barsPerFaceH}'), sym('${g.barCount}')],
+    ),
   ],
 );
 
@@ -420,7 +425,7 @@ ElementSchedule noFootingsInModelSchedule() => ElementSchedule(
     BarScheduleRow.uncounted(
       mark: 'F—01',
       role: 'all footing bars',
-      gap: GapKind.notDesigned,
+      gap: GapKind.notBuiltYet,
       cannotCount:
           'the model has no column locations for footings yet, so there is nothing to '
           'schedule',
@@ -464,10 +469,11 @@ ElementSchedule pileCapElementSchedule(
       mark: 'PC1-T',
       role: 'top mesh',
       gap: GapKind.noBarCall,
-      cannotCount:
-          'the engine sizes the top mesh by area only, '
-          '${r.asTop.toStringAsFixed(0)} mm²/m, and chooses no bar and no spacing for it, '
-          'so there is no count here',
+      cannotCount: trf(
+        'the engine sizes the top mesh by area only, {0} mm²/m, and chooses no bar and no '
+        'spacing for it, so there is no count here',
+        [sym(r.asTop.toStringAsFixed(0))],
+      ),
     ),
   ],
   notes: [
@@ -636,10 +642,11 @@ ElementSchedule combinedFootingElementSchedule(CombinedFootingDesign d) {
         mark: 'CF1-R',
         role: 'transverse',
         gap: GapKind.noBarCall,
-        cannotCount:
-            'the engine sizes the transverse steel by area only, '
-            '${d.asTransverseAdoptedPerM.toStringAsFixed(0)} mm²/m, and chooses no bar and no '
-            'spacing, so there is no count here',
+        cannotCount: trf(
+          'the engine sizes the transverse steel by area only, {0} mm²/m, and chooses no bar '
+          'and no spacing, so there is no count here',
+          [sym(d.asTransverseAdoptedPerM.toStringAsFixed(0))],
+        ),
       ),
     ],
   );
@@ -670,12 +677,17 @@ ElementSchedule wallElementSchedule(WallDesign w) {
         role: 'vertical, each face',
         gap: GapKind.noBarCall,
         cannotCount: perFace == null || perFace <= 0
-            ? 'the wall design produced no steel area, so there is nothing to count; the row is '
-                  'blocked on the wall chooser as well'
-            : 'blocked on the wall chooser: it is being changed to a 125 mm floor with the '
-                  'diameter chosen from the area, so a bar call printed here today would change '
-                  'under it. The engine gives the steel each face (${perFace.toStringAsFixed(0)} mm²) '
-                  'and chooses no diameter and no spacing.',
+            ? tr(
+                'the wall design produced no steel area, so there is nothing to count; the row '
+                'is blocked on the wall chooser as well',
+              )
+            : trf(
+                'blocked on the wall chooser: it is being changed to a 125 mm floor with the '
+                'diameter chosen from the area, so a bar call printed here today would change '
+                'under it. The engine gives the steel each face ({0} mm²) and chooses no '
+                'diameter and no spacing.',
+                [sym(perFace.toStringAsFixed(0))],
+              ),
       ),
     ],
   );
@@ -688,23 +700,19 @@ ElementSchedule wallElementSchedule(WallDesign w) {
 ElementSchedule notDesignedElementSchedule(
   String kind,
   String code, {
-  required String sheetTab,
-  String? note,
+  required String note,
+  GapKind gap = GapKind.notBuiltYet,
 }) => ElementSchedule(
       code: code,
       kind: kind,
-      gap: GapKind.notDesigned,
+      gap: gap,
       basis: tr('per element'),
       rows: [
         BarScheduleRow.uncounted(
           mark: '$code-1',
           role: 'all bars',
-          gap: GapKind.notDesigned,
-          cannotCount:
-              note ??
-              'the app has no $kind design yet, so there is nothing to count; his workbook '
-                  'designs it on $sheetTab, so this is a gap in the app, not a feature the '
-                  'product never had',
+          gap: gap,
+          cannotCount: note,
         ),
       ],
     );
@@ -714,13 +722,13 @@ ElementSchedule notDesignedElementSchedule(
 ElementSchedule stairGapSchedule() => ElementSchedule(
   code: 'ST1',
   kind: 'Stair',
-  gap: GapKind.notDesigned,
+  gap: GapKind.notBuiltYet,
   basis: tr('per element'),
   rows: [
     BarScheduleRow.uncounted(
       mark: 'ST1-1',
       role: 'all bars',
-      gap: GapKind.notDesigned,
+      gap: GapKind.notBuiltYet,
       cannotCount:
           'the app has no stair design, so there is no bar to count. Before a '
           'schedule can exist the module needs four things it does not have: the flight '

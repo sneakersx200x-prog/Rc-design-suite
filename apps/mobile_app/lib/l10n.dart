@@ -489,12 +489,44 @@ const Map<String, String> _ar = {
   'Total {0} kg over {1} m² is {2} kg/m².':
       'الإجمالي {0} كجم على {1} م² أي {2} كجم/م².',
   'Footings': 'القواعد',
+  'Not built yet': 'لم يُبنَ بعد',
+  'Not in either': 'ليس في أي منهما',
   'Not designed': 'غير مصمم',
+  'NOT BUILT YET': 'لم يُبنَ بعد',
+  'NOT IN EITHER': 'ليس في أي منهما',
   'No bar call': 'لا نداء حديد',
   'Sample input': 'مدخلات عينة',
   'NOT DESIGNED': 'غير مصمم',
   'NO BAR CALL': 'لا نداء حديد',
   'SAMPLE INPUT': 'مدخلات عينة',
+  'Link length: two sides each way inside a {0} mm cover, plus a 10 d hook at each end, the same rule the column engine uses for its stirrups.':
+      'طول الكانة: ضلعان في كل اتجاه داخل غطاء \u2068{0}\u2069 مم، زائد خطاف \u206810 d\u2069 في كل نهاية، وهي القاعدة نفسها التي يستخدمها محرك الأعمدة لكاناته.',
+  'The count is one column of this group: {0} bars on one face and {1} on the other, {2} in all.':
+      'العدد لعمود واحد من هذه المجموعة: \u2068{0}\u2069 سيخ على وجه و\u2068{1}\u2069 على الوجه الآخر، \u2068{2}\u2069 إجمالاً.',
+  'the engine sizes the top mesh by area only, {0} mm²/m, and chooses no bar and no spacing for it, so there is no count here':
+      'المحرك يقدر شبكة العلو بالمساحة فقط، \u2068{0}\u2069 مم²/م، ولا يختار لها سيخاً ولا مسافة، فلا يوجد عدد هنا',
+  'the engine sizes the transverse steel by area only, {0} mm²/m, and chooses no bar and no spacing, so there is no count here':
+      'المحرك يقدر الحديد العرضي بالمساحة فقط، \u2068{0}\u2069 مم²/م، ولا يختار سيخاً ولا مسافة، فلا يوجد عدد هنا',
+  'blocked on the wall chooser: it is being changed to a 125 mm floor with the diameter chosen from the area, so a bar call printed here today would change under it. The engine gives the steel each face ({0} mm²) and chooses no diameter and no spacing.':
+      'موقوف على منتقي الحوائط: يجري تغييره إلى حد أدنى \u2068125\u2069 مم مع اختيار القطر من المساحة، فأي نداء حديد يُطبع هنا اليوم سيتغير تحته. والمحرك يعطي الحديد لكل وجه (\u2068{0}\u2069 مم²) ولا يختار قطراً ولا مسافة.',
+  'The cap\'s bottom bars are counted in one direction only: the engine sizes one direction, and a second direction would be a number this file invented.':
+      'حديد القاع محسوب في اتجاه واحد فقط: المحرك يصمم اتجاهاً واحداً، واتجاه ثانٍ سيكون رقماً من تأليف هذا الملف.',
+  'The top marks are two strips, one at each support the bars serve, so the count of a top row is the strip count times two.':
+      'حديد العلو شريحتان، واحدة عند كل ركيزة يخدمها الحديد، فعدد سطر العلو هو عدد الشريحة مضروباً في اثنين.',
+  'This cap is the app\'s sample input, not a cap in the building: the app has no pile-cap geometry from the model yet, so these bars are the engine\'s answer for that sample and do not pass for the building\'s own.':
+      'هذه القاعدة مدخل عينة داخل التطبيق، لا قاعدة في المبنى: التطبيق ليس عنده هندسة قاعدة خازوقية من الموديل بعد، فهذا الحديد جواب المحرك عن تلك العينة ولا يصلح أن يمر كأنه حديد المبنى.',
+  'neither product designs a tank: his workbook has no tank design sheet at all, only an isolated calculator inside tab 23 «Engineering Formula Library» whose own header says it reads from and feeds nothing (tab 26 «Chart» displays it and tab 16 «القطاعات Sections» draws it). There is nothing to schedule in either product, and no number is invented for it':
+      'لا أحد من المنتجين يصمم خزاناً: شيت المستخدم ليس فيه ورقة تصميم خزان أصلاً، بل حاسبة منفصلة داخل تبويب \u206823\u2069 «Engineering Formula Library» ورأسها نفسه يقول إنها تقرأ من غيرها ولا تغذي شيئاً (تبويب \u206826\u2069 «Chart» يعرضها وتبويب \u206816\u2069 «القطاعات Sections» يرسمها). فلا شيء يُجدول في أي من المنتجين، ولا يُؤلف له رقم.',
+  'the wall design produced no steel area, so there is nothing to count; the row is blocked on the wall chooser as well':
+      'تصميم الحافة لم ينتج مساحة حديد، فلا يوجد ما يُعد؛ والسطر موقوف على منتقي الحوائط كذلك',
+  'the app has no stair design, so there is no bar to count. Before a schedule can exist the module needs four things it does not have: the flight geometry (going, riser, flights, clear width, waist thickness); the loads (waist self-weight on the slope, finishes, live); the design itself (waist slab bending and shear, or the landing beams if the stair is carried on them); and the bar layout rules (the main bars of each flight, the distribution steel, and where a bar stops at a landing). That is a module, not a row: nothing here can be counted until it exists. His workbook designs stairs on tab 29 «السلالم Stairs», a real design sheet: it cites 6-2-1-1-1, 6-2-1-2 and 6-2-1-3 (ص 6-3 to 6-7), takes the going, the riser, the goings, the width, the waist and the bearing, and returns a verdict. So this is a gap in the app, not a feature the product never had.':
+      'التطبيق ليس عنده تصميم سلالم، فلا يوجد سيخ يُعد. وقبل أن يوجد جدول يحتاج الموديول أربعة أشياء ليست فيه: هندسة القلبة (الدرج، القائمة، القلبات، العرض الصافي، سمك الخصر)؛ والأحمال (وزن الخصر على الميل، والتشطيبات، والحي)؛ والتصميم نفسه (انحناء وقص بلاطة الخصر، أو كمرات البسطة إذا كانت السلالم محمولة عليها)؛ وقواعد توزيع الحديد (أسياخ كل قلبة، وحديد التوزيع، وأين يقف السيخ عند البسطة). هذا موديول لا سطر: لا شيء هنا يمكن عده حتى يوجد. وشيته يصمم السلالم على تبويب \u206829\u2069 «السلالم Stairs»، ورقة تصميم حقيقية: تستشهد بـ \u20686-2-1-1-1\u2069 و\u20686-2-1-2\u2069 و\u20686-2-1-3\u2069 (ص \u20686-3\u2069 إلى \u20686-7\u2069)، وتأخذ الدرج والقائمة والدرجات والعرض والخصر والارتكاز، وتخرج حكماً. فهذه ثغرة في التطبيق لا خاصية لم تكن في المنتج.',
+  'the app has no hollow-block slab design yet, so there is nothing to count; his workbook designs it on tab 6 «البلاطات Slabs», one of the four slab systems it branches on, so this is a gap in the app, not a feature the product never had':
+      'التطبيق ليس عنده تصميم بلاطة هولوك بلوك بعد، فلا يوجد ما يُعد؛ وشيته يصممها على تبويب \u20686\u2069 «البلاطات Slabs»، وهي واحدة من أربعة أنظمة بلاطات يتفرع عليها، فهذه ثغرة في التطبيق لا خاصية لم تكن في المنتج',
+  'the app has no waffle slab design yet, so there is nothing to count; his workbook designs it on tab 6 «البلاطات Slabs», one of the four slab systems it branches on, so this is a gap in the app, not a feature the product never had':
+      'التطبيق ليس عنده تصميم بلاطة وافل بعد، فلا يوجد ما يُعد؛ وشيته يصممها على تبويب \u20686\u2069 «البلاطات Slabs»، وهي واحدة من أربعة أنظمة بلاطات يتفرع عليها، فهذه ثغرة في التطبيق لا خاصية لم تكن في المنتج',
+  'the app has no slab panel design yet for this panel, so there is nothing to count; his workbook designs slab systems on {0}, so this is a gap in the app':
+      'التطبيق ليس عنده تصميم بلاطة لهذه اللوحة بعد، فلا يوجد ما يُعد؛ وشيته يصمم أنظمة البلاطات على {0}، فهذه ثغرة في التطبيق',
   'Pile cap': 'قاعدة خازوقية',
   'Punching: {0} governs, {1} N/mm² against 4-46-a {2} and 4-46-b {3}.':
       'الاختراق: \u2068{0}\u2069 هو الحاكم، \u2068{1}\u2069 نيوتن/مم² مقابل \u20684-46-a\u2069 \u2068{2}\u2069 و\u20684-46-b\u2069 \u2068{3}\u2069.',

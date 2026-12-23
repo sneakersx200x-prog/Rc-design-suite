@@ -146,8 +146,12 @@ extension ScheduleShapeLetter on ScheduleShape {
 /// can honestly have. Naming the kind is what stops a gap in the app reading as
 /// a property of the building.
 enum GapKind {
-  /// The app has no design for this element at all, though his sheet designs it.
-  notDesigned,
+  /// The app has no design for this element yet, though his sheet designs it.
+  notBuiltYet,
+
+  /// Neither product designs this element: his workbook has no design sheet for
+  /// it either, so there is no gap to close.
+  notInEither,
 
   /// The app designs the element, but the engine chooses no bar for this steel.
   noBarCall,
@@ -159,7 +163,8 @@ enum GapKind {
 
 extension GapKindLabel on GapKind {
   String get label => switch (this) {
-    GapKind.notDesigned => 'NOT DESIGNED',
+    GapKind.notBuiltYet => 'NOT BUILT YET',
+    GapKind.notInEither => 'NOT IN EITHER',
     GapKind.noBarCall => 'NO BAR CALL',
     GapKind.sampleInput => 'SAMPLE INPUT',
   };
