@@ -107,9 +107,16 @@ class FootingNode {
     required this.widthM,
     required this.lengthM,
     required this.depthM,
+    this.columnId,
   });
 
   final String id;
+
+  /// The column this footing resolves to, or null when its own code names a
+  /// column the model does not have. The field exists so that anything
+  /// downstream can tell "no column" from "wrong place" without re-parsing a
+  /// code string, and a pad with no column is not drawn at all.
+  final String? columnId;
 
   /// The centre of the footing, in plan, in metres.
   final double xM, yM;

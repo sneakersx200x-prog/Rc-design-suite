@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../building_model.dart';
+import '../model_footings.dart';
 
 // The building as a picture, built from boxes.
 //
@@ -560,7 +561,16 @@ List<B3Box> buildBuildingBoxes(
       ),
     );
   }
+  final columnsById = {for (final c in model.columns) c.id: c};
   for (final f in model.footings ?? const <FootingNode>[]) {
+    // A footing that resolves to no column has no place to be drawn: it stays
+    // in the model, and the screen names it instead of putting it somewhere
+    // plausible. The resolution is read from the footing's own code, so a pad
+    // built by hand - as the placement judge builds them - resolves too.
+    final column = f.columnId != null
+        ? columnsById[f.columnId]
+        : columnsById['C${columnNumberIn(f.id)}'];
+    if (column == null) continue;
     // Its top flush with the ground and its depth below it, so the view from
     // above shows its footprint and the view from below shows the mass.
     out.add(B3Box('footing', f.x0, f.x1, f.y0, f.y1, -f.depthM, 0));

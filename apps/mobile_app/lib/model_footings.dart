@@ -25,25 +25,79 @@ List<double> gridLines(List<double> spans) {
 ///
 /// Null when there is nothing to draw, which is the model's own convention: a
 /// screen draws what is here and says so when it is not.
-List<FootingNode>? modelFootings(BuildingModel model, FootingsDesign design) {
-  if (design.results.isEmpty) return null;
-  final xs = gridLines(model.xSpans);
-  final ys = gridLines(model.ySpans);
-  final places = <(double, double)>[
-    for (var j = 0; j < ys.length; j++)
-      for (var i = 0; i < xs.length; i++) (xs[i], ys[j]),
-  ];
-  if (places.isEmpty) return null;
+/// The column number a footing's own code names, or null.
+///
+/// A footing code is a column code, sometimes with a group suffix: 'C1' and
+/// 'C1-G1' both name column C1. Anything else names no column, and a footing
+/// that names no column is not placed.
+int? columnNumberIn(String code) {
+  final m = RegExp(r'^C(\d+)').firstMatch(code);
+  return m == null ? null : int.parse(m.group(1)!);
+}
 
-  return [
-    for (var k = 0; k < design.results.length; k++)
+/// What the resolver found: the pads to draw, and the two lists the screen has
+/// to say in words.
+class FootingsOnModel {
+  const FootingsOnModel({
+    required this.pads,
+    required this.unresolved,
+    required this.shared,
+  });
+
+  /// Every footing, in project order. A footing whose column is not in the
+  /// model keeps its place here with no column and no geometry: he designed it,
+  /// so it does not vanish, but nothing draws it at a guessed position.
+  final List<FootingNode> pads;
+
+  /// Footing codes whose column is not in the model.
+  final List<String> unresolved;
+
+  /// Columns claimed by more than one footing, with every code that claims it.
+  final Map<String, List<String>> shared;
+
+  bool get clean => unresolved.isEmpty && shared.isEmpty;
+}
+
+/// One FootingNode per designed footing, placed at the column its code names.
+FootingsOnModel footingsOnModel(BuildingModel model, FootingsDesign design) {
+  final byId = {for (final c in model.columns) c.id: c};
+  final pads = <FootingNode>[];
+  final unresolved = <String>[];
+  final claims = <String, List<String>>{};
+
+  for (final r in design.results) {
+    final n = columnNumberIn(r.code);
+    final column = n == null ? null : byId['C$n'];
+    if (column == null) unresolved.add(r.code);
+    if (column != null) claims.putIfAbsent(column.id, () => []).add(r.code);
+    pads.add(
       FootingNode(
-        id: design.results[k].code,
-        xM: places[k % places.length].$1,
-        yM: places[k % places.length].$2,
-        widthM: design.results[k].sizeBM,
-        lengthM: design.results[k].sizeLM,
-        depthM: design.results[k].thicknessMm / 1000,
+        id: r.code,
+        // An unresolved footing keeps a position of zero that nothing reads:
+        // the drawing skips a pad with no column.
+        xM: column?.xM ?? 0,
+        yM: column?.yM ?? 0,
+        widthM: r.sizeBM,
+        lengthM: r.sizeLM,
+        depthM: r.thicknessMm / 1000,
+        columnId: column?.id,
       ),
-  ];
+    );
+  }
+
+  return FootingsOnModel(
+    pads: pads,
+    unresolved: unresolved,
+    shared: {
+      for (final e in claims.entries)
+        if (e.value.length > 1) e.key: e.value,
+    },
+  );
+}
+
+/// The pads alone, for callers that only draw.
+List<FootingNode>? modelFootings(BuildingModel model, FootingsDesign design) {
+  final resolved = footingsOnModel(model, design);
+  if (resolved.pads.isEmpty) return null;
+  return resolved.pads;
 }
