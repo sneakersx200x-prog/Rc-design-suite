@@ -11,12 +11,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/bar_schedule.dart';
 import 'package:astruct/bar_schedules_screen.dart';
 
+import 'schedule_materials_fixture.dart';
+
 import 'package:astruct/combined_footing_engine.dart';
 import 'package:astruct/combined_footing_project.dart';
 import 'package:astruct/pile_cap_engine.dart';
 import 'package:astruct/pile_cap_project.dart';
 
-import 'schedule_materials_fixture.dart';
 
 void main() {
   setUp(projectWithMaterials);
