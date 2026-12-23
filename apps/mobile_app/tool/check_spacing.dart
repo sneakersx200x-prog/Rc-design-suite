@@ -1,4 +1,5 @@
 import '../lib/aggregate_engine.dart';
+import '../lib/cover_inputs.dart' show AggregateType;
 // The spacing rule, the cover table and the audit, in plain Dart.
 //
 //   dart run tool/check_spacing.dart
@@ -14,7 +15,7 @@ var checks = 0;
 /// The number of checks this file is written to run. A check that silently
 /// stops executing - because an edit missed its anchor, because a case was
 /// dropped - makes this fail instead of printing a shorter green line.
-const int expectedChecks = 21;
+const int expectedChecks = 29;
 
 void near(String what, double got, double want, [double tol = 1e-6]) {
   checks++;
@@ -143,6 +144,26 @@ void main() {
   );
   near('clear = 150 - 16', foot.clearMm, 134);
   isTrue('the mesh pours', foot.pass);
+
+  print('-- the cover is the greatest of its contributors, never their sum');
+  final fire = coverGoverns(
+      fireMm: 40, durabilityMm: 25, absoluteMinMm: 0, largestBarMm: 20);
+  near('fire governs', fire.requiredMm, 40);
+  isTrue('and it is named', fire.governing.contains('الحريق'));
+  final rust = coverGoverns(
+      fireMm: 25, durabilityMm: 30, absoluteMinMm: 0, largestBarMm: 16);
+  near('corrosion governs', rust.requiredMm, 30);
+  isTrue('and it is named', rust.governing.contains('الصدأ'));
+  final bar = coverGoverns(
+      fireMm: 25, durabilityMm: 20, absoluteMinMm: 0, largestBarMm: 32);
+  near('the bar governs', bar.requiredMm, 32);
+  final noneCover = coverGoverns(
+      fireMm: 0, durabilityMm: 0, absoluteMinMm: 0, largestBarMm: 0);
+  near('nothing entered', noneCover.requiredMm, 0);
+
+  print('-- the defaults are named as defaults');
+  near('default size', kDefaultNominalMaxMm, 20);
+  isTrue('default type is carbonate', kDefaultKind == AggregateType.carbonate);
 
   if (checks != expectedChecks) {
     failures++;

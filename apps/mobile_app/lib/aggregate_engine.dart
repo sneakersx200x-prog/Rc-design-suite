@@ -462,6 +462,85 @@ AggregateFireEffect fireEffectOf(AggregateType kind, AggregateMember member) {
 // asks for. Both live here so that no element can grow its own version.
 // ---------------------------------------------------------------------------
 
+// ---------------------------------------------------------------------------
+// The defaults the app opens on, and the cover that governs.
+// ---------------------------------------------------------------------------
+
+/// The size the screen opens on: 20 mm, the common size for ordinary reinforced
+/// concrete in Egypt and the conservative one for the spacing check, since a
+/// smaller aggregate asks for less clear space. It is a default, not an entry:
+/// the screen says so, and nothing here claims the user chose it.
+const double kDefaultNominalMaxMm = 20;
+
+/// The type the screen opens on: crushed carbonate, which is what most Egyptian
+/// crushed aggregate is, and which the fire table separates from siliceous.
+const AggregateType kDefaultKind = AggregateType.carbonate;
+
+/// One contributor to the cover: how much it asks for, and what it is.
+class CoverContributor {
+  const CoverContributor(
+      {required this.mm, required this.what, required this.source});
+
+  final double mm;
+  final String what;
+  final String source;
+}
+
+/// The cover that governs: the largest of the contributors, never their sum.
+///
+/// Three things set a cover and the code takes the greatest of them - fire,
+/// corrosion, and an absolute minimum - plus the bar diameter, which no cover
+/// may fall below. The aggregate does not enter this: it enters the clear
+/// spacing and the weight, not the cover.
+class GoverningCover {
+  const GoverningCover(
+      {required this.requiredMm,
+      required this.contributors,
+      required this.governing});
+
+  final double requiredMm;
+  final List<CoverContributor> contributors;
+
+  /// Which contributor set the number.
+  final String governing;
+
+  String get line =>
+      'الغطاء الحاكم ${requiredMm.toStringAsFixed(0)} مم — من $governing. '
+      'الباقي: ${contributors.where((c) => c.what != governing).map((c) => '${c.what} ${c.mm.toStringAsFixed(0)}').join(' · ')}';
+}
+
+GoverningCover coverGoverns({
+  required double fireMm,
+  required double durabilityMm,
+  required double absoluteMinMm,
+  required double largestBarMm,
+}) {
+  final list = <CoverContributor>[
+    if (fireMm > 0)
+      CoverContributor(
+          mm: fireMm, what: 'الحريق', source: 'جدول ٢-٢٥ / ٢-٢٦ / ٢-٢٨'),
+    if (durabilityMm > 0)
+      CoverContributor(
+          mm: durabilityMm, what: 'الصدأ', source: 'جداول ٢-١ إلى ٢-٣'),
+    if (absoluteMinMm > 0)
+      CoverContributor(
+          mm: absoluteMinMm, what: 'الحد الأدنى المطلق', source: 'جدول ٤-١٣'),
+    if (largestBarMm > 0)
+      CoverContributor(
+          mm: largestBarMm, what: 'قطر أكبر سيخ', source: 'جدول ٤-١٣'),
+  ];
+  if (list.isEmpty) {
+    return const GoverningCover(
+        requiredMm: 0, contributors: [], governing: 'مفيش مدخل');
+  }
+  var best = list.first;
+  for (final c in list) {
+    if (c.mm > best.mm) best = c;
+  }
+  return GoverningCover(
+      requiredMm: best.mm, contributors: list, governing: best.what);
+}
+
 /// The clear spacing a section must leave, from clause 7-3-3-1.
 ///
 /// Single bars, figure ٧-٢-أ, dimension b:

@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'aggregate_engine.dart';
 import 'app_state.dart';
-import 'cover_inputs.dart' show AggregateType;
+import 'cover_inputs.dart' show AggregateType, CoverInputs;
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'design/widgets.dart';
@@ -29,6 +29,7 @@ class _AggregateScreenState extends State<AggregateScreen> {
   late AggregateType _kind;
   late MarketAggregate _market;
   late bool _kindConfirmed;
+  late bool _sizeConfirmed;
   late AggregateMember _member;
   late bool _prestressed;
   late bool _bundle;
@@ -47,6 +48,7 @@ class _AggregateScreenState extends State<AggregateScreen> {
     _kind = _kindFrom(a.text('aggregate', 'kind', 'carbonate'));
     _market = _marketFrom(a.text('aggregate', 'market', 'crushedStone'));
     _kindConfirmed = a.text('aggregate', 'kindConfirmed', 'false') == 'true';
+    _sizeConfirmed = a.text('aggregate', 'sizeConfirmed', 'false') == 'true';
     _member = _memberFrom(a.text('aggregate', 'member', 'beam'));
     _prestressed = a.text('aggregate', 'prestressed', 'false') == 'true';
     _bundle = a.text('aggregate', 'bundle', 'false') == 'true';
@@ -140,11 +142,17 @@ class _AggregateScreenState extends State<AggregateScreen> {
             key: const ValueKey('size'),
             label: 'المقاس الاعتباري (مم)',
             value: _size,
-            source:
-                'مدخل منك — الشيت ٢٠ مم. بند 7-3-3-1 بيدخل بالمقاس الاعتباري مش بالأقصى',
+            source: _sizeConfirmed
+                ? 'مدخل منك. بند 7-3-3-1 بيدخل بالمقاس الاعتباري مش بالأقصى'
+                : 'افتراضي — ٢٠ مم، أشهر مقاس للخرسانة المسلحة وأكثرها تحفظًا في فحص '
+                    'المسافة. غيّره لو مش مدخل منك',
             onChanged: (v) {
-              setState(() => _size = v);
+              setState(() {
+                _size = v;
+                _sizeConfirmed = true;
+              });
               _save('nominalMaxMm', v);
+              _save('sizeConfirmed', 'true');
             },
           ),
           Padding(
@@ -207,6 +215,7 @@ class _AggregateScreenState extends State<AggregateScreen> {
             _KindCard(
               kind: k,
               selected: k == _kind,
+              isDefault: k == _kind && !_kindConfirmed,
               sizeMm: _size,
               fire: fireEffectOf(k, _member),
               onTap: () {
@@ -344,6 +353,21 @@ class _AggregateScreenState extends State<AggregateScreen> {
           Builder(builder: (context) {
             final cover =
                 codeCover(exposure: _exposure, fcu: _fcu, largestBarMm: _bar);
+            // Fire, corrosion and the bar: the code takes the greatest of them,
+            // never their sum, and the aggregate does not enter the cover at all.
+            final covers = const CoverInputs();
+            final fireMm = switch (_member) {
+              AggregateMember.slab => covers.slab.fireMinimumMm,
+              AggregateMember.beam => covers.beam.fireMinimumMm,
+              AggregateMember.column => covers.column.fireMinimumMm,
+              _ => 0.0,
+            };
+            final governing = coverGoverns(
+              fireMm: fireMm,
+              durabilityMm: cover.tableMm,
+              absoluteMinMm: 0,
+              largestBarMm: _bar,
+            );
             return Container(
               padding: const EdgeInsets.all(MSpace.md),
               decoration: BoxDecoration(
@@ -361,12 +385,16 @@ class _AggregateScreenState extends State<AggregateScreen> {
                                 .item
                                 .copyWith(color: p.ink)),
                       ),
-                      Text('${cover.requiredMm.toStringAsFixed(0)} مم',
+                      Text('${governing.requiredMm.toStringAsFixed(0)} مم',
                           style: MTypeSheet.of(context)
                               .value
                               .copyWith(color: p.brand)),
                     ]),
                     const SizedBox(height: 2),
+                    Text(governing.line,
+                        style: MTypeSheet.of(context)
+                            .item
+                            .copyWith(color: p.inkSoft, height: 1.4)),
                     Text(cover.note,
                         style: MTypeSheet.of(context)
                             .meta
@@ -415,6 +443,7 @@ class _KindCard extends StatelessWidget {
   const _KindCard({
     required this.kind,
     required this.selected,
+    required this.isDefault,
     required this.sizeMm,
     required this.fire,
     required this.onTap,
@@ -422,6 +451,11 @@ class _KindCard extends StatelessWidget {
 
   final AggregateType kind;
   final bool selected;
+
+  /// True where this is the type the app opened on and the engineer has not
+  /// confirmed it: the screen says «افتراضي» rather than passing it off as a
+  /// choice he made.
+  final bool isDefault;
   final double sizeMm;
   final AggregateFireEffect fire;
   final VoidCallback onTap;
@@ -451,8 +485,10 @@ class _KindCard extends StatelessWidget {
           Expanded(
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(kind.label,
-                  style: MTypeSheet.of(context).item.copyWith(color: p.ink)),
+              Text(
+                isDefault ? '${kind.label} (افتراضي)' : kind.label,
+                style: MTypeSheet.of(context).item.copyWith(color: p.ink),
+              ),
               const SizedBox(height: 2),
               Text(shape.noteAr,
                   style: MTypeSheet.of(context).meta.copyWith(color: p.muted)),
