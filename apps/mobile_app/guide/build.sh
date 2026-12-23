@@ -8,3 +8,5 @@ for s in render.py beams_render.py columns_render.py columns_screen.py footings_
   python3 "$HERE/$s"
 done
 cp "$HERE"/build/*_guide.dart "$HERE/../lib/"
+
+python3 "$HERE/check.py" || exit 1

@@ -1,0 +1,127 @@
+# -*- coding: utf-8 -*-
+"""Textual guard for clause numbers, run after build.
+
+Two checks, both on strings, never on pixels:
+
+1. Every number token that reaches the render is character-for-character the
+   token that was stored in the JSON. iso() may wrap a token in markup, but
+   it may not add, drop, reorder or re-shape a character.
+2. Within one card, one number may not appear in two different shapes. If two
+   tokens in the same card are permutations of each other (same groups, same
+   letters, different order), the card is telling two stories about one
+   reference: fail and name both.
+"""
+import json, re, sys, glob, importlib, os.path as _osp
+
+bidi = importlib.import_module('bidi')
+
+TOKEN = re.compile(r'[\u0660-\u0669]+(?:\s*-\s*[\u0660-\u0669]+)+(?:\s*-\s*[\u0621-\u064A])?')
+TAG = re.compile(r'<[^>]+>')
+
+PAGE = re.compile(r'ص\.\s*([\u0660-\u0669]+(?:\s*-\s*[\u0660-\u0669]+)+)')
+
+
+def read_index():
+    """What has actually been read: every page and every number in the notes.
+
+    The cards may not invent a reference. A number that never appears in a
+    recorded reading line has no provenance, and a page number that is not the
+    one recorded for it is a stale page. Both fail the build.
+    """
+    pages, clauses = set(), set()
+    for f in glob.glob(_osp.join(bidi.HERE, '*.md')):
+        t = open(f, encoding='utf-8').read()
+        for m in PAGE.finditer(t):
+            pages.add(re.sub(r'\s+', '', m.group(1)))
+        for m in TOKEN.finditer(t):
+            clauses.add(re.sub(r'\s+', '', m.group(0)))
+    return pages, clauses
+
+
+FILES = ['walls-guide.json', 'beams-guide.json', 'columns-guide.json',
+         'slabs-guide.json', 'footings-guide.json']
+
+
+def card_strings(node):
+    """Every string that lands in one card, in order."""
+    out = []
+    if isinstance(node, dict):
+        for v in node.values():
+            out += card_strings(v)
+    elif isinstance(node, list):
+        for v in node:
+            out += card_strings(v)
+    elif isinstance(node, str):
+        out.append(node)
+    return out
+
+
+def norm(t):
+    return re.sub(r'\s+', '', t)
+
+
+def main():
+    bad = 0
+    pages, clauses = read_index()
+    if len(pages) < 20:
+        print('read index looks empty: %d pages' % len(pages))
+        return 1
+    for f in FILES:
+        doc = json.load(open(f, encoding='utf-8'))
+        elements = doc.get('elements', [])
+        # intro is shared, not per card
+        for el in elements:
+            for i, card in enumerate(el.get('steps', []), 1):
+                # provenance: every reference must exist in the recorded readings
+                for pair in (card.get('clauses') or []):
+                    ref = re.sub(r'\s+', '', pair[0])
+                    tok = TOKEN.search(ref)
+                    if not tok:
+                        continue
+                    tok = re.sub(r'\s+', '', tok.group(0))
+                    if tok not in clauses:
+                        bad += 1
+                        print('%s %s card %d: clause %s is not in any recorded reading'
+                              % (f, el.get('element'), i, ref))
+                    page = re.sub(r'\s+', '', pair[1])
+                    if page not in pages:
+                        bad += 1
+                        print('%s %s card %d: page %s is not a recorded page'
+                              % (f, el.get('element'), i, page))
+                for s0 in card_strings(card):
+                    for m in PAGE.finditer(s0):
+                        page = re.sub(r'\s+', '', m.group(1))
+                        if page not in pages:
+                            bad += 1
+                            print('%s %s card %d: page ref %s is not a recorded page'
+                                  % (f, el.get('element'), i, page))
+                strings = card_strings(card)
+                seen = {}
+                for s in strings:
+                    rendered = TAG.sub('', bidi.iso(s))
+                    src = [norm(t) for t in TOKEN.findall(s)]
+                    got = [norm(t) for t in TOKEN.findall(rendered)]
+                    if src != got:
+                        bad += 1
+                        print('%s %s card %d: render altered the number %s -> %s'
+                              % (f, el.get('element'), i, src, got))
+                    for t in src:
+                        seen[t] = len(t.split('-'))
+                # same digits, different order = two shapes for one reference
+                shapes = {}
+                for t, groups in seen.items():
+                    # a page number and a clause number can share digits; only
+                    # tokens with the same number of groups are candidates.
+                    key = (groups, ''.join(sorted(t.replace('-', ''))))
+                    shapes.setdefault(key, []).append(t)
+                for key, group in shapes.items():
+                    if len(group) > 1:
+                        bad += 1
+                        print('%s %s card %d: one number, two shapes: %s'
+                              % (f, el.get('element'), i, ' | '.join(group)))
+    print('cards checked, problems:', bad)
+    return 1 if bad else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
