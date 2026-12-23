@@ -45,9 +45,9 @@ def read_allow(path):
     Two groups, not one: a number nobody has read is not the same claim as a
     number that was read, and a list that mixes them stops meaning anything.
     """
-    verified, pending = set(), set()
+    verified, pending, workbook = set(), set(), {}
     if not path.exists():
-        return verified, pending
+        return verified, pending, workbook
     where = None
     for line in path.read_text().splitlines():
         line = line.strip()
@@ -59,10 +59,17 @@ def read_allow(path):
                 where = verified
             elif head.startswith("pending"):
                 where = pending
+            elif head.startswith("workbook"):
+                where = workbook
             continue
-        if where is not None:
+        if where is workbook:
+            # A workbook number without its cell is a classification with no
+            # evidence, which is the same as pending under a better name.
+            number, _, cell = line.partition("|")
+            workbook[number.strip()] = cell.strip()
+        elif where is not None:
             where.add(line)
-    return verified, pending
+    return verified, pending, workbook
 
 
 def citations_in(text):
@@ -81,8 +88,8 @@ def main():
     ap.add_argument("--allow", default="tool/citations.txt")
     args = ap.parse_args()
 
-    verified, pending = read_allow(pathlib.Path(args.allow))
-    allow = verified | pending
+    verified, pending, workbook = read_allow(pathlib.Path(args.allow))
+    allow = verified | pending | set(workbook)
     files = sorted(pathlib.Path(args.root).rglob("*.dart"))
     bad = []
     unknown = []
@@ -98,7 +105,9 @@ def main():
 
     print(
         f"citecheck: {len(files)} files, {len(seen)} distinct clause numbers "
-        f"({len(verified & seen)} verified, {len(pending & seen)} pending a reading)"
+        f"({len(verified & seen)} read in the code, "
+        f"{len(set(workbook) & seen)} from a workbook cell, "
+        f"{len(pending & seen)} pending a reading)"
     )
     for f, line, number in bad:
         print(f"  WRONG   {f}:{line}  {number} - {FORBIDDEN[number]}")
@@ -107,8 +116,17 @@ def main():
     if bad:
         print(f"\n{len(bad)} citation(s) name a clause that does not exist")
         return 1
+    empty = [n for n, cell in workbook.items() if not cell]
+    if empty:
+        print(
+            f"\n{len(empty)} workbook number(s) with no cell named: "
+            + ", ".join(sorted(empty)[:8])
+        )
     if unknown:
         print(f"\n{len(unknown)} citation(s) are on neither list")
+    if empty:
+        return 1
+    if unknown:
         return 1
     return 0
 

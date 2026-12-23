@@ -368,9 +368,11 @@ double flangeWidthMmFor(BuildingModel model, BeamLine line) {
 /// [designMm] is his AQ8 rule, and it is the width the positive steel is
 /// designed with: the web plus half the least of the adjacent span, 16 hf and
 /// 0.2 alpha L, capped at 6 hf, with alpha 1.0 single span, 0.8 end spans, 0.7
-/// middle. His workbook's own note calls it a house rule rather than a code
-/// clause, and the clause the print cites for it (8-1-2-6) is absent from the
-/// 2025 edition, so it is never presented as code here.
+/// middle, and the width is the least of the three. His workbook's own note,
+/// cell Beams!CK8, calls it a house rule rather than a code clause and records
+/// that the clause the print cites for it (8-1-2-6, on p 4-9 and p 6-2) is
+/// absent from the 2025 print. The number is the workbook's, not this app's,
+/// and it is never presented here as a clause to be checked against the code.
 ///
 /// [beMm] is b_e from cl 6-3-1-8 for a T section and cl 6-3-1-9 for an L,
 /// printed as a check. Nothing in his workbook reads it: it is a number the

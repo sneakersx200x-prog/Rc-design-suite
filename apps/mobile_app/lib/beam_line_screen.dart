@@ -541,10 +541,12 @@ class BeamLineScreen extends StatelessWidget {
             'T-beam flange, design',
             '${flangeWidths.designMm.toStringAsFixed(0)} mm, from his own '
                 'AQ8 formula: the web plus half the least of the adjacent span, 16 hf and 0.2 alpha L, '
-                'capped at 6 hf, alpha 1.0 single span, 0.8 end spans, 0.7 middle. His row for this line '
-                'prints 650. This is a house rule, not a code clause: the clause the print cites for it, '
-                '8-1-2-6, is absent from the 2025 edition, and the positive steel is the only thing it is '
-                'used for',
+                'capped at 6 hf, alpha 1.0 single span, 0.8 end spans, 0.7 middle, and the width is '
+                'the least of the three: MIN(spacing, b + 2 k1 t_s, b + k2 L). His row for this line '
+                'prints 650. This is a house rule from the workbook, Beams!CK8, not a code clause: '
+                'that cell cites clause 8-1-2-6 on p 4-9 and p 6-2 and states the clause is absent '
+                'from the 2025 print, so nothing here is presented as code. The positive steel is the '
+                'only thing it is used for',
           ),
           _line(
             context.palette,
