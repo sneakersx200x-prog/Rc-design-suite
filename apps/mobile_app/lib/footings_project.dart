@@ -51,6 +51,16 @@ class FootingsProject {
     this.config = const FootingsConfig(),
   }) : columns = columns ?? starterColumns();
 
+  /// The project the app is working on. One instance, so a column the engineer
+  /// edits on the footings screen is the same column the schedules and the
+  /// report design from - a second copy would let the two disagree without
+  /// either of them saying so.
+  static FootingsProject shared = FootingsProject();
+
+  /// Back to the starter columns. Tests use it so one test's edit is not the
+  /// next test's opening state.
+  static void resetShared() => shared = FootingsProject();
+
   final List<FootingColumn> columns;
   final FootingsConfig config;
 

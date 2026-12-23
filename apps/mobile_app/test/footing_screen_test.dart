@@ -37,6 +37,7 @@ Future<void> _loadManrope() async {
 }
 
 void main() {
+  setUp(FootingsProject.resetShared);
   setUpAll(_loadManrope);
 
   // The design the screen computes is the engine's answer for its own columns,

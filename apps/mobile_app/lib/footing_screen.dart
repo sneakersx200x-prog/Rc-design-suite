@@ -35,7 +35,7 @@ class _FootingScreenState extends State<FootingScreen> {
   /// The columns the app designs from. There is no file in this path: the
   /// engineer's own table is the input, the engine is the calculation, and the
   /// screen says which of the two it is showing.
-  final FootingsProject _project = FootingsProject();
+  final FootingsProject _project = FootingsProject.shared;
   late FootingsDesign _design = _project.design();
   int _selected = 0;
   int _tab = 0;

@@ -11,6 +11,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:astruct/footings_project.dart';
 import 'package:astruct/footing_screen.dart';
 
 Future<void> _loadFonts() async {
@@ -30,6 +31,7 @@ Future<void> _loadFonts() async {
 }
 
 void main() {
+  setUp(FootingsProject.resetShared);
   setUpAll(_loadFonts);
 
   Future<void> pump(WidgetTester t, String tab) async {

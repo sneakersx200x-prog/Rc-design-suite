@@ -17,7 +17,7 @@ import 'column_convergence.dart';
 import 'design/bar_schedule_table.dart';
 import 'design/tokens.dart';
 import 'footing_engine.dart';
-import 'footing_workbook.dart';
+import 'footings_project.dart';
 import 'l10n.dart';
 import 'loads_engine.dart';
 import 'slab_engine.dart';
@@ -153,37 +153,12 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
       columns.add(columnElementSchedule(g));
     }
 
-    // The footings are the open workbook's, or there are none. A sample set
-    // used to stand here, which made a schedule of his own building out of an
-    // older file's footings.
+    // The footings are the app's own columns, designed on the engine - the same
+    // list the footings screen edits.
     final footings = <ElementSchedule>[];
-    final fromFile = await footingsFromWorkbook();
-    if (fromFile == null) {
-      footings.add(
-        notDesignedElementSchedule(
-          'footings',
-          '—',
-          reason: 'مفيش ملف مفتوح، فمفيش جدول تسليح للقواعد. افتح شيت المشروع.',
-        ),
-      );
-    } else if (fromFile.inputs.isEmpty) {
-      footings.add(
-        notDesignedElementSchedule(
-          'footings',
-          '—',
-          reason: fromFile.missing.isEmpty
-              ? 'الصفحة مفيهاش صفوف قواعد فعّالة.'
-              : 'صفوف ناقصة: ${fromFile.missing.join('، ')}',
-        ),
-      );
-    } else {
-      final footingDesign = FootingsDesign(
-        const FootingsConfig(),
-        fromFile.inputs,
-      );
-      for (final f in footingDesign.results) {
-        footings.add(footingElementSchedule(footingDesign.config, f));
-      }
+    final footingDesign = FootingsProject.shared.design();
+    for (final f in footingDesign.results) {
+      footings.add(footingElementSchedule(footingDesign.config, f));
     }
 
     // The cap and the combined footing are not read from his file yet, so they
