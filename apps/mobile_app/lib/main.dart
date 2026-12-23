@@ -18,6 +18,11 @@ final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // A screen that fails to build shows a sentence and a way home instead of the
+  // grey panel Flutter puts there by default, which reads as a frozen app. He
+  // has had the app close in his hand twice; a visible, readable failure is
+  // better than a closed app even when the cause is not yet fixed.
+  ErrorWidget.builder = (details) => _BuildFailure(details: details);
   // The semantics tree, compiled in with --dart-define=A11Y=true. It is what a
   // screen reader uses, and it is also the only way a browser harness can name
   // a control: a Flutter page is a canvas, so a click by coordinate lands on
@@ -206,6 +211,78 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
           ),
         );
       },
+    );
+  }
+}
+
+/// What the app shows when a screen throws while building.
+///
+/// It is deliberately plain and it names the fact rather than the internals: the
+/// screen failed, the work already saved is still saved, and there is a way back
+/// to the home screen. It is not a place to read a stack trace - that belongs in
+/// the log, not in his hand.
+class _BuildFailure extends StatelessWidget {
+  const _BuildFailure({required this.details});
+
+  final FlutterErrorDetails details;
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: ColoredBox(
+        color: const Color(0xFF0B1220),
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  'الشاشة دي مقدرتش تترسم',
+                  textDirection: TextDirection.rtl,
+                  style: TextStyle(
+                    fontFamily: 'NotoSansArabic',
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFFE6EDF5),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                const Text(
+                  'الشغل اللي اتحفظ قبل كده لسه محفوظ. ارجع للرئيسية وكمّل.',
+                  textDirection: TextDirection.rtl,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: 'NotoSansArabic',
+                    fontSize: 12.5,
+                    height: 1.5,
+                    color: Color(0xFF9FB3C8),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                TextButton(
+                  onPressed: () {
+                    // Back to the first screen of the app, whatever was on top.
+                    final nav = _navigatorKey.currentState;
+                    nav?.popUntil((r) => r.isFirst);
+                  },
+                  child: const Text(
+                    'ارجع للرئيسية',
+                    textDirection: TextDirection.rtl,
+                    style: TextStyle(
+                      fontFamily: 'NotoSansArabic',
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF4C8DFF),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
