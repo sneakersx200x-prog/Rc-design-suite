@@ -1,0 +1,47 @@
+name: Analyze
+
+# The gate a branch has to pass before it is worth a bundle. It is its own
+# workflow, not a step in the build: an analysis that breaks must not be able
+# to stop a release, and a release push must not queue behind a branch's
+# analysis. build/ and release/ branches are excluded for the same reason -
+# they already run the full build, which analyses before it compiles.
+
+on:
+  push:
+    branches-ignore: ['build/**', 'release/**', 'backup/**']
+    paths-ignore: ['docs/**', '**.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: analyze-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mobile_app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+
+      - name: Dependencies
+        run: flutter pub get
+
+      - name: Format
+        run: dart format --output=none --set-exit-if-changed .
+
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos
+
+      - name: Tests
+        run: flutter test --exclude-tags golden
