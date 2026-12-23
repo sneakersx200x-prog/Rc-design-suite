@@ -5,8 +5,23 @@ import '../lib/aggregate_engine.dart';
 import '../lib/cover_inputs.dart' show AggregateType, CoverInputs;
 
 void main() {
+  // The condition the app opens on, and the floor جدول 4-13 prints for the
+  // project's fcu and the bar actually used.
+  const exposure = kDefaultExposureCondition;
+  const barMm = 16.0;
+  const fcu = 30.0;
+  const exposureClass = 2;
+  final floor =
+      codeCover(exposure: exposureClass, fcu: fcu, largestBarMm: barMm);
+
   final out = <Map<String, dynamic>>[];
-  for (final member in [AggregateMember.slab, AggregateMember.beam, AggregateMember.column, AggregateMember.footing, AggregateMember.wall]) {
+  for (final member in [
+    AggregateMember.slab,
+    AggregateMember.beam,
+    AggregateMember.column,
+    AggregateMember.footing,
+    AggregateMember.wall,
+  ]) {
     for (final d in [20.0, 30.0]) {
       final r = computeAggregate(AggregateInputs(
         nominalMaxMm: d,
@@ -15,7 +30,7 @@ void main() {
         smallestFormworkMm: member == AggregateMember.column ? 250 : 300,
         slabThicknessMm: member == AggregateMember.slab ? 140 : 0,
         clearSpacingMm: 30,
-        largestBarMm: 16,
+        largestBarMm: barMm,
       ));
       final covers = const CoverInputs();
       final fire = switch (member) {
@@ -24,7 +39,12 @@ void main() {
         AggregateMember.column => covers.column.fireMinimumMm,
         _ => 0.0,
       };
-      final g = coverGoverns(fireMm: fire, durabilityMm: 25, absoluteMinMm: 0, largestBarMm: 16);
+      final g = coverGoverns(
+        fireMm: fire,
+        durabilityMm: exposure.coverMm,
+        absoluteMinMm: floor.tableMm,
+        largestBarMm: barMm,
+      );
       out.add({
         'member': member.labelAr,
         'D': d,
@@ -34,13 +54,34 @@ void main() {
         'fireTable': r.fire.table,
         'firePage': r.fire.page,
         'fireState': r.fire.state.name,
+        'fireApplies': r.fire.applies,
         'cover': g.requiredMm,
         'coverBy': g.governing,
+        'coverLine': g.line,
+        'contributors': [
+          for (final c in g.contributors)
+            '${c.what} ${c.mm.toStringAsFixed(0)} — ${c.source}'
+        ],
+        'exposureLabel': exposure.labelAr,
+        'exposureCover': exposure.coverMm,
+        'exposureTable': ExposureCondition.table,
+        'exposurePage': ExposureCondition.page,
+        'exposureConfirmed': kExposureCoverConfirmed,
+        'exposureClass': exposureClass,
+        'fcu': fcu,
         'colDim': member == AggregateMember.column
-            ? columnDimensionCheck(leastMm: 250, kind: AggregateType.carbonate, fireHours: 2).requiredMm
+            ? columnDimensionCheck(
+                    leastMm: 250,
+                    kind: AggregateType.carbonate,
+                    fireHours: 2)
+                .requiredMm
             : 0,
         'colPass': member == AggregateMember.column
-            ? columnDimensionCheck(leastMm: 250, kind: AggregateType.carbonate, fireHours: 2).pass
+            ? columnDimensionCheck(
+                    leastMm: 250,
+                    kind: AggregateType.carbonate,
+                    fireHours: 2)
+                .pass
             : true,
       });
     }

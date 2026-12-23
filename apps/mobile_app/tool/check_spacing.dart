@@ -15,7 +15,7 @@ var checks = 0;
 /// The number of checks this file is written to run. A check that silently
 /// stops executing - because an edit missed its anchor, because a case was
 /// dropped - makes this fail instead of printing a shorter green line.
-const int expectedChecks = 37;
+const int expectedChecks = 44;
 
 void near(String what, double got, double want, [double tol = 1e-6]) {
   checks++;
@@ -153,7 +153,7 @@ void main() {
   final rust = coverGoverns(
       fireMm: 25, durabilityMm: 30, absoluteMinMm: 0, largestBarMm: 16);
   near('corrosion governs', rust.requiredMm, 30);
-  isTrue('and it is named', rust.governing.contains('الصدأ'));
+  isTrue('and it is named', rust.governing.contains('البيئة'));
   final bar = coverGoverns(
       fireMm: 25, durabilityMm: 20, absoluteMinMm: 0, largestBarMm: 32);
   near('the bar governs', bar.requiredMm, 32);
@@ -182,11 +182,29 @@ void main() {
       'a footing has no fire table',
       fireEffectOf(AggregateType.carbonate, AggregateMember.footing)
           .page
-          .contains('٢-٣-٤-٤'));
+          .contains('2-3-4-4'));
   isTrue(
       'a wall is review until 2-29 is read',
       fireEffectOf(AggregateType.carbonate, AggregateMember.wall).state ==
           CheckState.review);
+
+  print('-- the exposure condition and the cover it asks for (table 2-21)');
+  near('dry asks 25', ExposureCondition.dry.coverMm, 25);
+  near('moderate humidity asks 35', ExposureCondition.moderateHumidity.coverMm,
+      35);
+  isTrue('the app opens on moderate humidity',
+      kDefaultExposureCondition.id == ExposureCondition.moderateHumidity.id);
+  near('and that default is the 35', kDefaultExposureCondition.coverMm, 35);
+  isTrue('only the rows read off the page are listed',
+      ExposureCondition.all.length == 2);
+  final slabDefault = coverGoverns(
+      fireMm: 25,
+      durabilityMm: kDefaultExposureCondition.coverMm,
+      absoluteMinMm: 20,
+      largestBarMm: 16);
+  near('a slab: fire 25 against exposure 35', slabDefault.requiredMm, 35);
+  isTrue('the exposure governs and is named',
+      slabDefault.governing.contains('البيئة'));
 
   print('-- the defaults are named as defaults');
   near('default size', kDefaultNominalMaxMm, 20);

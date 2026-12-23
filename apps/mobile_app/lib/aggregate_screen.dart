@@ -39,6 +39,8 @@ class _AggregateScreenState extends State<AggregateScreen> {
   late double _bar;
   late int _exposure;
   late double _fcu;
+  late ExposureCondition _condition;
+  late bool _conditionTouched;
 
   @override
   void initState() {
@@ -59,6 +61,10 @@ class _AggregateScreenState extends State<AggregateScreen> {
     _exposure =
         a.number('model', 'exposureClass', 2).round().clamp(1, 4).toInt();
     _fcu = a.number('model', 'fcu', 30);
+    final savedCondition =
+        ExposureCondition.byId(a.text('aggregate', 'exposureCondition', ''));
+    _condition = savedCondition ?? kDefaultExposureCondition;
+    _conditionTouched = savedCondition != null;
   }
 
   static AggregateType _kindFrom(String s) => switch (s) {
@@ -310,7 +316,7 @@ class _AggregateScreenState extends State<AggregateScreen> {
             title: Text('أسياخ في حزمة',
                 style: MTypeSheet.of(context).item.copyWith(color: p.ink)),
             subtitle: Text(
-                'حد الحزمة (a في شكل ٧-٢-ب) مش مقروء — الحكم يبقى مراجعة',
+                'حد الحزمة (a في شكل 7-2-ب) مش مقروء — الحكم يبقى مراجعة',
                 style: MTypeSheet.of(context).meta.copyWith(color: p.muted)),
             onChanged: (v) {
               setState(() => _bundle = v);
@@ -318,10 +324,49 @@ class _AggregateScreenState extends State<AggregateScreen> {
             },
           ),
           const SizedBox(height: MSpace.lg),
-          const SectionLabel('قسم التعرض والغطاء'),
+          const SectionLabel('ظروف التعرض — جدول 2-21'),
           Text(
-            'قسم التعرض من جدول ٤-١١، والغطاء من جدول ٤-١٣ (ص.٤-٧٢): ٢٠/٢٠ · ٢٠/٢٥ · '
-            '٢٥/٣٠ · ٣٥/٤٠ حسب fcu، وما ينزلش عن أكبر قطر سيخ.',
+            'الشرط اللي العنصر شايفه هو اللي بيطلّع الغطاء. اللي مقروء من الصفحة '
+            'بس هو اللي تحت${kExposureCoverConfirmed ? '' : '، والرقم لسه مش متأكد بصريًا'}.',
+            style: MTypeSheet.of(context)
+                .meta
+                .copyWith(color: p.muted, height: 1.5),
+          ),
+          const SizedBox(height: MSpace.sm),
+          Wrap(
+            spacing: MSpace.sm,
+            runSpacing: MSpace.sm,
+            children: [
+              for (final c in ExposureCondition.all)
+                _Chip(
+                  key: ValueKey('exposure-${c.id}'),
+                  text:
+                      '${c.labelAr} · ${c.coverMm.toStringAsFixed(0)} مم'
+                      '${c == kDefaultExposureCondition && !_conditionTouched ? ' · افتراضي' : ''}',
+                  selected: c.id == _condition.id,
+                  onTap: () {
+                    setState(() {
+                      _condition = c;
+                      _conditionTouched = true;
+                    });
+                    AppState.instance.touch('aggregate', 'exposureCondition', c.id);
+                  },
+                ),
+            ],
+          ),
+          const SizedBox(height: MSpace.xs),
+          Text(
+            _condition.descriptionAr,
+            style: MTypeSheet.of(context)
+                .meta
+                .copyWith(color: p.inkSoft, height: 1.5),
+          ),
+          const SizedBox(height: MSpace.lg),
+          const SectionLabel('الحد الأدنى للغطاء — جدول 4-13'),
+          Text(
+            'ده أرضية، مش اختيار: قسم التعرض من جدول 4-11 والغطاء من جدول 4-13 '
+            '(ص.4-72) بيدي ٢٠/٢٠ · ٢٠/٢٥ · ٢٥/٣٠ · ٣٥/٤٠ حسب fcu، والغطاء بياخد '
+            'الأكبر بينه وبين شرط التعرض، وما ينزلش عن أكبر قطر سيخ.',
             style: MTypeSheet.of(context)
                 .meta
                 .copyWith(color: p.muted, height: 1.5),
@@ -366,8 +411,8 @@ class _AggregateScreenState extends State<AggregateScreen> {
             };
             final governing = coverGoverns(
               fireMm: fireMm,
-              durabilityMm: cover.tableMm,
-              absoluteMinMm: 0,
+              durabilityMm: _condition.coverMm,
+              absoluteMinMm: cover.tableMm,
               largestBarMm: _bar,
             );
             return Container(
@@ -401,6 +446,14 @@ class _AggregateScreenState extends State<AggregateScreen> {
                         style: MTypeSheet.of(context)
                             .meta
                             .copyWith(color: p.muted, height: 1.4)),
+                    if (r.fire.state == CheckState.review)
+                      Text(
+                          'الحريق لسه مراجعة (${r.fire.table}) — '
+                          '${governing.requiredMm.toStringAsFixed(0)} مم ده حد أدنى، '
+                          'وممكن يطلع أعلى لما الجدول يتقرأ',
+                          style: MTypeSheet.of(context).meta.copyWith(
+                              color: _stateColor(CheckState.review, p),
+                              height: 1.4)),
                     Text(
                         '${CoverRequirement.clause} — ${CoverRequirement.page}',
                         style: MTypeSheet.of(context)
@@ -472,7 +525,7 @@ class _AggregateScreenState extends State<AggregateScreen> {
             ),
             child: Text(
               'الكود المصري ٢٠٣ مفيش فيه قايمة مقاسات اسمية للركام: بند الركام بيحوّل التدرج '
-              'للمواصفة م.ق.م ١١٠٩، والجداول ٢-١ لـ ٢-٤-ب خواص ميكانيكية وكيميائية. فالمقاس هنا '
+              'للمواصفة م.ق.م ١١٠٩، والجداول 2-1 لـ 2-4-ب خواص ميكانيكية وكيميائية. فالمقاس هنا '
               'مدخل منك، والبرنامج بيفرض الحدود المطبوعة بس: ٣٨ مم مسلحة، ٢٥ مم سابقة الإجهاد، '
               '١/٥ الشدة، ١/٣ سمك البلاطة، ٣/٤ المسافة الصافية.',
               style: MTypeSheet.of(context)
@@ -633,7 +686,10 @@ class _FireCard extends StatelessWidget {
 
 class _Chip extends StatelessWidget {
   const _Chip(
-      {required this.text, required this.selected, required this.onTap});
+      {super.key,
+      required this.text,
+      required this.selected,
+      required this.onTap});
 
   final String text;
   final bool selected;
