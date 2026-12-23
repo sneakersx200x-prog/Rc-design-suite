@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/column_convergence.dart';
 import 'package:astruct/dxf/column_dxf.dart';
-import 'package:astruct/dxf/dxf_document.dart';
 import 'package:astruct/report/column_drawing.dart';
 import 'package:astruct/report/sections_pdf.dart';
 import 'package:astruct/schedule_engine.dart';
@@ -81,7 +80,11 @@ void main() {
       final values = pairs.map((p) => p.$2).toList();
 
       // The format's own frame.
-      expect(values.first, 'SECTION', reason: '${drawing.mark}: starts a section');
+      expect(
+        values.first,
+        'SECTION',
+        reason: '${drawing.mark}: starts a section',
+      );
       expect(values.contains('HEADER'), isTrue);
       expect(values.contains('TABLES'), isTrue);
       expect(values.contains('BLOCKS'), isTrue);
@@ -98,7 +101,9 @@ void main() {
       // Every layer the drawing uses is declared in the LAYER table.
       final declared = <String>{};
       for (var k = 0; k < pairs.length; k++) {
-        if (pairs[k].$1 == 0 && pairs[k].$2 == 'LAYER' && k + 3 < pairs.length) {
+        if (pairs[k].$1 == 0 &&
+            pairs[k].$2 == 'LAYER' &&
+            k + 3 < pairs.length) {
           // The name is the 2-code that follows the record's own 100 codes.
           for (var j = k + 1; j < k + 8; j++) {
             if (pairs[j].$1 == 2) {
@@ -155,7 +160,11 @@ void main() {
 
       // The section's own dimensions are the section's own numbers.
       final dims = pairs.where((p) => p.$1 == 0 && p.$2 == 'DIMENSION').length;
-      expect(dims, greaterThanOrEqualTo(4), reason: '${drawing.mark}: dimensioned');
+      expect(
+        dims,
+        greaterThanOrEqualTo(4),
+        reason: '${drawing.mark}: dimensioned',
+      );
 
       // The label strings are the schedule's, not the drawing's arithmetic.
       expect(text, contains(drawing.sectionLabel));

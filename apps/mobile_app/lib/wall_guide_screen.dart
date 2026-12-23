@@ -76,9 +76,6 @@ class WallGuideScreen extends StatelessWidget {
     final missingComputed = missingSteps
         .where((s) => results[s.key]?.computed ?? false)
         .length;
-    final sheetComputed = sheetSteps
-        .where((s) => results[s.key]?.computed ?? false)
-        .length;
     // The groups every step falls in exactly one of. The sentence at the foot
     // adds up to the step count by construction; a test fails if they ever stop
     // covering the list.

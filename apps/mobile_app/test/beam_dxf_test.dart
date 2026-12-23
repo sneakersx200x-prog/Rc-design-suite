@@ -6,7 +6,6 @@ import 'package:astruct/beam_loads.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/dxf/beam_dxf.dart';
 import 'package:astruct/dxf/column_dxf.dart';
-import 'package:astruct/dxf/dxf_document.dart';
 
 import 'fixtures/his_project.dart';
 
@@ -61,8 +60,16 @@ void main() {
     // The bars are the ones the steel needs, not a tidy layout: every bar the
     // call names is on the sheet and in the section.
     final call = BeamBarCall.of(design.design, design.inputs);
-    expect(text.contains(call.bottom.label), isTrue, reason: 'bottom ${call.bottom.label}');
-    expect(text.contains(call.top.label), isTrue, reason: 'top ${call.top.label}');
+    expect(
+      text.contains(call.bottom.label),
+      isTrue,
+      reason: 'bottom ${call.bottom.label}',
+    );
+    expect(
+      text.contains(call.top.label),
+      isTrue,
+      reason: 'top ${call.top.label}',
+    );
     expect(
       call.bottom.providedMm2,
       greaterThanOrEqualTo(call.bottom.requiredMm2),

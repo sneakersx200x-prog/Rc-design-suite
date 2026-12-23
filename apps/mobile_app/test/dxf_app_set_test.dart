@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/app_state.dart';
-import 'package:astruct/dxf/dxf_document.dart';
 import 'package:astruct/dxf/dxf_set_app.dart';
 import 'package:astruct/combined_footing_project.dart';
 import 'package:astruct/pile_cap_project.dart';

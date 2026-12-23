@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/building_model.dart';
-import 'package:astruct/column_engine.dart';
 import 'package:astruct/column_convergence.dart';
 import 'package:astruct/design/building_3d.dart';
 import 'package:astruct/design/column_sections.dart';
