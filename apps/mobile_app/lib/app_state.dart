@@ -287,6 +287,42 @@ class AppState {
     );
   }
 
+  /// Renames a project, in the store and in the state that screens read.
+  ///
+  /// The screen used to call the store directly and then remember to bump the
+  /// revision, which is two places to keep in step: a rename that changed the
+  /// file but left the open project holding the old name reads as "the rename
+  /// did nothing". A name that is empty, or only spaces, is refused here rather
+  /// than written.
+  Future<Project> renameProject(Project p, String newName) async {
+    final name = newName.trim();
+    if (name.isEmpty) {
+      throw StorageFailure('rename', '', 'the name is empty');
+    }
+    final renamed = await store.rename(p, name);
+    if (identical(p, project)) {
+      _bump();
+    }
+    valueRevision.value++;
+    return renamed;
+  }
+
+  /// Deletes a project, and lets go of it when it is the one that is open.
+  ///
+  /// This is the line that crashed in his hand: the file was removed, the list
+  /// was refreshed, and [project] still pointed at the project that no longer
+  /// existed, so the next screen to read it read a project with nothing behind
+  /// it. The open project is cleared in the same call that removes the file.
+  Future<void> deleteProject(Project p) async {
+    await store.delete(p);
+    if (identical(p, project)) {
+      project = null;
+      startedOnOpen = false;
+      _bump();
+    }
+    valueRevision.value++;
+  }
+
   void touch(String module, String key, Object? value) {
     final p = project;
     if (p == null) return;

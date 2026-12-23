@@ -91,7 +91,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     final name = await _ask('Rename project', 'Name', initial: p.name);
     if (name == null || name.trim().isEmpty) return;
     try {
-      await _store.rename(p, name.trim());
+      await AppState.instance.renameProject(p, name.trim());
     } on StorageFailure catch (e) {
       // A rename that cannot complete says so and leaves the project alone. The
       // store writes the new file before removing the old one, so nothing is
@@ -138,7 +138,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     );
     if (!confirmed(ok)) return;
     try {
-      await _store.delete(p);
+      await AppState.instance.deleteProject(p);
     } on StorageFailure catch (e) {
       if (!mounted) return;
       setState(() => _renameNote = '${e.cause}');
