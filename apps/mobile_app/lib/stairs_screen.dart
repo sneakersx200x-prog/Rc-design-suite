@@ -389,7 +389,24 @@ class _StairsScreenState extends State<StairsScreen> {
         unit: 'mm2/m',
         source: '6-2-1-3 item 1',
       ),
+      SheetValue(
+        label: 'Self weight, the reference way',
+        value: ((base.thicknessMm + 70) / 1000 * 24).toStringAsFixed(2),
+        unit: 'kN/m2',
+        source:
+            't_av = t + 70: an approximation for a 140 mm going, not used here '
+            '(it under-reads at 175)',
+      ),
       const SizedBox(height: 12),
+      _note(
+        context,
+        tr(
+          'The live load is taken on the plan projection, as the code states '
+          'it. The reference applies cos to the inclined surface, which is '
+          '13.6 percent lower at 30 degrees; that is a different reading and it '
+          'is not applied here.',
+        ),
+      ),
       _note(
         context,
         tr(
@@ -743,6 +760,23 @@ class _StairsScreenState extends State<StairsScreen> {
         base.coverMm,
         (v) => _setBase(base.copyWith(coverMm: v)),
         'mm',
+      ),
+      Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                tr('Beam at the landing level'),
+                style: TextStyle(fontSize: 11, color: context.palette.mutedDeep),
+              ),
+            ),
+            Switch(
+              value: base.landingBeam,
+              onChanged: (v) => _setBase(base.copyWith(landingBeam: v)),
+            ),
+          ],
+        ),
       ),
       const SizedBox(height: 10),
       _note(

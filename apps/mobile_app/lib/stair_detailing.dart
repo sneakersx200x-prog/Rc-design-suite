@@ -460,18 +460,44 @@ class StairDetailer {
     // The landing's bars reach the beam or the wall that carries it: L_d is
     // developed from the support face, so the bearing plus the support's own
     // width has to be at least L_d, or the bar needs a hook.
-    final supportWidth = 250.0;
+    //
+    // A check that only fails is half a check. This one works out the smallest
+    // change that passes: the narrowest support, with and without a 90 degree
+    // hook (a hook carries 8 phi of anchorage), and reports that one.
+    const supportWidth = 250.0;
     final availableIntoSupport = base.bearingMm + supportWidth;
+    final hookMm = 8 * base.barMm;
+    final fix = _smallestFix(
+      bearing: base.bearingMm,
+      hookMm: hookMm,
+      ldMm: ld,
+    );
     checks.add(
       StairCheck(
         name: 'Landing bars anchored into their support',
         passes: availableIntoSupport + 1e-6 >= ld,
-        detail:
-            '${availableIntoSupport.toStringAsFixed(0)} mm available (bearing '
-            '${base.bearingMm.toStringAsFixed(0)} plus the support '
-            '${supportWidth.toStringAsFixed(0)}), ${ld.toStringAsFixed(0)} mm of '
-            'L_d needed',
+        detail: availableIntoSupport + 1e-6 >= ld
+            ? '${availableIntoSupport.toStringAsFixed(0)} mm available '
+                  '(bearing ${base.bearingMm.toStringAsFixed(0)} plus the '
+                  'support ${supportWidth.toStringAsFixed(0)}), '
+                  '${ld.toStringAsFixed(0)} mm of L_d needed'
+            : '${availableIntoSupport.toStringAsFixed(0)} mm available against '
+                  '${ld.toStringAsFixed(0)} mm of L_d. The least that passes: '
+                  '$fix',
         source: 'Eq 4-66 (4-50): L_d is developed from the support face',
+      ),
+    );
+    checks.add(
+      StairCheck(
+        name: 'Beam at the landing level',
+        passes: base.landingBeam,
+        detail: base.landingBeam
+            ? 'a beam is at the landing level under the landing edge'
+            : 'no beam at the landing level: the landing has nothing to carry '
+                  'it, and the flat slab at that level needs the beam even '
+                  'where it carries no stair load',
+        source: 'Stair practice: a beam at the floor level under the landing, '
+            'always, whether or not it carries stair load',
       ),
     );
     checks.add(
@@ -615,6 +641,28 @@ class StairDetailer {
     final exact = 1000 * area / asRequired;
     final stepped = (exact / 5).floor() * 5.0;
     return math.min(capMm, math.max(50.0, stepped));
+  }
+
+  /// The smallest support width, and whether a hook is needed, that develops
+  /// [ldMm] from the bearing. Reported as one answer, not a list of options.
+  static String _smallestFix({
+    required double bearing,
+    required double hookMm,
+    required double ldMm,
+  }) {
+    for (var width = 200.0; width <= 600; width += 50) {
+      final plain = bearing + width;
+      if (plain + 1e-6 >= ldMm) {
+        return 'a ${width.round()} mm support, no hook (${plain.round()} mm)';
+      }
+      final hooked = bearing + width + hookMm;
+      if (hooked + 1e-6 >= ldMm) {
+        return 'a ${width.round()} mm support with a 90 deg hook '
+            '(${hooked.round()} mm = ${(bearing + width).round()} + '
+            '${hookMm.round()})';
+      }
+    }
+    return 'more than a 600 mm support, or a bar of smaller diameter';
   }
 
   static double _areaFor(double diaMm, double spacingMm) =>

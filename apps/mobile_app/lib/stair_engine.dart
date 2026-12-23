@@ -32,6 +32,7 @@ class StairInput {
     this.fy = 400,
     this.barMm = 12,
     this.coverMm = 20,
+    this.landingBeam = false,
   });
 
   final double goingMm, riserMm;
@@ -41,6 +42,11 @@ class StairInput {
   final StairLoading loading;
   final double finishesKnm2, liveKnm2, fcu, fy;
   final double barMm, coverMm;
+
+  /// Whether a beam sits at the landing level under the landing edge. The
+  /// reference says one is always there, whether or not it carries stair load;
+  /// the default is false so the screen fails until it is confirmed.
+  final bool landingBeam;
 
   StairInput copyWith({
     double? goingMm,
@@ -58,6 +64,7 @@ class StairInput {
     double? fy,
     double? barMm,
     double? coverMm,
+    bool? landingBeam,
   }) => StairInput(
     goingMm: goingMm ?? this.goingMm,
     riserMm: riserMm ?? this.riserMm,
@@ -74,6 +81,7 @@ class StairInput {
     fy: fy ?? this.fy,
     barMm: barMm ?? this.barMm,
     coverMm: coverMm ?? this.coverMm,
+    landingBeam: landingBeam ?? this.landingBeam,
   );
 
   Map<String, dynamic> toJson() => {
@@ -92,6 +100,7 @@ class StairInput {
     'fy': fy,
     'barMm': barMm,
     'coverMm': coverMm,
+    'landingBeam': landingBeam,
   };
 
   static StairInput fromJson(Map<String, dynamic> j) => StairInput(
@@ -116,6 +125,7 @@ class StairInput {
     fy: (j['fy'] as num?)?.toDouble() ?? 400,
     barMm: (j['barMm'] as num?)?.toDouble() ?? 12,
     coverMm: (j['coverMm'] as num?)?.toDouble() ?? 20,
+    landingBeam: j['landingBeam'] == true,
   );
 }
 
