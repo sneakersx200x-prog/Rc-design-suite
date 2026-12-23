@@ -115,9 +115,21 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
           // screen. Wrapping `home` left every pushed screen left to right.
           builder: (context, child) {
             palette.Sheet.follow(Theme.of(context).brightness);
-            return Directionality(
-              textDirection: arabic ? TextDirection.rtl : TextDirection.ltr,
-              child: child ?? const SizedBox.shrink(),
+            // The language and the theme are read as statics by every screen
+            // (tr() and Sheet.p), and a pushed route's page is built once and
+            // kept: changing either of them left the route on screen with the
+            // old words and the old colours, and rebuilt only the widgets that
+            // happened to depend on Directionality. That is how a screen came
+            // out half light and half dark. Keying the tree on the two settings
+            // rebuilds every route from scratch when one of them changes; the
+            // cost is that a switch returns to the home screen, which is what a
+            // language or theme change looks like in most apps anyway.
+            return KeyedSubtree(
+              key: ValueKey<String>('$arabic-$mode'),
+              child: Directionality(
+                textDirection: arabic ? TextDirection.rtl : TextDirection.ltr,
+                child: child ?? const SizedBox.shrink(),
+              ),
             );
           },
           themeMode: switch (mode) {
