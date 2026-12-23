@@ -200,6 +200,99 @@ class _HomePremiumState extends State<HomePremium> {
     ),
   ];
 
+  /// The design pages he can enter now, two to a row. They are not part of his
+  /// module grid, so the count on that grid stays his.
+  List<Widget> _designPages(BuildContext context) => [
+    _DesignPage(
+      key: const ValueKey('home-page-loads'),
+      title: tr('Loads'),
+      subtitle: tr('Areal loads, computed'),
+      icon: Icons.calculate_outlined,
+      onTap: () =>
+          Navigator.of(context)
+              .push(appRoute<void>((_) => const LoadsScreen())),
+    ),
+    _DesignPage(
+      key: const ValueKey('home-page-slabs'),
+      title: tr('Slabs'),
+      subtitle: tr('Panel by panel'),
+      icon: Icons.dashboard_customize_outlined,
+      onTap: () =>
+          Navigator.of(context).push(appRoute<void>((_) => const SlabScreen())),
+    ),
+    _DesignPage(
+      key: const ValueKey('home-page-bars'),
+      title: tr('Bars'),
+      subtitle: tr('A schedule per element'),
+      icon: Icons.table_rows_outlined,
+      onTap: () =>
+          Navigator.of(context)
+              .push(appRoute<void>((_) => const BarSchedulesScreen())),
+    ),
+    _DesignPage(
+      key: const ValueKey('home-page-inputs'),
+      title: tr('Inputs'),
+      subtitle: tr('Cover and fire'),
+      icon: Icons.tune_outlined,
+      onTap: () =>
+          Navigator.of(context)
+              .push(appRoute<void>((_) => const InputsScreen())),
+    ),
+    _DesignPage(
+      key: const ValueKey('home-page-model'),
+      title: tr('Model'),
+      subtitle: tr('Grid, columns, floors'),
+      icon: Icons.grid_on_outlined,
+      onTap: () =>
+          Navigator.of(context).push(appRoute<void>((_) => const PlanScreen())),
+    ),
+    _DesignPage(
+      key: const ValueKey('home-page-charts'),
+      title: tr('Charts'),
+      subtitle: tr('Interaction, live'),
+      icon: Icons.show_chart,
+      onTap: () =>
+          Navigator.of(context)
+              .push(appRoute<void>((_) => const ChartsScreen())),
+    ),
+    _DesignPage(
+      key: const ValueKey('home-page-geotech'),
+      title: tr('Geotech'),
+      subtitle: tr('Boreholes, piles'),
+      icon: Icons.terrain_outlined,
+      onTap: () =>
+          Navigator.of(context)
+              .push(appRoute<void>((_) => const GeotechScreen())),
+    ),
+    _DesignPage(
+      key: const ValueKey('home-page-aggregate'),
+      title: tr('Aggregate'),
+      subtitle: tr('Size, type, clear spacing'),
+      icon: Icons.grain_outlined,
+      onTap: () =>
+          Navigator.of(context)
+              .push(appRoute<void>((_) => const AggregateScreen())),
+    ),
+    _DesignPage(
+      key: const ValueKey('home-page-building'),
+      title: tr('Building'),
+      subtitle: tr('Elevation, floors, loads'),
+      icon: Icons.apartment_outlined,
+      onTap: () =>
+          Navigator.of(context)
+              .push(appRoute<void>((_) => const BuildingScreen())),
+    ),
+    _DesignPage(
+      key: const ValueKey('home-page-combined-footing'),
+      title: tr('Combined footing'),
+      subtitle: tr('Two columns, one base'),
+      icon: Icons.crop_landscape_outlined,
+      onTap: () =>
+          Navigator.of(context)
+              .push(appRoute<void>((_) => const CombinedFootingScreen())),
+    ),
+  ];
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -255,126 +348,22 @@ class _HomePremiumState extends State<HomePremium> {
                   const SizedBox(height: 20),
                   // The design pages he can enter now. They are not part of his
                   // eight-module grid, so the count on that grid stays his.
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _DesignPage(
-                          title: tr('Loads'),
-                          subtitle: tr('Areal loads, computed'),
-                          icon: Icons.calculate_outlined,
-                          onTap: () => Navigator.of(context)
-                              .push(appRoute<void>((_) => const LoadsScreen())),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: _DesignPage(
-                          title: tr('Slabs'),
-                          subtitle: tr('Panel by panel'),
-                          icon: Icons.dashboard_customize_outlined,
-                          onTap: () => Navigator.of(context)
-                              .push(appRoute<void>((_) => const SlabScreen())),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: _DesignPage(
-                          title: tr('Bars'),
-                          subtitle: tr('A schedule per element'),
-                          icon: Icons.table_rows_outlined,
-                          onTap: () => Navigator.of(context).push(
-                            appRoute<void>((_) => const BarSchedulesScreen()),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      const SizedBox(width: 0),
-                      Expanded(
-                        child: _DesignPage(
-                          title: tr('Inputs'),
-                          subtitle: tr('Cover and fire'),
-                          icon: Icons.tune_outlined,
-                          onTap: () => Navigator.of(
-                            context,
-                          ).push(appRoute<void>((_) => const InputsScreen())),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: _DesignPage(
-                          title: tr('Model'),
-                          subtitle: tr('Grid, columns, floors'),
-                          icon: Icons.grid_on_outlined,
-                          onTap: () => Navigator.of(context)
-                              .push(appRoute<void>((_) => const PlanScreen())),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: _DesignPage(
-                          title: tr('Charts'),
-                          subtitle: tr('Interaction, live'),
-                          icon: Icons.show_chart,
-                          onTap: () => Navigator.of(
-                            context,
-                          ).push(appRoute<void>((_) => const ChartsScreen())),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _DesignPage(
-                          title: tr('Geotech'),
-                          subtitle: tr('Boreholes, piles'),
-                          icon: Icons.terrain_outlined,
-                          onTap: () => Navigator.of(
-                            context,
-                          ).push(appRoute<void>((_) => const GeotechScreen())),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: _DesignPage(
-                          title: tr('Aggregate'),
-                          subtitle: tr('Size, type, clear spacing'),
-                          icon: Icons.grain_outlined,
-                          onTap: () => Navigator.of(context).push(
-                            appRoute<void>((_) => const AggregateScreen()),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: _DesignPage(
-                          title: tr('Building'),
-                          subtitle: tr('Elevation, floors, loads'),
-                          icon: Icons.apartment_outlined,
-                          onTap: () => Navigator.of(
-                            context,
-                          ).push(appRoute<void>((_) => const BuildingScreen())),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: _DesignPage(
-                          title: tr('Combined footing'),
-                          subtitle: tr('Two columns, one base'),
-                          icon: Icons.crop_landscape_outlined,
-                          onTap: () => Navigator.of(context).push(
-                            appRoute<void>(
-                              (_) => const CombinedFootingScreen(),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
+                  // Two to a row, the width of half the page less the gap: three
+                  // and four to a row broke words in half ("Com bine d foo ting"),
+                  // and a card whose title cannot be read is not a card.
+                  LayoutBuilder(
+                    builder: (context, c) {
+                      const gap = 12.0;
+                      final w = (c.maxWidth - gap) / 2;
+                      return Wrap(
+                        spacing: gap,
+                        runSpacing: gap,
+                        children: [
+                          for (final page in _designPages(context))
+                            SizedBox(width: w, child: page),
+                        ],
+                      );
+                    },
                   ),
 
                   const SizedBox(height: 26),
@@ -1236,6 +1225,7 @@ class _BarItem extends StatelessWidget {
 /// that compute rather than read, so they sit above his module grid.
 class _DesignPage extends StatelessWidget {
   const _DesignPage({
+    super.key,
     required this.title,
     required this.subtitle,
     required this.icon,
@@ -1251,17 +1241,13 @@ class _DesignPage extends StatelessWidget {
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.fromLTRB(14, 13, 14, 14),
+        // The card is paper and a hairline; the colour belongs to the element
+        // it names, and to nothing else on the card. A blue wash behind every
+        // tile is colour spent where it says nothing.
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              MColors.blue500.withValues(alpha: 0.18),
-              MColors.blue500.withValues(alpha: 0.05),
-            ],
-          ),
-          border: Border.all(color: MColors.blue500.withValues(alpha: 0.35)),
+          color: context.palette.card,
+          border: Border.all(color: context.palette.hairline),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
