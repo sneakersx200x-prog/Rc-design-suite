@@ -1031,6 +1031,10 @@ List<({String number, String title, DxfDocument sheet})> builtShopSheets({
   return sheets;
 }
 
+/// How many times a sheet may re-set a drawing's words before it reports
+/// that they do not reach the printed floor.
+const int kWordPasses = 5;
+
 /// S-05: the column details. One elevation and section for each distinct
 /// section in the building, drawn from the element module's own drawing at 1:1
 /// and scaled onto the sheet, with every group's bars in the sheet's schedule.
@@ -1686,31 +1690,44 @@ DxfDocument columnStoreySheet({
 
     double fitOf(DxfDocument d) {
       final ex = d.extent;
+      // 0.98 and 0.96, not 0.92 and 0.90: a drawing made mostly of words is
+      // scale-invariant, so growing its text only shrinks the fit and the
+      // printed size settles where the pad puts it. The pad IS the printed
+      // size, and at 0.92 it settled at 249 units - one short of the floor.
       return math.min(
-        0.92 * cellW / (ex.maxX - ex.minX),
-        0.90 * cellH / (ex.maxY - ex.minY),
+        0.98 * cellW / (ex.maxX - ex.minX),
+        0.96 * cellH / (ex.maxY - ex.minY),
       );
     }
 
-    // Two passes. The drawing is measured at its own text size, then its words
-    // are set so they PRINT at the sheet's 2.5 mm: at an A2 cell the fit is
-    // about six, and the drawing's own 140-unit words would come out at 8 mm
-    // and run off the left of the sheet. The second pass measures again,
-    // because smaller words make a slightly smaller drawing.
-    final one = column(1.0);
-    final fitOne = fitOf(one);
-    // The drawing's own smallest word, measured on the drawing itself: the
-    // scale that makes IT print at the sheet's 2.5 mm is the scale that makes
-    // every word on the sheet at least 2.5 mm. Guessing a base size here is how
-    // a sheet ends up with one label at 8 mm and a dimension at 2.2 mm.
-    final smallest = one.smallestText;
-    final wordScale =
-        (smallest <= 0 ? 1.0 : sheet.smallMm / (smallest * fitOne)).clamp(
-          0.05,
-          8.0,
-        );
-    final two = wordScale == 1.0 ? one : column(wordScale);
-    final fit = fitOf(two);
+    // The drawing is measured at its own text size, then its words are set so
+    // they PRINT at the sheet's 2.5 mm: at an A2 cell the fit is about six, and
+    // the drawing's own 140-unit words would come out at 8 mm and run off the
+    // left of the sheet. Every pass is measured again, because growing the
+    // words grows the drawing and shrinks the fit: one pass left S-05 printing
+    // its dimensions at 234 units, six short of the floor.
+    var wordScale = 1.0;
+    var two = column(wordScale);
+    var fit = fitOf(two);
+    var printedMm = two.smallestText * fit;
+    for (
+      var pass = 0;
+      pass < kWordPasses && printedMm < sheet.smallMm;
+      pass++
+    ) {
+      final smallest = two.smallestText;
+      if (smallest <= 0 || fit <= 0) break;
+      wordScale = (wordScale * sheet.smallMm * 1.004 / printedMm).clamp(
+        0.05,
+        12.0,
+      );
+      two = column(wordScale);
+      fit = fitOf(two);
+      printedMm = two.smallestText * fit;
+    }
+    // A loop that cannot reach the floor says so on the sheet. A drawing that
+    // keeps shrinking to make its words fit ends up unreadable and silent.
+    final wordsReadable = printedMm >= sheet.smallMm;
     final e = two.extent;
     final w = e.maxX - e.minX, h = e.maxY - e.minY;
     final col = i % perRow;
@@ -1723,6 +1740,16 @@ DxfDocument columnStoreySheet({
       dy: cy - e.minY * fit,
       scale: fit,
     );
+    if (!wordsReadable) {
+      doc.text(
+        'TEXT NOT LEGIBLE: the smallest word on this drawing prints at '
+        '${printedMm.toStringAsFixed(0)} units, under the 250 the sheet needs',
+        x: cx,
+        y: cy - sheet.textMm * 2,
+        heightMm: sheet.textMm,
+        layer: DxfLayers.warn,
+      );
+    }
     doc.text(
       '${g.bMm.toStringAsFixed(0)} x ${g.hMm.toStringAsFixed(0)}   '
       'FLOOR $storey   ${g.code} (floors $firstFloor-$lastFloor)   '

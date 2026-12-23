@@ -623,6 +623,10 @@ void _viewGeometry(
   // drawn runs through it; one that cannot be placed is left out rather than
   // printed across a bar.
   for (final t in view.texts) {
+    // The module's own "S2 TOP" is dropped here and written below as a mark
+    // beside the bar it names: the module places it on the bar's centreline,
+    // where the waist's concrete line runs through the words.
+    if (t.text.trim() == 'S2 TOP') continue;
     final p = at(t.at);
     final h = math.max(
       sheet.smallMm,
@@ -679,8 +683,11 @@ void _viewGeometry(
       final low = midOf(flats.first);
       final lowP = at(SheetPoint(low.x, low.y));
       markAt('S1A', lowP, -markH * 1.2, -markH * 1.8);
-      // The module already labels the top bar "S2 TOP"; a second S2 beside it
-      // is the same bar named twice.
+      // The top bar, named beside its own line: the module writes "S2 TOP" on
+      // the bar's centreline, where the waist's concrete line crosses it.
+      final top = midOf(flats.last);
+      final topP = at(SheetPoint(top.x, top.y));
+      markAt('S2', topP, -markH * 1.2, markH * 1.6);
     }
   }
 
