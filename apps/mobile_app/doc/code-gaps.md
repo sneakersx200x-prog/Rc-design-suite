@@ -262,3 +262,27 @@ Also from the same appendix: Eq 4-30 is printed in N/mm2 in the middle of a page
 of kg/cm2 equations. A reader who takes the page's unit gets a factor of ten.
 Any equation in lib/ sourced from 4-30 has to be checked for its own unit, not
 its neighbours'.
+
+## Assumptions the engines design on (Dec 24 2026)
+
+A check that reads a value the screen never asks for is not a missing check: it
+is a check made on an assumption. The distinction matters because an assumption
+in the safe direction closes the question, and one in the other direction opens
+a defect. Two are known today, both in the beam path:
+
+- **Bearing width.** `beam_design.dart` passes `inp.columnWidthM * 1000`, the
+  project's column width, not the column's dimension along the beam. A 300 x 600
+  column carrying a beam on its 300 face is read as 500. The allowed bearing
+  load is then larger than the real one, so this assumption is **not** in the
+  safe direction and is the first of the two to fix.
+- **Unbraced lateral length.** `beam_design.dart` takes the longest span. A beam
+  braced at mid-span is designed as if it were not, which is conservative, but
+  it is still an assumption a person is entitled to see.
+
+Rule for both, and for anything found later: **a conservative assumption gets
+written down; a non-conservative one gets fixed.** Both are recorded, one waits.
+
+The list to build next, so a person can see the ground they are standing on:
+bearing width, unbraced length, effective span (cl 6-3-1-2, whose rule in
+lib/beam_span.dart no engine calls), ke, and any other number an engine supplies
+for itself.
