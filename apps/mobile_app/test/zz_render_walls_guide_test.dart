@@ -48,7 +48,11 @@ Future<void> _loadFonts() async {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(_loadFonts);
-  for (final c in [('ar', 'light', 'guide'), ('ar', 'light', 'walls'), ('ar', 'light', 'guide-empty')]) {
+  for (final c in [
+    ('ar', 'light', 'guide'),
+    ('ar', 'light', 'walls'),
+    ('ar', 'light', 'guide-empty'),
+  ]) {
     testWidgets('walls ${c.$3} ${c.$1} ${c.$2}', (t) async {
       AppState.instance.project = Project(
         name: 'r',
