@@ -11,8 +11,6 @@ import 'column_convergence.dart';
 import 'column_engine.dart';
 import 'column_reference.dart';
 import 'family_verdict.dart';
-// — from schedule/all-elements —
-import 'cover_inputs.dart';
 import 'bar_schedules.dart';
 import 'design/bar_schedule_table.dart';
 import 'design/sheet_scaffold.dart';
@@ -1029,7 +1027,6 @@ class _ColumnScreenState extends State<ColumnScreen> {
         value: g.concreteM3.toStringAsFixed(3),
         unit: 'm³',
       ),
-      // — from schedule/all-elements —
       SheetValue(
         label: tr('Main steel'),
         value: g.mainSteelKg.toStringAsFixed(1),

@@ -359,7 +359,6 @@ class _PileCapScreenState extends State<PileCapScreen> {
         value: r.fs.toStringAsFixed(1),
         unit: 'N/mm²',
       ),
-      // — from schedule/all-elements —
       SheetValue(
         label: 'Crack width  wk',
         value: r.wk.toStringAsFixed(3),

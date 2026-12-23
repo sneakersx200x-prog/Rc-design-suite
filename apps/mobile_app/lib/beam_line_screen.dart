@@ -379,7 +379,6 @@ class BeamLineScreen extends StatelessWidget {
                         '${b.weightKg.toStringAsFixed(1)} kg',
             ),
           const SizedBox(height: 10),
-          // — from schedule/all-elements —
           const Text(
             'BAR SCHEDULE',
             style: TextStyle(

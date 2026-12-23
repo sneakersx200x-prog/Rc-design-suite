@@ -376,7 +376,6 @@ class _FootingScreenState extends State<FootingScreen> {
         value: f.excavationM3.toStringAsFixed(2),
         unit: 'm³',
       ),
-      // — from schedule/all-elements —
       SheetValue(
         label: 'Mesh steel',
         value: f.kgMesh.toStringAsFixed(1),
