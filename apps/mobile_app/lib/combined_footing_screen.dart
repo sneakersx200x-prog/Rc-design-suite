@@ -60,6 +60,8 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
       // A value the project has not set is not a design: the strip names it
       // and the state chip reads INVALID INPUT.
       unsetInputs: [
+        if (haunchFromAppState().combinedFootingMm == null)
+          'combined footing haunch thickness',
         ...coverReadinessFromAppState().unset,
         // f_cu and f_y: the engine would design on its own 30/400 otherwise.
         ...materialsFromAppState().unset,
@@ -346,6 +348,12 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
           i.qAllKnm2,
           (v) => _set(i.copyWith(qAllKnm2: v)),
         ),
+        // The haunch: the engine's own 300 mm answered for it and no field
+        // existed, so the depth was designed on a number the project never set.
+        _numField(tr('Haunch mm'), i.minThicknessMm, (v) {
+          AppState.instance.touch('footings', 'haunchCombined', v);
+          _set(i.copyWith(minThicknessMm: v));
+        }),
         _numField(tr('fcu N/mm²'), i.fcu, (v) => _set(i.copyWith(fcu: v))),
         _numField(tr('fy N/mm²'), i.fy, (v) => _set(i.copyWith(fy: v))),
       ]),

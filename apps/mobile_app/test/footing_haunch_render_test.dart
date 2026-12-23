@@ -11,8 +11,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:astruct/app_state.dart';
 import 'package:astruct/footing_screen.dart';
 import 'package:astruct/footings_project.dart';
+import 'package:astruct/project_store.dart';
 
 Future<void> _loadFonts() async {
   for (final entry in {
@@ -50,5 +52,50 @@ void main() {
       find.byType(Scaffold).first,
       matchesGoldenFile('goldens/x_footings_haunch.png'),
     );
+  });
+
+  testWidgets('a project without the haunch is refused, not designed', (
+    t,
+  ) async {
+    AppState.instance.project = Project(name: 'no-haunch', modules: const {});
+    AppState.instance.revision.value++;
+    t.view.physicalSize = const Size(360, 780);
+    t.view.devicePixelRatio = 1.0;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(
+      const MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: FootingScreen(),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.textContaining('No footing is designed yet'), findsOneWidget);
+    await t.tap(find.text('INPUTS'));
+    await t.pumpAndSettle();
+    expect(find.text('Haunch mm'), findsOneWidget);
+    AppState.instance.project = null;
+  });
+
+  testWidgets('a project with the haunch designs', (t) async {
+    // The module map directly: the reader looks for a num under this key.
+    AppState.instance.project = Project(
+      name: 'haunch',
+      modules: {
+        'footings': {'haunchSingle': 450.0},
+      },
+    );
+    AppState.instance.revision.value++;
+    t.view.physicalSize = const Size(360, 780);
+    t.view.devicePixelRatio = 1.0;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(
+      const MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: FootingScreen(),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.textContaining('No footing is designed yet'), findsNothing);
+    AppState.instance.project = null;
   });
 }

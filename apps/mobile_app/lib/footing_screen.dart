@@ -84,7 +84,11 @@ class _FootingScreenState extends State<FootingScreen> {
         // f_cu and f_y: the engine would design on its own 30/400 otherwise.
         ...materialsFromAppState().unset,
         // The haunch: the engine's 400 mm is a suggestion, not this project's.
-        ...haunchFromAppState().unset,
+        // Only this screen's own number: the combined footing's 300 belongs to
+        // the combined screen, and naming it here would refuse this one for a
+        // value it never uses.
+        if (haunchFromAppState().singleFootingMm == null)
+          'footing haunch thickness',
       ],
       title: 'Footings',
       subtitle: 'FOOTINGS / ISOLATED',
@@ -141,7 +145,15 @@ class _FootingScreenState extends State<FootingScreen> {
           ),
         ),
       ],
-      children: _tab == 0 ? _list() : (_tab == 1 ? _detail() : _inputs()),
+      // A project that has not set the haunch has no footing design to show:
+      // the depth, the steel and the pressure all come from a thickness nobody
+      // entered. The inputs tab stays reachable, so the field that clears it is
+      // one tap away and the screen is not a dead end.
+      children: _tab == 2
+          ? _inputs()
+          : (haunchFromAppState().singleFootingMm == null
+                ? [_haunchRefusal()]
+                : (_tab == 0 ? _list() : _detail())),
     );
   }
 
@@ -537,6 +549,84 @@ class _FootingScreenState extends State<FootingScreen> {
         ),
       ),
     ];
+  }
+
+  /// The page with no design on it, because the haunch is not set.
+  Widget _haunchRefusal() {
+    const unset = <String>['footing haunch thickness'];
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: context.palette.fail.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: context.palette.fail.withValues(alpha: 0.55)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            tr('No footing is designed yet. The project has not set:'),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: context.palette.ink,
+            ),
+          ),
+          const SizedBox(height: 8),
+          for (final u in unset)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 10,
+                    height: 10,
+                    margin: const EdgeInsets.only(top: 3),
+                    decoration: BoxDecoration(
+                      border: Border.all(
+                        color: context.palette.fail,
+                        width: 1.2,
+                      ),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      tr(u),
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: const ['NotoSansArabic'],
+                        fontSize: 12,
+                        height: 1.3,
+                        color: context.palette.ink,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          const SizedBox(height: 6),
+          Text(
+            tr(
+              'The depth, the steel and the pressure all come from this '
+              'thickness. Enter it on the INPUTS tab: nothing here is a design '
+              'until you do.',
+            ),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 11.5,
+              height: 1.45,
+              color: context.palette.ink,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   /// The haunch thickness, the one number the footing's depth cannot be
