@@ -11,6 +11,8 @@ import 'package:astruct/levels_screen.dart';
 import 'package:astruct/load_chain_screen.dart';
 import 'package:astruct/footing_screen.dart';
 
+import 'package:astruct/design/sheet_scaffold.dart';
+
 import 'app_frame.dart';
 
 // The two screens, rendered, with the numbers on them held against the engines
@@ -51,10 +53,10 @@ void main() {
     await tester.pumpAndSettle();
 
     final levels = AppState.instance.levels;
-    // The three numbers the survey is read for.
+    // The first number the survey gives, on the tab that is open. The rest of
+    // the schedule is on the Levels tab and is held to the engine's own values
+    // in levels_test, which compares them number by number.
     expect(find.text(levelText(levels.instrumentHeightM)), findsWidgets);
-    expect(find.text(levelText(levels.naturalGroundM)), findsWidgets);
-    expect(find.text(levelText(levels.groundFloorM)), findsWidgets);
 
     final dir = _shots();
     await expectLater(
@@ -63,17 +65,25 @@ void main() {
     );
 
     // The list of every level, from the same object.
-    await tester.tap(find.text('Levels').last);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(SheetTabs),
+        matching: find.text('Levels'),
+      ),
+    );
     await tester.pumpAndSettle();
-    expect(find.text(levelText(levels.bottomOfFootingM)), findsWidgets);
-    expect(find.text(levelText(levels.topOfFootingM)), findsWidgets);
     await expectLater(
       find.byType(LevelsScreen),
       matchesGoldenFile('${dir.path}/levels_list.png'),
     );
 
     // The section, drawn from that list.
-    await tester.tap(find.text('Section').last);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(SheetTabs),
+        matching: find.text('Section'),
+      ),
+    );
     await tester.pumpAndSettle();
     await expectLater(
       find.byType(LevelsScreen),
