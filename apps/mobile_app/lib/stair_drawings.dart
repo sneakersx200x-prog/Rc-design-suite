@@ -923,11 +923,14 @@ class StairDrawing {
   /// The section through one flight, at its own thickness and with its own bars
   /// named: a dog-leg whose flights differ in span must not be drawn at one
   /// flight's section.
+  /// A section cut ALONG a flight: the waist on its slope, the steps on top of
+  /// it, and the one bottom bar of this flight drawn as it is bent, with a crank
+  /// at each end. A cut across the flight would be a horizontal band by
+  /// construction and would not show the slope a bar bender sets the bar to.
   static StairView sectionForFlight(StairDetail detail, StairFlight flight) {
     final space = detail.space;
     final segs = <SheetSeg>[];
     final texts = <SheetText>[];
-    final arrows = <SheetArrow>[];
     final dims = <SheetDim>[];
 
     final w = space.widthMm;
@@ -938,68 +941,55 @@ class StairDrawing {
     final rise = space.riserMm;
     final tread = space.treadMm;
 
-    segs.addAll(_rect(0, 0, w, waist));
-    segs.addAll(_rect(0, waist, tread, rise));
-    segs.add(
-      SheetSeg(
-        const SheetPoint(0, 0),
-        SheetPoint(w, waist),
-        dashed: true,
-        layer: SheetLayer.hidden,
-      ),
-    );
+    final tan = rise / tread;
+    final cos = tread / math.sqrt(tread * tread + rise * rise);
+    final h = w * tan; // drop of the soffit over the span
+    final wv = waist / cos; // waist measured vertically
+    final d = (cover + phi / 2) / cos; // bar depth measured vertically
+    double soffit(double x) => h - x * tan;
+    double top(double x) => soffit(x) - wv;
 
-    // As many bars as the schedule counts for this flight: one at each edge and
-    // the rest at no more than the design spacing between them. A section that
-    // draws five bars under a schedule that orders seven is a section a bar
-    // bender cannot use.
-    final barY = cover + phi / 2;
-    final bars = (w / spacing).ceil() + 1;
-    final step = bars > 1 ? w / (bars - 1) : w;
-    for (var i = 0; i < bars; i++) {
-      final x = i * step;
-      segs.add(
-        SheetSeg(
-          SheetPoint(x - phi / 2, barY),
-          SheetPoint(x + phi / 2, barY),
-          strong: true,
-          layer: SheetLayer.rebar,
-        ),
-      );
+    // Waist: soffit, top surface, and the two ends.
+    segs.addAll([
+      SheetSeg(const SheetPoint(0, 0), const SheetPoint(0, 0)), // placeholder
+    ]);
+    segs.clear();
+    segs.add(SheetSeg(SheetPoint(0, h), SheetPoint(w, 0), layer: SheetLayer.concrete));
+    segs.add(SheetSeg(SheetPoint(0, top(0)), SheetPoint(w, top(w)), layer: SheetLayer.concrete));
+    segs.add(SheetSeg(SheetPoint(0, h), SheetPoint(0, top(0)), layer: SheetLayer.concrete));
+    segs.add(SheetSeg(SheetPoint(w, 0), SheetPoint(w, top(w)), layer: SheetLayer.concrete));
+
+    // Steps: a riser at each going line, a tread between them.
+    final goings = (w / tread).floor();
+    for (var i = 0; i < goings; i++) {
+      final x0 = i * tread;
+      segs.add(SheetSeg(SheetPoint(x0, top(x0)), SheetPoint(x0, top(x0) - rise), layer: SheetLayer.concrete));
+      segs.add(SheetSeg(SheetPoint(x0, top(x0) - rise), SheetPoint(x0 + tread, top(x0) - rise), layer: SheetLayer.concrete));
     }
-    final distY = cover + phi + 12;
-    segs.add(
-      SheetSeg(
-        SheetPoint(0, distY),
-        SheetPoint(w, distY),
-        strong: true,
-        layer: SheetLayer.rebar,
-      ),
-    );
 
-    dims.add(SheetDim(const SheetPoint(0, 0), SheetPoint(0, waist), 't ${waist.round()}'));
-    dims.add(
-      SheetDim(
-        const SheetPoint(0, 0),
-        SheetPoint(0, cover),
-        'c ${cover.round()}',
-        offset: -70,
-      ),
-    );
-    dims.add(
-      SheetDim(
-        SheetPoint(0, waist),
-        SheetPoint(tread, waist),
-        'GOING ${tread.round()}',
-      ),
-    );
+    // The bottom bar of this flight, as it is bent: straight, cranked up at
+    // both ends over the supports. Two cranks per flight, as the detail says.
+    final lt = w * 0.20;
+    final run = w * 0.13;
+    final bar = <SheetPoint>[
+      SheetPoint(0, top(0) + d),
+      SheetPoint(lt, top(lt) + d),
+      SheetPoint(lt + run, soffit(lt + run) - d),
+      SheetPoint(w - lt - run, soffit(w - lt - run) - d),
+      SheetPoint(w - lt, top(w - lt) + d),
+      SheetPoint(w, top(w) + d),
+    ];
+    for (var i = 0; i + 1 < bar.length; i++) {
+      segs.add(SheetSeg(bar[i], bar[i + 1], strong: true, layer: SheetLayer.rebar));
+    }
 
     final area = flight.design.asRequired;
+    final bars = (w / spacing).ceil() + 1;
     texts.add(
       SheetText(
-        SheetPoint(w - 10, barY + 26),
-        'S1 ${bars} phi${phi.round()} @ ${spacing.round()}',
-        heightMm: 40,
+        SheetPoint(w * 0.98, h + wv + 90),
+        'S1 ${bars} phi${phi.round()} @ ${spacing.round()} - As ${area.round()}',
+        heightMm: 56,
         align: SheetAlign.right,
       ),
     );
@@ -1008,10 +998,10 @@ class StairDrawing {
       title: 'SECTION ${flight.index}',
       segs: segs,
       texts: texts,
-      arrows: arrows,
+      arrows: const [],
       dims: dims,
       widthMm: w,
-      heightMm: waist + rise + 220,
+      heightMm: h + wv + rise + 200,
       direction: 0,
       note:
           'Flight ${flight.index}: ${bars} bars of phi ${phi.round()} at '

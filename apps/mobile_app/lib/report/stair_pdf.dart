@@ -114,8 +114,11 @@ class StairPdfReport {
     final tableH = 26.0 + 15.0 * (detail.marks.length + 2);
     final tableTop = h - 66.0 - tableH;
     final bandH = tableTop - 8.0 - bandTop;
-    final topH = bandH * 0.58;
-    final bottomH = bandH - topH;
+    // The sections are wide and flat: a cell twice their height is a cell half
+    // full. They take the height their drawing needs and the plan and the
+    // elevation take the rest.
+    final bottomH = math.min(bandH * 0.46, 210.0);
+    final topH = bandH - bottomH;
     final planW = w * 0.40;
     final sideW = w * 0.25;
 
@@ -389,7 +392,35 @@ class StairPdfReport {
     }
     canvas
       ..setFillColor(ReportShell.muted)
-      ..drawString(font, minPt, '1:$nice', x0 + cellW - 30, yTop - 13);
+      ..drawString(font, minPt, '1:$nice', x0 + cellW - 34, yTop - 13);
+
+    // A ratio is not enough once the sheet is photographed or reduced: the bar
+    // is the length itself, in metres, at this view's own scale.
+    final barMetres = _niceMetres(84 / scale / 1000);
+    final barPt = barMetres * 1000 * scale;
+    final barRight = x0 + cellW - 10;
+    final barLeft = barRight - barPt;
+    final barY = yTop - 27;
+    if (barLeft > x0 + 60) {
+      canvas
+        ..setStrokeColor(ReportShell.muted)
+        ..setLineWidth(0.6)
+        ..moveTo(barLeft, barY)
+        ..lineTo(barRight, barY)
+        ..moveTo(barLeft, barY - 2.5)
+        ..lineTo(barLeft, barY + 2.5)
+        ..moveTo(barRight, barY - 2.5)
+        ..lineTo(barRight, barY + 2.5)
+        ..strokePath()
+        ..setFillColor(ReportShell.muted)
+        ..drawString(
+          font,
+          minPt,
+          '${barMetres % 1 == 0 ? barMetres.round() : barMetres} m',
+          barLeft - 22,
+          barY - 2.5,
+        );
+    }
   }
 
   /// Which flights a mark serves: a bar over the landing serves the landings,
@@ -408,6 +439,16 @@ class StairPdfReport {
     final spacing = math.max(fl.design.spacingMm, 1.0);
     final n = ((detail.space.widthMm - spacing / 2) / spacing).floor();
     return '${math.max(n, 1)} phi${detail.barDiaMm.round()}';
+  }
+
+  /// A round length in metres for the scale bar, so the bar reads 1 m or 5 m
+  /// and never 1.37 m.
+  static double _niceMetres(double metres) {
+    const steps = [0.25, 0.5, 1.0, 2.0, 5.0, 10.0, 20.0];
+    for (final s in steps) {
+      if (metres <= s) return s;
+    }
+    return steps.last;
   }
 
   static int _niceScale(double ratio) {
