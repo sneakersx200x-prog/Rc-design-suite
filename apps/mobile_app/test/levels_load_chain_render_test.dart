@@ -9,6 +9,7 @@ import 'package:astruct/app_state.dart';
 import 'package:astruct/levels.dart';
 import 'package:astruct/levels_screen.dart';
 import 'package:astruct/load_chain_screen.dart';
+import 'package:astruct/footing_screen.dart';
 
 import 'app_frame.dart';
 
@@ -118,6 +119,30 @@ void main() {
     await expectLater(
       find.byType(LoadChainScreen),
       matchesGoldenFile('${dir.path}/load_chain_totals.png'),
+    );
+  });
+
+  testWidgets('the footings screen starts from the model\'s columns', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(appFrame(const FootingScreen()));
+    await tester.pumpAndSettle();
+
+    // The first row is C1, on the load the chain gives it, and it says its
+    // moment has not been entered rather than printing a zero.
+    expect(find.text('C1'), findsWidgets);
+    // The row list is the INPUTS tab.
+    await tester.tap(find.text('INPUTS').last);
+    await tester.pumpAndSettle();
+
+    final dir = _shots();
+    await expectLater(
+      find.byType(FootingScreen),
+      matchesGoldenFile('${dir.path}/footings_from_model.png'),
     );
   });
 }

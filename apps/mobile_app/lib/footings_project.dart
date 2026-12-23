@@ -12,7 +12,9 @@
 // a design, and nothing on the screen calls them anything else.
 import 'dart:convert';
 
+import 'building_model.dart';
 import 'footing_engine.dart';
+import 'load_chain.dart';
 
 /// Where the axial load on a footing came from. Four states, and they are not
 /// interchangeable: a footing designed on a number nobody can trace is the
@@ -128,7 +130,49 @@ class FootingsProject {
   FootingsProject({
     List<FootingColumn>? columns,
     this.config = const FootingsConfig(),
+    this.seededFromModel = false,
   }) : columns = columns ?? starterColumns();
+
+  /// True when the rows came from the model's own columns rather than from the
+  /// starter example. The app seeds a project once and then leaves the list to
+  /// him: a redesign must not overwrite a moment he typed. Not final: a list
+  /// read back from the project file is his too, and the reader marks it.
+  bool seededFromModel;
+
+  /// One row per column the model actually has, carrying the load the load
+  /// chain gives that column.
+  ///
+  /// This is the fix for the defect the chain found: the footings screen used
+  /// to open on four example rows with typed loads (C1 1500 kN for a column the
+  /// chain says carries 481.99), and a footing designed on an example is a
+  /// footing designed on the wrong number. The moments are not known here, so
+  /// the rows are marked as not having them instead of carrying a zero that
+  /// reads like one.
+  factory FootingsProject.fromModel(BuildingModel model, LoadChain chain) {
+    final rows = <FootingColumn>[];
+    for (final c in model.columns) {
+      final perFloor = chain
+          .arrivingAt(c.id)
+          .fold(0.0, (a, l) => a + l.loadKN);
+      rows.add(
+        FootingColumn(
+          code: c.id,
+          type: switch (c.kind) {
+            'corner' => FootingType.corner,
+            'edge' => FootingType.edge,
+            _ => FootingType.interior,
+          },
+          puKN: perFloor * model.floors,
+          columnBMm: model.columnSideM * 1000,
+          columnHMm: model.columnSideM * 1000,
+          mxKNm: 0,
+          myKNm: 0,
+          momentsEntered: false,
+        ),
+      );
+    }
+    return FootingsProject(columns: rows, seededFromModel: true);
+  }
 
   /// The project the app is working on. One instance, so a column the engineer
   /// edits on the footings screen is the same column the schedules and the
@@ -162,6 +206,9 @@ class FootingsProject {
         'h': c.columnHMm,
         'Mx': c.mxKNm,
         'My': c.myKNm,
+        // Whether the two moments are his. A row saved without this flag would
+        // come back claiming a zero moment it never had.
+        'moments': c.momentsEntered,
         'dowels': c.dowelCount,
         'manualOverride': c.manualOverride,
         'linkedColumns': c.linkedColumnCodes,
@@ -234,6 +281,8 @@ class FootingsProject {
     if (columnHMm != null) c.columnHMm = columnHMm;
     if (dowelCount != null) c.dowelCount = dowelCount;
     if (type != null) c.type = type;
+    // A moment he types is his, and the row stops calling itself axial only.
+    if (mxKNm != null || myKNm != null) c.momentsEntered = true;
   }
 
   /// Take the axial loads from the project's load chain.

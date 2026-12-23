@@ -83,6 +83,7 @@ class AppState {
     adoptStoredTheme();
     adoptFootings();
     loadStairs();
+    seedFootingsFromModel();
     // Nothing of his ships. A fresh install opens on an empty project of its
     // own and no other: his building is his data, and a build handed out in
     // public must not carry it. His own copy lives in the app's storage on his
@@ -114,6 +115,7 @@ class AppState {
       adoptStoredTheme();
       adoptFootings();
       loadStairs();
+    seedFootingsFromModel();
       lastActionError = null;
       _bump();
       return p;
@@ -154,6 +156,7 @@ class AppState {
     adoptStoredTheme();
     adoptFootings();
     loadStairs();
+    seedFootingsFromModel();
     startedOnOpen = true;
     store.setActive(p);
     store.saveSoon(p);
@@ -203,9 +206,13 @@ class AppState {
   /// thing the footings screen has always opened on, and nothing is drawn from
   /// them until he edits one and it is saved.
   void adoptFootings() {
-    FootingsProject.shared =
-        FootingsProject.fromJson(project?.modules['footings']?['list']) ??
-        FootingsProject();
+    final saved = FootingsProject.fromJson(
+      project?.modules['footings']?['list'],
+    );
+    // A list the project kept is his: it is not the starter example, and the
+    // seeding below must not replace it with rows made from the model.
+    if (saved != null) saved.seededFromModel = true;
+    FootingsProject.shared = saved ?? FootingsProject();
   }
 
   /// Writes the footings back into the project file. Called by the footings
@@ -366,6 +373,20 @@ class AppState {
     final d = FootingsProject.shared.design();
     if (d.results.isEmpty) return 0.60;
     return d.maxThicknessMm / 1000.0;
+  }
+
+  /// Gives the footings screen one row per column this model has, on the loads
+  /// the chain computes, the first time the project is opened.
+  ///
+  /// Once only: after that the list is his, and a redesign must not overwrite a
+  /// moment he typed. A project whose footings already came from a model keeps
+  /// them; the starter example is only what an older project without one still
+  /// opens on.
+  void seedFootingsFromModel() {
+    if (FootingsProject.shared.seededFromModel) return;
+    final m = model;
+    if (m.columns.isEmpty) return;
+    FootingsProject.shared = FootingsProject.fromModel(m, LoadChain.build(m));
   }
 
   /// The project's levels: the survey's datum, the model's heights, and the

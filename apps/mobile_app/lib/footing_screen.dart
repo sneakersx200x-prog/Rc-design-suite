@@ -364,6 +364,22 @@ class _FootingScreenState extends State<FootingScreen> {
                 ),
             ],
           ),
+          // Its own line, not a chip in the header row: on a 360 dp phone the
+          // header with the size on it has no room left, and the sentence that
+          // says the moment is missing must not be the thing that gets cut.
+          if (!c.momentsEntered) ...[
+            const SizedBox(height: 4),
+            Text(
+              tr('axial only, moment not entered'),
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 9,
+                fontWeight: FontWeight.w700,
+                color: context.palette.review,
+              ),
+            ),
+          ],
           const SizedBox(height: 6),
           Wrap(
             spacing: 10,
@@ -417,11 +433,11 @@ class _FootingScreenState extends State<FootingScreen> {
               _numField(tr('Mx kNm'), c.mxKNm, (v) {
                 _project.update(i, mxKNm: v);
                 _redesign();
-              }),
+              }, blank: !c.momentsEntered),
               _numField(tr('My kNm'), c.myKNm, (v) {
                 _project.update(i, myKNm: v);
                 _redesign();
-              }),
+              }, blank: !c.momentsEntered),
               _numField(tr('column b mm'), c.columnBMm, (v) {
                 _project.update(i, columnBMm: v);
                 _redesign();
@@ -439,8 +455,15 @@ class _FootingScreenState extends State<FootingScreen> {
 
   /// A number the engineer types. Arabic-Indic digits are the normal input on
   /// his keyboard, so every field parses through parseNumber.
-  Widget _numField(String label, double value, ValueChanged<double> onValue) {
-    final text = value == value.roundToDouble()
+  Widget _numField(
+    String label,
+    double value,
+    ValueChanged<double> onValue, {
+    bool blank = false,
+  }) {
+    final text = blank
+        ? ''
+        : value == value.roundToDouble()
         ? value.toStringAsFixed(0)
         : value.toString();
     return SizedBox(
