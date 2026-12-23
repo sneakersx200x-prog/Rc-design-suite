@@ -10,10 +10,10 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:monsha/app_state.dart';
-import 'package:monsha/column_screen.dart';
-import 'package:monsha/project_store.dart';
-import 'package:monsha/design/tie_detail_drawing.dart';
+import 'package:astruct/app_state.dart';
+import 'package:astruct/column_screen.dart';
+import 'package:astruct/project_store.dart';
+import 'package:astruct/design/tie_detail_drawing.dart';
 
 Future<void> _loadFonts() async {
   for (final entry in {
@@ -32,8 +32,12 @@ void main() {
   setUpAll(_loadFonts);
 
   Future<void> open(WidgetTester tester, String language, String theme) async {
-    AppState.instance.project =
-        Project(name: 'tie', modules: {'app': {'language': language, 'theme': theme}});
+    AppState.instance.project = Project(
+      name: 'tie',
+      modules: {
+        'app': {'language': language, 'theme': theme},
+      },
+    );
     AppState.instance.revision.value++;
     tester.view.physicalSize = const Size(1080, 7200);
     tester.view.devicePixelRatio = 3.0;
@@ -47,16 +51,22 @@ void main() {
   for (final (language, theme) in [('en', 'dark'), ('ar', 'light')]) {
     testWidgets('the tie block, $language $theme', (tester) async {
       await open(tester, language, theme);
-      await expectLater(find.byKey(const ValueKey('tie-block')),
-          matchesGoldenFile('goldens/column_tie_block_${language}_$theme.png'));
+      await expectLater(
+        find.byKey(const ValueKey('tie-block')),
+        matchesGoldenFile('goldens/column_tie_block_${language}_$theme.png'),
+      );
     });
   }
 
   testWidgets('the tie drawing alone', (tester) async {
     await open(tester, 'en', 'dark');
-    await expectLater(find.byType(TieDetailDrawing),
-        matchesGoldenFile('goldens/tie_detail_drawing.png'));
-    await expectLater(find.byType(TieSpacingDrawing),
-        matchesGoldenFile('goldens/tie_spacing_drawing.png'));
+    await expectLater(
+      find.byType(TieDetailDrawing),
+      matchesGoldenFile('goldens/tie_detail_drawing.png'),
+    );
+    await expectLater(
+      find.byType(TieSpacingDrawing),
+      matchesGoldenFile('goldens/tie_spacing_drawing.png'),
+    );
   });
 }

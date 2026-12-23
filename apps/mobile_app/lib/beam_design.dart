@@ -542,27 +542,26 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
 }
 
 final _dummy = BeamResult(
-  0,
-  0,
-  0,
-  0,
-  0,
-  0,
-  0,
-  0,
-  0,
-  '',
-  '',
-  0,
-  0,
-  0,
-  0,
-  0,
-  0,
-  0,
-  0,
-  0,
-  0,
+  0, // dBottom
+  0, // dTop
+  0, // asMin
+  0, // asPos
+  0, // asNegLeft
+  0, // asNegRight
+  0, // muLimTop
+  0, // q
+  0, // qcu
+  '', // qBoundary
+  '', // asBoundary
+  0, // sSupport
+  0, // sCalc
+  0, // sMax
+  0, // asv
+  0, // asvReq
+  0, // count
+  0, // linkBarLength
+  0, // stirrupKg
+  0, // qUmax
   StirrupDetail.of(
     bMm: 0,
     hMm: 0,
@@ -574,7 +573,7 @@ final _dummy = BeamResult(
     count: 0,
     innerTieCount: 0,
   ),
-  2,
+  2, // legs
 );
 
 /// The fire line, read from the cover he typed rather than from a sentence

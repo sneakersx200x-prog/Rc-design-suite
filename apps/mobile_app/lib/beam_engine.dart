@@ -159,6 +159,20 @@ BeamResult designBeam({
       0,
       0,
       qUmax,
+      // No tie is cut for a section that cannot be designed: the count is zero
+      // and the drawing has nothing to show. The legs are still carried.
+      StirrupDetail.of(
+        bMm: width,
+        hMm: depth,
+        coverMm: cover,
+        diaMm: stirrupBar,
+        barDiaMm: bottomBar,
+        spacingMidMm: 0,
+        spacingEndMm: 0,
+        count: 0,
+        innerTieCount: 0,
+      ),
+      stirrupLegs,
     );
   }
   final asv = stirrupLegs * 3.141592653589793 * stirrupBar * stirrupBar / 4;

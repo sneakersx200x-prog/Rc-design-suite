@@ -27,13 +27,13 @@ extension BarShapeText on BarShape {
   };
 
   String get description => switch (this) {
-        BarShape.bottomStraight => 'bottom straight',
-        BarShape.bottomBentUp => 'bottom bent-up',
-        BarShape.topContinuous => 'top continuous',
-        BarShape.extraTopLeft => 'extra top left',
-        BarShape.extraTopRight => 'extra top right',
-        BarShape.stirrup => 'stirrups, closed, 135° hook',
-      };
+    BarShape.bottomStraight => 'bottom straight',
+    BarShape.bottomBentUp => 'bottom bent-up',
+    BarShape.topContinuous => 'top continuous',
+    BarShape.extraTopLeft => 'extra top left',
+    BarShape.extraTopRight => 'extra top right',
+    BarShape.stirrup => 'stirrups, closed, 135° hook',
+  };
 }
 
 class BarShapeDrawing extends StatelessWidget {
@@ -115,15 +115,27 @@ class _ShapePainter extends CustomPainter {
           ..lineTo(legX, rect.bottom)
           ..lineTo(legX, bar.dy);
         canvas.drawPath(tiePath, p..strokeJoin = StrokeJoin.round);
-        canvas.drawCircle(bar, 2.2, Paint()..color = _steel.withValues(alpha: 0.85));
-        canvas.drawArc(Rect.fromCircle(center: bar, radius: 3.4), math.pi,
-            135 * math.pi / 180, false, p);
-        final end = Offset(bar.dx + 3.4 * math.cos(-math.pi / 4),
-            bar.dy + 3.4 * math.sin(-math.pi / 4));
+        canvas.drawCircle(
+          bar,
+          2.2,
+          Paint()..color = _steel.withValues(alpha: 0.85),
+        );
+        canvas.drawArc(
+          Rect.fromCircle(center: bar, radius: 3.4),
+          math.pi,
+          135 * math.pi / 180,
+          false,
+          p,
+        );
+        final end = Offset(
+          bar.dx + 3.4 * math.cos(-math.pi / 4),
+          bar.dy + 3.4 * math.sin(-math.pi / 4),
+        );
         canvas.drawLine(
-            end,
-            end + Offset(math.cos(math.pi / 4), math.sin(math.pi / 4)) * 9,
-            p);
+          end,
+          end + Offset(math.cos(math.pi / 4), math.sin(math.pi / 4)) * 9,
+          p,
+        );
         break;
     }
   }

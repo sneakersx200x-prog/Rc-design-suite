@@ -362,9 +362,9 @@ class ColumnGroupResult {
   final double barDiaMm;
   final double stirrupDiaMm;
 
-  /// The tie as a detail: shape, net dimensions, cover, hook and cut length.
-  /// The quantities below are read off it, so the drawing and the schedule show
-  /// the same numbers the design used, not a second set computed beside it.
+  /// The tie as a detail: shape, net dimensions, cover, hook, cut length and
+  /// the zones its count comes from. The quantities above are read off it, so
+  /// the drawing and the schedule show the numbers the design used.
   final StirrupDetail tie;
 
   double get minDimMm => math.min(bMm, hMm);
@@ -832,10 +832,10 @@ class ColumnsDesign {
           1;
       // The tie is built once, here, and both the quantity below and the
       // detail the screen draws read it. Neither the cut length nor the count
-      // is a formula in this file any more: they are the tie's own, so a
-      // drawing that printed a different number would be printing a different
-      // object. The count is what the zones give - so many at each end of a
-      // storey, so many in the middle, over these storeys, plus the closing tie.
+      // is a formula in this file: they are the tie's own, so a drawing that
+      // printed a different number would be printing a different object. The
+      // count is what the zones give - so many at each end of a storey, so many
+      // in the middle, over these storeys, plus the closing tie.
       final tie = StirrupDetail.forColumn(
         bMm: b,
         hMm: h,
@@ -861,60 +861,70 @@ class ColumnsDesign {
       final stirrupKg = tie.totalKg;
 
       final strain = _strainCheck['${loc.id}|${i + 1}'];
-      rows.add(ColumnGroupResult(
-        code: 'C${loc.id}-G${i + 1}',
-        type: loc.type,
-        group: i + 1,
-        active: true,
-        groupHeightM: height[i],
-        clearHeightM: clear[i],
-        reactionKN: loc.reactionKN,
-        storeyLoadKN: storeyLoad[i],
-        momentFactor: factor,
-        mxKNm: loc.mxKNm,
-        mxByStoreyKNm: loc.mxByStoreyKNm,
-        myByStoreyKNm: loc.myByStoreyKNm,
-        mdXKNm: mdX,
-        mdYKNm: mdY,
-        mEqXKNm: mEqX,
-        mEqYKNm: mEqY,
-        myKNm: loc.myKNm,
-        puKN: pu[i],
-        lambda: lambda,
-        requiredAreaMm2: zReq[i],
-        computedBMm: an[i],
-        computedHMm: ao[i],
-        bMm: b,
-        hMm: h,
-        sizeFromRowAbove: fromAbove[i],
-        sizeOscillated: oscillated[i],
-        axialAsMm2: axialAs,
-        asMinMm2: asMin,
-        asProvidedMm2: asProv,
-        barCount: bx,
-        barsPerFaceB: barsB,
-        barsPerFaceH: barsH,
-        steelPct: steelPct,
-        pCapKN: pCap,
-        axialUtil: axialUtil,
-        mCapXKNm: mCapX,
-        mCapYKNm: mCapY,
-        bendingUtil: bendingUtil,
-        scCapXKNm: strain?.$1 ?? 0,
-        scDeltaPct: strain?.$2 ?? 0,
-        stirrupMidMm: sMid,
-        stirrupEndMm: sEnd,
-        confineLengthMm: confine,
-        stirrupCount: stirrupCount,
-        stirrupLengthM: cutLength,
-        mainSteelKg: mainKg,
-        stirrupSteelKg: stirrupKg,
-        steelKg: mainKg + stirrupKg,
-        concreteM3: concrete[i],
-        barDiaMm: c.barDiaMm,
-        stirrupDiaMm: c.stirrupDiaMm,
-        tie: tie,
-      ));
+      rows.add(
+        ColumnGroupResult(
+          code: 'C${loc.id}-G${i + 1}',
+          type: loc.type,
+          group: i + 1,
+          active: true,
+          groupHeightM: height[i],
+          clearHeightM: clear[i],
+          reactionKN: loc.reactionKN,
+          storeyLoadKN: storeyLoad[i],
+          momentFactor: factor,
+          mxKNm: loc.mxKNm,
+          mxByStoreyKNm: loc.mxByStoreyKNm,
+          myByStoreyKNm: loc.myByStoreyKNm,
+          mdXKNm: mdX,
+          mdYKNm: mdY,
+          mEqXKNm: mEqX,
+          mEqYKNm: mEqY,
+          myKNm: loc.myKNm,
+          puKN: pu[i],
+          lambda: lambda,
+          requiredAreaMm2: zReq[i],
+          computedBMm: an[i],
+          computedHMm: ao[i],
+          bMm: b,
+          hMm: h,
+          sizeFromRowAbove: fromAbove[i],
+          sizeIterated: iterated[i],
+          sizeCarriedByStep: carried[i],
+          sizeSteps: steps[i],
+          requiredBAtSizeMm: requiredAtSize.$1,
+          requiredHAtSizeMm: requiredAtSize.$2,
+          publishedCarriesDemand: carries,
+          axialAsMm2: axialAs,
+          asMinMm2: asMin,
+          asProvidedMm2: asProv,
+          barCount: bx,
+          barsPerFaceB: barsB,
+          barsPerFaceH: barsH,
+          steelPct: steelPct,
+          steelMaxPct: c.muMaxFor(loc.type) * 100,
+          steelOverMax: steelPct > c.muMaxFor(loc.type) * 100 + 1e-9,
+          pCapKN: pCap,
+          pdKN: pd,
+          axialUtil: axialUtil,
+          mCapXKNm: mCapX,
+          mCapYKNm: mCapY,
+          bendingUtil: bendingUtil,
+          scCapXKNm: strain?.$1 ?? 0,
+          scDeltaPct: strain?.$2 ?? 0,
+          stirrupMidMm: sMid,
+          stirrupEndMm: sEnd,
+          confineLengthMm: confine,
+          stirrupCount: stirrupCount,
+          stirrupLengthM: cutLength,
+          mainSteelKg: mainKg,
+          stirrupSteelKg: stirrupKg,
+          steelKg: mainKg + stirrupKg,
+          concreteM3: concrete[i],
+          barDiaMm: c.barDiaMm,
+          stirrupDiaMm: c.stirrupDiaMm,
+          tie: tie,
+        ),
+      );
     }
     return rows;
   }

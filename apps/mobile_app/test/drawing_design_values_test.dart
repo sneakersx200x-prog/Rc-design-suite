@@ -11,12 +11,12 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:monsha/building_model.dart';
-import 'package:monsha/column_engine.dart';
-import 'package:monsha/column_screen.dart';
-import 'package:monsha/design/slab_drawings.dart';
-import 'package:monsha/slab_engine.dart';
-import 'package:monsha/slab_screen.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/column_engine.dart';
+import 'package:astruct/column_screen.dart';
+import 'package:astruct/design/slab_drawings.dart';
+import 'package:astruct/slab_engine.dart';
+import 'package:astruct/slab_screen.dart';
 
 Future<void> _loadManrope() async {
   final file = File('assets/fonts/Manrope.ttf');
@@ -29,8 +29,9 @@ Future<void> _loadManrope() async {
 void main() {
   setUpAll(_loadManrope);
 
-  testWidgets('the column section is drawn with the design\'s cover',
-      (tester) async {
+  testWidgets('the column section is drawn with the design\'s cover', (
+    tester,
+  ) async {
     final design = modelColumnDesign(BuildingModel());
     tester.view.physicalSize = const Size(1080, 7200);
     tester.view.devicePixelRatio = 3.0;
@@ -40,16 +41,18 @@ void main() {
     await tester.tap(find.text('DETAIL'));
     await tester.pumpAndSettle();
 
-    final drawn =
-        tester.widget<ColumnSectionDrawing>(find.byType(ColumnSectionDrawing));
+    final drawn = tester.widget<ColumnSectionDrawing>(
+      find.byType(ColumnSectionDrawing),
+    );
     expect(drawn.coverMm, design.config.coverMm);
     // 40 is the painter's own fallback. If the screen ever stops passing the
     // design's cover, this is the number it would fall back to.
     expect(drawn.coverMm, isNot(40));
   });
 
-  testWidgets('the slab section is drawn with the slab\'s own cover',
-      (tester) async {
+  testWidgets('the slab section is drawn with the slab\'s own cover', (
+    tester,
+  ) async {
     const inputs = SlabInputs(
       fcu: 30,
       fy: 400,
@@ -66,8 +69,9 @@ void main() {
     await tester.tap(find.text('GEOMETRY'));
     await tester.pumpAndSettle();
 
-    final drawn =
-        tester.widget<SlabSectionDrawing>(find.byType(SlabSectionDrawing));
+    final drawn = tester.widget<SlabSectionDrawing>(
+      find.byType(SlabSectionDrawing),
+    );
     // SlabSectionDrawing has no cover default at all - the parameter is
     // required - so this checks the value, and the compiler holds the rest.
     expect(drawn.coverMm, inputs.isValid ? inputs.cover : 20);

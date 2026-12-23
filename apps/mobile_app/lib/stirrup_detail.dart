@@ -35,10 +35,10 @@ enum TieShape { square, rectangle, circle }
 
 extension TieShapeText on TieShape {
   String get label => switch (this) {
-        TieShape.square => 'square',
-        TieShape.rectangle => 'rectangle',
-        TieShape.circle => 'circular',
-      };
+    TieShape.square => 'square',
+    TieShape.rectangle => 'rectangle',
+    TieShape.circle => 'circular',
+  };
 }
 
 /// The closed tie's bend and return, drawn and measured from one place.
@@ -123,19 +123,18 @@ class StirrupDetail {
     required double spacingEndMm,
     required int count,
     required int innerTieCount,
-  }) =>
-      StirrupDetail._build(
-        shape: bMm == hMm ? TieShape.square : TieShape.rectangle,
-        bMm: bMm,
-        hMm: hMm,
-        coverMm: coverMm,
-        diaMm: diaMm,
-        barDiaMm: barDiaMm,
-        spacingMidMm: spacingMidMm,
-        spacingEndMm: spacingEndMm,
-        count: count,
-        innerTieCount: innerTieCount,
-      );
+  }) => StirrupDetail._build(
+    shape: bMm == hMm ? TieShape.square : TieShape.rectangle,
+    bMm: bMm,
+    hMm: hMm,
+    coverMm: coverMm,
+    diaMm: diaMm,
+    barDiaMm: barDiaMm,
+    spacingMidMm: spacingMidMm,
+    spacingEndMm: spacingEndMm,
+    count: count,
+    innerTieCount: innerTieCount,
+  );
 
   /// A circular tie on a section of diameter [diameterMm]. Same convention as
   /// the rectangular one: the circumference is measured on the outside face,
@@ -149,19 +148,18 @@ class StirrupDetail {
     required double spacingEndMm,
     required int count,
     required int innerTieCount,
-  }) =>
-      StirrupDetail._build(
-        shape: TieShape.circle,
-        bMm: diameterMm,
-        hMm: diameterMm,
-        coverMm: coverMm,
-        diaMm: diaMm,
-        barDiaMm: barDiaMm,
-        spacingMidMm: spacingMidMm,
-        spacingEndMm: spacingEndMm,
-        count: count,
-        innerTieCount: innerTieCount,
-      );
+  }) => StirrupDetail._build(
+    shape: TieShape.circle,
+    bMm: diameterMm,
+    hMm: diameterMm,
+    coverMm: coverMm,
+    diaMm: diaMm,
+    barDiaMm: barDiaMm,
+    spacingMidMm: spacingMidMm,
+    spacingEndMm: spacingEndMm,
+    count: count,
+    innerTieCount: innerTieCount,
+  );
 
   /// A column's tie: the count is not passed in, it is what the zones give -
   /// so many at each end of a storey, so many in the middle, over this many
@@ -181,8 +179,9 @@ class StirrupDetail {
   }) {
     final endZone = (confineLengthMm / spacingEndMm).ceil();
     final middle = math.max(
-        0,
-        ((storeyHeightMm - 2 * confineLengthMm) / spacingMidMm).ceil());
+      0,
+      ((storeyHeightMm - 2 * confineLengthMm) / spacingMidMm).ceil(),
+    );
     final count = storeys * (2 * endZone + middle) + 1;
     return StirrupDetail._build(
       shape: bMm == hMm ? TieShape.square : TieShape.rectangle,

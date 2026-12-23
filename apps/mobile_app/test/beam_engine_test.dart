@@ -1,8 +1,8 @@
 // Parity against build311 (sha256 28718e2cb740cd227f16c52ce693b3411db707fed2100665847ada485a4337fa).
 // No number this test holds moved between build280 and build311.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/beam_engine.dart';
-import 'package:monsha/stirrup_detail.dart';
+import 'package:astruct/beam_engine.dart';
+import 'package:astruct/stirrup_detail.dart';
 
 void main() {
   group('beam flexure and shear (Beams row 8)', () {
@@ -87,11 +87,20 @@ void main() {
 
     test('the tie is the engine\'s object, and its numbers are BV8 and CF8', () {
       final w = designBeam(
-        width: 250, depth: 500, fcu: 30, fy: 400, cover: 25,
-        bottomBar: 16, topBar: 16, stirrup: 8,
-        muPos: 67.2899271670519, muNegLeft: 62.5082291666667,
-        muNegRight: 84.1775291666667, qSupport: 95.607877207133,
-        flangeWidth: 650, clearSpanM: 5,
+        width: 250,
+        depth: 500,
+        fcu: 30,
+        fy: 400,
+        cover: 25,
+        bottomBar: 16,
+        topBar: 16,
+        stirrup: 8,
+        muPos: 67.2899271670519,
+        muNegLeft: 62.5082291666667,
+        muNegRight: 84.1775291666667,
+        qSupport: 95.607877207133,
+        flangeWidth: 650,
+        clearSpanM: 5,
       );
       // The same StirrupDetail the columns screen draws. Its length and weight
       // are the numbers BV8 and CF8 hold, so the detail cannot print a length
@@ -102,7 +111,7 @@ void main() {
       expect(w.tie.diaMm, 8);
       expect(w.tie.barDiaMm, 16);
       expect(w.tie.count, 26);
-      expect(w.tie.cutLengthM, w.devLen);
+      expect(w.tie.cutLengthM, w.linkBarLength);
       expect(w.tie.outerKg, closeTo(w.stirrupKg, 1e-9));
       expect(w.tie.totalKg, closeTo(w.stirrupKg, 1e-9));
       // A closed tie in a beam is hooked at 135 degrees with a 10 dia return,
@@ -116,10 +125,19 @@ void main() {
 
     test('a four-legged tie says four legs and adds no steel of its own', () {
       final four = designBeam(
-        width: 250, depth: 500, fcu: 30, fy: 400, cover: 25,
-        bottomBar: 16, topBar: 16, stirrup: 8, stirrupLegs: 4,
-        muPos: 67.2899271670519, muNegLeft: 62.5082291666667,
-        muNegRight: 84.1775291666667, qSupport: 95.607877207133,
+        width: 250,
+        depth: 500,
+        fcu: 30,
+        fy: 400,
+        cover: 25,
+        bottomBar: 16,
+        topBar: 16,
+        stirrup: 8,
+        stirrupLegs: 4,
+        muPos: 67.2899271670519,
+        muNegLeft: 62.5082291666667,
+        muNegRight: 84.1775291666667,
+        qSupport: 95.607877207133,
         flangeWidth: 650,
       );
       expect(four.legs, 4);
@@ -132,11 +150,20 @@ void main() {
 
     test('torsion present turns the stirrup row into REVIEW, not a number', () {
       final t = designBeam(
-        width: 250, depth: 500, fcu: 30, fy: 400, cover: 25,
-        bottomBar: 16, topBar: 16, stirrup: 8,
-        muPos: 67.2899271670519, muNegLeft: 62.5082291666667,
-        muNegRight: 84.1775291666667, qSupport: 95.607877207133,
-        flangeWidth: 650, torsionKnm: 12,
+        width: 250,
+        depth: 500,
+        fcu: 30,
+        fy: 400,
+        cover: 25,
+        bottomBar: 16,
+        topBar: 16,
+        stirrup: 8,
+        muPos: 67.2899271670519,
+        muNegLeft: 62.5082291666667,
+        muNegRight: 84.1775291666667,
+        qSupport: 95.607877207133,
+        flangeWidth: 650,
+        torsionKnm: 12,
       );
       expect(t.asBoundary, contains('REVIEW'));
       expect(t.asBoundary, contains('torsion'));
