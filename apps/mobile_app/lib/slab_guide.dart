@@ -42,7 +42,7 @@ const List<SlabGuideStep> wallGuideSteps = [
     clauses: [], status: SlabStepStatus.inApp, assumption: false),
   SlabGuideStep(key: 'asmin', n: '٧', title: 'الحد الأدنى للتسليح', check: 'نسبة لا تقل عن 0.6/fy من مساحة القطاع الخرساني الفعلي Ac، ولا عن ٠٫١٥٪ أو ٠٫١٨٪',
     cell: 'Asmin', note: 'البند بيسميها «مساحة القطاع الخرساني الفعلي Ac»، يعني في شريحة عرضها متر: ألف في السمك. والصلب الطري العادي حدوده ٠٫٢٥٪، والنتوءات عالية المقاومة ٠٫١٥٪ عند fcu من 30 وأقل، و٠٫١٨٪ عند fcu من 40 وأعلى.',
-    clauses: [SlabClause('٣-٢-١-٦', '٦-٦')], status: SlabStepStatus.inApp, assumption: false),
+    clauses: [SlabClause('٦-٢-١-٢-٣', '٦-٦')], status: SlabStepStatus.inApp, assumption: false),
   SlabGuideStep(key: 'shear', n: '٨', title: 'القص', check: 'q = Q على b·d، وq_cu من جذر نسبة fcu إلى γc في الشيت',
     cell: 'q و q_cu', note: 'التطبيق بيقارن إجهاد القص بمقاومة الخرسانة، ولو الإجهاد عدى الحد الأول بينزل بالمقاومة لنسبة أقل. بند القص للبلاطات لسه مقروءش، والحدين اللي في الكود متسجلين هنا من الشيت.',
     clauses: [], status: SlabStepStatus.inApp, assumption: false),

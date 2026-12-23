@@ -1,0 +1,54 @@
+# -*- coding: utf-8 -*-
+import os as _osp, pathlib as _pl  # paths are relative to this folder, so the build runs from the repo
+HERE = _osp.path.dirname(_osp.path.abspath(__file__))
+BUILD = _osp.path.join(HERE, 'build')
+_osp.makedirs(BUILD, exist_ok=True)
+"""One place that decides how a mixed Arabic/Latin string is laid out.
+
+Islands that must not be reordered by their Arabic neighbours:
+  * a clause or table number, including a trailing Arabic item letter
+    (٤-٢-٥-١-ج prints as ج-٤-٢-٥-١ without this)
+  * an arithmetic run: numbers and cell references joined by operators
+    (٦٤٠ + ٥٠ + ٢٤ = ٧١٤ reverses as a whole in an Arabic paragraph)
+  * a diameter spec, ٤٠φ or φ ١٦
+  * a Latin run such as f_bu, √(fcu/γc), Ld
+Everything else stays in the Arabic paragraph.
+"""
+import re
+
+_D = r'[\u0660-\u06690-9]'
+_NUM = _D + r'+(?:[\u066B\u066C.,]' + _D + r'+)*(?:[A-Za-z])?'
+_CLAUSE = r'[\u0660-\u0669]+(?:\s*-\s*[\u0660-\u0669]+)+(?:\s*-\s*[\u0621-\u064A])?'
+_LAT = r'[A-Za-z][A-Za-z0-9_./^+=<>*()\u00b7\u00b2\u03c6-]*'
+_OP = r'(?:×|÷|\+|−|-|·|=|≈|≤|≥|<|>|\*|/|\^)'
+_ATOM = r'(?:' + _NUM + r'|' + _LAT + r')'
+_EXPR = _ATOM + r'(?:\s*' + _OP + r'\s*' + _ATOM + r')+'
+_DIA = r'(?:' + _NUM + r'\s*[\u03c6\u03a6]|[\u03c6\u03a6]\s*' + _NUM + r')'
+
+TOK = re.compile('|'.join([_CLAUSE, _EXPR, _DIA, _LAT]))
+
+_PAGE = re.compile(r'\u0635\.\s*')
+
+def fix_pages(x):
+    """One spelling for a page reference everywhere: «ص. ٤-٥١», with the space."""
+    return _PAGE.sub('\u0635. ', x) if x else x
+
+def iso(x):
+    if not x:
+        return x
+    out = []
+    for i, part in enumerate(x.split('**')):
+        part = TOK.sub(lambda m: '<span class=ltr>%s</span>' % m.group(0), part)
+        out.append(part if i % 2 == 0 else '<b>%s</b>' % part)
+    return ''.join(out)
+
+def ltr(x):
+    """One unit that must not be reordered by its Arabic neighbours:
+    a clause token, or a whole slash-separated list of them."""
+    return '<span class=ltr>%s</span>' % x
+
+def fold(x, limit=None):
+    """The app's note is a plain Text with no fold and no maxLines, so the guide
+    renders the note whole and the card grows. Keeping the name means every
+    caller stays as it was."""
+    return iso(x)
