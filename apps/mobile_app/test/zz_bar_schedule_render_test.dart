@@ -15,6 +15,7 @@ import 'package:astruct/bar_schedules_screen.dart';
 import 'package:astruct/beam_line_screen.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/column_screen.dart';
+import 'package:astruct/combined_footing_screen.dart';
 import 'package:astruct/pile_cap_screen.dart';
 import 'package:astruct/project_store.dart';
 
@@ -169,6 +170,46 @@ void main() {
     await expectLater(
       find.byType(BarSchedulesScreen),
       matchesGoldenFile('goldens/zz_schedules_page_ar.png'),
+    );
+  });
+
+  testWidgets('one element: the combined footing', (t) async {
+    _setMode('dark');
+    t.view.physicalSize = const Size(1080, 4200);
+    t.view.devicePixelRatio = 3.0;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(const MaterialApp(home: CombinedFootingScreen()));
+    await t.pumpAndSettle();
+    for (var i = 0; i < 16; i++) {
+      await t.drag(find.byType(Scrollable).first, const Offset(0, -600));
+      await t.pump();
+    }
+    await t.pumpAndSettle();
+    await expectLater(
+      find.byType(CombinedFootingScreen),
+      matchesGoldenFile('goldens/zz_combined_footing_schedule.png'),
+    );
+  });
+
+  testWidgets('the stair row, on the set page', (t) async {
+    _setMode('dark');
+    t.view.physicalSize = const Size(1200, 3900);
+    t.view.devicePixelRatio = 3.0;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(const MaterialApp(home: BarSchedulesScreen()));
+    for (var i = 0; i < 40 && find.text('S1-B1').evaluate().isEmpty; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    await t.pumpAndSettle();
+    await t.dragUntilVisible(
+      find.text('ST1-1'),
+      find.byType(Scrollable).first,
+      const Offset(0, -600),
+    );
+    await t.pumpAndSettle();
+    await expectLater(
+      find.byType(BarSchedulesScreen),
+      matchesGoldenFile('goldens/zz_stair_row.png'),
     );
   });
 }
