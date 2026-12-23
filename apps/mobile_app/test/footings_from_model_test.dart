@@ -22,13 +22,19 @@ void main() {
 
     expect(project.seededFromModel, isTrue);
     expect(project.columns.length, model.columns.length); // 12
-    // C1 is a corner on this grid: 7.5 m2 x 12.853 x 5 floors = 481.9875 kN.
+    // C1 is an end support of two continuous beam lines, so its load is the
+    // reactions, not its 7.5 m2 tributary: 74.30640625 kN a floor, 371.53203125
+    // at the base over five.
     final c1 = project.columns.firstWhere((c) => c.code == 'C1');
-    expect(c1.puKN, closeTo(481.9875, 1e-9));
+    expect(c1.puKN, closeTo(371.53203125, 1e-9));
     expect(c1.type.name, 'corner');
-    // An interior column: 30 m2 x 12.853 x 5 = 1927.95 kN.
+    // An interior column takes more than a corner does: C5 is an interior
+    // support of two lines, and the chain's own edges give its load.
     final c5 = project.columns.firstWhere((c) => c.code == 'C5');
-    expect(c5.puKN, closeTo(1927.95, 1e-9));
+    final chainBase =
+        chain.arrivingAt('C5').fold(0.0, (a, l) => a + l.loadKN) * model.floors;
+    expect(c5.puKN, closeTo(chainBase, 1e-9));
+    expect(c5.puKN, greaterThan(c1.puKN));
     // No row claims a moment it was not given.
     expect(project.columns.every((c) => !c.momentsEntered), isTrue);
   });

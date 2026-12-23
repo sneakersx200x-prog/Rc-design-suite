@@ -66,9 +66,13 @@ void main() {
       final inB = b.arrivingAt('B1').fold(0.0, (x, l) => x + l.loadKN);
       expect(inB - inA, closeTo(6.25 * 0.7, 1e-6));
       // A corner column, 7.5 m2: +5.25 kN a floor.
+      // A column's reaction grows with the same 0.7 on the area it takes from
+      // the two lines it ends.
       final colA = a.arrivingAt('C1').fold(0.0, (x, l) => x + l.loadKN);
       final colB = b.arrivingAt('C1').fold(0.0, (x, l) => x + l.loadKN);
-      expect(colB - colA, closeTo(7.5 * 0.7, 1e-6));
+      // The reaction is linear in the areal load, so the column grows by the
+      // same 0.7/12.853 of itself.
+      expect(colB - colA, closeTo(colA * 0.7 / 12.853, 1e-6));
       // The footing and the soil take the whole difference over five floors.
       expect(b.soilTotalKN - a.soilTotalKN, closeTo(180 * 0.7 * 5, 1e-6));
       expect(a.differenceKN, closeTo(0, 1e-6));

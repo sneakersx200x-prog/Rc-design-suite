@@ -27,6 +27,7 @@
 import 'dart:math' as math;
 
 import 'building_model.dart';
+import 'continuous_beam.dart';
 import 'load_model.dart';
 
 enum ChainKind { panel, beam, column, footing, soil, selfWeight }
@@ -162,6 +163,7 @@ class LoadChain {
     required this.openingAreaM2,
     required this.selfWeightKN,
     this.loads,
+    this.lineBalances = const [],
   });
 
   /// The largest difference treated as arithmetic noise rather than a leak. A
@@ -184,6 +186,11 @@ class LoadChain {
   /// The loads the areal figure is built from: the slab's self weight, the
   /// finishes, and the live load. Null when the chain was given only a total.
   final LoadModel? loads;
+
+  /// One balance per beam line: the load its segments carry against the
+  /// reactions its supports give. The reactions are the solver's, so a segment
+  /// on its own need not balance - the line does, and that is what is checked.
+  final List<ChainCheck> lineBalances;
 
   ChainElement? element(String id) {
     for (final e in elements) {
@@ -290,7 +297,10 @@ class LoadChain {
       // has a side to compare. Every element in between does.
       if (e.kind == ChainKind.panel ||
           e.kind == ChainKind.soil ||
-          e.kind == ChainKind.selfWeight) {
+          e.kind == ChainKind.selfWeight ||
+          // A beam segment's edges are the line's reactions attributed back to
+          // it; the line balances and the segments are shares of it.
+          e.kind == ChainKind.beam) {
         continue;
       }
       final inKN = _sum([e.id]);
@@ -523,47 +533,87 @@ class LoadChain {
       }
     }
 
-    // Each beam gives half of what it carries to each of the two columns it
-    // frames into, which is what a simple span does.
-    for (var j = 0; j < ys.length; j++) {
-      for (var i = 0; i < nx; i++) {
-        final beam = xBeamId(i, j);
-        final carried = links
-            .where((l) => l.to == beam)
-            .fold(0.0, (a, l) => a + l.loadKN);
-        final half = carried / 2.0;
-        for (final c in [columnId(i, j), columnId(i + 1, j)]) {
+    // Each beam line is one continuous member over its columns, and its load
+    // reaches them as the solver's reactions - not as half to each end. On an
+    // interior span the two ends do not carry the same share, and a footing
+    // sized on a half that was never there is the kind of number this module
+    // exists to catch.
+    //
+    // The reactions are attributed back to the segments so that every segment
+    // still balances: a support's reaction is split between the two segments
+    // that meet there in proportion to what each of them carries.
+    final lineBalances = <ChainCheck>[];
+
+    void runLine(
+      List<String> segmentIds,
+      List<String> supportColumns,
+      List<double> spanLengths,
+    ) {
+      final carried = [
+        for (final id in segmentIds)
+          links.where((l) => l.to == id).fold(0.0, (a, l) => a + l.loadKN),
+      ];
+      final spans = [
+        for (var i = 0; i < segmentIds.length; i++)
+          BeamSpan(lengthM: spanLengths[i], wKnm: carried[i] / spanLengths[i]),
+      ];
+      final reactions = ContinuousBeam(spans).solve().reactions;
+      // The line's own balance, which is the one that means something now that
+      // the reactions come from the solver: its segments' load against what
+      // its supports take.
+      lineBalances.add(
+        ChainCheck(
+          elementId: segmentIds.first,
+          inKN: carried.fold(0.0, (a, b) => a + b),
+          outKN: reactions.fold(0.0, (a, b) => a + b),
+          note:
+              'one line: ${segmentIds.length} spans, ${reactions.length} '
+              'supports',
+        ),
+      );
+
+      for (var k = 0; k < reactions.length; k++) {
+        final left = k - 1;
+        final right = k;
+        final hasLeft = left >= 0;
+        final hasRight = right < segmentIds.length;
+        final leftCarried = hasLeft ? carried[left] : 0.0;
+        final rightCarried = hasRight ? carried[right] : 0.0;
+        final sum = leftCarried + rightCarried;
+        if (sum <= 0) continue;
+        for (final side in [left, right]) {
+          final isLeft = side == left;
+          if (isLeft && !hasLeft) continue;
+          if (!isLeft && !hasRight) continue;
+          final share = (isLeft ? leftCarried : rightCarried) / sum;
           links.add(
             ChainLink(
-              from: beam,
-              to: c,
+              from: segmentIds[side],
+              to: supportColumns[k],
               areaM2: 0,
-              loadKN: half,
-              basis: 'half of ${_f(carried)} kN, one end of the span',
+              loadKN: reactions[k] * share,
+              basis:
+                  'reaction at support ${k + 1} of ${reactions.length}, '
+                  '${(share * 100).toStringAsFixed(0)}% of it',
             ),
           );
         }
       }
     }
+
+    for (var j = 0; j < ys.length; j++) {
+      runLine(
+        [for (var i = 0; i < nx; i++) xBeamId(i, j)],
+        [for (var i = 0; i <= nx; i++) columnId(i, j)],
+        [for (var i = 0; i < nx; i++) model.xSpans[i]],
+      );
+    }
     for (var i = 0; i < xs.length; i++) {
-      for (var j = 0; j < ny; j++) {
-        final beam = yBeamId(i, j);
-        final carried = links
-            .where((l) => l.to == beam)
-            .fold(0.0, (a, l) => a + l.loadKN);
-        final half = carried / 2.0;
-        for (final c in [columnId(i, j), columnId(i, j + 1)]) {
-          links.add(
-            ChainLink(
-              from: beam,
-              to: c,
-              areaM2: 0,
-              loadKN: half,
-              basis: 'half of ${_f(carried)} kN, one end of the span',
-            ),
-          );
-        }
-      }
+      runLine(
+        [for (var j = 0; j < ny; j++) yBeamId(i, j)],
+        [for (var j = 0; j <= ny; j++) columnId(i, j)],
+        [for (var j = 0; j < ny; j++) model.ySpans[j]],
+      );
     }
 
     // The routes a reader asks about: which panel, through which beam, into
@@ -698,6 +748,7 @@ class LoadChain {
       openingAreaM2: openingArea,
       selfWeightKN: selfWeight.values.fold(0.0, (a, b) => a + b),
       loads: loads,
+      lineBalances: lineBalances,
     );
   }
 

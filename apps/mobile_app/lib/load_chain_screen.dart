@@ -132,10 +132,13 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
             source: 'taken out of the panels, not carried',
           ),
           SheetValue(
-            label: 'Columns\' own weight',
+            label:
+                'Columns\' own weight, ${columns.length} columns',
             value: chain.selfWeightKN.toStringAsFixed(2),
             unit: 'kN',
-            source: 'section x length x 25 kN/m3, at the base',
+            source:
+                'every column, section x its own length x 25 kN/m3, counted '
+                'once at the base',
           ),
           SheetValue(
             label: 'Into the slabs, one floor',
@@ -327,7 +330,12 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
           label: '${p.panelId} via ${p.beamId}',
           value: p.areaM2.toStringAsFixed(3),
           unit: 'm2',
-          source: '${p.loadKN.toStringAsFixed(2)} kN a floor',
+          // The area is geometric; the load the column takes is the
+          // continuous beam's reaction, which is a different number on
+          // purpose and is printed above.
+          source:
+              'geometric share, ${p.loadKN.toStringAsFixed(2)} kN at the '
+              'areal load',
         ),
       );
     }

@@ -36,7 +36,7 @@ void main() {
     // its own section over the length the levels give it.
     final length = AppState.instance.levels.columnLengthAt(0, 0)!;
     final ownExpected = 0.25 * length * 25;
-    expect(slabsOnC1 * before.floors, closeTo(481.9875, 1e-9));
+    expect(slabsOnC1 * before.floors, closeTo(371.53203125, 1e-9));
     expect(ownOnC1, closeTo(ownExpected, 1e-9));
 
     await tester.pumpWidget(appFrame(const LoadChainScreen()));
@@ -63,6 +63,6 @@ void main() {
       (c) => c.code == 'C1',
     );
     expect(added.puKN, closeTo(baseOnC1, 1e-9));
-    expect(added.puKN, closeTo(481.9875 + ownExpected, 1e-9));
+    expect(added.puKN, closeTo(371.53203125 + ownExpected, 1e-9));
   });
 }
