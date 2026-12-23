@@ -943,6 +943,7 @@ class _Module {
     _Engine.ownEngine => 'OWN ENGINE',
     _Engine.none => 'NOT AVAILABLE',
   };
+
   /// Which element this module is about, so its tile carries that element's
   /// colour instead of the one blue every tile used to have.
   String get element => switch (glyph) {
@@ -1325,11 +1326,7 @@ class _DesignPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(
-              icon,
-              size: 20,
-              color: accent ?? MColors.blue500,
-            ),
+            Icon(icon, size: 20, color: accent ?? MColors.blue500),
             const SizedBox(height: 10),
             Text(
               title,

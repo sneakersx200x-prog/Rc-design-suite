@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/column_engine.dart';
 
@@ -15,12 +16,12 @@ import 'package:astruct/column_engine.dart';
 // ever gives a factor under 1.20.
 
 ColumnLocation _one(double reactionKn) => ColumnLocation(
-      id: 1,
-      type: ColumnType.of(1),
-      reactionKN: reactionKn,
-      mxKNm: 0,
-      myKNm: 0,
-    );
+  id: 1,
+  type: ColumnType.of(1),
+  reactionKN: reactionKn,
+  mxKNm: 0,
+  myKNm: 0,
+);
 
 void main() {
   test('ke 1.2 against 1.6: lambda 75 per cent, M_add 56.25 per cent', () {
@@ -47,9 +48,14 @@ void main() {
     // number rather than the idealised 56.25 per cent, because the load is not
     // identical in the two runs.
     final ratio = low.mEqXKNm / high.mEqXKNm;
-    expect(ratio, closeTo(math.pow(low.lambda / high.lambda, 2) *
-        (low.puKN / high.puKN), 1e-9),
-        reason: 'M_add is Pu lambda squared over 2000 b');
+    expect(
+      ratio,
+      closeTo(
+        math.pow(low.lambda / high.lambda, 2) * (low.puKN / high.puKN),
+        1e-9,
+      ),
+      reason: 'M_add is Pu lambda squared over 2000 b',
+    );
     // And the design moment the card carries moves with it.
     expect(high.mEqXKNm, greaterThan(low.mEqXKNm));
   });
