@@ -109,3 +109,32 @@ pile friction are ECP 202, which this project does not have. So:
   is part of the module, not a note in a report.
 
 The program computes; the engineer approves the numbers.
+
+## State: what is wired and what is not
+
+Wired, on `feat/geo-agg-2`:
+
+- The aggregate engine and its limits, the type picker with its market-name
+  suggestion, the fire-table effect per member, and the aggregate screen.
+- `spacingRequirement`, `spacingFixes`, `codeCover`, `spacingAudit`,
+  `beamSpacingAudit`, `footingSpacingAudit` - all in the engine and covered by
+  `tool/check_spacing.dart` (21 checks) and `test/spacing_rule_test.dart`.
+- The geotech engine, the borehole screen, the foundation recommendation and the
+  pile capacity with its disclosure.
+- Both harnesses pin their check count, so a case that stops running fails.
+
+Not wired yet:
+
+- No element's design calls the audit. The beam, column, slab, footing, pile-cap
+  and stair engines still choose their steel exactly as before.
+- The beam screen does not show the audit or the two moves (two rows, or a wider
+  web); the footing engine does not widen itself yet.
+- The exposure class and fcu are not project inputs, so `codeCover` is called by
+  nothing.
+- The aggregate nominal size is not read by any design engine.
+
+The rule that decides the shape of that work: a beam's width is the user's, so a
+beam that does not fit is reported with the numbers and never widened silently.
+A footing's size is computed, so widening one is the calculation finishing its
+own job - and it must say it did: «القاعدة اتوسّعت من ٢٫٠ × ٢٫٠ لـ٢٫٤ × ٢٫٤ عشان
+المسافة الصافية».
