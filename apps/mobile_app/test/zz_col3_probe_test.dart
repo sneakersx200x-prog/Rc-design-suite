@@ -6,7 +6,6 @@ import 'package:astruct/column_engine.dart';
 void main() {
   test('cap, bars, sections at k=2.2', () {
     final base = convergeColumns(BuildingModel());
-    final byCode = {for (final g in base.design.groups) g.code: g};
     var maxRatio = 0.0;
     String maxCode = '';
     var maxBar = 0.0;

@@ -22,7 +22,7 @@ import 'dart:math' as math;
 
 import 'k_limits.dart';
 
-import 'slab_engine.dart' show flexureAs, kKlimFor;
+import 'slab_engine.dart' show flexureAs;
 import 'slab_two_way_tables.dart';
 
 /// Denominators for M+ by end continuity: simply supported, one end, both ends.

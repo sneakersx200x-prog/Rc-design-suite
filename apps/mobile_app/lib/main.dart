@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
 import 'app_theme.dart';
-import 'design/system/tokens.dart';
 import 'design/tokens.dart' as palette;
 import 'design/home_premium.dart';
 import 'design/splash_vector.dart';
