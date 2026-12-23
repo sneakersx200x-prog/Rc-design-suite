@@ -16,7 +16,7 @@ class _SitePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const pad = 26.0;
+    const pad = 44.0;
     final w = g.widthM, d = g.depthM;
     final s = (size.width - 2 * pad) / w < (size.height - 2 * pad) / d
         ? (size.width - 2 * pad) / w
@@ -76,15 +76,25 @@ class _SitePainter extends CustomPainter {
         }
       }
     }
-    // the columns that are inside, with their footing level
+    // the columns that are inside, with their footing level. A column on the
+    // boundary is drawn hollow: `contains` counts the edge as inside, so a
+    // column there has half of itself in the setback, and the picture has to
+    // say so instead of pretending it is an ordinary one.
+    final placed = <Rect>[];
     for (final c in model.columns) {
       if (!g.contains(c.xM, c.yM)) continue;
       final p = at(c.xM, c.yM);
-      canvas.drawCircle(p, 3.0, Paint()..color = _dark.ink);
-      final z = g.zAt(c.xM, c.yM);
-      final tp = TextPainter(
+      final onEdge = g.buildable.any((_) => false) || _onBoundary(g, c.xM, c.yM);
+      final dot = Paint()
+        ..color = _dark.ink
+        ..style = onEdge ? PaintingStyle.stroke : PaintingStyle.fill
+        ..strokeWidth = onEdge ? 1.6 : 1.0;
+      canvas.drawCircle(p, onEdge ? 3.4 : 2.6, dot);
+
+      final z = g.zAt(c.xM, c.yM)!;
+      final one = TextPainter(
         text: TextSpan(
-          text: '${c.id} ${z!.toStringAsFixed(2)}',
+          text: '${c.id} ${z.toStringAsFixed(2)}',
           style: const TextStyle(
             color: Color(0xFF0B1220),
             fontSize: 7.0,
@@ -93,10 +103,70 @@ class _SitePainter extends CustomPainter {
         ),
         textDirection: TextDirection.ltr,
       )..layout();
-      var lx = p.dx + 4;
-      if (lx + tp.width > size.width - 4) lx = p.dx - tp.width - 4;
-      tp.paint(canvas, Offset(lx, p.dy - 10));
+      const gap = 5.0;
+      final spots = <Offset>[
+        Offset(p.dx + gap, p.dy - one.height / 2),
+        Offset(p.dx - gap - one.width, p.dy - one.height / 2),
+        Offset(p.dx - one.width / 2, p.dy - gap - one.height),
+        Offset(p.dx - one.width / 2, p.dy + gap),
+      ];
+      void plate(Rect r) {
+        canvas.drawRect(
+          r.inflate(1.2),
+          Paint()..color = const Color(0xFFFFFFFF).withValues(alpha: 0.88),
+        );
+      }
+
+      var put = false;
+      for (final at0 in spots) {
+        final r = at0 & one.size;
+        if (r.left < 2 || r.top < 2 || r.right > size.width - 2 || r.bottom > size.height - 2) {
+          continue;
+        }
+        if (placed.any((q) => q.overlaps(r.inflate(1.5)))) continue;
+        plate(r);
+        one.paint(canvas, at0);
+        placed.add(r);
+        put = true;
+        break;
+      }
+      if (!put) {
+        // Two lines, above the point: the name over the level.
+        final two = TextPainter(
+          text: TextSpan(
+            text: '${c.id}\n${z.toStringAsFixed(2)}',
+            style: const TextStyle(
+              color: Color(0xFF0B1220),
+              fontSize: 6.6,
+              height: 1.05,
+              fontFamily: 'Manrope',
+            ),
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        final at0 = Offset(p.dx - two.width / 2, p.dy - gap - two.height);
+        plate(at0 & two.size);
+        two.paint(canvas, at0);
+        placed.add(at0 & two.size);
+      }
     }
+  }
+
+  /// Whether a point sits on the buildable polygon's own boundary.
+  bool _onBoundary(SiteGeometry g, double x, double y) {
+    for (var i = 0; i < g.buildable.length; i++) {
+      final a = g.buildable[i];
+      final b = g.buildable[(i + 1) % g.buildable.length];
+      final dx = b.x - a.x, dy = b.y - a.y;
+      final len2 = dx * dx + dy * dy;
+      if (len2 < 1e-12) continue;
+      var t = ((x - a.x) * dx + (y - a.y) * dy) / len2;
+      t = t < 0 ? 0 : (t > 1 ? 1 : t);
+      final px = a.x + t * dx, py = a.y + t * dy;
+      final d = ((x - px) * (x - px) + (y - py) * (y - py));
+      if (d < 1e-9) return true;
+    }
+    return false;
   }
 
   @override
