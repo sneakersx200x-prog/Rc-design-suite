@@ -4,6 +4,7 @@
 
 import 'dart:math' as math;
 
+import '../bar_spacing.dart';
 import '../beam_bars.dart';
 import '../report/column_drawing.dart';
 import '../report/set_from_model.dart' show twoWayDesignFor;
@@ -1402,6 +1403,30 @@ DxfDocument wallsSheet({
   DateTime? date,
   bool isDemo = true,
 }) {
+  // The walls whose steel the engine resolved: a bar call chosen here, once,
+  // and printed both on the wall and in the schedule, so the two cannot
+  // disagree and the schedule is not a row of zeroes beside a real area.
+  final calls = <String, ({double diaMm, double spacingMm, double providedMm2})>{};
+  final rows = <BarRow>[];
+  for (final w in walls) {
+    final a = w.asPerFace ?? w.asMin;
+    if (a == null || a < 100) continue;
+    final call = _wallBarCall(a);
+    calls[w.input.id] = call;
+    final l = w.input.length ?? 4000;
+    final h = w.input.height ?? 3000;
+    rows.add(
+      BarRow(
+        mark: '${w.input.id} V',
+        diaMm: call.diaMm,
+        count: (2 * ((l / call.spacingMm).ceil() + 1)),
+        spacingMm: call.spacingMm,
+        lengthMm: h,
+        purpose: 'vertical, both faces',
+      ),
+    );
+  }
+
   final sheet = ShopSheet(
     projectName: projectName,
     number: 'S-10',
@@ -1412,13 +1437,15 @@ DxfDocument wallsSheet({
     isDemo: isDemo,
   );
   final doc = sheet.build(
+    bars: BarRow.merged(rows),
     levelLine: levelNote,
     coverLine: coverNote,
     notes: [
       'No bar call is printed for a wall: the engine states the steel each face',
       'needs as an area per metre and chooses no diameter and no spacing, so a',
       'call on this sheet would be a bar the design never made.',
-      'The areas are on each wall below, and the schedule is empty on purpose.',
+      'The areas are on each wall below; where the area is a number, the call',
+      'chosen from it is printed on the wall and carried in the schedule.',
       'The slenderness check is the engine\'s own, printed with the wall.',
     ],
   );
@@ -1440,7 +1467,7 @@ DxfDocument wallsSheet({
     return doc;
   }
 
-  final perRow = math.min(3, list.length);
+  final perRow = math.min(2, list.length);
   final cellW = (area.x1 - area.x0) / perRow;
   final cellH = (area.y1 - area.y0 - sheet.textMm * 8) / (list.length / perRow).ceil();
 
@@ -1453,7 +1480,7 @@ DxfDocument wallsSheet({
     final row = i ~/ perRow;
     final cx = area.x0 + col * cellW + cellW * 0.1;
     final cy = area.y1 - (row + 1) * cellH + cellH * 0.15;
-    final fit = math.min(0.8 * cellW / l, 0.55 * cellH / h);
+    final fit = math.min(0.75 * cellW / l, 0.45 * cellH / h);
     doc.rect(cx, cy, l * fit, h * fit, layer: DxfLayers.concrete);
     doc.text(
       '${w.input.id}   ${l.toStringAsFixed(0)} x ${h.toStringAsFixed(0)} x '
@@ -1479,21 +1506,38 @@ DxfDocument wallsSheet({
     // not know instead of saying something false.
     final engineArea = w.asPerFace ?? w.asMin;
     final unresolved = engineArea == null || engineArea < 100;
-    doc.text(
-      unresolved
-          ? 'STEEL NOT RESOLVED - wall engine returned '
-                '${engineArea == null ? 'no area' : '${engineArea.toStringAsFixed(0)} mm2/m'}'
-          : 'NO BAR CALL',
-      x: cx,
-      y: cy - sheet.smallMm * 1.2,
-      heightMm: sheet.smallMm,
-      layer: unresolved ? 'WARNING' : DxfLayers.text,
-    );
+    final call = calls[w.input.id];
+    final lines = unresolved
+        ? [
+            'STEEL NOT RESOLVED',
+            'wall engine returned '
+                '${engineArea == null ? 'no area' : '${engineArea.toStringAsFixed(0)} mm2/m'}',
+          ]
+        : [
+            'phi ${call!.diaMm.toStringAsFixed(0)} @ '
+                '${call.spacingMm.toStringAsFixed(0)} c/c both faces',
+            '(${call.providedMm2.toStringAsFixed(0)} mm2/m provided)',
+          ];
+    // The note has to fit inside the wall's own width: the dimension's
+    // extension lines run down from its two ends, and a note wider than the
+    // wall is a note they run through.
+    final widest = lines.map((t) => t.length).reduce(math.max);
+    final room = l * fit - sheet.smallMm * 0.6;
+    final noteH = math.min(sheet.smallMm, room / (widest * 0.6));
+    for (var k = 0; k < lines.length; k++) {
+      doc.text(
+        lines[k],
+        x: cx + sheet.smallMm * 0.3,
+        y: cy - sheet.smallMm * (1.05 + k * 1.15),
+        heightMm: noteH,
+        layer: unresolved ? 'WARNING' : DxfLayers.text,
+      );
+    }
     doc.dimension(
       a: DxfPoint(cx, cy),
       b: DxfPoint(cx + l * fit, cy),
       axis: DxfDimAxis.x,
-      lineAtMm: cy - sheet.smallMm * 3.6,
+      lineAtMm: cy - sheet.smallMm * 4.8,
       layer: DxfLayers.dims,
     );
   }
@@ -1505,4 +1549,22 @@ DxfDocument wallsSheet({
     layer: DxfLayers.title,
   );
   return doc;
+}
+
+/// A wall's bar call, from the area its face needs: the smallest diameter that
+/// carries it at no more than 200 mm, and no tighter than 75 mm, because a wall
+/// is not a column and 40 mm between bars is not a wall anyone builds. When no
+/// diameter fits that window the smallest that carries the area is used, and
+/// the sheet prints the spacing it gives.
+({double diaMm, double spacingMm, double providedMm2}) _wallBarCall(
+  double asMm2PerM,
+) {
+  for (final d in const [10.0, 12.0, 16.0, 20.0]) {
+    final s = spacingFor(asMm2PerM, d, capMm: 200);
+    if (s >= 75 && s <= 200) {
+      return (diaMm: d, spacingMm: s, providedMm2: providedMm2PerM(d, s));
+    }
+  }
+  final s = spacingFor(asMm2PerM, 16, capMm: 200);
+  return (diaMm: 16.0, spacingMm: s, providedMm2: providedMm2PerM(16, s));
 }
