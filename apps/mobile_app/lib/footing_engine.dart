@@ -379,7 +379,13 @@ class FootingsDesign {
       );
       final b0 = 2 * (f.columnBMm + f.columnHMm) + 4 * dPunch;
       qa = 0.8 * lambdaS * (alpha * dPunch / math.max(b0, 1) + 0.2) * root;
-      qb = 0.316 * lambdaS * (0.5 + aOverB) * root;
+      // 4-46-c's first half: the printed inequality qcup <= 0.316 lambda_s
+      // sqrt(fcu/gamma_c) is the code's own ceiling on this bracket, and divided
+      // through it says [0.5 + a/b] <= 1.0. The cap was dropped as a defect and
+      // restored: it is the code.
+      qb = 0.316 * lambdaS * math.min(1, 0.5 + aOverB) * root;
+      // 4-46-c's second half: the absolute ceiling of 1.70 N/mm2, applied to
+      // whichever of 4-46-a and 4-46-b wins.
       const qcupCap = 1.70;
       qcupPunch = math.min(math.min(qa, qb), qcupCap);
       governedBy = qcupPunch == qcupCap
