@@ -187,9 +187,17 @@ BeamLineDesign designBeamLineWithLoads(
   BeamLine line, {
   double? firePeriodHours = CoverInputs.firePeriodHours,
   double columnWidthM = 0.5,
-  double fcu = 30,
-  double fy = 400,
+  double? fcu,
+  double? fy,
 }) {
+  // A caller that does not name the grades means the project's, not the
+  // engine's 30/400. Two screens design a beam line and neither passed them,
+  // so the sheet said 30 while the project carried 40: the parameter has to
+  // default to the project, and only fall back to 30/400 when the project has
+  // set nothing at all.
+  final projectMaterials = materialsFromAppState();
+  final gradeFcu = fcu ?? projectMaterials.fcu ?? 30;
+  final gradeFy = fy ?? projectMaterials.fy ?? 400;
   final axis = line.name[0];
   final index = int.tryParse(line.name.substring(1)) ?? 1;
   final exterior = axis == 'X'
@@ -264,8 +272,8 @@ BeamLineDesign designBeamLineWithLoads(
       // The grades the project holds, passed in rather than taken from the
       // engine's own defaults: a beam designed on a grade the project does not
       // carry is a beam for another building.
-      fcu: fcu,
-      fy: fy,
+      fcu: gradeFcu,
+      fy: gradeFy,
       // The covers he edits, so the beam's fire line checks the number the
       // cover card shows instead of a default of its own.
       covers: coverInputsFromAppState(),
