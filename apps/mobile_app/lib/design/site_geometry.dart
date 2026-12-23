@@ -370,6 +370,13 @@ class SiteGeometry {
   /// The triangles the outline was broken into, by vertex index.
   late final List<List<int>> _triangles = _triangulate(outline);
 
+  /// The outline as triangles, for a painter that fills a surface: a polygon
+  /// filled as one path takes the winding of its vertices and can come out
+  /// inside out, while triangles carry their own.
+  List<List<SitePoint>> get triangles => [
+    for (final t in _triangles) [outline[t[0]], outline[t[1]], outline[t[2]]],
+  ];
+
   /// Whether a point is on the buildable polygon. Inclusive on the edge, so a
   /// column on the setback line is inside the building and not dropped.
   bool contains(double x, double y) => _inPolygon(buildable, x, y);

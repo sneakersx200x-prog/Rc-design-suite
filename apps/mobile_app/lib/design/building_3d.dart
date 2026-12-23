@@ -310,19 +310,32 @@ List<B3Box> buildBuildingBoxes(
         // His own outline: a bay is drawn when its middle is inside what he can
         // build on, so the slab stops at the notch and the setback instead of
         // covering ground he does not own.
-        for (var i = 0; i < model.xSpans.length; i++) {
-          for (var j = 0; j < model.ySpans.length; j++) {
-            final x0 = model.xLines[i], x1 = model.xLines[i + 1];
-            final y0 = model.yLines[j], y1 = model.yLines[j + 1];
-            if (!plan.inPlan((x0 + x1) / 2, (y0 + y1) / 2)) continue;
-            if (void_ != null &&
-                x1 > void_.x0 + 1e-9 &&
-                x0 < void_.x1 - 1e-9 &&
-                y1 > void_.y0 + 1e-9 &&
-                y0 < void_.y1 - 1e-9) {
-              continue;
+        // A bay is in when its middle is inside what he can build on. Bays
+        // that sit side by side on the same row are joined into one plate
+        // before they are drawn: a plate per bay left a white seam at every
+        // 4 m, and a floor read as a grid of holes instead of one slab.
+        for (var j = 0; j < model.ySpans.length; j++) {
+          final y0 = model.yLines[j], y1 = model.yLines[j + 1];
+          double? runStart;
+          for (var i = 0; i <= model.xSpans.length; i++) {
+            var inside = false;
+            if (i < model.xSpans.length) {
+              final x0 = model.xLines[i], x1 = model.xLines[i + 1];
+              inside = plan.inPlan((x0 + x1) / 2, (y0 + y1) / 2);
+              if (inside &&
+                  void_ != null &&
+                  x1 > void_.x0 + 1e-9 &&
+                  x0 < void_.x1 - 1e-9 &&
+                  y1 > void_.y0 + 1e-9 &&
+                  y0 < void_.y1 - 1e-9) {
+                inside = false;
+              }
             }
-            pieces.add(PlanRect(x0, y0, x1, y1));
+            if (inside && runStart == null) runStart = model.xLines[i];
+            if (!inside && runStart != null) {
+              pieces.add(PlanRect(runStart, y0, model.xLines[i], y1));
+              runStart = null;
+            }
           }
         }
       } else {
@@ -572,6 +585,7 @@ class Building3DPainter extends CustomPainter {
     required this.soft,
     required this.ground,
     this.sitePolygon,
+    this.siteTriangles,
     this.yaw = 0.0,
     this.pitch = defaultPitch,
     this.zoom = 1.0,
@@ -588,10 +602,12 @@ class Building3DPainter extends CustomPainter {
   final List<B3Box> boxes;
   final Color ink, soft, ground;
 
-  /// His site in plan, when the project has one. The slabs and the columns are
-  /// clipped to it in buildBuildingBoxes; the ground surface itself is still
-  /// the bounding rectangle, and drawing it on the polygon is the next step.
+  /// His site in plan, when the project has one: the ground is drawn on the
+  /// shape he surveyed instead of a rectangle around it.
   final List<SitePoint>? sitePolygon;
+
+  /// The same site as triangles, so the surface is filled piece by piece.
+  final List<List<SitePoint>>? siteTriangles;
 
   /// The bay he marked for the stair, so the opening's edge can be drawn. Null
   /// when he marked none, and then no edge is drawn. Each entry is one floor's
@@ -767,12 +783,18 @@ class Building3DPainter extends CustomPainter {
     // of plates hovering in space: the eye has nothing to measure the floors
     // against. A pale quad under the plan and a soft shadow just inside it, both
     // flat, so neither invents light that would hide a missing wall.
-    final groundQuad = quad(
-      p(bx0 - 1.2, by0 - 1.2, 0),
-      p(bx1 + 1.2, by0 - 1.2, 0),
-      p(bx1 + 1.2, by1 + 1.2, 0),
-      p(bx0 - 1.2, by1 + 1.2, 0),
-    );
+    // His site when the project has one: the ground is filled triangle by
+    // triangle from the outline, because a polygon filled as one path takes the
+    // winding of its vertices and a site drawn clockwise comes out inside out.
+    final siteTris = sitePolygon;
+    final groundQuad = siteTris != null && siteTris.length >= 3
+        ? (Path()..addPolygon([for (final q in siteTris) p(q.x, q.y, q.z)], true))
+        : quad(
+            p(bx0 - 1.2, by0 - 1.2, 0),
+            p(bx1 + 1.2, by0 - 1.2, 0),
+            p(bx1 + 1.2, by1 + 1.2, 0),
+            p(bx0 - 1.2, by1 + 1.2, 0),
+          );
     // The ground is a surface to measure the floors against, and it is drawn
     // solid enough to read as one. When the project holds footings there is
     // something under it, and a solid ground would hide exactly the thing the
@@ -780,10 +802,23 @@ class Building3DPainter extends CustomPainter {
     // instead.
     final hasFootings = boxes.any((b) => b.kind == 'footing');
     if (showGround) {
-      canvas.drawPath(
-        groundQuad,
-        Paint()..color = ground.withValues(alpha: hasFootings ? 0.10 : 0.38),
-      );
+      final wash = Paint()
+        ..color = ground.withValues(alpha: hasFootings ? 0.10 : 0.38);
+      final tris = siteTriangles;
+      if (tris != null && tris.isNotEmpty) {
+        for (final t in tris) {
+          canvas.drawPath(
+            Path()
+              ..moveTo(p(t[0].x, t[0].y, t[0].z).dx, p(t[0].x, t[0].y, t[0].z).dy)
+              ..lineTo(p(t[1].x, t[1].y, t[1].z).dx, p(t[1].x, t[1].y, t[1].z).dy)
+              ..lineTo(p(t[2].x, t[2].y, t[2].z).dx, p(t[2].x, t[2].y, t[2].z).dy)
+              ..close(),
+            wash,
+          );
+        }
+      } else {
+        canvas.drawPath(groundQuad, wash);
+      }
       final shadowQuad = quad(
         p(bx0 - 0.1, by0 - 0.1, 0),
         p(bx1 + 0.1, by0 - 0.1, 0),
@@ -1289,6 +1324,7 @@ class Building3D extends StatelessWidget {
                 yaw: yaw,
               ),
               sitePolygon: model.siteGeometry?.outline,
+              siteTriangles: model.siteGeometry?.triangles,
               yaw: yaw,
               pitch: pitch,
               zoom: zoom,
