@@ -107,6 +107,8 @@ class _GeotechScreenState extends State<GeotechScreen> {
             phiDeg: (lm['phi'] as num?)?.toDouble() ?? 0,
             gammaKnm3: (lm['gamma'] as num?)?.toDouble() ?? 0,
             qAllKpa: (lm['qAll'] as num?)?.toDouble() ?? 0,
+            qAllSource: QAllSource.values[
+                (lm['qAllSource'] as num?)?.toInt() ?? QAllSource.user.index],
           ));
         }
         holes.add(Borehole(
@@ -151,6 +153,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
                   'phi': l.phiDeg,
                   'gamma': l.gammaKnm3,
                   'qAll': l.qAllKpa,
+                  'qAllSource': l.qAllSource.index,
                 },
             ],
           },
@@ -310,6 +313,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
               onTo: (v) => _editLayer(i, to: v),
               onStrength: (v) => _editLayer(i, strength: v),
               onQAll: (v) => _editLayer(i, qAll: v),
+              onQAllSource: (v) => _editLayer(i, qAllSource: v),
               onRemove: () {
                 final layers = [..._current.layers]..removeAt(i);
                 _replaceHole(Borehole(
@@ -432,6 +436,14 @@ class _GeotechScreenState extends State<GeotechScreen> {
               Text(r.kind.labelAr,
                   style: MTypeSheet.of(context).value.copyWith(color: p.brand)),
               const SizedBox(height: 4),
+              if (r.onAssumption)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Text(r.assumptionLine,
+                      style: MTypeSheet.of(context)
+                          .item
+                          .copyWith(color: p.review, height: 1.5)),
+                ),
               Text(
                   'ضغط التصميم ${_bearing.qAllKpa.toStringAsFixed(0)} ك.ب — ${_bearing.note}',
                   style: MTypeSheet.of(context)
@@ -556,6 +568,11 @@ class _GeotechScreenState extends State<GeotechScreen> {
               _kv('المسموح (÷ ${pile.safetyFactor.toStringAsFixed(1)})',
                   '${pile.allowableKN.toStringAsFixed(1)} kN', p,
                   strong: true),
+              const SizedBox(height: 6),
+              Text(kPileBasis,
+                  style: MTypeSheet.of(context)
+                      .meta
+                      .copyWith(color: p.review, height: 1.5)),
               const SizedBox(height: MSpace.sm),
               for (final n in pile.notes)
                 Text('• $n',
@@ -591,7 +608,11 @@ class _GeotechScreenState extends State<GeotechScreen> {
   }
 
   void _editLayer(int i,
-      {double? from, double? to, double? strength, double? qAll}) {
+      {double? from,
+      double? to,
+      double? strength,
+      double? qAll,
+      QAllSource? qAllSource}) {
     final layers = [..._current.layers];
     final l = layers[i];
     layers[i] = SoilLayer(
@@ -603,6 +624,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
       phiDeg: strength != null && !l.kind.cohesive ? strength : l.phiDeg,
       gammaKnm3: l.gammaKnm3,
       qAllKpa: qAll ?? l.qAllKpa,
+      qAllSource: qAllSource ?? l.qAllSource,
     );
     _replaceHole(Borehole(
       id: _current.id,
@@ -687,6 +709,7 @@ class _LayerRow extends StatelessWidget {
     required this.onTo,
     required this.onStrength,
     required this.onQAll,
+    required this.onQAllSource,
     required this.onRemove,
     required this.p,
   });
@@ -695,6 +718,7 @@ class _LayerRow extends StatelessWidget {
   final SoilLayer layer;
   final ValueChanged<SoilKind> onKind;
   final ValueChanged<double> onFrom, onTo, onStrength, onQAll;
+  final ValueChanged<QAllSource> onQAllSource;
   final VoidCallback onRemove;
   final SheetPalette p;
 
@@ -767,6 +791,23 @@ class _LayerRow extends StatelessWidget {
             ),
           ),
         ]),
+        GestureDetector(
+          onTap: () => onQAllSource(QAllSource
+              .values[(layer.qAllSource.index + 1) % QAllSource.values.length]),
+          child: Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              'مين اللي أعطى q_all: ${layer.qAllSource.labelAr} ▾',
+              style: MTypeSheet.of(context).meta.copyWith(
+                    color: layer.qAllSource == QAllSource.report
+                        ? p.pass
+                        : layer.qAllSource == QAllSource.assumed
+                            ? p.review
+                            : p.muted,
+                  ),
+            ),
+          ),
+        ),
       ]),
     );
   }

@@ -22,6 +22,19 @@ import 'dart:math' as math;
 /// The soil classes a report names. No parameter ranges hang off a class: the
 /// report's own numbers are the inputs, and nothing here guesses a φ or a cu
 /// from a name.
+/// Who gave the allowable bearing pressure. The number is only as good as its
+/// source, and the source is printed beside it: a value read off a borehole
+/// report, a value the engineer typed, or an assumption the app is standing on.
+enum QAllSource { report, user, assumed }
+
+extension QAllSourceText on QAllSource {
+  String get labelAr => switch (this) {
+        QAllSource.report => 'من تقرير الجسات',
+        QAllSource.user => 'مُدخلة بإيد المهندس',
+        QAllSource.assumed => 'افتراض — مش من تقرير',
+      };
+}
+
 enum SoilKind { gravel, sand, siltySand, clay, siltyClay, rock, fill }
 
 extension SoilKindText on SoilKind {
@@ -49,6 +62,7 @@ class SoilLayer {
     this.phiDeg = 0,
     this.gammaKnm3 = 0,
     this.qAllKpa = 0,
+    this.qAllSource = QAllSource.user,
     this.description = '',
   });
 
@@ -71,6 +85,10 @@ class SoilLayer {
   /// where the report gives none for the layer, and then the layer cannot
   /// govern the design pressure.
   final double qAllKpa;
+
+  /// Who gave [qAllKpa]. The screen prints it beside the number; nothing here
+  /// upgrades a typed value to a report value.
+  final QAllSource qAllSource;
   final String description;
 
   double get thicknessM => toM - fromM;
@@ -124,6 +142,7 @@ class BearingAtFounding {
     required this.layerToM,
     required this.fromLayers,
     required this.note,
+    this.qAllSource = QAllSource.user,
   });
 
   final double qAllKpa;
@@ -134,6 +153,10 @@ class BearingAtFounding {
   final SoilKind? layer;
   final double layerFromM, layerToM;
   final bool fromLayers;
+
+  /// Who gave the pressure the design is using, carried through so the footing
+  /// screen can print it.
+  final QAllSource qAllSource;
   final String note;
 }
 
@@ -147,6 +170,7 @@ BearingAtFounding bearingAtFounding(
   SoilKind? bestKind;
   var bestFrom = 0.0;
   var bestTo = 0.0;
+  var bestSource = QAllSource.user;
 
   for (final b in boreholes) {
     final l = b.layerAt(foundingDepthM);
@@ -158,6 +182,7 @@ BearingAtFounding bearingAtFounding(
       bestKind = l.kind;
       bestFrom = l.fromM;
       bestTo = l.toM;
+      bestSource = l.qAllSource;
     }
   }
 
@@ -170,9 +195,10 @@ BearingAtFounding bearingAtFounding(
       layerFromM: bestFrom,
       layerToM: bestTo,
       fromLayers: true,
+      qAllSource: bestSource,
       note: 'الحاكم: ${bestKind?.labelAr ?? ''} في الجسة $bestHole من '
           '${bestFrom.toStringAsFixed(1)} لـ ${bestTo.toStringAsFixed(1)} م، '
-          'q_all = ${best.toStringAsFixed(0)} ك.ب',
+          'q_all = ${best.toStringAsFixed(0)} ك.ب (${bestSource.labelAr})',
     );
   }
 
@@ -184,6 +210,7 @@ BearingAtFounding bearingAtFounding(
     layerFromM: 0,
     layerToM: 0,
     fromLayers: false,
+    qAllSource: QAllSource.user,
     note: flatQAllKpa > 0
         ? 'مفيش q_all لكل طبقة في الجسات، فالتصميم على ${flatQAllKpa.toStringAsFixed(0)} ك.ب '
             'المُدخلة كرقم واحد — وده مش بيشوف طبقة ضعيفة تحت'
@@ -344,6 +371,15 @@ class FoundationRecommendation {
   /// That area as a fraction of the footprint. Zero when either is missing.
   final double areaFraction;
   final String columnLoadNote;
+
+  /// True where the recommendation is standing on no borehole at all. The
+  /// screen prints this as an assumption rather than letting a design look
+  /// like it came from a report.
+  bool get onAssumption => bearingLayer == null;
+
+  String get assumptionLine =>
+      'مفيش جسات مُدخلة — التوصية والتصميم على افتراض، مش على تقرير جسات. '
+      'أي رقم تربة هنا مش من موقع.';
 
   String get caveat =>
       'الكود ٢٠٣ مالوش بنود جيوتقنية: قدرة التحمل والهبوط واحتكاك الخوازيق في الكود ٢٠٢ اللي '
@@ -576,6 +612,16 @@ class PileTypeInfo {
   final String useAr;
 }
 
+/// What the copy of the code holds about piles: shear and punching at the cap,
+/// the pile reaction in shear, and the 5-diameter stirrup rule with a 2 m
+/// minimum for seismic work. It holds no pile type, no capacity, no spacing and
+/// no minimum pile reinforcement. Every number below is therefore practice, not
+/// clause, and carries this label.
+const String kPileBasis =
+    'PRACTICE — الكود ٢٠٣ مفيهوش بند خوازيق: مفيش أنواع ولا سعة '
+    'ولا مسافات ولا حد أدنى لتسليح الخازوق. اللي فيه بس قص وثقب الهامة، ورد فعل الخازوق في '
+    'القص، وزيادة الكانات ٥Ø بحد أدنى ٢ م زلزالياً';
+
 const Map<PileType, PileTypeInfo> pileTypes = {
   PileType.boredCastInSitu: PileTypeInfo(
     type: PileType.boredCastInSitu,
@@ -744,6 +790,7 @@ PileCapacityResult pileCapacity(PileInputs i) {
   final k = i.kOverride > 0 ? i.kOverride : info.k;
 
   final notes = <String>[
+    kPileBasis,
     'الاحتكاك والارتكاز أصل هندسي — الكود ٢٠٣ مالوش بنود خوازيق، والكود ٢٠٢ مش متوفر',
     'معاملات النوع (α=${alpha.toStringAsFixed(2)}، K=${k.toStringAsFixed(2)}) افتراضية قابلة '
         'للتعديل، وتُستبدل بقيم تقرير الجسات لو أعطاها',

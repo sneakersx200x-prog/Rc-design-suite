@@ -14,7 +14,7 @@ var failures = 0;
 var checks = 0;
 
 /// The number of checks this file is written to run; see check_spacing.dart.
-const int expectedChecks = 66;
+const int expectedChecks = 72;
 
 void check(String what, Object? got, Object? want) {
   checks++;
@@ -318,6 +318,24 @@ void main() {
   final okRead = readBoreholes(written);
   check('read boreholes are neither',
       okRead.hasHoles && !okRead.failed && !okRead.none, true);
+
+  // Who gave q_all travels with the number.
+  final src = bearingAtFounding(const [strong], 2.0, flatQAllKpa: 0);
+  check('source carried', src.qAllSource, QAllSource.user);
+  check('source named in the note', src.note.contains('مُدخلة'), true);
+
+  // No boreholes is an assumption, and the recommendation says so.
+  final noneRec = recommendFoundation(const FoundationInputs(
+    boreholes: [],
+    foundingDepthM: 2.0,
+    allowableBearingKpa: 150,
+  ));
+  check('no boreholes is an assumption', noneRec.onAssumption, true);
+  check('and it says it', noneRec.assumptionLine.contains('افتراض'), true);
+
+  // The pile capacity is practice, and every pile result says why.
+  check('pile basis is practice', kPileBasis.startsWith('PRACTICE'), true);
+  check('pile notes carry it', p1.notes.first == kPileBasis, true);
 
   // The pile type is part of the capacity: an under-reamed pile is its own type.
   check('under-reamed exists', PileType.values.contains(PileType.underReamed),

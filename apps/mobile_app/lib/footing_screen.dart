@@ -515,7 +515,8 @@ class _FootingScreenState extends State<FootingScreen> {
         unit: 'kPa',
         note: _bearing.fromLayers
             ? 'من طبقة الجسة ${_bearing.boreholeId}: ${_bearing.layer?.labelAr ?? ''} '
-                '${_bearing.layerFromM.toStringAsFixed(1)}–${_bearing.layerToM.toStringAsFixed(1)} م'
+                '${_bearing.layerFromM.toStringAsFixed(1)}–${_bearing.layerToM.toStringAsFixed(1)} م '
+                '— ${_bearing.qAllSource.labelAr}'
             : _soil.failed
                 // The project holds boreholes and they would not parse: the
                 // data is lost, not absent, and a flat pressure computed over
