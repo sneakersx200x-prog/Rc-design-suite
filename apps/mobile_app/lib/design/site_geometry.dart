@@ -334,6 +334,42 @@ class SiteGeometry {
     );
   }
 
+  /// The ground level at a point, from the outline's own vertices.
+  ///
+  /// The outline is triangulated once (a TIN over its vertices) and the level
+  /// inside a triangle is interpolated linearly on its three corners. That is
+  /// what a survey gives: the levels are read at the corners, and a footing's
+  /// level between two of them is the plane through them, not a guess.
+  ///
+  /// At a vertex it returns that vertex's own level exactly, not a value near
+  /// it. Outside the outline it returns null - zero would mean a footing on the
+  /// sea, which is a number and not an answer. It reads the outline, not the
+  /// buildable polygon: the ground exists in the setback, the building does not.
+  double? zAt(double x, double y) {
+    for (final p in outline) {
+      if ((p.x - x).abs() < 1e-9 && (p.y - y).abs() < 1e-9) return p.z;
+    }
+    if (!onSite(x, y)) return null;
+    for (final t in _triangles) {
+      final a = outline[t[0]], b = outline[t[1]], c = outline[t[2]];
+      final v0x = b.x - a.x, v0y = b.y - a.y;
+      final v1x = c.x - a.x, v1y = c.y - a.y;
+      final v2x = x - a.x, v2y = y - a.y;
+      final den = v0x * v1y - v1x * v0y;
+      if (den.abs() < 1e-12) continue;
+      final u = (v2x * v1y - v1x * v2y) / den;
+      final v = (v0x * v2y - v2x * v0y) / den;
+      const eps = -1e-9;
+      if (u >= eps && v >= eps && u + v <= 1 - eps) {
+        return a.z + u * (b.z - a.z) + v * (c.z - a.z);
+      }
+    }
+    return null;
+  }
+
+  /// The triangles the outline was broken into, by vertex index.
+  late final List<List<int>> _triangles = _triangulate(outline);
+
   /// Whether a point is on the buildable polygon. Inclusive on the edge, so a
   /// column on the setback line is inside the building and not dropped.
   bool contains(double x, double y) => _inPolygon(buildable, x, y);
@@ -420,4 +456,53 @@ bool _segmentsCross(SitePoint a, SitePoint b, SitePoint c, SitePoint d) {
   final d4 = cross(c, d, b);
   return ((d1 > 1e-9 && d2 < -1e-9) || (d1 < -1e-9 && d2 > 1e-9)) &&
       ((d3 > 1e-9 && d4 < -1e-9) || (d3 < -1e-9 && d4 > 1e-9));
+}
+
+/// Ear clipping: the outline broken into triangles by vertex index, in the
+/// outline's counter-clockwise order. A simple polygon always has an ear, and
+/// the outline has already been checked for crossings before this runs.
+List<List<int>> _triangulate(List<SitePoint> p) {
+  final n = p.length;
+  if (n < 3) return const [];
+  final idx = [for (var i = 0; i < n; i++) i];
+  final out = <List<int>>[];
+  var guard = 0;
+  while (idx.length > 3 && guard++ < 4 * n * n) {
+    var clipped = false;
+    for (var i = 0; i < idx.length; i++) {
+      final i0 = idx[(i - 1 + idx.length) % idx.length];
+      final i1 = idx[i];
+      final i2 = idx[(i + 1) % idx.length];
+      final a = p[i0], b = p[i1], c = p[i2];
+      final cross = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+      if (cross <= 1e-12) continue;
+      var containsOther = false;
+      for (final j in idx) {
+        if (j == i0 || j == i1 || j == i2) continue;
+        if (_inTriangle(p[j], a, b, c)) {
+          containsOther = true;
+          break;
+        }
+      }
+      if (containsOther) continue;
+      out.add([i0, i1, i2]);
+      idx.removeAt(i);
+      clipped = true;
+      break;
+    }
+    if (!clipped) break;
+  }
+  if (idx.length == 3) out.add([idx[0], idx[1], idx[2]]);
+  return out;
+}
+
+bool _inTriangle(SitePoint p, SitePoint a, SitePoint b, SitePoint c) {
+  double cross(SitePoint o, SitePoint u, SitePoint v) =>
+      (u.x - o.x) * (v.y - o.y) - (u.y - o.y) * (v.x - o.x);
+  final d1 = cross(a, b, p);
+  final d2 = cross(b, c, p);
+  final d3 = cross(c, a, p);
+  final hasNeg = d1 < -1e-12 || d2 < -1e-12 || d3 < -1e-12;
+  final hasPos = d1 > 1e-12 || d2 > 1e-12 || d3 > 1e-12;
+  return !(hasNeg && hasPos);
 }

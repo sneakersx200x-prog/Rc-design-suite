@@ -143,6 +143,72 @@ void main() {
     expect(g.datumKind, SiteDatumKind.benchmark);
   });
 
+  test('zAt returns each vertex its own level, exactly', () {
+    final site = SiteModel(
+      outline: const [
+        SitePoint(0, 0, 0.00),
+        SitePoint(18, 0, 0.35),
+        SitePoint(18, 12, 0.35),
+        SitePoint(0, 12, 0.00),
+      ],
+    );
+    final g = SiteGeometry.of(site)!;
+    for (final v in site.outline) {
+      expect(g.zAt(v.x, v.y), v.z,
+          reason: 'the corner at (${v.x}, ${v.y}) must answer with its own level');
+    }
+  });
+
+  test('zAt interpolates a plane: a sloped site is linear across it', () {
+    final site = SiteModel(
+      outline: const [
+        SitePoint(0, 0, 0.00),
+        SitePoint(10, 0, 0.50),
+        SitePoint(10, 10, 1.00),
+        SitePoint(0, 10, 0.50),
+      ],
+    );
+    final g = SiteGeometry.of(site)!;
+    expect(g.zAt(5, 5), closeTo(0.50, 1e-9));
+    expect(g.zAt(5, 0), closeTo(0.25, 1e-9));
+    expect(g.zAt(0, 5), closeTo(0.25, 1e-9));
+  });
+
+  test('zAt is null outside his site, and reads the ground in the setback', () {
+    final site = SiteModel(
+      outline: const [
+        SitePoint(0, 0, 0.00),
+        SitePoint(10, 0, 0.30),
+        SitePoint(10, 8, 0.30),
+        SitePoint(0, 8, 0.00),
+      ],
+      setbacks: const [SiteSetback(0, 3.0)],
+    );
+    final g = SiteGeometry.of(site)!;
+    expect(g.zAt(11, 4), isNull, reason: 'off his site is not a level');
+    expect(g.contains(5, 1), isFalse, reason: 'inside the setback');
+    expect(g.zAt(5, 1), isNotNull,
+        reason: 'the ground exists in the setback even though the building does not');
+    expect(g.zAt(5, 1), closeTo(0.15, 1e-9));
+  });
+
+  test('zAt walks the L: the notch answers null, the arms answer a level', () {
+    final site = SiteModel(
+      outline: const [
+        SitePoint(0, 0, 0.0),
+        SitePoint(18, 0, 0.4),
+        SitePoint(18, 12, 0.4),
+        SitePoint(11, 12, 0.4),
+        SitePoint(11, 20, 0.2),
+        SitePoint(0, 20, 0.0),
+      ],
+    );
+    final g = SiteGeometry.of(site)!;
+    expect(g.zAt(17, 19), isNull, reason: 'the notch is not his ground');
+    expect(g.zAt(5, 19), isNotNull);
+    expect(g.zAt(17, 6), closeTo(0.4, 1e-9));
+  });
+
   test('a site round-trips through the project as JSON', () {
     final site = SiteModel(
       outline: const [SitePoint(0, 0, 0), SitePoint(6, 0, 0.2), SitePoint(6, 4, 0.2)],

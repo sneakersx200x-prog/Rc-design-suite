@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'site_geometry.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../building_model.dart';
@@ -114,7 +116,14 @@ class BuildingPlan {
   /// The whole footprint: 0 to his width across, 0 to his depth back.
   PlanRect get footprint => PlanRect(0, 0, model.widthM, model.depthM);
 
+  /// The polygon the building stands on: his site's buildable polygon when he
+  /// drew one, the rectangle his spans make when he did not. Everything that
+  /// asks "is this inside the building" asks this, so a column in the setback is
+  /// a column in the street and is not drawn.
   List<PlanRect> get rects => [footprint];
+
+  /// The polygon, when the model has one, in metres.
+  List<SitePoint>? get polygon => model.siteGeometry?.buildable;
 
   /// The bay he marked for the stair, as a rectangle, or null when he marked
   /// none. This is the only opening in the slabs, and it is his.
@@ -124,7 +133,11 @@ class BuildingPlan {
     return PlanRect(b.$1, b.$2, b.$3, b.$4);
   }
 
-  bool inPlan(double x, double y) => rects.any((r) => r.contains(x, y));
+  bool inPlan(double x, double y) {
+    final poly = model.siteGeometry;
+    if (model.site != null && poly != null) return poly.contains(x, y);
+    return rects.any((r) => r.contains(x, y));
+  }
 
   /// The union's outline, as segments in plan. Each rectangle edge is broken at
   /// every coordinate another rectangle can meet it at, and a piece survives

@@ -8,6 +8,7 @@
 
 import 'beam_loads.dart';
 import 'load_model.dart';
+import 'design/site_geometry.dart';
 
 class ColumnNode {
   const ColumnNode({
@@ -156,6 +157,7 @@ class BuildingModel {
     this.columnSectionsMm = const {},
     this.beamWidthMmPerLine = const {},
     this.footings,
+    this.site,
   }) : xSpans = xSpans ?? const [5, 5, 5],
        ySpans = ySpans ?? const [6, 6],
        loads = loads ?? const LoadModel(),
@@ -307,6 +309,22 @@ class BuildingModel {
 
   double get widthM => xSpans.fold(0.0, (a, b) => a + b);
   double get depthM => ySpans.fold(0.0, (a, b) => a + b);
+
+  /// The site, when the project has an outline of its own. Null means the
+  /// building stands on the rectangle its spans make, which is what every
+  /// project had before the site existed.
+  final SiteModel? site;
+
+  /// The site as geometry: his polygon when he drew one, the rectangle from his
+  /// spans when he did not. Everything that clips the drawing reads this, so a
+  /// column outside his buildable polygon is not drawn at all.
+  SiteGeometry? get siteGeometry =>
+      _siteGeometry ??= site != null
+          ? SiteGeometry.of(site!)
+          : SiteGeometry.of(
+              SiteModel.rectangle(widthM: widthM, depthM: depthM),
+            );
+  SiteGeometry? _siteGeometry;
   double get planAreaM2 => widthM * depthM;
 
   List<double> get xLines {
