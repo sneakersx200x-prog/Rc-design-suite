@@ -28,6 +28,7 @@ class BeamDesignInputs {
     this.stirrupMm = 8,
     this.flangeWidthMm = 0,
     this.flangeLimitMm = 0,
+    this.flangeThicknessMm = 0,
     this.firePeriodHours = CoverInputs.firePeriodHours,
     this.maxDepthMm = 0,
     this.headroomM = 2.1,
@@ -55,6 +56,10 @@ class BeamDesignInputs {
   /// design uses the smaller of the two, and a flange the clause does not allow
   /// is refused with both numbers rather than designed on.
   final double flangeLimitMm;
+
+  /// The slab thickness over the beam, which cl 6-3-1-9 needs: the flange has
+  /// to be at least half the web wide and the links have to reach into it.
+  final double flangeThicknessMm;
 
   /// The fire period. He set it at two hours, so two is the app's default now;
   /// null still means unset, and an unset period is not evaluated rather than
@@ -376,6 +381,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
           qSupport: q,
           flangeWidth: inp.flangeWidthMm,
           flangeLimitMm: inp.flangeLimitMm,
+          flangeThicknessMm: inp.flangeThicknessMm,
           stirrupLegs: legs,
           stirrupBar: bar,
           torsionKnm: inp.torsionKNm,
@@ -434,6 +440,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
         qSupport: q,
         flangeWidth: inp.flangeWidthMm,
         flangeLimitMm: inp.flangeLimitMm,
+        flangeThicknessMm: inp.flangeThicknessMm,
       );
       if (probe.muLimTop >= mu) flexureOnly = depth;
     }
@@ -589,7 +596,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
       'Flexure and shear are his workbook\'s formulas (Beams AN8 to CF8), checked against his cells.',
       'A stirrup spacing below 75 mm is treated as a section that is too small. That floor is '
           'engineering judgement, not a code value.',
-      'The after-finishes deflection row is stated with its clause, 4-3-1-4-2(c), Eqs 4-78 and 4-79 and '
+      'The after-finishes deflection row is stated with its clause, 4-3-1-3-4, Eqs 4-78 and 4-79 and '
           'quantity Eq 4-80, and left open: his sheet marks it not yet checked, so no deflection number is '
           'claimed. Torsion is not in this design yet and is not claimed.',
       'الترابط مش محسوب، ونقطة القطع مش محسوبة، والوصلة مش محسوبة: المحرك مبيطلعش Ld ولا lap ولا '

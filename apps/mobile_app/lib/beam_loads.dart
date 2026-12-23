@@ -281,6 +281,7 @@ BeamLineDesign designBeamLineWithLoads(
       flangeWidthMm: flangeWidthMmFor(model, line),
       // The clause's own b_e, so the design can bound the AQ8 width with it.
       flangeLimitMm: flangeWidthsFor(model, line).beMm,
+      flangeThicknessMm: model.slabThicknessM * 1000,
       // The tightest storey sets the limit: a beam may be as deep as the
       // shortest clear height allows, not the tallest one.
       maxDepthMm:

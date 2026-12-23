@@ -233,8 +233,8 @@ String slabSheetStatus() =>
     'written, so the sheet is not clean until the workbook fix lands';
 
 /// What one beam sheet claims: the after-finishes deflection row is stated with
-/// its clause (4-3-1-4-2(c), Eqs 4-78/4-79, quantity Eq 4-80) and left open,
+/// its clause (4-3-1-3-4, Eqs 4-78/4-79, quantity Eq 4-80) and left open,
 /// because his sheet marks it not yet checked. So every beam sheet is a REVIEW.
 String beamSheetStatus() =>
-    'REVIEW: the after-finishes deflection row (cl 4-3-1-4-2(c), Eqs 4-78/4-79, Eq 4-80) is marked not yet '
+    'REVIEW: the after-finishes deflection row (cl 4-3-1-3-4, Eqs 4-78/4-79, Eq 4-80) is marked not yet '
     'checked in his sheet, so no deflection number is claimed';

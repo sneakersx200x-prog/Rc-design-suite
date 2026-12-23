@@ -596,7 +596,7 @@ class BeamLineScreen extends StatelessWidget {
             context.palette,
             'Deflection after finishes',
             'limit L/480 where the element is affected by deflection and '
-                'L/240 where it is not, cl 4-3-1-4-2(c); the limits are Eqs 4-78 and 4-79 and the quantity '
+                'L/240 where it is not, cl 4-3-1-3-4; the limits are Eqs 4-78 and 4-79 and the quantity '
                 'is Eq 4-80. His sheet marks this row as not yet checked, so this sheet claims no deflection '
                 'number either: the row is stated with its clause and left open',
           ),

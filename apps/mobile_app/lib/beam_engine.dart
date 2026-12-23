@@ -151,6 +151,9 @@ class BeamResult {
     this.lateral,
     this.bearing,
     this.review,
+    this.flangeConditions = const [],
+    this.sideBarsPerFace = 0,
+    this.sideBarDiaMm = 0,
   ]);
   final double dBottom, dTop, asMin, asPos, asNegLeft, asNegRight;
   final double muLimTop, q, qcu;
@@ -185,6 +188,15 @@ class BeamResult {
   /// could not design with zeroes - a beam with torsion whose design came back
   /// empty printed "0 links at the support" as if that were a result.
   final String? review;
+
+  /// The conditions of cl 6-3-1-9 this beam was designed against, each with
+  /// its clause and whether it holds. Empty when the beam has no flange.
+  final List<FlangeCondition> flangeConditions;
+
+  /// cl 6-3-1-9 (5)/(6): side bars per face on a beam deeper than 600 mm, and
+  /// the diameter the clause's own expression gives.
+  final int sideBarsPerFace;
+  final double sideBarDiaMm;
 
   /// The torsion design for this section, when the beam carries torsion. Null
   /// for a beam with none, and then every number above is the shear-only one.
@@ -259,6 +271,28 @@ String? torsionReviewLine({
       'shear links on this row are not a design (cl 4-3-4, torsion)';
 }
 
+String? _firstUnmet(List<FlangeCondition> c) {
+  for (final x in c) {
+    if (x.met != true) return 'REVIEW | ${x.clause}: ${x.text}';
+  }
+  return null;
+}
+
+/// One of the conditions cl 6-3-1-9 puts on a T or L beam before the flange
+/// may be counted on. [met] is true when the condition holds, false when it
+/// does not, and null when the engine was not given what it needs to say -
+/// which is not the same as holding.
+class FlangeCondition {
+  const FlangeCondition({
+    required this.clause,
+    required this.met,
+    required this.text,
+  });
+  final String clause;
+  final bool? met;
+  final String text;
+}
+
 BeamResult designBeam({
   required double width,
   required double depth,
@@ -279,6 +313,9 @@ BeamResult designBeam({
   /// width entered by hand is not used: a flange the engine cannot bound is
   /// not a flange it will design on.
   double flangeLimitMm = 0,
+  /// The flange (slab) thickness over this beam, mm. 0 means it was not held,
+  /// and then the conditions of cl 6-3-1-9 that need it are not claimed.
+  double flangeThicknessMm = 0,
   double torsionKnm = 0,
   TorsionType? torsionType,
   double torsionStirrupBar = 0,
@@ -345,6 +382,57 @@ BeamResult designBeam({
       : flangeLimitMm > 0
       ? minOf2(flangeWidth, flangeLimitMm)
       : flangeWidth;
+
+  // cl 6-3-1-9, printed p.6-39: the general conditions a T or L beam has to
+  // meet before the flange is counted on. The engine designs the beam on the
+  // flange, so a condition it cannot show is a condition the design leans on
+  // without saying so. Each is named with its clause and either holds, fails,
+  // or is not held - and "not held" is not "holds".
+  final bool flanged = flangeWidth > 0;
+  final List<FlangeCondition> flangeConditions = !flanged
+      ? const []
+      : [
+          FlangeCondition(
+            clause: 'cl 6-3-1-9 (2)',
+            met: false,
+            text: 'the flange needs top bars at right angles to the web, not '
+                'less than 0.30 per cent of the slab section and not more than '
+                '200 mm apart. This engine schedules the beam, not that steel, '
+                'so the T action it designs on is not produced by the drawing '
+                'it issues',
+          ),
+          FlangeCondition(
+            clause: 'cl 6-3-1-9 (3)',
+            met: flangeThicknessMm > 0 ? true : null,
+            text: flangeThicknessMm > 0
+                ? 'the link is taken into the flange: '
+                    '${(flangeThicknessMm - cover).toStringAsFixed(0)} mm '
+                    'above the beam soffit'
+                : 'the link length is the beam perimeter alone. The clause '
+                    'carries the links into the flange, and the flange '
+                    'thickness was not given, so the length and the weight are '
+                    'short by the flange depth',
+          ),
+          FlangeCondition(
+            clause: 'cl 6-3-1-9 (4)',
+            met: flangeThicknessMm <= 0 ? null : flangeThicknessMm >= width / 2,
+            text: flangeThicknessMm <= 0
+                ? 'the flange thickness was not given, so it is not compared '
+                    'with half the web width (${(width / 2).toStringAsFixed(0)} mm)'
+                : 'flange ${flangeThicknessMm.toStringAsFixed(0)} mm against '
+                    'half the web ${(width / 2).toStringAsFixed(0)} mm',
+          ),
+        ];
+
+  // cl 6-3-1-9 (5) and (6): side bars on a deep beam, at 300 mm or closer,
+  // with a diameter of at least sqrt(S_b b / f_y).
+  final bool needsSideBars = depth > 600;
+  final double sideBarSpacingMm = 300;
+  final double sideBarDiaMm =
+      sqrtOf(sideBarSpacingMm * width / fy).ceilToDouble();
+  final int sideBarsPerFace = needsSideBars
+      ? (((depth - 2 * cover) / sideBarSpacingMm).ceil() - 1).clamp(0, 99)
+      : 0;
   final xRect = dB - sqrtOf(maxOf2(0, dB * dB - 2 * muPos * 1e6 / (fcd * bf)));
   double asPosFlex;
   if (xRect <= depth) {
@@ -545,6 +633,9 @@ BeamResult designBeam({
     torsion,
     lateral,
     bearing,
-    torsionReview ?? flangeReview,
+    torsionReview ?? flangeReview ?? _firstUnmet(flangeConditions),
+    flangeConditions,
+    sideBarsPerFace,
+    sideBarDiaMm,
   );
 }
