@@ -425,7 +425,7 @@ class EqCard extends StatelessWidget {
         style: TextStyle(
           fontFamily: 'Manrope',
           fontFamilyFallback: const ['NotoSansArabic'],
-          fontSize: size * 0.72 < 8.5 ? 8.5 : size * 0.72,
+          fontSize: size * 0.72 < 10 ? 10 : size * 0.72,
           height: 1.6,
           color: ink.withValues(alpha: 0.72),
         ),
