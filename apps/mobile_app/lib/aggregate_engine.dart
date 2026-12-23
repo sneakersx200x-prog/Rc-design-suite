@@ -159,6 +159,7 @@ class AggregateFireEffect {
     required this.text,
     this.columnMinLeastDimensionMm = 0,
     this.state = CheckState.pass,
+    this.applies = true,
   });
 
   final String table;
@@ -170,6 +171,10 @@ class AggregateFireEffect {
   /// Zero where no column row applies.
   final double columnMinLeastDimensionMm;
   final CheckState state;
+
+  /// False where no fire table applies to this member at all, which is not the
+  /// same as passing: a pass claims a check was made.
+  final bool applies;
 }
 
 class AggregateResult {
@@ -460,6 +465,7 @@ AggregateFireEffect fireEffectOf(AggregateType kind, AggregateMember member) {
         table: 'لا جدول حريق',
         page: 'بند ٢-٣-٤-٤',
         variesWithAggregate: false,
+        applies: false,
         text:
             'البند ٢-٣-٤-٤ له خمسة فروع ومفيش فيهم ${member.labelAr}، فمفيش اشتراط '
             'حريق بيخصها والنوع مش بيغيّر حاجة هنا',
