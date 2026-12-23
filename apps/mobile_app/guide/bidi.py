@@ -30,6 +30,7 @@ _DIA = r'(?:' + _NUM + r'\s*[\u03c6\u03a6]\s*' + _NUM + r'|' + _NUM + r'\s*[\u03
 # two number runs, so a renderer splits the count from the diameter and parks the Phi
 # against the neighbouring unit. The three-glyph form must come first in the alternation.
 
+_CLAUSE_RE = re.compile(_CLAUSE + '$')
 TOK = re.compile('|'.join([_CLAUSE, _CLAUSE_PRINTED, _EXPR, _DIA, _LAT]))
 
 _PAGE = re.compile(r'\u0635\.\s*')
@@ -43,7 +44,7 @@ def iso(x):
         return x
     out = []
     for i, part in enumerate(x.split('**')):
-        part = TOK.sub(lambda m: '<span class=ltr dir=ltr>%s</span>' % m.group(0), part)
+        part = TOK.sub(lambda m: m.group(0) if _CLAUSE_RE.match(m.group(0)) else '<span class=ltr dir=ltr>%s</span>' % m.group(0), part)
         out.append(part if i % 2 == 0 else '<b>%s</b>' % part)
     return ''.join(out)
 
@@ -57,7 +58,7 @@ def iso_dia(x):
 def ltr(x):
     """One unit that must not be reordered by its Arabic neighbours:
     a clause token, or a whole slash-separated list of them."""
-    return '<span class=ltr dir=ltr>%s</span>' % x
+    return x
 
 def fold(x, limit=None):
     """The app's note is a plain Text with no fold and no maxLines, so the guide
