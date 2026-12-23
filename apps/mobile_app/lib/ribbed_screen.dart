@@ -120,9 +120,23 @@ class _RibbedScreenState extends State<RibbedScreen> {
       // design, grey or not.
       return [_block(tr(d.refusalReason))];
     }
+    // What the table's sum costs the panel, as arithmetic: the two directions
+    // are designed for the sum's share of w·L²/8, and this app does not read
+    // where the rest goes. Computed from the moments, never typed in.
+    final sumSentence = !d.oneWay && d.moments!.sum < 1
+        ? 'alpha + beta = ${d.moments!.sum.toStringAsFixed(3)}: the two '
+              'directions are designed for '
+              '${(d.moments!.sum * 100).toStringAsFixed(1)}% of w\u00b7L\u00b2/8. '
+              'The code\'s note on the remainder is not read in this app, so '
+              'this screen does not say where it goes.'
+        : null;
     return [
       // The caveats come first, whole. A caveat under a table is one the reader
       // has already used the table without.
+      if (sumSentence != null) ...[
+        _caveat(sumSentence),
+        const SizedBox(height: 8),
+      ],
       for (final c in d.caveats) ...[_caveat(c), const SizedBox(height: 8)],
       SectionLabel(
         tr(d.oneWay ? 'ONE WAY' : 'TWO WAY'),
@@ -141,32 +155,24 @@ class _RibbedScreenState extends State<RibbedScreen> {
         SheetValue(
           label: tr('alpha'),
           value: d.moments!.alpha.toStringAsFixed(3),
-          note: tr('share of the load on the short direction'),
+          // The code applies the coefficient as a share of w on its own
+          // direction, so the note says what the app does with it, not what the
+          // table's author meant by it.
+          note: tr('the share of w the short direction is designed for'),
         ),
         SheetValue(
           label: tr('beta'),
           value: d.moments!.beta.toStringAsFixed(3),
-          note: tr('share on the long direction'),
+          note: tr('the share of w the long direction is designed for'),
         ),
         SheetValue(
           label: tr('alpha + beta'),
           value: d.moments!.sum.toStringAsFixed(3),
-          // The sentence is the table's own reading, not this screen's gloss:
-          // table (6-2-a) sums below one on every printed row and what is left
-          // is carried by the beams and walls; (6-2-b) sums to exactly one.
+          // The sum is what the table prints. What it costs the panel is
+          // stated at the top of the tab, in arithmetic, before the numbers.
           note: d.moments!.sum < 1
-              // What the code prints is the sum; it does not print where the
-              // remainder goes. Saying it did would be this screen's own
-              // sentence dressed as the code's.
-              ? tr(
-                  'table (6-2-a): below one on every printed row. The note in '
-                  'the code on where the remainder goes is not read in this app, '
-                  'so this screen does not say.',
-                )
-              : tr(
-                  'table (6-2-b): exactly one, the whole load on the two '
-                  'directions',
-                ),
+              ? tr('below one on every printed row')
+              : tr('exactly one: the whole load on the two directions'),
         ),
         SheetValue(
           label: tr('M short'),

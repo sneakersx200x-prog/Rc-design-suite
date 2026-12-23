@@ -277,6 +277,13 @@ const Map<String, String> _ar = {
   'Span, short': 'البحر القصير',
   'Span, long': 'البحر الطويل',
   'Thickness required / adopted': 'السمك المطلوب / المستخدم',
+  'the share of w the short direction is designed for':
+      'نصيب الحمل اللي الاتجاه القصير متصمم عليه',
+  'the share of w the long direction is designed for':
+      'نصيب الحمل اللي الاتجاه الطويل متصمم عليه',
+  'below one on every printed row': 'أقل من واحد في كل صف مطبوع',
+  'exactly one: the whole load on the two directions':
+      'بالظبط واحد: الحمل كله على الاتجاهين',
   'beta_p, Eq 4-82': 'βp معادلة 4-82',
   'alpha, beta, Eq 6-8': 'α و β معادلة 6-8',
   'M+ code route, short / long': 'M+ بطريقة الكود، القصير / الطويل',
