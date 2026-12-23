@@ -49,3 +49,39 @@ shear at the column face. Eq 4-69 needs M_u and Q_u at the section where each
 bar actually ends, so the beam schedule rows cannot be checked against it.
 ContinuousBeamResult.spanResults and supportMoments need to be exposed to the
 beam design consumer.
+
+## The 3D model draws geometry he did not enter - open, next after the palette
+
+His rule: he designs the model and sets its dimensions, and the app does not put
+in a design from its own head. These are in building_3d.dart and are removals,
+not polish:
+
+1. The stair tower: BuildingPlan.tower, lines 113-118, model.widthM + 3.0, with
+   its walls (wallT, line 432) and the stair (plan.stairShaft, line 155, treads
+   9, going 0.28, lines 493-500).
+2. The balcony: BuildingPlan.balcony, lines 142-150, model.depthM + 1.4, and
+   its slab balZ 0.20.
+3. The railing: the balcony block in buildBuildingBoxes, lines 356-430,
+   railH 1.05 + capH 0.05.
+4. The missing slab: BuildingPlan.front, lines 106-110, stops at
+   xLines[length-2], so the last bay in X has no slab - 14.34 of 181.25 m2 on
+   every floor.
+5. The corbels: the same block, edgeW 0.20, corbH 0.25, corbD 0.45, lines
+   362-374, drawn as columns, which is where four invented columns on 48 come
+   from.
+
+Constants that should be model inputs, with today's values as visible defaults:
+columnSideM 0.50, beamWidthM 0.25, slabThicknessM 0.14 (building_model.dart
+lines 169, 170, 198), wallT 0.20, and one storeyHeightM for every storey (line
+203, heightM = floors * storeyHeightM) where he needs a height per storey.
+
+Beam depth is computed by the design engine from its spans and loads, so it is
+not a constant and does not change here; but say what the 3D draws before the
+design has run.
+
+Gate: drawn_vs_input_test.dart from the 3D agent. On a four-storey model
+(4.5/6.2/3.8 and 5.1/7.4, storey 3.3) it reports 264 boxes drawn, 104 of them
+from families that do not exist in his model, 12 tower walls on a model with no
+walls, 4 columns on 48 that he did not place, 158 boxes outside the box he set,
+and 14.34 m2 of slab missing on every floor. It goes green by removal, not by
+editing the expected numbers.
