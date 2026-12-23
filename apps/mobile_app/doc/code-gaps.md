@@ -104,3 +104,27 @@ Sequencing: after the palette refactor, the 3D removals and the two theme tests.
 
 Also worth telling him with the next build: the APK he holds predates the cap
 work on this branch.
+
+## The bill of quantities is computed, not read from his file - open, stated
+
+The bill on the Reports page is summed by the app's own engines from the model
+in the project. It does not read the steel cells out of his workbook, and no
+screen prints a workbook cell as if the engine had produced it. So a bill that
+matches his sheet is a parity result - the engine and his sheet agree on this
+building - and it is not evidence that anything read his file. Read it the other
+way round and a matching bill looks like a read, which it is not.
+
+Two consequences worth keeping in view when the two are compared:
+
+- His sheet prints the column steel as two lines: bars (4,102.31 kg net in
+  b499o) and ties (1,513.26 kg). The app's bill prints one Columns line, and it
+  is bars plus ties (5,615.58 kg net). Compare that with the two lines added,
+  not with the bars line.
+- His sheet's total is printed twice: net (26,985.59 kg) and after waste
+  (29,144.44 kg = 29.144 t). The app carries no waste factor at all, so its
+  total is a net total and may only be compared with 26,985.59. Adding a waste
+  factor, and splitting bars from ties on the bill, are separate jobs for the
+  app's owner - neither is a defect in a number the app prints today.
+
+Pinned by `test/boq_cells_from_his_file_test.dart`, which reads the cells with
+the app's own reader and states both pairs.
