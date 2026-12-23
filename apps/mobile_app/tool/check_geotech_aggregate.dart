@@ -14,7 +14,7 @@ var failures = 0;
 var checks = 0;
 
 /// The number of checks this file is written to run; see check_spacing.dart.
-const int expectedChecks = 60;
+const int expectedChecks = 66;
 
 void check(String what, Object? got, Object? want) {
   checks++;
@@ -306,6 +306,18 @@ void main() {
   check(
       'garbage is empty, not a crash', decodeBoreholes('{oops').isEmpty, true);
   check('empty stays empty', decodeBoreholes('').isEmpty, true);
+
+  // Three states, not one: no boreholes, unreadable boreholes, boreholes.
+  final noneRead = readBoreholes('');
+  check('nothing entered is a choice', noneRead.none, true);
+  check('nothing entered is not a failure', noneRead.failed, false);
+  final broken = readBoreholes('{oops');
+  check('unreadable is a failure', broken.failed, true);
+  check('and it carries the reason', broken.error.isNotEmpty, true);
+  check('and it is not "no boreholes"', broken.none, false);
+  final okRead = readBoreholes(written);
+  check('read boreholes are neither',
+      okRead.hasHoles && !okRead.failed && !okRead.none, true);
 
   // The pile type is part of the capacity: an under-reamed pile is its own type.
   check('under-reamed exists', PileType.values.contains(PileType.underReamed),

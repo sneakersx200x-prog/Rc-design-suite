@@ -43,14 +43,14 @@ class _FootingScreenState extends State<FootingScreen> {
 
   /// The boreholes the geotech screen wrote. The footing and the recommendation
   /// then read one pressure, not two.
-  List<Borehole> get _holes =>
-      decodeBoreholes(AppState.instance.text('geotech', 'state', ''));
+  BoreholesRead get _soil =>
+      readBoreholes(AppState.instance.text('geotech', 'state', ''));
 
   /// The pressure this footing is designed on, and where it came from: the
   /// weakest layer under the founding level, or the flat number when no layer
   /// carries one.
   BearingAtFounding get _bearing => bearingAtFounding(
-        _holes,
+        _soil.holes,
         _project.config.foundingDepth,
         flatQAllKpa: _project.config.qAllow,
       );
@@ -477,10 +477,25 @@ class _FootingScreenState extends State<FootingScreen> {
         note: _bearing.fromLayers
             ? 'من طبقة الجسة ${_bearing.boreholeId}: ${_bearing.layer?.labelAr ?? ''} '
                 '${_bearing.layerFromM.toStringAsFixed(1)}–${_bearing.layerToM.toStringAsFixed(1)} م'
-            : 'الرقم المسطح — مفيش q_all لكل طبقة في الجسات',
-        state: _bearing.fromLayers ? 'FROM BOREHOLE' : 'FLAT INPUT',
-        stateColor:
-            _bearing.fromLayers ? context.palette.pass : context.palette.review,
+            : _soil.failed
+                // The project holds boreholes and they would not parse: the
+                // data is lost, not absent, and a flat pressure computed over
+                // lost data has to say so.
+                ? 'جسات المشروع موجودة وقراءتها فشلت (${_soil.error}). التصميم على الرقم '
+                    'المسطح — البيانات ضاعت مش إنها مش موجودة'
+                : _soil.none
+                    ? 'مفيش جسات مُدخلة — التصميم على الرقم المسطح'
+                    : 'الجسات موجودة بس مفيش q_all لأي طبقة — التصميم على الرقم المسطح',
+        state: _bearing.fromLayers
+            ? 'FROM BOREHOLE'
+            : _soil.failed
+                ? 'BOREHOLES UNREADABLE'
+                : 'FLAT INPUT',
+        stateColor: _bearing.fromLayers
+            ? context.palette.pass
+            : _soil.failed
+                ? context.palette.fail
+                : context.palette.review,
       ),
       SheetValue(
         label: 'Net allowable',

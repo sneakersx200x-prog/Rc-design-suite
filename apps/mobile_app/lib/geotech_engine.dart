@@ -191,14 +191,34 @@ BearingAtFounding bearingAtFounding(
   );
 }
 
-/// Empty on anything unreadable: a project that cannot be parsed must not take
-/// the design screen down with it.
-List<Borehole> decodeBoreholes(String raw) {
-  if (raw.isEmpty) return const [];
+/// What came back from the project's borehole text, and whether anything went
+/// wrong reading it.
+///
+/// The three states are different and must not be collapsed into one empty list:
+/// no boreholes entered yet is a choice, boreholes that failed to parse are lost
+/// data, and boreholes that parsed are the site. A design that falls back to a
+/// flat pressure because the text would not parse has to say which of the three
+/// it is in.
+class BoreholesRead {
+  const BoreholesRead({required this.holes, this.error = ''});
+
+  final List<Borehole> holes;
+
+  /// Empty where the read succeeded. Otherwise the failure, in the reader's own
+  /// words, so the screen can show it rather than a bare empty list.
+  final String error;
+
+  bool get failed => error.isNotEmpty;
+  bool get none => !failed && holes.isEmpty;
+  bool get hasHoles => !failed && holes.isNotEmpty;
+}
+
+/// The boreholes as the project keeps them: a bare list, or the screen's object
+/// with the list inside it.
+BoreholesRead readBoreholes(String raw) {
+  if (raw.trim().isEmpty) return const BoreholesRead(holes: []);
   try {
     final decoded = jsonDecode(raw);
-    // The geotech screen keeps the boreholes beside the design inputs, so the
-    // same reader takes either shape.
     final list = decoded is Map
         ? (decoded['holes'] as List? ?? const [])
         : decoded as List;
@@ -228,11 +248,15 @@ List<Borehole> decodeBoreholes(String raw) {
         layers: layers,
       ));
     }
-    return out;
-  } catch (_) {
-    return const [];
+    return BoreholesRead(holes: out);
+  } catch (e) {
+    return BoreholesRead(holes: const [], error: '$e');
   }
 }
+
+/// The holes alone, for callers that do not need to tell the three states
+/// apart. Anything that designs from the result should use [readBoreholes].
+List<Borehole> decodeBoreholes(String raw) => readBoreholes(raw).holes;
 
 enum FoundationKind { isolated, combined, raft, piles }
 
