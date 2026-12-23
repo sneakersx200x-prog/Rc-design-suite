@@ -136,6 +136,10 @@ class ShopSheet {
 
   /// The sheet as it prints: one unit is one millimetre of the drawing.
   double get textMm => 2.5 * scale;
+  /// The sheet's small text, 1.8 mm on the printed A3. The schedule's columns
+  /// are pitched in these units, so raising it is a change to the schedule's
+  /// own layout, not a number: the walls sheet prints its own text at 2.5 mm
+  /// and the rest of the template still prints at this size.
   double get smallMm => 1.8 * scale;
 
   double get margin => 6.0 * scale;

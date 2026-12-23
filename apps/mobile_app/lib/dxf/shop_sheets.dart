@@ -666,7 +666,7 @@ List<({String number, String title, DxfDocument sheet})> builtShopSheets({
       (number: 'S-09', title: 'STAIR DETAILS', sheet: stairSheet),
     (
       number: 'S-10',
-      title: 'WALLS',
+      title: 'WALL ELEVATIONS AND SECTIONS',
       sheet: wallsSheet(
         walls: walls,
         projectName: projectName,
@@ -1430,7 +1430,7 @@ DxfDocument wallsSheet({
   final sheet = ShopSheet(
     projectName: projectName,
     number: 'S-10',
-    title: 'WALLS',
+    title: 'WALL ELEVATIONS AND SECTIONS',
     scale: 100,
     revision: revision,
     date: date,
@@ -1454,7 +1454,7 @@ DxfDocument wallsSheet({
   // and must not be read as one.
   doc.layer('WARNING', 1);
 
-  final area = sheet.drawingAreaFor(0, noteCount: 5);
+  final area = sheet.drawingAreaFor(rows.length, noteCount: 5);
   final list = walls.take(6).toList();
   if (list.isEmpty) {
     doc.text(
@@ -1467,46 +1467,122 @@ DxfDocument wallsSheet({
     return doc;
   }
 
-  final perRow = math.min(2, list.length);
-  final cellW = (area.x1 - area.x0) / perRow;
-  final cellH = (area.y1 - area.y0 - sheet.textMm * 8) / (list.length / perRow).ceil();
+  // Nothing on this sheet prints smaller than 2.5 mm on the A3: at 1:100 that
+  // is 250 mm in the sheet's own units. A number a man cannot read at arm's
+  // length is a number that is not on the drawing.
+  final hText = sheet.textMm;
+  final hTitle = sheet.textMm * 1.6;
+
+  // What each wall needs on the paper, in its own millimetres: the elevation,
+  // a gap, and the section beside it. The call block under it sets a floor on
+  // the width, so a short wall is not given a column of white to stand in.
+  const sectionGapMm = 700.0;
+  double contentW(WallDesign w) =>
+      (w.input.length ?? 4000) + sectionGapMm + (w.input.t ?? 200);
+  double contentH(WallDesign w) => w.input.height ?? 3000;
+
+  final cols = math.min(2, list.length);
+  final rowCount = (list.length / cols).ceil();
+  final colGap = hText * 3;
+  // The gap between two rows holds the row below's caption and the row above's
+  // length dimension, with room to spare: a caption under a dimension is a
+  // caption nobody reads.
+  final rowGap = hText * 9;
+  final cellW = (area.x1 - area.x0 - colGap * (cols - 1)) / cols;
+  final cellH = (area.y1 - area.y0 - rowGap * (rowCount - 1)) / rowCount;
+
+  // One scale for every wall on the sheet, chosen so the largest of them fits
+  // its cell: two walls at two scales side by side is a comparison nobody can
+  // make.
+  var fit = double.infinity;
+  for (final w in list) {
+    final captionH = hText * 3.4;
+    fit = math.min(fit, cellW / contentW(w));
+    fit = math.min(fit, (cellH - captionH) / contentH(w));
+  }
+  // A wall drawn at 1:100 on an A3 is a strip 30 mm wide with a bar call wider
+  // than itself. The sheet states the scale it is drawn at, and it is drawn big
+  // enough for its own call to sit inside it.
+  fit = math.min(fit, 4.0);
 
   for (var i = 0; i < list.length; i++) {
     final w = list[i];
     final t = w.input.t ?? 200;
     final l = w.input.length ?? 4000;
     final h = w.input.height ?? 3000;
-    final col = i % perRow;
-    final row = i ~/ perRow;
-    final cx = area.x0 + col * cellW + cellW * 0.1;
-    final cy = area.y1 - (row + 1) * cellH + cellH * 0.15;
-    final fit = math.min(0.75 * cellW / l, 0.45 * cellH / h);
-    doc.rect(cx, cy, l * fit, h * fit, layer: DxfLayers.concrete);
+    final col = i % cols;
+    final row = i ~/ cols;
+    // The cell, and the drawing centred in it: the space the drawing does not
+    // use is split evenly on its two sides, not left in one lump.
+    final cellX = area.x0 + col * (cellW + colGap);
+    final cellY = area.y1 - (row + 1) * cellH - row * rowGap;
+    final drawW = contentW(w) * fit;
+    final drawH = h * fit;
+    final cx = cellX + (cellW - drawW) / 2;
+    final cy = cellY + (cellH - hText * 3.4 - drawH) / 2 + hText * 3.4;
+    final lW = l * fit;
+    final tW = t * fit;
+
+    // The elevation: the wall seen from the face, its vertical bars at the
+    // spacing the call gives, the near face solid and the far face dashed
+    // because it is behind the concrete.
+    doc.rect(cx, cy, lW, drawH, layer: DxfLayers.concrete);
+    final call = calls[w.input.id];
+    if (call != null) {
+      final inset = 40 * fit;
+      for (var b = 0; b * call.spacingMm <= l; b++) {
+        final bx = cx + inset + b * call.spacingMm * fit;
+        if (bx > cx + lW - inset * 0.5) break;
+        doc.line(bx, cy + inset, bx, cy + drawH - inset,
+            layer: DxfLayers.bars);
+        doc.line(bx, cy + inset, bx, cy + drawH - inset,
+            layer: DxfLayers.hidden, lineType: 'DASHED');
+      }
+      // The section beside it: the wall's own thickness, with the two layers
+      // of vertical bars the elevation cannot show.
+      final sx = cx + lW + sectionGapMm * fit;
+      doc.rect(sx, cy, tW, drawH, layer: DxfLayers.concrete);
+      final r = call.diaMm / 2 * fit;
+      for (final face in [0.0, 1.0]) {
+        final bx = sx + (face == 0 ? inset : tW - inset);
+        doc.circle(bx, cy + drawH - inset, r, layer: DxfLayers.bars);
+        doc.circle(bx, cy + inset, r, layer: DxfLayers.bars);
+      }
+      doc.dimension(
+        a: DxfPoint(sx, cy),
+        b: DxfPoint(sx + tW, cy),
+        axis: DxfDimAxis.x,
+        lineAtMm: cy - hText * 1.4,
+        layer: DxfLayers.dims,
+        textHeightMm: hText,
+        arrowMm: hText * 0.35,
+      );
+    }
+
+    // The wall's own name and size, over it.
     doc.text(
       '${w.input.id}   ${l.toStringAsFixed(0)} x ${h.toStringAsFixed(0)} x '
-      '${t.toStringAsFixed(0)}',
+      '${t.toStringAsFixed(0)}   SECTION',
       x: cx,
-      y: cy + h * fit + sheet.smallMm * 2.6,
-      heightMm: sheet.smallMm * 1.1,
-      layer: DxfLayers.text,
+      y: cy + drawH + hText * 2.2,
+      heightMm: hTitle,
+      layer: DxfLayers.title,
     );
     doc.text(
       'As per face: ${w.asPerFace == null ? 'not computed' : '${w.asPerFace!.toStringAsFixed(0)} mm2/m'}'
       '   As min: ${w.asMin == null ? 'not computed' : '${w.asMin!.toStringAsFixed(0)} mm2/m'}',
       x: cx,
-      y: cy + h * fit + sheet.smallMm * 1.0,
-      heightMm: sheet.smallMm,
+      y: cy + drawH + hText * 0.9,
+      heightMm: hText,
       layer: DxfLayers.text,
     );
+
     // What the sheet says where the bars would be. A wall whose steel the
-    // engine could not resolve is not a wall that needs no steel: "NO BAR CALL"
-    // on every wall with 0 kg in the schedule reads as "no steel required",
-    // which is the opposite of the truth. The number the engine returned is
-    // printed with it, in the warning colour, so the sheet says what it does
-    // not know instead of saying something false.
+    // engine could not resolve is not a wall that needs no steel: a blank wall
+    // with 0 kg in the schedule reads as "no steel required", which is the
+    // opposite of the truth.
     final engineArea = w.asPerFace ?? w.asMin;
     final unresolved = engineArea == null || engineArea < 100;
-    final call = calls[w.input.id];
     final lines = unresolved
         ? [
             'STEEL NOT RESOLVED',
@@ -1518,34 +1594,34 @@ DxfDocument wallsSheet({
                 '${call.spacingMm.toStringAsFixed(0)} c/c both faces',
             '(${call.providedMm2.toStringAsFixed(0)} mm2/m provided)',
           ];
-    // The note has to fit inside the wall's own width: the dimension's
-    // extension lines run down from its two ends, and a note wider than the
-    // wall is a note they run through.
-    final widest = lines.map((t) => t.length).reduce(math.max);
-    final room = l * fit - sheet.smallMm * 0.6;
-    final noteH = math.min(sheet.smallMm, room / (widest * 0.6));
     for (var k = 0; k < lines.length; k++) {
       doc.text(
         lines[k],
-        x: cx + sheet.smallMm * 0.3,
-        y: cy - sheet.smallMm * (1.05 + k * 1.15),
-        heightMm: noteH,
+        x: cx + hText * 0.4,
+        y: cy - hText * (1.7 + k * 1.5),
+        heightMm: hText,
         layer: unresolved ? 'WARNING' : DxfLayers.text,
       );
     }
+
+    // The length, under everything: the one dimension the cell needs, since
+    // the section carries the thickness.
     doc.dimension(
       a: DxfPoint(cx, cy),
-      b: DxfPoint(cx + l * fit, cy),
+      b: DxfPoint(cx + lW, cy),
       axis: DxfDimAxis.x,
-      lineAtMm: cy - sheet.smallMm * 4.8,
+      lineAtMm: cy - hText * 6.2,
       layer: DxfLayers.dims,
+      textHeightMm: hText,
+      arrowMm: hText * 0.35,
     );
   }
+
   doc.text(
-    'WALL ELEVATIONS',
+    'WALL ELEVATIONS AND SECTIONS   1:${(100 / fit).round()}',
     x: area.x0,
-    y: area.y1 - sheet.textMm * 3,
-    heightMm: sheet.textMm * 1.2,
+    y: area.y1 - hTitle,
+    heightMm: hTitle,
     layer: DxfLayers.title,
   );
   return doc;
