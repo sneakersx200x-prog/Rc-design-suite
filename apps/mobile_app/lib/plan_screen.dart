@@ -11,6 +11,7 @@ import 'design/rectangle_plan.dart';
 import 'design/site_geometry.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
+import 'plan_draw_section.dart';
 import 'layout_engine.dart';
 import 'layout_screen.dart';
 import 'loads_engine.dart';
@@ -682,6 +683,12 @@ class _PlanScreenState extends State<PlanScreen> {
         'Tributary areas sum to ${cols.fold(0.0, (a, c) => a + c.tributaryM2).toStringAsFixed(2)} m² against a plan of ${m.planAreaM2.toStringAsFixed(2)} m².',
         style: MTypeSheet.of(context).meta.copyWith(fontFamily: 'Manrope'),
       ),
+      // The plan drawn by hand, after the grid it is derived from: the walls
+      // the project holds are on it, and a line he draws and calls a wall is
+      // written back to the list the walls screen reads.
+      SectionLabel('PLAN, DRAWN', trailing: tr('walls from the project')),
+      const PlanDrawSection(),
+      const SizedBox(height: 18),
     ];
   }
 }
