@@ -52,6 +52,11 @@ void main() {
     tester.view.physicalSize = const Size(1080, 3400);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
+    // The screen keeps its fields in controllers created once, in initState. A
+    // second pumpWidget of the same tree reuses that state, so a case would open
+    // on the previous case's numbers. Tearing the tree down first makes every
+    // case start from the project it set.
+    await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(const MaterialApp(home: LayoutScreen()));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 60));
@@ -228,9 +233,16 @@ void main() {
         'slope': 1.0,
         'slopeDir': 0.0,
       },
-      'slab': {'fcu': 30.0},
+      'slab': {'fcu': 30.0, 'thickness': 140.0, 'fy': fy},
       'loads': {'live': 2.0},
     });
+    // A test that ran before this one can leave its own thickness behind in the
+    // shared state, and the field then opens on 1.4 instead of 140. The number
+    // on the screen has to be the one this case set.
+    AppState.instance.touch('layout', 'thickness', 140.0);
+    AppState.instance.touch('layout', 'fy', fy);
+    AppState.instance.touch('slab', 'thickness', 140.0);
+    AppState.instance.touch('slab', 'fy', fy);
   }
 
   testWidgets('fy 420: the table as printed, no correction', (tester) async {
