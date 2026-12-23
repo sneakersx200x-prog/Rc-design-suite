@@ -878,6 +878,55 @@ CoverReadiness coverReadinessFromAppState() {
   return CoverReadiness(covers: covers, unset: unset, demo: p == null);
 }
 
+/// The haunch thickness of a footing, and whether the project has set it.
+///
+/// The footing engine carries 400 mm for a single footing and 300 mm for a
+/// combined one as its own default, and no screen had a field for either, so the
+/// number on the sheet was the engine's and nothing said so. A null here means
+/// the project has not set it: the value is still the engine's, and a screen
+/// that refuses on a missing input must not name this one until there is a field
+/// to clear it with, or the screen locks.
+class HaunchReadiness {
+  const HaunchReadiness({
+    required this.singleFootingMm,
+    required this.combinedFootingMm,
+    required this.unset,
+    required this.demo,
+  });
+
+  final double? singleFootingMm, combinedFootingMm;
+
+  /// The names the project has not set, for a strip once the fields exist.
+  final List<String> unset;
+
+  /// True when no project is open, so the numbers are the engine's own.
+  final bool demo;
+}
+
+HaunchReadiness haunchFromAppState() {
+  final p = AppState.instance.project;
+  if (p == null) {
+    return const HaunchReadiness(
+      singleFootingMm: 400,
+      combinedFootingMm: 300,
+      unset: [],
+      demo: true,
+    );
+  }
+  final single = p.value<num>('footings', 'haunchSingle')?.toDouble();
+  final combined = p.value<num>('footings', 'haunchCombined')?.toDouble();
+  return HaunchReadiness(
+    singleFootingMm: single,
+    combinedFootingMm: combined,
+    unset: [
+      if (single == null || single <= 0) 'footing haunch thickness',
+      if (combined == null || combined <= 0)
+        'combined footing haunch thickness',
+    ],
+    demo: false,
+  );
+}
+
 /// The project's concrete and steel, and whether it has set them.
 ///
 /// Every element engine defaults to f_cu 30 and f_y 400 when it is not told

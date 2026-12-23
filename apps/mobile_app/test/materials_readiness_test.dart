@@ -80,4 +80,27 @@ void main() {
       expect(design.inputs.fy, 420.0);
     },
   );
+
+  test(
+    'the haunch is the project value when set, the engine value when not',
+    () {
+      final p = AppState.instance.project!;
+      expect(haunchFromAppState().singleFootingMm, isNull);
+      expect(haunchFromAppState().demo, isFalse);
+      p.setValue('footings', 'haunchSingle', 450.0);
+      expect(haunchFromAppState().singleFootingMm, 450.0);
+      expect(haunchFromAppState().combinedFootingMm, isNull);
+      p.setValue('footings', 'haunchCombined', 320.0);
+      expect(haunchFromAppState().unset, isEmpty);
+    },
+  );
+
+  test('with no project the haunch is the engine own 400 and 300, and demo says so', () {
+    AppState.instance.project = null;
+    final h = haunchFromAppState();
+    expect(h.demo, isTrue);
+    expect(h.singleFootingMm, 400);
+    expect(h.combinedFootingMm, 300);
+    expect(h.unset, isEmpty);
+  });
 }

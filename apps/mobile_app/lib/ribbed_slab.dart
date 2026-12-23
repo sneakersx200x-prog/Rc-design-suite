@@ -245,6 +245,8 @@ class RibbedTwoWayMoments {
     required this.mLongKNmPerM,
     required this.interpolated,
     required this.basis,
+    required this.denominator,
+    required this.denominatorClause,
   });
 
   final double alpha, beta;
@@ -258,6 +260,13 @@ class RibbedTwoWayMoments {
 
   /// The table the pair came from.
   final String basis;
+
+  /// The span denominator the moments were taken with, and the clause it came
+  /// from. Both travel with the moment so the sheet prints the number and its
+  /// clause beside it: a denominator the reader cannot trace is a number he has
+  /// to take on trust.
+  final double denominator;
+  final String denominatorClause;
 
   /// α + β: below 1 for table (6-2-a), exactly 1 for (6-2-b).
   double get sum => alpha + beta;
@@ -279,6 +288,7 @@ RibbedTwoWayMoments? ribbedTwoWayMoments({
   required double liveLoadKnm2,
   required bool flangeComplete,
   required double denominator,
+  required String denominatorClause,
 }) {
   if (shortSpanM <= 0 || longSpanM <= 0 || denominator <= 0) return null;
   final r = longSpanM / shortSpanM;
@@ -297,6 +307,8 @@ RibbedTwoWayMoments? ribbedTwoWayMoments({
     mLongKNmPerM: ab.beta * wuKnm2 * longSpanM * longSpanM / denominator,
     interpolated: ab.interpolated,
     basis: ab.basis,
+    denominator: denominator,
+    denominatorClause: denominatorClause,
   );
 }
 

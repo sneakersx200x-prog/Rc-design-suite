@@ -25,8 +25,11 @@ void _momentsAndRibs() {
         liveLoadKnm2: 3,
         flangeComplete: true,
         denominator: 8,
+        denominatorClause: 'test only',
       )!;
       expect(m.basis, 'Table 6-2-a, p.6-9');
+      expect(m.denominator, 8);
+      expect(m.denominatorClause, 'test only');
       expect(m.sum, lessThan(1.0));
       expect(m.mShortKNmPerM, closeTo(m.alpha * 12 * 25 / 8, 1e-9));
       expect(m.mLongKNmPerM, closeTo(m.beta * 12 * 49 / 8, 1e-9));
@@ -40,6 +43,7 @@ void _momentsAndRibs() {
         liveLoadKnm2: 3,
         flangeComplete: true,
         denominator: 8,
+        denominatorClause: 'test only',
       )!;
       final incomplete = ribbedTwoWayMoments(
         shortSpanM: 5,
@@ -48,6 +52,7 @@ void _momentsAndRibs() {
         liveLoadKnm2: 3,
         flangeComplete: false,
         denominator: 8,
+        denominatorClause: 'test only',
       )!;
       expect(incomplete.basis, 'Table 6-2-b, p.6-15');
       expect(incomplete.mShortKNmPerM, greaterThan(complete.mShortKNmPerM));
@@ -62,6 +67,7 @@ void _momentsAndRibs() {
           liveLoadKnm2: 6,
           flangeComplete: true,
           denominator: 8,
+          denominatorClause: 'test only',
         ),
         isNull,
       );
@@ -76,6 +82,7 @@ void _momentsAndRibs() {
           liveLoadKnm2: 3,
           flangeComplete: false,
           denominator: 8,
+          denominatorClause: 'test only',
         ),
         isNull,
       );

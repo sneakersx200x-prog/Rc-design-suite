@@ -84,6 +84,7 @@ class _SetReportButtonState extends State<_SetReportButton> {
       config: FootingsConfig(
         fcu: materialsFromAppState().fcu ?? 30,
         fy: materialsFromAppState().fy ?? 400,
+        minThicknessMm: haunchFromAppState().singleFootingMm ?? 400,
       ),
     ).config;
     if (covers.footingMm != footings.coverMm) {

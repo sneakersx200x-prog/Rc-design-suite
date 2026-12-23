@@ -758,7 +758,13 @@ _ScheduleSet _buildScheduleSet(
   final footings = <ElementSchedule>[];
   final footingDesign = footingsForModel(
     model,
-    config: FootingsConfig(fcu: fcu, fy: fy),
+    config: FootingsConfig(
+      fcu: fcu,
+      fy: fy,
+      // The project's haunch when it has one; the engine's 400 until a field
+      // exists to set it.
+      minThicknessMm: haunchFromAppState().singleFootingMm ?? 400,
+    ),
   );
   for (final f in footingDesign.results) {
     footings.add(footingElementSchedule(footingDesign.config, f));
