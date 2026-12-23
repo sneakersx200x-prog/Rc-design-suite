@@ -436,34 +436,42 @@ class _Header extends StatelessWidget {
             const Spacer(),
             // The build, on the header itself: he can read it without hunting
             // through a menu, and a defect report names the build it came from.
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  tr('ECP 203 / 2025'),
-                  style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: ['NotoSansArabic'],
-                    fontSize: 9.5,
-                    letterSpacing: 1.2,
-                    fontWeight: FontWeight.w600,
-                    color: Sheet.p.muted,
+            // Flexible, because the stamp made this row wider than a 360 dp
+            // phone: it overflowed by 135 px and drew the yellow-and-black stripe
+            // across the top of his home screen.
+            Flexible(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    tr('ECP 203 / 2025'),
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: ['NotoSansArabic'],
+                      fontSize: 9.5,
+                      letterSpacing: 1.2,
+                      fontWeight: FontWeight.w600,
+                      color: Sheet.p.muted,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 1),
-                Text(
-                  Ownership.version,
-                  style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: ['NotoSansArabic'],
-                    fontSize: 9,
-                    letterSpacing: 0.6,
-                    fontWeight: FontWeight.w500,
-                    color: Sheet.p.muted,
+                  const SizedBox(height: 1),
+                  Text(
+                    Ownership.version,
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: ['NotoSansArabic'],
+                      fontSize: 9,
+                      letterSpacing: 0.6,
+                      fontWeight: FontWeight.w500,
+                      color: Sheet.p.muted,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
             const SizedBox(width: 12),
             IconButton(

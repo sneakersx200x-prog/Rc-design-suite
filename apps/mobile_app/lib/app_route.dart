@@ -26,7 +26,18 @@ class _FollowsSettings extends StatelessWidget {
   Widget build(BuildContext context) {
     return ValueListenableBuilder<int>(
       valueListenable: AppState.instance.revision,
-      builder: (context, _, _) => page(context),
+      builder: (context, _, _) => KeyedSubtree(
+        // The key is the language and the theme together. A screen's page is
+        // usually a const widget, and an identical widget is never rebuilt:
+        // rebuilding this wrapper alone handed the element the same instance and
+        // the screen stayed in the old palette while the one he was standing on
+        // changed - the half-light, half-dark recording, and "dark and white do
+        // not work". A new key gives a new element, so the page is built again.
+        key: ValueKey(
+          '${AppState.instance.language}-${AppState.instance.themeMode}',
+        ),
+        child: page(context),
+      ),
     );
   }
 }

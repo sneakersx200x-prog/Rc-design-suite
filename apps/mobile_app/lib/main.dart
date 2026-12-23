@@ -188,7 +188,18 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
             'system' => ThemeMode.system,
             _ => ThemeMode.dark,
           },
-          home: const _Entry(),
+          // The home route is keyed on the language and the theme. A pushed
+          // screen rebuilds through appRoute, which listens to the same
+          // revision; the root route has no such wrapper, so a theme switch
+          // repainted the Settings screen he was on and left the home screen in
+          // the old palette behind it - the half-light, half-dark screen he
+          // recorded, and the "dark and white do not work" he reported. A new
+          // key gives a new element, so the whole home tree is built again in
+          // the new theme on the same frame.
+          home: KeyedSubtree(
+            key: ValueKey('${AppState.instance.language}-${mode}'),
+            child: const _Entry(),
+          ),
         );
       },
     );
