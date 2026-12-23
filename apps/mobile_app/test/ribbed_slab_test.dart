@@ -24,15 +24,14 @@ void _momentsAndRibs() {
         wuKnm2: 12,
         liveLoadKnm2: 3,
         flangeComplete: true,
-        denominator: 8,
-        denominatorClause: 'test only',
+        momentCase: SlabMomentCase.simplySupported,
       )!;
       expect(m.basis, 'Table 6-2-a, p.6-9');
-      expect(m.denominator, 8);
-      expect(m.denominatorClause, 'test only');
+      expect(m.factor, closeTo(1 / 8, 1e-12));
+      expect(m.momentClause, 'Eq 6-4-a p.6-5');
       expect(m.sum, lessThan(1.0));
-      expect(m.mShortKNmPerM, closeTo(m.alpha * 12 * 25 / 8, 1e-9));
-      expect(m.mLongKNmPerM, closeTo(m.beta * 12 * 49 / 8, 1e-9));
+      expect(m.mShortKNmPerM, closeTo(m.alpha * (1 / 8) * 12 * 25, 1e-9));
+      expect(m.mLongKNmPerM, closeTo(m.beta * (1 / 8) * 12 * 49, 1e-9));
     });
 
     test('incomplete flange: table 6-2-b, and it carries more', () {
@@ -42,8 +41,7 @@ void _momentsAndRibs() {
         wuKnm2: 12,
         liveLoadKnm2: 3,
         flangeComplete: true,
-        denominator: 8,
-        denominatorClause: 'test only',
+        momentCase: SlabMomentCase.simplySupported,
       )!;
       final incomplete = ribbedTwoWayMoments(
         shortSpanM: 5,
@@ -51,8 +49,7 @@ void _momentsAndRibs() {
         wuKnm2: 12,
         liveLoadKnm2: 3,
         flangeComplete: false,
-        denominator: 8,
-        denominatorClause: 'test only',
+        momentCase: SlabMomentCase.simplySupported,
       )!;
       expect(incomplete.basis, 'Table 6-2-b, p.6-15');
       expect(incomplete.mShortKNmPerM, greaterThan(complete.mShortKNmPerM));
@@ -66,8 +63,7 @@ void _momentsAndRibs() {
           wuKnm2: 12,
           liveLoadKnm2: 6,
           flangeComplete: true,
-          denominator: 8,
-          denominatorClause: 'test only',
+          momentCase: SlabMomentCase.simplySupported,
         ),
         isNull,
       );
@@ -81,8 +77,7 @@ void _momentsAndRibs() {
           wuKnm2: 12,
           liveLoadKnm2: 3,
           flangeComplete: false,
-          denominator: 8,
-          denominatorClause: 'test only',
+          momentCase: SlabMomentCase.simplySupported,
         ),
         isNull,
       );
@@ -169,8 +164,98 @@ void _ribSteel() {
   });
 }
 
+void _momentCases() {
+  group('the moment cases are a closed table, not a free denominator', () {
+    test('each case carries its coefficient and its clause', () {
+      final ss = slabMomentFactorFor(SlabMomentCase.simplySupported);
+      expect(ss.factor, closeTo(1 / 8, 1e-12));
+      expect(ss.isHogging, isFalse);
+      final cont = slabMomentFactorFor(SlabMomentCase.continuousSupportHogging);
+      expect(cont.factor, closeTo(-1 / 16, 1e-12));
+      expect(cont.isHogging, isTrue);
+      expect(cont.clause, 'Eq 6-2 p.6-5');
+      final partial = slabMomentFactorFor(
+        SlabMomentCase.partiallyFixedEndHogging,
+      );
+      expect(partial.factor, closeTo(-1 / 24, 1e-12));
+      final minPos = slabMomentFactorFor(
+        SlabMomentCase.continuousSaggingMinimum,
+      );
+      expect(minPos.factor, closeTo(1 / 16, 1e-12));
+    });
+
+    test(
+      'a hogging case gives a negative moment and a sagging one positive',
+      () {
+        final hog = ribbedTwoWayMoments(
+          shortSpanM: 5,
+          longSpanM: 7,
+          wuKnm2: 12,
+          liveLoadKnm2: 3,
+          flangeComplete: false,
+          momentCase: SlabMomentCase.continuousSupportHogging,
+        )!;
+        expect(hog.mShortKNmPerM, lessThan(0));
+        final sag = ribbedTwoWayMoments(
+          shortSpanM: 5,
+          longSpanM: 7,
+          wuKnm2: 12,
+          liveLoadKnm2: 3,
+          flangeComplete: false,
+          momentCase: SlabMomentCase.simplySupported,
+        )!;
+        expect(sag.mShortKNmPerM, greaterThan(0));
+      },
+    );
+  });
+
+  group('the effective span of 6-2-1-1-1', () {
+    test('the slab thickness is added, not the beam width', () {
+      final e = effectiveSpanMm(
+        clearSpanMm: 5000,
+        slabThicknessMm: 140,
+        centreToCentreMm: 5400,
+      )!;
+      expect(e.mm, closeTo(5140, 1e-9));
+      expect(e.governedBy, 'clear span plus the slab thickness');
+    });
+
+    test('1.05 times the clear span caps it', () {
+      final e = effectiveSpanMm(
+        clearSpanMm: 5000,
+        slabThicknessMm: 400,
+        centreToCentreMm: 6000,
+      )!;
+      expect(e.mm, closeTo(5250, 1e-9));
+      expect(e.governedBy, '1.05 times the clear span');
+    });
+
+    test('centre to centre is the ceiling', () {
+      final e = effectiveSpanMm(
+        clearSpanMm: 5000,
+        slabThicknessMm: 100,
+        centreToCentreMm: 5050,
+      )!;
+      expect(e.mm, closeTo(5050, 1e-9));
+      expect(e.governedBy, 'the centre-to-centre distance');
+    });
+
+    test('a span that is not described returns null', () {
+      expect(
+        effectiveSpanMm(
+          clearSpanMm: 0,
+          slabThicknessMm: 140,
+          centreToCentreMm: 5400,
+        ),
+        isNull,
+      );
+    });
+  });
+}
+
 void main() {
   _momentsAndRibs();
+  _momentCases();
   _ribSteel();
   group('the ribbed limits of 6-2-2-1', () {
     test('a panel inside every limit reports nothing', () {

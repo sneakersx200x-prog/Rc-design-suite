@@ -246,8 +246,9 @@ class RibbedTwoWayMoments {
     required this.mLongKNmPerM,
     required this.interpolated,
     required this.basis,
-    required this.denominator,
-    required this.denominatorClause,
+    required this.factor,
+    required this.momentCase,
+    required this.momentClause,
   });
 
   final double alpha, beta;
@@ -262,12 +263,13 @@ class RibbedTwoWayMoments {
   /// The table the pair came from.
   final String basis;
 
-  /// The span denominator the moments were taken with, and the clause it came
-  /// from. Both travel with the moment so the sheet prints the number and its
-  /// clause beside it: a denominator the reader cannot trace is a number he has
-  /// to take on trust.
-  final double denominator;
-  final String denominatorClause;
+  /// The coefficient the moment was taken with, and the case and clause it came
+  /// from. All three travel with the moment, so the sheet prints the number and
+  /// where it came from: a coefficient the reader cannot trace is a number he
+  /// has to take on trust.
+  final double factor;
+  final SlabMomentCase momentCase;
+  final String momentClause;
 
   /// α + β: below 1 for table (6-2-a), exactly 1 for (6-2-b).
   double get sum => alpha + beta;
@@ -288,10 +290,10 @@ RibbedTwoWayMoments? ribbedTwoWayMoments({
   required double wuKnm2,
   required double liveLoadKnm2,
   required bool flangeComplete,
-  required double denominator,
-  required String denominatorClause,
+  required SlabMomentCase momentCase,
 }) {
-  if (shortSpanM <= 0 || longSpanM <= 0 || denominator <= 0) return null;
+  if (shortSpanM <= 0 || longSpanM <= 0) return null;
+  final f = slabMomentFactorFor(momentCase);
   final r = longSpanM / shortSpanM;
   final ab = ribbedTwoWayAlphaBeta(
     r: r,
@@ -304,12 +306,13 @@ RibbedTwoWayMoments? ribbedTwoWayMoments({
     beta: ab.beta,
     shortSpanM: shortSpanM,
     longSpanM: longSpanM,
-    mShortKNmPerM: ab.alpha * wuKnm2 * shortSpanM * shortSpanM / denominator,
-    mLongKNmPerM: ab.beta * wuKnm2 * longSpanM * longSpanM / denominator,
+    mShortKNmPerM: ab.alpha * f.factor * wuKnm2 * shortSpanM * shortSpanM,
+    mLongKNmPerM: ab.beta * f.factor * wuKnm2 * longSpanM * longSpanM,
     interpolated: ab.interpolated,
     basis: ab.basis,
-    denominator: denominator,
-    denominatorClause: denominatorClause,
+    factor: f.factor,
+    momentCase: momentCase,
+    momentClause: f.clause,
   );
 }
 
@@ -434,5 +437,122 @@ RibSteel? ribSteelFor({
     basis:
         'flexure: the app\'s flexureAs at b = rib width; minimum: 6-2-1-2-3 '
         'on b·t',
+  );
+}
+
+/// The moment cases the code prints a coefficient for, as a closed set.
+///
+/// A free denominator was the wrong shape: it let any number in, and a number a
+/// caller chose is a number nobody can trace. These four are the ones the code
+/// writes, and there is no fifth.
+enum SlabMomentCase {
+  /// +w·l²/8, Eq [6-4-a] p.6-5: the largest positive moment of a single span.
+  simplySupported,
+
+  /// -w·l²/16, Eq [6-2] p.6-5: hogging over a continuous support.
+  continuousSupportHogging,
+
+  /// -w·l²/24, Eq [6-3] p.6-5: hogging at the end of a slab partly fixed on a
+  /// beam.
+  partiallyFixedEndHogging,
+
+  /// +w·l²/16, clause 3 p.6-5: the positive moment is never less than this.
+  continuousSaggingMinimum,
+}
+
+/// A coefficient and the clause it is printed in.
+class SlabMomentFactor {
+  const SlabMomentFactor({
+    required this.factor,
+    required this.clause,
+    required this.isHogging,
+  });
+
+  /// The signed coefficient the moment is taken with: w·l²·factor.
+  final double factor;
+  final String clause;
+  final bool isHogging;
+}
+
+/// The coefficient of a moment case. Every case in the enum has one: there is
+/// no unresolved case to answer with a zero, because the enum is the table.
+SlabMomentFactor slabMomentFactorFor(SlabMomentCase c) => switch (c) {
+  SlabMomentCase.simplySupported => const SlabMomentFactor(
+    factor: 1 / 8,
+    clause: 'Eq 6-4-a p.6-5',
+    isHogging: false,
+  ),
+  SlabMomentCase.continuousSupportHogging => const SlabMomentFactor(
+    factor: -1 / 16,
+    clause: 'Eq 6-2 p.6-5',
+    isHogging: true,
+  ),
+  SlabMomentCase.partiallyFixedEndHogging => const SlabMomentFactor(
+    factor: -1 / 24,
+    clause: 'Eq 6-3 p.6-5',
+    isHogging: true,
+  ),
+  SlabMomentCase.continuousSaggingMinimum => const SlabMomentFactor(
+    factor: 1 / 16,
+    clause: 'clause 3 p.6-5',
+    isHogging: false,
+  ),
+};
+
+/// The effective span of a slab, and which of the three limits governed it.
+class EffectiveSpan {
+  const EffectiveSpan({
+    required this.mm,
+    required this.governedBy,
+    required this.caveat,
+  });
+
+  final double mm;
+
+  /// Which term set the value: the clear span plus the slab, 1.05 times the
+  /// clear span, or the centre-to-centre distance.
+  final String governedBy;
+
+  /// The reading this was computed on, in words, for the sheet.
+  final String caveat;
+}
+
+/// The effective span of 6-2-1-1-1 p.6-3.
+///
+/// The clause adds the **slab thickness** to the clear span, not the beam's
+/// width: the beam's width only enters the centre-to-centre ceiling.
+///
+/// The clause is also read as capped: the clear span plus the slab, but not
+/// more than 1.05 times the clear span, and never more than centre to centre.
+/// The literal reading "clear span plus the greater of the slab thickness and
+/// 1.05 times the clear span" would make a 5.00 m span 10.25 m, which is not a
+/// span, so the capped reading is used and the caveat says so.
+EffectiveSpan? effectiveSpanMm({
+  required double clearSpanMm,
+  required double slabThicknessMm,
+  required double centreToCentreMm,
+}) {
+  if (clearSpanMm <= 0 || slabThicknessMm <= 0 || centreToCentreMm <= 0) {
+    return null;
+  }
+  final plusSlab = clearSpanMm + slabThicknessMm;
+  final byRatio = 1.05 * clearSpanMm;
+  var value = plusSlab;
+  var governed = 'clear span plus the slab thickness';
+  if (byRatio < value) {
+    value = byRatio;
+    governed = '1.05 times the clear span';
+  }
+  if (centreToCentreMm < value) {
+    value = centreToCentreMm;
+    governed = 'the centre-to-centre distance';
+  }
+  return EffectiveSpan(
+    mm: value,
+    governedBy: governed,
+    caveat:
+        '6-2-1-1-1 p.6-3: clear span plus the slab thickness, not more than 1.05 '
+        'times the clear span and never more than centre to centre. The slab '
+        'thickness is the number added; the beam width only enters the ceiling.',
   );
 }
