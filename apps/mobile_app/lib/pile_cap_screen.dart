@@ -77,6 +77,8 @@ class _PileCapScreenState extends State<PileCapScreen> {
                   'ECP 203/2025 · every step, its clause and its page',
                 ),
                 steps: capGuideStepData(),
+                gaps: footingGuideGapData(),
+                moves: footingGuideMoveData(),
               ),
             ),
           ),

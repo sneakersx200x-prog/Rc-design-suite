@@ -75,6 +75,8 @@ class _FootingScreenState extends State<FootingScreen> {
                   'ECP 203/2025 · every step, its clause and its page',
                 ),
                 steps: footingGuideStepData(),
+                gaps: footingGuideGapData(),
+                moves: footingGuideMoveData(),
               ),
             ),
           ),

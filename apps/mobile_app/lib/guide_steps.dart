@@ -16,6 +16,27 @@ import 'design/system/tokens.dart';
 import 'design/tokens.dart';
 import 'l10n.dart';
 
+/// A clause reference is read left to right even inside an Arabic sentence: the
+/// code prints ٦-٧-٢-٢-٥ with the ٦ on the left, and a bidi paragraph reverses
+/// an Arabic-Indic number run on its own. Each run is set as its own LTR span,
+/// which the layout engine honours, rather than left to the paragraph.
+final RegExp _numberRun = RegExp('[\u0660-\u0669]+(?:-[\u0660-\u0669]+)*');
+
+/// The strong left-to-right override (U+202D) and its pop (U+202C), which the
+/// layout engine honours inside a right-to-left paragraph, unlike the isolate
+/// pair that Skia drops.
+String citeNumber(String s) =>
+    s.replaceAllMapped(_numberRun, (m) => '\u202D${m[0]}\u202C');
+
+Widget citeText(String s, TextStyle style) => Text(citeNumber(s), style: style);
+
+/// The guide data carries ** around emphasised words. The cards do not render
+/// markdown, so the marks are dropped rather than shown to the reader as stars.
+String plain(String s) => s.replaceAll('**', '');
+
+String citeLine(String ref, String page) =>
+    '${citeNumber(ref)} · p ${citeNumber(page)}';
+
 /// Where a step's number comes from. The words and the colours are the walls
 /// guide's own, so the three guides read the same.
 enum GuideStatus { missing, sheetOnly, inApp, assumption, notRead }
@@ -95,7 +116,7 @@ List<GuideStepData> beamGuideStepData() => [
       check: s.check,
       cell: s.cell,
       note: s.note,
-      clauses: [for (final c in s.clauses) '${c.ref} · p ${c.page}'],
+      clauses: [for (final c in s.clauses) citeLine(c.ref, c.page)],
       status: _beamStatus(s.status),
     ),
 ];
@@ -108,7 +129,7 @@ List<GuideStepData> columnGuideStepData() => [
       check: s.check,
       cell: s.cell,
       note: s.note,
-      clauses: [for (final c in s.clauses) '${c.ref} · p ${c.page}'],
+      clauses: [for (final c in s.clauses) citeLine(c.ref, c.page)],
       status: _columnStatus(s.status),
     ),
 ];
@@ -121,7 +142,7 @@ List<GuideStepData> footingGuideStepData() => [
       check: s.check,
       cell: s.cell,
       note: s.note,
-      clauses: [for (final c in s.clauses) '${c.ref} · p ${c.page}'],
+      clauses: [for (final c in s.clauses) citeLine(c.ref, c.page)],
       status: _footingStatus(s.status),
     ),
 ];
@@ -134,10 +155,252 @@ List<GuideStepData> capGuideStepData() => [
       check: s.check,
       cell: s.cell,
       note: s.note,
-      clauses: [for (final c in s.clauses) '${c.ref} · p ${c.page}'],
+      clauses: [for (final c in s.clauses) citeLine(c.ref, c.page)],
       status: _footingStatus(s.status),
     ),
 ];
+
+/// A gap the guide states: what the app does not do, under which clause, and
+/// why it matters. Flattened like a step so the card is the same card.
+class GuideGapData {
+  const GuideGapData({
+    required this.title,
+    required this.clause,
+    required this.app,
+    required this.why,
+  });
+  final String title, clause, app, why;
+}
+
+/// A citation the page moved: what was believed, and what the page says.
+class GuideMoveData {
+  const GuideMoveData({
+    required this.ref,
+    required this.was,
+    required this.now,
+  });
+  final String ref, was, now;
+}
+
+List<GuideGapData> footingGuideGapData() => [
+  for (final g in footingGuideGaps)
+    GuideGapData(title: g.title, clause: g.clause, app: g.app, why: g.why),
+];
+
+List<GuideMoveData> footingGuideMoveData() => [
+  for (final m in footingGuideMoves)
+    GuideMoveData(ref: m.ref, was: m.was, now: m.now),
+];
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle({
+    required this.ar,
+    required this.count,
+    required this.color,
+  });
+
+  final String ar;
+  final int count;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Sheet.p;
+    return Row(
+      children: [
+        Container(
+          width: 4,
+          height: 16,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Text(
+          tr(ar),
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: p.ink,
+          ),
+        ),
+        const SizedBox(width: 6),
+        Text(
+          '$count',
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+            color: color,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class GuideGapCard extends StatelessWidget {
+  const GuideGapCard({super.key, required this.gap});
+
+  final GuideGapData gap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Sheet.p;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      decoration: BoxDecoration(
+        color: p.card,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: p.hairline),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF0E2E0),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  tr('مش منفّذ'),
+                  style: const TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: ['NotoSansArabic'],
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF9B3B2E),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  plain(tr(gap.title)),
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: p.ink,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          citeText(
+            plain(tr(gap.clause)),
+            TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: p.muted,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            plain(tr(gap.why)),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 11.5,
+              height: 1.5,
+              color: p.ink,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            '${tr('التطبيق دلوقتي')}: ${plain(tr(gap.app))}',
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 11,
+              height: 1.5,
+              color: p.muted,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class GuideMoveCard extends StatelessWidget {
+  const GuideMoveCard({super.key, required this.move});
+
+  final GuideMoveData move;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Sheet.p;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      decoration: BoxDecoration(
+        color: p.card,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: p.hairline),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF5EBD4),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: citeText(
+                  move.ref,
+                  const TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: ['NotoSansArabic'],
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF8A6412),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            plain(tr(move.was)),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 11,
+              height: 1.5,
+              color: p.muted,
+              decoration: TextDecoration.lineThrough,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            plain(tr(move.now)),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 12,
+              height: 1.5,
+              fontWeight: FontWeight.w600,
+              color: p.ink,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 /// The steps, as cards. Same card for every element.
 class GuideStepsScreen extends StatelessWidget {
@@ -146,10 +409,17 @@ class GuideStepsScreen extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.steps,
+    this.gaps = const [],
+    this.moves = const [],
   });
 
   final String title, subtitle;
   final List<GuideStepData> steps;
+
+  /// What the app still does not do, and what the page says rather than the
+  /// sheet. Empty for a guide that has neither.
+  final List<GuideGapData> gaps;
+  final List<GuideMoveData> moves;
 
   @override
   Widget build(BuildContext context) {
@@ -165,6 +435,32 @@ class GuideStepsScreen extends StatelessWidget {
         for (final s in steps) ...[
           GuideStepCard(step: s),
           const SizedBox(height: Space.sm),
+        ],
+        if (gaps.isNotEmpty) ...[
+          const SizedBox(height: Space.md),
+          _SectionTitle(
+            ar: 'نواقص لسه في التطبيق',
+            count: gaps.length,
+            color: const Color(0xFF9B3B2E),
+          ),
+          const SizedBox(height: Space.sm),
+          for (final g in gaps) ...[
+            GuideGapCard(gap: g),
+            const SizedBox(height: Space.sm),
+          ],
+        ],
+        if (moves.isNotEmpty) ...[
+          const SizedBox(height: Space.md),
+          _SectionTitle(
+            ar: 'إحالات اتصلحت من الورق',
+            count: moves.length,
+            color: const Color(0xFF8A6412),
+          ),
+          const SizedBox(height: Space.sm),
+          for (final m in moves) ...[
+            GuideMoveCard(move: m),
+            const SizedBox(height: Space.sm),
+          ],
         ],
       ],
     );
@@ -215,7 +511,7 @@ class GuideStepCard extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  tr(step.title),
+                  plain(tr(step.title)),
                   style: TextStyle(
                     fontFamily: 'Manrope',
                     fontFamilyFallback: arabic,
@@ -249,7 +545,7 @@ class GuideStepCard extends StatelessWidget {
           // A check that states several cases is written one case per line,
           // and the line breaks are kept: joined into a paragraph they reorder
           // into an order the formula does not have.
-          for (final line in tr(step.check).split('\n'))
+          for (final line in plain(tr(step.check)).split('\n'))
             Text(
               line,
               style: TextStyle(
@@ -263,7 +559,7 @@ class GuideStepCard extends StatelessWidget {
           if (step.cell != null) ...[
             const SizedBox(height: 5),
             Text(
-              step.cell!,
+              plain(step.cell!),
               style: TextStyle(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: arabic,
@@ -275,7 +571,7 @@ class GuideStepCard extends StatelessWidget {
           if (step.note != null) ...[
             const SizedBox(height: 5),
             Text(
-              tr(step.note!),
+              plain(tr(step.note!)),
               style: TextStyle(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: manrope.isEmpty ? null : arabic,
@@ -301,9 +597,9 @@ class GuideStepCard extends StatelessWidget {
                       color: p.fill.withValues(alpha: 0.05),
                       borderRadius: BorderRadius.circular(4),
                     ),
-                    child: Text(
+                    child: citeText(
                       c,
-                      style: TextStyle(
+                      TextStyle(
                         fontFamily: 'Manrope',
                         fontFamilyFallback: arabic,
                         fontSize: 9.5,
