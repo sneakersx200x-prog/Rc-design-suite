@@ -54,6 +54,18 @@ android {
             signingConfig = signingConfigs.getByName("rc")
         }
     }
+
+    // One ABI in the file: arm64-v8a, which is his phone and every phone made
+    // since about 2016. The ndk filter above and --target-platform
+    // android-arm64 were both ignored by the Flutter plugin, which put the
+    // arm32 and x86_64 engines back in (24.4 MB against 13 MB for the same
+    // app). Excluding the other engines' folders is done by the packaging step
+    // after the plugin has had its say, so nothing can add them back.
+    packaging {
+        jniLibs {
+            excludes += setOf("lib/armeabi-v7a/**", "lib/x86/**", "lib/x86_64/**")
+        }
+    }
 }
 
 kotlin {
