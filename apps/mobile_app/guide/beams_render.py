@@ -89,7 +89,7 @@ def eqhtml(eq):
 
 d = json.load(open(HERE + '/beams-guide.json'))
 S, G, M = d['steps'], d['gaps'], d['moves']
-ST = {"missing":"مش منفّذ","inApp":"منفّذ","assumption":"افتراض"}
+ST = {"missing":"مش منفّذ","inApp":"منفّذ","assumption":"افتراض","partial":"جزئي"}
 out = pathlib.Path(BUILD)
 def q(x):
     x = x.replace("\\","\\\\").replace("'","\\'")

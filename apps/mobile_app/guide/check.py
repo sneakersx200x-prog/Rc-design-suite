@@ -95,6 +95,15 @@ def main():
                             bad += 1
                             print('%s %s card %d: page ref %s is not a recorded page'
                                   % (f, el.get('element'), i, page))
+                # a green pill may not sit on a note that says the check is missing
+                if card.get('status') == 'inApp':
+                    note = card.get('note') or ''
+                    for phrase in ('ناقص', 'لا يفحص', 'مابيفحص', 'ما بيفحص', 'مش متغطي', 'مش بيغطي'):
+                        if phrase in note:
+                            bad += 1
+                            print('%s %s card %d: status منفّذ but the note says %s'
+                                  % (f, el.get('element'), i, phrase))
+                            break
                 strings = card_strings(card)
                 seen = {}
                 for s in strings:

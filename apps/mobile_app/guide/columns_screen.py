@@ -11,7 +11,7 @@ def _ltr(s):
     return s  # token isolation lives in bidi.iso; a second pass reorders it back
 d = json.load(open(HERE + '/columns-guide.json'))
 S, G, M = d['steps'], d['gaps'], d['moves']
-ST = {"missing":"مش منفّذ","inApp":"منفّذ","assumption":"افتراض"}
+ST = {"missing":"مش منفّذ","inApp":"منفّذ","assumption":"افتراض","partial":"جزئي"}
 out = pathlib.Path(BUILD)
 from card_css import css as _card_css
 import importlib.util as _iu2
