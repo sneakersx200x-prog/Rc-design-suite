@@ -18,6 +18,12 @@ bidi = importlib.import_module('bidi')
 TOKEN = re.compile(r'[\u0660-\u0669]+(?:\s*-\s*[\u0660-\u0669]+)+(?:\s*-\s*[\u0621-\u064A])?')
 TAG = re.compile(r'<[^>]+>')
 
+# misspellings that have actually reached a card, or that this domain invites.
+# Add to it whenever one is found; the build fails on the left-hand form.
+WRONG = {'الحرح': 'الحرج', 'الخزوق': 'الخازوق', 'همات': 'هامات',
+         'الجملون': 'الجمالون', 'التسليحه': 'التسليح', 'القطاعه': 'القطاع',
+         'الخازوقه': 'الخازوق', 'الهامه': 'الهامة'}
+
 PAGE = re.compile(r'ص\.\s*([\u0660-\u0669]+(?:\s*-\s*[\u0660-\u0669]+)+)')
 
 
@@ -110,6 +116,12 @@ def main():
                     bad += 1
                     print('%s %s card %d: cell and check say the same thing'
                           % (f, el.get('element'), i))
+                for st in card_strings(card):
+                    for wrong, right in WRONG.items():
+                        if wrong in st:
+                            bad += 1
+                            print('%s %s card %d: %s should be %s'
+                                  % (f, el.get('element'), i, wrong, right))
                 note0 = card.get('note') or ''
                 for phrase in ('كان قبل', 'اتصلح في', 'اتصلحوا', 'كان بيعمل'):
                     if phrase in note0:
