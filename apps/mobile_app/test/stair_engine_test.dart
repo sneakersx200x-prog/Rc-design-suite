@@ -1,0 +1,86 @@
+// The engine against his own Stairs sheet, cell by cell.
+//
+// Each expected value is the sheet's own number for its own inputs, typed from
+// the cell: C24 angle, C25 inclined factor, C26 clear span, C30 effective span,
+// C34 minimum thickness, C36 self weight, C37 total dead, C38 factored load,
+// C40 moment, C41 d, C42 As required, C43 As min, C46 spacing, C47 top mesh,
+// C48 distribution, C49 bottom steel. Nothing here was tuned to fit: the
+// numbers are the sheet's.
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/stair_engine.dart';
+
+void main() {
+  // His sheet's own case: 300 going, 175 riser, 10 goings, 1.2 m wide,
+  // 150 mm waist, 200 mm bearing, 3500 mm centres, simply supported, static,
+  // 1.5 finishes, 3.0 live, fcu 25, fy 400, 12 mm bars, 20 mm cover.
+  const sheet = StairInput();
+
+  test('the sheet case: every cell the engine answers', () {
+    final r = StairEngine.run(sheet);
+    expect(r.thetaDeg, closeTo(30.2564371635293, 1e-9), reason: 'C24');
+    expect(r.inclinedFactor, closeTo(1.15770366578748, 1e-9), reason: 'C25');
+    expect(r.clearSpanM, closeTo(3.0, 1e-9), reason: 'C26');
+    expect(r.branchLcPlusT, closeTo(3.15, 1e-9), reason: 'C27');
+    expect(r.branchOneOhFiveLc, closeTo(3.15, 1e-9), reason: 'C28');
+    expect(r.capM, closeTo(3.2, 1e-9), reason: 'C29');
+    expect(r.spanM, closeTo(3.15, 1e-9), reason: 'C30');
+    expect(r.branch, StairSpanBranch.lcPlusT, reason: 'C31');
+    expect(r.minThicknessFromSpanMm, closeTo(105, 1e-9), reason: 'C32');
+    expect(r.minThicknessAbsoluteMm, closeTo(80, 1e-9), reason: 'C33');
+    expect(r.minThicknessMm, closeTo(105, 1e-9), reason: 'C34');
+    expect(r.selfWeightKnm2, closeTo(6.26773319683494, 1e-9), reason: 'C36');
+    expect(r.deadKnm2, closeTo(7.76773319683494, 1e-9), reason: 'C37');
+    expect(r.factoredKnm2, closeTo(15.6748264755689, 1e-9), reason: 'C38');
+    expect(r.coefficientRouteAllowed, isTrue, reason: 'C39');
+    expect(r.momentKnmPerM, closeTo(19.4416832129791, 1e-9), reason: 'C40');
+    expect(r.effectiveDepthMm, closeTo(124, 1e-9), reason: 'C41');
+    expect(r.asRequired, closeTo(469.29843914989, 1e-6), reason: 'C42');
+    expect(r.asMin, closeTo(225, 1e-9), reason: 'C43');
+    expect(r.asProvided, closeTo(469.29843914989, 1e-6), reason: 'C44');
+    expect(r.spacingCalcMm, closeTo(240.992353893404, 1e-6), reason: 'C45');
+    expect(r.spacingMm, closeTo(200, 1e-9), reason: 'C46');
+    expect(r.topMesh, closeTo(0, 1e-9), reason: 'C47');
+    expect(r.distribution, closeTo(452.38934211693, 1e-6), reason: 'C48');
+    expect(r.bottomAtSupports, closeTo(156.432813049963, 1e-6), reason: 'C49');
+  });
+
+  test('the governing branch is the one the sheet names, in three cases', () {
+    // The number can agree while the branch differs, and the branch is what the
+    // screen shows him. The sheet's own case reports Lc + t.
+    expect(StairEngine.run(sheet).branch, StairSpanBranch.lcPlusT);
+    // A thin waist makes 1.05 Lc the greater branch: 150 -> 60 mm.
+    final thin = StairEngine.run(sheet.copyWith(thicknessMm: 60));
+    expect(thin.branchLcPlusT, closeTo(3.06, 1e-9));
+    expect(thin.branchOneOhFiveLc, closeTo(3.15, 1e-9));
+    expect(thin.branch, StairSpanBranch.oneOhFiveLc);
+    // A short bearing caps the span below both branches: 200 -> 50 mm.
+    final capped = StairEngine.run(sheet.copyWith(bearingMm: 50));
+    expect(capped.capM, closeTo(3.05, 1e-9));
+    expect(capped.branch, StairSpanBranch.cap);
+  });
+
+  test('the coefficient route is refused when the live load exceeds the dead', () {
+    // Same flight, live load raised above the total dead: the sheet's C39 turns
+    // from "allowed" to "use continuous beam", and the refusal is a result the
+    // screen has to show, not a warning to swallow.
+    final r = StairEngine.run(sheet.copyWith(liveKnm2: 9.0));
+    expect(r.coefficientRouteAllowed, isFalse);
+  });
+
+  test('a flight with no landing is a span of goings only', () {
+    final r = StairEngine.run(
+      sheet.copyWith(goingsPerFlight: 12, bearingMm: 200),
+    );
+    expect(r.clearSpanM, closeTo(3.6, 1e-9));
+    expect(r.spanM, greaterThanOrEqualTo(r.clearSpanM));
+  });
+
+  test('the dynamic loading floor is 120 mm, not 80', () {
+    final r = StairEngine.run(
+      sheet.copyWith(loading: StairLoading.dynamic, thicknessMm: 150),
+    );
+    expect(r.minThicknessAbsoluteMm, closeTo(120, 1e-9));
+    expect(r.minThicknessMm, greaterThanOrEqualTo(120));
+  });
+}
