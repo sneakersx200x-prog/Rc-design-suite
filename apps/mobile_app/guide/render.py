@@ -212,6 +212,28 @@ for s in S:
 dr += ["];", ""]
 (out / 'wall_guide.dart').write_text(fix_pages("\n".join(dr)), encoding='utf-8')
 
+
+M0, M1 = '\ue000', '\ue001'
+NUMRE = re.compile('[\u0660-\u0669]+(?:-[\u0660-\u0669]+)+(?:-[\u0621-\u064A])?')
+
+
+def mark(t):
+    """Mark clause/page numbers in the raw text, before any HTML is built around them."""
+    return NUMRE.sub(lambda m: M0 + m.group(0) + M1, t)
+
+
+def unmark(h):
+    return h.replace(M0, '<bdo class="cl" dir="ltr">').replace(M1, '</bdo>')
+
+
+def bdo_num(t):
+    """Wrap only the clause/page number in an LTR override; the Arabic around it stays RTL."""
+    m = re.match(r'^([\u0660-\u0669\u06F0-\u06F9\d]+(?:-[\u0660-\u0669\u06F0-\u06F9\d]+)+-?[\u0621-\u064A]?)', t)
+    if not m:
+        return iso(t)
+    head, tail = t[:m.end()], t[m.end():]
+    return '<bdo class="cl" dir="ltr">%s</bdo>%s' % (iso(head), iso(tail))
+
 # ---------- html ----------
 from card_css import css as _card_css
 CSS = _card_css('walls')
@@ -221,7 +243,7 @@ def card(s):
     if s.get('cell'):
         h.append('<div class="row"><span class="k">الخانة</span><span class="v">%s</span></div>' % iso(s['cell']))
     for ref, pg in s['clauses']:
-        h.append('<div class="row"><span class="k">الكود</span><span class="v">%s — ص. %s</span></div>' % (iso(ref), iso(pg)))
+        h.append('<div class="row"><span class="k">الكود</span><span class="v">%s — ص. %s</span></div>' % (bdo_num(ref), bdo_num(pg)))
     h.append('<div class="row"><span class="k">الفحص</span><span class="v">%s</span></div>' % iso(s['check']))
     h.append('<div class="row"><span class="k">الحالة</span><span class="v"><span class="pill %s">%s</span></span></div>' % (s['status'], STATUS_AR[s['status']]))
     if s.get('eq'):

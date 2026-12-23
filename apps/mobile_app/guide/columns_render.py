@@ -9,7 +9,7 @@ _s=_iu.spec_from_file_location('bidi',HERE + '/bidi.py');_b=_iu.module_from_spec
 iso=_b.iso; fold=_b.fold; fix_pages=_b.fix_pages
 d = json.load(open(HERE + '/columns-guide.json'))
 S, G, M = d['steps'], d['gaps'], d['moves']
-ST = {"missing":"مش منفّذ","inApp":"منفّذ","assumption":"افتراض"}
+ST = {"missing":"مش منفّذ","inApp":"منفّذ","assumption":"افتراض","partial":"جزئي"}
 out = pathlib.Path(BUILD)
 def q(x): return "'" + x.replace("\\","\\\\").replace("'","\\'").replace("\n","\\n") + "'"
 

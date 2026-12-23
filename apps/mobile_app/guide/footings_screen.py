@@ -13,7 +13,7 @@ spec = importlib.util.spec_from_file_location("cs", HERE + "/columns_screen.py")
 cs = importlib.util.module_from_spec(spec); spec.loader.exec_module(cs)
 CSS, iso, fold, fix_pages = cs.CSS, cs.iso, cs.fold, cs.fix_pages
 d = json.load(open(HERE + '/footings-guide.json'))
-ST = {"missing":"مش منفّذ","inApp":"منفّذ","assumption":"افتراض"}
+ST = {"missing":"مش منفّذ","inApp":"منفّذ","assumption":"افتراض","partial":"جزئي"}
 out = pathlib.Path(BUILD)
 h = ["<!doctype html><meta charset=utf-8><style>%s</style><body>" % CSS,
      "<h1>القواعد وهامات الخوازيق — دليل من الكود</h1>",
@@ -23,7 +23,10 @@ for el in d['elements']:
     for s in el['steps']:
         h.append("<div class=card><div class=hd><div class=num>%s</div><div class=ttl>%s</div></div>" % (s['n'], iso(s['title'])))
         if s['cell']: h.append("<div class=row><div class=k>الخانة</div><div class=v>%s</div></div>" % iso(s['cell']))
-        for r,p in s['clauses']: h.append("<div class=row><div class=k>الكود</div><div class=v>%s — ص. %s</div></div>" % (iso(r), iso(p)))
+        multi = len(s['clauses']) > 1
+        for i, (r,p) in enumerate(s['clauses'], 1):
+            lab = ('الكود (%d)' % i) if multi else 'الكود'
+            h.append("<div class=row><div class=k>%s</div><div class=v>%s — ص. %s</div></div>" % (lab, iso(r), iso(p)))
         h.append("<div class=row><div class=k>الفحص</div><div class=v>%s</div></div>" % iso(s['check']))
         h.append("<div class=row><div class=k>الحالة</div><div class=v><span class='pill %s'>%s</span></div></div>" % (s['status'], ST[s['status']]))
         if s['note']: h.append("<div class=note>%s</div>" % fold(s['note']))

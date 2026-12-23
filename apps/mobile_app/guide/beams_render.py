@@ -10,7 +10,9 @@ iso=_b.iso; fold=_b.fold; fix_pages=_b.fix_pages; iso_dia=_b.iso_dia
 import re as _re
 _DIG = _re.compile(r'[\u0660-\u0669]+(?:-[\u0660-\u0669]+)+(?:-[\u0621-\u064A])?')
 _ltr = lambda s: s  # token isolation lives in bidi.iso; a second pass reorders it back
-_cap = lambda ref, page: '\u0627\u0644\u0645\u0639\u0627\u062f\u0644\u0629 <span class=ltr>%s</span> \u2014 \u0635. <span class=ltr>%s</span>' % (ref, page)
+def _cap(ref, page):
+    pre = '' if (ref.startswith('\u062c\u062f\u0648\u0644') or ref.startswith('\u0634\u0643\u0644')) else '\u0627\u0644\u0645\u0639\u0627\u062f\u0644\u0629 '
+    return '%s<span class=ltr>%s</span> \u2014 \u0635. <span class=ltr>%s</span>' % (pre, ref, page)
 LAT = re.compile(r'([A-Za-z][A-Za-z0-9_!.:/^+=<>*()\[\]-]*)')
 def fmt(x):
     return iso(x) if x else x
@@ -87,7 +89,7 @@ def eqhtml(eq):
 
 d = json.load(open(HERE + '/beams-guide.json'))
 S, G, M = d['steps'], d['gaps'], d['moves']
-ST = {"missing":"مش منفّذ","inApp":"منفّذ","assumption":"افتراض"}
+ST = {"missing":"مش منفّذ","inApp":"منفّذ","assumption":"افتراض","partial":"جزئي"}
 out = pathlib.Path(BUILD)
 def q(x):
     x = x.replace("\\","\\\\").replace("'","\\'")
