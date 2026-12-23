@@ -31,6 +31,7 @@ Future<void> _loadFonts() async {
 void main() {
   setUpAll(_loadFonts);
 
+
   testWidgets('the wall editor, empty', (tester) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3.0;

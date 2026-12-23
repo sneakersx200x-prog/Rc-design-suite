@@ -211,9 +211,7 @@ class SiteGeometry {
 
   static _Result _compute(SiteModel site) {
     if (site.isEmpty) {
-      return const _Result(
-        refusal: SiteRefusal(0, 0, 'fewer than three vertices'),
-      );
+      return const _Result(refusal: SiteRefusal(0, 0, 'fewer than three vertices'));
     }
     final pts = List<SitePoint>.from(site.outline);
     // Counter-clockwise, so "inward" is one side for every edge and not a
@@ -284,17 +282,14 @@ class SiteGeometry {
     for (var i = 0; i < lines.length; i++) {
       // The corner at vertex i is where the edge before it meets the edge after
       // it, so the corner carries vertex i's own level and its own index.
-      final p = _intersect(
-        lines[(i - 1 + lines.length) % lines.length],
-        lines[i],
-      );
+      final p = _intersect(lines[(i - 1 + lines.length) % lines.length], lines[i]);
       if (p == null) {
         return _Result(
           refusal: SiteRefusal(
             i,
             edges[i].setbackM,
             'the pushed edge is parallel to the next one, so the corner has no '
-            'place to be',
+                'place to be',
           ),
         );
       }
@@ -308,9 +303,7 @@ class SiteGeometry {
     // turned inside out, and both mean the same thing to the man reading it:
     // his setbacks do not fit on his site.
     final flipped = buildableArea.sign != _signedArea(ccw).sign;
-    if (buildableArea.abs() < 1e-9 ||
-        flipped ||
-        _selfIntersection(buildable) != null) {
+    if (buildableArea.abs() < 1e-9 || flipped || _selfIntersection(buildable) != null) {
       final worst = edges.reduce((a, b) => a.setbackM >= b.setbackM ? a : b);
       return _Result(
         refusal: SiteRefusal(
@@ -452,14 +445,8 @@ bool _inPolygon(List<SitePoint> poly, double x, double y) {
 int? _selfIntersection(List<SitePoint> p) {
   for (var i = 0; i < p.length; i++) {
     for (var j = i + 1; j < p.length; j++) {
-      if (j == i || (j + 1) % p.length == i || (i + 1) % p.length == j)
-        continue;
-      if (_segmentsCross(
-        p[i],
-        p[(i + 1) % p.length],
-        p[j],
-        p[(j + 1) % p.length],
-      )) {
+      if (j == i || (j + 1) % p.length == i || (i + 1) % p.length == j) continue;
+      if (_segmentsCross(p[i], p[(i + 1) % p.length], p[j], p[(j + 1) % p.length])) {
         return i;
       }
     }

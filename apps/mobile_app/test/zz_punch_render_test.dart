@@ -32,6 +32,7 @@ Future<void> _loadFonts() async {
 void main() {
   setUpAll(_loadFonts);
 
+
   testWidgets('the punching screen, his own state', (tester) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3.0;

@@ -1,5 +1,4 @@
 import 'dart:io';
-
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -85,8 +84,7 @@ class _SitePainter extends CustomPainter {
     for (final c in model.columns) {
       if (!g.contains(c.xM, c.yM)) continue;
       final p = at(c.xM, c.yM);
-      final onEdge =
-          g.buildable.any((_) => false) || _onBoundary(g, c.xM, c.yM);
+      final onEdge = g.buildable.any((_) => false) || _onBoundary(g, c.xM, c.yM);
       final dot = Paint()
         ..color = _dark.ink
         ..style = onEdge ? PaintingStyle.stroke : PaintingStyle.fill
@@ -122,10 +120,7 @@ class _SitePainter extends CustomPainter {
       var put = false;
       for (final at0 in spots) {
         final r = at0 & one.size;
-        if (r.left < 2 ||
-            r.top < 2 ||
-            r.right > size.width - 2 ||
-            r.bottom > size.height - 2) {
+        if (r.left < 2 || r.top < 2 || r.right > size.width - 2 || r.bottom > size.height - 2) {
           continue;
         }
         if (placed.any((q) => q.overlaps(r.inflate(1.5)))) continue;
@@ -195,64 +190,59 @@ void main() {
   // The picture the site work had to produce: his six-vertex outline, the
   // buildable polygon inside the setbacks, the grid clipped to it, and every
   // column that survives carrying its own footing level from zAt.
-  testWidgets(
-    'the six-vertex site, with the grid clipped to what he can build on',
-    (t) async {
-      final site = SiteModel(
-        outline: const [
-          SitePoint(0, 0, 0.00),
-          SitePoint(18, 0, 0.35),
-          SitePoint(18, 12, 0.35),
-          SitePoint(11, 12, 0.20),
-          SitePoint(11, 20, 0.20),
-          SitePoint(0, 20, 0.00),
-        ],
-        setbacks: const [SiteSetback(0, 3.0), SiteSetback(2, 1.5)],
-      );
-      final model = BuildingModel(
-        xSpans: const [4, 4, 4, 3, 3],
-        ySpans: const [4, 4, 4, 4, 4],
-        site: site,
-      );
-      final g = model.siteGeometry!;
-      // ignore: avoid_print
-      print(
-        'SITE area ${g.areaM2.toStringAsFixed(2)} buildable '
-        '${g.buildableAreaM2.toStringAsFixed(2)} edges ${g.edges.length}',
-      );
-      var inside = 0, outside = 0;
-      for (final c in model.columns) {
-        if (g.contains(c.xM, c.yM)) {
-          inside++;
-        } else {
-          outside++;
-        }
+  testWidgets('the six-vertex site, with the grid clipped to what he can build on', (t) async {
+    final site = SiteModel(
+      outline: const [
+        SitePoint(0, 0, 0.00),
+        SitePoint(18, 0, 0.35),
+        SitePoint(18, 12, 0.35),
+        SitePoint(11, 12, 0.20),
+        SitePoint(11, 20, 0.20),
+        SitePoint(0, 20, 0.00),
+      ],
+      setbacks: const [SiteSetback(0, 3.0), SiteSetback(2, 1.5)],
+    );
+    final model = BuildingModel(
+      xSpans: const [4, 4, 4, 3, 3],
+      ySpans: const [4, 4, 4, 4, 4],
+      site: site,
+    );
+    final g = model.siteGeometry!;
+    // ignore: avoid_print
+    print('SITE area ${g.areaM2.toStringAsFixed(2)} buildable '
+        '${g.buildableAreaM2.toStringAsFixed(2)} edges ${g.edges.length}');
+    var inside = 0, outside = 0;
+    for (final c in model.columns) {
+      if (g.contains(c.xM, c.yM)) {
+        inside++;
+      } else {
+        outside++;
       }
-      // ignore: avoid_print
-      print('COLS inside $inside outside $outside');
-      t.view.physicalSize = const Size(900, 1000);
-      t.view.devicePixelRatio = 2.0;
-      addTearDown(t.view.reset);
-      await t.pumpWidget(
-        MaterialApp(
-          debugShowCheckedModeBanner: false,
-          theme: buildAstructTheme(Brightness.light),
-          home: Scaffold(
-            backgroundColor: const Color(0xFFFFFFFF),
-            body: RepaintBoundary(
-              child: CustomPaint(
-                painter: _SitePainter(g, model),
-                size: const Size(450, 500),
-              ),
+    }
+    // ignore: avoid_print
+    print('COLS inside $inside outside $outside');
+    t.view.physicalSize = const Size(900, 1000);
+    t.view.devicePixelRatio = 2.0;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: buildAstructTheme(Brightness.light),
+        home: Scaffold(
+          backgroundColor: const Color(0xFFFFFFFF),
+          body: RepaintBoundary(
+            child: CustomPaint(
+              painter: _SitePainter(g, model),
+              size: const Size(450, 500),
             ),
           ),
         ),
-      );
-      await t.pumpAndSettle();
-      await expectLater(
-        find.byType(RepaintBoundary).last,
-        matchesGoldenFile('goldens/site_6_vertices.png'),
-      );
-    },
-  );
+      ),
+    );
+    await t.pumpAndSettle();
+    await expectLater(
+      find.byType(RepaintBoundary).last,
+      matchesGoldenFile('goldens/site_6_vertices.png'),
+    );
+  });
 }
