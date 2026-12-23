@@ -155,10 +155,13 @@ class _RibbedScreenState extends State<RibbedScreen> {
           // table (6-2-a) sums below one on every printed row and what is left
           // is carried by the beams and walls; (6-2-b) sums to exactly one.
           note: d.moments!.sum < 1
+              // What the code prints is the sum; it does not print where the
+              // remainder goes. Saying it did would be this screen's own
+              // sentence dressed as the code's.
               ? tr(
-                  'table (6-2-a): below one on every printed row, so the '
-                  'remainder is carried by the beams and walls, not by the '
-                  'two directions',
+                  'table (6-2-a): below one on every printed row. The note in '
+                  'the code on where the remainder goes is not read in this app, '
+                  'so this screen does not say.',
                 )
               : tr(
                   'table (6-2-b): exactly one, the whole load on the two '
