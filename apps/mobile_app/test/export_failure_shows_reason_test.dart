@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:astruct/app_state.dart';
+import 'package:astruct/project_store.dart';
 import 'package:astruct/report/export_button.dart';
 import 'package:astruct/report/report_action.dart';
 
@@ -8,6 +10,16 @@ import 'package:astruct/report/report_action.dart';
 // there is. They have to name the step, the path and what the platform said,
 // and they have to stay until he closes them so he can send them.
 void main() {
+  // The gate refuses a page with no project before the build is ever called,
+  // and this test is about the build failing: the project is open here, so the
+  // failure the test plants is the one that reaches the screen.
+  setUp(() {
+    AppState.instance.project = Project(name: 'فيلا', modules: {});
+  });
+  tearDown(() {
+    AppState.instance.project = null;
+  });
+
   testWidgets('a failed export names its step on screen', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
