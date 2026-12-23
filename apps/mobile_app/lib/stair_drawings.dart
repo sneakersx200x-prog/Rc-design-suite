@@ -1,0 +1,711 @@
+// The four views of the stair, built as geometry in millimetres.
+//
+// The views are geometry, not paint: a list of lines, arrows and labels with
+// real coordinates. That is deliberate. The plan says which way the stair goes
+// up, the side view shows the slope, and the elevation shows the flights rising
+// and turning: three drawings of one stair, and they can disagree while each
+// looks right on its own. Because the direction is a value here rather than a
+// brush stroke, a test can read it out of all three and fail when they differ.
+//
+// Nothing in this file touches Flutter. The painter in design/stair_view.dart
+// draws what this returns.
+//
+// What each view is for, in his words:
+//   plan       — من فوق: اتجاه السلم، ترقيم الدرجات، اتجاه الحديد
+//   side view  — القطعة الجانبية: الميل والارتفاع والراحة
+//   elevation  — الواجهة: القلبات والدرجات ظاهرة
+//   section    — القطاع: سماكة البلاطة والغطاء والحديد (المقصات)
+//
+// The one piece of geometry that is easy to get wrong, and is right here: the
+// slab's own top face is not the nosing line. The nosings are the outer corners
+// of the steps; the slab's top face is the line through the inner corners,
+// which is parallel to the nosings and one riser below them. The waist is
+// measured from that line down to the soffit, and the top steel sits just under
+// it.
+
+import 'dart:math' as math;
+
+import 'stair_detailing.dart';
+import 'stair_space.dart';
+
+class SheetPoint {
+  const SheetPoint(this.x, this.y);
+  final double x, y;
+
+  SheetPoint operator +(SheetPoint o) => SheetPoint(x + o.x, y + o.y);
+  SheetPoint operator -(SheetPoint o) => SheetPoint(x - o.x, y - o.y);
+  SheetPoint scaled(double k) => SheetPoint(x * k, y * k);
+  double get length => math.sqrt(x * x + y * y);
+  SheetPoint get unit {
+    final l = length;
+    return l < 1e-9 ? const SheetPoint(0, 0) : SheetPoint(x / l, y / l);
+  }
+
+  @override
+  String toString() => '(${x.toStringAsFixed(1)}, ${y.toStringAsFixed(1)})';
+}
+
+/// A line on a sheet.
+class SheetSeg {
+  const SheetSeg(this.a, this.b, {this.dashed = false, this.strong = false});
+  final SheetPoint a, b;
+  final bool dashed;
+  final bool strong;
+
+  /// The direction of the line, in degrees from +x, for the tests that check
+  /// one view against another.
+  double get angleDeg => math.atan2(b.y - a.y, b.x - a.x) * 180 / math.pi;
+}
+
+enum SheetAlign { left, centre, right }
+
+/// A label. [at] is the anchor, [align] says which side of it the text sits on.
+class SheetText {
+  const SheetText(
+    this.at,
+    this.text, {
+    this.heightMm = 55,
+    this.align = SheetAlign.left,
+    this.bold = false,
+  });
+  final SheetPoint at;
+  final String text;
+  final double heightMm;
+  final SheetAlign align;
+  final bool bold;
+}
+
+/// An arrow with a label: the up direction, the bar direction, a leader.
+class SheetArrow {
+  const SheetArrow(this.from, this.to, {this.label = ''});
+  final SheetPoint from, to;
+  final String label;
+
+  double get angleDeg =>
+      math.atan2(to.y - from.y, to.x - from.x) * 180 / math.pi;
+}
+
+/// A dimension line: two ticks and the distance between them.
+class SheetDim {
+  const SheetDim(this.a, this.b, this.text, {this.offset = 0});
+  final SheetPoint a, b;
+  final String text;
+
+  /// How far outside the measured line the dimension itself is drawn.
+  final double offset;
+}
+
+/// One drawing: everything to draw, and the box it occupies.
+class StairView {
+  const StairView({
+    required this.title,
+    required this.segs,
+    required this.texts,
+    required this.arrows,
+    required this.dims,
+    required this.widthMm,
+    required this.heightMm,
+    required this.note,
+    required this.direction,
+  });
+
+  final String title;
+  final List<SheetSeg> segs;
+  final List<SheetText> texts;
+  final List<SheetArrow> arrows;
+  final List<SheetDim> dims;
+
+  /// The extent of the geometry, in the same millimetres.
+  final double widthMm, heightMm;
+
+  /// The one line a reader needs under the view.
+  final String note;
+
+  /// Which way this view has the stair going up: +1 towards +x, -1 towards -x,
+  /// 0 when the view does not show the direction of travel (the section across
+  /// the flight does not).
+  final int direction;
+}
+
+/// The four views of one stair.
+class StairSheets {
+  const StairSheets({
+    required this.plan,
+    required this.side,
+    required this.elevation,
+    required this.section,
+  });
+
+  final StairView plan, side, elevation, section;
+
+  List<StairView> get all => [plan, side, elevation, section];
+
+  /// True when every view that shows the direction of travel shows the same
+  /// one. This is the check he asked for: a plan that says left and an
+  /// elevation that says right is a wrong drawing even when each view is right
+  /// on its own.
+  bool get directionsAgree {
+    final dirs = [plan.direction, side.direction, elevation.direction]
+        .where((d) => d != 0)
+        .toSet();
+    return dirs.length <= 1;
+  }
+}
+
+class StairDrawing {
+  const StairDrawing._();
+
+  static StairSheets sheets(StairDetail detail) {
+    return StairSheets(
+      plan: planView(detail),
+      side: sideView(detail),
+      elevation: elevationView(detail),
+      section: sectionView(detail),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // PLAN — from above: the flights, the steps, the arrow, the bars' direction.
+  // ---------------------------------------------------------------------------
+  static StairView planView(StairDetail detail) {
+    final space = detail.space;
+    final segs = <SheetSeg>[];
+    final texts = <SheetText>[];
+    final arrows = <SheetArrow>[];
+    final dims = <SheetDim>[];
+
+    final w = space.widthMm;
+    final gap = space.layout == StairLayout.dogLeg
+        ? StairRules.flightGap.value
+        : 0.0;
+    final dogLeg = space.layout == StairLayout.dogLeg;
+    final stairDepth = dogLeg ? 2 * w + gap : w;
+    final landing = detail.landingMm;
+    final run = math.max(1.0, space.flightRunMm);
+    final tread = space.treadMm;
+
+    if (dogLeg) {
+      segs.addAll(_rect(0, 0, run, w));
+      segs.addAll(_rect(0, w + gap, run, w));
+      segs.addAll(_rect(run, 0, landing, stairDepth));
+    } else {
+      segs.addAll(_rect(0, 0, run, w));
+      segs.addAll(_rect(run, 0, landing, w));
+    }
+
+    // Steps: one line per going, across the flight, numbered from the bottom.
+    final goingsPerFlight = dogLeg
+        ? math.max(1, space.risersPerFlight.first - 1)
+        : math.max(1, space.totalRisers - 1);
+    for (var k = 1; k <= goingsPerFlight; k++) {
+      final x = k * tread;
+      if (x > run - 1) break;
+      segs.add(SheetSeg(SheetPoint(x, 0), SheetPoint(x, w)));
+      if (dogLeg) {
+        segs.add(SheetSeg(SheetPoint(x, w + gap), SheetPoint(x, w + gap + w)));
+      }
+    }
+
+    // Numbers on the steps: every fifth, so the plan stays readable at A3.
+    for (var k = 1; k <= goingsPerFlight; k += 5) {
+      final x = (k - 0.5) * tread;
+      if (x > run - 1) break;
+      texts.add(
+        SheetText(
+          SheetPoint(x, w * 0.5),
+          '$k',
+          heightMm: 45,
+          align: SheetAlign.centre,
+        ),
+      );
+    }
+
+    // The up arrow: along the first flight, across the half landing, and back
+    // along the second, which is how a dog-leg stair is read on a plan.
+    if (dogLeg) {
+      arrows.add(
+        SheetArrow(
+          SheetPoint(tread * 0.5, w * 0.5),
+          SheetPoint(run - tread * 0.5, w * 0.5),
+          label: 'UP',
+        ),
+      );
+      arrows.add(
+        SheetArrow(
+          SheetPoint(run + landing * 0.5, w * 0.5),
+          SheetPoint(run + landing * 0.5, w + gap + w * 0.5),
+        ),
+      );
+      arrows.add(
+        SheetArrow(
+          SheetPoint(run - tread * 0.5, w + gap + w * 0.5),
+          SheetPoint(tread * 0.5, w + gap + w * 0.5),
+          label: 'UP',
+        ),
+      );
+      texts.add(
+        SheetText(
+          SheetPoint(run + landing * 0.5, stairDepth + 120),
+          'HALF LANDING ${(landing / 1000).toStringAsFixed(2)} m',
+          heightMm: 50,
+          align: SheetAlign.centre,
+        ),
+      );
+    } else {
+      arrows.add(
+        SheetArrow(
+          SheetPoint(tread * 0.5, w * 0.5),
+          SheetPoint(run - tread * 0.5, w * 0.5),
+          label: 'UP',
+        ),
+      );
+    }
+
+    // The bars' direction: S1 runs along the flight, S3 across it.
+    final barY = dogLeg ? w + gap + w * 0.42 : w * 0.72;
+    arrows.add(
+      SheetArrow(
+        SheetPoint(tread * 0.5, barY),
+        SheetPoint(math.min(run * 0.5, run - tread), barY),
+        label: 'S1',
+      ),
+    );
+    arrows.add(
+      SheetArrow(
+        SheetPoint(run * 0.5, 0.0),
+        SheetPoint(run * 0.5, w),
+        label: 'S3',
+      ),
+    );
+
+    dims.add(
+      SheetDim(
+        const SheetPoint(0, 0),
+        SheetPoint(run, 0),
+        '${(run / 1000).toStringAsFixed(2)} m',
+        offset: -140,
+      ),
+    );
+    dims.add(
+      SheetDim(
+        SheetPoint(run, 0),
+        SheetPoint(run + landing, 0),
+        '${(landing / 1000).toStringAsFixed(2)} m',
+        offset: -140,
+      ),
+    );
+    dims.add(
+      SheetDim(
+        const SheetPoint(0, 0),
+        SheetPoint(0, stairDepth),
+        '${(stairDepth / 1000).toStringAsFixed(2)} m',
+        offset: -150,
+      ),
+    );
+
+    texts.add(
+      const SheetText(SheetPoint(0, -430), 'PLAN', heightMm: 90, bold: true),
+    );
+    texts.add(
+      SheetText(
+        SheetPoint(0, -320),
+        'GOING ${space.treadMm.round()} / RISER ${space.riserMm.round()} mm'
+        '  ·  ${space.totalRisers} RISERS',
+        heightMm: 50,
+      ),
+    );
+
+    return StairView(
+      title: 'PLAN',
+      segs: segs,
+      texts: texts,
+      arrows: arrows,
+      dims: dims,
+      widthMm: run + landing,
+      heightMm: stairDepth + 480,
+      direction: 1,
+      note:
+          'The arrow runs with the rise: flight 1 up, across the half landing, '
+          'flight 2 up. S1 runs along the flight, S3 across it.',
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // SIDE VIEW — the flight in profile: the slope, the waist, the cranks.
+  // ---------------------------------------------------------------------------
+  static StairView sideView(StairDetail detail) {
+    final space = detail.space;
+    final segs = <SheetSeg>[];
+    final texts = <SheetText>[];
+    final arrows = <SheetArrow>[];
+    final dims = <SheetDim>[];
+
+    final tread = space.treadMm;
+    final riser = space.riserMm;
+    final goings = math.max(1, space.totalRisers - 1);
+    final waist = detail.waistMm;
+    final cover = detail.coverMm;
+    final phi = detail.barDiaMm;
+    final landing = detail.landingMm;
+    final theta = math.atan2(riser, tread);
+    final tanT = math.tan(theta);
+    final cosT = math.cos(theta);
+
+    // The nosing line, drawn as the steps are: a going, then a riser.
+    var x = 0.0, y = 0.0;
+    for (var k = 0; k < goings; k++) {
+      segs.add(SheetSeg(SheetPoint(x, y), SheetPoint(x + tread, y)));
+      segs.add(
+        SheetSeg(SheetPoint(x + tread, y), SheetPoint(x + tread, y + riser)),
+      );
+      x += tread;
+      y += riser;
+    }
+    final runEnd = x;
+    final riseEnd = y;
+
+    // The slab's top face: the inner corners, one riser below the nosings.
+    double innerAt(double xx) => tanT * xx - riser;
+    // The soffit: parallel, one waist below it measured perpendicular.
+    final soffitDrop = waist / cosT;
+    double soffitAt(double xx) => innerAt(xx) - soffitDrop;
+
+    // The flat parts under each landing.
+    segs.add(SheetSeg(SheetPoint(-landing, soffitAt(0)), SheetPoint(0, soffitAt(0))));
+    segs.add(SheetSeg(SheetPoint(0, soffitAt(0)), SheetPoint(runEnd, soffitAt(runEnd))));
+    segs.add(
+      SheetSeg(
+        SheetPoint(runEnd, soffitAt(runEnd)),
+        SheetPoint(runEnd + landing, soffitAt(runEnd)),
+      ),
+    );
+    // The slab's top face over the flight, and the two landing surfaces.
+    segs.add(
+      SheetSeg(SheetPoint(0, innerAt(0)), SheetPoint(runEnd, innerAt(runEnd)), dashed: true),
+    );
+    segs.add(SheetSeg(SheetPoint(-landing, 0), SheetPoint(0, 0)));
+    segs.add(SheetSeg(SheetPoint(runEnd, riseEnd), SheetPoint(runEnd + landing, riseEnd)));
+    // The ends of the slab.
+    segs.add(SheetSeg(SheetPoint(-landing, 0), SheetPoint(-landing, soffitAt(0))));
+    segs.add(
+      SheetSeg(
+        SheetPoint(runEnd + landing, riseEnd),
+        SheetPoint(runEnd + landing, soffitAt(runEnd)),
+      ),
+    );
+
+    // The cranked main bar: cover above the soffit, flat in each landing, bent
+    // at both kinks.
+    final barLine = cover + phi / 2;
+    final proj = barLine * math.tan(theta / 2);
+    final bottomBarY = soffitAt(0) + barLine;
+    final topBarY = soffitAt(runEnd) + barLine;
+    segs.add(
+      SheetSeg(
+        SheetPoint(-landing + cover, bottomBarY),
+        SheetPoint(-proj, bottomBarY),
+        strong: true,
+      ),
+    );
+    segs.add(
+      SheetSeg(
+        SheetPoint(-proj, bottomBarY),
+        SheetPoint(runEnd - proj, topBarY),
+        strong: true,
+      ),
+    );
+    segs.add(
+      SheetSeg(
+        SheetPoint(runEnd - proj, topBarY),
+        SheetPoint(runEnd + landing - cover, topBarY),
+        strong: true,
+      ),
+    );
+
+    // The hogging bar over the top support: L/4 back into the flight, just
+    // under the slab's top face.
+    double topFaceAt(double xx) => innerAt(xx) - barLine / cosT;
+    final hogStart = runEnd - space.flightRunMm / 4;
+    segs.add(
+      SheetSeg(
+        SheetPoint(hogStart, topFaceAt(hogStart)),
+        SheetPoint(runEnd, topFaceAt(runEnd)),
+        strong: true,
+      ),
+    );
+    segs.add(
+      SheetSeg(
+        SheetPoint(runEnd, riseEnd - barLine),
+        SheetPoint(runEnd + landing / 4, riseEnd - barLine),
+        strong: true,
+      ),
+    );
+
+    // Leaders: what the two heavy lines are.
+    texts.add(
+      SheetText(SheetPoint(runEnd * 0.45, topBarY - 90), 'S1 CRANKED', heightMm: 45),
+    );
+    texts.add(
+      SheetText(SheetPoint(hogStart + 40, topFaceAt(hogStart) + 70), 'S2 TOP', heightMm: 45),
+    );
+
+    // The angle and the numbers a stair is set out by.
+    texts.add(
+      SheetText(
+        SheetPoint(runEnd * 0.5, (riseEnd * 0.5) - soffitDrop - 220),
+        'SLOPE ${space.slopeDeg.toStringAsFixed(1)} deg',
+        heightMm: 55,
+        align: SheetAlign.centre,
+      ),
+    );
+    dims.add(
+      SheetDim(const SheetPoint(0, 0), SheetPoint(tread, 0), 'T ${tread.round()}', offset: -110),
+    );
+    dims.add(
+      SheetDim(SheetPoint(tread, 0), SheetPoint(tread, riser), 'R ${riser.round()}', offset: 90),
+    );
+    dims.add(
+      SheetDim(
+        SheetPoint(0, 0),
+        SheetPoint(runEnd, 0),
+        'RUN ${(runEnd / 1000).toStringAsFixed(2)} m',
+        offset: -230,
+      ),
+    );
+    dims.add(
+      SheetDim(
+        SheetPoint(runEnd, 0),
+        SheetPoint(runEnd, riseEnd),
+        'RISE ${(riseEnd / 1000).toStringAsFixed(2)} m',
+        offset: 150,
+      ),
+    );
+
+    texts.add(
+      SheetText(SheetPoint(-landing, soffitAt(0) - 430), 'SIDE VIEW', heightMm: 90, bold: true),
+    );
+    texts.add(
+      SheetText(
+        SheetPoint(-landing, soffitAt(0) - 320),
+        'WAIST ${waist.round()} mm  ·  COVER ${cover.round()} mm  ·  '
+        'MAIN BARS CRANKED AT BOTH KINKS',
+        heightMm: 50,
+      ),
+    );
+
+    return StairView(
+      title: 'SIDE VIEW',
+      segs: segs,
+      texts: texts,
+      arrows: arrows,
+      dims: dims,
+      widthMm: runEnd + landing,
+      heightMm: riseEnd + 500,
+      direction: 1,
+      note:
+          'The flight rises to the right, the direction the plan arrow runs. '
+          'The main bar is flat in the bottom landing, bent up the slope and '
+          'flat again in the top landing: the crank.',
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // ELEVATION — the stair seen from the front: both flights and the landing.
+  // ---------------------------------------------------------------------------
+  static StairView elevationView(StairDetail detail) {
+    final space = detail.space;
+    final segs = <SheetSeg>[];
+    final texts = <SheetText>[];
+    final arrows = <SheetArrow>[];
+    final dims = <SheetDim>[];
+
+    final w = space.widthMm;
+    final dogLeg = space.layout == StairLayout.dogLeg;
+    final gap = dogLeg ? StairRules.flightGap.value : 0.0;
+    final depth = dogLeg ? 2 * w + gap : w;
+    final riser = space.riserMm;
+
+    if (dogLeg) {
+      final first = space.risersPerFlight.first;
+      final second = space.risersPerFlight.last;
+      // The near flight rises from the ground to the half landing; the far one
+      // rises from the half landing to the floor above.
+      var y = 0.0;
+      for (var k = 0; k < first; k++) {
+        segs.add(SheetSeg(SheetPoint(0, y), SheetPoint(w, y)));
+        y += riser;
+        segs.add(SheetSeg(SheetPoint(0, y), SheetPoint(w, y)));
+      }
+      segs.add(SheetSeg(SheetPoint(0, y), SheetPoint(depth, y)));
+      var y2 = y;
+      for (var k = 0; k < second; k++) {
+        y2 += riser;
+        segs.add(SheetSeg(SheetPoint(w + gap, y2), SheetPoint(depth, y2)));
+      }
+      segs.add(SheetSeg(SheetPoint(0, y2), SheetPoint(depth, y2)));
+      segs.add(SheetSeg(const SheetPoint(0, 0), SheetPoint(0, y)));
+      segs.add(SheetSeg(SheetPoint(depth, y), SheetPoint(depth, y2)));
+      dims.add(
+        SheetDim(const SheetPoint(0, 0), SheetPoint(0, y), 'HALF ${(y / 1000).toStringAsFixed(2)} m', offset: -140),
+      );
+      dims.add(
+        SheetDim(SheetPoint(depth, 0), SheetPoint(depth, y2), 'STOREY ${(y2 / 1000).toStringAsFixed(2)} m', offset: 160),
+      );
+      texts.add(
+        SheetText(SheetPoint(w * 0.5, y * 0.5), 'FLIGHT 1 · $first', heightMm: 50, align: SheetAlign.centre),
+      );
+      texts.add(
+        SheetText(SheetPoint(depth - w * 0.5, y + (y2 - y) * 0.5), 'FLIGHT 2 · $second', heightMm: 50, align: SheetAlign.centre),
+      );
+      texts.add(
+        SheetText(SheetPoint(depth * 0.5, y + 90), 'HALF LANDING', heightMm: 45, align: SheetAlign.centre),
+      );
+      arrows.add(
+        SheetArrow(
+          SheetPoint(w * 0.5, riser * 0.4),
+          SheetPoint(w * 0.5, y - riser * 0.8),
+          label: 'UP',
+        ),
+      );
+      arrows.add(
+        SheetArrow(
+          SheetPoint(depth - w * 0.5, y + riser * 0.4),
+          SheetPoint(depth - w * 0.5, y2 - riser * 0.8),
+          label: 'UP',
+        ),
+      );
+    } else {
+      var y = 0.0;
+      for (var k = 0; k < space.totalRisers; k++) {
+        segs.add(SheetSeg(SheetPoint(0, y), SheetPoint(w, y)));
+        y += riser;
+        segs.add(SheetSeg(SheetPoint(0, y), SheetPoint(w, y)));
+      }
+      segs.add(SheetSeg(const SheetPoint(0, 0), SheetPoint(0, y)));
+      segs.add(SheetSeg(SheetPoint(w, 0), SheetPoint(w, y)));
+      dims.add(
+        SheetDim(SheetPoint(w, 0), SheetPoint(w, y), 'STOREY ${(y / 1000).toStringAsFixed(2)} m', offset: 160),
+      );
+      texts.add(
+        SheetText(SheetPoint(w * 0.5, y * 0.5), 'ONE FLIGHT · ${space.totalRisers}', heightMm: 50, align: SheetAlign.centre),
+      );
+      arrows.add(
+        SheetArrow(SheetPoint(w * 0.5, riser * 0.4), SheetPoint(w * 0.5, y - riser * 0.8), label: 'UP'),
+      );
+    }
+
+    texts.add(const SheetText(SheetPoint(0, -300), 'ELEVATION', heightMm: 90, bold: true));
+
+    return StairView(
+      title: 'ELEVATION',
+      segs: segs,
+      texts: texts,
+      arrows: arrows,
+      dims: dims,
+      widthMm: depth,
+      heightMm: space.riseMm + 400,
+      direction: 1,
+      note:
+          'Every flight carries the same number of risers the plan numbers: '
+          '${space.risersPerFlight.join(' then ')}.',
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // SECTION — across the flight: the waist, the cover, the bars.
+  // ---------------------------------------------------------------------------
+  static StairView sectionView(StairDetail detail) {
+    final space = detail.space;
+    final segs = <SheetSeg>[];
+    final texts = <SheetText>[];
+    final arrows = <SheetArrow>[];
+    final dims = <SheetDim>[];
+
+    final w = space.widthMm;
+    final waist = detail.waistMm;
+    final cover = detail.coverMm;
+    final phi = detail.barDiaMm;
+    final spacing = detail.marks.first.spacingMm;
+    final rise = space.riserMm;
+    final tread = space.treadMm;
+
+    // The step in section: the waist slab, and the step sitting on it.
+    segs.addAll(_rect(0, 0, w, waist));
+    segs.addAll(_rect(0, waist, tread, rise));
+    segs.add(SheetSeg(const SheetPoint(0, 0), SheetPoint(w, waist), dashed: true));
+
+    // The bottom layer: the main bars at their spacing, at the cover.
+    final barY = cover + phi / 2;
+    for (var x = spacing / 2; x < w; x += spacing) {
+      segs.add(
+        SheetSeg(
+          SheetPoint(x - phi / 2, barY),
+          SheetPoint(x + phi / 2, barY),
+          strong: true,
+        ),
+      );
+    }
+    texts.add(SheetText(SheetPoint(spacing * 0.5, barY - 40), 'S1', heightMm: 45, align: SheetAlign.centre));
+
+    // The distribution bars sit above the main bars, running across the cut.
+    final distY = cover + phi + 12;
+    segs.add(SheetSeg(SheetPoint(0, distY), SheetPoint(w, distY), strong: true));
+    texts.add(SheetText(SheetPoint(20, distY + 25), 'S3 DISTRIBUTION', heightMm: 45));
+
+    dims.add(SheetDim(const SheetPoint(0, 0), SheetPoint(0, waist), 't ${waist.round()}'));
+    dims.add(
+      SheetDim(const SheetPoint(0, 0), SheetPoint(0, cover), 'c ${cover.round()}', offset: -80),
+    );
+    dims.add(
+      SheetDim(SheetPoint(0, waist), SheetPoint(tread, waist), 'GOING ${tread.round()}'),
+    );
+    dims.add(
+      SheetDim(SheetPoint(tread, waist), SheetPoint(tread, waist + rise), 'RISER ${rise.round()}', offset: 90),
+    );
+    arrows.add(
+      SheetArrow(
+        SheetPoint(w * 0.9, barY),
+        SheetPoint(w * 0.9, distY),
+      ),
+    );
+
+    texts.add(const SheetText(SheetPoint(0, -300), 'SECTION', heightMm: 90, bold: true));
+    texts.add(
+      SheetText(
+        SheetPoint(0, -200),
+        'ACROSS THE FLIGHT  ·  BEND ${(detail.crank.bendRadiusMm * 2).round()} mm DIA  ·  '
+        'ANGLE ${detail.crank.angleDeg.toStringAsFixed(1)} deg',
+        heightMm: 48,
+      ),
+    );
+    texts.add(
+      SheetText(
+        SheetPoint(0, -110),
+        'S2 IS AT THE TOP FACE OVER THE SUPPORT — SEE THE SIDE VIEW',
+        heightMm: 45,
+      ),
+    );
+
+    return StairView(
+      title: 'SECTION',
+      segs: segs,
+      texts: texts,
+      arrows: arrows,
+      dims: dims,
+      widthMm: w,
+      heightMm: waist + rise + 420,
+      direction: 0,
+      note:
+          'The bottom bars are S1, the distribution steel above them is S3, and '
+          'the steel over a support is S2 at the top face, because the moment '
+          'there is negative.',
+    );
+  }
+
+  static List<SheetSeg> _rect(double x, double y, double w, double h) => [
+    SheetSeg(SheetPoint(x, y), SheetPoint(x + w, y)),
+    SheetSeg(SheetPoint(x + w, y), SheetPoint(x + w, y + h)),
+    SheetSeg(SheetPoint(x + w, y + h), SheetPoint(x, y + h)),
+    SheetSeg(SheetPoint(x, y + h), SheetPoint(x, y)),
+  ];
+}

@@ -1,19 +1,29 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'app_state.dart';
 import 'design/sheet_scaffold.dart';
 import 'dxf/dxf_document.dart';
 import 'dxf/dxf_export_button.dart';
 import 'dxf/stair_dxf.dart';
+import 'design/stair_view.dart';
 import 'design/tokens.dart';
+import 'l10n.dart';
 import 'number_input.dart';
+import 'stair_detailing.dart';
 import 'stair_engine.dart';
+import 'stair_space.dart';
 import 'stairs_project.dart';
 
 // ---- stairs ---------------------------------------------------------------
-// One flight, designed the way his own Stairs sheet designs it: the sheet's
-// inputs, the sheet's calculation order, the sheet's clauses. The 2025 print
-// has no design clause for stairs and the sheet says so itself, so the screen
-// says it too rather than citing a clause that does not exist.
+// The stair, built the way a stair is actually built: from the space it has to
+// live in, to the riser and the going, to the flight as a one-way slab, to the
+// bars that are cut and bent and the four views a site reads.
+//
+// Two things this screen refuses to do. It will not print a stair that the
+// space cannot hold: the limits are refusals, and a refusal names the limit and
+// the number it failed on. And it will not print a number without saying where
+// the number came from: every rule on the screen carries either a code clause
+// or the word practice.
 class StairsScreen extends StatefulWidget {
   const StairsScreen({super.key});
 
@@ -23,25 +33,34 @@ class StairsScreen extends StatefulWidget {
 
 class _StairsScreenState extends State<StairsScreen> {
   final StairsProject _project = StairsProject.shared;
-  late StairResult _r = _project.design;
   int _tab = 0;
 
-  StairInput get input => _project.input;
-  StairResult get r => _r;
+  StairSpaceResult get layout => _project.layout;
+  StairDetail get detail => _project.detail;
+  StairInput get base => _project.base;
+  StairSpaceInput get space => _project.space;
 
-  void _set(StairInput next) {
-    _project.set(next);
-    setState(() => _r = _project.design);
+  void _setSpace(StairSpaceInput next) {
+    setState(() => _project.setSpace(next));
+    AppState.instance.saveStairs();
+  }
+
+  void _setBase(StairInput next) {
+    setState(() => _project.setBase(next));
+    AppState.instance.saveStairs();
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = layout;
     return SheetScaffold(
       title: 'Stairs',
-      subtitle: 'OWN DESIGN',
-      stateWord: 'CHECKS PASS',
-      stateColor: MColors.blue500,
-      tabs: const ['DESIGN', 'SPAN', 'STEEL', 'INPUTS'],
+      subtitle: 'ONE-WAY SLAB',
+      stateWord: l.fits ? (detail.passes ? 'CHECKS PASS' : 'REVIEW') : 'DOES NOT FIT',
+      stateColor: l.fits
+          ? (detail.passes ? MColors.pass : MColors.review)
+          : MColors.fail,
+      tabs: const ['SPACE', 'DESIGN', 'STEEL', 'DRAWINGS', 'INPUTS'],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
       actions: [
@@ -62,154 +81,631 @@ class _StairsScreenState extends State<StairsScreen> {
           ),
         ),
       ],
+      footer: null,
       children: switch (_tab) {
-        0 => _design(context),
-        1 => _span(context),
-        2 => _steel(context),
-        _ => _inputs(context),
+        0 => _spaceTab(context),
+        1 => _designTab(context),
+        2 => _steelTab(context),
+        3 => _drawingsTab(context),
+        _ => _inputsTab(context),
       },
     );
   }
 
-  Widget _line(BuildContext context, String label, String value) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 4),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: Text(
-            label,
-            style: TextStyle(fontSize: 11, color: context.palette.mutedDeep),
+  // ---------------------------------------------------------------------------
+  // SPACE — the verdict first, then the limits it was judged against.
+  // ---------------------------------------------------------------------------
+  List<Widget> _spaceTab(BuildContext context) {
+    final l = layout;
+    return [
+      const SectionLabel('THE ANSWER', trailing: 'ONE COMPUTED STAIR'),
+      _verdictCard(context, l),
+      const SizedBox(height: 14),
+      const SectionLabel('WHAT IT IS', trailing: 'FROM THE SPACE'),
+      SheetValue(
+        label: 'Riser',
+        value: l.riserMm.toStringAsFixed(0),
+        unit: 'mm',
+        source: 'from the storey height, under the code maximum',
+        state: l.riserMm <= StairRules.riserMax.value ? 'OK' : 'OVER',
+        stateColor: l.riserMm <= StairRules.riserMax.value
+            ? MColors.pass
+            : MColors.fail,
+      ),
+      SheetValue(
+        label: 'Going',
+        value: l.treadMm.toStringAsFixed(0),
+        unit: 'mm',
+        source: 'from the riser through 2R + T',
+        state: l.treadMm >= StairRules.treadMin.value ? 'OK' : 'UNDER',
+        stateColor: l.treadMm >= StairRules.treadMin.value
+            ? MColors.pass
+            : MColors.fail,
+      ),
+      SheetValue(
+        label: '2R + T',
+        value: l.comfortMm.toStringAsFixed(0),
+        unit: 'mm',
+        source: 'practice, band 600 to 640',
+        state: l.comfortMm >= 600 && l.comfortMm <= 640 ? 'IN BAND' : 'OUT',
+        stateColor: l.comfortMm >= 600 && l.comfortMm <= 640
+            ? MColors.pass
+            : MColors.fail,
+      ),
+      SheetValue(
+        label: 'Risers',
+        value: '${l.totalRisers}',
+        source: l.risersPerFlight.isEmpty
+            ? 'not arranged'
+            : 'flight by flight: ${l.risersPerFlight.join(' + ')}',
+      ),
+      SheetValue(
+        label: 'Slope',
+        value: l.slopeDeg.toStringAsFixed(1),
+        unit: 'deg',
+        source: 'from the riser and the going',
+      ),
+      SheetValue(
+        label: 'Half landing',
+        value: l.midLandingMm == 0 ? '—' : (l.midLandingMm / 1000).toStringAsFixed(2),
+        unit: l.midLandingMm == 0 ? '' : 'm',
+        source: 'four goings, art. 100',
+      ),
+      SheetValue(
+        label: 'Clear height over the flight',
+        value: l.headroomMm.toStringAsFixed(0),
+        unit: 'mm',
+        source: 'the storey less what hangs over it',
+        state: l.headroomMm >= StairRules.headroomMin.value ? 'OK' : 'LOW',
+        stateColor: l.headroomMm >= StairRules.headroomMin.value
+            ? MColors.pass
+            : MColors.fail,
+      ),
+      SheetValue(
+        label: 'Stair width',
+        value: l.widthMm.toStringAsFixed(0),
+        unit: 'mm',
+        source: 'art. 100 at ${space.unitsPerFloor} units on the floor',
+      ),
+      const SizedBox(height: 14),
+      const SectionLabel('THE LIMITS IT WAS JUDGED BY', trailing: 'WITH SOURCES'),
+      _ruleRow(context, 'Riser, maximum', StairRules.riserMax),
+      _ruleRow(context, 'Going, minimum', StairRules.treadMin),
+      _ruleRow(context, 'Risers in a row', StairRules.risersPerFlightMax),
+      _ruleRow(context, 'Landing, in goings', StairRules.landingTreadsMin),
+      _ruleRow(context, 'Clear height', StairRules.headroomMin),
+      _ruleRow(context, 'Width, up to four units', StairRules.widthMinUpToFourUnits),
+      _ruleRow(context, 'Width, over four units', StairRules.widthMinOverFourUnits),
+      _ruleRow(context, 'Comfort 2R + T, low', StairRules.comfortMin),
+      _ruleRow(context, 'Comfort 2R + T, high', StairRules.comfortMax),
+      _ruleRow(context, 'Going, maximum', StairRules.treadMax),
+      const SizedBox(height: 10),
+      _note(
+        context,
+        tr(
+          'The building code is the executive regulations of the Egyptian '
+          'unified building law 119/2008, article 100: the going not less than '
+          '270 mm, the riser not more than 170 mm, not more than 14 risers '
+          'before a landing of at least four goings, 2.10 m of clear height '
+          'over any step, and the stair width by the number of units on the '
+          'floor. The comfort relation 2R + T is practice: no clause of the '
+          'code states it, and it is labelled practice wherever it is printed.',
+        ),
+      ),
+    ];
+  }
+
+  Widget _verdictCard(BuildContext context, StairSpaceResult l) {
+    final good = l.fits;
+    final tone = good ? MColors.pass : MColors.fail;
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: tone.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: tone.withValues(alpha: 0.4)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            tr(l.verdict),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 13,
+              height: 1.5,
+              fontWeight: FontWeight.w700,
+              color: context.palette.ink,
+            ),
+          ),
+          if (l.refusals.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            for (final r in l.refusals)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Text(
+                  '${tr(r.message)}\n${tr(r.rule.citation)}',
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 11,
+                    height: 1.45,
+                    color: tone,
+                  ),
+                ),
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _ruleRow(BuildContext context, String label, StairRule rule) {
+    final isCode = rule.source == StairRuleSource.code;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  tr(label),
+                  style: TextStyle(fontSize: 11, color: context.palette.ink),
+                ),
+                Text(
+                  '${tr(rule.citation)} · ${isCode ? tr('code') : tr('practice')}',
+                  style: TextStyle(fontSize: 9, color: context.palette.muted),
+                ),
+              ],
+            ),
+          ),
+          Text(
+            '${rule.value.toStringAsFixed(0)} ${rule.unit}',
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: context.palette.ink,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // DESIGN — the flight as a one-way slab, the way the sheet designs it.
+  // ---------------------------------------------------------------------------
+  List<Widget> _designTab(BuildContext context) {
+    final d = detail;
+    final worst = d.flights.reduce((a, b) => a.spanMm >= b.spanMm ? a : b);
+    final r = worst.design;
+    return [
+      const SectionLabel('THE FLIGHT', trailing: 'ONE-WAY SOLID SLAB'),
+      SheetValue(
+        label: 'Clear span',
+        value: worst.spanMm.toStringAsFixed(0),
+        unit: 'mm',
+        source: 'goings × going, flight ${worst.index}',
+      ),
+      SheetValue(
+        label: 'Effective span',
+        value: (r.spanM * 1000).toStringAsFixed(0),
+        unit: 'mm',
+        source: switch (r.branch) {
+          StairSpanBranch.lcPlusT => 'Lc + t, 6-2-1-1-1',
+          StairSpanBranch.oneOhFiveLc => '1.05 Lc, 6-2-1-1-1',
+          StairSpanBranch.cap => 'capped at the centreline, 6-2-1-1-1',
+        },
+      ),
+      SheetValue(
+        label: 'Minimum thickness',
+        value: r.minThicknessMm.toStringAsFixed(0),
+        unit: 'mm',
+        source: 'span / 30 for a simply supported slab, 6-2-1-3-2',
+        state: base.thicknessMm + 1e-6 >= r.minThicknessMm ? 'OK' : 'THIN',
+        stateColor: base.thicknessMm + 1e-6 >= r.minThicknessMm
+            ? MColors.pass
+            : MColors.fail,
+      ),
+      SheetValue(
+        label: 'Waist adopted',
+        value: base.thicknessMm.toStringAsFixed(0),
+        unit: 'mm',
+        source: 'his input',
+      ),
+      SheetValue(
+        label: 'Self weight',
+        value: r.selfWeightKnm2.toStringAsFixed(2),
+        unit: 'kN/m2',
+        source: '24 kN/m3 on the inclined waist plus half a rise',
+      ),
+      SheetValue(
+        label: 'Total dead',
+        value: r.deadKnm2.toStringAsFixed(2),
+        unit: 'kN/m2',
+        source: 'self weight plus the finishes',
+      ),
+      SheetValue(
+        label: 'Factored load',
+        value: r.factoredKnm2.toStringAsFixed(2),
+        unit: 'kN/m2',
+        source: '1.4 D + 1.6 L',
+      ),
+      SheetValue(
+        label: 'Sagging moment',
+        value: r.momentKnmPerM.toStringAsFixed(2),
+        unit: 'kN.m/m',
+        source: 'wu L2 / 8, 6-2-1-2-1',
+      ),
+      SheetValue(
+        label: 'Effective depth d',
+        value: r.effectiveDepthMm.toStringAsFixed(0),
+        unit: 'mm',
+        source: 't less the cover less half the bar',
+      ),
+      SheetValue(
+        label: 'As required',
+        value: r.asRequired.toStringAsFixed(0),
+        unit: 'mm2/m',
+        source: 'rectangular stress block, fcd = fcu/1.5',
+      ),
+      SheetValue(
+        label: 'As minimum',
+        value: r.asMin.toStringAsFixed(0),
+        unit: 'mm2/m',
+        source: '6-2-1-3 item 1',
+      ),
+      const SizedBox(height: 12),
+      _note(
+        context,
+        tr(
+          'The 2025 print has no design clause for stairs. The flight is '
+          'designed as a one-way solid slab under 6-2-1-1-1, 6-2-1-2 and '
+          '6-2-1-3, which is what his own sheet does and what this screen '
+          'does. No clause is cited here that the sheet does not cite.',
+        ),
+      ),
+    ];
+  }
+
+  // ---------------------------------------------------------------------------
+  // STEEL — the bars, and the checks that they can be built.
+  // ---------------------------------------------------------------------------
+  List<Widget> _steelTab(BuildContext context) {
+    final d = detail;
+    return [
+      const SectionLabel('BAR MARKS', trailing: 'CUT AND BENT'),
+      for (final m in d.marks) _markCard(context, m),
+      const SizedBox(height: 12),
+      const SectionLabel('CHECKS', trailing: 'EVERY ONE NAMED'),
+      for (final c in d.checks)
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 5),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                c.passes ? Icons.check_circle : Icons.error,
+                size: 15,
+                color: c.passes ? MColors.pass : MColors.fail,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      tr(c.name),
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: context.palette.ink,
+                      ),
+                    ),
+                    Text(
+                      '${tr(c.detail)}\n${tr(c.source)}',
+                      style: TextStyle(
+                        fontSize: 10,
+                        height: 1.4,
+                        color: context.palette.muted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
-        Text(
-          value,
-          style: TextStyle(
-            fontFamily: 'Manrope',
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
-            color: context.palette.ink,
+      const SizedBox(height: 10),
+      SheetValue(
+        label: 'Steel in the stair',
+        value: d.totalMassKg.toStringAsFixed(0),
+        unit: 'kg',
+        source: 'd squared over 162.2, the sheet own weight rule',
+      ),
+      SheetValue(
+        label: 'Anchorage Ld',
+        value: d.ldMm.toStringAsFixed(0),
+        unit: 'mm',
+        source: 'Eq 4-66, page 4-50, minimum on 4-51',
+      ),
+      SheetValue(
+        label: 'Crank angle',
+        value: d.crank.angleDeg.toStringAsFixed(1),
+        unit: 'deg',
+        source: 'the slope of the flight',
+      ),
+      SheetValue(
+        label: 'Bend diameter',
+        value: (d.crank.bendRadiusMm * 2).toStringAsFixed(0),
+        unit: 'mm',
+        source: 'practice, 4 phi',
+      ),
+      const SizedBox(height: 10),
+      for (final n in d.notes) _note(context, tr(n)),
+    ];
+  }
+
+  Widget _markCard(BuildContext context, StairBarMark m) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: context.palette.ground.withValues(alpha: 0.5),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: context.palette.grid),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(
+                m.mark,
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                  color: context.palette.ink,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  tr(m.role),
+                  style: TextStyle(fontSize: 11, color: context.palette.inkSoft),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                decoration: BoxDecoration(
+                  color: (m.position == 'top' ? MColors.review : MColors.blue500)
+                      .withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(
+                  m.position == 'top' ? tr('TOP') : tr('BOTTOM'),
+                  style: TextStyle(
+                    fontSize: 9,
+                    fontWeight: FontWeight.w800,
+                    color: m.position == 'top' ? MColors.review : MColors.blue500,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 16,
+            runSpacing: 6,
+            children: [
+              _kv(context, 'Bar', 'phi ${m.diameterMm.round()}'),
+              _kv(context, 'Spacing', '${m.spacingMm.round()} mm'),
+              _kv(context, 'Count', '${m.count}'),
+              _kv(context, 'Cut', '${m.cutLengthMm.round()} mm'),
+              _kv(context, 'Area', '${m.areaPerMetre.round()} mm2/m'),
+              _kv(context, 'Mass', '${m.massKg.toStringAsFixed(1)} kg'),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            tr(m.source),
+            style: TextStyle(fontSize: 9.5, height: 1.4, color: context.palette.muted),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _kv(BuildContext context, String k, String v) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Text('${tr(k)} ', style: TextStyle(fontSize: 10, color: context.palette.muted)),
+      Text(
+        v,
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+          color: context.palette.ink,
+        ),
+      ),
+    ],
+  );
+
+  // ---------------------------------------------------------------------------
+  // DRAWINGS — the four views, from one geometry.
+  // ---------------------------------------------------------------------------
+  List<Widget> _drawingsTab(BuildContext context) {
+    final s = _project.sheets;
+    return [
+      const SectionLabel('FOUR VIEWS, ONE STAIR', trailing: 'A3 READABLE'),
+      if (!s.directionsAgree)
+        _note(
+          context,
+          tr('The views disagree about the direction of travel, so this drawing is wrong.'),
+        ),
+      for (final v in s.all) ...[
+        Padding(
+          padding: const EdgeInsets.only(top: 6, bottom: 4),
+          child: Text(
+            tr(v.title),
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.6,
+              color: context.palette.ink,
+            ),
+          ),
+        ),
+        StairViewBox(view: v, height: 250),
+        Padding(
+          padding: const EdgeInsets.only(top: 4, bottom: 10),
+          child: Text(
+            tr(v.note),
+            style: TextStyle(fontSize: 9.5, height: 1.4, color: context.palette.muted),
           ),
         ),
       ],
+      _note(
+        context,
+        tr(
+          'The plan arrow, the side view slope and the elevation flights are '
+          'drawn from one geometry, so the three cannot disagree: a test reads '
+          'the direction out of all three and fails when they differ.',
+        ),
+      ),
+    ];
+  }
+
+  // ---------------------------------------------------------------------------
+  // INPUTS — the space first, because the space is what a stair starts from.
+  // ---------------------------------------------------------------------------
+  List<Widget> _inputsTab(BuildContext context) {
+    return [
+      const SectionLabel('THE SPACE IT IS BUILT IN', trailing: 'STARTS HERE'),
+      _numField(
+        context,
+        'Opening length',
+        space.openingLengthMm,
+        (v) => _setSpace(space.copyWith(openingLengthMm: v)),
+        'mm',
+      ),
+      _numField(
+        context,
+        'Opening width',
+        space.openingWidthMm,
+        (v) => _setSpace(space.copyWith(openingWidthMm: v)),
+        'mm',
+      ),
+      _numField(
+        context,
+        'Floor to floor',
+        space.floorHeightMm,
+        (v) => _setSpace(space.copyWith(floorHeightMm: v)),
+        'mm',
+      ),
+      _numField(
+        context,
+        'Units on the floor',
+        space.unitsPerFloor.toDouble(),
+        (v) => _setSpace(space.copyWith(unitsPerFloor: v.round())),
+        'no.',
+      ),
+      _numField(
+        context,
+        'Stair width, 0 = code',
+        space.stairWidthMm,
+        (v) => _setSpace(space.copyWith(stairWidthMm: v)),
+        'mm',
+      ),
+      const SectionLabel('THE FLIGHT', trailing: 'MATERIALS AND LOADS'),
+      _numField(
+        context,
+        'Waist thickness',
+        base.thicknessMm,
+        (v) => _setBase(base.copyWith(thicknessMm: v)),
+        'mm',
+      ),
+      _numField(
+        context,
+        'Bearing at each end',
+        base.bearingMm,
+        (v) => _setBase(base.copyWith(bearingMm: v)),
+        'mm',
+      ),
+      _numField(
+        context,
+        'Finishes',
+        base.finishesKnm2,
+        (v) => _setBase(base.copyWith(finishesKnm2: v)),
+        'kN/m2',
+      ),
+      _numField(
+        context,
+        'Live load',
+        base.liveKnm2,
+        (v) => _setBase(base.copyWith(liveKnm2: v)),
+        'kN/m2',
+      ),
+      _numField(
+        context,
+        'fcu',
+        base.fcu,
+        (v) => _setBase(base.copyWith(fcu: v)),
+        'N/mm2',
+      ),
+      _numField(
+        context,
+        'fy',
+        base.fy,
+        (v) => _setBase(base.copyWith(fy: v)),
+        'N/mm2',
+      ),
+      _numField(
+        context,
+        'Bar diameter',
+        base.barMm,
+        (v) => _setBase(base.copyWith(barMm: v)),
+        'mm',
+      ),
+      _numField(
+        context,
+        'Cover',
+        base.coverMm,
+        (v) => _setBase(base.copyWith(coverMm: v)),
+        'mm',
+      ),
+      const SizedBox(height: 10),
+      _note(
+        context,
+        tr(
+          'The stair is laid out from the space, not from a waist typed first: '
+          'change the opening or the storey height and the riser, the going, '
+          'the flights and the landing all follow.',
+        ),
+      ),
+    ];
+  }
+
+  // ---------------------------------------------------------------------------
+
+  Widget _note(BuildContext context, String text) => Padding(
+    padding: const EdgeInsets.only(top: 6, bottom: 6),
+    child: Text(
+      text,
+      style: TextStyle(
+        fontSize: 10,
+        height: 1.5,
+        color: context.palette.mutedDeep,
+      ),
     ),
   );
-
-  List<Widget> _design(BuildContext context) => [
-    const SectionLabel('THE FLIGHT', trailing: 'ONE-WAY SOLID SLAB'),
-    _line(
-      context,
-      'Angle of the flight',
-      '${r.thetaDeg.toStringAsFixed(2)} deg',
-    ),
-    _line(
-      context,
-      'Inclined length over horizontal',
-      r.inclinedFactor.toStringAsFixed(4),
-    ),
-    _line(context, 'Clear span Lc', '${r.clearSpanM.toStringAsFixed(3)} m'),
-    _line(context, 'Effective span L', '${r.spanM.toStringAsFixed(3)} m'),
-    _line(
-      context,
-      'Minimum thickness',
-      '${r.minThicknessMm.toStringAsFixed(0)} mm',
-    ),
-    _line(context, 'Waist t', '${input.thicknessMm.toStringAsFixed(0)} mm'),
-    const SectionLabel('LOADING', trailing: 'OWN ENGINE'),
-    _line(
-      context,
-      'Self weight',
-      '${r.selfWeightKnm2.toStringAsFixed(3)} kN/m2',
-    ),
-    _line(context, 'Total dead', '${r.deadKnm2.toStringAsFixed(3)} kN/m2'),
-    _line(context, 'Factored wu', '${r.factoredKnm2.toStringAsFixed(3)} kN/m2'),
-    _line(
-      context,
-      'Sagging moment',
-      '${r.momentKnmPerM.toStringAsFixed(3)} kN.m/m',
-    ),
-    _line(
-      context,
-      'Coefficient route',
-      r.coefficientRouteAllowed ? 'allowed' : 'use a continuous beam',
-    ),
-    const SizedBox(height: 10),
-    Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: context.palette.review.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: context.palette.review.withValues(alpha: 0.35),
-        ),
-      ),
-      child: Text(
-        'The 2025 print has no design clause for stairs. His sheet designs the '
-        'flight as a one-way solid slab under 6-2-1-1-1, 6-2-1-2 and 6-2-1-3, '
-        'and this screen does the same. No clause is cited here that the sheet '
-        'does not cite.',
-        style: TextStyle(
-          fontSize: 11,
-          height: 1.45,
-          color: context.palette.mutedDeep,
-        ),
-      ),
-    ),
-  ];
-
-  List<Widget> _span(BuildContext context) => [
-    const SectionLabel(
-      'WHICH BRANCH GAVE THE SPAN',
-      trailing: 'SHOWN, NOT ASSUMED',
-    ),
-    _line(context, 'Branch Lc + t', '${r.branchLcPlusT.toStringAsFixed(3)} m'),
-    _line(
-      context,
-      'Branch 1.05 Lc',
-      '${r.branchOneOhFiveLc.toStringAsFixed(3)} m',
-    ),
-    _line(
-      context,
-      'Cap at the centreline spacing',
-      '${r.capM.toStringAsFixed(3)} m',
-    ),
-    _line(context, 'Governing', switch (r.branch) {
-      StairSpanBranch.lcPlusT => 'Lc + t',
-      StairSpanBranch.oneOhFiveLc => '1.05 Lc',
-      StairSpanBranch.cap => 'the cap',
-    }),
-    _line(context, 'Effective span used', '${r.spanM.toStringAsFixed(3)} m'),
-    _line(
-      context,
-      'Minimum thickness from the span',
-      '${r.minThicknessFromSpanMm.toStringAsFixed(0)} mm',
-    ),
-    _line(
-      context,
-      'Absolute minimum for this loading',
-      '${r.minThicknessAbsoluteMm.toStringAsFixed(0)} mm',
-    ),
-  ];
-
-  List<Widget> _steel(BuildContext context) => [
-    const SectionLabel('REINFORCEMENT', trailing: 'PER METRE'),
-    _line(context, 'd', '${r.effectiveDepthMm.toStringAsFixed(0)} mm'),
-    _line(context, 'As required', '${r.asRequired.toStringAsFixed(0)} mm2/m'),
-    _line(context, 'As minimum', '${r.asMin.toStringAsFixed(0)} mm2/m'),
-    _line(context, 'As adopted', '${r.asProvided.toStringAsFixed(0)} mm2/m'),
-    _line(context, 'Spacing', '${r.spacingMm.toStringAsFixed(0)} mm'),
-    _line(context, 'Top mesh', '${r.topMesh.toStringAsFixed(0)} mm2/m'),
-    _line(
-      context,
-      'Distribution',
-      '${r.distribution.toStringAsFixed(0)} mm2/m',
-    ),
-    _line(
-      context,
-      'Bottom over the supports',
-      '${r.bottomAtSupports.toStringAsFixed(0)} mm2/m',
-    ),
-  ];
 
   Widget _numField(
     BuildContext context,
@@ -227,7 +723,7 @@ class _StairsScreenState extends State<StairsScreen> {
         children: [
           Expanded(
             child: Text(
-              label,
+              tr(label),
               style: TextStyle(fontSize: 11, color: context.palette.mutedDeep),
             ),
           ),
@@ -244,106 +740,22 @@ class _StairsScreenState extends State<StairsScreen> {
                 fontSize: 12,
                 color: context.palette.ink,
               ),
-              decoration: InputDecoration(
-                isDense: true,
-                labelStyle: TextStyle(
-                  fontSize: 9,
-                  color: context.palette.muted,
-                ),
-              ),
+              decoration: const InputDecoration(isDense: true),
               // His keyboard is Arabic: the field reads Arabic-Indic digits as
               // numbers through the app's one parser.
               onChanged: (v) => onSet(parseNumber(v) ?? value),
             ),
           ),
           const SizedBox(width: 6),
-          Text(
-            unit,
-            style: TextStyle(fontSize: 10, color: context.palette.muted),
+          SizedBox(
+            width: 44,
+            child: Text(
+              unit,
+              style: TextStyle(fontSize: 10, color: context.palette.muted),
+            ),
           ),
         ],
       ),
     );
   }
-
-  List<Widget> _inputs(BuildContext context) => [
-    const SectionLabel('THE FLIGHT HE ENTERS', trailing: 'HIS NUMBERS'),
-    _numField(
-      context,
-      'Going',
-      input.goingMm,
-      (v) => _set(input.copyWith(goingMm: v)),
-      'mm',
-    ),
-    _numField(
-      context,
-      'Riser',
-      input.riserMm,
-      (v) => _set(input.copyWith(riserMm: v)),
-      'mm',
-    ),
-    _numField(
-      context,
-      'Waist thickness',
-      input.thicknessMm,
-      (v) => _set(input.copyWith(thicknessMm: v)),
-      'mm',
-    ),
-    _numField(
-      context,
-      'Bearing at each end',
-      input.bearingMm,
-      (v) => _set(input.copyWith(bearingMm: v)),
-      'mm',
-    ),
-    _numField(
-      context,
-      'Centreline spacing',
-      input.centrelineMm,
-      (v) => _set(input.copyWith(centrelineMm: v)),
-      'mm',
-    ),
-    _numField(
-      context,
-      'Finishes',
-      input.finishesKnm2,
-      (v) => _set(input.copyWith(finishesKnm2: v)),
-      'kN/m2',
-    ),
-    _numField(
-      context,
-      'Live load',
-      input.liveKnm2,
-      (v) => _set(input.copyWith(liveKnm2: v)),
-      'kN/m2',
-    ),
-    _numField(
-      context,
-      'fcu',
-      input.fcu,
-      (v) => _set(input.copyWith(fcu: v)),
-      'N/mm2',
-    ),
-    _numField(
-      context,
-      'fy',
-      input.fy,
-      (v) => _set(input.copyWith(fy: v)),
-      'N/mm2',
-    ),
-    _numField(
-      context,
-      'Bar diameter',
-      input.barMm,
-      (v) => _set(input.copyWith(barMm: v)),
-      'mm',
-    ),
-    _numField(
-      context,
-      'Cover',
-      input.coverMm,
-      (v) => _set(input.copyWith(coverMm: v)),
-      'mm',
-    ),
-  ];
 }

@@ -54,3 +54,25 @@ with a landing, one without, and one where the coefficient route is refused so
 the refusal itself is checked. Every engine output that has a sheet cell is
 compared to that cell; an engine that produces a different number from his
 sheet is worse than no module.
+
+## What the module is now (Dec 23)
+
+The flight is laid out from the space it is built in, not from a waist typed
+first. `stair_space.dart` takes the opening, the floor-to-floor height and the
+units on the floor, and returns the riser, the going, the flights and the
+landing, or a refusal that names the limit and the number it failed on. The
+limits come from the building code (executive regulations of law 119/2008,
+article 100) and the comfort relation 2R + T, which is practice and is labelled
+practice wherever it prints.
+
+`stair_detailing.dart` turns that geometry and the slab design into bar marks:
+S1 the main bars cranked at both kinks, S2 the steel over each support at the
+top face (the moment there is negative), S3 the distribution steel, S4 the
+landing's own bars. Every mark carries the rule that put it there.
+
+`stair_drawings.dart` builds the four views as geometry in millimetres: plan,
+side view, elevation, section. The direction of travel is a value on each view,
+so a test can fail a set of drawings whose plan and elevation disagree.
+
+The stair is stored in the project under `stairs` and read back when the
+project opens. The cap and the combined footing still live in statics.

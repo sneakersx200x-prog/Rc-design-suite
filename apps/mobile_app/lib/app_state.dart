@@ -13,6 +13,7 @@ import 'model_footings.dart';
 import 'model_walls.dart';
 import 'walls_store.dart';
 import 'cover_inputs.dart';
+import 'stairs_project.dart';
 import 'project_store.dart';
 
 // ---------------------------------------------------------------------------
@@ -80,6 +81,7 @@ class AppState {
     }
     adoptStoredTheme();
     adoptFootings();
+    loadStairs();
     // Nothing of his ships. A fresh install opens on an empty project of its
     // own and no other: his building is his data, and a build handed out in
     // public must not carry it. His own copy lives in the app's storage on his
@@ -110,6 +112,7 @@ class AppState {
       project = p;
       adoptStoredTheme();
       adoptFootings();
+      loadStairs();
       lastActionError = null;
       _bump();
       return p;
@@ -149,6 +152,7 @@ class AppState {
     project = p;
     adoptStoredTheme();
     adoptFootings();
+    loadStairs();
     startedOnOpen = true;
     store.setActive(p);
     store.saveSoon(p);
@@ -278,6 +282,26 @@ class AppState {
 
   /// The project's name, for the home card.
   String? get projectName => project?.name;
+
+  /// Reads the stair out of the open project. A project written before the
+  /// stair was stored simply has no stair, and the module opens on its own
+  /// defaults rather than inventing his.
+  void loadStairs() {
+    StairsProject.resetShared();
+    final raw = project?.modules['stairs'];
+    if (raw != null) {
+      StairsProject.shared.loadJson(Map<String, dynamic>.from(raw));
+    }
+  }
+
+  /// Writes the stair back into the project, so it survives closing the app.
+  void saveStairs() {
+    final p = project;
+    if (p == null) return;
+    StairsProject.shared.writeInto(p);
+    store.saveSoon(p);
+    valueRevision.value++;
+  }
 
   String text(String module, String key, Object fallback) {
     final v = project?.modules[module]?[key];
