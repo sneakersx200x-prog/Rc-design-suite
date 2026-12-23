@@ -198,8 +198,7 @@ class SheetTopBar extends StatelessWidget {
                   // An action reads as an action. At the default onSurface
                   // variant these two sat at a third of the title's contrast
                   // and read as disabled buttons rather than exports.
-                  foregroundColor:
-                      context.palette.ink.withValues(alpha: 0.82),
+                  foregroundColor: context.palette.ink.withValues(alpha: 0.82),
                 ),
               ),
               child: Row(mainAxisSize: MainAxisSize.min, children: actions!),

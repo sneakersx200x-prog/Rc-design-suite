@@ -43,11 +43,7 @@ void main() {
   test('a fire period the table does not carry is REVIEW', () {
     final model = _model();
     final r = beamVerdictOf(
-      designBeamLineWithLoads(
-        model,
-        model.beamLines.first,
-        firePeriodHours: 3,
-      ),
+      designBeamLineWithLoads(model, model.beamLines.first, firePeriodHours: 3),
     );
     expect(r.verdict, BeamVerdict.review);
   });

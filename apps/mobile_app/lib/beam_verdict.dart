@@ -70,10 +70,7 @@ BeamVerdictResult beamVerdictOf(BeamLineDesign line) {
   // sentence it writes. It is read here rather than recomputed, so the two can
   // never disagree.
   if (d.governing.startsWith('no section fits the')) {
-    return BeamVerdictResult(
-      BeamVerdict.fail,
-      'no section fits the headroom',
-    );
+    return BeamVerdictResult(BeamVerdict.fail, 'no section fits the headroom');
   }
 
   // A code table limit: table 2-26 asks a beam to be 180 mm wide when it is
