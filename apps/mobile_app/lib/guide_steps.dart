@@ -9,6 +9,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'beam_guide.dart';
+import 'design/eq_view.dart';
+import 'eq/eq_node.dart';
 import 'column_guide.dart';
 import 'footing_guide.dart';
 import 'design/sheet_scaffold.dart';
@@ -75,6 +77,7 @@ class GuideStepData {
     required this.status,
     this.cell,
     this.note,
+    this.eq,
   });
 
   final String n, title, check;
@@ -83,6 +86,11 @@ class GuideStepData {
   /// Each clause as 'reference · page'.
   final List<String> clauses;
   final GuideStatus status;
+
+  /// The law this step applies, as parts, with the clause and page it was read
+  /// from. A step the guide has no equation for simply has none, and the card
+  /// draws no equation area at all: no placeholder, no empty fraction.
+  final EqRef? eq;
 }
 
 GuideStatus _beamStatus(BeamStepStatus s) => switch (s) {
@@ -118,6 +126,7 @@ List<GuideStepData> beamGuideStepData() => [
       note: s.note,
       clauses: [for (final c in s.clauses) citeLine(c.ref, c.page)],
       status: _beamStatus(s.status),
+      eq: s.eq,
     ),
 ];
 
@@ -131,6 +140,7 @@ List<GuideStepData> columnGuideStepData() => [
       note: s.note,
       clauses: [for (final c in s.clauses) citeLine(c.ref, c.page)],
       status: _columnStatus(s.status),
+      eq: s.eq,
     ),
 ];
 
@@ -144,6 +154,7 @@ List<GuideStepData> footingGuideStepData() => [
       note: s.note,
       clauses: [for (final c in s.clauses) citeLine(c.ref, c.page)],
       status: _footingStatus(s.status),
+      eq: s.eq,
     ),
 ];
 
@@ -157,6 +168,7 @@ List<GuideStepData> capGuideStepData() => [
       note: s.note,
       clauses: [for (final c in s.clauses) citeLine(c.ref, c.page)],
       status: _footingStatus(s.status),
+      eq: s.eq,
     ),
 ];
 
@@ -411,10 +423,15 @@ class GuideStepsScreen extends StatelessWidget {
     required this.steps,
     this.gaps = const [],
     this.moves = const [],
+    this.intro = const [],
   });
 
   final String title, subtitle;
   final List<GuideStepData> steps;
+
+  /// What the guide wants said before the steps: the shape of the law, the trap
+  /// in the wording, what the numbers have to satisfy. Drawn above them.
+  final List<String> intro;
 
   /// What the app still does not do, and what the page says rather than the
   /// sheet. Empty for a guide that has neither.
@@ -433,6 +450,23 @@ class GuideStepsScreen extends StatelessWidget {
       footer: 'غير مُتحقَّق منه — لا يُستخدم في تصميم نهائي',
       onTab: (_) {},
       children: [
+        if (intro.isNotEmpty) ...[
+          for (final line in intro)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(
+                plain(tr(line)),
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 11.5,
+                  height: 1.5,
+                  color: Sheet.p.inkSoft,
+                ),
+              ),
+            ),
+          const SizedBox(height: Space.sm),
+        ],
         for (final s in steps) ...[
           GuideStepCard(step: s),
           const SizedBox(height: Space.sm),
@@ -557,6 +591,19 @@ class GuideStepCard extends StatelessWidget {
                 color: p.inkSoft,
               ),
             ),
+          if (step.eq != null) ...[
+            const SizedBox(height: 8),
+            EqCard(
+              step.eq!,
+              size: 13,
+              color: p.ink,
+              background: p.fill.withValues(alpha: 0.04),
+              border: p.hairline,
+              cite: step.eq!.ref.isEmpty && step.eq!.page.isEmpty
+                  ? null
+                  : citeLine(step.eq!.ref, step.eq!.page),
+            ),
+          ],
           if (step.cell != null) ...[
             const SizedBox(height: 5),
             Text(

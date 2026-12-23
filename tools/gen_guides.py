@@ -1,0 +1,361 @@
+#!/usr/bin/env python3
+"""Generates the four guide data files from the guides agent's JSON.
+
+The JSON is the source of truth for the guide content; this script is the only
+thing that writes the Dart. Nothing in lib/*_guide.dart is edited by hand, so a
+regenerated JSON is one command away from being in the app.
+
+    python3 tools/gen_guides.py --beams ... --columns ... --footings ... --walls ...
+
+Each JSON is the shape the guides agent sends: steps with n, key, title, check,
+cell, note, clauses, status, and an optional eq node; gaps; moves; an intro
+array. Footings carries two elements under "elements" (footings and pile caps).
+"""
+
+import argparse
+import json
+import re
+import sys
+
+# The Dart string literal for one eq node. The grammar is the five kinds the
+# app renders: text, sym, frac, sqrt, seq.
+def dart_str(s):
+    out = s.replace('\\', '\\\\').replace("'", "\\'").replace('$', '\\$')
+    out = out.replace('\n', '\\n')
+    return "'" + out + "'"
+
+
+def node_expr(n):
+    if isinstance(n, list):
+        return 'EqSeq([%s])' % ', '.join(node_expr(x) for x in n)
+    if not isinstance(n, dict):
+        raise SystemExit('bad node: %r' % (n,))
+    k = n.get('k')
+    if k == 'text':
+        return 'EqText(%s)' % dart_str(str(n.get('v', '')))
+    if k == 'sym':
+        parts = ['%s' % dart_str(str(n.get('v', '')))]
+        if n.get('sub') is not None:
+            parts.append('sub: %s' % dart_str(str(n['sub'])))
+        if n.get('sup') is not None:
+            parts.append('sup: %s' % dart_str(str(n['sup'])))
+        return 'EqSym(%s)' % ', '.join(parts)
+    if k == 'frac':
+        return 'EqFrac(%s, %s)' % (node_expr(n['num']), node_expr(n['den']))
+    if k == 'sqrt':
+        return 'EqSqrt(%s)' % node_expr(n['of'])
+    if k == 'seq':
+        return 'EqSeq([%s])' % ', '.join(node_expr(x) for x in n.get('items', []))
+    raise SystemExit('unknown node kind: %r' % (k,))
+
+
+def eq_expr(eq):
+    """The guide stores the node and its citation in one object."""
+    if eq is None:
+        return None
+    node = dict(eq)
+    ref = node.pop('ref', '')
+    page = node.pop('page', '')
+    return 'EqRef(node: %s, ref: %s, page: %s)' % (
+        node_expr(node), dart_str(ref), dart_str(page))
+
+
+def status_map(prefix, statuses):
+    """The enum names the app uses, in the order the JSON uses them."""
+    out = []
+    for s in statuses:
+        name = {'sheetOnly': 'sheetOnly', 'notRead': 'notRead'}.get(s, s)
+        out.append('%s.%s' % (prefix, name))
+    return out
+
+
+def emit_steps(steps, cls, status_prefix, list_name, extra_fields=()):
+    lines = ['const List<%s> %s = [' % (cls, list_name)]
+    for s in steps:
+        lines.append('  %s(' % cls)
+        for f in ('key', 'n', 'title', 'check'):
+            lines.append('    %s: %s,' % (f, dart_str(str(s.get(f, '')))))
+        if s.get('cell') is not None:
+            lines.append('    cell: %s,' % dart_str(str(s['cell'])))
+        if s.get('note') is not None:
+            lines.append('    note: %s,' % dart_str(str(s['note'])))
+        clauses = s.get('clauses') or []
+        if clauses:
+            cl = ', '.join(
+                '%sClause(%s, %s)' % (cls.replace('GuideStep', ''), dart_str(c[0]), dart_str(c[1]))
+                for c in clauses)
+            lines.append('    clauses: [%s],' % cl)
+        else:
+            lines.append('    clauses: const [],')
+        if s.get('eq') is not None:
+            lines.append('    eq: %s,' % eq_expr(s['eq']))
+        lines.append('    status: %s.%s,' % (status_prefix, s.get('status', 'missing')))
+        for f in extra_fields:
+            if f in s:
+                lines.append('    %s: %s,' % (f, 'true' if s[f] else 'false'))
+        lines.append('  ),')
+    lines.append('];')
+    return lines
+
+
+def emit_strings(name, items):
+    lines = ['const List<String> %s = [' % name]
+    for s in items:
+        lines.append('  %s,' % dart_str(str(s)))
+    lines.append('];')
+    return lines
+
+
+def emit_gaps(gaps, cls, list_name):
+    lines = ['const List<%s> %s = [' % (cls, list_name)]
+    for g in gaps:
+        lines.append('  %s(%s, %s, %s, %s),' % (
+            cls,
+            dart_str(str(g.get('t', g.get('title', '')))),
+            dart_str(str(g.get('clause', ''))),
+            dart_str(str(g.get('app', ''))),
+            dart_str(str(g.get('why', '')))))
+    lines.append('];')
+    return lines
+
+
+def emit_moves(moves, cls, list_name):
+    lines = ['const List<%s> %s = [' % (cls, list_name)]
+    for m in moves:
+        lines.append('  %s(%s, %s, %s),' % (
+            cls, dart_str(str(m[0])), dart_str(str(m[1])), dart_str(str(m[2]))))
+    lines.append('];')
+    return lines
+
+
+HEADERS = {
+    'beam': '''// GENERATED from beams-guide.json — do not hand-edit.
+// Source: ECP 203/2025 printed headings, read at 400-600 dpi.
+// Regenerate with: python3 tools/gen_guides.py --beams <file.json> ...
+
+enum BeamStepStatus { missing, sheetOnly, inApp, assumption }
+
+class BeamClause {
+  final String ref;
+  final String page;
+  const BeamClause(this.ref, this.page);
+}
+
+class BeamGuideStep {
+  final String key, n, title, check;
+  final String? cell, note;
+  final List<BeamClause> clauses;
+  final BeamStepStatus status;
+
+  /// The law this step applies, as parts, with its clause and page. A step the
+  /// guide has no equation for carries none, and the card draws nothing.
+  final EqRef? eq;
+  const BeamGuideStep({
+    required this.key,
+    required this.n,
+    required this.title,
+    required this.check,
+    this.cell,
+    this.note,
+    required this.clauses,
+    required this.status,
+    this.eq,
+  });
+}
+
+class BeamGap {
+  final String title, clause, app, why;
+  const BeamGap(this.title, this.clause, this.app, this.why);
+}
+
+class BeamMove {
+  final String ref, was, now;
+  const BeamMove(this.ref, this.was, this.now);
+}
+''',
+    'column': '''// GENERATED from columns-guide.json — do not hand-edit.
+// Source: ECP 203/2025 printed headings, read at 400-600 dpi.
+
+enum ColumnStepStatus { missing, sheetOnly, inApp, assumption, notRead }
+
+class ColumnClause {
+  final String ref;
+  final String page;
+  const ColumnClause(this.ref, this.page);
+}
+
+class ColumnGuideStep {
+  final String key, n, title, check;
+  final String? cell, note;
+  final List<ColumnClause> clauses;
+  final ColumnStepStatus status;
+  final EqRef? eq;
+  const ColumnGuideStep({
+    required this.key,
+    required this.n,
+    required this.title,
+    required this.check,
+    this.cell,
+    this.note,
+    required this.clauses,
+    required this.status,
+    this.eq,
+  });
+}
+
+class ColumnGap {
+  final String title, clause, app, why;
+  const ColumnGap(this.title, this.clause, this.app, this.why);
+}
+
+class ColumnMove {
+  final String ref, was, now;
+  const ColumnMove(this.ref, this.was, this.now);
+}
+''',
+    'footing': '''// GENERATED from footings-guide.json — do not hand-edit.
+// Source: ECP 203/2025 printed pages, read at 450-600 dpi.
+
+enum FootingStepStatus { missing, sheetOnly, inApp, assumption, notRead }
+
+class FootingClause {
+  final String ref;
+  final String page;
+  const FootingClause(this.ref, this.page);
+}
+
+class FootingGuideStep {
+  final String key, n, title, check;
+  final String? cell, note;
+  final List<FootingClause> clauses;
+  final FootingStepStatus status;
+  final EqRef? eq;
+  const FootingGuideStep({
+    required this.key,
+    required this.n,
+    required this.title,
+    required this.check,
+    this.cell,
+    this.note,
+    required this.clauses,
+    required this.status,
+    this.eq,
+  });
+}
+
+class FootingGap {
+  final String title, clause, app, why;
+  const FootingGap(this.title, this.clause, this.app, this.why);
+}
+
+class FootingMove {
+  final String ref, was, now;
+  const FootingMove(this.ref, this.was, this.now);
+}
+
+class FootingGuideElement {
+  final String element, ar;
+  const FootingGuideElement(this.element, this.ar);
+}
+''',
+    'wall': '''// GENERATED from walls-guide.json — do not hand-edit.
+// Source: ECP 203/2025, pages read from the scanned code (445 pp).
+
+enum WallStepStatus { missing, sheetOnly, inApp, assumption }
+
+class WallClause {
+  final String ref;
+  final String page;
+  const WallClause(this.ref, this.page);
+}
+
+class WallGuideStep {
+  final String key;
+  final String n, title, check;
+  final String? cell, note;
+  final List<WallClause> clauses;
+  final WallStepStatus status;
+  final bool assumption;
+  final EqRef? eq;
+  const WallGuideStep({
+    required this.key,
+    required this.n,
+    required this.title,
+    required this.check,
+    this.cell,
+    this.note,
+    required this.clauses,
+    required this.status,
+    this.assumption = false,
+    this.eq,
+  });
+}
+''',
+}
+
+
+def write(path, parts):
+    body = '\n'.join(parts) + '\n'
+    with open(path, 'w', encoding='utf8') as f:
+        f.write(body)
+    print('wrote', path)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--beams')
+    ap.add_argument('--columns')
+    ap.add_argument('--footings')
+    ap.add_argument('--walls')
+    ap.add_argument('--out', default='apps/mobile_app/lib')
+    a = ap.parse_args()
+
+    if a.beams:
+        d = json.load(open(a.beams, encoding='utf8'))
+        parts = ["import 'eq/eq_node.dart';\n", HEADERS['beam']]
+        parts += emit_strings('beamGuideIntro', d.get('intro', []))
+        parts += emit_steps(d['steps'], 'BeamGuideStep', 'BeamStepStatus', 'beamGuideSteps')
+        parts += emit_gaps(d.get('gaps', []), 'BeamGap', 'beamGuideGaps')
+        parts += emit_moves(d.get('moves', []), 'BeamMove', 'beamGuideMoves')
+        parts += emit_strings('beamGuideNotRead', d.get('not_read', []))
+        write(a.out + '/beam_guide.dart', parts)
+
+    if a.columns:
+        d = json.load(open(a.columns, encoding='utf8'))
+        parts = ["import 'eq/eq_node.dart';\n", HEADERS['column']]
+        parts += emit_strings('columnGuideIntro', d.get('intro', []))
+        parts += emit_steps(d['steps'], 'ColumnGuideStep', 'ColumnStepStatus', 'columnGuideSteps')
+        parts += emit_gaps(d.get('gaps', []), 'ColumnGap', 'columnGuideGaps')
+        parts += emit_moves(d.get('moves', []), 'ColumnMove', 'columnGuideMoves')
+        write(a.out + '/column_guide.dart', parts)
+
+    if a.footings:
+        d = json.load(open(a.footings, encoding='utf8'))
+        parts = ["import 'eq/eq_node.dart';\n", HEADERS['footing']]
+        parts += emit_strings('footingGuideIntro', d.get('intro', []))
+        els = {e['element']: e for e in d['elements']}
+        f = els['footings']
+        c = els['caps']
+        parts += emit_steps(f['steps'], 'FootingGuideStep', 'FootingStepStatus', 'footingGuideSteps')
+        parts += emit_steps(c['steps'], 'FootingGuideStep', 'FootingStepStatus', 'capGuideSteps')
+        parts += emit_gaps(f.get('gaps', []), 'FootingGap', 'footingGuideGaps')
+        parts += emit_moves(f.get('moves', []), 'FootingMove', 'footingGuideMoves')
+        parts.append('const List<FootingGuideElement> footingGuideElements = [')
+        for e in d['elements']:
+            parts.append('  FootingGuideElement(%s, %s),' % (
+                dart_str(e['element']), dart_str(e['element_ar'])))
+        parts.append('];')
+        write(a.out + '/footing_guide.dart', parts)
+
+    if a.walls:
+        d = json.load(open(a.walls, encoding='utf8'))
+        parts = ["import 'eq/eq_node.dart';\n", HEADERS['wall']]
+        parts += emit_strings('wallGuideIntro', d.get('intro', []))
+        parts += emit_steps(
+            d['steps'], 'WallGuideStep', 'WallStepStatus', 'wallGuideSteps',
+            extra_fields=('assumption',))
+        write(a.out + '/wall_guide.dart', parts)
+
+
+if __name__ == '__main__':
+    main()

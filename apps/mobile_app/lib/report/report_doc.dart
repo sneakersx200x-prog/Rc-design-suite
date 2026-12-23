@@ -1,3 +1,5 @@
+import '../eq/eq_node.dart';
+
 // What a report is, before how it is drawn.
 //
 // One member, on one page: what it was designed on, what came out, what it was
@@ -25,10 +27,20 @@ class ReportRow {
 }
 
 class ReportSection {
-  const ReportSection(this.heading, this.rows, {this.note = ''});
+  const ReportSection(
+    this.heading,
+    this.rows, {
+    this.note = '',
+    this.eqs = const [],
+  });
   final String heading;
   final List<ReportRow> rows;
   final String note;
+
+  /// The laws this section is built on, as parts, each with its clause and
+  /// page. The page draws them with the same renderer the screens use, so a
+  /// fraction is a fraction on paper too.
+  final List<EqRef> eqs;
 }
 
 class ReportDoc {

@@ -28,6 +28,7 @@ class EqView extends StatelessWidget {
     this.size = 15,
     this.color,
     this.textDirection,
+    this.breakAtBars = false,
   });
 
   final EqNode node;
@@ -37,6 +38,13 @@ class EqView extends StatelessWidget {
   /// A law reads left to right even inside an Arabic card: the numerator of an
   /// Arabic sentence is still a Latin formula. Defaults to left to right.
   final TextDirection? textDirection;
+
+  /// The guides write the branches of a piecewise law in one sequence, divided
+  /// by a bar character: the six branches of k, the three bands of alpha_c. On a
+  /// narrow card or on paper those branches are set one per line rather than run
+  /// off the edge, which is how the page prints them too. The bar is the break;
+  /// it is never shown to the reader.
+  final bool breakAtBars;
 
   @override
   Widget build(BuildContext context) {
@@ -49,12 +57,51 @@ class EqView extends StatelessWidget {
       color: ink,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
+    final lines = breakAtBars ? _barLines(node) : [node];
+    Widget line(EqNode n) => RichText(
+      text: TextSpan(style: style, children: _spans(n, size, style)),
+    );
     return Directionality(
       textDirection: textDirection ?? TextDirection.ltr,
-      child: RichText(
-        text: TextSpan(style: style, children: _spans(node, size, style)),
-      ),
+      child: lines.length == 1
+          ? line(lines.single)
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (var i = 0; i < lines.length; i++) ...[
+                  if (i > 0) SizedBox(height: size * 0.42),
+                  line(lines[i]),
+                ],
+              ],
+            ),
     );
+  }
+
+  /// Splits a sequence at the branch bars. A bar inside a fraction's numerator
+  /// is left alone: only the top level is a list of branches.
+  List<EqNode> _barLines(EqNode n) {
+    if (n is! EqSeq) return [n];
+    final lines = <List<EqNode>>[[]];
+    void add(EqNode x) => lines.last.add(x);
+    for (final item in n.items) {
+      if (item is EqText && item.v.contains('|')) {
+        final parts = item.v.split('|');
+        for (var i = 0; i < parts.length; i++) {
+          if (i > 0) lines.add([]);
+          final text = parts[i].trimRight();
+          if (text.trim().isNotEmpty) add(EqText(text));
+        }
+      } else {
+        add(item);
+      }
+    }
+    final out = <EqNode>[];
+    for (final l in lines) {
+      if (l.isEmpty) continue;
+      out.add(l.length == 1 ? l.single : EqSeq(l));
+    }
+    return out.isEmpty ? [n] : out;
   }
 
   List<InlineSpan> _spans(EqNode n, double size, TextStyle style) {
@@ -179,28 +226,59 @@ class _Root extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The radical is drawn, not typed. A font that lacks U+221A answers with a
+    // filled box, which on a printed page reads as a corrupted law; a painter
+    // cannot do that at any size.
     return Row(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Transform.scale(
-          scaleY: 1.35,
-          alignment: Alignment.bottomCenter,
-          child: Text(
-            '\u221A',
-            style: TextStyle(fontSize: size, height: 1.0, color: color),
-          ),
+        CustomPaint(
+          size: Size(size * 0.62, size * 1.34),
+          painter: _RadicalPainter(color, size * 0.09),
         ),
-        Container(
-          padding: EdgeInsets.only(top: size * 0.08, left: size * 0.06),
-          decoration: BoxDecoration(
-            border: Border(top: BorderSide(color: color, width: 1.1)),
+        // Flexible, not fixed: the radicand is text and its intrinsic width can
+        // land a hair over the space left by the radical, which is a layout
+        // error the reader would see as a clipped root.
+        Flexible(
+          child: Container(
+            padding: EdgeInsets.only(top: size * 0.08, left: size * 0.06),
+            decoration: BoxDecoration(
+              border: Border(top: BorderSide(color: color, width: 1.1)),
+            ),
+            child: radicand,
           ),
-          child: radicand,
         ),
       ],
     );
   }
+}
+
+/// The radical sign: a short down stroke, a tick, and the riser that meets the
+/// overline the radicand carries.
+class _RadicalPainter extends CustomPainter {
+  const _RadicalPainter(this.color, this.stroke);
+  final Color color;
+  final double stroke;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = color
+      ..strokeWidth = stroke
+      ..strokeCap = StrokeCap.square
+      ..style = PaintingStyle.stroke;
+    final path = Path()
+      ..moveTo(size.width * 0.10, size.height * 0.62)
+      ..lineTo(size.width * 0.34, size.height * 0.54)
+      ..lineTo(size.width * 0.62, size.height * 0.98)
+      ..lineTo(size.width * 0.98, size.height * 0.02);
+    canvas.drawPath(path, p);
+  }
+
+  @override
+  bool shouldRepaint(_RadicalPainter old) =>
+      old.color != color || old.stroke != stroke;
 }
 
 /// An equation on a card: the law, and the clause and page it was read from.
@@ -249,7 +327,7 @@ class EqCard extends StatelessWidget {
             scrollDirection: Axis.horizontal,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 2),
-              child: EqView(eq.node, size: size, color: ink),
+              child: EqView(eq.node, size: size, color: ink, breakAtBars: true),
             ),
           ),
           if (citeText.isNotEmpty) ...[

@@ -1,6 +1,8 @@
+import 'eq/eq_node.dart';
+
 // GENERATED from beams-guide.json — do not hand-edit.
 // Source: ECP 203/2025 printed headings, read at 400-600 dpi.
-// Three headings show the number without a printed title: 4-3-1-1-1 p.4-61, table 2-26 p.2-39, 2-4-4-3-2-2 p.2-40.
+// Regenerate with: python3 tools/gen_guides.py --beams <file.json> ...
 
 enum BeamStepStatus { missing, sheetOnly, inApp, assumption }
 
@@ -15,6 +17,10 @@ class BeamGuideStep {
   final String? cell, note;
   final List<BeamClause> clauses;
   final BeamStepStatus status;
+
+  /// The law this step applies, as parts, with its clause and page. A step the
+  /// guide has no equation for carries none, and the card draws nothing.
+  final EqRef? eq;
   const BeamGuideStep({
     required this.key,
     required this.n,
@@ -24,6 +30,7 @@ class BeamGuideStep {
     this.note,
     required this.clauses,
     required this.status,
+    this.eq,
   });
 }
 
@@ -37,6 +44,10 @@ class BeamMove {
   const BeamMove(this.ref, this.was, this.now);
 }
 
+const List<String> beamGuideIntro = [
+  'الكتاب بيختصر نفسه في متنه: عناوين ص.٤-٩ و٤-١٠ بتطبع خمس مجموعات وبعدها حرف (٤-٢-١-٢-٤-ح)، والإحالة في متن ص.٤-٩ بتطبع أربع مجموعات (٤-٢-١-٢-د، ج، هـ). اللي بيدوّر على البند يلاقي العنوان، مش الاختصار.',
+  'الملحق الرابع في آخر الكتاب بيعيد نفس المعادلات بوحدات كجم/سم² وبمعاملات مختلفة — ٠٫٧٥ مكان ٠٫٢٤ — والصيغة اللي فوق هي SI وهي اللي التطبيق بيحسب بيها.',
+];
 const List<BeamGuideStep> beamGuideSteps = [
   BeamGuideStep(
     key: 'section',
@@ -45,7 +56,7 @@ const List<BeamGuideStep> beamGuideSteps = [
     check: 'b وh داخل الارتفاع المتاح',
     cell: 'أعمدة العرض والعمق',
     note: 'مفيش بند مقروء بيحكم اختيار المقطع — الشيت والتطبيق بياخدوا المُدخل. سايبها بلا رقم.',
-    clauses: [],
+    clauses: const [],
     status: BeamStepStatus.missing,
   ),
   BeamGuideStep(
@@ -65,7 +76,7 @@ const List<BeamGuideStep> beamGuideSteps = [
     check: 'd = h − الغطاء − قطر الكانة − نصف قطر السيخ',
     cell: 'AY8 = cov_b + d_bs + d_bb/2',
     note: 'حساب مباشر، مش بند.',
-    clauses: [],
+    clauses: const [],
     status: BeamStepStatus.inApp,
   ),
   BeamGuideStep(
@@ -76,6 +87,17 @@ const List<BeamGuideStep> beamGuideSteps = [
     cell: 'AS8 = MAX(bm_k1√fcu/fy, bm_k2/fy)·b·d',
     note: 'قاعدة الحد الأدنى للتسليح ساكنة في **الحرف ح تحت ٤-٢-١-٢-٤** ص.٤-١٠، مش بند مستقل — اللي بيدور عليها كبند رقم لوحده مش هيلاقيها.',
     clauses: [BeamClause('٤-٢-١-٢-٤-ح', '٤-١٠')],
+    eq: EqRef(
+      node: EqSeq([
+        EqSym('μ', sub: 'min'),
+        EqText(' = 0.225'),
+        EqSqrt(EqFrac(EqSym('f', sub: 'cu'), EqSym('f', sub: 'y'))),
+        EqText(' ≥ '),
+        EqFrac(EqText('1.1'), EqSym('f', sub: 'y')),
+      ]),
+      ref: '٤-٩',
+      page: '٤-١٠',
+    ),
     status: BeamStepStatus.sheetOnly,
   ),
   BeamGuideStep(
@@ -96,7 +118,7 @@ const List<BeamGuideStep> beamGuideSteps = [
     cell: 'من التحليل',
     note:
         'إعادة التوزيع في ص.٤-٧ بشروطها — البند نفسه لسه مش مقروء عند عنوانه.',
-    clauses: [],
+    clauses: const [],
     status: BeamStepStatus.inApp,
   ),
   BeamGuideStep(
@@ -106,7 +128,7 @@ const List<BeamGuideStep> beamGuideSteps = [
     check: 'As من المعادلة وحسب، مع الحد الأدنى في الخطوة ٤',
     cell: 'AT8 وما بعدها',
     note: 'بند التصميم لعزم الانحناء (٤-٢-١-٢) لسه مش مقروء عند عنوانه، فمفيش رقم هنا.',
-    clauses: [],
+    clauses: const [],
     status: BeamStepStatus.inApp,
   ),
   BeamGuideStep(
@@ -116,7 +138,7 @@ const List<BeamGuideStep> beamGuideSteps = [
     check: 'قطاع بضغط (معادلتا ٤-٦ و٤-٧)',
     cell: 'BA8 / BG8',
     note: 'نفس السبب: ص.٤-٨ مقروءة كصفحة، لكن عنوان البند اللي فوقها مش متأكد منه.',
-    clauses: [],
+    clauses: const [],
     status: BeamStepStatus.inApp,
   ),
   BeamGuideStep(
@@ -126,7 +148,7 @@ const List<BeamGuideStep> beamGuideSteps = [
     check: 'bf مش مُشتق؛ لو صفر التصميم مستطيل (أكثر تحفظاً)',
     cell: 'flangeWidth',
     note: 'قاعدة التطبيق، مش بند.',
-    clauses: [],
+    clauses: const [],
     status: BeamStepStatus.inApp,
   ),
   BeamGuideStep(
@@ -136,32 +158,62 @@ const List<BeamGuideStep> beamGuideSteps = [
     check: 'qu من القوة والقطاع',
     cell: 'BL8 = Q، BM8 = qu',
     note: 'حساب مباشر.',
-    clauses: [],
+    clauses: const [],
     status: BeamStepStatus.inApp,
   ),
   BeamGuideStep(
     key: 'qcu',
     n: '١١',
     title: 'مقاومة الخرسانة للقص qcu',
-    check: 'qcu يساوي ٠٫١٦ في جذر قسمة fcu على ١٫٥، أو ٠٫١٢',
+    check: 'qcu من معادلة الكود',
     cell: 'qcu يساوي ٠٫١٦ في جذر قسمة fcu على ١٫٥، أو ٠٫١٢',
     note: 'المعادلة متكررة في الشيت والتطبيق، لكن عنوان بندها لسه مش مقروء عندي — مش هكتب رقمه.',
-    clauses: [],
+    clauses: const [],
+    eq: EqRef(
+      node: EqSym('q', sub: 'cu(cracked)'),
+      ref: '٤-٣٠',
+      page: '٤-٢١',
+    ),
     status: BeamStepStatus.inApp,
   ),
   BeamGuideStep(
     key: 'stirrups',
     n: '١٢',
     title: 'الكانات: asv وsMax وsReq والتباعد القابل للتنفيذ',
-    check: 'الحد الأدنى لنسبة تسليح الكانات: ٠٫٤ مقسومة على fy، أو ٠٫١٥٪ أو ٠٫١٠٪ حسب البند ٤-٤٠. أربع فروع على الأقل لو عرض الجذع ٤٠٠ مم أو أكبر، أو لو العرض أكبر من الارتفاع. والمسافة بين الفروع ٢٥٠ مم أو أقل، والكانات مش أقل من ٨٤٥ مم/م. fy لازم تكون ٤٢٠ أو أقل. المسافة الأفقية بين الكانات الرأسية ٢٠٠ مم أو أقل. والسقف الأعلى لمقاومة تسليح القص ٠٫٢٤ في جذر قسمة fcu على γc.',
+    check: 'الحد الأدنى لنسبة تسليح الكانات: ٠٫٤ مقسومة على fy، أو ٠٫١٥٪ أو ٠٫١٠٪ حسب البند ٤-٤٠. أربع فروع على الأقل لو عرض الجذع ٤٠٠ مم أو أكبر، أو لو العرض أكبر من الارتفاع. والمسافة بين الفروع ٢٥٠ مم أو أقل. والسطر اللي فوق حرف ب بيحدد حد أدنى لمساحة الكانات في المتر، لكن رقمه مش مقروء في النسخة اللي معانا فمش هيتكتب. fy لازم تكون ٤٢٠ أو أقل. المسافة الأفقية بين الكانات الرأسية ٢٠٠ مم أو أقل. والسقف الأعلى لمقاومة تسليح القص ٠٫٢٤ في جذر قسمة fcu على γc.',
     cell: 'BP8',
-    note: 'الترقيم اللي كان سايد عندي — «٤-٢-٢-١-٤ = أقصى مسافة بين الكانات» — غلط. ٤-٢-٢-١-٤ ص.٤-٢١ هي **سقف مقاومة تسليح القص** (٤-٣٩)، والمسافة القصوى بين الكانات هي **٤-٢-٢-١-٦-و ص.٤-٢٣** (٢٠٠ مم). البند ٤-٢-٢-١-٦-ح لسه مش مقروء، والشيت بيستشهد بيه — مش هيتكتب رقمه.',
+    note: 'الترقيم اللي كان مكتوب هنا قبل كده — «أقصى مسافة بين الكانات» — اتشال بالكامل. **سقف مقاومة تسليح القص هو معادلة ٤-٣٩**، مطبوعة أعلى ص.٤-٢٣ تحت البند **٤-٢-٢-١-٥ «التسليح الجذعي في الكمرات»** اللي بيبدأ على ص.٤-٢١ ويعدّي على ص.٤-٢٢ (صفحة جسم مافيهاش ولا عنوان). أما **٤-٢-٢-١-٤** فهو بند موجود لكنه بند تاني: «مقاومة صلب التسليح الجذعي الاعتبارية للقص في الكمرات» على ص.٤-٢١، وآخر معادلة فيه ٤-٣٣ — فالسقف مش تحته. والمسافة القصوى بين الكانات هي **٤-٢-٢-١-٦-و ص.٤-٢٣** (٢٠٠ مم). البند ٤-٢-٢-١-٦-ح لسه مش مقروء، والشيت بيستشهد بيه — مش هيتكتب رقمه. **والحد الأدنى للكانات في المتر:** السطر اللي فوق حرف ب بيقول إن الكانات مالهاش تقل عن قيمة معينة في المتر، لكن الرقم في النسخة اللي معانا مش مقروء (سكان ٢٠٠ ppi، مفيش طبقة نص) — فمش هكتب قيمة وأدّعي إنها من الصفحة. التطبيق مابيطبقش البند ده: بياخد حد جدول الشيت ٠٫٤ ÷ fys، يعني ٤١٧ مم²/م عند fys = ٢٤٠، وبيوفر ٥٠٣ مم²/م.',
     clauses: [
       BeamClause('٤-٢-٢-١-٦', '٤-٢٣'),
       BeamClause('٤-٢-٢-١-٦-ب', '٤-٢٣'),
       BeamClause('٤-٢-٢-١-٦-و', '٤-٢٣'),
-      BeamClause('٤-٢-٢-١-٤', '٤-٢١'),
+      BeamClause('٤-٢-٢-١-٥ (٤-٣٩)', '٤-٢٣'),
     ],
+    eq: EqRef(
+      node: EqSeq([
+        EqSeq([
+          EqSym('μ', sub: 'min'),
+          EqText(' = '),
+          EqFrac(EqText('0.4'), EqSym('f', sub: 'y')),
+        ]),
+        EqSeq([
+          EqSym('q', sub: 'sub'),
+          EqText(' ≤ 0.24'),
+          EqSqrt(EqFrac(EqSym('f', sub: 'cu'), EqSym('γ', sub: 'c'))),
+          EqText('  N/'),
+          EqSym('mm', sup: '2'),
+        ]),
+        EqSeq([
+          EqSym('q', sub: 'su'),
+          EqText(' = '),
+          EqSym('q', sub: 'u'),
+          EqText(' − '),
+          EqSym('q', sub: 'cu(cracked)'),
+        ]),
+      ]),
+      ref: '',
+      page: '',
+    ),
     status: BeamStepStatus.inApp,
   ),
   BeamGuideStep(
@@ -187,6 +239,15 @@ const List<BeamGuideStep> beamGuideSteps = [
       BeamClause('٤-٣-١-١-٣', '٤-٦٣'),
       BeamClause('٤-٣-١-٢', '٤-٦٣'),
     ],
+    eq: EqRef(
+      node: EqSeq([
+        EqSeq([EqFrac(EqSym('L'), EqText('250'))]),
+        EqSeq([EqFrac(EqSym('L'), EqText('450'))]),
+        EqSeq([EqFrac(EqSym('L'), EqText('360'))]),
+      ]),
+      ref: '',
+      page: '',
+    ),
     status: BeamStepStatus.missing,
   ),
   BeamGuideStep(
@@ -195,7 +256,7 @@ const List<BeamGuideStep> beamGuideSteps = [
     title: 'الحريق: الغطاء والسمك حسب المدة',
     check: 'الغطاء والسمك الأدنى حسب مدة المقاومة للحريق',
     cell: 'firePeriodHours, fireLine',
-    note: null,
+    note: '',
     clauses: [
       BeamClause('جدول ٢-٢٦', '٢-٣٩'),
       BeamClause('٢-٤-٤-٣-٢-٢', '٢-٤٠'),
@@ -236,7 +297,7 @@ const List<BeamGuideStep> beamGuideSteps = [
     check: 'عمق ← عرض ← كانات',
     cell: 'governing, governingKey',
     note: 'قاعدة تطبيق، مش بند كود — ولازم تبان مختلفة على الشاشة.',
-    clauses: [],
+    clauses: const [],
     status: BeamStepStatus.assumption,
   ),
   BeamGuideStep(
@@ -246,11 +307,10 @@ const List<BeamGuideStep> beamGuideSteps = [
     check: 'كل فحص من بنوده، والتجميع بتاعه',
     cell: 'flexureOk, shearOk, fireLine',
     note: 'قاعدة تطبيق.',
-    clauses: [],
+    clauses: const [],
     status: BeamStepStatus.assumption,
   ),
 ];
-
 const List<BeamGap> beamGuideGaps = [
   BeamGap(
     'الترخيم',
@@ -283,13 +343,18 @@ const List<BeamGap> beamGuideGaps = [
     'مفيش حساب لعرض الشرخ ولا مقارنة بالحد.',
   ),
   BeamGap(
+    'الحد الأدنى للكانات في المتر',
+    '٤-٢-٢-١-٦ ص.٤-٢٣ — السطر اللي فوق حرف ب',
+    'مش منفّذ كبند',
+    'الرقم مش مقروء في النسخة اللي معانا، فمفيش قيمة مؤكدة تتكتب. التطبيق بيستخدم حد جدول الشيت ٠٫٤ ÷ fys (٤١٧ مم²/م عند fys = ٢٤٠) وبيوفر ٥٠٣ مم²/م.',
+  ),
+  BeamGap(
     'التباعد الصافي الأدنى',
     '٧-٣-٣-١، ص.٧-٦',
     'مش منفّذ ومش قابل للتنفيذ',
     'الحد الأدنى بيتحدد بـ ١٫٥× المقاس الاعتباري الأكبر للركام، والتطبيق ماعندوش المُدخل ده في المم.',
   ),
 ];
-
 const List<BeamMove> beamGuideMoves = [
   BeamMove('٤-٢-٥-٢', '«الارتكاز»', '«تثبيت صلب تسليح القص» ص.٤-٥٣'),
   BeamMove(
@@ -303,16 +368,29 @@ const List<BeamMove> beamGuideMoves = [
     '٤-٢-٥-٤-١-ب ص.٤-٥٧',
   ),
   BeamMove('٤-٣-١-١', 'الترخيم', '٤-٣-١-١-١ ص.٤-٦١'),
-  BeamMove(
-    '٤-٢-٢-١-٤',
-    '«أقصى مسافة بين الكانات»',
-    '«سقف مقاومة تسليح القص» ص.٤-٢١؛ والمسافة القصوى ٤-٢-٢-١-٦-و ص.٤-٢٣',
-  ),
   BeamMove('٤-٢-١-٣', 'ص.٤-١٢', 'ص.٤-١١'),
   BeamMove(
     '٤-٢-١-٢-٤-ح',
     'بند مستقل للحد الأدنى للتسليح',
     'حرف ح تحت ٤-٢-١-٢-٤ ص.٤-١٠',
   ),
+  BeamMove(
+    '٤-٢-٢-١-٤',
+    'كان مكتوب إنه سقف مقاومة تسليح القص ص.٤-٢١',
+    'السقف معادلة ٤-٣٩ أعلى ص.٤-٢٣ تحت ٤-٢-٢-١-٥ «التسليح الجذعي في الكمرات» (ص.٤-٢١ ← ٤-٢٢ ← ٤-٢٣)؛ و٤-٢-٢-١-٤ بند تاني على ص.٤-٢١، آخر معادلة فيه ٤-٣٣',
+  ),
   BeamMove('٤-٢-٥-٣-٢ حرف د', 'د', 'ح (البند الرابع)'),
+];
+const List<String> beamGuideNotRead = [
+  '٤-٢-١-٢',
+  '٤-٢-١-٢-٦',
+  '٤-٢-٢-١-١',
+  '٤-٢-٢-١-٢',
+  '٤-٢-٢-١-٣',
+  '٤-٢-٢-٢',
+  '٤-٢-٢-٧-١',
+  '٤-٢-٤-١',
+  '٤-٢-٤-٢-٣-١',
+  '٤-٣-٢',
+  '٤-٢-٢-١-٦-ح',
 ];

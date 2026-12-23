@@ -1,7 +1,9 @@
+import 'eq/eq_node.dart';
+
 // GENERATED from walls-guide.json — do not hand-edit.
 // Source: ECP 203/2025, pages read from the scanned code (445 pp).
 
-enum WallStepStatus { missing, sheetOnly, inApp }
+enum WallStepStatus { missing, sheetOnly, inApp, assumption }
 
 class WallClause {
   final String ref;
@@ -16,6 +18,7 @@ class WallGuideStep {
   final List<WallClause> clauses;
   final WallStepStatus status;
   final bool assumption;
+  final EqRef? eq;
   const WallGuideStep({
     required this.key,
     required this.n,
@@ -26,9 +29,15 @@ class WallGuideStep {
     required this.clauses,
     required this.status,
     this.assumption = false,
+    this.eq,
   });
 }
 
+const List<String> wallGuideIntro = [
+  'الطول الفعال للحائط H_e = k·H، مش الارتفاع الصافي لوحده — وk بيتحدد من عدد الدعامات الأفقية على الحائط (ص.٦-٥٩).',
+  '«الحائط القصير» في الكتاب كميتين مختلفتين: نسبة نحافة أقل من ١٥ في جدول ٦-١٣-أ (ص.٦-٥٩)، وhw/lw أقل من ٢ في ٦-٨-١-١ (ص.٦-٧٨). اتأكد من مين المقصود قبل ما تستعمل الرقم.',
+  'المعادلتان مش من نفس الشكل: ٦-٥٤ بتقسم على (١ + (H/Lf2)²) و٦-٥٥ بتقسم على جذر (١ + ٠٫٥(H/Lf1)²). وكل فرع بيساوي اللي بعده عند حدوده — ٠٫٥ و١٫٠ لحالة Lf2، و١٫٠ و٢٫٠ لحالة Lf1 — والوصل المستمر ده هو اللي بيأكد إن الأرقام متنقولة صح.',
+];
 const List<WallGuideStep> wallGuideSteps = [
   WallGuideStep(
     key: 't',
@@ -39,18 +48,15 @@ const List<WallGuideStep> wallGuideSteps = [
     note: 'الشيت مابيتحققش من الحد ده.',
     clauses: [WallClause('٦-٥-١-١', '٦-٥٨')],
     status: WallStepStatus.missing,
-    assumption: false,
   ),
   WallGuideStep(
     key: 'type',
     n: '٢',
     title: 'نوع الحائط (زلازل)',
     check: 'hw/lw ≥ ٢ ذو مطاولة، أقل من ٢ حائط قصير، والمرتبط لما كمرات الفتحات تنقل ≥ ٢٥٪ من مجموع عزوم الحوائط',
-    cell: null,
     note: 'النوع المرتبط محتاج بيانات فتحات وكمرات رابطة مش في إدخال الحائط، فالمحرك بيحدد النوع من hw/lw بس ويقول كده. و«قصير» هنا نسبة hw/lw مش «حائط قصير» بتاع الشيت (R10 = λ < ١٥) — نفس الكلمة، كميتين مختلفتين.',
     clauses: [WallClause('٦-٨-١-١', '٦-٧٨')],
     status: WallStepStatus.missing,
-    assumption: false,
   ),
   WallGuideStep(
     key: 'slender',
@@ -65,7 +71,6 @@ const List<WallGuideStep> wallGuideSteps = [
       WallClause('جدول ٦-١٣-ب (حوائط نحيفة)', '٦-٥٩'),
     ],
     status: WallStepStatus.sheetOnly,
-    assumption: false,
   ),
   WallGuideStep(
     key: 'k',
@@ -78,15 +83,71 @@ const List<WallGuideStep> wallGuideSteps = [
       WallClause('معادلة ٦-٥٤', '٦-٥٩ و ٦-٦٠'),
       WallClause('معادلة ٦-٥٥', '٦-٦٠'),
     ],
+    eq: EqRef(
+      node: EqSeq([
+        EqText('Lf2:   '),
+        EqSym('k'),
+        EqText(' = 1.0   |   '),
+        EqFrac(EqSym('H'), EqSym('L', sub: 'f2')),
+        EqText(' < 0.5      ;      '),
+        EqSym('k'),
+        EqText(' = 1.5 − '),
+        EqFrac(EqSym('H'), EqSym('L', sub: 'f2')),
+        EqText('   |   0.5 ≤ '),
+        EqFrac(EqSym('H'), EqSym('L', sub: 'f2')),
+        EqText(' ≤ 1.0      ;      '),
+        EqSym('k'),
+        EqText(' = '),
+        EqFrac(
+          EqText('1'),
+          EqSeq([
+            EqText('1 + ('),
+            EqFrac(EqSym('H'), EqSym('L', sub: 'f2')),
+            EqText(')'),
+            EqSym('', sup: '2'),
+          ]),
+        ),
+        EqText('   |   '),
+        EqFrac(EqSym('H'), EqSym('L', sub: 'f2')),
+        EqText(' > 1.0        .        '),
+        EqText('Lf1:   '),
+        EqSym('k'),
+        EqText(' = 1.0   |   '),
+        EqFrac(EqSym('H'), EqSym('L', sub: 'f1')),
+        EqText(' < 1.0      ;      '),
+        EqSym('k'),
+        EqText(' = 1.0 − 0.423 ('),
+        EqFrac(EqSym('H'), EqSym('L', sub: 'f1')),
+        EqText(' − 1)   |   1.0 ≤ '),
+        EqFrac(EqSym('H'), EqSym('L', sub: 'f1')),
+        EqText(' ≤ 2.0      ;      '),
+        EqSym('k'),
+        EqText(' = '),
+        EqFrac(
+          EqText('1'),
+          EqSqrt(
+            EqSeq([
+              EqText('1 + 0.5('),
+              EqFrac(EqSym('H'), EqSym('L', sub: 'f1')),
+              EqText(')'),
+              EqSym('', sup: '2'),
+            ]),
+          ),
+        ),
+        EqText('   |   '),
+        EqFrac(EqSym('H'), EqSym('L', sub: 'f1')),
+        EqText(' > 2.0'),
+      ]),
+      ref: '٦-٥٤-أ/ب/ج و٦-٥٥-أ/ب/ج',
+      page: '٦-٥٩ و ٦-٦٠',
+    ),
     status: WallStepStatus.sheetOnly,
-    assumption: false,
   ),
   WallGuideStep(
     key: 'method',
     n: '٥',
     title: 'طريقة التصميم',
     check: 'الشروط الثلاثة: أ) محصلة الأحمال داخل قلب القطاع، ب) التسليح لا يقل عن حد البند ٦-٥-٢-٢، ج) t ≥ ٠٫٠٤ × أصغر من الارتفاع الفعال وطول الحائط، وt ≥ ١٢٠ مم في كل الأحوال',
-    cell: null,
     note: 'مفيش بوابة في الشيت؛ بيمشي على المبسطة من غير تحقق. شرط أ هو الحاكم: لو المحصلة برّه القلب، ٦-٥-٢-١-٢ بيمنع الطريقة المبسطة، والمحرك بيوقف ٧ و٨ عند كده بدل ما يعرضوا أرقام من طريقة الكود رافضها.',
     clauses: [
       WallClause('٦-٥-١-٢', '٦-٥٨'),
@@ -94,7 +155,6 @@ const List<WallGuideStep> wallGuideSteps = [
       WallClause('٦-٥-٢-١-٢ (المبسطة)', '٦-٦٠'),
     ],
     status: WallStepStatus.missing,
-    assumption: false,
   ),
   WallGuideStep(
     key: 'emin',
@@ -111,7 +171,6 @@ const List<WallGuideStep> wallGuideSteps = [
       WallClause('معادلة ٦-٣٨ (العزم التصميمي بياخد P·e_min)', '٦-٤٦'),
     ],
     status: WallStepStatus.sheetOnly,
-    assumption: false,
   ),
   WallGuideStep(
     key: 'md',
@@ -127,7 +186,6 @@ const List<WallGuideStep> wallGuideSteps = [
       WallClause('٦-٤-٥-٢ (عزوم الأعضاء النحيفة)', '٦-٤٥'),
     ],
     status: WallStepStatus.inApp,
-    assumption: false,
   ),
   WallGuideStep(
     key: 'second_order',
@@ -144,8 +202,20 @@ const List<WallGuideStep> wallGuideSteps = [
       WallClause('معادلة ٦-٣٦ (Madd = P·δ)', '٦-٤٥'),
       WallClause('معادلة ٦-٣٧-أ (δ = λt²·t / ٢٠٠٠)', '٦-٤٦'),
     ],
+    eq: EqRef(
+      node: EqSeq([
+        EqSym('δ'),
+        EqText(' = '),
+        EqFrac(
+          EqSeq([EqSym('λ', sub: 't', sup: '2'), EqText(' · t')]),
+          EqText('2000'),
+        ),
+        EqText('    و    Madd = P · δ'),
+      ]),
+      ref: '٦-٣٧-أ',
+      page: '٦-٤٦',
+    ),
     status: WallStepStatus.inApp,
-    assumption: false,
   ),
   WallGuideStep(
     key: 'vertical_steel',
@@ -156,18 +226,15 @@ const List<WallGuideStep> wallGuideSteps = [
     note: 'حد ٠٫٥٪ الكلي هو اللي بيحكم دايمًا إلا لو القطاع كله في شد، لأن نسبة الحالة (٠٫٢٥ / ٠٫١٥ / ٠٫١٨٪) أصغر منه.',
     clauses: [WallClause('٦-٥-٢-٦-٢', '٦-٦١'), WallClause('جدول ٦-١٤', '٦-٦٢')],
     status: WallStepStatus.sheetOnly,
-    assumption: false,
   ),
   WallGuideStep(
     key: 'horizontal_steel',
     n: '١٠',
     title: 'التسليح الأفقي',
     check: '٠٫٣٠٪ من مقطع الحائط (fy ٢٤٠) أو ٠٫٢٥٪ (fy ≥ ٣٥٠) — قطر ≥ ٨ مم و≥ ٠٫٢٥ قطر الرأسي، تباعد ≤ ٢٠٠ مم',
-    cell: null,
     note: 'مفيش خانة في الشيت. الرقم بقى من الكود: نسبة من مقطع الحائط، مش من سعة الخطوة اللي بعدها.',
     clauses: [WallClause('٦-٥-٢-٢', '٦-٦٢')],
     status: WallStepStatus.missing,
-    assumption: false,
   ),
   WallGuideStep(
     key: 'axial',
@@ -175,24 +242,69 @@ const List<WallGuideStep> wallGuideSteps = [
     title: 'سعة الحمل المحوري',
     check: 'N ≤ Pu — Pu = ٠٫٨ [٠٫٣٥ fcu Ac (١ − (kH/32t)²)]، و Ac مقطع الحائط بين الأسقف و k من خطوة ٤',
     cell: 'AL10 / AM10 للسعة، و AD10 لسعة العزم',
-    note: 'الشيت بياخد السعة من AL10 / AM10؛ الكود بياخد سعة الحائط من ٦-٥٦ على مقطع الحائط كله — الرقم هنا من الكود مش من الشيت.',
+    note: 'الشيت بياخد السعة من AL10 / AM10؛ الكود بياخد سعة الحائط من ٦-٥٦ على مقطع الحائط كله — الرقم هنا من الكود مش من الشيت. وk في ٦-٥٦ مش k بتاع خطوة ٤: ص.٦-٦١ بتعرّفه لوحده كمعامل بيتحدد من تقييد طرفي الحائط (تلات قيم مطبوعة في الصفحة)، فماتخلطش الاتنين.',
     clauses: [WallClause('معادلة ٦-٥٦', '٦-٦١')],
+    eq: EqRef(
+      node: EqSeq([
+        EqSym('P', sub: 'u'),
+        EqText(' = 0.8 [ 0.35 '),
+        EqSym('f', sub: 'cu'),
+        EqText(' '),
+        EqSym('A', sub: 'c'),
+        EqText(' ( 1 − ('),
+        EqFrac(EqSeq([EqSym('k'), EqText('·H')]), EqText('32 t')),
+        EqText(')'),
+        EqSym('', sup: '2'),
+        EqText(' ) ]'),
+      ]),
+      ref: '٦-٥٦',
+      page: '٦-٦١',
+    ),
     status: WallStepStatus.inApp,
-    assumption: false,
   ),
   WallGuideStep(
     key: 'shear',
     n: '١٢',
     title: 'القص',
-    check: 'q_u ≤ q_max — q_max = ٠٫٩ αc √(fcu/γc) + μst fy/γs وبسقف ٠٫٥٥ √(fcu/γc)، وαc = ٠٫١٨ عند hw/lw ≤ ١٫٥ و٠٫١٣٣ عند ≥ ٢؛ وللحوائط ذات المطاولة القص التصميمي ١٫٢٥ × والخرسانة مش محسوبة في المنطقة الحرجة',
-    cell: null,
-    note: 'مفيش خانة قص للحوائط في الشيت — أعمدة الشيت Pu و M1 و M2 بس. الرقم من بند الحوائط ٦-٨-٤-٣ مش من معادلات القص العامة في الباب الرابع. والبند بيدي q_max بس ومش بيحدد عمق فعال، فالمساحة مقطع الحائط الكامل t × Lw مش ٠٫٨ × Lw زي الكمرات.',
+    check: 'q_u ≤ q_max — q_max = (٠٫٩ αc √(fcu/γc) + μst fy/γs) ≤ ٠٫٥٥ √(fcu/γc)، وαc = ٠٫١٨ عند hw/lw ≤ ١٫٥ و٠٫١٣٣ عند ≥ ٢ وخطي بينهم؛ وللحوائط ذات المطاولة القص التصميمي ١٫٢٥ × والخرسانة بتُهمل في المنطقة الحرجة بشرط: أقصى ضغط محوري من أحمال الزلازل أقل من ٠٫٠٥ fcu·Ac — مش على طول. والقوى التصميمية للقص في الحوائط ذات المطاولة ١٫٢٥ × المحسوبة من الزلزال، وμst نسبة التسليح الجذعي من المعادلة ٤-٣٤',
+    note: 'مفيش خانة قص للحوائط في الشيت — أعمدة الشيت Pu و M1 و M2 بس. الرقم من بند الحوائط ٦-٨-٣-٥ مش من معادلات القص العامة في الباب الرابع. والبند بيدي q_max بس ومش بيحدد عمق فعال، فالمساحة مقطع الحائط الكامل t × Lw مش ٠٫٨ × Lw زي الكمرات.',
     clauses: [
-      WallClause('٦-٨-٤-٣ (مقاومة القص لحوائط القص)', '٦-٩٢ و ٦-٩٣'),
-      WallClause('٦-٨-٤-١', '٦-٩٢'),
+      WallClause('٦-٨-٣-٥ (مقاومة القص لحوائط القص)', '٦-٩٢ و ٦-٩٣'),
+      WallClause('٦-٨-٣-٤ (مقاومة الانحناء لحوائط القص)', '٦-٩٢'),
+      WallClause('معادلة ٦-٦٥', '٦-٩٢'),
     ],
+    eq: EqRef(
+      node: EqSeq([
+        EqSym('q', sub: 'max'),
+        EqText(' = ( 0.9 '),
+        EqSym('α', sub: 'c'),
+        EqText(' '),
+        EqSqrt(EqFrac(EqSym('f', sub: 'cu'), EqSym('γ', sub: 'c'))),
+        EqText(' + '),
+        EqSym('μ', sub: 'st'),
+        EqText(' '),
+        EqFrac(EqSym('f', sub: 'y'), EqSym('γ', sub: 's')),
+        EqText(' )   ≤   0.55 '),
+        EqSqrt(EqFrac(EqSym('f', sub: 'cu'), EqSym('γ', sub: 'c'))),
+        EqText('        .        '),
+        EqText('αc: '),
+        EqText('0.18'),
+        EqText('   |   '),
+        EqFrac(EqSym('h', sub: 'w'), EqSym('L', sub: 'w')),
+        EqText(' ≤ 1.5      ;      '),
+        EqText('0.18 → 0.133'),
+        EqText('   |   1.5 ≤ '),
+        EqFrac(EqSym('h', sub: 'w'), EqSym('L', sub: 'w')),
+        EqText(' ≤ 2.0      ;      '),
+        EqText('0.133'),
+        EqText('   |   '),
+        EqFrac(EqSym('h', sub: 'w'), EqSym('L', sub: 'w')),
+        EqText(' ≥ 2.0'),
+      ]),
+      ref: '٦-٦٥',
+      page: '٦-٩٢ و ٦-٩٣',
+    ),
     status: WallStepStatus.missing,
-    assumption: false,
   ),
   WallGuideStep(
     key: 'cover',
@@ -207,35 +319,30 @@ const List<WallGuideStep> wallGuideSteps = [
       WallClause('جدول ٤-١٣ (الغطاء الأدنى)', '٤-٧٢'),
     ],
     status: WallStepStatus.sheetOnly,
-    assumption: true,
   ),
   WallGuideStep(
     key: 'fire',
     n: '١٤',
     title: 'الحريق',
     check: 'سمك الحائط والغطاء من جدول ٢-٢٩ حسب المدة (٣٠ دقيقة إلى ٤ ساعات) ونسبة التسليح μ — والغطاء الأكبر بين الحريق وجدول ٤-١٣',
-    cell: null,
     note: 'الشيت مابيفحصش الحريق للحوائط خالص؛ الفحص في المصنف للأعمدة بس (جدول ٢-٢٨ ص.٢-٤١).',
     clauses: [
       WallClause('٢-٤-٤-٣-٢-٥', '٢-٤٠'),
       WallClause('جدول ٢-٢٩', '٢-٤١'),
     ],
     status: WallStepStatus.missing,
-    assumption: false,
   ),
   WallGuideStep(
     key: 'seismic',
     n: '١٥',
     title: 'الزلازل',
     check: 'للحوائط ذات المطاولة: المنطقة الحرجة لا تقل عن الأكبر من سدس الارتفاع الكلي وطول الحائط، وبسقف ضعف طول القطاع — ورتبة الخرسانة ≥ ٢٥ N/mm² في كل الأحوال. وللحوائط القصيرة: التصنيف والتسليح العام بس',
-    cell: null,
     note: 'قراءة ما بعد ص.٦-٨٠: الكود يصنّف الحائط القصير (hw/lw < ٢، ص.٦-٧٨) ويقول بيقاوم الزلزال بمقاومة القص، وبعدها مفيش بند تفصيلي خاص بيه. تسليح ٦-٨-٣-٣ (ص.٦-٩١) مكتوب للحوائط عموماً، والمنطقة الحرجة و١٫٢٥× للقص للحوائط ذات المطاولة بس. الباب بينتهي بـ ٦-٩ خرسانة سابقة الصب ص.٦-٩٤.',
     clauses: [
       WallClause('٦-٨-١-٣-١', '٦-٨٠'),
       WallClause('٦-٨-٣-٣', '٦-٩١'),
-      WallClause('٦-٨-٤-٣', '٦-٩٢ و ٦-٩٣'),
+      WallClause('٦-٨-٣-٥', '٦-٩٢ و ٦-٩٣'),
     ],
     status: WallStepStatus.missing,
-    assumption: false,
   ),
 ];

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../ownership.dart';
+import '../design/eq_view.dart';
 import 'report_doc.dart';
 import 'report_shell.dart';
 
@@ -152,6 +153,18 @@ class ReportPage extends StatelessWidget {
     children: [
       _heading(s.heading),
       for (final r in s.rows) _row(r),
+      for (final e in s.eqs)
+        Padding(
+          padding: const EdgeInsets.only(top: 4, bottom: 2),
+          child: EqCard(
+            e,
+            size: 9.5,
+            color: _ink,
+            background: _band,
+            border: _rule,
+            padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+          ),
+        ),
       if (s.note.isNotEmpty)
         Padding(
           padding: const EdgeInsets.only(top: 3),
