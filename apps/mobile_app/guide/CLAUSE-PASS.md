@@ -67,3 +67,9 @@ that the finer split comes from the text and not from a heading. Do not invent t
 ## walls ١٦ — ٦-٨-٣-٦ ص.٦-٩٣ (PDF 286)
 Read at 450/600/1200 ppi. Heading «العناصر الإنشائية التي لا تعتبر جزءًا من النظام المقاوم للزلازل»، items أ/ب/ج as on the card.
 Correction: the card cited ٦-٨-٣-٢-٢ و٦-٨-٣-٢-٢-٣ for item ج. The print reads (groups reversed) ٦-٨-٢-٢-٢ و٦-٨-٢-٢-٣ — both under ٦-٨-٢ لا ٦-٨-٣. Fixed in the note; not added as clause rows because their own pages have not been read.
+
+## Sweep protocol (the 67 unconfirmed references)
+- **Two reads per reference, both recorded.** First the page: the printed footer of the PDF page, read full width, never a narrow crop. Then the number: the clause's own printed heading or its first line of body text on that page at **1200 ppi**. A row flips to مؤكد only when both agree.
+- **Record the family, not just the digits.** The ٦-٨-٣-٢-٢ error was right in digits and wrong in family, so a digit-only check would have passed it. Every confirmed row carries the family in the clause column, e.g. «٦-٤-٣ (عائلة ٦-٤ الأعمدة القصيرة)».
+- **Locate at 0.46 scale, decide at 1200.** Four PDF pages at 0.46 in one image is enough to find where a heading sits and to read the footer; it is not enough to decide a digit that sets a clause level.
+- Order: الحوائط ← القواعد ← الأعمدة. Walls first because the walls guide is the pattern every other element follows.
