@@ -155,6 +155,29 @@ class DemandReadout {
   bool get axialGoverns => measured == DemandMeasure.axial;
 }
 
+/// Where the section is balanced: the concrete reaches its crushing strain at
+/// the same instant the tension steel reaches yield. It is the boundary the
+/// diagram is read against, and the reason a point above it is
+/// compression-controlled and a point below it is tension-controlled.
+class BalancedPoint {
+  const BalancedPoint({
+    required this.cMm,
+    required this.mKNm,
+    required this.nKN,
+    required this.steelStrain,
+  });
+
+  /// The neutral-axis depth at balance.
+  final double cMm;
+
+  /// The moment and the axial the section carries there.
+  final double mKNm;
+  final double nKN;
+
+  /// The tension steel's yield strain, `f_yd / E_s`.
+  final double steelStrain;
+}
+
 /// The diagram: a closed polyline from pure tension, up the moment, to the
 /// axial capacity, and along the cap back to the axial axis.
 class ColumnInteractionCurve {
@@ -184,6 +207,22 @@ class ColumnInteractionCurve {
 
   /// The axial at zero moment on the tension side, negative.
   final double pureTensionKN;
+
+  /// Where the section is balanced. Computed from the same section the curve
+  /// was swept from, so the boundary drawn on the diagram is the section's own.
+  BalancedPoint get balanced {
+    final d = section.depthMm;
+    final r = section.response;
+    // f_yd / E_s is the steel's yield strain; the concrete crushes at 0.003.
+    final ey = r.fyd / 200000;
+    final c = d * 0.003 / (0.003 + ey);
+    return BalancedPoint(
+      cMm: c,
+      mKNm: math.max(0.0, r.momentAt(c)),
+      nKN: r.axialAt(c),
+      steelStrain: ey,
+    );
+  }
 
   final int sweepSteps;
 

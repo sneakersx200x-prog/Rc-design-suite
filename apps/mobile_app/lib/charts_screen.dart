@@ -53,6 +53,10 @@ class _ChartsScreenState extends State<ChartsScreen> {
   bool _whatIf = false;
   int? _whatIfBars;
 
+  /// The axial the finger is on, in kN, or null when the diagram is not being
+  /// touched. The diagram is a tool: touching it reads the curve at that axial.
+  double? _probeN;
+
   /// The project's beam lines and their designs, computed once when the room
   /// opens: the same pass the beams screen runs, so a point here is that beam.
   late final BuildingModel _beamModel = widget.model ?? AppState.instance.model;
@@ -220,7 +224,10 @@ class _ChartsScreenState extends State<ChartsScreen> {
       subtitle: tr('CHARTS / INTERACTION'),
       stateWord: tr('LIVE'),
       stateColor: context.palette.brand,
-      tabs: [tr('COLUMN M–N'), tr('BIAXIAL'), tr('BEAMS'), tr('WALLS')],
+      // 'COLUMN' and not 'COLUMN M–N': four tabs on a 360 dp phone at 1.5 text
+      // leave about ninety points each, and the longer label came out as
+      // 'COLUMN…'. The axes are named on the chart itself.
+      tabs: [tr('COLUMN'), tr('BIAXIAL'), tr('BEAMS'), tr('WALLS')],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
       children: [
@@ -289,6 +296,8 @@ class _ChartsScreenState extends State<ChartsScreen> {
               _whatIfBars ??= g.barCount;
             }),
             onWhatIfBars: (n) => setState(() => _whatIfBars = n),
+            probeN: _probeN,
+            onProbe: (v) => setState(() => _probeN = v),
             onB: (v) => _setSection(b: v),
             onH: (v) => _setSection(h: v),
             onReset: _reset,
@@ -318,7 +327,7 @@ class _ChartsScreenState extends State<ChartsScreen> {
 
 // ---- the column picker ----------------------------------------------------
 
-class _ColumnPicker extends StatelessWidget {
+class _ColumnPicker extends StatefulWidget {
   const _ColumnPicker({
     required this.groups,
     required this.selected,
@@ -330,53 +339,119 @@ class _ColumnPicker extends StatelessWidget {
   final ValueChanged<int> onPick;
 
   @override
+  State<_ColumnPicker> createState() => _ColumnPickerState();
+}
+
+class _ColumnPickerState extends State<_ColumnPicker> {
+  final ScrollController _scroll = ScrollController();
+  final Map<int, GlobalKey> _keys = {};
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _showSelected());
+  }
+
+  @override
+  void didUpdateWidget(_ColumnPicker old) {
+    super.didUpdateWidget(old);
+    if (old.selected != widget.selected) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _showSelected());
+    }
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  TextStyle _style(BuildContext context, int i) {
+    final p = context.palette;
+    final on = i == widget.selected;
+    final g = widget.groups[i];
+    final u = g.axialUtil > g.bendingUtil ? g.axialUtil : g.bendingUtil;
+    final edge = u >= 0.95;
+    return TextStyle(
+      fontFamily: 'Manrope',
+      fontFamilyFallback: const ['NotoSansArabic'],
+      fontSize: 11,
+      fontWeight: on ? FontWeight.w800 : FontWeight.w600,
+      color: on ? p.brand : (edge ? (u >= 1.0 ? p.fail : p.review) : p.inkSoft),
+    );
+  }
+
+  /// The chip the header is talking about has to be on screen, whole: a strip
+  /// parked at its start showed three chips he could tap and none of them the
+  /// one the chart was drawn for, and a chip scrolled to the edge lost the end
+  /// of its own label. The position comes from the chip's real box, not from a
+  /// width measured here, because the box is what he sees.
+  void _showSelected() {
+    if (!mounted) return;
+    final ctx = _keys[widget.selected]?.currentContext;
+    if (ctx == null) return;
+    Scrollable.ensureVisible(ctx, alignment: 0.5, duration: Duration.zero);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final p = context.palette;
     return SizedBox(
       height: 40,
-      child: ListView.separated(
+      // Every chip is built, not only the ones on screen: a lazy list has no
+      // box for a chip it has not reached yet, and the strip has to be able to
+      // scroll to a chip it cannot see.
+      child: SingleChildScrollView(
+        controller: _scroll,
         scrollDirection: Axis.horizontal,
-        itemCount: groups.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 6),
-        itemBuilder: (context, i) {
-          final on = i == selected;
-          final g = groups[i];
-          final u = g.axialUtil > g.bendingUtil ? g.axialUtil : g.bendingUtil;
-          // A column at or over 0.95 of its own capacity is marked, so a row
-          // that is one rounding from failing is not read as comfortable.
-          final edge = u >= 0.95;
-          final edgeColor = u >= 1.0 ? p.fail : p.review;
-          return GestureDetector(
-            onTap: () => onPick(i),
-            child: Container(
-              alignment: Alignment.center,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              decoration: BoxDecoration(
-                color: on ? p.brand.withValues(alpha: 0.16) : p.card,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: on ? p.brand : (edge ? edgeColor : p.hairline),
-                ),
+        // Padding at both ends so the first and last chips can be scrolled
+        // clear of the edge instead of living half under it.
+        padding: const EdgeInsetsDirectional.symmetric(horizontal: 12),
+        child: Row(
+          children: [
+            for (var i = 0; i < widget.groups.length; i++) ...[
+              if (i > 0) const SizedBox(width: 6),
+              Builder(
+                builder: (context) {
+                  final on = i == widget.selected;
+                  final g = widget.groups[i];
+                  final u = g.axialUtil > g.bendingUtil
+                      ? g.axialUtil
+                      : g.bendingUtil;
+                  final edge = u >= 0.95;
+                  return GestureDetector(
+                    onTap: () => widget.onPick(i),
+                    child: Container(
+                      key: _keys.putIfAbsent(i, () => GlobalKey()),
+                      alignment: Alignment.center,
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      decoration: BoxDecoration(
+                        color: on ? p.brand.withValues(alpha: 0.16) : p.card,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: on
+                              ? p.brand
+                              : (edge
+                                    ? (u >= 1.0 ? p.fail : p.review)
+                                    : p.hairline),
+                          width: on ? 1.6 : 1,
+                        ),
+                      ),
+                      child: Text(
+                        '${g.code}  ${g.bMm.round()}×${g.hMm.round()}',
+                        style: _style(context, i),
+                      ),
+                    ),
+                  );
+                },
               ),
-              child: Text(
-                '${g.code}  ${g.bMm.round()}×${g.hMm.round()}',
-                style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
-                  fontSize: 11,
-                  fontWeight: on ? FontWeight.w800 : FontWeight.w600,
-                  color: on ? p.brand : (edge ? edgeColor : p.inkSoft),
-                ),
-              ),
-            ),
-          );
-        },
+            ],
+          ],
+        ),
       ),
     );
   }
 }
-
-// ---- the M–N panel --------------------------------------------------------
 
 class _MnPanel extends StatelessWidget {
   const _MnPanel({
@@ -389,6 +464,8 @@ class _MnPanel extends StatelessWidget {
     required this.whatIf,
     required this.onWhatIf,
     required this.onWhatIfBars,
+    required this.probeN,
+    required this.onProbe,
     required this.onB,
     required this.onH,
     required this.onReset,
@@ -409,6 +486,10 @@ class _MnPanel extends StatelessWidget {
   final bool whatIf;
   final ValueChanged<bool> onWhatIf;
   final ValueChanged<int> onWhatIfBars;
+
+  /// The axial a finger is on, and where to report a new one.
+  final double? probeN;
+  final ValueChanged<double?> onProbe;
   final ValueChanged<double> onB;
   final ValueChanged<double> onH;
   final VoidCallback onReset;
@@ -486,16 +567,38 @@ class _MnPanel extends StatelessWidget {
               const SizedBox(height: 10),
               AspectRatio(
                 aspectRatio: 0.95,
-                child: CustomPaint(
-                  painter: InteractionPainter(
-                    palette: p,
-                    curve: curve,
-                    mKNm: mEq,
-                    nKN: n,
-                    rawMKNm: rawM,
-                    rawNKN: rawN,
-                    inside: inside,
-                  ),
+                child: LayoutBuilder(
+                  builder: (context, cons) {
+                    final geo = InteractionGeometry(
+                      size: Size(cons.maxWidth, cons.maxHeight),
+                      curve: curve,
+                      mKNm: mEq,
+                      nKN: n,
+                      rawMKNm: rawM,
+                      rawNKN: rawN,
+                    );
+                    return GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTapDown: (d) => onProbe(geo.nAt(d.localPosition.dy)),
+                      onHorizontalDragUpdate: (d) =>
+                          onProbe(geo.nAt(d.localPosition.dy)),
+                      onHorizontalDragEnd: (_) {},
+                      onLongPressEnd: (_) => onProbe(null),
+                      child: CustomPaint(
+                        key: const ValueKey('mn-chart'),
+                        painter: InteractionPainter(
+                          palette: p,
+                          curve: curve,
+                          mKNm: mEq,
+                          nKN: n,
+                          rawMKNm: rawM,
+                          rawNKN: rawN,
+                          inside: inside,
+                          probeN: probeN,
+                        ),
+                      ),
+                    );
+                  },
                 ),
               ),
               const SizedBox(height: 8),
@@ -512,6 +615,74 @@ class _MnPanel extends StatelessWidget {
                 text:
                     '${tr('Raw demand')}: M ${rawM.toStringAsFixed(1)} kN·m, '
                     'N ${rawN.toStringAsFixed(1)} kN  ·  ${tr('shown, not used for the verdict')}',
+              ),
+              _Line(
+                // The margin, in the units of each axis, on the two measures
+                // the verdict is read on: how much axial is left, how much
+                // moment is left.
+                text:
+                    '${tr('margin')}: '
+                    '${tr('axial')} ${(curve.axialCapacityKN - n).toStringAsFixed(1)} kN'
+                    ' (${(n / curve.axialCapacityKN).toStringAsFixed(3)} ${tr('used')})'
+                    '  ·  ${tr('moment')} ${(capAtN - mEq).toStringAsFixed(1)} kN·m'
+                    ' (${capAtN <= 1e-9 ? '-' : (mEq / capAtN).toStringAsFixed(3)} ${tr('used')})',
+              ),
+              _Line(
+                // Which limit the diagram is read against, in the three words
+                // that decide a column: the steel ceiling, the steel floor, or
+                // balanced bending. A curve that does not say which one governs
+                // is a drawing, not a tool.
+                text: steel.over
+                    ? '${tr('the diagram is bounded by')} ${tr('the maximum steel')} '
+                          '(${steel.maxPct.toStringAsFixed(0)}%, cl. 6-4-7-b, p.6-55)'
+                    : steel.under
+                    ? '${tr('the diagram is bounded by')} ${tr('the minimum steel')} '
+                          '(${steel.minPct.toStringAsFixed(2)}%, cl. 6-4-7(a), p.6-55)'
+                    : '${tr('the diagram is bounded by')} ${tr('balanced bending')}'
+                          '  ·  N_bal ${curve.balanced.nKN.toStringAsFixed(1)} kN'
+                          '  ·  M_bal ${curve.balanced.mKNm.toStringAsFixed(1)} kN·m'
+                          '  ·  c_bal ${curve.balanced.cMm.toStringAsFixed(1)} mm'
+                          '  ·  ε_y ${curve.balanced.steelStrain.toStringAsFixed(5)}',
+              ),
+              if (!steel.over && !steel.under)
+                _Line(
+                  text: n >= curve.balanced.nKN
+                      ? '${tr('the point is above the balanced axial')}: '
+                            '${tr('the concrete crushes before the steel yields')}'
+                      : '${tr('the point is below the balanced axial')}: '
+                            '${tr('the steel yields before the concrete crushes')}',
+                  small: true,
+                ),
+              if (probeN != null)
+                _Line(
+                  // What the finger is on, read off the same curve that was
+                  // drawn: the moment the section carries at that axial.
+                  text:
+                      '${tr('probe')}: ${tr('at')} N ${probeN!.toStringAsFixed(1)} kN '
+                      '${tr('the section carries')} '
+                      '${curve.momentCapacityAt(probeN!).toStringAsFixed(1)} kN·m'
+                      '  ·  ${probeN! > curve.axialCapacityKN ? tr('above the axial capacity') : tr('on the curve')}'
+                      '  ·  ${tr('tap the diagram to read it, long-press to clear')}',
+                ),
+              _Line(
+                // The first thing he will ask: why does the point not move when
+                // the steel does. It does not, because the point is the load the
+                // frame delivers; the steel moves the curve under it.
+                text: tr(
+                  'The point is the demand from the frame: it does not move when the steel '
+                  'changes. What moves with the steel is the curve, the capacity at that axial, '
+                  'the margin and the verdict.',
+                ),
+                small: true,
+              ),
+              _Line(
+                text:
+                    '${tr('the curve')}: ${curve.points.length} ${tr('points')}'
+                    '  ·  M 0…${curve.peakMomentKNm.toStringAsFixed(1)} kN·m'
+                    '  ·  N ${curve.pureTensionKN.toStringAsFixed(1)}…'
+                    '${curve.axialCapacityKN.toStringAsFixed(1)} kN'
+                    '  ·  ${tr('units: kN·m across, kN up')}',
+                small: true,
               ),
               _Line(
                 text:
@@ -615,6 +786,17 @@ class _MnPanel extends StatelessWidget {
               const SizedBox(height: 8),
               _SteelBar(steel: steel),
               const SizedBox(height: 6),
+              if (whatIf)
+                _Line(
+                  // A ring he tries on is not a design: the engine sizes the
+                  // steel, and nothing here is written into the project.
+                  text: tr(
+                    'WHAT-IF is not a design: the engine sizes the steel from the section and '
+                    'the load. This ring shows what a different ring would do, and nothing here '
+                    'is written into the design.',
+                  ),
+                  small: true,
+                ),
               _Line(
                 text:
                     '${tr('the steel ceiling')}: ${group.steelMaxPct.toStringAsFixed(0)}% '
@@ -622,22 +804,31 @@ class _MnPanel extends StatelessWidget {
                     'ECP ${SteelLimit.page}, cl. ${SteelLimit.clause}',
                 small: true,
               ),
-              Row(
-                children: [
-                  Expanded(
-                    child: _Line(
-                      text:
-                          '${whatIf ? 'WHAT-IF ' : ''}${tr('ring')}: ${section.barCount}Φ${section.barDiaMm.round()}'
-                          '  ·  ${tr('steel')} ${(section.steelAreaMm2 / section.grossAreaMm2 * 100).toStringAsFixed(2)}%'
-                          '  ·  ${tr('the ring is the engine\'s, from this section and this load')}',
-                    ),
-                  ),
-                  TextButton(
+              // The paragraph gets the full width and the link sits under it:
+              // side by side, the sentence breaks into five short lines around
+              // a button, which reads as a broken card.
+              _Line(
+                text:
+                    '${whatIf ? 'WHAT-IF ' : ''}${tr('ring')}: ${section.barCount}Φ${section.barDiaMm.round()}'
+                    '  ·  ${tr('steel')} ${(section.steelAreaMm2 / section.grossAreaMm2 * 100).toStringAsFixed(2)}%'
+                    '  ·  ${tr('the ring is the engine\'s, from this section and this load')}',
+              ),
+              if (whatIf)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton(
                     onPressed: onReset,
+                    style: TextButton.styleFrom(
+                      // 4.5:1 against the card, not the brand's own tint: the
+                      // link is read, not decorated.
+                      foregroundColor: p.brand,
+                      padding: EdgeInsets.zero,
+                      minimumSize: const Size(0, 34),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
                     child: Text(tr('Back to the row')),
                   ),
-                ],
-              ),
+                ),
             ],
           ),
         ),
@@ -1171,6 +1362,45 @@ class _WallsPanel extends StatelessWidget {
 
 // ---- the painters ---------------------------------------------------------
 
+/// The mapping between the diagram's pixels and its two axes.
+///
+/// The painter and the touch handler share it, so a touch reads the diagram
+/// with the same numbers the drawing was made from - a probe that used its own
+/// scale would report a moment the curve never had.
+class InteractionGeometry {
+  const InteractionGeometry({
+    required this.size,
+    required this.curve,
+    required this.mKNm,
+    required this.nKN,
+    required this.rawMKNm,
+    required this.rawNKN,
+  });
+
+  static const double padL = 44, padB = 30, padT = 10, padR = 12;
+
+  final Size size;
+  final ColumnInteractionCurve curve;
+  final double mKNm, nKN, rawMKNm, rawNKN;
+
+  double get w => size.width - padL - padR;
+  double get h => size.height - padB - padT;
+  double get maxM =>
+      math.max(curve.peakMomentKNm, math.max(mKNm, rawMKNm) * 1.08);
+  double get maxN => math.max(curve.axialCapacityKN, nKN) * 1.08;
+  double get minN => math.min(0.0, curve.pureTensionKN);
+
+  double x(double m) => padL + w * (maxM <= 0 ? 0 : m / maxM);
+  double y(double n) => padT + h * (1 - (n - minN) / (maxN - minN));
+
+  /// The axial under a touch, clamped to the diagram's own range.
+  double nAt(double dy) {
+    if (h <= 0) return 0;
+    final t = ((dy - padT) / h).clamp(0.0, 1.0);
+    return minN + (1 - t) * (maxN - minN);
+  }
+}
+
 class InteractionPainter extends CustomPainter {
   InteractionPainter({
     required this.palette,
@@ -1180,6 +1410,7 @@ class InteractionPainter extends CustomPainter {
     required this.rawMKNm,
     required this.rawNKN,
     required this.inside,
+    this.probeN,
   });
 
   final SheetPalette palette;
@@ -1187,19 +1418,31 @@ class InteractionPainter extends CustomPainter {
   final double mKNm, nKN, rawMKNm, rawNKN;
   final bool inside;
 
+  /// The axial a finger is on, if one is: the diagram reads out the moment the
+  /// section carries there, on the same curve it drew.
+  final double? probeN;
+
   @override
   void paint(Canvas canvas, Size size) {
-    const padL = 44.0, padB = 30.0, padT = 10.0, padR = 12.0;
-    final w = size.width - padL - padR;
-    final h = size.height - padB - padT;
+    const padL = InteractionGeometry.padL;
+    const padT = InteractionGeometry.padT;
+    final geo = InteractionGeometry(
+      size: size,
+      curve: curve,
+      mKNm: mKNm,
+      nKN: nKN,
+      rawMKNm: rawMKNm,
+      rawNKN: rawNKN,
+    );
+    final w = geo.w;
+    final h = geo.h;
     if (w <= 0 || h <= 0) return;
 
-    final maxM = math.max(curve.peakMomentKNm, math.max(mKNm, rawMKNm) * 1.08);
-    final maxN = math.max(curve.axialCapacityKN, nKN) * 1.08;
-    final minN = math.min(0.0, curve.pureTensionKN);
+    final maxM = geo.maxM;
+    final minN = geo.minN;
 
-    double x(double m) => padL + w * (maxM <= 0 ? 0 : m / maxM);
-    double y(double n) => padT + h * (1 - (n - minN) / (maxN - minN));
+    double x(double m) => geo.x(m);
+    double y(double n) => geo.y(n);
 
     final grid = Paint()
       ..color = palette.grid
@@ -1266,6 +1509,36 @@ class InteractionPainter extends CustomPainter {
       ..strokeWidth = 1.4;
     canvas.drawCircle(Offset(x(rawMKNm), y(rawNKN)), 4, rawPaint);
 
+    // The balanced boundary: above it the concrete crushes before the steel
+    // yields, below it the steel yields first. The diagram is read against this
+    // line, so it is drawn on the diagram and not left to the caption.
+    final bal = curve.balanced;
+    final dash = Paint()
+      ..color = palette.mutedDeep.withValues(alpha: 0.8)
+      ..strokeWidth = 0.9;
+    for (var xx = padL; xx < padL + w; xx += 6) {
+      canvas.drawLine(
+        Offset(xx, y(bal.nKN)),
+        Offset(math.min(xx + 3, padL + w), y(bal.nKN)),
+        dash,
+      );
+    }
+    final bo = Offset(x(bal.mKNm), y(bal.nKN));
+    final diamond = Path()
+      ..moveTo(bo.dx, bo.dy - 4)
+      ..lineTo(bo.dx + 4, bo.dy)
+      ..lineTo(bo.dx, bo.dy + 4)
+      ..lineTo(bo.dx - 4, bo.dy)
+      ..close();
+    canvas.drawPath(diamond, Paint()..color = palette.ink);
+    // The label sits at the left end of the boundary line, where it cannot
+    // collide with the curve's own right edge.
+    _label(
+      canvas,
+      'balanced ${bal.nKN.toStringAsFixed(0)} kN',
+      Offset(padL + 6, y(bal.nKN) - 14),
+    );
+
     // The design point.
     final pt = Offset(x(mKNm), y(nKN));
     canvas.drawCircle(
@@ -1282,6 +1555,22 @@ class InteractionPainter extends CustomPainter {
         ..strokeWidth = 1.4,
     );
 
+    // The probe: a finger on the diagram reads the curve at that axial.
+    final pn = probeN;
+    if (pn != null) {
+      final pm = curve.momentCapacityAt(pn);
+      final pp = Paint()
+        ..color = palette.ink.withValues(alpha: 0.9)
+        ..strokeWidth = 1.2;
+      canvas.drawLine(Offset(padL, y(pn)), Offset(padL + w, y(pn)), pp);
+      canvas.drawCircle(Offset(x(pm), y(pn)), 4, Paint()..color = palette.ink);
+      _label(
+        canvas,
+        'N ${pn.toStringAsFixed(0)} → M ${pm.toStringAsFixed(0)}',
+        Offset(padL + 6, y(pn) + 3),
+      );
+    }
+
     _label(canvas, 'M (kN·m)', Offset(padL + w - 46, padT + h + 14));
     _label(canvas, 'N (kN)', Offset(padL + 2, padT - 8));
     _label(
@@ -1290,6 +1579,9 @@ class InteractionPainter extends CustomPainter {
       Offset(2, y(curve.axialCapacityKN) - 6),
     );
     _label(canvas, maxM.toStringAsFixed(0), Offset(padL + w - 20, y(0) + 3));
+    // The bounds of the drawing, on the axes they belong to: a chart whose
+    // range is not on it cannot be read to a number.
+    _label(canvas, minN.toStringAsFixed(0), Offset(2, padT + h - 8));
   }
 
   void _label(Canvas canvas, String text, Offset at) {
@@ -1314,6 +1606,7 @@ class InteractionPainter extends CustomPainter {
       old.nKN != nKN ||
       old.rawMKNm != rawMKNm ||
       old.rawNKN != rawNKN ||
+      old.probeN != probeN ||
       old.inside != inside;
 }
 

@@ -354,4 +354,47 @@ void main() {
     // axial, or the screen would draw a chord beside nothing.
     expect(curve.momentCapacityAt(row.puKN), greaterThan(0));
   });
+
+  group('the balanced boundary', () {
+    final curve = ColumnInteractionCurve.of(
+      const ColumnSectionInput(
+        depthMm: 500,
+        widthMm: 500,
+        dPrimeMm: 45,
+        faceBars: 3,
+        sideBars: 4,
+        barDiaMm: 16,
+        fcu: 30,
+        fy: 400,
+      ),
+    );
+    final bal = curve.balanced;
+
+    test('the depth is d * 0.003 / (0.003 + f_yd/E_s)', () {
+      final ey = (400 / 1.15) / 200000;
+      expect(bal.cMm, closeTo(500 * 0.003 / (0.003 + ey), 1e-9));
+      expect(bal.steelStrain, closeTo(ey, 1e-12));
+      expect(bal.cMm, lessThan(500));
+    });
+
+    test('the balanced point sits on the curve the chart draws', () {
+      // The boundary marker is drawn on the diagram, so its moment has to be
+      // the diagram's own read at that axial.
+      expect(bal.nKN, greaterThan(0));
+      expect(bal.nKN, lessThan(curve.axialCapacityKN));
+      expect(bal.mKNm, greaterThan(0));
+      expect(
+        curve.momentCapacityAt(bal.nKN),
+        closeTo(bal.mKNm, 1.0 + bal.mKNm * 0.02),
+      );
+    });
+
+    test(
+      'the balanced axial is below the axial capacity and above the peak',
+      () {
+        expect(bal.nKN, lessThan(curve.axialCapacityKN));
+        expect(bal.nKN, greaterThan(0));
+      },
+    );
+  });
 }

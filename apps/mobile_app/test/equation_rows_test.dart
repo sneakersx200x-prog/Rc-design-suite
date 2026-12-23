@@ -75,8 +75,14 @@ void main() {
       );
     });
 
-    test('the depth solved for is inside the section', () {
-      expect(double.parse(row('c').result), lessThanOrEqualTo(500));
+    test('the depth solved for is the one that carries the axial', () {
+      // Not clamped to h: past the depth the block is full, and the depth that
+      // carries the axial sits a little beyond it. What matters is that the
+      // section really is at that axial there.
+      final c = double.parse(row('c').result);
+      final axial = double.parse(row('N(c)').result);
+      expect(c, greaterThan(0));
+      expect(axial, closeTo(n, 1));
     });
 
     test('both measures are printed and the moment one is the ratio', () {

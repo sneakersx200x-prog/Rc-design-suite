@@ -213,9 +213,10 @@ List<EquationRow> columnDiagramRows({
   // runs are a design aid and land a few kN off, and a row under the diagram
   // that says 2925 where the diagram says 2929 is two numbers for one state.
   final overAxial = nKN > s.axialCapacityKN + 1e-9;
-  // Never printed past the section: the axial saturates once the block fills
-  // the depth, so a depth beyond it is the bisection's boundary, not a section.
-  final c = math.min(_depthForAxial(r, s.depthMm, nKN), s.depthMm);
+  // The solved depth is the section's own answer and is not clamped to h: past
+  // the depth the block is full, and the depth that carries the axial sits a
+  // little beyond it. Clamping it would print an axial the section is not at.
+  final c = _depthForAxial(r, s.depthMm, nKN);
   final block = math.min(ColumnSectionResponse.blockFactor * c, s.depthMm);
   final concreteN = r.fcd * r.widthMm * block / 1000;
   final steelN = r.axialAt(c) - concreteN;
@@ -228,16 +229,8 @@ List<EquationRow> columnDiagramRows({
       ..add(
         EquationRow(
           symbol: 'c',
-          // The section model saturates before the code's axial capacity, so at a
-          // design axial near the top the solved depth is the section's own end.
-          // The row says that instead of claiming a depth that carries the load.
-          equation: r.axialAt(s.depthMm) < nKN - 1e-9
-              ? 'the depth whose axial is the design axial: the section tops out first'
-              : 'the depth whose axial is the design axial (solved)',
-          substitution: r.axialAt(s.depthMm) < nKN - 1e-9
-              ? 'N(${_n(s.depthMm, 0)}) = ${_n(r.axialAt(s.depthMm), 1)} kN '
-                    'against the design ${_n(nKN, 1)} kN'
-              : 'N(${_n(c, 1)}) = ${_n(r.axialAt(c), 1)} kN',
+          equation: 'the depth whose axial is the design axial (solved)',
+          substitution: 'N(${_n(c, 1)}) = ${_n(r.axialAt(c), 1)} kN',
           result: _n(c, 1),
           unit: 'mm',
           source: EquationSource.section,
@@ -266,7 +259,8 @@ List<EquationRow> columnDiagramRows({
       symbol: 'M_cap(N)',
       equation: 'the largest M the diagram reaches at this axial',
       substitution: overAxial
-          ? 'N ${_n(nKN, 1)} kN is over the axial capacity, so there is no moment to read'
+          ? 'the axial alone is over the capacity (${_n(nKN, 1)} kN against '
+                '${_n(s.axialCapacityKN, 1)} kN), so there is no moment left to carry'
           : 'the sweep at N = ${_n(nKN, 1)} kN',
       result: _n(capAtN, 1),
       unit: 'kN·m',
@@ -291,9 +285,9 @@ List<EquationRow> columnDiagramRows({
       symbol: 'u_M',
       equation: 'M / M_cap(N)',
       substitution: capAtN <= 1e-9
-          ? 'there is no moment capacity at this axial'
+          ? 'the axial alone is over the capacity, so there is no moment left to carry'
           : '${_n(mKNm, 1)} / ${_n(capAtN, 1)}',
-      result: capAtN <= 1e-9 ? 'nothing to divide by' : _n(mKNm / capAtN, 3),
+      result: capAtN <= 1e-9 ? 'no moment left to carry' : _n(mKNm / capAtN, 3),
       unit: '',
       source: EquationSource.office,
     ),
