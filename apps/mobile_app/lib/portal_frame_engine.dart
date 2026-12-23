@@ -678,7 +678,7 @@ PortalContinuityDesign _designContinuity(
   );
   final ratio = provided <= 0
       ? 1.0
-      : (beam.asNegLeft / provided).clamp(0.0, 1.0);
+      : (beam.asNegLeft / provided).clamp(0.0, 1.0).toDouble();
   final reduced = math.max(
     beamLd * ratio,
     ldMinimumMm(phiMm: input.topBarMm, surface: BarSurface.deformed),
