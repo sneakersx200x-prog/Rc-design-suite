@@ -33,7 +33,7 @@ const List<BeamGuideStep> beamGuideSteps = [
     cell: 'AS8 = MAX(bm_k1√fcu/fy, bm_k2/fy)·b·d', note: 'قاعدة الحد الأدنى للتسليح ساكنة في **الحرف ح تحت ٤-٢-١-٢-٤** ص. ٤-١٠، مش بند مستقل — اللي بيدور عليها كبند رقم لوحده مش هيلاقيها.',
     clauses: [BeamClause('٤-٢-١-٢-٤-ح', '٤-١٠')], status: BeamStepStatus.sheetOnly),
   BeamGuideStep(key: 'mulim', n: '٥', title: 'Mu,lim للسطح العلوي', check: 'Rmax وμmax حسب رتبة الصلب، وبإعادة توزيع ±١٠٪ الجدول ٤-٢',
-    cell: 'AZ8 = K_lim·fcd·b·d_top²/1e6', note: 'الشيت مش مرتبط برتبة الصلب: خلية C15 فيها معادلة بحث بتختار الجدول الصح من قائمة fy، وخلية C16 بتساوي ٠٫٨ من C15.',
+    cell: 'AZ8 = K_lim·fcd·b·d_top²/1e6', note: 'الشيت مش مرتبط برتبة الصلب: خلية C15 فيها معادلة بحث بتختار الجدول الصح من قائمة fy، وخلية C16 بتاخد ٠٫٨ من قيمة C15 اللي فوقها.',
     clauses: [BeamClause('جدول ٤-١', '٤-٦'), BeamClause('جدول ٤-٢', '٤-٧')], status: BeamStepStatus.inApp),
   BeamGuideStep(key: 'md', n: '٦', title: 'عزم التصميم وقيد muLim', check: 'mu ≤ muLim، وإلا القطاع مش كفاية أو إعادة توزيع بشروطها',
     cell: 'من التحليل', note: 'إعادة التوزيع في ص. ٤-٧ بشروطها — البند نفسه لم يُقرأ عند عنوانه في هذه المرحلة.',
