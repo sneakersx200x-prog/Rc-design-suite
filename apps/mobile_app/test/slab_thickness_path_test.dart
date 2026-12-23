@@ -141,4 +141,31 @@ void main() {
     // Every condition is printed, not only the first failure.
     expect(outside.conditionLines().length, 5);
   });
+
+  test('a one-way slab is floored at L/30, L/35, L/40 and 80 mm', () {
+    // cl. 6-2-1-2-2, p. 6-4. A different clause from the two-way ratios, with L
+    // the effective span and no 100 mm anywhere in it.
+    expect(
+      oneWayMinThicknessMm(spanMm: 4000, continuity: 0),
+      closeTo(4000 / 30, 1e-9),
+    );
+    expect(
+      oneWayMinThicknessMm(spanMm: 4000, continuity: 1),
+      closeTo(4000 / 35, 1e-9),
+    );
+    expect(
+      oneWayMinThicknessMm(spanMm: 4000, continuity: 2),
+      closeTo(4000 / 40, 1e-9),
+    );
+    // A short span is held at the absolute minimum, not at the ratio.
+    expect(
+      oneWayMinThicknessMm(spanMm: 2000, continuity: 2),
+      closeTo(80, 1e-9),
+    );
+    // Dynamic or moving loads take the 120 mm minimum.
+    expect(
+      oneWayMinThicknessMm(spanMm: 2000, continuity: 2, dynamicLoads: true),
+      closeTo(120, 1e-9),
+    );
+  });
 }

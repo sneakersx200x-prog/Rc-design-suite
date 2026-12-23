@@ -17,6 +17,7 @@ import 'slab_drawing.dart';
 import 'slab_engine.dart';
 import 'slab_panel_3d.dart';
 import 'slab_schedule.dart';
+import 'slab_thickness_path.dart';
 import 'slab_two_way.dart';
 import 'number_input.dart';
 import 'design/project_model.dart';
@@ -463,6 +464,13 @@ class _SlabPanelListState extends State<SlabPanelList> {
       continuity: 1,
     );
     if (!r.applicable) return ElementStatus.partial;
+    // One-way: cl. 6-2-1-2-2 puts a floor under the thickness too, L/30, L/35
+    // or L/40 by support condition, and never under 80 mm.
+    final minMm = oneWayMinThicknessMm(
+      spanMm: short * 1000,
+      continuity: _continuityOf(p, _model.panels).shortSide,
+    );
+    if (thickness < minMm) return ElementStatus.review;
     return r.shearOk ? ElementStatus.working : ElementStatus.review;
   }
 

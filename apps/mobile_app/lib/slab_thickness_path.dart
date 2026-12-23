@@ -148,10 +148,30 @@ class SlabCondition {
 /// one end continuous, both ends continuous.
 const List<double> kSpanDepthDivisor = [35, 40, 45];
 
+/// The span/depth ratio for a one-way slab, cl. 6-2-1-2-2, p. 6-4: L/30 simply
+/// supported, L/35 continuous one end, L/40 continuous both ends. A different
+/// clause and a different symbol from the two-way ratios above: L is the
+/// effective span, and a is the effective short span.
+const List<double> kOneWaySpanDepthDivisor = [30, 35, 40];
+
 /// The absolute minimum of cl. 6-2-1-2-2, p. 6-4: 80 mm for a slab cast in
 /// place under static loads, 120 mm under dynamic or moving loads.
 const double kMinThicknessStaticMm = 80;
 const double kMinThicknessDynamicMm = 120;
+
+/// The minimum thickness of a one-way slab: the larger of its span/depth ratio
+/// and the absolute minimum for its loading.
+double oneWayMinThicknessMm({
+  required double spanMm,
+  required int continuity,
+  bool dynamicLoads = false,
+}) {
+  final byRatio = spanMm / kOneWaySpanDepthDivisor[continuity.clamp(0, 2)];
+  final absolute = dynamicLoads
+      ? kMinThicknessDynamicMm
+      : kMinThicknessStaticMm;
+  return byRatio < absolute ? absolute : byRatio;
+}
 
 /// The thickness for one panel, by the route its conditions allow.
 ///
