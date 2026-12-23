@@ -64,7 +64,7 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
           ? 'NO FOOTING'
           : 'BALANCED',
       stateColor: tone,
-      tabs: const ['Columns', 'Panels', 'Totals'],
+      tabs: const ['Columns', 'Panels', 'Tree', 'Totals'],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
       children: [
@@ -87,6 +87,45 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
           ..._panelRows(chain, selectedPanel),
         ],
         if (_tab == 2) ...[
+          const SectionLabel(
+            'The tree, level by level',
+            trailing: 'EVERY NUMBER SOURCED',
+          ),
+          for (final st in chain.stages)
+            SheetValue(
+              label: st.name,
+              value: st.totalKN.toStringAsFixed(2),
+              unit: 'kN',
+              source: st.perFloorKN > 0
+                  ? '${st.perFloorKN.toStringAsFixed(2)} kN a floor x '
+                        '${chain.floors} floors \u00b7 ${st.source}'
+                  : st.source,
+            ),
+          const SizedBox(height: 6),
+          SheetValue(
+            label: 'Slab against soil',
+            value: chain.firstToLastKN.toStringAsFixed(2),
+            unit: 'kN',
+            state: 'THE DIFFERENCE',
+            stateColor: context.palette.inkSoft,
+            source:
+                'the soil takes the floors plus the columns\' own weight; '
+                'the slabs are the floors alone, so the gap is the columns',
+          ),
+          SheetValue(
+            label: 'Columns with no footing',
+            value: chain.unfoundedBaseKN.toStringAsFixed(2),
+            unit: 'kN',
+            state: chain.unfoundedBaseKN > LoadChain.toleranceKN
+                ? 'NOT IN THE SOIL'
+                : 'NONE',
+            stateColor: chain.unfoundedBaseKN > LoadChain.toleranceKN
+                ? context.palette.review
+                : context.palette.pass,
+            source: 'the only line that leaves the last stage short',
+          ),
+        ],
+        if (_tab == 3) ...[
           const SectionLabel('The whole chain', trailing: 'OWN ENGINE'),
           SheetValue(
             label: 'Slab area the chain carries',

@@ -134,6 +134,28 @@ class ChainFooting {
 
 /// A check on one element: what came in, what went out, and whether the two
 /// agree.
+/// Where a stage's number came from: something the engineer typed, or a
+/// number the element above it produced.
+enum ChainSource { input, derived, clause }
+
+/// One level of the chain: its total, and the sentence that says what the
+/// total is made of.
+class ChainStage {
+  const ChainStage({
+    required this.name,
+    required this.perFloorKN,
+    required this.totalKN,
+    required this.source,
+    required this.kind,
+  });
+
+  final String name;
+  final double perFloorKN;
+  final double totalKN;
+  final String source;
+  final ChainSource kind;
+}
+
 class ChainCheck {
   const ChainCheck({
     required this.elementId,
@@ -233,6 +255,80 @@ class LoadChain {
   }
 
   /// The panel load for one floor: every panel's area times the areal load.
+  /// The chain, level by level, with what each level's number is made of and
+  /// where it came from.
+  ///
+  /// A chain that cannot say where each number came from is a list of numbers
+  /// standing beside each other. Every stage below names its source: an input,
+  /// a total of the stage above it, or the element that produced it.
+  List<ChainStage> get stages {
+    final perFloor = panelTotalKN;
+    final beamsPerFloor = _sum([
+      for (final e in elements)
+        if (e.kind == ChainKind.beam) e.id,
+    ]);
+    final out = <ChainStage>[
+      ChainStage(
+        name: 'Slab',
+        perFloorKN: perFloor,
+        totalKN: perFloor * floors,
+        source:
+            '${_f(panelAreaM2)} m2 of net slab x '
+            '${arealKNm2.toStringAsFixed(3)} kN/m2, over $floors floors',
+        kind: ChainSource.input,
+      ),
+      ChainStage(
+        name: 'Beams',
+        perFloorKN: beamsPerFloor,
+        totalKN: beamsPerFloor * floors,
+        source:
+            'the panels\' share by the 45 degree yield line, every beam, '
+            'every line',
+        kind: ChainSource.derived,
+      ),
+      ChainStage(
+        name: 'Columns',
+        perFloorKN: columnTotalPerFloorKN,
+        totalKN: columnTotalPerFloorKN * floors,
+        source: 'the continuous beams\' reactions at their supports',
+        kind: ChainSource.derived,
+      ),
+      ChainStage(
+        name: 'Columns\' own weight',
+        perFloorKN: 0,
+        totalKN: selfWeightKN,
+        source: 'each column, its section over its own length at 25 kN/m3',
+        kind: ChainSource.derived,
+      ),
+      ChainStage(
+        name: 'Footings',
+        perFloorKN: 0,
+        totalKN: columnTotalBaseKN + selfWeightKN,
+        source: 'each column\'s floors plus the column itself',
+        kind: ChainSource.derived,
+      ),
+      ChainStage(
+        name: 'Soil',
+        perFloorKN: 0,
+        totalKN: soilTotalKN,
+        source: 'the bearing pressure under every footing',
+        kind: ChainSource.derived,
+      ),
+    ];
+    return out;
+  }
+
+  /// What the columns that have no footing under them take, at the base. It is
+  /// the one line that makes the first and the last stage differ.
+  double get unfoundedBaseKN => noPathKN;
+
+  /// The first stage's total against the last one's, in kN.
+  double get firstToLastKN {
+    final s = stages;
+    if (s.isEmpty) return 0;
+    return s.last.totalKN - s.first.totalKN;
+  }
+
   double get panelTotalKN => panelAreaM2 * arealKNm2;
 
   /// What the columns take, per floor. Equal to [panelTotalKN] when the chain
@@ -263,9 +359,13 @@ class LoadChain {
     for (final e in elements) {
       if (e.kind != ChainKind.column) continue;
       final downstream = leavingFrom(e.id);
-      // The column's own edges are per floor; what lands on the ground is the
-      // base load, so the floors are multiplied in here once.
-      if (downstream.isEmpty) out += _sum([e.id]) * floors;
+      // The column's own edges are per floor except its own weight, which is
+      // one solid counted once: multiplying every edge by the floors would
+      // count the column five times.
+      if (downstream.isEmpty) {
+        final own = _sumFrom(kSelfWeight, e.id);
+        out += (_sum([e.id]) - own) * floors + own;
+      }
     }
     return out;
   }
