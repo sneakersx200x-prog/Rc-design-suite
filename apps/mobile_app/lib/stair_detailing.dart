@@ -457,6 +457,23 @@ class StairDetailer {
             'moment there is negative',
       ),
     );
+    // The landing's bars reach the beam or the wall that carries it: L_d is
+    // developed from the support face, so the bearing plus the support's own
+    // width has to be at least L_d, or the bar needs a hook.
+    final supportWidth = 250.0;
+    final availableIntoSupport = base.bearingMm + supportWidth;
+    checks.add(
+      StairCheck(
+        name: 'Landing bars anchored into their support',
+        passes: availableIntoSupport + 1e-6 >= ld,
+        detail:
+            '${availableIntoSupport.toStringAsFixed(0)} mm available (bearing '
+            '${base.bearingMm.toStringAsFixed(0)} plus the support '
+            '${supportWidth.toStringAsFixed(0)}), ${ld.toStringAsFixed(0)} mm of '
+            'L_d needed',
+        source: 'Eq 4-66 (4-50): L_d is developed from the support face',
+      ),
+    );
     checks.add(
       StairCheck(
         name: 'Anchorage into the landing',

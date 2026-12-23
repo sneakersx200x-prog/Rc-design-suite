@@ -94,4 +94,53 @@ void main() {
     final s4 = d.marks.firstWhere((m) => m.mark == 'S4');
     expect(s4.count, greaterThan(0));
   });
+
+  stacked();
+}
+
+// The stacked-flight clearance is computed per case, not a constant, and the
+// landing's bars are checked against the support that carries them.
+void stacked() {
+  test('the clearance changes with the storey, and is the geometry itself', () {
+    final a = _detail(
+      const StairSpaceInput(
+        openingLengthMm: 4000,
+        openingWidthMm: 2800,
+        floorHeightMm: 4900,
+      ),
+    );
+    final b = _detail(
+      const StairSpaceInput(
+        openingLengthMm: 4500,
+        openingWidthMm: 2800,
+        floorHeightMm: 5300,
+      ),
+    );
+    expect(a.space.flights, 3);
+    expect(b.space.flights, 3);
+    expect(a.clearanceMm, greaterThan(2100));
+    expect(b.clearanceMm, greaterThan(2100));
+    // A taller storey with the same flights lifts the third flight higher.
+    expect((a.clearanceMm - b.clearanceMm).abs(), greaterThan(50));
+
+    // And it is the geometry: the third flight starts a storey above the first,
+    // less its own rise.
+    final s = a.space;
+    final startOfThird = s.riseMm - s.risersPerFlight.last * s.riserMm;
+    expect(startOfThird, closeTo(2 * s.risersPerFlight.first * s.riserMm, 2));
+    expect(a.clearanceMm, lessThan(startOfThird));
+    expect(a.clearanceMm, greaterThan(startOfThird - a.waistMm - 500));
+  });
+
+  test('the landing bars are checked against the support that carries them', () {
+    final d = _detail();
+    final check = d.checks.firstWhere((c) => c.name.contains('their support'));
+    // A phi 12 bar at fcu 25 needs 639 mm; bearing 200 plus a 250 mm support
+    // gives 450, so the landing bar does not develop its length in a beam this
+    // wide and the check has to say so.
+    expect(d.ldMm, greaterThan(450));
+    expect(check.passes, isFalse);
+    expect(check.detail, contains('450'));
+    expect(check.detail, contains(d.ldMm.toStringAsFixed(0)));
+  });
 }
