@@ -9,6 +9,9 @@ import 'app_state.dart';
 // silently blank.
 
 const Map<String, String> _ar = {
+  // The portal frame's joint note.
+  "The joint is the part of the column inside the beam's depth, 6-6 on printed 6-64. k_j is table (6-15) on printed 6-67, read on continuity and on the faces the beams surround - two separate questions, and the type (1) or (2) of 6-6-1 is a third: it sets lambda to 1.0 or 1.25 in Eqs [6-57a] and [6-57b], never 1.5, which belongs to the shear walls of 6-8-3.": "الوصلة هي الجزء من العمود اللي جوّه عمق الكمرة، بند ٦-٦ على المطبوع ٦-٦٤. و\u2068k_j\u2069 جدول (٦-١٥) على المطبوع ٦-٦٧، بيتقري على الاستمرارية وعلى الأوش اللي الكمرات بتحيطها - سؤالين منفصلين، ونوع (١) أو (٢) بتاع ٦-٦-١ سؤال تالت: بيحدد \u2068lambda\u2069 بـ١٫٠ أو ١٫٢٥ في المعادلتين [6-57a] و[6-57b]، ومش ١٫٥ اللي بتاعة حوائط القص في ٦-٨-٣.",
+  // The portal frame's joint note.
   "The cover is his workbook's 50 mm and the depth to the steel is one and a half bar diameters, so every thickness here is the thickness his own sheet prints. The corrected rule - Table 4-13 and one bar diameter - is the second chip, and it comes out thinner.": 'الغطاء 50 مم زي ورقته، والعمق للحديد سيخ ونصف، فكل سمك هنا هو السمك اللي ورقته بتطبعه. القاعدة المصحّحة - جدول 4-13 وسيخ واحد - هي الشريحة التانية، وبتطلع أنحف.',
   // Footings: the cover the screen prints, with its table and its page.
   'The cover is exposure class {0}: {1} mm from Table 4-13 p 4-72, the general column for beams, columns and footings, and never less than the largest bar. {2} governs.': 'الغطا لقسم التعرض \u2068{0}\u2069: \u2068{1}\u2069 مم من جدول ٤-١٣ ص ٤-٧٢، العمود العام للكمرات والأعمدة والقواعد، ومش أقل من أكبر سيخ. \u2068{2}\u2069 هو الحاكم.',
