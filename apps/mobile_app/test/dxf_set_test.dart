@@ -1,0 +1,93 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/beam_loads.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/column_convergence.dart';
+import 'package:astruct/dxf/beam_dxf.dart';
+import 'package:astruct/dxf/column_dxf.dart';
+import 'package:astruct/dxf/dxf_set.dart';
+import 'package:astruct/dxf/footing_dxf.dart';
+import 'package:astruct/footing_engine.dart';
+import 'package:astruct/report/sections_pdf.dart';
+import 'package:astruct/schedule_engine.dart';
+import 'package:astruct/wall_engine.dart';
+import 'package:astruct/walls_screen.dart';
+
+import 'fixtures/his_project.dart';
+
+// The set: the same drawings the element modules make, on one sheet, each in its
+// own cell with its own name, and nothing cropped.
+void main() {
+  test('the set carries every drawing, in its own cell', () {
+    final model = hisProject().model;
+    final columns = SectionsPdfReport(
+      projectName: 'Set',
+      revision: 'A',
+      date: DateTime(2026, 12, 23),
+      isDemo: true,
+      columns: convergeColumns(model).design,
+      schedule: scheduleForModel(model),
+      footings: footingsForModel(model),
+      walls: designWalls(demoWalls, demoWallConfig),
+      slabMarkCount: 0,
+    );
+
+    final set = DxfSet(projectName: 'Test project');
+    var n = 0;
+    for (final g in columns.columns.groups.take(3)) {
+      set.add(
+        'Column ${g.code}',
+        ColumnDxf.fromGroup(
+          group: g,
+          config: columns.columns.config,
+          projectName: 'Test project',
+          date: DateTime(2026, 12, 23),
+        ).build(),
+      );
+      n++;
+    }
+    final line = model.beamLines.first;
+    final beam = designBeamLineWithLoads(model, line);
+    set.add(
+      'Beam ${line.name}',
+      BeamDxf(
+        line: line,
+        design: beam.design,
+        inputs: beam.inputs,
+        projectName: 'Test project',
+        date: DateTime(2026, 12, 23),
+      ).build(),
+    );
+    n++;
+    final footings = footingsForModel(model);
+    set.add(
+      'Footing ${footings.results.first.code}',
+      FootingDxf(
+        footing: footings.results.first,
+        config: footings.config,
+        projectName: 'Test project',
+        date: DateTime(2026, 12, 23),
+      ).build(),
+    );
+    n++;
+
+    final doc = set.build(date: DateTime(2026, 12, 23));
+    final text = doc.toDxf();
+
+    final out = Directory('/tmp/astruct-dxf');
+    if (!out.existsSync()) out.createSync(recursive: true);
+    File('${out.path}/set.dxf').writeAsStringSync(text);
+
+    // Every member is named on the sheet, and the count is on the strip.
+    expect(text.contains('$n drawings'), isTrue);
+    for (final m in set.members) {
+      expect(text.contains(m.name), isTrue, reason: '${m.name} is named');
+    }
+    // One frame per cell plus the strip.
+    expect(
+      text.split('\n').where((l) => l == 'LWPOLYLINE').length,
+      greaterThanOrEqualTo(n),
+    );
+  });
+}

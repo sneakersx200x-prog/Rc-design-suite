@@ -7,6 +7,7 @@ import 'package:astruct/column_convergence.dart';
 import 'package:astruct/dxf/beam_dxf.dart';
 import 'package:astruct/dxf/column_dxf.dart';
 import 'package:astruct/dxf/footing_dxf.dart';
+import 'package:astruct/dxf/dxf_set.dart';
 import 'package:astruct/dxf/pile_cap_dxf.dart';
 import 'package:astruct/dxf/slab_dxf.dart';
 import 'package:astruct/footing_engine.dart';
@@ -181,6 +182,32 @@ Map<String, String> _sheets() {
     date: DateTime(2026, 12, 23),
   ).build().toDxf();
 
+  // The set is a sheet too, and the newest one: it goes through the same guard.
+  final set = DxfSet(projectName: 'Guard');
+  for (final g in columns.columns.groups.take(2)) {
+    set.add(
+      'Column ${g.code}',
+      ColumnDxf.fromGroup(
+        group: g,
+        config: columns.columns.config,
+        projectName: 'Guard',
+        date: DateTime(2026, 12, 23),
+      ).build(),
+    );
+  }
+  set.add(
+    'Beam ${line.name}',
+    BeamDxf(
+      line: line,
+      design: beam.design,
+      inputs: beam.inputs,
+      projectName: 'Guard',
+      date: DateTime(2026, 12, 23),
+    ).build(),
+  );
+  out['set'] = set.build(date: DateTime(2026, 12, 23)).toDxf();
+
+
   return out;
 }
 
@@ -190,7 +217,7 @@ void main() {
   final sheets = _sheets();
 
   test('every sheet was built', () {
-    expect(sheets.keys, hasLength(6));
+    expect(sheets.keys, hasLength(7));
     for (final e in sheets.entries) {
       expect(e.value, contains('EOF'), reason: '${e.key} is a whole file');
     }

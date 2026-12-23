@@ -310,6 +310,74 @@ class DxfDocument {
     ),
   );
 
+  /// Adds another drawing to this one, moved by [dx] and [dy]: the sheet of a
+  /// set is an element's drawing placed at its own corner of the sheet.
+  void addDrawing(DxfDocument other, {double dx = 0, double dy = 0}) {
+    for (final l in other.layers) {
+      layer(l.name, l.color);
+    }
+    for (final e in other.entities) {
+      entities.add(_translated(e, dx, dy));
+    }
+  }
+
+  /// One entity, moved. Dimensions carry their own placement, so the axis
+  /// decides which of their numbers moves.
+  DxfEntity _translated(DxfEntity e, double dx, double dy) {
+    DxfPoint p(DxfPoint q) => DxfPoint(q.x + dx, q.y + dy);
+    return switch (e) {
+      DxfLine(:final a, :final b, :final layer) =>
+        DxfLine(p(a), p(b), layer: layer),
+      DxfPolyline(:final points, :final closed, :final layer) =>
+        DxfPolyline(points.map(p).toList(), layer: layer, closed: closed),
+      DxfCircle(:final centre, :final radiusMm, :final layer) =>
+        DxfCircle(p(centre), radiusMm, layer: layer),
+      DxfArc(:final centre, :final radiusMm, :final startDeg, :final endDeg, :final layer) =>
+        DxfArc(
+          p(centre),
+          radiusMm,
+          startDeg: startDeg,
+          endDeg: endDeg,
+          layer: layer,
+        ),
+      DxfSolid(:final a, :final b, :final c, :final d, :final layer) =>
+        DxfSolid(p(a), p(b), p(c), d: d == null ? null : p(d), layer: layer),
+      DxfText(:final text, :final at, :final heightMm, :final rotationDeg, :final align, :final layer) =>
+        DxfText(
+          text,
+          at: p(at),
+          heightMm: heightMm,
+          layer: layer,
+          rotationDeg: rotationDeg,
+          align: align,
+        ),
+      DxfDimension(
+        :final a,
+        :final b,
+        :final axis,
+        :final lineAtMm,
+        :final layer,
+        :final textHeightMm,
+        :final arrowMm,
+        :final textOverride,
+      ) =>
+        DxfDimension(
+          a: p(a),
+          b: p(b),
+          axis: axis,
+          lineAtMm: switch (axis) {
+            DxfDimAxis.x => lineAtMm + dy,
+            DxfDimAxis.y => lineAtMm + dx,
+            DxfDimAxis.aligned => lineAtMm,
+          },
+          layer: layer,
+          textHeightMm: textHeightMm,
+          arrowMm: arrowMm,
+          textOverride: textOverride,
+        ),
+    };
+  }
+
   /// The whole file as text. Callers write it as UTF-8 bytes: every non-ASCII
   /// character in this drawing is meant to be stored as itself.
   String toDxf() {
@@ -322,6 +390,9 @@ class DxfDocument {
     b.objects();
     return b.finish();
   }
+
+  /// The drawing's own bounding box, for placing it on a set's sheet.
+  ({double minX, double minY, double maxX, double maxY}) get extent => _extent();
 
   /// The drawing's own bounding box, so AutoCAD opens zoomed to the drawing
   /// rather than to the origin.
@@ -772,12 +843,16 @@ class _DxfBuilder {
 
   /// The handle of a dimension's block record. Fixed and reserved so the
   /// entity, the block and the record agree without a lookup.
+  /// The record's handle. The ranges are wide apart on purpose: a sheet with
+  /// more than sixteen dimensions ran the records into the block headers when
+  /// the two ranges were adjacent, and the file came back with duplicate
+  /// handles.
   static String _dimBlockRecord(int i) =>
-      (0xD0 + i).toRadixString(16).toUpperCase();
+      (0x100 + i).toRadixString(16).toUpperCase();
 
   /// The handle of a dimension's block header.
   static String _dimBlockHeader(int i) =>
-      (0xE0 + i).toRadixString(16).toUpperCase();
+      (0x4000 + i).toRadixString(16).toUpperCase();
 
   void blocks(List<DxfDimension> dims) {
     _g(0, 'SECTION');
