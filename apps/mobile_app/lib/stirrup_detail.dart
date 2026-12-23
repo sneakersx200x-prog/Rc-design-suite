@@ -105,6 +105,11 @@ class StirrupDetail {
     required this.outerKg,
     required this.innerTieCount,
     required this.innerKg,
+    this.confineLengthMm = 0,
+    this.storeyHeightMm = 0,
+    this.storeys = 0,
+    this.endZoneTies = 0,
+    this.midZoneTies = 0,
   });
 
   /// A rectangular or square tie on a section [bMm] by [hMm].
@@ -158,6 +163,46 @@ class StirrupDetail {
         innerTieCount: innerTieCount,
       );
 
+  /// A column's tie: the count is not passed in, it is what the zones give -
+  /// so many at each end of a storey, so many in the middle, over this many
+  /// storeys, plus the closing tie.
+  factory StirrupDetail.forColumn({
+    required double bMm,
+    required double hMm,
+    required double coverMm,
+    required double diaMm,
+    required double barDiaMm,
+    required double spacingMidMm,
+    required double spacingEndMm,
+    required double confineLengthMm,
+    required double storeyHeightMm,
+    required int storeys,
+    required int innerTieCount,
+  }) {
+    final endZone = (confineLengthMm / spacingEndMm).ceil();
+    final middle = math.max(
+        0,
+        ((storeyHeightMm - 2 * confineLengthMm) / spacingMidMm).ceil());
+    final count = storeys * (2 * endZone + middle) + 1;
+    return StirrupDetail._build(
+      shape: bMm == hMm ? TieShape.square : TieShape.rectangle,
+      bMm: bMm,
+      hMm: hMm,
+      coverMm: coverMm,
+      diaMm: diaMm,
+      barDiaMm: barDiaMm,
+      spacingMidMm: spacingMidMm,
+      spacingEndMm: spacingEndMm,
+      count: count,
+      innerTieCount: innerTieCount,
+      confineLengthMm: confineLengthMm,
+      storeyHeightMm: storeyHeightMm,
+      storeys: storeys,
+      endZoneTies: endZone,
+      midZoneTies: middle,
+    );
+  }
+
   factory StirrupDetail._build({
     required TieShape shape,
     required double bMm,
@@ -169,6 +214,11 @@ class StirrupDetail {
     required double spacingEndMm,
     required int count,
     required int innerTieCount,
+    double confineLengthMm = 0,
+    double storeyHeightMm = 0,
+    int storeys = 0,
+    int endZoneTies = 0,
+    int midZoneTies = 0,
   }) {
     final widthNet = bMm - 2 * coverMm;
     final depthNet = hMm - 2 * coverMm;
@@ -196,6 +246,11 @@ class StirrupDetail {
       outerKg: outer,
       innerTieCount: innerTieCount,
       innerKg: outer * innerTieWeightFactor * innerTieCount,
+      confineLengthMm: confineLengthMm,
+      storeyHeightMm: storeyHeightMm,
+      storeys: storeys,
+      endZoneTies: endZoneTies,
+      midZoneTies: midZoneTies,
     );
   }
 
@@ -240,4 +295,29 @@ class StirrupDetail {
   /// The tie runs at one spacing in the middle of the storey and closer at each
   /// end; where the two are equal the detail says one number, not two.
   bool get oneSpacing => spacingMidMm == spacingEndMm;
+
+  // ---- where the ties sit down a storey -----------------------------------
+  // A column's ties are closer over the confinement length at each end of a
+  // storey than they are in the middle. The lap zone is the bottom one: that is
+  // where the longitudinal bars are spliced, and the code's confinement length
+  // covers it. The counts below are the engine's own, so the elevation's zones
+  // and the schedule's count are the same arithmetic.
+
+  /// The length tied at each end of a storey.
+  final double confineLengthMm;
+
+  /// One storey's clear height, and how many storeys this group covers.
+  final double storeyHeightMm;
+  final int storeys;
+
+  /// Ties in one end zone, and in the middle of one storey.
+  final int endZoneTies;
+  final int midZoneTies;
+
+  int get tiesPerStorey => 2 * endZoneTies + midZoneTies;
+
+  /// The count the zones add up to: every storey, plus the closing tie.
+  int get countFromZones => storeys * tiesPerStorey + 1;
+
+  bool get hasZones => storeys > 0 && storeyHeightMm > 0;
 }

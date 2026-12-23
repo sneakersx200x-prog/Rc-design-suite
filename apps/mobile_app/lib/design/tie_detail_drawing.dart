@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
+import '../l10n.dart';
 import '../stirrup_detail.dart';
 import 'tokens.dart';
 
@@ -316,11 +317,14 @@ class _SpacingPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final end = tie.spacingEndMm;
-    final mid = tie.spacingMidMm;
-    final span = end + mid * 2;
-    const left = 14.0, right = 42.0, top = 12.0, bottom = 10.0;
-    final s = math.min((size.height - top - bottom) / span,
+    // One storey, to scale, bottom at the base: the confinement length at each
+    // end with its closer ties, the middle with its own, and the bottom zone
+    // named, because that is the lap zone - where the longitudinal bars are
+    // spliced and where the closer ties are doing their work.
+    final storey = tie.storeyHeightMm > 0 ? tie.storeyHeightMm : 1.0;
+    final confine = tie.confineLengthMm.clamp(0.0, storey / 2);
+    const left = 52.0, right = 60.0, top = 12.0, bottom = 12.0;
+    final s = math.min((size.height - top - bottom) / storey,
         (size.width - left - right) / math.max(tie.bMm, 1));
     final w = tie.bMm * s;
     final ox = left + (size.width - left - right - w) / 2;
@@ -336,46 +340,86 @@ class _SpacingPainter extends CustomPainter {
       ..color = Sheet.p.muted.withValues(alpha: 0.85);
     final steel = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.7
+      ..strokeWidth = 1.5
       ..strokeCap = StrokeCap.round
       ..color = _light ? const Color(0xFF8A6410) : const Color(0xFFE0B44A);
 
-    final topY = base - span * s - 6;
-    canvas.drawLine(Offset(ox, base), Offset(ox, topY), face);
-    canvas.drawLine(Offset(ox + w, base), Offset(ox + w, topY), face);
+    // The two confinement zones, shaded so the spacing change is visible before
+    // a single number is read.
+    for (final from in [0.0, storey - confine]) {
+      canvas.drawRect(
+          Rect.fromLTRB(ox, base - (from + confine) * s, ox + w, base - from * s),
+          Paint()..color = Sheet.p.review.withValues(alpha: 0.10));
+    }
 
-    final ys = <double>[0, end, end + mid, end + mid * 2];
-    for (var i = 0; i < ys.length; i++) {
-      final yy = base - ys[i] * s;
-      canvas.drawLine(Offset(ox, yy), Offset(ox + w, yy), steel);
-      // The hook seen end-on: a short tick into the core, on alternate sides, so
-      // the elevation shows the hooks changing corner from one tie to the next.
-      final left = i.isEven;
-      canvas.drawLine(Offset(ox, yy), Offset(ox + (left ? 7 : 3), yy), steel);
-      canvas.drawLine(Offset(ox + w, yy), Offset(ox + w - (left ? 3 : 7), yy), steel);
+    canvas.drawLine(Offset(ox, base), Offset(ox, base - storey * s), face);
+    canvas.drawLine(Offset(ox + w, base), Offset(ox + w, base - storey * s), face);
+
+    // The ties are drawn as a scheme, not one line per tie: at 100 mm over a
+    // 3 m storey the real spacing is four pixels and thirty ties read as a
+    // ladder. Each zone shows a few of its ties and carries its own spacing, so
+    // the drawing says where the closer ties are and how far apart, which is
+    // what it is for.
+    final zones = <(double, double, double, int)>[
+      (0, confine, tie.spacingEndMm, tie.endZoneTies),
+      (confine, storey - confine, tie.spacingMidMm, tie.midZoneTies),
+      (storey - confine, storey, tie.spacingEndMm, tie.endZoneTies),
+    ];
+    for (final (from, to, _, count) in zones) {
+      final shown = count.clamp(1, 4);
+      for (var i = 0; i <= shown; i++) {
+        final y = from + (to - from) * (i / shown);
+        final yy = base - y * s;
+        canvas.drawLine(Offset(ox, yy), Offset(ox + w, yy), steel);
+        final leftSide = i.isEven;
+        canvas.drawLine(Offset(ox, yy), Offset(ox + (leftSide ? 6 : 2), yy), steel);
+        canvas.drawLine(Offset(ox + w, yy), Offset(ox + w - (leftSide ? 2 : 6), yy), steel);
+      }
+    }
+
+    // The spacings at the left, one per zone; the zone lengths at the right,
+    // with the storey's own height outside them. Two sides, so nothing has to
+    // share a column of numbers.
+    for (final (from, to, spacing, _) in zones) {
+      _text(canvas, mm(spacing), Offset(ox - 26, base - (from + to) / 2 * s),
+          rotate: -math.pi / 2);
     }
 
     final dx = ox + w + 8;
-    void gap(double from, double to, String text) {
+    void zone(double from, double to, String text) {
       final a = base - from * s, b = base - to * s;
       canvas.drawLine(Offset(dx, a), Offset(dx, b), dim);
       canvas.drawLine(Offset(dx - 3, a), Offset(dx + 3, a), dim);
       canvas.drawLine(Offset(dx - 3, b), Offset(dx + 3, b), dim);
-      _text(canvas, text, Offset(dx + 3, (a + b) / 2));
+      _text(canvas, text, Offset(dx + 5, (a + b) / 2), alignLeft: true);
     }
 
-    gap(0, end, mm(end));
-    gap(end, end + mid, mm(mid));
+    zone(0, confine, mm(confine));
+    zone(storey - confine, storey, mm(confine));
+
+    // The storey's own height, outside the two zone dimensions.
+    final tx = dx + 26;
+    canvas.drawLine(Offset(tx, base), Offset(tx, base - storey * s), dim);
+    canvas.drawLine(Offset(tx - 3, base), Offset(tx + 3, base), dim);
+    canvas.drawLine(
+        Offset(tx - 3, base - storey * s), Offset(tx + 3, base - storey * s), dim);
+    _text(canvas, mm(storey), Offset(tx + 4, base - storey * s / 2),
+        rotate: -math.pi / 2);
+
+    // The bottom zone, named: the lap zone.
+    _text(canvas, tr('LAP'), Offset(ox - 44, base - confine * s / 2),
+        rotate: -math.pi / 2);
   }
 
-  void _text(Canvas canvas, String text, Offset at) {
+  void _text(Canvas canvas, String text, Offset at,
+      {double rotate = 0, bool alignLeft = false}) {
     final tp = TextPainter(
       text: TextSpan(
         text: text,
         style: TextStyle(
           fontFamily: 'Manrope',
           fontFamilyFallback: const ['NotoSansArabic'],
-          fontSize: 8,
+          fontSize: 7.5,
           letterSpacing: 0.2,
           fontWeight: FontWeight.w600,
           color: Sheet.p.inkSoft,
@@ -383,7 +427,11 @@ class _SpacingPainter extends CustomPainter {
       ),
       textDirection: TextDirection.ltr,
     )..layout();
-    tp.paint(canvas, Offset(at.dx, at.dy - tp.height / 2));
+    canvas.save();
+    canvas.translate(at.dx, at.dy);
+    if (rotate != 0) canvas.rotate(rotate);
+    tp.paint(canvas, Offset(alignLeft ? 0 : -tp.width / 2, -tp.height / 2));
+    canvas.restore();
   }
 
   @override

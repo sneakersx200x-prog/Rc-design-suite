@@ -190,6 +190,24 @@ void main() {
       }
     });
 
+    test('the zones add up to the count the schedule prints', () {
+      // The elevation's zones and the schedule's count are one arithmetic: so
+      // many at each end of a storey, so many in the middle, over the storeys,
+      // plus the closing tie.
+      for (final g in design.groups) {
+        final t = g.tie;
+        expect(t.hasZones, isTrue, reason: g.code);
+        expect(t.count, t.countFromZones, reason: '${g.code} zones vs count');
+        expect(t.tiesPerStorey, 2 * t.endZoneTies + t.midZoneTies,
+            reason: g.code);
+        expect(t.storeys, greaterThan(0), reason: g.code);
+        // The ties in the end zones sit at the end spacing, and there are as
+        // many of them as the confinement length allows.
+        expect(t.endZoneTies, (t.confineLengthMm / t.spacingEndMm).ceil(),
+            reason: g.code);
+      }
+    });
+
     test('the inner-tie allowance is still his 0.6 per inner tie', () {
       for (final g in design.groups) {
         final inner = (g.barCount > 6 ? 1 : 0) + (g.barCount >= 12 ? 1 : 0);

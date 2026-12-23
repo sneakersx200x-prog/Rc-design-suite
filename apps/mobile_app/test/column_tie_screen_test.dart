@@ -146,6 +146,21 @@ void main() {
 
     // The row above the detail prints the same length, in millimetres.
     expect(printed, contains(tie.cutLengthMm.toStringAsFixed(0)));
+
+    // The zones the elevation draws and the count in the table are one sum.
+    expect(tie.count, tie.countFromZones);
+    expect(
+        printed,
+        contains(trf('Per storey: {0} ties in each end zone at {1} mm, {2} in the middle at {3} mm, so {4} ties a '
+            'storey; {5} storeys plus the closing tie is {6}, the count above.', [
+          sym('${tie.endZoneTies}'),
+          sym(tie.spacingEndMm.toStringAsFixed(0)),
+          sym('${tie.midZoneTies}'),
+          sym(tie.spacingMidMm.toStringAsFixed(0)),
+          sym('${tie.tiesPerStorey}'),
+          sym('${tie.storeys}'),
+          sym('${tie.count}'),
+        ])));
   });
 
   testWidgets('the section drawing is given the design\'s cover', (tester) async {
