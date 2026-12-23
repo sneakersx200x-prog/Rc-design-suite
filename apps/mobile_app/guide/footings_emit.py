@@ -17,7 +17,10 @@ for el in d['elements']:
     for s in el['steps']:
         md.append("### %s. %s" % (s['n'], s['title']))
         if s['cell']: md.append("- **الخانة:** %s" % s['cell'])
-        for r,p in s['clauses']: md.append("- **الكود:** %s — ص.%s" % (r,p))
+        multi = len(s['clauses']) > 1
+        for i, (r,p) in enumerate(s['clauses'], 1):
+            lab = ('الكود (%d)' % i) if multi else 'الكود'
+            md.append("- **%s:** %s — ص.%s" % (lab, r, p))
         md += ["- **الفحص:** %s" % s['check'], "- **الحالة:** %s" % ST[s['status']]]
         if s['note']: md.append("- **ملاحظة:** %s" % s['note'])
         md.append("")
