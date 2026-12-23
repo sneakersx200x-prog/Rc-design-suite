@@ -123,6 +123,20 @@ Wired, on `feat/geo-agg-2`:
   pile capacity with its disclosure.
 - Both harnesses pin their check count, so a case that stops running fails.
 
+Functions written, tested and called by nothing in the app (each carries a
+`NOT WIRED` marker in the source):
+
+| Function | Reachable from |
+| --- | --- |
+| `spacingAudit` | `beamSpacingAudit`, `footingSpacingAudit` - both also unwired |
+| `beamSpacingAudit` | tests only |
+| `footingSpacingAudit` | tests only |
+| `barsForArea` | `beamSpacingAudit` |
+| `spacingFixes` | `spacingAudit`, `footingSpacingAudit` |
+
+A function that nothing calls gives the same assurance as no function at all,
+which is why they are marked rather than assumed done.
+
 Not wired yet:
 
 - No element's design calls the audit. The beam, column, slab, footing, pile-cap

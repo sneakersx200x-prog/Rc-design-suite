@@ -16,6 +16,9 @@ import 'dart:math' as math;
 
 import 'aggregate_engine.dart';
 
+// NOT WIRED: nothing in the app calls this yet. It is tested and it is right,
+// and until an element's screen calls it, it guards nothing. Listed in
+// docs/notes/aggregate-and-piles.md under "what is wired and what is not".
 /// Bars needed for an area, at one diameter.
 int barsForArea(double asMm2, double barDiaMm) {
   if (barDiaMm <= 0) return 0;
@@ -23,6 +26,9 @@ int barsForArea(double asMm2, double barDiaMm) {
   return (asMm2 / area).ceil();
 }
 
+// NOT WIRED: nothing in the app calls this yet. It is tested and it is right,
+// and until an element's screen calls it, it guards nothing. Listed in
+// docs/notes/aggregate-and-piles.md under "what is wired and what is not".
 /// A beam's bottom steel: one row unless the caller says otherwise.
 ///
 /// The count comes from the area the flexure asked for, the clear spacing from
@@ -51,6 +57,9 @@ SpacingAudit beamSpacingAudit({
   );
 }
 
+// NOT WIRED: nothing in the app calls this yet. It is tested and it is right,
+// and until an element's screen calls it, it guards nothing. Listed in
+// docs/notes/aggregate-and-piles.md under "what is wired and what is not".
 /// A footing's mesh: the engine already gives the centre-to-centre spacing, so
 /// the clear spacing is that less one bar.
 SpacingAudit footingSpacingAudit({

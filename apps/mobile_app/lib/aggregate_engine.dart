@@ -657,6 +657,9 @@ class SpacingAudit {
       'بيدخل جوه ${_mm(0)} — القطاع نفسه محتاج مراجعة';
 }
 
+// NOT WIRED: nothing in the app calls this yet. It is tested and it is right,
+// and until an element's screen calls it, it guards nothing. Listed in
+// docs/notes/aggregate-and-piles.md under "what is wired and what is not".
 /// The clear spacing a row of bars leaves, and whether that is enough.
 ///
 /// [widthMm] is the dimension the bars are laid across, [barsPerRow] the bars in
