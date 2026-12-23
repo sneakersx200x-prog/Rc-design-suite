@@ -54,6 +54,8 @@ class SheetDialog extends StatelessWidget {
       canPop: !confirmOnly,
       child: Dialog(
         backgroundColor: Colors.transparent,
+        // Dialog already lifts by the keyboard; adding the inset here as well
+        // counts it twice and pushes the actions off the top.
         insetPadding: const EdgeInsets.symmetric(horizontal: 24),
         child: Container(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 14),
@@ -68,28 +70,46 @@ class SheetDialog extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                title,
-                style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: context.palette.ink,
+              // The words and the field take the room that is left and scroll
+              // inside it; the pair of actions below does not scroll. A dialog
+              // whose whole column scrolls still puts its buttons past the
+              // bottom at a large font, which is the state he reported: the
+              // keyboard up, the buttons on the screen edge and dead to touch.
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: TextStyle(
+                          fontFamily: 'Manrope',
+                          fontFamilyFallback: ['NotoSansArabic'],
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                          color: context.palette.ink,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        body,
+                        style: TextStyle(
+                          fontFamily: 'Manrope',
+                          fontFamilyFallback: ['NotoSansArabic'],
+                          fontSize: 12.5,
+                          height: 1.55,
+                          color: context.palette.inkSoft,
+                        ),
+                      ),
+                      if (field != null) ...[
+                        const SizedBox(height: 16),
+                        field!,
+                      ],
+                    ],
+                  ),
                 ),
               ),
-              const SizedBox(height: 10),
-              Text(
-                body,
-                style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
-                  fontSize: 12.5,
-                  height: 1.55,
-                  color: context.palette.inkSoft,
-                ),
-              ),
-              if (field != null) ...[const SizedBox(height: 16), field!],
               const SizedBox(height: 18),
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,

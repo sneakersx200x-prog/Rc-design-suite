@@ -22,9 +22,7 @@ Future<void> _openAt(
     MaterialApp(
       theme: buildAstructTheme(Brightness.dark),
       builder: (c, child) => MediaQuery(
-        data: MediaQuery.of(c).copyWith(
-          textScaler: TextScaler.linear(scale),
-        ),
+        data: MediaQuery.of(c).copyWith(textScaler: TextScaler.linear(scale)),
         child: child!,
       ),
       home: Builder(
@@ -35,7 +33,8 @@ Future<void> _openAt(
                 context: c,
                 builder: (_) => const SheetDialog(
                   title: 'Rename project',
-                  body: 'The name is only for you: it is what the project is '
+                  body:
+                      'The name is only for you: it is what the project is '
                       'called in this list and in the file it is saved to.',
                   field: TextField(),
                 ),
@@ -54,8 +53,9 @@ Future<void> _openAt(
 
 void main() {
   for (final scale in [1.0, 1.5, 2.0]) {
-    testWidgets('SAVE and CANCEL can be pressed at text scale $scale',
-        (t) async {
+    testWidgets('SAVE and CANCEL can be pressed at text scale $scale', (
+      t,
+    ) async {
       await _openAt(t, scale: scale);
       for (final label in ['SAVE', 'CANCEL']) {
         expect(
@@ -66,19 +66,22 @@ void main() {
       }
     });
 
-    testWidgets('SAVE and CANCEL can be pressed with the keyboard up at $scale',
-        (t) async {
-      await _openAt(t, scale: scale, keyboard: 300);
-      for (final label in ['SAVE', 'CANCEL']) {
-        final reachable = find.text(label).hitTestable().evaluate().length;
-        final box = t.getRect(find.text(label));
-        expect(
-          reachable,
-          1,
-          reason: '$label is at ${box.top}..${box.bottom} on a 640-point '
-              'screen at text scale $scale and cannot be pressed',
-        );
-      }
-    });
+    testWidgets(
+      'SAVE and CANCEL can be pressed with the keyboard up at $scale',
+      (t) async {
+        await _openAt(t, scale: scale, keyboard: 300);
+        for (final label in ['SAVE', 'CANCEL']) {
+          final reachable = find.text(label).hitTestable().evaluate().length;
+          final box = t.getRect(find.text(label));
+          expect(
+            reachable,
+            1,
+            reason:
+                '$label is at ${box.top}..${box.bottom} on a 640-point '
+                'screen at text scale $scale and cannot be pressed',
+          );
+        }
+      },
+    );
   }
 }
