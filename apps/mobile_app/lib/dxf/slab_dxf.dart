@@ -42,72 +42,108 @@ class SlabDxf {
     final lx = design.shortSpan * 1000;
     final ly = design.longSpan * 1000;
 
-    _plan(doc, lx: lx, ly: ly);
-    final sectionX = lx + 1200;
-    _section(doc, x: sectionX, y: 0, lx: lx);
-    _labels(doc, x: sectionX, y: 0, lx: lx, ly: ly);
-    _title(doc, width: sectionX + lx + 900);
-    return doc;
-  }
-
-  void _plan(DxfDocument doc, {required double lx, required double ly}) {
-    doc.text('PLAN', x: 0, y: ly + 320, heightMm: 120, layer: DxfLayers.text);
-    doc.rect(0, 0, lx, ly, layer: DxfLayers.concrete);
-
     final bottomShort = chooseBar(design.asPosShort);
     final bottomLong = chooseBar(design.asPosLong);
     final topShort = chooseBar(design.asNegShort);
     final topLong = chooseBar(design.asNegLong);
 
-    // The bottom mat, both ways, at the spacing the design chose.
-    for (var y = 0.0; y <= ly; y += bottomLong.spacingMm) {
-      doc.line(0, y, lx, y, layer: DxfLayers.bars);
-    }
-    for (var x = 0.0; x <= lx; x += bottomShort.spacingMm) {
-      doc.line(x, 0, x, ly, layer: DxfLayers.links);
-    }
-
-    doc.dimension(
-      a: DxfPoint(0, 0),
-      b: DxfPoint(lx, 0),
-      axis: DxfDimAxis.x,
-      lineAtMm: -420,
-      layer: DxfLayers.dims,
+    // Two plans, because a slab has two mats and drawing both on one plan is
+    // how a fixer puts the top steel in the bottom.
+    _plan(
+      doc,
+      x: 0,
+      y: 0,
+      lx: lx,
+      ly: ly,
+      heading: 'BOTTOM MAT',
+      alongShort: bottomShort,
+      alongLong: bottomLong,
+      layerShort: DxfLayers.links,
+      layerLong: DxfLayers.bars,
+      mat: 'BOTTOM',
     );
-    doc.dimension(
-      a: DxfPoint(0, 0),
-      b: DxfPoint(0, ly),
-      axis: DxfDimAxis.y,
-      lineAtMm: -340,
-      layer: DxfLayers.dims,
+    final secondX = lx + 1400;
+    _plan(
+      doc,
+      x: secondX,
+      y: 0,
+      lx: lx,
+      ly: ly,
+      heading: 'TOP MAT',
+      alongShort: topShort,
+      alongLong: topLong,
+      layerShort: DxfLayers.bars,
+      layerLong: DxfLayers.links,
+      mat: 'TOP',
     );
+    final sectionX = secondX + lx + 1400;
+    _section(doc, x: sectionX, y: 0, lx: lx);
+    _labels(doc, x: sectionX, y: 0, lx: lx, ly: ly);
+    _title(doc, width: sectionX + lx + 1600);
+    return doc;
+  }
 
-    // The bar calls, on the sides they run along, as the sheet prints them.
+  void _plan(
+    DxfDocument doc, {
+    required double x,
+    required double y,
+    required double lx,
+    required double ly,
+    required String heading,
+    required BarLine alongShort,
+    required BarLine alongLong,
+    required String layerShort,
+    required String layerLong,
+    required String mat,
+  }) {
     doc.text(
-      'BOTTOM SHORT ${bottomShort.call}',
-      x: lx * 0.15,
-      y: -180,
+      heading,
+      x: x,
+      y: y + ly + 620,
+      heightMm: 120,
+      layer: DxfLayers.text,
+    );
+    doc.rect(x, y, lx, ly, layer: DxfLayers.concrete);
+
+    for (var at = 0.0; at <= ly; at += alongLong.spacingMm) {
+      doc.line(x, y + at, x + lx, y + at, layer: layerLong);
+    }
+    for (var at = 0.0; at <= lx; at += alongShort.spacingMm) {
+      doc.line(x + at, y, x + at, y + ly, layer: layerShort);
+    }
+
+    doc.dimension(
+      a: DxfPoint(x, y),
+      b: DxfPoint(x + lx, y),
+      axis: DxfDimAxis.x,
+      lineAtMm: y - 420,
+      layer: DxfLayers.dims,
+    );
+    doc.dimension(
+      a: DxfPoint(x, y),
+      b: DxfPoint(x, y + ly),
+      axis: DxfDimAxis.y,
+      lineAtMm: x - 340,
+      layer: DxfLayers.dims,
+    );
+
+    // The calls for this mat, outside the plan, each on the direction it runs.
+    doc.text(
+      '$mat SHORT ${alongShort.call}',
+      x: x + lx * 0.15,
+      y: y - 180,
       heightMm: 70,
       layer: DxfLayers.text,
     );
-    // The long-direction call sits outside the plan with a leader: written over
-    // the mesh it is read through forty bars.
-    final longAt = ly * 0.5;
-    doc.line(-60, longAt, -700, longAt, layer: DxfLayers.dims);
+    final longAt = y + ly * 0.5;
+    doc.line(x - 60, longAt, x - 700, longAt, layer: DxfLayers.dims);
     doc.text(
-      'BOTTOM LONG ${bottomLong.call}',
-      x: -720,
+      '$mat LONG ${alongLong.call}',
+      x: x - 720,
       y: longAt - 25,
       heightMm: 70,
       layer: DxfLayers.text,
       align: DxfAlign.right,
-    );
-    doc.text(
-      'TOP SHORT ${topShort.call}   TOP LONG ${topLong.call}',
-      x: lx * 0.15,
-      y: ly + 120,
-      heightMm: 70,
-      layer: DxfLayers.text,
     );
   }
 
@@ -136,17 +172,20 @@ class SlabDxf {
     final topShort = chooseBar(design.asNegShort);
     mat(y + coverMm + bottomShort.diameter / 2, bottomShort.diameter, bottomShort.spacingMm);
     mat(y + t - coverMm - topShort.diameter / 2, topShort.diameter, topShort.spacingMm);
+    // The two mats are named under the section, not against the sheet's edge:
+    // a label on the border is a label that gets cut when the sheet is plotted
+    // at a different scale.
     doc.text(
       'TOP ${topShort.call}',
-      x: x + lx + 120,
-      y: y + t - coverMm - 30,
+      x: x,
+      y: y - 200,
       heightMm: 60,
       layer: DxfLayers.text,
     );
     doc.text(
       'BOTTOM ${bottomShort.call}',
-      x: x + lx + 120,
-      y: y + coverMm - 20,
+      x: x,
+      y: y - 330,
       heightMm: 60,
       layer: DxfLayers.text,
     );

@@ -1,18 +1,23 @@
-import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/beam_loads.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/column_convergence.dart';
+import 'package:astruct/dxf/beam_dxf.dart';
+import 'package:astruct/dxf/column_dxf.dart';
+import 'package:astruct/dxf/footing_dxf.dart';
+import 'package:astruct/dxf/pile_cap_dxf.dart';
+import 'package:astruct/dxf/slab_dxf.dart';
+import 'package:astruct/footing_engine.dart';
+import 'package:astruct/pile_cap_engine.dart';
+import 'package:astruct/report/sections_pdf.dart';
+import 'package:astruct/schedule_engine.dart';
+import 'package:astruct/slab_two_way.dart';
+import 'package:astruct/wall_engine.dart';
+import 'package:astruct/walls_screen.dart';
 
-// A guard, not an eye. Every sheet the module draws is checked for the two
-// things a reader sees at once and a test can measure:
-//
-//   1. two texts whose boxes intersect, and
-//   2. a text whose box sits across a line that is not its own leader.
-//
-// The width of a text is estimated from its length and height: the DXF text
-// style is a fixed-width stroke font (txt.shx), so the estimate is close, and
-// the guard is deliberately strict - a false failure costs one layout change, a
-// missed one costs a drawing a man cannot read.
+import 'fixtures/his_project.dart';
 
 class _Text {
   _Text(this.text, this.x, this.y, this.height, this.rotation, this.layer,
@@ -103,31 +108,104 @@ bool _boxesIntersect(
   ({double l, double b, double r, double t}) b,
 ) => a.l < b.r && b.l < a.r && a.b < b.t && b.b < a.t;
 
+/// The sheets, built here and not read from another test's output: a guard
+/// that only checks what some earlier test happened to leave on disk passes
+/// without checking anything when that test runs last.
+Map<String, String> _sheets() {
+  final model = hisProject().model;
+  final out = <String, String>{};
+
+  final columns = SectionsPdfReport(
+    projectName: 'Guard',
+    revision: 'A',
+    date: DateTime(2026, 12, 23),
+    isDemo: true,
+    columns: convergeColumns(model).design,
+    schedule: scheduleForModel(model),
+    footings: footingsForModel(model),
+    walls: designWalls(demoWalls, demoWallConfig),
+    slabMarkCount: 0,
+  );
+  for (var i = 0; i < 2; i++) {
+    final g = columns.columns.groups[i];
+    out['column-${g.code}'] = ColumnDxf.fromGroup(
+      group: g,
+      config: columns.columns.config,
+      projectName: 'Guard',
+      date: DateTime(2026, 12, 23),
+    ).build().toDxf();
+  }
+
+  final line = model.beamLines.first;
+  final beam = designBeamLineWithLoads(model, line);
+  out['beam-${line.name}'] = BeamDxf(
+    line: line,
+    design: beam.design,
+    inputs: beam.inputs,
+    projectName: 'Guard',
+    date: DateTime(2026, 12, 23),
+  ).build().toDxf();
+
+  final footings = footingsForModel(model);
+  out['footing-${footings.results.first.code}'] = FootingDxf(
+    footing: footings.results.first,
+    config: footings.config,
+    projectName: 'Guard',
+    date: DateTime(2026, 12, 23),
+  ).build().toDxf();
+
+  out['pilecap-PC1'] = PileCapDxf(
+    design: PileCapDesign(PileCapInput.sampleCap()),
+    name: 'PC1',
+    projectName: 'Guard',
+    date: DateTime(2026, 12, 23),
+  ).build().toDxf();
+
+  out['slab-S1'] = SlabDxf(
+    design: designTwoWaySolid(
+      shortSpan: 4.75,
+      longSpan: 5.25,
+      wuKnm2: 12.5,
+      wDeadKnm2: 7.5,
+      wLiveKnm2: 2.0,
+      fcu: 30,
+      fy: 400,
+      coverMm: 20,
+      barMm: 10,
+      shortContinuity: 1,
+      longContinuity: 1,
+    ),
+    coverMm: 20,
+    panel: 'S1',
+    projectName: 'Guard',
+    date: DateTime(2026, 12, 23),
+  ).build().toDxf();
+
+  return out;
+}
+
 /// A text with no margin at all: the guard is meant to catch a number printed
 /// through another number, so the boxes are compared as they are.
 void main() {
-  final dir = Directory('/tmp/astruct-dxf');
-  test('no two texts on any sheet overlap', () {
-    if (!dir.existsSync()) {
-      // The element tests write the sheets; run them first.
-      return;
-    }
-    final files = dir
-        .listSync()
-        .whereType<File>()
-        .where((f) => f.path.endsWith('.dxf'))
-        .toList();
-    expect(files, isNotEmpty, reason: 'the element tests wrote the sheets');
+  final sheets = _sheets();
 
+  test('every sheet was built', () {
+    expect(sheets.keys, hasLength(6));
+    for (final e in sheets.entries) {
+      expect(e.value, contains('EOF'), reason: '${e.key} is a whole file');
+    }
+  });
+
+  test('no two texts on any sheet overlap', () {
     final problems = <String>[];
-    for (final f in files) {
-      final doc = _read(f.readAsStringSync());
+    for (final e in sheets.entries) {
+      final doc = _read(e.value);
       for (var i = 0; i < doc.texts.length; i++) {
         for (var j = i + 1; j < doc.texts.length; j++) {
           final a = doc.texts[i], b = doc.texts[j];
           if (_boxesIntersect(a.box, b.box)) {
             problems.add(
-              '${f.uri.pathSegments.last}: "${a.text}" at (${a.x.round()},${a.y.round()}) '
+              '${e.key}: "${a.text}" at (${a.x.round()},${a.y.round()}) '
               'overlaps "${b.text}" at (${b.x.round()},${b.y.round()})',
             );
           }
@@ -138,28 +216,19 @@ void main() {
   });
 
   test('no text sits across a line that is not its own leader', () {
-    if (!dir.existsSync()) return;
-    final files = dir
-        .listSync()
-        .whereType<File>()
-        .where((f) => f.path.endsWith('.dxf'))
-        .toList();
     final problems = <String>[];
-    for (final f in files) {
-      final doc = _read(f.readAsStringSync());
+    for (final e in sheets.entries) {
+      final doc = _read(e.value);
       for (final t in doc.texts) {
         final box = t.box;
-        final cx = (box.l + box.r) / 2, cy = (box.b + box.t) / 2;
         for (final ln in doc.lines) {
-          // Ignore the line if either end is inside the box: that is a leader
-          // arriving at the text, which is how a leader is drawn.
           bool inside(double x, double y) =>
               x > box.l && x < box.r && y > box.b && y < box.t;
           if (inside(ln.x1, ln.y1) || inside(ln.x2, ln.y2)) continue;
-          if (ln.layer == 'DIMS') continue; // extension lines belong to dims
-          if (_crosses(ln, box, cx, cy)) {
+          if (ln.layer == 'DIMS') continue;
+          if (_crosses(ln, box)) {
             problems.add(
-              '${f.uri.pathSegments.last}: "${t.text}" at (${t.x.round()},${t.y.round()}) '
+              '${e.key}: "${t.text}" at (${t.x.round()},${t.y.round()}) '
               'is crossed by a ${ln.layer} line',
             );
           }
@@ -171,8 +240,7 @@ void main() {
 }
 
 /// True when the segment passes through the box without ending in it.
-bool _crosses(_Line ln, ({double l, double b, double r, double t}) box, double cx, double cy) {
-  // Sample the segment: a segment that enters the box has a sample inside it.
+bool _crosses(_Line ln, ({double l, double b, double r, double t}) box) {
   const steps = 60;
   var inside = 0;
   for (var k = 1; k < steps; k++) {
@@ -181,6 +249,5 @@ bool _crosses(_Line ln, ({double l, double b, double r, double t}) box, double c
     final y = ln.y1 + (ln.y2 - ln.y1) * f;
     if (x > box.l && x < box.r && y > box.b && y < box.t) inside++;
   }
-  // A line that merely grazes a corner is not a crossed-out text.
   return inside >= 2;
 }
