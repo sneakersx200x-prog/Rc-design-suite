@@ -203,6 +203,7 @@ class StairLandingBeam {
 class StairDetail {
   const StairDetail({
     required this.space,
+    required this.restraint,
     required this.flights,
     required this.marks,
     required this.checks,
@@ -224,6 +225,12 @@ class StairDetail {
   });
 
   final StairSpaceResult space;
+
+  /// How the flight is held. The drawings read it: a cantilever's steel is at
+  /// the top face and its support is one end, and a section drawn as if it were
+  /// a simply supported slab is a section for a different stair.
+  final StairRestraint restraint;
+
   final List<StairFlight> flights;
   final List<StairBarMark> marks;
   final List<StairCheck> checks;
@@ -294,17 +301,11 @@ class StairDetailer {
     required StairSpaceResult space,
   }) {
     // A cantilever flight carries its steel over the support, not under
-    // midspan: every mark this file produces is a bottom mark with a crank, and
-    // a drawing that says "bottom" on a cantilever is a drawing that gets built
-    // upside down. The design is in the engine (ts = Lc/10, M = w Lc^2 / 2);
-    // the detailing for it is not written, so it refuses instead of guessing.
+    // midspan, so it is detailed on its own path: top bars over the support,
+    // top distribution, a nominal bottom mesh, and the top bar turned down at
+    // the free end. The design is the same engine (ts = Lc/10, M = w Lc^2 / 2).
     if (base.restraint == StairRestraint.cantilever) {
-      throw StairDetailUnsupported(
-        'A cantilever flight is designed (ts = Lc/10, M = w Lc^2 / 2) but not '
-        'detailed: the main steel of a cantilever sits over the support, and '
-        'this file only details bottom steel. No drawing is produced rather '
-        'than a drawing with the steel on the wrong face.',
-      );
+      return _cantilever(spaceInput: spaceInput, base: base, space: space);
     }
     // The bars are counted across the stair the space gave, not across the
     // default 1.20 m: a schedule that counts bars on a width the drawing does
@@ -313,6 +314,215 @@ class StairDetailer {
       spaceInput: spaceInput,
       base: base.copyWith(flightWidthM: space.widthMm / 1000),
       space: space,
+    );
+  }
+
+  /// The steel a cantilever flight is built with.
+  ///
+  /// A cantilever has no sagging zone: the moment is at the support and it is
+  /// negative, so every main bar is at the TOP face and every one of them is
+  /// anchored into the beam the flight hangs from. There is no clause for a
+  /// stair of any kind in ECP 2025; the section is designed under the slab
+  /// clause the app uses for the flight (6-2-1-1-1 to 6-2-1-3) with the
+  /// cantilever's own moment, and the detailing is practice, printed as
+  /// practice.
+  static StairDetail _cantilever({
+    required StairSpaceInput spaceInput,
+    required StairInput base,
+    required StairSpaceResult space,
+  }) {
+    final flights = _designFlights(spaceInput, base, space);
+    final worst = flights.reduce((a, b) => a.spanMm >= b.spanMm ? a : b);
+    final d = worst.design;
+    final theta = math.atan2(space.riserMm, space.treadMm);
+    final width = space.widthMm;
+
+    final ld = developmentLengthMm(
+      phiMm: base.barMm,
+      fy: base.fy,
+      fcu: base.fcu,
+      surface: BarSurface.deformed,
+      end: BarEnd.straight,
+      position: BarPosition.other,
+    );
+    // The top bar ends in a 90 degree bend into the beam: a hooked bar develops
+    // in 0.75 L_d, table 4-7, the same factor the landing bars use.
+    final ldHooked = developmentLengthMm(
+      phiMm: base.barMm,
+      fy: base.fy,
+      fcu: base.fcu,
+      surface: BarSurface.deformed,
+      end: BarEnd.hookU,
+      position: BarPosition.other,
+    );
+    final bendRadius = 2 * base.barMm;
+    final inclined = space.flightRunMm / math.cos(theta);
+    // The free end: the top bar turns down 90 degrees into the edge, which is
+    // engineering practice with no clause behind it.
+    final waist = worst.thicknessMm;
+    final freeEndDrop = waist - base.coverMm;
+    final supportMm = base.cantileverSupportMm;
+    final available = supportMm ?? 0.0;
+
+    final asMain = _areaFor(base.barMm, d.spacingMm);
+    final mainCount = (width / d.spacingMm).ceil() + 1;
+    final marks = <StairBarMark>[];
+    marks.add(
+      StairBarMark(
+        mark: 'C1',
+        role: 'main top over the support, turned down at the free end',
+        diameterMm: base.barMm,
+        spacingMm: d.spacingMm,
+        count: mainCount,
+        cutLengthMm: inclined + ldHooked + freeEndDrop,
+        shape: 'one crank',
+        position: 'top',
+        areaPerMetre: asMain,
+        source:
+            'As from the cantilever moment w L^2/2 on the slab clauses, '
+            '6-2-1-1-1 to 6-2-1-3; anchorage into the beam L_d with a 90 deg '
+            'bend, 0.75 L_d, Eq 4-66 (4-50) and table 4-7; the down-turn at the '
+            'free end is engineering practice — no clause',
+        lengthBreakdown:
+            '${inclined.round()} + ${ldHooked.round()} + '
+            '${freeEndDrop.round()}',
+      ),
+    );
+    final asDist = d.distribution;
+    final distDia = 8.0;
+    final spacingDist = _spacingFor(distDia, asDist, capMm: 200);
+    marks.add(
+      StairBarMark(
+        mark: 'C2',
+        role: 'top distribution, across the flight',
+        diameterMm: distDia,
+        spacingMm: spacingDist,
+        count: (inclined / spacingDist).ceil() + 1,
+        cutLengthMm: width,
+        shape: 'distribution',
+        position: 'top',
+        areaPerMetre: _areaFor(distDia, spacingDist),
+        source: 'a fifth of the main steel and four bars a metre, 6-2-1-3 item 7',
+      ),
+    );
+    marks.add(
+      StairBarMark(
+        mark: 'C3',
+        role: 'nominal bottom mesh, no sagging moment in a cantilever',
+        diameterMm: distDia,
+        spacingMm: 200,
+        count: (width / 200).ceil() + 1,
+        cutLengthMm: inclined,
+        shape: 'straight',
+        position: 'bottom',
+        areaPerMetre: _areaFor(distDia, 200),
+        source: 'minimum steel, 6-2-1-3 item 6: the section needs it even where '
+            'the moment does not',
+      ),
+    );
+    final nosingLength =
+        space.treadMm + space.riserMm - 2 * base.coverMm + 2 * 50;
+    marks.add(
+      StairBarMark(
+        mark: 'N1',
+        role: 'nosing bar, one per step, practice — no clause',
+        diameterMm: 8,
+        spacingMm: space.treadMm,
+        count: space.goingsPerFlightList.fold<int>(0, (a, b) => a + b),
+        cutLengthMm: nosingLength,
+        shape: 'nosing',
+        position: 'nosing',
+        areaPerMetre: 0,
+        source: 'practice — no clause: a bar at the nosing to hold the arris',
+      ),
+    );
+
+    final checks = <StairCheck>[
+      StairCheck(
+        name: 'Main steel at the top against required',
+        passes: asMain + 1e-6 >= d.asRequired,
+        detail: '${asMain.toStringAsFixed(0)} mm2/m provided, '
+            '${d.asRequired.toStringAsFixed(0)} mm2/m required for w L^2/2',
+        source: '6-2-1-1-1 to 6-2-1-3, on the cantilever moment',
+      ),
+      StairCheck(
+        name: 'Main bar spacing',
+        passes: d.spacingMm <= 200 + 1e-6,
+        detail: '${d.spacingMm.toStringAsFixed(0)} mm c/c against 200 mm',
+        source: '6-2-1-3 item 4',
+      ),
+      StairCheck(
+        name: 'Top bars anchored into the beam',
+        passes: supportMm != null && available + 1e-6 >= ldHooked,
+        unverified: supportMm == null,
+        detail: supportMm == null
+            ? 'the depth of the beam the flight hangs from is not known, so the '
+                'anchorage cannot be checked. What is the depth of that beam? '
+                '${ldHooked.toStringAsFixed(0)} mm of anchorage is needed with '
+                'the 90 deg bend'
+            : '${available.toStringAsFixed(0)} mm of beam available against '
+                '${ldHooked.toStringAsFixed(0)} mm needed with a 90 deg bend '
+                '(${ld.toStringAsFixed(0)} straight)',
+        source: 'Eq 4-66 (4-50); the bend factor 0.75 is table 4-7',
+      ),
+      StairCheck(
+        name: 'Down-turn at the free end fits the waist',
+        passes: base.coverMm + base.barMm + 2 * bendRadius <= waist,
+        detail: '${(base.coverMm + base.barMm + 2 * bendRadius).toStringAsFixed(0)}'
+            ' mm needed for cover, bar and the 90 deg bend, '
+            '${waist.toStringAsFixed(0)} mm waist',
+        source: 'practice: 4 phi internal bend diameter',
+      ),
+      StairCheck(
+        name: 'Waist from the cantilever span',
+        passes: waist + 1e-6 >= d.minThicknessMm,
+        detail: '${waist.toStringAsFixed(0)} mm against '
+            '${d.minThicknessMm.toStringAsFixed(0)} mm = Lc / 10',
+        source: 'reference p.27, S2 Cantilever: practice, not a code clause',
+      ),
+    ];
+
+    return StairDetail(
+      space: space,
+      restraint: base.restraint,
+      flights: flights,
+      marks: marks,
+      checks: checks,
+      crank: StairCrank(
+        angleDeg: space.slopeDeg,
+        bendRadiusMm: bendRadius,
+        bendProjectionMm: bendRadius * math.tan(math.pi / 4),
+        depthNeededMm: base.coverMm + base.barMm + 2 * bendRadius,
+        depthAvailableMm: waist,
+      ),
+      ldMm: ld,
+      ldHookedMm: ldHooked,
+      bearingMm: 0,
+      supportMm: supportMm ?? 0,
+      hookAngleDeg: 90,
+      availableMm: available,
+      totalMassKg: marks.fold<double>(0, (a, m) => a + m.massKg),
+      landingMm: 0,
+      waistMm: worst.thicknessMm,
+      coverMm: base.coverMm,
+      barDiaMm: base.barMm,
+      clearanceMm: stackedClearance(flights, base, space),
+      landingBeamDesign: null,
+      notes: [
+        'A cantilever flight is designed on w L^2/2 at its support and '
+            'Lc/10 for its waist (reference p.27: practice, not a clause), and '
+            'detailed by practice: the section is the slab clause, the '
+            'anchorage is Eq 4-66, and the down-turn at the free end has no '
+            'clause behind it.',
+        'Every main bar is at the TOP face and anchored into the beam the '
+            'flight hangs from: '
+            '${ldHooked.toStringAsFixed(0)} mm with a 90 deg bend against '
+            '${supportMm == null ? 'an unknown beam depth' : '${available.toStringAsFixed(0)} mm of beam'}.',
+        'WARNING: The reference notes allow riser 180 mm and going 260 mm '
+            '(p. 3), and a flight width of 1200 mm (p. 4). Both are outside '
+            'BC 119/2008, so a stair built to those notes alone is not '
+            'compliant. The checks above stop it.',
+      ],
     );
   }
 
@@ -895,6 +1105,7 @@ class StairDetailer {
 
     return StairDetail(
       space: space,
+      restraint: base.restraint,
       flights: flights,
       marks: marks,
       checks: checks,

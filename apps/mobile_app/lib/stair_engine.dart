@@ -72,6 +72,7 @@ class StairInput {
     this.coverMm = 20,
     this.landingBeam = false,
     this.landingSupport = LandingSupport.notStated,
+    this.cantileverSupportMm,
     this.type = StairType.waistSlab,
     this.thicknessMode = StairThicknessMode.auto,
   });
@@ -81,6 +82,12 @@ class StairInput {
   final double flightWidthM, thicknessMm, bearingMm, centrelineMm;
   final StairRestraint restraint;
   final LandingSupport landingSupport;
+
+  /// The depth of the beam the cantilever's top steel is anchored into, read
+  /// from the building model. A cantilever's whole moment arrives at that
+  /// support, so its depth is not a number this app may invent: null means the
+  /// model does not have it, and the detailing says so instead of guessing.
+  final double? cantileverSupportMm;
   final StairLoading loading;
   final double finishesKnm2, liveKnm2, fcu, fy;
   final double barMm, coverMm;
@@ -114,6 +121,7 @@ class StairInput {
     double? coverMm,
     bool? landingBeam,
     LandingSupport? landingSupport,
+    double? cantileverSupportMm,
     StairType? type,
     StairThicknessMode? thicknessMode,
   }) => StairInput(
@@ -134,6 +142,7 @@ class StairInput {
     coverMm: coverMm ?? this.coverMm,
     landingBeam: landingBeam ?? this.landingBeam,
     landingSupport: landingSupport ?? this.landingSupport,
+    cantileverSupportMm: cantileverSupportMm ?? this.cantileverSupportMm,
     type: type ?? this.type,
     thicknessMode: thicknessMode ?? this.thicknessMode,
   );
@@ -156,6 +165,7 @@ class StairInput {
     'coverMm': coverMm,
     'landingBeam': landingBeam,
     'landingSupport': landingSupport.name,
+    'cantileverSupportMm': cantileverSupportMm,
     'type': type.name,
     'thicknessMode': thicknessMode.name,
   };
@@ -187,6 +197,7 @@ class StairInput {
       (v) => v.name == j['landingSupport'],
       orElse: () => LandingSupport.notStated,
     ),
+    cantileverSupportMm: (j['cantileverSupportMm'] as num?)?.toDouble(),
     type: StairType.values.firstWhere(
       (e) => e.name == j['type'],
       orElse: () => StairType.waistSlab,

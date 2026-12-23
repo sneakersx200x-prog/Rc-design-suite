@@ -848,6 +848,52 @@ class _StairsScreenState extends State<StairsScreen> {
     );
   }
 
+  /// How the flight is held: the one choice that changes where the steel goes.
+  Widget _restraintRow(BuildContext context) {
+    const labels = {
+      StairRestraint.simplySupported: 'Simply supported',
+      StairRestraint.continuousOneEnd: 'Held one end',
+      StairRestraint.continuousBothEnds: 'Held both ends',
+      StairRestraint.cantilever: 'Cantilever',
+    };
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            tr('How the flight is held'),
+            style: TextStyle(fontSize: 11, color: context.palette.inkSoft),
+          ),
+          const SizedBox(height: 6),
+          SegmentedButton<StairRestraint>(
+            segments: [
+              for (final e in labels.entries)
+                ButtonSegment(value: e.key, label: Text(tr(e.value))),
+            ],
+            selected: {base.restraint},
+            showSelectedIcon: false,
+            onSelectionChanged: (v) =>
+                _setBase(base.copyWith(restraint: v.first)),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            tr(
+              'A cantilever puts every main bar at the top face, over the beam '
+              'it hangs from. The other three put them at the bottom with a '
+              'crank at the kink.',
+            ),
+            style: TextStyle(
+              fontSize: 9.5,
+              height: 1.4,
+              color: context.palette.muted,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   // ---------------------------------------------------------------------------
   // DRAWINGS — the four views, from one geometry.
   // ---------------------------------------------------------------------------
@@ -957,6 +1003,25 @@ class _StairsScreenState extends State<StairsScreen> {
         'mm',
       ),
       const SectionLabel('THE FLIGHT', trailing: 'MATERIALS AND LOADS'),
+      _restraintRow(context),
+      if (base.restraint == StairRestraint.cantilever) ...[
+        _numField(
+          context,
+          'Beam depth it hangs from',
+          base.cantileverSupportMm ?? 0,
+          (v) => _setBase(base.copyWith(cantileverSupportMm: v)),
+          'mm',
+        ),
+        _note(
+          context,
+          tr(
+            'A cantilever\'s whole moment arrives at the beam it hangs from, so '
+            'that depth is what its top bars are anchored into. Take it from '
+            'the beam in the model; 0 means the app does not know it, and the '
+            'anchorage check then asks instead of guessing.',
+          ),
+        ),
+      ],
       _numField(
         context,
         'Waist thickness',

@@ -25,6 +25,7 @@
 
 import 'dart:math' as math;
 
+import 'stair_engine.dart';
 import 'stair_detailing.dart';
 import 'stair_space.dart';
 
@@ -430,7 +431,170 @@ class StairDrawing {
   // ---------------------------------------------------------------------------
   // SIDE VIEW — the flight in profile: the slope, the waist, the cranks.
   // ---------------------------------------------------------------------------
+  /// The side view of a cantilever: the flight hangs from the beam at the top
+  /// and its free end is at the bottom. The steel is at the TOP face, runs the
+  /// slope, is anchored into the beam with a 90 degree bend, and turns down at
+  /// the free end. Nothing is drawn under the flight: there is no bottom landing
+  /// to draw.
+  static StairView _cantileverSideView(StairDetail detail) {
+    final space = detail.space;
+    final segs = <SheetSeg>[];
+    final texts = <SheetText>[];
+    final dims = <SheetDim>[];
+
+    final tread = space.treadMm;
+    final riser = space.riserMm;
+    final goings = math.max(1, space.totalRisers - 1);
+    final waist = detail.waistMm;
+    final cover = detail.coverMm;
+    final phi = detail.barDiaMm;
+    final theta = math.atan2(riser, tread);
+    final cosT = math.cos(theta);
+    final tanT = math.tan(theta);
+
+    // The nosing line: the free end is at x = 0, the beam at x = runEnd.
+    var x = 0.0, y = 0.0;
+    for (var k = 0; k < goings; k++) {
+      segs.add(SheetSeg(SheetPoint(x, y), SheetPoint(x + tread, y)));
+      segs.add(SheetSeg(SheetPoint(x + tread, y), SheetPoint(x + tread, y + riser)));
+      x += tread;
+      y += riser;
+    }
+    final runEnd = x;
+    final riseEnd = y;
+
+    double innerAt(double xx) => tanT * xx - riser;
+    final soffitDrop = waist / cosT;
+    double soffitAt(double xx) => innerAt(xx) - soffitDrop;
+
+    // The slab: its soffit and its ends. The beam at the top end is drawn as
+    // deep as the model says, or as a dashed question when it does not.
+    segs.add(SheetSeg(SheetPoint(0, soffitAt(0)), SheetPoint(runEnd, soffitAt(runEnd))));
+    segs.add(SheetSeg(SheetPoint(0, innerAt(0)), SheetPoint(0, soffitAt(0))));
+    segs.add(
+      SheetSeg(
+        SheetPoint(0, innerAt(0)),
+        SheetPoint(runEnd, innerAt(runEnd)),
+        dashed: true,
+        layer: SheetLayer.hidden,
+      ),
+    );
+    final beamDepth = detail.supportMm > 0 ? detail.supportMm : 400.0;
+    segs.addAll(
+      _rect(
+        runEnd,
+        riseEnd - riser - beamDepth,
+        math.max(240.0, detail.supportMm),
+        beamDepth,
+      ).map(
+        (s) => detail.supportMm > 0
+            ? s
+            : SheetSeg(s.a, s.b, dashed: true, layer: SheetLayer.hidden),
+      ),
+    );
+    texts.add(
+      SheetText(
+        SheetPoint(runEnd - 620, riseEnd - riser - beamDepth - 70),
+        detail.supportMm > 0
+            ? 'BEAM ${detail.supportMm.round()} DEEP, FROM THE MODEL'
+            : 'BEAM DEPTH NOT KNOWN — ASKED ON THE SCREEN',
+        heightMm: 36,
+      ),
+    );
+
+    // The main top bar: the top face, the slope, the 90 degree bend into the
+    // beam, and the down-turn at the free end.
+    final barLine = cover + phi / 2;
+    double topFaceAt(double xx) => innerAt(xx) - barLine / cosT;
+    final freeDrop = waist - cover;
+    segs.add(
+      SheetSeg(
+        SheetPoint(0, topFaceAt(0) - freeDrop),
+        SheetPoint(0, topFaceAt(0)),
+        strong: true,
+        layer: SheetLayer.rebar,
+      ),
+    );
+    segs.add(
+      SheetSeg(
+        SheetPoint(0, topFaceAt(0)),
+        SheetPoint(runEnd, topFaceAt(runEnd)),
+        strong: true,
+        layer: SheetLayer.rebar,
+      ),
+    );
+    segs.add(
+      SheetSeg(
+        SheetPoint(runEnd, topFaceAt(runEnd)),
+        SheetPoint(runEnd + detail.ldHookedMm, topFaceAt(runEnd)),
+        strong: true,
+        layer: SheetLayer.rebar,
+      ),
+    );
+    texts.add(
+      SheetText(SheetPoint(runEnd * 0.06, riseEnd * 0.86), 'C1 TOP, EVERY BAR',
+          heightMm: 40),
+    );
+    texts.add(
+      SheetText(
+        SheetPoint(runEnd * 0.06, riseEnd * 0.78),
+        'L_d ${detail.ldHookedMm.round()} HORIZONTAL IN THE BEAM · '
+        'DOWN-TURN ${freeDrop.round()} AT THE FREE END',
+        heightMm: 36,
+      ),
+    );
+    texts.add(
+      SheetText(SheetPoint(runEnd * 0.06, riseEnd * 0.70), 'C2 TOP DISTRIBUTION',
+          heightMm: 36),
+    );
+    dims.add(
+      SheetDim(
+        const SheetPoint(0, 0),
+        SheetPoint(runEnd, 0),
+        'RUN ${(runEnd / 1000).toStringAsFixed(2)} m',
+        offset: -160,
+      ),
+    );
+    dims.add(
+      SheetDim(
+        SheetPoint(runEnd, 0),
+        SheetPoint(runEnd, riseEnd),
+        'RISE ${(riseEnd / 1000).toStringAsFixed(2)} m',
+        offset: 140,
+      ),
+    );
+    texts.add(
+      const SheetText(SheetPoint(0, -460), 'SIDE VIEW', heightMm: 90, bold: true),
+    );
+    texts.add(
+      SheetText(
+        SheetPoint(0, -340),
+        'CANTILEVER · WAIST ${waist.round()} · COVER ${cover.round()} · '
+        'ALL STEEL AT THE TOP',
+        heightMm: 45,
+      ),
+    );
+
+    return StairView(
+      title: 'SIDE VIEW',
+      segs: segs,
+      texts: texts,
+      arrows: const [],
+      dims: dims,
+      widthMm: runEnd + math.max(240.0, detail.supportMm),
+      heightMm: riseEnd + 520,
+      direction: 1,
+      note:
+          'A cantilever hangs from the beam at the top: the steel is at the top '
+          'face, anchored into the beam, and turned down at the free end. There '
+          'is no bottom landing and no bottom main steel.',
+    );
+  }
+
   static StairView sideView(StairDetail detail) {
+    if (detail.restraint == StairRestraint.cantilever) {
+      return _cantileverSideView(detail);
+    }
     final space = detail.space;
     final segs = <SheetSeg>[];
     final texts = <SheetText>[];
@@ -922,8 +1086,11 @@ class StairDrawing {
       ),
     );
 
-    // The bottom layer: the main bars at their spacing, at the cover.
-    final barY = cover + phi / 2;
+    // A cantilever's main bars are at the top face, because that is where its
+    // moment is. A section drawn with them at the bottom is a section of a
+    // different stair.
+    final cantilever = detail.restraint == StairRestraint.cantilever;
+    final barY = cantilever ? waist - cover - phi / 2 : cover + phi / 2;
     for (var x = spacing / 2; x < w; x += spacing) {
       segs.add(
         SheetSeg(
@@ -936,15 +1103,15 @@ class StairDrawing {
     }
     texts.add(
       SheetText(
-        SheetPoint(spacing * 0.5, barY - 30),
-        'S1',
+        SheetPoint(spacing * 0.5, cantilever ? barY + 22 : barY - 30),
+        cantilever ? 'C1' : 'S1',
         heightMm: 26,
         align: SheetAlign.centre,
       ),
     );
 
     // The distribution bars sit above the main bars, running across the cut.
-    final distY = cover + phi + 12;
+    final distY = cantilever ? waist - cover - phi - 12 : cover + phi + 12;
     segs.add(
       SheetSeg(
         SheetPoint(0, distY),
@@ -953,7 +1120,13 @@ class StairDrawing {
         layer: SheetLayer.rebar,
       ),
     );
-    texts.add(SheetText(SheetPoint(20, distY + 18), 'S3', heightMm: 26));
+    texts.add(
+      SheetText(
+        SheetPoint(20, cantilever ? distY - 26 : distY + 18),
+        cantilever ? 'C2' : 'S3',
+        heightMm: 26,
+      ),
+    );
 
     dims.add(
       SheetDim(
