@@ -393,7 +393,7 @@ void main() {
       //
       //   AA11 divides by Y11 = CHOOSE(D11, beta_int, beta_edge, beta_cor),
       //   and Tables C34-C36 hold 1.15 / 1.30 / 1.50, which are 6-2-5-7-3's
-      //   flat-slab factors; 4-2-4-2-3 has no beta.
+      //   flat-slab factors; 4-2-2-3 has no beta.
       //   Z11 = qcup * MIN(1, 0.5 + min/max), a cap the printed 4-46-ب does not
       //   have, and it is unsafe above a 3:1 column.
       //   The sheet computes qcup live (Loads C12 = qp_k * SQRT(fcu/gam_c),
@@ -402,7 +402,7 @@ void main() {
       //
       // So on the beta and the 1.0 cap the sheet and the engine were both
       // against the clause, and on fcu the engine alone was wrong. The engine
-      // now follows 4-2-4-2-3 with alpha by column position; the sheet's number
+      // now follows 4-2-2-3 with alpha by column position; the sheet's number
       // is kept here, named as the sheet's, and the divergence is asserted with
       // its direction so neither side can drift silently.
       expect(

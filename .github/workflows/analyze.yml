@@ -91,6 +91,13 @@ jobs:
             exit 1
           fi
 
+      # A clause number is a claim about the code, and 4-2-4-2-3 was cited for
+      # punching in six places while no such clause exists. This refuses a
+      # number known to be wrong, and refuses a number nobody has added to the
+      # verified list.
+      - name: Citations
+        run: python3 tool/citecheck.py
+
       - name: Analyze
         run: flutter analyze --no-fatal-infos
 

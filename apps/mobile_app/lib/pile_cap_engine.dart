@@ -48,7 +48,7 @@ class PileCapInput {
   final double fcu, fy, gammaC, gammaS;
 
   /// The column's position on the cap: 1 interior, 2 edge, 3 corner. It selects
-  /// alpha in 4-46-a of 4-2-4-2-3, which 6-7-2-3-1 (printed 6-71) puts caps
+  /// alpha in 4-46-a of 4-2-2-3, which 6-7-2-3-1 (printed 6-71) puts caps
   /// under by name. It was not an input before, and the engine hard-wired
   /// alpha = 4, so a corner column on a cap was given twice the capacity the
   /// clause allows.
@@ -217,7 +217,7 @@ class PileCapDesign {
     final a = math.min(i.columnXMm, i.columnYMm);
     final b = math.max(i.columnXMm, i.columnYMm);
     // 4-46-a with alpha by column position, 4-46-b as printed, and the 1.70
-    // ceiling of 4-46-c. 4-2-4-2-3 prints no sentence saying which of the two
+    // ceiling of 4-46-c. 4-2-2-3 prints no sentence saying which of the two
     // equations governs, so both are computed and the smaller is taken; that
     // choice is the app's, not the code's.
     final alpha = switch (i.columnType) {

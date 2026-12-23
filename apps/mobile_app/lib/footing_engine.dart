@@ -333,7 +333,7 @@ class FootingResult {
   final double excavationM3;
   final double backfillM3;
 
-  /// The punching resistance of 4-2-4-2-3: both printed equations, the value
+  /// The punching resistance of 4-2-2-3: both printed equations, the value
   /// that governed after the 1.70 cap, and which of the three it was.
   final double punchQaNmm2;
   final double punchQbNmm2;
@@ -480,7 +480,7 @@ class FootingsDesign {
     final momentB = maxPressure * cantB * cantB / 2;
     final momentL = maxPressure * cantL * cantL / 2;
 
-    // Punching resistance, 4-2-4-2-3, both equations as printed on p.4-28, with
+    // Punching resistance, 4-2-2-3, both equations as printed on p.4-28, with
     // the clause's own column-position factor:
     //   4-46-a  qcup = 0.8 lambda_s (alpha d / b0 + 0.2) sqrt(fcu / gamma_c)
     //   4-46-b  qcup = 0.316 lambda_s (0.5 + a/b) sqrt(fcu / gamma_c)
