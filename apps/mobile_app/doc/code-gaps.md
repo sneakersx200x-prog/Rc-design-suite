@@ -166,3 +166,16 @@ CI`. This is a gap in coverage, not a defect: the reads are exercised on his
 machine, and nowhere else. A synthetic fixture would close it only for a test
 that reads cells it already knows; these compare the screen against his numbers,
 so a made-up workbook would assert a screen against made-up numbers.
+
+## Open defect: five goldens were saved at a size the test does not ask for
+
+`test/model_3d_camera_test.dart` fails five of its captures with `image sizes do
+not match` - `model_3d_default`, `model_3d_under`, `model_3d_top`,
+`model_3d_front`, `model_3d_turned`. That is not a pixel difference to weigh: the
+stored PNG and the render do not have the same dimensions, so the comparison
+cannot run at all. It is red on `origin/build/app` at `4174024` with the same
+five names, so it predates the work on this branch and is not caused by it.
+
+It is recorded here as an open defect, not as an acceptable difference: a golden
+that cannot be compared checks nothing, and the five screens it stands for are
+uncovered until the captures are re-cut at the viewport the test sets.
