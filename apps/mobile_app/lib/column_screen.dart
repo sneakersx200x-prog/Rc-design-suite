@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -47,8 +49,27 @@ class _ColumnScreenState extends State<ColumnScreen> {
   /// The design follows what he typed: the overrides live in the project, so a
   /// section or a load he sets is the one the checks use, and it survives a
   /// restart with the rest of the project.
-  late ColumnConvergence convergence = _converge();
-  late ColumnsDesign design = convergence.design;
+  /// Computed once when the screen opens, and again only after edits settle.
+  ///
+  /// This was `late ... = _converge()`, evaluated the first time build touched
+  /// it: the whole column design pass - 24 groups, about 0.6 s on a desktop and
+  /// seconds on a phone - ran on the main isolate inside the first frame, and
+  /// again on every keystroke in a column field. That is the freeze he reported
+  /// as the app hanging. Nothing about the numbers changes: the same pass runs,
+  /// once, with a short debounce after the last edit.
+  ColumnConvergence? _convergence;
+  ColumnConvergence get convergence => _convergence ??= _converge();
+  ColumnsDesign get design => convergence.design;
+
+  Timer? _settle;
+
+  void _recompute() {
+    _settle?.cancel();
+    _settle = Timer(const Duration(milliseconds: 250), () {
+      if (!mounted) return;
+      setState(() => _convergence = _converge());
+    });
+  }
 
   Map<String, double> get _overrides {
     final out = <String, double>{};
@@ -66,6 +87,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
 
   @override
   void dispose() {
+    _settle?.cancel();
     // Leaving the screen writes what was typed, not on a debounce that a kill
     // can outrun.
     AppState.instance.flush();
@@ -82,10 +104,8 @@ class _ColumnScreenState extends State<ColumnScreen> {
 
   void _set(String code, String key, double v) {
     AppState.instance.touch('columns', '$code:$key', v);
-    setState(() {
-      convergence = _converge();
-      design = convergence.design;
-    });
+    setState(() {});
+    _recompute();
   }
 
   late int _selected = _governingRow();
