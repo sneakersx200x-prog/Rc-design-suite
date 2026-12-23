@@ -38,15 +38,33 @@ void main() {
     expect(AppState.instance.number('slab', 'thickness', 0), 160);
   });
 
-  // With no project open there is nowhere to write. The screen must not take
-  // the number and drop it: that is the shape of "the app does not save".
-  testWidgets('with no project open the field keeps what is typed but the '
-      'store has nowhere to put it', (t) async {
+  // Opening a module with nothing open starts a project, so the number he
+  // types has somewhere to go. Before this, touch() returned at once and the
+  // edit was dropped: the screen looked alive and saved nothing.
+  testWidgets('with no project open, opening the module starts one and the '
+      'edit is kept', (t) async {
     AppState.instance.project = null;
+    AppState.instance.startedOnOpen = false;
+    final p = AppState.instance.startProjectIfNone('مشروع بدون اسم');
+    expect(AppState.instance.startedOnOpen, isTrue);
+    expect(p.modules['model']!['xSpans'], <double>[5, 5, 5]);
+    expect(p.modules['model']!['ySpans'], <double>[6, 6]);
+    expect(p.modules['model']!['floors'], 5);
+    expect(p.modules['model']!['storeyHeightM'], 3.1);
+    expect(p.modules['model']!['designLoadKnm2'], 12.853);
+
     await _pump(t, const SlabScreen());
     await t.enterText(_field('140').first, '١٦٠');
     await t.pumpAndSettle();
-    expect(AppState.instance.project, isNull);
-    expect(AppState.instance.number('slab', 'thickness', 0), 0);
+    expect(AppState.instance.number('slab', 'thickness', 0), 160);
+    await _pump(t, const SizedBox());
+    await _pump(t, const SlabScreen());
+    expect(t.widget<TextField>(_field('160').first).controller!.text, '160');
+  });
+
+  // A second open must not start a second project.
+  testWidgets('an open project is not replaced', (t) async {
+    final first = AppState.instance.project!;
+    expect(identical(AppState.instance.startProjectIfNone('x'), first), isTrue);
   });
 }

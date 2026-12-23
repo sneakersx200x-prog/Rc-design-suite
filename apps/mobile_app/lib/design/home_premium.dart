@@ -980,7 +980,13 @@ class _Tile extends StatelessWidget {
     final built = module.built;
     return GestureDetector(
       onTap: built
-          ? () => Navigator.of(context).push(appRoute(module.builder!))
+          ? () {
+              // A module opened with nothing open used to run on a demo model
+              // whose every edit was dropped. It starts a project instead, and
+              // the screen it opens says so.
+              AppState.instance.startProjectIfNone(tr('Untitled project'));
+              Navigator.of(context).push(appRoute(module.builder!));
+            }
           : null,
       child: Container(
         padding: const EdgeInsets.fromLTRB(13, 12, 13, 13),

@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
-import 'app_route.dart';
 
 /// A pushed screen that follows the language and the theme.
 ///

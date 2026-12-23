@@ -87,6 +87,9 @@ const Map<String, String> _ar = {
   // Home
   'CURRENT PROJECT': 'المشروع الحالي',
   'No project yet': 'لا يوجد مشروع بعد',
+  'Untitled project': 'مشروع بدون اسم',
+  'This project was started when you opened this screen, with the same numbers the New project form opens on. Rename it in Projects.': 'المشروع ده اتفتح لما فتحت الشاشة دي، بنفس الأرقام اللي شاشة «مشروع جديد» بتفتح عليها. غيّر اسمه من «المشاريع».',
+  'No section is drawn until every input is a positive number: the thickness, fcu, fy and the bar diameter.': 'مفيش قطاع بيتُرسم غير لما كل قيمة تكون رقم أكبر من صفر: السمك، وfcu، وfy، وقطر السيخ.',
   'NO RESULTS YET': 'لا نتائج بعد',
   'Computed by the app, in the app': 'محسوب داخل التطبيق',
   'Create a project': 'أنشئ مشروعاً',

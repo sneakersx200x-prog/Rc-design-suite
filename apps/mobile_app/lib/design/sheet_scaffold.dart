@@ -5,6 +5,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../app_state.dart';
 import '../l10n.dart';
 import 'iso_frame.dart';
 import 'tokens.dart';
@@ -64,6 +65,7 @@ class SheetScaffold extends StatelessWidget {
                     actions: actions,
                   ),
                   SheetTabs(tabs: tabs, index: tabIndex, onTap: onTab),
+                  if (AppState.instance.startedOnOpen) const _StartedOnOpen(),
                   Expanded(
                     child: ListView(
                       padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
@@ -710,4 +712,30 @@ String englishOnly(String s) {
   if (!s.contains('|')) return s;
   final right = s.split('|').last.trim();
   return right.isEmpty ? s.split('|').first.trim() : right;
+}
+
+/// One line, once: this project was started by opening the module, not by him.
+class _StartedOnOpen extends StatelessWidget {
+  const _StartedOnOpen();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+      color: Sheet.p.card,
+      child: Text(
+        tr(
+          'This project was started when you opened this screen, with the same numbers the New project form opens on. Rename it in Projects.',
+        ),
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: ['NotoSansArabic'],
+          fontSize: 10,
+          height: 1.45,
+          color: Sheet.p.muted,
+        ),
+      ),
+    );
+  }
 }

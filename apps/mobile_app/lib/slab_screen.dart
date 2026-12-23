@@ -167,17 +167,41 @@ class _SlabScreenState extends State<SlabScreen> {
     return [
       SectionLabel(tr('SECTION'), trailing: 'Slabs!I17'),
       const SizedBox(height: 10),
-      Container(
-        height: 190,
-        decoration: sheetCard(),
-        padding: const EdgeInsets.all(6),
-        child: SlabSectionDrawing(
-          thicknessMm: i.isValid ? i.thickness : 140,
-          coverMm: i.isValid ? i.cover : 20,
-          barDiaMm: i.isValid ? i.barDiameter : 10,
-          spacingMm: null,
+      // A drawing needs dimensions, and the honest dimensions of an invalid
+      // input do not exist. The sketch used to be drawn at a substitute 140 mm
+      // whatever was typed, so a floor with no thickness in it still had a
+      // section on screen. Now the section is absent and the sentence says
+      // which value is missing.
+      if (i.isValid)
+        Container(
+          height: 190,
+          decoration: sheetCard(),
+          padding: const EdgeInsets.all(6),
+          child: SlabSectionDrawing(
+            thicknessMm: i.thickness,
+            coverMm: i.cover,
+            barDiaMm: i.barDiameter,
+            spacingMm: null,
+          ),
+        )
+      else
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(14),
+          decoration: sheetCard(),
+          child: Text(
+            tr(
+              'No section is drawn until every input is a positive number: the thickness, fcu, fy and the bar diameter.',
+            ),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: ['NotoSansArabic'],
+              fontSize: 11,
+              height: 1.5,
+              color: Sheet.p.muted,
+            ),
+          ),
         ),
-      ),
       const SizedBox(height: 6),
       Text(
         tr(

@@ -107,6 +107,36 @@ class AppState {
     }
   }
 
+  /// True when the open project was started because a module was opened with
+  /// nothing open, so the module screen can say so in one line.
+  bool startedOnOpen = false;
+
+  /// The project a module screen works on, started if there is none.
+  ///
+  /// Every edit on a module screen goes through [touch], and touch returns at
+  /// once when no project is open. So the screen looked alive and saved
+  /// nothing: type a thickness, leave, come back, and the default was there
+  /// again. Locking him out of the modules is the other wrong answer, because
+  /// he taps Slabs and expects a slab. So opening a module with nothing open
+  /// starts a project from the same numbers the New project form opens on, and
+  /// the screen says in one line that it did.
+  Project startProjectIfNone(String name) {
+    final open = project;
+    if (open != null) return open;
+    final p = Project(name: name);
+    p.setValue('model', 'xSpans', <double>[5, 5, 5]);
+    p.setValue('model', 'ySpans', <double>[6, 6]);
+    p.setValue('model', 'floors', 5);
+    p.setValue('model', 'storeyHeightM', 3.1);
+    p.setValue('model', 'designLoadKnm2', 12.853);
+    project = p;
+    startedOnOpen = true;
+    store.setActive(p);
+    store.saveSoon(p);
+    _bump();
+    return p;
+  }
+
   /// The building the project holds, read from its own saved geometry. A screen
   /// that draws the model reads this rather than making a demo building, which
   /// is how the 3D came to show the same shape whatever he typed.
