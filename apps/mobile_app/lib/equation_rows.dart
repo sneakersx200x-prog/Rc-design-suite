@@ -221,8 +221,16 @@ List<EquationRow> columnDiagramRows({
     ..add(
       EquationRow(
         symbol: 'c',
-        equation: 'the depth whose axial is the design axial (solved)',
-        substitution: 'N(${_n(c, 1)}) = ${_n(r.axialAt(c), 1)} kN',
+        // The section model saturates before the code's axial capacity, so at a
+        // design axial near the top the solved depth is the section's own end.
+        // The row says that instead of claiming a depth that carries the load.
+        equation: r.axialAt(s.depthMm) < nKN - 1e-9
+            ? 'the depth whose axial is the design axial: the section tops out first'
+            : 'the depth whose axial is the design axial (solved)',
+        substitution: r.axialAt(s.depthMm) < nKN - 1e-9
+            ? 'N(${_n(s.depthMm, 0)}) = ${_n(r.axialAt(s.depthMm), 1)} kN '
+                  'against the design ${_n(nKN, 1)} kN'
+            : 'N(${_n(c, 1)}) = ${_n(r.axialAt(c), 1)} kN',
         result: _n(c, 1),
         unit: 'mm',
         source: EquationSource.section,
