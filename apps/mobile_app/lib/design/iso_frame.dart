@@ -84,7 +84,14 @@ class IsoFramePainter extends CustomPainter {
           );
     canvas.drawCircle(glowCentre, size.width * 1.05, glow);
 
-    // Line work fades down the drawing, so the base sits back and the top reads.
+    // The fade belongs to the texture, not to the drawing's edges.
+    //
+    // It used to be the shader on every stroke, and its bottom end is 12 per
+    // cent ink: on paper that is about 1.2:1 against the page, which is a line
+    // the eye does not find. The strokes that make a box read as a box now take
+    // a solid ink at 78 per cent (3.9:1 on the light page, 14:1 on the dark),
+    // and only the interior hatch and the slab fills keep the fade. A drawing
+    // whose outline disappears at its base is not a drawing of a building.
     _fade =
         LinearGradient(
           begin: Alignment.topCenter,
@@ -108,7 +115,7 @@ class IsoFramePainter extends CustomPainter {
     final footing = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.0
-      ..shader = _fade;
+      ..color = pal.fill.withValues(alpha: 0.78);
     for (var i = 0; i <= _bays; i++) {
       final x = i * _bay;
       final r = Rect.fromLTRB(
@@ -153,8 +160,8 @@ class IsoFramePainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.7
       ..color = pal.fill.withValues(alpha: a * 0.5);
-    line.shader = _fade;
-    soft.shader = _fade;
+    // The frame's own edges: solid ink, so they clear the 3:1 a graphical
+    // object needs. Only the hatch inside the cut keeps the fade.
     hatch.shader = _fade;
 
     final span = _bays * _bay;
@@ -166,7 +173,7 @@ class IsoFramePainter extends CustomPainter {
       g1,
       Paint()
         ..strokeWidth = 1.4
-        ..shader = _fade,
+        ..color = pal.fill.withValues(alpha: 0.78),
     );
 
     // Slabs and beams at every level.

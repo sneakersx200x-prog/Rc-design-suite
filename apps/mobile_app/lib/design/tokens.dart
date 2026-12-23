@@ -120,6 +120,10 @@ class SheetPalette {
     ground: Color(0xFF06121F),
     groundTop: Color(0xFF07172A),
     groundBottom: Color(0xFF06121F),
+    // The grid and the hairline are the page's texture and its separators, not
+    // objects that carry meaning: they sit at 1.06:1 and 1.30:1 against this
+    // ground on purpose. test/graphical_contrast_test.dart excludes them by
+    // name with that reason, so they are not "fixed" into a heavier page later.
     grid: Color(0x08FFFFFF),
     ink: Color(0xFFFFFFFF),
     inkSoft: Color(0xFFC7D4E4),
@@ -142,6 +146,8 @@ class SheetPalette {
     ground: Color(0xFFF2F6FC),
     groundTop: Color(0xFFF9FBFF),
     groundBottom: Color(0xFFE7EEF8),
+    // Texture and separators, below 3:1 on purpose - see the note on the dark
+    // palette's grid.
     grid: Color(0x140C1A2A),
     ink: Color(0xFF0B1929),
     inkSoft: Color(0xFF23384F),

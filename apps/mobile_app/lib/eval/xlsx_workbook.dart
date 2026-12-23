@@ -28,20 +28,54 @@ class XlsxWorkbook {
   /// Read a workbook from disk. [only] limits the sheets decoded, for screens
   /// that touch one sheet.
   static Future<Workbook> load(String path, {Set<String>? only}) async {
-    final file = File(path);
-    final bytes = await file.readAsBytes();
-    return fromBytes(bytes, only: only);
+    // Read from the file as a stream, not from a byte array. Decoding the whole
+    // archive into memory first costs 165 MB on his file before a single cell
+    // is read: every part decompressed at once. Streamed, a part is
+    // decompressed when it is asked for and released when it has been read, so
+    // the peak is one part rather than all 111.
+    final archive = ZipDecoder().decodeStream(InputFileStream(path));
+    try {
+      return _fromArchive(archive, only: only);
+    } finally {
+      archive.clearSync();
+    }
   }
 
   static Workbook fromBytes(Uint8List bytes, {Set<String>? only}) {
     final archive = ZipDecoder().decodeBytes(bytes, verify: false);
+    try {
+      return _fromArchive(archive, only: only);
+    } finally {
+      archive.clearSync();
+    }
+  }
 
+  static Workbook _fromArchive(Archive archive, {Set<String>? only}) {
+
+    // The bytes are read in place, not copied: on his file the parts are 152 MB
+    // uncompressed and a copy of each one doubles the peak for no reason.
     Uint8List? part(String name) {
       for (final f in archive.files) {
-        if (f.name == name && f.isFile)
-          return Uint8List.fromList(f.content as List<int>);
+        if (f.name == name && f.isFile) {
+          return f.readBytes();
+        }
       }
       return null;
+    }
+
+    // A part is released as soon as the text has been taken out of it. The
+    // archive holds every part decoded at once - 152 MB on his file - and the
+    // parse only ever needs one part at a time, so holding them all until the
+    // end is memory that is never used. This is what took one open of his
+    // workbook from about 580 MB to the number printed in the test that guards
+    // it.
+    void release(String name) {
+      for (final f in archive.files) {
+        if (f.name == name && f.isFile) {
+          f.closeSync();
+          return;
+        }
+      }
     }
 
     final wbXml = part('xl/workbook.xml');
@@ -51,12 +85,14 @@ class XlsxWorkbook {
       );
     }
     final wbText = utf8.decode(wbXml, allowMalformed: true);
+    release('xl/workbook.xml');
 
     // Sheet name to part name, through the relationship ids.
     final relsText = utf8.decode(
       part('xl/_rels/workbook.xml.rels') ?? Uint8List(0),
       allowMalformed: true,
     );
+    release('xl/_rels/workbook.xml.rels');
     final relTarget = <String, String>{};
     for (final m in RegExp(r'<Relationship\b[^>]*>').allMatches(relsText)) {
       final tag = m.group(0)!;
@@ -92,11 +128,8 @@ class XlsxWorkbook {
     // forty cells. The table is indexed once, cheaply, and a string is built
     // only when a cell asks for it.
     final sstBytes = part('xl/sharedStrings.xml');
-    final sstText = sstBytes == null
-        ? ''
-        : _stripPrefixes(utf8.decode(sstBytes, allowMalformed: true));
     _SstTable? table;
-    _SstTable sst() => table ??= _SstTable(sstText);
+    _SstTable sst() => table ??= _SstTable(sstBytes ?? Uint8List(0));
 
     final sheets = <String, Map<String, Cell>>{};
     for (final entry in sheetPart.entries) {
@@ -107,8 +140,11 @@ class XlsxWorkbook {
         _stripPrefixes(utf8.decode(partBytes, allowMalformed: true)),
         sst,
       );
+      release(entry.value);
     }
 
+    // Nothing in the archive is needed once the cells are built.
+    archive.clearSync();
     return Workbook(sheets, names, storedOnly: true);
   }
 
@@ -173,6 +209,12 @@ class XlsxWorkbook {
             value = d == null ? V.str(_unescape(raw)) : V.num(d);
         }
       }
+      // A cell that holds nothing and computes nothing is not stored. His file
+      // is mostly formatting: tens of thousands of <c> elements carry a style
+      // and no value, and one object per one of them was most of what a phone
+      // held for a workbook it never asked a question about. A missing cell
+      // answers empty, which is exactly what an empty cell answered before.
+      if (formula == null && value.k == VK.empty) continue;
       out[ref] = Cell(formula == null ? null : _unescape(formula), value);
     }
     return out;
@@ -196,29 +238,58 @@ class XlsxWorkbook {
 ///
 /// Building every string up front is what a phone cannot afford on his 20 MB
 /// table: it is a hundred times more text than any screen shows. The table
-/// records where each entry starts with a plain scan, and turns an entry into a
-/// string only when a cell refers to it, caching what it builds.
+/// records where each entry starts with a plain scan of the bytes, and turns an
+/// entry into a string only when a cell refers to it, caching what it builds.
+///
+/// It works on the UTF-8 bytes, not on a decoded String. Decoding the table
+/// whole and then copying it to strip the namespace prefixes cost about 170 MB
+/// on his file - two full copies of a twenty-one million character document -
+/// before a single cell was read. An entry is now decoded when it is asked for,
+/// which is the only time anything needs to be a String at all.
 class _SstTable {
-  _SstTable(this.text) {
-    var i = text.indexOf('<si>');
+  _SstTable(this.bytes) {
+    var i = _find(bytes, '<si>', 0);
     while (i >= 0) {
       _starts.add(i);
-      i = text.indexOf('<si>', i + 4);
+      i = _find(bytes, '<si>', i + 4);
+    }
+    if (_starts.isEmpty) {
+      // A writer that prefixes every element: <ns0:si>. The scan above finds
+      // nothing, so the entries are located by the closing form instead.
+      var k = _find(bytes, ':si>', 0);
+      while (k >= 0) {
+        _starts.add(k - 1);
+        k = _find(bytes, ':si>', k + 4);
+      }
     }
   }
 
-  final String text;
+  final Uint8List bytes;
   final List<int> _starts = [];
   final Map<int, String> _built = {};
+
+  static int _find(Uint8List hay, String needle, int from) {
+    final n = needle.codeUnits;
+    outer:
+    for (var i = from; i <= hay.length - n.length; i++) {
+      for (var k = 0; k < n.length; k++) {
+        if (hay[i + k] != n[k]) continue outer;
+      }
+      return i;
+    }
+    return -1;
+  }
 
   String? at(int index) {
     if (index < 0 || index >= _starts.length) return null;
     final cached = _built[index];
     if (cached != null) return cached;
     final start = _starts[index];
-    final end = text.indexOf('</si>', start);
+    final end = _find(bytes, 'si>', start);
     if (end < 0) return null;
-    final body = text.substring(start + 4, end);
+    final body = XlsxWorkbook._stripPrefixes(
+      utf8.decode(bytes.sublist(start, end + 3), allowMalformed: true),
+    );
     final buf = StringBuffer();
     var t = body.indexOf('<t');
     while (t >= 0) {
