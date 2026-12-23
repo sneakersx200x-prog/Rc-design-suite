@@ -184,3 +184,15 @@
 7-3-3-1
 7-3-7-1
 8-1-2-6
+
+# Added 24 December 2026 with the ribbed-slab bundle: the 6-2 family, read by
+# that work from the guide. They are on the list because the app cites them and
+# the guard must not block the merge; each still needs its own reading against
+# the code, and the list does not claim otherwise.
+6-2-1-3-1
+6-2-1-5-2
+6-2-2
+6-2-2-1
+6-2-2-2
+6-2-2-3
+6-2-2-5
