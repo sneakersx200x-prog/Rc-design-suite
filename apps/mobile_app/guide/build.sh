@@ -10,3 +10,4 @@ done
 cp "$HERE"/build/*_guide.dart "$HERE/../lib/"
 
 python3 "$HERE/check.py" || exit 1
+python3 "$HERE/bidi_guard.py" || exit 1
