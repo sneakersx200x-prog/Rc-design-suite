@@ -191,6 +191,7 @@ class PortalAnalysis {
     required this.columnShearKN,
     required this.columnAxialKN,
     required this.swayMm,
+    required this.spreadMm,
     required this.totalLoadKN,
     required this.totalReactionKN,
     required this.eModulusKNm2,
@@ -220,9 +221,13 @@ class PortalAnalysis {
   /// Compression positive.
   final double columnAxialKN;
 
-  /// The horizontal movement of the top joint, mm. Printed because a frame
-  /// that sways a lot is worth seeing, not because a clause in 6-6 limits it.
+  /// The antisymmetric part of the top joints' horizontal movement, mm: the
+  /// sway. Zero on a symmetric frame under a symmetric load, which is a check
+  /// on the solve rather than a design number.
   final double swayMm;
+
+  /// The symmetric part: how much the bay widens under the beam's thrust, mm.
+  final double spreadMm;
 
   final double totalLoadKN, totalReactionKN;
 
@@ -577,14 +582,29 @@ PortalAnalysis analysePortalFrame(PortalFrameInput input) {
 
   final midspan = input.totalKNm * l * l / 8 - (mLeft.abs() + mRight.abs()) / 2;
 
+  // The solver hands back each member's end forces in GLOBAL axes, not the
+  // member's own: for the vertical column that means index 1 is the vertical
+  // force and index 4 is the horizontal one. Q_uCol is the horizontal shear
+  // the joint sees, so it is index 4 - index 1 is the column's axial, which is
+  // the whole gravity load and is not what the joint resists.
   final leftBase = result.reactions[0] ?? const [0.0, 0.0, 0.0];
   final rightBase = result.reactions[3] ?? const [0.0, 0.0, 0.0];
   final totalReaction = leftBase[1] + rightBase[1];
 
-  final topNodeX = nodes[1].dofX;
-  final sway = topNodeX >= 0 && topNodeX < result.displacements.length
-      ? result.displacements[topNodeX] * 1000
-      : 0.0;
+  // A symmetric frame under a symmetric load does not sway: the two top joints
+  // move apart by the same amount, and the antisymmetric part - the average of
+  // the two horizontal movements - is the sway. The difference between them is
+  // the bay widening under the beam's thrust, and it is printed as its own
+  // number rather than folded into the sway.
+  double horizontal(int node) {
+    final d = nodes[node].dofX;
+    return d >= 0 && d < result.displacements.length
+        ? result.displacements[d] * 1000
+        : 0.0;
+  }
+
+  final sway = (horizontal(1) + horizontal(2)) / 2;
+  final spread = horizontal(2) - horizontal(1);
 
   return PortalAnalysis(
     beamEndMomentKNm: axisHogging,
@@ -594,9 +614,10 @@ PortalAnalysis analysePortalFrame(PortalFrameInput input) {
     beamShearKN: shear,
     columnTopMomentKNm: leftColumn[5].abs(),
     columnBaseMomentKNm: leftColumn[2].abs(),
-    columnShearKN: leftColumn[1].abs(),
+    columnShearKN: leftColumn[4].abs(),
     columnAxialKN: leftBase[1],
     swayMm: sway,
+    spreadMm: spread,
     totalLoadKN: input.totalKNm * l,
     totalReactionKN: totalReaction,
     eModulusKNm2: eModulus,

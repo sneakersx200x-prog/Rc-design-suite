@@ -23,15 +23,24 @@ double _inertia(double widthMm, double depthMm) {
   return b * d * d * d / 12;
 }
 
-/// The joint rotation of a symmetric portal under a symmetric UDL, fixed bases,
-/// by slope-deflection. One equation, one unknown: the beam's fixed-end moment
-/// against the column's carry-over stiffness.
+/// The joint rotation of a symmetric portal under a symmetric load, by
+/// slope-deflection, fixed bases.
+///
+/// The two top joints are mirror images, so their rotations are equal and
+/// opposite - not equal. That is the whole of the derivation: the beam's end
+/// stiffness is then 2 EI_b / L, not 6, and the column's is 4 EI_c / h with a
+/// fixed base. One equation, one unknown.
+///
+/// It ignores the members' axial deformation, so it is the answer for a frame
+/// whose members are axially rigid; the solver's answer is a fraction of a per
+/// cent away from it for that reason, and the test compares within one per
+/// cent rather than pretending the two are the same number.
 double _theta(PortalFrameInput i) {
   final e = 4400 * math.sqrt(i.fcu) * 1000; // kN/m2
   final ib = _inertia(i.beamWidthMm, i.beamDepthMm);
   final ic = _inertia(i.columnWidthMm, i.columnDepthMm);
   final fem = i.totalKNm * i.spanM * i.spanM / 12;
-  return -fem / (6 * e * ib / i.spanM + 4 * e * ic / i.heightM);
+  return -fem / (4 * e * ic / i.heightM + 2 * e * ib / i.spanM);
 }
 
 /// The column's moment at the joint from that rotation, kN.m.
@@ -46,26 +55,24 @@ double _beamMomentFromClosedForm(PortalFrameInput i) {
   final e = 4400 * math.sqrt(i.fcu) * 1000;
   final ib = _inertia(i.beamWidthMm, i.beamDepthMm);
   final fem = i.totalKNm * i.spanM * i.spanM / 12;
-  return (fem + 6 * e * ib / i.spanM * _theta(i)).abs();
+  return (fem + 2 * e * ib / i.spanM * _theta(i)).abs();
 }
 
 void main() {
   test('the frame matches the slope-deflection closed form', () {
     final a = analysePortalFrame(_input);
-    expect(
-      a.columnTopMomentKNm,
-      closeTo(_columnMomentFromClosedForm(_input), 1e-6),
-    );
-    expect(
-      a.beamEndMomentKNm,
-      closeTo(_beamMomentFromClosedForm(_input), 1e-6),
-    );
-    // The two must add up to the fixed-end moment: what the joint takes from
-    // the beam is what it hands to the column.
-    expect(
-      a.beamEndMomentKNm + a.columnTopMomentKNm,
-      closeTo(_input.totalKNm * _input.spanM * _input.spanM / 12, 1e-6),
-    );
+    final column = _columnMomentFromClosedForm(_input);
+    final beam = _beamMomentFromClosedForm(_input);
+    // The closed form is axially rigid; the solver is not. One per cent.
+    expect(a.columnTopMomentKNm, closeTo(column, column * 0.01));
+    expect(a.beamEndMomentKNm, closeTo(beam, beam * 0.01));
+    // And the joint balances: what the beam hands over is what the column
+    // takes, so the two are the same number.
+    expect(a.beamEndMomentKNm, closeTo(a.columnTopMomentKNm, 1e-6));
+    // The joint's moment is a share of the fixed-end moment, never more.
+    final fem = _input.totalKNm * _input.spanM * _input.spanM / 12;
+    expect(a.beamEndMomentKNm, lessThan(fem));
+    expect(a.beamEndMomentKNm, greaterThan(0));
   });
 
   test('the frame is in equilibrium', () {
@@ -75,10 +82,24 @@ void main() {
     expect(a.equilibriumRatio, closeTo(1, 1e-9));
   });
 
-  test('the axial is half the load and the sway is zero by symmetry', () {
+  test('the axial is half the load, the sway is zero, the bay widens', () {
     final a = analysePortalFrame(_input);
     expect(a.columnAxialKN, closeTo(_input.totalKNm * _input.spanM / 2, 1e-6));
-    expect(a.swayMm.abs(), lessThan(1e-9));
+    // A symmetric frame under a symmetric load does not sway. The joints do
+    // move apart - the beam's thrust pushes them - and that is the symmetric
+    // part, printed separately so it cannot be read as sway.
+    expect(a.swayMm.abs(), lessThan(1e-6));
+    expect(a.spreadMm.abs(), greaterThan(0));
+    // The joint shear the column sees is the horizontal thrust, not the
+    // gravity load the column carries vertically.
+    expect(
+      a.columnShearKN,
+      closeTo(
+        (a.columnTopMomentKNm + a.columnBaseMomentKNm) / _input.heightM,
+        0.05,
+      ),
+    );
+    expect(a.columnShearKN, lessThan(a.columnAxialKN));
   });
 
   test('a stiffer column takes more of the joint moment', () {
@@ -88,13 +109,16 @@ void main() {
     final stiff = analysePortalFrame(
       _input.copyWith(columnDepthMm: 900, columnWidthMm: 600),
     );
+    // Both members at the joint carry the same magnitude, so a stiffer column
+    // raises the column's moment and the beam's with it: the joint is more
+    // restrained, and the beam is closer to its fixed-ended moment.
     expect(stiff.columnTopMomentKNm, greaterThan(soft.columnTopMomentKNm));
-    expect(stiff.beamEndMomentKNm, lessThan(soft.beamEndMomentKNm));
-    // And the two still close on the same fixed-end moment.
-    expect(
-      stiff.beamEndMomentKNm + stiff.columnTopMomentKNm,
-      closeTo(_input.totalKNm * _input.spanM * _input.spanM / 12, 1e-6),
-    );
+    expect(stiff.beamEndMomentKNm, greaterThan(soft.beamEndMomentKNm));
+    // And the joint still balances, and still never reaches the fixed-end
+    // moment itself.
+    expect(stiff.beamEndMomentKNm, closeTo(stiff.columnTopMomentKNm, 1e-6));
+    final fem = _input.totalKNm * _input.spanM * _input.spanM / 12;
+    expect(stiff.beamEndMomentKNm, lessThan(fem));
   });
 
   test('a pinned base sheds the base moment and keeps the frame standing', () {

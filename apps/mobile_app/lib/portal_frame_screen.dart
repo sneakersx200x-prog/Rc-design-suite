@@ -276,6 +276,7 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
         _row(tr('Column shear, Q_uCol'), d.analysis.columnShearKN, 'kN'),
         _row(tr('Column axial'), d.analysis.columnAxialKN, 'kN'),
         _row(tr('Sway'), d.analysis.swayMm, 'mm'),
+        _row(tr('Bay widening under the thrust'), d.analysis.spreadMm, 'mm'),
         SectionLabel('THE COLUMN', trailing: 'OWN ENGINE'),
         _row(tr('Demand over capacity'), d.columnDemand.utilisation * 100, '%'),
         _row(

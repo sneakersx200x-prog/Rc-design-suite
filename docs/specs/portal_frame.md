@@ -22,7 +22,8 @@ screen; `test/portal_frame_test.dart` holds it to the closed form.
 
 | Quantity | Expression | Source | Status |
 | --- | --- | --- | --- |
-| Joint moment, column and beam | slope-deflection on the solved frame | checked in the test against the closed form for a symmetric portal: no sway, one joint rotation, `wL^2/12 = M_beam + M_column` | derived, and the test is the check |
+| Joint moment, column and beam | slope-deflection on the solved frame | checked in the test against the closed form for a symmetric portal. The two top joints are **mirror images, so their rotations are equal and opposite**: the beam's end stiffness is `2 EI_b/L`, the column's is `4 EI_c/h`, and the joint's moment is `wL^2/12 x (4EI_c/h)/(4EI_c/h + 2EI_b/L)`. The closed form is axially rigid and the solver is not, so the test compares within one per cent | derived, and the test is the check |
+| Q_uCol | the horizontal force at the joint | `lib/frame_solver.dart` returns member end forces in **global** axes, so on a vertical column index 4 is the horizontal force and index 1 is the gravity load. Using index 1 would put the whole column axial into the joint shear | read from the solver, and the spec records it because the solver's own comment says otherwise |
 | E, concrete | 4400 sqrt(f_cu), N/mm2 | ECP 203-2025 | **not read in this pass** - it is the value the app already uses elsewhere; a page has not been cited for it here |
 | Forces at the column face | axis moment less the shear over half the column depth | statics | the print puts the design forces at the face (6-6-2 item 1, fig. 6-29) but gives no expression; this is the statics that gets there |
 | Beam bending and shear | the app's beam engine | ECP 203-2025 4-2-3, 4-2-2-1 | the same numbers the beam screen prints |
