@@ -36,6 +36,8 @@ class _AggregateScreenState extends State<AggregateScreen> {
   late double _slabT;
   late double _clear;
   late double _bar;
+  late int _exposure;
+  late double _fcu;
 
   @override
   void initState() {
@@ -52,6 +54,9 @@ class _AggregateScreenState extends State<AggregateScreen> {
     _slabT = a.number('aggregate', 'slabThickness', 0);
     _clear = a.number('aggregate', 'clearSpacing', 0);
     _bar = a.number('aggregate', 'largestBar', 0);
+    _exposure =
+        a.number('model', 'exposureClass', 2).round().clamp(1, 4).toInt();
+    _fcu = a.number('model', 'fcu', 30);
   }
 
   static AggregateType _kindFrom(String s) => switch (s) {
@@ -301,6 +306,79 @@ class _AggregateScreenState extends State<AggregateScreen> {
               _save('bundle', '$v');
             },
           ),
+          const SizedBox(height: MSpace.lg),
+          const SectionLabel('قسم التعرض والغطاء'),
+          Text(
+            'قسم التعرض من جدول ٤-١١، والغطاء من جدول ٤-١٣ (ص.٤-٧٢): ٢٠/٢٠ · ٢٠/٢٥ · '
+            '٢٥/٣٠ · ٣٥/٤٠ حسب fcu، وما ينزلش عن أكبر قطر سيخ.',
+            style: MTypeSheet.of(context)
+                .meta
+                .copyWith(color: p.muted, height: 1.5),
+          ),
+          const SizedBox(height: MSpace.sm),
+          Wrap(
+            spacing: MSpace.sm,
+            children: [
+              for (var e = 1; e <= 4; e++)
+                _Chip(
+                  text: 'قسم $e',
+                  selected: e == _exposure,
+                  onTap: () {
+                    setState(() => _exposure = e);
+                    AppState.instance.touch('model', 'exposureClass', e);
+                  },
+                ),
+            ],
+          ),
+          const SizedBox(height: MSpace.sm),
+          _NumField(
+            key: const ValueKey('fcu'),
+            label: 'fcu (N/mm²)',
+            value: _fcu,
+            source: 'مدخل المشروع — بيفرّق في الغطاء عند ٢٥',
+            onChanged: (v) {
+              setState(() => _fcu = v);
+              AppState.instance.touch('model', 'fcu', v);
+            },
+          ),
+          Builder(builder: (context) {
+            final cover =
+                codeCover(exposure: _exposure, fcu: _fcu, largestBarMm: _bar);
+            return Container(
+              padding: const EdgeInsets.all(MSpace.md),
+              decoration: BoxDecoration(
+                color: p.fill,
+                borderRadius: BorderRadius.circular(MRadius.sm),
+                border: Border.all(color: p.hairline),
+              ),
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(children: [
+                      Expanded(
+                        child: Text('الغطاء المطلوب',
+                            style: MTypeSheet.of(context)
+                                .item
+                                .copyWith(color: p.ink)),
+                      ),
+                      Text('${cover.requiredMm.toStringAsFixed(0)} مم',
+                          style: MTypeSheet.of(context)
+                              .value
+                              .copyWith(color: p.brand)),
+                    ]),
+                    const SizedBox(height: 2),
+                    Text(cover.note,
+                        style: MTypeSheet.of(context)
+                            .meta
+                            .copyWith(color: p.muted, height: 1.4)),
+                    Text(
+                        '${CoverRequirement.clause} — ${CoverRequirement.page}',
+                        style: MTypeSheet.of(context)
+                            .meta
+                            .copyWith(color: p.muted)),
+                  ]),
+            );
+          }),
           const SizedBox(height: MSpace.lg),
           const SectionLabel('النتيجة، حد حد'),
           for (final c in r.checks) ...[
