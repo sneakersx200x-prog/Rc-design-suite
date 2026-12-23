@@ -1,0 +1,209 @@
+package com.example.rc_design_suite_app
+
+import android.Manifest
+import android.app.AlarmManager
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+
+/**
+ * The half of the update check that runs while the app is closed.
+ *
+ * An alarm asks the release list the same question the launch check asks, and
+ * posts one notification when the answer is a version newer than the one on the
+ * phone. Every other outcome is silence: no network, a timeout, an error, a
+ * release with no APK, no update at all, or a version he has already dismissed.
+ * A check that cannot find out has nothing to say, and a check that says it
+ * anyway is the nagging he would complain about.
+ *
+ * No dependency is used: an alarm, a thread and HttpURLConnection are the whole
+ * of it, so the build needs nothing it does not already have.
+ */
+class UpdateCheckReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        // Scheduled first, before any work, so a slow check cannot cost the next
+        // one its place.
+        schedule(context)
+        val pending = goAsync()
+        Thread {
+            try {
+                check(context)
+            } catch (t: Throwable) {
+                // A background check that cannot run says nothing.
+            } finally {
+                pending.finish()
+            }
+        }.start()
+    }
+
+    private fun check(context: Context) {
+        val installed = installedVersion(context) ?: return
+        val release = fetchLatestRelease() ?: return
+        if (!isNewer(release.version, installed)) return
+        if (release.version == declinedVersion(context)) return
+        post(context, release.version)
+    }
+
+    private fun post(context: Context, version: String) {
+        // Android 13 and later: without the notification permission there is no
+        // notification, and the notice inside the app is the only signal left.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE)
+            as? NotificationManager ?: return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(
+                CHANNEL,
+                "Updates",
+                NotificationManager.IMPORTANCE_DEFAULT,
+            )
+            channel.description = "A new version of the app is published."
+            manager.createNotificationChannel(channel)
+        }
+        val open = context.packageManager.getLaunchIntentForPackage(context.packageName)
+            ?: return
+        open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val tap = PendingIntent.getActivity(
+            context,
+            0,
+            open,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Notification.Builder(context, CHANNEL)
+        } else {
+            @Suppress("DEPRECATION")
+            Notification.Builder(context)
+        }
+        // It says a new version is available and what tapping does. It does not
+        // say the app has already updated itself, because it has not.
+        val notification = builder
+            .setContentTitle(context.getString(R.string.update_title))
+            .setContentText(context.getString(R.string.update_body))
+            .setSmallIcon(android.R.drawable.stat_notify_sync)
+            .setAutoCancel(true)
+            .setContentIntent(tap)
+            .build()
+        try {
+            manager.notify(NOTIFICATION_ID, notification)
+        } catch (e: SecurityException) {
+            // The permission went away between the check and the post.
+        }
+    }
+
+    private fun installedVersion(context: Context): String? = try {
+        context.packageManager.getPackageInfo(context.packageName, 0).versionName
+    } catch (e: Exception) {
+        null
+    }
+
+    /** The newest published release, or null when it could not be read. */
+    private fun fetchLatestRelease(): Release? {
+        var connection: HttpURLConnection? = null
+        try {
+            connection = URL(RELEASE_URL).openConnection() as HttpURLConnection
+            connection.connectTimeout = 8000
+            connection.readTimeout = 8000
+            connection.setRequestProperty("User-Agent", "ASTRUCT-update-check")
+            connection.setRequestProperty("Accept", "application/vnd.github+json")
+            if (connection.responseCode != 200) return null
+            val body = connection.inputStream.bufferedReader().use { it.readText() }
+            val json = JSONObject(body)
+            val tag = json.optString("tag_name")
+            if (tag.isEmpty()) return null
+            val assets = json.optJSONArray("assets") ?: return null
+            for (i in 0 until assets.length()) {
+                val asset = assets.optJSONObject(i) ?: continue
+                val name = asset.optString("name")
+                val url = asset.optString("browser_download_url")
+                if (!name.endsWith(".apk", ignoreCase = true)) continue
+                if (!url.startsWith("https://")) continue
+                return Release(tag.removePrefix("v").removePrefix("V"), url)
+            }
+            return null
+        } catch (t: Throwable) {
+            return null
+        } finally {
+            connection?.disconnect()
+        }
+    }
+
+    private class Release(val version: String, val downloadUrl: String)
+
+    companion object {
+        const val ACTION = "com.example.rc_design_suite_app.CHECK_UPDATES"
+        const val CHANNEL = "updates"
+        const val NOTIFICATION_ID = 4101
+        const val RELEASE_URL =
+            "https://api.github.com/repos/sneakersx200x-prog/Rc-design-suite/releases/latest"
+        private const val INTERVAL_MS = 6L * 60L * 60L * 1000L
+        private const val PREFS = "update-check"
+        private const val DECLINED = "declined-version"
+
+        /** Sets the next check. Inexact on purpose: the phone may move it to save
+         *  battery, and a check that arrives an hour late is still a check. */
+        fun schedule(context: Context) {
+            val alarm = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager
+                ?: return
+            val intent = Intent(context, UpdateCheckReceiver::class.java).setAction(ACTION)
+            val pending = PendingIntent.getBroadcast(
+                context,
+                1,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+            try {
+                alarm.set(AlarmManager.RTC, System.currentTimeMillis() + INTERVAL_MS, pending)
+            } catch (e: SecurityException) {
+                // Nothing to schedule; the launch check still runs.
+            }
+        }
+
+        /** The version he dismissed, so the same one does not notify twice. */
+        fun declinedVersion(context: Context): String? =
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getString(DECLINED, null)
+
+        fun rememberDeclined(context: Context, version: String) {
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit()
+                .putString(DECLINED, version)
+                .apply()
+        }
+
+        /** True when [latest] is a release this build does not have. */
+        fun isNewer(latest: String, installed: String): Boolean {
+            val a = numbers(latest) ?: return false
+            val b = numbers(installed) ?: return false
+            for (i in 0 until maxOf(a.size, b.size)) {
+                val x = if (i < a.size) a[i] else 0
+                val y = if (i < b.size) b[i] else 0
+                if (x != y) return x > y
+            }
+            return false
+        }
+
+        private fun numbers(version: String): List<Int>? {
+            val text = version.removePrefix("v").removePrefix("V").substringBefore("+")
+            if (text.isEmpty()) return null
+            val parts = mutableListOf<Int>()
+            for (piece in text.split(".")) {
+                parts.add(piece.toIntOrNull() ?: return null)
+            }
+            return parts
+        }
+    }
+}

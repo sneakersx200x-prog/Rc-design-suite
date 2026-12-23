@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- السطرين بتوع إشعار التحديث. الإشعار بيقول إن فيه إصدار جديد وإن الضغط عليه
+     بينزّله ويفتح شاشة التثبيت، ومش بيقول إن التطبيق حدّث نفسه. -->
+<resources>
+    <string name="update_title">نزل إصدار جديد من ASTRUCT</string>
+    <string name="update_body">اضغط عشان ينزّله ويفتح شاشة التثبيت.</string>
+</resources>

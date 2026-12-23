@@ -21,6 +21,8 @@ class SheetDialog extends StatelessWidget {
     this.danger = false,
     this.confirmOnly = false,
     this.onConfirm,
+    this.confirmEnabled = true,
+    this.onCancel,
   });
 
   final String title, body;
@@ -38,6 +40,14 @@ class SheetDialog extends StatelessWidget {
   /// Runs instead of closing the dialog. The update gate needs its action to
   /// open the download and leave the dialog standing, so it cannot pop.
   final VoidCallback? onConfirm;
+
+  /// False greys the action out while there is nothing to press yet, which is
+  /// how a download in progress says so without a button that does nothing.
+  final bool confirmEnabled;
+
+  /// Runs before the cancel closes the dialog, for a caller that has to
+  /// remember the answer.
+  final VoidCallback? onCancel;
 
   /// Arabic letters join, so tracking them apart breaks the word. The label is
   /// tracked only where the script allows it.
@@ -89,7 +99,10 @@ class SheetDialog extends StatelessWidget {
                 children: [
                   if (!confirmOnly)
                     TextButton(
-                      onPressed: () => Navigator.pop(context),
+                      onPressed: () {
+                        onCancel?.call();
+                        Navigator.pop(context);
+                      },
                       child: Text(
                         cancelLabel,
                         style: TextStyle(
@@ -104,9 +117,11 @@ class SheetDialog extends StatelessWidget {
                     ),
                   if (!confirmOnly) const SizedBox(width: 8),
                   TextButton(
-                    onPressed:
-                        onConfirm ??
-                        () => Navigator.pop(context, _DialogResult.confirm),
+                    onPressed: !confirmEnabled
+                        ? null
+                        : onConfirm ??
+                              () =>
+                                  Navigator.pop(context, _DialogResult.confirm),
                     style: TextButton.styleFrom(
                       backgroundColor: danger
                           ? Sheet.p.fail.withValues(alpha: 0.16)

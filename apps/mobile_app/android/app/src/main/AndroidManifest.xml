@@ -4,6 +4,16 @@
          an error all leave the app opening as it always did - but without this
          permission the check could never succeed on a phone. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- The app hands the downloaded APK to Android's own installer. It never
+         installs anything itself: no ordinary app can. This permission is what
+         lets the system show its install screen for a package the app fetched,
+         and Android 8 and later still asks the person to allow it once. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+    <!-- The message that reaches him with the app closed. Without it the check
+         still runs and the notice still appears when he opens the app. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- Alarms do not survive a reboot, so the check re-schedules itself. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <application
         android:label="ASTRUCT"
         android:name="${applicationName}"
@@ -31,6 +41,24 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- The read-only door the installer opens the APK through. Not
+             exported: only a caller holding the intent's read grant can read,
+             and only from the app's own update folder. -->
+        <provider
+            android:name=".ApkProvider"
+            android:authorities="${applicationId}.apkprovider"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+        <!-- The check that runs with the app closed. BOOT_COMPLETED is a
+             protected broadcast: only the system can send it, which is why this
+             receiver may be exported. -->
+        <receiver
+            android:name=".UpdateCheckReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+            </intent-filter>
+        </receiver>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

@@ -817,14 +817,35 @@ const Map<String, String> _ar = {
   // About
   'RC Design Suite · ECP 203 / 2025':
       'RC Design Suite · الكود المصري 203 / 2025',
-  // The update gate. It is the one screen the app puts in front of everything
-  // else, so it says which build is on the phone and which one it wants.
+  // The update notice. It is the one screen the app puts in front of
+  // everything else, so it says which build is on the phone, which one it
+  // wants, and what the phone is doing about it right now.
   'Update required': 'تحديث مطلوب',
-  'A newer release is published.': 'نزل إصدار أحدث من التطبيق.',
   'Installed': 'المثبَّت عندك',
   'Newest release': 'أحدث إصدار',
-  'DOWNLOAD UPDATE': 'تحميل التحديث',
-  'The link, if the browser did not open:': 'الرابط، إذا لم يفتح المتصفح:',
+  'A newer release is published. The app downloads it and opens the install screen.':
+      'نزل إصدار أحدث من التطبيق. التطبيق ينزّله ويفتح شاشة التثبيت.',
+  'Downloading the update…': 'بيتنزّل التحديث…',
+  'The update is downloaded. Install it to finish.':
+      'التحديث اتنزّل. ثبّته عشان يخلص.',
+  'Android needs your permission once: allow this app to install apps, then come back and press Install.': 'أندرويد محتاج إذن منك مرة واحدة: اسمح للتطبيق إنه يثبّت تطبيقات، وبعدين ارجع واضغط تثبيت.',
+  'The update did not finish.': 'التحديث ما كمّلش.',
+  'Download update': 'تحميل التحديث',
+  'Downloading…': 'بيتنزّل…',
+  'Install': 'تثبيت',
+  'Open settings': 'فتح الإعدادات',
+  'Retry': 'إعادة المحاولة',
+  'Later': 'لاحقاً',
+  'Starting the download…': 'بيبدأ التنزيل…',
+  'The download stopped: the phone has no connection.':
+      'التنزيل وقف: مفيش اتصال بالنت.',
+  'The download stopped: the release file is not there.':
+      'التنزيل وقف: ملف الإصدار مش موجود.',
+  'The download stopped: there is no room on the phone for it.':
+      'التنزيل وقف: مفيش مساحة على الموبايل.',
+  'The download stopped: the server answered with an error.':
+      'التنزيل وقف: السيرفر رد بخطأ.',
+  'The phone did not open the install screen.': 'الموبايل مافتحش شاشة التثبيت.',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
