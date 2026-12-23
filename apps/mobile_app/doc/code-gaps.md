@@ -85,3 +85,22 @@ from families that do not exist in his model, 12 tower walls on a model with no
 walls, 4 columns on 48 that he did not place, 158 boxes outside the box he set,
 and 14.34 m2 of slab missing on every floor. It goes green by removal, not by
 editing the expected numbers.
+
+## Pile cap and combined footing keep their design in memory only - open, decided
+
+Both screens say OWN DESIGN, both read a process-wide singleton
+(`PileCapProject.shared`, `CombinedFootingProject.shared`), and neither writes
+to the project store: there is no 'pileCap' or 'combined' key in app_state.dart
+or project_store.dart. What he types in INPUTS dies when the app closes, which
+is a worse promise than a fixed input, because a fixed input shows itself at the
+first touch and this one is trusted and built on.
+
+Decided: keep both titles, move the singletons into the store the way the other
+modules are stored, and let the cap and the combined footing appear on the
+project row. A project saved before this reads with a visible default rather
+than being rejected - the same schema rule the model already follows.
+
+Sequencing: after the palette refactor, the 3D removals and the two theme tests.
+
+Also worth telling him with the next build: the APK he holds predates the cap
+work on this branch.
