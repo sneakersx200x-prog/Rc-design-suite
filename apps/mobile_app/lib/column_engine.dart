@@ -127,6 +127,21 @@ class ColumnsConfig {
   /// Loads!C13, the block depth factor.
   double get blockFactor => 0.8;
 
+  /// ECP 203, cl. 6-4-7-b, p.6-55: the ceiling on longitudinal steel is set by
+  /// the column's position, not one number for the whole building. 4% interior,
+  /// 5% edge, 6% corner of the concrete section; never more than 8% at a lap
+  /// splice.
+  ///
+  /// [muMax] above stays as the interior value, because it is what the sheet
+  /// carries and what every row read until now; this is what a row is actually
+  /// held to.
+  double muMaxFor(ColumnType t) => switch (t) {
+    ColumnType.interior => muMax,
+    ColumnType.edge => 0.05,
+    ColumnType.corner => 0.06,
+    ColumnType.none => muMax,
+  };
+
   /// Tables!C49 / C50 by bracing state.
   double get lambdaLimit => braced ? lambdaBraced : lambdaUnbraced;
 
@@ -224,6 +239,8 @@ class ColumnGroupResult {
     required this.barsPerFaceB,
     required this.barsPerFaceH,
     required this.steelPct,
+    required this.steelMaxPct,
+    required this.steelOverMax,
     required this.pCapKN,
     required this.axialUtil,
     required this.pdKN,
@@ -311,6 +328,14 @@ class ColumnGroupResult {
   final int barsPerFaceB;
   final int barsPerFaceH;
   final double steelPct;
+
+  /// The ceiling this row's own position sets, from ECP 203 cl. 6-4-7-b.
+  final double steelMaxPct;
+
+  /// The ring is over that ceiling: a section that cannot be built, whatever
+  /// its capacity says.
+  final bool steelOverMax;
+
   final double pCapKN;
 
   /// The magnified axial the utilisation divides: Pu raised for slenderness and
@@ -868,6 +893,8 @@ class ColumnsDesign {
           barsPerFaceB: barsB,
           barsPerFaceH: barsH,
           steelPct: steelPct,
+          steelMaxPct: c.muMaxFor(loc.type) * 100,
+          steelOverMax: steelPct > c.muMaxFor(loc.type) * 100 + 1e-9,
           pCapKN: pCap,
           pdKN: pd,
           axialUtil: axialUtil,

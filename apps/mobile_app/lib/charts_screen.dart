@@ -16,6 +16,8 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
+import 'beam_interaction.dart';
+import 'beam_loads.dart';
 import 'building_model.dart';
 import 'column_convergence.dart';
 import 'column_engine.dart';
@@ -43,6 +45,15 @@ class _ChartsScreenState extends State<ChartsScreen> {
   /// word WHAT-IF so it can never be read as the design's own.
   bool _whatIf = false;
   int? _whatIfBars;
+
+  /// The project's beam lines and their designs, computed once when the room
+  /// opens: the same pass the beams screen runs, so a point here is that beam.
+  late final BuildingModel _beamModel = widget.model ?? AppState.instance.model;
+  late final List<BeamLine> _beamLines = _beamModel.beamLines;
+  late final List<BeamLineDesign> _beamDesigns = [
+    for (final l in _beamLines) designBeamLineWithLoads(_beamModel, l),
+  ];
+  int _beamRow = 0;
   ColumnConvergence get convergence => _convergence ??= _converge();
 
   ColumnsDesign get design => convergence.design;
@@ -187,15 +198,17 @@ class _ChartsScreenState extends State<ChartsScreen> {
       subtitle: tr('CHARTS / INTERACTION'),
       stateWord: tr('LIVE'),
       stateColor: context.palette.brand,
-      tabs: [tr('COLUMN M–N'), tr('BIAXIAL')],
+      tabs: [tr('COLUMN M–N'), tr('BIAXIAL'), tr('BEAMS')],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
       children: [
-        _Line(
-          text:
-              '${g.code}  ·  ${g.bMm.round()}×${g.hMm.round()} mm'
-              '  ·  ${g.barLayout}  ·  ${tr('group')} ${g.group}',
-        ),
+        if (_tab < 2)
+          _Line(
+            text:
+                '${g.code}  ·  ${g.bMm.round()}×${g.hMm.round()} mm'
+                '  ·  ${g.barLayout}  ·  ${tr('group')} ${g.group}',
+          ),
+        if (_tab < 2)
         _Line(
           // Two models, each named. The row's own check is the engine's
           // bilinear one; the curve reads the same demand against the section's
@@ -208,7 +221,7 @@ class _ChartsScreenState extends State<ChartsScreen> {
               ' (${read.axialOnly ? tr('the axial alone') : read.axialGoverns ? tr('the axial') : tr('the moment')})'
               '  ·  ${tr('biaxial chord')} ${g.bendingUtil.toStringAsFixed(3)}',
         ),
-        if (_whatIf)
+        if (_whatIf && _tab < 2)
           _Line(
             text:
                 'WHAT-IF · ${tr('the curve is drawn for')} '
@@ -217,12 +230,14 @@ class _ChartsScreenState extends State<ChartsScreen> {
                 '${g.barLayout} (${engineU.toStringAsFixed(3)})',
             small: true,
           ),
-        const SizedBox(height: 8),
-        _ColumnPicker(
-          groups: design.groups,
-          selected: _row,
-          onPick: (i) => setState(() => _row = i),
-        ),
+        if (_tab < 2) ...[
+          const SizedBox(height: 8),
+          _ColumnPicker(
+            groups: design.groups,
+            selected: _row,
+            onPick: (i) => setState(() => _row = i),
+          ),
+        ],
         const SizedBox(height: 12),
         if (_tab == 0)
           _MnPanel(
@@ -232,8 +247,10 @@ class _ChartsScreenState extends State<ChartsScreen> {
             section: _section,
             read: read,
             steel: SteelLimit(
+              // The ceiling is the row's own: the engine sets it from the
+              // column's position, and this reads it rather than deciding it.
               pct: _section.steelAreaMm2 / _section.grossAreaMm2 * 100,
-              maxPct: SteelLimit.maxPctFor(g.type),
+              maxPct: g.steelMaxPct,
               type: g.type,
             ),
             whatIf: _whatIf,
@@ -246,8 +263,15 @@ class _ChartsScreenState extends State<ChartsScreen> {
             onH: (v) => _setSection(h: v),
             onReset: _reset,
           )
+        else if (_tab == 1)
+          _BiaxialPanel(group: g, config: design.config, curve: c)
         else
-          _BiaxialPanel(group: g, config: design.config, curve: c),
+          _BeamsPanel(
+            lines: _beamLines,
+            designs: _beamDesigns,
+            selected: _beamRow,
+            onPick: (i) => setState(() => _beamRow = i),
+          ),
       ],
     );
   }
@@ -367,7 +391,7 @@ class _MnPanel extends StatelessWidget {
     // drawn from the steel, and the steel is the problem.
     final inside = read.inside && !steel.over;
     final badge = steel.over
-        ? '${whatIf ? 'WHAT-IF · ' : ''}${tr('OUTSIDE')} · ${steel.sentence}'
+        ? '${whatIf ? 'WHAT-IF · ' : ''}${tr('UNBUILDABLE')} · ${steel.sentence}'
         : '${whatIf ? 'WHAT-IF · ' : ''}'
               '${demandWords(read, utilisation: read.utilisation)}';
     final options = inside
@@ -378,8 +402,11 @@ class _MnPanel extends StatelessWidget {
             nKN: n,
             maxDimMm: config.maxDimMm,
             barDiaMm: section.barDiaMm,
+            maxSteelPct: group.steelMaxPct,
           );
-    final fix = options.where((o) => o.inside).cast<InteractionOption?>().firstWhere(
+    // Only a change that carries the force *and* can be built is offered as
+    // the way out.
+    final fix = options.where((o) => o.works).cast<InteractionOption?>().firstWhere(
       (o) => o != null,
       orElse: () => null,
     );
@@ -401,7 +428,15 @@ class _MnPanel extends StatelessWidget {
               const SizedBox(height: 8),
               Align(
                 alignment: AlignmentDirectional.centerEnd,
-                child: _Verdict(inside: inside, text: badge),
+                child: _Verdict(
+                  inside: inside,
+                  text: badge,
+                  // Two different failures, two different words and colours:
+                  // a section that cannot carry the force is OUTSIDE; a ring
+                  // the code does not allow is UNBUILDABLE. Reading one as the
+                  // other sends him to fix the wrong thing.
+                  steel: steel.over,
+                ),
               ),
               const SizedBox(height: 10),
               AspectRatio(
@@ -515,9 +550,11 @@ class _MnPanel extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 8),
+              _SteelBar(steel: steel),
+              const SizedBox(height: 6),
               _Line(
                 text:
-                    '${tr('the steel ceiling')}: ${SteelLimit.maxPctFor(group.type).toStringAsFixed(0)}% '
+                    '${tr('the steel ceiling')}: ${group.steelMaxPct.toStringAsFixed(0)}% '
                     '(${SteelLimit.positionWord(group.type)} column)  ·  '
                     'ECP ${SteelLimit.page}, cl. ${SteelLimit.clause}',
                 small: true,
@@ -565,7 +602,9 @@ class _MnPanel extends StatelessWidget {
                         '${fix.bMm.round()}×${fix.hMm.round()}, ${fix.barCount}Φ${section.barDiaMm.round()}'
                         '  →  ${tr('carries')} ${fix.momentCapacityKNm.toStringAsFixed(1)} kN·m '
                         '· ${tr('utilisation')} ${fix.utilisation.toStringAsFixed(2)}'
-                        ' · ${tr('margin')} ${((1 - fix.utilisation) * 100).toStringAsFixed(1)}%',
+                        ' · ${tr('margin')} ${((1 - fix.utilisation) * 100).toStringAsFixed(1)}%'
+                        ' · ${tr('steel')} ${fix.steelPct.toStringAsFixed(2)}% '
+                        '(${tr('under')} ${fix.maxSteelPct.toStringAsFixed(0)}%)',
                   )
                 else
                   _Line(
@@ -582,8 +621,9 @@ class _MnPanel extends StatelessWidget {
                     text:
                         '· ${o.kind == 'steel' ? tr('steel') : tr('section')} '
                         '${o.bMm.round()}×${o.hMm.round()} ${o.barCount}Φ'
-                        '  ${o.inside ? tr('inside at') : tr('still outside at')} '
-                        '${o.utilisation.toStringAsFixed(2)}× ${tr('capacity')}',
+                        '· ${tr('steel')} ${o.steelPct.toStringAsFixed(2)}%'
+                        '  ${o.steelOverMax ? '${tr('over')} ${o.maxSteelPct.toStringAsFixed(0)}% ${tr('maximum, not a solution')}' : o.inside ? tr('inside at') : tr('still outside at')}'
+                        '${o.steelOverMax ? '' : ' ${o.utilisation.toStringAsFixed(2)}× ${tr('capacity')}'}',
                     small: true,
                   ),
               ],
@@ -665,6 +705,189 @@ class _BiaxialPanel extends StatelessWidget {
                     '${tr('utilisation')} ${contour.utilisation.toStringAsFixed(3)}'
                     '  ·  ${tr('the chord is the biaxial check; the row is governed by')} '
                     '${group.axialUtil >= group.bendingUtil ? tr('the axial') : tr('this chord')}',
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// ---- the beams ------------------------------------------------------------
+
+class _BeamsPanel extends StatelessWidget {
+  const _BeamsPanel({
+    required this.lines,
+    required this.designs,
+    required this.selected,
+    required this.onPick,
+  });
+
+  final List<BeamLine> lines;
+  final List<BeamLineDesign> designs;
+  final int selected;
+  final ValueChanged<int> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    if (lines.isEmpty) {
+      return _Card(child: _Line(text: tr('No beam lines in this project yet.')));
+    }
+    final line = lines[selected];
+    final d = designs[selected];
+    final flexure = BeamFlexureCurve.of(d.design, d.inputs);
+    final shear = BeamShearCurve.of(d.design, d.inputs);
+    final point = flexure.pointFor(d.design);
+    final demandKN = d.design.qMPa * d.design.widthMm * d.design.dBottomMm / 1000;
+    final atSpacing = shear.capacityKN(d.design.stirrupSpacingMm);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Line(
+          text:
+              '${line.name}  ·  ${d.design.widthMm.round()}×${d.design.depthMm.round()} mm'
+              '  ·  ${tr('sagging')} ${d.design.saggingKNm.toStringAsFixed(1)} kN·m'
+              '  ·  ${tr('hogging')} ${d.design.hoggingKNm.toStringAsFixed(1)} kN·m',
+        ),
+        const SizedBox(height: 8),
+        SizedBox(
+          height: 36,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: lines.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 6),
+            itemBuilder: (context, i) {
+              final on = i == selected;
+              return GestureDetector(
+                onTap: () => onPick(i),
+                child: Container(
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  decoration: BoxDecoration(
+                    color: on ? p.brand.withValues(alpha: 0.16) : p.card,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: on ? p.brand : p.hairline),
+                  ),
+                  child: Text(
+                    lines[i].name,
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontSize: 11,
+                      fontWeight: on ? FontWeight.w800 : FontWeight.w600,
+                      color: on ? p.brand : p.inkSoft,
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+        const SizedBox(height: 12),
+        _Card(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  _Key(
+                    label: tr('steel'),
+                    value: '${point.asMm2.toStringAsFixed(0)} mm²',
+                  ),
+                  const SizedBox(width: 14),
+                  _Key(
+                    label: tr('carries'),
+                    value: '${point.momentKNm.toStringAsFixed(1)} kN·m',
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: _Verdict(
+                  inside: point.carries && point.inRange,
+                  text: point.carries && point.inRange
+                      ? '${tr('INSIDE')} · ${tr('demand')} '
+                            '${point.utilisation.toStringAsFixed(2)}× ${tr('capacity')}'
+                      : point.inRange
+                      ? '${tr('OUTSIDE')} · ${tr('demand')} '
+                            '${point.utilisation.toStringAsFixed(2)}× ${tr('capacity')}'
+                      : '${tr('OUTSIDE')} · ${tr('steel outside the minimum and maximum')}',
+                ),
+              ),
+              const SizedBox(height: 10),
+              AspectRatio(
+                aspectRatio: 1.15,
+                child: CustomPaint(
+                  painter: BeamFlexurePainter(
+                    palette: p,
+                    curve: flexure,
+                    point: point,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              _Line(
+                text:
+                    '${tr('As,min')} ${flexure.asMinMm2.toStringAsFixed(0)} mm²'
+                    '  ·  ${tr('the section is full at')} '
+                    '${flexure.fullSteelMm2.toStringAsFixed(0)} mm² '
+                    '(${flexure.maxMomentKNm.toStringAsFixed(1)} kN·m)',
+                small: true,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        _Card(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  _Key(
+                    label: tr('spacing'),
+                    value: '${d.design.stirrupSpacingMm.round()} mm',
+                  ),
+                  const SizedBox(width: 14),
+                  _Key(
+                    label: tr('carries'),
+                    value: '${atSpacing.toStringAsFixed(1)} kN',
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: _Verdict(
+                  inside: atSpacing >= demandKN - 1e-6,
+                  text: atSpacing >= demandKN - 1e-6
+                      ? '${tr('INSIDE')} · ${tr('demand')} '
+                            '${(demandKN / atSpacing).toStringAsFixed(2)}× ${tr('capacity')}'
+                      : '${tr('OUTSIDE')} · ${tr('demand')} '
+                            '${(demandKN / atSpacing).toStringAsFixed(2)}× ${tr('capacity')}',
+                ),
+              ),
+              const SizedBox(height: 10),
+              AspectRatio(
+                aspectRatio: 1.15,
+                child: CustomPaint(
+                  painter: BeamShearPainter(
+                    palette: p,
+                    curve: shear,
+                    spacingMm: d.design.stirrupSpacingMm,
+                    demandKN: demandKN,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              _Line(
+                text:
+                    '${tr('concrete alone')} ${shear.concreteKN.toStringAsFixed(1)} kN'
+                    '  ·  ${tr('ceiling (Eq 4-27)')} ${shear.ceilingKN.toStringAsFixed(1)} kN',
+                small: true,
               ),
             ],
           ),
@@ -827,6 +1050,222 @@ class InteractionPainter extends CustomPainter {
       old.rawMKNm != rawMKNm ||
       old.rawNKN != rawNKN ||
       old.inside != inside;
+}
+
+class BeamFlexurePainter extends CustomPainter {
+  BeamFlexurePainter({
+    required this.palette,
+    required this.curve,
+    required this.point,
+  });
+
+  final SheetPalette palette;
+  final BeamFlexureCurve curve;
+  final BeamPoint point;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const padL = 46.0, padB = 28.0, padT = 10.0, padR = 12.0;
+    final w = size.width - padL - padR;
+    final h = size.height - padB - padT;
+    if (w <= 0 || h <= 0) return;
+
+    final maxAs = math.max(curve.fullSteelMm2 * 1.05, point.asMm2 * 1.3);
+    final maxMu = curve.maxMomentKNm * 1.05;
+    double x(double as) => padL + w * (as / maxAs);
+    double y(double mu) => padT + h * (1 - mu / maxMu);
+
+    final grid = Paint()
+      ..color = palette.grid
+      ..strokeWidth = 0.6;
+    for (var i = 0; i <= 4; i++) {
+      final xx = padL + w * i / 4;
+      canvas.drawLine(Offset(xx, padT), Offset(xx, padT + h), grid);
+      final yy = padT + h * i / 4;
+      canvas.drawLine(Offset(padL, yy), Offset(padL + w, yy), grid);
+    }
+    canvas.save();
+    canvas.clipRect(Rect.fromLTWH(padL, padT, w, h));
+
+    // The curve, from the minimum steel to the point where the section is full.
+    final path = Path();
+    const steps = 120;
+    for (var i = 0; i <= steps; i++) {
+      final as = curve.fullSteelMm2 * i / steps;
+      final o = Offset(x(as), y(curve.momentKNm(as)));
+      if (i == 0) {
+        path.moveTo(o.dx, o.dy);
+      } else {
+        path.lineTo(o.dx, o.dy);
+      }
+    }
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = palette.brand
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.8,
+    );
+
+    // The minimum steel: the left end of what may be built.
+    canvas.drawLine(
+      Offset(x(curve.asMinMm2), padT),
+      Offset(x(curve.asMinMm2), padT + h),
+      Paint()
+        ..color = palette.review
+        ..strokeWidth = 1,
+    );
+
+    // The beam's own steel and the moment it is asked to carry.
+    final px = x(point.asMm2);
+    final py = y(point.demandKNm);
+    canvas.drawLine(
+      Offset(padL, py),
+      Offset(px, py),
+      Paint()
+        ..color = palette.mutedDeep
+        ..strokeWidth = 0.8,
+    );
+    canvas.drawCircle(
+      Offset(px, y(point.momentKNm)),
+      5,
+      Paint()..color = point.carries ? palette.pass : palette.fail,
+    );
+    canvas.restore();
+
+    void label(String t, Offset at) {
+      final tp = TextPainter(
+        text: TextSpan(
+          text: t,
+          style: TextStyle(fontFamily: 'Manrope', fontSize: 8.5, color: palette.muted),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      tp.paint(canvas, at);
+    }
+
+    label('Mu (kN·m)', Offset(padL + w - 52, padT + h + 12));
+    label('As (mm²)', Offset(2, padT - 2));
+    label(curve.maxMomentKNm.toStringAsFixed(0), Offset(2, padT + 6));
+    label(curve.asMinMm2.toStringAsFixed(0), Offset(x(curve.asMinMm2) + 2, padT + h - 10));
+  }
+
+  @override
+  bool shouldRepaint(BeamFlexurePainter old) =>
+      old.curve != curve || old.point != point;
+}
+
+class BeamShearPainter extends CustomPainter {
+  BeamShearPainter({
+    required this.palette,
+    required this.curve,
+    required this.spacingMm,
+    required this.demandKN,
+  });
+
+  final SheetPalette palette;
+  final BeamShearCurve curve;
+  final double spacingMm;
+  final double demandKN;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const padL = 46.0, padB = 28.0, padT = 10.0, padR = 12.0;
+    final w = size.width - padL - padR;
+    final h = size.height - padB - padT;
+    if (w <= 0 || h <= 0) return;
+
+    final maxS = math.max(spacingMm * 1.8, 250.0);
+    final maxV = curve.ceilingKN * 1.08;
+    double x(double s) => padL + w * (s / maxS);
+    double y(double v) => padT + h * (1 - v / maxV);
+
+    final grid = Paint()
+      ..color = palette.grid
+      ..strokeWidth = 0.6;
+    for (var i = 0; i <= 4; i++) {
+      final xx = padL + w * i / 4;
+      canvas.drawLine(Offset(xx, padT), Offset(xx, padT + h), grid);
+      final yy = padT + h * i / 4;
+      canvas.drawLine(Offset(padL, yy), Offset(padL + w, yy), grid);
+    }
+    canvas.save();
+    canvas.clipRect(Rect.fromLTWH(padL, padT, w, h));
+
+    final path = Path();
+    const steps = 100;
+    for (var i = 0; i <= steps; i++) {
+      final s = 40 + (maxS - 40) * i / steps;
+      final o = Offset(x(s), y(curve.capacityKN(s)));
+      if (i == 0) {
+        path.moveTo(o.dx, o.dy);
+      } else {
+        path.lineTo(o.dx, o.dy);
+      }
+    }
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = palette.brand
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.8,
+    );
+
+    // What the concrete carries alone, and the ceiling Eq 4-27 puts on it.
+    canvas.drawLine(
+      Offset(padL, y(curve.concreteKN)),
+      Offset(padL + w, y(curve.concreteKN)),
+      Paint()
+        ..color = palette.mutedDeep
+        ..strokeWidth = 0.8,
+    );
+    canvas.drawLine(
+      Offset(padL, y(curve.ceilingKN)),
+      Offset(padL + w, y(curve.ceilingKN)),
+      Paint()
+        ..color = palette.fail.withValues(alpha: 0.6)
+        ..strokeWidth = 0.8,
+    );
+    // The demand.
+    canvas.drawLine(
+      Offset(padL, y(demandKN)),
+      Offset(padL + w, y(demandKN)),
+      Paint()
+        ..color = palette.review
+        ..strokeWidth = 0.9,
+    );
+    // The beam's own spacing.
+    canvas.drawCircle(
+      Offset(x(spacingMm), y(curve.capacityKN(spacingMm))),
+      5,
+      Paint()
+        ..color = curve.capacityKN(spacingMm) >= demandKN
+            ? palette.pass
+            : palette.fail,
+    );
+    canvas.restore();
+
+    void label(String t, Offset at) {
+      final tp = TextPainter(
+        text: TextSpan(
+          text: t,
+          style: TextStyle(fontFamily: 'Manrope', fontSize: 8.5, color: palette.muted),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      tp.paint(canvas, at);
+    }
+
+    label('V (kN)', Offset(padL + 2, padT - 8));
+    label('s (mm)', Offset(padL + w - 34, padT + h + 12));
+    label(curve.ceilingKN.toStringAsFixed(0), Offset(2, y(curve.ceilingKN) - 8));
+  }
+
+  @override
+  bool shouldRepaint(BeamShearPainter old) =>
+      old.curve != curve ||
+      old.spacingMm != spacingMm ||
+      old.demandKN != demandKN;
 }
 
 class BiaxialPainter extends CustomPainter {
@@ -1010,8 +1449,15 @@ class _Key extends StatelessWidget {
 }
 
 class _Verdict extends StatelessWidget {
-  const _Verdict({required this.inside, required this.text});
+  const _Verdict({
+    required this.inside,
+    required this.text,
+    this.steel = false,
+  });
   final bool inside;
+
+  /// The failure is the ring, not the capacity.
+  final bool steel;
 
   /// The whole sentence, built by [demandWords]: a ratio, or the measure that
   /// is over when there is no ratio to take.
@@ -1020,7 +1466,7 @@ class _Verdict extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final color = inside ? p.pass : p.fail;
+    final color = steel ? p.review : (inside ? p.pass : p.fail);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
@@ -1061,6 +1507,80 @@ class _Line extends StatelessWidget {
           color: context.palette.inkSoft,
         ),
       ),
+    );
+  }
+}
+
+/// The steel against its ceiling.
+///
+/// It is a bar and not a line on the diagram, and that is the honest shape: the
+/// diagram's axes are moment and axial, and a steel ratio is a third quantity
+/// that neither axis carries. A "4% line" drawn on the moment-axial plane would
+/// be a line in the wrong space.
+class _SteelBar extends StatelessWidget {
+  const _SteelBar({required this.steel});
+
+  final SteelLimit steel;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final full = steel.maxPct * 1.35;
+    final fill = (steel.pct / full).clamp(0.0, 1.0);
+    final mark = (steel.maxPct / full).clamp(0.0, 1.0);
+    final color = steel.over ? p.review : p.pass;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        LayoutBuilder(
+          builder: (context, c) => Stack(
+            children: [
+              Container(
+                height: 10,
+                decoration: BoxDecoration(
+                  color: p.fill.withValues(alpha: 0.5),
+                  borderRadius: BorderRadius.circular(5),
+                ),
+              ),
+              Container(
+                height: 10,
+                width: c.maxWidth * fill,
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.55),
+                  borderRadius: BorderRadius.circular(5),
+                ),
+              ),
+              Positioned(
+                left: c.maxWidth * mark - 1,
+                child: Container(width: 2, height: 14, color: p.ink),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 3),
+        Row(
+          children: [
+            Text(
+              '${tr('steel')} ${steel.pct.toStringAsFixed(2)}%',
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
+                color: color,
+              ),
+            ),
+            const Spacer(),
+            Text(
+              '${tr('ceiling')} ${steel.maxPct.toStringAsFixed(0)}%',
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontSize: 10,
+                color: p.muted,
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

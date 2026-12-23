@@ -99,5 +99,9 @@ void main() {
     await tester.tap(find.text('BIAXIAL'));
     await tester.pumpAndSettle();
     await _shoot(tester, '/downloads/charts-biaxial.png');
+
+    await tester.tap(find.text('BEAMS'));
+    await tester.pumpAndSettle();
+    await _shoot(tester, '/downloads/charts-beams.png');
   });
 }

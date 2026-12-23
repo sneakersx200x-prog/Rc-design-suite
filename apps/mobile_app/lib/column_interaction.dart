@@ -371,6 +371,8 @@ class InteractionOption {
     required this.axialCapacityKN,
     required this.momentCapacityKNm,
     required this.utilisation,
+    required this.steelPct,
+    required this.maxSteelPct,
   });
 
   /// 'steel' or 'section'.
@@ -388,7 +390,19 @@ class InteractionOption {
   /// Demand over capacity after the change. At or under 1 is inside.
   final double utilisation;
 
+  /// The steel the change needs, and the ceiling it has to meet. A suggestion
+  /// that carries the force on a ring the code does not allow is not a
+  /// suggestion, and it says so.
+  final double steelPct;
+  final double maxSteelPct;
+
   bool get inside => utilisation <= 1 + 1e-9;
+
+  bool get steelOverMax => steelPct > maxSteelPct + 1e-9;
+
+  /// A change that would actually work: it carries the force and it can be
+  /// built.
+  bool get works => inside && !steelOverMax;
 }
 
 /// What would bring this point inside, computed rather than guessed.
@@ -404,6 +418,7 @@ List<InteractionOption> optionsToFit({
   required double nKN,
   required double maxDimMm,
   required double barDiaMm,
+  required double maxSteelPct,
   int maxExtraBars = 16,
   int maxSectionSteps = 6,
 }) {
@@ -427,6 +442,8 @@ List<InteractionOption> optionsToFit({
       axialCapacityKN: curve.axialCapacityKN,
       momentCapacityKNm: cap,
       utilisation: util,
+      steelPct: s.steelAreaMm2 / s.grossAreaMm2 * 100,
+      maxSteelPct: maxSteelPct,
     );
   }
 
@@ -440,7 +457,7 @@ List<InteractionOption> optionsToFit({
     final s = section.withSection(faceBars: ring.$1, sideBars: ring.$2);
     final o = optionFor(s, 'steel');
     out.add(o);
-    if (o.inside) break;
+    if (o.works) break;
   }
 
   // A bigger section, one grid step at a time on the smaller dimension and then
@@ -456,7 +473,7 @@ List<InteractionOption> optionsToFit({
     final s = section.withSection(depthMm: b, widthMm: h);
     final o = optionFor(s, 'section');
     out.add(o);
-    if (o.inside) break;
+    if (o.works) break;
   }
 
   return out;

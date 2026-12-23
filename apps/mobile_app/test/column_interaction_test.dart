@@ -203,9 +203,10 @@ void main() {
       nKN: 0,
       maxDimMm: 1000,
       barDiaMm: 16,
+      maxSteelPct: 4,
     );
     expect(options, isNotEmpty);
-    final first = options.firstWhere((o) => o.inside);
+    final first = options.firstWhere((o) => o.works);
     // The option's own section, swept again from nothing: the point it claims to
     // carry is carried.
     final again = ColumnInteractionCurve.of(
@@ -295,6 +296,31 @@ void main() {
     );
     expect(corner.over, isTrue);
     expect(corner.sentence, contains('6% corner-column maximum'));
+  });
+
+  test('the steel ceiling the row is held to follows the column position', () {
+    // ECP 203 cl. 6-4-7-b, p.6-55: 4% interior, 5% edge, 6% corner. One flat
+    // number for every column held an edge column to the interior ceiling.
+    const c = ColumnsConfig();
+    expect(c.muMaxFor(ColumnType.interior), 0.04);
+    expect(c.muMaxFor(ColumnType.edge), 0.05);
+    expect(c.muMaxFor(ColumnType.corner), 0.06);
+
+    // The test that fails on the old behaviour: 4.5% of steel on an edge column
+    // passes, and the same 4.5% on an interior column does not. With one flat
+    // 4% for every column the edge column was rejected for a ring the code
+    // allows.
+    const pct = 4.5;
+    expect(pct > c.muMaxFor(ColumnType.edge) * 100, isFalse,
+        reason: '4.5% is under the 5% an edge column is allowed');
+    expect(pct > c.muMaxFor(ColumnType.interior) * 100, isTrue,
+        reason: '4.5% is over the 4% an interior column is allowed');
+
+    // And every designed row carries its own ceiling, not the config's.
+    for (final row in design.groups) {
+      expect(row.steelMaxPct, closeTo(c.muMaxFor(row.type) * 100, 1e-9));
+      expect(row.steelOverMax, row.steelPct > row.steelMaxPct + 1e-9);
+    }
   });
 
   test('the biaxial chord is the engine\'s own inequality', () {
