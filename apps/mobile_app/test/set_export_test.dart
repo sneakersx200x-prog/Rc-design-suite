@@ -47,8 +47,7 @@ SetPdfReport _set(BuildingModel model) {
     walls: designWalls(demoWalls, demoWallConfig),
     schedule: scheduleForModel(model),
     punching: punch.design(),
-,
-  slab: const SlabSettings(fcu: 30, fy: 400, cover: 20, barDiameter: 10),
+    slab: const SlabSettings(fcu: 30, fy: 400, cover: 20, barDiameter: 10),
   );
 }
 

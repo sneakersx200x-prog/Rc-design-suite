@@ -39,8 +39,7 @@ void main() {
       revision: 'A',
       date: DateTime(2026, 12, 22),
       isDemo: true,
-,
-  slab: const SlabSettings(fcu: 30, fy: 400, cover: 20, barDiameter: 10),
+      slab: const SlabSettings(fcu: 30, fy: 400, cover: 20, barDiameter: 10),
     );
     final withEdge = setForModel(
       model,
@@ -49,8 +48,7 @@ void main() {
       date: DateTime(2026, 12, 22),
       isDemo: true,
       punching: edge.design(),
-,
-  slab: const SlabSettings(fcu: 30, fy: 400, cover: 20, barDiameter: 10),
+      slab: const SlabSettings(fcu: 30, fy: 400, cover: 20, barDiameter: 10),
     );
     final withInterior = setForModel(
       model,
@@ -59,8 +57,7 @@ void main() {
       date: DateTime(2026, 12, 22),
       isDemo: true,
       punching: interior.design(),
-,
-  slab: const SlabSettings(fcu: 30, fy: 400, cover: 20, barDiameter: 10),
+      slab: const SlabSettings(fcu: 30, fy: 400, cover: 20, barDiameter: 10),
     );
 
     expect(withEdge.members.length, without.members.length + 1);

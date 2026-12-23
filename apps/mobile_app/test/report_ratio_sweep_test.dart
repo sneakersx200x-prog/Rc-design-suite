@@ -10,13 +10,7 @@ import 'package:astruct/report/set_from_model.dart';
 import 'package:astruct/slab_engine.dart';
 
 /// The fixture the report used to hard-code; a test states it now.
-const _slabFixture = SlabSettings(
-  fcu: 30,
-  fy: 400,
-  cover: 20,
-  barDiameter: 10,
-);
-
+const _slabFixture = SlabSettings(fcu: 30, fy: 400, cover: 20, barDiameter: 10);
 
 // Every ratio a sheet prints must divide from the numbers printed beside it.
 // This walks the whole floor: every panel, every column group and every beam
@@ -75,7 +69,11 @@ void main() {
     }
 
     for (final line in model.beamLines) {
-      final d = designBeamLineWithLoads(model, line, columnWidthM: model.columnSideM);
+      final d = designBeamLineWithLoads(
+        model,
+        line,
+        columnWidthM: model.columnSideM,
+      );
       sheets++;
       final r = BeamPdfReport(
         projectName: 'Sweep',
@@ -92,10 +90,15 @@ void main() {
     }
 
     // ignore: avoid_print
-    print('swept $sheets sheets, ${checked.length} ratio cells, ${failures.length} disagreements');
+    print(
+      'swept $sheets sheets, ${checked.length} ratio cells, ${failures.length} disagreements',
+    );
     expect(sheets, greaterThan(0));
     expect(failures, isEmpty, reason: failures.join('\n'));
-    expect(checked.length, greaterThanOrEqualTo(sheets * 2),
-        reason: 'every sheet must check at least two ratios');
+    expect(
+      checked.length,
+      greaterThanOrEqualTo(sheets * 2),
+      reason: 'every sheet must check at least two ratios',
+    );
   });
 }

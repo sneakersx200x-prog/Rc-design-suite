@@ -5,13 +5,7 @@ import 'package:astruct/report/set_from_model.dart';
 import 'package:astruct/slab_engine.dart';
 
 /// The fixture the report used to hard-code; a test states it now.
-const _slabFixture = SlabSettings(
-  fcu: 30,
-  fy: 400,
-  cover: 20,
-  barDiameter: 10,
-);
-
+const _slabFixture = SlabSettings(fcu: 30, fy: 400, cover: 20, barDiameter: 10);
 
 // Every disclaimer on a slab sheet has to be one the sheet names and explains.
 // The plate table was found, so that one is gone; the minimum-steel rule is
@@ -48,7 +42,11 @@ void main() {
     var reviews = 0;
     for (final r in inputs.results) {
       rows++;
-      expect(r.state, isNot(Verification.invalid), reason: 'input row "${r.label}" is invalid');
+      expect(
+        r.state,
+        isNot(Verification.invalid),
+        reason: 'input row "${r.label}" is invalid',
+      );
       if (r.state == Verification.review) {
         reviews++;
         // Two rows can be open now, and both say why: the minimum-steel row,
@@ -63,15 +61,23 @@ void main() {
           expect(r.note.toLowerCase(), contains('not set'));
           continue;
         }
-        expect(r.label.toUpperCase(), contains('MINIMUM'),
-            reason: 'the only REVIEW must be the minimum-steel row, not "${r.label}"');
+        expect(
+          r.label.toUpperCase(),
+          contains('MINIMUM'),
+          reason:
+              'the only REVIEW must be the minimum-steel row, not "${r.label}"',
+        );
         expect(r.note, contains('6-2-1-2-3'));
         expect(r.note.toUpperCase(), contains('EFFECTIVE DEPTH'));
         expect(r.note.toUpperCase(), contains('STEEL TYPE'));
       } else {
         final text = '${r.label} ${r.note} ${r.value}'.toUpperCase();
         for (final bad in _disclaimers) {
-          expect(text.contains(bad), isFalse, reason: 'input row "${r.label}" carries "$bad"');
+          expect(
+            text.contains(bad),
+            isFalse,
+            reason: 'input row "${r.label}" carries "$bad"',
+          );
         }
       }
     }
@@ -87,13 +93,18 @@ void main() {
       for (final note in d.reviews) {
         final text = note.toUpperCase();
         for (final bad in _disclaimers) {
-          expect(text.contains(bad), isFalse,
-              reason: 'panel ${p.id} note carries "$bad"');
+          expect(
+            text.contains(bad),
+            isFalse,
+            reason: 'panel ${p.id} note carries "$bad"',
+          );
         }
       }
     }
     // ignore: avoid_print
-    print('swept $panels panels, $rows computed rows, $reviews named REVIEW, no unnamed disclaimer');
+    print(
+      'swept $panels panels, $rows computed rows, $reviews named REVIEW, no unnamed disclaimer',
+    );
     expect(panels, 6);
   });
 }

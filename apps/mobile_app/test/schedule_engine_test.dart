@@ -7,13 +7,7 @@ import 'package:astruct/slab_two_way.dart';
 import 'package:astruct/schedule_engine.dart';
 
 /// The fixture the report used to hard-code; a test states it now.
-const _slabFixture = SlabSettings(
-  fcu: 30,
-  fy: 400,
-  cover: 20,
-  barDiameter: 10,
-);
-
+const _slabFixture = SlabSettings(fcu: 30, fy: 400, cover: 20, barDiameter: 10);
 
 // The schedule is built from designs the app already made, so the test is about
 // the things that can go wrong in a schedule rather than about the engineering:
