@@ -123,16 +123,26 @@ class _SlabScreenState extends State<SlabScreen> {
   /// is the case that made this necessary: 20 mm against the 25 mm the table
   /// requires at two hours was computed, printed in a row, and read by no
   /// verdict at all.
-  /// The screen's state, in the app's one vocabulary. The rule for what
-  /// outranks what lives in ElementStatus.fromRows, not here.
-  ElementStatus get _status => ElementStatus.fromRows(_inputs.results);
+  /// What the panel list says about itself, once it has been built. On the
+  /// PANELS tab the badge is the list's verdict over every bay; on the design
+  /// tabs it is the design's own rows. One screen, two subjects, and the badge
+  /// names the one in front of the reader instead of averaging them.
+  String? _panelWord;
+  ElementStatus? _panelStatus;
+
+  ElementStatus get _status => _tab == 0 && _panelStatus != null
+      ? _panelStatus!
+      : ElementStatus.fromRows(_inputs.results);
+
+  String get _statusWord =>
+      _tab == 0 && _panelWord != null ? _panelWord! : _status.label();
 
   @override
   Widget build(BuildContext context) {
     return SheetScaffold(
       title: tr('Slabs'),
       subtitle: tr('PANELS, THEN THE ONE-WAY DESIGN'),
-      stateWord: _status.label(),
+      stateWord: _statusWord,
       stateColor: _status.colour(context),
       // One screen for the slabs. The first tab is every bay in the model, with
       // the one thickness the floor is built to; the three after it are the
@@ -143,7 +153,18 @@ class _SlabScreenState extends State<SlabScreen> {
       onTab: (i) => setState(() => _tab = i),
       children: [
         ...switch (_tab) {
-          0 => const [SlabPanelList()],
+          0 => [
+            SlabPanelList(
+              onStatus: (String word, ElementStatus status) {
+                if (!mounted) return;
+                if (_panelWord == word && _panelStatus == status) return;
+                setState(() {
+                  _panelWord = word;
+                  _panelStatus = status;
+                });
+              },
+            ),
+          ],
           1 => _geometry(),
           2 => _materials(),
           _ => _results(),

@@ -10,6 +10,7 @@ import 'report/slab_pdf.dart';
 
 import 'building_model.dart';
 import 'design/sheet_scaffold.dart';
+import 'design/element_status.dart';
 import 'design/tokens.dart';
 import 'loads_engine.dart';
 import 'slab_drawing.dart';
@@ -31,7 +32,12 @@ import 'design/project_model.dart';
 // the row says which type it would need, rather than showing a number the
 // engine cannot stand behind.
 class SlabPanelList extends StatefulWidget {
-  const SlabPanelList({super.key});
+  const SlabPanelList({super.key, this.onStatus});
+
+  /// Reports the list's own state up to the screen, so the badge at the top is
+  /// the same verdict the rows print. The list computes it; the screen shows
+  /// it; nothing else decides it.
+  final void Function(String word, ElementStatus status)? onStatus;
 
   @override
   State<SlabPanelList> createState() => _SlabPanelListState();
@@ -97,6 +103,13 @@ class _SlabPanelListState extends State<SlabPanelList> {
     final m = _model;
     final panels = m.panels;
     final t = parseNumber(_thickness.text) ?? 0;
+    if (widget.onStatus != null && panels.isNotEmpty) {
+      final word = _panelsWord(panels, t);
+      final status = _panelsStatus(panels, t);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        widget.onStatus!(word, status);
+      });
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -359,6 +372,53 @@ class _SlabPanelListState extends State<SlabPanelList> {
     }
   }
 
+  /// A panel's own state, in the app's one vocabulary, from the same design
+  /// the row prints. The row and the badge both read this, so the word at the
+  /// top of the screen and the word on a row can never disagree.
+  ElementStatus _panelStatus(PanelNode p, double thickness) {
+    final lx = p.x1 - p.x0, ly = p.y1 - p.y0;
+    final long = lx > ly ? lx : ly, short = lx > ly ? ly : lx;
+    final ratio = short <= 0 ? 0.0 : long / short;
+    if (ratio < 2) {
+      final tw = _twoWayDesign(p, thickness);
+      if (tw == null) return ElementStatus.partial;
+      final ok = tw.thicknessOk && tw.flexureOk && tw.shearOk;
+      return ok ? ElementStatus.working : ElementStatus.review;
+    }
+    final r = designOneWayPanel(
+      spanM: short,
+      otherSpanM: long,
+      wu: _wu,
+      fcu: 30,
+      fy: 400,
+      thickness: thickness,
+      cover: 20,
+      barDiameter: 10,
+      continuity: 1,
+    );
+    if (!r.applicable) return ElementStatus.partial;
+    return r.shearOk ? ElementStatus.working : ElementStatus.review;
+  }
+
+  /// The state of every panel on the screen, counted: the badge says how many
+  /// of how many carry a question, so a REVIEW over six panels is not read as
+  /// six findings.
+  ElementStatus _panelsStatus(List<PanelNode> panels, double thickness) {
+    final all = [for (final p in panels) _panelStatus(p, thickness)];
+    if (all.any((s) => s == ElementStatus.review)) return ElementStatus.review;
+    if (all.any((s) => s == ElementStatus.partial))
+      return ElementStatus.partial;
+    return ElementStatus.working;
+  }
+
+  String _panelsWord(List<PanelNode> panels, double thickness) {
+    final all = [for (final p in panels) _panelStatus(p, thickness)];
+    final asking = all.where((s) => s != ElementStatus.working).length;
+    final word = _panelsStatus(panels, thickness).label();
+    if (asking == 0) return word;
+    return '$word · $asking of ${all.length}';
+  }
+
   Widget _panelRow(PanelNode p, int index, double thickness) {
     final lx = p.x1 - p.x0, ly = p.y1 - p.y0;
     final long = lx > ly ? lx : ly;
@@ -435,7 +495,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
                             't ${tw.thickness.toStringAsFixed(0)} vs ${tw.thicknessRequired.toStringAsFixed(0)} mm',
                             'M+ ${tw.mPosShort.toStringAsFixed(1)} / ${tw.mPosLong.toStringAsFixed(1)}',
                             'As ${tw.asPosShort.toStringAsFixed(0)} / ${tw.asPosLong.toStringAsFixed(0)} mm²/m'
-                                '  ${tw.thicknessOk && tw.flexureOk && tw.shearOk ? tr('OK') : tr('REVIEW')}',
+                                '  ${_panelStatus(p, thickness).label()}',
                           ]
                         : r.applicable
                         ? <String>[
@@ -444,7 +504,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
                             'M+ ${r.mPos.toStringAsFixed(1)} kN.m',
                             'As ${r.asPos.toStringAsFixed(0)} mm²/m',
                             'shear ${r.q.toStringAsFixed(2)} vs ${r.qcu.toStringAsFixed(2)} MPa'
-                                '  ${r.shearOk ? tr('OK') : tr('REVIEW')}',
+                                '  ${_panelStatus(p, thickness).label()}',
                           ]
                         : <String>[
                             'L/S ${ratio.toStringAsFixed(2)}',

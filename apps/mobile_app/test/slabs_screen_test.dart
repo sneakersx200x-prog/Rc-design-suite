@@ -52,4 +52,32 @@ void main() {
     expect(row, contains(short.toStringAsFixed(1)));
     expect(row, contains(long.toStringAsFixed(1)));
   });
+
+  testWidgets('the badge and the first panel row say the same word', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 3000);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const MaterialApp(home: SlabScreen()));
+    await tester.pumpAndSettle();
+
+    // The badge used to be the design tab's verdict while the rows carried
+    // their own, so the screen said REVIEW at the top and OK on row one. One
+    // source now: the list computes the word, the badge prints it.
+    final words = {'WORKING', 'PARTIAL', 'REVIEW', 'FAIL', 'INVALID INPUT'};
+    final texts = tester
+        .widgetList<Text>(find.byType(Text))
+        .map((t) => t.data ?? '')
+        .toList();
+    final badge = texts.firstWhere((d) => words.contains(d.trim()));
+    // The first panel row prints its verdict at the end of its steel segment.
+    final row = texts.firstWhere(
+      (d) => d.contains('mm\u00b2/m') && words.any((w) => d.contains(w)),
+    );
+    // The segment carries bidi isolates, so the word is read out of it rather
+    // than compared to the end of the raw string.
+    final found = words.where(row.contains).toList();
+    expect(found, [badge.trim()]);
+  });
 }
