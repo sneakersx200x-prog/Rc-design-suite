@@ -608,19 +608,13 @@ class ColumnsDesign {
       final storeys = math.min((i + 1) * c.floorsPerGroup, c.nFloors) -
           (i * c.floorsPerGroup + 1) +
           1;
-      final stirrupCount = (storeys *
-                  (2 * (confine / sEnd).ceil() +
-                      math.max(
-                          0,
-                          ((height[i] * 1000 / storeys - 2 * confine) / sMid)
-                              .ceil())))
-              .round() +
-          1;
       // The tie is built once, here, and both the quantity below and the
-      // detail the screen draws read it. The cut length is no longer a formula
-      // in this file: it is the tie's own, so a drawing that printed a different
-      // length would be printing a different object.
-      final tie = StirrupDetail.of(
+      // detail the screen draws read it. Neither the cut length nor the count
+      // is a formula in this file any more: they are the tie's own, so a
+      // drawing that printed a different number would be printing a different
+      // object. The count is what the zones give - so many at each end of a
+      // storey, so many in the middle, over these storeys, plus the closing tie.
+      final tie = StirrupDetail.forColumn(
         bMm: b,
         hMm: h,
         coverMm: c.coverMm,
@@ -628,9 +622,12 @@ class ColumnsDesign {
         barDiaMm: c.barDiaMm,
         spacingMidMm: sMid,
         spacingEndMm: sEnd,
-        count: stirrupCount,
+        confineLengthMm: confine,
+        storeyHeightMm: height[i] * 1000 / storeys,
+        storeys: storeys,
         innerTieCount: inner,
       );
+      final stirrupCount = tie.count;
       final cutLength = tie.cutLengthM;
       const lapMm = 1040.0;
       final mainKg = bx *

@@ -616,7 +616,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
       ),
       const SizedBox(height: 10),
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        SizedBox(width: 132, height: 132, child: TieSpacingDrawing(tie: t)),
+        SizedBox(width: 150, height: 190, child: TieSpacingDrawing(tie: t)),
         const SizedBox(width: 10),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -636,9 +636,10 @@ class _ColumnScreenState extends State<ColumnScreen> {
                     color: Sheet.p.inkSoft)),
             const SizedBox(height: 6),
             Text(
-                trf('{0} at {1} centres in the middle of the storey and {2} at each end, {3} ties for this '
-                    'group. The hooks change corner from one tie to the next, so the column is not tied on '
-                    'one face all the way up (أصل تفصيل).',
+                trf('{0} at {1} centres in the middle of the storey and {2} over the confinement length at '
+                    'each end, which is the lap zone at the bottom of every storey. The hooks change corner '
+                    'from one tie to the next, so the column is not tied on one face all the way up '
+                    '(أصل تفصيل).',
                     [
                       sym('Ø${mm(t.diaMm)}'),
                       sym(mm(t.spacingMidMm)),
@@ -656,6 +657,26 @@ class _ColumnScreenState extends State<ColumnScreen> {
       ]),
       const SizedBox(height: 10),
       _tieSchedule(g),
+      if (t.hasZones) ...[
+        const SizedBox(height: 6),
+        Text(
+            trf('Per storey: {0} ties in each end zone at {1} mm, {2} in the middle at {3} mm, so {4} ties a '
+                'storey; {5} storeys plus the closing tie is {6}, the count above.', [
+              sym('${t.endZoneTies}'),
+              sym(mm(t.spacingEndMm)),
+              sym('${t.midZoneTies}'),
+              sym(mm(t.spacingMidMm)),
+              sym('${t.tiesPerStorey}'),
+              sym('${t.storeys}'),
+              sym('${t.count}'),
+            ]),
+            style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 9.5,
+                height: 1.45,
+                color: Sheet.p.muted)),
+      ],
       const SizedBox(height: 10),
       Text(
           tr('The hook: a closed tie with a 135° bend and a 10Ø straight return, ECP 203-2025 '
