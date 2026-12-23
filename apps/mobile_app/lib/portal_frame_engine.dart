@@ -583,10 +583,10 @@ PortalAnalysis analysePortalFrame(PortalFrameInput input) {
   final midspan = input.totalKNm * l * l / 8 - (mLeft.abs() + mRight.abs()) / 2;
 
   // The solver hands back each member's end forces in GLOBAL axes, not the
-  // member's own: for the vertical column that means index 1 is the vertical
-  // force and index 4 is the horizontal one. Q_uCol is the horizontal shear
-  // the joint sees, so it is index 4 - index 1 is the column's axial, which is
-  // the whole gravity load and is not what the joint resists.
+  // member's own: for the vertical column that means index 0 is the horizontal
+  // force and index 1 is the vertical one. Q_uCol is the horizontal shear the
+  // joint sees, so it is index 0 - index 1 is the column's axial, which is the
+  // whole gravity load and is not what the joint resists.
   final leftBase = result.reactions[0] ?? const [0.0, 0.0, 0.0];
   final rightBase = result.reactions[3] ?? const [0.0, 0.0, 0.0];
   final totalReaction = leftBase[1] + rightBase[1];
@@ -614,7 +614,7 @@ PortalAnalysis analysePortalFrame(PortalFrameInput input) {
     beamShearKN: shear,
     columnTopMomentKNm: leftColumn[5].abs(),
     columnBaseMomentKNm: leftColumn[2].abs(),
-    columnShearKN: leftColumn[4].abs(),
+    columnShearKN: leftColumn[0].abs(),
     columnAxialKN: leftBase[1],
     swayMm: sway,
     spreadMm: spread,

@@ -124,9 +124,14 @@ void main() {
   test('a pinned base sheds the base moment and keeps the frame standing', () {
     final fixed = analysePortalFrame(_input);
     final pinned = analysePortalFrame(_input.copyWith(base: PortalBase.pinned));
-    expect(pinned.columnBaseMomentKNm, closeTo(0, 1e-9));
+    // A pinned base carries no moment: that is what a pin is. The number comes
+    // out at 1e-16, which is zero to any eye and to any engine.
+    expect(pinned.columnBaseMomentKNm.abs(), lessThan(1e-9));
     expect(pinned.totalReactionKN, closeTo(fixed.totalReactionKN, 1e-6));
-    expect(pinned.swayMm.abs(), greaterThan(1e-9));
+    // And a pinned base does not make the frame sway: the load is still
+    // symmetric, so the sway is still zero and the bay still widens instead.
+    expect(pinned.swayMm.abs(), lessThan(1e-6));
+    expect(pinned.spreadMm.abs(), greaterThan(0));
   });
 
   test('the joint shear is Eq [6-57] on the bars actually chosen', () {
