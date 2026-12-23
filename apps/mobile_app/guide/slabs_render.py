@@ -21,7 +21,7 @@ S = d['steps']; INTRO = d.get('intro') or []
 _rp = out / 'engine' / 'slabs-results.json'
 RES = {r['key']: r for r in json.load(open(_rp, encoding='utf-8'))['steps']} if _rp.exists() else {}
 
-STATUS_AR = {"missing": "مش منفّذ", "inApp": "منفّذ", "assumption": "افتراض"}
+STATUS_AR = {"missing": "مش منفّذ", "inApp": "منفّذ", "assumption": "افتراض", "partial": "جزئي"}
 BASIS_AR = {"code": "من الكود", "assumption": "افتراض", "arithmetic": "حساب من قيم الكود"}
 
 def q(x):
