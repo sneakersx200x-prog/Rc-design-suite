@@ -364,6 +364,37 @@ class _FootingScreenState extends State<FootingScreen> {
                 _project.update(i, puKN: v);
                 _redesign();
               }),
+              // Where the load came from, always: the chain, an override over
+              // it, or a column the chain cannot reach. A footing designed on a
+              // number nobody can trace is the defect this line prevents.
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Row(children: [
+                  Icon(
+                    c.loadSource == FootingLoadSource.chain
+                        ? Icons.link
+                        : c.loadSource == FootingLoadSource.manualOverride
+                            ? Icons.edit
+                            : Icons.link_off,
+                    size: 14,
+                    color: c.loadSource == FootingLoadSource.chain
+                        ? context.palette.pass
+                        : c.loadSource == FootingLoadSource.manualOverride
+                            ? context.palette.review
+                            : context.palette.fail,
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      '${c.loadLine} · المصمم عليه ${c.effectivePuKN.toStringAsFixed(0)} kN',
+                      style: MTypeSheet.of(context).meta.copyWith(
+                            color: context.palette.muted,
+                            height: 1.4,
+                          ),
+                    ),
+                  ),
+                ]),
+              ),
               _numField(tr('Mx kNm'), c.mxKNm, (v) {
                 _project.update(i, mxKNm: v);
                 _redesign();

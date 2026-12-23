@@ -14,6 +14,21 @@ import 'dart:convert';
 
 import 'footing_engine.dart';
 
+/// Where the axial load on a footing came from. Four states, and they are not
+/// interchangeable: a footing designed on a number nobody can trace is the
+/// defect this exists to prevent.
+enum FootingLoadSource {
+  /// Read from the project's load chain, which is computed from the geometry.
+  chain,
+
+  /// The engineer typed it over the chain's number. Both numbers stay visible.
+  manualOverride,
+
+  /// The chain has no path to this column, so the typed number is used and
+  /// marked as not computed.
+  noPath,
+}
+
 class FootingColumn {
   FootingColumn({
     required this.code,
@@ -24,25 +39,65 @@ class FootingColumn {
     required this.mxKNm,
     required this.myKNm,
     this.dowelCount = 8,
+    this.chainPuKN,
+    this.chainAsOf = '',
+    this.manualOverride = false,
   });
 
   final String code;
   FootingType type;
+
+  /// The value in the field. Used only when the chain does not govern.
   double puKN;
   double columnBMm, columnHMm;
   double mxKNm, myKNm;
   int dowelCount;
 
+  /// The load the chain gives this column, kN. Null where the chain has no path
+  /// to it - never zero, because zero is a load.
+  double? chainPuKN;
+
+  /// Which build or date of the chain the number came from, shown beside it.
+  String chainAsOf;
+
+  /// True once the engineer types over the chain's number.
+  bool manualOverride;
+
+  /// No path first: a column the chain cannot reach is noPath whatever the
+  /// engineer typed, because the typed number is the only one there is and it
+  /// must not read as an override of a number that does not exist.
+  FootingLoadSource get loadSource => chainPuKN == null
+      ? FootingLoadSource.noPath
+      : manualOverride
+          ? FootingLoadSource.manualOverride
+          : FootingLoadSource.chain;
+
+  /// The number the footing is designed on.
+  double get effectivePuKN =>
+      loadSource == FootingLoadSource.chain ? chainPuKN! : puKN;
+
+  /// One line for the screen: the source, and the other number where there is
+  /// one, so neither can hide.
+  String get loadLine => switch (loadSource) {
+        FootingLoadSource.chain =>
+          'من سلسلة الأحمال${chainAsOf.isEmpty ? '' : ' — $chainAsOf'}',
+        FootingLoadSource.manualOverride =>
+          'manual override — السلسلة بتقول ${chainPuKN?.toStringAsFixed(0) ?? '—'} kN، '
+              'والمصمم عليه ${puKN.toStringAsFixed(0)} kN',
+        FootingLoadSource.noPath =>
+          'no load path from the chain — الرقم مكتوب بإيد ومش محسوب من السلسلة',
+      };
+
   FootingInput toInput() => FootingInput(
-    code: code,
-    type: type,
-    puKN: puKN,
-    columnBMm: columnBMm,
-    columnHMm: columnHMm,
-    mxKNm: mxKNm,
-    myKNm: myKNm,
-    dowelCount: dowelCount,
-  );
+        code: code,
+        type: type,
+        puKN: effectivePuKN,
+        columnBMm: columnBMm,
+        columnHMm: columnHMm,
+        mxKNm: mxKNm,
+        myKNm: myKNm,
+        dowelCount: dowelCount,
+      );
 }
 
 /// The project's footings: a list the engineer edits, and the design the engine
@@ -76,18 +131,19 @@ class FootingsProject {
   /// designed. The file is the project's, the starter rows are only what a
   /// project with no footings of its own opens on.
   List<Map<String, dynamic>> toJson() => [
-    for (final c in columns)
-      {
-        'code': c.code,
-        'type': c.type.code,
-        'Pu': c.puKN,
-        'b': c.columnBMm,
-        'h': c.columnHMm,
-        'Mx': c.mxKNm,
-        'My': c.myKNm,
-        'dowels': c.dowelCount,
-      },
-  ];
+        for (final c in columns)
+          {
+            'code': c.code,
+            'type': c.type.code,
+            'Pu': c.puKN,
+            'b': c.columnBMm,
+            'h': c.columnHMm,
+            'Mx': c.mxKNm,
+            'My': c.myKNm,
+            'dowels': c.dowelCount,
+            'manualOverride': c.manualOverride,
+          },
+      ];
 
   /// Null when the project holds no readable list: a missing key is a project
   /// that never saved footings, and a broken one is not a design either. The
@@ -119,6 +175,7 @@ class FootingsProject {
           mxKNm: (e['Mx'] as num?)?.toDouble() ?? 0,
           myKNm: (e['My'] as num?)?.toDouble() ?? 0,
           dowelCount: (e['dowels'] as num?)?.toInt() ?? 8,
+          manualOverride: e['manualOverride'] == true,
         ),
       );
     }
@@ -136,7 +193,15 @@ class FootingsProject {
     FootingType? type,
   }) {
     final c = columns[index];
-    if (puKN != null) c.puKN = puKN;
+    if (puKN != null) {
+      c.puKN = puKN;
+      // Typing over the chain's number is an override, and it is said out loud
+      // rather than applied quietly.
+      // A column the chain cannot reach stays noPath: there is no number to
+      // override, so the typed value must not read as one.
+      c.manualOverride =
+          c.chainPuKN != null && (puKN - c.chainPuKN!).abs() > 1e-9;
+    }
     if (mxKNm != null) c.mxKNm = mxKNm;
     if (myKNm != null) c.myKNm = myKNm;
     if (columnBMm != null) c.columnBMm = columnBMm;
@@ -145,47 +210,104 @@ class FootingsProject {
     if (type != null) c.type = type;
   }
 
+  /// Take the axial loads from the project's load chain.
+  ///
+  /// [reader] returns null for a column the chain cannot reach; those columns
+  /// keep their typed number and are marked noPath, never zero and never
+  /// silently. A column the engineer has overridden keeps the override: the
+  /// chain's number is recorded beside it so both are visible, but the design
+  /// stays on what he typed until he clears it.
+  ///
+  /// Returns how many columns the chain answered.
+  int applyChain(LoadChainReader reader, {String asOf = ''}) {
+    var matched = 0;
+    for (final c in columns) {
+      final load = reader.factoredAxialKN(c.code);
+      if (load == null) {
+        c.chainPuKN = null;
+        continue;
+      }
+      matched++;
+      c.chainPuKN = load;
+      c.chainAsOf = asOf;
+    }
+    return matched;
+  }
+
+  /// Drop every override, so the design returns to the chain.
+  void clearOverrides() {
+    for (final c in columns) {
+      if (c.chainPuKN != null) c.manualOverride = false;
+    }
+  }
+
   /// A two-by-two grid: four interior columns, two edge, one corner, with the
   /// loads a residential floor of this size carries. Nothing here is a design;
   /// it is what the screen opens with so the engine has something to compute
   /// before the engineer has typed anything.
   static List<FootingColumn> starterColumns() => [
-    FootingColumn(
-      code: 'C1',
-      type: FootingType.interior,
-      puKN: 1500,
-      columnBMm: 400,
-      columnHMm: 400,
-      mxKNm: 30,
-      myKNm: 30,
-    ),
-    FootingColumn(
-      code: 'C2',
-      type: FootingType.interior,
-      puKN: 1650,
-      columnBMm: 400,
-      columnHMm: 400,
-      mxKNm: 35,
-      myKNm: 28,
-    ),
-    FootingColumn(
-      code: 'C3',
-      type: FootingType.edge,
-      puKN: 1100,
-      columnBMm: 400,
-      columnHMm: 400,
-      mxKNm: 25,
-      myKNm: 40,
-    ),
-    FootingColumn(
-      code: 'C4',
-      type: FootingType.corner,
-      puKN: 800,
-      columnBMm: 400,
-      columnHMm: 400,
-      mxKNm: 20,
-      myKNm: 20,
-      dowelCount: 6,
-    ),
-  ];
+        FootingColumn(
+          code: 'C1',
+          type: FootingType.interior,
+          puKN: 1500,
+          columnBMm: 400,
+          columnHMm: 400,
+          mxKNm: 30,
+          myKNm: 30,
+        ),
+        FootingColumn(
+          code: 'C2',
+          type: FootingType.interior,
+          puKN: 1650,
+          columnBMm: 400,
+          columnHMm: 400,
+          mxKNm: 35,
+          myKNm: 28,
+        ),
+        FootingColumn(
+          code: 'C3',
+          type: FootingType.edge,
+          puKN: 1100,
+          columnBMm: 400,
+          columnHMm: 400,
+          mxKNm: 25,
+          myKNm: 40,
+        ),
+        FootingColumn(
+          code: 'C4',
+          type: FootingType.corner,
+          puKN: 800,
+          columnBMm: 400,
+          columnHMm: 400,
+          mxKNm: 20,
+          myKNm: 20,
+          dowelCount: 6,
+        ),
+      ];
+}
+
+/// What the footings need from the load chain, and nothing more.
+///
+/// The chain owns the geometry and the loads; the footings only ask one
+/// question per column - the factored axial load at the base, kN - and who
+/// answered it. An implementation that cannot reach a column returns null, not
+/// zero: a column with no load path is a gap to be shown, not a footing with no
+/// load.
+abstract class LoadChainReader {
+  double? factoredAxialKN(String columnCode);
+
+  /// Which build or date of the chain is answering, printed beside the number.
+  String get asOf;
+}
+
+/// The chain that answers nothing: the state before the chain is wired, and the
+/// state in a test that does not build one. Every column reads noPath.
+class EmptyLoadChain implements LoadChainReader {
+  const EmptyLoadChain();
+
+  @override
+  double? factoredAxialKN(String columnCode) => null;
+
+  @override
+  String get asOf => '';
 }
