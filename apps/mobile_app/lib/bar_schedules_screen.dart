@@ -507,21 +507,36 @@ _ScheduleSet _buildScheduleSet(
     return out;
   }
 
+  // Every family, not just the slabs: the same rule, applied where it holds.
   final mergedSlabs = mergeRepeats(slabs);
+  final mergedBeams = mergeRepeats(beams);
+  final mergedColumns = mergeRepeats(columns);
+  final mergedFootings = mergeRepeats(footings);
+  final mergedWalls = mergeRepeats(walls);
+  final mergedCaps = mergeRepeats(caps);
+  final mergedCombined = mergeRepeats(combined);
 
   // His waste allowance, as its own element, from the steel these rows carry.
-  final steelKg = [...mergedSlabs, ...beams, ...columns, ...footings, ...caps, ...walls, ...combined]
+  final steelKg = [
+    ...mergedSlabs,
+    ...mergedBeams,
+    ...mergedColumns,
+    ...mergedFootings,
+    ...mergedCaps,
+    ...mergedWalls,
+    ...mergedCombined,
+  ]
       .fold<double>(0, (a, e) => a + e.totalKg);
   final waste = <ElementSchedule>[wasteAllowanceSchedule(steelKg)];
 
   return _ScheduleSet(
       slabs: mergedSlabs,
-      beams: beams,
-      columns: columns,
-      footings: footings,
-      caps: caps,
-      walls: walls,
-      combined: combined,
+      beams: mergedBeams,
+      columns: mergedColumns,
+      footings: mergedFootings,
+      caps: mergedCaps,
+      walls: mergedWalls,
+      combined: mergedCombined,
       others: [...others, ...waste],
     );
   }
