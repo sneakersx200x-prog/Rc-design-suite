@@ -755,23 +755,60 @@ SlabSettings slabSettingsFromAppState() {
   );
 }
 
-/// The covers as the project holds them, read in one place.
+/// The covers as the project holds them, and which of them it does not.
 ///
-/// Every screen that prints a fire or a durability verdict takes its numbers
-/// from here, so the cover card he edits and the element sheet that checks the
-/// same cover cannot drift apart: one store, one reader.
-CoverInputs coverInputsFromAppState() {
+/// A cover is a durability and a fire requirement before it is a number. A
+/// project that has not entered one gets no verdict on it: the screens print
+/// the missing value instead of checking against 20/25/50 and calling the
+/// answer the engineer's. The demo building - the app's own, with no project
+/// open - carries the app's values, and [demo] says so.
+class CoverReadiness {
+  const CoverReadiness({
+    required this.covers,
+    required this.unset,
+    required this.demo,
+  });
+
+  final CoverInputs covers;
+
+  /// The values the project has not set, in words, for a strip that names them.
+  final List<String> unset;
+
+  /// True when no project is open, so the values are the app's own.
+  final bool demo;
+
+  bool get complete => unset.isEmpty;
+}
+
+CoverReadiness coverReadinessFromAppState() {
   final a = AppState.instance;
-  return CoverInputs(
-    slabMm: a.number('cover', 'slab', 20),
-    beamMm: a.number('cover', 'beam', 25),
-    columnMm: a.number('cover', 'column', 25),
-    footingMm: a.number('cover', 'footing', 50),
+  final p = a.project;
+  final unset = <String>[];
+
+  /// A value the project holds, or null when it holds none. The placeholder is
+  /// only ever used to keep a number in the field: with a project open and the
+  /// value missing, the key is named in [unset] and the screens refuse.
+  double read(String key, double placeholder, String label) {
+    if (p == null) return placeholder; // demo building: the app's values
+    final v = p.value<num>('cover', key)?.toDouble();
+    if (v == null || v <= 0) {
+      unset.add(label);
+      return placeholder;
+    }
+    return v;
+  }
+
+  final covers = CoverInputs(
+    slabMm: read('slab', 20, 'slab cover'),
+    beamMm: read('beam', 25, 'beam cover'),
+    columnMm: read('column', 25, 'column cover'),
+    footingMm: read('footing', 50, 'footing cover'),
+    fireHours: read('fireHours', 2, 'fire period'),
+    slabThicknessMm: read('slabThickness', 140, 'slab thickness'),
     slabPlasterMm: a.number('cover', 'slabPlaster', 0),
     beamPlasterMm: a.number('cover', 'beamPlaster', 0),
     columnPlasterMm: a.number('cover', 'columnPlaster', 0),
     footingPlasterMm: a.number('cover', 'footingPlaster', 0),
-    slabThicknessMm: a.number('cover', 'slabThickness', 140),
     // The beam's width is the beam's own and its case is continuous, because
     // the frame is solved as a continuous line: جدول ٢-٢٦ reads them, it is not
     // fed by a selection on a screen.
@@ -780,7 +817,6 @@ CoverInputs coverInputsFromAppState() {
     beamWidthMm: AppState.instance.model.beamWidthM * 1000,
     columnLeastDimensionMm: a.number('cover', 'columnLeast', 300),
     durabilityCoverMm: a.number('cover', 'durability', 0),
-    fireHours: a.number('cover', 'fireHours', 2),
     prestressed: a.text('cover', 'prestressed', 'false') == 'true',
     exposure: ExposureClass.values.firstWhere(
       (e) => e.name == a.text('cover', 'exposure', 'carbonation'),
@@ -793,4 +829,14 @@ CoverInputs coverInputsFromAppState() {
     ),
     beamContinuous: true,
   );
+  return CoverReadiness(covers: covers, unset: unset, demo: p == null);
 }
+
+/// The covers as the project holds them, read in one place.
+///
+/// Every screen that prints a fire or a durability verdict takes its numbers
+/// from here, so the cover card he edits and the element sheet that checks the
+/// same cover cannot drift apart: one store, one reader. A screen that has to
+/// refuse a design on a value the project has not set calls
+/// [coverReadinessFromAppState] instead, which names what is missing.
+CoverInputs coverInputsFromAppState() => coverReadinessFromAppState().covers;

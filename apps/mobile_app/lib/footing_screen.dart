@@ -66,6 +66,9 @@ class _FootingScreenState extends State<FootingScreen> {
     // must not wear a clean word because the row on screen passed.
     final family = FamilyVerdict.of(design.results.map(_statusOf));
     return SheetScaffold(
+      // A value the project has not set is not a design: the strip names it
+      // and the state chip reads INVALID INPUT.
+      unsetInputs: coverReadinessFromAppState().unset,
       title: 'Footings',
       subtitle: 'FOOTINGS / ISOLATED',
       stateWord: ElementStatus.fromFamily(family).label(),

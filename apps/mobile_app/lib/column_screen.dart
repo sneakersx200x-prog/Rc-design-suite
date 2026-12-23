@@ -161,6 +161,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
   @override
   Widget build(BuildContext context) {
     return SheetScaffold(
+      // A value the project has not set is not a design: the strip names it
+      // and the state chip reads INVALID INPUT.
+      unsetInputs: coverReadinessFromAppState().unset,
       title: tr('Columns'),
       subtitle: tr('COLUMNS / STOREY GROUPS'),
       // The header word is the shared vocabulary's, from the family every group

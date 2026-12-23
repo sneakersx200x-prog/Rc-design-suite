@@ -78,6 +78,9 @@ class _PileCapScreenState extends State<PileCapScreen> {
   @override
   Widget build(BuildContext context) {
     return SheetScaffold(
+      // A value the project has not set is not a design: the strip names it
+      // and the state chip reads INVALID INPUT.
+      unsetInputs: coverReadinessFromAppState().unset,
       title: 'Pile cap',
       subtitle: 'OWN DESIGN',
       stateWord: _word,

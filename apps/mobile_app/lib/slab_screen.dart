@@ -154,6 +154,9 @@ class _SlabScreenState extends State<SlabScreen> {
   @override
   Widget build(BuildContext context) {
     return SheetScaffold(
+      // A value the project has not set is not a design: the strip names it
+      // and the state chip reads INVALID INPUT.
+      unsetInputs: coverReadinessFromAppState().unset,
       title: tr('Slabs'),
       subtitle: tr('PANELS, THEN THE ONE-WAY DESIGN'),
       // The chip carries one word. The count that used to ride with it

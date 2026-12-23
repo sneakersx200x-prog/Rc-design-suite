@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app_state.dart';
 import '../l10n.dart';
 import 'iso_frame.dart';
+import 'element_status.dart';
 import 'tokens.dart';
 
 class SheetScaffold extends StatelessWidget {
@@ -25,6 +26,7 @@ class SheetScaffold extends StatelessWidget {
     this.stateHint,
     this.notice = true,
     this.footer,
+    this.unsetInputs = const [],
   });
 
   /// The standing warning belongs on a screen that shows an engineering
@@ -35,6 +37,12 @@ class SheetScaffold extends StatelessWidget {
   /// screen whose whole content is Arabic passes the Arabic one, because it is
   /// the last line the reader sees.
   final String? footer;
+
+  /// Values the project has not set, in words. A screen that passes one is
+  /// saying its numbers cannot be trusted yet: the strip names them, and the
+  /// state chip reads INVALID INPUT whatever the screen computed, because
+  /// nothing under a missing input was computed from the engineer's numbers.
+  final List<String> unsetInputs;
 
   final String title, subtitle;
 
@@ -84,9 +92,17 @@ class SheetScaffold extends StatelessWidget {
                   SheetTopBar(
                     title: title,
                     subtitle: subtitle,
-                    stateWord: stateWord,
-                    stateColor: stateColor,
-                    stateHint: stateHint,
+                    stateWord: unsetInputs.isEmpty
+                        ? stateWord
+                        : ElementStatus.invalid.label(),
+                    stateColor: unsetInputs.isEmpty
+                        ? stateColor
+                        : context.palette.fail,
+                    stateHint: unsetInputs.isEmpty
+                        ? stateHint
+                        : trf('Not computed: the project has not set {0}.', [
+                            unsetInputs.join(', '),
+                          ]),
                     actions: actions,
                   ),
                   SheetTabs(tabs: tabs, index: tabIndex, onTap: onTab),
@@ -95,6 +111,10 @@ class SheetScaffold extends StatelessWidget {
                     child: ListView(
                       padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
                       children: [
+                        if (unsetInputs.isNotEmpty) ...[
+                          _UnsetInputs(unset: unsetInputs),
+                          const SizedBox(height: 14),
+                        ],
                         ...children,
                         if (notice) ...[
                           const SizedBox(height: 18),
@@ -956,6 +976,38 @@ class GuideRow extends StatelessWidget {
               Icon(Icons.chevron_right, size: 18, color: p.muted),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The strip a screen shows when the project has not set the values it designs
+/// on: what is missing, and what the screen did about it.
+class _UnsetInputs extends StatelessWidget {
+  const _UnsetInputs({required this.unset});
+  final List<String> unset;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: context.palette.fail.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: context.palette.fail.withValues(alpha: 0.55)),
+      ),
+      child: Text(
+        trf(
+          'Not computed: the project has not set {0}. Enter them on the cover and inputs card; nothing on this sheet is a design until you do.',
+          [unset.join(', ')],
+        ),
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+          fontSize: 11,
+          height: 1.45,
+          color: context.palette.ink,
         ),
       ),
     );
