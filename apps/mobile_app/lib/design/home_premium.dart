@@ -71,6 +71,12 @@ class _HomePremiumState extends State<HomePremium> {
   // beam screen reads its numbers through the workbook's own formulas; the four
   // engines beside it are rebuilt in the app and checked against the sheet's
   // cached results, which is a different claim.
+  /// Every module the app plans to carry, built or not. The denominator of the
+  /// built count comes from here and from nowhere else: counted from the tiles
+  /// on screen it grew with every module added, so "11 / 11" read as finished
+  /// while Mix, Chart, Warnings and the analysis module were still missing.
+  static const int _plannedModules = 16;
+
   static final List<_Module> _modules = [
     // The tile opens the app's own beam lines, so the tile says what it is. The
     // workbook comparison lives inside a line's screen when a file is open.
@@ -291,11 +297,13 @@ class _HomePremiumState extends State<HomePremium> {
                       Expanded(child: HairRule()),
                       SizedBox(width: 10),
                       Text(
-                        // Counted, not typed: a module that gains a screen
-                        // changes this line without anyone remembering to.
+                        // The numerator is counted from the tiles, so a module
+                        // that gains a screen moves it without anyone
+                        // remembering to. The denominator is the plan, fixed in
+                        // one place, so it does not grow with the numerator.
                         trf('{0} BUILT / {1}', [
                           '${_modules.where((m) => m.built).length}',
-                          '${_modules.length}',
+                          '$_plannedModules',
                         ]),
                         style: TextStyle(
                           fontFamily: 'Manrope',
