@@ -304,8 +304,23 @@ class _BuildingModelViewState extends State<BuildingModelView> {
   /// tower keeps its flights in view. The frame is the model's own bounding box,
   /// so a building with different spans, or a balcony on another facade, is
   /// still fitted whole.
-  double _yaw = -20 * math.pi / 180;
-  double _zoom = 1;
+  /// The camera, held apart from the screen's own state. A finger moving is a
+  /// new camera value, not a new screen: the engine, the markers and the panels
+  /// are rebuilt sixty times a second when the whole screen is setState'd, and
+  /// that is what made the turn stutter. Only the canvas listens here.
+  final ValueNotifier<_Cam> _cam = ValueNotifier<_Cam>(
+    _Cam(
+      yaw: -20 * math.pi / 180,
+      pitch: Building3DPainter.defaultPitch,
+      zoom: 1,
+      pan: Offset.zero,
+    ),
+  );
+
+  double get _yaw => _cam.value.yaw;
+  double get _pitch => _cam.value.pitch;
+  double get _zoom => _cam.value.zoom;
+  Offset get _pan => _cam.value.pan;
 
   /// The camera's height above the horizon. [Building3DPainter.defaultPitch] is
   /// the height the picture has always been taken from, so a screen that is
@@ -316,7 +331,6 @@ class _BuildingModelViewState extends State<BuildingModelView> {
   /// none has nothing to open, and the screen says so by not offering it.
   bool _cutWalls = true;
 
-  double _pitch = Building3DPainter.defaultPitch;
   double? _cutX;
 
   /// The height the building is cut at, and the roof switch: the two ways to
@@ -334,10 +348,6 @@ class _BuildingModelViewState extends State<BuildingModelView> {
   double? _pinchDistance;
   double? _pinchZoom;
   Offset? _pinchCentre;
-
-  /// The picture slid across the frame. Zero is the fit the screen opens on, so
-  /// a screen nobody has touched draws exactly what it drew before.
-  Offset _pan = Offset.zero;
 
   /// The ground, as a surface or as a grade line. On by default: a footing is
   /// buried, and a surface is what buries it, so the switch that shows the
@@ -391,10 +401,12 @@ class _BuildingModelViewState extends State<BuildingModelView> {
   static const double _pitchLimit = 89.0;
 
   void _reset() => setState(() {
-    _yaw = -20 * math.pi / 180;
-    _pitch = Building3DPainter.defaultPitch;
-    _zoom = 1;
-    _pan = Offset.zero;
+    _cam.value = _Cam(
+      yaw: -20 * math.pi / 180,
+      pitch: Building3DPainter.defaultPitch,
+      zoom: 1,
+      pan: Offset.zero,
+    );
     _ground = true;
     _cutZ = null;
     _hideRoof = false;
@@ -405,8 +417,10 @@ class _BuildingModelViewState extends State<BuildingModelView> {
   });
 
   void _view(double yawDeg, double pitchDeg) => setState(() {
-    _yaw = yawDeg * math.pi / 180;
-    _pitch = pitchDeg;
+    _cam.value = _cam.value.copyWith(
+      yaw: yawDeg * math.pi / 180,
+      pitch: pitchDeg,
+    );
   });
 
   void _down(PointerDownEvent e) {
@@ -427,25 +441,25 @@ class _BuildingModelViewState extends State<BuildingModelView> {
       final p = _pointers.values.toList();
       final distance = (p[0] - p[1]).distance;
       final centre = (p[0] + p[1]) / 2;
-      setState(() {
-        if (_pinchDistance != null &&
-            _pinchDistance! > 1e-6 &&
-            _pinchZoom != null) {
-          _zoom = (_pinchZoom! * (distance / _pinchDistance!)).clamp(0.25, 8.0);
-        }
-        // Two fingers also slide the picture: the midpoint travels with them.
-        if (_pinchCentre != null) {
-          _pan += centre - _pinchCentre!;
-          _pinchCentre = centre;
-        }
-      });
+      if (_pinchDistance != null &&
+          _pinchDistance! > 1e-6 &&
+          _pinchZoom != null) {
+        _cam.value = _cam.value.copyWith(
+          zoom: (_pinchZoom! * (distance / _pinchDistance!)).clamp(0.25, 8.0),
+        );
+      }
+      // Two fingers also slide the picture: the midpoint travels with them.
+      if (_pinchCentre != null) {
+        _cam.value = _cam.value.copyWith(pan: _pan + (centre - _pinchCentre!));
+        _pinchCentre = centre;
+      }
       return;
     }
     final delta = e.localPosition - previous;
-    setState(() {
-      _yaw += delta.dx * 0.008;
-      _pitch = (_pitch - delta.dy * 0.4).clamp(-_pitchLimit, _pitchLimit);
-    });
+    _cam.value = _cam.value.copyWith(
+      yaw: _yaw + delta.dx * 0.008,
+      pitch: (_pitch - delta.dy * 0.4).clamp(-_pitchLimit, _pitchLimit),
+    );
   }
 
   void _up(PointerEvent e) {
@@ -465,8 +479,14 @@ class _BuildingModelViewState extends State<BuildingModelView> {
     GestureBinding.instance.pointerSignalResolver.register(e, (event) {
       final scroll = event as PointerScrollEvent;
       final factor = math.exp(-scroll.scrollDelta.dy / 320);
-      setState(() => _zoom = (_zoom * factor).clamp(0.25, 8.0));
+      _cam.value = _cam.value.copyWith(zoom: (_zoom * factor).clamp(0.25, 8.0));
     });
+  }
+
+  @override
+  void dispose() {
+    _cam.dispose();
+    super.dispose();
   }
 
   @override
@@ -485,45 +505,50 @@ class _BuildingModelViewState extends State<BuildingModelView> {
     // box the picture got 141 x 123 px and the rest was empty ground). Where the
     // height IS bounded the model takes what the controls leave, because there
     // is nowhere to scroll to and a content-sized column would overflow.
-    final model = RawGestureDetector(
-      behavior: HitTestBehavior.opaque,
-      gestures: <core.Type, GestureRecognizerFactory>{
-        EagerGestureRecognizer:
-            GestureRecognizerFactoryWithHandlers<EagerGestureRecognizer>(
-              () => EagerGestureRecognizer(),
-              (EagerGestureRecognizer instance) {},
+    final model = ValueListenableBuilder<_Cam>(
+      valueListenable: _cam,
+      builder: (context, cam, _) => RepaintBoundary(
+        child: RawGestureDetector(
+          behavior: HitTestBehavior.opaque,
+          gestures: <core.Type, GestureRecognizerFactory>{
+            EagerGestureRecognizer:
+                GestureRecognizerFactoryWithHandlers<EagerGestureRecognizer>(
+                  () => EagerGestureRecognizer(),
+                  (EagerGestureRecognizer instance) {},
+                ),
+          },
+          // The eager recogniser takes the pointer on touch-down, which is what
+          // stops the enclosing list from claiming a vertical drag before the camera
+          // does; the listener underneath still sees every move, so the camera gets
+          // the whole gesture.
+          child: Listener(
+            onPointerDown: _down,
+            onPointerMove: _move,
+            onPointerUp: _up,
+            onPointerCancel: _up,
+            onPointerSignal: _signal,
+            child: Building3D(
+              model: _drawnModel,
+              onlyFloor: _floor,
+              cutX: _cutX,
+              cutZ: _cutZ,
+              hideTopSlab: _hideRoof,
+              cutWalls: _cutWalls,
+              yaw: cam.yaw,
+              pitch: cam.pitch,
+              zoom: cam.zoom,
+              pan: cam.pan,
+              showGround: _ground,
+              markers: markers,
+              labelStyle: const TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: ['NotoSansArabic'],
+              ),
+              ground: p.background,
+              soft: p.textSecondary,
+              ink: p.textPrimary,
             ),
-      },
-      // The eager recogniser takes the pointer on touch-down, which is what
-      // stops the enclosing list from claiming a vertical drag before the camera
-      // does; the listener underneath still sees every move, so the camera gets
-      // the whole gesture.
-      child: Listener(
-        onPointerDown: _down,
-        onPointerMove: _move,
-        onPointerUp: _up,
-        onPointerCancel: _up,
-        onPointerSignal: _signal,
-        child: Building3D(
-          model: _drawnModel,
-          onlyFloor: _floor,
-          cutX: _cutX,
-          cutZ: _cutZ,
-          hideTopSlab: _hideRoof,
-          cutWalls: _cutWalls,
-          yaw: _yaw,
-          pitch: _pitch,
-          zoom: _zoom,
-          pan: _pan,
-          showGround: _ground,
-          markers: markers,
-          labelStyle: const TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: ['NotoSansArabic'],
           ),
-          ground: p.background,
-          soft: p.textSecondary,
-          ink: p.textPrimary,
         ),
       ),
     );
@@ -692,16 +717,19 @@ class _BuildingModelViewState extends State<BuildingModelView> {
             ),
           // The camera, in the same line he reads the model by: the turn, the
           // height it is seen from, and the zoom.
-          Text(
-            '${(_yaw * 180 / math.pi).toStringAsFixed(0)}° / '
-            '${_pitch.toStringAsFixed(0)}° · '
-            '${_zoom.toStringAsFixed(2)}×',
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              color: p.textPrimary,
+          ValueListenableBuilder<_Cam>(
+            valueListenable: _cam,
+            builder: (context, cam, _) => Text(
+              '${(cam.yaw * 180 / math.pi).toStringAsFixed(0)}° / '
+              '${cam.pitch.toStringAsFixed(0)}° · '
+              '${cam.zoom.toStringAsFixed(2)}×',
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: ['NotoSansArabic'],
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: p.textPrimary,
+              ),
             ),
           ),
           // The views wrap instead of scrolling sideways. A row that scrolls
@@ -915,4 +943,28 @@ class _BuildingModelViewState extends State<BuildingModelView> {
       ),
     ),
   );
+}
+
+/// The camera in one immutable value: the turn, the height it is seen from, the
+/// zoom, and the slide. Immutable so a frame is a value the canvas compares,
+/// not a set of fields it has to trust.
+@immutable
+class _Cam {
+  const _Cam({
+    required this.yaw,
+    required this.pitch,
+    required this.zoom,
+    required this.pan,
+  });
+
+  final double yaw, pitch, zoom;
+  final Offset pan;
+
+  _Cam copyWith({double? yaw, double? pitch, double? zoom, Offset? pan}) =>
+      _Cam(
+        yaw: yaw ?? this.yaw,
+        pitch: pitch ?? this.pitch,
+        zoom: zoom ?? this.zoom,
+        pan: pan ?? this.pan,
+      );
 }
