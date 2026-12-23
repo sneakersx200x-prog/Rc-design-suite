@@ -1,0 +1,193 @@
+// Development length, laps and the bar-surface minimums, from the 2025 print.
+//
+// One module, because the beam, the slab and the footing engines all need it and
+// a copy per engine is how two of them end up disagreeing.
+//
+// Every expression below is read off a page identified by its own footer:
+//   Eq [4-66] on printed 4-50:  L_d = [α β η (f_y / γ_s)] / (4 f_bu) × φ
+//   Eq [4-67] on printed 4-51:  f_bu = 0.30 √(f_cu / γ_c)
+//   α, Table (4-7) on 4-52, β, Table (4-8) on 4-53, η per bar as noted below.
+//   The minimums are item ج on 4-51, keyed on the bar's surface, not its grade.
+//   The laps are items ج, د and هـ on 4-58; the spacing between spliced bars is
+//   item أ on 4-57.
+//
+// γ_s = 1.15 and γ_c = 1.5 match the workbook's arithmetic. The printed clause
+// that states them has not been read, so they are marked unconfirmed here rather
+// than presented as read.
+
+import 'dart:math' as math;
+
+/// The bar's surface, which is what the minimums are keyed on.
+enum BarSurface {
+  /// Plain bars with side ridges: 35 φ or 400 mm, whichever is greater.
+  plainWithRidges,
+
+  /// Deformed bars: 40 φ or 300 mm, whichever is greater.
+  deformed,
+}
+
+/// Where the bar sits in the pour, which sets η.
+enum BarPosition {
+  /// Horizontal tension bar with more than 300 mm of concrete cast below it.
+  belowThreeHundredMm,
+
+  /// Everything else, including every vertical bar and every compression bar.
+  other,
+}
+
+/// Table (4-7) on 4-52: α, by the bar's end and the transverse steel present.
+enum BarEnd {
+  straight,
+  hookU,
+  hookL,
+  hook150,
+  hook180,
+
+  /// A straight bar with no transverse steel within L_d. Tension 1.00.
+  straightNoTransverse,
+
+  /// A straight bar with transverse reinforcement within L_d. 0.70.
+  straightWithTransverse,
+}
+
+/// Table (4-8) on 4-53: β, by the bar's surface and whether it is in tension.
+double betaFor(BarSurface surface, {required bool tension}) =>
+    switch ((surface, tension)) {
+      (BarSurface.plainWithRidges, true) => 1.00,
+      (BarSurface.plainWithRidges, false) => 0.70,
+      (BarSurface.deformed, true) => 0.75,
+      (BarSurface.deformed, false) => 0.45,
+    };
+
+/// Table (4-7) on 4-52: α, tension and compression.
+double alphaFor(BarEnd end, {required bool tension}) => switch (end) {
+  BarEnd.straight => 1.00,
+  BarEnd.hookU ||
+  BarEnd.hookL ||
+  BarEnd.hook150 ||
+  BarEnd.hook180 => tension ? 0.75 : 1.00,
+  BarEnd.straightNoTransverse => 1.00,
+  BarEnd.straightWithTransverse => 0.70,
+};
+
+/// η, per bar: 1.30 for a horizontal tension bar with more than 300 mm of
+/// concrete below it, 1.00 for everything else.
+double etaFor(BarPosition position, {required bool tension}) =>
+    tension && position == BarPosition.belowThreeHundredMm ? 1.30 : 1.00;
+
+/// γ_s. Unconfirmed against the print: it matches the workbook's arithmetic.
+const double kGammaS = 1.15;
+
+/// γ_c. Unconfirmed against the print: it matches the workbook's arithmetic.
+const double kGammaC = 1.5;
+
+/// Eq [4-67] on 4-51: the bond stress the bar develops, N/mm².
+double bondStressNmm2({required double fcu, double gammaC = kGammaC}) =>
+    0.30 * math.sqrt(fcu / gammaC);
+
+/// Eq [4-66] on 4-50: the development length, mm, before the minimum is applied.
+double ldFromEquation({
+  required double phiMm,
+  required double fy,
+  required double fcu,
+  required double alpha,
+  required double beta,
+  required double eta,
+  double gammaS = kGammaS,
+  double gammaC = kGammaC,
+}) {
+  final fbu = bondStressNmm2(fcu: fcu, gammaC: gammaC);
+  return alpha * beta * eta * (fy / gammaS) / (4 * fbu) * phiMm;
+}
+
+/// The floor of item ج on 4-51: 35 φ or 400 mm for a plain bar with ridges,
+/// 40 φ or 300 mm for a deformed bar, whichever is greater.
+double ldMinimumMm({required double phiMm, required BarSurface surface}) =>
+    switch (surface) {
+      BarSurface.plainWithRidges => math.max(35 * phiMm, 400),
+      BarSurface.deformed => math.max(40 * phiMm, 300),
+    };
+
+/// The development length a bar is actually given: the equation's answer, never
+/// below the surface's floor.
+double developmentLengthMm({
+  required double phiMm,
+  required double fy,
+  required double fcu,
+  required BarSurface surface,
+  BarEnd end = BarEnd.straight,
+  BarPosition position = BarPosition.other,
+  bool tension = true,
+  double gammaS = kGammaS,
+  double gammaC = kGammaC,
+}) {
+  final fromEq = ldFromEquation(
+    phiMm: phiMm,
+    fy: fy,
+    fcu: fcu,
+    alpha: alphaFor(end, tension: tension),
+    beta: betaFor(surface, tension: tension),
+    eta: etaFor(position, tension: tension),
+    gammaS: gammaS,
+    gammaC: gammaC,
+  );
+  return math.max(fromEq, ldMinimumMm(phiMm: phiMm, surface: surface));
+}
+
+/// Item ج on 4-58: a tension lap is 1.5 L_d when the steel at the section is
+/// less than twice what is required, or when more than half of it is spliced
+/// there. Otherwise the lap is L_d.
+double tensionLapMm({
+  required double ldMm,
+  required bool lessThanTwiceRequired,
+  required bool moreThanHalfSpliced,
+}) => lessThanTwiceRequired || moreThanHalfSpliced ? 1.5 * ldMm : ldMm;
+
+/// Item د on 4-58: compression laps may all be made at one section, and the lap
+/// is the compression development length.
+double compressionLapMm({required double ldCompressionMm}) => ldCompressionMm;
+
+/// Item هـ on 4-58: no lap splices at all in a member in axial tension.
+bool lapsPermitted({required bool axialTension}) => !axialTension;
+
+/// Item أ on 4-57: the clear distance between the axes of any two spliced bars
+/// is not more than 150 mm or 20% of the lap length, whichever is less.
+double maxSplicedBarSpacingMm({required double lapMm}) =>
+    math.min(150, 0.20 * lapMm);
+
+/// Table (4-9) on 4-53: L_d as a multiple of φ at η = 1.0, deformed bars in
+/// tension, by fcu. The table is the cross-check on Eq [4-66], not the
+/// implementation: the equation is what the app computes, and the test asserts
+/// the two agree at every grade the table covers.
+const List<(double, double)> kTable49DeformedTension = [
+  (20, 60),
+  (25, 55),
+  (30, 50),
+  (35, 45),
+  (40, 42),
+  (45, 40),
+];
+
+/// Table (4-9)'s mild-steel column. It is here so the cross-check can say what
+/// it does not reproduce: the table does not state the f_y behind this column,
+/// and Eq [4-66] at f_y 400 does not reproduce it, so the app does not use it.
+const List<(double, double)> kTable49MildTension = [
+  (20, 38),
+  (25, 36),
+  (30, 35),
+  (35, 35),
+  (40, 35),
+  (45, 35),
+];
+
+/// The two footnotes of Table (4-9): a hooked deformed bar takes 0.75 of the
+/// table, and a plain bar without a hook is not permitted at all.
+double table49Factor({required BarSurface surface, required BarEnd end}) {
+  if (surface == BarSurface.plainWithRidges && end == BarEnd.straight) {
+    throw ArgumentError(
+      'a plain bar without a hook is not permitted in tension',
+    );
+  }
+  final hooked = end != BarEnd.straight;
+  return hooked ? 0.75 : 1.0;
+}
