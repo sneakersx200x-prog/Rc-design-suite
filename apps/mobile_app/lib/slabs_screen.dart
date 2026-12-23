@@ -220,8 +220,12 @@ class _SlabPanelListState extends State<SlabPanelList> {
                   // The bay and the ratio are read from the panels on screen,
                   // not written in: they were 5.0 by 6.0 and 1.20 on every
                   // project, which was the default building's bay.
-                  .replaceAll("{0}", sym(_widestLong.toStringAsFixed(1)))
-                  .replaceAll("{1}", sym(_widestShort.toStringAsFixed(1)))
+                  // The pair reads the way the panel rows print it and the way a
+                  // bay is written: the short side first. The sentence had the
+                  // long side in the first slot, so it said 6.0 by 5.0 above a
+                  // row that said 5.0 x 6.0.
+                  .replaceAll("{0}", sym(_widestShort.toStringAsFixed(1)))
+                  .replaceAll("{1}", sym(_widestLong.toStringAsFixed(1)))
                   .replaceAll("{2}", sym(_widestRatio.toStringAsFixed(2)))
                   .replaceAll("{3}", sym(panels.length.toString()))
                   .replaceAll("{4}", sym(_live.toStringAsFixed(2))),

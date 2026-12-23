@@ -37,7 +37,10 @@ void main() {
     // The numbers carry bidi isolates around them, so the pattern allows for
     // the isolate characters the screen inserts.
     const n = r'\u2068?([0-9.]+)\u2069?';
-    final spans = RegExp('Every bay here is $n by $n m').firstMatch(notice)!;
+    // The sentence says "at most" now: the bay it names is the widest on the
+    // screen, not the only one.
+    final spans = RegExp('Every bay here is (?:at most )?$n by $n m')
+        .firstMatch(notice)!;
     final ratio = RegExp('L/S is $n').firstMatch(notice)!;
     final short = double.parse(spans.group(1)!);
     final long = double.parse(spans.group(2)!);
