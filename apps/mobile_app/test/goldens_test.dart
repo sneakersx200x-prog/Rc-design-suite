@@ -29,6 +29,7 @@ import 'package:astruct/project_store.dart';
 import 'package:astruct/slab_screen.dart';
 import 'package:astruct/design/splash_vector.dart';
 import 'package:astruct/main.dart';
+import 'app_frame.dart';
 
 Future<void> _loadFonts() async {
   // The faces live in the repo so a golden renders the same on any machine,
@@ -176,7 +177,7 @@ void main() {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(const MaterialApp(home: BuildingScreen()));
+    await tester.pumpWidget(appFrame(const BuildingScreen()));
     await tester.pumpAndSettle();
     await expectLater(
         find.byType(BuildingScreen), matchesGoldenFile('goldens/building_screen.png'));
@@ -189,7 +190,7 @@ void main() {
     await tester.runAsync(() async {
       await precacheImage(const AssetImage('assets/brand/mark.png'), tester.element(find.byType(Container).first));
     });
-    await tester.pumpWidget(MaterialApp(home: SplashScreen(onStart: () {})));
+    await tester.pumpWidget(appFrame(SplashScreen(onStart: () {})));
     await tester.pumpAndSettle();
     await expectLater(find.byType(SplashScreen), matchesGoldenFile('goldens/splash_full.png'));
   });
@@ -204,7 +205,7 @@ void main() {
         await precacheImage(AssetImage(a), tester.element(find.byType(Container).first));
       }
     });
-    await tester.pumpWidget(const MaterialApp(home: SplashPremium(onStart: _noop)));
+    await tester.pumpWidget(appFrame(const SplashPremium(onStart: _noop)));
     // The photograph drifts forever, so this screen never settles: pump past
     // the settle animation instead of waiting for quiet.
     await tester.pump(const Duration(milliseconds: 700));
@@ -221,7 +222,7 @@ void main() {
           await precacheImage(AssetImage(a), tester.element(find.byType(Container).first));
         }
       });
-      await tester.pumpWidget(MaterialApp(home: SplashVector(onStart: _noop, withPhoto: v.$2)));
+      await tester.pumpWidget(appFrame(SplashVector(onStart: _noop, withPhoto: v.$2)));
       await tester.pump(const Duration(milliseconds: 700));
       await expectLater(find.byType(SplashVector), matchesGoldenFile('goldens/splash_vector_${v.$1}.png'));
     });
@@ -236,7 +237,7 @@ void main() {
       await precacheImage(const AssetImage('assets/brand/mark_small.png'),
           tester.element(find.byType(Container).first));
     });
-    await tester.pumpWidget(const MaterialApp(home: HomePremium()));
+    await tester.pumpWidget(appFrame(const HomePremium()));
     await tester.pumpAndSettle();
     await expectLater(find.byType(HomePremium), matchesGoldenFile('goldens/home_premium.png'));
   });
@@ -246,7 +247,7 @@ void main() {
     tester.view.physicalSize = const Size(1080, 4500);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(const MaterialApp(home: DesignSystemScreen()));
+    await tester.pumpWidget(appFrame(const DesignSystemScreen()));
     await tester.pumpAndSettle();
     await expectLater(
       find.byType(DesignSystemScreen),
@@ -273,7 +274,7 @@ void main() {
       tester.view.physicalSize = const Size(1080, 2400);
       tester.view.devicePixelRatio = 3.0;
       addTearDown(tester.view.reset);
-      await tester.pumpWidget(const MaterialApp(home: SlabScreen()));
+      await tester.pumpWidget(appFrame(const SlabScreen()));
       await tester.pumpAndSettle();
       if (t != 'GEOMETRY') {
         await tester.tap(find.text(t));
@@ -289,7 +290,7 @@ void main() {
       tester.view.physicalSize = const Size(1080, 2600);
       tester.view.devicePixelRatio = 3.0;
       addTearDown(tester.view.reset);
-      await tester.pumpWidget(const MaterialApp(home: ColumnScreen()));
+      await tester.pumpWidget(appFrame(const ColumnScreen()));
       await tester.pumpAndSettle();
       if (t != 'GROUPS') {
         await tester.tap(find.text(t));
@@ -305,7 +306,7 @@ void main() {
       tester.view.physicalSize = const Size(1080, 2600);
       tester.view.devicePixelRatio = 3.0;
       addTearDown(tester.view.reset);
-      await tester.pumpWidget(const MaterialApp(home: FootingScreen()));
+      await tester.pumpWidget(appFrame(const FootingScreen()));
       await tester.pumpAndSettle();
       if (t != 'FOOTINGS') {
         await tester.tap(find.text(t));
@@ -321,7 +322,7 @@ void main() {
       tester.view.physicalSize = const Size(1080, 2600);
       tester.view.devicePixelRatio = 3.0;
       addTearDown(tester.view.reset);
-      await tester.pumpWidget(const MaterialApp(home: PileCapScreen()));
+      await tester.pumpWidget(appFrame(const PileCapScreen()));
       await tester.pumpAndSettle();
       if (t != 'CHECKS') {
         await tester.tap(find.text(t));
@@ -386,7 +387,7 @@ void main() {
       tester.view.devicePixelRatio = 3.0;
       addTearDown(tester.view.reset);
       final seeded = await tester.runAsync(() => ProjectStore(docsRoot: parent).list()) ?? const [];
-      await tester.pumpWidget(MaterialApp(home: ProjectsScreen(store: ProjectStore(docsRoot: parent), initial: seeded)));
+      await tester.pumpWidget(appFrame(ProjectsScreen(store: ProjectStore(docsRoot: parent), initial: seeded)));
       // The list comes off disk, so let real IO finish, then pump frames.
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 120)));
       await tester.pump();

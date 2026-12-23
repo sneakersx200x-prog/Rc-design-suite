@@ -17,6 +17,7 @@ import 'package:astruct/building_model.dart';
 import 'package:astruct/column_screen.dart';
 import 'package:astruct/pile_cap_screen.dart';
 import 'package:astruct/project_store.dart';
+import 'app_frame.dart';
 
 Future<void> _loadFonts() async {
   for (final entry in {
@@ -50,7 +51,7 @@ void main() {
     t.view.physicalSize = const Size(1200, 3900);
     t.view.devicePixelRatio = 3.0;
     addTearDown(t.view.reset);
-    await t.pumpWidget(const MaterialApp(home: BarSchedulesScreen()));
+    await t.pumpWidget(appFrame(const BarSchedulesScreen()));
     // The set is built off the first frame: the column design solves the frame.
     for (var i = 0; i < 40 && find.text('S1-B1').evaluate().isEmpty; i++) {
       await t.pump(const Duration(milliseconds: 100));
@@ -67,7 +68,7 @@ void main() {
     t.view.physicalSize = const Size(1200, 3900);
     t.view.devicePixelRatio = 3.0;
     addTearDown(t.view.reset);
-    await t.pumpWidget(const MaterialApp(home: BarSchedulesScreen()));
+    await t.pumpWidget(appFrame(const BarSchedulesScreen()));
     for (var i = 0; i < 40 && find.text('S1-B1').evaluate().isEmpty; i++) {
       await t.pump(const Duration(milliseconds: 100));
     }
@@ -89,7 +90,7 @@ void main() {
     t.view.physicalSize = const Size(1080, 2600);
     t.view.devicePixelRatio = 3.0;
     addTearDown(t.view.reset);
-    await t.pumpWidget(const MaterialApp(home: PileCapScreen()));
+    await t.pumpWidget(appFrame(const PileCapScreen()));
     await t.pumpAndSettle();
     await t.tap(find.text('REINFORCEMENT'));
     await t.pumpAndSettle();
@@ -137,7 +138,7 @@ void main() {
     t.view.physicalSize = const Size(1080, 3400);
     t.view.devicePixelRatio = 3.0;
     addTearDown(t.view.reset);
-    await t.pumpWidget(const MaterialApp(home: ColumnScreen()));
+    await t.pumpWidget(appFrame(const ColumnScreen()));
     for (var i = 0; i < 40 && find.text('DETAIL').evaluate().isEmpty; i++) {
       await t.pump(const Duration(milliseconds: 100));
     }
@@ -161,7 +162,7 @@ void main() {
     t.view.physicalSize = const Size(1200, 3900);
     t.view.devicePixelRatio = 3.0;
     addTearDown(t.view.reset);
-    await t.pumpWidget(const MaterialApp(home: BarSchedulesScreen()));
+    await t.pumpWidget(appFrame(const BarSchedulesScreen()));
     for (var i = 0; i < 40 && find.text('S1-B1').evaluate().isEmpty; i++) {
       await t.pump(const Duration(milliseconds: 100));
     }

@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/column_screen.dart';
 import 'package:astruct/project_store.dart';
+import 'app_frame.dart';
 
 /// Render harness for the Columns screen. It pumps the screen directly so the
 /// picture carries the page's own padding, in each language and theme.
@@ -24,7 +25,7 @@ void main(){
       AppState.instance.project = Project(name:'r', modules:{'app':{'language':c.$1,'theme':c.$2}});
       AppState.instance.revision.value++;
       t.view.physicalSize=const Size(1080,2600); t.view.devicePixelRatio=3.0; addTearDown(t.view.reset);
-      await t.pumpWidget(const MaterialApp(home: ColumnScreen()));
+      await t.pumpWidget(appFrame(const ColumnScreen()));
       await t.pumpAndSettle();
       await expectLater(find.byType(Scaffold).first,
           matchesGoldenFile('goldens/zz_columns_${c.$1}_${c.$2}.png'));
