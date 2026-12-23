@@ -139,6 +139,67 @@ class FootingNode {
   double get y1 => yM + lengthM / 2;
 }
 
+/// A hole in the floors: a light well, a stair shaft, a riser shaft.
+///
+/// It belongs to the building and not to the site: the ground has no hole in
+/// it, the floors do. The polygon is in the site's own coordinates, the floors
+/// it opens through are counted from the ground, and its [id] is the key an
+/// edit holds on to - matching a hole by its corners breaks the first time a
+/// corner moves.
+class BuildingOpening {
+  const BuildingOpening({
+    required this.id,
+    required this.points,
+    required this.fromFloor,
+    this.toFloor,
+    this.kind = OpeningKind.lightwell,
+  });
+
+  final String id;
+
+  /// The hole in plan, in the site's metres, counter-clockwise.
+  final List<(double, double)> points;
+  final int fromFloor;
+
+  /// The last floor it opens through, or null for every floor above
+  /// [fromFloor]. Null rather than a sentinel like 999: a floor count is his.
+  final int? toFloor;
+  final OpeningKind kind;
+
+  bool covers(int floor) =>
+      floor >= fromFloor && (toFloor == null || floor <= toFloor!);
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'points': [
+      for (final p in points) [p.$1, p.$2],
+    ],
+    'fromFloor': fromFloor,
+    'toFloor': toFloor,
+    'kind': kind.name,
+  };
+
+  static BuildingOpening fromJson(Map<String, dynamic> j) => BuildingOpening(
+    id: j['id'] as String,
+    points: [
+      for (final p in (j['points'] as List))
+        (
+          ((p as List)[0] as num).toDouble(),
+          (p[1] as num).toDouble(),
+        ),
+    ],
+    fromFloor: (j['fromFloor'] as num).toInt(),
+    toFloor: (j['toFloor'] as num?)?.toInt(),
+    kind: switch (j['kind']) {
+      'stair' => OpeningKind.stair,
+      'shaft' => OpeningKind.shaft,
+      _ => OpeningKind.lightwell,
+    },
+  );
+}
+
+enum OpeningKind { lightwell, stair, shaft }
+
 class BuildingModel {
   BuildingModel({
     List<double>? xSpans,
