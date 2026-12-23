@@ -41,8 +41,13 @@ String thicknessSentence({
       '${flexureMm.toStringAsFixed(0)}';
   switch (governing) {
     case 'anchorage':
+      // Named as an assumption with its clause, because that is what it is: the
+      // embedment the engine uses, not a development length the page states.
       return 'The adopted $adopted mm is set by the dowel anchorage, at '
-          '${anchorageMm.toStringAsFixed(0)} mm, not by a depth check: $demands.';
+          '${anchorageMm.toStringAsFixed(0)} mm, not by a depth check: $demands. '
+          'The anchorage is the engine\'s own embedment, 40 bar diameters plus '
+          'cover, cited to cl. 4-2-4-4 whose page we have not read, so it is an '
+          'assumption and not a code requirement.';
     case 'minimum':
       return 'The adopted $adopted mm is the floor the engine will not go under '
           '(the 300 mm minimum, the column section or the configured minimum '

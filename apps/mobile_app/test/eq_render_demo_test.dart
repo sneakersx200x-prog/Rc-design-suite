@@ -40,6 +40,7 @@ Future<void> _loadFonts() async {
   await roboto.load();
   for (final e in {
     'Manrope': 'assets/fonts/Manrope.ttf',
+    'NotoSansMath': 'assets/fonts/NotoSansMath-Regular.ttf',
     'NotoSansArabic': 'assets/fonts/NotoSansArabic-Regular.ttf',
     'MaterialIcons': pick(
       'test/fixtures/fonts/MaterialIcons-Regular.otf',

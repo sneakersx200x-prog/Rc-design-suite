@@ -158,10 +158,17 @@ class EqView extends StatelessWidget {
       case EqText(:final v):
         return [TextSpan(text: v)];
       case EqSym(:final v, :final sub, :final sup):
+        // The symbol is set in the maths face and nothing else is: Manrope
+        // stays the text face and Noto Naskh the Arabic face. A gamma drawn
+        // like a Latin y is a law a reader cannot check against the page.
+        final sym = style.copyWith(
+          fontFamily: 'NotoSansMath',
+          fontFamilyFallback: const ['Manrope', 'NotoSansArabic'],
+        );
         return [
-          TextSpan(text: v),
-          if (sub != null) _script(sub, size, style, down: true),
-          if (sup != null) _script(sup, size, style, down: false),
+          TextSpan(text: v, style: sym),
+          if (sub != null) _script(sub, size, sym, down: true),
+          if (sup != null) _script(sup, size, sym, down: false),
         ];
       case EqFrac(:final num, :final den):
         return [

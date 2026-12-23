@@ -78,6 +78,14 @@ flutter:
     - family: NotoSansArabic
       fonts:
         - asset: assets/fonts/NotoSansArabic-Regular.ttf
+    # Maths only, for the symbol runs of a law: gamma, phi, lambda, the radical
+    # and the relation signs. Manrope draws gamma with a straight tail that a
+    # reader calls a Latin y, and a law set in the wrong letters is a law nobody
+    # can check against the page. Noto Sans Math is under the OFL, which permits
+    # bundling; the licence sits beside the file.
+    - family: NotoSansMath
+      fonts:
+        - asset: assets/fonts/NotoSansMath-Regular.ttf
 
   # To add assets to your application, add an assets section, like this:
   # assets:
