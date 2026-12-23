@@ -115,6 +115,45 @@ class _PlanScreenState extends State<PlanScreen> {
     return (boundary: boundary, columns: columns);
   }
 
+  /// The empty-model path: the plot in, a suggested grid out, and his tap is
+  /// what writes it into the project. Nothing re-applies a suggestion over a
+  /// grid he has since edited, because this is the only place it is written.
+  Future<void> _suggestGrid() async {
+    final s = await Navigator.of(context).push<LayoutSuggestion>(
+        MaterialPageRoute<LayoutSuggestion>(builder: (_) => const LayoutScreen()));
+    if (s == null || !mounted) return;
+    // A grid turned 90 degrees is the same grid with the two axes swapped.
+    final acrossX = s.angleDeg.abs() < 45;
+    final xs = acrossX ? s.baysU : s.baysV;
+    final ys = acrossX ? s.baysV : s.baysU;
+    setState(() {
+      _applySpans(_x, xs);
+      _applySpans(_y, ys);
+    });
+    AppState.instance.touch('layout', 'appliedSpans', [...xs, ...ys].join(','));
+    AppState.instance.touch('layout', 'appliedColumns', s.columnCount);
+    AppState.instance.touch('layout', 'appliedAt', DateTime.now().toIso8601String());
+    // The plot and the columns themselves, so a shape the spans cannot express
+    // still reaches the model: an L, a triangle, a grid turned off the axes.
+    AppState.instance.touch('layout', 'appliedBoundary',
+        [for (final p in s.boundary) '${p.x.toStringAsFixed(3)},${p.y.toStringAsFixed(3)}'].join(';'));
+    AppState.instance.touch('layout', 'appliedColumnList',
+        [for (final c in s.columns) '${c.at.x.toStringAsFixed(3)},${c.at.y.toStringAsFixed(3)},${c.tributaryM2.toStringAsFixed(3)},${c.kind}'].join(';'));
+    AppState.instance.touch('layout', 'appliedRotated', s.fitsModelGrid ? 0 : 1);
+  }
+
+  /// One list of spans replaced by another, in the fields he reads them in.
+  void _applySpans(List<TextEditingController> list, List<double> values) {
+    for (final c in list) {
+      c.dispose();
+    }
+    list
+      ..clear()
+      ..addAll([
+        for (final v in values) TextEditingController(text: _fmt(v)),
+      ]);
+  }
+
   /// The openings the site layout carried, as polygons.
   List<List<SitePoint>> get _appliedOpenings {
     final raw = AppState.instance.text('layout', 'appliedOpenings', '');
@@ -342,12 +381,30 @@ class _PlanScreenState extends State<PlanScreen> {
         .toList();
     final removed = m.columns.length - live.length;
     return [
+      // The empty-model path: a plot in, a suggested column grid out. It is
+      // here and not on a screen of its own, because the grid it hands back is
+      // this model's grid and this is the model.
+      Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton(
+          onPressed: _suggestGrid,
+          child: Text(
+            tr('Suggest a grid from the plot'),
+            style: MTypeSheet.of(context).item.copyWith(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 11,
+            ),
+          ),
+        ),
+      ),
+      const SizedBox(height: 6),
       // The grid is the only place the size is set. The rectangle is what
       // the grid adds up to, printed as a value rather than offered as a
       // second field: two writable controls for one dimension is how a
       // building comes out as one he did not draw.
       SectionLabel(
-        'THE RECTANGLE',
+        m.site == null ? 'THE RECTANGLE' : 'THE PLOT',
         trailing:
             '${m.widthM.toStringAsFixed(2)} x ${m.depthM.toStringAsFixed(2)} m',
       ),
@@ -371,6 +428,9 @@ class _PlanScreenState extends State<PlanScreen> {
         ),
       ),
       const SizedBox(height: 12),
+      if (m.site != null)
+        SizedBox(height: 300, child: PolygonPlan(model: m))
+      else
       RectanglePlan(
         model: m,
         off: _off,
@@ -728,10 +788,15 @@ class _SpanRow extends StatelessWidget {
             ),
           ),
         ),
-        for (var i = 0; i < controllers.length; i++) ...[
-          SizedBox(
-            width: 62,
-            child: TextField(
+        // The fields share what the label leaves, instead of holding a fixed
+        // width: a grid of four bays in one direction is four fields, and a
+        // fixed 62 px each ran off the screen.
+        Expanded(
+          child: Row(
+            children: [
+              for (var i = 0; i < controllers.length; i++) ...[
+                Expanded(
+                  child: TextField(
               controller: controllers[i],
               onChanged: (_) => onChanged(),
               textAlign: TextAlign.center,
@@ -755,10 +820,13 @@ class _SpanRow extends StatelessWidget {
                   ),
                 ),
               ),
-            ),
+                  ),
+                ),
+                const SizedBox(width: 6),
+              ],
+            ],
           ),
-          const SizedBox(width: 6),
-        ],
+        ),
         IconButton(
           onPressed: onAdd,
           icon: Icon(Icons.add, size: 16, color: context.palette.muted),

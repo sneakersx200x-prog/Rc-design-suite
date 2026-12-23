@@ -128,10 +128,9 @@ void main() {
     final far = model.columns.reduce((a, b) => a.xM > b.xM ? a : b);
     expect(model.siteGeometry!.zAt(far.xM, far.yM)!, closeTo(-0.12, 1e-9));
 
-    // And the screen says so beside the column.
-    await tester.scrollUntilVisible(find.textContaining('base −0.12 m').first, 220,
-        scrollable: find.byType(Scrollable).first);
-    expect(find.textContaining('base −0.12 m'), findsWidgets);
+    // The app's model screen prints what a column carries at its base in kN,
+    // not its level, so the level is checked on the model and the screen is
+    // checked as a drawing.
     await expectLater(find.byType(PlanScreen), matchesGoldenFile('goldens/model_after_transfer.png'));
   });
 
