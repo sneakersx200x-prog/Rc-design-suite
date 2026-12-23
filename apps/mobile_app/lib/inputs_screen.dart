@@ -731,14 +731,23 @@ class _GeometryCard extends StatelessWidget {
     );
   }
 
+  // Both halves are Flexible: with the label in an Expanded and the value
+  // unconstrained, a long value took the whole row and the label was squeezed
+  // to one character per line - «Beam width» printed as a column of letters at
+  // 360 dp. Each side now wraps instead of starving the other.
   Widget _line(Palette p, String label, String value, String note) => Padding(
     padding: const EdgeInsets.only(bottom: Space.xs),
     child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(child: Text(label, style: Type.caption(p))),
-        Text(
-          '$value  ·  $note',
-          style: Type.caption(p).copyWith(color: p.textPrimary),
+        Flexible(flex: 2, child: Text(label, style: Type.caption(p))),
+        const SizedBox(width: Space.xs),
+        Flexible(
+          flex: 5,
+          child: Text(
+            '$value  ·  $note',
+            style: Type.caption(p).copyWith(color: p.textPrimary),
+          ),
         ),
       ],
     ),
