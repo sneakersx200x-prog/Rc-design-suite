@@ -262,22 +262,10 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       tabs: const ['PROJECTS', 'WHAT IS SAVED'],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
-      actions: [
-        if (_tab == 0)
-          TextButton(
-            onPressed: _newProject,
-            child: Text(
-              tr('NEW'),
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
-                fontSize: 11,
-                letterSpacing: 1.2,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-      ],
+      // The page carries a NEW PROJECT button. The top bar used to repeat it as
+      // the word NEW, which is the same action twice and one of them easy to
+      // miss.
+      actions: const [],
       children: _tab == 0 ? _projectList() : _whatIsSaved(),
     );
   }
@@ -400,27 +388,34 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                 ],
               ),
               const SizedBox(height: 10),
-              // Three operations, as buttons. They used to be text links at the
-              // bottom of the card: a link is about 14 px tall, so the target was
-              // smaller than a fingertip, and it sat at the end of a scrolling
-              // list. Every test that looked for the word passed while he could
-              // not rename or delete anything. A button here is at least 48 px
-              // and it is under the name, where it is seen.
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
+              // OPEN is the row's main action, so it is the whole width; the
+              // other three sit under it. They used to be text links at the
+              // bottom of the card - a 14 px target at the end of a scrolling
+              // list - and every test that looked for the word passed while he
+              // could not rename or delete anything.
+              _action(
+                tr('OPEN'),
+                () async {
+                  _store.setActive(p);
+                  await _refresh();
+                },
+                tone: _ActionTone.primary,
+                fullWidth: true,
+              ),
+              const SizedBox(height: 8),
+              Row(
                 children: [
-                  _action(tr('OPEN'), () async {
-                    _store.setActive(p);
-                    await _refresh();
-                  }, tone: _ActionTone.primary),
-                  _action(tr('RENAME'), () => _rename(p)),
-                  _action(
-                    tr('DELETE'),
-                    () => _delete(p),
-                    tone: _ActionTone.danger,
+                  Expanded(child: _action(tr('RENAME'), () => _rename(p))),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _action(
+                      tr('DELETE'),
+                      () => _delete(p),
+                      tone: _ActionTone.danger,
+                    ),
                   ),
-                  _action(tr('COPY'), () => _duplicate(p)),
+                  const SizedBox(width: 8),
+                  Expanded(child: _action(tr('COPY'), () => _duplicate(p))),
                 ],
               ),
               if (p.hasDuplicate) ...[
@@ -559,6 +554,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     String label,
     VoidCallback onTap, {
     _ActionTone tone = _ActionTone.plain,
+    bool fullWidth = false,
   }) {
     final pal = Palette.of(Theme.of(context).brightness);
     final Color fg = switch (tone) {
@@ -574,12 +570,12 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       _ActionTone.danger => context.palette.fail.withValues(alpha: 0.55),
       _ActionTone.plain => pal.textSecondary.withValues(alpha: 0.35),
     };
-    return TextButton(
+    final button = TextButton(
       onPressed: onTap,
       style: TextButton.styleFrom(
         backgroundColor: bg,
         foregroundColor: fg,
-        minimumSize: const Size(84, 48),
+        minimumSize: const Size(48, 48),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         tapTargetSize: MaterialTapTargetSize.padded,
         shape: RoundedRectangleBorder(
@@ -599,6 +595,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
         ),
       ),
     );
+    return fullWidth ? SizedBox(width: double.infinity, child: button) : button;
   }
 }
 
