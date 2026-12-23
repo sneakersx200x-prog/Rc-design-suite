@@ -23,11 +23,17 @@ class SheetScaffold extends StatelessWidget {
     required this.children,
     this.actions,
     this.notice = true,
+    this.footer,
   });
 
   /// The standing warning belongs on a screen that shows an engineering
   /// result. A file manager shows none, so it leaves the strip off.
   final bool notice;
+
+  /// The line at the foot of the sheet. Defaults to the app's own notice; a
+  /// screen whose whole content is Arabic passes the Arabic one, because it is
+  /// the last line the reader sees.
+  final String? footer;
 
   final String title, subtitle, stateWord;
   final Color stateColor;
@@ -73,7 +79,7 @@ class SheetScaffold extends StatelessWidget {
                         ...children,
                         if (notice) ...[
                           const SizedBox(height: 18),
-                          const NoticeStrip(),
+                          NoticeStrip(text: footer),
                         ],
                       ],
                     ),
@@ -661,7 +667,10 @@ class SheetFixed extends StatelessWidget {
 }
 
 class NoticeStrip extends StatelessWidget {
-  const NoticeStrip({super.key});
+  const NoticeStrip({super.key, this.text});
+
+  /// The line, when a screen wants its own. Null is the app's notice.
+  final String? text;
 
   @override
   Widget build(BuildContext context) {
@@ -678,7 +687,7 @@ class NoticeStrip extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              tr('NOT VERIFIED - DO NOT USE FOR FINAL DESIGN'),
+              text ?? tr('NOT VERIFIED - DO NOT USE FOR FINAL DESIGN'),
               style: TextStyle(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: ['NotoSansArabic'],

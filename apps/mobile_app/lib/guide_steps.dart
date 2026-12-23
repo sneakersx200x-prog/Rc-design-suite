@@ -430,6 +430,7 @@ class GuideStepsScreen extends StatelessWidget {
       stateColor: MColors.blue500,
       tabs: const [],
       tabIndex: 0,
+      footer: 'غير مُتحقَّق منه — لا يُستخدم في تصميم نهائي',
       onTab: (_) {},
       children: [
         for (final s in steps) ...[
