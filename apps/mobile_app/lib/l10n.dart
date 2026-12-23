@@ -514,6 +514,25 @@ const Map<String, String> _ar = {
   'Stirrup count': 'عدد الكانات',
   'Main steel': 'الحديد الرئيسي',
   'Stirrup steel': 'حديد الكانات',
+  'Tie cut length, one': 'طول الكانة الواحدة',
+  'THE TIE': 'الكانة',
+  'square': 'مربعة',
+  'rectangle': 'مستطيلة',
+  'circular': 'دائرية',
+  '{0} closed tie, {1} x {2} mm outside, {3} mm cover, hooked on the corner bar.':
+      'كانة مقفولة {0}، {1} × {2} مم من الخارج، غطاء {3} مم، والقفل ملفوف على سيخ الركن.',
+  'closed tie, {0}, hook {1}°': 'كانة مقفولة {0}، القفل {1}°',
+  '{0} at {1} centres in the middle of the storey and {2} at each end, {3} ties for this group. The elevation beside this is those two spacings, from the side.':
+      '{0} بتباعد {1} في وسط الدور و{2} عند كل طرف، و{3} كانة لهذه المجموعة. والمسقط الجانبي المجاور يبين هذين التباعدين من الجانب.',
+  'inner tie, weight only': 'كانة داخلية، وزن فقط',
+  'The hook: a closed tie with a 135° bend and a 10Ø straight return, ECP 203-2025 fig. 4-24, page 4-54. His workbook keeps a 75 mm floor on the return as well; it does not bind at the Ø8 tie these columns use, and it is carried so the cut length is his cell\'s number.':
+      'القفل: كانة مقفولة بزاوية \u2068135°\u2069 وطول رجوع \u206810Ø\u2069، الكود المصري \u2068203-2025\u2069 شكل \u20684-24\u2069 صفحة \u20684-54\u2069. وشيت المهندس يحتفظ بحد أدنى \u206875\u2069 مم للرجوع أيضاً، وهو لا يحكم عند كانة \u2068Ø8\u2069 المستخدمة في هذه الأعمدة، ومحمول هنا حتى يكون طول القص هو رقم خانته هو لا رقماً آخر.',
+  'The net width and depth are the section less two covers, measured on the outside face of the tie. That is a detailing convention (أصل تفصيل), not a code clause: measured on the bar centreline the cut would be 4Ø shorter. Measured outside, a cut length comes out long rather than short, which is the safe direction for a tie that has to close.':
+      'العرض والعمق الصافي هو القطاع ناقص غطاءين، مقاساً على الوجه الخارجي للكانة. وهذا أصل تفصيل وليس بنداً في الكود: لو قيس على محور السيخ لكان القص أقصر بمقدار \u20684Ø\u2069. والمقاس من الخارج يجعل طول القص أطول لا أقصر، وهو الاتجاه الآمن لكانة لازم تقفل.',
+  'The spacings and the count are the column engine\'s, from the code\'s spacing limits; this detail does not re-derive them. The cover is the cover cell above, and the fire check against Table 2-28 is the one on this card.':
+      'التباعدات والعدد من محرك الأعمدة، من حدود التباعد في الكود؛ وهذا التفصيل لا يعيد اشتقاقها. والغطاء هو خانة الغطاء أعلاه، وفحص الحريق على جدول \u20682-28\u2069 هو المكتوب على هذا الكارت.',
+  'The inner ties carry no printed length: his workbook counts each one as 0.6 of the outer tie\'s weight rather than as a length of bar, and this table reproduces his number instead of inventing a length that would disagree with his steel total.':
+      'الكانات الداخلية بلا طول مطبوع: شيت المهندس يحسب كل واحدة \u20680.6\u2069 من وزن الكانة الخارجية، لا كطول سيخ، وهذا الجدول ينقل رقمه بدل اختراع طول يخالف إجمالي حديده.',
   'Concrete': 'الخرسانة',
   'Axial capacity  P cap': 'سعة المحوري P cap',
   'Bending utilisation  max of the two axes': 'استغلال الانحناء',
