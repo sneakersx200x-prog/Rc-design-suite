@@ -97,4 +97,51 @@ void main() {
       expect(await again.list(), hasLength(1));
     },
   );
+
+  test('two files carrying one project are marked, not deleted', () async {
+    // What the old rename left: the same numbers under two names.
+    final modules = {
+      'model': {'floors': 5, 'columnSideM': 0.5},
+      'loads': {'liveKnm2': 3.0},
+    };
+    File('${tmp.path}/اسم-قديم.json').writeAsStringSync(
+      jsonEncode({
+        'schema': kSchemaVersion,
+        'engine': kEngineVersion,
+        'name': 'اسم قديم',
+        'created': DateTime(2026, 12, 1).toIso8601String(),
+        'modified': DateTime(2026, 12, 1).toIso8601String(),
+        'modules': modules,
+      }),
+    );
+    File('${tmp.path}/اسم-جديد.json').writeAsStringSync(
+      jsonEncode({
+        'schema': kSchemaVersion,
+        'engine': kEngineVersion,
+        'name': 'اسم جديد',
+        'created': DateTime(2026, 12, 2).toIso8601String(),
+        'modified': DateTime(2026, 12, 2).toIso8601String(),
+        'modules': modules,
+      }),
+    );
+
+    final listed = await store.list();
+    expect(listed, hasLength(2), reason: 'nothing is removed for him');
+    expect(listed.every((p) => p.hasDuplicate), isTrue);
+    expect(listed.first.duplicates.single.name, listed.last.name);
+  });
+
+  test(
+    'two projects that differ in their numbers are not duplicates',
+    () async {
+      final a = await store.create('أ');
+      final b = await store.create('ب');
+      a.setValue('model', 'floors', 5);
+      b.setValue('model', 'floors', 6);
+      await store.save(a);
+      await store.save(b);
+      final listed = await store.list();
+      expect(listed.any((p) => p.hasDuplicate), isFalse);
+    },
+  );
 }

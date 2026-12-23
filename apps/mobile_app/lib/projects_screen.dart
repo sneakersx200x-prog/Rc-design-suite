@@ -386,8 +386,28 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                   ),
                   if (active != null && active.name == p.name)
                     const StateChip(word: 'OPEN', color: MColors.blue500),
+                  if (p.hasDuplicate)
+                    const StateChip(word: 'DUPLICATE', color: MColors.review),
                 ],
               ),
+              if (p.hasDuplicate) ...[
+                const SizedBox(height: 6),
+                Text(
+                  trf(
+                    'Same numbers as {0}. That is one project saved twice, from '
+                        'a rename that wrote a second file. Keep the one you went '
+                        'on editing and delete the other.',
+                    [p.duplicates.map((q) => q.name).join(', ')],
+                  ),
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 11.5,
+                    height: 1.35,
+                    color: MColors.review,
+                  ),
+                ),
+              ],
               const SizedBox(height: 8),
               Text(
                 trf('inputs: {0}', [_modules(p)]),

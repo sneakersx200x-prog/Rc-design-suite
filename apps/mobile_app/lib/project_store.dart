@@ -64,6 +64,15 @@ class Project {
   final String id;
 
   String name;
+
+  /// The other projects on this phone that carry this one's numbers, when the
+  /// old rename left two files for one project. Empty for a project that is
+  /// alone. The list shows it and the engineer chooses; nothing is removed for
+  /// him, because the copy that looks older may be the one he kept editing.
+  List<Project> duplicates = <Project>[];
+
+  bool get hasDuplicate => duplicates.isNotEmpty;
+
   final Map<String, Map<String, dynamic>> modules;
   String? sourceBuild;
   String? sourceSha;
@@ -257,7 +266,51 @@ class ProjectStore {
       if (p != null) out.add(p);
     }
     out.sort((a, b) => b.modified.compareTo(a.modified));
+    _markDuplicates(out);
     return out;
+  }
+
+  /// Marks the projects that carry the same numbers as another one.
+  ///
+  /// The rename bug wrote a second file for one project, so a phone that ran
+  /// the old build can hold two files whose contents are the same building. The
+  /// migration gives each its own id, and both would be listed: to the engineer
+  /// that is one project twice. They are marked here and the screen asks; the
+  /// store never deletes one of them, because the copy that looks older may be
+  /// the one he went on editing.
+  void _markDuplicates(List<Project> projects) {
+    final byContent = <String, List<Project>>{};
+    for (final p in projects) {
+      p.duplicates = <Project>[];
+      byContent.putIfAbsent(_fingerprint(p), () => <Project>[]).add(p);
+    }
+    for (final group in byContent.values) {
+      if (group.length < 2) continue;
+      for (final p in group) {
+        p.duplicates = group.where((q) => !identical(q, p)).toList();
+      }
+    }
+  }
+
+  /// What the project holds, without its name or its timestamps: two files that
+  /// differ only in the name he typed and in when they were written are one
+  /// project.
+  String _fingerprint(Project p) {
+    final modules = p.modules.keys.toList()..sort();
+    final buffer = StringBuffer();
+    for (final m in modules) {
+      final keys = p.modules[m]!.keys.toList()..sort();
+      buffer.write(m);
+      buffer.write('{');
+      for (final k in keys) {
+        buffer.write(k);
+        buffer.write('=');
+        buffer.write(jsonEncode(p.modules[m]![k]));
+        buffer.write(';');
+      }
+      buffer.write('}');
+    }
+    return buffer.toString();
   }
 
   Future<Project?> _readName(ProjectFiles files, String name) async {
@@ -371,10 +424,9 @@ class ProjectStore {
   Future<void> _write(Project p) async {
     final files = await directory();
     p.modified = DateTime.now();
-    await files.write(
-      p.fileName,
-      const JsonEncoder.withIndent('  ').convert(p.toJson()),
-    );
+    // Compact, not indented: the file is read by the app and by nothing else,
+    // and the indentation was doubling its size on every save and every read.
+    await files.write(p.fileName, jsonEncode(p.toJson()));
     _active = p;
   }
 

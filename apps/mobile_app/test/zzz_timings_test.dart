@@ -22,22 +22,25 @@ void main() {
 
     // A project of the size he works with: six modules, a bar schedule.
     final p = await store.create('مشروع قياس');
-    for (final m in [
-      'model',
-      'slabs',
-      'beams',
-      'columns',
-      'footings',
-      'loads',
-    ]) {
-      for (var i = 0; i < 40; i++) {
-        p.setValue(m, 'k$i', i * 1.5);
+    // A project of his size: twenty modules, a thousand values, a bar schedule
+    // with two thousand rows, and a saved line per span.
+    for (var m = 0; m < 20; m++) {
+      for (var i = 0; i < 50; i++) {
+        p.setValue('module$m', 'k$i', i * 1.5);
       }
     }
     p.setValue(
       'schedule',
       'rows',
-      List.generate(200, (i) => {'m': i, 'd': 16}),
+      List.generate(2000, (i) => {'m': i, 'd': 16}),
+    );
+    p.setValue(
+      'beams',
+      'lines',
+      List.generate(
+        120,
+        (i) => {'name': 'X$i', 'span': 6.0, 'b': 250, 'h': 650, 'as': 1200.0},
+      ),
     );
     AppState.instance.project = p;
 
@@ -67,7 +70,9 @@ void main() {
     // ignore: avoid_print
     print(
       'TIMINGS save=${saveMs}ms rename=${renameMs}ms theme=${themeMs}ms '
-      'list=${openMs}ms bytes=${File('${tmp.path}/${p.fileName}').lengthSync()}',
+      'list=${openMs}ms bytes=${File('${tmp.path}/${p.fileName}').lengthSync()} '
+      'modules=${p.modules.length} '
+      'values=${p.modules.values.fold<int>(0, (a, m) => a + m.length)}',
     );
 
     AppState.instance.project = null;
