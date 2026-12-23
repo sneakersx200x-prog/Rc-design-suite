@@ -1,8 +1,8 @@
 // The build he is running, in one place. He reads it on the home screen, and a
 // defect report can name the build it came from instead of "the latest one".
 // app_version_test.dart fails if this and pubspec.yaml ever disagree.
-const String kAppVersion = '1.12.2';
-const int kAppBuild = 12;
+const String kAppVersion = '1.12.3';
+const int kAppBuild = 13;
 
 /// The commit this binary was built from, passed in by the build script. He
 /// could not tell which file was on his phone and there was no way to ask him
