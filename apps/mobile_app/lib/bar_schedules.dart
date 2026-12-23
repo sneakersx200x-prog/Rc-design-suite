@@ -752,8 +752,6 @@ ElementSchedule mergeIdentical(List<ElementSchedule> group) {
   if (group.length == 1) return first;
   final codes = group.map((e) => e.code).join(', ');
   final n = group.length;
-  String suffix(String mark) =>
-      mark.startsWith(first.code) ? mark.substring(first.code.length) : mark;
   return ElementSchedule(
     code: first.code,
     kind: first.kind,
@@ -1081,7 +1079,9 @@ ElementSchedule stairGapSchedule() => ElementSchedule(
       role: 'all bars',
       gap: GapKind.notBuiltYet,
       cannotCount:
-          'the app has no stair design, so there is no bar to count; his workbook designs '
+          'the stair bars are chosen by the app\'s own stair engine; this row carries no length '
+          'and no weight yet, because the stair\'s marks and their cut lengths are not wired into '
+          'this schedule. That is a wiring gap, not a missing design; his workbook designs '
           'stairs on tab 29 «السلالم Stairs», a real design sheet that cites 6-2-1-1-1, '
           '6-2-1-2 and 6-2-1-3 (pages 6-3 to 6-7) and returns a verdict, so this is a gap in '
           'the app, not a feature the product never had',
