@@ -339,7 +339,16 @@ class _BuildingModelViewState extends State<BuildingModelView> {
   // not an answer.
   double? _cutZ;
   bool _hideRoof = false;
-  int? _floor;
+
+  /// The floors on the screen, empty for all of them. A set and not one number:
+  /// a man comparing two storeys wants the column to be seen reaching from one
+  /// into the next, and a single floor on its own cannot show that.
+  Set<int> _floors = <int>{};
+
+  /// The part he tapped, and the sentence that names it.
+  B3Box? _picked;
+  String? _pickedLabel;
+  final GlobalKey _canvasKey = GlobalKey();
 
   // Live pointers on the canvas: one finger turns, two pinch. Tracked here
   // rather than through a gesture arena, because the canvas sits in a list that
@@ -377,7 +386,7 @@ class _BuildingModelViewState extends State<BuildingModelView> {
     final full = buildBuildingBoxes(_drawnModel);
     final shown = buildBuildingBoxes(
       _drawnModel,
-      onlyFloor: _floor,
+      floors: _floors.isEmpty ? null : _floors,
       cutX: _cutX,
       cutZ: _cutZ,
       hideTopSlab: _hideRoof,
@@ -389,7 +398,10 @@ class _BuildingModelViewState extends State<BuildingModelView> {
       if (_hideRoof) tr('roof off'),
       if (_cutZ != null) '${tr('cut at')} ${_cutZ!.toStringAsFixed(1)} m',
       if (_cutX != null) '${tr('section at')} ${_cutX!.toStringAsFixed(1)} m',
-      if (_floor != null) trf('floor {0}', ['${_floor! + 1}']),
+      if (_floors.isNotEmpty)
+        trf('floor {0}', [
+          (_floors.toList()..sort()).map((f) => f + 1).join(', '),
+        ]),
     ];
     // "78/150", not "78 of 150": the word between the two numbers would have to
     // be a dictionary key, and a key called 'of' is the next man's collision.
@@ -423,7 +435,66 @@ class _BuildingModelViewState extends State<BuildingModelView> {
     );
   });
 
+  /// Where the finger went down, so a tap is told from a turn: a turn that
+  /// happens to end on a column is not a tap on that column.
+  Offset? _downAt;
+
+  void _pickAt(Offset local) {
+    final box = _canvasKey.currentContext?.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) return;
+    final full = buildBuildingBoxes(_drawnModel);
+    final painter = Building3DPainter(
+      boxes: buildBuildingBoxes(
+        _drawnModel,
+        floors: _floors.isEmpty ? null : _floors,
+        cutX: _cutX,
+        cutZ: _cutZ,
+        hideTopSlab: _hideRoof,
+        cutWalls: _cutWalls,
+      ),
+      ink: context.palette.asPalette.textPrimary,
+      soft: context.palette.asPalette.textSecondary,
+      ground: context.palette.asPalette.background,
+      yaw: _yaw,
+      pitch: _pitch,
+      zoom: _zoom,
+      pan: _pan,
+      showGround: _ground,
+    );
+    final hit = painter.pick(local, box.size);
+    setState(() {
+      _picked = hit;
+      _pickedLabel = hit == null ? null : _nameOf(hit, full);
+    });
+  }
+
+  /// The part named the way a schedule names it: what it is, which one of that
+  /// kind it is, its size, and the levels it spans.
+  String _nameOf(B3Box b, List<B3Box> full) {
+    // By value, not by identity: the part came out of the painter's own list,
+    // and the list the name is counted in was built a second time.
+    bool same(B3Box o) =>
+        o.kind == b.kind &&
+        o.x0 == b.x0 &&
+        o.x1 == b.x1 &&
+        o.y0 == b.y0 &&
+        o.y1 == b.y1 &&
+        o.z0 == b.z0 &&
+        o.z1 == b.z1;
+    final n = full.indexWhere(same) + 1;
+    String m(double v) => v.toStringAsFixed(2);
+    return '${tr(b.kind)} ${n > 0 ? n : '?'} \u00b7 '
+        '${m(b.x1 - b.x0)} \u00d7 ${m(b.y1 - b.y0)} \u00d7 ${m(b.z1 - b.z0)} m'
+        ' \u00b7 ${m(b.z0)}\u2013${m(b.z1)} m';
+  }
+
+  void _cancel(PointerCancelEvent e) {
+    _downAt = null;
+    _up(e);
+  }
+
   void _down(PointerDownEvent e) {
+    _downAt = e.localPosition;
     _pointers[e.pointer] = e.localPosition;
     if (_pointers.length == 2) {
       final p = _pointers.values.toList();
@@ -463,6 +534,12 @@ class _BuildingModelViewState extends State<BuildingModelView> {
   }
 
   void _up(PointerEvent e) {
+    // A tap is a finger that went down and came up without travelling: a turn
+    // that happens to end over a column is not a tap on that column.
+    final downAt = _downAt;
+    _downAt = null;
+    final tapped = downAt != null && (e.localPosition - downAt).distance < 6;
+    if (tapped) _pickAt(e.localPosition);
     _pointers.remove(e.pointer);
     if (_pointers.length < 2) {
       _pinchDistance = null;
@@ -525,11 +602,12 @@ class _BuildingModelViewState extends State<BuildingModelView> {
             onPointerDown: _down,
             onPointerMove: _move,
             onPointerUp: _up,
-            onPointerCancel: _up,
+            onPointerCancel: _cancel,
             onPointerSignal: _signal,
             child: Building3D(
+              key: _canvasKey,
               model: _drawnModel,
-              onlyFloor: _floor,
+              floors: _floors.isEmpty ? null : _floors,
               cutX: _cutX,
               cutZ: _cutZ,
               hideTopSlab: _hideRoof,
@@ -539,6 +617,8 @@ class _BuildingModelViewState extends State<BuildingModelView> {
               zoom: cam.zoom,
               pan: cam.pan,
               showGround: _ground,
+              selected: _picked,
+              selectionColor: p.warning,
               markers: markers,
               labelStyle: const TextStyle(
                 fontFamily: 'Manrope',
@@ -873,15 +953,19 @@ class _BuildingModelViewState extends State<BuildingModelView> {
                 _chip(
                   p,
                   tr('All floors'),
-                  _floor == null,
-                  () => setState(() => _floor = null),
+                  _floors.isEmpty,
+                  () => setState(() => _floors = <int>{}),
                 ),
                 for (var f = 0; f < _model.floors; f++)
                   _chip(
                     p,
                     '${f + 1}',
-                    _floor == f,
-                    () => setState(() => _floor = f),
+                    _floors.contains(f),
+                    () => setState(() {
+                      // Tapping a floor adds it, tapping it again takes it out:
+                      // one, two, or every other floor, in any order.
+                      if (!_floors.remove(f)) _floors.add(f);
+                    }),
                   ),
               ],
             ),
@@ -901,19 +985,33 @@ class _BuildingModelViewState extends State<BuildingModelView> {
                 ),
               ),
             ),
-          Text(
-            failed == 0
-                ? tr('no column fails in this model')
-                : tr('{0} columns fail and carry their number in the model')
-                      .replaceAll('{0}', '$failed'),
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
-              fontSize: 11.5,
-              fontWeight: FontWeight.w600,
-              color: failed == 0 ? p.success : p.error,
+          if (failed > 0)
+            Text(
+              tr('{0} columns fail and carry their number in the model')
+                  .replaceAll('{0}', '$failed'),
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: ['NotoSansArabic'],
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+                color: p.error,
+              ),
+            )
+          else
+            // Nothing is selected, and that is not a fault: the green this used
+            // to be printed in is the colour of a check that passed, and a man
+            // read "no column fails" as a problem with his columns. It says what
+            // it means now, and the green is kept for a check that passed.
+            Text(
+              _pickedLabel ?? tr('nothing selected - tap any part to see it'),
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: ['NotoSansArabic'],
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+                color: _pickedLabel == null ? p.textSecondary : p.textPrimary,
+              ),
             ),
-          ),
         ],
       ),
     );

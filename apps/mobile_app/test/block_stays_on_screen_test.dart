@@ -51,11 +51,13 @@ Future<void> check(WidgetTester t, int floors) async {
   await t.tap(find.text('3D'));
   await t.pumpAndSettle();
 
-  // The caption under the picture is one of two sentences: nothing fails, or
-  // some columns do. Which one this model says is not what the test is about;
-  // where it sits is.
-  final caption = find.textContaining('no column fails').evaluate().isNotEmpty
-      ? find.textContaining('no column fails')
+  // The caption under the picture is one of two sentences: what is selected (or
+  // how to select something), or how many columns fail. Which one this model
+  // says is not what the test is about; where it sits is. The neutral sentence
+  // used to read 'no column fails in this model' and was printed in the green
+  // of a check that passed; it says what it means now.
+  final caption = find.textContaining('nothing selected').evaluate().isNotEmpty
+      ? find.textContaining('nothing selected')
       : find.textContaining('fail and carry their number');
   final line = t.getRect(caption);
   expect(
