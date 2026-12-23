@@ -199,6 +199,11 @@ class StairResult {
     required this.spacingMm,
     required this.topMesh,
     required this.distribution,
+    required this.goingM,
+    required this.loadPerStepStripKnm,
+    required this.momentPerStepKnm,
+    required this.asPerStepMm2,
+    required this.barsPerStep,
     required this.bottomAtSupports,
   });
 
@@ -212,6 +217,14 @@ class StairResult {
   final double asRequired, asMin, asProvided;
   final double spacingCalcMm, spacingMm;
   final double topMesh, distribution, bottomAtSupports;
+
+  /// The step-strip case: one going wide, one metre along the slope, steel and
+  /// bars per step as the reference details it (pp.18-19).
+  final double goingM,
+      loadPerStepStripKnm,
+      momentPerStepKnm,
+      asPerStepMm2;
+  final int barsPerStep;
 
   bool get thicknessPasses => minThicknessMm <= 0 || true;
 }
@@ -306,6 +319,18 @@ class StairEngine {
         : 0.0;
     final dist = math.max(0.2 * as, 4 * math.pi * i.barMm * i.barMm / 4);
 
+    // The reference designs a step strip: one going wide (S), one metre along
+    // the slope, loaded over S, with the steel given per step and bars counted
+    // per step (ref. pp.18-19). It is the same design as the per-metre one
+    // scaled by S, so both are reported: the per-metre number is what the code
+    // form takes, the per-step number is what a bender counts.
+    final goingM = i.goingMm / 1000;
+    final loadPerStepStripKnm = wu * goingM;
+    final momentPerStepKnm = mDesign * goingM;
+    final asPerStepMm2 = as * goingM;
+    final barAreaMm2 = math.pi * i.barMm * i.barMm / 4;
+    final barsPerStep = math.max(1, (asPerStepMm2 / barAreaMm2).ceil());
+
     return StairResult(
       thetaDeg: theta * 180 / math.pi,
       inclinedFactor: factor,
@@ -332,6 +357,11 @@ class StairEngine {
       spacingMm: spacing,
       topMesh: topMesh,
       distribution: dist,
+      goingM: goingM,
+      loadPerStepStripKnm: loadPerStepStripKnm,
+      momentPerStepKnm: momentPerStepKnm,
+      asPerStepMm2: asPerStepMm2,
+      barsPerStep: barsPerStep,
       bottomAtSupports: as / 3,
     );
   }

@@ -428,6 +428,15 @@ class _StairsScreenState extends State<StairsScreen> {
       // The section of a flight is cut normal to the slope, so the moment it
       // carries is M cos(theta). Both are shown: the strip moment is what the
       // load produces, the design moment is what the section is designed for.
+      // The step-strip case: one going wide, one metre along the slope. It is
+      // the same design as the per-metre one, but a bender counts bars per
+      // step, so the sheet has to say it in that unit too.
+      SheetValue(
+        label: 'Steel per step',
+        value: r.asPerStepMm2.toStringAsFixed(0),
+        unit: 'mm2/step',
+        source: 'step strip S = ${(r.goingM * 1000).round()} mm, ref. pp.18-19',
+      ),
       SheetValue(
         label: 'Design moment M cos theta',
         value: r.momentDesignKnmPerM.toStringAsFixed(2),

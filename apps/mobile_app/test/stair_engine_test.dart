@@ -57,6 +57,31 @@ void main() {
     expect(r.distribution, closeTo(452.38934211693, 1e-6), reason: 'C48');
     // C49 is a third of the midspan bottom steel, so it follows C42 down.
     expect(r.bottomAtSupports, closeTo(134.34338447269351, 1e-6), reason: 'C49');
+
+    // The step-strip case (ref. pp.18-19): one going wide, one metre along the
+    // slope. Every number here is the per-metre number times the going, and the
+    // bar count is what a bender counts per step.
+    expect(r.goingM, closeTo(0.3, 1e-12), reason: 'C50: going S');
+    expect(
+      r.loadPerStepStripKnm,
+      closeTo(r.factoredKnm2 * r.goingM, 1e-9),
+      reason: 'C51: load over the going width S',
+    );
+    expect(
+      r.momentPerStepKnm,
+      closeTo(r.momentDesignKnmPerM * r.goingM, 1e-9),
+      reason: 'C52: M per step',
+    );
+    expect(
+      r.asPerStepMm2,
+      closeTo(r.asRequired * r.goingM, 1e-9),
+      reason: 'C53: mm2 per step, not per metre',
+    );
+    expect(
+      r.barsPerStep,
+      (r.asPerStepMm2 / (3.141592653589793 * 12 * 12 / 4)).ceil(),
+      reason: 'C54: bars per step',
+    );
   });
 
   test('the governing branch is the one the sheet names, in three cases', () {
