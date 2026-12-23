@@ -92,6 +92,18 @@ void main() {
       3.5,
     ]);
     AppState.instance.project = p;
+    // The screen designs on the project's own materials and no longer falls
+    // back to 30/400/20/10, so a project that has not set them is told so
+    // instead of being designed. This test is about the sentence, so it sets
+    // them; the fallback rule has its own test in slab_materials_no_default.
+    for (final kv in <String, double>{
+      'fcu': 30,
+      'fy': 400,
+      'cover': 20,
+      'barDia': 10,
+    }.entries) {
+      p.setValue('slab', kv.key, kv.value);
+    }
     // The clause's limit is 5 kN/m2; his building carries 3. The prose used to
     // say "2", which is the default building's live load and not this one's.
     AppState.instance.setLoad('live', 3.0);

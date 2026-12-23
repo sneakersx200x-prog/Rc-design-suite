@@ -197,6 +197,8 @@ class _SlabPanelListState extends State<SlabPanelList> {
             ),
           ],
         ),
+        const SizedBox(height: 10),
+        _materialsStrip(context),
         const SizedBox(height: 16),
         if (panels.every((p) {
           final lx = p.x1 - p.x0, ly = p.y1 - p.y0;
@@ -259,8 +261,38 @@ class _SlabPanelListState extends State<SlabPanelList> {
     );
   }
 
+  /// True when the app is showing its own demo building because no project is
+  /// open. The values it designs on are then the app's, and the screen says so.
+  bool get _demo => AppState.instance.project == null;
+
+  /// The values the design runs on, and where each came from.
+  ///
+  /// A project that has not set f_cu, f_y, the cover or the bar has no design:
+  /// the screen names what is missing instead of running on 30/400/20/10 and
+  /// calling the result the engineer's. With no project open the app's demo
+  /// values are used, and the strip says they are the app's.
+  SlabSettings get _values {
+    final s = slabSettingsFromAppState();
+    if (!_demo) return s;
+    return SlabSettings(
+      fcu: s.fcu ?? 30,
+      fy: s.fy ?? 400,
+      cover: s.cover ?? 20,
+      barDiameter: s.barDiameter ?? 10,
+      thicknessMm: s.thicknessMm,
+      durabilityCoverMm: s.durabilityCoverMm,
+    );
+  }
+
+  /// What the project has not set. Empty on the demo building, where the
+  /// values are the app's and are stated as the app's.
+  List<String> get _missing =>
+      _demo ? const [] : slabSettingsFromAppState().missing;
+
   /// The panel's two-way design, from the same engine call the screen uses.
   TwoWayDesign? _twoWayDesign(PanelNode p, double thickness) {
+    if (_missing.isNotEmpty) return null;
+    final v = _values;
     final lx = p.x1 - p.x0, ly = p.y1 - p.y0;
     final long = lx > ly ? lx : ly;
     final short = lx > ly ? ly : lx;
@@ -272,13 +304,12 @@ class _SlabPanelListState extends State<SlabPanelList> {
       wuKnm2: _wu,
       wDeadKnm2: _loads.deadFloor,
       wLiveKnm2: _loads.liveFloor,
-      fcu: 30,
-      fy: 400,
-      // His Inputs!C32 slab cover, and the 10 mm bar the sheet designs its
-      // slabs with. With these two the engine reproduces his row 24 cells
-      // exactly: Mu,lim 39.56, steel 437/549 and 346/517.
-      coverMm: 20,
-      barMm: 10,
+      // The project's values, read once: this screen used to design every
+      // project on 30/400/20/10 whatever the project held.
+      fcu: v.fcu!,
+      fy: v.fy!,
+      coverMm: v.cover!,
+      barMm: v.barDiameter!,
       shortContinuity: c.shortSide,
       longContinuity: c.longSide,
       thicknessOverrideMm: thickness,
@@ -349,6 +380,18 @@ class _SlabPanelListState extends State<SlabPanelList> {
     TwoWayDesign design,
     double thickness,
   ) async {
+    if (_missing.isNotEmpty) {
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(
+          content: Text(
+            trf('No sheet: the project has not set {0}.', [
+              _missing.join(', '),
+            ]),
+          ),
+        ),
+      );
+      return;
+    }
     setState(() => _making = true);
     final messenger = ScaffoldMessenger.maybeOf(context);
     final project = AppState.instance.projectName;
@@ -362,10 +405,12 @@ class _SlabPanelListState extends State<SlabPanelList> {
           date: DateTime.now(),
           member: 'Two-way solid slab ${panel.id}',
           inputs: SlabInputs(
-            fcu: AppState.instance.number('slab', 'fcu', 30),
-            fy: AppState.instance.number('slab', 'fy', 400),
-            cover: AppState.instance.number('slab', 'cover', 20),
-            barDiameter: AppState.instance.number('slab', 'barDia', 10),
+            // The same values the screen designed on, not a second read with
+            // its own fallbacks: the sheet and the screen are one design.
+            fcu: _values.fcu!,
+            fy: _values.fy!,
+            cover: _values.cover!,
+            barDiameter: _values.barDiameter!,
             thickness: thickness,
             durabilityCoverMm: coverInputsFromAppState().durabilityCoverMm > 0
                 ? coverInputsFromAppState().durabilityCoverMm
@@ -392,6 +437,9 @@ class _SlabPanelListState extends State<SlabPanelList> {
   /// top of the screen and the word on a row can never disagree.
 
   ElementStatus _panelStatus(PanelNode p, double thickness) {
+    // A value the project has not set outranks every design question below:
+    // nothing here was computed, so nothing here can be a partial pass.
+    if (_missing.isNotEmpty) return ElementStatus.invalid;
     final lx = p.x1 - p.x0, ly = p.y1 - p.y0;
     final long = lx > ly ? lx : ly, short = lx > ly ? ly : lx;
     final ratio = short <= 0 ? 0.0 : long / short;
@@ -413,15 +461,16 @@ class _SlabPanelListState extends State<SlabPanelList> {
     // continuity the panels beside it actually give, so one panel had two
     // answers and the design was not the one the badge described.
     final c = panelContinuity(p, _model.panels);
+    final v = _values;
     final r = designOneWayPanel(
       spanM: short,
       otherSpanM: long,
       wu: _wu,
-      fcu: 30,
-      fy: 400,
+      fcu: v.fcu!,
+      fy: v.fy!,
       thickness: thickness,
-      cover: 20,
-      barDiameter: 10,
+      cover: v.cover!,
+      barDiameter: v.barDiameter!,
       continuity: c.shortSide,
     );
     if (!r.applicable) return ElementStatus.partial;
@@ -436,6 +485,10 @@ class _SlabPanelListState extends State<SlabPanelList> {
   /// six findings.
   ElementStatus _panelsStatus(List<PanelNode> panels, double thickness) {
     final all = [for (final p in panels) _panelStatus(p, thickness)];
+    // A missing input outranks a review: nothing under it was computed.
+    if (all.any((s) => s == ElementStatus.invalid)) {
+      return ElementStatus.invalid;
+    }
     if (all.any((s) => s == ElementStatus.review)) return ElementStatus.review;
     if (all.any((s) => s == ElementStatus.partial))
       return ElementStatus.partial;
@@ -450,23 +503,120 @@ class _SlabPanelListState extends State<SlabPanelList> {
     return '$word · $asking of ${all.length}';
   }
 
+  /// f_cu, f_y, the cover and the bar, with where each came from.
+  ///
+  /// A number the design runs on and the screen does not show is a number
+  /// nobody can review. These four were 30/400/20/10 inside the engine calls,
+  /// written nowhere on the screen and nowhere in the report.
+  Widget _materialsStrip(BuildContext context) {
+    final v = _values;
+    final demo = _demo;
+    String value(double? x, String unit) =>
+        x == null ? tr('not set') : '${x.toStringAsFixed(0)} $unit';
+    final source = demo
+        ? tr("the app's demo values: no project is open")
+        : v.complete
+        ? tr("the project's slab inputs")
+        : trf('not entered: {0}. The panels are not designed until they are.', [
+            v.missing.join(', '),
+          ]);
+    final tone = demo || v.complete
+        ? context.palette.muted
+        : context.palette.fail;
+    final pairs = <(String, String)>[
+      ('f_cu', value(v.fcu, 'N/mm²')),
+      ('f_y', value(v.fy, 'N/mm²')),
+      (tr('cover'), value(v.cover, 'mm')),
+      (tr('bar'), value(v.barDiameter, 'mm')),
+    ];
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: context.palette.card,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: context.palette.fill.withValues(alpha: 0.12)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: 14,
+            runSpacing: 4,
+            children: [
+              for (final kv in pairs)
+                Text(
+                  sym('${kv.$1} ${kv.$2}'),
+                  style: MTypeSheet.of(context).meta.copyWith(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    color: context.palette.ink,
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            source,
+            style: MTypeSheet.of(context).meta.copyWith(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              color: tone,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _panelRow(PanelNode p, int index, double thickness) {
     final lx = p.x1 - p.x0, ly = p.y1 - p.y0;
     final long = lx > ly ? lx : ly;
     final short = lx > ly ? ly : lx;
     final ratio = short <= 0 ? 0.0 : long / short;
+    // No numbers on a panel the project has not given materials for: a moment
+    // computed from a strength nobody entered is a number that looks designed.
+    if (_missing.isNotEmpty) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '${p.id}  ${sizePair(lx.toStringAsFixed(1), ly.toStringAsFixed(1))} m',
+              style: MTypeSheet.of(context).value.copyWith(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 13,
+              ),
+            ),
+            const SizedBox(height: 3),
+            Text(
+              trf('not designed: the project has not set {0}', [
+                _missing.join(', '),
+              ]),
+              style: MTypeSheet.of(context).meta.copyWith(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                color: context.palette.fail,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
     // The same continuity the badge is computed from, so the row and the word
     // above it describe one design.
     final c = panelContinuity(p, _model.panels);
+    final v = _values;
     final r = designOneWayPanel(
       spanM: short,
       otherSpanM: long,
       wu: _wu,
-      fcu: 30,
-      fy: 400,
+      fcu: v.fcu!,
+      fy: v.fy!,
       thickness: thickness,
-      cover: 20,
-      barDiameter: 10,
+      cover: v.cover!,
+      barDiameter: v.barDiameter!,
       continuity: c.shortSide,
     );
     final twoWay = ratio < 2;

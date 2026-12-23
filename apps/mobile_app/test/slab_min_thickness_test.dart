@@ -110,6 +110,36 @@ void main() {
     });
   });
 
+  group('the slab minimum is a slab rule, not the rib rule', () {
+    test('no span gives span/10: that limit belongs to the rib, 6-2-1-3-1', () {
+      // 6-2-1-3-1 gives a ribbed slab's rib a depth of L/10 and its topping its
+      // own limits. A rib is a different element with its own clause; applying
+      // its L/10 to a solid slab would treble the thickness, and applying the
+      // slab's L/30 to a rib would leave it a third of what it needs.
+      for (final span in [2000.0, 3000.0, 5000.0, 6000.0]) {
+        for (final c in [0, 1, 2]) {
+          expect(
+            slabMinThickness(spanMm: span, continuity: c).requiredMm,
+            isNot(closeTo(span / 10, 1e-6)),
+            reason: 'one-way $span mm, continuity $c',
+          );
+          expect(
+            slabMinThickness(
+              spanMm: span,
+              continuity: c,
+              twoWay: true,
+            ).requiredMm,
+            isNot(closeTo(span / 10, 1e-6)),
+            reason: 'two-way $span mm, continuity $c',
+          );
+        }
+      }
+      // The numbers it does give, for the record: a 3 m slab at L/30 is 100 mm,
+      // not the 300 mm a rib's L/10 would ask.
+      expect(slabMinThickness(spanMm: 3000, continuity: 0).requiredMm, 100);
+    });
+  });
+
   group('two-way minimum thickness, cl. 6-2-1-3-2, pp. 6-7 and 6-8', () {
     test('a/35 on a 4 m short span: the panel is not designed here, but its thickness is checked', () {
       final r = panel(span: 4, other: 6, thickness: 100, continuity: 0);

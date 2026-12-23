@@ -96,6 +96,10 @@ class SlabMinThickness {
 
 /// The minimum thickness of a solid slab panel: [spanMm] is the effective span
 /// for a one-way panel and the effective short span for a two-way one.
+///
+/// Solid slabs only. A ribbed slab's rib is cl. 6-2-1-3-1, with its own depth
+/// (L/10) and its own topping limits: a rib is a different element, and neither
+/// clause is a substitute for the other. Nothing here returns span/10.
 SlabMinThickness slabMinThickness({
   required double spanMm,
   required int continuity,
