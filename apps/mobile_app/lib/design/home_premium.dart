@@ -36,6 +36,7 @@ import '../geotech_screen.dart';
 import '../pile_cap_screen.dart';
 import '../slab_screen.dart';
 import '../punching_screen.dart';
+import '../portal_frame_screen.dart';
 import 'iso_frame.dart';
 import 'module_glyphs.dart';
 import '../loads_screen.dart';
@@ -116,6 +117,13 @@ class _HomePremiumState extends State<HomePremium> {
       GlyphKind.column,
       _Engine.ownEngine,
       (_) => const _Legacy(ColumnScreen()),
+    ),
+    _Module(
+      'Rigid frame',
+      'One bay, monolithic joint',
+      GlyphKind.analysis,
+      _Engine.ownEngine,
+      (_) => const PortalFrameScreen(),
     ),
     _Module(
       'Walls',
