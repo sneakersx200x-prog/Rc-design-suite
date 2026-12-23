@@ -12,7 +12,8 @@ void main() {
   setUpAll(() {
     if (!File('lib/pending_clauses.dart').existsSync()) {
       final r = Process.runSync('python3', ['tool/gen_pending_clauses.py']);
-      if (r.exitCode != 0) fail('could not generate the pending list: ${r.stderr}');
+      if (r.exitCode != 0)
+        fail('could not generate the pending list: ${r.stderr}');
     }
   });
 

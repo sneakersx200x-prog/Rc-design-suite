@@ -154,6 +154,7 @@ class BeamResult {
     this.flangeConditions = const [],
     this.sideBarsPerFace = 0,
     this.sideBarDiaMm = 0,
+    this.flangeSteelLine,
   ]);
   final double dBottom, dTop, asMin, asPos, asNegLeft, asNegRight;
   final double muLimTop, q, qcu;
@@ -197,6 +198,10 @@ class BeamResult {
   /// the diameter the clause's own expression gives.
   final int sideBarsPerFace;
   final double sideBarDiaMm;
+
+  /// cl 6-3-1-9 (2): the top steel across the flange, as a schedule line. It is
+  /// not part of the beam's longitudinal steel and carries its own mark.
+  final String? flangeSteelLine;
 
   /// The torsion design for this section, when the beam carries torsion. Null
   /// for a beam with none, and then every number above is the shear-only one.
@@ -271,9 +276,13 @@ String? torsionReviewLine({
       'shear links on this row are not a design (cl 4-3-4, torsion)';
 }
 
-String? _firstUnmet(List<FlangeCondition> c) {
+String? _firstUnmet(List<FlangeCondition> c, {bool skipThinFlange = false}) {
   for (final x in c) {
-    if (x.met != true) return 'REVIEW | ${x.clause}: ${x.text}';
+    if (x.met == true) continue;
+    // A flange under half the web is not a condition left unmet: the design
+    // has already fallen back to the rectangle, and a rectangle is a design.
+    if (skipThinFlange && x.clause.endsWith('(4)')) continue;
+    return 'REVIEW | ${x.clause}: ${x.text}';
   }
   return null;
 }
@@ -313,6 +322,7 @@ BeamResult designBeam({
   /// width entered by hand is not used: a flange the engine cannot bound is
   /// not a flange it will design on.
   double flangeLimitMm = 0,
+
   /// The flange (slab) thickness over this beam, mm. 0 means it was not held,
   /// and then the conditions of cl 6-3-1-9 that need it are not claimed.
   double flangeThicknessMm = 0,
@@ -377,50 +387,89 @@ BeamResult designBeam({
   // With a limit the smaller of the two governs. Without one the entered width
   // is used as before - the row is reviewed, not silently redesigned on a
   // rectangle, because changing a beam's section is not this check's job.
-  final bf = flangeWidth <= 0
-      ? width
-      : flangeLimitMm > 0
-      ? minOf2(flangeWidth, flangeLimitMm)
-      : flangeWidth;
+  // Filled in below, once the flange thickness has decided whether this is a
+  // T beam at all.
+  final double bf;
 
   // cl 6-3-1-9, printed p.6-39: the general conditions a T or L beam has to
   // meet before the flange is counted on. The engine designs the beam on the
   // flange, so a condition it cannot show is a condition the design leans on
   // without saying so. Each is named with its clause and either holds, fails,
   // or is not held - and "not held" is not "holds".
-  final bool flanged = flangeWidth > 0;
-  final List<FlangeCondition> flangeConditions = !flanged
+  // cl 6-3-1-9 (4): a flange thinner than half the web does not make the beam
+  // a T beam. The design then falls back to the rectangle, which is a design,
+  // not a refusal: counting the flange anyway would be the error.
+  final bool flangeThin =
+      flangeThicknessMm > 0 && flangeThicknessMm < width / 2;
+  final bool flanged = flangeWidth > 0 && !flangeThin;
+  bf = !flanged
+      ? width
+      : flangeLimitMm > 0
+      ? minOf2(flangeWidth, flangeLimitMm)
+      : flangeWidth;
+
+  // cl 6-3-1-9 (2): top bars across the web at 0.30 per cent of the slab
+  // section, 200 mm apart or closer. The section is the flange: its width
+  // times the slab thickness, not the web's.
+  final double flangeSteelRequiredMm2PerM = flangeWidth > 0
+      ? 0.003 * 1000 * (flangeThicknessMm > 0 ? flangeThicknessMm : 0)
+      : 0;
+  double flangeSteelDiaMm = 0;
+  if (flangeSteelRequiredMm2PerM > 0) {
+    for (final d in const [10.0, 12.0, 16.0]) {
+      final perM = 1000 / 200 * (3.141592653589793 * d * d / 4);
+      if (perM >= flangeSteelRequiredMm2PerM) {
+        flangeSteelDiaMm = d;
+        break;
+      }
+    }
+    if (flangeSteelDiaMm == 0) flangeSteelDiaMm = 16;
+  }
+  final String? flangeSteelLine = flangeSteelDiaMm == 0
+      ? null
+      : 'T${flangeSteelDiaMm.toStringAsFixed(0)} at 200 mm each way, top of the '
+            'flange, '
+            '${(1000 / 200 * (3.141592653589793 * flangeSteelDiaMm * flangeSteelDiaMm / 4)).toStringAsFixed(0)} mm2/m '
+            'against ${flangeSteelRequiredMm2PerM.toStringAsFixed(0)} mm2/m '
+            'required (cl 6-3-1-9 (2), 0.30 per cent of the slab section)';
+
+  final List<FlangeCondition> flangeConditions = flangeWidth <= 0
       ? const []
       : [
           FlangeCondition(
             clause: 'cl 6-3-1-9 (2)',
-            met: false,
-            text: 'the flange needs top bars at right angles to the web, not '
-                'less than 0.30 per cent of the slab section and not more than '
-                '200 mm apart. This engine schedules the beam, not that steel, '
-                'so the T action it designs on is not produced by the drawing '
-                'it issues',
+            met: flangeSteelDiaMm > 0,
+            text: flangeSteelDiaMm > 0
+                ? 'top bars across the web: $flangeSteelLine'
+                : 'the flange needs top bars at right angles to the web, not '
+                      'less than 0.30 per cent of the slab section and not more '
+                      'than 200 mm apart. The slab thickness was not given, so '
+                      'the steel cannot be sized and the T action is not held',
           ),
           FlangeCondition(
             clause: 'cl 6-3-1-9 (3)',
             met: flangeThicknessMm > 0 ? true : null,
             text: flangeThicknessMm > 0
                 ? 'the link is taken into the flange: '
-                    '${(flangeThicknessMm - cover).toStringAsFixed(0)} mm '
-                    'above the beam soffit'
+                      '${(flangeThicknessMm - cover).toStringAsFixed(0)} mm '
+                      'above the beam soffit'
                 : 'the link length is the beam perimeter alone. The clause '
-                    'carries the links into the flange, and the flange '
-                    'thickness was not given, so the length and the weight are '
-                    'short by the flange depth',
+                      'carries the links into the flange, and the flange '
+                      'thickness was not given, so the length and the weight are '
+                      'short by the flange depth',
           ),
           FlangeCondition(
             clause: 'cl 6-3-1-9 (4)',
             met: flangeThicknessMm <= 0 ? null : flangeThicknessMm >= width / 2,
             text: flangeThicknessMm <= 0
                 ? 'the flange thickness was not given, so it is not compared '
-                    'with half the web width (${(width / 2).toStringAsFixed(0)} mm)'
+                      'with half the web width (${(width / 2).toStringAsFixed(0)} mm)'
+                : flangeThin
+                ? 'flange ${flangeThicknessMm.toStringAsFixed(0)} mm is under '
+                      'half the web ${(width / 2).toStringAsFixed(0)} mm, so this '
+                      'is not a T beam: the design is the rectangle'
                 : 'flange ${flangeThicknessMm.toStringAsFixed(0)} mm against '
-                    'half the web ${(width / 2).toStringAsFixed(0)} mm',
+                      'half the web ${(width / 2).toStringAsFixed(0)} mm',
           ),
         ];
 
@@ -428,8 +477,8 @@ BeamResult designBeam({
   // with a diameter of at least sqrt(S_b b / f_y).
   final bool needsSideBars = depth > 600;
   final double sideBarSpacingMm = 300;
-  final double sideBarDiaMm =
-      sqrtOf(sideBarSpacingMm * width / fy).ceilToDouble();
+  final double sideBarDiaMm = sqrtOf(sideBarSpacingMm * width / fy)
+      .ceilToDouble();
   final int sideBarsPerFace = needsSideBars
       ? (((depth - 2 * cover) / sideBarSpacingMm).ceil() - 1).clamp(0, 99)
       : 0;
@@ -633,9 +682,12 @@ BeamResult designBeam({
     torsion,
     lateral,
     bearing,
-    torsionReview ?? flangeReview ?? _firstUnmet(flangeConditions),
+    torsionReview ??
+        flangeReview ??
+        _firstUnmet(flangeConditions, skipThinFlange: flangeThin),
     flangeConditions,
     sideBarsPerFace,
     sideBarDiaMm,
+    flangeSteelLine,
   );
 }

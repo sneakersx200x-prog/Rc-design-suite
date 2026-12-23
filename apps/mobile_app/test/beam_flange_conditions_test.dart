@@ -2,9 +2,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/beam_engine.dart';
 
 // cl 6-3-1-9, printed p.6-39: the general conditions a T or L beam has to meet
-// before the flange may be counted on. The engine designed the beam on the
-// flange and said nothing about any of them, so a beam could come out PASS on
-// a T action the drawing it issues does not produce.
+// before the flange may be counted on. The engine designed on the flange and
+// said nothing about any of them, so a beam could come out PASS on a T action
+// the drawing it issues does not produce.
+//
+// Three of them are answered here. (2) the top steel across the web is sized
+// and named as its own schedule line; (3) the link is carried into the flange
+// once its thickness is known; (4) a flange under half the web means the beam
+// is not a T at all, and the design falls back to the rectangle - which is a
+// design, not a refusal.
 
 BeamResult _beam({
   double flange = 0,
@@ -12,61 +18,72 @@ BeamResult _beam({
   double flangeThickness = 0,
   double depth = 500,
 }) => designBeam(
-      width: 250,
-      depth: depth,
-      fcu: 30,
-      fy: 400,
-      cover: 25,
-      bottomBar: 16,
-      topBar: 16,
-      stirrup: 8,
-      muPos: 100,
-      muNegLeft: 80,
-      muNegRight: 80,
-      qSupport: 100,
-      clearSpanM: 5,
-      flangeWidth: flange,
-      flangeLimitMm: limit,
-      flangeThicknessMm: flangeThickness,
-    );
+  width: 250,
+  depth: depth,
+  fcu: 30,
+  fy: 400,
+  cover: 25,
+  bottomBar: 16,
+  topBar: 16,
+  stirrup: 8,
+  muPos: 100,
+  muNegLeft: 80,
+  muNegRight: 80,
+  qSupport: 100,
+  clearSpanM: 5,
+  flangeWidth: flange,
+  flangeLimitMm: limit,
+  flangeThicknessMm: flangeThickness,
+);
 
 void main() {
   test('a plain rectangular beam has no flange conditions to meet', () {
     final r = _beam();
     expect(r.flangeConditions, isEmpty);
+    expect(r.flangeSteelLine, isNull);
   });
 
-  test('a flanged beam names every condition, and the unmet one blocks', () {
+  test('with the slab thickness known every condition is answered', () {
     final r = _beam(flange: 650, limit: 1800, flangeThickness: 150);
     expect(r.flangeConditions.length, 3);
-    // Condition 2 is steel the engine does not schedule: it cannot be met here.
-    final topSteel = r.flangeConditions.first;
-    expect(topSteel.clause, contains('6-3-1-9'));
-    expect(topSteel.met, isFalse);
-    expect(topSteel.text, contains('0.30 per cent'));
-    // So the row is a review, not a pass.
-    expect(r.review, isNotNull);
+    for (final c in r.flangeConditions) {
+      expect(c.met, isTrue, reason: c.clause);
+    }
+    // The steel is a schedule line of its own, sized on the flange section.
+    expect(r.flangeSteelLine, isNotNull);
+    expect(r.flangeSteelLine, contains('at 200 mm'));
+    expect(r.flangeSteelLine, contains('0.30 per cent'));
+    expect(r.review, isNull);
+  });
+
+  test('with no slab thickness the steel cannot be sized, and it blocks', () {
+    final r = _beam(flange: 650, limit: 1800);
+    expect(r.flangeConditions.first.met, isFalse);
+    expect(r.flangeSteelLine, isNull);
     expect(r.review, contains('6-3-1-9'));
+    // The link condition is not held either: "not held" is not "holds".
+    expect(r.flangeConditions[1].met, isNull);
   });
 
-  test('the flange thickness decides conditions 3 and 4 when it is given', () {
+  test('a flange under half the web is not a T, and the beam designs as a '
+      'rectangle', () {
     final thin = _beam(flange: 650, limit: 1800, flangeThickness: 100);
-    final thick = _beam(flange: 650, limit: 1800, flangeThickness: 150);
-    // Half the 250 mm web is 125 mm: 100 fails, 150 holds.
     expect(thin.flangeConditions[2].met, isFalse);
-    expect(thick.flangeConditions[2].met, isTrue);
-    // With no thickness given the condition is not held, which is not "holds".
-    final unknown = _beam(flange: 650, limit: 1800);
-    expect(unknown.flangeConditions[2].met, isNull);
+    expect(thin.flangeConditions[2].text, contains('rectangle'));
+    // A design, not a refusal.
+    expect(thin.review, isNull);
+    // And the section is the rectangle, not the flange.
+    expect(thin.asPos, _beam(flangeThickness: 100).asPos);
   });
 
-  test('side bars appear on a beam deeper than 600 mm, at the clause diameter',
-      () {
-    // cl 6-3-1-9 (5)/(6): 300 mm spacing or closer, dia >= sqrt(S_b b / f_y).
-    final deep = _beam(depth: 700);
-    expect(deep.sideBarsPerFace, greaterThan(0));
-    expect(deep.sideBarDiaMm, greaterThanOrEqualTo(14));
-    final shallow = _beam(depth: 500);
-    expect(shallow.sideBarsPerFace, 0);
-  });
+  test(
+    'side bars appear on a beam deeper than 600 mm, at the clause diameter',
+    () {
+      // cl 6-3-1-9 (5)/(6): 300 mm spacing or closer, dia >= sqrt(S_b b / f_y).
+      final deep = _beam(depth: 700);
+      expect(deep.sideBarsPerFace, greaterThan(0));
+      expect(deep.sideBarDiaMm, greaterThanOrEqualTo(14));
+      expect(_beam(depth: 500).sideBarsPerFace, 0);
+    },
+  );
 }

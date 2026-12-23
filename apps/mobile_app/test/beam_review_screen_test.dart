@@ -20,7 +20,7 @@ Future<void> _pump(WidgetTester tester, {required double torsionKNm}) async {
       'app': {'language': 'en', 'theme': 'dark'},
     },
   );
-  tester.view.physicalSize = const Size(1080, 4800);
+  tester.view.physicalSize = const Size(1080, 9000);
   tester.view.devicePixelRatio = 3.0;
   addTearDown(tester.view.reset);
   final model = BuildingModel();
@@ -95,21 +95,19 @@ void main() {
     );
   });
 
-  testWidgets('a beam with no torsion has no block and keeps its spacing', (
+  testWidgets('a review that is not about the links leaves them printed', (
     tester,
   ) async {
     await _pump(tester, torsionKNm: 0);
 
-    expect(
-      find.byKey(const Key('beam-review')),
-      findsNothing,
-      reason: 'a designed row must not wear a refusal',
-    );
+    // A T beam is reviewed for the flange conditions of cl 6-3-1-9, which say
+    // nothing about the shear steel: the stirrup design is still a design and
+    // suppressing it would be a different, and wrong, claim.
     final texts = _texts(tester);
     expect(
       texts.where((s) => RegExp(r'legs T\d+ at \d+ mm').hasMatch(s)),
       isNotEmpty,
-      reason: 'the stirrup design is printed when there is one',
+      reason: 'a flange review does not make the shear design disappear',
     );
   });
 }

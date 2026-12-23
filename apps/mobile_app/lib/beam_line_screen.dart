@@ -274,9 +274,17 @@ class BeamLineScreen extends StatelessWidget {
   /// Why this line is not designed, or null when it is. The engine's own
   /// sentence, not a second copy of it: the design carries the flange review,
   /// and the torsion refusal is the same sentence the engine builds.
-  String? get reviewLine =>
-      design.review ??
-      torsionReviewLine(torsionKnm: torsionKNm, torsion: torsionDesign);
+  String? get reviewLine {
+    final torsion = torsionReviewLine(
+      torsionKnm: torsionKNm,
+      torsion: torsionDesign,
+    );
+    final section = design.review;
+    if (torsion == null) return section;
+    // Both are said. The torsion refusal is about the links and the section's
+    // own review is about the flange, and one does not answer the other.
+    return section == null ? torsion : '$torsion\n$section';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -507,7 +515,7 @@ class BeamLineScreen extends StatelessWidget {
           _line(
             context.palette,
             'Stirrups, design',
-            review != null
+            review != null && review.contains('torsion')
                 ? tr(
                     'not a design: the review above says why, and the spacing '
                     'this row would print is the minimum fallback',
@@ -537,7 +545,9 @@ class BeamLineScreen extends StatelessWidget {
             '${d.headroomM.toStringAsFixed(2)} m clear under the soffit',
           ),
           _line(context.palette, 'Depth set by', d.governing),
-          if (clauseFootnote(d.lateralLine + d.bearingLine + flangeWidths.clause) !=
+          if (clauseFootnote(
+                d.lateralLine + d.bearingLine + flangeWidths.clause,
+              ) !=
               null)
             Padding(
               padding: const EdgeInsets.only(top: 6),
