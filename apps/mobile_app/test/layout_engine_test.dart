@@ -269,11 +269,17 @@ void main() {
       expect(total, closeTo(300 * 5 * 2.0, 1e-6));
     });
 
-    test('says why, and does not warn', () {
+    test('says why, and warns only about the fy correction it did not make', () {
       expect(s.reasons, isNotEmpty);
       expect(s.reasons.any((r) => r.source.contains('4-3-1-3-2')), isTrue);
       expect(s.hasSevereWarning, isFalse);
-      expect(s.warnings, isEmpty);
+      // The project is at fy 400, not the 420 the table is stated for, so the
+      // one warning is the correction that has not been applied - not a defect
+      // in the grid.
+      expect(s.warnings.length, 1);
+      expect(s.warnings.single.text, contains('Eq (4-81) correction not applied'));
+      expect(s.warnings.single.text, contains('direction unresolved'));
+      expect(s.warnings.single.text, contains('400'));
     });
 
     test('is a grid the Model screen can take', () {
@@ -730,10 +736,15 @@ void main() {
       expect(w.atSixMetreBoundary, isFalse);
     });
 
-    test('para (b): fy 400 goes through Eq 4-81, 0.40 + 400/700', () {
+    test('para (b): at fy 400 the table is shown as printed, and the correction is flagged', () {
+      // Eq 4-81's direction is unresolved, so nothing is applied: the ratio is
+      // the table's 25 at the fy = 420 it is stated for, and the reader is told
+      // that a correction exists and has not been made.
       final w = deflectionWaiver(shortSpanM: 4.0, fyMpa: 400, shortContinuity: 0);
-      final factor = 0.40 + 400 / 700;
-      expect(w.ratio, closeTo(25 / factor, 1e-9));
+      expect(w.ratio, closeTo(25, 1e-9));
+      expect(w.fyCorrectionPending, isTrue);
+      final at420 = deflectionWaiver(shortSpanM: 4.0, fyMpa: 420, shortContinuity: 0);
+      expect(at420.fyCorrectionPending, isFalse);
     });
 
     test('over 500 MPa, over 6 m, or a heavy live load: the table does not apply', () {

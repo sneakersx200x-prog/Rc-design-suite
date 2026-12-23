@@ -244,9 +244,15 @@ const double kAbsoluteMinThicknessMm = 80;
 const double kAbsoluteMinThicknessLiveMm = 120;
 
 /// Table (4-10), p. 4-65: the L/t ratio at which a solid slab needs no
-/// deflection calculation, under cl. 4-4-1-3 (p. 4-64). The table is stated for
-/// fy = 420; para (b) sends a lower fy through Eq 4-81, 0.40 + fy/700, and a
-/// higher fy means the deflection has to be calculated whatever the ratio.
+/// deflection calculation, under cl. 4-4-1-3 (p. 4-64). The ratios are the
+/// table's own, at the fy = 420 the table is stated for.
+///
+/// Para (b) sends a lower fy through Eq 4-81, 0.40 + fy/700. Whether that
+/// factor divides the ratio or multiplies it is UNRESOLVED: dividing gives a
+/// thinner slab for a weaker steel, which is backwards, and multiplying gives a
+/// thicker one for a stronger steel, which is backwards too. Until the clause
+/// text settles the direction this applies no correction and reports
+/// [fyCorrectionPending] instead of guessing.
 const Map<String, double> kDeflectionWaiverRatio = {
   'simply supported': 25,
   'one end continuous': 28,
@@ -269,6 +275,7 @@ const Map<String, double> kDeflectionWaiverRatio = {
   double requiredMm,
   bool applies,
   bool atSixMetreBoundary,
+  bool fyCorrectionPending,
   String reason,
 }) deflectionWaiver({
   required double shortSpanM,
@@ -286,10 +293,9 @@ const Map<String, double> kDeflectionWaiverRatio = {
           ? 'simply supported'
           : (shortContinuity == 1 ? 'one end continuous' : 'both ends continuous');
   var ratio = kDeflectionWaiverRatio[key]!;
-  // Para (b): the table is stated for fy = 420, and a lower grade is corrected
-  // by Eq 4-81. At 420 the factor is 1.00, so the table stands as printed.
-  final eq481 = 0.40 + fyMpa / 700;
-  if (fyMpa < 500) ratio = ratio / eq481;
+  // Para (b): Eq 4-81 corrects the table for an fy other than 420, and its
+  // direction is unresolved, so nothing is applied and the reader is told.
+  final fyCorrectionPending = (fyMpa - 420).abs() > 1e-6;
   // Para (e): a T section takes a factor between 0.80 and 1.00 by its flange
   // width; 1.00 is the rectangular case and is what a solid slab is.
   ratio = ratio * teeFactor;
@@ -297,18 +303,22 @@ const Map<String, double> kDeflectionWaiverRatio = {
   final atSix = (shortSpanM - kCodeSpanLimitM).abs() < 1e-9;
   if (fyMpa > 500) {
     return (ratio: ratio, requiredMm: 0, applies: false, atSixMetreBoundary: atSix,
+        fyCorrectionPending: fyCorrectionPending,
         reason: 'fy is over 500 MPa, so the table does not apply and the deflection is calculated');
   }
   if (shortSpanM > kCodeSpanLimitM) {
     return (ratio: ratio, requiredMm: 0, applies: false, atSixMetreBoundary: false,
+        fyCorrectionPending: fyCorrectionPending,
         reason: 'the span is over 6 m, so the table does not apply');
   }
   if (liveKnm2 > 5) {
     return (ratio: ratio, requiredMm: 0, applies: false, atSixMetreBoundary: atSix,
+        fyCorrectionPending: fyCorrectionPending,
         reason: 'the live load is over 5 kN/m2, so the table does not apply');
   }
   if (!ordinaryUse || !finishesTolerate) {
     return (ratio: ratio, requiredMm: 0, applies: false, atSixMetreBoundary: atSix,
+        fyCorrectionPending: fyCorrectionPending,
         reason: 'the element is not an ordinary one whose finishes tolerate deflection');
   }
   return (
@@ -316,6 +326,7 @@ const Map<String, double> kDeflectionWaiverRatio = {
     requiredMm: shortSpanM * 1000 / ratio,
     applies: true,
     atSixMetreBoundary: atSix,
+    fyCorrectionPending: fyCorrectionPending,
     reason: atSix
         ? 'at exactly 6.00 m the clause is not consistent (para (a) under 6 m, para (d) over 6 m, the table title up to 6 m)'
         : '',
@@ -595,6 +606,7 @@ class LayoutPanel {
     required this.waiverRatio,
     required this.waiverApplies,
     required this.atSixMetreBoundary,
+    required this.waiverFyCorrectionPending,
     required this.thicknessRequiredMm,
     required this.thicknessOk,
     required this.twoWay,
@@ -627,6 +639,10 @@ class LayoutPanel {
   final double waiverRatio;
   final bool waiverApplies;
   final bool atSixMetreBoundary;
+
+  /// True when fy is not the 420 the table is stated for: table (4-10) is shown
+  /// as printed and the Eq 4-81 correction is left open.
+  final bool waiverFyCorrectionPending;
 
   final double thicknessRequiredMm;
   final bool thicknessOk;
@@ -813,6 +829,7 @@ class LayoutSuggestion {
       panels.isEmpty ? 0 : panels.map((p) => p.waiverThicknessMm).reduce(math.max);
   bool get anyAtSixMetreBoundary => panels.any((p) => p.atSixMetreBoundary);
   bool get anyOutsideWaiver => panels.any((p) => !p.waiverApplies);
+  bool get waiverFyCorrectionPending => panels.any((p) => p.waiverFyCorrectionPending);
   double get longestBayM {
     final all = [...baysU, ...baysV];
     return all.isEmpty ? 0 : all.reduce(math.max);
@@ -1417,6 +1434,7 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
         waiverRatio: w.ratio,
         waiverApplies: w.applies,
         atSixMetreBoundary: w.atSixMetreBoundary,
+        waiverFyCorrectionPending: w.fyCorrectionPending,
         thicknessRequiredMm: tReq,
         thicknessOk: tReq <= thickness + 1e-6,
         twoWay: l / s <= kTwoWayRatioLimit + 1e-9,
@@ -1616,6 +1634,14 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
         ],
       ));
     }
+  }
+  if (panels.any((p) => p.waiverFyCorrectionPending)) {
+    warnings.add(LayoutWarning(
+      'cl 4-4-1-3(b): Eq (4-81) correction not applied - direction unresolved. The L/t ratios of table (4-10) are '
+      'the table\'s own, at the fy = 420 it is stated for, and this project is at fy = {0} MPa. The number is shown '
+      'as the table\'s, not as the answer for this grade.',
+      ['${fy.toStringAsFixed(0)}'],
+    ));
   }
   for (final p in combinedPairs) {
     warnings.add(LayoutWarning(

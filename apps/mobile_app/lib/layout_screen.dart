@@ -1140,9 +1140,11 @@ class _LayoutScreenState extends State<LayoutScreen> {
       SectionLabel(tr('THICKNESS: THREE CONDITIONS'), trailing: tr('governing panel')),
       const SizedBox(height: 6),
       _condition(
-        tr('cl 4-4-1-3 · table (4-10), L/t'),
+        tr('cl 4-4-1-3 · table (4-10), L/t at fy = 420'),
         s.worstWaiverMm > 0 ? '${s.worstWaiverMm.toStringAsFixed(0)} mm' : tr('not applicable'),
-        s.anyOutsideWaiver
+        s.waiverFyCorrectionPending
+            ? tr('cl 4-4-1-3(b): Eq (4-81) correction not applied - direction unresolved')
+            : s.anyOutsideWaiver
             ? tr('a panel is outside the table: the deflection is calculated')
             : (s.input.slabThicknessMm ?? 0) >= s.worstWaiverMm
                 ? tr('within cl 4-4-1-3 (L/t): this thickness carries it')
