@@ -20,7 +20,13 @@ void main() {
     p.setValue('model', 'floors', 7);
     p.setValue('model', 'storeyHeightM', 3.5);
     p.setValue('model', 'storeyHeights', <double>[
-      3.5, 3.5, 3.5, 3.5, 3.5, 3.5, 3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
     ]);
     AppState.instance.project = p;
 
@@ -30,6 +36,10 @@ void main() {
     final file = File('${dir.path}/set.pdf')..writeAsBytesSync(bytes);
     final text = _pdfText(file.path);
     dir.deleteSync(recursive: true);
+    if (text == null) {
+      markTestSkipped('pdftotext is not here, so the page cannot be read');
+      return;
+    }
 
     // No range runs backwards, on any line.
     final ranges = RegExp(r'p (\d+) to (\d+)').allMatches(text);
@@ -37,12 +47,20 @@ void main() {
     for (final m in ranges) {
       final from = int.parse(m.group(1)!);
       final to = int.parse(m.group(2)!);
-      expect(to, greaterThanOrEqualTo(from), reason: 'backwards range: ${m[0]}');
+      expect(
+        to,
+        greaterThanOrEqualTo(from),
+        reason: 'backwards range: ${m[0]}',
+      );
     }
   });
 }
 
-String _pdfText(String path) {
+/// The runner has no pdftotext, and a test that dies on a missing tool reads as
+/// a broken page. The check needs the text of the page, so without the tool it
+/// says so and stops, the way the set export test does.
+String? _pdfText(String path) {
+  if (Process.runSync('which', ['pdftotext']).exitCode != 0) return null;
   final r = Process.runSync('pdftotext', [path, '-']);
   if (r.exitCode != 0) fail('pdftotext could not read the page: ${r.stderr}');
   return r.stdout as String;
