@@ -13,6 +13,10 @@ const String kAppCommit = String.fromEnvironment(
   defaultValue: 'local',
 );
 
+/// "v1.13.0 · 14", what fits in the home header without an ellipsis. The full
+/// stamp, with the commit, stays on the settings screen.
+String get buildStampShort => 'v$kAppVersion · $kAppBuild';
+
 /// "v1.11.1 (build 9) · 545c04a", the one line that identifies a binary.
 String get buildStamp {
   final c = kAppCommit.length > 7 ? kAppCommit.substring(0, 7) : kAppCommit;

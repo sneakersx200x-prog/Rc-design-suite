@@ -162,7 +162,15 @@ class FamilyVerdictStrip extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: tone.withValues(alpha: 0.45)),
       ),
-      child: Row(
+      // One Wrap, not a fixed word beside an Expanded block: on the walls
+      // strip the word, the label and four counts were five things in a row
+      // that fits four, and the row squeezed EMPTY against the counts instead
+      // of moving it. Wrapped, the same five take a second line when they must
+      // and nothing is pushed off the pill.
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 4,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           Text(
             tr(verdict.word),
@@ -175,45 +183,36 @@ class FamilyVerdictStrip extends StatelessWidget {
               color: tone,
             ),
           ),
-          const SizedBox(width: 10),
           // Each count is its own chip with a colon between the word and the
           // number, so bidi cannot reorder a label away from its count. One
           // string of them, separated by dots, read as «فاشل · فاشل 2».
-          Expanded(
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 2,
-              children: [
-                Text(
-                  label,
-                  style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
-                    fontSize: 11,
-                    height: 1.3,
-                    fontWeight: FontWeight.w700,
-                    color: tone,
-                  ),
-                ),
-                for (final c
-                    in (hideZeroCounts ? verdict.headerChips : verdict.chips))
-                  Text(
-                    '${c.$1}: ${c.$2}',
-                    style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['NotoSansArabic'],
-                      fontSize: 11,
-                      height: 1.3,
-                      // The same weight as the label beside them: at 11 pt
-                      // regular on a light page the counts read as pale grey
-                      // even in the palette's own ink.
-                      fontWeight: FontWeight.w600,
-                      color: tone,
-                    ),
-                  ),
-              ],
+          Text(
+            label,
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 11,
+              height: 1.3,
+              fontWeight: FontWeight.w700,
+              color: tone,
             ),
           ),
+          for (final c
+              in (hideZeroCounts ? verdict.headerChips : verdict.chips))
+            Text(
+              '${c.$1}: ${c.$2}',
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 11,
+                height: 1.3,
+                // The same weight as the label beside them: at 11 pt regular
+                // on a light page the counts read as pale grey even in the
+                // palette's own ink.
+                fontWeight: FontWeight.w600,
+                color: tone,
+              ),
+            ),
         ],
       ),
     );

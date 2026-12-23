@@ -37,6 +37,12 @@ class Ownership {
   /// which build a defect came from.
   static String get version => buildStamp;
 
+  /// The same build in the two words that fit the home header. A string that
+  /// ends in an ellipsis in the top corner of the first screen reads as an
+  /// unfinished app, so the header shows the version and the build number and
+  /// leaves the commit to the settings screen.
+  static String get versionShort => buildStampShort;
+
   /// The block as one string, for a document footer or a text export.
   static String get plain =>
       '$copyrightAr\n$productLine\n$developedByAr\n$developedByEn';
