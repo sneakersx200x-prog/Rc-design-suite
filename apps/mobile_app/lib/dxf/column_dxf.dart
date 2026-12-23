@@ -37,39 +37,82 @@ import 'dxf_document.dart';
 /// drew it: a man opening the file turns off everything but REBAR and sees the
 /// steel on every sheet.
 class DxfLayers {
-  /// Concrete: outlines, sections, the solid the steel sits in. Grey, so the
-  /// steel reads on top of it.
+  /// Concrete: outlines, sections, the solid the steel sits in. Black, with a
+  /// thin line: on a printed sheet the steel is the subject and the concrete
+  /// is the thing it sits in.
   static const concrete = 'CONCRETE';
 
-  /// Main bars and links: the steel. Gold, the colour a bar is drawn in.
+  /// The main bars, bottom and top. Red.
   static const bars = 'REBAR';
-  static const links = 'REBAR';
 
-  /// Edges that are hidden, or above the cut: light grey and dashed, because
-  /// the geometry says so and not because a reader guesses it.
+  /// The links and stirrups: the steel that holds the main bars where the
+  /// design put them. Blue, and a step thinner than a main bar.
+  static const links = 'LINKS';
+
+  /// The secondary steel: the cross mat of a footing or a slab, the
+  /// distribution bar of a stair, a wall's horizontal steel. Green.
+  static const mesh = 'MESH';
+
+  /// Edges that are hidden, or above the cut: dashed, because the geometry
+  /// says so and not because a reader guesses it.
   static const hidden = 'HIDDEN';
 
-  /// Dimensions and their lines: grey, so a number never competes with the
-  /// drawing it measures.
+  /// Dimensions and their lines. Black and the thinnest line on the sheet: a
+  /// number never competes with the drawing it measures.
   static const dims = 'DIM';
 
   static const text = 'TEXT';
   static const title = 'TITLE';
 
   /// The column outline on a footing plan, on its own layer so a setting-out
-  /// line is not lost among the bars. Concrete's grey, its own switch.
+  /// line is not lost among the bars. Heavy, because it is a setting-out line.
   static const column = 'COLUMN';
+
+  /// Notes, and anything the sheet has to say that is not a drawing. Orange.
+  static const notes = 'NOTES';
+
+  /// A warning, and a conflict shown as a filled area: a bar that does not fit,
+  /// a rise that does not reach its level, a zone that clashes. One layer and
+  /// one shade, so a man who sees olive on a sheet knows the drawing is telling
+  /// him something rather than describing something.
+  static const warn = 'WARN';
 }
 
-/// Declares the layers every element drawing uses, with a colour each.
+/// Declares the layers every element drawing uses, with a colour and a printed
+/// line width each.
+///
+/// The palette is the user's: black for the geometry, red for the main bars,
+/// blue for the links, green for the secondary steel, orange for the notes, and
+/// khaki for a conflict shown as an area. There is no yellow on a sheet. Colour
+/// here carries meaning, so a man reading a black-and-white copy still sees the
+/// steel as the heavier line and the concrete as the thin one.
 void addElementLayers(DxfDocument doc) {
-  doc.layer(DxfLayers.concrete, 8); // grey: the concrete
-  doc.layer(DxfLayers.bars, 2); // gold: the steel
-  doc.layer(DxfLayers.hidden, 9, lineType: 'DASHED'); // light grey, dashed
-  doc.layer(DxfLayers.dims, 8); // grey: the dimensions
-  doc.layer(DxfLayers.text, 7); // white: the words
-  doc.layer(DxfLayers.title, 7); // white: the title strip
-  doc.layer(DxfLayers.column, 8); // grey: the column outline
+  doc.layer(DxfLayers.concrete, kDxfBlack, lineWeightMm: 0.25);
+  doc.layer(DxfLayers.bars, kDxfMainBarColor, lineWeightMm: 0.50);
+  doc.layer(
+    DxfLayers.links,
+    kDxfLinkColor,
+    lineWeightMm: 0.35,
+    trueColor: kDxfLinkRgb,
+  );
+  doc.layer(DxfLayers.mesh, kDxfMeshColor, lineWeightMm: 0.30);
+  doc.layer(
+    DxfLayers.hidden,
+    kDxfBlack,
+    lineType: 'DASHED',
+    lineWeightMm: 0.18,
+  );
+  doc.layer(DxfLayers.dims, kDxfBlack, lineWeightMm: 0.18);
+  doc.layer(DxfLayers.text, kDxfBlack, lineWeightMm: 0.25);
+  doc.layer(DxfLayers.title, kDxfBlack, lineWeightMm: 0.35);
+  doc.layer(DxfLayers.column, kDxfBlack, lineWeightMm: 0.50);
+  doc.layer(DxfLayers.notes, kDxfNoteColor, lineWeightMm: 0.25);
+  doc.layer(
+    DxfLayers.warn,
+    kDxfWarnColor,
+    lineWeightMm: 0.35,
+    trueColor: kDxfWarnRgb,
+  );
 }
 
 /// The six cells the section schedule prints for a column group.
@@ -103,6 +146,9 @@ class ColumnDxf {
     String revision = 'A',
     DateTime? date,
     bool isDemo = true,
+    double textScale = 1.0,
+    bool labelBlock = true,
+    bool titleStrip = true,
   }) => ColumnDxf(
     drawing: ColumnDrawing.fromRow(
       g: group,
@@ -114,6 +160,9 @@ class ColumnDxf {
     revision: revision,
     date: date,
     isDemo: isDemo,
+    textScale: textScale,
+    labelBlock: labelBlock,
+    titleStrip: titleStrip,
   );
 
   const ColumnDxf({
@@ -125,6 +174,8 @@ class ColumnDxf {
     this.isDemo = true,
     this.heightMmOverride,
     this.titleStrip = true,
+    this.labelBlock = true,
+    this.textScale = 1.0,
   });
 
   final ColumnDrawing drawing;
@@ -143,6 +194,18 @@ class ColumnDxf {
   /// has a title block, a second one is a strip of the same words twice - and
   /// the room it takes is room the detail could have been bigger with.
   final bool titleStrip;
+
+  /// The block of words under the section: the mark, the bars, the link zones,
+  /// the section checks and where ℓ_conf comes from. A sheet that prints those
+  /// in its own schedule turns it off, so the drawing's own extent is its
+  /// geometry and the numbers stay at the sheet's text size instead of being
+  /// shrunk with the drawing.
+  final bool labelBlock;
+
+  /// How much bigger the words are drawn than the geometry: a sheet that places
+  /// this drawing at a scale of its own multiplies the text by 1/that scale, so
+  /// the words print at the sheet's size and not at the drawing's.
+  final double textScale;
 
   /// The length shown at the foot of the elevation and at its head, mm. The
   /// middle is cut out and the break lines say so.
@@ -166,8 +229,14 @@ class ColumnDxf {
     _elevation(doc, x: 0, y: 0, width: b, view: view);
     final sectionX = b + math.max(900, b * 1.6);
     _section(doc, x: sectionX, y: 0);
-    _labels(doc, x: sectionX, y: 0);
-    if (titleStrip) _title(doc, width: sectionX + b + 700, footY: 1900);
+    final labelsEnd = labelBlock ? _labels(doc, x: sectionX, y: 0) : -1200.0;
+    if (titleStrip) {
+      _title(doc, width: sectionX + b + 700, footY: -labelsEnd + 700);
+    }
+    // Once, at the end, over every word the drawing has: a scale applied
+    // halfway leaves the words drawn after it at one size and the rest at
+    // another, and no single factor can then print them all at 2.5 mm.
+    doc.scaleText(textScale);
     return doc;
   }
 
@@ -235,14 +304,14 @@ class ColumnDxf {
         'BREAK',
         x: x + width + 120,
         y: y + view.breakStartDrawnMm - 40,
-        heightMm: 70,
+        heightMm: 140,
         layer: DxfLayers.text,
       );
       doc.text(
         'TOTAL ${view.heightMm.toStringAsFixed(0)}',
         x: x + width + 120,
         y: y + view.breakEndDrawnMm + 20,
-        heightMm: 70,
+        heightMm: 140,
         layer: DxfLayers.text,
       );
     }
@@ -255,7 +324,7 @@ class ColumnDxf {
       // links the note is read through a grid of lines.
       // Left of the elevation, below the height dimension: the right side is
       // where the section's own dimensions print.
-      final noteX = x - 820;
+      final noteX = x - 680;
       final endSpacing = drawing.linkSpacingEndMm;
       final midSpacing = drawing.linkSpacingMidMm;
       // Each note says which zone it belongs to, in words. "100/200" on its own
@@ -265,20 +334,21 @@ class ColumnDxf {
       // drawing instead of across it: a note that runs into the bars is a note
       // read through a grid.
       void note(double atY, String spacing, String where) {
-        doc.line(x, atY, noteX + 300, atY, layer: DxfLayers.dims);
+        const th = 140.0;
+        doc.line(x, atY, noteX + 300 * textScale, atY, layer: DxfLayers.dims);
         doc.text(
           spacing,
-          x: noteX + 150,
-          y: atY - 20,
-          heightMm: 60,
+          x: noteX + 150 * textScale,
+          y: atY - th * 0.15,
+          heightMm: th,
           layer: DxfLayers.text,
           align: DxfAlign.right,
         );
         doc.text(
           where,
-          x: noteX + 150,
-          y: atY - 105,
-          heightMm: 55,
+          x: noteX + 150 * textScale,
+          y: atY - th * 1.6,
+          heightMm: th,
           layer: DxfLayers.text,
           align: DxfAlign.right,
         );
@@ -304,6 +374,8 @@ class ColumnDxf {
       axis: DxfDimAxis.y,
       lineAtMm: x - 300,
       layer: DxfLayers.dims,
+      textHeightMm: 140,
+      arrowMm: 70,
       textOverride: view.heightMm.toStringAsFixed(0),
     );
     // The width, at the foot.
@@ -313,6 +385,8 @@ class ColumnDxf {
       axis: DxfDimAxis.x,
       lineAtMm: y - 300,
       layer: DxfLayers.dims,
+      textHeightMm: 140,
+      arrowMm: 70,
     );
     // The two confined end zones, on the right of the elevation, when the
     // engine gives a length for them. A zone of zero would be a dimension
@@ -324,8 +398,8 @@ class ColumnDxf {
         axis: DxfDimAxis.y,
         lineAtMm: x + width + 220,
         layer: DxfLayers.dims,
-        textHeightMm: 50,
-        arrowMm: 25,
+        textHeightMm: 140,
+        arrowMm: 70,
       );
       doc.dimension(
         a: DxfPoint(x + width, y + drawnH - endZone),
@@ -333,8 +407,8 @@ class ColumnDxf {
         axis: DxfDimAxis.y,
         lineAtMm: x + width + 220,
         layer: DxfLayers.dims,
-        textHeightMm: 50,
-        arrowMm: 25,
+        textHeightMm: 140,
+        arrowMm: 70,
       );
     }
   }
@@ -403,8 +477,8 @@ class ColumnDxf {
     doc.text(
       'SECTION',
       x: x,
-      y: y + h + 260,
-      heightMm: 120,
+      y: y + h + 260 * textScale,
+      heightMm: 140,
       layer: DxfLayers.text,
     );
     doc.rect(x, y, b, h, layer: DxfLayers.concrete);
@@ -471,7 +545,10 @@ class ColumnDxf {
       );
     }
 
-    // The two section dimensions.
+    // The two section dimensions, and their numbers outside the outline: the
+    // writer puts a number above its own line, and above a bottom dimension is
+    // inside the section. The line is dropped far enough that the number lands
+    // under the outline, where a 450 mm section has room for it.
     doc.dimension(
       a: DxfPoint(x, y),
       b: DxfPoint(x + b, y),
@@ -518,21 +595,24 @@ class ColumnDxf {
       'COVER ${drawing.coverPrinted}',
       x: shoulder.x + 160,
       y: shoulder.y - 20,
-      heightMm: 55,
+      heightMm: 140,
       layer: DxfLayers.text,
     );
   }
 
   /// The member's own labels, under the section: the mark, the section, the
   /// bars, the links, each the schedule's own string.
-  void _labels(DxfDocument doc, {required double x, required double y}) {
+  /// The labels under the section. Returns how far down they reach, so the
+  /// title strip is placed under them and not at a fixed height the labels
+  /// outgrow.
+  double _labels(DxfDocument doc, {required double x, required double y}) {
     var at = y - 800;
     void line(String s, {double size = 80}) {
       doc.text(s, x: x, y: at, heightMm: size, layer: DxfLayers.text);
       at -= size * 1.8;
     }
 
-    line('${drawing.mark}   ${drawing.sectionLabel}', size: 140);
+    line('${drawing.mark}   ${drawing.sectionLabel}', size: 200);
     line('MAIN: ${drawing.mainBarsPrinted}');
     line('LINKS: ${drawing.linksPrinted}');
     // The row's two spacings, each said in the zone it applies to. The row
@@ -542,7 +622,7 @@ class ColumnDxf {
       line(
         '   @ ${_whole(drawing.linkSpacingEndMm)} at top & bottom over '
         'ℓ_conf = ${_whole(group.confineLengthMm)}',
-        size: 65,
+        size: 140,
       );
       line('   @ ${_whole(drawing.linkSpacingMidMm)} between', size: 65);
     }
@@ -555,15 +635,16 @@ class ColumnDxf {
       '${minSide >= 300 ? 'OK' : 'REVIEW'}   '
       'ratio ${ratio.toStringAsFixed(2)} >= 0.40 '
       '${ratio >= 0.40 ? 'OK' : 'REVIEW'}',
-      size: 65,
+      size: 140,
     );
     // Two short lines, because one long one runs off the detail and over the
     // schedule: the number, then where the number comes from.
     line(
       'ℓ_conf = ${_whole(group.confineLengthMm)} = max(b, h, clear/6, 450)',
-      size: 55,
+      size: 140,
     );
-    line('450 is the app default; Fig 6-35 leaves it as l', size: 55);
+    line('450 is the app default; Fig 6-35 leaves it as l', size: 140);
+    return at;
   }
 
   /// The strip at the foot: what the sheet is, whose project, and the revision.
@@ -590,7 +671,7 @@ class ColumnDxf {
         : '${d.year}-${d.month.toString().padLeft(2, '0')}-'
               '${d.day.toString().padLeft(2, '0')}';
     doc.text(
-      'Rev $revision   $stamp${isDemo ? '   DEFAULT MODEL' : ''}',
+      'Rev $revision   $stamp',
       x: 0,
       y: y - 620,
       heightMm: 75,

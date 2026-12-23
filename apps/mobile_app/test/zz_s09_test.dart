@@ -13,7 +13,6 @@ void main() {
       detail: p.detail,
       projectName: 'T',
       levelNote: '3.100 m',
-      coverNote: '25 mm',
       date: DateTime(2026, 12, 23),
     );
     File('/tmp/astruct-dxf/sheet-S09.dxf').writeAsStringSync(d.toDxf());

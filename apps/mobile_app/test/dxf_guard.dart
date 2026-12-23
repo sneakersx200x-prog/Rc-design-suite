@@ -9,6 +9,8 @@
 
 import 'dart:math' as math;
 
+import 'package:astruct/dxf/dxf_document.dart';
+
 class DxfText {
   DxfText(
     this.text,
@@ -28,7 +30,10 @@ class DxfText {
   /// that reports overlaps that are not there.
   final int align;
 
-  double get width => text.length * height * 0.62;
+  // 0.7 per character, not 0.62: the sheets' own wrap uses this number, and a
+  // guard that under-measures a line calls a note that touches the next cell
+  // fine.
+  double get width => text.length * height * 0.7;
 
   /// The box, axis-aligned, in the drawing's own coordinates. A rotated text's
   /// box is its rotated corners' bounding box, which is the area it occupies.
@@ -132,9 +137,64 @@ bool boxesIntersect(
 
 /// Every problem this drawing has: overlapping texts, texts crossed by a line
 /// that is not their leader, and handles used twice. Empty means it passed.
-List<String> sheetProblems(String dxf, {String name = 'sheet'}) {
+/// The A3 the sheets print on, at 1:100: 420 x 297 mm, 6 mm margin. Text and
+/// lines are checked against it, so a note that runs off the paper is a
+/// problem the guard reports rather than something a reader has to notice.
+const frameL = 600.0, frameB = 900.0, frameR = 41400.0, frameT = 29100.0;
+
+List<String> sheetProblems(
+  String dxf, {
+  String name = 'sheet',
+
+  /// A document that stacks several sheets (a set, not a sheet) has drawings at
+  /// their own origins, so the A3 frame does not apply to it.
+  bool frame = true,
+
+  /// The frame of the paper this sheet prints on. The default is A3 at 1:100;
+  /// an A2 sheet passes its own.
+  double left = frameL,
+  double bottom = frameB,
+  double right = frameR,
+  double top = frameT,
+}) {
   final problems = <String>[];
   final doc = readDxf(dxf);
+
+  // Text is measured by its own width, not by the point it is anchored at: a
+  // note anchored inside the frame with a metre of words runs off the paper,
+  // and an anchor-only check calls that fine.
+  for (final t in doc.texts) {
+    final box = t.box;
+    if (frame &&
+        (box.r > right || box.l < left || box.t > top || box.b < bottom)) {
+      problems.add(
+        '$name: "${t.text}" at (${t.x.round()},${t.y.round()}) '
+        'runs past the frame (${box.l.round()}..${box.r.round()}, '
+        '${box.b.round()}..${box.t.round()})',
+      );
+    }
+    if (t.height < 250) {
+      problems.add(
+        '$name: "${t.text}" is ${t.height.round()} units high, under 2.5 mm',
+      );
+    }
+  }
+  for (final ln in doc.lines) {
+    if (frame &&
+        (ln.x1 < left ||
+            ln.x1 > right ||
+            ln.x2 < left ||
+            ln.x2 > right ||
+            ln.y1 < bottom ||
+            ln.y1 > top ||
+            ln.y2 < bottom ||
+            ln.y2 > top)) {
+      problems.add(
+        '$name: a ${ln.layer} line runs past the frame '
+        '(${ln.x1.round()},${ln.y1.round()})-(${ln.x2.round()},${ln.y2.round()})',
+      );
+    }
+  }
 
   for (var i = 0; i < doc.texts.length; i++) {
     for (var j = i + 1; j < doc.texts.length; j++) {
@@ -176,3 +236,192 @@ List<String> sheetProblems(String dxf, {String name = 'sheet'}) {
 
   return problems;
 }
+
+// ---------------------------------------------------------------------------
+// Colour: a printed sheet is read on white paper, often on a printer that has
+// one colour in it. The palette is therefore a small, fixed set, and colour
+// says what a line IS: black geometry, red main bars, blue links, green
+// secondary steel, orange words, khaki for a conflict shown as an area.
+//
+// Yellow is not in it. Yellow is AutoCAD's default model-space colour, and on
+// white paper it is nearly invisible - the one thing a shop drawing must never
+// be.
+
+/// One layer as the file itself declares it.
+class DxfLayerRecord {
+  DxfLayerRecord(this.name, this.color, this.lineWeight, this.trueColor);
+  final String name;
+  final int color;
+
+  /// The printed width in hundredths of a mm, or -3 for the drawing's default.
+  final int lineWeight;
+
+  /// The layer's 24-bit RGB, when it carries one, or null.
+  final int? trueColor;
+}
+
+/// One entity, by the type it is and the layer it is on.
+class DxfEntityRecord {
+  DxfEntityRecord(this.type, this.layer, this.color);
+  final String type;
+  final String layer;
+
+  /// The entity's own colour, or null when it takes its layer's.
+  final int? color;
+}
+
+/// The records of the LAYER table, by layer name.
+Map<String, DxfLayerRecord> dxfLayers(String dxf) {
+  final p = dxfPairs(dxf);
+  final out = <String, DxfLayerRecord>{};
+  for (var i = 0; i < p.length; i++) {
+    if (p[i].$1 != 0 || p[i].$2.trim() != 'LAYER') continue;
+    var name = '';
+    var color = -1;
+    var weight = -3;
+    int? rgb;
+    for (var j = i + 1; j < p.length && p[j].$1 != 0; j++) {
+      final c = p[j].$1, v = p[j].$2.trim();
+      if (c == 2) name = v;
+      if (c == 62) color = int.tryParse(v) ?? color;
+      if (c == 370) weight = int.tryParse(v) ?? weight;
+      if (c == 420) rgb = int.tryParse(v);
+    }
+    if (name.isNotEmpty) out[name] = DxfLayerRecord(name, color, weight, rgb);
+  }
+  return out;
+}
+
+/// The records that are not entities: tables, blocks, the file's own sections.
+const Set<String> _notAnEntity = {
+  'SECTION', 'ENDSEC', 'EOF', 'TABLE', 'ENDTAB', 'BLOCK', 'ENDBLK', //
+  'BLOCK_RECORD', 'LAYER', 'STYLE', 'LTYPE', 'VPORT', 'APPID', 'DIMSTYLE',
+  'DICTIONARY',
+  'ACDBDICTIONARYWDFLT', 'ACDBPLACEHOLDER', 'LAYOUT', 'CLASS', 'CLASSES',
+};
+
+/// Every entity the file draws, with the layer and colour it carries.
+List<DxfEntityRecord> dxfEntities(String dxf) {
+  final p = dxfPairs(dxf);
+  final out = <DxfEntityRecord>[];
+  for (var i = 0; i < p.length; i++) {
+    if (p[i].$1 != 0) continue;
+    final type = p[i].$2.trim();
+    if (type.isEmpty || _notAnEntity.contains(type)) continue;
+    var layer = '';
+    int? color;
+    for (var j = i + 1; j < p.length && p[j].$1 != 0; j++) {
+      final c = p[j].$1, v = p[j].$2.trim();
+      if (c == 8) layer = v;
+      // 0 and 256 are BYBLOCK and BYLAYER: the layer decides, which is what
+      // these drawings use everywhere.
+      if (c == 62) {
+        final n = int.tryParse(v);
+        if (n != null && n != 0 && n != 256) color = n;
+      }
+    }
+    out.add(DxfEntityRecord(type, layer, color));
+  }
+  return out;
+}
+
+/// The grey a colour prints as on a greyscale plot: its luminance, the way a
+/// monochrome printer turns a colour into a shade. 0 is black, 255 is white.
+int printGrey(int rgb) {
+  final r = (rgb >> 16) & 0xFF, g = (rgb >> 8) & 0xFF, b = rgb & 0xFF;
+  return (0.299 * r + 0.587 * g + 0.114 * b).round();
+}
+
+/// The RGB an AutoCAD colour index stands for, for the indices this palette
+/// uses. 7 is white in the table and black on the paper the sheet is printed
+/// on, so it maps to black.
+int aciRgb(int aci) => switch (aci) {
+  1 => 0xFF0000,
+  3 => 0x00FF00,
+  5 => 0x0000FF,
+  7 => 0x000000,
+  30 => 0xFF7F00,
+  _ => 0x000000,
+};
+
+/// The grey a layer prints at on a greyscale plot: its true colour's luminance,
+/// or its index's when it carries none.
+int layerPrintGrey(DxfLayerRecord l) =>
+    printGrey(l.trueColor ?? aciRgb(l.color));
+
+/// The band a warning's grey has to fall in to be a middle grey on a greyscale
+/// print: dark enough not to fade into white paper, light enough not to read as
+/// an ordinary black line.
+const int kDxfWarnGreyMin = 60, kDxfWarnGreyMax = 160;
+
+/// The narrowest line a warning may be drawn on, in hundredths of a mm.
+const int kDxfWarnFloorWeight = 35;
+
+/// Every colour problem on a sheet: a colour outside the palette, a layer a
+/// drawing uses without declaring, or a warning that will not print.
+List<String> colorProblems(String dxf, {String name = 'sheet'}) {
+  final problems = <String>[];
+  final layers = dxfLayers(dxf);
+
+  for (final l in layers.values) {
+    if (kDxfBannedColors.contains(l.color)) {
+      problems.add(
+        '$name: layer ${l.name} is colour ${l.color}, '
+        'which is not on a printed sheet',
+      );
+    } else if (!kDxfPalette.contains(l.color)) {
+      problems.add(
+        '$name: layer ${l.name} is colour ${l.color}, '
+        'outside the palette',
+      );
+    }
+    if (l.name == 'WARN') {
+      final rgb = l.trueColor;
+      if (rgb == null) {
+        problems.add(
+          '$name: layer ${l.name} is the warning colour by index '
+          'only, and that index prints as a pale olive',
+        );
+      } else {
+        final grey = printGrey(rgb);
+        if (grey < kDxfWarnGreyMin || grey > kDxfWarnGreyMax) {
+          problems.add(
+            '$name: layer ${l.name} prints grey $grey on a '
+            'greyscale plot, outside $kDxfWarnGreyMin..$kDxfWarnGreyMax',
+          );
+        }
+      }
+      if (l.lineWeight < kDxfWarnFloorWeight) {
+        problems.add(
+          '$name: layer ${l.name} is a warning at '
+          '${l.lineWeight / 100} mm, under the '
+          '${kDxfWarnFloorWeight / 100} mm a warning needs',
+        );
+      }
+    }
+  }
+
+  for (final e in dxfEntities(dxf)) {
+    final layer = layers[e.layer];
+    if (layer == null) {
+      problems.add(
+        '$name: a ${e.type} sits on layer "${e.layer}", '
+        'which the file never declares',
+      );
+      continue;
+    }
+    final color = e.color ?? layer.color;
+    if (!kDxfPalette.contains(color)) {
+      problems.add(
+        '$name: a ${e.type} on ${e.layer} prints colour $color, '
+        'outside the palette',
+      );
+    }
+  }
+  return problems;
+}
+
+/// The layer names the sheet actually draws on.
+Set<String> layersInUse(String dxf) => {
+  for (final e in dxfEntities(dxf)) e.layer,
+};

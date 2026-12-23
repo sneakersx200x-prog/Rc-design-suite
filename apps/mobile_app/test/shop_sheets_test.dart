@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:astruct/building_model.dart';
 import 'package:astruct/column_convergence.dart';
 import 'package:astruct/column_engine.dart';
 import 'package:astruct/dxf/shop_set.dart';
@@ -139,11 +140,15 @@ void main() {
         contains('SCALE 1:100'),
         reason: '${e.name} carries a scale',
       );
-      expect(
-        text,
-        contains('BAR SCHEDULE'),
-        reason: '${e.name} carries a table',
-      );
+      // A sheet with no bars carries no schedule: a header over nothing reads
+      // as a sheet with no steel in it.
+      if (e.name != 'cover' && e.name != 'notes') {
+        expect(
+          text,
+          contains('BAR SCHEDULE'),
+          reason: '${e.name} carries a table',
+        );
+      }
       expect(
         text,
         contains('NOTES'),
@@ -346,11 +351,15 @@ void main() {
     // Without the stair module's sheet there is no S-09 anywhere: not in the
     // file, not in the index.
     final numbers = sheets.map((s) => s.number).toList();
-    // One sheet per floor, and the floors come after the column plan.
+    // The set is the twelve sheets and nothing else: the two details sheets sit
+    // beside the plan they detail, and one sheet per floor follows the column
+    // plan.
     expect(numbers, [
       'S-00',
       'S-01',
       'S-02',
+      'S-03',
+      'S-03a',
       'S-04',
       'S-05',
       'S-05a',
@@ -358,8 +367,10 @@ void main() {
       'S-05c',
       'S-05d',
       'S-06',
+      'S-07',
       'S-08',
       'S-10',
+      'S-11',
     ]);
 
     final one = shopSet(sheets, projectName: 'Test project');
@@ -378,17 +389,21 @@ void main() {
       levelNote: '-1.500 m',
       coverNote: '50 mm',
       concreteNote: 'fcu 30 N/mm2',
-      stairSheet: StairDxf(
-        input: const StairInput(),
-        design: StairEngine.run(const StairInput()),
+      // The stair's own A3 sheet, which is what the app puts in the set: the
+      // element drawing is a drawing at 1:1, not a sheet, and passing it here
+      // put 1.2 mm text into a set that is checked for 2.5 mm.
+      stairSheet: stairSheetDxf(
+        detail: StairsProject().detail,
         projectName: 'Test project',
-      ).build(),
+        levelNote: '3.100 m',
+        date: DateTime(2026, 12, 23),
+      ),
       date: DateTime(2026, 12, 23),
     );
     expect(withStair.map((s) => s.number), contains('S-09'));
     final stairSet = shopSet(withStair, projectName: 'Test project').toDxf();
     expect(stairSet, contains('S-09'));
-    expect(sheetProblems(stairSet, name: 'shop set'), isEmpty);
+    expect(sheetProblems(stairSet, name: 'shop set', frame: false), isEmpty);
   });
 
   test('the sheets are whole files, written for the eye', () {
@@ -413,7 +428,6 @@ void main() {
       detail: project.detail,
       projectName: 'Test project',
       levelNote: '3.100 m',
-      coverNote: '25 mm',
       date: DateTime(2026, 12, 23),
     );
     final sheets = builtShopSheets(

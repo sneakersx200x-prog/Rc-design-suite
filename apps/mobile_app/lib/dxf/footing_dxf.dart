@@ -24,6 +24,12 @@ class FootingDxf {
     this.revision = 'A',
     this.date,
     this.isDemo = true,
+
+    /// The sheet this drawing is placed on has its own title block and writes
+    /// its own labels; a drawing that carries a second title block inside the
+    /// first prints two `ECP 203-2025` lines through each other.
+    this.titleStrip = true,
+    this.labelBlock = true,
   });
 
   final FootingResult footing;
@@ -32,6 +38,8 @@ class FootingDxf {
   final String revision;
   final DateTime? date;
   final bool isDemo;
+  final bool titleStrip;
+  final bool labelBlock;
 
   DxfDocument build() {
     final doc = DxfDocument(title: 'Footing ${footing.code}');
@@ -43,8 +51,8 @@ class FootingDxf {
     _plan(doc, b: b, l: l);
     final sectionX = b + 1200;
     _section(doc, x: sectionX, y: 0, b: b);
-    _labels(doc, x: sectionX, y: 0, b: b, l: l);
-    _title(doc, width: sectionX + b + 900);
+    if (labelBlock) _labels(doc, x: sectionX, y: 0, b: b, l: l);
+    if (titleStrip) _title(doc, width: sectionX + b + 900);
 
     return doc;
   }
@@ -76,7 +84,7 @@ class FootingDxf {
         if (alongB) {
           doc.line(cover, at, b - cover, at, layer: DxfLayers.bars);
         } else {
-          doc.line(at, cover, at, l - cover, layer: DxfLayers.links);
+          doc.line(at, cover, at, l - cover, layer: DxfLayers.mesh);
         }
       }
     }
@@ -87,21 +95,21 @@ class FootingDxf {
     // The column, on top of the mats and on its own layer: a setting-out line
     // that disappears into forty lines of steel is not a setting-out line.
     final cb = footing.columnBMm, ch = footing.columnHMm;
-    doc.layer(DxfLayers.column, 5);
+    doc.layer(DxfLayers.column, kDxfBlack, lineWeightMm: 0.50);
     doc.rect((b - cb) / 2, (l - ch) / 2, cb, ch, layer: DxfLayers.column);
 
     doc.dimension(
       a: DxfPoint(0, 0),
       b: DxfPoint(b, 0),
       axis: DxfDimAxis.x,
-      lineAtMm: -400,
+      lineAtMm: -700,
       layer: DxfLayers.dims,
     );
     doc.dimension(
       a: DxfPoint(0, 0),
       b: DxfPoint(0, l),
       axis: DxfDimAxis.y,
-      lineAtMm: -320,
+      lineAtMm: -620,
       layer: DxfLayers.dims,
     );
     // The column, dimensioned outside the base: a 450 dimension with its two
@@ -111,7 +119,7 @@ class FootingDxf {
       a: DxfPoint((b - cb) / 2, l),
       b: DxfPoint((b + cb) / 2, l),
       axis: DxfDimAxis.x,
-      lineAtMm: l + 300,
+      lineAtMm: l + 700,
       layer: DxfLayers.dims,
       textHeightMm: 70,
       arrowMm: 30,
@@ -241,7 +249,7 @@ class FootingDxf {
         : '${d.year}-${d.month.toString().padLeft(2, '0')}-'
               '${d.day.toString().padLeft(2, '0')}';
     doc.text(
-      'Rev $revision   $stamp${isDemo ? '   DEFAULT MODEL' : ''}',
+      'Rev $revision   $stamp',
       x: 0,
       y: y - 620,
       heightMm: 75,

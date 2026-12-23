@@ -12,6 +12,7 @@ import 'package:pdf/widgets.dart' as pw;
 
 import 'column_drawing.dart';
 import 'report_fonts.dart';
+import 'drawing_palette.dart';
 import 'report_shell.dart';
 
 class ColumnDrawingPdfReport {
@@ -141,8 +142,8 @@ class ColumnDrawingPdfReport {
 
     // The concrete outline.
     canvas
-      ..setStrokeColor(ReportShell.ink)
-      ..setLineWidth(1.1)
+      ..setStrokeColor(DrawingPalette.ink)
+      ..setLineWidth(DrawingPalette.strokeOutline)
       ..drawRect(left, bottom, w, h)
       ..strokePath();
 
@@ -150,8 +151,8 @@ class ColumnDrawingPdfReport {
     // a dashed line so a reader can tell it from the concrete outline.
     final linkInset = d.linkCentreInsetMm * scale;
     canvas
-      ..setStrokeColor(ReportShell.muted)
-      ..setLineWidth(0.6);
+      ..setStrokeColor(DrawingPalette.links)
+      ..setLineWidth(DrawingPalette.strokeLinks);
     _dashedRect(
       canvas,
       left + linkInset,
@@ -165,7 +166,7 @@ class ColumnDrawingPdfReport {
     for (final bar in d.bars) {
       final p = at(bar.xMm, bar.yMm);
       canvas
-        ..setFillColor(ReportShell.ink)
+        ..setFillColor(DrawingPalette.mainSteel)
         ..drawEllipse(p.x, p.y, r, r)
         ..fillPath();
     }
@@ -303,8 +304,8 @@ class ColumnDrawingPdfReport {
     double fs,
   ) {
     canvas
-      ..setStrokeColor(ReportShell.ink)
-      ..setLineWidth(0.5)
+      ..setStrokeColor(DrawingPalette.ink)
+      ..setLineWidth(DrawingPalette.strokeDim)
       ..moveTo(fromX, y)
       ..lineTo(toX, y)
       ..strokePath();
@@ -336,8 +337,8 @@ class ColumnDrawingPdfReport {
     double fs,
   ) {
     canvas
-      ..setStrokeColor(ReportShell.ink)
-      ..setLineWidth(0.5)
+      ..setStrokeColor(DrawingPalette.ink)
+      ..setLineWidth(DrawingPalette.strokeDim)
       ..moveTo(x, fromY)
       ..lineTo(x, toY)
       ..strokePath();

@@ -21,6 +21,7 @@ import '../stair_detailing.dart';
 import '../stair_drawings.dart';
 import '../stair_space.dart';
 import 'report_fonts.dart';
+import 'drawing_palette.dart';
 import 'report_shell.dart';
 
 /// The rectangles the sheet drew its views inside, in PDF points from the
@@ -358,12 +359,18 @@ class StairPdfReport {
       canvas
         ..setStrokeColor(
           s.layer == SheetLayer.rebar
-              ? const PdfColor.fromInt(0xFF1E6FF3)
-              : (s.layer == SheetLayer.hidden
-                    ? const PdfColor.fromInt(0xFFC77700)
-                    : ReportShell.ink),
+              ? DrawingPalette.mainSteel
+              : DrawingPalette.ink,
         )
-        ..setLineWidth(s.strong ? 1.6 : 0.5);
+        ..setLineWidth(
+          s.layer == SheetLayer.rebar
+              ? (s.strong
+                    ? DrawingPalette.strokeMain
+                    : DrawingPalette.strokeLinks)
+              : (s.layer == SheetLayer.dim
+                    ? DrawingPalette.strokeDim
+                    : DrawingPalette.strokeOutline),
+        );
       if (s.dashed) {
         _dashed(canvas, a, b);
       } else {

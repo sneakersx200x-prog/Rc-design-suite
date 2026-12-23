@@ -612,7 +612,7 @@ SlabSettings slabSettingsFromAppState() {
 /// same cover cannot drift apart: one store, one reader.
 CoverInputs coverInputsFromAppState() {
   final a = AppState.instance;
-  return CoverInputs(
+  final c = CoverInputs(
     slabMm: a.number('cover', 'slab', 20),
     beamMm: a.number('cover', 'beam', 25),
     columnMm: a.number('cover', 'column', 25),
@@ -643,4 +643,8 @@ CoverInputs coverInputsFromAppState() {
     ),
     beamContinuous: true,
   );
+  // The stair designs to the cover these checks decide, so the one reader of
+  // the covers is also the one place the stair's cover is refreshed.
+  StairsProject.shared.covers = c;
+  return c;
 }

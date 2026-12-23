@@ -58,7 +58,7 @@ class SlabDxf {
       heading: 'BOTTOM MAT',
       alongShort: bottomShort,
       alongLong: bottomLong,
-      layerShort: DxfLayers.links,
+      layerShort: DxfLayers.mesh,
       layerLong: DxfLayers.bars,
       mat: 'BOTTOM',
     );
@@ -73,7 +73,7 @@ class SlabDxf {
       alongShort: topShort,
       alongLong: topLong,
       layerShort: DxfLayers.bars,
-      layerLong: DxfLayers.links,
+      layerLong: DxfLayers.mesh,
       mat: 'TOP',
     );
     final sectionX = secondX + lx + 1400;
@@ -272,7 +272,7 @@ class SlabDxf {
         : '${d.year}-${d.month.toString().padLeft(2, '0')}-'
               '${d.day.toString().padLeft(2, '0')}';
     doc.text(
-      'Rev $revision   $stamp${isDemo ? '   DEFAULT MODEL' : ''}',
+      'Rev $revision   $stamp',
       x: 0,
       y: y - 620,
       heightMm: 75,

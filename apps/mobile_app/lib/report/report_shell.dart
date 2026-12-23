@@ -3,6 +3,7 @@ import 'package:pdf/widgets.dart' as pw;
 
 import '../ownership.dart';
 import 'arabic_shape.dart';
+import 'drawing_palette.dart';
 import 'report_fonts.dart';
 
 /// The parts every report sheet shares: the page box, the title block, the
@@ -30,7 +31,7 @@ class ReportShell {
   static const bottomMargin = 26.0;
 
   /// Height the pinned footer occupies, kept clear at the end of the flow.
-  static const footerReserve = 46.0;
+  static const footerReserve = 56.0;
 
   /// Where the pinned footer's bottom edge sits, in points from the page bottom.
   static const footerBottomY = bottomMargin;
@@ -297,6 +298,9 @@ class ReportShell {
       ),
       pw.Text(Ownership.developedByEn, style: f.t(6.8, color: muted)),
       pw.Text(Ownership.productLine, style: f.t(6.8, color: muted)),
+      // The palette, on every page of every report: a PDF drawing has no layer
+      // table to say what a colour means, so the sheet says it.
+      pw.Text(DrawingPalette.legend, style: f.t(5.8, color: muted)),
     ],
   );
 }

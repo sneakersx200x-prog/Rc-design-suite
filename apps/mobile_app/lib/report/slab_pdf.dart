@@ -4,6 +4,7 @@ import 'package:pdf/widgets.dart' as pw;
 import '../slab_engine.dart';
 import '../slab_two_way.dart';
 import 'report_fonts.dart';
+import 'drawing_palette.dart';
 import 'report_shell.dart';
 
 /// The slab's page as a PDF: vector text, a vector drawing, selectable words.
@@ -421,8 +422,8 @@ class SlabPdfReport {
         PdfPoint(ox + x * scale, size.y - oy - y * scale);
 
     canvas
-      ..setColor(_ink)
-      ..setLineWidth(0.9)
+      ..setColor(DrawingPalette.ink)
+      ..setLineWidth(DrawingPalette.strokeOutline)
       ..drawRect(ox, oy, w * scale, d * scale)
       ..strokePath();
 
@@ -443,8 +444,8 @@ class SlabPdfReport {
     // Bars: short direction bottom, long direction top, at their real spacing.
     final barStep = (scale * 0.25).clamp(4.0, 9.0);
     canvas
-      ..setColor(_ink)
-      ..setLineWidth(0.45);
+      ..setColor(DrawingPalette.mainSteel)
+      ..setLineWidth(DrawingPalette.strokeMain * 0.5);
     for (var x = barStep / 2; x < w * scale; x += barStep) {
       canvas
         ..moveTo(ox + x, oy + 2)

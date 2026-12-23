@@ -11,6 +11,8 @@
 // on every reload, which is the gap the caps and the combined footings still
 // have.
 import 'app_state.dart';
+import 'cover_inputs.dart';
+import 'stair_cover.dart';
 import 'stair_detailing.dart';
 import 'stair_drawings.dart';
 import 'stair_engine.dart';
@@ -31,6 +33,23 @@ class StairsProject {
 
   /// The flight's materials, loads and bar.
   StairInput base;
+
+  /// The covers the project holds, when the app has read them. The stair takes
+  /// its cover from here: a stair that falls back on its own default is a stair
+  /// designed to a number no table asked for.
+  CoverInputs? covers;
+
+  /// The cover this stair is designed to, and what decided it.
+  StairCover get cover => covers == null
+      ? StairCover(
+          mm: base.coverMm,
+          governs: 'input',
+          requiredMm: base.coverMm,
+          fireMm: 0,
+          durabilityMm: 0,
+          plasterEquivalentMm: 0,
+        )
+      : StairCover.forStair(covers!);
 
   StairSpaceResult get layout => StairSpaceSolver.solve(space);
 

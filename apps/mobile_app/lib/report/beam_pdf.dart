@@ -6,6 +6,7 @@ import '../torsion_engine.dart';
 import '../torsion_screen.dart';
 import '../beam_design.dart';
 import 'report_fonts.dart';
+import 'drawing_palette.dart';
 import 'report_shell.dart';
 
 /// One beam as a sheet: the loads it carries, the section that came out, the
@@ -410,19 +411,18 @@ class BeamPdfReport {
     final w = b * scale, ht = h * scale;
     final ox = (size.x - w) / 2, oy = (size.y - ht) / 2;
     final ink = ReportShell.ink;
-    final muted = ReportShell.muted;
 
     canvas
-      ..setColor(ink)
-      ..setLineWidth(1.1)
+      ..setColor(DrawingPalette.ink)
+      ..setLineWidth(DrawingPalette.strokeOutline)
       ..drawRect(ox, oy, w, ht)
       ..strokePath();
 
     final cover = inputs.coverMm * scale;
     final sInset = cover + inputs.stirrupMm * scale / 2;
     canvas
-      ..setColor(muted)
-      ..setLineWidth(0.7)
+      ..setColor(DrawingPalette.links)
+      ..setLineWidth(DrawingPalette.strokeLinks)
       ..drawRect(ox + sInset, oy + sInset, w - 2 * sInset, ht - 2 * sInset)
       ..strokePath();
 
@@ -434,7 +434,7 @@ class BeamPdfReport {
       final r = (b.diaMm * scale / 2).clamp(1.4, 3.2);
       final inset = cover + inputs.stirrupMm * scale + b.diaMm * scale / 2;
       final span = w - 2 * inset;
-      canvas.setColor(ink);
+      canvas.setColor(DrawingPalette.mainSteel);
       for (var k = 0; k < b.count; k++) {
         final x = b.count == 1
             ? ox + inset + span / 2

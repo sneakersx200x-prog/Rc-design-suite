@@ -11,16 +11,27 @@ import '../report/set_from_model.dart' show twoWayDesignFor;
 import '../beam_design.dart';
 import '../beam_loads.dart';
 import '../building_model.dart';
+import '../column_convergence.dart';
 import '../column_engine.dart';
+import '../cover_inputs.dart';
 import 'dxf_document.dart' show DxfDocument;
 import '../footing_engine.dart';
+import '../levels.dart';
 import '../slab_two_way.dart';
 import '../wall_engine.dart';
 import '../app_state.dart';
 import 'beam_dxf.dart';
 import 'footing_dxf.dart';
+import 'slab_dxf.dart' show chooseBar;
 import 'column_dxf.dart'
-    show ColumnDxf, DxfLayers, bentHookFactor, columnScheduleRow, lapFactor;
+    show
+        ColumnDxf,
+        DxfLayers,
+        bentHookFactor,
+        columnScheduleRow,
+        lapFactor,
+        lapLengthMm;
+import '../stair_cover.dart';
 import 'dxf_document.dart';
 import 'shop_sheet.dart';
 
@@ -355,6 +366,8 @@ PlanGrid drawGrid(DxfDocument doc, ShopSheet sheet, BuildingModel model) {
       axis: DxfDimAxis.x,
       lineAtMm: py(-2600),
       layer: DxfLayers.dims,
+      textHeightMm: sheet.smallMm,
+      arrowMm: sheet.smallMm * 0.35,
     );
   }
   for (var j = 0; j < model.ySpans.length; j++) {
@@ -364,6 +377,8 @@ PlanGrid drawGrid(DxfDocument doc, ShopSheet sheet, BuildingModel model) {
       axis: DxfDimAxis.y,
       lineAtMm: px(-3600),
       layer: DxfLayers.dims,
+      textHeightMm: sheet.smallMm,
+      arrowMm: sheet.smallMm * 0.35,
     );
   }
   return PlanGrid(ox: ox, oy: oy, fit: fit, xs: xs, ys: ys);
@@ -409,6 +424,7 @@ DxfDocument columnPlanSheet({
         spacingMm: g.stirrupMidMm,
         lengthMm: 2 * (g.bMm + g.hMm) + 2 * 10 * g.stirrupDiaMm,
         purpose: 'links',
+        shape: BarShape.stirrup,
       ),
     );
   }
@@ -515,6 +531,7 @@ DxfDocument beamFramePlanSheet({
             2 * (design.design.widthMm + design.design.depthMm) +
             2 * 10 * design.design.stirrupBarMm,
         purpose: 'links',
+        shape: BarShape.stirrup,
       ),
     );
   }
@@ -554,7 +571,7 @@ DxfDocument beamFramePlanSheet({
         g.py(at),
         g.px(totalX),
         g.py(at),
-        layer: DxfLayers.bars,
+        layer: DxfLayers.concrete,
       );
       doc.text(
         line.name,
@@ -569,7 +586,7 @@ DxfDocument beamFramePlanSheet({
         g.py(0),
         g.px(at),
         g.py(totalY),
-        layer: DxfLayers.bars,
+        layer: DxfLayers.concrete,
       );
       // The name sits to the right of its own grid line, not across it: a
       // vertical line through a two-character label is a line through it.
@@ -597,6 +614,191 @@ DxfDocument beamFramePlanSheet({
 
 /// The sheets that exist today, as the set's own list: what the cover indexes
 /// and what the file carries, from one list so they cannot disagree.
+/// S-11: the bar bending schedule for the whole set.
+///
+/// Every row is a row a sheet prints: the rows come from [sheetBarRows], which
+/// each sheet writes as it is built, so this table cannot list a bar no sheet
+/// carries or miss one that a sheet does. The SHEET column is the point of it -
+/// a row a fixer cannot trace back to a drawing is a row he cannot build.
+DxfDocument barBendingScheduleSheet({
+  required List<({String number, String title})> sheets,
+  required String projectName,
+  required String levelNote,
+  required String coverNote,
+  String revision = 'A',
+  DateTime? date,
+  bool isDemo = true,
+}) {
+  final sheet = ShopSheet(
+    projectName: projectName,
+    number: 'S-11',
+    title: 'BAR BENDING SCHEDULE',
+    scale: 100,
+    // A table, not a drawing.
+    notToScale: true,
+    revision: revision,
+    date: date,
+    isDemo: isDemo,
+  );
+  final doc = sheet.build(
+    bars: const [],
+    levelLine: levelNote,
+    coverLine: coverNote,
+    notes: [
+      'Every row is a row of a sheet: the SHEET column says which sheet lists it.',
+      'CUT is the cut length. Bar legs (A/B/C) are not yet broken out.',
+      'The weight is the engine\'s own, at 0.00617 x phi squared kg per metre.',
+    ],
+  );
+
+  final entries = <({String sheet, BarRow row})>[];
+  for (final s in sheets) {
+    for (final r in sheetBarRows[s.number] ?? const <BarRow>[]) {
+      entries.add((sheet: s.number, row: r));
+    }
+  }
+
+  final area = sheet.drawnArea;
+  final small = sheet.smallMm;
+  final rowH = small * 1.75;
+  const blocks = 2;
+  final blockW = (area.x1 - area.x0) / blocks;
+  final perBlock = (entries.length / blocks).ceil();
+  final cols = [0.00, 0.26, 0.37, 0.45, 0.52, 0.60, 0.76, 0.88];
+  final heads = ['MARK', 'SHEET', 'BAR', 'SHAPE', 'No', 'SPACING', 'CUT', 'kg'];
+
+  void header(double x, double y) {
+    for (var i = 0; i < heads.length; i++) {
+      doc.text(
+        heads[i],
+        x: x + blockW * cols[i],
+        y: y,
+        heightMm: small,
+        layer: DxfLayers.title,
+      );
+    }
+    doc.line(
+      x,
+      y - rowH * 0.3,
+      x + blockW,
+      y - rowH * 0.3,
+      layer: DxfLayers.title,
+    );
+  }
+
+  for (var b = 0; b < blocks; b++) {
+    final x = area.x0 + b * blockW;
+    var y = area.y1 - small * 2.4;
+    header(x, y);
+    y -= rowH;
+    final from = b * perBlock;
+    final to = math.min(from + perBlock, entries.length);
+    for (var i = from; i < to; i++) {
+      final e = entries[i];
+      final r = e.row;
+      doc.text(
+        r.mark,
+        x: x + blockW * cols[0],
+        y: y,
+        heightMm: small,
+        layer: DxfLayers.text,
+      );
+      doc.text(
+        e.sheet,
+        x: x + blockW * cols[1],
+        y: y,
+        heightMm: small,
+        layer: DxfLayers.text,
+      );
+      doc.text(
+        'phi ${r.diaMm.toStringAsFixed(0)}',
+        x: x + blockW * cols[2],
+        y: y,
+        heightMm: small,
+        layer: DxfLayers.text,
+      );
+      drawBarShape(doc, r.shape, x: x + blockW * cols[3], y: y, h: rowH * 0.62);
+      doc.text(
+        '${r.count}',
+        x: x + blockW * cols[4],
+        y: y,
+        heightMm: small,
+        layer: DxfLayers.text,
+      );
+      doc.text(
+        r.spacingMm > 0 ? '@ ${r.spacingMm.toStringAsFixed(0)}' : '-',
+        x: x + blockW * cols[5],
+        y: y,
+        heightMm: small,
+        layer: DxfLayers.text,
+      );
+      doc.text(
+        r.lengthMm.toStringAsFixed(0),
+        x: x + blockW * cols[6],
+        y: y,
+        heightMm: small,
+        layer: DxfLayers.text,
+      );
+      doc.text(
+        r.weightKg.toStringAsFixed(1),
+        x: x + blockW * cols[7],
+        y: y,
+        heightMm: small,
+        layer: DxfLayers.text,
+      );
+      y -= rowH;
+    }
+    // The block's own total, under its last row.
+    var kg = 0.0;
+    for (var i = from; i < to; i++) {
+      kg += entries[i].row.weightKg;
+    }
+    doc.text(
+      'BLOCK TOTAL ${kg.toStringAsFixed(1)} kg',
+      x: x,
+      y: y - rowH * 0.2,
+      heightMm: small,
+      layer: DxfLayers.title,
+    );
+  }
+
+  // Per diameter, then the set.
+  var y = area.y0 + small * 8.5;
+  final byDia = <double, double>{};
+  var total = 0.0;
+  for (final e in entries) {
+    byDia[e.row.diaMm] = (byDia[e.row.diaMm] ?? 0) + e.row.weightKg;
+    total += e.row.weightKg;
+  }
+  final dias = byDia.keys.toList()..sort();
+  final parts = [
+    for (final d in dias)
+      'phi ${d.toStringAsFixed(0)}: ${byDia[d]!.toStringAsFixed(1)} kg',
+  ];
+  doc.text(
+    parts.join('     '),
+    x: area.x0,
+    y: y,
+    heightMm: small,
+    layer: DxfLayers.title,
+  );
+  doc.text(
+    'TOTAL FOR THE SET ${total.toStringAsFixed(1)} kg',
+    x: area.x0,
+    y: y - small * 2.2,
+    heightMm: small * 1.2,
+    layer: DxfLayers.title,
+  );
+  doc.text(
+    '${entries.length} marks on ${sheets.length} sheets',
+    x: area.x0,
+    y: y - small * 4.4,
+    heightMm: small,
+    layer: DxfLayers.text,
+  );
+  return doc;
+}
+
 List<({String number, String title, DxfDocument sheet})> builtShopSheets({
   required BuildingModel model,
   required ColumnsDesign columns,
@@ -605,6 +807,18 @@ List<({String number, String title, DxfDocument sheet})> builtShopSheets({
   required String levelNote,
   required String coverNote,
   required String concreteNote,
+
+  /// The covers the project holds. When they are here, each sheet prints its
+  /// own member's cover and the check that governs it, instead of one
+  /// project-wide number repeated on every sheet: a column sheet that says 50
+  /// while its own section says 25 is a sheet the site reads two ways.
+  CoverInputs? covers,
+
+  /// The project's levels, from the levels module. Every sheet prints the level
+  /// its own drawing sits at, computed from the survey's datum: a level typed
+  /// into a sheet is a number with no source, and `-1.500 m` is a depth, not a
+  /// level.
+  Levels? levels,
   SlabSettings slabSettings = const SlabSettings(),
   List<WallDesign> walls = const [],
   DxfDocument? stairSheet,
@@ -612,6 +826,27 @@ List<({String number, String title, DxfDocument sheet})> builtShopSheets({
   DateTime? date,
   bool isDemo = true,
 }) {
+  /// The cover line for one member family.
+  String coverFor(String key) =>
+      covers == null ? coverNote : StairCover.forMember(covers!, key).line;
+
+  /// The cover the column is drawn and designed at: the same number its sheet
+  /// prints, so the section and the note cannot disagree.
+  final columnCoverMm = covers == null
+      ? 25.0
+      : StairCover.forMember(covers!, 'column').mm;
+
+  /// One level line, computed from the survey.
+  String levelFor(String what, double? metres) => metres == null
+      ? levelNote
+      : '$what ${metres >= 0 ? '+' : ''}${metres.toStringAsFixed(3)} m';
+  final bottomOfFooting = levelFor(
+    'bottom of footing',
+    levels?.bottomOfFootingM,
+  );
+  final groundFloor = levelFor('FFL', levels?.groundFloorM);
+  final topSoffit = levelFor('slab soffit', levels?.soffitOfM(model.floors));
+
   final sheets = <({String number, String title, DxfDocument sheet})>[];
   // The cover is built last, because it lists what was built; its entry is put
   // at the front of the list.
@@ -636,13 +871,44 @@ List<({String number, String title, DxfDocument sheet})> builtShopSheets({
         model: model,
         footings: footings,
         projectName: projectName,
-        levelNote: levelNote,
-        coverNote: coverNote,
+        levelNote: bottomOfFooting,
+        coverNote: coverFor('footing'),
         revision: revision,
         date: date,
         isDemo: isDemo,
       ),
     ),
+    // One sheet per two distinct footing sizes, with a continuation sheet when
+    // the building has more: the sheet paginates, so the set has to carry every
+    // page or the footings on the later ones have no drawing at all.
+    for (
+      var page = 0;
+      page <
+          (({
+                    for (final f in footings.results)
+                      '${(f.sizeBM * 1000).round()}x'
+                          '${(f.sizeLM * 1000).round()}x'
+                          '${f.thicknessMm.round()}',
+                  }).length /
+                  2)
+              .ceil();
+      page++
+    )
+      (
+        number: page == 0 ? 'S-03' : 'S-03${String.fromCharCode(96 + page)}',
+        title: page == 0 ? 'FOUNDATION DETAILS' : 'FOUNDATION DETAILS (CONT.)',
+        sheet: footingDetailsSheet(
+          model: model,
+          footings: footings,
+          projectName: projectName,
+          levelNote: bottomOfFooting,
+          coverNote: coverFor('footing'),
+          revision: revision,
+          date: date,
+          isDemo: isDemo,
+          page: page,
+        ),
+      ),
     (
       number: 'S-04',
       title: 'COLUMN PLAN',
@@ -650,8 +916,8 @@ List<({String number, String title, DxfDocument sheet})> builtShopSheets({
         model: model,
         columns: columns,
         projectName: projectName,
-        levelNote: levelNote,
-        coverNote: coverNote,
+        levelNote: groundFloor,
+        coverNote: coverFor('column'),
         revision: revision,
         date: date,
         isDemo: isDemo,
@@ -668,10 +934,10 @@ List<({String number, String title, DxfDocument sheet})> builtShopSheets({
         sheet: columnStoreySheet(
           model: model,
           columns: columns,
-          config: const ColumnsConfig(),
+          config: ColumnsConfig(coverMm: columnCoverMm),
           projectName: projectName,
-          levelNote: 'floor $floor',
-          coverNote: coverNote,
+          levelNote: levelFor('FFL floor $floor', levels?.storeyLevelM(floor)),
+          coverNote: coverFor('column'),
           storey: floor,
           storeyNote: 'floor to floor ${model.storeyHeightM} m',
           revision: revision,
@@ -685,8 +951,21 @@ List<({String number, String title, DxfDocument sheet})> builtShopSheets({
       sheet: beamFramePlanSheet(
         model: model,
         projectName: projectName,
-        levelNote: levelNote,
-        coverNote: coverNote,
+        levelNote: topSoffit,
+        coverNote: coverFor('beam'),
+        revision: revision,
+        date: date,
+        isDemo: isDemo,
+      ),
+    ),
+    (
+      number: 'S-07',
+      title: 'BEAM DETAILS',
+      sheet: beamDetailsSheet(
+        model: model,
+        projectName: projectName,
+        levelNote: '3.100 m',
+        coverNote: coverFor('beam'),
         revision: revision,
         date: date,
         isDemo: isDemo,
@@ -699,8 +978,8 @@ List<({String number, String title, DxfDocument sheet})> builtShopSheets({
         model: model,
         slab: slabSettings,
         projectName: projectName,
-        levelNote: levelNote,
-        coverNote: coverNote,
+        levelNote: topSoffit,
+        coverNote: coverFor('slab'),
         revision: revision,
         date: date,
         isDemo: isDemo,
@@ -714,14 +993,32 @@ List<({String number, String title, DxfDocument sheet})> builtShopSheets({
       sheet: wallsSheet(
         walls: walls,
         projectName: projectName,
-        levelNote: levelNote,
-        coverNote: coverNote,
+        levelNote: topSoffit,
+        coverNote: coverFor('slab'),
         revision: revision,
         date: date,
         isDemo: isDemo,
       ),
     ),
   ];
+
+  // The bar schedule is built after every other sheet, because it is their
+  // rows: a schedule built first would have nothing to list.
+  body.add((
+    number: 'S-11',
+    title: 'BAR BENDING SCHEDULE',
+    sheet: barBendingScheduleSheet(
+      sheets: [for (final s in body) (number: s.number, title: s.title)],
+      projectName: projectName,
+      // The datum the whole set is measured from, and no single cover: a
+      // schedule over every member has no member's cover to print.
+      levelNote: levelFor('FFL', levels?.groundFloorM),
+      coverNote: 'per member - see each sheet',
+      revision: revision,
+      date: date,
+      isDemo: isDemo,
+    ),
+  ));
 
   final index = [for (final s in body) (number: s.number, title: s.title)];
   sheets.add((
@@ -782,6 +1079,7 @@ DxfDocument columnDetailsSheet({
         spacingMm: g.stirrupMidMm,
         lengthMm: 2 * (g.bMm + g.hMm) + 2 * 10 * g.stirrupDiaMm,
         purpose: 'links',
+        shape: BarShape.stirrup,
       ),
     );
   }
@@ -833,6 +1131,17 @@ DxfDocument columnDetailsSheet({
       date: date,
       isDemo: isDemo,
     ).build();
+    // The drawing's own words, measured and re-sized so the smallest of them
+    // prints at the sheet's 2.5 mm: the drawing is made at 1:1 and scaled onto
+    // the sheet, so its text would otherwise print at whatever the fit gives.
+    final first = math.min(
+      0.92 * cellW / (drawing.extent.maxX - drawing.extent.minX),
+      0.90 * cellH / (drawing.extent.maxY - drawing.extent.minY),
+    );
+    final smallest = drawing.smallestText;
+    if (smallest > 0 && first > 0) {
+      drawing.scaleText(sheet.smallMm / (smallest * first));
+    }
     final e = drawing.extent;
     final w = e.maxX - e.minX, h = e.maxY - e.minY;
     final fit = math.min(0.92 * cellW / w, 0.90 * cellH / h);
@@ -909,6 +1218,7 @@ DxfDocument beamDetailsSheet({
             2 * (d.design.widthMm + d.design.depthMm) +
             2 * 10 * d.design.stirrupBarMm,
         purpose: 'links',
+        shape: BarShape.stirrup,
       ),
     );
   }
@@ -951,24 +1261,50 @@ DxfDocument beamDetailsSheet({
   final all = distinct.values.toList();
   final list = all.skip(page * perSheet).take(perSheet).toList();
   final area = sheet.drawnArea;
-  final perRow = math.min(2, list.length);
+  // One beam to the width of the sheet: two across left each of them 1.51 mm of
+  // text. The page carries two rows instead.
+  final perRow = 1;
   final cellW = (area.x1 - area.x0) / perRow;
   final cellH =
       (area.y1 - area.y0 - sheet.textMm * 10) / (list.length / perRow).ceil();
 
   for (var i = 0; i < list.length; i++) {
     final d = list[i];
-    final drawing = BeamDxf(
-      line: model.beamLines.firstWhere((l) => l.name == d.name),
+    final line = model.beamLines.firstWhere((l) => l.name == d.name);
+    // The drawing is its geometry only: the sheet writes every word on it, at
+    // the sheet's own size. Growing a drawing's own text cannot work - the
+    // words and the drawing grow together, so the printed size does not move
+    // (measured: 151 units before, 160 after four passes).
+    var drawing = BeamDxf(
+      line: line,
       design: d.design,
       inputs: d.inputs,
       projectName: projectName,
       date: date,
       isDemo: isDemo,
+      drawText: false,
     ).build();
-    final e = drawing.extent;
-    final w = e.maxX - e.minX, h = e.maxY - e.minY;
-    final fit = math.min(0.92 * cellW / w, 0.90 * cellH / h);
+    var e = drawing.geometryExtent;
+    var w = e.maxX - e.minX;
+    var h = e.maxY - e.minY;
+    var fit = math.min(0.92 * cellW / w, 0.80 * cellH / h);
+    // The dimension numbers are text like any other: set them in the drawing's
+    // units so they print at 2.5 mm at this scale.
+    drawing = BeamDxf(
+      line: line,
+      design: d.design,
+      inputs: d.inputs,
+      projectName: projectName,
+      date: date,
+      isDemo: isDemo,
+      drawText: false,
+      dimTextMm: sheet.smallMm / fit,
+    ).build();
+    e = drawing.geometryExtent;
+    w = e.maxX - e.minX;
+    h = e.maxY - e.minY;
+    fit = math.min(0.92 * cellW / w, 0.80 * cellH / h);
+
     final col = i % perRow;
     final row = i ~/ perRow;
     final cx = area.x0 + col * cellW + (cellW - w * fit) / 2;
@@ -979,16 +1315,49 @@ DxfDocument beamDetailsSheet({
       dy: cy - e.minY * fit,
       scale: fit,
     );
+
+    // The words, written here at 2.5 mm: what the drawing is, its steel, and
+    // the scale it is drawn at.
+    final bars = BeamBarCall.of(d.design, d.inputs);
+    final labelH = sheet.smallMm;
+    var ly = cy - labelH * 2.0;
     doc.text(
       '${d.design.widthMm.toStringAsFixed(0)} x '
       '${d.design.depthMm.toStringAsFixed(0)}   ${d.name}   '
       'SCALE 1:${(100 / fit).round()}',
       x: cx,
-      y: cy + h * fit + sheet.smallMm * 1.4,
-      heightMm: sheet.smallMm,
+      y: ly,
+      heightMm: labelH,
+      layer: DxfLayers.title,
+    );
+    ly -= labelH * 1.6;
+    doc.text(
+      'BOTTOM: ${bars.bottom.label}  As ${bars.bottom.requiredMm2.round()}',
+      x: cx,
+      y: ly,
+      heightMm: labelH,
+      layer: DxfLayers.text,
+    );
+    ly -= labelH * 1.6;
+    doc.text(
+      'TOP: ${bars.top.label}  As ${bars.top.requiredMm2.round()}',
+      x: cx,
+      y: ly,
+      heightMm: labelH,
+      layer: DxfLayers.text,
+    );
+    ly -= labelH * 1.6;
+    doc.text(
+      'LINKS phi ${d.design.stirrupBarMm.round()} @ '
+      '${d.design.stirrupSpacingMm.round()} c/c   '
+      'As min ${d.design.asMinMm2.round()} mm2',
+      x: cx,
+      y: ly,
+      heightMm: labelH,
       layer: DxfLayers.text,
     );
   }
+
   return doc;
 }
 
@@ -1006,8 +1375,30 @@ DxfDocument footingDetailsSheet({
   bool isDemo = true,
   int page = 0,
 }) {
-  final rows = <BarRow>[];
+  // The sizes first: this sheet carries two of them, and its schedule is the
+  // rows of the footings drawn on it. A schedule that lists every footing in
+  // the building under the words ON THIS SHEET is a number the man who adds two
+  // sheets together counts twice.
+  final distinct = <String, FootingResult>{};
   for (final f in footings.results) {
+    final key =
+        '${(f.sizeBM * 1000).round()}x${(f.sizeLM * 1000).round()}x${f.thicknessMm.round()}';
+    final held = distinct[key];
+    if (held == null || f.puKN > held.puKN) distinct[key] = f;
+  }
+  const perSheet = 2;
+  final all = distinct.values.toList();
+  final list = all.skip(page * perSheet).take(perSheet).toList();
+  final pageKeys = {
+    for (final f in list)
+      '${(f.sizeBM * 1000).round()}x${(f.sizeLM * 1000).round()}x${f.thicknessMm.round()}',
+  };
+  bool onThisPage(FootingResult f) => pageKeys.contains(
+    '${(f.sizeBM * 1000).round()}x${(f.sizeLM * 1000).round()}x${f.thicknessMm.round()}',
+  );
+
+  final rows = <BarRow>[];
+  for (final f in footings.results.where(onThisPage)) {
     rows.add(
       BarRow(
         mark: '${f.code} MAIN',
@@ -1044,24 +1435,13 @@ DxfDocument footingDetailsSheet({
     levelLine: levelNote,
     coverLine: coverNote,
     notes: [
-      'One plan and section per footing size; the schedule lists every footing',
-      'that uses it, with its bars in both directions.',
+      'One plan and section per distinct size: footings of the same size share '
+          'a drawing, and the schedule lists every footing by its own mark.',
       'The level is the underside of the footing; the lean concrete is below it.',
       'The bars are bottom only: no top steel is designed for these footings.',
     ],
   );
 
-  // One detail per distinct size, from the footing that carries the most load.
-  final distinct = <String, FootingResult>{};
-  for (final f in footings.results) {
-    final key =
-        '${(f.sizeBM * 1000).round()}x${(f.sizeLM * 1000).round()}x${f.thicknessMm.round()}';
-    final held = distinct[key];
-    if (held == null || f.puKN > held.puKN) distinct[key] = f;
-  }
-  const perSheet = 2;
-  final all = distinct.values.toList();
-  final list = all.skip(page * perSheet).take(perSheet).toList();
   final area = sheet.drawnArea;
   final perRow = math.min(2, list.length);
   final cellW = (area.x1 - area.x0) / perRow;
@@ -1076,10 +1456,29 @@ DxfDocument footingDetailsSheet({
       projectName: projectName,
       date: date,
       isDemo: isDemo,
+      // The sheet has a title block and writes the labels itself at its own
+      // size; a drawing that brings both brings a second title block and a
+      // label block whose lines are a third of the size a site copy needs.
+      titleStrip: false,
+      labelBlock: false,
     ).build();
+    // The same treatment as every other sheet: the smallest word the footing
+    // drawing carries is measured, and the drawing is re-sized so that word
+    // prints at the sheet's 2.5 mm.
+    // 0.86 of the cell, not 0.92: the plan's width dimension is written to the
+    // left of the plan, and at 0.92 its own box reached past the sheet's margin
+    // once the text was grown to 2.5 mm.
+    final first = math.min(
+      0.86 * cellW / (drawing.extent.maxX - drawing.extent.minX),
+      0.86 * cellH / (drawing.extent.maxY - drawing.extent.minY),
+    );
+    final smallest = drawing.smallestText;
+    if (smallest > 0 && first > 0) {
+      drawing.scaleText(sheet.smallMm / (smallest * first));
+    }
     final e = drawing.extent;
     final w = e.maxX - e.minX, h = e.maxY - e.minY;
-    final fit = math.min(0.92 * cellW / w, 0.90 * cellH / h);
+    final fit = math.min(0.86 * cellW / w, 0.86 * cellH / h);
     final col = i % perRow;
     final row = i ~/ perRow;
     final cx = area.x0 + col * cellW + (cellW - w * fit) / 2;
@@ -1095,10 +1494,33 @@ DxfDocument footingDetailsSheet({
       '${(f.sizeLM * 1000).toStringAsFixed(0)} x ${f.thicknessMm.toStringAsFixed(0)}'
       '   ${f.code}   SCALE 1:${(100 / fit).round()}',
       x: cx,
-      y: cy + h * fit + sheet.smallMm * 1.4,
+      // Clear of the column dimension above the plan: the dimension's own text
+      // box rises a full text height over its anchor, and a heading set 1.4 mm
+      // above the drawing landed inside it.
+      y: cy + h * fit + sheet.smallMm * 3.6,
       heightMm: sheet.smallMm,
       layer: DxfLayers.text,
     );
+    // The footing's own numbers, written by the sheet at the sheet's size: the
+    // call, the cover and the dowels are what a fixer builds from.
+    var labelY = cy - sheet.smallMm * 1.6;
+    for (final line in [
+      'Bars B: ${f.barsB} phi ${footings.config.footingBarMm.round()} '
+          '@ ${f.spacingB.round()}',
+      'Bars L: ${f.barsL} phi ${footings.config.footingBarMm.round()} '
+          '@ ${f.spacingL.round()}',
+      'Cover ${footings.config.coverMm.round()}   d = ${f.dActualMm.round()}',
+      'Dowels: ${f.dowelCount}',
+    ]) {
+      doc.text(
+        line,
+        x: cx,
+        y: labelY,
+        heightMm: sheet.smallMm,
+        layer: DxfLayers.text,
+      );
+      labelY -= sheet.smallMm * 1.6;
+    }
   }
   return doc;
 }
@@ -1180,6 +1602,10 @@ DxfDocument columnStoreySheet({
         '(levels ${lowLevel.toStringAsFixed(2)} to '
         '${highLevel.toStringAsFixed(2)})',
     scale: 100,
+    // A2 for this sheet and no other: it carries an elevation and a section for
+    // every column group on the floor, and at A3 the sections came out with text
+    // under the 2.5 mm a site copy has to hold.
+    paper: SheetPaper.a2,
     revision: revision,
     date: date,
     isDemo: isDemo,
@@ -1230,7 +1656,7 @@ DxfDocument columnStoreySheet({
     final g = list[i];
     // The drawing at one storey's height: no break, because the storey is what
     // the sheet is about.
-    final one = ColumnDxf(
+    DxfDocument column(double textScale) => ColumnDxf(
       drawing: ColumnDrawing.fromRow(
         g: g,
         c: config,
@@ -1241,18 +1667,50 @@ DxfDocument columnStoreySheet({
       date: date,
       isDemo: isDemo,
       heightMmOverride: model.storeyHeightM * 1000,
-      // The sheet has a title block; the drawing does not need a second one.
+      // The sheet has a title block; the drawing does not need a second one,
+      // and it prints the words itself at the sheet's own text size: a label
+      // block inside the drawing is shrunk with the drawing and ends up at a
+      // millimetre.
       titleStrip: false,
+      labelBlock: false,
+      textScale: textScale,
     ).build();
-    final e = one.extent;
+
+    double fitOf(DxfDocument d) {
+      final ex = d.extent;
+      return math.min(
+        0.92 * cellW / (ex.maxX - ex.minX),
+        0.90 * cellH / (ex.maxY - ex.minY),
+      );
+    }
+
+    // Two passes. The drawing is measured at its own text size, then its words
+    // are set so they PRINT at the sheet's 2.5 mm: at an A2 cell the fit is
+    // about six, and the drawing's own 140-unit words would come out at 8 mm
+    // and run off the left of the sheet. The second pass measures again,
+    // because smaller words make a slightly smaller drawing.
+    final one = column(1.0);
+    final fitOne = fitOf(one);
+    // The drawing's own smallest word, measured on the drawing itself: the
+    // scale that makes IT print at the sheet's 2.5 mm is the scale that makes
+    // every word on the sheet at least 2.5 mm. Guessing a base size here is how
+    // a sheet ends up with one label at 8 mm and a dimension at 2.2 mm.
+    final smallest = one.smallestText;
+    final wordScale =
+        (smallest <= 0 ? 1.0 : sheet.smallMm / (smallest * fitOne)).clamp(
+          0.05,
+          8.0,
+        );
+    final two = wordScale == 1.0 ? one : column(wordScale);
+    final fit = fitOf(two);
+    final e = two.extent;
     final w = e.maxX - e.minX, h = e.maxY - e.minY;
-    final fit = math.min(0.92 * cellW / w, 0.90 * cellH / h);
     final col = i % perRow;
     final row = i ~/ perRow;
     final cx = area.x0 + col * cellW + (cellW - w * fit) / 2;
     final cy = area.y1 - (row + 1) * cellH + (cellH - h * fit) / 2;
     doc.addDrawing(
-      one,
+      two,
       dx: cx - e.minX * fit,
       dy: cy - e.minY * fit,
       scale: fit,
@@ -1275,8 +1733,43 @@ DxfDocument columnStoreySheet({
       heightMm: sheet.smallMm,
       layer: DxfLayers.text,
     );
+    // What the drawing's own label block used to say, at the sheet's size: the
+    // section, the bars, the links and the two section checks.
+    final row2 = columnScheduleRow(g, config);
+    final mainText = row2.length > 2 ? row2[2] : '';
+    final linkText = row2.length > 3 ? row2[3] : '';
+    final minSide = math.min(g.bMm, g.hMm);
+    final ratio = g.bMm <= 0 || g.hMm <= 0
+        ? 0.0
+        : minSide / math.max(g.bMm, g.hMm);
+    doc.text(
+      'MAIN $mainText   LINKS $linkText',
+      x: cx,
+      y: cy - sheet.smallMm * 1.4,
+      heightMm: sheet.smallMm,
+      layer: DxfLayers.text,
+    );
+    doc.text(
+      'SECTION least side ${minSide.toStringAsFixed(0)} >= 300 (6-8-2-2-3-a) '
+      '${minSide >= 300 ? 'OK' : 'REVIEW'}   ratio '
+      '${ratio.toStringAsFixed(2)} >= 0.40 ${ratio >= 0.40 ? 'OK' : 'REVIEW'}',
+      x: cx,
+      y: cy - sheet.smallMm * 2.8,
+      heightMm: sheet.smallMm,
+      layer: DxfLayers.text,
+    );
   }
   return doc;
+}
+
+/// The smallest text height in a drawing, in its own millimetres.
+double _smallestText(DxfDocument d) {
+  var min = double.infinity;
+  for (final e in d.entities) {
+    if (e is DxfText && e.heightMm < min) min = e.heightMm;
+    if (e is DxfDimension && e.textHeightMm < min) min = e.textHeightMm;
+  }
+  return min.isFinite ? min : 0;
 }
 
 /// The lap length as it prints: a number when Table 4-9 has been read for this
@@ -1405,9 +1898,13 @@ DxfDocument slabPlanSheet({
           ? 'Every panel is designed two ways with the project\'s own numbers: '
                 'fcu ${slab.fcu!.toStringAsFixed(0)}, fy ${slab.fy!.toStringAsFixed(0)}, '
                 'cover ${slab.cover!.toStringAsFixed(0)} mm.'
+          // Two lines, not one: the sentence ran from the notes strip into the
+          // title block, and a note printed across the title block is a note
+          // nobody reads.
           : 'The project has not set ${slab.missing.join(', ')}, so no panel is '
-                'designed and the schedule is empty: a sheet cannot print a design '
-                'built from numbers nobody chose.',
+                'designed and the schedule is empty.',
+      if (!slab.complete)
+        'A sheet cannot print a design built from numbers nobody chose.',
       'Thickness is shown on each panel; bars are called as diameter @ spacing c/c.',
       'The long direction is marked on the panel it belongs to.',
     ],
@@ -1513,7 +2010,12 @@ DxfDocument wallsSheet({
 
   // The warning layer: the one thing on a shop drawing that is not a drawing,
   // and must not be read as one.
-  doc.layer('WARNING', 1);
+  doc.layer(
+    DxfLayers.warn,
+    kDxfWarnColor,
+    lineWeightMm: 0.35,
+    trueColor: kDxfWarnRgb,
+  );
 
   final area = sheet.drawingAreaFor(rows.length, noteCount: 5);
   final list = walls.take(6).toList();

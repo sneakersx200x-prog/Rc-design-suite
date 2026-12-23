@@ -54,6 +54,10 @@ class _StairsScreenState extends State<StairsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // The stair is designed to the cover the cover module decides, so the
+    // covers are read before the design is: the screen and the sheet then print
+    // the same number for the same reason.
+    _project.covers = coverInputsFromAppState();
     final l = layout;
     return SheetScaffold(
       title: 'Stairs',

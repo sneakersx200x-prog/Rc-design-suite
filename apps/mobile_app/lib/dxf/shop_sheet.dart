@@ -16,6 +16,27 @@ import 'dxf_document.dart';
 
 /// One row of the bar schedule: a mark, a bar, a count, a spacing, a length and
 /// the weight that follows from them.
+/// The shapes a schedule on this set draws. Straight for a bar that is cut and
+/// placed; cranked for a bar that follows a change of level, which is the one
+/// shape a stair cannot be built without.
+enum BarShape {
+  /// A straight cut bar, anchored by bond alone.
+  straight,
+
+  /// A straight bar with a 90 degree hook at one end: the anchorage into a
+  /// support that bond alone cannot give.
+  hooked,
+
+  /// A bar bent to follow a change of level: the stair's crank.
+  cranked,
+
+  /// The bar that holds the main steel where it was put.
+  distribution,
+
+  /// A closed link with its two 135 degree hooks at one corner.
+  stirrup,
+}
+
 class BarRow {
   const BarRow({
     required this.mark,
@@ -25,6 +46,7 @@ class BarRow {
     required this.lengthMm,
     required this.purpose,
     this.quantity = 1,
+    this.shape = BarShape.straight,
   });
 
   final String mark;
@@ -33,6 +55,10 @@ class BarRow {
   final double spacingMm;
   final double lengthMm;
   final String purpose;
+
+  /// The bar's own shape, so the schedule can draw it: a cutter bends to a
+  /// shape, not to a row of numbers.
+  final BarShape shape;
 
   /// How many identical elements share this mark. Two columns with the same
   /// section, the same bars and the same storey are one mark with a count, not
@@ -100,12 +126,37 @@ class BarRow {
 
 /// A sheet: frame, title block, bar schedule, notes, and the drawing area the
 /// sheet's own view fills.
+/// The paper a sheet prints on. A3 is the set's paper: it is what an office
+/// printer takes and what a man can carry up a stair. A2 is for the one sheet
+/// that has more on it than an A3 can hold at a readable size, and a sheet says
+/// on its own title block which of them it is.
+enum SheetPaper {
+  a3(420, 297, 'A3'),
+  a2(594, 420, 'A2');
+
+  const SheetPaper(this.widthMm, this.heightMm, this.label);
+
+  final double widthMm, heightMm;
+
+  /// The word printed in the title block.
+  final String label;
+}
+
+/// Every sheet's own bar rows, by sheet number, recorded as the sheet is built.
+///
+/// The unified schedule is assembled from this and from nothing else, so a row
+/// it prints is a row a sheet prints: two tables that disagree about the same
+/// bar is the one thing a bar schedule must never be.
+final Map<String, List<BarRow>> sheetBarRows = {};
+
 class ShopSheet {
   ShopSheet({
     required this.projectName,
     required this.number,
     required this.title,
     required this.scale,
+    this.paper = SheetPaper.a3,
+    this.notToScale = false,
     this.revision = 'A',
     this.date,
     this.isDemo = true,
@@ -128,11 +179,16 @@ class ShopSheet {
   /// are sized for what they hold.
   int _noteCount = 0;
 
-  /// Paper, mm.
-  static const double paperW = 420, paperH = 297;
+  /// The paper this sheet prints on.
+  final SheetPaper paper;
 
-  double get w => paperW * scale;
-  double get h => paperH * scale;
+  /// A sheet that carries a table and no drawing is not drawn to a scale, and
+  /// `SCALE 1:100` over an empty drawing area is a promise the sheet does not
+  /// keep.
+  final bool notToScale;
+
+  double get w => paper.widthMm * scale;
+  double get h => paper.heightMm * scale;
 
   /// The sheet as it prints: one unit is one millimetre of the drawing.
   double get textMm => 2.5 * scale;
@@ -142,7 +198,7 @@ class ShopSheet {
   /// breaks the table; what still has to change with it is every sheet's
   /// drawing area, which must be asked for with the schedule and notes it
   /// actually has (drawingAreaFor) rather than the empty one.
-  double get smallMm => 1.8 * scale;
+  double get smallMm => 2.5 * scale;
 
   double get margin => 6.0 * scale;
   double get titleW => 100.0 * scale;
@@ -217,7 +273,7 @@ class ShopSheet {
   }) {
     final doc = DxfDocument(title: 'Sheet $number');
     addElementLayers(doc);
-    doc.layer('SHEET', 7);
+    doc.layer('SHEET', kDxfBlack, lineWeightMm: 0.25);
 
     doc.rect(0, 0, w, h, layer: DxfLayers.title);
     doc.rect(margin, margin, w - 2 * margin, h - 2 * margin, layer: 'SHEET');
@@ -225,6 +281,7 @@ class ShopSheet {
     _noteCount = notes.length;
     _builtBars = bars.length;
     _builtNotes = notes.length;
+    sheetBarRows[number] = bars;
     _titleBlock(doc);
     _schedule(doc, bars);
     _notes(doc, notes, levelLine: levelLine, coverLine: coverLine);
@@ -241,12 +298,36 @@ class ShopSheet {
     number: number,
     title: title,
     scale: scale,
+    paper: paper,
+    notToScale: notToScale,
     revision: revision,
     date: date,
     isDemo: isDemo,
   );
 
   void _schedule(DxfDocument doc, List<BarRow> bars) {
+    // No rows, no table: a schedule header over nothing and a total of 0 kg is
+    // a sheet telling a man there is no steel in the stair.
+    if (bars.isEmpty) {
+      // A schedule with nothing in it reads as a sheet with no steel in it. The
+      // cell says where the numbers come from instead.
+      final top = margin + notesStripH(_noteCount) + tableStripH(1);
+      doc.text(
+        'BAR SCHEDULE',
+        x: margin,
+        y: top - smallMm * 1.6,
+        heightMm: smallMm,
+        layer: DxfLayers.title,
+      );
+      doc.text(
+        'per project inputs',
+        x: margin,
+        y: top - smallMm * 3.4,
+        heightMm: smallMm,
+        layer: DxfLayers.text,
+      );
+      return;
+    }
     final top = margin + notesStripH(_noteCount) + tableStripH(bars.length);
     final bottom = margin + notesStripH(_noteCount);
     final x0 = margin;
@@ -269,7 +350,15 @@ class ShopSheet {
 
     final blocks = tableBlocks(bars.length);
     final perBlock = (bars.length / blocks).ceil();
-    final blockW = width / blocks;
+    // The block is as wide as its columns need and no wider: a five-row table
+    // stretched across an A3 puts a hand's width between SPACING and LENGTH,
+    // and a table read across a gap is a table read twice.
+    final rowH0 = smallMm * 1.5;
+    final wanted = smallMm * 0.62 * 96; // the columns' own widths, in text
+    final blockW = math.min(
+      width / blocks,
+      math.max(wanted, width / blocks * 0.55),
+    );
     final rowH = smallMm * 1.5;
 
     // The rows read across the sheet in blocks: the first block is the first
@@ -302,6 +391,7 @@ class ShopSheet {
       }
 
       cell('MARK', 0.01);
+      cell('SHAPE', 0.245, right: true);
       cell('BAR', 0.36, right: true);
       cell('No', 0.47, right: true);
       cell('SPACING', 0.62, right: true);
@@ -314,6 +404,9 @@ class ShopSheet {
         final r = bars[i];
         subtotal += r.weightKg;
         cell(r.printedMark, 0.01, size: smallMm);
+        // The bar's own shape, drawn at the row's height: a straight bar is a
+        // line, a cranked one is the two legs and the slope between them.
+        drawBarShape(doc, r.shape, x: bx + blockW * 0.20, y: y, h: rowH * 0.55);
         cell('phi ${r.diaMm.toStringAsFixed(0)}', 0.36, right: true);
         cell('${r.count}', 0.47, right: true);
         cell(
@@ -357,6 +450,7 @@ class ShopSheet {
     final x = margin + textMm;
     // The notes live in the foot strip, left of the title block: a note that
     // runs under the title block is a note nobody prints.
+    final notesWidth = w - 2 * margin - titleW - textMm * 2;
 
     // The bottom-up order: the notes sit at the foot, and the level and cover
     // above them, so a man reading the sheet's foot reads what it was built
@@ -415,6 +509,8 @@ void drawTitleBlock(
   required String number,
   required String title,
   required int scale,
+  SheetPaper paper = SheetPaper.a3,
+  bool notToScale = false,
   String revision = 'A',
   DateTime? date,
   bool isDemo = true,
@@ -440,6 +536,77 @@ void drawTitleBlock(
       ? ''
       : '${d.year}-${d.month.toString().padLeft(2, '0')}-'
             '${d.day.toString().padLeft(2, '0')}';
-  row('SCALE 1:$scale     Rev $revision   $stamp');
-  row('ECP 203-2025   ASTRUCT${isDemo ? '   DEFAULT MODEL' : ''}');
+  // The paper is part of the drawing's identity: a sheet printed on the wrong
+  // size is a drawing at the wrong scale, and the block has to say which it is.
+  row(
+    '${notToScale ? 'N.T.S.' : 'SCALE 1:$scale'}   ${paper.label}   '
+    'Rev $revision   $stamp',
+  );
+  row('ECP 203-2025   ASTRUCT');
+}
+
+/// The shape a scheduled bar is bent to, drawn beside its row: a line for a
+/// straight bar, and the two legs with the slope between them for a cranked
+/// one. Small, but it is the difference between a list and a cutting list.
+void drawBarShape(
+  DxfDocument doc,
+  BarShape shape, {
+  required double x,
+  required double y,
+  required double h,
+  String layer = DxfLayers.bars,
+}) {
+  // Wide enough to read the bend at the sheet's smallest printed size: a shape
+  // cell is a pictogram, and a pictogram the size of a dash says nothing.
+  final w = h * 2.8;
+  final mid = y + h * 0.5;
+  final hook = h * 0.62;
+  switch (shape) {
+    case BarShape.straight:
+      // The bar, and its two cut ends: a bare rule across the cell reads as a
+      // table line, not as a bar that is cut to a length.
+      doc.line(x, mid, x + w, mid, layer: layer);
+      doc.line(x, mid - h * 0.22, x, mid + h * 0.22, layer: layer);
+      doc.line(x + w, mid - h * 0.22, x + w, mid + h * 0.22, layer: layer);
+    case BarShape.hooked:
+      doc.line(x + hook * 0.55, mid + hook, x + hook * 0.55, mid, layer: layer);
+      doc.line(x + hook * 0.55, mid, x + w, mid, layer: layer);
+    case BarShape.cranked:
+      // The bottom leg, the bend up the slope, and the top leg: the bar as it
+      // is bent, not as it would be cut.
+      doc.line(x, y + h * 0.18, x + w * 0.30, y + h * 0.18, layer: layer);
+      doc.line(
+        x + w * 0.30,
+        y + h * 0.18,
+        x + w * 0.66,
+        y + h * 0.82,
+        layer: layer,
+      );
+      doc.line(x + w * 0.66, y + h * 0.82, x + w, y + h * 0.82, layer: layer);
+    case BarShape.distribution:
+      doc.line(x, mid, x + w, mid, layer: layer);
+      for (var i = 0; i < 3; i++) {
+        doc.circle(x + w * (0.2 + i * 0.3), mid, h * 0.20, layer: layer);
+      }
+    case BarShape.stirrup:
+      // A closed link: the four sides, and the two hooks that tie it at one
+      // corner, each turned 135 degrees past the corner.
+      final lw = w * 0.55, lh = h * 0.72;
+      final bx = x + w * 0.06, by = y + h * 0.12;
+      doc.rect(bx, by, lw, lh, layer: layer);
+      doc.line(
+        bx + lw * 0.55,
+        by + lh,
+        bx + lw * 0.72,
+        by + lh * 0.55,
+        layer: layer,
+      );
+      doc.line(
+        bx + lw * 0.72,
+        by + lh,
+        bx + lw * 0.89,
+        by + lh * 0.55,
+        layer: layer,
+      );
+  }
 }

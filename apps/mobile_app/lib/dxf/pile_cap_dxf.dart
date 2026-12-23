@@ -63,7 +63,7 @@ class PileCapDxf {
         doc.line(cover, y, l - cover, y, layer: DxfLayers.bars);
       }
       for (var x = cover; x <= l - cover; x += design.spacingX) {
-        doc.line(x, cover, x, w - cover, layer: DxfLayers.links);
+        doc.line(x, cover, x, w - cover, layer: DxfLayers.mesh);
       }
     }
 
@@ -243,7 +243,7 @@ class PileCapDxf {
         : '${d.year}-${d.month.toString().padLeft(2, '0')}-'
               '${d.day.toString().padLeft(2, '0')}';
     doc.text(
-      'Rev $revision   $stamp${isDemo ? '   DEFAULT MODEL' : ''}',
+      'Rev $revision   $stamp',
       x: 0,
       y: y - 620,
       heightMm: 75,

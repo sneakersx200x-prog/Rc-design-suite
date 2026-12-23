@@ -3,6 +3,7 @@ import 'package:pdf/widgets.dart' as pw;
 
 import '../column_engine.dart';
 import 'report_fonts.dart';
+import 'drawing_palette.dart';
 import 'report_shell.dart';
 
 /// One column group as a sheet: the numbers it was designed from, the section
@@ -411,11 +412,10 @@ class ColumnPdfReport {
     final ox = (size.x - w) / 2, oy = (size.y - d) / 2;
 
     final ink = ReportShell.ink;
-    final muted = ReportShell.muted;
 
     canvas
-      ..setColor(ink)
-      ..setLineWidth(1.1)
+      ..setColor(DrawingPalette.ink)
+      ..setLineWidth(DrawingPalette.strokeOutline)
       ..drawRect(ox, oy, w, d)
       ..strokePath();
 
@@ -423,8 +423,8 @@ class ColumnPdfReport {
     final cover = config.coverMm * scale;
     final sInset = cover + g.stirrupDiaMm * scale / 2;
     canvas
-      ..setColor(muted)
-      ..setLineWidth(0.7)
+      ..setColor(DrawingPalette.links)
+      ..setLineWidth(DrawingPalette.strokeLinks)
       ..drawRect(ox + sInset, oy + sInset, w - 2 * sInset, d - 2 * sInset)
       ..strokePath();
 
@@ -440,7 +440,7 @@ class ColumnPdfReport {
     final kH = (n + 4) ~/ 2 - kB;
     final xs = _spread(ox + barInset, ox + w - barInset, kB);
     final ys = _spread(oy + barInset, oy + d - barInset, kH < 2 ? 2 : kH);
-    canvas.setColor(ink);
+    canvas.setColor(DrawingPalette.mainSteel);
     for (final x in xs) {
       for (final y in [oy + barInset, oy + d - barInset]) {
         canvas.drawEllipse(x, y, r, r);

@@ -12,6 +12,7 @@ import 'package:pdf/widgets.dart' as pw;
 
 import '../wall_engine.dart';
 import 'report_fonts.dart';
+import 'drawing_palette.dart';
 import 'report_shell.dart';
 
 class WallPdfReport {
@@ -298,12 +299,13 @@ class WallPdfReport {
 
     // The wall's own outline, and its vertical bars inside.
     canvas
-      ..setColor(ink)
-      ..setLineWidth(1.1)
+      ..setColor(DrawingPalette.ink)
+      ..setLineWidth(DrawingPalette.strokeOutline)
       ..drawRect(ox, oy, wPix, hPix)
       ..strokePath()
-      ..setColor(muted)
-      ..setLineWidth(0.5);
+      // The vertical bars, in the steel's own colour.
+      ..setColor(DrawingPalette.mainSteel)
+      ..setLineWidth(DrawingPalette.strokeMain * 0.6);
     const bars = 6;
     for (var i = 1; i < bars; i++) {
       final x = ox + wPix * i / bars;

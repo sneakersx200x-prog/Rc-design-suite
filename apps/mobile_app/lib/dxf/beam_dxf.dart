@@ -28,6 +28,9 @@ class BeamDxf {
     this.revision = 'A',
     this.date,
     this.isDemo = true,
+    this.textScale = 1.0,
+    this.drawText = true,
+    this.dimTextMm = 75,
   });
 
   final BeamLine line;
@@ -37,6 +40,25 @@ class BeamDxf {
   final String revision;
   final DateTime? date;
   final bool isDemo;
+
+  /// Grows the words and the room they take together. Every gap that exists to
+  /// separate two lines is a multiple of the text size, not a fixed number of
+  /// millimetres: a drawing whose words are enlarged into fixed gaps is a
+  /// drawing whose lines run into each other.
+  final double textScale;
+
+  /// When false the drawing is its geometry only: no labels, no title block.
+  /// The sheet that places it writes the words at its own size, so a beam on an
+  /// A3 prints its numbers at 2.5 mm instead of at whatever the drawing's scale
+  /// happens to leave.
+  final bool drawText;
+
+  /// The dimension numbers' height, in the drawing's own units. The sheet sets
+  /// it from the scale it will print at.
+  final double dimTextMm;
+
+  /// A length that exists to hold a word: it grows with the words.
+  double _t(double mm) => mm * textScale;
 
   DxfDocument build() {
     final doc = DxfDocument(title: 'Beam ${line.name}');
@@ -49,8 +71,10 @@ class BeamDxf {
     _elevation(doc, length: span, depth: h);
     final sectionX = span + 1200;
     _section(doc, x: sectionX, y: 0, b: b, h: h);
-    _labels(doc, x: sectionX, y: 0, b: b, h: h);
-    _title(doc, width: sectionX + b + 900);
+    if (drawText) {
+      _labels(doc, x: sectionX, y: 0, b: b, h: h);
+      _title(doc, width: sectionX + b + 900);
+    }
 
     return doc;
   }
@@ -63,13 +87,15 @@ class BeamDxf {
     required double depth,
   }) {
     final bars = BeamBarCall.of(design, inputs);
-    doc.text(
-      'ELEVATION',
-      x: 0,
-      y: depth + 320,
-      heightMm: 120,
-      layer: DxfLayers.text,
-    );
+    if (drawText) {
+      doc.text(
+        'ELEVATION',
+        x: 0,
+        y: depth + _t(320),
+        heightMm: _t(120),
+        layer: DxfLayers.text,
+      );
+    }
     doc.line(0, 0, length, 0, layer: DxfLayers.concrete);
     doc.line(0, depth, length, depth, layer: DxfLayers.concrete);
     doc.line(0, 0, 0, depth, layer: DxfLayers.concrete);
@@ -109,42 +135,52 @@ class BeamDxf {
       a: DxfPoint(0, 0),
       b: DxfPoint(length, 0),
       axis: DxfDimAxis.x,
-      lineAtMm: -400,
+      lineAtMm: _t(-400),
       layer: DxfLayers.dims,
+      textHeightMm: dimTextMm,
+      arrowMm: _t(35),
     );
     doc.dimension(
       a: DxfPoint(0, 0),
       b: DxfPoint(0, depth),
       axis: DxfDimAxis.y,
-      lineAtMm: -300,
+      lineAtMm: _t(-300),
       layer: DxfLayers.dims,
+      textHeightMm: dimTextMm,
+      arrowMm: _t(35),
     );
     // The link spacing, as a note on the beam: it is a repeated dimension, and a
     // chain of forty dimensions across a beam is unreadable.
-    doc.text(
-      'LINKS phi ${_whole(design.stirrupBarMm)} @ ${_whole(spacing)} c/c',
-      x: 0,
-      y: depth + 120,
-      heightMm: 70,
-      layer: DxfLayers.text,
-    );
+    if (drawText) {
+      doc.text(
+        'LINKS phi ${_whole(design.stirrupBarMm)} @ ${_whole(spacing)} c/c',
+        x: 0,
+        y: depth + _t(120),
+        heightMm: _t(70),
+        layer: DxfLayers.text,
+      );
+    }
     // The bar rows, called out where each one governs: the top steel over the
     // support, the bottom steel at mid-span. A label in the middle for both
     // says the wrong thing about the top row, which is not the mid-span steel.
-    doc.text(
-      '${bars.top.label}   As ${_whole(bars.top.requiredMm2)}',
-      x: inset + 40,
-      y: topBarY + 70,
-      heightMm: 70,
-      layer: DxfLayers.text,
-    );
-    doc.text(
-      '${bars.bottom.label}   As ${_whole(bars.bottom.requiredMm2)}',
-      x: length * 0.5,
-      y: bottomBarY - 140,
-      heightMm: 70,
-      layer: DxfLayers.text,
-    );
+    if (drawText) {
+      doc.text(
+        '${bars.top.label}   As ${_whole(bars.top.requiredMm2)}',
+        x: inset + 40,
+        y: topBarY + _t(70),
+        heightMm: _t(70),
+        layer: DxfLayers.text,
+      );
+    }
+    if (drawText) {
+      doc.text(
+        '${bars.bottom.label}   As ${_whole(bars.bottom.requiredMm2)}',
+        x: length * 0.5,
+        y: bottomBarY - _t(140),
+        heightMm: _t(70),
+        layer: DxfLayers.text,
+      );
+    }
   }
 
   /// The section: outline, link, two bars top and two bottom, the two
@@ -157,13 +193,15 @@ class BeamDxf {
     required double h,
   }) {
     final bars = BeamBarCall.of(design, inputs);
-    doc.text(
-      'SECTION',
-      x: x,
-      y: y + h + 320,
-      heightMm: 120,
-      layer: DxfLayers.text,
-    );
+    if (drawText) {
+      doc.text(
+        'SECTION',
+        x: x,
+        y: y + h + _t(320),
+        heightMm: _t(120),
+        layer: DxfLayers.text,
+      );
+    }
     doc.rect(x, y, b, h, layer: DxfLayers.concrete);
 
     final inset = inputs.coverMm + design.stirrupBarMm / 2;
@@ -201,15 +239,19 @@ class BeamDxf {
       a: DxfPoint(x, y),
       b: DxfPoint(x + b, y),
       axis: DxfDimAxis.x,
-      lineAtMm: y - 420,
+      lineAtMm: y - _t(420),
       layer: DxfLayers.dims,
+      textHeightMm: dimTextMm,
+      arrowMm: _t(35),
     );
     doc.dimension(
       a: DxfPoint(x, y),
       b: DxfPoint(x, y + h),
       axis: DxfDimAxis.y,
-      lineAtMm: x - 320,
+      lineAtMm: x - _t(320),
       layer: DxfLayers.dims,
+      textHeightMm: dimTextMm,
+      arrowMm: _t(35),
     );
   }
 
@@ -221,8 +263,9 @@ class BeamDxf {
     required double h,
   }) {
     final bars = BeamBarCall.of(design, inputs);
-    var at = y - 800;
+    var at = y - _t(800);
     void row(String s, {double size = 80}) {
+      size = _t(size);
       doc.text(s, x: x, y: at, heightMm: size, layer: DxfLayers.text);
       at -= size * 1.8;
     }
@@ -234,20 +277,20 @@ class BeamDxf {
   }
 
   void _title(DxfDocument doc, {required double width}) {
-    final y = -1900.0;
+    final y = -_t(1900);
     doc.line(0, y, width, y, layer: DxfLayers.title);
     doc.text(
       'BEAM ${line.name}   SECTION AND ELEVATION   (mm)',
       x: 0,
-      y: y - 300,
-      heightMm: 150,
+      y: y - _t(300),
+      heightMm: _t(150),
       layer: DxfLayers.title,
     );
     doc.text(
       'Project: $projectName',
       x: 0,
-      y: y - 480,
-      heightMm: 90,
+      y: y - _t(480),
+      heightMm: _t(90),
       layer: DxfLayers.title,
     );
     final d = date;
@@ -256,17 +299,17 @@ class BeamDxf {
         : '${d.year}-${d.month.toString().padLeft(2, '0')}-'
               '${d.day.toString().padLeft(2, '0')}';
     doc.text(
-      'Rev $revision   $stamp${isDemo ? '   DEFAULT MODEL' : ''}',
+      'Rev $revision   $stamp',
       x: 0,
-      y: y - 620,
-      heightMm: 75,
+      y: y - _t(620),
+      heightMm: _t(75),
       layer: DxfLayers.title,
     );
     doc.text(
       'ECP 203-2025   ASTRUCT',
       x: 0,
-      y: y - 740,
-      heightMm: 75,
+      y: y - _t(740),
+      heightMm: _t(75),
       layer: DxfLayers.title,
     );
   }
