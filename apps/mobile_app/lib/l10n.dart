@@ -9,6 +9,8 @@ import 'app_state.dart';
 // silently blank.
 
 const Map<String, String> _ar = {
+  // Footings: the cover the screen prints, with its table and its page.
+  'The cover is exposure class {0}: {1} mm from Table 4-13 p 4-72, the general column for beams, columns and footings, and never less than the largest bar. {2} governs.': 'الغطا لقسم التعرض \u2068{0}\u2069: \u2068{1}\u2069 مم من جدول ٤-١٣ ص ٤-٧٢، العمود العام للكمرات والأعمدة والقواعد، ومش أقل من أكبر سيخ. \u2068{2}\u2069 هو الحاكم.',
   // Stairs
   'The other tabs are empty because there is no stair: the space refused this one, and a schedule drawn for it would be a schedule for a stair the opening cannot hold. Change the opening or the floor height and the tabs fill in.': 'التلات تابات التانية فاضية لأنه مفيش سلم: المساحة رفضته، وجدول مرسوم له يبقى جدول لسلم الفتحة مش شايلاه. غيّر الفتحة أو منسوب الدور والتابات تتملي.',
   'A cantilever puts every main bar at the top face, over the beam it hangs from. The other three put them at the bottom with a crank at the kink.': 'الكابولي بيحط كل الأسياخ الرئيسية في الوش العلوي، فوق الكمرة اللي معلّق منها. والتلاتة التانيين بيحطوها في الوش السفلي بمقص عند الكسر.',

@@ -91,7 +91,7 @@ void main() {
     expect(barsForArea(1885, 20), 7);
     expect(beam.clearMm, closeTo(7.333, 1e-3));
     expect(beam.pass, isFalse);
-    expect(beam.line, contains('مش هتتصب'));
+    expect(beam.line, contains('مش هيتصب'));
     expect(beam.fixes, isNotEmpty);
   });
 
