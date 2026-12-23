@@ -30,12 +30,20 @@ class BeamResult {
     this.count,
     this.devLen,
     this.stirrupKg,
+    this.qUmax,
   );
   final double dBottom, dTop, asMin, asPos, asNegLeft, asNegRight;
   final double muLimTop, q, qcu;
   final String qBoundary, asBoundary;
   final double sSupport, sCalc, sMax, asv, asvReq, count, devLen, stirrupKg;
+
+  /// Eq 4-27: the ceiling on the shear stress a section may carry at all,
+  /// MIN(0.70 sqrt(fcu/gamma_c), 4.4) N/mm2. Above it the concrete itself is
+  /// the failure and no stirrup spacing saves the section, so the design stops
+  /// instead of printing an s under a green tick.
+  final double qUmax;
   bool get shearOk => q <= qcu;
+  bool get sectionOk => q <= qUmax;
   bool get flexureOk => muLimTop > 0;
 }
 
@@ -87,6 +95,37 @@ BeamResult designBeam({
     final x = dB - sqrtOf(maxOf2(0, dB * dB - 2 * web));
     asPosFlex = (fcd * (bf - width) * depth + fcd * width * x) / fyd;
   }
+  // Eq 4-27, p.4-21, and the same cell the sheet uses: Inputs!C185 =
+  // MIN(0.7*SQRT(fcu/gam_c),4.4), gam_c = 1.5, which gives 3.130 at fcu 30.
+  final qUmax = minOf2(0.70 * sqrtOf(fcu / 1.5), 4.4);
+  if (q > qUmax) {
+    // The section is too small in shear. Everything downstream of this point
+    // assumes the concrete can carry what is left of the stress, so none of it
+    // is computed: no s, no count, no weight, no PASS.
+    return BeamResult(
+      dB,
+      dT,
+      asMin,
+      asPosFlex > asMin ? asPosFlex : asMin,
+      flexureAs(muNegLeft, dT, fcd, fyd, b: width),
+      flexureAs(muNegRight, dT, fcd, fyd, b: width),
+      kKlim * fcd * width * dT * dT / 1e6,
+      q,
+      qcu,
+      'FAIL | qu ${q.toStringAsFixed(2)} > q_umax ${qUmax.toStringAsFixed(2)} N/mm2 '
+          '(ratio ${(q / qUmax).toStringAsFixed(2)}, Eq 4-27): the section is too small in shear',
+      'no s: stirrups cannot carry a stress over q_umax, so no spacing is given',
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      qUmax,
+    );
+  }
   final asv = stirrupLegs * 3.141592653589793 * stirrupBar * stirrupBar / 4;
   final fyds = fys / 1.15;
   // BO8, long-span branch: the denominator is MAX(0.001, 0.4/MIN(fys,420),
@@ -135,5 +174,6 @@ BeamResult designBeam({
     count,
     devLen,
     stirrupKg,
+    qUmax,
   );
 }

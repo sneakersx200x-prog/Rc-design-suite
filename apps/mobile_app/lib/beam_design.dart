@@ -80,6 +80,7 @@ class BeamDesign {
     required this.muKNm,
     required this.qMPa,
     required this.qcuMPa,
+    required this.qUmaxMPa,
     required this.stirrupSpacingMm,
     required this.stirrupMaxSpacingMm,
     required this.dBottomMm,
@@ -103,6 +104,10 @@ class BeamDesign {
   final double asPosMm2, asNegMm2, asMinMm2;
   final double muLimKNm, muKNm;
   final double qMPa, qcuMPa;
+
+  /// Eq 4-27's ceiling on the shear stress, shown beside q on the card whether
+  /// or not it governs, so the margin (or its absence) is visible.
+  final double qUmaxMPa;
   final double stirrupSpacingMm;
 
   /// The spacing the minimum shear reinforcement would allow, which is not the
@@ -150,10 +155,21 @@ class BeamDesign {
   bool get shearOk => stirrupSpacingMm >= 75;
 
   /// What the shear row says, without a bare FAIL next to a finished section.
-  String get shearLine => qMPa <= qcuMPa
-      ? '${qMPa.toStringAsFixed(2)} MPa against ${qcuMPa.toStringAsFixed(2)} MPa, concrete alone carries it'
-      : '${qMPa.toStringAsFixed(2)} MPa against ${qcuMPa.toStringAsFixed(2)} MPa, stirrups carry the excess '
-            'at ${stirrupSpacingMm.toStringAsFixed(0)} mm centres';
+  String get shearLine {
+    if (qUmaxMPa > 0 && qMPa > qUmaxMPa) {
+      return 'q ${qMPa.toStringAsFixed(2)} MPa over q_umax ${qUmaxMPa.toStringAsFixed(2)} MPa '
+          '(ratio ${(qMPa / qUmaxMPa).toStringAsFixed(2)}, Eq 4-27): the section is too small in '
+          'shear, and no stirrup spacing is given for it';
+    }
+    final carried = qMPa <= qcuMPa
+        ? '${qMPa.toStringAsFixed(2)} MPa against ${qcuMPa.toStringAsFixed(2)} MPa, concrete alone carries it'
+        : '${qMPa.toStringAsFixed(2)} MPa against ${qcuMPa.toStringAsFixed(2)} MPa, stirrups carry the excess '
+              'at ${stirrupSpacingMm.toStringAsFixed(0)} mm centres';
+    return qUmaxMPa > 0
+        ? '$carried · q_umax ${qUmaxMPa.toStringAsFixed(2)} MPa (Eq 4-27)'
+        : carried;
+  }
+
   bool get flexureOk => muLimKNm >= muKNm;
   double get asGoverningMm2 => asPosMm2 > asNegMm2 ? asPosMm2 : asNegMm2;
 }
@@ -379,6 +395,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
       muKNm: mu,
       qMPa: 0,
       qcuMPa: 0,
+      qUmaxMPa: 0,
       stirrupSpacingMm: 0,
       stirrupMaxSpacingMm: 0,
       dBottomMm: 0,
@@ -448,6 +465,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
     muLimKNm: chosen.muLimTop,
     muKNm: mu,
     qMPa: chosen.q,
+    qUmaxMPa: chosen.qUmax,
     qcuMPa: chosen.qcu,
     stirrupSpacingMm: spacing,
     stirrupMaxSpacingMm: chosen.sMax,
@@ -490,6 +508,7 @@ final _dummy = BeamResult(
   0,
   '',
   '',
+  0,
   0,
   0,
   0,
