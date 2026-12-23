@@ -841,6 +841,8 @@ const Map<String, String> _ar = {
   'The update is downloaded, but the phone did not open the install screen.':
       'التحديث اتنزّل، بس الموبايل مافتحش شاشة التثبيت.',
   'No connection.': 'مفيش اتصال بالنت.',
+  'The file did not match what was published, so it was deleted and nothing was installed.':
+      'الملف مش مطابق للنسخة المنشورة، فاتحذف ومفيش حاجة اتثبتت.',
   'The release file is not there.': 'ملف الإصدار مش موجود.',
   'No room on the phone for it.': 'مفيش مساحة على الموبايل.',
   'The server answered with an error.': 'السيرفر رد بخطأ.',

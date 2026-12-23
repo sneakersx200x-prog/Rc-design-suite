@@ -16,6 +16,7 @@ import 'release_manifest.dart';
 typedef ApkDownloader = Future<DownloadResult> Function(
   String url, {
   required void Function(int received, int total) onProgress,
+  String expectedSha256,
 });
 
 typedef ApkInstaller = Future<InstallOutcome> Function(String path);
@@ -99,6 +100,7 @@ class _UpdateDialogState extends State<UpdateDialog> {
     });
     final result = await _download(
       widget.release.downloadUrl,
+      expectedSha256: widget.release.sha256,
       onProgress: (received, total) {
         if (!mounted || _attempt != attempt) return;
         setState(() {
@@ -219,13 +221,14 @@ class _UpdateDialogState extends State<UpdateDialog> {
   /// already said it.
   String _reason() {
     if (_failedAtTheInstall()) return '';
+    if (_failure?.failure == DownloadFailure.corrupt) return '';
     return switch (_failure?.failure ?? DownloadFailure.server) {
       DownloadFailure.noNetwork => tr('No connection.'),
       DownloadFailure.notFound => tr('The release file is not there.'),
       DownloadFailure.disk => tr('No room on the phone for it.'),
       DownloadFailure.server ||
       DownloadFailure.none => tr('The server answered with an error.'),
-      DownloadFailure.unsupported => '',
+      DownloadFailure.unsupported || DownloadFailure.corrupt => '',
     };
   }
 

@@ -13,6 +13,7 @@ class ReleaseInfo {
   const ReleaseInfo({
     required this.version,
     required this.downloadUrl,
+    this.sha256 = '',
     this.notes = '',
     this.pageUrl = '',
   });
@@ -22,6 +23,10 @@ class ReleaseInfo {
 
   /// The APK itself, as the release publishes it.
   final String downloadUrl;
+
+  /// The published SHA-256 of the APK, lower-case hex, empty when the release
+  /// does not publish one. A file that does not match it is never installed.
+  final String sha256;
 
   /// What the release says changed. Empty when it says nothing.
   final String notes;
@@ -47,6 +52,7 @@ class ReleaseInfo {
     final assets = decoded['assets'];
     if (assets is! List) return null;
     String? apk;
+    var digest = '';
     for (final asset in assets) {
       if (asset is! Map) continue;
       final name = asset['name'];
@@ -55,6 +61,12 @@ class ReleaseInfo {
       if (!name.toLowerCase().endsWith('.apk')) continue;
       if (!url.startsWith('https://')) continue;
       apk = url;
+      // GitHub publishes "sha256:<hex>" beside every asset it stores. It is
+      // what makes a downloaded file checkable before it is installed.
+      final published = asset['digest'];
+      if (published is String && published.startsWith('sha256:')) {
+        digest = published.substring('sha256:'.length).toLowerCase();
+      }
       break;
     }
     if (apk == null) return null;
@@ -63,6 +75,7 @@ class ReleaseInfo {
     return ReleaseInfo(
       version: bareVersion(tag),
       downloadUrl: apk,
+      sha256: digest,
       notes: notes is String ? notes : '',
       pageUrl: page is String ? page : '',
     );

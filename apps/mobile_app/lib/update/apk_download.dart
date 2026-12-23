@@ -9,10 +9,19 @@ import 'apk_download_io.dart'
 /// It runs inside the app and not in a browser: the file has to be on the phone
 /// for the package installer to see it, and a browser download leaves it in a
 /// folder the app cannot hand over.
+/// [expectedSha256] is the digest the release published for this file. When it
+/// is not empty the bytes are hashed as they arrive and a file that does not
+/// match is deleted instead of offered: an APK that fails its hash is never
+/// handed to the installer.
 Future<DownloadResult> downloadApk(
   String url, {
   required void Function(int received, int total) onProgress,
-}) => impl.downloadApk(url, onProgress: onProgress);
+  String expectedSha256 = '',
+}) => impl.downloadApk(
+  url,
+  onProgress: onProgress,
+  expectedSha256: expectedSha256,
+);
 
 /// Removes APKs left by an earlier attempt, so a finished install does not
 /// leave a 24 MB file behind on his phone for ever.

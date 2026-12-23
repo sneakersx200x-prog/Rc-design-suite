@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 
 import 'download_report.dart';
+import 'sha256.dart';
 
 /// One name, so the sweep at launch knows which files are ours.
 const String kApkName = 'astruct-update.apk';
@@ -25,6 +26,7 @@ Future<Directory> _downloadDir() async {
 Future<DownloadResult> downloadApk(
   String url, {
   required void Function(int received, int total) onProgress,
+  String expectedSha256 = '',
 }) async {
   final Directory dir;
   try {
@@ -35,6 +37,7 @@ Future<DownloadResult> downloadApk(
   final target = File('${dir.path}/$kApkName');
   final partial = File('${dir.path}/$kApkName.part');
   final client = HttpClient()..connectionTimeout = const Duration(seconds: 15);
+  final hasher = expectedSha256.isEmpty ? null : Sha256();
   IOSink? sink;
   try {
     final request = await client
@@ -59,6 +62,7 @@ Future<DownloadResult> downloadApk(
     onProgress(0, total);
     await for (final chunk in response) {
       sink.add(chunk);
+      hasher?.add(chunk);
       received += chunk.length;
       onProgress(received, total);
     }
@@ -70,6 +74,14 @@ Future<DownloadResult> downloadApk(
         DownloadFailure.server,
         'stopped at $received of $total bytes',
       );
+    }
+    if (hasher != null) {
+      final actual = hasher.close();
+      if (actual != expectedSha256.toLowerCase()) {
+        // The bytes are not the published file. The partial is swept in the
+        // finally below, so nothing installable is left on the phone.
+        return DownloadResult.failed(DownloadFailure.corrupt, 'sha256 $actual');
+      }
     }
     if (await target.exists()) await target.delete();
     await partial.rename(target.path);

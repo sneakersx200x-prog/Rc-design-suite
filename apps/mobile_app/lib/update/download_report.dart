@@ -22,6 +22,10 @@ enum DownloadFailure {
   /// There was nowhere to put the file.
   disk,
 
+  /// The file arrived and is not the file that was published: the hash did not
+  /// match. It is deleted and never offered.
+  corrupt,
+
   /// This build has no downloader at all, which is the browser build.
   unsupported,
 }

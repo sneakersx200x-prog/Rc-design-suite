@@ -62,7 +62,7 @@ void main() {
     final gate = Completer<DownloadResult>();
     await tester.pumpWidget(
       _host(
-        download: (url, {required onProgress}) {
+        download: (url, {required onProgress, String expectedSha256 = ''}) {
           onProgress(4 * 1024 * 1024, 12 * 1024 * 1024);
           return gate.future;
         },
@@ -83,10 +83,11 @@ void main() {
     String? handed;
     await tester.pumpWidget(
       _host(
-        download: (url, {required onProgress}) async {
-          onProgress(2400, 2400);
-          return const DownloadResult.done('/tmp/astruct-update.apk');
-        },
+        download:
+            (url, {required onProgress, String expectedSha256 = ''}) async {
+              onProgress(2400, 2400);
+              return const DownloadResult.done('/tmp/astruct-update.apk');
+            },
         install: (path) async {
           handed = path;
           return InstallOutcome.started;
@@ -106,8 +107,11 @@ void main() {
   ) async {
     await tester.pumpWidget(
       _host(
-        download: (url, {required onProgress}) async =>
-            const DownloadResult.failed(DownloadFailure.disk),
+        download: (
+          url, {
+          required onProgress,
+          String expectedSha256 = '',
+        }) async => const DownloadResult.failed(DownloadFailure.disk),
       ),
     );
     await tester.pumpAndSettle();
@@ -124,8 +128,11 @@ void main() {
     var opened = false;
     await tester.pumpWidget(
       _host(
-        download: (url, {required onProgress}) async =>
-            const DownloadResult.done('/tmp/astruct-update.apk'),
+        download: (
+          url, {
+          required onProgress,
+          String expectedSha256 = '',
+        }) async => const DownloadResult.done('/tmp/astruct-update.apk'),
         install: (path) async => InstallOutcome.needsPermission,
         openSettings: () async {
           opened = true;
