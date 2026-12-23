@@ -157,10 +157,7 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
           )
         else
           Text(
-            _note ??
-                trf('{0} walls in this project, drawn above', [
-                  '${_fromProject.length}',
-                ]),
+            _note ?? _wallsLine(),
             style: TextStyle(
               fontFamily: 'Manrope',
               fontFamilyFallback: const ['NotoSansArabic'],
@@ -204,6 +201,21 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
             ),
           ),
       ],
+    );
+  }
+
+  /// What is on the surface and what the project holds, counted apart: a wall
+  /// with no place is still in the project and is not drawn here, and a label
+  /// that calls the drawing the project is a label that lies about the rest.
+  String _wallsLine() {
+    final stored = (projectWalls() ?? const <WallInput>[]).length;
+    final drawn = _fromProject.length;
+    if (drawn == stored) {
+      return trf('{0} walls in this project, drawn above', ['$drawn']);
+    }
+    return trf(
+      '{0} of {1} walls are placed on the plan: the rest have no place yet',
+      ['$drawn', '$stored'],
     );
   }
 
