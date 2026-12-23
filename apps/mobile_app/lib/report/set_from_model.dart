@@ -24,6 +24,7 @@ import 'punch_pdf.dart';
 import '../schedule_engine.dart';
 import '../punching_engine.dart';
 import '../wall_engine.dart';
+import '../app_state.dart';
 import '../cover_inputs.dart';
 
 /// The floor set for the project in the app: one document carrying a sheet for
@@ -43,10 +44,11 @@ SetPdfReport setForModel(
   WallConfig? wallConfig,
   CoverInputs covers = const CoverInputs(),
   List<String> movedOn = const [],
+  SlabSettings slab = const SlabSettings(),
 }) {
   final panels = <({String id, TwoWayDesign design})>[];
   for (final p in model.panels) {
-    final d = twoWayDesignFor(model, p);
+    final d = twoWayDesignFor(model, p, slab: slab);
     if (d != null) panels.add((id: p.id, design: d));
   }
   // The slab marks belong on the bar schedule too, and the panels are already
@@ -151,11 +153,12 @@ SetPdfReport setForModel(
               date: date,
               member: 'Two-way solid slab ${panels[i].id}',
               inputs: SlabInputs(
-                fcu: 30,
-                fy: 400,
-                cover: 20,
-                barDiameter: 10,
-                thickness: model.slabThicknessM * 1000,
+                fcu: slab.fcu ?? 0,
+                fy: slab.fy ?? 0,
+                cover: slab.cover ?? 0,
+                barDiameter: slab.barDiameter ?? 0,
+                thickness: (slab.thicknessMm ?? model.slabThicknessM * 1000),
+                durabilityCoverMm: slab.durabilityCoverMm,
               ),
               design: panels[i].design,
               isDemo: isDemo,
@@ -435,23 +438,33 @@ SetPdfReport setForModel(
 }
 
 /// The panel's two-way design, from the same engine call the slab screen makes.
-TwoWayDesign? twoWayDesignFor(BuildingModel model, PanelNode p) {
+TwoWayDesign? twoWayDesignFor(
+  BuildingModel model,
+  PanelNode p, {
+  required SlabSettings slab,
+}) {
   final lx = p.x1 - p.x0, ly = p.y1 - p.y0;
   final long = lx > ly ? lx : ly;
   final short = lx > ly ? ly : lx;
   if (short <= 0 || long / short >= 2) return null;
+  // Every number here is the project's own. These were constants (fcu 30,
+  // fy 400, cover 20, bar 10), so the sheet in the set was designed from
+  // numbers no screen showed and no project held. When the project has not set
+  // one, the panel is not designed: a page that cannot say what it was built
+  // from must not print a design.
+  if (!slab.complete) return null;
   return designTwoWaySolid(
     shortSpan: short,
     longSpan: long,
     wuKnm2: model.designLoadKnm2,
     wDeadKnm2: model.loads.slabSelfKnm2 + model.loads.sdlKnm2,
     wLiveKnm2: model.loads.liveKnm2,
-    fcu: 30,
-    fy: 400,
-    coverMm: 20,
-    barMm: 10,
+    fcu: slab.fcu!,
+    fy: slab.fy!,
+    coverMm: slab.cover!,
+    barMm: slab.barDiameter!,
     shortContinuity: 1,
     longContinuity: 1,
-    thicknessOverrideMm: model.slabThicknessM * 1000,
+    thicknessOverrideMm: slab.thicknessMm ?? model.slabThicknessM * 1000,
   );
 }

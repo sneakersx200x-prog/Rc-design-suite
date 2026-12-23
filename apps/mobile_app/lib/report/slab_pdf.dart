@@ -51,7 +51,16 @@ class SlabPdfReport {
   Map<String, String> printed() => {
     'strip.panel':
         '${design.shortSpan.toStringAsFixed(2)} × ${design.longSpan.toStringAsFixed(2)} m',
-    'strip.cover': '${inputs.cover.toStringAsFixed(0)} mm',
+    // The cover strip carries the check, not only the number: the provided
+    // cover against the greater of the durability value and the fire value, the
+    // way the workbook's cov_s = MAX(durability, fire) takes it. On the page
+    // this is one line at the top, so the sheet he signs says PASS or says the
+    // durability leg is missing, instead of leaving the number unexamined.
+    'strip.cover': inputs.governingCover == null
+        ? '${inputs.cover.toStringAsFixed(0)} mm · REVIEW'
+        : '${inputs.cover.toStringAsFixed(0)} mm · '
+              '${inputs.cover >= inputs.governingCover! ? 'PASS' : 'FAIL'} '
+              '≥ ${inputs.governingCover!.toStringAsFixed(0)}',
     'strip.bar': '${inputs.barDiameter.toStringAsFixed(0)} mm',
     'note.depth':
         '${design.thickness.toStringAsFixed(0)} − ${inputs.cover.toStringAsFixed(0)} cover − '
@@ -132,6 +141,28 @@ class SlabPdfReport {
               pw.SizedBox(height: 8),
               _metaStrip(f),
               pw.SizedBox(height: 12),
+              // Every cover check the screen prints, on the page he signs: the
+              // fire value, the durability value, and the verdict against the
+              // greater of the two. The word at the bottom of the sheet is only
+              // as good as the rows above it.
+              _section(f, 'COVER, cl 2-4-4-3-2-1', [
+                for (final r in inputs.results)
+                  if (r.label.contains('الغطاء'))
+                    _row(
+                      f,
+                      _plain(r.label),
+                      r.value,
+                      r.unit,
+                      _plain(r.note).length > 90
+                          ? '${_plain(r.note).substring(0, 90)}…'
+                          : _plain(r.note),
+                      r.state == Verification.codeVerified
+                          ? (r.value.startsWith('FAIL')
+                                ? 'FAIL'
+                                : 'CODE-VERIFIED')
+                          : r.state.label.toUpperCase(),
+                    ),
+              ]),
               _section(f, 'GEOMETRY AND LOAD', [
                 _row(
                   f,
@@ -190,7 +221,7 @@ class SlabPdfReport {
                   '',
                 ),
               ]),
-              pw.SizedBox(height: 10),
+              pw.SizedBox(height: 6),
               _section(f, 'MOMENTS, kN·m', [
                 _row(
                   f,
@@ -233,7 +264,7 @@ class SlabPdfReport {
                   '',
                 ),
               ]),
-              pw.SizedBox(height: 10),
+              pw.SizedBox(height: 6),
               _section(f, 'STEEL, mm²/m', [
                 _row(
                   f,
@@ -276,9 +307,9 @@ class SlabPdfReport {
                   '',
                 ),
               ]),
-              pw.SizedBox(height: 8),
+              pw.SizedBox(height: 6),
               _verdict(f),
-              pw.SizedBox(height: 8),
+              pw.SizedBox(height: 5),
               _heading(f, 'PLAN OF THE PANEL'),
               pw.SizedBox(height: 2),
               // The drawing takes whatever height is left in the page box, so it is
@@ -290,7 +321,12 @@ class SlabPdfReport {
                     // If the tables ever grow until nothing is left for the
                     // drawing, the page fails loudly instead of pushing words off
                     // the sheet the way the footer once was pushed.
-                    if (left < 120) {
+                    // The floor was 120 pt, and a project whose numbers make the
+                    // verdict paragraph longer than the sample's pushed the page
+                    // over it and threw: a sheet that cannot be printed for some
+                    // valid inputs. 60 pt is a drawing that is still legible at
+                    // this page width; below that the page still fails loudly.
+                    if (left < 60) {
                       throw StateError(
                         'page content does not fit: ${left.toStringAsFixed(0)} pt left for the plan',
                       );
@@ -480,7 +516,14 @@ class SlabPdfReport {
 
   pw.Widget _verdict(ReportFonts f) {
     final rows = inputs.results;
+    // A row that says FAIL is a failure of the element, and the word on the page
+    // is the worst of what the rows say. The cover verdict is the case that made
+    // this necessary: the screen printed FAIL 20 < 25 while this sheet printed
+    // REVIEW, because only the row's verification state was read and not its
+    // answer.
     final word = rows.any((r) => r.state == Verification.invalid)
+        ? Verification.invalid
+        : rows.any((r) => r.value.startsWith('FAIL'))
         ? Verification.invalid
         : rows.any((r) => r.state == Verification.review)
         ? Verification.review
@@ -529,9 +572,26 @@ class SlabPdfReport {
     final open = inputs.results
         .where((r) => r.state == Verification.review)
         .toList();
-    if (open.isEmpty) return '';
-    return ' Open: minimum steel, cl 6-2-1-2-3; this sheet puts 0.6/fy on d instead of Ac and reads the '
-        'steel class from fy instead of the steel type.';
+    final failed = inputs.results
+        .where((r) => r.value.startsWith('FAIL'))
+        .toList();
+    final parts = <String>[
+      for (final r in failed) '${_plain(r.label)} ${r.value}',
+      if (open.any((r) => r.label.contains('الحد الأدنى')))
+        'minimum steel, cl 6-2-1-2-3; this sheet puts 0.6/fy on d instead of Ac and reads the steel '
+            'class from fy instead of the steel type',
+      for (final r in open)
+        if (!r.label.contains('الحد الأدنى'))
+          '${_plain(r.label)}: ${_plain(r.note)}',
+    ];
+    if (parts.isEmpty) return '';
+    return ' Open: ${parts.join('; ')}.';
+  }
+
+  /// The bilingual label with its Arabic half dropped, for a Latin sentence.
+  String _plain(String s) {
+    final bar = s.indexOf('|');
+    return (bar >= 0 ? s.substring(bar + 1) : s).trim();
   }
 
   pw.Widget _foot(ReportFonts f) => ReportShell.footer(f);

@@ -1,3 +1,4 @@
+import 'package:astruct/app_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/beam_loads.dart';
 import 'package:astruct/building_model.dart';
@@ -7,6 +8,15 @@ import 'package:astruct/report/column_pdf.dart';
 import 'package:astruct/report/slab_pdf.dart';
 import 'package:astruct/report/set_from_model.dart';
 import 'package:astruct/slab_engine.dart';
+
+/// The fixture the report used to hard-code; a test states it now.
+const _slabFixture = SlabSettings(
+  fcu: 30,
+  fy: 400,
+  cover: 20,
+  barDiameter: 10,
+);
+
 
 // Every ratio a sheet prints must divide from the numbers printed beside it.
 // This walks the whole floor: every panel, every column group and every beam
@@ -27,7 +37,7 @@ void main() {
     var sheets = 0;
 
     for (final p in model.panels) {
-      final design = twoWayDesignFor(model, p);
+      final design = twoWayDesignFor(model, p, slab: _slabFixture);
       if (design == null) continue;
       sheets++;
       final r = SlabPdfReport(

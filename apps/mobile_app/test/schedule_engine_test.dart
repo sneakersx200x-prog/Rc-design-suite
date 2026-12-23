@@ -1,9 +1,19 @@
+import 'package:astruct/app_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/report/set_from_model.dart';
 import 'package:astruct/slab_schedule.dart';
 import 'package:astruct/slab_two_way.dart';
 import 'package:astruct/schedule_engine.dart';
+
+/// The fixture the report used to hard-code; a test states it now.
+const _slabFixture = SlabSettings(
+  fcu: 30,
+  fy: 400,
+  cover: 20,
+  barDiameter: 10,
+);
+
 
 // The schedule is built from designs the app already made, so the test is about
 // the things that can go wrong in a schedule rather than about the engineering:
@@ -73,7 +83,7 @@ void main() {
     final model = BuildingModel();
     final panels = <({String id, TwoWayDesign design})>[];
     for (final p in model.panels) {
-      final d = twoWayDesignFor(model, p);
+      final d = twoWayDesignFor(model, p, slab: _slabFixture);
       if (d != null) panels.add((id: p.id, design: d));
     }
     final base = scheduleForModel(model);
@@ -93,7 +103,7 @@ void main() {
     final model = BuildingModel();
     final panels = <({String id, TwoWayDesign design})>[];
     for (final p in model.panels) {
-      final d = twoWayDesignFor(model, p);
+      final d = twoWayDesignFor(model, p, slab: _slabFixture);
       if (d != null) panels.add((id: p.id, design: d));
     }
     final sched = scheduleWithPanels(scheduleForModel(model), panels);

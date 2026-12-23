@@ -90,6 +90,11 @@ class _SlabScreenState extends State<SlabScreen> {
     cover: _v(_cover),
     barDiameter: _v(_db),
     thickness: _v(_t),
+    // The durability leg of cov_s = MAX(durability, fire) comes from the cover
+    // card; zero there means the project has not set it, which is not a value.
+    durabilityCoverMm: coverInputsFromAppState().durabilityCoverMm > 0
+        ? coverInputsFromAppState().durabilityCoverMm
+        : null,
   );
 
   void _touch(String key, String v) {

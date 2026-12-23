@@ -200,12 +200,20 @@ class SlabInputs {
     required this.cover,
     required this.barDiameter,
     required this.thickness,
+    this.durabilityCoverMm,
   });
   final double fcu;
   final double fy;
   final double cover;
   final double barDiameter;
   final double thickness;
+
+  /// The durability cover from the project's cover card (Tables 2-1 to 2-3 for
+  /// its exposure class). Null when the project has not set one, which is not
+  /// the same as zero: the workbook's cov_s is MAX(durability, fire), and a MAX
+  /// with a missing leg cannot be taken. The sheet says so instead of pretending
+  /// the fire value is the answer.
+  final double? durabilityCoverMm;
 
   /// Fire period carried from the workbook (Inputs!C1877 = 2 h). Not an input
   /// on this screen yet, and stated on screen rather than hidden.
@@ -254,6 +262,17 @@ class SlabInputs {
     if (slabType == 1 && aggregateType == 2) return type1Aggregate2[band - 1];
     if (slabType == 1 && aggregateType == 1) return type1Aggregate1[band - 1];
     return null; // slab type 2 table not transcribed yet
+  }
+
+  /// The cover the sheet must be built to: the greater of the durability value
+  /// and the fire value, as the workbook's cov_s = MAX(durability, fire) does.
+  /// Null when either leg is unknown, because the greater of a number and an
+  /// unknown is not a number.
+  double? get governingCover {
+    final fire = requiredCover;
+    final durab = durabilityCoverMm;
+    if (fire == null || durab == null || durab <= 0) return null;
+    return fire > durab ? fire : durab;
   }
 
   /// The sheet's rho_s (Loads!C19), the fourth term of the minimum-steel MAX.
@@ -341,16 +360,38 @@ class SlabInputs {
                   'the operative one.',
       ),
       Computed(
+        'الغطاء المطلوب للدوام | Required cover, durability',
+        durabilityCoverMm == null || durabilityCoverMm! <= 0
+            ? '—'
+            : durabilityCoverMm!.toStringAsFixed(0),
+        'mm',
+        durabilityCoverMm == null || durabilityCoverMm! <= 0
+            ? 'not set in this project'
+            : 'Tables 2-1 to 2-3 for the exposure class; the cover card holds it',
+        durabilityCoverMm == null || durabilityCoverMm! <= 0
+            ? Verification.review
+            : Verification.codeVerified,
+        durabilityCoverMm == null || durabilityCoverMm! <= 0
+            ? 'الغطاء للدوام غير محدد في المشروع، فمقارنة الغطاء بالحد الأكبر بين الدوام والحريق مش ممكنة | the durability cover is not set in this project, so the cover cannot be compared against the greater of durability and fire'
+            : 'cov_s = MAX(durability, fire), cl 2-4-4-3-2-1',
+      ),
+      Computed(
         'حكم الغطاء | Cover verdict',
-        covReq == null
+        governingCover == null
             ? 'REVIEW'
-            : (cover >= covReq
+            : (cover >= governingCover!
                   ? 'PASS'
-                  : 'FAIL  $cover < ${covReq.toStringAsFixed(0)}'),
+                  : 'FAIL  $cover < ${governingCover!.toStringAsFixed(0)}'),
         '',
-        'cover ≥ required cover',
-        covReq == null ? Verification.review : Verification.codeVerified,
-        covReq == null ? 'الغطاء المطلوب غير معروف | required cover unknown' : 'Slabs!M13; the comparison is cover against Table 2-25, cl 2-4-4-3-2-1',
+        governingCover == null
+            ? 'cover ≥ MAX(durability, fire), one leg unknown'
+            : 'cover ≥ MAX(durability, fire)',
+        governingCover == null
+            ? Verification.review
+            : Verification.codeVerified,
+        governingCover == null
+            ? 'حكم الغطاء موقوف: الغطاء للدوام غير محدد | the cover verdict is held open because the durability cover is not set'
+            : 'Slabs!M13; the comparison is cover against the greater of Tables 2-1 to 2-3 and Table 2-25, cl 2-4-4-3-2-1',
       ),
     ];
   }

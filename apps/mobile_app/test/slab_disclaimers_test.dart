@@ -1,7 +1,17 @@
+import 'package:astruct/app_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/report/set_from_model.dart';
 import 'package:astruct/slab_engine.dart';
+
+/// The fixture the report used to hard-code; a test states it now.
+const _slabFixture = SlabSettings(
+  fcu: 30,
+  fy: 400,
+  cover: 20,
+  barDiameter: 10,
+);
+
 
 // Every disclaimer on a slab sheet has to be one the sheet names and explains.
 // The plate table was found, so that one is gone; the minimum-steel rule is
@@ -41,8 +51,18 @@ void main() {
       expect(r.state, isNot(Verification.invalid), reason: 'input row "${r.label}" is invalid');
       if (r.state == Verification.review) {
         reviews++;
-        // The one REVIEW is the minimum steel, and it names the clause and
-        // both points that are open.
+        // Two rows can be open now, and both say why: the minimum-steel row,
+        // and the durability cover when the project has not set one (its leg of
+        // cov_s = MAX(durability, fire) cannot be taken from nothing). This
+        // input has no durability cover, so both are expected here.
+        if (r.label.toUpperCase().contains('DURABILITY')) {
+          expect(r.note.toLowerCase(), contains('not set'));
+          continue;
+        }
+        if (r.label.toUpperCase().contains('COVER VERDICT')) {
+          expect(r.note.toLowerCase(), contains('not set'));
+          continue;
+        }
         expect(r.label.toUpperCase(), contains('MINIMUM'),
             reason: 'the only REVIEW must be the minimum-steel row, not "${r.label}"');
         expect(r.note, contains('6-2-1-2-3'));
@@ -55,9 +75,13 @@ void main() {
         }
       }
     }
-    expect(reviews, 1, reason: 'one named REVIEW, not a silent one');
+    // Three named REVIEWs while the project has no durability cover: the
+    // minimum-steel row, the durability row that says the value is not set, and
+    // the cover verdict that cannot be taken without it. Each carries its own
+    // sentence; none is silent.
+    expect(reviews, 3, reason: 'every REVIEW is named, not a silent one');
     for (final p in model.panels) {
-      final d = twoWayDesignFor(model, p);
+      final d = twoWayDesignFor(model, p, slab: _slabFixture);
       if (d == null) continue;
       panels++;
       for (final note in d.reviews) {

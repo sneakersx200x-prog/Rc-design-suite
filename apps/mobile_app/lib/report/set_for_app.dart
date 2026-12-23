@@ -24,6 +24,7 @@ SetPdfReport appSet({DateTime? date}) {
     walls: designWalls(walls ?? demoWalls, demoWallConfig),
     wallConfig: demoWallConfig,
     schedule: scheduleForModel(model),
+    slab: slabSettingsFromAppState(),
   );
 }
 

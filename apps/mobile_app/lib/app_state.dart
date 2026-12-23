@@ -266,6 +266,55 @@ class AppState {
   }
 }
 
+/// The slab inputs as the project holds them, with no fallbacks.
+///
+/// A null means the project has not set that value. The screens show their own
+/// defaults in the fields, but a sheet in the report is a page he signs, so it
+/// says "not set" rather than printing a number nobody chose.
+class SlabSettings {
+  const SlabSettings({
+    this.fcu,
+    this.fy,
+    this.cover,
+    this.barDiameter,
+    this.thicknessMm,
+    this.durabilityCoverMm,
+  });
+
+  final double? fcu, fy, cover, barDiameter, thicknessMm, durabilityCoverMm;
+
+  bool get complete =>
+      fcu != null && fy != null && cover != null && barDiameter != null;
+
+  /// What is missing, in words, for a sheet that has to say why it is blank.
+  List<String> get missing => [
+    if (fcu == null) 'fcu',
+    if (fy == null) 'fy',
+    if (cover == null) 'the cover',
+    if (barDiameter == null) 'the bar diameter',
+  ];
+}
+
+SlabSettings slabSettingsFromAppState() {
+  final p = AppState.instance.project;
+  double? v(String k) {
+    final m = p?.modules['slab']?[k];
+    return m is num ? m.toDouble() : null;
+  }
+
+  final covers = coverInputsFromAppState();
+  return SlabSettings(
+    fcu: v('fcu'),
+    fy: v('fy'),
+    cover: v('cover'),
+    barDiameter: v('barDia'),
+    thicknessMm: v('thickness'),
+    durabilityCoverMm: covers.durabilityCoverMm > 0
+        ? covers.durabilityCoverMm
+        : null,
+  );
+}
+
 /// The covers as the project holds them, read in one place.
 ///
 /// Every screen that prints a fire or a durability verdict takes its numbers

@@ -266,11 +266,14 @@ class _SlabPanelListState extends State<SlabPanelList> {
           date: DateTime.now(),
           member: 'Two-way solid slab ${panel.id}',
           inputs: SlabInputs(
-            fcu: 30,
-            fy: 400,
-            cover: 20,
-            barDiameter: 10,
+            fcu: AppState.instance.number('slab', 'fcu', 30),
+            fy: AppState.instance.number('slab', 'fy', 400),
+            cover: AppState.instance.number('slab', 'cover', 20),
+            barDiameter: AppState.instance.number('slab', 'barDia', 10),
             thickness: thickness,
+            durabilityCoverMm: coverInputsFromAppState().durabilityCoverMm > 0
+                ? coverInputsFromAppState().durabilityCoverMm
+                : null,
           ),
           design: design,
           isDemo: project == null,
