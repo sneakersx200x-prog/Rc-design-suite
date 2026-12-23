@@ -249,6 +249,7 @@ List<PlanRect> _withHole(PlanRect r, PlanRect hole) {
 List<B3Box> buildBuildingBoxes(
   BuildingModel model, {
   int? onlyFloor,
+  Set<int>? floors,
   double? cutY,
   double? cutX,
   double? cutZ,
@@ -286,8 +287,20 @@ List<B3Box> buildBuildingBoxes(
     return (designed.$1 / 2000, designed.$2 / 2000);
   }
 
+  // The floors on the screen: the set when there is one, the single floor
+  // otherwise, and every floor when neither. A set of two is what a man asks
+  // for when he wants to see whether a column reaches from one to the next.
+  final shownFloors = floors ?? (onlyFloor == null ? null : {onlyFloor});
+  final topShown = shownFloors == null || shownFloors.isEmpty
+      ? levels.length - 1
+      : shownFloors.reduce(math.max);
+
   for (var f = 0; f < levels.length; f++) {
-    if (onlyFloor != null && onlyFloor >= 0 && onlyFloor != f) continue;
+    if (shownFloors != null &&
+        shownFloors.isNotEmpty &&
+        !shownFloors.contains(f)) {
+      continue;
+    }
     final top = levels[f];
     final soffit = top - slabZ;
     final below = f == 0 ? 0.0 : levels[f - 1];
@@ -303,7 +316,7 @@ List<B3Box> buildBuildingBoxes(
     // The top of what is on the screen, not the top of the building: with one
     // floor selected, the ceiling over that floor is the one to take off, and
     // that is the slab the man is looking through.
-    if (!(hideTopSlab && f == (onlyFloor ?? levels.length - 1))) {
+    if (!(hideTopSlab && f == topShown)) {
       final void_ = plan.stairVoid;
       final pieces = <PlanRect>[];
       if (model.site != null) {
@@ -593,6 +606,8 @@ class Building3DPainter extends CustomPainter {
     this.showGround = true,
     this.markers = const [],
     this.labelStyle,
+    this.selected,
+    this.selectionColor = const Color(0xFFB26A00),
     this.stairBay,
     this.stairEdges = const [],
     this.stairCutX,
@@ -601,6 +616,12 @@ class Building3DPainter extends CustomPainter {
 
   final List<B3Box> boxes;
   final Color ink, soft, ground;
+
+  /// The part the man tapped, drawn over the picture so the sentence under it
+  /// has something to point at, and the colour it is drawn in: an outline in
+  /// the ink of the page disappears into the box it is meant to mark.
+  final B3Box? selected;
+  final Color selectionColor;
 
   /// His site in plan, when the project has one: the ground is drawn on the
   /// shape he surveyed instead of a rectangle around it.
@@ -711,9 +732,11 @@ class Building3DPainter extends CustomPainter {
     return Color.lerp(_bodyTone, ink, k)!;
   }
 
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (boxes.isEmpty) return;
+  /// Where a point of the model lands on the canvas, and the box the drawing is
+  /// fitted into. The same arithmetic answers "what is under this finger": a
+  /// hit test that measured the frame a second way would drift from the
+  /// drawing the first time either of them changed.
+  B3Fit _fit(Size size) {
     var bx0 = double.infinity, bx1 = -double.infinity;
     var by0 = double.infinity, by1 = -double.infinity;
     for (final b in boxes) {
@@ -785,10 +808,17 @@ class Building3DPainter extends CustomPainter {
     final ox = size.width / 2 - (minX + maxX) / 2 * scale + pan.dx;
     final oy = size.height / 2 - (minY + maxY) / 2 * scale + pan.dy;
 
-    Offset p(double x, double y, double z) {
-      final (px, py) = proj(x, y, z);
-      return Offset(ox + px * scale, oy + py * scale);
-    }
+    return B3Fit._(proj, scale, ox, oy, bx0, bx1, by0, by1, ex, ey, ez);
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (boxes.isEmpty) return;
+    final fit = _fit(size);
+    final p = fit.at;
+    final bx0 = fit.bx0, bx1 = fit.bx1, by0 = fit.by0, by1 = fit.by1;
+    final scale = fit.scale;
+    final ex = fit.ex, ey = fit.ey, ez = fit.ez;
 
     final sorted = painterOrder(boxes, yaw, pitch: pitch);
 
@@ -1092,6 +1122,58 @@ class Building3DPainter extends CustomPainter {
       tp.paint(canvas, origin);
     }
 
+    // The part he tapped, drawn as the twelve edges of its box: the sentence
+    // under the picture names it, and the picture has to say which part it
+    // names. An outline and not a fill, so the part is still read as itself.
+    final sel = selected;
+    if (sel != null) {
+      final corners = [
+        for (final x in [sel.x0, sel.x1])
+          for (final y in [sel.y0, sel.y1])
+            for (final z in [sel.z0, sel.z1]) p(x, y, z),
+      ];
+      // The hull of the eight corners, so the part is washed as well as
+      // outlined: a hairline on a pale box is not a mark anybody finds.
+      final hull = <Offset>[];
+      for (final c in corners) {
+        hull.removeWhere((q) => q == c);
+        hull.add(c);
+      }
+      final washed = Path()..addPolygon(_hull(hull), true);
+      canvas.drawPath(
+        washed,
+        Paint()..color = selectionColor.withValues(alpha: 0.18),
+      );
+      final stroke = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.5
+        ..strokeJoin = StrokeJoin.round
+        ..color = selectionColor;
+      void edge(
+        double ax,
+        double ay,
+        double az,
+        double bx,
+        double by,
+        double bz,
+      ) => canvas.drawLine(p(ax, ay, az), p(bx, by, bz), stroke);
+      for (final y in [sel.y0, sel.y1]) {
+        for (final z in [sel.z0, sel.z1]) {
+          edge(sel.x0, y, z, sel.x1, y, z);
+        }
+      }
+      for (final x in [sel.x0, sel.x1]) {
+        for (final z in [sel.z0, sel.z1]) {
+          edge(x, sel.y0, z, x, sel.y1, z);
+        }
+      }
+      for (final x in [sel.x0, sel.x1]) {
+        for (final y in [sel.y0, sel.y1]) {
+          edge(x, y, sel.z0, x, y, sel.z1);
+        }
+      }
+    }
+
     // The stair opening's edge, at every floor. The slabs are cut around the bay
     // he marked, and seen from below a cut slab and a slab that ends read the
     // same; the rim is what makes it an opening. It is the edge of the void he
@@ -1150,7 +1232,37 @@ class Building3DPainter extends CustomPainter {
     }
   }
 
-  @override
+  /// What is under a point on the canvas, or null where there is nothing. The
+  /// boxes are tested front first - the order they are painted in, reversed -
+  /// and the first whose outline holds the point wins, so he picks the part he
+  /// can see and not the one buried behind it.
+  B3Box? pick(Offset at, Size size) {
+    if (boxes.isEmpty) return null;
+    final fit = _fit(size);
+    for (final b in painterOrder(boxes, yaw, pitch: pitch).reversed) {
+      var minX = double.infinity, maxX = -double.infinity;
+      var minY = double.infinity, maxY = -double.infinity;
+      for (final x in [b.x0, b.x1]) {
+        for (final y in [b.y0, b.y1]) {
+          for (final z in [b.z0, b.z1]) {
+            final q = fit.at(x, y, z);
+            if (q.dx < minX) minX = q.dx;
+            if (q.dx > maxX) maxX = q.dx;
+            if (q.dy < minY) minY = q.dy;
+            if (q.dy > maxY) maxY = q.dy;
+          }
+        }
+      }
+      if (at.dx >= minX - 0.5 &&
+          at.dx <= maxX + 0.5 &&
+          at.dy >= minY - 0.5 &&
+          at.dy <= maxY + 0.5) {
+        return b;
+      }
+    }
+    return null;
+  }
+
   bool shouldRepaint(covariant Building3DPainter old) =>
       old.boxes != boxes ||
       old.yaw != yaw ||
@@ -1158,6 +1270,7 @@ class Building3DPainter extends CustomPainter {
       old.zoom != zoom ||
       old.pan != pan ||
       old.showGround != showGround ||
+      old.selected != selected ||
       old.markers != markers;
 }
 
@@ -1281,10 +1394,13 @@ class Building3D extends StatelessWidget {
     super.key,
     required this.model,
     this.onlyFloor,
+    this.floors,
     this.cutY,
     this.cutX,
     this.cutZ,
     this.hideTopSlab = false,
+    this.selected,
+    this.selectionColor = const Color(0xFFB26A00),
     this.cutWalls = false,
     this.yaw = 0.0,
     this.pitch = Building3DPainter.defaultPitch,
@@ -1300,6 +1416,16 @@ class Building3D extends StatelessWidget {
   });
   final BuildingModel model;
   final int? onlyFloor;
+
+  /// The floors on the screen when there is more than one of them: one, two, or
+  /// any set, empty or null for the whole building.
+  final Set<int>? floors;
+
+  /// The part the man tapped, drawn over the picture, and the colour it is
+  /// marked in.
+  final B3Box? selected;
+  final Color selectionColor;
+
   final double? cutY;
   final double? cutX;
 
@@ -1346,6 +1472,7 @@ class Building3D extends StatelessWidget {
               boxes: buildBuildingBoxes(
                 model,
                 onlyFloor: onlyFloor,
+                floors: floors,
                 cutY: cutY,
                 cutX: cutX,
                 cutZ: cutZ,
@@ -1360,6 +1487,8 @@ class Building3D extends StatelessWidget {
               zoom: zoom,
               pan: pan,
               showGround: showGround,
+              selected: selected,
+              selectionColor: selectionColor,
               markers: markers,
               labelStyle: labelStyle,
               stairBay: BuildingPlan(model).stairVoid,
@@ -1392,3 +1521,67 @@ class Building3D extends StatelessWidget {
 }
 
 enum BuildingView { isometric, plan }
+
+/// The frame the picture is drawn in: the projection, the fit, and the box the
+/// drawing is measured against. One place, so the drawing and the hit test can
+/// never disagree about where a part is.
+class B3Fit {
+  const B3Fit._(
+    this._proj,
+    this.scale,
+    this.ox,
+    this.oy,
+    this.bx0,
+    this.bx1,
+    this.by0,
+    this.by1,
+    this.ex,
+    this.ey,
+    this.ez,
+  );
+
+  final (double, double) Function(double x, double y, double z) _proj;
+  final double scale, ox, oy;
+  final double bx0, bx1, by0, by1;
+
+  /// The eye direction: which face of a box is the one turned toward the camera.
+  final double ex, ey, ez;
+
+  Offset at(double x, double y, double z) {
+    final (px, py) = _proj(x, y, z);
+    return Offset(ox + px * scale, oy + py * scale);
+  }
+}
+
+/// The convex hull of a handful of points, clockwise. The eight corners of a box
+/// arrive in no useful order, and a polygon drawn in the order they come out
+/// crosses itself and fills the wrong part of the picture.
+List<Offset> _hull(List<Offset> points) {
+  if (points.length < 3) return points;
+  final sorted = [...points]
+    ..sort((a, b) {
+      final byX = a.dx.compareTo(b.dx);
+      return byX != 0 ? byX : a.dy.compareTo(b.dy);
+    });
+  double cross(Offset o, Offset a, Offset b) =>
+      (a.dx - o.dx) * (b.dy - o.dy) - (a.dy - o.dy) * (b.dx - o.dx);
+  final lower = <Offset>[];
+  for (final q in sorted) {
+    while (lower.length >= 2 &&
+        cross(lower[lower.length - 2], lower.last, q) <= 0) {
+      lower.removeLast();
+    }
+    lower.add(q);
+  }
+  final upper = <Offset>[];
+  for (final q in sorted.reversed) {
+    while (upper.length >= 2 &&
+        cross(upper[upper.length - 2], upper.last, q) <= 0) {
+      upper.removeLast();
+    }
+    upper.add(q);
+  }
+  lower.removeLast();
+  upper.removeLast();
+  return [...lower, ...upper];
+}
