@@ -124,9 +124,13 @@ class _FootingScreenState extends State<FootingScreen> {
       // The family verdict, in four classes. Every footing here passes its
       // bearing check and none of them has a verified code model, so the family
       // is OPEN and not CLEAN: nothing failed, and nothing was proved either.
+      // The total and the classes that carry something. FAIL 0 · REVIEW 0 ·
+      // CLEAN 0 is a row of zeroes on the first line of the screen, and CLEAN
+      // is not a word the sheet uses.
       FamilyVerdictStrip(
         verdict: FamilyVerdict.of(rows.map(_statusOf)),
         label: '${rows.length} footings',
+        hideZeroCounts: true,
       ),
       for (var i = 0; i < rows.length; i++) _footingRow(i, rows[i]),
       const SizedBox(height: 14),
@@ -301,8 +305,8 @@ class _FootingScreenState extends State<FootingScreen> {
               if (r != null)
                 Text(
                   '${r.sizeBM.toStringAsFixed(2)} \u00D7 '
-                  '${r.sizeLM.toStringAsFixed(2)} \u00D7 '
-                  '${(r.thicknessMm / 1000).toStringAsFixed(2)} m',
+                  '${r.sizeLM.toStringAsFixed(2)} m  ·  '
+                  't ${r.thicknessMm.toStringAsFixed(0)} mm',
                   style: TextStyle(
                     fontFamily: 'Manrope',
                     fontSize: 10,
