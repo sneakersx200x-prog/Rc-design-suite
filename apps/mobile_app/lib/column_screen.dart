@@ -111,8 +111,15 @@ class _ColumnScreenState extends State<ColumnScreen> {
   /// settle: a design whose moments came from sections it no longer uses is the
   /// defect his workbook had, and printing it with a warning would be the same
   /// defect with a note on it.
-  ColumnConvergence _converge() =>
-      convergeColumns(_model, overrides: _overrides);
+  ColumnConvergence _converge() => convergeColumns(
+    _model,
+    overrides: _overrides,
+    // The project's concrete and steel, not the engine's 30/400.
+    config: ColumnsConfig(
+      fcu: materialsFromAppState().fcu ?? 30,
+      fy: materialsFromAppState().fy ?? 400,
+    ),
+  );
 
   void _set(String code, String key, double v) {
     AppState.instance.touch('columns', '$code:$key', v);
@@ -163,7 +170,11 @@ class _ColumnScreenState extends State<ColumnScreen> {
     return SheetScaffold(
       // A value the project has not set is not a design: the strip names it
       // and the state chip reads INVALID INPUT.
-      unsetInputs: coverReadinessFromAppState().unset,
+      unsetInputs: [
+        ...coverReadinessFromAppState().unset,
+        // f_cu and f_y: the engine would design on its own 30/400 otherwise.
+        ...materialsFromAppState().unset,
+      ],
       title: tr('Columns'),
       subtitle: tr('COLUMNS / STOREY GROUPS'),
       // The header word is the shared vocabulary's, from the family every group

@@ -59,7 +59,11 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
     return SheetScaffold(
       // A value the project has not set is not a design: the strip names it
       // and the state chip reads INVALID INPUT.
-      unsetInputs: coverReadinessFromAppState().unset,
+      unsetInputs: [
+        ...coverReadinessFromAppState().unset,
+        // f_cu and f_y: the engine would design on its own 30/400 otherwise.
+        ...materialsFromAppState().unset,
+      ],
       title: 'Combined footing',
       subtitle: 'OWN DESIGN',
       stateWord: _word,

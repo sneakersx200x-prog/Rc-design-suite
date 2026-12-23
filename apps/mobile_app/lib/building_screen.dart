@@ -79,7 +79,13 @@ class _SetReportButtonState extends State<_SetReportButton> {
   List<String> _movedSince(BuildingModel model) {
     final covers = coverInputsFromAppState();
     final out = <String>[];
-    final footings = footingsForModel(model).config;
+    final footings = footingsForModel(
+      model,
+      config: FootingsConfig(
+        fcu: materialsFromAppState().fcu ?? 30,
+        fy: materialsFromAppState().fy ?? 400,
+      ),
+    ).config;
     if (covers.footingMm != footings.coverMm) {
       out.add(
         'Footing cover: the designs used ${footings.coverMm.toStringAsFixed(0)} mm, the '
@@ -247,6 +253,10 @@ class _BuildingModelViewState extends State<BuildingModelView> {
       _cached = convergeColumns(
         m,
         overrides: AppState.instance.columnOverrides,
+        config: ColumnsConfig(
+          fcu: materialsFromAppState().fcu ?? 30,
+          fy: materialsFromAppState().fy ?? 400,
+        ),
       );
     }
     return _cached!;

@@ -19,6 +19,8 @@ import 'design/bar_schedule_table.dart';
 import 'design/project_model.dart';
 import 'design/tokens.dart';
 import 'footing_engine.dart';
+import 'app_state.dart';
+import 'column_engine.dart';
 import 'l10n.dart';
 import 'loads_engine.dart';
 import 'pile_cap_engine.dart';
@@ -482,6 +484,10 @@ _ScheduleSet _buildScheduleSet(
   CombinedFootingInput? fromFile,
   String? fromCells,
 ) {
+  // The project's building, not the app's default one. This built a
+  // `BuildingModel(...)` of its own, so the bar schedule printed bars for the
+  // default building whatever the project held: a sheet that goes to the site
+  // and is not the engineer's building.
   final loads = computeLoads(referenceLoadsInputs());
   // The project's building, not the default one: every other screen designs the
   // model the project holds, and a schedule that counted the default three-bay
@@ -558,14 +564,21 @@ _ScheduleSet _buildScheduleSet(
   }
 
   final columns = <ElementSchedule>[];
-  for (final g in convergeColumns(model).design.groups) {
+  final materials = materialsFromAppState();
+  for (final g in convergeColumns(
+    model,
+    config: ColumnsConfig(fcu: materials.fcu ?? 30, fy: materials.fy ?? 400),
+  ).design.groups) {
     columns.add(columnElementSchedule(g));
   }
 
   // The footings are the model's own: one per active column location, from
   // that column's ground group. No file, no sample set.
   final footings = <ElementSchedule>[];
-  final footingDesign = footingsForModel(model);
+  final footingDesign = footingsForModel(
+    model,
+    config: FootingsConfig(fcu: materials.fcu ?? 30, fy: materials.fy ?? 400),
+  );
   for (final f in footingDesign.results) {
     footings.add(footingElementSchedule(footingDesign.config, f));
   }

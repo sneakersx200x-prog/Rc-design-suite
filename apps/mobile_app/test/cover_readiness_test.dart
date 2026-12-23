@@ -52,6 +52,8 @@ void main() {
     }.entries) {
       AppState.instance.touch('cover', kv.key, kv.value);
     }
+    AppState.instance.touch('cover', 'exposure', 'carbonation');
+    AppState.instance.touch('cover', 'aggregate', 'carbonate');
     final r = coverReadinessFromAppState();
     expect(r.demo, isFalse);
     expect(r.complete, isTrue);
@@ -70,6 +72,9 @@ void main() {
     expect(r.unset, contains('footing cover'));
     expect(r.unset, contains('fire period'));
     expect(r.unset, contains('slab thickness'));
+    // A guessed exposure or aggregate is a guessed cover requirement.
+    expect(r.unset, contains('exposure class'));
+    expect(r.unset, contains('aggregate type'));
   });
 
   test('a zero is not an entry: a cover of 0 mm is a value nobody chose', () {

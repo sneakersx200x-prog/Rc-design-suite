@@ -128,6 +128,10 @@ class _ChartsScreenState extends State<ChartsScreen> {
   ColumnConvergence _converge() => convergeColumns(
     widget.model ?? AppState.instance.model,
     overrides: _overrides,
+    config: ColumnsConfig(
+      fcu: materialsFromAppState().fcu ?? 30,
+      fy: materialsFromAppState().fy ?? 400,
+    ),
   );
 
   int _governingRow() {

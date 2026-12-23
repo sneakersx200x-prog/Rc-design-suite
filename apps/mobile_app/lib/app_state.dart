@@ -798,6 +798,21 @@ CoverReadiness coverReadinessFromAppState() {
     return v;
   }
 
+  // Exposure and aggregate decide the cover, so a guessed one is a guessed
+  // requirement: a project that has not chosen them gets no cover verdict.
+  String choice(String key, String fallback, String label) {
+    if (p == null) return fallback;
+    final v = p.value<String>('cover', key);
+    if (v == null || v.isEmpty) {
+      unset.add(label);
+      return fallback;
+    }
+    return v;
+  }
+
+  final exposureName = choice('exposure', 'carbonation', 'exposure class');
+  final aggregateName = choice('aggregate', 'carbonate', 'aggregate type');
+
   final covers = CoverInputs(
     slabMm: read('slab', 20, 'slab cover'),
     beamMm: read('beam', 25, 'beam cover'),
@@ -815,21 +830,69 @@ CoverReadiness coverReadinessFromAppState() {
     // The project's beam width, read from the same model the screens design
     // from, not a default model's 250 mm.
     beamWidthMm: AppState.instance.model.beamWidthM * 1000,
-    columnLeastDimensionMm: a.number('cover', 'columnLeast', 300),
+    // The column's own least dimension, from the geometry the project is
+    // designing, not a 300 mm placeholder: the code's minimum is computed from
+    // the table (columnMinimumLeastDimensionMm), never assumed here.
+    columnLeastDimensionMm:
+        p?.value<num>('cover', 'columnLeast')?.toDouble() ??
+        a.model.columnSideM * 1000,
     durabilityCoverMm: a.number('cover', 'durability', 0),
     prestressed: a.text('cover', 'prestressed', 'false') == 'true',
     exposure: ExposureClass.values.firstWhere(
-      (e) => e.name == a.text('cover', 'exposure', 'carbonation'),
+      (e) => e.name == exposureName,
       orElse: () => ExposureClass.carbonation,
     ),
     aggregateSizeMm: a.number('cover', 'aggregateSize', 20),
     aggregate: AggregateType.values.firstWhere(
-      (t) => t.name == a.text('cover', 'aggregate', 'carbonate'),
+      (t) => t.name == aggregateName,
       orElse: () => AggregateType.carbonate,
     ),
     beamContinuous: true,
   );
   return CoverReadiness(covers: covers, unset: unset, demo: p == null);
+}
+
+/// The project's concrete and steel, and whether it has set them.
+///
+/// Every element engine defaults to f_cu 30 and f_y 400 when it is not told
+/// otherwise, and the screens did not tell it: a project that entered f_cu 40
+/// was designed on 30 on the columns and the footings, and nothing said which.
+/// A null here means the project has not set the value, and the screens refuse
+/// rather than let the engine's default answer for it.
+class MaterialsReadiness {
+  const MaterialsReadiness({
+    required this.fcu,
+    required this.fy,
+    required this.unset,
+    required this.demo,
+  });
+
+  final double? fcu, fy;
+  final List<String> unset;
+
+  /// True when no project is open and the values are the app's own.
+  final bool demo;
+
+  bool get complete => fcu != null && fy != null;
+}
+
+MaterialsReadiness materialsFromAppState() {
+  final p = AppState.instance.project;
+  if (p == null) {
+    // The demo building: the app's own values, and the screens say so.
+    return const MaterialsReadiness(fcu: 30, fy: 400, unset: [], demo: true);
+  }
+  final fcu = p.value<num>('slab', 'fcu')?.toDouble();
+  final fy = p.value<num>('slab', 'fy')?.toDouble();
+  return MaterialsReadiness(
+    fcu: fcu,
+    fy: fy,
+    unset: [
+      if (fcu == null || fcu <= 0) 'f_cu',
+      if (fy == null || fy <= 0) 'f_y',
+    ],
+    demo: false,
+  );
 }
 
 /// The covers as the project holds them, read in one place.
