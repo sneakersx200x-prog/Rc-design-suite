@@ -15,7 +15,7 @@ var checks = 0;
 /// The number of checks this file is written to run. A check that silently
 /// stops executing - because an edit missed its anchor, because a case was
 /// dropped - makes this fail instead of printing a shorter green line.
-const int expectedChecks = 29;
+const int expectedChecks = 37;
 
 void near(String what, double got, double want, [double tol = 1e-6]) {
   checks++;
@@ -160,6 +160,33 @@ void main() {
   final noneCover = coverGoverns(
       fireMm: 0, durabilityMm: 0, absoluteMinMm: 0, largestBarMm: 0);
   near('nothing entered', noneCover.requiredMm, 0);
+
+  print('-- the column least dimension is its own check (table 2-28)');
+  final c250 = columnDimensionCheck(
+      leastMm: 250, kind: AggregateType.carbonate, fireHours: 2);
+  isTrue('250 carbonate passes at 2 h', c250.pass);
+  final c250s = columnDimensionCheck(
+      leastMm: 250, kind: AggregateType.siliceous, fireHours: 2);
+  isFalse('250 siliceous fails at 2 h (300 required)', c250s.pass);
+  near('siliceous requires 300', c250s.requiredMm, 300);
+  final c300s = columnDimensionCheck(
+      leastMm: 300, kind: AggregateType.siliceous, fireHours: 2);
+  isTrue('300 siliceous passes', c300s.pass);
+  final c3h = columnDimensionCheck(
+      leastMm: 200, kind: AggregateType.carbonate, fireHours: 3);
+  isTrue('a period with no transcribed row claims nothing', c3h.pass);
+  near('and asks for nothing', c3h.requiredMm, 0);
+
+  print('-- the fire table by member');
+  isTrue(
+      'a footing has no fire table',
+      fireEffectOf(AggregateType.carbonate, AggregateMember.footing)
+          .page
+          .contains('٢-٣-٤-٤'));
+  isTrue(
+      'a wall is review until 2-29 is read',
+      fireEffectOf(AggregateType.carbonate, AggregateMember.wall).state ==
+          CheckState.review);
 
   print('-- the defaults are named as defaults');
   near('default size', kDefaultNominalMaxMm, 20);

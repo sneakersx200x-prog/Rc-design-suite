@@ -193,7 +193,9 @@ class _AggregateScreenState extends State<AggregateScreen> {
           Padding(
             padding: const EdgeInsets.only(top: MSpace.sm),
             child: Text(
-              '${_market.labelAr}: ${_market.noteAr}. الاقتراح بيغذّي جداول الحريق لحد ما تأكده.',
+              '${_market.labelAr}: ${_market.noteAr}. '
+              'الاسم العملي PRACTICE ومش بيغذّي أي جدول حريق — اللي بيغذّي الحريق هو '
+              'نوع الكود اللي تحت لما تأكده.',
               style: MTypeSheet.of(context)
                   .meta
                   .copyWith(color: p.muted, height: 1.5),
@@ -415,6 +417,51 @@ class _AggregateScreenState extends State<AggregateScreen> {
           ],
           const SizedBox(height: MSpace.sm),
           _FireCard(fire: r.fire, p: p),
+          if (_member == AggregateMember.column) ...[
+            const SizedBox(height: MSpace.sm),
+            Builder(builder: (context) {
+              final dim = columnDimensionCheck(
+                leastMm: _formwork,
+                kind: _kind,
+                fireHours: 2,
+              );
+              return Container(
+                padding: const EdgeInsets.all(MSpace.md),
+                decoration: BoxDecoration(
+                  color: p.fill,
+                  borderRadius: BorderRadius.circular(MRadius.sm),
+                  border: Border.all(
+                      color: dim.leastMm <= 0
+                          ? p.hairline
+                          : dim.pass
+                              ? p.pass
+                              : p.fail),
+                ),
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('أقل بُعد للعمود',
+                          style: MTypeSheet.of(context)
+                              .item
+                              .copyWith(color: p.ink)),
+                      const SizedBox(height: 4),
+                      Text(
+                        dim.leastMm <= 0
+                            ? 'أدخل أصغر بُعد للعمود في خانة الشدة فوق، والحد بيتحسب'
+                            : dim.line,
+                        style: MTypeSheet.of(context)
+                            .meta
+                            .copyWith(color: p.inkSoft, height: 1.4),
+                      ),
+                      Text(
+                          '${ColumnDimensionCheck.table} — ${ColumnDimensionCheck.page}',
+                          style: MTypeSheet.of(context)
+                              .meta
+                              .copyWith(color: p.muted)),
+                    ]),
+              );
+            }),
+          ],
           const SizedBox(height: MSpace.lg),
           Container(
             padding: const EdgeInsets.all(MSpace.md),

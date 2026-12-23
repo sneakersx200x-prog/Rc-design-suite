@@ -444,15 +444,25 @@ AggregateFireEffect fireEffectOf(AggregateType kind, AggregateMember member) {
             ? 'الجدول بيفصل تلات صفوف، والسيليسي بيرفع أقل بُعد للعمود لـ ٣٠٠ مم عند ساعتين'
             : 'الجدول بيفصل تلات صفوف؛ الكربوناتي ومتوسط الوزن أقل بُعد ٢٥٠ مم عند ساعتين',
       );
-    case AggregateMember.footing:
-    case AggregateMember.pileCap:
     case AggregateMember.wall:
-      return AggregateFireEffect(
-        table: 'لا جدول حريق',
+      return const AggregateFireEffect(
+        table: 'جدول ٢-٢٩',
         page: '—',
         variesWithAggregate: false,
+        state: CheckState.review,
         text:
-            'مفيش جدول حريق بيخص ${member.labelAr} في الطبعة، فالنوع مش بيغيّر حاجة هنا',
+            'للحوائط جدولها الخاص (٢-٢٩)، وصفوفه مش مقروءة في نسختنا — فمفيش حكم '
+            'بدل ما نستعير صف عنصر تاني',
+      );
+    case AggregateMember.footing:
+    case AggregateMember.pileCap:
+      return AggregateFireEffect(
+        table: 'لا جدول حريق',
+        page: 'بند ٢-٣-٤-٤',
+        variesWithAggregate: false,
+        text:
+            'البند ٢-٣-٤-٤ له خمسة فروع ومفيش فيهم ${member.labelAr}، فمفيش اشتراط '
+            'حريق بيخصها والنوع مش بيغيّر حاجة هنا',
       );
   }
 }
@@ -849,6 +859,56 @@ CoverRequirement codeCover({
         'قسم تعرض $e، fcu ${_mm(fcu)} ${above ? 'أكبر من' : 'لا يزيد على'} ٢٥ ← '
         '${_mm(table)} مم من الجدول'
         '${largestBarMm > table ? '، والغطاء رُفع لقطر السيخ ${_mm(largestBarMm)}' : ''}',
+  );
+}
+
+/// The column's least dimension, from جدول ٢-٢٨: 250 mm with carbonate or
+/// medium-weight aggregate at two hours, 300 with siliceous. This is a check on
+/// the section, not on the cover, and it is asked separately because a section
+/// that is too small is not fixed by more cover.
+class ColumnDimensionCheck {
+  const ColumnDimensionCheck({
+    required this.leastMm,
+    required this.requiredMm,
+    required this.pass,
+    required this.line,
+  });
+
+  final double leastMm;
+  final double requiredMm;
+  final bool pass;
+  final String line;
+
+  static const String table = 'جدول ٢-٢٨';
+  static const String page = 'ص.٢-٤١';
+}
+
+ColumnDimensionCheck columnDimensionCheck({
+  required double leastMm,
+  required AggregateType kind,
+  required double fireHours,
+}) {
+  // Only the two-hour row is transcribed; other periods claim nothing.
+  if (fireHours != 2) {
+    return ColumnDimensionCheck(
+      leastMm: leastMm,
+      requiredMm: 0,
+      pass: true,
+      line:
+          'مفيش صف مقروء لـ $fireHours ساعة في ${ColumnDimensionCheck.table}، '
+          'فمفيش حكم على بُعد العمود',
+    );
+  }
+  final required = kind == AggregateType.siliceous ? 300.0 : 250.0;
+  return ColumnDimensionCheck(
+    leastMm: leastMm,
+    requiredMm: required,
+    pass: leastMm >= required,
+    line: leastMm >= required
+        ? 'أقل بُعد ${_mm(leastMm)} مم لا يقل عن ${_mm(required)} المطلوبة عند ساعتين '
+            '(${kind.label})'
+        : 'أقل بُعد ${_mm(leastMm)} مم أقل من ${_mm(required)} المطلوبة عند ساعتين '
+            '(${kind.label}) — القطاع نفسه صغير، مش الغطاء',
   );
 }
 
