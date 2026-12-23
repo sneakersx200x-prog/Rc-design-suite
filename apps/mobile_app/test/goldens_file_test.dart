@@ -436,4 +436,54 @@ void main() {
       matchesGoldenFile('goldens/footing_file_detail.png'),
     );
   });
+
+  // The tab renders live here, not in the asset suite: with no file open these
+  // screens show the no-file state and have no tabs to tap.
+  for (final t in ['FOOTINGS', 'DETAIL']) {
+    testWidgets('footing tab $t, from his file', (tester) async {
+      tester.view.physicalSize = const Size(1080, 2600);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.reset);
+      final source = await tester.runAsync(
+        () => WorkbookFiles.open('/downloads/b498-153735a0-353aeb56.xlsx'),
+      );
+      expect(source, isNotNull);
+      await tester.pumpWidget(appFrame(const FootingScreen()));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 60));
+      if (t != 'FOOTINGS') {
+        await tester.tap(find.text(t));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 60));
+      }
+      await expectLater(
+        find.byType(FootingScreen),
+        matchesGoldenFile('goldens/footing_tab_${t.toLowerCase()}.png'),
+      );
+    });
+  }
+
+  for (final t in ['CHECKS', 'CAP', 'REINFORCEMENT']) {
+    testWidgets('pile cap tab $t, from his file', (tester) async {
+      tester.view.physicalSize = const Size(1080, 2600);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.reset);
+      final source = await tester.runAsync(
+        () => WorkbookFiles.open('/downloads/b498-153735a0-353aeb56.xlsx'),
+      );
+      expect(source, isNotNull);
+      await tester.pumpWidget(appFrame(const PileCapScreen()));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 60));
+      if (t != 'CHECKS') {
+        await tester.tap(find.text(t));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 60));
+      }
+      await expectLater(
+        find.byType(PileCapScreen),
+        matchesGoldenFile('goldens/pilecap_tab_${t.toLowerCase()}.png'),
+      );
+    });
+  }
 }
