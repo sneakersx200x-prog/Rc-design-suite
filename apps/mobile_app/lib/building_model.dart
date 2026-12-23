@@ -68,6 +68,59 @@ class BeamNode {
   double get simpleMomentKNm => lineLoadKNm * spanM * spanM / 8;
 }
 
+/// A wall the project holds: a straight run in plan, the thickness it stands
+/// at, and how high it goes.
+///
+/// The model carries no size for walls yet, so [BuildingModel.walls] is null
+/// until something fills it. Nothing here invents a wall: a screen that draws
+/// walls draws the ones the project has, and a model without them draws none.
+class WallNode {
+  const WallNode({
+    required this.id,
+    required this.x0,
+    required this.y0,
+    required this.x1,
+    required this.y1,
+    required this.thicknessM,
+    required this.heightM,
+  });
+
+  final String id;
+
+  /// The run, in plan, in metres: from (x0, y0) to (x1, y1). A wall is axis
+  /// aligned, so one of the two differences is zero.
+  final double x0, y0, x1, y1;
+  final double thicknessM;
+  final double heightM;
+}
+
+/// A footing the project holds: where it sits in plan, and the footprint and
+/// depth it was designed to.
+///
+/// As with walls, this is null on a model that has no footings rather than a
+/// made-up default, so a drawing can say what it does not know.
+class FootingNode {
+  const FootingNode({
+    required this.id,
+    required this.xM,
+    required this.yM,
+    required this.widthM,
+    required this.lengthM,
+    required this.depthM,
+  });
+
+  final String id;
+
+  /// The centre of the footing, in plan, in metres.
+  final double xM, yM;
+  final double widthM, lengthM, depthM;
+
+  double get x0 => xM - widthM / 2;
+  double get x1 => xM + widthM / 2;
+  double get y0 => yM - lengthM / 2;
+  double get y1 => yM + lengthM / 2;
+}
+
 class BuildingModel {
   BuildingModel({
     List<double>? xSpans,
@@ -76,6 +129,8 @@ class BuildingModel {
     LoadModel? loads,
     this.floors = 5,
     this.storeyHeightM = 3.1,
+    this.walls,
+    this.footings,
   }) : xSpans = xSpans ?? const [5, 5, 5],
        ySpans = ySpans ?? const [6, 6],
        loads = loads ?? const LoadModel(),
@@ -92,6 +147,12 @@ class BuildingModel {
 
   /// The design areal load the columns carry, from the Loads screen.
   final double designLoadKnm2;
+
+  /// The walls and the footings the project holds, when it holds any. Null, not
+  /// empty, when the project has none: a screen draws what is here and says so
+  /// when it is not.
+  final List<WallNode>? walls;
+  final List<FootingNode>? footings;
 
   /// The wall line load on an exterior beam line, kN/m. His Loads C43 gives
   /// 11.024, and his Beams sheet adds it, factored, to every exterior line.

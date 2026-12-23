@@ -1,5 +1,11 @@
 import 'dart:math' as math;
 
+// dart:core is imported under a prefix because the design tokens declare their
+// own `Type`, and the gesture map is keyed by the core one.
+import 'dart:core';
+import 'dart:core' as core;
+
+import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'footing_engine.dart';
@@ -186,9 +192,112 @@ class _BuildingModelViewState extends State<BuildingModelView> {
   /// still fitted whole.
   double _yaw = -20 * math.pi / 180;
   double _zoom = 1;
+
+  /// The camera's height above the horizon. [Building3DPainter.defaultPitch] is
+  /// the height the picture has always been taken from, so a screen that is
+  /// never dragged draws exactly what it drew before; the drag moves it from
+  /// under the ground to straight down.
+  double _pitch = Building3DPainter.defaultPitch;
   double? _cutX;
   int? _floor;
-  double _scaleStart = 1;
+
+  // Live pointers on the canvas: one finger turns, two pinch. Tracked here
+  // rather than through a gesture arena, because the canvas sits in a list that
+  // claims a vertical drag before the camera sees it.
+  final Map<int, Offset> _pointers = <int, Offset>{};
+  double? _pinchDistance;
+  double? _pinchZoom;
+  Offset? _pinchCentre;
+
+  /// The picture slid across the frame. Zero is the fit the screen opens on, so
+  /// a screen nobody has touched draws exactly what it drew before.
+  Offset _pan = Offset.zero;
+
+  /// The ground, as a surface or as a grade line. On by default: a footing is
+  /// buried, and a surface is what buries it, so the switch that shows the
+  /// footings is the one that takes the ground away - and the grade line stays
+  /// so they do not float with nothing to measure against.
+  bool _ground = true;
+
+  /// One degree short of each pole, where "up" has no direction left.
+  static const double _pitchLimit = 89.0;
+
+  void _reset() => setState(() {
+    _yaw = -20 * math.pi / 180;
+    _pitch = Building3DPainter.defaultPitch;
+    _zoom = 1;
+    _pan = Offset.zero;
+    _ground = true;
+    _pointers.clear();
+    _pinchDistance = null;
+    _pinchZoom = null;
+    _pinchCentre = null;
+  });
+
+  void _view(double yawDeg, double pitchDeg) => setState(() {
+    _yaw = yawDeg * math.pi / 180;
+    _pitch = pitchDeg;
+  });
+
+  void _down(PointerDownEvent e) {
+    _pointers[e.pointer] = e.localPosition;
+    if (_pointers.length == 2) {
+      final p = _pointers.values.toList();
+      _pinchDistance = (p[0] - p[1]).distance;
+      _pinchZoom = _zoom;
+      _pinchCentre = (p[0] + p[1]) / 2;
+    }
+  }
+
+  void _move(PointerMoveEvent e) {
+    final previous = _pointers[e.pointer];
+    if (previous == null) return;
+    _pointers[e.pointer] = e.localPosition;
+    if (_pointers.length >= 2) {
+      final p = _pointers.values.toList();
+      final distance = (p[0] - p[1]).distance;
+      final centre = (p[0] + p[1]) / 2;
+      setState(() {
+        if (_pinchDistance != null &&
+            _pinchDistance! > 1e-6 &&
+            _pinchZoom != null) {
+          _zoom = (_pinchZoom! * (distance / _pinchDistance!)).clamp(0.25, 8.0);
+        }
+        // Two fingers also slide the picture: the midpoint travels with them.
+        if (_pinchCentre != null) {
+          _pan += centre - _pinchCentre!;
+          _pinchCentre = centre;
+        }
+      });
+      return;
+    }
+    final delta = e.localPosition - previous;
+    setState(() {
+      _yaw += delta.dx * 0.008;
+      _pitch = (_pitch - delta.dy * 0.4).clamp(-_pitchLimit, _pitchLimit);
+    });
+  }
+
+  void _up(PointerEvent e) {
+    _pointers.remove(e.pointer);
+    if (_pointers.length < 2) {
+      _pinchDistance = null;
+      _pinchZoom = null;
+      _pinchCentre = null;
+    }
+  }
+
+  /// A wheel over the model zooms it and does not scroll the page: the page
+  /// registers for the same signal, and the resolver lets one registration
+  /// through, so registering here is what wins it.
+  void _signal(PointerSignalEvent e) {
+    if (e is! PointerScrollEvent) return;
+    GestureBinding.instance.pointerSignalResolver.register(e, (event) {
+      final scroll = event as PointerScrollEvent;
+      final factor = math.exp(-scroll.scrollDelta.dy / 320);
+      setState(() => _zoom = (_zoom * factor).clamp(0.25, 8.0));
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -201,28 +310,45 @@ class _BuildingModelViewState extends State<BuildingModelView> {
       child: Column(
         children: [
           Expanded(
-            child: GestureDetector(
-              onScaleStart: (_) => _scaleStart = _zoom,
-              onScaleUpdate: (d) => setState(() {
-                _yaw += d.focalPointDelta.dx * 0.008;
-                if (d.scale != 1) {
-                  _zoom = (_scaleStart * d.scale).clamp(0.6, 4.0);
-                }
-              }),
-              child: Building3D(
-                model: _model,
-                onlyFloor: _floor,
-                cutX: _cutX,
-                yaw: _yaw,
-                zoom: _zoom,
-                markers: markers,
-                labelStyle: const TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
+            // The eager recogniser takes the pointer on touch-down, which is
+            // what stops the enclosing list from claiming a vertical drag
+            // before the camera does; the listener underneath still sees every
+            // move, so the camera gets the whole gesture.
+            child: RawGestureDetector(
+              behavior: HitTestBehavior.opaque,
+              gestures: <core.Type, GestureRecognizerFactory>{
+                EagerGestureRecognizer:
+                    GestureRecognizerFactoryWithHandlers<
+                      EagerGestureRecognizer
+                    >(
+                      () => EagerGestureRecognizer(),
+                      (EagerGestureRecognizer instance) {},
+                    ),
+              },
+              child: Listener(
+                onPointerDown: _down,
+                onPointerMove: _move,
+                onPointerUp: _up,
+                onPointerCancel: _up,
+                onPointerSignal: _signal,
+                child: Building3D(
+                  model: _model,
+                  onlyFloor: _floor,
+                  cutX: _cutX,
+                  yaw: _yaw,
+                  pitch: _pitch,
+                  zoom: _zoom,
+                  pan: _pan,
+                  showGround: _ground,
+                  markers: markers,
+                  labelStyle: const TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: ['NotoSansArabic'],
+                  ),
+                  ground: p.background,
+                  soft: p.textSecondary,
+                  ink: p.textPrimary,
                 ),
-                ground: p.background,
-                soft: p.textSecondary,
-                ink: p.textPrimary,
               ),
             ),
           ),
@@ -301,12 +427,51 @@ class _BuildingModelViewState extends State<BuildingModelView> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            tr('drag to turn, pinch to zoom, and the plane cuts the building'),
+            tr(
+              'drag anywhere to turn it in any direction, including from below '
+              'and from straight above; pinch or use the wheel to zoom, two '
+              'fingers to slide it, and Reset puts the camera back',
+            ),
             style: TextStyle(
               fontFamily: 'Manrope',
               fontFamilyFallback: ['NotoSansArabic'],
               fontSize: 11,
               color: p.textSecondary,
+            ),
+          ),
+          // The camera, in the same line he reads the model by: the turn, the
+          // height it is seen from, and the zoom.
+          Text(
+            '${(_yaw * 180 / math.pi).toStringAsFixed(0)}° / '
+            '${_pitch.toStringAsFixed(0)}° · '
+            '${_zoom.toStringAsFixed(2)}×',
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: ['NotoSansArabic'],
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: p.textPrimary,
+            ),
+          ),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                _chip(p, tr('Top'), false, () => _view(-20, 89)),
+                _chip(p, tr('Front'), false, () => _view(-90, 0)),
+                _chip(p, tr('Side'), false, () => _view(0, 0)),
+                _chip(p, tr('Under'), false, () => _view(-20, -55)),
+                _chip(p, tr('Reset'), false, _reset),
+                // The ground switch sits with the views, not in a menu: with
+                // the ground on, a footing is under a surface and cannot be
+                // seen, and that is the whole reason the switch exists.
+                _chip(
+                  p,
+                  _ground ? tr('Ground on') : tr('Ground off'),
+                  !_ground,
+                  () => setState(() => _ground = !_ground),
+                ),
+              ],
             ),
           ),
           Row(

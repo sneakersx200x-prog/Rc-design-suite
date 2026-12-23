@@ -536,6 +536,30 @@ List<B3Box> buildBuildingBoxes(
     }
   }
 
+  // The walls and the footings the project holds, when it holds any. Nothing
+  // is invented for a model that has none: no wall appears, no footing appears,
+  // and the view says which of the two it is drawing.
+  for (final w in model.walls ?? const <WallNode>[]) {
+    final half = w.thicknessM / 2;
+    final horizontal = (w.y1 - w.y0).abs() < 1e-9;
+    out.add(
+      B3Box(
+        'wall',
+        horizontal ? math.min(w.x0, w.x1) : math.min(w.x0, w.x1) - half,
+        horizontal ? math.max(w.x0, w.x1) : math.max(w.x0, w.x1) + half,
+        horizontal ? math.min(w.y0, w.y1) - half : math.min(w.y0, w.y1),
+        horizontal ? math.max(w.y0, w.y1) + half : math.max(w.y0, w.y1),
+        0,
+        w.heightM,
+      ),
+    );
+  }
+  for (final f in model.footings ?? const <FootingNode>[]) {
+    // Its top flush with the ground and its depth below it, so the view from
+    // above shows its footprint and the view from below shows the mass.
+    out.add(B3Box('footing', f.x0, f.x1, f.y0, f.y1, -f.depthM, 0));
+  }
+
   // The section. A plane across X is the one a real section is taken on: it
   // passes through a line of columns, so the beams and the columns are cut with
   // the plates and their faces stack into one dark band. A plane across Y cuts
@@ -589,7 +613,11 @@ List<B3Box> buildBuildingBoxes(
 /// line of sight, and no single opening in the tower's walls can clear it. The
 /// stair is the thing this view exists to show, so it is drawn as a section
 /// draws it, through the structure, and the screen says so.
-List<B3Box> painterOrder(List<B3Box> boxes, double yaw) {
+List<B3Box> painterOrder(
+  List<B3Box> boxes,
+  double yaw, {
+  double pitch = Building3DPainter.defaultPitch,
+}) {
   var bx0 = double.infinity, bx1 = -double.infinity;
   var by0 = double.infinity, by1 = -double.infinity;
   for (final b in boxes) {
@@ -607,10 +635,22 @@ List<B3Box> painterOrder(List<B3Box> boxes, double yaw) {
 
   // The camera sits above and in front, so a box is nearer the larger
   // x + y + z is, in the turned frame. Height carries its full weight, or the
-  // floors interleave and an upper slab is painted over by a lower one.
+  // floors interleave and an upper slab is painted over by a lower one. With a
+  // pitch the depth is measured along the eye direction itself, which is the
+  // same measure at the default pitch and the right one under the building.
+  final phi = pitch.clamp(-89.0, 89.0) * math.pi / 180;
+  final theta = math.pi / 4 - yaw;
+  final ex = math.cos(theta) * math.cos(phi);
+  final ey = math.sin(theta) * math.cos(phi);
+  final ez = math.sin(phi);
+  // At the default pitch the key is the sum it always was, not the same sum
+  // multiplied out: a grid is full of boxes at equal depth, and a key that
+  // rounds differently breaks those ties the other way and reshuffles the
+  // per-element tones.
+  final legacy = (pitch - Building3DPainter.defaultPitch).abs() < 1e-9;
   double key(B3Box b) {
     final (rx, ry) = rot(b.cx, b.cy);
-    return rx + ry + b.cz;
+    return legacy ? rx + ry + b.cz : rx * ex + ry * ey + b.cz * ez;
   }
 
   final cutAwayOn = boxes.any((b) => b.cutAway);
@@ -633,7 +673,10 @@ class Building3DPainter extends CustomPainter {
     required this.soft,
     required this.ground,
     this.yaw = 0.0,
+    this.pitch = defaultPitch,
     this.zoom = 1.0,
+    this.pan = Offset.zero,
+    this.showGround = true,
     this.markers = const [],
     this.labelStyle,
   });
@@ -644,12 +687,39 @@ class Building3DPainter extends CustomPainter {
   /// Turned about the plan's centre, so a man can walk round the building
   /// instead of only looking at one face of it.
   final double yaw;
+
+  /// The camera's height above the horizon, in degrees. [defaultPitch] is the
+  /// height this picture has always been taken from: below zero the camera is
+  /// under the ground and looks up at the soffits, and it stops just short of
+  /// each pole, where "up" would have no direction left.
+  final double pitch;
+
   final double zoom;
+
+  /// The picture slid across the frame, in pixels, after the fit: the whole
+  /// building stays in frame at zero, and a man who has slid it can put it back
+  /// with the reset.
+  final Offset pan;
+
+  /// Whether the ground is a surface or only a line. On, it is the surface the
+  /// floors are measured against and it hides what is buried under it; off, it
+  /// is a grade line and the footings and their depth can be seen. It is on by
+  /// default, so the picture he knows does not change.
+  final bool showGround;
+
   final List<B3Marker> markers;
   final TextStyle? labelStyle;
 
-  static const double _cos = 0.866;
-  static const double _sin = 0.5;
+  /// asin(1/sqrt(3)), the elevation at which the coefficients this painter used
+  /// before it had a pitch (0.866 across, 0.5 in plan, 1 up) are exactly what a
+  /// camera at that height projects. Holding it as the default is what keeps the
+  /// default picture the same picture to the pixel.
+  static const double defaultPitch = 35.264389682754654;
+
+  /// The two coefficients the default picture was drawn with: 0.866 across and
+  /// 0.5 in plan, with the height unscaled.
+  static const double _legacyCos = 0.866;
+  static const double _legacySin = 0.5;
 
   /// Cast concrete, not a neutral grey: a warm grey body, a darker face in
   /// shade, and a per element shift small enough to read as one material and
@@ -666,6 +736,7 @@ class Building3DPainter extends CustomPainter {
       'railing' => 0.08,
       'stair' => 0.04,
       'landing' => 0.03,
+      'footing' => 0.30,
       _ => 0.02,
     };
     final jitter = ((seed * 37) % 7 - 3) * 0.012;
@@ -685,24 +756,58 @@ class Building3DPainter extends CustomPainter {
       by1 = math.max(by1, b.y1);
     }
     final ccx = (bx0 + bx1) / 2, ccy = (by0 + by1) / 2;
+
+    // The camera. Azimuth and elevation give one eye direction; the screen's
+    // right and up are built from it, so every box is projected by the same
+    // two vectors and the picture turns as one piece.
+    final theta = math.pi / 4 - yaw;
+    final phi = pitch.clamp(-89.0, 89.0) * math.pi / 180;
+    final cosPhi = math.cos(phi), sinPhi = math.sin(phi);
+    final cosT = math.cos(theta), sinT = math.sin(theta);
+    final ex = cosT * cosPhi, ey = sinT * cosPhi, ez = sinPhi;
+    final rx = sinT, ry = -cosT, rz = 0.0;
+    final ux = ey * rz - ez * ry,
+        uy = ez * rx - ex * rz,
+        uz = ex * ry - ey * rx;
+
+    // The default pitch keeps the coefficients this painter used before it had
+    // a pitch, evaluated the same way and in the same order, so the default
+    // picture is not merely the same to the eye but the same to the pixel: the
+    // owner's goldens of the cut-away are compared against it.
+    final legacy = (pitch - defaultPitch).abs() < 1e-9;
     final cs = math.cos(yaw), sn = math.sin(yaw);
-    (double, double) rot(double x, double y) {
+    (double, double) proj(double x, double y, double z) {
       final dx = x - ccx, dy = y - ccy;
-      return (ccx + dx * cs - dy * sn, ccy + dx * sn + dy * cs);
+      if (legacy) {
+        final rx = ccx + dx * cs - dy * sn;
+        final ry = ccy + dx * sn + dy * cs;
+        return ((rx - ry) * _legacyCos, (rx + ry) * _legacySin - z);
+      }
+      return (dx * rx + dy * ry + z * rz, dx * ux + dy * uy + z * uz);
     }
 
+    // The frame. At the default pitch it is measured from the top corners, as
+    // it always was, so the default picture is unchanged; off that pitch the
+    // soffits and the foot of the building are in the frame too, or a view from
+    // below would be cropped.
+    // A box below the ground is a footing, and the frame has to hold it: the
+    // default fit is measured from the top corners only, which is what keeps the
+    // default picture identical, and it is widened to the bottom the moment
+    // something is actually below zero.
+    final belowGround = boxes.any((b) => b.z0 < -1e-9);
+    final legacyFit = legacy && !belowGround;
     var minX = double.infinity, maxX = -double.infinity;
     var minY = double.infinity, maxY = -double.infinity;
     for (final b in boxes) {
       for (final x in [b.x0, b.x1]) {
         for (final y in [b.y0, b.y1]) {
-          final (rx, ry) = rot(x, y);
-          final px = (rx - ry) * _cos;
-          final py = (rx + ry) * _sin - b.z1;
-          if (px < minX) minX = px;
-          if (px > maxX) maxX = px;
-          if (py < minY) minY = py;
-          if (py > maxY) maxY = py;
+          for (final z in legacyFit ? [b.z1] : [b.z0, b.z1]) {
+            final (px, py) = proj(x, y, z);
+            if (px < minX) minX = px;
+            if (px > maxX) maxX = px;
+            if (py < minY) minY = py;
+            if (py > maxY) maxY = py;
+          }
         }
       }
     }
@@ -710,18 +815,15 @@ class Building3DPainter extends CustomPainter {
     final h = math.max(0.001, maxY - minY);
     final scale =
         math.min(size.width * 0.88 / w, size.height * 0.88 / h) * zoom;
-    final ox = size.width / 2 - (minX + maxX) / 2 * scale;
-    final oy = size.height / 2 - (minY + maxY) / 2 * scale;
+    final ox = size.width / 2 - (minX + maxX) / 2 * scale + pan.dx;
+    final oy = size.height / 2 - (minY + maxY) / 2 * scale + pan.dy;
 
     Offset p(double x, double y, double z) {
-      final (rx, ry) = rot(x, y);
-      return Offset(
-        ox + (rx - ry) * _cos * scale,
-        oy + ((rx + ry) * _sin - z) * scale,
-      );
+      final (px, py) = proj(x, y, z);
+      return Offset(ox + px * scale, oy + py * scale);
     }
 
-    final sorted = painterOrder(boxes, yaw);
+    final sorted = painterOrder(boxes, yaw, pitch: pitch);
 
     Path quad(Offset a, Offset b, Offset c, Offset d) => Path()
       ..moveTo(a.dx, a.dy)
@@ -740,17 +842,55 @@ class Building3DPainter extends CustomPainter {
       p(bx1 + 1.2, by1 + 1.2, 0),
       p(bx0 - 1.2, by1 + 1.2, 0),
     );
-    canvas.drawPath(
-      groundQuad,
-      Paint()..color = ground.withValues(alpha: 0.38),
-    );
-    final shadowQuad = quad(
-      p(bx0 - 0.1, by0 - 0.1, 0),
-      p(bx1 + 0.1, by0 - 0.1, 0),
-      p(bx1 + 0.1, by1 + 0.1, 0),
-      p(bx0 - 0.1, by1 + 0.1, 0),
-    );
-    canvas.drawPath(shadowQuad, Paint()..color = ink.withValues(alpha: 0.09));
+    // The ground is a surface to measure the floors against, and it is drawn
+    // solid enough to read as one. When the project holds footings there is
+    // something under it, and a solid ground would hide exactly the thing the
+    // view is supposed to show, so it is drawn as a pale wash with its outline
+    // instead.
+    final hasFootings = boxes.any((b) => b.kind == 'footing');
+    if (showGround) {
+      canvas.drawPath(
+        groundQuad,
+        Paint()..color = ground.withValues(alpha: hasFootings ? 0.10 : 0.38),
+      );
+      final shadowQuad = quad(
+        p(bx0 - 0.1, by0 - 0.1, 0),
+        p(bx1 + 0.1, by0 - 0.1, 0),
+        p(bx1 + 0.1, by1 + 0.1, 0),
+        p(bx0 - 0.1, by1 + 0.1, 0),
+      );
+      canvas.drawPath(shadowQuad, Paint()..color = ink.withValues(alpha: 0.09));
+      if (hasFootings) {
+        canvas.drawPath(
+          groundQuad,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 0.8
+            ..color = ink.withValues(alpha: 0.18),
+        );
+      }
+    }
+    // The ground is either a surface or a grade: a solid ground hides the
+    // footings and their depth, and no ground at all leaves them floating with
+    // nothing to say where the ground level is. So when it is off, the line it
+    // stood on stays, heavier than the wash it replaces, and its corners are
+    // ticked so the plane is still read as a plane in a perspective view.
+    final gradePaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2
+      ..color = ink.withValues(alpha: 0.55);
+    if (!showGround) {
+      canvas.drawPath(groundQuad, gradePaint);
+      const tick = 0.9;
+      for (final (x, y) in [
+        (bx0 - 1.2, by0 - 1.2),
+        (bx1 + 1.2, by0 - 1.2),
+        (bx1 + 1.2, by1 + 1.2),
+        (bx0 - 1.2, by1 + 1.2),
+      ]) {
+        canvas.drawLine(p(x, y, 0), p(x, y, -tick), gradePaint);
+      }
+    }
 
     var seed = 0;
     for (final b in sorted) {
@@ -762,35 +902,73 @@ class Building3DPainter extends CustomPainter {
       final topTone = _body(b.kind, seed);
       final frontTone = _body(b.kind, seed, shade: 0.16);
       final sideTone = _body(b.kind, seed, shade: 0.30);
-      final top = quad(
-        p(b.x0, b.y0, b.z1),
-        p(b.x1, b.y0, b.z1),
-        p(b.x1, b.y1, b.z1),
-        p(b.x0, b.y1, b.z1),
-      );
-      final frontFace = quad(
-        p(b.x0, b.y1, b.z1),
-        p(b.x1, b.y1, b.z1),
-        p(b.x1, b.y1, b.z0),
-        p(b.x0, b.y1, b.z0),
-      );
-      final side = quad(
-        p(b.x1, b.y0, b.z1),
-        p(b.x1, b.y1, b.z1),
-        p(b.x1, b.y1, b.z0),
-        p(b.x1, b.y0, b.z0),
-      );
-
       final poche = Color.lerp(frontTone, ink, 0.80)!;
-      canvas.drawPath(top, Paint()..color = topTone);
-      canvas.drawPath(
-        frontFace,
-        Paint()..color = b.cut && !b.cutOnX ? poche : frontTone,
-      );
-      canvas.drawPath(
-        side,
-        Paint()..color = b.cut && b.cutOnX ? poche : sideTone,
-      );
+
+      final x0 = b.x0, x1 = b.x1, y0 = b.y0, y1 = b.y1, z0 = b.z0, z1 = b.z1;
+      // The six faces, in the order this picture has always drawn them: the top,
+      // then the two sides the old fixed camera could see. A face turned away
+      // from the eye is dropped here, which is what lets the camera go behind
+      // the building and under it without the picture turning inside out.
+      final faces = <_Face>[
+        _Face('z', 1, [
+          p(x0, y0, z1),
+          p(x1, y0, z1),
+          p(x1, y1, z1),
+          p(x0, y1, z1),
+        ], topTone),
+        _Face('z', -1, [
+          p(x0, y0, z0),
+          p(x1, y0, z0),
+          p(x1, y1, z0),
+          p(x0, y1, z0),
+        ], topTone),
+        _Face('y', 1, [
+          p(x0, y1, z1),
+          p(x1, y1, z1),
+          p(x1, y1, z0),
+          p(x0, y1, z0),
+        ], frontTone),
+        _Face('y', -1, [
+          p(x0, y0, z1),
+          p(x1, y0, z1),
+          p(x1, y0, z0),
+          p(x0, y0, z0),
+        ], frontTone),
+        _Face('x', 1, [
+          p(x1, y0, z1),
+          p(x1, y1, z1),
+          p(x1, y1, z0),
+          p(x1, y0, z0),
+        ], sideTone),
+        _Face('x', -1, [
+          p(x0, y0, z1),
+          p(x0, y1, z1),
+          p(x0, y1, z0),
+          p(x0, y0, z0),
+        ], sideTone),
+      ];
+
+      bool visible(_Face f) => switch (f.axis) {
+        'z' => f.sign * ez > 0,
+        'y' => f.sign * ey > 0,
+        _ => f.sign * ex > 0,
+      };
+
+      bool isCutFace(_Face f) =>
+          b.cut &&
+          ((b.cutOnX && f.axis == 'x' && f.sign > 0) ||
+              (!b.cutOnX && f.axis == 'y' && f.sign > 0));
+
+      final shown = faces.where(visible).toList();
+
+      // Fills first, then the marks on them, then the edges: an edge drawn
+      // before a neighbouring face would be half covered by that face's fill.
+      final paths = <_Face, Path>{};
+      for (final f in shown) {
+        final path = quad(f.points[0], f.points[1], f.points[2], f.points[3]);
+        paths[f] = path;
+        canvas.drawPath(path, Paint()..color = isCutFace(f) ? poche : f.tone);
+      }
 
       // Formwork: board marks every 150 mm on a vertical face, and panel joints
       // every 1.2 m on a soffit or a top, drawn inside the face so they stop at
@@ -800,48 +978,51 @@ class Building3DPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 0.6
         ..color = ink.withValues(alpha: 0.05);
-      for (final face in [frontFace, side]) {
-        if (b.cut && (b.cutOnX ? face == side : face == frontFace)) continue;
-        canvas.save();
-        canvas.clipPath(face);
-        for (var z = b.z0 + board; z < b.z1 - 1e-9; z += board) {
-          final a = p(b.x0, b.y1, z), c = p(b.x1, b.y1, z);
-          final a2 = p(b.x1, b.y0, z), c2 = p(b.x1, b.y1, z);
-          canvas.drawLine(
-            face == frontFace ? a : a2,
-            face == frontFace ? c : c2,
-            markPaint,
-          );
-        }
-        canvas.restore();
-      }
-      canvas.save();
-      canvas.clipPath(top);
       final topMark = Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 0.5
         ..color = ink.withValues(alpha: 0.035);
-      for (var x = b.x0 + panel; x < b.x1 - 1e-9; x += panel) {
-        canvas.drawLine(p(x, b.y0, b.z1), p(x, b.y1, b.z1), topMark);
+      for (final f in shown) {
+        if (isCutFace(f)) continue;
+        final path = paths[f]!;
+        canvas.save();
+        canvas.clipPath(path);
+        if (f.axis == 'z') {
+          for (var x = b.x0 + panel; x < b.x1 - 1e-9; x += panel) {
+            canvas.drawLine(p(x, b.y0, z1), p(x, b.y1, z1), topMark);
+          }
+          for (var y = b.y0 + panel; y < b.y1 - 1e-9; y += panel) {
+            canvas.drawLine(p(b.x0, y, z1), p(b.x1, y, z1), topMark);
+          }
+        } else {
+          final atY = f.axis == 'y' ? (f.sign > 0 ? y1 : y0) : null;
+          final atX = f.axis == 'x' ? (f.sign > 0 ? x1 : x0) : null;
+          for (var z = b.z0 + board; z < b.z1 - 1e-9; z += board) {
+            final a = atY != null ? p(x0, atY, z) : p(atX!, y0, z);
+            final c = atY != null ? p(x1, atY, z) : p(atX!, y1, z);
+            canvas.drawLine(a, c, markPaint);
+          }
+        }
+        canvas.restore();
       }
-      for (var y = b.y0 + panel; y < b.y1 - 1e-9; y += panel) {
-        canvas.drawLine(p(b.x0, y, b.z1), p(b.x1, y, b.z1), topMark);
-      }
-      canvas.restore();
 
-      if (b.cut) {
-        final thin = math.max(0.0, 6.0 - (b.z1 - b.z0) * scale);
-        if (thin > 0) {
-          canvas.drawPath(
-            b.cutOnX ? side : frontFace,
-            Paint()
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = thin
-              ..strokeJoin = StrokeJoin.miter
-              ..color = poche,
-          );
+      for (final f in shown) {
+        final path = paths[f]!;
+        if (isCutFace(f)) {
+          final thin = math.max(0.0, 6.0 - (b.z1 - b.z0) * scale);
+          if (thin > 0) {
+            canvas.drawPath(
+              path,
+              Paint()
+                ..style = PaintingStyle.stroke
+                ..strokeWidth = thin
+                ..strokeJoin = StrokeJoin.miter
+                ..color = poche,
+            );
+          }
         }
       }
+
       // Every face keeps its own edge, and a plate keeps a heavier one. One
       // flat tone per face left a slab edge, a beam and a column face reading as
       // the same grey where they met, so the geometry could not be followed; the
@@ -852,17 +1033,26 @@ class Building3DPainter extends CustomPainter {
         ..strokeWidth = 0.9
         ..strokeJoin = StrokeJoin.round
         ..color = ink.withValues(alpha: 0.30);
-      canvas.drawPath(top, edge);
-      canvas.drawPath(frontFace, edge);
-      canvas.drawPath(side, edge);
+      for (final f in shown) {
+        canvas.drawPath(paths[f]!, edge);
+      }
       if (b.kind == 'slab' || b.kind == 'balcony') {
-        canvas.drawPath(
-          top,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.3
-            ..color = ink.withValues(alpha: 0.55),
-        );
+        _Face? top;
+        for (final f in shown) {
+          if (f.axis == 'z' && f.sign > 0) {
+            top = f;
+            break;
+          }
+        }
+        if (top != null) {
+          canvas.drawPath(
+            paths[top]!,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 1.3
+              ..color = ink.withValues(alpha: 0.55),
+          );
+        }
       }
     }
 
@@ -903,7 +1093,24 @@ class Building3DPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant Building3DPainter old) => old.boxes != boxes;
+  bool shouldRepaint(covariant Building3DPainter old) =>
+      old.boxes != boxes ||
+      old.yaw != yaw ||
+      old.pitch != pitch ||
+      old.zoom != zoom ||
+      old.pan != pan ||
+      old.showGround != showGround ||
+      old.markers != markers;
+}
+
+/// One face of a box: which axis it faces, which way, its four projected
+/// corners, and the tone it is filled with.
+class _Face {
+  const _Face(this.axis, this.sign, this.points, this.tone);
+  final String axis;
+  final int sign;
+  final List<Offset> points;
+  final Color tone;
 }
 
 /// The plan, orthographic and from straight above, so the outline is read as an
@@ -956,6 +1163,14 @@ class BuildingPlanPainter extends CustomPainter {
           canvas.drawRect(
             r(q),
             Paint()..color = Color.lerp(ground, soft, 0.42)!,
+          );
+        case 'footing':
+          canvas.drawRect(
+            r(q),
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 1.2
+              ..color = ink.withValues(alpha: 0.45),
           );
         case 'wall':
           canvas.drawRect(
@@ -1012,7 +1227,10 @@ class Building3D extends StatelessWidget {
     this.cutY,
     this.cutX,
     this.yaw = 0.0,
+    this.pitch = Building3DPainter.defaultPitch,
     this.zoom = 1.0,
+    this.pan = Offset.zero,
+    this.showGround = true,
     this.markers = const [],
     this.labelStyle,
     this.view = BuildingView.isometric,
@@ -1025,7 +1243,18 @@ class Building3D extends StatelessWidget {
   final double? cutY;
   final double? cutX;
   final double yaw;
+
+  /// The camera's height above the horizon, in degrees: see
+  /// [Building3DPainter.defaultPitch].
+  final double pitch;
   final double zoom;
+
+  /// The picture slid across the frame, in pixels: see [Building3DPainter.pan].
+  final Offset pan;
+
+  /// Whether the ground is a surface or a grade line: see
+  /// [Building3DPainter.showGround].
+  final bool showGround;
   final List<B3Marker> markers;
   final TextStyle? labelStyle;
   final BuildingView view;
@@ -1051,7 +1280,10 @@ class Building3D extends StatelessWidget {
                 yaw: yaw,
               ),
               yaw: yaw,
+              pitch: pitch,
               zoom: zoom,
+              pan: pan,
+              showGround: showGround,
               markers: markers,
               labelStyle: labelStyle,
               ink: ink,
