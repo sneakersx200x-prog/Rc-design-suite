@@ -13,11 +13,14 @@ import 'bar_schedule.dart';
 import 'beam_loads.dart';
 import 'building_model.dart';
 import 'column_engine.dart';
+import 'combined_footing_engine.dart';
 import 'footing_engine.dart';
 import 'l10n.dart';
 import 'pile_cap_engine.dart';
+import 'slab_engine.dart';
 import 'slab_schedule.dart';
 import 'slab_two_way.dart';
+import 'wall_engine.dart';
 
 /// The lap the column engine adds to a main bar, mm, from its own mainKg
 /// expression: his 1040 mm column lap, which is the larger of the two terms
@@ -367,22 +370,175 @@ ElementSchedule pileCapElementSchedule(
 // Elements the app cannot count yet
 // ---------------------------------------------------------------------------
 
-/// The combined footing, which the app has no engine for: its screen mirrors the
-/// workbook's cached cells, so there is nothing here to count.
-ElementSchedule combinedFootingElementSchedule() => ElementSchedule(
-  code: 'CF1',
-  kind: 'Combined footing',
-  basis: tr('per element'),
-  rows: const [
-    BarScheduleRow.uncounted(
-      mark: 'CF1-B',
-      role: 'bottom',
-      cannotCount:
-          'the app has no combined-footing engine: the screen shows the workbook\'s '
-          'cached cells, so there is no design of ours to count bars from',
-    ),
-  ],
-);
+// ---------------------------------------------------------------------------
+// One-way slab panel
+// ---------------------------------------------------------------------------
+
+/// A one-way panel, scheduled the way the two-way one is: the engine's steel per
+/// metre becomes a bar call through the app's own slab chooser, and the lengths
+/// are his slab rules, the same cells the two-way schedule cites.
+ElementSchedule oneWayPanelSchedule(
+  PanelResult r, {
+  required double shortSpan,
+  required double longSpan,
+  String code = '',
+  double fcu = 30,
+}) {
+  final id = code;
+  final prefix = id.isEmpty ? '' : '$id-';
+  final shortMm = shortSpan * 1000;
+  final longMm = longSpan * 1000;
+  final rows = <BarScheduleRow>[];
+
+  final bottom = chooseBar(r.asPos);
+  final ldBottom = anchorageLengthMm(barMm: bottom.diameter, fcu: fcu);
+  final embed = 0.75 * ldBottom;
+  rows.add(BarScheduleRow(
+    mark: '${prefix}B1',
+    role: 'bottom, the span direction',
+    diameterMm: bottom.diameter,
+    spacingMm: bottom.spacingMm,
+    cutMm: shortMm + 2 * embed,
+    count: (longMm / bottom.spacingMm).floor() + 1,
+    shape: ScheduleShape.hookedBoth,
+    rule: 'the engine\'s sagging steel turned into bars by the app\'s slab chooser; '
+        'span + 2 x 0.75 Ld, hooked (Bars!I46)',
+  ));
+
+  if (r.asNeg > 0) {
+    final top = chooseBar(r.asNeg);
+    rows.add(BarScheduleRow(
+      mark: '${prefix}T1',
+      role: 'top, over the supports',
+      diameterMm: top.diameter,
+      spacingMm: top.spacingMm,
+      cutMm: shortMm / 4 + 150,
+      count: 2 * ((longMm / top.spacingMm).floor() + 1),
+      shape: ScheduleShape.hookedOne,
+      rule: 'the engine\'s hogging steel; span/4 + 0.15 m past the support axis, two strips '
+          '(Bars!I42)',
+    ));
+  } else {
+    rows.add(BarScheduleRow.uncounted(
+      mark: '${prefix}T1',
+      role: 'top, over the supports',
+      cannotCount: 'the one-way engine gives no hogging steel for this panel, so there is no top '
+          'bar call to schedule',
+    ));
+  }
+
+  return ElementSchedule(
+    code: id.isEmpty ? 'S' : id,
+    kind: 'Slab',
+    basis: trf('per panel, {0} × {1} m', [
+      sym(shortSpan.toStringAsFixed(2)),
+      sym(longSpan.toStringAsFixed(2)),
+    ]),
+    rows: rows,
+    notes: const [
+      'The distribution steel across the span direction is not in the engine, so it is not '
+          'scheduled here: a count for it would be a rule the app does not have.',
+    ],
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Combined footing
+// ---------------------------------------------------------------------------
+
+/// The combined footing, from its own engine: the bottom bars and the top bars
+/// are counted there, and the transverse steel is sized by area with no bar call.
+ElementSchedule combinedFootingElementSchedule(CombinedFootingDesign d) {
+  final i = d.i;
+  final cut = d.lengthMm - 2 * i.coverMm;
+  return ElementSchedule(
+    code: 'CF1',
+    kind: 'Combined footing',
+    basis: trf('per footing, {0} × {1} × {2} m', [
+      sym((i.widthMm / 1000).toStringAsFixed(2)),
+      sym((d.lengthMm / 1000).toStringAsFixed(2)),
+      sym((i.thicknessMm / 1000).toStringAsFixed(2)),
+    ]),
+    rows: [
+      d.barsLongitudinal > 0 && d.barSpacingMm > 0
+          ? BarScheduleRow(
+              mark: 'CF1-B',
+              role: 'bottom, along the length',
+              diameterMm: i.bottomBarMm,
+              spacingMm: d.barSpacingMm,
+              cutMm: cut,
+              count: d.barsLongitudinal,
+              shape: ScheduleShape.straight,
+              rule: 'the engine\'s own bar count and spacing; the length is the footing length '
+                  'less the cover, with no anchorage added',
+            )
+          : BarScheduleRow.uncounted(
+              mark: 'CF1-B',
+              role: 'bottom, along the length',
+              cannotCount: 'the engine produced no bottom bar count for this footing, so there is '
+                  'no layout to schedule',
+            ),
+      d.barsTop > 0 && d.barSpacingTopMm > 0
+          ? BarScheduleRow(
+              mark: 'CF1-T',
+              role: 'top, along the length',
+              diameterMm: i.topBarMm,
+              spacingMm: d.barSpacingTopMm,
+              cutMm: cut,
+              count: d.barsTop,
+              shape: ScheduleShape.straight,
+              rule: 'the engine\'s own top bar count and spacing, designed from the top face; the '
+                  'length is the footing length less the cover',
+            )
+          : BarScheduleRow.uncounted(
+              mark: 'CF1-T',
+              role: 'top, along the length',
+              cannotCount: 'the engine produced no top bar count for this footing, so there is no '
+                  'layout to schedule',
+            ),
+      BarScheduleRow.uncounted(
+        mark: 'CF1-R',
+        role: 'transverse',
+        cannotCount: 'the engine sizes the transverse steel by area only, '
+            '${d.asTransverseAdoptedPerM.toStringAsFixed(0)} mm²/m, and chooses no bar and no '
+            'spacing, so there is no count here',
+      ),
+    ],
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Wall
+// ---------------------------------------------------------------------------
+
+/// One wall. The engine gives the steel each face; it chooses no diameter and no
+/// spacing, so the row says that instead of printing a bar call the engine never
+/// made.
+ElementSchedule wallElementSchedule(WallDesign w) {
+  final i = w.input;
+  final perFace = w.asPerFace;
+  final id = i.id.isEmpty ? 'W' : i.id;
+  return ElementSchedule(
+    code: id,
+    kind: 'Wall',
+    basis: trf('per wall, {0} mm thick, {1} m long, {2} m high', [
+      sym((i.t ?? 0).toStringAsFixed(0)),
+      sym(((i.length ?? 0) / 1000).toStringAsFixed(2)),
+      sym(((i.height ?? 0) / 1000).toStringAsFixed(2)),
+    ]),
+    rows: [
+      BarScheduleRow.uncounted(
+        mark: '$id-V',
+        role: 'vertical, each face',
+        cannotCount: perFace == null || perFace <= 0
+            ? 'the wall design produced no steel area, so there is nothing to count'
+            : 'the wall engine gives the steel each face (${perFace.toStringAsFixed(0)} mm²) and '
+                'chooses no diameter and no spacing, so there is no count; a bar call here would '
+                'be a design decision the engine has not made',
+      ),
+    ],
+  );
+}
 
 /// An element the app does not design yet, named so its absence is on the page
 /// and not in a reader's assumption.

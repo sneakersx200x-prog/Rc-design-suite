@@ -8,9 +8,13 @@ import 'package:astruct/bar_schedules.dart';
 import 'package:astruct/beam_loads.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/column_convergence.dart';
+import 'package:astruct/combined_footing_engine.dart';
 import 'package:astruct/footing_engine.dart';
 import 'package:astruct/pile_cap_engine.dart';
+import 'package:astruct/slab_engine.dart';
 import 'package:astruct/slab_two_way.dart';
+import 'package:astruct/wall_engine.dart';
+import 'package:astruct/walls_screen.dart';
 
 TwoWayDesign _panel() => designTwoWaySolid(
   shortSpan: 5.0,
@@ -141,10 +145,64 @@ void main() {
     },
   );
 
-  test('the combined footing says it has no engine of ours', () {
-    final s = combinedFootingElementSchedule();
+  test('the combined footing is counted from its own engine', () {
+    final d = CombinedFootingDesign(const CombinedFootingInput());
+    final s = combinedFootingElementSchedule(d);
+    expect(s.rows[0].count, d.barsLongitudinal);
+    expect(s.rows[0].spacingMm, d.barSpacingMm);
+    expect(s.rows[0].cutMm, closeTo(d.lengthMm - 2 * d.i.coverMm, 1e-9));
+    expect(s.rows[1].count, d.barsTop);
+    // The transverse steel is an area per metre with no bar call: the row says so.
+    expect(s.rows[2].counted, isFalse);
+    expect(s.rows[2].cannotCount, contains('transverse'));
+    for (final row in s.rows) {
+      expectRowIsHonest(row);
+    }
+  });
+
+  test('a one-way panel is counted from its own steel and the slab chooser', () {
+    final r = designOneWayPanel(
+      spanM: 3.0,
+      otherSpanM: 7.0,
+      wu: 12.85,
+      fcu: 30,
+      fy: 400,
+      thickness: 140,
+      cover: 20,
+      barDiameter: 10,
+      continuity: 1,
+    );
+    final s = oneWayPanelSchedule(r, shortSpan: 3.0, longSpan: 7.0, code: 'S9');
+    final bottom = s.rows.first;
+    expect(bottom.mark, 'S9-B1');
+    expect(bottom.count, (7000 / bottom.spacingMm).floor() + 1);
+    expect(bottom.cutMm, greaterThan(3000));
+    for (final row in s.rows) {
+      expectRowIsHonest(row);
+    }
+  });
+
+  test('a wall says the engine chose no bar call', () {
+    final w = designWalls(const [
+      WallInput(
+        id: 'W1',
+        t: 200,
+        length: 3000,
+        height: 3000,
+        lf: 3000,
+        bracing: 1,
+        support: 1,
+        rhoPct: 0.6,
+        puKn: 800,
+        m2Knm: 120,
+        m1Knm: 60,
+        k: 0.8,
+      ),
+    ], demoWallConfig).single;
+    final s = wallElementSchedule(w);
+    expect(s.code, 'W1');
     expect(s.rows.single.counted, isFalse);
-    expect(s.rows.single.cannotCount, contains('no combined-footing engine'));
+    expect(s.rows.single.cannotCount, contains('each face'));
     expectRowIsHonest(s.rows.single);
   });
 
