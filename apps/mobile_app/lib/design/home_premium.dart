@@ -52,6 +52,13 @@ class _Legacy extends StatelessWidget {
       Directionality(textDirection: TextDirection.rtl, child: child);
 }
 
+/// Every module the app plans to carry, built or not. The denominator of the
+/// built count comes from here and from nowhere else: counted from the tiles on
+/// screen it grew with every module added, so "11 / 11" read as finished while
+/// Mix, Chart, Warnings and the analysis module were still missing. It is top
+/// level so the test can hold the counter to it instead of to a copy of 18.
+const int kPlannedModules = 18;
+
 class HomePremium extends StatefulWidget {
   const HomePremium({super.key, this.projectName, this.verdict});
 
@@ -74,11 +81,6 @@ class _HomePremiumState extends State<HomePremium> {
   // beam screen reads its numbers through the workbook's own formulas; the four
   // engines beside it are rebuilt in the app and checked against the sheet's
   // cached results, which is a different claim.
-  /// Every module the app plans to carry, built or not. The denominator of the
-  /// built count comes from here and from nowhere else: counted from the tiles
-  /// on screen it grew with every module added, so "11 / 11" read as finished
-  /// while Mix, Chart, Warnings and the analysis module were still missing.
-  static const int _plannedModules = 18;
 
   static final List<_Module> _modules = [
     // The tile opens the app's own beam lines, so the tile says what it is. The
@@ -320,7 +322,7 @@ class _HomePremiumState extends State<HomePremium> {
                         // one place, so it does not grow with the numerator.
                         trf('{0} BUILT / {1}', [
                           '${_modules.where((m) => m.built).length}',
-                          '$_plannedModules',
+                          '$kPlannedModules',
                         ]),
                         style: TextStyle(
                           fontFamily: 'Manrope',

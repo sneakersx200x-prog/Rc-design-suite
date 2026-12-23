@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/launch_intro.dart';
+import 'package:astruct/design/home_premium.dart';
 import 'package:astruct/main.dart';
 
 // The opening film lies over the splash, so a test that wants the app behind it
@@ -42,12 +43,26 @@ void main() {
     // AVAILABLE is gone rather than shipped without a code behind it, and the
     // Analysis and Reports tiles carry their own engines.
     expect(find.textContaining('NOT AVAILABLE'), findsNothing);
+    // The denominator is the plan, not the tiles on screen: counted from the
+    // list it grew with every module added, so "11 / 11" read as finished while
+    // Mix, Chart, Warnings and the analysis module were still missing. The test
+    // reads the plan's own constant so it cannot drift from it, and it asserts
+    // the numerator is short of the denominator, which is the whole point.
+    final denominator = find.textContaining('BUILT / ${kPlannedModules}');
     await tester.dragUntilVisible(
-      find.textContaining('10 BUILT / 10'),
+      denominator,
       find.byType(Scrollable).first,
       const Offset(0, -300),
     );
-    expect(find.textContaining('10 BUILT / 10'), findsOneWidget);
+    expect(denominator, findsOneWidget);
+    final built = tester
+        .widgetList<Text>(find.textContaining('BUILT /'))
+        .map((w) => w.data ?? '')
+        .firstWhere((d) => d.contains('BUILT /'));
+    final numerator = int.parse(
+      RegExp(r'\d+').firstMatch(built.split('BUILT /')[0])!.group(0)!,
+    );
+    expect(numerator, lessThan(kPlannedModules));
   });
 
   testWidgets('slab screen opens from its entry', (WidgetTester tester) async {
