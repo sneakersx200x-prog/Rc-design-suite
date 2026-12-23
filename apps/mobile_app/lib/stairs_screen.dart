@@ -285,6 +285,14 @@ class _StairsScreenState extends State<StairsScreen> {
 
   Widget _ruleRow(BuildContext context, String label, StairRule rule) {
     final isCode = rule.source == StairRuleSource.code;
+    // The building code and ECP 203 are two different references, and a reader
+    // has to tell them apart at a glance: the building code sets the geometry
+    // and 203 does not. So the building-code citation is amber, on its own line,
+    // and named in full.
+    final isBuildingCode = rule.citation.contains('119/2008');
+    final sourceColor = isBuildingCode
+        ? MColors.review
+        : (isCode ? context.palette.inkSoft : context.palette.muted);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(
@@ -299,8 +307,17 @@ class _StairsScreenState extends State<StairsScreen> {
                   style: TextStyle(fontSize: 11, color: context.palette.ink),
                 ),
                 Text(
-                  '${tr(rule.citation)} · ${isCode ? tr('code') : tr('practice')}',
-                  style: TextStyle(fontSize: 9, color: context.palette.muted),
+                  isBuildingCode
+                      ? '${rule.citation} · ${tr('building code')}'
+                      : '${tr(rule.citation)} · '
+                            '${isCode ? tr('code') : tr('practice')}',
+                  style: TextStyle(
+                    fontSize: 9,
+                    fontWeight: isBuildingCode
+                        ? FontWeight.w700
+                        : FontWeight.w400,
+                    color: sourceColor,
+                  ),
                 ),
               ],
             ),

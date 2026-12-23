@@ -56,7 +56,10 @@ class StairRule {
 class StairRules {
   const StairRules._();
 
-  static const buildingCode = 'Building code 119/2008, art. 100';
+  /// Named in full, and never mixed with an ECP 203 citation: the engineer has
+  /// to see at a glance which code a number came from, and 203 does not set
+  /// stair geometry at all.
+  static const buildingCode = 'Egyptian Building Code 119/2008, art. 100';
   static const comfort = 'Practice (2R + T), no code clause';
 
   /// Riser: not more than 170 mm. Art. 100.
