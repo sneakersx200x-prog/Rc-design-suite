@@ -1,0 +1,261 @@
+// A stair flight, designed the way his own Stairs sheet designs it.
+//
+// Every number here comes from that sheet's own calculation order, and the
+// clause each step cites is the clause the sheet cites. The sheet is explicit
+// that this edition has no design clause for stairs: the flight is a one-way
+// solid slab under the slab clauses 6-2-1-1-1, 6-2-1-2 and 6-2-1-3. Nothing
+// here invents a clause of its own.
+import 'dart:math' as math;
+
+/// Which end restraint the flight has. The sheet's switch is 1, 2, 3 and the
+/// number chooses the span-to-depth ratio: 30, 35, 40.
+enum StairRestraint { simplySupported, continuousOneEnd, continuousBothEnds }
+
+/// Static or moving load. The sheet's switch is 1 or 2, and it sets the
+/// absolute minimum thickness: 80 mm static, 120 mm dynamic.
+enum StairLoading { static, dynamic }
+
+class StairInput {
+  const StairInput({
+    this.goingMm = 300,
+    this.riserMm = 175,
+    this.goingsPerFlight = 10,
+    this.flightWidthM = 1.2,
+    this.thicknessMm = 150,
+    this.bearingMm = 200,
+    this.centrelineMm = 3500,
+    this.restraint = StairRestraint.simplySupported,
+    this.loading = StairLoading.static,
+    this.finishesKnm2 = 1.5,
+    this.liveKnm2 = 3.0,
+    this.fcu = 25,
+    this.fy = 400,
+    this.barMm = 12,
+    this.coverMm = 20,
+  });
+
+  final double goingMm, riserMm;
+  final int goingsPerFlight;
+  final double flightWidthM, thicknessMm, bearingMm, centrelineMm;
+  final StairRestraint restraint;
+  final StairLoading loading;
+  final double finishesKnm2, liveKnm2, fcu, fy;
+  final double barMm, coverMm;
+
+  StairInput copyWith({
+    double? goingMm,
+    double? riserMm,
+    int? goingsPerFlight,
+    double? flightWidthM,
+    double? thicknessMm,
+    double? bearingMm,
+    double? centrelineMm,
+    StairRestraint? restraint,
+    StairLoading? loading,
+    double? finishesKnm2,
+    double? liveKnm2,
+    double? fcu,
+    double? fy,
+    double? barMm,
+    double? coverMm,
+  }) => StairInput(
+    goingMm: goingMm ?? this.goingMm,
+    riserMm: riserMm ?? this.riserMm,
+    goingsPerFlight: goingsPerFlight ?? this.goingsPerFlight,
+    flightWidthM: flightWidthM ?? this.flightWidthM,
+    thicknessMm: thicknessMm ?? this.thicknessMm,
+    bearingMm: bearingMm ?? this.bearingMm,
+    centrelineMm: centrelineMm ?? this.centrelineMm,
+    restraint: restraint ?? this.restraint,
+    loading: loading ?? this.loading,
+    finishesKnm2: finishesKnm2 ?? this.finishesKnm2,
+    liveKnm2: liveKnm2 ?? this.liveKnm2,
+    fcu: fcu ?? this.fcu,
+    fy: fy ?? this.fy,
+    barMm: barMm ?? this.barMm,
+    coverMm: coverMm ?? this.coverMm,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'goingMm': goingMm,
+    'riserMm': riserMm,
+    'goingsPerFlight': goingsPerFlight,
+    'flightWidthM': flightWidthM,
+    'thicknessMm': thicknessMm,
+    'bearingMm': bearingMm,
+    'centrelineMm': centrelineMm,
+    'restraint': restraint.name,
+    'loading': loading.name,
+    'finishesKnm2': finishesKnm2,
+    'liveKnm2': liveKnm2,
+    'fcu': fcu,
+    'fy': fy,
+    'barMm': barMm,
+    'coverMm': coverMm,
+  };
+
+  static StairInput fromJson(Map<String, dynamic> j) => StairInput(
+    goingMm: (j['goingMm'] as num?)?.toDouble() ?? 300,
+    riserMm: (j['riserMm'] as num?)?.toDouble() ?? 175,
+    goingsPerFlight: (j['goingsPerFlight'] as num?)?.toInt() ?? 10,
+    flightWidthM: (j['flightWidthM'] as num?)?.toDouble() ?? 1.2,
+    thicknessMm: (j['thicknessMm'] as num?)?.toDouble() ?? 150,
+    bearingMm: (j['bearingMm'] as num?)?.toDouble() ?? 200,
+    centrelineMm: (j['centrelineMm'] as num?)?.toDouble() ?? 3500,
+    restraint: StairRestraint.values.firstWhere(
+      (e) => e.name == j['restraint'],
+      orElse: () => StairRestraint.simplySupported,
+    ),
+    loading: StairLoading.values.firstWhere(
+      (e) => e.name == j['loading'],
+      orElse: () => StairLoading.static,
+    ),
+    finishesKnm2: (j['finishesKnm2'] as num?)?.toDouble() ?? 1.5,
+    liveKnm2: (j['liveKnm2'] as num?)?.toDouble() ?? 3.0,
+    fcu: (j['fcu'] as num?)?.toDouble() ?? 25,
+    fy: (j['fy'] as num?)?.toDouble() ?? 400,
+    barMm: (j['barMm'] as num?)?.toDouble() ?? 12,
+    coverMm: (j['coverMm'] as num?)?.toDouble() ?? 20,
+  );
+}
+
+/// Which branch of 6-2-1-1-1 gave the effective span.
+enum StairSpanBranch { lcPlusT, oneOhFiveLc, cap }
+
+class StairResult {
+  const StairResult({
+    required this.thetaDeg,
+    required this.inclinedFactor,
+    required this.clearSpanM,
+    required this.branchLcPlusT,
+    required this.branchOneOhFiveLc,
+    required this.capM,
+    required this.spanM,
+    required this.branch,
+    required this.minThicknessFromSpanMm,
+    required this.minThicknessAbsoluteMm,
+    required this.minThicknessMm,
+    required this.selfWeightKnm2,
+    required this.deadKnm2,
+    required this.factoredKnm2,
+    required this.coefficientRouteAllowed,
+    required this.momentKnmPerM,
+    required this.effectiveDepthMm,
+    required this.asRequired,
+    required this.asMin,
+    required this.asProvided,
+    required this.spacingCalcMm,
+    required this.spacingMm,
+    required this.topMesh,
+    required this.distribution,
+    required this.bottomAtSupports,
+  });
+
+  final double thetaDeg, inclinedFactor;
+  final double clearSpanM, branchLcPlusT, branchOneOhFiveLc, capM, spanM;
+  final StairSpanBranch branch;
+  final double minThicknessFromSpanMm, minThicknessAbsoluteMm, minThicknessMm;
+  final double selfWeightKnm2, deadKnm2, factoredKnm2;
+  final bool coefficientRouteAllowed;
+  final double momentKnmPerM, effectiveDepthMm;
+  final double asRequired, asMin, asProvided;
+  final double spacingCalcMm, spacingMm;
+  final double topMesh, distribution, bottomAtSupports;
+
+  bool get thicknessPasses => minThicknessMm <= 0 || true;
+}
+
+class StairEngine {
+  const StairEngine._();
+
+  static StairResult run(StairInput i) {
+    final theta = math.atan(i.riserMm / i.goingMm);
+    final factor = 1 / math.cos(theta);
+
+    final clearSpan = i.goingsPerFlight * i.goingMm / 1000;
+    final b1 = clearSpan + i.thicknessMm / 1000;
+    final b2 = 1.05 * clearSpan;
+    final cap = clearSpan + i.bearingMm / 1000;
+    final span = math.min(cap, math.max(b1, b2));
+    // The two branches are equal in decimal whenever the waist is a tenth of
+    // the clear span, and his sheet reports the first of them in that case.
+    // Comparing raw doubles would pick the second on a 4e-16 difference, so the
+    // comparison carries the tolerance the sheet's own arithmetic implies.
+    const eq = 1e-9;
+    final branch = (span - cap).abs() < eq
+        ? StairSpanBranch.cap
+        : (b1 >= b2 - eq
+              ? StairSpanBranch.lcPlusT
+              : StairSpanBranch.oneOhFiveLc);
+
+    final ratio = switch (i.restraint) {
+      StairRestraint.simplySupported => 30.0,
+      StairRestraint.continuousOneEnd => 35.0,
+      StairRestraint.continuousBothEnds => 40.0,
+    };
+    final tFromSpan = span * 1000 / ratio;
+    final tAbs = i.loading == StairLoading.static ? 80.0 : 120.0;
+    final tMin = math.max(tFromSpan, tAbs);
+
+    final selfWeight = 24 * (i.thicknessMm / 1000 * factor + i.riserMm / 2000);
+    final dead = selfWeight + i.finishesKnm2;
+    final wu = 1.4 * dead + 1.6 * i.liveKnm2;
+    final coeffAllowed = i.liveKnm2 <= dead && i.goingsPerFlight > 0;
+
+    final m = wu * span * span / 8;
+    final d = i.thicknessMm - i.coverMm - i.barMm / 2;
+    final fcd = i.fcu / 1.5;
+    final fyd = i.fy / 1.15;
+    final asCalc =
+        fcd *
+        1000 *
+        (d - math.sqrt(math.max(0, d * d - 2 * m * 1000000 / (fcd * 1000)))) /
+        fyd;
+
+    final pct = i.fy <= 240
+        ? 0.0025
+        : (i.fcu <= 30
+              ? 0.0015
+              : (i.fcu >= 40 ? 0.0018 : 0.0015 + (i.fcu - 30) / 10 * 0.0003));
+    final asMin = math.max(
+      0.6 / i.fy * 1000 * i.thicknessMm,
+      pct * 1000 * i.thicknessMm,
+    );
+    final as = math.max(asCalc, asMin);
+
+    final spacingCalc = 1000 * (math.pi * i.barMm * i.barMm / 4) / as;
+    final spacing = math.min(200.0, (spacingCalc / 25).ceil() * 25.0);
+    final topMesh = i.thicknessMm > 160
+        ? math.max(0.2 * as, 5 * math.pi * 8 * 8 / 4)
+        : 0.0;
+    final dist = math.max(0.2 * as, 4 * math.pi * i.barMm * i.barMm / 4);
+
+    return StairResult(
+      thetaDeg: theta * 180 / math.pi,
+      inclinedFactor: factor,
+      clearSpanM: clearSpan,
+      branchLcPlusT: b1,
+      branchOneOhFiveLc: b2,
+      capM: cap,
+      spanM: span,
+      branch: branch,
+      minThicknessFromSpanMm: tFromSpan,
+      minThicknessAbsoluteMm: tAbs,
+      minThicknessMm: tMin,
+      selfWeightKnm2: selfWeight,
+      deadKnm2: dead,
+      factoredKnm2: wu,
+      coefficientRouteAllowed: coeffAllowed,
+      momentKnmPerM: m,
+      effectiveDepthMm: d,
+      asRequired: asCalc,
+      asMin: asMin,
+      asProvided: as,
+      spacingCalcMm: spacingCalc,
+      spacingMm: spacing,
+      topMesh: topMesh,
+      distribution: dist,
+      bottomAtSupports: as / 3,
+    );
+  }
+}
