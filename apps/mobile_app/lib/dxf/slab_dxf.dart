@@ -90,13 +90,17 @@ class SlabDxf {
       heightMm: 70,
       layer: DxfLayers.text,
     );
+    // The long-direction call sits outside the plan with a leader: written over
+    // the mesh it is read through forty bars.
+    final longAt = ly * 0.5;
+    doc.line(-60, longAt, -360, longAt, layer: DxfLayers.dims);
     doc.text(
       'BOTTOM LONG ${bottomLong.call}',
-      x: -330,
-      y: ly * 0.5,
+      x: -380,
+      y: longAt - 25,
       heightMm: 70,
       layer: DxfLayers.text,
-      rotationDeg: 90,
+      align: DxfAlign.right,
     );
     doc.text(
       'TOP SHORT ${topShort.call}   TOP LONG ${topLong.call}',
@@ -118,19 +122,38 @@ class SlabDxf {
     );
     doc.rect(x, y, lx, t, layer: DxfLayers.concrete);
 
-    // The two mats, at their own covers: bottom steel nearest the soffit, top
-    // steel under the top face, each a line of bars in section.
-    final cover = coverMm;
-    doc.line(x, y + cover, x + lx, y + cover, layer: DxfLayers.bars);
-    doc.line(x, y + t - cover, x + lx, y + t - cover, layer: DxfLayers.bars);
+    // The two mats, each as the bars it is: a row of dots at its own cover, so
+    // the top steel and the bottom steel are two layers a reader can tell
+    // apart rather than two hairlines that look like the same thing.
+    void mat(double atY, double dia, double spacing) {
+      if (spacing <= 0) return;
+      for (var at = coverMm + dia / 2; at <= lx - coverMm; at += spacing) {
+        doc.circle(x + at, atY, dia / 2, layer: DxfLayers.bars);
+      }
+    }
 
-    doc.dimension(
-      a: DxfPoint(x, y),
-      b: DxfPoint(x + lx, y),
-      axis: DxfDimAxis.x,
-      lineAtMm: y - 420,
-      layer: DxfLayers.dims,
+    final bottomShort = chooseBar(design.asPosShort);
+    final topShort = chooseBar(design.asNegShort);
+    mat(y + coverMm + bottomShort.diameter / 2, bottomShort.diameter, bottomShort.spacingMm);
+    mat(y + t - coverMm - topShort.diameter / 2, topShort.diameter, topShort.spacingMm);
+    doc.text(
+      'TOP ${topShort.call}',
+      x: x + lx + 120,
+      y: y + t - coverMm - 30,
+      heightMm: 60,
+      layer: DxfLayers.text,
     );
+    doc.text(
+      'BOTTOM ${bottomShort.call}',
+      x: x + lx + 120,
+      y: y + coverMm - 20,
+      heightMm: 60,
+      layer: DxfLayers.text,
+    );
+
+    // The section carries the thickness only. Its width is dimensioned on the
+    // plan, and a second dimension under a 130 mm deep section draws a box the
+    // eye reads as another element on the sheet.
     doc.dimension(
       a: DxfPoint(x, y),
       b: DxfPoint(x, y + t),

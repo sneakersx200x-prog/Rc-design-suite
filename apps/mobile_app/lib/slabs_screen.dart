@@ -3,6 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'app_state.dart';
 import 'l10n.dart';
 import 'report/report_action.dart';
+import 'dxf/dxf_document.dart';
+import 'dxf/dxf_export_button.dart';
+import 'dxf/slab_dxf.dart';
 import 'report/slab_pdf.dart';
 
 import 'building_model.dart';
@@ -234,17 +237,44 @@ class _SlabPanelListState extends State<SlabPanelList> {
       }
     }
     final ready = panel != null && design != null && !_making;
-    return SizedBox(
-      width: double.infinity,
-      child: OutlinedButton.icon(
-        icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
-        label: Text(
-          ready
-              ? trf('PDF report for this panel ({0})', [panel.id])
-              : tr('PDF report for this panel'),
+    return Row(
+      children: [
+        Expanded(
+          child: OutlinedButton.icon(
+            icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
+            label: Text(
+              ready
+                  ? trf('PDF report for this panel ({0})', [panel.id])
+                  : tr('PDF report for this panel'),
+            ),
+            onPressed: ready ? () => _makeReport(panel!, design!, t) : null,
+          ),
         ),
-        onPressed: ready ? () => _makeReport(panel!, design!, t) : null,
-      ),
+        // The same panel as a DXF: plan with both mats, section with the two
+        // layers at their covers.
+        ExportDxfButton(
+          member: 'Slab ${panel?.id ?? ''}',
+          project: AppState.instance.projectName,
+          build: (name, isDemo) async {
+            final p = panel;
+            final d = design;
+            if (p == null || d == null) {
+              throw StateError('No two-way panel to draw');
+            }
+            return dxfBytes(
+              SlabDxf(
+                design: d,
+                coverMm: AppState.instance.number('slab', 'cover', 20),
+                panel: p.id,
+                projectName: name,
+                revision: 'A',
+                date: DateTime.now(),
+                isDemo: isDemo,
+              ).build(),
+            );
+          },
+        ),
+      ],
     );
   }
 

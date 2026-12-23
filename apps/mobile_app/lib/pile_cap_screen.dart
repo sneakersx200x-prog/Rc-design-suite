@@ -14,6 +14,9 @@ import 'app_state.dart';
 import 'number_input.dart';
 import 'pile_cap_engine.dart';
 import 'pile_cap_project.dart';
+import 'dxf/dxf_document.dart';
+import 'dxf/dxf_export_button.dart';
+import 'dxf/pile_cap_dxf.dart';
 import 'report/export_button.dart';
 import 'report/pile_cap_pdf.dart';
 
@@ -107,6 +110,22 @@ class _PileCapScreenState extends State<PileCapScreen> {
             design: PileCapDesign(input),
             isDemo: isDemo,
           ).build(),
+        ),
+        // The same cap as a DXF: plan with the piles and both mats, section
+        // with the thickness and the piles under it.
+        ExportDxfButton(
+          member: 'Pile cap',
+          project: AppState.instance.projectName,
+          build: (name, isDemo) async => dxfBytes(
+            PileCapDxf(
+              design: PileCapDesign(input),
+              name: 'PC1',
+              projectName: name,
+              revision: 'A',
+              date: DateTime.now(),
+              isDemo: isDemo,
+            ).build(),
+          ),
         ),
       ],
       tabs: const ['CHECKS', 'CAP', 'BARS', 'INPUTS'],

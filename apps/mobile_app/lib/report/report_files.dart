@@ -40,7 +40,10 @@ class ReportFiles {
     final out = <ReportFile>[];
     for (final entity in dir.listSync()) {
       if (entity is! File) continue;
-      if (!entity.path.toLowerCase().endsWith('.pdf')) continue;
+      // A DXF is a report the app made too: the shop drawing of an element.
+      // The list shows both, and nothing else changes.
+      final lower = entity.path.toLowerCase();
+      if (!lower.endsWith('.pdf') && !lower.endsWith('.dxf')) continue;
       try {
         final stat = entity.statSync();
         out.add(
