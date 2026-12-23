@@ -230,6 +230,13 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
                 tr('Steel in these rows'),
                 '${set.totalKg.toStringAsFixed(1)} kg',
               ),
+              // The figure an engineer buys with: the same steel with his own
+              // waste percentage on it. Named as the allowance, never folded into
+              // the rows above, so the two numbers are told apart at a glance.
+              _stat(
+                tr('With his 8% waste'),
+                '${(set.totalKg * 1.08).toStringAsFixed(1)} kg',
+              ),
             ],
           ),
         ],
