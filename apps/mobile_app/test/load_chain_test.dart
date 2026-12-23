@@ -135,7 +135,8 @@ void main() {
             .where((l) => ['B1', 'B2', 'B3'].contains(l.from))
             .fold(0.0, (a, l) => a + l.loadKN),
     ];
-    // Equilibrium: the line carries 3 x 80.33125 = 240.99375 kN, and its four
+    // Equilibrium: the line carries its panels' 3 x 80.33125 = 240.99375 kN
+    // plus its own weight (3 x 0.25 x 0.36 x 25 x 5 = 33.75), and its four
     // supports take exactly that.
     expect(lineLoad, closeTo(274.74375, 1e-6));
     expect(reactions.fold(0.0, (a, b) => a + b), closeTo(lineLoad, 1e-6));
