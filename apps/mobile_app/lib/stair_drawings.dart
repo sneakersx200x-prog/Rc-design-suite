@@ -570,7 +570,7 @@ class StairDrawing {
     // Leaders: what the two heavy lines are.
     texts.add(
       SheetText(
-        SheetPoint(runEnd * 0.45, topBarY - 90),
+        SheetPoint(-landing + 60, soffitAt(runEnd) - 420),
         'S1 ONE CRANK · S1A STRAIGHT',
         heightMm: 45,
       ),
@@ -636,8 +636,8 @@ class StairDrawing {
     texts.add(
       SheetText(
         SheetPoint(-landing, soffitAt(0) - 320),
-        'WAIST ${waist.round()} mm  ·  COVER ${cover.round()} mm  ·  '
-        'ONE CRANK AT THE BOTTOM KINK, STRAIGHT AT THE CONCAVE TOP KINK',
+        'WAIST ${waist.round()}  ·  COVER ${cover.round()}  ·  '
+        'ONE CRANK BELOW, STRAIGHT AT THE TOP KINK',
         heightMm: 50,
       ),
     );
