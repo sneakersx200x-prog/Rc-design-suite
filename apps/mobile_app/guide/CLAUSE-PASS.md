@@ -46,3 +46,7 @@ that the finer split comes from the text and not from a heading. Do not invent t
   - ص.٦-١٨ (PDF 209): جدول ٦-٦ الحد الأدنى لسمك البلاطات. ص.٦-١٩ (PDF 210): السقوط بالبلاطة Drop Panel.
   - Pages 203/204 (ص.٦-١٢ و٦-١٣) are still solid slab (٦-٢-١-٢-٥/٦، معادلات ٦-١١ و٦-١٢ و٦-١٣ و٦-١٤ و٦-١٥) — the ribbed section starts at PDF 205, not 203.
 - Beams, columns: not started.
+
+## walls ١٦ — ٦-٨-٣-٦ ص.٦-٩٣ (PDF 286)
+Read at 450/600/1200 ppi. Heading «العناصر الإنشائية التي لا تعتبر جزءًا من النظام المقاوم للزلازل»، items أ/ب/ج as on the card.
+Correction: the card cited ٦-٨-٣-٢-٢ و٦-٨-٣-٢-٢-٣ for item ج. The print reads (groups reversed) ٦-٨-٢-٢-٢ و٦-٨-٢-٢-٣ — both under ٦-٨-٢ لا ٦-٨-٣. Fixed in the note; not added as clause rows because their own pages have not been read.

@@ -60,7 +60,7 @@ const List<BeamGuideStep> beamGuideSteps = [
     cell: 'CH8 وما حولها', note: '٤-٢-٣-١ إلى ٤-٢-٣-٥: معادلات ٤-٥٧ إلى ٤-٦٥-ب، وجدولا ٤-٥ و٤-٦\n\nالتطبيق فيه torsionKnm جزئي: القوة موجودة، وفحص المقاومة والكانات مش منفّذ.',
     clauses: [BeamClause('٤-٢-٣', '٤-٤٣'), BeamClause('٤-٢-٣-١', '٤-٤٣')], status: BeamStepStatus.missing),
   BeamGuideStep(key: 'deflection', n: '١٤', title: 'الترخيم: قيد العمق للباع', check: 'قيد L/d حسب الجدول، والترخيم الكامل ٤-٧٠ إلى ٤-٧٩',
-    cell: '—', note: 'التطبيق مابيعملش الترخيم خالص؛ والشيت بيقيد L/d (C686 إلى C693) وبيكتب «احسب الترخيم بدقة» فوق fy 500.',
+    cell: '—', note: 'التطبيق مابيعملش الترخيم خالص؛ والشيت بيقيد L/d (⁦C686⁩ إلى ⁦C693⁩) وبيكتب «احسب الترخيم بدقة» فوق fy 500.',
     clauses: [BeamClause('٤-٣-١-١-١', '٤-٦١'), BeamClause('٤-٣-١-١-٢', '٤-٦٢'), BeamClause('٤-٣-١-١-٣', '٤-٦٣'), BeamClause('٤-٣-١-٢', '٤-٦٣')], status: BeamStepStatus.missing),
   BeamGuideStep(key: 'fire', n: '١٥', title: 'الحريق: الغطاء والسمك حسب المدة', check: 'الغطاء والسمك الأدنى حسب مدة المقاومة للحريق',
     cell: 'firePeriodHours, fireLine', note: null,
