@@ -606,17 +606,6 @@ class StairDetailer {
       ),
     );
 
-    // The geometry limits, as a check beside the steel: the riser and the going
-    // are what a stair is walked on, and a stair that is 22 risers of 136 mm is
-    // not a stair. The solver refuses these before it draws anything; the check
-    // prints the number and the limit it is judged against, so the screen says
-    // why rather than only that.
-    final riserOk = space.riserMm <= StairRules.riserMax.value + 0.5 &&
-        space.riserMm >= StairRules.riserMin.value - 0.5;
-    final goingOk = space.treadMm >= StairRules.treadMin.value - 0.5 &&
-        space.treadMm <= StairRules.treadMax.value + 0.5;
-    final comfortOk = space.comfortMm >= StairRules.comfortMin.value - 0.5 &&
-        space.comfortMm <= StairRules.comfortMax.value + 0.5;
     // ---- N1: the nosing bar, practice and nothing else ---------------------
     // A waist-slab stair's riser is concrete carried on the waist; no clause
     // asks for steel in it. What practice does is a small bar at each nosing to
@@ -641,26 +630,87 @@ class StairDetailer {
       ),
     );
 
+    // The geometry limits, one check per rule, each printing the rule's own
+    // source. Grouped into one line, three limits from two different places
+    // read as one clause from one place, and that is how a practice number ends
+    // up looking like a regulation.
+    void limit(
+      String name,
+      StairRule rule,
+      double value,
+      bool passes,
+      String comparison,
+    ) {
+      final secondary = rule.source == StairRuleSource.code
+          ? ' (secondary copy: the 119/2008 text held here came from two web '
+                'sources, not the official gazette)'
+          : '';
+      checks.add(
+        StairCheck(
+          name: name,
+          passes: passes,
+          detail: '${value.toStringAsFixed(0)} ${rule.unit} $comparison '
+              '${rule.value.round()} ${rule.unit}',
+          source: '${rule.citation}$secondary',
+        ),
+      );
+    }
+
+    limit(
+      'Riser, maximum',
+      StairRules.riserMax,
+      space.riserMm,
+      space.riserMm <= StairRules.riserMax.value + 0.5,
+      'not more than',
+    );
+    limit(
+      'Going, minimum',
+      StairRules.treadMin,
+      space.treadMm,
+      space.treadMm >= StairRules.treadMin.value - 0.5,
+      'not less than',
+    );
     checks.add(
       StairCheck(
-        name: 'Riser, going and the comfort relation',
-        passes: riserOk && goingOk && comfortOk,
+        name: 'Comfort relation 2R + T',
+        passes: space.comfortMm >= StairRules.comfortMin.value - 0.5 &&
+            space.comfortMm <= StairRules.comfortMax.value + 0.5,
         detail:
-            'riser ${space.riserMm.toStringAsFixed(0)} mm in '
-            '${StairRules.riserMin.value.round()} to '
-            '${StairRules.riserMax.value.round()}, going '
-            '${space.treadMm.toStringAsFixed(0)} mm in '
-            '${StairRules.treadMin.value.round()} to '
-            '${StairRules.treadMax.value.round()}, 2R + T = '
-            '${space.comfortMm.toStringAsFixed(0)} mm in '
+            '${space.comfortMm.toStringAsFixed(0)} mm inside '
             '${StairRules.comfortMin.value.round()} to '
-            '${StairRules.comfortMax.value.round()}',
-        source:
-            'riser 170 mm and going 270 mm: ${StairRules.buildingCode} - the '
-            'building code, not ECP 2025, which has no stair clause. '
-            'Riser 100 mm, going 320 mm and 2R + T: practice, no clause',
+            '${StairRules.comfortMax.value.round()} mm',
+        source: StairRules.comfortMin.citation,
       ),
     );
+    limit(
+      'Risers in one flight',
+      StairRules.risersPerFlightMax,
+      space.risersPerFlight.isEmpty
+          ? space.totalRisers.toDouble()
+          : space.risersPerFlight.reduce(math.max).toDouble(),
+      space.risersPerFlight.isEmpty ||
+          space.risersPerFlight.every(
+            (r) => r <= StairRules.risersPerFlightMax.value + 0.5,
+          ),
+      'not more than',
+    );
+    // The two practice bounds, printed as practice in their own rows: a riser
+    // so shallow it is a trip edge, a going so wide it is a stride.
+    limit(
+      'Riser, minimum',
+      StairRules.riserMin,
+      space.riserMm,
+      space.riserMm >= StairRules.riserMin.value - 0.5,
+      'not less than',
+    );
+    limit(
+      'Going, maximum',
+      StairRules.treadMax,
+      space.treadMm,
+      space.treadMm <= StairRules.treadMax.value + 0.5,
+      'not more than',
+    );
+
     checks.add(
       StairCheck(
         name: 'Main steel provided against required',

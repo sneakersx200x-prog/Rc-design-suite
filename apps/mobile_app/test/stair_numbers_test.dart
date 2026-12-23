@@ -327,18 +327,42 @@ void main() {
         '= ${s1.lengthBreakdown}');
   });
 
-  test('the riser and the going are checks, with the limit printed', () {
+  test('each geometry limit is its own check, with its own source', () {
     final d = _detail(const StairSpaceInput(), const StairInput());
-    final c = d.checks.firstWhere(
-      (c) => c.name == 'Riser, going and the comfort relation',
-    );
-    expect(c.passes, isTrue);
-    expect(c.detail, contains('riser 167 mm'));
-    expect(c.detail, contains('170'));
-    expect(c.detail, contains('270'));
-    // The code limit and the practice limit are named apart, never blended.
-    expect(c.source, contains('119/2008'));
-    expect(c.source, contains('practice'));
+    StairCheck byName(String n) => d.checks.firstWhere((c) => c.name == n);
+
+    // Three limits from two places used to be printed as one line, which made a
+    // practice number read like a regulation. Each is its own row now.
+    final riser = byName('Riser, maximum');
+    expect(riser.passes, isTrue);
+    expect(riser.detail, contains('167'));
+    expect(riser.detail, contains('170'));
+    expect(riser.source, contains('119/2008'));
+    expect(riser.source, contains('secondary'));
+
+    final going = byName('Going, minimum');
+    expect(going.passes, isTrue);
+    expect(going.detail, contains('297'));
+    expect(going.detail, contains('270'));
+    expect(going.source, contains('119/2008'));
+
+    final comfort = byName('Comfort relation 2R + T');
+    expect(comfort.passes, isTrue);
+    expect(comfort.detail, contains('630'));
+    expect(comfort.source.toLowerCase(), contains('practice'));
+    expect(comfort.source, isNot(contains('119')));
+
+    final perFlight = byName('Risers in one flight');
+    expect(perFlight.passes, isTrue);
+    expect(perFlight.detail, contains('9'));
+    expect(perFlight.detail, contains('14'));
+    expect(perFlight.source, contains('119/2008'));
+
+    // The two practice bounds are rows of their own, and neither claims a code.
+    for (final n in ['Riser, minimum', 'Going, maximum']) {
+      expect(byName(n).source.toLowerCase(), contains('practice'));
+      expect(byName(n).source, isNot(contains('119')));
+    }
   });
 
   test('at 3.10 m the going is chosen to pass 2R + T, not clamped at 270', () {
