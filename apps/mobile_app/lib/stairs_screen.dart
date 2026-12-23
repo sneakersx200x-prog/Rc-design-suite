@@ -371,6 +371,7 @@ class _StairsScreenState extends State<StairsScreen> {
           stateColor: d.landingBeamDesign!.passes ? MColors.pass : MColors.fail,
         ),
       ],
+      _coverRow(context),
       const SizedBox(height: 12),
       const SectionLabel('THE FLIGHT', trailing: 'ONE-WAY SOLID SLAB'),
       SheetValue(
@@ -845,6 +846,27 @@ class _StairsScreenState extends State<StairsScreen> {
                 '${rise < storeyMm ? 'short of the floor' : 'over the storey'}. '
                 'Set floor to floor to ${storeyMm.round()} mm and the risers '
                 'are counted again from the height',
+    );
+  }
+
+  /// The cover the stair is detailed with, from the cover module and not from
+  /// a number typed here: fire and durability, the greater of the two, and the
+  /// screen says which one governs.
+  Widget _coverRow(BuildContext context) {
+    final f = coverInputsFromAppState().slab;
+    final governing = f.governingCoverMm;
+    final which = f.durabilityGoverns ? 'durability' : 'fire';
+    return SheetValue(
+      label: 'Cover, from the cover module',
+      value: governing.toStringAsFixed(0),
+      unit: 'mm',
+      state: governing > 0 ? 'OK' : 'CHECK',
+      stateColor: governing > 0 ? MColors.pass : MColors.fail,
+      source: governing > 0
+          ? '$which governs: fire ${f.fireApplies ? '${f.fireMinimumMm.toStringAsFixed(0)} mm' : 'not transcribed'} '
+                'against durability ${f.durabilitySet ? '${f.durabilityMinimumMm.toStringAsFixed(0)} mm' : 'not set'}'
+          : 'the cover module has no value for a slab at this fire period and '
+                'exposure, so the stair cannot state its cover',
     );
   }
 

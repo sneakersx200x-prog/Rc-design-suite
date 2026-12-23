@@ -1201,6 +1201,42 @@ class StairDetailer {
     StairInput base,
     StairSpaceResult space,
   ) {
+    // A cantilever is ONE flight: it is fixed at the floor and free at its other
+    // end, so there is no landing to turn on and nothing to split it into. Its
+    // length is the whole storey's run, and its waist follows from that length
+    // (Lc/10), which is why a full-storey cantilever comes out thick: that is
+    // the number the practice rule gives, printed rather than hidden by
+    // splitting the flight in two.
+    if (base.restraint == StairRestraint.cantilever) {
+      final risers = math.max(2, space.totalRisers);
+      final span = (risers - 1) * space.treadMm;
+      var thickness = base.thicknessMm;
+      StairResult designFor(double t) => StairEngine.run(
+        base.copyWith(
+          goingMm: space.treadMm,
+          riserMm: space.riserMm,
+          goingsPerFlight: risers - 1,
+          centrelineMm: span,
+          thicknessMm: t,
+        ),
+      );
+      var design = designFor(thickness);
+      if (base.thicknessMode == StairThicknessMode.auto &&
+          design.minThicknessMm > thickness) {
+        thickness = design.minThicknessMm.ceilToDouble();
+        design = designFor(thickness);
+      }
+      return [
+        StairFlight(
+          index: 1,
+          risers: risers,
+          spanMm: span,
+          design: design,
+          isWorst: true,
+          thicknessMm: thickness,
+        ),
+      ];
+    }
     final spans = <double>[];
     if (space.layout == StairLayout.straight) {
       spans.add(space.flightRunMm);

@@ -10,6 +10,7 @@
 // stair survives closing the app. Before this it lived in a static and was lost
 // on every reload, which is the gap the caps and the combined footings still
 // have.
+import 'app_state.dart';
 import 'stair_detailing.dart';
 import 'stair_drawings.dart';
 import 'stair_engine.dart';
@@ -38,7 +39,20 @@ class StairsProject {
   /// drawing of a slab that will deflect.
   StairDetail get detail {
     final l = layout;
-    return StairDetailer.detail(spaceInput: space, base: base, space: l);
+    return StairDetailer.detail(
+      spaceInput: space,
+      base: baseWithGoverningCover,
+      space: l,
+    );
+  }
+
+  /// The flight's cover, taken from the cover module the columns read: fire and
+  /// durability, the greater of the two. A stair is a structural element inside
+  /// the building, so its cover is not the notes' 20 mm and not a number typed
+  /// here; the module decides it and the screen prints which case governs.
+  StairInput get baseWithGoverningCover {
+    final governing = coverInputsFromAppState().slab.governingCoverMm;
+    return governing > 0 ? base.copyWith(coverMm: governing) : base;
   }
 
   StairSheets get sheets => StairDrawing.sheets(detail);

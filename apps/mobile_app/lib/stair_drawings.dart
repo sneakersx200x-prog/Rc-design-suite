@@ -494,7 +494,7 @@ class StairDrawing {
     );
     texts.add(
       SheetText(
-        SheetPoint(runEnd - 620, riseEnd - riser - beamDepth - 70),
+        SheetPoint(runEnd - 900, riseEnd + 20),
         detail.supportMm > 0
             ? 'BEAM ${detail.supportMm.round()} DEEP, FROM THE MODEL'
             : 'BEAM DEPTH NOT KNOWN — ASKED ON THE SCREEN',
@@ -532,19 +532,19 @@ class StairDrawing {
       ),
     );
     texts.add(
-      SheetText(SheetPoint(runEnd * 0.06, riseEnd * 0.86), 'C1 TOP, EVERY BAR',
+      SheetText(SheetPoint(runEnd * 0.05, riseEnd * 0.55), 'C1 TOP, EVERY BAR',
           heightMm: 40),
     );
     texts.add(
       SheetText(
-        SheetPoint(runEnd * 0.06, riseEnd * 0.78),
-        'L_d ${detail.ldHookedMm.round()} HORIZONTAL IN THE BEAM · '
+        SheetPoint(runEnd * 0.05, riseEnd * 0.47),
+        'L_d ${detail.ldHookedMm.round()} IN THE BEAM · '
         'DOWN-TURN ${freeDrop.round()} AT THE FREE END',
         heightMm: 36,
       ),
     );
     texts.add(
-      SheetText(SheetPoint(runEnd * 0.06, riseEnd * 0.70), 'C2 TOP DISTRIBUTION',
+      SheetText(SheetPoint(runEnd * 0.05, riseEnd * 0.39), 'C2 TOP DISTRIBUTION',
           heightMm: 36),
     );
     dims.add(
@@ -564,11 +564,11 @@ class StairDrawing {
       ),
     );
     texts.add(
-      const SheetText(SheetPoint(0, -460), 'SIDE VIEW', heightMm: 90, bold: true),
+      const SheetText(SheetPoint(0, -580), 'SIDE VIEW', heightMm: 90, bold: true),
     );
     texts.add(
       SheetText(
-        SheetPoint(0, -340),
+        SheetPoint(0, -450),
         'CANTILEVER · WAIST ${waist.round()} · COVER ${cover.round()} · '
         'ALL STEEL AT THE TOP',
         heightMm: 45,
@@ -582,7 +582,7 @@ class StairDrawing {
       arrows: const [],
       dims: dims,
       widthMm: runEnd + math.max(240.0, detail.supportMm),
-      heightMm: riseEnd + 520,
+      heightMm: riseEnd + 660,
       direction: 1,
       note:
           'A cantilever hangs from the beam at the top: the steel is at the top '
