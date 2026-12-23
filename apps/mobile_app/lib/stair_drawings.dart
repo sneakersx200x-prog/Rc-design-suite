@@ -45,12 +45,42 @@ class SheetPoint {
   String toString() => '(${x.toStringAsFixed(1)}, ${y.toStringAsFixed(1)})';
 }
 
+/// What a piece of geometry is, so a drawer can put it on the right layer and
+/// in the right colour without guessing from its weight.
+enum SheetLayer {
+  /// Steel: the bars, and only the bars.
+  rebar,
+
+  /// Concrete: outlines, soffits, steps.
+  concrete,
+
+  /// Something above or behind the cut: the third flight over the first, the
+  /// slab's top face under the steps. Always dashed.
+  hidden,
+
+  /// Dimension lines and their ticks.
+  dim,
+
+  /// A label.
+  text,
+
+  /// An arrow or a leader: direction, a note pointing at something.
+  annotation,
+}
+
 /// A line on a sheet.
 class SheetSeg {
-  const SheetSeg(this.a, this.b, {this.dashed = false, this.strong = false});
+  const SheetSeg(
+    this.a,
+    this.b, {
+    this.dashed = false,
+    this.strong = false,
+    this.layer = SheetLayer.concrete,
+  });
   final SheetPoint a, b;
   final bool dashed;
   final bool strong;
+  final SheetLayer layer;
 
   /// The direction of the line, in degrees from +x, for the tests that check
   /// one view against another.
@@ -73,7 +103,9 @@ class SheetText {
     this.heightMm = 55,
     this.align = SheetAlign.left,
     this.bold = false,
+    this.layer = SheetLayer.text,
   });
+  final SheetLayer layer;
   final SheetPoint at;
   final String text;
   final double heightMm;
@@ -83,9 +115,15 @@ class SheetText {
 
 /// An arrow with a label: the up direction, the bar direction, a leader.
 class SheetArrow {
-  const SheetArrow(this.from, this.to, {this.label = ''});
+  const SheetArrow(
+    this.from,
+    this.to, {
+    this.label = '',
+    this.layer = SheetLayer.annotation,
+  });
   final SheetPoint from, to;
   final String label;
+  final SheetLayer layer;
 
   double get angleDeg =>
       math.atan2(to.y - from.y, to.x - from.x) * 180 / math.pi;
@@ -93,9 +131,16 @@ class SheetArrow {
 
 /// A dimension line: two ticks and the distance between them.
 class SheetDim {
-  const SheetDim(this.a, this.b, this.text, {this.offset = 0});
+  const SheetDim(
+    this.a,
+    this.b,
+    this.text, {
+    this.offset = 0,
+    this.layer = SheetLayer.dim,
+  });
   final SheetPoint a, b;
   final String text;
+  final SheetLayer layer;
 
   /// How far outside the measured line the dimension itself is drawn.
   final double offset;
@@ -199,7 +244,7 @@ class StairDrawing {
       // level.
       if (space.flights == 3) {
         for (final g in _rect(0, 0, run, w)) {
-          segs.add(SheetSeg(g.a, g.b, dashed: true));
+          segs.add(SheetSeg(g.a, g.b, dashed: true, layer: SheetLayer.hidden));
         }
         texts.add(
           SheetText(
@@ -417,7 +462,12 @@ class StairDrawing {
     );
     // The slab's top face over the flight, and the two landing surfaces.
     segs.add(
-      SheetSeg(SheetPoint(0, innerAt(0)), SheetPoint(runEnd, innerAt(runEnd)), dashed: true),
+      SheetSeg(
+        SheetPoint(0, innerAt(0)),
+        SheetPoint(runEnd, innerAt(runEnd)),
+        dashed: true,
+        layer: SheetLayer.hidden,
+      ),
     );
     segs.add(SheetSeg(SheetPoint(-landing, 0), SheetPoint(0, 0)));
     segs.add(SheetSeg(SheetPoint(runEnd, riseEnd), SheetPoint(runEnd + landing, riseEnd)));
@@ -441,6 +491,7 @@ class StairDrawing {
         SheetPoint(-landing + cover, bottomBarY),
         SheetPoint(-proj, bottomBarY),
         strong: true,
+        layer: SheetLayer.rebar,
       ),
     );
     segs.add(
@@ -448,6 +499,7 @@ class StairDrawing {
         SheetPoint(-proj, bottomBarY),
         SheetPoint(runEnd - proj, topBarY),
         strong: true,
+        layer: SheetLayer.rebar,
       ),
     );
     segs.add(
@@ -455,6 +507,7 @@ class StairDrawing {
         SheetPoint(runEnd - proj, topBarY),
         SheetPoint(runEnd + landing - cover, topBarY),
         strong: true,
+        layer: SheetLayer.rebar,
       ),
     );
 
@@ -467,6 +520,7 @@ class StairDrawing {
         SheetPoint(hogStart, topFaceAt(hogStart)),
         SheetPoint(runEnd, topFaceAt(runEnd)),
         strong: true,
+        layer: SheetLayer.rebar,
       ),
     );
     segs.add(
@@ -474,6 +528,7 @@ class StairDrawing {
         SheetPoint(runEnd, riseEnd - barLine),
         SheetPoint(runEnd + landing / 4, riseEnd - barLine),
         strong: true,
+        layer: SheetLayer.rebar,
       ),
     );
 
@@ -669,7 +724,14 @@ class StairDrawing {
     // The step in section: the waist slab, and the step sitting on it.
     segs.addAll(_rect(0, 0, w, waist));
     segs.addAll(_rect(0, waist, tread, rise));
-    segs.add(SheetSeg(const SheetPoint(0, 0), SheetPoint(w, waist), dashed: true));
+    segs.add(
+      SheetSeg(
+        const SheetPoint(0, 0),
+        SheetPoint(w, waist),
+        dashed: true,
+        layer: SheetLayer.hidden,
+      ),
+    );
 
     // The bottom layer: the main bars at their spacing, at the cover.
     final barY = cover + phi / 2;
@@ -679,6 +741,7 @@ class StairDrawing {
           SheetPoint(x - phi / 2, barY),
           SheetPoint(x + phi / 2, barY),
           strong: true,
+          layer: SheetLayer.rebar,
         ),
       );
     }
@@ -686,7 +749,14 @@ class StairDrawing {
 
     // The distribution bars sit above the main bars, running across the cut.
     final distY = cover + phi + 12;
-    segs.add(SheetSeg(SheetPoint(0, distY), SheetPoint(w, distY), strong: true));
+    segs.add(
+      SheetSeg(
+        SheetPoint(0, distY),
+        SheetPoint(w, distY),
+        strong: true,
+        layer: SheetLayer.rebar,
+      ),
+    );
     texts.add(SheetText(SheetPoint(20, distY + 18), 'S3', heightMm: 26));
 
     dims.add(SheetDim(const SheetPoint(0, 0), SheetPoint(0, waist), 't ${waist.round()}'));

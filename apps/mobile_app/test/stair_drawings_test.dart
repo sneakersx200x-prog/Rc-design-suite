@@ -115,4 +115,48 @@ void main() {
     expect(text, contains('ONE FLIGHT'));
     expect(s.plan.arrows.where((a) => a.label == 'UP').length, 1);
   });
+
+  layers();
+}
+
+// The layers a drawer needs: the steel is its own layer, and what is above or
+// behind the cut is dashed.
+void layers() {
+  test('every piece of geometry carries a layer, and the steel is its own', () {
+    final s = _sheets();
+    for (final v in s.all) {
+      for (final g in v.segs) {
+        expect(g.layer, isNotNull);
+      }
+    }
+    final side = s.side;
+    final rebar = side.segs.where((g) => g.layer == SheetLayer.rebar).toList();
+    expect(rebar, isNotEmpty, reason: 'the cranked bar is steel');
+    expect(rebar.every((g) => g.strong), isTrue);
+    expect(rebar.every((g) => g.weightMm >= 0.5), isTrue);
+
+    final concrete = side.segs.where((g) => g.layer == SheetLayer.concrete);
+    expect(concrete, isNotEmpty);
+    expect(concrete.every((g) => g.weightMm <= 0.25), isTrue);
+
+    // Everything hidden is dashed, and the third flight is hidden.
+    for (final v in s.all) {
+      for (final g in v.segs.where((g) => g.layer == SheetLayer.hidden)) {
+        expect(g.dashed, isTrue);
+        expect(g.lineType, 'DASHED');
+      }
+    }
+  });
+
+  test('the third flight over the first is a hidden line on the plan', () {
+    const room = StairSpaceInput(
+      openingLengthMm: 4000,
+      openingWidthMm: 2800,
+      floorHeightMm: 4900,
+    );
+    final s = _sheets(room);
+    final hidden = s.plan.segs.where((g) => g.layer == SheetLayer.hidden);
+    expect(hidden, isNotEmpty);
+    expect(s.plan.texts.any((t) => t.text.contains('FLIGHT 3 ABOVE')), isTrue);
+  });
 }
