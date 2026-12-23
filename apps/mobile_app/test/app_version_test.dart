@@ -22,7 +22,7 @@ void main() {
   test('the notice carries the version in the words he reads', () {
     // The stamp names the version, the build and the commit it was built from,
     // so a screenshot of his screen identifies the binary on it.
-    expect(Ownership.version, startsWith('v1.12.1 (build 11) · '));
+    expect(Ownership.version, startsWith('v1.12.2 (build 12) · '));
     expect(Ownership.plain, contains('ASTRUCT'));
   });
 }
