@@ -656,9 +656,10 @@ ElementSchedule pileCapElementSchedule(
     ),
   ],
   notes: [
-    'This cap is the app\'s sample input, not a cap in the building: the app has no '
-        'pile-cap geometry from the model yet, so these bars are the engine\'s answer for '
-        'that sample and do not pass for the building\'s own.',
+    'This cap is the app\'s sample input, not a cap in the building. His file does carry a cap '
+        'sheet, and the pile-cap screen reads its length, width, depth and pile count from C7, '
+        'C8, C9 and C24; this schedule does not read those cells yet, so these bars are the '
+        'engine\'s answer for the sample and do not pass for his cap.',
     'The cap\'s bottom bars are counted in one direction only: the engine sizes one '
         'direction, and a second direction would be a number this file invented.',
     trf('Anchorage: the engine needs {0} mm and has {1} mm, so the bottom bars are straight.', [
@@ -854,6 +855,12 @@ ElementSchedule combinedFootingElementSchedule(CombinedFootingDesign d) {
           [sym(d.asTransverseAdoptedPerM.toStringAsFixed(0))],
         ),
       ),
+    ],
+    notes: [
+      'This is the app\'s default combined-footing input, not a footing in the building. His '
+          'file carries a combined-footing sheet, and the footing screen reads its stored cells '
+          'from C7 to C45; this schedule does not read them yet, so these bars are the engine\'s '
+          'answer for the default and do not pass for his footing.',
     ],
   );
 }
