@@ -135,8 +135,13 @@ class BuildingPlan {
   /// The balcony: its own slab leaving one long facade, one bay wide. It leaves
   /// the facade the view looks at, so a balcony is seen as a balcony and not as
   /// a box behind a roof.
-  PlanRect get balcony {
+  /// Null on a building with a single bay across X: there is no interior grid
+  /// line to hang a one-bay balcony from, and clamping an index would put a
+  /// balcony where the geometry says there is none. A one-bay building draws
+  /// without one.
+  PlanRect? get balcony {
     final xs = model.xLines;
+    if (xs.length < 3) return null;
     return PlanRect(
       xs[1],
       model.depthM,
@@ -349,6 +354,7 @@ List<B3Box> buildBuildingBoxes(
     // debris, and a row of blocks is not a rail.
     final b = plan.balcony;
     const balZ = 0.20, railH = 1.05, railT = 0.10, capH = 0.05, capT = 0.03;
+    if (b == null) return out;
     out.add(B3Box('balcony', b.x0, b.x1, b.y0, b.y1, top - balZ, top));
     // The edge beam along the three open sides and the two corbels under it at
     // the column faces, both taken from the model: a 1.4 m cantilever without an
@@ -1135,7 +1141,7 @@ class BuildingPlanPainter extends CustomPainter {
     final b = plan.balcony;
 
     var minX = 0.0, maxX = math.max(model.widthM, plan.tower.x1);
-    var minY = 0.0, maxY = math.max(model.depthM, b.y1);
+    var minY = 0.0, maxY = math.max(model.depthM, b?.y1 ?? model.depthM);
 
     final scale = math.min(
       size.width * 0.82 / (maxX - minX),
@@ -1153,7 +1159,9 @@ class BuildingPlanPainter extends CustomPainter {
     for (final q in plan.rects) {
       canvas.drawRect(r(q), Paint()..color = Color.lerp(ground, soft, 0.12)!);
     }
-    canvas.drawRect(r(b), Paint()..color = Color.lerp(ground, soft, 0.30)!);
+    if (b != null) {
+      canvas.drawRect(r(b), Paint()..color = Color.lerp(ground, soft, 0.30)!);
+    }
 
     // Beams as bars, the tower's walls, the stair's treads, columns as solids.
     for (final box in boxes) {
@@ -1189,6 +1197,7 @@ class BuildingPlanPainter extends CustomPainter {
     }
 
     // The balcony's rail: a line standing on the slab's own edge.
+    if (b == null) return;
     final rp = Path()
       ..moveTo(p(b.x0, b.y1).dx, p(b.x0, b.y1).dy)
       ..lineTo(p(b.x1, b.y1).dx, p(b.x1, b.y1).dy)

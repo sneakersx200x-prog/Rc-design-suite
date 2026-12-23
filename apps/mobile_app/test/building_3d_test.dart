@@ -43,7 +43,7 @@ void main() {
   });
 
   test('the balcony leaves the facade and its rail stands on its own edge', () {
-    final b = plan.balcony;
+    final b = plan.balcony!;
     expect(b.y0, model.depthM, reason: 'the balcony must start on the facade');
     final boxes = buildBuildingBoxes(model, onlyFloor: 0);
     final slab = boxes.where((x) => x.kind == 'balcony').toList();
@@ -208,5 +208,23 @@ void main() {
       );
     }
     expect(seen, containsAll(['front', 'back', 'end']));
+  });
+
+  test('a one-bay building draws without a balcony instead of throwing', () {
+    // xLines is [0, 5] on a single span, so there is no interior line to hang a
+    // one-bay balcony from. The plan said xs[2] and threw a RangeError; a
+    // single-bay building is not an exotic model, and a project whose stored
+    // xSpans holds one entry is data rather than a tap.
+    for (final m in [
+      BuildingModel(xSpans: const [5], ySpans: const [6]),
+      BuildingModel(xSpans: const [5], ySpans: const [6, 6]),
+    ]) {
+      final p = BuildingPlan(m);
+      expect(p.balcony, isNull);
+      final boxes = buildBuildingBoxes(m, onlyFloor: 0);
+      expect(boxes.where((x) => x.kind == 'balcony'), isEmpty);
+      expect(boxes.where((x) => x.kind == 'railing'), isEmpty);
+      expect(boxes, isNotEmpty);
+    }
   });
 }
