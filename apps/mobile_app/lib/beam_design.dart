@@ -495,6 +495,8 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
       'The after-finishes deflection row is stated with its clause, 4-3-1-4-2(c), Eqs 4-78 and 4-79 and '
           'quantity Eq 4-80, and left open: his sheet marks it not yet checked, so no deflection number is '
           'claimed. Torsion is not in this design yet and is not claimed.',
+      'الترابط مش محسوب، ونقطة القطع مش محسوبة، والوصلة مش محسوبة: المحرك مبيطلعش Ld ولا lap ولا '
+          'طول تقطيع، والشاشة مش بتعرض أي رقم فيهم بدل ما تسيب خانة فاضية تتقري كإنها نجحت.',
     ],
   );
 }
