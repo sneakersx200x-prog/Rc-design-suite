@@ -117,14 +117,24 @@ way round and a matching bill looks like a read, which it is not.
 Two consequences worth keeping in view when the two are compared:
 
 - His sheet prints the column steel as two lines: bars (4,102.31 kg net in
-  b499o) and ties (1,513.26 kg). The app's bill prints one Columns line, and it
-  is bars plus ties (5,615.58 kg net). Compare that with the two lines added,
-  not with the bars line.
+  b499o) and ties (1,513.26 kg). The bill now prints the same two lines
+  (`Columns, bars` and `Columns, ties (stirrups)`), and their sum is the column
+  steel the total adds: 5,615.58 kg net in his file.
 - His sheet's total is printed twice: net (26,985.59 kg) and after waste
-  (29,144.44 kg = 29.144 t). The app carries no waste factor at all, so its
-  total is a net total and may only be compared with 26,985.59. Adding a waste
-  factor, and splitting bars from ties on the bill, are separate jobs for the
-  app's owner - neither is a defect in a number the app prints today.
+  (29,144.44 kg = 29.144 t). The bill now prints both figures on every line and
+  on the total, in kilograms and in tonnes, with the buying figure beside the
+  net one. Compare net with net and after waste with after waste, never one
+  with the other.
+
+The allowance itself is not computed by the app and never was: it is the
+sheet's own cell, `'جداول Tables'!$C$81` «نسبة الهالك والوصلات للحديد | Steel
+lap/waste allowance» = 8 %, and `$C$82` «نسبة الهالك للخرسانة | Concrete waste»
+= 3 %, kept in the project and changeable in Settings with those numbers as the
+default. One cell covers laps and waste together, so a lap length is inside the
+8 % and is not added to it - the bill says so on the reinforcement lines rather
+than implying two allowances. The sheet's other allowances are recorded and not
+applied: `$C$87` formwork allowance is 0 %, and `$C$88` brick waste is 5 % with
+nothing in this set that counts bricks for it to apply to.
 
 Pinned by `test/boq_cells_from_his_file_test.dart`, which reads the cells with
 the app's own reader and states both pairs.

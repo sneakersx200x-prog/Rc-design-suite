@@ -25,6 +25,7 @@ import '../schedule_engine.dart';
 import '../punching_engine.dart';
 import '../wall_engine.dart';
 import '../app_state.dart';
+import '../boq_rates.dart';
 import '../cover_inputs.dart';
 
 /// The floor set for the project in the app: one document carrying a sheet for
@@ -346,12 +347,12 @@ SetPdfReport setForModel(
       ),
       ReportMember(
         title: 'Bill of quantities',
-        count: 1,
+        count: 2,
         verdicts: const [
           'ARITHMETIC: summed from the designs in this set, each line naming its sheets',
         ],
-        page: (f, doc, first, total) => [
-          BoqPdfReport(
+        page: (f, doc, first, total) {
+          final boq = BoqPdfReport(
             projectName: projectName,
             revision: revision,
             date: date,
@@ -368,8 +369,18 @@ SetPdfReport setForModel(
             columnLocations: convergeColumns(model).design.byLocation.length,
             columnGroups: convergeColumns(model).design.groups.length,
             beamLineCount: model.beamLines.length,
-          ).page(f, doc, sheetNumber: first, sheetCount: total),
-        ],
+            rates: BoqRates.of(AppState.instance.project),
+          );
+          return [
+            boq.page(f, doc, sheetNumber: first, sheetCount: total),
+            boq.pageExclusions(
+              f,
+              doc,
+              sheetNumber: first + 1,
+              sheetCount: total,
+            ),
+          ];
+        },
       ),
       ReportMember(
         title: 'Sections and bars',

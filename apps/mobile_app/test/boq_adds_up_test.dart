@@ -112,9 +112,16 @@ void main() {
     expect(concrete.parts.length, 5);
     expect(concrete.totalLine!.amount, closeTo(boq.totalConcrete, 1e-9));
 
+    // Six parts, because the columns print as two lines (bars and ties, the way
+    // the sheet prints them), and two totals, one in kilograms and one in
+    // tonnes. Both totals are the same weight.
     final steel = boq.sections()[1];
-    expect(steel.lines.length, 6);
+    expect(steel.lines.length, 8);
+    expect(steel.parts.length, 6);
     expect(steel.totalLine!.amount, closeTo(boq.totalSteel, 1e-9));
+    final tonnes = steel.lines.last;
+    expect(tonnes.unit, 't');
+    expect(tonnes.amount, closeTo(boq.totalSteel, 1e-9));
 
     final formwork = boq.sections()[3];
     expect(formwork.lines.length, 3, reason: 'two parts and the total');

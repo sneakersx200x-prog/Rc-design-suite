@@ -243,13 +243,23 @@ class ReportShell {
     String value,
     String unit,
     String source,
-    String tag,
-  ) => pw.Padding(
+    String tag, {
+
+    /// A second figure on the same line, printed in its own column to the right
+    /// of [value]. The bill of quantities prints the net quantity and the same
+    /// quantity with the waste allowance, the way the sheet prints its two
+    /// columns, and a line that carries an allowance but shows one figure reads
+    /// as the buying number when it is not.
+    String? value2,
+  }) => pw.Padding(
     padding: const pw.EdgeInsets.symmetric(vertical: 1.6),
     child: pw.Row(
       crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: [
-        pw.SizedBox(width: 176, child: pw.Text(label, style: f.t(8))),
+        pw.SizedBox(
+          width: value2 == null ? 176 : 150,
+          child: pw.Text(label, style: f.t(8)),
+        ),
         pw.SizedBox(
           width: 62,
           child: pw.Text(
@@ -258,6 +268,15 @@ class ReportShell {
             style: f.t(8, weight: pw.FontWeight.bold),
           ),
         ),
+        if (value2 != null)
+          pw.SizedBox(
+            width: 62,
+            child: pw.Text(
+              value2,
+              textAlign: pw.TextAlign.right,
+              style: f.t(8, weight: pw.FontWeight.bold),
+            ),
+          ),
         pw.SizedBox(width: 5),
         pw.SizedBox(
           width: 32,
