@@ -13,6 +13,7 @@ import 'bar_schedule.dart';
 import 'beam_loads.dart';
 import 'building_model.dart';
 import 'column_engine.dart';
+import 'column_laps_cells.dart';
 import 'development_length.dart';
 import 'combined_footing_engine.dart';
 import 'footing_engine.dart';
@@ -351,7 +352,10 @@ int crosstiesPerPosition(ColumnGroupResult g) =>
     (g.barCount > 6 ? 1 : 0) + (g.barCount >= 12 ? 1 : 0);
 
 /// One column group: its main bars and its links, per column of the group.
-ElementSchedule columnElementSchedule(ColumnGroupResult g) => ElementSchedule(
+ElementSchedule columnElementSchedule(
+  ColumnGroupResult g, {
+  ColumnLapCell? lapFromSheet,
+}) => ElementSchedule(
   code: g.code,
   kind: 'Column',
   basis: trf('per column, {0} × {1} mm, {2} m of height', [
@@ -391,27 +395,31 @@ ElementSchedule columnElementSchedule(ColumnGroupResult g) => ElementSchedule(
     // The sheet computes no column lap - its Lap column (J on Schedules) is a
     // dash in all twelve column rows - but the column is not one storey. Its
     // height in Columns!M10 is h_gf + (floors - 1) x h_fl = 3.5 + 2 x 3.0, so it
-    // is continuous over three storeys and cast storey by storey: a bar needs
-    // two splices. The number below is PROPOSED, not read from the sheet.
-    BarScheduleRow(
-      mark: '${g.code}-LP',
-      role: 'column splice, proposed',
-      diameterMm: g.barDiaMm,
-      cutMm: 2 * ldMinimumMm(phiMm: g.barDiaMm, surface: BarSurface.deformed),
-      count: g.barCount,
-      shape: ScheduleShape.straight,
-      rule:
-          'the sheet computes NO column splice: its Lap column (J on Schedules) is a dash in '
-          'all twelve column rows. The column runs three storeys, its height in Columns!M10 '
-          'being h_gf + (floors - 1) x h_fl = 3.5 + 2 x 3.0, and it is cast storey by storey, '
-          'so a bar needs two splices. The length here is a compression splice of 40 φ = '
-          '${ldMinimumMm(phiMm: g.barDiaMm, surface: BarSurface.deformed).toStringAsFixed(0)} '
-          'mm at φ${g.barDiaMm.toStringAsFixed(0)}, two a bar = '
-          '${(2 * ldMinimumMm(phiMm: g.barDiaMm, surface: BarSurface.deformed)).toStringAsFixed(0)} '
-          'mm, and it is PROPOSED: it is not computed from the sheet and no cell produces it. A '
-          'tension splice would be 1.3 L_d a splice instead, and choosing between the two needs '
-          'the bar-end classification, which the free-text cell E does not make',
-    ),
+    // is continuous over three storeys and cast storey by storey. His schedule
+    // computes the splice at every joint: column J of rows 41 to 64 reads 1040
+    // mm and the sheet counts two laps a bar. The row reads that cell; when no
+    // file is open there is no row here at all, because a proposed length is not
+    // his and a silent one is worse.
+    if (lapFromSheet != null)
+      BarScheduleRow(
+        mark: '${g.code}-LP',
+        role: 'column splice',
+        diameterMm: g.barDiaMm,
+        cutMm: 2 * lapFromSheet.lapMm,
+        // His bar count when the sheet gives one: his schedule splices his bars,
+        // and the row says where the two counts differ.
+        count: lapFromSheet.bars > 0 ? lapFromSheet.bars : g.barCount,
+        shape: ScheduleShape.straight,
+        rule:
+            'his schedule, Schedules row ${lapFromSheet.row}, column J: ${lapFromSheet.lapMm.toStringAsFixed(0)} '
+            'mm at each casting joint, two laps a bar over the three storeys this column runs '
+            '(Columns!M10 = h_gf + (floors - 1) x h_fl). '
+            '${lapFromSheet.bars > 0 ? '${lapFromSheet.bars} bars on his row, ${lapFromSheet.bars * 2} laps on this group' : '${g.barCount} bars x 2 = ${g.barCount * 2} laps on this group'}'
+            '${lapFromSheet.bars > 0 && lapFromSheet.bars != g.barCount ? ', against ${g.barCount} in the app\'s own design for this group' : ''}. '
+            'b499n raised this from one lap a bar to two: '
+            'the 220 laps and 361.1 kg that moved in his own totals are that difference, not a '
+            'total, and the sheet\'s count is 440 laps over the 220 bars',
+      ),
     // A closed link turns a quarter at each hook, and the engine's stirrup
     // length has no bend in it. The bend is real steel, so it is carried as its
     // own row rather than folded into a cut length the engine owns: the

@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'bar_schedule.dart';
 import 'bar_schedules.dart';
+import 'column_laps_cells.dart';
 import 'combined_footing_cells.dart';
 import 'beam_loads.dart';
 import 'building_model.dart';
@@ -112,7 +113,13 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
       fromFile = null;
       fromCells = null;
     }
-    return _buildScheduleSet(fromFile, fromCells);
+    Map<String, ColumnLapCell> columnLaps = const {};
+    try {
+      columnLaps = await columnLapsFromFile();
+    } catch (_) {
+      columnLaps = const {};
+    }
+    return _buildScheduleSet(fromFile, fromCells, columnLaps);
   }
 
   @override
@@ -310,11 +317,13 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
 /// The page's own element list, built by the same code the page uses. A test
 /// walks it to prove every sentence it can print has an Arabic key.
 @visibleForTesting
-List<ElementSchedule> scheduleElementsForTest() => _buildScheduleSet(null, null).all;
+List<ElementSchedule> scheduleElementsForTest() =>
+    _buildScheduleSet(null, null, const {}).all;
 
 _ScheduleSet _buildScheduleSet(
   CombinedFootingInput? fromFile,
   String? fromCells,
+  Map<String, ColumnLapCell> columnLaps,
 ) {
     final loads = computeLoads(referenceLoadsInputs());
     final model = BuildingModel(designLoadKnm2: loads.ultimate);
@@ -390,7 +399,9 @@ _ScheduleSet _buildScheduleSet(
 
     final columns = <ElementSchedule>[];
     for (final g in convergeColumns(model).design.groups) {
-      columns.add(columnElementSchedule(g));
+      columns.add(
+      columnElementSchedule(g, lapFromSheet: columnLaps[g.code]),
+    );
     }
 
     // The footings are the model's own: one per active column location, from
