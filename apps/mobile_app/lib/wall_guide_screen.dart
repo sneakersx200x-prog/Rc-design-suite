@@ -79,11 +79,18 @@ class WallGuideScreen extends StatelessWidget {
     final sheetComputed = sheetSteps
         .where((s) => results[s.key]?.computed ?? false)
         .length;
-    // The third group. Every step is in exactly one of the three, so the
-    // sentence at the foot adds up to the step count by construction; a test
-    // fails if the three groups ever stop covering the list.
+    // The groups every step falls in exactly one of. The sentence at the foot
+    // adds up to the step count by construction; a test fails if they ever stop
+    // covering the list.
+    //
+    // "Not implemented" and "done on an engineering assumption" are kept apart
+    // on purpose: he asks what is really working, and one number that adds the
+    // two answers him with a figure that is true of neither.
     final inAppSteps = steps
         .where((s) => s.status == WallStepStatus.inApp)
+        .toList();
+    final assumptionSteps = steps
+        .where((s) => s.status == WallStepStatus.assumption)
         .toList();
 
     return Directionality(
@@ -149,9 +156,10 @@ class WallGuideScreen extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     'من الـ${ar('${steps.length}')}: '
-                    '${ar('${missingSteps.length}')} مفيش لها خانة في الشيت (منهم ${ar('$missingComputed')} بقوا بيحسبوا)، '
-                    'و${ar('${sheetSteps.length}')} الشيت بيحسبها (منهم ${ar('$sheetComputed')})، '
-                    'و${ar('${inAppSteps.length}')} منفّذة في التطبيق',
+                    '${ar('${inAppSteps.length}')} منفّذة · '
+                    '${ar('${missingSteps.length + sheetSteps.length}')} مش منفّذة '
+                    '(منهم ${ar('$missingComputed')} بقوا بيحسبوا) · '
+                    '${ar('${assumptionSteps.length}')} على افتراض هندسي',
                     style: const TextStyle(
                       fontSize: 12,
                       color: Color(0xFF6B655D),

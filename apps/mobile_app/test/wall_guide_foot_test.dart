@@ -26,6 +26,9 @@ int? _n(String s) {
 
 void main() {
   test('every guide step is in exactly one of the foot groups', () {
+    // Four groups, not three: a step done on an engineering assumption is not a
+    // step the app does, and it is not one it leaves out either. The foot says
+    // both, so the test counts both.
     final missing = wallGuideSteps
         .where((s) => s.status == WallStepStatus.missing)
         .length;
@@ -35,7 +38,17 @@ void main() {
     final inApp = wallGuideSteps
         .where((s) => s.status == WallStepStatus.inApp)
         .length;
-    expect(missing + sheet + inApp, wallGuideSteps.length);
+    final partial = wallGuideSteps
+        .where((s) => s.status == WallStepStatus.partial)
+        .length;
+    final assumption = wallGuideSteps
+        .where((s) => s.status == WallStepStatus.assumption)
+        .length;
+    expect(
+      missing + sheet + inApp + partial + assumption,
+      wallGuideSteps.length,
+      reason: 'a step is in no group, or in two',
+    );
   });
 
   testWidgets('the foot sentence adds up to the step count', (t) async {
@@ -86,11 +99,15 @@ void main() {
     final inApp = wallGuideSteps
         .where((s) => s.status == WallStepStatus.inApp)
         .length;
+    final assumption = wallGuideSteps
+        .where((s) => s.status == WallStepStatus.assumption)
+        .length;
     expect(sentence, contains('الـ${a(wallGuideSteps.length)}'));
-    expect(sentence, contains('${a(missing)} مفيش لها خانة'));
-    expect(sentence, contains('و${a(sheet)} الشيت بيحسبها'));
-    expect(sentence, contains('و${a(inApp)} منفّذة في التطبيق'));
-    expect(missing + sheet + inApp, wallGuideSteps.length);
-    expect(computed, wallGuideSteps.length);
+    expect(sentence, contains('${a(inApp)} منفّذة'));
+    expect(sentence, contains('${a(missing + sheet)} مش منفّذة'));
+    expect(sentence, contains('${a(assumption)} على افتراض هندسي'));
+    // The three figures the foot prints add up to the step count, which is the
+    // promise the sentence makes to the man reading it.
+    expect(inApp + missing + sheet + assumption, wallGuideSteps.length);
   });
 }

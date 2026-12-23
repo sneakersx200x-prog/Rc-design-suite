@@ -317,7 +317,9 @@ def write(path, parts):
     print('wrote', path)
 
 
-ENUM_ORDER = ['missing', 'sheetOnly', 'inApp', 'assumption', 'notRead']
+# The states a step can be in, in the order the app shows them. `partial` sits
+# between a step the app does and one it does not.
+ENUM_ORDER = ['missing', 'sheetOnly', 'inApp', 'partial', 'assumption', 'notRead']
 
 
 def statuses_used(*step_lists):
@@ -331,8 +333,10 @@ def statuses_used(*step_lists):
     for steps in step_lists:
         for st in steps or []:
             seen.add(st.get('status', 'missing'))
-    out = [x for x in ENUM_ORDER if x in seen]
-    return out or ['missing']
+    # Every state the app knows, always: the screens colour and label each one,
+    # and an enum emitted from one guide's JSON alone left the wall screen
+    # naming a case that guide does not use.
+    return list(ENUM_ORDER)
 
 
 def header_with_enum(key, enum_name, statuses):
