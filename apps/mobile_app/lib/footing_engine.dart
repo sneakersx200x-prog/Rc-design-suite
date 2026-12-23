@@ -63,6 +63,7 @@ class FootingsConfig {
     this.gammaC = 1.5,
     this.serviceRatio = 1.44496908375492,
     this.minThicknessStep = 50,
+    this.iterateSizing = true,
   });
 
   final double qAllow;
@@ -102,6 +103,12 @@ class FootingsConfig {
   /// from any factor.
   final double serviceRatio;
   final double minThicknessStep;
+
+  /// Whether the sizing is iterated on the thickness the design adopts. On by
+  /// default, because the net allowable depends on that thickness. Off gives
+  /// the sheet's own single pass on the 600 mm assumption, which is what the
+  /// before/after table and the card's comparison line need.
+  final bool iterateSizing;
 
   double get fcd => 0.67 * fcu / 1.5;
   double get fyd => fy / 1.15;
@@ -154,6 +161,7 @@ class FootingResult {
     required this.exM,
     required this.eyM,
     required this.netAllowable,
+    required this.netAllowableSheet,
     required this.sizeBM,
     required this.sizeLM,
     required this.maxPressure,
@@ -211,6 +219,14 @@ class FootingResult {
   final double exM;
   final double eyM;
   final double netAllowable;
+
+  /// The net allowable the sheet's own single pass uses, on the 600 mm
+  /// assumed thickness. Kept so the card can print both.
+  final double netAllowableSheet;
+
+  /// How many sizing passes the iteration took. 1 means the adopted thickness
+  /// was the assumption and nothing moved.
+  int sizingPasses = 1;
   final double sizeBM;
   final double sizeLM;
   final double maxPressure;
@@ -317,7 +333,33 @@ class FootingsDesign {
   double get worstUtilisation =>
       results.isEmpty ? 0 : results.map((r) => r.utilisation).reduce(math.max);
 
+  /// The design, iterated until the thickness it adopts stops moving.
+  ///
+  /// The net allowable pressure is the allowable less the weight of the
+  /// backfill and of the footing itself, so it depends on the footing's own
+  /// thickness: size the footing on a 600 mm assumption, adopt 750, and the
+  /// allowable that sized it was too high. The sheet takes the 600 mm value once
+  /// and never goes back, which under-sizes any footing that comes out thicker
+  /// than the assumption. Here the sizing is repeated on the thickness the last
+  /// pass adopted until two passes agree, and [FootingResult.netAllowableSheet]
+  /// keeps the sheet's own single-pass number beside it for the comparison.
   FootingResult _design(FootingInput f) {
+    if (!config.iterateSizing) return _designAt(f, config.assumedThicknessM);
+    var thicknessM = config.assumedThicknessM;
+    var result = _designAt(f, thicknessM);
+    var passes = 1;
+    while (passes < 8) {
+      final adopted = result.thicknessMm / 1000;
+      if ((adopted - thicknessM).abs() < 0.0005) break;
+      thicknessM = adopted;
+      result = _designAt(f, thicknessM);
+      passes++;
+    }
+    result.sizingPasses = passes;
+    return result;
+  }
+
+  FootingResult _designAt(FootingInput f, double thicknessM) {
     final c = config;
     final bM = f.columnBMm / 1000;
     final hM = f.columnHMm / 1000;
@@ -329,6 +371,11 @@ class FootingsDesign {
     final ey = f.puKN == 0 ? 0.0 : f.myKNm / f.puKN;
 
     final netAllowable =
+        c.qAllow -
+        c.soilDensity * c.foundingDepth -
+        (c.concreteDensity - c.soilDensity) * thicknessM;
+
+    final netAllowableSheet =
         c.qAllow -
         c.soilDensity * c.foundingDepth -
         (c.concreteDensity - c.soilDensity) * c.assumedThicknessM;
@@ -508,6 +555,7 @@ class FootingsDesign {
       exM: ex,
       eyM: ey,
       netAllowable: netAllowable,
+      netAllowableSheet: netAllowableSheet,
       sizeBM: sizeB,
       sizeLM: sizeL,
       maxPressure: maxPressure,

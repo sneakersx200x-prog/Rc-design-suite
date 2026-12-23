@@ -184,6 +184,33 @@ void main() {
     }
   });
 
+  test(
+    'the net allowable is the iterated one, and the sheet single pass is kept',
+    () {
+      for (var i = 0; i < b498.length; i++) {
+        final got = design.results[i];
+        // The sheet sizes on the 600 mm assumption once; the design adopts
+        // 714 mm, so the allowable it sized on was 0.80 kN/m2 too high.
+        expect(
+          got.netAllowableSheet,
+          closeTo(218.80, 0.01),
+          reason: 'sheet pass',
+        );
+        expect(
+          got.netAllowable,
+          closeTo(218.00, 0.01),
+          reason: 'iterated pass',
+        );
+        expect(got.thicknessMm, 714, reason: 'adopted thickness');
+        expect(
+          got.sizingPasses,
+          2,
+          reason: 'one pass on the assumption, one on 714',
+        );
+      }
+    },
+  );
+
   test('b498 punching depth, branch and the corner difference', () {
     for (var i = 0; i < b498.length; i++) {
       final r = b498[i];
