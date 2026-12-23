@@ -129,7 +129,7 @@ def _nested(n):
     return walk(n, False)
 
 def eqhtml(eq):
-    _FORCE[0] = (_FRAC_MODE == 'outer') or _nested(eq)
+    _FORCE[0] = (_FRAC_MODE == 'outer')  # stacked everywhere; nesting is not a reason to flatten
     if eq.get('k') == 'seq' and any(x.get('k') == 'brk' for x in eq['items']):
         ls, rs = _eqparts(eq)
         chunks = []
