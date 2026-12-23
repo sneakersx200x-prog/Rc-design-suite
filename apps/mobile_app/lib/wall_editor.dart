@@ -38,6 +38,9 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
   late final _height = TextEditingController(text: _t0(widget.wall?.height));
   late final _lf = TextEditingController(text: _t0(widget.wall?.lf));
   int? _supportCase;
+  int? _exposure;
+  int? _fire;
+  late final _qU = TextEditingController(text: _t0(widget.wall?.qU));
 
   late final _bracing = TextEditingController(
     text: _t0(widget.wall?.bracing?.toDouble()),
@@ -90,6 +93,9 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
           lf: _num(_lf),
           bracing: _num(_bracing)?.toInt(),
           support: _supportCase,
+          qU: _num(_qU),
+          exposureClass: _exposure,
+          fireMin: _fire,
           rhoPct: _num(_rho),
           puKn: _num(_pu),
           m2Knm: _num(_m2),
@@ -99,6 +105,83 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
       ),
     );
   }
+
+  /// A dropdown that starts empty: these three inputs are new to the sheet, so
+  /// there is nothing to default them from.
+  Widget _pick(
+    String label,
+    int? value,
+    List<int> options,
+    void Function(int?) onChanged,
+    String hint,
+  ) => Padding(
+    padding: const EdgeInsets.only(bottom: 6),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            SizedBox(
+              width: 66,
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 10,
+                  color: Sheet.p.muted,
+                ),
+              ),
+            ),
+            Expanded(
+              child: DropdownButton<int>(
+                value: value,
+                isDense: true,
+                hint: Text(
+                  '—',
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 11,
+                    color: Sheet.p.muted,
+                  ),
+                ),
+                items: [
+                  for (final o in options)
+                    DropdownMenuItem(
+                      value: o,
+                      child: Text(
+                        '$o',
+                        style: TextStyle(
+                          fontFamily: 'Manrope',
+                          fontFamilyFallback: const ['NotoSansArabic'],
+                          fontSize: 11,
+                          color: Sheet.p.ink,
+                        ),
+                      ),
+                    ),
+                ],
+                onChanged: onChanged,
+              ),
+            ),
+          ],
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: 2, left: 66, right: 8),
+          child: Text(
+            hint,
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 8.5,
+              height: 1.35,
+              color: Sheet.p.muted,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 
   /// The support case is the wall's own property, and the code splits on it
   /// (eq 6-54 for more than one horizontal support, eq 6-55 for a single
@@ -266,6 +349,21 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
             _field(tr('Pu'), _pu, 'kN', 'I'),
             _field(tr('M2'), _m2, 'kN·m', 'J'),
             _field(tr('M1'), _m1, 'kN·m', 'K'),
+            _field(tr('qU'), _qU, 'kN', '—'),
+            _pick(
+              tr('Exposure class'),
+              _exposure,
+              const [1, 2, 3, 4],
+              (v) => setState(() => _exposure = v),
+              tr('1 to 4, table 4-13 p.4-72'),
+            ),
+            _pick(
+              tr('Fire rating'),
+              _fire,
+              const [30, 60, 90, 120, 180, 240],
+              (v) => setState(() => _fire = v),
+              tr('minutes, table 2-29 p.2-41'),
+            ),
             _field(tr('k'), _k, '0.8 / 1 / 2', 'L'),
             const SizedBox(height: 10),
             Row(

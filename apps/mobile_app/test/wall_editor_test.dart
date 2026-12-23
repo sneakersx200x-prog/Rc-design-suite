@@ -65,7 +65,11 @@ void main() {
     await tester.pumpAndSettle();
 
     final fields = find.byType(TextField);
-    expect(fields, findsNWidgets(11), reason: 'name and the ten sheet inputs');
+    expect(
+      fields,
+      findsNWidgets(12),
+      reason: 'name, the ten sheet inputs, and qU, which the sheet never had',
+    );
     await tester.enterText(fields.at(1), '250'); // t
     await tester.enterText(fields.at(2), '4000'); // L
     await tester.enterText(fields.at(3), '3000'); // H

@@ -64,6 +64,9 @@ List<WallInput>? projectWalls() {
             lf: (e['Lf'] as num?)?.toDouble(),
             bracing: (e['bracing'] as num?)?.toInt(),
             support: (e['support'] as num?)?.toInt(),
+            qU: (e['qU'] as num?)?.toDouble(),
+            exposureClass: (e['exposure'] as num?)?.toInt(),
+            fireMin: (e['fire'] as num?)?.toInt(),
             rhoPct: (e['rho'] as num?)?.toDouble(),
             puKn: (e['Pu'] as num?)?.toDouble(),
             m2Knm: (e['M2'] as num?)?.toDouble(),
@@ -92,6 +95,9 @@ void saveWalls(List<WallInput> walls) {
           'Lf': w.lf,
           'bracing': w.bracing,
           'support': w.support,
+          'qU': w.qU,
+          'exposure': w.exposureClass,
+          'fire': w.fireMin,
           'rho': w.rhoPct,
           'Pu': w.puKn,
           'M2': w.m2Knm,
@@ -239,6 +245,9 @@ class _WallsScreenState extends State<WallsScreen> {
       rho: rho,
       fcu: _config.fcu,
       fy: _config.fy,
+      qU: w.qU,
+      exposureClass: w.exposureClass,
+      fireMin: w.fireMin,
     );
   }
 

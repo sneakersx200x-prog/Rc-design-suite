@@ -33,6 +33,9 @@ class WallInput {
     this.lf,
     this.bracing,
     this.support,
+    this.qU,
+    this.exposureClass,
+    this.fireMin,
     this.rhoPct,
     this.puKn,
     this.m2Knm,
@@ -58,6 +61,18 @@ class WallInput {
   /// the free edge of the wall (Lf1, eq 6-55) when it has one. The code does not
   /// compare the two; the case is a property of the wall, not of the number.
   final double? lf;
+
+  /// Design shear qU (kN), from the analysis. His sheet's wall tab has no such
+  /// column, so it is a new input, not a port, and it stays null until typed.
+  final double? qU;
+
+  /// Exposure class 1..4, table 4-13 p.4-72. Null until chosen: the sheet's
+  /// cover is arithmetic with no class behind it.
+  final int? exposureClass;
+
+  /// Fire rating in minutes, one of 30/60/90/120/180/240, table 2-29 p.2-41.
+  /// Null until chosen.
+  final int? fireMin;
 
   /// Which support case the wall is in: 1 = more than one horizontal support
   /// (eq 6-54 on H/Lf2), 2 = a single support wall (eq 6-55 on H/Lf1). Null
