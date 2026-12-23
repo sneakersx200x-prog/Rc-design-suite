@@ -57,6 +57,8 @@ void _project({bool panel = false}) {
           'ccShortSpanM': 5.4,
           'ccLongSpanM': 7.4,
           'bearingMm': 250.0,
+          'colAMm': 400.0,
+          'colBMm': 400.0,
           'flange': 'complete',
         },
     },
@@ -93,12 +95,29 @@ void main() {
     _project(panel: true);
     await _pump(t);
     expect(find.textContaining('No panel is designed yet'), findsNothing);
-    // The caveats are the first thing on the page, above any number.
-    expect(find.textContaining('6-1-3-6-10'), findsOneWidget);
+    // The caveats are the first thing on the page, above any number. Changed
+    // on 24 Dec 2026: five warnings printed one above the other pushed every
+    // number off the first screen, and a list of warnings is read as noise. The
+    // count is printed, the one that moves a design number is printed in full,
+    // and the rest open on a tap.
+    expect(find.textContaining('caveats'), findsOneWidget);
+    expect(find.textContaining('6-1-3-6-10'), findsNothing);
+    expect(
+      find.textContaining('the design span is the effective span'),
+      findsOneWidget,
+    );
     expect(find.text('TWO WAY'), findsOneWidget);
+    // The golden is the screen as it opens: one caveat, and a count.
     await expectLater(
       find.byType(RibbedScreen),
       matchesGoldenFile('goldens/x_ribbed_design.png'),
+    );
+    await t.tap(find.textContaining('caveats'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('6-1-3-6-10'), findsOneWidget);
+    await expectLater(
+      find.byType(RibbedScreen),
+      matchesGoldenFile('goldens/x_ribbed_caveats_open.png'),
     );
     // The numbers are below the fold; scrolling to them proves they are there.
     await t.scrollUntilVisible(find.text('alpha'), 200);

@@ -47,6 +47,8 @@ class _RibbedScreenState extends State<RibbedScreen> {
     if (_in('ccShortSpanM') == null) 'centre-to-centre span, short direction',
     if (_in('ccLongSpanM') == null) 'centre-to-centre span, long direction',
     if (_in('bearingMm') == null) 'bearing',
+    if (_in('colAMm') == null) 'column width A',
+    if (_in('colBMm') == null) 'column width B',
   ];
 
   /// The panel, or null when this screen's own inputs are not all set.
@@ -77,9 +79,16 @@ class _RibbedScreenState extends State<RibbedScreen> {
       ccSpanShortM: _in('ccShortSpanM'),
       ccSpanLongM: _in('ccLongSpanM'),
       bearingMm: _in('bearingMm'),
+      // The widths only check that the clear span and the centre-to-centre
+      // span agree; they never replace the centre-to-centre span.
+      columnWidthsShortMm: [_in('colAMm')!, _in('colBMm')!],
+      columnWidthsLongMm: [_in('colAMm')!, _in('colBMm')!],
       oneWay: long / short >= 2,
     );
   }
+
+  /// Whether the caveats after the first are open.
+  bool _caveatsOpen = false;
 
   void _set(String key, double v) {
     AppState.instance.touch('ribbed', key, v);
@@ -103,7 +112,10 @@ class _RibbedScreenState extends State<RibbedScreen> {
       stateColor: d == null || d.refused || d.limitFailures.isNotEmpty
           ? context.palette.review
           : context.palette.pass,
-      tabs: const ['DESIGN', 'INPUTS'],
+      tabs: [
+        'DESIGN${d != null && !d.refused && !_caveatsOpen && _orderedCaveats(d).length > 1 ? ' \u2022${_orderedCaveats(d).length - 1}' : ''}',
+        'INPUTS',
+      ],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
       children: _tab == 0 ? _designTab(d) : _inputsTab(),
@@ -131,21 +143,14 @@ class _RibbedScreenState extends State<RibbedScreen> {
     // were read in full and print no note on where the rest goes, so the
     // sentence says the code is silent, not that the app has not read it.
     // Computed from the moments, never typed in.
-    final sumSentence = !d.oneWay && d.moments!.sum < 1
-        ? 'alpha + beta = ${d.moments!.sum.toStringAsFixed(3)}: the two '
-              'directions are designed for '
-              '${(d.moments!.sum * 100).toStringAsFixed(1)}% of w\u00b7L\u00b2/8. '
-              'Clauses 6-2-2-1 to 6-2-2-4 were read in full: the code gives no '
-              'note on where the remainder goes.'
-        : null;
+    final caveats = _orderedCaveats(d);
     return [
       // The caveats come first, whole. A caveat under a table is one the reader
       // has already used the table without.
-      if (sumSentence != null) ...[
-        _caveat(sumSentence),
+      if (caveats.isNotEmpty) ...[
+        _caveatStrip(caveats),
         const SizedBox(height: 8),
       ],
-      for (final c in d.caveats) ...[_caveat(c), const SizedBox(height: 8)],
       SectionLabel(
         tr(d.oneWay ? 'ONE WAY' : 'TWO WAY'),
         trailing: d.oneWay ? tr('no alpha, no beta') : tr(d.branch!.clause),
@@ -277,6 +282,8 @@ class _RibbedScreenState extends State<RibbedScreen> {
           _num('C/c short m', 'ccShortSpanM'),
           _num('C/c long m', 'ccLongSpanM'),
           _num('Bearing mm', 'bearingMm'),
+          _num('Column A mm', 'colAMm'),
+          _num('Column B mm', 'colBMm'),
           _num('Live kN/m²', 'liveKnm2'),
           _num('Rib spacing mm', 'ribSpacingMm'),
           _num('Rib width mm', 'ribWidthMm'),
@@ -363,6 +370,70 @@ class _RibbedScreenState extends State<RibbedScreen> {
           color: context.palette.ink,
         ),
       ),
+    );
+  }
+
+  /// The caveats in the order of their effect on the design: one that moves a
+  /// number comes before one that says where a number came from. A warning
+  /// under a list of warnings is a warning nobody reads, so the first is
+  /// printed and the rest open on a tap.
+  List<String> _orderedCaveats(RibbedPanelDesign d) {
+    final sumSentence = !d.oneWay && d.moments!.sum < 1
+        ? 'alpha + beta = ${d.moments!.sum.toStringAsFixed(3)}: the two '
+              'directions are designed for '
+              '${(d.moments!.sum * 100).toStringAsFixed(1)}% of w\u00b7L\u00b2/8. '
+              'Clauses 6-2-2-1 to 6-2-2-4 were read in full: the code gives no '
+              'note on where the remainder goes.'
+        : null;
+    final span = d.spanCheck?.caveat;
+    return <String>[
+      if (span != null) span,
+      if (sumSentence != null) sumSentence,
+      for (final c in d.caveats)
+        if (c != span) c,
+    ];
+  }
+
+  Widget _caveatStrip(List<String> list) {
+    if (list.isEmpty) return const SizedBox.shrink();
+    final hidden = list.length - 1;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        InkWell(
+          onTap: hidden == 0
+              ? null
+              : () => setState(() => _caveatsOpen = !_caveatsOpen),
+          child: Row(
+            children: [
+              Text(
+                '${list.length} caveat${list.length == 1 ? '' : 's'}',
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontSize: 10,
+                  letterSpacing: 0.6,
+                  color: context.palette.muted,
+                ),
+              ),
+              if (hidden > 0) ...[
+                const SizedBox(width: 4),
+                Icon(
+                  _caveatsOpen ? Icons.expand_less : Icons.expand_more,
+                  size: 14,
+                  color: context.palette.muted,
+                ),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: 6),
+        _caveat(list.first),
+        if (_caveatsOpen)
+          for (final c in list.skip(1)) ...[
+            const SizedBox(height: 8),
+            _caveat(c),
+          ],
+      ],
     );
   }
 
