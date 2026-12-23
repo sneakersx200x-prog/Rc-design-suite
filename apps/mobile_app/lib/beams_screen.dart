@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'app_state.dart';
 import 'beam_line_screen.dart';
 import 'beam_loads.dart';
+import 'beam_verdict.dart';
+import 'design/element_status.dart';
 import 'building_model.dart';
 import 'frame_loads_screen.dart';
 import 'design/sheet_scaffold.dart';
@@ -56,6 +58,26 @@ class _BeamsScreenState extends State<BeamsScreen> {
   Widget build(BuildContext context) {
     final p = Palette.of(Theme.of(context).brightness);
     final lines = model.beamLines;
+    // One verdict for the sheet, from the worst line: a screen that says PASS
+    // while one beam cannot be designed is the defect this fixes.
+    final verdicts = [
+      for (final line in lines)
+        beamVerdictOf(
+          designBeamLineWithLoads(
+            model,
+            line,
+            columnWidthM: model.columnSideM,
+          ),
+        ),
+    ];
+    final worst = verdicts.isEmpty
+        ? null
+        : verdicts.reduce(
+            (a, b) => a.verdict.priority <= b.verdict.priority ? a : b,
+          );
+    final failing = verdicts
+        .where((v) => v.verdict != BeamVerdict.pass)
+        .toList();
     // The same chrome as the other four sheets: back arrow, name, eyebrow, its
     // own actions. No state chip: the beams screen computes a design per line
     // and does not reduce it to one word, and a chip that says WORKING because
@@ -63,6 +85,19 @@ class _BeamsScreenState extends State<BeamsScreen> {
     return SheetScaffold(
       title: 'Beams',
       subtitle: 'BEAMS / BY LINE',
+      stateWord: worst?.verdict.en,
+      stateColor: worst == null
+          ? null
+          : switch (worst.verdict) {
+              BeamVerdict.pass => ElementStatus.working.colour(context),
+              BeamVerdict.review => ElementStatus.review.colour(context),
+              BeamVerdict.fail ||
+              BeamVerdict.inputBlocked => ElementStatus.fail.colour(context),
+            },
+      stateHint: worst == null
+          ? null
+          : '${worst.verdict.en}: ${worst.reason}. '
+                '${failing.isEmpty ? 'All ${verdicts.length} lines pass.' : '${failing.length} of ${verdicts.length} lines ask something; the first is: ${failing.first.reason}.'}',
       tabs: const ['BEAMS'],
       tabIndex: 0,
       onTab: (_) {},

@@ -52,6 +52,25 @@ void main() {
     expect(r.verdict, BeamVerdict.review);
   });
 
+  test('a broken check outranks a missing input', () {
+    final tight = BuildingModel(
+      xSpans: const [9, 9, 9],
+      ySpans: const [9, 9],
+      floors: 2,
+      storeyHeightM: 2.4,
+    );
+    // No fire period and a section that cannot be designed: both are true, and
+    // the broken check is what a person has to act on.
+    final r = beamVerdictOf(
+      designBeamLineWithLoads(
+        tight,
+        tight.beamLines.first,
+        firePeriodHours: null,
+      ),
+    );
+    expect(r.verdict, BeamVerdict.fail);
+  });
+
   test('a line no section fits is FAIL, and says why', () {
     final tight = BuildingModel(
       xSpans: const [9, 9, 9],
