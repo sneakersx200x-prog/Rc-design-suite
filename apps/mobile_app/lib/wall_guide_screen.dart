@@ -45,8 +45,12 @@ class WallGuideScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final steps = wallGuideSteps;
     final done = steps.where((s) => s.status == WallStepStatus.inApp).length;
-    final sheet = steps.where((s) => s.status == WallStepStatus.sheetOnly).length;
-    final missing = steps.where((s) => s.status == WallStepStatus.missing).length;
+    final sheet = steps
+        .where((s) => s.status == WallStepStatus.sheetOnly)
+        .length;
+    final missing = steps
+        .where((s) => s.status == WallStepStatus.missing)
+        .length;
 
     return Directionality(
       textDirection: TextDirection.rtl,
@@ -56,14 +60,21 @@ class WallGuideScreen extends StatelessWidget {
           backgroundColor: const Color(0xFFF4F1EC),
           foregroundColor: const Color(0xFF1D1B19),
           elevation: 0,
-          title: const Text('الحوائط',
-              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 22)),
+          title: const Text(
+            'الحوائط',
+            style: TextStyle(fontWeight: FontWeight.w700, fontSize: 22),
+          ),
           actions: [
             Padding(
               padding: const EdgeInsets.only(left: 14),
               child: Center(
-                child: Text('${steps.length} خطوة',
-                    style: const TextStyle(fontSize: 12, color: Color(0xFF6B655D))),
+                child: Text(
+                  '${steps.length} خطوة',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Color(0xFF6B655D),
+                  ),
+                ),
               ),
             ),
           ],
@@ -71,8 +82,14 @@ class WallGuideScreen extends StatelessWidget {
         body: ListView(
           padding: const EdgeInsets.fromLTRB(14, 2, 14, 20),
           children: [
-            const Text('دليل التصميم من الكود — كل خطوة: الخانة، البند، الصفحة، والفحص',
-                style: TextStyle(fontSize: 12.5, color: Color(0xFF6B655D), height: 1.5)),
+            const Text(
+              'دليل التصميم من الكود — كل خطوة: الخانة، البند، الصفحة، والفحص',
+              style: TextStyle(
+                fontSize: 12.5,
+                color: Color(0xFF6B655D),
+                height: 1.5,
+              ),
+            ),
             const SizedBox(height: 12),
             for (final s in steps) _stepCard(s),
             const SizedBox(height: 4),
@@ -119,17 +136,27 @@ class WallGuideScreen extends StatelessWidget {
                 height: 22,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                    color: const Color(0xFF1D1B19), borderRadius: BorderRadius.circular(6)),
-                child: Text(s.n,
-                    style: const TextStyle(
-                        color: Color(0xFFF4F1EC),
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700)),
+                  color: const Color(0xFF1D1B19),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(
+                  s.n,
+                  style: const TextStyle(
+                    color: Color(0xFFF4F1EC),
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(s.title,
-                    style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700)),
+                child: Text(
+                  s.title,
+                  style: const TextStyle(
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
             ],
           ),
@@ -144,9 +171,15 @@ class WallGuideScreen extends StatelessWidget {
               padding: const EdgeInsets.only(top: 7),
               child: _note(
                 s.note!,
-                s.assumption ? const Color(0xFFF3EDF8) : const Color(0xFFFBEFD9),
-                s.assumption ? const Color(0xFF8E6BB0) : const Color(0xFFD9A441),
-                s.assumption ? const Color(0xFF4A3560) : const Color(0xFF5C4A22),
+                s.assumption
+                    ? const Color(0xFFF3EDF8)
+                    : const Color(0xFFFBEFD9),
+                s.assumption
+                    ? const Color(0xFF8E6BB0)
+                    : const Color(0xFFD9A441),
+                s.assumption
+                    ? const Color(0xFF4A3560)
+                    : const Color(0xFF5C4A22),
               ),
             ),
         ],
@@ -155,66 +188,80 @@ class WallGuideScreen extends StatelessWidget {
   }
 
   Widget _row(String label, String? value, {WallStepStatus? chip}) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 1.5),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(
-              width: 46,
-              child: Text(label,
-                  style: const TextStyle(fontSize: 11.5, color: Color(0xFF8A8377))),
-            ),
-            Expanded(
-              child: chip == null
-                  ? Text(value ?? '',
-                      style: const TextStyle(fontSize: 12.8, height: 1.55))
-                  : Align(
-                      alignment: Alignment.centerRight,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: _statusTint[chip],
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Text(_statusAr[chip] ?? '',
-                            style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                color: _statusColor[chip])),
+    padding: const EdgeInsets.symmetric(vertical: 1.5),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 46,
+          child: Text(
+            label,
+            style: const TextStyle(fontSize: 11.5, color: Color(0xFF8A8377)),
+          ),
+        ),
+        Expanded(
+          child: chip == null
+              ? Text(
+                  value ?? '',
+                  style: const TextStyle(fontSize: 12.8, height: 1.55),
+                )
+              : Align(
+                  alignment: Alignment.centerRight,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: _statusTint[chip],
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      _statusAr[chip] ?? '',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: _statusColor[chip],
                       ),
                     ),
-            ),
-          ],
+                  ),
+                ),
         ),
-      );
+      ],
+    ),
+  );
 
   Widget _note(String text, Color bg, Color bar, Color fg) => Container(
-        width: double.infinity,
-        padding: const EdgeInsets.fromLTRB(9, 7, 9, 7),
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: BorderRadius.circular(8),
-          border: Border(right: BorderSide(color: bar, width: 3)),
-        ),
-        child: Text(text, style: TextStyle(fontSize: 12.3, height: 1.5, color: fg)),
-      );
+    width: double.infinity,
+    padding: const EdgeInsets.fromLTRB(9, 7, 9, 7),
+    decoration: BoxDecoration(
+      color: bg,
+      borderRadius: BorderRadius.circular(8),
+      border: Border(right: BorderSide(color: bar, width: 3)),
+    ),
+    child: Text(text, style: TextStyle(fontSize: 12.3, height: 1.5, color: fg)),
+  );
 
   Widget _stat(String big, String small) => Expanded(
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 9),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: const Color(0xFFE2DCD2)),
+    child: Container(
+      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 9),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: const Color(0xFFE2DCD2)),
+      ),
+      child: Column(
+        children: [
+          Text(
+            big,
+            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
           ),
-          child: Column(
-            children: [
-              Text(big,
-                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-              Text(small,
-                  style: const TextStyle(fontSize: 11, color: Color(0xFF6B655D))),
-            ],
+          Text(
+            small,
+            style: const TextStyle(fontSize: 11, color: Color(0xFF6B655D)),
           ),
-        ),
-      );
+        ],
+      ),
+    ),
+  );
 }
