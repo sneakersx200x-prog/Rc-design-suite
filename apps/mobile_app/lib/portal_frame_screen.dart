@@ -294,7 +294,7 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
           d.columnFix.trialUtilisation * 100,
           '%',
         ),
-        SectionLabel('THE JOINT, EQ [6-58]', trailing: 'CODE, 6-66'),
+        SectionLabel('THE JOINT, EQ [6-58]', trailing: 'CODE, p.6-66'),
         _row(tr('Q_ujh'), d.joint.qUjhKN, 'kN'),
         _row(tr('b_j'), d.joint.bjMm, 'mm'),
         _row(tr('A_j = b_j c2'), d.joint.ajMm2, 'mm2'),

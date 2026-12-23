@@ -34,8 +34,8 @@ FORBIDDEN = {
 # A citation looks like 4-2-2-3, or 6-71 where the code prints it without the
 # separators. Two-segment numbers are only read on a line that says it is citing
 # something, otherwise 150-200 and 35-40 come back as clauses.
-LONG = re.compile(r"\b([2-9])-(\d+)-(\d+)((?:-\d+)*)\b")
-SHORT = re.compile(r"\b(4|6)-(\d{2})\b")
+LONG = re.compile(r"(?<![\d-])([2-9])-(\d+)-(\d+)((?:-\d+)*)\b")
+SHORT = re.compile(r"(?<![\d-])(4|6)-(\d{2})\b")
 CUE = re.compile(r"\b(cl|clause|ECP|Eq|p\.|pp\.|§|table)\b", re.I)
 
 
@@ -76,12 +76,12 @@ def read_allow(path):
 # are pages of the print, and "Eq 4-71-b" is an equation, not a clause. Both
 # were counted as citations, which put five numbers on the pending list that
 # nobody could ever read as clauses.
-PAGE = re.compile(r"(?:\bp\.|\bpp\.|\bprinted\s*|\bpages?\s*)$", re.I)
+PAGE = re.compile(r"(?:\bp\.|\bpp\.|\bprinted\s*|\bpages?\b|\bto\s*)$", re.I)
 EQ = re.compile(r"-[a-z]\b")
 
 
 def _is_page_or_equation(line, m):
-    if PAGE.search(line[max(0, m.start() - 12) : m.start()]):
+    if PAGE.search(line[max(0, m.start() - 24) : m.start()]):
         return True
     return bool(EQ.match(line[m.end() :]))
 
