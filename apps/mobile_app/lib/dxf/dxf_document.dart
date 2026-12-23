@@ -650,20 +650,49 @@ class DxfDocument {
           for (final p in [a, b, c, ?d]) {
             take(p.x, p.y);
           }
-        case DxfText(:final at, :final heightMm, :final text):
+        case DxfText(:final at, :final heightMm, :final text, :final align):
           if (!includeText) continue;
-          take(at.x, at.y);
-          take(at.x + text.length * heightMm * 0.6, at.y + heightMm);
-        case DxfDimension(:final a, :final b, :final axis, :final lineAtMm):
+          // The box the words occupy, not the point they are anchored at: a
+          // right-aligned note grows leftwards, and a drawing measured by its
+          // anchor claims a width it does not take and then runs off the paper
+          // it is placed on.
+          final w = text.length * heightMm * 0.7;
+          final left = switch (align) {
+            DxfAlign.right => at.x - w,
+            DxfAlign.centre => at.x - w / 2,
+            DxfAlign.left => at.x,
+          };
+          take(left, at.y);
+          take(left + w, at.y + heightMm);
+        case DxfDimension(
+          :final a,
+          :final b,
+          :final axis,
+          :final lineAtMm,
+          :final textHeightMm,
+          :final textOverride,
+          :final measuredMm,
+        ):
           take(a.x, a.y);
           take(b.x, b.y);
+          var lineMidX = (a.x + b.x) / 2, lineMidY = (a.y + b.y) / 2;
           if (axis == DxfDimAxis.x) {
             take(a.x, lineAtMm);
             take(b.x, lineAtMm);
+            lineMidY = lineAtMm;
           } else if (axis == DxfDimAxis.y) {
             take(lineAtMm, a.y);
             take(lineAtMm, b.y);
+            lineMidX = lineAtMm;
           }
+          if (!includeText) continue;
+          // The number the dimension prints sits above its line, and a set that
+          // places a caption against the box the lines make writes it across
+          // the number: the words are part of the drawing's extent.
+          final label = textOverride ?? measuredMm.toStringAsFixed(0);
+          final lw = label.length * textHeightMm * 0.7;
+          take(lineMidX - lw / 2, lineMidY);
+          take(lineMidX + lw / 2, lineMidY + textHeightMm * 1.6);
       }
     }
     if (minX == double.infinity) {

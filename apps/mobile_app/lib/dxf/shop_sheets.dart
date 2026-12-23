@@ -1126,13 +1126,23 @@ DxfDocument columnDetailsSheet({
     // The drawing's own words, measured and re-sized so the smallest of them
     // prints at the sheet's 2.5 mm: the drawing is made at 1:1 and scaled onto
     // the sheet, so its text would otherwise print at whatever the fit gives.
-    final first = math.min(
-      0.92 * cellW / (drawing.extent.maxX - drawing.extent.minX),
-      0.90 * cellH / (drawing.extent.maxY - drawing.extent.minY),
-    );
-    final smallest = drawing.smallestText;
-    if (smallest > 0 && first > 0) {
-      drawing.scaleText(sheet.smallMm / (smallest * first));
+    // Scale, re-measure, scale again: the words are part of the drawing's
+    // extent, so growing them grows the drawing and shrinks the fit it lands
+    // at. One pass left the smallest note at 246 units on S-03 - the fit had
+    // moved under it - so the loop runs until the printed size is the sheet's.
+    for (var pass = 0; pass < 4; pass++) {
+      final ex = drawing.extent;
+      final f = math.min(
+        0.92 * cellW / (ex.maxX - ex.minX),
+        0.90 * cellH / (ex.maxY - ex.minY),
+      );
+      final s = drawing.smallestText;
+      if (f <= 0 || s <= 0) break;
+      // A hair over the floor: 2.5 mm exactly rounds to a number that is
+      // still under it once the file is written and read back.
+      final k = sheet.smallMm * 1.004 / (s * f);
+      if ((k - 1).abs() < 0.004) break;
+      drawing.scaleText(k);
     }
     final e = drawing.extent;
     final w = e.maxX - e.minX, h = e.maxY - e.minY;
@@ -1460,13 +1470,19 @@ DxfDocument footingDetailsSheet({
     // 0.86 of the cell, not 0.92: the plan's width dimension is written to the
     // left of the plan, and at 0.92 its own box reached past the sheet's margin
     // once the text was grown to 2.5 mm.
-    final first = math.min(
-      0.86 * cellW / (drawing.extent.maxX - drawing.extent.minX),
-      0.86 * cellH / (drawing.extent.maxY - drawing.extent.minY),
-    );
-    final smallest = drawing.smallestText;
-    if (smallest > 0 && first > 0) {
-      drawing.scaleText(sheet.smallMm / (smallest * first));
+    for (var pass = 0; pass < 4; pass++) {
+      final ex = drawing.extent;
+      final f = math.min(
+        0.86 * cellW / (ex.maxX - ex.minX),
+        0.86 * cellH / (ex.maxY - ex.minY),
+      );
+      final s = drawing.smallestText;
+      if (f <= 0 || s <= 0) break;
+      // A hair over the floor: 2.5 mm exactly rounds to a number that is
+      // still under it once the file is written and read back.
+      final k = sheet.smallMm * 1.004 / (s * f);
+      if ((k - 1).abs() < 0.004) break;
+      drawing.scaleText(k);
     }
     final e = drawing.extent;
     final w = e.maxX - e.minX, h = e.maxY - e.minY;

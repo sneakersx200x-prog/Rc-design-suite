@@ -181,7 +181,9 @@ class FootingDxf {
       'NO TOP STEEL (6-7-2-2-6)',
       x: x,
       y: y + t + 90,
-      heightMm: 55,
+      // 60, not 55: the sheet scales this drawing up, and at 55 the note
+      // landed at 246 units on S-03 - four short of the 2.5 mm it must print at.
+      heightMm: 60,
       layer: DxfLayers.text,
     );
 
