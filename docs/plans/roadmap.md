@@ -1,4 +1,4 @@
-# منشأ — plan to a complete app
+# ASTRUCT - plan to a complete app
 
 Written against build311 (sha256 28718e2c…). Every number here was measured on
 that file, not estimated from memory.
