@@ -359,6 +359,32 @@ class _BuildingModelViewState extends State<BuildingModelView> {
     return low == 0 ? 0 : -low;
   }
 
+  /// The line under the picture: how much of the model the switches are holding
+  /// back. The roof coming off and the plane cutting are a look, not a change -
+  /// the model keeps every part - and a drawing that is short because of a
+  /// switch has to say so, or it reads as a building that lost its parts.
+  String? _hiddenLine() {
+    final full = buildBuildingBoxes(_drawnModel);
+    final shown = buildBuildingBoxes(
+      _drawnModel,
+      onlyFloor: _floor,
+      cutX: _cutX,
+      cutZ: _cutZ,
+      hideTopSlab: _hideRoof,
+      cutWalls: _cutWalls,
+    );
+    final notDrawn = full.length - shown.length;
+    if (notDrawn <= 0) return null;
+    final why = <String>[
+      if (_hideRoof) tr('roof off'),
+      if (_cutZ != null) '${tr('cut at')} ${_cutZ!.toStringAsFixed(1)} m',
+      if (_cutX != null) '${tr('section at')} ${_cutX!.toStringAsFixed(1)} m',
+      if (_floor != null) '${tr('floor')} ${_floor! + 1}',
+    ];
+    return '${tr('not drawn')}: $notDrawn ${tr('of')} ${full.length}'
+        '${why.isEmpty ? '' : ' \u00b7 ${why.join(' \u00b7 ')}'}';
+  }
+
   /// One degree short of each pole, where "up" has no direction left.
   static const double _pitchLimit = 89.0;
 
@@ -620,6 +646,7 @@ class _BuildingModelViewState extends State<BuildingModelView> {
 
   Widget _controls(Palette p) {
     final failed = _markers(_design.design, p).where((m) => m.failed).length;
+    final hidden = _hiddenLine();
     return Container(
       padding: const EdgeInsets.fromLTRB(
         Space.lg,
@@ -830,6 +857,20 @@ class _BuildingModelViewState extends State<BuildingModelView> {
             ),
           ),
           const SizedBox(height: Space.xs),
+          if (hidden != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: Space.xs),
+              child: Text(
+                hidden,
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w600,
+                  color: p.warning,
+                ),
+              ),
+            ),
           Text(
             failed == 0
                 ? tr('no column fails in this model')
