@@ -70,7 +70,11 @@ void main() {
         .widgetList<Text>(find.byType(Text))
         .map((t) => t.data ?? '')
         .toList();
-    final badge = texts.firstWhere((d) => words.contains(d.trim()));
+    final badgeLine = texts.firstWhere(
+      (d) => words.any((w) => d.trim().startsWith(w)),
+    );
+    // The badge may count how many rows carry the word: PARTIAL . 6 of 6.
+    final badge = words.firstWhere((w) => badgeLine.trim().startsWith(w));
     // The first panel row prints its verdict at the end of its steel segment.
     final row = texts.firstWhere(
       (d) => d.contains('mm\u00b2/m') && words.any((w) => d.contains(w)),
@@ -78,6 +82,6 @@ void main() {
     // The segment carries bidi isolates, so the word is read out of it rather
     // than compared to the end of the raw string.
     final found = words.where(row.contains).toList();
-    expect(found, [badge.trim()]);
+    expect(found, [badge]);
   });
 }

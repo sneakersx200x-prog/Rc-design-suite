@@ -13,6 +13,7 @@ import 'dxf/dxf_document.dart';
 import 'dxf/dxf_export_button.dart';
 import 'dxf/wall_dxf.dart';
 import 'family_verdict.dart';
+import 'design/element_status.dart';
 import 'l10n.dart';
 import 'wall_engine.dart';
 import 'wall_editor.dart';
@@ -198,8 +199,8 @@ class _WallsScreenState extends State<WallsScreen> {
     return SheetScaffold(
       title: tr('Walls'),
       subtitle: 'WALLS / ECP 203-2025',
-      stateWord: family.word,
-      stateColor: family.colorFor(Theme.of(context).brightness),
+      stateWord: ElementStatus.fromFamily(family).label(),
+      stateColor: ElementStatus.fromFamily(family).colour(context),
       tabs: const ['WALLS', 'DETAIL'],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),

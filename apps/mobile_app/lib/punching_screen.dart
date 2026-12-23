@@ -15,6 +15,7 @@ import 'app_state.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'family_verdict.dart';
+import 'design/element_status.dart';
 import 'l10n.dart';
 import 'punching_engine.dart';
 import 'number_input.dart';
@@ -145,7 +146,6 @@ class _PunchingScreenState extends State<PunchingScreen> {
   Widget build(BuildContext context) {
     final d = _design;
     final verdict = d?.verdict ?? punchMNotHeld;
-    final tone = _tone(verdict);
     // A row that clears q is OPEN, not CLEAN: it passed the check it ran, and
     // the model behind it still disclaims itself (C_CD is defined in neither
     // print, and the Eq 6-25 pairing is a REVIEW on his own page).
@@ -169,8 +169,8 @@ class _PunchingScreenState extends State<PunchingScreen> {
     return SheetScaffold(
       title: tr('Punching'),
       subtitle: 'PUNCHING / ECP 203-2025',
-      stateWord: family.word,
-      stateColor: tone,
+      stateWord: ElementStatus.fromFamily(family).label(),
+      stateColor: ElementStatus.fromFamily(family).colour(context),
       tabs: [tr('SHEAR'), tr('EXACT')],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
@@ -358,7 +358,9 @@ class _PunchingScreenState extends State<PunchingScreen> {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(10),
           color: context.palette.review.withValues(alpha: 0.08),
-          border: Border.all(color: context.palette.review.withValues(alpha: 0.30)),
+          border: Border.all(
+            color: context.palette.review.withValues(alpha: 0.30),
+          ),
         ),
         child: Text(
           punchExactNote,
@@ -402,7 +404,9 @@ class _PunchingScreenState extends State<PunchingScreen> {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(7),
               color: context.palette.fill.withValues(alpha: 0.05),
-              border: Border.all(color: context.palette.fill.withValues(alpha: 0.14)),
+              border: Border.all(
+                color: context.palette.fill.withValues(alpha: 0.14),
+              ),
             ),
             child: TextField(
               controller: c,

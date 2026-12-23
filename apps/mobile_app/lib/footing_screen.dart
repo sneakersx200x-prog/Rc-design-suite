@@ -9,6 +9,7 @@ import 'bar_schedules.dart';
 import 'design/bar_schedule_table.dart';
 import 'design/footing_drawings.dart';
 import 'design/sheet_scaffold.dart';
+import 'design/element_status.dart';
 import 'design/tokens.dart';
 import 'app_state.dart';
 import 'family_verdict.dart';
@@ -66,8 +67,8 @@ class _FootingScreenState extends State<FootingScreen> {
     return SheetScaffold(
       title: 'Footings',
       subtitle: 'FOOTINGS / ISOLATED',
-      stateWord: family.word,
-      stateColor: family.color,
+      stateWord: ElementStatus.fromFamily(family).label(),
+      stateColor: ElementStatus.fromFamily(family).colour(context),
       tabs: const ['FOOTINGS', 'DETAIL', 'INPUTS'],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
@@ -167,7 +168,9 @@ class _FootingScreenState extends State<FootingScreen> {
 
   Widget _footingRow(int i, FootingResult f) {
     final selected = i == _selected;
-    final tone = f.utilisation > 1.0 ? context.palette.fail : context.palette.review;
+    final tone = f.utilisation > 1.0
+        ? context.palette.fail
+        : context.palette.review;
     return GestureDetector(
       onTap: () => setState(() {
         _selected = i;
@@ -455,7 +458,9 @@ class _FootingScreenState extends State<FootingScreen> {
         label: 'Utilisation',
         value: f.utilisation.toStringAsFixed(3),
         state: f.utilisation > 1.0 ? 'OVER 1.0' : 'UNDER 1.0',
-        stateColor: f.utilisation > 1.0 ? context.palette.fail : context.palette.review,
+        stateColor: f.utilisation > 1.0
+            ? context.palette.fail
+            : context.palette.review,
         valueColor: f.utilisation > 1.0 ? context.palette.fail : null,
       ),
       const SizedBox(height: 16),

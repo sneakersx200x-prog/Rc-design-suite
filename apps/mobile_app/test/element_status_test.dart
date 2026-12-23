@@ -59,4 +59,47 @@ void main() {
       expect(s.ar.trim(), isNotEmpty);
     }
   });
+
+  test('a panel outside the clause is PARTIAL, not WORKING', () {
+    // Every row passes, but the clause that would excuse the deflection check
+    // does not apply and there is no deflection path: the element is not
+    // closed, so it does not wear the word that says it is.
+    expect(
+      ElementStatus.forPanel(
+        design: ElementStatus.working,
+        clauseApplies: false,
+        hasDeflectionPath: false,
+      ),
+      ElementStatus.partial,
+    );
+    // Inside the clause, a passing design is WORKING.
+    expect(
+      ElementStatus.forPanel(
+        design: ElementStatus.working,
+        clauseApplies: true,
+        hasDeflectionPath: false,
+      ),
+      ElementStatus.working,
+    );
+    // Once a deflection path is computed, the panel decides on it and is not
+    // held back by the clause.
+    expect(
+      ElementStatus.forPanel(
+        design: ElementStatus.working,
+        clauseApplies: false,
+        hasDeflectionPath: true,
+      ),
+      ElementStatus.working,
+    );
+    // A design that is not working keeps its own word: PARTIAL never hides a
+    // review or a failure.
+    expect(
+      ElementStatus.forPanel(
+        design: ElementStatus.fail,
+        clauseApplies: false,
+        hasDeflectionPath: false,
+      ),
+      ElementStatus.fail,
+    );
+  });
 }

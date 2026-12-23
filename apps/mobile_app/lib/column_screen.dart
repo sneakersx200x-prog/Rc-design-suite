@@ -19,6 +19,7 @@ import 'dxf/column_dxf.dart';
 import 'dxf/dxf_action.dart';
 import 'dxf/dxf_document.dart';
 import 'design/slab_drawings.dart';
+import 'design/element_status.dart';
 import 'design/tokens.dart';
 import 'l10n.dart';
 import 'guide_steps.dart';
@@ -160,11 +161,15 @@ class _ColumnScreenState extends State<ColumnScreen> {
     return SheetScaffold(
       title: tr('Columns'),
       subtitle: tr('COLUMNS / STOREY GROUPS'),
-      // The header word is the family's, counted over every group in four
-      // classes, so a failure anywhere is not hidden by the row on screen and
-      // an OPEN family is not called REVIEW.
-      stateWord: FamilyVerdict.of(design.groups.map(_statusOf)).word,
-      stateColor: FamilyVerdict.of(design.groups.map(_statusOf)).color,
+      // The header word is the shared vocabulary's, from the family every group
+      // produces: a failure anywhere is not hidden by the row on screen, and a
+      // family that disclaims its model is PARTIAL, not a pass.
+      stateWord: ElementStatus.fromFamily(
+        FamilyVerdict.of(design.groups.map(_statusOf)),
+      ).label(),
+      stateColor: ElementStatus.fromFamily(
+        FamilyVerdict.of(design.groups.map(_statusOf)),
+      ).colour(context),
       tabs: [tr('GROUPS'), tr('DETAIL')],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),

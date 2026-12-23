@@ -383,7 +383,13 @@ class _SlabPanelListState extends State<SlabPanelList> {
       final tw = _twoWayDesign(p, thickness);
       if (tw == null) return ElementStatus.partial;
       final ok = tw.thicknessOk && tw.flexureOk && tw.shearOk;
-      return ok ? ElementStatus.working : ElementStatus.review;
+      return ElementStatus.forPanel(
+        design: ok ? ElementStatus.working : ElementStatus.review,
+        clauseApplies: tw.thicknessPath.clauseApplies,
+        // No deflection path is computed yet. When one is, it decides this,
+        // and the panel stops being PARTIAL by itself.
+        hasDeflectionPath: false,
+      );
     }
     final r = designOneWayPanel(
       spanM: short,

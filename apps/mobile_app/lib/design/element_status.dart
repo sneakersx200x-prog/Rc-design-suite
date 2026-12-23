@@ -15,6 +15,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n.dart';
+import '../family_verdict.dart';
 import '../slab_engine.dart';
 import 'tokens.dart';
 import 'widgets.dart' show MStatusKind, statusKindOf;
@@ -61,6 +62,37 @@ enum ElementStatus {
       case ElementStatus.invalid:
         return p.fail;
     }
+  }
+
+  /// A panel's state from its design and from the clause behind it.
+  ///
+  /// A design that passes is WORKING only when nothing under it is still open.
+  /// Eq 4-82 is the code's exemption from the deflection check, and it holds
+  /// only while its five conditions do: a panel outside them has no thickness
+  /// exemption, and until a deflection path is computed there is nothing that
+  /// stands in its place. Calling that WORKING would tell the engineer the
+  /// element is closed when a code check on it has never run.
+  static ElementStatus forPanel({
+    required ElementStatus design,
+    required bool clauseApplies,
+    required bool hasDeflectionPath,
+  }) {
+    if (design != ElementStatus.working) return design;
+    if (!clauseApplies && !hasDeflectionPath) return ElementStatus.partial;
+    return ElementStatus.working;
+  }
+
+  /// The state of an element from the family verdict its rows produced.
+  ///
+  /// OPEN becomes PARTIAL: the element ran and passed what it ran, but it
+  /// disclaims its own model, so it is not a clean working element. A family
+  /// with nothing in it is INVALID, because nothing was computed to pass.
+  static ElementStatus fromFamily(FamilyVerdict v) {
+    if (v.fail > 0) return ElementStatus.fail;
+    if (v.review > 0) return ElementStatus.review;
+    if (v.open > 0) return ElementStatus.partial;
+    if (v.clean > 0) return ElementStatus.working;
+    return ElementStatus.invalid;
   }
 
   /// The state of an element from the rows it computed: the worst row wins.

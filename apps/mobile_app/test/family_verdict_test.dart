@@ -99,7 +99,7 @@ void main() {
     expect(find.textContaining('CLEAN: 5'), findsOneWidget);
   });
 
-  testWidgets('the footings screen shows its family as OPEN, not CLEAN', (
+  testWidgets('the footings screen shows its family as PARTIAL, not WORKING', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1080, 2400);
@@ -107,14 +107,16 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(const MaterialApp(home: FootingScreen()));
     await tester.pumpAndSettle();
-    // The header word says OPEN: every footing passes its bearing check and none
-    // has a verified model. The strip carries the total and no chip, because one
-    // class holds every row and a chip would only repeat the total.
+    // Every footing passes its bearing check and none has a verified model, so
+    // the family is OPEN. The badge prints the app's one word for that, PARTIAL:
+    // an element that disclaims its own model is not a working element. The
+    // counts line still says OPEN, because that is the class's own name.
     expect(
-      find.text('OPEN'),
+      find.text('PARTIAL'),
       findsWidgets,
       reason: 'every footing passes bearing and none has a verified model',
     );
+    // The counts strip is not on this screen; what matters is the word.
     expect(find.textContaining('footings'), findsWidgets);
     expect(find.textContaining('CLEAN:'), findsNothing);
   });
