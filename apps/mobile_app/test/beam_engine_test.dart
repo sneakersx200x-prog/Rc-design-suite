@@ -6,10 +6,18 @@ import 'package:astruct/beam_engine.dart';
 void main() {
   group('beam flexure and shear (Beams row 8)', () {
     final r = designBeam(
-      width: 250, depth: 500, fcu: 30, fy: 400, cover: 25,
-      bottomBar: 16, topBar: 16, stirrup: 8,
-      muPos: 67.2899271670519, muNegLeft: 62.5082291666667,
-      muNegRight: 84.1775291666667, qSupport: 95.607877207133,
+      width: 250,
+      depth: 500,
+      fcu: 30,
+      fy: 400,
+      cover: 25,
+      bottomBar: 16,
+      topBar: 16,
+      stirrup: 8,
+      muPos: 67.2899271670519,
+      muNegLeft: 62.5082291666667,
+      muNegRight: 84.1775291666667,
+      qSupport: 95.607877207133,
       flangeWidth: 650,
     );
 
@@ -42,9 +50,12 @@ void main() {
       expect(r.qBoundary, contains('FAIL'));
     });
 
-    test('positive steel matches AT8 = 429.503096345677 with the flange width', () {
-      expect(r.asPos, closeTo(429.503096345677, 0.5));
-    });
+    test(
+      'positive steel matches AT8 = 429.503096345677 with the flange width',
+      () {
+        expect(r.asPos, closeTo(429.503096345677, 0.5));
+      },
+    );
 
     test('stirrups: shear-only spacing, and it names what it excluded', () {
       expect(r.asBoundary, contains('shear only'));
@@ -53,24 +64,42 @@ void main() {
 
     test('stirrup count, length and weight match BU8, BV8, CF8', () {
       final w = designBeam(
-        width: 250, depth: 500, fcu: 30, fy: 400, cover: 25,
-        bottomBar: 16, topBar: 16, stirrup: 8,
-        muPos: 67.2899271670519, muNegLeft: 62.5082291666667,
-        muNegRight: 84.1775291666667, qSupport: 95.607877207133,
-        flangeWidth: 650, clearSpanM: 5,
+        width: 250,
+        depth: 500,
+        fcu: 30,
+        fy: 400,
+        cover: 25,
+        bottomBar: 16,
+        topBar: 16,
+        stirrup: 8,
+        muPos: 67.2899271670519,
+        muNegLeft: 62.5082291666667,
+        muNegRight: 84.1775291666667,
+        qSupport: 95.607877207133,
+        flangeWidth: 650,
+        clearSpanM: 5,
       );
-      expect(w.count, 26);                       // BU8
-      expect(w.devLen, closeTo(1.46, 1e-9));     // BV8
+      expect(w.count, 26); // BU8
+      expect(w.linkBarLength, closeTo(1.46, 1e-9)); // BV8
       expect(w.stirrupKg, closeTo(14.9780517879162, 1e-6)); // CF8
     });
 
     test('torsion present turns the stirrup row into REVIEW, not a number', () {
       final t = designBeam(
-        width: 250, depth: 500, fcu: 30, fy: 400, cover: 25,
-        bottomBar: 16, topBar: 16, stirrup: 8,
-        muPos: 67.2899271670519, muNegLeft: 62.5082291666667,
-        muNegRight: 84.1775291666667, qSupport: 95.607877207133,
-        flangeWidth: 650, torsionKnm: 12,
+        width: 250,
+        depth: 500,
+        fcu: 30,
+        fy: 400,
+        cover: 25,
+        bottomBar: 16,
+        topBar: 16,
+        stirrup: 8,
+        muPos: 67.2899271670519,
+        muNegLeft: 62.5082291666667,
+        muNegRight: 84.1775291666667,
+        qSupport: 95.607877207133,
+        flangeWidth: 650,
+        torsionKnm: 12,
       );
       expect(t.asBoundary, contains('REVIEW'));
       expect(t.asBoundary, contains('torsion'));

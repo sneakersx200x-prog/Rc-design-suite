@@ -28,14 +28,20 @@ class BeamResult {
     this.asv,
     this.asvReq,
     this.count,
-    this.devLen,
+    this.linkBarLength,
     this.stirrupKg,
     this.qUmax,
   );
   final double dBottom, dTop, asMin, asPos, asNegLeft, asNegRight;
   final double muLimTop, q, qcu;
   final String qBoundary, asBoundary;
-  final double sSupport, sCalc, sMax, asv, asvReq, count, devLen, stirrupKg;
+  final double sSupport, sCalc, sMax, asv, asvReq, count, stirrupKg;
+
+  /// The developed length of ONE stirrup bar: the perimeter of the link plus
+  /// its two hooks, in metres. It is not a development length and it has no
+  /// anchorage meaning; it is only ever multiplied by the count and the bar
+  /// weight. Named for what it is so nothing downstream can read it as Ld.
+  final double linkBarLength;
 
   /// Eq 4-27: the ceiling on the shear stress a section may carry at all,
   /// MIN(0.70 sqrt(fcu/gamma_c), 4.4) N/mm2. Above it the concrete itself is
@@ -142,7 +148,7 @@ BeamResult designBeam({
   final sReq = q > qcu ? asv * fyds / ((q - qcu) * width) : 9999.0;
   final sSupport = torsionKnm > 0 ? 0.0 : maxOf2(50, sReq < sMax ? sReq : sMax);
   final asvReq = sSupport > 0 ? (q - qcu) * width * sSupport / fyds : 0.0;
-  // BU8/BV8/CF8: count, developed length, weight. BT8's shear-driven term needs
+  // BU8/BV8/CF8: count, link bar length, weight. BT8's shear-driven term needs
   // BQ8, which is not migrated; for the span here BT = MIN(M/2, 2t/1000), which
   // is what the workbook resolves to at this row.
   final bt = clearSpanM > 0 ? minOf2(clearSpanM / 2, 2 * depth / 1000) : 0.0;
@@ -152,11 +158,11 @@ BeamResult designBeam({
                 1)
             .toDouble()
       : 0.0;
-  final devLen =
+  final linkBarLength =
       (2 * ((width - 2 * cover) + (depth - 2 * cover)) +
           2 * (10 * stirrupBar > 75 ? 10 * stirrupBar : 75)) /
       1000;
-  final stirrupKg = count * devLen * stirrupBar * stirrupBar / 162.2;
+  final stirrupKg = count * linkBarLength * stirrupBar * stirrupBar / 162.2;
   return BeamResult(
     dB,
     dT,
@@ -178,7 +184,7 @@ BeamResult designBeam({
     asv,
     asvReq,
     count,
-    devLen,
+    linkBarLength,
     stirrupKg,
     qUmax,
   );
