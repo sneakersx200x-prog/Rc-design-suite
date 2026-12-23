@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:astruct/app_theme.dart';
+import 'package:astruct/l10n.dart';
 import 'package:astruct/design/tokens.dart' as sheet;
 
 /// The app, as the app builds it, for a golden.
@@ -38,7 +39,18 @@ Widget appFrame(Widget home, {Brightness brightness = Brightness.dark}) {
     themeMode: brightness == Brightness.dark ? ThemeMode.dark : ThemeMode.light,
     // The app root publishes the tree's brightness so every sheet screen
     // paints the palette it is actually drawn in.
-    builder: appSheetScope,
+    // The app root wraps the tree in the reader's direction, above the
+    // navigator, so a pushed screen is in the same direction as the one it came
+    // from (main.dart). This harness did not, so every golden in the repo
+    // showed an LTR page no user ever sees: an Arabic line with its bullets on
+    // the wrong side, and a layout that measured something else.
+    builder: (context, child) => appSheetScope(
+      context,
+      Directionality(
+        textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+        child: child ?? const SizedBox.shrink(),
+      ),
+    ),
     home: home,
   );
 }
