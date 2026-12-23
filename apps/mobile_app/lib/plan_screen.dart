@@ -410,7 +410,7 @@ class PlanScreenState extends State<PlanScreen> {
     final hours = AppState.instance.projectFireHours;
     final sheet = MTypeSheet.of(context);
     final value = hours == null
-        ? tr('not set: every beam is INPUT BLOCKED until it is')
+        ? tr('not set: every beam is INPUT BLOCKED')
         : '${hours.toStringAsFixed(hours == hours.roundToDouble() ? 0 : 1)} h';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

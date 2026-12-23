@@ -63,10 +63,7 @@ void main() {
     (tester) async {
       await saveProject(tester);
       await open(tester);
-      expect(
-        find.text('not set: every beam is INPUT BLOCKED until it is'),
-        findsOneWidget,
-      );
+      expect(find.text('not set: every beam is INPUT BLOCKED'), findsOneWidget);
 
       // The chip writes the project on a debounced timer: tap in real time so the
       // write lands and no fake timer is left pending for the test's own end.
@@ -78,10 +75,7 @@ void main() {
 
       expect(AppState.instance.project!.value<num>('cover', 'fireHours'), 2);
       expect(find.text('2 h'), findsWidgets);
-      expect(
-        find.text('not set: every beam is INPUT BLOCKED until it is'),
-        findsNothing,
-      );
+      expect(find.text('not set: every beam is INPUT BLOCKED'), findsNothing);
       AppState.instance.store.dispose();
     },
   );
