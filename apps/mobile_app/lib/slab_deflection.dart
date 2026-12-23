@@ -1,0 +1,190 @@
+// Slab deflection: the check that stands in when the thickness exemption does
+// not apply.
+//
+// Eq 4-82 (cl. 4-3-1-3-2, p. 4-66) is an exemption from computing deflection,
+// and it holds only while its five conditions do. A panel outside them has no
+// exemption, and this is the calculation it then needs: the effective moment
+// of inertia of cl. 4-3-4 (p. 4-60), the creep factor of p. 4-62, the limits
+// of pp. 4-63 and 4-64.
+//
+// Every constant here is quoted with its clause and page. Where a page gives a
+// value the app does not have yet, the value is an argument with no default:
+// the caller has to supply it, and a screen says it is missing rather than
+// printing a number this file made up.
+//
+// Pure Dart: no Flutter, no file.
+library;
+
+import 'dart:math' as math;
+
+/// The deflection limits of pp. 4-63 and 4-64, each with the equation that
+/// states it. The limit is the span divided by the divisor.
+class DeflectionLimit {
+  const DeflectionLimit(this.name, this.divisor, this.eq);
+
+  final String name;
+
+  /// L over this. 250 means L/250.
+  final double divisor;
+
+  /// The equation number as the page prints it.
+  final String eq;
+
+  double of(double spanMm) => spanMm / divisor;
+}
+
+/// Total deflection, beams and slabs, Eq 4-74.
+const DeflectionLimit kLimitTotal = DeflectionLimit('total', 250, '4-74');
+
+/// Total deflection of a cantilever, Eq 4-75.
+const DeflectionLimit kLimitCantilever = DeflectionLimit(
+  'cantilever',
+  450,
+  '4-75',
+);
+
+/// The instantaneous part under live load, where the non-structural elements
+/// do not tolerate deflection, Eq 4-76.
+const DeflectionLimit kLimitLiveInstant = DeflectionLimit(
+  'live, instantaneous',
+  360,
+  '4-76',
+);
+
+/// The part after the finishes, where adjoining elements do tolerate
+/// deflection, Eq 4-78.
+const DeflectionLimit kLimitAfterFinishesAffected = DeflectionLimit(
+  'after finishes, affected elements',
+  480,
+  '4-78',
+);
+
+/// The part after the finishes, where adjoining elements do not tolerate
+/// deflection, Eq 4-79.
+const DeflectionLimit kLimitAfterFinishesFree = DeflectionLimit(
+  'after finishes, unaffected elements',
+  240,
+  '4-79',
+);
+
+/// Eq 4-71-b and 4-71-c: the tensile strength the cracking moment is built on.
+///
+/// 0.6 sqrt(fcu) for fy up to 500, and 0.37 sqrt(fcu) above it. N/mm2.
+double fctrNmm2({required double fcu, required double fy}) =>
+    (fy <= 500 ? 0.6 : 0.37) * math.sqrt(fcu);
+
+/// Eq 4-71-a: the cracking moment, in N.mm, from a section whose second moment
+/// of area is [igMm4] and whose tension fibre is [ytMm] from the centroid.
+double mCrNmm({
+  required double fcu,
+  required double fy,
+  required double igMm4,
+  required double ytMm,
+}) => fctrNmm2(fcu: fcu, fy: fy) * igMm4 / ytMm;
+
+/// Eq 4-70: the effective moment of inertia.
+///
+/// Below the cracking moment the section is whole and the ratio is 1, which
+/// gives I_g. The bracket is never negative: a section that has cracked keeps
+/// at least its cracked inertia.
+double effectiveInertiaMm4({
+  required double mCrNmmValue,
+  required double maNmm,
+  required double igMm4,
+  required double icrMm4,
+}) {
+  if (maNmm <= 0) return igMm4;
+  final ratio = mCrNmmValue / maNmm;
+  final r = ratio > 1 ? 1.0 : ratio;
+  final cubed = r * r * r;
+  return cubed * igMm4 + (1 - cubed) * icrMm4;
+}
+
+/// Eq 4-72-a and 4-72-b: the effective inertia of a continuous member, from
+/// the mid-span value and the values at the ends.
+///
+/// [end1] and [end2] are the two ends; a member continuous at both takes
+/// 0.70 mid + 0.15 (end1 + end2), and one continuous at a single end takes
+/// 0.85 mid + 0.15 end1.
+double continuousInertiaMm4({
+  required double midMm4,
+  required double end1Mm4,
+  double? end2Mm4,
+}) => end2Mm4 == null
+    ? 0.85 * midMm4 + 0.15 * end1Mm4
+    : 0.70 * midMm4 + 0.15 * (end1Mm4 + end2Mm4);
+
+/// Eq 4-73: the creep factor, from the duration factor and the compression
+/// reinforcement ratio at the section the page names (mid-span for beams, the
+/// support for cantilevers).
+double creepFactor({required double zeta, required double muDash}) =>
+    zeta / (1 + 50 * muDash);
+
+/// The duration factor zeta of p. 4-62, by how long the load acts.
+enum LoadDuration {
+  threeMonths(1.00),
+  sixMonths(1.20),
+  twelveMonths(1.40),
+  fiveYearsOrMore(2.00);
+
+  const LoadDuration(this.zeta);
+  final double zeta;
+}
+
+/// Eq 4-77: the instantaneous deflection under live load is the deflection
+/// under dead plus live, less the deflection under dead alone.
+double instantLiveDeflectionMm({
+  required double deadPlusLiveMm,
+  required double deadMm,
+}) => deadPlusLiveMm - deadMm;
+
+/// The elastic deflection of a uniformly loaded span, in mm.
+///
+/// [factor] is the share of w L^4 / (E I) the support condition gives: 5/384
+/// for a span simply supported at both ends, 1/384 for one fixed at both. It is
+/// an argument rather than a default because the app has not transcribed the
+/// page's own table of these yet, and a coefficient this file invented would be
+/// a deflection nobody could trace.
+double elasticDeflectionMm({
+  required double wKnm2,
+  required double spanMm,
+  required double eNmm2,
+  required double inertiaMm4,
+  required double factor,
+}) {
+  if (eNmm2 <= 0 || inertiaMm4 <= 0) return double.nan;
+  // w in kN/m2 over a 1 m strip is w N/mm per mm of width: kN/m2 = 1e-3 N/mm2,
+  // and the strip is 1000 mm wide, so w N/mm is wKnm2 itself.
+  final w = wKnm2;
+  return factor * w * math.pow(spanMm, 4) / (eNmm2 * inertiaMm4);
+}
+
+/// The span the limit is measured on, per p. 4-64.
+///
+/// The page says the span of the beam or slab, and for a two-way slab it is the
+/// short span. It does not say whether that span is clear, effective or centre
+/// to centre, so [clearSpanMm] is passed in and the caller states which one it
+/// used. The smaller of the two is the safe side until the page settles it.
+double limitSpanMm({required double shortSpanMm}) => shortSpanMm;
+
+/// Whether a computed deflection passes a limit.
+class DeflectionCheck {
+  const DeflectionCheck({
+    required this.deltaMm,
+    required this.limit,
+    required this.spanMm,
+  });
+
+  final double deltaMm;
+  final DeflectionLimit limit;
+  final double spanMm;
+
+  double get allowedMm => limit.of(spanMm);
+
+  bool get ok => deltaMm <= allowedMm;
+
+  String get line =>
+      'delta ${deltaMm.toStringAsFixed(1)} mm against '
+      '${allowedMm.toStringAsFixed(1)} mm (L/${limit.divisor.toStringAsFixed(0)}, '
+      'Eq ${limit.eq})';
+}

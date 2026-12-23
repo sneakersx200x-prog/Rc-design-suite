@@ -95,7 +95,7 @@ class SlabThickness {
       route == SlabThicknessRoute.codeEquation ? '4-3-1-3-2' : '6-2-1-3-2';
 
   String get clausePage =>
-      route == SlabThicknessRoute.codeEquation ? '4-66' : '';
+      route == SlabThicknessRoute.codeEquation ? '4-66' : '6-7, 6-8';
 
   /// What the row says, with the clause and, when it applies, the condition that
   /// did not hold.
@@ -115,7 +115,7 @@ class SlabThickness {
               'short span, so the equation value governs: one of the two routes '
               'is sizing this panel wrongly and the case is recorded.'
         : '';
-    return 't = $t mm by the span/depth ratio (cl. $clauseRef): '
+    return 't = $t mm by the span/depth ratio (cl. $clauseRef, p $clausePage): '
         '$failedCondition did not hold, so Eq 4-82 does not apply.$floor';
   }
 }
@@ -201,8 +201,9 @@ SlabThickness slabThickness({
       .firstOrNull;
   if (firstFailure != null) {
     final divisor = kSpanDepthDivisor[shortContinuity.clamp(0, 2)];
-    // The ratio is taken on the short span: cl. 6-2-3-1-2-4 (pp. 6-7, 6-8) is
-    // t_min = a/35, a/40, a/45 by support condition, «حيث a هي البحر القصير».
+    // The ratio is taken on the short span: cl. 6-2-1-3-2 (pp. 6-7, 6-8) gives
+    // t_min = a/35 [6-6a], a/40 [6-6b], a/45 [6-6c] by support condition, with
+    // a the effective short span.
     final byRatio = shortMm / divisor;
     // ... and the design takes the larger of the two: that clause asks for the
     // minimum «في أي حال», and Eq 4-82 is the deflection exemption on top of

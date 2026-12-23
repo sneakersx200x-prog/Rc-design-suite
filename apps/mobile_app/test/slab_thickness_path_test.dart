@@ -36,7 +36,8 @@ void main() {
   test('a span over 6 m falls back to the span/depth ratio and says why', () {
     final t = _panel(longMm: 7000);
     expect(t.route, SlabThicknessRoute.spanDepth);
-    // The ratio is on the short span (cl. 6-2-3-1-2-4), and the design takes
+    // The ratio is on the short span (cl. 6-2-1-3-2, pp. 6-7 and 6-8), and the
+    // design takes
     // the larger of it and Eq 4-82: 5000/40 = 125 mm against 145.3 mm from the
     // equation, so the equation governs and the case is recorded.
     expect(t.requiredMm, closeTo(145.3, 0.5));
