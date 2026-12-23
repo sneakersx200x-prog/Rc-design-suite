@@ -2,11 +2,11 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:monsha/app_state.dart';
+import 'package:astruct/app_state.dart';
 
 import 'fixtures/his_project.dart';
 
-import 'package:monsha/project_store.dart';
+import 'package:astruct/project_store.dart';
 
 // His building is his data. A build handed out in public must not carry it, so
 // a fresh install comes up on an empty project of its own and nothing else.

@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:monsha/project_store.dart';
+import 'package:astruct/project_store.dart';
 
 // A project is created, renamed and deleted, and each step is read back from
 // the store rather than from the object the step returned. He has now reported

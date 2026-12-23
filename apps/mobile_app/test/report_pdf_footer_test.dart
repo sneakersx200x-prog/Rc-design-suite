@@ -1,11 +1,11 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/column_engine.dart';
-import 'package:monsha/report/column_pdf.dart';
-import 'package:monsha/report/slab_pdf.dart';
-import 'package:monsha/slab_engine.dart';
-import 'package:monsha/slab_two_way.dart';
+import 'package:astruct/column_engine.dart';
+import 'package:astruct/report/column_pdf.dart';
+import 'package:astruct/report/slab_pdf.dart';
+import 'package:astruct/slab_engine.dart';
+import 'package:astruct/slab_two_way.dart';
 
 import 'report_position.dart';
 

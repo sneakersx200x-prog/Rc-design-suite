@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:monsha/ownership.dart';
+import 'package:astruct/ownership.dart';
 
 // His authorship rules are absolute: the text is exactly his, his name is the
 // only one, and every surface that carries it carries it whole.

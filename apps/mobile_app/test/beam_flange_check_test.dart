@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/beam_loads.dart';
-import 'package:monsha/building_model.dart';
+import 'package:astruct/beam_loads.dart';
+import 'package:astruct/building_model.dart';
 
 // Two flange widths, and they must not swap places.
 //

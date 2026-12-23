@@ -74,7 +74,7 @@ on a bar that never moves.
 ## The updater
 
 1. `lib/update/apk_download_io.dart` fetches the APK into
-   `<cache>/update/monsha-update.apk`, streaming to `.part` first so a broken
+   `<cache>/update/astruct-update.apk`, streaming to `.part` first so a broken
    connection never leaves something installable behind. Progress goes to the
    dialog. Failures are classified: no connection, file gone, server, no room.
 2. The bytes are hashed as they arrive (`lib/update/sha256.dart`) and compared

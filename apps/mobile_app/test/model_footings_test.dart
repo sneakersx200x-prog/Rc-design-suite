@@ -5,11 +5,11 @@
 // only from model.footings. The renderer was fine; the producer was missing.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/app_state.dart';
-import 'package:monsha/building_model.dart';
-import 'package:monsha/footings_project.dart';
-import 'package:monsha/model_footings.dart';
-import 'package:monsha/project_store.dart';
+import 'package:astruct/app_state.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/footings_project.dart';
+import 'package:astruct/model_footings.dart';
+import 'package:astruct/project_store.dart';
 
 void main() {
   // The pads are the project's design, so the test gives the app a project that

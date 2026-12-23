@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:monsha/family_verdict.dart';
-import 'package:monsha/building_model.dart';
-import 'package:monsha/footing_screen.dart';
-import 'package:monsha/report/set_from_model.dart';
-import 'package:monsha/app_state.dart';
+import 'package:astruct/family_verdict.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/footing_screen.dart';
+import 'package:astruct/report/set_from_model.dart';
+import 'package:astruct/app_state.dart';
 
 // OPEN is a class of its own. A row that passes its checks but disclaims its
 // model is not CLEAN, is not not-applicable, and is not an empty row. These

@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/building_model.dart';
-import 'package:monsha/column_convergence.dart';
-import 'package:monsha/combined_footing_engine.dart';
-import 'package:monsha/footing_engine.dart';
-import 'package:monsha/pile_cap_engine.dart';
-import 'package:monsha/report/boq_pdf.dart';
-import 'package:monsha/schedule_engine.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/column_convergence.dart';
+import 'package:astruct/combined_footing_engine.dart';
+import 'package:astruct/footing_engine.dart';
+import 'package:astruct/pile_cap_engine.dart';
+import 'package:astruct/report/boq_pdf.dart';
+import 'package:astruct/schedule_engine.dart';
 
 // The bill of quantities prints a total under the lines it adds. This is the
 // test that keeps that promise: every total must equal the sum of the printed

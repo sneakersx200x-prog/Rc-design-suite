@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/building_model.dart';
-import 'package:monsha/column_engine.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/column_engine.dart';
 
 // The sizing loop across eight building shapes: 192 rows. Every published size
 // is checked against the size its own demand asks for at that same size. This

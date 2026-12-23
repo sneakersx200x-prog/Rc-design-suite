@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/beam_loads.dart';
-import 'package:monsha/building_model.dart';
+import 'package:astruct/beam_loads.dart';
+import 'package:astruct/building_model.dart';
 
 // The slab load on a line must come out of his Beams sheet's own reduction,
 // not a textbook spread. His file prints 49.39 kN/m for Y2 (two 5.0 x 6.0

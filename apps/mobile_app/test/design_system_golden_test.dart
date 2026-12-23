@@ -6,8 +6,8 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:monsha/design/system/components.dart';
-import 'package:monsha/design/system/tokens.dart';
+import 'package:astruct/design/system/components.dart';
+import 'package:astruct/design/system/tokens.dart';
 
 // The component set in both themes, side by side, so the system itself is
 // reviewed before any screen is moved onto it.

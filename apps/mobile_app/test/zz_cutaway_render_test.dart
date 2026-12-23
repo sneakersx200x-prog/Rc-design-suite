@@ -6,10 +6,10 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:monsha/building_model.dart';
-import 'package:monsha/design/building_3d.dart';
-import 'package:monsha/design/system/tokens.dart';
-import 'package:monsha/design/tokens.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/design/building_3d.dart';
+import 'package:astruct/design/system/tokens.dart';
+import 'package:astruct/design/tokens.dart';
 
 /// This render is one fixed page on the app's dark sheet, so it draws with the
 /// dark palette by name instead of reading one from a tree.

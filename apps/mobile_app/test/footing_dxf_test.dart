@@ -1,9 +1,9 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/dxf/column_dxf.dart';
-import 'package:monsha/dxf/footing_dxf.dart';
-import 'package:monsha/footing_engine.dart';
+import 'package:astruct/dxf/column_dxf.dart';
+import 'package:astruct/dxf/footing_dxf.dart';
+import 'package:astruct/footing_engine.dart';
 
 import 'fixtures/his_project.dart';
 

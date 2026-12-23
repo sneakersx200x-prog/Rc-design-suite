@@ -3,6 +3,6 @@
      available and what tapping does; it never says the app has already
      updated itself. -->
 <resources>
-    <string name="update_title">A new version of Monsha is available</string>
+    <string name="update_title">A new version of ASTRUCT is available</string>
     <string name="update_body">Tap to download it and open the install screen.</string>
 </resources>

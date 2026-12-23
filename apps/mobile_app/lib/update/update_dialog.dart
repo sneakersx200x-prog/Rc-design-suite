@@ -177,6 +177,17 @@ class _UpdateDialogState extends State<UpdateDialog> {
             const SizedBox(height: 12),
             Text(_reason(), style: _labelStyle),
           ],
+          // The exception's own words, on screen. A user does not send a log;
+          // if the cause is not on the screen it may as well not exist.
+          if (_phase == _Phase.failed && _detail().isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              _detail(),
+              style: _labelStyle.copyWith(fontSize: 10),
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
         ],
       ),
       confirmOnly:
@@ -267,6 +278,13 @@ class _UpdateDialogState extends State<UpdateDialog> {
       DownloadFailure.corrupt ||
       DownloadFailure.unverified => '',
     };
+  }
+
+  /// The downloader's own words, when they say more than the sentence.
+  String _detail() {
+    final text = (_failure?.detail ?? '').trim();
+    if (text.isEmpty || text == _reason()) return '';
+    return text;
   }
 
   Widget _progress() {

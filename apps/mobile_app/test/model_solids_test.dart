@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/building_model.dart';
-import 'package:monsha/design/model_solids.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/design/model_solids.dart';
 
 void main() {
   final model = BuildingModel(designLoadKnm2: 12.853);

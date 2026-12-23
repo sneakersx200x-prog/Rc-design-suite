@@ -7,8 +7,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:monsha/app_theme.dart';
-import 'package:monsha/plan_screen.dart';
+import 'package:astruct/app_theme.dart';
+import 'package:astruct/plan_screen.dart';
 
 import 'app_frame.dart';
 

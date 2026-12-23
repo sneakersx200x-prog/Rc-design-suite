@@ -8,10 +8,10 @@ library;
 // here, in the build log, and never shown on a screen in place of either value.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/eval/beam_sheet.dart';
-import 'package:monsha/eval/evaluator.dart';
-import 'package:monsha/eval/graph.dart';
-import 'package:monsha/eval/value.dart';
+import 'package:astruct/eval/beam_sheet.dart';
+import 'package:astruct/eval/evaluator.dart';
+import 'package:astruct/eval/graph.dart';
+import 'package:astruct/eval/value.dart';
 
 import 'support/xlsx_workbook.dart';
 

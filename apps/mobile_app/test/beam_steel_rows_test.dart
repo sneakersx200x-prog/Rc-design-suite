@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/beam_loads.dart';
-import 'package:monsha/building_model.dart';
+import 'package:astruct/beam_loads.dart';
+import 'package:astruct/building_model.dart';
 
 // Every steel row on the card is sized from the moment the card prints beside
 // it, and every stirrup row from the shear it prints. This file recomputes

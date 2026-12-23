@@ -5,7 +5,7 @@
 
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/report/report_fonts.dart';
+import 'package:astruct/report/report_fonts.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

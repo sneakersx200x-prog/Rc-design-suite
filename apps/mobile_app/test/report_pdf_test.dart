@@ -1,9 +1,9 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/report/slab_pdf.dart';
-import 'package:monsha/slab_engine.dart';
-import 'package:monsha/slab_two_way.dart';
+import 'package:astruct/report/slab_pdf.dart';
+import 'package:astruct/slab_engine.dart';
+import 'package:astruct/slab_two_way.dart';
 
 // The page as a file: A4, vector text, selectable. Written to disk here so the
 // page can be looked at as a page and the file searched as a file.

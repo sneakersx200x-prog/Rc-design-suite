@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:monsha/building_model.dart';
-import 'package:monsha/design/building_3d.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/design/building_3d.dart';
 
 // The picture is the model's own numbers. Two buildings that differ in bays or
 // storeys must not draw the same shape, and the check is on the projected

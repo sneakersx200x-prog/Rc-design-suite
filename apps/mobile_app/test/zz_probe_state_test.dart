@@ -2,8 +2,8 @@
 library;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/building_model.dart';
-import 'package:monsha/column_convergence.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/column_convergence.dart';
 
 void main() {
   test('the ring after a section round trip', () {

@@ -5,8 +5,8 @@
 // It is a harness, not a test: it prints, it does not assert.
 import 'dart:math' as math;
 
-import 'package:monsha/beam_loads.dart';
-import 'package:monsha/building_model.dart';
+import 'package:astruct/beam_loads.dart';
+import 'package:astruct/building_model.dart';
 
 void main() {
   final cases = <String, BuildingModel>{

@@ -1,8 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/dxf/stair_sheet.dart';
-import 'package:monsha/stairs_project.dart';
+import 'package:astruct/dxf/stair_sheet.dart';
+import 'package:astruct/stairs_project.dart';
 
 import 'dxf_guard.dart';
 

@@ -6,8 +6,8 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:monsha/column_screen.dart';
-import 'package:monsha/design/system/tokens.dart';
+import 'package:astruct/column_screen.dart';
+import 'package:astruct/design/system/tokens.dart';
 
 // The column card as it renders after the sizing change: the published size,
 // the demand at that size, the capacity at that size and the check's own

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/building_model.dart';
-import 'package:monsha/design/building_3d.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/design/building_3d.dart';
 
 // The picture is only worth looking at if the geometry under it is real, and if
 // it is his geometry. So the things the eye cannot check are checked here: every

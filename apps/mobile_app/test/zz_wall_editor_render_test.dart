@@ -6,9 +6,9 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:monsha/design/system/tokens.dart';
-import 'package:monsha/wall_editor.dart';
-import 'package:monsha/walls_screen.dart';
+import 'package:astruct/design/system/tokens.dart';
+import 'package:astruct/wall_editor.dart';
+import 'package:astruct/walls_screen.dart';
 
 import 'app_frame.dart';
 

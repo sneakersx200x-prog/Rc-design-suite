@@ -2,8 +2,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:monsha/app_version.dart';
-import 'package:monsha/ownership.dart';
+import 'package:astruct/app_version.dart';
+import 'package:astruct/ownership.dart';
 
 // The number he reads on screen must be the number the APK was built with, so
 // a defect report names a build rather than "the latest one". If these drift,

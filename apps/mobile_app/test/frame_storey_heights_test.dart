@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/building_model.dart';
-import 'package:monsha/line_frame.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/line_frame.dart';
 
 // A frame whose storeys are not the same height has to be solved on the levels
 // the model holds, not on one height repeated.

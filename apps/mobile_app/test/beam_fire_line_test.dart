@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/beam_loads.dart';
-import 'package:monsha/building_model.dart';
-import 'package:monsha/cover_inputs.dart';
+import 'package:astruct/beam_loads.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/cover_inputs.dart';
 
 // The beam card's fire line is the cover model's own verdict, not a sentence
 // written into the design file. His 25 mm beam is below the 30 mm the table asks

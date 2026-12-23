@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/building_model.dart';
-import 'package:monsha/design/building_3d.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/design/building_3d.dart';
 
 // The storey levels come from one place: the model's own heights. If the
 // drawing ever goes back to a single number times the floor index, a building

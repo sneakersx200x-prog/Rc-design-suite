@@ -1,9 +1,9 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/app_state.dart';
-import 'package:monsha/project_store.dart';
-import 'package:monsha/report/set_for_app.dart';
+import 'package:astruct/app_state.dart';
+import 'package:astruct/project_store.dart';
+import 'package:astruct/report/set_for_app.dart';
 
 // With a project open, the page is that project's. The app's demo building is
 // fifteen metres by twelve, five storeys at 3.1 m, a 500 mm column, a 250 mm

@@ -3,10 +3,10 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:monsha/update/download_report.dart';
-import 'package:monsha/update/install_apk.dart';
-import 'package:monsha/update/release_manifest.dart';
-import 'package:monsha/update/update_dialog.dart';
+import 'package:astruct/update/download_report.dart';
+import 'package:astruct/update/install_apk.dart';
+import 'package:astruct/update/release_manifest.dart';
+import 'package:astruct/update/update_dialog.dart';
 
 // The notice both updates the app and lets him out. Two properties are held
 // here: before the file is on the phone there is no way past it, and once the

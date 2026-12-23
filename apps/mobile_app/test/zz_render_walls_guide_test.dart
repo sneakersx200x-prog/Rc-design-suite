@@ -6,11 +6,11 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:monsha/app_state.dart';
-import 'package:monsha/project_store.dart';
-import 'package:monsha/walls_screen.dart';
-import 'package:monsha/wall_guide_screen.dart';
-import 'package:monsha/walls_engine.dart';
+import 'package:astruct/app_state.dart';
+import 'package:astruct/project_store.dart';
+import 'package:astruct/walls_screen.dart';
+import 'package:astruct/wall_guide_screen.dart';
+import 'package:astruct/walls_engine.dart';
 
 Future<void> _loadFonts() async {
   String pick(String a, String b) => File(a).existsSync() ? a : b;

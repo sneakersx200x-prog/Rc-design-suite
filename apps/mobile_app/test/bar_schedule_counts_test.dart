@@ -5,15 +5,15 @@
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/bar_schedules.dart';
-import 'package:monsha/beam_design.dart';
-import 'package:monsha/beam_loads.dart';
-import 'package:monsha/building_model.dart';
-import 'package:monsha/column_convergence.dart';
-import 'package:monsha/combined_footing_engine.dart';
-import 'package:monsha/continuous_beam.dart';
-import 'package:monsha/footing_engine.dart';
-import 'package:monsha/slab_two_way.dart';
+import 'package:astruct/bar_schedules.dart';
+import 'package:astruct/beam_design.dart';
+import 'package:astruct/beam_loads.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/column_convergence.dart';
+import 'package:astruct/combined_footing_engine.dart';
+import 'package:astruct/continuous_beam.dart';
+import 'package:astruct/footing_engine.dart';
+import 'package:astruct/slab_two_way.dart';
 
 void main() {
   test('slab S1, bottom bar B1: bars across the long span at the design spacing', () {

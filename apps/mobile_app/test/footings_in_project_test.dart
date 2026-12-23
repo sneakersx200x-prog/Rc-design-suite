@@ -1,9 +1,9 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/app_state.dart';
-import 'package:monsha/footings_project.dart';
-import 'package:monsha/project_store.dart';
+import 'package:astruct/app_state.dart';
+import 'package:astruct/footings_project.dart';
+import 'package:astruct/project_store.dart';
 
 // The footings are the project's data. Before this they lived in one instance
 // in memory, so closing the app and opening it again put the starter columns

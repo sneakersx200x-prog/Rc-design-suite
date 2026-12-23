@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/beam_design.dart';
-import 'package:monsha/continuous_beam.dart';
+import 'package:astruct/beam_design.dart';
+import 'package:astruct/continuous_beam.dart';
 
 void main() {
   final line = ContinuousBeam([

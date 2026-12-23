@@ -4,10 +4,10 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/building_model.dart';
-import 'package:monsha/design/building_3d.dart';
-import 'package:monsha/model_walls.dart';
-import 'package:monsha/wall_engine.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/design/building_3d.dart';
+import 'package:astruct/model_walls.dart';
+import 'package:astruct/wall_engine.dart';
 
 // A wall built on the ground floor is under every slab above it, and a stack of
 // slabs seen from above is the correct picture and a useless one. Two controls

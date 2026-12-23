@@ -1,10 +1,10 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/dxf/column_dxf.dart';
-import 'package:monsha/dxf/wall_dxf.dart';
-import 'package:monsha/wall_engine.dart';
-import 'package:monsha/walls_screen.dart';
+import 'package:astruct/dxf/column_dxf.dart';
+import 'package:astruct/dxf/wall_dxf.dart';
+import 'package:astruct/wall_engine.dart';
+import 'package:astruct/walls_screen.dart';
 
 // The wall DXF against the design: the wall's own thickness, length and height,
 // and the steel it needs, with the sheet saying that the bar call is not the

@@ -1,8 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/building_model.dart';
-import 'package:monsha/line_frame.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/line_frame.dart';
 
 // One defect, one guard.
 //

@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/building_model.dart';
-import 'package:monsha/column_convergence.dart';
-import 'package:monsha/design/building_3d.dart';
-import 'package:monsha/design/column_sections.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/column_convergence.dart';
+import 'package:astruct/design/building_3d.dart';
+import 'package:astruct/design/column_sections.dart';
 
 // The picture is drawn on the sections the designs give it, not on one side for
 // every column in the building. A column the design makes 300 x 500 is drawn

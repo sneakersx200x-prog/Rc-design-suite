@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:monsha/app_state.dart';
-import 'package:monsha/column_convergence.dart';
-import 'package:monsha/project_store.dart';
+import 'package:astruct/app_state.dart';
+import 'package:astruct/column_convergence.dart';
+import 'package:astruct/project_store.dart';
 
 // The design screens run on the project's model, not on a default one.
 //

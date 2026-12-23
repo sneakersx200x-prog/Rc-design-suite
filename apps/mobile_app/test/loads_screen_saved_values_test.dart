@@ -3,10 +3,10 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:monsha/app_state.dart';
-import 'package:monsha/loads_engine.dart';
-import 'package:monsha/loads_screen.dart';
-import 'package:monsha/project_store.dart';
+import 'package:astruct/app_state.dart';
+import 'package:astruct/loads_engine.dart';
+import 'package:astruct/loads_screen.dart';
+import 'package:astruct/project_store.dart';
 
 // The Loads screen took numbers and kept none of them: it opened on the
 // workbook's values every time and wrote nothing back. His slab thickness and

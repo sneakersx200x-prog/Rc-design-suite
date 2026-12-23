@@ -7,10 +7,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:monsha/analysis_screen.dart';
-import 'package:monsha/app_state.dart';
-import 'package:monsha/design/system/tokens.dart';
-import 'package:monsha/project_store.dart';
+import 'package:astruct/analysis_screen.dart';
+import 'package:astruct/app_state.dart';
+import 'package:astruct/design/system/tokens.dart';
+import 'package:astruct/project_store.dart';
 
 import 'app_frame.dart';
 

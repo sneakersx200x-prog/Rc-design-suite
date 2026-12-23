@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:monsha/project_store.dart';
+import 'package:astruct/project_store.dart';
 
 // One unreadable file in the folder must not hide the projects that are fine.
 // A list that throws leaves the screen on its spinner, which is indistinguishable

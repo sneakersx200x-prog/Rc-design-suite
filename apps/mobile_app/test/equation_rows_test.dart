@@ -5,12 +5,12 @@ import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:monsha/beam_interaction.dart';
-import 'package:monsha/column_engine.dart';
-import 'package:monsha/column_interaction.dart';
-import 'package:monsha/equation_rows.dart';
-import 'package:monsha/wall_engine.dart';
-import 'package:monsha/wall_interaction.dart';
+import 'package:astruct/beam_interaction.dart';
+import 'package:astruct/column_engine.dart';
+import 'package:astruct/column_interaction.dart';
+import 'package:astruct/equation_rows.dart';
+import 'package:astruct/wall_engine.dart';
+import 'package:astruct/wall_interaction.dart';
 
 ColumnSectionInput _section({
   double depthMm = 500,

@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:monsha/app_state.dart';
-import 'package:monsha/footings_project.dart';
-import 'package:monsha/load_chain_screen.dart';
+import 'package:astruct/app_state.dart';
+import 'package:astruct/footings_project.dart';
+import 'package:astruct/load_chain_screen.dart';
 
 import 'app_frame.dart';
 

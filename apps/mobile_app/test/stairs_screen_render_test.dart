@@ -14,8 +14,8 @@ import 'package:material_ui/material_ui.dart';
 import 'app_fonts.dart';
 import 'app_frame.dart';
 
-import 'package:monsha/app_theme.dart';
-import 'package:monsha/stairs_screen.dart';
+import 'package:astruct/app_theme.dart';
+import 'package:astruct/stairs_screen.dart';
 
 void main() {
   setUpAll(loadAppFonts);

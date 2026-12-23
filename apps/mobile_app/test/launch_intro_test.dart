@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:monsha/launch_intro.dart';
+import 'package:astruct/launch_intro.dart';
 
 // The failure path is tested, not assumed: in a test there is no video platform
 // at all, which is the same condition as a phone whose decoder will not start.

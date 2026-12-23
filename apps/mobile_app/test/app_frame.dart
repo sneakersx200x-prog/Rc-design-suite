@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:monsha/app_theme.dart';
-import 'package:monsha/design/tokens.dart' as sheet;
+import 'package:astruct/app_theme.dart';
+import 'package:astruct/design/tokens.dart' as sheet;
 
 /// The app, as the app builds it, for a golden.
 ///

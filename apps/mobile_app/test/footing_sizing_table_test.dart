@@ -4,8 +4,8 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:monsha/design/tokens.dart';
-import 'package:monsha/footing_engine.dart';
+import 'package:astruct/design/tokens.dart';
+import 'package:astruct/footing_engine.dart';
 
 import 'app_frame.dart';
 

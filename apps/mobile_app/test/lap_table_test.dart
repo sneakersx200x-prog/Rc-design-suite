@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:monsha/dxf/column_dxf.dart';
+import 'package:astruct/dxf/column_dxf.dart';
 
 // ECP 203-2025 Table 4-9, cell by cell: the lap factor in multiples of the bar
 // diameter, tension and compression, and the cells the table leaves empty.

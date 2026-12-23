@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/building_model.dart';
+import 'package:astruct/building_model.dart';
 
 import 'fixtures/his_project.dart';
 
-import 'package:monsha/schedule_engine.dart';
+import 'package:astruct/schedule_engine.dart';
 
 // The top zone, counted across both groups. The row used to test each group on
 // its own, so 4 T12 and 2 T16 each "fitted one line" and the row printed one

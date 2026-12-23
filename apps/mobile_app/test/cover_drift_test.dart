@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:monsha/app_state.dart';
-import 'package:monsha/cover_inputs.dart';
-import 'package:monsha/project_store.dart';
+import 'package:astruct/app_state.dart';
+import 'package:astruct/cover_inputs.dart';
+import 'package:astruct/project_store.dart';
 
 // The cover card and the element sheet must check the same number.
 //

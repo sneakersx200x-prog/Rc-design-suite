@@ -9,11 +9,11 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:monsha/app_state.dart';
-import 'package:monsha/design/tokens.dart';
-import 'package:monsha/design/home_premium.dart';
-import 'package:monsha/main.dart';
-import 'package:monsha/project_store.dart';
+import 'package:astruct/app_state.dart';
+import 'package:astruct/design/tokens.dart';
+import 'package:astruct/design/home_premium.dart';
+import 'package:astruct/main.dart';
+import 'package:astruct/project_store.dart';
 
 void main() {
   testWidgets('a theme switch reaches the screen he is standing on, without a '

@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:monsha/beam_guide.dart';
-import 'package:monsha/column_guide.dart';
-import 'package:monsha/footing_guide.dart';
-import 'package:monsha/guide_steps.dart';
+import 'package:astruct/beam_guide.dart';
+import 'package:astruct/column_guide.dart';
+import 'package:astruct/footing_guide.dart';
+import 'package:astruct/guide_steps.dart';
 
 import 'app_frame.dart';
 

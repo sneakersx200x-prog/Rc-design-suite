@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/l10n.dart';
+import 'package:astruct/l10n.dart';
 
 // A sentence that lives in two places drifts. The slab note did exactly that:
 // the screen kept its own copy, the dictionary's key was edited, the lookup

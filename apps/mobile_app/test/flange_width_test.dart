@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/flange_width.dart';
+import 'package:astruct/flange_width.dart';
 
 // The numbers here are worked by hand from Eq 6-27-a and 6-27-b, and the three
 // L2 cases are held separately because a selector that quietly uses one factor

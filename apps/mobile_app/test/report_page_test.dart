@@ -6,11 +6,11 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:monsha/design/slab_drawings.dart';
-import 'package:monsha/report/report_page.dart';
-import 'package:monsha/report/slab_report.dart';
-import 'package:monsha/slab_engine.dart';
-import 'package:monsha/slab_two_way.dart';
+import 'package:astruct/design/slab_drawings.dart';
+import 'package:astruct/report/report_page.dart';
+import 'package:astruct/report/slab_report.dart';
+import 'package:astruct/slab_engine.dart';
+import 'package:astruct/slab_two_way.dart';
 
 // The page as it will be printed, rendered at A4 and inspected as a picture
 // before it goes anywhere near him.

@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:monsha/building_model.dart';
-import 'package:monsha/design/building_3d.dart';
-import 'package:monsha/footing_engine.dart';
-import 'package:monsha/model_footings.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/design/building_3d.dart';
+import 'package:astruct/footing_engine.dart';
+import 'package:astruct/model_footings.dart';
 
 // Every footing is drawn under the column it carries, and every column has one.
 //

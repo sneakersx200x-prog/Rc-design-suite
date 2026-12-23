@@ -1,30 +1,36 @@
-# Identity: the app is Monsha
+# Identity: the app is ASTRUCT
 
-The product is **Monsha (منشأ)**. The name the user chose is what the icon,
-the window title and the store listing say, and it is what every screen is
-allowed to print.
+The product is **ASTRUCT**. The name the user chose is what the icon, the
+installer and the update prompt all say. It is not to be changed without his
+word; the record of that word is in the conversation, not in this file.
 
 ## Where the name lives
 
-| Place | Value |
-|---|---|
-| `apps/mobile_app/pubspec.yaml` | `name: monsha` |
-| every import | `package:monsha/...` |
-| `lib/main.dart` | `title: 'Monsha'` |
-| `android/app/src/main/AndroidManifest.xml` | `android:label="Monsha"` |
-| `ios/Runner/Info.plist` | `CFBundleDisplayName` and `CFBundleName` = `Monsha` |
+| File | Value |
+| --- | --- |
+| `apps/mobile_app/pubspec.yaml` | `name: astruct` |
+| every import | `package:astruct/...` |
+| `lib/main.dart` | `title: 'ASTRUCT'` |
+| `android/app/src/main/AndroidManifest.xml` | `android:label="ASTRUCT"` |
+| `ios/Runner/Info.plist` | `CFBundleDisplayName` and `CFBundleName` = `ASTRUCT` |
+| `android/app/src/main/res/values*/strings.xml` | the update notification title |
+| `lib/update/apk_download_io.dart` | `kApkName = 'astruct-update.apk'` |
+| the user agent on the update check | `ASTRUCT-update-check` |
 
-## Intentional legacy identifiers
+## The identifiers that are not the name
 
-Four identifiers still carry the old word `astruct`. They are **not** misses,
-and renaming them is a migration with its own test, not a search and replace:
+These keep the `astruct` spelling and were never renamed with the display name:
 
-| Identifier | Why it stays |
-|---|---|
-| `astruct-projects` (folder) | The folder the user's saved projects are already in. A rename without a migration leaves every saved project behind, and a migration that fails loses the user's work. |
-| `astruct.projects` (web storage key) | Same: it addresses data that already exists. |
-| `astruct-update.apk` (file name) | The updater's own file name; nothing user-facing. |
-| `astruct/update` (method channel) | One string on two sides of a platform boundary; the Kotlin side answers on it. |
+- `astruct-projects` — the folder the projects are listed under
+- `astruct.projects` — the stored key
+- `astruct-update.apk` — the file the update is written to
+- `astruct/update` — the cache folder
 
-The rule that replaces the grep: no **user-visible** name may say ASTRUCT, and
-no `package:` import, `title:` or `android:label` may.
+They are storage and wire names. Changing them would orphan projects already on
+a phone, so they follow the storage rules, not the label on the icon.
+
+## A rename is a build
+
+A name change touches the package name, so `flutter pub get` must run before
+anything is built, and the APK that carries a new name is a new release. The
+version in `pubspec.yaml` does not change by itself.

@@ -1,9 +1,9 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/dxf/column_dxf.dart';
-import 'package:monsha/dxf/slab_dxf.dart';
-import 'package:monsha/slab_two_way.dart';
+import 'package:astruct/dxf/column_dxf.dart';
+import 'package:astruct/dxf/slab_dxf.dart';
+import 'package:astruct/slab_two_way.dart';
 
 // The slab DXF against the design: the panel size is the design's spans, the
 // thickness is the design's, and every bar call is the one chooseBar() makes

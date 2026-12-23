@@ -6,9 +6,9 @@
 // another is a failure here, not a rounding difference.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/beam_interaction.dart';
-import 'package:monsha/beam_loads.dart';
-import 'package:monsha/building_model.dart';
+import 'package:astruct/beam_interaction.dart';
+import 'package:astruct/beam_loads.dart';
+import 'package:astruct/building_model.dart';
 
 void main() {
   final model = BuildingModel();

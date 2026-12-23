@@ -3,11 +3,11 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:monsha/app_state.dart';
-import 'package:monsha/project_store.dart';
-import 'package:monsha/wall_engine.dart';
-import 'package:monsha/walls_screen.dart';
-import 'package:monsha/walls_store.dart';
+import 'package:astruct/app_state.dart';
+import 'package:astruct/project_store.dart';
+import 'package:astruct/wall_engine.dart';
+import 'package:astruct/walls_screen.dart';
+import 'package:astruct/walls_store.dart';
 
 // The wall editor, walked the way a phone walks it: a project with no walls,
 // add one, and check what reached the store, not what the screen looked like.

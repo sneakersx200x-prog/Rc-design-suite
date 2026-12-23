@@ -1,8 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/dxf/dxf_document.dart';
-import 'package:monsha/report/arabic_shape.dart';
+import 'package:astruct/dxf/dxf_document.dart';
+import 'package:astruct/report/arabic_shape.dart';
 
 // What an Arabic word does when it is written into a DXF. This test does not
 // assert that it looks right, because that is the question, not the answer: it

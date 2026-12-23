@@ -3,9 +3,9 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:monsha/app_state.dart';
-import 'package:monsha/plan_screen.dart';
-import 'package:monsha/project_store.dart';
+import 'package:astruct/app_state.dart';
+import 'package:astruct/plan_screen.dart';
+import 'package:astruct/project_store.dart';
 
 // "Reopen the app" is "build PlanScreen again". That is the whole bug he hit:
 // the screen opened on hard-coded numbers, never read the project, and the next

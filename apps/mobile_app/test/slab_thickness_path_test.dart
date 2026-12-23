@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:monsha/slab_thickness_path.dart';
+import 'package:astruct/slab_thickness_path.dart';
 
 // A 5.0 by 5.9 m panel, fy 400, beta_p 0.5, one end continuous: inside every
 // condition of Eq 4-82. It is 5.9 m and not 6.0 because the clause says «بحور

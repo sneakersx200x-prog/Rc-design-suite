@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/building_model.dart';
-import 'package:monsha/levels.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/levels.dart';
 
 // The arithmetic is worked by hand on the defaults, not read back from the
 // engine: a test that asks the code what the code does proves nothing. The

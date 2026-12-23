@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/report/report_files.dart';
+import 'package:astruct/report/report_files.dart';
 
 // The list of what the app has exported: newest first, PDFs only, and nothing
 // invented for a file it cannot read.

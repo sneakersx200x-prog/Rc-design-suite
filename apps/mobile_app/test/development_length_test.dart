@@ -6,7 +6,7 @@
 // to the rounding the table carries.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/development_length.dart';
+import 'package:astruct/development_length.dart';
 
 void main() {
   test('Eq [4-66] reproduces Table (4-9) at every grade it covers', () {

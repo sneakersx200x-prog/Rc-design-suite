@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/building_model.dart';
-import 'package:monsha/column_engine.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/column_engine.dart';
 
 // The check has to be able to fail. A check that cannot fail is decoration, so
 // this holds both halves: it passes on the engine's own sections, and it fails

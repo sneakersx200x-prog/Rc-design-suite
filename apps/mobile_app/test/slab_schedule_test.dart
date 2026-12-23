@@ -3,8 +3,8 @@
 // not read back out of the code, so a change in the code has to argue with this
 // file.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/slab_schedule.dart';
-import 'package:monsha/slab_two_way.dart';
+import 'package:astruct/slab_schedule.dart';
+import 'package:astruct/slab_two_way.dart';
 
 TwoWayDesign _panel() => designTwoWaySolid(
   shortSpan: 5.0,

@@ -6,9 +6,9 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:monsha/building_model.dart';
-import 'package:monsha/building_screen.dart';
-import 'package:monsha/design/system/tokens.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/building_screen.dart';
+import 'package:astruct/design/system/tokens.dart';
 
 // The button in place, rendered from the widget tree itself so a person can see
 // it without a phone in hand. It is a render of the app, not a photograph of a

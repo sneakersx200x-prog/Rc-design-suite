@@ -1,8 +1,8 @@
 // A cantilever flight: the engine designs it, the detailing refuses it.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/stair_detailing.dart';
-import 'package:monsha/stair_engine.dart';
-import 'package:monsha/stair_space.dart';
+import 'package:astruct/stair_detailing.dart';
+import 'package:astruct/stair_engine.dart';
+import 'package:astruct/stair_space.dart';
 
 void main() {
   test('a cantilever is designed on Lc/10 and w L^2/2', () {

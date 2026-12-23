@@ -1,10 +1,10 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/app_state.dart';
-import 'package:monsha/column_engine.dart';
-import 'package:monsha/building_model.dart';
-import 'package:monsha/project_store.dart';
+import 'package:astruct/app_state.dart';
+import 'package:astruct/column_engine.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/project_store.dart';
 
 // The app has one source of truth: the project on disk. These hold the whole
 // chain he tested by hand: create two projects, see both, edit, leave, reopen,
@@ -15,7 +15,7 @@ void main() {
   late ProjectStore store;
 
   setUp(() async {
-    dir = await Directory.systemTemp.createTemp('monsha-test');
+    dir = await Directory.systemTemp.createTemp('astruct-test');
     store = ProjectStore(root: dir);
     AppState.instance.store = store;
     AppState.instance.project = null;

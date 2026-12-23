@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:monsha/app_state.dart';
-import 'package:monsha/project_store.dart';
-import 'package:monsha/report/export_button.dart';
-import 'package:monsha/report/report_action.dart';
+import 'package:astruct/app_state.dart';
+import 'package:astruct/project_store.dart';
+import 'package:astruct/report/export_button.dart';
+import 'package:astruct/report/report_action.dart';
 
 // When the report fails on his phone, the words on screen are the only evidence
 // there is. They have to name the step, the path and what the platform said,

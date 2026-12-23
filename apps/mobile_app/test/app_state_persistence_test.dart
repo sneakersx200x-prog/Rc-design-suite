@@ -9,9 +9,9 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/widgets.dart';
-import 'package:monsha/app_state.dart';
-import 'package:monsha/project_store.dart';
-import 'package:monsha/storage/project_files.dart';
+import 'package:astruct/app_state.dart';
+import 'package:astruct/project_store.dart';
+import 'package:astruct/storage/project_files.dart';
 
 void main() {
   late Directory tmp;

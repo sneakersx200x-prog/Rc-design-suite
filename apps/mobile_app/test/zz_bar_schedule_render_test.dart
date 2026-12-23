@@ -19,14 +19,14 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:monsha/app_state.dart';
-import 'package:monsha/bar_schedules_screen.dart';
-import 'package:monsha/beam_line_screen.dart';
-import 'package:monsha/building_model.dart';
-import 'package:monsha/column_screen.dart';
-import 'package:monsha/combined_footing_screen.dart';
-import 'package:monsha/pile_cap_screen.dart';
-import 'package:monsha/project_store.dart';
+import 'package:astruct/app_state.dart';
+import 'package:astruct/bar_schedules_screen.dart';
+import 'package:astruct/beam_line_screen.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/column_screen.dart';
+import 'package:astruct/combined_footing_screen.dart';
+import 'package:astruct/pile_cap_screen.dart';
+import 'package:astruct/project_store.dart';
 
 import 'app_frame.dart';
 

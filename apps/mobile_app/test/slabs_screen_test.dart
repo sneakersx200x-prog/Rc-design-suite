@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:monsha/slab_screen.dart';
+import 'package:astruct/slab_screen.dart';
 
 void main() {
   testWidgets('the one slabs screen opens on the panel list', (tester) async {

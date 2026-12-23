@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:monsha/dxf/column_dxf.dart' show DxfLayers, addElementLayers;
-import 'package:monsha/dxf/dxf_document.dart';
-import 'package:monsha/dxf/shop_sheet.dart';
+import 'package:astruct/dxf/column_dxf.dart' show DxfLayers, addElementLayers;
+import 'package:astruct/dxf/dxf_document.dart';
+import 'package:astruct/dxf/shop_sheet.dart';
 
 // One title block for the whole set: the same function draws it on every sheet,
 // so a sheet from another module can be made to match by calling it.

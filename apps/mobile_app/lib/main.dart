@@ -121,7 +121,7 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
         final arabic = AppState.instance.language == 'ar';
         return MaterialApp(
           navigatorKey: _navigatorKey,
-          title: 'Monsha',
+          title: 'ASTRUCT',
           debugShowCheckedModeBanner: false,
           theme: appTheme(Brightness.light),
           darkTheme: appTheme(Brightness.dark),

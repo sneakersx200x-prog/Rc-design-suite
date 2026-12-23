@@ -1,9 +1,9 @@
 // The diagram signs are load-bearing: a flipped end moment draws sagging at
 // every support, which reads as a right picture while being wrong.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/building_model.dart';
-import 'package:monsha/frame_diagrams.dart';
-import 'package:monsha/line_frame.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/frame_diagrams.dart';
+import 'package:astruct/line_frame.dart';
 
 void main() {
   final model = BuildingModel();

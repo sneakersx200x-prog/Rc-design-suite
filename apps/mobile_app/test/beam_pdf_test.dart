@@ -1,9 +1,9 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/beam_design.dart';
-import 'package:monsha/continuous_beam.dart';
-import 'package:monsha/report/beam_pdf.dart';
+import 'package:astruct/beam_design.dart';
+import 'package:astruct/continuous_beam.dart';
+import 'package:astruct/report/beam_pdf.dart';
 
 import 'report_position.dart';
 

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/wall_engine.dart';
+import 'package:astruct/wall_engine.dart';
 
 // The numbers in these tests are worked out by hand from the formulas in the
 // sheet "الحوائط Walls" of build334, cell by cell, and written here as

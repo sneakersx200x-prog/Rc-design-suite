@@ -6,8 +6,8 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:monsha/column_screen.dart';
-import 'package:monsha/design/system/tokens.dart';
+import 'package:astruct/column_screen.dart';
+import 'package:astruct/design/system/tokens.dart';
 
 // The columns card end to end, tall enough to carry the fire block that the
 // short capture cut off. A screenshot that stops before the claim is not

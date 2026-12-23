@@ -12,13 +12,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:monsha/beam_guide.dart';
-import 'package:monsha/guide_steps.dart';
-import 'package:monsha/report/report_doc.dart';
-import 'package:monsha/report/report_page.dart';
-import 'package:monsha/wall_guide.dart';
-import 'package:monsha/wall_guide_screen.dart';
-import 'package:monsha/walls_engine.dart';
+import 'package:astruct/beam_guide.dart';
+import 'package:astruct/guide_steps.dart';
+import 'package:astruct/report/report_doc.dart';
+import 'package:astruct/report/report_page.dart';
+import 'package:astruct/wall_guide.dart';
+import 'package:astruct/wall_guide_screen.dart';
+import 'package:astruct/walls_engine.dart';
 
 Future<void> _loadFonts() async {
   String pick(String a, String b) => File(a).existsSync() ? a : b;

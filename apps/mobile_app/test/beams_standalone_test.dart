@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:monsha/beams_screen.dart';
-import 'package:monsha/building_model.dart';
+import 'package:astruct/beams_screen.dart';
+import 'package:astruct/building_model.dart';
 
 // The Beams screen is the app's own model, with no workbook in the path. A
 // build with no file open has to show beam lines and their numbers, not an

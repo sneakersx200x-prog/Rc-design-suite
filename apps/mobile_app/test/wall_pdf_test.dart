@@ -1,11 +1,11 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/building_model.dart';
-import 'package:monsha/report/set_from_model.dart';
-import 'package:monsha/wall_engine.dart';
-import 'package:monsha/walls_screen.dart';
-import 'package:monsha/app_state.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/report/set_from_model.dart';
+import 'package:astruct/wall_engine.dart';
+import 'package:astruct/walls_screen.dart';
+import 'package:astruct/app_state.dart';
 
 // The wall sheet, in the set and on its own page. The numbers are the engine's,
 // and the page is written to a file a person can open, because a page that

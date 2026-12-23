@@ -9,11 +9,11 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:monsha/building_model.dart';
-import 'package:monsha/charts_screen.dart';
-import 'package:monsha/column_convergence.dart';
-import 'package:monsha/app_state.dart';
-import 'package:monsha/project_store.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/charts_screen.dart';
+import 'package:astruct/column_convergence.dart';
+import 'package:astruct/app_state.dart';
+import 'package:astruct/project_store.dart';
 
 Future<void> _loadManrope() async {
   final file = File('assets/fonts/Manrope.ttf');

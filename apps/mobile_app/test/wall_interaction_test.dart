@@ -5,8 +5,8 @@
 // ratio the wall input states - not a ring of its own.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/wall_interaction.dart';
-import 'package:monsha/wall_engine.dart';
+import 'package:astruct/wall_interaction.dart';
+import 'package:astruct/wall_engine.dart';
 
 void main() {
   const config = WallConfig(

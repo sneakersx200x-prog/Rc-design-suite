@@ -5,10 +5,10 @@
 // plan, the side view and the elevation and fails when they differ.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/stair_detailing.dart';
-import 'package:monsha/stair_drawings.dart';
-import 'package:monsha/stair_engine.dart';
-import 'package:monsha/stair_space.dart';
+import 'package:astruct/stair_detailing.dart';
+import 'package:astruct/stair_drawings.dart';
+import 'package:astruct/stair_engine.dart';
+import 'package:astruct/stair_space.dart';
 
 StairSheets _sheets([StairSpaceInput? space, StairInput? base]) {
   final s = space ?? const StairSpaceInput();

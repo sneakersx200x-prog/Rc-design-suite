@@ -1,7 +1,7 @@
 // The beam's effective span, against cl. 6-3-1-2, p. 6-34.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/beam_span.dart';
+import 'package:astruct/beam_span.dart';
 
 void main() {
   test('simply supported takes the least of three measures', () {

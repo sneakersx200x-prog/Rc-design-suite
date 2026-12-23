@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:monsha/app_state.dart';
-import 'package:monsha/project_store.dart';
-import 'package:monsha/projects_screen.dart';
+import 'package:astruct/app_state.dart';
+import 'package:astruct/project_store.dart';
+import 'package:astruct/projects_screen.dart';
 
 // The Projects tab has to list what the store holds, and creating from it has to
 // put a real project on disk. These drive the tab itself, not only the store,
@@ -15,7 +15,7 @@ void main() {
   late ProjectStore store;
 
   setUp(() async {
-    dir = await Directory.systemTemp.createTemp('monsha-projects');
+    dir = await Directory.systemTemp.createTemp('astruct-projects');
     store = ProjectStore(root: dir);
     AppState.instance.store = store;
     AppState.instance.project = null;

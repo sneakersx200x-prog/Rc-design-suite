@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:monsha/guide_steps.dart';
+import 'package:astruct/guide_steps.dart';
 
 // A guide sentence is Arabic with laws inside it. The layout engine reorders a
 // Latin or numeric run that sits in a right-to-left paragraph, so the sentence

@@ -8,7 +8,7 @@
 // so this test fails if anyone ever "fixes" the app towards the reference.
 import 'dart:math' as math;
 
-import 'package:monsha/stair_engine.dart';
+import 'package:astruct/stair_engine.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

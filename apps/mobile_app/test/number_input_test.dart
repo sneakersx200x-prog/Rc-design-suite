@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:monsha/number_input.dart';
+import 'package:astruct/number_input.dart';
 
 // His keyboard is Arabic. Every number field has to read what that keyboard
 // produces, or the field silently rejects him and the app looks broken.

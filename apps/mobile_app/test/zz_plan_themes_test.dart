@@ -6,10 +6,10 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:monsha/app_state.dart';
-import 'package:monsha/plan_screen.dart';
-import 'package:monsha/project_store.dart';
-import 'package:monsha/design/system/tokens.dart';
+import 'package:astruct/app_state.dart';
+import 'package:astruct/plan_screen.dart';
+import 'package:astruct/project_store.dart';
+import 'package:astruct/design/system/tokens.dart';
 
 import 'app_frame.dart';
 

@@ -19,8 +19,8 @@ import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 
-import 'package:monsha/eval/graph.dart';
-import 'package:monsha/eval/value.dart';
+import 'package:astruct/eval/graph.dart';
+import 'package:astruct/eval/value.dart';
 
 class XlsxWorkbook {
   XlsxWorkbook._();

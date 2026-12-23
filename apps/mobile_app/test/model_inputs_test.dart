@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/building_model.dart';
-import 'package:monsha/design/building_3d.dart';
-import 'package:monsha/project_store.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/design/building_3d.dart';
+import 'package:astruct/project_store.dart';
 
 // The inputs he sets, and the list of storey heights, are the contract the
 // drawing answers to. Nothing here is a design decision by the app.

@@ -6,7 +6,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:monsha/footing_screen.dart';
+import 'package:astruct/footing_screen.dart';
 
 // The footings family as it renders: twelve rows that pass their bearing check
 // and disclaim their model, so the family is OPEN and not CLEAN.

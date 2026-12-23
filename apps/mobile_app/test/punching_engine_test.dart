@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/punching_engine.dart';
+import 'package:astruct/punching_engine.dart';
 
 // Two kinds of check live here, and they are not the same claim.
 //

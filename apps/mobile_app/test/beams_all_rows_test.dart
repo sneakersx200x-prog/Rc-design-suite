@@ -7,10 +7,10 @@ library;
 // the report quotes.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/eval/beam_sheet.dart';
-import 'package:monsha/eval/evaluator.dart';
-import 'package:monsha/eval/graph.dart';
-import 'package:monsha/eval/value.dart';
+import 'package:astruct/eval/beam_sheet.dart';
+import 'package:astruct/eval/evaluator.dart';
+import 'package:astruct/eval/graph.dart';
+import 'package:astruct/eval/value.dart';
 
 import 'support/xlsx_workbook.dart';
 

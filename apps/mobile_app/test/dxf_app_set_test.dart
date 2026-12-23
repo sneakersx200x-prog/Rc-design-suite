@@ -2,12 +2,12 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:monsha/app_state.dart';
-import 'package:monsha/dxf/dxf_set_app.dart';
-import 'package:monsha/combined_footing_project.dart';
-import 'package:monsha/pile_cap_project.dart';
-import 'package:monsha/project_store.dart';
-import 'package:monsha/stairs_project.dart';
+import 'package:astruct/app_state.dart';
+import 'package:astruct/dxf/dxf_set_app.dart';
+import 'package:astruct/combined_footing_project.dart';
+import 'package:astruct/pile_cap_project.dart';
+import 'package:astruct/project_store.dart';
+import 'package:astruct/stairs_project.dart';
 
 import 'dxf_guard.dart';
 

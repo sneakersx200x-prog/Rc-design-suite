@@ -10,7 +10,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/stair_engine.dart';
+import 'package:astruct/stair_engine.dart';
 
 void main() {
   // His sheet's own case: 300 going, 175 riser, 10 goings, 1.2 m wide,

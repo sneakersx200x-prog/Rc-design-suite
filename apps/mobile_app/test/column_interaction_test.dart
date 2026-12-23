@@ -6,10 +6,10 @@
 // is a failure of this file, not a rounding difference.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/building_model.dart';
-import 'package:monsha/column_biaxial_check.dart';
-import 'package:monsha/column_engine.dart';
-import 'package:monsha/column_interaction.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/column_biaxial_check.dart';
+import 'package:astruct/column_engine.dart';
+import 'package:astruct/column_interaction.dart';
 
 ColumnSectionInput sectionOf(ColumnGroupResult row, ColumnsConfig config) {
   final dPrime = config.coverMm + config.stirrupDiaMm + row.barDiaMm / 2;

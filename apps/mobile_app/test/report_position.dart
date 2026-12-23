@@ -2,7 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/report/report_shell.dart';
+import 'package:astruct/report/report_shell.dart';
 
 // Where the footer is drawn, not whether its words are in the file. A page once
 // shipped with his credit line present in the content stream and printed

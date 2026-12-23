@@ -1,10 +1,10 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/app_state.dart';
-import 'package:monsha/dxf/dxf_action.dart';
-import 'package:monsha/report/report_action.dart';
-import 'package:monsha/report/set_for_app.dart';
+import 'package:astruct/app_state.dart';
+import 'package:astruct/dxf/dxf_action.dart';
+import 'package:astruct/report/report_action.dart';
+import 'package:astruct/report/set_for_app.dart';
 
 // With no project open there is nothing to report. The app used to print the
 // demo building: forty-five sheets whose only warning was a 7 pt line in the

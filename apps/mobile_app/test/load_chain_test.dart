@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/building_model.dart';
-import 'package:monsha/load_chain.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/load_chain.dart';
 
 // Every expected number here is worked by hand from the grid, not read back
 // from the chain. The grid is 3 bays of 5 m by 2 bays of 6 m at 12.853 kN/m2:

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/beam_patterns.dart';
+import 'package:astruct/beam_patterns.dart';
 
 void main() {
   test('with no live load the envelope is the dead result itself', () {

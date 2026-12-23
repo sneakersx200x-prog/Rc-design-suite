@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/building_model.dart';
-import 'package:monsha/design/building_3d.dart';
-import 'package:monsha/project_store.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/design/building_3d.dart';
+import 'package:astruct/project_store.dart';
 
 // The stair is his: he marks the bay, the project keeps the mark, and the
 // drawing shows the opening there - not a tower the app invented, and not a

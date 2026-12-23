@@ -1,15 +1,15 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/building_model.dart';
-import 'package:monsha/column_convergence.dart';
-import 'package:monsha/dxf/column_dxf.dart';
-import 'package:monsha/report/column_drawing.dart';
-import 'package:monsha/report/sections_pdf.dart';
-import 'package:monsha/schedule_engine.dart';
-import 'package:monsha/wall_engine.dart';
-import 'package:monsha/walls_screen.dart';
-import 'package:monsha/footing_engine.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/column_convergence.dart';
+import 'package:astruct/dxf/column_dxf.dart';
+import 'package:astruct/report/column_drawing.dart';
+import 'package:astruct/report/sections_pdf.dart';
+import 'package:astruct/schedule_engine.dart';
+import 'package:astruct/wall_engine.dart';
+import 'package:astruct/walls_screen.dart';
+import 'package:astruct/footing_engine.dart';
 
 import 'fixtures/his_project.dart';
 

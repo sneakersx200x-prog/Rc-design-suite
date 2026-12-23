@@ -8,8 +8,8 @@
 // 0.16 is the solid-slab value in this code; 0.12 is the beam value.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/slab_engine.dart';
-import 'package:monsha/slab_two_way.dart';
+import 'package:astruct/slab_engine.dart';
+import 'package:astruct/slab_two_way.dart';
 
 void main() {
   const fcu = 30.0;

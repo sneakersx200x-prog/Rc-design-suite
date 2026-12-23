@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:monsha/bar_spacing.dart';
-import 'package:monsha/combined_footing_engine.dart';
-import 'package:monsha/dxf/combined_footing_dxf.dart';
+import 'package:astruct/bar_spacing.dart';
+import 'package:astruct/combined_footing_engine.dart';
+import 'package:astruct/dxf/combined_footing_dxf.dart';
 
 import 'dxf_guard.dart';
 

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/footing_engine.dart';
+import 'package:astruct/footing_engine.dart';
 
 // What the footing engine produces with nothing but its own defaults and a
 // column load the app itself would carry. No file, no sample project: three

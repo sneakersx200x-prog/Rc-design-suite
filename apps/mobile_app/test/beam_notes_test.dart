@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/beam_notes.dart';
+import 'package:astruct/beam_notes.dart';
 
 // His sentence, pinned to the file it was read out of. If the sheet corrects it
 // again, this test fails and the app is told, instead of printing a citation the

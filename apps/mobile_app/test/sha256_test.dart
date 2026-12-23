@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:monsha/update/sha256.dart';
+import 'package:astruct/update/sha256.dart';
 
 // The app deletes a downloaded APK that does not match the hash the release
 // published, so the hash itself has to be right. These are the published

@@ -10,11 +10,11 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:monsha/design/footing_drawings.dart';
-import 'package:monsha/design/sheet_scaffold.dart';
-import 'package:monsha/footing_engine.dart';
-import 'package:monsha/footings_project.dart';
-import 'package:monsha/footing_screen.dart';
+import 'package:astruct/design/footing_drawings.dart';
+import 'package:astruct/design/sheet_scaffold.dart';
+import 'package:astruct/footing_engine.dart';
+import 'package:astruct/footings_project.dart';
+import 'package:astruct/footing_screen.dart';
 
 /// The footing the DETAIL tab says it is showing, read from its section label.
 String _detailCode(WidgetTester tester) {

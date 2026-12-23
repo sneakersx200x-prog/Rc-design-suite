@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:monsha/building_model.dart';
-import 'package:monsha/building_screen.dart';
-import 'package:monsha/design/building_3d.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/building_screen.dart';
+import 'package:astruct/design/building_3d.dart';
 
 // The screen he is on shows the building the numbers describe. The view used to
 // capture its model once, so a bay he changed was a bay the picture ignored -

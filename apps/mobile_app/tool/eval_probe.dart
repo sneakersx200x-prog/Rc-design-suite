@@ -6,11 +6,10 @@
 // A diagnostic tool: printing is what it does.
 // ignore_for_file: avoid_print
 
-
-import 'package:monsha/eval/evaluator.dart';
-import 'package:monsha/eval/graph.dart';
-import 'package:monsha/eval/parser.dart';
-import 'package:monsha/eval/value.dart';
+import 'package:astruct/eval/evaluator.dart';
+import 'package:astruct/eval/graph.dart';
+import 'package:astruct/eval/parser.dart';
+import 'package:astruct/eval/value.dart';
 
 Future<void> main(List<String> args) async {
   final wb = await Workbook.load(args[0]);
@@ -22,13 +21,15 @@ Future<void> main(List<String> args) async {
       if (!e.value.isFormula) continue;
       try {
         final v = ev.cell(sheet, e.key);
-        if (v.k == VK.err) counts.update(v.err!, (c) => c + 1, ifAbsent: () => 1);
+        if (v.k == VK.err)
+          counts.update(v.err!, (c) => c + 1, ifAbsent: () => 1);
       } on EvalErr catch (err) {
         final msg = err.message.replaceAll(RegExp(r'\d+'), 'N');
         counts.update(msg, (c) => c + 1, ifAbsent: () => 1);
       }
     }
-    final sorted = counts.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+    final sorted = counts.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
     for (final e in sorted.take(25)) {
       print("${e.value}\t${e.key}");
     }
