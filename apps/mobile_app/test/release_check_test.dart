@@ -11,7 +11,8 @@ import 'package:astruct/update/release_source.dart';
 
 final String _digest = List<String>.filled(64, 'a').join();
 
-String _body({String tag = 'v1.15.0', String? digest}) => '''
+String _body({String tag = 'v1.15.0', String? digest}) =>
+    '''
 {"tag_name":"$tag",
  "html_url":"https://github.com/o/r/releases/tag/$tag",
  "body":"notes",
