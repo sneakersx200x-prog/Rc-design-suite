@@ -123,7 +123,8 @@ def main():
                             print('%s %s card %d: %s should be %s'
                                   % (f, el.get('element'), i, wrong, right))
                 note0 = card.get('note') or ''
-                for phrase in ('كان قبل', 'اتصلح في', 'اتصلحوا', 'كان بيعمل'):
+                for phrase in ('كان قبل', 'اتصلح في', 'اتصلحوا', 'كان بيعمل',
+                               'ماشية', 'عدّت', 'فشلت', 'اتظبط', 'تم الاختبار', 'الأرقام'):
                     if phrase in note0:
                         bad += 1
                         print('%s %s card %d: the note carries history (%s)'
