@@ -13,6 +13,7 @@ import 'beam_loads.dart';
 import 'continuous_beam.dart';
 import 'building_model.dart';
 import 'line_frame.dart';
+import 'stirrup_detail.dart';
 
 enum ColumnType {
   none(0, '-'),
@@ -232,6 +233,7 @@ class ColumnGroupResult {
     required this.concreteM3,
     required this.barDiaMm,
     required this.stirrupDiaMm,
+    required this.tie,
   });
 
   final String code;
@@ -294,6 +296,11 @@ class ColumnGroupResult {
   final double concreteM3;
   final double barDiaMm;
   final double stirrupDiaMm;
+
+  /// The tie as a detail: shape, net dimensions, cover, hook and cut length.
+  /// The quantities below are read off it, so the drawing and the schedule show
+  /// the same numbers the design used, not a second set computed beside it.
+  final StirrupDetail tie;
 
   double get minDimMm => math.min(bMm, hMm);
   bool get axialSteelGoverns => axialAsMm2 > asMinMm2;
@@ -609,21 +616,29 @@ class ColumnsDesign {
                               .ceil())))
               .round() +
           1;
-      final cutLength = (2 * ((b - 2 * c.coverMm) + (h - 2 * c.coverMm)) +
-              2 * math.max(10 * c.stirrupDiaMm, 75)) /
-          1000;
+      // The tie is built once, here, and both the quantity below and the
+      // detail the screen draws read it. The cut length is no longer a formula
+      // in this file: it is the tie's own, so a drawing that printed a different
+      // length would be printing a different object.
+      final tie = StirrupDetail.of(
+        bMm: b,
+        hMm: h,
+        coverMm: c.coverMm,
+        diaMm: c.stirrupDiaMm,
+        barDiaMm: c.barDiaMm,
+        spacingMidMm: sMid,
+        spacingEndMm: sEnd,
+        count: stirrupCount,
+        innerTieCount: inner,
+      );
+      final cutLength = tie.cutLengthM;
       const lapMm = 1040.0;
       final mainKg = bx *
           (height[i] + math.max(0.6, lapMm / 1000)) *
           c.barDiaMm *
           c.barDiaMm /
           162.2;
-      final stirrupKg = stirrupCount *
-          cutLength *
-          c.stirrupDiaMm *
-          c.stirrupDiaMm /
-          162.2 *
-          (1 + 0.6 * inner);
+      final stirrupKg = tie.totalKg;
 
       final strain = _strainCheck['${loc.id}|${i + 1}'];
       rows.add(ColumnGroupResult(
@@ -678,6 +693,7 @@ class ColumnsDesign {
         concreteM3: concrete[i],
         barDiaMm: c.barDiaMm,
         stirrupDiaMm: c.stirrupDiaMm,
+        tie: tie,
       ));
     }
     return rows;

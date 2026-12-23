@@ -1,0 +1,145 @@
+// The columns screen's tie detail, read off the screen itself.
+//
+// The screen is asked what it drew and what it printed, and both are held to
+// the engine's own row: the tie the painter received must be the row's tie, the
+// cut length must be the one its own section and cover give, and the schedule
+// must print the numbers the engine computed - not a rounded copy, and not a
+// number typed into the screen.
+
+import 'dart:io';
+import 'dart:math' as math;
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:monsha/building_model.dart';
+import 'package:monsha/column_engine.dart';
+import 'package:monsha/column_screen.dart';
+import 'package:monsha/design/sheet_scaffold.dart';
+import 'package:monsha/design/slab_drawings.dart';
+import 'package:monsha/design/tie_detail_drawing.dart';
+import 'package:monsha/l10n.dart';
+
+Future<void> _loadManrope() async {
+  final file = File('assets/fonts/Manrope.ttf');
+  if (!file.existsSync()) return;
+  final loader = FontLoader('Manrope');
+  loader.addFont(Future.value(ByteData.sublistView(file.readAsBytesSync())));
+  await loader.load();
+}
+
+/// The row the detail tab says it is showing.
+String _detailCode(WidgetTester tester) {
+  final label = tester
+      .widgetList<SectionLabel>(find.byType(SectionLabel))
+      .firstWhere((l) => l.text == 'THE DETAIL');
+  return (label.trailing ?? '').split(' · ').first;
+}
+
+/// Every string the screen printed, so a number can be looked for as printed
+/// and not as stored.
+List<String> _printed(WidgetTester tester) => tester
+    .widgetList<Text>(find.byType(Text))
+    .map((t) => t.data ?? t.textSpan?.toPlainText() ?? '')
+    .toList();
+
+Future<void> _openDetail(WidgetTester tester) async {
+  tester.view.physicalSize = const Size(1080, 7200);
+  tester.view.devicePixelRatio = 3.0;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(const MaterialApp(home: ColumnScreen()));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('DETAIL'));
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  setUpAll(_loadManrope);
+
+  final design = modelColumnDesign(BuildingModel());
+
+  testWidgets('the drawn tie is the selected row\'s tie', (tester) async {
+    await _openDetail(tester);
+
+    final code = _detailCode(tester);
+    final row = design.groups.firstWhere((g) => g.code == code);
+    final drawn = tester.widget<TieDetailDrawing>(find.byType(TieDetailDrawing));
+    final spacing =
+        tester.widget<TieSpacingDrawing>(find.byType(TieSpacingDrawing));
+
+    expect(drawn.tie.cutLengthMm, row.tie.cutLengthMm);
+    expect(drawn.tie.count, row.tie.count);
+    expect(drawn.tie.coverMm, row.tie.coverMm);
+    expect(drawn.tie.widthNetMm, row.tie.widthNetMm);
+    expect(drawn.tie.depthNetMm, row.tie.depthNetMm);
+    expect(drawn.tie.hook.returnMm, row.tie.hook.returnMm);
+    expect(spacing.tie.cutLengthMm, row.tie.cutLengthMm);
+    expect(drawn.barCount, row.barCount);
+  });
+
+  testWidgets('the cut length is the one the drawn section gives', (tester) async {
+    await _openDetail(tester);
+    final tie = tester.widget<TieDetailDrawing>(find.byType(TieDetailDrawing)).tie;
+
+    // Worked out here from the drawn tie's own section, cover and bar size, so
+    // a formula that drifted inside the model would be caught against arithmetic
+    // that did not.
+    final widthNet = tie.bMm - 2 * tie.coverMm;
+    final depthNet = tie.hMm - 2 * tie.coverMm;
+    final hook = math.max(10 * tie.diaMm, 75);
+    final cut = 2 * (widthNet + depthNet) + 2 * hook;
+    expect(tie.widthNetMm, widthNet);
+    expect(tie.depthNetMm, depthNet);
+    expect(tie.cutLengthMm, cut);
+  });
+
+  testWidgets('the schedule prints the engine\'s numbers', (tester) async {
+    await _openDetail(tester);
+    final code = _detailCode(tester);
+    final row = design.groups.firstWhere((g) => g.code == code);
+    final tie = row.tie;
+    final printed = _printed(tester);
+
+    expect(printed, contains('S1'));
+    // The cut, the count and the weight as the schedule prints them, isolated
+    // for a right-to-left line the same way the screen isolates them.
+    expect(printed, contains(sym('${tie.cutLengthM.toStringAsFixed(2)} m')));
+    expect(printed, contains(sym('${tie.count}')));
+    expect(printed, contains(sym('${tie.outerKg.toStringAsFixed(1)} kg')));
+    expect(printed, contains(sym('${tie.totalKg.toStringAsFixed(1)} kg')));
+    if (tie.innerTieCount > 0) {
+      expect(printed, contains('S2'));
+      expect(printed, contains(sym('${tie.innerKg.toStringAsFixed(1)} kg')));
+      expect(printed, contains(sym('${tie.innerTieCount * tie.count}')));
+    }
+
+    // The row above the detail prints the same length, in millimetres.
+    expect(printed, contains(tie.cutLengthMm.toStringAsFixed(0)));
+  });
+
+  testWidgets('the section drawing is given the design\'s cover', (tester) async {
+    await _openDetail(tester);
+    final section =
+        tester.widget<ColumnSectionDrawing>(find.byType(ColumnSectionDrawing));
+    expect(section.coverMm, design.config.coverMm);
+    expect(section.coverMm, isNot(40), reason: 'the painter default is 40 mm');
+  });
+
+  testWidgets('the labels on the drawing are the tie\'s dimensions',
+      (tester) async {
+    await _openDetail(tester);
+    final tie = tester.widget<TieDetailDrawing>(find.byType(TieDetailDrawing)).tie;
+    final labels = TieDetailLabels.of(tie);
+
+    String whole(double v) => v == v.roundToDouble()
+        ? v.toStringAsFixed(0)
+        : v.toStringAsFixed(1);
+
+    expect(labels.width, 'b − 2c = ${whole(tie.bMm - 2 * tie.coverMm)}');
+    expect(labels.depth, 'h − 2c = ${whole(tie.hMm - 2 * tie.coverMm)}');
+    expect(labels.cover, 'c = ${whole(tie.coverMm)}');
+    expect(labels.hookReturn, '10Ø = ${whole(math.max(10 * tie.diaMm, 75))}');
+    expect(labels.hookAngle, '${whole(tie.hook.angleDeg)}°');
+    expect(labels.diameter, 'Ø${whole(tie.diaMm)}');
+  });
+}
