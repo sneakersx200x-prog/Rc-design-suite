@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -113,11 +114,12 @@ void main() {
     AppState.instance.touch('slab', 'fcu', 40.0);
     await AppState.instance.flush();
     final file = File('${tmp.path}/${p.fileName}');
-    final json = file.readAsStringSync().replaceFirst(
-      '"schema": $kSchemaVersion',
-      '"schema": ${kSchemaVersion + 1}',
-    );
-    file.writeAsStringSync(json);
+    // Decoded, not string-replaced: the file is compact and a replace that
+    // assumed a space would leave the version where it was, so the test would
+    // pass without testing anything.
+    final newer = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
+    newer['schema'] = kSchemaVersion + 1;
+    file.writeAsStringSync(jsonEncode(newer));
     final reopened = ProjectStore(root: tmp);
     final list = await reopened.list();
     expect(
@@ -140,12 +142,11 @@ void engineTag() {
       p.setValue('slab', 'fcu', 30.0);
       await store.flush(p);
       final f = File('${tmp.path}/${p.fileName}');
-      f.writeAsStringSync(
-        f.readAsStringSync().replaceFirst(
-          '"engine": $kEngineVersion',
-          '"engine": ${kEngineVersion - 1}',
-        ),
-      );
+      // The file is written compact, so the edit goes through the decoded map
+      // rather than through a string that assumed a space after the colon.
+      final older = jsonDecode(f.readAsStringSync()) as Map<String, dynamic>;
+      older['engine'] = kEngineVersion - 1;
+      f.writeAsStringSync(jsonEncode(older));
       final reopened = ProjectStore(root: tmp);
       final list = await reopened.list();
       expect(list, hasLength(1));
