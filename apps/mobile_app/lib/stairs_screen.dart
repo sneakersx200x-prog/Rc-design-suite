@@ -314,6 +314,15 @@ class _StairsScreenState extends State<StairsScreen> {
     final worst = d.flights.reduce((a, b) => a.spanMm >= b.spanMm ? a : b);
     final r = worst.design;
     return [
+      const SectionLabel('EVERY FLIGHT ON ITS OWN', trailing: 'NOT ONE FOR ALL'),
+      for (final f in d.flights) _flightRow(context, f),
+      SheetValue(
+        label: 'Load the heaviest flight puts on the beam',
+        value: d.beamLoadKnm.toStringAsFixed(1),
+        unit: 'kN/m',
+        source: 'half the factored load over the flight span, per metre of beam',
+      ),
+      const SizedBox(height: 12),
       const SectionLabel('THE FLIGHT', trailing: 'ONE-WAY SOLID SLAB'),
       SheetValue(
         label: 'Clear span',
@@ -524,6 +533,76 @@ class _StairsScreenState extends State<StairsScreen> {
       const SizedBox(height: 10),
       for (final n in d.notes) _note(context, tr(n)),
     ];
+  }
+
+  Widget _flightRow(BuildContext context, StairFlight f) {
+    final r = f.design;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 22,
+            height: 22,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: (f.isWorst ? MColors.blue500 : context.palette.muted)
+                  .withValues(alpha: 0.16),
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Text(
+              '${f.index}',
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w800,
+                color: f.isWorst ? MColors.blue500 : context.palette.muted,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  trf('{0} risers, span {1} mm, needs t {2} mm', [
+                    '${f.risers}',
+                    f.spanMm.toStringAsFixed(0),
+                    f.minimumThicknessMm.toStringAsFixed(0),
+                  ]),
+                  style: TextStyle(fontSize: 11, color: context.palette.ink),
+                ),
+                Text(
+                  trf('As {0} mm2/m, spacing {1} mm, reaction {2} kN/m', [
+                    r.asRequired.toStringAsFixed(0),
+                    r.spacingMm.toStringAsFixed(0),
+                    f.reactionKnm.toStringAsFixed(1),
+                  ]),
+                  style: TextStyle(fontSize: 10, color: context.palette.muted),
+                ),
+              ],
+            ),
+          ),
+          if (f.isWorst)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+              decoration: BoxDecoration(
+                color: MColors.blue500.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(5),
+              ),
+              child: Text(
+                'GOVERNS',
+                style: TextStyle(
+                  fontSize: 8,
+                  fontWeight: FontWeight.w800,
+                  color: MColors.blue500,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
   }
 
   Widget _markCard(BuildContext context, StairBarMark m) {

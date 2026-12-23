@@ -157,13 +157,19 @@ void ld() {
     expect(c.ldMm, greaterThan(a.ldMm), reason: 'stronger steel needs more');
   });
 
-  test('an unconfirmed basis reads REVIEW, not a pass', () {
+  test('the anchorage cites the safety factors, now that they are read', () {
     final d = _detail();
     final anchorage = d.checks.where((c) => c.name.contains('Anchorage'));
     expect(anchorage, isNotEmpty);
     for (final c in anchorage) {
-      expect(c.unverified, isTrue, reason: c.name);
-      expect(c.source, contains('REVIEW'));
+      // The basis is read: p.3-5, Eq 3-15. Not REVIEW any more, and the page is
+      // cited rather than the clause number, because the print numbers its
+      // pages inconsistently.
+      expect(c.unverified, isFalse, reason: c.name);
+      expect(c.source, contains('p.3-5'));
+      expect(c.source, contains('Eq 3-15'));
+      expect(c.source, contains('1.15'));
+      expect(c.source, contains('1.50'));
     }
   });
 }

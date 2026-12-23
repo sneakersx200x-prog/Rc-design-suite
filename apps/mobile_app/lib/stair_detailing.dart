@@ -92,6 +92,15 @@ class StairFlight {
   /// True for the flight the steel is designed on: the longer of the two, or
   /// the only one.
   final bool isWorst;
+
+  /// What the flight puts on the beam at each end: half its factored load over
+  /// its span, per metre of beam. The load path is flight, then beam, then
+  /// landing; this is the number that crosses from the flight to the beam.
+  double get reactionKnm => design.factoredKnm2 * spanMm / 1000 / 2;
+
+  /// The thickness this flight needs. A flight with a longer span needs more,
+  /// and a dog-leg's two flights are often not the same.
+  double get minimumThicknessMm => design.minThicknessMm;
 }
 
 /// A check with a verdict and the numbers behind it.
@@ -192,6 +201,11 @@ class StairDetail {
   final List<String> notes;
 
   bool get passes => checks.every((c) => c.passes);
+
+  /// The heaviest reaction any flight puts on the landing beam, per metre of
+  /// beam. The beam at the landing level is designed for this, not for a guess.
+  double get beamLoadKnm =>
+      flights.map((f) => f.reactionKnm).reduce(math.max);
 }
 
 class StairDetailer {
@@ -209,7 +223,10 @@ class StairDetailer {
     final d = worst.design;
 
     // L_d for the main bar in tension, from the app's one development-length
-    // module: deformed bar, straight end, no 300 mm of concrete under it.
+    // module: deformed bar, straight end, no 300 mm of concrete under it. The
+    // safety factors behind it are read now: gamma_c 1.50 and gamma_s 1.15,
+    // ECP p.3-5, Eq 3-15-a/b. Eq 3-16 raises gamma_s under near-axial
+    // compression, which a stair flight never is: every bar here is in tension.
     final ld = developmentLengthMm(
       phiMm: base.barMm,
       fy: base.fy,
@@ -481,7 +498,6 @@ class StairDetailer {
     checks.add(
       StairCheck(
         name: 'Landing bars anchored into their support',
-        unverified: true,
         passes: availableIntoSupport + 1e-6 >= ld,
         detail: availableIntoSupport + 1e-6 >= ld
             ? '${availableIntoSupport.toStringAsFixed(0)} mm available '
@@ -492,9 +508,8 @@ class StairDetailer {
                   '${ld.toStringAsFixed(0)} mm of L_d. The least that passes: '
                   '$fix',
         source:
-            'Eq 4-66 (4-50): L_d is developed from the support face. REVIEW: '
-            'gamma_s 1.15 and gamma_c 1.5 match the workbook, and the clause '
-            'stating them has not been read',
+            'Eq 4-66 (4-50): L_d is developed from the support face. '
+            'gamma_s 1.15 · gamma_c 1.50 - ECP p.3-5, Eq 3-15',
       ),
     );
     checks.add(
@@ -513,15 +528,13 @@ class StairDetailer {
     checks.add(
       StairCheck(
         name: 'Anchorage into the landing',
-        unverified: true,
         passes: landing + 1e-6 >= ld,
         detail:
             '${landing.toStringAsFixed(0)} mm of landing available, '
             '${ld.toStringAsFixed(0)} mm of L_d needed',
         source:
-            'Eq 4-66 (4-50), minimum item ج (4-51). REVIEW: gamma_s 1.15 and '
-            'gamma_c 1.5 match the workbook, and the clause stating them has '
-            'not been read',
+            'Eq 4-66 (4-50), minimum item ج (4-51). gamma_s 1.15 · gamma_c 1.50 '
+            '- ECP p.3-5, Eq 3-15',
       ),
     );
     checks.add(
@@ -615,6 +628,9 @@ class StairDetailer {
     }
     if (spans.isEmpty) spans.add(space.flightRunMm);
     final worstSpan = spans.reduce(math.max);
+    // One flight governs, even when two spans are equal: a badge on both says
+    // nothing about which one the marks were cut for.
+    var worstTaken = false;
 
     final out = <StairFlight>[];
     for (var k = 0; k < spans.length; k++) {
@@ -630,13 +646,15 @@ class StairDetailer {
           centrelineMm: span + base.bearingMm,
         ),
       );
+      final governs = !worstTaken && (span - worstSpan).abs() < 1e-6;
+      if (governs) worstTaken = true;
       out.add(
         StairFlight(
           index: k + 1,
           risers: risers,
           spanMm: span,
           design: design,
-          isWorst: (span - worstSpan).abs() < 1e-6,
+          isWorst: governs,
         ),
       );
     }
