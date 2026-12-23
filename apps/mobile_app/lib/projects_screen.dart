@@ -17,8 +17,22 @@ import 'project_store.dart';
 import 'l10n.dart';
 import 'app_route.dart';
 
+/// Whether a project row opens by tapping the card, or by an OPEN button.
+///
+/// The OPEN button takes the full width of the card, which costs about two rows
+/// of the list on a 360 pt phone. The card that can be tapped gives that space
+/// back. He has not chosen yet; the answer is this one constant, and the test
+/// can ask for either without touching the screen.
+const bool kProjectCardOpens = bool.fromEnvironment(
+  'PROJECT_CARD_OPENS',
+  defaultValue: false,
+);
+
 class ProjectsScreen extends StatefulWidget {
-  const ProjectsScreen({super.key, this.store, this.initial});
+  const ProjectsScreen({super.key, this.store, this.initial, this.cardOpens});
+
+  /// Overrides [kProjectCardOpens] for a test or a build.
+  final bool? cardOpens;
 
   /// Injected in tests so the list comes from a directory the test owns.
   final ProjectStore? store;
@@ -318,6 +332,13 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     ),
   );
 
+  bool get _opensCard => widget.cardOpens ?? kProjectCardOpens;
+
+  Future<void> _openProject(Project p) async {
+    _store.setActive(p);
+    await _refresh();
+  }
+
   List<Widget> _projectList() {
     if (!_loaded) {
       return const [
@@ -382,127 +403,137 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       // trailing position it was too faint to read on the dark card.
       SectionLabel(trf('PROJECTS · {0} saved', ['${_projects.length}'])),
       for (final p in _projects) ...[
-        Container(
-          decoration: sheetCard(context.palette),
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    // His project names are Arabic: without the Arabic fallback they
-                    // render as boxes, which is the whole row gone.
+        GestureDetector(
+          onTap: _opensCard ? () => _openProject(p) : null,
+          behavior: HitTestBehavior.opaque,
+          child: Container(
+            decoration: sheetCard(context.palette),
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      // His project names are Arabic: without the Arabic fallback they
+                      // render as boxes, which is the whole row gone.
+                      child: Text(
+                        p.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontFamily: 'Manrope',
+                          fontFamilyFallback: const ['NotoSansArabic'],
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                          color: pal.textPrimary,
+                        ),
+                      ),
+                    ),
+                    if (active != null && active.name == p.name)
+                      const StateChip(word: 'OPEN', color: MColors.blue500),
+                    if (p.hasDuplicate)
+                      const StateChip(word: 'DUPLICATE', color: MColors.review),
+                    // The whole card opens the project when OPEN is not a button,
+                    // so the card has to say so.
+                    if (_opensCard)
+                      Icon(
+                        Icons.chevron_right,
+                        size: 20,
+                        color: pal.textSecondary,
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                // OPEN is the row's main action, so it is the whole width; the
+                // other three sit under it. They used to be text links at the
+                // bottom of the card - a 14 px target at the end of a scrolling
+                // list - and every test that looked for the word passed while he
+                // could not rename or delete anything.
+                if (!_opensCard)
+                  _action(
+                    tr('OPEN'),
+                    () => _openProject(p),
+                    tone: _ActionTone.primary,
+                    fullWidth: true,
+                  ),
+                if (!_opensCard) const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(child: _action(tr('RENAME'), () => _rename(p))),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _action(
+                        tr('DELETE'),
+                        () => _delete(p),
+                        tone: _ActionTone.danger,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(child: _action(tr('COPY'), () => _duplicate(p))),
+                  ],
+                ),
+                if (p.hasDuplicate) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    trf(
+                      'Same numbers as {0}. That is one project saved twice, from '
+                      'a rename that wrote a second file. Keep the one you went '
+                      'on editing and delete the other.',
+                      [p.duplicates.map((q) => q.name).join(', ')],
+                    ),
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontSize: 11.5,
+                      height: 1.35,
+                      color: MColors.review,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 8),
+                // "no inputs yet" on every card is noise: a project with nothing
+                // in it already says so by having nothing under its name.
+                if (p.modules.isNotEmpty)
+                  Text(
+                    trf('inputs: {0}', [_modules(p)]),
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontSize: 11.5,
+                      height: 1.4,
+                      color: pal.textSecondary,
+                    ),
+                  ),
+                const SizedBox(height: 3),
+                if (p.fromOlderEngine)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 3),
                     child: Text(
-                      p.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
+                      tr(
+                        'saved on an older model: its numbers came from an engine that has changed',
+                      ),
+                      style: const TextStyle(
                         fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['NotoSansArabic'],
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700,
-                        color: pal.textPrimary,
+                        fontFamilyFallback: ['NotoSansArabic'],
+                        fontSize: 10.5,
+                        height: 1.35,
+                        color: Color(0xFFFFB74D),
                       ),
                     ),
                   ),
-                  if (active != null && active.name == p.name)
-                    const StateChip(word: 'OPEN', color: MColors.blue500),
-                  if (p.hasDuplicate)
-                    const StateChip(word: 'DUPLICATE', color: MColors.review),
-                ],
-              ),
-              const SizedBox(height: 10),
-              // OPEN is the row's main action, so it is the whole width; the
-              // other three sit under it. They used to be text links at the
-              // bottom of the card - a 14 px target at the end of a scrolling
-              // list - and every test that looked for the word passed while he
-              // could not rename or delete anything.
-              _action(
-                tr('OPEN'),
-                () async {
-                  _store.setActive(p);
-                  await _refresh();
-                },
-                tone: _ActionTone.primary,
-                fullWidth: true,
-              ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Expanded(child: _action(tr('RENAME'), () => _rename(p))),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _action(
-                      tr('DELETE'),
-                      () => _delete(p),
-                      tone: _ActionTone.danger,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(child: _action(tr('COPY'), () => _duplicate(p))),
-                ],
-              ),
-              if (p.hasDuplicate) ...[
-                const SizedBox(height: 6),
                 Text(
-                  trf(
-                    'Same numbers as {0}. That is one project saved twice, from '
-                    'a rename that wrote a second file. Keep the one you went '
-                    'on editing and delete the other.',
-                    [p.duplicates.map((q) => q.name).join(', ')],
-                  ),
+                  trf('last saved {0}', [_when(p.modified)]),
                   style: TextStyle(
                     fontFamily: 'Manrope',
                     fontFamilyFallback: const ['NotoSansArabic'],
-                    fontSize: 11.5,
-                    height: 1.35,
-                    color: MColors.review,
-                  ),
-                ),
-              ],
-              const SizedBox(height: 8),
-              // "no inputs yet" on every card is noise: a project with nothing
-              // in it already says so by having nothing under its name.
-              if (p.modules.isNotEmpty)
-                Text(
-                  trf('inputs: {0}', [_modules(p)]),
-                  style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
-                    fontSize: 11.5,
-                    height: 1.4,
+                    fontSize: 10.5,
+                    letterSpacing: 0.4,
                     color: pal.textSecondary,
                   ),
                 ),
-              const SizedBox(height: 3),
-              if (p.fromOlderEngine)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 3),
-                  child: Text(
-                    tr(
-                      'saved on an older model: its numbers came from an engine that has changed',
-                    ),
-                    style: const TextStyle(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: ['NotoSansArabic'],
-                      fontSize: 10.5,
-                      height: 1.35,
-                      color: Color(0xFFFFB74D),
-                    ),
-                  ),
-                ),
-              Text(
-                trf('last saved {0}', [_when(p.modified)]),
-                style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
-                  fontSize: 10.5,
-                  letterSpacing: 0.4,
-                  color: pal.textSecondary,
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 12),
