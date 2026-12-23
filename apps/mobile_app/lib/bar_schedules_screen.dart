@@ -18,6 +18,7 @@ import 'combined_footing_engine.dart';
 import 'design/bar_schedule_table.dart';
 import 'design/tokens.dart';
 import 'footing_engine.dart';
+import 'footing_workbook.dart';
 import 'l10n.dart';
 import 'loads_engine.dart';
 import 'pile_cap_engine.dart';
@@ -86,7 +87,7 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
     });
   }
 
-  _ScheduleSet _build() {
+  Future<_ScheduleSet> _build() async {
     final loads = computeLoads(referenceLoadsInputs());
     final model = BuildingModel(designLoadKnm2: loads.ultimate);
     final thicknessMm = model.slabThicknessM * 1000;
@@ -154,10 +155,28 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
       columns.add(columnElementSchedule(g));
     }
 
+    // The footings are the open workbook's own active rows, never a set of
+    // numbers carried in the code. A row whose cells are incomplete is named
+    // and not scheduled; no file at all is said out loud rather than filled
+    // with a sample.
     final footings = <ElementSchedule>[];
-    final footingDesign = sampleFootings();
-    for (final f in footingDesign.results) {
-      footings.add(footingElementSchedule(footingDesign.config, f));
+    final fromFile = await footingsFromWorkbook();
+    if (fromFile == null) {
+      footings.add(noWorkbookFootingsSchedule());
+    } else {
+      final footingDesign = FootingsDesign(
+        const FootingsConfig(),
+        fromFile.inputs,
+      );
+      for (final f in footingDesign.results) {
+        footings.add(footingElementSchedule(footingDesign.config, f));
+      }
+      if (fromFile.missing.isNotEmpty) {
+        footings.add(missingFootingCellsSchedule(fromFile.missing));
+      }
+      if (footingDesign.results.isEmpty && fromFile.missing.isEmpty) {
+        footings.add(noActiveFootingsSchedule());
+      }
     }
 
     final capInput = PileCapInput.sample();

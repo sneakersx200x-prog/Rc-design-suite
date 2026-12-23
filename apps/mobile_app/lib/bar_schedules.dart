@@ -298,15 +298,20 @@ ElementSchedule columnElementSchedule(ColumnGroupResult g) => ElementSchedule(
 // ---------------------------------------------------------------------------
 
 /// One footing: the two mesh directions and the dowels, all from the footing
-/// engine's own numbers.
-ElementSchedule footingElementSchedule(FootingsConfig c, FootingResult f) =>
-    ElementSchedule(
+/// engine's own numbers, with the equation that governed its depth on the
+/// element so a reader can see which punching clause the thickness answers.
+ElementSchedule footingElementSchedule(FootingsConfig c, FootingResult f) {
+  final minimumSteel = f.asB <= f.asMin + 0.5 && f.asL <= f.asMin + 0.5;
+  final dowelMm =
+      (f.thicknessMm - c.coverMm - 2 * c.footingBarMm) + 12 * c.columnBarMm;
+  return ElementSchedule(
       code: f.code,
       kind: 'Footing',
-      basis: trf('per footing, {0} × {1} × {2} m', [
+      basis: trf('per footing, {0} × {1} × {2} m, punching {3}', [
         sym(f.sizeBM.toStringAsFixed(2)),
         sym(f.sizeLM.toStringAsFixed(2)),
         sym((f.thicknessMm / 1000).toStringAsFixed(2)),
+        sym(f.punchGovernedBy),
       ]),
       rows: [
         BarScheduleRow(
@@ -337,9 +342,7 @@ ElementSchedule footingElementSchedule(FootingsConfig c, FootingResult f) =>
           mark: '${f.code}-D',
           role: 'dowels',
           diameterMm: c.columnBarMm,
-          cutMm:
-              (f.thicknessMm - c.coverMm - 2 * f.footingBarMm) +
-              12 * c.columnBarMm,
+          cutMm: dowelMm,
           count: f.dowelCount,
           shape: ScheduleShape.straight,
           rule:
@@ -347,7 +350,90 @@ ElementSchedule footingElementSchedule(FootingsConfig c, FootingResult f) =>
               'bar diameters, plus 12 d into the column',
         ),
       ],
+      notes: [
+        trf('Punching: {0} governs, {1} N/mm² against 4-46-a {2} and 4-46-b {3}.', [
+          sym(f.punchGovernedBy),
+          sym(f.punchQcupNmm2.toStringAsFixed(3)),
+          sym(f.punchQaNmm2.toStringAsFixed(3)),
+          sym(f.punchQbNmm2.toStringAsFixed(3)),
+        ]),
+        trf(
+          'The {0} mm thickness is the largest of punching {1}, one-way shear {2}, flexure {3} '
+          'and the dowel anchorage, so no one of them sets it alone.',
+          [
+            sym(f.thicknessMm.toStringAsFixed(0)),
+            sym(f.dPunching.toStringAsFixed(0)),
+            sym(f.dShear.toStringAsFixed(0)),
+            sym(f.dFlexure.toStringAsFixed(0)),
+          ],
+        ),
+        minimumSteel
+            ? trf(
+                'The steel is the minimum, {0} mm² each way; bending asked for less.',
+                [sym(f.asMin.toStringAsFixed(0))],
+              )
+            : trf(
+                'The steel comes from bending: {0} mm² in B and {1} in L, against the minimum {2}.',
+                [
+                  sym(f.asB.toStringAsFixed(0)),
+                  sym(f.asL.toStringAsFixed(0)),
+                  sym(f.asMin.toStringAsFixed(0)),
+                ],
+              ),
+      ],
     );
+}
+
+/// No workbook open: the footing rows are absent, and the page says why rather
+/// than printing a set of numbers that belong to no file.
+ElementSchedule noWorkbookFootingsSchedule() => ElementSchedule(
+  code: 'F—',
+  kind: 'Footing',
+  basis: tr('per footing'),
+  rows: [
+    BarScheduleRow.uncounted(
+      mark: 'F—1',
+      role: 'all footing bars',
+      cannotCount:
+          'no workbook is open, so there are no footing rows to read; this is a page '
+          'with no file, not a footing with no bars',
+    ),
+  ],
+);
+
+/// A file whose footing rows do not carry every cell the design needs. The
+/// cells are named; nothing is filled in for them.
+ElementSchedule missingFootingCellsSchedule(List<String> cells) => ElementSchedule(
+  code: 'F—M',
+  kind: 'Footing',
+  basis: tr('per footing'),
+  rows: [
+    BarScheduleRow.uncounted(
+      mark: 'F—M1',
+      role: 'rows the file does not complete',
+      cannotCount:
+          'the file has active footing rows with cells missing (${cells.join(', ')}), '
+          'and half a footing is not a footing, so those rows are not scheduled and '
+          'no number is filled in for them',
+    ),
+  ],
+);
+
+/// A file with no active footing rows at all.
+ElementSchedule noActiveFootingsSchedule() => ElementSchedule(
+  code: 'F—0',
+  kind: 'Footing',
+  basis: tr('per footing'),
+  rows: [
+    BarScheduleRow.uncounted(
+      mark: 'F—01',
+      role: 'all footing bars',
+      cannotCount:
+          'the open workbook has no active footing rows (B = 1), so there is nothing '
+          'to schedule',
+    ),
+  ],
+);
 
 // ---------------------------------------------------------------------------
 // Pile cap
@@ -377,8 +463,8 @@ ElementSchedule pileCapElementSchedule(
       count: r.barCount,
       shape: ScheduleShape.straight,
       rule:
-          'the engine\'s own bar count and spacing; the length is the cap face to face '
-          'less the cover, with no anchorage added',
+          'the engine\'s own bar count and spacing in one direction; the length is the cap face '
+          'to face less the cover, with no anchorage added',
     ),
     BarScheduleRow.uncounted(
       mark: 'PC1-T',
@@ -389,9 +475,18 @@ ElementSchedule pileCapElementSchedule(
           'so there is no count here',
     ),
   ],
-  notes: const [
+  notes: [
     'The cap\'s bottom bars are counted in one direction only: the engine sizes one '
         'direction, and a second direction would be a number this file invented.',
+    trf('Anchorage: the engine needs {0} mm and has {1} mm, so the bottom bars are straight.', [
+      sym(r.ld.toStringAsFixed(0)),
+      sym(r.ldAvailable.toStringAsFixed(0)),
+    ]),
+    trf('Clear spacing {0} mm between the bottom bars; crack width {1} against {2}.', [
+      sym(r.clearSpacing.toStringAsFixed(0)),
+      sym(r.wk.toStringAsFixed(3)),
+      sym(r.wMax.toStringAsFixed(2)),
+    ]),
   ],
 );
 
@@ -574,10 +669,12 @@ ElementSchedule wallElementSchedule(WallDesign w) {
         mark: '$id-V',
         role: 'vertical, each face',
         cannotCount: perFace == null || perFace <= 0
-            ? 'the wall design produced no steel area, so there is nothing to count'
-            : 'the wall engine gives the steel each face (${perFace.toStringAsFixed(0)} mm²) and '
-                  'chooses no diameter and no spacing, so there is no count; a bar call here would '
-                  'be a design decision the engine has not made',
+            ? 'the wall design produced no steel area, so there is nothing to count; the row is '
+                  'blocked on the wall chooser as well'
+            : 'blocked on the wall chooser: it is being changed to a 125 mm floor with the '
+                  'diameter chosen from the area, so a bar call printed here today would change '
+                  'under it. The engine gives the steel each face (${perFace.toStringAsFixed(0)} mm²) '
+                  'and chooses no diameter and no spacing.',
       ),
     ],
   );
