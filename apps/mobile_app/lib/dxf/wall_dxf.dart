@@ -36,15 +36,19 @@ class WallDxf {
     final doc = DxfDocument(title: 'Wall ${wall.input.id}');
     addElementLayers(doc);
 
-    final t = (wall.input.t ?? 200) * 1000;
-    final l = (wall.input.length ?? 4) * 1000;
-    final h = (wall.input.height ?? 3) * 1000;
+    // The wall's own numbers, in millimetres: t, length and height are already
+    // the drawing's unit, and multiplying them again drew a three-kilometre wall.
+    final t = wall.input.t ?? 200;
+    final l = wall.input.length ?? 4000;
+    final h = wall.input.height ?? 3000;
 
     _elevation(doc, l: l, h: h);
-    final planY = -h - 1400;
+    // The plan under the elevation, then the numbers under the plan, then the
+    // strip: one column, read downwards, the way a wall sheet is read.
+    const planY = -1400.0;
     _plan(doc, t: t, l: l, y: planY);
-    _labels(doc, x: l + 1200, y: 0, t: t, l: l, h: h);
-    _title(doc, width: l + 4200, footY: -h - 2600);
+    _labels(doc, x: 0, y: planY - t - 700, t: t, l: l, h: h);
+    _title(doc, width: l + 1200, footY: planY - t - 3600);
     return doc;
   }
 
@@ -96,19 +100,19 @@ class WallDxf {
     required double l,
     required double h,
   }) {
-    var at = y - 200;
-    void row(String s, {double size = 80}) {
+    var at = y;
+    void row(String s, {double size = 120}) {
       doc.text(s, x: x, y: at, heightMm: size, layer: DxfLayers.text);
       at -= size * 1.8;
     }
 
-    row('${wall.input.id}   ${_whole(l)} x ${_whole(h)} x ${_whole(t)}', size: 130);
+    row('${wall.input.id}   ${_whole(l)} x ${_whole(h)} x ${_whole(t)}', size: 200);
     row('As per face: ${wall.asPerFace == null ? 'not computed' : '${_whole(wall.asPerFace!)} mm2/m'}');
     row('As provided: ${wall.asProvided == null ? 'none' : '${_whole(wall.asProvided!)} mm2/m'}');
     row('As min: ${wall.asMin == null ? 'not computed' : '${_whole(wall.asMin!)} mm2/m'}');
     row('Slenderness: ${wall.slendernessCheck}');
-    row('NO BAR CALL: the engine states the area per face and chooses no diameter');
-    row('or spacing, so the grid is the requirement drawn, not a bar schedule.');
+    row('STEEL: the engine states the area per face and chooses no diameter or', size: 90);
+    row('spacing, so no bar is drawn here until it does.', size: 90);
   }
 
   void _title(DxfDocument doc, {required double width, required double footY}) {
