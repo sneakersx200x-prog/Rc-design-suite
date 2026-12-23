@@ -427,8 +427,8 @@ BeamResult designBeam({
   }
   final String? flangeSteelLine = flangeSteelDiaMm == 0
       ? null
-      : 'T${flangeSteelDiaMm.toStringAsFixed(0)} at 200 mm each way, top of the '
-            'flange, '
+      : 'T${flangeSteelDiaMm.toStringAsFixed(0)} at 200 mm, transverse to the '
+            'web, top of the flange, '
             '${(1000 / 200 * (3.141592653589793 * flangeSteelDiaMm * flangeSteelDiaMm / 4)).toStringAsFixed(0)} mm2/m '
             'against ${flangeSteelRequiredMm2PerM.toStringAsFixed(0)} mm2/m '
             'required (cl 6-3-1-9 (2), 0.30 per cent of the slab section)';
@@ -440,7 +440,10 @@ BeamResult designBeam({
             clause: 'cl 6-3-1-9 (2)',
             met: flangeSteelDiaMm > 0,
             text: flangeSteelDiaMm > 0
-                ? 'top bars across the web: $flangeSteelLine'
+                ? 'top bars across the web: $flangeSteelLine. One direction: '
+                    'the clause asks for the steel at right angles to the web, '
+                    'and a full mesh would be a design choice of the office, '
+                    'not a requirement of the clause'
                 : 'the flange needs top bars at right angles to the web, not '
                       'less than 0.30 per cent of the slab section and not more '
                       'than 200 mm apart. The slab thickness was not given, so '
@@ -506,6 +509,17 @@ BeamResult designBeam({
           unbracedLengthMm: unbracedLengthMm,
           cantilever: cantilever,
         )
+      : null;
+  // cl 4-2-4-1: the bearing pressure at a support is checked against
+  // 0.67 A1 f_cu / gamma_c with the sqrt(A2/A1) factor. It needs the length
+  // the beam actually bears on. Without that length the check cannot run, and
+  // a check that cannot run is said out loud, not skipped: before this the row
+  // simply had no bearing line and nothing said why.
+  final String? bearingReview = supportWidthMm <= 0
+      ? 'REVIEW | bearing: cl 4-2-4-1 needs the length the beam bears on, and '
+          'it was not given, so the bearing pressure is not checked. The column '
+          'width is not a substitute: a 300 x 600 column carrying a beam on its '
+          '300 face bears on 300'
       : null;
   final bearing = supportWidthMm > 0
       ? bearingAtSupport(
@@ -684,7 +698,8 @@ BeamResult designBeam({
     bearing,
     torsionReview ??
         flangeReview ??
-        _firstUnmet(flangeConditions, skipThinFlange: flangeThin),
+        _firstUnmet(flangeConditions, skipThinFlange: flangeThin) ??
+        bearingReview,
     flangeConditions,
     sideBarsPerFace,
     sideBarDiaMm,

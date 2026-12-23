@@ -9,25 +9,28 @@ import 'package:astruct/torsion_engine.dart';
 // not one.
 
 BeamResult _beam({double torsionKnm = 0, TorsionType? type}) => designBeam(
-  width: 250,
-  depth: 500,
-  fcu: 30,
-  fy: 400,
-  cover: 25,
-  bottomBar: 16,
-  topBar: 16,
-  stirrup: 8,
-  muPos: 100,
-  muNegLeft: 80,
-  muNegRight: 80,
-  qSupport: 100,
-  clearSpanM: 5,
-  torsionKnm: torsionKnm,
-  torsionType: type,
-);
+      width: 250,
+      depth: 500,
+      fcu: 30,
+      fy: 400,
+      cover: 25,
+      bottomBar: 16,
+      topBar: 16,
+      stirrup: 8,
+      muPos: 100,
+      muNegLeft: 80,
+      muNegRight: 80,
+      qSupport: 100,
+      clearSpanM: 5,
+      torsionKnm: torsionKnm,
+      torsionType: type,
+      supportWidthMm: 300,
+      bearingReactionKN: 100,
+    );
 
 void main() {
   flangeTests();
+  bearingTests();
 
   test('no torsion is not a review: the row designs', () {
     final r = _beam();
@@ -56,22 +59,22 @@ void main() {
 
 void flangeTests() {
   BeamResult beam({double flange = 0, double limit = 0}) => designBeam(
-    width: 250,
-    depth: 500,
-    fcu: 30,
-    fy: 400,
-    cover: 25,
-    bottomBar: 16,
-    topBar: 16,
-    stirrup: 8,
-    muPos: 100,
-    muNegLeft: 80,
-    muNegRight: 80,
-    qSupport: 100,
-    clearSpanM: 5,
-    flangeWidth: flange,
-    flangeLimitMm: limit,
-  );
+        width: 250,
+        depth: 500,
+        fcu: 30,
+        fy: 400,
+        cover: 25,
+        bottomBar: 16,
+        topBar: 16,
+        stirrup: 8,
+        muPos: 100,
+        muNegLeft: 80,
+        muNegRight: 80,
+        qSupport: 100,
+        clearSpanM: 5,
+        flangeWidth: flange,
+        flangeLimitMm: limit,
+      );
 
   test('a width over the clause limit is refused with both numbers', () {
     final r = beam(flange: 3000, limit: 1800);
@@ -92,5 +95,35 @@ void flangeTests() {
     // check existed: the review says the limit is missing, it does not turn a
     // flanged beam into a rectangle.
     expect(r.asPos, beam(flange: 3000, limit: 0).asPos);
+  });
+}
+
+// cl 4-2-4-1: the bearing pressure needs the length the beam bears on. The
+// engine used to be handed the project's column width, which is not that
+// length: a 300 x 600 column carrying a beam on its 300 face bears on 300, and
+// taking 500 makes the capacity larger than the real one. With no length given
+// the check does not run - and now says so instead of leaving no line at all.
+
+void bearingTests() {
+  test('no bearing length is a review, not a silent absence', () {
+    final r = designBeam(
+      width: 250,
+      depth: 500,
+      fcu: 30,
+      fy: 400,
+      cover: 25,
+      bottomBar: 16,
+      topBar: 16,
+      stirrup: 8,
+      muPos: 100,
+      muNegLeft: 80,
+      muNegRight: 80,
+      qSupport: 100,
+      clearSpanM: 5,
+    );
+    expect(r.bearing, isNull);
+    expect(r.review, isNotNull);
+    expect(r.review, contains('4-2-4-1'));
+    expect(r.review, contains('300'));
   });
 }

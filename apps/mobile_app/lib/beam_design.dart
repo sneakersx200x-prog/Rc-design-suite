@@ -29,6 +29,7 @@ class BeamDesignInputs {
     this.flangeWidthMm = 0,
     this.flangeLimitMm = 0,
     this.flangeThicknessMm = 0,
+    this.supportWidthMm = 0,
     this.firePeriodHours = CoverInputs.firePeriodHours,
     this.maxDepthMm = 0,
     this.headroomM = 2.1,
@@ -60,6 +61,13 @@ class BeamDesignInputs {
   /// The slab thickness over the beam, which cl 6-3-1-9 needs: the flange has
   /// to be at least half the web wide and the links have to reach into it.
   final double flangeThicknessMm;
+
+  /// cl 4-2-4-1: the length the beam bears on at its support, mm. 0 means it
+  /// was not given, and then the bearing check does not run - and says so. It
+  /// is not the column width: a 300 x 600 column carrying a beam on its 300
+  /// face bears on 300, and taking 500 there makes the capacity larger than the
+  /// real one.
+  final double supportWidthMm;
 
   /// The fire period. He set it at two hours, so two is the app's default now;
   /// null still means unset, and an unset period is not evaluated rather than
@@ -391,7 +399,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
           hollowWallMm: inp.torsionWallMm,
           clearSpanM: torsionRegionM,
           unbracedLengthMm: unbracedMm,
-          supportWidthMm: inp.columnWidthM * 1000,
+          supportWidthMm: inp.supportWidthMm,
           bearingReactionKN: bearingKN,
         );
         final spacing = r.sSupport > 0 ? r.sSupport : r.sMax;
