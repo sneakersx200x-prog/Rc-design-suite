@@ -18,6 +18,7 @@ import '../new_project_screen.dart';
 import '../ownership.dart';
 import '../project_store.dart';
 import '../projects_screen.dart';
+import '../bar_schedules_screen.dart';
 import '../inputs_screen.dart';
 import '../eval/workbook_source.dart';
 import '../settings_screen.dart';
@@ -214,6 +215,17 @@ class _HomePremiumState extends State<HomePremium> {
                           icon: Icons.dashboard_customize_outlined,
                           onTap: () => Navigator.of(context)
                               .push(appRoute<void>((_) => const SlabScreen())),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _DesignPage(
+                          title: tr('Bars'),
+                          subtitle: tr('A schedule per element'),
+                          icon: Icons.table_rows_outlined,
+                          onTap: () => Navigator.of(context).push(
+                            appRoute<void>((_) => const BarSchedulesScreen()),
+                          ),
                         ),
                       ),
                     ],

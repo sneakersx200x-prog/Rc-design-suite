@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'l10n.dart';
 
+import 'bar_schedules.dart';
+import 'design/bar_schedule_table.dart';
 import 'design/pile_cap_drawing.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/sheet_stored_values.dart';
@@ -357,6 +359,26 @@ class _PileCapScreenState extends State<PileCapScreen> {
         value: r.fs.toStringAsFixed(1),
         unit: 'N/mm²',
       ),
+      // — from schedule/all-elements —
+      SheetValue(
+        label: 'Crack width  wk',
+        value: r.wk.toStringAsFixed(3),
+        unit: 'mm',
+      ),
+      SheetValue(
+        label: 'Limit  wmax',
+        value: r.wMax.toStringAsFixed(3),
+        unit: 'mm',
+      ),
+      SheetValue(
+        label: 'Steel stress  fs',
+        value: r.fs.toStringAsFixed(1),
+        unit: 'N/mm²',
+      ),
+      const SizedBox(height: 18),
+      // The same six columns the slab, the beam, the column and the footing
+      // print; the top mesh has no count and says so.
+      ScheduleBlock(schedule: pileCapElementSchedule(input, r)),
     ];
   }
 

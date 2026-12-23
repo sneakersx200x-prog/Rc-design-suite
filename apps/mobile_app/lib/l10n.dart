@@ -437,6 +437,47 @@ const Map<String, String> _ar = {
 
   // Home and slabs words
   'Analysis': 'التحليل',
+  // Bar schedules: one table for every element.
+  'Bar schedules': 'جداول التسليح',
+  'Every element the app designs has its own schedule here, in the same six columns: mark, bar, shape, cut length, number, weight. Every count comes from that element\'s own engine, and every length from the rule printed under its table.': 'لكل عنصر يصممه التطبيق جدول تسليح هنا، بنفس الأعمدة الستة: العلامة، والسيخ، والشكل، وطول القص، والعدد، والوزن. كل عدد من محرك العنصر نفسه، وكل طول من القاعدة المكتوبة تحت جدوله.',
+  'A row that prints no number is a row the app cannot count yet, and it says why where the number would be. None of these lengths carries an anchorage or a lap that the app has not transcribed, and no count is typed in anywhere: each one is the element\'s own engine\'s.': 'الصف الذي لا يطبع رقماً هو صف لا يستطيع التطبيق حصره بعد، ويقول السبب في موضع الرقم. ولا طول من هذه الأطوال يحمل ربطاً أو تراكباً لم ينقله التطبيق، ولا عدد مكتوب يدوياً: كل عدد من محرك العنصر نفسه.',
+
+  'Schedules': 'جداول التسليح',
+  'Bars': 'الحديد',
+  'A schedule per element': 'جدول لكل عنصر',
+  'Bars, every element': 'حديد كل عنصر',
+  'Counting the bars of every element...': 'جاري حصر حديد كل عنصر...',
+  'Elements': 'العناصر',
+  'Bars counted': 'أسياخ محسوبة',
+  'Not counted': 'غير محسوبة',
+  'Steel in these rows': 'وزن الحديد في هذه الصفوف',
+  'per panel, {0} × {1} m, {2} mm thick': 'لكل بلاطة، {0} × {1} م، سمك {2} مم',
+  'per span, {0} m, on line {1}': 'لكل بحر، {0} م، على محور {1}',
+  'per column, {0} × {1} mm, {2} m of height':
+      'لكل عمود، {0} × {1} مم، ارتفاع {2} م',
+  'per footing, {0} × {1} × {2} m': 'لكل قاعدة، {0} × {1} × {2} م',
+  'per cap, {0} × {1} × {2} m, {3} piles':
+      'لكل قاعدة خوازيق، {0} × {1} × {2} م، {3} خوازيق',
+  'Slab': 'بلاطة',
+  'Beam': 'كمرة',
+  'Column': 'عمود',
+  'Footing': 'قاعدة',
+  'Combined footing': 'قاعدة مشتركة',
+  'wall': 'حائط',
+  'stair': 'سلم',
+  'one-way slab panel': 'بلاطة باتجاه واحد',
+  'main': 'الحديد الرئيسي',
+  'links': 'كانات',
+  'dowels': 'أسياخ الربط',
+  'bottom': 'سفلي',
+  'top over the support': 'علوي عند الركيزة',
+  'bottom, B direction': 'سفلي، اتجاه B',
+  'bottom, L direction': 'سفلي، اتجاه L',
+  'bottom, across the cap': 'سفلي، عرض القاعدة',
+  'top mesh': 'شبكة علوية',
+  'all bars': 'كل الأسياخ',
+  'Total {0} kg over {1} m² is {2} kg/m².':
+      'الإجمالي {0} كجم على {1} م² أي {2} كجم/م².',
   'Footings': 'القواعد',
   'Pile cap': 'قاعدة خازوقية',
   'Reports': 'التقارير',
@@ -559,10 +600,8 @@ const Map<String, String> _ar = {
       'تم حفظ المجموعة، لكن نافذة المشاركة لم تُفتح',
   'Close': 'إغلاق',
   'The set could not be made': 'تعذر إنشاء المجموعة',
-  'Schedules': 'الجداول',
   '{0} LINES': 'الخطوط {0}',
   'one row per member': 'سطر لكل عنصر',
-  'bottom': 'سفلي',
   'top': 'علوي',
   'stirrups end / max': 'الكانات الطرفية / الأقصى',
   'steel kg': 'الحديد كجم',
@@ -666,7 +705,6 @@ const Map<String, String> _ar = {
   'FOOTINGS': 'القواعد',
   'FOOTINGS / ISOLATED': 'القواعد / المنفصلة',
   'FOOTINGS / COMBINED': 'القواعد / المشتركة',
-  'Combined footing': 'قاعدة مشتركة',
   'VERDICT': 'الحكم',
   'cell C4, as the sheet writes it': 'الخلية C4 كما يكتبها الشيت',
   'The sheet returned no verdict for this design.':
@@ -776,14 +814,7 @@ String statusText(String s) {
 
 /// The status words on their own. 'OPEN' is a button word in the projects list
 /// and a status word on a row, and one key cannot carry both meanings.
-const Map<String, String> _statusAr = {
-  'FAIL': 'راسب',
-  'REVIEW': 'مراجعة',
-  'PASS': 'ناجح',
-  'OPEN': 'غير متحقق',
-  'CLEAN': 'سليم',
-  'EMPTY': 'فارغ',
-};
+const Map<String, String> _statusAr = {};
 
 bool get isArabic => AppState.instance.language == 'ar';
 

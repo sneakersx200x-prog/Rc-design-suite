@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'bar_schedule.dart';
+import 'bar_schedules.dart';
+import 'design/bar_schedule_table.dart';
 import 'beam_loads.dart';
 import 'beam_notes.dart';
 import 'beam_design.dart';
@@ -377,6 +379,20 @@ class BeamLineScreen extends StatelessWidget {
                         '${b.weightKg.toStringAsFixed(1)} kg',
             ),
           const SizedBox(height: 10),
+          // — from schedule/all-elements —
+          const Text(
+            'BAR SCHEDULE',
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: ['NotoSansArabic'],
+              color: Color(0xFF8CA0B8),
+            ),
+          ),
+          // The same table the slab, the column, the footing and the pile cap
+          // print: one row per bar, six columns, one set of units.
+          for (final schedule in beamElementSchedules(model, line, lineDesign))
+            ScheduleBlock(schedule: schedule),
+          const SizedBox(height: 6),
           const BeamBarShapes(),
           const SizedBox(height: 6),
           Text(

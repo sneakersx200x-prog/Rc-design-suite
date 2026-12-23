@@ -11,6 +11,10 @@ import 'column_convergence.dart';
 import 'column_engine.dart';
 import 'column_reference.dart';
 import 'family_verdict.dart';
+// — from schedule/all-elements —
+import 'cover_inputs.dart';
+import 'bar_schedules.dart';
+import 'design/bar_schedule_table.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/sheet_stored_values.dart';
 import 'design/slab_drawings.dart';
@@ -1025,6 +1029,26 @@ class _ColumnScreenState extends State<ColumnScreen> {
         value: g.concreteM3.toStringAsFixed(3),
         unit: 'm³',
       ),
+      // — from schedule/all-elements —
+      SheetValue(
+        label: tr('Main steel'),
+        value: g.mainSteelKg.toStringAsFixed(1),
+        unit: 'kg',
+      ),
+      SheetValue(
+        label: tr('Stirrup steel'),
+        value: g.stirrupSteelKg.toStringAsFixed(1),
+        unit: 'kg',
+      ),
+      SheetValue(
+        label: tr('Concrete'),
+        value: g.concreteM3.toStringAsFixed(3),
+        unit: 'm³',
+      ),
+      const SizedBox(height: 18),
+      // The same six columns every other element prints. The counts here are the
+      // group's own: the bars per column, and the links over its height.
+      ScheduleBlock(schedule: columnElementSchedule(g)),
     ];
   }
 

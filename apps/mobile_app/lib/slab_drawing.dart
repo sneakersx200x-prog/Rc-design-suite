@@ -10,6 +10,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'design/tokens.dart';
 import 'l10n.dart';
+import 'bar_schedules.dart';
+import 'design/bar_schedule_table.dart';
 import 'slab_schedule.dart';
 import 'slab_two_way.dart';
 
@@ -150,122 +152,26 @@ class SlabDrawing extends StatelessWidget {
   /// weight. The number is the one the drawing prints for that mark, so the two
   /// cannot disagree.
   Widget _schedule(List<SlabBarRow> rows, SlabScheduleTotal total) {
-    TextStyle cell() => TextStyle(
-      fontFamily: _family,
-      fontFamilyFallback: _fallback,
-      fontSize: 9.5,
-      color: Sheet.p.ink,
-    );
-
-    Widget line(List<String> v, {bool bold = false}) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2.5),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 26,
-            child: Text(
-              v[0],
-              style: cell().copyWith(
-                fontWeight: bold ? FontWeight.w700 : FontWeight.w600,
-              ),
-            ),
-          ),
-          Expanded(
-            flex: 3,
-            child: Text(
-              v[1],
-              style: cell().copyWith(color: Sheet.p.muted, fontSize: 9),
-            ),
-          ),
-          SizedBox(
-            width: 34,
-            child: Text(
-              v[2],
-              style: cell().copyWith(color: Sheet.p.muted, fontSize: 9),
-            ),
-          ),
-          SizedBox(
-            width: 46,
-            child: Text(
-              v[3],
-              style: cell().copyWith(
-                fontWeight: bold ? FontWeight.w700 : FontWeight.w400,
-              ),
-            ),
-          ),
-          SizedBox(
-            width: 32,
-            child: Text(v[4], style: cell(), textAlign: TextAlign.right),
-          ),
-          SizedBox(
-            width: 54,
-            child: Text(v[5], style: cell(), textAlign: TextAlign.right),
-          ),
-        ],
-      ),
-    );
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: 2),
-        line([
-          tr('Mark'),
-          tr('Bar'),
-          tr('Shape'),
-          tr('Cut'),
-          tr('No.'),
-          tr('Weight'),
-        ]),
-        Divider(height: 8, thickness: 0.5, color: Sheet.p.hairline),
-        for (final r in rows)
-          line([
-            r.mark,
-            sym(
-              'Ø${r.bar.diameter.toStringAsFixed(0)}@${r.bar.spacingMm.toStringAsFixed(0)}',
-            ),
-            switch (r.shape) {
-              BarShape.hookedBoth => tr('U'),
-              BarShape.hookedOne => tr('L'),
-              BarShape.straight => tr('ST'),
-            },
-            sym('${(r.cutMm / 1000).toStringAsFixed(2)} m'),
-            sym('${r.number}'),
-            sym('${r.weightKg.toStringAsFixed(1)} kg'),
-          ]),
-        Divider(height: 8, thickness: 0.5, color: Sheet.p.hairline),
-        // The total is its own row: the label gets the width it needs instead of
-        // the mark column's 26 points, which split the Arabic word in two.
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 3),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  tr('Total'),
-                  style: cell().copyWith(fontWeight: FontWeight.w700),
-                ),
-              ),
-              Text(
-                sym('${total.kg.toStringAsFixed(1)} kg'),
-                style: cell().copyWith(fontWeight: FontWeight.w700),
-              ),
-            ],
-          ),
+        BarScheduleTable(
+          rows: slabElementSchedule(design).rows,
+          totalKg: total.kg,
+          notes: const [
+            'Cut lengths: a bottom bar is the span plus 0.75 Ld at each end, hooked (his Bars!I46); '
+                'a top bar is span/4 plus 0.15 m past the support axis (his Bars!I42). Ld is his ladder, '
+                'Bars!L39 and L40: 50 d at fcu 30, 1.3 on a top bar. The plan prints the total of each '
+                'top mark, which is two strips, one at each support.',
+          ],
         ),
         const SizedBox(height: 6),
         Text(
-          trf(
-            'Cut lengths: a bottom bar is the span plus 0.75 Ld at each end, hooked (his Bars!I46); '
-            'a top bar is span/4 plus 0.15 m past the support axis (his Bars!I42). Ld is his ladder, '
-            'Bars!L39 and L40: 50 d at fcu 30, 1.3 on a top bar. The plan prints the total of each '
-            'top mark, which is two strips, one at each support. Total {0} kg over {1} m² is {2} kg/m².',
-            [
-              sym(total.kg.toStringAsFixed(1)),
-              sym(total.areaM2.toStringAsFixed(1)),
-              sym(total.kgPerM2.toStringAsFixed(2)),
-            ],
-          ),
+          trf('Total {0} kg over {1} m² is {2} kg/m².', [
+            sym(total.kg.toStringAsFixed(1)),
+            sym(total.areaM2.toStringAsFixed(1)),
+            sym(total.kgPerM2.toStringAsFixed(2)),
+          ]),
           style: TextStyle(
             fontFamily: _family,
             fontFamilyFallback: _fallback,
