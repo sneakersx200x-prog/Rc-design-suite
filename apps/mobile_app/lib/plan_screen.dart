@@ -680,7 +680,7 @@ class _PlanScreenState extends State<PlanScreen> {
         ),
       const SizedBox(height: 8),
       Text(
-        'Tributary areas sum to ${cols.fold(0.0, (a, c) => a + c.tributaryM2).toStringAsFixed(2)} m² against a plan of ${m.planAreaM2.toStringAsFixed(2)} m².',
+        tributarySentence(m, cols),
         style: MTypeSheet.of(context).meta.copyWith(fontFamily: 'Manrope'),
       ),
       // The plan drawn by hand, after the grid it is derived from: the walls
@@ -690,7 +690,10 @@ class _PlanScreenState extends State<PlanScreen> {
       // lines that touch are two lines nobody reads.
       const SizedBox(height: 22),
       SectionLabel('PLAN, DRAWN', trailing: tr('from the project')),
-      const PlanDrawSection(),
+      // The surface is the project's own footprint, not a 20 by 15 sheet: the
+      // plan he draws on is the plan he has, so the drawing fills the surface
+      // instead of sitting in the bottom half of an empty one.
+      PlanDrawSection(metresAcross: m.widthM, metresDeep: m.depthM),
       const SizedBox(height: 18),
     ];
   }
@@ -998,6 +1001,25 @@ class _PlanInk {
     node: p.ink,
     ring: p.ground,
   );
+}
+
+/// What the column rows add up to, said in numbers rather than left to be
+/// subtracted by eye. The areas are the model's own, and the difference from the
+/// plan is arithmetic on them: a sum that comes out over the plan is ground
+/// claimed twice, and one that comes out under it is ground no column carries.
+String tributarySentence(BuildingModel m, List<ColumnNode> cols) {
+  final sum = cols.fold(0.0, (a, c) => a + c.tributaryM2);
+  final plan = m.planAreaM2;
+  final diff = sum - plan;
+  final head =
+      'Tributary areas sum to ${sum.toStringAsFixed(2)} m² against a plan of ${plan.toStringAsFixed(2)} m²';
+  if (diff.abs() <= 0.005) {
+    return '$head: every square metre of the plan belongs to one column.';
+  }
+  if (diff > 0) {
+    return '$head: ${diff.toStringAsFixed(2)} m² is counted twice.';
+  }
+  return '$head: ${(-diff).toStringAsFixed(2)} m² belongs to no column.';
 }
 
 class _PlanPainter extends CustomPainter {

@@ -15,9 +15,18 @@ import 'walls_store.dart';
 /// it. A column or a beam is not written yet - the grid places the columns -
 /// and the section says so rather than pretending the line went somewhere.
 class PlanDrawSection extends StatefulWidget {
-  const PlanDrawSection({super.key, this.height = 220});
+  const PlanDrawSection({
+    super.key,
+    this.height = 220,
+    this.metresAcross = 20,
+    this.metresDeep = 15,
+  });
 
   final double height;
+
+  /// The footprint the surface is a plan of. The project's own, so the grid is
+  /// his building and not a sheet with room to spare.
+  final double metresAcross, metresDeep;
 
   @override
   State<PlanDrawSection> createState() => _PlanDrawSectionState();
@@ -31,6 +40,10 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
   List<PlanDrawnLine> _drawn = const [];
 
   String? _note;
+
+  /// The surface, so the section's own buttons can take a line back and put it
+  /// back: the buttons are his, the lines are the surface's.
+  final GlobalKey<PlanEditorState> _editorKey = GlobalKey<PlanEditorState>();
 
   @override
   void initState() {
@@ -76,6 +89,9 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
       ]);
       _reload();
     });
+    // The line is the project's now: the surface shows what the project holds,
+    // so undo cannot take back a wall that is already written.
+    _editorKey.currentState?.reset(_fromProject);
   }
 
   void _notStored(PlanLineKind kind) {
@@ -107,7 +123,10 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(10),
               child: PlanEditor(
+                key: _editorKey,
                 initial: _fromProject,
+                metresAcross: widget.metresAcross,
+                metresDeep: widget.metresDeep,
                 onChanged: (lines) => setState(() => _drawn = lines),
               ),
             ),
@@ -150,6 +169,26 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
               color: p.textSecondary,
             ),
           ),
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Wrap(
+            spacing: 8,
+            children: [
+              _kindChip(
+                p,
+                tr('undo'),
+                () => setState(() => _editorKey.currentState?.undo()),
+                enabled: _editorKey.currentState?.canUndo ?? false,
+              ),
+              _kindChip(
+                p,
+                tr('redo'),
+                () => setState(() => _editorKey.currentState?.redo()),
+                enabled: _editorKey.currentState?.canRedo ?? false,
+              ),
+            ],
+          ),
+        ),
         if (pending != null && _note != null)
           Padding(
             padding: const EdgeInsets.only(top: 6),
@@ -168,28 +207,34 @@ class _PlanDrawSectionState extends State<PlanDrawSection> {
     );
   }
 
-  Widget _kindChip(Palette p, String label, VoidCallback tap) =>
-      GestureDetector(
-        onTap: tap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-          decoration: BoxDecoration(
-            color: p.textPrimary.withValues(alpha: 0.06),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: p.textPrimary.withValues(alpha: 0.25)),
-          ),
-          child: Text(
-            label,
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
-              fontSize: 11.5,
-              fontWeight: FontWeight.w700,
-              color: p.textPrimary,
-            ),
-          ),
+  Widget _kindChip(
+    Palette p,
+    String label,
+    VoidCallback tap, {
+    bool enabled = true,
+  }) => GestureDetector(
+    onTap: enabled ? tap : null,
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      decoration: BoxDecoration(
+        color: p.textPrimary.withValues(alpha: enabled ? 0.06 : 0.02),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: p.textPrimary.withValues(alpha: enabled ? 0.25 : 0.12),
         ),
-      );
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+          fontSize: 11.5,
+          fontWeight: FontWeight.w700,
+          color: p.textPrimary.withValues(alpha: enabled ? 1 : 0.35),
+        ),
+      ),
+    ),
+  );
 }
 
 /// The wall a drawn line becomes: the row the walls screen designs, with the

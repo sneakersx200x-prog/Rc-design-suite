@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'design/tokens.dart';
@@ -99,7 +100,7 @@ Rect planPlot(Size size) => Rect.fromLTRB(
 );
 
 class PlanEditorState extends State<PlanEditor> {
-  late List<PlanDrawnLine> _lines = [...widget.initial];
+  late List<PlanDrawnLine> _lines;
 
   /// Pixels per metre. The ground is fitted to the box the surface is given, so
   /// a short surface still shows the whole plan; the zoom multiplies the fit.
@@ -113,12 +114,30 @@ class PlanEditorState extends State<PlanEditor> {
   Offset? _from;
   Offset? _to;
 
-  /// The pointer that is drawing, so a second finger does not start a second
-  /// line in the middle of the first.
-  int? _drawing;
+  /// Whether the finger has been held long enough that the surface is drawing.
+  /// A drag that starts moving at once belongs to the page: the surface is one
+  /// band of a screen he scrolls, and a wall he did not mean is a wall in his
+  /// project.
+  bool _armed = false;
 
-  double _pinchStart = 0;
-  double _pinchZoom = 1;
+  /// The fingers on the surface, for the two-finger zoom.
+  final Map<int, Offset> _fingers = {};
+  double _pinchBase = 0;
+  double _zoomAtPinchStart = 1;
+
+  /// The lines undo took back, newest last, so redo can put them back.
+  final List<PlanDrawnLine> _undone = [];
+
+  /// How many lines were on the surface when it opened. Those are the
+  /// project's: undo takes back what he drew, not what the project holds.
+  int _floor = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _lines = [...widget.initial];
+    _floor = _lines.length;
+  }
 
   /// The size the surface was last laid out at, so callers can ask where a
   /// point of the plan is on the screen instead of guessing it.
@@ -179,9 +198,31 @@ class PlanEditorState extends State<PlanEditor> {
   /// Takes back the last line. The undo is the reason the drawing surface does
   /// not write to the project: a line drawn wrong is drawn again, not edited.
   void undo() {
-    if (_lines.isEmpty) return;
-    _lines.removeLast();
+    if (!canUndo) return;
+    _undone.add(_lines.removeLast());
     _emit();
+  }
+
+  /// Puts back the last line undo took. Drawing again clears it: a redo that
+  /// jumps over a new line would put the drawing out of the order it was made.
+  void redo() {
+    if (_undone.isEmpty) return;
+    _lines.add(_undone.removeLast());
+    _emit();
+  }
+
+  /// Whether there is a line he drew to take back, and one to put back.
+  bool get canUndo => _lines.length > _floor;
+  bool get canRedo => _undone.isNotEmpty;
+
+  /// Puts the surface back to the lines the project holds, after a line has
+  /// been written: the drawing and the project are one thing again.
+  void reset(List<PlanDrawnLine> lines) {
+    setState(() {
+      _lines = [...lines];
+      _floor = _lines.length;
+      _undone.clear();
+    });
   }
 
   /// Names the last line, which is the step after drawing it.
@@ -191,33 +232,58 @@ class PlanEditorState extends State<PlanEditor> {
     _emit();
   }
 
-  void _start(PointerDownEvent e, Size size) {
-    if (_drawing != null) return;
-    _drawing = e.pointer;
-    final at = _snap(_toPlan(e.localPosition, size));
+  /// The finger has been held: the surface starts drawing here.
+  void _arm(Offset local, Size size) {
+    final at = _snap(_toPlan(local, size));
+    HapticFeedback.selectionClick();
     setState(() {
+      _armed = true;
       _from = at;
       _to = at;
     });
   }
 
-  void _move(PointerMoveEvent e, Size size) {
-    if (_drawing != e.pointer) return;
-    setState(() => _to = _snap(_toPlan(e.localPosition, size)));
+  void _drag(Offset local, Size size) {
+    if (!_armed) return;
+    setState(() => _to = _snap(_toPlan(local, size)));
   }
 
-  void _end(PointerEvent e) {
-    if (_drawing != e.pointer) return;
+  void _letGo() {
     final from = _from, to = _to;
-    _drawing = null;
     setState(() {
+      _armed = false;
       _from = null;
       _to = null;
     });
-    // A tap is not a line: a line with no length is not drawn.
+    // A hold is not a line: a line with no length is not drawn.
     if (from == null || to == null || (to - from).distance < 1e-9) return;
     _lines.add(PlanDrawnLine(a: from, b: to));
+    _undone.clear();
     _emit();
+  }
+
+  void _fingerDown(PointerDownEvent e) {
+    _fingers[e.pointer] = e.localPosition;
+    if (_fingers.length != 2) return;
+    final two = _fingers.values.toList();
+    _pinchBase = (two[0] - two[1]).distance;
+    _zoomAtPinchStart = _zoom;
+  }
+
+  void _fingerMove(PointerMoveEvent e) {
+    if (!_fingers.containsKey(e.pointer)) return;
+    _fingers[e.pointer] = e.localPosition;
+    if (_fingers.length < 2 || _pinchBase <= 0) return;
+    final two = _fingers.values.toList();
+    final now = (two[0] - two[1]).distance;
+    setState(
+      () => _zoom = (_zoomAtPinchStart * now / _pinchBase).clamp(0.4, 4.0),
+    );
+  }
+
+  void _fingerUp(PointerEvent e) {
+    _fingers.remove(e.pointer);
+    _pinchBase = 0;
   }
 
   @override
@@ -235,10 +301,10 @@ class PlanEditorState extends State<PlanEditor> {
           plot.height / widget.metresDeep,
         );
         return Listener(
-          onPointerDown: (e) => _start(e, size),
-          onPointerMove: (e) => _move(e, size),
-          onPointerUp: _end,
-          onPointerCancel: _end,
+          onPointerDown: _fingerDown,
+          onPointerMove: _fingerMove,
+          onPointerUp: _fingerUp,
+          onPointerCancel: _fingerUp,
           onPointerSignal: (e) {
             if (e is! PointerScrollEvent) return;
             setState(
@@ -248,17 +314,29 @@ class PlanEditorState extends State<PlanEditor> {
               ),
             );
           },
-          child: GestureDetector(
-            // Two fingers zoom; one draws. The scale gesture does not take the
-            // single finger, so the two never fight over the same pointer.
-            onScaleStart: (d) => _pinchStart = d.pointerCount >= 2 ? _zoom : 0,
-            onScaleUpdate: (d) {
-              if (_pinchStart == 0 || d.pointerCount < 2) return;
-              _pinchZoom = (_zoom * d.scale).clamp(0.4, 4.0);
-            },
-            onScaleEnd: (d) {
-              if (_pinchStart != 0) setState(() => _zoom = _pinchZoom);
-              _pinchStart = 0;
+          // Drawing is a long press and then a drag, and the long press is the
+          // only gesture the surface claims: a drag that starts moving belongs
+          // to the page, so scrolling over the surface scrolls and a wall he
+          // did not mean is never drawn. Two fingers zoom through the listener,
+          // which does not compete for the gesture at all.
+          child: RawGestureDetector(
+            gestures: {
+              LongPressGestureRecognizer:
+                  GestureRecognizerFactoryWithHandlers<
+                    LongPressGestureRecognizer
+                  >(
+                    () => LongPressGestureRecognizer(
+                      duration: const Duration(milliseconds: 200),
+                      debugOwner: this,
+                    ),
+                    (r) {
+                      r.onLongPressStart = (d) => _arm(d.localPosition, size);
+                      r.onLongPressMoveUpdate = (d) =>
+                          _drag(d.localPosition, size);
+                      r.onLongPressEnd = (d) => _letGo();
+                      r.onLongPressCancel = _letGo;
+                    },
+                  ),
             },
             child: CustomPaint(
               size: size,
@@ -266,6 +344,7 @@ class PlanEditorState extends State<PlanEditor> {
                 lines: _lines,
                 from: _from,
                 to: _to,
+                armed: _armed,
                 toScreen: _toScreen,
                 pixelsPerMetre: pixelsPerMetre,
                 snapM: widget.snapM,
@@ -288,6 +367,7 @@ class PlanEditorPainter extends CustomPainter {
     required this.lines,
     required this.from,
     required this.to,
+    this.armed = false,
     required this.toScreen,
     required this.pixelsPerMetre,
     required this.snapM,
@@ -299,6 +379,9 @@ class PlanEditorPainter extends CustomPainter {
 
   final List<PlanDrawnLine> lines;
   final Offset? from, to;
+
+  /// Whether the finger has been held long enough that this is a line.
+  final bool armed;
   final Offset Function(Offset m, Size size) toScreen;
 
   /// Pixels to the metre: the scale the grid is drawn at, and the one a drawn
@@ -442,6 +525,19 @@ class PlanEditorPainter extends CustomPainter {
     if (f != null && t != null) {
       final a = toScreen(f, size);
       final b = toScreen(t, size);
+      // The ring is the sign that the hold has taken: it is drawn before the
+      // line, so he knows the surface is listening before he moves his thumb.
+      if (armed) {
+        canvas.drawCircle(
+          a,
+          9,
+          Paint()
+            ..color = grid.withValues(alpha: 0.75)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2.0,
+        );
+        canvas.drawCircle(a, 2.0, Paint()..color = grid);
+      }
       final live = (t - f).distance;
       final paint = Paint()
         ..color = ink.withValues(alpha: 0.75)
