@@ -12,11 +12,26 @@ import 'package:material_ui/material_ui.dart';
 import '../layout_engine.dart';
 
 class SitePlanDrawing extends StatelessWidget {
-  const SitePlanDrawing({super.key, required this.suggestion, this.selected, this.onSelect});
+  const SitePlanDrawing({
+    super.key,
+    required this.suggestion,
+    this.selected,
+    this.onSelect,
+    this.columns,
+    this.onTapPoint,
+  });
 
   final LayoutSuggestion suggestion;
   final String? selected;
   final ValueChanged<String?>? onSelect;
+
+  /// The columns to draw, when the engineer has added or removed some since the
+  /// engine ran. Absent means the engine's own list.
+  final List<LayoutColumn>? columns;
+
+  /// A tap on empty plot, in the plot's own coordinates: where a column would
+  /// go if he put one there.
+  final ValueChanged<SitePoint>? onTapPoint;
 
   @override
   Widget build(BuildContext context) {
@@ -24,12 +39,16 @@ class SitePlanDrawing extends StatelessWidget {
       final size = Size(c.maxWidth, c.maxHeight);
       return GestureDetector(
         onTapUp: (d) {
-          final p = _SitePlanPainter(suggestion, selected);
+          final p = _SitePlanPainter(suggestion, selected, columns);
           final hit = p.columnAt(size, d.localPosition);
-          onSelect?.call(hit);
+          if (hit != null) {
+            onSelect?.call(hit);
+          } else {
+            onTapPoint?.call(p.toPlot(size, d.localPosition));
+          }
         },
         child: CustomPaint(
-          painter: _SitePlanPainter(suggestion, selected),
+          painter: _SitePlanPainter(suggestion, selected, columns),
           child: const SizedBox.expand(),
         ),
       );
@@ -38,10 +57,13 @@ class SitePlanDrawing extends StatelessWidget {
 }
 
 class _SitePlanPainter extends CustomPainter {
-  _SitePlanPainter(this.s, this.selected);
+  _SitePlanPainter(this.s, this.selected, [this.columns]);
 
   final LayoutSuggestion s;
   final String? selected;
+  final List<LayoutColumn>? columns;
+
+  List<LayoutColumn> get _columns => columns ?? s.columns;
 
   // The drawing palette is the section-drawing palette, not the card palette: a
   // plan is drawn on the sheet's dark ground in both themes.
@@ -130,7 +152,7 @@ class _SitePlanPainter extends CustomPainter {
     // The columns. A 350 mm square is drawn for legibility and is not a design
     // size; it is the same on every column so the plan reads as one grid.
     final side = (0.35 * _scale).clamp(6.0, 16.0);
-    for (final c in s.columns) {
+    for (final c in _columns) {
       final at = _p(c.at);
       final rect = Rect.fromCenter(center: at, width: side, height: side);
       final color = switch (c.kind) {
@@ -171,8 +193,8 @@ class _SitePlanPainter extends CustomPainter {
             ..color = _dim);
     }
 
-    if (s.columns.length <= 44) {
-      for (final c in s.columns) {
+    if (_columns.length <= 44) {
+      for (final c in _columns) {
         final at = _p(c.at);
         _text(canvas, c.id, Offset(at.dx + side / 2 + 2, at.dy - side / 2 - 2), 7.2, _dim,
             align: TextAlign.left, bold: c.id == selected);
@@ -300,7 +322,7 @@ class _SitePlanPainter extends CustomPainter {
     _fit(size);
     String? best;
     var bestD = 18.0;
-    for (final c in s.columns) {
+    for (final c in _columns) {
       final d = (_p(c.at) - at).distance;
       if (d < bestD) {
         bestD = d;
@@ -310,7 +332,14 @@ class _SitePlanPainter extends CustomPainter {
     return best;
   }
 
+  /// A screen point back in the plot's coordinates, which is what a hand-placed
+  /// column needs.
+  SitePoint toPlot(Size size, Offset at) {
+    _fit(size);
+    return SitePoint(_xMin + (at.dx - _ox) / _scale, _yMax - (at.dy - _oy) / _scale);
+  }
+
   @override
   bool shouldRepaint(covariant _SitePlanPainter old) =>
-      old.s != s || old.selected != selected;
+      old.s != s || old.selected != selected || old.columns != columns;
 }

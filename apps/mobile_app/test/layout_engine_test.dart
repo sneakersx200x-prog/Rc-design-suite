@@ -519,6 +519,41 @@ void main() {
     });
   });
 
+  group('hand edits', () {
+    test('the areas follow the columns that are on the plan', () {
+      final boundary = rectangleBoundary(20, 15);
+      final pts = [
+        const SitePoint(0, 0),
+        const SitePoint(20, 0),
+        const SitePoint(20, 15),
+        const SitePoint(0, 15),
+      ];
+      final four = tributaryAreas(boundary: boundary, points: pts);
+      expect(four.fold<double>(0, (a, b) => a + b), closeTo(300, 1e-6));
+      // Take one out: its area goes to the others, and the total is unchanged.
+      final three = tributaryAreas(boundary: boundary, points: pts.sublist(0, 3));
+      expect(three.fold<double>(0, (a, b) => a + b), closeTo(300, 1e-6));
+      expect(three.first, greaterThan(four.first));
+    });
+
+    test('a hand-placed column is refused where it cannot stand', () {
+      final boundary = rectangleBoundary(20, 15);
+      final existing = [const SitePoint(5, 5), const SitePoint(10, 5)];
+      expect(columnPlacementProblem(at: const SitePoint(15, 10), boundary: boundary, existing: existing), isNull);
+      expect(columnPlacementProblem(at: const SitePoint(25, 10), boundary: boundary, existing: existing), contains('outside'));
+      expect(columnPlacementProblem(at: const SitePoint(5.5, 5), boundary: boundary, existing: existing), contains('closer'));
+      final withOpening = columnPlacementProblem(
+        at: const SitePoint(15, 10),
+        boundary: boundary,
+        existing: existing,
+        openings: [
+          [const SitePoint(13, 8), const SitePoint(17, 8), const SitePoint(17, 12), const SitePoint(13, 12)]
+        ],
+      );
+      expect(withOpening, contains('opening'));
+    });
+  });
+
   group('the slope', () {
     test('drops the levels and leaves the plan alone', () {
       final flat = suggestColumnLayout(rectangle());

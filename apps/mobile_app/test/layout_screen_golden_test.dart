@@ -146,6 +146,28 @@ void main() {
     await expectLater(find.byType(LayoutScreen), matchesGoldenFile('goldens/layout_empty_12x18_slope3_ll5.png'));
   });
 
+  testWidgets('a column taken off stays off when the screen is opened again', (tester) async {
+    await pump(tester);
+    // Pick a column from the table, which returns to the plan with it selected.
+    await tester.tap(find.text('COLUMNS'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('C7'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Take this column off'), 200,
+        scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.text('Take this column off'));
+    await tester.pumpAndSettle();
+    expect(AppState.instance.text('layout', 'manualRemoved', ''), contains('C7'));
+
+    // Opening the screen again keeps his edit: 19 columns, not 20.
+    await tester.pumpWidget(const MaterialApp(home: LayoutScreen()));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('THE GRID'), 200, scrollable: find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
+    expect(find.text('19'), findsWidgets);
+    expect(find.textContaining('1 taken off'), findsOneWidget);
+  });
+
   testWidgets('an L-shaped plot', (tester) async {
     await pump(tester);
     await tester.tap(find.text('L shape'));

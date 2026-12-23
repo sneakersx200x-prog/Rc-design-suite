@@ -1591,6 +1591,54 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
   );
 }
 
+/// The area each of [points] carries: its Voronoi cell clipped to the plot, less
+/// any part of an opening. Used again after the engineer adds or removes a
+/// column by hand, so the areas stay the areas of the columns on the plan.
+List<double> tributaryAreas({
+  required List<SitePoint> boundary,
+  required List<SitePoint> points,
+  List<List<SitePoint>> openings = const [],
+}) {
+  final poly = _normaliseBoundary(boundary);
+  final out = <double>[];
+  for (var i = 0; i < points.length; i++) {
+    var cell = poly;
+    final ci = points[i];
+    for (var j = 0; j < points.length && cell.length >= 3; j++) {
+      if (i == j) continue;
+      final cj = points[j];
+      final mid = SitePoint((ci.x + cj.x) / 2, (ci.y + cj.y) / 2);
+      cell = _clipHalfPlane(cell, mid, SitePoint(mid.x - (cj.y - ci.y), mid.y + (cj.x - ci.x)), ci);
+    }
+    var area = polygonArea(cell);
+    for (final o in openings) {
+      final xs = [for (final p in o) p.x], ys = [for (final p in o) p.y];
+      if (xs.isEmpty || ys.isEmpty) continue;
+      area -= polygonArea(_clipToRect(cell, xs.reduce(math.min), ys.reduce(math.min), xs.reduce(math.max), ys.reduce(math.max)));
+    }
+    out.add(math.max(0.0, area));
+  }
+  return out;
+}
+
+/// Whether a hand-placed column is allowed where the engineer put it, and why
+/// not when it is not.
+String? columnPlacementProblem({
+  required SitePoint at,
+  required List<SitePoint> boundary,
+  required List<SitePoint> existing,
+  List<List<SitePoint>> openings = const [],
+  double spacingM = 1.20,
+}) {
+  final poly = _normaliseBoundary(boundary);
+  if (!pointInPolygon(poly, at)) return 'outside the plot';
+  if (openings.any((o) => pointInPolygon(o, at))) return 'inside the opening';
+  for (final e in existing) {
+    if (e.distanceTo(at) < spacingM - 1e-9) return 'closer than ${spacingM.toStringAsFixed(2)} m to a column';
+  }
+  return null;
+}
+
 /// Convenience for the shapes the screen offers.
 List<SitePoint> rectangleBoundary(double widthM, double depthM) => [
   SitePoint(0, 0),

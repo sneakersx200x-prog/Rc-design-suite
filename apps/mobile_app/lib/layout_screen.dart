@@ -33,6 +33,14 @@ class _LayoutScreenState extends State<LayoutScreen> {
   String _shape = 'rect';
   String? _selected;
 
+  /// What he changed by hand after the engine ran: columns he took off, and
+  /// columns he put down himself. They are kept in the project, so the screen
+  /// opens on the grid he left rather than on a fresh suggestion.
+  final Set<String> _removed = <String>{};
+  final List<SitePoint> _added = <SitePoint>[];
+  bool _addMode = false;
+  String? _placementNote;
+
   final _w = TextEditingController(text: '20');
   final _d = TextEditingController(text: '15');
   final _notchW = TextEditingController(text: '6');
@@ -57,30 +65,6 @@ class _LayoutScreenState extends State<LayoutScreen> {
     ),
   );
   late final _thickness = TextEditingController(
-<<<<<<< HEAD
-    text: AppState.instance.text(
-      'layout',
-      'thickness',
-      AppState.instance.text('slab', 'thickness', ''),
-    ),
-  );
-  late final _fy = TextEditingController(
-    text: AppState.instance.text(
-      'layout',
-      'fy',
-      AppState.instance.text('slab', 'fy', ''),
-    ),
-  );
-  late final _minBay = TextEditingController(
-    text: AppState.instance.text('layout', 'minBay', ''),
-  );
-  late final _slope = TextEditingController(
-    text: AppState.instance.text('layout', 'slope', ''),
-  );
-  late final _slopeDir = TextEditingController(
-    text: AppState.instance.text('layout', 'slopeDir', '0'),
-  );
-=======
       text: AppState.instance.text('layout', 'thickness', AppState.instance.text('slab', 'thickness', '')));
   late final _fy =
       TextEditingController(text: AppState.instance.text('layout', 'fy', AppState.instance.text('slab', 'fy', '')));
@@ -92,7 +76,78 @@ class _LayoutScreenState extends State<LayoutScreen> {
   late final _opY = TextEditingController(text: AppState.instance.text('layout', 'opY', ''));
   late final _opW = TextEditingController(text: AppState.instance.text('layout', 'opW', ''));
   late final _opD = TextEditingController(text: AppState.instance.text('layout', 'opD', ''));
->>>>>>> 0bdfab9 (Model and layout: name the plot, drop the schedule line, and take an opening)
+
+  @override
+  void initState() {
+    super.initState();
+    final removed = AppState.instance.text('layout', 'manualRemoved', '');
+    for (final id in removed.split(',')) {
+      if (id.trim().isNotEmpty) _removed.add(id.trim());
+    }
+    final added = AppState.instance.text('layout', 'manualAdded', '');
+    for (final chunk in added.split(';')) {
+      final f = chunk.split(',');
+      if (f.length != 2) continue;
+      final x = double.tryParse(f[0]), y = double.tryParse(f[1]);
+      if (x == null || y == null) continue;
+      _added.add(SitePoint(x, y));
+    }
+  }
+
+  void _saveEdits() {
+    AppState.instance.touch('layout', 'manualRemoved', _removed.join(','));
+    AppState.instance.touch('layout', 'manualAdded',
+        [for (final p in _added) '${p.x.toStringAsFixed(3)},${p.y.toStringAsFixed(3)}'].join(';'));
+    setState(() {});
+  }
+
+  /// The engine's columns, minus his deletions, plus his own - with the areas
+  /// recomputed, because a column taken off hands its area to its neighbours and
+  /// one put down takes a share of theirs.
+  List<LayoutColumn> _columnsOf(LayoutSuggestion s) {
+    final kept = s.columns.where((c) => !_removed.contains(c.id)).toList();
+    final points = [for (final c in kept) c.at, ..._added];
+    final areas = tributaryAreas(
+      boundary: s.boundary,
+      points: points,
+      openings: s.input.openings,
+    );
+    final out = <LayoutColumn>[];
+    for (var i = 0; i < points.length; i++) {
+      final isAdded = i >= kept.length;
+      final base = isAdded ? null : kept[i];
+      out.add(LayoutColumn(
+        id: base?.id ?? 'M${i - kept.length + 1}',
+        at: points[i],
+        kind: base?.kind ?? 'edge',
+        tributaryM2: areas[i],
+        liveLoadKN: areas[i] * (s.input.floors ?? 0) * (s.input.liveLoadKnm2 ?? 0),
+        levelOffsetM: base?.levelOffsetM ?? 0,
+        edgeDistanceM: base?.edgeDistanceM ?? 0,
+      ));
+    }
+    return out;
+  }
+
+  void _placeColumn(LayoutSuggestion s, SitePoint at) {
+    final cols = _columnsOf(s);
+    final problem = columnPlacementProblem(
+      at: at,
+      boundary: s.boundary,
+      existing: [for (final c in cols) c.at],
+      openings: s.input.openings,
+      spacingM: s.minSpacingM,
+    );
+    if (problem != null) {
+      setState(() => _placementNote = problem);
+      return;
+    }
+    setState(() {
+      _added.add(at);
+      _placementNote = null;
+    });
+    _saveEdits();
+  }
 
   @override
   void deactivate() {
@@ -103,27 +158,9 @@ class _LayoutScreenState extends State<LayoutScreen> {
   @override
   void dispose() {
     for (final c in [
-<<<<<<< HEAD
-      _w,
-      _d,
-      _notchW,
-      _notchD,
-      _base,
-      _height,
-      _apex,
-      _custom,
-      _floors,
-      _live,
-      _thickness,
-      _fy,
-      _minBay,
-      _slope,
-      _slopeDir,
-=======
       _w, _d, _notchW, _notchD, _base, _height, _apex, _custom,
       _floors, _live, _thickness, _fy, _minBay, _slope, _slopeDir,
       _opX, _opY, _opW, _opD,
->>>>>>> 0bdfab9 (Model and layout: name the plot, drop the schedule line, and take an opening)
     ]) {
       c.dispose();
     }
@@ -400,7 +437,12 @@ class _LayoutScreenState extends State<LayoutScreen> {
           child: SitePlanDrawing(
             suggestion: s,
             selected: _selected,
-            onSelect: (id) => setState(() => _selected = id),
+            columns: _columnsOf(s),
+            onSelect: (id) => setState(() {
+              _selected = id;
+              _placementNote = null;
+            }),
+            onTapPoint: _addMode ? (at) => _placeColumn(s, at) : null,
           ),
         ),
         const SizedBox(height: 8),
@@ -441,6 +483,44 @@ class _LayoutScreenState extends State<LayoutScreen> {
             color: context.palette.mutedDeep,
           ),
         ),
+        const SizedBox(height: 8),
+        Row(children: [
+          OutlinedButton(
+            onPressed: () => setState(() {
+              _addMode = !_addMode;
+              _placementNote = null;
+            }),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: _addMode ? MColors.blue500 : context.palette.inkSoft,
+              side: BorderSide(color: _addMode ? MColors.blue500 : context.palette.fill.withValues(alpha: 0.25)),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              minimumSize: const Size(0, 30),
+            ),
+            child: Text(
+              _addMode ? tr('TAP THE PLOT TO PLACE A COLUMN') : tr('ADD A COLUMN BY HAND'),
+              style: const TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontSize: 9,
+                  letterSpacing: 1.0,
+                  fontWeight: FontWeight.w700),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              _placementNote != null
+                  ? trf('Not placed: {0}.', [_placementNote!])
+                  : trf('{0} taken off, {1} added by hand.', ['${_removed.length}', '${_added.length}']),
+              style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 9,
+                  height: 1.35,
+                  color: _placementNote != null ? context.palette.fail : context.palette.mutedDeep),
+            ),
+          ),
+        ]),
         if (_selected != null) ...[
           const SizedBox(height: 10),
           _selectedColumn(s),
@@ -732,26 +812,10 @@ class _LayoutScreenState extends State<LayoutScreen> {
   }
 
   Widget _summary(LayoutSuggestion s) {
-<<<<<<< HEAD
-    return Row(
-      children: [
-        _metric(tr('Columns'), '${s.columnCount}'),
-        const SizedBox(width: 8),
-        _metric(tr('Bays'), '${s.baysU.length} × ${s.baysV.length}'),
-        const SizedBox(width: 8),
-        _metric(tr('Max bay'), '${s.longestBayM.toStringAsFixed(2)} m'),
-        const SizedBox(width: 8),
-        _metric(
-          tr('Slab'),
-          '${s.worstThicknessRequiredMm.toStringAsFixed(0)} mm',
-        ),
-      ],
-    );
-=======
     // Every tile carries where its number came from, in the same 8 pt line the
     // rest of the app uses for a cell reference.
     return Row(children: [
-      _metric(tr('Columns'), '${s.columnCount}', tr('computed')),
+      _metric(tr('Columns'), '${_columnsOf(s).length}', tr('on the plan')),
       const SizedBox(width: 8),
       _metric(tr('Bays'), '${s.baysU.length} × ${s.baysV.length}', tr('computed')),
       const SizedBox(width: 8),
@@ -759,7 +823,6 @@ class _LayoutScreenState extends State<LayoutScreen> {
       const SizedBox(width: 8),
       _metric(tr('Slab'), '${s.worstThicknessRequiredMm.toStringAsFixed(0)} mm', 'Eq 4-82 + Slabs!U'),
     ]);
->>>>>>> 4c72313 (Model: take the suggested grid with its levels and its column sizes)
   }
 
   Widget _metric(String label, String value, String source) {
@@ -791,23 +854,11 @@ class _LayoutScreenState extends State<LayoutScreen> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-<<<<<<< HEAD
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                color: context.palette.ink,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-          ],
-        ),
-=======
                   fontFamily: 'Manrope',
                   fontFamilyFallback: const ['NotoSansArabic'],
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  color: Sheet.p.ink,
+                  color: context.palette.ink,
                   fontFeatures: const [FontFeature.tabularFigures()])),
           const SizedBox(height: 2),
           Text(source,
@@ -818,18 +869,16 @@ class _LayoutScreenState extends State<LayoutScreen> {
                   fontFamilyFallback: const ['NotoSansArabic'],
                   fontSize: 7.5,
                   letterSpacing: 0.3,
-                  color: Sheet.p.mutedDeep)),
+                  color: context.palette.mutedDeep)),
         ]),
->>>>>>> 4c72313 (Model: take the suggested grid with its levels and its column sizes)
       ),
     );
   }
 
   Widget _selectedColumn(LayoutSuggestion s) {
-    final c = s.columns.firstWhere(
-      (c) => c.id == _selected,
-      orElse: () => s.columns.first,
-    );
+    final cols = _columnsOf(s);
+    if (cols.isEmpty) return const SizedBox.shrink();
+    final c = cols.firstWhere((c) => c.id == _selected, orElse: () => cols.first);
     return Container(
       padding: const EdgeInsets.fromLTRB(13, 11, 13, 11),
       decoration: BoxDecoration(
@@ -880,11 +929,43 @@ class _LayoutScreenState extends State<LayoutScreen> {
               fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 10,
               height: 1.45,
-              color: context.palette.inkSoft,
+              color: context.palette.inkSoft),
+        ),
+        const SizedBox(height: 6),
+        Row(children: [
+          TextButton(
+            onPressed: () {
+              setState(() {
+                if (c.id.startsWith('M')) {
+                  final index = int.tryParse(c.id.substring(1));
+                  if (index != null && index - 1 < _added.length) _added.removeAt(index - 1);
+                } else {
+                  _removed.add(c.id);
+                }
+                _selected = null;
+              });
+              _saveEdits();
+            },
+            style: TextButton.styleFrom(
+              foregroundColor: context.palette.fail,
+              padding: EdgeInsets.zero,
+              minimumSize: const Size(0, 26),
             ),
+            child: Text(tr('Take this column off'),
+                style: const TextStyle(
+                    fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 10)),
           ),
-        ],
-      ),
+          const SizedBox(width: 12),
+          Text(
+            tr('Its area goes to the columns around it.'),
+            style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 8.5,
+                color: context.palette.mutedDeep),
+          ),
+        ]),
+      ]),
     );
   }
 
@@ -920,29 +1001,10 @@ class _LayoutScreenState extends State<LayoutScreen> {
   }
 
   Widget _takeIt(LayoutSuggestion s) {
-<<<<<<< HEAD
-    if (!s.fitsModelGrid) {
-      return Text(
-        tr(
-          'This grid is not a rectangle on the plot axes, so it is not offered to the Model screen: that grid is an '
-          'X and a Y list of spans, and straightening this one would change what you see here. The bays are printed '
-          'above for you to use.',
-        ),
-        style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
-          fontSize: 10,
-          height: 1.45,
-          color: context.palette.mutedDeep,
-        ),
-      );
-    }
-=======
     // Every shape transfers. A rectangle on the axes becomes the model's X and Y
     // spans; anything else - an L, a triangle, a grid turned off the axes -
     // transfers as the columns themselves, each with its own coordinate, which
     // is what the model now holds.
->>>>>>> e213604 (Model: an irregular plot transfers and is drawn as the plot it is)
     return SizedBox(
       width: double.infinity,
       child: OutlinedButton(
@@ -983,7 +1045,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
       ];
     }
     return [
-      SectionLabel(tr('EVERY COLUMN'), trailing: '${s.columnCount}'),
+      SectionLabel(tr('EVERY COLUMN'), trailing: '${_columnsOf(s).length}'),
       const SizedBox(height: 4),
       Row(children: [
         SizedBox(width: 34, child: Text(tr('No.'), style: _head())),
@@ -995,7 +1057,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
           Expanded(flex: 3, child: Text(tr('base'), style: _head(), textAlign: TextAlign.right)),
       ]),
       const SizedBox(height: 4),
-      for (final c in s.columns)
+      for (final c in _columnsOf(s))
         InkWell(
           onTap: () => setState(() {
             _selected = c.id;
