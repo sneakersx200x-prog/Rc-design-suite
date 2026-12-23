@@ -287,6 +287,7 @@ const Map<String, String> _ar = {
   'Stirrup steel': 'حديد الكانات',
   'Tie cut length, one': 'طول الكانة الواحدة',
   'THE TIE': 'الكانة',
+  'tie {0} @ {1}/{2}   ·   {3} no.   ·   {4} m': 'كانة {0} بتباعد {1}/{2}   ·   عدد {3}   ·   {4} م',
   'square': 'مربعة',
   'rectangle': 'مستطيلة',
   'circular': 'دائرية',
