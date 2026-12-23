@@ -53,3 +53,25 @@ against 750 mm available, on all twelve. The app therefore states one governing 
 and keeps the per-face explanation on screen in one line, with the tension route shown as a note on
 the module rather than against every row. If a future workbook does put a base in tension, the
 per-face split above still applies.
+## EN-3 A bay is bounded by the slab at that bay's own aspect ratio (site layout)
+
+**Rule.** The largest bay a column grid may use is the short span a solid slab of the chosen
+thickness carries, and the aspect ratio enters that number: the workbook's expression
+`t = s (0.85 + fy/1600) / (15 + 25/(L/S) + 10 beta_p)` gives 5.09 m for a square 140 mm panel and
+3.50 m at 2:1. Sizing the grid on the square-panel figure alone would pass a 5.0 x 7.5 m bay whose
+slab needs 200 mm, so the bay search is run per candidate bay count, at that count's own ratio.
+
+**Why it is not a guess.** The expression is the one `lib/slab_two_way.dart` designs with
+(workbook Slabs!U with beta_p from ECP 203-2025 Eq 4-82). `layout_engine_test.dart` asserts the two
+produce the same required thickness on four continuity cases, so a bay the layout calls acceptable is
+one the slab engine also accepts; if that ever stops being true the test fails rather than a drawing
+being issued.
+
+**Rule.** `beta_p = 0` (an interior panel, continuous on all four edges) is the bound the grid is
+planned against, because it is the thickest requirement any panel in a grid can have. A plot that
+fits in one bay each way has no interior panel, so the bound is recomputed once at `beta_p = 1`.
+
+**Rule.** A panel cut by the plot boundary is checked on its bounding box, which is conservative,
+and is not called a one-way panel: a triangle cut out of a square bay is not a 2:1 panel. Only a
+panel that fills its box can trip the 2:1 limit, which is where the one-way route (Table 4-10,
+p.4-65) takes over and the two-way expression above no longer applies.

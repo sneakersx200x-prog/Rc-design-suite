@@ -68,7 +68,8 @@ const Map<String, String> _ar = {
   'under': 'أقل من',
   'maximum, not a solution': 'الحد الأقصى — مش حل',
   'BEAMS': 'الكمرات',
-  "No walls in this project yet: the diagram is the wall's, so there is nothing to draw.": 'مفيش حوائط في المشروع ده لسه: المنحنى منحنى الحائط، فمفيش حاجة تترسم.',
+  "No walls in this project yet: the diagram is the wall's, so there is nothing to draw.":
+      'مفيش حوائط في المشروع ده لسه: المنحنى منحنى الحائط، فمفيش حاجة تترسم.',
   "The wall's moment route is the column section (cl. 6-4-2 to 6-4-6). Shear is not on this diagram: section 6-5 has one clause for it and no screen computes it.": 'مسار العزم للحائط هو مقطع العمود (٦-٤-٢ لـ٦-٤-٦). والقص مش على الرسم ده: القسم ٦-٥ فيه بند واحد له، ومفيش شاشة بتحسبه.',
   'the section carries at this axial': 'المقطع بيشيل عند الحمل ده',
   'sagging': 'ساج',
@@ -80,12 +81,15 @@ const Map<String, String> _ar = {
   'concrete alone': 'الخرسانة لوحدها',
   'ceiling (Eq 4-27)': 'السقف (٤-٢٧)',
   'No beam lines in this project yet.': 'مفيش خطوط كمرات في المشروع ده لسه.',
-  "the ring is the engine's, from this section and this load": 'التسليح من المحرك، من المقطع والحمل دول',
-  'raised for slenderness and the minimum eccentricity, which is what the row checks': 'مرفوع للنحافة وللانحراف الأدنى، وده اللي السطر بيفحصه',
+  "the ring is the engine's, from this section and this load":
+      'التسليح من المحرك، من المقطع والحمل دول',
+  'raised for slenderness and the minimum eccentricity, which is what the row checks':
+      'مرفوع للنحافة وللانحراف الأدنى، وده اللي السطر بيفحصه',
   'the axial alone is': 'الحمل المحوري لوحده',
   'the axial is': 'الحمل المحوري',
   'its capacity': 'من قدرته',
-  'the chord is the biaxial check; the row is governed by': 'الخط هو فحص الاتجاهين؛ والسطر بيحكم فيه',
+  'the chord is the biaxial check; the row is governed by':
+      'الخط هو فحص الاتجاهين؛ والسطر بيحكم فيه',
   'this chord': 'الخط ده',
   'inside at': 'جوه عند',
   'still outside at': 'لسه بره عند',
@@ -1013,6 +1017,64 @@ const Map<String, String> _ar = {
   'The release file is not there.': 'ملف الإصدار مش موجود.',
   'No room on the phone for it.': 'مفيش مساحة على الموبايل.',
   'The server answered with an error.': 'السيرفر رد بخطأ.',
+  // Site layout — the empty-model module. Keys are the English the screen
+  // passes to tr(); a key that is missing prints its English, which is visible
+  // in a render rather than silently blank.
+  'Site': 'الموقع',
+  'Columns from the plot': 'أعمدة من قطعة الأرض',
+  'Site layout': 'توزيع الموقع',
+  'COLUMNS': 'الأعمدة',
+  'WHY': 'السبب',
+  'SUGGESTION': 'اقتراح',
+  'THE PLOT': 'قطعة الأرض',
+  'THE INPUTS': 'المدخلات',
+  'WHY THIS GRID': 'ليه الشبكة دي',
+  'WHAT DOES NOT HOLD': 'اللي مش متماسك',
+  'WHAT THIS MODULE DOES NOT DO': 'اللي الموديول ده مش بيعمله',
+  'Rectangle': 'مستطيل',
+  'L shape': 'شكل L',
+  'Triangle': 'مثلث',
+  'Corners': 'إحداثيات',
+  'Notch width': 'عرض القص',
+  'Notch depth': 'عمق القص',
+  'Base': 'القاعدة',
+  'Height': 'الارتفاع',
+  'Apex from the left end': 'الرأس من الطرف الشمال',
+  'Steel grade  fy': 'رتبة الحديد fy',
+  'Smallest bay, if you want one': 'أصغر بحر، لو عايزه',
+  'Ground slope': 'ميل الأرض',
+  'The ground falls towards': 'الميل ناحية',
+  'Bays': 'البحور',
+  'Max bay': 'أكبر بحر',
+  'EVERY COLUMN': 'كل عمود',
+  'kind': 'النوع',
+  'x, y': 'س، ص',
+  'live': 'حي',
+  'Take this grid into the model': 'خد الشبكة دي في الموديل',
+  'A suggestion, not a design. Nothing here is written into the model: this is a proposed grid for you to take, change or throw away.': 'اقتراح، مش تصميم. مفيش حاجة هنا بتتكتب في الموديل: دي شبكة مقترحة تاخدها أو تعدلها أو ترميها.',
+  'Suggest a grid from the plot': 'اقترح شبكة من قطعة الأرض',
+  'The plot is not a closed shape yet.': 'قطعة الأرض لسه مش شكل مقفول.',
+  'No grid is suggested until these are in:':
+      'مفيش اقتراح شبكة قبل ما دول يتحطوا:',
+  'The plot needs at least three corners.':
+      'قطعة الأرض محتاجة ٣ زوايا على الأقل.',
+  'The plot boundary crosses itself, so it has no area to lay out.':
+      'حدود قطعة الأرض بتتقاطع مع نفسها، فمفيش مساحة تتوزع.',
+  'The plot area is under 1 m2.': 'مساحة الأرض أقل من ١ م².',
+  'Number of floors is missing.': 'عدد الأدوار ناقص.',
+  'Live load is missing.': 'الحمل الحي ناقص.',
+  'Slab thickness is missing.': 'سمك البلاطة ناقص.',
+  'Steel grade fy is missing.': 'رتبة الحديد fy ناقصة.',
+  'Concrete grade fcu is missing.': 'رتبة الخرسانة fcu ناقصة.',
+  'The minimum bay you set is not a length.': 'أصغر بحر اللي حطيته مش طول.',
+  'A slope was entered without the direction it falls in.':
+      'الميل اتكتب من غير الاتجاه اللي بينزل فيه.',
+  'the loads screen holds the project value': 'شاشة الأحمال هي مصدر القيمة',
+  'what the bay is measured against': 'البحر بيتقاس عليها',
+  'left blank: no lower limit is applied': 'فاضية: مفيش حد أدنى',
+  'blank: the plot is taken as level': 'فاضية: الأرض بتتحسب مستوية',
+  '0 is +x, 90 is +y; used only when a slope is entered':
+      '٠ يعني +س، و٩٠ يعني +ص؛ بتتحسب لما الميل يتكتب بس',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

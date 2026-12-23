@@ -36,6 +36,7 @@ import '../punching_screen.dart';
 import 'iso_frame.dart';
 import 'module_glyphs.dart';
 import '../loads_screen.dart';
+import '../layout_screen.dart';
 import '../plan_screen.dart';
 import 'tokens.dart';
 import '../reports_screen.dart';
@@ -298,11 +299,32 @@ class _HomePremiumState extends State<HomePremium> {
                           title: tr('Charts'),
                           subtitle: tr('Interaction, live'),
                           icon: Icons.show_chart,
-                          onTap: () => Navigator.of(context).push(
-                            appRoute<void>((_) => const ChartsScreen()),
-                          ),
+                          onTap: () => Navigator.of(
+                            context,
+                          ).push(appRoute<void>((_) => const ChartsScreen())),
                         ),
                       ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      // The empty-model entry: a plot in, a suggested column
+                      // grid out. It writes the pairs into the project and
+                      // nothing else; no grid reaches his model without him
+                      // accepting it.
+                      Expanded(
+                        child: _DesignPage(
+                          title: tr('Site'),
+                          subtitle: tr('Columns from the plot'),
+                          icon: Icons.architecture_outlined,
+                          onTap: () => Navigator.of(
+                            context,
+                          ).push(appRoute<void>((_) => const LayoutScreen())),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      const Expanded(child: SizedBox()),
                     ],
                   ),
 

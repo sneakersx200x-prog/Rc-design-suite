@@ -9,6 +9,8 @@ import 'building_screen.dart';
 import 'design/rectangle_plan.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
+import 'layout_engine.dart';
+import 'layout_screen.dart';
 import 'loads_engine.dart';
 import 'number_input.dart';
 import 'app_route.dart';
@@ -269,6 +271,62 @@ class _PlanScreenState extends State<PlanScreen> {
     ];
   }
 
+  void _setTotal(bool across, double metres) {
+    final list = across ? _x : _y;
+    final current = list
+        .map((c) => double.tryParse(c.text.trim()) ?? 0)
+        .where((v) => v > 0)
+        .toList();
+    if (current.isEmpty || metres <= 0) return;
+    final total = current.fold<double>(0, (a, b) => a + b);
+    setState(() {
+      for (var i = 0; i < list.length; i++) {
+        list[i].text = (current[i] * metres / total).toStringAsFixed(2);
+      }
+    });
+  }
+
+  /// The empty-model path: take the plot, get a suggested grid, and put its
+  /// spans into this screen's own X and Y lists. Only a grid that is a plain
+  /// rectangle on the axes comes back at all; the suggestion screen says so
+  /// itself when it does not.
+  Future<void> _suggestGrid() async {
+    final s = await Navigator.of(context).push<LayoutSuggestion>(
+      MaterialPageRoute<LayoutSuggestion>(builder: (_) => const LayoutScreen()),
+    );
+    if (s == null || !mounted) return;
+    // A grid turned 90 degrees is the same grid with the two axes swapped.
+    final acrossX = s.angleDeg.abs() < 45;
+    final xs = acrossX ? s.baysU : s.baysV;
+    final ys = acrossX ? s.baysV : s.baysU;
+    setState(() {
+      _applySpans(_x, xs);
+      _applySpans(_y, ys);
+    });
+  }
+
+  void _applySpans(List<TextEditingController> list, List<double> spans) {
+    final dropped = <TextEditingController>[];
+    while (list.length > spans.length) {
+      dropped.add(list.removeLast());
+    }
+    while (list.length < spans.length) {
+      list.add(TextEditingController());
+    }
+    for (var i = 0; i < spans.length; i++) {
+      list[i].text = spans[i].toStringAsFixed(2);
+    }
+    // The fields holding these are gone by the end of this frame; disposing them
+    // any earlier would pull a controller out from under a live TextField.
+    if (dropped.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        for (final c in dropped) {
+          c.dispose();
+        }
+      });
+    }
+  }
+
   List<Widget> _plan(BuildingModel m, List<ColumnNode> cols) {
     final live = m.columns
         .where((c) => !_off.contains('${c.i},${c.j}'))
@@ -388,6 +446,26 @@ class _PlanScreenState extends State<PlanScreen> {
           ),
         ),
       ],
+      SizedBox(
+        width: double.infinity,
+        child: OutlinedButton(
+          onPressed: _suggestGrid,
+          style: OutlinedButton.styleFrom(
+            foregroundColor: MColors.blue500,
+            side: BorderSide(color: MColors.blue500.withValues(alpha: 0.55)),
+            padding: const EdgeInsets.symmetric(vertical: 11),
+          ),
+          child: Text(
+            tr('Suggest a grid from the plot'),
+            style: const TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: ['NotoSansArabic'],
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+      ),
       const SizedBox(height: 16),
       SectionLabel('THE GRID', trailing: 'spans in metres'),
       const SizedBox(height: 8),
