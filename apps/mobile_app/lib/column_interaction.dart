@@ -507,7 +507,7 @@ class SteelLimit {
     required this.pct,
     required this.maxPct,
     required this.type,
-    this.minPct = 0.6,
+    this.minPct = 0.8,
     this.atLap = false,
   });
 
@@ -517,10 +517,12 @@ class SteelLimit {
   /// The ceiling, per cent of the gross concrete section.
   final double maxPct;
 
-  /// The floor: the engine's own minimum on the actual section, per cent of the
-  /// gross concrete section (`ColumnsConfig.muActive`, 0.60%). A ring under it
-  /// is not a design whatever the curve carries: the section is short of the
-  /// code's least steel, and the curve was drawn from the bars that are there.
+  /// The floor: ECP 203 cl. 6-4-7(a), p.6-55, 0.80% of the required concrete
+  /// section and never less than 0.60% of the actual one. The code does not
+  /// define the required section, and the recorded decision is that it is the
+  /// actual one (the sheet takes the column's dimensions as the input), so the
+  /// floor is 0.008 A_actual and the 0.006 term sits under it. A ring below it
+  /// is not a design whatever the curve carries.
   final double minPct;
 
   /// The column's position, which is what the ceiling depends on.
@@ -557,9 +559,8 @@ class SteelLimit {
   /// The floor, as the engine writes it: `max(0.008 A_required, 0.006 A_actual)`.
   /// Printed with the section's own numbers so the reader can check it.
   String get minSentence =>
-      'steel ${pct.toStringAsFixed(2)}% under the '
-      '${minPct.toStringAsFixed(2)}% floor on the actual section '
-      '(the engine\'s muActive; clause UNVERIFIED)';
+      'steel ${pct.toStringAsFixed(2)}% under the ${minPct.toStringAsFixed(2)}% '
+      'minimum (cl. 6-4-7(a), p.6-55)';
 
   /// Steel over the ceiling, as a multiple of it. Zero when inside.
   double get ratio => maxPct <= 1e-9 ? (pct > 0 ? 99 : 0) : pct / maxPct;

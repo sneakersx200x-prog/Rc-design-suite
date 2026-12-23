@@ -612,15 +612,17 @@ EquationRow steelMinimumRow({
   required double grossAreaMm2,
 }) => EquationRow(
   symbol: 'A_s,min',
-  equation: 'max(0.008 A_req, 0.006 A_g), taken on the actual section: 0.006 A_g',
+  equation:
+      'max(0.008 A_req, 0.006 A_act), with A_req taken as A_act: 0.008 A_act',
   substitution:
-      '0.006 × ${_n(grossAreaMm2, 0)} = ${_n(0.006 * grossAreaMm2, 0)} mm² '
-      '(${_n(minPct, 2)}%)  ·  provided ${_n(steelPct, 2)}%',
+      '0.008 × ${_n(grossAreaMm2, 0)} = ${_n(0.008 * grossAreaMm2, 0)} mm² '
+      '(${_n(minPct, 2)}%)  ·  provided ${_n(steelPct, 2)}% '
+      '(${_n(steelPct / 100 * grossAreaMm2, 0)} mm²)',
   result: steelPct < minPct - 1e-9
       ? 'UNDER-MINIMUM'
       : (steelPct > 4.0 ? 'over the ceiling' : 'above the floor'),
   unit: '',
-  source: 'UNVERIFIED: the engine\'s muMin/muActive, clause not checked',
+  source: 'ECP 203 cl. 6-4-7(a), p.6-55',
 );
 
 /// The steel ceiling on a column ring, for the page that prints it.

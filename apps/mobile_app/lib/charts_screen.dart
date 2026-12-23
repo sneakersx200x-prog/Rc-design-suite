@@ -272,7 +272,9 @@ class _ChartsScreenState extends State<ChartsScreen> {
               pct: _section.steelAreaMm2 / _section.grossAreaMm2 * 100,
               maxPct: g.steelMaxPct,
               type: g.type,
-              minPct: design.config.muActive * 100,
+              // The code's minimum on the actual section: 0.80%, since the
+              // required section is taken as the actual one.
+              minPct: design.config.muMin * 100,
             ),
             whatIf: _whatIf,
             onWhatIf: (on) => setState(() {

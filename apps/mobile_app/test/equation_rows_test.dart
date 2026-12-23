@@ -101,14 +101,16 @@ void main() {
       final limit = SteelLimit(pct: 0.48, maxPct: 4, type: ColumnType.interior);
       expect(limit.under, isTrue);
       expect(limit.over, isFalse);
-      expect(limit.minSentence, contains('0.60%'));
+      expect(limit.minSentence, contains('0.80%'));
+      expect(limit.minSentence, contains('6-4-7(a)'));
       final row = steelMinimumRow(
         steelPct: limit.pct,
         minPct: limit.minPct,
         grossAreaMm2: 500 * 500,
       );
       expect(row.result, 'UNDER-MINIMUM');
-      expect(row.substitution, contains('1500'));
+      expect(row.substitution, contains('2000'));
+      expect(row.source, contains('p.6-55'));
       expect(row.substitution, contains('0.48'));
       // The same row for a ring the code allows says so instead.
       final ok = steelMinimumRow(
