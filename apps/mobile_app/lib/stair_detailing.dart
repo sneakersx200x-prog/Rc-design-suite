@@ -937,6 +937,12 @@ class StairDetailer {
             'the same bar needs ${ld.toStringAsFixed(0)} mm. L_d is developed '
             'from the support face, Eq 4-66 (4-50); the hook factor 0.75 is '
             'table 4-7.',
+        'WARNING: The reference notes allow riser 180 mm and going 260 mm '
+            '(p. 3), and a flight width of 1200 mm (p. 4). Both are outside '
+            'BC 119/2008, so a stair built to those notes alone is not '
+            'compliant. The checks above stop it. A 1200 mm flight passes up '
+            'to four units on the floor and fails above that, where the code '
+            'asks more than 1200.',
         'The steel over each support is at the top face, because the moment '
             'there is negative: S2. The workbook row that reads a third of the '
             'midspan steel over the support is the bottom bars continuing past '

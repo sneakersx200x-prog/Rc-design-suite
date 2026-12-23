@@ -1157,17 +1157,36 @@ class _StairsScreenState extends State<StairsScreen> {
     );
   }
 
-  Widget _note(BuildContext context, String text) => Padding(
-    padding: const EdgeInsets.only(top: 6, bottom: 6),
-    child: Text(
-      text,
-      style: TextStyle(
-        fontSize: 10,
-        height: 1.5,
-        color: context.palette.mutedDeep,
+  Widget _note(BuildContext context, String text) {
+    // A note that starts with WARNING is not a note: it is something that can
+    // cost the engineer on site, so it is set in the review colour on its own
+    // band rather than in the grey the other sentences use.
+    final warn = text.startsWith('WARNING');
+    return Container(
+      margin: const EdgeInsets.only(top: 6, bottom: 6),
+      padding: warn
+          ? const EdgeInsets.symmetric(horizontal: 10, vertical: 8)
+          : EdgeInsets.zero,
+      decoration: warn
+          ? BoxDecoration(
+              color: MColors.review.withValues(alpha: 0.10),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: MColors.review.withValues(alpha: 0.35),
+              ),
+            )
+          : null,
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: warn ? 10.5 : 10,
+          height: 1.5,
+          fontWeight: warn ? FontWeight.w700 : FontWeight.w400,
+          color: warn ? MColors.review : context.palette.mutedDeep,
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   Widget _numField(
     BuildContext context,
