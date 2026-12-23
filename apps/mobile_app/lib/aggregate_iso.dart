@@ -13,7 +13,6 @@ import 'package:material_ui/material_ui.dart';
 import 'aggregate_engine.dart';
 import 'aggregate_iso_geometry.dart';
 import 'app_state.dart';
-import 'design/sheet_scaffold.dart';
 
 /// The drawing itself. [sizeMm] is the nominal maximum size, [angular] says
 /// whether the grains are crushed (sharp, uneven) or rounded (gravel).

@@ -10,6 +10,8 @@ import 'column_engine.dart';
 // footings. Both facts are carried in the result so the screen can say them.
 
 import 'dart:math' as math;
+
+import 'aggregate_engine.dart';
 import 'spacing_check.dart';
 
 import 'k_limits.dart';
@@ -73,8 +75,10 @@ class FootingsConfig {
 
   /// The same configuration with one pressure. Used where the boreholes decide
   /// the allowable and the rest of the config is the engineer's.
-  FootingsConfig copyWith({double? qAllow}) => FootingsConfig(
+  FootingsConfig copyWith({double? qAllow, double? nominalMaxAggMm}) =>
+      FootingsConfig(
         qAllow: qAllow ?? this.qAllow,
+        nominalMaxAggMm: nominalMaxAggMm ?? this.nominalMaxAggMm,
         soilDensity: soilDensity,
         foundingDepth: foundingDepth,
         assumedThicknessM: assumedThicknessM,

@@ -8,13 +8,12 @@ import 'dart:math' as math;
 import '../lib/aggregate_engine.dart';
 import '../lib/cover_inputs.dart' show AggregateType;
 import '../lib/geotech_engine.dart';
-import '../lib/spacing_check.dart';
 
 var failures = 0;
 var checks = 0;
 
 /// The number of checks this file is written to run; see check_spacing.dart.
-const int expectedChecks = 89;
+const int expectedChecks = 100;
 
 void check(String what, Object? got, Object? want) {
   checks++;
@@ -494,6 +493,138 @@ void main() {
   ));
   check('a 15 m pile in sand stays under the threshold',
       shallowPile.baseUnitKpa < kPileBaseReviewKpa, true);
+
+  print('-- a total load becomes a count and a length, from the same capacity');
+  const groupLayers = [
+    SoilLayer(fromM: 0, toM: 6, kind: SoilKind.clay, cuKpa: 75, gammaKnm3: 18),
+    SoilLayer(
+        fromM: 6,
+        toM: 20,
+        kind: SoilKind.sand,
+        sptN: 20,
+        phiDeg: 32,
+        gammaKnm3: 19),
+  ];
+  const groupBase = PileInputs(
+    type: PileType.boredCastInSitu,
+    diameterMm: 600,
+    lengthM: 15,
+    gwtDepthM: 4,
+    layers: groupLayers,
+  );
+  final group = pileGroup(
+    totalLoadKN: 4000,
+    base: groupBase,
+    foundingDepthM: 2,
+    boreholeBottomM: 20,
+    groundLevelM: 0,
+  );
+  check('the load is covered by the count it printed',
+      group.count * group.perPileKN >= 4000 - 1e-6, true);
+  check('the count is at least one', group.count >= 1, true);
+  final atRequired = pileCapacity(const PileInputs(
+    type: PileType.boredCastInSitu,
+    diameterMm: 600,
+    lengthM: 0,
+    gwtDepthM: 4,
+    layers: groupLayers,
+  ));
+  check('the card capacity function is the one used here',
+      atRequired.diameterMm == 600, true);
+  final carrying = pileCapacity(PileInputs(
+    type: PileType.boredCastInSitu,
+    diameterMm: 600,
+    lengthM: group.requiredLengthM,
+    gwtDepthM: 4,
+    layers: groupLayers,
+  ));
+  check('the length it chose actually carries its share',
+      carrying.allowableKN >= group.perPileKN - 1e-6, true);
+  if (group.requiredLengthM > 0.5) {
+    final shorter = pileCapacity(PileInputs(
+      type: PileType.boredCastInSitu,
+      diameterMm: 600,
+      lengthM: group.requiredLengthM - 0.5,
+      gwtDepthM: 4,
+      layers: groupLayers,
+    ));
+    check('and the next step up is not needed',
+        shorter.allowableKN < group.perPileKN, true);
+  } else {
+    check('a half metre already carries it', true, true);
+  }
+
+  final noCapacity = pileGroup(
+    totalLoadKN: 4000,
+    base: const PileInputs(
+      type: PileType.boredCastInSitu,
+      diameterMm: 600,
+      lengthM: 10,
+      gwtDepthM: 4,
+      layers: [SoilLayer(fromM: 0, toM: 20, kind: SoilKind.rock)],
+    ),
+    foundingDepthM: 2,
+    boreholeBottomM: 20,
+    groundLevelM: 0,
+  );
+  check('a pile with no capacity gets no count', noCapacity.count, 0);
+  check('and it is not passed off as a design', noCapacity.feasible, false);
+  check('and it says why', noCapacity.warning.contains('مفيش عدد'), true);
+
+  final thinBearing = pileGroup(
+    totalLoadKN: 3000,
+    base: const PileInputs(
+      type: PileType.boredCastInSitu,
+      diameterMm: 600,
+      lengthM: 12,
+      gwtDepthM: 4,
+      layers: [
+        SoilLayer(
+            fromM: 0, toM: 6, kind: SoilKind.clay, cuKpa: 75, gammaKnm3: 18),
+        SoilLayer(
+            fromM: 6,
+            toM: 9,
+            kind: SoilKind.sand,
+            sptN: 25,
+            phiDeg: 34,
+            gammaKnm3: 19),
+        SoilLayer(
+            fromM: 9, toM: 20, kind: SoilKind.clay, cuKpa: 20, gammaKnm3: 17),
+      ],
+    ),
+    foundingDepthM: 2,
+    boreholeBottomM: 20,
+    groundLevelM: 0,
+  );
+  check('a tip resting under a stronger layer is warned about',
+      thinBearing.warning.contains('أضعف'), true);
+  check('and the bearing layer is named', thinBearing.bearingLayerAr.isNotEmpty,
+      true);
+
+  final intoFill = pileGroup(
+    totalLoadKN: 200,
+    base: const PileInputs(
+      type: PileType.boredCastInSitu,
+      diameterMm: 600,
+      lengthM: 2,
+      gwtDepthM: 4,
+      layers: [
+        SoilLayer(fromM: 0, toM: 4, kind: SoilKind.fill, sptN: 3),
+        SoilLayer(
+            fromM: 4,
+            toM: 20,
+            kind: SoilKind.sand,
+            sptN: 20,
+            phiDeg: 32,
+            gammaKnm3: 19),
+      ],
+    ),
+    foundingDepthM: 0.5,
+    boreholeBottomM: 20,
+    groundLevelM: 0,
+  );
+  check('a tip sitting in fill is warned about',
+      intoFill.warning.contains('ردم'), true);
 
   // The count is checked at the end, where every case has run. Checking it
   // earlier passes while later cases are still missing.

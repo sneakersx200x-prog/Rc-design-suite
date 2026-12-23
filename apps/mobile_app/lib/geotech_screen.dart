@@ -49,6 +49,10 @@ class _GeotechScreenState extends State<GeotechScreen> {
   /// off as the engineer's own.
   late bool _pileTouched;
 
+  /// The total load the piles have to carry, kN. Zero means it is not
+  /// entered, and the count is not computed at all.
+  late double _totalLoadKN;
+
   @override
   void initState() {
     super.initState();
@@ -75,6 +79,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
     _nq = decoded?.pileNq ?? 30;
     _qbCap = decoded?.pileQbCap ?? 0;
     _pileTouched = decoded?.pileTouched ?? false;
+    _totalLoadKN = decoded?.pileTotalLoadKN ?? 0;
   }
 
   /// A sample profile, labelled as a sample on the card: it is a shape for the
@@ -149,6 +154,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
         pileNq: (m['pileNq'] as num?)?.toDouble() ?? 30,
         pileQbCap: (m['pileQbCap'] as num?)?.toDouble() ?? 0,
         pileTouched: m['pileTouched'] == true,
+        pileTotalLoadKN: (m['pileTotalLoad'] as num?)?.toDouble() ?? 0,
       );
     } catch (_) {
       return null;
@@ -196,6 +202,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
       'pileNq': _nq,
       'pileQbCap': _qbCap,
       'pileTouched': _pileTouched,
+      'pileTotalLoad': _totalLoadKN,
     };
     AppState.instance.touch('geotech', 'state', jsonEncode(m));
   }
@@ -575,6 +582,16 @@ class _GeotechScreenState extends State<GeotechScreen> {
                   .copyWith(color: p.ink, height: 1.5),
             ),
           ),
+          _NumField(
+            key: const ValueKey('pileTotalLoad'),
+            label: 'الحمل الكلي على الخوازيق (kN)',
+            value: _totalLoadKN,
+            source: 'من تحليل المبنى — صفر يعني العدد مش محسوب',
+            onChanged: (v) {
+              setState(() => _totalLoadKN = v);
+              _persist();
+            },
+          ),
           Text(
             'الطبقات اللي السعة محسوبة عليها هي طبقات جسة ${_current.id} '
             '(نفس الطبقات فوق، بمناسيبها وSPT)، ومقاسها اللي بتعدّله تحت.',
@@ -695,6 +712,74 @@ class _GeotechScreenState extends State<GeotechScreen> {
                 .meta
                 .copyWith(color: p.muted, height: 1.5),
           ),
+          if (_totalLoadKN > 0) ...[
+            const SizedBox(height: MSpace.md),
+            Builder(builder: (context) {
+              final g = pileGroup(
+                totalLoadKN: _totalLoadKN,
+                base: PileInputs(
+                  type: _type,
+                  diameterMm: _diameter,
+                  lengthM: _length,
+                  layers: _current.layers,
+                  gwtDepthM: _current.gwtDepthM,
+                  alphaOverride: _alpha,
+                  kOverride: _k,
+                  safetyFactor: _fs,
+                  nq: _nq,
+                  qbCapKpa: _qbCap,
+                ),
+                foundingDepthM: _founding,
+                boreholeBottomM: _current.bottomM,
+                groundLevelM: _current.groundLevelM,
+              );
+              return Container(
+                padding: const EdgeInsets.all(MSpace.md),
+                decoration: BoxDecoration(
+                  color: p.fill,
+                  borderRadius: BorderRadius.circular(MRadius.md),
+                  border: Border.all(
+                      color: g.feasible && g.warning.isEmpty
+                          ? p.hairline
+                          : p.review),
+                ),
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('من الحمل للعدد والطول',
+                          style: MTypeSheet.of(context).item.copyWith(
+                              color: p.ink, fontWeight: FontWeight.w700)),
+                      const SizedBox(height: 6),
+                      Text(g.line,
+                          style: MTypeSheet.of(context)
+                              .item
+                              .copyWith(color: p.ink, height: 1.5)),
+                      const SizedBox(height: 4),
+                      Text(
+                          'القاعدة في ${g.bearingLayerAr} · أقصى طول في الجسة '
+                          '${g.maxLengthM.toStringAsFixed(1)} م',
+                          style: MTypeSheet.of(context)
+                              .meta
+                              .copyWith(color: p.muted, height: 1.4)),
+                      if (g.warning.isNotEmpty) ...[
+                        const SizedBox(height: 6),
+                        Text(g.warning,
+                            style: MTypeSheet.of(context)
+                                .meta
+                                .copyWith(color: p.review, height: 1.5)),
+                      ],
+                      const SizedBox(height: 6),
+                      Text(
+                          'تقدير ممارسة (PRACTICE) — مش تصميم معتمد: العدد والطول '
+                          'بيتحسبوا بنفس معادلات السعة اللي فوق، والكود المصري ٢٠٣ '
+                          'مالوش بند خوازيق.',
+                          style: MTypeSheet.of(context)
+                              .meta
+                              .copyWith(color: p.muted, height: 1.5)),
+                    ]),
+              );
+            }),
+          ],
           const SizedBox(height: MSpace.md),
           Container(
             padding: const EdgeInsets.all(MSpace.md),
@@ -785,6 +870,7 @@ class _Stored {
     required this.pileNq,
     required this.pileQbCap,
     required this.pileTouched,
+    required this.pileTotalLoadKN,
   });
 
   final List<Borehole> holes;
@@ -795,11 +881,15 @@ class _Stored {
   final double pileDiameterMm, pileLengthM, pileAlpha, pileK;
   final double pileFs, pileNq, pileQbCap;
   final bool pileTouched;
+  final double pileTotalLoadKN;
 }
 
 class _Chip extends StatelessWidget {
   const _Chip(
-      {required this.text, required this.selected, required this.onTap});
+      {super.key,
+      required this.text,
+      required this.selected,
+      required this.onTap});
 
   final String text;
   final bool selected;
@@ -972,6 +1062,7 @@ class _LayerRow extends StatelessWidget {
 
 class _PileCard extends StatelessWidget {
   const _PileCard({
+    super.key,
     required this.info,
     required this.selected,
     required this.onTap,
@@ -1091,7 +1182,10 @@ class PilePainter extends CustomPainter {
 
 class _MiniNum extends StatefulWidget {
   const _MiniNum(
-      {required this.label, required this.value, required this.onChanged});
+      {super.key,
+      required this.label,
+      required this.value,
+      required this.onChanged});
 
   final String label;
   final double value;

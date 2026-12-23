@@ -806,6 +806,165 @@ class PileCapacityResult {
   final bool review;
 }
 
+/// What a total load needs: how many piles, how long, and where the tip lands.
+///
+/// The capacity it divides by is the same [pileCapacity] the card shows, at the
+/// same type, diameter and layers - so the number of piles and the capacity are
+/// never two different answers. Everything here is practice: no clause sets a
+/// pile's capacity, and none sets the spacing or the group.
+class PileGroupDesign {
+  const PileGroupDesign({
+    required this.totalLoadKN,
+    required this.count,
+    required this.perPileKN,
+    required this.requiredLengthM,
+    required this.tipDepthM,
+    required this.tipLevelM,
+    required this.bearingLayerAr,
+    required this.maxLengthM,
+    required this.maxAllowableKN,
+    required this.feasible,
+    required this.line,
+    required this.warning,
+  });
+
+  final double totalLoadKN;
+  final int count;
+  final double perPileKN;
+
+  /// The shortest length whose capacity carries [perPileKN], in metres below
+  /// the founding level. Where nothing carries it, this is the deepest the
+  /// borehole goes and [feasible] is false.
+  final double requiredLengthM;
+
+  final double tipDepthM;
+  final double tipLevelM;
+
+  /// The layer the tip sits in, named, so a tip resting in fill is visible.
+  final String bearingLayerAr;
+
+  final double maxLengthM;
+  final double maxAllowableKN;
+  final bool feasible;
+  final String line;
+
+  /// Empty where the design stands. Otherwise what has to change.
+  final String warning;
+}
+
+PileGroupDesign pileGroup({
+  required double totalLoadKN,
+  required PileInputs base,
+  required double foundingDepthM,
+  required double boreholeBottomM,
+  required double groundLevelM,
+  double stepM = 0.5,
+}) {
+  final maxLengthM = (boreholeBottomM - foundingDepthM) > 0
+      ? boreholeBottomM - foundingDepthM
+      : 0.0;
+
+  PileCapacityResult at(double lengthM) => pileCapacity(PileInputs(
+        type: base.type,
+        diameterMm: base.diameterMm,
+        lengthM: lengthM,
+        layers: base.layers,
+        gwtDepthM: base.gwtDepthM,
+        deltaRatio: base.deltaRatio,
+        nq: base.nq,
+        qbCapKpa: base.qbCapKpa,
+        safetyFactor: base.safetyFactor,
+        alphaOverride: base.alphaOverride,
+        kOverride: base.kOverride,
+      ));
+
+  // The count divides by the capacity at the length the engineer chose: that is
+  // the pile he is going to drive, not the best case the borehole allows.
+  final designCapacity = at(base.lengthM).allowableKN;
+  final count = designCapacity <= 0
+      ? 0
+      : math.max(1, (totalLoadKN / designCapacity).ceil());
+  final perPile = count == 0 ? 0.0 : totalLoadKN / count;
+
+  // The shortest pile that would carry its share. Reported, not applied: the
+  // length stays the engineer's.
+  var length = maxLengthM;
+  for (var l = stepM; l <= maxLengthM + 1e-9; l += stepM) {
+    if (at(l).allowableKN >= perPile - 1e-9) {
+      length = l;
+      break;
+    }
+  }
+
+  final designLayer = _layerAtDepth(base.layers, foundingDepthM + base.lengthM);
+  final tipDepth = foundingDepthM + length;
+  final tipLevel = groundLevelM - tipDepth;
+  final bearingLayerAr = designLayer?.kind.labelAr ?? 'مفيش طبقة عند القاعدة';
+
+  String n(double v) =>
+      v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
+
+  final line = count == 0
+      ? 'مفيش سعة عند الطول المكتوب — مفيش عدد يتقال'
+      : '${n(totalLoadKN)} kN على ${n(count.toDouble())} خازوق = '
+          '${n(perPile)} kN للخازوق. الطول اللي بيشيل النصيب ده ${n(length)} م '
+          'تحت منسوب التأسيس (قاعدة على منسوب ${n(tipLevel)})';
+
+  final warnings = <String>[];
+  if (count == 0) {
+    warnings.add(
+        'السعة عند الطول المكتوب صفر، فمفيش عدد: النوع أو الطول أو الطبقات '
+        'ناقصة مدخل. الرقم مش تصميم');
+  }
+  // The tip must not rest in a layer weaker than one the pile already passed
+  // through: that is a pile founded on the wrong stratum, and it is the case
+  // that looks fine on a capacity line and fails on site.
+  if (designLayer != null) {
+    double score(SoilLayer l) =>
+        l.kind.cohesive ? l.cuKpa : (l.kind == SoilKind.rock ? 400 : l.phiDeg);
+    final tipScore = score(designLayer);
+    SoilLayer? stronger;
+    for (final l in base.layers) {
+      if (l.toM > foundingDepthM + base.lengthM + 1e-9) break;
+      if (l.fromM < foundingDepthM - 1e-9) continue;
+      if (score(l) > tipScore * 1.2) stronger = l;
+    }
+    if (stronger != null) {
+      warnings.add('قاعدة الخازوق في ${designLayer.kind.labelAr}، وهي أضعف من '
+          '${stronger.kind.labelAr} اللي فوقها (${n(stronger.fromM)}–'
+          '${n(stronger.toM)} م) — الخازوق اخترق الطبقة الأقوى وارتكز على '
+          'الأضعف. الأفضل توقف الخازوق في الطبقة الأقوى أو تغيّر القطر');
+    }
+  }
+  if (designLayer != null && designLayer.kind == SoilKind.fill) {
+    warnings.add(
+        'قاعدة الخازوق واقعة في ${designLayer.kind.labelAr} — الارتكاز في ردم مش '
+        'ارتكاز، والطول لازم يزيد لحد طبقة حاملة');
+  }
+  if (designLayer != null &&
+      designLayer.kind.cohesive &&
+      designLayer.cuKpa <= 0) {
+    warnings.add(
+        'الطبقة اللي فيها القاعدة (${designLayer.kind.labelAr}) من غير c_u، '
+        'فالارتكاز محسوب على صفر — إدخل c_u من التقرير');
+  }
+
+  return PileGroupDesign(
+    totalLoadKN: totalLoadKN,
+    count: count,
+    perPileKN: perPile,
+    requiredLengthM: length,
+    tipDepthM: tipDepth,
+    tipLevelM: tipLevel,
+    bearingLayerAr: bearingLayerAr,
+    maxLengthM: maxLengthM,
+    maxAllowableKN: at(maxLengthM).allowableKN,
+    feasible: count > 0,
+    line: line,
+    warning: warnings.join(' · '),
+  );
+}
+
 PileCapacityResult pileCapacity(PileInputs i) {
   final info = pileTypes[i.type]!;
   final d = i.diameterMm / 1000.0;
