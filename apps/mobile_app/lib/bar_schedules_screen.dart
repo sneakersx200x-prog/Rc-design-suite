@@ -14,12 +14,15 @@ import 'bar_schedules.dart';
 import 'beam_loads.dart';
 import 'building_model.dart';
 import 'column_convergence.dart';
+import 'combined_footing_engine.dart';
 import 'design/bar_schedule_table.dart';
 import 'design/tokens.dart';
+import 'footing_engine.dart';
 import 'footings_project.dart';
 import 'pile_cap_project.dart';
 import 'l10n.dart';
 import 'loads_engine.dart';
+import 'pile_cap_engine.dart';
 import 'slab_engine.dart';
 import 'slab_two_way.dart';
 import 'wall_engine.dart';
@@ -69,6 +72,13 @@ class _ScheduleSet {
   int get uncountedRows =>
       all.fold(0, (a, s) => a + s.rows.where((r) => !r.counted).length);
   int get countedRows => all.fold(0, (a, s) => a + s.countedRows);
+
+  /// Elements whose own design comes from a sample or a default input.
+  int elementsWithGap(GapKind g) => all.where((s) => s.gap == g).length;
+
+  /// Rows that say, in their own kind, why they carry no number.
+  int rowsWithGap(GapKind g) =>
+      all.fold(0, (a, s) => a + s.rows.where((r) => r.gap == g).length);
 }
 
 class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
@@ -85,131 +95,7 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
     });
   }
 
-  Future<_ScheduleSet> _build() async {
-    final loads = computeLoads(referenceLoadsInputs());
-    final model = BuildingModel(designLoadKnm2: loads.ultimate);
-    final thicknessMm = model.slabThicknessM * 1000;
-
-    final slabs = <ElementSchedule>[];
-    for (final p in model.panels) {
-      final lx = p.x1 - p.x0;
-      final ly = p.y1 - p.y0;
-      final long = lx > ly ? lx : ly;
-      final short = lx > ly ? ly : lx;
-      if (short <= 0) {
-        slabs.add(notDesignedElementSchedule('slab panel', p.id));
-        continue;
-      }
-      if (long / short >= 2) {
-        // A one-way panel: the one-way engine designs it, and its steel per metre
-        // becomes a bar call through the app's own slab chooser.
-        final oneWay = designOneWayPanel(
-          spanM: short,
-          otherSpanM: long,
-          wu: loads.ultimate,
-          fcu: 30,
-          fy: 400,
-          thickness: thicknessMm,
-          cover: 20,
-          barDiameter: 10,
-          continuity: 1,
-        );
-        slabs.add(
-          oneWayPanelSchedule(
-            oneWay,
-            shortSpan: short,
-            longSpan: long,
-            code: p.id,
-          ),
-        );
-        continue;
-      }
-      final design = designTwoWaySolid(
-        shortSpan: short,
-        longSpan: long,
-        wuKnm2: loads.ultimate,
-        wDeadKnm2: loads.deadFloor,
-        wLiveKnm2: loads.liveFloor,
-        fcu: 30,
-        fy: 400,
-        coverMm: 20,
-        barMm: 10,
-        shortContinuity: 1,
-        longContinuity: 1,
-        thicknessOverrideMm: thicknessMm,
-      );
-      slabs.add(slabElementSchedule(design, code: p.id));
-    }
-
-    final beams = <ElementSchedule>[];
-    for (final line in model.beamLines) {
-      beams.addAll(
-        beamElementSchedules(model, line, designBeamLineWithLoads(model, line)),
-      );
-    }
-
-    final columns = <ElementSchedule>[];
-    for (final g in convergeColumns(model).design.groups) {
-      columns.add(columnElementSchedule(g));
-    }
-
-    // The footings are the app's own columns, designed on the engine - the same
-    // list the footings screen edits.
-    final footings = <ElementSchedule>[];
-    final footingDesign = FootingsProject.shared.design();
-    for (final f in footingDesign.results) {
-      footings.add(footingElementSchedule(footingDesign.config, f));
-    }
-
-    // The cap and the combined footing are not read from his file yet, so they
-    // are not scheduled rather than scheduled from a sample.
-    // The cap is the app's own, designed from the same numbers the cap screen
-    // edits. It used to be a row saying it was not read from his file yet; there
-    // is no file in this path now, so there is nothing to be waiting for.
-    final capDesign = PileCapProject.shared.design();
-    final caps = <ElementSchedule>[
-      pileCapElementSchedule(PileCapProject.shared.input, capDesign),
-    ];
-
-    final projectWallList = projectWalls();
-    final walls = <ElementSchedule>[
-      if (projectWallList == null || projectWallList.isEmpty)
-        notDesignedElementSchedule(
-          'walls',
-          '—',
-          reason: 'مفيش حوائط في المشروع، فمفيش جدول ليها.',
-        )
-      else
-        for (final w in designWalls(projectWallList, demoWallConfig))
-          wallElementSchedule(w),
-    ];
-
-    final combined = <ElementSchedule>[
-      notDesignedElementSchedule(
-        'combined footing',
-        '—',
-        reason: 'القاعدة المشتركة مش مقروءة من ملفه لسه، فمفيش جدول ليها.',
-      ),
-    ];
-
-    final others = <ElementSchedule>[
-      notDesignedElementSchedule('hollow-block slab', 'HB1'),
-      notDesignedElementSchedule('waffle slab', 'WF1'),
-      stairGapSchedule(),
-      notDesignedElementSchedule('tank', 'TK1'),
-    ];
-
-    return _ScheduleSet(
-      slabs: slabs,
-      beams: beams,
-      columns: columns,
-      footings: footings,
-      caps: caps,
-      walls: walls,
-      combined: combined,
-      others: others,
-    );
-  }
+  _ScheduleSet _build() => _buildScheduleSet();
 
   @override
   Widget build(BuildContext context) {
@@ -290,12 +176,31 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
           ),
           const SizedBox(height: 10),
           Wrap(
+            // The chips are RTL inside; the strip itself has to start on the
+            // right for an Arabic reader, or the headline number arrives last.
+            textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
             spacing: 18,
             runSpacing: 6,
             children: [
               _stat(tr('Elements'), '${set.all.length}'),
               _stat(tr('Bars counted'), '${set.countedRows}'),
               _stat(tr('Not counted'), '${set.uncountedRows}'),
+              _stat(
+                tr('Not built yet'),
+                '${set.elementsWithGap(GapKind.notBuiltYet)}',
+              ),
+              _stat(
+                tr('Not in either'),
+                '${set.elementsWithGap(GapKind.notInEither)}',
+              ),
+              _stat(
+                tr('No bar call'),
+                '${set.rowsWithGap(GapKind.noBarCall)}',
+              ),
+              _stat(
+                tr('Sample input'),
+                '${set.elementsWithGap(GapKind.sampleInput)}',
+              ),
               _stat(
                 tr('Steel in these rows'),
                 '${set.totalKg.toStringAsFixed(1)} kg',
@@ -368,12 +273,12 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
     ];
   }
 
+  /// Built from [GapKind] itself, so the legend cannot describe a label the rows
+  /// have stopped printing.
   Widget _closingNote() => Text(
-    tr(
-      'A row that prints no number is a row the app cannot count yet, and it says why where the '
-      'number would be. None of these lengths carries an anchorage or a lap that the app has not '
-      'transcribed, and no count is typed in anywhere: each one is the element\'s own engine\'s.',
-    ),
+    '${tr('A row that prints no number says which of these it is, in the label it carries:')} '
+    '${GapKind.values.map((g) => '${tr(g.label)} - ${tr(g.description)}').join('; ')}. '
+    '${tr('None of these lengths carries an anchorage or a lap the app has not transcribed, and no count is typed in anywhere: each one comes from the element\'s own engine.')}',
     style: TextStyle(
       fontFamily: 'Manrope',
       fontFamilyFallback: const ['NotoSansArabic'],
@@ -383,3 +288,158 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
     ),
   );
 }
+
+/// The page's own element list, built by the same code the page uses. A test
+/// walks it to prove every sentence it can print has an Arabic key.
+@visibleForTesting
+List<ElementSchedule> scheduleElementsForTest() => _buildScheduleSet().all;
+
+_ScheduleSet _buildScheduleSet() {
+    final loads = computeLoads(referenceLoadsInputs());
+    final model = BuildingModel(designLoadKnm2: loads.ultimate);
+    final thicknessMm = model.slabThicknessM * 1000;
+
+    final slabs = <ElementSchedule>[];
+    for (final p in model.panels) {
+      final lx = p.x1 - p.x0;
+      final ly = p.y1 - p.y0;
+      final long = lx > ly ? lx : ly;
+      final short = lx > ly ? ly : lx;
+      if (short <= 0) {
+        slabs.add(
+          notDesignedElementSchedule(
+            'slab panel',
+            p.id,
+            note: trf(
+              'the app has no slab panel design yet for this panel, so there is nothing to '
+              'count; his workbook designs slab systems on {0}, so this is a gap in the app',
+              ['البلاطات Slabs'],
+            ),
+          ),
+        );
+        continue;
+      }
+      if (long / short >= 2) {
+        // A one-way panel: the one-way engine designs it, and its steel per metre
+        // becomes a bar call through the app's own slab chooser.
+        final oneWay = designOneWayPanel(
+          spanM: short,
+          otherSpanM: long,
+          wu: loads.ultimate,
+          fcu: 30,
+          fy: 400,
+          thickness: thicknessMm,
+          cover: 20,
+          barDiameter: 10,
+          continuity: 1,
+        );
+        slabs.add(
+          oneWayPanelSchedule(
+            oneWay,
+            shortSpan: short,
+            longSpan: long,
+            code: p.id,
+          ),
+        );
+        continue;
+      }
+      final design = designTwoWaySolid(
+        shortSpan: short,
+        longSpan: long,
+        wuKnm2: loads.ultimate,
+        wDeadKnm2: loads.deadFloor,
+        wLiveKnm2: loads.liveFloor,
+        fcu: 30,
+        fy: 400,
+        coverMm: 20,
+        barMm: 10,
+        shortContinuity: 1,
+        longContinuity: 1,
+        thicknessOverrideMm: thicknessMm,
+      );
+      slabs.add(slabElementSchedule(design, code: p.id));
+    }
+
+    final beams = <ElementSchedule>[];
+    for (final line in model.beamLines) {
+      beams.addAll(
+        beamElementSchedules(model, line, designBeamLineWithLoads(model, line)),
+      );
+    }
+
+    final columns = <ElementSchedule>[];
+    for (final g in convergeColumns(model).design.groups) {
+      columns.add(columnElementSchedule(g));
+    }
+
+    // The footings are the list the footings screen edits - one source, so the
+    // page and the screen cannot disagree. The model seeding that list is later
+    // work; until it lands the engineer's own columns are the input.
+    final footings = <ElementSchedule>[];
+    final footingDesign = FootingsProject.shared.design();
+    for (final f in footingDesign.results) {
+      footings.add(footingElementSchedule(footingDesign.config, f));
+    }
+    if (footingDesign.results.isEmpty) {
+      footings.add(noFootingsInModelSchedule());
+    }
+
+    // The cap is the app's own too, from the same numbers the cap screen edits.
+    final capProject = PileCapProject.shared;
+    final caps = <ElementSchedule>[
+      pileCapElementSchedule(capProject.input, capProject.design()),
+    ];
+
+    final walls = <ElementSchedule>[
+      for (final w in designWalls(projectWalls() ?? demoWalls, demoWallConfig))
+        wallElementSchedule(w),
+    ];
+
+    final combined = <ElementSchedule>[
+      combinedFootingElementSchedule(
+        CombinedFootingDesign(const CombinedFootingInput()),
+      ),
+    ];
+
+    final others = <ElementSchedule>[
+      notDesignedElementSchedule(
+        'hollow-block slab',
+        'HB1',
+        note:
+            'the app has no hollow-block slab design yet, so there is nothing to count; his '
+            'workbook designs it on tab 6 «البلاطات Slabs», one of the four slab systems it '
+            'branches on, so this is a gap in the app, not a feature the product never had',
+      ),
+      notDesignedElementSchedule(
+        'waffle slab',
+        'WF1',
+        note:
+            'the app has no waffle slab design yet, so there is nothing to count; his workbook '
+            'designs it on tab 6 «البلاطات Slabs», one of the four slab systems it branches '
+            'on, so this is a gap in the app, not a feature the product never had',
+      ),
+      stairGapSchedule(),
+      notDesignedElementSchedule(
+        'tank',
+        'TK1',
+        gap: GapKind.notInEither,
+        note:
+            'neither product designs a tank: his workbook has no tank design sheet at all, '
+            'only an isolated calculator inside tab 23 «Engineering Formula Library» whose '
+            'own header says it reads from and feeds nothing (tab 26 «Chart» displays it and '
+            'tab 16 «القطاعات Sections» draws it). There is nothing to schedule in either '
+            'product, and no number is invented for it',
+      ),
+    ];
+
+    return _ScheduleSet(
+      slabs: slabs,
+      beams: beams,
+      columns: columns,
+      footings: footings,
+      caps: caps,
+      walls: walls,
+      combined: combined,
+      others: others,
+    );
+  }

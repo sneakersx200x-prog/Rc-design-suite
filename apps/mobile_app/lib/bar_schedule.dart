@@ -142,6 +142,49 @@ extension ScheduleShapeLetter on ScheduleShape {
   };
 }
 
+/// Why a row or an element carries no number: the three kinds of gap the set
+/// can honestly have. Naming the kind is what stops a gap in the app reading as
+/// a property of the building.
+enum GapKind {
+  /// The app has no design for this element yet, though his sheet designs it.
+  notBuiltYet,
+
+  /// Neither product designs this element: his workbook has no design sheet for
+  /// it either, so there is no gap to close.
+  notInEither,
+
+  /// The app designs the element, but the engine chooses no bar for this steel.
+  noBarCall,
+
+  /// The app designs the element from a sample or a default input, not from the
+  /// building itself.
+  sampleInput,
+}
+
+extension GapKindLabel on GapKind {
+  String get label => switch (this) {
+    GapKind.notBuiltYet => 'NOT BUILT YET',
+    GapKind.notInEither => 'NOT IN EITHER',
+    GapKind.noBarCall => 'NO BAR CALL',
+    GapKind.sampleInput => 'SAMPLE INPUT',
+  };
+
+  /// What the label means, in one clause. The page's legend is built from these
+  /// so it cannot describe a label the rows no longer print.
+  String get description => switch (this) {
+    GapKind.notBuiltYet =>
+      'the app has no design for that element yet, and the row names the workbook '
+          'tab where his does design it',
+    GapKind.notInEither =>
+      'neither product designs it, so there is no gap to close',
+    GapKind.noBarCall =>
+      'the element is designed, but its engine chooses no bar for that steel',
+    GapKind.sampleInput =>
+      'the element is designed from a sample or a default input, not from this '
+          'building',
+  };
+}
+
 /// One line of the schedule. Every bar the app can count is one of these; a bar
 /// it cannot count is also one of these, with [cannotCount] saying why in
 /// words, so the row is never silently absent and never carries a number the
@@ -157,6 +200,7 @@ class BarScheduleRow {
     this.spacingMm = 0,
     this.rule = '',
     this.cannotCount = '',
+    this.gap,
   });
 
   /// A row that states, in words, why it has no number.
@@ -165,6 +209,7 @@ class BarScheduleRow {
     required this.role,
     required this.cannotCount,
     this.rule = '',
+    this.gap,
   }) : diameterMm = 0,
        shape = ScheduleShape.straight,
        cutMm = 0,
@@ -200,6 +245,9 @@ class BarScheduleRow {
   /// it does not.
   final String cannotCount;
 
+  /// Which kind of gap the row is, when it is one. Null on a counted row.
+  final GapKind? gap;
+
   bool get counted => cannotCount.isEmpty && count > 0 && diameterMm > 0;
 
   /// Ø16, or Ø10@150 for a layer.
@@ -221,6 +269,7 @@ class ElementSchedule {
     required this.basis,
     required this.rows,
     this.notes = const [],
+    this.gap,
   });
 
   /// S1, X1, C1-G1, F1, PC1, CF1: the element's own name in the app.
@@ -234,6 +283,10 @@ class ElementSchedule {
 
   final List<BarScheduleRow> rows;
   final List<String> notes;
+
+  /// Set when the element itself is designed from a sample or default input, so
+  /// its counted rows cannot pass for the building's own.
+  final GapKind? gap;
 
   double get totalKg => rows.fold(0.0, (a, r) => a + r.weightKg);
   int get countedRows => rows.where((r) => r.counted).length;
