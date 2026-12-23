@@ -21,8 +21,6 @@ import 'design/bar_schedule_table.dart';
 import 'design/project_model.dart';
 import 'design/tokens.dart';
 import 'footing_engine.dart';
-import 'app_state.dart';
-import 'column_engine.dart';
 import 'l10n.dart';
 import 'loads_engine.dart';
 import 'pile_cap_engine.dart';
@@ -670,9 +668,10 @@ _ScheduleSet _buildScheduleSet(
   final thicknessMm = model.slabThicknessM * 1000;
   // What the project has set, and what it has not. The slabs below were
   // designed on a literal 30/400 and a 20 mm cover whatever the project held.
-  final materials = materialsFromAppState();
   final covers = coverReadinessFromAppState();
-  final unset = <String>[...covers.unset, ...materials.unset];
+  // The grades are checked above and the page is blank without them, so what is
+  // left to report is the cover, which the slabs read too.
+  final unset = <String>[...covers.unset];
 
   final slabs = <ElementSchedule>[];
   for (final p in model.panels) {
