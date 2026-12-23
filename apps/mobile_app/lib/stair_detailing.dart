@@ -613,7 +613,8 @@ class StairDetailer {
             '${StairRules.comfortMin.value.round()} to '
             '${StairRules.comfortMax.value.round()}',
         source:
-            'riser 170 mm and going 270 mm: ${StairRules.buildingCode}. '
+            'riser 170 mm and going 270 mm: ${StairRules.buildingCode} - the '
+            'building code, not ECP 2025, which has no stair clause. '
             'Riser 100 mm, going 320 mm and 2R + T: practice, no clause',
       ),
     );

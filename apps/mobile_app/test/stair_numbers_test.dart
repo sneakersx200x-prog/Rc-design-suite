@@ -309,6 +309,32 @@ void main() {
     expect(c.source, contains('practice'));
   });
 
+  test('at 3.10 m the going is chosen to pass 2R + T, not clamped at 270', () {
+    const si = StairSpaceInput(
+      floorHeightMm: 3100,
+      openingLengthMm: 4200,
+      openingWidthMm: 2600,
+    );
+    final s = StairSpaceSolver.solve(si);
+    expect(s.risersTotal, 19);
+    expect(s.riserMm, closeTo(3100 / 19, 1e-9)); // 163.16 mm
+    // 2 x 163.16 = 326.3, so the going that puts 2R + T at the middle of its
+    // band is 303.7 mm, inside 270 to 320. A going left at 270 would give
+    // 596.4 and fail a check the stair can pass.
+    expect(s.treadMm, closeTo(630 - 2 * s.riserMm, 1e-9));
+    expect(s.treadMm, inInclusiveRange(270, 320));
+    expect(s.comfortMm, closeTo(630, 1e-9));
+    expect(s.comfortMm, greaterThanOrEqualTo(StairRules.comfortMin.value));
+    expect(s.fits, isTrue);
+
+    final d = _detail(si, const StairInput());
+    for (final c in d.checks.where(
+      (c) => c.name == 'Riser, going and the comfort relation',
+    )) {
+      expect(c.passes, isTrue);
+    }
+  });
+
   test('a new floor height counts the risers again', () {
     // 2.664 m is 16 risers of 166.5; 3.10 m is 19 risers of 163.2. The count is
     // not carried over: it comes from the height every time.
