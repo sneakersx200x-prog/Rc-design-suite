@@ -319,6 +319,126 @@ RibbedTwoWayMoments? ribbedTwoWayMoments({
   );
 }
 
+/// The least bearing 6-2-2-4 p.6-15 allows a ribbed slab to sit on, in mm.
+const double kRibbedBearingMm = 200;
+
+/// What the spans entered for a panel give the design, under 6-2-1-1-1 p.6-3.
+class RibbedSpanCheck {
+  const RibbedSpanCheck({
+    required this.clearSpanM,
+    required this.ccSpanM,
+    required this.effectiveSpanM,
+    required this.governedBy,
+    required this.impossible,
+    required this.inconsistent,
+    this.fromColumnWidthsMm,
+  });
+
+  /// The clear span the engineer entered, in metres.
+  final double clearSpanM;
+
+  /// The centre-to-centre span: from the project grid, or entered.
+  final double ccSpanM;
+
+  /// The effective span the design is taken on, in metres.
+  final double effectiveSpanM;
+
+  /// Which term of 6-2-1-1-1 set the effective span.
+  final String governedBy;
+
+  /// The clear span is longer than the centre-to-centre span.
+  final bool impossible;
+
+  /// The column widths given do not add up to the centre-to-centre span.
+  final bool inconsistent;
+
+  /// What the column widths give, when they were given.
+  final double? fromColumnWidthsMm;
+
+  /// The design span is longer than the entered clear span, which is the
+  /// ordinary case: the moment taken on the clear span alone is the smaller.
+  bool get underConservative => effectiveSpanM > clearSpanM + 1e-9;
+
+  /// How far under, in per cent of the clear span's moment. The moment goes
+  /// with the span squared.
+  double get underPercent {
+    if (clearSpanM <= 0) return 0;
+    final r = effectiveSpanM / clearSpanM;
+    return (r * r - 1) * 100;
+  }
+
+  /// The sentence for the screen. Never empty.
+  String get caveat {
+    if (impossible) {
+      return 'the clear span ${clearSpanM.toStringAsFixed(2)} m is longer than '
+          'the centre-to-centre span ${ccSpanM.toStringAsFixed(2)} m: that '
+          'cannot be built, so the panel is not designed.';
+    }
+    final parts = <String>[
+      'the design span is the effective span of 6-2-1-1-1, '
+          '${(effectiveSpanM * 1000).toStringAsFixed(0)} mm '
+          '(${governedBy}), not the clear span '
+          '${(clearSpanM * 1000).toStringAsFixed(0)} mm',
+    ];
+    if (underConservative) {
+      parts.add(
+        'a moment taken on the clear span alone would be '
+        '${underPercent.toStringAsFixed(1)}% under this one',
+      );
+    }
+    if (inconsistent) {
+      parts.add(
+        'the centre-to-centre span ${(ccSpanM * 1000).toStringAsFixed(0)} mm '
+        'is not the clear span plus half of each column: the widths give '
+        '${fromColumnWidthsMm!.toStringAsFixed(0)} mm, so one of the two is '
+        'wrong',
+      );
+    }
+    // Each part after the first starts a sentence, so it starts with a capital.
+    final out = <String>[parts.first];
+    for (final part in parts.skip(1)) {
+      out.add('${part[0].toUpperCase()}${part.substring(1)}');
+    }
+    return '${out.join('. ')}.';
+  }
+}
+
+/// The span check of a panel, from the clear span, the centre-to-centre span
+/// and the column widths when they are known.
+///
+/// The centre-to-centre span is the project grid's when it has one; the widths
+/// are only used to check that the two agree, never to replace the grid.
+RibbedSpanCheck? ribbedSpanCheck({
+  required double clearSpanM,
+  required double ccSpanM,
+  required double depthMm,
+  List<double> columnWidthsMm = const [],
+}) {
+  if (clearSpanM <= 0 || ccSpanM <= 0 || depthMm <= 0) return null;
+  final impossible = clearSpanM > ccSpanM + 1e-9;
+  double? fromWidths;
+  var inconsistent = false;
+  if (columnWidthsMm.length >= 2) {
+    fromWidths =
+        clearSpanM * 1000 + (columnWidthsMm.first + columnWidthsMm.last) / 2;
+    inconsistent = (fromWidths - ccSpanM * 1000).abs() > 5;
+  }
+  final span = effectiveSpanMm(
+    clearSpanMm: clearSpanM * 1000,
+    slabThicknessMm: depthMm,
+    centreToCentreMm: ccSpanM * 1000,
+  );
+  return RibbedSpanCheck(
+    clearSpanM: clearSpanM,
+    ccSpanM: ccSpanM,
+    effectiveSpanM: (span?.mm ?? clearSpanM * 1000) / 1000,
+    governedBy: span?.governedBy ?? 'the clear span',
+    impossible: impossible,
+    inconsistent: inconsistent,
+    fromColumnWidthsMm: fromWidths,
+  );
+}
+
 /// A transverse rib requirement and the caveat that goes with it.
 class TransverseRibs {
   const TransverseRibs({required this.count, required this.caveat});
@@ -707,6 +827,8 @@ class RibbedPanelDesign {
     required this.topping,
     required this.transverse,
     required this.oneWay,
+    this.spanCheck,
+    this.bearingMm,
   });
 
   final RibbedDimensions dimensions;
@@ -715,6 +837,13 @@ class RibbedPanelDesign {
   /// of them; the panel is still designed, because a limit is a code question
   /// the engineer answers, not a crash.
   final List<RibLimitFailure> limitFailures;
+
+  /// The effective span of 6-2-1-1-1 and what it costs the moment, when the
+  /// centre-to-centre span is known.
+  final RibbedSpanCheck? spanCheck;
+
+  /// The bearing the panel sits on, when it is known. 6-2-2-4 asks for 200 mm.
+  final double? bearingMm;
 
   /// The two-way branch, when the panel is two-way. Null for a one-way panel.
   final RibbedTwoWayBranch? branch;
@@ -737,6 +866,7 @@ class RibbedPanelDesign {
   /// The screen prints these at the top. A caveat under a table is a caveat the
   /// reader has already used the table without.
   List<String> get caveats => [
+    if (spanCheck != null) spanCheck!.caveat,
     if (topping != null && topping!.missing.isNotEmpty) topping!.missing,
     if (transverse != null) transverse!.caveat,
     if (moments != null && moments!.interpolated)
@@ -747,6 +877,13 @@ class RibbedPanelDesign {
 
   /// Why it is refused, in words for the screen. Empty when it is not.
   String get refusalReason {
+    if (spanCheck != null && spanCheck!.impossible) return spanCheck!.caveat;
+    if (bearingMm != null && bearingMm! < kRibbedBearingMm) {
+      return 'The bearing is ${bearingMm!.toStringAsFixed(0)} mm. 6-2-2-4 '
+          'p.6-15 asks for a bearing of at least '
+          '${kRibbedBearingMm.toStringAsFixed(0)} mm, so the panel is not '
+          'designed on this one.';
+    }
     if (rib != null && topping != null && transverse != null) return '';
     if (rib != null && topping != null && transverse == null) {
       return 'The transverse rib cannot be sized: the main rib it copies has no '
@@ -777,7 +914,36 @@ RibbedPanelDesign ribbedPanelDesign({
   required double fcu,
   required double fy,
   required bool oneWay,
+  double? ccSpanShortM,
+  double? ccSpanLongM,
+  List<double> columnWidthsShortMm = const [],
+  List<double> columnWidthsLongMm = const [],
+  double? bearingMm,
 }) {
+  final spanCheck = ccSpanShortM == null
+      ? null
+      : ribbedSpanCheck(
+          clearSpanM: shortSpanM,
+          ccSpanM: ccSpanShortM,
+          depthMm: dimensions.depthMm,
+          columnWidthsMm: columnWidthsShortMm,
+        );
+  final spanCheckLong = ccSpanLongM == null
+      ? null
+      : ribbedSpanCheck(
+          clearSpanM: longSpanM,
+          ccSpanM: ccSpanLongM,
+          depthMm: dimensions.depthMm,
+          columnWidthsMm: columnWidthsLongMm,
+        );
+  // The moment is taken on the effective span, not the clear span: the clear
+  // span is the smaller of the two and gives the smaller moment.
+  final designShortM = spanCheck == null || spanCheck.impossible
+      ? shortSpanM
+      : spanCheck.effectiveSpanM;
+  final designLongM = spanCheckLong == null || spanCheckLong.impossible
+      ? longSpanM
+      : spanCheckLong.effectiveSpanM;
   final branch = oneWay
       ? null
       : ribbedTwoWayBranch(
@@ -787,8 +953,8 @@ RibbedPanelDesign ribbedPanelDesign({
   final moments = oneWay
       ? null
       : ribbedTwoWayMoments(
-          shortSpanM: shortSpanM,
-          longSpanM: longSpanM,
+          shortSpanM: designShortM,
+          longSpanM: designLongM,
           wuKnm2: wuKnm2,
           liveLoadKnm2: liveLoadKnm2,
           flangeComplete: flangeComplete,
@@ -796,7 +962,7 @@ RibbedPanelDesign ribbedPanelDesign({
         );
   // One-way: the rib carries the short span's moment on its own.
   final momentPerM = oneWay
-      ? wuKnm2 * shortSpanM * shortSpanM / 8
+      ? wuKnm2 * designShortM * designShortM / 8
       : (moments?.mShortKNmPerM.abs() ?? 0);
   final rib = oneWay || moments != null
       ? ribSteelFor(
@@ -837,5 +1003,7 @@ RibbedPanelDesign ribbedPanelDesign({
             spanM: longSpanM,
           ),
     oneWay: oneWay,
+    spanCheck: spanCheck,
+    bearingMm: bearingMm,
   );
 }

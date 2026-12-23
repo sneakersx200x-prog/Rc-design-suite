@@ -44,6 +44,9 @@ class _RibbedScreenState extends State<RibbedScreen> {
     if (_in('ribWidthMm') == null) 'rib width',
     if (_in('toppingMm') == null) 'topping thickness',
     if (_in('depthMm') == null) 'overall depth',
+    if (_in('ccShortSpanM') == null) 'centre-to-centre span, short direction',
+    if (_in('ccLongSpanM') == null) 'centre-to-centre span, long direction',
+    if (_in('bearingMm') == null) 'bearing',
   ];
 
   /// The panel, or null when this screen's own inputs are not all set.
@@ -71,6 +74,9 @@ class _RibbedScreenState extends State<RibbedScreen> {
       barMm: 12,
       fcu: materials.fcu!,
       fy: materials.fy!,
+      ccSpanShortM: _in('ccShortSpanM'),
+      ccSpanLongM: _in('ccLongSpanM'),
+      bearingMm: _in('bearingMm'),
       oneWay: long / short >= 2,
     );
   }
@@ -266,8 +272,11 @@ class _RibbedScreenState extends State<RibbedScreen> {
         spacing: 10,
         runSpacing: 10,
         children: [
-          _num('Short span m', 'shortSpanM'),
-          _num('Long span m', 'longSpanM'),
+          _num('Clear short m', 'shortSpanM'),
+          _num('Clear long m', 'longSpanM'),
+          _num('C/c short m', 'ccShortSpanM'),
+          _num('C/c long m', 'ccLongSpanM'),
+          _num('Bearing mm', 'bearingMm'),
           _num('Live kN/m²', 'liveKnm2'),
           _num('Rib spacing mm', 'ribSpacingMm'),
           _num('Rib width mm', 'ribWidthMm'),

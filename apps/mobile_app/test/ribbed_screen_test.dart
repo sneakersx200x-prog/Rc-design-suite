@@ -52,6 +52,11 @@ void _project({bool panel = false}) {
           'ribWidthMm': 120.0,
           'toppingMm': 70.0,
           'depthMm': 300.0,
+          // The clear span is 5.00 m on a 400 mm column: 5.40 m centre to
+          // centre, and the design span is 6-2-1-1's effective span.
+          'ccShortSpanM': 5.4,
+          'ccLongSpanM': 7.4,
+          'bearingMm': 250.0,
           'flange': 'complete',
         },
     },
