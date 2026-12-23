@@ -147,6 +147,15 @@ void main() {
     // The row above the detail prints the same length, in millimetres.
     expect(printed, contains(tie.cutLengthMm.toStringAsFixed(0)));
 
+    // The first tie's distance is printed, and it is the engine's half spacing.
+    expect(
+        printed,
+        contains(trf('The first tie sits half an end spacing off the face - {0} mm here - so it is not on '
+            'the beam soffit where the beam\'s own bars run. The 2025 print we hold gives no '
+            'explicit dimension for this, so it is a detailing principle (أصل تفصيل), not a cited '
+            'clause; it changes no quantity, because the zone takes the same number of ties.',
+            [sym((tie.spacingEndMm / 2).toStringAsFixed(0))])));
+
     // The zones the elevation draws and the count in the table are one sum.
     expect(tie.count, tie.countFromZones);
     expect(
