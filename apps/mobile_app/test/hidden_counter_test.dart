@@ -53,18 +53,19 @@ String? _hidden(WidgetTester tester) {
 }
 
 int _countIn(String line) =>
-    int.parse(RegExp(r'not drawn: (\d+) of').firstMatch(line)!.group(1)!);
+    int.parse(RegExp(r'not drawn: (\d+)/').firstMatch(line)!.group(1)!);
 
 Slider _level(WidgetTester tester) =>
     tester.widgetList<Slider>(find.byType(Slider)).last;
-
 
 /// A cut is a promise about every box on the screen: nothing stands above the
 /// plane. This walks the drawing the screen is showing and reports the first
 /// box that breaks it, so a plane that leaks at one level cannot pass because
 /// the picture happens to look right.
 void _nothingAbove(WidgetTester tester, double level) {
-  final above = _painter(tester).boxes.where((b) => b.z1 > level + 0.001).toList();
+  final above = _painter(tester).boxes
+      .where((b) => b.z1 > level + 0.001)
+      .toList();
   if (above.isEmpty) return;
   final b = above.first;
   fail(
