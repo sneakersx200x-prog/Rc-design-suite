@@ -441,7 +441,12 @@ class _ColumnPickerState extends State<_ColumnPicker> {
         bestCentre = off;
       }
     }
-    final target = left[bestStart].clamp(0.0, maxOffset);
+    // The last chip's boundary can sit past the furthest the strip scrolls. Then
+    // there is no boundary to stop on and the strip goes to its end, where the
+    // last chips are whole.
+    final target = bestFill < 0
+        ? maxOffset
+        : left[bestStart].clamp(0.0, maxOffset);
     if ((_scroll.offset - target).abs() > 0.5) _scroll.jumpTo(target);
   }
 

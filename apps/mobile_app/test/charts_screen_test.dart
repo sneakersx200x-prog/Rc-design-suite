@@ -438,4 +438,94 @@ void main() {
       );
     }
   });
+
+  testWidgets('the selected chip is whole at the first and the last column', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      const MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: ChartsScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final strip = find.byWidgetPredicate(
+      (w) => w is SingleChildScrollView && w.scrollDirection == Axis.horizontal,
+    );
+    final stripRect = tester.getRect(strip);
+    final chips = find.descendant(
+      of: strip,
+      matching: find.byWidgetPredicate(
+        (w) =>
+            w is Text &&
+            RegExp(r'^[A-Z]\d+-G\d+\s+\d+×\d+$').hasMatch(w.data ?? ''),
+      ),
+    );
+    expect(chips, findsWidgets);
+
+    String header() => tester
+        .widgetList<Text>(find.byType(Text))
+        .map((t) => t.data ?? '')
+        .firstWhere(
+          (t) => t.contains('×') && t.contains('mm') && t.contains('·'),
+        )
+        .split('·')
+        .first
+        .trim();
+
+    // The chip the header names has to be whole, wherever in the strip it is:
+    // the faded edge may only ever be a neighbour, never the selection.
+    void selectedIsWhole(String when) {
+      final code = header();
+      final chip = find.descendant(
+        of: strip,
+        matching: find.textContaining(code),
+      );
+      expect(chip, findsWidgets, reason: '$when: no chip for $code');
+      final r = tester.getRect(chip.first);
+      expect(
+        r.left,
+        greaterThanOrEqualTo(stripRect.left - 0.5),
+        reason: '$when: the selected chip $code runs off the left edge',
+      );
+      expect(
+        r.right,
+        lessThanOrEqualTo(stripRect.right + 0.5),
+        reason: '$when: the selected chip $code runs off the right edge',
+      );
+    }
+
+    // Walk to the first column.
+    for (var i = 0; i < 30; i++) {
+      final live = chips.hitTestable();
+      final before = header();
+      await tester.tap(live.first);
+      await tester.pumpAndSettle();
+      selectedIsWhole('walking left, step $i');
+      if (header() == before) break;
+    }
+    final firstCode = header();
+    expect(firstCode, startsWith('C'));
+    selectedIsWhole('at the first column');
+
+    // And to the last.
+    for (var i = 0; i < 40; i++) {
+      final live = chips.hitTestable();
+      final before = header();
+      await tester.tap(live.last);
+      await tester.pumpAndSettle();
+      selectedIsWhole('walking right, step $i');
+      if (header() == before) break;
+    }
+    expect(
+      header(),
+      isNot(firstCode),
+      reason: 'the walk never reached another column',
+    );
+    selectedIsWhole('at the last column');
+  });
 }
