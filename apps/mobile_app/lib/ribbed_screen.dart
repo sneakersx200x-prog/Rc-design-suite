@@ -168,24 +168,15 @@ class _RibbedScreenState extends State<RibbedScreen> {
         SheetValue(
           label: tr('alpha'),
           value: d.moments!.alpha.toStringAsFixed(3),
-          // The code applies the coefficient as a share of w on its own
-          // direction, so the note says what the app does with it, not what the
-          // table's author meant by it.
-          note: tr('the share of w the short direction is designed for'),
+          // Eq [6-7a]: M1 = alpha * w * a^2 / 8. The coefficient is a moment
+          // coefficient for its own direction, not a share of the load, and
+          // the two coefficients do not add up to one by design.
+          note: tr('moment coefficient, short direction'),
         ),
         SheetValue(
           label: tr('beta'),
           value: d.moments!.beta.toStringAsFixed(3),
-          note: tr('the share of w the long direction is designed for'),
-        ),
-        SheetValue(
-          label: tr('alpha + beta'),
-          value: d.moments!.sum.toStringAsFixed(3),
-          // The sum is what the table prints. What it costs the panel is
-          // stated at the top of the tab, in arithmetic, before the numbers.
-          note: d.moments!.sum < 1
-              ? tr('below one on every printed row')
-              : tr('exactly one: the whole load on the two directions'),
+          note: tr('moment coefficient, long direction'),
         ),
         SheetValue(
           label: tr('M short'),

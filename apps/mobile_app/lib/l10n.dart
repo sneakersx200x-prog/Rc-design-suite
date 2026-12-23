@@ -281,6 +281,8 @@ const Map<String, String> _ar = {
       'نصيب الحمل اللي الاتجاه القصير متصمم عليه',
   'the share of w the long direction is designed for':
       'نصيب الحمل اللي الاتجاه الطويل متصمم عليه',
+  'moment coefficient, short direction': 'معامل عزم، الاتجاه القصير',
+  'moment coefficient, long direction': 'معامل عزم، الاتجاه الطويل',
   'below one on every printed row': 'أقل من واحد في كل صف مطبوع',
   'exactly one: the whole load on the two directions':
       'بالظبط واحد: الحمل كله على الاتجاهين',

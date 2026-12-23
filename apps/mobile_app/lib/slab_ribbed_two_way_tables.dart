@@ -1,16 +1,20 @@
 /// The two α/β tables for two-way ribbed slabs, transcribed from the code.
 ///
+/// α and β are **independent moment coefficients, one for each direction**,
+/// not shares of the load: Eq [6-7a/b/c] p.6-8 read M1 = alpha * w * a^2 / 8
+/// and M2 = beta * w * b^2 / 8, with `a` the short span and `b` the long one.
+/// Their sum is therefore not one by construction, and a table whose rows sum
+/// below one is not missing anything.
+///
 /// Table (6-2-a), p.6-9: solid slabs on walls and two-way ribbed slabs whose
-/// **compression flange is complete**. α + β < 1 on every row (0.792 at
-/// r = 1.0 rising to 0.902 at r = 2.0): the table does not put the whole load
-/// on the two directions, and what is left is carried by the beams and walls.
+/// **compression flange is complete**. The rows sum 0.792 at r = 1.0 rising to
+/// 0.902 at r = 2.0.
 ///
 /// Table (6-2-b), p.6-15: ribbed slabs whose **compression flange is
-/// incomplete**. α + β = 1.000 exactly on every row.
+/// incomplete**. The rows sum 1.000 exactly, which falls out of the numbers and
+/// is not a rule.
 ///
-/// The two tables rest on different assumptions, so they are two paths, not
-/// two readings of one equation. An engine that takes α and β from either with
-/// the same logic under-designs one of them.
+/// The two tables are separate transcriptions of separate printed tables.
 ///
 /// Neither table prints an equation. The values below are the printed values,
 /// and a value between two printed rows is a straight-line interpolation that
