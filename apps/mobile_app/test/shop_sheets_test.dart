@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:astruct/building_model.dart';
 import 'package:astruct/column_convergence.dart';
 import 'package:astruct/column_engine.dart';
 import 'package:astruct/dxf/shop_set.dart';
@@ -117,27 +116,39 @@ void main() {
         name: 'footing details',
         doc: sheets.footingDetails,
         number: 'S-03',
-        level: '-1.500'
+        level: '-1.500',
       ),
       (
         name: 'column details',
         doc: sheets.columnDetails,
         number: 'S-05',
-        level: '-1.500'
+        level: '-1.500',
       ),
       (name: 'beams', doc: sheets.beams, number: 'S-06', level: '3.100'),
       (
         name: 'beam details',
         doc: sheets.beamDetails,
         number: 'S-07',
-        level: '3.100'
+        level: '3.100',
       ),
     ]) {
       final text = e.doc.toDxf();
       expect(text, contains(e.number), reason: '${e.name} carries its number');
-      expect(text, contains('SCALE 1:100'), reason: '${e.name} carries a scale');
-      expect(text, contains('BAR SCHEDULE'), reason: '${e.name} carries a table');
-      expect(text, contains('NOTES'), reason: '${e.name} carries its own notes');
+      expect(
+        text,
+        contains('SCALE 1:100'),
+        reason: '${e.name} carries a scale',
+      );
+      expect(
+        text,
+        contains('BAR SCHEDULE'),
+        reason: '${e.name} carries a table',
+      );
+      expect(
+        text,
+        contains('NOTES'),
+        reason: '${e.name} carries its own notes',
+      );
       expect(text, contains(e.level), reason: '${e.name} carries the level');
       expect(text, contains('Rev A'), reason: '${e.name} carries its revision');
     }
@@ -152,7 +163,11 @@ void main() {
     final at = <String, ({double x, double y})>{};
     for (final f in footings.results) {
       final mark = texts.where((t) => t.text == f.code).toList();
-      expect(mark, hasLength(1), reason: '${f.code} is marked once on the plan');
+      expect(
+        mark,
+        hasLength(1),
+        reason: '${f.code} is marked once on the plan',
+      );
       at[f.code] = (x: mark.single.x, y: mark.single.y);
     }
 
@@ -171,15 +186,21 @@ void main() {
           final k = dxMark / dxCol;
           expect(k, greaterThan(0), reason: 'the plan is not mirrored');
           kx ??= k;
-          expect(k, closeTo(kx, 1e-6),
-              reason: '${f.code} and ${other.code} share one scale in x');
+          expect(
+            k,
+            closeTo(kx, 1e-6),
+            reason: '${f.code} and ${other.code} share one scale in x',
+          );
         }
         if (dyCol.abs() > 1) {
           final k = dyMark / dyCol;
           expect(k, greaterThan(0), reason: 'the plan is not mirrored');
           ky ??= k;
-          expect(k, closeTo(ky, 1e-6),
-              reason: '${f.code} and ${other.code} share one scale in y');
+          expect(
+            k,
+            closeTo(ky, 1e-6),
+            reason: '${f.code} and ${other.code} share one scale in y',
+          );
         }
       }
     }
@@ -192,8 +213,11 @@ void main() {
     final text = all().plan.toDxf();
     for (final f in footings.results.take(3)) {
       expect(text, contains('${f.barsB}'), reason: '${f.code} bar count B');
-      expect(text, contains('@ ${f.spacingB.toStringAsFixed(0)}'),
-          reason: '${f.code} spacing B');
+      expect(
+        text,
+        contains('@ ${f.spacingB.toStringAsFixed(0)}'),
+        reason: '${f.code} spacing B',
+      );
     }
   });
 
@@ -202,14 +226,38 @@ void main() {
     // count: a cutting list wants one line per bar. Merging must not move the
     // total by a gram, or the bill is wrong.
     const rows = [
-      BarRow(mark: 'C1-G1 MAIN', diaMm: 16, count: 8, spacingMm: 0,
-          lengthMm: 9500, purpose: 'main'),
-      BarRow(mark: 'C10-G1 MAIN', diaMm: 16, count: 8, spacingMm: 0,
-          lengthMm: 9500, purpose: 'main'),
-      BarRow(mark: 'C1-G2 MAIN', diaMm: 16, count: 8, spacingMm: 0,
-          lengthMm: 9500, purpose: 'main'),
-      BarRow(mark: 'C1-G1 LINKS', diaMm: 8, count: 53, spacingMm: 200,
-          lengthMm: 1960, purpose: 'links'),
+      BarRow(
+        mark: 'C1-G1 MAIN',
+        diaMm: 16,
+        count: 8,
+        spacingMm: 0,
+        lengthMm: 9500,
+        purpose: 'main',
+      ),
+      BarRow(
+        mark: 'C10-G1 MAIN',
+        diaMm: 16,
+        count: 8,
+        spacingMm: 0,
+        lengthMm: 9500,
+        purpose: 'main',
+      ),
+      BarRow(
+        mark: 'C1-G2 MAIN',
+        diaMm: 16,
+        count: 8,
+        spacingMm: 0,
+        lengthMm: 9500,
+        purpose: 'main',
+      ),
+      BarRow(
+        mark: 'C1-G1 LINKS',
+        diaMm: 8,
+        count: 53,
+        spacingMm: 200,
+        lengthMm: 1960,
+        purpose: 'links',
+      ),
     ];
     final before = rows.fold<double>(0, (a, r) => a + r.weightKg);
     final merged = BarRow.merged(rows);
@@ -224,38 +272,50 @@ void main() {
     expect(merged.map((r) => r.printedMark), contains('C1-G2 MAIN'));
   });
 
-  test('no mark is listed twice on a sheet, and the blocks add to the total', () {
-    final sheets = all();
-    for (final e in [
-      (name: 'columns', doc: sheets.columns),
-      (name: 'column details', doc: sheets.columnDetails),
-      (name: 'beams', doc: sheets.beams),
-      (name: 'footing details', doc: sheets.footingDetails),
-    ]) {
-      final texts = readDxf(e.doc.toDxf()).texts.map((t) => t.text).toList();
-      final marks = texts
-          .where((t) => RegExp(r'^\S+ (MAIN|LINKS|BOT|TOP)( \(\d+\))?$')
-              .hasMatch(t))
-          .toList();
-      expect(marks, isNotEmpty, reason: '${e.name} has a schedule');
-      expect(marks.toSet(), hasLength(marks.length),
-          reason: '${e.name}: no mark is listed twice - ${marks.length} rows, '
-              '${marks.toSet().length} distinct');
+  test(
+    'no mark is listed twice on a sheet, and the blocks add to the total',
+    () {
+      final sheets = all();
+      for (final e in [
+        (name: 'columns', doc: sheets.columns),
+        (name: 'column details', doc: sheets.columnDetails),
+        (name: 'beams', doc: sheets.beams),
+        (name: 'footing details', doc: sheets.footingDetails),
+      ]) {
+        final texts = readDxf(e.doc.toDxf()).texts.map((t) => t.text).toList();
+        final marks = texts
+            .where(
+              (t) =>
+                  RegExp(r'^\S+ (MAIN|LINKS|BOT|TOP)( \(\d+\))?$').hasMatch(t),
+            )
+            .toList();
+        expect(marks, isNotEmpty, reason: '${e.name} has a schedule');
+        expect(
+          marks.toSet(),
+          hasLength(marks.length),
+          reason:
+              '${e.name}: no mark is listed twice - ${marks.length} rows, '
+              '${marks.toSet().length} distinct',
+        );
 
-      double kg(String t) =>
-          double.parse(RegExp(r'([0-9.]+) kg').firstMatch(t)!.group(1)!);
-      final subtotals = texts
-          .where((t) => t.startsWith('SUBTOTAL '))
-          .map(kg)
-          .fold<double>(0, (a, b) => a + b);
-      final total = texts
-          .where((t) => t.startsWith('TOTAL ON THIS SHEET '))
-          .map(kg)
-          .fold<double>(0, (a, b) => a + b);
-      expect(subtotals, closeTo(total, 0.5),
-          reason: '${e.name}: the blocks add up to the sheet total');
-    }
-  });
+        double kg(String t) =>
+            double.parse(RegExp(r'([0-9.]+) kg').firstMatch(t)!.group(1)!);
+        final subtotals = texts
+            .where((t) => t.startsWith('SUBTOTAL '))
+            .map(kg)
+            .fold<double>(0, (a, b) => a + b);
+        final total = texts
+            .where((t) => t.startsWith('TOTAL ON THIS SHEET '))
+            .map(kg)
+            .fold<double>(0, (a, b) => a + b);
+        expect(
+          subtotals,
+          closeTo(total, 0.5),
+          reason: '${e.name}: the blocks add up to the sheet total',
+        );
+      }
+    },
+  );
 
   test('the building sheets pass the guard', () {
     final sheets = all();
@@ -287,11 +347,20 @@ void main() {
     // file, not in the index.
     final numbers = sheets.map((s) => s.number).toList();
     // One sheet per floor, and the floors come after the column plan.
-    expect(
-      numbers,
-      ['S-00', 'S-01', 'S-02', 'S-04', 'S-05', 'S-05a', 'S-05b', 'S-05c',
-        'S-05d', 'S-06', 'S-08', 'S-10'],
-    );
+    expect(numbers, [
+      'S-00',
+      'S-01',
+      'S-02',
+      'S-04',
+      'S-05',
+      'S-05a',
+      'S-05b',
+      'S-05c',
+      'S-05d',
+      'S-06',
+      'S-08',
+      'S-10',
+    ]);
 
     final one = shopSet(sheets, projectName: 'Test project');
     final text = one.toDxf();
@@ -382,6 +451,4 @@ typedef DxfDocumentBundle = ({
   DxfDocument beamDetails,
   DxfDocument beams,
   DxfDocument plan,
-
-
 });

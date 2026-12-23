@@ -16,7 +16,6 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late Directory tmp;
-  late ProjectStore store;
 
   setUp(() async {
     tmp = await Directory.systemTemp.createTemp('astruct-theme-setting');

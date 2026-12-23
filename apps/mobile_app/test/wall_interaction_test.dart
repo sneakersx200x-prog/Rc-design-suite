@@ -5,7 +5,6 @@
 // ratio the wall input states - not a ring of its own.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/column_interaction.dart';
 import 'package:astruct/wall_interaction.dart';
 import 'package:astruct/wall_engine.dart';
 
@@ -40,27 +39,30 @@ void main() {
     final wi = WallInteraction.of(w, config);
     final stated = (w.rhoPct ?? 0) / 100 * (w.t ?? 0) * (w.length ?? 0);
     // The ring the model builds holds the stated steel, within one bar.
-    expect(
-      wi.section.steelAreaMm2,
-      closeTo(stated, 2 * wi.section.barAreaMm2),
-    );
+    expect(wi.section.steelAreaMm2, closeTo(stated, 2 * wi.section.barAreaMm2));
   });
 
-  test('the diagram closes on the axial capacity line, at the wall section', () {
-    final wi = WallInteraction.of(wall(), config);
-    final s = wi.section;
-    final byHand =
-        (0.35 * s.fcu * (s.grossAreaMm2 - s.steelAreaMm2) +
-            0.67 * s.fy * s.steelAreaMm2) /
-        1000;
-    expect(wi.curve.axialCapacityKN, closeTo(byHand, 1e-9));
-    expect(wi.curve.points.last.nKN, closeTo(byHand, 1e-9));
-  });
+  test(
+    'the diagram closes on the axial capacity line, at the wall section',
+    () {
+      final wi = WallInteraction.of(wall(), config);
+      final s = wi.section;
+      final byHand =
+          (0.35 * s.fcu * (s.grossAreaMm2 - s.steelAreaMm2) +
+              0.67 * s.fy * s.steelAreaMm2) /
+          1000;
+      expect(wi.curve.axialCapacityKN, closeTo(byHand, 1e-9));
+      expect(wi.curve.points.last.nKN, closeTo(byHand, 1e-9));
+    },
+  );
 
   test('a heavier wall carries more, and its point moves', () {
     final thin = WallInteraction.of(wall(t: 200), config);
     final thick = WallInteraction.of(wall(t: 300), config);
-    expect(thick.curve.axialCapacityKN, greaterThan(thin.curve.axialCapacityKN));
+    expect(
+      thick.curve.axialCapacityKN,
+      greaterThan(thin.curve.axialCapacityKN),
+    );
     expect(
       thick.curve.momentCapacityAt(0),
       greaterThan(thin.curve.momentCapacityAt(0)),

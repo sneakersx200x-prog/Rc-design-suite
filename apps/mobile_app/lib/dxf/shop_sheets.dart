@@ -11,7 +11,6 @@ import '../report/set_from_model.dart' show twoWayDesignFor;
 import '../beam_design.dart';
 import '../beam_loads.dart';
 import '../building_model.dart';
-import '../column_convergence.dart';
 import '../column_engine.dart';
 import 'dxf_document.dart' show DxfDocument;
 import '../footing_engine.dart';
@@ -84,8 +83,13 @@ DxfDocument coverSheet({
   final size = sheet.textMm * 1.4;
   var y = area.y1 - size * 4;
   final x = area.x0 + size * 2;
-  doc.text(projectName, x: x, y: y, heightMm: size * 2.2,
-      layer: DxfLayers.title);
+  doc.text(
+    projectName,
+    x: x,
+    y: y,
+    heightMm: size * 2.2,
+    layer: DxfLayers.title,
+  );
   y -= size * 4;
   doc.text(
     'SHOP DRAWINGS   -   SHEET INDEX   -   ${sheets.length} SHEETS',
@@ -94,12 +98,22 @@ DxfDocument coverSheet({
     heightMm: size * 1.3,
     layer: DxfLayers.title,
   );
-  doc.text(scaleNote, x: x, y: y - size * 1.6, heightMm: size,
-      layer: DxfLayers.text);
+  doc.text(
+    scaleNote,
+    x: x,
+    y: y - size * 1.6,
+    heightMm: size,
+    layer: DxfLayers.text,
+  );
   y -= size * 4;
   for (final s in sheets) {
-    doc.text('${s.number}     ${s.title}', x: x, y: y, heightMm: size,
-        layer: DxfLayers.text);
+    doc.text(
+      '${s.number}     ${s.title}',
+      x: x,
+      y: y,
+      heightMm: size,
+      layer: DxfLayers.text,
+    );
     y -= size * 2.1;
   }
   return doc;
@@ -249,7 +263,6 @@ DxfDocument foundationPlanSheet({
   return doc;
 }
 
-
 /// The grid, drawn once and used by every plan sheet: a line per axis with a
 /// bubble at its head, the span between each pair dimensioned, and the
 /// transform that puts a model position on the sheet at one uniform scale.
@@ -299,10 +312,19 @@ PlanGrid drawGrid(DxfDocument doc, ShopSheet sheet, BuildingModel model) {
   }
 
   for (var i = 0; i < xs.length; i++) {
-    doc.line(px(xs[i]), py(-600), px(xs[i]), py(totalY + 600),
-        layer: DxfLayers.dims);
-    doc.circle(px(xs[i]), py(totalY + 1400), sheet.smallMm * 0.9,
-        layer: DxfLayers.dims);
+    doc.line(
+      px(xs[i]),
+      py(-600),
+      px(xs[i]),
+      py(totalY + 600),
+      layer: DxfLayers.dims,
+    );
+    doc.circle(
+      px(xs[i]),
+      py(totalY + 1400),
+      sheet.smallMm * 0.9,
+      layer: DxfLayers.dims,
+    );
     doc.text(
       String.fromCharCode(65 + i),
       x: px(xs[i]) - sheet.smallMm * 0.5,
@@ -312,10 +334,19 @@ PlanGrid drawGrid(DxfDocument doc, ShopSheet sheet, BuildingModel model) {
     );
   }
   for (var j = 0; j < ys.length; j++) {
-    doc.line(px(-600), py(ys[j]), px(totalX + 600), py(ys[j]),
-        layer: DxfLayers.dims);
-    doc.circle(px(-1400), py(ys[j]), sheet.smallMm * 0.9,
-        layer: DxfLayers.dims);
+    doc.line(
+      px(-600),
+      py(ys[j]),
+      px(totalX + 600),
+      py(ys[j]),
+      layer: DxfLayers.dims,
+    );
+    doc.circle(
+      px(-1400),
+      py(ys[j]),
+      sheet.smallMm * 0.9,
+      layer: DxfLayers.dims,
+    );
     doc.text(
       '${j + 1}',
       x: px(-1400) - sheet.smallMm * 0.5,
@@ -487,8 +518,8 @@ DxfDocument beamFramePlanSheet({
         diaMm: design.design.stirrupBarMm,
         count: links,
         spacingMm: design.design.stirrupSpacingMm,
-        lengthMm: 2 *
-                (design.design.widthMm + design.design.depthMm) +
+        lengthMm:
+            2 * (design.design.widthMm + design.design.depthMm) +
             2 * 10 * design.design.stirrupBarMm,
         purpose: 'links',
       ),
@@ -525,7 +556,13 @@ DxfDocument beamFramePlanSheet({
         ? (n - 1 < g.ys.length ? g.ys[n - 1] : 0.0)
         : (n - 1 < g.xs.length ? g.xs[n - 1] : 0.0);
     if (horizontal) {
-      doc.line(g.px(0), g.py(at), g.px(totalX), g.py(at), layer: DxfLayers.bars);
+      doc.line(
+        g.px(0),
+        g.py(at),
+        g.px(totalX),
+        g.py(at),
+        layer: DxfLayers.bars,
+      );
       doc.text(
         line.name,
         x: g.px(totalX) + sheet.smallMm * 0.6,
@@ -534,7 +571,13 @@ DxfDocument beamFramePlanSheet({
         layer: DxfLayers.text,
       );
     } else {
-      doc.line(g.px(at), g.py(0), g.px(at), g.py(totalY), layer: DxfLayers.bars);
+      doc.line(
+        g.px(at),
+        g.py(0),
+        g.px(at),
+        g.py(totalY),
+        layer: DxfLayers.bars,
+      );
       // The name sits to the right of its own grid line, not across it: a
       // vertical line through a two-character label is a line through it.
       doc.text(
@@ -687,9 +730,7 @@ List<({String number, String title, DxfDocument sheet})> builtShopSheets({
     ),
   ];
 
-  final index = [
-    for (final s in body) (number: s.number, title: s.title),
-  ];
+  final index = [for (final s in body) (number: s.number, title: s.title)];
   sheets.add((
     number: 'S-00',
     title: 'COVER AND SHEET INDEX',
@@ -787,8 +828,8 @@ DxfDocument columnDetailsSheet({
   final area = sheet.drawnArea;
   final perRow = math.min(2, list.length);
   final cellW = (area.x1 - area.x0) / perRow;
-  final cellH = (area.y1 - area.y0 - sheet.textMm * 10) /
-      ((list.length / perRow).ceil());
+  final cellH =
+      (area.y1 - area.y0 - sheet.textMm * 10) / ((list.length / perRow).ceil());
 
   for (var i = 0; i < list.length; i++) {
     final g = list[i];
@@ -838,7 +879,8 @@ DxfDocument beamDetailsSheet({
   int page = 0,
 }) {
   final rows = <BarRow>[];
-  final designs = <({String name, BeamDesign design, BeamDesignInputs inputs})>[];
+  final designs =
+      <({String name, BeamDesign design, BeamDesignInputs inputs})>[];
   for (final line in model.beamLines) {
     final d = designBeamLineWithLoads(model, line);
     designs.add((name: line.name, design: d.design, inputs: d.inputs));
@@ -870,7 +912,8 @@ DxfDocument beamDetailsSheet({
         diaMm: d.design.stirrupBarMm,
         count: (spanMm / d.design.stirrupSpacingMm).ceil(),
         spacingMm: d.design.stirrupSpacingMm,
-        lengthMm: 2 * (d.design.widthMm + d.design.depthMm) +
+        lengthMm:
+            2 * (d.design.widthMm + d.design.depthMm) +
             2 * 10 * d.design.stirrupBarMm,
         purpose: 'links',
       ),
@@ -900,7 +943,8 @@ DxfDocument beamDetailsSheet({
 
   // One detail per distinct size, from the beam line that governs it (the one
   // with the largest steel), so the detail drawn is the worst case built.
-  final distinct = <String, ({String name, BeamDesign design, BeamDesignInputs inputs})>{};
+  final distinct =
+      <String, ({String name, BeamDesign design, BeamDesignInputs inputs})>{};
   for (final d in designs) {
     final key = '${d.design.widthMm.round()}x${d.design.depthMm.round()}';
     final held = distinct[key];
@@ -1081,6 +1125,7 @@ DxfDocument columnStoreySheet({
   required String storeyNote,
   double fcu = 30,
   double fy = 400,
+
   /// Whether the bars are bent-hooked, which laps 0.75 of the table's length.
   /// Null prints both lengths: the sheet does not choose for the project.
   bool? bentHooks,
@@ -1137,7 +1182,8 @@ DxfDocument columnStoreySheet({
   final sheet = ShopSheet(
     projectName: projectName,
     number: page == 0 ? 'S-05' : 'S-05${String.fromCharCode(96 + page)}',
-    title: 'COLUMNS - FLOOR $storey '
+    title:
+        'COLUMNS - FLOOR $storey '
         '(levels ${lowLevel.toStringAsFixed(2)} to '
         '${highLevel.toStringAsFixed(2)})',
     scale: 100,
@@ -1155,8 +1201,12 @@ DxfDocument columnStoreySheet({
       'and the floors in the group share the same bars.',
       'This sheet is floor $storey only ($storeyNote).',
       'Bars lap above the floor level in the lap zone at the head of the column.',
-      _lapNote(fcu, fy, groups.isEmpty ? 16 : groups.first.barDiaMm,
-          bentHooks: bentHooks),
+      _lapNote(
+        fcu,
+        fy,
+        groups.isEmpty ? 16 : groups.first.barDiaMm,
+        bentHooks: bentHooks,
+      ),
       'The links are at the tight spacing over Lc at both ends of the storey and',
       'at the wide spacing between. l_conf is the confine zone: the greater of',
       'the column\'s b, its h, a sixth of the clear height and 450 mm, computed',
@@ -1236,7 +1286,6 @@ DxfDocument columnStoreySheet({
   return doc;
 }
 
-
 /// The lap length as it prints: a number when Table 4-9 has been read for this
 /// grade, and REVIEW when it has not.
 String _lapZoneText(double fcu, double fy, double diaMm, {bool? bentHooks}) {
@@ -1250,7 +1299,7 @@ String _lapZoneText(double fcu, double fy, double diaMm, {bool? bentHooks}) {
   final length = bentHooks == null
       ? '${straight.toStringAsFixed(0)} straight / ${hooked.toStringAsFixed(0)} hooked'
       : '${(bentHooks ? hooked : straight).toStringAsFixed(0)}'
-          '${bentHooks ? ' hooked' : ''}';
+            '${bentHooks ? ' hooked' : ''}';
   return 'LAP ZONE   Ld = $length mm '
       '(${factor.toStringAsFixed(0)} phi, tension, Table 4-9)';
 }
@@ -1265,10 +1314,10 @@ String _lapNote(double fcu, double fy, double diaMm, {bool? bentHooks}) {
   final hooked = straight * bentHookFactor;
   final both = bentHooks == null
       ? '${straight.toStringAsFixed(0)} mm for a straight bar or '
-          '${hooked.toStringAsFixed(0)} mm with a bent hook (x0.75)'
+            '${hooked.toStringAsFixed(0)} mm with a bent hook (x0.75)'
       : bentHooks
-          ? '${hooked.toStringAsFixed(0)} mm with a bent hook (x0.75)'
-          : '${straight.toStringAsFixed(0)} mm for a straight bar';
+      ? '${hooked.toStringAsFixed(0)} mm with a bent hook (x0.75)'
+      : '${straight.toStringAsFixed(0)} mm for a straight bar';
   return 'Ld = $both for phi ${diaMm.toStringAsFixed(0)} '
       '(${factor.toStringAsFixed(0)} phi, tension, fcu '
       '${fcu.toStringAsFixed(0)}, fy ${fy.toStringAsFixed(0)}), Table 4-9.';
@@ -1303,38 +1352,46 @@ DxfDocument slabPlanSheet({
     // long one: the count is the long side over the spacing.
     final acrossX = ((p.x1 - p.x0) * 1000 / bottomShort.spacingMm).ceil();
     final acrossY = ((p.y1 - p.y0) * 1000 / bottomLong.spacingMm).ceil();
-    rows.add(BarRow(
-      mark: '${p.id} BOT SHORT',
-      diaMm: bottomShort.diameter,
-      count: acrossX,
-      spacingMm: bottomShort.spacingMm,
-      lengthMm: (p.y1 - p.y0) * 1000,
-      purpose: 'bottom, short direction',
-    ));
-    rows.add(BarRow(
-      mark: '${p.id} BOT LONG',
-      diaMm: bottomLong.diameter,
-      count: acrossY,
-      spacingMm: bottomLong.spacingMm,
-      lengthMm: (p.x1 - p.x0) * 1000,
-      purpose: 'bottom, long direction',
-    ));
-    rows.add(BarRow(
-      mark: '${p.id} TOP SHORT',
-      diaMm: topShort.diameter,
-      count: ((p.x1 - p.x0) * 1000 / topShort.spacingMm).ceil(),
-      spacingMm: topShort.spacingMm,
-      lengthMm: (p.y1 - p.y0) * 1000,
-      purpose: 'top over supports, short direction',
-    ));
-    rows.add(BarRow(
-      mark: '${p.id} TOP LONG',
-      diaMm: topLong.diameter,
-      count: ((p.y1 - p.y0) * 1000 / topLong.spacingMm).ceil(),
-      spacingMm: topLong.spacingMm,
-      lengthMm: (p.x1 - p.x0) * 1000,
-      purpose: 'top over supports, long direction',
-    ));
+    rows.add(
+      BarRow(
+        mark: '${p.id} BOT SHORT',
+        diaMm: bottomShort.diameter,
+        count: acrossX,
+        spacingMm: bottomShort.spacingMm,
+        lengthMm: (p.y1 - p.y0) * 1000,
+        purpose: 'bottom, short direction',
+      ),
+    );
+    rows.add(
+      BarRow(
+        mark: '${p.id} BOT LONG',
+        diaMm: bottomLong.diameter,
+        count: acrossY,
+        spacingMm: bottomLong.spacingMm,
+        lengthMm: (p.x1 - p.x0) * 1000,
+        purpose: 'bottom, long direction',
+      ),
+    );
+    rows.add(
+      BarRow(
+        mark: '${p.id} TOP SHORT',
+        diaMm: topShort.diameter,
+        count: ((p.x1 - p.x0) * 1000 / topShort.spacingMm).ceil(),
+        spacingMm: topShort.spacingMm,
+        lengthMm: (p.y1 - p.y0) * 1000,
+        purpose: 'top over supports, short direction',
+      ),
+    );
+    rows.add(
+      BarRow(
+        mark: '${p.id} TOP LONG',
+        diaMm: topLong.diameter,
+        count: ((p.y1 - p.y0) * 1000 / topLong.spacingMm).ceil(),
+        spacingMm: topLong.spacingMm,
+        lengthMm: (p.x1 - p.x0) * 1000,
+        purpose: 'top over supports, long direction',
+      ),
+    );
   }
 
   final sheet = ShopSheet(
@@ -1353,11 +1410,11 @@ DxfDocument slabPlanSheet({
     notes: [
       slab.complete
           ? 'Every panel is designed two ways with the project\'s own numbers: '
-              'fcu ${slab.fcu!.toStringAsFixed(0)}, fy ${slab.fy!.toStringAsFixed(0)}, '
-              'cover ${slab.cover!.toStringAsFixed(0)} mm.'
+                'fcu ${slab.fcu!.toStringAsFixed(0)}, fy ${slab.fy!.toStringAsFixed(0)}, '
+                'cover ${slab.cover!.toStringAsFixed(0)} mm.'
           : 'The project has not set ${slab.missing.join(', ')}, so no panel is '
-              'designed and the schedule is empty: a sheet cannot print a design '
-              'built from numbers nobody chose.',
+                'designed and the schedule is empty: a sheet cannot print a design '
+                'built from numbers nobody chose.',
       'Thickness is shown on each panel; bars are called as diameter @ spacing c/c.',
       'The long direction is marked on the panel it belongs to.',
     ],
@@ -1416,7 +1473,8 @@ DxfDocument wallsSheet({
   // The walls whose steel the engine resolved: a bar call chosen here, once,
   // and printed both on the wall and in the schedule, so the two cannot
   // disagree and the schedule is not a row of zeroes beside a real area.
-  final calls = <String, ({double diaMm, double spacingMm, double providedMm2})>{};
+  final calls =
+      <String, ({double diaMm, double spacingMm, double providedMm2})>{};
   final rows = <BarRow>[];
   for (final w in walls) {
     final a = w.asPerFace ?? w.asMin;
@@ -1543,10 +1601,15 @@ DxfDocument wallsSheet({
       for (var b = 0; b * call.spacingMm <= l; b++) {
         final bx = cx + inset + b * call.spacingMm * fit;
         if (bx > cx + lW - inset * 0.5) break;
-        doc.line(bx, cy + inset, bx, cy + drawH - inset,
-            layer: DxfLayers.bars);
-        doc.line(bx, cy + inset, bx, cy + drawH - inset,
-            layer: DxfLayers.hidden, lineType: 'DASHED');
+        doc.line(bx, cy + inset, bx, cy + drawH - inset, layer: DxfLayers.bars);
+        doc.line(
+          bx,
+          cy + inset,
+          bx,
+          cy + drawH - inset,
+          layer: DxfLayers.hidden,
+          lineType: 'DASHED',
+        );
       }
       // The section beside it: the wall's own thickness, with the two layers
       // of vertical bars the elevation cannot show.

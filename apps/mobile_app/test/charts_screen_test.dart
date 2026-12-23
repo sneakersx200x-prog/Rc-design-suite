@@ -12,8 +12,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/charts_screen.dart';
 import 'package:astruct/column_convergence.dart';
-import 'package:astruct/column_engine.dart';
-import 'package:astruct/column_interaction.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/project_store.dart';
 
@@ -38,8 +36,9 @@ void main() {
     AppState.instance.project = await AppState.instance.store.create('charts');
   });
 
-  testWidgets('opens on the governing column and draws its curve',
-      (tester) async {
+  testWidgets('opens on the governing column and draws its curve', (
+    tester,
+  ) async {
     final design = convergeColumns(BuildingModel()).design;
     var worst = design.groups.first;
     var worstU = 0.0;
@@ -84,7 +83,10 @@ void main() {
       reason: 'the plotted point is not any row\'s (equivalent moment, magnified axial)',
     );
     // And the verdict drawn is the verdict the curve gives for that point.
-    expect(painter.first.inside, curve.contains(painter.first.mKNm, painter.first.nKN));
+    expect(
+      painter.first.inside,
+      curve.contains(painter.first.mKNm, painter.first.nKN),
+    );
 
     // The biaxial tab draws its own chart from the row.
     await tester.tap(find.text('BIAXIAL'));
@@ -95,14 +97,12 @@ void main() {
         .whereType<BiaxialPainter>()
         .toList();
     expect(biaxial, isNotEmpty);
-    expect(
-      biaxial.first.contour.utilisation,
-      closeTo(worst.bendingUtil, 1e-9),
-    );
+    expect(biaxial.first.contour.utilisation, closeTo(worst.bendingUtil, 1e-9));
   });
 
-  testWidgets('the header and the badge print one reading of one demand',
-      (tester) async {
+  testWidgets('the header and the badge print one reading of one demand', (
+    tester,
+  ) async {
     final design = convergeColumns(BuildingModel()).design;
     tester.view.physicalSize = const Size(1080, 7200);
     tester.view.devicePixelRatio = 3.0;
@@ -120,7 +120,9 @@ void main() {
     // The line under the code and the badge are the same number to the digit
     // they share: three places in the header, two in the badge.
     expect(
-      find.textContaining('the curve reads ${read.utilisation.toStringAsFixed(3)}'),
+      find.textContaining(
+        'the curve reads ${read.utilisation.toStringAsFixed(3)}',
+      ),
       findsOneWidget,
       reason: 'the header has to carry the curve\'s own reading',
     );
@@ -131,10 +133,7 @@ void main() {
     );
     // And the row's own check is printed beside it, named as the row's.
     expect(find.textContaining('the row checks'), findsWidgets);
-    expect(
-      find.textContaining('governed by'),
-      findsWidgets,
-    );
+    expect(find.textContaining('governed by'), findsWidgets);
     // The row the point came from is the row the screen designed.
     final plotted = design.groups.where(
       (g) =>
@@ -144,46 +143,51 @@ void main() {
     expect(plotted, isNotEmpty);
   });
 
-  testWidgets('a ring over the code maximum is outside, whatever the curve says',
-      (tester) async {
-    tester.view.physicalSize = const Size(1080, 7200);
-    tester.view.devicePixelRatio = 3.0;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(const MaterialApp(home: ChartsScreen()));
-    await tester.pumpAndSettle();
+  testWidgets(
+    'a ring over the code maximum is outside, whatever the curve says',
+    (tester) async {
+      tester.view.physicalSize = const Size(1080, 7200);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(const MaterialApp(home: ChartsScreen()));
+      await tester.pumpAndSettle();
 
-    // The what-if ring, turned on and walked up past the ceiling.
-    await tester.tap(find.text('WHAT-IF'));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('WHAT-IF'), findsWidgets);
+      // The what-if ring, turned on and walked up past the ceiling.
+      await tester.tap(find.text('WHAT-IF'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('WHAT-IF'), findsWidgets);
 
-    final plus = find.text('+');
-    expect(plus, findsOneWidget);
-    for (var i = 0; i < 30; i++) {
-      await tester.tap(plus);
-      await tester.pump();
-    }
-    await tester.pumpAndSettle();
+      final plus = find.text('+');
+      expect(plus, findsOneWidget);
+      for (var i = 0; i < 30; i++) {
+        await tester.tap(plus);
+        await tester.pump();
+      }
+      await tester.pumpAndSettle();
 
-    final painter = tester
-        .widgetList<CustomPaint>(find.byType(CustomPaint))
-        .map((w) => w.painter)
-        .whereType<InteractionPainter>()
-        .first;
-    final pct =
-        painter.curve.section.steelAreaMm2 / painter.curve.section.grossAreaMm2 * 100;
-    expect(pct, greaterThan(4.0));
-    // The verdict is about the steel, and it says so in the same line.
-    expect(
-      find.textContaining('interior-column maximum'),
-      findsWidgets,
-      reason: 'a ring the code does not allow is not a section that carries',
-    );
-    expect(find.textContaining('WHAT-IF'), findsWidgets);
-  });
+      final painter = tester
+          .widgetList<CustomPaint>(find.byType(CustomPaint))
+          .map((w) => w.painter)
+          .whereType<InteractionPainter>()
+          .first;
+      final pct =
+          painter.curve.section.steelAreaMm2 /
+          painter.curve.section.grossAreaMm2 *
+          100;
+      expect(pct, greaterThan(4.0));
+      // The verdict is about the steel, and it says so in the same line.
+      expect(
+        find.textContaining('interior-column maximum'),
+        findsWidgets,
+        reason: 'a ring the code does not allow is not a section that carries',
+      );
+      expect(find.textContaining('WHAT-IF'), findsWidgets);
+    },
+  );
 
-  testWidgets('changing the section moves the curve and the point',
-      (tester) async {
+  testWidgets('changing the section moves the curve and the point', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1080, 7200);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
@@ -202,7 +206,10 @@ void main() {
     // The section field, the first one in the panel: type a bigger b.
     final fields = find.byType(TextField);
     expect(fields, findsWidgets);
-    await tester.enterText(fields.first, '${sectionBefore.depthMm.round() + 100}');
+    await tester.enterText(
+      fields.first,
+      '${sectionBefore.depthMm.round() + 100}',
+    );
     await tester.testTextInput.receiveAction(TextInputAction.done);
     // The edit is a design edit: it goes into the project and the row is
     // designed again on the new section, after the screen's own debounce.
@@ -217,9 +224,6 @@ void main() {
     // The curve itself moved: a bigger section carries more axial and more
     // moment, and it is not the same polyline redrawn.
     expect(after.axialCapacityKN, greaterThan(before.axialCapacityKN));
-    expect(
-      after.momentCapacityAt(0),
-      greaterThan(before.momentCapacityAt(0)),
-    );
+    expect(after.momentCapacityAt(0), greaterThan(before.momentCapacityAt(0)));
   });
 }

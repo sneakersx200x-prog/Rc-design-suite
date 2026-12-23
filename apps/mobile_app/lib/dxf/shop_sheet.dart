@@ -136,6 +136,7 @@ class ShopSheet {
 
   /// The sheet as it prints: one unit is one millimetre of the drawing.
   double get textMm => 2.5 * scale;
+
   /// The sheet's small text, 1.8 mm on the printed A3. The schedule's columns
   /// are now pitched as fractions of the block, so raising this no longer
   /// breaks the table; what still has to change with it is every sheet's
@@ -187,10 +188,8 @@ class ShopSheet {
     int barCount, {
     int noteCount = 3,
   }) {
-    final tableTop = margin +
-        notesStripH(noteCount) +
-        tableStripH(barCount) +
-        smallMm * 2;
+    final tableTop =
+        margin + notesStripH(noteCount) + tableStripH(barCount) + smallMm * 2;
     return (x0: margin, y0: tableTop, x1: w - margin, y1: h - margin);
   }
 
@@ -253,10 +252,20 @@ class ShopSheet {
     final x0 = margin;
     final width = w - 2 * margin;
 
-    doc.text('BAR SCHEDULE', x: x0, y: top - smallMm * 1.6,
-        heightMm: textMm, layer: DxfLayers.title);
-    doc.line(x0, top - smallMm * 2.2, x0 + width, top - smallMm * 2.2,
-        layer: DxfLayers.title);
+    doc.text(
+      'BAR SCHEDULE',
+      x: x0,
+      y: top - smallMm * 1.6,
+      heightMm: textMm,
+      layer: DxfLayers.title,
+    );
+    doc.line(
+      x0,
+      top - smallMm * 2.2,
+      x0 + width,
+      top - smallMm * 2.2,
+      layer: DxfLayers.title,
+    );
 
     final blocks = tableBlocks(bars.length);
     final perBlock = (bars.length / blocks).ceil();
@@ -307,8 +316,11 @@ class ShopSheet {
         cell(r.printedMark, 0.01, size: smallMm);
         cell('phi ${r.diaMm.toStringAsFixed(0)}', 0.36, right: true);
         cell('${r.count}', 0.47, right: true);
-        cell(r.spacingMm > 0 ? '@ ${r.spacingMm.toStringAsFixed(0)}' : '-',
-            0.62, right: true);
+        cell(
+          r.spacingMm > 0 ? '@ ${r.spacingMm.toStringAsFixed(0)}' : '-',
+          0.62,
+          right: true,
+        );
         cell(r.lengthMm.toStringAsFixed(0), 0.78, right: true);
         cell(r.weightKg.toStringAsFixed(1), 0.99, right: true);
         y -= rowH;
@@ -345,19 +357,28 @@ class ShopSheet {
     final x = margin + textMm;
     // The notes live in the foot strip, left of the title block: a note that
     // runs under the title block is a note nobody prints.
-    final notesWidth = w - 2 * margin - titleW - textMm * 2;
 
     // The bottom-up order: the notes sit at the foot, and the level and cover
     // above them, so a man reading the sheet's foot reads what it was built
     // from before he reads what to watch for.
     if (coverLine != null) {
-      doc.text('COVER: $coverLine', x: x, y: y, heightMm: smallMm,
-          layer: DxfLayers.text);
+      doc.text(
+        'COVER: $coverLine',
+        x: x,
+        y: y,
+        heightMm: smallMm,
+        layer: DxfLayers.text,
+      );
       y += smallMm * 2.2;
     }
     if (levelLine != null) {
-      doc.text('LEVEL: $levelLine', x: x, y: y, heightMm: smallMm,
-          layer: DxfLayers.text);
+      doc.text(
+        'LEVEL: $levelLine',
+        x: x,
+        y: y,
+        heightMm: smallMm,
+        layer: DxfLayers.text,
+      );
       y += smallMm * 2.2;
     }
     if (notes.isNotEmpty) {
@@ -376,7 +397,6 @@ class ShopSheet {
     }
   }
 }
-
 
 /// The one title block in the set: the same box, the same four lines, in the
 /// same place on every sheet. Any sheet that wants to look like the rest calls
@@ -403,8 +423,13 @@ void drawTitleBlock(
   doc.rect(x, y, width, height, layer: DxfLayers.title);
   var at = y + height - textMm * 1.9;
   void row(String s, {double? size}) {
-    doc.text(s, x: x + textMm, y: at, heightMm: size ?? textMm,
-        layer: DxfLayers.title);
+    doc.text(
+      s,
+      x: x + textMm,
+      y: at,
+      heightMm: size ?? textMm,
+      layer: DxfLayers.title,
+    );
     at -= (size ?? textMm) * 1.7;
   }
 

@@ -8,7 +8,6 @@
 // disagree.
 
 import 'dxf_document.dart';
-import 'shop_sheet.dart';
 
 /// One sheet of the set: its number, its title, and the drawing.
 typedef ShopSheetEntry = ({String number, String title, DxfDocument sheet});

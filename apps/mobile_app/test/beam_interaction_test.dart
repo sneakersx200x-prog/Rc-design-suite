@@ -6,7 +6,6 @@
 // another is a failure here, not a rounding difference.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/beam_design.dart';
 import 'package:astruct/beam_interaction.dart';
 import 'package:astruct/beam_loads.dart';
 import 'package:astruct/building_model.dart';
@@ -56,14 +55,14 @@ void main() {
     final full = curve.fullSteelMm2;
     expect(curve.steelInRange(full * 1.5), isFalse);
     // x is held at d, so the moment is flat past the turnover.
-    expect(
-      curve.momentKNm(full * 1.5),
-      closeTo(curve.momentKNm(full), 1e-9),
-    );
+    expect(curve.momentKNm(full * 1.5), closeTo(curve.momentKNm(full), 1e-9));
     expect(curve.maxMomentKNm, closeTo(curve.momentKNm(full), 1e-9));
     // And the curve rises before it: a real curve, not a line at a ceiling.
     expect(curve.momentKNm(full / 2), lessThan(curve.maxMomentKNm));
-    expect(curve.momentKNm(full / 2), greaterThan(curve.momentKNm(curve.asMinMm2)));
+    expect(
+      curve.momentKNm(full / 2),
+      greaterThan(curve.momentKNm(curve.asMinMm2)),
+    );
   });
 
   test('the shear curve carries the demand at the spacing the engine chose', () {
