@@ -9,6 +9,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../app_route.dart';
 import '../app_state.dart';
 import '../l10n.dart';
 import 'system/tokens.dart';
@@ -16,6 +17,7 @@ import '../beams_screen.dart';
 import '../new_project_screen.dart';
 import '../ownership.dart';
 import '../project_store.dart';
+import '../projects_screen.dart';
 import '../inputs_screen.dart';
 import '../eval/workbook_source.dart';
 import '../settings_screen.dart';
@@ -1155,9 +1157,23 @@ class _Bar extends StatelessWidget {
                 label: tr('Home'),
                 active: true,
               ),
-              _BarItem(icon: Icons.folder_outlined, label: tr('Projects')),
+              _BarItem(
+                icon: Icons.folder_outlined,
+                label: tr('Projects'),
+                onTap: () =>
+                    Navigator.of(context)
+                        .push(appRoute<void>((_) => const ProjectsScreen())),
+              ),
+              // No screen sits behind Tools yet, so the item stays inert
+              // rather than pretending to go somewhere.
               _BarItem(icon: Icons.build_outlined, label: tr('Tools')),
-              _BarItem(icon: Icons.settings_outlined, label: tr('Settings')),
+              _BarItem(
+                icon: Icons.settings_outlined,
+                label: tr('Settings'),
+                onTap: () =>
+                    Navigator.of(context)
+                        .push(appRoute<void>((_) => const SettingsScreen())),
+              ),
             ],
           ),
         ),
@@ -1171,15 +1187,19 @@ class _BarItem extends StatelessWidget {
     required this.icon,
     required this.label,
     this.active = false,
+    this.onTap,
   });
   final IconData icon;
   final String label;
   final bool active;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final color = active ? MColors.blue500 : const Color(0xFF7C8FA6);
-    return Column(
+    // A bar item with no screen behind it is a label, not a button: it is
+    // inert and it does not swallow a tap that would otherwise do nothing.
+    final body = Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Icon(icon, size: 19, color: color),
@@ -1195,6 +1215,12 @@ class _BarItem extends StatelessWidget {
           ),
         ),
       ],
+    );
+    if (onTap == null) return body;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: body,
     );
   }
 }

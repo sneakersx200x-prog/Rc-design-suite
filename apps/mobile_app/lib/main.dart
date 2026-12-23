@@ -13,6 +13,14 @@ import 'app_route.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // The semantics tree, compiled in with --dart-define=A11Y=true. It is what a
+  // screen reader uses, and it is also the only way a browser harness can name
+  // a control: a Flutter page is a canvas, so a click by coordinate lands on
+  // whatever happens to be there. With the tree on, every button and field is a
+  // node with its label, and the harness clicks the label.
+  if (const bool.fromEnvironment('A11Y')) {
+    WidgetsBinding.instance.ensureSemantics();
+  }
   // The project has to be on hand before the first screen builds, so a typed
   // value is never briefly replaced by a default on launch.
   await AppState.instance.ensureLoaded();
