@@ -410,37 +410,32 @@ class PlanScreenState extends State<PlanScreen> {
     final hours = AppState.instance.projectFireHours;
     final sheet = MTypeSheet.of(context);
     final value = hours == null
-        ? tr('not set: every beam is INPUT BLOCKED')
+        ? tr('no fire period set')
         : '${hours.toStringAsFixed(hours == hours.roundToDouble() ? 0 : 1)} h';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Text(
-              'FIRE PERIOD',
-              style: sheet.meta.copyWith(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
-                letterSpacing: 1.2,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                value,
-                style: sheet.item.copyWith(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
-                  fontSize: 11,
-                  color: hours == null
-                      ? context.palette.fail
-                      : context.palette.muted,
-                ),
-              ),
-            ),
-          ],
+        Text(
+          'FIRE PERIOD',
+          style: sheet.meta.copyWith(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            letterSpacing: 1.2,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        // The warning takes the whole line under the label. Beside it, it was
+        // squeezed into the label's row and cut off at the right edge, which
+        // leaves a sentence that stops mid-word.
+        const SizedBox(height: 3),
+        Text(
+          value,
+          style: sheet.item.copyWith(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 11,
+            color: hours == null ? context.palette.fail : context.palette.muted,
+          ),
         ),
         const SizedBox(height: 6),
         Wrap(
