@@ -34,7 +34,7 @@ void main() {
       expect(t.takeException(), isNull);
       await expectLater(
         find.byType(Scaffold).first,
-        matchesGoldenFile('/downloads/stairs_${b.name}.png'),
+        matchesGoldenFile('goldens/stairs_${b.name}.png'),
       );
     });
   }

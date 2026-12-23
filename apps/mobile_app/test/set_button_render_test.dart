@@ -41,12 +41,9 @@ void main() {
       home: BuildingScreen(model: BuildingModel()),
     ));
     await tester.pump(const Duration(milliseconds: 400));
-    final dir = Directory('/downloads').existsSync()
-        ? Directory('/downloads')
-        : Directory.systemTemp.createTempSync('astruct-shot');
     await expectLater(
       find.byType(BuildingScreen),
-      matchesGoldenFile('${dir.path}/set_button.png'),
+      matchesGoldenFile('goldens/set_button.png'),
     );
   });
 }

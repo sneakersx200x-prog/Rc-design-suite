@@ -268,8 +268,8 @@ class StairDxf {
     row('As = ${_whole(design.asProvided)} mm2/m   '
         'As req = ${_whole(design.asRequired)}   '
         'As min = ${_whole(design.asMin)}');
-    row('DIST area ${_whole(design.distribution)} mm2/m   '
-        'over supports ${_whole(design.bottomAtSupports)} mm2/m');
+    row('Required: DIST ${_whole(design.distribution)} mm2/m, '
+        'over supports ${_whole(design.bottomAtSupports)} mm2/m', size: 80);
     row('The 2025 print has no design clause for stairs: the flight is a '
         'one-way solid slab', size: 65);
     row('under 6-2-1-1-1, 6-2-1-2 and 6-2-1-3.', size: 65);
