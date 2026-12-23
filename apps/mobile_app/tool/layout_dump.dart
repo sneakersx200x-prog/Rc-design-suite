@@ -67,6 +67,9 @@ void main() {
       'minSpacingM': s.minSpacingM,
       'closestPairM': s.closestPairM,
       'closestPair': s.closestPair,
+      'combinedFootingPairs': [
+        for (final p in s.combinedFootingPairs) {'a': p.a, 'b': p.b, 'distanceM': p.distanceM}
+      ],
       'mergedCandidates': s.mergedCandidates,
       'angleDeg': s.angleDeg,
       'originU': s.originU,
@@ -92,7 +95,8 @@ void main() {
         'bay ${s2.baysU.isEmpty ? '-' : s2.baysU.first.toStringAsFixed(2)} x '
         '${s2.baysV.isEmpty ? '-' : s2.baysV.first.toStringAsFixed(2)}, '
         'max short ${s2.maxShortSpanM.toStringAsFixed(2)}, worst slab ${s2.worstThicknessRequiredMm.toStringAsFixed(0)} mm, '
-        'warnings ${s2.warnings.length}, closest pair ${s2.closestPairM.toStringAsFixed(2)} m');
+        'warnings ${s2.warnings.length}, closest pair ${s2.closestPairM.toStringAsFixed(2)} m, '
+        'combined pairs ${s2.combinedFootingPairs.length}');
   }
   print('JSON:');
   print(const JsonEncoder.withIndent(' ').convert(out));
