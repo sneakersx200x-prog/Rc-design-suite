@@ -74,7 +74,7 @@ def main():
         return 1
     for f in FILES:
         doc = json.load(open(f, encoding='utf-8'))
-        elements = doc.get('elements', [])
+        elements = doc.get('elements') or [{'element': doc.get('element', f), 'steps': doc.get('steps', [])}]
         # intro is shared, not per card
         for el in elements:
             for i, card in enumerate(el.get('steps', []), 1):
@@ -90,7 +90,15 @@ def main():
                         print('%s %s card %d: clause %s is not in any recorded reading'
                               % (f, el.get('element'), i, ref))
                     page = re.sub(r'\s+', '', pair[1])
-                    if page not in pages:
+                    if re.search(r'[\u0621-\u064A]', page):
+                        # a joined pair such as ٦-٧٩و٦-٨٠: check each page
+                        for one in re.findall(r'[\u0660-\u0669]+(?:-[\u0660-\u0669]+)+', page):
+                            if one not in pages:
+                                bad += 1
+                                print('%s %s card %d: page %s is not a recorded page'
+                                      % (f, el.get('element'), i, one))
+                        page = None
+                    if page and page not in pages:
                         bad += 1
                         print('%s %s card %d: page %s is not a recorded page'
                               % (f, el.get('element'), i, page))
@@ -145,15 +153,14 @@ def main():
                 # same digits, different order = two shapes for one reference
                 shapes = {}
                 for t, groups in seen.items():
-                    # a page number and a clause number can share digits; only
-                    # tokens with the same number of groups are candidates.
-                    key = (groups, ''.join(sorted(t.replace('-', ''))))
-                    shapes.setdefault(key, []).append(t)
+                    shapes.setdefault(groups, []).append(t)
                 for key, group in shapes.items():
-                    if len(group) > 1:
+                    pairs = [(a, b) for a in group for b in group
+                             if a != b and a.split('-') == list(reversed(b.split('-')))]
+                    if pairs:
                         bad += 1
                         print('%s %s card %d: one number, two shapes: %s'
-                              % (f, el.get('element'), i, ' | '.join(group)))
+                              % (f, el.get('element'), i, ' | '.join(pairs[0])))
     print('cards checked, problems:', bad)
     return 1 if bad else 0
 
