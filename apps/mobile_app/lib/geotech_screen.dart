@@ -687,6 +687,14 @@ class _GeotechScreenState extends State<GeotechScreen> {
                         .copyWith(color: p.muted, height: 1.4)),
             ]),
           ),
+          Text(
+            'فحص ممارسة: ارتكاز الوحدة فوق '
+            '${kPileBaseReviewKpa.toStringAsFixed(0)} ك.ب بيتعلَّم مراجعة — '
+            'ومفيش بند بيحدد السقف، فالرقم مش بيتسقّف.',
+            style: MTypeSheet.of(context)
+                .meta
+                .copyWith(color: p.muted, height: 1.5),
+          ),
           const SizedBox(height: MSpace.md),
           Container(
             padding: const EdgeInsets.all(MSpace.md),

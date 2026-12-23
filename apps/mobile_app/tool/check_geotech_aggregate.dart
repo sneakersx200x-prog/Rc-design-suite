@@ -14,7 +14,7 @@ var failures = 0;
 var checks = 0;
 
 /// The number of checks this file is written to run; see check_spacing.dart.
-const int expectedChecks = 84;
+const int expectedChecks = 89;
 
 void check(String what, Object? got, Object? want) {
   checks++;
@@ -449,6 +449,48 @@ void main() {
   check('and it says the fill is left out of the skin',
       fillPile.notes.any((n) => n.contains('الردم')), true);
   check('the soil below it still carries skin', fillPile.skinKN > 0, true);
+
+  print('-- a toe pressure over the practice threshold is flagged, not capped');
+  const deepSand = PileInputs(
+    type: PileType.boredCastInSitu,
+    diameterMm: 600,
+    lengthM: 30,
+    gwtDepthM: 20,
+    layers: [
+      SoilLayer(
+          fromM: 0,
+          toM: 30,
+          kind: SoilKind.sand,
+          sptN: 40,
+          phiDeg: 34,
+          gammaKnm3: 20),
+    ],
+  );
+  final deepPile = pileCapacity(deepSand);
+  check('the toe pressure is left as computed',
+      deepPile.baseUnitKpa > kPileBaseReviewKpa, true);
+  check('and the pile is marked for review', deepPile.review, true);
+  check('the note says there is no cap applied and it is practice, not a clause',
+      deepPile.notes.any((n) =>
+          n.contains('مفيش سقف مطبّق') && n.contains('فحص ممارسة')), true);
+  check('the threshold is the practice one', kPileBaseReviewKpa, 10000.0);
+  final shallowPile = pileCapacity(const PileInputs(
+    type: PileType.boredCastInSitu,
+    diameterMm: 600,
+    lengthM: 15,
+    gwtDepthM: 4,
+    layers: [
+      SoilLayer(
+          fromM: 0,
+          toM: 15,
+          kind: SoilKind.sand,
+          sptN: 18,
+          phiDeg: 32,
+          gammaKnm3: 19),
+    ],
+  ));
+  check('a 15 m pile in sand stays under the threshold',
+      shallowPile.baseUnitKpa < kPileBaseReviewKpa, true);
 
   // The count is checked at the end, where every case has run. Checking it
   // earlier passes while later cases are still missing.

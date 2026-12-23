@@ -630,6 +630,12 @@ class PileTypeInfo {
 /// minimum for seismic work. It holds no pile type, no capacity, no spacing and
 /// no minimum pile reinforcement. Every number below is therefore practice, not
 /// clause, and carries this label.
+/// The toe pressure above which the pile is marked for review. It is a
+/// practice check, not a code limit: the 203 print gives no cap for end
+/// bearing in sand, so nothing here may silently reduce the number. The
+/// value only decides whether the screen says «راجع الارتكاز».
+const double kPileBaseReviewKpa = 10000;
+
 const String kPileBasis =
     'PRACTICE — الكود ٢٠٣ مفيهوش بند خوازيق: مفيش أنواع ولا سعة '
     'ولا مسافات ولا حد أدنى لتسليح الخازوق. اللي فيه بس قص وثقب الهامة، ورد فعل الخازوق في '
@@ -886,6 +892,14 @@ PileCapacityResult pileCapacity(PileInputs i) {
           'افتراضي يتكتب مكانه');
     } else {
       baseUnit = i.nq * sigmaTip;
+    }
+    if (baseUnit > kPileBaseReviewKpa) {
+      review = true;
+      notes.add(
+          'ارتكاز الوحدة ${baseUnit.toStringAsFixed(0)} ك.ب فوق '
+          '${kPileBaseReviewKpa.toStringAsFixed(0)} ك.ب: مفيش سقف مطبّق، '
+          'والرقم متساب زي ما هو — راجع الارتكاز مع تقرير الجسات '
+          '(فحص ممارسة، مفيش بند)');
     }
     if (i.qbCapKpa > 0 && baseUnit > i.qbCapKpa) {
       baseUnit = i.qbCapKpa;
