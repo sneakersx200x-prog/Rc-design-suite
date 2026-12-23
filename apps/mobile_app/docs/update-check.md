@@ -67,19 +67,28 @@ on a bar that never moves.
    `<cache>/update/astruct-update.apk`, streaming to `.part` first so a broken
    connection never leaves something installable behind. Progress goes to the
    dialog. Failures are classified: no connection, file gone, server, no room.
-2. `install_apk.dart` hands the path to the Android side, which returns
+2. The bytes are hashed as they arrive (`lib/update/sha256.dart`) and compared
+   with the `digest` the release publishes beside the APK. A mismatch deletes
+   the file and reports it: an APK that fails its hash is never offered. A
+   release that publishes no digest leaves the check out and the file is
+   installed on the strength of the download alone.
+3. `install_apk.dart` hands the path to the Android side, which returns
    `started`, `needsPermission`, `noInstaller` or `failed`.
-3. `MainActivity.installApk` checks `canRequestPackageInstalls()` on Android 8+
+4. `MainActivity.installApk` checks `canRequestPackageInstalls()` on Android 8+
    and returns `needsPermission` if the person has not allowed it. The dialog
    then opens `ACTION_MANAGE_UNKNOWN_APP_SOURCES` for this package, which is a
    settings screen and not a browser, and offers Install again.
-4. The file goes to the installer as a `content://` URI from `ApkProvider`,
+5. The file goes to the installer as a `content://` URI from `ApkProvider`,
    because a `file://` URI from one app to another has been refused since
    Android 7.0. `ApkProvider` serves read-only files from `<cache>/update/` and
    nothing else. It is written in the app rather than pulled from androidx so
    the build needs no dependency it does not already have.
-5. The APK is swept at the **next launch**, not after the install: the installer
+6. The APK is swept at the **next launch**, not after the install: the installer
    reads the file after the app has handed it over.
+
+The download is restartable rather than resumable: a retry starts from zero, and
+the `.part` file is deleted on every failure, so a broken connection can never
+leave something installable behind.
 
 **The one tap at the install screen is the platform, not a gap.** No ordinary
 app installs a package by itself on any Android version. Only the Play Store
