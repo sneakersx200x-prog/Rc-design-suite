@@ -1,14 +1,19 @@
 import 'slab_engine.dart';
 import 'k_limits.dart';
+import 'torsion_engine.dart';
 
 // ---- beam flexure and shear, rectangular section (Beams rows 8..93) --------
 // Transcribed: AN8 d = t - cov_b - d_bs - d_bb/2;
 // AS8 As,min = MAX(bm_k1*sqrt(fcu)/fy, bm_k2/fy)*b*d  (bm_k1 0.225, bm_k2 1.1,
 // Tables!C17/C18); AZ8 Mu,lim = K_lim*fcd*b*d_top^2/1e6;
 // BL8 Q = MAX(Qu left, Qu right); BM8 qu = Q*1000/(b*d).
+// Torsion is designed here now, not deferred: the block in lib/torsion_engine.dart
+// carries the stress, the two limits, the closed stirrups and the extra
+// longitudinal steel, each number with its source. A beam with no torsion takes
+// exactly the path it took before, so no shear number moves.
+//
 // Boundaries, stated rather than approximated: the T-section flange branch of
-// AT8 needs the effective flange width and is not migrated, and stirrup spacing
-// (BP8) depends on the torsion branches, so neither is shown as a number.
+// AT8 needs the effective flange width and is not migrated.
 
 class BeamResult {
   const BeamResult(
@@ -31,8 +36,9 @@ class BeamResult {
     this.count,
     this.linkBarLength,
     this.stirrupKg,
-    this.qUmax,
-  );
+    this.qUmax, [
+    this.torsion,
+  ]);
   final double dBottom, dTop, asMin, asPos, asNegLeft, asNegRight;
   final double muLimTop, q, qcu;
   final String qBoundary, asBoundary;
@@ -49,6 +55,11 @@ class BeamResult {
   /// the failure and no stirrup spacing saves the section, so the design stops
   /// instead of printing an s under a green tick.
   final double qUmax;
+
+  /// The torsion design for this section, when the beam carries torsion. Null
+  /// for a beam with none, and then every number above is the shear-only one.
+  final TorsionDesign? torsion;
+
   bool get shearOk => q <= qcu;
   bool get sectionOk => q <= qUmax;
   bool get flexureOk => muLimTop > 0;
@@ -69,6 +80,10 @@ BeamResult designBeam({
   required double qSupport,
   double flangeWidth = 0,
   double torsionKnm = 0,
+  TorsionType? torsionType,
+  double torsionStirrupBar = 0,
+  double torsionLongBarMm = 16,
+  double hollowWallMm = 0,
   double stirrupLegs = 2,
   double stirrupBar = 8,
   double fys = 240,
@@ -147,7 +162,43 @@ BeamResult designBeam({
   const sMaxTable = 200.0; // جداول Tables!C32, s_max
   final sMax = minOf4(sMaxClause, sMaxTable, asv / (width * den), 9999);
   final sReq = q > qcu ? asv * fyds / ((q - qcu) * width) : 9999.0;
-  final sSupport = torsionKnm > 0 ? 0.0 : maxOf2(50, sReq < sMax ? sReq : sMax);
+  final shearSpacing = maxOf2(50, sReq < sMax ? sReq : sMax);
+  // Torsion, when the beam has any. The type is the caller's: an unnamed type
+  // comes back as a refusal, never as a default.
+  final torsion = torsionKnm > 0 || torsionType != null
+      ? designTorsion(
+          TorsionInputs(
+            widthMm: width,
+            depthMm: depth,
+            effectiveDepthMm: dB,
+            coverMm: cover,
+            stirrupMm: stirrup,
+            fcu: fcu,
+            fy: fy,
+            fys: fys,
+            torsionKNm: torsionKnm,
+            shearStressMpa: q,
+            shearConcreteMpa: qcu,
+            type: torsionType,
+            hollowWallThicknessMm: hollowWallMm,
+            longBarMm: torsionLongBarMm,
+            stirrupBarMm: torsionStirrupBar > 0
+                ? torsionStirrupBar
+                : stirrupBar,
+          ),
+        )
+      : null;
+  // The stirrup spacing has to satisfy the shear and the torsion together, so
+  // it is the closer of the two, and the number printed is that one.
+  final torsionSpacing = torsion?.steel?.spacingMm ?? double.infinity;
+  final sSupport = torsionKnm > 0
+      ? (torsion?.steel == null
+            ? 0.0
+            : maxOf2(
+                50,
+                shearSpacing < torsionSpacing ? shearSpacing : torsionSpacing,
+              ))
+      : shearSpacing;
   final asvReq = sSupport > 0 ? (q - qcu) * width * sSupport / fyds : 0.0;
   // BU8/BV8/CF8: count, link bar length, weight. BT8's shear-driven term needs
   // BQ8, which is not migrated; for the span here BT = MIN(M/2, 2t/1000), which
@@ -176,7 +227,8 @@ BeamResult designBeam({
     qcu,
     q <= qcu ? 'PASS | qu ≤ q_cu (Eq 4-29)' : 'FAIL | qu > q_cu (Eq 4-29)',
     torsionKnm > 0
-        ? 'REVIEW | torsion present: BP8 torsion branches not migrated'
+        ? '${torsion!.verdict} | torsion ${torsion.torsionAppliedKNm.toStringAsFixed(2)} kN.m: '
+              '${torsion.reason}'
         : 's عند الركيزة | s at support ${sSupport.toStringAsFixed(0)} mm, '
               'max ${sMax.toStringAsFixed(0)} mm, shear only (DH = 0, no torsion)',
     sSupport,
@@ -188,5 +240,6 @@ BeamResult designBeam({
     linkBarLength,
     stirrupKg,
     qUmax,
+    torsion,
   );
 }

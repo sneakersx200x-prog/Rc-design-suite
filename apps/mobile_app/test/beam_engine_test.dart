@@ -84,7 +84,7 @@ void main() {
       expect(w.stirrupKg, closeTo(14.9780517879162, 1e-6)); // CF8
     });
 
-    test('torsion present turns the stirrup row into REVIEW, not a number', () {
+    test('torsion with no type named refuses the row rather than assuming one', () {
       final t = designBeam(
         width: 250,
         depth: 500,
@@ -102,7 +102,9 @@ void main() {
         torsionKnm: 12,
       );
       expect(t.asBoundary, contains('REVIEW'));
-      expect(t.asBoundary, contains('torsion'));
+      expect(t.asBoundary, contains('not chosen'));
+      expect(t.sSupport, 0);
+      expect(t.torsion, isNotNull);
     });
   });
 }

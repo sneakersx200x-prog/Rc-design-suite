@@ -11,6 +11,8 @@ import 'continuous_beam.dart';
 import 'design/bar_shapes.dart';
 import 'design/continuous_beam_diagrams.dart';
 import 'design/tokens.dart';
+import 'torsion_engine.dart';
+import 'torsion_screen.dart';
 import 'app_state.dart';
 import 'l10n.dart';
 import 'dxf/beam_dxf.dart';
@@ -81,10 +83,55 @@ class _ReportButtonState extends State<_ReportButton> {
 // solved by the app from the line's own spans and the load the model puts on
 // it. The design moment is the continuity's, not wL^2/8.
 class BeamLineScreen extends StatelessWidget {
-  const BeamLineScreen({super.key, required this.line, required this.model});
+  const BeamLineScreen({
+    super.key,
+    required this.line,
+    required this.model,
+    this.torsionKNm = 0,
+    this.torsionType,
+  });
 
   final BeamLine line;
   final BuildingModel model;
+
+  /// The torsion this line carries, kN.m, and which kind it is. The type has no
+  /// default: an unnamed type is refused by the design, never assumed. Both are
+  /// zero/null until the line carries an eccentric load.
+  final double torsionKNm;
+  final TorsionType? torsionType;
+
+  /// The torsion design for this line, from the same engine the beam row uses,
+  /// with the materials the beam design pass used.
+  TorsionDesign? get torsionDesign {
+    final d = design;
+    if (torsionKNm <= 0 && torsionType == null) return null;
+    return designTorsion(
+      TorsionInputs(
+        widthMm: d.widthMm,
+        depthMm: d.depthMm,
+        effectiveDepthMm: d.dBottomMm,
+        coverMm: lineDesign.inputs.coverMm,
+        stirrupMm: d.stirrupBarMm,
+        fcu: lineDesign.inputs.fcu,
+        fy: lineDesign.inputs.fy,
+        fys: 240,
+        torsionKNm: torsionKNm,
+        shearStressMpa: d.qMPa,
+        shearConcreteMpa: d.qcuMPa,
+        type: torsionType,
+        stirrupBarMm: d.stirrupBarMm,
+        longBarMm: 16,
+      ),
+    );
+  }
+
+  /// The rows the torsion card prints, from lib/torsion_screen.dart, so the
+  /// screen and the comparison report cannot drift apart.
+  List<TorsionRow> get torsionRows {
+    final t = torsionDesign;
+    if (t == null) return const [];
+    return torsionCardRows(t, widthMm: design.widthMm, depthMm: design.depthMm);
+  }
 
   /// The flange width the positive steel is computed with: the bay the beam
   /// sits on. His workbook's AQ8 rule calls this an office rule rather than a
@@ -128,6 +175,16 @@ class BeamLineScreen extends StatelessWidget {
         allowedMm: hisBeamTopMm,
         maxBars: 12,
       ),
+      // The longitudinal torsion steel is its own mark: it is added to the
+      // bending steel, not merged into it, and his workbook computes no such
+      // item at all.
+      if (torsionDesign?.steel != null)
+        chooseBars(
+          requiredMm2: torsionDesign!.steel!.aslMm2,
+          lengthM: span,
+          position: 'torsion, around the perimeter',
+          mark: '${line.name}-T2',
+        ),
     ];
   }
 
@@ -283,23 +340,27 @@ class BeamLineScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          _line(context.palette, 
+          _line(
+            context.palette,
             'Section',
             d.depthMm > 0
                 ? '${d.widthMm.toStringAsFixed(0)} x ${d.depthMm.toStringAsFixed(0)} mm'
                 : 'not sized',
           ),
-          _line(context.palette, 
+          _line(
+            context.palette,
             'Design moment',
             '${d.muKNm.toStringAsFixed(1)} kN.m against Mu,lim ${d.muLimKNm.toStringAsFixed(1)}',
           ),
-          _line(context.palette, 
+          _line(
+            context.palette,
             'Steel, sagging',
             '${d.asPosMm2.toStringAsFixed(0)} mm2 for M+ '
                 '${d.saggingKNm.toStringAsFixed(1)} kN.m, the elastic span moment, at d '
                 '${d.dBottomMm.toStringAsFixed(0)} mm',
           ),
-          _line(context.palette, 
+          _line(
+            context.palette,
             'Steel, hogging',
             d.asNegMm2 < d.asMinMm2
                 ? '${d.asMinMm2.toStringAsFixed(0)} mm2, As,min governs, and the moment '
@@ -307,25 +368,33 @@ class BeamLineScreen extends StatelessWidget {
                 : '${d.asNegMm2.toStringAsFixed(0)} mm2 for M- ${d.hoggingKNm.toStringAsFixed(1)} kN.m '
                       'at d ${d.dTopMm.toStringAsFixed(0)} mm',
           ),
-          _line(context.palette, 'As,min', '${d.asMinMm2.toStringAsFixed(0)} mm2'),
-          _line(context.palette, 
+          _line(
+            context.palette,
+            'As,min',
+            '${d.asMinMm2.toStringAsFixed(0)} mm2',
+          ),
+          _line(
+            context.palette,
             'Shear, depth',
             'd ${d.dBottomMm.toStringAsFixed(0)} mm at the bottom steel, which is '
                 'the depth the shear is checked at; the top steel is at d ${d.dTopMm.toStringAsFixed(0)} mm',
           ),
-          _line(context.palette, 
+          _line(
+            context.palette,
             'Shear',
             '${d.shearKN.toStringAsFixed(0)} kN at the face of a '
                 '${(d.columnWidthM * 1000).toStringAsFixed(0)} mm column  ·  ${d.shearLine}',
           ),
-          _line(context.palette, 
+          _line(
+            context.palette,
             'Stirrups, design',
             d.stirrupLegs > 0
                 ? '${d.stirrupLegs.toStringAsFixed(0)} legs T${d.stirrupBarMm.toStringAsFixed(0)} at '
                       '${d.stirrupSpacingMm.toStringAsFixed(0)} mm centres, sized for the shear above'
                 : 'not sized',
           ),
-          _line(context.palette, 
+          _line(
+            context.palette,
             'Stirrups, minimum',
             d.stirrupMaxSpacingMm > 0
                 ? (d.stirrupSpacingMm.round() == d.stirrupMaxSpacingMm.round()
@@ -338,19 +407,22 @@ class BeamLineScreen extends StatelessWidget {
                             'reinforcement would allow, and the design above is closer')
                 : 'not sized',
           ),
-          _line(context.palette, 
+          _line(
+            context.palette,
             'Headroom',
             '${d.headroomM.toStringAsFixed(2)} m clear under the soffit',
           ),
           _line(context.palette, 'Depth set by', d.governing),
-          _line(context.palette, 
+          _line(
+            context.palette,
             'Against his sheet',
             'his X1 prints Q = 95.61 kN at the support; this beam takes '
                 '${d.shearKN.toStringAsFixed(1)} kN at the face. The two differ, and no cause is claimed '
                 'here: his frame is continuous into the columns and this one has pinned ends, but the size '
                 'of that effect has not been computed',
           ),
-          _line(context.palette, 
+          _line(
+            context.palette,
             'T-beam flange, design',
             '${flangeWidths.designMm.toStringAsFixed(0)} mm, from his own '
                 'AQ8 formula: the web plus half the least of the adjacent span, 16 hf and 0.2 alpha L, '
@@ -359,7 +431,8 @@ class BeamLineScreen extends StatelessWidget {
                 '8-1-2-6, is absent from the 2025 edition, and the positive steel is the only thing it is '
                 'used for',
           ),
-          _line(context.palette, 
+          _line(
+            context.palette,
             'T-beam flange, b_e check',
             '${flangeWidths.beMm.toStringAsFixed(0)} mm from cl 6-3-1-8, '
                 'Eqs 6-27-a and 6-27-b, printed beside the design width because they are two different '
@@ -367,13 +440,18 @@ class BeamLineScreen extends StatelessWidget {
                 'workbook reads it. '
                 '${flangeWidths.designMm <= flangeWidths.beMm ? "The design width is the smaller of the two." : "The design width is LARGER than b_e here."}',
           ),
-          _line(context.palette, 
-            'Torsion',
-            'zero by this model\'s own loading: no load on the line is eccentric. '
-                'His BP8 torsion branches are not transcribed, so an eccentric load would make this REVIEW, '
-                'not a number',
-          ),
-          _line(context.palette, 
+          if (torsionRows.isEmpty)
+            _line(
+              context.palette,
+              'Torsion',
+              'zero by this model\'s own loading: no load on the line is eccentric. '
+                  'An eccentric load gives a moment here, and the moment is designed only once its '
+                  'type is named',
+            )
+          else
+            for (final r in torsionRows) _torsionRow(context.palette, r),
+          _line(
+            context.palette,
             'Deflection after finishes',
             'limit L/480 where the element is affected by deflection and '
                 'L/240 where it is not, cl 4-3-1-4-2(c); the limits are Eqs 4-78 and 4-79 and the quantity '
@@ -394,7 +472,8 @@ class BeamLineScreen extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           for (final b in bars)
-            _line(context.palette, 
+            _line(
+              context.palette,
               '${b.mark} ${b.position}',
               b.count == 0
                   ? 'not laid out: no bar count up to 8 carries ${b.requiredMm2.toStringAsFixed(0)} mm2'
@@ -462,6 +541,79 @@ class BeamLineScreen extends StatelessWidget {
       ),
     );
   }
+
+  /// One torsion row: the number, then where it came from, marked by the four
+  /// kinds rather than in one undifferentiated grey. A verified clause, a
+  /// clause taken from the workbook and not yet checked, a workbook value and
+  /// an engineering origin are four different states of knowing, and the
+  /// colour and the symbol say which one this number is in.
+  Widget _torsionRow(SheetPalette p, TorsionRow r) {
+    final colour = _sourceColour(r.kind);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            r.label,
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 11.5,
+              color: p.muted,
+            ),
+          ),
+          const SizedBox(height: 1),
+          Text(
+            r.value,
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 11.5,
+              height: 1.35,
+              color: p.ink,
+            ),
+          ),
+          if (r.source.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(
+                '${r.badge.isEmpty ? '' : '${r.badge}  ·  '}${r.source}',
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 10.5,
+                  height: 1.3,
+                  color: colour,
+                ),
+              ),
+            ),
+          if (r.note.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 1),
+              child: Text(
+                r.note,
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 10.5,
+                  height: 1.3,
+                  color: p.muted,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  static Color _sourceColour(TorsionSourceKind? kind) => switch (kind) {
+    TorsionSourceKind.codeVerified => const Color(0xFF4FD1A5),
+    TorsionSourceKind.codeUnverified => const Color(0xFFE0B44A),
+    TorsionSourceKind.workbook => const Color(0xFF8CA0B8),
+    TorsionSourceKind.engineering => const Color(0xFFB58CE0),
+    null => const Color(0xFF8CA0B8),
+  };
 
   Widget _line(SheetPalette p, String k, String v) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 2.5),
