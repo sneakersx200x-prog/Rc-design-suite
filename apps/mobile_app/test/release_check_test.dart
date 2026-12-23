@@ -16,8 +16,8 @@ String _body({String tag = 'v1.15.0', String? digest}) =>
 {"tag_name":"$tag",
  "html_url":"https://github.com/o/r/releases/tag/$tag",
  "body":"notes",
- "assets":[{"name":"astruct-1.15.0.apk",
-   "browser_download_url":"https://github.com/o/r/releases/download/$tag/astruct-1.15.0.apk",
+ "assets":[{"name":"monsha-1.15.0.apk",
+   "browser_download_url":"https://github.com/o/r/releases/download/$tag/monsha-1.15.0.apk",
    "digest":"sha256:${digest ?? _digest}"}]}
 ''';
 

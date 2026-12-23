@@ -7,7 +7,7 @@ import 'download_report.dart';
 import 'sha256.dart';
 
 /// One name, so the sweep at launch knows which files are ours.
-const String kApkName = 'astruct-update.apk';
+const String kApkName = 'monsha-update.apk';
 
 /// The APK is written here and handed to the installer from here. The phone's
 /// temporary folder, because it is the one place a phone lets an app write a
@@ -50,7 +50,7 @@ Future<DownloadResult> downloadApk(
     final request = await client
         .getUrl(Uri.parse(url))
         .timeout(const Duration(seconds: 20));
-    request.headers.set(HttpHeaders.userAgentHeader, 'ASTRUCT-update-check');
+    request.headers.set(HttpHeaders.userAgentHeader, 'Monsha-update-check');
     final response = await request.close().timeout(const Duration(seconds: 20));
     if (response.statusCode == HttpStatus.notFound) {
       await response.drain<void>();

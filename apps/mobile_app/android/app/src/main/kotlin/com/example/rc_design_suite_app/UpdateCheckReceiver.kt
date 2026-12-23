@@ -171,7 +171,7 @@ class UpdateCheckReceiver : BroadcastReceiver() {
             connection = URL(RELEASE_URL).openConnection() as HttpURLConnection
             connection.connectTimeout = 8000
             connection.readTimeout = 8000
-            connection.setRequestProperty("User-Agent", "ASTRUCT-update-check")
+            connection.setRequestProperty("User-Agent", "Monsha-update-check")
             connection.setRequestProperty("Accept", "application/vnd.github+json")
             val code = connection.responseCode
             if (code == 404) return Fetched(null, REASON_NOT_FOUND)
