@@ -587,8 +587,9 @@ const Map<String, String> _ar = {
   '{0} walls': '{0} حائط',
   'no state': 'لا حالة',
   'WALL {0}': 'حائط {0}',
-  'CAPACITY, EQ 6-56': 'السعة، معادلة ⁨6-56⁩',
-  'MOMENT ROUTE, 6-4-2 TO 6-4-6': 'مسار العزم، من ⁨6-4-2⁩ إلى ⁨6-4-6⁩',
+  'CAPACITY, EQ 6-56': 'السعة، معادلة \u20686-56\u2069',
+  'MOMENT ROUTE, 6-4-2 TO 6-4-6':
+      'مسار العزم، من \u20686-4-2\u2069 إلى \u20686-4-6\u2069',
   'clears, nothing to print': 'يجتاز، فلا شيء يُطبع',
   '{0} BUILT / {1}': '{0} مبني / {1}',
   'This file has changed since the app last read it. Open it again to read the new version.': 'تغيّر هذا الملف منذ آخر قراءة للتطبيق. افتحه مرة أخرى لقراءة النسخة الجديدة.',
@@ -719,7 +720,7 @@ const Map<String, String> _ar = {
   'REVIEW: enter ρ %': 'مراجعة: أدخل ρ %',
   'REVIEW: capacity undefined': 'مراجعة: السعة غير محددة',
 
-  'cl 4-2-5-3-1: 1.00 x (Mu/Qu) + la = {0} mm against ld + 0.30d = {1} mm, {2}; the third-of-steel rule and the 150 mm minimum are not checkable from a cut length': 'بند ⁨4-2-5-3-1⁩: ⁨1.00⁩ × (Mu/Qu) + la = {0} مم مقابل ld + ⁨0.30d⁩ = {1} مم، {2}؛ وقاعدة ثلث الحديد وحد ⁨150⁩ مم لا يمكن فحصهما من طول قص',
+  'cl 4-2-5-3-1: 1.00 x (Mu/Qu) + la = {0} mm against ld + 0.30d = {1} mm, {2}; the third-of-steel rule and the 150 mm minimum are not checkable from a cut length': 'بند \u20684-2-5-3-1\u2069: \u20681.00\u2069 × (Mu/Qu) + la = {0} مم مقابل ld + \u20680.30d\u2069 = {1} مم، {2}؛ وقاعدة ثلث الحديد وحد \u2068150\u2069 مم لا يمكن فحصهما من طول قص',
   'met': 'مستوفى',
   'below': 'أقل',
   'capacity': 'السعة',

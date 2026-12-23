@@ -351,7 +351,7 @@ class SectionLabel extends StatelessWidget {
               Align(
                 alignment: AlignmentDirectional.centerEnd,
                 child: Text(
-                  note!,
+                  note,
                   maxLines: 2,
                   textAlign: TextAlign.end,
                   style: trailStyle,

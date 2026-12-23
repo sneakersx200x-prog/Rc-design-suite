@@ -10,8 +10,6 @@
 
 import 'dart:math' as math;
 
-import 'l10n.dart';
-
 /// The verdict sentences, verbatim from M294.
 const String punchInteriorOnly = 'ℹ داخلي فقط';
 const String punchMNotHeld = 'ℹ REVIEW: M not held';
