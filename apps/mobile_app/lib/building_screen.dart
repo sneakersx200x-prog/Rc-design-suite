@@ -335,6 +335,20 @@ class _BuildingModelViewState extends State<BuildingModelView> {
   /// so they do not float with nothing to measure against.
   bool _ground = true;
 
+  /// The bottom of the drawing: the deepest footing, and the ground itself when
+  /// the project holds no footing. The level slider starts here, so the plane
+  /// can be taken under the ground and the footings seen cut, not only above
+  /// the datum - which is where the range used to stop.
+  double get _lowestM {
+    var low = 0.0;
+    for (final f in _model.footings ?? const <FootingNode>[]) {
+      if (f.depthM > low) low = f.depthM;
+    }
+    // No footing is the datum itself, and a minus zero on a slider reads as a
+    // mistake.
+    return low == 0 ? 0 : -low;
+  }
+
   /// One degree short of each pole, where "up" has no direction left.
   static const double _pitchLimit = 89.0;
 
@@ -731,10 +745,19 @@ class _BuildingModelViewState extends State<BuildingModelView> {
               ),
             ],
           ),
+          Text(
+            tr('Cuts across the plan, from one side.'),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: ['NotoSansArabic'],
+              fontSize: 11,
+              color: p.textSecondary,
+            ),
+          ),
           Row(
             children: [
               Text(
-                tr('Height'),
+                tr('Cut at level'),
                 style: TextStyle(
                   fontFamily: 'Manrope',
                   fontFamilyFallback: ['NotoSansArabic'],
@@ -746,7 +769,7 @@ class _BuildingModelViewState extends State<BuildingModelView> {
               Expanded(
                 child: Slider(
                   value: _cutZ ?? _model.heightM,
-                  min: 0,
+                  min: _lowestM,
                   max: _model.heightM,
                   divisions: 40,
                   onChanged: (v) => setState(() {
@@ -766,6 +789,15 @@ class _BuildingModelViewState extends State<BuildingModelView> {
                 ),
               ),
             ],
+          ),
+          Text(
+            tr('Takes everything above this level away.'),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: ['NotoSansArabic'],
+              fontSize: 11,
+              color: p.textSecondary,
+            ),
           ),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
