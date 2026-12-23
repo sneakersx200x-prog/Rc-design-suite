@@ -178,7 +178,6 @@ int _idCounter = 0;
 String newProjectId() =>
     '${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}-${(_idCounter++).toRadixString(36)}';
 
-
 /// The folder projects live in now, and the one the first builds used. The
 /// rename is the app's, not the user's: a phone that has run the old build has
 /// his projects in the old folder, and losing one of those is not acceptable.
