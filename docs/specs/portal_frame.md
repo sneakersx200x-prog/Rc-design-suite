@@ -1,0 +1,104 @@
+# The standalone rigid frame, and its joint
+
+Where every number comes from, and what is not built.
+
+The engineer asked for a frame of his own: one bay wider than the building's,
+a rigid (portal) frame, the column and the beam as **one element with continuous
+reinforcement**, and a **monolithic joint designed to clause 6-6**. Nothing in
+the workbook answers that, and nothing in the app did either: the workbook has
+no frame analysis at all (`docs/analysis/module_catalog.md`, line 26: *"there is
+no frame analysis beyond continuous-beam lines"*), and the app's nearest thing
+is a beam line and the columns under it.
+
+## What the frame is
+
+One bay, one storey, two columns fixed or pinned at the base, a beam cast
+through both joints. Solved by `lib/frame_solver.dart`, the same direct
+stiffness solver the building's line frames use, so there is one solver in the
+app and not two.
+
+`lib/portal_frame_engine.dart` designs it; `lib/portal_frame_screen.dart` is the
+screen; `test/portal_frame_test.dart` holds it to the closed form.
+
+| Quantity | Expression | Source | Status |
+| --- | --- | --- | --- |
+| Joint moment, column and beam | slope-deflection on the solved frame | checked in the test against the closed form for a symmetric portal: no sway, one joint rotation, `wL^2/12 = M_beam + M_column` | derived, and the test is the check |
+| E, concrete | 4400 sqrt(f_cu), N/mm2 | ECP 203-2025 | **not read in this pass** - it is the value the app already uses elsewhere; a page has not been cited for it here |
+| Forces at the column face | axis moment less the shear over half the column depth | statics | the print puts the design forces at the face (6-6-2 item 1, fig. 6-29) but gives no expression; this is the statics that gets there |
+| Beam bending and shear | the app's beam engine | ECP 203-2025 4-2-3, 4-2-2-1 | the same numbers the beam screen prints |
+| Column M-N | the app's strain-compatibility curve | `lib/column_interaction.dart` | the same numbers the charts screen prints |
+
+## The joint, clause 6-6
+
+Title and pages, read off the print: **«٦-٦ وصلات الكمرات والأعمدة المصبوبة
+ميلثياً»**, printed 6-64 to 6-68. Foundations (6-7) start on 6-69, so the clause
+sits between the walls of 6-5 and the foundations.
+
+The joint is **the part of the column that falls inside the beam's depth**
+(6-6, printed 6-64). That is geometry, and the screen shades exactly that band.
+
+| Quantity | Expression | Source | Status |
+| --- | --- | --- | --- |
+| Q_ujh, external joint | max of `(A_uR lambda f_y / gamma_s) - Q_uCol` and `(A_lR lambda f_y / gamma_s) - Q_uCol` | Eqs [6-57a], [6-57b], printed 6-65/6-66 | read |
+| Q_ujh, internal joint | the same two equations with both sides' steel added | Eqs [6-57a], [6-57b] | read; not reachable from a single-bay frame, which has no internal joint |
+| lambda | 1.00 for type (1), 1.25 for type (2) | 6-6-2 item 4 | read. Not 1.5: that is the shear wall factor of 6-8-3, a different factor |
+| b_j | min(`b + 2 c_2`, `b + 2 x`) | 6-6-2 item 6, fig. 6-30 | read |
+| A_j | `b_j c_2` | 6-6-2 item 6 | read |
+| k_j | table (6-15), printed 6-67 | 6-6-2 item 7 | read, all six rows |
+| Q_ujmax | `k_j A_j sqrt(f_cu / gamma_c)` | Eq [6-58] | read |
+| Confinement | the beam's area not less than 0.75 of the joint face opposite it | 6-6-2 item 7 | the sentence does not name the area; this reads it as `A_j` and the screen prints both numbers |
+
+### Two readings the print leaves to the figure
+
+1. **x in b_j.** "the smaller vertical distance from the beam's face to the
+   column's edge". Read from the geometry: with the beam inside the column's
+   depth, `x = (c_2 - h_b) / 2`; with the beam deeper than the column, `x = 0`.
+   On a 250x600 beam in a 500 deep column that gives `b_j = 250`, the beam's own
+   width, which is what figure 6-30 draws.
+2. **The 0.75 condition's area.** Read as `A_j`. The alternative reading is the
+   column's own section `b c_2`. They differ by the ratio `b_j / b`.
+
+Both are printed on the screen as numbers, so an engineer who reads the figure
+differently can see which one moved.
+
+## The continuous cage
+
+The engineer's requirement, in his words: the column and the beam are one
+element and the steel runs on from the column into the beam. The engine
+therefore does not design a lap at the joint: it checks that the bar the design
+chose is **anchored** through the joint, at the development length of 4-2-5-3.
+
+| Quantity | Expression | Source | Status |
+| --- | --- | --- | --- |
+| L_d | `alpha beta eta (f_y / gamma_s) / (4 f_bu) phi` | Eq [4-66], printed 4-50 | read, in `lib/development_length.dart` |
+| f_bu | `0.30 sqrt(f_cu / gamma_c)` | Eq [4-67], printed 4-51 | read |
+| floor | 40 phi or 300 mm for a deformed bar | item ج, printed 4-51 | read |
+| offered through the joint | the column's depth less the cover | geometry | statics, not a clause |
+| offered into the beam | the beam's depth less the cover | geometry | statics, not a clause |
+
+The contribution of a hook or a bend to that anchorage is **not** added: the
+print's treatment of bends has not been read in this pass, so the check is the
+straight length only and is the conservative one.
+
+## Not built, and why
+
+- **Type (2) frames need 6-8-2-3 as well.** 6-6-2 item 8 sends a ductile frame's
+  joints to the ductility clauses. Those pages are not read here, so a type (2)
+  frame gets lambda = 1.25 and **not** the ductile detailing. The screen says
+  type (2); it does not pretend to detail one.
+- **Minimum column and beam sizes are outside 6-6.** They live in 6-8-2-3 and
+  6-8-3-3; not read.
+- **The print's reference "(4-2-02-8-6)" is printed with its groups reversed.**
+  Reversing gives 6-8-2-4, which is still unconfirmed. It is cited nowhere.
+- **Second order.** The frame is solved first order, small displacements. The
+  column's slenderness and the additional moments of 6-4-5 are the column
+  engine's own question, not this frame's.
+
+## The comparison with the workbook
+
+The workbook has no rigid frame, so there are no frame numbers to compare
+against. The honest comparison is the one that exists: the same beam and the
+same column designed by the app's own screens, which the workbook does design,
+for the actions this frame gives them. Those two numbers are printed on the
+frame's screen and come from the same engines the beam and column screens use,
+so they cannot drift.

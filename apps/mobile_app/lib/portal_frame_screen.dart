@@ -1,0 +1,518 @@
+// The standalone rigid frame on screen: one bay, one storey, monolithic.
+//
+// The screen asks for what the frame is made of and shows what it does with it.
+// Every number under the drawing comes from lib/portal_frame_engine.dart, and
+// that file names the clause each one stands on; nothing here computes.
+//
+// The joint is the reason the screen exists. The drawing shades the part of the
+// column that falls inside the beam's depth, which is the joint's own
+// definition in 6-6 on printed 6-64, and the rows under it print the joint
+// shear against what the joint carries, Eq [6-58], with k_j read from table
+// (6-15) on the two answers the table actually asks for: whether the column
+// runs on, and how many faces the beams surround.
+
+import 'package:material_ui/material_ui.dart';
+
+import 'design/sheet_scaffold.dart';
+import 'design/tokens.dart';
+import 'l10n.dart';
+import 'portal_frame_engine.dart';
+
+class PortalFrameScreen extends StatefulWidget {
+  const PortalFrameScreen({super.key});
+
+  @override
+  State<PortalFrameScreen> createState() => _PortalFrameScreenState();
+}
+
+class _PortalFrameScreenState extends State<PortalFrameScreen> {
+  final _span = TextEditingController(text: '6.0');
+  final _height = TextEditingController(text: '4.0');
+  final _beamB = TextEditingController(text: '250');
+  final _beamH = TextEditingController(text: '600');
+  final _columnB = TextEditingController(text: '300');
+  final _columnC = TextEditingController(text: '500');
+  final _dead = TextEditingController(text: '20');
+  final _live = TextEditingController(text: '10');
+  final _topBar = TextEditingController(text: '16');
+  final _columnBar = TextEditingController(text: '16');
+
+  PortalBase _base = PortalBase.fixed;
+  PortalJointType _type = PortalJointType.type1;
+  PortalConfinement _faces = PortalConfinement.fourFaces;
+  bool _continuous = true;
+
+  @override
+  void dispose() {
+    for (final c in [
+      _span,
+      _height,
+      _beamB,
+      _beamH,
+      _columnB,
+      _columnC,
+      _dead,
+      _live,
+      _topBar,
+      _columnBar,
+    ]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  static double _n(String raw, double fallback) {
+    final v = double.tryParse(raw.trim());
+    return v == null || v <= 0 ? fallback : v;
+  }
+
+  PortalFrameInput get _input => PortalFrameInput(
+    spanM: _n(_span.text, 6.0),
+    heightM: _n(_height.text, 4.0),
+    beamWidthMm: _n(_beamB.text, 250),
+    beamDepthMm: _n(_beamH.text, 600),
+    columnWidthMm: _n(_columnB.text, 300),
+    columnDepthMm: _n(_columnC.text, 500),
+    deadKNm: _n(_dead.text, 20),
+    liveKNm: _n(_live.text, 10),
+    topBarMm: _n(_topBar.text, 16),
+    columnBarMm: _n(_columnBar.text, 16),
+    base: _base,
+    jointType: _type,
+    confinement: _faces,
+    columnContinuous: _continuous,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final d = designPortalFrame(_input);
+    final p = context.palette;
+    final stateColour = switch (d.verdict) {
+      'FAIL' => p.fail,
+      'REVIEW' => p.review,
+      _ => p.pass,
+    };
+    return SheetScaffold(
+      title: tr('Standalone rigid frame'),
+      subtitle: tr('ONE BAY / ONE STOREY / MONOLITHIC JOINT'),
+      stateWord: tr(d.verdict),
+      stateColor: stateColour,
+      tabs: [tr('FRAME')],
+      tabIndex: 0,
+      onTab: (_) {},
+      children: [
+        SectionLabel('THE FRAME', trailing: 'OWN ENGINE'),
+        _field(tr('Bay L'), _span, 'm'),
+        _field(tr('Height h'), _height, 'm'),
+        _field(tr('Beam b'), _beamB, 'mm'),
+        _field(tr('Beam h'), _beamH, 'mm'),
+        _field(tr('Column b'), _columnB, 'mm'),
+        _field(tr('Column c2'), _columnC, 'mm'),
+        _field(tr('Dead'), _dead, 'kN/m'),
+        _field(tr('Live'), _live, 'kN/m'),
+        SectionLabel('THE JOINT, 6-6', trailing: 'OWN ENGINE'),
+        _choice<PortalBase>(
+          tr('Base'),
+          _base,
+          const [PortalBase.fixed, PortalBase.pinned],
+          (v) => switch (v) {
+            PortalBase.fixed => tr('Fixed'),
+            PortalBase.pinned => tr('Pinned'),
+          },
+          (v) => setState(() => _base = v),
+        ),
+        _choice<PortalJointType>(
+          tr('Type'),
+          _type,
+          const [PortalJointType.type1, PortalJointType.type2],
+          (v) => '${tr('Type')} ${v.number}',
+          (v) => setState(() => _type = v),
+        ),
+        _choice<PortalConfinement>(
+          tr('Confined faces'),
+          _faces,
+          const [
+            PortalConfinement.fourFaces,
+            PortalConfinement.threeFaces,
+            PortalConfinement.other,
+          ],
+          (v) => switch (v) {
+            PortalConfinement.fourFaces => tr('Four'),
+            PortalConfinement.threeFaces => tr('Three'),
+            PortalConfinement.other => tr('Other'),
+          },
+          (v) => setState(() => _faces = v),
+        ),
+        _choice<bool>(
+          tr('Column runs on'),
+          _continuous,
+          const [true, false],
+          (v) => v ? tr('Continuous') : tr('Top storey'),
+          (v) => setState(() => _continuous = v),
+        ),
+        _field(tr('Beam top bar'), _topBar, 'mm'),
+        _field(tr('Column bar'), _columnBar, 'mm'),
+        const SizedBox(height: 12),
+        SectionLabel('THE FRAME IT SOLVES', trailing: 'OWN ENGINE'),
+        SizedBox(
+          height: 220,
+          child: CustomPaint(
+            painter: _FramePainter(design: d, ink: p.ink, faint: p.muted),
+            child: const SizedBox.expand(),
+          ),
+        ),
+        const SizedBox(height: 10),
+        _row(
+          tr('Beam hogging, at the face'),
+          d.analysis.beamEndMomentAtFaceKNm,
+          'kN.m',
+        ),
+        _row(
+          tr('Beam sagging, midspan'),
+          d.analysis.beamMidspanMomentKNm,
+          'kN.m',
+        ),
+        _row(tr('Column moment, top'), d.analysis.columnTopMomentKNm, 'kN.m'),
+        _row(tr('Column moment, base'), d.analysis.columnBaseMomentKNm, 'kN.m'),
+        _row(tr('Column shear, Q_uCol'), d.analysis.columnShearKN, 'kN'),
+        _row(tr('Column axial'), d.analysis.columnAxialKN, 'kN'),
+        _row(tr('Sway'), d.analysis.swayMm, 'mm'),
+        SectionLabel('THE JOINT, EQ [6-58]', trailing: 'CODE, 6-66'),
+        _row(tr('Q_ujh'), d.joint.qUjhKN, 'kN'),
+        _row(tr('b_j'), d.joint.bjMm, 'mm'),
+        _row(tr('A_j = b_j c2'), d.joint.ajMm2, 'mm2'),
+        _row(tr('k_j, table 6-15'), d.joint.kj, ''),
+        _row(tr('Q_ujmax'), d.joint.qUjmaxKN, 'kN'),
+        _row(tr('Demand over capacity'), d.joint.utilisation * 100, '%'),
+        SectionLabel('THE CAGE, CONTINUOUS', trailing: 'OWN ENGINE'),
+        _row(tr('Beam bar L_d'), d.continuity.beamTopLdMm, 'mm'),
+        _row(
+          tr('Offered through the joint'),
+          d.continuity.beamTopAvailableMm,
+          'mm',
+        ),
+        _row(tr('Column bar L_d'), d.continuity.columnBarLdMm, 'mm'),
+        _row(
+          tr('Offered into the beam'),
+          d.continuity.columnBarAvailableMm,
+          'mm',
+        ),
+        const SizedBox(height: 8),
+        _note(_verdictAr(d), stateColour),
+        _note(
+          tr(
+            'The joint is the part of the column inside the beam\'s depth, '
+            '6-6 on printed 6-64. k_j is table (6-15) on printed 6-67, read '
+            'on continuity and on the faces the beams surround - two separate '
+            'questions, and the type (1) or (2) of 6-6-1 is a third: it sets '
+            'lambda to 1.0 or 1.25 in Eqs [6-57a] and [6-57b], never 1.5, '
+            'which belongs to the shear walls of 6-8-3.',
+          ),
+          p.muted,
+        ),
+      ],
+    );
+  }
+
+  /// The verdict in Arabic, composed here from the numbers the engine
+  /// computed, so the sentence the engineer reads is the sentence the rows
+  /// above it add up to.
+  String _verdictAr(PortalFrameDesign d) {
+    if (!d.joint.passes) {
+      return 'قص الوصلة ${d.joint.qUjhKN.toStringAsFixed(1)} كN أكبر من '
+          '${d.joint.qUjmaxKN.toStringAsFixed(1)} كN اللي الوصلة بتشيلها، '
+          'معادلة [6-58]. الحديد مش بيحل ده؛ المقاس أو الإحاطة هي اللي بتتحل.';
+    }
+    if (!d.columnDemand.inside) {
+      return 'العمود بره منحنى التفاعل بتاعه: '
+          '${(d.columnDemand.utilisation * 100).toStringAsFixed(0)}٪ من المقطع.';
+    }
+    if (!d.joint.confined) {
+      return 'الوصلة مش محصورة بشرط الـ0.75 (بند 6-6-2 فقرة 7): مساحة الكمرة '
+          '${d.joint.beamAreaMm2.toStringAsFixed(0)} مم² مقابل '
+          '${(0.75 * d.joint.confinedFaceAreaMm2).toStringAsFixed(0)} مم² مطلوبة. '
+          'وk_j هنا مقروء لوصلة محصورة، فالناتج مراجعة مش تمرير.';
+    }
+    if (!d.continuity.anchored) {
+      return 'الحديد المستمر مش متمكّن في الوصلة: الكمرة عايزة '
+          '${d.continuity.beamTopLdMm.toStringAsFixed(0)} مم والوصلة بتدي '
+          '${d.continuity.beamTopAvailableMm.toStringAsFixed(0)} مم.';
+    }
+    return 'كل الفحوصات عدّت: القص، والعمود، والوصلة، والتمكين.';
+  }
+
+  Widget _field(String label, TextEditingController c, String unit) => Padding(
+    padding: const EdgeInsets.only(bottom: 5),
+    child: Row(
+      children: [
+        SizedBox(
+          width: 110,
+          child: Text(label, style: _style(context, 10, context.palette.muted)),
+        ),
+        Expanded(
+          child: Container(
+            height: 30,
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(7),
+              color: context.palette.fill.withValues(alpha: 0.05),
+              border: Border.all(
+                color: context.palette.fill.withValues(alpha: 0.14),
+              ),
+            ),
+            child: TextField(
+              controller: c,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              cursorColor: context.palette.ink,
+              style: _style(context, 11, context.palette.ink),
+              decoration: const InputDecoration(
+                isDense: true,
+                filled: false,
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                contentPadding: EdgeInsets.zero,
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
+          ),
+        ),
+        SizedBox(
+          width: 40,
+          child: Padding(
+            padding: const EdgeInsets.only(left: 6),
+            child: Text(
+              unit,
+              style: _style(context, 8.5, context.palette.muted),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _choice<T>(
+    String label,
+    T value,
+    List<T> options,
+    String Function(T) word,
+    void Function(T) onPick,
+  ) => Padding(
+    padding: const EdgeInsets.only(bottom: 6),
+    child: Row(
+      children: [
+        SizedBox(
+          width: 110,
+          child: Text(label, style: _style(context, 10, context.palette.muted)),
+        ),
+        Expanded(
+          child: Wrap(
+            spacing: 6,
+            runSpacing: 4,
+            children: [
+              for (final o in options)
+                GestureDetector(
+                  onTap: () => onPick(o),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(6),
+                      color: o == value
+                          ? context.palette.brand.withValues(alpha: 0.18)
+                          : context.palette.fill.withValues(alpha: 0.05),
+                      border: Border.all(
+                        color: o == value
+                            ? context.palette.brand
+                            : context.palette.fill.withValues(alpha: 0.14),
+                      ),
+                    ),
+                    child: Text(
+                      word(o),
+                      style: _style(
+                        context,
+                        9.5,
+                        o == value
+                            ? context.palette.brand
+                            : context.palette.inkSoft,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _row(String label, double value, String unit) => Padding(
+    padding: const EdgeInsets.only(bottom: 3),
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(label, style: _style(context, 10, context.palette.muted)),
+        ),
+        Text(
+          '${value.toStringAsFixed(value.abs() >= 1000 ? 0 : 2)} $unit',
+          style: _style(context, 10.5, context.palette.ink),
+        ),
+      ],
+    ),
+  );
+
+  Widget _note(String text, Color colour) => Padding(
+    padding: const EdgeInsets.only(top: 6),
+    child: Container(
+      padding: const EdgeInsets.all(9),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: colour.withValues(alpha: 0.45)),
+        color: colour.withValues(alpha: 0.06),
+      ),
+      child: Text(text, style: _style(context, 10, context.palette.inkSoft)),
+    ),
+  );
+
+  static TextStyle _style(BuildContext context, double size, Color colour) =>
+      TextStyle(
+        fontFamily: 'Manrope',
+        fontFamilyFallback: const ['NotoSansArabic'],
+        fontSize: size,
+        color: colour,
+      );
+}
+
+/// The frame, drawn to scale, with the joint shaded.
+class _FramePainter extends CustomPainter {
+  _FramePainter({required this.design, required this.ink, required this.faint});
+
+  final PortalFrameDesign design;
+  final Color ink, faint;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final i = design.input;
+    final margin = 34.0;
+    final w = size.width - margin * 2;
+    final h = size.height - margin * 2;
+    final span = i.spanM;
+    final height = i.heightM;
+    final beamDepthM = i.beamDepthMm / 1000;
+    final columnWidthM = i.columnWidthMm / 1000;
+
+    // One scale for both axes, so the frame is drawn as it is: a 6 m bay at
+    // 4 m high looks wide, not square.
+    final sx = w / span;
+    final sy = h / (height + beamDepthM);
+    final s = sx < sy ? sx : sy;
+    final originX = margin + (w - span * s) / 2;
+    final groundY = size.height - margin;
+
+    double x(double metres) => originX + metres * s;
+    double y(double metres) => groundY - metres * s;
+
+    final fill = Paint()..color = faint.withValues(alpha: 0.10);
+    final edge = Paint()
+      ..color = ink.withValues(alpha: 0.75)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2;
+
+    // Columns, from the ground to the beam's soffit.
+    final colHalf = columnWidthM / 2;
+    final leftRect = Rect.fromLTRB(
+      x(-colHalf),
+      y(height - beamDepthM),
+      x(colHalf),
+      y(0),
+    );
+    final rightRect = Rect.fromLTRB(
+      x(span - colHalf),
+      y(height - beamDepthM),
+      x(span + colHalf),
+      y(0),
+    );
+    // The beam, cast through both joints: one element, not three.
+    final beamRect = Rect.fromLTRB(
+      x(-colHalf),
+      y(height),
+      x(span + colHalf),
+      y(height - beamDepthM),
+    );
+    for (final r in [leftRect, rightRect, beamRect]) {
+      canvas.drawRect(r, fill);
+      canvas.drawRect(r, edge);
+    }
+
+    // The joint: the part of the column inside the beam's depth.
+    final jointPaint = Paint()..color = ink.withValues(alpha: 0.28);
+    for (final cx in [0.0, span]) {
+      canvas.drawRect(
+        Rect.fromLTRB(
+          x(cx - colHalf),
+          y(height),
+          x(cx + colHalf),
+          y(height - beamDepthM),
+        ),
+        jointPaint,
+      );
+    }
+
+    // The ground.
+    canvas.drawLine(
+      Offset(margin - 10, groundY),
+      Offset(size.width - margin + 10, groundY),
+      Paint()
+        ..color = faint.withValues(alpha: 0.5)
+        ..strokeWidth = 1,
+    );
+
+    _text(
+      canvas,
+      '${span.toStringAsFixed(2)} m',
+      Offset(x(span / 2), groundY + 6),
+      faint,
+      9,
+    );
+    _text(
+      canvas,
+      '${height.toStringAsFixed(2)} m',
+      Offset(margin - 4, y(height / 2)),
+      faint,
+      9,
+    );
+    _text(
+      canvas,
+      'M ${design.analysis.beamEndMomentAtFaceKNm.toStringAsFixed(1)}',
+      Offset(x(colHalf) + 2, y(height) - 14),
+      ink,
+      9,
+    );
+    _text(
+      canvas,
+      'Q ${design.joint.qUjhKN.toStringAsFixed(1)}',
+      Offset(x(span / 2) - 16, y(height) - 14),
+      ink,
+      9,
+    );
+  }
+
+  void _text(Canvas canvas, String s, Offset at, Color colour, double size) {
+    final tp = TextPainter(
+      text: TextSpan(
+        text: s,
+        style: TextStyle(color: colour, fontSize: size, fontFamily: 'Manrope'),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    tp.paint(canvas, at);
+  }
+
+  @override
+  bool shouldRepaint(covariant _FramePainter old) =>
+      old.design != design || old.ink != ink || old.faint != faint;
+}
