@@ -517,6 +517,8 @@ const Map<String, String> _ar = {
   'Tie cut length, one': 'طول الكانة الواحدة',
   'THE TIE': 'الكانة',
   'LAP': 'وصل',
+  'The first tie sits half an end spacing off the face - {0} mm here - so it is not on the beam soffit where the beam\'s own bars run. The 2025 print we hold gives no explicit dimension for this, so it is a detailing principle (أصل تفصيل), not a cited clause; it changes no quantity, because the zone takes the same number of ties.':
+      'أول كانة على نصف تباعد الطرف من الوجه — {0} مم هنا — عشان ما تبقاش على وش الكمرة اللي بيعدي فيه حديد الكمرة نفسه. والنسخة المطبوعة اللي عندنا من 2025 مش بتحدد البُعد ده صريح، فهو أصل تفصيل مش بند كود، ومش بيغيّر أي كمية لأن المنطقة بتاخد نفس عدد الكانات.',
   'tie {0} @ {1}/{2}   ·   {3} no.   ·   {4} m': 'كانة {0} بتباعد {1}/{2}   ·   عدد {3}   ·   {4} م',
   'square': 'مربعة',
   'rectangle': 'مستطيلة',

@@ -360,15 +360,20 @@ class _SpacingPainter extends CustomPainter {
     // ladder. Each zone shows a few of its ties and carries its own spacing, so
     // the drawing says where the closer ties are and how far apart, which is
     // what it is for.
+    // The first tie is half a spacing off the face, not on it: a tie sitting on
+    // the beam soffit is in the way of the beam's own bars. Half a spacing is a
+    // detailing principle (اصل تفصيل) - the print we hold gives no dimension for
+    // it - and it moves no quantity, because the zone still takes the same
+    // number of ties.
     final zones = <(double, double, double, int)>[
       (0, confine, tie.spacingEndMm, tie.endZoneTies),
       (confine, storey - confine, tie.spacingMidMm, tie.midZoneTies),
       (storey - confine, storey, tie.spacingEndMm, tie.endZoneTies),
     ];
-    for (final (from, to, _, count) in zones) {
+    for (final (from, to, spacing, count) in zones) {
       final shown = count.clamp(1, 4);
-      for (var i = 0; i <= shown; i++) {
-        final y = from + (to - from) * (i / shown);
+      for (var i = 0; i < shown; i++) {
+        final y = from + spacing / 2 + (to - from - spacing) * (i / math.max(1, shown - 1));
         final yy = base - y * s;
         canvas.drawLine(Offset(ox, yy), Offset(ox + w, yy), steel);
         final leftSide = i.isEven;

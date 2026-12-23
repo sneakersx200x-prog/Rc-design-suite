@@ -1218,6 +1218,19 @@ class _ColumnScreenState extends State<ColumnScreen> {
                     fontSize: 10,
                     height: 1.4,
                     color: Sheet.p.muted)),
+            const SizedBox(height: 6),
+            Text(
+                trf('The first tie sits half an end spacing off the face - {0} mm here - so it is not on '
+                    'the beam soffit where the beam\'s own bars run. The 2025 print we hold gives no '
+                    'explicit dimension for this, so it is a detailing principle (أصل تفصيل), not a cited '
+                    'clause; it changes no quantity, because the zone takes the same number of ties.',
+                    [sym(mm(t.spacingEndMm / 2))]),
+                style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 10,
+                    height: 1.4,
+                    color: Sheet.p.muted)),
           ]),
         ),
       ]),
