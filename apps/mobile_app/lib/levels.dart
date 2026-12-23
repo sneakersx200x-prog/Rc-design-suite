@@ -207,6 +207,13 @@ class Levels {
     return bottom == null ? null : bottom + footingThicknessM;
   }
 
+  /// The top of a footing of this thickness: its bottom plus the thickness.
+  /// Each footing has its own, because they are not all the same depth.
+  double? topOfFootingFor(double thicknessM) {
+    final bottom = bottomOfFootingM;
+    return bottom == null ? null : bottom + thicknessM;
+  }
+
   /// How far the excavation goes below the natural ground: the dig depth.
   double? get excavationDepthM {
     final ngl = naturalGroundM;

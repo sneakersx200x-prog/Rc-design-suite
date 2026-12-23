@@ -374,6 +374,13 @@ class AppState {
     );
   }
 
+  /// Each footing's code and thickness, in mm, so a level can be printed per
+  /// footing rather than one for the deepest.
+  List<(String, double)> footingsForTable() => [
+    for (final r in FootingsProject.shared.design().results)
+      (r.code, r.thicknessMm),
+  ];
+
   /// The deepest footing the footings design produced, in metres: the thickness
   /// the top-of-footing level is built from.
   double get deepestFootingThicknessM {
