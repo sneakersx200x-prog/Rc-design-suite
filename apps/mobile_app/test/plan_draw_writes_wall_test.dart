@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:astruct/plan_draw_section.dart';
 import 'package:astruct/plan_editor.dart';
 import 'package:astruct/plan_screen.dart';
-import 'package:astruct/walls_store.dart';
 
 import 'app_frame.dart';
 
