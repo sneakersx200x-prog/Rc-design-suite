@@ -120,7 +120,7 @@ void main() {
           fyMpa: 400,
           shortContinuity: 2,
           longContinuity: 2,
-          liveOrDynamic: true);
+          dynamicOrMovingLoads: true);
       expect(live.requiredMm, 120);
       expect(live.governedBy, 'floor');
     });

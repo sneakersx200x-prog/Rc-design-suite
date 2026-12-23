@@ -235,11 +235,11 @@ double _extent(List<SitePoint> pts, SitePoint axis) {
 const List<double> kMinThicknessDivisor = [35, 40, 45];
 
 /// The absolute minimum thickness of a site-cast solid slab, cl. 6-2-1-2-2
-/// (para 3): 80 mm where the slab carries static loads only, 120 mm where it
-/// carries live or dynamic ones. It is not the 100 mm of the deflection waiver:
-/// 100 mm is the thickness at which Eq 4-82 alone is allowed to stand in for a
-/// deflection calculation, which is a licence condition, not a structural
-/// minimum.
+/// para 3 (p. 6-4): "80 mm for slabs cast in place and subject to static loads,
+/// 120 mm for slabs subject to dynamic or moving loads". The code defines
+/// neither term and has no loads chapter of its own - cl. 1-3-2 sends the load
+/// values to ECP 201 - so the 120 mm branch is his to switch on, for machinery,
+/// vibration or traffic, and it is not inferred from a residential live load.
 const double kAbsoluteMinThicknessMm = 80;
 const double kAbsoluteMinThicknessLiveMm = 120;
 
@@ -269,7 +269,7 @@ const double kAbsoluteMinThicknessLiveMm = 120;
   required double fyMpa,
   required int shortContinuity,
   required int longContinuity,
-  bool liveOrDynamic = false,
+  bool dynamicOrMovingLoads = false,
 }) {
   if (shortSpanM <= 0 || longSpanM <= 0) {
     return (
@@ -285,7 +285,7 @@ const double kAbsoluteMinThicknessLiveMm = 120;
   final betaP = (shortContinuity.clamp(0, 2) * b + longContinuity.clamp(0, 2) * a) / (2 * (a + b));
   final eq = a * 1000 * (0.85 + fyMpa / 1600) / (15 + 25 / (b / a) + 10 * betaP);
   final ratio = a * 1000 / kMinThicknessDivisor[shortContinuity.clamp(0, 2)];
-  final floor = liveOrDynamic ? kAbsoluteMinThicknessLiveMm : kAbsoluteMinThicknessMm;
+  final floor = dynamicOrMovingLoads ? kAbsoluteMinThicknessLiveMm : kAbsoluteMinThicknessMm;
   // Eq 4-82 covers panels with spans under 6 m. At 6.00 m it does not, and the
   // panel needs a deflection calculation rather than a clause that stopped.
   final eq482Applicable = a < kCodeSpanLimitM && b < kCodeSpanLimitM;

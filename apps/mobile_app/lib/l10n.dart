@@ -1026,6 +1026,75 @@ const Map<String, String> _ar = {
   'The release file is not there.': 'ملف الإصدار مش موجود.',
   'No room on the phone for it.': 'مفيش مساحة على الموبايل.',
   'The server answered with an error.': 'السيرفر رد بخطأ.',
+  // Site layout — the empty-model module. Keys are the English the screen
+  // passes to tr(); a key that is missing prints its English, which is visible
+  // in a render rather than silently blank.
+  'Site': 'الموقع',
+  'Columns from the plot': 'أعمدة من قطعة الأرض',
+  'Site layout': 'توزيع الموقع',
+  'COLUMNS': 'الأعمدة',
+  'WHY': 'السبب',
+  'SUGGESTION': 'اقتراح',
+  'THE PLOT': 'قطعة الأرض',
+  'THE INPUTS': 'المدخلات',
+  'WHY THIS GRID': 'ليه الشبكة دي',
+  'WHAT DOES NOT HOLD': 'اللي مش متماسك',
+  'WHAT THIS MODULE DOES NOT DO': 'اللي الموديول ده مش بيعمله',
+  'Rectangle': 'مستطيل',
+  'L shape': 'شكل L',
+  'Triangle': 'مثلث',
+  'Corners': 'إحداثيات',
+  'Notch width': 'عرض القص',
+  'Notch depth': 'عمق القص',
+  'Base': 'القاعدة',
+  'Height': 'الارتفاع',
+  'Apex from the left end': 'الرأس من الطرف الشمال',
+  'Steel grade  fy': 'رتبة الحديد fy',
+  'Smallest bay, if you want one': 'أصغر بحر، لو عايزه',
+  'Ground slope': 'ميل الأرض',
+  'The ground falls towards': 'الميل ناحية',
+  'Bays': 'البحور',
+  'Max bay': 'أكبر بحر',
+  'EVERY COLUMN': 'كل عمود',
+  'kind': 'النوع',
+  'x, y': 'س، ص',
+  'carries': 'بيحمل',
+  'live': 'حي',
+  'Take this grid into the model': 'خد الشبكة دي في الموديل',
+  'A suggestion, not a design. Nothing here is written into the model: this is a proposed grid for you to take, change or throw away.': 'اقتراح، مش تصميم. مفيش حاجة هنا بتتكتب في الموديل: دي شبكة مقترحة تاخدها أو تعدلها أو ترميها.',
+  'Suggest a grid from the plot': 'اقترح شبكة من قطعة الأرض',
+  'The plot is not a closed shape yet.': 'قطعة الأرض لسه مش شكل مقفول.',
+  'No grid is suggested until these are in:':
+      'مفيش اقتراح شبكة قبل ما دول يتحطوا:',
+  'The plot needs at least three corners.':
+      'قطعة الأرض محتاجة ٣ زوايا على الأقل.',
+  'The plot boundary crosses itself, so it has no area to lay out.':
+      'حدود قطعة الأرض بتتقاطع مع نفسها، فمفيش مساحة تتوزع.',
+  'The plot area is under 1 m2.': 'مساحة الأرض أقل من ١ م².',
+  'Number of floors is missing.': 'عدد الأدوار ناقص.',
+  'Live load is missing.': 'الحمل الحي ناقص.',
+  'Slab thickness is missing.': 'سمك البلاطة ناقص.',
+  'Steel grade fy is missing.': 'رتبة الحديد fy ناقصة.',
+  'Concrete grade fcu is missing.': 'رتبة الخرسانة fcu ناقصة.',
+  'The minimum bay you set is not a length.': 'أصغر بحر اللي حطيته مش طول.',
+  'A slope was entered without the direction it falls in.':
+      'الميل اتكتب من غير الاتجاه اللي بينزل فيه.',
+  'the loads screen holds the project value': 'شاشة الأحمال هي مصدر القيمة',
+  'what the bay is measured against': 'البحر بيتقاس عليها',
+  'left blank: no lower limit is applied': 'فاضية: مفيش حد أدنى',
+  'blank: the plot is taken as level': 'فاضية: الأرض بتتحسب مستوية',
+  '0 is +x, 90 is +y; used only when a slope is entered':
+      '٠ يعني +س، و٩٠ يعني +ص؛ بتتحسب لما الميل يتكتب بس',
+  // Site layout — the labels on the empty-model screen. A missing key
+  // prints its English, which is visible in a render rather than blank.
+  'Every bay here is 5.0 by 6.0 m, so L/S is 1.20 and all {0} panels are two-way. Each one is designed now: thickness from his own solid-slab expression, moments in both directions, steel in both directions, flexure and shear checked. Two routes are shown because they disagree, and the reason is stated on the panel: the code route of Eq 4-82 and Eq 6-8, and the plate coefficient table the workbook itself designs from, whose coefficients have no identified source in the code.': 'كل بحر هنا 5.0 في 6.0 م، أي L/S = 1.20، وعدد البلاطات {0} كلها باتجاهين. كل بلاطة مصممة الآن: السمك من تعبير الشيت نفسه للبلاطة المصمتة، والعزوم في الاتجاهين، والحديد في الاتجاهين، مع فحص الانحناء والقص. وتُعرض طريقتان لأنهما تختلفان، والسبب مكتوب على البلاطة: طريقة الكود بمعادلتي \u20664-82\u2069 و\u20666-8\u2069، وجدول معاملات اللوحة الذي يصمم به الشيت نفسه ومعاملاته بلا مصدر محدد في الكود.',
+  'REVIEW: the source of the plate coefficient table is not identified in ECP 203-2025 (the workbook records this at Tables!A251). The code equations give {0} and {1} sagging, the table gives {2} and {3}; the design takes the larger of the two in each direction, so the sagging steel is {4} and {5} mm²/m. The hogging steel comes from the table route alone.': 'مراجعة: مصدر جدول معاملات البلاطة غير محدد في الكود المصري \u2066203-2025\u2069 (والشيت نفسه يسجل ذلك في جداول!A251). معادلات الكود تعطي {0} و{1} عزم موجب، والجدول يعطي {2} و{3}، والتصميم يأخذ الأكبر من الطريقتين في كل اتجاه، فيكون حديد العزم الموجب {4} و{5} مم²/م. وحديد العزم السالب من الجدول وحده لأن معادلات الكود لا تعطي عزماً عند الركيزة.',
+  'not his current file': 'ليس ملفه الحالي',
+  'Bay limit': 'حد البحر',
+  'Slab min': 'أقل سمك للبلاطة',
+  'slab engine': 'محرك البلاطات',
+  'static loads': 'أحمال إستاتيكية',
+
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

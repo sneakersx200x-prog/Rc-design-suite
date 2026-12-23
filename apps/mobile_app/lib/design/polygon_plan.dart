@@ -136,6 +136,11 @@ class _PolygonPlanPainter extends CustomPainter {
       }
     }
 
+    // A plan carries its dimensions. The bays are written against the grid
+    // lines they span, across the top and down the left, so a number sits beside
+    // the bay it belongs to and not in a line of text under the drawing.
+    _bayChains(canvas);
+
     for (final o in model.openings) {
       canvas.drawPath(_path(o), Paint()..color = const Color(0xFF06121F));
       canvas.drawPath(
@@ -165,6 +170,59 @@ class _PolygonPlanPainter extends CustomPainter {
               ..color = _sel);
       }
     }
+  }
+
+  /// The bay dimensions, chained along the top edge and down the left edge of
+  /// the grid, in metres to two places.
+  void _bayChains(Canvas canvas) {
+    final xs = model.xLines, ys = model.yLines;
+    if (xs.length < 2 || ys.length < 2) return;
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.7
+      ..color = _dim.withValues(alpha: 0.8);
+    final top = ys.last, left = xs.first;
+    for (var i = 0; i + 1 < xs.length; i++) {
+      final a = _p(SitePoint(xs[i], top)), b = _p(SitePoint(xs[i + 1], top));
+      final y = a.dy - 16;
+      canvas.drawLine(Offset(a.dx, y), Offset(b.dx, y), paint);
+      canvas.drawLine(Offset(a.dx, y - 3), Offset(a.dx, y + 3), paint);
+      canvas.drawLine(Offset(b.dx, y - 3), Offset(b.dx, y + 3), paint);
+      _label(canvas, (xs[i + 1] - xs[i]).toStringAsFixed(2), Offset((a.dx + b.dx) / 2, y - 9));
+    }
+    for (var j = 0; j + 1 < ys.length; j++) {
+      final a = _p(SitePoint(left, ys[j])), b = _p(SitePoint(left, ys[j + 1]));
+      final x = a.dx - 16;
+      canvas.drawLine(Offset(x, a.dy), Offset(x, b.dy), paint);
+      canvas.drawLine(Offset(x - 3, a.dy), Offset(x + 3, a.dy), paint);
+      canvas.drawLine(Offset(x - 3, b.dy), Offset(x + 3, b.dy), paint);
+      _label(canvas, (ys[j + 1] - ys[j]).toStringAsFixed(2),
+          Offset(x - 9, (a.dy + b.dy) / 2), angle: -math.pi / 2);
+    }
+  }
+
+  void _label(Canvas canvas, String value, Offset at, {double angle = 0}) {
+    final tp = TextPainter(
+      text: TextSpan(
+        text: value,
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+          fontSize: 9,
+          height: 1.0,
+          fontWeight: FontWeight.w500,
+          color: _dim,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+      textAlign: TextAlign.center,
+    )..layout();
+    canvas.save();
+    canvas.translate(at.dx, at.dy);
+    if (angle != 0) canvas.rotate(angle);
+    tp.paint(canvas, Offset(-tp.width / 2, -tp.height / 2));
+    canvas.restore();
   }
 
   /// True when two polygons are the same ring, to the millimetre: the same
