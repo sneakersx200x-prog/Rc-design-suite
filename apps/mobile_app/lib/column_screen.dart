@@ -1216,20 +1216,6 @@ class _ColumnScreenState extends State<ColumnScreen> {
               'bar centreline the cut would be 4Ø shorter. Measured outside, a cut length comes out long '
               'rather than short, which is the safe direction for a tie that has to close.'),
           style: note),
-      const SizedBox(height: 4),
-      Text(
-          tr('The spacings and the count are the column engine\'s, from the code\'s spacing limits; '
-              'this detail does not re-derive them. The cover is the cover cell above, and the fire '
-              'check against Table 2-28 is the one on this card.'),
-          style: note),
-      if (t.innerTieCount > 0) ...[
-        const SizedBox(height: 4),
-        Text(
-            tr('The inner ties carry no printed length: his workbook counts each one as 0.6 of the '
-                'outer tie\'s weight rather than as a length of bar, and this table reproduces his number '
-                'instead of inventing a length that would disagree with his steel total.'),
-            style: note),
-      ],
     ]);
   }
 
@@ -1288,7 +1274,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
       if (t.innerTieCount > 0)
         line([
           'S2',
-          tr('inner tie, weight only'),
+          tr('inner tie, 0.6 of the outer'),
           sym('Ø${mm(t.diaMm)}'),
           '\u2014',
           sym('${t.innerTieCount * t.count}'),

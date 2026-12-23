@@ -11,6 +11,7 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:monsha/column_engine.dart';
+import 'package:monsha/design/tie_detail_drawing.dart';
 import 'package:monsha/stirrup_detail.dart';
 
 void main() {
@@ -99,6 +100,31 @@ void main() {
       expect(t.hook.bendRadiusMm, 12);
       expect(t.hook.wrapsTheBar, isTrue);
       expect(t.hook.returnMm, 10 * t.diaMm);
+    });
+
+    test('the return follows the diameter, and so does the label', () {
+      StirrupDetail tieAt(double d) => StirrupDetail.of(
+            bMm: 450,
+            hMm: 450,
+            coverMm: 25,
+            diaMm: d,
+            barDiaMm: 16,
+            spacingMidMm: 200,
+            spacingEndMm: 100,
+            count: 10,
+            innerTieCount: 0,
+          );
+      // The number on the drawing is computed from the bar, not typed into it:
+      // change the tie and the dimension follows.
+      expect(tieAt(8).hook.returnMm, 80);
+      expect(TieDetailLabels.of(tieAt(8)).hookReturn, '10Ø = 80');
+      expect(TieDetailLabels.of(tieAt(8)).diameter, 'Ø8');
+
+      expect(tieAt(10).hook.returnMm, 100);
+      expect(TieDetailLabels.of(tieAt(10)).hookReturn, '10Ø = 100');
+      expect(TieDetailLabels.of(tieAt(10)).diameter, 'Ø10');
+      // Two returns of 20 mm more each: the cut grows by 40 mm and no more.
+      expect(tieAt(10).cutLengthMm - tieAt(8).cutLengthMm, 40);
     });
 
     test('the return keeps his 75 mm floor, so a 6 mm tie still hooks 75', () {
