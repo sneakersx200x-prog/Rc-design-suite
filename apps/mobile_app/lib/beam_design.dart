@@ -147,13 +147,15 @@ class BeamDesign {
   String get shearLine => qMPa <= qcuMPa
       ? '${qMPa.toStringAsFixed(2)} MPa against ${qcuMPa.toStringAsFixed(2)} MPa, concrete alone carries it'
       : '${qMPa.toStringAsFixed(2)} MPa against ${qcuMPa.toStringAsFixed(2)} MPa, stirrups carry the excess '
-          'at ${stirrupSpacingMm.toStringAsFixed(0)} mm centres';
+            'at ${stirrupSpacingMm.toStringAsFixed(0)} mm centres';
   bool get flexureOk => muLimKNm >= muKNm;
   double get asGoverningMm2 => asPosMm2 > asNegMm2 ? asPosMm2 : asNegMm2;
 }
 
 BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
-  final mu = inp.momentOverrideKNm > 0 ? inp.momentOverrideKNm : result.designMoment;
+  final mu = inp.momentOverrideKNm > 0
+      ? inp.momentOverrideKNm
+      : result.designMoment;
   // The design shear is what arrives from one side at the face of the column,
   // not the support reaction, which is both spans pushing in together.
   final q = inp.shearOverrideKN > 0
@@ -201,11 +203,17 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
     }
     return out;
   }
+
   var flexureOnly = 0.0;
 
-  (bool, BeamResult, double, double, double, double) tryAt(double depth, double w,
-      {required bool cap}) {
-    if (cap && inp.maxDepthMm > 0 && depth > inp.maxDepthMm) return (false, _dummy, 0, 0, 0, 0);
+  (bool, BeamResult, double, double, double, double) tryAt(
+    double depth,
+    double w, {
+    required bool cap,
+  }) {
+    if (cap && inp.maxDepthMm > 0 && depth > inp.maxDepthMm) {
+      return (false, _dummy, 0, 0, 0, 0);
+    }
     for (final legs in legOptions) {
       for (final bar in barOptions) {
         final r = designBeam(
@@ -338,18 +346,28 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
       : inp.headroomM;
   if (overran) {
     governing = gov(
-        'no section fits the {0} m headroom: the shallowest section that works still leaves {1} m, and the card says so',
-        [inp.headroomM.toStringAsFixed(1), headroom.toStringAsFixed(2)]);
+      'no section fits the {0} m headroom: the shallowest section that works still leaves {1} m, and the card says so',
+      [inp.headroomM.toStringAsFixed(1), headroom.toStringAsFixed(2)],
+    );
   } else if (flexureOnly > 0 && flexureOnly < bestDepth) {
-    governing = gov('shear and the buildable stirrup spacing: flexure alone would have allowed {0} mm',
-        [flexureOnly.toStringAsFixed(0)]);
+    governing = gov(
+      'shear and the buildable stirrup spacing: flexure alone would have allowed {0} mm',
+      [flexureOnly.toStringAsFixed(0)],
+    );
   } else if (bestWidth > 250) {
-    governing = gov('shear: the web was widened from 250 mm to {0} mm rather than making the beam deeper',
-        [bestWidth.toStringAsFixed(0)]);
+    governing = gov(
+      'shear: the web was widened from 250 mm to {0} mm rather than making the beam deeper',
+      [bestWidth.toStringAsFixed(0)],
+    );
   } else if (bestLegs > 2 || bestBar > inp.stirrupMm) {
     governing = gov(
-        'shear: carried by {0} legs of T{1} at {2} mm, so the depth did not have to grow for it',
-        [bestLegs.toStringAsFixed(0), bestBar.toStringAsFixed(0), spacing.toStringAsFixed(0)]);
+      'shear: carried by {0} legs of T{1} at {2} mm, so the depth did not have to grow for it',
+      [
+        bestLegs.toStringAsFixed(0),
+        bestBar.toStringAsFixed(0),
+        spacing.toStringAsFixed(0),
+      ],
+    );
   } else {
     governing = chosen.q <= chosen.qcu
         ? gov('flexure; the concrete alone carries the shear', const [])
@@ -362,7 +380,9 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
     // The area, not the moment. This line once passed the moment through as
     // the area, which is why the card printed a hogging requirement of 99 mm2
     // beside a design moment of 98.9.
-    asNegMm2: chosen.asNegLeft > chosen.asNegRight ? chosen.asNegLeft : chosen.asNegRight,
+    asNegMm2: chosen.asNegLeft > chosen.asNegRight
+        ? chosen.asNegLeft
+        : chosen.asNegRight,
     asMinMm2: chosen.asMin,
     muLimKNm: chosen.muLimTop,
     muKNm: mu,
@@ -396,7 +416,25 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
 }
 
 final _dummy = BeamResult(
-  0, 0, 0, 0, 0, 0, 0, 0, 0, '', '', 0, 0, 0, 0, 0, 0, 0, 0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  '',
+  '',
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
   StirrupDetail.of(
     bMm: 0,
     hMm: 0,

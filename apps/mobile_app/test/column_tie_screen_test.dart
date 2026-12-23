@@ -68,15 +68,18 @@ void main() {
     final printed = _printed(tester);
     for (final g in design.groups) {
       expect(
-          printed,
-          contains(trf('tie {0} @ {1}/{2}   ·   {3} no.   ·   {4} m', [
+        printed,
+        contains(
+          trf('tie {0} @ {1}/{2}   ·   {3} no.   ·   {4} m', [
             sym('Ø${g.tie.diaMm.toStringAsFixed(0)}'),
             sym(g.tie.spacingMidMm.toStringAsFixed(0)),
             sym(g.tie.spacingEndMm.toStringAsFixed(0)),
             sym('${g.tie.count}'),
             sym(g.tie.cutLengthM.toStringAsFixed(2)),
-          ])),
-          reason: g.code);
+          ]),
+        ),
+        reason: g.code,
+      );
     }
   });
 
@@ -85,9 +88,12 @@ void main() {
 
     final code = _detailCode(tester);
     final row = design.groups.firstWhere((g) => g.code == code);
-    final drawn = tester.widget<TieDetailDrawing>(find.byType(TieDetailDrawing));
-    final spacing =
-        tester.widget<TieSpacingDrawing>(find.byType(TieSpacingDrawing));
+    final drawn = tester.widget<TieDetailDrawing>(
+      find.byType(TieDetailDrawing),
+    );
+    final spacing = tester.widget<TieSpacingDrawing>(
+      find.byType(TieSpacingDrawing),
+    );
 
     expect(drawn.tie.cutLengthMm, row.tie.cutLengthMm);
     expect(drawn.tie.count, row.tie.count);
@@ -102,9 +108,13 @@ void main() {
     expect(drawn.barCount, row.barCount);
   });
 
-  testWidgets('the cut length is the one the drawn section gives', (tester) async {
+  testWidgets('the cut length is the one the drawn section gives', (
+    tester,
+  ) async {
     await _openDetail(tester);
-    final tie = tester.widget<TieDetailDrawing>(find.byType(TieDetailDrawing)).tie;
+    final tie = tester
+        .widget<TieDetailDrawing>(find.byType(TieDetailDrawing))
+        .tie;
 
     // Worked out here from the drawn tie's own section, cover and bar size, so
     // a formula that drifted inside the model would be caught against arithmetic
@@ -139,9 +149,13 @@ void main() {
       // the sets. The row says how many per set, or the number reads as double.
       expect(printed, contains(sym('${tie.innerTieCount * tie.count}')));
       expect(
-          printed,
-          contains(trf('inner ties, {0} per set at 0.6 of the outer',
-              [sym('${tie.innerTieCount}')])));
+        printed,
+        contains(
+          trf('inner ties, {0} per set at 0.6 of the outer', [
+            sym('${tie.innerTieCount}'),
+          ]),
+        ),
+      );
     }
 
     // The row above the detail prints the same length, in millimetres.
@@ -149,46 +163,62 @@ void main() {
 
     // The first tie's distance is printed, and it is the engine's half spacing.
     expect(
-        printed,
-        contains(trf('The first tie sits half an end spacing off the face - {0} mm here - so it is not on '
-            'the beam soffit where the beam\'s own bars run. The 2025 print we hold gives no '
-            'explicit dimension for this, so it is a detailing principle (أصل تفصيل), not a cited '
-            'clause; it changes no quantity, because the zone takes the same number of ties.',
-            [sym((tie.spacingEndMm / 2).toStringAsFixed(0))])));
+      printed,
+      contains(
+        trf(
+          'The first tie sits half an end spacing off the face - {0} mm here - so it is not on '
+          'the beam soffit where the beam\'s own bars run. The 2025 print we hold gives no '
+          'explicit dimension for this, so it is a detailing principle (أصل تفصيل), not a cited '
+          'clause; it changes no quantity, because the zone takes the same number of ties.',
+          [sym((tie.spacingEndMm / 2).toStringAsFixed(0))],
+        ),
+      ),
+    );
 
     // The zones the elevation draws and the count in the table are one sum.
     expect(tie.count, tie.countFromZones);
     expect(
-        printed,
-        contains(trf('Per storey: {0} ties in each end zone at {1} mm, {2} in the middle at {3} mm, so {4} ties a '
-            'storey; {5} storeys plus the closing tie is {6}, the count above.', [
-          sym('${tie.endZoneTies}'),
-          sym(tie.spacingEndMm.toStringAsFixed(0)),
-          sym('${tie.midZoneTies}'),
-          sym(tie.spacingMidMm.toStringAsFixed(0)),
-          sym('${tie.tiesPerStorey}'),
-          sym('${tie.storeys}'),
-          sym('${tie.count}'),
-        ])));
+      printed,
+      contains(
+        trf(
+          'Per storey: {0} ties in each end zone at {1} mm, {2} in the middle at {3} mm, so {4} ties a '
+          'storey; {5} storeys plus the closing tie is {6}, the count above.',
+          [
+            sym('${tie.endZoneTies}'),
+            sym(tie.spacingEndMm.toStringAsFixed(0)),
+            sym('${tie.midZoneTies}'),
+            sym(tie.spacingMidMm.toStringAsFixed(0)),
+            sym('${tie.tiesPerStorey}'),
+            sym('${tie.storeys}'),
+            sym('${tie.count}'),
+          ],
+        ),
+      ),
+    );
   });
 
-  testWidgets('the section drawing is given the design\'s cover', (tester) async {
+  testWidgets('the section drawing is given the design\'s cover', (
+    tester,
+  ) async {
     await _openDetail(tester);
-    final section =
-        tester.widget<ColumnSectionDrawing>(find.byType(ColumnSectionDrawing));
+    final section = tester.widget<ColumnSectionDrawing>(
+      find.byType(ColumnSectionDrawing),
+    );
     expect(section.coverMm, design.config.coverMm);
     expect(section.coverMm, isNot(40), reason: 'the painter default is 40 mm');
   });
 
-  testWidgets('the labels on the drawing are the tie\'s dimensions',
-      (tester) async {
+  testWidgets('the labels on the drawing are the tie\'s dimensions', (
+    tester,
+  ) async {
     await _openDetail(tester);
-    final tie = tester.widget<TieDetailDrawing>(find.byType(TieDetailDrawing)).tie;
+    final tie = tester
+        .widget<TieDetailDrawing>(find.byType(TieDetailDrawing))
+        .tie;
     final labels = TieDetailLabels.of(tie);
 
-    String whole(double v) => v == v.roundToDouble()
-        ? v.toStringAsFixed(0)
-        : v.toStringAsFixed(1);
+    String whole(double v) =>
+        v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
 
     expect(labels.width, 'b − 2c = ${whole(tie.bMm - 2 * tie.coverMm)}');
     expect(labels.depth, 'h − 2c = ${whole(tie.hMm - 2 * tie.coverMm)}');

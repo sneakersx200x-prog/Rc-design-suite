@@ -31,16 +31,16 @@ class TieDetailLabels {
   });
 
   factory TieDetailLabels.of(StirrupDetail t) => TieDetailLabels(
-        width: 'b − 2c = ${mm(t.widthNetMm)}',
-        depth: 'h − 2c = ${mm(t.depthNetMm)}',
-        cover: 'c = ${mm(t.coverMm)}',
-        hookReturn: '10Ø = ${mm(t.hook.returnMm)}',
-        hookAngle: '${mm(t.hook.angleDeg)}°',
-        diameter: 'Ø${mm(t.diaMm)}',
-        spacing: t.oneSpacing
-            ? 's = ${mm(t.spacingMidMm)}'
-            : 's = ${mm(t.spacingMidMm)} / ${mm(t.spacingEndMm)} ends',
-      );
+    width: 'b − 2c = ${mm(t.widthNetMm)}',
+    depth: 'h − 2c = ${mm(t.depthNetMm)}',
+    cover: 'c = ${mm(t.coverMm)}',
+    hookReturn: '10Ø = ${mm(t.hook.returnMm)}',
+    hookAngle: '${mm(t.hook.angleDeg)}°',
+    diameter: 'Ø${mm(t.diaMm)}',
+    spacing: t.oneSpacing
+        ? 's = ${mm(t.spacingMidMm)}'
+        : 's = ${mm(t.spacingMidMm)} / ${mm(t.spacingEndMm)} ends',
+  );
 
   final String width, depth, cover, hookReturn, hookAngle, diameter, spacing;
 }
@@ -52,16 +52,20 @@ String mm(double v) => (v - v.roundToDouble()).abs() < 1e-9
     : v.toStringAsFixed(1);
 
 class TieDetailDrawing extends StatelessWidget {
-  const TieDetailDrawing({super.key, required this.tie, required this.barCount});
+  const TieDetailDrawing({
+    super.key,
+    required this.tie,
+    required this.barCount,
+  });
 
   final StirrupDetail tie;
   final int barCount;
 
   @override
   Widget build(BuildContext context) => CustomPaint(
-        painter: _TiePainter(tie, barCount),
-        child: const SizedBox.expand(),
-      );
+    painter: _TiePainter(tie, barCount),
+    child: const SizedBox.expand(),
+  );
 }
 
 class _TiePainter extends CustomPainter {
@@ -72,8 +76,10 @@ class _TiePainter extends CustomPainter {
 
   bool get _light => AppState.instance.themeMode == 'light';
 
-  Color get _steel => _light ? const Color(0xFF8A6410) : const Color(0xFFE0B44A);
-  Color get _hookPen => _light ? const Color(0xFF6E4E06) : const Color(0xFFF4D488);
+  Color get _steel =>
+      _light ? const Color(0xFF8A6410) : const Color(0xFFE0B44A);
+  Color get _hookPen =>
+      _light ? const Color(0xFF6E4E06) : const Color(0xFFF4D488);
   Color get _bar => _light ? const Color(0xFF1E6FF3) : const Color(0xFF4C9BFF);
 
   @override
@@ -107,30 +113,50 @@ class _TiePainter extends CustomPainter {
     // ---- panel A: the section, at a scale that fits the left two thirds ----
     final wA = size.width * 0.55;
     const topA = 16.0, bottomA = 40.0, leftA = 38.0;
-    final sA = math.min((wA - leftA - 6) / tie.bMm,
-        (size.height - topA - bottomA) / tie.hMm);
+    final sA = math.min(
+      (wA - leftA - 6) / tie.bMm,
+      (size.height - topA - bottomA) / tie.hMm,
+    );
     final originA = Offset(
       leftA + (wA - leftA - 6 - tie.bMm * sA) / 2,
       topA + (size.height - topA - bottomA - tie.hMm * sA) / 2,
     );
 
-    void section(Offset origin, double s, {required bool dims, bool zoom = false}) {
+    void section(
+      Offset origin,
+      double s, {
+      required bool dims,
+      bool zoom = false,
+    }) {
       Offset p(double xMm, double yMm) =>
           Offset(origin.dx + xMm * s, origin.dy + yMm * s);
 
       final face = Rect.fromPoints(p(0, 0), p(tie.bMm, tie.hMm));
-      canvas.drawRect(face, Paint()..color = Sheet.p.ink.withValues(alpha: 0.04));
+      canvas.drawRect(
+        face,
+        Paint()..color = Sheet.p.ink.withValues(alpha: 0.04),
+      );
       canvas.save();
       canvas.clipRect(face);
-      for (var x = face.left - face.height; x < face.right + face.height; x += 8) {
-        canvas.drawLine(Offset(x, face.bottom), Offset(x + face.height, face.top), soft);
+      for (
+        var x = face.left - face.height;
+        x < face.right + face.height;
+        x += 8
+      ) {
+        canvas.drawLine(
+          Offset(x, face.bottom),
+          Offset(x + face.height, face.top),
+          soft,
+        );
       }
       canvas.restore();
       canvas.drawRect(face, ink);
 
       final inset = tie.coverMm + tie.diaMm + tie.barDiaMm / 2;
       final tieRect = Rect.fromPoints(
-          p(tie.coverMm, tie.coverMm), p(tie.bMm - tie.coverMm, tie.hMm - tie.coverMm));
+        p(tie.coverMm, tie.coverMm),
+        p(tie.bMm - tie.coverMm, tie.hMm - tie.coverMm),
+      );
       if (tie.shape == TieShape.circle) {
         canvas.drawCircle(tieRect.center, tieRect.width / 2, steel);
       } else {
@@ -174,11 +200,19 @@ class _TiePainter extends CustomPainter {
       final centre = p(inset, inset);
       final bend = tie.hook.bendRadiusMm * s;
       final start = Offset(centre.dx - bend, centre.dy);
-      final end = Offset(centre.dx + bend * math.cos(-math.pi / 4),
-          centre.dy + bend * math.sin(-math.pi / 4));
-      canvas.drawArc(Rect.fromCircle(center: centre, radius: bend), math.pi,
-          tie.hook.angleDeg * math.pi / 180, false, hook);
-      final tip = end +
+      final end = Offset(
+        centre.dx + bend * math.cos(-math.pi / 4),
+        centre.dy + bend * math.sin(-math.pi / 4),
+      );
+      canvas.drawArc(
+        Rect.fromCircle(center: centre, radius: bend),
+        math.pi,
+        tie.hook.angleDeg * math.pi / 180,
+        false,
+        hook,
+      );
+      final tip =
+          end +
           Offset(math.cos(math.pi / 4), math.sin(math.pi / 4)) *
               (tie.hook.returnMm * s);
       canvas.drawLine(end, tip, hook);
@@ -189,7 +223,8 @@ class _TiePainter extends CustomPainter {
       if (zoom) {
         // At the magnified scale the two dimensions that make the hook a hook
         // are drawn on it: the angle at the bend, the return along its own line.
-        final midAngle = Offset(math.cos(math.pi * 1.36), math.sin(math.pi * 1.36)) *
+        final midAngle =
+            Offset(math.cos(math.pi * 1.36), math.sin(math.pi * 1.36)) *
             (bend + 8 * s);
         _label(canvas, labels.hookAngle, centre + midAngle);
         final n = Offset(math.cos(-math.pi / 4), math.sin(-math.pi / 4));
@@ -197,31 +232,58 @@ class _TiePainter extends CustomPainter {
         canvas.drawLine(a, b2, dim);
         canvas.drawLine(a, a + Offset(3, -3), dim);
         canvas.drawLine(b2, b2 + Offset(3, -3), dim);
-        _label(canvas, labels.hookReturn, Offset.lerp(a, b2, 0.5)! + n * (9 * s));
+        _label(
+          canvas,
+          labels.hookReturn,
+          Offset.lerp(a, b2, 0.5)! + n * (9 * s),
+        );
       }
 
       if (!dims) return;
 
       final by = tieRect.bottom + 13;
       canvas.drawLine(Offset(tieRect.left, by), Offset(tieRect.right, by), dim);
-      canvas.drawLine(Offset(tieRect.left, by - 4), Offset(tieRect.left, by + 4), dim);
-      canvas.drawLine(Offset(tieRect.right, by - 4), Offset(tieRect.right, by + 4), dim);
+      canvas.drawLine(
+        Offset(tieRect.left, by - 4),
+        Offset(tieRect.left, by + 4),
+        dim,
+      );
+      canvas.drawLine(
+        Offset(tieRect.right, by - 4),
+        Offset(tieRect.right, by + 4),
+        dim,
+      );
       _label(canvas, labels.width, Offset(tieRect.center.dx, by + 11));
 
       final hx = tieRect.left - 13;
       canvas.drawLine(Offset(hx, tieRect.top), Offset(hx, tieRect.bottom), dim);
-      canvas.drawLine(Offset(hx - 4, tieRect.top), Offset(hx + 4, tieRect.top), dim);
-      canvas.drawLine(Offset(hx - 4, tieRect.bottom), Offset(hx + 4, tieRect.bottom), dim);
-      _label(canvas, labels.depth, Offset(hx - 11, tieRect.center.dy),
-          rotate: -math.pi / 2);
+      canvas.drawLine(
+        Offset(hx - 4, tieRect.top),
+        Offset(hx + 4, tieRect.top),
+        dim,
+      );
+      canvas.drawLine(
+        Offset(hx - 4, tieRect.bottom),
+        Offset(hx + 4, tieRect.bottom),
+        dim,
+      );
+      _label(
+        canvas,
+        labels.depth,
+        Offset(hx - 11, tieRect.center.dy),
+        rotate: -math.pi / 2,
+      );
 
       // The cover: a leader out of the gap between the tie and the concrete
       // face, because 25 mm at this scale cannot be dimensioned in place.
       final gapY = tieRect.top + tieRect.height * 0.55;
       final gapTo = Offset(tieRect.right + 16, gapY - 9);
       canvas.drawLine(Offset(tieRect.right, gapY), gapTo, dim);
-      canvas.drawCircle(Offset(tieRect.right, gapY), 1.5,
-          Paint()..color = Sheet.p.muted);
+      canvas.drawCircle(
+        Offset(tieRect.right, gapY),
+        1.5,
+        Paint()..color = Sheet.p.muted,
+      );
       _label(canvas, labels.cover, gapTo + const Offset(13, 0));
     }
 
@@ -231,11 +293,17 @@ class _TiePainter extends CustomPainter {
     // The region it shows is 130 mm of the section, so the scale follows the
     // panel: the corner, the bar and the whole return are always in frame.
     final panelB = Rect.fromLTRB(
-        size.width * 0.575, 6, size.width - 3, size.height - 6);
+      size.width * 0.575,
+      6,
+      size.width - 3,
+      size.height - 6,
+    );
     const zoomMm = 130.0;
     final sB = math.min(panelB.width, panelB.height) / zoomMm;
-    final originB = Offset(panelB.left + panelB.width * 0.15,
-        panelB.top + panelB.height * 0.15);
+    final originB = Offset(
+      panelB.left + panelB.width * 0.15,
+      panelB.top + panelB.height * 0.15,
+    );
 
     canvas.save();
     canvas.clipRect(panelB);
@@ -244,30 +312,42 @@ class _TiePainter extends CustomPainter {
 
     // The panel's frame, and the callout from the corner it magnifies.
     canvas.drawRRect(
-        RRect.fromRectAndRadius(panelB, const Radius.circular(6)),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 0.9
-          ..color = Sheet.p.muted.withValues(alpha: 0.55));
-    final cornerA = Offset(originA.dx + tie.coverMm * sA, originA.dy + tie.coverMm * sA);
+      RRect.fromRectAndRadius(panelB, const Radius.circular(6)),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.9
+        ..color = Sheet.p.muted.withValues(alpha: 0.55),
+    );
+    final cornerA = Offset(
+      originA.dx + tie.coverMm * sA,
+      originA.dy + tie.coverMm * sA,
+    );
     final bubble = math.max(7.0, tie.barDiaMm * 2.4 * sA);
     canvas.drawCircle(
-        cornerA,
-        bubble,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 0.7
-          ..color = Sheet.p.muted.withValues(alpha: 0.5));
+      cornerA,
+      bubble,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.7
+        ..color = Sheet.p.muted.withValues(alpha: 0.5),
+    );
     canvas.drawLine(
-        Offset(cornerA.dx + bubble, cornerA.dy),
-        Offset(panelB.left, cornerA.dy),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 0.7
-          ..color = Sheet.p.muted.withValues(alpha: 0.5));
+      Offset(cornerA.dx + bubble, cornerA.dy),
+      Offset(panelB.left, cornerA.dy),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.7
+        ..color = Sheet.p.muted.withValues(alpha: 0.5),
+    );
   }
 
-  void _label(Canvas canvas, String text, Offset at, {double rotate = 0, double? align}) {
+  void _label(
+    Canvas canvas,
+    String text,
+    Offset at, {
+    double rotate = 0,
+    double? align,
+  }) {
     final tp = TextPainter(
       text: TextSpan(
         text: text,
@@ -291,7 +371,8 @@ class _TiePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _TiePainter old) => old.tie != tie || old.bars != bars;
+  bool shouldRepaint(covariant _TiePainter old) =>
+      old.tie != tie || old.bars != bars;
 }
 
 /// The ties down the storey, from the side: one at the base, the next at the
@@ -304,9 +385,9 @@ class TieSpacingDrawing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CustomPaint(
-        painter: _SpacingPainter(tie),
-        child: const SizedBox.expand(),
-      );
+    painter: _SpacingPainter(tie),
+    child: const SizedBox.expand(),
+  );
 }
 
 class _SpacingPainter extends CustomPainter {
@@ -324,8 +405,10 @@ class _SpacingPainter extends CustomPainter {
     final storey = tie.storeyHeightMm > 0 ? tie.storeyHeightMm : 1.0;
     final confine = tie.confineLengthMm.clamp(0.0, storey / 2);
     const left = 52.0, right = 60.0, top = 12.0, bottom = 12.0;
-    final s = math.min((size.height - top - bottom) / storey,
-        (size.width - left - right) / math.max(tie.bMm, 1));
+    final s = math.min(
+      (size.height - top - bottom) / storey,
+      (size.width - left - right) / math.max(tie.bMm, 1),
+    );
     final w = tie.bMm * s;
     final ox = left + (size.width - left - right - w) / 2;
     final base = size.height - bottom;
@@ -348,12 +431,17 @@ class _SpacingPainter extends CustomPainter {
     // a single number is read.
     for (final from in [0.0, storey - confine]) {
       canvas.drawRect(
-          Rect.fromLTRB(ox, base - (from + confine) * s, ox + w, base - from * s),
-          Paint()..color = Sheet.p.review.withValues(alpha: 0.10));
+        Rect.fromLTRB(ox, base - (from + confine) * s, ox + w, base - from * s),
+        Paint()..color = Sheet.p.review.withValues(alpha: 0.10),
+      );
     }
 
     canvas.drawLine(Offset(ox, base), Offset(ox, base - storey * s), face);
-    canvas.drawLine(Offset(ox + w, base), Offset(ox + w, base - storey * s), face);
+    canvas.drawLine(
+      Offset(ox + w, base),
+      Offset(ox + w, base - storey * s),
+      face,
+    );
 
     // The ties are drawn as a scheme, not one line per tie: at 100 mm over a
     // 3 m storey the real spacing is four pixels and thirty ties read as a
@@ -377,12 +465,23 @@ class _SpacingPainter extends CustomPainter {
     for (final (from, to, spacing, count) in zones) {
       final shown = count.clamp(1, 4);
       for (var i = 0; i < shown; i++) {
-        final y = from + spacing / 2 + (to - from - spacing) * (i / math.max(1, shown - 1));
+        final y =
+            from +
+            spacing / 2 +
+            (to - from - spacing) * (i / math.max(1, shown - 1));
         final yy = base - y * s;
         canvas.drawLine(Offset(ox, yy), Offset(ox + w, yy), steel);
         final leftSide = i.isEven;
-        canvas.drawLine(Offset(ox, yy), Offset(ox + (leftSide ? 6 : 2), yy), steel);
-        canvas.drawLine(Offset(ox + w, yy), Offset(ox + w - (leftSide ? 2 : 6), yy), steel);
+        canvas.drawLine(
+          Offset(ox, yy),
+          Offset(ox + (leftSide ? 6 : 2), yy),
+          steel,
+        );
+        canvas.drawLine(
+          Offset(ox + w, yy),
+          Offset(ox + w - (leftSide ? 2 : 6), yy),
+          steel,
+        );
       }
     }
 
@@ -390,8 +489,12 @@ class _SpacingPainter extends CustomPainter {
     // with the storey's own height outside them. Two sides, so nothing has to
     // share a column of numbers.
     for (final (from, to, spacing, _) in zones) {
-      _text(canvas, mm(spacing), Offset(ox - 26, base - (from + to) / 2 * s),
-          rotate: -math.pi / 2);
+      _text(
+        canvas,
+        mm(spacing),
+        Offset(ox - 26, base - (from + to) / 2 * s),
+        rotate: -math.pi / 2,
+      );
     }
 
     final dx = ox + w + 8;
@@ -411,17 +514,33 @@ class _SpacingPainter extends CustomPainter {
     canvas.drawLine(Offset(tx, base), Offset(tx, base - storey * s), dim);
     canvas.drawLine(Offset(tx - 3, base), Offset(tx + 3, base), dim);
     canvas.drawLine(
-        Offset(tx - 3, base - storey * s), Offset(tx + 3, base - storey * s), dim);
-    _text(canvas, mm(storey), Offset(tx + 4, base - storey * s / 2),
-        rotate: -math.pi / 2);
+      Offset(tx - 3, base - storey * s),
+      Offset(tx + 3, base - storey * s),
+      dim,
+    );
+    _text(
+      canvas,
+      mm(storey),
+      Offset(tx + 4, base - storey * s / 2),
+      rotate: -math.pi / 2,
+    );
 
     // The bottom zone, named: the lap zone.
-    _text(canvas, tr('LAP'), Offset(ox - 44, base - confine * s / 2),
-        rotate: -math.pi / 2);
+    _text(
+      canvas,
+      tr('LAP'),
+      Offset(ox - 44, base - confine * s / 2),
+      rotate: -math.pi / 2,
+    );
   }
 
-  void _text(Canvas canvas, String text, Offset at,
-      {double rotate = 0, bool alignLeft = false}) {
+  void _text(
+    Canvas canvas,
+    String text,
+    Offset at, {
+    double rotate = 0,
+    bool alignLeft = false,
+  }) {
     final tp = TextPainter(
       text: TextSpan(
         text: text,

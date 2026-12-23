@@ -20,8 +20,9 @@ Future<void> _pastTheFilm(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('home screen opens and marks the built modules ready',
-      (WidgetTester tester) async {
+  testWidgets('home screen opens and marks the built modules ready', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(const RcDesignSuiteApp());
     await _pastTheFilm(tester);
     // The splash comes first; the home is one tap behind it.

@@ -106,16 +106,16 @@ void main() {
 
     test('the return follows the diameter, and so does the label', () {
       StirrupDetail tieAt(double d) => StirrupDetail.of(
-            bMm: 450,
-            hMm: 450,
-            coverMm: 25,
-            diaMm: d,
-            barDiaMm: 16,
-            spacingMidMm: 200,
-            spacingEndMm: 100,
-            count: 10,
-            innerTieCount: 0,
-          );
+        bMm: 450,
+        hMm: 450,
+        coverMm: 25,
+        diaMm: d,
+        barDiaMm: 16,
+        spacingMidMm: 200,
+        spacingEndMm: 100,
+        count: 10,
+        innerTieCount: 0,
+      );
       // The number on the drawing is computed from the bar, not typed into it:
       // change the tie and the dimension follows.
       expect(tieAt(8).hook.returnMm, 80);
@@ -144,8 +144,11 @@ void main() {
       for (final g in design.groups) {
         expect(g.stirrupLengthM, g.tie.cutLengthM, reason: '${g.code} length');
         expect(g.stirrupCount, g.tie.count, reason: '${g.code} count');
-        expect(g.stirrupSteelKg, closeTo(g.tie.totalKg, 1e-9),
-            reason: '${g.code} steel');
+        expect(
+          g.stirrupSteelKg,
+          closeTo(g.tie.totalKg, 1e-9),
+          reason: '${g.code} steel',
+        );
       }
     });
 
@@ -154,10 +157,16 @@ void main() {
         expect(g.tie.bMm, g.bMm, reason: '${g.code} width');
         expect(g.tie.hMm, g.hMm, reason: '${g.code} depth');
         expect(g.tie.coverMm, design.config.coverMm, reason: '${g.code} cover');
-        expect(g.tie.widthNetMm, g.bMm - 2 * design.config.coverMm,
-            reason: '${g.code} net width');
-        expect(g.tie.depthNetMm, g.hMm - 2 * design.config.coverMm,
-            reason: '${g.code} net depth');
+        expect(
+          g.tie.widthNetMm,
+          g.bMm - 2 * design.config.coverMm,
+          reason: '${g.code} net width',
+        );
+        expect(
+          g.tie.depthNetMm,
+          g.hMm - 2 * design.config.coverMm,
+          reason: '${g.code} net depth',
+        );
         // The hook wraps the longitudinal bar this row actually has.
         expect(g.tie.barDiaMm, g.barDiaMm, reason: '${g.code} bar');
         expect(g.tie.spacingMidMm, g.stirrupMidMm, reason: '${g.code} s mid');
@@ -166,8 +175,11 @@ void main() {
         // A closed tie in a column is hooked at 135 degrees with a 10 dia
         // return: never a 90 degree hook, which is not a closed tie.
         expect(g.tie.hook.angleDeg, 135, reason: '${g.code} hook angle');
-        expect(g.tie.hook.returnMm, math.max(10 * g.stirrupDiaMm, 75),
-            reason: '${g.code} hook return');
+        expect(
+          g.tie.hook.returnMm,
+          math.max(10 * g.stirrupDiaMm, 75),
+          reason: '${g.code} hook return',
+        );
       }
     });
 
@@ -184,9 +196,16 @@ void main() {
       };
       for (final g in design.groups) {
         final want = workbookCut[g.bMm.round()];
-        expect(want, isNotNull, reason: '${g.code} on ${g.bMm} has no cell here');
-        expect(g.tie.cutLengthM, closeTo(want!, 1e-9),
-            reason: '${g.code} on ${g.bMm}');
+        expect(
+          want,
+          isNotNull,
+          reason: '${g.code} on ${g.bMm} has no cell here',
+        );
+        expect(
+          g.tie.cutLengthM,
+          closeTo(want!, 1e-9),
+          reason: '${g.code} on ${g.bMm}',
+        );
       }
     });
 
@@ -198,13 +217,19 @@ void main() {
         final t = g.tie;
         expect(t.hasZones, isTrue, reason: g.code);
         expect(t.count, t.countFromZones, reason: '${g.code} zones vs count');
-        expect(t.tiesPerStorey, 2 * t.endZoneTies + t.midZoneTies,
-            reason: g.code);
+        expect(
+          t.tiesPerStorey,
+          2 * t.endZoneTies + t.midZoneTies,
+          reason: g.code,
+        );
         expect(t.storeys, greaterThan(0), reason: g.code);
         // The ties in the end zones sit at the end spacing, and there are as
         // many of them as the confinement length allows.
-        expect(t.endZoneTies, (t.confineLengthMm / t.spacingEndMm).ceil(),
-            reason: g.code);
+        expect(
+          t.endZoneTies,
+          (t.confineLengthMm / t.spacingEndMm).ceil(),
+          reason: g.code,
+        );
       }
     });
 
@@ -212,8 +237,11 @@ void main() {
       for (final g in design.groups) {
         final inner = (g.barCount > 6 ? 1 : 0) + (g.barCount >= 12 ? 1 : 0);
         expect(g.tie.innerTieCount, inner, reason: g.code);
-        expect(g.tie.innerKg, closeTo(g.tie.outerKg * 0.6 * inner, 1e-9),
-            reason: g.code);
+        expect(
+          g.tie.innerKg,
+          closeTo(g.tie.outerKg * 0.6 * inner, 1e-9),
+          reason: g.code,
+        );
       }
     });
   });

@@ -7,30 +7,42 @@ import 'package:material_ui/material_ui.dart';
 // B5 extra top right, B6 stirrups. Each shape is drawn in its own box so the
 // mark and the drawing cannot be confused with its neighbour.
 
-enum BarShape { bottomStraight, bottomBentUp, topContinuous, extraTopLeft, extraTopRight, stirrup }
+enum BarShape {
+  bottomStraight,
+  bottomBentUp,
+  topContinuous,
+  extraTopLeft,
+  extraTopRight,
+  stirrup,
+}
 
 extension BarShapeText on BarShape {
   String get mark => switch (this) {
-        BarShape.bottomStraight => 'B1',
-        BarShape.bottomBentUp => 'B2',
-        BarShape.topContinuous => 'B3',
-        BarShape.extraTopLeft => 'B4',
-        BarShape.extraTopRight => 'B5',
-        BarShape.stirrup => 'B6',
-      };
+    BarShape.bottomStraight => 'B1',
+    BarShape.bottomBentUp => 'B2',
+    BarShape.topContinuous => 'B3',
+    BarShape.extraTopLeft => 'B4',
+    BarShape.extraTopRight => 'B5',
+    BarShape.stirrup => 'B6',
+  };
 
   String get description => switch (this) {
-        BarShape.bottomStraight => 'bottom straight',
-        BarShape.bottomBentUp => 'bottom bent-up',
-        BarShape.topContinuous => 'top continuous',
-        BarShape.extraTopLeft => 'extra top left',
-        BarShape.extraTopRight => 'extra top right',
-        BarShape.stirrup => 'stirrups, closed, 135° hook',
-      };
+    BarShape.bottomStraight => 'bottom straight',
+    BarShape.bottomBentUp => 'bottom bent-up',
+    BarShape.topContinuous => 'top continuous',
+    BarShape.extraTopLeft => 'extra top left',
+    BarShape.extraTopRight => 'extra top right',
+    BarShape.stirrup => 'stirrups, closed, 135° hook',
+  };
 }
 
 class BarShapeDrawing extends StatelessWidget {
-  const BarShapeDrawing({super.key, required this.shape, this.width = 78, this.height = 34});
+  const BarShapeDrawing({
+    super.key,
+    required this.shape,
+    this.width = 78,
+    this.height = 34,
+  });
   final BarShape shape;
   final double width, height;
 
@@ -52,7 +64,10 @@ class _ShapePainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.6
       ..strokeCap = StrokeCap.round;
-    final l = 6.0, r = size.width - 6, t = size.height * 0.30, b = size.height * 0.70;
+    final l = 6.0,
+        r = size.width - 6,
+        t = size.height * 0.30,
+        b = size.height * 0.70;
     switch (shape) {
       // One language for the ends, so a shape reads without its label: a plain
       // end is a dot, a bar that runs past the box is a break (two slashes), and
@@ -100,15 +115,27 @@ class _ShapePainter extends CustomPainter {
           ..lineTo(legX, rect.bottom)
           ..lineTo(legX, bar.dy);
         canvas.drawPath(tiePath, p..strokeJoin = StrokeJoin.round);
-        canvas.drawCircle(bar, 2.2, Paint()..color = _steel.withValues(alpha: 0.85));
-        canvas.drawArc(Rect.fromCircle(center: bar, radius: 3.4), math.pi,
-            135 * math.pi / 180, false, p);
-        final end = Offset(bar.dx + 3.4 * math.cos(-math.pi / 4),
-            bar.dy + 3.4 * math.sin(-math.pi / 4));
+        canvas.drawCircle(
+          bar,
+          2.2,
+          Paint()..color = _steel.withValues(alpha: 0.85),
+        );
+        canvas.drawArc(
+          Rect.fromCircle(center: bar, radius: 3.4),
+          math.pi,
+          135 * math.pi / 180,
+          false,
+          p,
+        );
+        final end = Offset(
+          bar.dx + 3.4 * math.cos(-math.pi / 4),
+          bar.dy + 3.4 * math.sin(-math.pi / 4),
+        );
         canvas.drawLine(
-            end,
-            end + Offset(math.cos(math.pi / 4), math.sin(math.pi / 4)) * 9,
-            p);
+          end,
+          end + Offset(math.cos(math.pi / 4), math.sin(math.pi / 4)) * 9,
+          p,
+        );
         break;
     }
   }
@@ -132,15 +159,25 @@ class BeamBarShapes extends StatelessWidget {
   const BeamBarShapes({super.key});
   @override
   Widget build(BuildContext context) => Wrap(
-        spacing: 10,
-        runSpacing: 8,
-        children: [
-          for (final s in BarShape.values)
-            Column(mainAxisSize: MainAxisSize.min, children: [
-              BarShapeDrawing(shape: s),
-              Text('${s.mark} ${s.description}',
-                  style: const TextStyle(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 8.5, color: Color(0xFF7E93AA))),
-            ]),
-        ],
-      );
+    spacing: 10,
+    runSpacing: 8,
+    children: [
+      for (final s in BarShape.values)
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            BarShapeDrawing(shape: s),
+            Text(
+              '${s.mark} ${s.description}',
+              style: const TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: ['NotoSansArabic'],
+                fontSize: 8.5,
+                color: Color(0xFF7E93AA),
+              ),
+            ),
+          ],
+        ),
+    ],
+  );
 }

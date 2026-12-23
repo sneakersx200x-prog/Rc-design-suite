@@ -11,11 +11,29 @@ import 'stirrup_detail.dart';
 // (BP8) depends on the torsion branches, so neither is shown as a number.
 
 class BeamResult {
-  const BeamResult(this.dBottom, this.dTop, this.asMin, this.asPos,
-      this.asNegLeft, this.asNegRight, this.muLimTop, this.q, this.qcu,
-      this.qBoundary, this.asBoundary, this.sSupport, this.sCalc,
-      this.sMax, this.asv, this.asvReq, this.count, this.devLen, this.stirrupKg,
-      this.tie, this.legs);
+  const BeamResult(
+    this.dBottom,
+    this.dTop,
+    this.asMin,
+    this.asPos,
+    this.asNegLeft,
+    this.asNegRight,
+    this.muLimTop,
+    this.q,
+    this.qcu,
+    this.qBoundary,
+    this.asBoundary,
+    this.sSupport,
+    this.sCalc,
+    this.sMax,
+    this.asv,
+    this.asvReq,
+    this.count,
+    this.devLen,
+    this.stirrupKg,
+    this.tie,
+    this.legs,
+  );
   final double dBottom, dTop, asMin, asPos, asNegLeft, asNegRight;
   final double muLimTop, q, qcu;
   final String qBoundary, asBoundary;
@@ -57,7 +75,11 @@ BeamResult designBeam({
   final fcd = 0.67 * fcu / 1.5;
   final fyd = fy / 1.15;
   final dB = depth - cover - stirrup - bottomBar / 2;
-  final dT = depth - cover - stirrup - (topBar > stirrup ? topBar : stirrup) -
+  final dT =
+      depth -
+      cover -
+      stirrup -
+      (topBar > stirrup ? topBar : stirrup) -
       (25 > topBar ? 25 : topBar) / 2;
   final asMin = maxOf2(0.225 * sqrtOf(fcu) / fy, 1.1 / fy) * width * dB;
   final q = qSupport * 1000 / (width * dB);
@@ -72,7 +94,8 @@ BeamResult designBeam({
   if (xRect <= depth) {
     asPosFlex = fcd * bf * xRect / fyd;
   } else {
-    final web = (muPos * 1e6 - fcd * (bf - width) * depth * (dB - depth / 2)) /
+    final web =
+        (muPos * 1e6 - fcd * (bf - width) * depth * (dB - depth / 2)) /
         (fcd * width);
     final x = dB - sqrtOf(maxOf2(0, dB * dB - 2 * web));
     asPosFlex = (fcd * (bf - width) * depth + fcd * width * x) / fyd;
@@ -93,9 +116,9 @@ BeamResult designBeam({
   final bt = clearSpanM > 0 ? minOf2(clearSpanM / 2, 2 * depth / 1000) : 0.0;
   final count = clearSpanM > 0 && sSupport > 0
       ? (2 * (bt * 1000 / sSupport).ceil() +
-              ((clearSpanM - 2 * bt) * 1000 / sMax).ceil() +
-              1)
-          .toDouble()
+                ((clearSpanM - 2 * bt) * 1000 / sMax).ceil() +
+                1)
+            .toDouble()
       : 0.0;
   // The tie is built once here: the closed tie around the section, hooked at
   // 135 degrees with a 10 dia return, cut length measured on its outside face.
@@ -115,17 +138,29 @@ BeamResult designBeam({
   final devLen = tie.cutLengthM;
   final stirrupKg = tie.outerKg;
   return BeamResult(
-    dB, dT, asMin,
+    dB,
+    dT,
+    asMin,
     asPosFlex > asMin ? asPosFlex : asMin,
     flexureAs(muNegLeft, dT, fcd, fyd, b: width),
     flexureAs(muNegRight, dT, fcd, fyd, b: width),
     kKlim * fcd * width * dT * dT / 1e6,
-    q, qcu,
+    q,
+    qcu,
     q <= qcu ? 'PASS | qu ≤ q_cu (Eq 4-29)' : 'FAIL | qu > q_cu (Eq 4-29)',
     torsionKnm > 0
         ? 'REVIEW | torsion present: BP8 torsion branches not migrated'
         : 's عند الركيزة | s at support ${sSupport.toStringAsFixed(0)} mm, '
-            'max ${sMax.toStringAsFixed(0)} mm, shear only (DH = 0, no torsion)',
-    sSupport, sReq, sMax, asv, asvReq, count, devLen, stirrupKg, tie, stirrupLegs,
+              'max ${sMax.toStringAsFixed(0)} mm, shear only (DH = 0, no torsion)',
+    sSupport,
+    sReq,
+    sMax,
+    asv,
+    asvReq,
+    count,
+    devLen,
+    stirrupKg,
+    tie,
+    stirrupLegs,
   );
 }
