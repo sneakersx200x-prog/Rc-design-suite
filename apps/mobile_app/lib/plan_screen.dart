@@ -27,10 +27,10 @@ class PlanScreen extends StatefulWidget {
   const PlanScreen({super.key});
 
   @override
-  State<PlanScreen> createState() => _PlanScreenState();
+  State<PlanScreen> createState() => PlanScreenState();
 }
 
-class _PlanScreenState extends State<PlanScreen> {
+class PlanScreenState extends State<PlanScreen> {
   // His own grid: three spans of 5 m across, two of 6 m deep on a new project,
   // and every span is his to change. The controllers open on whatever the
   // project already holds, so the screen shows the numbers he saved.
@@ -196,6 +196,10 @@ class _PlanScreenState extends State<PlanScreen> {
     }
     return out;
   }
+
+  /// The model this tab is drawn from. The numbers on the tab are read from it
+  /// and nowhere else, so a test can hold the screen to the same source.
+  BuildingModel get model => _model;
 
   BuildingModel get _model {
     final xs = _x
