@@ -150,6 +150,7 @@ class BeamResult {
     this.torsion,
     this.lateral,
     this.bearing,
+    this.review,
   ]);
   final double dBottom, dTop, asMin, asPos, asNegLeft, asNegRight;
   final double muLimTop, q, qcu;
@@ -177,6 +178,13 @@ class BeamResult {
   /// tie has inner legs whose steel CF8 does not carry, and the detail says so
   /// rather than adding a weight his sheet does not have.
   final double legs;
+
+  /// Why this row has no design, or null when it has one. A review is not a
+  /// warning: it says the numbers on the row are not a design and nothing on
+  /// it may be used. It exists because the engine used to answer a path it
+  /// could not design with zeroes - a beam with torsion whose design came back
+  /// empty printed "0 links at the support" as if that were a result.
+  final String? review;
 
   /// The torsion design for this section, when the beam carries torsion. Null
   /// for a beam with none, and then every number above is the shear-only one.
@@ -421,6 +429,15 @@ BeamResult designBeam({
   // The stirrup spacing has to satisfy the shear and the torsion together, so
   // it is the closer of the two, and the number printed is that one.
   final torsionSpacing = torsion?.steel?.spacingMm ?? double.infinity;
+  // Torsion with no steel designed is not a spacing of zero: it is a section
+  // the engine could not design. The row says so, and nothing on it reads as a
+  // result.
+  final String? torsionReview = torsionKnm > 0 && torsion?.steel == null
+      ? 'REVIEW | torsion: the beam carries '
+          '${torsionKnm.toStringAsFixed(1)} kNm and no torsion steel was '
+          'designed. No stirrup spacing is designed for this section, and the '
+          'shear links on this row are not a design (cl 4-3-4, torsion)'
+      : null;
   final sSupport = torsionKnm > 0
       ? (torsion?.steel == null
             ? 0.0
@@ -487,5 +504,6 @@ BeamResult designBeam({
     torsion,
     lateral,
     bearing,
+    torsionReview,
   );
 }
