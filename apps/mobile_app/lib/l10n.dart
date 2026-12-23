@@ -1354,6 +1354,9 @@ const Map<String, String> _ar = {
       'مفيش حاجة تحت بتتحسب لحد ما تبقى أرقام أكبر من صفر.',
   'INVALID INPUT': 'مدخلات ناقصة',
   'CURRENT': 'الحالي',
+  'not entered: {0}. The panels are not designed until they are.':
+      'مش متسجل: {0}. البلاطات مش هتتصمم غير لما تتكتب.',
+  'Not computed: the project has not set {0}. Enter them on the cover and inputs card; nothing on this sheet is a design until you do.': 'مش محسوب: المشروع مش كاتب {0}. اكتبهم في كارت الغطا والمدخلات؛ مفيش حاجة على الشيت ده تصميم قبل كده.',
   'today {0}': 'النهاردة {0}',
   'yesterday {0}': 'امبارح {0}',
   '{0} days ago': 'من {0} يوم',
