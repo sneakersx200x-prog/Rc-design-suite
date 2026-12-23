@@ -1,7 +1,7 @@
 // GENERATED from footings-guide.json — do not hand-edit.
 // Source: ECP 203/2025 printed pages, read in our copy (a 200 ppi scan, no text layer).
 
-enum FootingStepStatus { missing, sheetOnly, inApp, assumption, notRead }
+enum FootingStepStatus { missing, inApp, assumption }
 
 class FootingClause { final String ref; final String page; const FootingClause(this.ref, this.page); }
 

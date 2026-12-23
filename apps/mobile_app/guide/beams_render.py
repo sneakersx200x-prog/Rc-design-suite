@@ -87,7 +87,7 @@ def eqhtml(eq):
 
 d = json.load(open(HERE + '/beams-guide.json'))
 S, G, M = d['steps'], d['gaps'], d['moves']
-ST = {"missing":"مفيش خانة","sheetOnly":"في الشيت بس","inApp":"منفّذ","assumption":"افتراض"}
+ST = {"missing":"مش منفّذ","inApp":"منفّذ","assumption":"افتراض"}
 out = pathlib.Path(BUILD)
 def q(x):
     x = x.replace("\\","\\\\").replace("'","\\'")
@@ -97,7 +97,7 @@ def q(x):
 dr = ["// GENERATED from beams-guide.json — do not hand-edit.",
       "// Source: ECP 203/2025 printed headings, read in our copy (a 200 ppi scan, no text layer).",
       "// Three headings show the number without a printed title: 4-3-1-1-1 p.4-61, table 2-26 p.2-39, 2-4-4-3-2-2 p.2-40.", "",
-      "enum BeamStepStatus { missing, sheetOnly, inApp, assumption }", "",
+      "enum BeamStepStatus { missing, inApp, assumption }", "",
       "class BeamClause { final String ref; final String page; const BeamClause(this.ref, this.page); }", "",
       "class BeamGuideStep {", "  final String key, n, title, check;", "  final String? cell, note;",
       "  final List<BeamClause> clauses;", "  final BeamStepStatus status;",
@@ -131,7 +131,7 @@ h1{font-size:22px;font-weight:700}
 .k{flex:0 0 46px;color:#8A8377;font-size:11.5px;padding-top:2px}
 .v{flex:1 1 auto}
 .pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;font-weight:700}
-.missing{background:#F0E2E0;color:#9B3B2E}.sheetOnly{background:#F5EBD4;color:#8A6412}
+.missing{background:#F0E2E0;color:#9B3B2E}
 .inApp{background:#DFEBDD;color:#2F6B3C}.assumption{background:#EDE4F3;color:#5B3B7A}
 .note{background:#FBEFD9;border-right:3px solid #D9A441;border-radius:8px;padding:7px 9px;font-size:12.3px;line-height:1.5;color:#5C4A22;margin-top:7px}
 .sec{font-size:16px;font-weight:700;margin:16px 0 8px}

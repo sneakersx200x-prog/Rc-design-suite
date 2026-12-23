@@ -11,7 +11,7 @@ def _ltr(s):
     return s  # token isolation lives in bidi.iso; a second pass reorders it back
 d = json.load(open(HERE + '/columns-guide.json'))
 S, G, M = d['steps'], d['gaps'], d['moves']
-ST = {"missing":"مش منفّذ","sheetOnly":"في الشيت بس","inApp":"منفّذ","assumption":"افتراض","notRead":"لسه مقروءش"}
+ST = {"missing":"مش منفّذ","inApp":"منفّذ","assumption":"افتراض"}
 out = pathlib.Path(BUILD)
 CSS = """
 *{box-sizing:border-box;margin:0;padding:0}
@@ -26,8 +26,8 @@ h1{font-size:22px;font-weight:700}
 .k{flex:0 0 46px;color:#8A8377;font-size:11.5px;padding-top:2px}
 .v{flex:1 1 auto}
 .pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;font-weight:700}
-.missing{background:#F0E2E0;color:#9B3B2E}.sheetOnly{background:#F5EBD4;color:#8A6412}
-.inApp{background:#DFEBDD;color:#2F6B3C}.assumption{background:#EDE4F3;color:#5B3B7A}.notRead{background:#E8E8E8;color:#555}
+.missing{background:#F0E2E0;color:#9B3B2E}
+.inApp{background:#DFEBDD;color:#2F6B3C}.assumption{background:#EDE4F3;color:#5B3B7A}
 .note{background:#FBEFD9;border-right:3px solid #D9A441;border-radius:8px;padding:7px 9px;font-size:12.3px;line-height:1.5;color:#5C4A22;margin-top:7px}
 .sec{font-size:16px;font-weight:700;margin:16px 0 8px}
 .gap{background:#fff;border:1px solid #E2DCD2;border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:12.6px;line-height:1.55}

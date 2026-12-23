@@ -13,7 +13,7 @@ spec = importlib.util.spec_from_file_location("cs", HERE + "/columns_screen.py")
 cs = importlib.util.module_from_spec(spec); spec.loader.exec_module(cs)
 CSS, iso, fold, fix_pages = cs.CSS, cs.iso, cs.fold, cs.fix_pages
 d = json.load(open(HERE + '/footings-guide.json'))
-ST = {"missing":"مش منفّذ","sheetOnly":"في الشيت بس","inApp":"منفّذ","assumption":"افتراض","notRead":"لسه مقروءش"}
+ST = {"missing":"مش منفّذ","inApp":"منفّذ","assumption":"افتراض"}
 out = pathlib.Path(BUILD)
 h = ["<!doctype html><meta charset=utf-8><style>%s</style><body>" % CSS,
      "<h1>القواعد وهامات الخوازيق — دليل من الكود</h1>",

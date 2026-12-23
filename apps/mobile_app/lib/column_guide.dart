@@ -1,7 +1,7 @@
 // GENERATED from columns-guide.json — do not hand-edit.
 // Source: ECP 203/2025 printed headings, read in our copy (a 200 ppi scan, no text layer).
 
-enum ColumnStepStatus { missing, sheetOnly, inApp, assumption, notRead }
+enum ColumnStepStatus { missing, inApp, assumption }
 
 class ColumnClause { final String ref; final String page; const ColumnClause(this.ref, this.page); }
 

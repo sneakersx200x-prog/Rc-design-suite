@@ -2,7 +2,7 @@
 // Source: ECP 203/2025 printed headings, read in our copy (a 200 ppi scan, no text layer).
 // Three headings show the number without a printed title: 4-3-1-1-1 p.4-61, table 2-26 p.2-39, 2-4-4-3-2-2 p.2-40.
 
-enum BeamStepStatus { missing, sheetOnly, inApp, assumption }
+enum BeamStepStatus { missing, inApp, assumption }
 
 class BeamClause { final String ref; final String page; const BeamClause(this.ref, this.page); }
 
@@ -25,13 +25,13 @@ const List<BeamGuideStep> beamGuideSteps = [
     clauses: [], status: BeamStepStatus.missing),
   BeamGuideStep(key: 'cover', n: '٢', title: 'الغطاء من فئة التعرض', check: 'الغطاء الأدنى من جدول ٤-١٣ حسب فئة التعرض',
     cell: 'cov_b', note: 'جدول ٤-١٣ تحت البند ٤-٢-٣-٢-ب، ومعاه شكل ٤-٢٤ اللي بيحدد المسافة الصافية الصغرى (٢٫٥(Cc+φ/2) أو b/2).',
-    clauses: [BeamClause('جدول ٤-١١', '٤-٦٨'), BeamClause('جدول ٤-١٣', '٤-٧٢')], status: BeamStepStatus.sheetOnly),
+    clauses: [BeamClause('جدول ٤-١١', '٤-٦٨'), BeamClause('جدول ٤-١٣', '٤-٧٢')], status: BeamStepStatus.missing),
   BeamGuideStep(key: 'd', n: '٣', title: 'العمق الفعال d', check: 'd = h − الغطاء − قطر الكانة − نصف قطر السيخ',
     cell: 'AY8 = cov_b + d_bs + d_bb/2', note: 'حساب مباشر، مش بند.',
     clauses: [], status: BeamStepStatus.inApp),
   BeamGuideStep(key: 'asmin', n: '٤', title: 'الحد الأدنى للتسليح As,min', check: 'نسبة التسليح لا تقل عن ٠٫٣٪ بعد الزيادة (معادلة ٤-٩)',
     cell: 'AS8 = MAX(bm_k1√fcu/fy, bm_k2/fy)·b·d', note: 'قاعدة الحد الأدنى للتسليح ساكنة في **الحرف ح تحت ٤-٢-١-٢-٤** ص. ٤-١٠، مش بند مستقل — اللي بيدور عليها كبند رقم لوحده مش هيلاقيها.',
-    clauses: [BeamClause('٤-٢-١-٢-٤-ح', '٤-١٠')], status: BeamStepStatus.sheetOnly),
+    clauses: [BeamClause('٤-٢-١-٢-٤-ح', '٤-١٠')], status: BeamStepStatus.missing),
   BeamGuideStep(key: 'mulim', n: '٥', title: 'Mu,lim للسطح العلوي', check: 'Rmax وμmax حسب رتبة الصلب، وبإعادة توزيع ±١٠٪ الجدول ٤-٢',
     cell: 'AZ8 = K_lim·fcd·b·d_top²/1e6', note: 'الشيت مش مرتبط برتبة الصلب: خلية C15 فيها معادلة بحث بتختار الجدول الصح من قائمة fy، وخلية C16 بتاخد ٠٫٨ من قيمة C15 اللي فوقها.',
     clauses: [BeamClause('جدول ٤-١', '٤-٦'), BeamClause('جدول ٤-٢', '٤-٧')], status: BeamStepStatus.inApp),
@@ -64,7 +64,7 @@ const List<BeamGuideStep> beamGuideSteps = [
     clauses: [BeamClause('٤-٣-١-١-١', '٤-٦١'), BeamClause('٤-٣-١-١-٢', '٤-٦٢'), BeamClause('٤-٣-١-١-٣', '٤-٦٣'), BeamClause('٤-٣-١-٢', '٤-٦٣')], status: BeamStepStatus.missing),
   BeamGuideStep(key: 'fire', n: '١٥', title: 'الحريق: الغطاء والسمك حسب المدة', check: 'الغطاء والسمك الأدنى حسب مدة المقاومة للحريق',
     cell: 'firePeriodHours, fireLine', note: null,
-    clauses: [BeamClause('جدول ٢-٢٦', '٢-٣٩'), BeamClause('٢-٤-٤-٣-٢-٢', '٢-٤٠')], status: BeamStepStatus.sheetOnly),
+    clauses: [BeamClause('جدول ٢-٢٦', '٢-٣٩'), BeamClause('٢-٤-٤-٣-٢-٢', '٢-٤٠')], status: BeamStepStatus.missing),
   BeamGuideStep(key: 'detailing', n: '١٦', title: 'تفاصيل التسليح: التباعد الصافي، القطر الأدنى، عدد الأسياخ في العرض', check: 'التباعد الصافي من a وb وc، والغطاء من جدول ٤-١٣.',
     cell: '—', note: 'المسافة الصافية الدنيا بتتحدد بتلاتة رموز. a هو الأكبر من: القطر المكافئ للحزمة، أو مرة ونصف المقاس الاعتباري الأكبر للركام، أو المقاس الاعتباري الأكبر للركام زائد ١٥ مم. b هو الأكبر من: قطر أكبر سيخ، أو القطر المكافئ، أو مرة ونصف المقاس الاعتباري الأكبر للركام. وc هو الغطاء الخرساني من جدول ٤-١٣.\n\nمش منفّذ، **ومش ممكن يتحسب** قبل ما يبقى فيه مُدخل للمقاس الاعتباري الأكبر للركام في المم — التطبيق عنده نوع ركام للغطاء بس. والقطر الأدنى للمسياخ لم يُقرأ عند عنوانه في هذه المرحلة.',
     clauses: [BeamClause('٧-٣-٣-١', '٧-٦'), BeamClause('٧-٣-٣-٢', '٧-٧')], status: BeamStepStatus.missing),

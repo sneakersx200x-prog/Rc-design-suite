@@ -21,8 +21,8 @@ S = d['steps']; INTRO = d.get('intro') or []
 _rp = out / 'engine' / 'walls-results.json'
 RES = {r['key']: r for r in json.load(open(_rp, encoding='utf-8'))['steps']} if _rp.exists() else {}
 
-STATUS_AR = {"missing": "مفيش خانة", "sheetOnly": "في الشيت بس", "inApp": "منفّذ", "assumption": "افتراض"}
-BASIS_AR = {"code": "من الكود", "assumption": "افتراض الشيت", "arithmetic": "حساب من قيم الكود"}
+STATUS_AR = {"missing": "مش منفّذ", "inApp": "منفّذ", "assumption": "افتراض"}
+BASIS_AR = {"code": "من الكود", "assumption": "افتراض", "arithmetic": "حساب من قيم الكود"}
 
 def q(x):
     x = x.replace("\\", "\\\\").replace("'", "\\'")
@@ -176,7 +176,7 @@ def eqhtml(eq):
 # ---------- markdown ----------
 md = ["# %s — دليل التصميم من الكود (ECP 203/2025)" % d['element_ar'], "",
       "كل خطوة: الخانة اللي بتتقرأ ← البند ← الصفحة ← الفحص اللي بيطلع منها.",
-      "الحالة: **منفّذ** في التطبيق / **في الشيت بس** / **مفيش خانة**.", ""]
+      "الحالة: **منفّذ** في التطبيق / **مش منفّذ** / **افتراض**.", ""]
 for s in S:
     md += ["## %s — %s" % (s['n'], s['title']), ""]
     if s.get('cell'): md += ["- الخانة: `%s`" % s['cell']]
@@ -194,7 +194,7 @@ dr = ["// GENERATED from walls-guide.json — do not hand-edit.",
       "// Source: ECP 203/2025 printed headings, read in our copy (a 200 ppi scan, no text layer).",
       "// Equations live in the JSON `eq` tree; the app draws them from there.",
       "",
-      "enum WallStepStatus { missing, sheetOnly, inApp, assumption }", "",
+      "enum WallStepStatus { missing, inApp, assumption }", "",
       "class WallClause { final String ref; final String page; const WallClause(this.ref, this.page); }", "",
       "class WallGuideStep {", "  final String key;", "  final String n, title, check;",
       "  final String? cell, note;", "  final List<WallClause> clauses;", "  final WallStepStatus status;",
@@ -226,7 +226,7 @@ h1{font-size:22px;font-weight:700}
 .k{flex:0 0 46px;color:#8A8377;font-size:11.5px;padding-top:2px}
 .v{flex:1 1 auto}
 .pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;font-weight:700}
-.missing{background:#F0E2E0;color:#9B3B2E}.sheetOnly{background:#F5EBD4;color:#8A6412}
+.missing{background:#F0E2E0;color:#9B3B2E}
 .inApp{background:#DFEBDD;color:#2F6B3C}.assumption{background:#EDE4F3;color:#5B3B7A}
 .ltr{unicode-bidi:isolate-override;direction:ltr;display:inline-block}
 details{margin-top:0}summary{display:flex;gap:8px;align-items:baseline;font-size:12.3px;color:#5C4A22;cursor:pointer}summary .prev{flex:1 1 auto;color:#5C4A22;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}summary .more{flex:0 0 auto;font-size:11.5px;color:#8A8377}details[open] summary{display:none}details[open] .rest{border-top:0;margin-top:0;padding-top:0}

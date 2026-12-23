@@ -9,7 +9,7 @@ _s=_iu.spec_from_file_location('bidi',HERE + '/bidi.py');_b=_iu.module_from_spec
 iso=_b.iso; fold=_b.fold; fix_pages=_b.fix_pages
 d = json.load(open(HERE + '/columns-guide.json'))
 S, G, M = d['steps'], d['gaps'], d['moves']
-ST = {"missing":"مش منفّذ","sheetOnly":"في الشيت بس","inApp":"منفّذ","assumption":"افتراض","notRead":"لسه مقروءش"}
+ST = {"missing":"مش منفّذ","inApp":"منفّذ","assumption":"افتراض"}
 out = pathlib.Path(BUILD)
 def q(x): return "'" + x.replace("\\","\\\\").replace("'","\\'").replace("\n","\\n") + "'"
 
@@ -33,7 +33,7 @@ for a,b,c in M: md.append("- **%s**: %s ← %s" % (a,b,c))
 # ---- dart
 dr = ["// GENERATED from columns-guide.json — do not hand-edit.",
       "// Source: ECP 203/2025 printed headings, read in our copy (a 200 ppi scan, no text layer).", "",
-      "enum ColumnStepStatus { missing, sheetOnly, inApp, assumption, notRead }", "",
+      "enum ColumnStepStatus { missing, inApp, assumption }", "",
       "class ColumnClause { final String ref; final String page; const ColumnClause(this.ref, this.page); }", "",
       "class ColumnGuideStep {", "  final String key, n, title, check;", "  final String? cell, note;",
       "  final List<ColumnClause> clauses;", "  final ColumnStepStatus status;",

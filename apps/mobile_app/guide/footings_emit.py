@@ -8,7 +8,7 @@ import importlib.util as _iu
 _s=_iu.spec_from_file_location('bidi',HERE + '/bidi.py');_b=_iu.module_from_spec(_s);_s.loader.exec_module(_b)
 iso=_b.iso; fold=_b.fold; fix_pages=_b.fix_pages
 d = json.load(open(HERE + '/footings-guide.json'))
-ST = {"missing":"مش منفّذ","sheetOnly":"في الشيت بس","inApp":"منفّذ","assumption":"افتراض","notRead":"لسه مقروءش"}
+ST = {"missing":"مش منفّذ","inApp":"منفّذ","assumption":"افتراض"}
 def q(x): return "'" + x.replace("\\","\\\\").replace("'","\\'").replace("\n","\\n") + "'"
 md = ["# القواعد المنفصلة وهامات الخوازيق — دليل من الكود", "",
       "القواعد: ١٣ خطوة. الهامة: ٧ خطوات. كل رقم بند اتقرأ من صفحته المطبوعة: ص.٦-٦٩ إلى ص.٦-٧٧، وص.٤-٢٦ إلى ص.٤-٢٨.", ""]
@@ -30,7 +30,7 @@ pathlib.Path(HERE + '/footings-guide.md').write_text(fix_pages("\n".join(md)), e
 
 dr = ["// GENERATED from footings-guide.json — do not hand-edit.",
       "// Source: ECP 203/2025 printed pages, read in our copy (a 200 ppi scan, no text layer).", "",
-      "enum FootingStepStatus { missing, sheetOnly, inApp, assumption, notRead }", "",
+      "enum FootingStepStatus { missing, inApp, assumption }", "",
       "class FootingClause { final String ref; final String page; const FootingClause(this.ref, this.page); }", "",
       "class FootingGuideStep {", "  final String key, n, title, check;", "  final String? cell, note;",
       "  final List<FootingClause> clauses;", "  final FootingStepStatus status;",
