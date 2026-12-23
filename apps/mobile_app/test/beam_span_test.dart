@@ -72,14 +72,26 @@ void main() {
   });
 
   test('a cantilever takes the least of the two', () {
+    // 2.00 m from the support centre, 270 mm column, 400 mm deep: the clear
+    // span is 1.73 m and clear plus depth is 2.13 m, so the centre governs.
     expect(
       beamEffectiveSpanMm(
         support: BeamSupport.cantilever,
         centreToCentreMm: 2000,
-        clearMm: 1750,
-        depthMm: 500,
+        clearMm: 1730,
+        depthMm: 400,
       ),
       closeTo(2000, 1e-9),
+    );
+    // A shallow cantilever over a wide support is bounded by clear plus depth.
+    expect(
+      beamEffectiveSpanMm(
+        support: BeamSupport.cantilever,
+        centreToCentreMm: 2000,
+        clearMm: 1500,
+        depthMm: 300,
+      ),
+      closeTo(1800, 1e-9),
     );
   });
 

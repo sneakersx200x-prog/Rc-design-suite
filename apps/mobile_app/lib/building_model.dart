@@ -56,10 +56,20 @@ class BeamNode {
     required this.spanM,
     required this.tributaryWidthM,
     required this.lineLoadKNm,
-  });
+    double? spanCentreM,
+  }) : spanCentreM = spanCentreM ?? spanM;
+
   final String id;
   final String axis;
+
+  /// The effective span the beam is designed on: cl. 6-3-1-2, p. 6-34, the
+  /// least of the measures that clause lists for the support condition.
   final double spanM;
+
+  /// The distance between the supports' centres, which is what the beam was
+  /// designed on before the clause was applied. Kept so the screen can show
+  /// the two beside each other.
+  final double spanCentreM;
   final double tributaryWidthM;
   final double lineLoadKNm;
 
@@ -389,6 +399,21 @@ class BuildingModel {
   /// A beam on a grid line between two adjacent lines of columns. Its tributary
   /// width is half the bay on each side, which is where its line load comes
   /// from; the span is the distance between the columns it sits on.
+  /// The beam's effective span, cl. 6-3-1-2, p. 6-34, as far as the model can
+  /// take it: the least of the centres and 1.05 times the clear span, which is
+  /// what the sheet's own Beams!EU8 computes for a beam of two spans or more.
+  ///
+  /// The clause's third measure, clear plus depth, needs the depth the beam
+  /// design chooses, and the model does not have it at this point: the depth is
+  /// an output of the design that uses this span. It is not applied here, and
+  /// the beam screen says so rather than implying the whole clause is in.
+  double _effectiveBeamSpanM(double centreToCentreM, double widthM) {
+    final clearM = centreToCentreM - columnSideM;
+    if (clearM <= 0) return centreToCentreM;
+    final byRule = clearM * 1.05;
+    return byRule < centreToCentreM ? byRule : centreToCentreM;
+  }
+
   List<BeamNode> get beams {
     final xs = xLines, ys = yLines;
     final out = <BeamNode>[];
@@ -403,7 +428,8 @@ class BuildingModel {
           BeamNode(
             id: 'B$k',
             axis: 'X',
-            spanM: xSpans[i],
+            spanM: _effectiveBeamSpanM(xSpans[i], width),
+            spanCentreM: xSpans[i],
             tributaryWidthM: width,
             lineLoadKNm: width * designLoadKnm2,
           ),
@@ -421,7 +447,8 @@ class BuildingModel {
           BeamNode(
             id: 'B$k',
             axis: 'Y',
-            spanM: ySpans[j],
+            spanM: _effectiveBeamSpanM(ySpans[j], width),
+            spanCentreM: ySpans[j],
             tributaryWidthM: width,
             lineLoadKNm: width * designLoadKnm2,
           ),
