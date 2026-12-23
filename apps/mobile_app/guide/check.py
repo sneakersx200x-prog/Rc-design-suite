@@ -104,6 +104,12 @@ def main():
                             print('%s %s card %d: status منفّذ but the note says %s'
                                   % (f, el.get('element'), i, phrase))
                             break
+                ncell = re.sub(r'[\s.،]+', '', card.get('cell') or '')
+                ncheck = re.sub(r'[\s.،]+', '', card.get('check') or '')
+                if ncell and ncell == ncheck:
+                    bad += 1
+                    print('%s %s card %d: cell and check say the same thing'
+                          % (f, el.get('element'), i))
                 note0 = card.get('note') or ''
                 for phrase in ('كان قبل', 'اتصلح في', 'اتصلحوا', 'كان بيعمل'):
                     if phrase in note0:
