@@ -73,6 +73,9 @@ void main() {
     expect(drawn.tie.widthNetMm, row.tie.widthNetMm);
     expect(drawn.tie.depthNetMm, row.tie.depthNetMm);
     expect(drawn.tie.hook.returnMm, row.tie.hook.returnMm);
+    expect(drawn.tie.spacingMidMm, row.tie.spacingMidMm);
+    expect(drawn.tie.spacingEndMm, row.tie.spacingEndMm);
+    expect(drawn.tie.hook.angleDeg, 135);
     expect(spacing.tie.cutLengthMm, row.tie.cutLengthMm);
     expect(drawn.barCount, row.barCount);
   });

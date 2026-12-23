@@ -9,6 +9,8 @@
 // 450 square with a 25 mm cover, 1.96 m on a 500), which is the check that says
 // this detail did not quietly become a different formula.
 
+import 'dart:math' as math;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:monsha/column_engine.dart';
 import 'package:monsha/design/tie_detail_drawing.dart';
@@ -161,6 +163,11 @@ void main() {
         expect(g.tie.spacingMidMm, g.stirrupMidMm, reason: '${g.code} s mid');
         expect(g.tie.spacingEndMm, g.stirrupEndMm, reason: '${g.code} s end');
         expect(g.tie.hook.wrapsTheBar, isTrue, reason: g.code);
+        // A closed tie in a column is hooked at 135 degrees with a 10 dia
+        // return: never a 90 degree hook, which is not a closed tie.
+        expect(g.tie.hook.angleDeg, 135, reason: '${g.code} hook angle');
+        expect(g.tie.hook.returnMm, math.max(10 * g.stirrupDiaMm, 75),
+            reason: '${g.code} hook return');
       }
     });
 

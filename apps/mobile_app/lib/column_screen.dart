@@ -1184,7 +1184,8 @@ class _ColumnScreenState extends State<ColumnScreen> {
             const SizedBox(height: 6),
             Text(
                 trf('{0} at {1} centres in the middle of the storey and {2} at each end, {3} ties for this '
-                    'group. The elevation beside this is those two spacings, from the side.',
+                    'group. The hooks change corner from one tie to the next, so the column is not tied on '
+                    'one face all the way up (أصل تفصيل).',
                     [
                       sym('Ø${mm(t.diaMm)}'),
                       sym(mm(t.spacingMidMm)),
