@@ -21,9 +21,16 @@ import 'app_frame.dart';
 // the engine and looked for on the screen as text. The pictures are recorded
 // beside them so the layout is seen and not assumed.
 
-Directory _shots() => Directory('/downloads').existsSync()
-    ? Directory('/downloads')
-    : Directory.systemTemp.createTempSync('astruct-shots');
+/// The reference images, beside every other golden in the repository. The path
+/// is absolute so the writer and the comparator mean the same file: a relative
+/// one is read against the test file's own folder, which is one level below the
+/// folder it was written to.
+Directory _shots() {
+  final dir = Directory('${Directory.current.path}/test/goldens');
+  return dir.existsSync()
+      ? dir
+      : Directory.systemTemp.createTempSync('astruct-shots');
+}
 
 void main() {
   setUp(() {
@@ -108,10 +115,7 @@ void main() {
 
     await tester.tap(find.text('Totals').last);
     await tester.pumpAndSettle();
-    expect(
-      find.text(chain.panelTotalKN.toStringAsFixed(2)),
-      findsWidgets,
-    );
+    expect(find.text(chain.panelTotalKN.toStringAsFixed(2)), findsWidgets);
     await expectLater(
       find.byType(LoadChainScreen),
       matchesGoldenFile('${dir.path}/load_chain_totals.png'),
