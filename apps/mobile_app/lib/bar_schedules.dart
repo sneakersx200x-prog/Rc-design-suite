@@ -13,6 +13,7 @@ import 'bar_schedule.dart';
 import 'beam_loads.dart';
 import 'building_model.dart';
 import 'column_engine.dart';
+import 'combined_footing_cells.dart';
 import 'combined_footing_engine.dart';
 import 'footing_engine.dart';
 import 'l10n.dart';
@@ -450,7 +451,10 @@ ElementSchedule pileCapElementSchedule(PileCapInput i, PileCapResult r) =>
     ElementSchedule(
       code: 'PC1',
       kind: 'Pile cap',
-      gap: GapKind.sampleInput,
+      // Not a sample any more: the cap screen owns an input the engineer edits,
+      // and this designs the same one. It is still not his sheet, and the note
+      // says which of his cells nothing here reads.
+      gap: null,
       basis: trf('per cap, {0} × {1} × {2} m, {3} piles', [
         sym((i.b / 1000).toStringAsFixed(2)),
         sym((i.l / 1000).toStringAsFixed(2)),
@@ -482,9 +486,10 @@ ElementSchedule pileCapElementSchedule(PileCapInput i, PileCapResult r) =>
         ),
       ],
       notes: [
-        'This cap is the app\'s sample input, not a cap in the building: the app has no '
-            'pile-cap geometry from the model yet, so these bars are the engine\'s answer for '
-            'that sample and do not pass for the building\'s own.',
+        'This cap is the app\'s own, designed from the numbers the cap screen holds, not from '
+            'his sheet: his file\'s cap sheet has C7 length, C8 width, C9 depth and C24 pile '
+            'count, and nothing here reads them. Change the cap on its own screen and these '
+            'bars follow; they do not follow his file.',
         'The cap\'s bottom bars are counted in one direction only: the engine sizes one '
             'direction, and a second direction would be a number this file invented.',
         trf(
@@ -593,13 +598,21 @@ ElementSchedule oneWayPanelSchedule(
 
 /// The combined footing, from its own engine: the bottom bars and the top bars
 /// are counted there, and the transverse steel is sized by area with no bar call.
-ElementSchedule combinedFootingElementSchedule(CombinedFootingDesign d) {
+///
+/// [fromCells] is set when the input was read out of his own file, and names the
+/// cells it came from. It is null when no file is open, and then the element is
+/// the engine's default footing and says SAMPLE INPUT: the two must never look
+/// alike, because only one of them is his.
+ElementSchedule combinedFootingElementSchedule(
+  CombinedFootingDesign d, {
+  String? fromCells,
+}) {
   final i = d.i;
   final cut = d.lengthMm - 2 * i.coverMm;
   return ElementSchedule(
     code: 'CF1',
     kind: 'Combined footing',
-    gap: GapKind.sampleInput,
+    gap: fromCells == null ? GapKind.sampleInput : null,
     basis: trf('per footing, {0} × {1} × {2} m', [
       sym((i.widthMm / 1000).toStringAsFixed(2)),
       sym((d.lengthMm / 1000).toStringAsFixed(2)),
@@ -656,6 +669,15 @@ ElementSchedule combinedFootingElementSchedule(CombinedFootingDesign d) {
           [sym(d.asTransverseAdoptedPerM.toStringAsFixed(0))],
         ),
       ),
+    ],
+    notes: [
+      fromCells == null
+          ? 'This is the app\'s default combined-footing input, not a footing in the building: '
+                'no file is open, so nothing here is his. His file does carry a combined-footing '
+                'sheet, and opening it makes these bars his footing.'
+          : 'Every number here is read from his own file, sheet «$combinedFootingSheetName», '
+                'cells $fromCells. The engine designs on those cells and on nothing else, so '
+                'this is his footing and not a default one.',
     ],
   );
 }
