@@ -27,6 +27,7 @@ class BeamDesignInputs {
     this.topBarMm = 16,
     this.stirrupMm = 8,
     this.flangeWidthMm = 0,
+    this.flangeLimitMm = 0,
     this.firePeriodHours = CoverInputs.firePeriodHours,
     this.maxDepthMm = 0,
     this.headroomM = 2.1,
@@ -48,6 +49,12 @@ class BeamDesignInputs {
   /// from b_e (cl 6-3-1-8, Eqs 6-27), and the two must not be swapped: on his
   /// grid X1 AQ8 gives 650 mm, which is what his row prints.
   final double flangeWidthMm;
+
+  /// The b_e of cl 6-3-1-8 / 6-3-1-9 for this line, from lib/flange_width.dart.
+  /// It is not the same quantity as [flangeWidthMm], which is his AQ8 cell: the
+  /// design uses the smaller of the two, and a flange the clause does not allow
+  /// is refused with both numbers rather than designed on.
+  final double flangeLimitMm;
 
   /// The fire period. He set it at two hours, so two is the app's default now;
   /// null still means unset, and an unset period is not evaluated rather than
@@ -360,6 +367,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
           muNegRight: asNegRight.abs(),
           qSupport: q,
           flangeWidth: inp.flangeWidthMm,
+          flangeLimitMm: inp.flangeLimitMm,
           stirrupLegs: legs,
           stirrupBar: bar,
           torsionKnm: inp.torsionKNm,
@@ -417,6 +425,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
         muNegRight: asNegRight.abs(),
         qSupport: q,
         flangeWidth: inp.flangeWidthMm,
+        flangeLimitMm: inp.flangeLimitMm,
       );
       if (probe.muLimTop >= mu) flexureOnly = depth;
     }

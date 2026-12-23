@@ -322,9 +322,14 @@ BeamResult designBeam({
           '${flangeLimitMm.toStringAsFixed(0)} mm (cl 6-3-1-8 / 6-3-1-9); the '
           'design uses ${flangeLimitMm.toStringAsFixed(0)} mm'
       : null;
+  // With a limit the smaller of the two governs. Without one the entered width
+  // is used as before - the row is reviewed, not silently redesigned on a
+  // rectangle, because changing a beam's section is not this check's job.
   final bf = flangeWidth <= 0
       ? width
-      : minOf2(flangeWidth, flangeLimitMm > 0 ? flangeLimitMm : width);
+      : flangeLimitMm > 0
+      ? minOf2(flangeWidth, flangeLimitMm)
+      : flangeWidth;
   final xRect = dB - sqrtOf(maxOf2(0, dB * dB - 2 * muPos * 1e6 / (fcd * bf)));
   double asPosFlex;
   if (xRect <= depth) {

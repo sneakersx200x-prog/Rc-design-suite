@@ -83,10 +83,14 @@ void flangeTests() {
     expect(r.asPos, beam(flange: 1800, limit: 1800).asPos);
   });
 
-  test('a width with no computed limit is not used silently', () {
+  test('a width with no computed limit is reviewed, and the section is not '
+      'quietly redesigned', () {
     final r = beam(flange: 3000);
     expect(r.review, isNotNull);
     expect(r.review, contains('not computed'));
-    expect(r.asPos, beam().asPos);
+    // The entered width is still the one designed on, as it was before this
+    // check existed: the review says the limit is missing, it does not turn a
+    // flanged beam into a rectangle.
+    expect(r.asPos, beam(flange: 3000, limit: 0).asPos);
   });
 }
