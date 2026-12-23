@@ -10,6 +10,35 @@ import 'app_state.dart';
 
 const Map<String, String> _ar = {
   // Stairs
+  'The other tabs are empty because there is no stair: the space refused this one, and a schedule drawn for it would be a schedule for a stair the opening cannot hold. Change the opening or the floor height and the tabs fill in.': 'التلات تابات التانية فاضية لأنه مفيش سلم: المساحة رفضته، وجدول مرسوم له يبقى جدول لسلم الفتحة مش شايلاه. غيّر الفتحة أو منسوب الدور والتابات تتملي.',
+  // The stair engine's own sentences.
+  //
+  // The engine prints these, not only the screen: the sheet is built from the
+  // engine's words, so a translation wrapped around the screen would leave the
+  // paper in English. Every one is a template with slots, filled after the
+  // translation is chosen, so the numbers land where the Arabic sentence wants
+  // them and each number is isolated so a right-to-left line cannot reorder it.
+  'Stair width {0} is under the {1} the building code asks at {2} units on the floor.': 'عرض السلم \u2068{0}\u2069 أقل من \u2068{1}\u2069 اللي بيطلبها كود البناء عند \u2068{2}\u2069 وحدة في الدور.',
+  'No riser and going in the band fits a {0} rise: the closest is {1} riser with a {2} going.': 'مفيش قائمة ونائمة جوّه المدى بيستوعبوا ارتفاع \u2068{0}\u2069: الأقرب \u2068{1}\u2069 قائمة مع \u2068{2}\u2069 نائمة.',
+  'A {0} rise needs {1} risers, which is more than three flights of {2} can carry.': 'ارتفاع \u2068{0}\u2069 محتاج \u2068{1}\u2069 قائمة، وده أكتر من تلات قلبات بـ\u2068{2}\u2069.',
+  'Clear height over the flight is {0}, under the {1} the building code asks.': 'الارتفاع الصافي فوق القلبة \u2068{0}\u2069، أقل من \u2068{1}\u2069 اللي بيطلبها كود البناء.',
+  'The opening gives {0} of run and the closest compliant stair needs {1}, {2} short.': 'الفتحة بتدي \u2068{0}\u2069 جري، وأقرب سلم مطابق محتاج \u2068{1}\u2069، أي ناقص \u2068{2}\u2069.',
+  'The opening gives {0} of width and the closest compliant stair needs {1}, {2} short.': 'الفتحة بتدي \u2068{0}\u2069 عرض، وأقرب سلم مطابق محتاج \u2068{1}\u2069، أي ناقص \u2068{2}\u2069.',
+  '{0} risers of {1} with a {2} going, 2R + T = {3}': '\u2068{0}\u2069 قائمة بـ\u2068{1}\u2069 ونائمة \u2068{2}\u2069، و\u20682R + T\u2069 = \u2068{3}\u2069',
+  'one straight flight': 'قلبة واحدة مستقيمة',
+  'two flights of {0} and {1} with a {2} half landing':
+      'قلبتين \u2068{0}\u2069 و\u2068{1}\u2069 ببسطة وسطية \u2068{2}\u2069',
+  'three flights of {0} with {1} half landings':
+      'تلات قلبات \u2068{0}\u2069 ببسطتين وسطيتين \u2068{1}\u2069',
+  'an arrangement this app does not model': 'ترتيب التطبيق مش بيحسبه',
+  'Fits: {0}, {1}, inside {2} × {3} of the {4} × {5} opening.': 'يدخل: {0}، {1}، جوّه \u2068{2}\u2069 × \u2068{3}\u2069 من فتحة \u2068{4}\u2069 × \u2068{5}\u2069.',
+  'Does not fit: {0}. {1}': 'مش بيدخل: {0}. {1}',
+  'Does not fit: {0} needs more room than the opening gives.':
+      'مش بيدخل: {0} محتاج مساحة أكتر من اللي الفتحة بتديها.',
+  // A stair the space refused: the detailing says so instead of indexing an
+  // empty list of flights.
+  'This stair is not detailed: the space refused it. {0}':
+      'السلم ده مش مفصّل: المساحة رفضته. {0}',
   'THE 2025 PRINT HAS NO DESIGN CLAUSE FOR STAIRS. The flight is designed as a one-way solid slab under 6-2-1-1-1, 6-2-1-2 and 6-2-1-3. Nothing here is a code check for a stair, and no clause is cited that those slab clauses do not say.': 'مطبوع \u20682025\u2069 ليس فيه بند تصميم للسلم. والقلبة تُصمم كبلاطة مصمتة باتجاه واحد تحت \u20686-2-1-1-1\u2069 و\u20686-2-1-2\u2069 و\u20686-2-1-3\u2069. ولا شيء هنا فحص كودي لسلم، ولا يُستشهد ببند لا تقوله بنود البلاطات دي.',
   'The live load is taken on the plan projection, as the code states it. The reference applies cos to the inclined surface, which is 13.6 percent lower at 30 degrees; that is a different reading and it is not applied here.': 'الحمل الحي مأخوذ على المسقط الأفقي، كما ينص الكود. والمرجع يضرب في جيب تمام الزاوية على السطح المائل، وهذا أقل بـ\u206813.6\u2069٪ عند \u206830\u2069 درجة؛ وهو قراءة مختلفة ولا يُطبَّق هنا.',
   'Where the numbers come from: the executive regulations of the Egyptian unified building law 119/2008, article 100, read from a free published copy of the regulation, not from an official print. The numbers agree with what engineers work to; formal verification needs the paper edition. They are building regulations, not a design code: the design clauses are ECP 203 below, and the two are kept apart on this screen and on the sheet.': 'من أين جاءت الأرقام: اللائحة التنفيذية لقانون البناء الموحد المصري رقم \u2068119\u2069 لسنة \u20682008\u2069، المادة \u2068100\u2069، مقروءة من نسخة منشورة مجانية للائحة لا من مطبوع رسمي. والأرقام متسقة مع ما يعمل به المهندسون؛ والتحقق الرسمي يحتاج نسخة ورقية. وهي اشتراطات بنائية لا كود تصميم: بنود التصميم هي \u2068203\u2069 أدناه، والاثنان مفصولان على هذه الشاشة وعلى اللوحة.',

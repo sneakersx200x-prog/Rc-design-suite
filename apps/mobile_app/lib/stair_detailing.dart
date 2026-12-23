@@ -32,6 +32,7 @@ import 'beam_engine.dart';
 import 'development_length.dart';
 import 'stair_engine.dart';
 import 'stair_space.dart';
+import 'l10n.dart';
 
 /// One bar mark: what is cut, how many, and where it sits.
 class StairBarMark {
@@ -222,6 +223,7 @@ class StairDetail {
     required this.barDiaMm,
     required this.clearanceMm,
     required this.landingBeamDesign,
+    this.refusal,
   });
 
   final StairSpaceResult space;
@@ -275,11 +277,60 @@ class StairDetail {
   /// The sentences the screen prints under the table, each with its source.
   final List<String> notes;
 
+  /// Why there is no detail, when the space refused the stair.
+  ///
+  /// A stair that does not fit has no flights, so there is nothing to detail and
+  /// nothing to index. It used to be detailed anyway and threw on the first
+  /// flight; now the refusal travels as this sentence, which names the limit
+  /// that refused it, and every list below is empty rather than absent.
+  final String? refusal;
+
+  /// Whether the stair was refused, so the caller can print the refusal instead
+  /// of a schedule that is not there.
+  bool get refused => refusal != null;
+
+  /// A stair the space refused, carried as a detail that says so.
+  factory StairDetail.refused({
+    required StairSpaceResult space,
+    required StairRestraint restraint,
+  }) => StairDetail(
+    space: space,
+    restraint: restraint,
+    flights: const [],
+    marks: const [],
+    checks: const [],
+    crank: const StairCrank(
+      angleDeg: 0,
+      bendRadiusMm: 0,
+      bendProjectionMm: 0,
+      depthNeededMm: 0,
+      depthAvailableMm: 0,
+    ),
+    ldMm: 0,
+    ldHookedMm: 0,
+    bearingMm: 0,
+    supportMm: 0,
+    hookAngleDeg: 0,
+    availableMm: 0,
+    totalMassKg: 0,
+    landingMm: 0,
+    notes: const [],
+    waistMm: 0,
+    coverMm: 0,
+    barDiaMm: 0,
+    clearanceMm: 0,
+    landingBeamDesign: null,
+    refusal: trf('This stair is not detailed: the space refused it. {0}', [
+      space.verdict,
+    ]),
+  );
+
   bool get passes => checks.every((c) => c.passes);
 
   /// The heaviest reaction any flight puts on the landing beam, per metre of
   /// beam. The beam at the landing level is designed for this, not for a guess.
-  double get beamLoadKnm => flights.map((f) => f.reactionKnm).reduce(math.max);
+  double get beamLoadKnm =>
+      flights.isEmpty ? 0 : flights.map((f) => f.reactionKnm).reduce(math.max);
 }
 
 /// Thrown when a stair the engine can design has no detailing written for it.
@@ -300,6 +351,12 @@ class StairDetailer {
     required StairInput base,
     required StairSpaceResult space,
   }) {
+    // A stair the space refused has no flights: detailing it means indexing an
+    // empty list, which threw a RangeError at whoever called. A refusal is not a
+    // crash, it is an answer, and it carries the limit that refused it.
+    if (!space.fits) {
+      return StairDetail.refused(space: space, restraint: base.restraint);
+    }
     // A cantilever flight carries its steel over the support, not under
     // midspan, so it is detailed on its own path: top bars over the support,
     // top distribution, a nominal bottom mesh, and the top bar turned down at
@@ -402,7 +459,8 @@ class StairDetailer {
         shape: 'distribution',
         position: 'top',
         areaPerMetre: _areaFor(distDia, spacingDist),
-        source: 'a fifth of the main steel and four bars a metre, 6-2-1-3 item 7',
+        source:
+            'a fifth of the main steel and four bars a metre, 6-2-1-3 item 7',
       ),
     );
     marks.add(
@@ -416,7 +474,8 @@ class StairDetailer {
         shape: 'straight',
         position: 'bottom',
         areaPerMetre: _areaFor(distDia, 200),
-        source: 'minimum steel, 6-2-1-3 item 6: the section needs it even where '
+        source:
+            'minimum steel, 6-2-1-3 item 6: the section needs it even where '
             'the moment does not',
       ),
     );
@@ -441,7 +500,8 @@ class StairDetailer {
       StairCheck(
         name: 'Main steel at the top against required',
         passes: asMain + 1e-6 >= d.asRequired,
-        detail: '${asMain.toStringAsFixed(0)} mm2/m provided, '
+        detail:
+            '${asMain.toStringAsFixed(0)} mm2/m provided, '
             '${d.asRequired.toStringAsFixed(0)} mm2/m required for w L^2/2',
         source: '6-2-1-1-1 to 6-2-1-3, on the cantilever moment',
       ),
@@ -457,18 +517,19 @@ class StairDetailer {
         unverified: supportMm == null,
         detail: supportMm == null
             ? 'the depth of the beam the flight hangs from is not known, so the '
-                'anchorage cannot be checked. What is the depth of that beam? '
-                '${ldHooked.toStringAsFixed(0)} mm of anchorage is needed with '
-                'the 90 deg bend'
+                  'anchorage cannot be checked. What is the depth of that beam? '
+                  '${ldHooked.toStringAsFixed(0)} mm of anchorage is needed with '
+                  'the 90 deg bend'
             : '${available.toStringAsFixed(0)} mm of beam available against '
-                '${ldHooked.toStringAsFixed(0)} mm needed with a 90 deg bend '
-                '(${ld.toStringAsFixed(0)} straight)',
+                  '${ldHooked.toStringAsFixed(0)} mm needed with a 90 deg bend '
+                  '(${ld.toStringAsFixed(0)} straight)',
         source: 'Eq 4-66 (4-50); the bend factor 0.75 is table 4-7',
       ),
       StairCheck(
         name: 'Down-turn at the free end fits the waist',
         passes: base.coverMm + base.barMm + 2 * bendRadius <= waist,
-        detail: '${(base.coverMm + base.barMm + 2 * bendRadius).toStringAsFixed(0)}'
+        detail:
+            '${(base.coverMm + base.barMm + 2 * bendRadius).toStringAsFixed(0)}'
             ' mm needed for cover, bar and the 90 deg bend, '
             '${waist.toStringAsFixed(0)} mm waist',
         source: 'practice: 4 phi internal bend diameter',
@@ -476,7 +537,8 @@ class StairDetailer {
       StairCheck(
         name: 'Waist from the cantilever span',
         passes: waist + 1e-6 >= d.minThicknessMm,
-        detail: '${waist.toStringAsFixed(0)} mm against '
+        detail:
+            '${waist.toStringAsFixed(0)} mm against '
             '${d.minThicknessMm.toStringAsFixed(0)} mm = Lc / 10',
         source: 'reference p.27, S2 Cantilever: practice, not a code clause',
       ),
@@ -653,7 +715,8 @@ class StairDetailer {
     marks.add(
       StairBarMark(
         mark: 'S1',
-        role: 'main bottom, cranked up at the bottom kink, horizontal in the '
+        role:
+            'main bottom, cranked up at the bottom kink, horizontal in the '
             'top landing',
         diameterMm: base.barMm,
         spacingMm: spacingMain,
@@ -859,7 +922,8 @@ class StairDetailer {
         StairCheck(
           name: name,
           passes: passes,
-          detail: '${value.toStringAsFixed(0)} ${rule.unit} $comparison '
+          detail:
+              '${value.toStringAsFixed(0)} ${rule.unit} $comparison '
               '${rule.value.round()} ${rule.unit}',
           source: '${rule.citation}$secondary',
         ),
@@ -883,7 +947,8 @@ class StairDetailer {
     checks.add(
       StairCheck(
         name: 'Comfort relation 2R + T',
-        passes: space.comfortMm >= StairRules.comfortMin.value - 0.5 &&
+        passes:
+            space.comfortMm >= StairRules.comfortMin.value - 0.5 &&
             space.comfortMm <= StairRules.comfortMax.value + 0.5,
         detail:
             '${space.comfortMm.toStringAsFixed(0)} mm inside '
@@ -1049,14 +1114,15 @@ class StairDetailer {
     // The landing's support is a question, not a fact the app can derive. Until
     // it is answered the check asks it; once it is answered the check judges
     // the answer.
-    final support = base.landingSupport == LandingSupport.notStated &&
-            base.landingBeam
+    final support =
+        base.landingSupport == LandingSupport.notStated && base.landingBeam
         ? LandingSupport.beam
         : base.landingSupport;
     checks.add(
       StairCheck(
         name: 'What the landing sits on',
-        passes: support == LandingSupport.beam || support == LandingSupport.wall,
+        passes:
+            support == LandingSupport.beam || support == LandingSupport.wall,
         unverified: support == LandingSupport.notStated,
         detail: switch (support) {
           LandingSupport.notStated =>
@@ -1074,7 +1140,8 @@ class StairDetailer {
             'the slab alone: a landing slab cannot carry a flight, so the '
                 'landing edge has nothing to sit on',
         },
-        source: 'Stair practice: the landing edge is carried, at floor level, '
+        source:
+            'Stair practice: the landing edge is carried, at floor level, '
             'whether or not the flat slab there needs a beam',
       ),
     );
@@ -1261,8 +1328,8 @@ class StairDetailer {
     final out = <StairFlight>[];
     for (var k = 0; k < spans.length; k++) {
       final span = spans[k];
-      final risers = space.layout == StairLayout.straight ||
-              space.risersPerFlight.isEmpty
+      final risers =
+          space.layout == StairLayout.straight || space.risersPerFlight.isEmpty
           ? space.totalRisers
           : space.risersPerFlight[k];
       var thickness = base.thicknessMm;

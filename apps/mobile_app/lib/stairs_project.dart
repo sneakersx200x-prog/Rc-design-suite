@@ -55,13 +55,24 @@ class StairsProject {
     return governing > 0 ? base.copyWith(coverMm: governing) : base;
   }
 
-  StairSheets get sheets => StairDrawing.sheets(detail);
+  StairSheets get sheets {
+    final d = detail;
+    if (d.refused) throw StairDetailUnsupported(d.refusal!);
+    return StairDrawing.sheets(d);
+  }
+
+  /// Why there is no stair, when the space refused it. The screen prints this
+  /// instead of a schedule, and the drawings are not built at all.
+  String? get refusal => detail.refusal;
 
   /// The flight the steel is designed on: the worst one, which is the flight
   /// the detailer details and the DXF writer draws. The old stair object held
   /// this as `design` and the DXF code still reads it by that name.
-  StairResult get design =>
-      detail.flights.reduce((a, b) => a.spanMm >= b.spanMm ? a : b).design;
+  StairResult get design {
+    final d = detail;
+    if (d.flights.isEmpty) throw StairDetailUnsupported(d.refusal!);
+    return d.flights.reduce((a, b) => a.spanMm >= b.spanMm ? a : b).design;
+  }
 
   /// The flight's materials, loads and bar, under the name the DXF code and
   /// the set's sources still read them by.

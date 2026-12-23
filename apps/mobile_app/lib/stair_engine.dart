@@ -46,12 +46,7 @@ enum StairThicknessMode { auto, manual }
 /// and a check that fails without asking is a check that tells the engineer his
 /// work is wrong before he has stated his assumption. So it is a question with
 /// three answers, and the check reads the answer.
-enum LandingSupport {
-  notStated,
-  beam,
-  wall,
-  slabOnly,
-}
+enum LandingSupport { notStated, beam, wall, slabOnly }
 
 class StairInput {
   const StairInput({

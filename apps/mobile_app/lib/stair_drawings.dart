@@ -551,7 +551,9 @@ class StairDrawing {
     var x = 0.0, y = 0.0;
     for (var k = 0; k < goings; k++) {
       segs.add(SheetSeg(SheetPoint(x, y), SheetPoint(x + tread, y)));
-      segs.add(SheetSeg(SheetPoint(x + tread, y), SheetPoint(x + tread, y + riser)));
+      segs.add(
+        SheetSeg(SheetPoint(x + tread, y), SheetPoint(x + tread, y + riser)),
+      );
       x += tread;
       y += riser;
     }
@@ -564,7 +566,12 @@ class StairDrawing {
 
     // The slab: its soffit and its ends. The beam at the top end is drawn as
     // deep as the model says, or as a dashed question when it does not.
-    segs.add(SheetSeg(SheetPoint(0, soffitAt(0)), SheetPoint(runEnd, soffitAt(runEnd))));
+    segs.add(
+      SheetSeg(
+        SheetPoint(0, soffitAt(0)),
+        SheetPoint(runEnd, soffitAt(runEnd)),
+      ),
+    );
     segs.add(SheetSeg(SheetPoint(0, innerAt(0)), SheetPoint(0, soffitAt(0))));
     segs.add(
       SheetSeg(
@@ -643,7 +650,12 @@ class StairDrawing {
       ),
     );
     texts.add(
-      const SheetText(SheetPoint(0, -920), 'SIDE VIEW', heightMm: 90, bold: true),
+      const SheetText(
+        SheetPoint(0, -920),
+        'SIDE VIEW',
+        heightMm: 90,
+        bold: true,
+      ),
     );
     texts.add(
       SheetText(
@@ -808,8 +820,10 @@ class StairDrawing {
     segs.add(
       SheetSeg(
         SheetPoint(runEnd + landing - cover, topBarY),
-        SheetPoint(runEnd - proj + (past - landing) * math.cos(theta),
-            topBarY - (past - landing) * math.sin(theta)),
+        SheetPoint(
+          runEnd - proj + (past - landing) * math.cos(theta),
+          topBarY - (past - landing) * math.sin(theta),
+        ),
         strong: true,
         layer: SheetLayer.rebar,
       ),
@@ -988,7 +1002,8 @@ class StairDrawing {
     // A cantilever is one flight, so its elevation is the one-flight elevation
     // whatever the space solver split the storey into: two columns of flights
     // beside a single cantilever drawing is the screen saying two things.
-    final dogLeg = detail.restraint != StairRestraint.cantilever &&
+    final dogLeg =
+        detail.restraint != StairRestraint.cantilever &&
         space.layout == StairLayout.dogLeg;
     final gap = dogLeg ? StairRules.flightGap.value : 0.0;
     final depth = dogLeg ? 2 * w + gap : w;

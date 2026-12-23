@@ -44,7 +44,8 @@ void main() {
     expect(
       s1a.cutLengthMm,
       greaterThanOrEqualTo(2 * ld - 1e-6),
-      reason: 'S1A must reach L_d each side of the corner: '
+      reason:
+          'S1A must reach L_d each side of the corner: '
           '${s1a.cutLengthMm} mm against 2 L_d = ${2 * ld} mm',
     );
     expect(s1a.shape, 'straight');

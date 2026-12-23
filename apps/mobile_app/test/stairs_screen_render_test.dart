@@ -12,9 +12,6 @@ library;
 // runs a different Flutter patch than the one it was made on. Untagged, this
 // file made the APK build depend on pixel equality across two SDKs, and it
 // stopped the build while every test that judges the app itself passed.
-@Tags(['golden'])
-library;
-
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';

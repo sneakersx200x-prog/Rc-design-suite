@@ -80,14 +80,20 @@ void main() {
         .map((t) => t.text)
         .firstWhere((t) => t.startsWith('GOING '));
     final m = _caption.firstMatch(captionText);
-    expect(m, isNotNull, reason: '$where: the caption does not parse: '
-        '$captionText');
+    expect(
+      m,
+      isNotNull,
+      reason:
+          '$where: the caption does not parse: '
+          '$captionText',
+    );
     expect(int.parse(m!.group(1)!), s.treadMm.round(), reason: '$where: going');
     expect(int.parse(m.group(2)!), s.riserMm.round(), reason: '$where: riser');
     expect(
       int.parse(m.group(3)!),
       s.risersTotal,
-      reason: '$where: the caption prints a riser count the flights do not have',
+      reason:
+          '$where: the caption prints a riser count the flights do not have',
     );
     expect(
       m.group(4),
@@ -100,8 +106,11 @@ void main() {
         .map((t) => t.text)
         .firstWhere((t) => t.contains('GOINGS'));
     for (final g in s.goingsPerFlightList) {
-      expect(perFlight.contains('$g'), isTrue,
-          reason: '$where: the plan does not print $g goings: $perFlight');
+      expect(
+        perFlight.contains('$g'),
+        isTrue,
+        reason: '$where: the plan does not print $g goings: $perFlight',
+      );
     }
     if (laidOut) {
       expect(
@@ -122,8 +131,11 @@ void main() {
     // A stair with no layout drawn is still drawn as one flight, so it has two
     // levels: the floor and the top.
     final drawnFlights = s.flights == 0 ? 1 : s.flights;
-    expect(levels.length, drawnFlights + 1,
-        reason: '$where: one level a landing');
+    expect(
+      levels.length,
+      drawnFlights + 1,
+      reason: '$where: one level a landing',
+    );
     var expected = 0.0;
     for (var f = 0; f < s.flights; f++) {
       expected += s.risersPerFlight[f] * s.riserMm;
@@ -143,13 +155,19 @@ void main() {
         .firstWhere((t) => _elevCaption.hasMatch(t));
     final em = _elevCaption.firstMatch(elevCaption)!;
     expect(int.parse(em.group(1)!), s.risersTotal, reason: '$where: elevation');
-    expect(int.parse(em.group(2)!), s.riserMm.round(),
-        reason: '$where: elevation riser');
-    expect(em.group(3), (s.riseFromRisers / 1000).toStringAsFixed(2),
-        reason: '$where: elevation rise');
-    final storeyDim = elev.dims.map((x) => x.text).firstWhere(
-          (t) => t.startsWith('STOREY'),
-        );
+    expect(
+      int.parse(em.group(2)!),
+      s.riserMm.round(),
+      reason: '$where: elevation riser',
+    );
+    expect(
+      em.group(3),
+      (s.riseFromRisers / 1000).toStringAsFixed(2),
+      reason: '$where: elevation rise',
+    );
+    final storeyDim = elev.dims
+        .map((x) => x.text)
+        .firstWhere((t) => t.startsWith('STOREY'));
     expect(
       storeyDim,
       'STOREY ${(s.riseFromRisers / 1000).toStringAsFixed(2)} m',
@@ -165,8 +183,10 @@ void main() {
     ).headline;
     expect(
       headline,
-      contains('${s.risersTotal} risers of ${s.riserMm.round()} mm = '
-          '${(s.riseFromRisers / 1000).toStringAsFixed(2)} m'),
+      contains(
+        '${s.risersTotal} risers of ${s.riserMm.round()} mm = '
+        '${(s.riseFromRisers / 1000).toStringAsFixed(2)} m',
+      ),
       reason: '$where: the sheet headline disagrees with the drawing',
     );
 
@@ -180,15 +200,22 @@ void main() {
     }
   }
 
-  test('every floor height from 2.40 m to 4.00 m prints one set of numbers', () {
-    for (var h = 2400.0; h <= 4000.0; h += 20) {
-      checkOne(
-        StairSpaceInput(floorHeightMm: h, openingLengthMm: 2600, openingWidthMm: 3400),
-        const StairInput(),
-        'floor to floor ${h.round()} mm',
-      );
-    }
-  });
+  test(
+    'every floor height from 2.40 m to 4.00 m prints one set of numbers',
+    () {
+      for (var h = 2400.0; h <= 4000.0; h += 20) {
+        checkOne(
+          StairSpaceInput(
+            floorHeightMm: h,
+            openingLengthMm: 2600,
+            openingWidthMm: 3400,
+          ),
+          const StairInput(),
+          'floor to floor ${h.round()} mm',
+        );
+      }
+    },
+  );
 
   test('a one-flight stair prints one set of numbers', () {
     for (final h in [2700.0, 3000.0, 3300.0]) {
@@ -223,10 +250,7 @@ void main() {
     expect(c.passes, isTrue);
     expect(c.detail, contains(d.availableMm.toStringAsFixed(0)));
     expect(c.detail, contains(d.ldHookedMm.toStringAsFixed(0)));
-    expect(
-      c.detail,
-      contains('${d.hookAngleDeg.toStringAsFixed(0)} deg hook'),
-    );
+    expect(c.detail, contains('${d.hookAngleDeg.toStringAsFixed(0)} deg hook'));
 
     // And the sheet prints them from the fields, not from a second sum.
     final headline = StairPdfReport(
@@ -269,7 +293,10 @@ void main() {
         greaterThanOrEqualTo(StairRules.riserMin.value - 0.5),
         reason: 'a $n-riser stair must not be a row of trip edges',
       );
-      expect(s.comfortMm, greaterThanOrEqualTo(StairRules.comfortMin.value - 0.5));
+      expect(
+        s.comfortMm,
+        greaterThanOrEqualTo(StairRules.comfortMin.value - 0.5),
+      );
       expect(s.comfortMm, lessThanOrEqualTo(StairRules.comfortMax.value + 0.5));
       checkOne(si, const StairInput(), '$n risers');
     }
@@ -316,15 +343,23 @@ void main() {
     expect(s1.lengthBreakdown, isNotNull);
     final parts = s1.lengthBreakdown!.split('=').first.trim();
     expect(parts, contains('2 x'));
-    expect(s1.cutLengthMm, closeTo(d.ldMm * 2 + s.flightRunMm / math.cos(
-      s.slopeDeg * math.pi / 180,
-    ) + 2 * d.crank.bendProjectionMm, 1.0));
+    expect(
+      s1.cutLengthMm,
+      closeTo(
+        d.ldMm * 2 +
+            s.flightRunMm / math.cos(s.slopeDeg * math.pi / 180) +
+            2 * d.crank.bendProjectionMm,
+        1.0,
+      ),
+    );
 
     // Printed so a run of this test says the millimetres out loud.
     // ignore: avoid_print
-    print('S1 inside the top landing by ${topInside.round()} mm, the bottom by '
-        '${bottomInside.round()} mm; cut ${s1.cutLengthMm.toStringAsFixed(1)} mm '
-        '= ${s1.lengthBreakdown}');
+    print(
+      'S1 inside the top landing by ${topInside.round()} mm, the bottom by '
+      '${bottomInside.round()} mm; cut ${s1.cutLengthMm.toStringAsFixed(1)} mm '
+      '= ${s1.lengthBreakdown}',
+    );
   });
 
   test('each geometry limit is its own check, with its own source', () {

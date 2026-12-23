@@ -69,31 +69,61 @@ class _StairsScreenState extends State<StairsScreen> {
       onTab: (i) => setState(() => _tab = i),
       actions: [
         // The sheet for the flight on the screen, from the same engine the
-        // screen's numbers come from.
-        ExportDxfButton(
-          member: 'Stair ST1',
-          project: null,
-          build: (name, isDemo) async => dxfBytes(
-            StairDxf(
-              input: base,
-              design: _project.design,
-              projectName: name,
-              revision: 'A',
-              date: DateTime.now(),
-              isDemo: isDemo,
-            ).build(),
+        // screen's numbers come from. A stair the space refused has no flight
+        // to export, so the button is not offered rather than crashing when it
+        // is pressed.
+        if (l.fits)
+          ExportDxfButton(
+            member: 'Stair ST1',
+            project: null,
+            build: (name, isDemo) async => dxfBytes(
+              StairDxf(
+                input: base,
+                design: _project.design,
+                projectName: name,
+                revision: 'A',
+                date: DateTime.now(),
+                isDemo: isDemo,
+              ).build(),
+            ),
           ),
-        ),
       ],
       footer: null,
       children: switch (_tab) {
         0 => _spaceTab(context),
+        // DESIGN, STEEL and DRAWINGS are all built from a detailed flight. A
+        // stair the space refused has none, so those three print the refusal
+        // with its number instead of a schedule for a stair that is not there.
+        _ when !l.fits => _refusedTab(context),
         1 => _designTab(context),
         2 => _steelTab(context),
         3 => _drawingsTab(context),
         _ => _inputsTab(context),
       },
     );
+  }
+
+  // ---------------------------------------------------------------------------
+  // A REFUSED STAIR — the number the opening has to reach, on every tab that
+  // would otherwise draw one.
+  // ---------------------------------------------------------------------------
+  List<Widget> _refusedTab(BuildContext context) {
+    final l = layout;
+    return [
+      const SectionLabel('NO STAIR TO DRAW', trailing: 'REFUSED, NOT HIDDEN'),
+      const SizedBox(height: 6),
+      _verdictCard(context, l),
+      const SizedBox(height: 10),
+      _note(
+        context,
+        tr(
+          'The other tabs are empty because there is no stair: the space '
+          'refused this one, and a schedule drawn for it would be a schedule '
+          'for a stair the opening cannot hold. Change the opening or the '
+          'floor height and the tabs fill in.',
+        ),
+      ),
+    ];
   }
 
   // ---------------------------------------------------------------------------
@@ -775,9 +805,7 @@ class _StairsScreenState extends State<StairsScreen> {
               _kv(
                 context,
                 'Area',
-                m.areaPerMetre <= 0
-                    ? '—'
-                    : '${m.areaPerMetre.round()} mm2/m',
+                m.areaPerMetre <= 0 ? '—' : '${m.areaPerMetre.round()} mm2/m',
               ),
               _kv(context, 'Mass', '${m.massKg.toStringAsFixed(1)} kg'),
             ],
@@ -855,6 +883,17 @@ class _StairsScreenState extends State<StairsScreen> {
   Widget _coverRow(BuildContext context) {
     final f = coverInputsFromAppState().slab;
     final governing = f.governingCoverMm;
+    final fireText = f.fireApplies
+        ? 'fire ${f.fireMinimumMm.toStringAsFixed(0)} '
+              '(${f.aggregate.label}, ${f.fireHours.round()} h, ${f.tableName})'
+        : 'fire not transcribed';
+    // The durability value is the one read off the exposure table for this
+    // member. Until it is entered it says so; it is never filled in from the
+    // class's printed range, which is a range and not a value.
+    final durText = f.durabilitySet
+        ? 'durability ${f.durabilityMinimumMm.toStringAsFixed(0)} '
+              '(${f.exposure?.label ?? 'exposure not chosen'})'
+        : 'durability not entered';
     final which = f.durabilityGoverns ? 'durability' : 'fire';
     return SheetValue(
       label: 'Cover, from the cover module',
@@ -863,15 +902,8 @@ class _StairsScreenState extends State<StairsScreen> {
       state: governing > 0 ? 'OK' : 'CHECK',
       stateColor: governing > 0 ? MColors.pass : MColors.fail,
       source: governing > 0
-          ? (f.durabilitySet
-                ? '$which governs: fire '
-                      '${f.fireApplies ? '${f.fireMinimumMm.toStringAsFixed(0)} mm' : 'not transcribed'} '
-                      'against durability ${f.durabilityMinimumMm.toStringAsFixed(0)} mm'
-                : '$which governs at ${governing.toStringAsFixed(0)} mm. '
-                      'Durability is not computed: the exposure table is not '
-                      'transcribed, so no durability value is claimed')
-          : 'the cover module has no value for a slab at this fire period, so '
-                'the stair cannot state its cover',
+          ? '$fireText vs $durText. $which governs'
+          : '$fireText vs $durText. No value is claimed',
     );
   }
 
@@ -1178,7 +1210,10 @@ class _StairsScreenState extends State<StairsScreen> {
               },
               emptySelectionAllowed: false,
               onSelectionChanged: (v) => _setBase(
-                base.copyWith(landingSupport: v.first, landingBeam: v.first == LandingSupport.beam),
+                base.copyWith(
+                  landingSupport: v.first,
+                  landingBeam: v.first == LandingSupport.beam,
+                ),
               ),
             ),
           ],
@@ -1263,9 +1298,7 @@ class _StairsScreenState extends State<StairsScreen> {
           ? BoxDecoration(
               color: MColors.review.withValues(alpha: 0.10),
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: MColors.review.withValues(alpha: 0.35),
-              ),
+              border: Border.all(color: MColors.review.withValues(alpha: 0.35)),
             )
           : null,
       child: Text(

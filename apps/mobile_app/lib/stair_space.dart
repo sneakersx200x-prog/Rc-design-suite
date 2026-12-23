@@ -27,6 +27,8 @@
 
 import 'dart:math' as math;
 
+import 'l10n.dart';
+
 /// Where a limit comes from. The screen prints this word beside the number, so
 /// a practice rule is never read as a code clause.
 enum StairRuleSource {
@@ -61,6 +63,19 @@ class StairRules {
   /// stair geometry at all.
   static const buildingCode = 'Egyptian Building Code 119/2008, art. 100';
   static const comfort = 'Practice (2R + T), no code clause';
+
+  /// The opening the arrangement needs, worked out from the flight's own
+  /// goings, the landing and the bearing. No clause states an opening length:
+  /// this is the geometry of the stair, and it is printed as geometry rather
+  /// than cited to art. 100, which says nothing about an opening.
+  static const arrangementLength = StairRule(
+    value: 0,
+    unit: 'm',
+    source: StairRuleSource.practice,
+    citation:
+        'Geometry of the flight: goings x going, plus the landing and the '
+        'bearing. No clause states an opening length',
+  );
 
   /// Riser: not more than 170 mm. Art. 100.
   static const riserMax = StairRule(
@@ -373,10 +388,11 @@ class StairSpaceSolver {
           rule: widthRule,
           given: width,
           required: widthRule.value,
-          message:
-              'Stair width ${_mm(width)} is under the '
-              '${_mm(widthRule.value)} the building code asks at '
-              '${i.unitsPerFloor} units on the floor.',
+          message: trf(
+            'Stair width {0} is under the {1} the building code asks at '
+            '{2} units on the floor.',
+            [_mm(width), _mm(widthRule.value), '${i.unitsPerFloor}'],
+          ),
         ),
       );
     }
@@ -411,9 +427,11 @@ class StairSpaceSolver {
           rule: StairRules.comfortMin,
           given: 2 * r + t,
           required: StairRules.comfortMin.value,
-          message:
-              'No riser and going in the band fits a ${_mm(height)} rise: '
-              'the closest is ${_mm(r)} riser with a ${_mm(t)} going.',
+          message: trf(
+            'No riser and going in the band fits a {0} rise: the closest is '
+            '{1} riser with a {2} going.',
+            [_mm(height), _mm(r), _mm(t)],
+          ),
         ),
       );
       return _result(
@@ -450,10 +468,15 @@ class StairSpaceSolver {
           rule: StairRules.risersPerFlightMax,
           given: totalRisers.toDouble(),
           required: 2 * StairRules.risersPerFlightMax.value,
-          message:
-              'A ${_mm(height)} rise needs $totalRisers risers, which is more '
-              'than three flights of '
-              '${StairRules.risersPerFlightMax.value.round()} can carry.',
+          message: trf(
+            'A {0} rise needs {1} risers, which is more than three flights '
+            'of {2} can carry.',
+            [
+              _mm(height),
+              '$totalRisers',
+              '${StairRules.risersPerFlightMax.value.round()}',
+            ],
+          ),
         ),
       );
       return _result(
@@ -540,9 +563,11 @@ class StairSpaceSolver {
           rule: StairRules.headroomMin,
           given: headroom,
           required: StairRules.headroomMin.value,
-          message:
-              'Clear height over the flight is ${_mm(headroom)}, under the '
-              '${_mm(StairRules.headroomMin.value)} the building code asks.',
+          message: trf(
+            'Clear height over the flight is {0}, under the {1} the building '
+            'code asks.',
+            [_mm(headroom), _mm(StairRules.headroomMin.value)],
+          ),
         ),
       );
     }
@@ -563,19 +588,31 @@ class StairSpaceSolver {
       refusals.add(
         StairRefusal(
           rule: byLength
-              ? StairRules.risersPerFlightMax
+              ? StairRules.arrangementLength
               : StairRules.widthMinUpToFourUnits,
           given: byLength ? i.openingLengthMm : i.openingWidthMm,
           required: byLength
               ? math.min(straight.$1, dogLeg.$1)
               : math.min(straight.$2, dogLeg.$2),
           message: byLength
-              ? 'The opening gives ${_m(i.openingLengthMm)} of run and the '
-                    'closest compliant stair needs ${_m(math.min(straight.$1, dogLeg.$1))}, '
-                    '${_m(lengthShort)} short.'
-              : 'The opening gives ${_m(i.openingWidthMm)} of width and the '
-                    'closest compliant stair needs ${_m(math.min(straight.$2, dogLeg.$2))}, '
-                    '${_m(widthShort)} short.',
+              ? trf(
+                  'The opening gives {0} of run and the closest compliant '
+                  'stair needs {1}, {2} short.',
+                  [
+                    _m(i.openingLengthMm),
+                    _m(math.min(straight.$1, dogLeg.$1)),
+                    _m(lengthShort),
+                  ],
+                )
+              : trf(
+                  'The opening gives {0} of width and the closest compliant '
+                  'stair needs {1}, {2} short.',
+                  [
+                    _m(i.openingWidthMm),
+                    _m(math.min(straight.$2, dogLeg.$2)),
+                    _m(widthShort),
+                  ],
+                ),
         ),
       );
     }
@@ -740,30 +777,47 @@ class StairSpaceSolver {
     required StairSpaceInput input,
     required List<StairRefusal> refusals,
   }) {
-    final stair =
-        '$totalRisers risers of ${_mm(riserMm)} with a ${_mm(treadMm)} going, '
-        '2R + T = ${_mm(comfortMm)}';
+    final stair = trf('{0} risers of {1} with a {2} going, 2R + T = {3}', [
+      _totalRisers(totalRisers),
+      _mm(riserMm),
+      _mm(treadMm),
+      _mm(comfortMm),
+    ]);
     if (fits) {
       final shape = switch (layout) {
-        StairLayout.straight => 'one straight flight',
+        StairLayout.straight => tr('one straight flight'),
         StairLayout.dogLeg =>
           risersPerFlight.length == 3
-              ? 'three flights of ${risersPerFlight.join(', ')} with '
-                    '${_m(midLandingMm)} half landings'
-              : 'two flights of ${risersPerFlight.join(' and ')} with a '
-                    '${_m(midLandingMm)} half landing',
-        StairLayout.unsupported => 'an arrangement this app does not model',
+              ? trf('three flights of {0} with {1} half landings', [
+                  risersPerFlight.join(', '),
+                  _m(midLandingMm),
+                ])
+              : trf('two flights of {0} and {1} with a {2} half landing', [
+                  '${risersPerFlight.first}',
+                  '${risersPerFlight.last}',
+                  _m(midLandingMm),
+                ]),
+        StairLayout.unsupported => tr('an arrangement this app does not model'),
       };
-      return 'Fits: $stair, $shape, inside '
-          '${_m(requiredLengthMm)} × ${_m(requiredWidthMm)} of the '
-          '${_m(input.openingLengthMm)} × ${_m(input.openingWidthMm)} opening.';
+      return trf('Fits: {0}, {1}, inside {2} × {3} of the {4} × {5} opening.', [
+        stair,
+        shape,
+        _m(requiredLengthMm),
+        _m(requiredWidthMm),
+        _m(input.openingLengthMm),
+        _m(input.openingWidthMm),
+      ]);
     }
     final first = refusals.isEmpty ? null : refusals.first;
     if (first == null) {
-      return 'Does not fit: $stair needs more room than the opening gives.';
+      return trf('Does not fit: {0} needs more room than the opening gives.', [
+        stair,
+      ]);
     }
-    return 'Does not fit: $stair. ${first.message}';
+    return trf('Does not fit: {0}. {1}', [stair, first.message]);
   }
+
+  static String _totalRisers(int n) => '$n';
 
   static String _mm(double v) => '${v.round()} mm';
   static String _m(double mm) => '${(mm / 1000).toStringAsFixed(2)} m';
