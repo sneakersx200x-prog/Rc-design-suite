@@ -99,23 +99,6 @@ class _FootingScreenState extends State<FootingScreen> {
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
       actions: [
-        IconButton(
-          tooltip: tr('Design guide: every step, with its clause and page'),
-          icon: const Icon(Icons.menu_book_outlined),
-          onPressed: () => Navigator.of(context).push(
-            appRoute<void>(
-              (_) => GuideStepsScreen(
-                title: tr('Footing guide'),
-                subtitle: tr(
-                  'ECP 203/2025 · every step, its clause and its page',
-                ),
-                steps: footingGuideStepData(),
-                gaps: footingGuideGapData(),
-                moves: footingGuideMoveData(),
-              ),
-            ),
-          ),
-        ),
         ExportPdfButton(
           member: 'Footings',
           project: AppState.instance.projectName,
@@ -146,7 +129,34 @@ class _FootingScreenState extends State<FootingScreen> {
           ),
         ),
       ],
-      children: _tab == 0 ? _list() : (_tab == 1 ? _detail() : _inputs()),
+      stateHint:
+          'PARTIAL: the footing is checked under its bearing pressure, but its '
+          'code model is not verified yet, so the number is a design and not a '
+          'proved result.',
+      children: [
+        // The guide is content, not a general action: it is a page about this
+        // sheet's own steps, and a reader who does not know it is there will
+        // never open a book icon. It sits at the top of the sheet, named.
+        GuideRow(
+          title: 'Footing guide',
+          subtitle: 'ECP 203/2025 · every step, its clause and its page',
+          onTap: () => Navigator.of(context).push(
+            appRoute<void>(
+              (_) => GuideStepsScreen(
+                title: tr('Footing guide'),
+                subtitle: tr(
+                  'ECP 203/2025 · every step, its clause and its page',
+                ),
+                steps: footingGuideStepData(),
+                gaps: footingGuideGapData(),
+                moves: footingGuideMoveData(),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 6),
+        ...(_tab == 0 ? _list() : (_tab == 1 ? _detail() : _inputs())),
+      ],
     );
   }
 

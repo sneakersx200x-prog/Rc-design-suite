@@ -22,6 +22,7 @@ class SheetScaffold extends StatelessWidget {
     required this.onTab,
     required this.children,
     this.actions,
+    this.stateHint,
     this.notice = true,
     this.footer,
   });
@@ -42,6 +43,12 @@ class SheetScaffold extends StatelessWidget {
   final ValueChanged<int> onTab;
   final List<Widget> children;
   final List<Widget>? actions;
+
+  /// What the state word means on this screen, in a sentence. A reader who
+  /// learns PARTIAL once on the slabs has no way to know it means "checked for
+  /// pressure, no verified code model yet" on the footings; the chip alone is
+  /// a word, and a word is not information.
+  final String? stateHint;
 
   @override
   Widget build(BuildContext context) {
@@ -74,6 +81,7 @@ class SheetScaffold extends StatelessWidget {
                     subtitle: subtitle,
                     stateWord: stateWord,
                     stateColor: stateColor,
+                    stateHint: stateHint,
                     actions: actions,
                   ),
                   SheetTabs(tabs: tabs, index: tabIndex, onTap: onTab),
@@ -107,10 +115,12 @@ class SheetTopBar extends StatelessWidget {
     required this.subtitle,
     required this.stateWord,
     required this.stateColor,
+    this.stateHint,
     this.actions,
   });
   final String title, subtitle, stateWord;
   final Color stateColor;
+  final String? stateHint;
   final List<Widget>? actions;
 
   @override
@@ -139,37 +149,30 @@ class SheetTopBar extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // The name is the first thing read on a screen and it is
-                // never cut. A screen that adds a fourth action has to take
-                // that room from somewhere, and it does not take it from the
-                // title: the title keeps its whole word and shrinks by the few
-                // percent it needs instead of turning 'Footings' into 'Footi…'.
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    name,
-                    maxLines: 1,
-                    style: MTypeSheet.of(context).screen.copyWith(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['NotoSansArabic'],
-                    ),
+                // The name is the first thing read on a screen, and it is
+                // set at one size on every screen. The room it needs comes
+                // from the row: an action that is not the screen's own
+                // business lives in the sheet, not in this bar.
+                Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: MTypeSheet.of(context).screen.copyWith(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
                   ),
                 ),
                 const SizedBox(height: 3),
                 // One line, and it stays one line: the eyebrow names the sheet
                 // and the tab, and a wrapped eyebrow pushes the tabs down on
                 // one screen and not on the next.
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    eyebrow,
-                    maxLines: 1,
-                    style: MTypeSheet.of(context).eyebrow.copyWith(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['NotoSansArabic'],
-                    ),
+                Text(
+                  eyebrow,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: MTypeSheet.of(context).eyebrow.copyWith(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
                   ),
                 ),
               ],
@@ -189,7 +192,10 @@ class SheetTopBar extends StatelessWidget {
               ),
               child: Row(mainAxisSize: MainAxisSize.min, children: actions!),
             ),
-          StateChip(word: stateWord, color: stateColor),
+          Tooltip(
+            message: stateHint == null ? '' : tr(stateHint!),
+            child: StateChip(word: stateWord, color: stateColor),
+          ),
         ],
       ),
     );
@@ -830,6 +836,79 @@ class _StartedOnOpen extends StatelessWidget {
           fontSize: 10,
           height: 1.45,
           color: context.palette.muted,
+        ),
+      ),
+    );
+  }
+}
+
+/// A guide that belongs to the sheet it explains, written where a reader looks
+/// for content: named, with the sentence that says what is inside it. It used
+/// to be a book icon in the top bar, where it was one of four icons and read as
+/// chrome rather than as a page about the screen you are on.
+class GuideRow extends StatelessWidget {
+  const GuideRow({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+  final String title, subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: p.fill.withValues(alpha: 0.12)),
+            color: p.fill.withValues(alpha: 0.04),
+          ),
+          child: Row(
+            children: [
+              Icon(Icons.menu_book_outlined, size: 18, color: p.brand),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      tr(title),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: const ['NotoSansArabic'],
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: p.ink,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      tr(subtitle),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: const ['NotoSansArabic'],
+                        fontSize: 10,
+                        color: p.muted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right, size: 18, color: p.muted),
+            ],
+          ),
         ),
       ),
     );
