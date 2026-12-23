@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:astruct/update/check_log.dart';
-import 'package:astruct/update/release_check.dart';
-import 'package:astruct/update/release_manifest.dart';
+import 'package:monsha/update/check_log.dart';
+import 'package:monsha/update/release_check.dart';
+import 'package:monsha/update/release_manifest.dart';
 
 // The trail behind the notice. If the notice does not come, this file is the
 // only thing that can say why, and it has to survive being read by a person:

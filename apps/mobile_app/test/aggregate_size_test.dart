@@ -3,7 +3,7 @@
 // default of 20 mm, the four sizes the app offers, and a value that survives
 // the copy path.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/cover_inputs.dart';
+import 'package:monsha/cover_inputs.dart';
 
 void main() {
   test('the aggregate size defaults to 20 mm and travels with the covers', () {

@@ -114,8 +114,13 @@ class CombinedFootingDxf {
   /// standing on it.
   void _section(DxfDocument doc, {required double l, required double at}) {
     final t = i.thicknessMm;
-    doc.text('SECTION A-A', x: 0, y: at + t + 520, heightMm: 120,
-        layer: DxfLayers.text);
+    doc.text(
+      'SECTION A-A',
+      x: 0,
+      y: at + t + 520,
+      heightMm: 120,
+      layer: DxfLayers.text,
+    );
     doc.rect(0, at, l, t, layer: DxfLayers.concrete);
 
     final longitudinal = _longitudinalCall();
@@ -128,13 +133,7 @@ class CombinedFootingDxf {
     }
 
     for (final x in [design.a1Mm, design.a1Mm + i.spacingMm]) {
-      doc.rect(
-        x - i.c1xMm / 2,
-        at + t,
-        i.c1xMm,
-        600,
-        layer: DxfLayers.column,
-      );
+      doc.rect(x - i.c1xMm / 2, at + t, i.c1xMm, 600, layer: DxfLayers.column);
     }
 
     doc.dimension(
@@ -207,37 +206,56 @@ class CombinedFootingDxf {
     final transverse = _transverseCall();
     final top = _topCall();
 
-    row('$mark   COMBINED FOOTING   ${_whole(design.lengthMm)} x '
-        '${_whole(i.widthMm)} x ${_whole(i.thicknessMm)}', size: 150);
-    row('a1 = ${_whole(design.a1Mm)}   a2 = ${_whole(design.a2Mm)}   '
-        'centres = ${_whole(i.spacingMm)}   '
-        'e = ${_whole(design.eccentricityMm)}');
-    row('q avg = ${design.qAvgKnm2.toStringAsFixed(1)}   '
-        'q max = ${design.qMaxKnm2.toStringAsFixed(1)}   '
-        'q min = ${design.qMinKnm2.toStringAsFixed(1)} kN/m2   '
-        'utilisation = ${design.utilisation.toStringAsFixed(3)}');
-    row('LONGITUDINAL: ${longitudinal.count} phi ${_whole(longitudinal.dia)} '
-        '@ ${_whole(longitudinal.spacingMm)} c/c   '
-        '(${_whole(longitudinal.provided)} provided, '
-        '${_whole(longitudinal.required)} required)');
-    row('TRANSVERSE: phi ${_whole(transverse.dia)} '
-        '@ ${_whole(transverse.spacingMm)} c/c   '
-        '(${_whole(transverse.provided)} provided, '
-        '${_whole(transverse.required)} required)');
-    row(top == null
-        ? 'TOP: none'
-        : 'TOP: ${top.count} phi ${_whole(top.dia)} '
-              '@ ${_whole(top.spacingMm)} c/c   '
-              '(${_whole(top.provided)} provided, '
-              '${_whole(top.required)} required)');
-    row('Punching ratio ${design.punchingRatio.toStringAsFixed(3)}   '
-        'shear ${design.shearRatioLongitudinal.toStringAsFixed(3)}   '
-        'rigid: ${design.rigid ? 'yes' : 'no'}');
-    row('Strap: ${design.strapRequired ? 'required' : 'not required'}'
-        '${design.strapRequired ? ', M = ${design.strapMomentKnm.toStringAsFixed(1)} kN.m, '
-              'As = ${_whole(design.asStrapMm2)} mm2' : ''}');
-    row('Strap section adequate: ${design.strapSectionAdequate ? 'yes' : 'no'}',
-        size: 80);
+    row(
+      '$mark   COMBINED FOOTING   ${_whole(design.lengthMm)} x '
+      '${_whole(i.widthMm)} x ${_whole(i.thicknessMm)}',
+      size: 150,
+    );
+    row(
+      'a1 = ${_whole(design.a1Mm)}   a2 = ${_whole(design.a2Mm)}   '
+      'centres = ${_whole(i.spacingMm)}   '
+      'e = ${_whole(design.eccentricityMm)}',
+    );
+    row(
+      'q avg = ${design.qAvgKnm2.toStringAsFixed(1)}   '
+      'q max = ${design.qMaxKnm2.toStringAsFixed(1)}   '
+      'q min = ${design.qMinKnm2.toStringAsFixed(1)} kN/m2   '
+      'utilisation = ${design.utilisation.toStringAsFixed(3)}',
+    );
+    row(
+      'LONGITUDINAL: ${longitudinal.count} phi ${_whole(longitudinal.dia)} '
+      '@ ${_whole(longitudinal.spacingMm)} c/c   '
+      '(${_whole(longitudinal.provided)} provided, '
+      '${_whole(longitudinal.required)} required)',
+    );
+    row(
+      'TRANSVERSE: phi ${_whole(transverse.dia)} '
+      '@ ${_whole(transverse.spacingMm)} c/c   '
+      '(${_whole(transverse.provided)} provided, '
+      '${_whole(transverse.required)} required)',
+    );
+    row(
+      top == null
+          ? 'TOP: none'
+          : 'TOP: ${top.count} phi ${_whole(top.dia)} '
+                '@ ${_whole(top.spacingMm)} c/c   '
+                '(${_whole(top.provided)} provided, '
+                '${_whole(top.required)} required)',
+    );
+    row(
+      'Punching ratio ${design.punchingRatio.toStringAsFixed(3)}   '
+      'shear ${design.shearRatioLongitudinal.toStringAsFixed(3)}   '
+      'rigid: ${design.rigid ? 'yes' : 'no'}',
+    );
+    row(
+      'Strap: ${design.strapRequired ? 'required' : 'not required'}'
+      '${design.strapRequired ? ', M = ${design.strapMomentKnm.toStringAsFixed(1)} kN.m, '
+                'As = ${_whole(design.asStrapMm2)} mm2' : ''}',
+    );
+    row(
+      'Strap section adequate: ${design.strapSectionAdequate ? 'yes' : 'no'}',
+      size: 80,
+    );
     return at;
   }
 
@@ -250,8 +268,13 @@ class CombinedFootingDxf {
       heightMm: 150,
       layer: DxfLayers.title,
     );
-    doc.text('Project: $projectName', x: 0, y: at - 480, heightMm: 90,
-        layer: DxfLayers.title);
+    doc.text(
+      'Project: $projectName',
+      x: 0,
+      y: at - 480,
+      heightMm: 90,
+      layer: DxfLayers.title,
+    );
     final d = date;
     final stamp = d == null
         ? ''
@@ -264,8 +287,13 @@ class CombinedFootingDxf {
       heightMm: 75,
       layer: DxfLayers.title,
     );
-    doc.text('ECP 203-2025   ASTRUCT', x: 0, y: at - 740, heightMm: 75,
-        layer: DxfLayers.title);
+    doc.text(
+      'ECP 203-2025   ASTRUCT',
+      x: 0,
+      y: at - 740,
+      heightMm: 75,
+      layer: DxfLayers.title,
+    );
   }
 }
 
@@ -282,7 +310,8 @@ class _Call {
   final double dia, spacingMm, provided, required;
   final int count;
 
-  String get call => 'phi ${dia.toStringAsFixed(0)} @ '
+  String get call =>
+      'phi ${dia.toStringAsFixed(0)} @ '
       '${spacingMm.toStringAsFixed(0)} c/c';
 
   bool get satisfies => provided + 1e-6 >= required;

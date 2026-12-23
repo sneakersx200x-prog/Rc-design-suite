@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/beam_loads.dart';
-import 'package:astruct/building_model.dart';
-import 'package:astruct/line_frame.dart';
+import 'package:monsha/beam_loads.dart';
+import 'package:monsha/building_model.dart';
+import 'package:monsha/line_frame.dart';
 
 // One beam line and the columns under it. The frame must carry its own load:
 // what goes in comes out at the supports, and the columns take a real share of
@@ -27,26 +27,38 @@ void main() {
     expect(result.columnTopMomentsKNm.first.abs(), greaterThan(1.0));
     expect(result.columnTopMomentsKNm.last.abs(), greaterThan(1.0));
     for (final m in result.columnTopMomentsKNm) {
-      expect(m.abs(), lessThan(hogging), reason: 'the column never takes the whole hogging');
+      expect(
+        m.abs(),
+        lessThan(hogging),
+        reason: 'the column never takes the whole hogging',
+      );
     }
   });
 
-  test('the moment differs by storey, so a column group cannot read one number', () {
-    expect(result.storeys, model.floors);
-    expect(result.momentByStoreyKNm.length, model.floors);
-    final corner = [for (final level in result.momentByStoreyKNm) level.first.abs()];
-    expect(corner.toSet().length, greaterThan(1), reason: 'storeys differ');
-    // The axial falls storey by storey, as the load above it comes off.
-    final axial = [for (final level in result.axialByStoreyKN) level.first];
-    expect(axial.first, greaterThan(axial.last));
-  });
+  test(
+    'the moment differs by storey, so a column group cannot read one number',
+    () {
+      expect(result.storeys, model.floors);
+      expect(result.momentByStoreyKNm.length, model.floors);
+      final corner = [
+        for (final level in result.momentByStoreyKNm) level.first.abs(),
+      ];
+      expect(corner.toSet().length, greaterThan(1), reason: 'storeys differ');
+      // The axial falls storey by storey, as the load above it comes off.
+      final axial = [for (final level in result.axialByStoreyKN) level.first];
+      expect(axial.first, greaterThan(axial.last));
+    },
+  );
 
-  test('the base moments are reported, so a footing can be designed on them', () {
-    expect(result.columnBaseMomentsKNm.length, x2.beams.length + 1);
-    for (final m in result.columnBaseMomentsKNm) {
-      expect(m.isFinite, isTrue);
-    }
-  });
+  test(
+    'the base moments are reported, so a footing can be designed on them',
+    () {
+      expect(result.columnBaseMomentsKNm.length, x2.beams.length + 1);
+      for (final m in result.columnBaseMomentsKNm) {
+        expect(m.isFinite, isTrue);
+      }
+    },
+  );
 
   test('the axial the frame gives each column is positive in compression', () {
     for (final n in result.columnAxialKN) {

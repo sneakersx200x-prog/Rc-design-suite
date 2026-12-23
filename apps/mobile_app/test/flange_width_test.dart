@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/flange_width.dart';
+import 'package:monsha/flange_width.dart';
 
 // The numbers here are worked by hand from Eq 6-27-a and 6-27-b, and the three
 // L2 cases are held separately because a selector that quietly uses one factor
@@ -26,19 +26,23 @@ void main() {
     expect(r.review, isNull);
   });
 
-  test('the L2 selector: 0.70 both ends, 0.80 one end, 1.0 simply supported', () {
-    expect(l2For(6000, FlangeEnds.bothContinuous), closeTo(4200, 1e-9));
-    expect(l2For(6000, FlangeEnds.oneContinuous), closeTo(4800, 1e-9));
-    expect(l2For(6000, FlangeEnds.simplySupported), closeTo(6000, 1e-9));
-    // And the factor reaches b_e: 4200/5 = 840 against 1200 at a full span.
-    final cont = flangeWidthBe(
+  test(
+    'the L2 selector: 0.70 both ends, 0.80 one end, 1.0 simply supported',
+    () {
+      expect(l2For(6000, FlangeEnds.bothContinuous), closeTo(4200, 1e-9));
+      expect(l2For(6000, FlangeEnds.oneContinuous), closeTo(4800, 1e-9));
+      expect(l2For(6000, FlangeEnds.simplySupported), closeTo(6000, 1e-9));
+      // And the factor reaches b_e: 4200/5 = 840 against 1200 at a full span.
+      final cont = flangeWidthBe(
         webWidthMm: 250,
         spanMm: 6000,
         slabThicknessMm: 120,
         spacingMm: 4000,
-        ends: FlangeEnds.bothContinuous);
-    expect(cont.spanTermMm, closeTo(250 + 840, 1e-9));
-  });
+        ends: FlangeEnds.bothContinuous,
+      );
+      expect(cont.spanTermMm, closeTo(250 + 840, 1e-9));
+    },
+  );
 
   test('a thin slab makes the slab term govern and is named, not dropped', () {
     // ts 80: 16 ts = 1280 -> 1530; span term 1450; spacing term 2250
@@ -68,15 +72,18 @@ void main() {
     expect(thin.slabTermMm, closeTo(250 + 960, 1e-9));
   });
 
-  test('a missing input is a review that names it, never a filled-in width', () {
-    final noSpacing = flangeWidthBe(
-      webWidthMm: 250,
-      spanMm: 6000,
-      slabThicknessMm: 120,
-      spacingMm: 0,
-      ends: FlangeEnds.simplySupported,
-    );
-    expect(noSpacing.review, 'REVIEW: spacing input not held');
-    expect(noSpacing.beMm, 0);
-  });
+  test(
+    'a missing input is a review that names it, never a filled-in width',
+    () {
+      final noSpacing = flangeWidthBe(
+        webWidthMm: 250,
+        spanMm: 6000,
+        slabThicknessMm: 120,
+        spacingMm: 0,
+        ends: FlangeEnds.simplySupported,
+      );
+      expect(noSpacing.review, 'REVIEW: spacing input not held');
+      expect(noSpacing.beMm, 0);
+    },
+  );
 }

@@ -7,16 +7,16 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:astruct/app_theme.dart';
-import 'package:astruct/plan_screen.dart';
+import 'package:monsha/app_theme.dart';
+import 'package:monsha/plan_screen.dart';
+
 import 'app_frame.dart';
 
 Future<void> _loadFonts() async {
   for (final e in {
     'Manrope': 'assets/fonts/Manrope.ttf',
     'NotoSansArabic': 'assets/fonts/NotoSansArabic-Regular.ttf',
-    'MaterialIcons':
-        '/tmp/tc/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+    'MaterialIcons': '/tmp/tc/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
   }.entries) {
     final f = File(e.value);
     if (!f.existsSync()) continue;

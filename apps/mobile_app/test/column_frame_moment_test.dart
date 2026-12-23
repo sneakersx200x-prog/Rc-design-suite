@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/beam_loads.dart';
-import 'package:astruct/building_model.dart';
-import 'package:astruct/column_engine.dart';
-import 'package:astruct/line_frame.dart';
+import 'package:monsha/beam_loads.dart';
+import 'package:monsha/building_model.dart';
+import 'package:monsha/column_engine.dart';
+import 'package:monsha/line_frame.dart';
 
 // The column's joint moment now comes from the plane frame, not from the full
 // hogging of the beam line. This holds the wiring: the moment on the card is the
@@ -23,10 +23,16 @@ void main() {
     final c8 = design.groups.firstWhere((g) => g.code == 'C8-G1');
     // The design takes the envelope over the storeys, so it is the largest of
     // the per-storey moments at that joint, not one storey's value.
-    final byStorey = [for (final level in frame.momentByStoreyKNm) level[2].abs()];
+    final byStorey = [
+      for (final level in frame.momentByStoreyKNm) level[2].abs(),
+    ];
     expect(c8.mxKNm, closeTo(byStorey.reduce((a, b) => a > b ? a : b), 1e-6));
-    expect(c8.mxKNm, lessThan(hogging),
-        reason: 'the frame shares the joint moment; the hogging is the beam\'s own');
+    expect(
+      c8.mxKNm,
+      lessThan(hogging),
+      reason:
+          'the frame shares the joint moment; the hogging is the beam\'s own',
+    );
   });
 
   test('every column moment is finite and none exceeds the beam hogging', () {

@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:astruct/app_state.dart';
-import 'package:astruct/footings_project.dart';
-import 'package:astruct/load_chain_screen.dart';
+import 'package:monsha/app_state.dart';
+import 'package:monsha/footings_project.dart';
+import 'package:monsha/load_chain_screen.dart';
 
 import 'app_frame.dart';
 
@@ -20,9 +20,8 @@ void main() {
 
     final before = AppState.instance.loadChain;
     expect(before.noPathKN, greaterThan(0));
-    final baseOnC1 = before
-            .arrivingAt('C1')
-            .fold(0.0, (a, l) => a + l.loadKN) *
+    final baseOnC1 =
+        before.arrivingAt('C1').fold(0.0, (a, l) => a + l.loadKN) *
         before.floors;
 
     await tester.pumpWidget(appFrame(const LoadChainScreen()));

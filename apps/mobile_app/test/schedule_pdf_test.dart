@@ -1,10 +1,10 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/building_model.dart';
-import 'package:astruct/report/set_from_model.dart';
-import 'package:astruct/schedule_engine.dart';
-import 'package:astruct/app_state.dart';
+import 'package:monsha/building_model.dart';
+import 'package:monsha/report/set_from_model.dart';
+import 'package:monsha/schedule_engine.dart';
+import 'package:monsha/app_state.dart';
 
 // The schedule sheet, in the set and on its own page: the rows must reach the
 // document, the total must be the sum of those rows, and the page must print.

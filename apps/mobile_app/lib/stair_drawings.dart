@@ -695,13 +695,7 @@ class StairDrawing {
       // The levels, at every landing: a stair elevation without them is a
       // picture, not a drawing.
       var level = 0.0;
-      texts.add(
-        SheetText(
-          SheetPoint(depth + 40, 0),
-          '+0.00',
-          heightMm: 55,
-        ),
-      );
+      texts.add(SheetText(SheetPoint(depth + 40, 0), '+0.00', heightMm: 55));
       for (var f = 0; f < space.flights; f++) {
         level += space.risersPerFlight[f] * riser;
         texts.add(
@@ -957,17 +951,49 @@ class StairDrawing {
       SheetSeg(const SheetPoint(0, 0), const SheetPoint(0, 0)), // placeholder
     ]);
     segs.clear();
-    segs.add(SheetSeg(SheetPoint(0, h), SheetPoint(w, 0), layer: SheetLayer.concrete));
-    segs.add(SheetSeg(SheetPoint(0, top(0)), SheetPoint(w, top(w)), layer: SheetLayer.concrete));
-    segs.add(SheetSeg(SheetPoint(0, h), SheetPoint(0, top(0)), layer: SheetLayer.concrete));
-    segs.add(SheetSeg(SheetPoint(w, 0), SheetPoint(w, top(w)), layer: SheetLayer.concrete));
+    segs.add(
+      SheetSeg(SheetPoint(0, h), SheetPoint(w, 0), layer: SheetLayer.concrete),
+    );
+    segs.add(
+      SheetSeg(
+        SheetPoint(0, top(0)),
+        SheetPoint(w, top(w)),
+        layer: SheetLayer.concrete,
+      ),
+    );
+    segs.add(
+      SheetSeg(
+        SheetPoint(0, h),
+        SheetPoint(0, top(0)),
+        layer: SheetLayer.concrete,
+      ),
+    );
+    segs.add(
+      SheetSeg(
+        SheetPoint(w, 0),
+        SheetPoint(w, top(w)),
+        layer: SheetLayer.concrete,
+      ),
+    );
 
     // Steps: a riser at each going line, a tread between them.
     final goings = (w / tread).floor();
     for (var i = 0; i < goings; i++) {
       final x0 = i * tread;
-      segs.add(SheetSeg(SheetPoint(x0, top(x0)), SheetPoint(x0, top(x0) - rise), layer: SheetLayer.concrete));
-      segs.add(SheetSeg(SheetPoint(x0, top(x0) - rise), SheetPoint(x0 + tread, top(x0) - rise), layer: SheetLayer.concrete));
+      segs.add(
+        SheetSeg(
+          SheetPoint(x0, top(x0)),
+          SheetPoint(x0, top(x0) - rise),
+          layer: SheetLayer.concrete,
+        ),
+      );
+      segs.add(
+        SheetSeg(
+          SheetPoint(x0, top(x0) - rise),
+          SheetPoint(x0 + tread, top(x0) - rise),
+          layer: SheetLayer.concrete,
+        ),
+      );
     }
 
     // The bottom bar of this flight, as it is bent: straight, cranked up at
@@ -983,7 +1009,9 @@ class StairDrawing {
       SheetPoint(w, top(w) + d),
     ];
     for (var i = 0; i + 1 < bar.length; i++) {
-      segs.add(SheetSeg(bar[i], bar[i + 1], strong: true, layer: SheetLayer.rebar));
+      segs.add(
+        SheetSeg(bar[i], bar[i + 1], strong: true, layer: SheetLayer.rebar),
+      );
     }
 
     final area = flight.design.asRequired;

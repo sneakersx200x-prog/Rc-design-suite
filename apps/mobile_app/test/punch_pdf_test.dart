@@ -1,10 +1,10 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/building_model.dart';
-import 'package:astruct/punching_engine.dart';
-import 'package:astruct/report/set_from_model.dart';
-import 'package:astruct/app_state.dart';
+import 'package:monsha/building_model.dart';
+import 'package:monsha/punching_engine.dart';
+import 'package:monsha/report/set_from_model.dart';
+import 'package:monsha/app_state.dart';
 
 // The punching sheet in the set. The page is written to a file a person can
 // open, because a page that compiles and does not print is the failure this

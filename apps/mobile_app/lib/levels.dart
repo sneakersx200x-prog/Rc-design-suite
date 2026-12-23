@@ -213,8 +213,7 @@ class Levels {
         LevelEntry(
           name: p.label,
           levelM: levelOfReading(p.readingM),
-          source:
-              'instrument height \u2212 reading ${readingText(p.readingM)}',
+          source: 'instrument height \u2212 reading ${readingText(p.readingM)}',
         ),
       );
     }
@@ -222,7 +221,8 @@ class Levels {
       LevelEntry(
         name: 'Bottom of footing',
         levelM: bottomOfFootingM,
-        source: 'ground floor \u2212 founding depth '
+        source:
+            'ground floor \u2212 founding depth '
             '${readingText(input.foundingDepthM)}',
       ),
       LevelEntry(

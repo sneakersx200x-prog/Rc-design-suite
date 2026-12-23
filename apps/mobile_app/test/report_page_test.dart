@@ -6,11 +6,11 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:astruct/design/slab_drawings.dart';
-import 'package:astruct/report/report_page.dart';
-import 'package:astruct/report/slab_report.dart';
-import 'package:astruct/slab_engine.dart';
-import 'package:astruct/slab_two_way.dart';
+import 'package:monsha/design/slab_drawings.dart';
+import 'package:monsha/report/report_page.dart';
+import 'package:monsha/report/slab_report.dart';
+import 'package:monsha/slab_engine.dart';
+import 'package:monsha/slab_two_way.dart';
 
 // The page as it will be printed, rendered at A4 and inspected as a picture
 // before it goes anywhere near him.
@@ -28,7 +28,13 @@ Future<void> _fonts() async {
 void main() {
   testWidgets('the slab report is one A4 page', (t) async {
     await _fonts();
-    const inputs = SlabInputs(fcu: 30, fy: 400, cover: 20, barDiameter: 10, thickness: 140);
+    const inputs = SlabInputs(
+      fcu: 30,
+      fy: 400,
+      cover: 20,
+      barDiameter: 10,
+      thickness: 140,
+    );
     final d = designTwoWaySolid(
       shortSpan: 5.0,
       longSpan: 6.0,
@@ -45,22 +51,27 @@ void main() {
 
     t.view.physicalSize = const Size(595, 842);
     t.view.devicePixelRatio = 1.0;
-    await t.pumpWidget(MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: Center(
-        child: RepaintBoundary(
-          child: ReportPage(
-            doc: slabReportDoc(projectName: 'عمارة أ', inputs: inputs, d: d),
-            drawing: SlabSectionDrawing(
-              thicknessMm: inputs.thickness,
-              coverMm: inputs.cover,
-              barDiaMm: inputs.barDiameter,
+    await t.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: Center(
+          child: RepaintBoundary(
+            child: ReportPage(
+              doc: slabReportDoc(projectName: 'عمارة أ', inputs: inputs, d: d),
+              drawing: SlabSectionDrawing(
+                thicknessMm: inputs.thickness,
+                coverMm: inputs.cover,
+                barDiaMm: inputs.barDiameter,
+              ),
             ),
           ),
         ),
       ),
-    ));
+    );
     await t.pumpAndSettle();
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/report_slab.png'));
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/report_slab.png'),
+    );
   });
 }

@@ -7,18 +7,23 @@ library;
 // disagreement and prints both numbers.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/eval/value.dart';
+import 'package:monsha/eval/value.dart';
+
 import 'support/xlsx_workbook.dart';
-import 'package:astruct/loads_engine.dart';
+
+import 'package:monsha/loads_engine.dart';
 
 void main() {
   test('the load chain reproduces his Loads sheet', () async {
-    final wb = await XlsxWorkbook.load('/downloads/build334-de7afeb5.xlsx', only: {
-      'المدخلات Inputs',
-      'الأحمال Loads',
-      'البلاطات Slabs',
-      'جداول Tables',
-    });
+    final wb = await XlsxWorkbook.load(
+      '/downloads/build334-de7afeb5.xlsx',
+      only: {
+        'المدخلات Inputs',
+        'الأحمال Loads',
+        'البلاطات Slabs',
+        'جداول Tables',
+      },
+    );
     final inputs = workbookLoads(wb);
     expect(inputs, isNotNull, reason: 'one of the input cells is not stored');
 
@@ -39,9 +44,13 @@ void main() {
       if (same) {
         agree++;
       } else {
-        differ.add('${e.key} ${e.value}: his ${s.toStringAsFixed(6)} mine ${c.toStringAsFixed(6)}');
+        differ.add(
+          '${e.key} ${e.value}: his ${s.toStringAsFixed(6)} mine ${c.toStringAsFixed(6)}',
+        );
       }
-      print('${e.key.padRight(14)} ${e.value.padRight(4)} his ${s.toStringAsFixed(6).padLeft(12)}  mine ${c.toStringAsFixed(6).padLeft(12)}  ${same ? "agree" : "DIFFER"}');
+      print(
+        '${e.key.padRight(14)} ${e.value.padRight(4)} his ${s.toStringAsFixed(6).padLeft(12)}  mine ${c.toStringAsFixed(6).padLeft(12)}  ${same ? "agree" : "DIFFER"}',
+      );
     }
     print('loads chain: $agree of ${LoadsResult.cells.length} agree');
     for (final d in differ) {

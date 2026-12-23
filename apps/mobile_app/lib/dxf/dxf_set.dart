@@ -64,9 +64,7 @@ class DxfSet {
     const rowPitch = 330.0;
     // The columns are spread across the sheet's own width, so the index reads
     // as a page rather than as a column down one edge with the rest left empty.
-    final colPitch = widthMm == null || widthMm <= 0
-        ? 4600.0
-        : widthMm / cols;
+    final colPitch = widthMm == null || widthMm <= 0 ? 4600.0 : widthMm / cols;
     const textH = 150.0;
 
     doc.text('SHEET INDEX', x: 0, y: 0, heightMm: 400, layer: 'TITLE');
@@ -93,7 +91,11 @@ class DxfSet {
   }
 
   /// The whole set as one drawing.
-  DxfDocument build({DateTime? date, String revision = 'A', bool isDemo = true}) {
+  DxfDocument build({
+    DateTime? date,
+    String revision = 'A',
+    bool isDemo = true,
+  }) {
     final sheet = DxfDocument(title: 'Set - $projectName');
     if (members.isEmpty) return sheet;
 
@@ -134,7 +136,13 @@ class DxfSet {
       // The cell's own frame and the drawing's name above it: a set is read by
       // turning to a sheet, and a sheet without a name is a hunt.
       final w = e.maxX - e.minX, h = e.maxY - e.minY;
-      sheet.rect(cellX - 300, cellY - h - 300, w + 600, h + 600, layer: 'TITLE');
+      sheet.rect(
+        cellX - 300,
+        cellY - h - 300,
+        w + 600,
+        h + 600,
+        layer: 'TITLE',
+      );
       sheet.text(
         '${i + 1}. ${m.name}',
         x: cellX,

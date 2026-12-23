@@ -1,5 +1,6 @@
 @Tags(['diagnostic'])
 library;
+
 // ignore_for_file: avoid_print
 
 // The disagreement count across the five screens, against his file: what the
@@ -8,9 +9,10 @@ library;
 // line under the value.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/eval/evaluator.dart';
-import 'package:astruct/eval/graph.dart';
-import 'package:astruct/eval/value.dart';
+import 'package:monsha/eval/evaluator.dart';
+import 'package:monsha/eval/graph.dart';
+import 'package:monsha/eval/value.dart';
+
 import 'support/xlsx_workbook.dart';
 
 String _text(V v) {
@@ -37,7 +39,11 @@ void main() {
 
     var total = 0, differ = 0, same = 0, missing = 0;
 
-    Future<void> check(String sheetName, List<String> refs, String label) async {
+    Future<void> check(
+      String sheetName,
+      List<String> refs,
+      String label,
+    ) async {
       final stored = file.sheet(sheetName);
       final ev = Evaluator(shadow, sheetName);
       for (final ref in refs) {
@@ -64,11 +70,20 @@ void main() {
       }
     }
 
-    await check('الكمرات Beams',
-        [for (final c in ['AT', 'BA', 'BF', 'BP', 'BU', 'CF', 'EG']) '${c}10'], 'Beams');
-    await check('البلاطات Slabs',
-        [for (final c in ['F', 'G', 'H', 'L', 'AL', 'AQ', 'AR', 'AS', 'AT', 'BL']) '${c}24'], 'Slabs');
-    await check('كاب خوازيق Pile Cap', const ['C4', 'C7', 'C8', 'C9', 'C24'], 'PileCap');
+    await check('الكمرات Beams', [
+      for (final c in ['AT', 'BA', 'BF', 'BP', 'BU', 'CF', 'EG']) '${c}10',
+    ], 'Beams');
+    await check('البلاطات Slabs', [
+      for (final c in ['F', 'G', 'H', 'L', 'AL', 'AQ', 'AR', 'AS', 'AT', 'BL'])
+        '${c}24',
+    ], 'Slabs');
+    await check('كاب خوازيق Pile Cap', const [
+      'C4',
+      'C7',
+      'C8',
+      'C9',
+      'C24',
+    ], 'PileCap');
 
     // The columns and footings blocks are found by name in their sheets.
     String rowNamed(Map<String, Cell> cells, String col, String name) {
@@ -83,24 +98,39 @@ void main() {
     final colRow = rowNamed(colCells, 'H', 'C1-G2');
     print('Columns row $colRow');
     if (colRow.isNotEmpty) {
-      await check('الأعمدة Columns',
-          [for (final c in ['H', 'I', 'J', 'K', 'L', 'M', 'N', 'Y']) '$c$colRow'], 'Columns');
+      await check('الأعمدة Columns', [
+        for (final c in ['H', 'I', 'J', 'K', 'L', 'M', 'N', 'Y']) '$c$colRow',
+      ], 'Columns');
     }
 
     final footCells = file.sheet('القواعد Footings');
     final footRow = rowNamed(footCells, 'C', 'F5');
     print('Footings row $footRow');
     if (footRow.isNotEmpty) {
-      await check('القواعد Footings',
-          [for (final c in ['C', 'E', 'F', 'G', 'M', 'R', 'S']) '$c$footRow'], 'Footings');
+      await check('القواعد Footings', [
+        for (final c in ['C', 'E', 'F', 'G', 'M', 'R', 'S']) '$c$footRow',
+      ], 'Footings');
     }
 
-    print('five screens: cells=$total same=$same differ=$differ not-stored=$missing');
+    print(
+      'five screens: cells=$total same=$same differ=$differ not-stored=$missing',
+    );
 
     // The pile cap chain, step by step, so the cell that collapses is named.
     final pc = file.sheet('كاب خوازيق Pile Cap');
     final ev = Evaluator(shadow, 'كاب خوازيق Pile Cap');
-    for (final ref in ['C24', 'B28', 'D28', 'F28', 'G28', 'C64', 'C65', 'L28', 'C66', 'H28']) {
+    for (final ref in [
+      'C24',
+      'B28',
+      'D28',
+      'F28',
+      'G28',
+      'C64',
+      'C65',
+      'L28',
+      'C66',
+      'H28',
+    ]) {
       final st = pc[ref]?.cached;
       String calc;
       try {
@@ -108,7 +138,9 @@ void main() {
       } catch (e) {
         calc = 'THREW $e';
       }
-      print('pilecap $ref stored=${st == null ? "none" : _text(st)} calc=$calc');
+      print(
+        'pilecap $ref stored=${st == null ? "none" : _text(st)} calc=$calc',
+      );
     }
   });
 }

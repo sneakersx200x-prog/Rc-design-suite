@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:astruct/launch_intro.dart';
+import 'package:monsha/launch_intro.dart';
 
 // The failure path is tested, not assumed: in a test there is no video platform
 // at all, which is the same condition as a phone whose decoder will not start.
@@ -8,8 +8,8 @@ import 'package:astruct/launch_intro.dart';
 // covers it.
 
 Widget _app() => const MaterialApp(
-      home: LaunchIntro(child: Scaffold(body: Text('splash'))),
-    );
+  home: LaunchIntro(child: Scaffold(body: Text('splash'))),
+);
 
 void main() {
   testWidgets('the splash is on screen from the first frame', (t) async {
@@ -32,7 +32,10 @@ void main() {
     await t.pump(const Duration(milliseconds: 50));
     await t.tapAt(const Offset(20, 20));
     await t.pumpAndSettle();
-    expect(t.state<LaunchIntroState>(find.byType(LaunchIntro)).overlayShown, isFalse);
+    expect(
+      t.state<LaunchIntroState>(find.byType(LaunchIntro)).overlayShown,
+      isFalse,
+    );
     expect(find.text('splash'), findsOneWidget);
   });
 }

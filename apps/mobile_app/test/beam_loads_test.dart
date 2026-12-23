@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/beam_loads.dart';
-import 'package:astruct/building_model.dart';
+import 'package:monsha/beam_loads.dart';
+import 'package:monsha/building_model.dart';
 
 // The slab load on a line must come out of his Beams sheet's own reduction,
 // not a textbook spread. His file prints 49.39 kN/m for Y2 (two 5.0 x 6.0
@@ -40,9 +40,14 @@ void main() {
     expect(d.wallKNm, closeTo(11.024, 0.001));
     // The self weight follows the section it sizes, so it is compared as the
     // part it is rather than fixed: 25 x 0.25 x (depth - 140) / 1000.
-    expect(d.selfWeightKNm, closeTo(25 * 0.25 * (d.design.depthMm - 140) / 1000, 0.01));
-    expect(d.designLoadKNm,
-        closeTo(d.slabLoadKNm + 1.4 * (d.wallKNm + d.selfWeightKNm), 0.01));
+    expect(
+      d.selfWeightKNm,
+      closeTo(25 * 0.25 * (d.design.depthMm - 140) / 1000, 0.01),
+    );
+    expect(
+      d.designLoadKNm,
+      closeTo(d.slabLoadKNm + 1.4 * (d.wallKNm + d.selfWeightKNm), 0.01),
+    );
     // Against his 40.005, with his adopted 500 deep section carrying 2.25 of
     // self weight. Ours is a step shallower, so slightly lighter.
     expect(d.designLoadKNm, greaterThan(38.5));

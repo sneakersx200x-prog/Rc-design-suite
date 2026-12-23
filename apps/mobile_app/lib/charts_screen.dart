@@ -11,7 +11,9 @@
 // column row are two readings of one section, and the tests hold them together.
 
 import 'dart:async';
+
 import 'equation_rows.dart';
+
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -67,8 +69,7 @@ class _ChartsScreenState extends State<ChartsScreen> {
   bool _beamTop = false;
 
   /// The project's walls, the same list the walls screen designs.
-  late final List<WallInput> _walls =
-      projectWalls() ?? const <WallInput>[];
+  late final List<WallInput> _walls = projectWalls() ?? const <WallInput>[];
 
   /// The wall constants the walls screen designs with.
   late final WallConfig _wallConfig = demoWallConfig;
@@ -88,8 +89,10 @@ class _ChartsScreenState extends State<ChartsScreen> {
   Timer? _settle;
 
   void _setSection({double? b, double? h}) {
-    if (b != null && b > 0) AppState.instance.touch('columns', '${_group.code}:b', b);
-    if (h != null && h > 0) AppState.instance.touch('columns', '${_group.code}:h', h);
+    if (b != null && b > 0)
+      AppState.instance.touch('columns', '${_group.code}:b', b);
+    if (h != null && h > 0)
+      AppState.instance.touch('columns', '${_group.code}:h', h);
     setState(() {});
     _settle?.cancel();
     _settle = Timer(const Duration(milliseconds: 250), () {
@@ -228,18 +231,22 @@ class _ChartsScreenState extends State<ChartsScreen> {
                 '  ·  ${g.barLayout}  ·  ${tr('group')} ${g.group}',
           ),
         if (_tab < 2)
-        _Line(
-          // Two models, each named. The row's own check is the engine's
-          // bilinear one; the curve reads the same demand against the section's
-          // real diagram. When they disagree the screen says which is which
-          // instead of printing one and hiding the other.
-          text:
-              '${tr('the row checks')} ${engineU.toStringAsFixed(3)}'
-              ' (${tr('governed by')} ${axialGoverns ? tr('the axial') : tr('the biaxial chord')})'
-              '  ·  ${_whatIf ? 'WHAT-IF ' : ''}${tr('the curve reads')} ${read.utilisation.toStringAsFixed(3)}'
-              ' (${read.axialOnly ? tr('the axial alone') : read.axialGoverns ? tr('the axial') : tr('the moment')})'
-              '  ·  ${tr('biaxial chord')} ${g.bendingUtil.toStringAsFixed(3)}',
-        ),
+          _Line(
+            // Two models, each named. The row's own check is the engine's
+            // bilinear one; the curve reads the same demand against the section's
+            // real diagram. When they disagree the screen says which is which
+            // instead of printing one and hiding the other.
+            text:
+                '${tr('the row checks')} ${engineU.toStringAsFixed(3)}'
+                ' (${tr('governed by')} ${axialGoverns ? tr('the axial') : tr('the biaxial chord')})'
+                '  ·  ${_whatIf ? 'WHAT-IF ' : ''}${tr('the curve reads')} ${read.utilisation.toStringAsFixed(3)}'
+                ' (${read.axialOnly
+                    ? tr('the axial alone')
+                    : read.axialGoverns
+                    ? tr('the axial')
+                    : tr('the moment')})'
+                '  ·  ${tr('biaxial chord')} ${g.bendingUtil.toStringAsFixed(3)}',
+          ),
         if (_whatIf && _tab < 2)
           _Line(
             text:
@@ -444,10 +451,10 @@ class _MnPanel extends StatelessWidget {
           );
     // Only a change that carries the force *and* can be built is offered as
     // the way out.
-    final fix = options.where((o) => o.works).cast<InteractionOption?>().firstWhere(
-      (o) => o != null,
-      orElse: () => null,
-    );
+    final fix = options
+        .where((o) => o.works)
+        .cast<InteractionOption?>()
+        .firstWhere((o) => o != null, orElse: () => null);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -678,7 +685,11 @@ class _MnPanel extends StatelessWidget {
                         '· ${o.kind == 'steel' ? tr('steel') : tr('section')} '
                         '${o.bMm.round()}×${o.hMm.round()} ${o.barCount}Φ'
                         '· ${tr('steel')} ${o.steelPct.toStringAsFixed(2)}%'
-                        '  ${o.steelOverMax ? '${tr('over')} ${o.maxSteelPct.toStringAsFixed(0)}% ${tr('maximum, not a solution')}' : o.inside ? tr('inside at') : tr('still outside at')}'
+                        '  ${o.steelOverMax
+                            ? '${tr('over')} ${o.maxSteelPct.toStringAsFixed(0)}% ${tr('maximum, not a solution')}'
+                            : o.inside
+                            ? tr('inside at')
+                            : tr('still outside at')}'
                         '${o.steelOverMax ? '' : ' ${o.utilisation.toStringAsFixed(2)}× ${tr('capacity')}'}',
                     small: true,
                   ),
@@ -803,14 +814,17 @@ class _BeamsPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     if (lines.isEmpty) {
-      return _Card(child: _Line(text: tr('No beam lines in this project yet.')));
+      return _Card(
+        child: _Line(text: tr('No beam lines in this project yet.')),
+      );
     }
     final line = lines[selected];
     final d = designs[selected];
     final flexure = BeamFlexureCurve.of(d.design, d.inputs, top: top);
     final shear = BeamShearCurve.of(d.design, d.inputs);
     final point = flexure.pointFor(d.design, top: top);
-    final demandKN = d.design.qMPa * d.design.widthMm * d.design.dBottomMm / 1000;
+    final demandKN =
+        d.design.qMPa * d.design.widthMm * d.design.dBottomMm / 1000;
     final atSpacing = shear.capacityKN(d.design.stirrupSpacingMm);
 
     return Column(
@@ -858,17 +872,9 @@ class _BeamsPanel extends StatelessWidget {
         const SizedBox(height: 10),
         Row(
           children: [
-            _Chip(
-              label: tr('SAGGING'),
-              on: !top,
-              onTap: () => onTop(false),
-            ),
+            _Chip(label: tr('SAGGING'), on: !top, onTap: () => onTop(false)),
             const SizedBox(width: 8),
-            _Chip(
-              label: tr('HOGGING'),
-              on: top,
-              onTap: () => onTop(true),
-            ),
+            _Chip(label: tr('HOGGING'), on: top, onTap: () => onTop(true)),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
@@ -1030,7 +1036,9 @@ class _WallsPanel extends StatelessWidget {
     if (walls.isEmpty) {
       return _Card(
         child: _Line(
-          text: tr('No walls in this project yet: the diagram is the wall\'s, so there is nothing to draw.'),
+          text: tr(
+            'No walls in this project yet: the diagram is the wall\'s, so there is nothing to draw.',
+          ),
         ),
       );
     }
@@ -1186,10 +1194,7 @@ class InteractionPainter extends CustomPainter {
     final h = size.height - padB - padT;
     if (w <= 0 || h <= 0) return;
 
-    final maxM = math.max(
-      curve.peakMomentKNm,
-      math.max(mKNm, rawMKNm) * 1.08,
-    );
+    final maxM = math.max(curve.peakMomentKNm, math.max(mKNm, rawMKNm) * 1.08);
     final maxN = math.max(curve.axialCapacityKN, nKN) * 1.08;
     final minN = math.min(0.0, curve.pureTensionKN);
 
@@ -1284,11 +1289,7 @@ class InteractionPainter extends CustomPainter {
       curve.axialCapacityKN.toStringAsFixed(0),
       Offset(2, y(curve.axialCapacityKN) - 6),
     );
-    _label(
-      canvas,
-      maxM.toStringAsFixed(0),
-      Offset(padL + w - 20, y(0) + 3),
-    );
+    _label(canvas, maxM.toStringAsFixed(0), Offset(padL + w - 20, y(0) + 3));
   }
 
   void _label(Canvas canvas, String text, Offset at) {
@@ -1401,7 +1402,11 @@ class BeamFlexurePainter extends CustomPainter {
       final tp = TextPainter(
         text: TextSpan(
           text: t,
-          style: TextStyle(fontFamily: 'Manrope', fontSize: 8.5, color: palette.muted),
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontSize: 8.5,
+            color: palette.muted,
+          ),
         ),
         textDirection: TextDirection.ltr,
       )..layout();
@@ -1411,7 +1416,10 @@ class BeamFlexurePainter extends CustomPainter {
     label('Mu (kN·m)', Offset(padL + w - 52, padT + h + 12));
     label('As (mm²)', Offset(2, padT - 2));
     label(curve.maxMomentKNm.toStringAsFixed(0), Offset(2, padT + 6));
-    label(curve.asMinMm2.toStringAsFixed(0), Offset(x(curve.asMinMm2) + 2, padT + h - 10));
+    label(
+      curve.asMinMm2.toStringAsFixed(0),
+      Offset(x(curve.asMinMm2) + 2, padT + h - 10),
+    );
   }
 
   @override
@@ -1513,7 +1521,11 @@ class BeamShearPainter extends CustomPainter {
       final tp = TextPainter(
         text: TextSpan(
           text: t,
-          style: TextStyle(fontFamily: 'Manrope', fontSize: 8.5, color: palette.muted),
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontSize: 8.5,
+            color: palette.muted,
+          ),
         ),
         textDirection: TextDirection.ltr,
       )..layout();
@@ -1522,7 +1534,10 @@ class BeamShearPainter extends CustomPainter {
 
     label('V (kN)', Offset(padL + 2, padT - 8));
     label('s (mm)', Offset(padL + w - 34, padT + h + 12));
-    label(curve.ceilingKN.toStringAsFixed(0), Offset(2, y(curve.ceilingKN) - 8));
+    label(
+      curve.ceilingKN.toStringAsFixed(0),
+      Offset(2, y(curve.ceilingKN) - 8),
+    );
   }
 
   @override
@@ -1759,11 +1774,7 @@ class _Verdict extends StatelessWidget {
 /// project's numbers in it, the number it comes to, and the clause and page it
 /// comes from - or the word that says the clause was not checked.
 class _EquationsCard extends StatelessWidget {
-  const _EquationsCard({
-    required this.title,
-    required this.rows,
-    this.note,
-  });
+  const _EquationsCard({required this.title, required this.rows, this.note});
 
   final String title;
   final List<EquationRow> rows;
@@ -2149,11 +2160,7 @@ class _EditFieldState extends State<_EditField> {
             textAlign: TextAlign.right,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             onSubmitted: (_) => _commit(),
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontSize: 13,
-              color: p.ink,
-            ),
+            style: TextStyle(fontFamily: 'Manrope', fontSize: 13, color: p.ink),
             decoration: InputDecoration(
               isDense: true,
               contentPadding: const EdgeInsets.symmetric(

@@ -6,11 +6,12 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:astruct/app_state.dart';
-import 'package:astruct/beam_line_screen.dart';
-import 'package:astruct/building_model.dart';
-import 'package:astruct/project_store.dart';
-import 'package:astruct/design/system/tokens.dart';
+import 'package:monsha/app_state.dart';
+import 'package:monsha/beam_line_screen.dart';
+import 'package:monsha/building_model.dart';
+import 'package:monsha/project_store.dart';
+import 'package:monsha/design/system/tokens.dart';
+
 import 'app_frame.dart';
 
 Future<void> _loadFonts() async {
@@ -33,20 +34,28 @@ void main() {
   for (final light in [true, false]) {
     testWidgets('beam ${light ? 'light' : 'dark'}', (tester) async {
       AppState.instance.project = Project(
-          name: 'render', modules: {'app': {'language': 'en', 'theme': light ? 'light' : 'dark'}});
+        name: 'render',
+        modules: {
+          'app': {'language': 'en', 'theme': light ? 'light' : 'dark'},
+        },
+      );
       tester.view.physicalSize = const Size(1080, 3600);
       tester.view.devicePixelRatio = 3.0;
       addTearDown(tester.view.reset);
       final model = BuildingModel();
-      await tester.pumpWidget(MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: buildAstructTheme(light ? Brightness.light : Brightness.dark),
-        builder: appSheetScope,
-        home: BeamLineScreen(line: model.beamLines.first, model: model),
-      ));
+      await tester.pumpWidget(
+        MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: buildAstructTheme(light ? Brightness.light : Brightness.dark),
+          builder: appSheetScope,
+          home: BeamLineScreen(line: model.beamLines.first, model: model),
+        ),
+      );
       await tester.pumpAndSettle();
-      await expectLater(find.byType(BeamLineScreen),
-          matchesGoldenFile('/downloads/beam_${light ? 'light' : 'dark'}.png'));
+      await expectLater(
+        find.byType(BeamLineScreen),
+        matchesGoldenFile('/downloads/beam_${light ? 'light' : 'dark'}.png'),
+      );
     });
   }
 }

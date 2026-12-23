@@ -112,7 +112,14 @@ List<Map<String, String>> equationTable(List<EquationRow> rows) => [
 
 /// The same table as CSV, header first, quoted only where a field needs it.
 String equationTableCsv(List<EquationRow> rows) {
-  const header = ['symbol', 'equation', 'substitution', 'result', 'unit', 'source'];
+  const header = [
+    'symbol',
+    'equation',
+    'substitution',
+    'result',
+    'unit',
+    'source',
+  ];
   String cell(String v) =>
       v.contains(',') || v.contains('"') || v.contains('\n')
       ? '"${v.replaceAll('"', '""')}"'
@@ -218,54 +225,54 @@ List<EquationRow> columnDiagramRows({
   // depth outside the section would be a second number for one state.
   if (!overAxial) {
     rows
-    ..add(
-      EquationRow(
-        symbol: 'c',
-        // The section model saturates before the code's axial capacity, so at a
-        // design axial near the top the solved depth is the section's own end.
-        // The row says that instead of claiming a depth that carries the load.
-        equation: r.axialAt(s.depthMm) < nKN - 1e-9
-            ? 'the depth whose axial is the design axial: the section tops out first'
-            : 'the depth whose axial is the design axial (solved)',
-        substitution: r.axialAt(s.depthMm) < nKN - 1e-9
-            ? 'N(${_n(s.depthMm, 0)}) = ${_n(r.axialAt(s.depthMm), 1)} kN '
-                  'against the design ${_n(nKN, 1)} kN'
-            : 'N(${_n(c, 1)}) = ${_n(r.axialAt(c), 1)} kN',
-        result: _n(c, 1),
-        unit: 'mm',
-        source: EquationSource.section,
-      ),
-    )
-    ..add(
-      EquationRow(
-        symbol: 'N(c)',
-        equation: 'f_cd · b · 0.8c + Σ A_si σ_si',
-        substitution:
-            '(${_n(r.fcd, 2)} × ${_n(r.widthMm, 0)} × ${_n(block, 1)}) / 1000'
-            '${_signed(steelN, 1)}',
-        result: _n(r.axialAt(c), 1),
-        unit: 'kN',
-        source: EquationSource.section,
-      ),
-    );
-  // The moment is not printed as a second closed form: the diagram reads it
+      ..add(
+        EquationRow(
+          symbol: 'c',
+          // The section model saturates before the code's axial capacity, so at a
+          // design axial near the top the solved depth is the section's own end.
+          // The row says that instead of claiming a depth that carries the load.
+          equation: r.axialAt(s.depthMm) < nKN - 1e-9
+              ? 'the depth whose axial is the design axial: the section tops out first'
+              : 'the depth whose axial is the design axial (solved)',
+          substitution: r.axialAt(s.depthMm) < nKN - 1e-9
+              ? 'N(${_n(s.depthMm, 0)}) = ${_n(r.axialAt(s.depthMm), 1)} kN '
+                    'against the design ${_n(nKN, 1)} kN'
+              : 'N(${_n(c, 1)}) = ${_n(r.axialAt(c), 1)} kN',
+          result: _n(c, 1),
+          unit: 'mm',
+          source: EquationSource.section,
+        ),
+      )
+      ..add(
+        EquationRow(
+          symbol: 'N(c)',
+          equation: 'f_cd · b · 0.8c + Σ A_si σ_si',
+          substitution:
+              '(${_n(r.fcd, 2)} × ${_n(r.widthMm, 0)} × ${_n(block, 1)}) / 1000'
+              '${_signed(steelN, 1)}',
+          result: _n(r.axialAt(c), 1),
+          unit: 'kN',
+          source: EquationSource.section,
+        ),
+      );
+    // The moment is not printed as a second closed form: the diagram reads it
     // off the sweep, and the terms at the solved depth come to a different last
     // digit than the read does. One state, one number: the row below is the
     // only moment on the page.
   }
 
   rows.add(
-      EquationRow(
-        symbol: 'M_cap(N)',
-        equation: 'the largest M the diagram reaches at this axial',
-        substitution: overAxial
-            ? 'N ${_n(nKN, 1)} kN is over the axial capacity, so there is no moment to read'
-            : 'the sweep at N = ${_n(nKN, 1)} kN',
-        result: _n(capAtN, 1),
-        unit: 'kN·m',
-        source: EquationSource.section,
-      ),
-    );
+    EquationRow(
+      symbol: 'M_cap(N)',
+      equation: 'the largest M the diagram reaches at this axial',
+      substitution: overAxial
+          ? 'N ${_n(nKN, 1)} kN is over the axial capacity, so there is no moment to read'
+          : 'the sweep at N = ${_n(nKN, 1)} kN',
+      result: _n(capAtN, 1),
+      unit: 'kN·m',
+      source: EquationSource.section,
+    ),
+  );
 
   // Both measures, printed, so the verdict's number is one of them and the
   // reader can see which one it was.
@@ -426,7 +433,8 @@ List<EquationRow> biaxialRows({
     EquationRow(
       symbol: 'u',
       equation: 'max(M_eq,x / M_0x, M_eq,y / M_0y)',
-      substitution: 'max(${_n(contour.m0xKNm <= 1e-9 ? 0 : contour.mEqXKNm / contour.m0xKNm, 3)}, '
+      substitution:
+          'max(${_n(contour.m0xKNm <= 1e-9 ? 0 : contour.mEqXKNm / contour.m0xKNm, 3)}, '
           '${_n(contour.m0yKNm <= 1e-9 ? 0 : contour.mEqYKNm / contour.m0yKNm, 3)})',
       result: _n(u, 3),
       unit: '',
@@ -544,7 +552,8 @@ List<EquationRow> beamShearRows({
     EquationRow(
       symbol: 'V_c',
       equation: 'q_cu · b · d',
-      substitution: '${_n(curve.qcuMPa, 2)} × ${_n(curve.widthMm, 0)} × ${_n(curve.depthMm, 1)} / 1000',
+      substitution:
+          '${_n(curve.qcuMPa, 2)} × ${_n(curve.widthMm, 0)} × ${_n(curve.depthMm, 1)} / 1000',
       result: _n(curve.concreteKN, 1),
       unit: 'kN',
       source: EquationSource.concreteShear,
@@ -560,7 +569,8 @@ List<EquationRow> beamShearRows({
     EquationRow(
       symbol: 'V_umax',
       equation: 'q_umax · b · d',
-      substitution: '${_n(curve.qUmaxMPa, 2)} × ${_n(curve.widthMm, 0)} × ${_n(curve.depthMm, 1)} / 1000',
+      substitution:
+          '${_n(curve.qUmaxMPa, 2)} × ${_n(curve.widthMm, 0)} × ${_n(curve.depthMm, 1)} / 1000',
       result: _n(curve.ceilingKN, 1),
       unit: 'kN',
       source: EquationSource.shearCeiling,
@@ -568,7 +578,8 @@ List<EquationRow> beamShearRows({
     EquationRow(
       symbol: 'A_sv',
       equation: 'n_legs · π d_s² / 4',
-      substitution: '${_n(curve.stirrupLegs, 0)} × π × ${_n(curve.stirrupBarMm, 0)}² / 4',
+      substitution:
+          '${_n(curve.stirrupLegs, 0)} × π × ${_n(curve.stirrupBarMm, 0)}² / 4',
       result: _n(curve.asvMm2, 1),
       unit: 'mm²',
       source: EquationSource.office,
@@ -579,7 +590,10 @@ List<EquationRow> beamShearRows({
       substitution:
           '${_n(curve.asvMm2, 1)} × ${_n(curve.fyds, 1)} × ${_n(curve.depthMm, 1)} / '
           '${_n(spacingMm, 0)} / 1000',
-      result: _n(capacity - curve.concreteKN < 0 ? 0 : capacity - curve.concreteKN, 1),
+      result: _n(
+        capacity - curve.concreteKN < 0 ? 0 : capacity - curve.concreteKN,
+        1,
+      ),
       unit: 'kN',
       source: EquationSource.flexure,
     ),
@@ -626,12 +640,14 @@ EquationRow steelMinimumRow({
 );
 
 /// The steel ceiling on a column ring, for the page that prints it.
-EquationRow steelCeilingRow({required double steelPct, required double maxPct}) =>
-    EquationRow(
-      symbol: 'ρ_max',
-      equation: '4% interior, 5% edge, 6% corner of A_g',
-      substitution: 'provided ${_n(steelPct, 2)}% against ${_n(maxPct, 2)}%',
-      result: _n(maxPct, 2),
-      unit: '%',
-      source: EquationSource.steelCeiling,
-    );
+EquationRow steelCeilingRow({
+  required double steelPct,
+  required double maxPct,
+}) => EquationRow(
+  symbol: 'ρ_max',
+  equation: '4% interior, 5% edge, 6% corner of A_g',
+  substitution: 'provided ${_n(steelPct, 2)}% against ${_n(maxPct, 2)}%',
+  result: _n(maxPct, 2),
+  unit: '%',
+  source: EquationSource.steelCeiling,
+);

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:astruct/design/system/tokens.dart';
+import 'package:monsha/design/system/tokens.dart';
 
 // The design system's own contract. The palette values are the brief's, so a
 // change to one of them is a change to the identity and has to be deliberate.
@@ -30,29 +30,50 @@ void main() {
     expect(p.border, const Color(0xFF344256));
   });
 
-  test('text on its own background meets a readable contrast in both themes', () {
-    double luminance(Color c) => c.computeLuminance();
-    double contrast(Color a, Color b) {
-      final la = luminance(a), lb = luminance(b);
-      final hi = la > lb ? la : lb, lo = la > lb ? lb : la;
-      return (hi + 0.05) / (lo + 0.05);
-    }
+  test(
+    'text on its own background meets a readable contrast in both themes',
+    () {
+      double luminance(Color c) => c.computeLuminance();
+      double contrast(Color a, Color b) {
+        final la = luminance(a), lb = luminance(b);
+        final hi = la > lb ? la : lb, lo = la > lb ? lb : la;
+        return (hi + 0.05) / (lo + 0.05);
+      }
 
-    for (final p in [Palette.light, Palette.dark]) {
-      expect(contrast(p.textPrimary, p.background), greaterThan(7.0),
-          reason: 'primary text on the page, ${p.brightness}');
-      expect(contrast(p.textSecondary, p.surface), greaterThan(4.5),
-          reason: 'secondary text on a card, ${p.brightness}');
-      expect(contrast(p.textPrimary, p.surface), greaterThan(7.0),
-          reason: 'a value on a card, ${p.brightness}');
-    }
-  });
+      for (final p in [Palette.light, Palette.dark]) {
+        expect(
+          contrast(p.textPrimary, p.background),
+          greaterThan(7.0),
+          reason: 'primary text on the page, ${p.brightness}',
+        );
+        expect(
+          contrast(p.textSecondary, p.surface),
+          greaterThan(4.5),
+          reason: 'secondary text on a card, ${p.brightness}',
+        );
+        expect(
+          contrast(p.textPrimary, p.surface),
+          greaterThan(7.0),
+          reason: 'a value on a card, ${p.brightness}',
+        );
+      }
+    },
+  );
 
   test('every numeric style carries tabular figures', () {
     for (final p in [Palette.light, Palette.dark]) {
-      expect(Type.value(p).fontFeatures, contains(const FontFeature.tabularFigures()));
-      expect(Type.valueLarge(p).fontFeatures, contains(const FontFeature.tabularFigures()));
-      expect(Type.unit(p).fontFeatures, contains(const FontFeature.tabularFigures()));
+      expect(
+        Type.value(p).fontFeatures,
+        contains(const FontFeature.tabularFigures()),
+      );
+      expect(
+        Type.valueLarge(p).fontFeatures,
+        contains(const FontFeature.tabularFigures()),
+      );
+      expect(
+        Type.unit(p).fontFeatures,
+        contains(const FontFeature.tabularFigures()),
+      );
     }
   });
 

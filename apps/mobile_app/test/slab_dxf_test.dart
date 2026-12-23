@@ -1,9 +1,9 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/dxf/column_dxf.dart';
-import 'package:astruct/dxf/slab_dxf.dart';
-import 'package:astruct/slab_two_way.dart';
+import 'package:monsha/dxf/column_dxf.dart';
+import 'package:monsha/dxf/slab_dxf.dart';
+import 'package:monsha/slab_two_way.dart';
 
 // The slab DXF against the design: the panel size is the design's spans, the
 // thickness is the design's, and every bar call is the one chooseBar() makes
@@ -41,8 +41,17 @@ void main() {
     expect(text.contains((design.shortSpan * 1000).toStringAsFixed(0)), isTrue);
     expect(text.contains((design.longSpan * 1000).toStringAsFixed(0)), isTrue);
     expect(text.contains(design.thickness.toStringAsFixed(0)), isTrue);
-    for (final as in [design.asPosShort, design.asNegShort, design.asPosLong, design.asNegLong]) {
-      expect(text.contains(chooseBar(as).call), isTrue, reason: 'bar call for As $as');
+    for (final as in [
+      design.asPosShort,
+      design.asNegShort,
+      design.asPosLong,
+      design.asNegLong,
+    ]) {
+      expect(
+        text.contains(chooseBar(as).call),
+        isTrue,
+        reason: 'bar call for As $as',
+      );
     }
   });
 }

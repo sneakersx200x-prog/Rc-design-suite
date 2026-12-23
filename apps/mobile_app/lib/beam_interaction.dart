@@ -37,20 +37,19 @@ class BeamFlexureCurve {
     BeamDesign design,
     BeamDesignInputs inputs, {
     bool top = false,
-  }) =>
-      BeamFlexureCurve(
-        widthMm: design.widthMm,
-        depthMm: top ? design.dTopMm : design.dBottomMm,
-        fcu: inputs.fcu,
-        fy: inputs.fy,
-        asMinMm2: design.asMinMm2,
-        // The engine designs the section on the effective flange width when
-        // there is one, so the curve has to as well or the two would be
-        // different sections with the same name.
-        flangeWidthMm: inputs.flangeWidthMm > design.widthMm
-            ? inputs.flangeWidthMm
-            : design.widthMm,
-      );
+  }) => BeamFlexureCurve(
+    widthMm: design.widthMm,
+    depthMm: top ? design.dTopMm : design.dBottomMm,
+    fcu: inputs.fcu,
+    fy: inputs.fy,
+    asMinMm2: design.asMinMm2,
+    // The engine designs the section on the effective flange width when
+    // there is one, so the curve has to as well or the two would be
+    // different sections with the same name.
+    flangeWidthMm: inputs.flangeWidthMm > design.widthMm
+        ? inputs.flangeWidthMm
+        : design.widthMm,
+  );
 
   final double widthMm;
 
@@ -97,8 +96,7 @@ class BeamFlexureCurve {
   double get maxMomentKNm => momentKNm(fullSteelMm2);
 
   /// The steel as a percentage of the gross section.
-  double steelPct(double asMm2) =>
-      asMm2 / (widthMm * (depthMm + 60)) * 100;
+  double steelPct(double asMm2) => asMm2 / (widthMm * (depthMm + 60)) * 100;
 
   /// The moment at the minimum steel, which is the smallest a beam may be.
   double get momentAtMinSteelKNm => momentKNm(asMinMm2);
@@ -144,7 +142,8 @@ class BeamPoint {
 
   bool get carries => momentKNm + 1e-9 >= demandKNm;
 
-  double get utilisation => momentKNm <= 1e-9 ? double.nan : demandKNm / momentKNm;
+  double get utilisation =>
+      momentKNm <= 1e-9 ? double.nan : demandKNm / momentKNm;
 }
 
 /// What the section carries against the stirrup spacing.
@@ -167,17 +166,16 @@ class BeamShearCurve {
     BeamDesign design,
     BeamDesignInputs inputs, {
     double fys = 240,
-  }) =>
-      BeamShearCurve(
-        widthMm: design.widthMm,
-        depthMm: design.dBottomMm,
-        fcu: inputs.fcu,
-        fys: fys,
-        stirrupLegs: design.stirrupLegs,
-        stirrupBarMm: design.stirrupBarMm,
-        qcuMPa: design.qcuMPa,
-        qUmaxMPa: design.qUmaxMPa,
-      );
+  }) => BeamShearCurve(
+    widthMm: design.widthMm,
+    depthMm: design.dBottomMm,
+    fcu: inputs.fcu,
+    fys: fys,
+    stirrupLegs: design.stirrupLegs,
+    stirrupBarMm: design.stirrupBarMm,
+    qcuMPa: design.qcuMPa,
+    qUmaxMPa: design.qUmaxMPa,
+  );
 
   final double widthMm;
   final double depthMm;

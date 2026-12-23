@@ -7,11 +7,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:astruct/app_state.dart';
-import 'package:astruct/design/system/tokens.dart';
-import 'package:astruct/project_store.dart';
-import 'package:astruct/report/report_files.dart';
-import 'package:astruct/reports_screen.dart';
+import 'package:monsha/app_state.dart';
+import 'package:monsha/design/system/tokens.dart';
+import 'package:monsha/project_store.dart';
+import 'package:monsha/report/report_files.dart';
+import 'package:monsha/reports_screen.dart';
+
 import 'app_frame.dart';
 
 // The Reports module: one tap makes the whole set for the project that is open.

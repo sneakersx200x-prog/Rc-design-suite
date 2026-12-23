@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/beam_loads.dart';
-import 'package:astruct/building_model.dart';
-import 'package:astruct/column_engine.dart';
-import 'package:astruct/continuous_beam.dart';
+import 'package:monsha/beam_loads.dart';
+import 'package:monsha/building_model.dart';
+import 'package:monsha/column_engine.dart';
+import 'package:monsha/continuous_beam.dart';
 
 // The column axial is the beam line's own support reaction, the largest any
 // load pattern can put at that column, times the beam's reaction correction
@@ -21,12 +21,16 @@ void main() {
       final r = ContinuousBeam([
         for (var i = 0; i < n; i++)
           BeamSpan(
-              lengthM: line.beams[i].spanM,
-              wKnm: ((c >> i) & 1) == 1 ? d.designLoadKNm : 0.0),
+            lengthM: line.beams[i].spanM,
+            wKnm: ((c >> i) & 1) == 1 ? d.designLoadKNm : 0.0,
+          ),
       ]).solve().reactions;
       for (var i = 0; i <= n; i++) {
-        expect(env[i], greaterThanOrEqualTo(r[i].abs() - 1e-9),
-            reason: 'case $c at support $i');
+        expect(
+          env[i],
+          greaterThanOrEqualTo(r[i].abs() - 1e-9),
+          reason: 'case $c at support $i',
+        );
       }
     }
   });
@@ -43,21 +47,28 @@ void main() {
       BeamSpan(lengthM: 5, wKnm: 0),
     ]).solve().reactions;
     expect(r[1] / (w * 5), closeTo(1.2, 1e-9));
-    expect(r.reduce((a, b) => a + b), closeTo(2 * w * 5, 1e-9),
-        reason: 'the reactions balance the load on the two loaded spans');
+    expect(
+      r.reduce((a, b) => a + b),
+      closeTo(2 * w * 5, 1e-9),
+      reason: 'the reactions balance the load on the two loaded spans',
+    );
   });
 
-  test('the column reaction is the envelope times the factor, both directions',
-      () {
-    final design = modelColumnDesign(model);
-    final x2 = model.beamLines.firstWhere((l) => l.name == 'X2');
-    final y3 = model.beamLines.firstWhere((l) => l.name == 'Y3');
-    final dx = designBeamLineWithLoads(model, x2);
-    final dy = designBeamLineWithLoads(model, y3);
-    final ex = reactionEnvelope(x2, dx.designLoadKNm);
-    final ey = reactionEnvelope(y3, dy.designLoadKNm);
-    final c8 = design.groups.firstWhere((g) => g.code == 'C8-G1');
-    expect(c8.reactionKN,
-        closeTo(ex[2] * dx.reactionFactor + ey[1] * dy.reactionFactor, 1e-6));
-  });
+  test(
+    'the column reaction is the envelope times the factor, both directions',
+    () {
+      final design = modelColumnDesign(model);
+      final x2 = model.beamLines.firstWhere((l) => l.name == 'X2');
+      final y3 = model.beamLines.firstWhere((l) => l.name == 'Y3');
+      final dx = designBeamLineWithLoads(model, x2);
+      final dy = designBeamLineWithLoads(model, y3);
+      final ex = reactionEnvelope(x2, dx.designLoadKNm);
+      final ey = reactionEnvelope(y3, dy.designLoadKNm);
+      final c8 = design.groups.firstWhere((g) => g.code == 'C8-G1');
+      expect(
+        c8.reactionKN,
+        closeTo(ex[2] * dx.reactionFactor + ey[1] * dy.reactionFactor, 1e-6),
+      );
+    },
+  );
 }

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/continuous_beam.dart';
+import 'package:monsha/continuous_beam.dart';
 
 // The elastic solution is checked against closed-form results that follow from
 // statics alone, so nothing here depends on a remembered coefficient table.
@@ -29,26 +29,33 @@ void main() {
 
   test('a point load at midspan of one span gives PL/4 and P/2', () {
     final r = ContinuousBeam([
-      const BeamSpan(lengthM: 8, wKnm: 0, pointLoads: [PointLoad(atM: 4, kn: 100)]),
+      const BeamSpan(
+        lengthM: 8,
+        wKnm: 0,
+        pointLoads: [PointLoad(atM: 4, kn: 100)],
+      ),
     ]).solve();
     expect(r.maxSagging, closeTo(100 * 8 / 4, 1e-6));
     expect(r.reactions[0], closeTo(50, 1e-6));
     expect(r.reactions[1], closeTo(50, 1e-6));
   });
 
-  test('three equal spans: the outer support moment is the smaller hogging', () {
-    final r = ContinuousBeam([
-      const BeamSpan(lengthM: 5, wKnm: 12),
-      const BeamSpan(lengthM: 5, wKnm: 12),
-      const BeamSpan(lengthM: 5, wKnm: 12),
-    ]).solve();
-    // Symmetry: the two interior supports carry the same moment.
-    expect(r.supportMoments[1], closeTo(r.supportMoments[2], 1e-9));
-    expect(r.supportMoments[1], lessThan(0));
-    // Equilibrium: total reactions equal the total load.
-    final total = r.reactions.reduce((a, b) => a + b);
-    expect(total, closeTo(12 * 15, 1e-6));
-  });
+  test(
+    'three equal spans: the outer support moment is the smaller hogging',
+    () {
+      final r = ContinuousBeam([
+        const BeamSpan(lengthM: 5, wKnm: 12),
+        const BeamSpan(lengthM: 5, wKnm: 12),
+        const BeamSpan(lengthM: 5, wKnm: 12),
+      ]).solve();
+      // Symmetry: the two interior supports carry the same moment.
+      expect(r.supportMoments[1], closeTo(r.supportMoments[2], 1e-9));
+      expect(r.supportMoments[1], lessThan(0));
+      // Equilibrium: total reactions equal the total load.
+      final total = r.reactions.reduce((a, b) => a + b);
+      expect(total, closeTo(12 * 15, 1e-6));
+    },
+  );
 
   test('every span diagram closes on its own end moments', () {
     final r = ContinuousBeam([

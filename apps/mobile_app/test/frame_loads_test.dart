@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/building_model.dart';
-import 'package:astruct/frame_loads.dart';
-import 'package:astruct/load_model.dart';
+import 'package:monsha/building_model.dart';
+import 'package:monsha/frame_loads.dart';
+import 'package:monsha/load_model.dart';
 
 void main() {
   final model = BuildingModel();
@@ -18,8 +18,10 @@ void main() {
     // short edge, so the X line, whose span IS the short side, takes it:
     // wu x S / 4 = 12.853 x 5 / 4 = 16.07 kN/m. With self weight and wall at
     // the dead factor that is the 37.2 kN/m the card prints.
-    expect(x1.factoredKnm(inputs),
-        closeTo(16.07 + 1.4 * (x1.selfWeightKnm + x1.wallKnm), 0.05));
+    expect(
+      x1.factoredKnm(inputs),
+      closeTo(16.07 + 1.4 * (x1.selfWeightKnm + x1.wallKnm), 0.05),
+    );
     expect(x1.wallKnm, closeTo(11.024, 1e-9));
     // An interior line carries both sides and has no wall.
     final x2 = r.lines.firstWhere((l) => l.name == 'X2-1');
@@ -68,8 +70,10 @@ void main() {
     // dead and live parts add back up to that share.
     final share = 1.4 * x1.slabDeadKnm + 1.6 * x1.liveKnm;
     expect(share, closeTo(16.07, 0.05));
-    expect(x1.factoredKnm(FrameLoadInputs.fromLoads(loads)),
-        closeTo(share + 1.4 * (x1.selfWeightKnm + x1.wallKnm), 0.05));
+    expect(
+      x1.factoredKnm(FrameLoadInputs.fromLoads(loads)),
+      closeTo(share + 1.4 * (x1.selfWeightKnm + x1.wallKnm), 0.05),
+    );
     // The balance check: every line's share, summed, against the floor's own
     // factored load. It does not balance on Q, and the screen says by how
     // much rather than hiding it.
@@ -87,8 +91,10 @@ void main() {
     expect(l.factoredKnm(inputs), closeTo(expected, 1e-9));
     // Changing a factor changes the result, so the factors are live inputs.
     final heavier = computeFrameLoads(model, inputs.copyWith(liveFactor: 1.5));
-    expect(heavier.lines.first.factoredKnm(heavier.inputs),
-        lessThan(l.factoredKnm(inputs)));
+    expect(
+      heavier.lines.first.factoredKnm(heavier.inputs),
+      lessThan(l.factoredKnm(inputs)),
+    );
   });
 
   test('joint loads are the half-span reactions that meet at the joint', () {
@@ -97,7 +103,10 @@ void main() {
     final corner = r.joints.firstWhere((j) => j.name == 'J1-1');
     final x = r.lines.firstWhere((l) => l.name == 'X1-1');
     final y = r.lines.firstWhere((l) => l.name == 'Y1-1');
-    expect(corner.loadKN, closeTo(x.endReactionKN(inputs) + y.endReactionKN(inputs), 1e-9));
+    expect(
+      corner.loadKN,
+      closeTo(x.endReactionKN(inputs) + y.endReactionKN(inputs), 1e-9),
+    );
     // A corner carries less than the heaviest interior joint.
     expect(corner.loadKN, lessThan(r.heaviestJoint!.loadKN));
   });

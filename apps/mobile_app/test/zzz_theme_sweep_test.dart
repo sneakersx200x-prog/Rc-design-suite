@@ -10,26 +10,26 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:astruct/app_theme.dart';
-import 'package:astruct/building_screen.dart';
-import 'package:astruct/column_screen.dart';
-import 'package:astruct/combined_footing_screen.dart';
-import 'package:astruct/design/home_premium.dart';
-import 'package:astruct/footing_screen.dart';
-import 'package:astruct/pile_cap_screen.dart';
-import 'package:astruct/plan_screen.dart';
-import 'package:astruct/projects_screen.dart';
-import 'package:astruct/slab_screen.dart';
-import 'package:astruct/walls_screen.dart';
-import 'package:astruct/beams_screen.dart';
+import 'package:monsha/app_theme.dart';
+import 'package:monsha/building_screen.dart';
+import 'package:monsha/column_screen.dart';
+import 'package:monsha/combined_footing_screen.dart';
+import 'package:monsha/design/home_premium.dart';
+import 'package:monsha/footing_screen.dart';
+import 'package:monsha/pile_cap_screen.dart';
+import 'package:monsha/plan_screen.dart';
+import 'package:monsha/projects_screen.dart';
+import 'package:monsha/slab_screen.dart';
+import 'package:monsha/walls_screen.dart';
+import 'package:monsha/beams_screen.dart';
+
 import 'app_frame.dart';
 
 Future<void> _loadFonts() async {
   for (final e in {
     'Manrope': 'assets/fonts/Manrope.ttf',
     'NotoSansArabic': 'assets/fonts/NotoSansArabic-Regular.ttf',
-    'MaterialIcons':
-        '/tmp/tc/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+    'MaterialIcons': '/tmp/tc/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
   }.entries) {
     final f = File(e.value);
     if (!f.existsSync()) continue;

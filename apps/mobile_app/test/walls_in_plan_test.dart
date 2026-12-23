@@ -1,13 +1,13 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/app_state.dart';
-import 'package:astruct/building_model.dart';
-import 'package:astruct/design/building_3d.dart';
-import 'package:astruct/model_walls.dart';
-import 'package:astruct/project_store.dart';
-import 'package:astruct/wall_engine.dart';
-import 'package:astruct/walls_store.dart';
+import 'package:monsha/app_state.dart';
+import 'package:monsha/building_model.dart';
+import 'package:monsha/design/building_3d.dart';
+import 'package:monsha/model_walls.dart';
+import 'package:monsha/project_store.dart';
+import 'package:monsha/wall_engine.dart';
+import 'package:monsha/walls_store.dart';
 
 // A wall is drawn where the plan says it stands, and nowhere else. A row with
 // no place is still designed - the code does not need to know where a wall is -
@@ -44,9 +44,7 @@ void main() {
   tearDown(() => AppState.instance.project = null);
 
   test('a wall with a place becomes a wall in the model', () {
-    final nodes = modelWalls([
-      wall(x0: 0, y0: 0, x1: 5, y1: 0),
-    ]);
+    final nodes = modelWalls([wall(x0: 0, y0: 0, x1: 5, y1: 0)]);
     expect(nodes, isNotNull);
     expect(nodes!.length, 1);
     final n = nodes.single;

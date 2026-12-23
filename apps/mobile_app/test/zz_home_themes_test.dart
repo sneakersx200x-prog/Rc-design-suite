@@ -6,10 +6,11 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:astruct/app_state.dart';
-import 'package:astruct/design/home_premium.dart';
-import 'package:astruct/project_store.dart';
-import 'package:astruct/design/system/tokens.dart';
+import 'package:monsha/app_state.dart';
+import 'package:monsha/design/home_premium.dart';
+import 'package:monsha/project_store.dart';
+import 'package:monsha/design/system/tokens.dart';
+
 import 'app_frame.dart';
 
 Future<void> _loadFonts() async {
@@ -32,7 +33,11 @@ void main() {
   for (final light in [true, false]) {
     testWidgets('home ${light ? 'light' : 'dark'}', (tester) async {
       AppState.instance.project = Project(
-          name: 'Villa Maadi', modules: {'app': {'language': 'en', 'theme': light ? 'light' : 'dark'}});
+        name: 'Villa Maadi',
+        modules: {
+          'app': {'language': 'en', 'theme': light ? 'light' : 'dark'},
+        },
+      );
       tester.view.physicalSize = const Size(1080, 3000);
       tester.view.devicePixelRatio = 3.0;
       addTearDown(tester.view.reset);
@@ -41,17 +46,23 @@ void main() {
       // is missing for a reason that has nothing to do with the theme.
       await tester.runAsync(() async {
         await precacheImage(
-            const AssetImage('assets/brand/mark_small.png'), tester.element(find.byType(Container).first));
+          const AssetImage('assets/brand/mark_small.png'),
+          tester.element(find.byType(Container).first),
+        );
       });
-      await tester.pumpWidget(MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: buildAstructTheme(light ? Brightness.light : Brightness.dark),
-        builder: appSheetScope,
-        home: const HomePremium(),
-      ));
+      await tester.pumpWidget(
+        MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: buildAstructTheme(light ? Brightness.light : Brightness.dark),
+          builder: appSheetScope,
+          home: const HomePremium(),
+        ),
+      );
       await tester.pumpAndSettle();
-      await expectLater(find.byType(HomePremium),
-          matchesGoldenFile('/downloads/home_${light ? 'light' : 'dark'}.png'));
+      await expectLater(
+        find.byType(HomePremium),
+        matchesGoldenFile('/downloads/home_${light ? 'light' : 'dark'}.png'),
+      );
     });
   }
 }

@@ -532,7 +532,9 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(7),
             color: context.palette.fill.withValues(alpha: 0.05),
-            border: Border.all(color: context.palette.fill.withValues(alpha: 0.14)),
+            border: Border.all(
+              color: context.palette.fill.withValues(alpha: 0.14),
+            ),
           ),
           child: TextField(
             controller: c,

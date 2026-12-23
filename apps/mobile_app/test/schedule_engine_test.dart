@@ -1,10 +1,10 @@
-import 'package:astruct/app_state.dart';
+import 'package:monsha/app_state.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/building_model.dart';
-import 'package:astruct/report/set_from_model.dart';
-import 'package:astruct/slab_schedule.dart';
-import 'package:astruct/slab_two_way.dart';
-import 'package:astruct/schedule_engine.dart';
+import 'package:monsha/building_model.dart';
+import 'package:monsha/report/set_from_model.dart';
+import 'package:monsha/slab_schedule.dart';
+import 'package:monsha/slab_two_way.dart';
+import 'package:monsha/schedule_engine.dart';
 
 /// The fixture the report used to hard-code; a test states it now.
 const _slabFixture = SlabSettings(fcu: 30, fy: 400, cover: 20, barDiameter: 10);

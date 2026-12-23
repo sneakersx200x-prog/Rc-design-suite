@@ -1,6 +1,6 @@
-import 'package:astruct/stair_space.dart';
-import 'package:astruct/stair_detailing.dart';
-import 'package:astruct/stair_engine.dart';
+import 'package:monsha/stair_space.dart';
+import 'package:monsha/stair_detailing.dart';
+import 'package:monsha/stair_engine.dart';
 
 void main() {
   const si = StairSpaceInput();

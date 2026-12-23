@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:astruct/update/release_check.dart';
-import 'package:astruct/update/release_source.dart';
+import 'package:monsha/update/release_check.dart';
+import 'package:monsha/update/release_source.dart';
 
 // The check has two halves that used to be one: asking, and reading the answer.
 // What this pins is the second half - every way of failing keeps its own name,

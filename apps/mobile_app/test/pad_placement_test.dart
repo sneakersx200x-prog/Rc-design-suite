@@ -26,11 +26,11 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:astruct/building_model.dart';
-import 'package:astruct/building_screen.dart';
-import 'package:astruct/design/building_3d.dart';
-import 'package:astruct/footing_engine.dart';
-import 'package:astruct/model_footings.dart';
+import 'package:monsha/building_model.dart';
+import 'package:monsha/building_screen.dart';
+import 'package:monsha/design/building_3d.dart';
+import 'package:monsha/footing_engine.dart';
+import 'package:monsha/model_footings.dart';
 
 import 'app_frame.dart';
 
@@ -95,9 +95,11 @@ Future<_Verdict> _judge(
     final dx = (pad.xM - column.xM).abs();
     final dy = (pad.yM - column.yM).abs();
     if (dx > _tol || dy > _tol) {
-      verdict.wrong.add('${pad.id} at ($pos) should stand at C$n '
-          '(${column.xM.toStringAsFixed(2)},${column.yM.toStringAsFixed(2)}), '
-          'off by ${dx.toStringAsFixed(2)} / ${dy.toStringAsFixed(2)} m');
+      verdict.wrong.add(
+        '${pad.id} at ($pos) should stand at C$n '
+        '(${column.xM.toStringAsFixed(2)},${column.yM.toStringAsFixed(2)}), '
+        'off by ${dx.toStringAsFixed(2)} / ${dy.toStringAsFixed(2)} m',
+      );
     }
   }
 
@@ -110,8 +112,10 @@ Future<_Verdict> _judge(
         if (_columnNumber(id) != null) _columnNumber(id),
     };
     if (numbers.length > 1) {
-      verdict.wrong.add('pads of different columns on one place (${e.key}): '
-          '${e.value.join(", ")}');
+      verdict.wrong.add(
+        'pads of different columns on one place (${e.key}): '
+        '${e.value.join(", ")}',
+      );
     }
   }
   for (final e in claim.entries) {
@@ -123,19 +127,24 @@ Future<_Verdict> _judge(
       final dx = (pad.xM - column.xM).abs();
       final dy = (pad.yM - column.yM).abs();
       if (dx > _tol || dy > _tol) {
-        verdict.wrong.add('$id is offset beside ${e.key} by '
-            '${dx.toStringAsFixed(2)} / ${dy.toStringAsFixed(2)} m; both '
-            'footings must be drawn centred on the column');
+        verdict.wrong.add(
+          '$id is offset beside ${e.key} by '
+          '${dx.toStringAsFixed(2)} / ${dy.toStringAsFixed(2)} m; both '
+          'footings must be drawn centred on the column',
+        );
       }
     }
   }
 
   // The drawing shows only what resolved.
-  final drawnBoxes = buildBuildingBoxes(model).where((b) => b.kind == 'footing');
+  final drawnBoxes = buildBuildingBoxes(model)
+      .where((b) => b.kind == 'footing');
   verdict.boxes = drawnBoxes.length;
   if (verdict.boxes != verdict.resolved) {
-    verdict.wrong.add('the drawing has ${verdict.boxes} footing boxes for '
-        '${verdict.resolved} resolved footings (${pads.length} designed)');
+    verdict.wrong.add(
+      'the drawing has ${verdict.boxes} footing boxes for '
+      '${verdict.resolved} resolved footings (${pads.length} designed)',
+    );
   }
   for (final b in drawnBoxes) {
     final cx = (b.x0 + b.x1) / 2;
@@ -146,9 +155,11 @@ Future<_Verdict> _judge(
           (cy - double.parse(parts[1])).abs() < 1e-3;
     });
     if (!hit) {
-      verdict.wrong.add('a footing box stands at '
-          '(${cx.toStringAsFixed(2)},${cy.toStringAsFixed(2)}) where no '
-          'resolved pad is');
+      verdict.wrong.add(
+        'a footing box stands at '
+        '(${cx.toStringAsFixed(2)},${cy.toStringAsFixed(2)}) where no '
+        'resolved pad is',
+      );
     }
   }
 
@@ -158,8 +169,10 @@ Future<_Verdict> _judge(
   // The words the decision requires.
   final unresolvedLine = _warningNaming(tester, verdict.unresolved);
   if (verdict.unresolved.isNotEmpty && unresolvedLine == null) {
-    verdict.wrong.add('no visible line names the footings with no column: '
-        '${verdict.unresolved.join(", ")}');
+    verdict.wrong.add(
+      'no visible line names the footings with no column: '
+      '${verdict.unresolved.join(", ")}',
+    );
   }
   final sharedCodes = [
     for (final e in claim.entries)
@@ -167,16 +180,20 @@ Future<_Verdict> _judge(
   ];
   final sharedLine = _warningNaming(tester, sharedCodes);
   if (verdict.shared.isNotEmpty && sharedLine == null) {
-    verdict.wrong.add('no visible line names the columns two footings claim: '
-        '${sharedCodes.join(", ")}');
+    verdict.wrong.add(
+      'no visible line names the columns two footings claim: '
+      '${sharedCodes.join(", ")}',
+    );
   }
 
   // ignore: avoid_print
-  print('JUDGE $label: ${verdict.designed} designed, ${verdict.resolved} '
-      'resolved, ${verdict.boxes} drawn, ${verdict.places} places, '
-      '${verdict.unresolved.length} with no column, '
-      '${verdict.shared.length} columns claimed twice, '
-      '${verdict.wrong.length} wrong');
+  print(
+    'JUDGE $label: ${verdict.designed} designed, ${verdict.resolved} '
+    'resolved, ${verdict.boxes} drawn, ${verdict.places} places, '
+    '${verdict.unresolved.length} with no column, '
+    '${verdict.shared.length} columns claimed twice, '
+    '${verdict.wrong.length} wrong',
+  );
   for (final w in verdict.wrong) {
     // ignore: avoid_print
     print('JUDGE   $w');
@@ -213,11 +230,16 @@ void main() {
       final m = await _drawnModel(tester, theme, const BuildingScreen());
       final v = await _judge(tester, '$name opening', m);
       // ignore: avoid_print
-      print('JUDGE $name opening columns: '
-          '${m.columns.map((c) => "${c.id}(${c.xM.toStringAsFixed(1)},"
-              "${c.yM.toStringAsFixed(1)})").join(" ")}');
-      expect(v.wrong, isEmpty,
-          reason: 'every pad must stand at the column its code names');
+      print(
+        'JUDGE $name opening columns: '
+        '${m.columns.map((c) => "${c.id}(${c.xM.toStringAsFixed(1)},"
+            "${c.yM.toStringAsFixed(1)})").join(" ")}',
+      );
+      expect(
+        v.wrong,
+        isEmpty,
+        reason: 'every pad must stand at the column its code names',
+      );
     });
 
     testWidgets('$name: two footings naming one column', (tester) async {
@@ -225,14 +247,31 @@ void main() {
         xSpans: const [5, 5, 5],
         ySpans: const [6, 6],
         footings: const [
-          FootingNode(id: 'C1', xM: 0, yM: 0, widthM: 2.3, lengthM: 2.3, depthM: 0.71),
-          FootingNode(id: 'C1-G1', xM: 0, yM: 0, widthM: 2.45, lengthM: 2.45, depthM: 0.71),
+          FootingNode(
+            id: 'C1',
+            xM: 0,
+            yM: 0,
+            widthM: 2.3,
+            lengthM: 2.3,
+            depthM: 0.71,
+          ),
+          FootingNode(
+            id: 'C1-G1',
+            xM: 0,
+            yM: 0,
+            widthM: 2.45,
+            lengthM: 2.45,
+            depthM: 0.71,
+          ),
         ],
       );
       final drawn = await _drawnModel(tester, theme, BuildingScreen(model: m));
       final v = await _judge(tester, '$name two-on-C1', drawn);
-      expect(v.wrong, isEmpty,
-          reason: 'two footings on one column need one centred pad and a word');
+      expect(
+        v.wrong,
+        isEmpty,
+        reason: 'two footings on one column need one centred pad and a word',
+      );
     });
 
     testWidgets('$name: twelve footings on a six-place grid', (tester) async {
@@ -249,10 +288,16 @@ void main() {
       );
       final drawn = await _drawnModel(tester, theme, BuildingScreen(model: m));
       final v = await _judge(tester, '$name 12-on-6', drawn);
-      expect(v.designed, 12,
-          reason: 'the model keeps all twelve footings he designed');
-      expect(v.wrong, isEmpty,
-          reason: 'six resolve and are drawn, six are named and not drawn');
+      expect(
+        v.designed,
+        12,
+        reason: 'the model keeps all twelve footings he designed',
+      );
+      expect(
+        v.wrong,
+        isEmpty,
+        reason: 'six resolve and are drawn, six are named and not drawn',
+      );
     });
   }
 }

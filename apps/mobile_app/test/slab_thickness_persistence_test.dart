@@ -6,8 +6,8 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/app_state.dart';
-import 'package:astruct/project_store.dart';
+import 'package:monsha/app_state.dart';
+import 'package:monsha/project_store.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -34,28 +34,37 @@ void main() {
     if (await docs.exists()) await docs.delete(recursive: true);
   });
 
-  test('a thickness typed on the panel list is written to the project', () async {
-    expect(AppState.instance.text('slab', 'thickness', 140), '140',
-        reason: 'the field starts at the model default');
-    AppState.instance.touch('slab', 'thickness', 200);
-    await AppState.instance.flush();
+  test(
+    'a thickness typed on the panel list is written to the project',
+    () async {
+      expect(
+        AppState.instance.text('slab', 'thickness', 140),
+        '140',
+        reason: 'the field starts at the model default',
+      );
+      AppState.instance.touch('slab', 'thickness', 200);
+      await AppState.instance.flush();
 
-    expect(AppState.instance.project!.modules['slab']!['thickness'], 200);
-  });
+      expect(AppState.instance.project!.modules['slab']!['thickness'], 200);
+    },
+  );
 
-  test('a field rebuilt after a leave and return reads the new number', () async {
-    AppState.instance.touch('slab', 'thickness', 200);
-    await AppState.instance.flush();
+  test(
+    'a field rebuilt after a leave and return reads the new number',
+    () async {
+      AppState.instance.touch('slab', 'thickness', 200);
+      await AppState.instance.flush();
 
-    // A fresh store over the same folder is what a rebuilt screen sees: the
-    // field is initialised from exactly this call.
-    final reopened = ProjectStore(docsRoot: docs);
-    final saved = (await reopened.list()).single;
-    reopened.dispose();
-    AppState.instance.project = saved;
+      // A fresh store over the same folder is what a rebuilt screen sees: the
+      // field is initialised from exactly this call.
+      final reopened = ProjectStore(docsRoot: docs);
+      final saved = (await reopened.list()).single;
+      reopened.dispose();
+      AppState.instance.project = saved;
 
-    expect(AppState.instance.text('slab', 'thickness', 140), '200');
-  });
+      expect(AppState.instance.text('slab', 'thickness', 140), '200');
+    },
+  );
 
   test('the number survives a cold start from the file on disk', () async {
     AppState.instance.touch('slab', 'thickness', 250);

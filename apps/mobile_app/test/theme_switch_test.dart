@@ -9,11 +9,11 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:astruct/app_state.dart';
-import 'package:astruct/design/tokens.dart';
-import 'package:astruct/design/home_premium.dart';
-import 'package:astruct/main.dart';
-import 'package:astruct/project_store.dart';
+import 'package:monsha/app_state.dart';
+import 'package:monsha/design/tokens.dart';
+import 'package:monsha/design/home_premium.dart';
+import 'package:monsha/main.dart';
+import 'package:monsha/project_store.dart';
 
 void main() {
   testWidgets('a theme switch reaches the screen he is standing on, without a '
@@ -38,8 +38,10 @@ void main() {
     // where the palette has to follow a switch.
     await t.tap(find.textContaining('Get started'));
     await t.pumpAndSettle();
-    expect(SheetPalette.of(t.element(find.byType(HomePremium))),
-        same(SheetPalette.dark));
+    expect(
+      SheetPalette.of(t.element(find.byType(HomePremium))),
+      same(SheetPalette.dark),
+    );
 
     // The switch, through the same call the settings screen makes.
     AppState.instance.setThemeMode('light');
@@ -48,15 +50,19 @@ void main() {
     // The same screen is still up - nothing navigated, nothing restarted - and
     // it is now painted in the light palette.
     expect(find.byType(HomePremium), findsOneWidget);
-    expect(SheetPalette.of(t.element(find.byType(HomePremium))),
-        same(SheetPalette.light));
+    expect(
+      SheetPalette.of(t.element(find.byType(HomePremium))),
+      same(SheetPalette.light),
+    );
     final app = t.widget<MaterialApp>(find.byType(MaterialApp));
     expect(app.themeMode, ThemeMode.light);
 
     AppState.instance.setThemeMode('dark');
     await t.pumpAndSettle();
     expect(find.byType(HomePremium), findsOneWidget);
-    expect(SheetPalette.of(t.element(find.byType(HomePremium))),
-        same(SheetPalette.dark));
+    expect(
+      SheetPalette.of(t.element(find.byType(HomePremium))),
+      same(SheetPalette.dark),
+    );
   });
 }

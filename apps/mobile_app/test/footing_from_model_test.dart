@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:astruct/building_model.dart';
-import 'package:astruct/footing_engine.dart';
+import 'package:monsha/building_model.dart';
+import 'package:monsha/footing_engine.dart';
 
 // The footings of the model, sized from the model's own columns.
 //

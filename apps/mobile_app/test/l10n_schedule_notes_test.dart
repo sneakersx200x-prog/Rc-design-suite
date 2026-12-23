@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/bar_schedules_screen.dart';
-import 'package:astruct/l10n.dart';
+import 'package:monsha/bar_schedules_screen.dart';
+import 'package:monsha/l10n.dart';
 
 // The schedule page is bilingual, and its notes are passed to tr() as values
 // rather than as literals, so l10n_keys_test cannot see them: that test scans

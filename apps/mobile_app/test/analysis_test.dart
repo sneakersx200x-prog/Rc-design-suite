@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:astruct/analysis_for_model.dart';
-import 'package:astruct/building_model.dart';
+import 'package:monsha/analysis_for_model.dart';
+import 'package:monsha/building_model.dart';
 
 // The Analysis module shows the frames the columns are designed on. What it
 // must never do is show a frame that does not balance: the load put on it and

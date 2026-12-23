@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/punching_engine.dart';
+import 'package:monsha/punching_engine.dart';
 
 // Two kinds of check live here, and they are not the same claim.
 //
@@ -60,7 +60,13 @@ void main() {
       // A high fcu lifts all three terms of Eq 4-46 above the cap, so what is
       // left is the cap itself: C281 is MIN(a, b, c, 1.70).
       const highFcu = PunchConfig(fcu: 80, gammaC: 1.5);
-      const block = PunchInput(columnType: 1, aMm: 300, bMm: 300, dMm: 100, qupKn: 100);
+      const block = PunchInput(
+        columnType: 1,
+        aMm: 300,
+        bMm: 300,
+        dMm: 100,
+        qupKn: 100,
+      );
       final d = block.design(highFcu);
       expect(d.qcupA, greaterThan(1.70));
       expect(d.qcupB, greaterThan(1.70));
@@ -80,20 +86,38 @@ void main() {
     });
 
     test('a corner column prints the same sentence', () {
-      const corner = PunchInput(columnType: 3, aMm: 300, bMm: 500, dMm: 200, qupKn: 400);
+      const corner = PunchInput(
+        columnType: 3,
+        aMm: 300,
+        bMm: 500,
+        dMm: 200,
+        qupKn: 400,
+      );
       expect(corner.design().verdict, punchInteriorOnly);
     });
 
     test('an interior column with a blank M is never a pass', () {
-      const interior = PunchInput(columnType: 1, aMm: 300, bMm: 500, dMm: 200, qupKn: 400, qKn: 300);
+      const interior = PunchInput(
+        columnType: 1,
+        aMm: 300,
+        bMm: 500,
+        dMm: 200,
+        qupKn: 400,
+        qKn: 300,
+      );
       final d = interior.design();
       expect(d.exactActive, isTrue);
       expect(d.verdict, punchMNotHeld);
       expect(d.qExact, isNull);
       for (final t in [1, 2, 3]) {
-        final v = PunchInput(columnType: t, aMm: 300, bMm: 500, dMm: 200, qupKn: 400, qKn: 300)
-            .design()
-            .verdict;
+        final v = PunchInput(
+          columnType: t,
+          aMm: 300,
+          bMm: 500,
+          dMm: 200,
+          qupKn: 400,
+          qKn: 300,
+        ).design().verdict;
         expect(v, isNot(punchQOk));
       }
     });
@@ -127,7 +151,8 @@ void main() {
       expect(d.jcyMm4!, closeTo(18282407407.407406, 1e-3));
       // The numerator reading is a different number, and the port must not have
       // drifted to it: the cube stays outside the division, as printed.
-      final numerator = dd * math.pow(a + dd, 3) / 6 +
+      final numerator =
+          dd * math.pow(a + dd, 3) / 6 +
           math.pow(dd, 3) * (a + dd) / 6 +
           dd * math.pow(a + dd, 2) * (b + dd) / 2;
       expect(d.jcyMm4!, lessThan(numerator));

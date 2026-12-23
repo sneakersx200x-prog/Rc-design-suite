@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/building_model.dart';
-import 'package:astruct/design/building_3d.dart';
-import 'package:astruct/project_store.dart';
+import 'package:monsha/building_model.dart';
+import 'package:monsha/design/building_3d.dart';
+import 'package:monsha/project_store.dart';
 
 // The stair is his: he marks the bay, the project keeps the mark, and the
 // drawing shows the opening there - not a tower the app invented, and not a
@@ -56,7 +56,8 @@ void main() {
       );
       // No slab piece covers the opening.
       for (final s in slabs) {
-        final covers = s.x0 < bay.$3 - 1e-6 &&
+        final covers =
+            s.x0 < bay.$3 - 1e-6 &&
             s.x1 > bay.$1 + 1e-6 &&
             s.y0 < bay.$4 - 1e-6 &&
             s.y1 > bay.$2 + 1e-6;
@@ -76,8 +77,11 @@ void main() {
     for (final x in b) {
       kindsB[x.kind] = (kindsB[x.kind] ?? 0) + 1;
     }
-    expect(kindsB.keys.toSet(), kindsA.keys.toSet(),
-        reason: 'no new kind of element appears');
+    expect(
+      kindsB.keys.toSet(),
+      kindsA.keys.toSet(),
+      reason: 'no new kind of element appears',
+    );
     expect(kindsB['column'], kindsA['column']);
     expect(kindsB['beam'], kindsA['beam']);
     // The slab is the same area split into more pieces.

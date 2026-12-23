@@ -4,10 +4,10 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/building_model.dart';
-import 'package:astruct/design/building_3d.dart';
-import 'package:astruct/model_walls.dart';
-import 'package:astruct/wall_engine.dart';
+import 'package:monsha/building_model.dart';
+import 'package:monsha/design/building_3d.dart';
+import 'package:monsha/model_walls.dart';
+import 'package:monsha/wall_engine.dart';
 
 // A wall built on the ground floor is under every slab above it, and a stack of
 // slabs seen from above is the correct picture and a useless one. Two controls
@@ -35,11 +35,8 @@ const _wall = WallInput(
   k: 0.8,
 );
 
-BuildingModel model({List<WallNode>? walls, int floors = 1}) => BuildingModel(
-  floors: floors,
-  storeyHeightM: 3.0,
-  walls: walls,
-);
+BuildingModel model({List<WallNode>? walls, int floors = 1}) =>
+    BuildingModel(floors: floors, storeyHeightM: 3.0, walls: walls);
 
 Future<Uint8List> shot(
   WidgetTester tester,
@@ -88,7 +85,8 @@ int changed(Uint8List a, Uint8List b) {
   expect(a.length, b.length);
   var n = 0;
   for (var i = 0; i < a.length; i += 4) {
-    final d = (a[i] - b[i]).abs() +
+    final d =
+        (a[i] - b[i]).abs() +
         (a[i + 1] - b[i + 1]).abs() +
         (a[i + 2] - b[i + 2]).abs();
     if (d > 24) n++;
@@ -125,33 +123,40 @@ void main() {
     expect(visible, greaterThan(2000));
   });
 
-  testWidgets('three floors, floor one chosen: the roof switch shows the wall', (
-    t,
-  ) async {
-    final walls = modelWalls([_wall]);
-    final roofOn = await shot(t, model(walls: walls, floors: 3), onlyFloor: 0);
-    final roofOnNoWall = await shot(t, model(floors: 3), onlyFloor: 0);
-    final hidden = changed(roofOn, roofOnNoWall);
+  testWidgets(
+    'three floors, floor one chosen: the roof switch shows the wall',
+    (t) async {
+      final walls = modelWalls([_wall]);
+      final roofOn = await shot(
+        t,
+        model(walls: walls, floors: 3),
+        onlyFloor: 0,
+      );
+      final roofOnNoWall = await shot(t, model(floors: 3), onlyFloor: 0);
+      final hidden = changed(roofOn, roofOnNoWall);
 
-    final roofOff = await shot(
-      t,
-      model(walls: walls, floors: 3),
-      onlyFloor: 0,
-      hideRoof: true,
-    );
-    final roofOffNoWall = await shot(
-      t,
-      model(floors: 3),
-      onlyFloor: 0,
-      hideRoof: true,
-    );
-    final visible = changed(roofOff, roofOffNoWall);
-    // ignore: avoid_print
-    print('SHOT three floors, floor 1: roof on $hidden px, roof off $visible px');
+      final roofOff = await shot(
+        t,
+        model(walls: walls, floors: 3),
+        onlyFloor: 0,
+        hideRoof: true,
+      );
+      final roofOffNoWall = await shot(
+        t,
+        model(floors: 3),
+        onlyFloor: 0,
+        hideRoof: true,
+      );
+      final visible = changed(roofOff, roofOffNoWall);
+      // ignore: avoid_print
+      print(
+        'SHOT three floors, floor 1: roof on $hidden px, roof off $visible px',
+      );
 
-    expect(hidden, lessThan(600));
-    expect(visible, greaterThan(2000));
-  });
+      expect(hidden, lessThan(600));
+      expect(visible, greaterThan(2000));
+    },
+  );
 
   test('the roof switch takes the top slab and nothing else', () {
     final withRoof = buildBuildingBoxes(model(floors: 3));
@@ -170,19 +175,26 @@ void main() {
     }
   });
 
-  test('the height plane takes everything above it and shortens what it cuts', () {
-    final boxes = buildBuildingBoxes(model(floors: 2), cutZ: 4.0);
-    expect(boxes, isNotEmpty);
-    for (final b in boxes) {
-      expect(b.z1, lessThanOrEqualTo(4.0 + 1e-9), reason: 'nothing above 4 m');
-    }
-    // A box the plane crosses is marked so its top face is filled as a cut.
-    final cut = boxes.where((b) => b.cut && b.cutOnZ).toList();
-    expect(cut, isNotEmpty);
-    for (final b in cut) {
-      expect(b.z1, closeTo(4.0, 1e-9));
-    }
-  });
+  test(
+    'the height plane takes everything above it and shortens what it cuts',
+    () {
+      final boxes = buildBuildingBoxes(model(floors: 2), cutZ: 4.0);
+      expect(boxes, isNotEmpty);
+      for (final b in boxes) {
+        expect(
+          b.z1,
+          lessThanOrEqualTo(4.0 + 1e-9),
+          reason: 'nothing above 4 m',
+        );
+      }
+      // A box the plane crosses is marked so its top face is filled as a cut.
+      final cut = boxes.where((b) => b.cut && b.cutOnZ).toList();
+      expect(cut, isNotEmpty);
+      for (final b in cut) {
+        expect(b.z1, closeTo(4.0, 1e-9));
+      }
+    },
+  );
 
   test('the height plane cuts the wall where the engineer slides it', () {
     final walls = modelWalls([_wall]);

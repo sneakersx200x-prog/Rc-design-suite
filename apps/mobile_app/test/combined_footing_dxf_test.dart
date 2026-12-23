@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:astruct/bar_spacing.dart';
-import 'package:astruct/combined_footing_engine.dart';
-import 'package:astruct/dxf/combined_footing_dxf.dart';
+import 'package:monsha/bar_spacing.dart';
+import 'package:monsha/combined_footing_engine.dart';
+import 'package:monsha/dxf/combined_footing_dxf.dart';
 
 import 'dxf_guard.dart';
 
@@ -29,8 +29,11 @@ void main() {
 
   test('the longitudinal call is the engine count and spacing', () {
     final provided = design.barsLongitudinal * barAreaMm2(design.i.bottomBarMm);
-    expect(provided + 1e-6, greaterThanOrEqualTo(design.asAdoptedMm2),
-        reason: 'the engine counts the bars up, so the count provides the area');
+    expect(
+      provided + 1e-6,
+      greaterThanOrEqualTo(design.asAdoptedMm2),
+      reason: 'the engine counts the bars up, so the count provides the area',
+    );
     expect(text, contains('${design.barsLongitudinal} phi'));
   });
 
@@ -41,9 +44,13 @@ void main() {
       capMm: 300,
     );
     final provided = providedMm2PerM(design.i.bottomBarMm, spacing);
-    expect(provided + 1e-6, greaterThanOrEqualTo(design.asTransverseAdoptedPerM),
-        reason: 'phi ${design.i.bottomBarMm} @ $spacing provides $provided '
-            'for ${design.asTransverseAdoptedPerM}');
+    expect(
+      provided + 1e-6,
+      greaterThanOrEqualTo(design.asTransverseAdoptedPerM),
+      reason:
+          'phi ${design.i.bottomBarMm} @ $spacing provides $provided '
+          'for ${design.asTransverseAdoptedPerM}',
+    );
     expect(text, contains('@ ${spacing.toStringAsFixed(0)} c/c'));
   });
 

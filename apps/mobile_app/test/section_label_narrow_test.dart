@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:astruct/design/sheet_scaffold.dart';
-import 'package:astruct/design/system/tokens.dart';
+import 'package:monsha/design/sheet_scaffold.dart';
+import 'package:monsha/design/system/tokens.dart';
 
 // A section heading on a 360 dp phone. The note beside the name used to be
 // ellipsised when it could not fit, which is how 'interior only' came to read

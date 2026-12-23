@@ -5,10 +5,10 @@
 // the cover is checked against the greater of durability and fire.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/app_state.dart';
-import 'package:astruct/building_model.dart';
-import 'package:astruct/report/set_from_model.dart';
-import 'package:astruct/slab_engine.dart';
+import 'package:monsha/app_state.dart';
+import 'package:monsha/building_model.dart';
+import 'package:monsha/report/set_from_model.dart';
+import 'package:monsha/slab_engine.dart';
 
 void main() {
   test('the panel design takes the project values, not constants', () {

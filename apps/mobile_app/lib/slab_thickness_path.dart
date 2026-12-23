@@ -39,6 +39,7 @@ class SlabThickness {
     this.equationFloorMm,
     this.floorGoverns = false,
     this.ratioMm,
+    this.skipDeflectionAvailable = false,
   });
 
   /// The thickness the route requires, before rounding up to a buildable size.
@@ -63,6 +64,13 @@ class SlabThickness {
   /// it thinner than the equation would is a thinner slab than the code's own
   /// expression asks for.
   final double? equationFloorMm;
+
+  /// Whether Eq 4-82 can stand in for the deflection calculation for this
+  /// panel. It is a permission, not a minimum: where its conditions fail the
+  /// calculation is the only thing that closes the panel, and the equation's
+  /// value is a figure the engineer may look at, not a thickness the app may
+  /// design to.
+  final bool skipDeflectionAvailable;
 
   /// True when the span/depth ratio came out under [equationFloorMm] and the
   /// floor governed. The case is recorded rather than passed over: it means one
@@ -140,6 +148,11 @@ class SlabCondition {
 /// one end continuous, both ends continuous.
 const List<double> kSpanDepthDivisor = [35, 40, 45];
 
+/// The absolute minimum of cl. 6-2-1-2-2, p. 6-4: 80 mm for a slab cast in
+/// place under static loads, 120 mm under dynamic or moving loads.
+const double kMinThicknessStaticMm = 80;
+const double kMinThicknessDynamicMm = 120;
+
 /// The thickness for one panel, by the route its conditions allow.
 ///
 /// [shortMm] and [longMm] are the clear spans in millimetres, [liveKnm2] the
@@ -201,21 +214,17 @@ SlabThickness slabThickness({
       .firstOrNull;
   if (firstFailure != null) {
     final divisor = kSpanDepthDivisor[shortContinuity.clamp(0, 2)];
-    // The ratio is taken on the short span: cl. 6-2-1-3-2 (pp. 6-7, 6-8) gives
-    // t_min = a/35 [6-6a], a/40 [6-6b], a/45 [6-6c] by support condition, with
-    // a the effective short span.
+    // The ratio is the floor in any case: cl. 6-2-1-3-2 gives t_min = a/35,
+    // a/40, a/45 by support condition, with a the effective short span, and
+    // the page requires it «بأية حال».
     final byRatio = shortMm / divisor;
-    // ... and the design takes the larger of the two: that clause asks for the
-    // minimum «في أي حال», and Eq 4-82 is the deflection exemption on top of
-    // it. Using one of them alone sizes the panel by half the rule.
-    final floorGoverns = byRatio < equationValue;
-    final chosen = floorGoverns ? equationValue : byRatio;
+    final chosen = byRatio < kMinThicknessStaticMm
+        ? kMinThicknessStaticMm
+        : byRatio;
     conditions[4] = SlabCondition(
       conditions[4].name,
-      chosen >= equationValue && chosen >= 100
-          ? ConditionResult.pass
-          : ConditionResult.fail,
-      '${chosen.toStringAsFixed(1)} mm against ${equationValue.toStringAsFixed(1)} mm',
+      chosen >= 100 ? ConditionResult.pass : ConditionResult.fail,
+      '${chosen.toStringAsFixed(1)} mm against 100 mm',
     );
     return SlabThickness(
       requiredMm: chosen,
@@ -224,18 +233,17 @@ SlabThickness slabThickness({
       conditionsMet: conditions,
       stiffnessChecked: false,
       equationFloorMm: equationValue,
-      floorGoverns: floorGoverns,
+      // The equation's value is not available as a permission here, so it
+      // does not govern the thickness. It is carried for the screen to show.
+      floorGoverns: false,
       ratioMm: byRatio,
+      skipDeflectionAvailable: false,
     );
   }
 
-  conditions[4] = SlabCondition(
-    conditions[4].name,
-    equationValue >= 100 ? ConditionResult.pass : ConditionResult.fail,
-    '${equationValue.toStringAsFixed(1)} mm against 100 mm',
-  );
   return SlabThickness(
     requiredMm: equationValue,
+    skipDeflectionAvailable: true,
     route: SlabThicknessRoute.codeEquation,
     failedCondition: null,
     conditionsMet: conditions,

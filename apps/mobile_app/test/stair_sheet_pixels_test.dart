@@ -5,10 +5,10 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/report/stair_pdf.dart';
-import 'package:astruct/stair_detailing.dart';
-import 'package:astruct/stair_engine.dart';
-import 'package:astruct/stair_space.dart';
+import 'package:monsha/report/stair_pdf.dart';
+import 'package:monsha/stair_detailing.dart';
+import 'package:monsha/stair_engine.dart';
+import 'package:monsha/stair_space.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -36,11 +36,15 @@ void main() {
     ).build();
     Directory('/downloads').createSync(recursive: true);
     File('/downloads/stair-cells.pdf').writeAsBytesSync(bytes);
-    File(
-      '/downloads/stair-cells.json',
-    ).writeAsStringSync(jsonEncode({'cells': lastCellRects, 'area': lastDrawingArea}));
+    File('/downloads/stair-cells.json').writeAsStringSync(
+      jsonEncode({'cells': lastCellRects, 'area': lastDrawingArea}),
+    );
 
-    expect(lastCellRects.length, greaterThanOrEqualTo(6), reason: 'every view reports its cell');
+    expect(
+      lastCellRects.length,
+      greaterThanOrEqualTo(6),
+      reason: 'every view reports its cell',
+    );
 
     final hasPoppler = Process.runSync('which', ['pdftoppm']).exitCode == 0;
     if (!hasPoppler) {

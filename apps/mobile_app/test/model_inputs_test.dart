@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/building_model.dart';
-import 'package:astruct/design/building_3d.dart';
-import 'package:astruct/project_store.dart';
+import 'package:monsha/building_model.dart';
+import 'package:monsha/design/building_3d.dart';
+import 'package:monsha/project_store.dart';
 
 // The inputs he sets, and the list of storey heights, are the contract the
 // drawing answers to. Nothing here is a design decision by the app.
@@ -21,11 +21,17 @@ void main() {
 
     final boxes = buildBuildingBoxes(m);
     final column = boxes.firstWhere((b) => b.kind == 'column');
-    expect(column.x1 - column.x0, closeTo(0.60, 1e-9),
-        reason: 'a column box is the column side he entered');
+    expect(
+      column.x1 - column.x0,
+      closeTo(0.60, 1e-9),
+      reason: 'a column box is the column side he entered',
+    );
     final slab = boxes.firstWhere((b) => b.kind == 'slab');
-    expect(slab.z1 - slab.z0, closeTo(0.16, 1e-9),
-        reason: 'a slab box is the slab thickness he entered');
+    expect(
+      slab.z1 - slab.z0,
+      closeTo(0.16, 1e-9),
+      reason: 'a slab box is the slab thickness he entered',
+    );
   });
 
   test('the defaults are the numbers he stated, not invented ones', () {
@@ -50,12 +56,9 @@ void main() {
 
     // The drawing takes its levels from the model, so a building with storeys of
     // different heights is drawn on the heights it has.
-    final levels = buildBuildingBoxes(m)
-        .where((b) => b.kind == 'slab')
-        .map((b) => b.z1)
-        .toSet()
-        .toList()
-      ..sort();
+    final levels = buildBuildingBoxes(
+      m,
+    ).where((b) => b.kind == 'slab').map((b) => b.z1).toSet().toList()..sort();
     expect(levels.length, 3);
     expect(levels[0], closeTo(3.0, 1e-6));
     expect(levels[1], closeTo(6.6, 1e-6));
@@ -83,11 +86,18 @@ void main() {
     final heights = p.numbers('model', 'storeyHeights', const []);
     expect(heights.length, 4, reason: 'one height per storey after migration');
     expect(heights, everyElement(3.2));
-    expect(p.number('model', 'storeyHeightM', 0), 3.2,
-        reason: 'the value it held is untouched');
-    expect(p.numbers('model', 'columnSideM', const []), isEmpty,
-        reason: 'the file predates the section inputs, so it holds none and '
-            'the app opens on their defaults');
+    expect(
+      p.number('model', 'storeyHeightM', 0),
+      3.2,
+      reason: 'the value it held is untouched',
+    );
+    expect(
+      p.numbers('model', 'columnSideM', const []),
+      isEmpty,
+      reason:
+          'the file predates the section inputs, so it holds none and '
+          'the app opens on their defaults',
+    );
   });
 
   test('a current project keeps the heights and sections it saved', () {

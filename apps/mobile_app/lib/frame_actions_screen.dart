@@ -30,7 +30,8 @@ class _FrameActionsScreenState extends State<FrameActionsScreen> {
     storeyHeightM: AppState.instance.number('model', 'storeyHeightM', 3.1),
     // The heights the project actually holds, one per storey: the single
     // height is only what a project with equal storeys opens on.
-    storeyHeights: AppState.instance.numbers('model', 'storeyHeights', const []).isEmpty
+    storeyHeights:
+        AppState.instance.numbers('model', 'storeyHeights', const []).isEmpty
         ? null
         : AppState.instance.numbers('model', 'storeyHeights', const []),
     loads: AppState.instance.loads,
@@ -69,14 +70,18 @@ class _FrameActionsScreenState extends State<FrameActionsScreen> {
                         ? context.palette.brand.withValues(alpha: 0.12)
                         : Colors.transparent,
                     border: Border.all(
-                      color: l.name == _line ? context.palette.brand : context.palette.hairline,
+                      color: l.name == _line
+                          ? context.palette.brand
+                          : context.palette.hairline,
                     ),
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
                     l.name,
                     style: MTypeSheet.of(context).meta.copyWith(
-                      color: l.name == _line ? context.palette.brand : context.palette.ink,
+                      color: l.name == _line
+                          ? context.palette.brand
+                          : context.palette.ink,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -150,10 +155,8 @@ class _FrameActionsScreenState extends State<FrameActionsScreen> {
             Expanded(
               child: Text(
                 title,
-                style: MTypeSheet.of(context).item.copyWith(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 13,
-                ),
+                style: MTypeSheet.of(context).item
+                    .copyWith(fontWeight: FontWeight.w700, fontSize: 13),
               ),
             ),
             Text(

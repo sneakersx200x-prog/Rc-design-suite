@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:astruct/report/thickness_sentence.dart';
+import 'package:monsha/report/thickness_sentence.dart';
 
 // The case the schedules owner caught: d required 379 mm, adopted 714 mm, and
 // the 714 came from the dowel anchorage. The old sentence claimed a depth check

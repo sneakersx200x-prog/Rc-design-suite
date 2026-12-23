@@ -1,20 +1,23 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/beam_design.dart';
-import 'package:astruct/continuous_beam.dart';
+import 'package:monsha/beam_design.dart';
+import 'package:monsha/continuous_beam.dart';
 
 // The design shear is what arrives at the section from one side, not the
 // support reaction, which is both spans pushing into the column together.
 void main() {
-  test('three spans: the design shear at the face is 0.6 w L less half a column', () {
-    const w = 38.6, l = 5.0, col = 0.5;
-    final r = ContinuousBeam([
-      const BeamSpan(lengthM: l, wKnm: w),
-      const BeamSpan(lengthM: l, wKnm: w),
-      const BeamSpan(lengthM: l, wKnm: w),
-    ]).solve();
-    expect(r.designShear, closeTo(1.1 * w * l, 0.5));
-    expect(r.designShearAtFace(col), closeTo(0.6 * w * l - w * col / 2, 0.5));
-  });
+  test(
+    'three spans: the design shear at the face is 0.6 w L less half a column',
+    () {
+      const w = 38.6, l = 5.0, col = 0.5;
+      final r = ContinuousBeam([
+        const BeamSpan(lengthM: l, wKnm: w),
+        const BeamSpan(lengthM: l, wKnm: w),
+        const BeamSpan(lengthM: l, wKnm: w),
+      ]).solve();
+      expect(r.designShear, closeTo(1.1 * w * l, 0.5));
+      expect(r.designShearAtFace(col), closeTo(0.6 * w * l - w * col / 2, 0.5));
+    },
+  );
 
   test('two spans: 5 w L / 8 at the centre line, less the half column', () {
     const w = 64.3, l = 6.0, col = 0.5;
@@ -34,12 +37,20 @@ void main() {
         ]).solve();
         final d = designBeamLine(r, const BeamDesignInputs());
         if (d.depthMm == 0) continue;
-        final provided = d.stirrupLegs * 3.141592653589793 * d.stirrupBarMm * d.stirrupBarMm / 4 /
+        final provided =
+            d.stirrupLegs *
+            3.141592653589793 *
+            d.stirrupBarMm *
+            d.stirrupBarMm /
+            4 /
             d.stirrupSpacingMm;
         final required = (d.qMPa - d.qcuMPa) * d.widthMm / (240 / 1.15);
         if (required <= 0) continue;
-        expect(provided, greaterThanOrEqualTo(required - 1e-6),
-            reason: 'w=$w spans=$spans section ${d.widthMm}x${d.depthMm}');
+        expect(
+          provided,
+          greaterThanOrEqualTo(required - 1e-6),
+          reason: 'w=$w spans=$spans section ${d.widthMm}x${d.depthMm}',
+        );
       }
     }
   });

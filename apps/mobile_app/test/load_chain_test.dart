@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/building_model.dart';
-import 'package:astruct/load_chain.dart';
+import 'package:monsha/building_model.dart';
+import 'package:monsha/load_chain.dart';
 
 // Every expected number here is worked by hand from the grid, not read back
 // from the chain. The grid is 3 bays of 5 m by 2 bays of 6 m at 12.853 kN/m2:
@@ -157,9 +157,7 @@ void main() {
     ];
     final chain = LoadChain.build(m, footings: footings);
     expect(chain.designedPuFor('C1'), 999);
-    final base = chain
-        .arrivingAt('C1')
-        .fold(0.0, (a, l) => a + l.loadKN);
+    final base = chain.arrivingAt('C1').fold(0.0, (a, l) => a + l.loadKN);
     // 7.5 m2 x 12.853 = 96.3975 kN a floor; the base is that over five floors
     // and it leaves the column on the edge to its footing.
     expect(base, closeTo(96.3975, 1e-9));

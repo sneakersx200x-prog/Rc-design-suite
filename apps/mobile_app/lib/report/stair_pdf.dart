@@ -73,8 +73,14 @@ class StairPdfReport {
       margin: const pw.EdgeInsets.all(10),
       build: (ctx) => pw.CustomPaint(
         size: const PdfPoint(1170.55, 821.89),
-        painter: (canvas, box) => _paint(canvas, box, doc, sheetNumber,
-            sheetCount, includeTitleBlock),
+        painter: (canvas, box) => _paint(
+          canvas,
+          box,
+          doc,
+          sheetNumber,
+          sheetCount,
+          includeTitleBlock,
+        ),
       ),
     );
   }
@@ -157,8 +163,11 @@ class StairPdfReport {
     // width its own drawing needs at the band's height; the spare width becomes
     // an even gap between the cells, not white space inside them.
     const sectionTitleH = 20.0, sectionPad = 12.0, sectionTextRoom = 16.0;
-    final sectionAreaH = bottomH - sectionTitleH - 2 * sectionPad - sectionTextRoom;
-    final sectionViews = [for (final fl in flights) StairDrawing.sectionForFlight(detail, fl)];
+    final sectionAreaH =
+        bottomH - sectionTitleH - 2 * sectionPad - sectionTextRoom;
+    final sectionViews = [
+      for (final fl in flights) StairDrawing.sectionForFlight(detail, fl),
+    ];
     final cellWidths = [
       for (final v in sectionViews)
         (sectionAreaH * (v.widthMm / math.max(v.heightMm, 1)) + 2 * sectionPad)
@@ -332,10 +341,8 @@ class StairPdfReport {
     final drawnW = geoW * scale, drawnH = geoH * scale;
     final ox = areaLeft + (areaW - drawnW) / 2;
     final oy = areaBottom + (areaH - drawnH) / 2;
-    PdfPoint at(SheetPoint p) => PdfPoint(
-      ox + (p.x - minX) * scale,
-      oy + (p.y - minY) * scale,
-    );
+    PdfPoint at(SheetPoint p) =>
+        PdfPoint(ox + (p.x - minX) * scale, oy + (p.y - minY) * scale);
     bool inside(PdfPoint p) =>
         p.x >= x0 && p.x <= x0 + cellW && p.y >= yBottom && p.y <= yTop;
 

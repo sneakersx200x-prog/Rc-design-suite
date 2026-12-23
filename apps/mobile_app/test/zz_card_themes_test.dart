@@ -6,10 +6,11 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:astruct/app_state.dart';
-import 'package:astruct/project_store.dart';
-import 'package:astruct/column_screen.dart';
-import 'package:astruct/design/system/tokens.dart';
+import 'package:monsha/app_state.dart';
+import 'package:monsha/project_store.dart';
+import 'package:monsha/column_screen.dart';
+import 'package:monsha/design/system/tokens.dart';
+
 import 'app_frame.dart';
 
 Future<void> _loadFonts() async {
@@ -32,28 +33,41 @@ void main() {
   for (final mode in ['light', 'dark']) {
     testWidgets('card in $mode', (tester) async {
       AppState.instance.project = Project(
-          name: 'render', modules: {'app': {'language': 'en', 'theme': mode}});
+        name: 'render',
+        modules: {
+          'app': {'language': 'en', 'theme': mode},
+        },
+      );
       AppState.instance.revision.value++;
       tester.view.physicalSize = const Size(1080, 2400);
       tester.view.devicePixelRatio = 3.0;
       addTearDown(tester.view.reset);
-      await tester.pumpWidget(MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: buildAstructTheme(mode == 'light' ? Brightness.light : Brightness.dark),
-        builder: appSheetScope,
-        home: const ColumnScreen(),
-      ));
+      await tester.pumpWidget(
+        MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: buildAstructTheme(
+            mode == 'light' ? Brightness.light : Brightness.dark,
+          ),
+          builder: appSheetScope,
+          home: const ColumnScreen(),
+        ),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.textContaining('G1').first);
       await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(find.textContaining('Published size'), 300,
-          scrollable: find.byType(Scrollable).first);
+      await tester.scrollUntilVisible(
+        find.textContaining('Published size'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.pumpAndSettle();
       final dir = Directory('/downloads').existsSync()
           ? Directory('/downloads')
           : Directory.systemTemp.createTempSync('astruct-shot');
-      await expectLater(find.byType(ColumnScreen),
-          matchesGoldenFile('${dir.path}/card_$mode.png'));
+      await expectLater(
+        find.byType(ColumnScreen),
+        matchesGoldenFile('${dir.path}/card_$mode.png'),
+      );
     });
   }
 }

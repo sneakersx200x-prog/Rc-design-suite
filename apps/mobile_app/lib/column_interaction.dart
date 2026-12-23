@@ -34,7 +34,8 @@ class InteractionPoint {
   final double nKN;
 
   @override
-  String toString() => '(${mKNm.toStringAsFixed(1)}, ${nKN.toStringAsFixed(1)})';
+  String toString() =>
+      '(${mKNm.toStringAsFixed(1)}, ${nKN.toStringAsFixed(1)})';
 }
 
 /// The column section, as the interaction diagram sees it.
@@ -198,7 +199,10 @@ class ColumnInteractionCurve {
   /// between is interpolated on the polyline, and [momentCapacityAt] refines
   /// nothing - the walk is dense enough that the interpolation error is far
   /// below the last digit printed.
-  factory ColumnInteractionCurve.of(ColumnSectionInput section, {int steps = 400}) {
+  factory ColumnInteractionCurve.of(
+    ColumnSectionInput section, {
+    int steps = 400,
+  }) {
     final s = section.response;
     final d = section.depthMm;
     final pCap = section.axialCapacityKN;
@@ -429,9 +433,7 @@ List<InteractionOption> optionsToFit({
     final cap = curve.momentCapacityAt(nKN);
     final util = nKN > curve.axialCapacityKN
         ? nKN / curve.axialCapacityKN
-        : (cap <= 1e-9
-              ? (mKNm > 1e-9 ? double.infinity : 0.0)
-              : mKNm / cap);
+        : (cap <= 1e-9 ? (mKNm > 1e-9 ? double.infinity : 0.0) : mKNm / cap);
     return InteractionOption(
       kind: kind,
       bMm: s.depthMm,
@@ -601,7 +603,10 @@ class BiaxialContour {
     final depthY = row.hMm - 2 * dPrime;
     final beta = math.min(
       0.8,
-      math.max(0.6, 0.9 - row.puKN * 1000 / (row.bMm * row.hMm * config.fcu) / 2),
+      math.max(
+        0.6,
+        0.9 - row.puKN * 1000 / (row.bMm * row.hMm * config.fcu) / 2,
+      ),
     );
     return BiaxialContour(
       nKN: row.puKN,

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/building_model.dart';
-import 'package:astruct/design/building_3d.dart';
+import 'package:monsha/building_model.dart';
+import 'package:monsha/design/building_3d.dart';
 
 // The storey levels come from one place: the model's own heights. If the
 // drawing ever goes back to a single number times the floor index, a building
@@ -29,15 +29,16 @@ void main() {
 
   test('every floor is poured on the model level', () {
     final boxes = buildBuildingBoxes(uneven);
-    final tops = boxes
-        .where((b) => b.kind == 'slab')
-        .map((b) => b.z1)
-        .toSet()
-        .toList()
-      ..sort();
+    final tops =
+        boxes.where((b) => b.kind == 'slab').map((b) => b.z1).toSet().toList()
+          ..sort();
     expect(tops.length, uneven.floors);
     for (var f = 0; f < uneven.floors; f++) {
-      expect(tops[f], closeTo(levels[f], 1e-9), reason: 'slab of floor ${f + 1}');
+      expect(
+        tops[f],
+        closeTo(levels[f], 1e-9),
+        reason: 'slab of floor ${f + 1}',
+      );
     }
   });
 
@@ -47,10 +48,16 @@ void main() {
     // Three storeys of columns, each column present on every storey.
     expect(columns.length, uneven.columns.length * uneven.floors);
     for (final c in columns) {
-      final floor = levels.indexWhere((l) => (c.z1 - (l - uneven.slabThicknessM)).abs() < 1e-9);
+      final floor = levels.indexWhere(
+        (l) => (c.z1 - (l - uneven.slabThicknessM)).abs() < 1e-9,
+      );
       expect(floor, isNot(-1), reason: 'a column top is on a floor soffit');
       final below = floor == 0 ? 0.0 : levels[floor - 1];
-      expect(c.z0, closeTo(below, 1e-9), reason: 'a column stands on the floor below');
+      expect(
+        c.z0,
+        closeTo(below, 1e-9),
+        reason: 'a column stands on the floor below',
+      );
     }
   });
 
@@ -59,8 +66,14 @@ void main() {
     final beams = boxes.where((b) => b.kind == 'beam').toList();
     expect(beams, isNotEmpty);
     for (final b in beams) {
-      final onLevel = levels.any((l) => (b.z1 - (l - uneven.slabThicknessM)).abs() < 1e-9);
-      expect(onLevel, isTrue, reason: 'every beam soffit is on a floor of the model');
+      final onLevel = levels.any(
+        (l) => (b.z1 - (l - uneven.slabThicknessM)).abs() < 1e-9,
+      );
+      expect(
+        onLevel,
+        isTrue,
+        reason: 'every beam soffit is on a floor of the model',
+      );
       expect(b.z1, lessThanOrEqualTo(uneven.heightM + 1e-9));
     }
   });
@@ -77,12 +90,9 @@ void main() {
       expect(flat.levelOf(f), closeTo(want[f - 1], 1e-9));
     }
     final boxes = buildBuildingBoxes(flat);
-    final slabTops = boxes
-        .where((b) => b.kind == 'slab')
-        .map((b) => b.z1)
-        .toSet()
-        .toList()
-      ..sort();
+    final slabTops =
+        boxes.where((b) => b.kind == 'slab').map((b) => b.z1).toSet().toList()
+          ..sort();
     expect(slabTops.length, 3);
     for (var f = 0; f < 3; f++) {
       expect(slabTops[f], closeTo(want[f], 1e-9));

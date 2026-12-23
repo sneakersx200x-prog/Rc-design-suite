@@ -1,12 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/beam_design.dart';
-import 'package:astruct/column_engine.dart';
-import 'package:astruct/continuous_beam.dart';
-import 'package:astruct/report/beam_pdf.dart';
-import 'package:astruct/report/column_pdf.dart';
-import 'package:astruct/report/slab_pdf.dart';
-import 'package:astruct/slab_engine.dart';
-import 'package:astruct/slab_two_way.dart';
+import 'package:monsha/beam_design.dart';
+import 'package:monsha/column_engine.dart';
+import 'package:monsha/continuous_beam.dart';
+import 'package:monsha/report/beam_pdf.dart';
+import 'package:monsha/report/column_pdf.dart';
+import 'package:monsha/report/slab_pdf.dart';
+import 'package:monsha/slab_engine.dart';
+import 'package:monsha/slab_two_way.dart';
 
 // A page that prints one number in the strip, another in a note and a third in
 // the drawing has lost the reader's trust before he has read a single row. Each
@@ -38,7 +38,13 @@ void main() {
   });
 
   test('the slab sheet agrees with itself', () {
-    const inputs = SlabInputs(fcu: 30, fy: 400, cover: 20, barDiameter: 10, thickness: 140);
+    const inputs = SlabInputs(
+      fcu: 30,
+      fy: 400,
+      cover: 20,
+      barDiameter: 10,
+      thickness: 140,
+    );
     final d = designTwoWaySolid(
       shortSpan: 5.0,
       longSpan: 6.0,
@@ -73,7 +79,11 @@ void main() {
         config: design.config,
         group: g,
       );
-      expect(r.disagreements(), isEmpty, reason: '${g.code}: ${r.disagreements().join('; ')}');
+      expect(
+        r.disagreements(),
+        isEmpty,
+        reason: '${g.code}: ${r.disagreements().join('; ')}',
+      );
     }
   });
 }

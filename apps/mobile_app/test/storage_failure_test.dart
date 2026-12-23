@@ -3,10 +3,10 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:astruct/app_state.dart';
-import 'package:astruct/design/home_premium.dart';
-import 'package:astruct/project_store.dart';
-import 'package:astruct/report/report_action.dart';
+import 'package:monsha/app_state.dart';
+import 'package:monsha/design/home_premium.dart';
+import 'package:monsha/project_store.dart';
+import 'package:monsha/report/report_action.dart';
 
 // A failure has to say where it happened. Three defects cost five rounds
 // because the app fell back to memory and to nothing, silently; these tests

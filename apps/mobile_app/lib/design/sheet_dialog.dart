@@ -60,7 +60,9 @@ class SheetDialog extends StatelessWidget {
           decoration: BoxDecoration(
             color: MColors.navy900,
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: context.palette.fill.withValues(alpha: 0.12)),
+            border: Border.all(
+              color: context.palette.fill.withValues(alpha: 0.12),
+            ),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -134,7 +136,9 @@ class SheetDialog extends StatelessWidget {
                         fontSize: 10.5,
                         letterSpacing: _labelSpacing,
                         fontWeight: FontWeight.w700,
-                        color: danger ? const Color(0xFFFFB4AB) : context.palette.ink,
+                        color: danger
+                            ? const Color(0xFFFFB4AB)
+                            : context.palette.ink,
                       ),
                     ),
                   ),

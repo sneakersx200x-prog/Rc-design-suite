@@ -149,7 +149,12 @@ class SlabDxf {
     );
   }
 
-  void _section(DxfDocument doc, {required double x, required double y, required double lx}) {
+  void _section(
+    DxfDocument doc, {
+    required double x,
+    required double y,
+    required double lx,
+  }) {
     final t = design.thickness;
     doc.text(
       'SECTION',
@@ -172,8 +177,16 @@ class SlabDxf {
 
     final bottomShort = chooseBar(design.asPosShort);
     final topShort = chooseBar(design.asNegShort);
-    mat(y + coverMm + bottomShort.diameter / 2, bottomShort.diameter, bottomShort.spacingMm);
-    mat(y + t - coverMm - topShort.diameter / 2, topShort.diameter, topShort.spacingMm);
+    mat(
+      y + coverMm + bottomShort.diameter / 2,
+      bottomShort.diameter,
+      bottomShort.spacingMm,
+    );
+    mat(
+      y + t - coverMm - topShort.diameter / 2,
+      topShort.diameter,
+      topShort.spacingMm,
+    );
     // The two mats are named under the section, not against the sheet's edge:
     // a label on the border is a label that gets cut when the sheet is plotted
     // at a different scale.
@@ -217,11 +230,22 @@ class SlabDxf {
       at -= size * 1.8;
     }
 
-    row('$panel   ${_whole(lx)} x ${_whole(ly)} x ${_whole(design.thickness)}', size: 130);
-    row('As bottom short ${_whole(design.asPosShort)} mm2/m  ->  ${chooseBar(design.asPosShort).call}');
-    row('As bottom long  ${_whole(design.asPosLong)} mm2/m  ->  ${chooseBar(design.asPosLong).call}');
-    row('As top short    ${_whole(design.asNegShort)} mm2/m  ->  ${chooseBar(design.asNegShort).call}');
-    row('As top long     ${_whole(design.asNegLong)} mm2/m  ->  ${chooseBar(design.asNegLong).call}');
+    row(
+      '$panel   ${_whole(lx)} x ${_whole(ly)} x ${_whole(design.thickness)}',
+      size: 130,
+    );
+    row(
+      'As bottom short ${_whole(design.asPosShort)} mm2/m  ->  ${chooseBar(design.asPosShort).call}',
+    );
+    row(
+      'As bottom long  ${_whole(design.asPosLong)} mm2/m  ->  ${chooseBar(design.asPosLong).call}',
+    );
+    row(
+      'As top short    ${_whole(design.asNegShort)} mm2/m  ->  ${chooseBar(design.asNegShort).call}',
+    );
+    row(
+      'As top long     ${_whole(design.asNegLong)} mm2/m  ->  ${chooseBar(design.asNegLong).call}',
+    );
     row('As min ${_whole(design.asMin)} mm2/m');
   }
 

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/ld_rule.dart';
+import 'package:monsha/ld_rule.dart';
 
 // His ladder, checked against his own three cells: Bars L39, L40 and L41 on his
 // beam B12 at fcu 30, a 16 mm bottom bar, a 12 mm top bar and a 16 mm extra top

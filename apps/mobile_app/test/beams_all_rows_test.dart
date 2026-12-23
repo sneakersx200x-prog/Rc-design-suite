@@ -7,16 +7,22 @@ library;
 // the report quotes.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/eval/beam_sheet.dart';
-import 'package:astruct/eval/evaluator.dart';
-import 'package:astruct/eval/graph.dart';
-import 'package:astruct/eval/value.dart';
+import 'package:monsha/eval/beam_sheet.dart';
+import 'package:monsha/eval/evaluator.dart';
+import 'package:monsha/eval/graph.dart';
+import 'package:monsha/eval/value.dart';
+
 import 'support/xlsx_workbook.dart';
 
 void main() {
   test('every beam row: app against his stored values', () async {
-    final file = await XlsxWorkbook.load('/downloads/build334-de7afeb5.xlsx', only: {beamSheetName});
-    final asset = await Workbook.load('/workspace/rc_design_suite/tools/graph/build334.graph.tsv.gz');
+    final file = await XlsxWorkbook.load(
+      '/downloads/build334-de7afeb5.xlsx',
+      only: {beamSheetName},
+    );
+    final asset = await Workbook.load(
+      '/workspace/rc_design_suite/tools/graph/build334.graph.tsv.gz',
+    );
     final stored = file.sheet(beamSheetName);
     final ev = Evaluator(asset, beamSheetName);
 
@@ -44,7 +50,8 @@ void main() {
         } catch (_) {
           differ++;
           rowsWithDisagreement.add(r);
-          first ??= '$ref could not be computed; his file stores ${s.k == VK.num ? s.n : s.s}';
+          first ??=
+              '$ref could not be computed; his file stores ${s.k == VK.num ? s.n : s.s}';
           continue;
         }
         cells++;
@@ -57,15 +64,22 @@ void main() {
         if (same) {
           agree++;
         } else {
-          print('DIFF $ref his=${s.k == VK.num ? s.n : (s.s ?? '')} app=${mine.k == VK.num ? mine.n : (mine.s ?? '')}');
+          print(
+            'DIFF $ref his=${s.k == VK.num ? s.n : (s.s ?? '')} app=${mine.k == VK.num ? mine.n : (mine.s ?? '')}',
+          );
           differ++;
           rowsWithDisagreement.add(r);
-          first ??= '$ref: his file ${s.k == VK.num ? s.n : s.s}  app ${mine.k == VK.num ? mine.n : mine.s}';
+          first ??=
+              '$ref: his file ${s.k == VK.num ? s.n : s.s}  app ${mine.k == VK.num ? mine.n : mine.s}';
         }
       }
     }
-    print('beams: rows=${rows.length} cells=$cells agree=$agree differ=$differ not-stored=$missing');
-    print('rows with a disagreement: ${rowsWithDisagreement.length} -> ${rowsWithDisagreement.toList()..sort()}');
+    print(
+      'beams: rows=${rows.length} cells=$cells agree=$agree differ=$differ not-stored=$missing',
+    );
+    print(
+      'rows with a disagreement: ${rowsWithDisagreement.length} -> ${rowsWithDisagreement.toList()..sort()}',
+    );
     print('first disagreement: $first');
   });
 }

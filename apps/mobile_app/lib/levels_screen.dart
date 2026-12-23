@@ -105,10 +105,7 @@ class _LevelsScreenState extends State<LevelsScreen> {
       onTab: (i) => setState(() => _tab = i),
       children: [
         if (_tab == 0) ...[
-          const SectionLabel(
-            'The benchmark',
-            trailing: 'YOURS TO SET',
-          ),
+          const SectionLabel('The benchmark', trailing: 'YOURS TO SET'),
           SheetField(
             label: 'Mark, as it is called on site',
             unit: '',
@@ -283,8 +280,13 @@ class _SectionPainter extends CustomPainter {
     final bottom = levels.bottomOfFootingM;
     final roof = levels.roofLevelM;
     if (ngl == null || ffl == null || bottom == null || roof == null) {
-      _text(canvas, 'No levels yet: the survey has no ground floor reading.',
-          Offset(16, size.height / 2 - 8), muted, 11);
+      _text(
+        canvas,
+        'No levels yet: the survey has no ground floor reading.',
+        Offset(16, size.height / 2 - 8),
+        muted,
+        11,
+      );
       return;
     }
     final top = roof + 0.6;
@@ -308,12 +310,7 @@ class _SectionPainter extends CustomPainter {
     final dig = Paint()
       ..color = accent.withValues(alpha: 0.18)
       ..style = PaintingStyle.fill;
-    final digRect = Rect.fromLTRB(
-      midX - 52,
-      y(ngl),
-      midX + 52,
-      y(bottom),
-    );
+    final digRect = Rect.fromLTRB(midX - 52, y(ngl), midX + 52, y(bottom));
     canvas.drawRect(digRect, dig);
 
     // The footing.
@@ -326,7 +323,12 @@ class _SectionPainter extends CustomPainter {
       footing,
     );
     _tag(canvas, size, y(bottom), 'Bottom of footing ${levelText(bottom)}');
-    _tag(canvas, size, y(footingTop), 'Top of footing ${levelText(footingTop)}');
+    _tag(
+      canvas,
+      size,
+      y(footingTop),
+      'Top of footing ${levelText(footingTop)}',
+    );
 
     // The storeys, one line per floor and a soffit under each.
     final line = Paint()

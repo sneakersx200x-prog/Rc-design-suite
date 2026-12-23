@@ -6,11 +6,11 @@
 // them through a project file without touching the disk.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/app_state.dart';
-import 'package:astruct/project_store.dart';
-import 'package:astruct/stair_engine.dart';
-import 'package:astruct/stair_space.dart';
-import 'package:astruct/stairs_project.dart';
+import 'package:monsha/app_state.dart';
+import 'package:monsha/project_store.dart';
+import 'package:monsha/stair_engine.dart';
+import 'package:monsha/stair_space.dart';
+import 'package:monsha/stairs_project.dart';
 
 void main() {
   setUp(() {

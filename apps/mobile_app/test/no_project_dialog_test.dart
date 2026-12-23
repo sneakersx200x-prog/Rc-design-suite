@@ -2,11 +2,11 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:astruct/app_state.dart';
-import 'package:astruct/dxf/dxf_export_button.dart';
-import 'package:astruct/projects_screen.dart';
-import 'package:astruct/report/export_button.dart';
-import 'package:astruct/report/no_project_dialog.dart';
+import 'package:monsha/app_state.dart';
+import 'package:monsha/dxf/dxf_export_button.dart';
+import 'package:monsha/projects_screen.dart';
+import 'package:monsha/report/export_button.dart';
+import 'package:monsha/report/no_project_dialog.dart';
 
 // A refusal with no way forward is a dead end. With no project open the export
 // button says so and offers the button that opens one.

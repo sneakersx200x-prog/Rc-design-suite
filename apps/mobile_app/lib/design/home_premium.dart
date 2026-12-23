@@ -296,9 +296,9 @@ class _HomePremiumState extends State<HomePremium> {
                           title: tr('Charts'),
                           subtitle: tr('Interaction, live'),
                           icon: Icons.show_chart,
-                          onTap: () => Navigator.of(context).push(
-                            appRoute<void>((_) => const ChartsScreen()),
-                          ),
+                          onTap: () => Navigator.of(
+                            context,
+                          ).push(appRoute<void>((_) => const ChartsScreen())),
                         ),
                       ),
                     ],

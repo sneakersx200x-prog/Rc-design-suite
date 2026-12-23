@@ -1,9 +1,9 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/app_state.dart';
-import 'package:astruct/footings_project.dart';
-import 'package:astruct/project_store.dart';
+import 'package:monsha/app_state.dart';
+import 'package:monsha/footings_project.dart';
+import 'package:monsha/project_store.dart';
 
 // The footings are the project's data. Before this they lived in one instance
 // in memory, so closing the app and opening it again put the starter columns
@@ -54,8 +54,10 @@ void main() {
     p.setValue('footings', 'list', '{"not":"a list"}');
     AppState.instance.project = p;
     AppState.instance.adoptFootings();
-    expect(FootingsProject.shared.columns.length,
-        FootingsProject().columns.length);
+    expect(
+      FootingsProject.shared.columns.length,
+      FootingsProject().columns.length,
+    );
     // A string that is not a readable list is not the project's footings, so
     // nothing is drawn from it either.
     expect(AppState.instance.projectHasFootings, isFalse);

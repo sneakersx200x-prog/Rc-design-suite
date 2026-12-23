@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/building_model.dart';
-import 'package:astruct/levels.dart';
+import 'package:monsha/building_model.dart';
+import 'package:monsha/levels.dart';
 
 // The arithmetic is worked by hand on the defaults, not read back from the
 // engine: a test that asks the code what the code does proves nothing. The
@@ -48,9 +48,7 @@ void main() {
 
   test('moving the benchmark moves every level by the same amount', () {
     final before = defaults();
-    final after = defaults(
-      input: const LevelsInput(benchmarkLevelM: 13.000),
-    );
+    final after = defaults(input: const LevelsInput(benchmarkLevelM: 13.000));
     // The benchmark moved 0.5 m, so every level is 0.5 m higher and none of
     // the differences between them moves at all.
     expect(

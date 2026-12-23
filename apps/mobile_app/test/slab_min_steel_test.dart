@@ -13,8 +13,8 @@
 // the sheet now read it the same way.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/slab_engine.dart';
-import 'package:astruct/slab_two_way.dart';
+import 'package:monsha/slab_engine.dart';
+import 'package:monsha/slab_two_way.dart';
 
 const t = 140.0;
 

@@ -7,9 +7,9 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:astruct/app_state.dart';
-import 'package:astruct/project_store.dart';
-import 'package:astruct/projects_screen.dart';
+import 'package:monsha/app_state.dart';
+import 'package:monsha/project_store.dart';
+import 'package:monsha/projects_screen.dart';
 
 void main() {
   testWidgets('the rename box opens with the old name selected', (t) async {

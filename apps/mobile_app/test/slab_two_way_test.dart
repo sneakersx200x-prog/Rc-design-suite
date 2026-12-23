@@ -3,7 +3,7 @@
 // fcu 25). Every expected value below is the workbook's cell, not a rounded
 // restatement of it.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/slab_two_way.dart';
+import 'package:monsha/slab_two_way.dart';
 
 void main() {
   final d = designTwoWaySolid(

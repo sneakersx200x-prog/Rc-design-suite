@@ -2,11 +2,11 @@
 // section works out for itself is a count that can drift from the table beside
 // it, and the bender reads the section.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/report/stair_pdf.dart';
-import 'package:astruct/stair_detailing.dart';
-import 'package:astruct/stair_drawings.dart';
-import 'package:astruct/stair_engine.dart';
-import 'package:astruct/stair_space.dart';
+import 'package:monsha/report/stair_pdf.dart';
+import 'package:monsha/stair_detailing.dart';
+import 'package:monsha/stair_drawings.dart';
+import 'package:monsha/stair_engine.dart';
+import 'package:monsha/stair_space.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -39,7 +39,8 @@ void main() {
       expect(
         labels,
         contains('As ${fl.design.asRequired.round()}'),
-        reason: 'flight ${fl.index}: the section must print the area the '
+        reason:
+            'flight ${fl.index}: the section must print the area the '
             'engine asked for',
       );
     }

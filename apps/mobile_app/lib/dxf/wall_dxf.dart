@@ -55,7 +55,13 @@ class WallDxf {
   /// The wall seen from its face: outline, the steel requirement as a grid, and
   /// the two dimensions.
   void _elevation(DxfDocument doc, {required double l, required double h}) {
-    doc.text('ELEVATION', x: 0, y: h + 320, heightMm: 120, layer: DxfLayers.text);
+    doc.text(
+      'ELEVATION',
+      x: 0,
+      y: h + 320,
+      heightMm: 120,
+      layer: DxfLayers.text,
+    );
     doc.rect(0, 0, l, h, layer: DxfLayers.concrete);
 
     // No steel grid is drawn. The engine states an area per face and chooses no
@@ -80,8 +86,19 @@ class WallDxf {
   }
 
   /// The wall in plan: its thickness and its length, with the two faces named.
-  void _plan(DxfDocument doc, {required double t, required double l, required double y}) {
-    doc.text('PLAN', x: 0, y: y + t + 320, heightMm: 120, layer: DxfLayers.text);
+  void _plan(
+    DxfDocument doc, {
+    required double t,
+    required double l,
+    required double y,
+  }) {
+    doc.text(
+      'PLAN',
+      x: 0,
+      y: y + t + 320,
+      heightMm: 120,
+      layer: DxfLayers.text,
+    );
     doc.rect(0, y, l, t, layer: DxfLayers.concrete);
     doc.dimension(
       a: DxfPoint(0, y),
@@ -106,12 +123,24 @@ class WallDxf {
       at -= size * 1.8;
     }
 
-    row('${wall.input.id}   ${_whole(l)} x ${_whole(h)} x ${_whole(t)}', size: 200);
-    row('As per face: ${wall.asPerFace == null ? 'not computed' : '${_whole(wall.asPerFace!)} mm2/m'}');
-    row('As provided: ${wall.asProvided == null ? 'none' : '${_whole(wall.asProvided!)} mm2/m'}');
-    row('As min: ${wall.asMin == null ? 'not computed' : '${_whole(wall.asMin!)} mm2/m'}');
+    row(
+      '${wall.input.id}   ${_whole(l)} x ${_whole(h)} x ${_whole(t)}',
+      size: 200,
+    );
+    row(
+      'As per face: ${wall.asPerFace == null ? 'not computed' : '${_whole(wall.asPerFace!)} mm2/m'}',
+    );
+    row(
+      'As provided: ${wall.asProvided == null ? 'none' : '${_whole(wall.asProvided!)} mm2/m'}',
+    );
+    row(
+      'As min: ${wall.asMin == null ? 'not computed' : '${_whole(wall.asMin!)} mm2/m'}',
+    );
     row('Slenderness: ${wall.slendernessCheck}');
-    row('STEEL: the engine states the area per face and chooses no diameter or', size: 90);
+    row(
+      'STEEL: the engine states the area per face and chooses no diameter or',
+      size: 90,
+    );
     row('spacing, so no bar is drawn here until it does.', size: 90);
   }
 

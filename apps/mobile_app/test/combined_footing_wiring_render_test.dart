@@ -11,8 +11,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:astruct/combined_footing_project.dart';
-import 'package:astruct/combined_footing_screen.dart';
+import 'package:monsha/combined_footing_project.dart';
+import 'package:monsha/combined_footing_screen.dart';
 
 Future<void> _loadFonts() async {
   for (final e in {

@@ -6,14 +6,20 @@ library;
 // Reads his workbook from /downloads to print a header row into the build log.
 // Not a guard: it is skipped by the default run, which has no copy of his file.
 import 'package:flutter_test/flutter_test.dart';
+
 import 'support/xlsx_workbook.dart';
 
 void main() {
   test('slabs header rows', () async {
-    final wb = await XlsxWorkbook.load('/downloads/build334-de7afeb5.xlsx', only: {'البلاطات Slabs'});
+    final wb = await XlsxWorkbook.load(
+      '/downloads/build334-de7afeb5.xlsx',
+      only: {'البلاطات Slabs'},
+    );
     final s = wb.sheet('البلاطات Slabs');
     for (var r = 1; r <= 23; r++) {
-      final keys = s.keys.where((k) => RegExp('^[A-Z]{1,2}$r\$').hasMatch(k)).toList();
+      final keys = s.keys
+          .where((k) => RegExp('^[A-Z]{1,2}$r\$').hasMatch(k))
+          .toList();
       final out = <String>[];
       for (final k in keys) {
         final v = s[k]!.cached;

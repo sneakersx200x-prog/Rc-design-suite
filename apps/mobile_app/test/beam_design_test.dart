@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/beam_design.dart';
-import 'package:astruct/continuous_beam.dart';
+import 'package:monsha/beam_design.dart';
+import 'package:monsha/continuous_beam.dart';
 
 void main() {
   final line = ContinuousBeam([
@@ -27,17 +27,33 @@ void main() {
   test('fire is not evaluated when the period is explicitly unset, and says so', () {
     // Two hours is the app's default now that he has set it, so an unset
     // period has to be passed as null on purpose, and then it is not evaluated.
-    final d = designBeamLine(line, const BeamDesignInputs(firePeriodHours: null));
+    final d = designBeamLine(
+      line,
+      const BeamDesignInputs(firePeriodHours: null),
+    );
     expect(d.fireLine, contains('not evaluated'));
     expect(d.fireLine, contains('none assumed'));
   });
 
-  test('the 2 hour row is the one transcribed, and anything else is REVIEW', () {
-    expect(designBeamLine(line, const BeamDesignInputs(firePeriodHours: 2)).fireLine,
-        contains('30 mm'));
-    expect(designBeamLine(line, const BeamDesignInputs(firePeriodHours: 1)).fireLine,
-        contains('REVIEW'));
-  });
+  test(
+    'the 2 hour row is the one transcribed, and anything else is REVIEW',
+    () {
+      expect(
+        designBeamLine(
+          line,
+          const BeamDesignInputs(firePeriodHours: 2),
+        ).fireLine,
+        contains('30 mm'),
+      );
+      expect(
+        designBeamLine(
+          line,
+          const BeamDesignInputs(firePeriodHours: 1),
+        ).fireLine,
+        contains('REVIEW'),
+      );
+    },
+  );
 
   test('a heavier line never gets a shallower section', () {
     var previous = 0.0;

@@ -193,10 +193,11 @@ class ColumnDxf {
 
     // The bars of the face the section shows: the bottom row of the section,
     // carried up both shown lengths at the same positions.
-    final faceBars = drawing.bars
-        .where((bar) => (bar.yMm - drawing.barCentreInsetMm).abs() < 0.001)
-        .toList()
-      ..sort((p, q) => p.xMm.compareTo(q.xMm));
+    final faceBars =
+        drawing.bars
+            .where((bar) => (bar.yMm - drawing.barCentreInsetMm).abs() < 0.001)
+            .toList()
+          ..sort((p, q) => p.xMm.compareTo(q.xMm));
     for (final bar in faceBars) {
       final bx = x + bar.xMm;
       doc.line(bx, y, bx, y + view.breakStartDrawnMm, layer: DxfLayers.bars);
@@ -348,15 +349,19 @@ class ColumnDxf {
   }) {
     final amp = math.min(width * 0.22, 110.0);
     final step = width / 6;
-    doc.polyline([
-      DxfPoint(x - 60, at),
-      DxfPoint(x + step, at + amp),
-      DxfPoint(x + step * 2, at - amp),
-      DxfPoint(x + step * 3, at + amp),
-      DxfPoint(x + step * 4, at - amp),
-      DxfPoint(x + step * 5, at + amp),
-      DxfPoint(x + width + 60, at),
-    ], layer: DxfLayers.concrete, closed: false);
+    doc.polyline(
+      [
+        DxfPoint(x - 60, at),
+        DxfPoint(x + step, at + amp),
+        DxfPoint(x + step * 2, at - amp),
+        DxfPoint(x + step * 3, at + amp),
+        DxfPoint(x + step * 4, at - amp),
+        DxfPoint(x + step * 5, at + amp),
+        DxfPoint(x + width + 60, at),
+      ],
+      layer: DxfLayers.concrete,
+      closed: false,
+    );
   }
 
   /// The levels a link is drawn at, in true millimetres from the base: the end
@@ -489,8 +494,20 @@ class ColumnDxf {
     // shoulder to the words.
     final coverAt = DxfPoint(x + b - drawing.coverMm / 2, y + h);
     final shoulder = DxfPoint(x + b + 220, y + h + 240);
-    doc.line(coverAt.x, coverAt.y, shoulder.x, shoulder.y, layer: DxfLayers.dims);
-    doc.line(shoulder.x, shoulder.y, shoulder.x + 140, shoulder.y, layer: DxfLayers.dims);
+    doc.line(
+      coverAt.x,
+      coverAt.y,
+      shoulder.x,
+      shoulder.y,
+      layer: DxfLayers.dims,
+    );
+    doc.line(
+      shoulder.x,
+      shoulder.y,
+      shoulder.x + 140,
+      shoulder.y,
+      layer: DxfLayers.dims,
+    );
     doc.solid(
       DxfPoint(coverAt.x, coverAt.y),
       DxfPoint(coverAt.x + 22, coverAt.y + 6),
@@ -600,8 +617,7 @@ class _BrokenElevation {
   /// about its proportions for no gain.
   double get _bottom => math.min(ColumnDxf.shownBottomMm, heightMm);
   double get _top => math.min(ColumnDxf.shownTopMm, heightMm);
-  double get _gap =>
-      heightMm > _bottom + _top ? ColumnDxf.breakGapMm : 0.0;
+  double get _gap => heightMm > _bottom + _top ? ColumnDxf.breakGapMm : 0.0;
 
   bool get broken => _gap > 0;
 
@@ -626,7 +642,6 @@ class _BrokenElevation {
   }
 }
 
-
 /// The lap factor from ECP 203-2025 Table 4-9, in multiples of the bar's
 /// diameter. Tension and compression are different columns of that table and a
 /// lap is one or the other, never both.
@@ -645,11 +660,7 @@ class _BrokenElevation {
 ///
 /// Null means the table does not permit the combination - a cell that is a dash
 /// is not a zero, and it does not go on a sheet as a number.
-double? lapFactor(
-  double fcu,
-  double fy, {
-  bool tension = true,
-}) {
+double? lapFactor(double fcu, double fy, {bool tension = true}) {
   if (fy >= 450) {
     if (!tension) return 40;
     if (fcu < 25) return null; // fy 500 is not permitted at fcu 20

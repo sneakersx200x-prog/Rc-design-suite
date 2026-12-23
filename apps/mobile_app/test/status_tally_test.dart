@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/design/widgets.dart';
-import 'package:astruct/slab_engine.dart';
+import 'package:monsha/design/widgets.dart';
+import 'package:monsha/slab_engine.dart';
 
 // One row, one verdict, and the verdict is the worst thing on it. These are the
 // rules the workbook's own status cells are read by, so the app and the sheet

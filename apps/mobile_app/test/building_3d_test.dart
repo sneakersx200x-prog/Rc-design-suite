@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/building_model.dart';
-import 'package:astruct/design/building_3d.dart';
+import 'package:monsha/building_model.dart';
+import 'package:monsha/design/building_3d.dart';
 
 // The picture is only worth looking at if the geometry under it is real, and if
 // it is his geometry. So the things the eye cannot check are checked here: every
@@ -43,8 +43,11 @@ void main() {
         0,
         (a, b) => a + (b.x1 - b.x0) * (b.y1 - b.y0),
       );
-      expect(area, closeTo(model.widthM * model.depthM, 1e-6),
-          reason: 'floor $f is short of the area he entered');
+      expect(
+        area,
+        closeTo(model.widthM * model.depthM, 1e-6),
+        reason: 'floor $f is short of the area he entered',
+      );
     }
   });
 
@@ -52,13 +55,22 @@ void main() {
     for (final b in buildBuildingBoxes(model)) {
       final cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
       expect(cx, greaterThanOrEqualTo(-1e-6));
-      expect(cx, lessThanOrEqualTo(model.widthM + 1e-6),
-          reason: '${b.kind} stands past his width');
+      expect(
+        cx,
+        lessThanOrEqualTo(model.widthM + 1e-6),
+        reason: '${b.kind} stands past his width',
+      );
       expect(cy, greaterThanOrEqualTo(-1e-6));
-      expect(cy, lessThanOrEqualTo(model.depthM + 1e-6),
-          reason: '${b.kind} stands past his depth');
-      expect(b.z1, lessThanOrEqualTo(model.heightM + 1e-6),
-          reason: '${b.kind} reaches above his height');
+      expect(
+        cy,
+        lessThanOrEqualTo(model.depthM + 1e-6),
+        reason: '${b.kind} stands past his depth',
+      );
+      expect(
+        b.z1,
+        lessThanOrEqualTo(model.heightM + 1e-6),
+        reason: '${b.kind} reaches above his height',
+      );
     }
   });
 
@@ -68,11 +80,15 @@ void main() {
     // a footing he designed.
     const fromInput = {'column', 'beam', 'slab', 'wall', 'footing'};
     final kinds = buildBuildingBoxes(model).map((b) => b.kind).toSet();
-    expect(kinds.difference(fromInput), isEmpty,
-        reason: 'the drawing carries elements that are not his');
+    expect(
+      kinds.difference(fromInput),
+      isEmpty,
+      reason: 'the drawing carries elements that are not his',
+    );
     // One column box per column per storey, computed, not written down.
-    final columnBoxes =
-        buildBuildingBoxes(model).where((b) => b.kind == 'column').length;
+    final columnBoxes = buildBuildingBoxes(model)
+        .where((b) => b.kind == 'column')
+        .length;
     expect(columnBoxes, model.columns.length * model.floors);
     // And a model with no walls and no footings draws none.
     final boxes = buildBuildingBoxes(model);
@@ -121,12 +137,9 @@ void main() {
       storeyHeightM: 3.0,
       storeyHeights: const [3.0, 3.6, 3.0],
     );
-    final levels = buildBuildingBoxes(uneven)
-        .where((b) => b.kind == 'slab')
-        .map((b) => b.z1)
-        .toSet()
-        .toList()
-      ..sort();
+    final levels = buildBuildingBoxes(
+      uneven,
+    ).where((b) => b.kind == 'slab').map((b) => b.z1).toSet().toList()..sort();
     expect(levels.length, 3);
     expect(levels[0], closeTo(3.0, 1e-6));
     expect(levels[1], closeTo(6.6, 1e-6));

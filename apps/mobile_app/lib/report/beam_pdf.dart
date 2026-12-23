@@ -421,8 +421,14 @@ class BeamPdfReport {
       canvas.fillPath();
     }
 
-    row(call.bottom, oy + cover + inputs.stirrupMm * scale + call.bottom.diaMm * scale / 2);
-    row(call.top, oy + ht - cover - inputs.stirrupMm * scale - call.top.diaMm * scale / 2);
+    row(
+      call.bottom,
+      oy + cover + inputs.stirrupMm * scale + call.bottom.diaMm * scale / 2,
+    );
+    row(
+      call.top,
+      oy + ht - cover - inputs.stirrupMm * scale - call.top.diaMm * scale / 2,
+    );
 
     final font = PdfTtfFont(doc.document, ReportFonts.current!.latinBytes);
     canvas

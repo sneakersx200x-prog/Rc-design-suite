@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:astruct/dxf/column_dxf.dart' show DxfLayers, addElementLayers;
-import 'package:astruct/dxf/dxf_document.dart';
+import 'package:monsha/dxf/column_dxf.dart' show DxfLayers, addElementLayers;
+import 'package:monsha/dxf/dxf_document.dart';
 
 import 'dxf_guard.dart';
 

@@ -3,9 +3,9 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:astruct/app_state.dart';
-import 'package:astruct/project_store.dart';
-import 'package:astruct/slab_screen.dart';
+import 'package:monsha/app_state.dart';
+import 'package:monsha/project_store.dart';
+import 'package:monsha/slab_screen.dart';
 
 // The thickness can be changed on two screens. He changed it on one, came back
 // to the other, and saw the old number, which reads as "the edit reverted".

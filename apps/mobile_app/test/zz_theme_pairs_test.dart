@@ -7,15 +7,16 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:astruct/analysis_screen.dart';
-import 'package:astruct/app_state.dart';
-import 'package:astruct/design/home_premium.dart';
-import 'package:astruct/design/system/tokens.dart';
-import 'package:astruct/loads_screen.dart';
-import 'package:astruct/plan_screen.dart';
-import 'package:astruct/project_store.dart';
-import 'package:astruct/projects_screen.dart';
-import 'package:astruct/reports_screen.dart';
+import 'package:monsha/analysis_screen.dart';
+import 'package:monsha/app_state.dart';
+import 'package:monsha/design/home_premium.dart';
+import 'package:monsha/design/system/tokens.dart';
+import 'package:monsha/loads_screen.dart';
+import 'package:monsha/plan_screen.dart';
+import 'package:monsha/project_store.dart';
+import 'package:monsha/projects_screen.dart';
+import 'package:monsha/reports_screen.dart';
+
 import 'app_frame.dart';
 
 // Every main screen in both themes, so a colour that only works in one of them

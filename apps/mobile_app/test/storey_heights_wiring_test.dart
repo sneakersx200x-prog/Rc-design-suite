@@ -1,8 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/building_model.dart';
-import 'package:astruct/line_frame.dart';
+import 'package:monsha/building_model.dart';
+import 'package:monsha/line_frame.dart';
 
 // One defect, one guard.
 //
@@ -32,7 +32,9 @@ void main() {
       storeyHeights: const [3.0, 4.5, 3.2],
     );
     final line = model.beamLines.first;
-    final mesh = buildLineFrame(model, line, [for (final _ in line.beams) 20.0]);
+    final mesh = buildLineFrame(model, line, [
+      for (final _ in line.beams) 20.0,
+    ]);
     // Every node's elevation is the model's own level for that storey: with
     // equal heights this is the old l x height, and with unequal ones it is
     // the building he entered.

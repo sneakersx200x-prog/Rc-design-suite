@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/beam_loads.dart';
-import 'package:astruct/building_model.dart';
-import 'package:astruct/column_engine.dart';
+import 'package:monsha/beam_loads.dart';
+import 'package:monsha/building_model.dart';
+import 'package:monsha/column_engine.dart';
 
 // His per-floor column reaction is the frame's support reaction times the
 // beam's own reaction correction factor (Beams!AE), a load-pattern ratio. These
@@ -15,13 +15,21 @@ void main() {
     for (final line in model.beamLines) {
       final d = designBeamLineWithLoads(model, line);
       final dead = d.designLoadKNm - d.slabLoadKNm;
-      expect(d.reactionFactor,
-          closeTo((dead + d.shearLoadKNm) / (dead + d.slabLoadKNm), 1e-12),
-          reason: '${line.name}: (dead + Q) / (dead + P)');
-      expect(d.reactionFactor, lessThanOrEqualTo(1.0),
-          reason: '${line.name}: Q is the lower of the two panel loads');
-      expect(d.reactionFactor, greaterThan(0.5),
-          reason: '${line.name}: a factor near zero would mean a wrong term');
+      expect(
+        d.reactionFactor,
+        closeTo((dead + d.shearLoadKNm) / (dead + d.slabLoadKNm), 1e-12),
+        reason: '${line.name}: (dead + Q) / (dead + P)',
+      );
+      expect(
+        d.reactionFactor,
+        lessThanOrEqualTo(1.0),
+        reason: '${line.name}: Q is the lower of the two panel loads',
+      );
+      expect(
+        d.reactionFactor,
+        greaterThan(0.5),
+        reason: '${line.name}: a factor near zero would mean a wrong term',
+      );
     }
   });
 
@@ -30,15 +38,18 @@ void main() {
     // his own beam self weight, so a small difference is expected and is
     // reported, not tuned away.
     final x2 = designBeamLineWithLoads(
-        model, model.beamLines.firstWhere((l) => l.name == 'X2'));
+      model,
+      model.beamLines.firstWhere((l) => l.name == 'X2'),
+    );
     final y3 = designBeamLineWithLoads(
-        model, model.beamLines.firstWhere((l) => l.name == 'Y3'));
+      model,
+      model.beamLines.firstWhere((l) => l.name == 'Y3'),
+    );
     expect(x2.reactionFactor, closeTo(0.769316, 0.005));
     expect(y3.reactionFactor, closeTo(0.888881, 0.005));
   });
 
-  test('the factor is what the reaction is scaled by, not a display value',
-      () {
+  test('the factor is what the reaction is scaled by, not a display value', () {
     // The reaction is the beam's own envelope times the factor, so changing the
     // factor changes the reaction. Held here by recomputing both.
     final design = modelColumnDesign(model);
@@ -47,13 +58,21 @@ void main() {
     final dx = designBeamLineWithLoads(model, x2);
     final dy = designBeamLineWithLoads(model, y3);
     final c8 = design.groups.firstWhere((g) => g.code == 'C8-G1');
-    final raw = reactionEnvelope(x2, dx.designLoadKNm)[2] +
+    final raw =
+        reactionEnvelope(x2, dx.designLoadKNm)[2] +
         reactionEnvelope(y3, dy.designLoadKNm)[1];
-    expect(c8.reactionKN, lessThan(raw),
-        reason: 'both factors are below 1, so they must take the reaction down');
-    expect(c8.reactionKN, closeTo(
+    expect(
+      c8.reactionKN,
+      lessThan(raw),
+      reason: 'both factors are below 1, so they must take the reaction down',
+    );
+    expect(
+      c8.reactionKN,
+      closeTo(
         reactionEnvelope(x2, dx.designLoadKNm)[2] * dx.reactionFactor +
             reactionEnvelope(y3, dy.designLoadKNm)[1] * dy.reactionFactor,
-        1e-6));
+        1e-6,
+      ),
+    );
   });
 }

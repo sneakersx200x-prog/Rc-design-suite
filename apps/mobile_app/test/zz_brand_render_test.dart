@@ -6,10 +6,10 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:astruct/design/home_premium.dart';
-import 'package:astruct/design/splash_screen.dart';
-import 'package:astruct/design/system/tokens.dart';
-import 'package:astruct/ownership.dart';
+import 'package:monsha/design/home_premium.dart';
+import 'package:monsha/design/splash_screen.dart';
+import 'package:monsha/design/system/tokens.dart';
+import 'package:monsha/ownership.dart';
 
 Future<void> _fonts() async {
   final icons = File(

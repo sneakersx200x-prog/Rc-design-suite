@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:astruct/design/pi_extension_rows.dart';
-import 'package:astruct/pi_extension.dart';
+import 'package:monsha/design/pi_extension_rows.dart';
+import 'package:monsha/pi_extension.dart';
 
 import 'app_frame.dart';
 

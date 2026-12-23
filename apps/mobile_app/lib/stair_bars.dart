@@ -31,7 +31,8 @@ class StairBarCall {
   /// The design's area per metre this call has to carry, mm2/m.
   final double fromAreaMm2;
 
-  String get call => 'phi ${diaMm.toStringAsFixed(0)} @ '
+  String get call =>
+      'phi ${diaMm.toStringAsFixed(0)} @ '
       '${spacingMm.toStringAsFixed(0)} c/c';
 
   /// The area this call actually puts in the section, mm2/m: one bar's area
@@ -44,7 +45,8 @@ class StairBarCall {
   /// True when the call carries at least the area it was made for.
   bool get satisfiesDesign => providedMm2 + 1e-9 >= fromAreaMm2;
 
-  String get withArea => '$call  (${providedMm2.toStringAsFixed(0)} mm2/m '
+  String get withArea =>
+      '$call  (${providedMm2.toStringAsFixed(0)} mm2/m '
       'provided, ${fromAreaMm2.toStringAsFixed(0)} required)';
 }
 
@@ -54,12 +56,13 @@ class StairBars {
 
   /// The main bars: the engine already chose this spacing for the diameter the
   /// input holds, so the call is the engine's, not this file's.
-  static StairBarCall main(StairInput input, StairResult design) => StairBarCall(
-    what: 'MAIN',
-    diaMm: input.barMm,
-    spacingMm: design.spacingMm,
-    fromAreaMm2: design.asProvided,
-  );
+  static StairBarCall main(StairInput input, StairResult design) =>
+      StairBarCall(
+        what: 'MAIN',
+        diaMm: input.barMm,
+        spacingMm: design.spacingMm,
+        fromAreaMm2: design.asProvided,
+      );
 
   /// The distribution bars: the engine's area, carried on a bar one size down
   /// from the main steel (8 mm when the main steel is 10 or more), at no more

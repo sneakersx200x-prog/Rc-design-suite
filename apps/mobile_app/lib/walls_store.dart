@@ -59,12 +59,7 @@ void saveWalls(List<WallInput> walls) {
           'id': w.id,
           // The place, when the row has one. A row without it stays without it,
           // so the file says what the engineer has not decided yet.
-          if (w.placed) ...{
-            'x0': w.x0,
-            'y0': w.y0,
-            'x1': w.x1,
-            'y1': w.y1,
-          },
+          if (w.placed) ...{'x0': w.x0, 'y0': w.y0, 'x1': w.x1, 'y1': w.y1},
           't': w.t,
           'L': w.length,
           'H': w.height,

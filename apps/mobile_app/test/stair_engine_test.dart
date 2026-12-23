@@ -10,10 +10,9 @@
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/stair_engine.dart';
+import 'package:monsha/stair_engine.dart';
 
 void main() {
-
   // His sheet's own case: 300 going, 175 riser, 10 goings, 1.2 m wide,
   // 150 mm waist, 200 mm bearing, 3500 mm centres, simply supported, static,
   // 1.5 finishes, 3.0 live, fcu 25, fy 400, 12 mm bars, 20 mm cover.
@@ -57,7 +56,11 @@ void main() {
     expect(r.topMesh, closeTo(0, 1e-9), reason: 'C47');
     expect(r.distribution, closeTo(452.38934211693, 1e-6), reason: 'C48');
     // C49 is a third of the midspan bottom steel, so it follows C42 down.
-    expect(r.bottomAtSupports, closeTo(134.34338447269351, 1e-6), reason: 'C49');
+    expect(
+      r.bottomAtSupports,
+      closeTo(134.34338447269351, 1e-6),
+      reason: 'C49',
+    );
 
     // The step-strip case (ref. pp.18-19): one going wide, one metre along the
     // slope. Every number here is the per-metre number times the going, and the
@@ -152,9 +155,8 @@ void typesAndLd() {
     final sl = math.sqrt(r * r + go * go);
     final perStep = (t / 1000) * (sl / 1000) * gamma;
     final perM2 = perStep / (go / 1000);
-    final engine = StairEngine.run(
-      const StairInput(type: StairType.sawTooth),
-    ).selfWeightKnm2;
+    final engine = StairEngine.run(const StairInput(type: StairType.sawTooth))
+        .selfWeightKnm2;
     expect(engine, closeTo(perM2, 0.01));
     expect(perM2, closeTo(4.17, 0.01));
     expect(perStep, closeTo(1.25, 0.01));

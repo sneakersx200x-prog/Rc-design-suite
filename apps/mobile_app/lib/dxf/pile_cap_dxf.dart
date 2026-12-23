@@ -102,7 +102,12 @@ class PileCapDxf {
     );
   }
 
-  void _section(DxfDocument doc, {required double x, required double y, required double l}) {
+  void _section(
+    DxfDocument doc, {
+    required double x,
+    required double y,
+    required double l,
+  }) {
     final i = design.i;
     final t = i.thicknessMm;
     doc.text(
@@ -143,7 +148,12 @@ class PileCapDxf {
       final used = (count - 1) * spacing;
       final start = i.coverMm + (l - 2 * i.coverMm - used) / 2;
       for (var k = 0; k < count; k++) {
-        doc.circle(x + start + spacing * k, atY, dia / 2, layer: DxfLayers.bars);
+        doc.circle(
+          x + start + spacing * k,
+          atY,
+          dia / 2,
+          layer: DxfLayers.bars,
+        );
       }
     }
 
@@ -193,14 +203,21 @@ class PileCapDxf {
       at -= size * 1.8;
     }
 
-    row('$name   ${_whole(l)} x ${_whole(w)} x ${_whole(design.i.thicknessMm)}', size: 130);
+    row(
+      '$name   ${_whole(l)} x ${_whole(w)} x ${_whole(design.i.thicknessMm)}',
+      size: 130,
+    );
     row('PILES: ${design.i.pileCount} phi ${_whole(design.i.pileDiameterMm)}');
-    row('BARS: ${design.barsX} phi ${_whole(design.i.bottomBarMm)} @ ${_whole(design.spacingX)}');
+    row(
+      'BARS: ${design.barsX} phi ${_whole(design.i.bottomBarMm)} @ ${_whole(design.spacingX)}',
+    );
     row('As provided = ${_whole(design.asPerMetre)} mm2/m');
     // The cover is on the sheet because it is what the mat is set from, and a
     // cap drawn without it is a cap whose steel has no stated depth.
     row('COVER: ${_whole(design.i.coverMm)} mm');
-    row('COLUMN: ${_whole(design.i.columnXMm)} x ${_whole(design.i.columnYMm)}');
+    row(
+      'COLUMN: ${_whole(design.i.columnXMm)} x ${_whole(design.i.columnYMm)}',
+    );
   }
 
   void _title(DxfDocument doc, {required double width}) {

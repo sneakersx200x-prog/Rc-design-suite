@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/beam_loads.dart';
-import 'package:astruct/building_model.dart';
+import 'package:monsha/beam_loads.dart';
+import 'package:monsha/building_model.dart';
 
 // Every steel row on the card is sized from the moment the card prints beside
 // it, and every stirrup row from the shear it prints. This file recomputes
@@ -15,7 +15,13 @@ import 'package:astruct/building_model.dart';
 // included the wall, and the top steel was sized from the pinned end supports
 // while the card printed the interior hogging.
 
-double _asRequired(double momentKNm, double bMm, double dMm, double fcu, double fy) {
+double _asRequired(
+  double momentKNm,
+  double bMm,
+  double dMm,
+  double fcu,
+  double fy,
+) {
   final fcd = 0.67 * fcu / 1.5;
   final fyd = fy / 1.15;
   final m = momentKNm * 1e6;
@@ -33,8 +39,12 @@ void main() {
 
   test('the top steel carries the hogging the card prints', () {
     final need = _asRequired(d.hoggingKNm, d.widthMm, d.dTopMm, 25, 400);
-    expect(d.asNegMm2, greaterThanOrEqualTo(0.96 * need),
-        reason: 'hogging ${d.hoggingKNm} kN.m needs $need mm2, card says ${d.asNegMm2}');
+    expect(
+      d.asNegMm2,
+      greaterThanOrEqualTo(0.96 * need),
+      reason:
+          'hogging ${d.hoggingKNm} kN.m needs $need mm2, card says ${d.asNegMm2}',
+    );
     // And the moment it was sized from is the one it prints.
     expect(d.hoggingKNm, closeTo(line.result.maxHogging.abs(), 1e-9));
   });
@@ -42,9 +52,13 @@ void main() {
   test('the bottom steel carries the sagging the card prints, flange included', () {
     final flange = flangeWidthMmFor(model, x1);
     final need = _asRequired(d.saggingKNm, flange, d.dBottomMm, 25, 400);
-    expect(d.asPosMm2, greaterThanOrEqualTo(0.96 * need),
-        reason: 'sagging ${d.saggingKNm} kN.m with his ${flange.toStringAsFixed(0)} mm flange needs '
-            '$need mm2, card says ${d.asPosMm2}');
+    expect(
+      d.asPosMm2,
+      greaterThanOrEqualTo(0.96 * need),
+      reason:
+          'sagging ${d.saggingKNm} kN.m with his ${flange.toStringAsFixed(0)} mm flange needs '
+          '$need mm2, card says ${d.asPosMm2}',
+    );
   });
 
   test('the stirrups carry the shear the card prints', () {
@@ -54,9 +68,13 @@ void main() {
     if (need <= 0) return;
     final asv = d.stirrupLegs * math.pi * d.stirrupBarMm * d.stirrupBarMm / 4;
     final provided = asv / d.stirrupSpacingMm;
-    expect(provided, greaterThanOrEqualTo(0.96 * need),
-        reason: 'shear ${d.shearKN} kN needs $need mm2/mm, '
-            'card provides $provided at ${d.stirrupSpacingMm} mm');
+    expect(
+      provided,
+      greaterThanOrEqualTo(0.96 * need),
+      reason:
+          'shear ${d.shearKN} kN needs $need mm2/mm, '
+          'card provides $provided at ${d.stirrupSpacingMm} mm',
+    );
   });
 
   test('the flange is his AQ8 width, not the half panel', () {

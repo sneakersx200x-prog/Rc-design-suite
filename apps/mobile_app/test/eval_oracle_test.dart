@@ -20,18 +20,20 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/eval/evaluator.dart';
-import 'package:astruct/eval/graph.dart';
-import 'package:astruct/eval/value.dart';
+import 'package:monsha/eval/evaluator.dart';
+import 'package:monsha/eval/graph.dart';
+import 'package:monsha/eval/value.dart';
 
 void main() {
-  final graphPath = Platform.environment['WORKBOOK_GRAPH'] ??
+  final graphPath =
+      Platform.environment['WORKBOOK_GRAPH'] ??
       '../../tools/graph/build334.graph.tsv.gz';
-  final expectedPath = Platform.environment['WORKBOOK_EXPECTED'] ??
+  final expectedPath =
+      Platform.environment['WORKBOOK_EXPECTED'] ??
       '../../tools/graph/build334.expected.json.gz';
   final sheet = Platform.environment['EVAL_SHEET'] ?? 'كاب خوازيق Pile Cap';
-  final allowancePath = Platform.environment['APP_ORACLE'] ??
-      '../../tools/gate/app-oracle.json';
+  final allowancePath =
+      Platform.environment['APP_ORACLE'] ?? '../../tools/gate/app-oracle.json';
 
   test('evaluator matches the workbook on $sheet', () async {
     if (!File(graphPath).existsSync()) {
@@ -45,8 +47,10 @@ void main() {
     final expected = jsonDecode(
       utf8.decode(gzip.decode(File(expectedPath).readAsBytesSync())),
     ) as Map<String, dynamic>;
-    final cachedSheet = ((expected['sheets'] as Map<String, dynamic>)[sheet] ??
-        <String, dynamic>{}) as Map<String, dynamic>;
+    final cachedSheet =
+        ((expected['sheets'] as Map<String, dynamic>)[sheet] ??
+                <String, dynamic>{})
+            as Map<String, dynamic>;
     V valueOf(Object? raw) {
       if (raw == null) return const V.empty();
       if (raw is double) return V.num(raw);
@@ -56,8 +60,10 @@ void main() {
     }
 
     V cachedIn(String sheetName, String ref) {
-      final sheetMap = ((expected['sheets'] as Map<String, dynamic>)[sheetName] ??
-          <String, dynamic>{}) as Map<String, dynamic>;
+      final sheetMap =
+          ((expected['sheets'] as Map<String, dynamic>)[sheetName] ??
+                  <String, dynamic>{})
+              as Map<String, dynamic>;
       return valueOf(sheetMap[ref]);
     }
 
@@ -68,7 +74,8 @@ void main() {
     final allowance = <String>{};
     final allowanceFile = File(allowancePath);
     if (allowanceFile.existsSync()) {
-      final doc = jsonDecode(allowanceFile.readAsStringSync()) as Map<String, dynamic>;
+      final doc =
+          jsonDecode(allowanceFile.readAsStringSync()) as Map<String, dynamic>;
       final sheets = doc['sheets'] as Map<String, dynamic>? ?? {};
       final entry = sheets[sheet] as Map<String, dynamic>?;
       if (entry != null) {
@@ -107,7 +114,8 @@ void main() {
         for (var d = 1; d < 10; d++) {
           final f = _pow(10, d);
           final r = (got.n! * f).roundToDouble() / f;
-          if ((r - cached.n!).abs() <= 1e-12 * (1.0 > cached.n!.abs() ? 1.0 : cached.n!.abs())) {
+          if ((r - cached.n!).abs() <=
+              1e-12 * (1.0 > cached.n!.abs() ? 1.0 : cached.n!.abs())) {
             rounded.add('$ref d=$d ${got.n} ${cached.n}');
             ok = true;
             break;
@@ -123,7 +131,10 @@ void main() {
           final target = wb.nameTarget(f);
           if (target != null) f = target;
         }
-        if (f.isNotEmpty && !f.contains('(') && !f.contains('&') && !f.contains('+')) {
+        if (f.isNotEmpty &&
+            !f.contains('(') &&
+            !f.contains('&') &&
+            !f.contains('+')) {
           final parts = splitRef(f);
           if (parts[2].isEmpty) {
             final tv = cachedIn(parts[0].isEmpty ? sheet : parts[0], parts[1]);
@@ -139,7 +150,9 @@ void main() {
         ok = true;
       }
       if (!ok && raised != null && cached.k != VK.err) {
-        errored.add('$ref ${formula.substring(0, formula.length > 60 ? 60 : formula.length)} :: $raised');
+        errored.add(
+          '$ref ${formula.substring(0, formula.length > 60 ? 60 : formula.length)} :: $raised',
+        );
         ok = true;
       }
       if (ok) {
@@ -155,10 +168,12 @@ void main() {
       }
     }
     // ignore: avoid_print
-    print('SHEET $sheet: $total formula cells, $matched accounted for, '
-        '${rounded.length} rounded cache, ${staleRef.length} stale reference, '
-        '${na.length} NA placeholder, ${errored.length} errored, '
-        '$noCache without a cache, ${unexplained.length} UNEXPLAINED');
+    print(
+      'SHEET $sheet: $total formula cells, $matched accounted for, '
+      '${rounded.length} rounded cache, ${staleRef.length} stale reference, '
+      '${na.length} NA placeholder, ${errored.length} errored, '
+      '$noCache without a cache, ${unexplained.length} UNEXPLAINED',
+    );
     for (final s in unexplained.take(10)) {
       // ignore: avoid_print
       print('  $s');

@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/app_state.dart';
-import 'package:astruct/bar_schedules_screen.dart';
-import 'package:astruct/design/project_model.dart';
-import 'package:astruct/project_store.dart';
+import 'package:monsha/app_state.dart';
+import 'package:monsha/bar_schedules_screen.dart';
+import 'package:monsha/design/project_model.dart';
+import 'package:monsha/project_store.dart';
 
 // A screen designs the project's building. Seven storeys at 3.5 m is seven
 // storeys at 3.5 m on every screen that computes, not five at 3.1 m.

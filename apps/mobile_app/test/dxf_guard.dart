@@ -10,8 +10,15 @@
 import 'dart:math' as math;
 
 class DxfText {
-  DxfText(this.text, this.x, this.y, this.height, this.rotation, this.layer,
-      this.align);
+  DxfText(
+    this.text,
+    this.x,
+    this.y,
+    this.height,
+    this.rotation,
+    this.layer,
+    this.align,
+  );
   final String text;
   final double x, y, height, rotation;
   final String layer;
@@ -30,7 +37,11 @@ class DxfText {
     final cos = math.cos(rad).abs(), sin = math.sin(rad).abs();
     final w = width * cos + height * sin;
     final h = width * sin + height * cos;
-    final l = switch (align) { 1 => x - w / 2, 2 => x - w, _ => x };
+    final l = switch (align) {
+      1 => x - w / 2,
+      2 => x - w,
+      _ => x,
+    };
     return (l: l, b: y, r: l + w, t: y + h);
   }
 }

@@ -2,8 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/report/report_shell.dart';
-
+import 'package:monsha/report/report_shell.dart';
 
 // Where the footer is drawn, not whether its words are in the file. A page once
 // shipped with his credit line present in the content stream and printed
@@ -16,15 +15,16 @@ class _Matrix {
   static const identity = _Matrix(1, 0, 0, 1, 0, 0);
 
   _Matrix times(_Matrix m) => _Matrix(
-        a * m.a + b * m.c,
-        a * m.b + b * m.d,
-        c * m.a + d * m.c,
-        c * m.b + d * m.d,
-        e * m.a + f * m.c + m.e,
-        e * m.b + f * m.d + m.f,
-      );
+    a * m.a + b * m.c,
+    a * m.b + b * m.d,
+    c * m.a + d * m.c,
+    c * m.b + d * m.d,
+    e * m.a + f * m.c + m.e,
+    e * m.b + f * m.d + m.f,
+  );
 
-  (double, double) apply(double x, double y) => (a * x + c * y + e, b * x + d * y + f);
+  (double, double) apply(double x, double y) =>
+      (a * x + c * y + e, b * x + d * y + f);
 }
 
 /// Every text origin in the page's content stream, in points from the page's
@@ -43,7 +43,9 @@ List<(double, double)> textOrigins(List<int> pdfBytes) {
     final end = _indexOf(bytes, 'endstream'.codeUnits, start);
     if (end < 0) break;
     try {
-      text.write(String.fromCharCodes(ZLibDecoder().convert(bytes.sublist(start, end))));
+      text.write(
+        String.fromCharCodes(ZLibDecoder().convert(bytes.sublist(start, end))),
+      );
       text.write(' ');
     } on FormatException {
       // An uncompressed or non-text stream: nothing to read here.
@@ -98,7 +100,6 @@ int _indexOf(List<int> hay, List<int> needle, int from) {
   return -1;
 }
 
-
 /// The page box: nothing may be drawn outside it, and his credit lines must be
 /// drawn inside the footer band at the bottom.
 void expectWordsInsideThePage(List<int> bytes, {required String what}) {
@@ -109,17 +110,36 @@ void expectWordsInsideThePage(List<int> bytes, {required String what}) {
 
   final lowest = origins.map((o) => o.$2).reduce((a, b) => a < b ? a : b);
   final highest = origins.map((o) => o.$2).reduce((a, b) => a > b ? a : b);
-  expect(lowest, greaterThanOrEqualTo(ReportShell.bottomMargin - 0.6),
-      reason: '$what: text drawn below the page margin, at y=$lowest');
-  expect(highest, lessThanOrEqualTo(pageHeight - ReportShell.topMargin + 0.6),
-      reason: '$what: text drawn above the top margin, at y=$highest');
+  expect(
+    lowest,
+    greaterThanOrEqualTo(ReportShell.bottomMargin - 0.6),
+    reason: '$what: text drawn below the page margin, at y=$lowest',
+  );
+  expect(
+    highest,
+    lessThanOrEqualTo(pageHeight - ReportShell.topMargin + 0.6),
+    reason: '$what: text drawn above the top margin, at y=$highest',
+  );
 
-  final footerBand =
-      origins.where((o) => o.$2 <= ReportShell.footerBottomY + 40).toList();
-  expect(footerBand.length, greaterThanOrEqualTo(2),
-      reason: '$what: the credit lines must be drawn in the footer band, found ${footerBand.length}');
+  final footerBand = origins
+      .where((o) => o.$2 <= ReportShell.footerBottomY + 40)
+      .toList();
+  expect(
+    footerBand.length,
+    greaterThanOrEqualTo(2),
+    reason:
+        '$what: the credit lines must be drawn in the footer band, found ${footerBand.length}',
+  );
   for (final o in footerBand) {
-    expect(o.$1, greaterThanOrEqualTo(0), reason: '$what: footer drawn left of the page');
-    expect(o.$1, lessThanOrEqualTo(pageWidth), reason: '$what: footer drawn right of the page');
+    expect(
+      o.$1,
+      greaterThanOrEqualTo(0),
+      reason: '$what: footer drawn left of the page',
+    );
+    expect(
+      o.$1,
+      lessThanOrEqualTo(pageWidth),
+      reason: '$what: footer drawn right of the page',
+    );
   }
 }

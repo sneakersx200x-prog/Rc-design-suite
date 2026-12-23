@@ -341,9 +341,7 @@ class _ModelPainter extends CustomPainter {
   void _build(List<_Quad> out) {
     final w = model.widthM, d = model.depthM;
     final xs = model.xLines, ys = model.yLines;
-    final levels = [
-      for (var f = 1; f <= model.floors; f++) model.levelOf(f),
-    ];
+    final levels = [for (var f = 1; f <= model.floors; f++) model.levelOf(f)];
     final half = model.columnSideM / 2;
     final slabZ = model.slabThicknessM;
     final bw = model.beamWidthM / 2;

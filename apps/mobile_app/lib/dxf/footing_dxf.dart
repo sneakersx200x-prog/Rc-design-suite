@@ -53,7 +53,6 @@ class FootingDxf {
     doc.text('PLAN', x: 0, y: l + 320, heightMm: 120, layer: DxfLayers.text);
     doc.rect(0, 0, b, l, layer: DxfLayers.concrete);
 
-
     // The bars: one direction drawn across the full width at the design's
     // spacing, the other the same way across the length, so both mats are on
     // the plan. The first and last bars sit at the cover from the face.
@@ -119,7 +118,12 @@ class FootingDxf {
     );
   }
 
-  void _section(DxfDocument doc, {required double x, required double y, required double b}) {
+  void _section(
+    DxfDocument doc, {
+    required double x,
+    required double y,
+    required double b,
+  }) {
     final t = footing.thicknessMm;
     doc.text(
       'SECTION',
@@ -204,8 +208,12 @@ class FootingDxf {
       '${footing.code}   ${_whole(b)} x ${_whole(l)} x ${_whole(footing.thicknessMm)}',
       size: 130,
     );
-    row('Bars B: ${footing.barsB} phi ${_whole(config.footingBarMm)} @ ${_whole(footing.spacingB)}');
-    row('Bars L: ${footing.barsL} phi ${_whole(config.footingBarMm)} @ ${_whole(footing.spacingL)}');
+    row(
+      'Bars B: ${footing.barsB} phi ${_whole(config.footingBarMm)} @ ${_whole(footing.spacingB)}',
+    );
+    row(
+      'Bars L: ${footing.barsL} phi ${_whole(config.footingBarMm)} @ ${_whole(footing.spacingL)}',
+    );
     row('Cover ${_whole(config.coverMm)}   d = ${_whole(footing.dActualMm)}');
     row('Dowels: ${footing.dowelCount}');
   }

@@ -45,4 +45,3 @@ const Map<String, String> combinedFootingCells = {
   'C34': 'h_s',
   'C35': 't_min',
 };
-

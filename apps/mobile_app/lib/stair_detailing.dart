@@ -245,8 +245,7 @@ class StairDetail {
 
   /// The heaviest reaction any flight puts on the landing beam, per metre of
   /// beam. The beam at the landing level is designed for this, not for a guess.
-  double get beamLoadKnm =>
-      flights.map((f) => f.reactionKnm).reduce(math.max);
+  double get beamLoadKnm => flights.map((f) => f.reactionKnm).reduce(math.max);
 }
 
 /// Thrown when a stair the engine can design has no detailing written for it.
@@ -346,8 +345,7 @@ class StairDetailer {
     if (base.landingBeam) {
       final span = space.widthMm / 1000;
       const own = 0.25 * 0.40 * 24;
-      final wu =
-          flights.map((f) => f.reactionKnm).reduce(math.max) + 1.4 * own;
+      final wu = flights.map((f) => f.reactionKnm).reduce(math.max) + 1.4 * own;
       final mu = wu * span * span / 8;
       final q = wu * span / 2;
       final depth = math.max(300.0, (span * 1000 / 10 / 50).ceil() * 50.0);
@@ -378,7 +376,6 @@ class StairDetailer {
         passes: r.sectionOk && r.flexureOk,
       );
     }
-
 
     // A dog-leg has two flights and a half landing; a straight flight is one
     // flight and no intermediate landing.
@@ -611,11 +608,7 @@ class StairDetailer {
     const supportWidth = 250.0;
     final availableIntoSupport = base.bearingMm + supportWidth;
     final hookMm = 8 * base.barMm;
-    final fix = _smallestFix(
-      bearing: base.bearingMm,
-      hookMm: hookMm,
-      ldMm: ld,
-    );
+    final fix = _smallestFix(bearing: base.bearingMm, hookMm: hookMm, ldMm: ld);
     checks.add(
       StairCheck(
         name: 'Landing bars anchored into their support',
@@ -661,7 +654,8 @@ class StairDetailer {
             : 'no beam at the landing level: the landing has nothing to carry '
                   'it, and the flat slab at that level needs the beam even '
                   'where it carries no stair load',
-        source: 'Stair practice: a beam at the floor level under the landing, '
+        source:
+            'Stair practice: a beam at the floor level under the landing, '
             'always, whether or not it carries stair load',
       ),
     );

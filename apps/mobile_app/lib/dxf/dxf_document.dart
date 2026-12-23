@@ -255,23 +255,21 @@ class DxfDocument {
   );
 
   /// A rectangle, as a closed polyline.
-  void rect(
-    double x,
-    double y,
-    double w,
-    double h, {
-    required String layer,
-  }) => entities.add(
-    DxfPolyline([
-      DxfPoint(x, y),
-      DxfPoint(x + w, y),
-      DxfPoint(x + w, y + h),
-      DxfPoint(x, y + h),
-    ], layer: layer),
-  );
+  void rect(double x, double y, double w, double h, {required String layer}) =>
+      entities.add(
+        DxfPolyline([
+          DxfPoint(x, y),
+          DxfPoint(x + w, y),
+          DxfPoint(x + w, y + h),
+          DxfPoint(x, y + h),
+        ], layer: layer),
+      );
 
-  void polyline(List<DxfPoint> points, {required String layer, bool closed = true}) =>
-      entities.add(DxfPolyline(points, layer: layer, closed: closed));
+  void polyline(
+    List<DxfPoint> points, {
+    required String layer,
+    bool closed = true,
+  }) => entities.add(DxfPolyline(points, layer: layer, closed: closed));
 
   void circle(double cx, double cy, double r, {required String layer}) =>
       entities.add(DxfCircle(DxfPoint(cx, cy), r, layer: layer));
@@ -368,18 +366,31 @@ class DxfDocument {
   DxfEntity _translated(DxfEntity e, double dx, double dy, double s) {
     DxfPoint p(DxfPoint q) => DxfPoint(dx + q.x * s, dy + q.y * s);
     return switch (e) {
-      DxfLine(:final a, :final b, :final layer) =>
-        DxfLine(p(a), p(b), layer: layer, lineType: e.lineType),
-      DxfPolyline(:final points, :final closed, :final layer) =>
-        DxfPolyline(
-          points.map(p).toList(),
-          layer: layer,
-          closed: closed,
-          lineType: e.lineType,
-        ),
-      DxfCircle(:final centre, :final radiusMm, :final layer) =>
-        DxfCircle(p(centre), radiusMm * s, layer: layer, lineType: e.lineType),
-      DxfArc(:final centre, :final radiusMm, :final startDeg, :final endDeg, :final layer) =>
+      DxfLine(:final a, :final b, :final layer) => DxfLine(
+        p(a),
+        p(b),
+        layer: layer,
+        lineType: e.lineType,
+      ),
+      DxfPolyline(:final points, :final closed, :final layer) => DxfPolyline(
+        points.map(p).toList(),
+        layer: layer,
+        closed: closed,
+        lineType: e.lineType,
+      ),
+      DxfCircle(:final centre, :final radiusMm, :final layer) => DxfCircle(
+        p(centre),
+        radiusMm * s,
+        layer: layer,
+        lineType: e.lineType,
+      ),
+      DxfArc(
+        :final centre,
+        :final radiusMm,
+        :final startDeg,
+        :final endDeg,
+        :final layer,
+      ) =>
         DxfArc(
           p(centre),
           radiusMm * s,
@@ -390,7 +401,14 @@ class DxfDocument {
         ),
       DxfSolid(:final a, :final b, :final c, :final d, :final layer) =>
         DxfSolid(p(a), p(b), p(c), d: d == null ? null : p(d), layer: layer),
-      DxfText(:final text, :final at, :final heightMm, :final rotationDeg, :final align, :final layer) =>
+      DxfText(
+        :final text,
+        :final at,
+        :final heightMm,
+        :final rotationDeg,
+        :final align,
+        :final layer,
+      ) =>
         DxfText(
           text,
           at: p(at),
@@ -446,7 +464,8 @@ class DxfDocument {
   }
 
   /// The drawing's own bounding box, for placing it on a set's sheet.
-  ({double minX, double minY, double maxX, double maxY}) get extent => _extent();
+  ({double minX, double minY, double maxX, double maxY}) get extent =>
+      _extent();
 
   /// The drawing's own bounding box, so AutoCAD opens zoomed to the drawing
   /// rather than to the origin.
@@ -512,6 +531,7 @@ class _DxfBuilder {
 
   final String title;
   final StringBuffer _out = StringBuffer();
+
   /// Handles are unique inside the file. They start above the small fixed
   /// handles the tables and the dimension blocks reserve (up to 0xFF), so a
   /// generated handle can never collide with a reserved one.

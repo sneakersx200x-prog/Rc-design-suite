@@ -5,9 +5,9 @@
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/app_state.dart';
-import 'package:astruct/project_store.dart';
-import 'package:astruct/slab_screen.dart';
+import 'package:monsha/app_state.dart';
+import 'package:monsha/project_store.dart';
+import 'package:monsha/slab_screen.dart';
 
 Finder _field(String text) => find.byWidgetPredicate(
   (w) =>

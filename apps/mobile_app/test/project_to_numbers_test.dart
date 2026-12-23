@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:astruct/app_state.dart';
-import 'package:astruct/beams_screen.dart';
-import 'package:astruct/project_store.dart';
+import 'package:monsha/app_state.dart';
+import 'package:monsha/beams_screen.dart';
+import 'package:monsha/project_store.dart';
 
 // A fresh install has to reach a number. These hold the two halves of that:
 // the project's own geometry drives the model, and the beams screen computes
@@ -26,7 +26,9 @@ void main() {
 
   tearDown(() => AppState.instance.project = null);
 
-  testWidgets('the beams screen designs the project\'s own grid', (tester) async {
+  testWidgets('the beams screen designs the project\'s own grid', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(900, 3000);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -41,15 +43,17 @@ void main() {
     expect(find.textContaining('bottom'), findsWidgets);
   });
 
-  testWidgets('a project with no geometry still opens on the default building',
-      (tester) async {
-    AppState.instance.project = Project(name: 'empty');
-    tester.view.physicalSize = const Size(900, 3000);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(const MaterialApp(home: BeamsScreen()));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('5.0 + 5.0'), findsWidgets);
-    expect(find.textContaining('WORKBOOK DID NOT LOAD'), findsNothing);
-  });
+  testWidgets(
+    'a project with no geometry still opens on the default building',
+    (tester) async {
+      AppState.instance.project = Project(name: 'empty');
+      tester.view.physicalSize = const Size(900, 3000);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(const MaterialApp(home: BeamsScreen()));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('5.0 + 5.0'), findsWidgets);
+      expect(find.textContaining('WORKBOOK DID NOT LOAD'), findsNothing);
+    },
+  );
 }

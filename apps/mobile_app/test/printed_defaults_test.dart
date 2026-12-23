@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/app_state.dart';
-import 'package:astruct/bar_schedules_screen.dart';
-import 'package:astruct/project_store.dart';
-import 'package:astruct/report/set_for_app.dart';
-import 'package:astruct/wall_engine.dart';
-import 'package:astruct/walls_store.dart';
+import 'package:monsha/app_state.dart';
+import 'package:monsha/bar_schedules_screen.dart';
+import 'package:monsha/project_store.dart';
+import 'package:monsha/report/set_for_app.dart';
+import 'package:monsha/wall_engine.dart';
+import 'package:monsha/walls_store.dart';
 
 // A default is what a screen opens on, not something a page prints as the
 // project's. The four demo walls were printed as his walls on the schedule page,

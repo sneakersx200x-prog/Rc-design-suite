@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/launch_intro.dart';
-import 'package:astruct/design/home_premium.dart';
-import 'package:astruct/main.dart';
+import 'package:monsha/launch_intro.dart';
+import 'package:monsha/design/home_premium.dart';
+import 'package:monsha/main.dart';
 
 // The opening film lies over the splash, so a test that wants the app behind it
 // dismisses it first, exactly as a man does: one tap, or the failure path when

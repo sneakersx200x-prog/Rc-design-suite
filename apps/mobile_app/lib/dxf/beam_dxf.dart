@@ -57,7 +57,11 @@ class BeamDxf {
 
   /// The beam seen from the side: its two faces, the top and bottom bars, the
   /// links across the span, and the span dimension.
-  void _elevation(DxfDocument doc, {required double length, required double depth}) {
+  void _elevation(
+    DxfDocument doc, {
+    required double length,
+    required double depth,
+  }) {
     final bars = BeamBarCall.of(design, inputs);
     doc.text(
       'ELEVATION',
@@ -91,7 +95,13 @@ class BeamDxf {
       for (var at = spacing; at < length - inset; at += spacing) {
         doc.line(at, 0, at, depth, layer: DxfLayers.links);
       }
-      doc.line(length - inset, 0, length - inset, depth, layer: DxfLayers.links);
+      doc.line(
+        length - inset,
+        0,
+        length - inset,
+        depth,
+        layer: DxfLayers.links,
+      );
     }
 
     // The span, under the beam; the depth, at its left.
@@ -157,7 +167,13 @@ class BeamDxf {
     doc.rect(x, y, b, h, layer: DxfLayers.concrete);
 
     final inset = inputs.coverMm + design.stirrupBarMm / 2;
-    doc.rect(x + inset, y + inset, b - 2 * inset, h - 2 * inset, layer: DxfLayers.links);
+    doc.rect(
+      x + inset,
+      y + inset,
+      b - 2 * inset,
+      h - 2 * inset,
+      layer: DxfLayers.links,
+    );
 
     // The rows, at the count the design's steel needs: every bar the label
     // names is a bar on the drawing.
@@ -172,8 +188,14 @@ class BeamDxf {
       }
     }
 
-    row(bars.bottom, inputs.coverMm + design.stirrupBarMm + bars.bottom.diaMm / 2);
-    row(bars.top, h - inputs.coverMm - design.stirrupBarMm - bars.top.diaMm / 2);
+    row(
+      bars.bottom,
+      inputs.coverMm + design.stirrupBarMm + bars.bottom.diaMm / 2,
+    );
+    row(
+      bars.top,
+      h - inputs.coverMm - design.stirrupBarMm - bars.top.diaMm / 2,
+    );
 
     doc.dimension(
       a: DxfPoint(x, y),

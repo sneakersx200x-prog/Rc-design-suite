@@ -6,9 +6,10 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:astruct/design/system/tokens.dart';
-import 'package:astruct/wall_editor.dart';
-import 'package:astruct/walls_screen.dart';
+import 'package:monsha/design/system/tokens.dart';
+import 'package:monsha/wall_editor.dart';
+import 'package:monsha/walls_screen.dart';
+
 import 'app_frame.dart';
 
 // The editor as it renders, and the walls list with its way in.
@@ -35,21 +36,20 @@ void main() {
       : Directory.systemTemp.createTempSync('astruct-shot');
 
   testWidgets('the wall editor, empty', (tester) async {
-    
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(
-      debugShowCheckedModeBanner: false,
-      builder: (context, child) => sheetScopeFor(
-        Theme.of(context).brightness,
-        child,
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        builder: (context, child) =>
+            sheetScopeFor(Theme.of(context).brightness, child),
+        theme: buildAstructTheme(Brightness.light),
+        home: const Scaffold(
+          body: Center(child: WallEditorSheet(defaultId: 'W1')),
+        ),
       ),
-      theme: buildAstructTheme(Brightness.light),
-      home: const Scaffold(
-        body: Center(child: WallEditorSheet(defaultId: 'W1')),
-      ),
-    ));
+    );
     await tester.pumpAndSettle();
     await expectLater(
       find.byType(WallEditorSheet),
@@ -58,19 +58,18 @@ void main() {
   });
 
   testWidgets('the walls list, dragged to its add button', (tester) async {
-    
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(
-      debugShowCheckedModeBanner: false,
-      builder: (context, child) => sheetScopeFor(
-        Theme.of(context).brightness,
-        child,
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        builder: (context, child) =>
+            sheetScopeFor(Theme.of(context).brightness, child),
+        theme: buildAstructTheme(Brightness.dark),
+        home: const WallsScreen(),
       ),
-      theme: buildAstructTheme(Brightness.dark),
-      home: const WallsScreen(),
-    ));
+    );
     await tester.pumpAndSettle();
     await tester.drag(find.byType(Scrollable).first, const Offset(0, -900));
     await tester.pumpAndSettle();

@@ -97,8 +97,7 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
 
   /// The set. No workbook is read here: the combined footing's element stays
   /// SAMPLE INPUT, because the app holds no file to take it from.
-  Future<_ScheduleSet> _build() async =>
-      _buildScheduleSet(null, null);
+  Future<_ScheduleSet> _build() async => _buildScheduleSet(null, null);
 
   @override
   Widget build(BuildContext context) {

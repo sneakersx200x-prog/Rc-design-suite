@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:astruct/update/apk_download_io.dart';
-import 'package:astruct/update/download_report.dart';
-import 'package:astruct/update/sha256.dart';
+import 'package:monsha/update/apk_download_io.dart';
+import 'package:monsha/update/download_report.dart';
+import 'package:monsha/update/sha256.dart';
 
 // The download path itself, against a server this test runs. Two properties
 // matter and they are the two the notice depends on: a file that matches the

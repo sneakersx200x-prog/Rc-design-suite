@@ -24,9 +24,10 @@ bool pileCapIsSet() =>
     !identical(PileCapProject.shared.input, const PileCapInput());
 
 /// True once the engineer has changed the combined footing.
-bool combinedFootingIsSet() =>
-    !identical(CombinedFootingProject.shared.input, const CombinedFootingInput());
+bool combinedFootingIsSet() => !identical(
+  CombinedFootingProject.shared.input,
+  const CombinedFootingInput(),
+);
 
 /// True once the engineer has changed the flight.
-bool stairIsSet() =>
-    !identical(StairsProject.shared.input, const StairInput());
+bool stairIsSet() => !identical(StairsProject.shared.input, const StairInput());

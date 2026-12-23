@@ -6,10 +6,10 @@
 // is a failure of this file, not a rounding difference.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/building_model.dart';
-import 'package:astruct/column_biaxial_check.dart';
-import 'package:astruct/column_engine.dart';
-import 'package:astruct/column_interaction.dart';
+import 'package:monsha/building_model.dart';
+import 'package:monsha/column_biaxial_check.dart';
+import 'package:monsha/column_engine.dart';
+import 'package:monsha/column_interaction.dart';
 
 ColumnSectionInput sectionOf(ColumnGroupResult row, ColumnsConfig config) {
   final dPrime = config.coverMm + config.stirrupDiaMm + row.barDiaMm / 2;
@@ -37,7 +37,8 @@ void main() {
       expect(
         curve.axialCapacityKN,
         closeTo(row.pCapKN, 1e-9),
-        reason: '${row.code}: the diagram closed on a different axial than the row',
+        reason:
+            '${row.code}: the diagram closed on a different axial than the row',
       );
       // And the diagram ends there, on the axial axis.
       final top = curve.points.last;
@@ -126,7 +127,10 @@ void main() {
     // The diagram and the cross-check are the same section model, so the moment
     // at his axial has to be the same moment.
     expect(crossCheck.mCapXKNm, closeTo(247.288526721905, 0.01));
-    expect(curve.momentCapacityAt(pu), closeTo(crossCheck.mCapXKNm, 0.03 * crossCheck.mCapXKNm));
+    expect(
+      curve.momentCapacityAt(pu),
+      closeTo(crossCheck.mCapXKNm, 0.03 * crossCheck.mCapXKNm),
+    );
     // His axial capacity at that section, from the engine's line.
     final as = 10 * 3.141592653589793 * 16 * 16 / 4;
     final pCap = (0.35 * 30 * (500 * 500 - as) + 0.67 * 400 * as) / 1000;
@@ -218,7 +222,10 @@ void main() {
       ),
     );
     expect(again.axialCapacityKN, closeTo(first.axialCapacityKN, 1e-9));
-    expect(again.momentCapacityAt(0), closeTo(first.momentCapacityKNm, 0.02 * first.momentCapacityKNm));
+    expect(
+      again.momentCapacityAt(0),
+      closeTo(first.momentCapacityKNm, 0.02 * first.momentCapacityKNm),
+    );
     expect(again.contains(m, 0), isTrue);
     expect(first.utilisation, lessThanOrEqualTo(1));
   });
@@ -259,44 +266,47 @@ void main() {
     }
   });
 
-  test('the steel ceiling follows the column position, and it is the clause\'s', () {
-    // ECP 203 cl. 6-4-7-b, p.6-55.
-    expect(SteelLimit.maxPctFor(ColumnType.interior), 4.0);
-    expect(SteelLimit.maxPctFor(ColumnType.edge), 5.0);
-    expect(SteelLimit.maxPctFor(ColumnType.corner), 6.0);
+  test(
+    'the steel ceiling follows the column position, and it is the clause\'s',
+    () {
+      // ECP 203 cl. 6-4-7-b, p.6-55.
+      expect(SteelLimit.maxPctFor(ColumnType.interior), 4.0);
+      expect(SteelLimit.maxPctFor(ColumnType.edge), 5.0);
+      expect(SteelLimit.maxPctFor(ColumnType.corner), 6.0);
 
-    // The case that found the gap: 48 bars of 16 in 250 x 500.
-    const s = ColumnSectionInput(
-      depthMm: 250,
-      widthMm: 500,
-      dPrimeMm: 41,
-      faceBars: 13,
-      sideBars: 13,
-      barDiaMm: 16,
-      fcu: 30,
-      fy: 400,
-    );
-    final pct = s.steelAreaMm2 / s.grossAreaMm2 * 100;
-    final limit = SteelLimit(
-      pct: pct,
-      maxPct: SteelLimit.maxPctFor(ColumnType.interior),
-      type: ColumnType.interior,
-    );
-    expect(pct, closeTo(7.72, 0.01));
-    expect(limit.over, isTrue);
-    expect(limit.sentence, contains('4% interior-column maximum'));
-    expect(limit.sentence, contains('6-4-7-b'));
+      // The case that found the gap: 48 bars of 16 in 250 x 500.
+      const s = ColumnSectionInput(
+        depthMm: 250,
+        widthMm: 500,
+        dPrimeMm: 41,
+        faceBars: 13,
+        sideBars: 13,
+        barDiaMm: 16,
+        fcu: 30,
+        fy: 400,
+      );
+      final pct = s.steelAreaMm2 / s.grossAreaMm2 * 100;
+      final limit = SteelLimit(
+        pct: pct,
+        maxPct: SteelLimit.maxPctFor(ColumnType.interior),
+        type: ColumnType.interior,
+      );
+      expect(pct, closeTo(7.72, 0.01));
+      expect(limit.over, isTrue);
+      expect(limit.sentence, contains('4% interior-column maximum'));
+      expect(limit.sentence, contains('6-4-7-b'));
 
-    // The same ring on a corner column is over its own ceiling too, and the
-    // sentence says which ceiling it broke.
-    final corner = SteelLimit(
-      pct: pct,
-      maxPct: SteelLimit.maxPctFor(ColumnType.corner),
-      type: ColumnType.corner,
-    );
-    expect(corner.over, isTrue);
-    expect(corner.sentence, contains('6% corner-column maximum'));
-  });
+      // The same ring on a corner column is over its own ceiling too, and the
+      // sentence says which ceiling it broke.
+      final corner = SteelLimit(
+        pct: pct,
+        maxPct: SteelLimit.maxPctFor(ColumnType.corner),
+        type: ColumnType.corner,
+      );
+      expect(corner.over, isTrue);
+      expect(corner.sentence, contains('6% corner-column maximum'));
+    },
+  );
 
   test('the steel ceiling the row is held to follows the column position', () {
     // ECP 203 cl. 6-4-7-b, p.6-55: 4% interior, 5% edge, 6% corner. One flat
@@ -311,10 +321,16 @@ void main() {
     // 4% for every column the edge column was rejected for a ring the code
     // allows.
     const pct = 4.5;
-    expect(pct > c.muMaxFor(ColumnType.edge) * 100, isFalse,
-        reason: '4.5% is under the 5% an edge column is allowed');
-    expect(pct > c.muMaxFor(ColumnType.interior) * 100, isTrue,
-        reason: '4.5% is over the 4% an interior column is allowed');
+    expect(
+      pct > c.muMaxFor(ColumnType.edge) * 100,
+      isFalse,
+      reason: '4.5% is under the 5% an edge column is allowed',
+    );
+    expect(
+      pct > c.muMaxFor(ColumnType.interior) * 100,
+      isTrue,
+      reason: '4.5% is over the 4% an interior column is allowed',
+    );
 
     // And every designed row carries its own ceiling, not the config's.
     for (final row in design.groups) {

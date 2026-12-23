@@ -139,7 +139,11 @@ class MStatusChip extends StatelessWidget {
     final k = kind ?? statusKindOf(text);
     final (bg, fg, label) = switch (k) {
       MStatusKind.fail => (MColors.failSoft, context.palette.fail, 'FAIL'),
-      MStatusKind.review => (MColors.reviewSoft, context.palette.review, 'REVIEW'),
+      MStatusKind.review => (
+        MColors.reviewSoft,
+        context.palette.review,
+        'REVIEW',
+      ),
       MStatusKind.open => (MColors.page, MColors.muted, 'OPEN'),
       MStatusKind.clean => (MColors.passSoft, context.palette.pass, 'CLEAN'),
       MStatusKind.none => (MColors.page, MColors.muted, ''),

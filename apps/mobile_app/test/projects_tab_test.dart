@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:astruct/app_state.dart';
-import 'package:astruct/project_store.dart';
-import 'package:astruct/projects_screen.dart';
+import 'package:monsha/app_state.dart';
+import 'package:monsha/project_store.dart';
+import 'package:monsha/projects_screen.dart';
 
 // The Projects tab has to list what the store holds, and creating from it has to
 // put a real project on disk. These drive the tab itself, not only the store,
@@ -33,7 +33,9 @@ void main() {
     tester.view.physicalSize = const Size(1080, 3000);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(home: ProjectsScreen(initial: [p1, p2])));
+    await tester.pumpWidget(
+      MaterialApp(home: ProjectsScreen(initial: [p1, p2])),
+    );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
     expect(find.text('first'), findsWidgets);
@@ -46,7 +48,9 @@ void main() {
     addTearDown(tester.view.reset);
     // An empty seed makes the tab loaded at once, so this is the empty state he
     // sees on a fresh install rather than a loading frame.
-    await tester.pumpWidget(const MaterialApp(home: ProjectsScreen(initial: [])));
+    await tester.pumpWidget(
+      const MaterialApp(home: ProjectsScreen(initial: [])),
+    );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
     await tester.tap(find.text('CREATE A PROJECT'));
@@ -59,9 +63,21 @@ void main() {
 
   test('a second project can be created straight after the first', () async {
     final a = await store.createWithGeometry(
-        name: 'one', xSpans: [5], ySpans: [5], floors: 2, storeyHeightM: 3, designLoadKnm2: 10);
+      name: 'one',
+      xSpans: [5],
+      ySpans: [5],
+      floors: 2,
+      storeyHeightM: 3,
+      designLoadKnm2: 10,
+    );
     final b = await store.createWithGeometry(
-        name: 'two', xSpans: [6], ySpans: [6], floors: 2, storeyHeightM: 3, designLoadKnm2: 10);
+      name: 'two',
+      xSpans: [6],
+      ySpans: [6],
+      floors: 2,
+      storeyHeightM: 3,
+      designLoadKnm2: 10,
+    );
     expect(a.name, 'one');
     expect(b.name, 'two');
     final list = await store.list();

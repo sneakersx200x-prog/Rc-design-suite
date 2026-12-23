@@ -136,7 +136,10 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
             source: 'the chain closes when this is zero',
           ),
           const SizedBox(height: 8),
-          const SectionLabel('Elements that do not balance', trailing: 'EVERY EDGE'),
+          const SectionLabel(
+            'Elements that do not balance',
+            trailing: 'EVERY EDGE',
+          ),
           for (final c in chain.checks.where((c) => !c.ok))
             SheetValue(
               label: c.elementId,
@@ -166,11 +169,10 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
             if (chain.leavingFrom(e.id).isEmpty)
               SheetValue(
                 label: e.label,
-                value: (chain
-                            .arrivingAt(e.id)
-                            .fold(0.0, (a, l) => a + l.loadKN) *
-                        chain.floors)
-                    .toStringAsFixed(2),
+                value:
+                    (chain.arrivingAt(e.id).fold(0.0, (a, l) => a + l.loadKN) *
+                            chain.floors)
+                        .toStringAsFixed(2),
                 unit: 'kN',
                 source: 'no footing in the footings screen',
               ),
@@ -193,9 +195,7 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
     for (final e in chain.elements) {
       if (e.kind != ChainKind.column || have.contains(e.id)) continue;
       final node = byId[e.id];
-      final perFloor = chain
-          .arrivingAt(e.id)
-          .fold(0.0, (a, l) => a + l.loadKN);
+      final perFloor = chain.arrivingAt(e.id).fold(0.0, (a, l) => a + l.loadKN);
       final type = switch (node?.kind) {
         'corner' => FootingType.corner,
         'edge' => FootingType.edge,
@@ -227,7 +227,9 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
 
   List<Widget> _columnRows(LoadChain chain, String columnId) {
     final paths = chain.pathsTo(columnId);
-    final perFloor = chain.arrivingAt(columnId).fold(0.0, (a, l) => a + l.loadKN);
+    final perFloor = chain
+        .arrivingAt(columnId)
+        .fold(0.0, (a, l) => a + l.loadKN);
     final area = paths.fold(0.0, (a, p) => a + p.areaM2);
     final designed = chain.designedPuFor(columnId);
     final base = perFloor * chain.floors;
@@ -374,7 +376,6 @@ class _Picker extends StatelessWidget {
   );
 }
 
-
 /// The one action this screen takes: a footing row for every column that has
 /// none, loaded with the chain's own number instead of leaving him to hunt for
 /// the columns by hand.
@@ -398,7 +399,11 @@ class _AddFootings extends StatelessWidget {
         ),
         child: Row(
           children: [
-            const Icon(Icons.add_circle_outline, size: 16, color: MColors.blue500),
+            const Icon(
+              Icons.add_circle_outline,
+              size: 16,
+              color: MColors.blue500,
+            ),
             const SizedBox(width: 8),
             Expanded(
               child: Text(

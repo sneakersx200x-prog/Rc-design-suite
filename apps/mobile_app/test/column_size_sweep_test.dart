@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/building_model.dart';
-import 'package:astruct/column_engine.dart';
+import 'package:monsha/building_model.dart';
+import 'package:monsha/column_engine.dart';
 
 // The sizing loop across eight building shapes: 192 rows. Every published size
 // is checked against the size its own demand asks for at that same size. This
@@ -24,23 +24,46 @@ void main() {
       'heavy 24': BuildingModel(designLoadKnm2: 24),
       '3 floors': BuildingModel(floors: 3),
       '8 floors': BuildingModel(floors: 8),
-      'narrow bays': BuildingModel(xSpans: const [3, 3, 3], ySpans: const [3, 3]),
+      'narrow bays': BuildingModel(
+        xSpans: const [3, 3, 3],
+        ySpans: const [3, 3],
+      ),
       'wide bays': BuildingModel(xSpans: const [8, 8, 8], ySpans: const [7, 7]),
     };
 
     double secondOrder(double lam, double divisor, double minDim) =>
         lam / minDim > c.lambdaLimit ? lam * lam / (2000 * divisor) : 0.0;
 
-    (double, double) askAt(double t, double factor, double b0, double h0,
-        double ex, double ey, double lam) {
+    (double, double) askAt(
+      double t,
+      double factor,
+      double b0,
+      double h0,
+      double ex,
+      double ey,
+      double lam,
+    ) {
       final pd = math.max(
-          t * factor,
-          t *
-              (1 +
-                  6 * math.max(0, ex + secondOrder(lam, b0, math.min(b0, h0)) - 0.05 * b0) / b0 +
-                  6 * math.max(0, ey + secondOrder(lam, h0, math.min(b0, h0)) - 0.05 * h0) / h0));
-      final b = math.max(c.minDimMm,
-          _ceilTo(math.sqrt(pd * 1000 / c.sizingDenominator / c.areaRatio), 50));
+        t * factor,
+        t *
+            (1 +
+                6 *
+                    math.max(
+                      0,
+                      ex + secondOrder(lam, b0, math.min(b0, h0)) - 0.05 * b0,
+                    ) /
+                    b0 +
+                6 *
+                    math.max(
+                      0,
+                      ey + secondOrder(lam, h0, math.min(b0, h0)) - 0.05 * h0,
+                    ) /
+                    h0),
+      );
+      final b = math.max(
+        c.minDimMm,
+        _ceilTo(math.sqrt(pd * 1000 / c.sizingDenominator / c.areaRatio), 50),
+      );
       final h = math.max(c.minDimMm, _ceilTo(b * c.areaRatio, 50));
       return (b, h);
     }
@@ -59,14 +82,24 @@ void main() {
         final ask = askAt(t, g.momentFactor, g.bMm, g.hMm, ex, ey, lamMm);
         final carries = ask.$1 <= g.bMm + 1e-9 && ask.$2 <= g.hMm + 1e-9;
         if (!carries) short_++;
-        expect(carries, isTrue,
-            reason: '${entry.key} ${g.code}: published ${g.bMm.round()}x${g.hMm.round()} '
-                'asks ${ask.$1.round()}x${ask.$2.round()}');
-        expect(g.publishedCarriesDemand, isTrue, reason: '${entry.key} ${g.code}');
+        expect(
+          carries,
+          isTrue,
+          reason:
+              '${entry.key} ${g.code}: published ${g.bMm.round()}x${g.hMm.round()} '
+              'asks ${ask.$1.round()}x${ask.$2.round()}',
+        );
+        expect(
+          g.publishedCarriesDemand,
+          isTrue,
+          reason: '${entry.key} ${g.code}',
+        );
       }
     }
     // ignore: avoid_print
-    print('swept $rows rows over ${cases.length} shapes, $short_ short of their own demand');
+    print(
+      'swept $rows rows over ${cases.length} shapes, $short_ short of their own demand',
+    );
     expect(rows, 192);
   });
 }

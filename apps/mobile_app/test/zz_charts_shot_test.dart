@@ -16,9 +16,9 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:astruct/charts_screen.dart';
-import 'package:astruct/app_state.dart';
-import 'package:astruct/project_store.dart';
+import 'package:monsha/charts_screen.dart';
+import 'package:monsha/app_state.dart';
+import 'package:monsha/project_store.dart';
 
 Future<void> _load(String family, String path) async {
   final file = File(path);

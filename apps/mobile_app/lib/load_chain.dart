@@ -153,19 +153,27 @@ class LoadChain {
   }
 
   /// What arrives at [id]: the edges that end on it.
-  List<ChainLink> arrivingAt(String id) =>
-      [for (final l in links) if (l.to == id) l];
+  List<ChainLink> arrivingAt(String id) => [
+    for (final l in links)
+      if (l.to == id) l,
+  ];
 
   /// What [id] sends on: the edges that leave it.
-  List<ChainLink> leavingFrom(String id) =>
-      [for (final l in links) if (l.from == id) l];
+  List<ChainLink> leavingFrom(String id) => [
+    for (final l in links)
+      if (l.from == id) l,
+  ];
 
   /// Every route from a panel to a column, optionally narrowed.
-  List<ChainPath> pathsTo(String columnId) =>
-      [for (final p in paths) if (p.columnId == columnId) p];
+  List<ChainPath> pathsTo(String columnId) => [
+    for (final p in paths)
+      if (p.columnId == columnId) p,
+  ];
 
-  List<ChainPath> pathsFrom(String panelId) =>
-      [for (final p in paths) if (p.panelId == panelId) p];
+  List<ChainPath> pathsFrom(String panelId) => [
+    for (final p in paths)
+      if (p.panelId == panelId) p,
+  ];
 
   /// The area of one panel that reaches one column, through one beam. Null when
   /// the beam carries no part of that panel, which is a different answer from
@@ -191,9 +199,10 @@ class LoadChain {
   /// What the columns take, per floor. Equal to [panelTotalKN] when the chain
   /// is closed, and the whole point of the module is that it is computed from
   /// the edges rather than set equal to it.
-  double get columnTotalPerFloorKN => _sum(
-    [for (final e in elements) if (e.kind == ChainKind.column) e.id],
-  );
+  double get columnTotalPerFloorKN => _sum([
+    for (final e in elements)
+      if (e.kind == ChainKind.column) e.id,
+  ]);
 
   /// The base load in the columns: every floor's share, once.
   double get columnTotalBaseKN => columnTotalPerFloorKN * floors;
@@ -223,8 +232,7 @@ class LoadChain {
   /// True when every edge's source holds as much as it sends, and the base
   /// total is accounted for.
   bool get conserved =>
-      differenceKN.abs() <= toleranceKN &&
-      checks.every((c) => c.ok);
+      differenceKN.abs() <= toleranceKN && checks.every((c) => c.ok);
 
   /// True when the arithmetic closes and every column has something under it.
   /// [conserved] is the arithmetic alone: a chain whose columns stand on
@@ -298,8 +306,7 @@ class LoadChain {
     String xBeamId(int i, int j) => 'B${j * nx + i + 1}';
     // The X-running beams come first in the model's own list, one per Y line
     // (ny + 1 of them), so the Y-running beams start after that block.
-    String yBeamId(int i, int j) =>
-        'B${nx * (ny + 1) + i * ny + j + 1}';
+    String yBeamId(int i, int j) => 'B${nx * (ny + 1) + i * ny + j + 1}';
 
     // Panels first: one per bay, with the area the model already holds.
     var panelArea = 0.0;
@@ -349,7 +356,8 @@ class LoadChain {
           ChainElement(
             id: id,
             kind: ChainKind.column,
-            label: '$id  (at ${xs[i].toStringAsFixed(2)}, '
+            label:
+                '$id  (at ${xs[i].toStringAsFixed(2)}, '
                 '${ys[j].toStringAsFixed(2)} m)',
           ),
         );

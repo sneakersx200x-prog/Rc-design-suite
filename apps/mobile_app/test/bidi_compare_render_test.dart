@@ -4,7 +4,7 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:astruct/guide_steps.dart';
+import 'package:monsha/guide_steps.dart';
 
 // The same sentence drawn twice: once as the guide data carries it, once with
 // every Latin and numeric run isolated. The two are the evidence for the bidi

@@ -6,11 +6,12 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:astruct/app_state.dart';
-import 'package:astruct/panel_screen.dart';
-import 'package:astruct/project_store.dart';
-import 'package:astruct/slab_engine.dart';
-import 'package:astruct/design/system/tokens.dart';
+import 'package:monsha/app_state.dart';
+import 'package:monsha/panel_screen.dart';
+import 'package:monsha/project_store.dart';
+import 'package:monsha/slab_engine.dart';
+import 'package:monsha/design/system/tokens.dart';
+
 import 'app_frame.dart';
 
 Future<void> _loadFonts() async {
@@ -33,22 +34,36 @@ void main() {
   for (final light in [true, false]) {
     testWidgets('panel ${light ? 'light' : 'dark'}', (tester) async {
       AppState.instance.project = Project(
-          name: 'render', modules: {'app': {'language': 'en', 'theme': light ? 'light' : 'dark'}});
+        name: 'render',
+        modules: {
+          'app': {'language': 'en', 'theme': light ? 'light' : 'dark'},
+        },
+      );
       tester.view.physicalSize = const Size(1080, 2400);
       tester.view.devicePixelRatio = 3.0;
       addTearDown(tester.view.reset);
-      await tester.pumpWidget(MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: buildAstructTheme(light ? Brightness.light : Brightness.dark),
-        builder: appSheetScope,
-        home: const PanelScreen(
-          inputs: SlabInputs(fcu: 30, fy: 400, cover: 20, barDiameter: 10, thickness: 140),
+      await tester.pumpWidget(
+        MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: buildAstructTheme(light ? Brightness.light : Brightness.dark),
+          builder: appSheetScope,
+          home: const PanelScreen(
+            inputs: SlabInputs(
+              fcu: 30,
+              fy: 400,
+              cover: 20,
+              barDiameter: 10,
+              thickness: 140,
+            ),
+          ),
         ),
-      ));
+      );
       await tester.pumpAndSettle();
       final dir = Directory('/downloads');
-      await expectLater(find.byType(PanelScreen),
-          matchesGoldenFile('${dir.path}/panel_${light ? 'light' : 'dark'}.png'));
+      await expectLater(
+        find.byType(PanelScreen),
+        matchesGoldenFile('${dir.path}/panel_${light ? 'light' : 'dark'}.png'),
+      );
     });
   }
 }

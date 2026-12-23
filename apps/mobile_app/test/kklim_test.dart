@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/k_limits.dart';
+import 'package:monsha/k_limits.dart';
 
 void main() {
   test("kKlim follows the sheet's grade tables, not one frozen number", () {

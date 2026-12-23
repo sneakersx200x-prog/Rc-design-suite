@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/building_model.dart';
-import 'package:astruct/design/model_solids.dart';
+import 'package:monsha/building_model.dart';
+import 'package:monsha/design/model_solids.dart';
 
 void main() {
   final model = BuildingModel(designLoadKnm2: 12.853);
@@ -11,10 +11,14 @@ void main() {
     for (var i = 0; i < solids.length; i++) {
       for (var j = i + 1; j < solids.length; j++) {
         final v = solids[i].overlapWith(solids[j]);
-        expect(v, lessThan(1e-9),
-            reason: '${solids[i].kind} at ${solids[i].x0},${solids[i].y0},${solids[i].z0} '
-                'overlaps ${solids[j].kind} at ${solids[j].x0},${solids[j].y0},${solids[j].z0} '
-                'by $v m3');
+        expect(
+          v,
+          lessThan(1e-9),
+          reason:
+              '${solids[i].kind} at ${solids[i].x0},${solids[i].y0},${solids[i].z0} '
+              'overlaps ${solids[j].kind} at ${solids[j].x0},${solids[j].y0},${solids[j].z0} '
+              'by $v m3',
+        );
       }
     }
   });
@@ -25,14 +29,17 @@ void main() {
     }
   });
 
-  test('the slab top is at the floor level and the beams hang below its soffit', () {
-    final solids = buildSolids(model);
-    final slab = solids.firstWhere((s) => s.kind == SolidKind.slab);
-    expect(slab.z1, closeTo(model.storeyHeightM, 1e-9));
-    expect(slab.z1 - slab.z0, closeTo(model.slabThicknessM, 1e-9));
-    final beam = solids.firstWhere((s) => s.kind == SolidKind.beam);
-    expect(beam.z1, closeTo(slab.z0, 1e-9));
-  });
+  test(
+    'the slab top is at the floor level and the beams hang below its soffit',
+    () {
+      final solids = buildSolids(model);
+      final slab = solids.firstWhere((s) => s.kind == SolidKind.slab);
+      expect(slab.z1, closeTo(model.storeyHeightM, 1e-9));
+      expect(slab.z1 - slab.z0, closeTo(model.slabThicknessM, 1e-9));
+      final beam = solids.firstWhere((s) => s.kind == SolidKind.beam);
+      expect(beam.z1, closeTo(slab.z0, 1e-9));
+    },
+  );
 
   test('a beam stops at the column face', () {
     final solids = buildSolids(model);

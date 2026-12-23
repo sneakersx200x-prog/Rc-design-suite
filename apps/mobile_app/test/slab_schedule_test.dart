@@ -3,31 +3,34 @@
 // not read back out of the code, so a change in the code has to argue with this
 // file.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/slab_schedule.dart';
-import 'package:astruct/slab_two_way.dart';
+import 'package:monsha/slab_schedule.dart';
+import 'package:monsha/slab_two_way.dart';
 
 TwoWayDesign _panel() => designTwoWaySolid(
-      shortSpan: 5.0,
-      longSpan: 6.0,
-      wuKnm2: 12.85,
-      wDeadKnm2: 6.4,
-      wLiveKnm2: 2.0,
-      fcu: 30,
-      fy: 400,
-      coverMm: 20,
-      barMm: 10,
-      shortContinuity: 1,
-      longContinuity: 1,
-      thicknessOverrideMm: 140,
-    );
+  shortSpan: 5.0,
+  longSpan: 6.0,
+  wuKnm2: 12.85,
+  wDeadKnm2: 6.4,
+  wLiveKnm2: 2.0,
+  fcu: 30,
+  fy: 400,
+  coverMm: 20,
+  barMm: 10,
+  shortContinuity: 1,
+  longContinuity: 1,
+  thicknessOverrideMm: 140,
+);
 
 void main() {
-  test('his panel: the anchorage the schedule uses is his ladder at fcu 30', () {
-    final a = slabAnchorage(_panel());
-    // 50 d at fcu 30, and 1.3 on a top bar: 500 and 650 for a 10 mm bar.
-    expect(a.bottomMm, 500);
-    expect(a.topMm, 650);
-  });
+  test(
+    'his panel: the anchorage the schedule uses is his ladder at fcu 30',
+    () {
+      final a = slabAnchorage(_panel());
+      // 50 d at fcu 30, and 1.3 on a top bar: 500 and 650 for a 10 mm bar.
+      expect(a.bottomMm, 500);
+      expect(a.topMm, 650);
+    },
+  );
 
   test('his panel: four marks, his order, each with a count and a cut length', () {
     final rows = slabBarSchedule(_panel());
@@ -58,7 +61,8 @@ void main() {
 
   test('his panel: the weight of each mark, and the total', () {
     final rows = slabBarSchedule(_panel());
-    double kg(double m, double d) => m * 0.00785 * 3.141592653589793 * d * d / 4;
+    double kg(double m, double d) =>
+        m * 0.00785 * 3.141592653589793 * d * d / 4;
 
     expect(rows[0].weightKg, closeTo(kg(35 * 5.75, 10), 1e-6)); // 124.11
     expect(rows[1].weightKg, closeTo(kg(98 * 1.40, 10), 1e-6)); // 84.59
@@ -75,10 +79,22 @@ void main() {
     final rows = slabBarSchedule(d);
     // The drawing prints one count per strip, so the schedule's per-strip
     // number is the drawing's number and the two cannot drift apart.
-    expect(rows[0].perStrip, (d.longSpan * 1000 / d.bars[0].spacingMm).floor() + 1);
-    expect(rows[1].perStrip, (d.longSpan * 1000 / d.bars[1].spacingMm).floor() + 1);
-    expect(rows[2].perStrip, (d.shortSpan * 1000 / d.bars[2].spacingMm).floor() + 1);
-    expect(rows[3].perStrip, (d.shortSpan * 1000 / d.bars[3].spacingMm).floor() + 1);
+    expect(
+      rows[0].perStrip,
+      (d.longSpan * 1000 / d.bars[0].spacingMm).floor() + 1,
+    );
+    expect(
+      rows[1].perStrip,
+      (d.longSpan * 1000 / d.bars[1].spacingMm).floor() + 1,
+    );
+    expect(
+      rows[2].perStrip,
+      (d.shortSpan * 1000 / d.bars[2].spacingMm).floor() + 1,
+    );
+    expect(
+      rows[3].perStrip,
+      (d.shortSpan * 1000 / d.bars[3].spacingMm).floor() + 1,
+    );
   });
 
   test('a bar with no hook carries no hook credit', () {

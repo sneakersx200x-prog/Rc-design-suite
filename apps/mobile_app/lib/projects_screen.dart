@@ -395,8 +395,8 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                 Text(
                   trf(
                     'Same numbers as {0}. That is one project saved twice, from '
-                        'a rename that wrote a second file. Keep the one you went '
-                        'on editing and delete the other.',
+                    'a rename that wrote a second file. Keep the one you went '
+                    'on editing and delete the other.',
                     [p.duplicates.map((q) => q.name).join(', ')],
                   ),
                   style: TextStyle(

@@ -8,14 +8,16 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/eval/beam_sheet.dart';
-import 'package:astruct/eval/evaluator.dart';
-import 'package:astruct/eval/graph.dart';
+import 'package:monsha/eval/beam_sheet.dart';
+import 'package:monsha/eval/evaluator.dart';
+import 'package:monsha/eval/graph.dart';
 
 void main() {
-  final graphPath = Platform.environment['WORKBOOK_GRAPH'] ??
+  final graphPath =
+      Platform.environment['WORKBOOK_GRAPH'] ??
       '../../tools/graph/build334.graph.tsv.gz';
-  final expectedPath = Platform.environment['WORKBOOK_EXPECTED'] ??
+  final expectedPath =
+      Platform.environment['WORKBOOK_EXPECTED'] ??
       '../../tools/graph/build334.expected.json.gz';
 
   test('beam row 10 reads what the workbook caches', () async {
@@ -36,15 +38,31 @@ void main() {
     final expected = jsonDecode(
       utf8.decode(gzip.decode(File(expectedPath).readAsBytesSync())),
     ) as Map<String, dynamic>;
-    final cached = ((expected['sheets'] as Map<String, dynamic>)[beamSheetName] ??
-        <String, dynamic>{}) as Map<String, dynamic>;
-    for (final c in ['AN', 'AO', 'AS', 'AZ', 'BL', 'BM', 'BP', 'BU', 'BV', 'CF']) {
+    final cached =
+        ((expected['sheets'] as Map<String, dynamic>)[beamSheetName] ??
+                <String, dynamic>{})
+            as Map<String, dynamic>;
+    for (final c in [
+      'AN',
+      'AO',
+      'AS',
+      'AZ',
+      'BL',
+      'BM',
+      'BP',
+      'BU',
+      'BV',
+      'CF',
+    ]) {
       final raw = cached['${c}10'];
       final want = raw is int ? raw.toDouble() : (raw as double);
       final got = result.number(c);
       expect(got, isNotNull, reason: '${c}10 did not compute');
-      expect(got, closeTo(want, 1e-6 * (want.abs() < 1 ? 1 : want.abs())),
-          reason: '${c}10');
+      expect(
+        got,
+        closeTo(want, 1e-6 * (want.abs() < 1 ? 1 : want.abs())),
+        reason: '${c}10',
+      );
     }
   }, timeout: const Timeout(Duration(minutes: 10)));
 }

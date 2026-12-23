@@ -1,22 +1,25 @@
 // Parity against build311 (sha256 28718e2cb740cd227f16c52ce693b3411db707fed2100665847ada485a4337fa).
 // No number this test holds moved between build280 and build311.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/slab_engine.dart';
+import 'package:monsha/slab_engine.dart';
 
 void main() {
   group('one-way panel design (Slabs rows 24..59)', () {
-    PanelResult panel({int continuity = 1, double span = 5, double other = 11}) =>
-        designOneWayPanel(
-          spanM: span,
-          otherSpanM: other,
-          wu: 12.853,
-          fcu: 30,
-          fy: 400,
-          thickness: 140,
-          cover: 20,
-          barDiameter: 10,
-          continuity: continuity,
-        );
+    PanelResult panel({
+      int continuity = 1,
+      double span = 5,
+      double other = 11,
+    }) => designOneWayPanel(
+      spanM: span,
+      otherSpanM: other,
+      wu: 12.853,
+      fcu: 30,
+      fy: 400,
+      thickness: 140,
+      cover: 20,
+      barDiameter: 10,
+      continuity: continuity,
+    );
 
     test('simply supported panel: M+ = wu L^2 / 8, no negative moment', () {
       final r = panel(continuity: 0);

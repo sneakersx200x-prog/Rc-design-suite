@@ -3,9 +3,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:astruct/app_theme.dart';
-import 'package:astruct/design/tokens.dart';
-import 'package:astruct/source_ref.dart';
+import 'package:monsha/app_theme.dart';
+import 'package:monsha/design/tokens.dart';
+import 'package:monsha/source_ref.dart';
 
 void main() {
   const code = SourceRef.code('Eq 3-15', page: '3-5');

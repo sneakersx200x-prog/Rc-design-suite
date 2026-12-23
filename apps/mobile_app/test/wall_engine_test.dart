@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/wall_engine.dart';
+import 'package:monsha/wall_engine.dart';
 
 // The numbers in these tests are worked out by hand from the formulas in the
 // sheet "الحوائط Walls" of build334, cell by cell, and written here as
@@ -37,15 +37,15 @@ void main() {
     );
 
     // M, N, O, P
-    expect(w.r, closeTo(1.0, 1e-9));            // H / Lf
-    expect(w.k2, closeTo(0.5, 1e-9));            // 1.5 - r for class 1
-    expect(w.he, closeTo(1500, 1e-9));           // k2 * H
-    expect(w.lambda, closeTo(7.5, 1e-9));        // He / t
+    expect(w.r, closeTo(1.0, 1e-9)); // H / Lf
+    expect(w.k2, closeTo(0.5, 1e-9)); // 1.5 - r for class 1
+    expect(w.he, closeTo(1500, 1e-9)); // k2 * H
+    expect(w.lambda, closeTo(7.5, 1e-9)); // He / t
 
     // Q, R, S, T
     expect(w.shortLimit, 15);
     expect(w.kind, 'حائط قصير');
-    expect(w.lambdaLimit, 40);                   // rho below 1 %
+    expect(w.lambdaLimit, 40); // rho below 1 %
     expect(w.slendernessCheck, 'OK λ 7.50 ≤ 40');
 
     // U, V: a short wall carries no second-order moment.
@@ -53,29 +53,35 @@ void main() {
     expect(w.madd, 0);
 
     // W, X, Y
-    expect(w.mi, closeTo(96, 1e-9));             // 0.4*60 + 0.6*120
-    expect(w.emin, closeTo(150, 1e-9));          // 0.05 * 3000
-    expect(w.md, closeTo(120, 1e-9));            // the largest of the four
+    expect(w.mi, closeTo(96, 1e-9)); // 0.4*60 + 0.6*120
+    expect(w.emin, closeTo(150, 1e-9)); // 0.05 * 3000
+    expect(w.md, closeTo(120, 1e-9)); // the largest of the four
 
     // Z, AA, AB, AC
     expect(w.ac, closeTo(600000, 1e-9));
-    const kFactor = 1 - 0.375 * 0.375;           // 1 - (0.8*3000/(32*200))^2
+    const kFactor = 1 - 0.375 * 0.375; // 1 - (0.8*3000/(32*200))^2
     expect(w.areq, closeTo(800 / (0.8 * 0.35 * 30 * kFactor), 1e-6));
     expect(w.asMin, closeTo(0.005 * w.areq!, 1e-9));
     expect(w.asMax, closeTo(24000, 1e-9));
 
     // AD, AE, AF: capacity of Eq 6-56 and its check.
-    expect(w.capacityKn, closeTo(0.8 * 0.35 * 30 * 600000 * kFactor / 1000, 1e-6));
+    expect(
+      w.capacityKn,
+      closeTo(0.8 * 0.35 * 30 * 600000 * kFactor / 1000, 1e-6),
+    );
     expect(w.utilisation, closeTo(800 / w.capacityKn!, 1e-9));
     expect(w.capacityCheck, 'OK 0.18 (Eq 6-56, p 6-61)');
 
     // AH..AN: the section as a column.
-    expect(w.dPrime, closeTo(41, 1e-9));         // cover + d_cs + d_c/2
-    expect(w.z, closeTo(2918, 1e-9));            // L - 2 d'
-    expect(w.asProvided, closeTo(3600, 1e-9));   // 0.6 % of Ac
+    expect(w.dPrime, closeTo(41, 1e-9)); // cover + d_cs + d_c/2
+    expect(w.z, closeTo(2918, 1e-9)); // L - 2 d'
+    expect(w.asProvided, closeTo(3600, 1e-9)); // 0.6 % of Ac
     expect(w.asPerFace, closeTo(1800, 1e-9));
     expect(w.pb, closeTo(15 * 200 * 0.68 * 2959 / 1000, 1e-6));
-    expect(w.p0, closeTo((15 * 600000 + (400 / 1.15 - 15) * 3600) / 1000, 1e-6));
+    expect(
+      w.p0,
+      closeTo((15 * 600000 + (400 / 1.15 - 15) * 3600) / 1000, 1e-6),
+    );
 
     // AO: Mcap below Pb is the steel's moment plus the concrete's share.
     final fyd = 400 / 1.15;
@@ -152,8 +158,10 @@ void main() {
     // its own check cell then asks for the inputs again rather than inventing a
     // verdict. The app says the same thing in the same words.
     expect(w.capacityKn, isNull);
-    expect(w.capacityCheck,
-        'REVIEW: ادخل Pu و t و L و H و k | enter Pu, t, L, H and k');
+    expect(
+      w.capacityCheck,
+      'REVIEW: ادخل Pu و t و L و H و k | enter Pu, t, L, H and k',
+    );
   });
 
   test('a wall whose kH/(32t) reaches 1 is out of the equation, not zero', () {

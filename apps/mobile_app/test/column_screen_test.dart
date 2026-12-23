@@ -8,11 +8,11 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:astruct/building_model.dart';
-import 'package:astruct/column_engine.dart';
-import 'package:astruct/column_screen.dart';
-import 'package:astruct/design/sheet_scaffold.dart';
-import 'package:astruct/design/slab_drawings.dart';
+import 'package:monsha/building_model.dart';
+import 'package:monsha/column_engine.dart';
+import 'package:monsha/column_screen.dart';
+import 'package:monsha/design/sheet_scaffold.dart';
+import 'package:monsha/design/slab_drawings.dart';
 
 /// The group the DETAIL tab says it is showing, read from its section label
 /// rather than from the list behind it.
@@ -37,8 +37,9 @@ Future<void> _loadManrope() async {
 void main() {
   setUpAll(_loadManrope);
 
-  testWidgets('opens on the governing column and follows a tap',
-      (tester) async {
+  testWidgets('opens on the governing column and follows a tap', (
+    tester,
+  ) async {
     final design = modelColumnDesign(BuildingModel());
     var worst = design.groups.first;
     var worstU = 0.0;
@@ -88,8 +89,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(_detailCode(tester), '${target.code} · group ${target.group}');
-    await tester.scrollUntilVisible(find.text('THE DETAIL'), 300,
-        scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(
+      find.text('THE DETAIL'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('THE DETAIL'), findsOneWidget);
   });
 }

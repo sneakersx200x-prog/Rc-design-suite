@@ -99,9 +99,21 @@ void _views(
   final narrow = (area.x1 - area.x0) * 0.24;
   final cells = [
     (sheets.plan, area.x0, area.y0 + topH, half, area.y1 - (area.y0 + topH)),
-    (sheets.side, area.x0 + half, area.y0 + topH, half, area.y1 - (area.y0 + topH)),
+    (
+      sheets.side,
+      area.x0 + half,
+      area.y0 + topH,
+      half,
+      area.y1 - (area.y0 + topH),
+    ),
     (sheets.elevation, area.x0, area.y0, narrow, topH),
-    (sheets.section, area.x0 + narrow, area.y0, area.x1 - (area.x0 + narrow), topH),
+    (
+      sheets.section,
+      area.x0 + narrow,
+      area.y0,
+      area.x1 - (area.x0 + narrow),
+      topH,
+    ),
   ];
 
   for (final (view, cx, cy, cellW, cellH) in cells) {
@@ -161,10 +173,8 @@ void _view(
   final geoH = math.max(maxY - minY, 1);
   final fit = math.min(areaW / geoW, areaH / geoH);
 
-  DxfPoint at(SheetPoint p) => DxfPoint(
-    left + (p.x - minX) * fit,
-    bottom + (p.y - minY) * fit,
-  );
+  DxfPoint at(SheetPoint p) =>
+      DxfPoint(left + (p.x - minX) * fit, bottom + (p.y - minY) * fit);
 
   // Everything drawn in this cell, kept so a label can be placed where it is
   // read: a label printed across a bar is a label a man reads twice and trusts
@@ -188,12 +198,7 @@ void _view(
       layer: _layer(s.layer),
       lineType: s.dashed ? 'DASHED' : null,
     );
-    lines.add((
-      x1: at(s.a).x,
-      y1: at(s.a).y,
-      x2: at(s.b).x,
-      y2: at(s.b).y,
-    ));
+    lines.add((x1: at(s.a).x, y1: at(s.a).y, x2: at(s.b).x, y2: at(s.b).y));
   }
 
   // The dimensions: the measured line, offset to the side the view asked for,
@@ -207,17 +212,10 @@ void _view(
     if (len < 1e-6) continue;
     final nx = -dy / len * d.offset * fit;
     final ny = dx / len * d.offset * fit;
-    if (!insideBand(a.x + nx, a.y + ny) ||
-        !insideBand(b.x + nx, b.y + ny)) {
+    if (!insideBand(a.x + nx, a.y + ny) || !insideBand(b.x + nx, b.y + ny)) {
       continue;
     }
-    doc.line(
-      a.x + nx,
-      a.y + ny,
-      b.x + nx,
-      b.y + ny,
-      layer: DxfLayers.dims,
-    );
+    doc.line(a.x + nx, a.y + ny, b.x + nx, b.y + ny, layer: DxfLayers.dims);
     // The number is placed after every dimension line is drawn, so a number
     // cannot be put where a line drawn later will cross it.
     dimLabels.add((
@@ -225,12 +223,7 @@ void _view(
       x: (a.x + b.x) / 2 + nx,
       y: (a.y + b.y) / 2 + ny + dimH * 0.4,
     ));
-    lines.add((
-      x1: a.x + nx,
-      y1: a.y + ny,
-      x2: b.x + nx,
-      y2: b.y + ny,
-    ));
+    lines.add((x1: a.x + nx, y1: a.y + ny, x2: b.x + nx, y2: b.y + ny));
   }
 
   for (final l in dimLabels) {
@@ -396,8 +389,14 @@ bool _crosses(
       math.min(l.y1, l.y2) > box.y1) {
     return false;
   }
-  double side(double px, double py, double ax, double ay, double bx, double by) =>
-      (bx - ax) * (py - ay) - (by - ay) * (px - ax);
+  double side(
+    double px,
+    double py,
+    double ax,
+    double ay,
+    double bx,
+    double by,
+  ) => (bx - ax) * (py - ay) - (by - ay) * (px - ax);
   final corners = [
     (box.x0, box.y0),
     (box.x1, box.y0),

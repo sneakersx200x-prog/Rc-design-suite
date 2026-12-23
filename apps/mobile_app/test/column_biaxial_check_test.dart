@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/building_model.dart';
-import 'package:astruct/column_biaxial_check.dart';
-import 'package:astruct/column_engine.dart';
+import 'package:monsha/building_model.dart';
+import 'package:monsha/column_biaxial_check.dart';
+import 'package:monsha/column_engine.dart';
 
 // The strain-compatibility cross-check is his sheet's DG to DL block. These hold
 // it to his own cached numbers, hold the guards he puts on it, and hold the
@@ -95,8 +95,11 @@ void main() {
     // design path's. Nothing in the cross-check writes to the row.
     final design = modelColumnDesign(BuildingModel());
     final before = design.groups
-        .map((g) => '${g.code} ${g.axialUtil.toStringAsFixed(6)} '
-            '${g.bendingUtil.toStringAsFixed(6)} ${g.bMm.toStringAsFixed(0)}')
+        .map(
+          (g) =>
+              '${g.code} ${g.axialUtil.toStringAsFixed(6)} '
+              '${g.bendingUtil.toStringAsFixed(6)} ${g.bMm.toStringAsFixed(0)}',
+        )
         .toList();
     for (final g in design.groups) {
       final c = design.config;
@@ -115,8 +118,11 @@ void main() {
       );
     }
     final after = design.groups
-        .map((g) => '${g.code} ${g.axialUtil.toStringAsFixed(6)} '
-            '${g.bendingUtil.toStringAsFixed(6)} ${g.bMm.toStringAsFixed(0)}')
+        .map(
+          (g) =>
+              '${g.code} ${g.axialUtil.toStringAsFixed(6)} '
+              '${g.bendingUtil.toStringAsFixed(6)} ${g.bMm.toStringAsFixed(0)}',
+        )
         .toList();
     expect(after, before);
   });

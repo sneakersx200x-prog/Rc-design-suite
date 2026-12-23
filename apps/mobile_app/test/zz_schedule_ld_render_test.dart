@@ -6,8 +6,9 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:astruct/design/system/tokens.dart';
-import 'package:astruct/schedule_screen.dart';
+import 'package:monsha/design/system/tokens.dart';
+import 'package:monsha/schedule_screen.dart';
+
 import 'app_frame.dart';
 
 Future<void> _loadFonts() async {
@@ -32,17 +33,14 @@ void main() {
       : Directory.systemTemp.createTempSync('astruct-shot');
 
   testWidgets('the schedule rows with their Ld line', (tester) async {
-    
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       MaterialApp(
         debugShowCheckedModeBanner: false,
-        builder: (context, child) => sheetScopeFor(
-          Theme.of(context).brightness,
-          child,
-        ),
+        builder: (context, child) =>
+            sheetScopeFor(Theme.of(context).brightness, child),
         theme: buildAstructTheme(Brightness.light),
         home: const ScheduleScreen(),
       ),

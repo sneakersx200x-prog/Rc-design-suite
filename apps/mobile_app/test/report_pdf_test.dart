@@ -1,13 +1,12 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/report/slab_pdf.dart';
-import 'package:astruct/slab_engine.dart';
-import 'package:astruct/slab_two_way.dart';
+import 'package:monsha/report/slab_pdf.dart';
+import 'package:monsha/slab_engine.dart';
+import 'package:monsha/slab_two_way.dart';
 
 // The page as a file: A4, vector text, selectable. Written to disk here so the
 // page can be looked at as a page and the file searched as a file.
-
 
 /// Where the test writes its sample file. On this machine that is /downloads,
 /// where a person can look at it; on a build machine there is no such folder,
@@ -24,7 +23,13 @@ void main() {
   // has and a bare test process does not until the binding is up.
   TestWidgetsFlutterBinding.ensureInitialized();
   test('the slab report is a PDF he could sign', () async {
-    const inputs = SlabInputs(fcu: 30, fy: 400, cover: 20, barDiameter: 10, thickness: 140);
+    const inputs = SlabInputs(
+      fcu: 30,
+      fy: 400,
+      cover: 20,
+      barDiameter: 10,
+      thickness: 140,
+    );
     final d = designTwoWaySolid(
       shortSpan: 5.0,
       longSpan: 6.0,
@@ -43,11 +48,13 @@ void main() {
     // Steel long). Printed here so the page and the screen can be compared by
     // number, not by claim.
     // ignore: avoid_print
-    print('screen fields: asPosShort=${d.asPosShort.toStringAsFixed(1)} '
-        'asNegShort=${d.asNegShort.toStringAsFixed(1)} '
-        'asPosLong=${d.asPosLong.toStringAsFixed(1)} '
-        'asNegLong=${d.asNegLong.toStringAsFixed(1)} asMin=${d.asMin.toStringAsFixed(1)} '
-        'thickness=${d.thickness.toStringAsFixed(1)}');
+    print(
+      'screen fields: asPosShort=${d.asPosShort.toStringAsFixed(1)} '
+      'asNegShort=${d.asNegShort.toStringAsFixed(1)} '
+      'asPosLong=${d.asPosLong.toStringAsFixed(1)} '
+      'asNegLong=${d.asNegLong.toStringAsFixed(1)} asMin=${d.asMin.toStringAsFixed(1)} '
+      'thickness=${d.thickness.toStringAsFixed(1)}',
+    );
     final bytes = await SlabPdfReport(
       projectName: 'Default model (demo)',
       revision: 'A',

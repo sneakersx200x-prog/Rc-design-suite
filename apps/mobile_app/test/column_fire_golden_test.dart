@@ -6,8 +6,8 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:astruct/column_screen.dart';
-import 'package:astruct/design/system/tokens.dart';
+import 'package:monsha/column_screen.dart';
+import 'package:monsha/design/system/tokens.dart';
 
 // The columns card end to end, tall enough to carry the fire block that the
 // short capture cut off. A screenshot that stops before the claim is not
@@ -34,17 +34,22 @@ void main() {
     tester.view.physicalSize = const Size(1080, 9000);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(
-      debugShowCheckedModeBanner: false,
-      theme: buildAstructTheme(Brightness.dark),
-      home: const ColumnScreen(),
-    ));
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: buildAstructTheme(Brightness.dark),
+        home: const ColumnScreen(),
+      ),
+    );
     await tester.pumpAndSettle();
     // Open the governing row's detail, then scroll to the fire block.
     await tester.tap(find.text('C8-G2').first);
     await tester.pumpAndSettle();
     await tester.drag(find.byType(ListView).first, const Offset(0, -1600));
     await tester.pumpAndSettle();
-    await expectLater(find.byType(ColumnScreen), matchesGoldenFile('goldens/column_fire_block.png'));
+    await expectLater(
+      find.byType(ColumnScreen),
+      matchesGoldenFile('goldens/column_fire_block.png'),
+    );
   });
 }

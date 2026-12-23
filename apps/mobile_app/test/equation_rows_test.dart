@@ -5,12 +5,12 @@ import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:astruct/beam_interaction.dart';
-import 'package:astruct/column_engine.dart';
-import 'package:astruct/column_interaction.dart';
-import 'package:astruct/equation_rows.dart';
-import 'package:astruct/wall_engine.dart';
-import 'package:astruct/wall_interaction.dart';
+import 'package:monsha/beam_interaction.dart';
+import 'package:monsha/column_engine.dart';
+import 'package:monsha/column_interaction.dart';
+import 'package:monsha/equation_rows.dart';
+import 'package:monsha/wall_engine.dart';
+import 'package:monsha/wall_interaction.dart';
 
 ColumnSectionInput _section({
   double depthMm = 500,
@@ -34,7 +34,8 @@ void main() {
     final n = curve.axialCapacityKN * 0.85;
     final m = curve.momentCapacityAt(n) * 0.6;
     final rows = columnDiagramRows(curve: curve, mKNm: m, nKN: n);
-    EquationRow row(String symbol) => rows.firstWhere((r) => r.symbol == symbol);
+    EquationRow row(String symbol) =>
+        rows.firstWhere((r) => r.symbol == symbol);
 
     test('f_cd and f_yd are the reduction factors with the numbers in', () {
       expect(row('f_cd').result, (0.67 * 30 / 1.5).toStringAsFixed(2));
@@ -52,10 +53,7 @@ void main() {
     });
 
     test('the steel row is the ring the section was built from', () {
-      expect(
-        row('A_s').result,
-        curve.section.steelAreaMm2.toStringAsFixed(0),
-      );
+      expect(row('A_s').result, curve.section.steelAreaMm2.toStringAsFixed(0));
       expect(curve.section.steelAreaMm2, closeTo(10 * math.pi * 64, 1e-9));
     });
 
@@ -71,7 +69,10 @@ void main() {
       // own read, and no second closed form is printed beside it.
       final moments = rows.where((r) => r.unit == 'kN·m').toList();
       expect(moments.map((r) => r.symbol), ['M_cap(N)']);
-      expect(moments.single.result, curve.momentCapacityAt(n).toStringAsFixed(1));
+      expect(
+        moments.single.result,
+        curve.momentCapacityAt(n).toStringAsFixed(1),
+      );
     });
 
     test('the depth solved for is inside the section', () {
@@ -187,18 +188,12 @@ void main() {
       final rows = beamShearRows(curve: c, demandKN: 120, spacingMm: 200);
       EquationRow row(String s) => rows.firstWhere((r) => r.symbol == s);
       expect(row('V_c').result, c.concreteKN.toStringAsFixed(1));
-      expect(
-        c.concreteKN,
-        closeTo(c.qcuMPa * 250 * 457 / 1000, 1e-9),
-      );
+      expect(c.concreteKN, closeTo(c.qcuMPa * 250 * 457 / 1000, 1e-9));
       expect(row('V_umax').result, c.ceilingKN.toStringAsFixed(1));
       expect(c.ceilingKN, closeTo(c.qUmaxMPa * 250 * 457 / 1000, 1e-9));
       expect(row('V').result, c.capacityKN(200).toStringAsFixed(1));
       // The demand stress is the one the engine checked, Q/(b d).
-      expect(
-        row('q_u').result,
-        (120 * 1000 / (250 * 457)).toStringAsFixed(3),
-      );
+      expect(row('q_u').result, (120 * 1000 / (250 * 457)).toStringAsFixed(3));
     });
 
     test('the q_cu equation printed is the one the engine applied', () {

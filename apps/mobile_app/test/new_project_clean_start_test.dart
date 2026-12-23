@@ -3,9 +3,9 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:astruct/app_state.dart';
-import 'package:astruct/new_project_screen.dart';
-import 'package:astruct/project_store.dart';
+import 'package:monsha/app_state.dart';
+import 'package:monsha/new_project_screen.dart';
+import 'package:monsha/project_store.dart';
 
 // A new project starts clean. The form opens on the demo grid because that is
 // the labelled starting point, and it must not open on the building the last

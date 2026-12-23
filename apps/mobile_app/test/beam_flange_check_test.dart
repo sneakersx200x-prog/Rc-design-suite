@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/beam_loads.dart';
-import 'package:astruct/building_model.dart';
+import 'package:monsha/beam_loads.dart';
+import 'package:monsha/building_model.dart';
 
 // Two flange widths, and they must not swap places.
 //
@@ -16,9 +16,16 @@ void main() {
     expect(model.beamLines, isNotEmpty);
     for (final line in model.beamLines) {
       final f = flangeWidthsFor(model, line);
-      expect(f.beMm, greaterThan(0), reason: '${line.name}: b_e was not computed');
-      expect(f.designMm, lessThanOrEqualTo(f.beMm + 1e-9),
-          reason: '${line.name}: design ${f.designMm} exceeds b_e ${f.beMm}');
+      expect(
+        f.beMm,
+        greaterThan(0),
+        reason: '${line.name}: b_e was not computed',
+      );
+      expect(
+        f.designMm,
+        lessThanOrEqualTo(f.beMm + 1e-9),
+        reason: '${line.name}: design ${f.designMm} exceeds b_e ${f.beMm}',
+      );
       // And the design width is the AQ8 rule, not b_e: on his grid the two are
       // different numbers, and a build that made them equal would pass the line
       // above by accident.

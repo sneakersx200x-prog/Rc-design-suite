@@ -1,8 +1,8 @@
 // One vocabulary for an element's state, and one order of precedence.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/design/element_status.dart';
-import 'package:astruct/slab_engine.dart';
+import 'package:monsha/design/element_status.dart';
+import 'package:monsha/slab_engine.dart';
 
 Computed _row(String value, Verification state) =>
     Computed('row', value, '', '', state, '');

@@ -128,7 +128,8 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
             ),
             child: Text(
               tr('Actions'),
-              style: MTypeSheet.of(context).meta.copyWith(color: context.palette.brand),
+              style: MTypeSheet.of(context).meta
+                  .copyWith(color: context.palette.brand),
             ),
           ),
         ),
@@ -140,7 +141,10 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(tr('Heaviest joint'), style: MTypeSheet.of(context).meta),
+                  Text(
+                    tr('Heaviest joint'),
+                    style: MTypeSheet.of(context).meta,
+                  ),
                   Text(
                     heaviest == null
                         ? '—'
@@ -199,7 +203,10 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
         Row(
           children: [
             Expanded(
-              child: Text(tr('Slab on the frame'), style: MTypeSheet.of(context).item),
+              child: Text(
+                tr('Slab on the frame'),
+                style: MTypeSheet.of(context).item,
+              ),
             ),
             Text(
               '${result.appliedSlabKN.toStringAsFixed(1)} ${tr('kN')}',
@@ -396,7 +403,8 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
           width: 52,
           child: Text(
             l.name,
-            style: MTypeSheet.of(context).item.copyWith(fontWeight: FontWeight.w700),
+            style: MTypeSheet.of(context).item
+                .copyWith(fontWeight: FontWeight.w700),
           ),
         ),
         Expanded(

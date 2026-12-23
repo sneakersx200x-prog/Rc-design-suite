@@ -7,10 +7,11 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/eval/parser.dart';
+import 'package:monsha/eval/parser.dart';
 
 void main() {
-  final path = Platform.environment['WORKBOOK_GRAPH'] ??
+  final path =
+      Platform.environment['WORKBOOK_GRAPH'] ??
       '../../tools/graph/build334.graph.tsv.gz';
   final file = File(path);
 
@@ -46,7 +47,11 @@ void main() {
       }
     }
     expect(total, greaterThan(600000));
-    expect(failures.length, 0,
-        reason: '${failures.length} formulas did not parse; first 10: ${failures.take(10).join(' | ')}');
+    expect(
+      failures.length,
+      0,
+      reason:
+          '${failures.length} formulas did not parse; first 10: ${failures.take(10).join(' | ')}',
+    );
   }, timeout: const Timeout(Duration(minutes: 10)));
 }

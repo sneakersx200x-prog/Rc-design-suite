@@ -344,13 +344,17 @@ class _StairsScreenState extends State<StairsScreen> {
     final worst = d.flights.reduce((a, b) => a.spanMm >= b.spanMm ? a : b);
     final r = worst.design;
     return [
-      const SectionLabel('EVERY FLIGHT ON ITS OWN', trailing: 'NOT ONE FOR ALL'),
+      const SectionLabel(
+        'EVERY FLIGHT ON ITS OWN',
+        trailing: 'NOT ONE FOR ALL',
+      ),
       for (final f in d.flights) _flightRow(context, f),
       SheetValue(
         label: 'Load the heaviest flight puts on the beam',
         value: d.beamLoadKnm.toStringAsFixed(1),
         unit: 'kN/m',
-        source: 'half the factored load over the flight span, per metre of beam',
+        source:
+            'half the factored load over the flight span, per metre of beam',
       ),
       if (d.landingBeamDesign != null) ...[
         SheetValue(
@@ -958,14 +962,20 @@ class _StairsScreenState extends State<StairsScreen> {
             Expanded(
               child: Text(
                 tr('Stair type'),
-                style: TextStyle(fontSize: 11, color: context.palette.mutedDeep),
+                style: TextStyle(
+                  fontSize: 11,
+                  color: context.palette.mutedDeep,
+                ),
               ),
             ),
             SegmentedButton<StairType>(
               segments: [
                 ButtonSegment(
                   value: StairType.waistSlab,
-                  label: Text(tr('Waist'), style: const TextStyle(fontSize: 10)),
+                  label: Text(
+                    tr('Waist'),
+                    style: const TextStyle(fontSize: 10),
+                  ),
                 ),
                 ButtonSegment(
                   value: StairType.sawTooth,
@@ -988,7 +998,10 @@ class _StairsScreenState extends State<StairsScreen> {
             Expanded(
               child: Text(
                 tr('Beam at the landing level'),
-                style: TextStyle(fontSize: 11, color: context.palette.mutedDeep),
+                style: TextStyle(
+                  fontSize: 11,
+                  color: context.palette.mutedDeep,
+                ),
               ),
             ),
             Switch(

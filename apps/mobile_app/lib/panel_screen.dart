@@ -109,7 +109,11 @@ class _PanelScreenState extends State<PanelScreen> {
             tr(
               'المعاملات من جداول Tables: موجب 8/10/12، سالب 10/12، حد المرونة K_lim = 0.223232 (Loads!C17).',
             ),
-            style: TextStyle(color: context.palette.muted, fontSize: 11, height: 1.6),
+            style: TextStyle(
+              color: context.palette.muted,
+              fontSize: 11,
+              height: 1.6,
+            ),
           ),
         ],
       ),
@@ -139,7 +143,9 @@ class _PanelScreenState extends State<PanelScreen> {
         borderRadius: BorderRadius.circular(6),
         border: Border(
           left: BorderSide(
-            color: r.applicable ? context.palette.brand : context.palette.review,
+            color: r.applicable
+                ? context.palette.brand
+                : context.palette.review,
             width: 3,
           ),
         ),
@@ -165,7 +171,10 @@ class _PanelScreenState extends State<PanelScreen> {
                   style: TextStyle(color: context.palette.ink, fontSize: 14),
                   decoration: InputDecoration(
                     labelText: 'البحر L [m]',
-                    labelStyle: TextStyle(color: context.palette.muted, fontSize: 12),
+                    labelStyle: TextStyle(
+                      color: context.palette.muted,
+                      fontSize: 12,
+                    ),
                     filled: true,
                     // The field fill comes from the palette: a tint of the
                     // ink, so it is a raised field on a dark page and a sunken
@@ -243,13 +252,17 @@ class _PanelScreenState extends State<PanelScreen> {
                   'Mu,lim',
                   '${r.muLim.toStringAsFixed(2)} kN·m/m',
                   r.flexureOk ? 'PASS | M+ ≤ Mu,lim' : 'FAIL | M+ > Mu,lim',
-                  color: r.flexureOk ? context.palette.pass : context.palette.fail,
+                  color: r.flexureOk
+                      ? context.palette.pass
+                      : context.palette.fail,
                 ),
                 _kv(
                   'q / q_cu',
                   '${r.q.toStringAsFixed(3)} / ${r.qcu.toStringAsFixed(3)} N/mm²',
                   r.shearOk ? 'PASS | cl 4-2-2-2' : 'FAIL | cl 4-2-2-2',
-                  color: r.shearOk ? context.palette.pass : context.palette.fail,
+                  color: r.shearOk
+                      ? context.palette.pass
+                      : context.palette.fail,
                 ),
               ],
             ),
@@ -265,7 +278,10 @@ class _PanelScreenState extends State<PanelScreen> {
       children: [
         SizedBox(
           width: 62,
-          child: Text(k, style: TextStyle(color: context.palette.muted, fontSize: 12)),
+          child: Text(
+            k,
+            style: TextStyle(color: context.palette.muted, fontSize: 12),
+          ),
         ),
         Expanded(
           child: Column(

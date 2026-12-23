@@ -86,7 +86,10 @@ DxfSet appDxfSet({DateTime? date}) {
     );
   }
 
-  final walls = designWalls(projectWalls() ?? const <WallInput>[], demoWallConfig);
+  final walls = designWalls(
+    projectWalls() ?? const <WallInput>[],
+    demoWallConfig,
+  );
   for (final w in walls) {
     set.add(
       'Wall ${w.input.id}',
@@ -177,7 +180,8 @@ DxfDocument appShopSet({DxfDocument? stairSheet, DateTime? date}) {
   // The stair is the project's own: when it has been designed, S-09 is the
   // stair module's four views on this set's own sheet; until then the set says
   // nothing about a stair rather than drawing a default one.
-  final stair = stairSheet ??
+  final stair =
+      stairSheet ??
       (stairIsSet()
           ? stairSheetDxf(
               detail: StairsProject.shared.detail,

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/building_model.dart';
-import 'package:astruct/line_frame.dart';
+import 'package:monsha/building_model.dart';
+import 'package:monsha/line_frame.dart';
 
 // A frame whose storeys are not the same height has to be solved on the levels
 // the model holds, not on one height repeated.
@@ -55,8 +55,11 @@ void main() {
     );
     for (final n in flatMesh.nodes) {
       final level = n.y / flat.storeyHeightM;
-      expect(level, closeTo(level.roundToDouble(), 1e-9),
-          reason: 'every node sits on a whole storey of the single height');
+      expect(
+        level,
+        closeTo(level.roundToDouble(), 1e-9),
+        reason: 'every node sits on a whole storey of the single height',
+      );
     }
     final firstTwo = flatMesh.nodes.map((n) => n.y).toSet().toList()..sort();
     expect(firstTwo[1] - firstTwo[0], closeTo(flat.storeyHeightM, 1e-6));

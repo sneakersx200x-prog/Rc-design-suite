@@ -229,10 +229,7 @@ class StairResult {
 
   /// The step-strip case: one going wide, one metre along the slope, steel and
   /// bars per step as the reference details it (pp.18-19).
-  final double goingM,
-      loadPerStepStripKnm,
-      momentPerStepKnm,
-      asPerStepMm2;
+  final double goingM, loadPerStepStripKnm, momentPerStepKnm, asPerStepMm2;
   final int barsPerStep;
 
   bool get thicknessPasses => minThicknessMm <= 0 || true;

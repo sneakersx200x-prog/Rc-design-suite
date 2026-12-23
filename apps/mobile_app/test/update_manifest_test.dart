@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:astruct/update/release_manifest.dart';
+import 'package:monsha/update/release_manifest.dart';
 
 // The update check is the one thing in the app that reads the network, and it
 // must never be the reason a working build will not start. Everything that

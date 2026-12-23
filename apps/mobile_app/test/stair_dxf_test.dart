@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:astruct/dxf/stair_dxf.dart';
-import 'package:astruct/stair_bars.dart';
-import 'package:astruct/stair_engine.dart';
+import 'package:monsha/dxf/stair_dxf.dart';
+import 'package:monsha/stair_bars.dart';
+import 'package:monsha/stair_engine.dart';
 
 import 'dxf_guard.dart';
 
@@ -84,12 +84,16 @@ void main() {
       expect(
         c.satisfiesDesign,
         isTrue,
-        reason: '${c.what}: ${c.call} provides '
+        reason:
+            '${c.what}: ${c.call} provides '
             '${c.providedMm2.toStringAsFixed(1)} for '
             '${c.fromAreaMm2.toStringAsFixed(1)} mm2/m',
       );
-      expect(text, contains(c.providedMm2.toStringAsFixed(0)),
-          reason: '${c.what} prints the area it provides');
+      expect(
+        text,
+        contains(c.providedMm2.toStringAsFixed(0)),
+        reason: '${c.what} prints the area it provides',
+      );
     }
   });
 

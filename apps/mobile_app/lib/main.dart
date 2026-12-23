@@ -77,8 +77,7 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
     // splash appeared late and the app read as frozen on the way in. It still
     // lands before he can reach a screen that asks for numbers, and a screen
     // that asks early says it is loading rather than showing nothing.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {});
     // Ask which release is the newest, beside the splash and not in front of
     // it. This is the launch ask; a return from the background asks again. The answer only ever adds the update gate: a missing network, a
     // timeout, an HTTP error or a body that is not what was expected all leave
@@ -122,7 +121,7 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
         final arabic = AppState.instance.language == 'ar';
         return MaterialApp(
           navigatorKey: _navigatorKey,
-          title: 'ASTRUCT',
+          title: 'Monsha',
           debugShowCheckedModeBanner: false,
           theme: appTheme(Brightness.light),
           darkTheme: appTheme(Brightness.dark),

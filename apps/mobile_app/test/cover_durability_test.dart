@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/cover_inputs.dart';
+import 'package:monsha/cover_inputs.dart';
 
 // The fire check is one requirement, not the whole cover rule. These hold the
 // five things his second read added: the durability cover as a second
@@ -38,8 +38,10 @@ void main() {
     expect(base.withFireHours(4).column.fireMinimumMm, 50);
     // A period with no transcribed row claims nothing rather than borrowing.
     expect(base.withFireHours(1).column.fireMinimumMm, 0);
-    expect(base.withFireHours(1).verdictLine(base.withFireHours(1).column),
-        contains('no fire verdict'));
+    expect(
+      base.withFireHours(1).verdictLine(base.withFireHours(1).column),
+      contains('no fire verdict'),
+    );
   });
 
   test('the slab thickness is not one value', () {
@@ -55,7 +57,10 @@ void main() {
 
   test('the mesh rule is carried where the cover is over 40 mm', () {
     // At two hours the column cover is exactly 40, so the note is not triggered.
-    expect(base.withFireHours(2).meshRuleLine(base.withFireHours(2).column), isNull);
+    expect(
+      base.withFireHours(2).meshRuleLine(base.withFireHours(2).column),
+      isNull,
+    );
     // At three hours the cover is 45 and the note applies.
     final c3 = base.withFireHours(3);
     final line = c3.meshRuleLine(c3.column);
@@ -94,12 +99,18 @@ void main() {
   test('fire-protective paint is recorded, never counted', () {
     final p = CoverInputs(fireProtectivePaint: true);
     expect(p.paintNote, contains('subject to tests'));
-    expect(p.column.effectiveCoverMm, base.column.effectiveCoverMm,
-        reason: 'paint must not change the cover the check uses');
+    expect(
+      p.column.effectiveCoverMm,
+      base.column.effectiveCoverMm,
+      reason: 'paint must not change the cover the check uses',
+    );
     expect(p.column.fireMinimumMm, base.column.fireMinimumMm);
   });
 
   test('the measurement point is cited from the code sentence', () {
-    expect(base.coverMeasurementPoint, contains('الغطاء الخرساني خارج الكانات'));
+    expect(
+      base.coverMeasurementPoint,
+      contains('الغطاء الخرساني خارج الكانات'),
+    );
   });
 }

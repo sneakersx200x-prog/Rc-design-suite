@@ -76,15 +76,25 @@ class StairDxf {
       steps.add(DxfPoint(x, y));
     }
     for (var i = 0; i < steps.length - 1; i++) {
-      doc.line(steps[i].x, steps[i].y, steps[i + 1].x, steps[i + 1].y,
-          layer: DxfLayers.concrete);
+      doc.line(
+        steps[i].x,
+        steps[i].y,
+        steps[i + 1].x,
+        steps[i + 1].y,
+        layer: DxfLayers.concrete,
+      );
     }
 
     // The waist: the soffit runs parallel to the slope, a thickness away.
     final soffitStart = DxfPoint(t * nx, t * ny);
     final soffitEnd = DxfPoint(run + t * nx, rise + t * ny);
-    doc.line(soffitStart.x, soffitStart.y, soffitEnd.x, soffitEnd.y,
-        layer: DxfLayers.concrete);
+    doc.line(
+      soffitStart.x,
+      soffitStart.y,
+      soffitEnd.x,
+      soffitEnd.y,
+      layer: DxfLayers.concrete,
+    );
     doc.line(0, 0, soffitStart.x, soffitStart.y, layer: DxfLayers.concrete);
     doc.line(run, rise, soffitEnd.x, soffitEnd.y, layer: DxfLayers.concrete);
 
@@ -150,8 +160,13 @@ class StairDxf {
       );
     }
 
-    doc.text('SECTION A-A', x: 0, y: rise + 700, heightMm: 120,
-        layer: DxfLayers.text);
+    doc.text(
+      'SECTION A-A',
+      x: 0,
+      y: rise + 700,
+      heightMm: 120,
+      layer: DxfLayers.text,
+    );
     doc.text(
       'THETA ${design.thetaDeg.toStringAsFixed(2)} deg',
       x: run * 0.34,
@@ -164,13 +179,15 @@ class StairDxf {
     // perpendicular to the slope is not a dimension a reader can take off the
     // page without measuring the angle first.
     final mid = 0.5;
-    final onSoffit = DxfPoint(
-      run * mid + t * nx,
-      rise * mid + t * ny,
-    );
+    final onSoffit = DxfPoint(run * mid + t * nx, rise * mid + t * ny);
     final shoulder = DxfPoint(run * mid - 1600, rise * mid - 1300);
-    doc.line(onSoffit.x, onSoffit.y, shoulder.x, shoulder.y,
-        layer: DxfLayers.dims);
+    doc.line(
+      onSoffit.x,
+      onSoffit.y,
+      shoulder.x,
+      shoulder.y,
+      layer: DxfLayers.dims,
+    );
     doc.text(
       'WAIST t = ${_whole(t)}',
       x: shoulder.x - 120,
@@ -202,21 +219,37 @@ class StairDxf {
   void _transverse(DxfDocument doc, {required double x}) {
     final w = input.flightWidthM * 1000;
     final t = _t;
-    doc.text('SECTION B-B', x: x, y: t + 520, heightMm: 120,
-        layer: DxfLayers.text);
+    doc.text(
+      'SECTION B-B',
+      x: x,
+      y: t + 520,
+      heightMm: 120,
+      layer: DxfLayers.text,
+    );
     doc.rect(x, 0, w, t, layer: DxfLayers.concrete);
 
     final main = StairBars.main(input, design);
-    for (var at = input.coverMm + input.barMm / 2;
-        at <= w - input.coverMm;
-        at += main.spacingMm) {
-      doc.circle(x + at, input.coverMm + input.barMm / 2, input.barMm / 2,
-          layer: DxfLayers.bars);
+    for (
+      var at = input.coverMm + input.barMm / 2;
+      at <= w - input.coverMm;
+      at += main.spacingMm
+    ) {
+      doc.circle(
+        x + at,
+        input.coverMm + input.barMm / 2,
+        input.barMm / 2,
+        layer: DxfLayers.bars,
+      );
     }
     // The distribution bar sits above the main steel, at its own cover.
     final distAt = t - input.coverMm - 4;
-    doc.line(x + input.coverMm, distAt, x + w - input.coverMm, distAt,
-        layer: DxfLayers.links);
+    doc.line(
+      x + input.coverMm,
+      distAt,
+      x + w - input.coverMm,
+      distAt,
+      layer: DxfLayers.links,
+    );
 
     doc.dimension(
       a: DxfPoint(x, 0),
@@ -244,12 +277,16 @@ class StairDxf {
       at -= size * 1.8;
     }
 
-    row('$mark   FLIGHT ${_whole(_run)} x ${_whole(_rise)}   '
-        'WAIST ${_whole(_t)}   WIDTH ${_whole(input.flightWidthM * 1000)}',
-        size: 150);
-    row('THETA ${design.thetaDeg.toStringAsFixed(2)} deg   '
-        'RISE ${_whole(_rise)}   RUN ${_whole(_run)}   '
-        'GOING ${_whole(_g)}   RISER ${_whole(_r)}');
+    row(
+      '$mark   FLIGHT ${_whole(_run)} x ${_whole(_rise)}   '
+      'WAIST ${_whole(_t)}   WIDTH ${_whole(input.flightWidthM * 1000)}',
+      size: 150,
+    );
+    row(
+      'THETA ${design.thetaDeg.toStringAsFixed(2)} deg   '
+      'RISE ${_whole(_rise)}   RUN ${_whole(_run)}   '
+      'GOING ${_whole(_g)}   RISER ${_whole(_r)}',
+    );
 
     final main = StairBars.main(input, design);
     final dist = StairBars.distribution(input, design);
@@ -257,24 +294,38 @@ class StairDxf {
     final over = StairBars.overSupports(input, design);
     row('MAIN: ${main.withArea}');
     row('DIST: ${dist.withArea}');
-    row(top == null
-        ? 'TOP MESH: none (waist ${_whole(_t)} <= 160)'
-        : 'TOP MESH: ${top.withArea}');
+    row(
+      top == null
+          ? 'TOP MESH: none (waist ${_whole(_t)} <= 160)'
+          : 'TOP MESH: ${top.withArea}',
+    );
     if (over != null) row('${over.what}: ${over.withArea}');
 
-    row('Lc = ${design.clearSpanM.toStringAsFixed(3)} m   '
-        'L = ${design.spanM.toStringAsFixed(3)} m   '
-        'd = ${_whole(design.effectiveDepthMm)} mm');
-    row('tmin = ${_whole(design.minThicknessMm)} mm   '
-        'wu = ${design.factoredKnm2.toStringAsFixed(3)} kN/m2   '
-        'M = ${design.momentKnmPerM.toStringAsFixed(3)} kN.m/m');
-    row('As = ${_whole(design.asProvided)} mm2/m   '
-        'As req = ${_whole(design.asRequired)}   '
-        'As min = ${_whole(design.asMin)}');
-    row('Required: DIST ${_whole(design.distribution)} mm2/m, '
-        'over supports ${_whole(design.bottomAtSupports)} mm2/m', size: 80);
-    row('The 2025 print has no design clause for stairs: the flight is a '
-        'one-way solid slab', size: 65);
+    row(
+      'Lc = ${design.clearSpanM.toStringAsFixed(3)} m   '
+      'L = ${design.spanM.toStringAsFixed(3)} m   '
+      'd = ${_whole(design.effectiveDepthMm)} mm',
+    );
+    row(
+      'tmin = ${_whole(design.minThicknessMm)} mm   '
+      'wu = ${design.factoredKnm2.toStringAsFixed(3)} kN/m2   '
+      'M = ${design.momentKnmPerM.toStringAsFixed(3)} kN.m/m',
+    );
+    row(
+      'As = ${_whole(design.asProvided)} mm2/m   '
+      'As req = ${_whole(design.asRequired)}   '
+      'As min = ${_whole(design.asMin)}',
+    );
+    row(
+      'Required: DIST ${_whole(design.distribution)} mm2/m, '
+      'over supports ${_whole(design.bottomAtSupports)} mm2/m',
+      size: 80,
+    );
+    row(
+      'The 2025 print has no design clause for stairs: the flight is a '
+      'one-way solid slab',
+      size: 65,
+    );
     row('under 6-2-1-1-1, 6-2-1-2 and 6-2-1-3.', size: 65);
     return at;
   }
@@ -289,8 +340,13 @@ class StairDxf {
       heightMm: 150,
       layer: DxfLayers.title,
     );
-    doc.text('Project: $projectName', x: 0, y: y - 480, heightMm: 90,
-        layer: DxfLayers.title);
+    doc.text(
+      'Project: $projectName',
+      x: 0,
+      y: y - 480,
+      heightMm: 90,
+      layer: DxfLayers.title,
+    );
     final d = date;
     final stamp = d == null
         ? ''
@@ -303,8 +359,13 @@ class StairDxf {
       heightMm: 75,
       layer: DxfLayers.title,
     );
-    doc.text('ECP 203-2025   ASTRUCT', x: 0, y: y - 740, heightMm: 75,
-        layer: DxfLayers.title);
+    doc.text(
+      'ECP 203-2025   ASTRUCT',
+      x: 0,
+      y: y - 740,
+      heightMm: 75,
+      layer: DxfLayers.title,
+    );
   }
 }
 

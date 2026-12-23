@@ -12,11 +12,11 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:astruct/building_model.dart';
-import 'package:astruct/building_screen.dart';
-import 'package:astruct/design/building_3d.dart';
-import 'package:astruct/design/system/tokens.dart';
-import 'package:astruct/plan_screen.dart';
+import 'package:monsha/building_model.dart';
+import 'package:monsha/building_screen.dart';
+import 'package:monsha/design/building_3d.dart';
+import 'package:monsha/design/system/tokens.dart';
+import 'package:monsha/plan_screen.dart';
 
 Future<void> _loadFonts() async {
   for (final entry in {

@@ -1,13 +1,19 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/continuous_beam.dart';
-import 'package:astruct/frame_solver.dart';
+import 'package:monsha/continuous_beam.dart';
+import 'package:monsha/frame_solver.dart';
 
 // The frame solver against the answers that exist independently of it: the
 // closed form for a fixed-ended beam, and the app's own three-moment
 // continuous-beam solution. A solver held only to itself proves nothing.
 
-FrameMember _m(int i, int j, double w) =>
-    FrameMember(i: i, j: j, eModulusKNm2: 30000, areaM2: 0.125, inertiaM4: 0.005, wKNm: w);
+FrameMember _m(int i, int j, double w) => FrameMember(
+  i: i,
+  j: j,
+  eModulusKNm2: 30000,
+  areaM2: 0.125,
+  inertiaM4: 0.005,
+  wKNm: w,
+);
 
 void main() {
   test('fixed-ended beam: end moments wL^2/12, midspan wL^2/24', () {
@@ -25,7 +31,11 @@ void main() {
     final mEnd = r.memberEndForces[0][2].abs();
     expect(mEnd, closeTo(w * l * l / 12, 1e-6));
     final reactions = r.reactions[0]!;
-    expect(reactions[1], closeTo(w * l / 2, 1e-6), reason: 'each support takes half the load');
+    expect(
+      reactions[1],
+      closeTo(w * l / 2, 1e-6),
+      reason: 'each support takes half the load',
+    );
   });
 
   test('two equal spans: interior support moment is -wL^2/8', () {
@@ -42,7 +52,11 @@ void main() {
     // Member 0's moment at its j end is the hogging at the interior support.
     final mSupport = r.memberEndForces[0][5];
     expect(mSupport.abs(), closeTo(w * l * l / 8, 1e-6));
-    expect(r.reactions[1]![1], closeTo(10 * w * l / 8, 1e-6), reason: 'interior reaction 10wL/8');
+    expect(
+      r.reactions[1]![1],
+      closeTo(10 * w * l / 8, 1e-6),
+      reason: 'interior reaction 10wL/8',
+    );
   });
 
   test('the same two spans agree with the app\'s three-moment solution', () {
@@ -62,7 +76,10 @@ void main() {
     ]).solve();
 
     // The support moment from each method, and the reactions they give.
-    expect(r.memberEndForces[0][5].abs(), closeTo(threeMoment.supportMoments[1].abs(), 0.5));
+    expect(
+      r.memberEndForces[0][5].abs(),
+      closeTo(threeMoment.supportMoments[1].abs(), 0.5),
+    );
     expect(r.reactions[0]![1], closeTo(threeMoment.reactions.first, 0.5));
     expect(r.reactions[1]![1], closeTo(threeMoment.reactions[1], 0.5));
   });
@@ -79,9 +96,28 @@ void main() {
         FrameNode(x: span, y: height),
       ],
       members: [
-        FrameMember(i: 0, j: 2, eModulusKNm2: 30000, areaM2: 0.125, inertiaM4: 0.005),
-        FrameMember(i: 1, j: 3, eModulusKNm2: 30000, areaM2: 0.125, inertiaM4: 0.005),
-        FrameMember(i: 2, j: 3, eModulusKNm2: 30000, areaM2: 0.125, inertiaM4: 0.005, wKNm: w),
+        FrameMember(
+          i: 0,
+          j: 2,
+          eModulusKNm2: 30000,
+          areaM2: 0.125,
+          inertiaM4: 0.005,
+        ),
+        FrameMember(
+          i: 1,
+          j: 3,
+          eModulusKNm2: 30000,
+          areaM2: 0.125,
+          inertiaM4: 0.005,
+        ),
+        FrameMember(
+          i: 2,
+          j: 3,
+          eModulusKNm2: 30000,
+          areaM2: 0.125,
+          inertiaM4: 0.005,
+          wKNm: w,
+        ),
       ],
     );
     final r = frame.solve();

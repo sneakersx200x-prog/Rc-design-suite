@@ -3,18 +3,18 @@
 // has none. These tests hold that line: no row may be counted from a typed
 // number, and no row may be quietly missing.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/bar_schedule.dart';
-import 'package:astruct/bar_schedules.dart';
-import 'package:astruct/beam_loads.dart';
-import 'package:astruct/building_model.dart';
-import 'package:astruct/column_convergence.dart';
-import 'package:astruct/combined_footing_engine.dart';
-import 'package:astruct/footing_engine.dart';
-import 'package:astruct/pile_cap_engine.dart';
-import 'package:astruct/slab_engine.dart';
-import 'package:astruct/slab_two_way.dart';
-import 'package:astruct/wall_engine.dart';
-import 'package:astruct/walls_screen.dart';
+import 'package:monsha/bar_schedule.dart';
+import 'package:monsha/bar_schedules.dart';
+import 'package:monsha/beam_loads.dart';
+import 'package:monsha/building_model.dart';
+import 'package:monsha/column_convergence.dart';
+import 'package:monsha/combined_footing_engine.dart';
+import 'package:monsha/footing_engine.dart';
+import 'package:monsha/pile_cap_engine.dart';
+import 'package:monsha/slab_engine.dart';
+import 'package:monsha/slab_two_way.dart';
+import 'package:monsha/wall_engine.dart';
+import 'package:monsha/walls_screen.dart';
 
 TwoWayDesign _panel() => designTwoWaySolid(
   shortSpan: 5.0,

@@ -3,9 +3,9 @@ import 'dart:typed_data';
 
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/app_state.dart';
-import 'package:astruct/report/report_fonts.dart';
-import 'package:astruct/report/set_for_app.dart';
+import 'package:monsha/app_state.dart';
+import 'package:monsha/report/report_fonts.dart';
+import 'package:monsha/report/set_for_app.dart';
 
 /// The two fields the pdf writer takes from the clock, and nothing else.
 ///

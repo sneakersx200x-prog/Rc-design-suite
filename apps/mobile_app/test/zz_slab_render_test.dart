@@ -6,9 +6,9 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:astruct/app_state.dart';
-import 'package:astruct/project_store.dart';
-import 'package:astruct/main.dart';
+import 'package:monsha/app_state.dart';
+import 'package:monsha/project_store.dart';
+import 'package:monsha/main.dart';
 
 Future<void> _loadFonts() async {
   for (final entry in {
@@ -47,10 +47,11 @@ Future<void> _open(WidgetTester t, {String entry = 'Panel by panel'}) async {
 /// on the project, not on the theme alone.
 void _setMode(String mode, {String language = 'en'}) {
   AppState.instance.project = Project(
-      name: 'render',
-      modules: {
-        'app': {'language': language, 'theme': mode}
-      });
+    name: 'render',
+    modules: {
+      'app': {'language': language, 'theme': mode},
+    },
+  );
   AppState.instance.revision.value++;
 }
 
@@ -61,14 +62,20 @@ void main() {
     _setMode('light');
     await _open(t);
     await t.pumpAndSettle();
-    await expectLater(find.byType(Scaffold).first, matchesGoldenFile('goldens/zz_slab_light.png'));
+    await expectLater(
+      find.byType(Scaffold).first,
+      matchesGoldenFile('goldens/zz_slab_light.png'),
+    );
   });
 
   testWidgets('slab dark', (t) async {
     _setMode('dark');
     await _open(t);
     await t.pumpAndSettle();
-    await expectLater(find.byType(Scaffold).first, matchesGoldenFile('goldens/zz_slab_dark.png'));
+    await expectLater(
+      find.byType(Scaffold).first,
+      matchesGoldenFile('goldens/zz_slab_dark.png'),
+    );
   });
 
   testWidgets('slab arabic', (t) async {
@@ -78,6 +85,9 @@ void main() {
     await _open(t, entry: 'بلاطة ببلاطة');
     await t.pumpAndSettle();
     expect(find.textContaining('البلاطات'), findsWidgets);
-    await expectLater(find.byType(Scaffold).first, matchesGoldenFile('goldens/zz_slab_ar.png'));
+    await expectLater(
+      find.byType(Scaffold).first,
+      matchesGoldenFile('goldens/zz_slab_ar.png'),
+    );
   });
 }

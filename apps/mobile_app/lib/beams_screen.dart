@@ -44,7 +44,8 @@ class _BeamsScreenState extends State<BeamsScreen> {
     storeyHeightM: AppState.instance.number('model', 'storeyHeightM', 3.1),
     // The heights the project actually holds, one per storey: the single
     // height is only what a project with equal storeys opens on.
-    storeyHeights: AppState.instance.numbers('model', 'storeyHeights', const []).isEmpty
+    storeyHeights:
+        AppState.instance.numbers('model', 'storeyHeights', const []).isEmpty
         ? null
         : AppState.instance.numbers('model', 'storeyHeights', const []),
     loads: loads,

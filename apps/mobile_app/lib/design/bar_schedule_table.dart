@@ -62,12 +62,14 @@ class BarScheduleTable extends StatelessWidget {
                 Expanded(
                   child: Text(
                     tr(totalLabel ?? 'Total'),
-                    style: _cell(context.palette).copyWith(fontWeight: FontWeight.w700),
+                    style: _cell(context.palette)
+                        .copyWith(fontWeight: FontWeight.w700),
                   ),
                 ),
                 Text(
                   sym('${totalKg!.toStringAsFixed(1)} kg'),
-                  style: _cell(context.palette).copyWith(fontWeight: FontWeight.w700),
+                  style: _cell(context.palette)
+                      .copyWith(fontWeight: FontWeight.w700),
                 ),
               ],
             ),
@@ -128,7 +130,11 @@ class BarScheduleTable extends StatelessWidget {
         ),
         SizedBox(
           width: _weightW,
-          child: Text(tr('Weight'), style: _cell(p), textAlign: TextAlign.right),
+          child: Text(
+            tr('Weight'),
+            style: _cell(p),
+            textAlign: TextAlign.right,
+          ),
         ),
       ],
     ),

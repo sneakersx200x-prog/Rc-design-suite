@@ -1,9 +1,9 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/beam_design.dart';
-import 'package:astruct/continuous_beam.dart';
-import 'package:astruct/report/beam_pdf.dart';
+import 'package:monsha/beam_design.dart';
+import 'package:monsha/continuous_beam.dart';
+import 'package:monsha/report/beam_pdf.dart';
 
 import 'report_position.dart';
 
@@ -29,10 +29,12 @@ void main() {
     const inputs = BeamDesignInputs();
     final d = designBeamLine(line, inputs);
     // ignore: avoid_print
-    print('beam fields: b=${d.widthMm} h=${d.depthMm} d=${d.dBottomMm} '
-        'mu=${d.muKNm.toStringAsFixed(2)} asPos=${d.asPosMm2.toStringAsFixed(0)} '
-        'asNeg=${d.asNegMm2.toStringAsFixed(0)} q=${d.qMPa.toStringAsFixed(3)} '
-        'qcu=${d.qcuMPa.toStringAsFixed(3)} s=${d.stirrupSpacingMm.toStringAsFixed(0)}');
+    print(
+      'beam fields: b=${d.widthMm} h=${d.depthMm} d=${d.dBottomMm} '
+      'mu=${d.muKNm.toStringAsFixed(2)} asPos=${d.asPosMm2.toStringAsFixed(0)} '
+      'asNeg=${d.asNegMm2.toStringAsFixed(0)} q=${d.qMPa.toStringAsFixed(3)} '
+      'qcu=${d.qcuMPa.toStringAsFixed(3)} s=${d.stirrupSpacingMm.toStringAsFixed(0)}',
+    );
     final bytes = await BeamPdfReport(
       projectName: 'Default model (demo)',
       revision: 'A',
