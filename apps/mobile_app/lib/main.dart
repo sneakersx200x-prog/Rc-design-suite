@@ -1,14 +1,11 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show kReleaseMode;
-
 import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
 import 'app_theme.dart';
 import 'design/tokens.dart' as palette;
 import 'design/home_premium.dart';
-import 'plan_screen.dart';
 import 'design/splash_vector.dart';
 import 'launch_intro.dart';
 import 'eval/workbook_source.dart';
@@ -32,27 +29,7 @@ Future<void> main() async {
   // The project has to be on hand before the first screen builds, so a typed
   // value is never briefly replaced by a default on launch.
   await AppState.instance.ensureLoaded();
-  final start = _harnessStart();
-  runApp(RcDesignSuiteApp(startRoute: start?.$1, startTheme: start?.$2));
-}
-
-/// A way for a screenshot harness to open the app on a named screen.
-///
-/// A Flutter page is a canvas: a browser harness cannot tap a control it can
-/// only see, and this one would not take a synthetic pointer event at all. So
-/// the app can be opened straight on a screen, from the URL, with no click:
-///
-///   ?route=home&theme=light
-///
-/// This exists in a development build only. It is guarded by [kReleaseMode],
-/// not by a debug flag, so the whole branch is tree-shaken out of a release
-/// build: nothing ships that a reader could use to skip a screen.
-(String, String?)? _harnessStart() {
-  if (kReleaseMode) return null;
-  final q = Uri.base.queryParameters;
-  final route = q['route'];
-  if (route == null || route.isEmpty) return null;
-  return (route, q['theme']);
+  runApp(const RcDesignSuiteApp());
 }
 
 /// Splash, then home. The splash carries the drawing; the home is the same
@@ -77,11 +54,7 @@ class _Entry extends StatelessWidget {
 }
 
 class RcDesignSuiteApp extends StatefulWidget {
-  const RcDesignSuiteApp({super.key, this.startRoute, this.startTheme});
-
-  /// Development only: see [_harnessStart]. Null in every release build.
-  final String? startRoute;
-  final String? startTheme;
+  const RcDesignSuiteApp({super.key});
 
   @override
   State<RcDesignSuiteApp> createState() => _RcDesignSuiteAppState();
@@ -95,8 +68,6 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
     // A phone kills a backgrounded app without warning. Everything typed is
     // written before that happens, not four hundred milliseconds later.
     WidgetsBinding.instance.addObserver(this);
-    final theme = widget.startTheme;
-    if (theme != null && theme.isNotEmpty) AppState.instance.setThemeMode(theme);
     // Reopen the file from the last run while the splash is on screen, so the
     // first screen he reaches already has his numbers.
     WorkbookFiles.restore();
