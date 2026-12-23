@@ -409,8 +409,7 @@ class StairDetailer {
     marks.add(
       StairBarMark(
         mark: 'S1',
-        role: 'main bottom, one crank at the bottom kink, straight into the '
-            'top landing',
+        role: 'main bottom, one crank at the bottom kink',
         diameterMm: base.barMm,
         spacingMm: spacingMain,
         count: mainCount * flightCount,
