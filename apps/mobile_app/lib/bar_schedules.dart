@@ -127,15 +127,16 @@ List<ElementSchedule> beamElementSchedules(
 
     // The code's end anchorage is Eq [4-69] on printed 4-56, not a length:
     //   alpha (M_u / Q_u) + l_a >= L_d + 0.3 d
-    // with l_a the continuation past the end support axis or past the point of
-    // zero moment, capped at max(12 phi, d). The bars here stop at the support
-    // axis, so l_a is 0. alpha is 1.3 where the end is simply supported and the
-    // loads put vertical compression on the bottom edge, 1.0 otherwise.
+    // It cannot be evaluated per bar here. The app's M_u and Q_u are the line's
+    // own maxima and they belong to different sections: M_u is the largest
+    // sagging moment of any span (mid-span) or the hogging moment over a
+    // support, and Q_u is the shear arriving at the column face. The ratio of
+    // one to the other is not the section this bar ends at, and at a pinned end
+    // support M_u is zero, which would fail the row outright. So every row
+    // carries the requirement it must beat and the gap, and claims no credit.
     ({double cut, String note}) anchored(
       double phi,
       double dEff,
-      double momentKNm,
-      double shearKN,
       String steel, {
       required bool simplySupportedEnd,
     }) {
@@ -146,32 +147,21 @@ List<ElementSchedule> beamElementSchedules(
         surface: BarSurface.deformed,
       );
       final need = ld + 0.3 * dEff;
-      final alpha = simplySupportedEnd ? 1.3 : 1.0;
-      final mOverQ = shearKN > 0 ? momentKNm / shearKN * 1000 : 0.0;
-      final lhs = alpha * mOverQ;
-      final clear = lhs - need;
-      final basis =
-          'alpha(M_u/Q_u) = ${alpha.toStringAsFixed(1)} x ${mOverQ.toStringAsFixed(0)} = '
-          '${lhs.toStringAsFixed(0)} mm, l_a 0 because the bar stops at the support axis, '
-          'against L_d + 0.3d = ${need.toStringAsFixed(0)} mm (Eq [4-69], printed 4-56)';
-      // Where a bar does stop, 4-2-5-4 item أ on the same page takes the greater
-      // of 0.3d + 10 phi, 0.3d + L/20 and d. The bars here run the full span, so
-      // no cut-off applies to them; the figure is printed so the rule is visible.
       final cutoff = [
         0.3 * dEff + 10 * phi,
         0.3 * dEff + spanMm / 20,
         dEff,
       ].reduce((a, b) => a > b ? a : b);
-      final cutoffNote =
-          ' Where a bar stops instead, 4-2-5-4 item أ takes the greater of 0.3d + 10φ, '
-          '0.3d + L/20 and d = ${cutoff.toStringAsFixed(0)} mm.';
       return (
         cut: spanMm,
-        note: clear >= 0
-            ? '$steel; the span. $basis: clears by ${clear.toStringAsFixed(0)} mm.$cutoffNote'
-            : '$steel; the span. $basis: SHORT by ${(-clear).toStringAsFixed(0)} mm, and the '
-                  'continuation that would close it needs a detail the app has not read: '
-                  'REVIEW.$cutoffNote',
+        note:
+            '$steel; the span. Eq [4-69] on printed 4-56 needs '
+            'alpha(M_u/Q_u) + l_a >= L_d + 0.3d = ${need.toStringAsFixed(0)} mm at this end, '
+            'and the row cannot show it: the app holds the line\'s largest sagging and '
+            'hogging moments and its shear at the column face, not the M_u and Q_u of the '
+            'section this bar ends at, and a pinned end gives M_u = 0. REVIEW. Where a bar '
+            'stops instead, 4-2-5-4 item أ takes the greater of 0.3d + 10φ, 0.3d + L/20 and '
+            'd = ${cutoff.toStringAsFixed(0)} mm.',
       );
     }
 
@@ -194,8 +184,6 @@ List<ElementSchedule> beamElementSchedules(
               final a = anchored(
                 bottom.diameterMm,
                 d.dBottomMm,
-                d.saggingKNm,
-                d.shearKN,
                 'the design\'s sagging steel, ${d.asPosMm2.toStringAsFixed(0)} mm²',
                 simplySupportedEnd: true,
               );
@@ -231,8 +219,6 @@ List<ElementSchedule> beamElementSchedules(
               final a = anchored(
                 top.diameterMm,
                 d.dTopMm,
-                d.hoggingKNm,
-                d.shearKN,
                 d.asNegMm2 > d.asMinMm2
                     ? 'the design\'s hogging steel, ${d.asNegMm2.toStringAsFixed(0)} mm²'
                     : 'As,min governs at ${d.asMinMm2.toStringAsFixed(0)} mm², the design\'s '
