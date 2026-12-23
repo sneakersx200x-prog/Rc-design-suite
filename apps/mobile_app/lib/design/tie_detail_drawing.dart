@@ -360,11 +360,15 @@ class _SpacingPainter extends CustomPainter {
     // ladder. Each zone shows a few of its ties and carries its own spacing, so
     // the drawing says where the closer ties are and how far apart, which is
     // what it is for.
-    // The first tie is half a spacing off the face, not on it: a tie sitting on
-    // the beam soffit is in the way of the beam's own bars. Half a spacing is a
-    // detailing principle (اصل تفصيل) - the print we hold gives no dimension for
-    // it - and it moves no quantity, because the zone still takes the same
-    // number of ties.
+    // first tie at half the end spacing from the face.
+    // No explicit dimension in the 2025 print we hold.
+    // Detailing origin, not a code clause.
+    // Does not change any quantity (5 ties in the 450 zone either way).
+    // revert to 0 = one line, no numbers move.
+    //
+    // Why: a tie sitting on the beam soffit is in the way of the beam's own bars.
+    // The screen prints this distance with the same words, so the number on the
+    // drawing is never read as a clause.
     final zones = <(double, double, double, int)>[
       (0, confine, tie.spacingEndMm, tie.endZoneTies),
       (confine, storey - confine, tie.spacingMidMm, tie.midZoneTies),
