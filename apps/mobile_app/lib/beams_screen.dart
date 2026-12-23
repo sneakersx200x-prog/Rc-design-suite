@@ -5,6 +5,7 @@ import 'beam_line_screen.dart';
 import 'beam_loads.dart';
 import 'building_model.dart';
 import 'frame_loads_screen.dart';
+import 'design/sheet_scaffold.dart';
 import 'design/system/tokens.dart';
 import 'l10n.dart';
 import 'guide_steps.dart';
@@ -64,23 +65,6 @@ class _BeamsScreenState extends State<BeamsScreen> {
         title: Text(tr('Beams')),
         actions: [
           IconButton(
-            tooltip: tr(
-              'Design guide: every beam step, with its clause and page',
-            ),
-            icon: const Icon(Icons.menu_book_outlined),
-            onPressed: () => Navigator.of(context).push(
-              appRoute<void>(
-                (_) => GuideStepsScreen(
-                  title: tr('Beam guide'),
-                  subtitle: tr(
-                    'ECP 203/2025 · every step, its clause and its page',
-                  ),
-                  steps: beamGuideStepData(),
-                ),
-              ),
-            ),
-          ),
-          IconButton(
             tooltip: tr('Frame loads'),
             icon: const Icon(Icons.stacked_line_chart),
             onPressed: () =>
@@ -92,6 +76,25 @@ class _BeamsScreenState extends State<BeamsScreen> {
       body: ListView(
         padding: const EdgeInsets.all(Space.lg),
         children: [
+          // The guide is content about this sheet's own steps, not a general
+          // action: named where a reader looks for content, not a book icon in
+          // the bar beside the frame-loads button.
+          GuideRow(
+            title: 'Beam guide',
+            subtitle: 'ECP 203/2025 · every step, its clause and its page',
+            onTap: () => Navigator.of(context).push(
+              appRoute<void>(
+                (_) => GuideStepsScreen(
+                  title: tr('Beam guide'),
+                  subtitle: tr(
+                    'ECP 203/2025 · every step, its clause and its page',
+                  ),
+                  steps: beamGuideStepData(),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
           Row(
             children: [
               Expanded(

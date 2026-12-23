@@ -83,23 +83,6 @@ class _PileCapScreenState extends State<PileCapScreen> {
       stateWord: _word,
       stateColor: _tone,
       actions: [
-        IconButton(
-          tooltip: tr('Design guide: every step, with its clause and page'),
-          icon: const Icon(Icons.menu_book_outlined),
-          onPressed: () => Navigator.of(context).push(
-            appRoute<void>(
-              (_) => GuideStepsScreen(
-                title: tr('Pile cap guide'),
-                subtitle: tr(
-                  'ECP 203/2025 · every step, its clause and its page',
-                ),
-                steps: capGuideStepData(),
-                gaps: footingGuideGapData(),
-                moves: footingGuideMoveData(),
-              ),
-            ),
-          ),
-        ),
         ExportPdfButton(
           member: 'Pile cap',
           project: AppState.instance.projectName,
@@ -131,12 +114,34 @@ class _PileCapScreenState extends State<PileCapScreen> {
       tabs: const ['CHECKS', 'CAP', 'BARS', 'INPUTS'],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
-      children: switch (_tab) {
-        0 => _checks(),
-        1 => _cap(),
-        2 => _steel(),
-        _ => _inputs(),
-      },
+      children: [
+        // The guide is content about this sheet's own steps, not a general
+        // action: named where a reader looks for content.
+        GuideRow(
+          title: 'Pile cap guide',
+          subtitle: 'ECP 203/2025 · every step, its clause and its page',
+          onTap: () => Navigator.of(context).push(
+            appRoute<void>(
+              (_) => GuideStepsScreen(
+                title: tr('Pile cap guide'),
+                subtitle: tr(
+                  'ECP 203/2025 · every step, its clause and its page',
+                ),
+                steps: capGuideStepData(),
+                gaps: footingGuideGapData(),
+                moves: footingGuideMoveData(),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 6),
+        ...switch (_tab) {
+          0 => _checks(),
+          1 => _cap(),
+          2 => _steel(),
+          _ => _inputs(),
+        },
+      ],
     );
   }
 

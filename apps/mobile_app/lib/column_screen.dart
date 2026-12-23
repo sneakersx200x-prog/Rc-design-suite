@@ -173,13 +173,14 @@ class _ColumnScreenState extends State<ColumnScreen> {
       tabs: [tr('GROUPS'), tr('DETAIL')],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
-      actions: [
-        IconButton(
-          tooltip: tr(
-            'Design guide: every column step, with its clause and page',
-          ),
-          icon: const Icon(Icons.menu_book_outlined),
-          onPressed: () => Navigator.of(context).push(
+      children: [
+        // The guide is content about this sheet's own steps, not a general
+        // action: named where a reader looks for content, not a book icon in a
+        // row of four.
+        GuideRow(
+          title: 'Column guide',
+          subtitle: 'ECP 203/2025 · every step, its clause and its page',
+          onTap: () => Navigator.of(context).push(
             appRoute<void>(
               (_) => GuideStepsScreen(
                 title: tr('Column guide'),
@@ -191,8 +192,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
             ),
           ),
         ),
+        const SizedBox(height: 6),
+        ...(_tab == 0 ? _groups() : _detail()),
       ],
-      children: _tab == 0 ? _groups() : _detail(),
     );
   }
 
