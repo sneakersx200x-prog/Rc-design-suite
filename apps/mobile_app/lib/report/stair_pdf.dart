@@ -50,6 +50,35 @@ class StairPdfReport {
   /// The smallest type on the sheet, in points: 2.5 mm on paper.
   static const double minPt = 7.1;
 
+  /// The waist and its check, in the words the sheet prints: the thickness each
+  /// flight is designed at, the number auto mode replaced, and the verdict with
+  /// the limit and the clause behind it.
+  ///
+  /// Public because it is a sentence a test can read. The screen shows the same
+  /// three facts on the design tab; a sheet that printed the entered thickness
+  /// while the design used the minimum would carry the error off the phone and
+  /// onto a site.
+  String thicknessLine() {
+    final flights = detail.flights;
+    if (flights.isEmpty) return '';
+    final adopted = <String>[];
+    for (final f in flights) {
+      final raised = f.thicknessRaisedFromMm;
+      adopted.add(
+        'F${f.index} ${f.thicknessMm.round()} mm'
+        '${raised == null ? '' : ' (auto: raised from ${raised.round()} mm by '
+                  'the minimum)'}',
+      );
+    }
+    final governing = flights.firstWhere(
+      (f) => f.isWorst,
+      orElse: () => flights.first,
+    );
+    final d = governing.design;
+    return 'Waist adopted: ${adopted.join(' · ')} · Thickness check: '
+        '${d.thicknessVerdict} — ${d.minThicknessBasis}';
+  }
+
   Future<List<int>> build() async {
     final f = await ReportFonts.load();
     final doc = pw.Document(
@@ -217,6 +246,12 @@ class StairPdfReport {
         0,
         58,
       );
+    // The waist the sheet is drawn at, and the check on it, in the same words
+    // the design tab prints. Above the two sentences below it, because it is
+    // about this stair and they are about how to read any stair.
+    canvas
+      ..setFillColor(ReportShell.ink)
+      ..drawString(font, minPt, thicknessLine(), 0, 72);
     canvas
       ..setFillColor(ReportShell.muted)
       ..drawString(

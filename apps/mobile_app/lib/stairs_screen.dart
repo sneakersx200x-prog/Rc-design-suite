@@ -428,14 +428,9 @@ class _StairsScreenState extends State<StairsScreen> {
         label: 'Minimum thickness',
         value: r.minThicknessMm.toStringAsFixed(0),
         unit: 'mm',
-        source: switch (base.restraint) {
-          StairRestraint.cantilever =>
-            'Lc / 10, reference p.27: practice, not a code clause',
-          StairRestraint.continuousBothEnds => 'span / 40, 6-2-1-3-2',
-          StairRestraint.continuousOneEnd => 'span / 35, 6-2-1-3-2',
-          StairRestraint.simplySupported =>
-            'span / 30 for a simply supported slab, 6-2-1-3-2',
-        },
+        // The engine names the clause, so the screen and the sheet cannot
+        // print two different ones for the same waist.
+        source: r.minThicknessBasis,
       ),
       SheetValue(
         label: 'Waist adopted',

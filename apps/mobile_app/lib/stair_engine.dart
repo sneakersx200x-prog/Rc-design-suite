@@ -217,6 +217,7 @@ class StairResult {
     required this.capM,
     required this.spanM,
     required this.branch,
+    required this.restraint,
     required this.minThicknessFromSpanMm,
     required this.minThicknessAbsoluteMm,
     required this.minThicknessMm,
@@ -246,7 +247,23 @@ class StairResult {
   final double thetaDeg, inclinedFactor;
   final double clearSpanM, branchLcPlusT, branchOneOhFiveLc, capM, spanM;
   final StairSpanBranch branch;
+
+  /// What the flight is held by. The minimum thickness is taken by it, and the
+  /// clause that gives it is named from it, so the screen and the sheet print
+  /// one string instead of each keeping its own copy of the mapping.
+  final StairRestraint restraint;
   final double minThicknessFromSpanMm, minThicknessAbsoluteMm, minThicknessMm;
+
+  /// The clause, or the practice, behind the minimum: printed by the screen and
+  /// by the sheet.
+  String get minThicknessBasis => switch (restraint) {
+    StairRestraint.cantilever =>
+      'Lc / 10, reference p.27: practice, not a code clause',
+    StairRestraint.continuousBothEnds => 'span / 40, 6-2-1-3-2',
+    StairRestraint.continuousOneEnd => 'span / 35, 6-2-1-3-2',
+    StairRestraint.simplySupported =>
+      'span / 30 for a simply supported slab, 6-2-1-3-2',
+  };
 
   /// The waist thickness that was entered, which the check compares against.
   final double thicknessMm;
@@ -410,6 +427,7 @@ class StairEngine {
       capM: cap,
       spanM: span,
       branch: branch,
+      restraint: i.restraint,
       minThicknessFromSpanMm: tFromSpan,
       minThicknessAbsoluteMm: tAbs,
       minThicknessMm: tMin,
