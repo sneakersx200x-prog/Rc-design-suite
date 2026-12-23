@@ -151,9 +151,19 @@ class _RibbedScreenState extends State<RibbedScreen> {
         SheetValue(
           label: tr('alpha + beta'),
           value: d.moments!.sum.toStringAsFixed(3),
+          // The sentence is the table's own reading, not this screen's gloss:
+          // table (6-2-a) sums below one on every printed row and what is left
+          // is carried by the beams and walls; (6-2-b) sums to exactly one.
           note: d.moments!.sum < 1
-              ? tr('the rest is carried by the beams and walls')
-              : tr('the whole load is on the two directions'),
+              ? tr(
+                  'table (6-2-a): below one on every printed row, so the '
+                  'remainder is carried by the beams and walls, not by the '
+                  'two directions',
+                )
+              : tr(
+                  'table (6-2-b): exactly one, the whole load on the two '
+                  'directions',
+                ),
         ),
         SheetValue(
           label: tr('M short'),

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/ribbed_slab.dart';
+import 'package:astruct/slab_ribbed_two_way_tables.dart';
 
 RibbedDimensions _dims({
   RibbedKind kind = RibbedKind.ribbed,
@@ -496,8 +497,36 @@ void _panel() {
   });
 }
 
+void _sums() {
+  group('the sum of a pair, printed and interpolated', () {
+    test(
+      'table 6-2-b sums to one on a printed row and between two of them',
+      () {
+        for (final r in [1.4, 1.45, 1.95]) {
+          final row = twoWayAlphaBeta(r, flange: CompressionFlange.incomplete)!;
+          expect(row.sum, closeTo(1.0, 1e-9), reason: 'r=$r');
+        }
+      },
+    );
+
+    test('table 6-2-a stays below one everywhere, printed or interpolated', () {
+      for (final r in [1.0, 1.4, 1.45, 1.75, 2.0]) {
+        final row = twoWayAlphaBeta(r, flange: CompressionFlange.complete)!;
+        expect(row.sum, lessThan(1.0), reason: 'r=$r');
+        expect(row.sum, greaterThan(0.79), reason: 'r=$r');
+      }
+      final row = twoWayAlphaBeta(1.4, flange: CompressionFlange.complete)!;
+      expect(row.alpha, closeTo(0.660, 1e-9));
+      expect(row.beta, closeTo(0.172, 1e-9));
+      expect(row.sum, closeTo(0.832, 1e-9));
+      expect(row.interpolated, isFalse);
+    });
+  });
+}
+
 void main() {
   _momentsAndRibs();
+  _sums();
   _panel();
   _transverseRib();
   _topping();
