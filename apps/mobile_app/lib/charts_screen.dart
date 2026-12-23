@@ -15,6 +15,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
+import 'building_model.dart';
 import 'column_convergence.dart';
 import 'column_engine.dart';
 import 'column_interaction.dart';
@@ -27,7 +28,7 @@ class ChartsScreen extends StatefulWidget {
 
   /// The building to design. The app passes nothing and the screen designs the
   /// project's own model, the same pass the columns screen runs.
-  final dynamic model;
+  final BuildingModel? model;
 
   @override
   State<ChartsScreen> createState() => _ChartsScreenState();
@@ -50,9 +51,21 @@ class _ChartsScreenState extends State<ChartsScreen> {
   double? _hEdit;
   int? _barsEdit;
 
-  Map<String, double> get _overrides {
+  /// The design before anything he typed, which is where the override keys
+  /// come from. Reading them off [design] would ask for the design to build
+  /// itself to find out what to build.
+  late final ColumnsDesign _base = modelColumnDesign(
+    widget.model ?? AppState.instance.model,
+  );
+
+  /// A model handed in is a whole building in itself - a test's, or another
+  /// project's - so the open project's typed values do not apply to it.
+  Map<String, double> get _overrides =>
+      widget.model != null ? const {} : _projectOverrides;
+
+  Map<String, double> get _projectOverrides {
     final out = <String, double>{};
-    for (final g in design.groups) {
+    for (final g in _base.groups) {
       for (final k in ['b', 'h', 'pu']) {
         final v = AppState.instance.number('columns', '${g.code}:$k', 0);
         if (v > 0) out['${g.code}:$k'] = v;
@@ -144,6 +157,14 @@ class _ChartsScreenState extends State<ChartsScreen> {
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
       children: [
+        _Line(
+          text:
+              '${g.code}  ·  ${g.bMm.round()}×${g.hMm.round()} mm'
+              '  ·  ${g.barLayout}  ·  ${tr('group')} ${g.group}'
+              '  ·  ${tr('utilisation')} '
+              '${(g.axialUtil > g.bendingUtil ? g.axialUtil : g.bendingUtil).toStringAsFixed(3)}',
+        ),
+        const SizedBox(height: 8),
         _ColumnPicker(
           groups: design.groups,
           selected: _row,
