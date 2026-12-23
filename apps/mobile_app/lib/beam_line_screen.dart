@@ -8,6 +8,7 @@ import 'beam_notes.dart';
 import 'beam_design.dart';
 import 'beam_engine.dart';
 import 'beam_verdict.dart';
+import 'pending_clauses_mark.dart';
 import 'building_model.dart';
 import 'continuous_beam.dart';
 import 'design/bar_shapes.dart';
@@ -493,8 +494,16 @@ class BeamLineScreen extends StatelessWidget {
             '${d.shearKN.toStringAsFixed(0)} kN at the face of a '
                 '${(d.columnWidthM * 1000).toStringAsFixed(0)} mm column  ·  ${d.shearLine}',
           ),
-          _line(context.palette, 'Lateral slenderness', d.lateralLine),
-          _line(context.palette, 'Bearing at the support', d.bearingLine),
+          _line(
+            context.palette,
+            'Lateral slenderness',
+            markClauses(d.lateralLine),
+          ),
+          _line(
+            context.palette,
+            'Bearing at the support',
+            markClauses(d.bearingLine),
+          ),
           _line(
             context.palette,
             'Stirrups, design',
@@ -528,6 +537,20 @@ class BeamLineScreen extends StatelessWidget {
             '${d.headroomM.toStringAsFixed(2)} m clear under the soffit',
           ),
           _line(context.palette, 'Depth set by', d.governing),
+          if (clauseFootnote(d.lateralLine + d.bearingLine + flangeWidths.clause) !=
+              null)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(
+                '* ${clauseFootnote(d.lateralLine + d.bearingLine + flangeWidths.clause)}',
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 9.5,
+                  color: context.palette.muted,
+                ),
+              ),
+            ),
           _line(
             context.palette,
             'Against his sheet',
@@ -551,7 +574,8 @@ class BeamLineScreen extends StatelessWidget {
           _line(
             context.palette,
             'Flange, b_e check',
-            '${flangeWidths.beMm.toStringAsFixed(0)} mm from ${flangeWidths.clause}, '
+            '${flangeWidths.beMm.toStringAsFixed(0)} mm from '
+                '${markClauses(flangeWidths.clause)}, '
                 'printed beside the design width because they are two different quantities. An edge '
                 'line has slab on one side only, so it is an L section and its limits are 6 ts and '
                 'L2/10, not the T section\'s 16 ts and L2/5. The design uses the AQ8 width above; b_e '

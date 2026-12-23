@@ -98,6 +98,19 @@ jobs:
       - name: Citations
         run: python3 tool/citecheck.py
 
+      # The checker is what counts the numbers the user will read, and four
+      # faults in it in one night each printed a confident number: a citation
+      # read out of a longer one, a page read as a clause, a wrapped comment
+      # read as a group header, and a page range read as a clause. Its own
+      # answers are pinned against a fixture and checked on every build.
+      - name: citation checker selftest
+        run: python3 tool/citecheck.py --selftest
+
+      # The pending clause list is generated, not committed: two copies of one
+      # list drift, and the drift is silent.
+      - name: generate the pending clause list
+        run: python3 tool/gen_pending_clauses.py
+
       - name: Analyze
         run: flutter analyze --no-fatal-infos
 

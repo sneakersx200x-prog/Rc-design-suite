@@ -1,0 +1,53 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/pending_clauses.dart';
+import 'package:astruct/pending_clauses_mark.dart';
+
+// The app marks a clause nobody has read against the 2025 print. A copy of the
+// list that drifts from tool/citations.txt would mark the wrong numbers and say
+// nothing about it, so the generated file is regenerated and compared here.
+
+void main() {
+  setUpAll(() {
+    if (!File('lib/pending_clauses.dart').existsSync()) {
+      final r = Process.runSync('python3', ['tool/gen_pending_clauses.py']);
+      if (r.exitCode != 0) fail('could not generate the pending list: ${r.stderr}');
+    }
+  });
+
+  test('the app carries exactly the numbers the list calls pending', () {
+    final src = File('tool/citations.txt').readAsStringSync();
+    final pending = <String>{};
+    var where = false;
+    for (final raw in src.split('\n')) {
+      final line = raw.trim();
+      if (line.startsWith('#')) {
+        if (raw.startsWith('#   ')) continue;
+        where = line
+            .replaceFirst(RegExp(r'^#+\s*'), '')
+            .toLowerCase()
+            .startsWith('pending');
+        continue;
+      }
+      if (where && line.isNotEmpty) pending.add(line);
+    }
+    expect(
+      kPendingClauses,
+      pending,
+      reason: 'run python3 tool/gen_pending_clauses.py after editing the list',
+    );
+  });
+
+  test('a pending number is marked in place and a read one is not', () {
+    expect(markClauses('cl 6-3-1-7 holds it'), 'cl 6-3-1-7* holds it');
+    expect(markClauses('cl 6-3-1-8 p 6-38'), 'cl 6-3-1-8 p 6-38');
+    expect(clauseFootnote('cl 6-3-1-8 p 6-38'), isNull);
+    expect(clauseFootnote('cl 6-3-1-7'), 'not verified against the 2025 print');
+  });
+
+  test('a tail of a longer number is not marked', () {
+    expect(markClauses('cl 6-2-1-2-2-3'), 'cl 6-2-1-2-2-3*');
+    expect(markClauses('cl 6-3-1-90'), 'cl 6-3-1-90');
+  });
+}
