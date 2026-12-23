@@ -170,19 +170,29 @@ List<ElementSchedule> beamElementSchedules(
       // A top bar runs the whole span over the support, so it has the span.
       final have = overSupport ? spanMm : columnMm / 2;
       final short = need - have;
+      // A hook is the answer someone reaches for first. It is not the answer:
+      // alpha 0.75 cuts the bond length, and the bar still has to reach 0.30d
+      // past the face, which the detail's half column does not do.
+      final hookedNeed = 0.75 * ld + 0.3 * dEff;
+      final hookedShort = hookedNeed - have;
       final rule =
           '4-2-5-3 item أ, printed 4-54: L_d + 0.30d = '
-          '${need.toStringAsFixed(0)} mm from the critical section at the support face, and '
-          'the bar has ${have.toStringAsFixed(0)} mm';
+          '${need.toStringAsFixed(0)} mm past the critical section at the support face';
       return (
         cut: spanMm,
         note: short > 0
-            ? '$steel; the span. $rule: SHORT by ${short.toStringAsFixed(0)} mm, and the strap '
-                  'of ${strap.toStringAsFixed(0)} mm from the bar\'s end to where it is no '
-                  'longer required needs the moment diagram the app does not carry. REVIEW'
-            : '$steel; the span. $rule: clears it by ${(-short).toStringAsFixed(0)} mm. The '
-                  'strap of ${strap.toStringAsFixed(0)} mm from the bar\'s end to where it is '
-                  'no longer required needs the moment diagram the app does not carry: gap',
+            ? '$steel; the span. $rule, and the detail stops the bar at the axis with '
+                  '${have.toStringAsFixed(0)} mm, so it has to run a further '
+                  '${short.toStringAsFixed(0)} mm past the axis, ${need.toStringAsFixed(0)} mm '
+                  'past the face in all. A hook does not close it: at alpha 0.75 the same rule '
+                  'needs ${hookedNeed.toStringAsFixed(0)} mm, still '
+                  '${hookedShort.toStringAsFixed(0)} mm more than the detail has. The strap of '
+                  '${strap.toStringAsFixed(0)} mm from the bar\'s end to where it is no longer '
+                  'required needs the moment diagram the app does not carry. REVIEW'
+            : '$steel; the span. $rule, and the bar has ${have.toStringAsFixed(0)} mm: clears it '
+                  'by ${(-short).toStringAsFixed(0)} mm. The strap of '
+                  '${strap.toStringAsFixed(0)} mm from the bar\'s end to where it is no longer '
+                  'required needs the moment diagram the app does not carry: gap',
       );
     }
 
@@ -356,9 +366,9 @@ ElementSchedule columnElementSchedule(ColumnGroupResult g) => ElementSchedule(
       shape: ScheduleShape.straight,
       rule:
           'the group\'s own bar count and diameter; the height plus the engine\'s '
-          '${columnLapMm.toStringAsFixed(0)} mm lap, which clears the code\'s tension splice of '
-          '1.3 L_d = ${columnTensionSpliceMm.toStringAsFixed(0)} mm at φ16 (4-2-5-4-1, item ج on printed '
-          '4-58, read at 4x on the 2025 copy)',
+          '${columnLapMm.toStringAsFixed(0)} mm lap. The code\'s tension splice is 1.3 L_d = '
+          '${columnTensionSpliceMm.toStringAsFixed(0)} mm at φ16 with L_d at the table\'s 50 φ '
+          '(4-2-5-4-1, item ج on printed 4-58), and this lap meets it exactly, with no margin',
     ),
     BarScheduleRow(
       mark: '${g.code}-S',
@@ -370,6 +380,24 @@ ElementSchedule columnElementSchedule(ColumnGroupResult g) => ElementSchedule(
       rule:
           'the group\'s own link count, cut length and diameter, from its confinement '
           'length and the two spacings',
+    ),
+    // A closed link turns a quarter at each hook, and the engine's stirrup
+    // length has no bend in it. The bend is real steel, so it is carried as its
+    // own row rather than folded into a cut length the engine owns: the
+    // millimetres missing are printed, and the engine is where they belong.
+    BarScheduleRow(
+      mark: '${g.code}-SB',
+      role: 'link bend',
+      diameterMm: g.stirrupDiaMm,
+      cutMm: 2 * hookBendMm(g.stirrupDiaMm),
+      count: g.stirrupCount,
+      shape: ScheduleShape.hookedBoth,
+      rule:
+          'the quarter turn at each hook of the link, at the bend diameter the table on '
+          'printed 4-52 gives, which the engine\'s stirrup length leaves out: '
+          '${(2 * hookBendMm(g.stirrupDiaMm)).toStringAsFixed(0)} mm a link. This row carries '
+          'it so the steel is in the total; the engine is where the length is computed, so '
+          'the gap is closed there, not here',
     ),
     // The same class of row as a beam's links: the engine carries crosstie steel
     // as a factor on the link weight, one crosstie for a section of more than six
@@ -496,7 +524,8 @@ ElementSchedule footingElementSchedule(FootingsConfig c, FootingResult f) {
               'the engine\'s own dowel count and length: the thickness less the cover and two '
               'bar diameters, plus the compression development length into the column '
               '(${dowelEmbedMm.toStringAsFixed(0)} mm at φ${c.columnBarMm.toStringAsFixed(0)}, '
-              'where 12 d gave 192) . Provisional against the print: the clause reading behind it is being re-read off the 2025 copy',
+              'where 12 d gave 192). The 640 is the floor item ج of 4-2-5-1 sets on printed '
+              '4-51, 40 φ, not a development length worked out for this bar',
         ),
       ],
       notes: [

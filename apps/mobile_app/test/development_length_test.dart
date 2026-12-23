@@ -52,7 +52,9 @@ void main() {
       fcu: 30,
       surface: BarSurface.deformed,
     );
-    expect(large, closeTo(48.6 * 25, 1));
+    // The table's 50 phi governs: the equation gives 48.6 phi at this grade,
+    // and the table is the code's own tabulation, so it is the floor.
+    expect(large, 50 * 25);
   });
 
   test('eta is 1.30 only for a horizontal tension bar cast over 300 mm', () {
@@ -61,14 +63,14 @@ void main() {
     expect(etaFor(BarPosition.other, tension: true), 1.00);
   });
 
-  test('a tension lap is 1.5 L_d only under the clause conditions', () {
+  test('a tension lap is 1.3 L_d only under the clause conditions', () {
     expect(
       tensionLapMm(
         ldMm: 600,
         lessThanTwiceRequired: true,
         moreThanHalfSpliced: false,
       ),
-      900,
+      780,
     );
     expect(
       tensionLapMm(
@@ -76,7 +78,7 @@ void main() {
         lessThanTwiceRequired: false,
         moreThanHalfSpliced: true,
       ),
-      900,
+      780,
     );
     expect(
       tensionLapMm(

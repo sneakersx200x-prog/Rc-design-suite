@@ -112,7 +112,10 @@ void main() {
       main.cutMm,
       closeTo((g.groupHeightM + columnLapMm / 1000) * 1000, 1e-9),
     );
-    expect(columnTensionSpliceMm, lessThan(columnLapMm));
+    // With L_d at the code table's 50 phi (800 mm at fcu 30) the splice 1.3 L_d
+    // is 1040 mm, so the engine's lap meets it exactly and has no margin: under
+    // the equation alone L_d read 777.8 and the same lap looked 29 mm clear.
+    expect(columnTensionSpliceMm, closeTo(columnLapMm, 1e-9));
     expect(links.count, g.stirrupCount);
     expect(links.cutMm, closeTo(g.stirrupLengthM * 1000, 1e-9));
     for (final r in s.rows) {
