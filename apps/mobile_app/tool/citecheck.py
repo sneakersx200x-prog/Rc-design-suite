@@ -46,14 +46,21 @@ def read_allow(path):
     number that was read, and a list that mixes them stops meaning anything.
     """
     verified, pending, workbook = set(), set(), {}
+    printed = set()
     if not path.exists():
-        return verified, pending, workbook
+        return verified, pending, workbook, printed
     where = None
-    for line in path.read_text().splitlines():
-        line = line.strip()
+    for raw in path.read_text().splitlines():
+        # A group header is a comment that starts in the first column. A wrapped
+        # sentence inside a header ("#   printed as if it were...") is prose, and
+        # reading it as a header moved 139 workbook numbers into the wrong list.
+        indented = raw.startswith("#   ")
+        line = raw.strip()
         if not line:
             continue
         if line.startswith("#"):
+            if indented:
+                continue
             head = line.lstrip("# ").strip().lower()
             if head.startswith("verified"):
                 where = verified
@@ -61,15 +68,19 @@ def read_allow(path):
                 where = pending
             elif head.startswith("workbook"):
                 where = workbook
+            elif head.startswith("printed"):
+                where = printed
             continue
         if where is workbook:
             # A workbook number without its cell is a classification with no
             # evidence, which is the same as pending under a better name.
             number, _, cell = line.partition("|")
             workbook[number.strip()] = cell.strip()
+        elif where is printed:
+            printed.add(line.partition("|")[0].strip())
         elif where is not None:
             where.add(line)
-    return verified, pending, workbook
+    return verified, pending, workbook, printed
 
 
 # A number that looks like a clause but is not one: "p.6-80" and "printed 6-67"
@@ -106,8 +117,8 @@ def main():
     ap.add_argument("--allow", default="tool/citations.txt")
     args = ap.parse_args()
 
-    verified, pending, workbook = read_allow(pathlib.Path(args.allow))
-    allow = verified | pending | set(workbook)
+    verified, pending, workbook, printed = read_allow(pathlib.Path(args.allow))
+    allow = verified | pending | set(workbook) | printed
     files = sorted(pathlib.Path(args.root).rglob("*.dart"))
     bad = []
     unknown = []
@@ -125,7 +136,8 @@ def main():
         f"citecheck: {len(files)} files, {len(seen)} distinct clause numbers "
         f"({len(verified & seen)} read in the code, "
         f"{len(set(workbook) & seen)} from a workbook cell, "
-        f"{len(pending & seen)} pending a reading)"
+        f"{len(pending & seen)} pending a reading, "
+        f"{len(printed & seen)} a printed-order note)"
     )
     for f, line, number in bad:
         print(f"  WRONG   {f}:{line}  {number} - {FORBIDDEN[number]}")
