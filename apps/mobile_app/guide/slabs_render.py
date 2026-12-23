@@ -13,7 +13,10 @@ import html as _html
 
 _DIG = re.compile(r'[\u0660-\u0669]+(?:-[\u0660-\u0669]+)+(?:-[\u0621-\u064A])?')
 _ltr = lambda s: s  # token isolation lives in bidi.iso; a second pass reorders it back
-_cap = lambda ref, page: '\u0627\u0644\u0645\u0639\u0627\u062f\u0644\u0629 <span class=ltr>%s</span> \u2014 \u0635. <span class=ltr>%s</span>' % (ref, page)
+def _cap(ref, page):
+    if not ref or ref in ('\u2014', '-'):
+        return ''
+    return '\u0627\u0644\u0645\u0639\u0627\u062f\u0644\u0629 <span class=ltr>%s</span> \u2014 \u0635. <span class=ltr>%s</span>' % (ref, page)
 
 out = pathlib.Path(BUILD)
 d = json.load(open(HERE + '/slabs-guide.json', encoding='utf-8'))
@@ -160,7 +163,7 @@ def eqhtml(eq):
                 inner += '<span class="ccond%s">%s</span>' % (' ar' if _ar else '', _ch)
             inner += '</span>'
             body += '<div class="branch">%s</div>' % inner
-        body += '<span class="eqref">المعادلة <span class=ltr>%s</span> — ص. <span class=ltr>%s</span></span>' % (eq.get('ref', ''), eq.get('page', ''))
+        body += _cap(eq.get('ref', ''), eq.get('page', ''))
         return ('<div class="eqrow"><span class="k">المعادلة</span><span class="v"><span class="eq%s">%s</span></span></div>'
                 % (' long' if max(len(x) for x in ls) > 28 else '', body))
     kids = eq['items'] if eq.get('k') == 'seq' else [eq]
