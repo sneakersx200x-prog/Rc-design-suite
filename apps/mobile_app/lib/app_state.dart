@@ -396,6 +396,31 @@ class AppState {
   /// moment he typed. A project whose footings already came from a model keeps
   /// them; the starter example is only what an older project without one still
   /// opens on.
+  /// Re-designs every footing on the load the chain gives it now, replacing the
+  /// number the row was seeded with.
+  ///
+  /// The chain grew two loads (the beams' own weight and the walls), so a
+  /// project opened today holds rows designed on a smaller number and the
+  /// screen says so. Saying so is not enough: without this the engineer can see
+  /// the drift and has no way to act on it. The moments he typed are kept - the
+  /// load is the chain's, the moments are his.
+  void reseedFootingsFromChain() {
+    final m = model;
+    if (m.columns.isEmpty) return;
+    final old = FootingsProject.shared;
+    final fresh = FootingsProject.fromModel(m, loadChain);
+    for (final row in fresh.columns) {
+      for (final was in old.columns) {
+        if (was.code != row.code || !was.momentsEntered) continue;
+        row.mxKNm = was.mxKNm;
+        row.myKNm = was.myKNm;
+        row.momentsEntered = true;
+      }
+    }
+    FootingsProject.shared = fresh;
+    saveFootings();
+  }
+
   void seedFootingsFromModel() {
     if (FootingsProject.shared.seededFromModel) return;
     final m = model;

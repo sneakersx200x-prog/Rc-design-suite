@@ -12,6 +12,7 @@ import 'design/sheet_scaffold.dart';
 import 'design/element_status.dart';
 import 'design/tokens.dart';
 import 'app_state.dart';
+import 'model_footings.dart';
 import 'family_verdict.dart';
 import 'dxf/dxf_document.dart';
 import 'dxf/dxf_export_button.dart';
@@ -127,6 +128,7 @@ class _FootingScreenState extends State<FootingScreen> {
   List<Widget> _list() {
     final rows = design.results;
     return [
+      ..._chainDrift(),
       SectionLabel(
         trf('{0} FOOTINGS', ['${rows.length}']),
         trailing: 'tap a row',
@@ -155,6 +157,101 @@ class _FootingScreenState extends State<FootingScreen> {
           fontSize: 9.5,
           height: 1.4,
           color: context.palette.muted,
+        ),
+      ),
+    ];
+  }
+
+  /// The chain's load against the number this row was designed on.
+  ///
+  /// The footings are seeded once and then left to him, so a chain that grows -
+  /// the beams' own weight, the walls - leaves every row designed on a smaller
+  /// number. The screen says which rows drifted and how far, and gives him the
+  /// one action that closes the gap. A row that agrees prints nothing.
+  List<Widget> _chainDrift() {
+    final chain = AppState.instance.loadChain;
+    final drifted = <(String, double, double)>[];
+    for (final row in _project.columns) {
+      final n = columnNumberIn(row.code);
+      if (n == null) continue;
+      final now =
+          chain.arrivingAt('C$n').fold(0.0, (a, l) => a + l.loadKN) *
+          chain.floors;
+      if (row.puKN <= 0) continue;
+      if ((now - row.puKN).abs() / row.puKN < 0.02) continue;
+      drifted.add((row.code, row.puKN, now));
+    }
+    if (drifted.isEmpty) return const [];
+    final worst = drifted.reduce(
+      (a, b) => (b.$3 / b.$2) > (a.$3 / a.$2) ? b : a,
+    );
+    return [
+      Container(
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          color: context.palette.review.withValues(alpha: 0.10),
+          border: Border.all(
+            color: context.palette.review.withValues(alpha: 0.5),
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              trf(
+                'The chain now gives {0} a load of {1} kN, and this footing was '
+                'designed on {2} kN. {3} of {4} rows are designed on less than '
+                'the chain gives them.',
+                [
+                  worst.$1,
+                  worst.$3.toStringAsFixed(1),
+                  worst.$2.toStringAsFixed(1),
+                  '${drifted.length}',
+                  '${_project.columns.length}',
+                ],
+              ),
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 10,
+                height: 1.4,
+                color: context.palette.inkSoft,
+              ),
+            ),
+            const SizedBox(height: 8),
+            GestureDetector(
+              onTap: () {
+                AppState.instance.reseedFootingsFromChain();
+                setState(() {
+                  _design = _project.design();
+                  _selected = 0;
+                });
+              },
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                  color: MColors.blue500.withValues(alpha: 0.18),
+                  border: Border.all(color: MColors.blue500),
+                ),
+                child: Text(
+                  tr('Re-design every footing on the chain\'s load'),
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                    color: MColors.blue500,
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     ];
