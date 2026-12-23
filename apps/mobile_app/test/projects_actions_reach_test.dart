@@ -67,7 +67,7 @@ void main() {
     // Tall enough that all three rows are built: the list builds lazily, and
     // this test is about what a row contains, not about what fits on a phone.
     await open(t, scale: 1.0, height: 2400);
-    for (final word in ['OPEN', 'RENAME', 'DELETE']) {
+    for (final word in ['RENAME', 'DELETE', 'COPY']) {
       expect(
         find.widgetWithText(TextButton, word),
         findsNWidgets(3),
@@ -78,7 +78,7 @@ void main() {
 
   testWidgets('every action is at least 48 by 48', (t) async {
     await open(t, scale: 1.0, height: 2400);
-    for (final word in ['OPEN', 'RENAME', 'DELETE']) {
+    for (final word in ['RENAME', 'DELETE', 'COPY']) {
       final buttons = find.widgetWithText(TextButton, word);
       for (var i = 0; i < 3; i++) {
         final size = t.getSize(buttons.at(i));
@@ -99,7 +99,7 @@ void main() {
   for (final scale in [1.0, 1.5, 2.0]) {
     testWidgets('the first row is reachable at text scale $scale', (t) async {
       await open(t, scale: scale);
-      for (final word in ['OPEN', 'RENAME', 'DELETE']) {
+      for (final word in ['RENAME', 'DELETE', 'COPY']) {
         expect(
           find.widgetWithText(TextButton, word).first.hitTestable(),
           findsOneWidget,
@@ -111,10 +111,15 @@ void main() {
 
   testWidgets('the last row can be reached by scrolling, and used', (t) async {
     await open(t);
-    final target = find.text(saved.first.name);
-    await t.scrollUntilVisible(target, 200);
-    await t.pump();
     final rename = find.widgetWithText(TextButton, 'RENAME').last;
+    // Drag until the control itself is on screen, not until the row's name is:
+    // the name can be visible with the buttons still under the fold.
+    await t.dragUntilVisible(
+      rename,
+      find.byType(Scrollable).first,
+      const Offset(0, -120),
+    );
+    await t.pumpAndSettle();
     expect(rename.hitTestable(), findsOneWidget);
     await t.tap(rename);
     await t.pumpAndSettle();

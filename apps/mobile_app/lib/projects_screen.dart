@@ -25,7 +25,7 @@ import 'app_route.dart';
 /// can ask for either without touching the screen.
 const bool kProjectCardOpens = bool.fromEnvironment(
   'PROJECT_CARD_OPENS',
-  defaultValue: false,
+  defaultValue: true,
 );
 
 class ProjectsScreen extends StatefulWidget {
@@ -431,7 +431,11 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                       ),
                     ),
                     if (active != null && active.name == p.name)
-                      const StateChip(word: 'OPEN', color: MColors.blue500),
+                      // A state, not an action. It said OPEN, which next to a
+                      // chevron read as a button to press - and in the layout
+                      // where the card opens the row there is no OPEN button, so
+                      // the word had to stop meaning two things.
+                      const StateChip(word: 'CURRENT', color: MColors.blue500),
                     if (p.hasDuplicate)
                       const StateChip(word: 'DUPLICATE', color: MColors.review),
                     // The whole card opens the project when OPEN is not a button,

@@ -1323,6 +1323,7 @@ const Map<String, String> _ar = {
   'Nothing below is computed until they are numbers above zero.':
       'مفيش حاجة تحت بتتحسب لحد ما تبقى أرقام أكبر من صفر.',
   'INVALID INPUT': 'مدخلات ناقصة',
+  'CURRENT': 'الحالي',
   'today {0}': 'النهاردة {0}',
   'yesterday {0}': 'امبارح {0}',
   '{0} days ago': 'من {0} يوم',
