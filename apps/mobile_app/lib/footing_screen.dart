@@ -364,6 +364,14 @@ class _FootingScreenState extends State<FootingScreen> {
                 _project.update(i, puKN: v);
                 _redesign();
               }),
+              _LinkField(
+                key: ValueKey('link-${c.code}'),
+                codes: c.linkedColumnCodes,
+                onChanged: (codes) {
+                  _project.link(i, codes);
+                  _redesign();
+                },
+              ),
               // Where the load came from, always: the chain, an override over
               // it, or a column the chain cannot reach. A footing designed on a
               // number nobody can trace is the defect this line prevents.
@@ -687,5 +695,63 @@ class _FootingScreenState extends State<FootingScreen> {
       // The same six columns the slab, the beam, the column and the cap print.
       ScheduleBlock(schedule: footingElementSchedule(design.config, f)),
     ];
+  }
+}
+
+/// The column codes a footing carries, typed by the engineer. Nothing here
+/// guesses a link: an empty field means the footing is not linked, and the
+/// screen says so rather than matching a name that looks close.
+class _LinkField extends StatefulWidget {
+  const _LinkField({super.key, required this.codes, required this.onChanged});
+
+  final List<String> codes;
+  final ValueChanged<List<String>> onChanged;
+
+  @override
+  State<_LinkField> createState() => _LinkFieldState();
+}
+
+class _LinkFieldState extends State<_LinkField> {
+  late final TextEditingController _c =
+      TextEditingController(text: widget.codes.join(', '));
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(children: [
+        Text('أكواد الأعمدة',
+            style: MTypeSheet.of(context)
+                .meta
+                .copyWith(color: context.palette.muted)),
+        const SizedBox(width: 8),
+        Expanded(
+          child: TextField(
+            controller: _c,
+            style: MTypeSheet.of(context)
+                .item
+                .copyWith(color: context.palette.ink),
+            decoration: InputDecoration(
+              isDense: true,
+              hintText: 'C1-G1, C1-G2',
+              hintStyle: MTypeSheet.of(context)
+                  .meta
+                  .copyWith(color: context.palette.muted),
+              border: const OutlineInputBorder(),
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+            ),
+            onSubmitted: (v) => widget.onChanged(v.split(',')),
+            onChanged: (v) => widget.onChanged(v.split(',')),
+          ),
+        ),
+      ]),
+    );
   }
 }

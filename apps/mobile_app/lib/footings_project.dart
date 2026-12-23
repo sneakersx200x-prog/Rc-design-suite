@@ -42,7 +42,9 @@ class FootingColumn {
     this.chainPuKN,
     this.chainAsOf = '',
     this.manualOverride = false,
-  });
+    List<String>? linkedColumnCodes,
+    this.chainGap = '',
+  }) : linkedColumnCodes = linkedColumnCodes ?? <String>[];
 
   final String code;
   FootingType type;
@@ -63,14 +65,29 @@ class FootingColumn {
   /// True once the engineer types over the chain's number.
   bool manualOverride;
 
-  /// No path first: a column the chain cannot reach is noPath whatever the
-  /// engineer typed, because the typed number is the only one there is and it
-  /// must not read as an override of a number that does not exist.
+  /// The column codes this footing carries, written by the engineer. A combined
+  /// footing lists several. Nothing here is inferred from position, row order or
+  /// a lookalike name: a wrong link is a footing carrying another column's load
+  /// and nobody would notice.
+  final List<String> linkedColumnCodes;
+
+  /// The linked codes the chain could not reach. Non-empty means the sum is
+  /// incomplete, and an incomplete sum is not used.
+  String chainGap;
+
+  /// No path first: a footing with no linked column, or one whose linked
+  /// columns the chain cannot all reach, is noPath whatever the engineer typed.
+  /// The typed number is then the only one there is, and it must not read as an
+  /// override of a number that does not exist.
   FootingLoadSource get loadSource => chainPuKN == null
       ? FootingLoadSource.noPath
       : manualOverride
           ? FootingLoadSource.manualOverride
           : FootingLoadSource.chain;
+
+  /// The linked codes as one line: «C1-G1 + C1-G2» for a combined footing.
+  String get linkedLine =>
+      linkedColumnCodes.isEmpty ? '' : linkedColumnCodes.join(' + ');
 
   /// The number the footing is designed on.
   double get effectivePuKN =>
@@ -80,12 +97,16 @@ class FootingColumn {
   /// one, so neither can hide.
   String get loadLine => switch (loadSource) {
         FootingLoadSource.chain =>
-          'من سلسلة الأحمال${chainAsOf.isEmpty ? '' : ' — $chainAsOf'}',
+          'من سلسلة الأحمال${chainAsOf.isEmpty ? '' : ' — $chainAsOf'}'
+              '${linkedColumnCodes.isEmpty ? '' : ' — ${linkedLine}'}',
         FootingLoadSource.manualOverride =>
           'manual override — السلسلة بتقول ${chainPuKN?.toStringAsFixed(0) ?? '—'} kN، '
               'والمصمم عليه ${puKN.toStringAsFixed(0)} kN',
-        FootingLoadSource.noPath =>
-          'no load path from the chain — الرقم مكتوب بإيد ومش محسوب من السلسلة',
+        FootingLoadSource.noPath => linkedColumnCodes.isEmpty
+            ? 'no load path from the chain — مفيش عمود مربوط بالقاعدة، والرقم مكتوب بإيد '
+                'ومش محسوب'
+            : 'no load path from the chain — السلسلة مش واصلة لـ $chainGap '
+                '(${linkedLine})، والمجموع ناقص فمش مستخدم',
       };
 
   FootingInput toInput() => FootingInput(
@@ -142,6 +163,7 @@ class FootingsProject {
             'My': c.myKNm,
             'dowels': c.dowelCount,
             'manualOverride': c.manualOverride,
+            'linkedColumns': c.linkedColumnCodes,
           },
       ];
 
@@ -176,6 +198,8 @@ class FootingsProject {
           myKNm: (e['My'] as num?)?.toDouble() ?? 0,
           dowelCount: (e['dowels'] as num?)?.toInt() ?? 8,
           manualOverride: e['manualOverride'] == true,
+          linkedColumnCodes:
+              (e['linkedColumns'] as List?)?.whereType<String>().toList(),
         ),
       );
     }
@@ -222,16 +246,46 @@ class FootingsProject {
   int applyChain(LoadChainReader reader, {String asOf = ''}) {
     var matched = 0;
     for (final c in columns) {
-      final load = reader.factoredAxialKN(c.code);
-      if (load == null) {
+      if (c.linkedColumnCodes.isEmpty) {
         c.chainPuKN = null;
+        c.chainGap = '';
+        continue;
+      }
+      final missing = <String>[];
+      var sum = 0.0;
+      for (final code in c.linkedColumnCodes) {
+        final load = reader.factoredAxialKN(code);
+        if (load == null) {
+          missing.add(code);
+        } else {
+          sum += load;
+        }
+      }
+      if (missing.isNotEmpty) {
+        // A sum over part of a combined footing understates the load, so it is
+        // not used at all: the footing reads noPath and names the codes.
+        c.chainPuKN = null;
+        c.chainGap = missing.join(' + ');
         continue;
       }
       matched++;
-      c.chainPuKN = load;
+      c.chainPuKN = sum;
+      c.chainGap = '';
       c.chainAsOf = asOf;
     }
     return matched;
+  }
+
+  /// Link a footing to the column codes it carries. The engineer types these;
+  /// nothing derives them.
+  void link(int index, List<String> codes) {
+    final c = columns[index];
+    c.linkedColumnCodes
+      ..clear()
+      ..addAll(codes.where((e) => e.trim().isNotEmpty).map((e) => e.trim()));
+    // A new link invalidates the number that came from the old one.
+    c.chainPuKN = null;
+    c.chainGap = '';
   }
 
   /// Drop every override, so the design returns to the chain.
@@ -294,6 +348,11 @@ class FootingsProject {
 /// zero: a column with no load path is a gap to be shown, not a footing with no
 /// load.
 abstract class LoadChainReader {
+  /// The factored axial load at the top of the footing for one physical column,
+  /// already summed over the storeys. The chain aggregates; the footings never
+  /// add storeys up, because a missed storey is a silent understatement.
+  ///
+  /// Null where the chain cannot reach the column - never zero.
   double? factoredAxialKN(String columnCode);
 
   /// Which build or date of the chain is answering, printed beside the number.
