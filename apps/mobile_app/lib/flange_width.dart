@@ -46,6 +46,11 @@ const String flangeClause =
 /// The L section's own clause. One-sided flange, tighter limits.
 const String flangeClauseL = 'ECP 203 cl 6-3-1-9 (printed 6-39)';
 
+/// Eq 6-27-b, printed p.6-39: the L section and a sloped flange share the
+/// tighter limits - 6 ts and L2/10.
+const String flangeClauseSloped =
+    'ECP 203 cl 6-3-1-8, Eq 6-27-b, p.6-39 (sloped flange)';
+
 /// Which side of the web the flange runs out on, which picks the clause.
 enum FlangeSection {
   /// Flange both sides: cl 6-3-1-8, 16 ts and L2/5.
@@ -53,6 +58,12 @@ enum FlangeSection {
 
   /// Flange one side: cl 6-3-1-9, 6 ts and L2/10.
   l,
+
+  /// A flange with a slope, which Eq 6-27-b, printed p.6-39, puts with the L
+  /// section: 6 ts and L2/10, not the T section's 16 ts and L2/5. When the
+  /// slope is not known this is the safe reading - the tighter of the two -
+  /// and the section is never assumed to be a T.
+  sloped,
 }
 
 /// What the flange width rule produced, and which term governed it.
@@ -174,7 +185,7 @@ FlangeWidth flangeWidthBe({
   // The L section's flange runs out on one side only, so both of its limits
   // are tighter than the T's: cl 6-3-1-9 gives L2/10 instead of L2/5 (half)
   // and 6 ts instead of 16 ts.
-  final isL = section == FlangeSection.l;
+  final isL = section != FlangeSection.t;
   final spanTerm = webWidthMm + l2 / (isL ? 10 : 5);
   final slabTerm = webWidthMm + (isL ? 6 : 16) * slabThicknessMm;
   final spacingTerm = webWidthMm + spacingMm / 2;

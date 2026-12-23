@@ -89,3 +89,8 @@ void main() {
     expect(_beam(depth: 500).sideBarsPerFace, 0);
   });
 }
+
+// Eq 6-27-a, printed p.6-38, is the T section: 16 ts and L2/5. Eq 6-27-b on
+// p.6-39 is the L section and the sloped flange: 6 ts and L2/10. A sloped
+// flange used to be read as a T, which gave it a width the clause does not
+// allow - 2170 mm against 970 on a 120 mm slab over a 250 mm web.
