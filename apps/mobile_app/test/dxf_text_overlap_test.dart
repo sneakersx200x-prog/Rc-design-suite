@@ -7,6 +7,7 @@ import 'package:astruct/column_convergence.dart';
 import 'package:astruct/dxf/beam_dxf.dart';
 import 'package:astruct/dxf/column_dxf.dart';
 import 'package:astruct/dxf/footing_dxf.dart';
+import 'package:astruct/dxf/dxf_document.dart';
 import 'package:astruct/dxf/dxf_set.dart';
 import 'package:astruct/dxf/pile_cap_dxf.dart';
 import 'package:astruct/dxf/slab_dxf.dart';
@@ -55,10 +56,18 @@ class _Line {
 List<(int, String)> _pairs(String text) {
   final lines = text.split('\n');
   final out = <(int, String)>[];
-  for (var i = 0; i + 1 < lines.length; i += 2) {
+  // A group code line is a number; a value line need not be. Stepping two at a
+  // time misaligns the whole file at the first empty value, so a line that is
+  // not a code moves the reader forward by one instead.
+  var i = 0;
+  while (i + 1 < lines.length) {
     final code = int.tryParse(lines[i].trim());
-    if (code == null) continue;
+    if (code == null) {
+      i++;
+      continue;
+    }
     out.add((code, lines[i + 1]));
+    i += 2;
   }
   return out;
 }
@@ -264,6 +273,59 @@ void main() {
     }
     expect(problems, isEmpty, reason: problems.join('\n'));
   });
+  test('every handle in every sheet is unique', () {
+    // A duplicate handle is a file AutoCAD repairs on open, and the repair can
+    // drop what it could not place. The set exposed exactly this.
+    for (final e in sheets.entries) {
+      final p = _pairs(e.value);
+      final handles = [
+        for (final e in p)
+          if (e.$1 == 5 || e.$1 == 105) e.$2,
+      ];
+      final seen = <String>{};
+      for (final h in handles) {
+        expect(
+          seen.add(h),
+          isTrue,
+          reason: '${e.key}: handle $h is used twice',
+        );
+      }
+      expect(handles, isNotEmpty, reason: '${e.key} has handles');
+    }
+  });
+
+  test('a sheet with forty dimensions keeps forty unique blocks', () {
+    // The defect the set exposed only appears past sixteen dimensions, so the
+    // guard builds a sheet that is well past it.
+    final doc = DxfDocument(title: 'forty dimensions');
+    doc.layer('DIMS', 4);
+    for (var i = 0; i < 40; i++) {
+      doc.dimension(
+        a: DxfPoint(i * 600.0, 0),
+        b: DxfPoint(i * 600.0 + 500, 0),
+        axis: DxfDimAxis.x,
+        lineAtMm: -400,
+        layer: 'DIMS',
+      );
+    }
+    final text = doc.toDxf();
+    final p = _pairs(text);
+    final handles = [
+      for (final e in p)
+        if (e.$1 == 5 || e.$1 == 105) e.$2,
+    ];
+    expect(handles.toSet(), hasLength(handles.length), reason: 'all unique');
+    expect(
+      text.split('\n').where((l) => l == 'DIMENSION').length,
+      40,
+      reason: 'forty dimensions are written',
+    );
+    // Every block the dimensions name is defined.
+    for (var i = 1; i <= 40; i++) {
+      expect(text.contains('*D$i'), isTrue, reason: '*D$i exists');
+    }
+  });
+
 }
 
 /// True when the segment passes through the box without ending in it.

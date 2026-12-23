@@ -465,6 +465,14 @@ class _DxfBuilder {
 
   String _h() => (_handle++).toRadixString(16).toUpperCase();
 
+  /// The handles the dimension blocks were given, in the order the dimension
+  /// entities appear. They come from the same counter as every other handle in
+  /// the file, so two things in one file can never be handed the same number:
+  /// the earlier version reserved fixed ranges, and a sheet with more than
+  /// sixteen dimensions ran one range into the next.
+  final List<String> _dimRecords = [];
+  final List<String> _dimHeaders = [];
+
   /// A group code and its value. Codes are right-aligned in three columns, the
   /// way AutoCAD's own files write them.
   void _g(int code, Object value) {
@@ -826,8 +834,10 @@ class _DxfBuilder {
     _g(2, '*Paper_Space');
     _g(340, '0');
     for (var i = 0; i < dimensionBlocks.length; i++) {
+      final record = _h();
+      _dimRecords.add(record);
       _g(0, 'BLOCK_RECORD');
-      _g(5, _dimBlockRecord(i));
+      _g(5, record);
       _g(330, _blockRecordTable);
       _g(100, 'AcDbSymbolTableRecord');
       _g(100, 'AcDbBlockTableRecord');
@@ -840,19 +850,6 @@ class _DxfBuilder {
   }
 
   static String _dimBlockName(int i) => '*D${i + 1}';
-
-  /// The handle of a dimension's block record. Fixed and reserved so the
-  /// entity, the block and the record agree without a lookup.
-  /// The record's handle. The ranges are wide apart on purpose: a sheet with
-  /// more than sixteen dimensions ran the records into the block headers when
-  /// the two ranges were adjacent, and the file came back with duplicate
-  /// handles.
-  static String _dimBlockRecord(int i) =>
-      (0x100 + i).toRadixString(16).toUpperCase();
-
-  /// The handle of a dimension's block header.
-  static String _dimBlockHeader(int i) =>
-      (0x4000 + i).toRadixString(16).toUpperCase();
 
   void blocks(List<DxfDimension> dims) {
     _g(0, 'SECTION');
@@ -903,9 +900,11 @@ class _DxfBuilder {
   /// The graphics of one dimension, in the block AutoCAD shows until it
   /// regenerates the dimension itself.
   void _dimensionBlock(int i, DxfDimension dim) {
-    final record = _dimBlockRecord(i);
+    final record = _dimRecords[i];
+    final header = _h();
+    _dimHeaders.add(header);
     _g(0, 'BLOCK');
-    _g(5, _dimBlockHeader(i));
+    _g(5, header);
     _g(330, record);
     _g(100, 'AcDbEntity');
     _g(8, dim.layer);
