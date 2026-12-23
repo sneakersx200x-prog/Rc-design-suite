@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/footings_project.dart';
+import 'package:astruct/load_chain.dart';
 import 'package:astruct/load_chain_screen.dart';
 
 import 'app_frame.dart';
@@ -20,9 +21,23 @@ void main() {
 
     final before = AppState.instance.loadChain;
     expect(before.noPathKN, greaterThan(0));
-    final baseOnC1 =
-        before.arrivingAt('C1').fold(0.0, (a, l) => a + l.loadKN) *
-        before.floors;
+    // The slabs' share of C1 over the floors, and the column's own weight,
+    // which the base carries once.
+    final slabsOnC1 = before
+        .arrivingAt('C1')
+        .where((l) => l.from != LoadChain.kSelfWeight)
+        .fold(0.0, (a, l) => a + l.loadKN);
+    final ownOnC1 = before
+        .arrivingAt('C1')
+        .where((l) => l.from == LoadChain.kSelfWeight)
+        .fold(0.0, (a, l) => a + l.loadKN);
+    final baseOnC1 = slabsOnC1 * before.floors + ownOnC1;
+    // The floors alone are 7.5 m2 x 12.853 x 5 = 481.9875 kN; the column adds
+    // its own section over the length the levels give it.
+    final length = AppState.instance.levels.columnLengthAt(0, 0)!;
+    final ownExpected = 0.25 * length * 25;
+    expect(slabsOnC1 * before.floors, closeTo(481.9875, 1e-9));
+    expect(ownOnC1, closeTo(ownExpected, 1e-9));
 
     await tester.pumpWidget(appFrame(const LoadChainScreen()));
     await tester.pumpAndSettle();
@@ -48,7 +63,6 @@ void main() {
       (c) => c.code == 'C1',
     );
     expect(added.puKN, closeTo(baseOnC1, 1e-9));
-    // 7.5 m2 x 12.853 x 5 = 481.9875 kN
-    expect(added.puKN, closeTo(481.9875, 1e-9));
+    expect(added.puKN, closeTo(481.9875 + ownExpected, 1e-9));
   });
 }

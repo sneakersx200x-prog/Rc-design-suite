@@ -364,6 +364,8 @@ class AppState {
       backsightM: number('levels', 'backsight', 1.420),
       points: points,
       foundingDepthM: number('levels', 'foundingDepth', 1.500),
+      groundSlopeX: number('levels', 'slopeX', 0.0),
+      groundSlopeY: number('levels', 'slopeY', 0.0),
     );
   }
 
@@ -416,7 +418,22 @@ class AppState {
         ),
       );
     }
-    return LoadChain.build(model, footings: footings);
+    // The column lengths come from the levels: the ground falls across the
+    // plan, so the footing under each column sits at its own level and the
+    // column above it is its own length. A column whose length cannot be
+    // computed is left out of the self weight rather than given a zero.
+    final m = model;
+    final lv = levels;
+    final lengths = <String, double>{};
+    for (final c in m.columns) {
+      final len = lv.columnLengthAt(c.xM, c.yM);
+      if (len != null && len > 0) lengths[c.id] = len;
+    }
+    return LoadChain.build(
+      m,
+      footings: footings,
+      columnLengthsM: lengths,
+    );
   }
 
   /// The areal loads he typed on the Loads screen, with his workbook's values
