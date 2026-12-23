@@ -22,8 +22,9 @@ void main() {
     expect(s, contains('259'));
     expect(s, contains('198'));
     expect(s, contains('40 bar diameters'));
-    expect(s, contains('4-2-4-4'));
-    expect(s, contains('assumption'));
+    expect(s, contains('4-2-5-1-ج'));
+    expect(s, contains('40 bar diameters are cl.'));
+    expect(s, contains('assumptions'));
   });
 
   test('a depth-governed thickness names the check that won', () {

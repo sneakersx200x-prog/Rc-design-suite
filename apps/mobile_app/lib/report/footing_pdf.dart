@@ -211,7 +211,8 @@ class FootingPdfReport {
       sheetCount: sheetCount,
       f: f,
       member: 'Footings, detail',
-      subtitle: 'ECP 203-2025 · depth 4-2-1 and 4-2-2, dowels 4-2-4-4',
+      subtitle:
+          'ECP 203-2025 · depth 4-2-1 and 4-2-2, dowel anchorage 4-2-5-1-ج',
       projectName: projectName,
       revision: revision,
       date: date,
@@ -308,7 +309,7 @@ class FootingPdfReport {
               'Dowel count',
               '${g.dowelCount}',
               'no.',
-              'from the column bars, cl 4-2-4-4',
+              'from the column bars, cl 4-2-5-1-ج, p 4-51',
               'ARITHMETIC',
             ),
             ReportShell.row(

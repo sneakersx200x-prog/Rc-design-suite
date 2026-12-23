@@ -49,6 +49,8 @@ class FootingsConfig {
     this.coverMm = 50,
     this.columnBarMm = 16,
     this.footingBarMm = 16,
+    // 40 phi, cl. 4-2-5-1-ج p 4-51: the code floor for a ribbed bar in
+    // compression. Not a tunable: it is the clause.
     this.dowelCompressionFactor = 40,
     this.dowelTensionFactor = 50,
     this.slabK = 0.6,
@@ -311,7 +313,11 @@ class FootingResult {
   bool get fullContact => minGrossPressure >= -1e-6;
   bool get pressureWithinAllowable => utilisation <= 1.0001;
 
-  /// The item ج floor: 40 phi of the footing bar, or 300 mm, for deformed bars.
+  /// The item ج floor of cl. 4-2-5-1, p 4-51: 40 phi of the bar, or 300 mm,
+  /// whichever is greater, for a ribbed bar in compression as well as in
+  /// tension. Nothing shortens it - a hook takes no reduction in compression
+  /// (Table 4-7, alpha 1.00) and the Eq 4-66 route comes out shorter at the
+  /// diameters used here, so the floor governs.
   double get embedmentFloorMm => math.max(40 * footingBarMm, 300);
   bool get embedmentFloorMet => availableEmbedmentMm >= embedmentFloorMm;
   bool get tensionRouteMet => availableEmbedmentMm >= dowelTensionMm;
