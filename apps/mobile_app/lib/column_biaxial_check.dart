@@ -58,8 +58,8 @@ double _eps(double c, double x) => c <= 0 ? 0 : _es * 0.003 * (c - x) / c;
 /// One direction of the section: [depthMm] is the dimension measured in the
 /// direction of bending, [faceBars] the bars on the face perpendicular to it,
 /// [sideBars] the bars on each of the two faces parallel to it.
-class _Section {
-  const _Section({
+class ColumnSectionResponse {
+  const ColumnSectionResponse({
     required this.depthMm,
     required this.widthMm,
     required this.dPrimeMm,
@@ -145,7 +145,7 @@ StrainCompatResult strainCompatCheck({
   final fyd = fy / 1.15;
   final area = math.pi * barDiaMm * barDiaMm / 4;
 
-  final x = _Section(
+  final x = ColumnSectionResponse(
     depthMm: bMm,
     widthMm: hMm,
     dPrimeMm: dPrimeMm,
@@ -155,7 +155,7 @@ StrainCompatResult strainCompatCheck({
     fcd: fcd,
     fyd: fyd,
   );
-  final y = _Section(
+  final y = ColumnSectionResponse(
     depthMm: hMm,
     widthMm: bMm,
     dPrimeMm: dPrimeMm,
