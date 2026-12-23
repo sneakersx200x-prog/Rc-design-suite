@@ -536,7 +536,7 @@ class _PlanScreenState extends State<PlanScreen> {
           m.plotBoundary == null ? 'THE RECTANGLE' : 'THE PLOT',
           trailing: m.plotBoundary == null
               ? '${m.widthM.toStringAsFixed(2)} x ${m.depthM.toStringAsFixed(2)} m'
-              : 'bounding ${m.widthM.toStringAsFixed(2)} x ${m.depthM.toStringAsFixed(2)} m  ·  ${m.plotBoundary!.length} corners',
+              : 'bounding ${m.widthM.toStringAsFixed(1)} x ${m.depthM.toStringAsFixed(1)} m',
         ),
 >>>>>>> 0bdfab9 (Model and layout: name the plot, drop the schedule line, and take an opening)
         const SizedBox(height: 8),

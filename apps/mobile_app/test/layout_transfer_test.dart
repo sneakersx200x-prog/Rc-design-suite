@@ -178,12 +178,18 @@ void main() {
     // The screen builds the polygon plan for it.
     await tester.pumpWidget(const MaterialApp(home: PlanScreen()));
     await tester.pumpAndSettle();
-    // The list kept the scroll position from the button it was left at; the plan
-    // is at the top of it.
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, 3000));
+    // The list kept the scroll position from the button it was left at. Back to
+    // the top: the plot is what he looks at first, and it has to be whole.
+    final vertical = find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first;
+    await tester.scrollUntilVisible(find.text('THE PLOT'), -300, scrollable: vertical, maxScrolls: 40);
     await tester.pumpAndSettle();
+    expect(find.text('THE PLOT'), findsOneWidget);
     expect(find.byType(PolygonPlan), findsOneWidget);
     await expectLater(find.byType(PlanScreen), matchesGoldenFile('goldens/model_after_transfer_L.png'));
+    // And the table below it, on its own.
+    await tester.drag(vertical, const Offset(0, -900));
+    await tester.pumpAndSettle();
+    await expectLater(find.byType(PlanScreen), matchesGoldenFile('goldens/model_after_transfer_L_table.png'));
   });
 
   testWidgets('a triangular plot transfers too', (tester) async {
@@ -201,8 +207,10 @@ void main() {
     expect(b.split(';').length, 3);
     await tester.pumpWidget(const MaterialApp(home: PlanScreen()));
     await tester.pumpAndSettle();
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, 3000));
+    final vertical = find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first;
+    await tester.scrollUntilVisible(find.text('THE PLOT'), -300, scrollable: vertical, maxScrolls: 40);
     await tester.pumpAndSettle();
+    expect(find.text('THE PLOT'), findsOneWidget);
     expect(find.byType(PolygonPlan), findsOneWidget);
     await expectLater(find.byType(PlanScreen), matchesGoldenFile('goldens/model_after_transfer_triangle.png'));
   });
