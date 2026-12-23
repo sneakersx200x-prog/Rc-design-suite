@@ -116,6 +116,19 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
           // screen. Wrapping `home` left every pushed screen left to right.
           builder: (context, child) {
             palette.Sheet.follow(Theme.of(context).brightness);
+            // A corner readout, compiled in only with --dart-define=DIAG=true.
+            // It says what the screen is actually painting with: the brightness
+            // the tree reports, the palette the app chose, and the three tokens
+            // that make a card, an icon and a ground. A screenshot then answers
+            // "wrong colours" and "did not rebuild" without a guess.
+            const diag = bool.fromEnvironment('DIAG');
+            if (diag) {
+              debugPrint(
+                'DIAG theme=${Theme.of(context).brightness} '
+                'mode=${AppState.instance.themeMode} '
+                'palette=${palette.Sheet.p.ink}',
+              );
+            }
             // The language and the theme are read as statics by every screen
             // (tr() and Sheet.p), and a pushed route's page is built once and
             // kept: changing either of them left the route on screen with the
@@ -125,12 +138,41 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
             // rebuilds every route from scratch when one of them changes; the
             // cost is that a switch returns to the home screen, which is what a
             // language or theme change looks like in most apps anyway.
-            return KeyedSubtree(
+            final tree = KeyedSubtree(
               key: ValueKey<String>('$arabic-$mode'),
               child: Directionality(
                 textDirection: arabic ? TextDirection.rtl : TextDirection.ltr,
                 child: child ?? const SizedBox.shrink(),
               ),
+            );
+            if (!diag) return tree;
+            final p = palette.Sheet.p;
+            return Stack(
+              children: [
+                tree,
+                Positioned(
+                  top: 2,
+                  left: 2,
+                  child: IgnorePointer(
+                    child: Container(
+                      color: const Color(0xCC000000),
+                      padding: const EdgeInsets.all(3),
+                      child: Text(
+                        'DIAG br=${Theme.of(context).brightness.name} '
+                        'mode=${AppState.instance.themeMode} '
+                        'ink=${p.ink.toARGB32().toRadixString(16)} '
+                        'card=${p.card.toARGB32().toRadixString(16)} '
+                        'ground=${p.ground.toARGB32().toRadixString(16)}',
+                        style: const TextStyle(
+                          fontSize: 9,
+                          color: Color(0xFF00FF66),
+                          fontFamily: 'monospace',
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             );
           },
           themeMode: switch (mode) {

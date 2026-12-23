@@ -136,9 +136,19 @@ class Sheet {
   static void follow(Brightness brightness) => inTree = brightness;
 
   static SheetPalette get p {
-    final light = inTree != null
-        ? inTree == Brightness.light
-        : AppState.instance.themeMode == 'light';
+    // The project's own setting is the source of truth. The brightness of the
+    // widget tree was used first and it is the wrong way round: it reports what
+    // MaterialApp was handed, not what the reader chose, and a widget that reads
+    // the palette while the tree is mid-rebuild then paints the other theme's
+    // colours - a card filled with the ground colour, an icon drawn in ink that
+    // is almost the ground. Only a reader on 'system' has no answer of their own,
+    // and for them the tree's brightness is the right one.
+    final mode = AppState.instance.themeMode;
+    final light = switch (mode) {
+      'light' => true,
+      'dark' => false,
+      _ => inTree == Brightness.light,
+    };
     return light ? SheetPalette.light : SheetPalette.dark;
   }
 }
