@@ -61,7 +61,7 @@ void main() {
         },
       );
       AppState.instance.revision.value++;
-      t.view.physicalSize = Size(360, c.$3.startsWith('guide') ? 6400 : 800);
+      t.view.physicalSize = Size(360, c.$3.startsWith('guide') ? 7600 : 800);
       t.view.devicePixelRatio = 1.0;
       addTearDown(t.view.reset);
       final filled = c.$3 == 'guide';
