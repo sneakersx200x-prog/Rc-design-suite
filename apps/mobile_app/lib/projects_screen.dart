@@ -76,6 +76,14 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     final name = await _ask('Rename project', 'Name', initial: p.name);
     if (name == null || name.trim().isEmpty) return;
     await _store.rename(p, name.trim());
+    // The screen behind this list prints the project's name too, and a page that
+    // was built with the old one keeps it until something rebuilds it: the same
+    // reason the theme switch left the home screen dark. Renaming the open
+    // project bumps the revision so every screen that shows the name is built
+    // again.
+    if (identical(p, AppState.instance.project)) {
+      AppState.instance.revision.value++;
+    }
     await _refresh();
   }
 
@@ -110,6 +118,14 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
 
   Future<String?> _ask(String title, String label, {String? initial}) async {
     final c = TextEditingController(text: initial ?? '');
+    // The field opens with the old name and the caret at its end, so a man who
+    // types a new name gets "مشروع جديدفيلا زهراء" and reads it as the rename not
+    // working. Selecting the old name means typing replaces it, which is what he
+    // expects from a rename box. Same defect as the create form's pre-filled
+    // name field.
+    if (c.text.isNotEmpty) {
+      c.selection = TextSelection(baseOffset: 0, extentOffset: c.text.length);
+    }
     final out = await showDialog<String>(
       context: context,
       builder: (ctx) => SheetDialog(
