@@ -202,6 +202,11 @@ class StairDetail {
     required this.checks,
     required this.crank,
     required this.ldMm,
+    required this.ldHookedMm,
+    required this.bearingMm,
+    required this.supportMm,
+    required this.hookAngleDeg,
+    required this.availableMm,
     required this.totalMassKg,
     required this.landingMm,
     required this.notes,
@@ -218,6 +223,22 @@ class StairDetail {
   final List<StairCheck> checks;
   final StairCrank crank;
   final double ldMm;
+
+  /// The anchorage the landing's bottom bars actually get, and the numbers the
+  /// check judges it by.
+  ///
+  /// These are fields, not a calculation the drawing repeats: a check that
+  /// works a number out in one place and a section that works it out in another
+  /// is two numbers on the same bar. The shop drawing's `DETAIL A` prints these
+  /// values, so it prints the number the check passed on.
+  final double ldHookedMm;
+  final double bearingMm;
+  final double supportMm;
+  final double hookAngleDeg;
+
+  /// Bearing plus the support: what the bar has to develop its force in.
+  final double availableMm;
+
   final double totalMassKg;
 
   /// The landing length the bars are anchored into.
@@ -639,6 +660,7 @@ class StairDetailer {
     // hooked bar develops in 0.75 L_d (table 4-7, alpha in tension), so the
     // length to cover is that, not the straight L_d.
     const supportWidth = 350.0;
+    const hookAngleDeg = 90.0;
     final ldHooked = developmentLengthMm(
       phiMm: base.barMm,
       fy: base.fy,
@@ -658,10 +680,12 @@ class StairDetailer {
             ? '${availableIntoSupport.toStringAsFixed(0)} mm available '
                   '(bearing ${base.bearingMm.toStringAsFixed(0)} plus the '
                   'support ${supportWidth.toStringAsFixed(0)}), '
-                  '${ldHooked.toStringAsFixed(0)} mm needed with a 90 deg hook '
+                  '${ldHooked.toStringAsFixed(0)} mm needed with a '
+                  '${hookAngleDeg.toStringAsFixed(0)} deg hook '
                   '(${ld.toStringAsFixed(0)} straight)'
             : '${availableIntoSupport.toStringAsFixed(0)} mm available against '
-                  '${ldHooked.toStringAsFixed(0)} mm with a hook '
+                  '${ldHooked.toStringAsFixed(0)} mm with a '
+                  '${hookAngleDeg.toStringAsFixed(0)} deg hook '
                   '(${ld.toStringAsFixed(0)} straight). The least that passes: '
                   '$fix',
         source:
@@ -752,6 +776,11 @@ class StairDetailer {
       checks: checks,
       crank: crank,
       ldMm: ld,
+      ldHookedMm: ldHooked,
+      bearingMm: base.bearingMm,
+      supportMm: supportWidth,
+      hookAngleDeg: hookAngleDeg,
+      availableMm: availableIntoSupport,
       totalMassKg: total,
       landingMm: landing,
       waistMm: flights.where((f) => f.isWorst).first.thicknessMm,
@@ -771,6 +800,15 @@ class StairDetailer {
             'into the flight, each passing the corner by L_d. A bend at a '
             'concave kink throws its thrust away from the corner and spalls the '
             'cover. The crank is practice, the anchorage is Eq 4-66.',
+        'The landing bottom bars are anchored into their support with a '
+            '${hookAngleDeg.toStringAsFixed(0)} deg hook: '
+            '${ldHooked.toStringAsFixed(0)} mm of anchorage needed against '
+            '${availableIntoSupport.toStringAsFixed(0)} mm available (bearing '
+            '${base.bearingMm.toStringAsFixed(0)} plus a '
+            '${supportWidth.toStringAsFixed(0)} mm support). Without the hook '
+            'the same bar needs ${ld.toStringAsFixed(0)} mm. L_d is developed '
+            'from the support face, Eq 4-66 (4-50); the hook factor 0.75 is '
+            'table 4-7.',
         'The steel over each support is at the top face, because the moment '
             'there is negative: S2. The workbook row that reads a third of the '
             'midspan steel over the support is the bottom bars continuing past '
@@ -826,7 +864,14 @@ class StairDetailer {
         spans.add((n - 1) * space.treadMm);
       }
     }
-    if (spans.isEmpty) spans.add(space.flightRunMm);
+    // A stair that does not fit its opening has no flights in the space
+    // result, but it still has risers and a going, and the screen has to be
+    // able to show why it does not fit. One flight of the risers it needs is
+    // the design that refusal is about; without this the screen throws instead
+    // of printing the refusal.
+    if (spans.isEmpty) {
+      spans.add((math.max(1, space.totalRisers - 1)) * space.treadMm);
+    }
     final worstSpan = spans.reduce(math.max);
     // One flight governs, even when two spans are equal: a badge on both says
     // nothing about which one the marks were cut for.
@@ -835,7 +880,8 @@ class StairDetailer {
     final out = <StairFlight>[];
     for (var k = 0; k < spans.length; k++) {
       final span = spans[k];
-      final risers = space.layout == StairLayout.straight
+      final risers = space.layout == StairLayout.straight ||
+              space.risersPerFlight.isEmpty
           ? space.totalRisers
           : space.risersPerFlight[k];
       var thickness = base.thicknessMm;

@@ -118,7 +118,7 @@ class StairPdfReport {
       );
     canvas
       ..setFillColor(ReportShell.ink)
-      ..drawString(font, 8.6, _headline, 0, y(30));
+      ..drawString(font, 8.6, headline, 0, y(30));
 
     lastCellRects.clear();
     // The drawing bands: plan, side view and elevation across the top; one
@@ -735,9 +735,12 @@ class StairPdfReport {
     return 'STAIR — $arrangement, TYPICAL FLOOR';
   }
 
-  String get _headline {
+  /// The one line a reader checks the whole sheet against: the risers, the
+  /// height they make, and the going. Public so a test can read it.
+  String get headline {
     final s = detail.space;
-    return '${s.totalRisers} risers of ${s.riserMm.round()} mm, going '
+    return '${s.risersTotal} risers of ${s.riserMm.round()} mm = '
+        '${(s.riseFromRisers / 1000).toStringAsFixed(2)} m, going '
         '${s.treadMm.round()} mm, 2R + T = ${s.comfortMm.round()} mm, slope '
         '${s.slopeDeg.toStringAsFixed(1)} deg  ·  waist '
         '${detail.flights.map((f) => f.thicknessMm.round()).join('/')} mm, '
@@ -750,5 +753,11 @@ class StairPdfReport {
       'ECP 203-2025 has no stair clause: the flight is designed as a one-way '
       'solid slab under 6-2-1-1-1, 6-2-1-2 and 6-2-1-3. Geometry limits: '
       '${StairRules.buildingCode} (the building code, not ECP 203). The steel '
-      'over a support is at the top face: the moment there is negative.';
+      'over a support is at the top face: the moment there is negative. '
+      'Landing bars: L_d = ${detail.ldMm.round()} mm straight, '
+      '${detail.ldHookedMm.round()} mm with a '
+      '${detail.hookAngleDeg.round()} deg hook, '
+      '${detail.availableMm.round()} mm available (bearing '
+      '${detail.bearingMm.round()} plus a ${detail.supportMm.round()} mm '
+      'support).';
 }

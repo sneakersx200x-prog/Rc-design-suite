@@ -329,6 +329,27 @@ class StairSpaceResult {
 
   /// The clear span of a flight, from landing face to landing face.
   double get flightSpanMm => goingsPerFlight * treadMm;
+
+  /// Every riser the stair has, added up from the flights themselves.
+  ///
+  /// This is the number the plan caption, the elevation labels, the sheet
+  /// headline and the schedule print. Each of them used to read a field of its
+  /// own, which is how a caption can print a count the flights beside it do not
+  /// add up to. One field, read everywhere, is the only version of this that
+  /// cannot disagree with itself.
+  int get risersTotal => risersPerFlight.isEmpty
+      ? totalRisers
+      : risersPerFlight.fold(0, (a, b) => a + b);
+
+  /// The goings each flight carries: one fewer than its risers, because the
+  /// last riser lands on the landing itself.
+  List<int> get goingsPerFlightList => [
+    for (final r in risersPerFlight) math.max(1, r - 1),
+  ];
+
+  /// The rise those risers make, risers × riser. It has to equal the floor to
+  /// floor the stair was given, and a test says so.
+  double get riseFromRisers => risersTotal * riserMm;
 }
 
 class StairSpaceSolver {

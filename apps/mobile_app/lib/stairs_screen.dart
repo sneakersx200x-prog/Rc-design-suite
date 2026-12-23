@@ -791,6 +791,39 @@ class _StairsScreenState extends State<StairsScreen> {
     ],
   );
 
+  /// The floor to floor against the storey the building is drawn with.
+  ///
+  /// Every other number on this stair comes from this one: the risers, their
+  /// height, the levels, the run. A project that keeps an old floor to floor
+  /// keeps every one of those wrong with it, and the drawing looks perfectly
+  /// consistent while it is 300 mm short of the floor. So the two numbers are
+  /// put side by side where the height is typed, and the difference is named.
+  Widget _storeyAgainstRise(BuildContext context) {
+    final storeyMm = AppState.instance.model.storeyHeightM * 1000;
+    final s = detail.space;
+    final rise = s.riseFromRisers;
+    final diff = (rise - storeyMm).abs();
+    final ok = diff <= 5;
+    return SheetValue(
+      label: 'The stair against the storey',
+      value: (rise / 1000).toStringAsFixed(2),
+      unit: 'm rise',
+      state: ok ? 'OK' : 'REVIEW',
+      stateColor: ok ? MColors.pass : MColors.review,
+      source: ok
+          ? '${s.risersTotal} risers of ${s.riserMm.round()} mm make '
+                '${(rise / 1000).toStringAsFixed(2)} m, which is the storey in '
+                'the building'
+          : '${s.risersTotal} risers of ${s.riserMm.round()} mm make '
+                '${(rise / 1000).toStringAsFixed(2)} m, and the storey in the '
+                'building is ${(storeyMm / 1000).toStringAsFixed(2)} m: the '
+                'stair is ${(diff / 1000).toStringAsFixed(2)} m '
+                '${rise < storeyMm ? 'short of the floor' : 'over the storey'}. '
+                'Set floor to floor to ${storeyMm.round()} mm, or the storey to '
+                '${(rise / 1000).toStringAsFixed(2)} m',
+    );
+  }
+
   // ---------------------------------------------------------------------------
   // DRAWINGS — the four views, from one geometry.
   // ---------------------------------------------------------------------------
@@ -884,6 +917,7 @@ class _StairsScreenState extends State<StairsScreen> {
         (v) => _setSpace(space.copyWith(floorHeightMm: v)),
         'mm',
       ),
+      _storeyAgainstRise(context),
       _numField(
         context,
         'Units on the floor',

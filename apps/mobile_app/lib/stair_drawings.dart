@@ -393,8 +393,22 @@ class StairDrawing {
       SheetText(
         SheetPoint(0, -320),
         'GOING ${space.treadMm.round()} / RISER ${space.riserMm.round()} mm'
-        '  ·  ${space.totalRisers} RISERS',
+        '  ·  ${space.risersTotal} RISERS = '
+        '${(space.riseFromRisers / 1000).toStringAsFixed(2)} m',
         heightMm: 50,
+      ),
+    );
+    // The count and the rise are printed on the drawing so the multiplication
+    // can be checked where it is used: 18 risers of 167 is 3.01 m, and a
+    // drawing that prints 18 beside 2.66 m is a drawing that fails here.
+    texts.add(
+      SheetText(
+        SheetPoint(0, -245),
+        space.flights > 1
+            ? 'EACH FLIGHT: ${space.goingsPerFlightList.join(' + ')} GOINGS, '
+                  '${space.risersPerFlight.join(' + ')} RISERS'
+            : 'ONE FLIGHT: ${space.goingsPerFlight} GOINGS',
+        heightMm: 42,
       ),
     );
 
@@ -648,8 +662,14 @@ class StairDrawing {
       texts: texts,
       arrows: arrows,
       dims: dims,
-      widthMm: runEnd + landing,
-      heightMm: riseEnd + 500,
+      // The drawing runs back under the bottom landing, so its width is the
+      // run plus a landing at each end, not one. A view that understates its own
+      // width is scaled too large for its box and the top of the stair is cut
+      // off on the screen.
+      widthMm: runEnd + 2 * landing,
+      // The captions sit under the soffit, which is one waist below the nosing
+      // line: the height is measured from there, not from the nosing line.
+      heightMm: riseEnd - soffitAt(0) + 520,
       direction: 1,
       note:
           'The flight rises to the right, the direction the plan arrow runs. '
@@ -745,7 +765,7 @@ class StairDrawing {
       );
     } else {
       var y = 0.0;
-      for (var k = 0; k < space.totalRisers; k++) {
+      for (var k = 0; k < space.risersTotal; k++) {
         segs.add(SheetSeg(SheetPoint(0, y), SheetPoint(w, y)));
         y += riser;
         segs.add(SheetSeg(SheetPoint(0, y), SheetPoint(w, y)));
@@ -760,10 +780,20 @@ class StairDrawing {
           offset: 160,
         ),
       );
+      // The levels, for the same reason the dog-leg has them: a stair
+      // elevation without its levels is a picture, not a drawing.
+      texts.add(SheetText(SheetPoint(w + 40, 0), '+0.00', heightMm: 55));
+      texts.add(
+        SheetText(
+          SheetPoint(w + 40, y),
+          '+${(y / 1000).toStringAsFixed(2)}',
+          heightMm: 55,
+        ),
+      );
       texts.add(
         SheetText(
           SheetPoint(w * 0.5, y * 0.5),
-          'ONE FLIGHT · ${space.totalRisers}',
+          'ONE FLIGHT · ${space.risersTotal}',
           heightMm: 50,
           align: SheetAlign.centre,
         ),
@@ -785,6 +815,16 @@ class StairDrawing {
         bold: true,
       ),
     );
+    // The count the drawing is built from, printed on the drawing: the same
+    // number the plan caption prints, from the same field.
+    texts.add(
+      SheetText(
+        SheetPoint(0, -200),
+        '${space.risersTotal} RISERS OF ${space.riserMm.round()} mm = '
+        '${(space.riseFromRisers / 1000).toStringAsFixed(2)} m',
+        heightMm: 45,
+      ),
+    );
 
     return StairView(
       title: 'ELEVATION',
@@ -792,12 +832,13 @@ class StairDrawing {
       texts: texts,
       arrows: arrows,
       dims: dims,
-      widthMm: depth,
+      widthMm: depth + 220,
       heightMm: space.riseMm + 400,
       direction: 1,
       note:
           'Every flight carries the same number of risers the plan numbers: '
-          '${space.risersPerFlight.join(' then ')}.',
+          '${space.risersPerFlight.join(' then ')}, '
+          '${space.risersTotal} in all.',
     );
   }
 
@@ -1015,23 +1056,29 @@ class StairDrawing {
       );
     }
 
-    // The bottom bar of this flight, as it is bent: straight, cranked up at
-    // both ends over the supports. Two cranks per flight, as the detail says.
-    final lt = w * 0.20;
-    final run = w * 0.13;
-    final bar = <SheetPoint>[
-      SheetPoint(0, top(0) + d),
-      SheetPoint(lt, top(lt) + d),
-      SheetPoint(lt + run, soffit(lt + run) - d),
-      SheetPoint(w - lt - run, soffit(w - lt - run) - d),
-      SheetPoint(w - lt, top(w - lt) + d),
+    // The bottom bar of this flight, at the cover above the soffit, drawn
+    // straight along the slope. The one crank is at the bottom kink, which is
+    // in the landing and not inside this cut; the top kink is concave and the
+    // bar runs straight through it, so there is no second crank to draw. A
+    // section that showed two cranks was a section disagreeing with its own
+    // schedule.
+    final s1Seg = SheetSeg(
+      SheetPoint(0, soffit(0) - d),
+      SheetPoint(w, soffit(w) - d),
+      strong: true,
+      layer: SheetLayer.rebar,
+    );
+    segs.add(s1Seg);
+    // S2 over the upper support, at the top face: the moment there is negative.
+    // The flight rises to the right in this cut, so the upper support is the
+    // right-hand end and that is where the hogging bar belongs.
+    final topBar = SheetSeg(
+      SheetPoint(w * 0.75, top(w * 0.75) + d),
       SheetPoint(w, top(w) + d),
-    ];
-    for (var i = 0; i + 1 < bar.length; i++) {
-      segs.add(
-        SheetSeg(bar[i], bar[i + 1], strong: true, layer: SheetLayer.rebar),
-      );
-    }
+      strong: true,
+      layer: SheetLayer.rebar,
+    );
+    segs.add(topBar);
 
     final area = flight.design.asRequired;
     // The count comes off the schedule, not out of a second calculation: the
