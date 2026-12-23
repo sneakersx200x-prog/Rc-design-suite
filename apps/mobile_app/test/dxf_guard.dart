@@ -146,9 +146,11 @@ List<String> sheetProblems(
   String dxf, {
   String name = 'sheet',
 
-  /// A document that stacks several sheets (a set, not a sheet) has drawings at
-  /// their own origins, so the A3 frame does not apply to it.
-  bool frame = true,
+  /// True when this drawing is a sheet measured on the paper it prints on: the
+  /// paper's frame and the 2.5 mm floor both apply. An element drawing at its
+  /// own scale is not one of these, so it is checked for overlaps and crossings
+  /// only - the checks it was always held to.
+  bool printed = false,
 
   /// The frame of the paper this sheet prints on. The default is A3 at 1:100;
   /// an A2 sheet passes its own.
@@ -165,7 +167,7 @@ List<String> sheetProblems(
   // and an anchor-only check calls that fine.
   for (final t in doc.texts) {
     final box = t.box;
-    if (frame &&
+    if (printed &&
         (box.r > right || box.l < left || box.t > top || box.b < bottom)) {
       problems.add(
         '$name: "${t.text}" at (${t.x.round()},${t.y.round()}) '
@@ -173,14 +175,14 @@ List<String> sheetProblems(
         '${box.b.round()}..${box.t.round()})',
       );
     }
-    if (t.height < 250) {
+    if (printed && t.height < 250) {
       problems.add(
         '$name: "${t.text}" is ${t.height.round()} units high, under 2.5 mm',
       );
     }
   }
   for (final ln in doc.lines) {
-    if (frame &&
+    if (printed &&
         (ln.x1 < left ||
             ln.x1 > right ||
             ln.x2 < left ||

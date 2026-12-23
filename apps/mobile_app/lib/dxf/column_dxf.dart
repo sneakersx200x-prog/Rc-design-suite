@@ -374,7 +374,7 @@ class ColumnDxf {
       axis: DxfDimAxis.y,
       lineAtMm: x - 300,
       layer: DxfLayers.dims,
-      textHeightMm: 140,
+      textHeightMm: 50,
       arrowMm: 70,
       textOverride: view.heightMm.toStringAsFixed(0),
     );
@@ -383,9 +383,12 @@ class ColumnDxf {
       a: DxfPoint(x, y),
       b: DxfPoint(x + width, y),
       axis: DxfDimAxis.x,
-      lineAtMm: y - 300,
+      // Low enough that the number it prints clears the caption a set writes
+      // under the drawing: the two were 27 units apart, which is a collision
+      // however it is measured.
+      lineAtMm: y - 600,
       layer: DxfLayers.dims,
-      textHeightMm: 140,
+      textHeightMm: 50,
       arrowMm: 70,
     );
     // The two confined end zones, on the right of the elevation, when the
@@ -398,7 +401,7 @@ class ColumnDxf {
         axis: DxfDimAxis.y,
         lineAtMm: x + width + 220,
         layer: DxfLayers.dims,
-        textHeightMm: 140,
+        textHeightMm: 50,
         arrowMm: 70,
       );
       doc.dimension(
@@ -407,7 +410,7 @@ class ColumnDxf {
         axis: DxfDimAxis.y,
         lineAtMm: x + width + 220,
         layer: DxfLayers.dims,
-        textHeightMm: 140,
+        textHeightMm: 50,
         arrowMm: 70,
       );
     }

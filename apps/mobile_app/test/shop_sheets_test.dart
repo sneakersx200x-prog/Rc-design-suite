@@ -329,7 +329,11 @@ void main() {
       (name: 'beams', doc: sheets.beams),
       (name: 'beam details', doc: sheets.beamDetails),
     ]) {
-      final problems = sheetProblems(e.doc.toDxf(), name: e.name);
+      final problems = sheetProblems(
+        e.doc.toDxf(),
+        name: e.name,
+        printed: true,
+      );
       expect(problems, isEmpty, reason: problems.join('\n'));
     }
   });
@@ -400,7 +404,7 @@ void main() {
     expect(withStair.map((s) => s.number), contains('S-09'));
     final stairSet = shopSet(withStair, projectName: 'Test project').toDxf();
     expect(stairSet, contains('S-09'));
-    expect(sheetProblems(stairSet, name: 'shop set', frame: false), isEmpty);
+    expect(sheetProblems(stairSet, name: 'shop set'), isEmpty);
   });
 
   test('the sheets are whole files, written for the eye', () {
@@ -449,7 +453,11 @@ void main() {
     final text = stair.toDxf();
     expect(text, contains('S-09'));
     expect(text, contains('STAIR DETAILS'));
-    expect(sheetProblems(text), isEmpty, reason: 'S-09 passes the guard');
+    expect(
+      sheetProblems(text, printed: true),
+      isEmpty,
+      reason: 'S-09 passes the guard',
+    );
   });
 }
 

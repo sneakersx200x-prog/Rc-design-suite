@@ -65,6 +65,7 @@ void main() {
       final problems = sheetProblems(
         dxf,
         name: s.number,
+        printed: true,
         left: 600,
         bottom: 600,
         right: right,

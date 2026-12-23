@@ -119,7 +119,9 @@ class FootingDxf {
       a: DxfPoint((b - cb) / 2, l),
       b: DxfPoint((b + cb) / 2, l),
       axis: DxfDimAxis.x,
-      lineAtMm: l + 700,
+      // Clear of the caption a set writes above the drawing: at l + 700 the
+      // number sat 27 units under it, which is a collision however measured.
+      lineAtMm: l + 400,
       layer: DxfLayers.dims,
       textHeightMm: 70,
       arrowMm: 30,
