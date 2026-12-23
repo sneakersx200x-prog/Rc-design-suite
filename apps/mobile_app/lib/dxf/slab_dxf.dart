@@ -93,10 +93,10 @@ class SlabDxf {
     // The long-direction call sits outside the plan with a leader: written over
     // the mesh it is read through forty bars.
     final longAt = ly * 0.5;
-    doc.line(-60, longAt, -360, longAt, layer: DxfLayers.dims);
+    doc.line(-60, longAt, -700, longAt, layer: DxfLayers.dims);
     doc.text(
       'BOTTOM LONG ${bottomLong.call}',
-      x: -380,
+      x: -720,
       y: longAt - 25,
       heightMm: 70,
       layer: DxfLayers.text,

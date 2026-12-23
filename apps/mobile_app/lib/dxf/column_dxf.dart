@@ -222,11 +222,13 @@ class ColumnDxf {
     if (endZone > 0) {
       // A leader out to clear space, then the words: written on top of the
       // links the note is read through a grid of lines.
-      final noteX = x + width + 420;
+      // Left of the elevation, below the height dimension: the right side is
+      // where the section's own dimensions print.
+      final noteX = x - 820;
       doc.line(
-        x + width,
+        x,
         y + endZone / 2,
-        noteX - 40,
+        noteX + 300,
         y + endZone / 2,
         layer: DxfLayers.dims,
       );
@@ -239,9 +241,9 @@ class ColumnDxf {
       );
       final midAt = y + view.breakStartDrawnMm / 2;
       doc.line(
-        x + width,
+        x,
         midAt,
-        noteX - 40,
+        noteX + 300,
         midAt,
         layer: DxfLayers.dims,
       );
