@@ -305,7 +305,9 @@ class _WallsScreenState extends State<WallsScreen> {
                 ),
               ),
               Icon(
-                Icons.chevron_right,
+                Directionality.of(context) == TextDirection.rtl
+                    ? Icons.chevron_left
+                    : Icons.chevron_right,
                 size: 16,
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
