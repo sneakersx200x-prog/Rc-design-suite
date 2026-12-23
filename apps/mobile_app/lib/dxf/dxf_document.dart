@@ -1,0 +1,1339 @@
+// A DXF drawing in millimetres, and the text it becomes.
+//
+// Pure Dart: no Flutter, no packages. It is a writer for the small part of the
+// DXF format a shop drawing needs, and it is deliberately narrow:
+//
+//   * AC1021 (AutoCAD 2007). The first version whose DXF is UTF-8, so a word in
+//     Arabic can be written as itself rather than as a code page or an escape.
+//     Anything from AutoCAD 2007 on opens it; R12 would reach further back but
+//     cannot carry an Arabic character at all.
+//   * $INSUNITS = 4. Every coordinate in this file is a millimetre, and the
+//     file says so, so an insert into another drawing lands at the right size.
+//   * Layers with their own colours, so bars, links, concrete, dimensions and
+//     text can each be frozen, plotted or edited on their own.
+//   * Real DIMENSION entities, not lines that look like dimensions: a man can
+//     grab one in AutoCAD and it still measures the same thing.
+//
+// Nothing here knows what a column is. The element modules (column_dxf.dart and
+// the ones that follow) build a drawing out of lines, circles, text and
+// dimensions; this file only turns that drawing into DXF.
+
+import 'dart:convert';
+import 'dart:math' as math;
+
+/// The drawing's units, in the DXF $INSUNITS code. 4 is millimetres, and it is
+/// the only value this module is allowed to write: a drawing in any other unit
+/// would print a 400 mm column as 400 inches on a site copy.
+const int kDxfMillimetres = 4;
+
+/// One layer: the name a man sees in AutoCAD, and its colour number.
+class DxfLayer {
+  const DxfLayer(this.name, this.color);
+
+  final String name;
+
+  /// An AutoCAD colour index: 1 red, 2 yellow, 3 green, 4 cyan, 5 blue,
+  /// 6 magenta, 7 white/black, 8 grey, 9 light grey.
+  final int color;
+}
+
+/// A point in millimetres.
+class DxfPoint {
+  const DxfPoint(this.x, this.y);
+
+  final double x;
+  final double y;
+}
+
+/// How a text's [DxfPoint] is anchored to it.
+enum DxfAlign {
+  /// The point is the baseline start of the text.
+  left,
+
+  /// The point is the middle of the baseline.
+  centre,
+
+  /// The point is the baseline end of the text.
+  right,
+}
+
+/// One entity, kept as data until the file is written.
+sealed class DxfEntity {
+  const DxfEntity(this.layer);
+
+  final String layer;
+}
+
+class DxfLine extends DxfEntity {
+  const DxfLine(this.a, this.b, {required String layer}) : super(layer);
+
+  final DxfPoint a;
+  final DxfPoint b;
+}
+
+class DxfPolyline extends DxfEntity {
+  const DxfPolyline(this.points, {required String layer, this.closed = true})
+    : super(layer);
+
+  final List<DxfPoint> points;
+  final bool closed;
+}
+
+class DxfCircle extends DxfEntity {
+  const DxfCircle(this.centre, this.radiusMm, {required String layer})
+    : super(layer);
+
+  final DxfPoint centre;
+  final double radiusMm;
+}
+
+class DxfArc extends DxfEntity {
+  const DxfArc(
+    this.centre,
+    this.radiusMm, {
+    required this.startDeg,
+    required this.endDeg,
+    required String layer,
+  }) : super(layer);
+
+  final DxfPoint centre;
+  final double radiusMm;
+  final double startDeg;
+  final double endDeg;
+}
+
+/// A filled shape: the arrowhead of a dimension, and nothing else so far.
+///
+/// DXF's SOLID takes four corners, and its third and fourth are crossed (1, 2,
+/// 4, 3) so the fill does not pinch. [d] is null for a triangle.
+class DxfSolid extends DxfEntity {
+  const DxfSolid(this.a, this.b, this.c, {this.d, required String layer})
+    : super(layer);
+
+  final DxfPoint a;
+  final DxfPoint b;
+  final DxfPoint c;
+  final DxfPoint? d;
+}
+
+class DxfText extends DxfEntity {
+  const DxfText(
+    this.text, {
+    required this.at,
+    required this.heightMm,
+    required String layer,
+    this.rotationDeg = 0,
+    this.align = DxfAlign.left,
+  }) : super(layer);
+
+  final String text;
+  final DxfPoint at;
+  final double heightMm;
+  final double rotationDeg;
+  final DxfAlign align;
+}
+
+/// Which way a dimension measures.
+enum DxfDimAxis {
+  /// Along X: the extension lines run up to the dimension line.
+  x,
+
+  /// Along Y.
+  y,
+
+  /// Along the line between the two points, whatever its angle.
+  aligned,
+}
+
+/// A real dimension entity: it measures the two points it was given, prints the
+/// measurement, and can be edited in AutoCAD without losing what it measures.
+class DxfDimension extends DxfEntity {
+  const DxfDimension({
+    required this.a,
+    required this.b,
+    required this.axis,
+    required this.lineAtMm,
+    required String layer,
+    this.textHeightMm = 120,
+    this.arrowMm = 50,
+    this.textOverride,
+  }) : super(layer);
+
+  /// The two points measured, in mm.
+  final DxfPoint a;
+  final DxfPoint b;
+  final DxfDimAxis axis;
+
+  /// Where the dimension line sits, as an offset from the measured points:
+  /// for [DxfDimAxis.x] it is the y of the line, for [DxfDimAxis.y] the x, and
+  /// for [DxfDimAxis.aligned] the perpendicular distance from the a-b line.
+  final double lineAtMm;
+
+  final double textHeightMm;
+  final double arrowMm;
+
+  /// Null prints the measurement itself (the DXF "<>" placeholder). A string
+  /// prints that string instead, which is how a bar mark or a note is attached
+  /// to a dimension.
+  final String? textOverride;
+
+  /// The measurement this dimension prints, in mm. Written out here because the
+  /// block's own text has to agree with it, and a test can hold the two.
+  double get measuredMm => switch (axis) {
+    DxfDimAxis.x => (b.x - a.x).abs(),
+    DxfDimAxis.y => (b.y - a.y).abs(),
+    DxfDimAxis.aligned => math.sqrt(
+      math.pow(b.x - a.x, 2) + math.pow(b.y - a.y, 2),
+    ),
+  };
+}
+
+/// A drawing in millimetres: the layers it uses and the entities on them.
+///
+/// Build it, then ask for [toDxf]. The same drawing can be written more than
+/// once; nothing is consumed.
+class DxfDocument {
+  DxfDocument({this.title = ''});
+
+  /// Written into the drawing's comment header, so a man who opens the file
+  /// knows what made it and what it is.
+  final String title;
+
+  /// Layer 0 always exists: it is the layer every DXF must have.
+  final List<DxfLayer> layers = [const DxfLayer('0', 7)];
+
+  final List<DxfEntity> entities = [];
+
+  /// Adds a layer once. A second call with the same name is ignored, so an
+  /// element module can declare the layers it needs without knowing whether
+  /// another already did.
+  void layer(String name, int color) {
+    if (layers.any((l) => l.name == name)) return;
+    layers.add(DxfLayer(name, color));
+  }
+
+  void line(
+    double x1,
+    double y1,
+    double x2,
+    double y2, {
+    required String layer,
+  }) => entities.add(
+    DxfLine(DxfPoint(x1, y1), DxfPoint(x2, y2), layer: layer),
+  );
+
+  /// A rectangle, as a closed polyline.
+  void rect(
+    double x,
+    double y,
+    double w,
+    double h, {
+    required String layer,
+  }) => entities.add(
+    DxfPolyline([
+      DxfPoint(x, y),
+      DxfPoint(x + w, y),
+      DxfPoint(x + w, y + h),
+      DxfPoint(x, y + h),
+    ], layer: layer),
+  );
+
+  void polyline(List<DxfPoint> points, {required String layer, bool closed = true}) =>
+      entities.add(DxfPolyline(points, layer: layer, closed: closed));
+
+  void circle(double cx, double cy, double r, {required String layer}) =>
+      entities.add(DxfCircle(DxfPoint(cx, cy), r, layer: layer));
+
+  void arc(
+    double cx,
+    double cy,
+    double r, {
+    required double startDeg,
+    required double endDeg,
+    required String layer,
+  }) => entities.add(
+    DxfArc(
+      DxfPoint(cx, cy),
+      r,
+      startDeg: startDeg,
+      endDeg: endDeg,
+      layer: layer,
+    ),
+  );
+
+  void solid(
+    DxfPoint a,
+    DxfPoint b,
+    DxfPoint c, {
+    DxfPoint? d,
+    required String layer,
+  }) => entities.add(DxfSolid(a, b, c, d: d, layer: layer));
+
+  void text(
+    String s, {
+    required double x,
+    required double y,
+    required double heightMm,
+    required String layer,
+    double rotationDeg = 0,
+    DxfAlign align = DxfAlign.left,
+  }) => entities.add(
+    DxfText(
+      s,
+      at: DxfPoint(x, y),
+      heightMm: heightMm,
+      layer: layer,
+      rotationDeg: rotationDeg,
+      align: align,
+    ),
+  );
+
+  void dimension({
+    required DxfPoint a,
+    required DxfPoint b,
+    required DxfDimAxis axis,
+    required double lineAtMm,
+    required String layer,
+    double textHeightMm = 120,
+    double arrowMm = 50,
+    String? textOverride,
+  }) => entities.add(
+    DxfDimension(
+      a: a,
+      b: b,
+      axis: axis,
+      lineAtMm: lineAtMm,
+      layer: layer,
+      textHeightMm: textHeightMm,
+      arrowMm: arrowMm,
+      textOverride: textOverride,
+    ),
+  );
+
+  /// Adds another drawing to this one, moved by [dx] and [dy]: the sheet of a
+  /// set is an element's drawing placed at its own corner of the sheet.
+  void addDrawing(DxfDocument other, {double dx = 0, double dy = 0}) {
+    for (final l in other.layers) {
+      layer(l.name, l.color);
+    }
+    for (final e in other.entities) {
+      entities.add(_translated(e, dx, dy));
+    }
+  }
+
+  /// One entity, moved. Dimensions carry their own placement, so the axis
+  /// decides which of their numbers moves.
+  DxfEntity _translated(DxfEntity e, double dx, double dy) {
+    DxfPoint p(DxfPoint q) => DxfPoint(q.x + dx, q.y + dy);
+    return switch (e) {
+      DxfLine(:final a, :final b, :final layer) =>
+        DxfLine(p(a), p(b), layer: layer),
+      DxfPolyline(:final points, :final closed, :final layer) =>
+        DxfPolyline(points.map(p).toList(), layer: layer, closed: closed),
+      DxfCircle(:final centre, :final radiusMm, :final layer) =>
+        DxfCircle(p(centre), radiusMm, layer: layer),
+      DxfArc(:final centre, :final radiusMm, :final startDeg, :final endDeg, :final layer) =>
+        DxfArc(
+          p(centre),
+          radiusMm,
+          startDeg: startDeg,
+          endDeg: endDeg,
+          layer: layer,
+        ),
+      DxfSolid(:final a, :final b, :final c, :final d, :final layer) =>
+        DxfSolid(p(a), p(b), p(c), d: d == null ? null : p(d), layer: layer),
+      DxfText(:final text, :final at, :final heightMm, :final rotationDeg, :final align, :final layer) =>
+        DxfText(
+          text,
+          at: p(at),
+          heightMm: heightMm,
+          layer: layer,
+          rotationDeg: rotationDeg,
+          align: align,
+        ),
+      DxfDimension(
+        :final a,
+        :final b,
+        :final axis,
+        :final lineAtMm,
+        :final layer,
+        :final textHeightMm,
+        :final arrowMm,
+        :final textOverride,
+      ) =>
+        DxfDimension(
+          a: p(a),
+          b: p(b),
+          axis: axis,
+          lineAtMm: switch (axis) {
+            DxfDimAxis.x => lineAtMm + dy,
+            DxfDimAxis.y => lineAtMm + dx,
+            DxfDimAxis.aligned => lineAtMm,
+          },
+          layer: layer,
+          textHeightMm: textHeightMm,
+          arrowMm: arrowMm,
+          textOverride: textOverride,
+        ),
+    };
+  }
+
+  /// The whole file as text. Callers write it as UTF-8 bytes: every non-ASCII
+  /// character in this drawing is meant to be stored as itself.
+  String toDxf() {
+    final b = _DxfBuilder(title);
+    b.header(layers: layers, extent: _extent());
+    b.classes();
+    b.tables(layers: layers, dimensionBlocks: _dimensionBlocks());
+    b.blocks(_dimensionBlocks());
+    b.entities(entities, _dimensionBlocks());
+    b.objects();
+    return b.finish();
+  }
+
+  /// The drawing's own bounding box, for placing it on a set's sheet.
+  ({double minX, double minY, double maxX, double maxY}) get extent => _extent();
+
+  /// The drawing's own bounding box, so AutoCAD opens zoomed to the drawing
+  /// rather than to the origin.
+  ({double minX, double minY, double maxX, double maxY}) _extent() {
+    var minX = double.infinity, minY = double.infinity;
+    var maxX = -double.infinity, maxY = -double.infinity;
+    void take(double x, double y) {
+      if (x < minX) minX = x;
+      if (y < minY) minY = y;
+      if (x > maxX) maxX = x;
+      if (y > maxY) maxY = y;
+    }
+
+    for (final e in entities) {
+      switch (e) {
+        case DxfLine(:final a, :final b):
+          take(a.x, a.y);
+          take(b.x, b.y);
+        case DxfPolyline(:final points):
+          for (final p in points) {
+            take(p.x, p.y);
+          }
+        case DxfCircle(:final centre, :final radiusMm):
+          take(centre.x - radiusMm, centre.y - radiusMm);
+          take(centre.x + radiusMm, centre.y + radiusMm);
+        case DxfArc(:final centre, :final radiusMm):
+          take(centre.x - radiusMm, centre.y - radiusMm);
+          take(centre.x + radiusMm, centre.y + radiusMm);
+        case DxfSolid(:final a, :final b, :final c, :final d):
+          for (final p in [a, b, c, ?d]) {
+            take(p.x, p.y);
+          }
+        case DxfText(:final at, :final heightMm, :final text):
+          take(at.x, at.y);
+          take(at.x + text.length * heightMm * 0.6, at.y + heightMm);
+        case DxfDimension(:final a, :final b, :final axis, :final lineAtMm):
+          take(a.x, a.y);
+          take(b.x, b.y);
+          if (axis == DxfDimAxis.x) {
+            take(a.x, lineAtMm);
+            take(b.x, lineAtMm);
+          } else if (axis == DxfDimAxis.y) {
+            take(lineAtMm, a.y);
+            take(lineAtMm, b.y);
+          }
+      }
+    }
+    if (minX == double.infinity) {
+      return (minX: 0, minY: 0, maxX: 100, maxY: 100);
+    }
+    return (minX: minX, minY: minY, maxX: maxX, maxY: maxY);
+  }
+
+  /// One block per dimension, named *D1, *D2 ... in the order they appear.
+  List<DxfDimension> _dimensionBlocks() =>
+      entities.whereType<DxfDimension>().toList();
+}
+
+/// Writes the sections. Kept apart from the drawing so the drawing has no
+/// group codes in it and the group codes are all in one place.
+class _DxfBuilder {
+  _DxfBuilder(this.title);
+
+  final String title;
+  final StringBuffer _out = StringBuffer();
+  /// Handles are unique inside the file. They start above the small fixed
+  /// handles the tables and the dimension blocks reserve (up to 0xFF), so a
+  /// generated handle can never collide with a reserved one.
+  int _handle = 0x1000;
+
+  String _h() => (_handle++).toRadixString(16).toUpperCase();
+
+  /// The handles the dimension blocks were given, in the order the dimension
+  /// entities appear. They come from the same counter as every other handle in
+  /// the file, so two things in one file can never be handed the same number:
+  /// the earlier version reserved fixed ranges, and a sheet with more than
+  /// sixteen dimensions ran one range into the next.
+  final List<String> _dimRecords = [];
+  final List<String> _dimHeaders = [];
+
+  /// A group code and its value. Codes are right-aligned in three columns, the
+  /// way AutoCAD's own files write them.
+  void _g(int code, Object value) {
+    _out
+      ..writeln(code.toString().padLeft(3))
+      ..writeln(value);
+  }
+
+  void _d(int code, double v) {
+    if (v == v.roundToDouble() && v.abs() < 1e15) {
+      _g(code, v.toStringAsFixed(1));
+    } else {
+      _g(code, v.toStringAsFixed(6));
+    }
+  }
+
+  void _p(int base, double x, double y, [double z = 0]) {
+    _d(base + 0, x);
+    _d(base + 10, y);
+    _d(base + 20, z);
+  }
+
+  void header({
+    required List<DxfLayer> layers,
+    required ({double minX, double minY, double maxX, double maxY}) extent,
+  }) {
+    _g(0, 'SECTION');
+    _g(2, 'HEADER');
+    _g(9, r'$ACADVER');
+    _g(1, 'AC1021');
+    _g(9, r'$DWGCODEPAGE');
+    _g(3, 'ANSI_1252');
+    _g(9, r'$INSUNITS');
+    _g(70, kDxfMillimetres);
+    _g(9, r'$MEASUREMENT');
+    _g(70, 1);
+    _g(9, r'$LUNITS');
+    _g(70, 2);
+    _g(9, r'$LUPREC');
+    _g(70, 2);
+    _g(9, r'$LTSCALE');
+    _d(40, 1.0);
+    _g(9, r'$TEXTSIZE');
+    _d(40, 120.0);
+    _g(9, r'$TEXTSTYLE');
+    _g(7, 'Standard');
+    _g(9, r'$CLAYER');
+    _g(8, '0');
+    _g(9, r'$DIMSTYLE');
+    _g(2, 'Standard');
+    // The dimension variables, so a dimension drawn here prints in millimetres
+    // with no unit suffix, at a size that can be read on an A3 plot.
+    _g(9, r'$DIMSCALE');
+    _d(40, 1.0);
+    // The annotation sizes are set for the scale these sheets are plotted at,
+    // 1:50: a 120 mm text is 2.4 mm on paper and a 50 mm arrow is 1 mm. A
+    // drawing left at AutoCAD's 2.5 mm defaults prints as a smudge at 1:50,
+    // and a shop drawing is read on paper.
+    _g(9, r'$DIMASZ');
+    _d(40, 50.0);
+    _g(9, r'$DIMTXT');
+    _d(40, 120.0);
+    _g(9, r'$DIMEXE');
+    _d(40, 18.0);
+    _g(9, r'$DIMEXO');
+    _d(40, 25.0);
+    _g(9, r'$DIMGAP');
+    _d(40, 20.0);
+    _g(9, r'$DIMDEC');
+    _g(70, 0);
+    _g(9, r'$DIMZIN');
+    _g(70, 8);
+    _g(9, r'$DIMLFAC');
+    _d(40, 1.0);
+    _g(9, r'$DIMLUNIT');
+    _g(70, 2);
+    _g(9, r'$EXTMIN');
+    _p(10, extent.minX, extent.minY);
+    _g(9, r'$EXTMAX');
+    _p(10, extent.maxX, extent.maxY);
+    _g(9, r'$LIMMIN');
+    _p(10, extent.minX, extent.minY);
+    _g(9, r'$LIMMAX');
+    _p(10, extent.maxX, extent.maxY);
+    _g(0, 'ENDSEC');
+  }
+
+  void classes() {
+    // No custom classes: every entity here is a stock one. The section is still
+    // written, because a reader that expects it should find it empty rather
+    // than missing.
+    _g(0, 'SECTION');
+    _g(2, 'CLASSES');
+    _g(0, 'ENDSEC');
+  }
+
+  // Handles for the fixed tables, kept so a record can point at its table.
+  static const _vportTable = '8';
+  static const _ltypeTable = '2';
+  static const _layerTable = '1';
+  static const _styleTable = '5';
+  static const _viewTable = '7';
+  static const _ucsTable = '6';
+  static const _appidTable = '3';
+  static const _dimstyleTable = '4';
+  static const _blockRecordTable = '9';
+  static const _modelSpaceRecord = '17';
+  static const _paperSpaceRecord = '1B';
+  static const _layoutDictionary = 'D';
+
+  void tables({
+    required List<DxfLayer> layers,
+    required List<DxfDimension> dimensionBlocks,
+  }) {
+    _g(0, 'SECTION');
+    _g(2, 'TABLES');
+
+    // VPORT: one active viewport, looking at the drawing from the top.
+    _g(0, 'TABLE');
+    _g(2, 'VPORT');
+    _g(5, _vportTable);
+    _g(330, '0');
+    _g(100, 'AcDbSymbolTable');
+    _g(70, 1);
+    _g(0, 'VPORT');
+    _g(5, _h());
+    _g(330, _vportTable);
+    _g(100, 'AcDbSymbolTableRecord');
+    _g(100, 'AcDbViewportTableRecord');
+    _g(2, '*Active');
+    _g(70, 0);
+    _p(10, 0, 0);
+    _p(11, 1, 1);
+    _p(12, 0, 0);
+    _p(13, 0, 0);
+    _p(14, 10, 10);
+    _p(15, 10, 10);
+    _p(16, 0, 0, 1);
+    _p(17, 0, 0);
+    _d(40, 1000);
+    _d(41, 1.34);
+    _d(42, 50);
+    _d(43, 0);
+    _d(44, 0);
+    _d(50, 0);
+    _d(51, 0);
+    _g(71, 0);
+    _g(72, 1000);
+    _g(73, 1);
+    _g(74, 3);
+    _g(75, 0);
+    _g(76, 0);
+    _g(77, 0);
+    _g(78, 0);
+    _g(281, 0);
+    _g(65, 0);
+    _d(146, 0);
+    _g(0, 'ENDTAB');
+
+    // LTYPE: the three every file must carry.
+    _g(0, 'TABLE');
+    _g(2, 'LTYPE');
+    _g(5, _ltypeTable);
+    _g(330, '0');
+    _g(100, 'AcDbSymbolTable');
+    _g(70, 3);
+    for (final name in ['ByBlock', 'ByLayer', 'Continuous']) {
+      _g(0, 'LTYPE');
+      _g(5, _h());
+      _g(330, _ltypeTable);
+      _g(100, 'AcDbSymbolTableRecord');
+      _g(100, 'AcDbLinetypeTableRecord');
+      _g(2, name);
+      _g(70, 0);
+      _g(3, '');
+      _g(72, 65);
+      _g(73, 0);
+      _d(40, 0);
+    }
+    _g(0, 'ENDTAB');
+
+    // LAYER: one record per layer, with its colour.
+    _g(0, 'TABLE');
+    _g(2, 'LAYER');
+    _g(5, _layerTable);
+    _g(330, '0');
+    _g(100, 'AcDbSymbolTable');
+    _g(70, layers.length + 1);
+    for (final l in [const DxfLayer('Defpoints', 7), ...layers]) {
+      _g(0, 'LAYER');
+      _g(5, _h());
+      _g(330, _layerTable);
+      _g(100, 'AcDbSymbolTableRecord');
+      _g(100, 'AcDbLayerTableRecord');
+      _g(2, l.name);
+      _g(70, 0);
+      _g(62, l.color);
+      _g(6, 'Continuous');
+      if (l.name == 'Defpoints') _g(290, 0);
+      _g(370, -3);
+      _g(390, 'F'); // the default plot style handle, written below
+    }
+    _g(0, 'ENDTAB');
+
+    // STYLE: the text style every file must carry. txt.shx is the font AutoCAD
+    // has shipped since R12, so a machine that has never installed a font still
+    // prints the drawing.
+    _g(0, 'TABLE');
+    _g(2, 'STYLE');
+    _g(5, _styleTable);
+    _g(330, '0');
+    _g(100, 'AcDbSymbolTable');
+    _g(70, 1);
+    _g(0, 'STYLE');
+    _g(5, _h());
+    _g(330, _styleTable);
+    _g(100, 'AcDbSymbolTableRecord');
+    _g(100, 'AcDbTextStyleTableRecord');
+    _g(2, 'Standard');
+    _g(70, 0);
+    _d(40, 0);
+    _d(41, 1);
+    _d(50, 0);
+    _g(71, 0);
+    _d(42, 120);
+    _g(3, 'txt');
+    _g(4, '');
+    _g(0, 'ENDTAB');
+
+    // VIEW and UCS: empty tables, present because the format lists them.
+    _g(0, 'TABLE');
+    _g(2, 'VIEW');
+    _g(5, _viewTable);
+    _g(330, '0');
+    _g(100, 'AcDbSymbolTable');
+    _g(70, 0);
+    _g(0, 'ENDTAB');
+
+    _g(0, 'TABLE');
+    _g(2, 'UCS');
+    _g(5, _ucsTable);
+    _g(330, '0');
+    _g(100, 'AcDbSymbolTable');
+    _g(70, 0);
+    _g(0, 'ENDTAB');
+
+    // APPID: ACAD, the one application every file registers.
+    _g(0, 'TABLE');
+    _g(2, 'APPID');
+    _g(5, _appidTable);
+    _g(330, '0');
+    _g(100, 'AcDbSymbolTable');
+    _g(70, 1);
+    _g(0, 'APPID');
+    _g(5, _h());
+    _g(330, _appidTable);
+    _g(100, 'AcDbSymbolTableRecord');
+    _g(100, 'AcDbRegAppTableRecord');
+    _g(2, 'ACAD');
+    _g(70, 0);
+    _g(0, 'ENDTAB');
+
+    // DIMSTYLE: Standard, in millimetres, with the arrow and text sizes the
+    // header declares.
+    _g(0, 'TABLE');
+    _g(2, 'DIMSTYLE');
+    _g(5, _dimstyleTable);
+    _g(330, '0');
+    _g(100, 'AcDbSymbolTable');
+    _g(70, 1);
+    _g(100, 'AcDbDimStyleTable');
+    _g(0, 'DIMSTYLE');
+    _g(105, _h());
+    _g(330, _dimstyleTable);
+    _g(100, 'AcDbSymbolTableRecord');
+    _g(100, 'AcDbDimStyleTableRecord');
+    _g(2, 'Standard');
+    _g(70, 0);
+    _g(3, '');
+    _g(4, '');
+    _d(40, 1);
+    _d(41, 50);
+    _d(42, 25);
+    _d(43, 150);
+    _d(44, 30);
+    _d(45, 0);
+    _d(46, 0);
+    _d(47, 0);
+    _d(48, 0);
+    _d(140, 120);
+    _d(141, 120);
+    _d(142, 0);
+    _d(143, 1);
+    _d(144, 1);
+    _d(145, 0);
+    _d(146, 1);
+    _d(147, 20);
+    _d(148, 0);
+    _g(71, 0);
+    _g(72, 0);
+    _g(73, 0);
+    _g(74, 0);
+    _g(75, 0);
+    _g(76, 0);
+    _g(77, 1);
+    _g(78, 8);
+    _g(79, 0);
+    _g(170, 0);
+    _g(171, 3);
+    _g(172, 1);
+    _g(173, 0);
+    _g(174, 0);
+    _g(175, 0);
+    _g(176, 0);
+    _g(177, 0);
+    _g(178, 0);
+    _g(179, 2);
+    _g(271, 2);
+    _g(272, 2);
+    _g(273, 2);
+    _g(274, 3);
+    _g(275, 0);
+    _g(276, 0);
+    _g(277, 2);
+    _g(278, 44);
+    _g(279, 0);
+    _g(280, 0);
+    _g(281, 0);
+    _g(282, 0);
+    _g(283, 0);
+    _g(284, 8);
+    _g(285, 0);
+    _g(286, 0);
+    _g(288, 0);
+    _g(289, 3);
+    _g(371, -2);
+    _g(372, -2);
+    _g(0, 'ENDTAB');
+
+    // BLOCK_RECORD: the model space, the paper space, and one per dimension.
+    _g(0, 'TABLE');
+    _g(2, 'BLOCK_RECORD');
+    _g(5, _blockRecordTable);
+    _g(330, '0');
+    _g(100, 'AcDbSymbolTable');
+    _g(70, 2 + dimensionBlocks.length);
+    _g(0, 'BLOCK_RECORD');
+    _g(5, _modelSpaceRecord);
+    _g(330, _blockRecordTable);
+    _g(100, 'AcDbSymbolTableRecord');
+    _g(100, 'AcDbBlockTableRecord');
+    _g(2, '*Model_Space');
+    _g(340, '0');
+    _g(0, 'BLOCK_RECORD');
+    _g(5, _paperSpaceRecord);
+    _g(330, _blockRecordTable);
+    _g(100, 'AcDbSymbolTableRecord');
+    _g(100, 'AcDbBlockTableRecord');
+    _g(2, '*Paper_Space');
+    _g(340, '0');
+    for (var i = 0; i < dimensionBlocks.length; i++) {
+      final record = _h();
+      _dimRecords.add(record);
+      _g(0, 'BLOCK_RECORD');
+      _g(5, record);
+      _g(330, _blockRecordTable);
+      _g(100, 'AcDbSymbolTableRecord');
+      _g(100, 'AcDbBlockTableRecord');
+      _g(2, _dimBlockName(i));
+      _g(340, '0');
+    }
+    _g(0, 'ENDTAB');
+
+    _g(0, 'ENDSEC');
+  }
+
+  static String _dimBlockName(int i) => '*D${i + 1}';
+
+  void blocks(List<DxfDimension> dims) {
+    _g(0, 'SECTION');
+    _g(2, 'BLOCKS');
+
+    _g(0, 'BLOCK');
+    _g(5, _h());
+    _g(330, _modelSpaceRecord);
+    _g(100, 'AcDbEntity');
+    _g(8, '0');
+    _g(100, 'AcDbBlockBegin');
+    _g(2, '*Model_Space');
+    _g(70, 0);
+    _p(10, 0, 0);
+    _g(3, '*Model_Space');
+    _g(1, '');
+    _g(0, 'ENDBLK');
+    _g(5, _h());
+    _g(330, _modelSpaceRecord);
+    _g(100, 'AcDbEntity');
+    _g(8, '0');
+    _g(100, 'AcDbBlockEnd');
+
+    _g(0, 'BLOCK');
+    _g(5, _h());
+    _g(330, _paperSpaceRecord);
+    _g(100, 'AcDbEntity');
+    _g(8, '0');
+    _g(100, 'AcDbBlockBegin');
+    _g(2, '*Paper_Space');
+    _g(70, 0);
+    _p(10, 0, 0);
+    _g(3, '*Paper_Space');
+    _g(1, '');
+    _g(0, 'ENDBLK');
+    _g(5, _h());
+    _g(330, _paperSpaceRecord);
+    _g(100, 'AcDbEntity');
+    _g(8, '0');
+    _g(100, 'AcDbBlockEnd');
+
+    for (var i = 0; i < dims.length; i++) {
+      _dimensionBlock(i, dims[i]);
+    }
+    _g(0, 'ENDSEC');
+  }
+
+  /// The graphics of one dimension, in the block AutoCAD shows until it
+  /// regenerates the dimension itself.
+  void _dimensionBlock(int i, DxfDimension dim) {
+    final record = _dimRecords[i];
+    final header = _h();
+    _dimHeaders.add(header);
+    _g(0, 'BLOCK');
+    _g(5, header);
+    _g(330, record);
+    _g(100, 'AcDbEntity');
+    _g(8, dim.layer);
+    _g(100, 'AcDbBlockBegin');
+    _g(2, _dimBlockName(i));
+    _g(70, 0);
+    _p(10, 0, 0);
+    _g(3, _dimBlockName(i));
+    _g(1, '');
+
+    final g = _dimGeometry(dim);
+    for (final e in g) {
+      _entity(e, owner: record);
+    }
+
+    _g(0, 'ENDBLK');
+    _g(5, _h());
+    _g(330, record);
+    _g(100, 'AcDbEntity');
+    _g(8, dim.layer);
+    _g(100, 'AcDbBlockEnd');
+  }
+
+  /// Where a dimension's lines, arrows and text go, worked out once so the
+  /// block and the measurement cannot disagree.
+  List<DxfEntity> _dimGeometry(DxfDimension dim) {
+    final out = <DxfEntity>[];
+    final a = dim.a, b = dim.b;
+    final arrow = dim.arrowMm;
+    final textH = dim.textHeightMm;
+
+    late DxfPoint a1, b1; // the points on the dimension line
+    var angle = 0.0;
+
+    switch (dim.axis) {
+      case DxfDimAxis.x:
+        a1 = DxfPoint(a.x, dim.lineAtMm);
+        b1 = DxfPoint(b.x, dim.lineAtMm);
+        angle = 0;
+      case DxfDimAxis.y:
+        a1 = DxfPoint(dim.lineAtMm, a.y);
+        b1 = DxfPoint(dim.lineAtMm, b.y);
+        angle = 90;
+      case DxfDimAxis.aligned:
+        final dx = b.x - a.x, dy = b.y - a.y;
+        final len = math.sqrt(dx * dx + dy * dy);
+        angle = math.atan2(dy, dx) * 180 / math.pi;
+        // The perpendicular, to push the line out by lineAtMm.
+        final nx = len == 0 ? 0.0 : -dy / len;
+        final ny = len == 0 ? 0.0 : dx / len;
+        a1 = DxfPoint(a.x + nx * dim.lineAtMm, a.y + ny * dim.lineAtMm);
+        b1 = DxfPoint(b.x + nx * dim.lineAtMm, b.y + ny * dim.lineAtMm);
+    }
+
+    // The extension lines, from the measured points to just past the dimension
+    // line.
+    void extension(DxfPoint from, DxfPoint to) {
+      final dx = to.x - from.x, dy = to.y - from.y;
+      final len = math.sqrt(dx * dx + dy * dy);
+      if (len == 0) return;
+      final overshoot = 8.0;
+      out.add(
+        DxfLine(
+          from,
+          DxfPoint(to.x + dx / len * overshoot, to.y + dy / len * overshoot),
+          layer: dim.layer,
+        ),
+      );
+    }
+
+    extension(a, a1);
+    extension(b, b1);
+    out.add(DxfLine(a1, b1, layer: dim.layer));
+
+    // The arrowheads, pointing outwards along the dimension line.
+    final dx = b1.x - a1.x, dy = b1.y - a1.y;
+    final len = math.sqrt(dx * dx + dy * dy);
+    if (len > 0) {
+      final ux = dx / len, uy = dy / len;
+      final px = -uy, py = ux;
+      void arrowAt(DxfPoint tip, double sx, double sy) {
+        out.add(
+          DxfSolid(
+            tip,
+            DxfPoint(tip.x + sx * arrow, tip.y + sy * arrow),
+            DxfPoint(
+              tip.x + sx * arrow + px * arrow / 6,
+              tip.y + sy * arrow + py * arrow / 6,
+            ),
+            layer: dim.layer,
+          ),
+        );
+      }
+
+      arrowAt(a1, ux, uy);
+      arrowAt(b1, -ux, -uy);
+    }
+
+    // The text, at the middle of the dimension line, above it.
+    final label = dim.textOverride ?? _mm(dim.measuredMm);
+    final mid = DxfPoint((a1.x + b1.x) / 2, (a1.y + b1.y) / 2);
+    final normal = DxfPoint(-(b1.y - a1.y), b1.x - a1.x);
+    final nlen = math.sqrt(normal.x * normal.x + normal.y * normal.y);
+    final off = nlen == 0
+        ? const DxfPoint(0, 1)
+        : DxfPoint(normal.x / nlen, normal.y / nlen);
+    var rot = angle;
+    // Keep the text upright: a dimension reading bottom-to-top is turned over
+    // so it can be read from the left or the bottom of the sheet.
+    if (rot > 90.0001) rot -= 180;
+    if (rot < -90.0001) rot += 180;
+    out.add(
+      DxfText(
+        label,
+        at: DxfPoint(
+          mid.x + off.x * (textH * 1.05 + 20),
+          mid.y + off.y * (textH * 1.05 + 20),
+        ),
+        heightMm: textH,
+        layer: dim.layer,
+        rotationDeg: rot,
+        align: DxfAlign.centre,
+      ),
+    );
+    return out;
+  }
+
+  void entities(List<DxfEntity> list, List<DxfDimension> dims) {
+    _g(0, 'SECTION');
+    _g(2, 'ENTITIES');
+    var dimIndex = 0;
+    for (final e in list) {
+      if (e is DxfDimension) {
+        _dimensionEntity(dimIndex, e);
+        dimIndex++;
+      } else {
+        _entity(e, owner: _modelSpaceRecord);
+      }
+    }
+    _g(0, 'ENDSEC');
+  }
+
+  void _dimensionEntity(int i, DxfDimension dim) {
+    final a = dim.a, b = dim.b;
+    late DxfPoint a1, b1;
+    var angle = 0.0;
+    switch (dim.axis) {
+      case DxfDimAxis.x:
+        a1 = DxfPoint(a.x, dim.lineAtMm);
+        b1 = DxfPoint(b.x, dim.lineAtMm);
+        angle = 0;
+      case DxfDimAxis.y:
+        a1 = DxfPoint(dim.lineAtMm, a.y);
+        b1 = DxfPoint(dim.lineAtMm, b.y);
+        angle = 90;
+      case DxfDimAxis.aligned:
+        final dx = b.x - a.x, dy = b.y - a.y;
+        final len = math.sqrt(dx * dx + dy * dy);
+        angle = math.atan2(dy, dx) * 180 / math.pi;
+        final nx = len == 0 ? 0.0 : -dy / len;
+        final ny = len == 0 ? 0.0 : dx / len;
+        a1 = DxfPoint(a.x + nx * dim.lineAtMm, a.y + ny * dim.lineAtMm);
+        b1 = DxfPoint(b.x + nx * dim.lineAtMm, b.y + ny * dim.lineAtMm);
+    }
+    // The text midpoint, above the dimension line by the same amount the block
+    // draws it: AutoCAD regenerates a dimension from this point, and a point on
+    // the line puts the number through the line.
+    final midLine = DxfPoint((a1.x + b1.x) / 2, (a1.y + b1.y) / 2);
+    final nx = -(b1.y - a1.y), ny = b1.x - a1.x;
+    final nlen = math.sqrt(nx * nx + ny * ny);
+    final off = nlen == 0
+        ? const DxfPoint(0, 1)
+        : DxfPoint(nx / nlen, ny / nlen);
+    final mid = DxfPoint(
+      midLine.x + off.x * (dim.textHeightMm * 1.05 + 20),
+      midLine.y + off.y * (dim.textHeightMm * 1.05 + 20),
+    );
+
+    _g(0, 'DIMENSION');
+    _g(5, _h());
+    _g(330, _modelSpaceRecord);
+    _g(100, 'AcDbEntity');
+    _g(8, dim.layer);
+    _g(100, 'AcDbDimension');
+    _g(2, _dimBlockName(i));
+    _g(3, 'Standard');
+    _p(10, midLine.x, midLine.y);
+    _p(11, mid.x, mid.y);
+    // 32 = the block is referenced, 64 = the dimension is "ordinate"? No: 0 is
+    // rotated/linear and 1 aligned, plus 32 for the block reference.
+    _g(70, (dim.axis == DxfDimAxis.aligned ? 1 : 0) + 32);
+    _g(71, 5);
+    _g(1, dim.textOverride ?? '<>');
+    _g(100, 'AcDbAlignedDimension');
+    _p(13, a.x, a.y);
+    _p(14, b.x, b.y);
+    _d(50, angle);
+    _g(100, 'AcDbRotatedDimension');
+  }
+
+  void _entity(DxfEntity e, {required String owner}) {
+    switch (e) {
+      case DxfLine(:final a, :final b, :final layer):
+        _g(0, 'LINE');
+        _g(5, _h());
+        _g(330, owner);
+        _g(100, 'AcDbEntity');
+        _g(8, layer);
+        _g(100, 'AcDbLine');
+        _p(10, a.x, a.y);
+        _p(11, b.x, b.y);
+      case DxfPolyline(:final points, :final closed, :final layer):
+        _g(0, 'LWPOLYLINE');
+        _g(5, _h());
+        _g(330, owner);
+        _g(100, 'AcDbEntity');
+        _g(8, layer);
+        _g(100, 'AcDbPolyline');
+        _g(90, points.length);
+        _g(70, closed ? 1 : 0);
+        _d(43, 0);
+        for (final p in points) {
+          _d(10, p.x);
+          _d(20, p.y);
+        }
+      case DxfCircle(:final centre, :final radiusMm, :final layer):
+        _g(0, 'CIRCLE');
+        _g(5, _h());
+        _g(330, owner);
+        _g(100, 'AcDbEntity');
+        _g(8, layer);
+        _g(100, 'AcDbCircle');
+        _p(10, centre.x, centre.y);
+        _d(40, radiusMm);
+      case DxfArc(
+        :final centre,
+        :final radiusMm,
+        :final startDeg,
+        :final endDeg,
+        :final layer,
+      ):
+        _g(0, 'ARC');
+        _g(5, _h());
+        _g(330, owner);
+        _g(100, 'AcDbEntity');
+        _g(8, layer);
+        _g(100, 'AcDbCircle');
+        _p(10, centre.x, centre.y);
+        _d(40, radiusMm);
+        _g(100, 'AcDbArc');
+        _d(50, startDeg);
+        _d(51, endDeg);
+      case DxfSolid(:final a, :final b, :final c, :final d, :final layer):
+        _g(0, 'SOLID');
+        _g(5, _h());
+        _g(330, owner);
+        _g(100, 'AcDbEntity');
+        _g(8, layer);
+        _g(100, 'AcDbTrace');
+        _p(10, a.x, a.y);
+        _p(11, b.x, b.y);
+        _p(12, c.x, c.y);
+        final fourth = d ?? c;
+        _p(13, fourth.x, fourth.y);
+      case DxfText(
+        :final text,
+        :final at,
+        :final heightMm,
+        :final rotationDeg,
+        :final align,
+        :final layer,
+      ):
+        _g(0, 'TEXT');
+        _g(5, _h());
+        _g(330, owner);
+        _g(100, 'AcDbEntity');
+        _g(8, layer);
+        _g(100, 'AcDbText');
+        _p(10, at.x, at.y);
+        _d(40, heightMm);
+        _g(1, text);
+        _d(50, rotationDeg);
+        _g(7, 'Standard');
+        _g(72, switch (align) {
+          DxfAlign.left => 0,
+          DxfAlign.centre => 1,
+          DxfAlign.right => 2,
+        });
+        _p(11, at.x, at.y);
+        _g(100, 'AcDbText');
+        _g(73, 0);
+      case DxfDimension():
+        // Dimensions are written by _dimensionEntity, which needs the index of
+        // the block they own. Reaching here is a programming error, and it is
+        // loud rather than a silently missing dimension.
+        throw StateError('a dimension must be written by _dimensionEntity');
+    }
+  }
+
+  void objects() {
+    final root = 'A';
+    final groupDict = _h();
+    final layoutDict = _layoutDictionary;
+    final plotDict = 'F';
+    final plotPlaceholder = '10';
+    final layoutModel = _h();
+    final layoutPaper = _h();
+
+    _g(0, 'SECTION');
+    _g(2, 'OBJECTS');
+    _g(0, 'DICTIONARY');
+    _g(5, root);
+    _g(330, '0');
+    _g(100, 'AcDbDictionary');
+    _g(281, 1);
+    _g(3, 'ACAD_GROUP');
+    _g(350, groupDict);
+    _g(3, 'ACAD_LAYOUT');
+    _g(350, layoutDict);
+    _g(3, 'ACAD_PLOTSTYLENAME');
+    _g(350, plotDict);
+
+    _g(0, 'DICTIONARY');
+    _g(5, groupDict);
+    _g(330, root);
+    _g(100, 'AcDbDictionary');
+    _g(281, 1);
+
+    _g(0, 'DICTIONARY');
+    _g(5, layoutDict);
+    _g(330, root);
+    _g(100, 'AcDbDictionary');
+    _g(281, 1);
+    _g(3, 'Model');
+    _g(350, layoutModel);
+    _g(3, 'Layout1');
+    _g(350, layoutPaper);
+
+    _g(0, 'ACDBDICTIONARYWDFLT');
+    _g(5, plotDict);
+    _g(330, root);
+    _g(100, 'AcDbDictionary');
+    _g(281, 1);
+    _g(3, 'Normal');
+    _g(350, plotPlaceholder);
+    _g(100, 'AcDbDictionaryWithDefault');
+    _g(340, plotPlaceholder);
+
+    _g(0, 'ACDBPLACEHOLDER');
+    _g(5, plotPlaceholder);
+    _g(330, plotDict);
+
+    _layout(layoutModel, 'Model', 1, _modelSpaceRecord);
+    _layout(layoutPaper, 'Layout1', 0, _paperSpaceRecord);
+
+    _g(0, 'ENDSEC');
+  }
+
+  void _layout(String handle, String name, int tabOrder, String blockRecord) {
+    _g(0, 'LAYOUT');
+    _g(5, handle);
+    _g(330, _layoutDictionary);
+    _g(100, 'AcDbPlotSettings');
+    _g(1, '');
+    _g(4, 'A3');
+    _g(6, '');
+    _d(40, 7.5);
+    _d(41, 20);
+    _d(42, 7.5);
+    _d(43, 20);
+    _d(44, 420);
+    _d(45, 297);
+    _d(46, 0);
+    _d(47, 0);
+    _d(48, 0);
+    _d(49, 0);
+    _d(140, 0);
+    _d(141, 0);
+    _d(142, 1);
+    _d(143, 1);
+    _g(70, 1024);
+    _g(72, 1);
+    _g(73, 0);
+    _g(74, 5);
+    _g(7, '');
+    _g(75, 16);
+    _g(76, 0);
+    _g(77, 2);
+    _g(78, 300);
+    _d(147, 1);
+    _d(148, 0);
+    _d(149, 0);
+    _g(100, 'AcDbLayout');
+    _g(1, name);
+    _g(70, 1);
+    _g(71, tabOrder);
+    _p(10, 0, 0);
+    _p(11, 420, 297);
+    _p(12, 0, 0);
+    _d(32, 0);
+    _d(14, 1e20);
+    _d(24, 1e20);
+    _d(34, 1e20);
+    _d(15, -1e20);
+    _d(25, -1e20);
+    _d(35, -1e20);
+    _d(146, 0);
+    _p(13, 0, 0);
+    _p(16, 1, 0, 1);
+    _p(17, 0, 1);
+    _g(76, 0);
+    _g(330, blockRecord);
+  }
+
+  String finish() {
+    _g(0, 'EOF');
+    return _out.toString();
+  }
+}
+
+/// A length as a dimension prints it: whole millimetres, no decimals, no unit
+/// suffix, because the drawing's unit is the millimetre and a suffix on every
+/// number is noise on a shop drawing.
+String _mm(double v) {
+  final r = v.roundToDouble();
+  if ((v - r).abs() < 0.05) return r.toStringAsFixed(0);
+  return v.toStringAsFixed(1);
+}
+
+/// The bytes of a drawing, ready to write to a file. UTF-8, because the file
+/// says AC1021 and every reader of AC1021 reads UTF-8.
+List<int> dxfBytes(DxfDocument doc) => utf8.encode(doc.toDxf());

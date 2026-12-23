@@ -16,6 +16,9 @@ import 'bar_schedules.dart';
 import 'design/bar_schedule_table.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/sheet_stored_values.dart';
+import 'dxf/column_dxf.dart';
+import 'dxf/dxf_action.dart';
+import 'dxf/dxf_document.dart';
 import 'design/slab_drawings.dart';
 import 'design/tokens.dart';
 import 'eval/workbook_service.dart';
@@ -197,6 +200,51 @@ class _ColumnScreenState extends State<ColumnScreen> {
         onPressed: _making ? null : () => _makeReport(g, project),
       ),
     );
+  }
+
+  /// One tap and this group's shop drawing exists as a DXF: the elevation, the
+  /// section, the bars, the links and the dimensions, on layers an AutoCAD user
+  /// can freeze and plot one by one.
+  Widget _dxfButton(ColumnGroupResult g) {
+    final project = AppState.instance.projectName;
+    return SizedBox(
+      width: double.infinity,
+      child: OutlinedButton.icon(
+        icon: const Icon(Icons.architecture_outlined, size: 18),
+        label: Text(tr('DXF shop drawing for this group')),
+        onPressed: _making ? null : () => _makeDxf(g, project),
+      ),
+    );
+  }
+
+  Future<void> _makeDxf(ColumnGroupResult g, String? project) async {
+    setState(() => _making = true);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    try {
+      final name = project ?? 'Default model (demo)';
+      final saved = await DxfAction.save(
+        fileName: DxfAction.fileName('Column ${g.code}', name),
+        build: () async => dxfBytes(
+          ColumnDxf.fromGroup(
+            group: g,
+            config: design.config,
+            projectName: name,
+            revision: 'A',
+            date: DateTime.now(),
+            isDemo: project == null,
+          ).build(),
+        ),
+      );
+      messenger?.showSnackBar(
+        SnackBar(content: Text(trf('Saved: {0}', [saved.path]))),
+      );
+    } catch (e) {
+      messenger?.showSnackBar(
+        SnackBar(content: Text(trf('Could not make the file: {0}', ['$e']))),
+      );
+    } finally {
+      if (mounted) setState(() => _making = false);
+    }
   }
 
   bool _making = false;
@@ -648,6 +696,8 @@ class _ColumnScreenState extends State<ColumnScreen> {
       _Hero(g: g, util: _worstUtil),
       const SizedBox(height: 10),
       _reportButton(g),
+      const SizedBox(height: 8),
+      _dxfButton(g),
       const SizedBox(height: 14),
       _twoMethods(g),
       const SizedBox(height: 24),

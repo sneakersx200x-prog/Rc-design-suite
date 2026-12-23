@@ -128,3 +128,25 @@ Two consequences worth keeping in view when the two are compared:
 
 Pinned by `test/boq_cells_from_his_file_test.dart`, which reads the cells with
 the app's own reader and states both pairs.
+
+## There is no tank design, so there is no tank shop drawing - open, stated
+
+The DXF module draws every element the app designs: column, beam, footing, pile
+cap, slab, wall, stair. It draws no tank, and that is a gap in the product, not
+a missing sheet.
+
+- No branch of this repository carries a tank engine or a tank screen. The only
+  tank code is `TankPainter` in `lib/painters.dart`: a decorative section with a
+  water line, referenced by no screen.
+- His workbook has no tank design sheet either. Its tank is an isolated
+  calculator on tab 23, whose own header says it reads from and feeds nothing;
+  tab 26 displays it and tab 16 draws it. `bar_schedules_screen.dart` already
+  records this as `GapKind.notInEither`.
+- A tank shop drawing needs a design first: wall thickness, base thickness, the
+  water load, the crack control and the bar call. Drawing a section from
+  dimensions alone would print a sheet with no bar call, which is the same
+  failure as a wall sheet with `NO BAR CALL`.
+
+So: no tank sheet until a tank engine exists. When one does, it arrives the way
+the stair did - an engine with a test against his own case, then `lib/dxf/` reads
+it.

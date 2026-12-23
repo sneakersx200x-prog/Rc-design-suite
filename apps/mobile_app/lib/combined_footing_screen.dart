@@ -6,6 +6,9 @@ import 'combined_footing_engine.dart';
 import 'combined_footing_project.dart';
 import 'design/bar_schedule_table.dart';
 import 'design/sheet_scaffold.dart';
+import 'dxf/combined_footing_dxf.dart';
+import 'dxf/dxf_document.dart';
+import 'dxf/dxf_export_button.dart';
 import 'design/tokens.dart';
 import 'l10n.dart';
 import 'number_input.dart';
@@ -62,6 +65,19 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
       actions: [
+        ExportDxfButton(
+          member: 'Combined footing',
+          project: AppState.instance.projectName,
+          build: (name, isDemo) async => dxfBytes(
+            CombinedFootingDxf(
+              design: CombinedFootingDesign(input),
+              projectName: name,
+              revision: 'A',
+              date: DateTime.now(),
+              isDemo: isDemo,
+            ).build(),
+          ),
+        ),
         ExportPdfButton(
           member: 'Combined footing',
           project: AppState.instance.projectName,

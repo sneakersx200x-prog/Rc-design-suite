@@ -13,6 +13,9 @@ import 'design/continuous_beam_diagrams.dart';
 import 'design/tokens.dart';
 import 'app_state.dart';
 import 'l10n.dart';
+import 'dxf/beam_dxf.dart';
+import 'dxf/dxf_document.dart';
+import 'dxf/dxf_export_button.dart';
 import 'report/beam_pdf.dart';
 import 'report/report_action.dart';
 
@@ -155,7 +158,28 @@ class BeamLineScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(12, 6, 12, 28),
         children: [
-          _ReportButton(line: line, lineDesign: lineDesign),
+          Row(
+            children: [
+              Expanded(
+                child: _ReportButton(line: line, lineDesign: lineDesign),
+              ),
+              ExportDxfButton(
+                member: 'Beam ${line.name}',
+                project: AppState.instance.projectName,
+                build: (name, isDemo) async => dxfBytes(
+                  BeamDxf(
+                    line: line,
+                    design: lineDesign.design,
+                    inputs: lineDesign.inputs,
+                    projectName: name,
+                    revision: 'A',
+                    date: DateTime.now(),
+                    isDemo: isDemo,
+                  ).build(),
+                ),
+              ),
+            ],
+          ),
           Text(
             line.axis,
             style: const TextStyle(

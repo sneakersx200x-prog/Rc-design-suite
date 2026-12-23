@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'design/sheet_scaffold.dart';
+import 'dxf/dxf_document.dart';
+import 'dxf/dxf_export_button.dart';
+import 'dxf/stair_dxf.dart';
 import 'design/tokens.dart';
 import 'number_input.dart';
 import 'stair_engine.dart';
@@ -41,6 +44,24 @@ class _StairsScreenState extends State<StairsScreen> {
       tabs: const ['DESIGN', 'SPAN', 'STEEL', 'INPUTS'],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
+      actions: [
+        // The sheet for the flight on the screen, from the same engine the
+        // screen's numbers come from.
+        ExportDxfButton(
+          member: 'Stair ST1',
+          project: null,
+          build: (name, isDemo) async => dxfBytes(
+            StairDxf(
+              input: input,
+              design: r,
+              projectName: name,
+              revision: 'A',
+              date: DateTime.now(),
+              isDemo: isDemo,
+            ).build(),
+          ),
+        ),
+      ],
       children: switch (_tab) {
         0 => _design(context),
         1 => _span(context),

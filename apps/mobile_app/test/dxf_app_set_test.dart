@@ -1,0 +1,147 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:astruct/app_state.dart';
+import 'package:astruct/dxf/dxf_document.dart';
+import 'package:astruct/dxf/dxf_set_app.dart';
+import 'package:astruct/combined_footing_project.dart';
+import 'package:astruct/pile_cap_project.dart';
+import 'package:astruct/project_store.dart';
+import 'package:astruct/stairs_project.dart';
+
+import 'dxf_guard.dart';
+
+// The set the app's own button makes: the project that is open, every element
+// the engines design, one DXF. It is built here and then put through the same
+// checks every other sheet passes, because the set is the file the man actually
+// sends, and a set is where a single element's small overlap becomes unreadable.
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late Directory tmp;
+
+  setUp(() async {
+    tmp = await Directory.systemTemp.createTemp('astruct-dxf-set');
+    AppState.instance.store.dispose();
+    AppState.instance.store = ProjectStore(root: tmp);
+    AppState.instance.project = null;
+  });
+
+  tearDown(() async {
+    AppState.instance.store.dispose();
+    if (await tmp.exists()) await tmp.delete(recursive: true);
+    AppState.instance.store = ProjectStore();
+    AppState.instance.project = null;
+  });
+
+  /// The demo model designs its columns, beams, footings and walls, and the
+  /// slabs wait for numbers a project has to set: the set says that by leaving
+  /// them out, not by printing a page built from constants.
+  test('the app set carries the elements the engines design', () {
+    final set = appDxfSet(date: DateTime(2026, 12, 23));
+    final names = set.members.map((m) => m.name).toList();
+    expect(names.where((n) => n.startsWith('Column ')), hasLength(24));
+    expect(names.where((n) => n.startsWith('Beam ')), hasLength(7));
+    expect(names.where((n) => n.startsWith('Footing ')), hasLength(12));
+    expect(names.where((n) => n.startsWith('Wall ')), hasLength(4));
+    expect(slabSettingsFromAppState().complete, isFalse);
+    expect(names.where((n) => n.startsWith('Slab ')), isEmpty);
+  });
+
+  test('a project that sets its slab numbers gets its six slabs', () {
+    AppState.instance.project = Project(
+      name: 'slab project',
+      modules: {
+        'slab': {
+          'fcu': 30,
+          'fy': 400,
+          'cover': 20,
+          'barDia': 10,
+          'thickness': 180,
+        },
+      },
+    );
+    final names = appDxfSet(date: DateTime(2026, 12, 23)).members
+        .map((m) => m.name)
+        .where((n) => n.startsWith('Slab '))
+        .toList();
+    expect(names, hasLength(6));
+    AppState.instance.project = null;
+  });
+
+  test('the cap, the footing and the stair join the set once they are set', () {
+    List<String> names() =>
+        appDxfSet(date: DateTime(2026, 12, 23)).members.map((m) => m.name).toList();
+
+    // Untouched, all three are the starter numbers: not his building, so not on
+    // his set.
+    expect(names().where((n) => n.startsWith('Pile cap')), isEmpty);
+    expect(names().where((n) => n.startsWith('Combined footing')), isEmpty);
+    expect(names().where((n) => n.startsWith('Stair')), isEmpty);
+
+    // The moment a screen sets a value, the element is his and joins the set.
+    PileCapProject.shared.input =
+        PileCapProject.shared.input.copyWith(thicknessMm: 900);
+    CombinedFootingProject.shared.input =
+        CombinedFootingProject.shared.input.copyWith(p1Kn: 1400);
+    StairsProject.shared.input = StairsProject.shared.input.copyWith(
+      thicknessMm: 180,
+    );
+
+    final after = names();
+    expect(after.where((n) => n.startsWith('Pile cap')), hasLength(1));
+    expect(after.where((n) => n.startsWith('Combined footing')), hasLength(1));
+    expect(after.where((n) => n.startsWith('Stair')), hasLength(1));
+    expect(after.length, 47 + 3);
+
+    PileCapProject.resetShared();
+    CombinedFootingProject.resetShared();
+    StairsProject.resetShared();
+    expect(names().where((n) => n.startsWith('Pile cap')), isEmpty);
+  });
+
+  test('the app set passes the guard: no overlap, no crossing, no shared handle',
+      () {
+    AppState.instance.project = Project(
+      name: 'slab project',
+      modules: {
+        'slab': {
+          'fcu': 30,
+          'fy': 400,
+          'cover': 20,
+          'barDia': 10,
+          'thickness': 180,
+        },
+      },
+    );
+    final doc = appDxfSet(date: DateTime(2026, 12, 23)).build();
+    AppState.instance.project = null;
+    final problems = sheetProblems(doc.toDxf(), name: 'app set');
+    expect(problems, isEmpty, reason: problems.join('\n'));
+  });
+
+  test('the app set is a whole file in millimetres', () {
+    AppState.instance.project = Project(
+      name: 'slab project',
+      modules: {
+        'slab': {
+          'fcu': 30,
+          'fy': 400,
+          'cover': 20,
+          'barDia': 10,
+          'thickness': 180,
+        },
+      },
+    );
+    final doc = appDxfSet(date: DateTime(2026, 12, 23)).build();
+    AppState.instance.project = null;
+    final text = doc.toDxf();
+    expect(text, contains('AC1021'));
+    expect(text, contains(r'$INSUNITS'));
+    expect(text, contains('EOF'));
+    final dir = Directory('/tmp/astruct-dxf');
+    if (!dir.existsSync()) dir.createSync(recursive: true);
+    File('${dir.path}/app-set.dxf').writeAsStringSync(text);
+  });
+}
