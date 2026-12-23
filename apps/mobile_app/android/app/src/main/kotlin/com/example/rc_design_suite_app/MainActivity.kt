@@ -112,6 +112,12 @@ class MainActivity : FlutterActivity() {
     // screen says so when it will not, because a refused permission cannot be
     // asked for twice.
     private fun notificationsEnabled(result: MethodChannel.Result) {
+        // areNotificationsEnabled arrived in Android 7; before it there is no
+        // per-app switch to report.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
+            result.success(true)
+            return
+        }
         val manager = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
         result.success(manager?.areNotificationsEnabled() ?: true)
     }
