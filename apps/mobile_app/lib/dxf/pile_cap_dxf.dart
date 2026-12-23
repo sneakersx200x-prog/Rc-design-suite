@@ -187,7 +187,7 @@ class PileCapDxf {
     required double l,
     required double w,
   }) {
-    var at = y - design.i.pileDiameterMm - 1400;
+    var at = y - design.i.pileDiameterMm - 900;
     void row(String s, {double size = 80}) {
       doc.text(s, x: x, y: at, heightMm: size, layer: DxfLayers.text);
       at -= size * 1.8;

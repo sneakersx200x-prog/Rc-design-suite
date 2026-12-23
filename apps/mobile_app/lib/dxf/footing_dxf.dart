@@ -105,15 +105,17 @@ class FootingDxf {
       lineAtMm: -320,
       layer: DxfLayers.dims,
     );
-    // The column, dimensioned on the plan so the setting-out is on the sheet.
+    // The column, dimensioned outside the base: a 450 dimension with its two
+    // arrowheads inside the mesh is read through twelve bars, and a dimension
+    // that has to be hunted for is not a setting-out dimension.
     doc.dimension(
-      a: DxfPoint((b - cb) / 2, (l - ch) / 2),
-      b: DxfPoint((b + cb) / 2, (l - ch) / 2),
+      a: DxfPoint((b - cb) / 2, l),
+      b: DxfPoint((b + cb) / 2, l),
       axis: DxfDimAxis.x,
-      lineAtMm: (l - ch) / 2 + 260,
+      lineAtMm: l + 300,
       layer: DxfLayers.dims,
-      textHeightMm: 60,
-      arrowMm: 28,
+      textHeightMm: 70,
+      arrowMm: 30,
     );
   }
 
