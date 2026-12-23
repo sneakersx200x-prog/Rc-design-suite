@@ -126,7 +126,7 @@ const List<WallGuideStep> wallGuideSteps = [
       WallClause('معادلة ٦-٣٩ (M1)', '٦-٤٦'),
       WallClause('٦-٤-٥-٢ (عزوم الأعضاء النحيفة)', '٦-٤٥'),
     ],
-    status: WallStepStatus.sheetOnly,
+    status: WallStepStatus.inApp,
     assumption: false,
   ),
   WallGuideStep(
@@ -144,7 +144,7 @@ const List<WallGuideStep> wallGuideSteps = [
       WallClause('معادلة ٦-٣٦ (Madd = P·δ)', '٦-٤٥'),
       WallClause('معادلة ٦-٣٧-أ (δ = λt²·t / ٢٠٠٠)', '٦-٤٦'),
     ],
-    status: WallStepStatus.sheetOnly,
+    status: WallStepStatus.inApp,
     assumption: false,
   ),
   WallGuideStep(
@@ -177,7 +177,7 @@ const List<WallGuideStep> wallGuideSteps = [
     cell: 'AL10 / AM10 للسعة، و AD10 لسعة العزم',
     note: 'الشيت بياخد السعة من AL10 / AM10؛ الكود بياخد سعة الحائط من ٦-٥٦ على مقطع الحائط كله — الرقم هنا من الكود مش من الشيت.',
     clauses: [WallClause('معادلة ٦-٥٦', '٦-٦١')],
-    status: WallStepStatus.sheetOnly,
+    status: WallStepStatus.inApp,
     assumption: false,
   ),
   WallGuideStep(

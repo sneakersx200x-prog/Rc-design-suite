@@ -130,7 +130,9 @@ class WallGuideScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '${ar('$computed')} بتحسب رقم · ${ar('${steps.length - computed}')} لسه',
+                    // Two counts, one line each: a separator between them sat
+                    // against the digit and read as a twenty.
+                    '${ar('$computed')} بتحسب\n${ar('${steps.length - computed}')} لسه',
                     style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
@@ -151,7 +153,7 @@ class WallGuideScreen extends StatelessWidget {
             const SizedBox(height: 12),
             _note(
               'افتراضات الشيت — مش من الكود: صيغة العزم الثاني (٨)، اختيار k من خانة واحدة (٤)، '
-              'الغطاء ٤١ مم لكل الحالات (١٣)، ودخول الطريقة المبسطة بلا تحقق (٥).',
+              'الغطاء ٢٥ مم الثابت (١٣)، ودخول الطريقة المبسطة بلا تحقق (٥).',
               const Color(0xFFF3EDF8),
               const Color(0xFF8E6BB0),
               const Color(0xFF4A3560),
@@ -214,7 +216,14 @@ class WallGuideScreen extends StatelessWidget {
             _row('المصدر', null, basis: r.basis),
           ] else
             _row('النتيجة', r?.reason ?? 'مش محسوب'),
-          _row('الحالة', null, chip: s.status),
+          // A step the engine computes is carried out, whatever the sheet had:
+          // the sheet-only label answers "does his tab have this?", the status
+          // answers "does the app do it?".
+          _row(
+            'الحالة',
+            null,
+            chip: (r != null && r.computed) ? WallStepStatus.inApp : s.status,
+          ),
           if (s.note != null)
             Padding(
               padding: const EdgeInsets.only(top: 7),

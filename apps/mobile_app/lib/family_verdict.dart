@@ -85,6 +85,16 @@ class FamilyVerdict {
       '${tr('FAIL')} $fail · ${tr('REVIEW')} $review · ${tr('OPEN')} $open · ${tr('CLEAN')} $clean${empty > 0 ? ' · ${tr('EMPTY')} $empty' : ''}';
 
   String get line => '${tr(word)} · $counts';
+
+  /// The same counts as separate pairs, for a strip that must not let bidi put
+  /// a number next to the wrong word.
+  List<(String, int)> get chips => [
+    (tr('FAIL'), fail),
+    (tr('REVIEW'), review),
+    (tr('OPEN'), open),
+    (tr('CLEAN'), clean),
+    if (empty > 0) (tr('EMPTY'), empty),
+  ];
 }
 
 /// The family verdict as a strip above a list of rows.
@@ -121,16 +131,26 @@ class FamilyVerdictStrip extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 10),
-          Flexible(
-            child: Text(
-              '$label · ${verdict.counts}',
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
-                fontSize: 11,
-                height: 1.3,
-                color: verdict.color,
-              ),
+          // Each count is its own chip with a colon between the word and the
+          // number, so bidi cannot reorder a label away from its count. One
+          // string of them, separated by dots, read as «فاشل · فاشل 2».
+          Expanded(
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 2,
+              children: [
+                for (final c in verdict.chips)
+                  Text(
+                    '${c.$1}: ${c.$2}',
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontSize: 11,
+                      height: 1.3,
+                      color: verdict.color,
+                    ),
+                  ),
+              ],
             ),
           ),
         ],
