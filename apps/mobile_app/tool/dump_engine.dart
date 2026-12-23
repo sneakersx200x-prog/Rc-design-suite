@@ -5,7 +5,7 @@ import '../lib/aggregate_engine.dart';
 import '../lib/cover_inputs.dart' show AggregateType, CoverInputs;
 
 void main() {
-  // The condition the app opens on, and the floor جدول 4-13 prints for the
+  // The condition the app opens on, and the floor جدول ٤-١٣ prints for the
   // project's fcu and the bar actually used.
   const exposure = kDefaultExposureCondition;
   const barMm = 16.0;

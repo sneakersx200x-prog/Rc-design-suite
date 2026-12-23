@@ -2,7 +2,7 @@
 //
 // Every expected value here is arithmetic on a clause the app quotes: the cap
 // 38/25 mm and the fractions 1/5, 1/3 and 3/4 from the aggregate clause
-// (ص.2-3), and «مرة ونصف» from clause 7-3-3-1 (ص.7-6). The engine prints the
+// (ص.٢-٣), and «مرة ونصف» from clause 7-3-3-1 (ص.٧-٦). The engine prints the
 // page it came from; these tests hold the arithmetic, not the page.
 
 import 'package:flutter_test/flutter_test.dart';

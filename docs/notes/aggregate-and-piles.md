@@ -5,11 +5,11 @@ where the print is silent. Read this before changing either module.
 
 ## The code has no nominal size list
 
-The aggregate clause (heading «الركام» → «اشتراطات استخدام الركام», ص.2-3) does
+The aggregate clause (heading «الركام» → «اشتراطات استخدام الركام», ص.٢-٣) does
 not print a list of nominal sizes. It hands grading to the Egyptian standard
-م.ق.م ١١٠٩ and to tables 2-1 to 2-4-ب, and those tables carry mechanical and
+م.ق.م ١١٠٩ and to tables ٢-١ to ٢-٤-ب, and those tables carry mechanical and
 chemical properties, not size grades. The chapter was swept page by page -
-aggregate ص.2-3 to 2-7, mix design ص.2-42 to 2-46 - and the annexes hold no size
+aggregate ص.٢-٣ to ٢-٧, mix design ص.٢-٤٢ to ٢-٤٦ - and the annexes hold no size
 table either.
 
 So the size is the user's input, and the app ships no default grade. The value
@@ -20,12 +20,12 @@ field says so.
 
 | Limit | Value | Source |
 | --- | --- | --- |
-| Reinforced concrete | ≤ 38 mm | ص.2-3 |
-| Prestressed concrete | ≤ 25 mm | ص.2-3 |
-| Smallest formwork dimension | ≤ 1/5 | ص.2-3 |
-| Slab thickness | ≤ 1/3 | ص.2-3 |
-| Clear spacing between bars | ≤ 3/4 | ص.2-3 |
-| Clear spacing, minimum | ≥ «مرة ونصف» the largest size, and ≥ the bar diameter | بند 7-3-3-1، ص.7-6 |
+| Reinforced concrete | ≤ 38 mm | ص.٢-٣ |
+| Prestressed concrete | ≤ 25 mm | ص.٢-٣ |
+| Smallest formwork dimension | ≤ 1/5 | ص.٢-٣ |
+| Slab thickness | ≤ 1/3 | ص.٢-٣ |
+| Clear spacing between bars | ≤ 3/4 | ص.٢-٣ |
+| Clear spacing, minimum | ≥ «مرة ونصف» the largest size, and ≥ the bar diameter | بند 7-3-3-1، ص.٧-٦ |
 
 ### The 3/4 misprint
 
@@ -39,7 +39,7 @@ spare. It is written here because an engineer reading the page will see
 ### a is for bundles, b is for single bars
 
 Clause 7-3-3-1 prints the spacing in words («مرة ونصف»), not as 1.5×. Figures
-7-2-أ and 7-2-ب put that dimension at **b** for single bars; **a** is the gap
+٧-٢-أ and ٧-٢-ب put that dimension at **b** for single bars; **a** is the gap
 between bundles, and it carries a third term:
 
 - single bar: b ≥ max(φmax, 1.5 × D)
@@ -56,7 +56,7 @@ so a corrected page is corrected once.
 
 ### Cover
 
-Table 4-13 (ص.4-72), by exposure class from جدول 4-11: 20/20, 20/25, 25/30,
+Table ٤-١٣ (ص.٤-٧٢), by exposure class from جدول ٤-١١: 20/20, 20/25, 25/30,
 35/40 for fcu above 25 and at or below 25, and never less than the largest bar.
 `codeCover` holds it; the exposure class and fcu are meant to be project inputs,
 which is not wired yet.
@@ -72,12 +72,12 @@ move fits, it says so instead of offering a fix that does not fix.
 
 | Member | Table | Page | Does the type matter? |
 | --- | --- | --- | --- |
-| Slab | جدول 2-25 | ص.2-39 | Yes - two rows: siliceous, against carbonate or medium weight |
-| Beam | جدول 2-26 | ص.2-39 | No - the table does not separate the aggregate at all |
-| Column | جدول 2-28 | ص.2-41 | Yes - three rows; siliceous puts the least dimension at 300 mm at 2 h, the other two at 250 |
+| Slab | جدول ٢-٢٥ | ص.٢-٣٩ | Yes - two rows: siliceous, against carbonate or medium weight |
+| Beam | جدول ٢-٢٦ | ص.٢-٣٩ | No - the table does not separate the aggregate at all |
+| Column | جدول ٢-٢٨ | ص.٢-٤١ | Yes - three rows; siliceous puts the least dimension at 300 mm at 2 h, the other two at 250 |
 | Footing, pile cap, wall | - | - | No fire table applies |
 
-Only the carbonate/medium-weight row of جدول 2-25 is transcribed in this app.
+Only the carbonate/medium-weight row of جدول ٢-٢٥ is transcribed in this app.
 A siliceous slab therefore returns REVIEW rather than borrowing the carbonate
 row: a borrowed row would be a number the print does not give for that type.
 

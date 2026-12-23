@@ -15,7 +15,7 @@ var checks = 0;
 /// The number of checks this file is written to run. A check that silently
 /// stops executing - because an edit missed its anchor, because a case was
 /// dropped - makes this fail instead of printing a shorter green line.
-const int expectedChecks = 44;
+const int expectedChecks = 47;
 
 void near(String what, double got, double want, [double tol = 1e-6]) {
   checks++;
@@ -153,7 +153,7 @@ void main() {
   final rust = coverGoverns(
       fireMm: 25, durabilityMm: 30, absoluteMinMm: 0, largestBarMm: 16);
   near('corrosion governs', rust.requiredMm, 30);
-  isTrue('and it is named', rust.governing.contains('البيئة'));
+  isTrue('and it is named', rust.governing.contains('الغطاء البيئي'));
   final bar = coverGoverns(
       fireMm: 25, durabilityMm: 20, absoluteMinMm: 0, largestBarMm: 32);
   near('the bar governs', bar.requiredMm, 32);
@@ -182,13 +182,13 @@ void main() {
       'a footing has no fire table',
       fireEffectOf(AggregateType.carbonate, AggregateMember.footing)
           .page
-          .contains('2-3-4-4'));
+          .contains('٢-٣-٤-٤'));
   isTrue(
       'a wall is review until 2-29 is read',
       fireEffectOf(AggregateType.carbonate, AggregateMember.wall).state ==
           CheckState.review);
 
-  print('-- the exposure condition and the cover it asks for (table 2-21)');
+  print('-- the exposure condition and the cover it asks for (table ٢-٢١)');
   near('dry asks 25', ExposureCondition.dry.coverMm, 25);
   near('moderate humidity asks 35', ExposureCondition.moderateHumidity.coverMm,
       35);
@@ -204,7 +204,20 @@ void main() {
       largestBarMm: 16);
   near('a slab: fire 25 against exposure 35', slabDefault.requiredMm, 35);
   isTrue('the exposure governs and is named',
-      slabDefault.governing.contains('البيئة'));
+      slabDefault.governing.contains('الغطاء البيئي'));
+  isTrue('the exposure cover is confirmed off the page',
+      kExposureCoverConfirmed);
+  isTrue('and it cites its page',
+      ExposureCondition.page == 'ص.٢-٣٢');
+  isTrue(
+      'the bond floor is named as the bond floor',
+      coverGoverns(
+              fireMm: 0,
+              durabilityMm: 20,
+              absoluteMinMm: 35,
+              largestBarMm: 16)
+          .governing
+          .contains('التماسك'));
 
   print('-- the defaults are named as defaults');
   near('default size', kDefaultNominalMaxMm, 20);
