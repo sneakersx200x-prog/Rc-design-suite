@@ -44,6 +44,11 @@ class _GeotechScreenState extends State<GeotechScreen> {
   late double _nq;
   late double _qbCap;
 
+  /// True once the user changed a pile input. Until then the pile numbers
+  /// are the app's defaults, and the card says so instead of passing them
+  /// off as the engineer's own.
+  late bool _pileTouched;
+
   @override
   void initState() {
     super.initState();
@@ -56,14 +61,20 @@ class _GeotechScreenState extends State<GeotechScreen> {
     _plan = decoded?.plan ?? 0;
     _spacing = decoded?.spacing ?? 0;
     _columns = decoded?.columns ?? 0;
-    _type = PileType.boredCastInSitu;
-    _diameter = 600;
-    _length = 15;
-    _alpha = 0;
-    _k = 0;
-    _fs = 2.5;
-    _nq = 30;
-    _qbCap = 0;
+    // The pile numbers are the project's, not the screen's: they come back
+    // with the boreholes. A project that never had them opens on the
+    // defaults with the card saying so.
+    _type = PileType.values[(decoded?.pileTypeIndex ??
+            PileType.boredCastInSitu.index)
+        .clamp(0, PileType.values.length - 1)];
+    _diameter = decoded?.pileDiameterMm ?? 600;
+    _length = decoded?.pileLengthM ?? 15;
+    _alpha = decoded?.pileAlpha ?? 0;
+    _k = decoded?.pileK ?? 0;
+    _fs = decoded?.pileFs ?? 2.5;
+    _nq = decoded?.pileNq ?? 30;
+    _qbCap = decoded?.pileQbCap ?? 0;
+    _pileTouched = decoded?.pileTouched ?? false;
   }
 
   /// A sample profile, labelled as a sample on the card: it is a shape for the
@@ -127,6 +138,16 @@ class _GeotechScreenState extends State<GeotechScreen> {
         plan: (m['plan'] as num?)?.toDouble() ?? 0,
         spacing: (m['spacing'] as num?)?.toDouble() ?? 0,
         columns: (m['columns'] as num?)?.toInt() ?? 0,
+        pileTypeIndex: (m['pileType'] as num?)?.toInt() ??
+            PileType.boredCastInSitu.index,
+        pileDiameterMm: (m['pileDiameterMm'] as num?)?.toDouble() ?? 600,
+        pileLengthM: (m['pileLengthM'] as num?)?.toDouble() ?? 15,
+        pileAlpha: (m['pileAlpha'] as num?)?.toDouble() ?? 0,
+        pileK: (m['pileK'] as num?)?.toDouble() ?? 0,
+        pileFs: (m['pileFs'] as num?)?.toDouble() ?? 2.5,
+        pileNq: (m['pileNq'] as num?)?.toDouble() ?? 30,
+        pileQbCap: (m['pileQbCap'] as num?)?.toDouble() ?? 0,
+        pileTouched: m['pileTouched'] == true,
       );
     } catch (_) {
       return null;
@@ -164,8 +185,27 @@ class _GeotechScreenState extends State<GeotechScreen> {
       'plan': _plan,
       'spacing': _spacing,
       'columns': _columns,
+      'pileType': _type.index,
+      'pileDiameterMm': _diameter,
+      'pileLengthM': _length,
+      'pileAlpha': _alpha,
+      'pileK': _k,
+      'pileFs': _fs,
+      'pileNq': _nq,
+      'pileQbCap': _qbCap,
+      'pileTouched': _pileTouched,
     };
     AppState.instance.touch('geotech', 'state', jsonEncode(m));
+  }
+
+  /// A pile input changed: it is the engineer's now, and it belongs to the
+  /// project, so it is saved with everything else.
+  void _setPile(VoidCallback change) {
+    setState(() {
+      change();
+      _pileTouched = true;
+    });
+    _persist();
   }
 
   Borehole get _current => _holes[_hole.clamp(0, _holes.length - 1)];
@@ -479,6 +519,25 @@ class _GeotechScreenState extends State<GeotechScreen> {
 
           // ---- piles ------------------------------------------------------
           SectionLabel('الخوازيق'),
+          if (!_pileTouched) ...[
+            Container(
+              padding: const EdgeInsets.all(MSpace.md),
+              margin: const EdgeInsets.only(bottom: MSpace.sm),
+              decoration: BoxDecoration(
+                color: p.fill,
+                borderRadius: BorderRadius.circular(MRadius.sm),
+                border: Border.all(color: p.hairline),
+              ),
+              child: Text(
+                'مفيش بيانات خوازيق محفوظة للمشروع ده. القطر والطول اللي تحت '
+                'افتراضيين (٦٠٠ مم / ١٥ م) — مش من تصميمك، وأول ما تعدّلهم '
+                'بيتحفظوا مع الجسات.',
+                style: MTypeSheet.of(context)
+                    .meta
+                    .copyWith(color: p.ink, height: 1.5),
+              ),
+            ),
+          ],
           Container(
             padding: const EdgeInsets.all(MSpace.md),
             margin: const EdgeInsets.only(bottom: MSpace.md),
@@ -498,7 +557,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
             _PileCard(
               info: pileTypes[t]!,
               selected: t == _type,
-              onTap: () => setState(() => _type = t),
+              onTap: () => _setPile(() => _type = t),
               p: p,
             ),
             const SizedBox(height: MSpace.sm),
@@ -509,14 +568,14 @@ class _GeotechScreenState extends State<GeotechScreen> {
             label: 'قطر الخازوق (مم)',
             value: _diameter,
             source: 'من تصميمك — المدى العملي للنوع مكتوب فوق',
-            onChanged: (v) => setState(() => _diameter = v),
+            onChanged: (v) => _setPile(() => _diameter = v),
           ),
           _NumField(
             key: const ValueKey('length'),
             label: 'طول الخازوق (م)',
             value: _length,
             source: 'من منسوب القاعدة لأسفل',
-            onChanged: (v) => setState(() => _length = v),
+            onChanged: (v) => _setPile(() => _length = v),
           ),
           _NumField(
             key: const ValueKey('alpha'),
@@ -524,7 +583,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
             value: _alpha,
             source:
                 'أصل هندسي: ${pileTypes[_type]!.alpha.toStringAsFixed(2)} للنوع، وتُستبدل بقيمة التقرير',
-            onChanged: (v) => setState(() => _alpha = v),
+            onChanged: (v) => _setPile(() => _alpha = v),
           ),
           _NumField(
             key: const ValueKey('k'),
@@ -532,21 +591,21 @@ class _GeotechScreenState extends State<GeotechScreen> {
             value: _k,
             source:
                 'أصل هندسي: ${pileTypes[_type]!.k.toStringAsFixed(2)} للنوع',
-            onChanged: (v) => setState(() => _k = v),
+            onChanged: (v) => _setPile(() => _k = v),
           ),
           _NumField(
             key: const ValueKey('fs'),
             label: 'معامل الأمان',
             value: _fs,
             source: 'أصل هندسي: ٢٫٥ افتراضي',
-            onChanged: (v) => setState(() => _fs = v),
+            onChanged: (v) => _setPile(() => _fs = v),
           ),
           _NumField(
             key: const ValueKey('nq'),
             label: 'Nq للارتكاز في الرمل',
             value: _nq,
             source: 'أصل هندسي: ٣٠ افتراضي',
-            onChanged: (v) => setState(() => _nq = v),
+            onChanged: (v) => _setPile(() => _nq = v),
           ),
           const SizedBox(height: MSpace.sm),
           Container(
@@ -661,11 +720,25 @@ class _Stored {
     required this.plan,
     required this.spacing,
     required this.columns,
+    required this.pileTypeIndex,
+    required this.pileDiameterMm,
+    required this.pileLengthM,
+    required this.pileAlpha,
+    required this.pileK,
+    required this.pileFs,
+    required this.pileNq,
+    required this.pileQbCap,
+    required this.pileTouched,
   });
 
   final List<Borehole> holes;
   final double founding, qAll, load, plan, spacing;
   final int columns;
+
+  final int pileTypeIndex;
+  final double pileDiameterMm, pileLengthM, pileAlpha, pileK;
+  final double pileFs, pileNq, pileQbCap;
+  final bool pileTouched;
 }
 
 class _Chip extends StatelessWidget {
