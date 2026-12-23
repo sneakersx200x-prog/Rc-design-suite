@@ -106,6 +106,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
             cuKpa: (lm['cu'] as num?)?.toDouble() ?? 0,
             phiDeg: (lm['phi'] as num?)?.toDouble() ?? 0,
             gammaKnm3: (lm['gamma'] as num?)?.toDouble() ?? 0,
+            qAllKpa: (lm['qAll'] as num?)?.toDouble() ?? 0,
           ));
         }
         holes.add(Borehole(
@@ -149,6 +150,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
                   'cu': l.cuKpa,
                   'phi': l.phiDeg,
                   'gamma': l.gammaKnm3,
+                  'qAll': l.qAllKpa,
                 },
             ],
           },
@@ -170,11 +172,17 @@ class _GeotechScreenState extends State<GeotechScreen> {
     _persist();
   }
 
+  /// The pressure the recommendation and the design should use: the weakest
+  /// layer at the founding level, not the flat number, when the layers carry
+  /// one.
+  BearingAtFounding get _bearing =>
+      bearingAtFounding(_holes, _founding, flatQAllKpa: _qAll);
+
   FoundationRecommendation get _recommendation =>
       recommendFoundation(FoundationInputs(
         boreholes: _holes,
         foundingDepthM: _founding,
-        allowableBearingKpa: _qAll,
+        allowableBearingKpa: _bearing.qAllKpa,
         totalServiceLoadKN: _load,
         planAreaM2: _plan,
         columnSpacingM: _spacing,
@@ -217,7 +225,9 @@ class _GeotechScreenState extends State<GeotechScreen> {
             const SizedBox(width: MSpace.sm),
             Expanded(
               child: Text(r.caveat,
-                  style: MTypeSheet.of(context).meta.copyWith(color: p.muted, height: 1.5)),
+                  style: MTypeSheet.of(context)
+                      .meta
+                      .copyWith(color: p.muted, height: 1.5)),
             ),
           ]),
           const SizedBox(height: MSpace.lg),
@@ -299,6 +309,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
               onFrom: (v) => _editLayer(i, from: v),
               onTo: (v) => _editLayer(i, to: v),
               onStrength: (v) => _editLayer(i, strength: v),
+              onQAll: (v) => _editLayer(i, qAll: v),
               onRemove: () {
                 final layers = [..._current.layers]..removeAt(i);
                 _replaceHole(Borehole(
@@ -420,12 +431,21 @@ class _GeotechScreenState extends State<GeotechScreen> {
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(r.kind.labelAr,
                   style: MTypeSheet.of(context).value.copyWith(color: p.brand)),
+              const SizedBox(height: 4),
+              Text(
+                  'ضغط التصميم ${_bearing.qAllKpa.toStringAsFixed(0)} ك.ب — ${_bearing.note}',
+                  style: MTypeSheet.of(context)
+                      .item
+                      .copyWith(color: p.inkSoft, height: 1.5)),
               const SizedBox(height: MSpace.sm),
               for (final reason in r.reasons) ...[
                 Text(reason.text,
-                    style: MTypeSheet.of(context).item.copyWith(color: p.ink, height: 1.5)),
+                    style: MTypeSheet.of(context)
+                        .item
+                        .copyWith(color: p.ink, height: 1.5)),
                 Text(reason.source,
-                    style: MTypeSheet.of(context).meta.copyWith(color: p.muted)),
+                    style:
+                        MTypeSheet.of(context).meta.copyWith(color: p.muted)),
                 const SizedBox(height: MSpace.sm),
               ],
               if (r.requiredAreaM2 > 0)
@@ -457,7 +477,9 @@ class _GeotechScreenState extends State<GeotechScreen> {
             ),
             child: Text(
               'سعة الخازوق محسوبة بأصول هندسية معلنة، مش ببند كود مصري — راجعها مع تقرير الجسات.',
-              style: MTypeSheet.of(context).item.copyWith(color: p.ink, height: 1.5),
+              style: MTypeSheet.of(context)
+                  .item
+                  .copyWith(color: p.ink, height: 1.5),
             ),
           ),
           for (final t in PileType.values) ...[
@@ -537,8 +559,9 @@ class _GeotechScreenState extends State<GeotechScreen> {
               const SizedBox(height: MSpace.sm),
               for (final n in pile.notes)
                 Text('• $n',
-                    style:
-                        MTypeSheet.of(context).meta.copyWith(color: p.muted, height: 1.4)),
+                    style: MTypeSheet.of(context)
+                        .meta
+                        .copyWith(color: p.muted, height: 1.4)),
             ]),
           ),
           const SizedBox(height: MSpace.md),
@@ -567,7 +590,8 @@ class _GeotechScreenState extends State<GeotechScreen> {
     );
   }
 
-  void _editLayer(int i, {double? from, double? to, double? strength}) {
+  void _editLayer(int i,
+      {double? from, double? to, double? strength, double? qAll}) {
     final layers = [..._current.layers];
     final l = layers[i];
     layers[i] = SoilLayer(
@@ -578,6 +602,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
       cuKpa: strength != null && l.kind.cohesive ? strength : l.cuKpa,
       phiDeg: strength != null && !l.kind.cohesive ? strength : l.phiDeg,
       gammaKnm3: l.gammaKnm3,
+      qAllKpa: qAll ?? l.qAllKpa,
     );
     _replaceHole(Borehole(
       id: _current.id,
@@ -593,10 +618,13 @@ class _GeotechScreenState extends State<GeotechScreen> {
         padding: const EdgeInsets.only(bottom: 4),
         child: Row(children: [
           Expanded(
-              child:
-                  Text(k, style: MTypeSheet.of(context).item.copyWith(color: p.inkSoft))),
+              child: Text(k,
+                  style:
+                      MTypeSheet.of(context).item.copyWith(color: p.inkSoft))),
           Text(v,
-              style: (strong ? MTypeSheet.of(context).value : MTypeSheet.of(context).item)
+              style: (strong
+                      ? MTypeSheet.of(context).value
+                      : MTypeSheet.of(context).item)
                   .copyWith(color: strong ? p.brand : p.ink)),
         ]),
       );
@@ -658,6 +686,7 @@ class _LayerRow extends StatelessWidget {
     required this.onFrom,
     required this.onTo,
     required this.onStrength,
+    required this.onQAll,
     required this.onRemove,
     required this.p,
   });
@@ -665,7 +694,7 @@ class _LayerRow extends StatelessWidget {
   final int index;
   final SoilLayer layer;
   final ValueChanged<SoilKind> onKind;
-  final ValueChanged<double> onFrom, onTo, onStrength;
+  final ValueChanged<double> onFrom, onTo, onStrength, onQAll;
   final VoidCallback onRemove;
   final SheetPalette p;
 
@@ -691,7 +720,8 @@ class _LayerRow extends StatelessWidget {
                 borderRadius: BorderRadius.circular(MSpace.sm),
               ),
               child: Text('${layer.kind.labelAr} ▾',
-                  style: MTypeSheet.of(context).item
+                  style: MTypeSheet.of(context)
+                      .item
                       .copyWith(color: p.ink, fontWeight: FontWeight.w600)),
             ),
           ),
@@ -706,17 +736,34 @@ class _LayerRow extends StatelessWidget {
         const SizedBox(height: 4),
         Row(children: [
           Expanded(
-              child:
-                  _MiniNum(label: 'من', value: layer.fromM, onChanged: onFrom)),
+              child: _MiniNum(
+                  key: ValueKey('from-$index'),
+                  label: 'من',
+                  value: layer.fromM,
+                  onChanged: onFrom)),
           const SizedBox(width: MSpace.sm),
           Expanded(
-              child: _MiniNum(label: 'إلى', value: layer.toM, onChanged: onTo)),
+              child: _MiniNum(
+                  key: ValueKey('to-$index'),
+                  label: 'إلى',
+                  value: layer.toM,
+                  onChanged: onTo)),
           const SizedBox(width: MSpace.sm),
           Expanded(
             child: _MiniNum(
+              key: ValueKey('strength-$index'),
               label: layer.kind.cohesive ? 'cu ك.ب' : 'φ°',
               value: layer.kind.cohesive ? layer.cuKpa : layer.phiDeg,
               onChanged: onStrength,
+            ),
+          ),
+          const SizedBox(width: MSpace.sm),
+          Expanded(
+            child: _MiniNum(
+              key: ValueKey('qall-$index'),
+              label: 'q_all ك.ب',
+              value: layer.qAllKpa,
+              onChanged: onQAll,
             ),
           ),
         ]),
@@ -760,16 +807,20 @@ class _PileCard extends StatelessWidget {
           Expanded(
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(info.labelAr, style: MTypeSheet.of(context).item.copyWith(color: p.ink)),
+              Text(info.labelAr,
+                  style: MTypeSheet.of(context).item.copyWith(color: p.ink)),
               Text(
                   '${info.shaftMinMm.toStringAsFixed(0)}–${info.shaftMaxMm.toStringAsFixed(0)} مم',
                   style: MTypeSheet.of(context).meta.copyWith(color: p.muted)),
               const SizedBox(height: 2),
               Text(info.construction,
-                  style:
-                      MTypeSheet.of(context).meta.copyWith(color: p.inkSoft, height: 1.4)),
+                  style: MTypeSheet.of(context)
+                      .meta
+                      .copyWith(color: p.inkSoft, height: 1.4)),
               Text(info.useAr,
-                  style: MTypeSheet.of(context).meta.copyWith(color: p.muted, height: 1.4)),
+                  style: MTypeSheet.of(context)
+                      .meta
+                      .copyWith(color: p.muted, height: 1.4)),
             ]),
           ),
         ]),
@@ -868,7 +919,8 @@ class _MiniNumState extends State<_MiniNum> {
   Widget build(BuildContext context) {
     final p = SheetPalette.of(context);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(widget.label, style: MTypeSheet.of(context).meta.copyWith(color: p.muted)),
+      Text(widget.label,
+          style: MTypeSheet.of(context).meta.copyWith(color: p.muted)),
       SizedBox(
         height: 32,
         child: TextField(
@@ -931,7 +983,8 @@ class _NumFieldState extends State<_NumField> {
         Expanded(
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(widget.label, style: MTypeSheet.of(context).item.copyWith(color: p.ink)),
+            Text(widget.label,
+                style: MTypeSheet.of(context).item.copyWith(color: p.ink)),
             Text(widget.source,
                 style: MTypeSheet.of(context).meta.copyWith(color: p.muted)),
           ]),

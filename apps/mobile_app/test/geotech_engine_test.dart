@@ -108,6 +108,53 @@ void main() {
     expect(r.reasons.first.text, contains('الصخر'));
   });
 
+  test('the design pressure comes from the weakest layer, not one flat number',
+      () {
+    const strong = Borehole(id: 'BH-1', xM: 0, yM: 0, gwtDepthM: 4, layers: [
+      SoilLayer(fromM: 0, toM: 1.5, kind: SoilKind.fill, sptN: 3),
+      SoilLayer(
+          fromM: 1.5, toM: 6, kind: SoilKind.clay, cuKpa: 120, qAllKpa: 250),
+    ]);
+    const weak = Borehole(id: 'BH-2', xM: 20, yM: 0, gwtDepthM: 4, layers: [
+      SoilLayer(fromM: 0, toM: 1.5, kind: SoilKind.fill, sptN: 3),
+      SoilLayer(
+          fromM: 1.5, toM: 6, kind: SoilKind.clay, cuKpa: 45, qAllKpa: 90),
+    ]);
+    final b = bearingAtFounding(const [strong, weak], 2.0, flatQAllKpa: 200);
+    expect(b.fromLayers, isTrue);
+    expect(b.qAllKpa, 90);
+    expect(b.boreholeId, 'BH-2');
+    expect(b.note, contains('BH-2'));
+
+    final flat = bearingAtFounding(const [_borehole], 2.0, flatQAllKpa: 200);
+    expect(flat.fromLayers, isFalse);
+    expect(flat.qAllKpa, 200);
+    expect(flat.note, contains('رقم واحد'));
+  });
+
+  test('the pile type is part of the capacity', () {
+    const layers = [
+      SoilLayer(fromM: 0, toM: 12, kind: SoilKind.clay, cuKpa: 75, qAllKpa: 90)
+    ];
+    final bored = pileCapacity(const PileInputs(
+      type: PileType.boredCastInSitu,
+      diameterMm: 500,
+      lengthM: 12,
+      layers: layers,
+      gwtDepthM: 4,
+    ));
+    final under = pileCapacity(const PileInputs(
+      type: PileType.underReamed,
+      diameterMm: 500,
+      lengthM: 12,
+      layers: layers,
+      gwtDepthM: 4,
+    ));
+    expect(under.allowableKN, isNot(bored.allowableKN));
+    expect(pileTypes[PileType.underReamed]!.bulb, isTrue);
+    expect(under.notes.any((n) => n.contains('قاعدة موسّعة')), isTrue);
+  });
+
   test('a pile in clay: skin and base against the hand value', () {
     final p = pileCapacity(const PileInputs(
       type: PileType.boredCastInSitu,

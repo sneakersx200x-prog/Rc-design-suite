@@ -14,7 +14,7 @@ var failures = 0;
 var checks = 0;
 
 /// The number of checks this file is written to run; see check_spacing.dart.
-const int expectedChecks = 45;
+const int expectedChecks = 55;
 
 void check(String what, Object? got, Object? want) {
   checks++;
@@ -270,6 +270,59 @@ void main() {
   close('p3 unit skin', p3.layers.first.unitSkinKpa,
       0.70 * sigmaSub * math.tan(22.5 * math.pi / 180), 1e-6);
 
+  // The design pressure comes from the weakest layer under the founding level,
+  // not from one flat number.
+  const weak = Borehole(id: 'BH-2', xM: 20, yM: 0, gwtDepthM: 4, layers: [
+    SoilLayer(fromM: 0, toM: 1.5, kind: SoilKind.fill, sptN: 3),
+    SoilLayer(fromM: 1.5, toM: 6, kind: SoilKind.clay, cuKpa: 45, qAllKpa: 90),
+    SoilLayer(fromM: 6, toM: 15, kind: SoilKind.sand, sptN: 20, phiDeg: 32),
+  ]);
+  const strong = Borehole(id: 'BH-1', xM: 0, yM: 0, gwtDepthM: 4, layers: [
+    SoilLayer(fromM: 0, toM: 1.5, kind: SoilKind.fill, sptN: 3),
+    SoilLayer(
+        fromM: 1.5, toM: 6, kind: SoilKind.clay, cuKpa: 120, qAllKpa: 250),
+    SoilLayer(fromM: 6, toM: 15, kind: SoilKind.sand, sptN: 20, phiDeg: 32),
+  ]);
+  final bearing =
+      bearingAtFounding(const [strong, weak], 2.0, flatQAllKpa: 200);
+  check('bearing from layers', bearing.fromLayers, true);
+  close('bearing governs on the weak hole', bearing.qAllKpa, 90);
+  check('bearing names the hole', bearing.boreholeId, 'BH-2');
+  final flat = bearingAtFounding(const [strong, weak], 2.0, flatQAllKpa: 200);
+  check('flat is not used when layers have q_all', flat.source, 'layer');
+  final noLayers = bearingAtFounding(const [borehole], 2.0, flatQAllKpa: 200);
+  check('no layer q_all falls back to the flat input', noLayers.source, 'flat');
+  close('flat value kept', noLayers.qAllKpa, 200);
+
+  // The pile type is part of the capacity: an under-reamed pile is its own type.
+  check('under-reamed exists', PileType.values.contains(PileType.underReamed),
+      true);
+  check('under-reamed has a base', pileTypes[PileType.underReamed]!.bulb, true);
+  final ur = pileCapacity(const PileInputs(
+    type: PileType.underReamed,
+    diameterMm: 500,
+    lengthM: 12,
+    layers: [
+      SoilLayer(fromM: 0, toM: 12, kind: SoilKind.clay, cuKpa: 75, qAllKpa: 90)
+    ],
+    gwtDepthM: 4,
+  ));
+  final boredSame = pileCapacity(const PileInputs(
+    type: PileType.boredCastInSitu,
+    diameterMm: 500,
+    lengthM: 12,
+    layers: [
+      SoilLayer(fromM: 0, toM: 12, kind: SoilKind.clay, cuKpa: 75, qAllKpa: 90)
+    ],
+    gwtDepthM: 4,
+  ));
+  check('type changes the capacity', ur.allowableKN == boredSame.allowableKN,
+      false);
+  check('under-reamed says the base needs its own check',
+      ur.notes.any((n) => n.contains('قاعدة موسّعة')), true);
+
+  // The count is checked at the end, where every case has run. Checking it
+  // earlier passes while later cases are still missing.
   if (expectedChecks > 0 && checks != expectedChecks) {
     failures++;
     print(

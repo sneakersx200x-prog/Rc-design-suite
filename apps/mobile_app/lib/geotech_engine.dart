@@ -47,6 +47,7 @@ class SoilLayer {
     this.cuKpa = 0,
     this.phiDeg = 0,
     this.gammaKnm3 = 0,
+    this.qAllKpa = 0,
     this.description = '',
   });
 
@@ -64,6 +65,11 @@ class SoilLayer {
 
   /// Bulk unit weight, kN/m3.
   final double gammaKnm3;
+
+  /// The allowable bearing pressure the report gives for this layer, kPa. Zero
+  /// where the report gives none for the layer, and then the layer cannot
+  /// govern the design pressure.
+  final double qAllKpa;
   final String description;
 
   double get thicknessM => toM - fromM;
@@ -96,6 +102,92 @@ class Borehole {
     }
     return null;
   }
+}
+
+/// What the design should actually use as the allowable bearing pressure, and
+/// where it came from.
+///
+/// A single flat pressure for the whole site is wrong wherever a weaker layer
+/// sits under one corner: the footing is designed on the weakest ground it
+/// bears on, not on the average. This reads the layer each borehole has at the
+/// founding level and takes the lowest pressure among them, naming the borehole
+/// and the layer it came from. Where no layer carries a pressure, the flat input
+/// is used and the answer says so rather than pretending a layer decided it.
+class BearingAtFounding {
+  const BearingAtFounding({
+    required this.qAllKpa,
+    required this.source,
+    required this.boreholeId,
+    required this.layer,
+    required this.layerFromM,
+    required this.layerToM,
+    required this.fromLayers,
+    required this.note,
+  });
+
+  final double qAllKpa;
+
+  /// 'layer' where a layer decided it, 'flat' where the flat input was used.
+  final String source;
+  final String boreholeId;
+  final SoilKind? layer;
+  final double layerFromM, layerToM;
+  final bool fromLayers;
+  final String note;
+}
+
+BearingAtFounding bearingAtFounding(
+  List<Borehole> boreholes,
+  double foundingDepthM, {
+  double flatQAllKpa = 0,
+}) {
+  var best = double.infinity;
+  String bestHole = '';
+  SoilKind? bestKind;
+  var bestFrom = 0.0;
+  var bestTo = 0.0;
+
+  for (final b in boreholes) {
+    final l = b.layerAt(foundingDepthM);
+    if (l == null) continue;
+    if (l.qAllKpa <= 0) continue;
+    if (l.qAllKpa < best) {
+      best = l.qAllKpa;
+      bestHole = b.id;
+      bestKind = l.kind;
+      bestFrom = l.fromM;
+      bestTo = l.toM;
+    }
+  }
+
+  if (best.isFinite) {
+    return BearingAtFounding(
+      qAllKpa: best,
+      source: 'layer',
+      boreholeId: bestHole,
+      layer: bestKind,
+      layerFromM: bestFrom,
+      layerToM: bestTo,
+      fromLayers: true,
+      note: 'الحاكم: ${bestKind?.labelAr ?? ''} في الجسة $bestHole من '
+          '${bestFrom.toStringAsFixed(1)} لـ ${bestTo.toStringAsFixed(1)} م، '
+          'q_all = ${best.toStringAsFixed(0)} ك.ب',
+    );
+  }
+
+  return BearingAtFounding(
+    qAllKpa: flatQAllKpa,
+    source: 'flat',
+    boreholeId: '',
+    layer: null,
+    layerFromM: 0,
+    layerToM: 0,
+    fromLayers: false,
+    note: flatQAllKpa > 0
+        ? 'مفيش q_all لكل طبقة في الجسات، فالتصميم على ${flatQAllKpa.toStringAsFixed(0)} ك.ب '
+            'المُدخلة كرقم واحد — وده مش بيشوف طبقة ضعيفة تحت'
+        : 'مفيش q_all لكل طبقة ولا رقم واحد مُدخل، فمفيش ضغط تصميم',
+  );
 }
 
 enum FoundationKind { isolated, combined, raft, piles }
@@ -369,7 +461,14 @@ String _whyNot(
 // capacity arithmetic is geotechnical.
 // ---------------------------------------------------------------------------
 
-enum PileType { boredCastInSitu, drivenPrecast, franki, microPile, cfa }
+enum PileType {
+  boredCastInSitu,
+  drivenPrecast,
+  underReamed,
+  franki,
+  microPile,
+  cfa
+}
 
 class PileTypeInfo {
   const PileTypeInfo({
@@ -435,6 +534,18 @@ const Map<PileType, PileTypeInfo> pileTypes = {
     casing: false,
     construction: 'خازوق خرساني سابق الصب يُدق بمطرقة، والتربة بتتضغط حواليه',
     useAr: 'تربة رملية أو متوسطة مفككة؛ بتزود الاحتكاك الجانبي بسبب الضغط',
+  ),
+  PileType.underReamed: PileTypeInfo(
+    type: PileType.underReamed,
+    labelAr: 'مصبوبة بقاعدة موسّعة (Under-reamed)',
+    shaftMinMm: 300,
+    shaftMaxMm: 600,
+    alpha: 0.50,
+    k: 0.75,
+    bulb: true,
+    casing: false,
+    construction: 'حفر ثم توسيع القاعدة تحت الساق، وقد تتعدد القواعد على الطول',
+    useAr: 'تربة طينية متماسكة؛ القاعدة الموسّعة بترفع الارتكاز بدون قطر كبير',
   ),
   PileType.franki: PileTypeInfo(
     type: PileType.franki,
