@@ -179,7 +179,7 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
     final others = <ElementSchedule>[
       notDesignedElementSchedule('hollow-block slab', 'HB1'),
       notDesignedElementSchedule('waffle slab', 'WF1'),
-      notDesignedElementSchedule('stair', 'ST1'),
+      stairGapSchedule(),
       notDesignedElementSchedule('tank', 'TK1'),
     ];
 

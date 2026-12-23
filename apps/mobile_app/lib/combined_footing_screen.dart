@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
+import 'bar_schedules.dart';
 import 'combined_footing_engine.dart';
+import 'design/bar_schedule_table.dart';
 import 'design/sheet_scaffold.dart';
 import 'report/combined_footing_pdf.dart';
 import 'report/export_button.dart';
@@ -150,7 +152,7 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
         const SizedBox(height: 4),
         Text(
           tr(
-            'The app has no combined-footing calculation of its own. Every number on this screen is a value his file stored, shown with the cell it came from, and nothing here was worked out by the app.',
+            'The numbers on this screen are the values his file stored, shown with the cell they came from. The bar schedule below is not his: it is the app\'s combined-footing engine\'s, the same design the PDF exports, and every count in it comes from that engine.',
           ),
           style: TextStyle(
             fontFamily: 'Manrope',
@@ -158,6 +160,14 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
             fontSize: 10,
             height: 1.45,
             color: Sheet.p.muted,
+          ),
+        ),
+        const SizedBox(height: 18),
+        // The same six columns every other element prints, from the engine the
+        // PDF already uses.
+        ScheduleBlock(
+          schedule: combinedFootingElementSchedule(
+            CombinedFootingDesign(const CombinedFootingInput()),
           ),
         ),
       ],
