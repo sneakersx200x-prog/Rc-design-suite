@@ -173,10 +173,7 @@ class BuildingOpening {
     id: j['id'] as String,
     points: [
       for (final p in (j['points'] as List))
-        (
-          ((p as List)[0] as num).toDouble(),
-          (p[1] as num).toDouble(),
-        ),
+        (((p as List)[0] as num).toDouble(), (p[1] as num).toDouble()),
     ],
     fromFloor: (j['fromFloor'] as num).toInt(),
     toFloor: (j['toFloor'] as num?)?.toInt(),
@@ -369,12 +366,9 @@ class BuildingModel {
   /// The site as geometry: his polygon when he drew one, the rectangle from his
   /// spans when he did not. Everything that clips the drawing reads this, so a
   /// column outside his buildable polygon is not drawn at all.
-  SiteGeometry? get siteGeometry =>
-      _siteGeometry ??= site != null
-          ? SiteGeometry.of(site!)
-          : SiteGeometry.of(
-              SiteModel.rectangle(widthM: widthM, depthM: depthM),
-            );
+  SiteGeometry? get siteGeometry => _siteGeometry ??= site != null
+      ? SiteGeometry.of(site!)
+      : SiteGeometry.of(SiteModel.rectangle(widthM: widthM, depthM: depthM));
   SiteGeometry? _siteGeometry;
   double get planAreaM2 => widthM * depthM;
 
