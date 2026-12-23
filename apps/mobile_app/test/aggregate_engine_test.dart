@@ -223,10 +223,16 @@ void main() {
   });
 
   test('the same steel fails at 20 mm aggregate and passes at 10', () {
+    // The bar is 12, not 20, because the clear spacing has two terms
+    // (clause 7-3-3-1: not less than the bar, and not less than 1.5 x the
+    // largest size). At a 20 mm bar the bar term alone refuses 16 mm at any
+    // aggregate size, so the case could not show what the aggregate does.
+    // At 12 mm the section's 25.6 mm sits between the two requirements and the
+    // aggregate is the only thing that moves.
     final at20 = spacingAudit(
       widthMm: 250,
       coverMm: 25,
-      barDiaMm: 20,
+      barDiaMm: 12,
       barsPerRow: 6,
       rows: 1,
       nominalMaxAggMm: 20,
@@ -235,14 +241,19 @@ void main() {
     final at10 = spacingAudit(
       widthMm: 250,
       coverMm: 25,
-      barDiaMm: 20,
+      barDiaMm: 12,
       barsPerRow: 6,
       rows: 1,
       nominalMaxAggMm: 10,
       requiredAreaMm2: 1885,
     );
-    expect(at20.clearMm, 16);
-    expect(at10.clearMm, 16);
+    expect(at20.clearMm, closeTo(25.6, 1e-9));
+    expect(at10.clearMm, closeTo(25.6, 1e-9));
+    // The aggregate is the governing term in both, so this is its effect.
+    expect(at20.requirement.governing, contains('الركام'));
+    expect(at10.requirement.governing, contains('الركام'));
+    expect(at20.requirement.requiredMm, 30);
+    expect(at10.requirement.requiredMm, 15);
     expect(at20.pass, isFalse);
     expect(at10.pass, isTrue);
     expect(at20.fixes, isNotEmpty);
