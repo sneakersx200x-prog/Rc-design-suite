@@ -125,6 +125,35 @@ class ColumnSectionInput {
   );
 }
 
+/// Which measure a reading is on.
+enum DemandMeasure { axial, moment, axialOnly }
+
+/// A demand read against the diagram, in a form that cannot print an infinity.
+class DemandReadout {
+  const DemandReadout({
+    required this.inside,
+    required this.measured,
+    required this.utilisation,
+    required this.overPct,
+  });
+
+  final bool inside;
+  final DemandMeasure measured;
+
+  /// Demand over capacity on the measure that governs. Always finite: a
+  /// measure with no capacity is never divided by.
+  final double utilisation;
+
+  /// How far over, in per cent. Zero when inside.
+  final double overPct;
+
+  /// There was no moment capacity at this axial at all, so the only thing that
+  /// can be said is that the axial itself is over.
+  bool get axialOnly => measured == DemandMeasure.axialOnly;
+
+  bool get axialGoverns => measured == DemandMeasure.axial;
+}
+
 /// The diagram: a closed polyline from pure tension, up the moment, to the
 /// axial capacity, and along the cap back to the axial axis.
 class ColumnInteractionCurve {
@@ -291,19 +320,41 @@ class ColumnInteractionCurve {
     return (mKNm.abs() / cap - 1) * 100;
   }
 
-  /// Demand over capacity on the measure that governs: the larger of the axial
-  /// against the axial capacity and the moment against the contour at that
-  /// axial. 1.0 is exactly on the diagram.
+  /// Demand over capacity on the measure that governs, as a reading a screen
+  /// can print without ever dividing by zero.
   ///
-  /// It is the same pair [outsidePct] reports, so a screen that prints one and
-  /// a badge that prints the other cannot disagree.
-  double utilisation(double mKNm, double nKN) {
+  /// A moment ratio only exists when the section has a moment at that axial.
+  /// Above the axial capacity it has none, and dividing by it would put an
+  /// infinity on the screen where the truth is a sentence: the axial alone is
+  /// over. [DemandReadout.measured] says which of the two happened.
+  DemandReadout demandAt(double mKNm, double nKN) {
     final uAxial = nKN / axialCapacityKN;
     final cap = momentCapacityAt(nKN);
-    final uMoment = cap <= 1e-9
-        ? (mKNm.abs() > 1e-9 ? double.infinity : 0.0)
-        : mKNm.abs() / cap;
-    return math.max(uAxial, uMoment);
+    if (cap <= 1e-9) {
+      // No moment capacity at this axial: the axial is the only measure there
+      // is, and it is already over.
+      return DemandReadout(
+        inside: false,
+        measured: DemandMeasure.axialOnly,
+        utilisation: uAxial,
+        overPct: (uAxial - 1) * 100,
+      );
+    }
+    final uMoment = mKNm.abs() / cap;
+    final axialGoverns = uAxial >= uMoment;
+    final u = axialGoverns ? uAxial : uMoment;
+    return DemandReadout(
+      inside: u <= 1 + 1e-9,
+      measured: axialGoverns ? DemandMeasure.axial : DemandMeasure.moment,
+      utilisation: u,
+      overPct: u <= 1 ? 0 : (u - 1) * 100,
+    );
+  }
+
+  /// Demand over capacity, or null where there is nothing to divide by.
+  double? utilisation(double mKNm, double nKN) {
+    final r = demandAt(mKNm, nKN);
+    return r.utilisation.isFinite ? r.utilisation : null;
   }
 }
 
@@ -507,13 +558,12 @@ class BiaxialContour {
   /// Demand over capacity on the engine's own measure: the larger of the two
   /// equivalent moments over their capacities. At or under 1 is inside.
   double get utilisation {
-    final x = m0xKNm <= 1e-9
-        ? (mxKNm > 0 ? double.infinity : 0.0)
-        : mEqXKNm / m0xKNm;
-    final y = m0yKNm <= 1e-9
-        ? (myKNm > 0 ? double.infinity : 0.0)
-        : mEqYKNm / m0yKNm;
-    return math.max(x, y);
+    // A capacity of zero is never divided by: the reading says the direction
+    // has nothing left rather than an infinity.
+    final x = m0xKNm <= 1e-9 ? (mxKNm > 0 ? 99.0 : 0.0) : mEqXKNm / m0xKNm;
+    final y = m0yKNm <= 1e-9 ? (myKNm > 0 ? 99.0 : 0.0) : mEqYKNm / m0yKNm;
+    final u = math.max(x, y);
+    return u.isFinite ? u : 99.0;
   }
 
   bool get inside => utilisation <= 1 + 1e-9;

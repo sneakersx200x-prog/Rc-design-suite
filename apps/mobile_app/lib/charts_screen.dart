@@ -290,8 +290,9 @@ class _MnPanel extends StatelessWidget {
     final rawN = group.puKN;
 
     final capAtN = curve.momentCapacityAt(n);
-    final inside = curve.contains(mEq, n);
-    final pct = curve.outsidePct(mEq, n);
+    final read = curve.demandAt(mEq, n);
+    final inside = read.inside;
+    final badge = demandWords(read, utilisation: read.utilisation);
     final options = inside
         ? const <InteractionOption>[]
         : optionsToFit(
@@ -323,11 +324,7 @@ class _MnPanel extends StatelessWidget {
               const SizedBox(height: 8),
               Align(
                 alignment: AlignmentDirectional.centerEnd,
-                child: _Verdict(
-                  inside: inside,
-                  utilisation: curve.utilisation(mEq, n),
-                  pct: pct,
-                ),
+                child: _Verdict(inside: inside, text: badge),
               ),
               const SizedBox(height: 10),
               AspectRatio(
@@ -433,9 +430,7 @@ class _MnPanel extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  '${tr('OUTSIDE')} · ${tr('demand')} '
-                  '${curve.utilisation(mEq, n).toStringAsFixed(2)}× '
-                  '${tr('capacity')} (${pct.toStringAsFixed(0)}% ${tr('over')})',
+                  badge,
                   style: TextStyle(
                     fontFamily: 'Manrope',
                     fontFamilyFallback: const ['NotoSansArabic'],
@@ -499,6 +494,15 @@ class _BiaxialPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     final contour = BiaxialContour.of(group, config);
+    final badge = demandWords(
+      DemandReadout(
+        inside: contour.inside,
+        measured: DemandMeasure.moment,
+        utilisation: contour.utilisation,
+        overPct: contour.outsidePct,
+      ),
+      utilisation: contour.utilisation,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -522,11 +526,7 @@ class _BiaxialPanel extends StatelessWidget {
               const SizedBox(height: 8),
               Align(
                 alignment: AlignmentDirectional.centerEnd,
-                child: _Verdict(
-                  inside: contour.inside,
-                  utilisation: contour.utilisation,
-                  pct: contour.outsidePct,
-                ),
+                child: _Verdict(inside: contour.inside, text: badge),
               ),
               const SizedBox(height: 10),
               AspectRatio(
@@ -545,7 +545,8 @@ class _BiaxialPanel extends StatelessWidget {
               _Line(
                 text:
                     '${tr('utilisation')} ${contour.utilisation.toStringAsFixed(3)}'
-                    '  ·  ${tr('the chord is the check the row runs')}',
+                    '  ·  ${tr('the chord is the biaxial check; the row is governed by')} '
+                    '${group.axialUtil >= group.bendingUtil ? tr('the axial') : tr('this chord')}',
               ),
             ],
           ),
@@ -809,6 +810,31 @@ class BiaxialPainter extends CustomPainter {
 
 // ---- small pieces ---------------------------------------------------------
 
+/// The demand, in words a reader can act on.
+///
+/// Three cases, and the third is the one that used to print an infinity: above
+/// the axial capacity the section has no moment capacity at all, so there is no
+/// ratio to take and the only true sentence is that the axial alone is over.
+String demandWords(DemandReadout r, {required double utilisation}) {
+  final u = utilisation.isFinite ? utilisation.toStringAsFixed(2) : null;
+  if (r.inside) {
+    return u == null
+        ? tr('INSIDE')
+        : '${tr('INSIDE')} · ${tr('demand')} $u× ${tr('capacity')}';
+  }
+  final over = r.overPct.isFinite ? r.overPct.toStringAsFixed(0) : null;
+  if (r.axialOnly) {
+    return '${tr('OUTSIDE')} · ${tr('the axial alone is')} $u× ${tr('its capacity')}'
+        '${over == null ? '' : ' ($over% ${tr('over')})'}';
+  }
+  if (r.axialGoverns) {
+    return '${tr('OUTSIDE')} · ${tr('the axial is')} $u× ${tr('its capacity')}'
+        '${over == null ? '' : ' ($over% ${tr('over')})'}';
+  }
+  return '${tr('OUTSIDE')} · ${tr('demand')} $u× ${tr('capacity')}'
+      '${over == null ? '' : ' ($over% ${tr('over')})'}';
+}
+
 class _Card extends StatelessWidget {
   const _Card({required this.child});
   final Widget child;
@@ -866,17 +892,12 @@ class _Key extends StatelessWidget {
 }
 
 class _Verdict extends StatelessWidget {
-  const _Verdict({
-    required this.inside,
-    required this.utilisation,
-    required this.pct,
-  });
+  const _Verdict({required this.inside, required this.text});
   final bool inside;
 
-  /// Demand over capacity. 1.0 is exactly on the curve; 2.13 is more than
-  /// twice what the section carries.
-  final double utilisation;
-  final double pct;
+  /// The whole sentence, built by [demandWords]: a ratio, or the measure that
+  /// is over when there is no ratio to take.
+  final String text;
 
   @override
   Widget build(BuildContext context) {
@@ -890,10 +911,7 @@ class _Verdict extends StatelessWidget {
         border: Border.all(color: color.withValues(alpha: 0.5)),
       ),
       child: Text(
-        inside
-            ? '${tr('INSIDE')} · ${tr('demand')} ${utilisation.toStringAsFixed(2)}× ${tr('capacity')}'
-            : '${tr('OUTSIDE')} · ${tr('demand')} ${utilisation.toStringAsFixed(2)}× '
-                  '${tr('capacity')} (${pct.toStringAsFixed(0)}% ${tr('over')})',
+        text,
         style: TextStyle(
           fontFamily: 'Manrope',
           fontFamilyFallback: const ['NotoSansArabic'],

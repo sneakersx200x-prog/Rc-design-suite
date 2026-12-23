@@ -222,6 +222,42 @@ void main() {
     expect(first.utilisation, lessThanOrEqualTo(1));
   });
 
+  test('a measure with no capacity is a sentence, never an infinity', () {
+    final row = design.groups.first;
+    final curve = ColumnInteractionCurve.of(sectionOf(row, design.config));
+
+    // Above the axial capacity the section has no moment capacity at all, so
+    // there is no ratio to take. The reading must say which measure is over and
+    // must stay finite.
+    final r = curve.demandAt(50, curve.axialCapacityKN * 2.13);
+    expect(r.inside, isFalse);
+    expect(r.axialOnly, isTrue);
+    expect(r.utilisation.isFinite, isTrue);
+    expect(r.utilisation, closeTo(2.13, 1e-6));
+    expect(r.overPct.isFinite, isTrue);
+    expect(r.overPct, closeTo(113, 1e-6));
+    // The ratio accessor returns the axial's own ratio, not a division by the
+    // moment capacity that does not exist.
+    expect(
+      curve.utilisation(50, curve.axialCapacityKN * 2.13),
+      closeTo(2.13, 1e-6),
+    );
+
+    // A section with no moment capacity but an axial one: still finite, and it
+    // says the axial governs.
+    final atCap = curve.demandAt(0, curve.axialCapacityKN);
+    expect(atCap.inside, isTrue);
+    expect(atCap.utilisation.isFinite, isTrue);
+    expect(atCap.utilisation, closeTo(1, 1e-9));
+
+    // Every reading on the diagram, inside or out, is a real number.
+    for (final p in curve.points) {
+      final d = curve.demandAt(p.mKNm, p.nKN);
+      expect(d.utilisation.isFinite, isTrue);
+      expect(d.overPct.isFinite, isTrue);
+    }
+  });
+
   test('the biaxial chord is the engine\'s own inequality', () {
     final row = design.groups.first;
     final curve = ColumnInteractionCurve.of(sectionOf(row, design.config));
