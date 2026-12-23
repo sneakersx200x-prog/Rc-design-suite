@@ -124,7 +124,12 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
   }
 
   Future<void> _delete(Project p) async {
-    final ok = await showDialog<bool>(
+    // The route's result type has to be the type SheetDialog pops. It pops a
+    // confirm marker, not a bool and not a String, and asking for the wrong one
+    // throws inside the button's own gesture: the dialog stays open and the
+    // delete never runs. That is why a name could not be changed and a project
+    // could not be removed while every test that looked for the button passed.
+    final ok = await showDialog<Object?>(
       context: context,
       builder: (c) => SheetDialog(
         title: 'Delete ${p.name}?',
@@ -167,7 +172,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     if (c.text.isNotEmpty) {
       c.selection = TextSelection(baseOffset: 0, extentOffset: c.text.length);
     }
-    final out = await showDialog<String>(
+    final out = await showDialog<Object?>(
       context: context,
       builder: (ctx) => SheetDialog(
         title: title,
@@ -355,6 +360,10 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     final pal = Palette.of(Theme.of(context).brightness);
     return [
       if (_renameNote != null) _renameBanner(),
+      // Making a project is the reason to be on this tab, so it is a button on
+      // the page and not only the word NEW in the top bar.
+      _button(tr('NEW PROJECT'), _newProject),
+      const SizedBox(height: 14),
       SectionLabel(
         tr('PROJECTS'),
         trailing: trf('{0} saved', ['${_projects.length}']),
@@ -388,6 +397,30 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                     const StateChip(word: 'OPEN', color: MColors.blue500),
                   if (p.hasDuplicate)
                     const StateChip(word: 'DUPLICATE', color: MColors.review),
+                ],
+              ),
+              const SizedBox(height: 10),
+              // Three operations, as buttons. They used to be text links at the
+              // bottom of the card: a link is about 14 px tall, so the target was
+              // smaller than a fingertip, and it sat at the end of a scrolling
+              // list. Every test that looked for the word passed while he could
+              // not rename or delete anything. A button here is at least 48 px
+              // and it is under the name, where it is seen.
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  _action(tr('OPEN'), () async {
+                    _store.setActive(p);
+                    await _refresh();
+                  }, tone: _ActionTone.primary),
+                  _action(tr('RENAME'), () => _rename(p)),
+                  _action(
+                    tr('DELETE'),
+                    () => _delete(p),
+                    tone: _ActionTone.danger,
+                  ),
+                  _action(tr('COPY'), () => _duplicate(p)),
                 ],
               ),
               if (p.hasDuplicate) ...[
@@ -445,22 +478,6 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                   letterSpacing: 0.4,
                   color: pal.textSecondary,
                 ),
-              ),
-              const SizedBox(height: 10),
-              // A wrap, not a row: four links do not fit across a phone and the
-              // row overflowed at 360 dp.
-              Wrap(
-                spacing: 14,
-                runSpacing: 4,
-                children: [
-                  _link(tr('OPEN'), () async {
-                    _store.setActive(p);
-                    await _refresh();
-                  }),
-                  _link(tr('RENAME'), () => _rename(p)),
-                  _link(tr('COPY'), () => _duplicate(p)),
-                  _link(tr('DELETE'), () => _delete(p), danger: true),
-                ],
               ),
             ],
           ),
@@ -532,25 +549,59 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     ),
   );
 
-  Widget _link(String label, VoidCallback onTap, {bool danger = false}) =>
-      Padding(
-        padding: const EdgeInsets.only(right: 16),
-        child: GestureDetector(
-          onTap: onTap,
-          behavior: HitTestBehavior.opaque,
-          child: Text(
-            label,
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
-              fontSize: 10.5,
-              letterSpacing: 1.2,
-              fontWeight: FontWeight.w700,
-              color: danger
-                  ? context.palette.fail
-                  : Palette.of(Theme.of(context).brightness).brand,
-            ),
-          ),
+  /// An action on a project row.
+  ///
+  /// A text link is the wrong control here twice over: its hit area is the
+  /// height of the glyph, and it sits at the end of a card in a scrolling list.
+  /// This is a button with a 48 px minimum in both directions, which is the
+  /// smallest target a thumb hits without aiming.
+  Widget _action(
+    String label,
+    VoidCallback onTap, {
+    _ActionTone tone = _ActionTone.plain,
+  }) {
+    final pal = Palette.of(Theme.of(context).brightness);
+    final Color fg = switch (tone) {
+      _ActionTone.primary => Colors.white,
+      _ActionTone.danger => context.palette.fail,
+      _ActionTone.plain => pal.brand,
+    };
+    final Color bg = tone == _ActionTone.primary
+        ? MColors.blue600
+        : Colors.transparent;
+    final Color edge = switch (tone) {
+      _ActionTone.primary => Colors.transparent,
+      _ActionTone.danger => context.palette.fail.withValues(alpha: 0.55),
+      _ActionTone.plain => pal.textSecondary.withValues(alpha: 0.35),
+    };
+    return TextButton(
+      onPressed: onTap,
+      style: TextButton.styleFrom(
+        backgroundColor: bg,
+        foregroundColor: fg,
+        minimumSize: const Size(84, 48),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        tapTargetSize: MaterialTapTargetSize.padded,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+          side: BorderSide(color: edge),
         ),
-      );
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+          fontSize: 11,
+          letterSpacing: 1.0,
+          fontWeight: FontWeight.w700,
+          color: fg,
+        ),
+      ),
+    );
+  }
 }
+
+/// What an action on a project row is for. The colour is the only difference
+/// between them, so it is named rather than passed as a bool.
+enum _ActionTone { plain, primary, danger }
