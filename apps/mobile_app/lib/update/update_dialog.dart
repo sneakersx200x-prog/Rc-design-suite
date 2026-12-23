@@ -211,12 +211,17 @@ class _UpdateDialogState extends State<UpdateDialog> {
     }
     return switch (_phase) {
       _Phase.offer => tr(
-        'A newer release is published. The app downloads it and opens the install screen.',
+        'A newer release is published. The app downloads it and opens the '
+        'install screen; Android needs one tap from you there, because no app '
+        'installs itself.',
       ),
       _Phase.downloading => tr('Downloading the update…'),
       _Phase.ready => tr('The update is downloaded. Install it to finish.'),
       _Phase.needsPermission => tr(
-        'Android needs your permission once: allow this app to install apps, then come back and press Install.',
+        'Android needs your permission once: allow this app to install apps, '
+        'then come back and press Install. The file comes from the same place '
+        'the app was installed from, so it replaces the old copy and keeps '
+        'your projects.',
       ),
       _Phase.failed => switch (_failure?.failure) {
         DownloadFailure.unsupported => tr(
@@ -305,10 +310,15 @@ class _UpdateDialogState extends State<UpdateDialog> {
         Text(
           percent.isEmpty
               ? tr('Starting the download…')
-              // Each side is its own run: an Arabic sentence around "7.0 MB"
-              // otherwise reorders the unit and the number, and the line reads
-              // as a size with the unit first.
-              : trf('{0} of {1}', [sym(_mb(_received)), sym(_mb(_total))]),
+              // The percentage first, because that is the number he asked for;
+              // the sizes follow so a slow connection can be read too. Each side
+              // is its own run: an Arabic sentence around "7.0 MB" otherwise
+              // reorders the unit and the number.
+              : trf('{0} · {1} of {2}', [
+                  sym(percent),
+                  sym(_mb(_received)),
+                  sym(_mb(_total)),
+                ]),
           style: _labelStyle,
         ),
       ],

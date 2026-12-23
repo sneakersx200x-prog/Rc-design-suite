@@ -999,12 +999,11 @@ const Map<String, String> _ar = {
   'Update required': 'تحديث مطلوب',
   'Installed': 'المثبَّت عندك',
   'Newest release': 'أحدث إصدار',
-  'A newer release is published. The app downloads it and opens the install screen.':
-      'نزل إصدار أحدث من التطبيق. التطبيق ينزّله ويفتح شاشة التثبيت.',
+  'A newer release is published. The app downloads it and opens the install screen; Android needs one tap from you there, because no app installs itself.': 'نزل إصدار أحدث من التطبيق. التطبيق ينزّله ويفتح شاشة التثبيت، وأندرويد محتاج ضغطة منك هناك، لأن مفيش تطبيق بيثبّت نفسه.',
   'Downloading the update…': 'بيتنزّل التحديث…',
   'The update is downloaded. Install it to finish.':
       'التحديث اتنزّل. ثبّته عشان يخلص.',
-  'Android needs your permission once: allow this app to install apps, then come back and press Install.': 'أندرويد محتاج إذن منك مرة واحدة: اسمح للتطبيق إنه يثبّت تطبيقات، وبعدين ارجع واضغط تثبيت.',
+  'Android needs your permission once: allow this app to install apps, then come back and press Install. The file comes from the same place the app was installed from, so it replaces the old copy and keeps your projects.': 'أندرويد محتاج إذن منك مرة واحدة: اسمح للتطبيق إنه يثبّت تطبيقات، وبعدين ارجع واضغط تثبيت. والملف من نفس المكان اللي اتثبّت منه التطبيق، فبيتثبت فوق القديم وبيحتفظ بمشاريعك.',
   'The update did not finish.': 'التحديث ما كمّلش.',
   'Download update': 'تحميل التحديث',
   'Downloading…': 'بيتنزّل…',
@@ -1026,6 +1025,12 @@ const Map<String, String> _ar = {
   'The release file is not there.': 'ملف الإصدار مش موجود.',
   'No room on the phone for it.': 'مفيش مساحة على الموبايل.',
   'The server answered with an error.': 'السيرفر رد بخطأ.',
+  // The line in Settings, which is the state and not the log.
+  'You are on the newest version · {0} · {1}':
+      'أنت على أحدث إصدار · {0} · الساعة {1}',
+  'A new version is published · {0} · {1}': 'فيه إصدار جديد · {0} · الساعة {1}',
+  // The download's own line: the percentage first, then the sizes.
+  '{0} · {1} of {2}': '{0} · {1} من {2}',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
