@@ -279,8 +279,11 @@ class ScheduleBlock extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  '${tr(schedule.kind)} · ${tr(schedule.basis)}'
-                  '${schedule.gap == null ? '' : ' · ${tr(schedule.gap!.label)}'}',
+                  [
+                    tr(schedule.kind),
+                    tr(schedule.basis),
+                    if (schedule.gap != null) tr(schedule.gap!.label),
+                  ].join(isArabic ? '، ' : ' · '),
                   style: TextStyle(
                     fontFamily: _family,
                     fontFamilyFallback: _fallback,

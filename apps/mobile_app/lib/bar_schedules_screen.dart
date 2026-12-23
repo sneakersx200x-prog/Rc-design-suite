@@ -174,6 +174,9 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
           ),
           const SizedBox(height: 10),
           Wrap(
+            // The chips are RTL inside; the strip itself has to start on the
+            // right for an Arabic reader, or the headline number arrives last.
+            textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
             spacing: 18,
             runSpacing: 6,
             children: [
@@ -273,7 +276,7 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
   Widget _closingNote() => Text(
     '${tr('A row that prints no number says which of these it is, in the label it carries:')} '
     '${GapKind.values.map((g) => '${tr(g.label)} - ${tr(g.description)}').join('; ')}. '
-    '${tr('None of these lengths carries an anchorage or a lap the app has not transcribed, and no count is typed in anywhere: each one is the element\'s own engine\'s.')}',
+    '${tr('None of these lengths carries an anchorage or a lap the app has not transcribed, and no count is typed in anywhere: each one comes from the element\'s own engine.')}',
     style: TextStyle(
       fontFamily: 'Manrope',
       fontFamilyFallback: const ['NotoSansArabic'],

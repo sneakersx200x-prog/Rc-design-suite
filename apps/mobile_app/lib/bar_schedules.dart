@@ -737,11 +737,7 @@ ElementSchedule stairGapSchedule() => ElementSchedule(
     ),
   ],
   notes: [
-    'Before a stair schedule can exist the module needs four things it does not have: the '
-        'flight geometry (going, riser, flights, clear width, waist thickness); the loads '
-        '(waist self-weight on the slope, finishes, live); the design itself (waist slab '
-        'bending and shear, or the landing beams if the stair is carried on them); and the '
-        'bar layout rules (the main bars of each flight, the distribution steel, and where a '
-        'bar stops at a landing).',
+    'A stair module would need four things the app does not have: the flight geometry, the '
+        'loads, the design itself, and the bar layout rules.',
   ],
 );

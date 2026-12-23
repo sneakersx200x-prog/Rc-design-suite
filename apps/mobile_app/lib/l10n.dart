@@ -501,8 +501,8 @@ const Map<String, String> _ar = {
   'SAMPLE INPUT': 'مدخلات عينة',
   'the app has no stair design, so there is no bar to count; his workbook designs stairs on tab 29 «السلالم Stairs», a real design sheet that cites 6-2-1-1-1, 6-2-1-2 and 6-2-1-3 (pages 6-3 to 6-7) and returns a verdict, so this is a gap in the app, not a feature the product never had':
       'التطبيق ليس عنده تصميم سلالم، فلا يوجد سيخ يُعد؛ وشيته يصمم السلالم على تبويب \u206829\u2069 «السلالم Stairs»، ورقة تصميم حقيقية تستشهد بـ \u20686-2-1-1-1\u2069 و\u20686-2-1-2\u2069 و\u20686-2-1-3\u2069 (ص \u20686-3\u2069 إلى \u20686-7\u2069) وتخرج حكماً، فهذه ثغرة في التطبيق لا خاصية لم تكن في المنتج',
-  'Before a stair schedule can exist the module needs four things it does not have: the flight geometry (going, riser, flights, clear width, waist thickness); the loads (waist self-weight on the slope, finishes, live); the design itself (waist slab bending and shear, or the landing beams if the stair is carried on them); and the bar layout rules (the main bars of each flight, the distribution steel, and where a bar stops at a landing).':
-      'قبل أن يوجد جدول سلالم يحتاج الموديول أربعة أشياء ليست فيه: هندسة القلبة (الدرج، القائمة، القلبات، العرض الصافي، سمك الخصر)؛ والأحمال (وزن الخصر على الميل، والتشطيبات، والحي)؛ والتصميم نفسه (انحناء وقص بلاطة الخصر، أو كمرات البسطة إذا كانت السلالم محمولة عليها)؛ وقواعد توزيع الحديد (أسياخ كل قلبة، وحديد التوزيع، وأين يقف السيخ عند البسطة).',
+  'A stair module would need four things the app does not have: the flight geometry, the loads, the design itself, and the bar layout rules.':
+      'موديول السلالم يحتاج أربعة أشياء ليست في التطبيق: هندسة القلبة، والأحمال، والتصميم نفسه، وقواعد توزيع الحديد.',
   'A row that prints no number says which of these it is, in the label it carries:':
       'السطر الذي لا يطبع رقماً يقول أي واحد من هؤلاء هو، في العلامة التي يحملها:',
   'the app has no design for that element yet, and the row names the workbook tab where his does design it':
@@ -513,8 +513,8 @@ const Map<String, String> _ar = {
       'العنصر مصمم، لكن محركه لا يختار حديداً لهذا التسليح',
   'the element is designed from a sample or a default input, not from this building':
       'العنصر مصمم من مدخل عينة أو مدخل افتراضي، لا من هذا المبنى',
-  'None of these lengths carries an anchorage or a lap the app has not transcribed, and no count is typed in anywhere: each one is the element\'s own engine\'s.':
-      'ولا طول من هذه الأطوال يحمل تثبيتاً أو تراكباً لم ينقله التطبيق، ولا عدد مكتوب بيد في أي مكان: كل واحد منها من محرك العنصر نفسه.',
+  'None of these lengths carries an anchorage or a lap the app has not transcribed, and no count is typed in anywhere: each one comes from the element\'s own engine.':
+      'ولا طول من هذه الأطوال يحمل تثبيتاً أو تراكباً لم ينقله التطبيق، ولا عدد مكتوب بيد في أي مكان: كل واحد منها يأتي من محرك العنصر نفسه.',
   'Link length: two sides each way inside a {0} mm cover, plus a 10 d hook at each end, the same rule the column engine uses for its stirrups.':
       'طول الكانة: ضلعان في كل اتجاه داخل غطاء \u2068{0}\u2069 مم، زائد خطاف \u206810 d\u2069 في كل نهاية، وهي القاعدة نفسها التي يستخدمها محرك الأعمدة لكاناته.',
   'The count is one column of this group: {0} bars on one face and {1} on the other, {2} in all.':
@@ -528,7 +528,7 @@ const Map<String, String> _ar = {
   'The cap\'s bottom bars are counted in one direction only: the engine sizes one direction, and a second direction would be a number this file invented.':
       'حديد القاع محسوب في اتجاه واحد فقط: المحرك يصمم اتجاهاً واحداً، واتجاه ثانٍ سيكون رقماً من تأليف هذا الملف.',
   'The top marks are two strips, one at each support the bars serve, so the count of a top row is the strip count times two.':
-      'حديد العلو شريحتان، واحدة عند كل ركيزة يخدمها الحديد، فعدد سطر العلو هو عدد الشريحة مضروباً في اثنين.',
+      'حديد العلو شريحتان، واحدة عند كل ركيزة يخدمها الحديد، فعدد سطر العلو ضعف عدد الشرائح.',
   'This cap is the app\'s sample input, not a cap in the building: the app has no pile-cap geometry from the model yet, so these bars are the engine\'s answer for that sample and do not pass for the building\'s own.':
       'هذه القاعدة مدخل عينة داخل التطبيق، لا قاعدة في المبنى: التطبيق ليس عنده هندسة قاعدة خازوقية من الموديل بعد، فهذا الحديد جواب المحرك عن تلك العينة ولا يصلح أن يمر كأنه حديد المبنى.',
   'neither product designs a tank: his workbook has no tank design sheet at all, only an isolated calculator inside tab 23 «Engineering Formula Library» whose own header says it reads from and feeds nothing (tab 26 «Chart» displays it and tab 16 «القطاعات Sections» draws it). There is nothing to schedule in either product, and no number is invented for it':
