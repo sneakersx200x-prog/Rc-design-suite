@@ -312,9 +312,12 @@ class WallsEngine {
       if (capped) qMax = cap;
       final area = i.t * i.lw; // gross wall section, mm2
       final qAct = qU * 1000.0 / area; // MPa
-      // A wall with the required ductility takes 1.25× the seismic shear and
-      // ignores the concrete in its critical region (p.6-93 ب و ج).
-      final demand = ductile ? 1.25 * qAct : qAct;
+      // cl 6-8-3-5-b on printed 6-93: a wall with the required ductility is
+      // designed for one and a half times the shear computed from the seismic
+      // loads, and ignores the concrete in its critical region (ب و ج there).
+      // It was 1.25, which left every ductile wall 16.7 percent under the
+      // clause's demand, on the unsafe side.
+      final demand = ductile ? 1.5 * qAct : qAct;
       final capacity = ductile ? steelTerm : qMax;
       final ok = demand <= capacity;
       out.add(
