@@ -70,7 +70,8 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     setState(() {
       _projects = list;
       _loaded = true;
-      if (why != null) _renameNote = trf('the list could not be read: {0}', [why]);
+      if (why != null)
+        _renameNote = trf('the list could not be read: {0}', [why]);
     });
   }
 
@@ -136,7 +137,23 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       ),
     );
     if (!confirmed(ok)) return;
-    await _store.delete(p);
+    try {
+      await _store.delete(p);
+    } on StorageFailure catch (e) {
+      if (!mounted) return;
+      setState(() => _renameNote = '${e.cause}');
+      return;
+    }
+    // The open project may be the one just deleted. Everything downstream reads
+    // it - the model, the sheets, the report - and a screen left holding a
+    // project whose file is gone reads a project that is not there, which is a
+    // crash and not a message. It is cleared here, in the same step that removes
+    // the file, and the app goes back to having no project open.
+    if (identical(p, AppState.instance.project)) {
+      AppState.instance.project = null;
+      AppState.instance.startedOnOpen = false;
+      AppState.instance.revision.value++;
+    }
     await _refresh();
   }
 
