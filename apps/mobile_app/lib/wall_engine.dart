@@ -32,6 +32,7 @@ class WallInput {
     this.height,
     this.lf,
     this.bracing,
+    this.support,
     this.rhoPct,
     this.puKn,
     this.m2Knm,
@@ -51,8 +52,18 @@ class WallInput {
   /// H (mm), row E.
   final double? height;
 
-  /// Lf (mm), row F, the laterally supported length.
+  /// Lf (mm), row F. Its meaning depends on the support case in [support]:
+  /// the clear distance between horizontal supports (Lf2, eq 6-54) when the
+  /// wall has more than one, or the clear distance from the single support to
+  /// the free edge of the wall (Lf1, eq 6-55) when it has one. The code does not
+  /// compare the two; the case is a property of the wall, not of the number.
   final double? lf;
+
+  /// Which support case the wall is in: 1 = more than one horizontal support
+  /// (eq 6-54 on H/Lf2), 2 = a single support wall (eq 6-55 on H/Lf1). Null
+  /// until the user chooses: nothing in the numbers can decide it, so it has no
+  /// default.
+  final int? support;
 
   /// تقييد 1/2, row G: 1 = restrained at both ends, 2 = free to rotate.
   final int? bracing;

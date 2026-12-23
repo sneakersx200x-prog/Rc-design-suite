@@ -63,6 +63,7 @@ List<WallInput>? projectWalls() {
             height: (e['H'] as num?)?.toDouble(),
             lf: (e['Lf'] as num?)?.toDouble(),
             bracing: (e['bracing'] as num?)?.toInt(),
+            support: (e['support'] as num?)?.toInt(),
             rhoPct: (e['rho'] as num?)?.toDouble(),
             puKn: (e['Pu'] as num?)?.toDouble(),
             m2Knm: (e['M2'] as num?)?.toDouble(),
@@ -90,6 +91,7 @@ void saveWalls(List<WallInput> walls) {
           'H': w.height,
           'Lf': w.lf,
           'bracing': w.bracing,
+          'support': w.support,
           'rho': w.rhoPct,
           'Pu': w.puKn,
           'M2': w.m2Knm,
@@ -111,6 +113,7 @@ const List<WallInput> demoWalls = [
     height: 3000,
     lf: 3000,
     bracing: 1,
+    support: 1,
     rhoPct: 0.6,
     puKn: 800,
     m2Knm: 120,
@@ -124,6 +127,7 @@ const List<WallInput> demoWalls = [
     height: 3000,
     lf: 3000,
     bracing: 2,
+    support: 1,
     rhoPct: 0.6,
     puKn: 1500,
     m2Knm: 90,
@@ -137,6 +141,7 @@ const List<WallInput> demoWalls = [
     height: 3100,
     lf: 3100,
     bracing: 1,
+    support: 1,
     rhoPct: 0.8,
     puKn: 2600,
     m2Knm: 220,
@@ -150,6 +155,7 @@ const List<WallInput> demoWalls = [
     height: 3000,
     lf: 3000,
     bracing: 1,
+    support: 1,
     puKn: 900,
     m2Knm: 100,
     m1Knm: 40,
@@ -213,7 +219,8 @@ class _WallsScreenState extends State<WallsScreen> {
         lf == null ||
         n == null ||
         m == null ||
-        rho == null) {
+        rho == null ||
+        w.support == null) {
       return null;
     }
     return guide.WallInput(
@@ -222,7 +229,11 @@ class _WallsScreenState extends State<WallsScreen> {
       lw: lw,
       lf: lf,
       braced: w.bracing == 1,
-      support: lf < hw ? guide.Support.multiple : guide.Support.single,
+      // The case is the wall's own property, chosen on the input screen. The
+      // code splits eq 6-54 (more than one horizontal support, H/Lf2) from
+      // eq 6-55 (a single support wall, H/Lf1) on the arrangement, and the two
+      // Lf's mean different things, so nothing here is derived from a number.
+      support: w.support == 1 ? guide.Support.multiple : guide.Support.single,
       n: n,
       m: m,
       rho: rho,

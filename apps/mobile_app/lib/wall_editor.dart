@@ -37,6 +37,8 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
   late final _length = TextEditingController(text: _t0(widget.wall?.length));
   late final _height = TextEditingController(text: _t0(widget.wall?.height));
   late final _lf = TextEditingController(text: _t0(widget.wall?.lf));
+  int? _supportCase;
+
   late final _bracing = TextEditingController(
     text: _t0(widget.wall?.bracing?.toDouble()),
   );
@@ -87,12 +89,62 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
           height: _num(_height),
           lf: _num(_lf),
           bracing: _num(_bracing)?.toInt(),
+          support: _supportCase,
           rhoPct: _num(_rho),
           puKn: _num(_pu),
           m2Knm: _num(_m2),
           m1Knm: _num(_m1),
           k: _num(_k),
         ),
+      ),
+    );
+  }
+
+  /// The support case is the wall's own property, and the code splits on it
+  /// (eq 6-54 for more than one horizontal support, eq 6-55 for a single
+  /// support wall). Nothing in the numbers decides it, so it starts unset and
+  /// the screen asks.
+  Widget _caseChoice() {
+    final options = [
+      (1, tr('More than one horizontal support')),
+      (2, tr('A single support wall')),
+    ];
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            tr('Support case'),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
+              color: Sheet.p.ink,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final o in options)
+                ChoiceChip(
+                  label: Text(
+                    o.$2,
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontSize: 9.5,
+                    ),
+                  ),
+                  selected: _supportCase == o.$1,
+                  onSelected: (_) => setState(() => _supportCase = o.$1),
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -193,7 +245,22 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
             _field(tr('t'), _t, 'mm', 'C'),
             _field(tr('L'), _length, 'mm', 'D'),
             _field(tr('H'), _height, 'mm', 'E'),
-            _field(tr('Lf'), _lf, 'mm', 'F'),
+            _caseChoice(),
+            _field(
+              tr(
+                _supportCase == 2 ? 'Lf1' : (_supportCase == 1 ? 'Lf2' : 'Lf'),
+              ),
+              _lf,
+              'mm',
+              'F',
+              hint: tr(
+                _supportCase == 2
+                    ? 'the clear distance from the single support to the free edge of the wall'
+                    : _supportCase == 1
+                    ? 'the clear distance between horizontal supports'
+                    : 'choose the support case first: the distance means a different thing in each',
+              ),
+            ),
             _field(tr('bracing'), _bracing, '1 / 2', 'G'),
             _field(tr('rho'), _rho, '%', 'H'),
             _field(tr('Pu'), _pu, 'kN', 'I'),
@@ -230,81 +297,108 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
     String label,
     TextEditingController c,
     String unit,
-    String cell,
-  ) => Padding(
+    String cell, {
+    String? hint,
+  }) => Padding(
     padding: const EdgeInsets.only(bottom: 6),
-    child: Row(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(
-          width: 66,
-          child: Text(
-            label,
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
-              fontSize: 10,
-              color: Sheet.p.muted,
-            ),
-          ),
-        ),
-        Expanded(
-          child: Container(
-            height: 32,
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(7),
-              color: Sheet.p.fill.withValues(alpha: 0.05),
-              border: Border.all(color: Sheet.p.fill.withValues(alpha: 0.14)),
-            ),
-            child: TextField(
-              controller: c,
-              cursorColor: Sheet.p.ink,
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
-                fontSize: 11,
-                color: Sheet.p.ink,
-              ),
-              decoration: const InputDecoration(
-                isDense: true,
-                filled: false,
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                contentPadding: EdgeInsets.zero,
-              ),
-            ),
-          ),
-        ),
-        SizedBox(
-          width: 56,
-          child: Padding(
-            padding: const EdgeInsets.only(left: 6),
+        _fieldRow(label, c, unit, cell),
+        if (hint != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 2, left: 66, right: 8),
             child: Text(
-              unit,
+              hint,
               style: TextStyle(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: const ['NotoSansArabic'],
                 fontSize: 8.5,
+                height: 1.35,
                 color: Sheet.p.muted,
               ),
             ),
           ),
+      ],
+    ),
+  );
+
+  Widget _fieldRow(
+    String label,
+    TextEditingController c,
+    String unit,
+    String cell,
+  ) => Row(
+    children: [
+      SizedBox(
+        width: 66,
+        child: Text(
+          label,
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 10,
+            color: Sheet.p.muted,
+          ),
         ),
-        SizedBox(
-          width: 26,
-          child: Text(
-            cell,
-            textAlign: TextAlign.right,
+      ),
+      Expanded(
+        child: Container(
+          height: 32,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(7),
+            color: Sheet.p.fill.withValues(alpha: 0.05),
+            border: Border.all(color: Sheet.p.fill.withValues(alpha: 0.14)),
+          ),
+          child: TextField(
+            controller: c,
+            cursorColor: Sheet.p.ink,
             style: TextStyle(
               fontFamily: 'Manrope',
               fontFamilyFallback: const ['NotoSansArabic'],
-              fontSize: 8,
-              color: Sheet.p.muted.withValues(alpha: 0.8),
+              fontSize: 11,
+              color: Sheet.p.ink,
+            ),
+            decoration: const InputDecoration(
+              isDense: true,
+              filled: false,
+              border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              contentPadding: EdgeInsets.zero,
             ),
           ),
         ),
-      ],
-    ),
+      ),
+      SizedBox(
+        width: 56,
+        child: Padding(
+          padding: const EdgeInsets.only(left: 6),
+          child: Text(
+            unit,
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 8.5,
+              color: Sheet.p.muted,
+            ),
+          ),
+        ),
+      ),
+      SizedBox(
+        width: 26,
+        child: Text(
+          cell,
+          textAlign: TextAlign.right,
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 8,
+            color: Sheet.p.muted.withValues(alpha: 0.8),
+          ),
+        ),
+      ),
+    ],
   );
 }

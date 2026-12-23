@@ -75,6 +75,9 @@ void main() {
     await tester.enterText(fields.at(7), '1200'); // Pu
     await tester.pumpAndSettle();
 
+    // The editor grew a support-case choice, so its foot is below the fold.
+    await tester.ensureVisible(find.text('Save the wall'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Save the wall'));
     await tester.pumpAndSettle();
 
@@ -110,6 +113,8 @@ void main() {
     await tester.tap(find.textContaining('W1').first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Edit'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Delete'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Delete'));
     await tester.pumpAndSettle();

@@ -630,6 +630,18 @@ const Map<String, String> _ar = {
   'Panel table': 'جدول البلاطات',
   'Name': 'الاسم',
   'Walls': 'الحوائط',
+  'Support case': 'حالة الاستناد',
+  'More than one horizontal support': 'أكثر من دعامة أفقية',
+  'A single support wall': 'حائط بدعامة واحدة',
+  'Lf1': 'Lf1',
+  'Lf2': 'Lf2',
+  'the clear distance from the single support to the free edge of the wall':
+      'المسافة الصافية من الدعامة الواحدة إلى الحافة الحرة للحائط',
+  'the clear distance between horizontal supports':
+      'المسافة الصافية بين الدعامات الأفقية',
+  'choose the support case first: the distance means a different thing in each':
+      'اختر حالة الاستناد الأول: المسافة معناها مختلف في كل حالة',
+
   'Design guide: the fifteen wall steps, each with its clause and its page':
       'دليل التصميم: خطوات الحائط الخمسة عشر، كل خطوة ببندها وصفحتها',
   '{0} WALLS': 'الحوائط {0}',
