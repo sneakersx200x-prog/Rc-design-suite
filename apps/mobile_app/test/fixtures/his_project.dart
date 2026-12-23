@@ -107,7 +107,7 @@ const String hisProjectName = 'His building - from his workbook';
 /// intersections, five storeys of 15.5 m, his loads, his materials.
 HisProject hisProject() {
   const loads = LoadModel(
-    slabSelfKnm2: 3.500, // Loads C27
+    slabThicknessM: 0.140, // Slabs I11: 140 mm, Loads C27 = 3.500 kN/m2
     sdlKnm2: 3.395, // Loads C25
     liveKnm2: 2.000, // Loads C30
     deadFactor: 1.400, // Tables C9

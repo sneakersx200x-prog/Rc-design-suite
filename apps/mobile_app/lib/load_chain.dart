@@ -27,6 +27,7 @@
 import 'dart:math' as math;
 
 import 'building_model.dart';
+import 'load_model.dart';
 
 enum ChainKind { panel, beam, column, footing, soil, selfWeight }
 
@@ -160,6 +161,7 @@ class LoadChain {
     required this.footings,
     required this.openingAreaM2,
     required this.selfWeightKN,
+    this.loads,
   });
 
   /// The largest difference treated as arithmetic noise rather than a leak. A
@@ -178,6 +180,10 @@ class LoadChain {
   /// The area the holes took out of the floors, and the columns' own weight.
   final double openingAreaM2;
   final double selfWeightKN;
+
+  /// The loads the areal figure is built from: the slab's self weight, the
+  /// finishes, and the live load. Null when the chain was given only a total.
+  final LoadModel? loads;
 
   ChainElement? element(String id) {
     for (final e in elements) {
@@ -347,6 +353,9 @@ class LoadChain {
     /// counted, and the chain says so rather than adding a zero.
     Map<String, double> columnLengthsM = const {},
     double concreteKnm3 = 25,
+    /// The loads the areal figure is made of, so the screen can print the three
+    /// lines separately instead of one total nobody can take apart.
+    LoadModel? loads,
   }) {
     final xs = model.xLines, ys = model.yLines;
     final nx = model.xSpans.length, ny = model.ySpans.length;
@@ -688,6 +697,7 @@ class LoadChain {
       footings: footings,
       openingAreaM2: openingArea,
       selfWeightKN: selfWeight.values.fold(0.0, (a, b) => a + b),
+      loads: loads,
     );
   }
 

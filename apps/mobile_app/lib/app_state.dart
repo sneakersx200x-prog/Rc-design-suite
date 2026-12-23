@@ -189,7 +189,9 @@ class AppState {
         stairJ: p.numbers('model', 'stair', const []).length == 2
             ? p.numbers('model', 'stair', const [])[1].round()
             : null,
-        designLoadKnm2: p.number('model', 'designLoadKnm2', 12.853),
+        // The areal load is the loads screen's own chain, computed from the
+        // thickness, the finishes and the live load. It is not a stored total.
+        loads: loads,
       ),
     );
   }
@@ -329,7 +331,10 @@ class AppState {
   /// The project's one load model, read from the project and written back
   /// through [setLoad] so every screen sees the same loads.
   LoadModel get loads => LoadModel(
-    slabSelfKnm2: number('loads', 'slabSelf', 3.500),
+    // The self weight is not read from a stored number: it follows the slab
+    // thickness this project holds, so a thicker slab is a heavier one on
+    // every screen that carries a load.
+    slabThicknessM: number('model', 'slabThicknessM', 0.14),
     sdlKnm2: number('loads', 'sdl', 3.395),
     liveKnm2: number('loads', 'live', 2.000),
     deadFactor: number('loads', 'deadFactor', 1.400),
@@ -433,6 +438,7 @@ class AppState {
       m,
       footings: footings,
       columnLengthsM: lengths,
+      loads: loads,
     );
   }
 

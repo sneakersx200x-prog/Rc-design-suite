@@ -94,11 +94,36 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
             unit: 'm2',
             source: 'every panel, once',
           ),
+          if (chain.loads != null) ...[
+            SheetValue(
+              label: 'Slab self weight',
+              value: chain.loads!.slabSelfKnm2.toStringAsFixed(3),
+              unit: 'kN/m2',
+              source:
+                  'thickness ${(chain.loads!.slabThicknessM * 1000).toStringAsFixed(0)} mm '
+                  'x ${chain.loads!.concreteKnm3.toStringAsFixed(0)} kN/m3',
+            ),
+            SheetValue(
+              label: 'Finishes, partitions, plaster',
+              value: chain.loads!.sdlKnm2.toStringAsFixed(3),
+              unit: 'kN/m2',
+              source: 'an input, not computed here',
+            ),
+            SheetValue(
+              label: 'Live load',
+              value: chain.loads!.liveKnm2.toStringAsFixed(3),
+              unit: 'kN/m2',
+              source: 'an input, not computed here',
+            ),
+          ],
           SheetValue(
             label: 'Areal design load',
             value: chain.arealKNm2.toStringAsFixed(3),
             unit: 'kN/m2',
-            source: 'the Loads screen',
+            source: chain.loads == null
+                ? 'the Loads screen'
+                : '1.4 x ${chain.loads!.totalDeadKnm2.toStringAsFixed(3)} dead '
+                      '+ 1.6 x ${chain.loads!.liveKnm2.toStringAsFixed(3)} live',
           ),
           SheetValue(
             label: 'Area of holes in the floors',

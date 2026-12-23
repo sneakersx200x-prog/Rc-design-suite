@@ -13,7 +13,8 @@
 
 class LoadModel {
   const LoadModel({
-    this.slabSelfKnm2 = 3.500,
+    this.slabThicknessM = 0.14,
+    this.concreteKnm3 = 25,
     this.sdlKnm2 = 3.395,
     this.liveKnm2 = 2.000,
     this.deadFactor = 1.400,
@@ -21,8 +22,17 @@ class LoadModel {
     this.wallKnm = 11.024,
   });
 
-  /// His Loads C27: 140 mm of concrete at 25.
-  final double slabSelfKnm2;
+  /// The slab's thickness, which is the input the self weight is computed
+  /// from. It used to be a stored 3.500 kN/m2: change the thickness on the
+  /// plan and the load did not move, which is the one thing a load model must
+  /// not do.
+  final double slabThicknessM;
+
+  /// kN/m3, his Inputs C30.
+  final double concreteKnm3;
+
+  /// His Loads C27, computed: 140 mm of concrete at 25 gives 3.500.
+  double get slabSelfKnm2 => slabThicknessM * concreteKnm3;
 
   /// His Loads C25: flooring 1.995 + soffit plaster 0.400 + partitions and
   /// extra 1.000.
@@ -45,14 +55,14 @@ class LoadModel {
   double get factoredKnm2 => deadFactor * totalDeadKnm2 + liveFactor * liveKnm2;
 
   LoadModel copyWith({
-    double? slabSelfKnm2,
+    double? slabThicknessM,
     double? sdlKnm2,
     double? liveKnm2,
     double? deadFactor,
     double? liveFactor,
     double? wallKnm,
   }) => LoadModel(
-    slabSelfKnm2: slabSelfKnm2 ?? this.slabSelfKnm2,
+    slabThicknessM: slabThicknessM ?? this.slabThicknessM,
     sdlKnm2: sdlKnm2 ?? this.sdlKnm2,
     liveKnm2: liveKnm2 ?? this.liveKnm2,
     deadFactor: deadFactor ?? this.deadFactor,
