@@ -225,34 +225,38 @@ class ColumnDxf {
       // Left of the elevation, below the height dimension: the right side is
       // where the section's own dimensions print.
       final noteX = x - 820;
-      doc.line(
-        x,
+      final endSpacing = drawing.linkSpacingEndMm;
+      final midSpacing = drawing.linkSpacingMidMm;
+      // Each note says which zone it belongs to, in words. "100/200" on its own
+      // leaves the reader to guess where the 100 is, and the zone is the whole
+      // point of two spacings: a link at 100 is confinement, at 200 it is not.
+      void note(double atY, String spacing, String where) {
+        doc.line(x, atY, noteX + 300, atY, layer: DxfLayers.dims);
+        doc.text(
+          spacing,
+          x: noteX,
+          y: atY - 20,
+          heightMm: 60,
+          layer: DxfLayers.text,
+        );
+        doc.text(
+          where,
+          x: noteX,
+          y: atY - 105,
+          heightMm: 55,
+          layer: DxfLayers.text,
+        );
+      }
+
+      note(
         y + endZone / 2,
-        noteX + 300,
-        y + endZone / 2,
-        layer: DxfLayers.dims,
+        'phi ${_whole(drawing.linkDiaMm)} @ ${_whole(endSpacing)}',
+        'top & bottom, Lc = ${_whole(group.confineLengthMm)}',
       );
-      doc.text(
-        'phi ${_whole(drawing.linkDiaMm)} @ ${_whole(drawing.linkSpacingEndMm)}',
-        x: noteX,
-        y: y + endZone / 2 - 25,
-        heightMm: 60,
-        layer: DxfLayers.text,
-      );
-      final midAt = y + view.breakStartDrawnMm / 2;
-      doc.line(
-        x,
-        midAt,
-        noteX + 300,
-        midAt,
-        layer: DxfLayers.dims,
-      );
-      doc.text(
-        'phi ${_whole(drawing.linkDiaMm)} @ ${_whole(drawing.linkSpacingMidMm)}',
-        x: noteX,
-        y: midAt - 25,
-        heightMm: 60,
-        layer: DxfLayers.text,
+      note(
+        y + view.breakStartDrawnMm / 2,
+        'phi ${_whole(drawing.linkDiaMm)} @ ${_whole(midSpacing)}',
+        'between (middle)',
       );
     }
 
@@ -479,6 +483,17 @@ class ColumnDxf {
     line('${drawing.mark}   ${drawing.sectionLabel}', size: 140);
     line('MAIN: ${drawing.mainBarsPrinted}');
     line('LINKS: ${drawing.linksPrinted}');
+    // The row's two spacings, each said in the zone it applies to. The row
+    // itself stays the schedule's own cell, so the sheet and the schedule
+    // cannot disagree; this is the sheet explaining what the cell means.
+    if (drawing.linkSpacingEndMm != drawing.linkSpacingMidMm) {
+      line(
+        '   @ ${_whole(drawing.linkSpacingEndMm)} at top & bottom over '
+        'Lc = ${_whole(group.confineLengthMm)}',
+        size: 65,
+      );
+      line('   @ ${_whole(drawing.linkSpacingMidMm)} between', size: 65);
+    }
     line('As = ${drawing.asPrinted} mm2   BARS: ${drawing.barCount}');
   }
 
