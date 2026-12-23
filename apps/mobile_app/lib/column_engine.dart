@@ -116,7 +116,13 @@ class ColumnsConfig {
   double get fyd => fy / 1.15;
 
   /// Loads!C14, the balanced depth ratio the sheet uses for its bilinear point.
-  double get balancedRatio => 0.63302752293578;
+  ///
+  /// Derived rather than frozen: with epsilon_cu = 0.003 and Es = 200000, the
+  /// balanced ratio is 0.003*Es / (0.003*Es + fy/gamma_s). At fy 400 that is
+  /// 0.6330275229357798, which is his C14 to the digits he prints; at 280 it is
+  /// 0.7163 and at 500 it is 0.5673, so a column at another grade was being
+  /// given the fy 400 point.
+  double get balancedRatio => 0.003 * 200000 / (0.003 * 200000 + fy / 1.15);
 
   /// Loads!C13, the block depth factor.
   double get blockFactor => 0.8;

@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'k_limits.dart';
+
 import 'beam_engine.dart';
 import 'cover_inputs.dart';
 import 'continuous_beam.dart';
@@ -227,7 +229,8 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
     }
     final v = deflection < 400 ? 400.0 : (deflection / 50).ceil() * 50.0;
     const bmKstr = 0.8;
-    const kLim = 0.223232;
+    // K_lim from the grade, not frozen at the fy 400 value.
+    final kLim = kKlimFor(inp.fy);
     final fcd = 0.67 * inp.fcu / 1.5;
     final m = mu > asNeg ? mu : asNeg;
     final dReq = math.sqrt(m * 1000000 / (bmKstr * kLim * fcd * 250.0));

@@ -1,4 +1,5 @@
 import 'slab_engine.dart';
+import 'k_limits.dart';
 
 // ---- beam flexure and shear, rectangular section (Beams rows 8..93) --------
 // Transcribed: AN8 d = t - cov_b - d_bs - d_bb/2;
