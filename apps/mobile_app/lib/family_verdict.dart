@@ -139,6 +139,17 @@ class FamilyVerdictStrip extends StatelessWidget {
               spacing: 8,
               runSpacing: 2,
               children: [
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 11,
+                    height: 1.3,
+                    fontWeight: FontWeight.w700,
+                    color: verdict.color,
+                  ),
+                ),
                 for (final c in verdict.chips)
                   Text(
                     '${c.$1}: ${c.$2}',

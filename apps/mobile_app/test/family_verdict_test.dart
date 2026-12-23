@@ -79,7 +79,7 @@ void main() {
 
     await show(FamilyVerdict.of(List.filled(12, _unverified)), '12 footings');
     expect(find.text('OPEN'), findsOneWidget);
-    expect(find.textContaining('OPEN 12'), findsOneWidget);
+    expect(find.textContaining('OPEN: 12'), findsOneWidget);
     expect(find.textContaining('12 footings'), findsOneWidget);
 
     await show(
@@ -88,14 +88,14 @@ void main() {
     );
     expect(find.text('FAIL'), findsOneWidget);
     expect(
-      find.textContaining('OPEN 11'),
+      find.textContaining('OPEN: 11'),
       findsOneWidget,
       reason: 'a failure must not hide the rows beside it',
     );
 
     await show(FamilyVerdict.of(List.filled(5, _verified)), '5 footings');
     expect(find.text('CLEAN'), findsOneWidget);
-    expect(find.textContaining('CLEAN 5'), findsOneWidget);
+    expect(find.textContaining('CLEAN: 5'), findsOneWidget);
   });
 
   testWidgets('the footings screen shows its family as OPEN, not CLEAN', (
@@ -113,7 +113,7 @@ void main() {
       findsWidgets,
       reason: 'twelve footings pass bearing and none has a verified model',
     );
-    expect(find.textContaining('OPEN 12'), findsOneWidget);
+    expect(find.textContaining('OPEN: 12'), findsOneWidget);
     expect(find.text('CLEAN'), findsNothing);
   });
 
