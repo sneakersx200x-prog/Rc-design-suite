@@ -115,48 +115,54 @@ void main() {
       expect(b.ratio, closeTo(95.607877207133 / 1675, 1e-12));
     });
 
-    test('A2 larger than A1 raises the capacity by sqrt(A2/A1), capped at 2', () {
-      final b = bearingAtSupport(
-        reactionKN: 100,
-        fcu: 30,
-        bearingLengthMm: 500,
-        beamWidthMm: 250,
-        // A1 is 125000, so A2 = 250000 is twice it and the factor is sqrt(2).
-        resistingAreaMm2: 250000,
-      );
-      expect(b.areaFactor, closeTo(math.sqrt(2), 1e-12));
-      expect(b.capacityKN, closeTo(1675 * math.sqrt(2), 1e-9));
+    test(
+      'A2 larger than A1 raises the capacity by sqrt(A2/A1), capped at 2',
+      () {
+        final b = bearingAtSupport(
+          reactionKN: 100,
+          fcu: 30,
+          bearingLengthMm: 500,
+          beamWidthMm: 250,
+          // A1 is 125000, so A2 = 250000 is twice it and the factor is sqrt(2).
+          resistingAreaMm2: 250000,
+        );
+        expect(b.areaFactor, closeTo(math.sqrt(2), 1e-12));
+        expect(b.capacityKN, closeTo(1675 * math.sqrt(2), 1e-9));
 
-      final capped = bearingAtSupport(
-        reactionKN: 100,
-        fcu: 30,
-        bearingLengthMm: 500,
-        beamWidthMm: 250,
-        resistingAreaMm2: 1250000,
-      );
-      expect(capped.areaFactor, 2.0);
-      expect(capped.capacityKN, closeTo(3350, 1e-9));
-    });
+        final capped = bearingAtSupport(
+          reactionKN: 100,
+          fcu: 30,
+          bearingLengthMm: 500,
+          beamWidthMm: 250,
+          resistingAreaMm2: 1250000,
+        );
+        expect(capped.areaFactor, 2.0);
+        expect(capped.capacityKN, closeTo(3350, 1e-9));
+      },
+    );
 
-    test('a reaction over the capacity fails, and a small support lowers it', () {
-      // A 200 mm bearing length: A1 = 50000, capacity 670 kN.
-      final ok = bearingAtSupport(
-        reactionKN: 600,
-        fcu: 30,
-        bearingLengthMm: 200,
-        beamWidthMm: 250,
-      );
-      expect(ok.capacityKN, closeTo(670, 1e-9));
-      expect(ok.ok, isTrue);
-      final over = bearingAtSupport(
-        reactionKN: 700,
-        fcu: 30,
-        bearingLengthMm: 200,
-        beamWidthMm: 250,
-      );
-      expect(over.ok, isFalse);
-      expect(over.ratio, greaterThan(1));
-    });
+    test(
+      'a reaction over the capacity fails, and a small support lowers it',
+      () {
+        // A 200 mm bearing length: A1 = 50000, capacity 670 kN.
+        final ok = bearingAtSupport(
+          reactionKN: 600,
+          fcu: 30,
+          bearingLengthMm: 200,
+          beamWidthMm: 250,
+        );
+        expect(ok.capacityKN, closeTo(670, 1e-9));
+        expect(ok.ok, isTrue);
+        final over = bearingAtSupport(
+          reactionKN: 700,
+          fcu: 30,
+          bearingLengthMm: 200,
+          beamWidthMm: 250,
+        );
+        expect(over.ok, isFalse);
+        expect(over.ratio, greaterThan(1));
+      },
+    );
 
     test('the engine carries the verdict, and says when the support is not '
         'held', () {

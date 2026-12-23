@@ -386,16 +386,8 @@ class BeamLineScreen extends StatelessWidget {
             '${d.shearKN.toStringAsFixed(0)} kN at the face of a '
                 '${(d.columnWidthM * 1000).toStringAsFixed(0)} mm column  ·  ${d.shearLine}',
           ),
-          _line(
-            context.palette,
-            'Lateral slenderness',
-            d.lateralLine,
-          ),
-          _line(
-            context.palette,
-            'Bearing at the support',
-            d.bearingLine,
-          ),
+          _line(context.palette, 'Lateral slenderness', d.lateralLine),
+          _line(context.palette, 'Bearing at the support', d.bearingLine),
           _line(
             context.palette,
             'Stirrups, design',

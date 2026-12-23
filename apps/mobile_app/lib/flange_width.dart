@@ -88,7 +88,8 @@ class FlangeWidth {
   final FlangeSection section;
 
   /// The clause this width came from.
-  String get clause => section == FlangeSection.l ? flangeClauseL : flangeClause;
+  String get clause =>
+      section == FlangeSection.l ? flangeClauseL : flangeClause;
 
   /// ts >= 80 mm, checked rather than assumed.
   final bool tsOk;

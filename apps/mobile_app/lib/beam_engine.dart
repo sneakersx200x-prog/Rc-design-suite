@@ -97,7 +97,8 @@ class BearingAtSupport {
   final double reactionKN;
 
   bool get ok => reactionKN <= capacityKN;
-  double get ratio => capacityKN <= 0 ? double.infinity : reactionKN / capacityKN;
+  double get ratio =>
+      capacityKN <= 0 ? double.infinity : reactionKN / capacityKN;
 }
 
 BearingAtSupport bearingAtSupport({
