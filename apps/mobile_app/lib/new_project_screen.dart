@@ -133,7 +133,11 @@ class _NewProjectScreenState extends State<NewProjectScreen> {
           const SizedBox(height: Space.xs),
           Text(
             tr(
-              'These are his building\'s own numbers: three bays of 5 m one way and two of 6 m the other, five floors, 3.1 m storeys, and the areal load the Loads screen computes. They are a starting point, not a claim about your building. Change any of them.',
+              // The values are not repeated here. They are in the fields right
+              // below, and a sentence that lists them goes false the moment he
+              // edits one: it said "three bays of 5 m" over a field he had just
+              // changed to four.
+              'These are his building\'s own numbers, filled in below: the bays he measured, the floors, the storey height, and the areal load the Loads screen computes. They are a starting point, not a claim about your building. Change any of them.',
             ),
             style: Type.caption(p),
           ),
