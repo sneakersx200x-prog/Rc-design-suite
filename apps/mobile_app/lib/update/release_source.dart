@@ -24,7 +24,10 @@ const Duration kReleaseCheckTimeout = Duration(seconds: 6);
 
 /// How a fetch is made. The default is the real network; a test passes its own
 /// so the mapping from an answer to a result can be read without a phone.
-typedef ReleaseFetcher = Future<FetchBody> Function(String url, Duration timeout);
+typedef ReleaseFetcher = Future<FetchBody> Function(
+  String url,
+  Duration timeout,
+);
 
 /// Asks what the newest release is, and says why when it cannot find out.
 Future<ReleaseCheck> checkForLatestRelease({ReleaseFetcher? fetch}) async {

@@ -290,7 +290,10 @@ class _LastCheckLine extends StatelessWidget {
       case CheckFailure.unsupported:
         return t('not supported on this platform', 'مش مدعوم على المنصة دي');
       case CheckFailure.noVersion:
-        return t('it could not read its own version', 'مش قادر يقرأ إصدار التطبيق');
+        return t(
+          'it could not read its own version',
+          'مش قادر يقرأ إصدار التطبيق',
+        );
       default:
         return t('an unknown reason', 'سبب غير معروف');
     }

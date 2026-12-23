@@ -68,9 +68,7 @@ void main() {
     }
     final last = await CheckLog.read(intoPath: dir.path);
     expect(last!.version, '1.24.0');
-    final lines = await File(
-      '${dir.path}/${CheckLog.fileName}',
-    ).readAsLines();
+    final lines = await File('${dir.path}/${CheckLog.fileName}').readAsLines();
     expect(lines.length, CheckLog.keep);
   });
 
