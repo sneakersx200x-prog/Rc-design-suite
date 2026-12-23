@@ -109,7 +109,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
           ).build(),
         ),
       ],
-      tabs: const ['CHECKS', 'CAP', 'REINFORCEMENT', 'INPUTS'],
+      tabs: const ['CHECKS', 'CAP', 'BARS', 'INPUTS'],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
       children: switch (_tab) {

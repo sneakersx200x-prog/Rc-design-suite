@@ -884,7 +884,7 @@ PileCapResult designPileCap(PileCapInput input) {
         d.spacingX - input.bottomBarMm,
         'mm',
         note: tr(
-          'cl 7-3-7-1 floor against the clear spacing provided. No code maximum applies; the crack check holds the upper side.',
+          'cl 7-3-7-1 floor against the clear spacing provided, and the spacing clears it. No code maximum applies; the crack check holds the upper side.',
         ),
       ),
       check(
@@ -893,7 +893,8 @@ PileCapResult designPileCap(PileCapInput input) {
         input.exposureWmaxMm,
         'mm',
         note: tr(
-          'The tightest number on this cap, and what decides the bar size.',
+          'The tightest number on this cap, and what decides the bar size. '
+          'The margin to the limit is what is left above it.',
         ),
       ),
       check(
