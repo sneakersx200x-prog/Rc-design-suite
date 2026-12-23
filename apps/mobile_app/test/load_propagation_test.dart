@@ -64,17 +64,26 @@ void main() {
       // A beam: its share of the panel grows with the same 0.7.
       final inA = a.arrivingAt('B1').fold(0.0, (x, l) => x + l.loadKN);
       final inB = b.arrivingAt('B1').fold(0.0, (x, l) => x + l.loadKN);
-      expect(inB - inA, closeTo(6.25 * 0.7, 1e-6));
+      // The panel share grows by 6.25 x 0.7 = 4.375, and the beam's own weight
+      // falls by 0.25 x 0.02 x 25 x 5 = 0.625 over the same span: 3.75 net.
+      expect(inB - inA, closeTo(3.75, 1e-6));
       // A corner column, 7.5 m2: +5.25 kN a floor.
       // A column's reaction grows with the same 0.7 on the area it takes from
       // the two lines it ends.
       final colA = a.arrivingAt('C1').fold(0.0, (x, l) => x + l.loadKN);
       final colB = b.arrivingAt('C1').fold(0.0, (x, l) => x + l.loadKN);
-      // The reaction is linear in the areal load, so the column grows by the
-      // same 0.7/12.853 of itself.
-      expect(colB - colA, closeTo(colA * 0.7 / 12.853, 1e-6));
+      // Two effects, in opposite directions, and the chain carries both: the
+      // thicker slab adds 0.7 kN/m2 to what the column takes, and it also
+      // leaves 20 mm less beam below it, so the beam's own weight falls by
+      // 0.25 x 0.02 x 25 = 0.125 kN/m over the column's share of the line. The
+      // slab's part alone would be 4.375 kN; the beam's own weight takes back
+      // 0.859375 of it through the reaction, so the column ends up 3.515625
+      // heavier - the two effects, as the chain computes them.
+      expect(colB - colA, closeTo(3.515625, 1e-6));
       // The footing and the soil take the whole difference over five floors.
-      expect(b.soilTotalKN - a.soilTotalKN, closeTo(180 * 0.7 * 5, 1e-6));
+      // The slabs add 630 kN over five floors; the beams give back 34.6875 as
+      // the thicker slab takes depth out of them: 595.3125 reaches the soil.
+      expect(b.soilTotalKN - a.soilTotalKN, closeTo(595.3125, 1e-6));
       expect(a.differenceKN, closeTo(0, 1e-6));
       expect(b.differenceKN, closeTo(0, 1e-6));
     },

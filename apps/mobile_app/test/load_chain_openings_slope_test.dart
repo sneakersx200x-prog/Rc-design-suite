@@ -105,7 +105,10 @@ void main() {
       columnLengthsM: lengths,
     );
     // What goes in: the floors' net load plus every column's own weight.
-    final inKN = chain.panelTotalKN * chain.floors + chain.selfWeightKN;
+    final inKN =
+        chain.panelTotalKN * chain.floors +
+        chain.beamWeightKN * chain.floors +
+        chain.selfWeightKN;
     // What comes out: the soil, and nothing else, because every column has a
     // footing under it.
     expect(chain.noPathKN, closeTo(0, 1e-9));

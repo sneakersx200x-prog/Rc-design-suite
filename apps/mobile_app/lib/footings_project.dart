@@ -16,21 +16,6 @@ import 'building_model.dart';
 import 'footing_engine.dart';
 import 'load_chain.dart';
 
-/// Where the axial load on a footing came from. Four states, and they are not
-/// interchangeable: a footing designed on a number nobody can trace is the
-/// defect this exists to prevent.
-enum FootingLoadSource {
-  /// Read from the project's load chain, which is computed from the geometry.
-  chain,
-
-  /// The engineer typed it over the chain's number. Both numbers stay visible.
-  manualOverride,
-
-  /// The chain has no path to this column, so the typed number is used and
-  /// marked as not computed.
-  noPath,
-}
-
 class FootingColumn {
   FootingColumn({
     required this.code,
@@ -41,87 +26,26 @@ class FootingColumn {
     required this.mxKNm,
     required this.myKNm,
     this.dowelCount = 8,
-    this.chainPuKN,
-    this.chainAsOf = '',
-    this.manualOverride = false,
-    List<String>? linkedColumnCodes,
-    this.chainGap = '',
     this.momentsEntered = true,
-  }) : linkedColumnCodes = linkedColumnCodes ?? <String>[];
+  });
 
   final String code;
   FootingType type;
-
-  /// True while the two moments are the ones the model gave. False once the
-  /// engineer types over them, and the card says so rather than printing a
-  /// computed mark on a number that was not computed.
-  bool momentsEntered;
-
-  /// The value in the field. Used only when the chain does not govern.
   double puKN;
   double columnBMm, columnHMm;
   double mxKNm, myKNm;
   int dowelCount;
 
-  /// The load the chain gives this column, kN. Null where the chain has no path
-  /// to it - never zero, because zero is a load.
-  double? chainPuKN;
-
-  /// Which build or date of the chain the number came from, shown beside it.
-  String chainAsOf;
-
-  /// True once the engineer types over the chain's number.
-  bool manualOverride;
-
-  /// The column codes this footing carries, written by the engineer. A combined
-  /// footing lists several. Nothing here is inferred from position, row order or
-  /// a lookalike name: a wrong link is a footing carrying another column's load
-  /// and nobody would notice.
-  final List<String> linkedColumnCodes;
-
-  /// The linked codes the chain could not reach. Non-empty means the sum is
-  /// incomplete, and an incomplete sum is not used.
-  String chainGap;
-
-  /// No path first: a footing with no linked column, or one whose linked
-  /// columns the chain cannot all reach, is noPath whatever the engineer typed.
-  /// The typed number is then the only one there is, and it must not read as an
-  /// override of a number that does not exist.
-  FootingLoadSource get loadSource => chainPuKN == null
-      ? FootingLoadSource.noPath
-      : manualOverride
-      ? FootingLoadSource.manualOverride
-      : FootingLoadSource.chain;
-
-  /// The linked codes as one line: «C1-G1 + C1-G2» for a combined footing.
-  String get linkedLine =>
-      linkedColumnCodes.isEmpty ? '' : linkedColumnCodes.join(' + ');
-
-  /// The number the footing is designed on.
-  double get effectivePuKN =>
-      loadSource == FootingLoadSource.chain ? chainPuKN! : puKN;
-
-  /// One line for the screen: the source, and the other number where there is
-  /// one, so neither can hide.
-  String get loadLine => switch (loadSource) {
-    FootingLoadSource.chain =>
-      'من سلسلة الأحمال${chainAsOf.isEmpty ? '' : ' — $chainAsOf'}'
-          '${linkedColumnCodes.isEmpty ? '' : ' — ${linkedLine}'}',
-    FootingLoadSource.manualOverride =>
-      'manual override — السلسلة بتقول ${chainPuKN?.toStringAsFixed(0) ?? '—'} kN، '
-          'والمصمم عليه ${puKN.toStringAsFixed(0)} kN',
-    FootingLoadSource.noPath =>
-      linkedColumnCodes.isEmpty
-          ? 'no load path from the chain — مفيش عمود مربوط بالقاعدة، والرقم مكتوب بإيد '
-                'ومش محسوب'
-          : 'no load path from the chain — السلسلة مش واصلة لـ $chainGap '
-                '(${linkedLine})، والمجموع ناقص فمش مستخدم',
-  };
+  /// Whether the two moments are his numbers. A row the app made from the
+  /// model's own columns carries the chain's axial load and no moment, and it
+  /// says so: the footing is then designed for the axial load alone and the
+  /// screen calls it what it is. Zero is a moment; "not entered" is not.
+  bool momentsEntered;
 
   FootingInput toInput() => FootingInput(
     code: code,
     type: type,
-    puKN: effectivePuKN,
+    puKN: puKN,
     columnBMm: columnBMm,
     columnHMm: columnHMm,
     mxKNm: mxKNm,
@@ -199,7 +123,14 @@ class FootingsProject {
     config = _copyConfig(exposureClass: exposureClass);
   }
 
-  FootingsConfig _copyConfig({int? exposureClass}) {
+  /// Which cover rule the design follows. Off is his workbook's rule and the
+  /// default; on is the corrected Table 4-13 reading. The choice is his, and it
+  /// is held with the project so the sheet and the screen stay on one rule.
+  void setCorrectedCover(bool corrected) {
+    config = _copyConfig(correctedCover: corrected);
+  }
+
+  FootingsConfig _copyConfig({int? exposureClass, bool? correctedCover}) {
     return FootingsConfig(
       qAllow: config.qAllow,
       soilDensity: config.soilDensity,
@@ -211,6 +142,7 @@ class FootingsProject {
       concreteDensity: config.concreteDensity,
       exposureClass: exposureClass ?? config.exposureClass,
       coverOverrideMm: config.coverOverrideMm,
+      correctedCover: correctedCover ?? config.correctedCover,
       columnBarMm: config.columnBarMm,
       footingBarMm: config.footingBarMm,
       dowelCompressionFactor: config.dowelCompressionFactor,
@@ -254,8 +186,6 @@ class FootingsProject {
         // come back claiming a zero moment it never had.
         'moments': c.momentsEntered,
         'dowels': c.dowelCount,
-        'manualOverride': c.manualOverride,
-        'linkedColumns': c.linkedColumnCodes,
       },
   ];
 
@@ -289,10 +219,9 @@ class FootingsProject {
           mxKNm: (e['Mx'] as num?)?.toDouble() ?? 0,
           myKNm: (e['My'] as num?)?.toDouble() ?? 0,
           dowelCount: (e['dowels'] as num?)?.toInt() ?? 8,
-          manualOverride: e['manualOverride'] == true,
-          linkedColumnCodes: (e['linkedColumns'] as List?)
-              ?.whereType<String>()
-              .toList(),
+          // Absent means the file predates the flag, and its moments were
+          // typed by him: that is what the old screen only let him do.
+          momentsEntered: (e['moments'] as bool?) ?? true,
         ),
       );
     }
@@ -310,15 +239,7 @@ class FootingsProject {
     FootingType? type,
   }) {
     final c = columns[index];
-    if (puKN != null) {
-      c.puKN = puKN;
-      // Typing over the chain's number is an override, and it is said out loud
-      // rather than applied quietly.
-      // A column the chain cannot reach stays noPath: there is no number to
-      // override, so the typed value must not read as one.
-      c.manualOverride =
-          c.chainPuKN != null && (puKN - c.chainPuKN!).abs() > 1e-9;
-    }
+    if (puKN != null) c.puKN = puKN;
     if (mxKNm != null) c.mxKNm = mxKNm;
     if (myKNm != null) c.myKNm = myKNm;
     if (columnBMm != null) c.columnBMm = columnBMm;
@@ -327,67 +248,6 @@ class FootingsProject {
     if (type != null) c.type = type;
     // A moment he types is his, and the row stops calling itself axial only.
     if (mxKNm != null || myKNm != null) c.momentsEntered = true;
-  }
-
-  /// Take the axial loads from the project's load chain.
-  ///
-  /// [reader] returns null for a column the chain cannot reach; those columns
-  /// keep their typed number and are marked noPath, never zero and never
-  /// silently. A column the engineer has overridden keeps the override: the
-  /// chain's number is recorded beside it so both are visible, but the design
-  /// stays on what he typed until he clears it.
-  ///
-  /// Returns how many columns the chain answered.
-  int applyChain(LoadChainReader reader, {String asOf = ''}) {
-    var matched = 0;
-    for (final c in columns) {
-      if (c.linkedColumnCodes.isEmpty) {
-        c.chainPuKN = null;
-        c.chainGap = '';
-        continue;
-      }
-      final missing = <String>[];
-      var sum = 0.0;
-      for (final code in c.linkedColumnCodes) {
-        final load = reader.factoredAxialKN(code);
-        if (load == null) {
-          missing.add(code);
-        } else {
-          sum += load;
-        }
-      }
-      if (missing.isNotEmpty) {
-        // A sum over part of a combined footing understates the load, so it is
-        // not used at all: the footing reads noPath and names the codes.
-        c.chainPuKN = null;
-        c.chainGap = missing.join(' + ');
-        continue;
-      }
-      matched++;
-      c.chainPuKN = sum;
-      c.chainGap = '';
-      c.chainAsOf = asOf;
-    }
-    return matched;
-  }
-
-  /// Link a footing to the column codes it carries. The engineer types these;
-  /// nothing derives them.
-  void link(int index, List<String> codes) {
-    final c = columns[index];
-    c.linkedColumnCodes
-      ..clear()
-      ..addAll(codes.where((e) => e.trim().isNotEmpty).map((e) => e.trim()));
-    // A new link invalidates the number that came from the old one.
-    c.chainPuKN = null;
-    c.chainGap = '';
-  }
-
-  /// Drop every override, so the design returns to the chain.
-  void clearOverrides() {
-    for (final c in columns) {
-      if (c.chainPuKN != null) c.manualOverride = false;
-    }
   }
 
   /// A two-by-two grid: four interior columns, two edge, one corner, with the
@@ -433,35 +293,4 @@ class FootingsProject {
       dowelCount: 6,
     ),
   ];
-}
-
-/// What the footings need from the load chain, and nothing more.
-///
-/// The chain owns the geometry and the loads; the footings only ask one
-/// question per column - the factored axial load at the base, kN - and who
-/// answered it. An implementation that cannot reach a column returns null, not
-/// zero: a column with no load path is a gap to be shown, not a footing with no
-/// load.
-abstract class LoadChainReader {
-  /// The factored axial load at the top of the footing for one physical column,
-  /// already summed over the storeys. The chain aggregates; the footings never
-  /// add storeys up, because a missed storey is a silent understatement.
-  ///
-  /// Null where the chain cannot reach the column - never zero.
-  double? factoredAxialKN(String columnCode);
-
-  /// Which build or date of the chain is answering, printed beside the number.
-  String get asOf;
-}
-
-/// The chain that answers nothing: the state before the chain is wired, and the
-/// state in a test that does not build one. Every column reads noPath.
-class EmptyLoadChain implements LoadChainReader {
-  const EmptyLoadChain();
-
-  @override
-  double? factoredAxialKN(String columnCode) => null;
-
-  @override
-  String get asOf => '';
 }

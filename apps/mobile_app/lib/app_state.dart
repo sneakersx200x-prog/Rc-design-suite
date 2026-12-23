@@ -437,6 +437,12 @@ class AppState {
     valueRevision.value++;
   }
 
+  /// The wall the exterior beam lines carry, per square metre of elevation:
+  /// 25 cm of brick with plaster either side, which is the 12 to 13 kN/m2 he
+  /// states. It is one number here so a wall that changes is one edit, not a
+  /// search through the screens.
+  static const double wallKnm2 = 12.5;
+
   /// The load chain over this project: the model's own grid and areal load,
   /// with the footings the footings screen designed under it. One graph, so a
   /// screen that shows a column's load shows the load the beams gave it.
@@ -467,12 +473,21 @@ class AppState {
       final len = lv.columnLengthAt(c.xM, c.yM);
       if (len != null && len > 0) lengths[c.id] = len;
     }
+    // The wall on the exterior lines: 25 cm brick and plaster, which is the
+    // 12 to 13 kN/m2 he works to, and the clear height the levels give between
+    // one floor and the slab under the next.
+    final storeyTop = lv.storeyLevelM(1);
+    final clearHeight = storeyTop == null
+        ? 0.0
+        : storeyTop - (lv.groundFloorM ?? storeyTop) - m.slabThicknessM;
     return LoadChain.build(
       m,
       footings: footings,
       columnLengthsM: lengths,
       loads: loads,
       openings: openings,
+      wallKnm2: wallKnm2,
+      wallHeightM: clearHeight > 0 ? clearHeight : 0,
     );
   }
 
@@ -690,7 +705,7 @@ SlabSettings slabSettingsFromAppState() {
 /// same cover cannot drift apart: one store, one reader.
 CoverInputs coverInputsFromAppState() {
   final a = AppState.instance;
-  final c = CoverInputs(
+  return CoverInputs(
     slabMm: a.number('cover', 'slab', 20),
     beamMm: a.number('cover', 'beam', 25),
     columnMm: a.number('cover', 'column', 25),
@@ -721,8 +736,4 @@ CoverInputs coverInputsFromAppState() {
     ),
     beamContinuous: true,
   );
-  // The stair designs to the cover these checks decide, so the one reader of
-  // the covers is also the one place the stair's cover is refreshed.
-  StairsProject.shared.covers = c;
-  return c;
 }

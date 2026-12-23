@@ -14,6 +14,7 @@ void main() {
         exposureClass: exposure,
         fcu: fcu,
         footingBarMm: bar,
+        correctedCover: true,
       ).coverMm;
 
   test('the general column of the table, class by class', () {
@@ -36,19 +37,21 @@ void main() {
 
   test('the thickness follows the cover, on the seeded corner column', () {
     // 640 of dowel anchorage (40 x 16) + the cover + one bar diameter of 16.
-    FootingResult design(int exposure, {double fcu = 30}) =>
-        FootingsDesign(FootingsConfig(exposureClass: exposure, fcu: fcu), [
-          FootingInput(
-            code: 'C1',
-            type: FootingType.corner,
-            puKN: 481.9875,
-            columnBMm: 500,
-            columnHMm: 500,
-            mxKNm: 0,
-            myKNm: 0,
-            dowelCount: 8,
-          ),
-        ]).results.single;
+    FootingResult design(int exposure, {double fcu = 30}) => FootingsDesign(
+      FootingsConfig(exposureClass: exposure, fcu: fcu, correctedCover: true),
+      [
+        FootingInput(
+          code: 'C1',
+          type: FootingType.corner,
+          puKN: 481.9875,
+          columnBMm: 500,
+          columnHMm: 500,
+          mxKNm: 0,
+          myKNm: 0,
+          dowelCount: 8,
+        ),
+      ],
+    ).results.single;
 
     // 640 + 20 + 16 = 676 at class 1, f_cu 30.
     expect(design(1).thicknessMm, 676);
@@ -59,18 +62,21 @@ void main() {
     // 640 + 40 + 16 = 696 at class 4, f_cu 30.
     expect(design(4).thicknessMm, 696);
     // 640 + 45 + 16 = 701 on f_cu <= 25 at class 4.
-    final c4 = FootingsDesign(FootingsConfig(exposureClass: 4, fcu: 25), [
-      FootingInput(
-        code: 'C1',
-        type: FootingType.corner,
-        puKN: 481.9875,
-        columnBMm: 500,
-        columnHMm: 500,
-        mxKNm: 0,
-        myKNm: 0,
-        dowelCount: 8,
-      ),
-    ]).results.single;
+    final c4 = FootingsDesign(
+      FootingsConfig(exposureClass: 4, fcu: 25, correctedCover: true),
+      [
+        FootingInput(
+          code: 'C1',
+          type: FootingType.corner,
+          puKN: 481.9875,
+          columnBMm: 500,
+          columnHMm: 500,
+          mxKNm: 0,
+          myKNm: 0,
+          dowelCount: 8,
+        ),
+      ],
+    ).results.single;
     expect(c4.thicknessMm, 701);
   });
 }

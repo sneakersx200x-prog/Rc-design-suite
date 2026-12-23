@@ -57,7 +57,11 @@ void main() {
 
     // The schedule's single line is the deepest footing's level, which is the
     // one the project holds today.
-    expect(t(levels.topOfFootingM), t(levels.topOfFootingFor(0.681)));
+    // The schedule's line follows the deepest footing the project holds, which
+    // is now his sheet's 714 mm: 10.515 + 0.714 = 11.229.
+    final deepest = AppState.instance.deepestFootingThicknessM;
+    expect(t(levels.topOfFootingM), t(levels.topOfFootingFor(deepest)));
+    expect(t(levels.topOfFootingM), '+11.229');
   });
 
   testWidgets(

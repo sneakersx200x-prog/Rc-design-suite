@@ -19,7 +19,6 @@ import 'dxf/footing_dxf.dart';
 import 'report/export_button.dart';
 import 'report/footing_pdf.dart';
 import 'footing_engine.dart';
-import 'geotech_engine.dart';
 import 'footings_project.dart';
 import 'number_input.dart';
 
@@ -40,32 +39,7 @@ class _FootingScreenState extends State<FootingScreen> {
   /// engineer's own table is the input, the engine is the calculation, and the
   /// screen says which of the two it is showing.
   final FootingsProject _project = FootingsProject.shared;
-
-  /// The boreholes the geotech screen wrote. The footing and the recommendation
-  /// then read one pressure, not two.
-  BoreholesRead get _soil =>
-      readBoreholes(AppState.instance.text('geotech', 'state', ''));
-
-  /// The pressure this footing is designed on, and where it came from: the
-  /// weakest layer under the founding level, or the flat number when no layer
-  /// carries one.
-  BearingAtFounding get _bearing => bearingAtFounding(
-    _soil.holes,
-    _project.config.foundingDepth,
-    flatQAllKpa: _project.config.qAllow,
-  );
-
-  /// The design, with the config's pressure replaced by the one the soil gives.
-  /// Everything else in the config stays the engineer's.
-  FootingsDesign _designOnSoil() => FootingsDesign(
-    _project.config.copyWith(
-      qAllow: _bearing.qAllKpa,
-      nominalMaxAggMm: AppState.instance.number('aggregate', 'nominalMaxMm', 0),
-    ),
-    [for (final c in _project.columns) c.toInput()],
-  );
-
-  late FootingsDesign _design = _designOnSoil();
+  late FootingsDesign _design = _project.design();
   int _selected = 0;
   int _tab = 0;
 
@@ -75,7 +49,7 @@ class _FootingScreenState extends State<FootingScreen> {
     // them from there.
     AppState.instance.saveFootings();
     setState(() {
-      _design = _designOnSoil();
+      _design = _project.design();
       if (_selected >= _design.results.length) _selected = 0;
     });
   }
@@ -99,6 +73,23 @@ class _FootingScreenState extends State<FootingScreen> {
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
       actions: [
+        IconButton(
+          tooltip: tr('Design guide: every step, with its clause and page'),
+          icon: const Icon(Icons.menu_book_outlined),
+          onPressed: () => Navigator.of(context).push(
+            appRoute<void>(
+              (_) => GuideStepsScreen(
+                title: tr('Footing guide'),
+                subtitle: tr(
+                  'ECP 203/2025 · every step, its clause and its page',
+                ),
+                steps: footingGuideStepData(),
+                gaps: footingGuideGapData(),
+                moves: footingGuideMoveData(),
+              ),
+            ),
+          ),
+        ),
         ExportPdfButton(
           member: 'Footings',
           project: AppState.instance.projectName,
@@ -129,34 +120,7 @@ class _FootingScreenState extends State<FootingScreen> {
           ),
         ),
       ],
-      stateHint:
-          'PARTIAL: the footing is checked under its bearing pressure, but its '
-          'code model is not verified yet, so the number is a design and not a '
-          'proved result.',
-      children: [
-        // The guide is content, not a general action: it is a page about this
-        // sheet's own steps, and a reader who does not know it is there will
-        // never open a book icon. It sits at the top of the sheet, named.
-        GuideRow(
-          title: 'Footing guide',
-          subtitle: 'ECP 203/2025 · every step, its clause and its page',
-          onTap: () => Navigator.of(context).push(
-            appRoute<void>(
-              (_) => GuideStepsScreen(
-                title: tr('Footing guide'),
-                subtitle: tr(
-                  'ECP 203/2025 · every step, its clause and its page',
-                ),
-                steps: footingGuideStepData(),
-                gaps: footingGuideGapData(),
-                moves: footingGuideMoveData(),
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 6),
-        ...(_tab == 0 ? _list() : (_tab == 1 ? _detail() : _inputs())),
-      ],
+      children: _tab == 0 ? _list() : (_tab == 1 ? _detail() : _inputs()),
     );
   }
 
@@ -289,6 +253,54 @@ class _FootingScreenState extends State<FootingScreen> {
 
   /// The four classes of Table 4-11, each with the surface it describes. He
   /// picks one from the geotechnical report; the app does not guess it.
+  /// The two cover rules, side by side. His workbook's rule is the default and
+  /// the one the sheet's numbers are checked against; the corrected reading of
+  /// the code is a choice he makes, with what it costs printed beside it.
+  Widget _ruleRow() => Wrap(
+    spacing: 6,
+    runSpacing: 6,
+    children: [
+      for (final (corrected, label) in const [
+        (false, 'His sheet: 50 mm, 1.5 bar'),
+        (true, 'Table 4-13: one bar layer'),
+      ])
+        GestureDetector(
+          onTap: () {
+            setState(() {
+              _project.setCorrectedCover(corrected);
+              _design = _project.design();
+            });
+          },
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+              color: _project.config.correctedCover == corrected
+                  ? MColors.blue500.withValues(alpha: 0.16)
+                  : context.palette.fill.withValues(alpha: 0.05),
+              border: Border.all(
+                color: _project.config.correctedCover == corrected
+                    ? MColors.blue500
+                    : context.palette.hairline,
+              ),
+            ),
+            child: Text(
+              tr(label),
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
+                color: _project.config.correctedCover == corrected
+                    ? MColors.blue500
+                    : context.palette.inkSoft,
+              ),
+            ),
+          ),
+        ),
+    ],
+  );
+
   Widget _exposureRow() => Wrap(
     spacing: 6,
     runSpacing: 6,
@@ -342,21 +354,29 @@ class _FootingScreenState extends State<FootingScreen> {
   List<Widget> _inputs() {
     final rows = _project.columns;
     return [
-      SectionLabel(tr('Exposure class'), trailing: tr('Table 4-11, p 4-68')),
+      SectionLabel(tr('The cover rule'), trailing: tr('YOURS TO SET')),
       const SizedBox(height: 6),
-      _exposureRow(),
+      _ruleRow(),
       const SizedBox(height: 4),
       Text(
-        trf(
-          'The cover is exposure class {0}: {1} mm from Table 4-13 p 4-72, the '
-          'general column for beams, columns and footings, and never less than '
-          'the largest bar. {2} governs.',
-          [
-            '${_project.config.exposureClass}',
-            _project.config.coverFromTableMm.toStringAsFixed(0),
-            _project.config.coverGoverns,
-          ],
-        ),
+        _project.config.correctedCover
+            ? trf(
+                'The cover is exposure class {0}: {1} mm from Table 4-13 p '
+                '4-72, the general column for beams, columns and footings, and '
+                'never less than the largest bar. {2} governs.',
+                [
+                  '${_project.config.exposureClass}',
+                  _project.config.coverFromTableMm.toStringAsFixed(0),
+                  _project.config.coverGoverns,
+                ],
+              )
+            : tr(
+                'The cover is his workbook\'s 50 mm and the depth to the steel '
+                'is one and a half bar diameters, so every thickness here is the '
+                'thickness his own sheet prints. The corrected rule - Table 4-13 '
+                'and one bar diameter - is the second chip, and it comes out '
+                'thinner.',
+              ),
         style: TextStyle(
           fontFamily: 'Manrope',
           fontFamilyFallback: const ['NotoSansArabic'],
@@ -365,6 +385,10 @@ class _FootingScreenState extends State<FootingScreen> {
           color: context.palette.muted,
         ),
       ),
+      const SizedBox(height: 10),
+      SectionLabel(tr('Exposure class'), trailing: tr('Table 4-11, p 4-68')),
+      const SizedBox(height: 6),
+      _exposureRow(),
       const SizedBox(height: 12),
       SectionLabel(
         trf('{0} COLUMNS', ['${rows.length}']),
@@ -480,47 +504,8 @@ class _FootingScreenState extends State<FootingScreen> {
                 _project.update(i, puKN: v);
                 _redesign();
               }),
-              _LinkField(
-                key: ValueKey('link-${c.code}'),
-                codes: c.linkedColumnCodes,
-                onChanged: (codes) {
-                  _project.link(i, codes);
-                  _redesign();
-                },
-              ),
-              // Where the load came from, always: the chain, an override over
-              // it, or a column the chain cannot reach. A footing designed on a
-              // number nobody can trace is the defect this line prevents.
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Row(
-                  children: [
-                    Icon(
-                      c.loadSource == FootingLoadSource.chain
-                          ? Icons.link
-                          : c.loadSource == FootingLoadSource.manualOverride
-                          ? Icons.edit
-                          : Icons.link_off,
-                      size: 14,
-                      color: c.loadSource == FootingLoadSource.chain
-                          ? context.palette.pass
-                          : c.loadSource == FootingLoadSource.manualOverride
-                          ? context.palette.review
-                          : context.palette.fail,
-                    ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        '${c.loadLine} · المصمم عليه ${c.effectivePuKN.toStringAsFixed(0)} kN',
-                        style: MTypeSheet.of(context).meta.copyWith(
-                          color: context.palette.muted,
-                          height: 1.4,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              // An empty box, not a zero: a moment that was never entered must
+              // not read as a moment of zero.
               _numField(tr('Mx kNm'), c.mxKNm, (v) {
                 _project.update(i, mxKNm: v);
                 _redesign();
@@ -638,29 +623,6 @@ class _FootingScreenState extends State<FootingScreen> {
         label: 'Allowable gross',
         value: design.config.qAllow.toStringAsFixed(1),
         unit: 'kPa',
-        note: _bearing.fromLayers
-            ? 'من طبقة الجسة ${_bearing.boreholeId}: ${_bearing.layer?.labelAr ?? ''} '
-                  '${_bearing.layerFromM.toStringAsFixed(1)}–${_bearing.layerToM.toStringAsFixed(1)} م '
-                  '— ${_bearing.qAllSource.labelAr}'
-            : _soil.failed
-            // The project holds boreholes and they would not parse: the
-            // data is lost, not absent, and a flat pressure computed over
-            // lost data has to say so.
-            ? 'جسات المشروع موجودة وقراءتها فشلت (${_soil.error}). التصميم على الرقم '
-                  'المسطح — البيانات ضاعت مش إنها مش موجودة'
-            : _soil.none
-            ? 'مفيش جسات مُدخلة — التصميم على الرقم المسطح'
-            : 'الجسات موجودة بس مفيش q_all لأي طبقة — التصميم على الرقم المسطح',
-        state: _bearing.fromLayers
-            ? 'FROM BOREHOLE'
-            : _soil.failed
-            ? 'BOREHOLES UNREADABLE'
-            : 'FLAT INPUT',
-        stateColor: _bearing.fromLayers
-            ? context.palette.pass
-            : _soil.failed
-            ? context.palette.fail
-            : context.palette.review,
       ),
       SheetValue(
         label: 'Net allowable',
@@ -668,23 +630,6 @@ class _FootingScreenState extends State<FootingScreen> {
         unit: 'kPa',
         note: 'after soil and concrete overburden',
       ),
-      if (f.spacingAudit != null)
-        SheetValue(
-          label: 'Mesh clear spacing',
-          value: f.spacingAudit!.clearMm.toStringAsFixed(1),
-          unit: 'mm',
-          note: f.spacingWidened
-              ? 'اتوسّعت من ${f.sizeBeforeSpacingM.toStringAsFixed(2)} × '
-                    '${f.sizeBeforeSpacingM.toStringAsFixed(2)} لـ '
-                    '${f.sizeBM.toStringAsFixed(2)} × ${f.sizeLM.toStringAsFixed(2)} '
-                    'عشان المسافة الصافية (المطلوب '
-                    '${f.spacingAudit!.requirement.requiredMm.toStringAsFixed(0)} مم)'
-              : f.spacingAudit!.line,
-          state: f.spacingAudit!.pass ? 'POURS' : 'CANNOT POUR',
-          stateColor: f.spacingAudit!.pass
-              ? context.palette.pass
-              : context.palette.fail,
-        ),
       SheetValue(
         label: 'Utilisation',
         value: f.utilisation.toStringAsFixed(3),
@@ -821,67 +766,5 @@ class _FootingScreenState extends State<FootingScreen> {
       // The same six columns the slab, the beam, the column and the cap print.
       ScheduleBlock(schedule: footingElementSchedule(design.config, f)),
     ];
-  }
-}
-
-/// The column codes a footing carries, typed by the engineer. Nothing here
-/// guesses a link: an empty field means the footing is not linked, and the
-/// screen says so rather than matching a name that looks close.
-class _LinkField extends StatefulWidget {
-  const _LinkField({super.key, required this.codes, required this.onChanged});
-
-  final List<String> codes;
-  final ValueChanged<List<String>> onChanged;
-
-  @override
-  State<_LinkField> createState() => _LinkFieldState();
-}
-
-class _LinkFieldState extends State<_LinkField> {
-  late final TextEditingController _c = TextEditingController(
-    text: widget.codes.join(', '),
-  );
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Row(
-        children: [
-          Text(
-            'أكواد الأعمدة',
-            style: MTypeSheet.of(context).meta
-                .copyWith(color: context.palette.muted),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: TextField(
-              controller: _c,
-              style: MTypeSheet.of(context).item
-                  .copyWith(color: context.palette.ink),
-              decoration: InputDecoration(
-                isDense: true,
-                hintText: 'C1-G1, C1-G2',
-                hintStyle: MTypeSheet.of(context).meta
-                    .copyWith(color: context.palette.muted),
-                border: const OutlineInputBorder(),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 8,
-                ),
-              ),
-              onSubmitted: (v) => widget.onChanged(v.split(',')),
-              onChanged: (v) => widget.onChanged(v.split(',')),
-            ),
-          ),
-        ],
-      ),
-    );
   }
 }

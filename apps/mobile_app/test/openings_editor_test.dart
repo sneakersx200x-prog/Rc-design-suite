@@ -58,7 +58,7 @@ void main() {
     AppState.instance.touch('levels', 'slopeX', 0.0);
     expect(
       AppState.instance.levels.columnLengthAt(0, 0),
-      closeTo(16.729, 1e-9),
+      closeTo(16.696, 1e-9),
     );
 
     tester.view.physicalSize = const Size(1080, 2400);
@@ -81,11 +81,11 @@ void main() {
     expect(AppState.instance.levelsInput.groundSlopeX, closeTo(-0.02, 1e-9));
     expect(
       AppState.instance.levels.columnLengthAt(0, 0),
-      closeTo(16.729, 1e-9),
+      closeTo(16.696, 1e-9),
     );
     expect(
       AppState.instance.levels.columnLengthAt(15, 0),
-      closeTo(17.029, 1e-9),
+      closeTo(16.996, 1e-9),
     );
     // The project save is debounced; let its timer run out before the test
     // ends, or the framework reports it as a leak.

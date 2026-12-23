@@ -184,6 +184,8 @@ class LoadChain {
     required this.footings,
     required this.openingAreaM2,
     required this.selfWeightKN,
+    this.beamWeightKN = 0,
+    this.wallKN = 0,
     this.loads,
     this.lineBalances = const [],
   });
@@ -204,6 +206,17 @@ class LoadChain {
   /// The area the holes took out of the floors, and the columns' own weight.
   final double openingAreaM2;
   final double selfWeightKN;
+
+  /// The beams' own weight over one floor, in kN: every segment's section below
+  /// the slab, over its own length, at the concrete's density. The part of the
+  /// beam inside the slab is not counted again - the slab's weight is already
+  /// in the areal load, and a full depth would put it in twice.
+  final double beamWeightKN;
+
+  /// The walls the beams carry over one floor, in kN: the exterior lines' wall
+  /// height at the wall's own weight per square metre. Zero when the project
+  /// has no walls.
+  final double wallKN;
 
   /// The loads the areal figure is built from: the slab's self weight, the
   /// finishes, and the live load. Null when the chain was given only a total.
@@ -295,6 +308,22 @@ class LoadChain {
         kind: ChainSource.derived,
       ),
       ChainStage(
+        name: 'Beams\' own weight',
+        perFloorKN: beamWeightKN,
+        totalKN: beamWeightKN * floors,
+        source:
+            'each segment, its width x the net depth below the slab, over '
+            'its own length at the concrete density',
+        kind: ChainSource.derived,
+      ),
+      ChainStage(
+        name: 'Walls',
+        perFloorKN: wallKN,
+        totalKN: wallKN * floors,
+        source: 'the exterior lines only, the wall height at the wall weight',
+        kind: ChainSource.derived,
+      ),
+      ChainStage(
         name: 'Columns',
         perFloorKN: columnTotalPerFloorKN,
         totalKN: columnTotalPerFloorKN * floors,
@@ -381,7 +410,12 @@ class LoadChain {
   /// The whole chain's one number: what the slabs put in, less what the soil
   /// takes, in kN, at base level.
   double get differenceKN =>
-      panelTotalKN * floors + selfWeightKN - soilTotalKN - noPathKN;
+      panelTotalKN * floors +
+      beamWeightKN * floors +
+      wallKN * floors +
+      selfWeightKN -
+      soilTotalKN -
+      noPathKN;
 
   /// True when every edge's source holds as much as it sends, and the base
   /// total is accounted for.
@@ -456,6 +490,8 @@ class LoadChain {
 
   static const String kSoil = 'SOIL';
   static const String kSelfWeight = 'SELF-WEIGHT';
+  static const String kBeamWeight = 'BEAM-WEIGHT';
+  static const String kWalls = 'WALLS';
 
   /// The chain for a model, with the footings the project has under it.
   ///
@@ -471,6 +507,19 @@ class LoadChain {
     /// counted, and the chain says so rather than adding a zero.
     Map<String, double> columnLengthsM = const {},
     double concreteKnm3 = 25,
+
+    /// The wall on the exterior beam lines: its weight per square metre of
+    /// elevation, and the clear height it stands in. Zero either one and no
+    /// wall is counted, and the chain says so rather than adding a zero that
+    /// reads like a wall that weighs nothing.
+    double wallKnm2 = 0,
+    double wallHeightM = 0,
+
+    /// Whether the beams' own weight is counted. On, and it is what the app
+    /// does: a beam is a solid the column carries. Off is only for a caller
+    /// that needs the chain as it was before the weight was added, so the two
+    /// can be compared.
+    bool includeBeamWeight = true,
 
     /// The loads the areal figure is made of, so the screen can print the three
     /// lines separately instead of one total nobody can take apart.
@@ -635,6 +684,103 @@ class LoadChain {
         addPanelShare(yBeamId(i, j), shareYBeam, basisY);
         addPanelShare(yBeamId(i + 1, j), shareYBeam, basisY);
       }
+    }
+
+    // The beams' own weight, and the walls standing on them.
+    //
+    // Both are loads on the member itself, so they arrive at the columns
+    // through the same reactions the panels do - which is the whole point: a
+    // footing sized without them is a footing sized on less than the building
+    // weighs.
+    //
+    // The depth is the net depth below the slab. The slab's own weight is
+    // already in the areal load, and the part of the beam that sits inside the
+    // slab is slab: taking the full depth would put that concrete in twice.
+    final depthPerLine = <String, double>{
+      for (final e in model.beamDepthPerLine.entries) e.key: e.value / 1000,
+    };
+    var beamWeightTotal = 0.0;
+    var wallTotal = 0.0;
+
+    void addLineLoads(
+      String beamId,
+      String lineName,
+      double spanM, {
+      required bool exterior,
+    }) {
+      final depth = depthPerLine[lineName] ?? model.beamDepthM;
+      final net = math.max(depth - model.slabThicknessM, 0.0);
+      final own = includeBeamWeight
+          ? model.beamWidthM * net * concreteKnm3 * spanM
+          : 0.0;
+      if (own > 0) {
+        beamWeightTotal += own;
+        links.add(
+          ChainLink(
+            from: kBeamWeight,
+            to: beamId,
+            areaM2: 0,
+            loadKN: own,
+            basis:
+                '${_f(model.beamWidthM * 1000)} x ${_f(net * 1000)} mm net x '
+                '${_f(spanM)} m at ${_f(concreteKnm3)} kN/m3',
+          ),
+        );
+      }
+      if (wallKnm2 > 0 && wallHeightM > 0 && exterior) {
+        final load = wallKnm2 * wallHeightM * spanM;
+        wallTotal += load;
+        links.add(
+          ChainLink(
+            from: kWalls,
+            to: beamId,
+            areaM2: 0,
+            loadKN: load,
+            basis:
+                '${_f(wallKnm2)} kN/m2 over ${_f(wallHeightM)} m of wall x '
+                '${_f(spanM)} m, on an exterior line',
+          ),
+        );
+      }
+    }
+
+    for (var j = 0; j < ys.length; j++) {
+      for (var i = 0; i < nx; i++) {
+        addLineLoads(
+          xBeamId(i, j),
+          'X${j + 1}',
+          model.xSpans[i],
+          exterior: j == 0 || j == ys.length - 1,
+        );
+      }
+    }
+    for (var i = 0; i < xs.length; i++) {
+      for (var j = 0; j < ny; j++) {
+        addLineLoads(
+          yBeamId(i, j),
+          'Y${i + 1}',
+          model.ySpans[j],
+          exterior: i == 0 || i == xs.length - 1,
+        );
+      }
+    }
+    if (beamWeightTotal > 0) {
+      elements.add(
+        const ChainElement(
+          id: kBeamWeight,
+          kind: ChainKind.selfWeight,
+          label: 'Beam self weight',
+        ),
+      );
+    }
+    if (wallTotal > 0) {
+      elements.add(
+        const ChainElement(
+          id: kWalls,
+          kind: ChainKind.selfWeight,
+          label: 'Walls',
+        ),
+      );
     }
 
     // Each beam line is one continuous member over its columns, and its load
@@ -849,6 +995,8 @@ class LoadChain {
       footings: footings,
       openingAreaM2: openingArea,
       selfWeightKN: selfWeight.values.fold(0.0, (a, b) => a + b),
+      beamWeightKN: beamWeightTotal,
+      wallKN: wallTotal,
       loads: loads,
       lineBalances: lineBalances,
     );
