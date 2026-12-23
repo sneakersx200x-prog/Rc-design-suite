@@ -1145,8 +1145,11 @@ const Map<String, String> _ar = {
   'Retry': 'إعادة المحاولة',
   'Later': 'لاحقاً',
   'Starting the download…': 'بيبدأ التنزيل…',
+  'Got it': 'تمام',
   'axial only, moment not entered':
       'محوري بس — العزم لسه مش مدخل',
+  'Axial load only: the frame\'s moments are not entered, so this size is smaller than the real one.':
+      'الحمل المحوري بس: عزوم الإطار مش مدخلة، فالمقاس ده أصغر من الحقيقي.',
   'The download did not finish.': 'التنزيل ما كمّلش.',
   'This release was published without a usable hash, so it will not be downloaded or installed.':
       'الإصدار ده نزل من غير بصمة صالحة، فمش هينزل ومش هيتثبت.',

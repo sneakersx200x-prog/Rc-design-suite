@@ -368,15 +368,33 @@ class _FootingScreenState extends State<FootingScreen> {
           // header with the size on it has no room left, and the sentence that
           // says the moment is missing must not be the thing that gets cut.
           if (!c.momentsEntered) ...[
-            const SizedBox(height: 4),
-            Text(
-              tr('axial only, moment not entered'),
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
-                fontSize: 9,
-                fontWeight: FontWeight.w700,
-                color: context.palette.review,
+            const SizedBox(height: 6),
+            // A warning, not a footnote: a footing sized on the axial load
+            // alone is smaller than the real one, and the reader has to be
+            // told the consequence and not only the missing input.
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.fromLTRB(9, 7, 9, 7),
+              decoration: BoxDecoration(
+                color: context.palette.review.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: context.palette.review.withValues(alpha: 0.55),
+                ),
+              ),
+              child: Text(
+                tr(
+                  'Axial load only: the frame\'s moments are not entered, so '
+                  'this size is smaller than the real one.',
+                ),
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 9.5,
+                  height: 1.35,
+                  fontWeight: FontWeight.w700,
+                  color: context.palette.review,
+                ),
               ),
             ),
           ],

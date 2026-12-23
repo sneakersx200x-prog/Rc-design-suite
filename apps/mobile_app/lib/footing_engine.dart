@@ -586,15 +586,18 @@ class FootingsDesign {
     final anchorage =
         (c.fy <= 280 ? 35.0 : c.dowelCompressionFactor) * c.columnBarMm +
         c.coverMm +
-        1.5 * c.footingBarMm;
+        // One layer of mesh: the depth to the steel is the cover plus one bar
+        // diameter. The 1.5 the sheet carries adds half a bar that is not
+        // there, and it was going straight into the thickness.
+        c.footingBarMm;
     final thickness = [
       300.0,
       math.min(f.columnBMm, f.columnHMm),
       c.minThicknessMm,
       anchorage,
-      _ceilTo(dRequired + c.coverMm + 1.5 * c.footingBarMm, c.minThicknessStep),
+      _ceilTo(dRequired + c.coverMm + c.footingBarMm, c.minThicknessStep),
     ].reduce(math.max);
-    final dActual = thickness - c.coverMm - 1.5 * c.footingBarMm;
+    final dActual = thickness - c.coverMm - c.footingBarMm;
 
     final asMin = [
       math.max(0.0025 * 240 / c.fy, 0.0015) * 1000 * thickness,

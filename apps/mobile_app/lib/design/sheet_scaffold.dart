@@ -832,26 +832,61 @@ String englishOnly(String s) {
 class _StartedOnOpen extends StatelessWidget {
   const _StartedOnOpen();
 
+  /// An icon, not a strip.
+  ///
+  /// The sentence is worth having once and is noise every time after that: it
+  /// took a line off the top of every module screen. The information is still
+  /// here, one tap away, and the strip is gone.
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
-      color: context.palette.card,
-      child: Text(
-        tr(
-          'This project was started when you opened this screen, with the same numbers the New project form opens on. Rename it in Projects.',
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(20, 2, 14, 0),
+    child: Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: InkWell(
+        onTap: () => showDialog<void>(
+          context: context,
+          builder: (c) => AlertDialog(
+            backgroundColor: context.palette.card,
+            content: Text(
+              tr(
+                'This project was started when you opened this screen, with the same numbers the New project form opens on. Rename it in Projects.',
+              ),
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 12,
+                height: 1.5,
+                color: context.palette.inkSoft,
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(c).pop(),
+                child: Text(tr('Got it')),
+              ),
+            ],
+          ),
         ),
-        style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: ['NotoSansArabic'],
-          fontSize: 10,
-          height: 1.45,
-          color: context.palette.muted,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.info_outline, size: 14, color: context.palette.muted),
+            const SizedBox(width: 6),
+            Text(
+              tr('New project'),
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 9.5,
+                letterSpacing: 0.6,
+                color: context.palette.muted,
+              ),
+            ),
+          ],
         ),
       ),
-    );
-  }
+    ),
+  );
 }
 
 /// A guide that belongs to the sheet it explains, written where a reader looks
