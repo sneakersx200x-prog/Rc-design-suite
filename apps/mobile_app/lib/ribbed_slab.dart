@@ -643,3 +643,52 @@ ToppingSteel? toppingSteelFor({
         'that clause is not read in this app, so it is not included',
   );
 }
+
+/// The transverse rib of 6-2-2-2 p.6-15, sized from the main rib it crosses.
+///
+/// The clause asks for one transverse rib at mid-span, and for its section and
+/// its bottom steel to be no less than the main ribs', with its top steel at
+/// least half its bottom. Nothing here is a new calculation: the numbers are the
+/// main rib's own, so a transverse rib cannot come out lighter than the ribs it
+/// ties.
+class TransverseRib {
+  const TransverseRib({
+    required this.count,
+    required this.bottomSteelMm2,
+    required this.topSteelMm2,
+    required this.widthMm,
+    required this.depthMm,
+    required this.caveat,
+  });
+
+  final int count;
+  final double bottomSteelMm2;
+  final double topSteelMm2;
+  final double widthMm;
+  final double depthMm;
+  final String caveat;
+}
+
+/// The transverse ribs for this panel: how many, and the steel each carries.
+///
+/// Null when the main rib has no steel to copy, which is a panel that was not
+/// designed rather than a panel that needs nothing.
+TransverseRib? transverseRibFor({
+  required RibSteel mainRib,
+  required double mainRibWidthMm,
+  required double mainRibDepthMm,
+  required double liveLoadKnm2,
+  required double spanM,
+}) {
+  if (mainRib.overStressed || !mainRib.asRequiredMm2.isFinite) return null;
+  if (mainRibWidthMm <= 0 || mainRibDepthMm <= 0) return null;
+  final ribs = transverseRibsFor(liveLoadKnm2: liveLoadKnm2, spanM: spanM);
+  return TransverseRib(
+    count: ribs.count,
+    bottomSteelMm2: mainRib.asRequiredMm2,
+    topSteelMm2: mainRib.asRequiredMm2 / 2,
+    widthMm: mainRibWidthMm,
+    depthMm: mainRibDepthMm,
+    caveat: ribs.caveat,
+  );
+}

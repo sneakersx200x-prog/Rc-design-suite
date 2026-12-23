@@ -1004,18 +1004,70 @@ class _UnsetInputs extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: context.palette.fail.withValues(alpha: 0.55)),
       ),
-      child: Text(
-        trf(
-          'Not computed: the project has not set {0}. Enter them on the cover and inputs card; nothing on this sheet is a design until you do.',
-          [unset.join(', ')],
-        ),
-        style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
-          fontSize: 11,
-          height: 1.45,
-          color: context.palette.ink,
-        ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            tr('Not computed: the project has not set:'),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 11,
+              height: 1.45,
+              fontWeight: FontWeight.w700,
+              color: context.palette.ink,
+            ),
+          ),
+          const SizedBox(height: 6),
+          // One name per line behind a box. A comma list of twelve names is a
+          // sentence nobody reads: the reader has to count on his fingers to
+          // find the one he has not set.
+          for (final u in unset)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 3),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 9,
+                    height: 9,
+                    margin: const EdgeInsets.only(top: 3),
+                    decoration: BoxDecoration(
+                      border: Border.all(
+                        color: context.palette.fail,
+                        width: 1.2,
+                      ),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      tr(u),
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: const ['NotoSansArabic'],
+                        fontSize: 11,
+                        height: 1.3,
+                        color: context.palette.ink,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          const SizedBox(height: 4),
+          Text(
+            tr('Nothing on this sheet is a design until these are entered.'),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 11,
+              height: 1.45,
+              color: context.palette.ink,
+            ),
+          ),
+        ],
       ),
     );
   }

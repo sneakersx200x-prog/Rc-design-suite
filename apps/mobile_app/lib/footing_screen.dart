@@ -551,9 +551,13 @@ class _FootingScreenState extends State<FootingScreen> {
     ];
   }
 
-  /// The page with no design on it, because the haunch is not set.
+  /// The page with no design on it, because an input it cannot design without
+  /// is not set.
+  ///
+  /// The names are not repeated here: the strip above the tabs already lists
+  /// every one of them, one per line. Two blocks saying the same thing read as
+  /// two problems, and the reader goes looking for the second.
   Widget _haunchRefusal() {
-    const unset = <String>['footing haunch thickness'];
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -561,70 +565,19 @@ class _FootingScreenState extends State<FootingScreen> {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: context.palette.fail.withValues(alpha: 0.55)),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            tr('No footing is designed yet. The project has not set:'),
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-              color: context.palette.ink,
-            ),
-          ),
-          const SizedBox(height: 8),
-          for (final u in unset)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: 10,
-                    height: 10,
-                    margin: const EdgeInsets.only(top: 3),
-                    decoration: BoxDecoration(
-                      border: Border.all(
-                        color: context.palette.fail,
-                        width: 1.2,
-                      ),
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      tr(u),
-                      style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['NotoSansArabic'],
-                        fontSize: 12,
-                        height: 1.3,
-                        color: context.palette.ink,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          const SizedBox(height: 6),
-          Text(
-            tr(
-              'The depth, the steel and the pressure all come from this '
-              'thickness. Enter it on the INPUTS tab: nothing here is a design '
-              'until you do.',
-            ),
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
-              fontSize: 11.5,
-              height: 1.45,
-              color: context.palette.ink,
-            ),
-          ),
-        ],
+      child: Text(
+        tr(
+          'No footing is designed yet. The depth, the steel and the pressure all '
+          'come from the values listed above. Enter them and the design appears; '
+          'the haunch thickness is on the INPUTS tab.',
+        ),
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+          fontSize: 11.5,
+          height: 1.45,
+          color: context.palette.ink,
+        ),
       ),
     );
   }

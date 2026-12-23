@@ -330,8 +330,63 @@ void _topping() {
   });
 }
 
+void _transverseRib() {
+  group('the transverse rib is never lighter than the ribs it ties', () {
+    RibSteel main() => ribSteelFor(
+      momentKNmPerM: 20,
+      ribSpacingM: 0.6,
+      ribWidthMm: 120,
+      depthMm: 300,
+      coverMm: 25,
+      barMm: 12,
+      fcu: 30,
+      fy: 400,
+    )!;
+
+    test('bottom steel and section are the main rib own', () {
+      final t = transverseRibFor(
+        mainRib: main(),
+        mainRibWidthMm: 120,
+        mainRibDepthMm: 300,
+        liveLoadKnm2: 4,
+        spanM: 6,
+      )!;
+      expect(t.bottomSteelMm2, main().asRequiredMm2);
+      expect(t.widthMm, 120);
+      expect(t.depthMm, 300);
+    });
+
+    test('top steel is half the bottom, not less', () {
+      final t = transverseRibFor(
+        mainRib: main(),
+        mainRibWidthMm: 120,
+        mainRibDepthMm: 300,
+        liveLoadKnm2: 4,
+        spanM: 6,
+      )!;
+      expect(t.topSteelMm2, closeTo(t.bottomSteelMm2 / 2, 1e-9));
+    });
+
+    test(
+      'the count comes from the live load and the span, with its caveat',
+      () {
+        final t = transverseRibFor(
+          mainRib: main(),
+          mainRibWidthMm: 120,
+          mainRibDepthMm: 300,
+          liveLoadKnm2: 4,
+          spanM: 8,
+        )!;
+        expect(t.count, 3);
+        expect(t.caveat, contains('inference'));
+      },
+    );
+  });
+}
+
 void main() {
   _momentsAndRibs();
+  _transverseRib();
   _topping();
   _momentCases();
   _ribSteel();
