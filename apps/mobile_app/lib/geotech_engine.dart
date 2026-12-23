@@ -48,6 +48,17 @@ extension SoilKindText on SoilKind {
         SoilKind.fill => 'ردم',
       };
 
+  /// The name the printed sheet uses, which is English only.
+  String get labelEn => switch (this) {
+        SoilKind.gravel => 'gravel',
+        SoilKind.sand => 'sand',
+        SoilKind.siltySand => 'silty sand',
+        SoilKind.clay => 'clay',
+        SoilKind.siltyClay => 'silty clay',
+        SoilKind.rock => 'rock',
+        SoilKind.fill => 'fill',
+      };
+
   /// Cohesive soils take an undrained strength; the rest take a friction angle.
   bool get cohesive => this == SoilKind.clay || this == SoilKind.siltyClay;
 }
@@ -826,6 +837,7 @@ class PileGroupDesign {
     required this.feasible,
     required this.line,
     required this.warning,
+    this.warningsEn = const [],
   });
 
   final double totalLoadKN;
@@ -850,6 +862,11 @@ class PileGroupDesign {
 
   /// Empty where the design stands. Otherwise what has to change.
   final String warning;
+
+  /// The same warnings in English, for the printed sheet: the pdf writer shapes
+  /// no Arabic, so a warning that only exists in Arabic never reaches the report
+  /// the technical office reads.
+  final List<String> warningsEn;
 }
 
 PileGroupDesign pileGroup({
@@ -911,10 +928,14 @@ PileGroupDesign pileGroup({
           'تحت منسوب التأسيس (قاعدة على منسوب ${n(tipLevel)})';
 
   final warnings = <String>[];
+  final warningsEn = <String>[];
   if (count == 0) {
     warnings.add(
         'السعة عند الطول المكتوب صفر، فمفيش عدد: النوع أو الطول أو الطبقات '
         'ناقصة مدخل. الرقم مش تصميم');
+    warningsEn.add(
+        'The capacity at the entered length is zero, so no count is reported: the '
+        'type, the length or the layers are missing an input.');
   }
   // The tip must not rest in a layer weaker than one the pile already passed
   // through: that is a pile founded on the wrong stratum, and it is the case
@@ -934,12 +955,20 @@ PileGroupDesign pileGroup({
           '${stronger.kind.labelAr} اللي فوقها (${n(stronger.fromM)}–'
           '${n(stronger.toM)} م) — الخازوق اخترق الطبقة الأقوى وارتكز على '
           'الأضعف. الأفضل توقف الخازوق في الطبقة الأقوى أو تغيّر القطر');
+      warningsEn.add(
+          'The tip rests in ${designLayer.kind.labelEn}, weaker than the '
+          '${stronger.kind.labelEn} above it (${n(stronger.fromM)}-'
+          '${n(stronger.toM)} m): the pile passes through the stronger stratum '
+          'and bears on the weaker one.');
     }
   }
   if (designLayer != null && designLayer.kind == SoilKind.fill) {
     warnings.add(
         'قاعدة الخازوق واقعة في ${designLayer.kind.labelAr} — الارتكاز في ردم مش '
         'ارتكاز، والطول لازم يزيد لحد طبقة حاملة');
+    warningsEn.add(
+        'The tip rests in fill: fill is not a bearing stratum, and the pile has '
+        'to reach the layer below it.');
   }
   if (designLayer != null &&
       designLayer.kind.cohesive &&
@@ -947,6 +976,9 @@ PileGroupDesign pileGroup({
     warnings.add(
         'الطبقة اللي فيها القاعدة (${designLayer.kind.labelAr}) من غير c_u، '
         'فالارتكاز محسوب على صفر — إدخل c_u من التقرير');
+    warningsEn.add(
+        'The layer at the tip has no undrained strength, so the end bearing is '
+        'zero: enter c_u from the report.');
   }
 
   return PileGroupDesign(
@@ -962,6 +994,7 @@ PileGroupDesign pileGroup({
     feasible: count > 0,
     line: line,
     warning: warnings.join(' · '),
+    warningsEn: warningsEn,
   );
 }
 

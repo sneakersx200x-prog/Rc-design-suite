@@ -14,6 +14,7 @@ import 'pile_cap_pdf.dart';
 import '../pile_cap_engine.dart';
 import '../combined_footing_engine.dart';
 import 'footing_pdf.dart';
+import 'geotech_pdf.dart';
 import 'column_pdf.dart';
 import '../family_verdict.dart';
 import 'set_pdf.dart';
@@ -272,6 +273,12 @@ SetPdfReport setForModel(
             isDemo: isDemo,
           ).detailPage(f, doc, sheetNumber: first + 1, sheetCount: total),
         ],
+      ),
+      ...geotechReportMembers(
+        projectName: projectName,
+        revision: revision,
+        date: date,
+        isDemo: isDemo,
       ),
       ReportMember(
         title: 'Combined footing',

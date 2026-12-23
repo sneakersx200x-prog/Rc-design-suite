@@ -1,0 +1,256 @@
+// The foundation sheet: the borehole the design stands on, the pile the engineer
+// chose, and what a total load needs of it.
+//
+// The warnings get their own block on this page. They are the two that fail on
+// site - a tip in fill, and a tip resting in a layer weaker than one the pile
+// already passed - and a warning that only appears on a screen never reaches the
+// technical office that reads this sheet.
+//
+// English only, the rule every sheet in this set follows.
+
+import 'package:pdf/widgets.dart' as pw;
+
+import 'dart:convert';
+
+import '../app_state.dart';
+import '../geotech_engine.dart';
+import 'report_fonts.dart';
+import 'report_shell.dart';
+import 'set_pdf.dart';
+
+class GeotechPdfReport {
+  const GeotechPdfReport({
+    required this.projectName,
+    required this.revision,
+    required this.date,
+    required this.hole,
+    required this.pile,
+    required this.group,
+    required this.isDemo,
+  });
+
+  final String projectName;
+  final String revision;
+  final DateTime date;
+  final Borehole hole;
+  final PileCapacityResult pile;
+  final PileGroupDesign group;
+  final bool isDemo;
+
+  String _f(double v, int places) => v.toStringAsFixed(places);
+
+  static String _pileName(PileType t) => switch (t) {
+        PileType.boredCastInSitu => 'bored cast in situ',
+        PileType.drivenPrecast => 'driven precast',
+        PileType.underReamed => 'under-reamed',
+        PileType.franki => 'Franki',
+        PileType.microPile => 'micro pile',
+        PileType.cfa => 'continuous flight auger',
+      };
+
+  /// The project's own boreholes and pile, or null where it has none: a sheet
+  /// about a borehole that does not exist is worse than no sheet.
+  static GeotechPdfReport? fromProject({
+    required String projectName,
+    required String revision,
+    required DateTime date,
+    required bool isDemo,
+  }) {
+    final raw = AppState.instance.text('geotech', 'state', '');
+    if (raw.trim().isEmpty) return null;
+    final read = readBoreholes(raw);
+    if (!read.hasHoles) return null;
+    final hole = read.holes.first;
+    Map<String, dynamic> m = const {};
+    try {
+      m = jsonDecode(raw) as Map<String, dynamic>;
+    } catch (_) {
+      m = const {};
+    }
+    double num_(String k, double fallback) =>
+        (m[k] as num?)?.toDouble() ?? fallback;
+    final type = PileType.values[(m['pileType'] as num?)?.toInt() ?? 0]
+        .clamp(0, PileType.values.length - 1);
+    final inputs = PileInputs(
+      type: type,
+      diameterMm: num_('pileDiameterMm', 600),
+      lengthM: num_('pileLengthM', 15),
+      layers: hole.layers,
+      gwtDepthM: hole.gwtDepthM,
+      alphaOverride: num_('pileAlpha', 0),
+      kOverride: num_('pileK', 0),
+      safetyFactor: num_('pileFs', 2.5),
+      nq: num_('pileNq', 30),
+      qbCapKpa: num_('pileQbCap', 0),
+    );
+    final pile = pileCapacity(inputs);
+    final founding = num_('founding', 2);
+    final group = pileGroup(
+      totalLoadKN: num_('pileTotalLoad', 0),
+      base: inputs,
+      foundingDepthM: founding,
+      boreholeBottomM: hole.bottomM,
+      groundLevelM: hole.groundLevelM,
+    );
+    return GeotechPdfReport(
+      projectName: projectName,
+      revision: revision,
+      date: date,
+      hole: hole,
+      pile: pile,
+      group: group,
+      isDemo: isDemo,
+    );
+  }
+
+  /// The line the sheet prints about its own basis, above every number.
+  static const String basisLine =
+      'The 2025 print has no pile chapter: no capacity clause, no spacings and no '
+      'minimum pile reinforcement. The capacity on this sheet is an engineering '
+      'practice calculation, stated as such, with its factors printed.';
+
+  pw.Page page(
+    ReportFonts f,
+    pw.Document doc, {
+    int sheetNumber = 1,
+    int sheetCount = 1,
+  }) {
+    final warnings = group.warningsEn;
+    final flagged = group.warning.isNotEmpty || pile.review;
+    return ReportShell.page(
+      sheetNumber: sheetNumber,
+      sheetCount: sheetCount,
+      f: f,
+      member: 'Foundation and piles',
+      subtitle:
+          'Borehole ${hole.id} · practice calculation, no pile clause in this print',
+      projectName: projectName,
+      revision: revision,
+      date: date,
+      isDemo: isDemo,
+      documentTitle: 'Foundation and piles',
+      meta: [
+        ('Hole', hole.id),
+        (
+          'Pile',
+          '${_pileName(pile.info.type)} φ${_f(pile.diameterMm, 0)} × '
+              '${_f(pile.lengthM, 1)} m',
+        ),
+        ('Allowable', '${_f(pile.allowableKN, 0)} kN'),
+        ('Status', flagged ? 'REVIEW' : 'PASS'),
+      ],
+      flow: [
+        ReportShell.section(f, 'BASIS', [
+          ReportShell.row(
+              f, 'Capacity source', basisLine, '', 'practice', 'PRACTICE'),
+        ]),
+        ReportShell.section(f, 'SOIL PROFILE', [
+          for (final l in hole.layers)
+            ReportShell.row(
+              f,
+              '${l.kind.labelEn} ${_f(l.fromM, 1)}-${_f(l.toM, 1)} m',
+              hole.hasLevel
+                  ? 'level ${_f(hole.levelOf(l.fromM), 2)} to ${_f(hole.levelOf(l.toM), 2)}'
+                  : 'level not entered',
+              '',
+              'SPT ${l.sptN} · '
+                  '${l.kind.cohesive ? 'cu ${_f(l.cuKpa, 0)} kPa' : 'phi ${_f(l.phiDeg, 0)}°'}',
+              'REPORT',
+            ),
+        ]),
+        ReportShell.section(f, 'PILE CAPACITY', [
+          ReportShell.row(f, 'Base area', _f(pile.baseAreaM2, 3), 'm²',
+              'from diameter', 'ARITHMETIC'),
+          ReportShell.row(f, 'Shaft perimeter', _f(pile.perimeterM, 3), 'm',
+              'from diameter', 'ARITHMETIC'),
+          ReportShell.row(f, 'Unit end bearing', _f(pile.baseUnitKpa, 0), 'kPa',
+              '9 cu or Nq sigma', 'PRACTICE'),
+          ReportShell.row(f, 'End bearing', _f(pile.baseKN, 0), 'kN',
+              'unit × area', 'ARITHMETIC'),
+          ReportShell.row(f, 'Skin friction', _f(pile.skinKN, 0), 'kN',
+              'sum over the layers', 'PRACTICE'),
+          ReportShell.row(f, 'Ultimate', _f(pile.ultimateKN, 0), 'kN',
+              'bearing + skin', 'ARITHMETIC'),
+          ReportShell.row(
+            f,
+            'Allowable',
+            _f(pile.allowableKN, 0),
+            'kN',
+            'ultimate ÷ ${_f(pile.safetyFactor, 1)}',
+            'PRACTICE',
+          ),
+        ]),
+        if (group.totalLoadKN > 0)
+          ReportShell.section(f, 'FROM THE TOTAL LOAD', [
+            ReportShell.row(f, 'Total load', _f(group.totalLoadKN, 0), 'kN',
+                'input', 'INPUT'),
+            ReportShell.row(f, 'Pile count', '${group.count}', '-',
+                'load ÷ capacity at the chosen length', 'ARITHMETIC'),
+            ReportShell.row(f, 'Load per pile', _f(group.perPileKN, 0), 'kN',
+                'load ÷ count', 'ARITHMETIC'),
+            ReportShell.row(
+                f,
+                'Length that carries it',
+                _f(group.requiredLengthM, 1),
+                'm',
+                'shortest length whose capacity carries the share',
+                'ARITHMETIC'),
+            ReportShell.row(f, 'Tip level', _f(group.tipLevelM, 2), 'm',
+                'ground level less founding less length', 'ARITHMETIC'),
+            ReportShell.row(f, 'Bearing layer', group.bearingLayerAr, '',
+                'the layer at the tip', 'REPORT'),
+          ]),
+        if (warnings.isNotEmpty)
+          ReportShell.section(f, 'WARNINGS', [
+            for (var i = 0; i < warnings.length; i++)
+              ReportShell.row(f, 'W${i + 1}', warnings[i], '',
+                  'the design as entered', 'REVIEW'),
+          ]),
+        if (pile.review)
+          ReportShell.section(f, 'INCOMPLETE INPUTS', [
+            ReportShell.row(
+              f,
+              'Capacity',
+              'A sand layer carries SPT and no friction angle, so its skin is zero. '
+                  'The capacity above is short, not a result.',
+              '',
+              'enter phi from the report',
+              'REVIEW',
+            ),
+          ]),
+      ],
+    );
+  }
+}
+
+/// The set's member for this sheet: none where the project has no boreholes.
+List<ReportMember> geotechReportMembers({
+  required String projectName,
+  required String revision,
+  required DateTime date,
+  required bool isDemo,
+}) {
+  final r = GeotechPdfReport.fromProject(
+    projectName: projectName,
+    revision: revision,
+    date: date,
+    isDemo: isDemo,
+  );
+  if (r == null) return const [];
+  return [
+    ReportMember(
+      title: 'Foundation and piles',
+      count: 1,
+      verdicts: [
+        if (r.group.warning.isNotEmpty)
+          'REVIEW: ${r.group.warningsEn.length} warning(s) about where the pile '
+              'tip lands'
+        else
+          'PRACTICE: the capacity is an engineering calculation; this print of '
+              'the code has no pile clause',
+      ],
+      page: (f, doc, first, total) =>
+          [r.page(f, doc, sheetNumber: first, sheetCount: total)],
+    ),
+  ];
+}

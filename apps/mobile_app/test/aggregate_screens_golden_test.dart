@@ -17,7 +17,10 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'dart:convert';
+
 import 'package:astruct/aggregate_screen.dart';
+import 'package:astruct/geotech_screen.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/project_store.dart';
 
@@ -127,6 +130,70 @@ void main() {
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/aggregate-4-spacing-fail.png'),
+    );
+  });
+
+  testWidgets('the pile count and length from a total load', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 1600));
+    // A borehole and a load, written the way the screen writes them.
+    AppState.instance.touch(
+      'geotech',
+      'state',
+      jsonEncode({
+        'holes': [
+          {
+            'id': 'BH-1',
+            'x': 0,
+            'y': 0,
+            'gwt': 4,
+            'groundLevel': 12.5,
+            'layers': [
+              {'from': 0, 'to': 1.5, 'kind': 6, 'spt': 3},
+              {
+                'from': 1.5,
+                'to': 6,
+                'kind': 3,
+                'spt': 6,
+                'cu': 75,
+                'gamma': 18
+              },
+              {
+                'from': 6,
+                'to': 20,
+                'kind': 1,
+                'spt': 22,
+                'phi': 32,
+                'gamma': 19,
+              },
+            ],
+          },
+        ],
+        'founding': 2,
+        'qAll': 0,
+        'load': 0,
+        'plan': 0,
+        'spacing': 0,
+        'columns': 0,
+        'pileType': 0,
+        'pileDiameterMm': 600,
+        'pileLengthM': 15,
+        'pileAlpha': 0,
+        'pileK': 0,
+        'pileFs': 2.5,
+        'pileNq': 30,
+        'pileQbCap': 0,
+        'pileTouched': true,
+        'pileTotalLoad': 4000,
+      }),
+    );
+    AppState.instance.flush();
+    await tester.pumpWidget(appFrame(const GeotechScreen()));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('من الحمل للعدد والطول'), findsOneWidget);
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/aggregate-5-pile-count.png'),
     );
   });
 }
