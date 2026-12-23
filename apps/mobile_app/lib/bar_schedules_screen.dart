@@ -14,13 +14,12 @@ import 'bar_schedules.dart';
 import 'beam_loads.dart';
 import 'building_model.dart';
 import 'column_convergence.dart';
-import 'combined_footing_engine.dart';
 import 'design/bar_schedule_table.dart';
 import 'design/tokens.dart';
 import 'footing_engine.dart';
+import 'footing_workbook.dart';
 import 'l10n.dart';
 import 'loads_engine.dart';
-import 'pile_cap_engine.dart';
 import 'slab_engine.dart';
 import 'slab_two_way.dart';
 import 'wall_engine.dart';
@@ -86,7 +85,7 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
     });
   }
 
-  _ScheduleSet _build() {
+  Future<_ScheduleSet> _build() async {
     final loads = computeLoads(referenceLoadsInputs());
     final model = BuildingModel(designLoadKnm2: loads.ultimate);
     final thicknessMm = model.slabThicknessM * 1000;
@@ -154,25 +153,67 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
       columns.add(columnElementSchedule(g));
     }
 
+    // The footings are the open workbook's, or there are none. A sample set
+    // used to stand here, which made a schedule of his own building out of an
+    // older file's footings.
     final footings = <ElementSchedule>[];
-    final footingDesign = sampleFootings();
-    for (final f in footingDesign.results) {
-      footings.add(footingElementSchedule(footingDesign.config, f));
+    final fromFile = await footingsFromWorkbook();
+    if (fromFile == null) {
+      footings.add(
+        notDesignedElementSchedule(
+          'footings',
+          '—',
+          reason: 'مفيش ملف مفتوح، فمفيش جدول تسليح للقواعد. افتح شيت المشروع.',
+        ),
+      );
+    } else if (fromFile.inputs.isEmpty) {
+      footings.add(
+        notDesignedElementSchedule(
+          'footings',
+          '—',
+          reason: fromFile.missing.isEmpty
+              ? 'الصفحة مفيهاش صفوف قواعد فعّالة.'
+              : 'صفوف ناقصة: ${fromFile.missing.join('، ')}',
+        ),
+      );
+    } else {
+      final footingDesign = FootingsDesign(
+        const FootingsConfig(),
+        fromFile.inputs,
+      );
+      for (final f in footingDesign.results) {
+        footings.add(footingElementSchedule(footingDesign.config, f));
+      }
     }
 
-    final capInput = PileCapInput.sample();
+    // The cap and the combined footing are not read from his file yet, so they
+    // are not scheduled rather than scheduled from a sample.
     final caps = <ElementSchedule>[
-      pileCapElementSchedule(capInput, designPileCap(capInput)),
+      notDesignedElementSchedule(
+        'pile cap',
+        '—',
+        reason: 'الهامة مش مقروءة من ملفه لسه، فمفيش جدول ليها.',
+      ),
     ];
 
+    final projectWallList = projectWalls();
     final walls = <ElementSchedule>[
-      for (final w in designWalls(projectWalls() ?? demoWalls, demoWallConfig))
-        wallElementSchedule(w),
+      if (projectWallList == null || projectWallList.isEmpty)
+        notDesignedElementSchedule(
+          'walls',
+          '—',
+          reason: 'مفيش حوائط في المشروع، فمفيش جدول ليها.',
+        )
+      else
+        for (final w in designWalls(projectWallList, demoWallConfig))
+          wallElementSchedule(w),
     ];
 
     final combined = <ElementSchedule>[
-      combinedFootingElementSchedule(
-        CombinedFootingDesign(const CombinedFootingInput()),
+      notDesignedElementSchedule(
+        'combined footing',
+        '—',
+        reason: 'القاعدة المشتركة مش مقروءة من ملفه لسه، فمفيش جدول ليها.',
       ),
     ];
 

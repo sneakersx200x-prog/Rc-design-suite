@@ -585,20 +585,24 @@ ElementSchedule wallElementSchedule(WallDesign w) {
 
 /// An element the app does not design yet, named so its absence is on the page
 /// and not in a reader's assumption.
-ElementSchedule notDesignedElementSchedule(String kind, String code) =>
-    ElementSchedule(
-      code: code,
-      kind: kind,
-      basis: tr('per element'),
-      rows: [
-        BarScheduleRow.uncounted(
-          mark: '$code-1',
-          role: 'all bars',
-          cannotCount:
-              'the app has no $kind design yet, so there is nothing to count',
-        ),
-      ],
-    );
+ElementSchedule notDesignedElementSchedule(
+  String kind,
+  String code, {
+  String? reason,
+}) => ElementSchedule(
+  code: code,
+  kind: kind,
+  basis: tr('per element'),
+  rows: [
+    BarScheduleRow.uncounted(
+      mark: '$code-1',
+      role: 'all bars',
+      cannotCount:
+          reason ??
+          'the app has no $kind design yet, so there is nothing to count',
+    ),
+  ],
+);
 
 /// The stair, which the app does not design, sized rather than blanked: what the
 /// module needs before a schedule of its bars can exist at all.
