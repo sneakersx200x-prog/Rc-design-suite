@@ -179,3 +179,86 @@ five names, so it predates the work on this branch and is not caused by it.
 It is recorded here as an open defect, not as an acceptable difference: a golden
 that cannot be compared checks nothing, and the five screens it stands for are
 uncovered until the captures are re-cut at the viewport the test sets.
+
+## Punching shear: two gaps and one clause number (Dec 24 2026)
+
+The punching engine (`lib/punching_engine.dart`) follows 4-2-2-3 correctly:
+`qa = 0.8 lambda_s (alpha d/bo + 0.2) sqrt(f_cu/gamma_c)`, `qb = 0.316 lambda_s
+(0.5 + a/b)`, `qc = 0.316 lambda_s sqrt(...)`, the 1.70 cap, `lambda_s =
+(1000/d)^0.25 <= 1`, alpha 4/3/2 and beta 1.15/1.30/1.50. It does not use
+`q_cu = 0.16 sqrt(f_cu/gamma_c)`, which is one-way shear (4-29) and belongs to
+the beams, where it already is.
+
+Two gaps remain, both on the resistance side:
+
+1. **gamma_c is a constant 1.5.** cl 3-16-a gives gamma_c = 1.5[(7/6) - (e/t)/3],
+   not under 1.5, for compression with moment. A column carrying moment has a
+   higher gamma_c and therefore a lower punching resistance than the engine
+   computes. `e/t` is not an input of the punching screen.
+2. **cl 4-47 is not implemented at all.** There is no punching reinforcement
+   path: no `A_st`, no `q_sup`, no `0.45 sqrt(f_cu/gamma_c)` ceiling, no
+   `f_y <= 350`, no links at d/4 in at least two rows, no `s <= d/2`, no 2d or
+   L/6 or L_min/4 extent, and no 250 mm slab-thickness gate (p.4-26, 1-b and
+   Fig 4-12) under which reinforcement is not allowed at all. A punching screen
+   that cannot design links can only report the concrete alone, and today it
+   does not say that either.
+
+Also: no `rho` appears anywhere in the 203 punching equations. The engine has
+none, and neither should any screen built on it.
+
+## The band check cannot fail on area any more (Dec 24 2026)
+
+cl 6-7-2-4 places a pile's tension steel inside 1.5 diameters of that pile's
+axis. The check that used to fail on the starter cap - 17 per cent of the steel
+inside a 900 mm band where a third is needed - now passes by construction,
+because the bars are placed into the bands rather than spread over the cap:
+`barsInBand = ceil(barsX / pilesInRow)`, so the area inside the band is always
+at least its share. The area branch is therefore a fact, not a verdict, and the
+card should print both numbers and stop calling it a check.
+
+What can still fail is the band physically holding its bars: `barsInBand` bars
+of `barDia` at the minimum clear spacing have to fit inside 1.5 D. That is not
+checked yet.
+
+## The slenderness exemption of 6-4-1-c is tested, not observed
+
+`slenderExempt` is implemented and covered by
+`test/column_slender_exempt_test.dart`, which drives it on a constructed
+column. No row of the app's own workbook is both over the slenderness limit and
+under 0.04 f_cu A_c, so the exemption changes no number in the workbook today.
+It is implemented and tested, and not seen on any real project.
+
+## Combined footing rigidity: the code's number, and the gate (Dec 24 2026)
+
+cl 6-7-3-2-a/b, printed p.6-74: a combined footing or mat is rigid when
+`K_r >= 0.500` (Eq 6-60a) **or** the mean spacing to the neighbouring columns is
+under `1.75/beta` (Eq 6-60b). Otherwise it is flexible and the code says to
+analyse it by soil-structure interaction.
+
+The engine had `0.050` in place of `0.500` - a tenth - and joined the two with
+`&&`. `rigid` was then read by the screen only: the linear pressure and the beam
+design ran either way, so a flexible footing was designed as a rigid one with a
+note beside it. Both are fixed in the engine: the constant is `krRequired`, the
+join is `||`, and `review` names the clause, both numbers and the missing
+analysis. A flexible footing now reports REVIEW.
+
+Still open: the screen has to stop printing the pressure and the steel when
+`review` is set, and soil-structure interaction is a future item, not a partial
+one.
+
+## Unit conversion: 1 kgf = 10 N in this code (Dec 24 2026)
+
+Appendix 4, note م-4-2: the code prints 9.81 in the conversion table and then
+says the equations in this code use 1 kgf = 10 N. So 1 kgf/cm2 = 0.1 N/mm2
+exactly, and 250 kgf/cm2 is 25.0 MPa, not 24.52.
+
+The scan of lib/ for 9.80665, 9.81, 0.0980665, 98.0665 and 0.0981 returns one
+hit: 0.0981 inside a row of lib/slab_two_way_tables.dart, which is a table
+coefficient, not a conversion. No engine converts a resistance or a stress with
+9.81. Anything that does convert a weight, a mass or a load may keep 9.81: that
+is physics, not the code.
+
+Also from the same appendix: Eq 4-30 is printed in N/mm2 in the middle of a page
+of kg/cm2 equations. A reader who takes the page's unit gets a factor of ten.
+Any equation in lib/ sourced from 4-30 has to be checked for its own unit, not
+its neighbours'.
