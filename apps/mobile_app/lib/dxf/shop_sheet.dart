@@ -137,9 +137,10 @@ class ShopSheet {
   /// The sheet as it prints: one unit is one millimetre of the drawing.
   double get textMm => 2.5 * scale;
   /// The sheet's small text, 1.8 mm on the printed A3. The schedule's columns
-  /// are pitched in these units, so raising it is a change to the schedule's
-  /// own layout, not a number: the walls sheet prints its own text at 2.5 mm
-  /// and the rest of the template still prints at this size.
+  /// are now pitched as fractions of the block, so raising this no longer
+  /// breaks the table; what still has to change with it is every sheet's
+  /// drawing area, which must be asked for with the schedule and notes it
+  /// actually has (drawingAreaFor) rather than the empty one.
   double get smallMm => 1.8 * scale;
 
   double get margin => 6.0 * scale;
@@ -262,11 +263,15 @@ class ShopSheet {
       // The numbers are right-aligned under their headings and the mark is
       // left, so a column of figures reads as a column and not as a ragged
       // edge. Every sheet uses the same stations, so the eye learns one table.
+      // A column's station is a fraction of the block, not a distance in
+      // text heights: the mark needs a share of the width whether the text is
+      // 1.8 mm or 2.5 mm, and a fixed distance in text heights is what made the
+      // mark run into the bar when the text grew.
       void cell(String s, double at, {bool right = false, double? size}) {
         if (s.isEmpty) return;
         doc.text(
           s,
-          x: bx + textMm * at,
+          x: bx + blockW * at,
           y: y,
           heightMm: size ?? smallMm,
           layer: DxfLayers.text,
@@ -274,31 +279,31 @@ class ShopSheet {
         );
       }
 
-      cell('MARK', 0.2);
-      cell('BAR', 12, right: true);
-      cell('No', 17, right: true);
-      cell('SPACING', 24, right: true);
-      cell('LENGTH', 31, right: true);
-      cell('WEIGHT', 39, right: true);
+      cell('MARK', 0.01);
+      cell('BAR', 0.36, right: true);
+      cell('No', 0.47, right: true);
+      cell('SPACING', 0.62, right: true);
+      cell('LENGTH', 0.78, right: true);
+      cell('WEIGHT', 0.99, right: true);
       y -= rowH * 0.9;
 
       var subtotal = 0.0;
       for (var i = from; i < to; i++) {
         final r = bars[i];
         subtotal += r.weightKg;
-        cell(r.printedMark, 0.2, size: smallMm * 1.05);
-        cell('phi ${r.diaMm.toStringAsFixed(0)}', 12, right: true);
-        cell('${r.count}', 17, right: true);
-        cell(r.spacingMm > 0 ? '@ ${r.spacingMm.toStringAsFixed(0)}' : '-', 24,
-            right: true);
-        cell(r.lengthMm.toStringAsFixed(0), 31, right: true);
-        cell(r.weightKg.toStringAsFixed(1), 39, right: true);
+        cell(r.printedMark, 0.01, size: smallMm);
+        cell('phi ${r.diaMm.toStringAsFixed(0)}', 0.36, right: true);
+        cell('${r.count}', 0.47, right: true);
+        cell(r.spacingMm > 0 ? '@ ${r.spacingMm.toStringAsFixed(0)}' : '-',
+            0.62, right: true);
+        cell(r.lengthMm.toStringAsFixed(0), 0.78, right: true);
+        cell(r.weightKg.toStringAsFixed(1), 0.99, right: true);
         y -= rowH;
       }
       y -= rowH * 0.4;
       doc.text(
         'SUBTOTAL ${subtotal.toStringAsFixed(1)} kg',
-        x: bx + textMm * 24,
+        x: bx + blockW * 0.62,
         y: y,
         heightMm: smallMm,
         layer: DxfLayers.title,

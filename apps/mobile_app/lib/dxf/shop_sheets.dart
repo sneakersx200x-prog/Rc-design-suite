@@ -531,9 +531,11 @@ DxfDocument beamFramePlanSheet({
       );
     } else {
       doc.line(g.px(at), g.py(0), g.px(at), g.py(totalY), layer: DxfLayers.bars);
+      // The name sits to the right of its own grid line, not across it: a
+      // vertical line through a two-character label is a line through it.
       doc.text(
         line.name,
-        x: g.px(at) - sheet.smallMm * 0.9,
+        x: g.px(at) + sheet.smallMm * 0.5,
         y: g.py(totalY) + sheet.smallMm * 0.6,
         heightMm: sheet.smallMm,
         layer: DxfLayers.text,

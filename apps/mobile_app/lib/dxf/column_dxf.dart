@@ -540,12 +540,13 @@ class ColumnDxf {
       '${ratio >= 0.40 ? 'OK' : 'REVIEW'}',
       size: 65,
     );
+    // Two short lines, because one long one runs off the detail and over the
+    // schedule: the number, then where the number comes from.
     line(
-      'ℓ_conf = ${_whole(group.confineLengthMm)} (computed: max(b, h, clear/6, '
-      '450); the 450 minimum is the app\'s default - the code gives no numeric '
-      'length, Fig 6-35 leaves it as l)',
+      'ℓ_conf = ${_whole(group.confineLengthMm)} = max(b, h, clear/6, 450)',
       size: 55,
     );
+    line('450 is the app default; Fig 6-35 leaves it as l', size: 55);
   }
 
   /// The strip at the foot: what the sheet is, whose project, and the revision.
