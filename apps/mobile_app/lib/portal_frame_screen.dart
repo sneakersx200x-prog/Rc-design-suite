@@ -202,6 +202,12 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
           d.continuity.columnBarAvailableMm,
           'mm',
         ),
+        _row(
+          tr('Column depth that would work'),
+          d.continuity.columnDepthNeededMm,
+          'mm',
+        ),
+        _row(tr('Largest bar that works'), d.continuity.barNeededMm, 'mm'),
         const SizedBox(height: 8),
         _note(_verdictAr(d), stateColour),
         _note(
