@@ -25,8 +25,12 @@ void main() {
     ).build();
     expect(bytes.length, greaterThan(3000));
     expect(String.fromCharCodes(bytes.take(4)), '%PDF');
-    Directory('/downloads').createSync(recursive: true);
-    File('/downloads/stair-a3.pdf').writeAsBytesSync(bytes);
+    // A temporary folder, not the attachments folder: the build server has no
+    // /downloads, and a test that writes there fails on the machine that
+    // matters.
+    final tmp = Directory.systemTemp.createTempSync('stair-pdf');
+    addTearDown(() => tmp.deleteSync(recursive: true));
+    File('${tmp.path}/stair-a3.pdf').writeAsBytesSync(bytes);
   });
 
   test(
@@ -49,7 +53,9 @@ void main() {
         date: DateTime(2026, 12, 23),
       ).build();
       expect(bytes.length, greaterThan(3000));
-      File('/downloads/stair-3flight.pdf').writeAsBytesSync(bytes);
+      final tmp = Directory.systemTemp.createTempSync('stair-pdf3');
+      addTearDown(() => tmp.deleteSync(recursive: true));
+      File('${tmp.path}/stair-3flight.pdf').writeAsBytesSync(bytes);
     },
   );
 }
