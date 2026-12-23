@@ -18,7 +18,6 @@ import 'combined_footing_engine.dart';
 import 'design/bar_schedule_table.dart';
 import 'design/tokens.dart';
 import 'footing_engine.dart';
-import 'footing_workbook.dart';
 import 'l10n.dart';
 import 'loads_engine.dart';
 import 'pile_cap_engine.dart';
@@ -71,6 +70,13 @@ class _ScheduleSet {
   int get uncountedRows =>
       all.fold(0, (a, s) => a + s.rows.where((r) => !r.counted).length);
   int get countedRows => all.fold(0, (a, s) => a + s.countedRows);
+
+  /// Elements whose own design comes from a sample or a default input.
+  int elementsWithGap(GapKind g) => all.where((s) => s.gap == g).length;
+
+  /// Rows that say, in their own kind, why they carry no number.
+  int rowsWithGap(GapKind g) =>
+      all.fold(0, (a, s) => a + s.rows.where((r) => r.gap == g).length);
 }
 
 class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
@@ -87,7 +93,7 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
     });
   }
 
-  Future<_ScheduleSet> _build() async {
+  _ScheduleSet _build() {
     final loads = computeLoads(referenceLoadsInputs());
     final model = BuildingModel(designLoadKnm2: loads.ultimate);
     final thicknessMm = model.slabThicknessM * 1000;
@@ -99,7 +105,13 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
       final long = lx > ly ? lx : ly;
       final short = lx > ly ? ly : lx;
       if (short <= 0) {
-        slabs.add(notDesignedElementSchedule('slab panel', p.id));
+        slabs.add(
+          notDesignedElementSchedule(
+            'slab panel',
+            p.id,
+            sheetTab: 'البلاطات Slabs',
+          ),
+        );
         continue;
       }
       if (long / short >= 2) {
@@ -155,28 +167,15 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
       columns.add(columnElementSchedule(g));
     }
 
-    // The footings are the open workbook's own active rows, never a set of
-    // numbers carried in the code. A row whose cells are incomplete is named
-    // and not scheduled; no file at all is said out loud rather than filled
-    // with a sample.
+    // The footings are the model's own: one per active column location, from
+    // that column's ground group. No file, no sample set.
     final footings = <ElementSchedule>[];
-    final fromFile = await footingsFromWorkbook();
-    if (fromFile == null) {
-      footings.add(noWorkbookFootingsSchedule());
-    } else {
-      final footingDesign = FootingsDesign(
-        const FootingsConfig(),
-        fromFile.inputs,
-      );
-      for (final f in footingDesign.results) {
-        footings.add(footingElementSchedule(footingDesign.config, f));
-      }
-      if (fromFile.missing.isNotEmpty) {
-        footings.add(missingFootingCellsSchedule(fromFile.missing));
-      }
-      if (footingDesign.results.isEmpty && fromFile.missing.isEmpty) {
-        footings.add(noActiveFootingsSchedule());
-      }
+    final footingDesign = footingsForModel(model);
+    for (final f in footingDesign.results) {
+      footings.add(footingElementSchedule(footingDesign.config, f));
+    }
+    if (footingDesign.results.isEmpty) {
+      footings.add(noFootingsInModelSchedule());
     }
 
     final capInput = PileCapInput.sample();
@@ -196,10 +195,22 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
     ];
 
     final others = <ElementSchedule>[
-      notDesignedElementSchedule('hollow-block slab', 'HB1'),
-      notDesignedElementSchedule('waffle slab', 'WF1'),
+      notDesignedElementSchedule(
+        'hollow-block slab',
+        'HB1',
+        sheetTab: 'البلاطات Slabs',
+      ),
+      notDesignedElementSchedule(
+        'waffle slab',
+        'WF1',
+        sheetTab: 'البلاطات Slabs',
+      ),
       stairGapSchedule(),
-      notDesignedElementSchedule('tank', 'TK1'),
+      notDesignedElementSchedule(
+        'tank',
+        'TK1',
+        sheetTab: 'the tank sheet (its name is not recorded in the app)',
+      ),
     ];
 
     return _ScheduleSet(
@@ -299,6 +310,18 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
               _stat(tr('Elements'), '${set.all.length}'),
               _stat(tr('Bars counted'), '${set.countedRows}'),
               _stat(tr('Not counted'), '${set.uncountedRows}'),
+              _stat(
+                tr('Not designed'),
+                '${set.elementsWithGap(GapKind.notDesigned)}',
+              ),
+              _stat(
+                tr('No bar call'),
+                '${set.rowsWithGap(GapKind.noBarCall)}',
+              ),
+              _stat(
+                tr('Sample input'),
+                '${set.elementsWithGap(GapKind.sampleInput)}',
+              ),
               _stat(
                 tr('Steel in these rows'),
                 '${set.totalKg.toStringAsFixed(1)} kg',

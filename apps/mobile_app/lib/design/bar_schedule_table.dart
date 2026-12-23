@@ -171,7 +171,7 @@ class BarScheduleTable extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 2),
               child: Text(
-                tr(r.cannotCount),
+                '${r.gap == null ? '' : '${r.gap!.label} · '}${tr(r.cannotCount)}',
                 style: TextStyle(
                   fontFamily: _family,
                   fontFamilyFallback: _fallback,
@@ -279,7 +279,8 @@ class ScheduleBlock extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  '${tr(schedule.kind)} · ${tr(schedule.basis)}',
+                  '${tr(schedule.kind)} · ${tr(schedule.basis)}'
+                  '${schedule.gap == null ? '' : ' · ${schedule.gap!.label}'}',
                   style: TextStyle(
                     fontFamily: _family,
                     fontFamilyFallback: _fallback,

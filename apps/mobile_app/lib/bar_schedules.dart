@@ -384,43 +384,9 @@ ElementSchedule footingElementSchedule(FootingsConfig c, FootingResult f) {
     );
 }
 
-/// No workbook open: the footing rows are absent, and the page says why rather
-/// than printing a set of numbers that belong to no file.
-ElementSchedule noWorkbookFootingsSchedule() => ElementSchedule(
-  code: 'F—',
-  kind: 'Footing',
-  basis: tr('per footing'),
-  rows: [
-    BarScheduleRow.uncounted(
-      mark: 'F—1',
-      role: 'all footing bars',
-      cannotCount:
-          'no workbook is open, so there are no footing rows to read; this is a page '
-          'with no file, not a footing with no bars',
-    ),
-  ],
-);
-
-/// A file whose footing rows do not carry every cell the design needs. The
-/// cells are named; nothing is filled in for them.
-ElementSchedule missingFootingCellsSchedule(List<String> cells) => ElementSchedule(
-  code: 'F—M',
-  kind: 'Footing',
-  basis: tr('per footing'),
-  rows: [
-    BarScheduleRow.uncounted(
-      mark: 'F—M1',
-      role: 'rows the file does not complete',
-      cannotCount:
-          'the file has active footing rows with cells missing (${cells.join(', ')}), '
-          'and half a footing is not a footing, so those rows are not scheduled and '
-          'no number is filled in for them',
-    ),
-  ],
-);
-
-/// A file with no active footing rows at all.
-ElementSchedule noActiveFootingsSchedule() => ElementSchedule(
+/// A model with no footings in it: the page says so rather than printing a set
+/// of numbers that belongs to no building.
+ElementSchedule noFootingsInModelSchedule() => ElementSchedule(
   code: 'F—0',
   kind: 'Footing',
   basis: tr('per footing'),
@@ -428,9 +394,10 @@ ElementSchedule noActiveFootingsSchedule() => ElementSchedule(
     BarScheduleRow.uncounted(
       mark: 'F—01',
       role: 'all footing bars',
+      gap: GapKind.notDesigned,
       cannotCount:
-          'the open workbook has no active footing rows (B = 1), so there is nothing '
-          'to schedule',
+          'the model has no column locations for footings yet, so there is nothing to '
+          'schedule',
     ),
   ],
 );
@@ -447,6 +414,7 @@ ElementSchedule pileCapElementSchedule(
 ) => ElementSchedule(
   code: 'PC1',
   kind: 'Pile cap',
+  gap: GapKind.sampleInput,
   basis: trf('per cap, {0} × {1} × {2} m, {3} piles', [
     sym((i.b / 1000).toStringAsFixed(2)),
     sym((i.l / 1000).toStringAsFixed(2)),
@@ -469,6 +437,7 @@ ElementSchedule pileCapElementSchedule(
     BarScheduleRow.uncounted(
       mark: 'PC1-T',
       role: 'top mesh',
+      gap: GapKind.noBarCall,
       cannotCount:
           'the engine sizes the top mesh by area only, '
           '${r.asTop.toStringAsFixed(0)} mm²/m, and chooses no bar and no spacing for it, '
@@ -476,6 +445,9 @@ ElementSchedule pileCapElementSchedule(
     ),
   ],
   notes: [
+    'This cap is the app\'s sample input, not a cap in the building: the app has no '
+        'pile-cap geometry from the model yet, so these bars are the engine\'s answer for '
+        'that sample and do not pass for the building\'s own.',
     'The cap\'s bottom bars are counted in one direction only: the engine sizes one '
         'direction, and a second direction would be a number this file invented.',
     trf('Anchorage: the engine needs {0} mm and has {1} mm, so the bottom bars are straight.', [
@@ -587,6 +559,7 @@ ElementSchedule combinedFootingElementSchedule(CombinedFootingDesign d) {
   return ElementSchedule(
     code: 'CF1',
     kind: 'Combined footing',
+    gap: GapKind.sampleInput,
     basis: trf('per footing, {0} × {1} × {2} m', [
       sym((i.widthMm / 1000).toStringAsFixed(2)),
       sym((d.lengthMm / 1000).toStringAsFixed(2)),
@@ -636,6 +609,7 @@ ElementSchedule combinedFootingElementSchedule(CombinedFootingDesign d) {
       BarScheduleRow.uncounted(
         mark: 'CF1-R',
         role: 'transverse',
+        gap: GapKind.noBarCall,
         cannotCount:
             'the engine sizes the transverse steel by area only, '
             '${d.asTransverseAdoptedPerM.toStringAsFixed(0)} mm²/m, and chooses no bar and no '
@@ -668,6 +642,7 @@ ElementSchedule wallElementSchedule(WallDesign w) {
       BarScheduleRow.uncounted(
         mark: '$id-V',
         role: 'vertical, each face',
+        gap: GapKind.noBarCall,
         cannotCount: perFace == null || perFace <= 0
             ? 'the wall design produced no steel area, so there is nothing to count; the row is '
                   'blocked on the wall chooser as well'
@@ -681,18 +656,27 @@ ElementSchedule wallElementSchedule(WallDesign w) {
 }
 
 /// An element the app does not design yet, named so its absence is on the page
-/// and not in a reader's assumption.
-ElementSchedule notDesignedElementSchedule(String kind, String code) =>
-    ElementSchedule(
+/// and not in a reader's assumption. [sheetTab] is where his workbook designs
+/// it: naming it is what tells a reader the gap is the app's, not a feature the
+/// product never had.
+ElementSchedule notDesignedElementSchedule(
+  String kind,
+  String code, {
+  required String sheetTab,
+}) => ElementSchedule(
       code: code,
       kind: kind,
+      gap: GapKind.notDesigned,
       basis: tr('per element'),
       rows: [
         BarScheduleRow.uncounted(
           mark: '$code-1',
           role: 'all bars',
+          gap: GapKind.notDesigned,
           cannotCount:
-              'the app has no $kind design yet, so there is nothing to count',
+              'the app has no $kind design yet, so there is nothing to count; his workbook '
+              'designs it on $sheetTab, so this is a gap in the app, not a feature the '
+              'product never had',
         ),
       ],
     );
@@ -702,11 +686,13 @@ ElementSchedule notDesignedElementSchedule(String kind, String code) =>
 ElementSchedule stairGapSchedule() => ElementSchedule(
   code: 'ST1',
   kind: 'Stair',
+  gap: GapKind.notDesigned,
   basis: tr('per element'),
   rows: [
     BarScheduleRow.uncounted(
       mark: 'ST1-1',
       role: 'all bars',
+      gap: GapKind.notDesigned,
       cannotCount:
           'the app has no stair design, so there is no bar to count. Before a '
           'schedule can exist the module needs four things it does not have: the flight '
@@ -715,7 +701,9 @@ ElementSchedule stairGapSchedule() => ElementSchedule(
           'and shear, or the landing beams if the stair is carried on them); and the bar '
           'layout rules (the main bars of each flight, the distribution steel, and where a '
           'bar stops at a landing). That is a module, not a row: nothing here can be counted '
-          'until it exists.',
+          'until it exists. His workbook designs stairs on its own sheet (the tab name is not '
+          'recorded in the app), so this is a gap in the app, not a feature the product never '
+          'had.',
     ),
   ],
 );
