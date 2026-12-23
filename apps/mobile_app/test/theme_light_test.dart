@@ -93,6 +93,11 @@ void main() {
     );
     AppState.instance.setThemeMode('light');
 
+    AppState.instance.adoptStoredTheme();
+    // setThemeMode above queues the store's debounce; let it fire so the test
+    // does not leave a timer pending behind the tree.
+    await t.pumpWidget(const SizedBox.shrink());
+    await t.pump(const Duration(milliseconds: 600));
     await t.pumpWidget(
       MaterialApp(
         theme: buildAstructTheme(Brightness.light),
@@ -115,6 +120,7 @@ void main() {
             'app': {'theme': light ? 'dark' : 'light'},
           },
         );
+        AppState.instance.adoptStoredTheme();
         tester.view.physicalSize = const Size(1080, 2400);
         tester.view.devicePixelRatio = 3.0;
         addTearDown(tester.view.reset);
