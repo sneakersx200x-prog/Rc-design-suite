@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'aggregate_engine.dart'
+    show kDefaultKind, kDefaultNominalMaxMm;
 import 'app_state.dart';
 import 'reports_screen.dart';
 import 'ownership.dart';
@@ -82,6 +84,20 @@ class SettingsScreen extends StatelessWidget {
               AppState.instance.flush();
             },
           ),
+          const SizedBox(height: 24),
+          Text(
+            t('AGGREGATE', 'الركام'),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: ['NotoSansArabic'],
+              fontSize: 10,
+              letterSpacing: 2.0,
+              fontWeight: FontWeight.w700,
+              color: p.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 8),
+          const AggregateSettings(),
           const SizedBox(height: 24),
           Text(
             t('COMPARE AGAINST A WORKBOOK', 'المقارنة مع ملف إكسل'),
@@ -358,6 +374,155 @@ class _ChoiceRow<T> extends StatelessWidget {
               ),
             ),
           ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The aggregate the project pours: its nominal maximum size and its type.
+///
+/// The code prints no list of nominal sizes - the aggregate clause hands
+/// grading to م.ق.م ١١٠٩ and prints no grade itself - so the size is typed and
+/// the app never offers a list it made up. The type is one of the three the
+/// fire tables separate, and only the slab table separates them (جدول ٢-٢٥،
+/// ص.٢-٣٩). Both values are the ones the aggregate screen reads, so the
+/// project has one answer and not two.
+class AggregateSettings extends StatefulWidget {
+  const AggregateSettings({super.key});
+
+  @override
+  State<AggregateSettings> createState() => _AggregateSettingsState();
+}
+
+class _AggregateSettingsState extends State<AggregateSettings> {
+  late final TextEditingController _size = TextEditingController(
+    text: _fmt(AppState.instance
+        .number('aggregate', 'nominalMaxMm', kDefaultNominalMaxMm)),
+  );
+  late String _kind =
+      AppState.instance.text('aggregate', 'kind', kDefaultKind.name);
+  late bool _sizeConfirmed =
+      AppState.instance.text('aggregate', 'sizeConfirmed', 'false') == 'true';
+
+  static String _fmt(double v) =>
+      v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
+
+  @override
+  void dispose() {
+    _size.dispose();
+    super.dispose();
+  }
+
+  void _saveSize(String raw) {
+    final v = double.tryParse(raw.trim());
+    if (v == null || v <= 0) return;
+    AppState.instance.touch('aggregate', 'nominalMaxMm', v);
+    AppState.instance.touch('aggregate', 'sizeConfirmed', 'true');
+    AppState.instance.flush();
+    setState(() => _sizeConfirmed = true);
+  }
+
+  void _saveKind(String kind) {
+    AppState.instance.touch('aggregate', 'kind', kind);
+    AppState.instance.touch('aggregate', 'kindConfirmed', 'true');
+    AppState.instance.flush();
+    setState(() => _kind = kind);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(Theme.of(context).brightness);
+    final ar = AppState.instance.language == 'ar';
+    String t(String en, String arText) => ar ? arText : en;
+    const label = TextStyle(
+      fontFamily: 'Manrope',
+      fontFamilyFallback: ['NotoSansArabic'],
+      fontSize: 12.5,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                t('Nominal maximum size (mm)', 'أكبر مقاس اسمي (مم)'),
+                style: label.copyWith(color: p.textPrimary),
+              ),
+            ),
+            SizedBox(
+              width: 86,
+              child: TextField(
+                key: const ValueKey('settings-aggregate-size'),
+                controller: _size,
+                textAlign: TextAlign.center,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                style: label.copyWith(color: p.textPrimary),
+                decoration: InputDecoration(
+                  isDense: true,
+                  contentPadding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(9),
+                  ),
+                ),
+                onSubmitted: _saveSize,
+                onChanged: _saveSize,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Text(
+          _sizeConfirmed
+              ? t('Typed by you — the code prints no size grades.',
+                  'مكتوب منك — الكود مبيديش درجات مقاسات.')
+              : t('Default 20 mm — not yours until you type one.',
+                  'افتراضي ٢٠ مم — مش اختيارك لحد ما تكتب مقاس.'),
+          style: label.copyWith(fontSize: 11, color: p.textSecondary),
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                t('Aggregate type', 'نوع الركام'),
+                style: label.copyWith(color: p.textPrimary),
+              ),
+            ),
+            GestureDetector(
+              onTap: () {
+                const order = ['carbonate', 'siliceous', 'mediumWeight'];
+                final i = order.indexOf(_kind);
+                _saveKind(order[(i + 1) % order.length]);
+              },
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(9),
+                  border: Border.all(color: p.border),
+                  color: p.surfaceAlt,
+                ),
+                child: Text(
+                  switch (_kind) {
+                    'siliceous' => t('Siliceous', 'سيليسي'),
+                    'mediumWeight' => t('Medium weight', 'متوسط الوزن'),
+                    _ => t('Carbonate (crushed)', 'كربوناتي (مكسر)'),
+                  },
+                  style: label.copyWith(fontWeight: FontWeight.w700),
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Text(
+          t('The type changes one requirement only: the slab fire table (٢-٢٥، ص.٢-٣٩).',
+              'النوع بيفرّق في اشتراط واحد: جدول حريق البلاطات (٢-٢٥، ص.٢-٣٩).'),
+          style: label.copyWith(fontSize: 11, color: p.textSecondary),
         ),
       ],
     );

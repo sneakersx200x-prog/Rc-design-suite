@@ -14,10 +14,13 @@
 //   <= 1/5 the smallest dimension of the section's formwork
 //   <= 1/3 the slab thickness
 //   <= 3/4 the clear spacing between bars
-// The print writes the last one «٣/٤ (ثلثي)», which is a misprint: 3/4 is
-// ثلاثة أرباع, and the value used here is 0.75.
+// The print reads "3/4 (two-thirds)"; 3/4 is used, and the parenthetical
+// word is a misprint in the print, not a different requirement.
 //
-// Separately, clause 7-3-3-1 (ص.٧-٦) asks the clear spacing between single bars
+// Separately, clause 7-3-3-1 (printed ص.٧-٦; PDF 206-207 as reported - the
+// printed page is the reference, and our chapter-7 offset would put it at
+// 311, so the PDF range is written as reported and not as settled) asks the
+// clear spacing between single bars
 // to be at least «مرة ونصف» the largest aggregate size - the print says it in
 // words, not as 1.5 - and at least the largest bar diameter. Figures 7-2-أ/ب
 // (ص.٧-٧) put that dimension at b for single bars; a is the gap between bundles
@@ -668,6 +671,8 @@ class SpacingRequirement {
   final String note;
 
   static const String clause = '7-3-3-1';
+
+  /// The printed page is the reference; the PDF page goes beside it.
   static const String page = 'ص.٧-٦';
 }
 
