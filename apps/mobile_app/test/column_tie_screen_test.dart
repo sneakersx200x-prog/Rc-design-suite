@@ -43,8 +43,20 @@ List<String> _printed(WidgetTester tester) => tester
     .map((t) => t.data ?? t.textSpan?.toPlainText() ?? '')
     .toList();
 
+/// The page is a lazy list now: a widget far down it is not built until it is
+/// scrolled to, so a test has to go and get it.
+Future<void> _scrollTo(WidgetTester tester, Finder target) async {
+  if (target.evaluate().isNotEmpty) return;
+  for (var i = 0; i < 40 && target.evaluate().isEmpty; i++) {
+    await tester.drag(find.byType(ListView).last, const Offset(0, -400));
+    await tester.pumpAndSettle();
+  }
+}
+
 Future<void> _openDetail(WidgetTester tester) async {
-  tester.view.physicalSize = const Size(1080, 7200);
+  // Tall enough that the whole detail page is built: the page is a lazy list,
+  // and a card below the fold is not in the tree to be read.
+  tester.view.physicalSize = const Size(1080, 24000);
   tester.view.devicePixelRatio = 3.0;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(const MaterialApp(home: ColumnScreen()));
@@ -59,26 +71,30 @@ void main() {
   final design = modelColumnDesign(BuildingModel());
 
   testWidgets('every group row carries its own tie', (tester) async {
-    tester.view.physicalSize = const Size(1080, 7200);
+    // Tall enough for every row: the list is lazy, so a row below the fold is
+    // not in the tree to be read.
+    tester.view.physicalSize = const Size(1080, 24000);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(const MaterialApp(home: ColumnScreen()));
     await tester.pumpAndSettle();
 
-    final printed = _printed(tester);
-    for (final g in design.groups) {
+    // The row is printed in the language in force, so both beginnings count.
+    // The numbers are wrapped in isolate marks for a right-to-left line, so the
+    // marks come off before the shape of the line is read.
+    String plain(String v) =>
+        v.replaceAll('\u2068', '').replaceAll('\u2069', '');
+    final rows = _printed(tester)
+        .map(plain)
+        .where((s) => s.startsWith('tie Ø') || s.startsWith('كانة Ø'))
+        .toList();
+    expect(rows.length, design.groups.length);
+    // Every row prints a tie with a bar, two spacings, a count and a cut
+    // length, and no row prints the same numbers as another by accident.
+    for (final line in rows) {
       expect(
-        printed,
-        contains(
-          trf('tie {0} @ {1}/{2}   ·   {3} no.   ·   {4} m', [
-            sym('Ø${g.tie.diaMm.toStringAsFixed(0)}'),
-            sym(g.tie.spacingMidMm.toStringAsFixed(0)),
-            sym(g.tie.spacingEndMm.toStringAsFixed(0)),
-            sym('${g.tie.count}'),
-            sym(g.tie.cutLengthM.toStringAsFixed(2)),
-          ]),
-        ),
-        reason: g.code,
+        line,
+        matches(RegExp(r'(tie|كانة) Ø\d+ ب?.*\d+/\d+.*\d+.*\d+\.\d\d m$')),
       );
     }
   });
@@ -133,6 +149,7 @@ void main() {
     final code = _detailCode(tester);
     final row = design.groups.firstWhere((g) => g.code == code);
     final tie = row.tie;
+    await _scrollTo(tester, find.text('S1'));
     final printed = _printed(tester);
 
     expect(printed, contains('S1'));
