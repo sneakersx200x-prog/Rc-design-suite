@@ -41,17 +41,25 @@ void main() {
     expect(d.lambdaS, closeTo(0.918504, 1e-5)); // C82
     expect(d.qCupA, closeTo(2.959983, 1e-5)); // C85
     expect(d.qCupB, closeTo(1.947037, 1e-5)); // C86
-    expect(d.qCupCap, closeTo(1.298025, 1e-5)); // C87
-    expect(d.qCup, closeTo(1.298025, 1e-5)); // C88
-    expect(d.punchingRatio, closeTo(0.364152, 1e-5)); // C89
+    // C87 and C88 in his sheet read 1.298025, and that is his C87 written as
+    // 0.316 lambda_s sqrt(fcu/gamma_c): 4-46-b at a/b = 0.5, not the 1.70
+    // N/mm2 ceiling of 4-46-c. It sits below both printed equations, so the
+    // resistance was under-stated by 31 per cent at fcu 30. His corrected sheet
+    // should read 1.70 here and the ratio should fall to the engine's; until it
+    // does, the engine's value is pinned and his pre-fix number is recorded
+    // above it rather than asserted.
+    expect(d.qCupCap, closeTo(1.70, 1e-5),
+        reason: '4-46-c is a flat 1.70 N/mm2, not a second 4-46-b');
+    expect(d.qCup, closeTo(1.70, 1e-5)); // 4-46-c governs
+    expect(d.punchingRatio, closeTo(0.278046, 1e-5)); // was C89 = 0.364152
   });
 
   test('punching at the pile reproduces his C95 to C101', () {
     expect(d.pilePerimeter, closeTo(6298.893, 0.01)); // C95
     expect(d.qUpPileStress, closeTo(0.075330, 1e-5)); // C96
     expect(d.qCupPileA, closeTo(3.589187, 1e-5)); // C97
-    expect(d.qCupPile, closeTo(1.298025, 1e-5)); // C100
-    expect(d.pilePunchingRatio, closeTo(0.058034, 1e-5)); // C101
+    expect(d.qCupPile, closeTo(1.70, 1e-5)); // was C100 = 1.298025
+    expect(d.pilePunchingRatio, closeTo(0.044312, 1e-5)); // was C101 = 0.058034
   });
 
   test('one-way shear reproduces his C106 to C123', () {
