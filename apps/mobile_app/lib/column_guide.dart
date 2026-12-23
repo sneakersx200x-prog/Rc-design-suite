@@ -19,7 +19,7 @@ class ColumnGap { final String title, clause, app, why; const ColumnGap(this.tit
 class ColumnMove { final String ref, was, now; const ColumnMove(this.ref, this.was, this.now); }
 
 const List<ColumnGuideStep> columnGuideSteps = [
-  ColumnGuideStep(key: 'braced', n: '١', title: 'مقيد ولا غير مقيد', check: 'أربعة اشتراطات، وα ≤ ٠٫٦ أو ٠٫٢+٠٫١n.',
+  ColumnGuideStep(key: 'braced', n: '١', title: 'مقيد ولا غير مقيد', check: 'أربعة اشتراطات، وα مش أكتر من ٠٫٦ أو ٠٫٢+٠٫١n.',
     cell: 'حالة التدعيم', note: 'أربعة اشتراطات للتدعيم، ثم α يساوي Hb في جذر N على مجموع EcIg، ويجب ألا يزيد على ٠٫٦ لمبنى أقل من ٤ طوابق، أو على ٠٫٢ + ٠٫١ في عدد الطوابق n لـ ٤ طوابق أو أكثر\n\nالتطبيق بياخد الحالة من المستخدم (braced، افتراضه false) ومش بيحسب α خالص. يعني مسار الحساب الافتراضي هو غير المقيد، من غير ما يتحقق من الشرط.',
     clauses: [ColumnClause('٦-٤-٢', '٦-٤١'), ColumnClause('٦-٣١-أ', '٦-٤٢'), ColumnClause('٦-٣١-ب', '٦-٤٢')], status: ColumnStepStatus.assumption),
   ColumnGuideStep(key: 'lambda', n: '٢', title: 'النحافة في الاتجاهين والدورانية ونصف قطر القصور', check: 'λt وλD وλi، وحدودها ٥٠/١٢/١٥ و٣٥/٨/١٠.',
@@ -40,7 +40,7 @@ const List<ColumnGuideStep> columnGuideSteps = [
   ColumnGuideStep(key: 'second_order', n: '٧', title: 'البديل: تحليل لا خطي', check: 'يجوز التحليل الهندسي بدل العزوم الإضافية.',
     cell: '—', note: 'يجوز تحليل المبنى بالطريقة الهندسية من الرتبة التانية باستخدام عزوم القصور الذاتي الفعال، بدل حساب العزوم الإضافية\n\nبديل عن الخطوتين ٥ و٦، مش إضافة عليهم. لو اتعمل، العزوم الكلية منه بتحل محل Madd كلها. التطبيق مش بيعرضه كخيار أصلاً.',
     clauses: [ColumnClause('٦-٤-٥-٤', '٦-٥٠')], status: ColumnStepStatus.missing),
-  ColumnGuideStep(key: 'emin', n: '٨', title: 'المركزية الدنيا', check: 'اللامركزية ≥ ٠٫٠٥ من البعد أو ٢٠ مم.',
+  ColumnGuideStep(key: 'emin', n: '٨', title: 'المركزية الدنيا', check: 'اللامركزية مش أقل من ٠٫٠٥ من البعد أو ٢٠ مم.',
     cell: '٠٫٠٥ من البعد أو ٢٠ مم', note: 'اللامركزية لا تقل عن الأكبر من ٠٫٠٥ من بعد القطاع في هذا الاتجاه، أو ٢٠ مم\n\nمطابق بالحرف في التطبيق. و٦-٤-١-ب بيقول العزوم تُؤخذ أكبر من عزوم ٦-٤-٥ أو عزوم المركزية الدنيا — والتطبيق بيعمل المقارنة دي فعلاً.',
     clauses: [ColumnClause('٦-٤-٣-١', '٦-٤٢'), ColumnClause('٦-٤-١-ب', '٦-٤١')], status: ColumnStepStatus.inApp),
   ColumnGuideStep(key: 'beta', n: '٩', title: 'β للعزم المزدوج', check: 'β من ٠٫٨٠ إلى ٠٫٦٠ حسب Pu / (b·fcu).',

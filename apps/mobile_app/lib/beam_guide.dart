@@ -35,7 +35,7 @@ const List<BeamGuideStep> beamGuideSteps = [
   BeamGuideStep(key: 'mulim', n: '٥', title: 'Mu,lim للسطح العلوي', check: 'Rmax وμmax حسب رتبة الصلب، وبإعادة توزيع ±١٠٪ الجدول ٤-٢',
     cell: 'AZ8 = K_lim·fcd·b·d_top²/1e6', note: 'الشيت مش مرتبط برتبة الصلب: خلية C15 فيها معادلة بحث بتختار الجدول الصح من قائمة fy، وخلية C16 بتاخد ٠٫٨ من قيمة C15 اللي فوقها.',
     clauses: [BeamClause('جدول ٤-١', '٤-٦'), BeamClause('جدول ٤-٢', '٤-٧')], status: BeamStepStatus.inApp),
-  BeamGuideStep(key: 'md', n: '٦', title: 'عزم التصميم وقيد muLim', check: 'mu ≤ muLim، وإلا القطاع مش كفاية أو إعادة توزيع بشروطها',
+  BeamGuideStep(key: 'md', n: '٦', title: 'عزم التصميم وقيد muLim', check: 'mu مش أكتر من muLim، وإلا القطاع مش كفاية أو إعادة توزيع بشروطها',
     cell: 'من التحليل', note: 'إعادة التوزيع في ص. ٤-٧ بشروطها — البند نفسه لم يُقرأ عند عنوانه في هذه المرحلة.',
     clauses: [], status: BeamStepStatus.inApp),
   BeamGuideStep(key: 'aspos', n: '٧', title: 'تسليح الشد السفلي As+', check: 'As من المعادلة وحسب، مع الحد الأدنى في الخطوة ٤',
