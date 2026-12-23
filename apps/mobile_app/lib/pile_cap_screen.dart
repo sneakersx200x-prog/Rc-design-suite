@@ -9,11 +9,11 @@ import 'bar_schedules.dart';
 import 'design/bar_schedule_table.dart';
 import 'design/pile_cap_drawing.dart';
 import 'design/sheet_scaffold.dart';
-import 'design/sheet_stored_values.dart';
 import 'design/tokens.dart';
 import 'app_state.dart';
+import 'number_input.dart';
 import 'pile_cap_engine.dart';
-import 'pile_cap_workbook.dart';
+import 'pile_cap_project.dart';
 import 'report/export_button.dart';
 import 'report/pile_cap_pdf.dart';
 
@@ -29,40 +29,22 @@ class PileCapScreen extends StatefulWidget {
 }
 
 class _PileCapScreenState extends State<PileCapScreen> {
-  PileCapInput? _input;
-  PileCapResult? _r;
-  String? _note;
+  /// The cap the app designs. There is no file in this path: the engineer's own
+  /// numbers are the input, the engine is the calculation, and the screen says
+  /// which of the two it is showing.
+  final PileCapProject _project = PileCapProject.shared;
+  late PileCapResult _r = _project.design();
   int _tab = 0;
 
-  /// The cap is the open workbook's, not a sample. Until the file is read there
-  /// is nothing to design, and when there is no file the screen says so rather
-  /// than printing a sample cap's numbers with his tab open.
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
+  PileCapInput get input => _project.input;
+  PileCapResult get r => _r;
 
-  Future<void> _load() async {
-    final fromFile = await pileCapFromWorkbook();
-    if (!mounted) return;
-    setState(() {
-      if (fromFile == null) {
-        _note = 'مفيش ملف مفتوح. افتح شيت المشروع، وبعدها الهامة تتحسب منه.';
-        return;
-      }
-      final i = fromFile.input;
-      if (i == null) {
-        _note = 'خلايا ناقصة في صفحة الهامة: ${fromFile.missing.join('، ')}';
-        return;
-      }
-      _input = i;
-      _r = designPileCap(i);
-    });
-  }
+  void _redesign() => setState(() => _r = _project.design());
 
-  PileCapInput get input => _input!;
-  PileCapResult get r => _r!;
+  void _set(PileCapInput next) {
+    _project.update(next);
+    _redesign();
+  }
 
   Color get _tone {
     if (r.overLimit > 0) return Sheet.p.fail;
@@ -92,33 +74,9 @@ class _PileCapScreenState extends State<PileCapScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (_input == null) {
-      return SheetScaffold(
-        title: 'Pile cap',
-        subtitle: 'PILE CAP / FROM HIS FILE',
-        stateWord: 'NO CAP',
-        stateColor: Sheet.p.muted,
-        tabs: const [],
-        tabIndex: 0,
-        onTab: (_) {},
-        children: [
-          const SizedBox(height: 24),
-          Text(
-            _note ?? 'جاري قراءة الملف',
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
-              fontSize: 13,
-              height: 1.6,
-              color: Sheet.p.ink,
-            ),
-          ),
-        ],
-      );
-    }
     return SheetScaffold(
       title: 'Pile cap',
-      subtitle: 'PILE CAP / FROM HIS FILE',
+      subtitle: 'OWN DESIGN',
       stateWord: _word,
       stateColor: _tone,
       actions: [
@@ -151,13 +109,14 @@ class _PileCapScreenState extends State<PileCapScreen> {
           ).build(),
         ),
       ],
-      tabs: const ['CHECKS', 'CAP', 'REINFORCEMENT'],
+      tabs: const ['CHECKS', 'CAP', 'REINFORCEMENT', 'INPUTS'],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
       children: switch (_tab) {
         0 => _checks(),
         1 => _cap(),
-        _ => _steel(),
+        2 => _steel(),
+        _ => _inputs(),
       },
     );
   }
@@ -165,19 +124,6 @@ class _PileCapScreenState extends State<PileCapScreen> {
   List<Widget> _checks() {
     final checks = r.checks;
     return [
-      // His cap's own cells, read as stored, above anything the app worked out.
-      const SheetStoredValues(
-        sheet: 'كاب خوازيق Pile Cap',
-        cells: ['C4', 'C7', 'C8', 'C9', 'C24'],
-        labels: {
-          'C4': 'Status',
-          'C7': 'Cap length',
-          'C8': 'Cap width',
-          'C9': 'Cap depth',
-          'C24': 'Pile count',
-        },
-      ),
-      const SizedBox(height: 18),
       SectionLabel(
         trf('{0} CHECKS', ['${checks.length}']),
         trailing: tr('demand against capacity'),
@@ -279,7 +225,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
 
   List<Widget> _cap() {
     return [
-      const SectionLabel('PLAN', trailing: "the sheet's sample cap"),
+      const SectionLabel('PLAN', trailing: 'the cap the engineer entered'),
       const SizedBox(height: 10),
       Container(
         height: 250,
@@ -311,7 +257,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
         unit: 'kN',
       ),
       const SizedBox(height: 16),
-      const SectionLabel('SIZE', trailing: "the sheet's sample cap"),
+      const SectionLabel('SIZE', trailing: 'OWN INPUTS'),
       const SizedBox(height: 6),
       SheetFixed(
         label: 'Plan',
@@ -455,6 +401,239 @@ class _PileCapScreenState extends State<PileCapScreen> {
       // print; the top mesh has no count and says so.
       ScheduleBlock(schedule: pileCapElementSchedule(input, r)),
     ];
+  }
+
+  /// The cap's numbers, grouped the way the sheet groups them: the plan, the
+  /// column, the load, the piles, the steel. Every field is the engineer's and
+  /// every edit redesigns on the spot.
+  List<Widget> _inputs() {
+    final i = input;
+    return [
+      SectionLabel(tr('THE CAP'), trailing: tr('the design follows these')),
+      const SizedBox(height: 8),
+      _inputCard(tr('PLAN'), [
+        _numField(
+          tr('length B mm'),
+          i.lengthMm,
+          (v) => _set(i.copyWith(lengthMm: v)),
+        ),
+        _numField(
+          tr('width L mm'),
+          i.widthMm,
+          (v) => _set(i.copyWith(widthMm: v)),
+        ),
+        _numField(
+          tr('thickness t mm'),
+          i.thicknessMm,
+          (v) => _set(i.copyWith(thicknessMm: v)),
+        ),
+        _numField(
+          tr('cover mm'),
+          i.coverMm,
+          (v) => _set(i.copyWith(coverMm: v)),
+        ),
+      ]),
+      _inputCard(tr('CONCRETE AND STEEL'), [
+        _numField(tr('fcu N/mm²'), i.fcu, (v) => _set(i.copyWith(fcu: v))),
+        _numField(tr('fy N/mm²'), i.fy, (v) => _set(i.copyWith(fy: v))),
+        _numField(
+          tr('bottom bar mm'),
+          i.bottomBarMm,
+          (v) => _set(i.copyWith(bottomBarMm: v)),
+        ),
+        _numField(
+          tr('top bar mm'),
+          i.topBarMm,
+          (v) => _set(i.copyWith(topBarMm: v)),
+        ),
+      ]),
+      _inputCard(tr('COLUMN'), [
+        _numField(
+          tr('column b mm'),
+          i.columnXMm,
+          (v) => _set(i.copyWith(columnXMm: v)),
+        ),
+        _numField(
+          tr('column h mm'),
+          i.columnYMm,
+          (v) => _set(i.copyWith(columnYMm: v)),
+        ),
+        _numField(
+          tr('centre x mm'),
+          i.columnCentreXMm,
+          (v) => _set(i.copyWith(columnCentreXMm: v)),
+        ),
+        _numField(
+          tr('centre y mm'),
+          i.columnCentreYMm,
+          (v) => _set(i.copyWith(columnCentreYMm: v)),
+        ),
+      ]),
+      _positionRow(i.columnType),
+      _inputCard(tr('LOAD'), [
+        _numField(tr('Pu kN'), i.puKn, (v) => _set(i.copyWith(puKn: v))),
+        _numField(tr('Mx kNm'), i.mxKnm, (v) => _set(i.copyWith(mxKnm: v))),
+        _numField(tr('My kNm'), i.myKnm, (v) => _set(i.copyWith(myKnm: v))),
+      ]),
+      _inputCard(tr('PILES'), [
+        _numField(
+          tr('pile φ mm'),
+          i.pileDiameterMm,
+          (v) => _set(i.copyWith(pileDiameterMm: v)),
+        ),
+        _numField(
+          tr('capacity kN'),
+          i.pileCapacityKn,
+          (v) => _set(i.copyWith(pileCapacityKn: v)),
+        ),
+        _numField(
+          tr('count'),
+          i.pileCount.toDouble(),
+          (v) => _set(i.copyWith(pileCount: v.round())),
+        ),
+      ]),
+      const SizedBox(height: 10),
+      Text(
+        tr(
+          'The cap is designed here, from these numbers. No workbook is opened: '
+          'the engine is the calculation and this table is the input.',
+        ),
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+          fontSize: 9.5,
+          height: 1.45,
+          color: Sheet.p.muted,
+        ),
+      ),
+    ];
+  }
+
+  /// The column's position, which sets alpha in 4-46-a. It is three choices,
+  /// not a number, so it gets its own row rather than a field.
+  Widget _positionRow(int current) {
+    const options = [(1, 'interior'), (2, 'edge'), (3, 'corner')];
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      decoration: BoxDecoration(
+        color: Sheet.p.fill.withValues(alpha: 0.03),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Sheet.p.fill.withValues(alpha: 0.08)),
+      ),
+      child: Row(
+        children: [
+          Text(
+            tr('COLUMN POSITION'),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontSize: 9.5,
+              letterSpacing: 0.8,
+              fontWeight: FontWeight.w700,
+              color: Sheet.p.muted,
+            ),
+          ),
+          const SizedBox(width: 12),
+          for (final (value, word) in options)
+            Padding(
+              padding: const EdgeInsets.only(right: 6),
+              child: GestureDetector(
+                onTap: () => _set(input.copyWith(columnType: value)),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 9,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8),
+                    color: value == current
+                        ? MColors.blue500.withValues(alpha: 0.16)
+                        : Colors.transparent,
+                    border: Border.all(
+                      color: value == current
+                          ? MColors.blue500
+                          : Sheet.p.fill.withValues(alpha: 0.16),
+                    ),
+                  ),
+                  child: Text(
+                    tr(word),
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontSize: 10,
+                      color: value == current
+                          ? MColors.blue500
+                          : Sheet.p.inkSoft,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _inputCard(String title, List<Widget> fields) => Container(
+    margin: const EdgeInsets.only(bottom: 8),
+    padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+    decoration: BoxDecoration(
+      color: Sheet.p.fill.withValues(alpha: 0.03),
+      borderRadius: BorderRadius.circular(12),
+      border: Border.all(color: Sheet.p.fill.withValues(alpha: 0.08)),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontSize: 9.5,
+            letterSpacing: 0.8,
+            fontWeight: FontWeight.w700,
+            color: Sheet.p.muted,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Wrap(spacing: 10, runSpacing: 8, children: fields),
+      ],
+    ),
+  );
+
+  /// A number the engineer types. Arabic-Indic digits are the normal input on
+  /// his keyboard, so every field parses through parseNumber.
+  Widget _numField(String label, double value, ValueChanged<double> onValue) {
+    final text = value == value.roundToDouble()
+        ? value.toStringAsFixed(0)
+        : value.toString();
+    return SizedBox(
+      width: 92,
+      child: TextFormField(
+        initialValue: text,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+          fontSize: 12,
+          color: Sheet.p.ink,
+        ),
+        decoration: InputDecoration(
+          labelText: label,
+          isDense: true,
+          labelStyle: TextStyle(fontSize: 9, color: Sheet.p.muted),
+          border: const OutlineInputBorder(),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 8,
+            vertical: 8,
+          ),
+        ),
+        onFieldSubmitted: (raw) {
+          final v = parseNumber(raw);
+          if (v != null) onValue(v);
+        },
+      ),
+    );
   }
 
   String _fmt(double v) =>

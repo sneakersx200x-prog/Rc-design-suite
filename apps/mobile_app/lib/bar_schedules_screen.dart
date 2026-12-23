@@ -17,6 +17,7 @@ import 'column_convergence.dart';
 import 'design/bar_schedule_table.dart';
 import 'design/tokens.dart';
 import 'footings_project.dart';
+import 'pile_cap_project.dart';
 import 'l10n.dart';
 import 'loads_engine.dart';
 import 'slab_engine.dart';
@@ -162,12 +163,12 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
 
     // The cap and the combined footing are not read from his file yet, so they
     // are not scheduled rather than scheduled from a sample.
+    // The cap is the app's own, designed from the same numbers the cap screen
+    // edits. It used to be a row saying it was not read from his file yet; there
+    // is no file in this path now, so there is nothing to be waiting for.
+    final capDesign = PileCapProject.shared.design();
     final caps = <ElementSchedule>[
-      notDesignedElementSchedule(
-        'pile cap',
-        '—',
-        reason: 'الهامة مش مقروءة من ملفه لسه، فمفيش جدول ليها.',
-      ),
+      pileCapElementSchedule(PileCapProject.shared.input, capDesign),
     ];
 
     final projectWallList = projectWalls();

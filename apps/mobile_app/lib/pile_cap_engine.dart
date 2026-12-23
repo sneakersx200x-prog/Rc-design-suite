@@ -74,8 +74,57 @@ class PileCapInput {
   double get qAll => pileCapacityKn;
   double get barDia => bottomBarMm;
 
-  /// The sample cap his sheet designs: 5200 square, 1500 thick, nine piles.
+  /// The starter cap: 5200 square, 1500 thick, nine piles.
   factory PileCapInput.sampleCap() => const PileCapInput();
+
+  /// The same cap with some numbers replaced. The screen edits one field at a
+  /// time and the engine takes a whole input, so every edit comes through here.
+  PileCapInput copyWith({
+    double? lengthMm,
+    double? widthMm,
+    double? thicknessMm,
+    double? coverMm,
+    double? fcu,
+    double? fy,
+    int? columnType,
+    double? columnXMm,
+    double? columnYMm,
+    double? columnCentreXMm,
+    double? columnCentreYMm,
+    double? puKn,
+    double? mxKnm,
+    double? myKnm,
+    double? pileDiameterMm,
+    double? pileCapacityKn,
+    int? pileCount,
+    double? bottomBarMm,
+    double? topBarMm,
+  }) => PileCapInput(
+    lengthMm: lengthMm ?? this.lengthMm,
+    widthMm: widthMm ?? this.widthMm,
+    thicknessMm: thicknessMm ?? this.thicknessMm,
+    coverMm: coverMm ?? this.coverMm,
+    fcu: fcu ?? this.fcu,
+    fy: fy ?? this.fy,
+    gammaC: gammaC,
+    gammaS: gammaS,
+    columnType: columnType ?? this.columnType,
+    columnXMm: columnXMm ?? this.columnXMm,
+    columnYMm: columnYMm ?? this.columnYMm,
+    columnCentreXMm: columnCentreXMm ?? this.columnCentreXMm,
+    columnCentreYMm: columnCentreYMm ?? this.columnCentreYMm,
+    puKn: puKn ?? this.puKn,
+    mxKnm: mxKnm ?? this.mxKnm,
+    myKnm: myKnm ?? this.myKnm,
+    pileDiameterMm: pileDiameterMm ?? this.pileDiameterMm,
+    pileCapacityKn: pileCapacityKn ?? this.pileCapacityKn,
+    pileCount: pileCount ?? this.pileCount,
+    pileFractions: pileFractions,
+    bottomBarMm: bottomBarMm ?? this.bottomBarMm,
+    topBarMm: topBarMm ?? this.topBarMm,
+    maxAggregateMm: maxAggregateMm,
+    exposureWmaxMm: exposureWmaxMm,
+  );
   List<double> get pileX => [
     for (final f in pileFractions.take(pileCount)) f.$1 * lengthMm,
   ];
@@ -109,7 +158,7 @@ class PileCapBarOption {
 
   bool get crackOk => wkMm <= 0.2;
 
-  /// The library his sheet tries, in the order it tries them.
+  /// The bar library, in the order it is tried.
   static const diameters = [16.0, 20.0, 25.0, 32.0];
 }
 
@@ -563,7 +612,7 @@ class PileCapDesign {
   }
 }
 
-/// The word a check earns, the same four his sheet uses.
+/// The word a check earns, in four classes.
 enum CapVerdict { withinLimit, overLimit, notComputed, notApplicable }
 
 /// One row of the screen's check list: a demand against a capacity, the unit
@@ -777,7 +826,7 @@ PileCapResult designPileCap(PileCapInput input) {
         input.pileCapacityKn,
         'kN',
         note: tr(
-          'Q max against Q allowable, his C71. The allowable is a geotechnical input.',
+          'Q max against Q allowable. The allowable is a geotechnical input.',
         ),
       ),
       check(
@@ -785,7 +834,7 @@ PileCapResult designPileCap(PileCapInput input) {
         d.qUpColumnStress,
         d.qCup,
         'N/mm²',
-        note: trf('b_o {0} mm, {1} piles deducted, his C81 against C88.', [
+        note: trf('b_o {0} mm, {1} piles deducted; demand against capacity.', [
           d.criticalPerimeter.toStringAsFixed(0),
           d.pilesDeducted.toStringAsFixed(4),
         ]),
@@ -795,7 +844,7 @@ PileCapResult designPileCap(PileCapInput input) {
         d.qUpPileStress,
         d.qCupPile,
         'N/mm²',
-        note: trf('b_o π(φ + d) = {0} mm, his C96 against C100.', [
+        note: trf('b_o π(φ + d) = {0} mm; demand against capacity.', [
           d.pilePerimeter.toStringAsFixed(1),
         ]),
       ),
@@ -805,7 +854,7 @@ PileCapResult designPileCap(PileCapInput input) {
         d.qCu,
         'N/mm²',
         note: trf(
-          'Section at {0} mm from the cap edge, his C112 against C120; the cap is square so both axes give the same figure.',
+          'Section at {0} mm from the cap edge; the cap is square so both axes give the same figure.',
           [d.shearSectionRight.toStringAsFixed(0)],
         ),
       ),
@@ -814,7 +863,7 @@ PileCapResult designPileCap(PileCapInput input) {
         d.momentX,
         d.muMaxX,
         'kN·m',
-        note: trf('As {0} mm², his C137, against Mu,max of Table 4-1.', [
+        note: trf('As {0} mm², against Mu,max of Table 4-1.', [
           d.asX.toStringAsFixed(0),
         ]),
       ),
@@ -823,7 +872,9 @@ PileCapResult designPileCap(PileCapInput input) {
         d.momentY,
         d.muMaxY,
         'kN·m',
-        note: trf('As {0} mm², his C138.', [d.asY.toStringAsFixed(0)]),
+        note: trf('As {0} mm² in the other direction.', [
+          d.asY.toStringAsFixed(0),
+        ]),
       ),
       check(
         tr('CLEAR SPACING'),
@@ -833,7 +884,7 @@ PileCapResult designPileCap(PileCapInput input) {
         d.spacingX - input.bottomBarMm,
         'mm',
         note: tr(
-          'cl 7-3-7-1 floor against the clear spacing provided, his C270. No code maximum applies; the crack check holds the upper side.',
+          'cl 7-3-7-1 floor against the clear spacing provided. No code maximum applies; the crack check holds the upper side.',
         ),
       ),
       check(
@@ -842,7 +893,7 @@ PileCapResult designPileCap(PileCapInput input) {
         input.exposureWmaxMm,
         'mm',
         note: tr(
-          'The tightest number on the sheet, his C189. This is what decides the bar size.',
+          'The tightest number on this cap, and what decides the bar size.',
         ),
       ),
       check(
@@ -850,14 +901,14 @@ PileCapResult designPileCap(PileCapInput input) {
         input.puKn,
         d.bearingCapacityKn,
         'kN',
-        note: 'cl 4-2-4-1 with the factor of 2, his C163.',
+        note: 'cl 4-2-4-1 with the factor of 2.',
       ),
       check(
         'الربط ANCHORAGE',
         d.ldAdopted,
         d.availableAnchorage,
         'mm',
-        note: 'L_d against the length from the column face to the cap edge less the cover, his C175.',
+        note: 'L_d against the length from the column face to the cap edge less the cover.',
       ),
       const CapCheck(
         name: 'الشديلة STRUT AND TIE',
@@ -870,7 +921,7 @@ PileCapResult designPileCap(PileCapInput input) {
         input.pileDiameterMm * 3,
         d.minSpacing,
         'mm',
-        note: '3 φ against the centre spacing, his C54; the ratio printed is demand over capacity, so 1820 over 1800.',
+        note: '3 φ against the centre spacing; the ratio printed is demand over capacity, so 1820 over 1800.',
       ),
     ],
   );

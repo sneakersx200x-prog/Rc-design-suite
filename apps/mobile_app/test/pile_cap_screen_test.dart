@@ -1,0 +1,78 @@
+// The pile cap screen designs from the app's own numbers. There is no workbook
+// in this path any more: the screen opens with the starter cap, designs it on
+// the engine, and the INPUTS tab edits it.
+
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'package:astruct/pile_cap_engine.dart';
+import 'package:astruct/pile_cap_project.dart';
+import 'package:astruct/pile_cap_screen.dart';
+
+Future<void> _loadManrope() async {
+  final file = File('assets/fonts/Manrope.ttf');
+  if (!file.existsSync()) return;
+  final loader = FontLoader('Manrope');
+  loader.addFont(Future.value(ByteData.sublistView(file.readAsBytesSync())));
+  await loader.load();
+}
+
+void main() {
+  setUp(PileCapProject.resetShared);
+  setUpAll(_loadManrope);
+
+  Future<void> open(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const MaterialApp(home: PileCapScreen()));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('opens on the engine design of the starter cap', (tester) async {
+    final design = designPileCap(const PileCapInput());
+    await open(tester);
+
+    // The screen shows the engine's own answers, not a table read from a file.
+    expect(find.textContaining('${design.checks.length} CHECKS'), findsWidgets);
+    expect(find.textContaining(design.qMax.toStringAsFixed(1)), findsWidgets);
+    expect(find.textContaining('REVIEW'), findsWidgets);
+  });
+
+  testWidgets('the inputs tab carries the cap the design came from', (
+    tester,
+  ) async {
+    await open(tester);
+    await tester.tap(find.text('INPUTS'));
+    await tester.pumpAndSettle();
+
+    final input = const PileCapInput();
+    expect(find.text('${input.lengthMm.toStringAsFixed(0)}'), findsWidgets);
+    expect(find.text('${input.puKn.toStringAsFixed(0)}'), findsWidgets);
+  });
+
+  testWidgets('editing the load redesigns the cap', (tester) async {
+    await open(tester);
+    await tester.tap(find.text('INPUTS'));
+    await tester.pumpAndSettle();
+
+    // 6000 kN typed with Arabic-Indic digits, because that is his keyboard.
+    final field = find.text('6000').first;
+    await tester.enterText(field, '١٢٠٠٠');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+
+    final before = designPileCap(const PileCapInput()).qMax;
+    final after = designPileCap(const PileCapInput().copyWith(puKn: 12000))
+        .qMax;
+    expect(after, greaterThan(before));
+
+    // The redesign is what the cap tab now shows.
+    await tester.tap(find.text('CAP'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining(after.toStringAsFixed(1)), findsWidgets);
+  });
+}
