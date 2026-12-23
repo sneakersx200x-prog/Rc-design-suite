@@ -177,9 +177,8 @@ class FamilyVerdictStrip extends StatelessWidget {
                     color: verdict.color,
                   ),
                 ),
-                for (final c in (hideZeroCounts
-                    ? verdict.headerChips
-                    : verdict.chips))
+                for (final c
+                    in (hideZeroCounts ? verdict.headerChips : verdict.chips))
                   Text(
                     '${c.$1}: ${c.$2}',
                     style: TextStyle(
