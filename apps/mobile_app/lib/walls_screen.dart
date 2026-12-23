@@ -16,6 +16,7 @@ import 'l10n.dart';
 import 'wall_engine.dart';
 import 'wall_editor.dart';
 import 'wall_guide_screen.dart';
+import 'walls_engine.dart' as guide;
 
 class WallsScreen extends StatefulWidget {
   const WallsScreen({super.key, this.walls, this.config});
@@ -196,6 +197,40 @@ class _WallsScreenState extends State<WallsScreen> {
     return tr('PASS on both routes; wall code/model not otherwise verified');
   }
 
+  /// The guide's engine takes its own input type. This maps the project's wall
+  /// onto it: the repo's wall engine knows a laterally braced flag (1 braced,
+  /// 2 not) and the clear distance between horizontal supports, and the guide's
+  /// engine asks for the same two facts as a bool and a support count. A wall
+  /// that is missing one of the numbers the guide needs returns null, and the
+  /// row says so instead of opening a guide on invented values.
+  guide.WallInput? _guideInput(WallDesign row) {
+    final w = row.input;
+    final t = w.t, lw = w.length, hw = w.height, lf = w.lf;
+    final n = w.puKn, m = w.m2Knm, rho = w.rhoPct;
+    if (t == null ||
+        lw == null ||
+        hw == null ||
+        lf == null ||
+        n == null ||
+        m == null ||
+        rho == null) {
+      return null;
+    }
+    return guide.WallInput(
+      t: t,
+      hw: hw,
+      lw: lw,
+      lf: lf,
+      braced: w.bracing == 1,
+      support: lf < hw ? guide.Support.multiple : guide.Support.single,
+      n: n,
+      m: m,
+      rho: rho,
+      fcu: _config.fcu,
+      fy: _config.fy,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final family = FamilyVerdict.of(_rows.map(_statusOf));
@@ -212,6 +247,7 @@ class _WallsScreenState extends State<WallsScreen> {
   }
 
   List<Widget> _list() {
+    final guideInput = _rows.isEmpty ? null : _guideInput(_rows[_selected]);
     return [
       SectionLabel(
         trf('{0} WALLS', ['${_rows.length}']),
@@ -277,9 +313,10 @@ class _WallsScreenState extends State<WallsScreen> {
       ),
       const SizedBox(height: 6),
       InkWell(
-        onTap: () =>
-            Navigator.of(context)
-                .push(appRoute((_) => const WallGuideScreen())),
+        onTap: guideInput == null
+            ? null
+            : () => Navigator.of(context)
+                  .push(appRoute((_) => WallGuideScreen(input: guideInput))),
         borderRadius: BorderRadius.circular(10),
         child: Container(
           padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
@@ -294,7 +331,9 @@ class _WallsScreenState extends State<WallsScreen> {
               Expanded(
                 child: Text(
                   tr(
-                    'Design guide: the fifteen wall steps, each with its clause and its page',
+                    guideInput == null
+                        ? 'Design guide: this wall is missing a number the guide needs, so the guide would open on invented values'
+                        : 'Design guide: the fifteen wall steps, each with its clause and its page',
                   ),
                   style: TextStyle(
                     fontFamily: 'Manrope',

@@ -15,6 +15,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'wall_guide.dart';
+import 'walls_engine.dart';
 
 const _statusAr = {
   WallStepStatus.missing: 'مفيش خانة',
@@ -28,6 +29,24 @@ const _statusColor = {
   WallStepStatus.inApp: Color(0xFF2F6B3C),
 };
 
+const _basisAr = {
+  StepBasis.code: 'من الكود',
+  StepBasis.assumption: 'افتراض الشيت',
+  StepBasis.arithmetic: 'حساب من قيم الكود',
+};
+
+const _basisTint = {
+  StepBasis.code: Color(0xFFDFEBDD),
+  StepBasis.assumption: Color(0xFFF3EDF8),
+  StepBasis.arithmetic: Color(0xFFE4E9F2),
+};
+
+const _basisFg = {
+  StepBasis.code: Color(0xFF2F6B3C),
+  StepBasis.assumption: Color(0xFF5B3F7A),
+  StepBasis.arithmetic: Color(0xFF33507A),
+};
+
 const _statusTint = {
   WallStepStatus.missing: Color(0xFFF0E2E0),
   WallStepStatus.sheetOnly: Color(0xFFF5EBD4),
@@ -35,21 +54,28 @@ const _statusTint = {
 };
 
 class WallGuideScreen extends StatelessWidget {
-  const WallGuideScreen({super.key, this.computed});
+  const WallGuideScreen({super.key, required this.input});
 
-  /// The engine's answer per step, in step order. A null or
-  /// missing value means the step has no number yet, and the card says so.
-  final String? Function(WallGuideStep step)? computed;
+  /// The wall the engineer is designing. The engine runs on it here, so the
+  /// numbers on this screen and the guide text come from one place.
+  final WallInput input;
 
   @override
   Widget build(BuildContext context) {
     final steps = wallGuideSteps;
-    final done = steps.where((s) => s.status == WallStepStatus.inApp).length;
-    final sheet = steps
-        .where((s) => s.status == WallStepStatus.sheetOnly)
-        .length;
-    final missing = steps
+    final results = {for (final r in WallsEngine.run(input)) r.key: r};
+    final computed = results.values.where((r) => r.computed).length;
+    final missingSteps = steps
         .where((s) => s.status == WallStepStatus.missing)
+        .toList();
+    final sheetSteps = steps
+        .where((s) => s.status == WallStepStatus.sheetOnly)
+        .toList();
+    final missingComputed = missingSteps
+        .where((s) => results[s.key]?.computed ?? false)
+        .length;
+    final sheetComputed = sheetSteps
+        .where((s) => results[s.key]?.computed ?? false)
         .length;
 
     return Directionality(
@@ -69,7 +95,7 @@ class WallGuideScreen extends StatelessWidget {
               padding: const EdgeInsets.only(left: 14),
               child: Center(
                 child: Text(
-                  '${steps.length} خطوة',
+                  '${ar('${steps.length}')} خطوة',
                   style: const TextStyle(
                     fontSize: 12,
                     color: Color(0xFF6B655D),
@@ -91,16 +117,36 @@ class WallGuideScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
-            for (final s in steps) _stepCard(s),
+            for (final s in steps) _stepCard(s, results[s.key]),
             const SizedBox(height: 4),
-            Row(
-              children: [
-                _stat('$done / ${steps.length}', 'منفّذ في التطبيق'),
-                const SizedBox(width: 7),
-                _stat('$sheet', 'الشيت بيحسبها'),
-                const SizedBox(width: 7),
-                _stat('$missing', 'مفيش لها خانة'),
-              ],
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 13),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: const Color(0xFFE2DCD2)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${ar('$computed')} بتحسب رقم · ${ar('${steps.length - computed}')} لسه',
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'من الـ${ar('${steps.length}')}: ${ar('${missingSteps.length}')} مفيش لها خانة في الشيت (منهم ${ar('$missingComputed')} بقوا بيحسبوا)، و${ar('${sheetSteps.length}')} الشيت بيحسبها (منهم ${ar('$sheetComputed')})',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Color(0xFF6B655D),
+                      height: 1.5,
+                    ),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: 12),
             _note(
@@ -116,8 +162,7 @@ class WallGuideScreen extends StatelessWidget {
     );
   }
 
-  Widget _stepCard(WallGuideStep s) {
-    final value = computed?.call(s);
+  Widget _stepCard(WallGuideStep s, StepValue? r) {
     return Container(
       margin: const EdgeInsets.only(bottom: 9),
       padding: const EdgeInsets.fromLTRB(12, 11, 12, 10),
@@ -164,7 +209,11 @@ class WallGuideScreen extends StatelessWidget {
           if (s.cell != null) _row('الخانة', s.cell!),
           for (final c in s.clauses) _row('الكود', '${c.ref} — ص. ${c.page}'),
           _row('الفحص', s.check),
-          _row('النتيجة', value ?? 'مش محسوب — الخطوة محتاجة محرك'),
+          if (r != null && r.computed) ...[
+            _row('النتيجة', r.value),
+            _row('المصدر', null, basis: r.basis),
+          ] else
+            _row('النتيجة', r?.reason ?? 'مش محسوب'),
           _row('الحالة', null, chip: s.status),
           if (s.note != null)
             Padding(
@@ -187,7 +236,12 @@ class WallGuideScreen extends StatelessWidget {
     );
   }
 
-  Widget _row(String label, String? value, {WallStepStatus? chip}) => Padding(
+  Widget _row(
+    String label,
+    String? value, {
+    WallStepStatus? chip,
+    StepBasis? basis,
+  }) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 1.5),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -200,7 +254,7 @@ class WallGuideScreen extends StatelessWidget {
           ),
         ),
         Expanded(
-          child: chip == null
+          child: chip == null && basis == null
               ? Text(
                   value ?? '',
                   style: const TextStyle(fontSize: 12.8, height: 1.55),
@@ -213,15 +267,21 @@ class WallGuideScreen extends StatelessWidget {
                       vertical: 2,
                     ),
                     decoration: BoxDecoration(
-                      color: _statusTint[chip],
+                      color: basis != null
+                          ? _basisTint[basis]
+                          : _statusTint[chip],
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      _statusAr[chip] ?? '',
+                      basis != null
+                          ? (_basisAr[basis] ?? '')
+                          : (_statusAr[chip] ?? ''),
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
-                        color: _statusColor[chip],
+                        color: basis != null
+                            ? _basisFg[basis]
+                            : _statusColor[chip],
                       ),
                     ),
                   ),
@@ -240,28 +300,5 @@ class WallGuideScreen extends StatelessWidget {
       border: Border(right: BorderSide(color: bar, width: 3)),
     ),
     child: Text(text, style: TextStyle(fontSize: 12.3, height: 1.5, color: fg)),
-  );
-
-  Widget _stat(String big, String small) => Expanded(
-    child: Container(
-      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 9),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFFE2DCD2)),
-      ),
-      child: Column(
-        children: [
-          Text(
-            big,
-            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
-          ),
-          Text(
-            small,
-            style: const TextStyle(fontSize: 11, color: Color(0xFF6B655D)),
-          ),
-        ],
-      ),
-    ),
   );
 }
