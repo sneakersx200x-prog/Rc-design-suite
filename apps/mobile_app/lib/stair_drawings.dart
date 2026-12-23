@@ -933,7 +933,11 @@ class StairDrawing {
     final texts = <SheetText>[];
     final dims = <SheetDim>[];
 
-    final w = space.widthMm;
+    // The cut runs along the flight, so its length is the flight's span, not
+    // the stair's width: the bars are counted across the width but they are
+    // drawn running up the span.
+    final w = flight.spanMm;
+    final widthMm = space.widthMm;
     final waist = flight.thicknessMm;
     final cover = detail.coverMm;
     final phi = detail.barDiaMm;
@@ -984,13 +988,13 @@ class StairDrawing {
     }
 
     final area = flight.design.asRequired;
-    final bars = (w / spacing).ceil() + 1;
+    final bars = (widthMm / spacing).ceil() + 1;
     texts.add(
       SheetText(
-        SheetPoint(w * 0.98, h + wv + 90),
+        SheetPoint(w * 0.5, -wv - 70),
         'S1 ${bars} phi${phi.round()} @ ${spacing.round()} - As ${area.round()}',
-        heightMm: 56,
-        align: SheetAlign.right,
+        heightMm: 60,
+        align: SheetAlign.centre,
       ),
     );
 

@@ -140,28 +140,44 @@ class StairPdfReport {
     );
 
     final flights = detail.flights;
-    final cw = w / math.max(1, flights.length);
+    // A cell wider than the drawing it holds is a small drawing in a big box,
+    // and that is not a sheet anyone sets out on site. Each section cell is the
+    // width its own drawing needs at the band's height; the spare width becomes
+    // an even gap between the cells, not white space inside them.
+    const sectionTitleH = 20.0, sectionPad = 12.0, sectionTextRoom = 16.0;
+    final sectionAreaH = bottomH - sectionTitleH - 2 * sectionPad - sectionTextRoom;
+    final sectionViews = [for (final fl in flights) StairDrawing.sectionForFlight(detail, fl)];
+    final cellWidths = [
+      for (final v in sectionViews)
+        (sectionAreaH * (v.widthMm / math.max(v.heightMm, 1)) + 2 * sectionPad)
+            .clamp(160.0, w / flights.length),
+    ];
+    final usedW = cellWidths.fold<double>(0, (a, b) => a + b);
+    final gap = flights.length > 1
+        ? math.max(4.0, (w - usedW) / (flights.length + 1))
+        : 0.0;
+    var cursorX = gap;
     for (var i = 0; i < flights.length; i++) {
       final fl = flights[i];
-      final v = StairDrawing.sectionForFlight(detail, fl);
+      final v = sectionViews[i];
+      final cw = cellWidths[i];
       _view(
         canvas,
         font,
         v,
-        i * cw,
+        cursorX,
         midEdge,
         cw,
         bottomH,
         lines: [
-          'FLIGHT ${fl.index}  ·  ${fl.risers} risers  ·  span '
-              '${(fl.spanMm / 1000).toStringAsFixed(2)} m  ·  waist '
-              '${fl.thicknessMm.round()} mm',
-          'S1 bottom ${_barsInFlight(fl)} @ '
-              '${fl.design.spacingMm.round()} c/c  ·  '
-              'As ${fl.design.asRequired.round()} mm2/m',
-          'S3 distribution across the flight  ·  S2 top over the supports',
+          'FLIGHT ${fl.index} · ${fl.risers} risers · span '
+              '${(fl.spanMm / 1000).toStringAsFixed(2)} m',
+          'waist ${fl.thicknessMm.round()} · S1 ${_barsInFlight(fl)} '
+              '@ ${fl.design.spacingMm.round()}',
+          'As ${fl.design.asRequired.round()} mm2/m  ·  S2 top · S3 across',
         ],
       );
+      cursorX += cw + gap;
     }
 
     _schedule(canvas, font, y(tableTop));
@@ -211,6 +227,14 @@ class StairPdfReport {
     List<String> lines = const [],
   }) {
     final yBottom = yTop - cellH;
+    // Everything this view draws is clipped to its own cell. A stroke or a
+    // label that runs past the frame is cut off at the frame instead of
+    // wandering into the cell beside it, and that holds for every view on the
+    // sheet, not just the one that showed it.
+    canvas
+      ..saveContext()
+      ..drawRect(x0 + 1, yBottom + 1, cellW - 2, cellH - 2)
+      ..clipPath();
     // Four lines, not drawRect: a rectangle left in the path connects itself to
     // the next thing stroked, and that drew a stray line across every cell.
     canvas
@@ -275,8 +299,13 @@ class StairPdfReport {
     }
     final geoW = math.max(maxX - minX, 1);
     final geoH = math.max(maxY - minY, 1);
-    final scale = math.min(areaW / geoW, areaH / geoH) * 0.97;
-    final nice = _niceScale(1 / (scale * 0.3528));
+    // The printed ratio has to be the ratio the drawing is actually at: a view
+    // drawn at 1:36 and labelled 1:50 is a view someone measures off and gets
+    // a third wrong. The scale is snapped to the label, not the label to the
+    // scale, and the bar is drawn at the same snapped scale.
+    final fit = math.min(areaW / geoW, areaH / geoH) * 0.97;
+    final nice = _niceScale(1 / (fit * 0.3528));
+    final scale = 1 / (nice * 0.3528);
 
     final drawnW = geoW * scale, drawnH = geoH * scale;
     final ox = areaLeft + (areaW - drawnW) / 2;
@@ -380,8 +409,6 @@ class StairPdfReport {
         ..drawString(font, fs, t.text, x, p.y);
     }
 
-    canvas.restoreContext();
-
     canvas
       ..setFillColor(ReportShell.ink)
       ..drawString(font, 9.5, view.title, x0 + 6, yTop - 13);
@@ -390,9 +417,11 @@ class StairPdfReport {
         ..setFillColor(i == 0 ? ReportShell.ink : ReportShell.muted)
         ..drawString(font, i == 0 ? 8.2 : minPt, lines[i], x0 + 8, yTop - 30 - i * 12);
     }
+    // The ratio and the bar go at the foot of the cell: at the head they sat
+    // on the view's own first line of notes.
     canvas
       ..setFillColor(ReportShell.muted)
-      ..drawString(font, minPt, '1:$nice', x0 + cellW - 34, yTop - 13);
+      ..drawString(font, minPt, '1:$nice', x0 + cellW - 40, yBottom + 5);
 
     // A ratio is not enough once the sheet is photographed or reduced: the bar
     // is the length itself, in metres, at this view's own scale.
@@ -400,7 +429,7 @@ class StairPdfReport {
     final barPt = barMetres * 1000 * scale;
     final barRight = x0 + cellW - 10;
     final barLeft = barRight - barPt;
-    final barY = yTop - 27;
+    final barY = yBottom + 11;
     if (barLeft > x0 + 60) {
       canvas
         ..setStrokeColor(ReportShell.muted)
@@ -421,6 +450,7 @@ class StairPdfReport {
           barY - 2.5,
         );
     }
+    canvas.restoreContext();
   }
 
   /// Which flights a mark serves: a bar over the landing serves the landings,
