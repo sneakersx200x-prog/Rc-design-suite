@@ -818,6 +818,41 @@ class _LayoutScreenState extends State<LayoutScreen> {
     ]);
   }
 
+  Widget _condition(String label, String value, String note) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [
+            Expanded(
+              child: Text(label,
+                  style: MTypeSheet.of(context).item.copyWith(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: const ['NotoSansArabic'],
+                        fontSize: 11,
+                      )),
+            ),
+            Text(value,
+                style: MTypeSheet.of(context).value.copyWith(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    )),
+          ]),
+          Text(note,
+              style: MTypeSheet.of(context).meta.copyWith(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 9.5,
+                    height: 1.35,
+                  )),
+        ],
+      ),
+    );
+  }
+
   Widget _metric(String label, String value, String source) {
     return Expanded(
       child: Container(
@@ -1095,7 +1130,54 @@ class _LayoutScreenState extends State<LayoutScreen> {
       return [Text(tr('No grid yet: the inputs above are not complete.'),
           style: MTypeSheet.of(context).meta.copyWith(fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic']))];
     }
+    final gov = s.governingPanel;
     return [
+      // Three conditions on the slab, kept apart because they are three clauses:
+      // Eq 4-82 for the bending, the a/divisor minimum of chapter six, and the
+      // L/t of table (4-10) that decides whether a deflection calculation can be
+      // dropped. cl. 4-4-1-(d) sends the minimum thickness back to chapter six,
+      // so the table does not stand in place of the other two.
+      SectionLabel(tr('THICKNESS: THREE CONDITIONS'), trailing: tr('governing panel')),
+      const SizedBox(height: 6),
+      _condition(
+        tr('cl 4-4-1-3 · table (4-10), L/t'),
+        s.worstWaiverMm > 0 ? '${s.worstWaiverMm.toStringAsFixed(0)} mm' : tr('not applicable'),
+        s.anyOutsideWaiver
+            ? tr('a panel is outside the table: the deflection is calculated')
+            : (s.input.slabThicknessMm ?? 0) >= s.worstWaiverMm
+                ? tr('within cl 4-4-1-3 (L/t): this thickness carries it')
+                : trf('{0} mm carries it without a deflection calculation; at {1} mm the deflection is calculated',
+                    [
+                      s.worstWaiverMm.toStringAsFixed(0),
+                      (s.input.slabThicknessMm ?? 0).toStringAsFixed(0),
+                    ]),
+      ),
+      _condition(
+        tr('cl 6-2-1-3-2 · a/divisor'),
+        gov == null ? '—' : '${gov.ratioThicknessMm.toStringAsFixed(0)} mm',
+        tr('never below 80 mm (cl 6-2-1-2-2-3)'),
+      ),
+      _condition(
+        tr('cl 4-3-1-3-2 · Eq 4-82'),
+        gov == null || !gov.waiverApplies ? '—' : '${gov.eqThicknessMm.toStringAsFixed(0)} mm',
+        gov != null && gov.shortSpanM >= kCodeSpanLimitM
+            ? tr('at or over 6 m the equation is out of its licence')
+            : tr('spans under 6 m'),
+      ),
+      if (s.anyAtSixMetreBoundary)
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Text(
+            tr('A panel sits at exactly 6.00 m, where the clause is not consistent: para (a) says under 6 m, para (d) says over 6 m, and the table title says up to 6 m. It is on the limit - check the deflection calculation.'),
+            style: MTypeSheet.of(context).meta.copyWith(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              height: 1.45,
+              color: MColors.review,
+            ),
+          ),
+        ),
+      const SizedBox(height: 14),
       SectionLabel(tr('ORIENTATIONS TRIED'), trailing: '${s.trials.length}'),
       const SizedBox(height: 8),
       for (final t in s.trials)

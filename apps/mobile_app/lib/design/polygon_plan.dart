@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../building_model.dart';
 import '../layout_engine.dart';
+import 'site_geometry.dart';
 
 class PolygonPlan extends StatelessWidget {
   const PolygonPlan({super.key, required this.model, this.selected, this.onSelect});
@@ -136,6 +137,10 @@ class _PolygonPlanPainter extends CustomPainter {
       }
     }
 
+    // Which edge the setback was taken from, and how much: a band the plan is
+    // not drawn on with no number on it reads as a drawing mistake.
+    _setbackLabels(canvas);
+
     // A plan carries its dimensions. The bays are written against the grid
     // lines they span, across the top and down the left, so a number sits beside
     // the bay it belongs to and not in a line of text under the drawing.
@@ -169,6 +174,33 @@ class _PolygonPlanPainter extends CustomPainter {
               ..strokeWidth = 1.6
               ..color = _sel);
       }
+    }
+  }
+
+  /// The setback on each edge, written on the band it took.
+  void _setbackLabels(Canvas canvas) {
+    final site = model.site;
+    final outline = site?.outline ?? const <SitePoint>[];
+    final setbacks = site?.setbacks ?? const <SiteSetback>[];
+    if (outline.length < 3 || setbacks.isEmpty) return;
+    var cx = 0.0, cy = 0.0;
+    for (final p in outline) {
+      cx += p.x;
+      cy += p.y;
+    }
+    cx /= outline.length;
+    cy /= outline.length;
+    for (final sb in setbacks) {
+      if (sb.d <= 0 || sb.edge < 0 || sb.edge >= outline.length) continue;
+      final a = outline[sb.edge], b = outline[(sb.edge + 1) % outline.length];
+      final mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      var dx = cx - mx, dy = cy - my;
+      final len = math.sqrt(dx * dx + dy * dy);
+      if (len < 1e-6) continue;
+      dx /= len;
+      dy /= len;
+      final at = _p(SitePoint(mx + dx * (sb.d / 2), my + dy * (sb.d / 2)));
+      _label(canvas, 'setback ${sb.d.toStringAsFixed(2)} m', at);
     }
   }
 

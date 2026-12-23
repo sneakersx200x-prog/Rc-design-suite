@@ -800,6 +800,19 @@ class LayoutSuggestion {
   int get columnCount => columns.length;
   double get worstThicknessRequiredMm =>
       panels.isEmpty ? 0 : panels.map((p) => p.thicknessRequiredMm).reduce(math.max);
+
+  /// The panel that needs the thickest slab, so the screen can print the three
+  /// conditions of that one panel rather than a mixture of several.
+  LayoutPanel? get governingPanel => panels.isEmpty
+      ? null
+      : panels.reduce((a, b) => a.thicknessRequiredMm >= b.thicknessRequiredMm ? a : b);
+
+  /// Table (4-10): the thickest the waiver asks of any panel, and whether any
+  /// panel sits at exactly 6.00 m, where the clause contradicts itself.
+  double get worstWaiverMm =>
+      panels.isEmpty ? 0 : panels.map((p) => p.waiverThicknessMm).reduce(math.max);
+  bool get anyAtSixMetreBoundary => panels.any((p) => p.atSixMetreBoundary);
+  bool get anyOutsideWaiver => panels.any((p) => !p.waiverApplies);
   double get longestBayM {
     final all = [...baysU, ...baysV];
     return all.isEmpty ? 0 : all.reduce(math.max);
