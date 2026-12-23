@@ -391,11 +391,16 @@ class _LayoutScreenState extends State<LayoutScreen> {
           const SizedBox(height: 8),
           Text(
             trf(
-              'Two footings cannot stand apart under {0} m: each is at least {1} m wide before it carries any load. '
-              'These pairs go to the footings module as combined footings.',
+              'A second limit, for a different reason: under {0} m the two footings touch, because each is at least '
+              '{1} m wide ({2} m column + 2 x {3} m projection) before it carries any load, and once each is sized for '
+              'its own column there is no soil left between them. The {4} m limit above is about the columns merging; '
+              'this one is about the footings touching.',
               [
                 kCombinedFootingSpacingM.toStringAsFixed(2),
                 (s.columnSideM + 2 * kFootingProjectionM).toStringAsFixed(2),
+                s.columnSideM.toStringAsFixed(2),
+                kFootingProjectionM.toStringAsFixed(2),
+                s.minSpacingM.toStringAsFixed(2),
               ],
             ),
             style: TextStyle(
@@ -429,7 +434,17 @@ class _LayoutScreenState extends State<LayoutScreen> {
                 // that overlap.
                 AppState.instance.touch('layout', 'combinedPairs',
                     [for (final p in s.combinedFootingPairs) '${p.a}+${p.b}:${p.distanceM.toStringAsFixed(2)}'].join(';'));
+                // The number is stored with the reason it has, so the module that
+                // reads it does not have to guess where 2.00 came from.
                 AppState.instance.touch('layout', 'combinedPairsSpacing', kCombinedFootingSpacingM);
+                AppState.instance.touch(
+                    'layout',
+                    'combinedPairsSpacingWhy',
+                    '${kCombinedFootingSpacingM.toStringAsFixed(2)} m: a footing is at least '
+                        '${(s.columnSideM + 2 * kFootingProjectionM).toStringAsFixed(2)} m wide '
+                        '(${s.columnSideM.toStringAsFixed(2)} column + 2 x ${kFootingProjectionM.toStringAsFixed(2)} '
+                        'projection), so under this the two footings touch once each is sized for its own column. '
+                        'Not the same limit as the ${s.minSpacingM.toStringAsFixed(2)} m one, which merges columns.');
                 setState(() {});
               },
               style: OutlinedButton.styleFrom(
