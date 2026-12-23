@@ -10,6 +10,7 @@ import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'l10n.dart';
 import 'schedule_engine.dart';
+import 'slab_panels.dart';
 
 class ScheduleScreen extends StatefulWidget {
   const ScheduleScreen({super.key, this.model});
@@ -20,8 +21,15 @@ class ScheduleScreen extends StatefulWidget {
 }
 
 class _ScheduleScreenState extends State<ScheduleScreen> {
+  late final BuildingModel _model = widget.model ?? BuildingModel();
   late final BarSchedule _schedule = scheduleForModel(
-    widget.model ?? BuildingModel(),
+    _model,
+    // The slab marks are part of the schedule: the same panels the slab screen
+    // designs, from the same function.
+    panels: designedSlabPanels(
+      model: _model,
+      thicknessMm: slabThicknessFromAppState(),
+    ),
   );
   int _tab = 0;
 

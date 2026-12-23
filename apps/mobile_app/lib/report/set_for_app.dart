@@ -1,5 +1,6 @@
 import '../app_state.dart';
 import '../schedule_engine.dart';
+import '../slab_panels.dart';
 import '../walls_screen.dart';
 import '../wall_engine.dart';
 import 'set_from_model.dart';
@@ -23,7 +24,16 @@ SetPdfReport appSet({DateTime? date}) {
     isDemo: AppState.instance.project == null,
     walls: designWalls(walls ?? demoWalls, demoWallConfig),
     wallConfig: demoWallConfig,
-    schedule: scheduleForModel(model),
+    // The panels are designed here, once, from the same thickness and the same
+    // engine the slab screen uses: without them the schedule carries no slab
+    // mark and the bill prints a slab steel of zero.
+    schedule: scheduleForModel(
+      model,
+      panels: designedSlabPanels(
+        model: model,
+        thicknessMm: slabThicknessFromAppState(),
+      ),
+    ),
     slab: slabSettingsFromAppState(),
   );
 }
