@@ -7,8 +7,10 @@
 // 231. The clamp hid it at fcu 30, which is what the slab screen hardcoded, so
 // nothing showed until an engineer typed a higher grade.
 //
-// Both ratios are of the gross section, 1000 t. They were taken against d1,
-// which the sheet's cell Slabs!I18 does and the clause does not.
+// Both ratios are of the actual concrete section, Ac, which for a metre strip is
+// 1000 t. The engine took them against d1 = d - phi, as the sheet's cells did
+// before the workbook side corrected the same clause in build b499j; the app and
+// the sheet now read it the same way.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/slab_engine.dart';

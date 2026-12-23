@@ -358,8 +358,7 @@ class SlabInputs {
             : 'Slabs!I19; sl_k = Tables!C22, rho_s = Loads!C19; '
                   'cl 6-2-1-2-3 item 1, pp 6-6 to 6-7. REVIEW: the steel class is taken from fy rather '
                   'than from the steel type, which is open until the steel-type read lands. The area is '
-                  'the gross section 1000 t, as the clause states it, so this row differs from the sheet, '
-                  'which uses d1.',
+                  'the actual concrete section Ac - 1000 t for a metre strip - as the clause states it.',
       ),
       Computed(
         'الغطاء المطلوب لفترة الحريق | Required cover, ${firePeriodHours.toStringAsFixed(firePeriodHours == firePeriodHours.roundToDouble() ? 0 : 1)} h',
