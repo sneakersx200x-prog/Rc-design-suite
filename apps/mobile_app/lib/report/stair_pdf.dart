@@ -550,10 +550,19 @@ class StairPdfReport {
 
   /// The bars a section across this flight actually shows: as many as fit
   /// across the stair, at the spacing the design gives.
+  /// The bars in one flight, read off the schedule itself. A drawing that
+  /// counts its own bars can disagree with the table it sits next to, and the
+  /// bender works from the drawing: five bars drawn over a schedule that orders
+  /// seven is a flight built with five.
+  /// The same string the cell prints, for the test that holds the drawing to
+  /// the schedule.
+  String barsInFlightForTest(StairFlight fl) => _barsInFlight(fl);
+
   String _barsInFlight(StairFlight fl) {
-    final spacing = math.max(fl.design.spacingMm, 1.0);
-    final n = ((detail.space.widthMm - spacing / 2) / spacing).floor();
-    return '${math.max(n, 1)} phi${detail.barDiaMm.round()}';
+    final s1 = detail.marks.firstWhere((m) => m.mark == 'S1');
+    final flights = math.max(detail.flights.length, 1);
+    final perFlight = (s1.count / flights).round();
+    return '$perFlight phi${s1.diameterMm.round()}';
   }
 
   /// A round length in metres for the scale bar, so the bar reads 1 m or 5 m

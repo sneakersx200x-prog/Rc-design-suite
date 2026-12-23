@@ -13,7 +13,7 @@ import 'package:astruct/stair_space.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('nothing is drawn outside a view cell', skip: 'the checker reports ~2660 dark pixels about 2 pt below the bottom edge of each of the three top cells, at one x per cell, and three candidate sources moved without changing the count. Not understood yet, so this stays skipped rather than green.', () async {
+  test('nothing is drawn outside a view cell', skip: '2662 dark pixels about 2 pt below the bottom edge of each of the three top cells, one cluster per cell; three candidate sources were moved and the count did not change, so the cause is not known. Not green until it is.', () async {
     final d = StairDetailer.detail(
       spaceInput: const StairSpaceInput(
         openingLengthMm: 4000,

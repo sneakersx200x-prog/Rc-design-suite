@@ -937,7 +937,6 @@ class StairDrawing {
     // the stair's width: the bars are counted across the width but they are
     // drawn running up the span.
     final w = flight.spanMm;
-    final widthMm = space.widthMm;
     final waist = flight.thicknessMm;
     final cover = detail.coverMm;
     final phi = detail.barDiaMm;
@@ -988,7 +987,11 @@ class StairDrawing {
     }
 
     final area = flight.design.asRequired;
-    final bars = (widthMm / spacing).ceil() + 1;
+    // The count comes off the schedule, not out of a second calculation: the
+    // section and the table beside it must never disagree about how many bars
+    // are in a flight.
+    final s1 = detail.marks.firstWhere((m) => m.mark == 'S1');
+    final bars = (s1.count / math.max(detail.flights.length, 1)).round();
     texts.add(
       SheetText(
         SheetPoint(w * 0.5, -wv - 70),
