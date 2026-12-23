@@ -792,13 +792,21 @@ ElementSchedule oneWayPanelSchedule(
 
 /// The combined footing, from its own engine: the bottom bars and the top bars
 /// are counted there, and the transverse steel is sized by area with no bar call.
-ElementSchedule combinedFootingElementSchedule(CombinedFootingDesign d) {
+///
+/// [fromCells] is set when the input was read out of his own file, and names the
+/// cells it came from. It is null when no file is open, and then the element is
+/// the engine's default footing and says SAMPLE INPUT: the two must never look
+/// alike, because only one of them is his.
+ElementSchedule combinedFootingElementSchedule(
+  CombinedFootingDesign d, {
+  String? fromCells,
+}) {
   final i = d.i;
   final cut = d.lengthMm - 2 * i.coverMm;
   return ElementSchedule(
     code: 'CF1',
     kind: 'Combined footing',
-    gap: GapKind.sampleInput,
+    gap: fromCells == null ? GapKind.sampleInput : null,
     basis: trf('per footing, {0} × {1} × {2} m', [
       sym((i.widthMm / 1000).toStringAsFixed(2)),
       sym((d.lengthMm / 1000).toStringAsFixed(2)),

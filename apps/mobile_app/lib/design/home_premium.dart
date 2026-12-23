@@ -457,7 +457,9 @@ class _Header extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    tr('ECP 203 / 2025'),
+                    tr('ECP 203/2025'),
+                    maxLines: 1,
+                    softWrap: false,
                     style: TextStyle(
                       fontFamily: 'Manrope',
                       fontFamilyFallback: ['NotoSansArabic'],
@@ -469,10 +471,9 @@ class _Header extends StatelessWidget {
                   ),
                   const SizedBox(height: 1),
                   Text(
-                    Ownership.version,
+                    Ownership.versionShort,
                     maxLines: 1,
                     softWrap: false,
-                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontFamily: 'Manrope',
                       fontFamilyFallback: ['NotoSansArabic'],

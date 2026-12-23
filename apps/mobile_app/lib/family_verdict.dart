@@ -71,6 +71,10 @@ class FamilyVerdict {
     return 'EMPTY';
   }
 
+  /// The class colour on a dark page. Fixed hexes on the light page wash out to
+  /// almost nothing - the walls strip read OPEN: 0 REVIEW: 0 ... in a pale grey
+  /// on a pale pill - so the light theme gets its own, darker set rather than the
+  /// same six digits at a different opacity.
   Color get color => switch (word) {
     'FAIL' => const Color(0xFFE05B5B),
     'REVIEW' => const Color(0xFFE0A44A),
@@ -78,6 +82,19 @@ class FamilyVerdict {
     'CLEAN' => const Color(0xFF3FA96A),
     _ => const Color(0xFF8C93A8),
   };
+
+  /// The same classes, dark enough to read on a light page.
+  Color get colorOnLight => switch (word) {
+    'FAIL' => const Color(0xFFB3261E),
+    'REVIEW' => const Color(0xFF8A5A00),
+    'OPEN' => const Color(0xFF44506B),
+    'CLEAN' => const Color(0xFF1F6B3F),
+    _ => const Color(0xFF44506B),
+  };
+
+  /// The colour this class wears in a tree of [brightness].
+  Color colorFor(Brightness brightness) =>
+      brightness == Brightness.light ? colorOnLight : color;
 
   /// Every class, every count, in one line. The four numbers always appear so
   /// that FAIL 1 · OPEN 10 cannot be read as FAIL 1.
@@ -109,25 +126,37 @@ class FamilyVerdictStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tone = verdict.colorFor(Theme.of(context).brightness);
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: verdict.color.withValues(alpha: 0.10),
+        color: tone.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: verdict.color.withValues(alpha: 0.45)),
+        border: Border.all(color: tone.withValues(alpha: 0.45)),
       ),
-      child: Row(
+      // One row, one job: the label says what the row is about and the four
+      // counts say how it stands. The verdict word lives in the header chip,
+      // which is the one place a reader looks for it, so it is not repeated
+      // here - repeated, it was the fifth thing in a row that fits four, and
+      // it was pushed against the counts instead of moving.
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 4,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
+          // Each count is its own chip with a colon between the word and the
+          // number, so bidi cannot reorder a label away from its count. One
+          // string of them, separated by dots, read as «فاشل · فاشل 2».
           Text(
-            tr(verdict.word),
+            label,
             style: TextStyle(
               fontFamily: 'Manrope',
               fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 11,
+              height: 1.3,
               fontWeight: FontWeight.w700,
-              letterSpacing: 0.4,
-              color: verdict.color,
+              color: tone,
             ),
           ),
           const SizedBox(width: 10),
@@ -163,7 +192,6 @@ class FamilyVerdictStrip extends StatelessWidget {
                   ),
               ],
             ),
-          ),
         ],
       ),
     );

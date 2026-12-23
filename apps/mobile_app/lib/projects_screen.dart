@@ -39,6 +39,9 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
   int _tab = 0;
   bool _loaded = false;
 
+  /// Why the last rename did not go through, in words, until the next one does.
+  String? _renameNote;
+
   @override
   void initState() {
     super.initState();
@@ -52,11 +55,22 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
   }
 
   Future<void> _refresh() async {
-    final list = await _store.list();
+    List<Project> list;
+    String? why;
+    try {
+      list = await _store.list();
+    } catch (e) {
+      // A load that fails must end in words, not in a spinner. A spinner that
+      // never stops is a screen with no answer on it, and the reader has no
+      // way to tell a slow disk from a broken app.
+      list = const [];
+      why = '$e';
+    }
     if (!mounted) return;
     setState(() {
       _projects = list;
       _loaded = true;
+      if (why != null) _renameNote = trf('the list could not be read: {0}', [why]);
     });
   }
 
@@ -75,7 +89,17 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
   Future<void> _rename(Project p) async {
     final name = await _ask('Rename project', 'Name', initial: p.name);
     if (name == null || name.trim().isEmpty) return;
-    await _store.rename(p, name.trim());
+    try {
+      await _store.rename(p, name.trim());
+    } on StorageFailure catch (e) {
+      // A rename that cannot complete says so and leaves the project alone. The
+      // store writes the new file before removing the old one, so nothing is
+      // lost here; the sentence names the reason instead of the app falling
+      // over mid-rename.
+      if (!mounted) return;
+      setState(() => _renameNote = '${e.cause}');
+      return;
+    }
     // The screen behind this list prints the project's name too, and a page that
     // was built with the old one keeps it until something rebuilds it: the same
     // reason the theme switch left the home screen dark. Renaming the open
@@ -236,6 +260,28 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     );
   }
 
+  /// The reason the last rename did not go through, on the page rather than in
+  /// a log: a rename that silently does nothing reads as the app ignoring him.
+  Widget _renameBanner() => Container(
+    margin: const EdgeInsets.only(bottom: 10),
+    padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+    decoration: BoxDecoration(
+      color: Sheet.p.review.withValues(alpha: 0.10),
+      borderRadius: BorderRadius.circular(10),
+      border: Border.all(color: Sheet.p.review.withValues(alpha: 0.45)),
+    ),
+    child: Text(
+      trf('The name was not changed: {0}', [_renameNote!]),
+      style: TextStyle(
+        fontFamily: 'Manrope',
+        fontFamilyFallback: const ['NotoSansArabic'],
+        fontSize: 11,
+        height: 1.4,
+        color: Sheet.p.review,
+      ),
+    ),
+  );
+
   List<Widget> _projectList() {
     if (!_loaded) {
       return const [
@@ -247,6 +293,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     }
     if (_projects.isEmpty) {
       return [
+        if (_renameNote != null) _renameBanner(),
         SectionLabel('PROJECTS', trailing: 'none yet'),
         Container(
           decoration: sheetCard(),
@@ -290,6 +337,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     // card is light, and white on white hid every project name from him.
     final pal = Palette.of(Theme.of(context).brightness);
     return [
+      if (_renameNote != null) _renameBanner(),
       SectionLabel(
         tr('PROJECTS'),
         trailing: trf('{0} saved', ['${_projects.length}']),

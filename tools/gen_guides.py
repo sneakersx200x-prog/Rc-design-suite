@@ -15,10 +15,12 @@ array. Footings carries two elements under "elements" (footings and pile caps).
 import argparse
 import json
 import re
+import shutil
+import subprocess
 import sys
 
 # The Dart string literal for one eq node. The grammar is the five kinds the
-# app renders: text, sym, frac, sqrt, seq.
+# app renders: text, sym, frac, sqrt, seq, brk.
 def dart_str(s):
     out = s.replace('\\', '\\\\').replace("'", "\\'").replace('$', '\\$')
     out = out.replace('\n', '\\n')
@@ -50,6 +52,8 @@ def node_expr(n):
         return 'EqFrac(%s, %s)' % (node_expr(n['num']), node_expr(n['den']))
     if k == 'sqrt':
         return 'EqSqrt(%s)' % node_expr(n['of'])
+    if k == 'brk':
+        return 'EqBrk()'
     if k == 'seq':
         return 'EqSeq([%s])' % ', '.join(node_expr(x) for x in n.get('items', []))
     raise SystemExit('unknown node kind: %r' % (k,))
@@ -304,7 +308,87 @@ def write(path, parts):
     body = '\n'.join(parts) + '\n'
     with open(path, 'w', encoding='utf8') as f:
         f.write(body)
+    # The app's format gate runs over every file a push touches, generated ones
+    # included, so the generator leaves its output already formatted.
+    dart = shutil.which('dart')
+    if dart:
+        subprocess.run([dart, 'format', path], check=False,
+                       stdout=subprocess.DEVNULL)
     print('wrote', path)
+
+
+ENUM_ORDER = ['missing', 'sheetOnly', 'inApp', 'assumption', 'notRead']
+
+
+def statuses_used(*step_lists):
+    """Every status a JSON actually uses, in the one order the app knows.
+
+    The enum is emitted from the JSON rather than fixed in the header: a guide
+    with no assumption step must not carry an assumption case the app then has
+    to answer for.
+    """
+    seen = set()
+    for steps in step_lists:
+        for st in steps or []:
+            seen.add(st.get('status', 'missing'))
+    out = [x for x in ENUM_ORDER if x in seen]
+    return out or ['missing']
+
+
+def header_with_enum(key, enum_name, statuses):
+    """The fixed header, with its enum line replaced by this JSON's states."""
+    h = HEADERS[key]
+    line = 'enum %s { %s }' % (enum_name, ', '.join(statuses))
+    new, n = re.subn(r'enum %s \{[^}]*\}' % enum_name, line, h)
+    if n != 1:
+        raise SystemExit('enum %s not found in header %r' % (enum_name, key))
+    return new
+
+
+SLAB_HEADER = """// GENERATED from slabs-guide.json - do not hand-edit.
+// Source: ECP 203/2025 printed headings, read at 400-600 dpi.
+// Regenerate with: python3 tools/gen_guides.py --slabs <file.json>
+
+enum SlabStepStatus { missing, sheetOnly, inApp, assumption, notRead }
+
+class SlabClause {
+  final String ref;
+  final String page;
+  const SlabClause(this.ref, this.page);
+}
+
+class SlabGuideStep {
+  final String key;
+  final String n, title, check;
+  final String? cell, note;
+  final List<SlabClause> clauses;
+  final SlabStepStatus status;
+  final bool assumption;
+  final EqRef? eq;
+  const SlabGuideStep({
+    required this.key,
+    required this.n,
+    required this.title,
+    required this.check,
+    this.cell,
+    this.note,
+    required this.clauses,
+    required this.status,
+    this.assumption = false,
+    this.eq,
+  });
+}
+
+class SlabGap {
+  final String title, clause, app, why;
+  const SlabGap(this.title, this.clause, this.app, this.why);
+}
+
+class SlabMove {
+  final String ref, was, now;
+  const SlabMove(this.ref, this.was, this.now);
+}
+"""
 
 
 def main():
@@ -313,12 +397,15 @@ def main():
     ap.add_argument('--columns')
     ap.add_argument('--footings')
     ap.add_argument('--walls')
+    ap.add_argument('--slabs')
     ap.add_argument('--out', default='apps/mobile_app/lib')
     a = ap.parse_args()
 
     if a.beams:
         d = json.load(open(a.beams, encoding='utf8'))
-        parts = ["import 'eq/eq_node.dart';\n", HEADERS['beam']]
+        hdr = header_with_enum(
+            'beam', 'BeamStepStatus', statuses_used(d['steps']))
+        parts = ["import 'eq/eq_node.dart';\n", hdr]
         parts += emit_strings('beamGuideIntro', d.get('intro', []))
         parts += emit_steps(d['steps'], 'BeamGuideStep', 'BeamStepStatus', 'beamGuideSteps')
         parts += emit_gaps(d.get('gaps', []), 'BeamGap', 'beamGuideGaps')
@@ -328,7 +415,9 @@ def main():
 
     if a.columns:
         d = json.load(open(a.columns, encoding='utf8'))
-        parts = ["import 'eq/eq_node.dart';\n", HEADERS['column']]
+        hdr = header_with_enum(
+            'column', 'ColumnStepStatus', statuses_used(d['steps']))
+        parts = ["import 'eq/eq_node.dart';\n", hdr]
         parts += emit_strings('columnGuideIntro', d.get('intro', []))
         parts += emit_steps(d['steps'], 'ColumnGuideStep', 'ColumnStepStatus', 'columnGuideSteps')
         parts += emit_gaps(d.get('gaps', []), 'ColumnGap', 'columnGuideGaps')
@@ -337,11 +426,13 @@ def main():
 
     if a.footings:
         d = json.load(open(a.footings, encoding='utf8'))
-        parts = ["import 'eq/eq_node.dart';\n", HEADERS['footing']]
-        parts += emit_strings('footingGuideIntro', d.get('intro', []))
         els = {e['element']: e for e in d['elements']}
         f = els['footings']
         c = els['caps']
+        hdr = header_with_enum(
+            'footing', 'FootingStepStatus', statuses_used(f['steps'], c['steps']))
+        parts = ["import 'eq/eq_node.dart';\n", hdr]
+        parts += emit_strings('footingGuideIntro', d.get('intro', []))
         parts += emit_steps(f['steps'], 'FootingGuideStep', 'FootingStepStatus', 'footingGuideSteps')
         parts += emit_steps(c['steps'], 'FootingGuideStep', 'FootingStepStatus', 'capGuideSteps')
         parts += emit_gaps(f.get('gaps', []), 'FootingGap', 'footingGuideGaps')
@@ -353,9 +444,25 @@ def main():
         parts.append('];')
         write(a.out + '/footing_guide.dart', parts)
 
+    if a.slabs:
+        d = json.load(open(a.slabs, encoding='utf8'))
+        hdr = re.sub(
+            r'enum SlabStepStatus \{[^}]*\}',
+            'enum SlabStepStatus { %s }' % ', '.join(statuses_used(d['steps'])),
+            SLAB_HEADER)
+        parts = ["import 'eq/eq_node.dart';\n", hdr]
+        parts += emit_strings('slabGuideIntro', d.get('intro', []))
+        parts += emit_steps(d['steps'], 'SlabGuideStep', 'SlabStepStatus', 'slabGuideSteps')
+        parts += emit_gaps(d.get('gaps', []), 'SlabGap', 'slabGuideGaps')
+        parts += emit_moves(d.get('moves', []), 'SlabMove', 'slabGuideMoves')
+        parts += emit_strings('slabGuideNotRead', d.get('not_read', []))
+        write(a.out + '/slab_guide.dart', parts)
+
     if a.walls:
         d = json.load(open(a.walls, encoding='utf8'))
-        parts = ["import 'eq/eq_node.dart';\n", HEADERS['wall']]
+        hdr = header_with_enum(
+            'wall', 'WallStepStatus', statuses_used(d['steps']))
+        parts = ["import 'eq/eq_node.dart';\n", hdr]
         parts += emit_strings('wallGuideIntro', d.get('intro', []))
         parts += emit_steps(
             d['steps'], 'WallGuideStep', 'WallStepStatus', 'wallGuideSteps',

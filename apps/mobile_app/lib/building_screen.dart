@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'footing_engine.dart';
 import 'building_model.dart';
+import 'model_footings.dart';
 import 'column_convergence.dart';
 import 'column_engine.dart';
 import 'design/building_3d.dart';
@@ -156,6 +157,39 @@ class BuildingModelView extends StatefulWidget {
 
   @override
   State<BuildingModelView> createState() => _BuildingModelViewState();
+}
+
+/// What the footing list contradicts, in the words the screen shows.
+List<String> _footingWarnings(BuildingModel m) {
+  final pads = m.footings ?? const <FootingNode>[];
+  final columns = {for (final c in m.columns) c.id};
+  String? columnOf(FootingNode f) {
+    if (f.columnId != null && columns.contains(f.columnId)) return f.columnId;
+    final n = columnNumberIn(f.id);
+    return n != null && columns.contains('C$n') ? 'C$n' : null;
+  }
+
+  final unresolved = [
+    for (final f in pads)
+      if (columnOf(f) == null) f.id,
+  ];
+  final claims = <String, List<String>>{};
+  for (final f in pads) {
+    final c = columnOf(f);
+    if (c == null) continue;
+    claims.putIfAbsent(c, () => []).add(f.id);
+  }
+  final shared = {
+    for (final e in claims.entries)
+      if (e.value.length > 1) e.key: e.value,
+  };
+  return [
+    if (unresolved.isNotEmpty)
+      '${tr('footings with no column in the model, so they are not drawn')}: '
+          '${unresolved.join(', ')}',
+    for (final e in shared.entries)
+      '${tr('two footings claim column')} ${e.key}: ${e.value.join(', ')}',
+  ];
 }
 
 class _BuildingModelViewState extends State<BuildingModelView> {
@@ -457,6 +491,23 @@ class _BuildingModelViewState extends State<BuildingModelView> {
               color: p.textSecondary,
             ),
           ),
+          // The two inconsistencies a footing list can carry, in words. A
+          // model that contradicts itself must say so: a pad in the wrong place
+          // or a footing silently missing is worse than a line he can read.
+          for (final w in _footingWarnings(_model))
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text(
+                w,
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: Sheet.p.review,
+                ),
+              ),
+            ),
           // The camera, in the same line he reads the model by: the turn, the
           // height it is seen from, and the zoom.
           Text(

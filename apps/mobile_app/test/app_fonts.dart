@@ -31,6 +31,10 @@ Future<void> loadAppFonts() async {
 
   await load('Manrope', ['assets/fonts/Manrope.ttf']);
   await load('NotoSansArabic', ['assets/fonts/NotoSansArabic-Regular.ttf']);
+  // The maths face. Without it every symbol in an equation card is drawn in
+  // the test's fallback face, which paints one solid box per glyph: the
+  // goldens showed four filled rectangles where q, b, f and gamma belong.
+  await load('NotoSansMath', ['assets/fonts/NotoSansMath-Regular.ttf']);
   await load('MaterialIcons', [
     'test/fixtures/fonts/MaterialIcons-Regular.otf',
     '/tmp/tc/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',

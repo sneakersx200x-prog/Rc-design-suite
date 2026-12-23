@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../building_model.dart';
+import '../model_footings.dart';
 
 // The building as a picture, built from boxes.
 //
@@ -554,7 +555,16 @@ List<B3Box> buildBuildingBoxes(
       ),
     );
   }
+  final columnsById = {for (final c in model.columns) c.id: c};
   for (final f in model.footings ?? const <FootingNode>[]) {
+    // A footing that resolves to no column has no place to be drawn: it stays
+    // in the model, and the screen names it instead of putting it somewhere
+    // plausible. The resolution is read from the footing's own code, so a pad
+    // built by hand - as the placement judge builds them - resolves too.
+    final column = f.columnId != null
+        ? columnsById[f.columnId]
+        : columnsById['C${columnNumberIn(f.id)}'];
+    if (column == null) continue;
     // Its top flush with the ground and its depth below it, so the view from
     // above shows its footprint and the view from below shows the mass.
     out.add(B3Box('footing', f.x0, f.x1, f.y0, f.y1, -f.depthM, 0));
@@ -726,6 +736,21 @@ class Building3DPainter extends CustomPainter {
   /// large enough that a whole plate is not one flat colour.
   static const _concreteTop = Color(0xFFC5C4BF);
 
+  /// The page the picture is drawn on. A light page needs a darker body and
+  /// stronger edges, or a white building on white ground is barely there: the
+  /// light theme drew the model as faint grey shapes with no edge, which is the
+  /// screen's whole content gone rather than a label.
+  bool get _lightPage => ground.computeLuminance() > 0.5;
+
+  /// The body tone: cast concrete on a dark page, and on a light page the same
+  /// tone pulled toward the ink so a face always separates from its ground.
+  Color get _bodyTone =>
+      _lightPage ? Color.lerp(_concreteTop, ink, 0.35)! : _concreteTop;
+
+  /// Edge and hairline alphas, stronger on a light page for the same reason.
+  double _edge(double dark) =>
+      _lightPage ? (dark * 1.8).clamp(0.0, 0.95) : dark;
+
   Color _body(String kind, int seed, {double shade = 0}) {
     final base = switch (kind) {
       'column' => 0.06,
@@ -741,7 +766,7 @@ class Building3DPainter extends CustomPainter {
     };
     final jitter = ((seed * 37) % 7 - 3) * 0.012;
     final k = (base + jitter + shade).clamp(0.0, 1.0);
-    return Color.lerp(_concreteTop, ink, k)!;
+    return Color.lerp(_bodyTone, ink, k)!;
   }
 
   @override
@@ -866,7 +891,7 @@ class Building3DPainter extends CustomPainter {
           Paint()
             ..style = PaintingStyle.stroke
             ..strokeWidth = 0.8
-            ..color = ink.withValues(alpha: 0.18),
+            ..color = ink.withValues(alpha: _edge(0.18)),
         );
       }
     }
@@ -878,7 +903,7 @@ class Building3DPainter extends CustomPainter {
     final gradePaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.2
-      ..color = ink.withValues(alpha: 0.55);
+      ..color = ink.withValues(alpha: _edge(0.55));
     if (!showGround) {
       canvas.drawPath(groundQuad, gradePaint);
       const tick = 0.9;
@@ -1032,7 +1057,7 @@ class Building3DPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 0.9
         ..strokeJoin = StrokeJoin.round
-        ..color = ink.withValues(alpha: 0.30);
+        ..color = ink.withValues(alpha: _edge(0.30));
       for (final f in shown) {
         canvas.drawPath(paths[f]!, edge);
       }
@@ -1050,7 +1075,7 @@ class Building3DPainter extends CustomPainter {
             Paint()
               ..style = PaintingStyle.stroke
               ..strokeWidth = 1.3
-              ..color = ink.withValues(alpha: 0.55),
+              ..color = ink.withValues(alpha: _edge(0.55)),
           );
         }
       }

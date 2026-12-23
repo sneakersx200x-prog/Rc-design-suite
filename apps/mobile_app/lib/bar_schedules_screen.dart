@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'bar_schedule.dart';
 import 'bar_schedules.dart';
+import 'combined_footing_cells.dart';
 import 'beam_loads.dart';
 import 'building_model.dart';
 import 'column_convergence.dart';
@@ -93,7 +94,26 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
     });
   }
 
-  _ScheduleSet _build() => _buildScheduleSet();
+  /// The set, built after the one read that has to wait: the combined footing's
+  /// own cells, when his file is open. No file open means no read at all and the
+  /// element stays SAMPLE INPUT, so a closed file can never leave an old number
+  /// standing.
+  Future<_ScheduleSet> _build() async {
+    CombinedFootingInput? fromFile;
+    String? fromCells;
+    try {
+      fromFile = await combinedFootingInputFromFile();
+      if (fromFile != null) {
+        fromCells = combinedFootingCells.keys
+            .where((c) => c != 'C32')
+            .join(', ');
+      }
+    } catch (_) {
+      fromFile = null;
+      fromCells = null;
+    }
+    return _buildScheduleSet(fromFile, fromCells);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -290,7 +310,7 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
 /// The page's own element list, built by the same code the page uses. A test
 /// walks it to prove every sentence it can print has an Arabic key.
 @visibleForTesting
-List<ElementSchedule> scheduleElementsForTest() => _buildScheduleSet().all;
+List<ElementSchedule> scheduleElementsForTest() => _buildScheduleSet(null, null).all;
 
 _ScheduleSet _buildScheduleSet() {
     final loads = computeLoads(referenceLoadsInputs());

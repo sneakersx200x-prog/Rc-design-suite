@@ -258,7 +258,7 @@ class _WallsScreenState extends State<WallsScreen> {
       title: tr('Walls'),
       subtitle: 'WALLS / ECP 203-2025',
       stateWord: family.word,
-      stateColor: family.color,
+      stateColor: family.colorFor(Theme.of(context).brightness),
       tabs: const ['WALLS', 'DETAIL'],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
