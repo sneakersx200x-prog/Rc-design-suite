@@ -12,7 +12,7 @@ import 'package:astruct/project_store.dart';
 import 'package:astruct/design/system/tokens.dart';
 
 import 'package:astruct/app_version.dart';
->>>>>>> c5ac554 (goldens: the release number is the test's, and eight more files leave /downloads)
+
 import 'app_frame.dart';
 
 Future<void> _loadFonts() async {
@@ -67,9 +67,10 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await expectLater(find.byType(HomePremium),
-          matchesGoldenFile('goldens/home_${light ? 'light' : 'dark'}.png'));
->>>>>>> 4ccb292 (goldens: the ten files that wrote to /downloads, into the repository with the rest)
+      await expectLater(
+        find.byType(HomePremium),
+        matchesGoldenFile('goldens/home_${light ? 'light' : 'dark'}.png'),
+      );
     });
   }
 }

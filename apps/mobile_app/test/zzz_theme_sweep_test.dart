@@ -25,7 +25,7 @@ import 'package:astruct/walls_screen.dart';
 import 'package:astruct/beams_screen.dart';
 
 import 'package:astruct/app_version.dart';
->>>>>>> c5ac554 (goldens: the release number is the test's, and eight more files leave /downloads)
+
 import 'app_frame.dart';
 
 Future<void> _loadFonts() async {

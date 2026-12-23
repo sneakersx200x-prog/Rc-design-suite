@@ -61,9 +61,10 @@ void main() {
         scrollable: find.byType(Scrollable).first,
       );
       await tester.pumpAndSettle();
-      await expectLater(find.byType(ColumnScreen),
-          matchesGoldenFile('goldens/card_$mode.png'));
->>>>>>> c86684c (goldens: the release number is the test's, and eight more files leave /downloads)
+      await expectLater(
+        find.byType(ColumnScreen),
+        matchesGoldenFile('goldens/card_$mode.png'),
+      );
     });
   }
 }

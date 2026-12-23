@@ -18,7 +18,7 @@ import 'package:astruct/projects_screen.dart';
 import 'package:astruct/reports_screen.dart';
 
 import 'package:astruct/app_version.dart';
->>>>>>> c5ac554 (goldens: the release number is the test's, and eight more files leave /downloads)
+
 import 'app_frame.dart';
 
 // Every main screen in both themes, so a colour that only works in one of them

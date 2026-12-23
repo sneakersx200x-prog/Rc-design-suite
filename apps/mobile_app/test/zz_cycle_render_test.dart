@@ -38,8 +38,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await expectLater(find.byType(MaterialApp),
-        matchesGoldenFile('goldens/column_cycle_card.png'));
->>>>>>> c86684c (goldens: the release number is the test's, and eight more files leave /downloads)
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/column_cycle_card.png'),
+    );
   });
 }

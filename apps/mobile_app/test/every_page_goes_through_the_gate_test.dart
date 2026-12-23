@@ -35,7 +35,7 @@ void main() {
           // APK it downloaded. Neither is a sheet that leaves the app.
           f.path.endsWith('app_settings.dart') ||
           f.path.endsWith('update/apk_download_io.dart') ||
-          f.path.endsWith('update/check_log.dart') ||
+          f.path.endsWith('update/check_log.dart');
       if (!allowed) writers.add(f.path);
     }
     expect(

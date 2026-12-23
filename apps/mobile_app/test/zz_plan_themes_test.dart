@@ -50,9 +50,10 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await expectLater(find.byType(PlanScreen),
-          matchesGoldenFile('goldens/plan_${light ? 'light' : 'dark'}.png'));
->>>>>>> 4ccb292 (goldens: the ten files that wrote to /downloads, into the repository with the rest)
+      await expectLater(
+        find.byType(PlanScreen),
+        matchesGoldenFile('goldens/plan_${light ? 'light' : 'dark'}.png'),
+      );
     });
   }
 }

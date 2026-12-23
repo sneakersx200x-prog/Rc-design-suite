@@ -62,9 +62,10 @@ void main() {
       // The golden is in the repository with the rest. It was written to
       // /downloads and compared there, where no file ever existed, so this
       // test could not pass on any machine.
-      await expectLater(find.byType(PanelScreen),
-          matchesGoldenFile('goldens/panel_${light ? 'light' : 'dark'}.png'));
->>>>>>> 9a0c048 (3D: the block is one page, and the line under the picture stays on it)
+      await expectLater(
+        find.byType(PanelScreen),
+        matchesGoldenFile('goldens/panel_${light ? 'light' : 'dark'}.png'),
+      );
     });
   }
 }

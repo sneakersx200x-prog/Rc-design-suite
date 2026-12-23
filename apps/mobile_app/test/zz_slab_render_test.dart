@@ -47,16 +47,16 @@ Future<void> _open(WidgetTester t, {String entry = 'Panel by panel'}) async {
 /// on the project, not on the theme alone.
 void _setMode(String mode, {String language = 'en'}) {
   AppState.instance.project = Project(
-      name: 'render',
-      modules: {
-        'app': {'language': language, 'theme': mode}
-      });
+    name: 'render',
+    modules: {
+      'app': {'language': language, 'theme': mode},
+    },
+  );
   // Since 56040ce the project's stored theme is only the session's starting
   // point: the tree paints AppState.themeMode, which is adopted when a project
   // is opened. Writing the module alone left the session on dark, so the light
   // and Arabic renders came out black and compared against light goldens.
   AppState.instance.adoptStoredTheme();
->>>>>>> a8b2f93 (goldens: the four visual files that were red on build/app, and why each was)
   AppState.instance.revision.value++;
 }
 

@@ -226,8 +226,8 @@ class _SlabPanelListState extends State<SlabPanelList> {
             ),
             child: Text(
               tr(
-                'Every bay here is at most {0} by {1} m, so L/S is {2} at the widest and all {3} panels are two-way. Each one is designed now: thickness from his own solid-slab expression, moments in both directions, steel in both directions, flexure and shear checked. Two routes are shown because they disagree, and the reason is stated on the panel: the code route of Eq 4-82 and Eq 6-8, and the plate coefficient table the workbook itself designs from, which is Table 6-1 of the 2025 print, clause 6-3-1-2-6, and applies here because the live load is {4} kN/m2 against the 5 kN/m2 limit the clause sets.',
-              )
+                    'Every bay here is at most {0} by {1} m, so L/S is {2} at the widest and all {3} panels are two-way. Each one is designed now: thickness from his own solid-slab expression, moments in both directions, steel in both directions, flexure and shear checked. Two routes are shown because they disagree, and the reason is stated on the panel: the code route of Eq 4-82 and Eq 6-8, and the plate coefficient table the workbook itself designs from, which is Table 6-1 of the 2025 print, clause 6-3-1-2-6, and applies here because the live load is {4} kN/m2 against the 5 kN/m2 limit the clause sets.',
+                  )
                   // The bay and the ratio are read from the panels on screen,
                   // not written in: they were 5.0 by 6.0 and 1.20 on every
                   // project, which was the default building's bay.
@@ -236,7 +236,6 @@ class _SlabPanelListState extends State<SlabPanelList> {
                   .replaceAll("{2}", sym(_widestRatio.toStringAsFixed(2)))
                   .replaceAll("{3}", sym(panels.length.toString()))
                   .replaceAll("{4}", sym(_live.toStringAsFixed(2))),
->>>>>>> 5d46076 (slabs: the sentence reads the bays on screen and the live load the project carries)
               style: TextStyle(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: ['NotoSansArabic'],

@@ -13,7 +13,7 @@ import 'package:astruct/design/system/tokens.dart';
 import 'package:astruct/project_store.dart';
 
 import 'package:astruct/app_version.dart';
->>>>>>> c5ac554 (goldens: the release number is the test's, and eight more files leave /downloads)
+
 import 'app_frame.dart';
 
 Future<void> _fonts() async {

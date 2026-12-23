@@ -51,17 +51,30 @@ Future<void> check(WidgetTester t, int floors) async {
   await t.tap(find.text('3D'));
   await t.pumpAndSettle();
 
-  final line = t.getRect(find.textContaining('no column fails'));
-  expect(line.bottom, lessThanOrEqualTo(_h + 0.5),
-      reason: '$floors floors: the line under the picture is below the screen');
+  // The caption under the picture is one of two sentences: nothing fails, or
+  // some columns do. Which one this model says is not what the test is about;
+  // where it sits is.
+  final caption = find.textContaining('no column fails').evaluate().isNotEmpty
+      ? find.textContaining('no column fails')
+      : find.textContaining('fail and carry their number');
+  final line = t.getRect(caption);
+  expect(
+    line.bottom,
+    lessThanOrEqualTo(_h + 0.5),
+    reason: '$floors floors: the line under the picture is below the screen',
+  );
   final block = t.getRect(find.byType(BuildingModelView));
-  expect(block.bottom, lessThanOrEqualTo(_h + 0.5),
-      reason: '$floors floors: the block is taller than the screen');
+  expect(
+    block.bottom,
+    lessThanOrEqualTo(_h + 0.5),
+    reason: '$floors floors: the block is taller than the screen',
+  );
 }
 
 void main() {
-  testWidgets('eight floors: the line under the picture is on the screen',
-      (t) async {
+  testWidgets('eight floors: the line under the picture is on the screen', (
+    t,
+  ) async {
     await check(t, 8);
   });
 
