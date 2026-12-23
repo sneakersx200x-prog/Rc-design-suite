@@ -14,6 +14,7 @@ import '../load_chain_screen.dart';
 
 import '../app_route.dart';
 import '../app_state.dart';
+import '../layout_screen.dart';
 import '../l10n.dart';
 import 'system/tokens.dart';
 import '../beams_screen.dart';
@@ -294,6 +295,27 @@ class _HomePremiumState extends State<HomePremium> {
                       const SizedBox(width: 10),
                       // Keeps the second row the same width as the first, so the two
                       // cards in each are the same size.
+                      const Expanded(child: SizedBox()),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      // The empty-model entry: a plot in, a suggested column
+                      // grid out. It writes the pairs into the project and
+                      // nothing else; no grid is put on his model without him
+                      // accepting it.
+                      Expanded(
+                        child: _DesignPage(
+                          title: tr('Site'),
+                          subtitle: tr('Columns from the plot'),
+                          icon: Icons.architecture_outlined,
+                          onTap: () => Navigator.of(
+                            context,
+                          ).push(appRoute<void>((_) => const LayoutScreen())),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
                       const Expanded(child: SizedBox()),
                     ],
                   ),

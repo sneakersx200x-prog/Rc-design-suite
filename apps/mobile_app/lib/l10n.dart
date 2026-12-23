@@ -13,7 +13,8 @@ const Map<String, String> _ar = {
   'Where the numbers come from: the executive regulations of the Egyptian unified building law 119/2008, article 100, read from a free published copy of the regulation, not from an official print. The numbers agree with what engineers work to; formal verification needs the paper edition. They are building regulations, not a design code: the design clauses are ECP 203 below, and the two are kept apart on this screen and on the sheet.': 'من أين جاءت الأرقام: اللائحة التنفيذية لقانون البناء الموحد المصري رقم \u2068119\u2069 لسنة \u20682008\u2069، المادة \u2068100\u2069، مقروءة من نسخة منشورة مجانية للائحة لا من مطبوع رسمي. والأرقام متسقة مع ما يعمل به المهندسون؛ والتحقق الرسمي يحتاج نسخة ورقية. وهي اشتراطات بنائية لا كود تصميم: بنود التصميم هي \u2068203\u2069 أدناه، والاثنان مفصولان على هذه الشاشة وعلى اللوحة.',
   'The building code is the executive regulations of the Egyptian unified building law 119/2008, article 100: the going not less than 270 mm, the riser not more than 170 mm, not more than 14 risers before a landing of at least four goings, 2.10 m of clear height over any step, and the stair width by the number of units on the floor. The comfort relation 2R + T is practice: no clause of the code states it, and it is labelled practice wherever it is printed.': 'كود البناء هو اللائحة التنفيذية لقانون البناء الموحد المصري رقم \u2068119\u2069 لسنة \u20682008\u2069، المادة \u2068100\u2069: النائمة لا تقل عن \u2068270\u2069 مم، والقائمة لا تزيد عن \u2068170\u2069 مم، ولا يزيد عدد الدرجات المتوالية عن \u206814\u2069 درجة تليها صدفة لا يقل عرضها عن أربع نوائم، والارتفاع الصافي فوق أي درجة \u20682.10\u2069 م، وعرض السلم بحسب عدد الوحدات في الدور. وعلاقة الراحة \u20682R + T\u2069 أصل تفصيل: لا بند في الكود ينص عليها، وتُكتب «أصل تفصيل» حيث تُطبع.',
   'The 2025 print has no design clause for stairs. The flight is designed as a one-way solid slab under 6-2-1-1-1, 6-2-1-2 and 6-2-1-3, which is what his own sheet does and what this screen does. No clause is cited here that the sheet does not cite.': 'مطبوع \u20682025\u2069 ليس فيه بند تصميم للسلم. والقلبة تُصمم كبلاطة مصمتة باتجاه واحد تحت \u20686-2-1-1-1\u2069 و\u20686-2-1-2\u2069 و\u20686-2-1-3\u2069، وهو ما يفعله شيتك وما تفعله هذه الشاشة. ولا يُستشهد هنا ببند لا يستشهد به الشيت.',
-  'The views disagree about the direction of travel, so this drawing is wrong.': 'اللوحات مختلفة في اتجاه الصعود، فالرسمة غلط.',
+  'The views disagree about the direction of travel, so this drawing is wrong.':
+      'اللوحات مختلفة في اتجاه الصعود، فالرسمة غلط.',
   'The plan arrow, the side view slope and the elevation flights are drawn from one geometry, so the three cannot disagree: a test reads the direction out of all three and fails when they differ.': 'سهم المسقط وميل السايد فيو وقلبات الإليفيشن مرسومة من هندسة واحدة، فلا يمكن أن تختلف الثلاثة: فيه تست بيقرأ الاتجاه من التلاتة ويفشل لو اختلفوا.',
   'The stair is laid out from the space, not from a waist typed first: change the opening or the storey height and the riser, the going, the flights and the landing all follow.': 'السلم بيتحدد من المساحة، مش من سماكة مكتوبة الأول: غيّر الفتحة أو ارتفاع الدور، وتتبعه القائمة والنائمة والقلبات والبسطة.',
   // Walls
@@ -641,9 +642,6 @@ const Map<String, String> _ar = {
           'the engine is the calculation and this table is the input.':
       'الهامة بتتحسب هنا، من الأرقام دي. مفيش ملف بيتفتح: المحرك هو الحساب والجدول ده هو المدخل.',
   'The footing is designed here, from these numbers. No workbook is opened: '
-          'the engine is the calculation and this table is the input.':
-      'القاعدة بتتحسب هنا، من الأرقام دي. مفيش ملف بيتفتح: المحرك هو الحساب والجدول ده هو المدخل.',
-  'The footing is designed here, from these numbers. No workbook is opened: '
           'the engine is the calculation and this table is the input. ':
       'القاعدة بتتحسب هنا، من الأرقام دي. مفيش ملف بيتفتح: المحرك هو الحساب والجدول ده هو المدخل.',
   'Q max against Q allowable. The allowable is a geotechnical input.':
@@ -922,6 +920,65 @@ const Map<String, String> _ar = {
   'The release file is not there.': 'ملف الإصدار مش موجود.',
   'No room on the phone for it.': 'مفيش مساحة على الموبايل.',
   'The server answered with an error.': 'السيرفر رد بخطأ.',
+  // Site layout — the empty-model module. Keys are the English the screen
+  // passes to tr(); a key that is missing prints its English, which is visible
+  // in a render rather than silently blank.
+  'Site': 'الموقع',
+  'Columns from the plot': 'أعمدة من قطعة الأرض',
+  'Site layout': 'توزيع الموقع',
+  'COLUMNS': 'الأعمدة',
+  'WHY': 'السبب',
+  'SUGGESTION': 'اقتراح',
+  'THE PLOT': 'قطعة الأرض',
+  'THE INPUTS': 'المدخلات',
+  'WHY THIS GRID': 'ليه الشبكة دي',
+  'WHAT DOES NOT HOLD': 'اللي مش متماسك',
+  'WHAT THIS MODULE DOES NOT DO': 'اللي الموديول ده مش بيعمله',
+  'Rectangle': 'مستطيل',
+  'L shape': 'شكل L',
+  'Triangle': 'مثلث',
+  'Corners': 'إحداثيات',
+  'Notch width': 'عرض القص',
+  'Notch depth': 'عمق القص',
+  'Base': 'القاعدة',
+  'Height': 'الارتفاع',
+  'Apex from the left end': 'الرأس من الطرف الشمال',
+  'Steel grade  fy': 'رتبة الحديد fy',
+  'Smallest bay, if you want one': 'أصغر بحر، لو عايزه',
+  'Ground slope': 'ميل الأرض',
+  'The ground falls towards': 'الميل ناحية',
+  'Bays': 'البحور',
+  'Max bay': 'أكبر بحر',
+  'EVERY COLUMN': 'كل عمود',
+  'kind': 'النوع',
+  'x, y': 'س، ص',
+  'carries': 'بيحمل',
+  'live': 'حي',
+  'Take this grid into the model': 'خد الشبكة دي في الموديل',
+  'A suggestion, not a design. Nothing here is written into the model: this is a proposed grid for you to take, change or throw away.': 'اقتراح، مش تصميم. مفيش حاجة هنا بتتكتب في الموديل: دي شبكة مقترحة تاخدها أو تعدلها أو ترميها.',
+  'Suggest a grid from the plot': 'اقترح شبكة من قطعة الأرض',
+  'The plot is not a closed shape yet.': 'قطعة الأرض لسه مش شكل مقفول.',
+  'No grid is suggested until these are in:':
+      'مفيش اقتراح شبكة قبل ما دول يتحطوا:',
+  'The plot needs at least three corners.':
+      'قطعة الأرض محتاجة ٣ زوايا على الأقل.',
+  'The plot boundary crosses itself, so it has no area to lay out.':
+      'حدود قطعة الأرض بتتقاطع مع نفسها، فمفيش مساحة تتوزع.',
+  'The plot area is under 1 m2.': 'مساحة الأرض أقل من ١ م².',
+  'Number of floors is missing.': 'عدد الأدوار ناقص.',
+  'Live load is missing.': 'الحمل الحي ناقص.',
+  'Slab thickness is missing.': 'سمك البلاطة ناقص.',
+  'Steel grade fy is missing.': 'رتبة الحديد fy ناقصة.',
+  'Concrete grade fcu is missing.': 'رتبة الخرسانة fcu ناقصة.',
+  'The minimum bay you set is not a length.': 'أصغر بحر اللي حطيته مش طول.',
+  'A slope was entered without the direction it falls in.':
+      'الميل اتكتب من غير الاتجاه اللي بينزل فيه.',
+  'the loads screen holds the project value': 'شاشة الأحمال هي مصدر القيمة',
+  'what the bay is measured against': 'البحر بيتقاس عليها',
+  'left blank: no lower limit is applied': 'فاضية: مفيش حد أدنى',
+  'blank: the plot is taken as level': 'فاضية: الأرض بتتحسب مستوية',
+  '0 is +x, 90 is +y; used only when a slope is entered':
+      '٠ يعني +س، و٩٠ يعني +ص؛ بتتحسب لما الميل يتكتب بس',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

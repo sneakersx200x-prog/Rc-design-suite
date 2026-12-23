@@ -1,0 +1,710 @@
+// Site layout: the plot in, a suggested column grid out.
+//
+// The empty-model path: the engineer has a plot and nothing drawn on it. He
+// enters the boundary, the floors, the live load and the slab thickness he has
+// chosen; this screen proposes where the columns go, how many, and which way the
+// grid runs, and says why for each of those three.
+//
+// It is a suggestion and it says so on the screen. Nothing is written into the
+// model until he takes it, and a grid that the Model screen cannot hold (turned
+// off the axes, or not a rectangle) is not offered to it at all rather than
+// straightened into one.
+
+import 'package:material_ui/material_ui.dart';
+
+import 'app_state.dart';
+import 'design/sheet_scaffold.dart';
+import 'design/site_plan.dart';
+import 'design/tokens.dart';
+import 'layout_engine.dart';
+import 'l10n.dart';
+
+class LayoutScreen extends StatefulWidget {
+  const LayoutScreen({super.key});
+
+  @override
+  State<LayoutScreen> createState() => _LayoutScreenState();
+}
+
+class _LayoutScreenState extends State<LayoutScreen> {
+  int _tab = 0;
+  String _shape = 'rect';
+  String? _selected;
+
+  final _w = TextEditingController(text: '20');
+  final _d = TextEditingController(text: '15');
+  final _notchW = TextEditingController(text: '6');
+  final _notchD = TextEditingController(text: '5');
+  final _base = TextEditingController(text: '24');
+  final _height = TextEditingController(text: '14');
+  final _apex = TextEditingController(text: '10');
+  final _custom = TextEditingController(text: '0,0; 20,0; 20,15; 6,15; 6,20; 0,20');
+
+  // His own numbers, where the project already has them. A value the project
+  // does not hold stays blank rather than becoming a plausible default.
+  late final _floors = TextEditingController(text: AppState.instance.text('layout', 'floors', ''));
+  late final _live = TextEditingController(
+      text: AppState.instance.text('layout', 'live', AppState.instance.text('loads', 'live', '')));
+  late final _thickness = TextEditingController(
+      text: AppState.instance.text('layout', 'thickness', AppState.instance.text('slab', 'thickness', '')));
+  late final _fy =
+      TextEditingController(text: AppState.instance.text('layout', 'fy', AppState.instance.text('slab', 'fy', '')));
+  late final _minBay = TextEditingController(text: AppState.instance.text('layout', 'minBay', ''));
+  late final _slope = TextEditingController(text: AppState.instance.text('layout', 'slope', ''));
+  late final _slopeDir = TextEditingController(text: AppState.instance.text('layout', 'slopeDir', '0'));
+
+  @override
+  void deactivate() {
+    AppState.instance.flush();
+    super.deactivate();
+  }
+
+  @override
+  void dispose() {
+    for (final c in [
+      _w, _d, _notchW, _notchD, _base, _height, _apex, _custom,
+      _floors, _live, _thickness, _fy, _minBay, _slope, _slopeDir,
+    ]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  void _touch(String key, String v) {
+    final parsed = double.tryParse(v.trim());
+    AppState.instance.touch('layout', key, parsed);
+    setState(() {});
+  }
+
+  double _v(TextEditingController c) => double.tryParse(c.text.trim()) ?? 0;
+
+  /// The plot as the shape fields describe it, or null when they do not
+  /// describe one.
+  List<SitePoint>? _boundary() {
+    switch (_shape) {
+      case 'rect':
+        final w = _v(_w), d = _v(_d);
+        if (w <= 0 || d <= 0) return null;
+        return rectangleBoundary(w, d);
+      case 'L':
+        final w = _v(_w), d = _v(_d), nw = _v(_notchW), nd = _v(_notchD);
+        if (w <= 0 || d <= 0 || nw <= 0 || nd <= 0 || nw >= w || nd >= d) return null;
+        return lBoundary(w, d, nw, nd);
+      case 'tri':
+        final b = _v(_base), h = _v(_height), a = _v(_apex);
+        if (b <= 0 || h <= 0 || a < 0 || a > b) return null;
+        return triangleBoundary(b, h, a);
+      case 'custom':
+        final pts = <SitePoint>[];
+        for (final chunk in _custom.text.split(';')) {
+          final parts = chunk.split(',');
+          if (parts.length != 2) continue;
+          final x = double.tryParse(parts[0].trim());
+          final y = double.tryParse(parts[1].trim());
+          if (x == null || y == null) continue;
+          pts.add(SitePoint(x, y));
+        }
+        if (pts.length < 3) return null;
+        return pts;
+    }
+    return null;
+  }
+
+  SiteInput? get _input {
+    final b = _boundary();
+    if (b == null) return null;
+    final slopeText = _slope.text.trim();
+    return SiteInput(
+      boundary: b,
+      floors: int.tryParse(_floors.text.trim()),
+      liveLoadKnm2: double.tryParse(_live.text.trim()),
+      slabThicknessMm: double.tryParse(_thickness.text.trim()),
+      fyMpa: double.tryParse(_fy.text.trim()),
+      fcuMpa: double.tryParse(AppState.instance.text('slab', 'fcu', '30')),
+      minBayM: double.tryParse(_minBay.text.trim()),
+      slopePercent: slopeText.isEmpty ? null : double.tryParse(slopeText),
+      slopeDirectionDeg:
+          slopeText.isEmpty ? null : double.tryParse(_slopeDir.text.trim()),
+    );
+  }
+
+  LayoutSuggestion? get _suggestion {
+    final i = _input;
+    if (i == null || !i.isComplete) return null;
+    try {
+      return suggestColumnLayout(i);
+    } on StateError {
+      return null;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = _suggestion;
+    final problems = _input?.problems() ?? <String>[tr('The plot is not a closed shape yet.')];
+    final stateWord = s == null ? tr('INPUTS') : (s.hasSevereWarning ? tr('REVIEW') : tr('SUGGESTION'));
+    final stateColor = s == null ? context.palette.muted : (s.hasSevereWarning ? MColors.review : MColors.blue500);
+    return SheetScaffold(
+      title: tr('Site layout'),
+      subtitle: 'COLUMN GRID FROM THE PLOT',
+      stateWord: stateWord,
+      stateColor: stateColor,
+      tabs: [tr('PLAN'), tr('COLUMNS'), tr('WHY')],
+      tabIndex: _tab,
+      onTab: (i) => setState(() => _tab = i),
+      children: _tab == 0
+          ? _plan(s, problems)
+          : _tab == 1
+              ? _columns(s)
+              : _why(s),
+    );
+  }
+
+  // ------------------------------------------------------------------ plan --
+
+  List<Widget> _plan(LayoutSuggestion? s, List<String> problems) {
+    return [
+      Container(
+        padding: const EdgeInsets.fromLTRB(14, 11, 14, 11),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          color: MColors.blue500.withValues(alpha: 0.08),
+          border: Border.all(color: MColors.blue500.withValues(alpha: 0.30)),
+        ),
+        child: Text(
+          tr('A suggestion, not a design. Nothing here is written into the model: this is a proposed grid for you '
+              'to take, change or throw away.'),
+          style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 10.5,
+              height: 1.45,
+              color: context.palette.inkSoft),
+        ),
+      ),
+      const SizedBox(height: 16),
+      SectionLabel(tr('THE PLOT'), trailing: s == null ? null : '${s.areaM2.toStringAsFixed(1)} m²'),
+      const SizedBox(height: 10),
+      Row(children: [
+        _chip('rect', tr('Rectangle')),
+        const SizedBox(width: 6),
+        _chip('L', tr('L shape')),
+        const SizedBox(width: 6),
+        _chip('tri', tr('Triangle')),
+        const SizedBox(width: 6),
+        _chip('custom', tr('Corners')),
+      ]),
+      const SizedBox(height: 12),
+      ..._shapeFields(),
+      const SizedBox(height: 6),
+      SectionLabel(tr('THE INPUTS'), trailing: tr('saved with the project')),
+      const SizedBox(height: 8),
+      SheetField(
+        label: tr('Floors'),
+        unit: '',
+        controller: _floors,
+        onChanged: (v) => _touch('floors', v),
+      ),
+      SheetField(
+        label: tr('Live load'),
+        unit: 'kN/m²',
+        source: tr('the loads screen holds the project value'),
+        controller: _live,
+        onChanged: (v) => _touch('live', v),
+      ),
+      SheetField(
+        label: tr('Slab thickness'),
+        unit: 'mm',
+        source: tr('what the bay is measured against'),
+        controller: _thickness,
+        onChanged: (v) => _touch('thickness', v),
+      ),
+      SheetField(
+        label: tr('Steel grade  fy'),
+        unit: 'MPa',
+        controller: _fy,
+        onChanged: (v) => _touch('fy', v),
+      ),
+      SheetField(
+        label: tr('Smallest bay, if you want one'),
+        unit: 'm',
+        source: tr('left blank: no lower limit is applied'),
+        controller: _minBay,
+        onChanged: (v) => _touch('minBay', v),
+      ),
+      SheetField(
+        label: tr('Ground slope'),
+        unit: '%',
+        source: tr('blank: the plot is taken as level'),
+        controller: _slope,
+        onChanged: (v) => _touch('slope', v),
+      ),
+      SheetField(
+        label: tr('The ground falls towards'),
+        unit: '°',
+        source: tr('0 is +x, 90 is +y; used only when a slope is entered'),
+        controller: _slopeDir,
+        onChanged: (v) => _touch('slopeDir', v),
+      ),
+      const SizedBox(height: 8),
+      if (s == null)
+        _problems(problems)
+      else ...[
+        SectionLabel(tr('THE GRID'), trailing: tr('OWN ENGINE')),
+        const SizedBox(height: 10),
+        _summary(s),
+        const SizedBox(height: 12),
+        Container(
+          height: 330,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            color: context.palette.fill.withValues(alpha: 0.03),
+            border: Border.all(color: context.palette.fill.withValues(alpha: 0.10)),
+          ),
+          padding: const EdgeInsets.all(10),
+          child: SitePlanDrawing(
+            suggestion: s,
+            selected: _selected,
+            onSelect: (id) => setState(() => _selected = id),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          trf(
+            '{0} columns on {1} bays by {2} bays. Bays {3} m by {4} m. Tap a column for what it carries.',
+            [
+              '${s.columnCount}',
+              '${s.baysU.length}',
+              '${s.baysV.length}',
+              s.baysU.isEmpty ? '-' : s.baysU.first.toStringAsFixed(2),
+              s.baysV.isEmpty ? '-' : s.baysV.first.toStringAsFixed(2),
+            ],
+          ),
+          style: MTypeSheet.of(context).meta.copyWith(fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic']),
+        ),
+        if (_selected != null) ...[
+          const SizedBox(height: 10),
+          _selectedColumn(s),
+        ],
+        if (s.warnings.isNotEmpty) ...[
+          const SizedBox(height: 14),
+          SectionLabel(tr('WHAT DOES NOT HOLD'), trailing: '${s.warnings.length}'),
+          const SizedBox(height: 8),
+          for (final w in s.warnings) _warning(w),
+        ],
+        const SizedBox(height: 16),
+        _takeIt(s),
+      ],
+    ];
+  }
+
+  List<Widget> _shapeFields() {
+    switch (_shape) {
+      case 'rect':
+        return [
+          SheetField(label: tr('Width'), unit: 'm', controller: _w, onChanged: (_) => setState(() {})),
+          SheetField(label: tr('Depth'), unit: 'm', controller: _d, onChanged: (_) => setState(() {})),
+        ];
+      case 'L':
+        return [
+          SheetField(label: tr('Width'), unit: 'm', controller: _w, onChanged: (_) => setState(() {})),
+          SheetField(label: tr('Depth'), unit: 'm', controller: _d, onChanged: (_) => setState(() {})),
+          SheetField(label: tr('Notch width'), unit: 'm', controller: _notchW, onChanged: (_) => setState(() {})),
+          SheetField(label: tr('Notch depth'), unit: 'm', controller: _notchD, onChanged: (_) => setState(() {})),
+        ];
+      case 'tri':
+        return [
+          SheetField(label: tr('Base'), unit: 'm', controller: _base, onChanged: (_) => setState(() {})),
+          SheetField(label: tr('Height'), unit: 'm', controller: _height, onChanged: (_) => setState(() {})),
+          SheetField(label: tr('Apex from the left end'), unit: 'm', controller: _apex, onChanged: (_) => setState(() {})),
+        ];
+      default:
+        return [
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: TextField(
+              controller: _custom,
+              minLines: 2,
+              maxLines: 4,
+              style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 12,
+                  height: 1.4,
+                  color: context.palette.ink),
+              decoration: InputDecoration(
+                isDense: true,
+                labelText: tr('Corners, x,y; x,y; ... in metres, in order round the plot'),
+                labelStyle: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 10,
+                    color: context.palette.muted),
+                border: const OutlineInputBorder(),
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
+          ),
+        ];
+    }
+  }
+
+  Widget _chip(String key, String label) {
+    final on = _shape == key;
+    return Expanded(
+      child: InkWell(
+        onTap: () => setState(() {
+          _shape = key;
+          _selected = null;
+        }),
+        borderRadius: BorderRadius.circular(9),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 9),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(9),
+            color: on ? MColors.blue500.withValues(alpha: 0.16) : context.palette.fill.withValues(alpha: 0.04),
+            border: Border.all(
+                color: on ? MColors.blue500.withValues(alpha: 0.75) : context.palette.fill.withValues(alpha: 0.10)),
+          ),
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 10,
+                fontWeight: on ? FontWeight.w700 : FontWeight.w500,
+                color: on ? context.palette.ink : context.palette.inkSoft),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _problems(List<String> problems) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        color: MColors.reviewSoft.withValues(alpha: 0.10),
+        border: Border.all(color: MColors.review.withValues(alpha: 0.45)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(
+          tr('No grid is suggested until these are in:'),
+          style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: context.palette.ink),
+        ),
+        const SizedBox(height: 6),
+        for (final p in problems)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 3),
+            child: Text(
+              '· ${tr(p)}',
+              style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 10.5,
+                  height: 1.4,
+                  color: context.palette.inkSoft),
+            ),
+          ),
+      ]),
+    );
+  }
+
+  Widget _summary(LayoutSuggestion s) {
+    return Row(children: [
+      _metric(tr('Columns'), '${s.columnCount}'),
+      const SizedBox(width: 8),
+      _metric(tr('Bays'), '${s.baysU.length} × ${s.baysV.length}'),
+      const SizedBox(width: 8),
+      _metric(tr('Max bay'), '${s.longestBayM.toStringAsFixed(2)} m'),
+      const SizedBox(width: 8),
+      _metric(tr('Slab'), '${s.worstThicknessRequiredMm.toStringAsFixed(0)} mm'),
+    ]);
+  }
+
+  Widget _metric(String label, String value) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(11),
+          color: context.palette.fill.withValues(alpha: 0.045),
+          border: Border.all(color: context.palette.fill.withValues(alpha: 0.10)),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: MTypeSheet.of(context).meta.copyWith(
+                  fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'])),
+          const SizedBox(height: 4),
+          Text(value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: context.palette.ink,
+                  fontFeatures: const [FontFeature.tabularFigures()])),
+        ]),
+      ),
+    );
+  }
+
+  Widget _selectedColumn(LayoutSuggestion s) {
+    final c = s.columns.firstWhere((c) => c.id == _selected, orElse: () => s.columns.first);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(13, 11, 13, 11),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        color: MColors.blue500.withValues(alpha: 0.06),
+        border: Border.all(color: MColors.blue500.withValues(alpha: 0.30)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(
+          trf('{0} · {1}', [c.id, tr(c.kind)]),
+          style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 11.5,
+              fontWeight: FontWeight.w700,
+              color: context.palette.ink),
+        ),
+        const SizedBox(height: 5),
+        Text(
+          trf(
+            'at {0}, {1} m  ·  carries {2} m²  ·  live load {3} kN over {4} floors',
+            [
+              c.at.x.toStringAsFixed(2),
+              c.at.y.toStringAsFixed(2),
+              c.tributaryM2.toStringAsFixed(2),
+              c.liveLoadKN.toStringAsFixed(1),
+              '${s.input.floors}',
+            ],
+          ),
+          style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 10,
+              height: 1.45,
+              color: context.palette.inkSoft),
+        ),
+      ]),
+    );
+  }
+
+  Widget _warning(LayoutWarning w) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Icon(w.severe ? Icons.error_outline : Icons.info_outline,
+            size: 13, color: w.severe ? context.palette.fail : context.palette.muted),
+        const SizedBox(width: 7),
+        Expanded(
+          child: Text(
+            trf(w.template, w.args),
+            style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 10,
+                height: 1.45,
+                color: w.severe ? context.palette.fail : context.palette.inkSoft),
+          ),
+        ),
+      ]),
+    );
+  }
+
+  Widget _takeIt(LayoutSuggestion s) {
+    if (!s.fitsModelGrid) {
+      return Text(
+        tr('This grid is not a rectangle on the plot axes, so it is not offered to the Model screen: that grid is an '
+            'X and a Y list of spans, and straightening this one would change what you see here. The bays are printed '
+            'above for you to use.'),
+        style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 10,
+            height: 1.45,
+            color: context.palette.mutedDeep),
+      );
+    }
+    return SizedBox(
+      width: double.infinity,
+      child: OutlinedButton(
+        onPressed: () => Navigator.of(context).pop<LayoutSuggestion>(s),
+        style: OutlinedButton.styleFrom(
+          foregroundColor: MColors.blue500,
+          side: BorderSide(color: MColors.blue500.withValues(alpha: 0.7)),
+          padding: const EdgeInsets.symmetric(vertical: 13),
+        ),
+        child: Text(
+          tr('Take this grid into the model'),
+          style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 11.5,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.4),
+        ),
+      ),
+    );
+  }
+
+  // --------------------------------------------------------------- columns --
+
+  List<Widget> _columns(LayoutSuggestion? s) {
+    if (s == null) {
+      return [Text(tr('No grid yet: the inputs above are not complete.'),
+          style: MTypeSheet.of(context).meta.copyWith(fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic']))];
+    }
+    return [
+      SectionLabel(tr('EVERY COLUMN'), trailing: '${s.columnCount}'),
+      const SizedBox(height: 4),
+      Row(children: [
+        SizedBox(width: 34, child: Text(tr('No.'), style: _head())),
+        Expanded(flex: 3, child: Text(tr('kind'), style: _head())),
+        Expanded(flex: 3, child: Text(tr('x, y'), style: _head(), textAlign: TextAlign.right)),
+        Expanded(flex: 3, child: Text(tr('carries'), style: _head(), textAlign: TextAlign.right)),
+        Expanded(flex: 3, child: Text(tr('live'), style: _head(), textAlign: TextAlign.right)),
+      ]),
+      const SizedBox(height: 4),
+      for (final c in s.columns)
+        InkWell(
+          onTap: () => setState(() {
+            _selected = c.id;
+            _tab = 0;
+          }),
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 7),
+            decoration: BoxDecoration(
+              border: Border(bottom: BorderSide(color: context.palette.fill.withValues(alpha: 0.07))),
+            ),
+            child: Row(children: [
+              SizedBox(
+                width: 34,
+                child: Text(c.id,
+                    style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: const ['NotoSansArabic'],
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: c.id == _selected ? MColors.blue500 : context.palette.ink)),
+              ),
+              Expanded(
+                  flex: 3,
+                  child: Text(tr(c.kind),
+                      style: TextStyle(
+                          fontFamily: 'Manrope',
+                          fontFamilyFallback: const ['NotoSansArabic'],
+                          fontSize: 10,
+                          color: context.palette.inkSoft))),
+              Expanded(
+                  flex: 3,
+                  child: Text('${c.at.x.toStringAsFixed(2)}, ${c.at.y.toStringAsFixed(2)}',
+                      textAlign: TextAlign.right, style: _value())),
+              Expanded(
+                  flex: 3,
+                  child: Text('${c.tributaryM2.toStringAsFixed(2)} m²', textAlign: TextAlign.right, style: _value())),
+              Expanded(
+                  flex: 3,
+                  child: Text('${c.liveLoadKN.toStringAsFixed(0)} kN', textAlign: TextAlign.right, style: _value())),
+            ]),
+          ),
+        ),
+      const SizedBox(height: 12),
+      Text(
+        tr('Areas are the Voronoi cell of each column clipped to the plot, so they add up to the plot area rather than '
+            'being assumed from the bay. The live load is the only load this module has; the dead load belongs to the '
+            'loads screen.'),
+        style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 10,
+            height: 1.45,
+            color: context.palette.mutedDeep),
+      ),
+    ];
+  }
+
+  TextStyle _head() => TextStyle(
+      fontFamily: 'Manrope',
+      fontFamilyFallback: const ['NotoSansArabic'],
+      fontSize: 8.5,
+      letterSpacing: 1.2,
+      fontWeight: FontWeight.w700,
+      color: context.palette.muted);
+
+  TextStyle _value() => TextStyle(
+      fontFamily: 'Manrope',
+      fontFamilyFallback: const ['NotoSansArabic'],
+      fontSize: 10.5,
+      color: context.palette.ink,
+      fontFeatures: const [FontFeature.tabularFigures()]);
+
+  // ------------------------------------------------------------------- why --
+
+  List<Widget> _why(LayoutSuggestion? s) {
+    if (s == null) {
+      return [Text(tr('No grid yet: the inputs above are not complete.'),
+          style: MTypeSheet.of(context).meta.copyWith(fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic']))];
+    }
+    return [
+      SectionLabel(tr('WHY THIS GRID'), trailing: '${s.reasons.length}'),
+      const SizedBox(height: 10),
+      for (final r in s.reasons) ...[
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(
+              trf(r.template, r.args),
+              style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 11,
+                  height: 1.5,
+                  color: context.palette.ink),
+            ),
+            const SizedBox(height: 3),
+            Text(
+              r.source,
+              style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 8.5,
+                  letterSpacing: 0.5,
+                  color: MColors.blue500.withValues(alpha: 0.9)),
+            ),
+          ]),
+        ),
+      ],
+      const SizedBox(height: 4),
+      SectionLabel(tr('WHAT THIS MODULE DOES NOT DO'), trailing: null),
+      const SizedBox(height: 8),
+      Text(
+        tr('It does not design a column, a beam, a footing or a slab, and it does not claim the layout is safe: it '
+            'proposes where the supports go and checks each bay against the slab thickness you entered. Column sizes, '
+            'reinforcement, punching and settlement belong to their own modules. Live loads come from the load code, '
+            'which this app does not carry, so the live load is your number, not ours.'),
+        style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 10.5,
+            height: 1.5,
+            color: context.palette.inkSoft),
+      ),
+    ];
+  }
+}
