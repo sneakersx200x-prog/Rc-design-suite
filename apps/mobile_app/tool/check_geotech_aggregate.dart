@@ -8,6 +8,7 @@ import 'dart:math' as math;
 import '../lib/aggregate_engine.dart';
 import '../lib/cover_inputs.dart' show AggregateType;
 import '../lib/geotech_engine.dart';
+import '../lib/spacing_check.dart';
 
 var failures = 0;
 

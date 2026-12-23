@@ -1,0 +1,145 @@
+import '../lib/aggregate_engine.dart';
+// The spacing rule, the cover table and the audit, in plain Dart.
+//
+//   dart run tool/check_spacing.dart
+//
+// Every case prints the number it holds, so a run that silently does nothing is
+// visible as a short list rather than a green line.
+
+import '../lib/spacing_check.dart';
+
+var failures = 0;
+var checks = 0;
+
+void near(String what, double got, double want, [double tol = 1e-6]) {
+  checks++;
+  if ((got - want).abs() > tol) {
+    failures++;
+    print('FAIL $what: got $got want $want');
+  } else {
+    print('  ok $what = $got');
+  }
+}
+
+void isTrue(String what, bool got) {
+  checks++;
+  if (!got) {
+    failures++;
+    print('FAIL $what: got false');
+  } else {
+    print('  ok $what');
+  }
+}
+
+void isFalse(String what, bool got) {
+  checks++;
+  if (got) {
+    failures++;
+    print('FAIL $what: got true');
+  } else {
+    print('  ok $what');
+  }
+}
+
+void main() {
+  print('-- clause 7-3-3-1, single bars: max(phi, 1.5 D)');
+  near('phi 16, D 10',
+      spacingRequirement(barDiaMm: 16, nominalMaxAggMm: 10).requiredMm, 16);
+  near('phi 16, D 20',
+      spacingRequirement(barDiaMm: 16, nominalMaxAggMm: 20).requiredMm, 30);
+  isTrue(
+      'D 20 governed by the aggregate',
+      spacingRequirement(barDiaMm: 16, nominalMaxAggMm: 20)
+          .governing
+          .contains('الركام'));
+  isTrue(
+      'D 10 governed by the bar',
+      spacingRequirement(barDiaMm: 16, nominalMaxAggMm: 10)
+          .governing
+          .contains('السيخ'));
+
+  print('-- a bundle adds D + 15');
+  near(
+      'bundle phi e 22, D 20',
+      spacingRequirement(
+              barDiaMm: 16,
+              nominalMaxAggMm: 20,
+              bundle: true,
+              bundleEquivalentMm: 22)
+          .requiredMm,
+      35);
+  isTrue(
+      'bundle without phi e is a review',
+      spacingRequirement(barDiaMm: 16, nominalMaxAggMm: 20, bundle: true)
+          .review);
+
+  print('-- cover, table 4-13');
+  near('exposure 1',
+      codeCover(exposure: 1, fcu: 30, largestBarMm: 12).requiredMm, 20);
+  near('exposure 2, fcu 25',
+      codeCover(exposure: 2, fcu: 25, largestBarMm: 12).requiredMm, 25);
+  near('exposure 3, fcu 30',
+      codeCover(exposure: 3, fcu: 30, largestBarMm: 12).requiredMm, 25);
+  near('exposure 4, fcu 20',
+      codeCover(exposure: 4, fcu: 20, largestBarMm: 12).requiredMm, 40);
+  near('cover never under the bar',
+      codeCover(exposure: 1, fcu: 30, largestBarMm: 25).requiredMm, 25);
+
+  print('-- the audit: same steel, two aggregate sizes');
+  final at20 = spacingAudit(
+    widthMm: 300,
+    coverMm: 25,
+    barDiaMm: 20,
+    barsPerRow: 5,
+    rows: 1,
+    nominalMaxAggMm: 20,
+    requiredAreaMm2: 1571,
+  );
+  final at30 = spacingAudit(
+    widthMm: 300,
+    coverMm: 25,
+    barDiaMm: 20,
+    barsPerRow: 5,
+    rows: 1,
+    nominalMaxAggMm: 30,
+    requiredAreaMm2: 1571,
+  );
+  near('clear spacing', at20.clearMm, 37.5);
+  isTrue('D 20 passes (37.5 against 30)', at20.pass);
+  isFalse('D 30 fails (37.5 against 45)', at30.pass);
+  isTrue('the failing case carries fixes', at30.fixes.isNotEmpty);
+
+  print('-- a beam: one row, bars from the area');
+  final beam = beamSpacingAudit(
+    widthMm: 250,
+    coverMm: 25,
+    stirrupMm: 8,
+    barDiaMm: 20,
+    asMm2: 1885,
+    nominalMaxAggMm: 20,
+  );
+  near('bars for 1885 mm2 at phi 20', barsForArea(1885, 20).toDouble(), 7);
+  near('clear in a 250 web', beam.clearMm, 7.333333, 1e-3);
+  isFalse('a 250 web with 7 phi 20 does not pour', beam.pass);
+  isTrue('and it says what to do', beam.fixes.isNotEmpty);
+  for (final f in beam.fixes) {
+    print('     fix: ${f.action} -> ${f.valueMm.toStringAsFixed(0)}');
+  }
+
+  print('-- a footing mesh: 150 c/c, phi 16');
+  final foot = footingSpacingAudit(
+    widthMm: 2000,
+    coverMm: 50,
+    barDiaMm: 16,
+    spacingC2cMm: 150,
+    bars: 14,
+    nominalMaxAggMm: 20,
+    asMm2: 2800,
+  );
+  near('clear = 150 - 16', foot.clearMm, 134);
+  isTrue('the mesh pours', foot.pass);
+
+  print(failures == 0
+      ? 'ALL $checks SPACING CHECKS PASS'
+      : '$failures OF $checks CHECK(S) FAILED');
+}
