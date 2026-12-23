@@ -403,12 +403,104 @@ class PlanScreenState extends State<PlanScreen> {
     ];
   }
 
+  /// The fire period the beams are judged against, set where the beams are
+  /// read. The hours offered are the rows table 2-26 prints; the app has
+  /// transcribed the two-hour row, so any other is a REVIEW rather than a pass.
+  Widget _firePeriodRow() {
+    final hours = AppState.instance.projectFireHours;
+    final sheet = MTypeSheet.of(context);
+    final value = hours == null
+        ? tr('not set: every beam is INPUT BLOCKED until it is')
+        : '${hours.toStringAsFixed(hours == hours.roundToDouble() ? 0 : 1)} h';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Text(
+              'FIRE PERIOD',
+              style: sheet.meta.copyWith(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                letterSpacing: 1.2,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                value,
+                style: sheet.item.copyWith(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 11,
+                  color: hours == null
+                      ? context.palette.fail
+                      : context.palette.muted,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Wrap(
+          spacing: 8,
+          children: [
+            for (final h in const [1.0, 1.5, 2.0, 3.0, 4.0])
+              GestureDetector(
+                onTap: () => _setFirePeriod(h),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: context.palette.fill.withValues(
+                      alpha: hours == h ? 0.16 : 0.05,
+                    ),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: context.palette.fill.withValues(
+                        alpha: hours == h ? 0.45 : 0.15,
+                      ),
+                    ),
+                  ),
+                  child: Text(
+                    '${h.toStringAsFixed(h == h.roundToDouble() ? 0 : 1)} h',
+                    style: sheet.item.copyWith(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontSize: 11,
+                      fontWeight: hours == h
+                          ? FontWeight.w700
+                          : FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  void _setFirePeriod(double hours) {
+    AppState.instance.touch('cover', 'fireHours', hours);
+    setState(() {});
+  }
+
   List<Widget> _plan(BuildingModel m, List<ColumnNode> cols) {
     final live = m.columns
         .where((c) => !_off.contains('${c.i},${c.j}'))
         .toList();
     final removed = m.columns.length - live.length;
     return [
+      // The fire period is the first input the beams sheet reads: it decides
+      // whether a beam's cover was checked against a table at all. A project
+      // that set none is INPUT BLOCKED on every line, so the input sits at the
+      // top of the project's own sheet, not buried on Inputs.
+      _firePeriodRow(),
+      const SizedBox(height: 14),
       // The empty-model path: a plot in, a suggested column grid out. It is
       // here and not on a screen of its own, because the grid it hands back is
       // this model's grid and this is the model.

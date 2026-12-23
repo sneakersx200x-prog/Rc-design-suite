@@ -90,7 +90,8 @@ BeamVerdictResult beamVerdictOf(BeamLineDesign line) {
   if (line.inputs.firePeriodHours == null) {
     return const BeamVerdictResult(
       BeamVerdict.inputBlocked,
-      'no fire period set, so the cover was never checked against the table',
+      'no fire period is set on the project, so the cover was never checked '
+      'against table 2-26: set it at the top of the Model sheet, cover and fire',
     );
   }
 
