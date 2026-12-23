@@ -89,7 +89,11 @@ class _ColumnScreenState extends State<ColumnScreen> {
     return out;
   }
 
-  late final BuildingModel _model = widget.model ?? BuildingModel();
+  /// The project's model, not a default one: the column design runs on the
+  /// geometry he typed. It used to open on `BuildingModel()`, so changing a span
+  /// or a storey height in the project never reached the column numbers - the
+  /// screen designed a building that was not his, silently.
+  late final BuildingModel _model = widget.model ?? AppState.instance.model;
   late final ColumnsDesign _base = modelColumnDesign(_model);
 
   @override
@@ -312,10 +316,13 @@ class _ColumnScreenState extends State<ColumnScreen> {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: (ok ? context.palette.pass : context.palette.review).withValues(alpha: 0.10),
+        color: (ok ? context.palette.pass : context.palette.review).withValues(
+          alpha: 0.10,
+        ),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: (ok ? context.palette.pass : context.palette.review).withValues(alpha: 0.5),
+          color: (ok ? context.palette.pass : context.palette.review)
+              .withValues(alpha: 0.5),
         ),
       ),
       child: Column(
@@ -768,7 +775,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
             fontFamilyFallback: const ['NotoSansArabic'],
             fontSize: 9.5,
             height: 1.4,
-            color: design.fireCoverPass ? context.palette.pass : context.palette.review,
+            color: design.fireCoverPass
+                ? context.palette.pass
+                : context.palette.review,
           ),
         ),
         const SizedBox(height: 6),
@@ -804,7 +813,9 @@ class _ColumnScreenState extends State<ColumnScreen> {
         state: tr(
           g.publishedCarriesDemand ? 'CARRIES ITS DEMAND' : 'DOES NOT CARRY',
         ),
-        stateColor: g.publishedCarriesDemand ? context.palette.pass : context.palette.fail,
+        stateColor: g.publishedCarriesDemand
+            ? context.palette.pass
+            : context.palette.fail,
         valueColor: g.publishedCarriesDemand ? null : context.palette.fail,
       ),
       SheetValue(
@@ -847,14 +858,18 @@ class _ColumnScreenState extends State<ColumnScreen> {
         label: tr('Axial utilisation  Pd / P cap'),
         value: g.axialUtil.toStringAsFixed(3),
         state: tr(g.axialUtil > 1.0 ? 'OVER 1.0' : 'UNDER 1.0'),
-        stateColor: g.axialUtil > 1.0 ? context.palette.fail : context.palette.review,
+        stateColor: g.axialUtil > 1.0
+            ? context.palette.fail
+            : context.palette.review,
         valueColor: g.axialUtil > 1.0 ? context.palette.fail : null,
       ),
       SheetValue(
         label: tr('Bending utilisation  max of the two axes'),
         value: g.bendingUtil.toStringAsFixed(3),
         state: tr(g.bendingUtil > 1.0 ? 'OVER 1.0' : 'UNDER 1.0'),
-        stateColor: g.bendingUtil > 1.0 ? context.palette.fail : context.palette.review,
+        stateColor: g.bendingUtil > 1.0
+            ? context.palette.fail
+            : context.palette.review,
         valueColor: g.bendingUtil > 1.0 ? context.palette.fail : null,
       ),
       SheetValue(
