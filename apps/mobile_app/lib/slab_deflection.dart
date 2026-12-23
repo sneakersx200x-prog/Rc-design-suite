@@ -1,8 +1,14 @@
 // Slab deflection: the check that stands in when the thickness exemption does
 // not apply.
 //
-// Eq 4-82 (cl. 4-3-1-3-2, p. 4-66) is an exemption from computing deflection,
-// and it holds only while its five conditions do. A panel outside them has no
+// PENDING: which sub-clause owns Eq 4-82 is not confirmed. This file has it as
+// cl. 4-3-1-3-2, p. 4-66; the survey of the print reads 4-3-1-3-2 at p. 4-62 as
+// Eq [4-73], the creep factor, so one of the two numbers is wrong. The equation
+// number, the page and the limits are the parts to lean on until the page is
+// read; do not treat the sub-clause as verified.
+//
+// Eq 4-82 (p. 4-66) is an exemption from computing deflection, and it holds only
+// while its five conditions do. A panel outside them has no
 // exemption, and this is the calculation it then needs: the effective moment
 // of inertia of cl. 4-3-4 (p. 4-60), the creep factor of p. 4-62, the limits
 // of pp. 4-63 and 4-64.
