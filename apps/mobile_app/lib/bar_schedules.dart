@@ -441,6 +441,54 @@ ElementSchedule noFootingsInModelSchedule() => ElementSchedule(
   ],
 );
 
+/// A project with no cap in it: the page says so rather than printing the
+/// starter cap as if the engineer had designed it.
+ElementSchedule noPileCapInProjectSchedule() => ElementSchedule(
+  code: 'PC—0',
+  kind: 'Pile cap',
+  basis: tr('per cap'),
+  rows: [
+    BarScheduleRow.uncounted(
+      mark: 'PC—01',
+      role: 'all cap bars',
+      gap: GapKind.notBuiltYet,
+      cannotCount: 'there is no pile cap in the project yet, so there is nothing to schedule',
+    ),
+  ],
+);
+
+/// The same for a project with no combined footing of its own.
+ElementSchedule noCombinedFootingInProjectSchedule() => ElementSchedule(
+  code: 'CF—0',
+  kind: 'Combined footing',
+  basis: tr('per footing'),
+  rows: [
+    BarScheduleRow.uncounted(
+      mark: 'CF—01',
+      role: 'all combined-footing bars',
+      gap: GapKind.notBuiltYet,
+      cannotCount: 'there is no combined footing in the project yet, so there is nothing to schedule',
+    ),
+  ],
+);
+
+/// A project with no walls in it: the page says so rather than printing the
+/// four demo walls as if they were his building. The demo rows exist so the
+/// walls screen has something to open on; they are not a project's walls.
+ElementSchedule noWallsInProjectSchedule() => ElementSchedule(
+  code: 'W—0',
+  kind: 'Wall',
+  basis: tr('per wall'),
+  rows: [
+    BarScheduleRow.uncounted(
+      mark: 'W—01',
+      role: 'all wall bars',
+      gap: GapKind.notBuiltYet,
+      cannotCount: 'there are no walls in the project yet, so there is nothing to schedule',
+    ),
+  ],
+);
+
 // ---------------------------------------------------------------------------
 // Pile cap
 // ---------------------------------------------------------------------------

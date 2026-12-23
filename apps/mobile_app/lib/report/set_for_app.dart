@@ -22,7 +22,9 @@ SetPdfReport appSet({DateTime? date}) {
     revision: 'A',
     date: date ?? DateTime.now(),
     isDemo: AppState.instance.project == null,
-    walls: designWalls(walls ?? demoWalls, demoWallConfig),
+    // His walls, or none: a set that prints the demo rows is a set for a
+    // building nobody designed.
+    walls: designWalls(walls ?? const <WallInput>[], demoWallConfig),
     wallConfig: demoWallConfig,
     schedule: scheduleForModel(model),
     slab: slabSettingsFromAppState(),

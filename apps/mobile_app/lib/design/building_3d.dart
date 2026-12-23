@@ -250,10 +250,29 @@ List<B3Box> buildBuildingBoxes(
   ];
   final half = model.columnSideM / 2;
   final slabZ = model.slabThicknessM;
-  final bw = model.beamWidthM / 2;
   final depths = model.beamDepthPerLine;
   double depthOf(String line) =>
       (depths[line] ?? model.beamDepthM * 1000) / 1000;
+
+  // The width of a line's beams, when a design has run. The model's single
+  // width is what the screen opens on; a picture drawn on it shows a section
+  // nobody designed, and the schedule beside it shows the designed one.
+  double widthOf(String line) =>
+      (model.beamWidthMmPerLine[line] ?? model.beamWidthM * 1000) / 1000;
+
+  // The column at a grid point, so its designed section can be read by name.
+  final columnAt = <String, String>{
+    for (final c in model.columns) '${c.xM},${c.yM}': c.id,
+  };
+  /// The half-section a column is drawn at on one storey: its own designed
+  /// section when the design has run, and the model's single side when it has
+  /// not.
+  (double, double) columnHalf(double x, double y, int storey) {
+    final id = columnAt['$x,$y'];
+    final designed = id == null ? null : model.columnSectionsMm['$id#$storey'];
+    if (designed == null) return (half, half);
+    return (designed.$1 / 2000, designed.$2 / 2000);
+  }
 
   for (var f = 0; f < levels.length; f++) {
     if (onlyFloor != null && onlyFloor >= 0 && onlyFloor != f) continue;
@@ -288,13 +307,14 @@ List<B3Box> buildBuildingBoxes(
       for (final y in model.yLines) {
         if (!plan.inPlan(x, y)) continue;
         if (soffit > below) {
+          final (hb, hh) = columnHalf(x, y, f + 1);
           out.add(
             B3Box(
               'column',
-              x - half,
-              x + half,
-              y - half,
-              y + half,
+              x - hb,
+              x + hb,
+              y - hh,
+              y + hh,
               below,
               soffit,
             ),
@@ -307,6 +327,7 @@ List<B3Box> buildBuildingBoxes(
     for (var j = 0; j < model.yLines.length; j++) {
       final y = model.yLines[j];
       final dep = depthOf('X${j + 1}');
+      final bw = widthOf('X${j + 1}') / 2;
       for (var i = 0; i < model.xLines.length - 1; i++) {
         final xa = model.xLines[i] + (i == 0 ? 0 : half);
         final xb =
@@ -318,6 +339,7 @@ List<B3Box> buildBuildingBoxes(
     for (var i = 0; i < model.xLines.length; i++) {
       final x = model.xLines[i];
       final dep = depthOf('Y${i + 1}');
+      final bw = widthOf('Y${i + 1}') / 2;
       for (var j = 0; j < model.yLines.length - 1; j++) {
         final ya = model.yLines[j] + (j == 0 ? 0 : half);
         final yb =

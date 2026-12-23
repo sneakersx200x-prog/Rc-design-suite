@@ -416,9 +416,16 @@ _ScheduleSet _buildScheduleSet(
     pileCapElementSchedule(capProject.input, capProject.design()),
   ];
 
+  // The project's walls, and nothing when it has none: the demo rows are what
+  // the walls screen opens on, and printing them here was a page of a building
+  // that does not exist.
+  final wallRows = projectWalls();
   final walls = <ElementSchedule>[
-    for (final w in designWalls(projectWalls() ?? demoWalls, demoWallConfig))
-      wallElementSchedule(w),
+    if (wallRows == null)
+      noWallsInProjectSchedule()
+    else
+      for (final w in designWalls(wallRows, demoWallConfig))
+        wallElementSchedule(w),
   ];
 
   final combined = <ElementSchedule>[

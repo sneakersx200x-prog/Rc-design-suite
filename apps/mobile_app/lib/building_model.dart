@@ -143,6 +143,8 @@ class BuildingModel {
     this.stairI,
     this.stairJ,
     this.walls,
+    this.columnSectionsMm = const {},
+    this.beamWidthMmPerLine = const {},
     this.footings,
   }) : xSpans = xSpans ?? const [5, 5, 5],
        ySpans = ySpans ?? const [6, 6],
@@ -160,6 +162,17 @@ class BuildingModel {
 
   /// The design areal load the columns carry, from the Loads screen.
   final double designLoadKnm2;
+
+  /// The section each column is designed to, when a design has run: one entry
+  /// per column per storey, because a column that steps down with height is two
+  /// sections and not one. The drawing reads this; the single [columnSideM] is
+  /// only what the screen opens on, and a picture drawn on it is a picture of a
+  /// building that was never designed.
+  final Map<String, (double, double)> columnSectionsMm;
+
+  /// The width each beam line is designed to, by line name. [beamDepthPerLine]
+  /// already carries the depths; this is the other half of the section.
+  final Map<String, double> beamWidthMmPerLine;
 
   /// The walls and the footings the project holds, when it holds any. Null, not
   /// empty, when the project has none: a screen draws what is here and says so

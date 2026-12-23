@@ -25,6 +25,7 @@ import 'wall_engine.dart';
 import 'walls_screen.dart';
 import 'punching_screen.dart';
 import 'walls_store.dart';
+import 'beam_loads.dart';
 
 /// The building, in the app, in his hands.
 ///
@@ -205,6 +206,32 @@ class _BuildingModelViewState extends State<BuildingModelView> {
 
   /// The column design for the model on screen, recomputed when any number it
   /// was made from changes and not on every rebuild.
+  /// The model the picture is drawn from: his geometry, plus the sections the
+  /// designs gave it. Nothing is added to the model itself - the design is a
+  /// result, and a result does not become his input.
+  BuildingModel get _drawnModel {
+    final m = _model;
+    final sections = _designedSections();
+    return BuildingModel(
+      xSpans: m.xSpans,
+      ySpans: m.ySpans,
+      designLoadKnm2: m.designLoadKnm2,
+      loads: m.loads,
+      floors: m.floors,
+      storeyHeightM: m.storeyHeightM,
+      storeyHeights: m.storeyHeights,
+      columnSideM: m.columnSideM,
+      beamWidthM: m.beamWidthM,
+      slabThicknessM: m.slabThicknessM,
+      stairI: m.stairI,
+      stairJ: m.stairJ,
+      walls: m.walls,
+      footings: m.footings,
+      columnSectionsMm: sections.columns,
+      beamWidthMmPerLine: sections.beamWidths,
+    );
+  }
+
   ColumnConvergence get _design {
     final m = _model;
     final key =
@@ -220,6 +247,59 @@ class _BuildingModelViewState extends State<BuildingModelView> {
     }
     return _cached!;
   }
+
+  /// The sections the picture is drawn on, from the designs the screens and the
+  /// schedules read. A column whose design gives it one section is drawn on it
+  /// on every storey; a column whose design steps with height is left on the
+  /// section he entered, because the group the engine numbers is not the storey
+  /// order, and a picture that guesses it draws the wrong section on the right
+  /// column. The count of those is on screen.
+  ({Map<String, (double, double)> columns, Map<String, double> beamWidths})
+  _designedSections() {
+    final m = _model;
+    final key = _cacheKey;
+    if (_sectionsKey == key && _sections != null) return _sections!;
+    final columns = <String, (double, double)>{};
+    final design = _design.design;
+    // The group the engine numbers covers storeys (g-1)*floorsPerGroup+1 to
+    // min(g*floorsPerGroup, floors), counted from the ground: that is how the
+    // engine builds them, so the drawing reads the same arithmetic instead of
+    // guessing an order.
+    final perGroup = design.config.floorsPerGroup;
+    var unplaced = 0;
+    for (final node in m.columns) {
+      final rows = design.groups.where((g) => g.code.startsWith(node.id));
+      if (rows.isEmpty) continue;
+      var covered = 0;
+      for (final r in rows) {
+        final from = (r.group - 1) * perGroup + 1;
+        final to = math.min(r.group * perGroup, m.floors);
+        for (var storey = from; storey <= to; storey++) {
+          columns['${node.id}#$storey'] = (r.bMm, r.hMm);
+          covered++;
+        }
+      }
+      if (covered < m.floors) unplaced++;
+    }
+    _steppedColumns = unplaced;
+    final widths = <String, double>{};
+    for (final line in m.beamLines) {
+      final d = designBeamLineWithLoads(m, line).design;
+      if (d.widthMm > 0) widths[line.name] = d.widthMm;
+    }
+    final out = (columns: columns, beamWidths: widths);
+    _sectionsKey = key;
+    _sections = out;
+    return out;
+  }
+
+  /// How many columns the design steps with height. Those are drawn on the
+  /// section he entered, and the screen says so rather than drawing a guess.
+  int _steppedColumns = 0;
+
+  String? _sectionsKey;
+  ({Map<String, (double, double)> columns, Map<String, double> beamWidths})?
+  _sections;
 
   /// The default view is turned a fifth of a turn anticlockwise, and that is a
   /// decision about what a person has to be able to see rather than a taste in
@@ -384,7 +464,7 @@ class _BuildingModelViewState extends State<BuildingModelView> {
         onPointerCancel: _up,
         onPointerSignal: _signal,
         child: Building3D(
-          model: _model,
+          model: _drawnModel,
           onlyFloor: _floor,
           cutX: _cutX,
           cutZ: _cutZ,
@@ -434,6 +514,23 @@ class _BuildingModelViewState extends State<BuildingModelView> {
           ),
         ),
       ),
+      if (_steppedColumns > 0)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
+          child: Text(
+            trf(
+              '{0} columns have no designed section for every storey, so the storeys without one are drawn on the section you entered.',
+              ['$_steppedColumns'],
+            ),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 10,
+              height: 1.35,
+              color: p.textSecondary,
+            ),
+          ),
+        ),
       _controls(p),
     ];
 
