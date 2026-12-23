@@ -8,7 +8,6 @@ import 'package:astruct/report/report_action.dart';
 // The button's own saved.path, without a phone: the file is written where the app
 // writes it, the bytes are a PDF, and the name is the project's name.
 
-
 /// Where the test writes its sample file. On this machine that is /downloads,
 /// where a person can look at it; on a build machine there is no such folder,
 /// so it falls back to the system temp directory. A test that insists on a
@@ -29,12 +28,15 @@ void main() {
     final tmp = Directory.systemTemp.createTempSync('astruct-report');
     final design = workbookDesign();
     final g = design.groups.first;
-    final name = ReportAction.fileName('Column ${g.code}', 'Villa Maadi / Block A');
+    final name = ReportAction.fileName(
+      'Column ${g.code}',
+      'Villa Maadi / Block A',
+    );
     expect(name, 'Column ${g.code} - Villa Maadi - Block A.pdf');
 
     final saved = await ReportAction.save(
-        // Skips the no-project gate on purpose: this test builds the page itself.
-        requireProject: false,
+      // Skips the no-project gate on purpose: this test builds the page itself.
+      requireProject: false,
       fileName: name,
       directory: tmp,
       share: false,
@@ -67,6 +69,7 @@ void main() {
       group: design.groups.first,
       isDemo: false,
     ).build();
-    File('${sampleDirectory().path}/column_project.pdf').writeAsBytesSync(bytes);
+    File('${sampleDirectory().path}/column_project.pdf')
+        .writeAsBytesSync(bytes);
   });
 }

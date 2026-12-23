@@ -71,10 +71,7 @@ void main() {
 
   test('a big bar in a short landing fails the anchorage', () {
     // phi 25 at fcu 25 needs more than the four-going landing offers.
-    final d = _detail(
-      null,
-      const StairInput(barMm: 25, fcu: 25),
-    );
+    final d = _detail(null, const StairInput(barMm: 25, fcu: 25));
     expect(d.ldMm, greaterThan(d.landingMm));
     final check = d.checks.firstWhere((c) => c.name.contains('Anchorage'));
     expect(check.passes, isFalse);

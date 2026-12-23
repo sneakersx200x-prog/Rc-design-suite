@@ -29,24 +29,27 @@ void main() {
     File('/downloads/stair-a3.pdf').writeAsBytesSync(bytes);
   });
 
-  test('the three-flight sheet builds, and the clearance is a number', () async {
-    const room = StairSpaceInput(
-      openingLengthMm: 4000,
-      openingWidthMm: 2800,
-      floorHeightMm: 4900,
-    );
-    final d = _detail(room);
-    expect(d.space.flights, 3);
-    // The clear height between flight 3 and flight 1 under it.
-    expect(d.clearanceMm, greaterThan(2100));
-    final check = d.checks.firstWhere((c) => c.name.contains('stacked'));
-    expect(check.passes, isTrue);
-    final bytes = await StairPdfReport(
-      detail: d,
-      projectName: 'Three flights',
-      date: DateTime(2026, 12, 23),
-    ).build();
-    expect(bytes.length, greaterThan(3000));
-    File('/downloads/stair-3flight.pdf').writeAsBytesSync(bytes);
-  });
+  test(
+    'the three-flight sheet builds, and the clearance is a number',
+    () async {
+      const room = StairSpaceInput(
+        openingLengthMm: 4000,
+        openingWidthMm: 2800,
+        floorHeightMm: 4900,
+      );
+      final d = _detail(room);
+      expect(d.space.flights, 3);
+      // The clear height between flight 3 and flight 1 under it.
+      expect(d.clearanceMm, greaterThan(2100));
+      final check = d.checks.firstWhere((c) => c.name.contains('stacked'));
+      expect(check.passes, isTrue);
+      final bytes = await StairPdfReport(
+        detail: d,
+        projectName: 'Three flights',
+        date: DateTime(2026, 12, 23),
+      ).build();
+      expect(bytes.length, greaterThan(3000));
+      File('/downloads/stair-3flight.pdf').writeAsBytesSync(bytes);
+    },
+  );
 }

@@ -87,7 +87,10 @@ DxfSet appDxfSet({DateTime? date}) {
 
   // Only the project's own walls: the demo rows are a screen's starting point,
   // not a sheet to hand out.
-  final walls = designWalls(projectWalls() ?? const <WallInput>[], demoWallConfig);
+  final walls = designWalls(
+    projectWalls() ?? const <WallInput>[],
+    demoWallConfig,
+  );
   for (final w in walls) {
     set.add(
       'Wall ${w.input.id}',

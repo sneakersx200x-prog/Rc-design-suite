@@ -156,9 +156,8 @@ class StairRules {
     citation: 'Practice, well gap between flights',
   );
 
-  static StairRule widthFor(int unitsPerFloor) => unitsPerFloor <= 4
-      ? widthMinUpToFourUnits
-      : widthMinOverFourUnits;
+  static StairRule widthFor(int unitsPerFloor) =>
+      unitsPerFloor <= 4 ? widthMinUpToFourUnits : widthMinOverFourUnits;
 }
 
 /// How the stair is arranged in plan.
@@ -380,7 +379,8 @@ class StairSpaceSolver {
 
     if (!_riserAndGoingOk(riser, tread, comfort)) {
       // Nothing in the range works: report the nearest attempt, not a stair.
-      final r = height / math.max(1, (height / StairRules.riserMax.value).ceil());
+      final r =
+          height / math.max(1, (height / StairRules.riserMax.value).ceil());
       final t = _goingFor(r);
       refusals.add(
         StairRefusal(
@@ -495,9 +495,8 @@ class StairSpaceSolver {
     final arrangement = switch (layout) {
       StairLayout.straight => straight,
       StairLayout.dogLeg => dogLeg,
-      StairLayout.unsupported => dogLegExcess <= straightExcess
-          ? dogLeg
-          : straight,
+      StairLayout.unsupported =>
+        dogLegExcess <= straightExcess ? dogLeg : straight,
     };
     final perFlight = layout == StairLayout.dogLeg
         ? dogLegFlights
@@ -508,8 +507,7 @@ class StairSpaceSolver {
     //    of what is overhead at the same place. A stacked stair has the flight
     //    above it, so the waist is what hangs over it, measured on the slope.
     final slopeRad = math.atan2(riser, tread);
-    final overhead =
-        (i.waistMm / math.cos(slopeRad)) + i.finishesMm;
+    final overhead = (i.waistMm / math.cos(slopeRad)) + i.finishesMm;
     final headroom = height - overhead;
 
     if (headroom < StairRules.headroomMin.value - _tol) {
@@ -724,11 +722,12 @@ class StairSpaceSolver {
     if (fits) {
       final shape = switch (layout) {
         StairLayout.straight => 'one straight flight',
-        StairLayout.dogLeg => risersPerFlight.length == 3
-            ? 'three flights of ${risersPerFlight.join(', ')} with '
-                  '${_m(midLandingMm)} half landings'
-            : 'two flights of ${risersPerFlight.join(' and ')} with a '
-                  '${_m(midLandingMm)} half landing',
+        StairLayout.dogLeg =>
+          risersPerFlight.length == 3
+              ? 'three flights of ${risersPerFlight.join(', ')} with '
+                    '${_m(midLandingMm)} half landings'
+              : 'two flights of ${risersPerFlight.join(' and ')} with a '
+                    '${_m(midLandingMm)} half landing',
         StairLayout.unsupported => 'an arrangement this app does not model',
       };
       return 'Fits: $stair, $shape, inside '

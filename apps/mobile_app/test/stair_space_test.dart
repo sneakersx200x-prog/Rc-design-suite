@@ -53,7 +53,10 @@ void main() {
       expect(r.riserMm, lessThanOrEqualTo(170));
       expect(r.treadMm, greaterThanOrEqualTo(270));
       expect(r.comfortMm, inInclusiveRange(600, 640));
-      expect(r.requiredLengthMm, lessThanOrEqualTo(small.openingLengthMm + 0.5));
+      expect(
+        r.requiredLengthMm,
+        lessThanOrEqualTo(small.openingLengthMm + 0.5),
+      );
       expect(r.requiredWidthMm, lessThanOrEqualTo(small.openingWidthMm + 0.5));
     });
 
@@ -85,7 +88,10 @@ void main() {
 
     test('a stair narrower than the code width refuses, 1 mm short', () {
       final ok = StairSpaceSolver.solve(small.copyWith(stairWidthMm: 1100));
-      expect(ok.refusals.any((r) => r.rule == StairRules.widthMinUpToFourUnits), isFalse);
+      expect(
+        ok.refusals.any((r) => r.rule == StairRules.widthMinUpToFourUnits),
+        isFalse,
+      );
 
       final short = StairSpaceSolver.solve(small.copyWith(stairWidthMm: 1099));
       expect(short.fits, isFalse);
@@ -126,13 +132,16 @@ void main() {
       expect(refusal.message, contains('2100'));
     });
 
-    test('a rise that no compliant step divides refuses instead of printing one', () {
-      final r = StairSpaceSolver.solve(
-        const StairSpaceInput(floorHeightMm: 200),
-      );
-      expect(r.fits, isFalse);
-      expect(r.refusals, isNotEmpty);
-    });
+    test(
+      'a rise that no compliant step divides refuses instead of printing one',
+      () {
+        final r = StairSpaceSolver.solve(
+          const StairSpaceInput(floorHeightMm: 200),
+        );
+        expect(r.fits, isFalse);
+        expect(r.refusals, isNotEmpty);
+      },
+    );
 
     test('the verdict is one sentence with the numbers in it', () {
       final r = StairSpaceSolver.solve(small);

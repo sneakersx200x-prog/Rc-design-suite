@@ -84,27 +84,30 @@ void main() {
       expect(w.stirrupKg, closeTo(14.9780517879162, 1e-6)); // CF8
     });
 
-    test('torsion with no type named refuses the row rather than assuming one', () {
-      final t = designBeam(
-        width: 250,
-        depth: 500,
-        fcu: 30,
-        fy: 400,
-        cover: 25,
-        bottomBar: 16,
-        topBar: 16,
-        stirrup: 8,
-        muPos: 67.2899271670519,
-        muNegLeft: 62.5082291666667,
-        muNegRight: 84.1775291666667,
-        qSupport: 95.607877207133,
-        flangeWidth: 650,
-        torsionKnm: 12,
-      );
-      expect(t.asBoundary, contains('REVIEW'));
-      expect(t.asBoundary, contains('not chosen'));
-      expect(t.sSupport, 0);
-      expect(t.torsion, isNotNull);
-    });
+    test(
+      'torsion with no type named refuses the row rather than assuming one',
+      () {
+        final t = designBeam(
+          width: 250,
+          depth: 500,
+          fcu: 30,
+          fy: 400,
+          cover: 25,
+          bottomBar: 16,
+          topBar: 16,
+          stirrup: 8,
+          muPos: 67.2899271670519,
+          muNegLeft: 62.5082291666667,
+          muNegRight: 84.1775291666667,
+          qSupport: 95.607877207133,
+          flangeWidth: 650,
+          torsionKnm: 12,
+        );
+        expect(t.asBoundary, contains('REVIEW'));
+        expect(t.asBoundary, contains('not chosen'));
+        expect(t.sSupport, 0);
+        expect(t.torsion, isNotNull);
+      },
+    );
   });
 }

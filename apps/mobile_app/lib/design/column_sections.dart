@@ -36,10 +36,7 @@ Map<String, (double, double)> columnSectionsMm(
 
 /// How many columns have a storey the design does not cover, so a screen can
 /// say how many are drawn on the section the engineer entered.
-int columnsWithoutDesignedSection(
-  BuildingModel model,
-  ColumnsDesign design,
-) {
+int columnsWithoutDesignedSection(BuildingModel model, ColumnsDesign design) {
   final sections = columnSectionsMm(model, design);
   var n = 0;
   for (final node in model.columns) {

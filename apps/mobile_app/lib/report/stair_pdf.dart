@@ -72,38 +72,46 @@ class StairPdfReport {
         return pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.start,
           children: [
-              pw.Row(
-                mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                children: [
-                  pw.Text(
-                    _sheetTitle,
-                    style: f.t(11, weight: pw.FontWeight.bold, color: ReportShell.ink),
+            pw.Row(
+              mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+              children: [
+                pw.Text(
+                  _sheetTitle,
+                  style: f.t(
+                    11,
+                    weight: pw.FontWeight.bold,
+                    color: ReportShell.ink,
                   ),
-                  pw.Text(
-                    '$projectName${revision.isEmpty ? '' : ' · $revision'} · '
-                    '${date.day}/${date.month}/${date.year}',
-                    style: f.t(8, color: ReportShell.muted),
-                  ),
-                ],
-              ),
-              pw.SizedBox(height: 3),
-              pw.Text(
-                _headline,
-                style: f.t(8.5, weight: pw.FontWeight.bold, color: ReportShell.ink),
-              ),
-              pw.SizedBox(height: 4),
-              pw.CustomPaint(
-                size: size,
-                painter: (canvas, box) => _paint(canvas, box, sheets, doc),
-              ),
-              if (includeTitleBlock) ...[
-                pw.SizedBox(height: 4),
-                _titleBlock(f, sheetNumber, sheetCount),
+                ),
+                pw.Text(
+                  '$projectName${revision.isEmpty ? '' : ' · $revision'} · '
+                  '${date.day}/${date.month}/${date.year}',
+                  style: f.t(8, color: ReportShell.muted),
+                ),
               ],
+            ),
+            pw.SizedBox(height: 3),
+            pw.Text(
+              _headline,
+              style: f.t(
+                8.5,
+                weight: pw.FontWeight.bold,
+                color: ReportShell.ink,
+              ),
+            ),
+            pw.SizedBox(height: 4),
+            pw.CustomPaint(
+              size: size,
+              painter: (canvas, box) => _paint(canvas, box, sheets, doc),
+            ),
+            if (includeTitleBlock) ...[
+              pw.SizedBox(height: 4),
+              _titleBlock(f, sheetNumber, sheetCount),
             ],
-          );
-        },
-      );
+          ],
+        );
+      },
+    );
   }
 
   /// One title block shape, the same one the pack will print: project, sheet,
@@ -171,7 +179,8 @@ class StairPdfReport {
   String get _footer {
     final marks = detail.marks
         .map(
-          (m) => '${m.mark} ${m.count}x phi${m.diameterMm.round()}@'
+          (m) =>
+              '${m.mark} ${m.count}x phi${m.diameterMm.round()}@'
               '${m.spacingMm.round()} (${m.position}, ${m.cutLengthMm.round()} mm)',
         )
         .join('   ');
@@ -285,8 +294,10 @@ class StairPdfReport {
       areaBottom + (p.y - minY) * scale,
     );
     bool inside(PdfPoint p) =>
-        p.x >= origin.x && p.x <= origin.x + cellW &&
-        p.y >= origin.y && p.y <= origin.y + cellH;
+        p.x >= origin.x &&
+        p.x <= origin.x + cellW &&
+        p.y >= origin.y &&
+        p.y <= origin.y + cellH;
 
     for (final s in view.segs) {
       final a = at(s.a), b = at(s.b);
@@ -320,7 +331,13 @@ class StairPdfReport {
         ..strokePath();
       final mid = PdfPoint((a.x + b.x) / 2 + nx, (a.y + b.y) / 2 + ny);
       if (inside(mid)) {
-        canvas.drawString(font, 5.6, d.text, mid.x - d.text.length * 1.4, mid.y + 1);
+        canvas.drawString(
+          font,
+          5.6,
+          d.text,
+          mid.x - d.text.length * 1.4,
+          mid.y + 1,
+        );
       }
     }
 
@@ -373,7 +390,13 @@ class StairPdfReport {
       ..drawString(font, 9.0, view.title, origin.x + 4, origin.y + cellH - 11);
     canvas
       ..setFillColor(ReportShell.muted)
-      ..drawString(font, 5.4, '1:$nice', origin.x + cellW - 22, origin.y + cellH - 9);
+      ..drawString(
+        font,
+        5.4,
+        '1:$nice',
+        origin.x + cellW - 22,
+        origin.y + cellH - 9,
+      );
     canvas
       ..setFillColor(ReportShell.muted)
       ..drawString(

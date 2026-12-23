@@ -83,8 +83,8 @@ void main() {
 
     // The same set through the button's own saved.path: file on disk, share skipped.
     final saved = await ReportAction.save(
-        // Skips the no-project gate on purpose: this test builds the page itself.
-        requireProject: false,
+      // Skips the no-project gate on purpose: this test builds the page itself.
+      requireProject: false,
       fileName: ReportAction.fileName('Design report', 'Villa Maadi / Block A'),
       directory: tmp,
       share: false,
@@ -152,57 +152,54 @@ void main() {
     expect(verdict.total, statuses.length);
   });
 
-  test(
-    'the file reads as the set does, page for page, when pdftotext is here',
-    () async {
-      final model = BuildingModel();
-      final tmp = Directory.systemTemp.createTempSync('astruct-text');
-      final a = File('${tmp.path}/set.pdf')
-        ..writeAsBytesSync(await _set(model).build());
-      final saved = await ReportAction.save(
-        // Skips the no-project gate on purpose: this test builds the page itself.
-        requireProject: false,
-        fileName: 'export.pdf',
-        directory: tmp,
-        share: false,
-        build: () => _set(model).build(),
+  test('the file reads as the set does, page for page, when pdftotext is here', () async {
+    final model = BuildingModel();
+    final tmp = Directory.systemTemp.createTempSync('astruct-text');
+    final a = File('${tmp.path}/set.pdf')
+      ..writeAsBytesSync(await _set(model).build());
+    final saved = await ReportAction.save(
+      // Skips the no-project gate on purpose: this test builds the page itself.
+      requireProject: false,
+      fileName: 'export.pdf',
+      directory: tmp,
+      share: false,
+      build: () => _set(model).build(),
+    );
+
+    final tool = Process.runSync('which', ['pdftotext']);
+    if (tool.exitCode != 0) {
+      // A build machine without poppler is not a failure of the app. The
+      // byte-for-byte test above already holds the two files together; this
+      // one adds the human reading of the text where the tool exists.
+      printOnFailure(
+        'pdftotext is not on this machine, so the text '
+        'comparison was skipped',
       );
-
-      final tool = Process.runSync('which', ['pdftotext']);
-      if (tool.exitCode != 0) {
-        // A build machine without poppler is not a failure of the app. The
-        // byte-for-byte test above already holds the two files together; this
-        // one adds the human reading of the text where the tool exists.
-        printOnFailure(
-          'pdftotext is not on this machine, so the text '
-          'comparison was skipped',
-        );
-        tmp.deleteSync(recursive: true);
-        return;
-      }
-
-      List<String> pages(String file) {
-        final out = Process.runSync('pdftotext', ['-layout', file, '-']);
-        return out.stdout.toString().split('\f');
-      }
-
-      final fromSet = pages(a.path);
-      final fromExport = pages(saved.path);
-      expect(
-        fromExport.length,
-        fromSet.length,
-        reason: 'the export must have the same number of pages as the set',
-      );
-      for (var i = 0; i < fromSet.length; i++) {
-        expect(
-          fromExport[i],
-          fromSet[i],
-          reason: 'page ${i + 1} reads differently in the export',
-        );
-      }
       tmp.deleteSync(recursive: true);
-    },
-  );
+      return;
+    }
+
+    List<String> pages(String file) {
+      final out = Process.runSync('pdftotext', ['-layout', file, '-']);
+      return out.stdout.toString().split('\f');
+    }
+
+    final fromSet = pages(a.path);
+    final fromExport = pages(saved.path);
+    expect(
+      fromExport.length,
+      fromSet.length,
+      reason: 'the export must have the same number of pages as the set',
+    );
+    for (var i = 0; i < fromSet.length; i++) {
+      expect(
+        fromExport[i],
+        fromSet[i],
+        reason: 'page ${i + 1} reads differently in the export',
+      );
+    }
+    tmp.deleteSync(recursive: true);
+  });
 }
 
 /// The three foundation screens, each exporting the page it is looking at.
@@ -219,8 +216,8 @@ void _foundationExports() {
   ) async {
     final tmp = Directory.systemTemp.createTempSync('astruct-page');
     final saved = await ReportAction.save(
-        // Skips the no-project gate on purpose: this test builds the page itself.
-        requireProject: false,
+      // Skips the no-project gate on purpose: this test builds the page itself.
+      requireProject: false,
       fileName: ReportAction.fileName(member, 'Villa Maadi / Block A'),
       directory: tmp,
       share: false,

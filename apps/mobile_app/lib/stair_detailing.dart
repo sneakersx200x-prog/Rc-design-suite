@@ -68,7 +68,8 @@ class StairBarMark {
   /// The rule that put this bar here.
   final String source;
 
-  double get massKg => count * cutLengthMm / 1000 * diameterMm * diameterMm / 162.2;
+  double get massKg =>
+      count * cutLengthMm / 1000 * diameterMm * diameterMm / 162.2;
 }
 
 /// One flight, designed: the geometry the space gave it, and the slab design
@@ -230,7 +231,10 @@ class StairDetailer {
     // half landing of a dog-leg when there is one.
     final landing = space.layout == StairLayout.dogLeg
         ? space.midLandingMm
-        : math.max(StairRules.landingTreadsMin.value * space.treadMm, space.widthMm);
+        : math.max(
+            StairRules.landingTreadsMin.value * space.treadMm,
+            space.widthMm,
+          );
 
     final marks = <StairBarMark>[];
     final checks = <StairCheck>[];
@@ -290,8 +294,7 @@ class StairDetailer {
     final spacingTop = _spacingFor(base.barMm, asTop, capMm: 200);
     final topCount = (flightWidth / spacingTop).floor() + 1;
     // L/4 into the flight and L/4 into the landing, from the support face.
-    final topLength =
-        space.flightRunMm / 4 + landing / 4 + 2 * bendProjection;
+    final topLength = space.flightRunMm / 4 + landing / 4 + 2 * bendProjection;
     marks.add(
       StairBarMark(
         mark: 'S2',
@@ -326,7 +329,8 @@ class StairDetailer {
         shape: 'distribution',
         position: 'bottom',
         areaPerMetre: _areaFor(distDia, spacingDist),
-        source: 'a fifth of the main steel and four bars a metre, 6-2-1-3 item 7',
+        source:
+            'a fifth of the main steel and four bars a metre, 6-2-1-3 item 7',
       ),
     );
 
@@ -337,10 +341,7 @@ class StairDetailer {
     final landingSpan = space.widthMm;
     final landingDesign = StairEngine.run(
       base.copyWith(
-        goingsPerFlight: math.max(
-          1,
-          (landingSpan / space.treadMm).round(),
-        ),
+        goingsPerFlight: math.max(1, (landingSpan / space.treadMm).round()),
         centrelineMm: landingSpan + base.bearingMm,
         thicknessMm: math.max(base.thicknessMm, 120),
       ),
@@ -376,11 +377,7 @@ class StairDetailer {
       landingDesign.asProvided / 3,
       landingDesign.asMin,
     );
-    final spacingLandingTop = _spacingFor(
-      base.barMm,
-      asLandingTop,
-      capMm: 200,
-    );
+    final spacingLandingTop = _spacingFor(base.barMm, asLandingTop, capMm: 200);
     final landingTopBars = (landing / spacingLandingTop).floor() + 1;
     marks.add(
       StairBarMark(
@@ -591,7 +588,11 @@ class StairDetailer {
 
   /// The spacing that gives at least [asRequired] mm²/m with [diaMm] bars,
   /// rounded down to 5 mm so the steel never comes out short, and capped.
-  static double _spacingFor(double diaMm, double asRequired, {double capMm = 200}) {
+  static double _spacingFor(
+    double diaMm,
+    double asRequired, {
+    double capMm = 200,
+  }) {
     if (asRequired <= 0) return capMm;
     final area = math.pi * diaMm * diaMm / 4;
     final exact = 1000 * area / asRequired;

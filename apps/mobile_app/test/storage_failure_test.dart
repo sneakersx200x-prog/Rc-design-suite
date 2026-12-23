@@ -22,8 +22,8 @@ void main() {
       Object? caught;
       try {
         await ReportAction.save(
-        // Skips the no-project gate on purpose: this test builds the page itself.
-        requireProject: false,
+          // Skips the no-project gate on purpose: this test builds the page itself.
+          requireProject: false,
           fileName: 'test.pdf',
           build: () async => List<int>.filled(32, 7),
           share: false,
@@ -48,8 +48,8 @@ void main() {
       Object? caught;
       try {
         await ReportAction.save(
-        // Skips the no-project gate on purpose: this test builds the page itself.
-        requireProject: false,
+          // Skips the no-project gate on purpose: this test builds the page itself.
+          requireProject: false,
           fileName: 'test.pdf',
           build: () async => throw StateError('no font'),
           share: false,

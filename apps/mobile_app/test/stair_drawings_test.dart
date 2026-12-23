@@ -57,9 +57,7 @@ void main() {
     // The nosing steps are the horizontal segments of the flight; the risers
     // are the vertical ones. A flight climbing to the right has a positive
     // slope between the first and the last nosing.
-    final horizontals = s.side.segs
-        .where((g) => g.angleDeg.abs() < 1)
-        .toList();
+    final horizontals = s.side.segs.where((g) => g.angleDeg.abs() < 1).toList();
     expect(horizontals.length, greaterThan(5));
     final highest = s.side.segs
         .expand((g) => [g.a.y, g.b.y])

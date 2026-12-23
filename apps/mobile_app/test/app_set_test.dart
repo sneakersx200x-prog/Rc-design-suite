@@ -63,8 +63,8 @@ void main() {
   test('the file is a PDF with exactly the sheets the cover counts', () async {
     final set = appSet(date: DateTime(2026, 12, 22));
     final saved = await ReportAction.save(
-        // Skips the no-project gate on purpose: this test builds the page itself.
-        requireProject: false,
+      // Skips the no-project gate on purpose: this test builds the page itself.
+      requireProject: false,
       fileName: appSetFileName(),
       directory: tmp,
       share: false,

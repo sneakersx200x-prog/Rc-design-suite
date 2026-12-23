@@ -141,13 +141,18 @@ class _SlabPanelListState extends State<SlabPanelList> {
                 ),
               ),
             ),
-            Text(' mm', style: MTypeSheet.of(context).unit.copyWith(fontFamily: 'Manrope')),
+            Text(
+              ' mm',
+              style: MTypeSheet.of(context).unit
+                  .copyWith(fontFamily: 'Manrope'),
+            ),
             const SizedBox(width: 14),
             Expanded(
               child: Text(
                 tr('load {0} kN/m2, from the Loads screen')
                     .replaceAll('{0}', sym(_wu.toStringAsFixed(2))),
-                style: MTypeSheet.of(context).meta.copyWith(fontFamily: 'Manrope'),
+                style: MTypeSheet.of(context).meta
+                    .copyWith(fontFamily: 'Manrope'),
               ),
             ),
           ],
@@ -164,7 +169,9 @@ class _SlabPanelListState extends State<SlabPanelList> {
             decoration: BoxDecoration(
               color: context.palette.review.withValues(alpha: 0.10),
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: context.palette.review.withValues(alpha: 0.45)),
+              border: Border.all(
+                color: context.palette.review.withValues(alpha: 0.45),
+              ),
             ),
             child: Text(
               tr(

@@ -24,6 +24,10 @@ import sys
 def dart_str(s):
     out = s.replace('\\', '\\\\').replace("'", "\\'").replace('$', '\\$')
     out = out.replace('\n', '\\n')
+    # The isolate marks around a Latin run in Arabic text are written as escapes
+    # rather than as the characters themselves: a literal U+2066 is invisible in
+    # the source, the analyzer warns on it, and the warning fails the build.
+    out = out.replace('\u2066', '\\u2066').replace('\u2069', '\\u2069')
     return "'" + out + "'"
 
 

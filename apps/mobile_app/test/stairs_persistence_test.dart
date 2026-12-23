@@ -62,9 +62,7 @@ void main() {
 
   test('one stair per project: the shared object is the project object', () {
     final a = StairsProject.shared;
-    StairsProject.shared.setSpace(
-      const StairSpaceInput(openingLengthMm: 5000),
-    );
+    StairsProject.shared.setSpace(const StairSpaceInput(openingLengthMm: 5000));
     expect(a.space.openingLengthMm, 5000);
     expect(StairsProject.shared.layout.fits, isTrue);
   });

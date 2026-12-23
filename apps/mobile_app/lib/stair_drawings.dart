@@ -196,9 +196,11 @@ class StairSheets {
   /// elevation that says right is a wrong drawing even when each view is right
   /// on its own.
   bool get directionsAgree {
-    final dirs = [plan.direction, side.direction, elevation.direction]
-        .where((d) => d != 0)
-        .toSet();
+    final dirs = [
+      plan.direction,
+      side.direction,
+      elevation.direction,
+    ].where((d) => d != 0).toSet();
     return dirs.length <= 1;
   }
 }
@@ -452,8 +454,15 @@ class StairDrawing {
     double soffitAt(double xx) => innerAt(xx) - soffitDrop;
 
     // The flat parts under each landing.
-    segs.add(SheetSeg(SheetPoint(-landing, soffitAt(0)), SheetPoint(0, soffitAt(0))));
-    segs.add(SheetSeg(SheetPoint(0, soffitAt(0)), SheetPoint(runEnd, soffitAt(runEnd))));
+    segs.add(
+      SheetSeg(SheetPoint(-landing, soffitAt(0)), SheetPoint(0, soffitAt(0))),
+    );
+    segs.add(
+      SheetSeg(
+        SheetPoint(0, soffitAt(0)),
+        SheetPoint(runEnd, soffitAt(runEnd)),
+      ),
+    );
     segs.add(
       SheetSeg(
         SheetPoint(runEnd, soffitAt(runEnd)),
@@ -470,9 +479,16 @@ class StairDrawing {
       ),
     );
     segs.add(SheetSeg(SheetPoint(-landing, 0), SheetPoint(0, 0)));
-    segs.add(SheetSeg(SheetPoint(runEnd, riseEnd), SheetPoint(runEnd + landing, riseEnd)));
+    segs.add(
+      SheetSeg(
+        SheetPoint(runEnd, riseEnd),
+        SheetPoint(runEnd + landing, riseEnd),
+      ),
+    );
     // The ends of the slab.
-    segs.add(SheetSeg(SheetPoint(-landing, 0), SheetPoint(-landing, soffitAt(0))));
+    segs.add(
+      SheetSeg(SheetPoint(-landing, 0), SheetPoint(-landing, soffitAt(0))),
+    );
     segs.add(
       SheetSeg(
         SheetPoint(runEnd + landing, riseEnd),
@@ -534,10 +550,18 @@ class StairDrawing {
 
     // Leaders: what the two heavy lines are.
     texts.add(
-      SheetText(SheetPoint(runEnd * 0.45, topBarY - 90), 'S1 CRANKED', heightMm: 45),
+      SheetText(
+        SheetPoint(runEnd * 0.45, topBarY - 90),
+        'S1 CRANKED',
+        heightMm: 45,
+      ),
     );
     texts.add(
-      SheetText(SheetPoint(hogStart + 40, topFaceAt(hogStart) + 70), 'S2 TOP', heightMm: 45),
+      SheetText(
+        SheetPoint(hogStart + 40, topFaceAt(hogStart) + 70),
+        'S2 TOP',
+        heightMm: 45,
+      ),
     );
 
     // The angle and the numbers a stair is set out by.
@@ -550,10 +574,20 @@ class StairDrawing {
       ),
     );
     dims.add(
-      SheetDim(const SheetPoint(0, 0), SheetPoint(tread, 0), 'T ${tread.round()}', offset: -110),
+      SheetDim(
+        const SheetPoint(0, 0),
+        SheetPoint(tread, 0),
+        'T ${tread.round()}',
+        offset: -110,
+      ),
     );
     dims.add(
-      SheetDim(SheetPoint(tread, 0), SheetPoint(tread, riser), 'R ${riser.round()}', offset: 90),
+      SheetDim(
+        SheetPoint(tread, 0),
+        SheetPoint(tread, riser),
+        'R ${riser.round()}',
+        offset: 90,
+      ),
     );
     dims.add(
       SheetDim(
@@ -573,7 +607,12 @@ class StairDrawing {
     );
 
     texts.add(
-      SheetText(SheetPoint(-landing, soffitAt(0) - 430), 'SIDE VIEW', heightMm: 90, bold: true),
+      SheetText(
+        SheetPoint(-landing, soffitAt(0) - 430),
+        'SIDE VIEW',
+        heightMm: 90,
+        bold: true,
+      ),
     );
     texts.add(
       SheetText(
@@ -664,7 +703,12 @@ class StairDrawing {
         ),
       );
       dims.add(
-        SheetDim(SheetPoint(depth, 0), SheetPoint(depth, y), 'STOREY ${(y / 1000).toStringAsFixed(2)} m', offset: 160),
+        SheetDim(
+          SheetPoint(depth, 0),
+          SheetPoint(depth, y),
+          'STOREY ${(y / 1000).toStringAsFixed(2)} m',
+          offset: 160,
+        ),
       );
     } else {
       var y = 0.0;
@@ -676,17 +720,38 @@ class StairDrawing {
       segs.add(SheetSeg(const SheetPoint(0, 0), SheetPoint(0, y)));
       segs.add(SheetSeg(SheetPoint(w, 0), SheetPoint(w, y)));
       dims.add(
-        SheetDim(SheetPoint(w, 0), SheetPoint(w, y), 'STOREY ${(y / 1000).toStringAsFixed(2)} m', offset: 160),
+        SheetDim(
+          SheetPoint(w, 0),
+          SheetPoint(w, y),
+          'STOREY ${(y / 1000).toStringAsFixed(2)} m',
+          offset: 160,
+        ),
       );
       texts.add(
-        SheetText(SheetPoint(w * 0.5, y * 0.5), 'ONE FLIGHT · ${space.totalRisers}', heightMm: 50, align: SheetAlign.centre),
+        SheetText(
+          SheetPoint(w * 0.5, y * 0.5),
+          'ONE FLIGHT · ${space.totalRisers}',
+          heightMm: 50,
+          align: SheetAlign.centre,
+        ),
       );
       arrows.add(
-        SheetArrow(SheetPoint(w * 0.5, riser * 0.4), SheetPoint(w * 0.5, y - riser * 0.8), label: 'UP'),
+        SheetArrow(
+          SheetPoint(w * 0.5, riser * 0.4),
+          SheetPoint(w * 0.5, y - riser * 0.8),
+          label: 'UP',
+        ),
       );
     }
 
-    texts.add(const SheetText(SheetPoint(0, -300), 'ELEVATION', heightMm: 90, bold: true));
+    texts.add(
+      const SheetText(
+        SheetPoint(0, -300),
+        'ELEVATION',
+        heightMm: 90,
+        bold: true,
+      ),
+    );
 
     return StairView(
       title: 'ELEVATION',
@@ -745,7 +810,14 @@ class StairDrawing {
         ),
       );
     }
-    texts.add(SheetText(SheetPoint(spacing * 0.5, barY - 30), 'S1', heightMm: 26, align: SheetAlign.centre));
+    texts.add(
+      SheetText(
+        SheetPoint(spacing * 0.5, barY - 30),
+        'S1',
+        heightMm: 26,
+        align: SheetAlign.centre,
+      ),
+    );
 
     // The distribution bars sit above the main bars, running across the cut.
     final distY = cover + phi + 12;
@@ -759,24 +831,43 @@ class StairDrawing {
     );
     texts.add(SheetText(SheetPoint(20, distY + 18), 'S3', heightMm: 26));
 
-    dims.add(SheetDim(const SheetPoint(0, 0), SheetPoint(0, waist), 't ${waist.round()}'));
     dims.add(
-      SheetDim(const SheetPoint(0, 0), SheetPoint(0, cover), 'c ${cover.round()}', offset: -80),
-    );
-    dims.add(
-      SheetDim(SheetPoint(0, waist), SheetPoint(tread, waist), 'GOING ${tread.round()}'),
-    );
-    dims.add(
-      SheetDim(SheetPoint(tread, waist), SheetPoint(tread, waist + rise), 'RISER ${rise.round()}', offset: 90),
-    );
-    arrows.add(
-      SheetArrow(
-        SheetPoint(w * 0.9, barY),
-        SheetPoint(w * 0.9, distY),
+      SheetDim(
+        const SheetPoint(0, 0),
+        SheetPoint(0, waist),
+        't ${waist.round()}',
       ),
     );
+    dims.add(
+      SheetDim(
+        const SheetPoint(0, 0),
+        SheetPoint(0, cover),
+        'c ${cover.round()}',
+        offset: -80,
+      ),
+    );
+    dims.add(
+      SheetDim(
+        SheetPoint(0, waist),
+        SheetPoint(tread, waist),
+        'GOING ${tread.round()}',
+      ),
+    );
+    dims.add(
+      SheetDim(
+        SheetPoint(tread, waist),
+        SheetPoint(tread, waist + rise),
+        'RISER ${rise.round()}',
+        offset: 90,
+      ),
+    );
+    arrows.add(
+      SheetArrow(SheetPoint(w * 0.9, barY), SheetPoint(w * 0.9, distY)),
+    );
 
-    texts.add(const SheetText(SheetPoint(0, -300), 'SECTION', heightMm: 90, bold: true));
+    texts.add(
+      const SheetText(SheetPoint(0, -300), 'SECTION', heightMm: 90, bold: true),
+    );
     texts.add(
       SheetText(
         SheetPoint(0, -200),

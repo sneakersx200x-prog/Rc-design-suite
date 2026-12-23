@@ -35,24 +35,27 @@ void main() {
     expect(tmp.listSync(), isEmpty, reason: 'nothing was written');
   });
 
-  test('a DXF drawing is refused with no project, and no file is written', () async {
-    final tmp = Directory.systemTemp.createTempSync('no-project-dxf');
-    addTearDown(() => tmp.deleteSync(recursive: true));
-    Object? thrown;
-    try {
-      await DxfAction.save(
-        fileName: 'Column C1 - Default model (demo).dxf',
-        directory: tmp,
-        share: false,
-        build: () async => [1, 2, 3],
-      );
-    } catch (e) {
-      thrown = e;
-    }
-    expect(thrown, isNotNull);
-    expect('$thrown'.toLowerCase(), contains('no project'));
-    expect(tmp.listSync(), isEmpty);
-  });
+  test(
+    'a DXF drawing is refused with no project, and no file is written',
+    () async {
+      final tmp = Directory.systemTemp.createTempSync('no-project-dxf');
+      addTearDown(() => tmp.deleteSync(recursive: true));
+      Object? thrown;
+      try {
+        await DxfAction.save(
+          fileName: 'Column C1 - Default model (demo).dxf',
+          directory: tmp,
+          share: false,
+          build: () async => [1, 2, 3],
+        );
+      } catch (e) {
+        thrown = e;
+      }
+      expect(thrown, isNotNull);
+      expect('$thrown'.toLowerCase(), contains('no project'));
+      expect(tmp.listSync(), isEmpty);
+    },
+  );
 
   test('the page a project-less set would print is the one that is refused', () async {
     // The evidence, kept as a test: with no project the set names the project

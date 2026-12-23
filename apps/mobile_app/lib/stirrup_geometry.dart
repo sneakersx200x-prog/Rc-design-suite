@@ -18,7 +18,8 @@ class Pt {
   Pt operator +(Pt o) => Pt(x + o.x, y + o.y);
   Pt operator *(double k) => Pt(x * k, y * k);
   Pt operator -(Pt o) => Pt(x - o.x, y - o.y);
-  double distanceTo(Pt o) => math.sqrt((x - o.x) * (x - o.x) + (y - o.y) * (y - o.y));
+  double distanceTo(Pt o) =>
+      math.sqrt((x - o.x) * (x - o.x) + (y - o.y) * (y - o.y));
   @override
   String toString() => '(${x.toStringAsFixed(2)}, ${y.toStringAsFixed(2)})';
 }
@@ -29,7 +30,8 @@ class StirrupSegment {
   final Pt from, to;
   final bool isHook;
   double get length => from.distanceTo(to);
-  double get angleDeg => math.atan2(to.y - from.y, to.x - from.x) * 180 / math.pi;
+  double get angleDeg =>
+      math.atan2(to.y - from.y, to.x - from.x) * 180 / math.pi;
 }
 
 /// A closed stirrup: the loop, and the two hook tails that close it.
@@ -76,8 +78,9 @@ class ClosedStirrup {
 
   /// The two hook tails, each drawn from the corner it turns at.
   List<StirrupSegment> get hookSegments => [
-        for (var i = 0; i < tails.length; i++) StirrupSegment(loop[hookCorners[i]], tails[i], isHook: true),
-      ];
+    for (var i = 0; i < tails.length; i++)
+      StirrupSegment(loop[hookCorners[i]], tails[i], isHook: true),
+  ];
 
   /// The leg each tail turns away from: the leg the bar arrives on.
   StirrupSegment arrivalLeg(int i) {
@@ -110,7 +113,9 @@ class ClosedStirrup {
     var inside = false;
     for (var i = 0, j = loop.length - 1; i < loop.length; j = i++) {
       final xi = loop[i].x, yi = loop[i].y, xj = loop[j].x, yj = loop[j].y;
-      final intersects = ((yi > p.y) != (yj > p.y)) && (p.x < (xj - xi) * (p.y - yi) / (yj - yi) + xi);
+      final intersects =
+          ((yi > p.y) != (yj > p.y)) &&
+          (p.x < (xj - xi) * (p.y - yi) / (yj - yi) + xi);
       if (intersects) inside = !inside;
     }
     return inside;
@@ -149,8 +154,16 @@ ClosedStirrup closedTorsionStirrup({
   double barMm = 16,
 }) {
   final inset = coverMm + stirrupMm / 2;
-  final left = inset, top = inset, right = widthMm - inset, bottom = depthMm - inset;
-  final loop = <Pt>[Pt(left, top), Pt(right, top), Pt(right, bottom), Pt(left, bottom)];
+  final left = inset,
+      top = inset,
+      right = widthMm - inset,
+      bottom = depthMm - inset;
+  final loop = <Pt>[
+    Pt(left, top),
+    Pt(right, top),
+    Pt(right, bottom),
+    Pt(left, bottom),
+  ];
 
   final tailLength = math.max(10 * stirrupMm, 75.0);
   const deg135 = 135 * math.pi / 180;
@@ -171,9 +184,9 @@ ClosedStirrup closedTorsionStirrup({
 }
 
 Pt _rotate(Pt v, double radians) => Pt(
-      v.x * math.cos(radians) - v.y * math.sin(radians),
-      v.x * math.sin(radians) + v.y * math.cos(radians),
-    );
+  v.x * math.cos(radians) - v.y * math.sin(radians),
+  v.x * math.sin(radians) + v.y * math.cos(radians),
+);
 
 /// Where the longitudinal bars sit in the section, as the drawing places them:
 /// one in each corner inside the stirrup, and the rest spread along the faces.
@@ -182,7 +195,10 @@ List<Pt> torsionBarPositions({
   required int count,
 }) {
   final loop = stirrup.loop;
-  final left = loop[0].x, top = loop[0].y, right = loop[1].x, bottom = loop[2].y;
+  final left = loop[0].x,
+      top = loop[0].y,
+      right = loop[1].x,
+      bottom = loop[2].y;
   final d = stirrup.stirrupMm / 2 + stirrup.barMm / 2;
   final corners = <Pt>[
     Pt(left + d, top + d),

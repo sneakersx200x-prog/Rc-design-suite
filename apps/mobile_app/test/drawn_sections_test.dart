@@ -72,7 +72,10 @@ void main() {
       final across = (b.y1 - b.y0) < (b.x1 - b.x0)
           ? (b.y1 - b.y0) * 1000
           : (b.x1 - b.x0) * 1000;
-      expect(across, anyOf(closeTo(200, 1e-6), closeTo(300, 1e-6), closeTo(250, 1e-6)));
+      expect(
+        across,
+        anyOf(closeTo(200, 1e-6), closeTo(300, 1e-6), closeTo(250, 1e-6)),
+      );
     }
   });
 

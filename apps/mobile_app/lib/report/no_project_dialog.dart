@@ -11,8 +11,7 @@ import '../l10n.dart';
 import '../projects_screen.dart';
 
 /// True when [error] is the refusal rather than a fault in making the file.
-bool isNoProject(Object error) =>
-    '$error'.toLowerCase().contains('no project');
+bool isNoProject(Object error) => '$error'.toLowerCase().contains('no project');
 
 /// Shows why an export stopped. When the reason is that nothing is open, the
 /// dialog offers the way to open something.

@@ -31,5 +31,14 @@ linter:
     # avoid_print: false  # Uncomment to disable the `avoid_print` rule
     # prefer_single_quotes: true  # Uncomment to enable the `prefer_single_quotes` rule
 
+    # The guide's Arabic text wraps a Latin run in isolate marks (U+2066/U+2069)
+    # on purpose, and the guides are generated, never edited by hand. The
+    # generator now writes them as \u2066 and \u2069 escapes, but the JSON it
+    # generates from is older than the merged guides, so regenerating today
+    # would drop a thousand lines of them. Until that source catches up the
+    # lint is an info: a warning here would fail the build over a character
+    # that is deliberate and correct.
+    text_direction_code_point_in_literal: info
+
 # Additional information about this file can be found at
 # https://dart.dev/guides/language/analysis-options

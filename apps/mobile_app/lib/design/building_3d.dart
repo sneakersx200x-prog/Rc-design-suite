@@ -33,8 +33,7 @@ class B3Box {
     this.cutOnZ = false,
     this.cutAway = false,
   });
-  final String
-  kind; // column, beam, slab, wall, footing
+  final String kind; // column, beam, slab, wall, footing
   final double x0, x1, y0, y1, z0, z1;
 
   /// True when this box was shortened by the section plane, so its front face is
@@ -245,9 +244,7 @@ List<B3Box> buildBuildingBoxes(
 }) {
   final plan = BuildingPlan(model);
   final out = <B3Box>[];
-  final levels = [
-    for (var f = 1; f <= model.floors; f++) model.levelOf(f),
-  ];
+  final levels = [for (var f = 1; f <= model.floors; f++) model.levelOf(f)];
   final half = model.columnSideM / 2;
   final slabZ = model.slabThicknessM;
   final depths = model.beamDepthPerLine;
@@ -264,6 +261,7 @@ List<B3Box> buildBuildingBoxes(
   final columnAt = <String, String>{
     for (final c in model.columns) '${c.xM},${c.yM}': c.id,
   };
+
   /// The half-section a column is drawn at on one storey: its own designed
   /// section when the design has run, and the model's single side when it has
   /// not.
@@ -309,15 +307,7 @@ List<B3Box> buildBuildingBoxes(
         if (soffit > below) {
           final (hb, hh) = columnHalf(x, y, f + 1);
           out.add(
-            B3Box(
-              'column',
-              x - hb,
-              x + hb,
-              y - hh,
-              y + hh,
-              below,
-              soffit,
-            ),
+            B3Box('column', x - hb, x + hb, y - hh, y + hh, below, soffit),
           );
         }
       }
