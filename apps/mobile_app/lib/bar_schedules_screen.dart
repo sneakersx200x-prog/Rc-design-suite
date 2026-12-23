@@ -226,9 +226,14 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
                 tr('Sample input'),
                 '${set.elementsWithGap(GapKind.sampleInput)}',
               ),
+              // Not a project total: the walls and the stair carry no weight
+              // yet, so the figure says how many elements it is made of and the
+              // page never prints the word TOTAL against it.
               _stat(
                 tr('Steel in these rows'),
-                '${set.totalKg.toStringAsFixed(1)} kg',
+                '${set.totalKg.toStringAsFixed(1)} kg - '
+                    '${tr('elements counted')} ${set.all.where((e) => e.rows.any((r) => r.counted)).length} '
+                    '${tr('of')} ${set.all.length}',
               ),
               // The figure an engineer buys with: the same steel with his own
               // waste percentage on it. Named as the allowance, never folded into
