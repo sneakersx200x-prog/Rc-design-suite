@@ -17,12 +17,20 @@ import 'package:astruct/update/update_dialog.dart';
 const ReleaseInfo _release = ReleaseInfo(
   version: '1.13.0',
   downloadUrl: 'https://example.test/ASTRUCT-v1.13.0.apk',
+  sha256: 'e363c13fe3a3723a6e6927f45d0a35955c343cdaedf2ac665b76b7e27ddf314b',
+);
+
+/// The same release as it would be published without a usable digest.
+const ReleaseInfo _unhashed = ReleaseInfo(
+  version: '1.13.0',
+  downloadUrl: 'https://example.test/ASTRUCT-v1.13.0.apk',
 );
 
 Widget _host({
   ApkDownloader? download,
   ApkInstaller? install,
   Future<bool> Function()? openSettings,
+  ReleaseInfo release = _release,
 }) => MaterialApp(
   home: Builder(
     builder: (context) {
@@ -31,7 +39,7 @@ Widget _host({
           context: context,
           barrierDismissible: false,
           builder: (_) => UpdateDialog(
-            release: _release,
+            release: release,
             download: download,
             install: install,
             openSettings: openSettings,
@@ -44,6 +52,33 @@ Widget _host({
 );
 
 void main() {
+  testWidgets('a release with no usable hash is never offered', (tester) async {
+    var downloaded = false;
+    await tester.pumpWidget(
+      _host(
+        release: _unhashed,
+        download:
+            (url, {required onProgress, String expectedSha256 = ''}) async {
+              downloaded = true;
+              return const DownloadResult.done('/tmp/x.apk');
+            },
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'This release was published without a usable hash, so it will not be downloaded or installed.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Download update'), findsNothing);
+    expect(find.text('Close'), findsOneWidget);
+    await tester.tap(find.text('Close'));
+    await tester.pumpAndSettle();
+    expect(downloaded, isFalse);
+    expect(find.text('Update required'), findsNothing);
+  });
+
   testWidgets('before the file is on the phone there is no way past it', (
     tester,
   ) async {

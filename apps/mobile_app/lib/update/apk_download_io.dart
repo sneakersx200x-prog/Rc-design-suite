@@ -29,6 +29,11 @@ Future<DownloadResult> downloadApk(
   String expectedSha256 = '',
   String? intoPath,
 }) async {
+  // No usable hash, no download. There is no path in this app that installs a
+  // file it could not verify, so the attempt stops before it starts.
+  if (!_usableSha256(expectedSha256)) {
+    return const DownloadResult.failed(DownloadFailure.unverified);
+  }
   final Directory dir;
   try {
     dir = intoPath == null ? await _downloadDir() : Directory(intoPath);
@@ -110,6 +115,34 @@ Future<DownloadResult> downloadApk(
     } catch (_) {
       // A partial file that will not delete is swept at the next launch.
     }
+  }
+}
+
+/// True when [value] is a SHA-256 the app can compare against.
+bool _usableSha256(String value) =>
+    RegExp(r'^[0-9a-f]{64}$').hasMatch(value.toLowerCase());
+
+/// The APK an earlier attempt downloaded, if it is still the file the release
+/// published.
+///
+/// A file that does not match is deleted here, so a stale one can never be
+/// installed and a good one does not cost 25 MB again on a phone that may be on
+/// a metered connection.
+Future<String?> verifiedApk(String expectedSha256, {String? intoPath}) async {
+  if (!_usableSha256(expectedSha256)) return null;
+  try {
+    final dir = intoPath == null ? await _downloadDir() : Directory(intoPath);
+    final file = File('${dir.path}/$kApkName');
+    if (!await file.exists()) return null;
+    final hasher = Sha256();
+    await for (final chunk in file.openRead()) {
+      hasher.add(chunk);
+    }
+    if (hasher.close() == expectedSha256.toLowerCase()) return file.path;
+    await file.delete();
+    return null;
+  } catch (_) {
+    return null;
   }
 }
 

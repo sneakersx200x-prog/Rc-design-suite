@@ -28,6 +28,10 @@ Future<DownloadResult> downloadApk(
   intoPath: intoPath,
 );
 
+/// The APK an earlier attempt downloaded, if it is still the published file.
+Future<String?> verifiedApk(String expectedSha256, {String? intoPath}) =>
+    impl.verifiedApk(expectedSha256, intoPath: intoPath);
+
 /// Removes APKs left by an earlier attempt, so a finished install does not
 /// leave a 24 MB file behind on his phone for ever.
 Future<void> clearDownloadedApks({String? keep}) =>

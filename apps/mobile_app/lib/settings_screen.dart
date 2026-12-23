@@ -7,6 +7,7 @@ import 'ownership.dart';
 import 'design/system/tokens.dart';
 import 'l10n.dart';
 import 'app_route.dart';
+import 'update/install_apk.dart';
 
 // Settings. Nothing here is needed to design: the workbook is a comparison,
 // not a dependency, and it is offered here rather than on the home screen so
@@ -137,6 +138,11 @@ class SettingsScreen extends StatelessWidget {
               color: p.textSecondary,
             ),
           ),
+          // Android will not show the update notification once the permission
+          // has been refused, and it cannot be asked for twice. The line says
+          // where the signal went instead of leaving him to wonder why it never
+          // came.
+          _NotificationNotice(t: t),
           const SizedBox(height: 8),
           GestureDetector(
             onTap: () =>
@@ -164,6 +170,40 @@ class SettingsScreen extends StatelessWidget {
           const OwnershipNotice(compact: true, onDark: false),
         ],
       ),
+    );
+  }
+}
+
+/// A line that appears only when notifications are switched off for this app.
+class _NotificationNotice extends StatelessWidget {
+  const _NotificationNotice({required this.t});
+
+  final String Function(String, String) t;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(Theme.of(context).brightness);
+    return FutureBuilder<bool>(
+      future: notificationsEnabled(),
+      builder: (context, snapshot) {
+        if (snapshot.data != false) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Text(
+            t(
+              'Notifications are off: the app will tell you here when there is an update.',
+              'الإشعارات مقفولة: هنقولك جوه التطبيق لما يبقى فيه تحديث.',
+            ),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 11.5,
+              height: 1.5,
+              color: p.textSecondary,
+            ),
+          ),
+        );
+      },
     );
   }
 }

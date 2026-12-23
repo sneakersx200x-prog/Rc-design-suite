@@ -54,6 +54,9 @@ class UpdateCheckReceiver : BroadcastReceiver() {
     }
 
     private fun post(context: Context, version: String) {
+        // The app is open: the notice inside it says the same thing, and a
+        // notification over the top of it is noise.
+        if (MainActivity.inForeground) return
         // Android 13 and later: without the notification permission there is no
         // notification, and the notice inside the app is the only signal left.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&

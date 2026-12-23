@@ -45,6 +45,22 @@ Future<InstallOutcome> installApk(String path) async {
   }
 }
 
+/// Whether Android will actually show the update notification.
+///
+/// False means he turned notifications off for this app, and then the notice
+/// inside the app is the only signal there is. An answer the app cannot get
+/// counts as true, so a platform with no Android side never shows the warning.
+Future<bool> notificationsEnabled() async {
+  try {
+    final enabled = await _channel
+        .invokeMethod<bool>('notificationsEnabled')
+        .timeout(const Duration(seconds: 3));
+    return enabled ?? true;
+  } catch (_) {
+    return true;
+  }
+}
+
 /// Remembers the version he dismissed, so the background check does not post
 /// the same notification again. It is the Android side that runs that check, so
 /// the memory has to live there.

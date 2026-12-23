@@ -838,6 +838,10 @@ const Map<String, String> _ar = {
   'Later': 'لاحقاً',
   'Starting the download…': 'بيبدأ التنزيل…',
   'The download did not finish.': 'التنزيل ما كمّلش.',
+  'This release was published without a usable hash, so it will not be downloaded or installed.':
+      'الإصدار ده نزل من غير بصمة صالحة، فمش هينزل ومش هيتثبت.',
+  'Notifications are off: the app will tell you here when there is an update.':
+      'الإشعارات مقفولة: هنقولك جوه التطبيق لما يبقى فيه تحديث.',
   'The update is downloaded, but the phone did not open the install screen.':
       'التحديث اتنزّل، بس الموبايل مافتحش شاشة التثبيت.',
   'No connection.': 'مفيش اتصال بالنت.',

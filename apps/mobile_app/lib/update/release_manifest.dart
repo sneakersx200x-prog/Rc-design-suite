@@ -28,6 +28,11 @@ class ReleaseInfo {
   /// does not publish one. A file that does not match it is never installed.
   final String sha256;
 
+  /// True when the release published a hash the app can actually check a
+  /// download against. A missing or malformed one means nothing can be
+  /// verified, and nothing unverified is installed.
+  bool get hasVerifiableDigest => RegExp(r'^[0-9a-f]{64}$').hasMatch(sha256);
+
   /// What the release says changed. Empty when it says nothing.
   final String notes;
 

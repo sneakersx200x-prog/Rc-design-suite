@@ -101,18 +101,50 @@ void main() {
   });
 
   test(
-    'a release with no published hash installs on the download alone',
+    'a release with no usable hash is refused before anything is fetched',
     () async {
       final bytes = _payload();
       final server = await _serve(bytes);
+      var asked = false;
       try {
         final result = await downloadApk(
           'http://127.0.0.1:${server.port}/astruct.apk',
           intoPath: tmp.path,
+          onProgress: (_, _) => asked = true,
+        );
+        expect(result.ok, isFalse);
+        expect(result.failure, DownloadFailure.unverified);
+        expect(asked, isFalse, reason: 'no bytes should be fetched at all');
+        expect(tmp.listSync(), isEmpty);
+      } finally {
+        await server.close(force: true);
+      }
+    },
+  );
+
+  test(
+    'a file from an earlier attempt is reused when it still matches',
+    () async {
+      final bytes = _payload();
+      final expected = Sha256.of(bytes);
+      final server = await _serve(bytes);
+      try {
+        final first = await downloadApk(
+          'http://127.0.0.1:${server.port}/astruct.apk',
+          expectedSha256: expected,
+          intoPath: tmp.path,
           onProgress: (_, _) {},
         );
-        expect(result.ok, isTrue);
-        expect(File(result.path).existsSync(), isTrue);
+        expect(first.ok, isTrue);
+        expect(
+          await verifiedApk(expected, intoPath: tmp.path),
+          first.path,
+          reason: 'a good file is not downloaded again',
+        );
+        // A different hash means what is on disk is not the published file: it
+        // is deleted rather than offered.
+        expect(await verifiedApk('b' * 64, intoPath: tmp.path), isNull);
+        expect(tmp.listSync(), isEmpty);
       } finally {
         await server.close(force: true);
       }

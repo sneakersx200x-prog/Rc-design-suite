@@ -71,14 +71,13 @@ on a bar that never moves.
    with the `digest` the release publishes beside the APK. A mismatch deletes
    the file and reports it: an APK that fails its hash is never offered.
 
-   **A missing digest is not protection.** When a release publishes no `digest`,
-   there is nothing to compare against, so the app installs the file on the
-   strength of the download alone and the check disappears without saying so.
-   That is deliberate rather than overlooked: refusing to install would turn a
-   release published without a digest into a dead end that looks like a broken
-   updater, and the absence is something the release step can see before anyone
-   is told there is an update. Which makes that step not optional: after
-   publishing, look at the asset and confirm `digest` is there.
+   **No usable digest means no update.** If the release publishes no `digest`,
+   or one that is not 64 hex characters, the app does not download and does not
+   install: the notice says the release came without a usable hash and offers
+   only Close. There is no path in this app that installs a file it could not
+   verify, and that is a condition rather than a preference. It also means the
+   release step is not optional: after publishing, look at the asset and confirm
+   `digest` is there.
 3. `install_apk.dart` hands the path to the Android side, which returns
    `started`, `needsPermission`, `noInstaller` or `failed`.
 4. `MainActivity.installApk` checks `canRequestPackageInstalls()` on Android 8+
@@ -90,8 +89,12 @@ on a bar that never moves.
    Android 7.0. `ApkProvider` serves read-only files from `<cache>/update/` and
    nothing else. It is written in the app rather than pulled from androidx so
    the build needs no dependency it does not already have.
-6. The APK is swept at the **next launch**, not after the install: the installer
-   reads the file after the app has handed it over.
+6. A downloaded APK **survives a restart**. At launch the app re-hashes the file
+   against the published digest: a match opens the notice on Install, so a
+   phone on a metered connection does not pay for the same 25 MB twice because
+   the app was closed before installing; a mismatch deletes it. Everything else
+   in that folder is swept at the same moment, and the file is never deleted on
+   the way out of the app, because the installer reads it after the hand-off.
 
 The download is restartable rather than resumable: a retry starts from zero, and
 the `.part` file is deleted on every failure, so a broken connection can never
@@ -119,11 +122,19 @@ can, and that is the road to a silent update later.
   notice.
 - **Silence is the default.** No network, a timeout, an error, no APK, no
   update, or a dismissed version all produce nothing at all.
-- **Dismissed version.** Pressing "Later" calls `declineVersion` on the
-  `astruct/update` channel; `MainActivity` stores it in SharedPreferences and
-  the background check skips exactly that version until a newer one exists. The
-  in-app notice still appears on open for a dismissed version: the notification
-  is the one that stops nagging, not the notice.
+- **Dismissed version.** Closing the notice at all — the button, the back
+  gesture or the barrier — records that version, because `UpdateGate` records it
+  after the dialog route returns and nothing else closes that route. The version
+  is stored in SharedPreferences through `declineVersion`, and the background
+  check skips exactly that version until a newer one exists. The in-app notice
+  still appears on open for a dismissed version: the notification is the one
+  that stops nagging, not the notice.
+- **Never while the app is open.** `MainActivity` keeps a foreground flag and the
+  receiver returns before posting if it is set: a notification on top of the app
+  that is already showing him the same version is noise.
+- **A refused permission is visible.** The settings screen asks the channel
+  whether Android will show notifications and prints one line when it will not:
+  «الإشعارات مقفولة: هنقولك جوه التطبيق لما يبقى فيه تحديث.»
 
 ### What survives, and what goes quiet
 
