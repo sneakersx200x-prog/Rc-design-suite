@@ -28,19 +28,26 @@ FootingInput mk(List<Object> r) => FootingInput(
   myKNm: r[5] as double,
 );
 
-Widget cell(String t, {bool head = false, Color? color}) => Padding(
-  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 7),
-  child: Text(
-    t,
-    textDirection: TextDirection.ltr,
-    style: TextStyle(
-      fontFamily: 'Manrope',
-      fontSize: head ? 9.5 : 10.5,
-      fontWeight: head ? FontWeight.w700 : FontWeight.w500,
-      color: color ?? (head ? Sheet.p.ink : Sheet.p.inkSoft),
-    ),
-  ),
+String ltrNums(String s) => s.replaceAllMapped(
+  RegExp('[\u0660-\u0669]+(?:[\u066B\u066C.,][\u0660-\u0669]+)*'),
+  (m) => '\u202D${m[0]}\u202C',
 );
+
+Widget cell(String t, {bool head = false, Color? color, bool rtl = false}) =>
+    Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 7),
+      child: Text(
+        t,
+        textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+          fontSize: head ? 9.5 : 10.5,
+          fontWeight: head ? FontWeight.w700 : FontWeight.w500,
+          color: color ?? (head ? Sheet.p.ink : Sheet.p.inkSoft),
+        ),
+      ),
+    );
 
 void main() {
   testWidgets('the nine b498 footings, before and after the iteration', (
@@ -82,9 +89,11 @@ void main() {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Net allowable on the adopted thickness',
+                'الضغط الصافي المسموح على السمك المعتمد',
+                textDirection: TextDirection.rtl,
                 style: TextStyle(
                   fontFamily: 'Manrope',
+                  fontFamilyFallback: ['NotoSansArabic'],
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
                   color: Sheet.p.ink,
@@ -92,10 +101,12 @@ void main() {
               ),
               const SizedBox(height: 4),
               Text(
-                'b498, nine active footings. Left: the sheet single pass on 600 mm. '
-                'Right: iterated on the adopted thickness.',
+                'b498، تسع قواعد فعّالة. الشمال: الشيت بمسحة واحدة على ٦٠٠ مم. '
+                'اليمين: التطبيق على السمك اللي التصميم اعتمده.',
+                textDirection: TextDirection.rtl,
                 style: TextStyle(
                   fontFamily: 'Manrope',
+                  fontFamilyFallback: ['NotoSansArabic'],
                   fontSize: 10.5,
                   height: 1.4,
                   color: Sheet.p.muted,
@@ -119,13 +130,13 @@ void main() {
                       color: Sheet.p.fill.withValues(alpha: 0.05),
                     ),
                     children: [
-                      cell('footing', head: true),
-                      cell('t mm', head: true),
-                      cell('allow sheet', head: true),
-                      cell('allow iter', head: true),
-                      cell('B sheet', head: true),
-                      cell('B iter', head: true),
-                      cell('step', head: true),
+                      cell('القاعدة', head: true, rtl: true),
+                      cell('السمك مم', head: true, rtl: true),
+                      cell('المسموح شيت', head: true, rtl: true),
+                      cell('المسموح تطبيق', head: true, rtl: true),
+                      cell('مقاس شيت', head: true, rtl: true),
+                      cell('مقاس تطبيق', head: true, rtl: true),
+                      cell('خطوة', head: true, rtl: true),
                     ],
                   ),
                   for (final l in lines)
@@ -137,19 +148,28 @@ void main() {
                         cell(l[3], color: const Color(0xFF2F6B3C)),
                         cell(l[4]),
                         cell(l[5]),
-                        cell(l[8], color: const Color(0xFF52667D)),
+                        cell(
+                          l[8] == 'no' ? 'لأ' : 'أيوه',
+                          color: const Color(0xFF52667D),
+                          rtl: true,
+                        ),
                       ],
                     ),
                 ],
               ),
               const SizedBox(height: 10),
               Text(
-                'allow drops 0.80 kN/m2 on every row. No plan size moves and no '
-                'punching depth moves either (277.05, 412.30, 276.92, 358.94, '
-                '500.99, 358.94, 358.88, 500.13, 358.88 before and after): 0.36 '
-                'per cent does not cross a 50 mm step.',
+                ltrNums(
+                  'المسموح بينزل ٠٫٨٠ كN/م² في كل صف. ومقاس القاعدة وعمق الثقب ما '
+                  'اتحركوش في ولا صف: التسعة كلهم نفس المقاس ونفس العمق قبل وبعد، '
+                  'لأن ٠٫٣٦٪ مش بتعدّي خطوة ٥٠ مم. ونفس العيب موجود في شيت صاحب '
+                  'المشروع، فالطرفين بينزلوا مع بعض وكلاهما عالي بـ ٠٫٨٠، وعشان كده '
+                  'مفيش حاجة بتتحرك، مش لأن العيب كان غير مؤثر.',
+                ),
+                textDirection: TextDirection.rtl,
                 style: TextStyle(
                   fontFamily: 'Manrope',
+                  fontFamilyFallback: ['NotoSansArabic'],
                   fontSize: 10.5,
                   height: 1.4,
                   color: Sheet.p.muted,
