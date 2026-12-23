@@ -447,7 +447,11 @@ ElementSchedule noFootingsInModelSchedule() => ElementSchedule(
 
 /// One cap: the bottom bars the engine counts, and the top mesh it sizes by
 /// area but does not choose bars for.
-ElementSchedule pileCapElementSchedule(PileCapInput i, PileCapResult r) =>
+ElementSchedule pileCapElementSchedule(
+  PileCapInput i,
+  PileCapResult r, {
+  String? importedFrom,
+}) =>
     ElementSchedule(
       code: 'PC1',
       kind: 'Pile cap',
@@ -486,10 +490,14 @@ ElementSchedule pileCapElementSchedule(PileCapInput i, PileCapResult r) =>
         ),
       ],
       notes: [
-        'This cap is the app\'s own, designed from the numbers the cap screen holds, not from '
-            'his sheet: his file\'s cap sheet has C7 length, C8 width, C9 depth and C24 pile '
-            'count, and nothing here reads them. Change the cap on its own screen and these '
-            'bars follow; they do not follow his file.',
+        importedFrom == null
+            ? 'This cap is the app\'s own, designed from the numbers the cap screen holds, not '
+                  'from his sheet: his file\'s cap sheet has C7 length, C8 width, C9 depth and '
+                  'C24 pile count, and nothing here reads them. Change the cap on its own '
+                  'screen and these bars follow; they do not follow his file.'
+            : 'The cap screen imported this cap from his file on purpose, $importedFrom. From '
+                  'that import on the screen owns the numbers, so an edit on the cap screen '
+                  'changes these bars and his file does not.',
         'The cap\'s bottom bars are counted in one direction only: the engine sizes one '
             'direction, and a second direction would be a number this file invented.',
         trf(
@@ -677,7 +685,10 @@ ElementSchedule combinedFootingElementSchedule(
                 'sheet, and opening it makes these bars his footing.'
           : 'Every number here is read from his own file, sheet «$combinedFootingSheetName», '
                 'cells $fromCells. The engine designs on those cells and on nothing else, so '
-                'this is his footing and not a default one.',
+                'this is his footing and not a default one. His top bars are φ'
+                '${i.topBarMm.toStringAsFixed(0)} where the default was φ16, so the row counts '
+                '${d.barsTop} bars where the default counted 18. '
+                '${d.barsTop * i.topBarMm * i.topBarMm == 18 * 16 * 16 ? 'The two areas come out equal, ${d.barsTop} x ${i.topBarMm.toStringAsFixed(0)} squared against 18 x 16 squared, which is why the weight does not move.' : 'The two areas differ, ${d.barsTop} x ${i.topBarMm.toStringAsFixed(0)} squared against 18 x 16 squared, so the weight moves with them.'}',
     ],
   );
 }

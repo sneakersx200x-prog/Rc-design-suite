@@ -405,7 +405,11 @@ _ScheduleSet _buildScheduleSet(
   // The cap is the app's own too, from the same numbers the cap screen edits.
   final capProject = PileCapProject.shared;
   final caps = <ElementSchedule>[
-    pileCapElementSchedule(capProject.input, capProject.design()),
+    pileCapElementSchedule(
+      capProject.input,
+      capProject.design(),
+      importedFrom: capProject.importedFrom,
+    ),
   ];
 
   final walls = <ElementSchedule>[

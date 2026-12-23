@@ -12,6 +12,7 @@ import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'app_state.dart';
 import 'number_input.dart';
+import 'pile_cap_cells.dart';
 import 'pile_cap_engine.dart';
 import 'pile_cap_project.dart';
 import 'report/export_button.dart';
@@ -406,10 +407,56 @@ class _PileCapScreenState extends State<PileCapScreen> {
   /// The cap's numbers, grouped the way the sheet groups them: the plan, the
   /// column, the load, the piles, the steel. Every field is the engineer's and
   /// every edit redesigns on the spot.
+  /// His file, read once because he asked for it. Not on open, not on a timer.
+  Future<void> _import() async {
+    final next = await pileCapInputFromFile();
+    if (!mounted) return;
+    if (next == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            tr(
+              'Nothing was imported: no file is open, or a cell on the cap sheet is empty.',
+            ),
+          ),
+        ),
+      );
+      return;
+    }
+    setState(
+      () => _project.importFrom(next, pileCapImportLabel(DateTime.now())),
+    );
+  }
+
   List<Widget> _inputs() {
     final i = input;
     return [
       SectionLabel(tr('THE CAP'), trailing: tr('the design follows these')),
+      const SizedBox(height: 6),
+      Row(
+        children: [
+          OutlinedButton(
+            onPressed: _import,
+            child: Text(tr('Import from his file')),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              _project.importedFrom == null
+                  ? tr('The numbers below are the app\'s own.')
+                  : trf('Imported from his file: {0}', [_project.importedFrom!]),
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 10,
+                height: 1.35,
+                color: Sheet.p.muted,
+              ),
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 10),
       const SizedBox(height: 8),
       _inputCard(tr('PLAN'), [
         _numField(

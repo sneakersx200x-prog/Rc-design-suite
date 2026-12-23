@@ -25,7 +25,21 @@ class PileCapProject {
 
   PileCapInput input;
 
+  /// Where the numbers came from when they were imported from his file, as the
+  /// row prints it. Null while the cap is the app's own.
+  String? importedFrom;
+
   PileCapResult design() => designPileCap(input);
 
-  void update(PileCapInput next) => input = next;
+  void update(PileCapInput next) {
+    input = next;
+    // An edit after an import makes the numbers the engineer's, not his file's.
+    importedFrom = null;
+  }
+
+  /// His file, read once on purpose. The screen owns the numbers from here.
+  void importFrom(PileCapInput next, String label) {
+    input = next;
+    importedFrom = label;
+  }
 }
