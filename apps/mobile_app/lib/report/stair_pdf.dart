@@ -239,7 +239,12 @@ class StairPdfReport {
     List<String> lines = const [],
   }) {
     final yBottom = yTop - cellH;
-    lastCellRects.add(<double>[x0, yBottom, cellW, cellH]);
+    // The cell a reader sees includes the strip that carries its name and its
+    // ratio: that strip is drawn above the drawing frame, so the rectangle the
+    // pixel check uses has to include it. A rect that stops at the frame calls
+    // the cell's own title ink a leak.
+    const titleStrip = 22.0;
+    lastCellRects.add(<double>[x0, yBottom, cellW, cellH + titleStrip]);
     // Everything this view draws is clipped to its own cell. A stroke or a
     // label that runs past the frame is cut off at the frame instead of
     // wandering into the cell beside it, and that holds for every view on the
@@ -445,16 +450,27 @@ class StairPdfReport {
     canvas
       ..setFillColor(ReportShell.ink)
       ..drawString(font, 9.5, view.title, x0 + 6, yTop - 13);
+    // The notes are shrunk to the cell, never written past it: a note that runs
+    // into the next cell is ink outside its own frame, which is what the pixel
+    // check exists to catch.
+    final room = cellW - 16;
     for (var i = 0; i < lines.length; i++) {
+      var fs = i == 0 ? 8.2 : minPt;
+      while (fs > 4.6 && lines[i].length * fs * 0.52 > room) {
+        fs -= 0.2;
+      }
+      final text = fs <= 4.6 && lines[i].length * fs * 0.52 > room
+          ? '${lines[i].substring(0, (room / (fs * 0.52)).floor() - 1)}…'
+          : lines[i];
       canvas
         ..setFillColor(i == 0 ? ReportShell.ink : ReportShell.muted)
-        ..drawString(font, i == 0 ? 8.2 : minPt, lines[i], x0 + 8, yTop - 30 - i * 12);
+        ..drawString(font, fs, text, x0 + 8, yTop - 30 - i * 12);
     }
     // The ratio and the bar go at the foot of the cell: at the head they sat
     // on the view's own first line of notes.
     canvas
       ..setFillColor(ReportShell.muted)
-      ..drawString(font, minPt, '1:$nice', x0 + cellW - 40, yBottom + 5);
+      ..drawString(font, minPt, '1:$nice', x0 + cellW - 40, yBottom + 14);
 
     // A ratio is not enough once the sheet is photographed or reduced: the bar
     // is the length itself, in metres, at this view's own scale.
@@ -462,7 +478,7 @@ class StairPdfReport {
     final barPt = barMetres * 1000 * scale;
     final barRight = x0 + cellW - 10;
     final barLeft = barRight - barPt;
-    final barY = yBottom + 11;
+    final barY = yBottom + 18;
     if (barLeft > x0 + 60) {
       canvas
         ..setStrokeColor(ReportShell.muted)

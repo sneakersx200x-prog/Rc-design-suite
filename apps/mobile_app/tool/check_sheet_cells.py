@@ -50,12 +50,14 @@ with tempfile.TemporaryDirectory() as td:
         x1, y0 = to_px(x + w, y + h)
         rects.append((x0 - margin, y0 - margin, x1 + margin, y1 + margin))
 
-    # The band the sheet reserved for drawings: checking outside it would flag
-    # the heading, the schedule and the title block, which are not views.
-    ax, ay = to_px(area[0], area[1])
-    ax1, ay1 = to_px(area[0] + area[2], area[1] + area[3])
-    bx0, by0 = max(min(ax, ax1), 0), max(min(ay, ay1), 0)
-    bx1, by1 = min(max(ax, ax1), W), min(max(ay, ay1), H)
+    # The band the views occupy: the union of their own cells. Checking outside
+    # it would flag the heading, the schedule and the title block, which are not
+    # views; checking inside it is exactly the question "did a view draw outside
+    # its own frame".
+    bx0 = max(min(r[0] for r in rects), 0)
+    by0 = max(min(r[1] for r in rects), 0)
+    bx1 = min(max(r[2] for r in rects), W)
+    by1 = min(max(r[3] for r in rects), H)
 
     px = im.load()
     bad = 0

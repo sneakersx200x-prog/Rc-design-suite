@@ -37,14 +37,26 @@ void main() {
     expect(r.coefficientRouteAllowed, isTrue, reason: 'C39');
     expect(r.momentKnmPerM, closeTo(19.4416832129791, 1e-9), reason: 'C40');
     expect(r.effectiveDepthMm, closeTo(124, 1e-9), reason: 'C41');
-    expect(r.asRequired, closeTo(469.29843914989, 1e-6), reason: 'C42');
+    // C42 changed on 23/12 with the design moment: the flight is designed on
+    // M cos(theta) (accepted stair practice, reference p.17), not on the full
+    // horizontal-strip moment, so the steel this case asks for fell from 469.3
+    // to 403.0 mm2/m. The moment itself is unchanged: M is still wu L2 / 8.
+    expect(
+      r.momentDesignKnmPerM,
+      closeTo(16.793315757322592, 1e-9),
+      reason: 'C40b: M cos(theta), theta from this case',
+    );
+    expect(r.asRequired, closeTo(403.03015341808054, 1e-6), reason: 'C42');
     expect(r.asMin, closeTo(225, 1e-9), reason: 'C43');
-    expect(r.asProvided, closeTo(469.29843914989, 1e-6), reason: 'C44');
-    expect(r.spacingCalcMm, closeTo(240.992353893404, 1e-6), reason: 'C45');
+    expect(r.asProvided, closeTo(403.03015341808054, 1e-6), reason: 'C44');
+    // C45 follows C42: less steel asked for, so the calculated spacing opens
+    // up. The spacing actually used is still capped at 200.
+    expect(r.spacingCalcMm, closeTo(280.6175532278644, 1e-6), reason: 'C45');
     expect(r.spacingMm, closeTo(200, 1e-9), reason: 'C46');
     expect(r.topMesh, closeTo(0, 1e-9), reason: 'C47');
     expect(r.distribution, closeTo(452.38934211693, 1e-6), reason: 'C48');
-    expect(r.bottomAtSupports, closeTo(156.432813049963, 1e-6), reason: 'C49');
+    // C49 is a third of the midspan bottom steel, so it follows C42 down.
+    expect(r.bottomAtSupports, closeTo(134.34338447269351, 1e-6), reason: 'C49');
   });
 
   test('the governing branch is the one the sheet names, in three cases', () {

@@ -425,6 +425,15 @@ class _StairsScreenState extends State<StairsScreen> {
         unit: 'kN.m/m',
         source: 'wu L2 / 8, 6-2-1-2-1',
       ),
+      // The section of a flight is cut normal to the slope, so the moment it
+      // carries is M cos(theta). Both are shown: the strip moment is what the
+      // load produces, the design moment is what the section is designed for.
+      SheetValue(
+        label: 'Design moment M cos theta',
+        value: r.momentDesignKnmPerM.toStringAsFixed(2),
+        unit: 'kN.m/m',
+        source: 'accepted stair practice (ref. p.17); not a code clause',
+      ),
       SheetValue(
         label: 'Effective depth d',
         value: r.effectiveDepthMm.toStringAsFixed(0),

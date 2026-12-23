@@ -190,6 +190,7 @@ class StairResult {
     required this.factoredKnm2,
     required this.coefficientRouteAllowed,
     required this.momentKnmPerM,
+    required this.momentDesignKnmPerM,
     required this.effectiveDepthMm,
     required this.asRequired,
     required this.asMin,
@@ -207,7 +208,7 @@ class StairResult {
   final double minThicknessFromSpanMm, minThicknessAbsoluteMm, minThicknessMm;
   final double selfWeightKnm2, deadKnm2, factoredKnm2;
   final bool coefficientRouteAllowed;
-  final double momentKnmPerM, effectiveDepthMm;
+  final double momentKnmPerM, momentDesignKnmPerM, effectiveDepthMm;
   final double asRequired, asMin, asProvided;
   final double spacingCalcMm, spacingMm;
   final double topMesh, distribution, bottomAtSupports;
@@ -268,14 +269,23 @@ class StairEngine {
     final wu = 1.4 * dead + 1.6 * i.liveKnm2;
     final coeffAllowed = i.liveKnm2 <= dead && i.goingsPerFlight > 0;
 
+    // The moment of a horizontal strip of the flight: w L^2 / 8 on the plan
+    // span. The section of the flight is cut normal to the slope, so the moment
+    // that section carries is M cos(theta) - the component normal to the cut.
+    // Accepted stair practice designs the inclined strip on that value; ECP
+    // 203 has no stair clause of its own, so this is the practice, not the code.
     final m = wu * span * span / 8;
+    final mDesign = m * math.cos(theta);
     final d = i.thicknessMm - i.coverMm - i.barMm / 2;
     final fcd = i.fcu / 1.5;
     final fyd = i.fy / 1.15;
     final asCalc =
         fcd *
         1000 *
-        (d - math.sqrt(math.max(0, d * d - 2 * m * 1000000 / (fcd * 1000)))) /
+        (d -
+            math.sqrt(
+              math.max(0, d * d - 2 * mDesign * 1000000 / (fcd * 1000)),
+            )) /
         fyd;
 
     final pct = i.fy <= 240
@@ -313,6 +323,7 @@ class StairEngine {
       factoredKnm2: wu,
       coefficientRouteAllowed: coeffAllowed,
       momentKnmPerM: m,
+      momentDesignKnmPerM: mDesign,
       effectiveDepthMm: d,
       asRequired: asCalc,
       asMin: asMin,
