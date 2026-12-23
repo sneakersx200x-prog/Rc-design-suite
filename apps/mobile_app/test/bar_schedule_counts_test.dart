@@ -6,10 +6,12 @@ import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/bar_schedules.dart';
+import 'package:astruct/beam_design.dart';
 import 'package:astruct/beam_loads.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/column_convergence.dart';
 import 'package:astruct/combined_footing_engine.dart';
+import 'package:astruct/continuous_beam.dart';
 import 'package:astruct/footing_engine.dart';
 import 'package:astruct/slab_two_way.dart';
 
@@ -34,12 +36,10 @@ void main() {
     final spanMm = d.longSpan * 1000;
     final hand = (spanMm / spacing).floor() + 1;
     // ignore: avoid_print
-    print(
-      'SLAB  ${row.mark}: design spacing ${spacing.toStringAsFixed(0)} mm, '
-      'long span ${spanMm.toStringAsFixed(0)} mm, '
-      'floor(${spanMm.toStringAsFixed(0)}/${spacing.toStringAsFixed(0)}) + 1 = $hand; '
-      'page prints ${row.count}',
-    );
+    print('SLAB  ${row.mark}: design spacing ${spacing.toStringAsFixed(0)} mm, '
+        'long span ${spanMm.toStringAsFixed(0)} mm, '
+        'floor(${spanMm.toStringAsFixed(0)}/${spacing.toStringAsFixed(0)}) + 1 = $hand; '
+        'page prints ${row.count}');
     expect(row.count, hand);
   });
 
@@ -50,14 +50,15 @@ void main() {
     final row = beamElementSchedules(model, line, design).first.rows.last;
     final spacing = design.design.stirrupSpacingMm;
     final spanMm = line.beams.first.spanM * 1000;
-    final hand = (spanMm / spacing).ceil() + 1;
+    final perPosition = (design.design.stirrupLegs / 2).ceil();
+    final hand = ((spanMm / spacing).ceil() + 1) * perPosition;
     // ignore: avoid_print
-    print(
-      'BEAM  ${row.mark}: design spacing ${spacing.toStringAsFixed(0)} mm, '
-      'span ${spanMm.toStringAsFixed(0)} mm, '
-      'ceil(${spanMm.toStringAsFixed(0)}/${spacing.toStringAsFixed(0)}) + 1 = $hand; '
-      'page prints ${row.count}',
-    );
+    print('BEAM  ${row.mark}: design spacing ${spacing.toStringAsFixed(0)} mm, '
+        'span ${spanMm.toStringAsFixed(0)} mm, '
+        'ceil(${spanMm.toStringAsFixed(0)}/${spacing.toStringAsFixed(0)}) + 1 = '
+        '${(spanMm / spacing).ceil() + 1} positions, x $perPosition link unit(s) per position '
+        '(the design has ${design.design.stirrupLegs.toStringAsFixed(0)} branches) = $hand; '
+        'page prints ${row.count}');
     expect(row.count, hand);
   });
 
@@ -65,17 +66,13 @@ void main() {
     final design = workbookFootings();
     final f = design.results.first;
     final row = footingElementSchedule(design.config, f).rows.first;
-    final hand =
-        ((f.sizeLM * 1000 - 2 * design.config.coverMm) / f.spacingB).floor() +
-        1;
+    final hand = ((f.sizeLM * 1000 - 2 * design.config.coverMm) / f.spacingB).floor() + 1;
     // ignore: avoid_print
-    print(
-      'FOOT  ${row.mark}: design spacing ${f.spacingB.toStringAsFixed(0)} mm, '
-      'width ${(f.sizeLM * 1000).toStringAsFixed(0)} mm less two covers '
-      '(${design.config.coverMm.toStringAsFixed(0)} mm), '
-      'floor(${(f.sizeLM * 1000 - 2 * design.config.coverMm).toStringAsFixed(0)}/'
-      '${f.spacingB.toStringAsFixed(0)}) + 1 = $hand; page prints ${row.count}',
-    );
+    print('FOOT  ${row.mark}: design spacing ${f.spacingB.toStringAsFixed(0)} mm, '
+        'width ${(f.sizeLM * 1000).toStringAsFixed(0)} mm less two covers '
+        '(${design.config.coverMm.toStringAsFixed(0)} mm), '
+        'floor(${(f.sizeLM * 1000 - 2 * design.config.coverMm).toStringAsFixed(0)}/'
+        '${f.spacingB.toStringAsFixed(0)}) + 1 = $hand; page prints ${row.count}');
     expect(row.count, hand);
   });
 
@@ -85,40 +82,69 @@ void main() {
     final clear = d.i.widthMm - 2 * d.i.coverMm;
     final hand = (clear / d.barSpacingMm).floor() + 1;
     // ignore: avoid_print
-    print(
-      'CFoot ${row.mark}: design spacing ${d.barSpacingMm.toStringAsFixed(1)} mm, '
-      'width ${d.i.widthMm.toStringAsFixed(0)} mm less two covers, '
-      'floor(${clear.toStringAsFixed(0)}/${d.barSpacingMm.toStringAsFixed(1)}) + 1 = $hand; '
-      'page prints ${row.count}',
-    );
+    print('CFoot ${row.mark}: design spacing ${d.barSpacingMm.toStringAsFixed(1)} mm, '
+        'width ${d.i.widthMm.toStringAsFixed(0)} mm less two covers, '
+        'floor(${clear.toStringAsFixed(0)}/${d.barSpacingMm.toStringAsFixed(1)}) + 1 = $hand; '
+        'page prints ${row.count}');
     expect(row.count, hand);
+  });
+
+  test('a four-branch web counts two link units per position', () {
+    // A 6.00 m span at 100 kN/m is heavy enough that the width search lands on a
+    // 400 mm web, which cl 4-2-2-1-6-b details with four branches.
+    final result = ContinuousBeam([BeamSpan(lengthM: 6.0, wKnm: 100)]).solve();
+    final design = designBeamLine(
+      result,
+      BeamDesignInputs(widthMm: 250, flangeWidthMm: 650, maxDepthMm: 700),
+    );
+    expect(design.widthMm, 400);
+    expect(design.stirrupLegs, 4);
+    final model = BuildingModel();
+    final line = BeamLine(
+      name: 'H1',
+      axis: 'heavy',
+      beams: const [BeamNode(id: 'H1-1', axis: 'X', spanM: 6.0, tributaryWidthM: 3.0, lineLoadKNm: 100)],
+    );
+    final schedule = beamElementSchedules(
+      model,
+      line,
+      BeamLineDesign(
+        design: design,
+        result: result,
+        inputs: BeamDesignInputs(widthMm: 250, flangeWidthMm: 650, maxDepthMm: 700),
+        designLoadKNm: 100,
+        slabLoadKNm: 0,
+        shearLoadKNm: 0,
+        wallKNm: 0,
+        selfWeightKNm: 0,
+      ),
+    ).first;
+    final row = schedule.rows.last;
+    final positions = (6000 / design.stirrupSpacingMm).ceil() + 1;
+    // ignore: avoid_print
+    print('4-LEG H1-1-S1: width ${design.widthMm.toStringAsFixed(0)} mm, '
+        '${design.stirrupLegs.toStringAsFixed(0)} branches at '
+        '${design.stirrupSpacingMm.toStringAsFixed(0)} mm, '
+        '$positions positions x 2 = ${positions * 2} link units; page prints ${row.count}');
+    expect(row.count, positions * 2);
   });
 
   test('column C5-G1, links S: links over the group height at the two spacings', () {
     final model = BuildingModel();
-    final g = convergeColumns(model).design.groups
-        .firstWhere((g) => g.code == 'C5-G1');
+    final g = convergeColumns(model).design.groups.firstWhere((g) => g.code == 'C5-G1');
     final row = columnElementSchedule(g).rows.last;
     // The engine's own rule, written out: the band is a whole number of storeys,
     // each carrying two confinement lengths at the end spacing and the rest at
     // the middle spacing.
     final storeys = (g.groupHeightM / model.storeyHeightM).round();
-    final perStorey =
-        2 * (g.confineLengthMm / g.stirrupEndMm).ceil() +
-        math.max(
-          0,
-          ((g.groupHeightM * 1000 / storeys - 2 * g.confineLengthMm) /
-                  g.stirrupMidMm)
-              .ceil(),
-        );
+    final perStorey = 2 * (g.confineLengthMm / g.stirrupEndMm).ceil() +
+        math.max(0, ((g.groupHeightM * 1000 / storeys - 2 * g.confineLengthMm) / g.stirrupMidMm).ceil());
     final hand = storeys * perStorey + 1;
     // ignore: avoid_print
-    print(
-      'COL   ${row.mark}: height ${(g.groupHeightM * 1000).toStringAsFixed(0)} mm, '
-      'confine ${g.confineLengthMm.toStringAsFixed(0)} mm, ends at '
-      '${g.stirrupEndMm.toStringAsFixed(0)} mm, middle at ${g.stirrupMidMm.toStringAsFixed(0)} mm, '
-      'per storey $perStorey, x $storeys + 1 = $hand; page prints ${row.count}',
-    );
+    print('COL   ${row.mark}: height ${(g.groupHeightM * 1000).toStringAsFixed(0)} mm, '
+        'confine ${g.confineLengthMm.toStringAsFixed(0)} mm, ends at '
+        '${g.stirrupEndMm.toStringAsFixed(0)} mm, middle at ${g.stirrupMidMm.toStringAsFixed(0)} mm, '
+        'per storey $perStorey, x $storeys + 1 = $hand; page prints ${row.count}');
     expect(row.count, hand);
   });
 }
