@@ -285,7 +285,10 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
     if (cap && inp.maxDepthMm > 0 && depth > inp.maxDepthMm) {
       return (false, _dummy, 0, 0, 0, 0);
     }
-    for (final legs in legOptions) {
+    // cl 4-2-2-1-6-b: a web 400 mm or wider is detailed with four branches,
+    // not two, so the search does not offer a two-leg stirrup at that width.
+    final legsFrom = w >= 400 ? 4.0 : 2.0;
+    for (final legs in legOptions.where((l) => l >= legsFrom)) {
       for (final bar in barOptions) {
         final r = designBeam(
           width: w,
