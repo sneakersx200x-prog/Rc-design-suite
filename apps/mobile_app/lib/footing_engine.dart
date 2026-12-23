@@ -10,6 +10,7 @@ import 'column_engine.dart';
 // footings. Both facts are carried in the result so the screen can say them.
 
 import 'dart:math' as math;
+import 'spacing_check.dart';
 
 import 'k_limits.dart';
 
@@ -66,6 +67,8 @@ class FootingsConfig {
     this.serviceRatio = 1.44496908375492,
     this.minThicknessStep = 50,
     this.iterateSizing = true,
+    this.nominalMaxAggMm = 0,
+    this.autoWidenForSpacing = true,
   });
 
   /// The same configuration with one pressure. Used where the boreholes decide
@@ -142,6 +145,15 @@ class FootingsConfig {
   /// before/after table and the card's comparison line need.
   final bool iterateSizing;
 
+  /// The nominal maximum aggregate size. Zero means the screen has not been
+  /// given one, and then no spacing verdict is claimed and nothing widens.
+  final double nominalMaxAggMm;
+
+  /// A footing's plan size is computed, not typed, so widening it to let the
+  /// mesh pour is the calculation finishing its own job. It is switched off
+  /// where the engineer wants the size held.
+  final bool autoWidenForSpacing;
+
   double get fcd => 0.67 * fcu / 1.5;
   double get fyd => fy / 1.15;
   double get leanThicknessM => leanThicknessMm / 1000;
@@ -185,6 +197,15 @@ class FootingInput {
 
 /// One designed footing: the row of the sheet.
 class FootingResult {
+  /// The mesh's clear-spacing audit against clause 7-3-3-1. Null where the
+  /// aggregate size is not known, and then no verdict is claimed.
+  SpacingAudit? spacingAudit;
+
+  /// The plan size before the mesh forced a widening, in metres, and whether it
+  /// had to widen at all. A number that changes has to be seen to change.
+  double sizeBeforeSpacingM = 0;
+  bool spacingWidened = false;
+
   FootingResult({
     required this.code,
     required this.type,
@@ -389,22 +410,72 @@ class FootingsDesign {
   /// pass adopted until two passes agree, and [FootingResult.netAllowableSheet]
   /// keeps the sheet's own single-pass number beside it for the comparison.
   FootingResult _design(FootingInput f) {
-    if (!config.iterateSizing) return _designAt(f, config.assumedThicknessM);
+    var result = _solve(f, 0);
+    final before = result.sizeBM;
+
+    // The mesh has to pour. A footing's size is computed, so widening it is the
+    // calculation finishing its own job - and the result carries the size it
+    // started from and the one it reached, so the screen can say it out loud.
+    var boost = 0.0;
+    if (config.nominalMaxAggMm > 0 && config.autoWidenForSpacing) {
+      var guard = 0;
+      while (guard < 20) {
+        final audit = _meshAudit(result);
+        if (audit == null || audit.pass) break;
+        boost = _ceilTo(boost + 0.05, 0.05);
+        if (result.sizeBM + boost > config.maxSizeM &&
+            result.sizeLM + boost > config.maxSizeM) {
+          break;
+        }
+        result = _solve(f, boost);
+        guard++;
+      }
+    }
+    result.sizeBeforeSpacingM = before;
+    result.spacingWidened = boost > 0;
+    result.spacingAudit = _meshAudit(result);
+    return result;
+  }
+
+  /// The thickness iteration, at a plan size widened by [sizeBoostM].
+  FootingResult _solve(FootingInput f, double sizeBoostM) {
+    if (!config.iterateSizing) {
+      return _designAt(f, config.assumedThicknessM, sizeBoostM: sizeBoostM);
+    }
     var thicknessM = config.assumedThicknessM;
-    var result = _designAt(f, thicknessM);
+    var result = _designAt(f, thicknessM, sizeBoostM: sizeBoostM);
     var passes = 1;
     while (passes < 8) {
       final adopted = result.thicknessMm / 1000;
       if ((adopted - thicknessM).abs() < 0.0005) break;
       thicknessM = adopted;
-      result = _designAt(f, thicknessM);
+      result = _designAt(f, thicknessM, sizeBoostM: sizeBoostM);
       passes++;
     }
     result.sizingPasses = passes;
     return result;
   }
 
-  FootingResult _designAt(FootingInput f, double thicknessM) {
+  /// The mesh of the B direction, audited. The bars in that direction are laid
+  /// across the L side, so that is the width the spacing is measured on.
+  SpacingAudit? _meshAudit(FootingResult r) {
+    if (config.nominalMaxAggMm <= 0) return null;
+    return footingSpacingAudit(
+      widthMm: r.sizeLM * 1000,
+      coverMm: config.coverMm,
+      barDiaMm: config.footingBarMm,
+      spacingC2cMm: r.spacingB,
+      bars: r.barsB,
+      nominalMaxAggMm: config.nominalMaxAggMm,
+      asMm2: r.asB,
+    );
+  }
+
+  FootingResult _designAt(
+    FootingInput f,
+    double thicknessM, {
+    double sizeBoostM = 0,
+  }) {
     final c = config;
     final bM = f.columnBMm / 1000;
     final hM = f.columnHMm / 1000;
@@ -428,8 +499,9 @@ class FootingsDesign {
     final preliminaryB = math.sqrt(area / ratio);
     final eccentricityFactor =
         1 + 6 * ex.abs() / preliminaryB + 6 * ey.abs() / (preliminaryB * ratio);
-    final sizeB = _ceilTo(math.sqrt(area * eccentricityFactor / ratio), 0.05);
-    final sizeL = _ceilTo(sizeB * ratio, 0.05);
+    final sizeB = _ceilTo(math.sqrt(area * eccentricityFactor / ratio), 0.05) +
+        sizeBoostM;
+    final sizeL = _ceilTo(sizeB * ratio, 0.05) + sizeBoostM;
 
     final maxPressure = f.puKN /
         (sizeB * sizeL) *

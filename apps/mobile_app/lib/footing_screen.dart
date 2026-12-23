@@ -58,7 +58,11 @@ class _FootingScreenState extends State<FootingScreen> {
   /// The design, with the config's pressure replaced by the one the soil gives.
   /// Everything else in the config stays the engineer's.
   FootingsDesign _designOnSoil() => FootingsDesign(
-        _project.config.copyWith(qAllow: _bearing.qAllKpa),
+        _project.config.copyWith(
+          qAllow: _bearing.qAllKpa,
+          nominalMaxAggMm:
+              AppState.instance.number('aggregate', 'nominalMaxMm', 0),
+        ),
         [for (final c in _project.columns) c.toInput()],
       );
 
@@ -484,6 +488,23 @@ class _FootingScreenState extends State<FootingScreen> {
         unit: 'kPa',
         note: 'after soil and concrete overburden',
       ),
+      if (f.spacingAudit != null)
+        SheetValue(
+          label: 'Mesh clear spacing',
+          value: f.spacingAudit!.clearMm.toStringAsFixed(1),
+          unit: 'mm',
+          note: f.spacingWidened
+              ? 'اتوسّعت من ${f.sizeBeforeSpacingM.toStringAsFixed(2)} × '
+                  '${f.sizeBeforeSpacingM.toStringAsFixed(2)} لـ '
+                  '${f.sizeBM.toStringAsFixed(2)} × ${f.sizeLM.toStringAsFixed(2)} '
+                  'عشان المسافة الصافية (المطلوب '
+                  '${f.spacingAudit!.requirement.requiredMm.toStringAsFixed(0)} مم)'
+              : f.spacingAudit!.line,
+          state: f.spacingAudit!.pass ? 'POURS' : 'CANNOT POUR',
+          stateColor: f.spacingAudit!.pass
+              ? context.palette.pass
+              : context.palette.fail,
+        ),
       SheetValue(
         label: 'Utilisation',
         value: f.utilisation.toStringAsFixed(3),
