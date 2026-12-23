@@ -10,8 +10,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:astruct/analysis_screen.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/design/system/tokens.dart';
-import 'package:astruct/design/tokens.dart';
 import 'package:astruct/project_store.dart';
+import 'app_frame.dart';
 
 Future<void> _loadFonts() async {
   for (final entry in {
@@ -54,10 +54,7 @@ void main() {
       MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: buildAstructTheme(Brightness.light),
-        builder: (context, child) {
-          Sheet.follow(Theme.of(context).brightness);
-          return child ?? const SizedBox.shrink();
-        },
+        builder: appSheetScope,
         home: const AnalysisScreen(),
       ),
     );

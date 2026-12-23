@@ -2,18 +2,19 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
 
-/// A pushed screen that follows the language and the theme.
+/// A pushed screen that follows the language.
 ///
-/// A route's page is built once and kept. The language and the palette are read
-/// as statics by every screen, so a switch used to leave every screen already in
-/// the stack with the words and the colours it was built with, and rebuilt only
-/// the widgets that happened to depend on an inherited widget. That is how a
-/// screen came out half light and half dark in his recording, and how the bottom
-/// bar stayed English under Arabic tiles.
+/// A route's page is built once and kept, and the language is read as a static
+/// by every screen, so a language switch used to leave every screen already in
+/// the stack with the words it was built with. Every push goes through this, so
+/// a change rebuilds the screen from its own constructor in the reader's
+/// language, and the stack itself is left alone: he keeps the screen he was on.
 ///
-/// Every push goes through this, so a change rebuilds the screen from its own
-/// constructor in the reader's language and the current palette, and the stack
-/// itself is left alone: he keeps the screen he was on.
+/// The theme is not part of this any more. The palette is published above the
+/// navigator as an inherited value, so a screen already on the stack rebuilds
+/// itself when the theme changes; keying the route on the theme as well threw
+/// the page away and rebuilt it, which is the restart the switch was supposed
+/// to stop needing.
 Route<T> appRoute<T>(WidgetBuilder page) =>
     MaterialPageRoute<T>(builder: (_) => _FollowsSettings(page: page));
 
@@ -27,15 +28,11 @@ class _FollowsSettings extends StatelessWidget {
     return ValueListenableBuilder<int>(
       valueListenable: AppState.instance.revision,
       builder: (context, _, _) => KeyedSubtree(
-        // The key is the language and the theme together. A screen's page is
-        // usually a const widget, and an identical widget is never rebuilt:
-        // rebuilding this wrapper alone handed the element the same instance and
-        // the screen stayed in the old palette while the one he was standing on
-        // changed - the half-light, half-dark recording, and "dark and white do
-        // not work". A new key gives a new element, so the page is built again.
-        key: ValueKey(
-          '${AppState.instance.language}-${AppState.instance.themeMode}',
-        ),
+        // The key is the language. A screen's page is usually a const widget,
+        // and an identical widget is never rebuilt: rebuilding this wrapper
+        // alone handed the element the same instance and the screen stayed in
+        // the old words.
+        key: ValueKey(AppState.instance.language),
         child: page(context),
       ),
     );

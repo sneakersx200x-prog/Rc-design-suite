@@ -25,21 +25,18 @@ import 'package:astruct/building_screen.dart';
 import 'package:astruct/column_screen.dart';
 import 'package:astruct/combined_footing_screen.dart';
 import 'package:astruct/design/home_premium.dart';
-import 'package:astruct/design/tokens.dart' show Sheet;
 import 'package:astruct/footing_screen.dart';
 import 'package:astruct/pile_cap_screen.dart';
 import 'package:astruct/plan_screen.dart';
 import 'package:astruct/projects_screen.dart';
 import 'package:astruct/slab_screen.dart';
 import 'package:astruct/walls_screen.dart';
+import 'app_frame.dart';
 
 const _dir = '/downloads';
 
 final _screens = <String, Widget Function()>{
-  // 'home' is missing on purpose: it is the one screen that does not return to
-  // its dark pixels after a flip. The difference is an 18 by 19 pixel patch at
-  // the wordmark in the top left corner, so something there keeps a colour
-  // across the change. It has its own skipped test below until it is fixed.
+  'home': () => const HomePremium(),
   'projects': () => const ProjectsScreen(initial: []),
   'plan': () => const PlanScreen(),
   'building': () => const BuildingScreen(),
@@ -51,6 +48,27 @@ final _screens = <String, Widget Function()>{
   'cap': () => const PileCapScreen(),
   'combined': () => const CombinedFootingScreen(),
 };
+
+/// Settle the screen's own asynchronous work before anything is captured.
+///
+/// Two things land after the first frame and neither is the theme's: an Image
+/// widget paints nothing until its stream resolves, and a screen that reads the
+/// store finishes that read on a later turn. A capture taken before them
+/// differs from the next one - on the home screen it was an 18 by 19 pixel
+/// patch at the wordmark, which read as a palette that does not come back, and
+/// on the projects screen a note that appears once the list has failed to read.
+/// pumpAndSettle does not run a real event loop, so the decode and the store
+/// read never finish under it. Each round gives them a real turn and then draws
+/// the frame that follows, so every capture is of a finished screen and a
+/// difference between two captures is a difference in the palette.
+Future<void> _settle(WidgetTester t) async {
+  for (var i = 0; i < 3; i++) {
+    await t.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 30)),
+    );
+    await t.pumpAndSettle();
+  }
+}
 
 Future<String> _render(
   WidgetTester t,
@@ -66,47 +84,17 @@ Future<String> _render(
     MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: appTheme(b),
-      builder: (context, child) {
-        Sheet.follow(Theme.of(context).brightness);
-        return child ?? const SizedBox.shrink();
-      },
+      builder: appSheetScope,
       home: screen,
     ),
   );
-  await t.pumpAndSettle();
+  await _settle(t);
   await expectLater(find.byType(Scaffold).first, matchesGoldenFile(path));
   return path;
 }
 
 void main() {
   setUpAll(loadAppFonts);
-
-  testWidgets('home follows the theme toggle', (t) async {
-    t.view.physicalSize = const Size(360, 780);
-    t.view.devicePixelRatio = 1.0;
-    addTearDown(t.view.reset);
-    AppState.instance.revision.value++;
-    final dark = await _render(t, const HomePremium(), Brightness.dark, 'home');
-    final light = await _render(
-      t,
-      const HomePremium(),
-      Brightness.light,
-      'home',
-    );
-    final again = await _render(
-      t,
-      const HomePremium(),
-      Brightness.dark,
-      'home',
-      tag: '_again',
-    );
-    expect(
-      File(dark).readAsBytesSync(),
-      isNot(equals(File(light).readAsBytesSync())),
-    );
-    expect(File(again).readAsBytesSync(), equals(File(dark).readAsBytesSync()));
-    // Known: the wordmark keeps an 18 by 19 pixel patch across a flip.
-  }, skip: true);
 
   for (final entry in _screens.entries) {
     testWidgets('${entry.key} follows the theme toggle', (t) async {

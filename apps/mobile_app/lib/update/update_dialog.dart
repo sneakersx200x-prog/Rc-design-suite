@@ -240,7 +240,7 @@ class _UpdateDialogState extends State<UpdateDialog> {
           child: LinearProgressIndicator(
             value: fraction,
             minHeight: 6,
-            backgroundColor: Sheet.p.fill.withValues(alpha: 0.18),
+            backgroundColor: context.palette.fill.withValues(alpha: 0.18),
           ),
         ),
         const SizedBox(height: 6),
@@ -275,7 +275,7 @@ class _UpdateDialogState extends State<UpdateDialog> {
     fontFamily: 'Manrope',
     fontFamilyFallback: const ['NotoSansArabic'],
     fontSize: 11,
-    color: Sheet.p.muted,
+    color: context.palette.muted,
   );
 
   TextStyle get _valueStyle => TextStyle(
@@ -283,6 +283,6 @@ class _UpdateDialogState extends State<UpdateDialog> {
     fontFamilyFallback: const ['NotoSansArabic'],
     fontSize: 12,
     fontWeight: FontWeight.w600,
-    color: Sheet.p.ink,
+    color: context.palette.ink,
   );
 }

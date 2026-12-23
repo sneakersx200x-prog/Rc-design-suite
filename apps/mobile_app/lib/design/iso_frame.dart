@@ -31,6 +31,7 @@ class IsoFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     return CustomPaint(
       painter: IsoFramePainter(
+        pal: context.palette,
         showDimensions: showDimensions,
         compact: compact,
       ),
@@ -39,7 +40,15 @@ class IsoFrame extends StatelessWidget {
 }
 
 class IsoFramePainter extends CustomPainter {
-  IsoFramePainter({this.showDimensions = true, this.compact = false});
+  IsoFramePainter({
+    required this.pal,
+    this.showDimensions = true,
+    this.compact = false,
+  });
+
+  /// The palette the drawing is painted in, handed in by the widget that
+  /// builds it: a painter has no context to read one from.
+  final SheetPalette pal;
   final bool showDimensions;
   final bool compact;
 
@@ -81,8 +90,8 @@ class IsoFramePainter extends CustomPainter {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            Sheet.p.fill.withValues(alpha: 0.95),
-            Sheet.p.fill.withValues(alpha: 0.12),
+            pal.fill.withValues(alpha: 0.95),
+            pal.fill.withValues(alpha: 0.12),
           ],
         ).createShader(
           Rect.fromLTRB(0, oy - height * s - s, size.width, oy + s * 0.4),
@@ -92,7 +101,7 @@ class IsoFramePainter extends CustomPainter {
     final soil = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.8
-      ..color = Sheet.p.fill.withValues(alpha: 0.20);
+      ..color = pal.fill.withValues(alpha: 0.20);
     for (var x = -1.0; x <= span + 1.0; x += 0.42) {
       canvas.drawLine(p(x, -0.02), p(x + 0.30, -0.34), soil);
     }
@@ -109,10 +118,10 @@ class IsoFramePainter extends CustomPainter {
         p(x, -0.55).dy,
       );
       canvas.drawRect(r, footing);
-      _hatchRect(canvas, r, soil, s * 0.5);
+      _hatchRect(canvas, r, soil, s * 0.5, pal);
     }
 
-    _frame(canvas, p, s);
+    _frame(canvas, p, s, pal);
 
     if (!showDimensions || compact) return;
     _dimensions(canvas, p, s, size, span, height);
@@ -125,20 +134,25 @@ class IsoFramePainter extends CustomPainter {
   static const double _cos30 = 0.866;
   static const double _sin30 = 0.5;
 
-  void _frame(Canvas canvas, Offset Function(double, double) p, double s) {
+  void _frame(
+    Canvas canvas,
+    Offset Function(double, double) p,
+    double s,
+    SheetPalette pal,
+  ) {
     final a = 0.78;
     final line = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.0
-      ..color = Sheet.p.fill.withValues(alpha: a);
+      ..color = pal.fill.withValues(alpha: a);
     final soft = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.8
-      ..color = Sheet.p.fill.withValues(alpha: a * 0.55);
+      ..color = pal.fill.withValues(alpha: a * 0.55);
     final hatch = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.7
-      ..color = Sheet.p.fill.withValues(alpha: a * 0.5);
+      ..color = pal.fill.withValues(alpha: a * 0.5);
     line.shader = _fade;
     soft.shader = _fade;
     hatch.shader = _fade;
@@ -166,10 +180,10 @@ class IsoFramePainter extends CustomPainter {
       );
       canvas.drawRect(
         slabRect,
-        Paint()..color = Sheet.p.fill.withValues(alpha: 0.07),
+        Paint()..color = pal.fill.withValues(alpha: 0.07),
       );
       canvas.drawRect(slabRect, line);
-      _hatchRect(canvas, slabRect, hatch, s * 0.55);
+      _hatchRect(canvas, slabRect, hatch, s * 0.55, pal);
 
       // The beam soffit, one line across the bays, its ends landing on columns.
       final soffit = p(0, zTop - _slab - _beam).dy;
@@ -190,7 +204,7 @@ class IsoFramePainter extends CustomPainter {
         p(x, 0).dy,
       );
       canvas.drawRect(r, line);
-      _hatchRect(canvas, r, hatch, s * 0.5);
+      _hatchRect(canvas, r, hatch, s * 0.5, pal);
     }
 
     // The return face: each floor line continues back at 30 degrees, so the
@@ -223,7 +237,13 @@ class IsoFramePainter extends CustomPainter {
     canvas.drawLine(p(cx, 3 * _storey), p(cx, 4 * _storey - _slab), sel);
   }
 
-  void _hatchRect(Canvas canvas, Rect r, Paint paint, double step) {
+  void _hatchRect(
+    Canvas canvas,
+    Rect r,
+    Paint paint,
+    double step,
+    SheetPalette pal,
+  ) {
     canvas.save();
     canvas.clipRect(r);
     for (var x = r.left - r.height; x < r.right + r.height; x += step) {
@@ -243,11 +263,11 @@ class IsoFramePainter extends CustomPainter {
     final dim = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.9
-      ..color = Sheet.p.fill.withValues(alpha: 0.28);
+      ..color = pal.fill.withValues(alpha: 0.28);
     final tick = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.1
-      ..color = Sheet.p.fill.withValues(alpha: 0.50);
+      ..color = pal.fill.withValues(alpha: 0.50);
 
     // Storey chain on the left, one tick per floor.
     final chainX = p(0, 0).dx - 16;
@@ -300,7 +320,7 @@ class IsoFramePainter extends CustomPainter {
       ..lineTo(datumAt.dx - 4, datumAt.dy - 7)
       ..lineTo(datumAt.dx + 4, datumAt.dy - 7)
       ..close();
-    canvas.drawPath(tri, Paint()..color = Sheet.p.fill.withValues(alpha: 0.45));
+    canvas.drawPath(tri, Paint()..color = pal.fill.withValues(alpha: 0.45));
     _label(canvas, '0.00', Offset(datumAt.dx, datumAt.dy - 15), size: 8.5);
 
     // Bay chain below, with grid bubbles.

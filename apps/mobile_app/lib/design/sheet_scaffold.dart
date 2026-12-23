@@ -46,19 +46,19 @@ class SheetScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Sheet.p.ground,
+      backgroundColor: context.palette.ground,
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Sheet.p.groundTop, Sheet.p.ground, Sheet.p.groundBottom],
+            colors: [context.palette.groundTop, context.palette.ground, context.palette.groundBottom],
           ),
         ),
         child: Stack(
           children: [
             Positioned.fill(
-              child: CustomPaint(painter: SheetGrid(color: Sheet.p.grid)),
+              child: CustomPaint(painter: SheetGrid(color: context.palette.grid)),
             ),
             SafeArea(
               child: Column(
@@ -123,7 +123,7 @@ class SheetTopBar extends StatelessWidget {
             icon: Icon(
               Icons.arrow_back_ios_new,
               size: 16,
-              color: Sheet.p.muted,
+              color: context.palette.muted,
             ),
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
@@ -137,7 +137,7 @@ class SheetTopBar extends StatelessWidget {
                   name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: MTypeSheet.screen.copyWith(
+                  style: MTypeSheet.of(context).screen.copyWith(
                     fontFamily: 'Manrope',
                     fontFamilyFallback: const ['NotoSansArabic'],
                   ),
@@ -149,7 +149,7 @@ class SheetTopBar extends StatelessWidget {
                   // the top of a screen, and a wrapped one reads as a label.
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: MTypeSheet.eyebrow.copyWith(
+                  style: MTypeSheet.of(context).eyebrow.copyWith(
                     fontFamily: 'Manrope',
                     fontFamilyFallback: const ['NotoSansArabic'],
                   ),
@@ -213,7 +213,7 @@ class SheetTabs extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         border: Border(
-          bottom: BorderSide(color: Sheet.p.fill.withValues(alpha: 0.09)),
+          bottom: BorderSide(color: context.palette.fill.withValues(alpha: 0.09)),
         ),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -244,7 +244,7 @@ class SheetTabs extends StatelessWidget {
                       fontSize: 10,
                       letterSpacing: 1.4,
                       fontWeight: FontWeight.w700,
-                      color: index == i ? Sheet.p.ink : Sheet.p.muted,
+                      color: index == i ? context.palette.ink : context.palette.muted,
                     ),
                     child: Text(
                       tr(tabs[i]),
@@ -289,15 +289,15 @@ class SectionLabel extends StatelessWidget {
         trailing != null && trailing!.toUpperCase().contains('OWN ENGINE');
     final name = tr(text);
     final note = trailing == null ? null : tr(trailing!);
-    final nameStyle = MTypeSheet.section.copyWith(
+    final nameStyle = MTypeSheet.of(context).section.copyWith(
       fontFamily: 'Manrope',
       fontFamilyFallback: const ['NotoSansArabic'],
     );
-    final trailStyle = MTypeSheet.meta.copyWith(
+    final trailStyle = MTypeSheet.of(context).meta.copyWith(
       fontFamily: 'Manrope',
       fontFamilyFallback: const ['NotoSansArabic'],
       letterSpacing: 1.1,
-      color: ours ? MColors.blue500 : Sheet.p.mutedDeep,
+      color: ours ? MColors.blue500 : context.palette.mutedDeep,
     );
 
     // The name and the note beside it are both measured before the row is laid
@@ -351,7 +351,7 @@ class SectionLabel extends StatelessWidget {
                   ),
                   const SizedBox(width: gap),
                   Expanded(
-                    child: Container(height: 1, color: Sheet.p.hairline),
+                    child: Container(height: 1, color: context.palette.hairline),
                   ),
                 ],
               ),
@@ -381,7 +381,7 @@ class SectionLabel extends StatelessWidget {
               ),
             ),
             const SizedBox(width: gap),
-            Expanded(child: Container(height: 1, color: Sheet.p.hairline)),
+            Expanded(child: Container(height: 1, color: context.palette.hairline)),
             if (trailing != null) ...[
               const SizedBox(width: gap),
               SizedBox(
@@ -425,8 +425,8 @@ class SheetField extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(13, 9, 12, 9),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
-          color: Sheet.p.fill.withValues(alpha: 0.035),
-          border: Border.all(color: Sheet.p.fill.withValues(alpha: 0.09)),
+          color: context.palette.fill.withValues(alpha: 0.035),
+          border: Border.all(color: context.palette.fill.withValues(alpha: 0.09)),
         ),
         child: Row(
           children: [
@@ -441,7 +441,7 @@ class SheetField extends StatelessWidget {
                       fontFamilyFallback: ['NotoSansArabic'],
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
-                      color: Sheet.p.inkSoft,
+                      color: context.palette.inkSoft,
                     ),
                   ),
                   if (source != null) ...[
@@ -453,7 +453,7 @@ class SheetField extends StatelessWidget {
                         fontFamilyFallback: ['NotoSansArabic'],
                         fontSize: 8.5,
                         letterSpacing: 1.0,
-                        color: Sheet.p.mutedDeep,
+                        color: context.palette.mutedDeep,
                       ),
                     ),
                   ],
@@ -474,7 +474,7 @@ class SheetField extends StatelessWidget {
                   fontFamilyFallback: ['NotoSansArabic'],
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
-                  color: Sheet.p.ink,
+                  color: context.palette.ink,
                 ),
                 decoration: InputDecoration(
                   isDense: true,
@@ -487,7 +487,7 @@ class SheetField extends StatelessWidget {
                     fontFamily: 'Manrope',
                     fontFamilyFallback: ['NotoSansArabic'],
                     fontSize: 9.5,
-                    color: Sheet.p.muted,
+                    color: context.palette.muted,
                   ),
                   border: InputBorder.none,
                   enabledBorder: InputBorder.none,
@@ -525,7 +525,7 @@ class SheetValue extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tone = valueColor ?? stateColor ?? Sheet.p.ink;
+    final tone = valueColor ?? stateColor ?? context.palette.ink;
     final missing = value.isEmpty || value == '\u2014';
     // A value row is space, not a box: the hairline between rows was doing no
     // work that the gap does not do better. The number is set in tabular
@@ -545,10 +545,10 @@ class SheetValue extends StatelessWidget {
                 Expanded(
                   child: Text(
                     label,
-                    style: MTypeSheet.item.copyWith(
+                    style: MTypeSheet.of(context).item.copyWith(
                       fontFamily: 'Manrope',
                       fontFamilyFallback: ['NotoSansArabic'],
-                      color: missing ? Sheet.p.muted : Sheet.p.ink,
+                      color: missing ? context.palette.muted : context.palette.ink,
                     ),
                   ),
                 ),
@@ -556,10 +556,10 @@ class SheetValue extends StatelessWidget {
                 Text(
                   missing ? 'not read' : value,
                   textAlign: TextAlign.end,
-                  style: MTypeSheet.value.copyWith(
+                  style: MTypeSheet.of(context).value.copyWith(
                     fontFamily: 'Manrope',
                     fontFamilyFallback: ['NotoSansArabic'],
-                    color: missing ? Sheet.p.muted : tone,
+                    color: missing ? context.palette.muted : tone,
                   ),
                 ),
                 SizedBox(
@@ -570,7 +570,7 @@ class SheetValue extends StatelessWidget {
                       unit,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: MTypeSheet.unit.copyWith(fontFamily: 'Manrope'),
+                      style: MTypeSheet.of(context).unit.copyWith(fontFamily: 'Manrope'),
                     ),
                   ),
                 ),
@@ -585,7 +585,7 @@ class SheetValue extends StatelessWidget {
                     // no border, just the word in the colour that carries meaning.
                     Text(
                       state!,
-                      style: MTypeSheet.meta.copyWith(
+                      style: MTypeSheet.of(context).meta.copyWith(
                         fontFamily: 'Manrope',
                         fontFamilyFallback: ['NotoSansArabic'],
                         letterSpacing: 1.0,
@@ -598,7 +598,7 @@ class SheetValue extends StatelessWidget {
                   Expanded(
                     child: Text(
                       [?source, ?note].join('   '),
-                      style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope'),
+                      style: MTypeSheet.of(context).meta.copyWith(fontFamily: 'Manrope'),
                     ),
                   ),
                 ],
@@ -635,7 +635,7 @@ class SheetFixed extends StatelessWidget {
                 fontFamilyFallback: ['NotoSansArabic'],
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
-                color: Sheet.p.muted,
+                color: context.palette.muted,
               ),
             ),
           ),
@@ -646,7 +646,7 @@ class SheetFixed extends StatelessWidget {
               fontFamilyFallback: ['NotoSansArabic'],
               fontSize: 11.5,
               fontWeight: FontWeight.w700,
-              color: Sheet.p.inkSoft,
+              color: context.palette.inkSoft,
             ),
           ),
           if (source != null && source!.isNotEmpty) ...[
@@ -658,7 +658,7 @@ class SheetFixed extends StatelessWidget {
                 fontFamilyFallback: ['NotoSansArabic'],
                 fontSize: 8.5,
                 letterSpacing: 0.8,
-                color: Sheet.p.mutedDeep,
+                color: context.palette.mutedDeep,
               ),
             ),
           ],
@@ -679,9 +679,9 @@ class NoticeStrip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(13),
       decoration: BoxDecoration(
-        color: Sheet.p.fill.withValues(alpha: 0.04),
+        color: context.palette.fill.withValues(alpha: 0.04),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Sheet.p.fill.withValues(alpha: 0.09)),
+        border: Border.all(color: context.palette.fill.withValues(alpha: 0.09)),
       ),
       child: Row(
         children: [
@@ -696,7 +696,7 @@ class NoticeStrip extends StatelessWidget {
                 fontSize: 10,
                 letterSpacing: 0.8,
                 height: 1.4,
-                color: Sheet.p.inkSoft,
+                color: context.palette.inkSoft,
               ),
             ),
           ),
@@ -707,14 +707,14 @@ class NoticeStrip extends StatelessWidget {
 }
 
 /// The card the drawings sit in.
-BoxDecoration sheetCard() => BoxDecoration(
+BoxDecoration sheetCard(SheetPalette p) => BoxDecoration(
   borderRadius: BorderRadius.circular(16),
   gradient: const LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [Color(0x14FFFFFF), Color(0x04FFFFFF)],
   ),
-  border: Border.all(color: Sheet.p.fill.withValues(alpha: 0.10)),
+  border: Border.all(color: p.fill.withValues(alpha: 0.10)),
 );
 
 /// Engine labels in this app are written "Arabic | English"; the screen shows
@@ -734,7 +734,7 @@ class _StartedOnOpen extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
-      color: Sheet.p.card,
+      color: context.palette.card,
       child: Text(
         tr(
           'This project was started when you opened this screen, with the same numbers the New project form opens on. Rename it in Projects.',
@@ -744,7 +744,7 @@ class _StartedOnOpen extends StatelessWidget {
           fontFamilyFallback: ['NotoSansArabic'],
           fontSize: 10,
           height: 1.45,
-          color: Sheet.p.muted,
+          color: context.palette.muted,
         ),
       ),
     );

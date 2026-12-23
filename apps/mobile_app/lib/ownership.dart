@@ -61,7 +61,7 @@ class OwnershipNotice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = Palette.of(Theme.of(context).brightness);
-    final dark = onDark ?? (Sheet.p.ground.computeLuminance() < 0.5);
+    final dark = onDark ?? (context.palette.ground.computeLuminance() < 0.5);
     final primary = dark ? const Color(0xFFE8EFF8) : p.textPrimary;
     final secondary = dark ? const Color(0xFF9FB3C8) : p.textSecondary;
     return Column(

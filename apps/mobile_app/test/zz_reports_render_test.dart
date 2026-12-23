@@ -9,10 +9,10 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:astruct/app_state.dart';
 import 'package:astruct/design/system/tokens.dart';
-import 'package:astruct/design/tokens.dart';
 import 'package:astruct/project_store.dart';
 import 'package:astruct/report/report_files.dart';
 import 'package:astruct/reports_screen.dart';
+import 'app_frame.dart';
 
 // The Reports module: one tap makes the whole set for the project that is open.
 Future<void> _loadFonts() async {
@@ -57,10 +57,7 @@ void main() {
       MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: buildAstructTheme(Brightness.light),
-        builder: (context, child) {
-          Sheet.follow(Theme.of(context).brightness);
-          return child ?? const SizedBox.shrink();
-        },
+        builder: appSheetScope,
         home: ReportsScreen(
           root: tmp,
           initial: [

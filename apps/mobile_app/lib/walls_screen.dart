@@ -294,8 +294,8 @@ class _WallsScreenState extends State<WallsScreen> {
           padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
-            color: Sheet.p.review.withValues(alpha: 0.10),
-            border: Border.all(color: Sheet.p.review.withValues(alpha: 0.35)),
+            color: context.palette.review.withValues(alpha: 0.10),
+            border: Border.all(color: context.palette.review.withValues(alpha: 0.35)),
           ),
           child: Text(
             tr(
@@ -306,7 +306,7 @@ class _WallsScreenState extends State<WallsScreen> {
               fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 9.5,
               height: 1.4,
-              color: Sheet.p.review,
+              color: context.palette.review,
             ),
           ),
         ),
@@ -321,7 +321,7 @@ class _WallsScreenState extends State<WallsScreen> {
             fontFamilyFallback: const ['NotoSansArabic'],
             fontSize: 10,
             height: 1.4,
-            color: Sheet.p.muted,
+            color: context.palette.muted,
           ),
         ),
       ],
@@ -393,7 +393,7 @@ class _WallsScreenState extends State<WallsScreen> {
           fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: 9.5,
           height: 1.4,
-          color: Sheet.p.muted,
+          color: context.palette.muted,
         ),
       ),
       const SizedBox(height: 6),
@@ -406,7 +406,7 @@ class _WallsScreenState extends State<WallsScreen> {
           fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: 9.5,
           height: 1.4,
-          color: Sheet.p.muted,
+          color: context.palette.muted,
         ),
       ),
     ];
@@ -416,8 +416,8 @@ class _WallsScreenState extends State<WallsScreen> {
     final selected = i == _selected;
     final status = _statusOf(w);
     final tone = status.startsWith('FAIL')
-        ? Sheet.p.fail
-        : (status.startsWith('REVIEW') ? Sheet.p.review : Sheet.p.pass);
+        ? context.palette.fail
+        : (status.startsWith('REVIEW') ? context.palette.review : context.palette.pass);
     return GestureDetector(
       onTap: () => setState(() {
         _selected = i;
@@ -428,11 +428,11 @@ class _WallsScreenState extends State<WallsScreen> {
         padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
-          color: Sheet.p.fill.withValues(alpha: selected ? 0.07 : 0.03),
+          color: context.palette.fill.withValues(alpha: selected ? 0.07 : 0.03),
           border: Border.all(
             color: selected
                 ? MColors.blue500.withValues(alpha: 0.55)
-                : Sheet.p.fill.withValues(alpha: 0.08),
+                : context.palette.fill.withValues(alpha: 0.08),
           ),
         ),
         child: Column(
@@ -449,7 +449,7 @@ class _WallsScreenState extends State<WallsScreen> {
                       fontFamilyFallback: const ['NotoSansArabic'],
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
-                      color: Sheet.p.ink,
+                      color: context.palette.ink,
                     ),
                   ),
                 ),
@@ -460,7 +460,7 @@ class _WallsScreenState extends State<WallsScreen> {
                       fontFamily: 'Manrope',
                       fontFamilyFallback: const ['NotoSansArabic'],
                       fontSize: 10.5,
-                      color: Sheet.p.ink,
+                      color: context.palette.ink,
                     ),
                   ),
                 ),
@@ -531,7 +531,7 @@ class _WallsScreenState extends State<WallsScreen> {
             fontFamily: 'Manrope',
             fontFamilyFallback: const ['NotoSansArabic'],
             fontSize: 8,
-            color: Sheet.p.muted,
+            color: context.palette.muted,
           ),
         ),
         Text(
@@ -541,7 +541,7 @@ class _WallsScreenState extends State<WallsScreen> {
             fontFamilyFallback: const ['NotoSansArabic'],
             fontSize: 10,
             fontWeight: FontWeight.w600,
-            color: Sheet.p.ink,
+            color: context.palette.ink,
           ),
         ),
       ],
@@ -608,7 +608,7 @@ class _WallsScreenState extends State<WallsScreen> {
             fontFamilyFallback: const ['NotoSansArabic'],
             fontSize: 10,
             height: 1.4,
-            color: Sheet.p.muted,
+            color: context.palette.muted,
           ),
         ),
       ];
@@ -690,7 +690,7 @@ class _WallsScreenState extends State<WallsScreen> {
               fontFamily: 'Manrope',
               fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 9.5,
-              color: Sheet.p.muted,
+              color: context.palette.muted,
             ),
           ),
         ),
@@ -703,7 +703,7 @@ class _WallsScreenState extends State<WallsScreen> {
               fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 9.5,
               fontWeight: FontWeight.w600,
-              color: Sheet.p.ink,
+              color: context.palette.ink,
             ),
           ),
         ),
@@ -715,7 +715,7 @@ class _WallsScreenState extends State<WallsScreen> {
               fontFamily: 'Manrope',
               fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 8.5,
-              color: Sheet.p.muted,
+              color: context.palette.muted,
             ),
           ),
         ),
@@ -728,7 +728,7 @@ class _WallsScreenState extends State<WallsScreen> {
               fontFamily: 'Manrope',
               fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 8,
-              color: Sheet.p.muted.withValues(alpha: 0.8),
+              color: context.palette.muted.withValues(alpha: 0.8),
             ),
           ),
         ),

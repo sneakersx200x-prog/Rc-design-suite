@@ -155,7 +155,7 @@ class _PlanScreenState extends State<PlanScreen> {
                     '${(m.slabThicknessM * 1000).toStringAsFixed(0)}',
                   ],
                 ),
-                style: MTypeSheet.meta.copyWith(
+                style: MTypeSheet.of(context).meta.copyWith(
                   fontFamily: 'Manrope',
                   fontFamilyFallback: ['NotoSansArabic'],
                   height: 1.5,
@@ -184,7 +184,7 @@ class _PlanScreenState extends State<PlanScreen> {
       if (panels.length > 6)
         Text(
           'and ${panels.length - 6} more panels',
-          style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope'),
+          style: MTypeSheet.of(context).meta.copyWith(fontFamily: 'Manrope'),
         ),
       const SizedBox(height: 20),
       SectionLabel(
@@ -242,7 +242,7 @@ class _PlanScreenState extends State<PlanScreen> {
             m.depthM.toStringAsFixed(2),
           ],
         ),
-        style: MTypeSheet.item.copyWith(
+        style: MTypeSheet.of(context).item.copyWith(
           fontFamily: 'Manrope',
           fontFamilyFallback: ['NotoSansArabic'],
           fontSize: 10.5,
@@ -295,7 +295,7 @@ class _PlanScreenState extends State<PlanScreen> {
               tr(
                 'Tap an intersection to take a column off, tap it again to put it back.',
               ),
-              style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope'),
+              style: MTypeSheet.of(context).meta.copyWith(fontFamily: 'Manrope'),
             ),
           ),
         ],
@@ -307,11 +307,11 @@ class _PlanScreenState extends State<PlanScreen> {
           'anything else in this model: in the structure a beam spans to the next column, and the beam engine '
           'does not redistribute that load yet. It is listed here rather than added to a neighbour, because a '
           'redistributed number would be an assumption.',
-          style: MTypeSheet.meta.copyWith(
+          style: MTypeSheet.of(context).meta.copyWith(
             fontFamily: 'Manrope',
             fontFamilyFallback: ['NotoSansArabic'],
             height: 1.45,
-            color: Sheet.p.fail,
+            color: context.palette.fail,
           ),
         ),
       ],
@@ -339,7 +339,7 @@ class _PlanScreenState extends State<PlanScreen> {
             fontFamily: 'Manrope',
             fontFamilyFallback: ['NotoSansArabic'],
             fontSize: 11,
-            color: Sheet.p.fail,
+            color: context.palette.fail,
           ),
         ),
       ],
@@ -350,7 +350,7 @@ class _PlanScreenState extends State<PlanScreen> {
             width: 66,
             child: Text(
               tr('Floors'),
-              style: MTypeSheet.item.copyWith(
+              style: MTypeSheet.of(context).item.copyWith(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: ['NotoSansArabic'],
                 fontSize: 11,
@@ -364,12 +364,12 @@ class _PlanScreenState extends State<PlanScreen> {
               onChanged: (_) => setState(_record),
               textAlign: TextAlign.center,
               keyboardType: TextInputType.number,
-              style: MTypeSheet.value.copyWith(
+              style: MTypeSheet.of(context).value.copyWith(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: ['NotoSansArabic'],
                 fontSize: 14,
               ),
-              decoration: _fieldDecoration(),
+              decoration: _fieldDecoration(context.palette),
             ),
           ),
           const SizedBox(width: 14),
@@ -377,7 +377,7 @@ class _PlanScreenState extends State<PlanScreen> {
             width: 96,
             child: Text(
               tr('Storey height'),
-              style: MTypeSheet.item.copyWith(
+              style: MTypeSheet.of(context).item.copyWith(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: ['NotoSansArabic'],
                 fontSize: 11,
@@ -393,16 +393,16 @@ class _PlanScreenState extends State<PlanScreen> {
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
-              style: MTypeSheet.value.copyWith(
+              style: MTypeSheet.of(context).value.copyWith(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: ['NotoSansArabic'],
                 fontSize: 14,
               ),
-              decoration: _fieldDecoration(),
+              decoration: _fieldDecoration(context.palette),
             ),
           ),
           const SizedBox(width: 6),
-          Text(tr('m'), style: MTypeSheet.unit.copyWith(fontFamily: 'Manrope')),
+          Text(tr('m'), style: MTypeSheet.of(context).unit.copyWith(fontFamily: 'Manrope')),
         ],
       ),
       const SizedBox(height: 18),
@@ -410,12 +410,12 @@ class _PlanScreenState extends State<PlanScreen> {
         height: 260,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
-          color: Sheet.p.fill.withValues(alpha: 0.03),
-          border: Border.all(color: Sheet.p.fill.withValues(alpha: 0.10)),
+          color: context.palette.fill.withValues(alpha: 0.03),
+          border: Border.all(color: context.palette.fill.withValues(alpha: 0.10)),
         ),
         padding: const EdgeInsets.all(14),
         child: CustomPaint(
-          painter: _PlanPainter(m),
+          painter: _PlanPainter(m, context.palette),
           child: const SizedBox.expand(),
         ),
       ),
@@ -424,7 +424,7 @@ class _PlanScreenState extends State<PlanScreen> {
         '${sizePair(m.widthM.toStringAsFixed(1), m.depthM.toStringAsFixed(1))} m  ·  ${m.planAreaM2.toStringAsFixed(1)} m² plan  ·  '
         '${m.floors} floors at ${m.storeyHeightM.toStringAsFixed(1)} m = ${m.heightM.toStringAsFixed(1)} m  ·  '
         'design load ${m.designLoadKnm2.toStringAsFixed(3)} kN/m²',
-        style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope'),
+        style: MTypeSheet.of(context).meta.copyWith(fontFamily: 'Manrope'),
       ),
       const SizedBox(height: 20),
       SectionLabel('WHAT EACH COLUMN CARRIES', trailing: 'OWN ENGINE'),
@@ -439,7 +439,7 @@ class _PlanScreenState extends State<PlanScreen> {
       const SizedBox(height: 8),
       Text(
         'Tributary areas sum to ${cols.fold(0.0, (a, c) => a + c.tributaryM2).toStringAsFixed(2)} m² against a plan of ${m.planAreaM2.toStringAsFixed(2)} m².',
-        style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope'),
+        style: MTypeSheet.of(context).meta.copyWith(fontFamily: 'Manrope'),
       ),
     ];
   }
@@ -472,7 +472,7 @@ class _ElementRow extends StatelessWidget {
                 width: 44,
                 child: Text(
                   id,
-                  style: MTypeSheet.value.copyWith(
+                  style: MTypeSheet.of(context).value.copyWith(
                     fontFamily: 'Manrope',
                     fontFamilyFallback: ['NotoSansArabic'],
                     fontSize: 13,
@@ -482,7 +482,7 @@ class _ElementRow extends StatelessWidget {
               Expanded(
                 child: Text(
                   title,
-                  style: MTypeSheet.item.copyWith(
+                  style: MTypeSheet.of(context).item.copyWith(
                     fontFamily: 'Manrope',
                     fontFamilyFallback: ['NotoSansArabic'],
                     fontSize: 11,
@@ -491,7 +491,7 @@ class _ElementRow extends StatelessWidget {
               ),
               Text(
                 value,
-                style: MTypeSheet.value.copyWith(
+                style: MTypeSheet.of(context).value.copyWith(
                   fontFamily: 'Manrope',
                   fontFamilyFallback: ['NotoSansArabic'],
                   fontSize: 15,
@@ -503,14 +503,14 @@ class _ElementRow extends StatelessWidget {
                   padding: const EdgeInsets.only(left: 6),
                   child: Text(
                     unit,
-                    style: MTypeSheet.unit.copyWith(fontFamily: 'Manrope'),
+                    style: MTypeSheet.of(context).unit.copyWith(fontFamily: 'Manrope'),
                   ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 3),
-          Text(detail, style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope')),
+          Text(detail, style: MTypeSheet.of(context).meta.copyWith(fontFamily: 'Manrope')),
         ],
       ),
     );
@@ -528,14 +528,14 @@ class _ElementRow extends StatelessWidget {
   }
 }
 
-InputDecoration _fieldDecoration() => InputDecoration(
+InputDecoration _fieldDecoration(SheetPalette p) => InputDecoration(
   isDense: true,
   contentPadding: const EdgeInsets.symmetric(vertical: 8),
   filled: true,
-  fillColor: Sheet.p.fill.withValues(alpha: 0.05),
+  fillColor: p.fill.withValues(alpha: 0.05),
   border: OutlineInputBorder(
     borderRadius: BorderRadius.circular(8),
-    borderSide: BorderSide(color: Sheet.p.fill.withValues(alpha: 0.12)),
+    borderSide: BorderSide(color: p.fill.withValues(alpha: 0.12)),
   ),
 );
 
@@ -559,7 +559,7 @@ class _SpanRow extends StatelessWidget {
           width: 66,
           child: Text(
             label,
-            style: MTypeSheet.item.copyWith(
+            style: MTypeSheet.of(context).item.copyWith(
               fontFamily: 'Manrope',
               fontFamilyFallback: ['NotoSansArabic'],
               fontSize: 11,
@@ -576,7 +576,7 @@ class _SpanRow extends StatelessWidget {
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
-              style: MTypeSheet.value.copyWith(
+              style: MTypeSheet.of(context).value.copyWith(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: ['NotoSansArabic'],
                 fontSize: 14,
@@ -585,11 +585,11 @@ class _SpanRow extends StatelessWidget {
                 isDense: true,
                 contentPadding: const EdgeInsets.symmetric(vertical: 8),
                 filled: true,
-                fillColor: Sheet.p.fill.withValues(alpha: 0.05),
+                fillColor: context.palette.fill.withValues(alpha: 0.05),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
                   borderSide: BorderSide(
-                    color: Sheet.p.fill.withValues(alpha: 0.12),
+                    color: context.palette.fill.withValues(alpha: 0.12),
                   ),
                 ),
               ),
@@ -599,7 +599,7 @@ class _SpanRow extends StatelessWidget {
         ],
         IconButton(
           onPressed: onAdd,
-          icon: Icon(Icons.add, size: 16, color: Sheet.p.muted),
+          icon: Icon(Icons.add, size: 16, color: context.palette.muted),
           padding: EdgeInsets.zero,
           constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
         ),
@@ -637,18 +637,18 @@ class _ColumnRow extends StatelessWidget {
                 width: 44,
                 child: Text(
                   c.id,
-                  style: MTypeSheet.value.copyWith(
+                  style: MTypeSheet.of(context).value.copyWith(
                     fontFamily: 'Manrope',
                     fontFamilyFallback: ['NotoSansArabic'],
                     fontSize: 14,
-                    color: Sheet.p.ink,
+                    color: context.palette.ink,
                   ),
                 ),
               ),
               Expanded(
                 child: Text(
                   '${c.kind}  ·  ${c.tributaryM2.toStringAsFixed(2)} m²',
-                  style: MTypeSheet.item.copyWith(
+                  style: MTypeSheet.of(context).item.copyWith(
                     fontFamily: 'Manrope',
                     fontFamilyFallback: ['NotoSansArabic'],
                     fontSize: 11,
@@ -657,7 +657,7 @@ class _ColumnRow extends StatelessWidget {
               ),
               Text(
                 base.toStringAsFixed(1),
-                style: MTypeSheet.value.copyWith(
+                style: MTypeSheet.of(context).value.copyWith(
                   fontFamily: 'Manrope',
                   fontFamilyFallback: ['NotoSansArabic'],
                   fontSize: 16,
@@ -669,7 +669,7 @@ class _ColumnRow extends StatelessWidget {
                   padding: const EdgeInsets.only(left: 6),
                   child: Text(
                     tr('kN'),
-                    style: MTypeSheet.unit.copyWith(fontFamily: 'Manrope'),
+                    style: MTypeSheet.of(context).unit.copyWith(fontFamily: 'Manrope'),
                   ),
                 ),
               ),
@@ -678,7 +678,7 @@ class _ColumnRow extends StatelessWidget {
           const SizedBox(height: 3),
           Text(
             '$floors floors × ${perFloor.toStringAsFixed(1)} kN, so ${base.toStringAsFixed(1)} kN at the base',
-            style: MTypeSheet.meta.copyWith(
+            style: MTypeSheet.of(context).meta.copyWith(
               fontFamily: 'Manrope',
               fontFamilyFallback: ['NotoSansArabic'],
               color: const Color(0xFF8CA0B8),
@@ -691,10 +691,10 @@ class _ColumnRow extends StatelessWidget {
                 : differs
                 ? 'his schedule says ${his.toStringAsFixed(2)} m² for ${c.id}'
                 : 'his schedule says the same: ${his.toStringAsFixed(2)} m²',
-            style: MTypeSheet.meta.copyWith(
+            style: MTypeSheet.of(context).meta.copyWith(
               fontFamily: 'Manrope',
               fontFamilyFallback: ['NotoSansArabic'],
-              color: differs ? Sheet.p.review : Sheet.p.mutedDeep,
+              color: differs ? context.palette.review : context.palette.mutedDeep,
             ),
           ),
         ],
@@ -735,8 +735,12 @@ class _PlanInk {
 }
 
 class _PlanPainter extends CustomPainter {
-  _PlanPainter(this.m);
+  _PlanPainter(this.m, this.pal);
   final BuildingModel m;
+
+  /// The palette the plan is drawn in, handed in by the widget that builds
+  /// it: a painter has no context to read one from.
+  final SheetPalette pal;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -750,11 +754,11 @@ class _PlanPainter extends CustomPainter {
         Offset(ox + x * scale, oy + (d - y) * scale);
 
     // Every colour on the plan is decided here, once, from the page palette.
-    // The fill used to be Sheet.p.fill at 5 percent, which is the dark theme's
+    // The fill used to be context.palette.fill at 5 percent, which is the dark theme's
     // surface colour: on paper the drawing was a solid navy block with white
     // dots in it. One place, derived from the palette, is the same rule the 3D
     // viewport follows, so a theme change cannot leave the drawing behind.
-    final ink = _PlanInk.of(Sheet.p);
+    final ink = _PlanInk.of(pal);
     final line = Paint()
       ..color = ink.grid
       ..strokeWidth = 1;

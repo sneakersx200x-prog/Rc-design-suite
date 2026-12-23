@@ -7,9 +7,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astruct/design/system/tokens.dart';
-import 'package:astruct/design/tokens.dart';
 import 'package:astruct/wall_editor.dart';
 import 'package:astruct/walls_screen.dart';
+import 'app_frame.dart';
 
 // The editor as it renders, and the walls list with its way in.
 
@@ -35,12 +35,16 @@ void main() {
       : Directory.systemTemp.createTempSync('astruct-shot');
 
   testWidgets('the wall editor, empty', (tester) async {
-    Sheet.follow(Brightness.light);
+    
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(MaterialApp(
       debugShowCheckedModeBanner: false,
+      builder: (context, child) => sheetScopeFor(
+        Theme.of(context).brightness,
+        child,
+      ),
       theme: buildAstructTheme(Brightness.light),
       home: const Scaffold(
         body: Center(child: WallEditorSheet(defaultId: 'W1')),
@@ -54,12 +58,16 @@ void main() {
   });
 
   testWidgets('the walls list, dragged to its add button', (tester) async {
-    Sheet.follow(Brightness.dark);
+    
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(MaterialApp(
       debugShowCheckedModeBanner: false,
+      builder: (context, child) => sheetScopeFor(
+        Theme.of(context).brightness,
+        child,
+      ),
       theme: buildAstructTheme(Brightness.dark),
       home: const WallsScreen(),
     ));

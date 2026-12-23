@@ -39,8 +39,8 @@ class BuildingScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      backgroundColor: Sheet.p.asPalette.surface,
-      foregroundColor: Sheet.p.asPalette.textPrimary,
+      backgroundColor: context.palette.asPalette.surface,
+      foregroundColor: context.palette.asPalette.textPrimary,
       elevation: 0,
       title: Text(
         tr('The building in 3D'),
@@ -339,7 +339,7 @@ class _BuildingModelViewState extends State<BuildingModelView> {
     // The block takes its colours from the sheet it sits on, not from the
     // Material theme: the two can disagree, and when they did the 3D drew the
     // light palette inside the dark sheet.
-    final p = Sheet.p.asPalette;
+    final p = context.palette.asPalette;
     final design = _design.design;
     final markers = _markers(design, p);
 
@@ -504,7 +504,7 @@ class _BuildingModelViewState extends State<BuildingModelView> {
                   fontFamilyFallback: ['NotoSansArabic'],
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
-                  color: Sheet.p.review,
+                  color: context.palette.review,
                 ),
               ),
             ),

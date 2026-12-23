@@ -101,7 +101,7 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
       title: tr('Frame loads'),
       subtitle: tr('LOAD CALCULATION / THE FRAME IS FED BY THIS'),
       stateWord: tr('OWN ENGINE'),
-      stateColor: Sheet.p.brand,
+      stateColor: context.palette.brand,
       tabs: [tr('LOADS')],
       tabIndex: 0,
       onTab: (_) {},
@@ -113,12 +113,12 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
-              border: Border.all(color: Sheet.p.hairline),
+              border: Border.all(color: context.palette.hairline),
               borderRadius: BorderRadius.circular(999),
             ),
             child: Text(
               tr('Actions'),
-              style: MTypeSheet.meta.copyWith(color: Sheet.p.brand),
+              style: MTypeSheet.of(context).meta.copyWith(color: context.palette.brand),
             ),
           ),
         ),
@@ -130,18 +130,18 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(tr('Heaviest joint'), style: MTypeSheet.meta),
+                  Text(tr('Heaviest joint'), style: MTypeSheet.of(context).meta),
                   Text(
                     heaviest == null
                         ? '—'
                         : '${heaviest.loadKN.toStringAsFixed(1)} ${tr('kN')}',
-                    style: MTypeSheet.value,
+                    style: MTypeSheet.of(context).value,
                   ),
                   Text(
                     heaviest == null
                         ? ''
                         : '${heaviest.name}  ·  ${tr('factored')}',
-                    style: MTypeSheet.unit,
+                    style: MTypeSheet.of(context).unit,
                   ),
                 ],
               ),
@@ -152,15 +152,15 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
                 children: [
                   Text(
                     tr('Total factored on the grid'),
-                    style: MTypeSheet.meta,
+                    style: MTypeSheet.of(context).meta,
                   ),
                   Text(
                     '${result.totalFactoredKnm.toStringAsFixed(1)} ${tr('kN/m')}',
-                    style: MTypeSheet.value,
+                    style: MTypeSheet.of(context).value,
                   ),
                   Text(
                     '${result.lines.length} ${tr('beam lines')}',
-                    style: MTypeSheet.unit,
+                    style: MTypeSheet.of(context).unit,
                   ),
                 ],
               ),
@@ -189,11 +189,11 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
         Row(
           children: [
             Expanded(
-              child: Text(tr('Slab on the frame'), style: MTypeSheet.item),
+              child: Text(tr('Slab on the frame'), style: MTypeSheet.of(context).item),
             ),
             Text(
               '${result.appliedSlabKN.toStringAsFixed(1)} ${tr('kN')}',
-              style: MTypeSheet.value,
+              style: MTypeSheet.of(context).value,
             ),
             const SizedBox(width: 8),
             SizedBox(
@@ -205,7 +205,7 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
                       : '${result.balancePercent > 0 ? '+' : ''}${result.balancePercent.toStringAsFixed(2)}%',
                   result.expectedSlabKN.toStringAsFixed(1),
                 ]),
-                style: MTypeSheet.unit,
+                style: MTypeSheet.of(context).unit,
                 textAlign: TextAlign.right,
               ),
             ),
@@ -221,7 +221,7 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
               _num(result.appliedSlabKN.toStringAsFixed(1)),
             ],
           ),
-          style: MTypeSheet.unit.copyWith(height: 1.35),
+          style: MTypeSheet.of(context).unit.copyWith(height: 1.35),
         ),
         const SizedBox(height: 18),
         SectionLabel(tr('THE COMBINATION'), trailing: tr('as shown')),
@@ -234,7 +234,7 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
             inputs.deadFactor.toStringAsFixed(2),
             inputs.liveFactor.toStringAsFixed(2),
           ]),
-          style: MTypeSheet.unit,
+          style: MTypeSheet.of(context).unit,
         ),
         const SizedBox(height: 18),
         SectionLabel(tr('THE LINES'), trailing: tr('one line per beam')),
@@ -249,9 +249,9 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
         Container(
           height: 288,
           decoration: BoxDecoration(
-            color: Sheet.p.fill.withValues(alpha: 0.04),
+            color: context.palette.fill.withValues(alpha: 0.04),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Sheet.p.hairline),
+            border: Border.all(color: context.palette.hairline),
           ),
           padding: const EdgeInsets.all(10),
           child: CustomPaint(
@@ -259,9 +259,9 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
               lines: xLines,
               storeys: model.floors,
               inputs: inputs,
-              ink: Sheet.p.ink,
-              soft: Sheet.p.muted,
-              accent: Sheet.p.brand,
+              ink: context.palette.ink,
+              soft: context.palette.muted,
+              accent: context.palette.brand,
               titleText: trf('{0} spans · {1} storeys', [
                 _num('${xLines.length}'),
                 _num('${model.floors}'),
@@ -285,7 +285,7 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
             'separately. Each field above is editable and every edit re-runs the calculation and the '
             'frame with it.',
           ),
-          style: MTypeSheet.unit.copyWith(height: 1.4),
+          style: MTypeSheet.of(context).unit.copyWith(height: 1.4),
         ),
       ],
     );
@@ -308,13 +308,13 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
       padding: const EdgeInsets.only(bottom: 8),
       child: Row(
         children: [
-          Expanded(child: Text(spec.$1, style: MTypeSheet.item)),
+          Expanded(child: Text(spec.$1, style: MTypeSheet.of(context).item)),
           SizedBox(
             width: 78,
             child: TextField(
               controller: _edits[key],
               textAlign: TextAlign.right,
-              style: MTypeSheet.item,
+              style: MTypeSheet.of(context).item,
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
@@ -330,7 +330,7 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
             width: 44,
             child: Text(
               spec.$2,
-              style: MTypeSheet.unit,
+              style: MTypeSheet.of(context).unit,
               textAlign: TextAlign.right,
             ),
           ),
@@ -343,10 +343,10 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
     padding: const EdgeInsets.only(bottom: 4),
     child: Row(
       children: [
-        Expanded(child: Text(label, style: MTypeSheet.item)),
+        Expanded(child: Text(label, style: MTypeSheet.of(context).item)),
         Text(
           '${factor.toStringAsFixed(2)} × ${total.toStringAsFixed(1)}',
-          style: MTypeSheet.unit,
+          style: MTypeSheet.of(context).unit,
         ),
         const SizedBox(width: 10),
         SizedBox(
@@ -354,7 +354,7 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
           child: Text(
             '${(factor * total).toStringAsFixed(1)} kN/m',
             textAlign: TextAlign.right,
-            style: MTypeSheet.value.copyWith(fontSize: 13),
+            style: MTypeSheet.of(context).value.copyWith(fontSize: 13),
           ),
         ),
       ],
@@ -386,14 +386,14 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
           width: 52,
           child: Text(
             l.name,
-            style: MTypeSheet.item.copyWith(fontWeight: FontWeight.w700),
+            style: MTypeSheet.of(context).item.copyWith(fontWeight: FontWeight.w700),
           ),
         ),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(_axisLabel(l), style: MTypeSheet.meta),
+              Text(_axisLabel(l), style: MTypeSheet.of(context).meta),
               const SizedBox(height: 1),
               Text(
                 trf(
@@ -406,7 +406,7 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
                     _num(l.liveKnm.toStringAsFixed(1)),
                   ],
                 ),
-                style: MTypeSheet.unit,
+                style: MTypeSheet.of(context).unit,
               ),
             ],
           ),
@@ -417,9 +417,9 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
           children: [
             Text(
               l.factoredKnm(inputs).toStringAsFixed(1),
-              style: MTypeSheet.value.copyWith(fontSize: 13),
+              style: MTypeSheet.of(context).value.copyWith(fontSize: 13),
             ),
-            Text(tr('wu kN/m'), style: MTypeSheet.meta),
+            Text(tr('wu kN/m'), style: MTypeSheet.of(context).meta),
           ],
         ),
       ],

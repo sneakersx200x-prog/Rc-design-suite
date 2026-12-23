@@ -328,9 +328,9 @@ class BeamDiagramCard extends StatelessWidget {
       decoration: BoxDecoration(
         // The diagram card is a card like any other: the palette's surface and
         // its hairline, so it is white on paper and raised on navy.
-        color: Sheet.p.card,
+        color: context.palette.card,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Sheet.p.hairline),
+        border: Border.all(color: context.palette.hairline),
       ),
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
       child: Column(
@@ -341,7 +341,7 @@ class BeamDiagramCard extends StatelessWidget {
               Text(
                 name,
                 style: TextStyle(
-                  color: Sheet.p.ink,
+                  color: context.palette.ink,
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
                 ),
@@ -349,44 +349,44 @@ class BeamDiagramCard extends StatelessWidget {
               const SizedBox(width: 8),
               Text(
                 '$spans m',
-                style: TextStyle(color: Sheet.p.muted, fontSize: 11),
+                style: TextStyle(color: context.palette.muted, fontSize: 11),
               ),
               const Spacer(),
               Text(
                 '${widthMm.toStringAsFixed(0)} x ${depthMm.toStringAsFixed(0)}',
-                style: TextStyle(color: Sheet.p.muted, fontSize: 11),
+                style: TextStyle(color: context.palette.muted, fontSize: 11),
               ),
             ],
           ),
           const SizedBox(height: 2),
           Text(
             '${w.toStringAsFixed(1)} kN/m over every span, from the model',
-            style: TextStyle(color: Sheet.p.muted, fontSize: 11),
+            style: TextStyle(color: context.palette.muted, fontSize: 11),
           ),
           const SizedBox(height: 6),
           SizedBox(height: 300, child: ContinuousBeamDiagrams(result: result)),
           const SizedBox(height: 8),
-          _row('Max sagging', '${result.maxSagging.toStringAsFixed(1)} kN.m'),
-          _row('Max hogging', '${result.maxHogging.toStringAsFixed(1)} kN.m'),
-          _row(
+          _row(context.palette, 'Max sagging', '${result.maxSagging.toStringAsFixed(1)} kN.m'),
+          _row(context.palette, 'Max hogging', '${result.maxHogging.toStringAsFixed(1)} kN.m'),
+          _row(context.palette, 
             'Design moment',
             '${result.designMoment.toStringAsFixed(1)} kN.m',
           ),
-          _row(
+          _row(context.palette, 
             'Design shear at face',
             '${(designShearKN ?? result.designShearAtFace(0.5)).toStringAsFixed(1)} kN',
           ),
-          _row(
+          _row(context.palette, 
             'Shear, moment case',
             '${result.designShearAtFace(0.5).toStringAsFixed(1)} kN at the face',
           ),
-          _row(
+          _row(context.palette, 
             'Largest reaction',
             '${result.designShear.toStringAsFixed(1)} kN',
           ),
-          _row('Load on the beam', '${_totalLoad.toStringAsFixed(1)} kN'),
-          _row('Sum of reactions', '${_sumReactions.toStringAsFixed(1)} kN'),
-          _row('Fire', fireLine),
+          _row(context.palette, 'Load on the beam', '${_totalLoad.toStringAsFixed(1)} kN'),
+          _row(context.palette, 'Sum of reactions', '${_sumReactions.toStringAsFixed(1)} kN'),
+          _row(context.palette, 'Fire', fireLine),
         ],
       ),
     );
@@ -404,20 +404,20 @@ class BeamDiagramCard extends StatelessWidget {
 
   double get _sumReactions => result.reactions.fold<double>(0, (a, b) => a + b);
 
-  Widget _row(String k, String v) => Padding(
+  Widget _row(SheetPalette p, String k, String v) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 2),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SizedBox(
           width: 104,
-          child: Text(k, style: TextStyle(color: Sheet.p.muted, fontSize: 11)),
+          child: Text(k, style: TextStyle(color: p.muted, fontSize: 11)),
         ),
         Expanded(
           child: Text(
             v,
             textAlign: TextAlign.right,
-            style: TextStyle(color: Sheet.p.ink, fontSize: 11),
+            style: TextStyle(color: p.ink, fontSize: 11),
           ),
         ),
       ],

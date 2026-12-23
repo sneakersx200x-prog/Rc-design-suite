@@ -29,9 +29,9 @@ class SlabDrawing extends StatelessWidget {
     final total = scheduleTotal(rows, design.shortSpan * design.longSpan);
     return Container(
       decoration: BoxDecoration(
-        color: Sheet.p.fill.withValues(alpha: 0.04),
+        color: context.palette.fill.withValues(alpha: 0.04),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Sheet.p.hairline),
+        border: Border.all(color: context.palette.hairline),
       ),
       padding: const EdgeInsets.all(10),
       child: Column(
@@ -51,10 +51,10 @@ class SlabDrawing extends StatelessWidget {
                 topLong: b[3],
                 topShortLengthMm: rows[1].cutMm,
                 topLongLengthMm: rows[3].cutMm,
-                ink: Sheet.p.ink,
-                soft: Sheet.p.muted,
-                bar: Sheet.p.brand,
-                top: Sheet.p.review,
+                ink: context.palette.ink,
+                soft: context.palette.muted,
+                bar: context.palette.brand,
+                top: context.palette.review,
               ),
             ),
           ),
@@ -65,14 +65,14 @@ class SlabDrawing extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(child: _shapeCell(rows[i])),
+                Expanded(child: _shapeCell(context.palette, rows[i])),
                 const SizedBox(width: 10),
-                Expanded(child: _shapeCell(rows[i + 1])),
+                Expanded(child: _shapeCell(context.palette, rows[i + 1])),
               ],
             ),
             const SizedBox(height: 10),
           ],
-          _schedule(rows, total),
+          _schedule(context.palette, rows, total),
         ],
       ),
     );
@@ -80,7 +80,7 @@ class SlabDrawing extends StatelessWidget {
 
   /// One mark: the call, the shape drawn at a size that leaves room for its
   /// dimension text, the cut length under it, and where the bar sits.
-  Widget _shapeCell(SlabBarRow r) {
+  Widget _shapeCell(SheetPalette p, SlabBarRow r) {
     final top = r.mark == 'B2' || r.mark == 'B4';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -107,7 +107,7 @@ class SlabDrawing extends StatelessWidget {
                   fontFamily: _family,
                   fontFamilyFallback: _fallback,
                   fontSize: 10,
-                  color: Sheet.p.muted,
+                  color: p.muted,
                 ),
               ),
             ),
@@ -120,7 +120,7 @@ class SlabDrawing extends StatelessWidget {
           child: CustomPaint(
             painter: BarShapePainter(
               hook: r.shape == BarShape.hookedBoth ? 1 : 0,
-              color: top ? Sheet.p.review : Sheet.p.brand,
+              color: top ? p.review : p.brand,
             ),
           ),
         ),
@@ -132,7 +132,7 @@ class SlabDrawing extends StatelessWidget {
             fontFamilyFallback: _fallback,
             fontSize: 12,
             fontWeight: FontWeight.w700,
-            color: Sheet.p.ink,
+            color: p.ink,
           ),
         ),
         Text(
@@ -141,7 +141,7 @@ class SlabDrawing extends StatelessWidget {
             fontFamily: _family,
             fontFamilyFallback: _fallback,
             fontSize: 9.5,
-            color: Sheet.p.muted,
+            color: p.muted,
           ),
         ),
       ],
@@ -151,7 +151,11 @@ class SlabDrawing extends StatelessWidget {
   /// His sheet's schedule, in his order: mark, bar, shape, cut length, number,
   /// weight. The number is the one the drawing prints for that mark, so the two
   /// cannot disagree.
-  Widget _schedule(List<SlabBarRow> rows, SlabScheduleTotal total) {
+  Widget _schedule(
+    SheetPalette p,
+    List<SlabBarRow> rows,
+    SlabScheduleTotal total,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -177,7 +181,7 @@ class SlabDrawing extends StatelessWidget {
             fontFamilyFallback: _fallback,
             fontSize: 9,
             height: 1.45,
-            color: Sheet.p.muted,
+            color: p.muted,
           ),
         ),
         const SizedBox(height: 6),
@@ -195,7 +199,7 @@ class SlabDrawing extends StatelessWidget {
             fontFamilyFallback: _fallback,
             fontSize: 9,
             height: 1.45,
-            color: Sheet.p.review,
+            color: p.review,
           ),
         ),
       ],

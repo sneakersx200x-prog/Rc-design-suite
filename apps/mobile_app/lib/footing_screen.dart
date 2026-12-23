@@ -129,7 +129,7 @@ class _FootingScreenState extends State<FootingScreen> {
           fontFamilyFallback: ['NotoSansArabic'],
           fontSize: 9.5,
           height: 1.4,
-          color: Sheet.p.muted,
+          color: context.palette.muted,
         ),
       ),
     ];
@@ -143,7 +143,7 @@ class _FootingScreenState extends State<FootingScreen> {
 
   Widget _footingRow(int i, FootingResult f) {
     final selected = i == _selected;
-    final tone = f.utilisation > 1.0 ? Sheet.p.fail : Sheet.p.review;
+    final tone = f.utilisation > 1.0 ? context.palette.fail : context.palette.review;
     return GestureDetector(
       onTap: () => setState(() {
         _selected = i;
@@ -154,11 +154,11 @@ class _FootingScreenState extends State<FootingScreen> {
         padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
-          color: Sheet.p.fill.withValues(alpha: selected ? 0.07 : 0.03),
+          color: context.palette.fill.withValues(alpha: selected ? 0.07 : 0.03),
           border: Border.all(
             color: selected
                 ? MColors.blue500.withValues(alpha: 0.55)
-                : Sheet.p.fill.withValues(alpha: 0.08),
+                : context.palette.fill.withValues(alpha: 0.08),
           ),
         ),
         child: Row(
@@ -173,7 +173,7 @@ class _FootingScreenState extends State<FootingScreen> {
                   fontFamilyFallback: ['NotoSansArabic'],
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
-                  color: Sheet.p.ink,
+                  color: context.palette.ink,
                 ),
               ),
             ),
@@ -187,7 +187,7 @@ class _FootingScreenState extends State<FootingScreen> {
                       fontFamily: 'Manrope',
                       fontFamilyFallback: ['NotoSansArabic'],
                       fontSize: 10.5,
-                      color: Sheet.p.inkSoft,
+                      color: context.palette.inkSoft,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -202,7 +202,7 @@ class _FootingScreenState extends State<FootingScreen> {
                       fontFamilyFallback: ['NotoSansArabic'],
                       fontSize: 8.5,
                       letterSpacing: 0.5,
-                      color: Sheet.p.mutedDeep,
+                      color: context.palette.mutedDeep,
                     ),
                   ),
                 ],
@@ -247,7 +247,7 @@ class _FootingScreenState extends State<FootingScreen> {
           fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: 9.5,
           height: 1.45,
-          color: Sheet.p.muted,
+          color: context.palette.muted,
         ),
       ),
     ];
@@ -259,9 +259,9 @@ class _FootingScreenState extends State<FootingScreen> {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       decoration: BoxDecoration(
-        color: Sheet.p.fill.withValues(alpha: 0.03),
+        color: context.palette.fill.withValues(alpha: 0.03),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Sheet.p.fill.withValues(alpha: 0.08)),
+        border: Border.all(color: context.palette.fill.withValues(alpha: 0.08)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -275,7 +275,7 @@ class _FootingScreenState extends State<FootingScreen> {
                   fontFamilyFallback: const ['NotoSansArabic'],
                   fontSize: 11.5,
                   fontWeight: FontWeight.w700,
-                  color: Sheet.p.ink,
+                  color: context.palette.ink,
                 ),
               ),
               const SizedBox(width: 8),
@@ -285,7 +285,7 @@ class _FootingScreenState extends State<FootingScreen> {
                   FootingType.edge => 'edge',
                   FootingType.corner => 'corner',
                 }),
-                style: TextStyle(fontSize: 9.5, color: Sheet.p.muted),
+                style: TextStyle(fontSize: 9.5, color: context.palette.muted),
               ),
               const Spacer(),
               if (r != null)
@@ -296,7 +296,7 @@ class _FootingScreenState extends State<FootingScreen> {
                   style: TextStyle(
                     fontFamily: 'Manrope',
                     fontSize: 10,
-                    color: Sheet.p.inkSoft,
+                    color: context.palette.inkSoft,
                   ),
                 ),
             ],
@@ -348,12 +348,12 @@ class _FootingScreenState extends State<FootingScreen> {
           fontFamily: 'Manrope',
           fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: 12,
-          color: Sheet.p.ink,
+          color: context.palette.ink,
         ),
         decoration: InputDecoration(
           labelText: label,
           isDense: true,
-          labelStyle: TextStyle(fontSize: 9, color: Sheet.p.muted),
+          labelStyle: TextStyle(fontSize: 9, color: context.palette.muted),
           border: const OutlineInputBorder(),
           contentPadding: const EdgeInsets.symmetric(
             horizontal: 8,
@@ -375,7 +375,7 @@ class _FootingScreenState extends State<FootingScreen> {
       const SizedBox(height: 10),
       Container(
         height: 190,
-        decoration: sheetCard(),
+        decoration: sheetCard(context.palette),
         padding: const EdgeInsets.all(6),
         child: FootingSectionDrawing(
           sizeBM: f.sizeBM,
@@ -440,8 +440,8 @@ class _FootingScreenState extends State<FootingScreen> {
         label: 'Utilisation',
         value: f.utilisation.toStringAsFixed(3),
         state: f.utilisation > 1.0 ? 'OVER 1.0' : 'UNDER 1.0',
-        stateColor: f.utilisation > 1.0 ? Sheet.p.fail : Sheet.p.review,
-        valueColor: f.utilisation > 1.0 ? Sheet.p.fail : null,
+        stateColor: f.utilisation > 1.0 ? context.palette.fail : context.palette.review,
+        valueColor: f.utilisation > 1.0 ? context.palette.fail : null,
       ),
       const SizedBox(height: 16),
       const SectionLabel('THICKNESS AND STEEL', trailing: 'OWN ENGINE'),

@@ -47,8 +47,8 @@ class _PileCapScreenState extends State<PileCapScreen> {
   }
 
   Color get _tone {
-    if (r.overLimit > 0) return Sheet.p.fail;
-    if (r.notComputed > 0) return Sheet.p.review;
+    if (r.overLimit > 0) return context.palette.fail;
+    if (r.notComputed > 0) return context.palette.review;
     return MColors.blue500;
   }
 
@@ -60,8 +60,8 @@ class _PileCapScreenState extends State<PileCapScreen> {
 
   Color _verdictColor(CapVerdict v) => switch (v) {
     CapVerdict.withinLimit => MColors.blue500,
-    CapVerdict.overLimit => Sheet.p.fail,
-    CapVerdict.notComputed => Sheet.p.review,
+    CapVerdict.overLimit => context.palette.fail,
+    CapVerdict.notComputed => context.palette.review,
     CapVerdict.notApplicable => const Color(0xFF6F8298),
   };
 
@@ -137,7 +137,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
           fontFamily: 'Manrope',
           fontFamilyFallback: ['NotoSansArabic'],
           fontSize: 9.5,
-          color: Sheet.p.muted,
+          color: context.palette.muted,
         ),
       ),
     ];
@@ -152,8 +152,8 @@ class _PileCapScreenState extends State<PileCapScreen> {
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
-        color: Sheet.p.fill.withValues(alpha: 0.03),
-        border: Border.all(color: Sheet.p.fill.withValues(alpha: 0.08)),
+        color: context.palette.fill.withValues(alpha: 0.03),
+        border: Border.all(color: context.palette.fill.withValues(alpha: 0.08)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -168,7 +168,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
                     fontFamilyFallback: ['NotoSansArabic'],
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
-                    color: Sheet.p.ink,
+                    color: context.palette.ink,
                   ),
                 ),
               ),
@@ -201,8 +201,8 @@ class _PileCapScreenState extends State<PileCapScreen> {
               fontSize: 12,
               fontWeight: FontWeight.w700,
               color: c.verdict == CapVerdict.overLimit
-                  ? Sheet.p.fail
-                  : Sheet.p.ink,
+                  ? context.palette.fail
+                  : context.palette.ink,
             ),
           ),
           if (c.note != null && c.note!.isNotEmpty) ...[
@@ -214,7 +214,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
                 fontFamilyFallback: ['NotoSansArabic'],
                 fontSize: 8.5,
                 height: 1.35,
-                color: Sheet.p.mutedDeep,
+                color: context.palette.mutedDeep,
               ),
             ),
           ],
@@ -229,7 +229,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
       const SizedBox(height: 10),
       Container(
         height: 250,
-        decoration: sheetCard(),
+        decoration: sheetCard(context.palette),
         padding: const EdgeInsets.all(6),
         child: PileCapPlanDrawing(input: input),
       ),
@@ -503,7 +503,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
           fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: 9.5,
           height: 1.45,
-          color: Sheet.p.muted,
+          color: context.palette.muted,
         ),
       ),
     ];
@@ -517,9 +517,9 @@ class _PileCapScreenState extends State<PileCapScreen> {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       decoration: BoxDecoration(
-        color: Sheet.p.fill.withValues(alpha: 0.03),
+        color: context.palette.fill.withValues(alpha: 0.03),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Sheet.p.fill.withValues(alpha: 0.08)),
+        border: Border.all(color: context.palette.fill.withValues(alpha: 0.08)),
       ),
       child: Row(
         children: [
@@ -530,7 +530,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
               fontSize: 9.5,
               letterSpacing: 0.8,
               fontWeight: FontWeight.w700,
-              color: Sheet.p.muted,
+              color: context.palette.muted,
             ),
           ),
           const SizedBox(width: 12),
@@ -552,7 +552,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
                     border: Border.all(
                       color: value == current
                           ? MColors.blue500
-                          : Sheet.p.fill.withValues(alpha: 0.16),
+                          : context.palette.fill.withValues(alpha: 0.16),
                     ),
                   ),
                   child: Text(
@@ -563,7 +563,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
                       fontSize: 10,
                       color: value == current
                           ? MColors.blue500
-                          : Sheet.p.inkSoft,
+                          : context.palette.inkSoft,
                     ),
                   ),
                 ),
@@ -578,9 +578,9 @@ class _PileCapScreenState extends State<PileCapScreen> {
     margin: const EdgeInsets.only(bottom: 8),
     padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
     decoration: BoxDecoration(
-      color: Sheet.p.fill.withValues(alpha: 0.03),
+      color: context.palette.fill.withValues(alpha: 0.03),
       borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: Sheet.p.fill.withValues(alpha: 0.08)),
+      border: Border.all(color: context.palette.fill.withValues(alpha: 0.08)),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -592,7 +592,7 @@ class _PileCapScreenState extends State<PileCapScreen> {
             fontSize: 9.5,
             letterSpacing: 0.8,
             fontWeight: FontWeight.w700,
-            color: Sheet.p.muted,
+            color: context.palette.muted,
           ),
         ),
         const SizedBox(height: 8),
@@ -616,12 +616,12 @@ class _PileCapScreenState extends State<PileCapScreen> {
           fontFamily: 'Manrope',
           fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: 12,
-          color: Sheet.p.ink,
+          color: context.palette.ink,
         ),
         decoration: InputDecoration(
           labelText: label,
           isDense: true,
-          labelStyle: TextStyle(fontSize: 9, color: Sheet.p.muted),
+          labelStyle: TextStyle(fontSize: 9, color: context.palette.muted),
           border: const OutlineInputBorder(),
           contentPadding: const EdgeInsets.symmetric(
             horizontal: 8,

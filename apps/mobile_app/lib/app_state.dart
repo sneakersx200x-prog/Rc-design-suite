@@ -71,6 +71,7 @@ class AppState {
       project = projects.first;
       store.setActive(projects.first);
     }
+    adoptStoredTheme();
     // Nothing of his ships. A fresh install opens on an empty project of its
     // own and no other: his building is his data, and a build handed out in
     // public must not carry it. His own copy lives in the app's storage on his
@@ -99,6 +100,7 @@ class AppState {
         designLoadKnm2: designLoadKnm2,
       );
       project = p;
+      adoptStoredTheme();
       lastActionError = null;
       _bump();
       return p;
@@ -132,6 +134,7 @@ class AppState {
     p.setValue('model', 'storeyHeightM', 3.1);
     p.setValue('model', 'designLoadKnm2', 12.853);
     project = p;
+    adoptStoredTheme();
     startedOnOpen = true;
     store.setActive(p);
     store.saveSoon(p);
@@ -270,8 +273,29 @@ class AppState {
   /// restart. Arabic is right to left and English is left to right.
   String get language => project?.value<String>('app', 'language') ?? 'en';
 
+  /// The theme the app opened on: read from the project once, when the project
+  /// is loaded or opened, and held here from then on.
+  ///
+  /// It used to be read out of the project on every build, which made the
+  /// palette a value that depended on when it was read rather than on what the
+  /// reader chose: a widget built between the tap and the save painted the old
+  /// theme. The stored value is now the session's starting point and nothing
+  /// else; a change is this field, and it is the only thing the app reads.
+  String _themeMode = 'dark';
+
   /// dark, light, or system.
-  String get themeMode => project?.value<String>('app', 'theme') ?? 'dark';
+  String get themeMode => _themeMode;
+
+  /// Take the stored theme as the session's starting value. Called when a
+  /// project is loaded or opened, never from a build.
+  void adoptStoredTheme() {
+    final stored = project?.value<String>('app', 'theme');
+    _themeMode = switch (stored) {
+      'light' => 'light',
+      'system' => 'system',
+      _ => 'dark',
+    };
+  }
 
   void setLanguage(String code) {
     touch('app', 'language', code);
@@ -279,7 +303,14 @@ class AppState {
   }
 
   void setThemeMode(String mode) {
-    touch('app', 'theme', mode);
+    // The session field first: the frame that follows the tap paints the theme
+    // he picked, whether or not the write to disk has landed yet.
+    _themeMode = switch (mode) {
+      'light' => 'light',
+      'system' => 'system',
+      _ => 'dark',
+    };
+    touch('app', 'theme', _themeMode);
     _bump();
   }
 }

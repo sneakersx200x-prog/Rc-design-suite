@@ -221,7 +221,7 @@ class _SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = Sheet.p;
+    final p = context.palette;
     return Row(
       children: [
         Container(
@@ -265,7 +265,7 @@ class GuideGapCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = Sheet.p;
+    final p = context.palette;
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       decoration: BoxDecoration(
@@ -356,7 +356,7 @@ class GuideMoveCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = Sheet.p;
+    final p = context.palette;
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       decoration: BoxDecoration(
@@ -465,7 +465,7 @@ class GuideStepsScreen extends StatelessWidget {
                   fontFamilyFallback: const ['NotoSansArabic'],
                   fontSize: 11.5,
                   height: 1.5,
-                  color: Sheet.p.inkSoft,
+                  color: context.palette.inkSoft,
                 ),
               ),
             ),
@@ -513,7 +513,7 @@ class GuideStepCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = Sheet.p;
+    final p = context.palette;
     const arabic = ['NotoSansArabic'];
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
@@ -712,7 +712,7 @@ class _FoldableNoteState extends State<_FoldableNote> {
                     _open ? tr('أقل') : tr('الباقي'),
                     style: widget.style.copyWith(
                       fontWeight: FontWeight.w700,
-                      color: Sheet.p.muted,
+                      color: context.palette.muted,
                     ),
                   ),
                 ),

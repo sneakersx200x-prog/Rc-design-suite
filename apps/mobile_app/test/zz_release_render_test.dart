@@ -10,10 +10,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/design/home_premium.dart';
 import 'package:astruct/design/system/tokens.dart';
-import 'package:astruct/design/tokens.dart';
 import 'package:astruct/loads_screen.dart';
 import 'package:astruct/plan_screen.dart';
 import 'package:astruct/project_store.dart';
+import 'app_frame.dart';
 
 // The three pictures for the v1.11.0 release report: the home screen with the
 // version on it, and the Model and Loads screens opened on a project whose
@@ -80,10 +80,7 @@ void main() {
       MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: buildAstructTheme(Brightness.light),
-        builder: (context, child) {
-          Sheet.follow(Theme.of(context).brightness);
-          return child ?? const SizedBox.shrink();
-        },
+        builder: appSheetScope,
         home: home,
       ),
     );

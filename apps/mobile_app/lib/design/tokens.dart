@@ -11,7 +11,6 @@
 
 import 'package:material_ui/material_ui.dart';
 
-import '../app_state.dart';
 import 'system/tokens.dart';
 
 class MColors {
@@ -87,6 +86,15 @@ class SheetPalette {
   /// in, rather than asking the Material theme, which can be a different one.
   final Brightness brightness;
 
+  /// The palette in force where [context] is drawn: the only reader of the
+  /// palette in the app.
+  ///
+  /// A widget drawn outside the app's own tree (a bare golden, a painter built
+  /// by a unit test) has no scope above it and gets the dark palette, which is
+  /// the app's default theme.
+  static SheetPalette of(BuildContext context) =>
+      SheetScope.maybeOf(context) ?? dark;
+
   /// This sheet palette as the screen palette, for a block that sits inside a
   /// sheet. A widget that read the Material theme's brightness instead drew the
   /// light palette inside the dark sheet whenever the two disagreed, which is
@@ -150,66 +158,59 @@ class SheetPalette {
   );
 }
 
-/// The palette in force, from the project's theme setting. One place reads the
-/// setting, so every screen follows it.
-class Sheet {
-  const Sheet._();
+/// The palette in force where a widget is drawn.
+///
+/// One reader: [SheetPalette.of]. The app root puts a [SheetScope] above the
+/// navigator, carrying the palette for the theme MaterialApp resolved, so every
+/// screen below it - a route pushed before the switch included - depends on
+/// that inherited widget and is rebuilt in the new palette on the frame the
+/// reader taps. No widget reads the project setting to decide a colour: a
+/// process-wide global did, and its value then depended on when it was read.
+class SheetScope extends InheritedWidget {
+  const SheetScope({super.key, required this.palette, required super.child});
 
-  /// The brightness the widget tree is actually running in, published by the
-  /// app root on every build. The palette used to read only the project
-  /// setting, so a screen handed a light theme still painted the dark one: the
-  /// picture and the theme it claimed to be disagreed, and no test could see it
-  /// because both were "right" on their own. The project setting stays the
-  /// fallback for anything drawn outside the app's own tree.
-  static Brightness? inTree;
+  final SheetPalette palette;
 
-  static void follow(Brightness brightness) => inTree = brightness;
+  static SheetPalette? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<SheetScope>()?.palette;
 
-  static SheetPalette get p {
-    // The project's own setting is the source of truth. The brightness of the
-    // widget tree was used first and it is the wrong way round: it reports what
-    // MaterialApp was handed, not what the reader chose, and a widget that reads
-    // the palette while the tree is mid-rebuild then paints the other theme's
-    // colours - a card filled with the ground colour, an icon drawn in ink that
-    // is almost the ground. Only a reader on 'system' has no answer of their own,
-    // and for them the tree's brightness is the right one.
-    // The tree's brightness wins whenever the app publishes one, because that
-    // is the theme the pixels are actually being drawn in: the root hands
-    // MaterialApp the reader's choice, so in the app the two always agree, and
-    // when they are made to disagree the picture must follow the tree rather
-    // than claim a theme it is not painted in. With nothing published (a widget
-    // drawn outside the app's own tree) the project setting decides.
-    final tree = inTree;
-    final mode = AppState.instance.themeMode;
-    final light = tree != null
-        ? tree == Brightness.light
-        : switch (mode) {
-            'light' => true,
-            'dark' => false,
-            _ => false,
-          };
-    return light ? SheetPalette.light : SheetPalette.dark;
-  }
+  @override
+  bool updateShouldNotify(SheetScope oldWidget) =>
+      !identical(oldWidget.palette, palette);
 }
 
+extension SheetPaletteOnContext on BuildContext {
+  /// The palette this context is drawn in. Shorthand for [SheetPalette.of].
+  SheetPalette get palette => SheetPalette.of(this);
+}
+
+/// The type scale on the sheet's ground. It takes the palette it is drawn in,
+/// so a style is the same weight and size in both themes and only the ink moves.
 class MTypeOnNavy {
-  const MTypeOnNavy._();
-  static TextStyle get title => TextStyle(
+  const MTypeOnNavy._(this.p);
+
+  /// The scale for the palette in force where [context] is drawn.
+  static MTypeOnNavy of(BuildContext context) =>
+      MTypeOnNavy._(SheetPalette.of(context));
+
+  final SheetPalette p;
+
+  TextStyle get title => TextStyle(
     fontSize: 22,
     fontWeight: FontWeight.w700,
-    color: Sheet.p.ink,
+    color: p.ink,
     height: 1.2,
   );
-  static TextStyle get body => TextStyle(
+  TextStyle get body => TextStyle(
     fontSize: 14,
     fontWeight: FontWeight.w400,
-    color: Sheet.p.inkSoft,
+    color: p.inkSoft,
     height: 1.35,
   );
-  static TextStyle get caption => TextStyle(
+  TextStyle get caption => TextStyle(
     fontSize: 12,
     fontWeight: FontWeight.w400,
-    color: Sheet.p.muted,
+    color: p.muted,
     height: 1.3,
   );
 }
@@ -284,63 +285,69 @@ class MType {
 /// own size or weight; it takes one of these, so a section header looks the same
 /// on the beam screen and on the pile cap screen.
 class MTypeSheet {
-  const MTypeSheet._();
+  const MTypeSheet._(this.p);
+
+  /// The scale for the palette in force where [context] is drawn.
+  static MTypeSheet of(BuildContext context) =>
+      MTypeSheet._(SheetPalette.of(context));
+
+  final SheetPalette p;
 
   /// Level 1: the screen's name.
-  static TextStyle get screen => TextStyle(
+  TextStyle get screen => TextStyle(
     fontSize: 19,
     fontWeight: FontWeight.w700,
-    color: Sheet.p.ink,
+    color: p.ink,
     height: 1.15,
     letterSpacing: -0.2,
   );
 
   /// Level 2: a section inside the screen.
-  static TextStyle get section => TextStyle(
+  TextStyle get section => TextStyle(
     fontSize: 10.5,
     fontWeight: FontWeight.w700,
-    color: Sheet.p.inkSoft,
+    color: p.inkSoft,
     height: 1.2,
     letterSpacing: 2.0,
   );
 
   /// Level 3: an item's own name.
-  static TextStyle get item => TextStyle(
+  TextStyle get item => TextStyle(
     fontSize: 12,
     fontWeight: FontWeight.w500,
-    color: Sheet.p.inkSoft,
+    color: p.inkSoft,
     height: 1.25,
   );
 
   /// Level 4: a value. Tabular figures, so digits line up down a column, and the
   /// heaviest ink on the screen in both themes.
-  static TextStyle get value => TextStyle(
+  TextStyle get value => TextStyle(
     fontSize: 17,
     fontWeight: FontWeight.w700,
-    color: Sheet.p.ink,
+    color: p.ink,
     height: 1.2,
     fontFeatures: const [FontFeature.tabularFigures()],
   );
 
   /// The quieter things beside a value: its unit, its cell, a state word.
-  static TextStyle get unit => TextStyle(
+  TextStyle get unit => TextStyle(
     fontSize: 9.5,
     fontWeight: FontWeight.w500,
-    color: Sheet.p.muted,
+    color: p.muted,
     height: 1.2,
   );
-  static TextStyle get meta => TextStyle(
+  TextStyle get meta => TextStyle(
     fontSize: 8.5,
     fontWeight: FontWeight.w500,
-    color: Sheet.p.mutedDeep,
+    color: p.mutedDeep,
     height: 1.2,
     letterSpacing: 0.7,
     fontFeatures: const [FontFeature.tabularFigures()],
   );
-  static TextStyle get eyebrow => TextStyle(
+  TextStyle get eyebrow => TextStyle(
     fontSize: 8.5,
     fontWeight: FontWeight.w600,
-    color: Sheet.p.muted,
+    color: p.muted,
     height: 1.2,
     letterSpacing: 1.4,
   );

@@ -90,7 +90,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
               width: 76,
               child: Text(
                 tr('Thickness'),
-                style: MTypeSheet.item.copyWith(
+                style: MTypeSheet.of(context).item.copyWith(
                   fontFamily: 'Manrope',
                   fontFamilyFallback: ['NotoSansArabic'],
                   fontSize: 11,
@@ -113,7 +113,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
-                style: MTypeSheet.value.copyWith(
+                style: MTypeSheet.of(context).value.copyWith(
                   fontFamily: 'Manrope',
                   fontFamilyFallback: ['NotoSansArabic'],
                   fontSize: 14,
@@ -122,23 +122,23 @@ class _SlabPanelListState extends State<SlabPanelList> {
                   isDense: true,
                   contentPadding: const EdgeInsets.symmetric(vertical: 8),
                   filled: true,
-                  fillColor: Sheet.p.fill.withValues(alpha: 0.05),
+                  fillColor: context.palette.fill.withValues(alpha: 0.05),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
                     borderSide: BorderSide(
-                      color: Sheet.p.fill.withValues(alpha: 0.12),
+                      color: context.palette.fill.withValues(alpha: 0.12),
                     ),
                   ),
                 ),
               ),
             ),
-            Text(' mm', style: MTypeSheet.unit.copyWith(fontFamily: 'Manrope')),
+            Text(' mm', style: MTypeSheet.of(context).unit.copyWith(fontFamily: 'Manrope')),
             const SizedBox(width: 14),
             Expanded(
               child: Text(
                 tr('load {0} kN/m2, from the Loads screen')
                     .replaceAll('{0}', sym(_wu.toStringAsFixed(2))),
-                style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope'),
+                style: MTypeSheet.of(context).meta.copyWith(fontFamily: 'Manrope'),
               ),
             ),
           ],
@@ -153,9 +153,9 @@ class _SlabPanelListState extends State<SlabPanelList> {
             margin: const EdgeInsets.only(bottom: 10),
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: Sheet.p.review.withValues(alpha: 0.10),
+              color: context.palette.review.withValues(alpha: 0.10),
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: Sheet.p.review.withValues(alpha: 0.45)),
+              border: Border.all(color: context.palette.review.withValues(alpha: 0.45)),
             ),
             child: Text(
               tr(
@@ -166,7 +166,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
                 fontFamilyFallback: ['NotoSansArabic'],
                 fontSize: 11,
                 height: 1.45,
-                color: Sheet.p.ink,
+                color: context.palette.ink,
               ),
             ),
           ),
@@ -181,7 +181,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
             'slabs are still named as that type and left undesigned, with the reason, rather than given a '
             'number from an engine that does not cover them yet.',
           ),
-          style: MTypeSheet.meta.copyWith(
+          style: MTypeSheet.of(context).meta.copyWith(
             fontFamily: 'Manrope',
             fontFamilyFallback: ['NotoSansArabic'],
             height: 1.5,
@@ -326,7 +326,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
                   width: 44,
                   child: Text(
                     p.id,
-                    style: MTypeSheet.value.copyWith(
+                    style: MTypeSheet.of(context).value.copyWith(
                       fontFamily: 'Manrope',
                       fontFamilyFallback: ['NotoSansArabic'],
                       fontSize: 13,
@@ -336,7 +336,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
                 Expanded(
                   child: Text(
                     '${sizePair(lx.toStringAsFixed(1), ly.toStringAsFixed(1))} m  ·  $type',
-                    style: MTypeSheet.item.copyWith(
+                    style: MTypeSheet.of(context).item.copyWith(
                       fontFamily: 'Manrope',
                       fontFamilyFallback: ['NotoSansArabic'],
                       fontSize: 11,
@@ -345,7 +345,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
                 ),
                 Text(
                   sym('${p.areaM2.toStringAsFixed(1)} m²'),
-                  style: MTypeSheet.value.copyWith(
+                  style: MTypeSheet.of(context).value.copyWith(
                     fontFamily: 'Manrope',
                     fontFamilyFallback: ['NotoSansArabic'],
                     fontSize: 14,
@@ -384,12 +384,12 @@ class _SlabPanelListState extends State<SlabPanelList> {
                           ]))
                   Text(
                     sym(seg),
-                    style: MTypeSheet.meta.copyWith(
+                    style: MTypeSheet.of(context).meta.copyWith(
                       fontFamily: 'Manrope',
                       fontFamilyFallback: const ['NotoSansArabic'],
                       color: tw != null || r.applicable
-                          ? Sheet.p.muted
-                          : Sheet.p.review,
+                          ? context.palette.muted
+                          : context.palette.review,
                     ),
                   ),
               ],
@@ -399,7 +399,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: Sheet.p.fill.withValues(alpha: 0.04),
+                  color: context.palette.fill.withValues(alpha: 0.04),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Column(
@@ -489,10 +489,10 @@ class _SlabPanelListState extends State<SlabPanelList> {
                       const SizedBox(height: 6),
                       Text(
                         _reviewText(tw),
-                        style: MTypeSheet.meta.copyWith(
+                        style: MTypeSheet.of(context).meta.copyWith(
                           fontFamily: 'Manrope',
                           fontFamilyFallback: const ['NotoSansArabic'],
-                          color: Sheet.p.review,
+                          color: context.palette.review,
                           height: 1.45,
                         ),
                       ),
@@ -563,7 +563,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
               fontFamily: 'Manrope',
               fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 11,
-              color: Sheet.p.muted,
+              color: context.palette.muted,
             ),
           ),
         ),
@@ -575,7 +575,7 @@ class _SlabPanelListState extends State<SlabPanelList> {
               fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 11.5,
               fontWeight: FontWeight.w600,
-              color: Sheet.p.ink,
+              color: context.palette.ink,
             ),
           ),
         ),

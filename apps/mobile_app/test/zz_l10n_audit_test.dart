@@ -16,8 +16,9 @@ import 'package:astruct/column_screen.dart';
 import 'package:astruct/combined_footing_screen.dart';
 import 'package:astruct/design/home_premium.dart';
 import 'package:astruct/design/system/tokens.dart';
-import 'package:astruct/design/tokens.dart';
 import 'package:astruct/footing_screen.dart';
+
+import 'app_frame.dart';
 import 'package:astruct/frame_actions_screen.dart';
 import 'package:astruct/frame_loads_screen.dart';
 import 'package:astruct/inputs_screen.dart';
@@ -128,15 +129,15 @@ void main() {
           MaterialApp(
             debugShowCheckedModeBanner: false,
             theme: buildAstructTheme(Brightness.light),
-            builder: (context, child) {
-              Sheet.follow(Theme.of(context).brightness);
-              return Directionality(
+            builder: (context, child) => appSheetScope(
+              context,
+              Directionality(
                 textDirection: lang == 'ar'
                     ? TextDirection.rtl
                     : TextDirection.ltr,
                 child: child ?? const SizedBox.shrink(),
-              );
-            },
+              ),
+            ),
             home: build(),
           ),
         );

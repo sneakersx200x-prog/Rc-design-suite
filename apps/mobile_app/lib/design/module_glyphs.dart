@@ -18,7 +18,7 @@ class ModuleGlyph extends StatelessWidget {
   Widget build(BuildContext context) {
     return CustomPaint(
       size: Size.square(size),
-      painter: _GlyphPainter(kind, dim),
+      painter: _GlyphPainter(kind, dim, context.palette),
     );
   }
 }
@@ -38,9 +38,13 @@ enum GlyphKind {
 }
 
 class _GlyphPainter extends CustomPainter {
-  _GlyphPainter(this.kind, this.dim);
+  _GlyphPainter(this.kind, this.dim, this.pal);
   final GlyphKind kind;
   final bool dim;
+
+  /// The palette the glyph is drawn in, handed in by the widget that builds
+  /// it: a painter has no context to read one from.
+  final SheetPalette pal;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -53,18 +57,18 @@ class _GlyphPainter extends CustomPainter {
       // The glyph is ink on the card it sits on, so it comes from the palette:
       // white on navy, dark on paper. A white glyph on a white card was the
       // module icons disappearing in the light theme.
-      ..color = Sheet.p.ink.withValues(alpha: dim ? 0.30 : 0.78);
+      ..color = pal.ink.withValues(alpha: dim ? 0.30 : 0.78);
     final soft = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.8
-      ..color = Sheet.p.ink.withValues(alpha: dim ? 0.16 : 0.34);
+      ..color = pal.ink.withValues(alpha: dim ? 0.16 : 0.34);
     final accent = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.6
       ..strokeCap = StrokeCap.round
-      ..color = dim ? Sheet.p.ink.withValues(alpha: 0.24) : MColors.blue500;
+      ..color = dim ? pal.ink.withValues(alpha: 0.24) : MColors.blue500;
     final accentFill = Paint()
-      ..color = dim ? Sheet.p.ink.withValues(alpha: 0.24) : MColors.blue500;
+      ..color = dim ? pal.ink.withValues(alpha: 0.24) : MColors.blue500;
 
     void tri(Offset c, double w) {
       final path = Path()

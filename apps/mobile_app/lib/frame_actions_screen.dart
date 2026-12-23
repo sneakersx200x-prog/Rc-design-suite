@@ -42,7 +42,7 @@ class _FrameActionsScreenState extends State<FrameActionsScreen> {
       title: tr('Straining actions'),
       subtitle: tr('FRAME ANALYSIS / ENVELOPE OVER THE LIVE PATTERNS'),
       stateWord: tr('OWN ENGINE'),
-      stateColor: Sheet.p.brand,
+      stateColor: context.palette.brand,
       tabs: [tr('DIAGRAMS')],
       tabIndex: 0,
       onTab: (_) {},
@@ -61,17 +61,17 @@ class _FrameActionsScreenState extends State<FrameActionsScreen> {
                   ),
                   decoration: BoxDecoration(
                     color: l.name == _line
-                        ? Sheet.p.brand.withValues(alpha: 0.12)
+                        ? context.palette.brand.withValues(alpha: 0.12)
                         : Colors.transparent,
                     border: Border.all(
-                      color: l.name == _line ? Sheet.p.brand : Sheet.p.hairline,
+                      color: l.name == _line ? context.palette.brand : context.palette.hairline,
                     ),
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
                     l.name,
-                    style: MTypeSheet.meta.copyWith(
-                      color: l.name == _line ? Sheet.p.brand : Sheet.p.ink,
+                    style: MTypeSheet.of(context).meta.copyWith(
+                      color: l.name == _line ? context.palette.brand : context.palette.ink,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -86,7 +86,7 @@ class _FrameActionsScreenState extends State<FrameActionsScreen> {
             '${env.storeys}',
             '${env.patterns}',
           ]),
-          style: MTypeSheet.meta,
+          style: MTypeSheet.of(context).meta,
         ),
         const SizedBox(height: 12),
         _panel(
@@ -123,7 +123,7 @@ class _FrameActionsScreenState extends State<FrameActionsScreen> {
             'equilibrium itself and not only one member. A diagram drawn from a single pattern would put '
             'no moment in the interior columns.',
           ),
-          style: MTypeSheet.unit.copyWith(height: 1.4),
+          style: MTypeSheet.of(context).unit.copyWith(height: 1.4),
         ),
       ],
     );
@@ -145,7 +145,7 @@ class _FrameActionsScreenState extends State<FrameActionsScreen> {
             Expanded(
               child: Text(
                 title,
-                style: MTypeSheet.item.copyWith(
+                style: MTypeSheet.of(context).item.copyWith(
                   fontWeight: FontWeight.w700,
                   fontSize: 13,
                 ),
@@ -153,16 +153,16 @@ class _FrameActionsScreenState extends State<FrameActionsScreen> {
             ),
             Text(
               '${tr('max')} ${scale.toStringAsFixed(1)} $unit',
-              style: MTypeSheet.meta,
+              style: MTypeSheet.of(context).meta,
             ),
           ],
         ),
         const SizedBox(height: 4),
         Container(
           decoration: BoxDecoration(
-            color: Sheet.p.fill.withValues(alpha: 0.04),
+            color: context.palette.fill.withValues(alpha: 0.04),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Sheet.p.hairline),
+            border: Border.all(color: context.palette.hairline),
           ),
           padding: const EdgeInsets.all(6),
           child: SizedBox(
@@ -174,9 +174,9 @@ class _FrameActionsScreenState extends State<FrameActionsScreen> {
                 env: env,
                 of: of,
                 scale: scale,
-                ink: Sheet.p.ink,
-                soft: Sheet.p.muted,
-                accent: Sheet.p.brand,
+                ink: context.palette.ink,
+                soft: context.palette.muted,
+                accent: context.palette.brand,
                 rtl: isArabic,
                 showJointValues: unit == 'kN·m',
                 kind: kind,

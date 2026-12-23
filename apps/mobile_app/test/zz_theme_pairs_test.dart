@@ -11,12 +11,12 @@ import 'package:astruct/analysis_screen.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/design/home_premium.dart';
 import 'package:astruct/design/system/tokens.dart';
-import 'package:astruct/design/tokens.dart';
 import 'package:astruct/loads_screen.dart';
 import 'package:astruct/plan_screen.dart';
 import 'package:astruct/project_store.dart';
 import 'package:astruct/projects_screen.dart';
 import 'package:astruct/reports_screen.dart';
+import 'app_frame.dart';
 
 // Every main screen in both themes, so a colour that only works in one of them
 // shows up as a pair and not as a complaint from his phone.
@@ -66,10 +66,7 @@ void main() {
       MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: buildAstructTheme(b),
-        builder: (context, child) {
-          Sheet.follow(Theme.of(context).brightness);
-          return child ?? const SizedBox.shrink();
-        },
+        builder: appSheetScope,
         home: home,
       ),
     );

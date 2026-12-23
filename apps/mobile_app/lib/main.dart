@@ -117,7 +117,16 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
           // the app pushes is in the reader's direction and not only the home
           // screen. Wrapping `home` left every pushed screen left to right.
           builder: (context, child) {
-            palette.Sheet.follow(Theme.of(context).brightness);
+            // The palette the whole app paints in, published once, here, above
+            // the navigator. MaterialApp has resolved the theme, so the
+            // brightness below is the one the pixels are actually drawn in;
+            // every screen under this reads it with SheetPalette.of(context)
+            // and is rebuilt in the new palette on the frame he taps - a route
+            // that was already on the stack included, which is the half of the
+            // switch that used to wait for the next screen he opened.
+            final inForce = Theme.of(context).brightness == Brightness.light
+                ? palette.SheetPalette.light
+                : palette.SheetPalette.dark;
             // A corner readout, compiled in only with --dart-define=DIAG=true.
             // It says what the screen is actually painting with: the brightness
             // the tree reports, the palette the app chose, and the three tokens
@@ -128,30 +137,31 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
               debugPrint(
                 'DIAG theme=${Theme.of(context).brightness} '
                 'mode=${AppState.instance.themeMode} '
-                'palette=${palette.Sheet.p.ink}',
+                'palette=${inForce.ink}',
               );
             }
-            // The language and the theme are read as statics by every screen
-            // (tr() and Sheet.p), and a pushed route's page is built once and
-            // kept: changing either of them left the route on screen with the
-            // old words and the old colours, and rebuilt only the widgets that
-            // happened to depend on Directionality. That is how a screen came
-            // out half light and half dark. Keying the tree on the two settings
-            // rebuilds every route from scratch when one of them changes; the
-            // cost is that a switch returns to the home screen, which is what a
-            // language or theme change looks like in most apps anyway.
+            // The language is applied above the navigator, so every route the
+            // app pushes is in the reader's direction and not only the home
+            // screen. Wrapping `home` left every pushed screen left to right.
+            //
+            // The tree is keyed on the language alone. It used to be keyed on
+            // the language and the theme together, because the words and the
+            // colours were read as statics and a page already built never saw
+            // them change; the palette is now an inherited value that every
+            // screen depends on, so a theme change rebuilds in place and leaves
+            // him on the screen he was on.
             final tree = KeyedSubtree(
-              key: ValueKey<String>('$arabic-$mode'),
+              key: ValueKey<String>(arabic ? 'ar' : 'en'),
               child: Directionality(
                 textDirection: arabic ? TextDirection.rtl : TextDirection.ltr,
                 child: child ?? const SizedBox.shrink(),
               ),
             );
-            if (!diag) return tree;
-            final p = palette.Sheet.p;
+            final scoped = palette.SheetScope(palette: inForce, child: tree);
+            if (!diag) return scoped;
             return Stack(
               children: [
-                tree,
+                scoped,
                 Positioned(
                   top: 2,
                   left: 2,
@@ -162,9 +172,9 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
                       child: Text(
                         'DIAG br=${Theme.of(context).brightness.name} '
                         'mode=${AppState.instance.themeMode} '
-                        'ink=${p.ink.toARGB32().toRadixString(16)} '
-                        'card=${p.card.toARGB32().toRadixString(16)} '
-                        'ground=${p.ground.toARGB32().toRadixString(16)}',
+                        'ink=${inForce.ink.toARGB32().toRadixString(16)} '
+                        'card=${inForce.card.toARGB32().toRadixString(16)} '
+                        'ground=${inForce.ground.toARGB32().toRadixString(16)}',
                         style: const TextStyle(
                           fontSize: 9,
                           color: Color(0xFF00FF66),

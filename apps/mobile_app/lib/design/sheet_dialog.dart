@@ -65,7 +65,7 @@ class SheetDialog extends StatelessWidget {
           decoration: BoxDecoration(
             color: MColors.navy900,
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: Sheet.p.fill.withValues(alpha: 0.12)),
+            border: Border.all(color: context.palette.fill.withValues(alpha: 0.12)),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -78,7 +78,7 @@ class SheetDialog extends StatelessWidget {
                   fontFamilyFallback: ['NotoSansArabic'],
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
-                  color: Sheet.p.ink,
+                  color: context.palette.ink,
                 ),
               ),
               const SizedBox(height: 10),
@@ -89,7 +89,7 @@ class SheetDialog extends StatelessWidget {
                   fontFamilyFallback: ['NotoSansArabic'],
                   fontSize: 12.5,
                   height: 1.55,
-                  color: Sheet.p.inkSoft,
+                  color: context.palette.inkSoft,
                 ),
               ),
               if (field != null) ...[const SizedBox(height: 16), field!],
@@ -111,7 +111,7 @@ class SheetDialog extends StatelessWidget {
                           fontSize: 10.5,
                           letterSpacing: _labelSpacing,
                           fontWeight: FontWeight.w700,
-                          color: Sheet.p.muted,
+                          color: context.palette.muted,
                         ),
                       ),
                     ),
@@ -124,7 +124,7 @@ class SheetDialog extends StatelessWidget {
                                   Navigator.pop(context, _DialogResult.confirm),
                     style: TextButton.styleFrom(
                       backgroundColor: danger
-                          ? Sheet.p.fail.withValues(alpha: 0.16)
+                          ? context.palette.fail.withValues(alpha: 0.16)
                           : MColors.blue600,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 18,
@@ -142,7 +142,7 @@ class SheetDialog extends StatelessWidget {
                         fontSize: 10.5,
                         letterSpacing: _labelSpacing,
                         fontWeight: FontWeight.w700,
-                        color: danger ? const Color(0xFFFFB4AB) : Sheet.p.ink,
+                        color: danger ? const Color(0xFFFFB4AB) : context.palette.ink,
                       ),
                     ),
                   ),

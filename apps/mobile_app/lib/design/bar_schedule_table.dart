@@ -37,11 +37,11 @@ class BarScheduleTable extends StatelessWidget {
   static const double _noW = 32;
   static const double _weightW = 60;
 
-  TextStyle _cell() => TextStyle(
+  TextStyle _cell(SheetPalette p) => TextStyle(
     fontFamily: _family,
     fontFamilyFallback: _fallback,
     fontSize: 9.5,
-    color: Sheet.p.ink,
+    color: p.ink,
   );
 
   @override
@@ -50,11 +50,11 @@ class BarScheduleTable extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 2),
-        _header(),
-        Divider(height: 8, thickness: 0.5, color: Sheet.p.hairline),
-        for (final r in rows) _row(r),
+        _header(context.palette),
+        Divider(height: 8, thickness: 0.5, color: context.palette.hairline),
+        for (final r in rows) _row(context.palette, r),
         if (totalKg != null) ...[
-          Divider(height: 8, thickness: 0.5, color: Sheet.p.hairline),
+          Divider(height: 8, thickness: 0.5, color: context.palette.hairline),
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 3),
             child: Row(
@@ -62,12 +62,12 @@ class BarScheduleTable extends StatelessWidget {
                 Expanded(
                   child: Text(
                     tr(totalLabel ?? 'Total'),
-                    style: _cell().copyWith(fontWeight: FontWeight.w700),
+                    style: _cell(context.palette).copyWith(fontWeight: FontWeight.w700),
                   ),
                 ),
                 Text(
                   sym('${totalKg!.toStringAsFixed(1)} kg'),
-                  style: _cell().copyWith(fontWeight: FontWeight.w700),
+                  style: _cell(context.palette).copyWith(fontWeight: FontWeight.w700),
                 ),
               ],
             ),
@@ -83,7 +83,7 @@ class BarScheduleTable extends StatelessWidget {
                 fontFamilyFallback: _fallback,
                 fontSize: 9,
                 height: 1.45,
-                color: Sheet.p.muted,
+                color: context.palette.muted,
               ),
             ),
           ),
@@ -91,7 +91,7 @@ class BarScheduleTable extends StatelessWidget {
     );
   }
 
-  Widget _header() => Padding(
+  Widget _header(SheetPalette p) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 2.5),
     child: Row(
       children: [
@@ -99,42 +99,42 @@ class BarScheduleTable extends StatelessWidget {
           width: _markW,
           child: Text(
             tr('Mark'),
-            style: _cell().copyWith(fontWeight: FontWeight.w700),
+            style: _cell(p).copyWith(fontWeight: FontWeight.w700),
           ),
         ),
         Expanded(
           child: Text(
             tr('Bar'),
-            style: _cell().copyWith(color: Sheet.p.muted, fontSize: 9),
+            style: _cell(p).copyWith(color: p.muted, fontSize: 9),
           ),
         ),
         SizedBox(
           width: _shapeW,
           child: Text(
             tr('Shape'),
-            style: _cell().copyWith(color: Sheet.p.muted, fontSize: 9),
+            style: _cell(p).copyWith(color: p.muted, fontSize: 9),
           ),
         ),
         SizedBox(
           width: _cutW,
           child: Text(
             tr('Cut'),
-            style: _cell().copyWith(fontWeight: FontWeight.w400),
+            style: _cell(p).copyWith(fontWeight: FontWeight.w400),
           ),
         ),
         SizedBox(
           width: _noW,
-          child: Text(tr('No.'), style: _cell(), textAlign: TextAlign.right),
+          child: Text(tr('No.'), style: _cell(p), textAlign: TextAlign.right),
         ),
         SizedBox(
           width: _weightW,
-          child: Text(tr('Weight'), style: _cell(), textAlign: TextAlign.right),
+          child: Text(tr('Weight'), style: _cell(p), textAlign: TextAlign.right),
         ),
       ],
     ),
   );
 
-  Widget _row(BarScheduleRow r) {
+  Widget _row(SheetPalette p, BarScheduleRow r) {
     if (!r.counted) {
       // No number is printed: the row says in words why it has none, and the
       // bar column still names the mark so the reader knows what is missing.
@@ -149,20 +149,20 @@ class BarScheduleTable extends StatelessWidget {
                   width: _markW,
                   child: Text(
                     r.mark,
-                    style: _cell().copyWith(fontWeight: FontWeight.w600),
+                    style: _cell(p).copyWith(fontWeight: FontWeight.w600),
                   ),
                 ),
                 Expanded(
                   child: Text(
                     tr(r.role),
-                    style: _cell().copyWith(color: Sheet.p.muted, fontSize: 9),
+                    style: _cell(p).copyWith(color: p.muted, fontSize: 9),
                   ),
                 ),
                 SizedBox(
                   width: _shapeW + _cutW + _noW + _weightW,
                   child: Text(
                     sym('—'),
-                    style: _cell().copyWith(color: Sheet.p.review),
+                    style: _cell(p).copyWith(color: p.review),
                     textAlign: TextAlign.right,
                   ),
                 ),
@@ -177,7 +177,7 @@ class BarScheduleTable extends StatelessWidget {
                   fontFamilyFallback: _fallback,
                   fontSize: 9,
                   height: 1.4,
-                  color: Sheet.p.review,
+                  color: p.review,
                 ),
               ),
             ),
@@ -193,34 +193,34 @@ class BarScheduleTable extends StatelessWidget {
             width: _markW,
             child: Text(
               r.mark,
-              style: _cell().copyWith(fontWeight: FontWeight.w600),
+              style: _cell(p).copyWith(fontWeight: FontWeight.w600),
             ),
           ),
           Expanded(
             child: Text(
               sym(r.barLabel),
-              style: _cell().copyWith(color: Sheet.p.muted, fontSize: 9),
+              style: _cell(p).copyWith(color: p.muted, fontSize: 9),
             ),
           ),
           SizedBox(
             width: _shapeW,
             child: Text(
               r.shape.letter,
-              style: _cell().copyWith(color: Sheet.p.muted, fontSize: 9),
+              style: _cell(p).copyWith(color: p.muted, fontSize: 9),
             ),
           ),
           SizedBox(
             width: _cutW,
             child: Text(
               sym('${(r.cutMm / 1000).toStringAsFixed(2)} m'),
-              style: _cell(),
+              style: _cell(p),
             ),
           ),
           SizedBox(
             width: _noW,
             child: Text(
               sym('${r.count}'),
-              style: _cell(),
+              style: _cell(p),
               textAlign: TextAlign.right,
             ),
           ),
@@ -228,7 +228,7 @@ class BarScheduleTable extends StatelessWidget {
             width: _weightW,
             child: Text(
               sym('${r.weightKg.toStringAsFixed(1)} kg'),
-              style: _cell(),
+              style: _cell(p),
               textAlign: TextAlign.right,
             ),
           ),
@@ -255,9 +255,9 @@ class ScheduleBlock extends StatelessWidget {
       margin: EdgeInsets.only(bottom: dense ? 10 : 16),
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: Sheet.p.fill.withValues(alpha: 0.03),
+        color: context.palette.fill.withValues(alpha: 0.03),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Sheet.p.hairline),
+        border: Border.all(color: context.palette.hairline),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -273,7 +273,7 @@ class ScheduleBlock extends StatelessWidget {
                   fontFamilyFallback: _fallback,
                   fontSize: 12.5,
                   fontWeight: FontWeight.w700,
-                  color: Sheet.p.ink,
+                  color: context.palette.ink,
                 ),
               ),
               const SizedBox(width: 8),
@@ -288,7 +288,7 @@ class ScheduleBlock extends StatelessWidget {
                     fontFamily: _family,
                     fontFamilyFallback: _fallback,
                     fontSize: 9.5,
-                    color: Sheet.p.muted,
+                    color: context.palette.muted,
                   ),
                 ),
               ),

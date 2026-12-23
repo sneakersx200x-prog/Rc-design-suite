@@ -15,7 +15,6 @@ import 'package:astruct/building_screen.dart';
 import 'package:astruct/column_screen.dart';
 import 'package:astruct/combined_footing_screen.dart';
 import 'package:astruct/design/home_premium.dart';
-import 'package:astruct/design/tokens.dart' as sheet;
 import 'package:astruct/footing_screen.dart';
 import 'package:astruct/pile_cap_screen.dart';
 import 'package:astruct/plan_screen.dart';
@@ -23,6 +22,7 @@ import 'package:astruct/projects_screen.dart';
 import 'package:astruct/slab_screen.dart';
 import 'package:astruct/walls_screen.dart';
 import 'package:astruct/beams_screen.dart';
+import 'app_frame.dart';
 
 Future<void> _loadFonts() async {
   for (final e in {
@@ -69,10 +69,7 @@ void main() {
           MaterialApp(
             debugShowCheckedModeBanner: false,
             theme: appTheme(b),
-            builder: (context, child) {
-              sheet.Sheet.follow(Theme.of(context).brightness);
-              return child ?? const SizedBox.shrink();
-            },
+            builder: appSheetScope,
             home: e.value(),
           ),
         );

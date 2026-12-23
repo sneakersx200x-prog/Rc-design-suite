@@ -46,7 +46,7 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
       _d.shearRatioTransverse > 1 ||
       _d.punchingRatio > 1;
 
-  Color get _tone => _fails ? Sheet.p.fail : Sheet.p.review;
+  Color get _tone => _fails ? context.palette.fail : context.palette.review;
   String get _word => _fails ? 'FAIL' : 'REVIEW';
 
   String _f(double v, [int places = 1]) => v.toStringAsFixed(places);
@@ -376,7 +376,7 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
           fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: 9.5,
           height: 1.45,
-          color: Sheet.p.muted,
+          color: context.palette.muted,
         ),
       ),
     ];
@@ -386,9 +386,9 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
     margin: const EdgeInsets.only(bottom: 8),
     padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
     decoration: BoxDecoration(
-      color: Sheet.p.fill.withValues(alpha: 0.03),
+      color: context.palette.fill.withValues(alpha: 0.03),
       borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: Sheet.p.fill.withValues(alpha: 0.08)),
+      border: Border.all(color: context.palette.fill.withValues(alpha: 0.08)),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -400,7 +400,7 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
             fontSize: 9.5,
             letterSpacing: 0.8,
             fontWeight: FontWeight.w700,
-            color: Sheet.p.muted,
+            color: context.palette.muted,
           ),
         ),
         const SizedBox(height: 8),
@@ -424,12 +424,12 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
           fontFamily: 'Manrope',
           fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: 12,
-          color: Sheet.p.ink,
+          color: context.palette.ink,
         ),
         decoration: InputDecoration(
           labelText: label,
           isDense: true,
-          labelStyle: TextStyle(fontSize: 9, color: Sheet.p.muted),
+          labelStyle: TextStyle(fontSize: 9, color: context.palette.muted),
           border: const OutlineInputBorder(),
           contentPadding: const EdgeInsets.symmetric(
             horizontal: 8,

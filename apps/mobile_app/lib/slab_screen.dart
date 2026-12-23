@@ -111,9 +111,9 @@ class _SlabScreenState extends State<SlabScreen> {
       case Verification.arithmeticOnly:
         return const Color(0xFF8CA0B8);
       case Verification.review:
-        return Sheet.p.review;
+        return context.palette.review;
       case Verification.invalid:
-        return Sheet.p.fail;
+        return context.palette.fail;
     }
   }
 
@@ -134,11 +134,11 @@ class _SlabScreenState extends State<SlabScreen> {
 
   Color get _wordColor {
     final r = _inputs.results;
-    if (r.any((e) => e.state == Verification.invalid)) return Sheet.p.fail;
+    if (r.any((e) => e.state == Verification.invalid)) return context.palette.fail;
     if (r.any((e) => statusKindOf(e.value) == MStatusKind.fail)) {
-      return Sheet.p.fail;
+      return context.palette.fail;
     }
-    if (r.any((e) => e.state == Verification.review)) return Sheet.p.review;
+    if (r.any((e) => e.state == Verification.review)) return context.palette.review;
     return const Color(0xFF8CA0B8);
   }
 
@@ -180,7 +180,7 @@ class _SlabScreenState extends State<SlabScreen> {
       if (i.isValid)
         Container(
           height: 190,
-          decoration: sheetCard(),
+          decoration: sheetCard(context.palette),
           padding: const EdgeInsets.all(6),
           child: SlabSectionDrawing(
             thicknessMm: i.thickness,
@@ -193,7 +193,7 @@ class _SlabScreenState extends State<SlabScreen> {
         Container(
           width: double.infinity,
           padding: const EdgeInsets.all(14),
-          decoration: sheetCard(),
+          decoration: sheetCard(context.palette),
           child: Text(
             tr(
               'No section is drawn until every input is a positive number: the thickness, fcu, fy and the bar diameter.',
@@ -203,7 +203,7 @@ class _SlabScreenState extends State<SlabScreen> {
               fontFamilyFallback: ['NotoSansArabic'],
               fontSize: 11,
               height: 1.5,
-              color: Sheet.p.muted,
+              color: context.palette.muted,
             ),
           ),
         ),
@@ -217,7 +217,7 @@ class _SlabScreenState extends State<SlabScreen> {
           fontFamilyFallback: ['NotoSansArabic'],
           fontSize: 9.5,
           height: 1.4,
-          color: Sheet.p.muted,
+          color: context.palette.muted,
         ),
       ),
       const SizedBox(height: 18),
@@ -279,7 +279,7 @@ class _SlabScreenState extends State<SlabScreen> {
           fontFamilyFallback: ['NotoSansArabic'],
           fontSize: 9.5,
           height: 1.4,
-          color: Sheet.p.muted,
+          color: context.palette.muted,
         ),
       ),
     ];
@@ -320,7 +320,7 @@ class _SlabScreenState extends State<SlabScreen> {
           stateColor: _stateColor(r.state),
           // A check the engine reports as failing is red; a pass stays neutral,
           // because green is kept for the sheet saying pass itself.
-          valueColor: r.value.startsWith('FAIL') ? Sheet.p.fail : null,
+          valueColor: r.value.startsWith('FAIL') ? context.palette.fail : null,
         ),
       const SizedBox(height: 16),
       SizedBox(
@@ -337,8 +337,8 @@ class _SlabScreenState extends State<SlabScreen> {
                 )
               : null,
           style: OutlinedButton.styleFrom(
-            foregroundColor: Sheet.p.ink,
-            side: BorderSide(color: Sheet.p.fill.withValues(alpha: 0.25)),
+            foregroundColor: context.palette.ink,
+            side: BorderSide(color: context.palette.fill.withValues(alpha: 0.25)),
             padding: const EdgeInsets.symmetric(vertical: 14),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),

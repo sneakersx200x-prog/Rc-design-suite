@@ -11,7 +11,7 @@ import 'package:astruct/panel_screen.dart';
 import 'package:astruct/project_store.dart';
 import 'package:astruct/slab_engine.dart';
 import 'package:astruct/design/system/tokens.dart';
-import 'package:astruct/design/tokens.dart';
+import 'app_frame.dart';
 
 Future<void> _loadFonts() async {
   for (final entry in {
@@ -40,10 +40,7 @@ void main() {
       await tester.pumpWidget(MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: buildAstructTheme(light ? Brightness.light : Brightness.dark),
-        builder: (context, child) {
-          Sheet.follow(Theme.of(context).brightness);
-          return child ?? const SizedBox.shrink();
-        },
+        builder: appSheetScope,
         home: const PanelScreen(
           inputs: SlabInputs(fcu: 30, fy: 400, cover: 20, barDiameter: 10, thickness: 140),
         ),

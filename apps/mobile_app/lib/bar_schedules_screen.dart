@@ -119,12 +119,12 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
   Widget build(BuildContext context) {
     final set = _set;
     return Scaffold(
-      backgroundColor: Sheet.p.ground,
+      backgroundColor: context.palette.ground,
       appBar: AppBar(
-        backgroundColor: Sheet.p.ground,
+        backgroundColor: context.palette.ground,
         elevation: 0,
         toolbarHeight: 60,
-        foregroundColor: Sheet.p.ink,
+        foregroundColor: context.palette.ink,
         title: Text(
           tr('Bar schedules'),
           style: const TextStyle(
@@ -143,7 +143,7 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
                   fontFamily: 'Manrope',
                   fontFamilyFallback: const ['NotoSansArabic'],
                   fontSize: 12,
-                  color: Sheet.p.muted,
+                  color: context.palette.muted,
                 ),
               ),
             )
@@ -171,9 +171,9 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Sheet.p.fill.withValues(alpha: 0.03),
+        color: context.palette.fill.withValues(alpha: 0.03),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Sheet.p.hairline),
+        border: Border.all(color: context.palette.hairline),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -189,7 +189,7 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
               fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 11.5,
               height: 1.45,
-              color: Sheet.p.ink,
+              color: context.palette.ink,
             ),
           ),
           const SizedBox(height: 10),
@@ -236,7 +236,7 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
           fontFamily: 'Manrope',
           fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: 10,
-          color: Sheet.p.muted,
+          color: context.palette.muted,
         ),
       ),
       Text(
@@ -246,7 +246,7 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
           fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: 11.5,
           fontWeight: FontWeight.w700,
-          color: Sheet.p.ink,
+          color: context.palette.ink,
         ),
       ),
     ],
@@ -265,7 +265,7 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
               fontSize: 10,
               letterSpacing: 2.0,
               fontWeight: FontWeight.w700,
-              color: Sheet.p.muted,
+              color: context.palette.muted,
             ),
           ),
           const SizedBox(width: 8),
@@ -275,11 +275,11 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
               fontFamily: 'Manrope',
               fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 10,
-              color: Sheet.p.muted,
+              color: context.palette.muted,
             ),
           ),
           const SizedBox(width: 10),
-          Expanded(child: Container(height: 0.5, color: Sheet.p.hairline)),
+          Expanded(child: Container(height: 0.5, color: context.palette.hairline)),
         ],
       ),
       const SizedBox(height: 8),
@@ -299,7 +299,7 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
       fontFamilyFallback: const ['NotoSansArabic'],
       fontSize: 10,
       height: 1.45,
-      color: Sheet.p.muted,
+      color: context.palette.muted,
     ),
   );
 }

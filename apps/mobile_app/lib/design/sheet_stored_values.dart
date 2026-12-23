@@ -257,7 +257,7 @@ class _SheetStoredValuesState extends State<SheetStoredValues> {
                 fontFamily: 'Manrope',
                 fontFamilyFallback: ['NotoSansArabic'],
                 fontSize: 11,
-                color: Sheet.p.muted,
+                color: context.palette.muted,
               ),
             ),
           )
@@ -288,7 +288,7 @@ class _SheetStoredValuesState extends State<SheetStoredValues> {
                             fontSize: 10,
                             letterSpacing: 1.1,
                             fontWeight: FontWeight.w700,
-                            color: Sheet.p.muted,
+                            color: context.palette.muted,
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -300,8 +300,8 @@ class _SheetStoredValuesState extends State<SheetStoredValues> {
                             fontSize: 12,
                             height: 1.5,
                             color: e.value.isEmpty
-                                ? Sheet.p.muted
-                                : Sheet.p.ink,
+                                ? context.palette.muted
+                                : context.palette.ink,
                           ),
                         ),
                         if (_calculated[e.key] != null) ...[
@@ -315,7 +315,7 @@ class _SheetStoredValuesState extends State<SheetStoredValues> {
                             fontFamily: 'Manrope',
                             fontFamilyFallback: ['NotoSansArabic'],
                             fontSize: 9,
-                            color: Sheet.p.mutedDeep,
+                            color: context.palette.mutedDeep,
                           ),
                         ),
                       ],
@@ -336,7 +336,7 @@ class _SheetStoredValuesState extends State<SheetStoredValues> {
                         value: e.value.isEmpty ? 'not stored' : e.value,
                         unit: _units[e.key] ?? '',
                         source: e.key,
-                        valueColor: e.value.isEmpty ? Sheet.p.muted : null,
+                        valueColor: e.value.isEmpty ? context.palette.muted : null,
                       ),
                       if (_calculated[e.key] != null)
                         Padding(
@@ -359,7 +359,7 @@ class _SheetStoredValuesState extends State<SheetStoredValues> {
                 fontFamilyFallback: ['NotoSansArabic'],
                 fontSize: 10,
                 height: 1.45,
-                color: Sheet.p.fill.withValues(alpha: 0.42),
+                color: context.palette.fill.withValues(alpha: 0.42),
               ),
             ),
           ),
@@ -400,7 +400,7 @@ class _CalcLine extends StatelessWidget {
               fontFamilyFallback: ['Roboto', 'Noto Sans'],
               fontSize: 11,
               height: 1.4,
-              color: Sheet.p.inkSoft,
+              color: context.palette.inkSoft,
             ),
           ),
         ),

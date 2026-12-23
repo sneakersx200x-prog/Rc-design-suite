@@ -138,8 +138,8 @@ class _PunchingScreenState extends State<PunchingScreen> {
   }
 
   Color _tone(String v) => v.startsWith('⚠')
-      ? Sheet.p.fail
-      : (v.startsWith('✓') ? Sheet.p.pass : Sheet.p.review);
+      ? context.palette.fail
+      : (v.startsWith('✓') ? context.palette.pass : context.palette.review);
 
   @override
   Widget build(BuildContext context) {
@@ -212,7 +212,7 @@ class _PunchingScreenState extends State<PunchingScreen> {
                   fontFamilyFallback: const ['NotoSansArabic'],
                   fontSize: 9,
                   height: 1.35,
-                  color: Sheet.p.muted,
+                  color: context.palette.muted,
                 ),
               ),
             ),
@@ -244,11 +244,11 @@ class _PunchingScreenState extends State<PunchingScreen> {
                     borderRadius: BorderRadius.circular(8),
                     color: _type == t
                         ? MColors.blue500.withValues(alpha: 0.16)
-                        : Sheet.p.fill.withValues(alpha: 0.04),
+                        : context.palette.fill.withValues(alpha: 0.04),
                     border: Border.all(
                       color: _type == t
                           ? MColors.blue500.withValues(alpha: 0.6)
-                          : Sheet.p.fill.withValues(alpha: 0.12),
+                          : context.palette.fill.withValues(alpha: 0.12),
                     ),
                   ),
                   child: Text(
@@ -258,7 +258,7 @@ class _PunchingScreenState extends State<PunchingScreen> {
                       fontFamilyFallback: const ['NotoSansArabic'],
                       fontSize: 9.5,
                       fontWeight: FontWeight.w600,
-                      color: _type == t ? MColors.blue500 : Sheet.p.ink,
+                      color: _type == t ? MColors.blue500 : context.palette.ink,
                     ),
                   ),
                 ),
@@ -313,7 +313,7 @@ class _PunchingScreenState extends State<PunchingScreen> {
           fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: 9.5,
           height: 1.4,
-          color: Sheet.p.muted,
+          color: context.palette.muted,
         ),
       ),
     ];
@@ -357,8 +357,8 @@ class _PunchingScreenState extends State<PunchingScreen> {
         padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(10),
-          color: Sheet.p.review.withValues(alpha: 0.08),
-          border: Border.all(color: Sheet.p.review.withValues(alpha: 0.30)),
+          color: context.palette.review.withValues(alpha: 0.08),
+          border: Border.all(color: context.palette.review.withValues(alpha: 0.30)),
         ),
         child: Text(
           punchExactNote,
@@ -367,7 +367,7 @@ class _PunchingScreenState extends State<PunchingScreen> {
             fontFamilyFallback: const ['NotoSansArabic'],
             fontSize: 9,
             height: 1.45,
-            color: Sheet.p.review,
+            color: context.palette.review,
           ),
         ),
       ),
@@ -391,7 +391,7 @@ class _PunchingScreenState extends State<PunchingScreen> {
               fontFamily: 'Manrope',
               fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 10,
-              color: Sheet.p.muted,
+              color: context.palette.muted,
             ),
           ),
         ),
@@ -401,20 +401,20 @@ class _PunchingScreenState extends State<PunchingScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 8),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(7),
-              color: Sheet.p.fill.withValues(alpha: 0.05),
-              border: Border.all(color: Sheet.p.fill.withValues(alpha: 0.14)),
+              color: context.palette.fill.withValues(alpha: 0.05),
+              border: Border.all(color: context.palette.fill.withValues(alpha: 0.14)),
             ),
             child: TextField(
               controller: c,
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
-              cursorColor: Sheet.p.ink,
+              cursorColor: context.palette.ink,
               style: TextStyle(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: const ['NotoSansArabic'],
                 fontSize: 11,
-                color: Sheet.p.ink,
+                color: context.palette.ink,
               ),
               // The field paints on the sheet's own ground, not on a white
               // Material surface: a white box on the navy sheet, with white
@@ -444,7 +444,7 @@ class _PunchingScreenState extends State<PunchingScreen> {
                 fontFamily: 'Manrope',
                 fontFamilyFallback: const ['NotoSansArabic'],
                 fontSize: 8.5,
-                color: Sheet.p.muted,
+                color: context.palette.muted,
               ),
             ),
           ),
@@ -458,7 +458,7 @@ class _PunchingScreenState extends State<PunchingScreen> {
               fontFamily: 'Manrope',
               fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 8,
-              color: Sheet.p.muted.withValues(alpha: 0.8),
+              color: context.palette.muted.withValues(alpha: 0.8),
             ),
           ),
         ),
@@ -478,7 +478,7 @@ class _PunchingScreenState extends State<PunchingScreen> {
               fontFamily: 'Manrope',
               fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 9.5,
-              color: Sheet.p.muted,
+              color: context.palette.muted,
             ),
           ),
         ),
@@ -491,7 +491,7 @@ class _PunchingScreenState extends State<PunchingScreen> {
               fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 9.5,
               fontWeight: FontWeight.w600,
-              color: Sheet.p.ink,
+              color: context.palette.ink,
             ),
           ),
         ),
@@ -503,7 +503,7 @@ class _PunchingScreenState extends State<PunchingScreen> {
               fontFamily: 'Manrope',
               fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 8.5,
-              color: Sheet.p.muted,
+              color: context.palette.muted,
             ),
           ),
         ),
@@ -516,7 +516,7 @@ class _PunchingScreenState extends State<PunchingScreen> {
               fontFamily: 'Manrope',
               fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 8,
-              color: Sheet.p.muted.withValues(alpha: 0.8),
+              color: context.palette.muted.withValues(alpha: 0.8),
             ),
           ),
         ),

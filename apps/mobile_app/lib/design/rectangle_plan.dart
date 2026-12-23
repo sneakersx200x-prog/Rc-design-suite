@@ -69,7 +69,12 @@ class RectanglePlan extends StatelessWidget {
         },
         child: CustomPaint(
           size: Size(w, h),
-          painter: _PlanPainter(model: model, off: off, stairBay: stairBay),
+          painter: _PlanPainter(
+            model: model,
+            off: off,
+            stairBay: stairBay,
+            pal: context.palette,
+          ),
         ),
       );
     },
@@ -81,21 +86,26 @@ class _PlanPainter extends CustomPainter {
     required this.model,
     required this.off,
     required this.stairBay,
+    required this.pal,
   });
 
   final BuildingModel model;
   final Set<String> off;
   final (int, int)? stairBay;
 
+  /// The palette the plan is drawn in, handed in by the widget that builds
+  /// it: a painter has no context to read one from.
+  final SheetPalette pal;
+
   // The plan is a drawing, not a panel, and it used to be four fixed hexes:
   // a navy rectangle with white grid dots on a light page. Its ink is derived
   // from the page palette here, in one place, the same way the 3D viewport's
   // is, so a theme change cannot leave the drawing behind.
-  Color get _ground => Sheet.p.card;
-  Color get _grid => Sheet.p.hairline;
-  Color get _ink => Sheet.p.ink;
-  Color get _dim => Sheet.p.mutedDeep;
-  Color get _accent => Sheet.p.brand;
+  Color get _ground => pal.card;
+  Color get _grid => pal.hairline;
+  Color get _ink => pal.ink;
+  Color get _dim => pal.mutedDeep;
+  Color get _accent => pal.brand;
 
   @override
   void paint(Canvas canvas, Size size) {

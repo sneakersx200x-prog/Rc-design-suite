@@ -8,8 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:astruct/app_theme.dart';
-import 'package:astruct/design/tokens.dart' as sheet;
 import 'package:astruct/plan_screen.dart';
+import 'app_frame.dart';
 
 Future<void> _loadFonts() async {
   for (final e in {
@@ -37,10 +37,7 @@ void main() {
         MaterialApp(
           debugShowCheckedModeBanner: false,
           theme: appTheme(b),
-          builder: (context, child) {
-            sheet.Sheet.follow(Theme.of(context).brightness);
-            return child ?? const SizedBox.shrink();
-          },
+          builder: appSheetScope,
           home: const PlanScreen(),
         ),
       );

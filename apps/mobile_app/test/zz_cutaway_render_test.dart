@@ -11,6 +11,10 @@ import 'package:astruct/design/building_3d.dart';
 import 'package:astruct/design/system/tokens.dart';
 import 'package:astruct/design/tokens.dart';
 
+/// This render is one fixed page on the app's dark sheet, so it draws with the
+/// dark palette by name instead of reading one from a tree.
+const _dark = SheetPalette.dark;
+
 // The building with its front wall drawn open, so the stair inside is a stair
 // and not a rumour. This is the cut-away as it renders, from the model.
 
@@ -38,7 +42,6 @@ void main() {
     testWidgets(
       'the cut-away at yaw $yaw, with the stair behind the open wall',
       (tester) async {
-        Sheet.follow(Brightness.dark);
         tester.view.physicalSize = const Size(1080, 1800);
         tester.view.devicePixelRatio = 3.0;
         addTearDown(tester.view.reset);
@@ -53,15 +56,15 @@ void main() {
             debugShowCheckedModeBanner: false,
             theme: buildAstructTheme(Brightness.dark),
             home: Scaffold(
-              backgroundColor: Sheet.p.ground,
+              backgroundColor: _dark.ground,
               body: RepaintBoundary(
                 child: CustomPaint(
                   size: const Size(360, 600),
                   painter: Building3DPainter(
                     boxes: boxes,
-                    ink: Sheet.p.ink,
-                    soft: Sheet.p.muted,
-                    ground: Sheet.p.ground,
+                    ink: _dark.ink,
+                    soft: _dark.muted,
+                    ground: _dark.ground,
                     yaw: yaw,
                   ),
                 ),

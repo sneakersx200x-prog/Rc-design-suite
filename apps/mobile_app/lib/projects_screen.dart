@@ -266,9 +266,9 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     margin: const EdgeInsets.only(bottom: 10),
     padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
     decoration: BoxDecoration(
-      color: Sheet.p.review.withValues(alpha: 0.10),
+      color: context.palette.review.withValues(alpha: 0.10),
       borderRadius: BorderRadius.circular(10),
-      border: Border.all(color: Sheet.p.review.withValues(alpha: 0.45)),
+      border: Border.all(color: context.palette.review.withValues(alpha: 0.45)),
     ),
     child: Text(
       trf('The name was not changed: {0}', [_renameNote!]),
@@ -277,7 +277,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
         fontFamilyFallback: const ['NotoSansArabic'],
         fontSize: 11,
         height: 1.4,
-        color: Sheet.p.review,
+        color: context.palette.review,
       ),
     ),
   );
@@ -296,7 +296,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
         if (_renameNote != null) _renameBanner(),
         SectionLabel('PROJECTS', trailing: 'none yet'),
         Container(
-          decoration: sheetCard(),
+          decoration: sheetCard(context.palette),
           padding: const EdgeInsets.fromLTRB(18, 20, 18, 20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -344,7 +344,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       ),
       for (final p in _projects) ...[
         Container(
-          decoration: sheetCard(),
+          decoration: sheetCard(context.palette),
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -455,7 +455,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     SheetFixed(label: 'Where', value: 'app documents / ${_store.folderName}'),
     const SectionLabel('WHY'),
     Container(
-      decoration: sheetCard(),
+      decoration: sheetCard(context.palette),
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
       child: Text(
         tr(
@@ -510,7 +510,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
               letterSpacing: 1.2,
               fontWeight: FontWeight.w700,
               color: danger
-                  ? Sheet.p.fail
+                  ? context.palette.fail
                   : Palette.of(Theme.of(context).brightness).brand,
             ),
           ),

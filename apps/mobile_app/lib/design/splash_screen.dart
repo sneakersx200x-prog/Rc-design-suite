@@ -57,7 +57,7 @@ class SplashScreen extends StatelessWidget {
                 Text(
                   'Structural design from the workbook',
                   textAlign: TextAlign.center,
-                  style: MTypeOnNavy.body,
+                  style: MTypeOnNavy.of(context).body,
                 ),
                 const Spacer(flex: 3),
                 MPrimaryButton(
@@ -78,7 +78,7 @@ class SplashScreen extends StatelessWidget {
                     Flexible(
                       child: Text(
                         'Works offline. The workbook stays the reference.',
-                        style: MTypeOnNavy.caption,
+                        style: MTypeOnNavy.of(context).caption,
                       ),
                     ),
                   ],

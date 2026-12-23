@@ -6,6 +6,10 @@ import 'package:astruct/footing_engine.dart';
 
 import 'app_frame.dart';
 
+/// This golden is one fixed page on the app's dark sheet, so it draws with the
+/// dark palette by name instead of reading one from a tree.
+const _dark = SheetPalette.dark;
+
 const rows = [
   ['F1', FootingType.corner, 949.741, 500.0, 54.2347, 80.3542],
   ['F2', FootingType.edge, 1997.818, 450.0, 63.1329, 44.950909],
@@ -44,7 +48,7 @@ Widget cell(String t, {bool head = false, Color? color, bool rtl = false}) =>
           fontFamilyFallback: const ['NotoSansArabic'],
           fontSize: head ? 9.5 : 10.5,
           fontWeight: head ? FontWeight.w700 : FontWeight.w500,
-          color: color ?? (head ? Sheet.p.ink : Sheet.p.inkSoft),
+          color: color ?? (head ? _dark.ink : _dark.inkSoft),
         ),
       ),
     );
@@ -83,7 +87,7 @@ void main() {
     await tester.pumpWidget(
       appFrame(
         Container(
-          color: Sheet.p.card,
+          color: _dark.card,
           padding: const EdgeInsets.all(18),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -96,7 +100,7 @@ void main() {
                   fontFamilyFallback: ['NotoSansArabic'],
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
-                  color: Sheet.p.ink,
+                  color: _dark.ink,
                 ),
               ),
               const SizedBox(height: 4),
@@ -109,7 +113,7 @@ void main() {
                   fontFamilyFallback: ['NotoSansArabic'],
                   fontSize: 10.5,
                   height: 1.4,
-                  color: Sheet.p.muted,
+                  color: _dark.muted,
                 ),
               ),
               const SizedBox(height: 12),
@@ -125,11 +129,11 @@ void main() {
                     5: FixedColumnWidth(46),
                     6: FixedColumnWidth(46),
                   },
-                  border: TableBorder.all(color: Sheet.p.hairline, width: 0.6),
+                  border: TableBorder.all(color: _dark.hairline, width: 0.6),
                   children: [
                     TableRow(
                       decoration: BoxDecoration(
-                        color: Sheet.p.fill.withValues(alpha: 0.05),
+                        color: _dark.fill.withValues(alpha: 0.05),
                       ),
                       children: [
                         cell('القاعدة', head: true, rtl: true),
@@ -175,7 +179,7 @@ void main() {
                   fontFamilyFallback: ['NotoSansArabic'],
                   fontSize: 10.5,
                   height: 1.4,
-                  color: Sheet.p.muted,
+                  color: _dark.muted,
                 ),
               ),
             ],

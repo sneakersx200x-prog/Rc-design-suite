@@ -9,11 +9,11 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:astruct/app_state.dart';
 import 'package:astruct/design/system/tokens.dart';
-import 'package:astruct/design/tokens.dart';
 import 'package:astruct/new_project_screen.dart';
 import 'package:astruct/plan_screen.dart';
 import 'package:astruct/project_store.dart';
 import 'package:astruct/projects_screen.dart';
+import 'app_frame.dart';
 
 // The add-project picture set: the form as he would fill it, the list with the
 // project in it, and the project reopened showing its own numbers.
@@ -58,10 +58,7 @@ void main() {
       MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: buildAstructTheme(Brightness.light),
-        builder: (context, child) {
-          Sheet.follow(Theme.of(context).brightness);
-          return child ?? const SizedBox.shrink();
-        },
+        builder: appSheetScope,
         home: home,
       ),
     );

@@ -67,14 +67,14 @@ class _PanelScreenState extends State<PanelScreen> {
     // Every colour on this screen comes from the sheet palette, so it is the
     // same screen in both themes instead of a navy card on a light page.
     return Scaffold(
-      backgroundColor: Sheet.p.ground,
+      backgroundColor: context.palette.ground,
       appBar: AppBar(
-        backgroundColor: Sheet.p.groundTop,
-        foregroundColor: Sheet.p.ink,
+        backgroundColor: context.palette.groundTop,
+        foregroundColor: context.palette.ink,
         elevation: 0,
         title: Text(
           tr('لوحة البحور | Panel table'),
-          style: TextStyle(fontSize: 16, color: Sheet.p.ink),
+          style: TextStyle(fontSize: 16, color: context.palette.ink),
         ),
       ),
       body: ListView(
@@ -86,8 +86,8 @@ class _PanelScreenState extends State<PanelScreen> {
             width: double.infinity,
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Sheet.p.review.withValues(alpha: 0.10),
-              border: Border.all(color: Sheet.p.review),
+              color: context.palette.review.withValues(alpha: 0.10),
+              border: Border.all(color: context.palette.review),
               borderRadius: BorderRadius.circular(6),
             ),
             child: Text(
@@ -96,7 +96,7 @@ class _PanelScreenState extends State<PanelScreen> {
                 [_wu(i).toStringAsFixed(3)],
               ),
               style: TextStyle(
-                color: Sheet.p.review,
+                color: context.palette.review,
                 fontSize: 12,
                 height: 1.5,
               ),
@@ -109,7 +109,7 @@ class _PanelScreenState extends State<PanelScreen> {
             tr(
               'المعاملات من جداول Tables: موجب 8/10/12، سالب 10/12، حد المرونة K_lim = 0.223232 (Loads!C17).',
             ),
-            style: TextStyle(color: Sheet.p.muted, fontSize: 11, height: 1.6),
+            style: TextStyle(color: context.palette.muted, fontSize: 11, height: 1.6),
           ),
         ],
       ),
@@ -135,11 +135,11 @@ class _PanelScreenState extends State<PanelScreen> {
       decoration: BoxDecoration(
         // The card surface is the palette's, not a fixed navy: on paper the
         // card is white and the text on it is ink.
-        color: Sheet.p.card,
+        color: context.palette.card,
         borderRadius: BorderRadius.circular(6),
         border: Border(
           left: BorderSide(
-            color: r.applicable ? Sheet.p.brand : Sheet.p.review,
+            color: r.applicable ? context.palette.brand : context.palette.review,
             width: 3,
           ),
         ),
@@ -149,7 +149,7 @@ class _PanelScreenState extends State<PanelScreen> {
         children: [
           Text(
             'بحر ${k + 1} | Panel ${k + 1}',
-            style: TextStyle(color: Sheet.p.ink, fontSize: 13),
+            style: TextStyle(color: context.palette.ink, fontSize: 13),
           ),
           const SizedBox(height: 6),
           Row(
@@ -162,15 +162,15 @@ class _PanelScreenState extends State<PanelScreen> {
                     decimal: true,
                   ),
                   textDirection: TextDirection.ltr,
-                  style: TextStyle(color: Sheet.p.ink, fontSize: 14),
+                  style: TextStyle(color: context.palette.ink, fontSize: 14),
                   decoration: InputDecoration(
                     labelText: 'البحر L [m]',
-                    labelStyle: TextStyle(color: Sheet.p.muted, fontSize: 12),
+                    labelStyle: TextStyle(color: context.palette.muted, fontSize: 12),
                     filled: true,
                     // The field fill comes from the palette: a tint of the
                     // ink, so it is a raised field on a dark page and a sunken
                     // one on a light page, instead of a dark box on both.
-                    fillColor: Sheet.p.fill.withValues(alpha: 0.06),
+                    fillColor: context.palette.fill.withValues(alpha: 0.06),
                     isDense: true,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(4),
@@ -209,7 +209,7 @@ class _PanelScreenState extends State<PanelScreen> {
             Text(
               r.note,
               style: TextStyle(
-                color: Sheet.p.review,
+                color: context.palette.review,
                 fontSize: 12,
                 height: 1.4,
               ),
@@ -243,13 +243,13 @@ class _PanelScreenState extends State<PanelScreen> {
                   'Mu,lim',
                   '${r.muLim.toStringAsFixed(2)} kN·m/m',
                   r.flexureOk ? 'PASS | M+ ≤ Mu,lim' : 'FAIL | M+ > Mu,lim',
-                  color: r.flexureOk ? Sheet.p.pass : Sheet.p.fail,
+                  color: r.flexureOk ? context.palette.pass : context.palette.fail,
                 ),
                 _kv(
                   'q / q_cu',
                   '${r.q.toStringAsFixed(3)} / ${r.qcu.toStringAsFixed(3)} N/mm²',
                   r.shearOk ? 'PASS | cl 4-2-2-2' : 'FAIL | cl 4-2-2-2',
-                  color: r.shearOk ? Sheet.p.pass : Sheet.p.fail,
+                  color: r.shearOk ? context.palette.pass : context.palette.fail,
                 ),
               ],
             ),
@@ -265,7 +265,7 @@ class _PanelScreenState extends State<PanelScreen> {
       children: [
         SizedBox(
           width: 62,
-          child: Text(k, style: TextStyle(color: Sheet.p.muted, fontSize: 12)),
+          child: Text(k, style: TextStyle(color: context.palette.muted, fontSize: 12)),
         ),
         Expanded(
           child: Column(
@@ -274,7 +274,7 @@ class _PanelScreenState extends State<PanelScreen> {
               Text(
                 v,
                 style: TextStyle(
-                  color: color ?? Sheet.p.ink,
+                  color: color ?? context.palette.ink,
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                 ),
@@ -282,7 +282,7 @@ class _PanelScreenState extends State<PanelScreen> {
               Text(
                 note,
                 textDirection: TextDirection.ltr,
-                style: TextStyle(color: Sheet.p.muted, fontSize: 10),
+                style: TextStyle(color: context.palette.muted, fontSize: 10),
               ),
             ],
           ),

@@ -264,10 +264,10 @@ class _ColumnScreenState extends State<ColumnScreen> {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: (ok ? Sheet.p.pass : Sheet.p.review).withValues(alpha: 0.10),
+        color: (ok ? context.palette.pass : context.palette.review).withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: (ok ? Sheet.p.pass : Sheet.p.review).withValues(alpha: 0.5),
+          color: (ok ? context.palette.pass : context.palette.review).withValues(alpha: 0.5),
         ),
       ),
       child: Column(
@@ -284,7 +284,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
               fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 10,
               height: 1.4,
-              color: ok ? Sheet.p.pass : Sheet.p.review,
+              color: ok ? context.palette.pass : context.palette.review,
             ),
           ),
           if (c.cycles.isNotEmpty) ...[
@@ -315,7 +315,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
                 fontFamilyFallback: const ['NotoSansArabic'],
                 fontSize: 9.5,
                 height: 1.4,
-                color: Sheet.p.review,
+                color: context.palette.review,
               ),
             ),
           ],
@@ -341,7 +341,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
               fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 9.5,
               height: 1.4,
-              color: Sheet.p.muted,
+              color: context.palette.muted,
             ),
           ),
         ],
@@ -410,7 +410,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
             fontFamilyFallback: const ['NotoSansArabic'],
             fontSize: 9.5,
             height: 1.4,
-            color: Sheet.p.muted,
+            color: context.palette.muted,
           ),
         ),
       ],
@@ -425,7 +425,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
           fontFamilyFallback: ['NotoSansArabic'],
           fontSize: 9.5,
           height: 1.4,
-          color: Sheet.p.muted,
+          color: context.palette.muted,
         ),
       ),
     ];
@@ -435,7 +435,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
   /// was solved on the section this row ends up with.
   Widget _freshChip(String code) {
     final fresh = convergence.isFresh(code);
-    final tone = fresh ? Sheet.p.pass : Sheet.p.review;
+    final tone = fresh ? context.palette.pass : context.palette.review;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
@@ -471,14 +471,14 @@ class _ColumnScreenState extends State<ColumnScreen> {
       fontFamilyFallback: const ['NotoSansArabic'],
       fontSize: 9,
       height: 1.4,
-      color: Sheet.p.mutedDeep,
+      color: context.palette.mutedDeep,
     ),
   );
 
   Widget _groupRow(int i, ColumnGroupResult g) {
     final selected = i == _selected;
     final u = g.axialUtil > g.bendingUtil ? g.axialUtil : g.bendingUtil;
-    final tone = u > 1.0 ? Sheet.p.fail : Sheet.p.review;
+    final tone = u > 1.0 ? context.palette.fail : context.palette.review;
     return GestureDetector(
       onTap: () => setState(() {
         _selected = i;
@@ -489,11 +489,11 @@ class _ColumnScreenState extends State<ColumnScreen> {
         padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
-          color: Sheet.p.fill.withValues(alpha: selected ? 0.07 : 0.03),
+          color: context.palette.fill.withValues(alpha: selected ? 0.07 : 0.03),
           border: Border.all(
             color: selected
                 ? MColors.blue500.withValues(alpha: 0.55)
-                : Sheet.p.fill.withValues(alpha: 0.08),
+                : context.palette.fill.withValues(alpha: 0.08),
           ),
         ),
         child: Row(
@@ -508,7 +508,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
                   fontFamilyFallback: ['NotoSansArabic'],
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
-                  color: Sheet.p.ink,
+                  color: context.palette.ink,
                 ),
               ),
             ),
@@ -527,7 +527,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
                       fontFamily: 'Manrope',
                       fontFamilyFallback: ['NotoSansArabic'],
                       fontSize: 10.5,
-                      color: Sheet.p.inkSoft,
+                      color: context.palette.inkSoft,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -541,7 +541,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
                       fontFamilyFallback: ['NotoSansArabic'],
                       fontSize: 8.5,
                       letterSpacing: 0.8,
-                      color: Sheet.p.mutedDeep,
+                      color: context.palette.mutedDeep,
                     ),
                   ),
                 ],
@@ -581,16 +581,16 @@ class _ColumnScreenState extends State<ColumnScreen> {
       fontFamilyFallback: const ['NotoSansArabic'],
       fontSize: 9.5,
       height: 1.45,
-      color: Sheet.p.muted,
+      color: context.palette.muted,
     );
-    final strong = line.copyWith(color: Sheet.p.inkSoft);
+    final strong = line.copyWith(color: context.palette.inkSoft);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: Sheet.p.fill.withValues(alpha: 0.03),
+        color: context.palette.fill.withValues(alpha: 0.03),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Sheet.p.fill.withValues(alpha: 0.10)),
+        border: Border.all(color: context.palette.fill.withValues(alpha: 0.10)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -718,7 +718,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
             fontFamilyFallback: const ['NotoSansArabic'],
             fontSize: 9.5,
             height: 1.4,
-            color: design.fireCoverPass ? Sheet.p.pass : Sheet.p.review,
+            color: design.fireCoverPass ? context.palette.pass : context.palette.review,
           ),
         ),
         const SizedBox(height: 6),
@@ -737,7 +737,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
             fontFamilyFallback: ['NotoSansArabic'],
             fontSize: 9.5,
             height: 1.4,
-            color: Sheet.p.mutedDeep,
+            color: context.palette.mutedDeep,
           ),
         ),
         const SizedBox(height: 24),
@@ -754,8 +754,8 @@ class _ColumnScreenState extends State<ColumnScreen> {
         state: tr(
           g.publishedCarriesDemand ? 'CARRIES ITS DEMAND' : 'DOES NOT CARRY',
         ),
-        stateColor: g.publishedCarriesDemand ? Sheet.p.pass : Sheet.p.fail,
-        valueColor: g.publishedCarriesDemand ? null : Sheet.p.fail,
+        stateColor: g.publishedCarriesDemand ? context.palette.pass : context.palette.fail,
+        valueColor: g.publishedCarriesDemand ? null : context.palette.fail,
       ),
       SheetValue(
         label: tr('Demand at that size  Pd'),
@@ -789,7 +789,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
               fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 10,
               height: 1.4,
-              color: Sheet.p.fail,
+              color: context.palette.fail,
             ),
           ),
         ),
@@ -797,15 +797,15 @@ class _ColumnScreenState extends State<ColumnScreen> {
         label: tr('Axial utilisation  Pd / P cap'),
         value: g.axialUtil.toStringAsFixed(3),
         state: tr(g.axialUtil > 1.0 ? 'OVER 1.0' : 'UNDER 1.0'),
-        stateColor: g.axialUtil > 1.0 ? Sheet.p.fail : Sheet.p.review,
-        valueColor: g.axialUtil > 1.0 ? Sheet.p.fail : null,
+        stateColor: g.axialUtil > 1.0 ? context.palette.fail : context.palette.review,
+        valueColor: g.axialUtil > 1.0 ? context.palette.fail : null,
       ),
       SheetValue(
         label: tr('Bending utilisation  max of the two axes'),
         value: g.bendingUtil.toStringAsFixed(3),
         state: tr(g.bendingUtil > 1.0 ? 'OVER 1.0' : 'UNDER 1.0'),
-        stateColor: g.bendingUtil > 1.0 ? Sheet.p.fail : Sheet.p.review,
-        valueColor: g.bendingUtil > 1.0 ? Sheet.p.fail : null,
+        stateColor: g.bendingUtil > 1.0 ? context.palette.fail : context.palette.review,
+        valueColor: g.bendingUtil > 1.0 ? context.palette.fail : null,
       ),
       SheetValue(
         label: tr('Steel provided  As'),
@@ -838,7 +838,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
               fontFamilyFallback: ['NotoSansArabic'],
               fontSize: 10,
               height: 1.4,
-              color: Sheet.p.muted,
+              color: context.palette.muted,
             ),
           ),
         ),
@@ -856,7 +856,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
               fontFamilyFallback: ['NotoSansArabic'],
               fontSize: 10,
               height: 1.4,
-              color: Sheet.p.muted,
+              color: context.palette.muted,
             ),
           ),
         ),
@@ -872,7 +872,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
           fontFamilyFallback: ['NotoSansArabic'],
           fontSize: 9.5,
           height: 1.4,
-          color: Sheet.p.mutedDeep,
+          color: context.palette.mutedDeep,
         ),
       ),
       const SizedBox(height: 10),
@@ -901,7 +901,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
       const SizedBox(height: 10),
       Container(
         height: 200,
-        decoration: sheetCard(),
+        decoration: sheetCard(context.palette),
         padding: const EdgeInsets.all(6),
         child: ColumnSectionDrawing(
           bMm: g.bMm,
@@ -930,7 +930,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
             fontFamilyFallback: ['NotoSansArabic'],
             fontSize: 9.5,
             height: 1.4,
-            color: Sheet.p.mutedDeep,
+            color: context.palette.mutedDeep,
           ),
         ),
       ),
@@ -948,7 +948,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
               fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 10.5,
               height: 1.35,
-              color: Sheet.p.ink,
+              color: context.palette.ink,
             ),
           ),
         ),
@@ -964,7 +964,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
               fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 10.5,
               height: 1.35,
-              color: Sheet.p.ink,
+              color: context.palette.ink,
             ),
           ),
         ),
@@ -1006,7 +1006,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
             fontFamilyFallback: const ['NotoSansArabic'],
             fontSize: 9.5,
             height: 1.4,
-            color: Sheet.p.mutedDeep,
+            color: context.palette.mutedDeep,
           ),
         ),
       ),
@@ -1023,7 +1023,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
               fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 9.5,
               height: 1.4,
-              color: Sheet.p.muted,
+              color: context.palette.muted,
             ),
           ),
         ),
@@ -1112,7 +1112,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
               fontFamilyFallback: ['NotoSansArabic'],
               fontSize: 9.5,
               height: 1.4,
-              color: Sheet.p.mutedDeep,
+              color: context.palette.mutedDeep,
             ),
           ),
         ),
@@ -1157,7 +1157,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
             fontSize: 9,
             letterSpacing: 1.1,
             fontWeight: FontWeight.w700,
-            color: Sheet.p.muted,
+            color: context.palette.muted,
           ),
         ),
         const SizedBox(height: 2),
@@ -1168,7 +1168,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
           state: r.valid
               ? '${dx >= 0 ? '+' : ''}${dx.toStringAsFixed(1)}% vs the design path'
               : 'OUT OF RANGE',
-          stateColor: Sheet.p.review,
+          stateColor: context.palette.review,
         ),
         SheetValue(
           label: 'M cap sc y',
@@ -1177,13 +1177,13 @@ class _ColumnScreenState extends State<ColumnScreen> {
           state: r.valid
               ? '${dy >= 0 ? '+' : ''}${dy.toStringAsFixed(1)}% vs the design path'
               : 'OUT OF RANGE',
-          stateColor: Sheet.p.review,
+          stateColor: context.palette.review,
         ),
         SheetValue(
           label: 'Utilisation sc',
           value: utilSc.toStringAsFixed(3),
           state: 'CROSS-CHECK ONLY',
-          stateColor: Sheet.p.review,
+          stateColor: context.palette.review,
         ),
         Padding(
           padding: const EdgeInsets.only(top: 2, bottom: 4),
@@ -1195,7 +1195,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
               fontFamilyFallback: ['NotoSansArabic'],
               fontSize: 9.5,
               height: 1.4,
-              color: Sheet.p.mutedDeep,
+              color: context.palette.mutedDeep,
             ),
           ),
         ),
@@ -1226,7 +1226,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
             fontSize: 10,
             letterSpacing: 1.4,
             fontWeight: FontWeight.w700,
-            color: short ? Sheet.p.review : Sheet.p.muted,
+            color: short ? context.palette.review : context.palette.muted,
           ),
         ),
         const SizedBox(height: 3),
@@ -1237,7 +1237,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
             fontFamilyFallback: ['NotoSansArabic'],
             fontSize: 10.5,
             height: 1.4,
-            color: short ? Sheet.p.review : Sheet.p.inkSoft,
+            color: short ? context.palette.review : context.palette.inkSoft,
           ),
         ),
         const SizedBox(height: 2),
@@ -1254,7 +1254,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
             fontFamilyFallback: ['NotoSansArabic'],
             fontSize: 10.5,
             height: 1.4,
-            color: dimOk ? Sheet.p.inkSoft : Sheet.p.fail,
+            color: dimOk ? context.palette.inkSoft : context.palette.fail,
           ),
         ),
         const SizedBox(height: 2),
@@ -1268,8 +1268,8 @@ class _ColumnScreenState extends State<ColumnScreen> {
             fontSize: 10.5,
             height: 1.4,
             color: f.durabilitySet && !f.durabilityGoverns
-                ? Sheet.p.inkSoft
-                : Sheet.p.review,
+                ? context.palette.inkSoft
+                : context.palette.review,
           ),
         ),
         if (covers.meshRuleLine(f) != null) ...[
@@ -1281,7 +1281,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
               fontFamilyFallback: ['NotoSansArabic'],
               fontSize: 10.5,
               height: 1.4,
-              color: Sheet.p.review,
+              color: context.palette.review,
             ),
           ),
         ],
@@ -1293,7 +1293,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
             fontFamilyFallback: ['NotoSansArabic'],
             fontSize: 9.5,
             height: 1.4,
-            color: Sheet.p.mutedDeep,
+            color: context.palette.mutedDeep,
           ),
         ),
       ],
@@ -1315,7 +1315,7 @@ class _Hero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final over = util > 1.0;
-    final tone = over ? Sheet.p.fail : Sheet.p.review;
+    final tone = over ? context.palette.fail : context.palette.review;
     final governing = g.bendingUtil >= g.axialUtil ? 'bending' : 'axial';
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
@@ -1335,7 +1335,7 @@ class _Hero extends StatelessWidget {
             children: [
               Text(
                 tr('GOVERNING CHECK'),
-                style: MTypeSheet.meta.copyWith(
+                style: MTypeSheet.of(context).meta.copyWith(
                   fontFamily: 'Manrope',
                   fontFamilyFallback: ['NotoSansArabic'],
                   letterSpacing: 1.6,
@@ -1345,7 +1345,7 @@ class _Hero extends StatelessWidget {
               const Spacer(),
               Text(
                 '${g.code}  ·  group ${g.group}',
-                style: MTypeSheet.meta.copyWith(
+                style: MTypeSheet.of(context).meta.copyWith(
                   fontFamily: 'Manrope',
                   fontFamilyFallback: ['NotoSansArabic'],
                   letterSpacing: 1.0,
@@ -1390,11 +1390,11 @@ class _Hero extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             'governed by $governing  ·  axial ${g.axialUtil.toStringAsFixed(3)}  ·  bending ${g.bendingUtil.toStringAsFixed(3)}',
-            style: MTypeSheet.item.copyWith(
+            style: MTypeSheet.of(context).item.copyWith(
               fontFamily: 'Manrope',
               fontFamilyFallback: ['NotoSansArabic'],
               fontSize: 11,
-              color: Sheet.p.muted,
+              color: context.palette.muted,
             ),
           ),
         ],
@@ -1448,7 +1448,7 @@ class _EditRowState extends State<_EditRow> {
                 fontFamily: 'Manrope',
                 fontFamilyFallback: ['NotoSansArabic'],
                 fontSize: 11,
-                color: Sheet.p.inkSoft,
+                color: context.palette.inkSoft,
               ),
             ),
           ),
@@ -1470,7 +1470,7 @@ class _EditRowState extends State<_EditRow> {
                   fontFamily: 'Manrope',
                   fontFamilyFallback: ['NotoSansArabic'],
                   fontSize: 13,
-                  color: Sheet.p.ink,
+                  color: context.palette.ink,
                 ),
                 decoration: InputDecoration(
                   isDense: true,
@@ -1483,12 +1483,12 @@ class _EditRowState extends State<_EditRow> {
                     fontFamily: 'Manrope',
                     fontFamilyFallback: ['NotoSansArabic'],
                     fontSize: 9.5,
-                    color: Sheet.p.muted,
+                    color: context.palette.muted,
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(7),
                     borderSide: BorderSide(
-                      color: Sheet.p.fill.withValues(alpha: 0.18),
+                      color: context.palette.fill.withValues(alpha: 0.18),
                     ),
                   ),
                   focusedBorder: OutlineInputBorder(

@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astruct/punching_screen.dart';
 import 'package:astruct/design/system/tokens.dart';
-import 'package:astruct/design/tokens.dart';
+import 'app_frame.dart';
 
 // The punching screen as it renders: his own state first (edge column, M
 // blank, interior only), then an interior column with a moment, which is the
@@ -36,12 +36,16 @@ void main() {
       : Directory.systemTemp.createTempSync('astruct-shot');
 
   testWidgets('the punching screen, his own state', (tester) async {
-    Sheet.follow(Brightness.dark);
+    
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(MaterialApp(
       debugShowCheckedModeBanner: false,
+      builder: (context, child) => sheetScopeFor(
+        Brightness.dark,
+        child,
+      ),
       theme: buildAstructTheme(Brightness.light),
       home: const PunchingScreen(),
     ));
@@ -53,12 +57,16 @@ void main() {
   });
 
   testWidgets('the exact block on an interior column with a moment', (tester) async {
-    Sheet.follow(Brightness.light);
+    
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(MaterialApp(
       debugShowCheckedModeBanner: false,
+      builder: (context, child) => sheetScopeFor(
+        Theme.of(context).brightness,
+        child,
+      ),
       theme: buildAstructTheme(Brightness.light),
       home: const PunchingScreen(),
     ));

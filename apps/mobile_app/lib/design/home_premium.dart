@@ -148,7 +148,7 @@ class _HomePremiumState extends State<HomePremium> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Sheet.p.ground,
+      backgroundColor: context.palette.ground,
       // Not const: a const child is the same instance on every rebuild, so the
       // element is never rebuilt and the bar kept the language it was first
       // built in - English labels under Arabic tiles.
@@ -161,7 +161,7 @@ class _HomePremiumState extends State<HomePremium> {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Sheet.p.groundTop, Sheet.p.ground, Sheet.p.groundBottom],
+            colors: [context.palette.groundTop, context.palette.ground, context.palette.groundBottom],
           ),
         ),
         child: Stack(
@@ -272,7 +272,7 @@ class _HomePremiumState extends State<HomePremium> {
                           fontSize: 10.5,
                           letterSpacing: 2.4,
                           fontWeight: FontWeight.w700,
-                          color: Sheet.p.muted,
+                          color: context.palette.muted,
                         ),
                       ),
                       SizedBox(width: 10),
@@ -291,7 +291,7 @@ class _HomePremiumState extends State<HomePremium> {
                           fontSize: 10,
                           letterSpacing: 1.4,
                           fontWeight: FontWeight.w600,
-                          color: Sheet.p.mutedDeep,
+                          color: context.palette.mutedDeep,
                         ),
                       ),
                     ],
@@ -363,8 +363,8 @@ class _StorageBannerState extends State<_StorageBanner> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Sheet.p.card,
-        border: Border.all(color: Sheet.p.fail.withValues(alpha: 0.6)),
+        color: context.palette.card,
+        border: Border.all(color: context.palette.fail.withValues(alpha: 0.6)),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Column(
@@ -373,12 +373,12 @@ class _StorageBannerState extends State<_StorageBanner> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.warning_amber_rounded, size: 18, color: Sheet.p.fail),
+              Icon(Icons.warning_amber_rounded, size: 18, color: context.palette.fail),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   said,
-                  style: MTypeOnNavy.caption.copyWith(color: Sheet.p.ink),
+                  style: MTypeOnNavy.of(context).caption.copyWith(color: context.palette.ink),
                 ),
               ),
             ],
@@ -391,7 +391,7 @@ class _StorageBannerState extends State<_StorageBanner> {
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: Text(
                 _open ? tr('Hide the details') : tr('What exactly failed'),
-                style: MTypeOnNavy.caption.copyWith(
+                style: MTypeOnNavy.of(context).caption.copyWith(
                   color: MColors.blue500,
                   fontWeight: FontWeight.w700,
                 ),
@@ -402,8 +402,8 @@ class _StorageBannerState extends State<_StorageBanner> {
             const SizedBox(height: 4),
             SelectableText(
               widget.message,
-              style: MTypeOnNavy.caption.copyWith(
-                color: Sheet.p.ink.withValues(alpha: 0.75),
+              style: MTypeOnNavy.of(context).caption.copyWith(
+                color: context.palette.ink.withValues(alpha: 0.75),
                 fontSize: 10,
                 height: 1.4,
               ),
@@ -426,7 +426,7 @@ class _Header extends StatelessWidget {
             // invisible. Tinted with the palette's ink it is the same mark in both
             // themes: white on navy, dark on paper, and never a blank gap.
             ColorFiltered(
-              colorFilter: ColorFilter.mode(Sheet.p.ink, BlendMode.srcIn),
+              colorFilter: ColorFilter.mode(context.palette.ink, BlendMode.srcIn),
               child: Image.asset(
                 'assets/brand/mark_small.png',
                 width: 22,
@@ -441,7 +441,7 @@ class _Header extends StatelessWidget {
                 fontFamilyFallback: ['NotoSansArabic'],
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
-                color: Sheet.p.ink,
+                color: context.palette.ink,
                 letterSpacing: -0.2,
               ),
             ),
@@ -466,7 +466,7 @@ class _Header extends StatelessWidget {
                       fontSize: 9.5,
                       letterSpacing: 1.2,
                       fontWeight: FontWeight.w600,
-                      color: Sheet.p.muted,
+                      color: context.palette.muted,
                     ),
                   ),
                   const SizedBox(height: 1),
@@ -480,7 +480,7 @@ class _Header extends StatelessWidget {
                       fontSize: 9,
                       letterSpacing: 0.6,
                       fontWeight: FontWeight.w500,
-                      color: Sheet.p.muted,
+                      color: context.palette.muted,
                     ),
                   ),
                 ],
@@ -496,7 +496,7 @@ class _Header extends StatelessWidget {
               icon: Icon(
                 Icons.settings_outlined,
                 size: 18,
-                color: Sheet.p.muted,
+                color: context.palette.muted,
               ),
               tooltip: tr('Settings'),
             ),
@@ -518,20 +518,24 @@ class HairRule extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       height: ticks ? 7 : 1,
-      child: CustomPaint(painter: _RulePainter(ticks)),
+      child: CustomPaint(painter: _RulePainter(ticks, context.palette)),
     );
   }
 }
 
 class _RulePainter extends CustomPainter {
-  _RulePainter(this.ticks);
+  _RulePainter(this.ticks, this.pal);
   final bool ticks;
+
+  /// The palette the rule is painted in, handed in by the widget that builds
+  /// it: a painter has no context to read one from.
+  final SheetPalette pal;
 
   @override
   void paint(Canvas canvas, Size size) {
     final line = Paint()
       ..strokeWidth = 1
-      ..color = Sheet.p.hairline;
+      ..color = pal.hairline;
     canvas.drawLine(
       Offset(0, size.height - 0.5),
       Offset(size.width, size.height - 0.5),
@@ -540,14 +544,15 @@ class _RulePainter extends CustomPainter {
     if (!ticks) return;
     final tick = Paint()
       ..strokeWidth = 1
-      ..color = Sheet.p.hairline;
+      ..color = pal.hairline;
     for (var x = 0.0; x <= size.width; x += 44) {
       canvas.drawLine(Offset(x, 1), Offset(x, 7), tick);
     }
   }
 
   @override
-  bool shouldRepaint(covariant _RulePainter old) => old.ticks != ticks;
+  bool shouldRepaint(covariant _RulePainter old) =>
+      old.ticks != ticks || !identical(old.pal, pal);
 }
 
 class _ProjectCard extends StatelessWidget {
@@ -565,8 +570,8 @@ class _ProjectCard extends StatelessWidget {
         // The project card is the one raised surface on the page: the palette's
         // card, its hairline, and a shadow that is a shadow on paper too rather
         // than a black slab under a white sheet.
-        color: Sheet.p.card,
-        border: Border.all(color: Sheet.p.hairline),
+        color: context.palette.card,
+        border: Border.all(color: context.palette.hairline),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.18),
@@ -590,7 +595,7 @@ class _ProjectCard extends StatelessWidget {
                     fontSize: 9.5,
                     letterSpacing: 1.8,
                     fontWeight: FontWeight.w700,
-                    color: Sheet.p.muted,
+                    color: context.palette.muted,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -605,7 +610,7 @@ class _ProjectCard extends StatelessWidget {
                     height: 1.1,
                     letterSpacing: -0.5,
                     fontWeight: FontWeight.w700,
-                    color: Sheet.p.ink,
+                    color: context.palette.ink,
                   ),
                 ),
                 const SizedBox(height: 5),
@@ -624,7 +629,7 @@ class _ProjectCard extends StatelessWidget {
                     fontFamily: 'Manrope',
                     fontFamilyFallback: ['NotoSansArabic'],
                     fontSize: 9.5,
-                    color: Sheet.p.muted,
+                    color: context.palette.muted,
                   ),
                 ),
                 if (!open && onCreate != null) ...[
@@ -651,7 +656,7 @@ class _ProjectCard extends StatelessWidget {
                           fontFamilyFallback: ['NotoSansArabic'],
                           fontSize: 11.5,
                           fontWeight: FontWeight.w700,
-                          color: Sheet.p.ink,
+                          color: context.palette.ink,
                         ),
                       ),
                     ),
@@ -692,7 +697,7 @@ class _SettingsRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
         child: Row(
           children: [
-            Icon(Icons.tune, size: 14, color: Sheet.p.muted),
+            Icon(Icons.tune, size: 14, color: context.palette.muted),
             const SizedBox(width: 7),
             Text(
               tr('SETTINGS'),
@@ -702,7 +707,7 @@ class _SettingsRow extends StatelessWidget {
                 fontSize: 9.5,
                 letterSpacing: 1.6,
                 fontWeight: FontWeight.w700,
-                color: Sheet.p.muted,
+                color: context.palette.muted,
               ),
             ),
             const SizedBox(width: 8),
@@ -715,11 +720,11 @@ class _SettingsRow extends StatelessWidget {
                   fontFamily: 'Manrope',
                   fontFamilyFallback: ['NotoSansArabic'],
                   fontSize: 9.5,
-                  color: Sheet.p.mutedDeep,
+                  color: context.palette.mutedDeep,
                 ),
               ),
             ),
-            Icon(Icons.chevron_right, size: 14, color: Sheet.p.mutedDeep),
+            Icon(Icons.chevron_right, size: 14, color: context.palette.mutedDeep),
           ],
         ),
       ),
@@ -1015,8 +1020,8 @@ class _Tile extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
           // A tile is a card: the palette's surface and hairline, with the
           // built ones raised and the unbuilt ones flat, in both themes.
-          color: built ? Sheet.p.card : Sheet.p.card.withValues(alpha: 0.55),
-          border: Border.all(color: Sheet.p.hairline),
+          color: built ? context.palette.card : context.palette.card.withValues(alpha: 0.55),
+          border: Border.all(color: context.palette.hairline),
           boxShadow: built
               ? [
                   BoxShadow(
@@ -1038,8 +1043,8 @@ class _Tile extends StatelessWidget {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(12),
-                    color: Sheet.p.ground.withValues(alpha: 0.55),
-                    border: Border.all(color: Sheet.p.hairline),
+                    color: context.palette.ground.withValues(alpha: 0.55),
+                    border: Border.all(color: context.palette.hairline),
                   ),
                   child: ModuleGlyph(module.glyph, dim: !built, size: 40),
                 ),
@@ -1065,7 +1070,7 @@ class _Tile extends StatelessWidget {
                 height: 1.15,
                 letterSpacing: -0.2,
                 fontWeight: FontWeight.w700,
-                color: built ? Sheet.p.ink : Sheet.p.muted,
+                color: built ? context.palette.ink : context.palette.muted,
               ),
             ),
             const SizedBox(height: 3),
@@ -1111,9 +1116,9 @@ class _Legend extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(13),
       decoration: BoxDecoration(
-        color: Sheet.p.card,
+        color: context.palette.card,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Sheet.p.hairline),
+        border: Border.all(color: context.palette.hairline),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1185,9 +1190,9 @@ class _NoticeStrip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(13),
       decoration: BoxDecoration(
-        color: Sheet.p.card,
+        color: context.palette.card,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Sheet.p.hairline),
+        border: Border.all(color: context.palette.hairline),
       ),
       child: Row(
         children: [
@@ -1219,8 +1224,8 @@ class _Bar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Sheet.p.groundTop,
-        border: Border(top: BorderSide(color: Sheet.p.hairline)),
+        color: context.palette.groundTop,
+        border: Border(top: BorderSide(color: context.palette.hairline)),
       ),
       child: SafeArea(
         top: false,
@@ -1345,7 +1350,7 @@ class _DesignPage extends StatelessWidget {
                 fontFamilyFallback: ['NotoSansArabic'],
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
-                color: Sheet.p.ink,
+                color: context.palette.ink,
               ),
             ),
             const SizedBox(height: 3),
@@ -1356,7 +1361,7 @@ class _DesignPage extends StatelessWidget {
                 fontFamilyFallback: ['NotoSansArabic'],
                 fontSize: 9.5,
                 height: 1.35,
-                color: Sheet.p.muted,
+                color: context.palette.muted,
               ),
             ),
           ],
