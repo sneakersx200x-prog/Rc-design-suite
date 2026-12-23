@@ -42,6 +42,17 @@ enum StairType { waistSlab, sawTooth }
 /// flight needed, so the difference is visible rather than silent.
 enum StairThicknessMode { auto, manual }
 
+/// What the landing sits on. The app cannot know this from the numbers it has,
+/// and a check that fails without asking is a check that tells the engineer his
+/// work is wrong before he has stated his assumption. So it is a question with
+/// three answers, and the check reads the answer.
+enum LandingSupport {
+  notStated,
+  beam,
+  wall,
+  slabOnly,
+}
+
 class StairInput {
   const StairInput({
     this.goingMm = 300,
@@ -60,6 +71,7 @@ class StairInput {
     this.barMm = 12,
     this.coverMm = 20,
     this.landingBeam = false,
+    this.landingSupport = LandingSupport.notStated,
     this.type = StairType.waistSlab,
     this.thicknessMode = StairThicknessMode.auto,
   });
@@ -68,6 +80,7 @@ class StairInput {
   final int goingsPerFlight;
   final double flightWidthM, thicknessMm, bearingMm, centrelineMm;
   final StairRestraint restraint;
+  final LandingSupport landingSupport;
   final StairLoading loading;
   final double finishesKnm2, liveKnm2, fcu, fy;
   final double barMm, coverMm;
@@ -100,6 +113,7 @@ class StairInput {
     double? barMm,
     double? coverMm,
     bool? landingBeam,
+    LandingSupport? landingSupport,
     StairType? type,
     StairThicknessMode? thicknessMode,
   }) => StairInput(
@@ -119,6 +133,7 @@ class StairInput {
     barMm: barMm ?? this.barMm,
     coverMm: coverMm ?? this.coverMm,
     landingBeam: landingBeam ?? this.landingBeam,
+    landingSupport: landingSupport ?? this.landingSupport,
     type: type ?? this.type,
     thicknessMode: thicknessMode ?? this.thicknessMode,
   );
@@ -140,6 +155,7 @@ class StairInput {
     'barMm': barMm,
     'coverMm': coverMm,
     'landingBeam': landingBeam,
+    'landingSupport': landingSupport.name,
     'type': type.name,
     'thicknessMode': thicknessMode.name,
   };
@@ -167,6 +183,10 @@ class StairInput {
     barMm: (j['barMm'] as num?)?.toDouble() ?? 12,
     coverMm: (j['coverMm'] as num?)?.toDouble() ?? 20,
     landingBeam: j['landingBeam'] == true,
+    landingSupport: LandingSupport.values.firstWhere(
+      (v) => v.name == j['landingSupport'],
+      orElse: () => LandingSupport.notStated,
+    ),
     type: StairType.values.firstWhere(
       (e) => e.name == j['type'],
       orElse: () => StairType.waistSlab,

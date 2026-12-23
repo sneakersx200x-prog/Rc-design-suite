@@ -991,22 +991,45 @@ class _StairsScreenState extends State<StairsScreen> {
           ],
         ),
       ),
+      // The landing's support is a question the app has to ask: it cannot see
+      // the building. Three answers, and the check reads the one chosen.
       Padding(
         padding: const EdgeInsets.only(bottom: 8),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: Text(
-                tr('Beam at the landing level'),
-                style: TextStyle(
-                  fontSize: 11,
-                  color: context.palette.mutedDeep,
-                ),
-              ),
+            Text(
+              tr('What does the landing sit on?'),
+              style: TextStyle(fontSize: 11, color: context.palette.mutedDeep),
             ),
-            Switch(
-              value: base.landingBeam,
-              onChanged: (v) => _setBase(base.copyWith(landingBeam: v)),
+            const SizedBox(height: 6),
+            SegmentedButton<LandingSupport>(
+              segments: [
+                ButtonSegment(
+                  value: LandingSupport.beam,
+                  label: Text(tr('Beam'), style: const TextStyle(fontSize: 10)),
+                ),
+                ButtonSegment(
+                  value: LandingSupport.wall,
+                  label: Text(tr('Wall'), style: const TextStyle(fontSize: 10)),
+                ),
+                ButtonSegment(
+                  value: LandingSupport.slabOnly,
+                  label: Text(
+                    tr('Slab alone'),
+                    style: const TextStyle(fontSize: 10),
+                  ),
+                ),
+              ],
+              selected: {
+                base.landingSupport == LandingSupport.notStated
+                    ? LandingSupport.beam
+                    : base.landingSupport,
+              },
+              emptySelectionAllowed: false,
+              onSelectionChanged: (v) => _setBase(
+                base.copyWith(landingSupport: v.first, landingBeam: v.first == LandingSupport.beam),
+              ),
             ),
           ],
         ),

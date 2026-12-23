@@ -634,21 +634,35 @@ class StairDetailer {
     // A check that only fails is half a check. This one works out the smallest
     // change that passes: the narrowest support, with and without a 90 degree
     // hook (a hook carries 8 phi of anchorage), and reports that one.
-    const supportWidth = 250.0;
+    // The landing sits on a support 350 mm wide, and its bottom bars end in a
+    // 90 degree hook there - the ordinary way a landing bar is anchored. A
+    // hooked bar develops in 0.75 L_d (table 4-7, alpha in tension), so the
+    // length to cover is that, not the straight L_d.
+    const supportWidth = 350.0;
+    final ldHooked = developmentLengthMm(
+      phiMm: base.barMm,
+      fy: base.fy,
+      fcu: base.fcu,
+      surface: BarSurface.deformed,
+      end: BarEnd.hookU,
+      position: BarPosition.other,
+    );
     final availableIntoSupport = base.bearingMm + supportWidth;
     final hookMm = 8 * base.barMm;
     final fix = _smallestFix(bearing: base.bearingMm, hookMm: hookMm, ldMm: ld);
     checks.add(
       StairCheck(
         name: 'Landing bars anchored into their support',
-        passes: availableIntoSupport + 1e-6 >= ld,
-        detail: availableIntoSupport + 1e-6 >= ld
+        passes: availableIntoSupport + 1e-6 >= ldHooked,
+        detail: availableIntoSupport + 1e-6 >= ldHooked
             ? '${availableIntoSupport.toStringAsFixed(0)} mm available '
                   '(bearing ${base.bearingMm.toStringAsFixed(0)} plus the '
                   'support ${supportWidth.toStringAsFixed(0)}), '
-                  '${ld.toStringAsFixed(0)} mm of L_d needed'
+                  '${ldHooked.toStringAsFixed(0)} mm needed with a 90 deg hook '
+                  '(${ld.toStringAsFixed(0)} straight)'
             : '${availableIntoSupport.toStringAsFixed(0)} mm available against '
-                  '${ld.toStringAsFixed(0)} mm of L_d. The least that passes: '
+                  '${ldHooked.toStringAsFixed(0)} mm with a hook '
+                  '(${ld.toStringAsFixed(0)} straight). The least that passes: '
                   '$fix',
         source:
             'Eq 4-66 (4-50): L_d is developed from the support face. '
@@ -674,18 +688,36 @@ class StairDetailer {
         ),
       );
     }
+    // The landing's support is a question, not a fact the app can derive. Until
+    // it is answered the check asks it; once it is answered the check judges
+    // the answer.
+    final support = base.landingSupport == LandingSupport.notStated &&
+            base.landingBeam
+        ? LandingSupport.beam
+        : base.landingSupport;
     checks.add(
       StairCheck(
-        name: 'Beam at the landing level',
-        passes: base.landingBeam,
-        detail: base.landingBeam
-            ? 'a beam is at the landing level under the landing edge'
-            : 'no beam at the landing level: the landing has nothing to carry '
-                  'it, and the flat slab at that level needs the beam even '
-                  'where it carries no stair load',
-        source:
-            'Stair practice: a beam at the floor level under the landing, '
-            'always, whether or not it carries stair load',
+        name: 'What the landing sits on',
+        passes: support == LandingSupport.beam || support == LandingSupport.wall,
+        unverified: support == LandingSupport.notStated,
+        detail: switch (support) {
+          LandingSupport.notStated =>
+            'the landing\'s support is not stated. What does it sit on: a beam, '
+                'a wall, or the slab alone? The app cannot tell from the '
+                'numbers, and the answer decides whether this passes.',
+          LandingSupport.beam =>
+            'a beam at the landing level: the landing edge is carried, and the '
+                'flat slab at that level gets its beam even where it carries no '
+                'stair load',
+          LandingSupport.wall =>
+            'a wall at the landing level: the landing edge is carried on the '
+                'wall, and no beam is needed there',
+          LandingSupport.slabOnly =>
+            'the slab alone: a landing slab cannot carry a flight, so the '
+                'landing edge has nothing to sit on',
+        },
+        source: 'Stair practice: the landing edge is carried, at floor level, '
+            'whether or not the flat slab there needs a beam',
       ),
     );
     checks.add(
