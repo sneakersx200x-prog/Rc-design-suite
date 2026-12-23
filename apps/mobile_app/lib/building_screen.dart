@@ -309,77 +309,91 @@ class _BuildingModelViewState extends State<BuildingModelView> {
     final design = _design.design;
     final markers = _markers(design, p);
 
+    // Two layouts, decided by what the parent offers. In a scrolling page the
+    // height is unbounded and the block is sized by its content: the model takes
+    // the width it is given at its own aspect and the text and controls follow
+    // it, so the block is as tall as the picture needs (inside a fixed 460 px
+    // box the picture got 141 x 123 px and the rest was empty ground). Where the
+    // height IS bounded the model takes what the controls leave, because there
+    // is nowhere to scroll to and a content-sized column would overflow.
+    final model = RawGestureDetector(
+      behavior: HitTestBehavior.opaque,
+      gestures: <core.Type, GestureRecognizerFactory>{
+        EagerGestureRecognizer:
+            GestureRecognizerFactoryWithHandlers<EagerGestureRecognizer>(
+              () => EagerGestureRecognizer(),
+              (EagerGestureRecognizer instance) {},
+            ),
+      },
+      // The eager recogniser takes the pointer on touch-down, which is what
+      // stops the enclosing list from claiming a vertical drag before the camera
+      // does; the listener underneath still sees every move, so the camera gets
+      // the whole gesture.
+      child: Listener(
+        onPointerDown: _down,
+        onPointerMove: _move,
+        onPointerUp: _up,
+        onPointerCancel: _up,
+        onPointerSignal: _signal,
+        child: Building3D(
+          model: _model,
+          onlyFloor: _floor,
+          cutX: _cutX,
+          yaw: _yaw,
+          pitch: _pitch,
+          zoom: _zoom,
+          pan: _pan,
+          showGround: _ground,
+          markers: markers,
+          labelStyle: const TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: ['NotoSansArabic'],
+          ),
+          ground: p.background,
+          soft: p.textSecondary,
+          ink: p.textPrimary,
+        ),
+      ),
+    );
+
+    final rest = <Widget>[
+      // The view removes a wall, and a view that removes structure has to say so
+      // or it reads as a building with a missing wall. Both halves are named:
+      // the wall is open, and the stair is drawn through the structure behind
+      // it.
+      Padding(
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+        child: Text(
+          tr(
+            'The wall facing you is drawn open, and the flights are drawn '
+            'through the structure so they can be seen. Nothing else is '
+            'removed from the model.',
+          ),
+          textAlign: TextAlign.start,
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 10.5,
+            height: 1.4,
+            color: p.textSecondary,
+          ),
+        ),
+      ),
+      _controls(p),
+    ];
+
     return ColoredBox(
       color: p.background,
-      child: Column(
-        children: [
-          Expanded(
-            // The eager recogniser takes the pointer on touch-down, which is
-            // what stops the enclosing list from claiming a vertical drag
-            // before the camera does; the listener underneath still sees every
-            // move, so the camera gets the whole gesture.
-            child: RawGestureDetector(
-              behavior: HitTestBehavior.opaque,
-              gestures: <core.Type, GestureRecognizerFactory>{
-                EagerGestureRecognizer:
-                    GestureRecognizerFactoryWithHandlers<
-                      EagerGestureRecognizer
-                    >(
-                      () => EagerGestureRecognizer(),
-                      (EagerGestureRecognizer instance) {},
-                    ),
-              },
-              child: Listener(
-                onPointerDown: _down,
-                onPointerMove: _move,
-                onPointerUp: _up,
-                onPointerCancel: _up,
-                onPointerSignal: _signal,
-                child: Building3D(
-                  model: _model,
-                  onlyFloor: _floor,
-                  cutX: _cutX,
-                  yaw: _yaw,
-                  pitch: _pitch,
-                  zoom: _zoom,
-                  pan: _pan,
-                  showGround: _ground,
-                  markers: markers,
-                  labelStyle: const TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: ['NotoSansArabic'],
-                  ),
-                  ground: p.background,
-                  soft: p.textSecondary,
-                  ink: p.textPrimary,
-                ),
-              ),
-            ),
-          ),
-          // The view removes a wall, and a view that removes structure has to
-          // say so or it reads as a building with a missing wall. Both halves
-          // are named: the wall is open, and the stair is drawn through the
-          // structure behind it.
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-            child: Text(
-              tr(
-                'The wall facing you is drawn open, and the flights are drawn '
-                'through the structure so they can be seen. Nothing else is '
-                'removed from the model.',
-              ),
-              textAlign: TextAlign.start,
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
-                fontSize: 10.5,
-                height: 1.4,
-                color: p.textSecondary,
-              ),
-            ),
-          ),
-          _controls(p),
-        ],
+      child: LayoutBuilder(
+        builder: (context, box) => Column(
+          mainAxisSize: box.maxHeight.isFinite
+              ? MainAxisSize.max
+              : MainAxisSize.min,
+          children: [
+            if (box.maxHeight.isFinite) Expanded(child: model) else model,
+            ...rest,
+          ],
+        ),
       ),
     );
   }

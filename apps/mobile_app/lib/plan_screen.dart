@@ -135,7 +135,7 @@ class _PlanScreenState extends State<PlanScreen> {
           : _tab == 1
           ? _elements(m)
           : [
-              SizedBox(height: 460, child: BuildingModelView(model: m)),
+              BuildingModelView(model: m),
               const SizedBox(height: 14),
               Text(
                 trf(
