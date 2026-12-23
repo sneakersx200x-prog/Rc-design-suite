@@ -103,5 +103,21 @@ void main() {
     await tester.tap(find.text('BEAMS'));
     await tester.pumpAndSettle();
     await _shoot(tester, '/downloads/charts-beams.png');
+
+    await tester.tap(find.text('HOGGING'));
+    await tester.pumpAndSettle();
+    await _shoot(tester, '/downloads/charts-beams-hog.png');
+
+    // A wall in the project, in the shape the store writes: the wall diagram
+    // is the wall's, so a project with no walls has nothing to draw.
+    AppState.instance.touch(
+      'walls',
+      'list',
+      '[{"id":"W1","t":250,"L":4000,"H":3000,"Lf":4000,'
+          '"bracing":1,"support":1,"rho":0.6,"Pu":900,"M2":320}]',
+    );
+    await tester.tap(find.text('WALLS'));
+    await tester.pumpAndSettle();
+    await _shoot(tester, '/downloads/charts-walls.png');
   });
 }

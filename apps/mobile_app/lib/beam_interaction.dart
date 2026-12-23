@@ -30,10 +30,17 @@ class BeamFlexureCurve {
   });
 
   /// From a designed beam, so the curve is the section the design used.
-  factory BeamFlexureCurve.of(BeamDesign design, BeamDesignInputs inputs) =>
+  /// [top] draws the curve for the top steel, which is measured at the top
+  /// effective depth `dTopMm` - the engine sizes the hogging steel there, and a
+  /// curve at the bottom depth would be a different section.
+  factory BeamFlexureCurve.of(
+    BeamDesign design,
+    BeamDesignInputs inputs, {
+    bool top = false,
+  }) =>
       BeamFlexureCurve(
         widthMm: design.widthMm,
-        depthMm: design.dBottomMm,
+        depthMm: top ? design.dTopMm : design.dBottomMm,
         fcu: inputs.fcu,
         fy: inputs.fy,
         asMinMm2: design.asMinMm2,
@@ -108,11 +115,11 @@ class BeamFlexureCurve {
   /// and the hogging for the top, and `design.muKNm` is whichever governs. A
   /// point drawn against the governing moment would be a point for a bar that
   /// was never sized for it.
-  BeamPoint pointFor(BeamDesign design) => BeamPoint(
-    asMm2: design.asPosMm2,
-    momentKNm: momentKNm(design.asPosMm2),
-    demandKNm: design.saggingKNm,
-    inRange: steelInRange(design.asPosMm2),
+  BeamPoint pointFor(BeamDesign design, {bool top = false}) => BeamPoint(
+    asMm2: top ? design.asNegMm2 : design.asPosMm2,
+    momentKNm: momentKNm(top ? design.asNegMm2 : design.asPosMm2),
+    demandKNm: top ? design.hoggingKNm : design.saggingKNm,
+    inRange: steelInRange(top ? design.asNegMm2 : design.asPosMm2),
   );
 }
 

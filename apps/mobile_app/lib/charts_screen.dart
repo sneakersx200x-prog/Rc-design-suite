@@ -25,6 +25,10 @@ import 'column_interaction.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'l10n.dart';
+import 'wall_engine.dart';
+import 'walls_screen.dart';
+import 'walls_store.dart';
+import 'wall_interaction.dart';
 
 class ChartsScreen extends StatefulWidget {
   const ChartsScreen({super.key, this.model});
@@ -54,6 +58,20 @@ class _ChartsScreenState extends State<ChartsScreen> {
     for (final l in _beamLines) designBeamLineWithLoads(_beamModel, l),
   ];
   int _beamRow = 0;
+
+  /// Which steel the beam chart is drawn for. The engine sizes two: the bottom
+  /// for the sagging moment and the top for the hogging, at two different
+  /// effective depths. Drawing one and hiding the other would hide the one that
+  /// governs.
+  bool _beamTop = false;
+
+  /// The project's walls, the same list the walls screen designs.
+  late final List<WallInput> _walls =
+      projectWalls() ?? const <WallInput>[];
+
+  /// The wall constants the walls screen designs with.
+  late final WallConfig _wallConfig = demoWallConfig;
+  int _wallRow = 0;
   ColumnConvergence get convergence => _convergence ??= _converge();
 
   ColumnsDesign get design => convergence.design;
@@ -198,7 +216,7 @@ class _ChartsScreenState extends State<ChartsScreen> {
       subtitle: tr('CHARTS / INTERACTION'),
       stateWord: tr('LIVE'),
       stateColor: context.palette.brand,
-      tabs: [tr('COLUMN M–N'), tr('BIAXIAL'), tr('BEAMS')],
+      tabs: [tr('COLUMN M–N'), tr('BIAXIAL'), tr('BEAMS'), tr('WALLS')],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
       children: [
@@ -265,11 +283,20 @@ class _ChartsScreenState extends State<ChartsScreen> {
           )
         else if (_tab == 1)
           _BiaxialPanel(group: g, config: design.config, curve: c)
+        else if (_tab == 3)
+          _WallsPanel(
+            walls: _walls,
+            config: _wallConfig,
+            selected: _wallRow,
+            onPick: (i) => setState(() => _wallRow = i),
+          )
         else
           _BeamsPanel(
             lines: _beamLines,
             designs: _beamDesigns,
             selected: _beamRow,
+            top: _beamTop,
+            onTop: (t) => setState(() => _beamTop = t),
             onPick: (i) => setState(() => _beamRow = i),
           ),
       ],
@@ -721,12 +748,16 @@ class _BeamsPanel extends StatelessWidget {
     required this.lines,
     required this.designs,
     required this.selected,
+    required this.top,
+    required this.onTop,
     required this.onPick,
   });
 
   final List<BeamLine> lines;
   final List<BeamLineDesign> designs;
   final int selected;
+  final bool top;
+  final ValueChanged<bool> onTop;
   final ValueChanged<int> onPick;
 
   @override
@@ -737,9 +768,9 @@ class _BeamsPanel extends StatelessWidget {
     }
     final line = lines[selected];
     final d = designs[selected];
-    final flexure = BeamFlexureCurve.of(d.design, d.inputs);
+    final flexure = BeamFlexureCurve.of(d.design, d.inputs, top: top);
     final shear = BeamShearCurve.of(d.design, d.inputs);
-    final point = flexure.pointFor(d.design);
+    final point = flexure.pointFor(d.design, top: top);
     final demandKN = d.design.qMPa * d.design.widthMm * d.design.dBottomMm / 1000;
     final atSpacing = shear.capacityKN(d.design.stirrupSpacingMm);
 
@@ -785,6 +816,33 @@ class _BeamsPanel extends StatelessWidget {
             },
           ),
         ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            _Chip(
+              label: tr('SAGGING'),
+              on: !top,
+              onTap: () => onTop(false),
+            ),
+            const SizedBox(width: 8),
+            _Chip(
+              label: tr('HOGGING'),
+              on: top,
+              onTap: () => onTop(true),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                '${tr('at')} d = ${flexure.depthMm.round()} mm',
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontSize: 10.5,
+                  color: p.muted,
+                ),
+              ),
+            ),
+          ],
+        ),
         const SizedBox(height: 12),
         _Card(
           child: Column(
@@ -809,8 +867,11 @@ class _BeamsPanel extends StatelessWidget {
                 child: _Verdict(
                   inside: point.carries && point.inRange,
                   text: point.carries && point.inRange
-                      ? '${tr('INSIDE')} · ${tr('demand')} '
-                            '${point.utilisation.toStringAsFixed(2)}× ${tr('capacity')}'
+                      ? (point.utilisation >= 0.995
+                            ? '${tr('AT CAPACITY')} · ${tr('demand')} '
+                                  '${point.utilisation.toStringAsFixed(2)}× ${tr('capacity')}'
+                            : '${tr('INSIDE')} · ${tr('demand')} '
+                                  '${point.utilisation.toStringAsFixed(2)}× ${tr('capacity')}')
                       : point.inRange
                       ? '${tr('OUTSIDE')} · ${tr('demand')} '
                             '${point.utilisation.toStringAsFixed(2)}× ${tr('capacity')}'
@@ -887,6 +948,148 @@ class _BeamsPanel extends StatelessWidget {
                 text:
                     '${tr('concrete alone')} ${shear.concreteKN.toStringAsFixed(1)} kN'
                     '  ·  ${tr('ceiling (Eq 4-27)')} ${shear.ceilingKN.toStringAsFixed(1)} kN',
+                small: true,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// ---- the walls ------------------------------------------------------------
+
+class _WallsPanel extends StatelessWidget {
+  const _WallsPanel({
+    required this.walls,
+    required this.config,
+    required this.selected,
+    required this.onPick,
+  });
+
+  final List<WallInput> walls;
+  final WallConfig config;
+  final int selected;
+  final ValueChanged<int> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    if (walls.isEmpty) {
+      return _Card(
+        child: _Line(
+          text: tr('No walls in this project yet: the diagram is the wall\'s, so there is nothing to draw.'),
+        ),
+      );
+    }
+    final wall = walls[selected];
+    final wi = WallInteraction.of(wall, config);
+    final read = wi.demandOf(wall);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Line(
+          text:
+              '${wall.id}  ·  t ${(wall.t ?? 0).round()} mm  ·  lw ${(wall.length ?? 0).round()} mm'
+              '  ·  ${tr('steel')} ${(wall.rhoPct ?? 0).toStringAsFixed(2)}%'
+              '  ·  N ${(wall.puKn ?? 0).toStringAsFixed(0)} kN  ·  M ${(wall.m2Knm ?? 0).toStringAsFixed(0)} kN·m',
+        ),
+        const SizedBox(height: 8),
+        SizedBox(
+          height: 36,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: walls.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 6),
+            itemBuilder: (context, i) {
+              final on = i == selected;
+              return GestureDetector(
+                onTap: () => onPick(i),
+                child: Container(
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  decoration: BoxDecoration(
+                    color: on ? p.brand.withValues(alpha: 0.16) : p.card,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: on ? p.brand : p.hairline),
+                  ),
+                  child: Text(
+                    '${walls[i].id}  ${(walls[i].t ?? 0).round()}×${(walls[i].length ?? 0).round()}',
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontSize: 11,
+                      fontWeight: on ? FontWeight.w800 : FontWeight.w600,
+                      color: on ? p.brand : p.inkSoft,
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+        const SizedBox(height: 12),
+        _Card(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  _Key(
+                    label: tr('M'),
+                    value: '${(wall.m2Knm ?? 0).toStringAsFixed(1)} kN·m',
+                  ),
+                  const SizedBox(width: 14),
+                  _Key(
+                    label: tr('N'),
+                    value: '${(wall.puKn ?? 0).toStringAsFixed(1)} kN',
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: _Verdict(
+                  inside: read.inside,
+                  text: demandWords(read, utilisation: read.utilisation),
+                ),
+              ),
+              const SizedBox(height: 10),
+              AspectRatio(
+                aspectRatio: 0.95,
+                child: CustomPaint(
+                  painter: InteractionPainter(
+                    palette: p,
+                    curve: wi.curve,
+                    mKNm: wall.m2Knm ?? 0,
+                    nKN: wall.puKn ?? 0,
+                    rawMKNm: wall.m2Knm ?? 0,
+                    rawNKN: wall.puKn ?? 0,
+                    inside: read.inside,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              _Line(
+                text:
+                    '${tr('the section carries at this axial')}: '
+                    '${wi.curve.momentCapacityAt(wall.puKn ?? 0).toStringAsFixed(1)} kN·m'
+                    '  ·  ${tr('axial capacity')} ${wi.curve.axialCapacityKN.toStringAsFixed(1)} kN',
+              ),
+              _Line(
+                text: tr(
+                  'That axial capacity is the column section\'s line, not the wall\'s own '
+                  'capacity: eq 6-56, which the walls screen runs, is the number to hold a '
+                  'wall to for axial load.',
+                ),
+                small: true,
+              ),
+              _Line(
+                text: tr(
+                  'The wall\'s moment route is the column section (cl. 6-4-2 to 6-4-6). '
+                  'Shear is not on this diagram: section 6-5 has one clause for it and no screen computes it.',
+                ),
                 small: true,
               ),
             ],
@@ -1375,9 +1578,10 @@ class BiaxialPainter extends CustomPainter {
 String demandWords(DemandReadout r, {required double utilisation}) {
   final u = utilisation.isFinite ? utilisation.toStringAsFixed(2) : null;
   if (r.inside) {
-    return u == null
-        ? tr('INSIDE')
-        : '${tr('INSIDE')} · ${tr('demand')} $u× ${tr('capacity')}';
+    // Exactly on the line is not the same sentence as comfortably inside: a
+    // section at 1.00 carries the force and has nothing left over.
+    final word = r.utilisation >= 0.995 ? tr('AT CAPACITY') : tr('INSIDE');
+    return u == null ? word : '$word · ${tr('demand')} $u× ${tr('capacity')}';
   }
   final over = r.overPct.isFinite ? r.overPct.toStringAsFixed(0) : null;
   if (r.axialOnly) {
