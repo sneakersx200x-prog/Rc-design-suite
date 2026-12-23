@@ -576,6 +576,10 @@ const Map<String, String> _ar = {
   'Deflection': 'الترخيم',
   'Rebar': 'التسليح',
   'Section': 'القطاع',
+  'Cut at level': 'القطع عند منسوب',
+  'Cuts across the plan, from one side.':
+      'بيقطع في المسقط الأفقي، من ناحية واحدة.',
+  'Takes everything above this level away.': 'بيشيل كل اللي فوق المنسوب ده.',
   'The numbers on this screen are the values his file stored, shown with the cell they came from. The bar schedule below is not his: it is the app\'s combined-footing engine\'s, the same design the PDF exports, and every count in it comes from that engine.': 'الأرقام على الشاشة دي هي القيم اللي ملفه خزّنها، معروضة بالخلية اللي جت منها. وجدول التسليح اللي تحت مش بتاعه: هو بتاع محرك القواعد المشتركة في التطبيق، نفس التصميم اللي الـ PDF بيصدّره، وكل عدد فيه جاي من المحرك ده.',
   'Top': 'من أعلى',
   'Front': 'من الأمام',
