@@ -973,7 +973,6 @@ class _Stored {
 
 class _Chip extends StatelessWidget {
   const _Chip({
-    super.key,
     required this.text,
     required this.selected,
     required this.onTap,
@@ -1175,7 +1174,6 @@ class _LayerRow extends StatelessWidget {
 
 class _PileCard extends StatelessWidget {
   const _PileCard({
-    super.key,
     required this.info,
     required this.selected,
     required this.onTap,
