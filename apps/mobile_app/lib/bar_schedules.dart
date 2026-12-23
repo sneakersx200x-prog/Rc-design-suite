@@ -184,7 +184,10 @@ List<ElementSchedule> beamElementSchedules(
             ? '$steel; the span. $rule, and the detail stops the bar at the axis with '
                   '${have.toStringAsFixed(0)} mm, so it has to run a further '
                   '${short.toStringAsFixed(0)} mm past the axis, ${need.toStringAsFixed(0)} mm '
-                  'past the face in all. A hook does not close it: at alpha 0.75 the same rule '
+                  'past the face in all. The L_d behind it is the multiple in the TRANSCRIBED '
+                  'table 4-9, which takes eta only and neither alpha nor beta, so applying '
+                  'those would shorten the number. A '
+                  'hook does not close it: at alpha 0.75 the same rule '
                   'needs ${hookedNeed.toStringAsFixed(0)} mm, still '
                   '${hookedShort.toStringAsFixed(0)} mm more than the detail has. The strap of '
                   '${strap.toStringAsFixed(0)} mm from the bar\'s end to where it is no longer '
@@ -361,14 +364,18 @@ ElementSchedule columnElementSchedule(ColumnGroupResult g) => ElementSchedule(
       mark: '${g.code}-M',
       role: 'main',
       diameterMm: g.barDiaMm,
-      cutMm: (g.groupHeightM + columnLapMm / 1000) * 1000,
+      // The sheet computes no column lap: its Lap column (J on Schedules) is a
+      // dash in all twelve column rows. The cut is the column height, and the
+      // engine's own 1040 mm a bar is a quantity expression, not a clause.
+      cutMm: g.groupHeightM * 1000,
       count: g.barCount,
       shape: ScheduleShape.straight,
       rule:
           'the group\'s own bar count and diameter; the height plus the engine\'s '
-          '${columnLapMm.toStringAsFixed(0)} mm lap. The code\'s tension splice is 1.3 L_d = '
-          '${columnTensionSpliceMm.toStringAsFixed(0)} mm at φ16 with L_d at the table\'s 50 φ '
-          '(4-2-5-4-1, item ج on printed 4-58), and this lap meets it exactly, with no margin',
+          '${g.groupHeightM.toStringAsFixed(2)} m height, no lap: the sheet computes no column '
+          'lap, its Lap column (J on Schedules) being a dash in all twelve column rows. The '
+          'engine\'s own mainKg adds ${columnLapMm.toStringAsFixed(0)} mm a bar from a quantity '
+          'expression, not a clause, so this row is under the engine by that much',
     ),
     BarScheduleRow(
       mark: '${g.code}-S',
@@ -380,6 +387,30 @@ ElementSchedule columnElementSchedule(ColumnGroupResult g) => ElementSchedule(
       rule:
           'the group\'s own link count, cut length and diameter, from its confinement '
           'length and the two spacings',
+    ),
+    // The sheet computes no column lap - its Lap column (J on Schedules) is a
+    // dash in all twelve column rows - but the column is not one storey. Its
+    // height in Columns!M10 is h_gf + (floors - 1) x h_fl = 3.5 + 2 x 3.0, so it
+    // is continuous over three storeys and cast storey by storey: a bar needs
+    // two splices. The number below is PROPOSED, not read from the sheet.
+    BarScheduleRow(
+      mark: '${g.code}-LP',
+      role: 'column splice, proposed',
+      diameterMm: g.barDiaMm,
+      cutMm: 2 * ldMinimumMm(phiMm: g.barDiaMm, surface: BarSurface.deformed),
+      count: g.barCount,
+      shape: ScheduleShape.straight,
+      rule:
+          'the sheet computes NO column splice: its Lap column (J on Schedules) is a dash in '
+          'all twelve column rows. The column runs three storeys, its height in Columns!M10 '
+          'being h_gf + (floors - 1) x h_fl = 3.5 + 2 x 3.0, and it is cast storey by storey, '
+          'so a bar needs two splices. The length here is a compression splice of 40 φ = '
+          '${ldMinimumMm(phiMm: g.barDiaMm, surface: BarSurface.deformed).toStringAsFixed(0)} '
+          'mm at φ${g.barDiaMm.toStringAsFixed(0)}, two a bar = '
+          '${(2 * ldMinimumMm(phiMm: g.barDiaMm, surface: BarSurface.deformed)).toStringAsFixed(0)} '
+          'mm, and it is PROPOSED: it is not computed from the sheet and no cell produces it. A '
+          'tension splice would be 1.3 L_d a splice instead, and choosing between the two needs '
+          'the bar-end classification, which the free-text cell E does not make',
     ),
     // A closed link turns a quarter at each hook, and the engine's stirrup
     // length has no bend in it. The bend is real steel, so it is carried as its

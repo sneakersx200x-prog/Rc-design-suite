@@ -396,7 +396,7 @@ class BeamLineScreen extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             tr(
-              'Bar lengths stop at the support: anchorage and lap are not added, because his Ld table is not transcribed yet. They are not guessed.',
+              'Bar lengths stop at the support. The anchorage the code asks is checked on every row against 4-2-5-3 item أ on printed 4-54, and a row that falls short says how far the bar must run past the face. The cut length itself is not lengthened here.',
             ),
             style: TextStyle(
               fontFamily: 'Manrope',

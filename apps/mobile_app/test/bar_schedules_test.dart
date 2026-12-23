@@ -108,10 +108,9 @@ void main() {
     expect(main.diameterMm, g.barDiaMm);
     // The main bar keeps the engine's 1040 mm lap, which clears the code's
     // tension splice of 1.3 L_d (item ج on printed 4-58) at 1011 mm.
-    expect(
-      main.cutMm,
-      closeTo((g.groupHeightM + columnLapMm / 1000) * 1000, 1e-9),
-    );
+    // The sheet computes no column lap: its Lap column is a dash in all twelve
+    // column rows, so the cut is the column height and the lap is a gap row.
+    expect(main.cutMm, closeTo(g.groupHeightM * 1000, 1e-9));
     // With L_d at the code table's 50 phi (800 mm at fcu 30) the splice 1.3 L_d
     // is 1040 mm, so the engine's lap meets it exactly and has no margin: under
     // the equation alone L_d read 777.8 and the same lap looked 29 mm clear.

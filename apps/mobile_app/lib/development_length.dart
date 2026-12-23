@@ -109,7 +109,9 @@ double ldMinimumMm({required double phiMm, required BarSurface surface}) =>
     };
 
 /// Table (4-9)'s multiple of φ for a deformed bar in tension at f_y 400, for a
-/// given f_cu. A grade between two tabulated ones takes the next lower grade's
+/// given f_cu. THE MULTIPLES BELOW ARE TRANSCRIBED, NOT YET READ AT SOURCE: the
+/// page itself has not been in hand, so this is the transcribed table and not
+/// the printed one. The floor it builds is only as good as those numbers. A grade between two tabulated ones takes the next lower grade's
 /// multiple, which is the larger of the two and so the safe side; below the
 /// first grade the first multiple stands, above the last the last.
 double table49MultipleTension(double fcu) {
@@ -201,10 +203,12 @@ bool lapsPermitted({required bool axialTension}) => !axialTension;
 double maxSplicedBarSpacingMm({required double lapMm}) =>
     math.min(150, 0.20 * lapMm);
 
-/// Table (4-9) on 4-53: L_d as a multiple of φ at η = 1.0, deformed bars in
-/// tension, by fcu. It is the code's own tabulation and the app treats it as a
-/// floor: Eq [4-66] lands under it at f_cu 20, 25 and 30 by up to 2.8 percent,
-/// so a bar given the equation's answer alone would be under the table.
+/// Table (4-9) on 4-53 as transcribed: L_d as a multiple of φ at η = 1.0,
+/// deformed bars in tension, by fcu. Transcribed, not read at source. The app
+/// treats it as a floor: Eq [4-66] lands under it at f_cu 20, 25 and 30 by up to
+/// 2.8 percent, so a bar given the equation's answer alone would be under the
+/// table as transcribed. When the printed page is read, these numbers are what
+/// has to be checked against it first.
 const List<(double, double)> kTable49DeformedTension = [
   (20, 60),
   (25, 55),
