@@ -185,7 +185,43 @@ class FootingsProject {
   static void resetShared() => shared = FootingsProject();
 
   final List<FootingColumn> columns;
-  final FootingsConfig config;
+
+  /// The config the design runs on. Mutable so the exposure class he picks on
+  /// the screen reaches the engine, instead of living only on the screen.
+  FootingsConfig config;
+
+  /// The exposure class from Table 4-11, and the cover that follows from it.
+  void setExposure(int exposureClass) {
+    config = FootingsConfig(
+      qAllow: config.qAllow,
+      soilDensity: config.soilDensity,
+      foundingDepth: config.foundingDepth,
+      assumedThicknessM: config.assumedThicknessM,
+      minThicknessMm: config.minThicknessMm,
+      leanThicknessMm: config.leanThicknessMm,
+      workingSpaceM: config.workingSpaceM,
+      concreteDensity: config.concreteDensity,
+      exposureClass: exposureClass,
+      coverOverrideMm: config.coverOverrideMm,
+      columnBarMm: config.columnBarMm,
+      footingBarMm: config.footingBarMm,
+      dowelCompressionFactor: config.dowelCompressionFactor,
+      dowelTensionFactor: config.dowelTensionFactor,
+      slabK: config.slabK,
+      muMinPlain: config.muMinPlain,
+      muMinDeformed: config.muMinDeformed,
+      maxSizeM: config.maxSizeM,
+      fcu: config.fcu,
+      fy: config.fy,
+      betaInterior: config.betaInterior,
+      betaEdge: config.betaEdge,
+      betaCorner: config.betaCorner,
+      gammaC: config.gammaC,
+      serviceRatio: config.serviceRatio,
+      minThicknessStep: config.minThicknessStep,
+      iterateSizing: config.iterateSizing,
+    );
+  }
 
   FootingsDesign design() =>
       FootingsDesign(config, [for (final c in columns) c.toInput()]);

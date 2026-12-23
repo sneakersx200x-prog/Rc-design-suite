@@ -287,12 +287,87 @@ class _FootingScreenState extends State<FootingScreen> {
     );
   }
 
+  /// The four classes of Table 4-11, each with the surface it describes. He
+  /// picks one from the geotechnical report; the app does not guess it.
+  Widget _exposureRow() => Wrap(
+    spacing: 6,
+    runSpacing: 6,
+    children: [
+      for (final (n, label) in const [
+        (1, '1  protected'),
+        (2, '2  exposed'),
+        (3, '3  harmful'),
+        (4, '4  severe'),
+      ])
+        GestureDetector(
+          onTap: () {
+            setState(() {
+              _project.setExposure(n);
+              _design = _project.design();
+            });
+          },
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+              color: _project.config.exposureClass == n
+                  ? MColors.blue500.withValues(alpha: 0.16)
+                  : context.palette.fill.withValues(alpha: 0.05),
+              border: Border.all(
+                color: _project.config.exposureClass == n
+                    ? MColors.blue500
+                    : context.palette.hairline,
+              ),
+            ),
+            child: Text(
+              tr(label),
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
+                color: _project.config.exposureClass == n
+                    ? MColors.blue500
+                    : context.palette.inkSoft,
+              ),
+            ),
+          ),
+        ),
+    ],
+  );
+
   /// The inputs the design comes from: one row per column, each number the
   /// engineer's own. A field that does not parse keeps the value it had and the
   /// row says so rather than designing on a number nobody typed.
   List<Widget> _inputs() {
     final rows = _project.columns;
     return [
+      SectionLabel(
+        tr('Exposure class'),
+        trailing: tr('Table 4-11, p 4-68'),
+      ),
+      const SizedBox(height: 6),
+      _exposureRow(),
+      const SizedBox(height: 4),
+      Text(
+        trf(
+          'Class {0}: the cover from Table 4-13, p 4-72 is {1} mm at '
+          'f_cu {2} N/mm2, and never less than the largest bar.',
+          [
+            '${_project.config.exposureClass}',
+            _project.config.coverFromTableMm.toStringAsFixed(0),
+            _project.config.fcu.toStringAsFixed(0),
+          ],
+        ),
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+          fontSize: 9,
+          height: 1.4,
+          color: context.palette.muted,
+        ),
+      ),
+      const SizedBox(height: 12),
       SectionLabel(
         trf('{0} COLUMNS', ['${rows.length}']),
         trailing: tr('the design follows these'),

@@ -49,7 +49,8 @@ class FootingsConfig {
     this.leanThicknessMm = 100,
     this.workingSpaceM = 0.3,
     this.concreteDensity = 25,
-    this.coverMm = 50,
+    this.exposureClass = 2,
+    this.coverOverrideMm,
     this.columnBarMm = 16,
     this.footingBarMm = 16,
     // 40 phi, cl. 4-2-5-1-ج p 4-51: the code floor for a ribbed bar in
@@ -113,7 +114,27 @@ class FootingsConfig {
   final double leanThicknessMm;
   final double workingSpaceM;
   final double concreteDensity;
-  final double coverMm;
+  /// The exposure class he picks from the geotechnical report: Table 4-11,
+  /// p 4-68 (PDF 148). It is an input and it stays visible on the screen,
+  /// because a cover is not a setting to bury.
+  final int exposureClass;
+
+  /// A cover typed over the table. Null means the table governs, which is the
+  /// normal case.
+  final double? coverOverrideMm;
+
+  /// Table 4-13, p 4-72 (PDF 152): the cover by exposure class and f_cu.
+  double get coverFromTableMm => switch (exposureClass) {
+    1 => 20,
+    2 => fcu > 25 ? 20 : 25,
+    3 => fcu > 25 ? 25 : 30,
+    _ => fcu > 25 ? 35 : 40,
+  };
+
+  /// The cover the section is designed with: the table's value, and never less
+  /// than the largest bar in it (the same clause's second sentence).
+  double get coverMm => coverOverrideMm ??
+      (coverFromTableMm > footingBarMm ? coverFromTableMm : footingBarMm);
   final double columnBarMm;
   final double footingBarMm;
   final double dowelCompressionFactor;
