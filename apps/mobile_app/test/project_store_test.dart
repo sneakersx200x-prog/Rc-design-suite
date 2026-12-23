@@ -23,14 +23,21 @@ void main() {
     if (await tmp.exists()) await tmp.delete(recursive: true);
   });
 
-  test('a project is written to disk under its own name', () async {
-    final p = await store.create('برج المعادي', sourceBuild: 'build311', sourceSha: 'abc123');
+  test('a project is written to disk under its own id, not its name', () async {
+    final p = await store.create(
+      'برج المعادي',
+      sourceBuild: 'build311',
+      sourceSha: 'abc123',
+    );
     p.setValue('slab', 'fcu', 35.0);
     await store.flush(p);
 
     final file = File('${tmp.path}/${p.fileName}');
     expect(await file.exists(), isTrue, reason: 'expected ${file.path}');
-    expect(p.fileName, 'برج-المعادي.json');
+    // The file carries the project's id. A name is a label the engineer edits,
+    // and a file named after it moves and collides every time he renames.
+    expect(p.fileName, '${p.id}.json');
+    expect(p.fileName, isNot('برج-المعادي.json'));
 
     final json = jsonDecode(await file.readAsString()) as Map<String, dynamic>;
     expect(json['schema'], kSchemaVersion);
@@ -89,7 +96,9 @@ void main() {
     expect(await before.exists(), isTrue);
 
     await store.rename(p, 'جديد');
-    expect(await before.exists(), isFalse);
+    // A rename is a label change: the file is named after the id, so it stays
+    // where it is and keeps its name. Nothing is moved and nothing is copied.
+    expect(await before.exists(), isTrue);
     expect(await File('${tmp.path}/${p.fileName}').exists(), isTrue);
 
     final reopened = ProjectStore(root: tmp);
@@ -120,13 +129,19 @@ void main() {
 
   test('a file from a newer schema is refused, not guessed at', () async {
     final file = File('${tmp.path}/future.json');
-    await file.writeAsString(jsonEncode({
-      'schema': kSchemaVersion + 1,
-      'name': 'مستقبلي',
-      'modules': {},
-    }));
+    await file.writeAsString(
+      jsonEncode({
+        'schema': kSchemaVersion + 1,
+        'name': 'مستقبلي',
+        'modules': {},
+      }),
+    );
     final projects = await store.list();
-    expect(projects, isEmpty, reason: 'a future schema must not be read as if it were current');
+    expect(
+      projects,
+      isEmpty,
+      reason: 'a future schema must not be read as if it were current',
+    );
   });
 
   test('a corrupt file does not take the list down', () async {
@@ -140,7 +155,11 @@ void main() {
   test('a name with slashes still produces one safe file', () async {
     final p = await store.create('مشروع/2026 \\ تجربة');
     await store.flush(p);
-    final files = tmp.listSync().whereType<File>().where((f) => f.path.endsWith('.json')).toList();
+    final files = tmp
+        .listSync()
+        .whereType<File>()
+        .where((f) => f.path.endsWith('.json'))
+        .toList();
     expect(files.length, 1);
     expect(p.fileName.contains('/'), isFalse);
   });
@@ -181,45 +200,82 @@ void folderRenameTests() {
     final listed = await store.list();
     store.dispose();
 
-    expect(listed.map((p) => p.fileName).toSet(), names.toSet());
-    expect(listed.firstWhere((p) => p.name == 'برج المعادي').modules['slab']!['fcu'], 35.0);
+    // The files are named after the ids now, so a migrated project's file name
+    // is its own id, not the name it was written under in the old folder.
+    expect(listed.length, names.length);
+    for (final p in listed) {
+      expect(
+        await File('${docs.path}/astruct-projects/${p.fileName}').exists(),
+        isTrue,
+        reason: 'expected ${p.fileName} carried across',
+      );
+    }
+    expect(
+      listed.firstWhere((p) => p.name == 'برج المعادي').modules['slab']!['fcu'],
+      35.0,
+    );
 
     final next = Directory('${docs.path}/astruct-projects');
     for (final n in names) {
-      expect(await File('${next.path}/$n').exists(), isTrue, reason: 'expected $n carried across');
+      expect(
+        await File('${next.path}/$n').exists(),
+        isTrue,
+        reason: 'expected $n carried across',
+      );
     }
     // The old folder is still whole: a defect here costs nothing.
     final old = Directory('${docs.path}/mansha-projects');
     for (final n in names) {
-      expect(await File('${old.path}/$n').exists(), isTrue, reason: 'expected $n left in place');
+      expect(
+        await File('${old.path}/$n').exists(),
+        isTrue,
+        reason: 'expected $n left in place',
+      );
     }
     expect(await File('${next.path}/$kMigrationMarker').exists(), isTrue);
     expect(store.folderName, kProjectsFolder);
   });
 
-  test('a project already in the new folder is not overwritten by an older copy', () async {
-    final names = await seedOldFolder();
-    final next = Directory('${docs.path}/astruct-projects');
-    await next.create(recursive: true);
-    // A newer edit of the same project, made after the move.
-    final newer = File('${next.path}/${names.first}')
-      ..writeAsStringSync(jsonEncode({
-        'schema': kSchemaVersion,
-        'name': 'برج المعادي',
-        'engine': 99,
-        'modified': DateTime.now().toIso8601String(),
-        'modules': {'slab': {'fcu': 40.0}},
-      }));
+  test(
+    'a project already in the new folder is not overwritten by an older copy',
+    () async {
+      await seedOldFolder();
+      // The move happens once, on the first launch after the update.
+      final first = ProjectStore(docsRoot: docs);
+      final moved = await first.list();
+      first.dispose();
 
-    final store = ProjectStore(docsRoot: docs);
-    final listed = await store.list();
-    store.dispose();
+      // He goes on editing the project after it moved. The file is named after
+      // the id, so this is the file the app itself would write.
+      final target = moved.first;
+      final newer = File('${docs.path}/astruct-projects/${target.fileName}')
+        ..writeAsStringSync(
+          jsonEncode({
+            'schema': kSchemaVersion,
+            'id': target.id,
+            'name': target.name,
+            'engine': 99,
+            'modified': DateTime.now().toIso8601String(),
+            'modules': {
+              'slab': {'fcu': 40.0},
+            },
+          }),
+        );
 
-    expect(listed.length, names.length);
-    final kept = listed.firstWhere((p) => p.fileName == names.first);
-    expect(kept.modules['slab']!['fcu'], 40.0, reason: 'the newer copy must win');
-    expect(newer.readAsStringSync().contains('40.0'), isTrue);
-  });
+      final store = ProjectStore(docsRoot: docs);
+      final listed = await store.list();
+      store.dispose();
+
+      expect(listed.length, moved.length);
+      final kept = listed.firstWhere((p) => p.fileName == target.fileName);
+      expect(
+        kept.modules['slab']!['fcu'],
+        40.0,
+        reason: 'the newer copy must win',
+      );
+      expect(newer.readAsStringSync().contains('40.0'), isTrue);
+    },
+  );
 
   test('a fresh install with no old folder works in the new one', () async {
     final store = ProjectStore(docsRoot: docs);
@@ -228,7 +284,10 @@ void folderRenameTests() {
     store.dispose();
 
     expect(listed.single.name, 'First');
-    expect(await File('${docs.path}/astruct-projects/${p.fileName}').exists(), isTrue);
+    expect(
+      await File('${docs.path}/astruct-projects/${p.fileName}').exists(),
+      isTrue,
+    );
     expect(await Directory('${docs.path}/mansha-projects').exists(), isFalse);
   });
 
@@ -236,15 +295,24 @@ void folderRenameTests() {
     await seedOldFolder();
     // A project the copy cannot land: its name is taken in the new folder by
     // something that is not a file, which is the shape of a real failure.
-    await Directory('${docs.path}/astruct-projects/broken.json').create(recursive: true);
-    await File('${docs.path}/mansha-projects/broken.json').writeAsString('{"name":"broken"}');
+    await Directory('${docs.path}/astruct-projects/broken.json')
+        .create(recursive: true);
+    await File('${docs.path}/mansha-projects/broken.json')
+        .writeAsString('{"name":"broken"}');
 
     final store = ProjectStore(docsRoot: docs);
     final listed = await store.list();
     store.dispose();
 
-    expect(store.folderName, kLegacyProjectsFolder, reason: 'the store must stay on the folder it can read');
+    expect(
+      store.folderName,
+      kLegacyProjectsFolder,
+      reason: 'the store must stay on the folder it can read',
+    );
     expect(listed, isNotEmpty);
-    expect(await File('${docs.path}/astruct-projects/$kMigrationMarker').exists(), isFalse);
+    expect(
+      await File('${docs.path}/astruct-projects/$kMigrationMarker').exists(),
+      isFalse,
+    );
   });
 }

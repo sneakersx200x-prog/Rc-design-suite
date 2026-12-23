@@ -68,7 +68,8 @@ const Map<String, String> _ar = {
   'under': 'أقل من',
   'maximum, not a solution': 'الحد الأقصى — مش حل',
   'BEAMS': 'الكمرات',
-  "No walls in this project yet: the diagram is the wall's, so there is nothing to draw.": 'مفيش حوائط في المشروع ده لسه: المنحنى منحنى الحائط، فمفيش حاجة تترسم.',
+  "No walls in this project yet: the diagram is the wall's, so there is nothing to draw.":
+      'مفيش حوائط في المشروع ده لسه: المنحنى منحنى الحائط، فمفيش حاجة تترسم.',
   "The wall's moment route is the column section (cl. 6-4-2 to 6-4-6). Shear is not on this diagram: section 6-5 has one clause for it and no screen computes it.": 'مسار العزم للحائط هو مقطع العمود (٦-٤-٢ لـ٦-٤-٦). والقص مش على الرسم ده: القسم ٦-٥ فيه بند واحد له، ومفيش شاشة بتحسبه.',
   'the section carries at this axial': 'المقطع بيشيل عند الحمل ده',
   'sagging': 'ساج',
@@ -80,12 +81,15 @@ const Map<String, String> _ar = {
   'concrete alone': 'الخرسانة لوحدها',
   'ceiling (Eq 4-27)': 'السقف (٤-٢٧)',
   'No beam lines in this project yet.': 'مفيش خطوط كمرات في المشروع ده لسه.',
-  "the ring is the engine's, from this section and this load": 'التسليح من المحرك، من المقطع والحمل دول',
-  'raised for slenderness and the minimum eccentricity, which is what the row checks': 'مرفوع للنحافة وللانحراف الأدنى، وده اللي السطر بيفحصه',
+  "the ring is the engine's, from this section and this load":
+      'التسليح من المحرك، من المقطع والحمل دول',
+  'raised for slenderness and the minimum eccentricity, which is what the row checks':
+      'مرفوع للنحافة وللانحراف الأدنى، وده اللي السطر بيفحصه',
   'the axial alone is': 'الحمل المحوري لوحده',
   'the axial is': 'الحمل المحوري',
   'its capacity': 'من قدرته',
-  'the chord is the biaxial check; the row is governed by': 'الخط هو فحص الاتجاهين؛ والسطر بيحكم فيه',
+  'the chord is the biaxial check; the row is governed by':
+      'الخط هو فحص الاتجاهين؛ والسطر بيحكم فيه',
   'this chord': 'الخط ده',
   'inside at': 'جوه عند',
   'still outside at': 'لسه بره عند',
@@ -723,8 +727,12 @@ const Map<String, String> _ar = {
           'the engine is the calculation and this table is the input.':
       'الهامة بتتحسب هنا، من الأرقام دي. مفيش ملف بيتفتح: المحرك هو الحساب والجدول ده هو المدخل.',
   'The footing is designed here, from these numbers. No workbook is opened: '
-          'the engine is the calculation and this table is the input. ':
+          'the engine is the calculation and this table is the input.':
       'القاعدة بتتحسب هنا، من الأرقام دي. مفيش ملف بيتفتح: المحرك هو الحساب والجدول ده هو المدخل.',
+  'Same numbers as {0}. That is one project saved twice, from '
+          'a rename that wrote a second file. Keep the one you went '
+          'on editing and delete the other.':
+      'نفس أرقام {0}. يعني مشروع واحد محفوظ مرتين، من إعادة تسمية كتبت ملفاً تانياً. سيب اللي كنت شغال عليه وامسح التاني.',
   'Q max against Q allowable. The allowable is a geotechnical input.':
       'أقصى حمل على الخازوق مقابل الحمل المسموح. المسموح مدخل جيوتقني.',
   'Section at {0} mm from the cap edge; the cap is square so both axes give the same figure.': 'القطاع على {0} مم من حرف الهامة؛ الهامة مربعة فال اتجاهين بيدوا نفس الرقم.',

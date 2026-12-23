@@ -51,50 +51,52 @@ void main() {
     expect(a.numbers('model', 'xSpans', const []), [5.0, 5.0, 5.0]);
   });
 
-  test('an edit is written through and read back by a new store instance',
-      () async {
-    final p = await store.createWithGeometry(
-      name: 'his building',
-      xSpans: [5, 5, 5],
-      ySpans: [6, 6],
-      floors: 5,
-      storeyHeightM: 3.1,
-      designLoadKnm2: 12.853,
-    );
-    AppState.instance.project = p;
-    // The kind of edit a screen makes.
-    AppState.instance.touch('cover', 'column', 45);
-    AppState.instance.touch('columns', 'C8-G1:b', 550);
-    AppState.instance.touch('columns', 'C8-G1:h', 600);
-    AppState.instance.touch('columns', 'C8-G1:pu', 2800);
-    await AppState.instance.flush();
+  test(
+    'an edit is written through and read back by a new store instance',
+    () async {
+      final p = await store.createWithGeometry(
+        name: 'his building',
+        xSpans: [5, 5, 5],
+        ySpans: [6, 6],
+        floors: 5,
+        storeyHeightM: 3.1,
+        designLoadKnm2: 12.853,
+      );
+      AppState.instance.project = p;
+      // The kind of edit a screen makes.
+      AppState.instance.touch('cover', 'column', 45);
+      AppState.instance.touch('columns', 'C8-G1:b', 550);
+      AppState.instance.touch('columns', 'C8-G1:h', 600);
+      AppState.instance.touch('columns', 'C8-G1:pu', 2800);
+      await AppState.instance.flush();
 
-    // A fresh store, as a restart would make: same folder, nothing in memory.
-    final reopened = await ProjectStore(root: dir).list();
-    final again = reopened.firstWhere((x) => x.name == 'his building');
-    expect(again.number('cover', 'column', 0), 45);
-    expect(again.number('columns', 'C8-G1:b', 0), 550);
-    expect(again.number('columns', 'C8-G1:h', 0), 600);
-    expect(again.number('columns', 'C8-G1:pu', 0), 2800);
-  });
+      // A fresh store, as a restart would make: same folder, nothing in memory.
+      final reopened = await ProjectStore(root: dir).list();
+      final again = reopened.firstWhere((x) => x.name == 'his building');
+      expect(again.number('cover', 'column', 0), 45);
+      expect(again.number('columns', 'C8-G1:b', 0), 550);
+      expect(again.number('columns', 'C8-G1:h', 0), 600);
+      expect(again.number('columns', 'C8-G1:pu', 0), 2800);
+    },
+  );
 
   test('the design follows the section and load he set', () {
-    final design = modelColumnDesign(BuildingModel(), const ColumnsConfig(), const {
-      'C8-G1:b': 550,
-      'C8-G1:h': 600,
-      'C8-G1:pu': 2800,
-    });
+    final design = modelColumnDesign(
+      BuildingModel(),
+      const ColumnsConfig(),
+      const {'C8-G1:b': 550, 'C8-G1:h': 600, 'C8-G1:pu': 2800},
+    );
     final c8 = design.groups.firstWhere((g) => g.code == 'C8-G1');
     expect(c8.bMm, 550);
     expect(c8.hMm, 600);
     expect(c8.puKN, 2800);
     // And the checks were made on those, not on the engine's own.
-    final plain = modelColumnDesign(BuildingModel()).groups.firstWhere((g) => g.code == 'C8-G1');
+    final plain = modelColumnDesign(BuildingModel()).groups
+        .firstWhere((g) => g.code == 'C8-G1');
     expect(c8.axialUtil, isNot(closeTo(plain.axialUtil, 1e-9)));
   });
 
-  test('the language and the theme are the project\'s own and survive a reopen',
-      () async {
+  test('the language is the project\'s own and the theme is the app\'s', () async {
     final p = await store.createWithGeometry(
       name: 'settings',
       xSpans: [5],
@@ -108,8 +110,13 @@ void main() {
     AppState.instance.setThemeMode('light');
     await AppState.instance.flush();
 
-    final again = (await ProjectStore(root: dir).list()).firstWhere((x) => x.name == 'settings');
+    final again = (await ProjectStore(
+      root: dir,
+    ).list()).firstWhere((x) => x.name == 'settings');
     expect(again.value<String>('app', 'language'), 'ar');
-    expect(again.value<String>('app', 'theme'), 'light');
+    // The theme is the app's, not the project's: it lives in the settings file
+    // so switching it on one project does not restyle another, and a project
+    // carried to another phone does not bring its colour with it.
+    expect(again.value<String>('app', 'theme'), isNull);
   });
 }

@@ -30,10 +30,10 @@ void main() {
           f.path.endsWith('dxf/dxf_action.dart') ||
           f.path.contains('project_store') ||
           f.path.contains('storage/') ||
-          // Not pages: the eval harness copies his workbook out to read it, and
-          // the updater writes the APK it downloaded. Neither is a sheet that
-          // leaves the app as a design.
-          f.path.endsWith('eval/workbook_source.dart') ||
+          // Not pages, and not a design: app_settings keeps the theme and the
+          // language in one small file of its own, and the updater writes the
+          // APK it downloaded. Neither is a sheet that leaves the app.
+          f.path.endsWith('app_settings.dart') ||
           f.path.endsWith('update/apk_download_io.dart');
       if (!allowed) writers.add(f.path);
     }

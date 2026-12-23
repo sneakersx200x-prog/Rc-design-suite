@@ -58,14 +58,12 @@ void main() {
     b.setValue('model', 'floors', 9);
     await store.save(b);
 
-    // Two projects cannot share one file, so the rename is refused rather than
-    // overwriting the other project.
-    await expectLater(store.rename(b, 'Alpha'), throwsA(isA<StorageFailure>()));
-    expect(
-      b.name,
-      'Beta',
-      reason: 'a refused rename leaves the name as it was',
-    );
+    // A rename is a label change now: the file is named after the project's own
+    // id, so two projects may carry the same name and neither file is eaten.
+    // What the list must not do is hide that two projects now say the same
+    // thing: it marks them as duplicates.
+    await store.rename(b, 'Alpha');
+    expect(b.name, 'Alpha');
 
     final listed = await store.list();
     final floors = <double>{
