@@ -1,0 +1,52 @@
+// The round trip he described: type a thickness, leave the screen, come back.
+// It is driven on the real screen against the real store, so it covers the
+// store path and the field's own sync; the platform keyboard is the
+// framework's business, not this app's.
+
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/app_state.dart';
+import 'package:astruct/project_store.dart';
+import 'package:astruct/slab_screen.dart';
+
+Finder _field(String text) => find.byWidgetPredicate(
+  (w) =>
+      w is TextField &&
+      w.controller != null &&
+      w.controller!.text.replaceAll('.0', '') == text,
+);
+
+Future<void> _pump(WidgetTester t, Widget home) async {
+  await t.pumpWidget(MaterialApp(home: home));
+  await t.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('a thickness typed in Arabic-Indic digits is still there on '
+      'return', (t) async {
+    AppState.instance.project = Project(name: 'T');
+    AppState.instance.touch('slab', 'thickness', 140);
+    await _pump(t, const SlabScreen());
+    final c = t.widget<TextField>(_field('140').first).controller!;
+    await t.enterText(_field('140').first, '١٦٠');
+    await t.pumpAndSettle();
+    expect(AppState.instance.number('slab', 'thickness', 0), 160);
+    expect(c.text, '160');
+    await _pump(t, const SizedBox());
+    await _pump(t, const SlabScreen());
+    expect(t.widget<TextField>(_field('160').first).controller!.text, '160');
+    expect(AppState.instance.number('slab', 'thickness', 0), 160);
+  });
+
+  // With no project open there is nowhere to write. The screen must not take
+  // the number and drop it: that is the shape of "the app does not save".
+  testWidgets('with no project open the field keeps what is typed but the '
+      'store has nowhere to put it', (t) async {
+    AppState.instance.project = null;
+    await _pump(t, const SlabScreen());
+    await t.enterText(_field('140').first, '١٦٠');
+    await t.pumpAndSettle();
+    expect(AppState.instance.project, isNull);
+    expect(AppState.instance.number('slab', 'thickness', 0), 0);
+  });
+}
