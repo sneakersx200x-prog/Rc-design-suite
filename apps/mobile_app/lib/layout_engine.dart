@@ -1887,7 +1887,7 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
         'cl 4-4-1-3(b) prints "divide by Eq (4-81)"; applied as a multiplier because division reverses the direction '
         '(weaker steel would give a thinner slab). Conservative reading - REVIEW. The table is stated for fy = 420 and '
         'this project is at fy = {0} MPa, so the L/t ratios here are corrected by 0.40 + fy/700 = {1}.',
-        ['${fy.toStringAsFixed(0)}', (0.40 + fy / 700).toStringAsFixed(3)],
+        [fy.toStringAsFixed(0), (0.40 + fy / 700).toStringAsFixed(3)],
       ),
     );
   }
