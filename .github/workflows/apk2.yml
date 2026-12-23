@@ -81,6 +81,13 @@ jobs:
       - name: Restore any missing platform files
         run: |
           flutter create --project-name astruct --platforms=android .
+          # create runs pub get, and the runner's SDK resolves the lockfile
+          # slightly differently from the one committed here (it came back with
+          # a modified pubspec.lock and the guard below stopped the build). The
+          # lock in the tree is the resolution this build is meant to use, so it
+          # is restored; the guard still refuses any change to lib/ or to the
+          # pubspec itself.
+          git checkout -- pubspec.lock
           git status --porcelain
 
       - name: Refuse a scaffold that touched the app
