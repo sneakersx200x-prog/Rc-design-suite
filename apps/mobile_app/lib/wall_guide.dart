@@ -72,5 +72,5 @@ const List<WallGuideStep> wallGuideSteps = [
     clauses: [WallClause('٦-٨-٣-٦', '٦-٩٣')], status: WallStepStatus.missing, assumption: false),
   WallGuideStep(key: 'couplingBeams', n: '١٧', title: 'الكمرات الرابطة بين حوائط القص', check: 'نسبة البحر الخالص للسمك: ٤ أو أكتر زي الكمرات، و٢ أو أقل تسليح قطري متقاطع.',
     cell: null, note: 'البند ٦-٨-٣-٧ ص. ٦-٩٣: أ. الكمرات الرابطة اللي نسبة البحر الخالص للسمك الكلي فيها ٤ أو أكتر تفي باشتراطات البند ٦-٨-٣-١. ب. واللي النسبة فيها ٢ أو أقل تتسلّح بمجموعتين متقاطعتين من التسليح القطري المتماثل حول منتصف البحر زي ما هو موضح في شكل ٦-٤٤. البند ما بيديش حكم للحالة اللي بين ٢ و٤.\n\n**اللي ناقص في المحرك:** مفيش كمرات رابطة ولا حوائط مترابطة في مدخلات المحرك — الحائط بيتصمم لوحده، فمفيش خطوة بتشوف النسبة دي ولا بتوضع تسليح قطري.',
-    clauses: [WallClause('٦-٨-٣-٧', '٦-٩٣'), WallClause('شكل ٦-٤٤', '٦-٩٣')], status: WallStepStatus.missing, assumption: false),
+    clauses: [WallClause('٦-٨-٣-٧', '٦-٩٣'), WallClause('شكل ٦-٤٤', '٦-٩٤')], status: WallStepStatus.missing, assumption: false),
 ];
