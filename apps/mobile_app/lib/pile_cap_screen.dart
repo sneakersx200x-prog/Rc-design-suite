@@ -28,7 +28,7 @@ class PileCapScreen extends StatefulWidget {
 }
 
 class _PileCapScreenState extends State<PileCapScreen> {
-  final PileCapInput input = PileCapInput.sample();
+  final PileCapInput input = PileCapInput.sampleCap();
   late final PileCapResult r = designPileCap(input);
   int _tab = 0;
 

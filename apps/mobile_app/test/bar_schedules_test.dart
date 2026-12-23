@@ -133,7 +133,7 @@ void main() {
   test(
     'the pile cap counts its bottom bars and says the top mesh has no count',
     () {
-      final input = PileCapInput.sample();
+      final input = PileCapInput.sampleCap();
       final r = designPileCap(input);
       final s = pileCapElementSchedule(input, r);
       expect(s.rows[0].count, r.barCount);
@@ -229,8 +229,8 @@ void main() {
         sampleFootings().results.first,
       ),
       pileCapElementSchedule(
-        PileCapInput.sample(),
-        designPileCap(PileCapInput.sample()),
+        PileCapInput.sampleCap(),
+        designPileCap(PileCapInput.sampleCap()),
       ),
     ];
     for (final s in set) {

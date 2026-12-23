@@ -75,7 +75,7 @@ class PileCapInput {
   double get barDia => bottomBarMm;
 
   /// The sample cap his sheet designs: 5200 square, 1500 thick, nine piles.
-  factory PileCapInput.sample() => const PileCapInput();
+  factory PileCapInput.sampleCap() => const PileCapInput();
   List<double> get pileX => [
     for (final f in pileFractions.take(pileCount)) f.$1 * lengthMm,
   ];
