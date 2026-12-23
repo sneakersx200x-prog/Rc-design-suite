@@ -19,8 +19,14 @@ enum DownloadFailure {
   /// The server answered, and not with the file.
   server,
 
-  /// There was nowhere to put the file.
+  /// There was nowhere to put the file: the phone's storage is full.
   disk,
+
+  /// The file could not be written, and not because the storage is full. This
+  /// is the case that used to be reported as [disk]: a permission, a path that
+  /// does not exist, a file held open by something else. Telling the engineer
+  /// his phone is full when it is not sends him looking in the wrong place.
+  write,
 
   /// The file arrived and is not the file that was published: the hash did not
   /// match. It is deleted and never offered.

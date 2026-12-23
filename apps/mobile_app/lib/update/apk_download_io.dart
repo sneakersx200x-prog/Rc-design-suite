@@ -12,6 +12,18 @@ const String kApkName = 'monsha-update.apk';
 /// The APK is written here and handed to the installer from here. The phone's
 /// temporary folder, because it is the one place a phone lets an app write a
 /// file it then hands to another app.
+/// A full disk and a write that was refused for another reason are two
+/// different problems with two different answers, and the phone's storage being
+/// full is only the first. ENOSPC is the errno for it.
+DownloadFailure _fsFailure(FileSystemException e) {
+  final code = e.osError?.errorCode;
+  final text = '${e.message} ${e.osError?.message ?? ''}'.toLowerCase();
+  if (code == 28 || text.contains('no space left') || text.contains('enospc')) {
+    return DownloadFailure.disk;
+  }
+  return DownloadFailure.write;
+}
+
 Future<Directory> _downloadDir() async {
   final dir = Directory('${(await getTemporaryDirectory()).path}/update');
   if (!await dir.exists()) await dir.create(recursive: true);
@@ -38,8 +50,10 @@ Future<DownloadResult> downloadApk(
   try {
     dir = intoPath == null ? await _downloadDir() : Directory(intoPath);
     if (!await dir.exists()) await dir.create(recursive: true);
+  } on FileSystemException catch (e) {
+    return DownloadResult.failed(_fsFailure(e), '$e');
   } catch (e) {
-    return DownloadResult.failed(DownloadFailure.disk, '$e');
+    return DownloadResult.failed(DownloadFailure.write, '$e');
   }
   final target = File('${dir.path}/$kApkName');
   final partial = File('${dir.path}/$kApkName.part');
@@ -100,7 +114,7 @@ Future<DownloadResult> downloadApk(
   } on TimeoutException catch (e) {
     return DownloadResult.failed(DownloadFailure.noNetwork, '$e');
   } on FileSystemException catch (e) {
-    return DownloadResult.failed(DownloadFailure.disk, e.message);
+    return DownloadResult.failed(_fsFailure(e), e.message);
   } catch (e) {
     return DownloadResult.failed(DownloadFailure.server, '$e');
   } finally {

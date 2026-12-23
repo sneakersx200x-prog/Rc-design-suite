@@ -260,6 +260,7 @@ class _UpdateDialogState extends State<UpdateDialog> {
       DownloadFailure.noNetwork => tr('No connection.'),
       DownloadFailure.notFound => tr('The release file is not there.'),
       DownloadFailure.disk => tr('No room on the phone for it.'),
+      DownloadFailure.write => tr('The file could not be written.'),
       DownloadFailure.server ||
       DownloadFailure.none => tr('The server answered with an error.'),
       DownloadFailure.unsupported ||
