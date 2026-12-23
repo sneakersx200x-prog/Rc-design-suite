@@ -436,16 +436,27 @@ class _StairsScreenState extends State<StairsScreen> {
           StairRestraint.simplySupported =>
             'span / 30 for a simply supported slab, 6-2-1-3-2',
         },
-        state: base.thicknessMm + 1e-6 >= r.minThicknessMm ? 'OK' : 'THIN',
-        stateColor: base.thicknessMm + 1e-6 >= r.minThicknessMm
-            ? MColors.pass
-            : MColors.fail,
       ),
       SheetValue(
         label: 'Waist adopted',
-        value: base.thicknessMm.toStringAsFixed(0),
+        value: worst.thicknessMm.toStringAsFixed(0),
         unit: 'mm',
-        source: 'his input',
+        source: worst.thicknessRaisedFromMm == null
+            ? 'his input'
+            : 'auto: raised from '
+                  '${worst.thicknessRaisedFromMm!.toStringAsFixed(0)} mm by the '
+                  'minimum',
+      ),
+      // The check, from the engine's own verdict. The screen used to compare the
+      // entered number against the minimum itself, so the engine's check had no
+      // reader and the two could disagree about the same waist.
+      SheetValue(
+        label: 'Thickness check',
+        value: r.thicknessPasses ? 'PASS' : 'FAIL',
+        unit: '',
+        source: r.thicknessVerdict,
+        state: r.thicknessPasses ? 'OK' : 'FAIL',
+        stateColor: r.thicknessPasses ? MColors.pass : MColors.fail,
       ),
       SheetValue(
         label: 'Self weight',

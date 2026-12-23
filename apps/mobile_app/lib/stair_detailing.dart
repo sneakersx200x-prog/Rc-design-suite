@@ -90,6 +90,7 @@ class StairFlight {
     required this.design,
     required this.isWorst,
     required this.thicknessMm,
+    this.thicknessRaisedFromMm,
   });
 
   /// 1 is the bottom flight.
@@ -101,6 +102,11 @@ class StairFlight {
   /// The waist this flight is designed with: his number, or the minimum this
   /// flight needs when the mode is auto.
   final double thicknessMm;
+
+  /// The number he entered, when auto mode replaced it with the minimum.
+  /// Null when the thickness is his own - and a raise is never silent: the
+  /// screen prints both numbers and says the minimum made the choice.
+  final double? thicknessRaisedFromMm;
 
   /// True for the flight the steel is designed on: the longer of the two, or
   /// the only one.
@@ -1310,6 +1316,7 @@ class StairDetailer {
         ),
       );
       var design = designFor(thickness);
+      final entered = thickness;
       if (base.thicknessMode == StairThicknessMode.auto &&
           design.minThicknessMm > thickness) {
         thickness = design.minThicknessMm.ceilToDouble();
@@ -1323,6 +1330,7 @@ class StairDetailer {
           design: design,
           isWorst: true,
           thicknessMm: thickness,
+          thicknessRaisedFromMm: thickness > entered ? entered : null,
         ),
       ];
     }
@@ -1365,8 +1373,11 @@ class StairDetailer {
         ),
       );
       var design = designFor(thickness);
+      final entered = thickness;
       // Auto: the flight gets the thickness it needs, never less than his. One
       // re-run is enough, because the minimum comes from the span, not from t.
+      // Manual: nothing is replaced, and a waist under the minimum comes back
+      // failing from the engine with the number it needs.
       if (base.thicknessMode == StairThicknessMode.auto &&
           design.minThicknessMm > thickness) {
         thickness = design.minThicknessMm.ceilToDouble();
@@ -1382,6 +1393,7 @@ class StairDetailer {
           design: design,
           isWorst: governs,
           thicknessMm: thickness,
+          thicknessRaisedFromMm: thickness > entered ? entered : null,
         ),
       );
     }

@@ -271,6 +271,23 @@ class StairResult {
   /// check is not a satisfied one.
   bool get thicknessPasses =>
       minThicknessMm > 0 && thicknessMm >= minThicknessMm;
+
+  /// The verdict line, in the shape the slab engine prints: PASS or FAIL, the
+  /// waist against the one it needs, then which of the two minima governs. The
+  /// clause behind the span/depth value is on the row above it on the screen,
+  /// where the restraint is known; this line does not repeat a citation the
+  /// engine cannot check.
+  String get thicknessVerdict {
+    final t = thicknessMm.toStringAsFixed(0);
+    final req = minThicknessMm.toStringAsFixed(0);
+    final head = thicknessPasses
+        ? 'PASS  t = $t ≥ $req mm'
+        : 'FAIL  t = $t < $req mm required';
+    final basis = minThicknessFromSpanMm >= minThicknessAbsoluteMm
+        ? 'the span/depth minimum'
+        : 'the absolute minimum';
+    return '$head  ($basis)';
+  }
 }
 
 class StairEngine {
