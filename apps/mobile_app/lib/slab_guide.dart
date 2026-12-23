@@ -17,6 +17,9 @@ class SlabGuideStep {
     this.cell, this.note, required this.clauses, required this.status, this.assumption = false});
 }
 
+class SlabDivider { final String after, title, body;
+  const SlabDivider({required this.after, required this.title, required this.body}); }
+
 class WallGap { final String title, clause, app, why; const WallGap(this.title, this.clause, this.app, this.why); }
 
 class WallMove { final String ref, was, now; const WallMove(this.ref, this.was, this.now); }
@@ -61,4 +64,8 @@ const List<SlabGuideStep> wallGuideSteps = [
   SlabGuideStep(key: 'det', n: '١٣', title: 'تفاصيل تسليح البلاطة', check: 'مراجعة التباعد والتوزيع والشبكة العلوية في تفاصيل تسليح البلاطة.',
     cell: 'تباعد تسليح البلاطة لا يزيد على ٢٠٠ مم في مناطق العزوم، والتوزيع لا يقل عن خُمس مقطع التسليح الرئيسي وبأربعة أسياخ في المتر على الأقل، وشبكة علوية في البلاطات التي سمكها أكبر من ١٦٠ مم.', note: 'بند ٦-٢-١-٢-٣ «التسليح» على ص. ٦-٦ و٦-٧: تمديد نصف التسليح الرئيسي عند خمس البحر الخالص، وتباعد لا يزيد على ٢٠٠ مم في مناطق العزوم، وتوزيع عمودي لا يقل عن خُمس مقطع التسليح الرئيسي وبأربعة أسياخ في المتر على الأقل، وأقطار ٦ مم للرئيسي و٨ مم للمكسيحة، وشبكة علوية في البلاطات اللي سمكها أكبر من ١٦٠ مم بنسبة لا تقل عن ٢٠٪ وبحد أدنى ٨٨٥ مم² لكل متر. وللبلاطات ذات الاتجاهين بند تفاصيل تاني ٦-٢-١-٣-٦ على ص. ٦-٩: أكبر مسافة بين أسياخ التسليح الرئيسي في مناطق العزوم ٢٠٠ مم، والتسليح الثانوي ما يقلش عن ربع الرئيسي.\n\nالتطبيق مابيتحققش من البنود دي — مش منفّذ.',
     clauses: [SlabClause('٦-٢-١-٢-٣', '٦-٦ و ٦-٧')], status: SlabStepStatus.missing, assumption: false),
+];
+
+const List<SlabDivider> slabGuideDividers = [
+  SlabDivider(after: '٢', title: 'صفحة فاصل — السلالم', body: 'مفيش بند سلالم في الطبعة ٢٠٢٥ — اتراجع الفهرس كامل (١٧ صفحة) وصفحة ٧-٩ اللي بتعدّ نماذج التسليح الأربعة (٧-٤ إلى ٧-٧) ومفيش سلم فيهم؛ والطبعة سكان بلا طبقة نص. الرحلة بتتحسب كبلاطة مصمتة باتجاه واحد بالبنود ٦-٢-١-١-١ و٦-٢-١-٢ و٦-٢-١-٣.'),
 ];

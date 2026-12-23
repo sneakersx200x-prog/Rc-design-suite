@@ -20,7 +20,7 @@ def _cap(ref, page):
 
 out = pathlib.Path(BUILD)
 d = json.load(open(HERE + '/slabs-guide.json', encoding='utf-8'))
-S = d['steps']; INTRO = d.get('intro') or []
+S = d['steps']; INTRO = d.get('intro') or []; DIV = d.get('dividers') or []
 _rp = out / 'engine' / 'slabs-results.json'
 RES = {r['key']: r for r in json.load(open(_rp, encoding='utf-8'))['steps']} if _rp.exists() else {}
 
@@ -190,6 +190,9 @@ for s in S:
             md += ["- المعادلة: `%s`" % line.replace('\n', ' / '), "  %s" % cap]
     if s.get('note'): md += ["", "> %s" % s['note']]
     md += [""]
+    for _dv in DIV:
+        if _dv.get('after') == s['n']:
+            md += ["---", "", "## %s" % _dv['title'], "", _dv['body'], ""]
 (out / 'slabs-guide.md').write_text(fix_pages("\n".join(md)), encoding='utf-8')
 
 # ---------- dart ----------
@@ -204,7 +207,8 @@ dr = ["// GENERATED from slabs-guide.json — do not hand-edit.",
       "  final bool assumption;",
       "  const SlabGuideStep({required this.key, required this.n, required this.title, required this.check,",
       "    this.cell, this.note, required this.clauses, required this.status, this.assumption = false});", "}", "",
-      "class WallGap { final String title, clause, app, why; const WallGap(this.title, this.clause, this.app, this.why); }", "",
+      "class SlabDivider { final String after, title, body;", "  const SlabDivider({required this.after, required this.title, required this.body}); }", "",
+"class WallGap { final String title, clause, app, why; const WallGap(this.title, this.clause, this.app, this.why); }", "",
       "class WallMove { final String ref, was, now; const WallMove(this.ref, this.was, this.now); }", "",
       "const List<SlabGuideStep> wallGuideSteps = ["]
 for s in S:
@@ -212,6 +216,9 @@ for s in S:
     dr.append("  SlabGuideStep(key: %s, n: %s, title: %s, check: %s," % (q(s['key']), q(s['n']), q(s['title']), q(s['check'])))
     dr.append("    cell: %s, note: %s," % (q(s['cell']) if s.get('cell') else 'null', q(s['note']) if s.get('note') else 'null'))
     dr.append("    clauses: [%s], status: SlabStepStatus.%s, assumption: %s)," % (cl, s['status'], 'true' if s.get('source') == 'assumption' else 'false'))
+dr += ["];", "", "const List<SlabDivider> slabGuideDividers = ["]
+for _dv in DIV:
+    dr.append("  SlabDivider(after: %s, title: %s, body: %s)," % (q(_dv['after']), q(_dv['title']), q(_dv['body'])))
 dr += ["];", ""]
 (out / 'slab_guide.dart').write_text(fix_pages("\n".join(dr)), encoding='utf-8')
 
@@ -253,10 +260,21 @@ def card(s):
     return "".join(h)
 
 intro_html = ''.join('<div>%s</div>' % iso(x) for x in INTRO)
+def divider(dv):
+    return ('<div class="dv"><div class="dvt">%s</div><div>%s</div></div>' % (iso(dv['title']), iso(dv['body'])))
+
+def seq():
+    out = []
+    for _s in S:
+        out.append(card(_s))
+        for _dv in DIV:
+            if _dv.get('after') == _s['n']:
+                out.append(divider(_dv))
+    return ''.join(out)
 body = ('<h1>%s — دليل التصميم من الكود</h1>' % d['element_ar']
         + '<div class="sub">%d خطوة. كل رقم بند مقروء من عنوانه المطبوع في النسخة اللي معانا (سكان ٢٠٠ ppi). الحالة بتقول التطبيق بيعمل إيه.</div>' % len(S)
         + ('<div class="intro">%s</div>' % intro_html if intro_html else '')
-        + "".join(card(s) for s in S))
+        + seq())
 (out / _os.environ.get('GUIDE_OUT', 'slabs.html')).write_text(
     _ltr(fix_pages('<!doctype html><html dir="rtl"><head><meta charset="utf-8"><style>%s</style></head><body>%s</body></html>' % (CSS, body))),
     encoding='utf-8')

@@ -84,6 +84,14 @@ def main():
     for f in FILES:
         doc = json.load(open(f, encoding='utf-8'))
         elements = doc.get('elements') or [{'element': doc.get('element', f), 'steps': doc.get('steps', [])}]
+        _ns = [s.get('n') for s in (doc.get('steps') or [])] + [s.get('n') for _el in (doc.get('elements') or []) for s in (_el.get('steps') or [])]
+        for _dv in (doc.get('dividers') or []):
+            if not (_dv.get('title') or '').strip() or not (_dv.get('body') or '').strip():
+                bad += 1
+                print('%s: divider with an empty title or body' % f)
+            if _dv.get('after') not in _ns:
+                bad += 1
+                print('%s: divider after %s matches no card' % (f, _dv.get('after')))
         # intro is shared, not per card
         for el in elements:
             for i, card in enumerate(el.get('steps', []), 1):
