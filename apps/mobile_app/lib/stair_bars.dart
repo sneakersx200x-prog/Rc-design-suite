@@ -10,7 +10,10 @@
 // Each call carries the area it came from, so a reader can check the number on
 // the sheet against the design rather than trusting the drawing.
 
+import 'bar_spacing.dart';
 import 'stair_engine.dart';
+
+export 'bar_spacing.dart' show barAreaMm2, providedMm2PerM, spacingFor;
 
 /// One bar call: what it is, the bar, the spacing, and the area it came from.
 class StairBarCall {
@@ -36,31 +39,13 @@ class StairBarCall {
   /// copied from the required area - a bracket beside a bar call is read as
   /// what the call provides, and the required area can be larger than what the
   /// call provides.
-  double get providedMm2 => 1000 * _barArea(diaMm) / spacingMm;
+  double get providedMm2 => providedMm2PerM(diaMm, spacingMm);
 
   /// True when the call carries at least the area it was made for.
   bool get satisfiesDesign => providedMm2 + 1e-9 >= fromAreaMm2;
 
   String get withArea => '$call  (${providedMm2.toStringAsFixed(0)} mm2/m '
       'provided, ${fromAreaMm2.toStringAsFixed(0)} required)';
-}
-
-/// The area one bar of [dia] has, mm2.
-double _barArea(double dia) => 3.141592653589793 * dia * dia / 4;
-
-/// A spacing for [areaMm2] using bars of [dia]: the area needs one bar per
-/// `1000 * Abar / area` mm, placed on the 25 mm grid a bar is actually set out
-/// on - rounded DOWN, never up. Rounding up widens the spacing and puts less
-/// steel in the section than the design asked for: phi 8 for 452 mm2/m is
-/// 111 mm, and rounding that to 125 provides 402, eleven per cent short. The
-/// spacing is capped at [capMm] and floored at 50 mm, the tightest a bar can be
-/// set by hand.
-double spacingFor(double areaMm2, double dia, {required double capMm}) {
-  if (areaMm2 <= 0) return capMm;
-  final raw = 1000 * _barArea(dia) / areaMm2;
-  final rounded = (raw / 25).floor() * 25.0;
-  final capped = rounded > capMm ? capMm : rounded;
-  return capped < 50 ? 50 : capped;
 }
 
 /// The stair's calls, from the engine's own numbers.

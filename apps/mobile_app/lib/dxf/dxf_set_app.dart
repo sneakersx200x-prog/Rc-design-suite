@@ -11,13 +11,22 @@ import '../building_model.dart';
 import '../column_convergence.dart';
 import '../footing_engine.dart';
 import '../report/set_from_model.dart' show twoWayDesignFor;
+import '../combined_footing_engine.dart';
+import '../combined_footing_project.dart';
+import '../pile_cap_engine.dart';
+import '../pile_cap_project.dart';
+import '../stairs_project.dart';
 import '../wall_engine.dart';
 import '../walls_screen.dart';
 import 'beam_dxf.dart';
+import 'combined_footing_dxf.dart';
+import 'dxf_set_sources.dart';
 import 'column_dxf.dart';
 import 'dxf_set.dart';
 import 'footing_dxf.dart';
+import 'pile_cap_dxf.dart';
 import 'slab_dxf.dart';
+import 'stair_dxf.dart';
 import 'wall_dxf.dart';
 
 /// The set for the open project, in millimetres, as one drawing.
@@ -90,6 +99,48 @@ DxfSet appDxfSet({DateTime? date}) {
         design: d,
         coverMm: slab.cover ?? 20,
         panel: p.id,
+        projectName: name,
+        date: stamp,
+        isDemo: isDemo,
+      ).build(),
+    );
+  }
+
+  // The three the engineer designs on their own screens. Each is drawn only
+  // when he has set it: the untouched starter is not his building.
+  if (pileCapIsSet()) {
+    final cap = PileCapProject.shared;
+    set.add(
+      'Pile cap',
+      PileCapDxf(
+        design: PileCapDesign(cap.input),
+        name: 'PC1',
+        projectName: name,
+        date: stamp,
+        isDemo: isDemo,
+      ).build(),
+    );
+  }
+
+  if (combinedFootingIsSet()) {
+    set.add(
+      'Combined footing',
+      CombinedFootingDxf(
+        design: CombinedFootingDesign(CombinedFootingProject.shared.input),
+        projectName: name,
+        date: stamp,
+        isDemo: isDemo,
+      ).build(),
+    );
+  }
+
+  if (stairIsSet()) {
+    final project = StairsProject.shared;
+    set.add(
+      'Stair ST1',
+      StairDxf(
+        input: project.input,
+        design: project.design,
         projectName: name,
         date: stamp,
         isDemo: isDemo,

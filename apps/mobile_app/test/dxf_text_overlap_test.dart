@@ -4,6 +4,7 @@ import 'package:astruct/building_model.dart';
 import 'package:astruct/column_convergence.dart';
 import 'package:astruct/dxf/beam_dxf.dart';
 import 'package:astruct/dxf/column_dxf.dart';
+import 'package:astruct/dxf/combined_footing_dxf.dart';
 import 'package:astruct/dxf/footing_dxf.dart';
 import 'package:astruct/dxf/dxf_document.dart';
 import 'package:astruct/dxf/dxf_set.dart';
@@ -11,6 +12,7 @@ import 'package:astruct/dxf/pile_cap_dxf.dart';
 import 'package:astruct/dxf/slab_dxf.dart';
 import 'package:astruct/dxf/stair_dxf.dart';
 import 'package:astruct/dxf/wall_dxf.dart';
+import 'package:astruct/combined_footing_engine.dart';
 import 'package:astruct/footing_engine.dart';
 import 'package:astruct/pile_cap_engine.dart';
 import 'package:astruct/report/sections_pdf.dart';
@@ -136,6 +138,12 @@ Map<String, String> _sheets() {
     date: DateTime(2026, 12, 23),
   ).build().toDxf();
 
+  out['combined footing'] = CombinedFootingDxf(
+    design: CombinedFootingDesign(const CombinedFootingInput()),
+    projectName: 'Guard',
+    date: DateTime(2026, 12, 23),
+  ).build().toDxf();
+
   out['set'] = set.build(date: DateTime(2026, 12, 23)).toDxf();
 
 
@@ -148,7 +156,7 @@ void main() {
   final sheets = _sheets();
 
   test('every sheet was built', () {
-    expect(sheets.keys, hasLength(9));
+    expect(sheets.keys, hasLength(10));
     for (final e in sheets.entries) {
       expect(e.value, contains('EOF'), reason: '${e.key} is a whole file');
     }

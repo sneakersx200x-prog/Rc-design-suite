@@ -50,6 +50,37 @@ class DxfSet {
     return cols < 1 ? 1 : cols;
   }
 
+  /// The sheet that lists the rest: number, name, and the count. A set of
+  /// forty-seven frames with no index is a hunt; a man on site reads the index
+  /// first, then turns to the sheet it names.
+  DxfDocument indexSheet() {
+    final doc = DxfDocument(title: 'Index - $projectName');
+    doc.layer('TITLE', 6);
+    doc.layer('TEXT', 2);
+    var at = 0.0;
+    doc.text('SHEET INDEX', x: 0, y: at, heightMm: 400, layer: 'TITLE');
+    at -= 900;
+    doc.text(
+      '$projectName   -   ${members.length} drawings',
+      x: 0,
+      y: at,
+      heightMm: 200,
+      layer: 'TEXT',
+    );
+    at -= 600;
+    for (var i = 0; i < members.length; i++) {
+      doc.text(
+        '${i + 1}.   ${members[i].name}',
+        x: 0,
+        y: at,
+        heightMm: 150,
+        layer: 'TEXT',
+      );
+      at -= 330;
+    }
+    return doc;
+  }
+
   /// The whole set as one drawing.
   DxfDocument build({DateTime? date, String revision = 'A', bool isDemo = true}) {
     final sheet = DxfDocument(title: 'Set - $projectName');
@@ -69,6 +100,14 @@ class DxfSet {
     }
     final cols = columns <= 0 ? _squareColumns(cellW, cellH) : columns;
 
+    // The index is a sheet of the set: it sits above the grid, in a strip of
+    // its own, so it is not squeezed into a cell sized for a drawing and the
+    // drawings are not stretched to fit its height.
+    final index = indexSheet();
+    final idx = index.extent;
+    final idxH = idx.maxY - idx.minY;
+    final gridTop = -(idxH + gapMm * 2);
+
     for (var i = 0; i < members.length; i++) {
       final m = members[i];
       final e = m.drawing.extent;
@@ -76,14 +115,14 @@ class DxfSet {
       final row = i ~/ cols;
       // The cell's top-left corner, with the drawing placed against it.
       final cellX = col * (cellW + gapMm);
-      final cellY = -row * (cellH + gapMm);
+      final cellY = gridTop - row * (cellH + gapMm);
       final dx = cellX - e.minX;
       final dy = cellY - e.maxY;
       sheet.addDrawing(m.drawing, dx: dx, dy: dy);
 
       // The cell's own frame and the drawing's name above it: a set is read by
       // turning to a sheet, and a sheet without a name is a hunt.
-      final w = boxes[i].w, h = boxes[i].h;
+      final w = e.maxX - e.minX, h = e.maxY - e.minY;
       sheet.rect(cellX - 300, cellY - h - 300, w + 600, h + 600, layer: 'TITLE');
       sheet.text(
         '${i + 1}. ${m.name}',
@@ -94,9 +133,19 @@ class DxfSet {
       );
     }
 
+    // The index itself, drawn in its own strip at the top of the sheet.
+    sheet.addDrawing(index, dx: -idx.minX, dy: -idx.maxY);
+    sheet.rect(
+      -300,
+      -idxH - 300,
+      (idx.maxX - idx.minX) + 600,
+      idxH + 600,
+      layer: 'TITLE',
+    );
+
     // The sheet's own strip: what the file is, and whose project.
     final rows = (members.length / cols).ceil();
-    final footY = -rows * (cellH + gapMm) - 1200;
+    final footY = gridTop - rows * (cellH + gapMm) - 1200;
     final width = cols * (cellW + gapMm);
     sheet.line(0, footY, width, footY, layer: 'TITLE');
     sheet.text(
@@ -113,7 +162,7 @@ class DxfSet {
               '${d.day.toString().padLeft(2, '0')}';
     sheet.text(
       'Rev $revision   $stamp${isDemo ? '   DEFAULT MODEL' : ''}   '
-      '${members.length} drawings',
+      '${members.length} drawings   + index',
       x: 0,
       y: footY - 800,
       heightMm: 180,

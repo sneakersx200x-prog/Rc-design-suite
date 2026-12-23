@@ -132,16 +132,19 @@ class StairDxf {
     if (top != null) {
       final topInset = input.coverMm + 4;
       final from = 0.55;
+      // The mesh sits UNDER the top surface, so it moves along the waist's
+      // normal (which points down the slope), not against it: the first cut
+      // drew it above the steps, outside the concrete.
       final a = DxfPoint(
-        run * from - topInset * nx,
-        rise * from - topInset * ny,
+        run * from + topInset * nx,
+        rise * from + topInset * ny,
       );
-      final b = DxfPoint(run - topInset * nx, rise - topInset * ny);
+      final b = DxfPoint(run + topInset * nx, rise + topInset * ny);
       doc.line(a.x, a.y, b.x, b.y, layer: DxfLayers.bars);
       doc.text(
         'TOP MESH ${top.call}',
         x: run * from,
-        y: rise * from + 260,
+        y: rise * from + 760,
         heightMm: 70,
         layer: DxfLayers.text,
       );

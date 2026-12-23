@@ -5,7 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/dxf/dxf_document.dart';
 import 'package:astruct/dxf/dxf_set_app.dart';
+import 'package:astruct/combined_footing_project.dart';
+import 'package:astruct/pile_cap_project.dart';
 import 'package:astruct/project_store.dart';
+import 'package:astruct/stairs_project.dart';
 
 import 'dxf_guard.dart';
 
@@ -65,6 +68,37 @@ void main() {
         .toList();
     expect(names, hasLength(6));
     AppState.instance.project = null;
+  });
+
+  test('the cap, the footing and the stair join the set once they are set', () {
+    List<String> names() =>
+        appDxfSet(date: DateTime(2026, 12, 23)).members.map((m) => m.name).toList();
+
+    // Untouched, all three are the starter numbers: not his building, so not on
+    // his set.
+    expect(names().where((n) => n.startsWith('Pile cap')), isEmpty);
+    expect(names().where((n) => n.startsWith('Combined footing')), isEmpty);
+    expect(names().where((n) => n.startsWith('Stair')), isEmpty);
+
+    // The moment a screen sets a value, the element is his and joins the set.
+    PileCapProject.shared.input =
+        PileCapProject.shared.input.copyWith(thicknessMm: 900);
+    CombinedFootingProject.shared.input =
+        CombinedFootingProject.shared.input.copyWith(p1Kn: 1400);
+    StairsProject.shared.input = StairsProject.shared.input.copyWith(
+      thicknessMm: 180,
+    );
+
+    final after = names();
+    expect(after.where((n) => n.startsWith('Pile cap')), hasLength(1));
+    expect(after.where((n) => n.startsWith('Combined footing')), hasLength(1));
+    expect(after.where((n) => n.startsWith('Stair')), hasLength(1));
+    expect(after.length, 47 + 3);
+
+    PileCapProject.resetShared();
+    CombinedFootingProject.resetShared();
+    StairsProject.resetShared();
+    expect(names().where((n) => n.startsWith('Pile cap')), isEmpty);
   });
 
   test('the app set passes the guard: no overlap, no crossing, no shared handle',

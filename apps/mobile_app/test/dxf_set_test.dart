@@ -81,6 +81,16 @@ void main() {
 
     // Every member is named on the sheet, and the count is on the strip.
     expect(text.contains('$n drawings'), isTrue);
+    // The index is the first sheet of the set and it lists every drawing by
+    // number, so a man turns to sheet 4 instead of hunting for it.
+    expect(text, contains('SHEET INDEX'));
+    for (var i = 0; i < set.members.length; i++) {
+      expect(
+        text,
+        contains('${i + 1}.   ${set.members[i].name}'),
+        reason: 'the index lists ${set.members[i].name} as ${i + 1}',
+      );
+    }
     for (final m in set.members) {
       expect(text.contains(m.name), isTrue, reason: '${m.name} is named');
     }
