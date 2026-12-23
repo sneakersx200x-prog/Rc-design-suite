@@ -197,6 +197,9 @@ class PileCapDxf {
     row('PILES: ${design.i.pileCount} phi ${_whole(design.i.pileDiameterMm)}');
     row('BARS: ${design.barsX} phi ${_whole(design.i.bottomBarMm)} @ ${_whole(design.spacingX)}');
     row('As provided = ${_whole(design.asPerMetre)} mm2/m');
+    // The cover is on the sheet because it is what the mat is set from, and a
+    // cap drawn without it is a cap whose steel has no stated depth.
+    row('COVER: ${_whole(design.i.coverMm)} mm');
     row('COLUMN: ${_whole(design.i.columnXMm)} x ${_whole(design.i.columnYMm)}');
   }
 
