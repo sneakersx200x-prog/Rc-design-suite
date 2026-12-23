@@ -707,6 +707,14 @@ class AppState {
   double? get projectFireHours =>
       project?.value<num>('cover', 'fireHours')?.toDouble();
 
+  /// The fire period the beams are judged against. A project that set none is
+  /// not given the app's two hours: the cover was never checked against a
+  /// period he entered, and the verdict says INPUT BLOCKED rather than passing
+  /// a line on a number nobody set. The demo model has no project to set one
+  /// in, so it keeps the app's own two hours.
+  double? get beamFirePeriodHours =>
+      project == null ? CoverInputs.firePeriodHours : projectFireHours;
+
   void adoptStoredTheme() {
     final stored =
         AppSettings.instance['theme'] ?? project?.value<String>('app', 'theme');

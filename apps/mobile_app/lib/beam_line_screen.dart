@@ -8,7 +8,6 @@ import 'beam_notes.dart';
 import 'beam_design.dart';
 import 'beam_verdict.dart';
 import 'building_model.dart';
-import 'cover_inputs.dart';
 import 'continuous_beam.dart';
 import 'design/bar_shapes.dart';
 import 'design/continuous_beam_diagrams.dart';
@@ -213,8 +212,7 @@ class BeamLineScreen extends StatelessWidget {
     // His fire period, not the app's two hours: a project set to one hour is
     // judged against one hour, and the verdict says the row is not transcribed
     // rather than passing it on a number he never entered.
-    firePeriodHours:
-        AppState.instance.projectFireHours ?? CoverInputs.firePeriodHours,
+    firePeriodHours: AppState.instance.beamFirePeriodHours,
   );
 
   BeamDesign get design => lineDesign.design;

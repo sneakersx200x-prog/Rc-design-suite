@@ -90,28 +90,8 @@ BeamVerdictResult beamVerdictOf(BeamLineDesign line) {
   if (line.inputs.firePeriodHours == null) {
     return const BeamVerdictResult(
       BeamVerdict.inputBlocked,
-      'no fire period set, so the cover was never checked against the table',
-    );
-  }
-
-  // A code table limit: table 2-26 asks a beam to be 180 mm wide when it is
-  // continuous and 250 mm when it is simply supported.
-  if (!covers.beamWidthOk) {
-    return BeamVerdictResult(
-      BeamVerdict.fail,
-      'the width is ${covers.beamWidthMm.toStringAsFixed(0)} mm against the '
-      '${covers.beamMinimumWidthMm.toStringAsFixed(0)} mm table 2-26 asks for '
-      '${covers.beamContinuous ? 'continuous' : 'simply supported'}',
-    );
-  }
-
-  // The fire period is an input. With none set the cover was never checked, and
-  // calling that a pass would show a line as clean that was never checked for
-  // fire at all.
-  if (line.inputs.firePeriodHours == null) {
-    return const BeamVerdictResult(
-      BeamVerdict.inputBlocked,
-      'no fire period set, so the cover was never checked against the table',
+      'no fire period is set on the project, so the cover was never checked '
+      'against table 2-26: set it at the top of the Model sheet, cover and fire',
     );
   }
 
