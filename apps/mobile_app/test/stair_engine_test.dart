@@ -7,6 +7,8 @@
 // C48 distribution, C49 bottom steel. Nothing here was tuned to fit: the
 // numbers are the sheet's.
 
+import 'dart:math' as math;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/stair_engine.dart';
 
@@ -101,5 +103,22 @@ void typesAndLd() {
       StairEngine.run(saw).momentKnmPerM,
       lessThan(StairEngine.run(waist).momentKnmPerM),
     );
+  });
+
+  test('the saw-tooth weight is the reference formula, per step and per m2', () {
+    // The reference: O.W. = t_av x S x 1.0 x gamma_c per step. Per square metre
+    // of plan that is the same number divided by the going, which is the
+    // expression the engine uses. One formula in two units, and this test keeps
+    // the two from drifting apart.
+    const t = 150.0, r = 175.0, go = 300.0, gamma = 24.0;
+    final sl = math.sqrt(r * r + go * go);
+    final perStep = (t / 1000) * (sl / 1000) * gamma;
+    final perM2 = perStep / (go / 1000);
+    final engine = StairEngine.run(
+      const StairInput(type: StairType.sawTooth),
+    ).selfWeightKnm2;
+    expect(engine, closeTo(perM2, 0.01));
+    expect(perM2, closeTo(4.17, 0.01));
+    expect(perStep, closeTo(1.25, 0.01));
   });
 }
