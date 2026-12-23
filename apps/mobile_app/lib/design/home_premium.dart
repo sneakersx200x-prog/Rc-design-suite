@@ -361,7 +361,16 @@ class _HomePremiumState extends State<HomePremium> {
                           ).push(appRoute<void>((_) => const BuildingScreen())),
                         ),
                       ),
-                      const SizedBox(width: 10),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  // Three to a row, always. This row had four, so its tiles were
+                  // half the width of the row above and 'Geotech' broke into
+                  // 'Geot ech' on a 360 pt phone. The odd one out keeps one
+                  // slot's width instead of stretching across the page: a tile
+                  // that is wider than its neighbours reads as more important.
+                  Row(
+                    children: [
                       Expanded(
                         child: _DesignPage(
                           title: tr('Combined footing'),
@@ -374,6 +383,10 @@ class _HomePremiumState extends State<HomePremium> {
                           ),
                         ),
                       ),
+                      const SizedBox(width: 10),
+                      const Expanded(child: SizedBox()),
+                      const SizedBox(width: 10),
+                      const Expanded(child: SizedBox()),
                     ],
                   ),
 
@@ -1294,6 +1307,10 @@ class _DesignPage extends StatelessWidget {
             const SizedBox(height: 10),
             Text(
               title,
+              // Two lines, cut with three dots. A word broken in the middle is
+              // worse than a word cut short: 'Geot ech' is read twice.
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: ['NotoSansArabic'],
