@@ -324,6 +324,13 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
           'mm',
         ),
         _row(tr('Largest bar that works'), d.continuity.barNeededMm, 'mm'),
+        _row(tr('With a 90 degree hook'), d.continuity.beamTopLdHookedMm, 'mm'),
+        _row(tr('Bend diameter, table 4-7'), d.continuity.bendDiameterMm, 'mm'),
+        _word(
+          tr('Bar end, 150 mm from the axis'),
+          '${d.continuity.supportEndMm.toStringAsFixed(0)} mm',
+          d.continuity.supportEndOk,
+        ),
         _word(
           tr('Cover, 2 phi minimum'),
           d.continuity.coverOk ? tr('Met') : tr('Short'),
@@ -391,14 +398,25 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
           '${(2 * d.input.topBarMm).toStringAsFixed(0)} مم (بند 4-2-5-4-1). '
           'زوّد الغطا أو قلّل قطر السيخ.';
     }
+    if (!d.continuity.supportEndOk) {
+      return 'نهاية سيخ الكمرة على ${d.continuity.supportEndMm.toStringAsFixed(0)} مم '
+          'من محور الركيزة، والحد الأدنى ١٥٠ مم (بند ٤-٢-٥-٤-٧-أ).';
+    }
     if (!d.continuity.anchored) {
-      return 'الحديد المستمر مش متمكّن في الوصلة: سيخ الكمرة العلوي عايز '
+      final hook = d.continuity.beamTopAnchoredWithHook
+          ? 'الركنة ٩٠° بتنزّله لـ'
+                '${d.continuity.beamTopLdHookedMm.toStringAsFixed(0)} مم '
+                'وقطر الانحناء الداخلي ${d.continuity.bendDiameterMm.toStringAsFixed(0)} مم '
+                '— فالركنة هي اللي متمّكّنه.'
+          : 'والركنة ٩٠° بتنزّله لـ'
+                '${d.continuity.beamTopLdHookedMm.toStringAsFixed(0)} مم ولسه '
+                'مش كفاية.';
+      return 'الحديد المستمر مش متمكّن مستقيم: سيخ الكمرة العلوي عايز '
           '${d.continuity.beamTopLdReducedMm.toStringAsFixed(0)} مم '
           '(η = ١٫٣٠ لأنه أفقي وتحت منه أكتر من ٣٠٠ مم خرسانة)، والوصلة بتدي '
-          '${d.continuity.beamTopAvailableMm.toStringAsFixed(0)} مم. '
-          'أربع حلول: عمود بعمق ${d.continuity.columnDepthNeededMm.toStringAsFixed(0)} مم، '
+          '${d.continuity.beamTopAvailableMm.toStringAsFixed(0)} مم. $hook '
+          'والحلول: عمود بعمق ${d.continuity.columnDepthNeededMm.toStringAsFixed(0)} مم، '
           'أو سيخ مش أكبر من ${d.continuity.barNeededMm.toStringAsFixed(1)} مم، '
-          'أو ركنة (مساهمتها لسه مش مقروءة من الطبعة)، '
           'أو تقليل بنسبة الحديد المطلوب/الموجود — وده مطبَّق فوق أصلاً.';
     }
     return 'كل الفحوصات عدّت: القص، والعمود، والوصلة، والتمكين.';

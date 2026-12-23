@@ -323,6 +323,11 @@ class PortalContinuityDesign {
     required this.coverOk,
     required this.columnDepthNeededMm,
     required this.barNeededMm,
+    required this.beamTopLdHookedMm,
+    required this.beamTopAnchoredWithHook,
+    required this.bendDiameterMm,
+    required this.supportEndMm,
+    required this.supportEndOk,
   });
 
   final bool continuous;
@@ -358,6 +363,22 @@ class PortalContinuityDesign {
   /// The largest bar that would be anchored straight through the joint as it
   /// is, mm, rounded down to a half millimetre.
   final double barNeededMm;
+
+  /// The same length with a 90 degree hook at the end, mm: alpha 0.75 in Eq
+  /// [4-66], table (4-7) on printed 4-52, then the permitted reduction and the
+  /// floor. A hook does nothing in compression; this bar is in tension.
+  final double beamTopLdHookedMm;
+
+  final bool beamTopAnchoredWithHook;
+
+  /// The inside bend diameter the print's notes to table (4-7) ask for, mm:
+  /// 4 phi for a 240 grade, 6 phi up to 25 mm on a high grade, 8 phi from 25.
+  final double bendDiameterMm;
+
+  /// The distance from the support's axis to the end of the bar, mm, and
+  /// whether it clears the 150 mm of 4-2-5-4-7-أ.
+  final double supportEndMm;
+  final bool supportEndOk;
 
   bool get anchored => beamTopAnchored && columnBarAnchored;
 }
@@ -464,10 +485,21 @@ PortalFrameDesign designPortalFrame(PortalFrameInput input) {
         '${input.coverMm.toStringAsFixed(0)} mm against '
         '${(2 * input.topBarMm).toStringAsFixed(0)} mm';
   } else if (!continuity.anchored) {
-    verdict = 'REVIEW';
-    reason =
-        'the continuous cage is not anchored through the joint at the length '
-        'the print asks for; see the anchorage row';
+    if (continuity.beamTopAnchoredWithHook) {
+      reason =
+          'the straight bar is short; a 90 degree hook brings it to '
+          '${continuity.beamTopLdHookedMm.toStringAsFixed(0)} mm and the joint '
+          'offers ${continuity.beamTopAvailableMm.toStringAsFixed(0)} mm, so '
+          'the hook is what anchors it';
+    } else {
+      verdict = 'REVIEW';
+      reason =
+          'the continuous cage is not anchored through the joint: '
+          '${continuity.beamTopLdReducedMm.toStringAsFixed(0)} mm straight, '
+          '${continuity.beamTopLdHookedMm.toStringAsFixed(0)} mm with a 90 '
+          'degree hook, against ${continuity.beamTopAvailableMm.toStringAsFixed(0)} '
+          'mm the joint offers';
+    }
   }
   return PortalFrameDesign(
     input: input,
@@ -771,6 +803,21 @@ PortalContinuityDesign _designContinuity(
   // is the length the joint offers it, less the cover at the far face.
   final beamAvailable = input.columnDepthMm - input.coverMm;
   final columnAvailable = input.beamDepthMm - input.coverMm;
+
+  // The hook: alpha 0.75 in Eq [4-66] for a 90 degree bend, table (4-7) on
+  // printed 4-52. It is a factor on the equation, so the floor of item ج still
+  // applies to the answer, and so does the permitted reduction.
+  final hooked = math.max(
+    beamLd * 0.75 * ratio,
+    ldMinimumMm(phiMm: input.topBarMm, surface: BarSurface.deformed),
+  );
+  final bend = input.fy <= 240
+      ? 4 * input.topBarMm
+      : (input.topBarMm >= 25 ? 8 * input.topBarMm : 6 * input.topBarMm);
+  // 4-2-5-4-7-أ on printed 4-56: the end of a beam bar not less than 150 mm
+  // from the support's axis. The bar ends at the column's face, half the
+  // column's depth from the axis.
+  final supportEnd = input.columnDepthMm / 2;
   final barNeeded = beamLd <= 0
       ? input.topBarMm
       : input.topBarMm * beamAvailable / reduced;
@@ -787,6 +834,11 @@ PortalContinuityDesign _designContinuity(
     coverOk: input.coverMm >= 2 * input.topBarMm,
     columnDepthNeededMm: reduced + input.coverMm,
     barNeededMm: (barNeeded * 2).floorToDouble() / 2,
+    beamTopLdHookedMm: hooked,
+    beamTopAnchoredWithHook: beamAvailable >= hooked,
+    bendDiameterMm: bend,
+    supportEndMm: supportEnd,
+    supportEndOk: supportEnd >= 150,
   );
 }
 

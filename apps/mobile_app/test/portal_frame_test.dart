@@ -249,6 +249,17 @@ void main() {
       closeTo(d.continuity.beamTopLdReducedMm + _input.coverMm, 1e-9),
     );
     expect(d.continuity.barNeededMm, lessThan(_input.topBarMm));
+    // A 90 degree hook is alpha 0.75, table (4-7) on printed 4-52: 758 mm on
+    // the equation, 517 after the permitted reduction - and the floor of item
+    // ج on 4-51 is 40 phi = 640 mm, so the floor is what the hook lands on.
+    // Still over the 450 the joint offers.
+    expect(d.continuity.beamTopLdHookedMm, closeTo(640, 0.5));
+    expect(d.continuity.beamTopAnchoredWithHook, isFalse);
+    // Bend diameter: 16 mm bar on a 400 grade, 6 phi.
+    expect(d.continuity.bendDiameterMm, closeTo(96, 1e-9));
+    // 4-2-5-4-7-أ: the bar ends at the column's face, 250 mm from the axis.
+    expect(d.continuity.supportEndMm, closeTo(250, 1e-9));
+    expect(d.continuity.supportEndOk, isTrue);
     expect(d.verdict, 'REVIEW');
     expect(d.reason, contains('anchored'));
   });

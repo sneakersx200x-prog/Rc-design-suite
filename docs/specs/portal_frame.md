@@ -74,24 +74,33 @@ chose is **anchored** through the joint, at the development length of 4-2-5-3.
 | eta | 1.30 for a horizontal tension bar with more than 300 mm of concrete cast below it; 1.00 otherwise | Eq [4-66], printed 4-50 | read. The beam's top bar is the 1.30 case, so a 16 mm bar at f_y 400 / f_cu 30 needs **1011 mm**, not the 778 mm eta = 1.00 would give |
 | the permitted reduction | `A_s required / A_s provided`, never below the floor | 4-2-5-3 | read; applied, and printed next to the unreduced length |
 | cover | not less than `2 phi` | 4-2-5-4-1 | read |
+| alpha, a 90 degree hook | 0.75 in tension, 1.00 in compression | table (4-7), printed 4-52 | read. A hook takes the 16 mm bar from 1011 to 758 on the equation, 517 after the reduction, and the 40 phi floor of item ج puts it at 640 |
+| bend diameter | 4 phi for a 240 grade, 6 phi up to 25 mm on a high grade, 8 phi from 25 | notes to table (4-7) | read |
+| the bar's end | not less than 150 mm from the support's axis | 4-2-5-4-7-أ, printed 4-56 | read; the bar ends at the column's face, half its depth from the axis |
 | f_bu | `0.30 sqrt(f_cu / gamma_c)` | Eq [4-67], printed 4-51 | read |
 | floor | 40 phi or 300 mm for a deformed bar | item ج, printed 4-51 | read |
 | offered through the joint | the column's depth less the cover | geometry | statics, not a clause |
 | offered into the beam | the beam's depth less the cover | geometry | statics, not a clause |
 
-The contribution of a hook or a bend to that anchorage is **not** added: the
-print's treatment of bends has not been read in this pass, so the check is the
-straight length only and is the conservative one. When the straight bar does not
-fit, the screen says what would: the column's depth that would work, the largest
-bar that would work, the hook as a fourth option, and the reduction that is
-already applied.
+The hook is computed, not promised: alpha 0.75 in Eq [4-66] for a 90 degree
+bend, the permitted reduction, and the floor, so the screen prints a number for
+it beside the straight one. When neither fits, the screen says what would: the
+column's depth that would work, the largest bar that would work, and the
+reduction that is already applied.
+
+**Clause 6-6 says nothing about anchorage or about the bars running on.** It
+computes the joint's shear and nothing else; anchorage is chapter four's. So no
+condition of 6-6 is laid on the cage, and the joint's depth is used here only as
+the length the print's own definition of the joint gives the bar.
 
 ## Not built, and why
 
 - **Type (2) frames need 6-8-2-3 as well.** 6-6-2 item 8 sends a ductile frame's
-  joints to the ductility clauses. Those pages are not read here, so a type (2)
-  frame gets lambda = 1.25 and **not** the ductile detailing. The screen says
-  type (2); it does not pretend to detail one.
+  joints to the ductility clauses, and printed 4-52 says the ductile
+  requirements live at the printed "8-2-2-8-6" (6-8-2-2-8 by the reversal rule,
+  still to be confirmed). Those pages are not read here, so a type (2) frame
+  gets lambda = 1.25 and **not** the ductile detailing. The screen says type
+  (2); it does not pretend to detail one.
 - **Minimum column and beam sizes are outside 6-6.** They live in 6-8-2-3 and
   6-8-3-3; not read.
 - **The print's reference "(4-2-02-8-6)" is printed with its groups reversed.**

@@ -1320,6 +1320,9 @@ const Map<String, String> _ar = {
   'Nothing below is computed until they are numbers above zero.':
       'مفيش حاجة تحت بتتحسب لحد ما تبقى أرقام أكبر من صفر.',
   'INVALID INPUT': 'مدخلات ناقصة',
+  'With a 90 degree hook': 'بركنة ٩٠°',
+  'Bend diameter, table 4-7': 'قطر الانحناء الداخلي، جدول 4-7',
+  'Bar end, 150 mm from the axis': 'نهاية السيخ، 150 مم من المحور',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
