@@ -40,7 +40,11 @@ void main() {
         home: Scaffold(
           backgroundColor: const Color(0xFF06121F),
           body: Center(
-            child: SizedBox(width: 360, height: 300, child: PolygonPlan(model: model)),
+            child: SizedBox(
+              width: 360,
+              height: 300,
+              child: PolygonPlan(model: model),
+            ),
           ),
         ),
       ),

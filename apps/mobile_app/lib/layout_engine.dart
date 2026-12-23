@@ -187,7 +187,12 @@ bool polygonIsSimple(List<SitePoint> poly) {
 }
 
 /// Keeps the part of [poly] on the same side of the line a->b as [keep].
-List<SitePoint> _clipHalfPlane(List<SitePoint> poly, SitePoint a, SitePoint b, SitePoint keep) {
+List<SitePoint> _clipHalfPlane(
+  List<SitePoint> poly,
+  SitePoint a,
+  SitePoint b,
+  SitePoint keep,
+) {
   if (poly.isEmpty) return poly;
   final n = SitePoint(-(b.y - a.y), b.x - a.x);
   final sign = n.dot(keep - a) >= 0 ? 1.0 : -1.0;
@@ -199,20 +204,48 @@ List<SitePoint> _clipHalfPlane(List<SitePoint> poly, SitePoint a, SitePoint b, S
     if (fc >= -1e-12) out.add(cur);
     if ((fc > 1e-12 && fn < -1e-12) || (fc < -1e-12 && fn > 1e-12)) {
       final t = fc / (fc - fn);
-      out.add(SitePoint(cur.x + (nxt.x - cur.x) * t, cur.y + (nxt.y - cur.y) * t));
+      out.add(
+        SitePoint(cur.x + (nxt.x - cur.x) * t, cur.y + (nxt.y - cur.y) * t),
+      );
     }
   }
   return out;
 }
 
 /// The part of [poly] inside the rectangle u0..u1, v0..v1 of the grid frame.
-List<SitePoint> _clipToRect(List<SitePoint> poly, double u0, double v0, double u1, double v1) {
+List<SitePoint> _clipToRect(
+  List<SitePoint> poly,
+  double u0,
+  double v0,
+  double u1,
+  double v1,
+) {
   var out = poly;
   final um = (u0 + u1) / 2, vm = (v0 + v1) / 2;
-  out = _clipHalfPlane(out, SitePoint(u0, v0), SitePoint(u0, v1), SitePoint(u1, vm));
-  out = _clipHalfPlane(out, SitePoint(u1, v0), SitePoint(u1, v1), SitePoint(u0, vm));
-  out = _clipHalfPlane(out, SitePoint(u0, v0), SitePoint(u1, v0), SitePoint(um, v1));
-  out = _clipHalfPlane(out, SitePoint(u0, v1), SitePoint(u1, v1), SitePoint(um, v0));
+  out = _clipHalfPlane(
+    out,
+    SitePoint(u0, v0),
+    SitePoint(u0, v1),
+    SitePoint(u1, vm),
+  );
+  out = _clipHalfPlane(
+    out,
+    SitePoint(u1, v0),
+    SitePoint(u1, v1),
+    SitePoint(u0, vm),
+  );
+  out = _clipHalfPlane(
+    out,
+    SitePoint(u0, v0),
+    SitePoint(u1, v0),
+    SitePoint(um, v1),
+  );
+  out = _clipHalfPlane(
+    out,
+    SitePoint(u0, v1),
+    SitePoint(u1, v1),
+    SitePoint(um, v0),
+  );
   return out;
 }
 
@@ -278,7 +311,8 @@ const Map<String, double> kDeflectionWaiverRatio = {
   bool atSixMetreBoundary,
   bool fyCorrectionPending,
   String reason,
-}) deflectionWaiver({
+})
+deflectionWaiver({
   required double shortSpanM,
   required double fyMpa,
   required int shortContinuity,
@@ -291,8 +325,8 @@ const Map<String, double> kDeflectionWaiverRatio = {
   final key = cantilever
       ? 'cantilever'
       : shortContinuity <= 0
-          ? 'simply supported'
-          : (shortContinuity == 1 ? 'one end continuous' : 'both ends continuous');
+      ? 'simply supported'
+      : (shortContinuity == 1 ? 'one end continuous' : 'both ends continuous');
   var ratio = kDeflectionWaiverRatio[key]!;
   // Para (b): the factor is applied as a multiplier, not as the division the
   // print states, because the division reverses the direction. At 420 it is
@@ -305,24 +339,44 @@ const Map<String, double> kDeflectionWaiverRatio = {
 
   final atSix = (shortSpanM - kCodeSpanLimitM).abs() < 1e-9;
   if (fyMpa > 500) {
-    return (ratio: ratio, requiredMm: 0, applies: false, atSixMetreBoundary: atSix,
-        fyCorrectionPending: fyCorrectionPending,
-        reason: 'fy is over 500 MPa, so the table does not apply and the deflection is calculated');
+    return (
+      ratio: ratio,
+      requiredMm: 0,
+      applies: false,
+      atSixMetreBoundary: atSix,
+      fyCorrectionPending: fyCorrectionPending,
+      reason: 'fy is over 500 MPa, so the table does not apply and the deflection is calculated',
+    );
   }
   if (shortSpanM > kCodeSpanLimitM) {
-    return (ratio: ratio, requiredMm: 0, applies: false, atSixMetreBoundary: false,
-        fyCorrectionPending: fyCorrectionPending,
-        reason: 'the span is over 6 m, so the table does not apply');
+    return (
+      ratio: ratio,
+      requiredMm: 0,
+      applies: false,
+      atSixMetreBoundary: false,
+      fyCorrectionPending: fyCorrectionPending,
+      reason: 'the span is over 6 m, so the table does not apply',
+    );
   }
   if (liveKnm2 > 5) {
-    return (ratio: ratio, requiredMm: 0, applies: false, atSixMetreBoundary: atSix,
-        fyCorrectionPending: fyCorrectionPending,
-        reason: 'the live load is over 5 kN/m2, so the table does not apply');
+    return (
+      ratio: ratio,
+      requiredMm: 0,
+      applies: false,
+      atSixMetreBoundary: atSix,
+      fyCorrectionPending: fyCorrectionPending,
+      reason: 'the live load is over 5 kN/m2, so the table does not apply',
+    );
   }
   if (!ordinaryUse || !finishesTolerate) {
-    return (ratio: ratio, requiredMm: 0, applies: false, atSixMetreBoundary: atSix,
-        fyCorrectionPending: fyCorrectionPending,
-        reason: 'the element is not an ordinary one whose finishes tolerate deflection');
+    return (
+      ratio: ratio,
+      requiredMm: 0,
+      applies: false,
+      atSixMetreBoundary: atSix,
+      fyCorrectionPending: fyCorrectionPending,
+      reason: 'the element is not an ordinary one whose finishes tolerate deflection',
+    );
   }
   return (
     ratio: ratio,
@@ -356,7 +410,8 @@ const Map<String, double> kDeflectionWaiverRatio = {
   double floorMm,
   bool eq482Applicable,
   String governedBy,
-}) panelThickness({
+})
+panelThickness({
   required double shortSpanM,
   required double longSpanM,
   required double fyMpa,
@@ -375,10 +430,15 @@ const Map<String, double> kDeflectionWaiverRatio = {
     );
   }
   final a = shortSpanM, b = longSpanM;
-  final betaP = (shortContinuity.clamp(0, 2) * b + longContinuity.clamp(0, 2) * a) / (2 * (a + b));
-  final eq = a * 1000 * (0.85 + fyMpa / 1600) / (15 + 25 / (b / a) + 10 * betaP);
+  final betaP =
+      (shortContinuity.clamp(0, 2) * b + longContinuity.clamp(0, 2) * a) /
+      (2 * (a + b));
+  final eq =
+      a * 1000 * (0.85 + fyMpa / 1600) / (15 + 25 / (b / a) + 10 * betaP);
   final ratio = a * 1000 / kMinThicknessDivisor[shortContinuity.clamp(0, 2)];
-  final floor = dynamicOrMovingLoads ? kAbsoluteMinThicknessLiveMm : kAbsoluteMinThicknessMm;
+  final floor = dynamicOrMovingLoads
+      ? kAbsoluteMinThicknessLiveMm
+      : kAbsoluteMinThicknessMm;
   // Eq 4-82 covers panels with spans under 6 m. At 6.00 m it does not, and the
   // panel needs a deflection calculation rather than a clause that stopped.
   final eq482Applicable = a < kCodeSpanLimitM && b < kCodeSpanLimitM;
@@ -386,7 +446,9 @@ const Map<String, double> kDeflectionWaiverRatio = {
   final required = math.max(floor, math.max(eqUsed, ratio));
   final governedBy = required == floor
       ? 'floor'
-      : (required == eqUsed ? 'Eq 4-82' : 'a/${kMinThicknessDivisor[shortContinuity.clamp(0, 2)].toStringAsFixed(0)}');
+      : (required == eqUsed
+            ? 'Eq 4-82'
+            : 'a/${kMinThicknessDivisor[shortContinuity.clamp(0, 2)].toStringAsFixed(0)}');
   return (
     eqMm: eq,
     ratioMm: ratio,
@@ -405,14 +467,13 @@ double twoWayThicknessRequiredMm({
   required double fyMpa,
   required int shortContinuity,
   required int longContinuity,
-}) =>
-    panelThickness(
-      shortSpanM: shortSpanM,
-      longSpanM: longSpanM,
-      fyMpa: fyMpa,
-      shortContinuity: shortContinuity,
-      longContinuity: longContinuity,
-    ).requiredMm;
+}) => panelThickness(
+  shortSpanM: shortSpanM,
+  longSpanM: longSpanM,
+  fyMpa: fyMpa,
+  shortContinuity: shortContinuity,
+  longContinuity: longContinuity,
+).requiredMm;
 
 /// Whether the clauses behind the thickness cover this panel at all: spans under
 /// 6 m, a live load up to 5 kN/m2, non-structural elements that tolerate
@@ -440,8 +501,14 @@ double maxShortSpanForThicknessM({
   required double betaP,
 }) {
   if (thicknessMm <= 0 || ratio <= 0) return 0;
-  final ceiling = math.min(kCodeSpanLimitM - kSpanLimitToleranceM, kCodeSpanLimitM / ratio - kSpanLimitToleranceM);
-  final byEquation = thicknessMm * (15 + 25 / ratio + 10 * betaP) / (1000 * (0.85 + fyMpa / 1600));
+  final ceiling = math.min(
+    kCodeSpanLimitM - kSpanLimitToleranceM,
+    kCodeSpanLimitM / ratio - kSpanLimitToleranceM,
+  );
+  final byEquation =
+      thicknessMm *
+      (15 + 25 / ratio + 10 * betaP) /
+      (1000 * (0.85 + fyMpa / 1600));
   // The a/divisor minimum at the same short span. The planning bound is taken at
   // the interior panel's continuity, which is the same case the governing beta_p
   // is taken at; an edge panel is held to its own, tighter, divisor in the panel
@@ -458,7 +525,12 @@ double maxShortSpanForThicknessM({
 /// continuity means a smaller denominator's companion and a thinner slab, which
 /// is the same direction the a/divisor minimum moves: 35 simply supported, 40 one
 /// end, 45 both.
-double betaPFor({required double shortSpanM, required double longSpanM, required int n, required int o}) {
+double betaPFor({
+  required double shortSpanM,
+  required double longSpanM,
+  required int n,
+  required int o,
+}) {
   final s = shortSpanM, l = longSpanM;
   if (s <= 0 || l <= 0) return 0;
   return (n.clamp(0, 2) * l + o.clamp(0, 2) * s) / (2 * (s + l));
@@ -530,17 +602,29 @@ class SiteInput {
     if (boundary.length < 3) {
       out.add('The plot needs at least three corners.');
     } else if (!polygonIsSimple(boundary)) {
-      out.add('The plot boundary crosses itself, so it has no area to lay out.');
+      out.add(
+        'The plot boundary crosses itself, so it has no area to lay out.',
+      );
     } else if (polygonArea(boundary) < 1) {
       out.add('The plot area is under 1 m2.');
     }
     if (floors == null || floors! < 1) out.add('Number of floors is missing.');
-    if (liveLoadKnm2 == null || liveLoadKnm2! <= 0) out.add('Live load is missing.');
-    if (slabThicknessMm == null || slabThicknessMm! <= 0) out.add('Slab thickness is missing.');
+    if (liveLoadKnm2 == null || liveLoadKnm2! <= 0) {
+      out.add('Live load is missing.');
+    }
+    if (slabThicknessMm == null || slabThicknessMm! <= 0) {
+      out.add('Slab thickness is missing.');
+    }
     if (fyMpa == null || fyMpa! <= 0) out.add('Steel grade fy is missing.');
-    if (fcuMpa == null || fcuMpa! <= 0) out.add('Concrete grade fcu is missing.');
-    if (minBayM != null && minBayM! <= 0) out.add('The minimum bay you set is not a length.');
-    if (minSpacingM != null && minSpacingM! <= 0) out.add('The column spacing you set is not a length.');
+    if (fcuMpa == null || fcuMpa! <= 0) {
+      out.add('Concrete grade fcu is missing.');
+    }
+    if (minBayM != null && minBayM! <= 0) {
+      out.add('The minimum bay you set is not a length.');
+    }
+    if (minSpacingM != null && minSpacingM! <= 0) {
+      out.add('The column spacing you set is not a length.');
+    }
     if (slopePercent != null && slopeDirectionDeg == null) {
       out.add('A slope was entered without the direction it falls in.');
     }
@@ -581,15 +665,15 @@ class LayoutColumn {
   final double edgeDistanceM;
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'x': at.x,
-        'y': at.y,
-        'kind': kind,
-        'tributaryM2': tributaryM2,
-        'liveLoadKN': liveLoadKN,
-        'levelOffsetM': levelOffsetM,
-        'edgeDistanceM': edgeDistanceM,
-      };
+    'id': id,
+    'x': at.x,
+    'y': at.y,
+    'kind': kind,
+    'tributaryM2': tributaryM2,
+    'liveLoadKN': liveLoadKN,
+    'levelOffsetM': levelOffsetM,
+    'edgeDistanceM': edgeDistanceM,
+  };
 }
 
 class LayoutPanel {
@@ -660,23 +744,25 @@ class LayoutPanel {
   double get ratio => shortSpanM <= 0 ? 0 : longSpanM / shortSpanM;
 
   Map<String, dynamic> toJson() => {
-        'i': i,
-        'j': j,
-        'areaM2': areaM2,
-        'shortSpanM': shortSpanM,
-        'longSpanM': longSpanM,
-        'ratio': ratio,
-        'betaP': betaP,
-        'shortContinuity': shortContinuity,
-        'longContinuity': longContinuity,
-        'eqThicknessMm': eqThicknessMm,
-        'ratioThicknessMm': ratioThicknessMm,
-        'thicknessRequiredMm': thicknessRequiredMm,
-        'thicknessOk': thicknessOk,
-        'twoWay': twoWay,
-        'cutByBoundary': cutByBoundary,
-        'outline': [for (final p in outline) [p.x, p.y]],
-      };
+    'i': i,
+    'j': j,
+    'areaM2': areaM2,
+    'shortSpanM': shortSpanM,
+    'longSpanM': longSpanM,
+    'ratio': ratio,
+    'betaP': betaP,
+    'shortContinuity': shortContinuity,
+    'longContinuity': longContinuity,
+    'eqThicknessMm': eqThicknessMm,
+    'ratioThicknessMm': ratioThicknessMm,
+    'thicknessRequiredMm': thicknessRequiredMm,
+    'thicknessOk': thicknessOk,
+    'twoWay': twoWay,
+    'cutByBoundary': cutByBoundary,
+    'outline': [
+      for (final p in outline) [p.x, p.y],
+    ],
+  };
 }
 
 /// A line of the case, with the place the rule comes from.
@@ -817,22 +903,27 @@ class LayoutSuggestion {
   final List<ColumnPair> combinedFootingPairs;
 
   int get columnCount => columns.length;
-  double get worstThicknessRequiredMm =>
-      panels.isEmpty ? 0 : panels.map((p) => p.thicknessRequiredMm).reduce(math.max);
+  double get worstThicknessRequiredMm => panels.isEmpty
+      ? 0
+      : panels.map((p) => p.thicknessRequiredMm).reduce(math.max);
 
   /// The panel that needs the thickest slab, so the screen can print the three
   /// conditions of that one panel rather than a mixture of several.
   LayoutPanel? get governingPanel => panels.isEmpty
       ? null
-      : panels.reduce((a, b) => a.thicknessRequiredMm >= b.thicknessRequiredMm ? a : b);
+      : panels.reduce(
+          (a, b) => a.thicknessRequiredMm >= b.thicknessRequiredMm ? a : b,
+        );
 
   /// Table (4-10): the thickest the waiver asks of any panel, and whether any
   /// panel sits at exactly 6.00 m, where the clause contradicts itself.
-  double get worstWaiverMm =>
-      panels.isEmpty ? 0 : panels.map((p) => p.waiverThicknessMm).reduce(math.max);
+  double get worstWaiverMm => panels.isEmpty
+      ? 0
+      : panels.map((p) => p.waiverThicknessMm).reduce(math.max);
   bool get anyAtSixMetreBoundary => panels.any((p) => p.atSixMetreBoundary);
   bool get anyOutsideWaiver => panels.any((p) => !p.waiverApplies);
-  bool get waiverFyCorrectionPending => panels.any((p) => p.waiverFyCorrectionPending);
+  bool get waiverFyCorrectionPending =>
+      panels.any((p) => p.waiverFyCorrectionPending);
   double get longestBayM {
     final all = [...baysU, ...baysV];
     return all.isEmpty ? 0 : all.reduce(math.max);
@@ -855,35 +946,38 @@ class LayoutSuggestion {
   }
 
   Map<String, dynamic> toJson() => {
-        'areaM2': areaM2,
-        'angleDeg': angleDeg,
-        'baysU': baysU,
-        'baysV': baysV,
-        'maxShortSpanM': maxShortSpanM,
-        'governingBetaP': governingBetaP,
-        'orientationsTried': orientationsTried,
-        'levelDropM': levelDropM,
-        'openingAreaM2': openingAreaM2,
-        'columnsInOpening': columnsInOpening,
-        'mergedCandidates': mergedCandidates,
-        'droppedNearBoundary': droppedNearBoundary,
-        'minSpacingM': minSpacingM,
-        'columnSideM': columnSideM,
-        'closestPairM': closestPairM,
-        'closestPair': closestPair,
-        'combinedFootingPairs': [
-          for (final p in combinedFootingPairs) {'a': p.a, 'b': p.b, 'distanceM': p.distanceM}
-        ],
-        'boundary': [for (final p in boundary) [p.x, p.y]],
-        'columns': [for (final c in columns) c.toJson()],
-        'panels': [for (final p in panels) p.toJson()],
-        'reasons': [
-          for (final r in reasons) {'text': r.text, 'source': r.source}
-        ],
-        'warnings': [
-          for (final w in warnings) {'text': w.text, 'severe': w.severe}
-        ],
-      };
+    'areaM2': areaM2,
+    'angleDeg': angleDeg,
+    'baysU': baysU,
+    'baysV': baysV,
+    'maxShortSpanM': maxShortSpanM,
+    'governingBetaP': governingBetaP,
+    'orientationsTried': orientationsTried,
+    'levelDropM': levelDropM,
+    'openingAreaM2': openingAreaM2,
+    'columnsInOpening': columnsInOpening,
+    'mergedCandidates': mergedCandidates,
+    'droppedNearBoundary': droppedNearBoundary,
+    'minSpacingM': minSpacingM,
+    'columnSideM': columnSideM,
+    'closestPairM': closestPairM,
+    'closestPair': closestPair,
+    'combinedFootingPairs': [
+      for (final p in combinedFootingPairs)
+        {'a': p.a, 'b': p.b, 'distanceM': p.distanceM},
+    ],
+    'boundary': [
+      for (final p in boundary) [p.x, p.y],
+    ],
+    'columns': [for (final c in columns) c.toJson()],
+    'panels': [for (final p in panels) p.toJson()],
+    'reasons': [
+      for (final r in reasons) {'text': r.text, 'source': r.source},
+    ],
+    'warnings': [
+      for (final w in warnings) {'text': w.text, 'severe': w.severe},
+    ],
+  };
 }
 
 /// ---------------------------------------------------------------- engine --
@@ -898,8 +992,23 @@ class _Candidate {
 }
 
 class _Frame {
-  _Frame(this.angle, this.e1, this.e2, this.uMin, this.uMax, this.vMin, this.vMax, this.baysU, this.baysV,
-      this.candidates, this.merged, this.dropped, this.relaxedMin, this.added, this.inOpening);
+  _Frame(
+    this.angle,
+    this.e1,
+    this.e2,
+    this.uMin,
+    this.uMax,
+    this.vMin,
+    this.vMax,
+    this.baysU,
+    this.baysV,
+    this.candidates,
+    this.merged,
+    this.dropped,
+    this.relaxedMin,
+    this.added,
+    this.inOpening,
+  );
   final double angle;
   final SitePoint e1, e2;
   final double uMin, uMax, vMin, vMax;
@@ -933,7 +1042,9 @@ List<SitePoint> _normaliseBoundary(List<SitePoint> raw) {
   for (final p in raw) {
     if (pts.isEmpty || pts.last.distanceTo(p) > 1e-6) pts.add(p);
   }
-  if (pts.length > 1 && pts.first.distanceTo(pts.last) <= 1e-6) pts.removeLast();
+  if (pts.length > 1 && pts.first.distanceTo(pts.last) <= 1e-6) {
+    pts.removeLast();
+  }
   if (pts.length < 3) return pts;
   var signed = 0.0;
   for (var i = 0; i < pts.length; i++) {
@@ -1002,8 +1113,12 @@ _BayPlan _planBays({
   required double liveKnm2,
 }) {
   const maxN = 40;
-  double allowed(double ratio) =>
-      maxShortSpanForThicknessM(thicknessMm: thicknessMm, fyMpa: fyMpa, ratio: ratio, betaP: betaP);
+  double allowed(double ratio) => maxShortSpanForThicknessM(
+    thicknessMm: thicknessMm,
+    fyMpa: fyMpa,
+    ratio: ratio,
+    betaP: betaP,
+  );
 
   _BayPlan? best;
   var relaxed = false;
@@ -1021,7 +1136,8 @@ _BayPlan _planBays({
         if (short > allowed(ratio) + 1e-9) continue;
         if (best == null ||
             (nU + 1) * (nV + 1) < best.estimatedColumns ||
-            ((nU + 1) * (nV + 1) == best.estimatedColumns && short > best.shortSpan + 1e-9)) {
+            ((nU + 1) * (nV + 1) == best.estimatedColumns &&
+                short > best.shortSpan + 1e-9)) {
           best = _BayPlan(nU, nV, bu, bv);
         }
       }
@@ -1034,11 +1150,12 @@ _BayPlan _planBays({
     // square grid on the slab bound and let the panel checks report the rest.
     final s = math.max(0.1, allowed(1.0));
     return _BayPlan(
-        math.max(1, (widthM / s - 1e-9).ceil()),
-        math.max(1, (depthM / s - 1e-9).ceil()),
-        widthM / math.max(1, (widthM / s - 1e-9).ceil()),
-        depthM / math.max(1, (depthM / s - 1e-9).ceil()),
-        relaxedMin: relaxed);
+      math.max(1, (widthM / s - 1e-9).ceil()),
+      math.max(1, (depthM / s - 1e-9).ceil()),
+      widthM / math.max(1, (widthM / s - 1e-9).ceil()),
+      depthM / math.max(1, (depthM / s - 1e-9).ceil()),
+      relaxedMin: relaxed,
+    );
   }
   return _BayPlan(best.nU, best.nV, best.bayU, best.bayV, relaxedMin: relaxed);
 }
@@ -1056,7 +1173,10 @@ _Frame _buildFrame(
 }) {
   final e1 = SitePoint(math.cos(angle), math.sin(angle));
   final e2 = SitePoint(-math.sin(angle), math.cos(angle));
-  var uMin = double.infinity, uMax = -double.infinity, vMin = double.infinity, vMax = -double.infinity;
+  var uMin = double.infinity,
+      uMax = -double.infinity,
+      vMin = double.infinity,
+      vMax = -double.infinity;
   for (final p in poly) {
     final u = p.dot(e1), v = p.dot(e2);
     if (u < uMin) uMin = u;
@@ -1191,9 +1311,23 @@ _Frame _buildFrame(
     if (!changed) break;
   }
 
-  return _Frame(angle, e1, e2, uMin, uMax, vMin, vMax,
-      List<double>.generate(nU, (_) => bayU), List<double>.generate(nV, (_) => bayV),
-      kept, merged, dropped, plan.relaxedMin, added, inOpening);
+  return _Frame(
+    angle,
+    e1,
+    e2,
+    uMin,
+    uMax,
+    vMin,
+    vMax,
+    List<double>.generate(nU, (_) => bayU),
+    List<double>.generate(nV, (_) => bayV),
+    kept,
+    merged,
+    dropped,
+    plan.relaxedMin,
+    added,
+    inOpening,
+  );
 }
 
 /// The suggested layout. Throws [StateError] when the inputs are incomplete:
@@ -1225,15 +1359,20 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
   final trials = <OrientationTrial>[];
   _Frame? best;
   for (final a in orientations) {
-    final f = _buildFrame(poly, a,
-        thicknessMm: thickness,
-        fyMpa: fy,
-        betaP: governingBetaP,
-        minBayM: input.minBayM,
-        spacingM: spacing,
-        liveKnm2: live,
-        openings: input.openings);
-    trials.add(OrientationTrial(a * 180 / math.pi, f.candidates.length, f.longestBay));
+    final f = _buildFrame(
+      poly,
+      a,
+      thicknessMm: thickness,
+      fyMpa: fy,
+      betaP: governingBetaP,
+      minBayM: input.minBayM,
+      spacingM: spacing,
+      liveKnm2: live,
+      openings: input.openings,
+    );
+    trials.add(
+      OrientationTrial(a * 180 / math.pi, f.candidates.length, f.longestBay),
+    );
     if (best == null) {
       best = f;
       continue;
@@ -1241,7 +1380,8 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
     // Fewest columns first, then the shortest longest bay. A tie keeps the
     // earlier orientation, which is the one parallel to the longest edge.
     if (f.candidates.length < best.candidates.length ||
-        (f.candidates.length == best.candidates.length && f.longestBay < best.longestBay - 1e-9)) {
+        (f.candidates.length == best.candidates.length &&
+            f.longestBay < best.longestBay - 1e-9)) {
       best = f;
     }
   }
@@ -1256,30 +1396,48 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
   // breaks.
   final gridRatio = (frame.baysU.isEmpty || frame.baysV.isEmpty)
       ? 1.0
-      : math.max(frame.baysU.first, frame.baysV.first) / math.min(frame.baysU.first, frame.baysV.first);
+      : math.max(frame.baysU.first, frame.baysV.first) /
+            math.min(frame.baysU.first, frame.baysV.first);
   final sMax = maxShortSpanForThicknessM(
-      thicknessMm: thickness, fyMpa: fy, ratio: gridRatio, betaP: governingBetaP);
+    thicknessMm: thickness,
+    fyMpa: fy,
+    ratio: gridRatio,
+    betaP: governingBetaP,
+  );
   // Whether the clause's 6 m limit, and not the slab, is what stopped the grid
   // going wider. It is asked of the grid one bay fewer in each direction: if the
   // slab would have carried that grid's short span but its long span is 6 m or
   // more, the span limit alone rejected it, and the screen has to say so rather
   // than let the extra columns look like a mistake.
-  ({double spanM, double columns, int fewerBays})? spanLimitRejection(int bays, double across, double other) {
+  ({double spanM, double columns, int fewerBays})? spanLimitRejection(
+    int bays,
+    double across,
+    double other,
+  ) {
     if (bays <= 1) return null;
     final alt = across / (bays - 1);
     if (alt < kCodeSpanLimitM - kSpanLimitToleranceM) return null;
     final shortS = math.min(alt, other), longS = math.max(alt, other);
     final ratio = longS / shortS;
     if (ratio > kTwoWayRatioLimit + 1e-9) return null;
-    final eq = thickness * (15 + 25 / ratio + 10 * governingBetaP) / (1000 * (0.85 + fy / 1600));
+    final eq =
+        thickness *
+        (15 + 25 / ratio + 10 * governingBetaP) /
+        (1000 * (0.85 + fy / 1600));
     if (shortS > eq + 1e-9) return null;
     return (spanM: alt, columns: (bays - 1) * 1.0, fewerBays: bays - 1);
   }
 
   final spanLimitU = spanLimitRejection(
-      frame.baysU.length, frame.width, frame.baysV.isEmpty ? frame.depth : frame.baysV.first);
+    frame.baysU.length,
+    frame.width,
+    frame.baysV.isEmpty ? frame.depth : frame.baysV.first,
+  );
   final spanLimitV = spanLimitRejection(
-      frame.baysV.length, frame.depth, frame.baysU.isEmpty ? frame.width : frame.baysU.first);
+    frame.baysV.length,
+    frame.depth,
+    frame.baysU.isEmpty ? frame.width : frame.baysU.first,
+  );
   final spanLimit = spanLimitU ?? spanLimitV;
   final spanLimitAcrossU = spanLimitU != null;
 
@@ -1295,7 +1453,12 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
       if (i == j) continue;
       final cj = frame.candidates[j].at;
       final mid = SitePoint((ci.x + cj.x) / 2, (ci.y + cj.y) / 2);
-      cell = _clipHalfPlane(cell, mid, SitePoint(mid.x - (cj.y - ci.y), mid.y + (cj.x - ci.x)), ci);
+      cell = _clipHalfPlane(
+        cell,
+        mid,
+        SitePoint(mid.x - (cj.y - ci.y), mid.y + (cj.x - ci.x)),
+        ci,
+      );
     }
     // The floor an opening takes out is not carried by the column whose cell it
     // sits in. Openings are rectangles, so the overlap is exact clipping.
@@ -1316,8 +1479,10 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
   final slope = input.slopePercent ?? 0.0;
   final slopeDir = input.slopeDirectionDeg == null
       ? const SitePoint(1, 0)
-      : SitePoint(math.cos(input.slopeDirectionDeg! * math.pi / 180),
-          math.sin(input.slopeDirectionDeg! * math.pi / 180));
+      : SitePoint(
+          math.cos(input.slopeDirectionDeg! * math.pi / 180),
+          math.sin(input.slopeDirectionDeg! * math.pi / 180),
+        );
   var projMin = double.infinity, projMax = -double.infinity;
   for (final p in poly) {
     final s = p.dot(slopeDir);
@@ -1339,16 +1504,20 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
     final idx = order[k];
     final c = frame.candidates[idx];
     final a = math.max(0.0, polygonArea(cells[idx]) - openingParts[idx]);
-    final offset = slope == 0 ? 0.0 : -(c.at.dot(slopeDir) - projMin) * slope / 100;
-    columns.add(LayoutColumn(
-      id: 'C${k + 1}',
-      at: c.at,
-      kind: c.kind,
-      tributaryM2: a,
-      liveLoadKN: a * floors * live,
-      levelOffsetM: offset,
-      edgeDistanceM: distanceToBoundary(poly, c.at),
-    ));
+    final offset = slope == 0
+        ? 0.0
+        : -(c.at.dot(slopeDir) - projMin) * slope / 100;
+    columns.add(
+      LayoutColumn(
+        id: 'C${k + 1}',
+        at: c.at,
+        kind: c.kind,
+        tributaryM2: a,
+        liveLoadKN: a * floors * live,
+        levelOffsetM: offset,
+        edgeDistanceM: distanceToBoundary(poly, c.at),
+      ),
+    );
   }
 
   // The closest two columns came out, which is the number the spacing rule has
@@ -1380,9 +1549,17 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
   final nU = frame.baysU.length, nV = frame.baysV.length;
   // The panels are clipped in the grid's own frame, where a cell is a rectangle,
   // and mapped back to plot coordinates for the drawing.
-  final framePoly = [for (final p in poly) SitePoint(p.dot(frame.e1), p.dot(frame.e2))];
-  final present = List<List<bool>>.generate(nU, (_) => List<bool>.filled(nV, false));
-  final rawCells = List<List<List<SitePoint>>>.generate(nU, (_) => List<List<SitePoint>>.generate(nV, (_) => const []));
+  final framePoly = [
+    for (final p in poly) SitePoint(p.dot(frame.e1), p.dot(frame.e2)),
+  ];
+  final present = List<List<bool>>.generate(
+    nU,
+    (_) => List<bool>.filled(nV, false),
+  );
+  final rawCells = List<List<List<SitePoint>>>.generate(
+    nU,
+    (_) => List<List<SitePoint>>.generate(nV, (_) => const []),
+  );
   for (var i = 0; i < nU; i++) {
     for (var j = 0; j < nV; j++) {
       final u0 = frame.uMin + i * frame.baysU[i], u1 = u0 + frame.baysU[i];
@@ -1403,100 +1580,120 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
       final shortIsU = bu <= bv;
       final s = shortIsU ? bu : bv;
       final l = shortIsU ? bv : bu;
-      final nSides = (shortIsU ? (i > 0 && present[i - 1][j] ? 1 : 0) : (j > 0 && present[i][j - 1] ? 1 : 0)) +
-          (shortIsU ? (i < nU - 1 && present[i + 1][j] ? 1 : 0) : (j < nV - 1 && present[i][j + 1] ? 1 : 0));
-      final nLong = (shortIsU ? (j > 0 && present[i][j - 1] ? 1 : 0) : (i > 0 && present[i - 1][j] ? 1 : 0)) +
-          (shortIsU ? (j < nV - 1 && present[i][j + 1] ? 1 : 0) : (i < nU - 1 && present[i + 1][j] ? 1 : 0));
+      final nSides =
+          (shortIsU
+              ? (i > 0 && present[i - 1][j] ? 1 : 0)
+              : (j > 0 && present[i][j - 1] ? 1 : 0)) +
+          (shortIsU
+              ? (i < nU - 1 && present[i + 1][j] ? 1 : 0)
+              : (j < nV - 1 && present[i][j + 1] ? 1 : 0));
+      final nLong =
+          (shortIsU
+              ? (j > 0 && present[i][j - 1] ? 1 : 0)
+              : (i > 0 && present[i - 1][j] ? 1 : 0)) +
+          (shortIsU
+              ? (j < nV - 1 && present[i][j + 1] ? 1 : 0)
+              : (i < nU - 1 && present[i + 1][j] ? 1 : 0));
       final bp = betaPFor(shortSpanM: s, longSpanM: l, n: nSides, o: nLong);
       final t = panelThickness(
-          shortSpanM: s,
-          longSpanM: l,
-          fyMpa: fy,
-          shortContinuity: nSides,
-          longContinuity: nLong);
-      final w = deflectionWaiver(
-          shortSpanM: s,
-          fyMpa: fy,
-          shortContinuity: nSides,
-          liveKnm2: live);
-      final tReq = t.requiredMm;
-      final cellArea = polygonArea(cell);
-      panels.add(LayoutPanel(
-        i: i,
-        j: j,
-        outline: cell,
-        areaM2: cellArea,
         shortSpanM: s,
         longSpanM: l,
-        betaP: bp,
+        fyMpa: fy,
         shortContinuity: nSides,
         longContinuity: nLong,
-        eqThicknessMm: t.eqMm,
-        ratioThicknessMm: t.ratioMm,
-        waiverThicknessMm: w.applies ? w.requiredMm : 0,
-        waiverRatio: w.ratio,
-        waiverApplies: w.applies,
-        atSixMetreBoundary: w.atSixMetreBoundary,
-        waiverFyCorrectionPending: w.fyCorrectionPending,
-        thicknessRequiredMm: tReq,
-        thicknessOk: tReq <= thickness + 1e-6,
-        twoWay: l / s <= kTwoWayRatioLimit + 1e-9,
-        cutByBoundary: cellArea < 0.9 * (bu * bv),
-      ));
+      );
+      final w = deflectionWaiver(
+        shortSpanM: s,
+        fyMpa: fy,
+        shortContinuity: nSides,
+        liveKnm2: live,
+      );
+      final tReq = t.requiredMm;
+      final cellArea = polygonArea(cell);
+      panels.add(
+        LayoutPanel(
+          i: i,
+          j: j,
+          outline: cell,
+          areaM2: cellArea,
+          shortSpanM: s,
+          longSpanM: l,
+          betaP: bp,
+          shortContinuity: nSides,
+          longContinuity: nLong,
+          eqThicknessMm: t.eqMm,
+          ratioThicknessMm: t.ratioMm,
+          waiverThicknessMm: w.applies ? w.requiredMm : 0,
+          waiverRatio: w.ratio,
+          waiverApplies: w.applies,
+          atSixMetreBoundary: w.atSixMetreBoundary,
+          waiverFyCorrectionPending: w.fyCorrectionPending,
+          thicknessRequiredMm: tReq,
+          thicknessOk: tReq <= thickness + 1e-6,
+          twoWay: l / s <= kTwoWayRatioLimit + 1e-9,
+          cutByBoundary: cellArea < 0.9 * (bu * bv),
+        ),
+      );
     }
   }
 
   final reasons = <LayoutReason>[];
   final warnings = <LayoutWarning>[];
 
-  reasons.add(LayoutReason(
-    'Largest short span {0} m for a {1} mm solid slab at L/S = {2} and beta_p = {3}: the span at which the slab '
-    'meets both limits the code puts on it - Eq 4-82 (cl. 4-3-1-3-2, p. 4-66) and the a/divisor minimum of '
-    'cl. 6-2-1-3-2 (p. 6-7, a/35 to a/45 by continuity), and never below the 80 mm of cl. 6-2-1-2-2. The conditions are spans under 6 m, '
-    'a live load up to 5 kN/m2, non-structural elements that tolerate deflection, and stiff beams; this module '
-    'reads the first two from your inputs, declares the third, and does not check the fourth. The span it is '
-    'held to is the bay centre to centre, not the effective span: the project carries no beam widths yet, so the '
-    'half beam at each end is not taken off, and the number is on the larger side.',
-    [
-      sMax.toStringAsFixed(2),
-      thickness.toStringAsFixed(0),
-      gridRatio.toStringAsFixed(2),
-      governingBetaP.toStringAsFixed(2),
-    ],
-    'cl. 4-3-1-3-2, p. 4-66 (Eq 4-82) and cl. 6-2-3-1-2-2, p. 6-7 (a/35..45)',
-  ));
-  if (spanLimit != null) {
-    reasons.add(LayoutReason(
-      'One bay fewer across the {0} m direction would put the span at {1} m, and the {2} mm slab would carry that '
-      'grid: its short span still fits the equation. It is not used because the clause behind the slab thickness '
-      'covers spans under {3} m, so a {1} m bay would need a deflection calculation, and this module does not size '
-      'panels outside that clause. The span is allowed by the code; it is this engine that stops there. That is '
-      'why this grid has {4} bays across that direction and not {5}.',
+  reasons.add(
+    LayoutReason(
+      'Largest short span {0} m for a {1} mm solid slab at L/S = {2} and beta_p = {3}: the span at which the slab '
+          'meets both limits the code puts on it - Eq 4-82 (cl. 4-3-1-3-2, p. 4-66) and the a/divisor minimum of '
+          'cl. 6-2-1-3-2 (p. 6-7, a/35 to a/45 by continuity), and never below the 80 mm of cl. 6-2-1-2-2. The conditions are spans under 6 m, '
+          'a live load up to 5 kN/m2, non-structural elements that tolerate deflection, and stiff beams; this module '
+          'reads the first two from your inputs, declares the third, and does not check the fourth. The span it is '
+          'held to is the bay centre to centre, not the effective span: the project carries no beam widths yet, so the '
+          'half beam at each end is not taken off, and the number is on the larger side.',
       [
-        (spanLimitAcrossU ? frame.width : frame.depth).toStringAsFixed(2),
-        spanLimit.spanM.toStringAsFixed(2),
+        sMax.toStringAsFixed(2),
         thickness.toStringAsFixed(0),
-        kCodeSpanLimitM.toStringAsFixed(0),
-        '${spanLimitAcrossU ? frame.baysU.length : frame.baysV.length}',
-        '${spanLimit.fewerBays}',
+        gridRatio.toStringAsFixed(2),
+        governingBetaP.toStringAsFixed(2),
       ],
-      'cl. 4-3-1-3-2, p. 4-66: spans under 6 m',
-    ));
+      'cl. 4-3-1-3-2, p. 4-66 (Eq 4-82) and cl. 6-2-3-1-2-2, p. 6-7 (a/35..45)',
+    ),
+  );
+  if (spanLimit != null) {
+    reasons.add(
+      LayoutReason(
+        'One bay fewer across the {0} m direction would put the span at {1} m, and the {2} mm slab would carry that '
+            'grid: its short span still fits the equation. It is not used because the clause behind the slab thickness '
+            'covers spans under {3} m, so a {1} m bay would need a deflection calculation, and this module does not size '
+            'panels outside that clause. The span is allowed by the code; it is this engine that stops there. That is '
+            'why this grid has {4} bays across that direction and not {5}.',
+        [
+          (spanLimitAcrossU ? frame.width : frame.depth).toStringAsFixed(2),
+          spanLimit.spanM.toStringAsFixed(2),
+          thickness.toStringAsFixed(0),
+          kCodeSpanLimitM.toStringAsFixed(0),
+          '${spanLimitAcrossU ? frame.baysU.length : frame.baysV.length}',
+          '${spanLimit.fewerBays}',
+        ],
+        'cl. 4-3-1-3-2, p. 4-66: spans under 6 m',
+      ),
+    );
   }
-  reasons.add(LayoutReason(
-    'Bays {0} m by {1} m. {2} bays across {3} m and {4} bays across {5} m: one bay fewer in either direction would '
-    'give a span above {6} m.',
-    [
-      frame.baysU.isEmpty ? '0' : frame.baysU.first.toStringAsFixed(2),
-      frame.baysV.isEmpty ? '0' : frame.baysV.first.toStringAsFixed(2),
-      '$nU',
-      frame.width.toStringAsFixed(2),
-      '$nV',
-      frame.depth.toStringAsFixed(2),
-      sMax.toStringAsFixed(2),
-    ],
-    'computed',
-  ));
+  reasons.add(
+    LayoutReason(
+      'Bays {0} m by {1} m. {2} bays across {3} m and {4} bays across {5} m: one bay fewer in either direction would '
+          'give a span above {6} m.',
+      [
+        frame.baysU.isEmpty ? '0' : frame.baysU.first.toStringAsFixed(2),
+        frame.baysV.isEmpty ? '0' : frame.baysV.first.toStringAsFixed(2),
+        '$nU',
+        frame.width.toStringAsFixed(2),
+        '$nV',
+        frame.depth.toStringAsFixed(2),
+        sMax.toStringAsFixed(2),
+      ],
+      'computed',
+    ),
+  );
   final chosenDeg = frame.angle * 180 / math.pi;
   OrientationTrial? runnerUp;
   for (final t in trials) {
@@ -1506,165 +1703,217 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
   final against = runnerUp == null
       ? 'Every edge of this plot runs on the two axes, so there was no other direction to try'
       : 'The next orientation tried (${runnerUp.angleDeg.toStringAsFixed(1)} deg) would need ${runnerUp.columns}';
-  reasons.add(LayoutReason(
-    frame.angle.abs() < 1e-9
-        ? 'The grid runs with the plot axes, which is also parallel to the plot\'s longest edge: {0} columns. {1}. '
-            'A grid parallel to the boundary puts the beams parallel to the walls.'
-        : 'The grid is turned {0} deg, parallel to one of the plot\'s own edges: {1} columns. {2}.',
-    frame.angle.abs() < 1e-9
-        ? ['${columns.length}', against]
-        : [chosenDeg.toStringAsFixed(1), '${columns.length}', against],
-    'engineering origin (fewest supports among the edge directions of the plot)',
-  ));
+  reasons.add(
+    LayoutReason(
+      frame.angle.abs() < 1e-9
+          ? 'The grid runs with the plot axes, which is also parallel to the plot\'s longest edge: {0} columns. {1}. '
+                'A grid parallel to the boundary puts the beams parallel to the walls.'
+          : 'The grid is turned {0} deg, parallel to one of the plot\'s own edges: {1} columns. {2}.',
+      frame.angle.abs() < 1e-9
+          ? ['${columns.length}', against]
+          : [chosenDeg.toStringAsFixed(1), '${columns.length}', against],
+      'engineering origin (fewest supports among the edge directions of the plot)',
+    ),
+  );
   final cornerCount = columns.where((c) => c.kind == 'corner').length;
   final edgeCount = columns.where((c) => c.kind == 'edge').length;
-  reasons.add(LayoutReason(
-    '{0} columns: {1} at the plot corners, {2} on the boundary, {3} inside. A boundary corner is a support, not a '
-    'place to span across; the boundary columns stand where the grid lines cross the edge, and where the spacing rule '
-    'removed one, the gap it left is listed below.',
-    ['${columns.length}', '$cornerCount', '$edgeCount', '${columns.length - cornerCount - edgeCount}'],
-    'engineering origin (geometry)',
-  ));
-  reasons.add(LayoutReason(
-    'No two columns are closer than {0} m. The closest pair is {1} at {2} m. The limit is {3} m = {4} m column + '
-    '2 x {5} m footing projection + {6} m clear between two footings: below that the pair is one column on a combined '
-    'footing, so it is merged into one.',
-    [
-      spacing.toStringAsFixed(2),
-      closestPair.isEmpty ? '-' : closestPair,
-      closest.toStringAsFixed(2),
-      spacing.toStringAsFixed(2),
-      columnSide.toStringAsFixed(2),
-      kFootingProjectionM.toStringAsFixed(2),
-      kFootingWorkingGapM.toStringAsFixed(2),
-    ],
-    'engineering origin (footing geometry), computed in minColumnSpacingM',
-  ));
+  reasons.add(
+    LayoutReason(
+      '{0} columns: {1} at the plot corners, {2} on the boundary, {3} inside. A boundary corner is a support, not a '
+          'place to span across; the boundary columns stand where the grid lines cross the edge, and where the spacing rule '
+          'removed one, the gap it left is listed below.',
+      [
+        '${columns.length}',
+        '$cornerCount',
+        '$edgeCount',
+        '${columns.length - cornerCount - edgeCount}',
+      ],
+      'engineering origin (geometry)',
+    ),
+  );
+  reasons.add(
+    LayoutReason(
+      'No two columns are closer than {0} m. The closest pair is {1} at {2} m. The limit is {3} m = {4} m column + '
+          '2 x {5} m footing projection + {6} m clear between two footings: below that the pair is one column on a combined '
+          'footing, so it is merged into one.',
+      [
+        spacing.toStringAsFixed(2),
+        closestPair.isEmpty ? '-' : closestPair,
+        closest.toStringAsFixed(2),
+        spacing.toStringAsFixed(2),
+        columnSide.toStringAsFixed(2),
+        kFootingProjectionM.toStringAsFixed(2),
+        kFootingWorkingGapM.toStringAsFixed(2),
+      ],
+      'engineering origin (footing geometry), computed in minColumnSpacingM',
+    ),
+  );
   final tributarySum = columns.fold<double>(0, (a, c) => a + c.tributaryM2);
-  reasons.add(LayoutReason(
-    'Each column carries the plot area nearest to it, its Voronoi cell clipped to the plot. They sum to {0} m2 against '
-    'a plot of {1} m2.',
-    [tributarySum.toStringAsFixed(2), area.toStringAsFixed(2)],
-    'computed',
-  ));
-  final worst = panels.isEmpty ? 0.0 : panels.map((p) => p.ratio).reduce(math.max);
-  reasons.add(LayoutReason(
-    'The most elongated panel is {0}:1, at or under {1}:1, so every panel is designed two-way - the route the slab '
-    'engine covers.',
-    [worst.toStringAsFixed(2), kTwoWayRatioLimit.toStringAsFixed(1)],
-    'ECP 203-2025 Table 4-1 (one-way from 2:1) and lib/slab_two_way.dart',
-  ));
+  reasons.add(
+    LayoutReason(
+      'Each column carries the plot area nearest to it, its Voronoi cell clipped to the plot. They sum to {0} m2 against '
+          'a plot of {1} m2.',
+      [tributarySum.toStringAsFixed(2), area.toStringAsFixed(2)],
+      'computed',
+    ),
+  );
+  final worst = panels.isEmpty
+      ? 0.0
+      : panels.map((p) => p.ratio).reduce(math.max);
+  reasons.add(
+    LayoutReason(
+      'The most elongated panel is {0}:1, at or under {1}:1, so every panel is designed two-way - the route the slab '
+          'engine covers.',
+      [worst.toStringAsFixed(2), kTwoWayRatioLimit.toStringAsFixed(1)],
+      'ECP 203-2025 Table 4-1 (one-way from 2:1) and lib/slab_two_way.dart',
+    ),
+  );
   if (input.minBayM == null) {
-    reasons.add(const LayoutReason(
-      'No smallest bay was entered, so no lower limit is applied. A narrow bay is uneconomical, not unsafe, and this '
-      'engine will not invent the limit.',
-      [],
-      'engineering origin',
-    ));
+    reasons.add(
+      const LayoutReason(
+        'No smallest bay was entered, so no lower limit is applied. A narrow bay is uneconomical, not unsafe, and this '
+            'engine will not invent the limit.',
+        [],
+        'engineering origin',
+      ),
+    );
   } else {
-    reasons.add(LayoutReason(
-      'No bay is below {0} m, the smallest bay you set.',
-      [input.minBayM!.toStringAsFixed(2)],
-      'your input',
-    ));
+    reasons.add(
+      LayoutReason('No bay is below {0} m, the smallest bay you set.', [
+        input.minBayM!.toStringAsFixed(2),
+      ], 'your input'),
+    );
   }
   if (slope > 0) {
-    reasons.add(LayoutReason(
-      'The ground falls {0} m across the plot at {1} percent. The plan does not change: the bases step to follow the '
-      'ground, from 0 at the highest corner to {2} m at the lowest.',
-      [levelDrop.toStringAsFixed(2), slope.toStringAsFixed(1), (-levelDrop).toStringAsFixed(2)],
-      'computed from your slope',
-    ));
+    reasons.add(
+      LayoutReason(
+        'The ground falls {0} m across the plot at {1} percent. The plan does not change: the bases step to follow the '
+            'ground, from 0 at the highest corner to {2} m at the lowest.',
+        [
+          levelDrop.toStringAsFixed(2),
+          slope.toStringAsFixed(1),
+          (-levelDrop).toStringAsFixed(2),
+        ],
+        'computed from your slope',
+      ),
+    );
   }
   if (input.openings.isNotEmpty) {
-    reasons.add(LayoutReason(
-      'The opening takes {0} m² of floor out of the plot, and {1} grid positions inside it are not columns. The floor '
-      'it removes is not carried by the columns whose cells touch it.',
-      [
-        input.openings.fold<double>(0, (a, o) => a + polygonArea(o)).toStringAsFixed(2),
-        '${frame.inOpening}',
-      ],
-      'computed from the opening you entered',
-    ));
+    reasons.add(
+      LayoutReason(
+        'The opening takes {0} m² of floor out of the plot, and {1} grid positions inside it are not columns. The floor '
+            'it removes is not carried by the columns whose cells touch it.',
+        [
+          input.openings
+              .fold<double>(0, (a, o) => a + polygonArea(o))
+              .toStringAsFixed(2),
+          '${frame.inOpening}',
+        ],
+        'computed from the opening you entered',
+      ),
+    );
   }
   if (frame.added > 0) {
-    reasons.add(LayoutReason(
-      '{0} column(s) were put back along the boundary after the merge, so no edge beam is left spanning more than a '
-      'bay. Each one sits in the middle of a run that the spacing rule had emptied, and is clear of both ends by the '
-      '{1} m limit.',
-      ['${frame.added}', spacing.toStringAsFixed(2)],
-      'engineering origin (edge beam within a bay)',
-    ));
+    reasons.add(
+      LayoutReason(
+        '{0} column(s) were put back along the boundary after the merge, so no edge beam is left spanning more than a '
+            'bay. Each one sits in the middle of a run that the spacing rule had emptied, and is clear of both ends by the '
+            '{1} m limit.',
+        ['${frame.added}', spacing.toStringAsFixed(2)],
+        'engineering origin (edge beam within a bay)',
+      ),
+    );
   }
   if (frame.merged > 0) {
-    reasons.add(LayoutReason(
-      '{0} candidate positions were within {1} m of a stronger one and became that column: two columns that close are '
-      'one column.',
-      ['${frame.merged}', spacing.toStringAsFixed(2)],
-      'engineering origin (merge tolerance)',
-    ));
+    reasons.add(
+      LayoutReason(
+        '{0} candidate positions were within {1} m of a stronger one and became that column: two columns that close are '
+            'one column.',
+        ['${frame.merged}', spacing.toStringAsFixed(2)],
+        'engineering origin (merge tolerance)',
+      ),
+    );
   }
 
   for (final p in panels) {
     if (!p.thicknessOk) {
-      warnings.add(LayoutWarning(
-        'Panel at bay {0}-{1} needs {2} mm of slab against the {3} mm entered.',
-        ['${p.i + 1}', '${p.j + 1}', p.thicknessRequiredMm.toStringAsFixed(0), thickness.toStringAsFixed(0)],
-        severe: true,
-      ));
+      warnings.add(
+        LayoutWarning(
+          'Panel at bay {0}-{1} needs {2} mm of slab against the {3} mm entered.',
+          [
+            '${p.i + 1}',
+            '${p.j + 1}',
+            p.thicknessRequiredMm.toStringAsFixed(0),
+            thickness.toStringAsFixed(0),
+          ],
+          severe: true,
+        ),
+      );
     }
     if (!p.twoWay && !p.cutByBoundary) {
-      warnings.add(LayoutWarning(
-        'Panel at bay {0}-{1} is {2}:1, over {3}:1. It would be designed one-way, where ECP 203-2025 Table 4-10 '
-        '(p.4-65) governs and the thickness rule used here does not apply.',
-        [
-          '${p.i + 1}',
-          '${p.j + 1}',
-          p.ratio.toStringAsFixed(2),
-          kTwoWayRatioLimit.toStringAsFixed(1),
-        ],
-        severe: true,
-      ));
+      warnings.add(
+        LayoutWarning(
+          'Panel at bay {0}-{1} is {2}:1, over {3}:1. It would be designed one-way, where ECP 203-2025 Table 4-10 '
+          '(p.4-65) governs and the thickness rule used here does not apply.',
+          [
+            '${p.i + 1}',
+            '${p.j + 1}',
+            p.ratio.toStringAsFixed(2),
+            kTwoWayRatioLimit.toStringAsFixed(1),
+          ],
+          severe: true,
+        ),
+      );
     }
-    if (!frame.relaxedMin && input.minBayM != null && p.shortSpanM < input.minBayM! - 1e-9) {
-      warnings.add(LayoutWarning(
-        'Panel at bay {0}-{1} has a short span of {2} m, below the {3} m you set.',
-        [
-          '${p.i + 1}',
-          '${p.j + 1}',
-          p.shortSpanM.toStringAsFixed(2),
-          input.minBayM!.toStringAsFixed(2),
-        ],
-      ));
+    if (!frame.relaxedMin &&
+        input.minBayM != null &&
+        p.shortSpanM < input.minBayM! - 1e-9) {
+      warnings.add(
+        LayoutWarning(
+          'Panel at bay {0}-{1} has a short span of {2} m, below the {3} m you set.',
+          [
+            '${p.i + 1}',
+            '${p.j + 1}',
+            p.shortSpanM.toStringAsFixed(2),
+            input.minBayM!.toStringAsFixed(2),
+          ],
+        ),
+      );
     }
   }
   if (panels.any((p) => p.waiverFyCorrectionPending)) {
-    warnings.add(LayoutWarning(
-      'cl 4-4-1-3(b) prints "divide by Eq (4-81)"; applied as a multiplier because division reverses the direction '
-      '(weaker steel would give a thinner slab). Conservative reading - REVIEW. The table is stated for fy = 420 and '
-      'this project is at fy = {0} MPa, so the L/t ratios here are corrected by 0.40 + fy/700 = {1}.',
-      ['${fy.toStringAsFixed(0)}', (0.40 + fy / 700).toStringAsFixed(3)],
-    ));
+    warnings.add(
+      LayoutWarning(
+        'cl 4-4-1-3(b) prints "divide by Eq (4-81)"; applied as a multiplier because division reverses the direction '
+        '(weaker steel would give a thinner slab). Conservative reading - REVIEW. The table is stated for fy = 420 and '
+        'this project is at fy = {0} MPa, so the L/t ratios here are corrected by 0.40 + fy/700 = {1}.',
+        ['${fy.toStringAsFixed(0)}', (0.40 + fy / 700).toStringAsFixed(3)],
+      ),
+    );
   }
   for (final p in combinedPairs) {
-    warnings.add(LayoutWarning(
-      'Columns {0} and {1} are {2} m apart. The two footings cannot stand apart at that spacing - each is at least '
-      '{3} m wide before it carries any load - so the pair is a combined footing, or the two columns are one column. '
-      'The pair is carried to the footings module as a combined-footing pair.',
-      [
-        p.a,
-        p.b,
-        p.distanceM.toStringAsFixed(2),
-        (columnSide + 2 * kFootingProjectionM).toStringAsFixed(2),
-      ],
-    ));
+    warnings.add(
+      LayoutWarning(
+        'Columns {0} and {1} are {2} m apart. The two footings cannot stand apart at that spacing - each is at least '
+        '{3} m wide before it carries any load - so the pair is a combined footing, or the two columns are one column. '
+        'The pair is carried to the footings module as a combined-footing pair.',
+        [
+          p.a,
+          p.b,
+          p.distanceM.toStringAsFixed(2),
+          (columnSide + 2 * kFootingProjectionM).toStringAsFixed(2),
+        ],
+      ),
+    );
   }
   if (columns.length > 1 && closest < spacing - 1e-9) {
-    warnings.add(LayoutWarning(
-      'Two columns are {0} m apart, under the {1} m the footings need: {2}.',
-      [closest.toStringAsFixed(2), spacing.toStringAsFixed(2), closestPair],
-      severe: true,
-    ));
+    warnings.add(
+      LayoutWarning(
+        'Two columns are {0} m apart, under the {1} m the footings need: {2}.',
+        [closest.toStringAsFixed(2), spacing.toStringAsFixed(2), closestPair],
+        severe: true,
+      ),
+    );
   }
   // An edge beam still has to be checked: where the spacing rule merged a
   // column out, the run between the two that remain is longer than a bay.
@@ -1684,41 +1933,49 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
     for (var k = 0; k < onEdge.length - 1; k++) {
       final gap = onEdge[k + 1] - onEdge[k];
       if (gap > bayLimit + 1e-6) {
-        warnings.add(LayoutWarning(
-          'Along the boundary between {0} m and {1} m from the corner, the two columns left are {2} m apart, more than '
-          'the {3} m bay: the column that stood between them was merged out by the spacing rule. That edge beam is '
-          'longer than a bay and needs its own check.',
-          [
-            onEdge[k].toStringAsFixed(2),
-            onEdge[k + 1].toStringAsFixed(2),
-            gap.toStringAsFixed(2),
-            bayLimit.toStringAsFixed(2),
-          ],
-        ));
+        warnings.add(
+          LayoutWarning(
+            'Along the boundary between {0} m and {1} m from the corner, the two columns left are {2} m apart, more than '
+            'the {3} m bay: the column that stood between them was merged out by the spacing rule. That edge beam is '
+            'longer than a bay and needs its own check.',
+            [
+              onEdge[k].toStringAsFixed(2),
+              onEdge[k + 1].toStringAsFixed(2),
+              gap.toStringAsFixed(2),
+              bayLimit.toStringAsFixed(2),
+            ],
+          ),
+        );
       }
     }
   }
   for (final c in columns) {
     if (c.tributaryM2 < 0.5) {
-      warnings.add(LayoutWarning(
-        'Column {0} carries {1} m2. It stands where the boundary needs a support, not to carry floor.',
-        [c.id, c.tributaryM2.toStringAsFixed(2)],
-      ));
+      warnings.add(
+        LayoutWarning(
+          'Column {0} carries {1} m2. It stands where the boundary needs a support, not to carry floor.',
+          [c.id, c.tributaryM2.toStringAsFixed(2)],
+        ),
+      );
     }
   }
   if (frame.relaxedMin) {
-    warnings.add(LayoutWarning(
-      'No layout meets the {0} m smallest bay you set: the slab thickness does not carry a bay that wide. The limit '
-      'was dropped, and the bays below are what the thickness allows.',
-      [input.minBayM!.toStringAsFixed(2)],
-      severe: true,
-    ));
+    warnings.add(
+      LayoutWarning(
+        'No layout meets the {0} m smallest bay you set: the slab thickness does not carry a bay that wide. The limit '
+        'was dropped, and the bays below are what the thickness allows.',
+        [input.minBayM!.toStringAsFixed(2)],
+        severe: true,
+      ),
+    );
   }
   if (slope > 0) {
-    warnings.add(LayoutWarning(
-      'Ground fall {0} m: foundation levels, retaining and steps are not part of this module.',
-      [levelDrop.toStringAsFixed(2)],
-    ));
+    warnings.add(
+      LayoutWarning(
+        'Ground fall {0} m: foundation levels, retaining and steps are not part of this module.',
+        [levelDrop.toStringAsFixed(2)],
+      ),
+    );
   }
 
   return LayoutSuggestion(
@@ -1770,13 +2027,26 @@ List<double> tributaryAreas({
       if (i == j) continue;
       final cj = points[j];
       final mid = SitePoint((ci.x + cj.x) / 2, (ci.y + cj.y) / 2);
-      cell = _clipHalfPlane(cell, mid, SitePoint(mid.x - (cj.y - ci.y), mid.y + (cj.x - ci.x)), ci);
+      cell = _clipHalfPlane(
+        cell,
+        mid,
+        SitePoint(mid.x - (cj.y - ci.y), mid.y + (cj.x - ci.x)),
+        ci,
+      );
     }
     var area = polygonArea(cell);
     for (final o in openings) {
       final xs = [for (final p in o) p.x], ys = [for (final p in o) p.y];
       if (xs.isEmpty || ys.isEmpty) continue;
-      area -= polygonArea(_clipToRect(cell, xs.reduce(math.min), ys.reduce(math.min), xs.reduce(math.max), ys.reduce(math.max)));
+      area -= polygonArea(
+        _clipToRect(
+          cell,
+          xs.reduce(math.min),
+          ys.reduce(math.min),
+          xs.reduce(math.max),
+          ys.reduce(math.max),
+        ),
+      );
     }
     out.add(math.max(0.0, area));
   }
@@ -1796,34 +2066,41 @@ String? columnPlacementProblem({
   if (!pointInPolygon(poly, at)) return 'outside the plot';
   if (openings.any((o) => pointInPolygon(o, at))) return 'inside the opening';
   for (final e in existing) {
-    if (e.distanceTo(at) < spacingM - 1e-9) return 'closer than ${spacingM.toStringAsFixed(2)} m to a column';
+    if (e.distanceTo(at) < spacingM - 1e-9) {
+      return 'closer than ${spacingM.toStringAsFixed(2)} m to a column';
+    }
   }
   return null;
 }
 
 /// Convenience for the shapes the screen offers.
 List<SitePoint> rectangleBoundary(double widthM, double depthM) => [
-      SitePoint(0, 0),
-      SitePoint(widthM, 0),
-      SitePoint(widthM, depthM),
-      SitePoint(0, depthM),
-    ];
+  SitePoint(0, 0),
+  SitePoint(widthM, 0),
+  SitePoint(widthM, depthM),
+  SitePoint(0, depthM),
+];
 
 /// An L: the full rectangle with a notch of [notchW] x [notchD] taken out of the
 /// top-right corner.
-List<SitePoint> lBoundary(double widthM, double depthM, double notchW, double notchD) => [
-      SitePoint(0, 0),
-      SitePoint(widthM, 0),
-      SitePoint(widthM, depthM - notchD),
-      SitePoint(widthM - notchW, depthM - notchD),
-      SitePoint(widthM - notchW, depthM),
-      SitePoint(0, depthM),
-    ];
+List<SitePoint> lBoundary(
+  double widthM,
+  double depthM,
+  double notchW,
+  double notchD,
+) => [
+  SitePoint(0, 0),
+  SitePoint(widthM, 0),
+  SitePoint(widthM, depthM - notchD),
+  SitePoint(widthM - notchW, depthM - notchD),
+  SitePoint(widthM - notchW, depthM),
+  SitePoint(0, depthM),
+];
 
 /// A triangle: [baseM] along x, [heightM] high, apex at [apexOffsetM] from the
 /// left end.
-List<SitePoint> triangleBoundary(double baseM, double heightM, double apexOffsetM) => [
-      SitePoint(0, 0),
-      SitePoint(baseM, 0),
-      SitePoint(apexOffsetM, heightM),
-    ];
+List<SitePoint> triangleBoundary(
+  double baseM,
+  double heightM,
+  double apexOffsetM,
+) => [SitePoint(0, 0), SitePoint(baseM, 0), SitePoint(apexOffsetM, heightM)];

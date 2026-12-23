@@ -99,17 +99,21 @@ class _PlanScreenState extends State<PlanScreen> {
     for (final chunk in c.split(';')) {
       final p = chunk.split(',');
       if (p.length != 4) continue;
-      final x = double.tryParse(p[0]), y = double.tryParse(p[1]), area = double.tryParse(p[2]);
+      final x = double.tryParse(p[0]),
+          y = double.tryParse(p[1]),
+          area = double.tryParse(p[2]);
       if (x == null || y == null || area == null) continue;
-      columns.add(ColumnNode(
-        id: 'C${k++}',
-        i: 0,
-        j: 0,
-        xM: x,
-        yM: y,
-        tributaryM2: area,
-        kind: p[3],
-      ));
+      columns.add(
+        ColumnNode(
+          id: 'C${k++}',
+          i: 0,
+          j: 0,
+          xM: x,
+          yM: y,
+          tributaryM2: area,
+          kind: p[3],
+        ),
+      );
     }
     if (boundary.length < 3 || columns.isEmpty) return null;
     return (boundary: boundary, columns: columns);
@@ -120,7 +124,8 @@ class _PlanScreenState extends State<PlanScreen> {
   /// grid he has since edited, because this is the only place it is written.
   Future<void> _suggestGrid() async {
     final s = await Navigator.of(context).push<LayoutSuggestion>(
-        MaterialPageRoute<LayoutSuggestion>(builder: (_) => const LayoutScreen()));
+      MaterialPageRoute<LayoutSuggestion>(builder: (_) => const LayoutScreen()),
+    );
     if (s == null || !mounted) return;
     // A grid turned 90 degrees is the same grid with the two axes swapped.
     final acrossX = s.angleDeg.abs() < 45;
@@ -132,14 +137,34 @@ class _PlanScreenState extends State<PlanScreen> {
     });
     AppState.instance.touch('layout', 'appliedSpans', [...xs, ...ys].join(','));
     AppState.instance.touch('layout', 'appliedColumns', s.columnCount);
-    AppState.instance.touch('layout', 'appliedAt', DateTime.now().toIso8601String());
+    AppState.instance.touch(
+      'layout',
+      'appliedAt',
+      DateTime.now().toIso8601String(),
+    );
     // The plot and the columns themselves, so a shape the spans cannot express
     // still reaches the model: an L, a triangle, a grid turned off the axes.
-    AppState.instance.touch('layout', 'appliedBoundary',
-        [for (final p in s.boundary) '${p.x.toStringAsFixed(3)},${p.y.toStringAsFixed(3)}'].join(';'));
-    AppState.instance.touch('layout', 'appliedColumnList',
-        [for (final c in s.columns) '${c.at.x.toStringAsFixed(3)},${c.at.y.toStringAsFixed(3)},${c.tributaryM2.toStringAsFixed(3)},${c.kind}'].join(';'));
-    AppState.instance.touch('layout', 'appliedRotated', s.fitsModelGrid ? 0 : 1);
+    AppState.instance.touch(
+      'layout',
+      'appliedBoundary',
+      [
+        for (final p in s.boundary)
+          '${p.x.toStringAsFixed(3)},${p.y.toStringAsFixed(3)}',
+      ].join(';'),
+    );
+    AppState.instance.touch(
+      'layout',
+      'appliedColumnList',
+      [
+        for (final c in s.columns)
+          '${c.at.x.toStringAsFixed(3)},${c.at.y.toStringAsFixed(3)},${c.tributaryM2.toStringAsFixed(3)},${c.kind}',
+      ].join(';'),
+    );
+    AppState.instance.touch(
+      'layout',
+      'appliedRotated',
+      s.fitsModelGrid ? 0 : 1,
+    );
   }
 
   /// One list of spans replaced by another, in the fields he reads them in.
@@ -149,9 +174,7 @@ class _PlanScreenState extends State<PlanScreen> {
     }
     list
       ..clear()
-      ..addAll([
-        for (final v in values) TextEditingController(text: _fmt(v)),
-      ]);
+      ..addAll([for (final v in values) TextEditingController(text: _fmt(v))]);
   }
 
   /// The openings the site layout carried, as polygons.
@@ -431,34 +454,34 @@ class _PlanScreenState extends State<PlanScreen> {
       if (m.site != null)
         SizedBox(height: 300, child: PolygonPlan(model: m))
       else
-      RectanglePlan(
-        model: m,
-        off: _off,
-        stairBay: _stair,
-        markingStair: _markingStair,
-        onToggleColumn: (i, j) => setState(() {
-          final k = '$i,$j';
-          _off.contains(k) ? _off.remove(k) : _off.add(k);
-        }),
-        onTapBay: (i, j) => setState(() {
-          // The bay he marks is part of the project, not a decoration of this
-          // screen: it is saved, and the drawing shows an opening there. Tapping
-          // the same bay again takes the mark off, because a mark he cannot undo
-          // is worse than no mark.
-          final same = _stair == (i, j);
-          _stair = same ? null : (i, j);
-          AppState.instance.setGeometry(
-            xSpans: _model.xSpans,
-            ySpans: _model.ySpans,
-            floors: _model.floors,
-            storeyHeightM: _model.storeyHeightM,
-            designLoadKnm2: _model.designLoadKnm2,
-            stair: _stair == null
-                ? const <double>[]
-                : <double>[_stair!.$1.toDouble(), _stair!.$2.toDouble()],
-          );
-        }),
-      ),
+        RectanglePlan(
+          model: m,
+          off: _off,
+          stairBay: _stair,
+          markingStair: _markingStair,
+          onToggleColumn: (i, j) => setState(() {
+            final k = '$i,$j';
+            _off.contains(k) ? _off.remove(k) : _off.add(k);
+          }),
+          onTapBay: (i, j) => setState(() {
+            // The bay he marks is part of the project, not a decoration of this
+            // screen: it is saved, and the drawing shows an opening there. Tapping
+            // the same bay again takes the mark off, because a mark he cannot undo
+            // is worse than no mark.
+            final same = _stair == (i, j);
+            _stair = same ? null : (i, j);
+            AppState.instance.setGeometry(
+              xSpans: _model.xSpans,
+              ySpans: _model.ySpans,
+              floors: _model.floors,
+              storeyHeightM: _model.storeyHeightM,
+              designLoadKnm2: _model.designLoadKnm2,
+              stair: _stair == null
+                  ? const <double>[]
+                  : <double>[_stair!.$1.toDouble(), _stair!.$2.toDouble()],
+            );
+          }),
+        ),
       const SizedBox(height: 8),
       Row(
         children: [
@@ -797,29 +820,29 @@ class _SpanRow extends StatelessWidget {
               for (var i = 0; i < controllers.length; i++) ...[
                 Expanded(
                   child: TextField(
-              controller: controllers[i],
-              onChanged: (_) => onChanged(),
-              textAlign: TextAlign.center,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              style: MTypeSheet.of(context).value.copyWith(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
-                fontSize: 14,
-              ),
-              decoration: InputDecoration(
-                isDense: true,
-                contentPadding: const EdgeInsets.symmetric(vertical: 8),
-                filled: true,
-                fillColor: context.palette.fill.withValues(alpha: 0.05),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: BorderSide(
-                    color: context.palette.fill.withValues(alpha: 0.12),
-                  ),
-                ),
-              ),
+                    controller: controllers[i],
+                    onChanged: (_) => onChanged(),
+                    textAlign: TextAlign.center,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    style: MTypeSheet.of(context).value.copyWith(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: ['NotoSansArabic'],
+                      fontSize: 14,
+                    ),
+                    decoration: InputDecoration(
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 8),
+                      filled: true,
+                      fillColor: context.palette.fill.withValues(alpha: 0.05),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: BorderSide(
+                          color: context.palette.fill.withValues(alpha: 0.12),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 6),

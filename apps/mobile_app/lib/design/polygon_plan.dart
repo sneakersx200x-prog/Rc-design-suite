@@ -13,7 +13,12 @@ import '../layout_engine.dart';
 import 'site_geometry.dart';
 
 class PolygonPlan extends StatelessWidget {
-  const PolygonPlan({super.key, required this.model, this.selected, this.onSelect});
+  const PolygonPlan({
+    super.key,
+    required this.model,
+    this.selected,
+    this.onSelect,
+  });
 
   final BuildingModel model;
   final String? selected;
@@ -21,16 +26,23 @@ class PolygonPlan extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, c) {
-      final size = Size(c.maxWidth, c.maxHeight);
-      return GestureDetector(
-        onTapUp: (d) => onSelect?.call(_PolygonPlanPainter(model, selected).columnAt(size, d.localPosition)),
-        child: CustomPaint(
-          painter: _PolygonPlanPainter(model, selected),
-          child: const SizedBox.expand(),
-        ),
-      );
-    });
+    return LayoutBuilder(
+      builder: (context, c) {
+        final size = Size(c.maxWidth, c.maxHeight);
+        return GestureDetector(
+          onTapUp: (d) => onSelect?.call(
+            _PolygonPlanPainter(
+              model,
+              selected,
+            ).columnAt(size, d.localPosition),
+          ),
+          child: CustomPaint(
+            painter: _PolygonPlanPainter(model, selected),
+            child: const SizedBox.expand(),
+          ),
+        );
+      },
+    );
   }
 }
 
@@ -55,12 +67,16 @@ class _PolygonPlanPainter extends CustomPainter {
   double _ox = 0, _oy = 0;
   double _xMin = 0, _yMax = 0;
 
-  Offset _p(SitePoint p) => Offset(_ox + (p.x - _xMin) * _scale, _oy + (_yMax - p.y) * _scale);
+  Offset _p(SitePoint p) =>
+      Offset(_ox + (p.x - _xMin) * _scale, _oy + (_yMax - p.y) * _scale);
 
   void _fit(Size size) {
     final b = model.site?.outline ?? const <SitePoint>[];
     if (b.isEmpty) return;
-    var xMin = double.infinity, xMax = -double.infinity, yMin = double.infinity, yMax = -double.infinity;
+    var xMin = double.infinity,
+        xMax = -double.infinity,
+        yMin = double.infinity,
+        yMax = -double.infinity;
     for (final p in b) {
       if (p.x < xMin) xMin = p.x;
       if (p.x > xMax) xMax = p.x;
@@ -73,7 +89,10 @@ class _PolygonPlanPainter extends CustomPainter {
     yMin -= padM;
     yMax += padM;
     final w = math.max(0.1, xMax - xMin), h = math.max(0.1, yMax - yMin);
-    _scale = math.min((size.width - 2 * _pad) / w, (size.height - 2 * _pad) / h);
+    _scale = math.min(
+      (size.width - 2 * _pad) / w,
+      (size.height - 2 * _pad) / h,
+    );
     if (_scale <= 0) _scale = 1;
     _xMin = xMin;
     _yMax = yMax;
@@ -107,18 +126,20 @@ class _PolygonPlanPainter extends CustomPainter {
 
     canvas.drawPath(_path(b), Paint()..color = _plot);
     canvas.drawPath(
-        _path(b),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.4
-          ..color = _ink.withValues(alpha: 0.85));
+      _path(b),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.4
+        ..color = _ink.withValues(alpha: 0.85),
+    );
     if (trimmed) {
       canvas.drawPath(
-          _path(outline),
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 0.9
-            ..color = _dim);
+        _path(outline),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 0.9
+          ..color = _dim,
+      );
     }
 
     // The grid lines the model carries, drawn only where the plot covers them.
@@ -128,12 +149,24 @@ class _PolygonPlanPainter extends CustomPainter {
       ..color = _grid;
     for (final x in model.xLines) {
       for (var j = 0; j + 1 < model.yLines.length; j++) {
-        _clipLine(canvas, SitePoint(x, model.yLines[j]), SitePoint(x, model.yLines[j + 1]), b, grid);
+        _clipLine(
+          canvas,
+          SitePoint(x, model.yLines[j]),
+          SitePoint(x, model.yLines[j + 1]),
+          b,
+          grid,
+        );
       }
     }
     for (final y in model.yLines) {
       for (var i = 0; i + 1 < model.xLines.length; i++) {
-        _clipLine(canvas, SitePoint(model.xLines[i], y), SitePoint(model.xLines[i + 1], y), b, grid);
+        _clipLine(
+          canvas,
+          SitePoint(model.xLines[i], y),
+          SitePoint(model.xLines[i + 1], y),
+          b,
+          grid,
+        );
       }
     }
 
@@ -149,11 +182,12 @@ class _PolygonPlanPainter extends CustomPainter {
     for (final o in model.openings) {
       canvas.drawPath(_path(o), Paint()..color = const Color(0xFF06121F));
       canvas.drawPath(
-          _path(o),
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 0.9
-            ..color = _dim);
+        _path(o),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 0.9
+          ..color = _dim,
+      );
     }
 
     final side = (model.columnSideM * _scale).clamp(6.0, 18.0);
@@ -168,11 +202,12 @@ class _PolygonPlanPainter extends CustomPainter {
       canvas.drawRect(rect, Paint()..color = color);
       if (c.id == selected) {
         canvas.drawRect(
-            rect.inflate(4),
-            Paint()
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = 1.6
-              ..color = _sel);
+          rect.inflate(4),
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.6
+            ..color = _sel,
+        );
       }
     }
   }
@@ -220,7 +255,11 @@ class _PolygonPlanPainter extends CustomPainter {
       canvas.drawLine(Offset(a.dx, y), Offset(b.dx, y), paint);
       canvas.drawLine(Offset(a.dx, y - 3), Offset(a.dx, y + 3), paint);
       canvas.drawLine(Offset(b.dx, y - 3), Offset(b.dx, y + 3), paint);
-      _label(canvas, (xs[i + 1] - xs[i]).toStringAsFixed(2), Offset((a.dx + b.dx) / 2, y - 9));
+      _label(
+        canvas,
+        (xs[i + 1] - xs[i]).toStringAsFixed(2),
+        Offset((a.dx + b.dx) / 2, y - 9),
+      );
     }
     for (var j = 0; j + 1 < ys.length; j++) {
       final a = _p(SitePoint(left, ys[j])), b = _p(SitePoint(left, ys[j + 1]));
@@ -228,8 +267,12 @@ class _PolygonPlanPainter extends CustomPainter {
       canvas.drawLine(Offset(x, a.dy), Offset(x, b.dy), paint);
       canvas.drawLine(Offset(x - 3, a.dy), Offset(x + 3, a.dy), paint);
       canvas.drawLine(Offset(x - 3, b.dy), Offset(x + 3, b.dy), paint);
-      _label(canvas, (ys[j + 1] - ys[j]).toStringAsFixed(2),
-          Offset(x - 9, (a.dy + b.dy) / 2), angle: -math.pi / 2);
+      _label(
+        canvas,
+        (ys[j + 1] - ys[j]).toStringAsFixed(2),
+        Offset(x - 9, (a.dy + b.dy) / 2),
+        angle: -math.pi / 2,
+      );
     }
   }
 
@@ -263,7 +306,9 @@ class _PolygonPlanPainter extends CustomPainter {
   static bool _samePolygon(List<SitePoint> a, List<SitePoint> b) {
     if (a.length != b.length) return false;
     for (var i = 0; i < a.length; i++) {
-      if ((a[i].x - b[i].x).abs() > 0.001 || (a[i].y - b[i].y).abs() > 0.001) return false;
+      if ((a[i].x - b[i].x).abs() > 0.001 || (a[i].y - b[i].y).abs() > 0.001) {
+        return false;
+      }
     }
     return true;
   }
@@ -271,12 +316,21 @@ class _PolygonPlanPainter extends CustomPainter {
   /// Draws the part of a segment that lies inside the plot, by walking it in
   /// small steps: the grid is a picture, not a measurement, so a step test is
   /// enough and it cannot get a clipping case wrong.
-  void _clipLine(Canvas canvas, SitePoint a, SitePoint b, List<SitePoint> boundary, Paint paint) {
+  void _clipLine(
+    Canvas canvas,
+    SitePoint a,
+    SitePoint b,
+    List<SitePoint> boundary,
+    Paint paint,
+  ) {
     const steps = 40;
     Offset? runStart;
     Offset? prev;
     for (var k = 0; k <= steps; k++) {
-      final p = SitePoint(a.x + (b.x - a.x) * k / steps, a.y + (b.y - a.y) * k / steps);
+      final p = SitePoint(
+        a.x + (b.x - a.x) * k / steps,
+        a.y + (b.y - a.y) * k / steps,
+      );
       final inside = pointInPolygon(boundary, p);
       final at = _p(p);
       if (inside) {
@@ -288,7 +342,9 @@ class _PolygonPlanPainter extends CustomPainter {
         prev = null;
       }
     }
-    if (runStart != null && prev != null) canvas.drawLine(runStart, prev, paint);
+    if (runStart != null && prev != null) {
+      canvas.drawLine(runStart, prev, paint);
+    }
   }
 
   String? columnAt(Size size, Offset at) {
@@ -306,5 +362,6 @@ class _PolygonPlanPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _PolygonPlanPainter old) => old.model != model || old.selected != selected;
+  bool shouldRepaint(covariant _PolygonPlanPainter old) =>
+      old.model != model || old.selected != selected;
 }

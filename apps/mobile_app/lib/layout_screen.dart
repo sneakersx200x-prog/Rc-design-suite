@@ -49,29 +49,63 @@ class _LayoutScreenState extends State<LayoutScreen> {
   final _base = TextEditingController(text: '24');
   final _height = TextEditingController(text: '14');
   final _apex = TextEditingController(text: '10');
-  final _custom = TextEditingController(text: '0,0; 20,0; 20,15; 6,15; 6,20; 0,20');
+  final _custom = TextEditingController(
+    text: '0,0; 20,0; 20,15; 6,15; 6,20; 0,20',
+  );
 
   // His own numbers, where the project already has them. A value the project
   // does not hold stays blank rather than becoming a plausible default.
-  late final _floors = TextEditingController(text: AppState.instance.text('layout', 'floors', ''));
+  late final _floors = TextEditingController(
+    text: AppState.instance.text('layout', 'floors', ''),
+  );
   late final _live = TextEditingController(
-      text: AppState.instance.text('layout', 'live', AppState.instance.text('loads', 'live', '')));
+    text: AppState.instance.text(
+      'layout',
+      'live',
+      AppState.instance.text('loads', 'live', ''),
+    ),
+  );
   late final _thickness = TextEditingController(
-      text: AppState.instance.text('layout', 'thickness', AppState.instance.text('slab', 'thickness', '')));
-  late final _fy =
-      TextEditingController(text: AppState.instance.text('layout', 'fy', AppState.instance.text('slab', 'fy', '')));
-  late final _minBay = TextEditingController(text: AppState.instance.text('layout', 'minBay', ''));
-  late final _slope = TextEditingController(text: AppState.instance.text('layout', 'slope', ''));
-  late final _slopeDir = TextEditingController(text: AppState.instance.text('layout', 'slopeDir', '0'));
+    text: AppState.instance.text(
+      'layout',
+      'thickness',
+      AppState.instance.text('slab', 'thickness', ''),
+    ),
+  );
+  late final _fy = TextEditingController(
+    text: AppState.instance.text(
+      'layout',
+      'fy',
+      AppState.instance.text('slab', 'fy', ''),
+    ),
+  );
+  late final _minBay = TextEditingController(
+    text: AppState.instance.text('layout', 'minBay', ''),
+  );
+  late final _slope = TextEditingController(
+    text: AppState.instance.text('layout', 'slope', ''),
+  );
+  late final _slopeDir = TextEditingController(
+    text: AppState.instance.text('layout', 'slopeDir', '0'),
+  );
   // An opening in the slab: a light well or a shaft, entered as a rectangle.
-  late final _opX = TextEditingController(text: AppState.instance.text('layout', 'opX', ''));
-  late final _opY = TextEditingController(text: AppState.instance.text('layout', 'opY', ''));
-  late final _opW = TextEditingController(text: AppState.instance.text('layout', 'opW', ''));
-  late final _opD = TextEditingController(text: AppState.instance.text('layout', 'opD', ''));
+  late final _opX = TextEditingController(
+    text: AppState.instance.text('layout', 'opX', ''),
+  );
+  late final _opY = TextEditingController(
+    text: AppState.instance.text('layout', 'opY', ''),
+  );
+  late final _opW = TextEditingController(
+    text: AppState.instance.text('layout', 'opW', ''),
+  );
+  late final _opD = TextEditingController(
+    text: AppState.instance.text('layout', 'opD', ''),
+  );
 
   /// The plot the project already holds, as "x,y;x,y;...", when a grid has been
   /// taken. Empty when the project has never had one.
-  static String _storedPlot() => AppState.instance.text('layout', 'appliedBoundary', '');
+  static String _storedPlot() =>
+      AppState.instance.text('layout', 'appliedBoundary', '');
 
   /// The openings the project already holds, as polygons of x,y chunks.
   static List<List<SitePoint>> _storedOpenings() {
@@ -113,7 +147,8 @@ class _LayoutScreenState extends State<LayoutScreen> {
         _custom.text = stored;
         // A rectangle still shows its two sides, so the common case stays typed
         // in the two fields rather than in six coordinates.
-        final rect = pts.length == 4 &&
+        final rect =
+            pts.length == 4 &&
             pts[0].y == pts[1].y &&
             pts[1].x == pts[2].x &&
             pts[2].y == pts[3].y &&
@@ -151,8 +186,14 @@ class _LayoutScreenState extends State<LayoutScreen> {
 
   void _saveEdits() {
     AppState.instance.touch('layout', 'manualRemoved', _removed.join(','));
-    AppState.instance.touch('layout', 'manualAdded',
-        [for (final p in _added) '${p.x.toStringAsFixed(3)},${p.y.toStringAsFixed(3)}'].join(';'));
+    AppState.instance.touch(
+      'layout',
+      'manualAdded',
+      [
+        for (final p in _added)
+          '${p.x.toStringAsFixed(3)},${p.y.toStringAsFixed(3)}',
+      ].join(';'),
+    );
     setState(() {});
   }
 
@@ -171,15 +212,18 @@ class _LayoutScreenState extends State<LayoutScreen> {
     for (var i = 0; i < points.length; i++) {
       final isAdded = i >= kept.length;
       final base = isAdded ? null : kept[i];
-      out.add(LayoutColumn(
-        id: base?.id ?? 'M${i - kept.length + 1}',
-        at: points[i],
-        kind: base?.kind ?? 'edge',
-        tributaryM2: areas[i],
-        liveLoadKN: areas[i] * (s.input.floors ?? 0) * (s.input.liveLoadKnm2 ?? 0),
-        levelOffsetM: base?.levelOffsetM ?? 0,
-        edgeDistanceM: base?.edgeDistanceM ?? 0,
-      ));
+      out.add(
+        LayoutColumn(
+          id: base?.id ?? 'M${i - kept.length + 1}',
+          at: points[i],
+          kind: base?.kind ?? 'edge',
+          tributaryM2: areas[i],
+          liveLoadKN:
+              areas[i] * (s.input.floors ?? 0) * (s.input.liveLoadKnm2 ?? 0),
+          levelOffsetM: base?.levelOffsetM ?? 0,
+          edgeDistanceM: base?.edgeDistanceM ?? 0,
+        ),
+      );
     }
     return out;
   }
@@ -213,9 +257,25 @@ class _LayoutScreenState extends State<LayoutScreen> {
   @override
   void dispose() {
     for (final c in [
-      _w, _d, _notchW, _notchD, _base, _height, _apex, _custom,
-      _floors, _live, _thickness, _fy, _minBay, _slope, _slopeDir,
-      _opX, _opY, _opW, _opD,
+      _w,
+      _d,
+      _notchW,
+      _notchD,
+      _base,
+      _height,
+      _apex,
+      _custom,
+      _floors,
+      _live,
+      _thickness,
+      _fy,
+      _minBay,
+      _slope,
+      _slopeDir,
+      _opX,
+      _opY,
+      _opW,
+      _opD,
     ]) {
       c.dispose();
     }
@@ -240,7 +300,8 @@ class _LayoutScreenState extends State<LayoutScreen> {
         return rectangleBoundary(w, d);
       case 'L':
         final w = _v(_w), d = _v(_d), nw = _v(_notchW), nd = _v(_notchD);
-        if (w <= 0 || d <= 0 || nw <= 0 || nd <= 0 || nw >= w || nd >= d) return null;
+        if (w <= 0 || d <= 0 || nw <= 0 || nd <= 0 || nw >= w || nd >= d)
+          return null;
         return lBoundary(w, d, nw, nd);
       case 'tri':
         final b = _v(_base), h = _v(_height), a = _v(_apex);
@@ -285,9 +346,15 @@ class _LayoutScreenState extends State<LayoutScreen> {
     final y = double.tryParse(_opY.text.trim());
     final w = double.tryParse(_opW.text.trim());
     final d = double.tryParse(_opD.text.trim());
-    if (x == null || y == null || w == null || d == null || w <= 0 || d <= 0) return const [];
+    if (x == null || y == null || w == null || d == null || w <= 0 || d <= 0)
+      return const [];
     return [
-      [SitePoint(x, y), SitePoint(x + w, y), SitePoint(x + w, y + d), SitePoint(x, y + d)],
+      [
+        SitePoint(x, y),
+        SitePoint(x + w, y),
+        SitePoint(x + w, y + d),
+        SitePoint(x, y + d),
+      ],
     ];
   }
 
@@ -298,13 +365,15 @@ class _LayoutScreenState extends State<LayoutScreen> {
   List<SitePoint>? _buildableOf(List<SitePoint> plot) {
     final site = AppState.instance.model.site;
     if (site == null || site.setbacks.isEmpty) return plot;
-    final g = SiteGeometry.of(SiteModel(
-      outline: site.outline,
-      setbacks: site.setbacks,
-      datumKind: site.datumKind,
-      datumValue: site.datumValue,
-      datumName: site.datumName,
-    ));
+    final g = SiteGeometry.of(
+      SiteModel(
+        outline: site.outline,
+        setbacks: site.setbacks,
+        datumKind: site.datumKind,
+        datumValue: site.datumValue,
+        datumName: site.datumName,
+      ),
+    );
     final b = g?.buildable;
     return (b != null && b.length >= 3) ? b : plot;
   }
@@ -325,8 +394,9 @@ class _LayoutScreenState extends State<LayoutScreen> {
       columnSideM: _projectColumnSideM,
       openings: _openings,
       slopePercent: slopeText.isEmpty ? null : double.tryParse(slopeText),
-      slopeDirectionDeg:
-          slopeText.isEmpty ? null : double.tryParse(_slopeDir.text.trim()),
+      slopeDirectionDeg: slopeText.isEmpty
+          ? null
+          : double.tryParse(_slopeDir.text.trim()),
     );
   }
 
@@ -343,9 +413,15 @@ class _LayoutScreenState extends State<LayoutScreen> {
   @override
   Widget build(BuildContext context) {
     final s = _suggestion;
-    final problems = _input?.problems() ?? <String>[tr('The plot is not a closed shape yet.')];
-    final stateWord = s == null ? tr('INPUTS') : (s.hasSevereWarning ? tr('REVIEW') : tr('SUGGESTION'));
-    final stateColor = s == null ? context.palette.muted : (s.hasSevereWarning ? MColors.review : MColors.blue500);
+    final problems =
+        _input?.problems() ??
+        <String>[tr('The plot is not a closed shape yet.')];
+    final stateWord = s == null
+        ? tr('INPUTS')
+        : (s.hasSevereWarning ? tr('REVIEW') : tr('SUGGESTION'));
+    final stateColor = s == null
+        ? context.palette.muted
+        : (s.hasSevereWarning ? MColors.review : MColors.blue500);
     return SheetScaffold(
       title: tr('Site layout'),
       subtitle: 'COLUMN GRID FROM THE PLOT',
@@ -357,8 +433,8 @@ class _LayoutScreenState extends State<LayoutScreen> {
       children: _tab == 0
           ? _plan(s, problems)
           : _tab == 1
-              ? _columns(s)
-              : _why(s),
+          ? _columns(s)
+          : _why(s),
     );
   }
 
@@ -374,28 +450,36 @@ class _LayoutScreenState extends State<LayoutScreen> {
           border: Border.all(color: MColors.blue500.withValues(alpha: 0.30)),
         ),
         child: Text(
-          tr('A suggestion, not a design. Nothing here is written into the model: this is a proposed grid for you '
-              'to take, change or throw away.'),
+          tr(
+            'A suggestion, not a design. Nothing here is written into the model: this is a proposed grid for you '
+            'to take, change or throw away.',
+          ),
           style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
-              fontSize: 10.5,
-              height: 1.45,
-              color: context.palette.inkSoft),
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 10.5,
+            height: 1.45,
+            color: context.palette.inkSoft,
+          ),
         ),
       ),
       const SizedBox(height: 16),
-      SectionLabel(tr('THE PLOT'), trailing: s == null ? null : '${s.areaM2.toStringAsFixed(1)} m²'),
+      SectionLabel(
+        tr('THE PLOT'),
+        trailing: s == null ? null : '${s.areaM2.toStringAsFixed(1)} m²',
+      ),
       const SizedBox(height: 10),
-      Row(children: [
-        _chip('rect', tr('Rectangle')),
-        const SizedBox(width: 6),
-        _chip('L', tr('L shape')),
-        const SizedBox(width: 6),
-        _chip('tri', tr('Triangle')),
-        const SizedBox(width: 6),
-        _chip('custom', tr('Corners')),
-      ]),
+      Row(
+        children: [
+          _chip('rect', tr('Rectangle')),
+          const SizedBox(width: 6),
+          _chip('L', tr('L shape')),
+          const SizedBox(width: 6),
+          _chip('tri', tr('Triangle')),
+          const SizedBox(width: 6),
+          _chip('custom', tr('Corners')),
+        ],
+      ),
       const SizedBox(height: 12),
       ..._shapeFields(),
       const SizedBox(height: 6),
@@ -487,7 +571,9 @@ class _LayoutScreenState extends State<LayoutScreen> {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
             color: context.palette.fill.withValues(alpha: 0.03),
-            border: Border.all(color: context.palette.fill.withValues(alpha: 0.10)),
+            border: Border.all(
+              color: context.palette.fill.withValues(alpha: 0.10),
+            ),
           ),
           padding: const EdgeInsets.all(10),
           child: SitePlanDrawing(
@@ -513,7 +599,10 @@ class _LayoutScreenState extends State<LayoutScreen> {
               s.baysV.isEmpty ? '-' : s.baysV.first.toStringAsFixed(2),
             ],
           ),
-          style: MTypeSheet.of(context).meta.copyWith(fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic']),
+          style: MTypeSheet.of(context).meta.copyWith(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+          ),
         ),
         const SizedBox(height: 6),
         Text(
@@ -529,57 +618,81 @@ class _LayoutScreenState extends State<LayoutScreen> {
             ],
           ),
           style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
-              fontSize: 11,
-              height: 1.45,
-              color: context.palette.mutedDeep),
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 11,
+            height: 1.45,
+            color: context.palette.mutedDeep,
+          ),
         ),
         const SizedBox(height: 8),
-        Row(children: [
-          OutlinedButton(
-            onPressed: () => setState(() {
-              _addMode = !_addMode;
-              _placementNote = null;
-            }),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: _addMode ? MColors.blue500 : context.palette.inkSoft,
-              side: BorderSide(color: _addMode ? MColors.blue500 : context.palette.fill.withValues(alpha: 0.25)),
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              minimumSize: const Size(0, 30),
-            ),
-            child: Text(
-              _addMode ? tr('TAP THE PLOT TO PLACE A COLUMN') : tr('ADD A COLUMN BY HAND'),
-              style: const TextStyle(
+        Row(
+          children: [
+            OutlinedButton(
+              onPressed: () => setState(() {
+                _addMode = !_addMode;
+                _placementNote = null;
+              }),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: _addMode
+                    ? MColors.blue500
+                    : context.palette.inkSoft,
+                side: BorderSide(
+                  color: _addMode
+                      ? MColors.blue500
+                      : context.palette.fill.withValues(alpha: 0.25),
+                ),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                minimumSize: const Size(0, 30),
+              ),
+              child: Text(
+                _addMode
+                    ? tr('TAP THE PLOT TO PLACE A COLUMN')
+                    : tr('ADD A COLUMN BY HAND'),
+                style: const TextStyle(
                   fontFamily: 'Manrope',
                   fontFamilyFallback: ['NotoSansArabic'],
                   fontSize: 9,
                   letterSpacing: 1.0,
-                  fontWeight: FontWeight.w700),
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              _placementNote != null
-                  ? trf('Not placed: {0}.', [_placementNote!])
-                  : trf('{0} taken off, {1} added by hand.', ['${_removed.length}', '${_added.length}']),
-              style: TextStyle(
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                _placementNote != null
+                    ? trf('Not placed: {0}.', [_placementNote!])
+                    : trf('{0} taken off, {1} added by hand.', [
+                        '${_removed.length}',
+                        '${_added.length}',
+                      ]),
+                style: TextStyle(
                   fontFamily: 'Manrope',
                   fontFamilyFallback: const ['NotoSansArabic'],
                   fontSize: 9,
                   height: 1.35,
-                  color: _placementNote != null ? context.palette.fail : context.palette.mutedDeep),
+                  color: _placementNote != null
+                      ? context.palette.fail
+                      : context.palette.mutedDeep,
+                ),
+              ),
             ),
-          ),
-        ]),
+          ],
+        ),
         if (_selected != null) ...[
           const SizedBox(height: 10),
           _selectedColumn(s),
         ],
         if (s.combinedFootingPairs.isNotEmpty) ...[
           const SizedBox(height: 14),
-          SectionLabel(tr('COMBINED FOOTING PAIRS'), trailing: '${s.combinedFootingPairs.length}'),
+          SectionLabel(
+            tr('COMBINED FOOTING PAIRS'),
+            trailing: '${s.combinedFootingPairs.length}',
+          ),
           const SizedBox(height: 8),
           Text(
             trf(
@@ -596,24 +709,30 @@ class _LayoutScreenState extends State<LayoutScreen> {
               ],
             ),
             style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
-                fontSize: 9.5,
-                height: 1.45,
-                color: context.palette.mutedDeep),
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 9.5,
+              height: 1.45,
+              color: context.palette.mutedDeep,
+            ),
           ),
           const SizedBox(height: 6),
           for (final p in s.combinedFootingPairs)
             Padding(
               padding: const EdgeInsets.only(bottom: 4),
               child: Text(
-                trf('{0} + {1} · {2} m apart', [p.a, p.b, p.distanceM.toStringAsFixed(2)]),
+                trf('{0} + {1} · {2} m apart', [
+                  p.a,
+                  p.b,
+                  p.distanceM.toStringAsFixed(2),
+                ]),
                 style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
-                    fontSize: 10.5,
-                    color: MColors.review,
-                    fontFeatures: const [FontFeature.tabularFigures()]),
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 10.5,
+                  color: MColors.review,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
               ),
             ),
           const SizedBox(height: 6),
@@ -624,19 +743,30 @@ class _LayoutScreenState extends State<LayoutScreen> {
                 // The hand-off: the pair list is written into the project so the
                 // footings module can read it instead of designing two footings
                 // that overlap.
-                AppState.instance.touch('layout', 'combinedPairs',
-                    [for (final p in s.combinedFootingPairs) '${p.a}+${p.b}:${p.distanceM.toStringAsFixed(2)}'].join(';'));
+                AppState.instance.touch(
+                  'layout',
+                  'combinedPairs',
+                  [
+                    for (final p in s.combinedFootingPairs)
+                      '${p.a}+${p.b}:${p.distanceM.toStringAsFixed(2)}',
+                  ].join(';'),
+                );
                 // The number is stored with the reason it has, so the module that
                 // reads it does not have to guess where 2.00 came from.
-                AppState.instance.touch('layout', 'combinedPairsSpacing', kCombinedFootingSpacingM);
                 AppState.instance.touch(
-                    'layout',
-                    'combinedPairsSpacingWhy',
-                    '${kCombinedFootingSpacingM.toStringAsFixed(2)} m: a footing is at least '
-                        '${(s.columnSideM + 2 * kFootingProjectionM).toStringAsFixed(2)} m wide '
-                        '(${s.columnSideM.toStringAsFixed(2)} column + 2 x ${kFootingProjectionM.toStringAsFixed(2)} '
-                        'projection), so under this the two footings touch once each is sized for its own column. '
-                        'Not the same limit as the ${s.minSpacingM.toStringAsFixed(2)} m one, which merges columns.');
+                  'layout',
+                  'combinedPairsSpacing',
+                  kCombinedFootingSpacingM,
+                );
+                AppState.instance.touch(
+                  'layout',
+                  'combinedPairsSpacingWhy',
+                  '${kCombinedFootingSpacingM.toStringAsFixed(2)} m: a footing is at least '
+                      '${(s.columnSideM + 2 * kFootingProjectionM).toStringAsFixed(2)} m wide '
+                      '(${s.columnSideM.toStringAsFixed(2)} column + 2 x ${kFootingProjectionM.toStringAsFixed(2)} '
+                      'projection), so under this the two footings touch once each is sized for its own column. '
+                      'Not the same limit as the ${s.minSpacingM.toStringAsFixed(2)} m one, which merges columns.',
+                );
                 setState(() {});
               },
               style: OutlinedButton.styleFrom(
@@ -647,28 +777,35 @@ class _LayoutScreenState extends State<LayoutScreen> {
               child: Text(
                 tr('Send these pairs to the footings module'),
                 style: const TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: ['NotoSansArabic'],
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w700),
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ),
           const SizedBox(height: 4),
           Text(
-            tr('Written to the project as layout.combinedPairs. The footings module does not read it yet: that wiring '
-                'is the next step, and until it is done this list is what it has to be given.'),
+            tr(
+              'Written to the project as layout.combinedPairs. The footings module does not read it yet: that wiring '
+              'is the next step, and until it is done this list is what it has to be given.',
+            ),
             style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
-                fontSize: 9,
-                height: 1.4,
-                color: context.palette.mutedDeep),
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 9,
+              height: 1.4,
+              color: context.palette.mutedDeep,
+            ),
           ),
         ],
         if (s.warnings.isNotEmpty) ...[
           const SizedBox(height: 14),
-          SectionLabel(tr('WHAT DOES NOT HOLD'), trailing: '${s.warnings.length}'),
+          SectionLabel(
+            tr('WHAT DOES NOT HOLD'),
+            trailing: '${s.warnings.length}',
+          ),
           const SizedBox(height: 8),
           for (final w in s.warnings) _warning(w),
         ],
@@ -682,21 +819,66 @@ class _LayoutScreenState extends State<LayoutScreen> {
     switch (_shape) {
       case 'rect':
         return [
-          SheetField(label: tr('Width'), unit: 'm', controller: _w, onChanged: (_) => setState(() {})),
-          SheetField(label: tr('Depth'), unit: 'm', controller: _d, onChanged: (_) => setState(() {})),
+          SheetField(
+            label: tr('Width'),
+            unit: 'm',
+            controller: _w,
+            onChanged: (_) => setState(() {}),
+          ),
+          SheetField(
+            label: tr('Depth'),
+            unit: 'm',
+            controller: _d,
+            onChanged: (_) => setState(() {}),
+          ),
         ];
       case 'L':
         return [
-          SheetField(label: tr('Width'), unit: 'm', controller: _w, onChanged: (_) => setState(() {})),
-          SheetField(label: tr('Depth'), unit: 'm', controller: _d, onChanged: (_) => setState(() {})),
-          SheetField(label: tr('Notch width'), unit: 'm', controller: _notchW, onChanged: (_) => setState(() {})),
-          SheetField(label: tr('Notch depth'), unit: 'm', controller: _notchD, onChanged: (_) => setState(() {})),
+          SheetField(
+            label: tr('Width'),
+            unit: 'm',
+            controller: _w,
+            onChanged: (_) => setState(() {}),
+          ),
+          SheetField(
+            label: tr('Depth'),
+            unit: 'm',
+            controller: _d,
+            onChanged: (_) => setState(() {}),
+          ),
+          SheetField(
+            label: tr('Notch width'),
+            unit: 'm',
+            controller: _notchW,
+            onChanged: (_) => setState(() {}),
+          ),
+          SheetField(
+            label: tr('Notch depth'),
+            unit: 'm',
+            controller: _notchD,
+            onChanged: (_) => setState(() {}),
+          ),
         ];
       case 'tri':
         return [
-          SheetField(label: tr('Base'), unit: 'm', controller: _base, onChanged: (_) => setState(() {})),
-          SheetField(label: tr('Height'), unit: 'm', controller: _height, onChanged: (_) => setState(() {})),
-          SheetField(label: tr('Apex from the left end'), unit: 'm', controller: _apex, onChanged: (_) => setState(() {})),
+          SheetField(
+            label: tr('Base'),
+            unit: 'm',
+            controller: _base,
+            onChanged: (_) => setState(() {}),
+          ),
+          SheetField(
+            label: tr('Height'),
+            unit: 'm',
+            controller: _height,
+            onChanged: (_) => setState(() {}),
+          ),
+          SheetField(
+            label: tr('Apex from the left end'),
+            unit: 'm',
+            controller: _apex,
+            onChanged: (_) => setState(() {}),
+          ),
         ];
       default:
         return [
@@ -707,19 +889,23 @@ class _LayoutScreenState extends State<LayoutScreen> {
               minLines: 2,
               maxLines: 4,
               style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
-                  fontSize: 12,
-                  height: 1.4,
-                  color: context.palette.ink),
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 12,
+                height: 1.4,
+                color: context.palette.ink,
+              ),
               decoration: InputDecoration(
                 isDense: true,
-                labelText: tr('Corners, x,y; x,y; ... in metres, in order round the plot'),
+                labelText: tr(
+                  'Corners, x,y; x,y; ... in metres, in order round the plot',
+                ),
                 labelStyle: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
-                    fontSize: 10,
-                    color: context.palette.muted),
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 10,
+                  color: context.palette.muted,
+                ),
                 border: const OutlineInputBorder(),
               ),
               onChanged: (_) => setState(() {}),
@@ -743,20 +929,26 @@ class _LayoutScreenState extends State<LayoutScreen> {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(9),
-            color: on ? MColors.blue500.withValues(alpha: 0.16) : context.palette.fill.withValues(alpha: 0.04),
+            color: on
+                ? MColors.blue500.withValues(alpha: 0.16)
+                : context.palette.fill.withValues(alpha: 0.04),
             border: Border.all(
-                color: on ? MColors.blue500.withValues(alpha: 0.75) : context.palette.fill.withValues(alpha: 0.10)),
+              color: on
+                  ? MColors.blue500.withValues(alpha: 0.75)
+                  : context.palette.fill.withValues(alpha: 0.10),
+            ),
           ),
           child: Text(
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
-                fontSize: 10,
-                fontWeight: on ? FontWeight.w700 : FontWeight.w500,
-                color: on ? context.palette.ink : context.palette.inkSoft),
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 10,
+              fontWeight: on ? FontWeight.w700 : FontWeight.w500,
+              color: on ? context.palette.ink : context.palette.inkSoft,
+            ),
           ),
         ),
       ),
@@ -772,50 +964,68 @@ class _LayoutScreenState extends State<LayoutScreen> {
         color: MColors.reviewSoft.withValues(alpha: 0.10),
         border: Border.all(color: MColors.review.withValues(alpha: 0.45)),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(
-          tr('No grid is suggested until these are in:'),
-          style: TextStyle(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            tr('No grid is suggested until these are in:'),
+            style: TextStyle(
               fontFamily: 'Manrope',
               fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 11,
               fontWeight: FontWeight.w700,
-              color: context.palette.ink),
-        ),
-        const SizedBox(height: 6),
-        for (final p in problems)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 3),
-            child: Text(
-              '· ${tr(p)}',
-              style: TextStyle(
+              color: context.palette.ink,
+            ),
+          ),
+          const SizedBox(height: 6),
+          for (final p in problems)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 3),
+              child: Text(
+                '· ${tr(p)}',
+                style: TextStyle(
                   fontFamily: 'Manrope',
                   fontFamilyFallback: const ['NotoSansArabic'],
                   fontSize: 10.5,
                   height: 1.4,
-                  color: context.palette.inkSoft),
+                  color: context.palette.inkSoft,
+                ),
+              ),
             ),
-          ),
-      ]),
+        ],
+      ),
     );
   }
 
   Widget _summary(LayoutSuggestion s) {
     // Every tile carries where its number came from, in the same 8 pt line the
     // rest of the app uses for a cell reference.
-    return Row(children: [
-      _metric(tr('Columns'), '${_columnsOf(s).length}', tr('on the plan')),
-      const SizedBox(width: 8),
-      _metric(tr('Bays'), '${s.baysU.length} × ${s.baysV.length}', tr('computed')),
-      const SizedBox(width: 8),
-      _metric(tr('Bay limit'), '${s.maxShortSpanM.toStringAsFixed(2)} m', tr('slab engine')),
-      const SizedBox(width: 8),
-      // The floor under the thickness: 80 mm for a slab cast in place under
-      // static loads, 120 mm under dynamic or moving loads, which the code does
-      // not define and he switches on himself (cl. 6-2-1-2-2 para 3, p. 6-4).
-      _metric(tr('Slab min'), '${s.worstThicknessRequiredMm.toStringAsFixed(0)} mm',
-          '${tr('slab engine')} · cl 6-2-1-2-2-3 · ${tr('static loads')}'),
-    ]);
+    return Row(
+      children: [
+        _metric(tr('Columns'), '${_columnsOf(s).length}', tr('on the plan')),
+        const SizedBox(width: 8),
+        _metric(
+          tr('Bays'),
+          '${s.baysU.length} × ${s.baysV.length}',
+          tr('computed'),
+        ),
+        const SizedBox(width: 8),
+        _metric(
+          tr('Bay limit'),
+          '${s.maxShortSpanM.toStringAsFixed(2)} m',
+          tr('slab engine'),
+        ),
+        const SizedBox(width: 8),
+        // The floor under the thickness: 80 mm for a slab cast in place under
+        // static loads, 120 mm under dynamic or moving loads, which the code does
+        // not define and he switches on himself (cl. 6-2-1-2-2 para 3, p. 6-4).
+        _metric(
+          tr('Slab min'),
+          '${s.worstThicknessRequiredMm.toStringAsFixed(0)} mm',
+          '${tr('slab engine')} · cl 6-2-1-2-2-3 · ${tr('static loads')}',
+        ),
+      ],
+    );
   }
 
   Widget _condition(String label, String value, String note) {
@@ -824,30 +1034,38 @@ class _LayoutScreenState extends State<LayoutScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(children: [
-            Expanded(
-              child: Text(label,
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  label,
                   style: MTypeSheet.of(context).item.copyWith(
-                        fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['NotoSansArabic'],
-                        fontSize: 11,
-                      )),
-            ),
-            Text(value,
-                style: MTypeSheet.of(context).value.copyWith(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['NotoSansArabic'],
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                    )),
-          ]),
-          Text(note,
-              style: MTypeSheet.of(context).meta.copyWith(
                     fontFamily: 'Manrope',
                     fontFamilyFallback: const ['NotoSansArabic'],
-                    fontSize: 9.5,
-                    height: 1.35,
-                  )),
+                    fontSize: 11,
+                  ),
+                ),
+              ),
+              Text(
+                value,
+                style: MTypeSheet.of(context).value.copyWith(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+          Text(
+            note,
+            style: MTypeSheet.of(context).meta.copyWith(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 9.5,
+              height: 1.35,
+            ),
+          ),
         ],
       ),
     );
@@ -860,36 +1078,51 @@ class _LayoutScreenState extends State<LayoutScreen> {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(11),
           color: context.palette.fill.withValues(alpha: 0.045),
-          border: Border.all(color: context.palette.fill.withValues(alpha: 0.10)),
+          border: Border.all(
+            color: context.palette.fill.withValues(alpha: 0.10),
+          ),
         ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(label,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: MTypeSheet.of(context).meta.copyWith(
-                  fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic'])),
-          const SizedBox(height: 4),
-          Text(value,
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              value,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: context.palette.ink,
-                  fontFeatures: const [FontFeature.tabularFigures()])),
-          const SizedBox(height: 2),
-          Text(source,
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: context.palette.ink,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              source,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
-                  fontSize: 7.5,
-                  letterSpacing: 0.3,
-                  color: context.palette.mutedDeep)),
-        ]),
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 7.5,
+                letterSpacing: 0.3,
+                color: context.palette.mutedDeep,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -897,7 +1130,10 @@ class _LayoutScreenState extends State<LayoutScreen> {
   Widget _selectedColumn(LayoutSuggestion s) {
     final cols = _columnsOf(s);
     if (cols.isEmpty) return const SizedBox.shrink();
-    final c = cols.firstWhere((c) => c.id == _selected, orElse: () => cols.first);
+    final c = cols.firstWhere(
+      (c) => c.id == _selected,
+      orElse: () => cols.first,
+    );
     return Container(
       padding: const EdgeInsets.fromLTRB(13, 11, 13, 11),
       decoration: BoxDecoration(
@@ -905,94 +1141,117 @@ class _LayoutScreenState extends State<LayoutScreen> {
         color: MColors.blue500.withValues(alpha: 0.06),
         border: Border.all(color: MColors.blue500.withValues(alpha: 0.30)),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(
-          trf('{0} · {1}', [c.id, tr(c.kind)]),
-          style: TextStyle(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            trf('{0} · {1}', [c.id, tr(c.kind)]),
+            style: TextStyle(
               fontFamily: 'Manrope',
               fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 11.5,
               fontWeight: FontWeight.w700,
-              color: context.palette.ink),
-        ),
-        const SizedBox(height: 5),
-        Text(
-          trf(
-            'at {0}, {1} m  ·  carries {2} m²  ·  live load {3} kN over {4} floors  ·  base {5} m below the highest '
-            'ground point',
-            [
-              c.at.x.toStringAsFixed(2),
-              c.at.y.toStringAsFixed(2),
-              c.tributaryM2.toStringAsFixed(2),
-              c.liveLoadKN.toStringAsFixed(1),
-              '${s.input.floors}',
-              c.levelOffsetM.abs().toStringAsFixed(2),
-            ],
+              color: context.palette.ink,
+            ),
           ),
-          style: TextStyle(
+          const SizedBox(height: 5),
+          Text(
+            trf(
+              'at {0}, {1} m  ·  carries {2} m²  ·  live load {3} kN over {4} floors  ·  base {5} m below the highest '
+              'ground point',
+              [
+                c.at.x.toStringAsFixed(2),
+                c.at.y.toStringAsFixed(2),
+                c.tributaryM2.toStringAsFixed(2),
+                c.liveLoadKN.toStringAsFixed(1),
+                '${s.input.floors}',
+                c.levelOffsetM.abs().toStringAsFixed(2),
+              ],
+            ),
+            style: TextStyle(
               fontFamily: 'Manrope',
               fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 10,
               height: 1.45,
-              color: context.palette.inkSoft),
-        ),
-        const SizedBox(height: 6),
-        Row(children: [
-          TextButton(
-            onPressed: () {
-              setState(() {
-                if (c.id.startsWith('M')) {
-                  final index = int.tryParse(c.id.substring(1));
-                  if (index != null && index - 1 < _added.length) _added.removeAt(index - 1);
-                } else {
-                  _removed.add(c.id);
-                }
-                _selected = null;
-              });
-              _saveEdits();
-            },
-            style: TextButton.styleFrom(
-              foregroundColor: context.palette.fail,
-              padding: EdgeInsets.zero,
-              minimumSize: const Size(0, 26),
+              color: context.palette.inkSoft,
             ),
-            child: Text(tr('Take this column off'),
-                style: const TextStyle(
-                    fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 10)),
           ),
-          const SizedBox(width: 12),
-          Text(
-            tr('Its area goes to the columns around it.'),
-            style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
-                fontSize: 8.5,
-                color: context.palette.mutedDeep),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              TextButton(
+                onPressed: () {
+                  setState(() {
+                    if (c.id.startsWith('M')) {
+                      final index = int.tryParse(c.id.substring(1));
+                      if (index != null && index - 1 < _added.length)
+                        _added.removeAt(index - 1);
+                    } else {
+                      _removed.add(c.id);
+                    }
+                    _selected = null;
+                  });
+                  _saveEdits();
+                },
+                style: TextButton.styleFrom(
+                  foregroundColor: context.palette.fail,
+                  padding: EdgeInsets.zero,
+                  minimumSize: const Size(0, 26),
+                ),
+                child: Text(
+                  tr('Take this column off'),
+                  style: const TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: ['NotoSansArabic'],
+                    fontSize: 10,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                tr('Its area goes to the columns around it.'),
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 8.5,
+                  color: context.palette.mutedDeep,
+                ),
+              ),
+            ],
           ),
-        ]),
-      ]),
+        ],
+      ),
     );
   }
 
   Widget _warning(LayoutWarning w) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Icon(w.severe ? Icons.error_outline : Icons.info_outline,
-            size: 13, color: w.severe ? context.palette.fail : context.palette.muted),
-        const SizedBox(width: 7),
-        Expanded(
-          child: Text(
-            trf(w.template, w.args),
-            style: TextStyle(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            w.severe ? Icons.error_outline : Icons.info_outline,
+            size: 13,
+            color: w.severe ? context.palette.fail : context.palette.muted,
+          ),
+          const SizedBox(width: 7),
+          Expanded(
+            child: Text(
+              trf(w.template, w.args),
+              style: TextStyle(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: const ['NotoSansArabic'],
                 fontSize: 10,
                 height: 1.45,
-                color: w.severe ? context.palette.fail : context.palette.inkSoft),
+                color: w.severe
+                    ? context.palette.fail
+                    : context.palette.inkSoft,
+              ),
+            ),
           ),
-        ),
-      ]),
+        ],
+      ),
     );
   }
 
@@ -1015,11 +1274,12 @@ class _LayoutScreenState extends State<LayoutScreen> {
               ? tr('Take this grid into the model')
               : tr('Take this grid into the model as its own columns'),
           style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
-              fontSize: 11.5,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.4),
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 11.5,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.4,
+          ),
         ),
       ),
     );
@@ -1029,21 +1289,50 @@ class _LayoutScreenState extends State<LayoutScreen> {
 
   List<Widget> _columns(LayoutSuggestion? s) {
     if (s == null) {
-      return [Text(tr('No grid yet: the inputs above are not complete.'),
-          style: MTypeSheet.of(context).meta.copyWith(fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic']))];
+      return [
+        Text(
+          tr('No grid yet: the inputs above are not complete.'),
+          style: MTypeSheet.of(context).meta.copyWith(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+          ),
+        ),
+      ];
     }
     return [
       SectionLabel(tr('EVERY COLUMN'), trailing: '${_columnsOf(s).length}'),
       const SizedBox(height: 4),
-      Row(children: [
-        SizedBox(width: 34, child: Text(tr('No.'), style: _head())),
-        Expanded(flex: 3, child: Text(tr('kind'), style: _head())),
-        Expanded(flex: 3, child: Text(tr('x, y'), style: _head(), textAlign: TextAlign.right)),
-        Expanded(flex: 3, child: Text(tr('carries'), style: _head(), textAlign: TextAlign.right)),
-        Expanded(flex: 3, child: Text(tr('live'), style: _head(), textAlign: TextAlign.right)),
-        if (s.levelDropM > 0)
-          Expanded(flex: 3, child: Text(tr('base'), style: _head(), textAlign: TextAlign.right)),
-      ]),
+      Row(
+        children: [
+          SizedBox(width: 34, child: Text(tr('No.'), style: _head())),
+          Expanded(flex: 3, child: Text(tr('kind'), style: _head())),
+          Expanded(
+            flex: 3,
+            child: Text(tr('x, y'), style: _head(), textAlign: TextAlign.right),
+          ),
+          Expanded(
+            flex: 3,
+            child: Text(
+              tr('carries'),
+              style: _head(),
+              textAlign: TextAlign.right,
+            ),
+          ),
+          Expanded(
+            flex: 3,
+            child: Text(tr('live'), style: _head(), textAlign: TextAlign.right),
+          ),
+          if (s.levelDropM > 0)
+            Expanded(
+              flex: 3,
+              child: Text(
+                tr('base'),
+                style: _head(),
+                textAlign: TextAlign.right,
+              ),
+            ),
+        ],
+      ),
       const SizedBox(height: 4),
       for (final c in _columnsOf(s))
         InkWell(
@@ -1054,81 +1343,126 @@ class _LayoutScreenState extends State<LayoutScreen> {
           child: Container(
             padding: const EdgeInsets.symmetric(vertical: 7),
             decoration: BoxDecoration(
-              border: Border(bottom: BorderSide(color: context.palette.fill.withValues(alpha: 0.07))),
-            ),
-            child: Row(children: [
-              SizedBox(
-                width: 34,
-                child: Text(c.id,
-                    style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['NotoSansArabic'],
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: c.id == _selected ? MColors.blue500 : context.palette.ink)),
+              border: Border(
+                bottom: BorderSide(
+                  color: context.palette.fill.withValues(alpha: 0.07),
+                ),
               ),
-              Expanded(
-                  flex: 3,
-                  child: Text(tr(c.kind),
-                      style: TextStyle(
-                          fontFamily: 'Manrope',
-                          fontFamilyFallback: const ['NotoSansArabic'],
-                          fontSize: 10,
-                          color: context.palette.inkSoft))),
-              Expanded(
-                  flex: 3,
-                  child: Text('${c.at.x.toStringAsFixed(2)}, ${c.at.y.toStringAsFixed(2)}',
-                      textAlign: TextAlign.right, style: _value())),
-              Expanded(
-                  flex: 3,
-                  child: Text('${c.tributaryM2.toStringAsFixed(2)} m²', textAlign: TextAlign.right, style: _value())),
-              Expanded(
-                  flex: 3,
-                  child: Text('${c.liveLoadKN.toStringAsFixed(0)} kN', textAlign: TextAlign.right, style: _value())),
-              if (s.levelDropM > 0)
+            ),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 34,
+                  child: Text(
+                    c.id,
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: c.id == _selected
+                          ? MColors.blue500
+                          : context.palette.ink,
+                    ),
+                  ),
+                ),
                 Expanded(
+                  flex: 3,
+                  child: Text(
+                    tr(c.kind),
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontSize: 10,
+                      color: context.palette.inkSoft,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  flex: 3,
+                  child: Text(
+                    '${c.at.x.toStringAsFixed(2)}, ${c.at.y.toStringAsFixed(2)}',
+                    textAlign: TextAlign.right,
+                    style: _value(),
+                  ),
+                ),
+                Expanded(
+                  flex: 3,
+                  child: Text(
+                    '${c.tributaryM2.toStringAsFixed(2)} m²',
+                    textAlign: TextAlign.right,
+                    style: _value(),
+                  ),
+                ),
+                Expanded(
+                  flex: 3,
+                  child: Text(
+                    '${c.liveLoadKN.toStringAsFixed(0)} kN',
+                    textAlign: TextAlign.right,
+                    style: _value(),
+                  ),
+                ),
+                if (s.levelDropM > 0)
+                  Expanded(
                     flex: 3,
-                    child: Text('−${c.levelOffsetM.abs().toStringAsFixed(2)}',
-                        textAlign: TextAlign.right, style: _value())),
-            ]),
+                    child: Text(
+                      '−${c.levelOffsetM.abs().toStringAsFixed(2)}',
+                      textAlign: TextAlign.right,
+                      style: _value(),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       const SizedBox(height: 12),
       Text(
-        tr('Areas are the Voronoi cell of each column clipped to the plot, so they add up to the plot area rather than '
-            'being assumed from the bay. The live load is the only load this module has; the dead load belongs to the '
-            'loads screen.'),
+        tr(
+          'Areas are the Voronoi cell of each column clipped to the plot, so they add up to the plot area rather than '
+          'being assumed from the bay. The live load is the only load this module has; the dead load belongs to the '
+          'loads screen.',
+        ),
         style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
-            fontSize: 10,
-            height: 1.45,
-            color: context.palette.mutedDeep),
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+          fontSize: 10,
+          height: 1.45,
+          color: context.palette.mutedDeep,
+        ),
       ),
     ];
   }
 
   TextStyle _head() => TextStyle(
-      fontFamily: 'Manrope',
-      fontFamilyFallback: const ['NotoSansArabic'],
-      fontSize: 8.5,
-      letterSpacing: 1.2,
-      fontWeight: FontWeight.w700,
-      color: context.palette.muted);
+    fontFamily: 'Manrope',
+    fontFamilyFallback: const ['NotoSansArabic'],
+    fontSize: 8.5,
+    letterSpacing: 1.2,
+    fontWeight: FontWeight.w700,
+    color: context.palette.muted,
+  );
 
   TextStyle _value() => TextStyle(
-      fontFamily: 'Manrope',
-      fontFamilyFallback: const ['NotoSansArabic'],
-      fontSize: 10.5,
-      color: context.palette.ink,
-      fontFeatures: const [FontFeature.tabularFigures()]);
+    fontFamily: 'Manrope',
+    fontFamilyFallback: const ['NotoSansArabic'],
+    fontSize: 10.5,
+    color: context.palette.ink,
+    fontFeatures: const [FontFeature.tabularFigures()],
+  );
 
   // ------------------------------------------------------------------- why --
 
   List<Widget> _why(LayoutSuggestion? s) {
     if (s == null) {
-      return [Text(tr('No grid yet: the inputs above are not complete.'),
-          style: MTypeSheet.of(context).meta.copyWith(fontFamily: 'Manrope', fontFamilyFallback: const ['NotoSansArabic']))];
+      return [
+        Text(
+          tr('No grid yet: the inputs above are not complete.'),
+          style: MTypeSheet.of(context).meta.copyWith(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+          ),
+        ),
+      ];
     }
     final gov = s.governingPanel;
     return [
@@ -1137,22 +1471,31 @@ class _LayoutScreenState extends State<LayoutScreen> {
       // L/t of table (4-10) that decides whether a deflection calculation can be
       // dropped. cl. 4-4-1-(d) sends the minimum thickness back to chapter six,
       // so the table does not stand in place of the other two.
-      SectionLabel(tr('THICKNESS: THREE CONDITIONS'), trailing: tr('governing panel')),
+      SectionLabel(
+        tr('THICKNESS: THREE CONDITIONS'),
+        trailing: tr('governing panel'),
+      ),
       const SizedBox(height: 6),
       _condition(
         tr('cl 4-4-1-3 · table (4-10), L/t at fy = 420'),
-        s.worstWaiverMm > 0 ? '${s.worstWaiverMm.toStringAsFixed(0)} mm' : tr('not applicable'),
+        s.worstWaiverMm > 0
+            ? '${s.worstWaiverMm.toStringAsFixed(0)} mm'
+            : tr('not applicable'),
         s.waiverFyCorrectionPending
-            ? tr('cl 4-4-1-3(b) prints divide; applied as a multiplier (division reverses the direction) - REVIEW')
+            ? tr(
+                'cl 4-4-1-3(b) prints divide; applied as a multiplier (division reverses the direction) - REVIEW',
+              )
             : s.anyOutsideWaiver
             ? tr('a panel is outside the table: the deflection is calculated')
             : (s.input.slabThicknessMm ?? 0) >= s.worstWaiverMm
-                ? tr('within cl 4-4-1-3 (L/t): this thickness carries it')
-                : trf('{0} mm carries it without a deflection calculation; at {1} mm the deflection is calculated',
-                    [
-                      s.worstWaiverMm.toStringAsFixed(0),
-                      (s.input.slabThicknessMm ?? 0).toStringAsFixed(0),
-                    ]),
+            ? tr('within cl 4-4-1-3 (L/t): this thickness carries it')
+            : trf(
+                '{0} mm carries it without a deflection calculation; at {1} mm the deflection is calculated',
+                [
+                  s.worstWaiverMm.toStringAsFixed(0),
+                  (s.input.slabThicknessMm ?? 0).toStringAsFixed(0),
+                ],
+              ),
       ),
       _condition(
         tr('cl 6-2-1-3-2 · a/divisor'),
@@ -1161,7 +1504,9 @@ class _LayoutScreenState extends State<LayoutScreen> {
       ),
       _condition(
         tr('cl 4-3-1-3-2 · Eq 4-82'),
-        gov == null || !gov.waiverApplies ? '—' : '${gov.eqThicknessMm.toStringAsFixed(0)} mm',
+        gov == null || !gov.waiverApplies
+            ? '—'
+            : '${gov.eqThicknessMm.toStringAsFixed(0)} mm',
         gov != null && gov.shortSpanM >= kCodeSpanLimitM
             ? tr('at or over 6 m the equation is out of its licence')
             : tr('spans under 6 m'),
@@ -1170,7 +1515,9 @@ class _LayoutScreenState extends State<LayoutScreen> {
         Padding(
           padding: const EdgeInsets.only(top: 6),
           child: Text(
-            tr('A panel sits at exactly 6.00 m, where the clause is not consistent: para (a) says under 6 m, para (d) says over 6 m, and the table title says up to 6 m. It is on the limit - check the deflection calculation.'),
+            tr(
+              'A panel sits at exactly 6.00 m, where the clause is not consistent: para (a) says under 6 m, para (d) says over 6 m, and the table title says up to 6 m. It is on the limit - check the deflection calculation.',
+            ),
             style: MTypeSheet.of(context).meta.copyWith(
               fontFamily: 'Manrope',
               fontFamilyFallback: const ['NotoSansArabic'],
@@ -1185,49 +1532,65 @@ class _LayoutScreenState extends State<LayoutScreen> {
       for (final t in s.trials)
         Padding(
           padding: const EdgeInsets.only(bottom: 4),
-          child: Row(children: [
-            SizedBox(
-              width: 54,
-              child: Text('${t.angleDeg.toStringAsFixed(1)}°',
+          child: Row(
+            children: [
+              SizedBox(
+                width: 54,
+                child: Text(
+                  '${t.angleDeg.toStringAsFixed(1)}°',
                   style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['NotoSansArabic'],
-                      fontSize: 10.5,
-                      color: context.palette.inkSoft,
-                      fontFeatures: const [FontFeature.tabularFigures()])),
-            ),
-            Expanded(
-              child: Text(
-                trf('{0} columns', ['${t.columns}']),
-                style: TextStyle(
                     fontFamily: 'Manrope',
                     fontFamilyFallback: const ['NotoSansArabic'],
                     fontSize: 10.5,
-                    fontWeight: (t.angleDeg - s.angleDeg).abs() < 0.05 ? FontWeight.w700 : FontWeight.w400,
-                    color: (t.angleDeg - s.angleDeg).abs() < 0.05 ? MColors.blue500 : context.palette.inkSoft,
-                    fontFeatures: const [FontFeature.tabularFigures()]),
+                    color: context.palette.inkSoft,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
               ),
-            ),
-            Text('${t.longestBayM.toStringAsFixed(2)} m',
-                style: TextStyle(
+              Expanded(
+                child: Text(
+                  trf('{0} columns', ['${t.columns}']),
+                  style: TextStyle(
                     fontFamily: 'Manrope',
                     fontFamilyFallback: const ['NotoSansArabic'],
-                    fontSize: 9.5,
-                    color: context.palette.muted,
-                    fontFeatures: const [FontFeature.tabularFigures()])),
-          ]),
+                    fontSize: 10.5,
+                    fontWeight: (t.angleDeg - s.angleDeg).abs() < 0.05
+                        ? FontWeight.w700
+                        : FontWeight.w400,
+                    color: (t.angleDeg - s.angleDeg).abs() < 0.05
+                        ? MColors.blue500
+                        : context.palette.inkSoft,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
+              Text(
+                '${t.longestBayM.toStringAsFixed(2)} m',
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 9.5,
+                  color: context.palette.muted,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
+          ),
         ),
       const SizedBox(height: 6),
       Text(
-        tr('The grid direction is the one that needs the fewest columns after the spacing limit is applied, among the '
-            'directions of the plot\'s own edges. Every direction tried is listed with what it would cost, so the '
-            'choice can be argued with.'),
+        tr(
+          'The grid direction is the one that needs the fewest columns after the spacing limit is applied, among the '
+          'directions of the plot\'s own edges. Every direction tried is listed with what it would cost, so the '
+          'choice can be argued with.',
+        ),
         style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
-            fontSize: 9.5,
-            height: 1.45,
-            color: context.palette.mutedDeep),
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+          fontSize: 9.5,
+          height: 1.45,
+          color: context.palette.mutedDeep,
+        ),
       ),
       const SizedBox(height: 16),
       SectionLabel(tr('WHY THIS GRID'), trailing: '${s.reasons.length}'),
@@ -1235,43 +1598,51 @@ class _LayoutScreenState extends State<LayoutScreen> {
       for (final r in s.reasons) ...[
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(
-              trf(r.template, r.args),
-              style: TextStyle(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                trf(r.template, r.args),
+                style: TextStyle(
                   fontFamily: 'Manrope',
                   fontFamilyFallback: const ['NotoSansArabic'],
                   fontSize: 11,
                   height: 1.5,
-                  color: context.palette.ink),
-            ),
-            const SizedBox(height: 3),
-            Text(
-              r.source,
-              style: TextStyle(
+                  color: context.palette.ink,
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                r.source,
+                style: TextStyle(
                   fontFamily: 'Manrope',
                   fontFamilyFallback: const ['NotoSansArabic'],
                   fontSize: 8.5,
                   letterSpacing: 0.5,
-                  color: MColors.blue500.withValues(alpha: 0.9)),
-            ),
-          ]),
+                  color: MColors.blue500.withValues(alpha: 0.9),
+                ),
+              ),
+            ],
+          ),
         ),
       ],
       const SizedBox(height: 4),
       SectionLabel(tr('WHAT THIS MODULE DOES NOT DO'), trailing: null),
       const SizedBox(height: 8),
       Text(
-        tr('It does not design a column, a beam, a footing or a slab, and it does not claim the layout is safe: it '
-            'proposes where the supports go and checks each bay against the slab thickness you entered. Column sizes, '
-            'reinforcement, punching and settlement belong to their own modules. Live loads come from the load code, '
-            'which this app does not carry, so the live load is your number, not ours.'),
+        tr(
+          'It does not design a column, a beam, a footing or a slab, and it does not claim the layout is safe: it '
+          'proposes where the supports go and checks each bay against the slab thickness you entered. Column sizes, '
+          'reinforcement, punching and settlement belong to their own modules. Live loads come from the load code, '
+          'which this app does not carry, so the live load is your number, not ours.',
+        ),
         style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
-            fontSize: 10.5,
-            height: 1.5,
-            color: context.palette.inkSoft),
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+          fontSize: 10.5,
+          height: 1.5,
+          color: context.palette.inkSoft,
+        ),
       ),
     ];
   }

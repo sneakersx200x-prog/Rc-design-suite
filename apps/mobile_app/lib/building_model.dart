@@ -252,12 +252,9 @@ class BuildingModel {
   /// spans when he did not, with every setback pushed in. Everything that places
   /// or clips a column reads this, so a column outside the buildable polygon is
   /// not in the model at all.
-  SiteGeometry? get siteGeometry =>
-      _siteGeometry ??= site != null
-          ? SiteGeometry.of(site!)
-          : SiteGeometry.of(
-              SiteModel.rectangle(widthM: widthM, depthM: depthM),
-            );
+  SiteGeometry? get siteGeometry => _siteGeometry ??= site != null
+      ? SiteGeometry.of(site!)
+      : SiteGeometry.of(SiteModel.rectangle(widthM: widthM, depthM: depthM));
   SiteGeometry? _siteGeometry;
 
   /// Openings in the slab (a light well, a shaft). A column inside one is not a
@@ -386,7 +383,6 @@ class BuildingModel {
 
   double get widthM => xSpans.fold(0.0, (a, b) => a + b);
   double get depthM => ySpans.fold(0.0, (a, b) => a + b);
-
 
   /// The floor the columns carry: the buildable area of the site, less the
   /// floor an opening takes out.
