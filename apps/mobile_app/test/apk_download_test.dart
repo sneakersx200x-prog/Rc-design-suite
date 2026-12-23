@@ -48,7 +48,7 @@ void main() {
       var lastTotal = 0;
       try {
         final result = await downloadApk(
-          'http://127.0.0.1:${server.port}/astruct.apk',
+          'http://127.0.0.1:${server.port}/monsha.apk',
           expectedSha256: expected,
           intoPath: tmp.path,
           onProgress: (received, total) {
@@ -64,7 +64,7 @@ void main() {
         expect(lastTotal, bytes.length);
         // Nothing half-written is left beside it.
         expect(
-          File('${tmp.path}/astruct-update.apk.part').existsSync(),
+          File('${tmp.path}/monsha-update.apk.part').existsSync(),
           isFalse,
         );
       } finally {
@@ -83,7 +83,7 @@ void main() {
     final server = await _serve(tampered);
     try {
       final result = await downloadApk(
-        'http://127.0.0.1:${server.port}/astruct.apk',
+        'http://127.0.0.1:${server.port}/monsha.apk',
         expectedSha256: expected,
         intoPath: tmp.path,
         onProgress: (_, _) {},
@@ -92,8 +92,8 @@ void main() {
       expect(result.failure, DownloadFailure.corrupt);
       expect(result.detail, startsWith('sha256 '));
       // The whole point: no installable file survives, and no partial either.
-      expect(File('${tmp.path}/astruct-update.apk').existsSync(), isFalse);
-      expect(File('${tmp.path}/astruct-update.apk.part').existsSync(), isFalse);
+      expect(File('${tmp.path}/monsha-update.apk').existsSync(), isFalse);
+      expect(File('${tmp.path}/monsha-update.apk.part').existsSync(), isFalse);
       expect(tmp.listSync(), isEmpty);
     } finally {
       await server.close(force: true);
@@ -108,7 +108,7 @@ void main() {
       var asked = false;
       try {
         final result = await downloadApk(
-          'http://127.0.0.1:${server.port}/astruct.apk',
+          'http://127.0.0.1:${server.port}/monsha.apk',
           intoPath: tmp.path,
           onProgress: (_, _) => asked = true,
         );
@@ -130,7 +130,7 @@ void main() {
       final server = await _serve(bytes);
       try {
         final first = await downloadApk(
-          'http://127.0.0.1:${server.port}/astruct.apk',
+          'http://127.0.0.1:${server.port}/monsha.apk',
           expectedSha256: expected,
           intoPath: tmp.path,
           onProgress: (_, _) {},
@@ -155,7 +155,7 @@ void main() {
     final server = await _serve(const <int>[], status: 404);
     try {
       final result = await downloadApk(
-        'http://127.0.0.1:${server.port}/astruct.apk',
+        'http://127.0.0.1:${server.port}/monsha.apk',
         expectedSha256: 'a' * 64,
         intoPath: tmp.path,
         onProgress: (_, _) {},
