@@ -19,6 +19,8 @@ import re
 _D = r'[\u0660-\u06690-9]'
 _NUM = _D + r'+(?:[\u066B\u066C.,]' + _D + r'+)*(?:[A-Za-z])?'
 _CLAUSE = r'[\u0660-\u0669]+(?:\s*-\s*[\u0660-\u0669]+)+(?:\s*-\s*[\u0621-\u064A])?'
+# the printed shape of the same reference: the item letter leads (ج-١-١-٢-٥-٦).
+_CLAUSE_PRINTED = r'[\u0621-\u064A\u0640]{1,2}\s*-\s*[\u0660-\u0669]+(?:\s*-\s*[\u0660-\u0669]+)+'
 _LAT = r'[A-Za-z][A-Za-z0-9_./^+=<>*()\u00b7\u00b2\u03c6-]*'
 _OP = r'(?:×|÷|\+|−|-|·|=|≈|≤|≥|<|>|\*|/|\^)'
 _ATOM = r'(?:' + _NUM + r'|' + _LAT + r')'
@@ -28,7 +30,7 @@ _DIA = r'(?:' + _NUM + r'\s*[\u03c6\u03a6]\s*' + _NUM + r'|' + _NUM + r'\s*[\u03
 # two number runs, so a renderer splits the count from the diameter and parks the Phi
 # against the neighbouring unit. The three-glyph form must come first in the alternation.
 
-TOK = re.compile('|'.join([_CLAUSE, _EXPR, _DIA, _LAT]))
+TOK = re.compile('|'.join([_CLAUSE, _CLAUSE_PRINTED, _EXPR, _DIA, _LAT]))
 
 _PAGE = re.compile(r'\u0635\.\s*')
 
