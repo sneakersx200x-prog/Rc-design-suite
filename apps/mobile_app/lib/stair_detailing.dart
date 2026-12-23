@@ -101,10 +101,16 @@ class StairCheck {
     required this.passes,
     required this.detail,
     required this.source,
+    this.unverified = false,
   });
 
   final String name;
   final bool passes;
+
+  /// True when the number behind the check rests on something the app has not
+  /// read. The check then reads REVIEW whatever the arithmetic says: a value
+  /// from an unconfirmed clause is not a pass.
+  final bool unverified;
 
   /// What was compared, both numbers in it.
   final String detail;
@@ -475,6 +481,7 @@ class StairDetailer {
     checks.add(
       StairCheck(
         name: 'Landing bars anchored into their support',
+        unverified: true,
         passes: availableIntoSupport + 1e-6 >= ld,
         detail: availableIntoSupport + 1e-6 >= ld
             ? '${availableIntoSupport.toStringAsFixed(0)} mm available '
@@ -484,7 +491,10 @@ class StairDetailer {
             : '${availableIntoSupport.toStringAsFixed(0)} mm available against '
                   '${ld.toStringAsFixed(0)} mm of L_d. The least that passes: '
                   '$fix',
-        source: 'Eq 4-66 (4-50): L_d is developed from the support face',
+        source:
+            'Eq 4-66 (4-50): L_d is developed from the support face. REVIEW: '
+            'gamma_s 1.15 and gamma_c 1.5 match the workbook, and the clause '
+            'stating them has not been read',
       ),
     );
     checks.add(
@@ -503,11 +513,15 @@ class StairDetailer {
     checks.add(
       StairCheck(
         name: 'Anchorage into the landing',
+        unverified: true,
         passes: landing + 1e-6 >= ld,
         detail:
             '${landing.toStringAsFixed(0)} mm of landing available, '
             '${ld.toStringAsFixed(0)} mm of L_d needed',
-        source: 'Eq 4-66 (4-50), minimum item ج (4-51)',
+        source:
+            'Eq 4-66 (4-50), minimum item ج (4-51). REVIEW: gamma_s 1.15 and '
+            'gamma_c 1.5 match the workbook, and the clause stating them has '
+            'not been read',
       ),
     );
     checks.add(

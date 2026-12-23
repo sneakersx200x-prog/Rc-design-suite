@@ -83,4 +83,23 @@ void main() {
     expect(r.minThicknessAbsoluteMm, closeTo(120, 1e-9));
     expect(r.minThicknessMm, greaterThanOrEqualTo(120));
   });
+
+  typesAndLd();
+}
+
+// The saw-tooth stair: a different section, so a different weight.
+void typesAndLd() {
+  test('a saw-tooth weighs the steps, not the slope plus fill', () {
+    const waist = StairInput();
+    final saw = StairInput(type: StairType.sawTooth);
+    final w1 = StairEngine.run(waist).selfWeightKnm2;
+    final w2 = StairEngine.run(saw).selfWeightKnm2;
+    // t = 150, S = 347.3, T = 300: 24 x 0.150 x 347.3 / 300 = 4.17
+    expect(w2, closeTo(4.17, 0.01));
+    expect(w2, lessThan(w1));
+    expect(
+      StairEngine.run(saw).momentKnmPerM,
+      lessThan(StairEngine.run(waist).momentKnmPerM),
+    );
+  });
 }

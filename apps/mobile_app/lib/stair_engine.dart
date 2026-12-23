@@ -15,6 +15,15 @@ enum StairRestraint { simplySupported, continuousOneEnd, continuousBothEnds }
 /// absolute minimum thickness: 80 mm static, 120 mm dynamic.
 enum StairLoading { static, dynamic }
 
+/// What kind of stair the flight is.
+///
+/// A waist slab is one plate on the slope with the steps built over it. A
+/// saw-tooth stair is not that: the steps are the structure, the soffit runs
+/// along the undersides of the steps, and its weight is counted per step, not
+/// per metre of slope. The two are different sections with different weights,
+/// so they are two types and not one type with a flag.
+enum StairType { waistSlab, sawTooth }
+
 class StairInput {
   const StairInput({
     this.goingMm = 300,
@@ -33,6 +42,7 @@ class StairInput {
     this.barMm = 12,
     this.coverMm = 20,
     this.landingBeam = false,
+    this.type = StairType.waistSlab,
   });
 
   final double goingMm, riserMm;
@@ -47,6 +57,9 @@ class StairInput {
   /// reference says one is always there, whether or not it carries stair load;
   /// the default is false so the screen fails until it is confirmed.
   final bool landingBeam;
+
+  /// Waist slab or saw-tooth. The weight rule is what differs.
+  final StairType type;
 
   StairInput copyWith({
     double? goingMm,
@@ -65,6 +78,7 @@ class StairInput {
     double? barMm,
     double? coverMm,
     bool? landingBeam,
+    StairType? type,
   }) => StairInput(
     goingMm: goingMm ?? this.goingMm,
     riserMm: riserMm ?? this.riserMm,
@@ -82,6 +96,7 @@ class StairInput {
     barMm: barMm ?? this.barMm,
     coverMm: coverMm ?? this.coverMm,
     landingBeam: landingBeam ?? this.landingBeam,
+    type: type ?? this.type,
   );
 
   Map<String, dynamic> toJson() => {
@@ -101,6 +116,7 @@ class StairInput {
     'barMm': barMm,
     'coverMm': coverMm,
     'landingBeam': landingBeam,
+    'type': type.name,
   };
 
   static StairInput fromJson(Map<String, dynamic> j) => StairInput(
@@ -126,6 +142,10 @@ class StairInput {
     barMm: (j['barMm'] as num?)?.toDouble() ?? 12,
     coverMm: (j['coverMm'] as num?)?.toDouble() ?? 20,
     landingBeam: j['landingBeam'] == true,
+    type: StairType.values.firstWhere(
+      (e) => e.name == j['type'],
+      orElse: () => StairType.waistSlab,
+    ),
   );
 }
 
@@ -211,7 +231,19 @@ class StairEngine {
     final tAbs = i.loading == StairLoading.static ? 80.0 : 120.0;
     final tMin = math.max(tFromSpan, tAbs);
 
-    final selfWeight = 24 * (i.thicknessMm / 1000 * factor + i.riserMm / 2000);
+    // The waist slab weighs its inclined thickness plus half a rise of concrete
+    // over it. The saw-tooth has no fill: its weight is the average thickness
+    // along the slope, per step, which per square metre of plan is
+    // t_av * S / T where S is the slope length of one step.
+    final stepLengthMm = math.sqrt(
+      i.goingMm * i.goingMm + i.riserMm * i.riserMm,
+    );
+    final selfWeight = switch (i.type) {
+      StairType.waistSlab =>
+        24 * (i.thicknessMm / 1000 * factor + i.riserMm / 2000),
+      StairType.sawTooth =>
+        24 * (i.thicknessMm / 1000) * stepLengthMm / i.goingMm,
+    };
     final dead = selfWeight + i.finishesKnm2;
     final wu = 1.4 * dead + 1.6 * i.liveKnm2;
     final coeffAllowed = i.liveKnm2 <= dead && i.goingsPerFlight > 0;

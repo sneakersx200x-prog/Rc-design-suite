@@ -96,6 +96,7 @@ void main() {
   });
 
   stacked();
+  ld();
 }
 
 // The stacked-flight clearance is computed per case, not a constant, and the
@@ -142,5 +143,27 @@ void stacked() {
     expect(check.passes, isFalse);
     expect(check.detail, contains('450'));
     expect(check.detail, contains(d.ldMm.toStringAsFixed(0)));
+  });
+}
+
+// The development length is a computed number, and it says REVIEW while its
+// basis is unconfirmed.
+void ld() {
+  test('L_d moves with fcu and with fy', () {
+    final a = _detail(null, const StairInput(fcu: 25, fy: 400));
+    final b = _detail(null, const StairInput(fcu: 35, fy: 400));
+    final c = _detail(null, const StairInput(fcu: 25, fy: 500));
+    expect(b.ldMm, lessThan(a.ldMm), reason: 'stronger concrete bonds better');
+    expect(c.ldMm, greaterThan(a.ldMm), reason: 'stronger steel needs more');
+  });
+
+  test('an unconfirmed basis reads REVIEW, not a pass', () {
+    final d = _detail();
+    final anchorage = d.checks.where((c) => c.name.contains('Anchorage'));
+    expect(anchorage, isNotEmpty);
+    for (final c in anchorage) {
+      expect(c.unverified, isTrue, reason: c.name);
+      expect(c.source, contains('REVIEW'));
+    }
   });
 }

@@ -436,22 +436,51 @@ class _StairsScreenState extends State<StairsScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Icon(
-                c.passes ? Icons.check_circle : Icons.error,
+                c.passes
+                    ? (c.unverified ? Icons.help : Icons.check_circle)
+                    : Icons.error,
                 size: 15,
-                color: c.passes ? MColors.pass : MColors.fail,
+                color: c.passes
+                    ? (c.unverified ? MColors.review : MColors.pass)
+                    : MColors.fail,
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      tr(c.name),
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: context.palette.ink,
-                      ),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            tr(c.name),
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: context.palette.ink,
+                            ),
+                          ),
+                        ),
+                        if (c.unverified)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 1,
+                            ),
+                            decoration: BoxDecoration(
+                              color: MColors.review.withValues(alpha: 0.16),
+                              borderRadius: BorderRadius.circular(5),
+                            ),
+                            child: Text(
+                              'REVIEW',
+                              style: TextStyle(
+                                fontSize: 8,
+                                fontWeight: FontWeight.w800,
+                                color: MColors.review,
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                     Text(
                       '${tr(c.detail)}\n${tr(c.source)}',
@@ -760,6 +789,36 @@ class _StairsScreenState extends State<StairsScreen> {
         base.coverMm,
         (v) => _setBase(base.copyWith(coverMm: v)),
         'mm',
+      ),
+      Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                tr('Stair type'),
+                style: TextStyle(fontSize: 11, color: context.palette.mutedDeep),
+              ),
+            ),
+            SegmentedButton<StairType>(
+              segments: [
+                ButtonSegment(
+                  value: StairType.waistSlab,
+                  label: Text(tr('Waist'), style: const TextStyle(fontSize: 10)),
+                ),
+                ButtonSegment(
+                  value: StairType.sawTooth,
+                  label: Text(
+                    tr('Saw-tooth'),
+                    style: const TextStyle(fontSize: 10),
+                  ),
+                ),
+              ],
+              selected: {base.type},
+              onSelectionChanged: (v) => _setBase(base.copyWith(type: v.first)),
+            ),
+          ],
+        ),
       ),
       Padding(
         padding: const EdgeInsets.only(bottom: 8),
