@@ -108,8 +108,46 @@ double ldMinimumMm({required double phiMm, required BarSurface surface}) =>
       BarSurface.deformed => math.max(40 * phiMm, 300),
     };
 
+/// Table (4-9)'s multiple of φ for a deformed bar in tension at f_y 400, for a
+/// given f_cu. THE MULTIPLES BELOW ARE TRANSCRIBED, NOT YET READ AT SOURCE: the
+/// page itself has not been in hand, so this is the transcribed table and not
+/// the printed one. The floor it builds is only as good as those numbers. A grade between two tabulated ones takes the next lower grade's
+/// multiple, which is the larger of the two and so the safe side; below the
+/// first grade the first multiple stands, above the last the last.
+double table49MultipleTension(double fcu) {
+  if (fcu <= kTable49DeformedTension.first.$1) {
+    return kTable49DeformedTension.first.$2;
+  }
+  if (fcu >= kTable49DeformedTension.last.$1) {
+    return kTable49DeformedTension.last.$2;
+  }
+  for (var i = 0; i < kTable49DeformedTension.length - 1; i++) {
+    final (grade, multiple) = kTable49DeformedTension[i];
+    final (nextGrade, _) = kTable49DeformedTension[i + 1];
+    if (fcu >= grade && fcu < nextGrade) return multiple;
+  }
+  return kTable49DeformedTension.last.$2;
+}
+
+/// Table (4-9) as a length: the multiple of φ for this bar, with the table's own
+/// footnote on hooks (a hooked deformed bar takes 0.75 of the table), scaled off
+/// f_y 400 where the bar's steel differs. The table is the code's tabulation and
+/// Eq [4-66] lands under it at the low grades (59.5 against 60 at f_cu 20, 53.3
+/// against 55 at 25, 48.6 against 50 at 30), so the table is the floor and the
+/// equation can only add to it.
+double table49LengthMm({
+  required double phiMm,
+  required double fy,
+  required double fcu,
+  BarEnd end = BarEnd.straight,
+}) =>
+    table49MultipleTension(fcu) *
+    phiMm *
+    (end == BarEnd.straight ? 1.0 : 0.75) *
+    (fy / 400);
+
 /// The development length a bar is actually given: the equation's answer, never
-/// below the surface's floor.
+/// below the surface's floor and never below the code's own table.
 double developmentLengthMm({
   required double phiMm,
   required double fy,
@@ -131,17 +169,27 @@ double developmentLengthMm({
     gammaS: gammaS,
     gammaC: gammaC,
   );
-  return math.max(fromEq, ldMinimumMm(phiMm: phiMm, surface: surface));
+  // Table (4-9) is tabulated for a deformed bar in tension only. For a plain
+  // bar the equation's beta is 1.00 against the deformed 0.75, so the equation
+  // is already the larger of the two and the table adds nothing.
+  final fromTable = surface == BarSurface.deformed && tension
+      ? table49LengthMm(phiMm: phiMm, fy: fy, fcu: fcu, end: end)
+      : 0.0;
+  return math.max(
+    math.max(fromEq, fromTable),
+    ldMinimumMm(phiMm: phiMm, surface: surface),
+  );
 }
 
-/// Item ج on 4-58: a tension lap is 1.5 L_d when the steel at the section is
-/// less than twice what is required, or when more than half of it is spliced
-/// there. Otherwise the lap is L_d.
+/// Item ج of 4-2-5-4-1 on 4-58: a tension lap is 1.3 L_d when the steel at the
+/// section is less than twice what is required, or when more than half of it is
+/// spliced there. Otherwise the lap is L_d. The 1.3 is read at 4x on the 2025
+/// copy; an earlier reading of 1.5 was wrong.
 double tensionLapMm({
   required double ldMm,
   required bool lessThanTwiceRequired,
   required bool moreThanHalfSpliced,
-}) => lessThanTwiceRequired || moreThanHalfSpliced ? 1.5 * ldMm : ldMm;
+}) => lessThanTwiceRequired || moreThanHalfSpliced ? 1.3 * ldMm : ldMm;
 
 /// Item د on 4-58: compression laps may all be made at one section, and the lap
 /// is the compression development length.
@@ -155,10 +203,12 @@ bool lapsPermitted({required bool axialTension}) => !axialTension;
 double maxSplicedBarSpacingMm({required double lapMm}) =>
     math.min(150, 0.20 * lapMm);
 
-/// Table (4-9) on 4-53: L_d as a multiple of φ at η = 1.0, deformed bars in
-/// tension, by fcu. The table is the cross-check on Eq [4-66], not the
-/// implementation: the equation is what the app computes, and the test asserts
-/// the two agree at every grade the table covers.
+/// Table (4-9) on 4-53 as transcribed: L_d as a multiple of φ at η = 1.0,
+/// deformed bars in tension, by fcu. Transcribed, not read at source. The app
+/// treats it as a floor: Eq [4-66] lands under it at f_cu 20, 25 and 30 by up to
+/// 2.8 percent, so a bar given the equation's answer alone would be under the
+/// table as transcribed. When the printed page is read, these numbers are what
+/// has to be checked against it first.
 const List<(double, double)> kTable49DeformedTension = [
   (20, 60),
   (25, 55),

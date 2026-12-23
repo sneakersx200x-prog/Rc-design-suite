@@ -18,10 +18,10 @@ import 'column_convergence.dart';
 import 'combined_footing_engine.dart';
 import 'design/bar_schedule_table.dart';
 import 'design/tokens.dart';
-import 'footings_project.dart';
-import 'pile_cap_project.dart';
+import 'footing_engine.dart';
 import 'l10n.dart';
 import 'loads_engine.dart';
+import 'pile_cap_engine.dart';
 import 'slab_engine.dart';
 import 'slab_two_way.dart';
 import 'wall_engine.dart';
@@ -68,17 +68,54 @@ class _ScheduleSet {
     ...others,
   ];
 
-  double get totalKg => all.fold(0.0, (a, s) => a + s.totalKg);
-  int get uncountedRows =>
-      all.fold(0, (a, s) => a + s.rows.where((r) => !r.counted).length);
-  int get countedRows => all.fold(0, (a, s) => a + s.countedRows);
+  /// The elements the app designs from a sample or a default input. They are
+  /// not this building's, so they are not in its list and not in its steel
+  /// figure: they print under it, in their own block, with their own total and
+  /// a heading that says they are not counted. A sample cap in the same list as
+  /// the building's own footings is a quantity error waiting to be priced.
+  List<ElementSchedule> get sample =>
+      all.where((s) => s.gap == GapKind.sampleInput).toList();
 
-  /// Elements whose own design comes from a sample or a default input.
-  int elementsWithGap(GapKind g) => all.where((s) => s.gap == g).length;
+  /// Everything the page counts as this building's: the element list without
+  /// the sample elements.
+  List<ElementSchedule> get building =>
+      all.where((s) => s.gap != GapKind.sampleInput).toList();
+
+  double get totalKg => building.fold(0.0, (a, s) => a + s.totalKg);
+
+  /// The steel in the sample block, kg. Never added to [totalKg].
+  double get sampleKg => sample.fold(0.0, (a, s) => a + s.totalKg);
+
+  /// Elements with at least one counted row: the ones the figure is made of.
+  int get countedElements =>
+      building.where((e) => e.rows.any((r) => r.counted)).length;
+
+  /// Elements the app designs but whose engine chose no bar for their steel,
+  /// and elements that are an allowance rather than a member. They are the
+  /// remainder of the building's list once the counted and the gapped are taken
+  /// out, so the strip's figures always add up to [building]'s length.
+  int get noBarCallElements =>
+      building.where((e) => e.gap == null && !e.rows.any((r) => r.counted)).length;
+
+  /// The marks of the elements that carry no count yet, for the line under the
+  /// figure that says what it is not.
+  String get uncountedMarks => building
+      .where((e) => !e.rows.any((r) => r.counted))
+      .map((e) => e.code)
+      .join(', ');
+
+  int get uncountedRows =>
+      building.fold(0, (a, s) => a + s.rows.where((r) => !r.counted).length);
+  int get countedRows => building.fold(0, (a, s) => a + s.countedRows);
+
+  /// Elements of this building whose own design carries this gap. The sample
+  /// elements are counted on their own, in [sample], so the strip's figures
+  /// describe the building and nothing else.
+  int elementsWithGap(GapKind g) => building.where((s) => s.gap == g).length;
 
   /// Rows that say, in their own kind, why they carry no number.
   int rowsWithGap(GapKind g) =>
-      all.fold(0, (a, s) => a + s.rows.where((r) => r.gap == g).length);
+      building.fold(0, (a, s) => a + s.rows.where((r) => r.gap == g).length);
 }
 
 class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
@@ -95,9 +132,11 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
     });
   }
 
-  /// The set. No workbook is read here: the combined footing's element stays
-  /// SAMPLE INPUT, because the app holds no file to take it from.
-  Future<_ScheduleSet> _build() async => _buildScheduleSet(null, null);
+  /// The set. No workbook is read here: the app no longer carries a reader, so
+  /// the combined footing's element stays SAMPLE INPUT and no column lap is
+  /// taken from a sheet. The lap is the code's own and it moves with the bar.
+  Future<_ScheduleSet> _build() async =>
+      _buildScheduleSet(null, null);
 
   @override
   Widget build(BuildContext context) {
@@ -144,6 +183,7 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
                 ..._section(tr('Walls'), set.walls),
                 ..._section(tr('Combined footings'), set.combined),
                 ..._section(tr('Not counted'), set.others),
+                _sampleBlock(set),
                 const SizedBox(height: 8),
                 _closingNote(),
               ],
@@ -184,9 +224,13 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
             spacing: 18,
             runSpacing: 6,
             children: [
-              _stat(tr('Elements'), '${set.all.length}'),
-              _stat(tr('Bars counted'), '${set.countedRows}'),
-              _stat(tr('Not counted'), '${set.uncountedRows}'),
+              // A partition of the building's own list, not a mix of element
+              // and row counts: counted + no bar call + not built yet + not in
+              // either is exactly the number of elements, and a reader can add
+              // the four up and land on it.
+              _stat(tr('Elements'), '${set.building.length}'),
+              _stat(tr('Counted'), '${set.countedElements}'),
+              _stat(tr('No bar call'), '${set.noBarCallElements}'),
               _stat(
                 tr('Not built yet'),
                 '${set.elementsWithGap(GapKind.notBuiltYet)}',
@@ -195,17 +239,75 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
                 tr('Not in either'),
                 '${set.elementsWithGap(GapKind.notInEither)}',
               ),
-              _stat(tr('No bar call'), '${set.rowsWithGap(GapKind.noBarCall)}'),
+              // The sample elements are not in the list above and not in the
+              // steel figure; the chip stays so the block below is findable.
+              _stat(tr('Sample input'), '${set.sample.length}'),
+              // Not a project total: the walls and the stair carry no weight
+              // yet, so the figure says how many elements it is made of and the
+              // page never prints the word TOTAL against it.
+              // What has been counted, not what the building's steel is: the
+              // stair, the walls and the rest are not in it yet, and the label
+              // says so rather than letting the number pass for a total.
               _stat(
-                tr('Sample input'),
-                '${set.elementsWithGap(GapKind.sampleInput)}',
+                tr('Counted so far'),
+                '${set.totalKg.toStringAsFixed(1)} kg - '
+                    '${tr('elements counted')} ${set.countedElements} '
+                    '${tr('of')} ${set.building.length}',
               ),
+              // The figure an engineer buys with: the same steel with his own
+              // waste percentage on it. Named as the allowance, never folded into
+              // the rows above, so the two numbers are told apart at a glance.
               _stat(
-                tr('Steel in these rows'),
-                '${set.totalKg.toStringAsFixed(1)} kg',
+                tr('With his 8% waste'),
+                '${(set.totalKg * 1.08).toStringAsFixed(1)} kg',
               ),
             ],
           ),
+          // The figure above is what has been counted, and this says what it is
+          // not: the elements with no count yet, by name, so nobody prices it as
+          // the building's steel.
+          if (set.uncountedMarks.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              sym(
+                trf(
+                  'This is the steel that has been counted, not the building\'s steel: {0} of {1} elements carry no count yet ({2})',
+                  [
+                    '${set.building.length - set.countedElements}',
+                    '${set.building.length}',
+                    set.uncountedMarks,
+                  ],
+                ),
+              ),
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 10.5,
+                fontWeight: FontWeight.w700,
+                color: context.palette.ink,
+              ),
+            ),
+          ],
+          // The figure above is the building's, and this says so in words: the
+          // sample elements' steel is not in it, and where it went instead.
+          if (set.sample.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              sym(
+                trf(
+                  'total excludes {0} sample elements: their {1} kg is printed in the block under the list, not counted here',
+                  ['${set.sample.length}', set.sampleKg.toStringAsFixed(1)],
+                ),
+              ),
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 10.5,
+                fontWeight: FontWeight.w700,
+                color: context.palette.ink,
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -237,7 +339,10 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
   );
 
   List<Widget> _section(String title, List<ElementSchedule> schedules) {
-    if (schedules.isEmpty) return const [];
+    // A sample element is not one of this building's, so no family section can
+    // carry it: it prints in the block at the end, under its own heading.
+    final shown = schedules.where((s) => s.gap != GapKind.sampleInput).toList();
+    if (shown.isEmpty) return const [];
     return [
       Row(
         children: [
@@ -254,7 +359,7 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
           ),
           const SizedBox(width: 8),
           Text(
-            sym('${schedules.length}'),
+            sym('${shown.length}'),
             style: TextStyle(
               fontFamily: 'Manrope',
               fontFamilyFallback: const ['NotoSansArabic'],
@@ -269,9 +374,71 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
         ],
       ),
       const SizedBox(height: 8),
-      for (final s in schedules) ScheduleBlock(schedule: s, dense: true),
+      for (final s in shown) ScheduleBlock(schedule: s, dense: true),
       const SizedBox(height: 8),
     ];
+  }
+
+  /// The sample elements, under the building's list and cut off from it by a
+  /// line: not this building, not counted, and their total never added to the
+  /// figure above.
+  Widget _sampleBlock(_ScheduleSet set) {
+    final sample = set.sample;
+    if (sample.isEmpty) return const SizedBox.shrink();
+    return Container(
+      margin: const EdgeInsets.only(top: 16),
+      padding: const EdgeInsets.only(top: 12),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: context.palette.ink, width: 1.2)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            tr('NOT IN THIS BUILDING - SAMPLE INPUT, NOT COUNTED'),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 11,
+              letterSpacing: 1.2,
+              fontWeight: FontWeight.w700,
+              color: context.palette.ink,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            sym(
+              trf('{0} sample elements, {1} kg - not in the figure above', [
+                '${sample.length}',
+                set.sampleKg.toStringAsFixed(1),
+              ]),
+            ),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 10.5,
+              fontWeight: FontWeight.w700,
+              color: context.palette.ink,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            tr(
+              'These are the app\'s sample or default inputs, not elements of this building. His file carries their sheets and their screens read them; this schedule does not read those cells yet, so these bars are the engine\'s answer for the sample and are not priced against this building.',
+            ),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 10,
+              height: 1.45,
+              color: context.palette.muted,
+            ),
+          ),
+          const SizedBox(height: 8),
+          for (final s in sample) ScheduleBlock(schedule: s, dense: true),
+        ],
+      ),
+    );
   }
 
   /// Built from [GapKind] itself, so the legend cannot describe a label the rows
@@ -296,182 +463,230 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
 List<ElementSchedule> scheduleElementsForTest() =>
     _buildScheduleSet(null, null).all;
 
+/// The same set's two halves, for the test that holds them apart.
+@visibleForTesting
+List<ElementSchedule> buildingElementsForTest() =>
+    _buildScheduleSet(null, null).building;
+
+@visibleForTesting
+List<ElementSchedule> sampleElementsForTest() =>
+    _buildScheduleSet(null, null).sample;
+
+@visibleForTesting
+double setTotalKgForTest() => _buildScheduleSet(null, null).totalKg;
+
+@visibleForTesting
+double setSampleKgForTest() => _buildScheduleSet(null, null).sampleKg;
+
 _ScheduleSet _buildScheduleSet(
   CombinedFootingInput? fromFile,
-  String? fromCells, {
-  BuildingModel? modelOverride,
-  LoadsResult? loadsOverride,
-}) {
-  // The project's own building and the project's own loads. This page used to
-  // design a default 15 x 12, five-storey, 3.1 m building with the workbook's
-  // reference loads, so the bill it printed was for a building nobody in the
-  // room had entered.
-  final loads =
-      loadsOverride ??
-      computeLoads(
-        AppState.instance.project == null
-            ? referenceLoadsInputs()
-            : AppState.instance.loadsInputs,
-      );
-  final model =
-      modelOverride ??
-      (AppState.instance.project == null
-          ? BuildingModel(designLoadKnm2: loads.ultimate)
-          : AppState.instance.model);
-  final thicknessMm = model.slabThicknessM * 1000;
+  String? fromCells,
+) {
+    final loads = computeLoads(referenceLoadsInputs());
+    final model = BuildingModel(designLoadKnm2: loads.ultimate);
+    final thicknessMm = model.slabThicknessM * 1000;
 
-  final slabs = <ElementSchedule>[];
-  for (final p in model.panels) {
-    final lx = p.x1 - p.x0;
-    final ly = p.y1 - p.y0;
-    final long = lx > ly ? lx : ly;
-    final short = lx > ly ? ly : lx;
-    if (short <= 0) {
-      slabs.add(
-        notDesignedElementSchedule(
-          'slab panel',
-          p.id,
-          note: trf(
-            'the app has no slab panel design yet for this panel, so there is nothing to '
-            'count; his workbook designs slab systems on {0}, so this is a gap in the app',
-            ['البلاطات Slabs'],
+    final slabs = <ElementSchedule>[];
+    for (final p in model.panels) {
+      final lx = p.x1 - p.x0;
+      final ly = p.y1 - p.y0;
+      final long = lx > ly ? lx : ly;
+      final short = lx > ly ? ly : lx;
+      if (short <= 0) {
+        slabs.add(
+          notDesignedElementSchedule(
+            'slab panel',
+            p.id,
+            note: trf(
+              'the app has no slab panel design yet for this panel, so there is nothing to '
+              'count; his workbook designs slab systems on {0}, so this is a gap in the app',
+              ['البلاطات Slabs'],
+            ),
           ),
-        ),
-      );
-      continue;
-    }
-    if (long / short >= 2) {
-      // A one-way panel: the one-way engine designs it, and its steel per metre
-      // becomes a bar call through the app's own slab chooser.
-      final oneWay = designOneWayPanel(
-        spanM: short,
-        otherSpanM: long,
-        wu: loads.ultimate,
+        );
+        continue;
+      }
+      if (long / short >= 2) {
+        // A one-way panel: the one-way engine designs it, and its steel per metre
+        // becomes a bar call through the app's own slab chooser.
+        final oneWay = designOneWayPanel(
+          spanM: short,
+          otherSpanM: long,
+          wu: loads.ultimate,
+          fcu: 30,
+          fy: 400,
+          thickness: thicknessMm,
+          cover: 20,
+          barDiameter: 10,
+          continuity: 1,
+        );
+        slabs.add(
+          oneWayPanelSchedule(
+            oneWay,
+            shortSpan: short,
+            longSpan: long,
+            code: p.id,
+          ),
+        );
+        continue;
+      }
+      final design = designTwoWaySolid(
+        shortSpan: short,
+        longSpan: long,
+        wuKnm2: loads.ultimate,
+        wDeadKnm2: loads.deadFloor,
+        wLiveKnm2: loads.liveFloor,
         fcu: 30,
         fy: 400,
-        thickness: thicknessMm,
-        cover: 20,
-        barDiameter: 10,
-        continuity: 1,
+        coverMm: 20,
+        barMm: 10,
+        shortContinuity: 1,
+        longContinuity: 1,
+        thicknessOverrideMm: thicknessMm,
       );
-      slabs.add(
-        oneWayPanelSchedule(
-          oneWay,
-          shortSpan: short,
-          longSpan: long,
-          code: p.id,
-        ),
-      );
-      continue;
+      slabs.add(slabElementSchedule(design, code: p.id));
     }
-    final design = designTwoWaySolid(
-      shortSpan: short,
-      longSpan: long,
-      wuKnm2: loads.ultimate,
-      wDeadKnm2: loads.deadFloor,
-      wLiveKnm2: loads.liveFloor,
-      fcu: 30,
-      fy: 400,
-      coverMm: 20,
-      barMm: 10,
-      shortContinuity: 1,
-      longContinuity: 1,
-      thicknessOverrideMm: thicknessMm,
+
+    final beams = <ElementSchedule>[];
+    for (final line in model.beamLines) {
+      beams.addAll(
+        beamElementSchedules(model, line, designBeamLineWithLoads(model, line)),
+      );
+    }
+
+    final columns = <ElementSchedule>[];
+    for (final g in convergeColumns(model).design.groups) {
+      columns.add(
+      columnElementSchedule(g),
     );
-    slabs.add(slabElementSchedule(design, code: p.id));
-  }
+    }
 
-  final beams = <ElementSchedule>[];
-  for (final line in model.beamLines) {
-    beams.addAll(
-      beamElementSchedules(model, line, designBeamLineWithLoads(model, line)),
-    );
-  }
+    // The footings are the model's own: one per active column location, from
+    // that column's ground group. No file, no sample set.
+    final footings = <ElementSchedule>[];
+    final footingDesign = footingsForModel(model);
+    for (final f in footingDesign.results) {
+      footings.add(footingElementSchedule(footingDesign.config, f));
+    }
+    if (footingDesign.results.isEmpty) {
+      footings.add(noFootingsInModelSchedule());
+    }
 
-  final columns = <ElementSchedule>[];
-  for (final g in convergeColumns(
-    model,
-    overrides: AppState.instance.columnOverrides,
-  ).design.groups) {
-    columns.add(columnElementSchedule(g));
-  }
+    final capInput = PileCapInput.sampleCap();
+    final caps = <ElementSchedule>[
+      pileCapElementSchedule(capInput, designPileCap(capInput)),
+    ];
 
-  // The footings are the list the footings screen edits - one source, so the
-  // page and the screen cannot disagree. The model seeding that list is later
-  // work; until it lands the engineer's own columns are the input.
-  final footings = <ElementSchedule>[];
-  final footingDesign = FootingsProject.shared.design();
-  for (final f in footingDesign.results) {
-    footings.add(footingElementSchedule(footingDesign.config, f));
-  }
-  if (footingDesign.results.isEmpty) {
-    footings.add(noFootingsInModelSchedule());
-  }
-
-  // The cap is the app's own too, from the same numbers the cap screen edits.
-  final capProject = PileCapProject.shared;
-  final caps = <ElementSchedule>[
-    pileCapElementSchedule(capProject.input, capProject.design()),
-  ];
-
-  // The project's walls, and nothing when it has none: the demo rows are what
-  // the walls screen opens on, and printing them here was a page of a building
-  // that does not exist.
-  final wallRows = projectWalls();
-  final walls = <ElementSchedule>[
-    if (wallRows == null)
-      noWallsInProjectSchedule()
-    else
-      for (final w in designWalls(wallRows, demoWallConfig))
+    final walls = <ElementSchedule>[
+      for (final w in designWalls(projectWalls() ?? demoWalls, demoWallConfig))
         wallElementSchedule(w),
-  ];
+    ];
 
-  final combined = <ElementSchedule>[
-    combinedFootingElementSchedule(
-      CombinedFootingDesign(fromFile ?? const CombinedFootingInput()),
-      fromCells: fromCells,
-    ),
-  ];
+    final combined = <ElementSchedule>[
+      combinedFootingElementSchedule(
+        CombinedFootingDesign(const CombinedFootingInput()),
+      ),
+    ];
 
-  final others = <ElementSchedule>[
-    notDesignedElementSchedule(
-      'hollow-block slab',
-      'HB1',
-      note:
-          'the app has no hollow-block slab design yet, so there is nothing to count; his '
-          'workbook designs it on tab 6 «البلاطات Slabs», one of the four slab systems it '
-          'branches on, so this is a gap in the app, not a feature the product never had',
-    ),
-    notDesignedElementSchedule(
-      'waffle slab',
-      'WF1',
-      note:
-          'the app has no waffle slab design yet, so there is nothing to count; his workbook '
-          'designs it on tab 6 «البلاطات Slabs», one of the four slab systems it branches '
-          'on, so this is a gap in the app, not a feature the product never had',
-    ),
-    stairGapSchedule(),
-    notDesignedElementSchedule(
-      'tank',
-      'TK1',
-      gap: GapKind.notInEither,
-      note:
-          'neither product designs a tank: his workbook has no tank design sheet at all, '
-          'only an isolated calculator inside tab 23 «Engineering Formula Library» whose '
-          'own header says it reads from and feeds nothing (tab 26 «Chart» displays it and '
-          'tab 16 «القطاعات Sections» draws it). There is nothing to schedule in either '
-          'product, and no number is invented for it',
-    ),
-  ];
+    final others = <ElementSchedule>[
+      notDesignedElementSchedule(
+        'hollow-block slab',
+        'HB1',
+        note:
+            'the app has no hollow-block slab design yet, so there is nothing to count; his '
+            'workbook designs it on tab 6 «البلاطات Slabs», one of the four slab systems it '
+            'branches on, so this is a gap in the app, not a feature the product never had',
+      ),
+      notDesignedElementSchedule(
+        'waffle slab',
+        'WF1',
+        note:
+            'the app has no waffle slab design yet, so there is nothing to count; his workbook '
+            'designs it on tab 6 «البلاطات Slabs», one of the four slab systems it branches '
+            'on, so this is a gap in the app, not a feature the product never had',
+      ),
+      stairScheduleForBuilding(floorHeightMm: model.storeyHeightM * 1000),
+      notDesignedElementSchedule(
+        'bar cut-off check',
+        'CUT1',
+        note:
+            'nothing in the app or in his sheet checks the section where a bar stops: clause '
+            '4-2-5-3 item ب, Eq[4-68], printed 4-54, requires q_u <= (2/3)(q_cu cracked + q_su) at '
+            'that section, stirrups there of at least A_st = 0.40 b s / f_y, and extra '
+            'stirrups at d/(8 beta) over three-quarters of the depth beyond the stop. None of '
+            'it is computed, so no cut-off in this set is verified against it',
+      ),
+      notDesignedElementSchedule(
+        'lap in axial tension',
+        'AXT1',
+        note:
+            '4-2-5-4-1, item هـ, printed 4-58, forbids lap splices entirely in a member under axial '
+            'tension: those bars must be welded or mechanically coupled, staggered at least '
+            '750 mm apart. It is a prohibition, not a length, so no lap in this set can '
+            'satisfy it by being longer',
+      ),
+      notDesignedElementSchedule(
+        'tank',
+        'TK1',
+        gap: GapKind.notInEither,
+        note:
+            'neither product designs a tank: his workbook has no tank design sheet at all, '
+            'only an isolated calculator inside tab 23 «Engineering Formula Library» whose '
+            'own header says it reads from and feeds nothing (tab 26 «Chart» displays it and '
+            'tab 16 «القطاعات Sections» draws it). There is nothing to schedule in either '
+            'product, and no number is invented for it',
+      ),
+    ];
+
+    // Elements that are the same element repeated get one schedule, not one each.
+  List<ElementSchedule> mergeRepeats(List<ElementSchedule> list) {
+    final out = <ElementSchedule>[];
+    final used = <int>{};
+    for (var i = 0; i < list.length; i++) {
+      if (used.contains(i)) continue;
+      final group = <ElementSchedule>[list[i]];
+      for (var j = i + 1; j < list.length; j++) {
+        if (used.contains(j)) continue;
+        if (sameSchedule(list[i], list[j])) {
+          group.add(list[j]);
+          used.add(j);
+        }
+      }
+      out.add(mergeIdentical(group));
+    }
+    return out;
+  }
+
+  // Every family, not just the slabs: the same rule, applied where it holds.
+  final mergedSlabs = mergeRepeats(slabs);
+  final mergedBeams = mergeRepeats(beams);
+  final mergedColumns = mergeRepeats(columns);
+  final mergedFootings = mergeRepeats(footings);
+  final mergedWalls = mergeRepeats(walls);
+  final mergedCaps = mergeRepeats(caps);
+  final mergedCombined = mergeRepeats(combined);
+
+  // His waste allowance, as its own element, from the steel these rows carry.
+  final steelKg = [
+    ...mergedSlabs,
+    ...mergedBeams,
+    ...mergedColumns,
+    ...mergedFootings,
+    ...mergedCaps,
+    ...mergedWalls,
+    ...mergedCombined,
+  ]
+      .fold<double>(0, (a, e) => a + e.totalKg);
+  final waste = <ElementSchedule>[wasteAllowanceSchedule(steelKg)];
 
   return _ScheduleSet(
-    slabs: slabs,
-    beams: beams,
-    columns: columns,
-    footings: footings,
-    caps: caps,
-    walls: walls,
-    combined: combined,
-    others: others,
-  );
-}
+      slabs: mergedSlabs,
+      beams: mergedBeams,
+      columns: mergedColumns,
+      footings: mergedFootings,
+      caps: mergedCaps,
+      walls: mergedWalls,
+      combined: mergedCombined,
+      others: [...others, ...waste],
+    );
+  }
