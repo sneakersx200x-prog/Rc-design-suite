@@ -518,9 +518,12 @@ class StairDrawing {
     final proj = barLine * math.tan(theta / 2);
     final bottomBarY = soffitAt(0) + barLine;
     final topBarY = soffitAt(runEnd) + barLine;
+    // The bottom leg is L_d long, measured from the kink: a bar drawn from the
+    // landing's far edge is longer on the drawing than the schedule cuts it.
+    final bottomLeg = math.min(detail.ldMm, landing);
     segs.add(
       SheetSeg(
-        SheetPoint(-landing + cover, bottomBarY),
+        SheetPoint(-bottomLeg, bottomBarY),
         SheetPoint(-proj, bottomBarY),
         strong: true,
         layer: SheetLayer.rebar,

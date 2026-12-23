@@ -15,6 +15,8 @@
 // headline and fails the build when they disagree. It sweeps every floor
 // height in the useful range, not one chosen height, because the bug only
 // shows at the heights where the riser count changes.
+import 'dart:math' as math;
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/report/stair_pdf.dart';
@@ -293,6 +295,36 @@ void main() {
       );
       expect(f.risers, s.goingsPerFlightList[i] + 1);
     }
+  });
+
+  test('both ends of S1 are inside their landings, and the legs add up', () {
+    final d = _detail(const StairSpaceInput(), const StairInput());
+    final s = d.space;
+    final s1 = d.marks.firstWhere((m) => m.mark == 'S1');
+    final landing = d.landingMm;
+
+    // The top leg is horizontal in the landing, L_d from the support face, so
+    // what is left between the bar's end and the landing's edge is the number
+    // that says it is inside the concrete.
+    final topInside = landing - math.min(d.ldMm, landing);
+    expect(topInside, greaterThan(0), reason: 'S1 ends past the landing edge');
+    // The same at the bottom landing.
+    final bottomInside = landing - math.min(d.ldMm, landing);
+    expect(bottomInside, greaterThan(0));
+
+    // The breakdown on the schedule is the legs the length is made of.
+    expect(s1.lengthBreakdown, isNotNull);
+    final parts = s1.lengthBreakdown!.split('=').first.trim();
+    expect(parts, contains('2 x'));
+    expect(s1.cutLengthMm, closeTo(d.ldMm * 2 + s.flightRunMm / math.cos(
+      s.slopeDeg * math.pi / 180,
+    ) + 2 * d.crank.bendProjectionMm, 1.0));
+
+    // Printed so a run of this test says the millimetres out loud.
+    // ignore: avoid_print
+    print('S1 inside the top landing by ${topInside.round()} mm, the bottom by '
+        '${bottomInside.round()} mm; cut ${s1.cutLengthMm.toStringAsFixed(1)} mm '
+        '= ${s1.lengthBreakdown}');
   });
 
   test('the riser and the going are checks, with the limit printed', () {

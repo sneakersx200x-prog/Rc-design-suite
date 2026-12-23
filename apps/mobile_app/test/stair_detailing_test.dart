@@ -22,7 +22,12 @@ StairDetail _detail([StairSpaceInput? space, StairInput? base]) {
 void main() {
   test('the marks a stair is built from', () {
     final d = _detail();
-    expect(d.marks.map((m) => m.mark), ['S1', 'S1A', 'S2', 'S3', 'S4', 'S5']);
+    // N1 last: the nosing bar is practice, and it is its own row so a reader
+    // can tell it from the marks a clause asks for.
+    expect(d.marks.map((m) => m.mark), ['S1', 'S1A', 'S2', 'S3', 'S4', 'S5', 'N1']);
+    final n1 = d.marks.last;
+    expect(n1.source, contains('practice — no clause'));
+    expect(n1.role, contains('practice — no clause'));
     for (final m in d.marks) {
       expect(m.cutLengthMm, greaterThan(0));
       expect(m.count, greaterThan(0));

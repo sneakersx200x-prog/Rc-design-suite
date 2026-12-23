@@ -727,19 +727,30 @@ class _StairsScreenState extends State<StairsScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                 decoration: BoxDecoration(
-                  color:
-                      (m.position == 'top' ? MColors.review : MColors.blue500)
-                          .withValues(alpha: 0.14),
+                  // The badge is the face the bar sits on, and a practice mark
+                  // says so in its own colour: a nosing bar is not a clause's
+                  // steel, and it must not read like one.
+                  color: switch (m.position) {
+                    'top' => MColors.review.withValues(alpha: 0.14),
+                    'nosing' => MColors.muted.withValues(alpha: 0.18),
+                    _ => MColors.blue500.withValues(alpha: 0.14),
+                  },
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
-                  m.position == 'top' ? tr('TOP') : tr('BOTTOM'),
+                  tr(switch (m.position) {
+                    'top' => 'TOP',
+                    'nosing' => 'NOSING · PRACTICE',
+                    _ => 'BOTTOM',
+                  }),
                   style: TextStyle(
                     fontSize: 9,
                     fontWeight: FontWeight.w800,
-                    color: m.position == 'top'
-                        ? MColors.review
-                        : MColors.blue500,
+                    color: switch (m.position) {
+                      'top' => MColors.review,
+                      'nosing' => context.palette.muted,
+                      _ => MColors.blue500,
+                    },
                   ),
                 ),
               ),
@@ -753,8 +764,20 @@ class _StairsScreenState extends State<StairsScreen> {
               _kv(context, 'Bar', 'phi ${m.diameterMm.round()}'),
               _kv(context, 'Spacing', '${m.spacingMm.round()} mm'),
               _kv(context, 'Count', '${m.count}'),
-              _kv(context, 'Cut', '${m.cutLengthMm.round()} mm'),
-              _kv(context, 'Area', '${m.areaPerMetre.round()} mm2/m'),
+              _kv(
+                context,
+                'Cut',
+                m.lengthBreakdown == null
+                    ? '${m.cutLengthMm.round()} mm'
+                    : '${m.cutLengthMm.round()} mm = ${m.lengthBreakdown}',
+              ),
+              _kv(
+                context,
+                'Area',
+                m.areaPerMetre <= 0
+                    ? '—'
+                    : '${m.areaPerMetre.round()} mm2/m',
+              ),
               _kv(context, 'Mass', '${m.massKg.toStringAsFixed(1)} kg'),
             ],
           ),

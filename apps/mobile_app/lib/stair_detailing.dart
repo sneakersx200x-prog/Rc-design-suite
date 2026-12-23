@@ -46,6 +46,7 @@ class StairBarMark {
     required this.position,
     required this.areaPerMetre,
     required this.source,
+    this.lengthBreakdown,
   });
 
   final String mark;
@@ -68,6 +69,11 @@ class StairBarMark {
 
   /// The rule that put this bar here.
   final String source;
+
+  /// How the cut length adds up, for the marks whose shape has more than one
+  /// leg: `639 + 2722 + 639 + 2 x 6.3`. A single number in the schedule is a
+  /// number to trust; the legs beside it are a number to check.
+  final String? lengthBreakdown;
 
   double get massKg =>
       count * cutLengthMm / 1000 * diameterMm * diameterMm / 162.2;
@@ -451,6 +457,10 @@ class StairDetailer {
             'anchorage L_d measured HORIZONTALLY from the support face in the '
             'landing, Eq 4-66 (4-50); the bar turns at the soffit kink and is '
             'never bent at the concave top-face kink, detailing practice',
+        lengthBreakdown:
+            '${legBottom.round()} + ${inclined.round()} + ${legTop.round()} + '
+            '2 x ${bendProjection.toStringAsFixed(1)} = '
+            '${s1Length.toStringAsFixed(1)}',
       ),
     );
 
@@ -607,6 +617,30 @@ class StairDetailer {
         space.treadMm <= StairRules.treadMax.value + 0.5;
     final comfortOk = space.comfortMm >= StairRules.comfortMin.value - 0.5 &&
         space.comfortMm <= StairRules.comfortMax.value + 0.5;
+    // ---- N1: the nosing bar, practice and nothing else ---------------------
+    // A waist-slab stair's riser is concrete carried on the waist; no clause
+    // asks for steel in it. What practice does is a small bar at each nosing to
+    // hold the arris against chipping, and it is marked here as practice in its
+    // own row, with its own words, because a sheet that reads like a code
+    // requirement when it is not one is a sheet that misleads.
+    final nosingDia = 8.0;
+    final nosingLength =
+        space.treadMm + space.riserMm - 2 * base.coverMm + 2 * 50;
+    marks.add(
+      StairBarMark(
+        mark: 'N1',
+        role: 'nosing bar, one per step, practice — no clause',
+        diameterMm: nosingDia,
+        spacingMm: space.treadMm,
+        count: space.goingsPerFlightList.fold<int>(0, (a, b) => a + b),
+        cutLengthMm: nosingLength,
+        shape: 'nosing',
+        position: 'nosing',
+        areaPerMetre: 0,
+        source: 'practice — no clause: a bar at the nosing to hold the arris',
+      ),
+    );
+
     checks.add(
       StairCheck(
         name: 'Riser, going and the comfort relation',
