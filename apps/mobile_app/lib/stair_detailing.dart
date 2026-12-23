@@ -249,6 +249,14 @@ class StairDetail {
       flights.map((f) => f.reactionKnm).reduce(math.max);
 }
 
+/// Thrown when a stair the engine can design has no detailing written for it.
+class StairDetailUnsupported implements Exception {
+  const StairDetailUnsupported(this.message);
+  final String message;
+  @override
+  String toString() => message;
+}
+
 class StairDetailer {
   const StairDetailer._();
 
@@ -259,6 +267,19 @@ class StairDetailer {
     required StairInput base,
     required StairSpaceResult space,
   }) {
+    // A cantilever flight carries its steel over the support, not under
+    // midspan: every mark this file produces is a bottom mark with a crank, and
+    // a drawing that says "bottom" on a cantilever is a drawing that gets built
+    // upside down. The design is in the engine (ts = Lc/10, M = w Lc^2 / 2);
+    // the detailing for it is not written, so it refuses instead of guessing.
+    if (base.restraint == StairRestraint.cantilever) {
+      throw StairDetailUnsupported(
+        'A cantilever flight is designed (ts = Lc/10, M = w Lc^2 / 2) but not '
+        'detailed: the main steel of a cantilever sits over the support, and '
+        'this file only details bottom steel. No drawing is produced rather '
+        'than a drawing with the steel on the wrong face.',
+      );
+    }
     // The bars are counted across the stair the space gave, not across the
     // default 1.20 m: a schedule that counts bars on a width the drawing does
     // not show is a schedule the site cannot order from.

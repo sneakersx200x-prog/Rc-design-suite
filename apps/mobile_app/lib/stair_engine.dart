@@ -9,7 +9,16 @@ import 'dart:math' as math;
 
 /// Which end restraint the flight has. The sheet's switch is 1, 2, 3 and the
 /// number chooses the span-to-depth ratio: 30, 35, 40.
-enum StairRestraint { simplySupported, continuousOneEnd, continuousBothEnds }
+/// How the flight is held. A cantilever is not a third kind of continuity: it
+/// is held at one end only, so its thickness is set by L/10 and its moment is
+/// w L^2 / 2 with the steel over the support, not under midspan (reference
+/// p.27: S2 Cantilever, ts = Lc / 10).
+enum StairRestraint {
+  simplySupported,
+  continuousOneEnd,
+  continuousBothEnds,
+  cantilever,
+}
 
 /// Static or moving load. The sheet's switch is 1 or 2, and it sets the
 /// absolute minimum thickness: 80 mm static, 120 mm dynamic.
@@ -240,7 +249,11 @@ class StairEngine {
     final b1 = clearSpan + i.thicknessMm / 1000;
     final b2 = 1.05 * clearSpan;
     final cap = clearSpan + i.bearingMm / 1000;
-    final span = math.min(cap, math.max(b1, b2));
+    // A cantilever is held at one end: there is no second bearing to add and
+    // nothing to divide by 1.05. Its length is the clear span it projects.
+    final span = i.restraint == StairRestraint.cantilever
+        ? clearSpan
+        : math.min(cap, math.max(b1, b2));
     // The two branches are equal in decimal whenever the waist is a tenth of
     // the clear span, and his sheet reports the first of them in that case:
     // Excel shows 3.15 for both, while 1.05 * 3 is 3.1500000000000004 in binary
@@ -260,6 +273,7 @@ class StairEngine {
       StairRestraint.simplySupported => 30.0,
       StairRestraint.continuousOneEnd => 35.0,
       StairRestraint.continuousBothEnds => 40.0,
+      StairRestraint.cantilever => 10.0,
     };
     final tFromSpan = span * 1000 / ratio;
     final tAbs = i.loading == StairLoading.static ? 80.0 : 120.0;
@@ -287,7 +301,10 @@ class StairEngine {
     // that section carries is M cos(theta) - the component normal to the cut.
     // Accepted stair practice designs the inclined strip on that value; ECP
     // 203 has no stair clause of its own, so this is the practice, not the code.
-    final m = wu * span * span / 8;
+    // A cantilever carries its moment at the support: w L^2 / 2, not w L^2 / 8.
+    final m = i.restraint == StairRestraint.cantilever
+        ? wu * span * span / 2
+        : wu * span * span / 8;
     final mDesign = m * math.cos(theta);
     final d = i.thicknessMm - i.coverMm - i.barMm / 2;
     final fcd = i.fcu / 1.5;
