@@ -1,0 +1,120 @@
+@Tags(['golden'])
+library;
+
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:astruct/app_state.dart';
+import 'package:astruct/levels.dart';
+import 'package:astruct/levels_screen.dart';
+import 'package:astruct/load_chain.dart';
+import 'package:astruct/load_chain_screen.dart';
+
+import 'app_frame.dart';
+
+// The two screens, rendered, with the numbers on them held against the engines
+// that produced them.
+//
+// A screen that prints a plausible number the engine did not compute is the
+// defect this whole round is about, so every figure checked here is read off
+// the engine and looked for on the screen as text. The pictures are recorded
+// beside them so the layout is seen and not assumed.
+
+Directory _shots() => Directory('/downloads').existsSync()
+    ? Directory('/downloads')
+    : Directory.systemTemp.createTempSync('astruct-shots');
+
+void main() {
+  setUp(() {
+    // The project the screens read. Nothing is written: AppState holds it in
+    // memory for the test and the screens read the same defaults a new project
+    // opens on.
+    AppState.instance.startProjectIfNone('levels test');
+  });
+
+  testWidgets('the levels screen prints the levels the engine computed', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(appFrame(const LevelsScreen()));
+    await tester.pumpAndSettle();
+
+    final levels = AppState.instance.levels;
+    // The three numbers the survey is read for.
+    expect(find.text(levelText(levels.instrumentHeightM)), findsWidgets);
+    expect(find.text(levelText(levels.naturalGroundM)), findsWidgets);
+    expect(find.text(levelText(levels.groundFloorM)), findsWidgets);
+
+    final dir = _shots();
+    await expectLater(
+      find.byType(LevelsScreen),
+      matchesGoldenFile('${dir.path}/levels_survey.png'),
+    );
+
+    // The list of every level, from the same object.
+    await tester.tap(find.text('Levels').last);
+    await tester.pumpAndSettle();
+    expect(find.text(levelText(levels.bottomOfFootingM)), findsWidgets);
+    expect(find.text(levelText(levels.topOfFootingM)), findsWidgets);
+    await expectLater(
+      find.byType(LevelsScreen),
+      matchesGoldenFile('${dir.path}/levels_list.png'),
+    );
+
+    // The section, drawn from that list.
+    await tester.tap(find.text('Section').last);
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(LevelsScreen),
+      matchesGoldenFile('${dir.path}/levels_section.png'),
+    );
+  });
+
+  testWidgets('the load chain screen shows the edges the chain built', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(appFrame(const LoadChainScreen()));
+    await tester.pumpAndSettle();
+
+    final chain = AppState.instance.loadChain;
+    // C1's own numbers, as the chain computed them.
+    final paths = chain.pathsTo('C1');
+    final area = paths.fold(0.0, (a, p) => a + p.areaM2);
+    expect(find.text(area.toStringAsFixed(3)), findsWidgets);
+    // And the route a reader is meant to be able to name.
+    expect(find.textContaining('via'), findsWidgets);
+
+    final dir = _shots();
+    await expectLater(
+      find.byType(LoadChainScreen),
+      matchesGoldenFile('${dir.path}/load_chain_columns.png'),
+    );
+
+    // A panel, read the other way: the same edges, from the slab end.
+    await tester.tap(find.text('Panels').last);
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(LoadChainScreen),
+      matchesGoldenFile('${dir.path}/load_chain_panels.png'),
+    );
+
+    await tester.tap(find.text('Totals').last);
+    await tester.pumpAndSettle();
+    expect(
+      find.text(chain.panelTotalKN.toStringAsFixed(2)),
+      findsWidgets,
+    );
+    await expectLater(
+      find.byType(LoadChainScreen),
+      matchesGoldenFile('${dir.path}/load_chain_totals.png'),
+    );
+  });
+}

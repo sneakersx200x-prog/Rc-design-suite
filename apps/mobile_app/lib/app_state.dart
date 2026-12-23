@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 
 import 'load_model.dart';
+import 'load_chain.dart';
+import 'levels.dart';
 import 'loads_engine.dart';
 import 'building_model.dart';
 import 'footings_project.dart';
@@ -265,6 +267,72 @@ class AppState {
   );
 
   void setLoad(String key, double v) => touch('loads', key, v);
+
+  /// The survey he entered: the benchmark, the backsight, the two readings the
+  /// building's levels hang off, and how deep the footings found.
+  ///
+  /// These live in the project beside every other input. The levels screen
+  /// writes them, and [levels] reads them, so a benchmark he moved is a
+  /// benchmark every drawing follows.
+  LevelsInput get levelsInput {
+    final points = <SurveyPoint>[
+      SurveyPoint(
+        label: 'Natural ground',
+        readingM: number('levels', 'nglReading', 2.315),
+        role: SurveyRole.naturalGround,
+      ),
+      SurveyPoint(
+        label: 'Ground floor slab',
+        readingM: number('levels', 'fflReading', 1.905),
+        role: SurveyRole.groundFloor,
+      ),
+    ];
+    return LevelsInput(
+      benchmarkLabel: text('levels', 'bmLabel', 'BM1'),
+      benchmarkLevelM: number('levels', 'bmLevel', 12.500),
+      backsightM: number('levels', 'backsight', 1.420),
+      points: points,
+      foundingDepthM: number('levels', 'foundingDepth', 1.500),
+    );
+  }
+
+  /// The deepest footing the footings design produced, in metres: the thickness
+  /// the top-of-footing level is built from.
+  double get deepestFootingThicknessM {
+    final d = FootingsProject.shared.design();
+    if (d.results.isEmpty) return 0.60;
+    return d.maxThicknessMm / 1000.0;
+  }
+
+  /// The project's levels: the survey's datum, the model's heights, and the
+  /// one place a level is computed. A drawing asks this, never its own copy.
+  Levels get levels => Levels.of(
+    model,
+    input: levelsInput,
+    footingThicknessM: deepestFootingThicknessM,
+  );
+
+  /// The load chain over this project: the model's own grid and areal load,
+  /// with the footings the footings screen designed under it. One graph, so a
+  /// screen that shows a column's load shows the load the beams gave it.
+  LoadChain get loadChain {
+    final design = FootingsProject.shared.design();
+    final footings = <ChainFooting>[];
+    for (final r in design.results) {
+      final n = columnNumberIn(r.code);
+      if (n == null) continue;
+      footings.add(
+        ChainFooting(
+          code: r.code,
+          columnId: 'C$n',
+          sizeBM: r.sizeBM,
+          sizeLM: r.sizeLM,
+          designedPuKN: r.puKN,
+        ),
+      );
+    }
+    return LoadChain.build(model, footings: footings);
+  }
 
   /// The areal loads he typed on the Loads screen, with his workbook's values
   /// behind any he has not touched. A screen that computes with loads reads

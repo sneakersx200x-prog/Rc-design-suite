@@ -28,6 +28,11 @@ class _FrameActionsScreenState extends State<FrameActionsScreen> {
     ySpans: AppState.instance.numbers('model', 'ySpans', const [6, 6]),
     floors: AppState.instance.number('model', 'floors', 5).round(),
     storeyHeightM: AppState.instance.number('model', 'storeyHeightM', 3.1),
+    // The heights the project actually holds, one per storey: the single
+    // height is only what a project with equal storeys opens on.
+    storeyHeights: AppState.instance.numbers('model', 'storeyHeights', const []).isEmpty
+        ? null
+        : AppState.instance.numbers('model', 'storeyHeights', const []),
     loads: AppState.instance.loads,
   );
 

@@ -85,7 +85,6 @@ LineFrameMesh buildLineFrame(
   final spans = [for (final b in line.beams) b.spanM];
   final supports = spans.length + 1;
   final storeys = model.floors.clamp(1, 20);
-  final height = model.storeyHeightM;
   final columnWidth = model.columnSideM;
   final area = columnWidth * columnWidth;
   final inertia = columnWidth * columnWidth * columnWidth * columnWidth / 12;
@@ -106,7 +105,7 @@ LineFrameMesh buildLineFrame(
       nodes.add(
         FrameNode(
           x: x,
-          y: l * height,
+          y: model.levelOf(l),
           fixX: l == 0,
           fixY: l == 0,
           fixR: l == 0,
@@ -204,7 +203,6 @@ LineFrameResult solveLineFrame(
   final spans = [for (final b in line.beams) b.spanM];
   final supports = spans.length + 1;
   final storeys = model.floors.clamp(1, 20);
-  final height = model.storeyHeightM;
 
   // The loads on the frame are the ones the frame-load screen computes: each
   // span's own w from the yield-line share, dead and live combined with the
@@ -266,7 +264,7 @@ LineFrameResult solveLineFrame(
             }
             return x;
           }(),
-          y: l * height,
+          y: model.levelOf(l),
           fixX: l == 0,
           fixY: l == 0,
           fixR: l == 0,
