@@ -201,7 +201,7 @@ class _PlanScreenState extends State<PlanScreen> {
               const SizedBox(height: 14),
               Text(
                 trf(
-                  'Drawn as concrete: a box for every column, a box for every beam, a plate for every floor, all placed by the model\'s own coordinates and levels. The beams are {0} x {1} mm, the deepest section the beam engine sized, line by line, from this model\'s own spans and loads{2}. The columns at {3} mm and the slabs at {4} mm are still his workbook\'s provisional values until their engines compute their own, and they are labelled as provisional wherever they are shown. Turning the model changes nothing in it.',
+                  'Drawn as concrete: a box for every column, a box for every beam, a plate for every floor, all placed by the model\'s own coordinates and levels. The beams are {0} x {1} mm, the deepest section the beam engine sized, line by line, from this model\'s own spans and loads{2}. The columns at {3} mm and the slabs at {4} mm are the sections he set on this screen, and the beam width is his too; only the depth is the engine\'s. Turning the model changes nothing in it.',
                   [
                     '${(m.beamWidthM * 1000).toStringAsFixed(0)}',
                     '${(m.beamDepthM * 1000).toStringAsFixed(0)}',

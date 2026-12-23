@@ -392,17 +392,16 @@ class _BuildingModelViewState extends State<BuildingModelView> {
     );
 
     final rest = <Widget>[
-      // The view removes a wall, and a view that removes structure has to say so
-      // or it reads as a building with a missing wall. Both halves are named:
-      // the wall is open, and the stair is drawn through the structure behind
-      // it.
+      // The picture is his geometry and nothing else, and it says so: an earlier
+      // view opened a wall and drew a stair through the structure, and the
+      // sentence that described it outlived both.
       Padding(
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
         child: Text(
           tr(
-            'The wall facing you is drawn open, and the flights are drawn '
-            'through the structure so they can be seen. Nothing else is '
-            'removed from the model.',
+            'Nothing is removed from the model and nothing is added to it: '
+            'every column, beam and floor you entered is drawn where you put '
+            'it, and no element you did not enter is drawn.',
           ),
           textAlign: TextAlign.start,
           style: TextStyle(
