@@ -1,0 +1,960 @@
+// The geotechnical screen: the boreholes, the foundation the soil recommends,
+// and the pile types with their capacity.
+//
+// Nothing on this screen is a clause of the concrete code, and the screen says
+// so once, at the top, rather than beside every number: ECP 203 carries the
+// structural design of a footing, not the soil. The soil numbers are the user's
+// from the borehole report; the coefficients the report does not give are
+// labelled أصل هندسي and can be edited here.
+
+import 'dart:convert';
+
+import 'package:material_ui/material_ui.dart';
+
+import 'app_state.dart';
+import 'design/sheet_scaffold.dart';
+import 'design/tokens.dart';
+import 'design/widgets.dart';
+import 'geotech_engine.dart';
+
+class GeotechScreen extends StatefulWidget {
+  const GeotechScreen({super.key});
+
+  @override
+  State<GeotechScreen> createState() => _GeotechScreenState();
+}
+
+class _GeotechScreenState extends State<GeotechScreen> {
+  late List<Borehole> _holes;
+  int _hole = 0;
+
+  late double _founding;
+  late double _qAll;
+  late double _load;
+  late double _plan;
+  late double _spacing;
+  late int _columns;
+
+  late PileType _type;
+  late double _diameter;
+  late double _length;
+  late double _alpha;
+  late double _k;
+  late double _fs;
+  late double _nq;
+  late double _qbCap;
+
+  @override
+  void initState() {
+    super.initState();
+    final raw = AppState.instance.text('geotech', 'state', '');
+    final decoded = raw.isEmpty ? null : _decode(raw);
+    _holes = [...(decoded?.holes ?? _sampleHoles())];
+    _founding = decoded?.founding ?? 2.0;
+    _qAll = decoded?.qAll ?? 0;
+    _load = decoded?.load ?? 0;
+    _plan = decoded?.plan ?? 0;
+    _spacing = decoded?.spacing ?? 0;
+    _columns = decoded?.columns ?? 0;
+    _type = PileType.boredCastInSitu;
+    _diameter = 600;
+    _length = 15;
+    _alpha = 0;
+    _k = 0;
+    _fs = 2.5;
+    _nq = 30;
+    _qbCap = 0;
+  }
+
+  /// A sample profile, labelled as a sample on the card: it is a shape for the
+  /// screen to open on, not a site. His own borehole report replaces it.
+  static List<Borehole> _sampleHoles() => const [
+        Borehole(id: 'BH-1', xM: 0, yM: 0, gwtDepthM: 4, layers: [
+          SoilLayer(fromM: 0, toM: 1.5, kind: SoilKind.fill, sptN: 3),
+          SoilLayer(
+              fromM: 1.5,
+              toM: 6,
+              kind: SoilKind.clay,
+              cuKpa: 80,
+              gammaKnm3: 18),
+          SoilLayer(
+              fromM: 6,
+              toM: 15,
+              kind: SoilKind.sand,
+              sptN: 20,
+              phiDeg: 32,
+              gammaKnm3: 19),
+        ]),
+      ];
+
+  static _Stored? _decode(String raw) {
+    try {
+      final m = jsonDecode(raw) as Map<String, dynamic>;
+      final holes = <Borehole>[];
+      for (final h in (m['holes'] as List? ?? const [])) {
+        final hm = h as Map<String, dynamic>;
+        final layers = <SoilLayer>[];
+        for (final l in (hm['layers'] as List? ?? const [])) {
+          final lm = l as Map<String, dynamic>;
+          layers.add(SoilLayer(
+            fromM: (lm['from'] as num).toDouble(),
+            toM: (lm['to'] as num).toDouble(),
+            kind: SoilKind.values[(lm['kind'] as num)
+                .toInt()
+                .clamp(0, SoilKind.values.length - 1)],
+            sptN: (lm['spt'] as num?)?.toInt() ?? 0,
+            cuKpa: (lm['cu'] as num?)?.toDouble() ?? 0,
+            phiDeg: (lm['phi'] as num?)?.toDouble() ?? 0,
+            gammaKnm3: (lm['gamma'] as num?)?.toDouble() ?? 0,
+          ));
+        }
+        holes.add(Borehole(
+          id: hm['id'] as String? ?? 'BH',
+          xM: (hm['x'] as num?)?.toDouble() ?? 0,
+          yM: (hm['y'] as num?)?.toDouble() ?? 0,
+          gwtDepthM: (hm['gwt'] as num?)?.toDouble() ?? 0,
+          layers: layers,
+        ));
+      }
+      return _Stored(
+        holes: holes.isEmpty ? _sampleHoles() : holes,
+        founding: (m['founding'] as num?)?.toDouble() ?? 2.0,
+        qAll: (m['qAll'] as num?)?.toDouble() ?? 0,
+        load: (m['load'] as num?)?.toDouble() ?? 0,
+        plan: (m['plan'] as num?)?.toDouble() ?? 0,
+        spacing: (m['spacing'] as num?)?.toDouble() ?? 0,
+        columns: (m['columns'] as num?)?.toInt() ?? 0,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  void _persist() {
+    final m = {
+      'holes': [
+        for (final h in _holes)
+          {
+            'id': h.id,
+            'x': h.xM,
+            'y': h.yM,
+            'gwt': h.gwtDepthM,
+            'layers': [
+              for (final l in h.layers)
+                {
+                  'from': l.fromM,
+                  'to': l.toM,
+                  'kind': l.kind.index,
+                  'spt': l.sptN,
+                  'cu': l.cuKpa,
+                  'phi': l.phiDeg,
+                  'gamma': l.gammaKnm3,
+                },
+            ],
+          },
+      ],
+      'founding': _founding,
+      'qAll': _qAll,
+      'load': _load,
+      'plan': _plan,
+      'spacing': _spacing,
+      'columns': _columns,
+    };
+    AppState.instance.touch('geotech', 'state', jsonEncode(m));
+  }
+
+  Borehole get _current => _holes[_hole.clamp(0, _holes.length - 1)];
+
+  void _replaceHole(Borehole h) {
+    setState(() => _holes[_hole] = h);
+    _persist();
+  }
+
+  FoundationRecommendation get _recommendation =>
+      recommendFoundation(FoundationInputs(
+        boreholes: _holes,
+        foundingDepthM: _founding,
+        allowableBearingKpa: _qAll,
+        totalServiceLoadKN: _load,
+        planAreaM2: _plan,
+        columnSpacingM: _spacing,
+        columnCount: _columns,
+      ));
+
+  PileCapacityResult get _pile => pileCapacity(PileInputs(
+        type: _type,
+        diameterMm: _diameter,
+        lengthM: _length,
+        layers: _current.layers,
+        gwtDepthM: _current.gwtDepthM,
+        alphaOverride: _alpha,
+        kOverride: _k,
+        safetyFactor: _fs,
+        nq: _nq,
+        qbCapKpa: _qbCap,
+      ));
+
+  @override
+  Widget build(BuildContext context) {
+    final p = SheetPalette.of(context);
+    final r = _recommendation;
+    final pile = _pile;
+    return Scaffold(
+      backgroundColor: p.ground,
+      appBar: AppBar(
+        backgroundColor: p.groundTop,
+        foregroundColor: p.ink,
+        elevation: 0,
+        title: Text('الجسات والأساسات',
+            style: MTypeSheet.of(context).screen.copyWith(color: p.ink)),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(
+            MSpace.lg, MSpace.md, MSpace.lg, MSpace.xxl),
+        children: [
+          Row(children: [
+            MStatusChip(text: r.kind.labelAr),
+            const SizedBox(width: MSpace.sm),
+            Expanded(
+              child: Text(r.caveat,
+                  style: MTypeSheet.of(context).meta.copyWith(color: p.muted, height: 1.5)),
+            ),
+          ]),
+          const SizedBox(height: MSpace.lg),
+
+          // ---- boreholes -------------------------------------------------
+          SectionLabel('الجسات', trailing: '${_holes.length}'),
+          Wrap(spacing: MSpace.sm, children: [
+            for (var i = 0; i < _holes.length; i++)
+              _Chip(
+                text: _holes[i].id,
+                selected: i == _hole,
+                onTap: () => setState(() => _hole = i),
+              ),
+            _Chip(
+              text: '+ جسة',
+              selected: false,
+              onTap: () {
+                setState(() {
+                  _holes.add(Borehole(
+                    id: 'BH-${_holes.length + 1}',
+                    xM: 0,
+                    yM: 0,
+                    gwtDepthM: _current.gwtDepthM,
+                    layers: const [
+                      SoilLayer(
+                          fromM: 0,
+                          toM: 5,
+                          kind: SoilKind.sand,
+                          sptN: 10,
+                          phiDeg: 30,
+                          gammaKnm3: 18),
+                    ],
+                  ));
+                  _hole = _holes.length - 1;
+                });
+                _persist();
+              },
+            ),
+          ]),
+          const SizedBox(height: MSpace.md),
+          _NumField(
+            key: ValueKey('gwt-${_current.id}'),
+            label: 'منسوب المياه الجوفية (م)',
+            value: _current.gwtDepthM,
+            source: 'من تقرير الجسات',
+            onChanged: (v) => _replaceHole(Borehole(
+              id: _current.id,
+              xM: _current.xM,
+              yM: _current.yM,
+              gwtDepthM: v,
+              layers: _current.layers,
+            )),
+          ),
+          for (var i = 0; i < _current.layers.length; i++) ...[
+            _LayerRow(
+              key: ValueKey('layer-${_current.id}-$i'),
+              index: i,
+              layer: _current.layers[i],
+              onKind: (k) {
+                final layers = [..._current.layers];
+                final l = layers[i];
+                layers[i] = SoilLayer(
+                  fromM: l.fromM,
+                  toM: l.toM,
+                  kind: k,
+                  sptN: l.sptN,
+                  cuKpa: l.cuKpa,
+                  phiDeg: l.phiDeg,
+                  gammaKnm3: l.gammaKnm3,
+                );
+                _replaceHole(Borehole(
+                  id: _current.id,
+                  xM: _current.xM,
+                  yM: _current.yM,
+                  gwtDepthM: _current.gwtDepthM,
+                  layers: layers,
+                ));
+              },
+              onFrom: (v) => _editLayer(i, from: v),
+              onTo: (v) => _editLayer(i, to: v),
+              onStrength: (v) => _editLayer(i, strength: v),
+              onRemove: () {
+                final layers = [..._current.layers]..removeAt(i);
+                _replaceHole(Borehole(
+                  id: _current.id,
+                  xM: _current.xM,
+                  yM: _current.yM,
+                  gwtDepthM: _current.gwtDepthM,
+                  layers: layers,
+                ));
+              },
+              p: p,
+            ),
+            const SizedBox(height: MSpace.sm),
+          ],
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: _Chip(
+              text: '+ طبقة',
+              selected: false,
+              onTap: () {
+                final last =
+                    _current.layers.isEmpty ? null : _current.layers.last;
+                final from = last?.toM ?? 0;
+                final layers = [
+                  ..._current.layers,
+                  SoilLayer(
+                      fromM: from,
+                      toM: from + 3,
+                      kind: SoilKind.sand,
+                      phiDeg: 30,
+                      gammaKnm3: 18),
+                ];
+                _replaceHole(Borehole(
+                  id: _current.id,
+                  xM: _current.xM,
+                  yM: _current.yM,
+                  gwtDepthM: _current.gwtDepthM,
+                  layers: layers,
+                ));
+              },
+            ),
+          ),
+          const SizedBox(height: MSpace.lg),
+
+          // ---- the decision inputs ---------------------------------------
+          SectionLabel('أساس التوصية'),
+          _NumField(
+            key: const ValueKey('founding'),
+            label: 'عمق التأسيس (م)',
+            value: _founding,
+            source: 'من اختيارك، وفوق منسوب المياه',
+            onChanged: (v) {
+              setState(() => _founding = v);
+              _persist();
+            },
+          ),
+          _NumField(
+            key: const ValueKey('qAll'),
+            label: 'قدرة التحمل المسموحة (ك.ب)',
+            value: _qAll,
+            source: 'من تقرير الجسات أو اختبار تحميل — مش محسوبة هنا',
+            onChanged: (v) {
+              setState(() => _qAll = v);
+              _persist();
+            },
+          ),
+          _NumField(
+            key: const ValueKey('load'),
+            label: 'الحمل الكلي للخدمة (kN)',
+            value: _load,
+            source: 'مجموع أحمال الأعمدة — اختياري',
+            onChanged: (v) {
+              setState(() => _load = v);
+              _persist();
+            },
+          ),
+          _NumField(
+            key: const ValueKey('plan'),
+            label: 'مسقط المنشأ (م²)',
+            value: _plan,
+            source: 'اختياري: بيه نحسب نسبة المساحة',
+            onChanged: (v) {
+              setState(() => _plan = v);
+              _persist();
+            },
+          ),
+          _NumField(
+            key: const ValueKey('spacing'),
+            label: 'أقرب بحر بين عمودين (م)',
+            value: _spacing,
+            source: 'اختياري: بيحكم القواعد المشتركة',
+            onChanged: (v) {
+              setState(() => _spacing = v);
+              _persist();
+            },
+          ),
+          _NumField(
+            key: const ValueKey('columns'),
+            label: 'عدد الأعمدة',
+            value: _columns.toDouble(),
+            source: 'اختياري: بيحكم نصيب القاعدة من الحمل',
+            onChanged: (v) {
+              setState(() => _columns = v.round());
+              _persist();
+            },
+          ),
+          const SizedBox(height: MSpace.lg),
+
+          // ---- the recommendation ----------------------------------------
+          SectionLabel('التوصية'),
+          Container(
+            padding: const EdgeInsets.all(MSpace.md),
+            decoration: BoxDecoration(
+              color: p.fill,
+              borderRadius: BorderRadius.circular(MRadius.md),
+              border: Border.all(color: p.brand),
+            ),
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(r.kind.labelAr,
+                  style: MTypeSheet.of(context).value.copyWith(color: p.brand)),
+              const SizedBox(height: MSpace.sm),
+              for (final reason in r.reasons) ...[
+                Text(reason.text,
+                    style: MTypeSheet.of(context).item.copyWith(color: p.ink, height: 1.5)),
+                Text(reason.source,
+                    style: MTypeSheet.of(context).meta.copyWith(color: p.muted)),
+                const SizedBox(height: MSpace.sm),
+              ],
+              if (r.requiredAreaM2 > 0)
+                Text(
+                  'المساحة المطلوبة ${r.requiredAreaM2.toStringAsFixed(0)} م²'
+                  '${r.areaFraction > 0 ? ' = ${(r.areaFraction * 100).toStringAsFixed(0)}٪ من المسقط' : ''}',
+                  style: MTypeSheet.of(context).item.copyWith(color: p.inkSoft),
+                ),
+            ]),
+          ),
+          const SizedBox(height: MSpace.sm),
+          for (final rej in r.rejected)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text('• ${rej.text}',
+                  style: MTypeSheet.of(context).meta.copyWith(color: p.muted)),
+            ),
+          const SizedBox(height: MSpace.lg),
+
+          // ---- piles ------------------------------------------------------
+          SectionLabel('الخوازيق'),
+          Container(
+            padding: const EdgeInsets.all(MSpace.md),
+            margin: const EdgeInsets.only(bottom: MSpace.md),
+            decoration: BoxDecoration(
+              color: p.fill,
+              borderRadius: BorderRadius.circular(MRadius.sm),
+              border: Border.all(color: p.review),
+            ),
+            child: Text(
+              'سعة الخازوق محسوبة بأصول هندسية معلنة، مش ببند كود مصري — راجعها مع تقرير الجسات.',
+              style: MTypeSheet.of(context).item.copyWith(color: p.ink, height: 1.5),
+            ),
+          ),
+          for (final t in PileType.values) ...[
+            _PileCard(
+              info: pileTypes[t]!,
+              selected: t == _type,
+              onTap: () => setState(() => _type = t),
+              p: p,
+            ),
+            const SizedBox(height: MSpace.sm),
+          ],
+          const SizedBox(height: MSpace.sm),
+          _NumField(
+            key: const ValueKey('diameter'),
+            label: 'قطر الخازوق (مم)',
+            value: _diameter,
+            source: 'من تصميمك — المدى العملي للنوع مكتوب فوق',
+            onChanged: (v) => setState(() => _diameter = v),
+          ),
+          _NumField(
+            key: const ValueKey('length'),
+            label: 'طول الخازوق (م)',
+            value: _length,
+            source: 'من منسوب القاعدة لأسفل',
+            onChanged: (v) => setState(() => _length = v),
+          ),
+          _NumField(
+            key: const ValueKey('alpha'),
+            label: 'α (طفلة) — صفر يعني معامل النوع',
+            value: _alpha,
+            source:
+                'أصل هندسي: ${pileTypes[_type]!.alpha.toStringAsFixed(2)} للنوع، وتُستبدل بقيمة التقرير',
+            onChanged: (v) => setState(() => _alpha = v),
+          ),
+          _NumField(
+            key: const ValueKey('k'),
+            label: 'K (رمل) — صفر يعني معامل النوع',
+            value: _k,
+            source:
+                'أصل هندسي: ${pileTypes[_type]!.k.toStringAsFixed(2)} للنوع',
+            onChanged: (v) => setState(() => _k = v),
+          ),
+          _NumField(
+            key: const ValueKey('fs'),
+            label: 'معامل الأمان',
+            value: _fs,
+            source: 'أصل هندسي: ٢٫٥ افتراضي',
+            onChanged: (v) => setState(() => _fs = v),
+          ),
+          _NumField(
+            key: const ValueKey('nq'),
+            label: 'Nq للارتكاز في الرمل',
+            value: _nq,
+            source: 'أصل هندسي: ٣٠ افتراضي',
+            onChanged: (v) => setState(() => _nq = v),
+          ),
+          const SizedBox(height: MSpace.sm),
+          Container(
+            padding: const EdgeInsets.all(MSpace.md),
+            decoration: BoxDecoration(
+              color: p.fill,
+              borderRadius: BorderRadius.circular(MRadius.md),
+              border: Border.all(color: p.hairline),
+            ),
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              _kv('المساحة A', '${pile.baseAreaM2.toStringAsFixed(4)} م²', p),
+              _kv('المحيط', '${pile.perimeterM.toStringAsFixed(3)} م', p),
+              _kv('ارتكاز الوحدة', '${pile.baseUnitKpa.toStringAsFixed(1)} ك.ب',
+                  p),
+              _kv('الارتكاز', '${pile.baseKN.toStringAsFixed(1)} kN', p),
+              _kv('الاحتكاك', '${pile.skinKN.toStringAsFixed(1)} kN', p),
+              _kv('الأقصى', '${pile.ultimateKN.toStringAsFixed(1)} kN', p),
+              _kv('المسموح (÷ ${pile.safetyFactor.toStringAsFixed(1)})',
+                  '${pile.allowableKN.toStringAsFixed(1)} kN', p,
+                  strong: true),
+              const SizedBox(height: MSpace.sm),
+              for (final n in pile.notes)
+                Text('• $n',
+                    style:
+                        MTypeSheet.of(context).meta.copyWith(color: p.muted, height: 1.4)),
+            ]),
+          ),
+          const SizedBox(height: MSpace.md),
+          Container(
+            padding: const EdgeInsets.all(MSpace.md),
+            decoration: BoxDecoration(
+              color: p.fill,
+              borderRadius: BorderRadius.circular(MRadius.sm),
+              border: Border.all(color: p.hairline),
+            ),
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('توزيع الاحتكاك على الطبقات',
+                  style: MTypeSheet.of(context).item.copyWith(color: p.ink)),
+              const SizedBox(height: 4),
+              for (final s in pile.layers)
+                Text(
+                  '${s.fromM.toStringAsFixed(1)}–${s.toM.toStringAsFixed(1)} م · ${s.kind.labelAr} · '
+                  '${s.unitSkinKpa.toStringAsFixed(1)} ك.ب · ${s.capacityKN.toStringAsFixed(1)} kN',
+                  style: MTypeSheet.of(context).meta.copyWith(color: p.inkSoft),
+                ),
+            ]),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _editLayer(int i, {double? from, double? to, double? strength}) {
+    final layers = [..._current.layers];
+    final l = layers[i];
+    layers[i] = SoilLayer(
+      fromM: from ?? l.fromM,
+      toM: to ?? l.toM,
+      kind: l.kind,
+      sptN: l.sptN,
+      cuKpa: strength != null && l.kind.cohesive ? strength : l.cuKpa,
+      phiDeg: strength != null && !l.kind.cohesive ? strength : l.phiDeg,
+      gammaKnm3: l.gammaKnm3,
+    );
+    _replaceHole(Borehole(
+      id: _current.id,
+      xM: _current.xM,
+      yM: _current.yM,
+      gwtDepthM: _current.gwtDepthM,
+      layers: layers,
+    ));
+  }
+
+  Widget _kv(String k, String v, SheetPalette p, {bool strong = false}) =>
+      Padding(
+        padding: const EdgeInsets.only(bottom: 4),
+        child: Row(children: [
+          Expanded(
+              child:
+                  Text(k, style: MTypeSheet.of(context).item.copyWith(color: p.inkSoft))),
+          Text(v,
+              style: (strong ? MTypeSheet.of(context).value : MTypeSheet.of(context).item)
+                  .copyWith(color: strong ? p.brand : p.ink)),
+        ]),
+      );
+}
+
+class _Stored {
+  const _Stored({
+    required this.holes,
+    required this.founding,
+    required this.qAll,
+    required this.load,
+    required this.plan,
+    required this.spacing,
+    required this.columns,
+  });
+
+  final List<Borehole> holes;
+  final double founding, qAll, load, plan, spacing;
+  final int columns;
+}
+
+class _Chip extends StatelessWidget {
+  const _Chip(
+      {required this.text, required this.selected, required this.onTap});
+
+  final String text;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = SheetPalette.of(context);
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: MSpace.sm),
+        padding: const EdgeInsets.symmetric(
+            horizontal: MSpace.md, vertical: MSpace.sm),
+        decoration: BoxDecoration(
+          color: selected ? p.brand : p.fill,
+          borderRadius: BorderRadius.circular(MSpace.xl),
+          border: Border.all(color: selected ? p.brand : p.hairline),
+        ),
+        child: Text(text,
+            style: MTypeSheet.of(context).item.copyWith(
+                color: selected ? Colors.white : p.ink,
+                fontWeight: FontWeight.w600)),
+      ),
+    );
+  }
+}
+
+class _LayerRow extends StatelessWidget {
+  const _LayerRow({
+    super.key,
+    required this.index,
+    required this.layer,
+    required this.onKind,
+    required this.onFrom,
+    required this.onTo,
+    required this.onStrength,
+    required this.onRemove,
+    required this.p,
+  });
+
+  final int index;
+  final SoilLayer layer;
+  final ValueChanged<SoilKind> onKind;
+  final ValueChanged<double> onFrom, onTo, onStrength;
+  final VoidCallback onRemove;
+  final SheetPalette p;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(MSpace.sm),
+      decoration: BoxDecoration(
+        color: p.fill,
+        borderRadius: BorderRadius.circular(MRadius.sm),
+        border: Border.all(color: p.hairline),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          GestureDetector(
+            onTap: () => onKind(SoilKind
+                .values[(layer.kind.index + 1) % SoilKind.values.length]),
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                  horizontal: MSpace.sm, vertical: 4),
+              decoration: BoxDecoration(
+                color: p.groundTop,
+                borderRadius: BorderRadius.circular(MSpace.sm),
+              ),
+              child: Text('${layer.kind.labelAr} ▾',
+                  style: MTypeSheet.of(context).item
+                      .copyWith(color: p.ink, fontWeight: FontWeight.w600)),
+            ),
+          ),
+          const Spacer(),
+          IconButton(
+            onPressed: onRemove,
+            icon: Icon(Icons.close, size: 16, color: p.muted),
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(),
+          ),
+        ]),
+        const SizedBox(height: 4),
+        Row(children: [
+          Expanded(
+              child:
+                  _MiniNum(label: 'من', value: layer.fromM, onChanged: onFrom)),
+          const SizedBox(width: MSpace.sm),
+          Expanded(
+              child: _MiniNum(label: 'إلى', value: layer.toM, onChanged: onTo)),
+          const SizedBox(width: MSpace.sm),
+          Expanded(
+            child: _MiniNum(
+              label: layer.kind.cohesive ? 'cu ك.ب' : 'φ°',
+              value: layer.kind.cohesive ? layer.cuKpa : layer.phiDeg,
+              onChanged: onStrength,
+            ),
+          ),
+        ]),
+      ]),
+    );
+  }
+}
+
+class _PileCard extends StatelessWidget {
+  const _PileCard({
+    required this.info,
+    required this.selected,
+    required this.onTap,
+    required this.p,
+  });
+
+  final PileTypeInfo info;
+  final bool selected;
+  final VoidCallback onTap;
+  final SheetPalette p;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(MSpace.md),
+        decoration: BoxDecoration(
+          color: p.fill,
+          borderRadius: BorderRadius.circular(MRadius.md),
+          border: Border.all(
+              color: selected ? p.brand : p.hairline, width: selected ? 2 : 1),
+        ),
+        child: Row(children: [
+          SizedBox(
+            width: 56,
+            height: 88,
+            child: CustomPaint(painter: PilePainter(info: info)),
+          ),
+          const SizedBox(width: MSpace.md),
+          Expanded(
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(info.labelAr, style: MTypeSheet.of(context).item.copyWith(color: p.ink)),
+              Text(
+                  '${info.shaftMinMm.toStringAsFixed(0)}–${info.shaftMaxMm.toStringAsFixed(0)} مم',
+                  style: MTypeSheet.of(context).meta.copyWith(color: p.muted)),
+              const SizedBox(height: 2),
+              Text(info.construction,
+                  style:
+                      MTypeSheet.of(context).meta.copyWith(color: p.inkSoft, height: 1.4)),
+              Text(info.useAr,
+                  style: MTypeSheet.of(context).meta.copyWith(color: p.muted, height: 1.4)),
+            ]),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+/// The shaft, its casing or its enlarged base, to scale enough to tell the types
+/// apart: a micro pile is a thin line, a Franki has a base, a driven pile has the
+/// hammer mark at the head.
+class PilePainter extends CustomPainter {
+  PilePainter({required this.info});
+
+  final PileTypeInfo info;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final ground = Paint()
+      ..color = const Color(0xFF8A8577).withValues(alpha: 0.25);
+    final shaft = Paint()
+      ..color = const Color(0xFF7F8A99)
+      ..style = PaintingStyle.fill;
+    final edge = Paint()
+      ..color = const Color(0xFF43566B)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.0;
+
+    final cx = size.width / 2;
+    final top = 12.0;
+    final bottom = size.height - 8;
+    final width = info.shaftMaxMm >= 800
+        ? 18.0
+        : info.shaftMaxMm >= 400
+            ? 13.0
+            : 7.0;
+    final rect = Rect.fromLTRB(cx - width / 2, top, cx + width / 2, bottom);
+    canvas.drawRect(rect, shaft);
+    canvas.drawRect(rect, edge);
+
+    // The ground line.
+    canvas.drawLine(
+        Offset(0, top), Offset(size.width, top), ground..strokeWidth = 2);
+
+    if (info.bulb) {
+      final bulb = Rect.fromCenter(
+        center: Offset(cx, bottom),
+        width: width * 2.2,
+        height: 16,
+      );
+      canvas.drawOval(bulb, shaft);
+      canvas.drawOval(bulb, edge);
+    }
+    if (info.casing) {
+      final casing =
+          Rect.fromLTRB(cx - width / 2 - 3, top, cx + width / 2 + 3, top + 26);
+      canvas.drawRect(casing, edge);
+    }
+    // The hammer mark at the head of a driven pile.
+    if (info.type == PileType.drivenPrecast) {
+      canvas.drawLine(Offset(cx - 8, top - 6), Offset(cx + 8, top - 6),
+          edge..strokeWidth = 2);
+    }
+    canvas.drawLine(Offset(cx, bottom), Offset(cx, bottom + 4), edge);
+  }
+
+  @override
+  bool shouldRepaint(covariant PilePainter old) => old.info.type != info.type;
+}
+
+class _MiniNum extends StatefulWidget {
+  const _MiniNum(
+      {required this.label, required this.value, required this.onChanged});
+
+  final String label;
+  final double value;
+  final ValueChanged<double> onChanged;
+
+  @override
+  State<_MiniNum> createState() => _MiniNumState();
+}
+
+class _MiniNumState extends State<_MiniNum> {
+  late final TextEditingController _c = TextEditingController(
+      text: widget.value == widget.value.roundToDouble()
+          ? widget.value.toStringAsFixed(0)
+          : widget.value.toString());
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = SheetPalette.of(context);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(widget.label, style: MTypeSheet.of(context).meta.copyWith(color: p.muted)),
+      SizedBox(
+        height: 32,
+        child: TextField(
+          controller: _c,
+          textAlign: TextAlign.center,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          style: MTypeSheet.of(context).item.copyWith(color: p.ink),
+          decoration: InputDecoration(
+            isDense: true,
+            filled: true,
+            fillColor: p.groundTop,
+            contentPadding: const EdgeInsets.symmetric(vertical: 6),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
+          ),
+          onChanged: (s) => widget.onChanged(double.tryParse(s.trim()) ?? 0),
+        ),
+      ),
+    ]);
+  }
+}
+
+class _NumField extends StatefulWidget {
+  const _NumField({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.source,
+    required this.onChanged,
+  });
+
+  final String label;
+  final double value;
+  final String source;
+  final ValueChanged<double> onChanged;
+
+  @override
+  State<_NumField> createState() => _NumFieldState();
+}
+
+class _NumFieldState extends State<_NumField> {
+  late final TextEditingController _c = TextEditingController(
+      text: widget.value == 0
+          ? ''
+          : widget.value == widget.value.roundToDouble()
+              ? widget.value.toStringAsFixed(0)
+              : widget.value.toString());
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = SheetPalette.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: MSpace.md),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(widget.label, style: MTypeSheet.of(context).item.copyWith(color: p.ink)),
+            Text(widget.source,
+                style: MTypeSheet.of(context).meta.copyWith(color: p.muted)),
+          ]),
+        ),
+        const SizedBox(width: MSpace.md),
+        SizedBox(
+          width: 96,
+          child: TextField(
+            controller: _c,
+            textAlign: TextAlign.center,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            style: MTypeSheet.of(context).value.copyWith(color: p.ink),
+            decoration: InputDecoration(
+              isDense: true,
+              filled: true,
+              fillColor: p.fill,
+              border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(MRadius.sm)),
+            ),
+            onChanged: (s) => widget.onChanged(double.tryParse(s.trim()) ?? 0),
+          ),
+        ),
+      ]),
+    );
+  }
+}

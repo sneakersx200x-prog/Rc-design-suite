@@ -1,0 +1,627 @@
+// The aggregate screen: the size the user types, the type he picks from the
+// three the fire tables separate, and every limit the print puts on the size.
+//
+// The code has no list of nominal sizes, so this screen does not offer one. It
+// opens on the size his workbook carries (20 mm) and says beside the field that
+// the value is his, not a grade the code prints. Everything the engine returns
+// is shown with the clause and the page it came from.
+
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+
+import 'aggregate_engine.dart';
+import 'app_state.dart';
+import 'cover_inputs.dart' show AggregateType;
+import 'design/sheet_scaffold.dart';
+import 'design/tokens.dart';
+import 'design/widgets.dart';
+
+class AggregateScreen extends StatefulWidget {
+  const AggregateScreen({super.key});
+
+  @override
+  State<AggregateScreen> createState() => _AggregateScreenState();
+}
+
+class _AggregateScreenState extends State<AggregateScreen> {
+  late double _size;
+  late AggregateType _kind;
+  late MarketAggregate _market;
+  late bool _kindConfirmed;
+  late AggregateMember _member;
+  late bool _prestressed;
+  late bool _bundle;
+  late double _formwork;
+  late double _slabT;
+  late double _clear;
+  late double _bar;
+
+  @override
+  void initState() {
+    super.initState();
+    final a = AppState.instance;
+    _size = a.number('aggregate', 'nominalMaxMm', 20);
+    _kind = _kindFrom(a.text('aggregate', 'kind', 'carbonate'));
+    _market = _marketFrom(a.text('aggregate', 'market', 'crushedStone'));
+    _kindConfirmed = a.text('aggregate', 'kindConfirmed', 'false') == 'true';
+    _member = _memberFrom(a.text('aggregate', 'member', 'beam'));
+    _prestressed = a.text('aggregate', 'prestressed', 'false') == 'true';
+    _bundle = a.text('aggregate', 'bundle', 'false') == 'true';
+    _formwork = a.number('aggregate', 'formwork', 0);
+    _slabT = a.number('aggregate', 'slabThickness', 0);
+    _clear = a.number('aggregate', 'clearSpacing', 0);
+    _bar = a.number('aggregate', 'largestBar', 0);
+  }
+
+  static AggregateType _kindFrom(String s) => switch (s) {
+        'siliceous' => AggregateType.siliceous,
+        'mediumWeight' => AggregateType.mediumWeight,
+        _ => AggregateType.carbonate,
+      };
+
+  static MarketAggregate _marketFrom(String s) => switch (s) {
+        'gravel' => MarketAggregate.gravel,
+        'manufactured' => MarketAggregate.manufactured,
+        _ => MarketAggregate.crushedStone,
+      };
+
+  static AggregateMember _memberFrom(String s) => switch (s) {
+        'slab' => AggregateMember.slab,
+        'column' => AggregateMember.column,
+        'footing' => AggregateMember.footing,
+        'pileCap' => AggregateMember.pileCap,
+        'wall' => AggregateMember.wall,
+        _ => AggregateMember.beam,
+      };
+
+  AggregateResult get _result => computeAggregate(AggregateInputs(
+        nominalMaxMm: _size,
+        kind: _kind,
+        member: _member,
+        prestressed: _prestressed,
+        smallestFormworkMm: _formwork,
+        slabThicknessMm: _slabT,
+        clearSpacingMm: _clear,
+        largestBarMm: _bar,
+        bundle: _bundle,
+      ));
+
+  void _save(String key, Object value) =>
+      AppState.instance.touch('aggregate', key, value);
+
+  static Color _stateColor(CheckState s, SheetPalette p) => switch (s) {
+        CheckState.pass => p.pass,
+        CheckState.fail => p.fail,
+        CheckState.review => p.review,
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final p = SheetPalette.of(context);
+    final r = _result;
+    return Scaffold(
+      backgroundColor: p.ground,
+      appBar: AppBar(
+        backgroundColor: p.groundTop,
+        foregroundColor: p.ink,
+        elevation: 0,
+        title: Text('الركام',
+            style: MTypeSheet.of(context).screen.copyWith(color: p.ink)),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(
+            MSpace.lg, MSpace.md, MSpace.lg, MSpace.xxl),
+        children: [
+          Row(children: [
+            MStatusChip(
+                text:
+                    '${r.stateWordAr} | ${r.nominalMaxMm.toStringAsFixed(0)} مم'),
+            const SizedBox(width: MSpace.sm),
+            Expanded(
+              child: Text(
+                r.state == CheckState.fail
+                    ? 'المقاس مش هيتصب بالشبكة اللي تحته'
+                    : r.state == CheckState.review
+                        ? 'فيه حد مش محسوب — كمّل مدخلاته'
+                        : 'المقاس داخل تحت كل الحدود',
+                style: MTypeSheet.of(context).item.copyWith(color: p.muted),
+              ),
+            ),
+          ]),
+          const SizedBox(height: MSpace.lg),
+          const SectionLabel('المقاس الاعتباري الأكبر (D)'),
+          _NumField(
+            key: const ValueKey('size'),
+            label: 'المقاس الاعتباري (مم)',
+            value: _size,
+            source:
+                'مدخل منك — الشيت ٢٠ مم. بند 7-3-3-1 بيدخل بالمقاس الاعتباري مش بالأقصى',
+            onChanged: (v) {
+              setState(() => _size = v);
+              _save('nominalMaxMm', v);
+            },
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: MSpace.sm),
+            child: Text(
+              'المقاس الأقصى = المقاس الاعتباري + مقاس المنخل اللي بعده. المسافة الصافية في بند '
+              '7-3-3-1 بتتحسب بالاعتباري، وحد ٣٨ مم مطبوع على «المقاس الحبيبي الأكبر». البرنامج '
+              'بياخد الرقم اللي بتدخله اعتباريًا: لو حطيت الأقصى، المسافة بتطلع أكبر من اللازم '
+              '(في اتجاه الأمان) مش أصغر.',
+              style: MTypeSheet.of(context)
+                  .meta
+                  .copyWith(color: p.muted, height: 1.5),
+            ),
+          ),
+          const SizedBox(height: MSpace.md),
+          const SectionLabel('النوع العملي — اللي بتشتريه'),
+          Wrap(
+            spacing: MSpace.sm,
+            runSpacing: MSpace.sm,
+            children: [
+              for (final m in MarketAggregate.values)
+                _Chip(
+                  text: m.labelAr,
+                  selected: m == _market,
+                  onTap: () {
+                    setState(() {
+                      _market = m;
+                      _kind = m.suggested;
+                      _kindConfirmed = false;
+                    });
+                    _save('market', m.name);
+                    _save('kind', _kind.name);
+                    _save('kindConfirmed', 'false');
+                  },
+                ),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: MSpace.sm),
+            child: Text(
+              '${_market.labelAr}: ${_market.noteAr}. الاقتراح بيغذّي جداول الحريق لحد ما تأكده.',
+              style: MTypeSheet.of(context)
+                  .meta
+                  .copyWith(color: p.muted, height: 1.5),
+            ),
+          ),
+          const SizedBox(height: MSpace.lg),
+          const SectionLabel('نوع الكود — اللي بيغذّي جداول الحريق'),
+          if (!_kindConfirmed)
+            Padding(
+              padding: const EdgeInsets.only(bottom: MSpace.sm),
+              child: Text(
+                'الاقتراح الحالي: ${_kind.label}. اضغط على النوع اللي تأكده من تقرير المحجر.',
+                style: MTypeSheet.of(context)
+                    .meta
+                    .copyWith(color: p.review, height: 1.5),
+              ),
+            ),
+          for (final k in AggregateType.values) ...[
+            _KindCard(
+              kind: k,
+              selected: k == _kind,
+              sizeMm: _size,
+              fire: fireEffectOf(k, _member),
+              onTap: () {
+                setState(() {
+                  _kind = k;
+                  _kindConfirmed = true;
+                });
+                _save('kind', k.name);
+                _save('kindConfirmed', 'true');
+              },
+            ),
+            const SizedBox(height: MSpace.sm),
+          ],
+          const SizedBox(height: MSpace.sm),
+          const SectionLabel('العنصر'),
+          Wrap(
+            spacing: MSpace.sm,
+            runSpacing: MSpace.sm,
+            children: [
+              for (final m in AggregateMember.values)
+                _Chip(
+                  text: m.labelAr,
+                  selected: m == _member,
+                  onTap: () {
+                    setState(() => _member = m);
+                    _save('member', m.name);
+                  },
+                ),
+            ],
+          ),
+          const SizedBox(height: MSpace.lg),
+          const SectionLabel('الحدود اللي بتتحسب'),
+          _NumField(
+            key: const ValueKey('formwork'),
+            label: 'أصغر بُعد في الشدة (مم)',
+            value: _formwork,
+            source: 'خُمسه هو الحد المطبوع',
+            onChanged: (v) {
+              setState(() => _formwork = v);
+              _save('formwork', v);
+            },
+          ),
+          if (_member == AggregateMember.slab)
+            _NumField(
+              key: const ValueKey('slabThickness'),
+              label: 'سمك البلاطة (مم)',
+              value: _slabT,
+              source: 'ثُلثه هو الحد المطبوع',
+              onChanged: (v) {
+                setState(() => _slabT = v);
+                _save('slabThickness', v);
+              },
+            ),
+          _NumField(
+            key: const ValueKey('clearSpacing'),
+            label: 'المسافة الصافية بين الأسياخ (مم)',
+            value: _clear,
+            source: 'من تصميم التسليح — ثلاث أرباعها هو الحد المطبوع',
+            onChanged: (v) {
+              setState(() => _clear = v);
+              _save('clearSpacing', v);
+            },
+          ),
+          _NumField(
+            key: const ValueKey('largestBar'),
+            label: 'أكبر قطر سيخ (مم)',
+            value: _bar,
+            source:
+                'بند 7-3-3-1: المسافة لا تقل عن مرة ونصف المقاس ولا عن قطر السيخ',
+            onChanged: (v) {
+              setState(() => _bar = v);
+              _save('largestBar', v);
+            },
+          ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            value: _prestressed,
+            title: Text('خرسانة سابقة الإجهاد',
+                style: MTypeSheet.of(context).item.copyWith(color: p.ink)),
+            subtitle: Text('الحد الأقصى ينزل من ٣٨ لـ ٢٥ مم',
+                style: MTypeSheet.of(context).meta.copyWith(color: p.muted)),
+            onChanged: (v) {
+              setState(() => _prestressed = v);
+              _save('prestressed', '$v');
+            },
+          ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            value: _bundle,
+            title: Text('أسياخ في حزمة',
+                style: MTypeSheet.of(context).item.copyWith(color: p.ink)),
+            subtitle: Text(
+                'حد الحزمة (a في شكل ٧-٢-ب) مش مقروء — الحكم يبقى مراجعة',
+                style: MTypeSheet.of(context).meta.copyWith(color: p.muted)),
+            onChanged: (v) {
+              setState(() => _bundle = v);
+              _save('bundle', '$v');
+            },
+          ),
+          const SizedBox(height: MSpace.lg),
+          const SectionLabel('النتيجة، حد حد'),
+          for (final c in r.checks) ...[
+            _CheckRow(check: c, color: _stateColor(c.state, p), p: p),
+            const SizedBox(height: MSpace.sm),
+          ],
+          const SizedBox(height: MSpace.sm),
+          _FireCard(fire: r.fire, p: p),
+          const SizedBox(height: MSpace.lg),
+          Container(
+            padding: const EdgeInsets.all(MSpace.md),
+            decoration: BoxDecoration(
+              color: p.fill,
+              borderRadius: BorderRadius.circular(MRadius.md),
+              border: Border.all(color: p.hairline),
+            ),
+            child: Text(
+              'الكود المصري ٢٠٣ مفيش فيه قايمة مقاسات اسمية للركام: بند الركام بيحوّل التدرج '
+              'للمواصفة م.ق.م ١١٠٩، والجداول ٢-١ لـ ٢-٤-ب خواص ميكانيكية وكيميائية. فالمقاس هنا '
+              'مدخل منك، والبرنامج بيفرض الحدود المطبوعة بس: ٣٨ مم مسلحة، ٢٥ مم سابقة الإجهاد، '
+              '١/٥ الشدة، ١/٣ سمك البلاطة، ٣/٤ المسافة الصافية.',
+              style: MTypeSheet.of(context)
+                  .item
+                  .copyWith(color: p.inkSoft, height: 1.6),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _KindCard extends StatelessWidget {
+  const _KindCard({
+    required this.kind,
+    required this.selected,
+    required this.sizeMm,
+    required this.fire,
+    required this.onTap,
+  });
+
+  final AggregateType kind;
+  final bool selected;
+  final double sizeMm;
+  final AggregateFireEffect fire;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = SheetPalette.of(context);
+    final shape = grainShapeOf(kind);
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(MSpace.md),
+        decoration: BoxDecoration(
+          color: p.fill,
+          borderRadius: BorderRadius.circular(MRadius.md),
+          border: Border.all(
+              color: selected ? p.brand : p.hairline, width: selected ? 2 : 1),
+        ),
+        child: Row(children: [
+          SizedBox(
+            width: 96,
+            height: 72,
+            child: CustomPaint(
+                painter: GrainPainter(kind: kind, nominalMaxMm: sizeMm)),
+          ),
+          const SizedBox(width: MSpace.md),
+          Expanded(
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(kind.label,
+                  style: MTypeSheet.of(context).item.copyWith(color: p.ink)),
+              const SizedBox(height: 2),
+              Text(shape.noteAr,
+                  style: MTypeSheet.of(context).meta.copyWith(color: p.muted)),
+              const SizedBox(height: 4),
+              Text(
+                fire.columnMinLeastDimensionMm > 0
+                    ? '${fire.table} ${fire.page}: أقل بُعد للعمود '
+                        '${fire.columnMinLeastDimensionMm.toStringAsFixed(0)} مم'
+                    : '${fire.table} ${fire.page}',
+                style: MTypeSheet.of(context).meta.copyWith(color: p.inkSoft),
+              ),
+            ]),
+          ),
+          if (selected) Icon(Icons.check_circle, color: p.brand, size: 20),
+        ]),
+      ),
+    );
+  }
+}
+
+class _CheckRow extends StatelessWidget {
+  const _CheckRow({required this.check, required this.color, required this.p});
+
+  final AggregateCheck check;
+  final Color color;
+  final SheetPalette p;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(MSpace.md),
+      decoration: BoxDecoration(
+        color: p.fill,
+        borderRadius: BorderRadius.circular(MRadius.sm),
+        border: Border(left: BorderSide(color: color, width: 3)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Expanded(
+              child: Text(check.title,
+                  style: MTypeSheet.of(context).item.copyWith(color: p.ink))),
+          Text(
+            check.limitMm == null ? '—' : check.limitMm!.toStringAsFixed(1),
+            style: MTypeSheet.of(context).value.copyWith(color: color),
+          ),
+        ]),
+        const SizedBox(height: 2),
+        Text(check.reason,
+            style: MTypeSheet.of(context)
+                .item
+                .copyWith(color: p.inkSoft, height: 1.5)),
+        const SizedBox(height: 2),
+        Text('${check.clause} — ${check.page}',
+            style: MTypeSheet.of(context).meta.copyWith(color: p.muted)),
+      ]),
+    );
+  }
+}
+
+class _FireCard extends StatelessWidget {
+  const _FireCard({required this.fire, required this.p});
+
+  final AggregateFireEffect fire;
+  final SheetPalette p;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = switch (fire.state) {
+      CheckState.pass => p.pass,
+      CheckState.fail => p.fail,
+      CheckState.review => p.review,
+    };
+    return Container(
+      padding: const EdgeInsets.all(MSpace.md),
+      decoration: BoxDecoration(
+        color: p.fill,
+        borderRadius: BorderRadius.circular(MRadius.sm),
+        border: Border.all(color: p.hairline),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('مقاومة الحريق',
+            style: MTypeSheet.of(context).item.copyWith(color: p.ink)),
+        const SizedBox(height: 4),
+        Text(fire.text,
+            style: MTypeSheet.of(context)
+                .item
+                .copyWith(color: p.inkSoft, height: 1.5)),
+        const SizedBox(height: 4),
+        Text('${fire.table} — ${fire.page}',
+            style: MTypeSheet.of(context).meta.copyWith(color: color)),
+      ]),
+    );
+  }
+}
+
+class _Chip extends StatelessWidget {
+  const _Chip(
+      {required this.text, required this.selected, required this.onTap});
+
+  final String text;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = SheetPalette.of(context);
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+            horizontal: MSpace.md, vertical: MSpace.sm),
+        decoration: BoxDecoration(
+          color: selected ? p.brand : p.fill,
+          borderRadius: BorderRadius.circular(MSpace.xl),
+          border: Border.all(color: selected ? p.brand : p.hairline),
+        ),
+        child: Text(text,
+            style: MTypeSheet.of(context).item.copyWith(
+                color: selected ? Colors.white : p.ink,
+                fontWeight: FontWeight.w600)),
+      ),
+    );
+  }
+}
+
+class _NumField extends StatefulWidget {
+  const _NumField({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.source,
+    required this.onChanged,
+  });
+
+  final String label;
+  final double value;
+  final String source;
+  final ValueChanged<double> onChanged;
+
+  @override
+  State<_NumField> createState() => _NumFieldState();
+}
+
+class _NumFieldState extends State<_NumField> {
+  late final TextEditingController _c =
+      TextEditingController(text: widget.value == 0 ? '' : _fmt(widget.value));
+
+  static String _fmt(double v) =>
+      v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toString();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = SheetPalette.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: MSpace.md),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(widget.label,
+                style: MTypeSheet.of(context).item.copyWith(color: p.ink)),
+            Text(widget.source,
+                style: MTypeSheet.of(context).meta.copyWith(color: p.muted)),
+          ]),
+        ),
+        const SizedBox(width: MSpace.md),
+        SizedBox(
+          width: 96,
+          child: TextField(
+            controller: _c,
+            textAlign: TextAlign.center,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            style: MTypeSheet.of(context).value.copyWith(color: p.ink),
+            decoration: InputDecoration(
+              isDense: true,
+              filled: true,
+              fillColor: p.fill,
+              border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(MRadius.sm)),
+            ),
+            onChanged: (s) => widget.onChanged(double.tryParse(s.trim()) ?? 0),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
+/// The heap of grains at the nominal size, in a shallow isometric view. The
+/// shape is the type's: sharp and angular for a crushed carbonate, rounded for a
+/// siliceous gravel or a porous medium-weight grain.
+class GrainPainter extends CustomPainter {
+  GrainPainter({required this.kind, required this.nominalMaxMm});
+
+  final AggregateType kind;
+  final double nominalMaxMm;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final shape = grainShapeOf(kind);
+    final sizeMm = nominalMaxMm <= 0 ? 20.0 : nominalMaxMm;
+    final side = grainBedSideMm(nominalMaxMm: sizeMm);
+    final grains = grainBed(kind, nominalMaxMm: sizeMm);
+    final scale = math.min(size.width, size.height) / (side * 1.25);
+    final fill = Paint()..color = Color(shape.colorValue);
+    final edge = Paint()
+      ..color = Color(shape.colorValue).withValues(alpha: 0.55)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.0;
+
+    grains.sort((a, b) => a.yMm.compareTo(b.yMm));
+    for (final g in grains) {
+      final cx = size.width / 2 + (g.xMm - side / 2) * scale;
+      final cy = size.height / 2 +
+          (g.yMm - side / 2) * scale * 0.55 -
+          g.zMm * scale * 0.4;
+      final r = g.sizeMm * scale / 2;
+      if (r <= 0.2) continue;
+      final path = Path();
+      const n = 8;
+      for (var i = 0; i < n; i++) {
+        final a = (i / n) * 2 * math.pi + g.rotationDeg * math.pi / 180;
+        // A convex outline: the radii only ever shrink, so an angular grain
+        // reads as a broken face and not as a star.
+        const profile = [0.0, 0.62, 0.18, 0.90, 0.10, 0.70, 0.30, 0.50];
+        final wobble = 1 - shape.angularity * 0.30 * profile[i];
+        final px = cx + math.cos(a) * r * wobble;
+        final py = cy + math.sin(a) * r * wobble * 0.75;
+        if (i == 0) {
+          path.moveTo(px, py);
+        } else {
+          path.lineTo(px, py);
+        }
+      }
+      path.close();
+      canvas.drawPath(path, fill);
+      canvas.drawPath(path, edge);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant GrainPainter old) =>
+      old.kind != kind || old.nominalMaxMm != nominalMaxMm;
+}

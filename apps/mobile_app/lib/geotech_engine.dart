@@ -1,0 +1,687 @@
+// Geotechnical inputs, the foundation the soil recommends, and the pile types
+// with their capacity arithmetic.
+//
+// What the code covers, and what it does not. The Egyptian concrete code
+// ECP 203-2025 carries the structural design of foundations - footing moments,
+// punching, minimum steel - but it carries no geotechnical clauses: allowable
+// bearing capacity, settlement, and the skin friction or end bearing of a pile
+// live in the geotechnical code ECP 202, which this project does not have.
+// Nothing in this file is presented as a clause of 203. Every soil number is an
+// input taken from the borehole report, and every coefficient the report does
+// not give is labelled أصل هندسي - an engineering basis the user can see and
+// change - never a code value.
+//
+// So the recommendation below is a decision procedure over the inputs, with its
+// reasons printed: which soil is under the founding level, how much load the
+// ground will take, where the water is, and whether the footings fit. It is a
+// recommendation with a reason per rule, and the user can overrule it.
+
+import 'dart:math' as math;
+
+/// The soil classes a report names. No parameter ranges hang off a class: the
+/// report's own numbers are the inputs, and nothing here guesses a φ or a cu
+/// from a name.
+enum SoilKind { gravel, sand, siltySand, clay, siltyClay, rock, fill }
+
+extension SoilKindText on SoilKind {
+  String get labelAr => switch (this) {
+        SoilKind.gravel => 'زلط',
+        SoilKind.sand => 'رمل',
+        SoilKind.siltySand => 'رمل غريني',
+        SoilKind.clay => 'طفلة',
+        SoilKind.siltyClay => 'طفلة غرينية',
+        SoilKind.rock => 'صخر',
+        SoilKind.fill => 'ردم',
+      };
+
+  /// Cohesive soils take an undrained strength; the rest take a friction angle.
+  bool get cohesive => this == SoilKind.clay || this == SoilKind.siltyClay;
+}
+
+class SoilLayer {
+  const SoilLayer({
+    required this.fromM,
+    required this.toM,
+    required this.kind,
+    this.sptN = 0,
+    this.cuKpa = 0,
+    this.phiDeg = 0,
+    this.gammaKnm3 = 0,
+    this.description = '',
+  });
+
+  final double fromM, toM;
+  final SoilKind kind;
+
+  /// Standard penetration blow count, as the report gives it.
+  final int sptN;
+
+  /// Undrained shear strength, kPa. Cohesive layers only.
+  final double cuKpa;
+
+  /// Angle of internal friction, degrees. Granular layers only.
+  final double phiDeg;
+
+  /// Bulk unit weight, kN/m3.
+  final double gammaKnm3;
+  final String description;
+
+  double get thicknessM => toM - fromM;
+}
+
+class Borehole {
+  const Borehole({
+    required this.id,
+    required this.xM,
+    required this.yM,
+    required this.gwtDepthM,
+    required this.layers,
+  });
+
+  final String id;
+  final double xM, yM;
+
+  /// Depth to the water table below ground level, m. Zero means the water is at
+  /// the surface.
+  final double gwtDepthM;
+  final List<SoilLayer> layers;
+
+  double get bottomM => layers.isEmpty
+      ? 0
+      : layers.map((l) => l.toM).reduce((a, b) => a > b ? a : b);
+
+  SoilLayer? layerAt(double depthM) {
+    for (final l in layers) {
+      if (depthM >= l.fromM && depthM < l.toM) return l;
+    }
+    return null;
+  }
+}
+
+enum FoundationKind { isolated, combined, raft, piles }
+
+extension FoundationKindText on FoundationKind {
+  String get labelAr => switch (this) {
+        FoundationKind.isolated => 'قواعد منفصلة',
+        FoundationKind.combined => 'قواعد مشتركة',
+        FoundationKind.raft => 'لبشة',
+        FoundationKind.piles => 'خوازيق',
+      };
+}
+
+/// One line of the reasoning. [source] is where the number or the rule comes
+/// from: a borehole report input, an engineering rule, or a clause - and there
+/// is no clause for any of this in 203.
+class FoundationReason {
+  const FoundationReason(this.text, this.source);
+
+  final String text;
+  final String source;
+}
+
+class FoundationInputs {
+  const FoundationInputs({
+    required this.boreholes,
+    required this.foundingDepthM,
+    required this.allowableBearingKpa,
+    this.totalServiceLoadKN = 0,
+    this.planAreaM2 = 0,
+    this.columnSpacingM = 0,
+    this.columnCount = 0,
+    this.influenceDepthM = 2.0,
+  });
+
+  final List<Borehole> boreholes;
+
+  /// The founding level the user is designing to, below ground, m.
+  final double foundingDepthM;
+
+  /// From the borehole report or the plate load test. Never computed here.
+  final double allowableBearingKpa;
+
+  /// Sum of service column loads, kN. Optional: without it the area check is
+  /// skipped rather than guessed.
+  final double totalServiceLoadKN;
+
+  /// The building footprint, m2. Optional, same rule.
+  final double planAreaM2;
+
+  /// Centre distance between the closest two columns, m. Optional.
+  final double columnSpacingM;
+
+  /// How many columns the load is spread over. Optional: without it the
+  /// combined-footing check is skipped rather than guessed.
+  final int columnCount;
+
+  /// How far below the founding level the soil still matters for this check, m.
+  final double influenceDepthM;
+}
+
+class FoundationRecommendation {
+  const FoundationRecommendation({
+    required this.kind,
+    required this.reasons,
+    required this.rejected,
+    required this.gwtDepthM,
+    required this.bearingLayer,
+    required this.requiredAreaM2,
+    required this.areaFraction,
+    this.columnLoadNote = '',
+  });
+
+  final FoundationKind kind;
+  final List<FoundationReason> reasons;
+
+  /// One line per foundation that was considered and not chosen, with why.
+  final List<FoundationReason> rejected;
+  final double gwtDepthM;
+  final SoilLayer? bearingLayer;
+
+  /// Total footing area the load needs at the allowable pressure, m2. Zero when
+  /// the load or the pressure is missing.
+  final double requiredAreaM2;
+
+  /// That area as a fraction of the footprint. Zero when either is missing.
+  final double areaFraction;
+  final String columnLoadNote;
+
+  String get caveat =>
+      'الكود ٢٠٣ مالوش بنود جيوتقنية: قدرة التحمل والهبوط واحتكاك الخوازيق في الكود ٢٠٢ اللي '
+      'مش متوفر. كل أرقام التربة هنا مدخلات من تقرير الجسات، والتوصية أصل هندسي معلن — مش بند كود، '
+      'وقابلة للتغيير منك.';
+}
+
+/// The rules, in order, first match wins. Each rule states its own basis so the
+/// screen can print it beside the result.
+FoundationRecommendation recommendFoundation(FoundationInputs i) {
+  final reasons = <FoundationReason>[];
+  final rejected = <FoundationReason>[];
+  final gwt = i.boreholes.isEmpty
+      ? 0.0
+      : i.boreholes.map((b) => b.gwtDepthM).reduce((a, b) => a < b ? a : b);
+
+  // The layer each borehole has at the founding level, and the worst of them.
+  final bearingLayers = <SoilLayer>[];
+  for (final b in i.boreholes) {
+    final l = b.layerAt(i.foundingDepthM);
+    if (l != null) bearingLayers.add(l);
+  }
+  final bearing = bearingLayers.isEmpty ? null : bearingLayers.first;
+
+  // Any weak soil inside the influence depth below the founding level: soft
+  // clay, loose sand, or fill.
+  var weakBelow = false;
+  var weakText = '';
+  for (final b in i.boreholes) {
+    for (final l in b.layers) {
+      if (l.fromM >= i.foundingDepthM + i.influenceDepthM) continue;
+      if (l.toM <= i.foundingDepthM) continue;
+      final softClay = l.kind.cohesive && l.cuKpa > 0 && l.cuKpa < 25;
+      final looseSand = !l.kind.cohesive && l.sptN > 0 && l.sptN < 5;
+      final isFill = l.kind == SoilKind.fill;
+      if (softClay || looseSand || isFill) {
+        weakBelow = true;
+        weakText = softClay
+            ? 'طفلة لينة cu ${l.cuKpa.toStringAsFixed(0)} ك.ب في الجسة ${b.id} عند '
+                '${l.fromM.toStringAsFixed(1)}–${l.toM.toStringAsFixed(1)} م'
+            : looseSand
+                ? 'تربة سائبة SPT ${l.sptN} في الجسة ${b.id} عند '
+                    '${l.fromM.toStringAsFixed(1)}–${l.toM.toStringAsFixed(1)} م'
+                : 'ردم في الجسة ${b.id} عند ${l.fromM.toStringAsFixed(1)}–'
+                    '${l.toM.toStringAsFixed(1)} م';
+        break;
+      }
+    }
+    if (weakBelow) break;
+  }
+
+  final rockAtFounding = bearing?.kind == SoilKind.rock;
+
+  final requiredArea = i.allowableBearingKpa > 0 && i.totalServiceLoadKN > 0
+      ? i.totalServiceLoadKN / i.allowableBearingKpa
+      : 0.0;
+  final areaFraction =
+      requiredArea > 0 && i.planAreaM2 > 0 ? requiredArea / i.planAreaM2 : 0.0;
+
+  FoundationKind kind;
+  if (rockAtFounding) {
+    kind = FoundationKind.isolated;
+    reasons.add(FoundationReason(
+      'الصخر عند منسوب التأسيس ${i.foundingDepthM.toStringAsFixed(1)} م — قدرة تحمل عالية '
+          'وهبوط صغير، فالقواعد المنفصلة كافية',
+      'مدخل من تقرير الجسات',
+    ));
+  } else if (i.allowableBearingKpa > 0 && i.allowableBearingKpa < 100) {
+    kind = FoundationKind.piles;
+    reasons.add(FoundationReason(
+      'قدرة التحمل المسموحة ${i.allowableBearingKpa.toStringAsFixed(0)} ك.ب أقل من ١٠٠ ك.ب — '
+          'الطبقة السطحية مش شايلة المنشأ، والخوازيق بتنقل الحمل لطبقة أعمق',
+      'أصل هندسي: حد ١٠٠ ك.ب للتحول للخوازيق',
+    ));
+  } else if (weakBelow) {
+    kind = FoundationKind.piles;
+    reasons.add(FoundationReason(
+      'طبقة ضعيفة تحت منسوب التأسيس: $weakText — الهبوط هو اللي بيحكم مش الإجهاد',
+      'مدخل من تقرير الجسات',
+    ));
+  } else if (areaFraction > 0.5) {
+    kind = FoundationKind.raft;
+    reasons.add(FoundationReason(
+      'المساحة المطلوبة ${requiredArea.toStringAsFixed(0)} م² = '
+          '${(areaFraction * 100).toStringAsFixed(0)}٪ من مسقط المنشأ — القواعد هتتلامس، واللبشة '
+          'توزّع الحمل على المساحة كلها',
+      'أصل هندسي: حد ٥٠٪ من المسقط',
+    ));
+  } else if (i.columnSpacingM > 0 && requiredArea > 0 && i.columnCount > 0) {
+    // A square footing per column at this pressure, against the column spacing:
+    // when two footings would come within half a metre, they are poured as one.
+    final perFootingSide = math.sqrt(requiredArea / i.columnCount);
+    if (perFootingSide > 0 && i.columnSpacingM - perFootingSide < 0.5) {
+      kind = FoundationKind.combined;
+      reasons.add(FoundationReason(
+        'ضلع القاعدة ${perFootingSide.toStringAsFixed(2)} م مقابل بحر '
+            '${i.columnSpacingM.toStringAsFixed(2)} م — القاعدتين هيقربوا من بعض أقل من ٠٫٥ م، '
+            'فتتصبوا مشتركة',
+        'أصل هندسي: حد ٠٫٥ م بين قاعدتين',
+      ));
+    } else {
+      kind = FoundationKind.isolated;
+      reasons.add(FoundationReason(
+        'قدرة التحمل ${i.allowableBearingKpa.toStringAsFixed(0)} ك.ب والمساحة المطلوبة '
+            '${requiredArea.toStringAsFixed(0)} م² (${(areaFraction * 100).toStringAsFixed(0)}٪ من '
+            'المسقط) — القواعد المنفصلة شايلة ومفيش تلامس',
+        'أصل هندسي: حد ٥٠٪ من المسقط',
+      ));
+    }
+  } else {
+    kind = FoundationKind.isolated;
+    reasons.add(FoundationReason(
+      i.allowableBearingKpa > 0
+          ? 'قدرة التحمل ${i.allowableBearingKpa.toStringAsFixed(0)} ك.ب كافية لقواعد منفصلة، '
+              'ومفيش طبقة ضعيفة تحت منسوب التأسيس'
+          : 'قدرة التحمل مش مُدخلة، فالتوصية مبنية على نوع التربة بس — دخّل القدرة من تقرير '
+              'الجسات وارجع للنتيجة',
+      'أصل هندسي',
+    ));
+  }
+
+  // Water: it never decides the type on its own, but it changes the excavation
+  // and it is part of why a raft or piles is preferred on a wet site.
+  if (gwt <= i.foundingDepthM + 0.5) {
+    reasons.add(FoundationReason(
+      'منسوب المياه الجوفية ${gwt.toStringAsFixed(1)} م عند أو فوق منسوب التأسيس '
+          '${i.foundingDepthM.toStringAsFixed(1)} م — الحفر هيحتاج نزح، وده بيرجّح ${kind.labelAr} '
+          'في التكلفة',
+      'مدخل من تقرير الجسات',
+    ));
+  }
+
+  // Why not the others, so the recommendation is a choice and not an assertion.
+  for (final other in FoundationKind.values) {
+    if (other == kind) continue;
+    rejected.add(FoundationReason(
+        _whyNot(other, kind, i, areaFraction, weakBelow, gwt), 'أصل هندسي'));
+  }
+
+  return FoundationRecommendation(
+    kind: kind,
+    reasons: reasons,
+    rejected: rejected,
+    gwtDepthM: gwt,
+    bearingLayer: bearing,
+    requiredAreaM2: requiredArea,
+    areaFraction: areaFraction,
+  );
+}
+
+String _whyNot(
+  FoundationKind other,
+  FoundationKind chosen,
+  FoundationInputs i,
+  double areaFraction,
+  bool weakBelow,
+  double gwt,
+) =>
+    switch (other) {
+      FoundationKind.isolated => areaFraction > 0.5
+          ? 'منفصلة: المساحة المطلوبة بتاخد ${(areaFraction * 100).toStringAsFixed(0)}٪ من المسقط، '
+              'فالقواعد هتتلامس'
+          : weakBelow
+              ? 'منفصلة: الطبقة الضعيفة تحت منسوب التأسيس بتخلي الهبوط هو اللي يحكم'
+              : 'منفصلة: مقبولة كبديل لو التربة عند التأسيس أقوى من اللي في التقرير',
+      FoundationKind.combined => i.columnSpacingM > 0
+          ? 'مشتركة: بتحل تلامس قاعدتين، ومفيش تلامس محسوب على بحر '
+              '${i.columnSpacingM.toStringAsFixed(2)} م'
+          : 'مشتركة: محتاجة بحر الأعمدة المُدخل عشان تتحسب',
+      FoundationKind.raft => areaFraction > 0
+          ? 'لبشة: المساحة المطلوبة ${(areaFraction * 100).toStringAsFixed(0)}٪ من المسقط، '
+              'أقل من حد اللبشة (٥٠٪)'
+          : 'لبشة: محتاجة الحمل الكلي ومسقط المنشأ عشان تتحسب',
+      FoundationKind.piles => gwt > 0 && i.allowableBearingKpa >= 100
+          ? 'خوازيق: القدرة عند التأسيس ${i.allowableBearingKpa.toStringAsFixed(0)} ك.ب '
+              'والمياه عند ${gwt.toStringAsFixed(1)} م — مش محتاجة خوازيق، وهي أغلى'
+          : 'خوازيق: أغلى حل، ومفيش سبب في المدخلات يفرضها',
+    };
+
+// ---------------------------------------------------------------------------
+// Piles. The types are the ones Egyptian practice builds and the ones a pile
+// schedule names. ECP 203 does not name them: the type is construction, and its
+// capacity arithmetic is geotechnical.
+// ---------------------------------------------------------------------------
+
+enum PileType { boredCastInSitu, drivenPrecast, franki, microPile, cfa }
+
+class PileTypeInfo {
+  const PileTypeInfo({
+    required this.type,
+    required this.labelAr,
+    required this.shaftMinMm,
+    required this.shaftMaxMm,
+    required this.alpha,
+    required this.k,
+    required this.bulb,
+    required this.casing,
+    required this.construction,
+    required this.useAr,
+  });
+
+  final PileType type;
+  final String labelAr;
+
+  /// The shaft range this type is built in, mm. Practical range, not a code
+  /// limit.
+  final double shaftMinMm, shaftMaxMm;
+
+  /// Skin friction coefficient in clay, fs = alpha * cu. Engineering default,
+  /// editable, replaced by the report's own value where it gives one.
+  final double alpha;
+
+  /// Lateral earth pressure coefficient in sand, fs = K * sigma'v * tan(delta).
+  /// Engineering default, editable.
+  final double k;
+
+  /// True where the type forms an enlarged base at the toe.
+  final bool bulb;
+
+  /// True where the shaft is cased or formed by a driven tube.
+  final bool casing;
+  final String construction;
+  final String useAr;
+}
+
+const Map<PileType, PileTypeInfo> pileTypes = {
+  PileType.boredCastInSitu: PileTypeInfo(
+    type: PileType.boredCastInSitu,
+    labelAr: 'مصبوبة في المكان (Bored)',
+    shaftMinMm: 400,
+    shaftMaxMm: 1500,
+    alpha: 0.45,
+    k: 0.70,
+    bulb: false,
+    casing: false,
+    construction:
+        'حفر بالبريمة أو البكت ثم صب الخرسانة في الحفرة، وقد تُبطَّن مؤقتاً',
+    useAr:
+        'الأكثر شيوعاً في مصر؛ مناسبة للتربة الطينية والرملية وللأقطار الكبيرة',
+  ),
+  PileType.drivenPrecast: PileTypeInfo(
+    type: PileType.drivenPrecast,
+    labelAr: 'مدقوقة سابقة الصب (Driven)',
+    shaftMinMm: 250,
+    shaftMaxMm: 600,
+    alpha: 0.70,
+    k: 1.00,
+    bulb: false,
+    casing: false,
+    construction: 'خازوق خرساني سابق الصب يُدق بمطرقة، والتربة بتتضغط حواليه',
+    useAr: 'تربة رملية أو متوسطة مفككة؛ بتزود الاحتكاك الجانبي بسبب الضغط',
+  ),
+  PileType.franki: PileTypeInfo(
+    type: PileType.franki,
+    labelAr: 'فرانكي (Franki)',
+    shaftMinMm: 400,
+    shaftMaxMm: 800,
+    alpha: 0.60,
+    k: 0.90,
+    bulb: true,
+    casing: true,
+    construction: 'أنبوب مدقوق بقاعدة حصى مدكوكة، ثم صب مع سحب الأنبوب',
+    useAr: 'قاعدة موسّعة بترفع الارتكاز في التربة الطينية المتماسكة',
+  ),
+  PileType.microPile: PileTypeInfo(
+    type: PileType.microPile,
+    labelAr: 'ميكرو (Micro)',
+    shaftMinMm: 100,
+    shaftMaxMm: 300,
+    alpha: 0.55,
+    k: 0.60,
+    bulb: false,
+    casing: true,
+    construction: 'قطر صغير بغلاف أو حديد تسليح كامل الطول وحقن أسمنتي',
+    useAr: 'مساحات ضيقة، تدعيم أساسات قائمة، وأحمال مركزة صغيرة',
+  ),
+  PileType.cfa: PileTypeInfo(
+    type: PileType.cfa,
+    labelAr: 'بريمة مستمرة (CFA)',
+    shaftMinMm: 400,
+    shaftMaxMm: 1000,
+    alpha: 0.50,
+    k: 0.75,
+    bulb: false,
+    casing: false,
+    construction: 'بريمة مستمرة تصب الخرسانة أثناء السحب، بدون تبطين مؤقت',
+    useAr: 'سرعة تنفيذ وبدون اهتزاز؛ مناسبة للتربة الرملية والطينية اللينة',
+  ),
+};
+
+class PileInputs {
+  const PileInputs({
+    required this.type,
+    required this.diameterMm,
+    required this.lengthM,
+    required this.layers,
+    required this.gwtDepthM,
+    this.deltaRatio = 0.75,
+    this.nq = 30,
+    this.qbCapKpa = 0,
+    this.safetyFactor = 2.5,
+    this.alphaOverride = 0,
+    this.kOverride = 0,
+  });
+
+  final PileType type;
+  final double diameterMm;
+  final double lengthM;
+
+  /// The layers the pile passes through, with their own depths.
+  final List<SoilLayer> layers;
+  final double gwtDepthM;
+
+  /// delta = deltaRatio * phi for the sand skin friction. Engineering default.
+  final double deltaRatio;
+
+  /// Bearing capacity factor at the toe in sand. Engineering default.
+  final double nq;
+
+  /// A cap on the toe pressure, kPa. Zero means no cap is applied.
+  final double qbCapKpa;
+  final double safetyFactor;
+
+  /// Where the report gives its own alpha or K, they replace the type default.
+  final double alphaOverride;
+  final double kOverride;
+}
+
+class PileLayerShare {
+  const PileLayerShare({
+    required this.fromM,
+    required this.toM,
+    required this.kind,
+    required this.unitSkinKpa,
+    required this.areaM2,
+    required this.capacityKN,
+  });
+
+  final double fromM, toM;
+  final SoilKind kind;
+  final double unitSkinKpa;
+  final double areaM2;
+  final double capacityKN;
+}
+
+class PileCapacityResult {
+  const PileCapacityResult({
+    required this.info,
+    required this.diameterMm,
+    required this.lengthM,
+    required this.baseAreaM2,
+    required this.perimeterM,
+    required this.baseUnitKpa,
+    required this.baseKN,
+    required this.skinKN,
+    required this.ultimateKN,
+    required this.allowableKN,
+    required this.safetyFactor,
+    required this.layers,
+    required this.notes,
+  });
+
+  final PileTypeInfo info;
+  final double diameterMm, lengthM;
+  final double baseAreaM2, perimeterM;
+  final double baseUnitKpa;
+  final double baseKN, skinKN, ultimateKN, allowableKN;
+  final double safetyFactor;
+  final List<PileLayerShare> layers;
+  final List<String> notes;
+}
+
+PileCapacityResult pileCapacity(PileInputs i) {
+  final info = pileTypes[i.type]!;
+  final d = i.diameterMm / 1000.0;
+  final area = math.pi * d * d / 4;
+  final perimeter = math.pi * d;
+  final alpha = i.alphaOverride > 0 ? i.alphaOverride : info.alpha;
+  final k = i.kOverride > 0 ? i.kOverride : info.k;
+
+  final notes = <String>[
+    'الاحتكاك والارتكاز أصل هندسي — الكود ٢٠٣ مالوش بنود خوازيق، والكود ٢٠٢ مش متوفر',
+    'معاملات النوع (α=${alpha.toStringAsFixed(2)}، K=${k.toStringAsFixed(2)}) افتراضية قابلة '
+        'للتعديل، وتُستبدل بقيم تقرير الجسات لو أعطاها',
+  ];
+
+  final shares = <PileLayerShare>[];
+  var sigmaV = 0.0;
+  var skin = 0.0;
+
+  for (final l in i.layers) {
+    final from = math.max(l.fromM, 0.0);
+    final to = math.min(l.toM, i.lengthM);
+    if (to <= from) continue;
+    final h = to - from;
+    final midDepth = (from + to) / 2;
+
+    // Effective vertical stress at mid-depth, with the water below the table
+    // taking buoyancy.
+    sigmaV = _sigmaV(i.layers, midDepth, i.gwtDepthM);
+
+    double unitSkin;
+    if (l.kind.cohesive) {
+      unitSkin = alpha * l.cuKpa;
+    } else if (l.kind == SoilKind.rock) {
+      unitSkin = 0;
+    } else {
+      final delta = i.deltaRatio * l.phiDeg * math.pi / 180.0;
+      unitSkin = k * sigmaV * math.tan(delta);
+    }
+    final shareArea = perimeter * h;
+    final capacity = unitSkin * shareArea;
+    skin += capacity;
+    shares.add(PileLayerShare(
+      fromM: from,
+      toM: to,
+      kind: l.kind,
+      unitSkinKpa: unitSkin,
+      areaM2: shareArea,
+      capacityKN: capacity,
+    ));
+  }
+
+  // The toe sits in the layer that holds the pile's length.
+  final toeLayer = _layerAtDepth(i.layers, i.lengthM) ??
+      (i.layers.isEmpty ? null : i.layers.last);
+  double baseUnit = 0;
+  if (toeLayer != null) {
+    final sigmaTip = _sigmaV(i.layers, i.lengthM, i.gwtDepthM);
+    if (toeLayer.kind.cohesive) {
+      baseUnit = 9.0 * toeLayer.cuKpa;
+    } else if (toeLayer.kind == SoilKind.rock) {
+      baseUnit = 0;
+      notes.add(
+          'الارتكاز على الصخر مش محسوب هنا: قدرة الصخر مدخل من تقرير الجسات، ومفيش رقم '
+          'افتراضي يتكتب مكانه');
+    } else {
+      baseUnit = i.nq * sigmaTip;
+    }
+    if (i.qbCapKpa > 0 && baseUnit > i.qbCapKpa) {
+      baseUnit = i.qbCapKpa;
+      notes.add(
+          'ضغط الارتكاز اتحدد بالسقف ${i.qbCapKpa.toStringAsFixed(0)} ك.ب');
+    }
+  }
+
+  final base = baseUnit * area;
+  final ultimate = base + skin;
+  final allowable = i.safetyFactor > 0 ? ultimate / i.safetyFactor : 0.0;
+
+  if (i.diameterMm < info.shaftMinMm || i.diameterMm > info.shaftMaxMm) {
+    notes.add(
+        'القطر ${i.diameterMm.toStringAsFixed(0)} مم خارج المدى العملي للنوع '
+        '(${info.shaftMinMm.toStringAsFixed(0)}–${info.shaftMaxMm.toStringAsFixed(0)} مم)');
+  }
+  if (info.bulb) {
+    notes.add(
+        'النوع بقاعدة موسّعة: القدرة هنا محسوبة على قطر الساق، والقاعدة محتاجة حساب '
+        'ارتكاز مستقل بعرضها');
+  }
+
+  return PileCapacityResult(
+    info: info,
+    diameterMm: i.diameterMm,
+    lengthM: i.lengthM,
+    baseAreaM2: area,
+    perimeterM: perimeter,
+    baseUnitKpa: baseUnit,
+    baseKN: base,
+    skinKN: skin,
+    ultimateKN: ultimate,
+    allowableKN: allowable,
+    safetyFactor: i.safetyFactor,
+    layers: shares,
+    notes: notes,
+  );
+}
+
+/// Effective vertical stress at a depth, with buoyant unit weight below the
+/// water table. Missing unit weights fall back to 18 kN/m3 and the result says
+/// so through [noteMissingGamma] when asked.
+double _sigmaV(List<SoilLayer> layers, double depthM, double gwtDepthM) {
+  var sigma = 0.0;
+  for (final l in layers) {
+    final from = l.fromM;
+    final to = math.min(l.toM, depthM);
+    if (to <= from) continue;
+    final gamma = l.gammaKnm3 > 0 ? l.gammaKnm3 : 18.0;
+    final above = math.max(0.0, math.min(to, gwtDepthM) - from);
+    final below = math.max(0.0, to - math.max(from, gwtDepthM));
+    sigma += gamma * above + (gamma - 9.81) * below;
+  }
+  return sigma;
+}
+
+SoilLayer? _layerAtDepth(List<SoilLayer> layers, double depthM) {
+  for (final l in layers) {
+    if (depthM > l.fromM && depthM <= l.toM) return l;
+  }
+  return null;
+}

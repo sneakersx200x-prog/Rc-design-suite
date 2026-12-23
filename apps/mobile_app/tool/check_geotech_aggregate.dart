@@ -1,0 +1,267 @@
+// A plain Dart harness: no Flutter, no packages, so the arithmetic can be run
+// here and checked against hand values before the app compiles it.
+//
+//   dart run tool/check_geotech_aggregate.dart
+
+import 'dart:math' as math;
+
+import '../lib/aggregate_engine.dart';
+import '../lib/cover_inputs.dart' show AggregateType;
+import '../lib/geotech_engine.dart';
+
+var failures = 0;
+
+void check(String what, Object? got, Object? want) {
+  final ok = got == want ||
+      (got is double && want is double && (got - want).abs() < 1e-6);
+  if (!ok) {
+    failures++;
+    print('FAIL $what: got $got want $want');
+  }
+}
+
+void close(String what, double got, double want, [double tol = 1e-3]) {
+  if ((got - want).abs() > tol) {
+    failures++;
+    print('FAIL $what: got $got want $want');
+  }
+}
+
+void main() {
+  // --- aggregate -----------------------------------------------------------
+  final a1 = computeAggregate(const AggregateInputs(
+    nominalMaxMm: 20,
+    kind: AggregateType.carbonate,
+    member: AggregateMember.beam,
+    smallestFormworkMm: 250,
+    clearSpacingMm: 45,
+    largestBarMm: 16,
+  ));
+  check('a1 state', a1.state, CheckState.pass);
+  close('a1 formwork limit',
+      a1.checks.firstWhere((c) => c.id == 'formwork').limitMm!, 50);
+  close('a1 clear limit', a1.checks.firstWhere((c) => c.id == 'clear').limitMm!,
+      33.7);
+  close('a1 spacing required',
+      a1.checks.firstWhere((c) => c.id == 'spacing').limitMm!, 30);
+  close('a1 governing', a1.governingLimitMm!, 33.7);
+  check('a1 failures', a1.failures.length, 0);
+
+  final a2 = computeAggregate(const AggregateInputs(
+    nominalMaxMm: 25,
+    kind: AggregateType.carbonate,
+    member: AggregateMember.beam,
+    smallestFormworkMm: 250,
+    clearSpacingMm: 30,
+    largestBarMm: 16,
+  ));
+  check('a2 state', a2.state, CheckState.fail);
+  check('a2 failures', a2.failures.length, 2);
+  check('a2 failing ids', a2.failures.map((c) => c.id).join(','),
+      'clear,spacing');
+  close('a2 spacing required',
+      a2.checks.firstWhere((c) => c.id == 'spacing').limitMm!, 37.5);
+
+  final a3 = computeAggregate(const AggregateInputs(
+    nominalMaxMm: 30,
+    kind: AggregateType.siliceous,
+    member: AggregateMember.beam,
+    prestressed: true,
+    smallestFormworkMm: 300,
+    clearSpacingMm: 60,
+    largestBarMm: 12,
+  ));
+  check('a3 state', a3.state, CheckState.fail);
+  close('a3 cap', a3.checks.firstWhere((c) => c.id == 'cap').limitMm!, 25);
+
+  final a4 = computeAggregate(const AggregateInputs(
+    nominalMaxMm: 38,
+    kind: AggregateType.carbonate,
+    member: AggregateMember.slab,
+    smallestFormworkMm: 1000,
+    slabThicknessMm: 100,
+    clearSpacingMm: 200,
+    largestBarMm: 12,
+  ));
+  check('a4 cap pass', a4.checks.firstWhere((c) => c.id == 'cap').state,
+      CheckState.pass);
+  check('a4 slab fail', a4.checks.firstWhere((c) => c.id == 'slab').state,
+      CheckState.fail);
+  close('a4 slab limit', a4.checks.firstWhere((c) => c.id == 'slab').limitMm!,
+      33.3);
+
+  final a5 = computeAggregate(const AggregateInputs(
+    nominalMaxMm: 20,
+    kind: AggregateType.carbonate,
+    member: AggregateMember.column,
+  ));
+  check('a5 state', a5.state, CheckState.review);
+  check('a5 review count',
+      a5.checks.where((c) => c.state == CheckState.review).length, 3);
+
+  check(
+      'fire slab siliceous',
+      fireEffectOf(AggregateType.siliceous, AggregateMember.slab).state,
+      CheckState.review);
+  check(
+      'fire slab carbonate',
+      fireEffectOf(AggregateType.carbonate, AggregateMember.slab).state,
+      CheckState.pass);
+  check(
+      'fire beam varies',
+      fireEffectOf(AggregateType.siliceous, AggregateMember.beam)
+          .variesWithAggregate,
+      false);
+  close(
+      'fire column siliceous',
+      fireEffectOf(AggregateType.siliceous, AggregateMember.column)
+          .columnMinLeastDimensionMm,
+      300);
+  close(
+      'fire column carbonate',
+      fireEffectOf(AggregateType.carbonate, AggregateMember.column)
+          .columnMinLeastDimensionMm,
+      250);
+
+  final bed1 = grainBed(AggregateType.carbonate, nominalMaxMm: 20);
+  final bed2 = grainBed(AggregateType.carbonate, nominalMaxMm: 20);
+  check('bed count', bed1.length, 26);
+  check('bed deterministic', bed1.first.xMm, bed2.first.xMm);
+  check('bed max size', bed1.every((g) => g.sizeMm <= 20.0), true);
+  close('bed side', grainBedSideMm(nominalMaxMm: 20), 120);
+
+  // --- geotech -------------------------------------------------------------
+  const layers = [
+    SoilLayer(fromM: 0, toM: 1.5, kind: SoilKind.fill, sptN: 3),
+    SoilLayer(
+        fromM: 1.5, toM: 6, kind: SoilKind.clay, cuKpa: 80, gammaKnm3: 18),
+    SoilLayer(
+        fromM: 6,
+        toM: 15,
+        kind: SoilKind.sand,
+        sptN: 20,
+        phiDeg: 32,
+        gammaKnm3: 19),
+  ];
+  const borehole =
+      Borehole(id: 'BH-1', xM: 0, yM: 0, gwtDepthM: 4, layers: layers);
+
+  final g1 = recommendFoundation(const FoundationInputs(
+    boreholes: const [borehole],
+    foundingDepthM: 2.0,
+    allowableBearingKpa: 200,
+    totalServiceLoadKN: 20000,
+    planAreaM2: 600,
+    columnSpacingM: 5,
+    columnCount: 12,
+  ));
+  check('g1 kind', g1.kind, FoundationKind.isolated);
+  close('g1 required area', g1.requiredAreaM2, 100);
+  close('g1 area fraction', g1.areaFraction, 100 / 600);
+
+  final g2 = recommendFoundation(const FoundationInputs(
+    boreholes: [
+      Borehole(id: 'BH-1', xM: 0, yM: 0, gwtDepthM: 4, layers: [
+        const SoilLayer(fromM: 0, toM: 2, kind: SoilKind.sand, sptN: 12),
+        const SoilLayer(
+            fromM: 2, toM: 8, kind: SoilKind.clay, cuKpa: 15, gammaKnm3: 17),
+      ]),
+    ],
+    foundingDepthM: 2.0,
+    allowableBearingKpa: 150,
+    totalServiceLoadKN: 20000,
+    planAreaM2: 600,
+    columnSpacingM: 5,
+    columnCount: 12,
+  ));
+  check('g2 kind', g2.kind, FoundationKind.piles);
+
+  final g3 = recommendFoundation(const FoundationInputs(
+    boreholes: const [borehole],
+    foundingDepthM: 2.0,
+    allowableBearingKpa: 80,
+    totalServiceLoadKN: 20000,
+    planAreaM2: 600,
+    columnCount: 12,
+    columnSpacingM: 5,
+  ));
+  check('g3 kind', g3.kind, FoundationKind.piles);
+
+  final g4 = recommendFoundation(const FoundationInputs(
+    boreholes: const [borehole],
+    foundingDepthM: 2.0,
+    allowableBearingKpa: 120,
+    totalServiceLoadKN: 40000,
+    planAreaM2: 500,
+    columnCount: 12,
+    columnSpacingM: 5,
+  ));
+  check('g4 kind', g4.kind, FoundationKind.raft);
+
+  final g5 = recommendFoundation(const FoundationInputs(
+    boreholes: [
+      Borehole(id: 'BH-2', xM: 0, yM: 0, gwtDepthM: 9, layers: const [
+        SoilLayer(fromM: 0, toM: 2, kind: SoilKind.sand, sptN: 25),
+        SoilLayer(fromM: 2, toM: 9, kind: SoilKind.rock),
+      ]),
+    ],
+    foundingDepthM: 2.0,
+    allowableBearingKpa: 500,
+    totalServiceLoadKN: 10000,
+    planAreaM2: 400,
+    columnCount: 8,
+    columnSpacingM: 6,
+  ));
+  check('g5 kind', g5.kind, FoundationKind.isolated);
+
+  final p1 = pileCapacity(const PileInputs(
+    type: PileType.boredCastInSitu,
+    diameterMm: 600,
+    lengthM: 15,
+    layers: const [
+      SoilLayer(
+          fromM: 0, toM: 15, kind: SoilKind.clay, cuKpa: 75, gammaKnm3: 18)
+    ],
+    gwtDepthM: 20,
+  ));
+  close('p1 area', p1.baseAreaM2, math.pi * 0.36 / 4);
+  close('p1 perimeter', p1.perimeterM, math.pi * 0.6);
+  close('p1 unit skin', p1.layers.first.unitSkinKpa, 0.45 * 75);
+  close('p1 skin', p1.skinKN, 0.45 * 75 * math.pi * 0.6 * 15);
+  close('p1 base unit', p1.baseUnitKpa, 9 * 75);
+  close('p1 base', p1.baseKN, 9 * 75 * math.pi * 0.36 / 4);
+  close('p1 ultimate', p1.ultimateKN,
+      0.45 * 75 * math.pi * 0.6 * 15 + 9 * 75 * math.pi * 0.36 / 4);
+  close('p1 allowable', p1.allowableKN, p1.ultimateKN / 2.5);
+
+  final p2 = pileCapacity(const PileInputs(
+    type: PileType.boredCastInSitu,
+    diameterMm: 600,
+    lengthM: 10,
+    layers: const [
+      SoilLayer(
+          fromM: 0, toM: 10, kind: SoilKind.sand, phiDeg: 30, gammaKnm3: 18)
+    ],
+    gwtDepthM: 100,
+  ));
+  final fs = 0.70 * 18 * 5.0 * math.tan(22.5 * math.pi / 180);
+  close('p2 unit skin', p2.layers.first.unitSkinKpa, fs, 1e-6);
+  close('p2 skin', p2.skinKN, fs * math.pi * 0.6 * 10, 1e-6);
+  close('p2 base unit', p2.baseUnitKpa, 30 * 18 * 10.0, 1e-6);
+
+  final p3 = pileCapacity(const PileInputs(
+    type: PileType.boredCastInSitu,
+    diameterMm: 600,
+    lengthM: 10,
+    layers: const [
+      SoilLayer(
+          fromM: 0, toM: 10, kind: SoilKind.sand, phiDeg: 30, gammaKnm3: 18)
+    ],
+    gwtDepthM: 2,
+  ));
+  final sigmaSub = 18 * 2 + (18 - 9.81) * 3;
+  close('p3 unit skin', p3.layers.first.unitSkinKpa,
+      0.70 * sigmaSub * math.tan(22.5 * math.pi / 180), 1e-6);
+
+  print(failures == 0 ? 'ALL CHECKS PASS' : '$failures CHECK(S) FAILED');
+}

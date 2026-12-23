@@ -1,0 +1,763 @@
+// Aggregate: the nominal maximum size, the aggregate type, and every limit the
+// 2025 print puts on the size.
+//
+// What the code does not have: a list of nominal sizes. The aggregate clause
+// (heading «اشتراطات استخدام الركام», ص.٢-٣) hands grading to the Egyptian
+// standard م.ق.م ١١٠٩ and to tables ٢-١ to ٢-٤-ب, and none of those tables
+// prints a size grade. The chapter was swept page by page (aggregate ٢-٣ to
+// ٢-٧, mix design ٢-٤٢ to ٢-٤٦) and the annexes hold no size table either. So
+// the size is a value the user types, and this engine never invents a smallest
+// or a default grade: it only enforces the limits the print does carry.
+//
+// The limits, all from that one page:
+//   <= 38 mm reinforced concrete, <= 25 mm prestressed concrete
+//   <= 1/5 the smallest dimension of the section's formwork
+//   <= 1/3 the slab thickness
+//   <= 3/4 the clear spacing between bars
+// The print writes the last one «٣/٤ (ثلثي)», which is a misprint: 3/4 is
+// ثلاثة أرباع, and the value used here is 0.75.
+//
+// Separately, clause 7-3-3-1 (ص.٧-٦) asks the clear spacing between single bars
+// to be at least «مرة ونصف» the largest aggregate size - the print says it in
+// words, not as 1.5 - and at least the largest bar diameter. Figures 7-2-أ/ب
+// (ص.٧-٧) put that dimension at b for single bars; a is the gap between bundles
+// only, so a bundle is left REVIEW here rather than given a's rule.
+//
+// The fire tables are the only place the aggregate type changes a requirement,
+// and they do not change it the same way for every member:
+//   جدول ٢-٢٥ (slabs, ص.٢-٣٩) prints two rows, siliceous against carbonate or
+//     medium weight. Only the carbonate row is transcribed in this app, so a
+//     siliceous slab is REVIEW, not a borrowed number.
+//   جدول ٢-٢٦ (beams, ص.٢-٣٩) does not separate the aggregate at all.
+//   جدول ٢-٢٨ (columns, ص.٢-٤١) prints three rows, and siliceous raises the
+//     least dimension to 300 mm at two hours against 250 for the other two.
+
+import 'dart:math' as math;
+
+import 'cover_inputs.dart' show AggregateType;
+
+/// The member the concrete is poured into. The formwork limit and the slab
+/// limit are separate sentences in the same clause, so the member decides which
+/// of them apply.
+enum AggregateMember { slab, beam, column, footing, pileCap, wall }
+
+extension AggregateMemberText on AggregateMember {
+  String get labelAr => switch (this) {
+        AggregateMember.slab => 'بلاطة',
+        AggregateMember.beam => 'كمرة',
+        AggregateMember.column => 'عمود',
+        AggregateMember.footing => 'قاعدة',
+        AggregateMember.pileCap => 'كاب خوازيق',
+        AggregateMember.wall => 'حيطة',
+      };
+}
+
+/// What a buyer asks for at the quarry or the plant. The code's fire tables do
+/// not use these names, so the market name never reaches a table directly: it
+/// suggests one of the three code types and the engineer confirms it.
+enum MarketAggregate { gravel, crushedStone, manufactured }
+
+extension MarketAggregateText on MarketAggregate {
+  String get labelAr => switch (this) {
+        MarketAggregate.gravel => 'زلط',
+        MarketAggregate.crushedStone => 'حجر مكسر',
+        MarketAggregate.manufactured => 'ركام صناعي',
+      };
+
+  /// The suggestion is a starting point, not a conversion: the same market name
+  /// comes out of more than one rock, and only the quarry's own test report
+  /// settles carbonate against siliceous.
+  String get noteAr => switch (this) {
+        MarketAggregate.gravel =>
+          'غالبًا سيليسي أو متوسط الوزن — يتأكد من تقرير المحجر',
+        MarketAggregate.crushedStone =>
+          'غالبًا سيليسي؛ ولو المحجر جيري أو دولوميت يبقى كربوناتي — يتأكد من التقرير',
+        MarketAggregate.manufactured =>
+          'غالبًا متوسط الوزن (طَفلة ممددة أو خبث) — يتأكد من التقرير',
+      };
+
+  AggregateType get suggested => switch (this) {
+        MarketAggregate.gravel => AggregateType.siliceous,
+        MarketAggregate.crushedStone => AggregateType.siliceous,
+        MarketAggregate.manufactured => AggregateType.mediumWeight,
+      };
+}
+
+enum CheckState { pass, fail, review }
+
+/// One limit, the number it allows, and the sentence that says so. [actualMm]
+/// is always the thing being limited: the aggregate size for the size limits,
+/// the clear spacing for the spacing rule.
+class AggregateCheck {
+  const AggregateCheck({
+    required this.id,
+    required this.title,
+    required this.actualMm,
+    required this.limitMm,
+    required this.clause,
+    required this.page,
+    required this.state,
+    required this.reason,
+  });
+
+  final String id;
+  final String title;
+  final double actualMm;
+
+  /// Null when the limit cannot be computed because an input is missing.
+  final double? limitMm;
+  final String clause;
+  final String page;
+  final CheckState state;
+  final String reason;
+
+  /// Room left under the limit, in mm. Negative on a failure.
+  double? get marginMm => limitMm == null ? null : limitMm! - actualMm;
+}
+
+class AggregateInputs {
+  const AggregateInputs({
+    required this.nominalMaxMm,
+    required this.kind,
+    required this.member,
+    this.prestressed = false,
+    this.smallestFormworkMm = 0,
+    this.slabThicknessMm = 0,
+    this.clearSpacingMm = 0,
+    this.largestBarMm = 0,
+    this.bundle = false,
+    this.bundleEquivalentMm = 0,
+  });
+
+  /// The user's own value. The app ships no default grade, because the code
+  /// prints none.
+  final double nominalMaxMm;
+  final AggregateType kind;
+  final AggregateMember member;
+  final bool prestressed;
+
+  /// The smallest dimension between the sides of the section's formwork.
+  final double smallestFormworkMm;
+  final double slabThicknessMm;
+
+  /// The clear spacing the design actually leaves between the bars.
+  final double clearSpacingMm;
+  final double largestBarMm;
+  final bool bundle;
+
+  /// The equivalent diameter of a bundle. Zero where the bundle's own
+  /// equivalent diameter has not been read, and then the bundle is REVIEW.
+  final double bundleEquivalentMm;
+}
+
+/// What the aggregate type does to the fire tables for this member.
+class AggregateFireEffect {
+  const AggregateFireEffect({
+    required this.table,
+    required this.page,
+    required this.variesWithAggregate,
+    required this.text,
+    this.columnMinLeastDimensionMm = 0,
+    this.state = CheckState.pass,
+  });
+
+  final String table;
+  final String page;
+  final bool variesWithAggregate;
+  final String text;
+
+  /// The least column dimension the table allows for this type at two hours.
+  /// Zero where no column row applies.
+  final double columnMinLeastDimensionMm;
+  final CheckState state;
+}
+
+class AggregateResult {
+  const AggregateResult({
+    required this.checks,
+    required this.fire,
+    required this.nominalMaxMm,
+    required this.kind,
+    required this.member,
+  });
+
+  final List<AggregateCheck> checks;
+  final AggregateFireEffect fire;
+  final double nominalMaxMm;
+  final AggregateType kind;
+  final AggregateMember member;
+
+  CheckState get state {
+    if (checks.any((c) => c.state == CheckState.fail)) return CheckState.fail;
+    if (checks.any((c) => c.state == CheckState.review))
+      return CheckState.review;
+    return CheckState.pass;
+  }
+
+  /// The tightest limit that could be computed: the largest size this member
+  /// would accept with the spacing and formwork it has. Null when nothing could
+  /// be computed.
+  double? get governingLimitMm {
+    final values = checks
+        .where((c) => c.id != 'spacing')
+        .map((c) => c.limitMm)
+        .whereType<double>()
+        .toList();
+    if (values.isEmpty) return null;
+    return values.reduce(math.min);
+  }
+
+  /// The check with the least room left, for the line that says what governs.
+  AggregateCheck? get governingCheck {
+    AggregateCheck? worst;
+    for (final c in checks) {
+      final m = c.marginMm;
+      if (m == null) continue;
+      if (worst == null || m < worst.marginMm!) worst = c;
+    }
+    return worst;
+  }
+
+  List<AggregateCheck> get failures =>
+      checks.where((c) => c.state == CheckState.fail).toList();
+
+  String get stateWordAr => switch (state) {
+        CheckState.pass => 'مطابق',
+        CheckState.fail => 'مرفوض',
+        CheckState.review => 'مراجعة',
+      };
+}
+
+/// Floor to 0.1 mm. Every limit here is an upper bound, so rounding goes down:
+/// a limit rounded up would pass a size the print does not allow.
+double _floorLimit(double mm) => (mm * 10).floorToDouble() / 10;
+
+const String kAggregateClause = 'بند الركام — اشتراطات استخدام الركام';
+const String kAggregatePage = 'ص.٢-٣';
+const String kSpacingClause = '7-3-3-1';
+const String kSpacingPage = 'ص.٧-٦';
+
+AggregateResult computeAggregate(AggregateInputs i) {
+  final checks = <AggregateCheck>[];
+
+  // 1. The absolute cap, by concrete type.
+  final cap = i.prestressed ? 25.0 : 38.0;
+  checks.add(AggregateCheck(
+    id: 'cap',
+    title: i.prestressed
+        ? 'الحد الأقصى في الخرسانة سابقة الإجهاد'
+        : 'الحد الأقصى في الخرسانة المسلحة',
+    actualMm: i.nominalMaxMm,
+    limitMm: cap,
+    clause: kAggregateClause,
+    page: kAggregatePage,
+    state: i.nominalMaxMm <= cap ? CheckState.pass : CheckState.fail,
+    reason: i.nominalMaxMm <= cap
+        ? 'المقاس ${_mm(i.nominalMaxMm)} لا يزيد على ${_mm(cap)} المطبوع للخرسانة '
+            '${i.prestressed ? 'سابقة الإجهاد' : 'المسلحة'}'
+        : 'المقاس ${_mm(i.nominalMaxMm)} أكبر من الحد الأقصى ${_mm(cap)} المطبوع للخرسانة '
+            '${i.prestressed ? 'سابقة الإجهاد' : 'المسلحة'}',
+  ));
+
+  // 2. One fifth of the smallest formwork dimension.
+  if (i.smallestFormworkMm > 0) {
+    final limit = _floorLimit(i.smallestFormworkMm / 5);
+    checks.add(AggregateCheck(
+      id: 'formwork',
+      title: 'خُمس أصغر بُعد في الشدة',
+      actualMm: i.nominalMaxMm,
+      limitMm: limit,
+      clause: kAggregateClause,
+      page: kAggregatePage,
+      state: i.nominalMaxMm <= limit ? CheckState.pass : CheckState.fail,
+      reason: i.nominalMaxMm <= limit
+          ? 'أصغر بُعد في الشدة ${_mm(i.smallestFormworkMm)} يسمح بـ ${_mm(limit)}'
+          : 'أصغر بُعد في الشدة ${_mm(i.smallestFormworkMm)} يسمح بـ ${_mm(limit)} فقط، '
+              'والمقاس ${_mm(i.nominalMaxMm)} أكبر',
+    ));
+  } else {
+    checks.add(const AggregateCheck(
+      id: 'formwork',
+      title: 'خُمس أصغر بُعد في الشدة',
+      actualMm: 0,
+      limitMm: null,
+      clause: kAggregateClause,
+      page: kAggregatePage,
+      state: CheckState.review,
+      reason: 'أصغر بُعد في الشدة غير مُدخل، فالحد مش محسوب',
+    ));
+  }
+
+  // 3. One third of the slab thickness, slabs only.
+  if (i.member == AggregateMember.slab) {
+    if (i.slabThicknessMm > 0) {
+      final limit = _floorLimit(i.slabThicknessMm / 3);
+      checks.add(AggregateCheck(
+        id: 'slab',
+        title: 'ثُلث سمك البلاطة',
+        actualMm: i.nominalMaxMm,
+        limitMm: limit,
+        clause: kAggregateClause,
+        page: kAggregatePage,
+        state: i.nominalMaxMm <= limit ? CheckState.pass : CheckState.fail,
+        reason: i.nominalMaxMm <= limit
+            ? 'سمك البلاطة ${_mm(i.slabThicknessMm)} يسمح بـ ${_mm(limit)}'
+            : 'سمك البلاطة ${_mm(i.slabThicknessMm)} يسمح بـ ${_mm(limit)} فقط، '
+                'والمقاس ${_mm(i.nominalMaxMm)} أكبر',
+      ));
+    } else {
+      checks.add(const AggregateCheck(
+        id: 'slab',
+        title: 'ثُلث سمك البلاطة',
+        actualMm: 0,
+        limitMm: null,
+        clause: kAggregateClause,
+        page: kAggregatePage,
+        state: CheckState.review,
+        reason: 'سمك البلاطة غير مُدخل، فالحد مش محسوب',
+      ));
+    }
+  }
+
+  // 4. Three quarters of the clear spacing the design leaves.
+  if (i.clearSpacingMm > 0) {
+    final limit = _floorLimit(0.75 * i.clearSpacingMm);
+    checks.add(AggregateCheck(
+      id: 'clear',
+      title: 'ثلاثة أرباع المسافة الصافية',
+      actualMm: i.nominalMaxMm,
+      limitMm: limit,
+      clause: kAggregateClause,
+      page: kAggregatePage,
+      state: i.nominalMaxMm <= limit ? CheckState.pass : CheckState.fail,
+      reason: i.nominalMaxMm <= limit
+          ? 'المسافة الصافية ${_mm(i.clearSpacingMm)} تسمح بـ ${_mm(limit)}، والمقاس '
+              '${_mm(i.nominalMaxMm)} يدخل'
+          : 'المسافة الصافية ${_mm(i.clearSpacingMm)} تسمح بـ ${_mm(limit)} فقط: الركام '
+              '${_mm(i.nominalMaxMm)} هيعشّش بين الأسياخ',
+    ));
+  } else {
+    checks.add(const AggregateCheck(
+      id: 'clear',
+      title: 'ثلاثة أرباع المسافة الصافية',
+      actualMm: 0,
+      limitMm: null,
+      clause: kAggregateClause,
+      page: kAggregatePage,
+      state: CheckState.review,
+      reason: 'المسافة الصافية بين الأسياخ غير مُدخلة، فالحد مش محسوب',
+    ));
+  }
+
+  // 5. The spacing rule itself, clause 7-3-3-1: b for single bars, a for a
+  // bundle, and the largest of the three terms governs.
+  final req = spacingRequirement(
+    barDiaMm: i.largestBarMm,
+    nominalMaxAggMm: i.nominalMaxMm,
+    bundle: i.bundle,
+    bundleEquivalentMm: i.bundleEquivalentMm,
+  );
+  if (i.largestBarMm <= 0) {
+    checks.add(const AggregateCheck(
+      id: 'spacing',
+      title: 'أقل مسافة صافية بين الأسياخ',
+      actualMm: 0,
+      limitMm: null,
+      clause: kSpacingClause,
+      page: kSpacingPage,
+      state: CheckState.review,
+      reason: 'أكبر قطر سيخ غير مُدخل، فالحد مش محسوب',
+    ));
+  } else {
+    final actual = i.clearSpacingMm;
+    final state = actual <= 0
+        ? CheckState.review
+        : req.review
+            ? CheckState.review
+            : (actual >= req.requiredMm ? CheckState.pass : CheckState.fail);
+    checks.add(AggregateCheck(
+      id: 'spacing',
+      title: i.bundle
+          ? 'أقل مسافة صافية بين الحزم (a)'
+          : 'أقل مسافة صافية بين الأسياخ (b)',
+      actualMm: actual,
+      limitMm: req.requiredMm,
+      clause: kSpacingClause,
+      page: kSpacingPage,
+      state: state,
+      reason: actual <= 0
+          ? 'المسافة الصافية غير مُدخلة؛ المطلوب ${_mm(req.requiredMm)} — ${req.note}'
+          : actual >= req.requiredMm
+              ? 'المسافة الصافية ${_mm(actual)} لا تقل عن ${_mm(req.requiredMm)} — ${req.note}'
+              : 'المسافة الصافية ${_mm(actual)} أقل من ${_mm(req.requiredMm)} المطلوبة — ${req.note}',
+    ));
+  }
+
+  return AggregateResult(
+    checks: checks,
+    fire: fireEffectOf(i.kind, i.member),
+    nominalMaxMm: i.nominalMaxMm,
+    kind: i.kind,
+    member: i.member,
+  );
+}
+
+/// A requirement is a lower bound, so it rounds up: a requirement rounded down
+/// would pass a spacing the print does not allow.
+double _ceilRequirement(double mm) => (mm * 10).ceilToDouble() / 10;
+
+String _mm(double v) =>
+    v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
+
+AggregateFireEffect fireEffectOf(AggregateType kind, AggregateMember member) {
+  final siliceous = kind == AggregateType.siliceous;
+  switch (member) {
+    case AggregateMember.slab:
+      return AggregateFireEffect(
+        table: 'جدول ٢-٢٥',
+        page: 'ص.٢-٣٩',
+        variesWithAggregate: true,
+        state: siliceous ? CheckState.review : CheckState.pass,
+        text: siliceous
+            ? 'الجدول يفصل صفين: سيليسي، وكربوناتي أو متوسط الوزن. صف السليسي مش مقروء في '
+                'نسختنا، فالبلاطة السليسي بترجع مراجعة بدل ما تاخد رقم الصف التاني'
+            : 'الجدول يفصل صفين، والكربوناتي ومتوسط الوزن في صف واحد؛ صفهم هو المقروء',
+      );
+    case AggregateMember.beam:
+      return const AggregateFireEffect(
+        table: 'جدول ٢-٢٦',
+        page: 'ص.٢-٣٩',
+        variesWithAggregate: false,
+        text:
+            'الجدول مش بيفرّق بين أنواع الركام خالص؛ الكمرة بتتأثر بالعرض والاستمرارية مش بالنوع',
+      );
+    case AggregateMember.column:
+      return AggregateFireEffect(
+        table: 'جدول ٢-٢٨',
+        page: 'ص.٢-٤١',
+        variesWithAggregate: true,
+        columnMinLeastDimensionMm: siliceous ? 300 : 250,
+        text: siliceous
+            ? 'الجدول بيفصل تلات صفوف، والسيليسي بيرفع أقل بُعد للعمود لـ ٣٠٠ مم عند ساعتين'
+            : 'الجدول بيفصل تلات صفوف؛ الكربوناتي ومتوسط الوزن أقل بُعد ٢٥٠ مم عند ساعتين',
+      );
+    case AggregateMember.footing:
+    case AggregateMember.pileCap:
+    case AggregateMember.wall:
+      return AggregateFireEffect(
+        table: 'لا جدول حريق',
+        page: '—',
+        variesWithAggregate: false,
+        text:
+            'مفيش جدول حريق بيخص ${member.labelAr} في الطبعة، فالنوع مش بيغيّر حاجة هنا',
+      );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// The clear spacing every element's design has to leave, and the cover the code
+// asks for. Both live here so that no element can grow its own version.
+// ---------------------------------------------------------------------------
+
+/// The clear spacing a section must leave, from clause 7-3-3-1.
+///
+/// Single bars, figure ٧-٢-أ, dimension b:
+///   b >= max(phi max, 1.5 x the nominal maximum aggregate size)
+/// A bundle, figure ٧-٢-ب, dimension a:
+///   a >= max(phi e, 1.5 x D, D + 15 mm)
+/// The code prints «مرة ونصف» in words, not as 1.5, and there is no flat 25 mm
+/// in the clause.
+class SpacingRequirement {
+  const SpacingRequirement({
+    required this.requiredMm,
+    required this.byBarMm,
+    required this.byAggregateMm,
+    required this.byBundleMm,
+    required this.governing,
+    required this.review,
+    required this.note,
+  });
+
+  final double requiredMm;
+  final double byBarMm;
+  final double byAggregateMm;
+  final double byBundleMm;
+
+  /// Which term governs: the bar, the aggregate, or the bundle's own term.
+  final String governing;
+
+  /// True where a term could not be computed, so the answer is not a verdict.
+  final bool review;
+  final String note;
+
+  static const String clause = '7-3-3-1';
+  static const String page = 'ص.٧-٦';
+}
+
+SpacingRequirement spacingRequirement({
+  required double barDiaMm,
+  required double nominalMaxAggMm,
+  bool bundle = false,
+  double bundleEquivalentMm = 0,
+}) {
+  final byBar = barDiaMm;
+  final byAgg = 1.5 * nominalMaxAggMm;
+  final byBundle =
+      bundle ? math.max(bundleEquivalentMm, nominalMaxAggMm + 15) : 0.0;
+  final terms = <double>[byBar, byAgg];
+  if (bundle) terms.add(byBundle);
+  final required = terms.reduce(math.max);
+
+  final String governing;
+  if (bundle && byBundle >= required - 1e-9) {
+    governing = bundleEquivalentMm > 0 && bundleEquivalentMm >= required - 1e-9
+        ? 'القطر المكافئ للحزمة'
+        : 'حد الحزمة (المقاس + ١٥ مم)';
+  } else if (byAgg >= required - 1e-9) {
+    governing =
+        'مقاس الركام (مرة ونصف ${_mm(nominalMaxAggMm)} = ${_mm(byAgg)})';
+  } else {
+    governing = 'قطر السيخ (${_mm(byBar)})';
+  }
+
+  final review = bundle && bundleEquivalentMm <= 0;
+  final note = review
+      ? 'الحزمة: القطر المكافئ غير مُدخل، فالمطلوب ${_mm(required)} من الشرطين المعلومين '
+          'فقط — الحكم مراجعة حتى يتقرأ'
+      : bundle
+          ? 'الحزمة: أ = أكبر من القطر المكافئ ${_mm(bundleEquivalentMm)} و١٫٥×المقاس '
+              '${_mm(byAgg)} والمقاس+١٥ ${_mm(nominalMaxAggMm + 15)}؛ الحاكم $governing'
+          : 'السيخ المفرد: ب = أكبر من قطر السيخ ${_mm(byBar)} و١٫٥×المقاس ${_mm(byAgg)}؛ '
+              'الحاكم $governing';
+
+  return SpacingRequirement(
+    requiredMm: _ceilRequirement(required),
+    byBarMm: byBar,
+    byAggregateMm: byAgg,
+    byBundleMm: byBundle,
+    governing: governing,
+    review: review,
+    note: note,
+  );
+}
+
+/// One way to make a section pour: what to change, the number it lands on, and
+/// why that change and not another.
+class SpacingFix {
+  const SpacingFix(
+      {required this.action, required this.valueMm, required this.why});
+
+  final String action;
+  final double valueMm;
+  final String why;
+}
+
+/// What a designer can do when the bars do not fit at the required spacing.
+///
+/// The width a row of n bars needs is 2 x cover + n x phi + (n - 1) x spacing.
+/// The three moves are, in the order a designer tries them: a smaller bar (the
+/// same area in more bars, if the spacing then fits), more rows, or a wider
+/// section. Each answer carries its own arithmetic, so the screen can print
+/// what it did instead of only that it failed.
+List<SpacingFix> spacingFixes({
+  required double requiredSpacingMm,
+  required double widthMm,
+  required double coverMm,
+  required double barDiaMm,
+  required int barCount,
+  required double requiredAreaMm2,
+  List<double> barLadder = const [10, 12, 16, 20, 25, 32],
+}) {
+  final fixes = <SpacingFix>[];
+  final rowWidth =
+      2 * coverMm + barCount * barDiaMm + (barCount - 1) * requiredSpacingMm;
+
+  // 1. A smaller bar, as long as the area it loses is made up in count.
+  for (final d in barLadder) {
+    if (d >= barDiaMm) continue;
+    final area = math.pi * d * d / 4;
+    final n = (requiredAreaMm2 / area).ceil();
+    final w = 2 * coverMm + n * d + (n - 1) * requiredSpacingMm;
+    if (w <= widthMm) {
+      fixes.add(SpacingFix(
+        action: 'قلّل القطر لـ ${_mm(d)} مم في $n سيخ',
+        valueMm: w,
+        why: 'العرض المطلوب ${_mm(w)} داخل ${_mm(widthMm)}، والمساحة '
+            '${_mm(n * area)} لا تقل عن ${_mm(requiredAreaMm2)} مم²',
+      ));
+      break;
+    }
+  }
+
+  // 2. More rows: the same bars, split.
+  for (var rows = 2; rows <= 3; rows++) {
+    final perRow = (barCount / rows).ceil();
+    final w =
+        2 * coverMm + perRow * barDiaMm + (perRow - 1) * requiredSpacingMm;
+    if (w <= widthMm) {
+      fixes.add(SpacingFix(
+        action: 'وزّع الحديد على $rows صفوف ($perRow في الصف)',
+        valueMm: w,
+        why:
+            'عرض الصف ${_mm(w)} داخل ${_mm(widthMm)}؛ لازم يتأكد عمق القطاع بعد الصفوف',
+      ));
+      break;
+    }
+  }
+
+  // 3. A wider section.
+  if (rowWidth > widthMm) {
+    fixes.add(SpacingFix(
+      action: 'زوّد عرض القطاع',
+      valueMm: rowWidth,
+      why:
+          'صف واحد بالحد الأدنى للمسافة محتاج ${_mm(rowWidth)} = غطاء ${_mm(coverMm)}×٢ + '
+          '$barCount×${_mm(barDiaMm)} + ${barCount - 1}×${_mm(requiredSpacingMm)}',
+    ));
+  }
+
+  return fixes;
+}
+
+/// The cover the code asks for, table ٤-١٣, and in every case not less than the
+/// largest bar diameter. The exposure class is the user's, read off جدول ٤-١١.
+class CoverRequirement {
+  const CoverRequirement({
+    required this.tableMm,
+    required this.barMm,
+    required this.requiredMm,
+    required this.exposure,
+    required this.note,
+  });
+
+  final double tableMm;
+  final double barMm;
+  final double requiredMm;
+  final int exposure;
+  final String note;
+
+  static const String clause = 'جدول ٤-١٣';
+  static const String page = 'ص.٤-٧٢';
+
+  /// True where the bar diameter, not the table, sets the cover.
+  bool get barGoverns => barMm > tableMm;
+}
+
+/// Exposure class 1 to 4 and fcu give the table's cover: 20/20, 20/25, 25/30,
+/// 35/40 for fcu above 25 and at or below 25. The cover is never less than the
+/// largest bar.
+CoverRequirement codeCover({
+  required int exposure,
+  required double fcu,
+  required double largestBarMm,
+}) {
+  final e = exposure.clamp(1, 4);
+  final above = fcu > 25;
+  final table = switch (e) {
+    1 => 20.0,
+    2 => above ? 20.0 : 25.0,
+    3 => above ? 25.0 : 30.0,
+    _ => above ? 35.0 : 40.0,
+  };
+  final required = math.max(table, largestBarMm);
+  return CoverRequirement(
+    tableMm: table,
+    barMm: largestBarMm,
+    requiredMm: required,
+    exposure: e,
+    note:
+        'قسم تعرض $e، fcu ${_mm(fcu)} ${above ? 'أكبر من' : 'لا يزيد على'} ٢٥ ← '
+        '${_mm(table)} مم من الجدول'
+        '${largestBarMm > table ? '، والغطاء رُفع لقطر السيخ ${_mm(largestBarMm)}' : ''}',
+  );
+}
+
+/// How a grain of each type looks, for the 3D picker. The shape is the type's
+/// own: a crushed carbonate is angular and rough, a siliceous gravel is rounded
+/// and smooth, and a medium-weight aggregate is porous and rounded.
+class GrainShape {
+  const GrainShape({
+    required this.angularity,
+    required this.roundness,
+    required this.colorValue,
+    required this.noteAr,
+  });
+
+  /// 0 is a smooth rounded grain, 1 is a sharp angular one.
+  final double angularity;
+  final double roundness;
+  final int colorValue;
+  final String noteAr;
+}
+
+GrainShape grainShapeOf(AggregateType kind) => switch (kind) {
+      AggregateType.carbonate => const GrainShape(
+          angularity: 0.85,
+          roundness: 0.15,
+          colorValue: 0xFFB9B2A2,
+          noteAr: 'مكسر زاوي خشن — حجر جيري/دولوميت',
+        ),
+      AggregateType.siliceous => const GrainShape(
+          angularity: 0.35,
+          roundness: 0.65,
+          colorValue: 0xFF8E9498,
+          noteAr: 'شبه مدور أملس — زلط ورمل سيليسي',
+        ),
+      AggregateType.mediumWeight => const GrainShape(
+          angularity: 0.25,
+          roundness: 0.75,
+          colorValue: 0xFF9A8574,
+          noteAr: 'مدور ومسامي — ركام متوسط الوزن',
+        ),
+    };
+
+/// One grain in the bed: position in mm across the bed, its size, and how far it
+/// is turned. Deterministic for a seed so the picture does not jump between
+/// builds and a test can hold it.
+class GrainParticle {
+  const GrainParticle({
+    required this.xMm,
+    required this.yMm,
+    required this.zMm,
+    required this.sizeMm,
+    required this.rotationDeg,
+  });
+
+  final double xMm, yMm, zMm, sizeMm, rotationDeg;
+}
+
+/// A bed of grains at the nominal size. Laid on a square grid with a jitter so
+/// the grains read as a heap rather than a lattice, and every grain is at most
+/// the nominal size, which is what the picker is showing.
+List<GrainParticle> grainBed(
+  AggregateType kind, {
+  required double nominalMaxMm,
+  int count = 26,
+  int seed = 11,
+}) {
+  final rnd = math.Random(seed);
+  final cells = math.sqrt(count).ceil();
+  final bedMm = nominalMaxMm * cells;
+  final cellMm = bedMm / cells;
+  final jitter = cellMm * 0.22;
+  final out = <GrainParticle>[];
+  for (var c = 0; c < count; c++) {
+    final ix = c % cells;
+    final iy = c ~/ cells;
+    final x = (ix + 0.5) * cellMm + (rnd.nextDouble() - 0.5) * 2 * jitter;
+    final y = (iy + 0.5) * cellMm + (rnd.nextDouble() - 0.5) * 2 * jitter;
+    final size = nominalMaxMm * (0.55 + 0.45 * rnd.nextDouble());
+    out.add(GrainParticle(
+      xMm: x,
+      yMm: y,
+      zMm: size * 0.5,
+      sizeMm: size,
+      rotationDeg: rnd.nextDouble() * 360,
+    ));
+  }
+  return out;
+}
+
+/// The bed's side, in mm, so a painter can scale the whole heap.
+double grainBedSideMm({required double nominalMaxMm, int count = 26}) =>
+    nominalMaxMm * math.sqrt(count).ceil();
