@@ -10,10 +10,16 @@ import 'l10n.dart';
 
 import 'beam_line_screen.dart';
 import 'building_model.dart';
+<<<<<<< HEAD
 import 'building_screen.dart';
+=======
+import 'design/model_3d.dart';
+import 'design/polygon_plan.dart';
+>>>>>>> e213604 (Model: an irregular plot transfers and is drawn as the plot it is)
 import 'design/rectangle_plan.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
+import 'eval/workbook_source.dart';
 import 'layout_engine.dart';
 import 'layout_screen.dart';
 import 'loads_engine.dart';
@@ -99,7 +105,25 @@ class _PlanScreenState extends State<PlanScreen> {
     final xs = _x.map((c) => double.tryParse(c.text.trim()) ?? 0).where((v) => v > 0).toList();
     final ys = _y.map((c) => double.tryParse(c.text.trim()) ?? 0).where((v) => v > 0).toList();
     final slope = _siteSlope;
+<<<<<<< HEAD
 >>>>>>> 4c72313 (Model: take the suggested grid with its levels and its column sizes)
+=======
+    final applied = _appliedLayout;
+    if (applied != null) {
+      return BuildingModel(
+        xSpans: xs.isEmpty ? const [5] : xs,
+        ySpans: ys.isEmpty ? const [6] : ys,
+        designLoadKnm2: _designLoad,
+        floors: int.tryParse(_floors.text.trim()) ?? 1,
+        storeyHeightM: double.tryParse(_storey.text.trim()) ?? 3.1,
+        columnSideM: _designedColumnSideM,
+        groundSlopePercent: slope.$1,
+        slopeDirectionDeg: slope.$2,
+        plotBoundary: applied.boundary,
+        explicitColumns: applied.columns,
+      );
+    }
+>>>>>>> e213604 (Model: an irregular plot transfers and is drawn as the plot it is)
     return BuildingModel(
       xSpans: xs.isEmpty ? const [5] : xs,
       ySpans: ys.isEmpty ? const [6] : ys,
@@ -327,6 +351,13 @@ class _PlanScreenState extends State<PlanScreen> {
     AppState.instance.touch('layout', 'appliedSpans', [...xs, ...ys].join(','));
     AppState.instance.touch('layout', 'appliedColumns', s.columnCount);
     AppState.instance.touch('layout', 'appliedAt', DateTime.now().toIso8601String());
+    // The plot and the columns themselves, so a shape the spans cannot express
+    // still reaches the model: an L, a triangle, a grid turned off the axes.
+    AppState.instance.touch('layout', 'appliedBoundary',
+        [for (final p in s.boundary) '${p.x.toStringAsFixed(3)},${p.y.toStringAsFixed(3)}'].join(';'));
+    AppState.instance.touch('layout', 'appliedColumnList',
+        [for (final c in s.columns) '${c.at.x.toStringAsFixed(3)},${c.at.y.toStringAsFixed(3)},${c.tributaryM2.toStringAsFixed(3)},${c.kind}'].join(';'));
+    AppState.instance.touch('layout', 'appliedRotated', s.fitsModelGrid ? 0 : 1);
   }
 
   void _applySpans(List<TextEditingController> list, List<double> spans) {
@@ -368,6 +399,40 @@ class _PlanScreenState extends State<PlanScreen> {
     return side > 0 ? side / 1000 : 0.50;
   }
 
+  /// The grid the site layout put into the project, when one has been taken.
+  ({List<SitePoint> boundary, List<ColumnNode> columns})? get _appliedLayout {
+    final b = AppState.instance.text('layout', 'appliedBoundary', '');
+    final c = AppState.instance.text('layout', 'appliedColumnList', '');
+    if (b.isEmpty || c.isEmpty) return null;
+    final boundary = <SitePoint>[];
+    for (final chunk in b.split(';')) {
+      final p = chunk.split(',');
+      if (p.length != 2) continue;
+      final x = double.tryParse(p[0]), y = double.tryParse(p[1]);
+      if (x == null || y == null) continue;
+      boundary.add(SitePoint(x, y));
+    }
+    final columns = <ColumnNode>[];
+    var k = 1;
+    for (final chunk in c.split(';')) {
+      final p = chunk.split(',');
+      if (p.length != 4) continue;
+      final x = double.tryParse(p[0]), y = double.tryParse(p[1]), area = double.tryParse(p[2]);
+      if (x == null || y == null || area == null) continue;
+      columns.add(ColumnNode(
+        id: 'C${k++}',
+        i: 0,
+        j: 0,
+        xM: x,
+        yM: y,
+        tributaryM2: area,
+        kind: p[3],
+      ));
+    }
+    if (boundary.length < 3 || columns.isEmpty) return null;
+    return (boundary: boundary, columns: columns);
+  }
+
   /// The fall the site layout was given, so the bases on this screen step the
   /// way the plot does. Zero when no site has been entered.
   (double, double) get _siteSlope {
@@ -382,6 +447,7 @@ class _PlanScreenState extends State<PlanScreen> {
         .toList();
     final removed = m.columns.length - live.length;
     return [
+<<<<<<< HEAD
       // The grid is the only place the size is set. The rectangle is what
       // the grid adds up to, printed as a value rather than offered as a
       // second field: two writable controls for one dimension is how a
@@ -442,6 +508,65 @@ class _PlanScreenState extends State<PlanScreen> {
       const SizedBox(height: 8),
       Row(
         children: [
+=======
+        SectionLabel('THE RECTANGLE', trailing: '${m.widthM.toStringAsFixed(2)} x ${m.depthM.toStringAsFixed(2)} m'),
+        const SizedBox(height: 8),
+        Row(children: [
+          SizedBox(width: 52, child: Text('Width', style: MTypeSheet.item.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11))),
+          SizedBox(
+            width: 74,
+            child: TextField(
+              controller: TextEditingController(text: m.widthM.toStringAsFixed(2)),
+              onSubmitted: (v) => _setTotal(true, double.tryParse(v) ?? 0),
+              textAlign: TextAlign.center,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 14),
+              decoration: _fieldDecoration(),
+            ),
+          ),
+          Text('m', style: MTypeSheet.unit.copyWith(fontFamily: 'Manrope')),
+          const SizedBox(width: 18),
+          SizedBox(width: 52, child: Text('Depth', style: MTypeSheet.item.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11))),
+          SizedBox(
+            width: 74,
+            child: TextField(
+              controller: TextEditingController(text: m.depthM.toStringAsFixed(2)),
+              onSubmitted: (v) => _setTotal(false, double.tryParse(v) ?? 0),
+              textAlign: TextAlign.center,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              style: MTypeSheet.value.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 14),
+              decoration: _fieldDecoration(),
+            ),
+          ),
+          Text('m', style: MTypeSheet.unit.copyWith(fontFamily: 'Manrope')),
+        ]),
+        const SizedBox(height: 12),
+        if (m.plotBoundary != null)
+          Container(
+            height: 300,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              color: Sheet.p.fill.withValues(alpha: 0.03),
+              border: Border.all(color: Sheet.p.fill.withValues(alpha: 0.10)),
+            ),
+            padding: const EdgeInsets.all(8),
+            child: PolygonPlan(model: m),
+          )
+        else
+          RectanglePlan(
+            model: m,
+            off: _off,
+            stairBay: _stair,
+            markingStair: _markingStair,
+            onToggleColumn: (i, j) => setState(() {
+              final k = '$i,$j';
+              _off.contains(k) ? _off.remove(k) : _off.add(k);
+            }),
+            onTapBay: (i, j) => setState(() => _stair = (i, j)),
+          ),
+        const SizedBox(height: 8),
+        if (m.plotBoundary == null) Row(children: [
+>>>>>>> e213604 (Model: an irregular plot transfers and is drawn as the plot it is)
           OutlinedButton(
             onPressed: () => setState(() => _markingStair = !_markingStair),
             style: OutlinedButton.styleFrom(
@@ -602,6 +727,7 @@ class _PlanScreenState extends State<PlanScreen> {
             ),
           ),
           const SizedBox(width: 6),
+<<<<<<< HEAD
           Text(
             tr('m'),
             style: MTypeSheet.of(context).unit.copyWith(fontFamily: 'Manrope'),
@@ -662,10 +788,29 @@ class _PlanScreenState extends State<PlanScreen> {
       ),
     ];
 =======
+=======
+          Text('m', style: MTypeSheet.unit.copyWith(fontFamily: 'Manrope')),
+        ]),
+        const SizedBox(height: 18),
+        // The grid drawn over the plot, for a rectangle. A polygon plot already
+        // has its own plan above, drawn as the plot it is.
+        if (m.plotBoundary == null)
+          Container(
+            height: 260,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              color: Sheet.p.fill.withValues(alpha: 0.03),
+              border: Border.all(color: Sheet.p.fill.withValues(alpha: 0.10)),
+            ),
+            padding: const EdgeInsets.all(14),
+            child: CustomPaint(painter: _PlanPainter(m), child: const SizedBox.expand()),
+          ),
+>>>>>>> e213604 (Model: an irregular plot transfers and is drawn as the plot it is)
         const SizedBox(height: 10),
         Text('${sizePair(m.widthM.toStringAsFixed(1), m.depthM.toStringAsFixed(1))} m  ·  ${m.planAreaM2.toStringAsFixed(1)} m² plan  ·  '
             '${m.floors} floors at ${m.storeyHeightM.toStringAsFixed(1)} m = ${m.heightM.toStringAsFixed(1)} m  ·  '
-            'design load ${m.designLoadKnm2.toStringAsFixed(3)} kN/m²',
+            'design load ${m.designLoadKnm2.toStringAsFixed(3)} kN/m² (factored own weight + live, from the Loads '
+            'screen)',
             style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope')),
         const SizedBox(height: 20),
         SectionLabel('WHAT EACH COLUMN CARRIES', trailing: 'OWN ENGINE'),
@@ -798,8 +943,21 @@ class _SpanRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+<<<<<<< HEAD
     return Row(
       children: [
+=======
+    // A grid can have more bays than fit across the screen; the row scrolls
+    // rather than overflowing.
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(children: [
+      SizedBox(
+        width: 66,
+        child: Text(label, style: MTypeSheet.item.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], fontSize: 11)),
+      ),
+      for (var i = 0; i < controllers.length; i++) ...[
+>>>>>>> e213604 (Model: an irregular plot transfers and is drawn as the plot it is)
         SizedBox(
           width: 66,
           child: Text(
@@ -849,6 +1007,16 @@ class _SpanRow extends StatelessWidget {
           constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
         ),
       ],
+<<<<<<< HEAD
+=======
+      IconButton(
+        onPressed: onAdd,
+        icon: Icon(Icons.add, size: 16, color: Sheet.p.muted),
+        padding: EdgeInsets.zero,
+        constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
+      ),
+    ]),
+>>>>>>> e213604 (Model: an irregular plot transfers and is drawn as the plot it is)
     );
   }
 }
@@ -874,7 +1042,10 @@ class _ColumnRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final his = BuildingModel.scheduleAreaM2[c.id];
+    // The workbook's own schedule is only a comparison when the workbook is
+    // open; on an empty model it compares against a building that has nothing to
+    // do with this one, so it is not shown at all.
+    final his = WorkbookFiles.current == null ? null : BuildingModel.scheduleAreaM2[c.id];
     final differs = his != null && (his - c.tributaryM2).abs() > 1e-9;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 10),
@@ -953,6 +1124,7 @@ class _ColumnRow extends StatelessWidget {
 >>>>>>> 4c72313 (Model: take the suggested grid with its levels and its column sizes)
             ),
           ),
+<<<<<<< HEAD
           const SizedBox(height: 2),
           Text(
             his == null
@@ -970,6 +1142,25 @@ class _ColumnRow extends StatelessWidget {
           ),
         ],
       ),
+=======
+        ]),
+        const SizedBox(height: 3),
+        Text(
+          '$floors floors × ${perFloor.toStringAsFixed(1)} kN, so ${base.toStringAsFixed(1)} kN at the base',
+          style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], color: const Color(0xFF8CA0B8)),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          his == null
+              ? 'his schedule names no ${c.id}'
+              : differs
+                  ? 'workbook: ${his.toStringAsFixed(2)} m² for ${c.id}'
+                  : 'workbook: the same, ${his.toStringAsFixed(2)} m²',
+          style: MTypeSheet.meta.copyWith(
+              fontFamily: 'Manrope', fontFamilyFallback: ['NotoSansArabic'], color: differs ? Sheet.p.review : Sheet.p.mutedDeep),
+        ),
+      ]),
+>>>>>>> e213604 (Model: an irregular plot transfers and is drawn as the plot it is)
     );
   }
 }

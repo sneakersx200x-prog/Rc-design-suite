@@ -13,6 +13,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:monsha/app_state.dart';
 import 'package:monsha/building_model.dart';
+import 'package:monsha/design/polygon_plan.dart';
+import 'package:monsha/layout_engine.dart';
 import 'package:monsha/plan_screen.dart';
 import 'package:monsha/project_store.dart';
 
@@ -115,10 +117,108 @@ void main() {
     expect(model.baseLevelBelowHighestOn(far), closeTo(-0.12, 1e-9));
 
     // And the screen says so beside the column.
-    await tester.scrollUntilVisible(find.textContaining('base −0.12 m'), 220,
+    await tester.scrollUntilVisible(find.textContaining('base −0.12 m').first, 220,
         scrollable: find.byType(Scrollable).first);
     expect(find.textContaining('base −0.12 m'), findsWidgets);
     await expectLater(find.byType(PlanScreen), matchesGoldenFile('goldens/model_after_transfer.png'));
+  });
+
+  testWidgets('an L-shaped plot transfers as its own columns, and the model draws it', (tester) async {
+    _project();
+    tester.view.physicalSize = const Size(1080, 3400);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const MaterialApp(home: PlanScreen()));
+    await tester.pump();
+    await _tapWhenVisible(tester, find.text('Suggest a grid from the plot'));
+    await tester.tap(find.text('L shape'));
+    await tester.pumpAndSettle();
+    await _tapWhenVisible(tester, find.text('Take this grid into the model as its own columns'));
+
+    // The record the hand-off wrote: the boundary, and one coordinate per column.
+    final b = AppState.instance.text('layout', 'appliedBoundary', '');
+    expect(b.split(';').length, 6);
+    final list = AppState.instance.text('layout', 'appliedColumnList', '');
+    final declared = int.parse(AppState.instance.text('layout', 'appliedColumns', '0'));
+    expect(list.split(';').length, declared);
+    expect(declared, greaterThan(12));
+
+    // The model it builds is the L: its own area, its own columns, all inside.
+    final pts = [
+      for (final chunk in b.split(';'))
+        SitePoint(double.parse(chunk.split(',')[0]), double.parse(chunk.split(',')[1])),
+    ];
+    // The columns the layout put down, each with its own coordinate.
+    final placed = <ColumnNode>[];
+    var k = 1;
+    for (final chunk in list.split(';')) {
+      final f = chunk.split(',');
+      placed.add(ColumnNode(
+        id: 'C${k++}',
+        i: 0,
+        j: 0,
+        xM: double.parse(f[0]),
+        yM: double.parse(f[1]),
+        tributaryM2: double.parse(f[2]),
+        kind: f[3],
+      ));
+    }
+    final model = BuildingModel(
+        xSpans: const [5, 5, 5, 5], ySpans: const [5, 5, 5], plotBoundary: pts, explicitColumns: placed);
+    expect(model.planAreaM2, closeTo(20 * 15 - 6 * 5, 1e-6));
+    expect(model.columns.length, declared);
+    for (final c in model.columns) {
+      expect(pointInPolygon(pts, SitePoint(c.xM, c.yM)), isTrue, reason: c.id);
+    }
+    // A plain grid could not have held this: the notch corner is not on a grid
+    // line, so the model carries the columns themselves, not just the spans.
+    final gridOnly = BuildingModel(xSpans: const [5, 5, 5, 5], ySpans: const [5, 5, 5], plotBoundary: pts);
+    expect(gridOnly.columns.length, lessThan(declared));
+    // The screen builds the polygon plan for it.
+    await tester.pumpWidget(const MaterialApp(home: PlanScreen()));
+    await tester.pumpAndSettle();
+    // The list kept the scroll position from the button it was left at; the plan
+    // is at the top of it.
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 3000));
+    await tester.pumpAndSettle();
+    expect(find.byType(PolygonPlan), findsOneWidget);
+    await expectLater(find.byType(PlanScreen), matchesGoldenFile('goldens/model_after_transfer_L.png'));
+  });
+
+  testWidgets('a triangular plot transfers too', (tester) async {
+    _project();
+    tester.view.physicalSize = const Size(1080, 3400);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const MaterialApp(home: PlanScreen()));
+    await tester.pump();
+    await _tapWhenVisible(tester, find.text('Suggest a grid from the plot'));
+    await tester.tap(find.text('Triangle'));
+    await tester.pumpAndSettle();
+    await _tapWhenVisible(tester, find.text('Take this grid into the model as its own columns'));
+    final b = AppState.instance.text('layout', 'appliedBoundary', '');
+    expect(b.split(';').length, 3);
+    await tester.pumpWidget(const MaterialApp(home: PlanScreen()));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 3000));
+    await tester.pumpAndSettle();
+    expect(find.byType(PolygonPlan), findsOneWidget);
+    await expectLater(find.byType(PlanScreen), matchesGoldenFile('goldens/model_after_transfer_triangle.png'));
+  });
+
+  testWidgets('a column standing in an opening is not a column', (tester) async {
+    const opening = [SitePoint(3, 5), SitePoint(7, 5), SitePoint(7, 8), SitePoint(3, 8)];
+    final model = BuildingModel(
+      xSpans: const [4, 4, 4],
+      ySpans: const [6, 6, 6],
+      plotBoundary: rectangleBoundary(12, 18),
+      openings: const [opening],
+    );
+    final inside = model.columns.where((c) => pointInPolygon(opening, SitePoint(c.xM, c.yM))).toList();
+    expect(inside, isEmpty);
+    // Without the opening the same grid has that column.
+    final without = BuildingModel(xSpans: const [4, 4, 4], ySpans: const [6, 6, 6], plotBoundary: rectangleBoundary(12, 18));
+    expect(without.columns.length, greaterThan(model.columns.length));
   });
 
   testWidgets('a project with designed columns keeps them', (tester) async {

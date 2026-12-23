@@ -861,6 +861,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
   }
 
   Widget _takeIt(LayoutSuggestion s) {
+<<<<<<< HEAD
     if (!s.fitsModelGrid) {
       return Text(
         tr(
@@ -877,6 +878,12 @@ class _LayoutScreenState extends State<LayoutScreen> {
         ),
       );
     }
+=======
+    // Every shape transfers. A rectangle on the axes becomes the model's X and Y
+    // spans; anything else - an L, a triangle, a grid turned off the axes -
+    // transfers as the columns themselves, each with its own coordinate, which
+    // is what the model now holds.
+>>>>>>> e213604 (Model: an irregular plot transfers and is drawn as the plot it is)
     return SizedBox(
       width: double.infinity,
       child: OutlinedButton(
@@ -887,7 +894,9 @@ class _LayoutScreenState extends State<LayoutScreen> {
           padding: const EdgeInsets.symmetric(vertical: 13),
         ),
         child: Text(
-          tr('Take this grid into the model'),
+          s.fitsModelGrid
+              ? tr('Take this grid into the model')
+              : tr('Take this grid into the model as its own columns'),
           style: TextStyle(
             fontFamily: 'Manrope',
             fontFamilyFallback: const ['NotoSansArabic'],

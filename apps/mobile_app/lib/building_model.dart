@@ -9,6 +9,7 @@
 import 'dart:math' as math;
 
 import 'beam_loads.dart';
+import 'layout_engine.dart';
 import 'load_model.dart';
 
 class ColumnNode {
@@ -141,6 +142,9 @@ class BuildingModel {
     this.columnSideM = 0.50,
     this.groundSlopePercent = 0,
     this.slopeDirectionDeg = 0,
+    this.plotBoundary,
+    this.openings = const [],
+    this.explicitColumns,
   })  : xSpans = xSpans ?? const [5, 5, 5],
         ySpans = ySpans ?? const [6, 6],
         loads = loads ?? const LoadModel(),
@@ -187,6 +191,20 @@ class BuildingModel {
   /// actually has. The provisional value is labelled as provisional wherever
   /// the model is shown as a solid.
   final double columnSideM;
+
+  /// The plot the model stands on, when it is not the rectangle the spans
+  /// describe: an L, a triangle, any polygon. Columns are the ones the site
+  /// layout put down, and the area is the plot's own area.
+  final List<SitePoint>? plotBoundary;
+
+  /// Openings in the slab (a light well, a shaft). A column inside one is not a
+  /// column: it is removed from the model.
+  final List<List<SitePoint>> openings;
+
+  /// The columns as the site layout placed them, when the plot is not a plain
+  /// rectangle: each one has its own coordinate, which a grid intersection
+  /// cannot express.
+  final List<ColumnNode>? explicitColumns;
 
   /// The ground under the model: percent, falling towards [slopeDirectionDeg]
   /// (0 = +x). Zero is a level plot, which is what a model with no site carries.
@@ -317,7 +335,15 @@ class BuildingModel {
 
   double get widthM => xSpans.fold(0.0, (a, b) => a + b);
   double get depthM => ySpans.fold(0.0, (a, b) => a + b);
-  double get planAreaM2 => widthM * depthM;
+  double get planAreaM2 {
+    final b = plotBoundary;
+    if (b == null) return widthM * depthM;
+    var a = polygonArea(b);
+    for (final o in openings) {
+      a -= polygonArea(o);
+    }
+    return a < 0 ? 0 : a;
+  }
 
   List<double> get xLines {
     final out = <double>[0];
@@ -335,8 +361,12 @@ class BuildingModel {
     return out;
   }
 
-  /// A column at every intersection of the grid lines.
+  /// A column at every intersection of the grid lines, minus any that the plot
+  /// does not cover or an opening takes out - or exactly the columns the site
+  /// layout placed, when the plot is not a rectangle.
   List<ColumnNode> get columns {
+    final explicit = explicitColumns;
+    if (explicit != null) return explicit;
     final xs = xLines, ys = yLines;
     final out = <ColumnNode>[];
     var k = 1;
@@ -351,20 +381,20 @@ class BuildingModel {
         final area = (left + right) * (down + up);
         final onEdgeX = i == 0 || i == xs.length - 1;
         final onEdgeY = j == 0 || j == ys.length - 1;
-        final kind = onEdgeX && onEdgeY
-            ? 'corner'
-            : (onEdgeX || onEdgeY ? 'edge' : 'interior');
-        out.add(
-          ColumnNode(
-            id: 'C$k',
-            i: i,
-            j: j,
-            xM: xs[i],
-            yM: ys[j],
-            tributaryM2: area,
-            kind: kind,
-          ),
-        );
+        final kind = onEdgeX && onEdgeY ? 'corner' : (onEdgeX || onEdgeY ? 'edge' : 'interior');
+        final at = SitePoint(xs[i], ys[j]);
+        final boundary = plotBoundary;
+        if (boundary != null && !pointInPolygon(boundary, at)) continue;
+        if (openings.any((o) => pointInPolygon(o, at))) continue;
+        out.add(ColumnNode(
+          id: 'C$k',
+          i: i,
+          j: j,
+          xM: xs[i],
+          yM: ys[j],
+          tributaryM2: area,
+          kind: kind,
+        ));
         k++;
       }
     }
