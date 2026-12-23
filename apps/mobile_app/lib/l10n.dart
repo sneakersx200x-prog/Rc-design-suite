@@ -9,6 +9,20 @@ import 'app_state.dart';
 // silently blank.
 
 const Map<String, String> _ar = {
+  // The bar schedule's refusal: the one page whose output is cut from, and the
+  // names of the inputs it refuses to print without.
+  'This page is not printed yet. The project has not set:':
+      'الصفحة دي لسه مش هتتطبع. المشروع مش كاتب:',
+  'The bars are cut from this page, so nothing is printed until these are entered.':
+      'الحديد بيتقطع من الصفحة دي، فمفيش طباعة لحد ما دي تتكتب.',
+  'exposure class': 'قسم التعرض',
+  'aggregate type': 'نوع الركام',
+  'slab cover': 'غطا البلاطة',
+  'beam cover': 'غطا الكمرة',
+  'column cover': 'غطا العمود',
+  'footing cover': 'غطا القاعدة',
+  'fire period': 'زمن مقاومة الحريق',
+  'slab thickness': 'سمك البلاطة',
   // The portal frame's joint note.
   "The joint is the part of the column inside the beam's depth, 6-6 on printed 6-64. k_j is table (6-15) on printed 6-67, read on continuity and on the faces the beams surround - two separate questions, and the type (1) or (2) of 6-6-1 is a third: it sets lambda to 1.0 or 1.25 in Eqs [6-57a] and [6-57b], never 1.5, which belongs to the shear walls of 6-8-3.": "الوصلة هي الجزء من العمود اللي جوّه عمق الكمرة، بند ٦-٦ على المطبوع ٦-٦٤. و\u2068k_j\u2069 جدول (٦-١٥) على المطبوع ٦-٦٧، بيتقري على الاستمرارية وعلى الأوش اللي الكمرات بتحيطها - سؤالين منفصلين، ونوع (١) أو (٢) بتاع ٦-٦-١ سؤال تالت: بيحدد \u2068lambda\u2069 بـ١٫٠ أو ١٫٢٥ في المعادلتين [6-57a] و[6-57b]، ومش ١٫٥ اللي بتاعة حوائط القص في ٦-٨-٣.",
   // The portal frame's joint note.

@@ -259,6 +259,10 @@ BeamLineDesign designBeamLineWithLoads(
       columnWidthM: columnWidthM,
     );
     usedInputs = BeamDesignInputs(
+      // The project's concrete and steel. The engine's own 30/400 answered for
+      // them until now, on every beam the app designed, drew and scheduled.
+      fcu: materialsFromAppState().fcu ?? 30,
+      fy: materialsFromAppState().fy ?? 400,
       // The covers he edits, so the beam's fire line checks the number the
       // cover card shows instead of a default of its own.
       covers: coverInputsFromAppState(),

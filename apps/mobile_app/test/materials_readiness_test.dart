@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/project_store.dart';
+import 'package:astruct/beam_loads.dart';
+import 'package:astruct/building_model.dart';
 
 late Directory tmp;
 
@@ -57,4 +59,25 @@ void main() {
     expect(m.fcu, 35);
     expect(m.fy, 420);
   });
+
+  test(
+    'a beam is designed on the project f_cu and f_y, not the engine 30/400',
+    () {
+      final p = AppState.instance.project!;
+      p.setValue('model', 'xSpans', <double>[5, 5]);
+      p.setValue('model', 'ySpans', <double>[6, 6]);
+      p.setValue('model', 'floors', 2);
+      p.setValue('model', 'storeyHeightM', 3.1);
+      p.setValue('model', 'storeyHeights', <double>[3.1, 3.1]);
+      p.setValue('model', 'columnSideM', 0.5);
+      p.setValue('model', 'beamWidthM', 0.25);
+      p.setValue('model', 'slabThicknessM', 0.16);
+      p.setValue('slab', 'fcu', 40.0);
+      p.setValue('slab', 'fy', 420.0);
+      final model = AppState.instance.model;
+      final design = designBeamLineWithLoads(model, model.beamLines.first);
+      expect(design.inputs.fcu, 40.0);
+      expect(design.inputs.fy, 420.0);
+    },
+  );
 }

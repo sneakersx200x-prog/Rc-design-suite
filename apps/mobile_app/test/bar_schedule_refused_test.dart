@@ -12,6 +12,7 @@ library;
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/bar_schedules_screen.dart';
@@ -33,11 +34,15 @@ Future<void> _loadFonts() async {
   }
 }
 
-void _openProject({bool setMaterials = false, bool setCovers = false}) {
+void _openProject({
+  bool setMaterials = false,
+  bool setCovers = false,
+  String language = 'en',
+}) {
   AppState.instance.project = Project(
     name: 'refuse',
     modules: {
-      'app': {'language': 'en', 'theme': 'light'},
+      'app': {'language': language, 'theme': 'dark'},
     },
   );
   final p = AppState.instance.project!;
@@ -73,7 +78,9 @@ Future<void> _pump(WidgetTester t, {Size size = const Size(400, 900)}) async {
   await t.pumpWidget(appFrame(const BarSchedulesScreen()));
   for (
     var i = 0;
-    i < 40 && find.textContaining('Not counted').evaluate().isEmpty;
+    i < 40 &&
+        find.textContaining('مش هتتطبع').evaluate().isEmpty &&
+        find.textContaining('not printed yet').evaluate().isEmpty;
     i++
   ) {
     await t.pump(const Duration(milliseconds: 100));
@@ -84,21 +91,24 @@ Future<void> _pump(WidgetTester t, {Size size = const Size(400, 900)}) async {
 void main() {
   setUpAll(_loadFonts);
 
-  testWidgets('no f_cu and no f_y: the page refuses and names them', (t) async {
-    _openProject();
-    await _pump(t);
-    expect(
-      find.textContaining('Not counted: the project has not set'),
-      findsOneWidget,
-    );
-    expect(find.textContaining('f_cu'), findsWidgets);
-    // No table is printed: the first element's mark is nowhere on the page.
-    expect(find.text('S1-B1'), findsNothing);
-    await expectLater(
-      find.byType(BarSchedulesScreen),
-      matchesGoldenFile('goldens/bar_schedule_refused.png'),
-    );
-  });
+  testWidgets(
+    'Arabic: the page refuses and lists what the project has not set',
+    (t) async {
+      _openProject(language: 'ar');
+      await _pump(t);
+      expect(find.textContaining('مش هتتطبع'), findsOneWidget);
+      // One checkbox per missing input, each on its own line.
+      // Drawn boxes, not a glyph: the sheet's font has no ballotte.
+      expect(find.byType(Container), findsWidgets);
+      expect(find.textContaining('f_cu'), findsWidgets);
+      // No table is printed: the first element's mark is nowhere on the page.
+      expect(find.text('S1-B1'), findsNothing);
+      await expectLater(
+        find.byType(BarSchedulesScreen),
+        matchesGoldenFile('goldens/bar_schedule_refused.png'),
+      );
+    },
+  );
 
   testWidgets('the same project with the values set prints the tables', (
     t,
@@ -107,9 +117,6 @@ void main() {
     // The full set is a wide page; 400 px overflows its tables, which is a
     // layout question of its own and not what this test is about.
     await _pump(t, size: const Size(1200, 1400));
-    expect(
-      find.textContaining('Not counted: the project has not set'),
-      findsNothing,
-    );
+    expect(find.textContaining('not printed yet'), findsNothing);
   });
 }

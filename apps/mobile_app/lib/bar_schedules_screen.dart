@@ -214,7 +214,8 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
 
   /// The page with nothing on it. A bar schedule is what the steel is cut
   /// from, so a page that would have been counted on a value the project never
-  /// entered prints no table at all, and says which value is missing.
+  /// entered prints no table at all, and names what is missing, one per line,
+  /// as the list of things to fill.
   Widget _refusal(_ScheduleSet set) {
     return Container(
       padding: const EdgeInsets.all(12),
@@ -227,9 +228,7 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            trf('Not counted: the project has not set {0}.', [
-              set.unset.join(', '),
-            ]),
+            tr('This page is not printed yet. The project has not set:'),
             style: TextStyle(
               fontFamily: 'Manrope',
               fontFamilyFallback: const ['NotoSansArabic'],
@@ -238,19 +237,55 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
               color: context.palette.ink,
             ),
           ),
+          const SizedBox(height: 8),
+          for (final u in set.unset)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // A drawn box, not the U+2610 glyph: the font on the sheet
+                  // has no ballotte for it and it would print as a tofu square.
+                  Container(
+                    width: 10,
+                    height: 10,
+                    margin: const EdgeInsets.only(top: 3),
+                    decoration: BoxDecoration(
+                      border: Border.all(
+                        color: context.palette.fail,
+                        width: 1.2,
+                      ),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      // The names come from the readers in English; the page is
+                      // Arabic for the man who reads it on site.
+                      tr(u),
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: const ['NotoSansArabic'],
+                        fontSize: 12,
+                        height: 1.3,
+                        color: context.palette.ink,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           const SizedBox(height: 6),
           Text(
             tr(
-              'No bar is counted and no steel figure is printed until they are entered. '
-              'This page is what the bars are cut from, so a count built on a number the '
-              'project does not hold is not printed with a warning under it: it is not '
-              'printed.',
+              'The bars are cut from this page, so nothing is printed until these are entered.',
             ),
             style: TextStyle(
               fontFamily: 'Manrope',
               fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 11.5,
-              height: 1.5,
+              height: 1.45,
               color: context.palette.ink,
             ),
           ),
