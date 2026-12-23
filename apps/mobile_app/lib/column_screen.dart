@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'building_model.dart';
 import 'app_state.dart';
+import 'app_route.dart';
 import 'column_biaxial_check.dart';
 import 'column_convergence.dart';
 import 'column_engine.dart';
@@ -19,6 +20,7 @@ import 'design/slab_drawings.dart';
 import 'design/tokens.dart';
 import 'eval/workbook_service.dart';
 import 'l10n.dart';
+import 'guide_steps.dart';
 import 'report/column_pdf.dart';
 import 'report/report_action.dart';
 import 'number_input.dart';
@@ -161,6 +163,25 @@ class _ColumnScreenState extends State<ColumnScreen> {
       tabs: [tr('GROUPS'), tr('DETAIL')],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
+      actions: [
+        IconButton(
+          tooltip: tr(
+            'Design guide: every column step, with its clause and page',
+          ),
+          icon: const Icon(Icons.menu_book_outlined),
+          onPressed: () => Navigator.of(context).push(
+            appRoute<void>(
+              (_) => GuideStepsScreen(
+                title: tr('Column guide'),
+                subtitle: tr(
+                  'ECP 203/2025 · every step, its clause and its page',
+                ),
+                steps: columnGuideStepData(),
+              ),
+            ),
+          ),
+        ),
+      ],
       children: _tab == 0 ? _groups() : _detail(),
     );
   }

@@ -7,6 +7,7 @@ import 'building_model.dart';
 import 'frame_loads_screen.dart';
 import 'design/system/tokens.dart';
 import 'l10n.dart';
+import 'guide_steps.dart';
 import 'load_model.dart';
 import 'app_route.dart';
 
@@ -56,6 +57,23 @@ class _BeamsScreenState extends State<BeamsScreen> {
         elevation: 0,
         title: Text(tr('Beams')),
         actions: [
+          IconButton(
+            tooltip: tr(
+              'Design guide: every beam step, with its clause and page',
+            ),
+            icon: const Icon(Icons.menu_book_outlined),
+            onPressed: () => Navigator.of(context).push(
+              appRoute<void>(
+                (_) => GuideStepsScreen(
+                  title: tr('Beam guide'),
+                  subtitle: tr(
+                    'ECP 203/2025 · every step, its clause and its page',
+                  ),
+                  steps: beamGuideStepData(),
+                ),
+              ),
+            ),
+          ),
           IconButton(
             tooltip: tr('Frame loads'),
             icon: const Icon(Icons.stacked_line_chart),
