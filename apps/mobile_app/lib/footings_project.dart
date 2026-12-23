@@ -46,10 +46,16 @@ class FootingColumn {
     this.manualOverride = false,
     List<String>? linkedColumnCodes,
     this.chainGap = '',
+    this.momentsEntered = true,
   }) : linkedColumnCodes = linkedColumnCodes ?? <String>[];
 
   final String code;
   FootingType type;
+
+  /// True while the two moments are the ones the model gave. False once the
+  /// engineer types over them, and the card says so rather than printing a
+  /// computed mark on a number that was not computed.
+  bool momentsEntered;
 
   /// The value in the field. Used only when the chain does not govern.
   double puKN;

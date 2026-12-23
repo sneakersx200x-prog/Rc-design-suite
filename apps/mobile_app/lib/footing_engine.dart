@@ -87,7 +87,6 @@ class FootingsConfig {
         leanThicknessMm: leanThicknessMm,
         workingSpaceM: workingSpaceM,
         concreteDensity: concreteDensity,
-        coverMm: coverMm,
         columnBarMm: columnBarMm,
         footingBarMm: footingBarMm,
         dowelCompressionFactor: dowelCompressionFactor,
