@@ -674,18 +674,38 @@ class Building3DPainter extends CustomPainter {
       _lightPage ? Color.lerp(_concreteTop, ink, 0.35)! : _concreteTop;
 
   /// Edge and hairline alphas, stronger on a light page for the same reason.
-  double _edge(double dark) =>
-      _lightPage ? (dark * 1.8).clamp(0.0, 0.95) : dark;
+  /// On a dark page the body is the lightest thing in the frame, and a beam seen
+  /// against the soffit behind it is two whites a shade apart: the edges are one
+  /// step stronger there, because on that page they are what draws the parts.
+  double _edge(double dark) => _lightPage
+      ? (dark * 1.8).clamp(0.0, 0.95)
+      : (dark * 1.35).clamp(0.0, 0.95);
 
   Color _body(String kind, int seed, {double shade = 0}) {
-    final base = switch (kind) {
-      'column' => 0.06,
-      'beam' => 0.02,
-      'slab' => 0.0,
-      'wall' => 0.02,
-      'footing' => 0.30,
-      _ => 0.02,
-    };
+    // The kind decides how far the body is pulled toward the ink. On a light
+    // page that is a small pull - the concrete is already darker than its
+    // ground - and on a dark page it is a large one: there the body is the
+    // lightest thing in the frame, a beam seen against the soffit behind it is
+    // two whites a shade apart, and the parts have to be pulled apart by kind
+    // before the picture reads. The slab stays the darkest of them, so a beam
+    // always reads against the plate it sits under.
+    final base = _lightPage
+        ? switch (kind) {
+            'column' => 0.06,
+            'beam' => 0.02,
+            'slab' => 0.0,
+            'wall' => 0.02,
+            'footing' => 0.30,
+            _ => 0.02,
+          }
+        : switch (kind) {
+            'column' => 0.48,
+            'beam' => 0.40,
+            'slab' => 0.0,
+            'wall' => 0.34,
+            'footing' => 0.30,
+            _ => 0.10,
+          };
     final jitter = ((seed * 37) % 7 - 3) * 0.012;
     final k = (base + jitter + shade).clamp(0.0, 1.0);
     return Color.lerp(_bodyTone, ink, k)!;
