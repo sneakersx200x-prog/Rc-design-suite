@@ -7,6 +7,8 @@ import 'loads_engine.dart';
 import 'building_model.dart';
 import 'footings_project.dart';
 import 'model_footings.dart';
+import 'model_walls.dart';
+import 'walls_store.dart';
 import 'cover_inputs.dart';
 import 'project_store.dart';
 
@@ -159,6 +161,7 @@ class AppState {
     if (p == null) return _withFootings(BuildingModel());
     return _withFootings(
       BuildingModel(
+        walls: modelWalls(projectWalls()),
         xSpans: p.numbers('model', 'xSpans', const [5, 5, 5]),
         ySpans: p.numbers('model', 'ySpans', const [6, 6]),
         floors: p.number('model', 'floors', 5).round(),

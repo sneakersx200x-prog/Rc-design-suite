@@ -3,18 +3,16 @@
 // (6-4-2 to 6-4-6) each say their own thing, so a wall can clear one and fail
 // the other, and the row shows both rather than one summary that hides which.
 
-import 'dart:convert';
-
 import 'package:material_ui/material_ui.dart';
 
 import 'app_route.dart';
-import 'app_state.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'family_verdict.dart';
 import 'l10n.dart';
 import 'wall_engine.dart';
 import 'wall_editor.dart';
+import 'walls_store.dart';
 import 'wall_guide_screen.dart';
 import 'walls_engine.dart' as guide;
 
@@ -44,69 +42,6 @@ const WallConfig demoWallConfig = WallConfig(
   cover: 25,
 );
 
-/// The project's walls, read from its own store: walls/list, one object per wall
-/// with the sheet's own keys. Anything unreadable is treated as no walls rather
-/// than as an empty wall, so a broken file cannot look like a design.
-List<WallInput>? projectWalls() {
-  final raw = AppState.instance.text('walls', 'list', '');
-  if (raw.trim().isEmpty || raw == '') return null;
-  try {
-    final list = jsonDecode(raw);
-    if (list is! List || list.isEmpty) return null;
-    return [
-      for (final e in list)
-        if (e is Map)
-          WallInput(
-            id: '${e['id'] ?? ''}',
-            t: (e['t'] as num?)?.toDouble(),
-            length: (e['L'] as num?)?.toDouble(),
-            height: (e['H'] as num?)?.toDouble(),
-            lf: (e['Lf'] as num?)?.toDouble(),
-            bracing: (e['bracing'] as num?)?.toInt(),
-            support: (e['support'] as num?)?.toInt(),
-            qU: (e['qU'] as num?)?.toDouble(),
-            exposureClass: (e['exposure'] as num?)?.toInt(),
-            fireMin: (e['fire'] as num?)?.toInt(),
-            rhoPct: (e['rho'] as num?)?.toDouble(),
-            puKn: (e['Pu'] as num?)?.toDouble(),
-            m2Knm: (e['M2'] as num?)?.toDouble(),
-            m1Knm: (e['M1'] as num?)?.toDouble(),
-            k: (e['k'] as num?)?.toDouble(),
-          ),
-    ];
-  } catch (_) {
-    return null;
-  }
-}
-
-/// Write the project's walls back: walls/list, the same shape [projectWalls]
-/// reads. A row the user typed is his, so it is kept as typed, blanks and all.
-void saveWalls(List<WallInput> walls) {
-  AppState.instance.touch(
-    'walls',
-    'list',
-    jsonEncode([
-      for (final w in walls)
-        {
-          'id': w.id,
-          't': w.t,
-          'L': w.length,
-          'H': w.height,
-          'Lf': w.lf,
-          'bracing': w.bracing,
-          'support': w.support,
-          'qU': w.qU,
-          'exposure': w.exposureClass,
-          'fire': w.fireMin,
-          'rho': w.rhoPct,
-          'Pu': w.puKn,
-          'M2': w.m2Knm,
-          'M1': w.m1Knm,
-          'k': w.k,
-        },
-    ]),
-  );
-}
 
 /// Four walls that show the four states a row can be in: a short wall that
 /// clears both routes, a slender one that still clears, one that is over its
@@ -632,6 +567,31 @@ class _WallsScreenState extends State<WallsScreen> {
       _kv('t', _mm(i.t), 'mm', 'C'),
       _kv('L', _mm(i.length), 'mm', 'D'),
       _kv('H', _mm(i.height), 'mm', 'E'),
+      _kv(
+        tr('place'),
+        i.placed
+            ? '${i.x0!.toStringAsFixed(2)}, ${i.y0!.toStringAsFixed(2)} → '
+                  '${i.x1!.toStringAsFixed(2)}, ${i.y1!.toStringAsFixed(2)}'
+            : '—',
+        'm',
+        '—',
+      ),
+      if (!i.placed)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Text(
+            tr(
+              'Not drawn in the 3D: this wall has no place in the plan yet. Give it where it stands, and the model draws it there.',
+            ),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 9.5,
+              height: 1.35,
+              color: context.palette.review,
+            ),
+          ),
+        ),
       _kv('Lf', _mm(i.lf), 'mm', 'F'),
       _kv('bracing', i.bracing == null ? '—' : '${i.bracing}', '1 / 2', 'G'),
       _kv('ρ', i.rhoPct == null ? '—' : i.rhoPct!.toStringAsFixed(2), '%', 'H'),

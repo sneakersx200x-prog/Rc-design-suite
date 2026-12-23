@@ -26,6 +26,7 @@ import 'slab_engine.dart';
 import 'slab_two_way.dart';
 import 'wall_engine.dart';
 import 'walls_screen.dart';
+import 'walls_store.dart';
 
 class BarSchedulesScreen extends StatefulWidget {
   const BarSchedulesScreen({super.key});

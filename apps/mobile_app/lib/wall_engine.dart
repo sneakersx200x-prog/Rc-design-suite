@@ -27,6 +27,10 @@ import 'l10n.dart';
 class WallInput {
   const WallInput({
     required this.id,
+    this.x0,
+    this.y0,
+    this.x1,
+    this.y1,
     this.t,
     this.length,
     this.height,
@@ -45,6 +49,15 @@ class WallInput {
 
   /// "W1", "W2" ... the wall's own name.
   final String id;
+
+  /// Where the wall stands, in plan and in metres: from (x0, y0) to (x1, y1).
+  /// A wall is axis aligned, so one of the two differences is zero. Null when
+  /// the row carries no place yet - and a wall with no place is not drawn in
+  /// the 3D, because a wall in an invented place is worse than a wall missing.
+  final double? x0, y0, x1, y1;
+
+  /// True when the row says where the wall stands.
+  bool get placed => x0 != null && y0 != null && x1 != null && y1 != null;
 
   /// t (mm), row C.
   final double? t;

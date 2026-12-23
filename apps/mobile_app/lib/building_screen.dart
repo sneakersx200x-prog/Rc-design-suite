@@ -24,6 +24,7 @@ import 'schedule_engine.dart';
 import 'wall_engine.dart';
 import 'walls_screen.dart';
 import 'punching_screen.dart';
+import 'walls_store.dart';
 
 /// The building, in the app, in his hands.
 ///
