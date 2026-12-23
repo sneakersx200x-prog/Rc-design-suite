@@ -102,6 +102,19 @@ class _StairsScreenState extends State<StairsScreen> {
   List<Widget> _spaceTab(BuildContext context) {
     final l = layout;
     return [
+      // The first thing on the screen, before any number: this edition has no
+      // design clause for a stair. A reader who starts at the numbers is a
+      // reader who may quote them as code-compliant.
+      _note(
+        context,
+        tr(
+          'THE 2025 PRINT HAS NO DESIGN CLAUSE FOR STAIRS. The flight is designed '
+          'as a one-way solid slab under 6-2-1-1-1, 6-2-1-2 and 6-2-1-3. Nothing '
+          'here is a code check for a stair, and no clause is cited that those '
+          'slab clauses do not say.',
+        ),
+      ),
+      const SizedBox(height: 6),
       const SectionLabel('THE ANSWER', trailing: 'ONE COMPUTED STAIR'),
       _verdictCard(context, l),
       const SizedBox(height: 14),
@@ -322,6 +335,21 @@ class _StairsScreenState extends State<StairsScreen> {
         unit: 'kN/m',
         source: 'half the factored load over the flight span, per metre of beam',
       ),
+      if (d.landingBeamDesign != null) ...[
+        SheetValue(
+          label: 'Landing beam, designed',
+          value: d.landingBeamDesign!.asMm2.toStringAsFixed(0),
+          unit: 'mm2',
+          source:
+              '${d.landingBeamDesign!.section}, load '
+              '${d.landingBeamDesign!.loadKnm.toStringAsFixed(1)} kN/m, moment '
+              '${d.landingBeamDesign!.momentKnm.toStringAsFixed(1)} kN.m, '
+              'stirrups phi8@${d.landingBeamDesign!.stirrupSpacingMm.round()} — '
+              'the beam engine, not a guess',
+          state: d.landingBeamDesign!.passes ? 'OK' : 'CHECK',
+          stateColor: d.landingBeamDesign!.passes ? MColors.pass : MColors.fail,
+        ),
+      ],
       const SizedBox(height: 12),
       const SectionLabel('THE FLIGHT', trailing: 'ONE-WAY SOLID SLAB'),
       SheetValue(
@@ -566,9 +594,10 @@ class _StairsScreenState extends State<StairsScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  trf('{0} risers, span {1} mm, needs t {2} mm', [
+                  trf('{0} risers, span {1} mm, t {2} mm (needs {3})', [
                     '${f.risers}',
                     f.spanMm.toStringAsFixed(0),
+                    f.thicknessMm.toStringAsFixed(0),
                     f.minimumThicknessMm.toStringAsFixed(0),
                   ]),
                   style: TextStyle(fontSize: 11, color: context.palette.ink),

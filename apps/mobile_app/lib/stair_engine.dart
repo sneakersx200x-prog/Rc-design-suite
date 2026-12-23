@@ -24,6 +24,15 @@ enum StairLoading { static, dynamic }
 /// so they are two types and not one type with a flag.
 enum StairType { waistSlab, sawTooth }
 
+/// Whether the waist thickness is the one he typed or the one each flight
+/// needs.
+///
+/// Auto takes the greater of his number and the minimum the flight asks for, per
+/// flight: a flight that needs 120 mm does not get 84 because the other one did.
+/// Manual keeps his one number everywhere, and the screen then shows what each
+/// flight needed, so the difference is visible rather than silent.
+enum StairThicknessMode { auto, manual }
+
 class StairInput {
   const StairInput({
     this.goingMm = 300,
@@ -43,6 +52,7 @@ class StairInput {
     this.coverMm = 20,
     this.landingBeam = false,
     this.type = StairType.waistSlab,
+    this.thicknessMode = StairThicknessMode.auto,
   });
 
   final double goingMm, riserMm;
@@ -60,6 +70,9 @@ class StairInput {
 
   /// Waist slab or saw-tooth. The weight rule is what differs.
   final StairType type;
+
+  /// Auto or manual waist thickness.
+  final StairThicknessMode thicknessMode;
 
   StairInput copyWith({
     double? goingMm,
@@ -79,6 +92,7 @@ class StairInput {
     double? coverMm,
     bool? landingBeam,
     StairType? type,
+    StairThicknessMode? thicknessMode,
   }) => StairInput(
     goingMm: goingMm ?? this.goingMm,
     riserMm: riserMm ?? this.riserMm,
@@ -97,6 +111,7 @@ class StairInput {
     coverMm: coverMm ?? this.coverMm,
     landingBeam: landingBeam ?? this.landingBeam,
     type: type ?? this.type,
+    thicknessMode: thicknessMode ?? this.thicknessMode,
   );
 
   Map<String, dynamic> toJson() => {
@@ -117,6 +132,7 @@ class StairInput {
     'coverMm': coverMm,
     'landingBeam': landingBeam,
     'type': type.name,
+    'thicknessMode': thicknessMode.name,
   };
 
   static StairInput fromJson(Map<String, dynamic> j) => StairInput(
@@ -145,6 +161,10 @@ class StairInput {
     type: StairType.values.firstWhere(
       (e) => e.name == j['type'],
       orElse: () => StairType.waistSlab,
+    ),
+    thicknessMode: StairThicknessMode.values.firstWhere(
+      (e) => e.name == j['thicknessMode'],
+      orElse: () => StairThicknessMode.auto,
     ),
   );
 }

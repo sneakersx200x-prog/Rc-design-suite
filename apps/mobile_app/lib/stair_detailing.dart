@@ -28,6 +28,7 @@
 
 import 'dart:math' as math;
 
+import 'beam_engine.dart';
 import 'development_length.dart';
 import 'stair_engine.dart';
 import 'stair_space.dart';
@@ -81,6 +82,7 @@ class StairFlight {
     required this.spanMm,
     required this.design,
     required this.isWorst,
+    required this.thicknessMm,
   });
 
   /// 1 is the bottom flight.
@@ -88,6 +90,10 @@ class StairFlight {
   final int risers;
   final double spanMm;
   final StairResult design;
+
+  /// The waist this flight is designed with: his number, or the minimum this
+  /// flight needs when the mode is auto.
+  final double thicknessMm;
 
   /// True for the flight the steel is designed on: the longer of the two, or
   /// the only one.
@@ -157,6 +163,36 @@ class StairCrank {
   bool get fits => depthAvailableMm + 1e-9 >= depthNeededMm;
 }
 
+/// The beam at the landing level, designed by the app's beam engine.
+///
+/// The load path the reference describes is flight, then beam, then landing: the
+/// flight frames into a beam at the floor level, and the beam carries it to the
+/// walls. The beam is not a guess here: its span is the stair width, its load is
+/// the heaviest flight reaction plus its own weight, and its steel comes from the
+/// same designBeam the beams screen uses.
+class StairLandingBeam {
+  const StairLandingBeam({
+    required this.spanMm,
+    required this.widthMm,
+    required this.depthMm,
+    required this.loadKnm,
+    required this.momentKnm,
+    required this.shearKn,
+    required this.asMm2,
+    required this.stirrupSpacingMm,
+    required this.passes,
+  });
+
+  final double spanMm, widthMm, depthMm;
+  final double loadKnm, momentKnm, shearKn;
+  final double asMm2, stirrupSpacingMm;
+  final bool passes;
+
+  String get section =>
+      '${widthMm.round()} x ${depthMm.round()} mm, span '
+      '${(spanMm / 1000).toStringAsFixed(2)} m';
+}
+
 /// Everything the detailing screen and the drawings read.
 class StairDetail {
   const StairDetail({
@@ -173,6 +209,7 @@ class StairDetail {
     required this.coverMm,
     required this.barDiaMm,
     required this.clearanceMm,
+    required this.landingBeamDesign,
   });
 
   final StairSpaceResult space;
@@ -196,6 +233,10 @@ class StairDetail {
   /// 2.10 m, and for a three-flight stair this is the number that decides
   /// whether the third flight can sit over the first at all.
   final double clearanceMm;
+
+  /// The beam the landing edge sits on, designed from the flights' own
+  /// reactions.
+  final StairLandingBeam? landingBeamDesign;
 
   /// The sentences the screen prints under the table, each with its source.
   final List<String> notes;
@@ -548,6 +589,46 @@ class StairDetailer {
       ),
     );
 
+    // The landing beam: the stair width is its span, the heaviest flight
+    // reaction its load, and the beam engine designs it the same way it designs
+    // a floor beam.
+    StairLandingBeam? landingBeamDesign;
+    if (base.landingBeam) {
+      final span = space.widthMm / 1000;
+      const own = 0.25 * 0.40 * 24;
+      final wu =
+          flights.map((f) => f.reactionKnm).reduce(math.max) + 1.4 * own;
+      final mu = wu * span * span / 8;
+      final q = wu * span / 2;
+      final depth = math.max(300.0, (span * 1000 / 10 / 50).ceil() * 50.0);
+      final r = designBeam(
+        width: 250,
+        depth: depth,
+        fcu: base.fcu,
+        fy: base.fy,
+        cover: 25,
+        bottomBar: 16,
+        topBar: 16,
+        stirrup: 8,
+        muPos: mu,
+        muNegLeft: 0,
+        muNegRight: 0,
+        qSupport: q,
+        clearSpanM: span,
+      );
+      landingBeamDesign = StairLandingBeam(
+        spanMm: space.widthMm,
+        widthMm: 250,
+        depthMm: depth,
+        loadKnm: wu,
+        momentKnm: mu,
+        shearKn: q,
+        asMm2: r.asPos,
+        stirrupSpacingMm: r.sSupport,
+        passes: r.sectionOk && r.flexureOk,
+      );
+    }
+
     final total = marks.fold<double>(0, (s, m) => s + m.massKg);
 
     return StairDetail(
@@ -559,10 +640,11 @@ class StairDetailer {
       ldMm: ld,
       totalMassKg: total,
       landingMm: landing,
-      waistMm: base.thicknessMm,
+      waistMm: flights.where((f) => f.isWorst).first.thicknessMm,
       coverMm: base.coverMm,
       barDiaMm: base.barMm,
       clearanceMm: clearance,
+      landingBeamDesign: landingBeamDesign,
       notes: [
         'The 2025 print has no stair clause. The flight is designed as a '
             'one-way solid slab under 6-2-1-1-1, 6-2-1-2 and 6-2-1-3, and the '
@@ -638,14 +720,24 @@ class StairDetailer {
       final risers = space.layout == StairLayout.straight
           ? space.totalRisers
           : space.risersPerFlight[k];
-      final design = StairEngine.run(
+      var thickness = base.thicknessMm;
+      StairResult designFor(double t) => StairEngine.run(
         base.copyWith(
           goingMm: space.treadMm,
           riserMm: space.riserMm,
           goingsPerFlight: math.max(1, risers - 1),
           centrelineMm: span + base.bearingMm,
+          thicknessMm: t,
         ),
       );
+      var design = designFor(thickness);
+      // Auto: the flight gets the thickness it needs, never less than his. One
+      // re-run is enough, because the minimum comes from the span, not from t.
+      if (base.thicknessMode == StairThicknessMode.auto &&
+          design.minThicknessMm > thickness) {
+        thickness = design.minThicknessMm.ceilToDouble();
+        design = designFor(thickness);
+      }
       final governs = !worstTaken && (span - worstSpan).abs() < 1e-6;
       if (governs) worstTaken = true;
       out.add(
@@ -655,6 +747,7 @@ class StairDetailer {
           spanMm: span,
           design: design,
           isWorst: governs,
+          thicknessMm: thickness,
         ),
       );
     }
