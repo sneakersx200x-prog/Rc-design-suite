@@ -86,6 +86,13 @@ const Map<String, String> _ar = {
 
   // Home
   'CURRENT PROJECT': 'المشروع الحالي',
+  // The long sentences five screens translate. They were left in English and the
+  // audit caught them: every long sentence a screen translates is in here.
+  'The moments are the elastic solution for this line: three-moment equation over its own spans, end supports pinned. The section is chosen here by the app from those moments, using his workbook\'s own flexure and shear formulas.': 'العزوم من الحل المرن للخط ده: معادلة العزوم الثلاثة على بحوره، والركائز الطرفية مفصلية. القطاع بيتختار هنا من التطبيق من العزوم دي، بقوانين الانحناء والقص اللي في الشيت بتاعه.',
+  'Leave a field as it is and the engine\'s own value stands. Type one and it replaces the engine\'s for this row: the capacities, the steel and the utilisation are recomputed on yours.': 'سيب الخانة زي ما هي والقيمة بتاعة المحرك هي اللي تتحسب. اكتب فيها، وقيمتك تحل مكانها في الصف ده: المقاومة والحديد ونسبة الاستغلال بتتحسب على اللي كتبته.',
+  'NOT VERIFIED - DO NOT USE FOR FINAL DESIGN\nwu = {0} kN/m², carried from Loads!C34 and not computed here': 'غير مُتحقَّق منه - ما تستخدمهوش في تصميم نهائي\nwu = {0} kN/m²، منقول من Loads!C34 ومش محسوب هنا',
+  'المعاملات من جداول Tables: موجب 8/10/12، سالب 10/12، حد المرونة K_lim = 0.223232 (Loads!C17).': 'المعاملات من جداول Tables: موجب 8/10/12، سالب 10/12، حد المرونة K_lim = 0.223232 (Loads!C17).',
+  'Drawn as concrete: a box for every column, a box for every beam, a plate for every floor, all placed by the model\'s own coordinates and levels. The beams are {0} x {1} mm, the deepest section the beam engine sized, line by line, from this model\'s own spans and loads{2}. The columns at {3} mm and the slabs at {4} mm are still his workbook\'s provisional values until their engines compute their own, and they are labelled as provisional wherever they are shown. Turning the model changes nothing in it.': 'مرسوم كخرسانة: مربع لكل عمود، ومربع لكل كمرة، وبلاطة لكل دور، وكلهم متحطين بإحداثيات الموديل ومناسيبه. الكمرات {0} × {1} مم، أعمق قطاع طلعه محرك الكمرات سطر سطر من بحور الموديل وأحماله{2}. الأعمدة {3} مم والبلاطات {4} مم لسه قيم مؤقتة من الشيت بتاعه لحد ما محركاتها تحسب قيمها، وبتظهر معلَّمة إنها مؤقتة في أي مكان بتظهر فيه. لف الموديل مش بيغيّر حاجة فيه.',
   'No project yet': 'لا يوجد مشروع بعد',
   'Untitled project': 'مشروع بدون اسم',
   'This project was started when you opened this screen, with the same numbers the New project form opens on. Rename it in Projects.': 'المشروع ده اتفتح لما فتحت الشاشة دي، بنفس الأرقام اللي شاشة «مشروع جديد» بتفتح عليها. غيّر اسمه من «المشاريع».',

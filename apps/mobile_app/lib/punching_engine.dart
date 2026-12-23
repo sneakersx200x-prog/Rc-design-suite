@@ -11,7 +11,9 @@
 import 'dart:math' as math;
 
 /// The verdict sentences, verbatim from M294.
-const String punchInteriorOnly = 'ℹ داخلي فقط';
+// His own words, both halves, because the verdict line on screen is the
+// sheet's sentence verbatim and the test holds it character for character.
+const String punchInteriorOnly = 'ℹ داخلي فقط | interior only';
 const String punchMNotHeld = 'ℹ REVIEW: M not held';
 const String punchQOk = '✓ q ≤ qcup';
 const String punchQOver = '⚠ q > qcup';

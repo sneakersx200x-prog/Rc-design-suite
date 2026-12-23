@@ -110,11 +110,25 @@ void main() {
       reason: 'the typed value must be on the reopened screen',
     );
 
-    // And it is on disk, not only in memory.
-    final stored = await tester.runAsync(() async {
-      await AppState.instance.flush();
-      return AppState.instance.store.list();
-    });
+    // And it is on disk, not only in memory. The write is real file I/O, and
+    // the debounce that starts it runs on the test's fake clock, so the test
+    // polls the folder from the real zone instead of awaiting a flush future
+    // that the fake clock owns: awaiting that one hangs forever, which is what
+    // "did not complete" was.
+    List<Project>? stored;
+    final deadline = DateTime.now().add(const Duration(seconds: 10));
+    while (DateTime.now().isBefore(deadline)) {
+      stored = await tester.runAsync(() => AppState.instance.store.list());
+      final hit = stored!
+          .where((p) => p.name == 'أحمال ٢')
+          .where((p) => p.number('loads', 'tSlab', 0) == 275)
+          .toList();
+      if (hit.isNotEmpty) break;
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+    }
     final p = stored!.firstWhere((p) => p.name == 'أحمال ٢');
     expect(p.number('loads', 'tSlab', 0), 275);
   });

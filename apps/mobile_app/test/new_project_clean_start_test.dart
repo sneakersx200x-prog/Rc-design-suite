@@ -78,6 +78,10 @@ void main() {
     // Drive the button itself. The create path does real file I/O, so wall
     // clock has to pass in the real zone, and the fake zone's microtasks are
     // flushed after it: tap, real delay, pump.
+    // The form opens with an empty name and requires one.
+    await tester.enterText(find.byType(TextField).first, 'مشروع تاني');
+    await tester.pump();
+
     final button = find.text('Create the project');
     await tester.ensureVisible(button);
     await tester.pump();

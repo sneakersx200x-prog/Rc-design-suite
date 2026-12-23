@@ -90,6 +90,11 @@ void main() {
     AppState.instance.persistent = false;
     await tester.pumpWidget(const MaterialApp(home: HomePremium()));
     await tester.pump();
+    // The banner is a sentence in the reader's language, and the platform's own
+    // words sit behind the toggle. The test opens it, which is what a man does
+    // when he wants the detail.
+    await tester.tap(find.textContaining('What exactly failed'));
+    await tester.pump();
     expect(find.textContaining('open the projects folder'), findsOneWidget);
     expect(find.textContaining('/data/user/0/app/projects'), findsOneWidget);
     AppState.instance.storageError = null;

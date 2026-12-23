@@ -49,7 +49,10 @@ void main() {
 
     // Typed the way his keyboard types: Arabic name, Arabic-Indic digits, the
     // Arabic decimal separator.
-    await tester.enterText(fieldWithText('مشروع جديد'), 'فيلا زهراء المعادي');
+    // The name field opens empty (it used to carry "مشروع جديد", and typing
+    // into it appended), so it is the first field on the form, not a field
+    // holding a particular text.
+    await tester.enterText(find.byType(TextField).first, 'فيلا زهراء المعادي');
     await tester.pump();
     await tester.enterText(fieldWithText('5, 5, 5'), '٤ ٦٫٥ ٥٫٢٥');
     await tester.pump();

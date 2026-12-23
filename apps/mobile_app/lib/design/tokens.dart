@@ -143,12 +143,21 @@ class Sheet {
     // colours - a card filled with the ground colour, an icon drawn in ink that
     // is almost the ground. Only a reader on 'system' has no answer of their own,
     // and for them the tree's brightness is the right one.
+    // The tree's brightness wins whenever the app publishes one, because that
+    // is the theme the pixels are actually being drawn in: the root hands
+    // MaterialApp the reader's choice, so in the app the two always agree, and
+    // when they are made to disagree the picture must follow the tree rather
+    // than claim a theme it is not painted in. With nothing published (a widget
+    // drawn outside the app's own tree) the project setting decides.
+    final tree = inTree;
     final mode = AppState.instance.themeMode;
-    final light = switch (mode) {
-      'light' => true,
-      'dark' => false,
-      _ => inTree == Brightness.light,
-    };
+    final light = tree != null
+        ? tree == Brightness.light
+        : switch (mode) {
+            'light' => true,
+            'dark' => false,
+            _ => false,
+          };
     return light ? SheetPalette.light : SheetPalette.dark;
   }
 }
