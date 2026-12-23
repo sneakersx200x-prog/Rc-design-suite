@@ -19,15 +19,8 @@ import '../wall_engine.dart';
 import '../app_state.dart';
 import 'beam_dxf.dart';
 import 'footing_dxf.dart';
-import 'slab_dxf.dart' show chooseBar;
 import 'column_dxf.dart'
-    show
-        ColumnDxf,
-        DxfLayers,
-        bentHookFactor,
-        columnScheduleRow,
-        lapFactor,
-        lapLengthMm;
+    show ColumnDxf, DxfLayers, bentHookFactor, columnScheduleRow, lapFactor;
 import 'dxf_document.dart';
 import 'shop_sheet.dart';
 
