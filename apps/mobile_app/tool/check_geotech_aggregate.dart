@@ -11,8 +11,13 @@ import '../lib/geotech_engine.dart';
 import '../lib/spacing_check.dart';
 
 var failures = 0;
+var checks = 0;
+
+/// The number of checks this file is written to run; see check_spacing.dart.
+const int expectedChecks = 45;
 
 void check(String what, Object? got, Object? want) {
+  checks++;
   final ok = got == want ||
       (got is double && want is double && (got - want).abs() < 1e-6);
   if (!ok) {
@@ -22,6 +27,7 @@ void check(String what, Object? got, Object? want) {
 }
 
 void close(String what, double got, double want, [double tol = 1e-3]) {
+  checks++;
   if ((got - want).abs() > tol) {
     failures++;
     print('FAIL $what: got $got want $want');
@@ -264,5 +270,12 @@ void main() {
   close('p3 unit skin', p3.layers.first.unitSkinKpa,
       0.70 * sigmaSub * math.tan(22.5 * math.pi / 180), 1e-6);
 
-  print(failures == 0 ? 'ALL CHECKS PASS' : '$failures CHECK(S) FAILED');
+  if (expectedChecks > 0 && checks != expectedChecks) {
+    failures++;
+    print(
+        'FAIL check count: ran $checks, expected $expectedChecks - a case is missing');
+  }
+  print(failures == 0
+      ? 'ALL $checks CHECKS PASS (expected $expectedChecks)'
+      : '$failures PROBLEM(S) OVER $checks CHECKS');
 }

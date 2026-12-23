@@ -11,6 +11,11 @@ import '../lib/spacing_check.dart';
 var failures = 0;
 var checks = 0;
 
+/// The number of checks this file is written to run. A check that silently
+/// stops executing - because an edit missed its anchor, because a case was
+/// dropped - makes this fail instead of printing a shorter green line.
+const int expectedChecks = 21;
+
 void near(String what, double got, double want, [double tol = 1e-6]) {
   checks++;
   if ((got - want).abs() > tol) {
@@ -139,7 +144,12 @@ void main() {
   near('clear = 150 - 16', foot.clearMm, 134);
   isTrue('the mesh pours', foot.pass);
 
+  if (checks != expectedChecks) {
+    failures++;
+    print(
+        'FAIL check count: ran $checks, expected $expectedChecks - a case is missing');
+  }
   print(failures == 0
-      ? 'ALL $checks SPACING CHECKS PASS'
-      : '$failures OF $checks CHECK(S) FAILED');
+      ? 'ALL $checks SPACING CHECKS PASS (expected $expectedChecks)'
+      : '$failures PROBLEM(S) OVER $checks CHECKS');
 }
