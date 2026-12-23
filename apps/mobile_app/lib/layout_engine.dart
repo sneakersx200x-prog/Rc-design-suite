@@ -277,8 +277,11 @@ const double kAbsoluteMinThicknessMm = 80;
 const double kAbsoluteMinThicknessLiveMm = 120;
 
 /// Table (4-10), p. 4-65: the L/t ratio at which a solid slab needs no
-/// deflection calculation, under cl. 4-4-1-3 (p. 4-64). The ratios are the
-/// table's own, at the fy = 420 the table is stated for.
+/// deflection calculation, under cl. 4-3-1-3. The clause's own sub-item is not
+/// readable in our copy of the page, so it is not cited: the table number and
+/// the page are, and Eq 4-82 of cl. 4-3-1-3-2 on the next page is the two-way
+/// route this file does not take. The ratios are the table's own, at the fy =
+/// 420 the table is stated for.
 ///
 /// Para (b) prints 'divide by Eq (4-81), 0.40 + fy/700'. Applied as printed it
 /// reverses the physics: at fy 240 it allows a slab 35% thinner than at 420, and
@@ -296,10 +299,11 @@ const Map<String, double> kDeflectionWaiverRatio = {
 
 /// What table (4-10) asks of one solid slab, and whether it applies at all.
 ///
-/// The conditions of cl. 4-4-1-3 have to hold together: ordinary buildings,
+/// The conditions of cl. 4-3-1-3 have to hold together: ordinary buildings,
 /// uniform loads that are not heavy, a live load up to 5 kN/m2, spans up to 6 m
 /// and cantilevers up to 2 m. Where one fails the table does not apply and the
-/// deflection is calculated under cl. 4-4-1-2.
+/// deflection is calculated: the effective moment of inertia of cl. 4-3-4
+/// (p. 4-60) with the limits of pp. 4-63 and 4-64.
 ///
 /// At exactly 6.00 m the clause contradicts itself: para (a) says under 6 m,
 /// para (d) says over 6 m, and the table's own title says up to and including
@@ -718,9 +722,9 @@ class LayoutPanel {
   /// Eq 4-82 (cl. 4-3-1-3-2) and a/divisor (cl. 6-2-3-1-2-4).
   final double eqThicknessMm, ratioThicknessMm;
 
-  /// Table (4-10) of cl. 4-4-1-3: the L/t thickness at which no deflection
+  /// Table (4-10) of cl. 4-3-1-3: the L/t thickness at which no deflection
   /// calculation is needed at all, and whether that table applies here. It is a
-  /// third condition, not a substitute: cl. 4-4-1-(d) sends the minimum
+  /// third condition, not a substitute: cl. 4-3-1-3(d) sends the minimum
   /// thickness back to chapter six, so both have to hold.
   final double waiverThicknessMm;
   final double waiverRatio;
@@ -1884,7 +1888,7 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
   if (panels.any((p) => p.waiverFyCorrectionPending)) {
     warnings.add(
       LayoutWarning(
-        'cl 4-4-1-3(b) prints "divide by Eq (4-81)"; applied as a multiplier because division reverses the direction '
+        'cl 4-3-1-3(b) prints "divide by Eq (4-81)"; applied as a multiplier because division reverses the direction '
         '(weaker steel would give a thinner slab). Conservative reading - REVIEW. The table is stated for fy = 420 and '
         'this project is at fy = {0} MPa, so the L/t ratios here are corrected by 0.40 + fy/700 = {1}.',
         [fy.toStringAsFixed(0), (0.40 + fy / 700).toStringAsFixed(3)],
