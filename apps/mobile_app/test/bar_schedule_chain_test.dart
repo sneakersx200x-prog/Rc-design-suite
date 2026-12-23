@@ -11,7 +11,6 @@
 // prints that steel must carry the same count and the same diameter. A row that
 // disagrees with its own engine is a wrong schedule, not a different opinion.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:astruct/bar_schedule.dart';
 import 'package:astruct/bar_schedules.dart';
 import 'package:astruct/bar_schedules_screen.dart';
 import 'package:astruct/building_model.dart';

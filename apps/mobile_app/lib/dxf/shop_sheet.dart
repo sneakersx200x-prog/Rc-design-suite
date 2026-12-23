@@ -353,7 +353,6 @@ class ShopSheet {
     // The block is as wide as its columns need and no wider: a five-row table
     // stretched across an A3 puts a hand's width between SPACING and LENGTH,
     // and a table read across a gap is a table read twice.
-    final rowH0 = smallMm * 1.5;
     final wanted = smallMm * 0.62 * 96; // the columns' own widths, in text
     final blockW = math.min(
       width / blocks,
@@ -450,7 +449,6 @@ class ShopSheet {
     final x = margin + textMm;
     // The notes live in the foot strip, left of the title block: a note that
     // runs under the title block is a note nobody prints.
-    final notesWidth = w - 2 * margin - titleW - textMm * 2;
 
     // The bottom-up order: the notes sit at the foot, and the level and cover
     // above them, so a man reading the sheet's foot reads what it was built

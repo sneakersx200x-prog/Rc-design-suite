@@ -7,7 +7,6 @@
 // التست بيحسب بالمعادلة هنا بنفسه ويقارن بخط التأثير اللي بيرسمه المحرك.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/influence/beam_model.dart';
-import 'package:astruct/influence/beam_solver.dart';
 import 'package:astruct/influence/influence_line.dart';
 
 void main() {

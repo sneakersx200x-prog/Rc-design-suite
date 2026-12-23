@@ -13,8 +13,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/influence/beam_model.dart';
 import 'package:astruct/influence/beam_solver.dart';
 
-const _eps = 1e-9;
-
 BeamModel _beam(List<BeamLoad> loads, {double L = 6.0}) => BeamModel(
   spans: [L],
   supports: const [SupportKind.pin, SupportKind.roller],

@@ -8,9 +8,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/column_convergence.dart';
-import 'package:astruct/column_engine.dart';
 import 'package:astruct/cover_inputs.dart';
-import 'package:astruct/dxf/shop_sheet.dart';
 import 'package:astruct/dxf/shop_sheets.dart';
 import 'package:astruct/dxf/stair_sheet.dart';
 import 'package:astruct/footing_engine.dart';

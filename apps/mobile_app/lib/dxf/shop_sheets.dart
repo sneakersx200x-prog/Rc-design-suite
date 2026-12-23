@@ -11,7 +11,6 @@ import '../report/set_from_model.dart' show twoWayDesignFor;
 import '../beam_design.dart';
 import '../beam_loads.dart';
 import '../building_model.dart';
-import '../column_convergence.dart';
 import '../column_engine.dart';
 import '../cover_inputs.dart';
 import 'dxf_document.dart' show DxfDocument;
@@ -22,15 +21,8 @@ import '../wall_engine.dart';
 import '../app_state.dart';
 import 'beam_dxf.dart';
 import 'footing_dxf.dart';
-import 'slab_dxf.dart' show chooseBar;
 import 'column_dxf.dart'
-    show
-        ColumnDxf,
-        DxfLayers,
-        bentHookFactor,
-        columnScheduleRow,
-        lapFactor,
-        lapLengthMm;
+    show ColumnDxf, DxfLayers, bentHookFactor, columnScheduleRow, lapFactor;
 import '../stair_cover.dart';
 import 'dxf_document.dart';
 import 'shop_sheet.dart';
@@ -828,13 +820,13 @@ List<({String number, String title, DxfDocument sheet})> builtShopSheets({
 }) {
   /// The cover line for one member family.
   String coverFor(String key) =>
-      covers == null ? coverNote : StairCover.forMember(covers!, key).line;
+      covers == null ? coverNote : StairCover.forMember(covers, key).line;
 
   /// The cover the column is drawn and designed at: the same number its sheet
   /// prints, so the section and the note cannot disagree.
   final columnCoverMm = covers == null
       ? 25.0
-      : StairCover.forMember(covers!, 'column').mm;
+      : StairCover.forMember(covers, 'column').mm;
 
   /// One level line, computed from the survey.
   String levelFor(String what, double? metres) => metres == null
@@ -1760,16 +1752,6 @@ DxfDocument columnStoreySheet({
     );
   }
   return doc;
-}
-
-/// The smallest text height in a drawing, in its own millimetres.
-double _smallestText(DxfDocument d) {
-  var min = double.infinity;
-  for (final e in d.entities) {
-    if (e is DxfText && e.heightMm < min) min = e.heightMm;
-    if (e is DxfDimension && e.textHeightMm < min) min = e.textHeightMm;
-  }
-  return min.isFinite ? min : 0;
 }
 
 /// The lap length as it prints: a number when Table 4-9 has been read for this

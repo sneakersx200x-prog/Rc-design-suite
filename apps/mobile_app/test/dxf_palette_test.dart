@@ -10,7 +10,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/column_convergence.dart';
-import 'package:astruct/column_engine.dart';
 import 'package:astruct/dxf/dxf_document.dart';
 import 'package:astruct/dxf/shop_sheets.dart';
 import 'package:astruct/footing_engine.dart';

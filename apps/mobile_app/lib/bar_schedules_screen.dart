@@ -10,7 +10,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'bar_schedule.dart';
-import 'app_state.dart';
 import 'bar_schedules.dart';
 import 'beam_loads.dart';
 import 'building_model.dart';

@@ -2,15 +2,12 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:astruct/building_model.dart';
 import 'package:astruct/column_convergence.dart';
 import 'package:astruct/column_engine.dart';
 import 'package:astruct/dxf/shop_set.dart';
 import 'package:astruct/dxf/shop_sheet.dart';
-import 'package:astruct/dxf/stair_dxf.dart';
 import 'package:astruct/dxf/stair_sheet.dart';
 import 'package:astruct/stairs_project.dart';
-import 'package:astruct/stair_engine.dart';
 import 'package:astruct/dxf/shop_sheets.dart';
 import 'package:astruct/dxf/dxf_document.dart';
 import 'package:astruct/footing_engine.dart';
