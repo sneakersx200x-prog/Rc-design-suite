@@ -30,6 +30,7 @@ class B3Box {
     this.z1, {
     this.cut = false,
     this.cutOnX = false,
+    this.cutOnZ = false,
     this.cutAway = false,
   });
   final String
@@ -43,6 +44,10 @@ class B3Box {
   /// True when the section plane cuts across X instead of across Y, so the cut
   /// face is the box's side and not its front.
   final bool cutOnX;
+
+  /// True when it was the height plane that cut this box, so the face left on
+  /// top of it is filled the way a section fills the face it cuts.
+  final bool cutOnZ;
 
   /// True when the box is in the model but its outward face is drawn open, so
   /// what stands behind it can be seen. It is a drawing decision only: the box
@@ -234,6 +239,8 @@ List<B3Box> buildBuildingBoxes(
   int? onlyFloor,
   double? cutY,
   double? cutX,
+  double? cutZ,
+  bool hideTopSlab = false,
   double yaw = 0,
 }) {
   final plan = BuildingPlan(model);
@@ -258,13 +265,22 @@ List<B3Box> buildBuildingBoxes(
     // his floor is drawn, and no square metre he did not enter is. The bay he
     // marked for the stair is the one opening in it - the stairwell, where the
     // flight he designs will run, and the edge of the landing that surrounds it.
-    final r = plan.footprint;
-    final void_ = plan.stairVoid;
-    final pieces = void_ == null ? [r] : _withHole(r, void_);
-    for (final piece in pieces) {
-      out.add(
-        B3Box('slab', piece.x0, piece.x1, piece.y0, piece.y1, soffit, top),
-      );
+    // The roof comes off in one press: a stack of slabs seen from above hides
+    // every floor below it, and the top one hides the floor he just built. The
+    // switch takes the top slab only - the beams it hangs on stay, so the frame
+    // is still read as the frame it is.
+    // The top of what is on the screen, not the top of the building: with one
+    // floor selected, the ceiling over that floor is the one to take off, and
+    // that is the slab the man is looking through.
+    if (!(hideTopSlab && f == (onlyFloor ?? levels.length - 1))) {
+      final r = plan.footprint;
+      final void_ = plan.stairVoid;
+      final pieces = void_ == null ? [r] : _withHole(r, void_);
+      for (final piece in pieces) {
+        out.add(
+          B3Box('slab', piece.x0, piece.x1, piece.y0, piece.y1, soffit, top),
+        );
+      }
     }
 
     // Columns at every grid intersection that falls inside the plan.
@@ -374,20 +390,50 @@ List<B3Box> buildBuildingBoxes(
     }
     return kept;
   }
-  if (cutY == null) return out;
+  if (cutY != null) {
+    // Keep what is behind the plane, shorten what it crosses, and mark the
+    // shortened boxes so their cut faces are filled.
+    final cut = <B3Box>[];
+    for (final b in out) {
+      if (b.y0 >= cutY - 1e-9) continue;
+      if (b.y1 <= cutY + 1e-9) {
+        cut.add(b);
+      } else {
+        cut.add(B3Box(b.kind, b.x0, b.x1, b.y0, cutY, b.z0, b.z1, cut: true));
+      }
+    }
+    out
+      ..clear()
+      ..addAll(cut);
+  }
 
-  // Keep what is behind the plane, shorten what it crosses, and mark the
-  // shortened boxes so their cut faces are filled.
-  final cut = <B3Box>[];
+  // The height plane: a horizontal cut the engineer slides up and down, so the
+  // building opens floor by floor instead of showing its roof. Everything above
+  // it is gone, what crosses it is shortened and marked, and what is below it is
+  // untouched.
+  if (cutZ == null) return out;
+  final above = <B3Box>[];
   for (final b in out) {
-    if (b.y0 >= cutY - 1e-9) continue;
-    if (b.y1 <= cutY + 1e-9) {
-      cut.add(b);
+    if (b.z0 >= cutZ - 1e-9) continue;
+    if (b.z1 <= cutZ + 1e-9) {
+      above.add(b);
     } else {
-      cut.add(B3Box(b.kind, b.x0, b.x1, b.y0, cutY, b.z0, b.z1, cut: true));
+      above.add(
+        B3Box(
+          b.kind,
+          b.x0,
+          b.x1,
+          b.y0,
+          b.y1,
+          b.z0,
+          cutZ,
+          cut: true,
+          cutOnZ: true,
+        ),
+      );
     }
   }
-  return cut;
+  return above;
 }
 
 /// The order the painter draws the boxes in, back to front.
@@ -767,8 +813,13 @@ class Building3DPainter extends CustomPainter {
 
       bool isCutFace(_Face f) =>
           b.cut &&
-          ((b.cutOnX && f.axis == 'x' && f.sign > 0) ||
-              (!b.cutOnX && f.axis == 'y' && f.sign > 0));
+          (b.cutOnZ
+              // A box the height plane cut shows the plane itself: the top face
+              // it now has is the cut, and it is filled the way a section fills
+              // the face it cut.
+              ? (f.axis == 'z' && f.sign > 0)
+              : (b.cutOnX && f.axis == 'x' && f.sign > 0) ||
+                    (!b.cutOnX && f.axis == 'y' && f.sign > 0));
 
       final shown = faces.where(visible).toList();
 
@@ -1093,6 +1144,8 @@ class Building3D extends StatelessWidget {
     this.onlyFloor,
     this.cutY,
     this.cutX,
+    this.cutZ,
+    this.hideTopSlab = false,
     this.yaw = 0.0,
     this.pitch = Building3DPainter.defaultPitch,
     this.zoom = 1.0,
@@ -1109,6 +1162,12 @@ class Building3D extends StatelessWidget {
   final int? onlyFloor;
   final double? cutY;
   final double? cutX;
+
+  /// The height the building is cut at: everything above it is gone.
+  final double? cutZ;
+
+  /// The roof taken off, so the floor under it is seen from above.
+  final bool hideTopSlab;
   final double yaw;
 
   /// The camera's height above the horizon, in degrees: see
@@ -1144,6 +1203,8 @@ class Building3D extends StatelessWidget {
                 onlyFloor: onlyFloor,
                 cutY: cutY,
                 cutX: cutX,
+                cutZ: cutZ,
+                hideTopSlab: hideTopSlab,
                 yaw: yaw,
               ),
               yaw: yaw,

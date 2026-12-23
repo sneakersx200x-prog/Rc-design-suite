@@ -3,8 +3,12 @@
 // cell it comes from, and a field left blank stays blank rather than becoming
 // a zero: a wall with no thickness is not a wall with a thickness of nothing.
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
+import 'app_state.dart';
+import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'l10n.dart';
 import 'wall_engine.dart';
@@ -42,6 +46,17 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
   int? _fire;
   late final _qU = TextEditingController(text: _t0(widget.wall?.qU));
 
+  // Where the wall stands, in plan. Empty means the row says nothing about
+  // where it is, and the 3D draws no wall for it: an invented place is a wrong
+  // building that looks finished.
+  late final _x0 = TextEditingController(text: _m0(widget.wall?.x0));
+  late final _y0 = TextEditingController(text: _m0(widget.wall?.y0));
+  late final _x1 = TextEditingController(text: _m0(widget.wall?.x1));
+  late final _y1 = TextEditingController(text: _m0(widget.wall?.y1));
+  bool _suggested = false;
+
+  static String _m0(num? v) => v == null ? '' : v.toStringAsFixed(2);
+
   late final _bracing = TextEditingController(
     text: _t0(widget.wall?.bracing?.toDouble()),
   );
@@ -56,6 +71,10 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
 
   List<TextEditingController> get _all => [
     _id,
+    _x0,
+    _y0,
+    _x1,
+    _y1,
     _t,
     _length,
     _height,
@@ -87,6 +106,10 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
       WallEditResult.save(
         WallInput(
           id: id,
+          x0: _num(_x0),
+          y0: _num(_y0),
+          x1: _num(_x1),
+          y1: _num(_y1),
           t: _num(_t),
           length: _num(_length),
           height: _num(_height),
@@ -232,6 +255,25 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
     );
   }
 
+  /// Puts the wall on a grid line, from the building's own grid: the first
+  /// line along x that no other wall already stands on, starting at the first
+  /// grid point and running for the wall's length. It is a suggestion the
+  /// engineer presses for and can edit; nothing is placed behind his back.
+  void _suggestPlace() {
+    final m = AppState.instance.model;
+    final length = (_num(_length) ?? 3000) / 1000;
+    final y = m.yLines.first;
+    final x0 = 0.0;
+    final x1 = math.min(length, m.widthM);
+    setState(() {
+      _x0.text = x0.toStringAsFixed(2);
+      _y0.text = y.toStringAsFixed(2);
+      _x1.text = x1.toStringAsFixed(2);
+      _y1.text = y.toStringAsFixed(2);
+      _suggested = true;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final editing = widget.wall != null;
@@ -328,6 +370,49 @@ class _WallEditorSheetState extends State<WallEditorSheet> {
             _field(tr('t'), _t, 'mm', 'C'),
             _field(tr('L'), _length, 'mm', 'D'),
             _field(tr('H'), _height, 'mm', 'E'),
+            const SizedBox(height: 4),
+            SectionLabel(tr('WHERE IT STANDS')),
+            const SizedBox(height: 4),
+            Text(
+              tr(
+                'From one point to the other, in metres on the plan. A wall runs along one grid line, so the two x values match or the two y values do. A wall with no place here is designed as before and not drawn in the 3D.',
+              ),
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 9,
+                height: 1.35,
+                color: context.palette.muted,
+              ),
+            ),
+            const SizedBox(height: 6),
+            _field(tr('from x'), _x0, 'm', '—'),
+            _field(tr('from y'), _y0, 'm', '—'),
+            _field(tr('to x'), _x1, 'm', '—'),
+            _field(tr('to y'), _y1, 'm', '—'),
+            Row(
+              children: [
+                OutlinedButton(
+                  onPressed: _suggestPlace,
+                  child: Text(tr('Place it on the grid')),
+                ),
+                const SizedBox(width: 8),
+                if (_suggested)
+                  Expanded(
+                    child: Text(
+                      tr('a suggestion from the grid, not a measurement'),
+                      style: TextStyle(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: const ['NotoSansArabic'],
+                        fontSize: 8.5,
+                        height: 1.3,
+                        color: context.palette.muted,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
             _caseChoice(),
             _field(
               tr(

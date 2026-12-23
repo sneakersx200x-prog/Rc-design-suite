@@ -4,6 +4,7 @@ import '../walls_screen.dart';
 import '../wall_engine.dart';
 import 'set_from_model.dart';
 import 'set_pdf.dart';
+import '../walls_store.dart';
 
 /// The whole set for the project that is open, assembled from the app's own
 /// engines. One place, so the button that makes the file and the test that

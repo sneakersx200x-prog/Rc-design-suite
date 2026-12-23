@@ -9,9 +9,20 @@ import 'package:astruct/app_state.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/footings_project.dart';
 import 'package:astruct/model_footings.dart';
+import 'package:astruct/project_store.dart';
 
 void main() {
-  setUp(FootingsProject.resetShared);
+  // The pads are the project's design, so the test gives the app a project that
+  // holds them: a project with no footings of its own draws none.
+  setUp(() {
+    FootingsProject.resetShared();
+    AppState.instance.project = Project(name: 'test');
+    AppState.instance.saveFootings();
+  });
+  tearDown(() {
+    AppState.instance.project = null;
+    FootingsProject.resetShared();
+  });
 
   test('the model the app publishes carries one pad per designed footing', () {
     final model = AppState.instance.model;

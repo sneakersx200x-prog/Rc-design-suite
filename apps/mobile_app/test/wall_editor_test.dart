@@ -7,6 +7,7 @@ import 'package:astruct/app_state.dart';
 import 'package:astruct/project_store.dart';
 import 'package:astruct/wall_engine.dart';
 import 'package:astruct/walls_screen.dart';
+import 'package:astruct/walls_store.dart';
 
 // The wall editor, walked the way a phone walks it: a project with no walls,
 // add one, and check what reached the store, not what the screen looked like.
@@ -67,16 +68,19 @@ void main() {
     final fields = find.byType(TextField);
     expect(
       fields,
-      findsNWidgets(12),
-      reason: 'name, the ten sheet inputs, and qU, which the sheet never had',
+      findsNWidgets(16),
+      reason:
+          'name, the ten sheet inputs, qU, and the four that place the wall '
+          'in the plan',
     );
     await tester.enterText(fields.at(1), '250'); // t
     await tester.enterText(fields.at(2), '4000'); // L
     await tester.enterText(fields.at(3), '3000'); // H
-    await tester.enterText(fields.at(4), '3000'); // Lf
-    await tester.enterText(fields.at(5), '1'); // bracing
-    await tester.enterText(fields.at(6), '0.6'); // rho
-    await tester.enterText(fields.at(7), '1200'); // Pu
+    // 4 to 7 are where the wall stands, and this wall is typed without one.
+    await tester.enterText(fields.at(8), '3000'); // Lf
+    await tester.enterText(fields.at(9), '1'); // bracing
+    await tester.enterText(fields.at(10), '0.6'); // rho
+    await tester.enterText(fields.at(11), '1200'); // Pu
     await tester.pumpAndSettle();
 
     // The editor grew a support-case choice, so its foot is below the fold.
@@ -92,6 +96,9 @@ void main() {
     expect(rows.single['Pu'], 1200);
     // A field left blank stays blank, not zero.
     expect(rows.single['M2'], isNull);
+    // And a wall typed with no place carries none, so the 3D draws no wall for
+    // it rather than putting it somewhere.
+    expect(rows.single.containsKey('x0'), isFalse);
 
     // And the screen stops calling the rows the demo set.
     expect(find.textContaining('demo set'), findsNothing);

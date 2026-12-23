@@ -1,0 +1,85 @@
+// The project's walls: the rows the walls screen designs, in the project file.
+//
+// Kept out of the screen so the drawing reads the same list the screen writes:
+// a second reader would be a second truth about where the walls are.
+
+import 'dart:convert';
+
+import 'app_state.dart';
+import 'wall_engine.dart';
+
+/// The project's walls, read from its own store: walls/list, one object per wall
+/// with the sheet's own keys. Anything unreadable is treated as no walls rather
+/// than as an empty wall, so a broken file cannot look like a design.
+List<WallInput>? projectWalls() {
+  final raw = AppState.instance.text('walls', 'list', '');
+  if (raw.trim().isEmpty || raw == '') return null;
+  try {
+    final list = jsonDecode(raw);
+    if (list is! List || list.isEmpty) return null;
+    return [
+      for (final e in list)
+        if (e is Map)
+          WallInput(
+            id: '${e['id'] ?? ''}',
+            x0: (e['x0'] as num?)?.toDouble(),
+            y0: (e['y0'] as num?)?.toDouble(),
+            x1: (e['x1'] as num?)?.toDouble(),
+            y1: (e['y1'] as num?)?.toDouble(),
+            t: (e['t'] as num?)?.toDouble(),
+            length: (e['L'] as num?)?.toDouble(),
+            height: (e['H'] as num?)?.toDouble(),
+            lf: (e['Lf'] as num?)?.toDouble(),
+            bracing: (e['bracing'] as num?)?.toInt(),
+            support: (e['support'] as num?)?.toInt(),
+            qU: (e['qU'] as num?)?.toDouble(),
+            exposureClass: (e['exposure'] as num?)?.toInt(),
+            fireMin: (e['fire'] as num?)?.toInt(),
+            rhoPct: (e['rho'] as num?)?.toDouble(),
+            puKn: (e['Pu'] as num?)?.toDouble(),
+            m2Knm: (e['M2'] as num?)?.toDouble(),
+            m1Knm: (e['M1'] as num?)?.toDouble(),
+            k: (e['k'] as num?)?.toDouble(),
+          ),
+    ];
+  } catch (_) {
+    return null;
+  }
+}
+
+/// Write the project's walls back: walls/list, the same shape [projectWalls]
+/// reads. A row the user typed is his, so it is kept as typed, blanks and all.
+void saveWalls(List<WallInput> walls) {
+  AppState.instance.touch(
+    'walls',
+    'list',
+    jsonEncode([
+      for (final w in walls)
+        {
+          'id': w.id,
+          // The place, when the row has one. A row without it stays without it,
+          // so the file says what the engineer has not decided yet.
+          if (w.placed) ...{
+            'x0': w.x0,
+            'y0': w.y0,
+            'x1': w.x1,
+            'y1': w.y1,
+          },
+          't': w.t,
+          'L': w.length,
+          'H': w.height,
+          'Lf': w.lf,
+          'bracing': w.bracing,
+          'support': w.support,
+          'qU': w.qU,
+          'exposure': w.exposureClass,
+          'fire': w.fireMin,
+          'rho': w.rhoPct,
+          'Pu': w.puKn,
+          'M2': w.m2Knm,
+          'M1': w.m1Knm,
+          'k': w.k,
+        },
+    ]),
+  );
+}

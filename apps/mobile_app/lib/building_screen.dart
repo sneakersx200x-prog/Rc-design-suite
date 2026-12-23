@@ -24,6 +24,7 @@ import 'schedule_engine.dart';
 import 'wall_engine.dart';
 import 'walls_screen.dart';
 import 'punching_screen.dart';
+import 'walls_store.dart';
 
 /// The building, in the app, in his hands.
 ///
@@ -235,6 +236,13 @@ class _BuildingModelViewState extends State<BuildingModelView> {
   /// under the ground to straight down.
   double _pitch = Building3DPainter.defaultPitch;
   double? _cutX;
+
+  /// The height the building is cut at, and the roof switch: the two ways to
+  // see a floor that a slab is covering. A wall built on the ground floor is
+  // hidden under every slab above it, and telling him to look from the front is
+  // not an answer.
+  double? _cutZ;
+  bool _hideRoof = false;
   int? _floor;
 
   // Live pointers on the canvas: one finger turns, two pinch. Tracked here
@@ -264,6 +272,8 @@ class _BuildingModelViewState extends State<BuildingModelView> {
     _zoom = 1;
     _pan = Offset.zero;
     _ground = true;
+    _cutZ = null;
+    _hideRoof = false;
     _pointers.clear();
     _pinchDistance = null;
     _pinchZoom = null;
@@ -374,6 +384,8 @@ class _BuildingModelViewState extends State<BuildingModelView> {
           model: _model,
           onlyFloor: _floor,
           cutX: _cutX,
+          cutZ: _cutZ,
+          hideTopSlab: _hideRoof,
           yaw: _yaw,
           pitch: _pitch,
           zoom: _zoom,
@@ -551,6 +563,15 @@ class _BuildingModelViewState extends State<BuildingModelView> {
                 !_ground,
                 () => setState(() => _ground = !_ground),
               ),
+              // The roof comes off in one press. A stack of slabs seen from
+              // above hides the floor under it, and the man who just built a
+              // wall on that floor is looking at a picture with no wall in it.
+              _chip(
+                p,
+                _hideRoof ? tr('Roof off') : tr('Roof on'),
+                _hideRoof,
+                () => setState(() => _hideRoof = !_hideRoof),
+              ),
             ],
           ),
           Row(
@@ -580,6 +601,42 @@ class _BuildingModelViewState extends State<BuildingModelView> {
               ),
               Text(
                 _cutX == null ? tr('whole') : '${_cutX!.toStringAsFixed(1)} m',
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontSize: 12,
+                  color: p.textPrimary,
+                ),
+              ),
+            ],
+          ),
+          Row(
+            children: [
+              Text(
+                tr('Height'),
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: p.textPrimary,
+                ),
+              ),
+              Expanded(
+                child: Slider(
+                  value: _cutZ ?? _model.heightM,
+                  min: 0,
+                  max: _model.heightM,
+                  divisions: 40,
+                  onChanged: (v) => setState(() {
+                    // Above the top there is nothing to cut, and that is the
+                    // whole building again.
+                    _cutZ = v >= _model.heightM - 1e-6 ? null : v;
+                  }),
+                ),
+              ),
+              Text(
+                _cutZ == null ? tr('whole') : '${_cutZ!.toStringAsFixed(1)} m',
                 style: TextStyle(
                   fontFamily: 'Manrope',
                   fontFamilyFallback: ['NotoSansArabic'],

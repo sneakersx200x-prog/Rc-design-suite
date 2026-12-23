@@ -10,6 +10,8 @@
 // The starter rows are a plain two-by-two grid of columns carrying the loads an
 // ordinary floor puts on them. They are a starting point an engineer edits, not
 // a design, and nothing on the screen calls them anything else.
+import 'dart:convert';
+
 import 'footing_engine.dart';
 
 class FootingColumn {
@@ -66,6 +68,62 @@ class FootingsProject {
 
   FootingsDesign design() =>
       FootingsDesign(config, [for (final c in columns) c.toInput()]);
+
+  /// The columns as the project file keeps them, and the reader that puts them
+  /// back. Until this existed the footings lived in this one instance and
+  /// nowhere else, so closing the app and opening it again handed the engineer
+  /// the starter columns over his own building: the 3D drew pads he had not
+  /// designed. The file is the project's, the starter rows are only what a
+  /// project with no footings of its own opens on.
+  List<Map<String, dynamic>> toJson() => [
+    for (final c in columns)
+      {
+        'code': c.code,
+        'type': c.type.code,
+        'Pu': c.puKN,
+        'b': c.columnBMm,
+        'h': c.columnHMm,
+        'Mx': c.mxKNm,
+        'My': c.myKNm,
+        'dowels': c.dowelCount,
+      },
+  ];
+
+  /// Null when the project holds no readable list: a missing key is a project
+  /// that never saved footings, and a broken one is not a design either. The
+  /// caller decides what to open on; this never invents a column.
+  static FootingsProject? fromJson(Object? raw) {
+    if (raw == null) return null;
+    Object? decoded;
+    try {
+      decoded = raw is String ? jsonDecode(raw) : raw;
+    } catch (_) {
+      return null;
+    }
+    if (decoded is! List || decoded.isEmpty) return null;
+    final out = <FootingColumn>[];
+    for (final e in decoded) {
+      if (e is! Map) return null;
+      final code = e['code'];
+      final pu = e['Pu'];
+      final b = e['b'];
+      final h = e['h'];
+      if (code is! String || pu is! num || b is! num || h is! num) return null;
+      out.add(
+        FootingColumn(
+          code: code,
+          type: FootingType.of((e['type'] as num?)?.toInt() ?? 1),
+          puKN: pu.toDouble(),
+          columnBMm: b.toDouble(),
+          columnHMm: h.toDouble(),
+          mxKNm: (e['Mx'] as num?)?.toDouble() ?? 0,
+          myKNm: (e['My'] as num?)?.toDouble() ?? 0,
+          dowelCount: (e['dowels'] as num?)?.toInt() ?? 8,
+        ),
+      );
+    }
+    return FootingsProject(columns: out);
+  }
 
   void update(
     int index, {

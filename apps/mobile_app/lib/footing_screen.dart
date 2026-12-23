@@ -44,6 +44,10 @@ class _FootingScreenState extends State<FootingScreen> {
   int _tab = 0;
 
   void _redesign() {
+    // Every edit is written to the project, not only held on the screen: the
+    // footings are the project's data, and the drawing under his building reads
+    // them from there.
+    AppState.instance.saveFootings();
     setState(() {
       _design = _project.design();
       if (_selected >= _design.results.length) _selected = 0;
