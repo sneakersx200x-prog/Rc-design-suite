@@ -1,0 +1,79 @@
+// The room's own pixels, written to disk so they can be looked at.
+//
+// Tagged diagnostic: the default run skips it. It renders the screen at a
+// phone's shape with the app's real fonts and writes a PNG per state, so a
+// change in the diagram is checked by looking at it rather than by trusting the
+// painter's arithmetic.
+
+@Tags(['diagnostic'])
+library;
+
+import 'dart:io';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/charts_screen.dart';
+
+Future<void> _load(String family, String path) async {
+  final file = File(path);
+  if (!file.existsSync()) return;
+  final loader = FontLoader(family);
+  loader.addFont(Future.value(ByteData.sublistView(file.readAsBytesSync())));
+  await loader.load();
+}
+
+Future<void> _shoot(WidgetTester tester, String path) async {
+  final boundary = tester.renderObject<RenderRepaintBoundary>(
+    find.byKey(const ValueKey('shot')),
+  );
+  final bytes = await tester.runAsync(() async {
+    final image = await boundary.toImage(pixelRatio: 2.0);
+    final data = await image.toByteData(format: ui.ImageByteFormat.png);
+    return data!.buffer.asUint8List();
+  });
+  Directory('/downloads').createSync(recursive: true);
+  File(path).writeAsBytesSync(bytes!);
+}
+
+void main() {
+  setUpAll(() async {
+    await _load('Manrope', 'assets/fonts/Manrope.ttf');
+    await _load('NotoSansArabic', 'assets/fonts/NotoSansArabic-Regular.ttf');
+    await _load('NotoSansMath', 'assets/fonts/NotoSansMath-Regular.ttf');
+  });
+
+  testWidgets('the room, photographed', (tester) async {
+    tester.view.physicalSize = const Size(1080, 4200);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: const ValueKey('shot'),
+        child: MaterialApp(home: ChartsScreen(model: BuildingModel())),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await _shoot(tester, '/downloads/charts-mn.png');
+
+    // A section too small for the column it is carrying: the room has to say by
+    // how much and what would bring it back.
+    final fields = find.byType(TextField);
+    await tester.enterText(fields.at(0), '250');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    await tester.enterText(fields.at(2), '4');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    await _shoot(tester, '/downloads/charts-mn-outside.png');
+
+    await tester.tap(find.text('BIAXIAL'));
+    await tester.pumpAndSettle();
+    await _shoot(tester, '/downloads/charts-biaxial.png');
+  });
+}

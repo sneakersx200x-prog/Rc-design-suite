@@ -314,7 +314,7 @@ class _MnPanel extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               AspectRatio(
-                aspectRatio: 1.25,
+                aspectRatio: 0.95,
                 child: CustomPaint(
                   painter: InteractionPainter(
                     palette: p,
@@ -329,10 +329,13 @@ class _MnPanel extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               _Line(
-                text:
-                    '${tr('The section carries at this axial')}: '
-                    '${capAtN.toStringAsFixed(1)} kN·m  ·  '
-                    '${tr('axial capacity')} ${curve.axialCapacityKN.toStringAsFixed(1)} kN',
+                text: n > curve.axialCapacityKN
+                    ? '${tr('The axial alone is over the capacity')}: '
+                          '${n.toStringAsFixed(1)} kN ${tr('against')} '
+                          '${curve.axialCapacityKN.toStringAsFixed(1)} kN'
+                    : '${tr('The section carries at this axial')}: '
+                          '${capAtN.toStringAsFixed(1)} kN·m  ·  '
+                          '${tr('axial capacity')} ${curve.axialCapacityKN.toStringAsFixed(1)} kN',
               ),
               _Line(
                 text:
@@ -394,7 +397,7 @@ class _MnPanel extends StatelessWidget {
                     child: _Line(
                       text:
                           '${tr('ring')}: ${section.barCount}Φ${section.barDiaMm.round()}'
-                          '  ·  ${tr('steel')} ${(section.steelAreaMm2 / 100).toStringAsFixed(2)}%',
+                          '  ·  ${tr('steel')} ${(section.steelAreaMm2 / section.grossAreaMm2 * 100).toStringAsFixed(2)}%',
                     ),
                   ),
                   TextButton(
@@ -429,7 +432,8 @@ class _MnPanel extends StatelessWidget {
                         '${fix.kind == 'steel' ? tr('More steel') : tr('A bigger section')}: '
                         '${fix.bMm.round()}×${fix.hMm.round()}, ${fix.barCount}Φ${section.barDiaMm.round()}'
                         '  →  ${tr('carries')} ${fix.momentCapacityKNm.toStringAsFixed(1)} kN·m '
-                        '(${tr('utilisation')} ${fix.utilisation.toStringAsFixed(2)})',
+                        '· ${tr('utilisation')} ${fix.utilisation.toStringAsFixed(2)}'
+                        ' · ${tr('margin')} ${((1 - fix.utilisation) * 100).toStringAsFixed(1)}%',
                   )
                 else
                   _Line(
@@ -438,7 +442,10 @@ class _MnPanel extends StatelessWidget {
                     ),
                   ),
                 const SizedBox(height: 6),
-                for (final o in options.take(3))
+                for (final o in [
+                  ...options.where((o) => o.kind == 'steel').take(2),
+                  ...options.where((o) => o.kind == 'section').take(2),
+                ])
                   _Line(
                     text:
                         '· ${o.kind == 'steel' ? tr('steel') : tr('section')} '
@@ -497,7 +504,7 @@ class _BiaxialPanel extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               AspectRatio(
-                aspectRatio: 1.25,
+                aspectRatio: 0.95,
                 child: CustomPaint(
                   painter: BiaxialPainter(palette: p, contour: contour),
                 ),
@@ -639,7 +646,7 @@ class InteractionPainter extends CustomPainter {
     );
 
     _label(canvas, 'M (kN·m)', Offset(padL + w - 46, padT + h + 14));
-    _label(canvas, 'N (kN)', Offset(2, padT - 2));
+    _label(canvas, 'N (kN)', Offset(padL + 2, padT - 8));
     _label(
       canvas,
       curve.axialCapacityKN.toStringAsFixed(0),
@@ -690,9 +697,14 @@ class BiaxialPainter extends CustomPainter {
     final h = size.height - padB - padT;
     if (w <= 0 || h <= 0) return;
 
+    // The range has to hold the chord's own end as well as the point, or the
+    // chord leaves the frame and reads as a line with no end.
     final maxR = math.max(
       1.15,
-      math.max(contour.ratioX, contour.ratioY) * 1.08,
+      math.max(
+        math.max(contour.ratioX, contour.ratioY) * 1.08,
+        math.min(contour.contourIntercept, 1.6) * 1.04,
+      ),
     );
     double x(double r) => padL + w * r / maxR;
     double y(double r) => padT + h * (1 - r / maxR);
@@ -706,6 +718,10 @@ class BiaxialPainter extends CustomPainter {
       final yy = padT + h * i / 4;
       canvas.drawLine(Offset(padL, yy), Offset(padL + w, yy), grid);
     }
+    // Everything below is inside the plot: a chord that runs past the frame is
+    // a drawing error, not a big number.
+    canvas.save();
+    canvas.clipRect(Rect.fromLTWH(padL, padT, w, h));
     final axis = Paint()
       ..color = palette.mutedDeep
       ..strokeWidth = 1;
@@ -756,6 +772,7 @@ class BiaxialPainter extends CustomPainter {
       tp.paint(canvas, at);
     }
 
+    canvas.restore();
     label('Mx/M0', Offset(padL + w - 36, padT + h + 10));
     label('My/M0', Offset(2, padT - 2));
   }
@@ -953,7 +970,7 @@ class _EditFieldState extends State<_EditField> {
                 vertical: 6,
               ),
               filled: true,
-              fillColor: p.fill,
+              fillColor: p.ground,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(6),
                 borderSide: BorderSide(color: p.hairline),
