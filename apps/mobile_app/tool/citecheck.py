@@ -40,13 +40,29 @@ CUE = re.compile(r"\b(cl|clause|ECP|Eq|p\.|pp\.|§|table)\b", re.I)
 
 
 def read_allow(path):
+    """The verified numbers, and the ones the app cites without a reading.
+
+    Two groups, not one: a number nobody has read is not the same claim as a
+    number that was read, and a list that mixes them stops meaning anything.
+    """
+    verified, pending = set(), set()
     if not path.exists():
-        return set()
-    return {
-        line.strip()
-        for line in path.read_text().splitlines()
-        if line.strip() and not line.startswith("#")
-    }
+        return verified, pending
+    where = None
+    for line in path.read_text().splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        if line.startswith("#"):
+            head = line.lstrip("# ").strip().lower()
+            if head.startswith("verified"):
+                where = verified
+            elif head.startswith("pending"):
+                where = pending
+            continue
+        if where is not None:
+            where.add(line)
+    return verified, pending
 
 
 def citations_in(text):
@@ -65,7 +81,8 @@ def main():
     ap.add_argument("--allow", default="tool/citations.txt")
     args = ap.parse_args()
 
-    allow = read_allow(pathlib.Path(args.allow))
+    verified, pending = read_allow(pathlib.Path(args.allow))
+    allow = verified | pending
     files = sorted(pathlib.Path(args.root).rglob("*.dart"))
     bad = []
     unknown = []
@@ -79,16 +96,19 @@ def main():
             elif allow and number not in allow:
                 unknown.append((f, line, number))
 
-    print(f"citecheck: {len(files)} files, {len(seen)} distinct clause numbers")
+    print(
+        f"citecheck: {len(files)} files, {len(seen)} distinct clause numbers "
+        f"({len(verified & seen)} verified, {len(pending & seen)} pending a reading)"
+    )
     for f, line, number in bad:
         print(f"  WRONG   {f}:{line}  {number} - {FORBIDDEN[number]}")
     for f, line, number in unknown:
-        print(f"  UNKNOWN {f}:{line}  {number} - not in {args.allow}")
+        print(f"  UNREAD  {f}:{line}  {number} - on neither list in {args.allow}")
     if bad:
         print(f"\n{len(bad)} citation(s) name a clause that does not exist")
         return 1
     if unknown:
-        print(f"\n{len(unknown)} citation(s) are not on the verified list")
+        print(f"\n{len(unknown)} citation(s) are on neither list")
         return 1
     return 0
 

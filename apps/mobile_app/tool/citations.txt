@@ -1,12 +1,19 @@
-# Every clause number the app cites, as a snapshot taken on 24 December 2026.
+# Every clause number the app cites, in two groups.
 #
-# This list is not a claim that every number on it has been read against the
-# code. It is the set that exists in lib/ today, written down so that a new
-# citation has to be added deliberately and the two known-wrong ones cannot come
-# back. Numbers already known to be wrong are refused by tool/citecheck.py
-# whatever this file says.
+# VERIFIED means the clause was read in the code and the number is the one the
+# text prints. A number in this group is a claim this repository stands behind.
 #
-# To add one: read the clause, then add the number here in the same commit.
+# PENDING means the app cites it and nobody has read it yet. It is not a claim
+# and it must not be read as one. The list exists so a new number cannot arrive
+# silently and the two known-wrong numbers cannot come back; tool/citecheck.py
+# reports the two counts separately so the difference does not blur with time.
+#
+# To move a number from PENDING to VERIFIED: read the clause, then move the line.
+#
+# verified
+4-2-2-3
+
+# pending - cited by the app, not yet read against the code
 2-1-1-1
 2-1-2
 2-1-3
@@ -30,7 +37,6 @@
 4-2-2-1
 4-2-2-1-6
 4-2-2-2
-4-2-2-3
 4-2-3-2
 4-2-3-3
 4-2-4-1
@@ -108,7 +114,14 @@
 6-2-1-2-2-3
 6-2-1-2-3
 6-2-1-3
+6-2-1-3-1
 6-2-1-3-2
+6-2-1-5-2
+6-2-2
+6-2-2-1
+6-2-2-2
+6-2-2-3
+6-2-2-5
 6-2-3-1-2-2
 6-2-3-1-2-4
 6-2-5-6
@@ -184,15 +197,3 @@
 7-3-3-1
 7-3-7-1
 8-1-2-6
-
-# Added 24 December 2026 with the ribbed-slab bundle: the 6-2 family, read by
-# that work from the guide. They are on the list because the app cites them and
-# the guard must not block the merge; each still needs its own reading against
-# the code, and the list does not claim otherwise.
-6-2-1-3-1
-6-2-1-5-2
-6-2-2
-6-2-2-1
-6-2-2-2
-6-2-2-3
-6-2-2-5
