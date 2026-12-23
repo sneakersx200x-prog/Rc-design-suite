@@ -327,6 +327,11 @@ class _ChartsScreenState extends State<ChartsScreen> {
 
 // ---- the column picker ----------------------------------------------------
 
+/// How much of the strip's edge is faded out. A chip that does not fit whole
+/// fades into the edge instead of being cut: a chip reading "24-G2 350×350"
+/// where the column is C4-G2 is a screen telling him the wrong name.
+const double kColumnChipFade = 24;
+
 class _ColumnPicker extends StatefulWidget {
   const _ColumnPicker({
     required this.groups,
@@ -381,16 +386,63 @@ class _ColumnPickerState extends State<_ColumnPicker> {
     );
   }
 
-  /// The chip the header is talking about has to be on screen, whole: a strip
-  /// parked at its start showed three chips he could tap and none of them the
-  /// one the chart was drawn for, and a chip scrolled to the edge lost the end
-  /// of its own label. The position comes from the chip's real box, not from a
-  /// width measured here, because the box is what he sees.
+  /// The chip the header is talking about has to be on screen, whole, and no
+  /// chip beside it may be cut in the middle of its own name: a strip parked at
+  /// its start showed three chips he could tap and none of them the one the
+  /// chart was drawn for, and a strip scrolled by a finger cut the chip on the
+  /// edge into "24-G2" where the column is C4-G2.
+  ///
+  /// The strip stops on a chip boundary and picks the boundary that fills the
+  /// width best, so the chip on the left starts whole and the one on the right
+  /// is either whole or inside the fade. The widths come from the chips' own
+  /// boxes, because the box is what he sees.
   void _showSelected() {
-    if (!mounted) return;
-    final ctx = _keys[widget.selected]?.currentContext;
-    if (ctx == null) return;
-    Scrollable.ensureVisible(ctx, alignment: 0.5, duration: Duration.zero);
+    if (!mounted || !_scroll.hasClients) return;
+    final n = widget.groups.length;
+    final boxes = <RenderBox>[];
+    for (var i = 0; i < n; i++) {
+      final box = _keys[i]?.currentContext?.findRenderObject();
+      if (box is! RenderBox || !box.hasSize) return;
+      boxes.add(box);
+    }
+    if (boxes.length != n) return;
+    // Every chip's left edge and width in the strip's content coordinates. The
+    // first chip sits at the strip's own start padding.
+    final left = <double>[];
+    final width = <double>[];
+    final first = boxes.first.localToGlobal(Offset.zero).dx;
+    for (final b in boxes) {
+      left.add(12 + (b.localToGlobal(Offset.zero).dx - first));
+      width.add(b.size.width);
+    }
+    final viewport = _scroll.position.viewportDimension;
+    if (viewport <= 0) return;
+    final maxOffset = _scroll.position.maxScrollExtent;
+
+    var bestStart = 0;
+    var bestFill = -1.0;
+    var bestCentre = double.infinity;
+    for (var k = 0; k <= widget.selected; k++) {
+      var end = k;
+      while (end + 1 < n &&
+          left[end + 1] + width[end + 1] - left[k] <= viewport) {
+        end++;
+      }
+      if (end < widget.selected) continue;
+      if (left[k] > maxOffset + 0.5) continue;
+      final fill = left[end] + width[end] - left[k];
+      final centre = (left[k] + left[end] + width[end]) / 2;
+      final want = (left[widget.selected] + width[widget.selected] / 2);
+      final off = (centre - want).abs();
+      if (fill > bestFill + 0.5 ||
+          (fill > bestFill - 0.5 && off < bestCentre)) {
+        bestStart = k;
+        bestFill = fill;
+        bestCentre = off;
+      }
+    }
+    final target = left[bestStart].clamp(0.0, maxOffset);
+    if ((_scroll.offset - target).abs() > 0.5) _scroll.jumpTo(target);
   }
 
   @override
@@ -398,55 +450,74 @@ class _ColumnPickerState extends State<_ColumnPicker> {
     final p = context.palette;
     return SizedBox(
       height: 40,
-      // Every chip is built, not only the ones on screen: a lazy list has no
-      // box for a chip it has not reached yet, and the strip has to be able to
-      // scroll to a chip it cannot see.
-      child: SingleChildScrollView(
-        controller: _scroll,
-        scrollDirection: Axis.horizontal,
-        // Padding at both ends so the first and last chips can be scrolled
-        // clear of the edge instead of living half under it.
-        padding: const EdgeInsetsDirectional.symmetric(horizontal: 12),
-        child: Row(
-          children: [
-            for (var i = 0; i < widget.groups.length; i++) ...[
-              if (i > 0) const SizedBox(width: 6),
-              Builder(
-                builder: (context) {
-                  final on = i == widget.selected;
-                  final g = widget.groups[i];
-                  final u = g.axialUtil > g.bendingUtil
-                      ? g.axialUtil
-                      : g.bendingUtil;
-                  final edge = u >= 0.95;
-                  return GestureDetector(
-                    onTap: () => widget.onPick(i),
-                    child: Container(
-                      key: _keys.putIfAbsent(i, () => GlobalKey()),
-                      alignment: Alignment.center,
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      decoration: BoxDecoration(
-                        color: on ? p.brand.withValues(alpha: 0.16) : p.card,
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(
-                          color: on
-                              ? p.brand
-                              : (edge
-                                    ? (u >= 1.0 ? p.fail : p.review)
-                                    : p.hairline),
-                          width: on ? 1.6 : 1,
+      // A chip that does not fit whole fades into the edge rather than being
+      // cut, so the part on screen never reads as a different name.
+      child: ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: (rect) {
+          final stop = rect.width <= 0
+              ? 0.0
+              : (kColumnChipFade / rect.width).clamp(0.0, 0.45);
+          return LinearGradient(
+            colors: const [
+              Color(0x00000000),
+              Color(0xFF000000),
+              Color(0xFF000000),
+              Color(0x00000000),
+            ],
+            stops: [0, stop, 1 - stop, 1],
+          ).createShader(rect);
+        },
+        // Every chip is built, not only the ones on screen: a lazy list has no
+        // box for a chip it has not reached yet, and the strip has to be able
+        // to scroll to a chip it cannot see.
+        child: SingleChildScrollView(
+          controller: _scroll,
+          scrollDirection: Axis.horizontal,
+          // Padding at both ends so the first and last chips can be scrolled
+          // clear of the edge instead of living half under it.
+          padding: const EdgeInsetsDirectional.symmetric(horizontal: 12),
+          child: Row(
+            children: [
+              for (var i = 0; i < widget.groups.length; i++) ...[
+                if (i > 0) const SizedBox(width: 6),
+                Builder(
+                  builder: (context) {
+                    final on = i == widget.selected;
+                    final g = widget.groups[i];
+                    final u = g.axialUtil > g.bendingUtil
+                        ? g.axialUtil
+                        : g.bendingUtil;
+                    final edge = u >= 0.95;
+                    return GestureDetector(
+                      onTap: () => widget.onPick(i),
+                      child: Container(
+                        key: _keys.putIfAbsent(i, () => GlobalKey()),
+                        alignment: Alignment.center,
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        decoration: BoxDecoration(
+                          color: on ? p.brand.withValues(alpha: 0.16) : p.card,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: on
+                                ? p.brand
+                                : (edge
+                                      ? (u >= 1.0 ? p.fail : p.review)
+                                      : p.hairline),
+                            width: on ? 1.6 : 1,
+                          ),
+                        ),
+                        child: Text(
+                          '${g.code}  ${g.bMm.round()}×${g.hMm.round()}',
+                          style: _style(context, i),
                         ),
                       ),
-                      child: Text(
-                        '${g.code}  ${g.bMm.round()}×${g.hMm.round()}',
-                        style: _style(context, i),
-                      ),
-                    ),
-                  );
-                },
-              ),
+                    );
+                  },
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

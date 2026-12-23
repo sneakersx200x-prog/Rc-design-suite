@@ -381,4 +381,61 @@ void main() {
       reason: 'the right of "$code" is cut off by the strip edge',
     );
   });
+
+  testWidgets('every chip on the strip has room for its own name', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      const MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: ChartsScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final strip = find.byWidgetPredicate(
+      (w) => w is SingleChildScrollView && w.scrollDirection == Axis.horizontal,
+    );
+    expect(strip, findsOneWidget);
+    final chips = find.descendant(
+      of: strip,
+      matching: find.byWidgetPredicate(
+        (w) =>
+            w is Text &&
+            RegExp(r'^[A-Z]\d+-G\d+\s+\d+×\d+$').hasMatch(w.data ?? ''),
+      ),
+    );
+    expect(chips, findsWidgets, reason: 'the strip drew no chips');
+
+    // A name that does not fit its own chip is a name he reads short: the chip
+    // "C2-G1 450×45" is not C2-G1 450×450. The measurement is the one the
+    // painter makes, not a guess from the picture.
+    for (var i = 0; i < chips.evaluate().length; i++) {
+      final f = chips.at(i);
+      final name = tester.widget<Text>(f).data!;
+      final box = tester.getRect(
+        find.ancestor(of: f, matching: find.byType(Container)).first,
+      );
+      final text = tester.getRect(f);
+      expect(
+        text.width,
+        lessThanOrEqualTo(box.width - 2 * 12 + 0.5),
+        reason: '"$name" is wider than the chip that holds it',
+      );
+      final painter = TextPainter(
+        text: TextSpan(text: name, style: tester.widget<Text>(f).style),
+        textDirection: TextDirection.ltr,
+        textScaler: MediaQuery.of(tester.element(f)).textScaler,
+        maxLines: 1,
+      )..layout();
+      expect(
+        painter.didExceedMaxLines,
+        isFalse,
+        reason: '"$name" needs more than the one line the chip gives it',
+      );
+    }
+  });
 }
