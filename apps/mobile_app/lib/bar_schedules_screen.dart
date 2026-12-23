@@ -481,7 +481,12 @@ _ScheduleSet _buildScheduleSet(
       ),
     ];
 
-    return _ScheduleSet(
+    // His waste allowance, as its own element, from the steel these rows carry.
+  final steelKg = [...slabs, ...beams, ...columns, ...footings, ...caps, ...walls, ...combined]
+      .fold<double>(0, (a, e) => a + e.totalKg);
+  final waste = <ElementSchedule>[wasteAllowanceSchedule(steelKg)];
+
+  return _ScheduleSet(
       slabs: slabs,
       beams: beams,
       columns: columns,
@@ -489,6 +494,6 @@ _ScheduleSet _buildScheduleSet(
       caps: caps,
       walls: walls,
       combined: combined,
-      others: others,
+      others: [...others, ...waste],
     );
   }

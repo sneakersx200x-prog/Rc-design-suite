@@ -712,6 +712,50 @@ ElementSchedule pileCapElementSchedule(
 );
 
 // ---------------------------------------------------------------------------
+// Waste
+// ---------------------------------------------------------------------------
+
+/// His allowance, as a row of its own.
+///
+/// The percentages are his sheet's, on the Tables sheet: C81 = 8 for steel and
+/// C82 = 3 for concrete. They are not applied to any element row - a factor
+/// folded into a cut length is invisible, and a reader cannot tell whether a
+/// bar is long or the number is inflated. The row states the allowance and what
+/// it would be, and the elements stay as they are.
+ElementSchedule wasteAllowanceSchedule(double steelKg) => ElementSchedule(
+  code: 'WASTE',
+  kind: 'Waste allowance',
+  basis: tr('the allowance in his sheet, as a row of its own'),
+  rows: [
+    BarScheduleRow.uncounted(
+      mark: 'WASTE-S',
+      role: 'steel',
+      cannotCount: trf(
+        'his allowance on steel, {0}% of the steel in these rows: {1} kg. The percentage is cell '
+        'Tables!C81, and it is not folded into any element row above',
+        [
+          sym('8'),
+          sym((steelKg * 0.08).toStringAsFixed(1)),
+        ],
+      ),
+    ),
+    BarScheduleRow.uncounted(
+      mark: 'WASTE-C',
+      role: 'concrete',
+      cannotCount: trf(
+        'his allowance on concrete, {0}%, is cell Tables!C82. No row in this set carries a '
+        'concrete volume, so there is nothing here for the percentage to act on',
+        [sym('3')],
+      ),
+    ),
+  ],
+  notes: const [
+    'The percentages are his, from the Tables sheet, and they are shown rather than applied: '
+        'no cut length above is inflated by them.',
+  ],
+);
+
+// ---------------------------------------------------------------------------
 // Elements the app cannot count yet
 // ---------------------------------------------------------------------------
 
