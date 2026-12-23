@@ -20,12 +20,12 @@ class StepValue {
   final StepBasis? basis;
   final String? reason;
   const StepValue.computed(this.key, this.value, this.basis)
-      : computed = true,
-        reason = null;
+    : computed = true,
+      reason = null;
   const StepValue.notComputed(this.key, this.reason)
-      : computed = false,
-        value = null,
-        basis = null;
+    : computed = false,
+      value = null,
+      basis = null;
 }
 
 /// How the wall is held horizontally: by more than one horizontal support
@@ -68,8 +68,8 @@ class WallInput {
   });
 }
 
-String ar(String s) => s.replaceAllMapped(
-    RegExp(r'[0-9]'), (m) => '٠١٢٣٤٥٦٧٨٩'[int.parse(m[0]!)]);
+String ar(String s) =>
+    s.replaceAllMapped(RegExp(r'[0-9]'), (m) => '٠١٢٣٤٥٦٧٨٩'[int.parse(m[0]!)]);
 
 String fmt(double v, [int d = 1]) =>
     ar(v.toStringAsFixed(d)).replaceAll('.', '٫');
@@ -109,19 +109,25 @@ class WallsEngine {
     final lambda = he / i.t; // slenderness on the effective height
 
     // ١ — thickness, 6-5-1-1 p.6-58
-    out.add(StepValue.computed(
+    out.add(
+      StepValue.computed(
         't',
         't = ${fmt(i.t, 0)} مم — ${i.t >= minThickness ? "أكبر من أو يساوي" : "أقل من"} الحد الأدنى ${fmt(minThickness, 0)} مم',
-        StepBasis.code));
+        StepBasis.code,
+      ),
+    );
 
     // ٢ — seismic wall type, 6-8-1-1 p.6-78: the section's plan shape divides
     // shear walls by the height ratio hw/lw, and coupled walls by their beams.
     final aspect = i.lw > 0 ? i.hw / i.lw : double.infinity;
     final ductile = aspect >= 2.0;
-    out.add(StepValue.computed(
+    out.add(
+      StepValue.computed(
         'type',
         '${ductile ? "حائط ذو مطاولة" : "حائط قصير (low-rise)"} — hw/lw = ${fmt(aspect, 2)} ${ductile ? "≥ ٢" : "أقل من ٢"} (٦-٨-١-١ ص.٦-٧٨) · «قصير» هنا نسبة hw/lw، ومش «حائط قصير» بتاع الشيت (R10) اللي معناها λ أقل من ١٥ · المرتبط محتاج بيانات فتحات وكمرات رابطة',
-        StepBasis.code));
+        StepBasis.code,
+      ),
+    );
 
     // ٣ — slenderness on the effective height, Tables 6-13-a/b p.6-59
     final limitShort = i.braced ? shortBraced : shortUnbraced;
@@ -129,17 +135,22 @@ class WallsEngine {
         ? (i.rho >= 1.0 ? slenderBracedHigh : slenderBracedLow)
         : slenderUnbraced;
     final isShort = lambda <= limitShort;
-    out.add(StepValue.computed(
+    out.add(
+      StepValue.computed(
         'slender',
         'λt = (k·H) / t = ${fmt(lambda)} — ${isShort ? "حائط قصير، الحد ${fmt(limitShort, 0)}" : "أطول من حد الحوائط القصيرة ${fmt(limitShort, 0)}، فبيتحاكم على حد الحوائط النحيفة ${fmt(limitSlender, 0)}"}',
-        StepBasis.code));
+        StepBasis.code,
+      ),
+    );
 
     // ٤ — k, eq 6-54 / 6-55, p.6-59 و6-60
-    out.add(StepValue.computed(
+    out.add(
+      StepValue.computed(
         'k',
         'k = ${fmt(k, 2)} — من ${i.support == Support.multiple ? "٦-٥٤ (أكثر من دعامة)" : "٦-٥٥ (دعامة واحدة)"}، H / Lf = ${fmt(i.hw / i.lf, 2)}',
-        StepBasis.code));
-
+        StepBasis.code,
+      ),
+    );
 
     // The wall's own steel rules, 6-5-2-6-2 p.6-61 and Table 6-14 p.6-62.
     // They are needed by the method gate (٥) as well as by steps ٩ and ١٠.
@@ -167,17 +178,23 @@ class WallsEngine {
     final thickOk = i.t >= math.max(minThickness, tNeeded);
     final steelOk = i.rho >= minRatio;
     final simplifiedOk = inCore && thickOk && steelOk;
-    out.add(StepValue.computed(
+    out.add(
+      StepValue.computed(
         'method',
         'أ) المحصلة ${inCore ? "داخل" : "برّه"} القلب (e = ${fmt(e)} مم، القلب ${fmt(i.t / 6.0)} مم) · ب) ${fmt(i.rho, 2)}٪ ≥ ${fmt(minRatio, 2)}٪ · ج) t = ${fmt(i.t, 0)} ≥ ${fmt(math.max(minThickness, tNeeded), 0)} مم — الحكم: ${simplifiedOk ? "الطريقة المبسطة مسموحة" : "الطريقة المبسطة مش مسموحة، فعزم التصميم والسعة لازم من المسار العام في ٦-٥-٢-١-٢، والخطوتين ٧ و٨ مش نتايج"}',
-        StepBasis.code));
+        StepBasis.code,
+      ),
+    );
 
     // ٦ — minimum eccentricity, 6-4-3 p.6-42
     final emin = math.max(0.05 * i.t, 20.0);
-    out.add(StepValue.computed(
+    out.add(
+      StepValue.computed(
         'emin',
         'e_min = ${fmt(emin)} مم — أكبر من ٥٪ × ${fmt(i.t, 0)} و٢٠ مم',
-        StepBasis.code));
+        StepBasis.code,
+      ),
+    );
 
     // ٨ values first: eq 6-37a p.6-46, written for columns; applying it to a
     // wall is the sheet's assumption.
@@ -188,63 +205,93 @@ class WallsEngine {
     // With one moment given, M1 = M2 = M.
     final m2 = i.m;
     final m1 = i.m;
-    final md = [m2, m1 + madd, m2 + madd / 2, i.n * emin / 1000.0]
-        .reduce((a, b) => a > b ? a : b);
+    final md = [
+      m2,
+      m1 + madd,
+      m2 + madd / 2,
+      i.n * emin / 1000.0,
+    ].reduce((a, b) => a > b ? a : b);
     if (simplifiedOk) {
-      out.add(StepValue.computed(
+      out.add(
+        StepValue.computed(
           'md',
           'عزم التصميم Md = ${fmt(md, 1)} ك.ن.م — أكبر الأربع حالات في ٦-٣٨ (M2، M1+Madd، M2+Madd/٢، N·e_min)',
-          StepBasis.arithmetic));
+          StepBasis.arithmetic,
+        ),
+      );
     } else {
-      out.add(const StepValue.notComputed('md',
-          'مش منطبق: خطوة ٥ رفضت الطريقة المبسطة (المحصلة برّه القلب) — عزم التصميم لازم من المسار العام في ٦-٥-٢-١-٢، مش محسوب'));
+      out.add(
+        const StepValue.notComputed(
+          'md',
+          'مش منطبق: خطوة ٥ رفضت الطريقة المبسطة (المحصلة برّه القلب) — عزم التصميم لازم من المسار العام في ٦-٥-٢-١-٢، مش محسوب',
+        ),
+      );
     }
 
     // ٨ — second-order moment: the formula is the code's (eq 6-37a p.6-46)
     // but it is written for columns; applying it to a wall is the sheet's
     // assumption.
     if (simplifiedOk) {
-      out.add(StepValue.computed(
+      out.add(
+        StepValue.computed(
           'second_order',
           'δ = ${fmt(delta)} مم و Madd = ${fmt(madd, 1)} ك.ن.م — δ من معادلة ٦-٣٧-أ (مكتوبة للأعمدة)، وتطبيقها على الحائط افتراض الشيت',
-          StepBasis.assumption));
+          StepBasis.assumption,
+        ),
+      );
     } else {
-      out.add(const StepValue.notComputed('second_order',
-          'مش منطبق: خطوة ٥ رفضت الطريقة المبسطة — العزم الثاني من المسار العام في ٦-٥-٢-١-٢، مش محسوب'));
+      out.add(
+        const StepValue.notComputed(
+          'second_order',
+          'مش منطبق: خطوة ٥ رفضت الطريقة المبسطة — العزم الثاني من المسار العام في ٦-٥-٢-١-٢، مش محسوب',
+        ),
+      );
     }
 
     // ٩ — vertical steel, 6-5-2-6-2 p.6-61 and Table 6-14 p.6-62.
     final asMin = minRatio / 100.0 * ac;
     final asMinPerM = minRatio / 100.0 * i.t * 1000.0;
-    out.add(StepValue.computed(
+    out.add(
+      StepValue.computed(
         'vertical_steel',
         'As ≥ ${fmt(minRatio, 2)}٪ من مقطع الحائط = ${fmt(asMin, 0)} مم² (${fmt(asMinPerM, 0)} مم² لكل متر) — الحاكم الحد الكلي مش نسبة الحالة ${fmt(caseRatio, 2)}٪',
-        StepBasis.code));
+        StepBasis.code,
+      ),
+    );
 
     // ١٠ — horizontal steel, 6-5-2-2 p.6-62.
     final hRatio = highStrength ? 0.25 : 0.30;
     final asH = hRatio / 100.0 * ac;
     final asHPerM = hRatio / 100.0 * i.t * 1000.0;
-    out.add(StepValue.computed(
+    out.add(
+      StepValue.computed(
         'horizontal_steel',
         'As أفقي ≥ ${fmt(hRatio, 2)}٪ من المقطع = ${fmt(asH, 0)} مم² (${fmt(asHPerM, 0)} مم²/م) · قطر ≥ ٨ مم · تباعد ≤ ٢٠٠ مم',
-        StepBasis.code));
+        StepBasis.code,
+      ),
+    );
 
     // ١١ — axial capacity, eq 6-56 p.6-61.
     final ratio = k * i.hw / (32.0 * i.t);
     final pu = 0.8 * 0.35 * i.fcu * ac * (1.0 - ratio * ratio) / 1000.0;
-    out.add(StepValue.computed(
+    out.add(
+      StepValue.computed(
         'axial',
         'Pu = ${fmt(pu, 0)} ك.ن مقابل N = ${fmt(i.n, 0)} ك.ن — ${i.n <= pu ? "مقبول" : "مرفوض"} · من ٦-٥٦ بمعامل نحافة ${fmt(1.0 - ratio * ratio, 2)}',
-        StepBasis.code));
+        StepBasis.code,
+      ),
+    );
 
     // ١٢ — shear of a shear wall, 6-8-4-3 pp.6-92/6-93. The walls sheet has no
     // shear column at all, so the demand comes from the analysis (Q_u).
     final qU = i.qU;
     if (qU == null) {
-      out.add(const StepValue.notComputed(
+      out.add(
+        const StepValue.notComputed(
           'shear',
-          'محتاج: Q_u — قوة القص التصميمية (ك.ن). مفيش خانة قص في الشيت، والقيمة من التحليل'));
+          'محتاج: Q_u — قوة القص التصميمية (ك.ن). مفيش خانة قص في الشيت، والقيمة من التحليل',
+        ),
+      );
     } else {
       // αc = 0.18 up to hw/lw = 1.5, 0.133 from 2.0, linear between (p.6-93).
       final alphaC = aspect <= 1.5
@@ -263,36 +310,50 @@ class WallsEngine {
       final demand = ductile ? 1.25 * qAct : qAct;
       final capacity = ductile ? steelTerm : qMax;
       final ok = demand <= capacity;
-      out.add(StepValue.computed(
+      out.add(
+        StepValue.computed(
           'shear',
           'q_u = ${fmt(demand, 3)} م.ب${ductile ? " (١٫٢٥ × ${fmt(qAct, 3)})" : ""} مقابل q_max = ${fmt(capacity, 3)} م.ب — ${ok ? "مقبول" : "مرفوض"}'
-          ' · αc = ${fmt(alphaC, 3)} عند hw/lw = ${fmt(aspect, 2)}، وq_max = ٠٫٩ αc √(fcu/γc) + μst fy/γs${capped ? " (مسقوف عند ٠٫٥٥ √(fcu/γc))" : ""}'
-          ' · المساحة t × Lw = ${fmt(area, 0)} مم² — البند ٦-٨-٤-٣ بيدي q_max بس ومش بيحدد عمق فعال، فالمساحة مقطع الحائط الكامل'
-          '${ductile ? " · ذو مطاولة: القص التصميمي ١٫٢٥ × Q_u والخرسانة مش محسوبة في المنطقة الحرجة (ص.٦-٩٣)" : " · قصير: مفيش ١٫٢٥ ومفيش إهمال للخرسانة — القاعدتين للحوائط ذات المطاولة"}',
-          StepBasis.code));
+              ' · αc = ${fmt(alphaC, 3)} عند hw/lw = ${fmt(aspect, 2)}، وq_max = ٠٫٩ αc √(fcu/γc) + μst fy/γs${capped ? " (مسقوف عند ٠٫٥٥ √(fcu/γc))" : ""}'
+              ' · المساحة t × Lw = ${fmt(area, 0)} مم² — البند ٦-٨-٤-٣ بيدي q_max بس ومش بيحدد عمق فعال، فالمساحة مقطع الحائط الكامل'
+              '${ductile ? " · ذو مطاولة: القص التصميمي ١٫٢٥ × Q_u والخرسانة مش محسوبة في المنطقة الحرجة (ص.٦-٩٣)" : " · قصير: مفيش ١٫٢٥ ومفيش إهمال للخرسانة — القاعدتين للحوائط ذات المطاولة"}',
+          StepBasis.code,
+        ),
+      );
     }
 
     // ١٣ — durability cover, Table 4-13 p.4-72, the walls and solid slabs
     // column. The sheet's 25 mm is a constant, never checked against a class.
     final cls = i.exposureClass;
     if (cls == null) {
-      out.add(const StepValue.notComputed('cover',
-          'محتاج: فئة التعرض (١، ٢، ٣، ٤) — جدول ٤-١١ ص.٤-٦٨ وجدول ٤-١٣ ص.٤-٧٢. الشيت بياخد ٢٥ مم ثابت، وده بيعدي فئة ١ و٢ بس — فئة ٣ عايزة ٣٠ وفئة ٤ عايزة ٤٠'));
+      out.add(
+        const StepValue.notComputed(
+          'cover',
+          'محتاج: فئة التعرض (١، ٢، ٣، ٤) — جدول ٤-١١ ص.٤-٦٨ وجدول ٤-١٣ ص.٤-٧٢. الشيت بياخد ٢٥ مم ثابت، وده بيعدي فئة ١ و٢ بس — فئة ٣ عايزة ٣٠ وفئة ٤ عايزة ٤٠',
+        ),
+      );
     } else if (cls < 1 || cls > 4) {
-      out.add(const StepValue.notComputed(
-          'cover', 'فئة التعرض لازم ١ أو ٢ أو ٣ أو ٤ — جدول ٤-١٣ ص.٤-٧٢'));
+      out.add(
+        const StepValue.notComputed(
+          'cover',
+          'فئة التعرض لازم ١ أو ٢ أو ٣ أو ٤ — جدول ٤-١٣ ص.٤-٧٢',
+        ),
+      );
     } else {
       const lowGrade = [20.0, 25.0, 30.0, 40.0]; // fcu ≤ 25
       const highGrade = [20.0, 20.0, 25.0, 35.0]; // fcu > 25
       final req = (i.fcu <= 25.0 ? lowGrade : highGrade)[cls - 1];
       final ok = clearCover >= req;
-      out.add(StepValue.computed(
+      out.add(
+        StepValue.computed(
           'cover',
           'الغطاء المطلوب لفئة ${ar(cls.toString())} = ${fmt(req, 0)} مم مقابل ${fmt(clearCover, 0)} مم — ${ok ? "مقبول" : "مرفوض"}'
-          ' · جدول ٤-١٣ للحوائط والبلاطات المصمتة (fcu ${i.fcu <= 25.0 ? "≤" : ">"} ٢٥)'
-          ' · والشيت cov_w = ٢٥ مم، من AH10 = ٤١ = cov_w + d_cs + d_c/٢'
-          ' · و٢٥ مم دي بتعدي فئتين بس: ١ و٢ — فئة ٣ عايزة ٣٠ وفئة ٤ عايزة ٤٠',
-          StepBasis.code));
+              ' · جدول ٤-١٣ للحوائط والبلاطات المصمتة (fcu ${i.fcu <= 25.0 ? "≤" : ">"} ٢٥)'
+              ' · والشيت cov_w = ٢٥ مم، من AH10 = ٤١ = cov_w + d_cs + d_c/٢'
+              ' · و٢٥ مم دي بتعدي فئتين بس: ١ و٢ — فئة ٣ عايزة ٣٠ وفئة ٤ عايزة ٤٠',
+          StepBasis.code,
+        ),
+      );
     }
 
     // ١٤ — fire, 2-4-4-3-2-5 p.2-40 and Table 2-29 p.2-41.
@@ -304,53 +365,71 @@ class WallsEngine {
       90: 'ساعة ونصف',
       120: 'ساعتين',
       180: '٣ ساعات',
-      240: '٤ ساعات'
+      240: '٤ ساعات',
     };
     if (fm == null) {
-      out.add(const StepValue.notComputed('fire',
-          'محتاج: مدة مقاومة الحريق بالدقائق (٣٠، ٦٠، ٩٠، ١٢٠، ١٨٠، ٢٤٠) — جدول ٢-٢٩ ص.٢-٤١'));
+      out.add(
+        const StepValue.notComputed(
+          'fire',
+          'محتاج: مدة مقاومة الحريق بالدقائق (٣٠، ٦٠، ٩٠، ١٢٠، ١٨٠، ٢٤٠) — جدول ٢-٢٩ ص.٢-٤١',
+        ),
+      );
     } else if (!durations.contains(fm)) {
-      out.add(const StepValue.notComputed('fire',
-          'المدة لازم واحدة من أعمدة جدول ٢-٢٩: ٣٠، ٦٠، ٩٠، ١٢٠، ١٨٠، ٢٤٠ دقيقة'));
+      out.add(
+        const StepValue.notComputed(
+          'fire',
+          'المدة لازم واحدة من أعمدة جدول ٢-٢٩: ٣٠، ٦٠، ٩٠، ١٢٠، ١٨٠، ٢٤٠ دقيقة',
+        ),
+      );
     } else {
       final idx = durations.indexOf(fm);
       final mu = i.rho; // %
       final List<double?> thick = mu < 0.4
           ? <double?>[150, 150, 200, null, null, null]
           : (mu < 1.0
-              ? <double?>[150, 150, 150, 200, 250, 250]
-              : <double?>[150, 150, 150, 150, 250, 250]);
+                ? <double?>[150, 150, 150, 200, 250, 250]
+                : <double?>[150, 150, 150, 150, 250, 250]);
       const covers = [20.0, 20.0, 25.0, 25.0, 30.0, 30.0];
       final tReq = thick[idx];
       final cReq = covers[idx];
       if (tReq == null) {
-        out.add(StepValue.notComputed('fire',
-            'جدول ٢-٢٩ مش بيسمح بحائط نسبة تسليحه أقل من ٠٫٤٪ عند ${durAr[fm]} — مفيش سمك في الجدول'));
+        out.add(
+          StepValue.notComputed(
+            'fire',
+            'جدول ٢-٢٩ مش بيسمح بحائط نسبة تسليحه أقل من ٠٫٤٪ عند ${durAr[fm]} — مفيش سمك في الجدول',
+          ),
+        );
       } else {
         final tOk = i.t >= tReq;
         final cOk = clearCover >= cReq;
-        out.add(StepValue.computed(
+        out.add(
+          StepValue.computed(
             'fire',
             'المدة ${durAr[fm]}: سمك الحائط ${fmt(tReq, 0)} مم مقابل ${fmt(i.t, 0)} ${tOk ? "✓" : "✗"}'
-            ' · والغطاء ${fmt(cReq, 0)} مم مقابل ${fmt(clearCover, 0)} ${cOk ? "✓" : "✗"} — ${tOk && cOk ? "مقبول" : "مرفوض"}'
-            ' · سطر μ = ${fmt(mu, 2)}٪ في جدول ٢-٢٩ (ص.٢-٤١)',
-            StepBasis.code));
+                ' · والغطاء ${fmt(cReq, 0)} مم مقابل ${fmt(clearCover, 0)} ${cOk ? "✓" : "✗"} — ${tOk && cOk ? "مقبول" : "مرفوض"}'
+                ' · سطر μ = ${fmt(mu, 2)}٪ في جدول ٢-٢٩ (ص.٢-٤١)',
+            StepBasis.code,
+          ),
+        );
       }
     }
     // ١٥ — seismic, 6-8-1-3-1 p.6-80. The critical-region length is written
     // for ductile walls; whether this wall is one comes from step ٢.
     final gradeOk = i.fcu >= 25.0;
     final criticalLen = math.max(i.hw / 6.0, i.lw);
-    out.add(StepValue.computed(
+    out.add(
+      StepValue.computed(
         'seismic',
         ductile
             ? 'المنطقة الحرجة = ${fmt(criticalLen, 0)} مم — أكبر من سدس الارتفاع (${fmt(i.hw / 6.0, 0)}) وطول الحائط (${fmt(i.lw, 0)})، وبسقف ٢ × الطول = ${fmt(2.0 * i.lw, 0)} مم · رتبة الخرسانة ${fmt(i.fcu, 0)} ${gradeOk ? "≥" : "أقل من"} ٢٥'
             : 'حائط قصير (خطوة ٢): الكود بيصنّفه ص.٦-٧٨ ويقول بيقاوم الزلزال بمقاومة القص مش بتبديد الطاقة'
-                ' · تسليح ٦-٨-٣-٣ العام ينطبق (رأسي وأفقي ≥ ٠٫٢٥٪ وتباعد ≤ ٢٠٠، وتركيز عند النهايات ≥ ١٢ مم)'
-                ' · المنطقة الحرجة و١٫٢٥× للقص للحوائط ذات المطاولة بس (ص.٦-٨٠ وص.٦-٩٣)'
-                ' · مفيش بند تفصيلي للحوائط القصيرة بعد ص.٦-٨٠'
-                ' · رتبة الخرسانة ${fmt(i.fcu, 0)} ${gradeOk ? "≥" : "أقل من"} ٢٥',
-        StepBasis.code));
+                  ' · تسليح ٦-٨-٣-٣ العام ينطبق (رأسي وأفقي ≥ ٠٫٢٥٪ وتباعد ≤ ٢٠٠، وتركيز عند النهايات ≥ ١٢ مم)'
+                  ' · المنطقة الحرجة و١٫٢٥× للقص للحوائط ذات المطاولة بس (ص.٦-٨٠ وص.٦-٩٣)'
+                  ' · مفيش بند تفصيلي للحوائط القصيرة بعد ص.٦-٨٠'
+                  ' · رتبة الخرسانة ${fmt(i.fcu, 0)} ${gradeOk ? "≥" : "أقل من"} ٢٥',
+        StepBasis.code,
+      ),
+    );
 
     return out;
   }

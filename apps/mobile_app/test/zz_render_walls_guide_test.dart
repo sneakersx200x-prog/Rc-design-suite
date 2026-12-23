@@ -57,7 +57,7 @@ void main() {
         },
       );
       AppState.instance.revision.value++;
-      t.view.physicalSize = Size(360, c.$3 == 'guide' ? 4200 : 800);
+      t.view.physicalSize = Size(360, c.$3 == 'guide' ? 6000 : 800);
       t.view.devicePixelRatio = 1.0;
       addTearDown(t.view.reset);
       await t.pumpWidget(
@@ -76,6 +76,9 @@ void main() {
                     rho: 0.5,
                     fcu: 30,
                     fy: 360,
+                    qU: 120,
+                    exposureClass: 2,
+                    fireMin: 60,
                   ),
                 )
               : const WallsScreen(),
