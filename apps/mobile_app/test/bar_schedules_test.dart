@@ -106,10 +106,14 @@ void main() {
     final links = s.rows[1];
     expect(main.count, g.barCount);
     expect(main.diameterMm, g.barDiaMm);
-    expect(
-      main.cutMm,
-      closeTo((g.groupHeightM + columnLapMm / 1000) * 1000, 1e-9),
-    );
+    // The main bar is the column's height: the splice is its own row now, and it
+    // is counted twice a bar because a column cast storey by storey has two
+    // joints. Folding the lap into the main cut would count it once, in a place
+    // where the reader cannot see which of the two it is.
+    expect(main.cutMm, closeTo(g.groupHeightM * 1000, 1e-9));
+    final splice = s.rows.firstWhere((r) => r.mark.endsWith('-LP'));
+    expect(splice.cutMm, closeTo(2 * columnSpliceMm(g.barDiaMm), 1e-9));
+    expect(splice.count, g.barCount);
     expect(links.count, g.stirrupCount);
     expect(links.cutMm, closeTo(g.stirrupLengthM * 1000, 1e-9));
     for (final r in s.rows) {
@@ -190,7 +194,7 @@ void main() {
     },
   );
 
-  test('a wall says the engine chose no bar call', () {
+  test('a wall bar is chosen from the engine\'s steel each face', () {
     final w = designWalls(const [
       WallInput(
         id: 'W1',
@@ -209,9 +213,13 @@ void main() {
     ], demoWallConfig).single;
     final s = wallElementSchedule(w);
     expect(s.code, 'W1');
-    expect(s.rows.single.counted, isFalse);
-    expect(s.rows.single.cannotCount, contains('each face'));
-    expectRowIsHonest(s.rows.single);
+    // The wall's row is counted: the chooser turns the engine's steel each face
+    // into a bar call, where it used to carry the area alone and no bar.
+    final row = s.rows.single;
+    expect(row.counted, isTrue);
+    expect(row.role, contains('each face'));
+    expect(row.rule, contains('chooser'));
+    expectRowIsHonest(row);
   });
 
   test('every element that has a design has a schedule with numbers in it', () {
