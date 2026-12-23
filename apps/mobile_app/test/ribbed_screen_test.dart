@@ -125,6 +125,26 @@ void main() {
     expect(find.text('alpha'), findsOneWidget);
   });
 
+  testWidgets('the tab badge goes away on a tap and comes back on the next', (
+    t,
+  ) async {
+    _project(panel: true);
+    await _pump(t);
+    // The badge is the only sign that something is folded away, so it has to
+    // return when the caveats close again: a badge that disappears after the
+    // first tap leaves the next caveat hidden with nothing to say so.
+    expect(find.textContaining('DESIGN \u2022'), findsOneWidget);
+    expect(find.textContaining('6-1-3-6-10'), findsNothing);
+    await t.tap(find.textContaining('caveats'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('DESIGN \u2022'), findsNothing);
+    expect(find.textContaining('6-1-3-6-10'), findsOneWidget);
+    await t.tap(find.textContaining('caveats'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('DESIGN \u2022'), findsOneWidget);
+    expect(find.textContaining('6-1-3-6-10'), findsNothing);
+  });
+
   testWidgets('a heavy live load on a complete flange is refused, no numbers', (
     t,
   ) async {
