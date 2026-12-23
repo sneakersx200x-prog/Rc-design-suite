@@ -603,21 +603,22 @@ ElementSchedule notDesignedElementSchedule(String kind, String code) =>
 /// The stair, which the app does not design, sized rather than blanked: what the
 /// module needs before a schedule of its bars can exist at all.
 ElementSchedule stairGapSchedule() => ElementSchedule(
-      code: 'ST1',
-      kind: 'Stair',
-      basis: tr('per element'),
-      rows: [
-        BarScheduleRow.uncounted(
-          mark: 'ST1-1',
-          role: 'all bars',
-          cannotCount: 'the app has no stair design, so there is no bar to count. Before a '
-              'schedule can exist the module needs four things it does not have: the flight '
-              'geometry (going, riser, flights, clear width, waist thickness); the loads (waist '
-              'self-weight on the slope, finishes, live); the design itself (waist slab bending '
-              'and shear, or the landing beams if the stair is carried on them); and the bar '
-              'layout rules (the main bars of each flight, the distribution steel, and where a '
-              'bar stops at a landing). That is a module, not a row: nothing here can be counted '
-              'until it exists.',
-        ),
-      ],
-    );
+  code: 'ST1',
+  kind: 'Stair',
+  basis: tr('per element'),
+  rows: [
+    BarScheduleRow.uncounted(
+      mark: 'ST1-1',
+      role: 'all bars',
+      cannotCount:
+          'the app has no stair design, so there is no bar to count. Before a '
+          'schedule can exist the module needs four things it does not have: the flight '
+          'geometry (going, riser, flights, clear width, waist thickness); the loads (waist '
+          'self-weight on the slope, finishes, live); the design itself (waist slab bending '
+          'and shear, or the landing beams if the stair is carried on them); and the bar '
+          'layout rules (the main bars of each flight, the distribution steel, and where a '
+          'bar stops at a landing). That is a module, not a row: nothing here can be counted '
+          'until it exists.',
+    ),
+  ],
+);

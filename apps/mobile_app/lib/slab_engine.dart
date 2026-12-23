@@ -1,3 +1,5 @@
+import 'k_limits.dart';
+
 // ---------------------------------------------------------------------------
 // One-way solid slab: per-panel design, transcribed from Slabs rows 24..59.
 //
@@ -14,36 +16,6 @@
 const List<double> kOcPos = [8, 10, 12];
 const List<double> kOcNeg = [0, 10, 12];
 const double kOcNe = 24;
-
-/// K_lim, from the workbook's own chain rather than one frozen number.
-///
-/// Loads!C15 is a grade table (Table 4-1 with no redistribution, Table 4-2
-/// with it), Loads!C16 = k_a x C15 with k_a = 0.8, and Loads!C17 =
-/// ad_lim*(1 - ad_lim/2). At fy 400 with redistribution that is 0.8 x 0.32 =
-/// 0.256 and 0.256 x 0.872 = 0.223232, the number this file used to hard-code;
-/// at 420 it is 0.21725, at 600 0.19267, at 700 0.18000. The app has no
-/// redistribution switch of its own, so it follows the sheet's live state,
-/// which is redistribution on.
-double kKlimFor(double fy, {bool redistribution = true}) {
-  const grades = [240.0, 350.0, 400.0, 420.0, 500.0, 600.0, 700.0];
-  const withRedistribution = [0.40, 0.35, 0.32, 0.31, 0.29, 0.27, 0.25];
-  const without = [0.50, 0.45, 0.42, 0.41, 0.39, 0.36, 0.33];
-  final table = redistribution ? withRedistribution : without;
-  final f = fy.clamp(grades.first, grades.last);
-  var cMaxOverD = table.last;
-  for (var i = 0; i < grades.length - 1; i++) {
-    if (f <= grades[i + 1]) {
-      cMaxOverD =
-          table[i] +
-          (f - grades[i]) *
-              (table[i + 1] - table[i]) /
-              (grades[i + 1] - grades[i]);
-      break;
-    }
-  }
-  final d = 0.8 * cMaxOverD;
-  return d * (1 - d / 2);
-}
 
 class PanelResult {
   const PanelResult({

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/k_limits.dart';
 import 'package:astruct/slab_engine.dart';
 
 void main() {

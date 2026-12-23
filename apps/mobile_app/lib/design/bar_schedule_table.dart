@@ -37,50 +37,102 @@ class BarScheduleTable extends StatelessWidget {
   static const double _noW = 32;
   static const double _weightW = 60;
 
-  TextStyle _cell() =>
-      TextStyle(fontFamily: _family, fontFamilyFallback: _fallback, fontSize: 9.5, color: Sheet.p.ink);
+  TextStyle _cell() => TextStyle(
+    fontFamily: _family,
+    fontFamilyFallback: _fallback,
+    fontSize: 9.5,
+    color: Sheet.p.ink,
+  );
 
   @override
   Widget build(BuildContext context) {
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const SizedBox(height: 2),
-      _header(),
-      Divider(height: 8, thickness: 0.5, color: Sheet.p.hairline),
-      for (final r in rows) _row(r),
-      if (totalKg != null) ...[
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 2),
+        _header(),
         Divider(height: 8, thickness: 0.5, color: Sheet.p.hairline),
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 3),
-          child: Row(children: [
-            Expanded(
-                child: Text(tr(totalLabel ?? 'Total'),
-                    style: _cell().copyWith(fontWeight: FontWeight.w700))),
-            Text(sym('${totalKg!.toStringAsFixed(1)} kg'),
-                style: _cell().copyWith(fontWeight: FontWeight.w700)),
-          ]),
-        ),
-      ],
-      for (final n in notes)
-        Padding(
-          padding: const EdgeInsets.only(top: 4),
-          child: Text(tr(n),
+        for (final r in rows) _row(r),
+        if (totalKg != null) ...[
+          Divider(height: 8, thickness: 0.5, color: Sheet.p.hairline),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 3),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    tr(totalLabel ?? 'Total'),
+                    style: _cell().copyWith(fontWeight: FontWeight.w700),
+                  ),
+                ),
+                Text(
+                  sym('${totalKg!.toStringAsFixed(1)} kg'),
+                  style: _cell().copyWith(fontWeight: FontWeight.w700),
+                ),
+              ],
+            ),
+          ),
+        ],
+        for (final n in notes)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              tr(n),
               style: TextStyle(
-                  fontFamily: _family, fontFamilyFallback: _fallback, fontSize: 9, height: 1.45, color: Sheet.p.muted)),
-        ),
-    ]);
+                fontFamily: _family,
+                fontFamilyFallback: _fallback,
+                fontSize: 9,
+                height: 1.45,
+                color: Sheet.p.muted,
+              ),
+            ),
+          ),
+      ],
+    );
   }
 
   Widget _header() => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 2.5),
-        child: Row(children: [
-          SizedBox(width: _markW, child: Text(tr('Mark'), style: _cell().copyWith(fontWeight: FontWeight.w700))),
-          Expanded(child: Text(tr('Bar'), style: _cell().copyWith(color: Sheet.p.muted, fontSize: 9))),
-          SizedBox(width: _shapeW, child: Text(tr('Shape'), style: _cell().copyWith(color: Sheet.p.muted, fontSize: 9))),
-          SizedBox(width: _cutW, child: Text(tr('Cut'), style: _cell().copyWith(fontWeight: FontWeight.w400))),
-          SizedBox(width: _noW, child: Text(tr('No.'), style: _cell(), textAlign: TextAlign.right)),
-          SizedBox(width: _weightW, child: Text(tr('Weight'), style: _cell(), textAlign: TextAlign.right)),
-        ]),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 2.5),
+    child: Row(
+      children: [
+        SizedBox(
+          width: _markW,
+          child: Text(
+            tr('Mark'),
+            style: _cell().copyWith(fontWeight: FontWeight.w700),
+          ),
+        ),
+        Expanded(
+          child: Text(
+            tr('Bar'),
+            style: _cell().copyWith(color: Sheet.p.muted, fontSize: 9),
+          ),
+        ),
+        SizedBox(
+          width: _shapeW,
+          child: Text(
+            tr('Shape'),
+            style: _cell().copyWith(color: Sheet.p.muted, fontSize: 9),
+          ),
+        ),
+        SizedBox(
+          width: _cutW,
+          child: Text(
+            tr('Cut'),
+            style: _cell().copyWith(fontWeight: FontWeight.w400),
+          ),
+        ),
+        SizedBox(
+          width: _noW,
+          child: Text(tr('No.'), style: _cell(), textAlign: TextAlign.right),
+        ),
+        SizedBox(
+          width: _weightW,
+          child: Text(tr('Weight'), style: _cell(), textAlign: TextAlign.right),
+        ),
+      ],
+    ),
+  );
 
   Widget _row(BarScheduleRow r) {
     if (!r.counted) {
@@ -88,49 +140,100 @@ class BarScheduleTable extends StatelessWidget {
       // bar column still names the mark so the reader knows what is missing.
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 3),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            SizedBox(
-                width: _markW,
-                child: Text(r.mark, style: _cell().copyWith(fontWeight: FontWeight.w600))),
-            Expanded(
-                child: Text(tr(r.role),
-                    style: _cell().copyWith(color: Sheet.p.muted, fontSize: 9))),
-            SizedBox(
-                width: _shapeW + _cutW + _noW + _weightW,
-                child: Text(sym('—'),
-                    style: _cell().copyWith(color: Sheet.p.review), textAlign: TextAlign.right)),
-          ]),
-          Padding(
-            padding: const EdgeInsets.only(top: 2),
-            child: Text(tr(r.cannotCount),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                SizedBox(
+                  width: _markW,
+                  child: Text(
+                    r.mark,
+                    style: _cell().copyWith(fontWeight: FontWeight.w600),
+                  ),
+                ),
+                Expanded(
+                  child: Text(
+                    tr(r.role),
+                    style: _cell().copyWith(color: Sheet.p.muted, fontSize: 9),
+                  ),
+                ),
+                SizedBox(
+                  width: _shapeW + _cutW + _noW + _weightW,
+                  child: Text(
+                    sym('—'),
+                    style: _cell().copyWith(color: Sheet.p.review),
+                    textAlign: TextAlign.right,
+                  ),
+                ),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(
+                tr(r.cannotCount),
                 style: TextStyle(
-                    fontFamily: _family, fontFamilyFallback: _fallback, fontSize: 9, height: 1.4, color: Sheet.p.review)),
-          ),
-        ]),
+                  fontFamily: _family,
+                  fontFamilyFallback: _fallback,
+                  fontSize: 9,
+                  height: 1.4,
+                  color: Sheet.p.review,
+                ),
+              ),
+            ),
+          ],
+        ),
       );
     }
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2.5),
-      child: Row(children: [
-        SizedBox(
+      child: Row(
+        children: [
+          SizedBox(
             width: _markW,
-            child: Text(r.mark, style: _cell().copyWith(fontWeight: FontWeight.w600))),
-        Expanded(
-            child: Text(sym(r.barLabel), style: _cell().copyWith(color: Sheet.p.muted, fontSize: 9))),
-        SizedBox(
+            child: Text(
+              r.mark,
+              style: _cell().copyWith(fontWeight: FontWeight.w600),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              sym(r.barLabel),
+              style: _cell().copyWith(color: Sheet.p.muted, fontSize: 9),
+            ),
+          ),
+          SizedBox(
             width: _shapeW,
-            child: Text(r.shape.letter, style: _cell().copyWith(color: Sheet.p.muted, fontSize: 9))),
-        SizedBox(
+            child: Text(
+              r.shape.letter,
+              style: _cell().copyWith(color: Sheet.p.muted, fontSize: 9),
+            ),
+          ),
+          SizedBox(
             width: _cutW,
-            child: Text(sym('${(r.cutMm / 1000).toStringAsFixed(2)} m'), style: _cell())),
-        SizedBox(
+            child: Text(
+              sym('${(r.cutMm / 1000).toStringAsFixed(2)} m'),
+              style: _cell(),
+            ),
+          ),
+          SizedBox(
             width: _noW,
-            child: Text(sym('${r.count}'), style: _cell(), textAlign: TextAlign.right)),
-        SizedBox(
+            child: Text(
+              sym('${r.count}'),
+              style: _cell(),
+              textAlign: TextAlign.right,
+            ),
+          ),
+          SizedBox(
             width: _weightW,
-            child: Text(sym('${r.weightKg.toStringAsFixed(1)} kg'), style: _cell(), textAlign: TextAlign.right)),
-      ]),
+            child: Text(
+              sym('${r.weightKg.toStringAsFixed(1)} kg'),
+              style: _cell(),
+              textAlign: TextAlign.right,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -156,29 +259,45 @@ class ScheduleBlock extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: Sheet.p.hairline),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-          Text(schedule.code,
-              style: TextStyle(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text(
+                schedule.code,
+                style: TextStyle(
                   fontFamily: _family,
                   fontFamilyFallback: _fallback,
                   fontSize: 12.5,
                   fontWeight: FontWeight.w700,
-                  color: Sheet.p.ink)),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text('${tr(schedule.kind)} · ${tr(schedule.basis)}',
-                style: TextStyle(
-                    fontFamily: _family, fontFamilyFallback: _fallback, fontSize: 9.5, color: Sheet.p.muted)),
+                  color: Sheet.p.ink,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  '${tr(schedule.kind)} · ${tr(schedule.basis)}',
+                  style: TextStyle(
+                    fontFamily: _family,
+                    fontFamilyFallback: _fallback,
+                    fontSize: 9.5,
+                    color: Sheet.p.muted,
+                  ),
+                ),
+              ),
+            ],
           ),
-        ]),
-        const SizedBox(height: 4),
-        BarScheduleTable(
-          rows: schedule.rows,
-          totalKg: schedule.countedRows == 0 ? null : schedule.totalKg,
-          notes: schedule.notes,
-        ),
-      ]),
+          const SizedBox(height: 4),
+          BarScheduleTable(
+            rows: schedule.rows,
+            totalKg: schedule.countedRows == 0 ? null : schedule.totalKg,
+            notes: schedule.notes,
+          ),
+        ],
+      ),
     );
   }
 }

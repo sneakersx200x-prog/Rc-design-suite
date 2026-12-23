@@ -11,6 +11,8 @@ import 'column_engine.dart';
 
 import 'dart:math' as math;
 
+import 'k_limits.dart';
+
 enum FootingType {
   interior(1),
   edge(2),
@@ -49,8 +51,6 @@ class FootingsConfig {
     this.footingBarMm = 16,
     this.dowelCompressionFactor = 40,
     this.dowelTensionFactor = 50,
-    this.qcuShear = 0.715541752799933,
-    this.kLimit = 0.223232,
     this.slabK = 0.6,
     this.muMinPlain = 0.25,
     this.muMinDeformed = 0.15,
@@ -78,8 +78,10 @@ class FootingsConfig {
   final double footingBarMm;
   final double dowelCompressionFactor;
   final double dowelTensionFactor;
-  final double qcuShear;
-  final double kLimit;
+
+  /// K_lim, from the grade rather than frozen at the fy 400 value. See
+  /// k_limits.dart for the chain it comes from.
+  double get kLimit => kKlimFor(fy);
   final double slabK;
   final double muMinPlain;
   final double muMinDeformed;
@@ -94,6 +96,10 @@ class FootingsConfig {
   /// was 1.5 hard-wired into two literals before, so the resistance could not
   /// follow the concrete.
   final double gammaC;
+
+  /// The sheet's factored-over-service ratio, Loads!C6 territory: a ratio of
+  /// the project's loads, not a code number, so it is not derived from fcu or
+  /// from any factor.
   final double serviceRatio;
   final double minThicknessStep;
 

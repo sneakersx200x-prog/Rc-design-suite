@@ -20,6 +20,8 @@
 
 import 'dart:math' as math;
 
+import 'k_limits.dart';
+
 import 'slab_engine.dart' show flexureAs, kKlimFor;
 import 'slab_two_way_tables.dart';
 
