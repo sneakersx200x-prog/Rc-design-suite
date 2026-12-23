@@ -68,17 +68,36 @@ class _ScheduleSet {
     ...others,
   ];
 
-  double get totalKg => all.fold(0.0, (a, s) => a + s.totalKg);
-  int get uncountedRows =>
-      all.fold(0, (a, s) => a + s.rows.where((r) => !r.counted).length);
-  int get countedRows => all.fold(0, (a, s) => a + s.countedRows);
+  /// The elements the app designs from a sample or a default input. They are
+  /// not this building's, so they are not in its list and not in its steel
+  /// figure: they print under it, in their own block, with their own total and
+  /// a heading that says they are not counted. A sample cap in the same list as
+  /// the building's own footings is a quantity error waiting to be priced.
+  List<ElementSchedule> get sample =>
+      all.where((s) => s.gap == GapKind.sampleInput).toList();
 
-  /// Elements whose own design comes from a sample or a default input.
-  int elementsWithGap(GapKind g) => all.where((s) => s.gap == g).length;
+  /// Everything the page counts as this building's: the element list without
+  /// the sample elements.
+  List<ElementSchedule> get building =>
+      all.where((s) => s.gap != GapKind.sampleInput).toList();
+
+  double get totalKg => building.fold(0.0, (a, s) => a + s.totalKg);
+
+  /// The steel in the sample block, kg. Never added to [totalKg].
+  double get sampleKg => sample.fold(0.0, (a, s) => a + s.totalKg);
+
+  int get uncountedRows =>
+      building.fold(0, (a, s) => a + s.rows.where((r) => !r.counted).length);
+  int get countedRows => building.fold(0, (a, s) => a + s.countedRows);
+
+  /// Elements of this building whose own design carries this gap. The sample
+  /// elements are counted on their own, in [sample], so the strip's figures
+  /// describe the building and nothing else.
+  int elementsWithGap(GapKind g) => building.where((s) => s.gap == g).length;
 
   /// Rows that say, in their own kind, why they carry no number.
   int rowsWithGap(GapKind g) =>
-      all.fold(0, (a, s) => a + s.rows.where((r) => r.gap == g).length);
+      building.fold(0, (a, s) => a + s.rows.where((r) => r.gap == g).length);
 }
 
 class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
@@ -167,6 +186,7 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
                 ..._section(tr('Walls'), set.walls),
                 ..._section(tr('Combined footings'), set.combined),
                 ..._section(tr('Not counted'), set.others),
+                _sampleBlock(set),
                 const SizedBox(height: 8),
                 _closingNote(),
               ],
@@ -207,7 +227,7 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
             spacing: 18,
             runSpacing: 6,
             children: [
-              _stat(tr('Elements'), '${set.all.length}'),
+              _stat(tr('Elements'), '${set.building.length}'),
               _stat(tr('Bars counted'), '${set.countedRows}'),
               _stat(tr('Not counted'), '${set.uncountedRows}'),
               _stat(
@@ -222,18 +242,17 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
                 tr('No bar call'),
                 '${set.rowsWithGap(GapKind.noBarCall)}',
               ),
-              _stat(
-                tr('Sample input'),
-                '${set.elementsWithGap(GapKind.sampleInput)}',
-              ),
+              // The sample elements are not in the list above and not in the
+              // steel figure; the chip stays so the block below is findable.
+              _stat(tr('Sample input'), '${set.sample.length}'),
               // Not a project total: the walls and the stair carry no weight
               // yet, so the figure says how many elements it is made of and the
               // page never prints the word TOTAL against it.
               _stat(
                 tr('Steel in these rows'),
                 '${set.totalKg.toStringAsFixed(1)} kg - '
-                    '${tr('elements counted')} ${set.all.where((e) => e.rows.any((r) => r.counted)).length} '
-                    '${tr('of')} ${set.all.length}',
+                    '${tr('elements counted')} ${set.building.where((e) => e.rows.any((r) => r.counted)).length} '
+                    '${tr('of')} ${set.building.length}',
               ),
               // The figure an engineer buys with: the same steel with his own
               // waste percentage on it. Named as the allowance, never folded into
@@ -244,6 +263,26 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
               ),
             ],
           ),
+          // The figure above is the building's, and this says so in words: the
+          // sample elements' steel is not in it, and where it went instead.
+          if (set.sample.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              sym(
+                trf(
+                  'total excludes {0} sample elements: their {1} kg is printed in the block under the list, not counted here',
+                  ['${set.sample.length}', set.sampleKg.toStringAsFixed(1)],
+                ),
+              ),
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 10.5,
+                fontWeight: FontWeight.w700,
+                color: Sheet.p.ink,
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -275,7 +314,10 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
   );
 
   List<Widget> _section(String title, List<ElementSchedule> schedules) {
-    if (schedules.isEmpty) return const [];
+    // A sample element is not one of this building's, so no family section can
+    // carry it: it prints in the block at the end, under its own heading.
+    final shown = schedules.where((s) => s.gap != GapKind.sampleInput).toList();
+    if (shown.isEmpty) return const [];
     return [
       Row(
         children: [
@@ -292,7 +334,7 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
           ),
           const SizedBox(width: 8),
           Text(
-            sym('${schedules.length}'),
+            sym('${shown.length}'),
             style: TextStyle(
               fontFamily: 'Manrope',
               fontFamilyFallback: const ['NotoSansArabic'],
@@ -305,9 +347,71 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
         ],
       ),
       const SizedBox(height: 8),
-      for (final s in schedules) ScheduleBlock(schedule: s, dense: true),
+      for (final s in shown) ScheduleBlock(schedule: s, dense: true),
       const SizedBox(height: 8),
     ];
+  }
+
+  /// The sample elements, under the building's list and cut off from it by a
+  /// line: not this building, not counted, and their total never added to the
+  /// figure above.
+  Widget _sampleBlock(_ScheduleSet set) {
+    final sample = set.sample;
+    if (sample.isEmpty) return const SizedBox.shrink();
+    return Container(
+      margin: const EdgeInsets.only(top: 16),
+      padding: const EdgeInsets.only(top: 12),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: Sheet.p.ink, width: 1.2)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            tr('NOT IN THIS BUILDING - SAMPLE INPUT, NOT COUNTED'),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 11,
+              letterSpacing: 1.2,
+              fontWeight: FontWeight.w700,
+              color: Sheet.p.ink,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            sym(
+              trf('{0} sample elements, {1} kg - not in the figure above', [
+                '${sample.length}',
+                set.sampleKg.toStringAsFixed(1),
+              ]),
+            ),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 10.5,
+              fontWeight: FontWeight.w700,
+              color: Sheet.p.ink,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            tr(
+              'These are the app\'s sample or default inputs, not elements of this building. His file carries their sheets and their screens read them; this schedule does not read those cells yet, so these bars are the engine\'s answer for the sample and are not priced against this building.',
+            ),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 10,
+              height: 1.45,
+              color: Sheet.p.muted,
+            ),
+          ),
+          const SizedBox(height: 8),
+          for (final s in sample) ScheduleBlock(schedule: s, dense: true),
+        ],
+      ),
+    );
   }
 
   /// Built from [GapKind] itself, so the legend cannot describe a label the rows
@@ -331,6 +435,21 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
 @visibleForTesting
 List<ElementSchedule> scheduleElementsForTest() =>
     _buildScheduleSet(null, null, const {}).all;
+
+/// The same set's two halves, for the test that holds them apart.
+@visibleForTesting
+List<ElementSchedule> buildingElementsForTest() =>
+    _buildScheduleSet(null, null, const {}).building;
+
+@visibleForTesting
+List<ElementSchedule> sampleElementsForTest() =>
+    _buildScheduleSet(null, null, const {}).sample;
+
+@visibleForTesting
+double setTotalKgForTest() => _buildScheduleSet(null, null, const {}).totalKg;
+
+@visibleForTesting
+double setSampleKgForTest() => _buildScheduleSet(null, null, const {}).sampleKg;
 
 _ScheduleSet _buildScheduleSet(
   CombinedFootingInput? fromFile,

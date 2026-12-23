@@ -1,0 +1,44 @@
+// The sample elements are not this building's, and the page must not read as if
+// they were.
+//
+// The pile cap and the combined footing are the app's sample and default
+// inputs. In one list with the building's own footings, their 1,361 kg sits in
+// the same column as the steel that will be bought, and a contractor pricing
+// that page prices a cap that is not in the building. So the set keeps them
+// apart: the building's list, its figure, and then a block under a line that
+// says what they are.
+import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/bar_schedule.dart';
+import 'package:astruct/bar_schedules_screen.dart';
+
+void main() {
+  test('the sample elements are not in the building list', () {
+    final building = buildingElementsForTest();
+    final sample = sampleElementsForTest();
+    expect(sample, isNotEmpty, reason: 'the cap and the combined footing');
+    for (final s in sample) {
+      expect(s.gap, GapKind.sampleInput, reason: '${s.code} in the sample block');
+    }
+    for (final b in building) {
+      expect(
+        b.gap,
+        isNot(GapKind.sampleInput),
+        reason: '${b.code} is a sample element and must not be in the list',
+      );
+    }
+  });
+
+  test('the steel figure excludes the sample, and says how many it leaves out', () {
+    final sample = sampleElementsForTest();
+    final building = buildingElementsForTest();
+    final buildingKg = building.fold<double>(0, (a, s) => a + s.totalKg);
+    expect(setTotalKgForTest(), closeTo(buildingKg, 1e-6));
+    expect(setSampleKgForTest(), greaterThan(0));
+    expect(
+      setTotalKgForTest(),
+      lessThan(setTotalKgForTest() + setSampleKgForTest()),
+    );
+    // Every element on the page is in exactly one of the two lists.
+    expect(building.length + sample.length, scheduleElementsForTest().length);
+  });
+}
