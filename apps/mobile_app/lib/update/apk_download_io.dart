@@ -27,10 +27,12 @@ Future<DownloadResult> downloadApk(
   String url, {
   required void Function(int received, int total) onProgress,
   String expectedSha256 = '',
+  String? intoPath,
 }) async {
   final Directory dir;
   try {
-    dir = await _downloadDir();
+    dir = intoPath == null ? await _downloadDir() : Directory(intoPath);
+    if (!await dir.exists()) await dir.create(recursive: true);
   } catch (e) {
     return DownloadResult.failed(DownloadFailure.disk, '$e');
   }

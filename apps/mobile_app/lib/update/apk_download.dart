@@ -13,14 +13,19 @@ import 'apk_download_io.dart'
 /// is not empty the bytes are hashed as they arrive and a file that does not
 /// match is deleted instead of offered: an APK that fails its hash is never
 /// handed to the installer.
+/// [intoPath] is the folder the file goes in; null means the app's own cache
+/// folder, and a test passes its own so the real download path can be exercised
+/// without a phone.
 Future<DownloadResult> downloadApk(
   String url, {
   required void Function(int received, int total) onProgress,
   String expectedSha256 = '',
+  String? intoPath,
 }) => impl.downloadApk(
   url,
   onProgress: onProgress,
   expectedSha256: expectedSha256,
+  intoPath: intoPath,
 );
 
 /// Removes APKs left by an earlier attempt, so a finished install does not

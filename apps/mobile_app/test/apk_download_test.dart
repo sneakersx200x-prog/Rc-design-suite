@@ -1,0 +1,137 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:astruct/update/apk_download_io.dart';
+import 'package:astruct/update/download_report.dart';
+import 'package:astruct/update/sha256.dart';
+
+// The download path itself, against a server this test runs. Two properties
+// matter and they are the two the notice depends on: a file that matches the
+// published hash becomes installable, and a file that does not is deleted and
+// reported rather than handed to the installer.
+
+/// A body big enough to arrive in several chunks, with a known hash.
+List<int> _payload() =>
+    List<int>.generate(200 * 1024, (i) => (i * 7 + 13) % 256);
+
+Future<HttpServer> _serve(List<int> bytes, {int status = 200}) async {
+  final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+  server.listen((request) async {
+    request.response.statusCode = status;
+    request.response.headers.contentType = ContentType.binary;
+    request.response.contentLength = bytes.length;
+    request.response.add(bytes);
+    await request.response.close();
+  });
+  return server;
+}
+
+void main() {
+  late Directory tmp;
+
+  setUp(() async {
+    tmp = await Directory.systemTemp.createTemp('apk-download-test');
+  });
+
+  tearDown(() async {
+    if (await tmp.exists()) await tmp.delete(recursive: true);
+  });
+
+  test(
+    'a file that matches the published hash is kept and is installable',
+    () async {
+      final bytes = _payload();
+      final expected = Sha256.of(bytes);
+      final server = await _serve(bytes);
+      var lastReceived = 0;
+      var lastTotal = 0;
+      try {
+        final result = await downloadApk(
+          'http://127.0.0.1:${server.port}/astruct.apk',
+          expectedSha256: expected,
+          intoPath: tmp.path,
+          onProgress: (received, total) {
+            lastReceived = received;
+            lastTotal = total;
+          },
+        );
+        expect(result.ok, isTrue, reason: '${result.failure} ${result.detail}');
+        expect(File(result.path).existsSync(), isTrue);
+        expect(await File(result.path).length(), bytes.length);
+        expect(Sha256.of(await File(result.path).readAsBytes()), expected);
+        expect(lastReceived, bytes.length);
+        expect(lastTotal, bytes.length);
+        // Nothing half-written is left beside it.
+        expect(
+          File('${tmp.path}/astruct-update.apk.part').existsSync(),
+          isFalse,
+        );
+      } finally {
+        await server.close(force: true);
+      }
+    },
+  );
+
+  test('one changed byte is refused, deleted, and nothing installable is left', () async {
+    final bytes = _payload();
+    final expected = Sha256.of(bytes);
+    // The server sends a file whose last byte is different: the classic case of
+    // a truncated or rewritten download.
+    final tampered = List<int>.of(bytes);
+    tampered[tampered.length - 1] = (tampered.last + 1) % 256;
+    final server = await _serve(tampered);
+    try {
+      final result = await downloadApk(
+        'http://127.0.0.1:${server.port}/astruct.apk',
+        expectedSha256: expected,
+        intoPath: tmp.path,
+        onProgress: (_, _) {},
+      );
+      expect(result.ok, isFalse);
+      expect(result.failure, DownloadFailure.corrupt);
+      expect(result.detail, startsWith('sha256 '));
+      // The whole point: no installable file survives, and no partial either.
+      expect(File('${tmp.path}/astruct-update.apk').existsSync(), isFalse);
+      expect(File('${tmp.path}/astruct-update.apk.part').existsSync(), isFalse);
+      expect(tmp.listSync(), isEmpty);
+    } finally {
+      await server.close(force: true);
+    }
+  });
+
+  test(
+    'a release with no published hash installs on the download alone',
+    () async {
+      final bytes = _payload();
+      final server = await _serve(bytes);
+      try {
+        final result = await downloadApk(
+          'http://127.0.0.1:${server.port}/astruct.apk',
+          intoPath: tmp.path,
+          onProgress: (_, _) {},
+        );
+        expect(result.ok, isTrue);
+        expect(File(result.path).existsSync(), isTrue);
+      } finally {
+        await server.close(force: true);
+      }
+    },
+  );
+
+  test('a missing file is reported as missing, not as a corrupt one', () async {
+    final server = await _serve(const <int>[], status: 404);
+    try {
+      final result = await downloadApk(
+        'http://127.0.0.1:${server.port}/astruct.apk',
+        expectedSha256: 'a' * 64,
+        intoPath: tmp.path,
+        onProgress: (_, _) {},
+      );
+      expect(result.failure, DownloadFailure.notFound);
+      expect(tmp.listSync(), isEmpty);
+    } finally {
+      await server.close(force: true);
+    }
+  });
+}

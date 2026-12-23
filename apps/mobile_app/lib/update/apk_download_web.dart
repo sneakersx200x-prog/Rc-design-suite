@@ -8,6 +8,7 @@ Future<DownloadResult> downloadApk(
   String url, {
   required void Function(int received, int total) onProgress,
   String expectedSha256 = '',
+  String? intoPath,
 }) async => const DownloadResult.failed(DownloadFailure.unsupported);
 
 /// Nothing was downloaded, so there is nothing to sweep.

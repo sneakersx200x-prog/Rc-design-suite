@@ -138,6 +138,20 @@ no exact alarms are used (special access on Android 12+, meant for user-facing
 timing). So: the notification is best effort, and opening the app always tells
 the truth.
 
+## Coverage: which update is the first real one
+
+The notice, the notification and the in-app installer first shipped in **build
+1.13.0**, the build tagged `v1.13.0` at `7ef3bda`. Every build before it has no
+check in it at all, so it can neither see an update nor be moved by one.
+
+That makes the update **from 1.13.0 to the next release the first real update**:
+the only one in which a phone that is out of date can be told so and update
+itself. Anything earlier is not covered, and 1.13.0 has to be installed by hand
+once, by whatever route it was sent.
+
+The digest check landed after 1.13.0 (`79d71f5`), so the next release is also
+the first whose download is verified against the published hash.
+
 ## Merging this, and cutting a release
 
 - `lib/app_version.dart` holds `kAppVersion` and `kAppBuild`; `pubspec.yaml`
