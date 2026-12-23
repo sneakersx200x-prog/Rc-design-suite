@@ -166,6 +166,36 @@ no exact alarms are used (special access on Android 12+, meant for user-facing
 timing). So: the notification is best effort, and opening the app always tells
 the truth.
 
+## The four states he sees
+
+The app never leaves him guessing where the update is. There are four states and
+each has its own words on the screen:
+
+| State | Where | Words |
+| --- | --- | --- |
+| up to date | Settings, under About | «أنت على أحدث إصدار · v1.15.2 (build 18) · الساعة 20:59» |
+| a new version is published | the notice, first frame | «نزل إصدار أحدث من التطبيق…» + `تحميل التحديث` |
+| downloading | the notice, bar + line | «بيتنزّل التحديث…» + «40% · 10 MB من 25 MB» |
+| ready to install | the notice, after the hash matches | «التحديث اتنزّل. ثبّته عشان يخلص.» + `تثبيت` |
+
+Two things the screen says rather than hides. Android will not install anything
+silently: the notice says so in the offer, and the last tap is his, at the
+system installer. And the permission Android asks for once - install from
+unknown sources - is explained in place, with the reason it is safe here: the
+file comes from the same place the app was installed from, so it replaces the
+old copy and keeps his projects.
+
+The version in the up-to-date line comes from `installedStamp` in
+`lib/app_version.dart`, which is the same expression the settings footer prints.
+It is not the version the check found and not a stored one: two numbers for one
+build on one screen is the doubt this whole feature exists to remove.
+
+A failure is never a dead end and never a blank screen: the sentence says what
+went wrong (no connection, file gone, no room, server error, hash mismatch,
+installer not opened), and the notice offers a retry and a way out. The app
+itself opens and works on the old version throughout: nothing in this path can
+stop it starting.
+
 ## The record of the last check
 
 A notice that never arrives, with nothing written anywhere, is the one failure

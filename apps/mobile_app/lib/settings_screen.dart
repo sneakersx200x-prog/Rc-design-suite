@@ -6,9 +6,11 @@ import 'ownership.dart';
 import 'design/system/tokens.dart';
 import 'l10n.dart';
 import 'app_route.dart';
+import 'app_version.dart';
 import 'update/check_log.dart';
 import 'update/install_apk.dart';
 import 'update/release_check.dart';
+import 'update/release_manifest.dart';
 
 // Settings. Nothing here is needed to design: the workbook is a comparison,
 // not a dependency, and it is offered here rather than on the home screen so
@@ -263,11 +265,24 @@ class _LastCheckLine extends StatelessWidget {
       // The version is fenced so it keeps its own left-to-right shape inside an
       // Arabic line: without the fence the separators beside it reorder the
       // whole line.
-      final version = '\u2066v${last.version ?? '?'}\u2069';
-      return t(
-        'Update check: succeeded · newest {0} · {1}',
-        'فحص التحديث: نجح · أحدث إصدار {0} · الساعة {1}',
-      ).replaceAll('{0}', version).replaceAll('{1}', clock);
+      // The build he is running, from the same expression the footer prints.
+      // A line that read its version from the check's answer once said v1.13.0
+      // above a footer that said v1.15.2, and two numbers for one build is the
+      // whole of the doubt this feature exists to remove.
+      final version = '\u2066$installedStamp\u2069';
+      // The line is the state, not the log. The newest published release is
+      // either the one he is running - so he is up to date - or a newer one,
+      // and then he is being told there is an update, not that he has it.
+      final template = isNewerRelease(last.version ?? '', kAppVersion)
+          ? t(
+              'A new version is published · {0} · {1}',
+              'فيه إصدار جديد · {0} · الساعة {1}',
+            )
+          : t(
+              'You are on the newest version · {0} · {1}',
+              'أنت على أحدث إصدار · {0} · الساعة {1}',
+            );
+      return template.replaceAll('{0}', version).replaceAll('{1}', clock);
     }
     return t(
       'Update check: failed · {0} · {1}',
