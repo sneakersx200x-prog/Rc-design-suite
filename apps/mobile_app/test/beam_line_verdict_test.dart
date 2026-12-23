@@ -1,10 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:astruct/app_state.dart';
 import 'package:astruct/beam_line_screen.dart';
 import 'package:astruct/beam_loads.dart';
 import 'package:astruct/beam_verdict.dart';
 import 'package:astruct/building_model.dart';
+import 'package:astruct/project_store.dart';
 
 import 'app_frame.dart';
 
@@ -84,5 +86,41 @@ void main() {
       expect(find.text(v.en), findsOneWidget);
       expect(find.text('the reason for ${v.en}'), findsOneWidget);
     }
+  });
+
+  testWidgets('a project set to one hour opens on REVIEW, with its reason', (
+    tester,
+  ) async {
+    // The row the app has transcribed is the two-hour one. A project set to one
+    // hour is not passed on a number nobody entered: it is a question, and the
+    // question is printed beside the word.
+    AppState.instance.project = Project(
+      name: 'ساعة واحدة',
+      modules: {
+        'cover': {'fireHours': 1},
+      },
+    );
+    addTearDown(() => AppState.instance.project = null);
+    final m = BuildingModel(xSpans: const [5, 5, 5], ySpans: const [6, 6]);
+    await pumpScreen(tester, m);
+
+    expect(find.text('REVIEW'), findsOneWidget);
+    expect(
+      find.textContaining(
+        '1 h fire period: only the two-hour row is transcribed',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('PASS'), findsNothing);
+  });
+
+  testWidgets('with no project the screen keeps the app\'s own two hours', (
+    tester,
+  ) async {
+    AppState.instance.project = null;
+    final m = BuildingModel(xSpans: const [5, 5, 5], ySpans: const [6, 6]);
+    await pumpScreen(tester, m);
+    expect(find.text('PASS'), findsOneWidget);
+    expect(find.text('REVIEW'), findsNothing);
   });
 }

@@ -6,6 +6,7 @@ import 'beam_loads.dart';
 import 'beam_verdict.dart';
 import 'design/element_status.dart';
 import 'building_model.dart';
+import 'cover_inputs.dart';
 import 'frame_loads_screen.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/system/tokens.dart';
@@ -67,6 +68,9 @@ class _BeamsScreenState extends State<BeamsScreen> {
             model,
             line,
             columnWidthM: model.columnSideM,
+            firePeriodHours:
+                AppState.instance.projectFireHours ??
+                CoverInputs.firePeriodHours,
           ),
         ),
     ];
@@ -105,75 +109,75 @@ class _BeamsScreenState extends State<BeamsScreen> {
         IconButton(
           tooltip: tr('Frame loads'),
           icon: const Icon(Icons.stacked_line_chart),
-          onPressed: () => Navigator.of(context).push(
-            appRoute<void>((_) => const FrameLoadsScreen()),
-          ),
+          onPressed: () =>
+              Navigator.of(context)
+                  .push(appRoute<void>((_) => const FrameLoadsScreen())),
         ),
       ],
       children: [
-          // The guide is content about this sheet's own steps, not a general
-          // action: named where a reader looks for content, not a book icon in
-          // the bar beside the frame-loads button.
-          GuideRow(
-            title: 'Beam guide',
-            subtitle: 'ECP 203/2025 · every step, its clause and its page',
-            onTap: () => Navigator.of(context).push(
-              appRoute<void>(
-                (_) => GuideStepsScreen(
-                  title: tr('Beam guide'),
-                  subtitle: tr(
-                    'ECP 203/2025 · every step, its clause and its page',
-                  ),
-                  steps: beamGuideStepData(),
+        // The guide is content about this sheet's own steps, not a general
+        // action: named where a reader looks for content, not a book icon in
+        // the bar beside the frame-loads button.
+        GuideRow(
+          title: 'Beam guide',
+          subtitle: 'ECP 203/2025 · every step, its clause and its page',
+          onTap: () => Navigator.of(context).push(
+            appRoute<void>(
+              (_) => GuideStepsScreen(
+                title: tr('Beam guide'),
+                subtitle: tr(
+                  'ECP 203/2025 · every step, its clause and its page',
                 ),
+                steps: beamGuideStepData(),
               ),
             ),
           ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  tr('Every beam line in the model, designed by the app'),
-                  style: Type.body(p),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: Space.xs),
-          Text(
-            tr(
-              'No file is needed for this list. The load is the panel reduction for the slab plus the '
-              'wall and the beam\'s own weight, both factored; the analysis is a continuous beam over '
-              'each line\'s own spans. Tap a line for its shear, moment and steel.',
-            ),
-            style: Type.caption(p),
-          ),
-          const SizedBox(height: Space.md),
-          Row(
-            children: [
-              Expanded(child: Text(tr('Design load'), style: Type.caption(p))),
-              Text(
-                '${loadKnm2.toStringAsFixed(3)} kN/m²',
-                style: Type.value(p).copyWith(fontSize: 13),
-              ),
-            ],
-          ),
-          const SizedBox(height: Space.lg),
-          for (final line in lines) ...[
-            _LineRow(
-              line: line,
-              design: designBeamLineWithLoads(
-                model,
-                line,
-                columnWidthM: model.columnSideM,
-              ),
-              onTap: () => Navigator.of(context).push(
-                appRoute<void>((_) => BeamLineScreen(line: line, model: model)),
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                tr('Every beam line in the model, designed by the app'),
+                style: Type.body(p),
               ),
             ),
-            const SizedBox(height: Space.sm),
           ],
+        ),
+        const SizedBox(height: Space.xs),
+        Text(
+          tr(
+            'No file is needed for this list. The load is the panel reduction for the slab plus the '
+            'wall and the beam\'s own weight, both factored; the analysis is a continuous beam over '
+            'each line\'s own spans. Tap a line for its shear, moment and steel.',
+          ),
+          style: Type.caption(p),
+        ),
+        const SizedBox(height: Space.md),
+        Row(
+          children: [
+            Expanded(child: Text(tr('Design load'), style: Type.caption(p))),
+            Text(
+              '${loadKnm2.toStringAsFixed(3)} kN/m²',
+              style: Type.value(p).copyWith(fontSize: 13),
+            ),
+          ],
+        ),
+        const SizedBox(height: Space.lg),
+        for (final line in lines) ...[
+          _LineRow(
+            line: line,
+            design: designBeamLineWithLoads(
+              model,
+              line,
+              columnWidthM: model.columnSideM,
+            ),
+            onTap: () => Navigator.of(context).push(
+              appRoute<void>((_) => BeamLineScreen(line: line, model: model)),
+            ),
+          ),
+          const SizedBox(height: Space.sm),
+        ],
       ],
     );
   }

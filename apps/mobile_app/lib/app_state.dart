@@ -700,6 +700,13 @@ class AppState {
   /// app, not a number of his building. A project that still carries one - every
   /// project written before the setting moved - seeds the session the first
   /// time, so his choice is not lost by the move.
+  /// The fire period the open project set, or null when it set none. Null is
+  /// not two hours: it is "nobody set it", and the beam verdict has a word for
+  /// that which no screen could reach while every design was fed the app's own
+  /// two hours.
+  double? get projectFireHours =>
+      project?.value<num>('cover', 'fireHours')?.toDouble();
+
   void adoptStoredTheme() {
     final stored =
         AppSettings.instance['theme'] ?? project?.value<String>('app', 'theme');
