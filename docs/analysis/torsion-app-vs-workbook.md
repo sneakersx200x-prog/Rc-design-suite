@@ -24,7 +24,11 @@ q_u = 0.8332 N/mm2 (his Beams row 8), T = 5.00 kN.m, equilibrium torsion.
 
 ## What this means when comparing the two
 
-1. **A_sl has no counterpart in his sheet.** The `Beams` sheet has a column
+1. **A_sl has no counterpart in his sheet, and the sheet asks for it.** It carries a
+   300 mm perimeter-spacing input for the longitudinal torsion bars
+   (`Inputs!C723`) and computes `A_sl = 0` in the Beams sheet: the input is there
+   and the result is nothing. Eq. 4-63 sets the minimum A_sl for a section with
+   torsion, so a beam there carries no longitudinal torsion steel at all. The `Beams` sheet has a column
    labelled longitudinal (`DN`), but it compares the *stirrup* minimum
    `b/(6 f_yst)` with `A_str/s`; it never forms `A_sl` from Eq. 4-63. A beam with
    torsion in his workbook therefore prints stirrups and no longitudinal

@@ -11,6 +11,8 @@
 // transcribed for every element. A bar length that quietly carried a guessed Ld
 // would be worse than a bar length that says it stops at the support.
 
+import 'torsion_engine.dart';
+
 class BarChoice {
   const BarChoice({
     required this.mark,
@@ -34,6 +36,79 @@ class BarChoice {
 
   String get label => '$count T${diameterMm.toStringAsFixed(0)}';
 }
+
+/// A beam's whole schedule, in one place, so the screen, the PDF and the test
+/// read the same list: the bottom bars, the top bars, and — when the beam
+/// carries torsion — the closed stirrup and the longitudinal torsion bars.
+///
+/// A test holds this list to a rule that cannot be waved away: if a torsion
+/// design exists, its two marks must be in the schedule. A beam with torsion and
+/// a schedule without it fails there.
+List<BarChoice> beamBarSchedule({
+  required String name,
+  required double spanM,
+  required double asBottomMm2,
+  required double asTopMm2,
+  required double asMinMm2,
+  required List<double> bottomDiameters,
+  required List<double> topDiameters,
+  TorsionDesign? torsion,
+  int maxBars = 12,
+}) {
+  final rows = <BarChoice>[
+    chooseBars(
+      requiredMm2: asBottomMm2,
+      lengthM: spanM,
+      position: 'bottom',
+      mark: '$name-B1',
+      allowedMm: bottomDiameters,
+      maxBars: maxBars,
+    ),
+    chooseBars(
+      requiredMm2: asTopMm2 > asMinMm2 ? asTopMm2 : asMinMm2,
+      lengthM: spanM,
+      position: 'top over the support',
+      mark: '$name-T1',
+      allowedMm: topDiameters,
+      maxBars: maxBars,
+    ),
+  ];
+  final steel = torsion?.steel;
+  if (steel != null) {
+    rows.addAll(torsionBarChoices(steel: steel, markPrefix: name));
+  }
+  return rows;
+}
+
+/// The torsion items as schedule rows: the closed stirrup and the longitudinal
+/// torsion bars, each its own mark. They are separate rows because they are
+/// separate steel: the closed stirrup is not the shear stirrup, and the
+/// longitudinal torsion bars are added to the bending steel, not merged into it.
+List<BarChoice> torsionBarChoices({
+  required TorsionSteel steel,
+  required String markPrefix,
+}) => [
+  BarChoice(
+    mark: '$markPrefix-S2',
+    count: steel.stirrupCount.round(),
+    diameterMm: steel.stirrupBarMm,
+    areaMm2: steel.providedAstrMm2PerMm * steel.spacingMm,
+    requiredMm2: steel.asvTotalMm2PerMm * steel.spacingMm,
+    lengthM: steel.stirrupLengthM,
+    weightKg: steel.stirrupKg,
+    position: 'torsion, closed stirrup with 135 deg hooks',
+  ),
+  BarChoice(
+    mark: '$markPrefix-T2',
+    count: steel.longBarCount.round(),
+    diameterMm: steel.longBarMm,
+    areaMm2: steel.providedAslMm2,
+    requiredMm2: steel.aslMm2,
+    lengthM: steel.longBarLengthM,
+    weightKg: steel.longBarKg,
+    position: 'torsion, longitudinal around the perimeter',
+  ),
+];
 
 /// The diameters a family may design with, from his own Inputs sheet. His sheet
 /// fixes one diameter per position and lets the count move; a diameter he never

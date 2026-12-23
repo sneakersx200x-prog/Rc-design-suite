@@ -2,6 +2,8 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import '../beam_bars.dart';
+import '../torsion_engine.dart';
+import '../torsion_screen.dart';
 import '../beam_design.dart';
 import 'report_fonts.dart';
 import 'report_shell.dart';
@@ -20,6 +22,7 @@ class BeamPdfReport {
     required this.design,
     this.member = 'Beam',
     this.isDemo = true,
+    this.torsion,
   });
 
   final String projectName;
@@ -29,6 +32,12 @@ class BeamPdfReport {
   final BeamDesign design;
   final String member;
   final bool isDemo;
+
+  /// The torsion design for this line, when it carries any. The section prints
+  /// from the same rows the screen shows, so the sheet and the screen cannot
+  /// print different numbers, and the closing line that counts how many of them
+  /// are verified comes with it.
+  final TorsionDesign? torsion;
 
   /// The strings that state a diameter, a cover or a section, in one place, so
   /// the strip, the note and the drawing cannot disagree: they all read this.
@@ -269,6 +278,20 @@ class BeamPdfReport {
           ),
         ]),
         pw.SizedBox(height: 8),
+        if (torsion != null) ...[
+          pw.SizedBox(height: 8),
+          ReportShell.section(f, 'TORSION', [
+            for (final r in torsionCardRows(torsion!))
+              ReportShell.row(
+                f,
+                r.label,
+                r.value,
+                '',
+                r.source.isEmpty ? r.note : r.source,
+                r.badge.isEmpty ? 'WORKBOOK' : r.badge,
+              ),
+          ]),
+        ],
         ReportShell.section(f, 'FIRE, AND WHAT GOVERNED THE SECTION', [
           _quote(
             f,

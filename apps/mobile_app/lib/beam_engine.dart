@@ -185,6 +185,9 @@ BeamResult designBeam({
             stirrupBarMm: torsionStirrupBar > 0
                 ? torsionStirrupBar
                 : stirrupBar,
+            // The torsion steel is counted over the span the row was given, so
+            // the row carries a count and a weight, not only an area.
+            regionLengthM: clearSpanM,
           ),
         )
       : null;

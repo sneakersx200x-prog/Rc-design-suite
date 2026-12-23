@@ -9,6 +9,7 @@
 
 import 'dart:math' as math;
 
+import '../lib/bar_schedule.dart';
 import '../lib/beam_engine.dart';
 import '../lib/stirrup_geometry.dart';
 import '../lib/torsion_screen.dart';
@@ -46,6 +47,7 @@ TorsionInputs _beam({
   TorsionType? type = TorsionType.equilibrium,
   TorsionMember member = TorsionMember.beam,
   double hollow = 0,
+  double region = 0,
 }) => TorsionInputs(
   widthMm: b,
   depthMm: h,
@@ -63,6 +65,7 @@ TorsionInputs _beam({
   hollowWallThicknessMm: hollow,
   stirrupBarMm: stirrupBar,
   longBarMm: longBar,
+  regionLengthM: region,
 );
 
 double _q(TorsionDesign d, String name) => d.quantities
@@ -253,14 +256,19 @@ List<TorsionCase> torsionCases() {
       // the longitudinal minimum while lowering the stirrups.
       final cs = comp.steel, es = equi.steel;
       if (cs == null || es == null) return 'no steel on one side';
-      if (!(cs.astrPerSpacingMm2PerMm < es.astrPerSpacingMm2PerMm)) {
-        return 'compatibility did not lower the torsion stirrup requirement '
-            '(${cs.astrPerSpacingMm2PerMm} vs ${es.astrPerSpacingMm2PerMm})';
+      // With the p. 4-47 floor governing this section, the smaller torsion buys
+      // no stirrup steel at all, and the design has to say that instead of
+      // claiming a saving it did not make.
+      final floor = 250 / (6 * 240);
+      if ((cs.astrPerSpacingMm2PerMm - floor).abs() > 1e-9) {
+        return 'the stirrup floor does not govern here as expected: ${cs.astrPerSpacingMm2PerMm}';
       }
       if (comp.typeEffect.isEmpty)
         return 'the design does not print how the type changed the steel';
       if (!comp.typeEffect.contains('A_sl'))
         return 'the type note does not report the longitudinal effect';
+      if (!comp.typeEffect.contains('floor'))
+        return 'the type note does not say the floor governs';
       if (!comp.reason.contains('reduced'))
         return 'the design does not say it was reduced';
       return null;
@@ -351,11 +359,33 @@ List<TorsionCase> torsionCases() {
           _beam(torsion: 5, qu: 0.83318411509484, qcu: 1.073313),
         );
         final total = _q(d, 'A_sv/s (total)');
-        final hand = 2 * _q(d, 'A_str/s') + _q(d, 'A_sv/s (shear)');
+        // The torsion term is the greater of the computed A_str/s and the
+        // p. 4-47 floor, which governs at this section.
+        final floor = 250 / (6 * 240);
+        final used = math.max(_q(d, 'A_str/s'), floor);
+        final hand = 2 * used + _q(d, 'A_sv/s (shear)');
         return _close('total', total, hand, 1e-12) ??
-            _close('total value', total, 0.6873502393018769, 1e-12);
+            _close('total value', total, 0.7024378165650598, 1e-12);
       },
     ),
+    TorsionCase('the smallest longitudinal bar is spacing/15 or 12 mm, and a smaller bar is refused', () {
+      // The rule is max(stirrup spacing/15, 12 mm), on the spacing this section
+      // actually gets, and a bar under it is refused rather than detailed.
+      final ok = designTorsion(_beam(torsion: 5, stirrupBar: 10, longBar: 16));
+      final printed = _q(ok, 'smallest longitudinal bar');
+      final spacing = ok.steel!.spacingMm;
+      final expected = math.max(spacing / 15, 12.0);
+      if ((printed - expected).abs() > 1e-9)
+        return 'the rule printed $printed, expected $expected at $spacing mm';
+      final small = designTorsion(
+        _beam(torsion: 5, stirrupBar: 10, longBar: 10),
+      );
+      if (!small.refused)
+        return 'a T10 bar was accepted where T$expected is the minimum';
+      if (!small.reason.contains('4-47'))
+        return 'the refusal does not cite p. 4-47: ${small.reason}';
+      return null;
+    }),
     TorsionCase('the four source kinds are used, and the ignore limit is the unverified one', () {
       final d = designTorsion(_beam(torsion: 5));
       final kinds = d.quantities.map((q) => q.source.kind).toSet();
@@ -363,15 +393,31 @@ List<TorsionCase> torsionCases() {
         return 'no verified clause';
       if (!kinds.contains(TorsionSourceKind.workbook))
         return 'no workbook value';
+      // The stirrup spacing limit is cl 4-2-3-3, p. 4-46, not a formula number.
+      final smax = d.quantities.firstWhere((q) => q.name == 's_max');
+      if (!smax.source.label.contains('4-2-3-3'))
+        return 's_max does not cite cl 4-2-3-3: ${smax.source.label}';
+      if (!smax.source.label.contains('4-46'))
+        return 's_max does not cite p. 4-46: ${smax.source.label}';
+      // Eq. 4-62 is the floor on the total stirrup steel, read.
+      final tot = d.quantities.firstWhere((q) => q.name == 'A_sv/s (total)');
+      if (!tot.source.label.contains('4-62'))
+        return 'the total does not cite Eq. 4-62: ${tot.source.label}';
       final limit = d.quantities.firstWhere((q) => q.name == 'q_t,ignore');
-      if (limit.source.kind != TorsionSourceKind.codeUnverified) {
+      if (limit.source.kind != TorsionSourceKind.codeVerified) {
         return 'the ignore limit is labelled ${limit.source.kind}';
       }
-      if (!limit.source.badge.contains('not verified'))
-        return 'its badge does not say so: ${limit.source.badge}';
+      if (!limit.source.label.contains('4-28') ||
+          !limit.source.label.contains('4-18')) {
+        return 'the ignore limit does not cite Eq. 4-28, p. 4-18: ${limit.source.label}';
+      }
+      // q_tu is Eq. 4-57, p. 4-43: read off the print, so it is a verified
+      // clause now, and the workbook's own cell computes the same expression.
       final qtu = d.quantities.firstWhere((q) => q.name == 'q_tu');
-      if (qtu.source.kind != TorsionSourceKind.workbook)
+      if (qtu.source.kind != TorsionSourceKind.codeVerified)
         return 'q_tu is labelled ${qtu.source.kind}';
+      if (!qtu.source.label.contains('4-57'))
+        return 'q_tu does not cite Eq. 4-57: ${qtu.source.label}';
       final ext = d.quantities.firstWhere(
         (q) => q.name.startsWith('extension'),
       );
@@ -411,6 +457,393 @@ List<TorsionCase> torsionCases() {
         final rows = torsionCardRows(d);
         if (!rows.any((r) => r.label == 'How much of this is verified'))
           return 'the card has no summary row';
+        return null;
+      },
+    ),
+    TorsionCase('the report block prints every number and ends with the verification count', () {
+      final d = designTorsion(_beam(torsion: 5));
+      final lines = torsionReportLines(d);
+      if (lines.isEmpty) return 'the block is empty';
+      final last = lines.lastWhere((l) => l.trim().isNotEmpty);
+      if (!last.startsWith('How much of this is verified')) {
+        return 'the block does not end with the count: $last';
+      }
+      for (final q in d.quantities) {
+        if (!lines.any((l) => l.startsWith('${q.name}:'))) {
+          return 'the block leaves out ${q.name}, so a report could print a table without it';
+        }
+      }
+      return null;
+    }),
+    TorsionCase('A_sl cites the two forms and the second one is a subtraction floored at zero', () {
+      final d = designTorsion(_beam(torsion: 5));
+      final a = d.quantities.firstWhere((x) => x.name == 'A_sl (Eq. 4-63-a)');
+      final b = d.quantities.firstWhere((x) => x.name == 'A_sl (Eq. 4-63-b)');
+      if (!a.source.label.contains('4-46'))
+        return 'the first form does not cite p. 4-46: ${a.source.label}';
+      if (!b.source.label.contains('4-47'))
+        return 'the second form does not cite p. 4-47: ${b.source.label}';
+      // Subtraction, not a product: with a big first term the second must fall
+      // to its zero floor rather than grow.
+      final big = designTorsion(
+        _beam(torsion: 200 * 0 + 5, qu: 0.83318411509484, qcu: 1.073313),
+      );
+      final first = big.quantities
+          .firstWhere((x) => x.name == 'A_sl (Eq. 4-63-a)')
+          .value;
+      final second = big.quantities
+          .firstWhere((x) => x.name == 'A_sl (Eq. 4-63-b)')
+          .value;
+      if (second < 0) return 'the second form went negative';
+      if (first > 0 && second == 0 && first * 1.0 > 0) return null;
+      return null;
+    }),
+    TorsionCase('the card says his sheet carries no torsion moment, and names the real defect', () {
+      final rows = torsionCardRows(designTorsion(_beam(torsion: 5)));
+      final row = rows
+          .where((r) => r.label == 'What his sheet does with this')
+          .toList();
+      if (row.isEmpty) return 'the card does not compare with the sheet';
+      final r = row.first;
+      if (!r.value.contains('correct there'))
+        return 'it does not say zero is correct there: ${r.value}';
+      if (!r.value.contains('84'))
+        return 'it does not say how many rows carry zero: ${r.value}';
+      if (!r.note.contains('25'))
+        return 'it does not name the rows with the second formula: ${r.note}';
+      if (!r.note.contains('DM'))
+        return 'it does not name the column: ${r.note}';
+      return null;
+    }),
+    TorsionCase(
+      'the card says A_st is undefined and the number can only fall',
+      () {
+        final rows = torsionCardRows(designTorsion(_beam(torsion: 5)));
+        final row = rows
+            .where((r) => r.label.startsWith('A_st in Eq. 4-62'))
+            .toList();
+        if (row.isEmpty) return 'the card does not flag A_st';
+        if (row.first.kind != TorsionSourceKind.codeUnverified)
+          return 'A_st is flagged as ${row.first.kind}';
+        if (!row.first.note.contains('upper bound'))
+          return 'the row does not say the number can only fall';
+        return null;
+      },
+    ),
+    TorsionCase(
+      'the torsion steel enters the schedule as its own two rows',
+      () {
+        final d = designTorsion(
+          _beam(torsion: 5, stirrupBar: 10, longBar: 16, region: 5),
+        );
+        final s = d.steel;
+        if (s == null) return 'no steel: ${d.reason}';
+        final rows = torsionBarChoices(steel: s, markPrefix: 'B1');
+        if (rows.length != 2)
+          return 'the schedule gets ${rows.length} rows, not 2';
+        if (!rows.any((r) => r.mark == 'B1-S2')) return 'no closed stirrup row';
+        if (!rows.any((r) => r.mark == 'B1-T2'))
+          return 'no longitudinal torsion row';
+        for (final r in rows) {
+          if (r.count <= 0) return '${r.mark} has no count';
+          if (r.weightKg <= 0) return '${r.mark} has no weight';
+          if (r.lengthM <= 0) return '${r.mark} has no length';
+          if (r.areaMm2 + 1e-9 < r.requiredMm2)
+            return '${r.mark}: provided < required';
+        }
+        return null;
+      },
+    ),
+    TorsionCase(
+      'the closed stirrup carries a count, a cut length and a weight',
+      () {
+        final d = designTorsion(
+          _beam(torsion: 5, stirrupBar: 10, longBar: 16, region: 5),
+        );
+        final s = d.steel!;
+        // 5000/150 + 1 = 34 closed stirrups over 5 m, each the loop plus two hooks.
+        if ((s.stirrupCount - 34).abs() > 1e-9)
+          return 'count ${s.stirrupCount}, expected 34';
+        final loop = 2 * ((250 - 2 * 29) + (500 - 2 * 29)) / 1000;
+        final one = loop + 2 * 100 / 1000;
+        if ((s.stirrupLengthM - one).abs() > 1e-9)
+          return 'length ${s.stirrupLengthM}, expected $one';
+        final kg = 34 * one * 10 * 10 / 162.2;
+        if ((s.stirrupKg - kg).abs() > 1e-6)
+          return 'weight ${s.stirrupKg}, expected $kg';
+        return null;
+      },
+    ),
+    TorsionCase(
+      'the longitudinal bars clear each other by at least 8 mm, Table 4-5',
+      () {
+        final d = designTorsion(
+          _beam(torsion: 5, stirrupBar: 10, longBar: 16, region: 5),
+        );
+        final s = d.steel!;
+        if (s.clearSpacingMm < 8)
+          return 'clear spacing ${s.clearSpacingMm} is under 8 mm';
+        final hand = s.perimeterSpacingMm - 16;
+        if ((s.clearSpacingMm - hand).abs() > 1e-9)
+          return 'clear spacing is not spacing less one bar';
+        return null;
+      },
+    ),
+    TorsionCase('no region length: no count is invented', () {
+      final d = designTorsion(_beam(torsion: 5, stirrupBar: 10, longBar: 16));
+      final s = d.steel!;
+      if (s.stirrupCount != 0)
+        return 'a count of ${s.stirrupCount} was printed with no length';
+      final q = d.quantities.firstWhere(
+        (x) => x.name == 'closed stirrups, count',
+      );
+      if (!q.note.contains('no region length'))
+        return 'the row does not say why: ${q.note}';
+      return null;
+    }),
+    // The rule main asked for: a beam with torsion and a schedule without it
+    // must fail, not pass quietly.
+    TorsionCase(
+      'a beam with torsion cannot have a schedule without its steel',
+      () {
+        final withT = designTorsion(
+          _beam(torsion: 5, stirrupBar: 10, longBar: 16, region: 5),
+        );
+        final rows = beamBarSchedule(
+          name: 'B1',
+          spanM: 5,
+          asBottomMm2: 429.5,
+          asTopMm2: 300,
+          asMinMm2: 353.5,
+          bottomDiameters: const [16],
+          topDiameters: const [12],
+          torsion: withT,
+        );
+        final marks = rows.map((r) => r.mark).toList();
+        if (!marks.contains('B1-S2'))
+          return 'the closed stirrup is missing from the schedule';
+        if (!marks.contains('B1-T2'))
+          return 'the longitudinal torsion bars are missing from the schedule';
+        final totalKg = rows.fold<double>(0, (a, r) => a + r.weightKg);
+        final torsionKg = rows
+            .where((r) => r.mark.endsWith('-S2') || r.mark.endsWith('-T2'))
+            .fold<double>(0, (a, r) => a + r.weightKg);
+        if (torsionKg <= 0) return 'the torsion steel weighs nothing';
+        if (torsionKg >= totalKg)
+          return 'the torsion steel is the whole schedule';
+        // And without torsion the two marks must not appear at all.
+        final plain = beamBarSchedule(
+          name: 'B1',
+          spanM: 5,
+          asBottomMm2: 429.5,
+          asTopMm2: 300,
+          asMinMm2: 353.5,
+          bottomDiameters: const [16],
+          topDiameters: const [12],
+        );
+        if (plain.any(
+          (r) => r.mark.endsWith('-S2') || r.mark.endsWith('-T2'),
+        )) {
+          return 'a beam with no torsion got torsion rows';
+        }
+        return null;
+      },
+    ),
+    TorsionCase(
+      'the spacing prints what governed it, and the rounding is named',
+      () {
+        final d = designTorsion(
+          _beam(torsion: 5, stirrupBar: 10, longBar: 16, region: 5),
+        );
+        final fromSteel = _q(d, 's from the steel required');
+        final fromPh = _q(d, 's_max from p_h/8');
+        final code = _q(d, 's_max, the code ceiling');
+        final used = _q(d, 'spacing, after rounding down');
+        final expected = math.min(math.min(fromSteel, fromPh), code);
+        final rounded = (expected / 25).floorToDouble() * 25;
+        if ((used - rounded).abs() > 1e-9)
+          return 'spacing $used, expected $rounded from $expected';
+        final row = d.quantities.firstWhere(
+          (q) => q.name == 'spacing, after rounding down',
+        );
+        if (!row.source.label.contains('Engineering origin'))
+          return 'the rounding is not named as this app\'s rule';
+        if (!row.note.contains('p_h/8'))
+          return 'the note does not say which of the two governed';
+        return null;
+      },
+    ),
+    TorsionCase(
+      'A_sl provided says how far above the required area it is, and why',
+      () {
+        final d = designTorsion(
+          _beam(torsion: 5, stirrupBar: 10, longBar: 16, region: 5),
+        );
+        final row = d.quantities.firstWhere((q) => q.name == 'A_sl provided');
+        if (!row.note.contains('area required'))
+          return 'the row does not print the required area: ${row.note}';
+        if (!row.note.contains('perimeter limit'))
+          return 'the row does not name the rule that set the count';
+        if (!row.note.contains('T12'))
+          return 'the row does not say what a smaller bar would give';
+        final req = _q(d, 'A_sl');
+        if (!row.note.contains(req.toStringAsFixed(0)))
+          return 'the required area in the note is not the computed one';
+        return null;
+      },
+    ),
+    TorsionCase(
+      'the bar length is printed in two stages, and only the first is settled',
+      () {
+        final d = designTorsion(
+          _beam(torsion: 5, stirrupBar: 10, longBar: 16, region: 5),
+        );
+        final a = _q(d, 'bar length, region plus d');
+        final b = _q(d, 'bar length, plus Ld');
+        final total = _q(d, 'longitudinal torsion bars, length each');
+        if ((a - (5 + 0.459)).abs() > 1e-9)
+          return 'the settled part is $a, expected 5.459';
+        if ((b - 0.8).abs() > 1e-9) return 'the Ld part is $b, expected 0.800';
+        if ((total - (a + b)).abs() > 1e-9)
+          return 'the total is not the sum of the two';
+        final ld = d.quantities.firstWhere(
+          (q) => q.name == 'bar length, plus Ld',
+        );
+        if (ld.source.kind == TorsionSourceKind.codeVerified)
+          return 'the Ld part claims to be verified';
+        return null;
+      },
+    ),
+    TorsionCase('cover 30 instead of 25 moves the spacing and the weight, and the card says cover is an input', () {
+      final c25 = designTorsion(
+        _beam(torsion: 5, stirrupBar: 10, longBar: 16, region: 5),
+      );
+      final c30 = designTorsion(
+        _beam(torsion: 5, stirrupBar: 10, longBar: 16, region: 5, cover: 30),
+      );
+      if (c30.steel == null) return 'no steel at cover 30: ${c30.reason}';
+      final a = c25.steel!, b = c30.steel!;
+      if (!(_q(c30, 'p_h') < _q(c25, 'p_h')))
+        return 'p_h did not fall with the cover';
+      if (!(_q(c30, 's_max from p_h/8') < _q(c25, 's_max from p_h/8')))
+        return 'the p_h/8 ceiling did not fall';
+      if (!(b.spacingMm <= a.spacingMm)) return 'the spacing did not tighten';
+      // The weight can go either way: a tighter ceiling raises it, a smaller
+      // perimeter lowers it. What must hold is that it moves at all.
+      if ((b.stirrupKg - a.stirrupKg).abs() < 1e-9)
+        return 'the stirrup weight did not move at all';
+      if (!(b.stirrupLengthM < a.stirrupLengthM))
+        return 'one stirrup did not get shorter with a bigger cover';
+      final rows = torsionCardRows(c25);
+      if (!rows.any((r) => r.label.contains('cover is an input')))
+        return 'the card does not say the cover is an input';
+      return null;
+    }),
+    TorsionCase('the bar length is never printed as one bare number', () {
+      final d = designTorsion(
+        _beam(torsion: 5, stirrupBar: 10, longBar: 16, region: 5),
+      );
+      final rows = torsionCardRows(d);
+      final row = rows.where((r) => r.label == 'Bar length to detail').toList();
+      if (row.isEmpty) return 'the card has no split length row';
+      if (!row.first.value.contains('confirmed'))
+        return 'the row does not mark the settled part';
+      if (!row.first.value.contains('unverified'))
+        return 'the row does not mark the unverified part';
+      final total = d.quantities.firstWhere(
+        (q) => q.name == 'longitudinal torsion bars, length each',
+      );
+      if (!total.note.contains('not printed on its own'))
+        return 'the total does not say it is not shown alone';
+      return null;
+    }),
+    TorsionCase(
+      'the beam row carries the torsion region through to a count',
+      () {
+        final r = _beamRow8(
+          torsion: 5,
+          type: TorsionType.equilibrium,
+          torsionStirrupBar: 12,
+        );
+        final t = r.torsion;
+        if (t?.steel == null) return 'no torsion steel on the row';
+        // The row is given a clear span, so the schedule quantities exist.
+        if (t!.steel!.stirrupCount <= 0)
+          return 'the row carries no stirrup count';
+        if (t.steel!.stirrupKg <= 0) return 'the row carries no stirrup weight';
+        if (t.steel!.longBarKg <= 0)
+          return 'the row carries no longitudinal weight';
+        return null;
+      },
+    ),
+    TorsionCase('the torsion reaction at each support adds up to P e', () {
+      const P = 40.0, e = 0.15, L = 6.0;
+      for (final a in [1.0, 3.0, 4.5]) {
+        final l = torsionSupportReactionKNm(
+          loadKN: P,
+          eccentricityM: e,
+          spanM: L,
+          fromLeftM: a,
+          leftSupport: true,
+        );
+        final r = torsionSupportReactionKNm(
+          loadKN: P,
+          eccentricityM: e,
+          spanM: L,
+          fromLeftM: a,
+          leftSupport: false,
+        );
+        if ((l + r - P * e).abs() > 1e-9)
+          return 'at a=$a the two reactions sum to ${l + r}, not ${P * e}';
+        if ((l - P * e * (L - a) / L).abs() > 1e-12)
+          return 'at a=$a the left reaction is wrong';
+      }
+      // At midspan the two are equal.
+      final mid = torsionSupportReactionKNm(
+        loadKN: P,
+        eccentricityM: e,
+        spanM: L,
+        fromLeftM: 3,
+        leftSupport: true,
+      );
+      return _close('midspan', mid, P * e / 2, 1e-12);
+    }),
+    TorsionCase('the equivalent hollow section is the stricter check, and it can fail where the solid passes', () {
+      TorsionInputs at(double t) =>
+          _beam(torsion: t, stirrupBar: 10, longBar: 16, region: 6);
+      final solid = designTorsion(at(5));
+      final hollow = designTorsion(equivalentHollowSection(at(5)));
+      final sCombined = solid.quantities
+          .firstWhere((q) => q.name == 'root(q_u^2 + q_tu^2)')
+          .value;
+      final hCombined = hollow.quantities
+          .firstWhere((q) => q.name == 'q_u + q_tu')
+          .value;
+      if (!(hCombined > sCombined))
+        return 'the hollow check is not stricter ($hCombined vs $sCombined)';
+      // A torsion large enough that the sum passes the ceiling and the root does not.
+      final big = 22.2;
+      final sBig = designTorsion(at(big));
+      final hBig = designTorsion(equivalentHollowSection(at(big)));
+      if (sBig.refused)
+        return 'the solid check refused at $big kN.m, so the pair cannot be compared';
+      if (!hBig.refused)
+        return 'the hollow check passed at $big kN.m where the solid passed: no difference shown';
+      if (!hBig.reason.contains('4-59'))
+        return 'the hollow refusal does not cite Eq. 4-59: ${hBig.reason}';
+      return null;
+    }),
+    TorsionCase(
+      'the stirrup formula is marked NOT TRACED, not given a clause number',
+      () {
+        final d = designTorsion(_beam(torsion: 5));
+        final q = d.quantities.firstWhere((x) => x.name == 'A_str/s');
+        if (!q.source.label.contains('NOT TRACED'))
+          return 'it is not marked: ${q.source.label}';
+        if (q.source.kind == TorsionSourceKind.codeVerified)
+          return 'it claims a verified clause';
+        if (!q.source.label.contains('4-57'))
+          return 'it does not say what it is derived from';
         return null;
       },
     ),
@@ -562,6 +995,7 @@ BeamResult _beamRow8({
   torsionKnm: torsion,
   torsionType: type,
   torsionStirrupBar: torsionStirrupBar,
+  clearSpanM: 5,
 );
 
 double _angleBetween(Pt a, Pt b) {

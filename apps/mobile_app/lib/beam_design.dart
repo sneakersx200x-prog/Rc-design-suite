@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'k_limits.dart';
 
 import 'beam_engine.dart';
+import 'torsion_engine.dart';
 import 'cover_inputs.dart';
 import 'continuous_beam.dart';
 
@@ -33,6 +34,10 @@ class BeamDesignInputs {
     this.shearOverrideKN = 0,
     this.momentOverrideKNm = 0,
     this.hoggingOverrideKNm = 0,
+    this.torsionKNm = 0,
+    this.torsionType,
+    this.torsionWallMm = 0,
+    this.torsionLongBarMm = 16,
   });
 
   final double widthMm, fcu, fy, coverMm, bottomBarMm, topBarMm, stirrupMm;
@@ -70,6 +75,18 @@ class BeamDesignInputs {
 
   /// The hogging the top steel is sized for, from the same envelope.
   final double hoggingOverrideKNm;
+
+  /// The torsion this beam carries, kN.m, and which kind it is. The section is
+  /// chosen with it, not designed first and checked after: a section that cannot
+  /// carry the torsion is not a candidate at all.
+  final double torsionKNm;
+  final TorsionType? torsionType;
+
+  /// A hollow section's wall thickness, mm. Zero is a solid section.
+  final double torsionWallMm;
+
+  /// The diameter of the additional longitudinal torsion bars.
+  final double torsionLongBarMm;
 }
 
 class BeamDesign {
@@ -246,6 +263,12 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
 
   final hisDepth = hisDepthMm();
 
+  // The length over which the torsion steel is counted: the longest span on the
+  // line, because that is where a torsion moment has the most length to run.
+  final torsionRegionM = result.spans.isEmpty
+      ? 0.0
+      : result.spans.map((s) => s.lengthM).reduce(math.max);
+
   // A stirrup spacing below this is not a design, it is a section that is too
   // small. 75 mm is engineering judgement, not a code value, and the screen
   // says so.
@@ -312,6 +335,12 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
           flangeWidth: inp.flangeWidthMm,
           stirrupLegs: legs,
           stirrupBar: bar,
+          torsionKnm: inp.torsionKNm,
+          torsionType: inp.torsionType,
+          torsionStirrupBar: bar,
+          torsionLongBarMm: inp.torsionLongBarMm,
+          hollowWallMm: inp.torsionWallMm,
+          clearSpanM: torsionRegionM,
         );
         final spacing = r.sSupport > 0 ? r.sSupport : r.sMax;
         // When the concrete alone cannot carry the shear, the stirrups are
@@ -320,6 +349,13 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
         // not a margin, so a section that needs stirrups is detailed with at
         // least T10. It is a detailing rule of this app, not a code clause.
         if (r.q > r.qcu && bar < 10) continue;
+        // A section that cannot carry the torsion is not a candidate.
+        if (inp.torsionKNm > 0 &&
+            (r.torsion == null ||
+                r.torsion!.refused ||
+                r.torsion!.steel == null)) {
+          continue;
+        }
         if (r.muLimTop >= mu && spacing >= minBuildableSpacingMm) {
           return (true, r, depth, w, legs, bar);
         }

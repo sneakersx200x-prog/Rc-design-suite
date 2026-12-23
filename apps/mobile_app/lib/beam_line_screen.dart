@@ -116,6 +116,7 @@ class BeamLineScreen extends StatelessWidget {
         fy: lineDesign.inputs.fy,
         fys: 240,
         torsionKNm: torsionKNm,
+        regionLengthM: line.beams.first.spanM,
         shearStressMpa: d.qMPa,
         shearConcreteMpa: d.qcuMPa,
         type: torsionType,
