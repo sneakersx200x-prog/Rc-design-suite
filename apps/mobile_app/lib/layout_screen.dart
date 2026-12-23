@@ -1469,7 +1469,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
       // Three conditions on the slab, kept apart because they are three clauses:
       // Eq 4-82 for the bending, the a/divisor minimum of chapter six, and the
       // L/t of table (4-10) that decides whether a deflection calculation can be
-      // dropped. cl. 4-4-1-(d) sends the minimum thickness back to chapter six,
+      // dropped. cl. 4-3-1-3(d) sends the minimum thickness back to chapter six,
       // so the table does not stand in place of the other two.
       SectionLabel(
         tr('THICKNESS: THREE CONDITIONS'),
@@ -1477,18 +1477,18 @@ class _LayoutScreenState extends State<LayoutScreen> {
       ),
       const SizedBox(height: 6),
       _condition(
-        tr('cl 4-4-1-3 · table (4-10), L/t at fy = 420'),
+        tr('cl 4-3-1-3 · table (4-10), L/t at fy = 420'),
         s.worstWaiverMm > 0
             ? '${s.worstWaiverMm.toStringAsFixed(0)} mm'
             : tr('not applicable'),
         s.waiverFyCorrectionPending
             ? tr(
-                'cl 4-4-1-3(b) prints divide; applied as a multiplier (division reverses the direction) - REVIEW',
+                'cl 4-3-1-3(b) prints divide; applied as a multiplier (division reverses the direction) - REVIEW',
               )
             : s.anyOutsideWaiver
             ? tr('a panel is outside the table: the deflection is calculated')
             : (s.input.slabThicknessMm ?? 0) >= s.worstWaiverMm
-            ? tr('within cl 4-4-1-3 (L/t): this thickness carries it')
+            ? tr('within cl 4-3-1-3 (L/t): this thickness carries it')
             : trf(
                 '{0} mm carries it without a deflection calculation; at {1} mm the deflection is calculated',
                 [
