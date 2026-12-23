@@ -378,17 +378,14 @@ class _RibbedScreenState extends State<RibbedScreen> {
   /// under a list of warnings is a warning nobody reads, so the first is
   /// printed and the rest open on a tap.
   List<String> _orderedCaveats(RibbedPanelDesign d) {
-    final sumSentence = !d.oneWay && d.moments!.sum < 1
-        ? 'alpha + beta = ${d.moments!.sum.toStringAsFixed(3)}: the two '
-              'directions are designed for '
-              '${(d.moments!.sum * 100).toStringAsFixed(1)}% of w\u00b7L\u00b2/8. '
-              'Clauses 6-2-2-1 to 6-2-2-4 were read in full: the code gives no '
-              'note on where the remainder goes.'
-        : null;
+    // There is no shortfall to report when alpha + beta is under one: table
+    // (6-1) p.6-8 prints 0.69 to 0.93, and the two directions are designed for
+    // M1 = alpha w a^2/8 and M2 = beta w b^2/8 on two different spans, not for
+    // two shares of one w L^2/8. A warning that added them and called the rest
+    // missing sent a reader looking for a load the code never claimed.
     final span = d.spanCheck?.caveat;
     return <String>[
       if (span != null) span,
-      if (sumSentence != null) sumSentence,
       for (final c in d.caveats)
         if (c != span) c,
     ];

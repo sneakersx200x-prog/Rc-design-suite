@@ -12,6 +12,7 @@
 #
 # verified
 4-2-2-3
+6-3-1-8
 
 # workbook - copied from a cell in his workbook, not read from the code
 #   number | cell. A number here is the workbook's claim, not this
@@ -25,12 +26,10 @@
 4-11 | الرئيسية Home!A110
 4-12 | الرئيسية Home!A110
 4-13 | الرئيسية Home!A110
-4-18 | المدخلات Inputs!A870
 4-19 | المدخلات Inputs!I180
 4-2-1 | المدخلات Inputs!I526
 4-2-2 | المدخلات Inputs!I917
 4-2-2-1 | كاب خوازيق Pile Cap!B105
-4-2-2-1-6 | QA Test Register!J5580
 4-2-2-2 | المدخلات Inputs!I1150
 4-2-3-2 | المدخلات Inputs!I340
 4-2-3-3 | المدخلات Inputs!I704
@@ -51,26 +50,20 @@
 4-3-2 | الأعمدة Columns!A478
 4-3-4 | كاب خوازيق Pile Cap!A2
 4-30 | المدخلات Inputs!I187
-4-42 | الرئيسية Home!A107
 4-44 | المدخلات Inputs!I282
 4-46 | المدخلات Inputs!I276
 4-47 | المدخلات Inputs!I194
-4-49 | الرئيسية Home!A108
 4-50 | الرئيسية Home!A108
 4-51 | الرئيسية Home!A108
 4-52 | الرئيسية Home!A108
 4-53 | الرئيسية Home!A108
-4-54 | المدخلات Inputs!A380
 4-56 | المدخلات Inputs!A870
 4-57 | المدخلات Inputs!B183
 4-58 | المدخلات Inputs!B186
 4-59 | المدخلات Inputs!A329
-4-60 | المدخلات Inputs!K318
 4-61 | المدخلات Inputs!I189
 4-62 | المدخلات Inputs!I191
 4-63 | المدخلات Inputs!K217
-4-64 | المدخلات Inputs!A796
-4-65 | الرئيسية Home!A109
 4-66 | المدخلات Inputs!A1709
 4-67 | المدخلات Inputs!A143
 4-68 | المدخلات Inputs!B391
@@ -89,10 +82,8 @@
 4-83 | المدخلات Inputs!A143
 4-84 | المدخلات Inputs!A143
 6-1-3-8 | الكمرات Beams!EG96
-6-10 | المدخلات Inputs!A139
 6-12 | المدخلات Inputs!I1455
 6-12-1 | المدخلات Inputs!I2296
-6-13 | المدخلات Inputs!I305
 6-14 | المدخلات Inputs!A727
 6-15 | المدخلات Inputs!I487
 6-2-1-1-1 | QA Test Register!J5641
@@ -122,7 +113,6 @@
 6-3-1-8 | المدخلات Inputs!L313
 6-30 | المدخلات Inputs!L295
 6-33 | المدخلات Inputs!I253
-6-34 | QA Test Register!J5673
 6-38 | المدخلات Inputs!I264
 6-39 | المدخلات Inputs!B261
 6-4-2 | الرئيسية Home!A112
@@ -132,8 +122,6 @@
 6-4-6 | الرئيسية Home!A112
 6-4-7 | فحص هندسي Engineering QA!D105
 6-42 | الرئيسية Home!A112
-6-45 | المدخلات Inputs!A139
-6-46 | المدخلات Inputs!K267
 6-5-2-1-1 | QA Test Register!J5740
 6-5-2-1-1-1 | الرئيسية Home!A112
 6-5-2-1-2 | المدخلات Inputs!A296
@@ -143,13 +131,10 @@
 6-55 | المدخلات Inputs!A727
 6-56 | المدخلات Inputs!B310
 6-58 | الرئيسية Home!A112
-6-59 | المدخلات Inputs!A346
 6-6-2 | المدخلات Inputs!I794
 6-60 | المدخلات Inputs!I741
 6-61 | الحوائط Walls!A21
-6-62 | المدخلات Inputs!B482
 6-64 | المدخلات Inputs!I466
-6-69 | المدخلات Inputs!I2018
 6-7-1 | القواعد Footings!BG11
 6-7-1-1 | المدخلات Inputs!I2046
 6-7-1-2 | المدخلات Inputs!I2018
@@ -160,15 +145,11 @@
 6-7-4 | كاب خوازيق Pile Cap!A2
 6-7-4-4 | كاب خوازيق Pile Cap!B157
 6-7-5 | كاب خوازيق Pile Cap!B216
-6-78 | المدخلات Inputs!I503
 6-8-1-1 | المدخلات Inputs!I460
 6-8-3 | المدخلات Inputs!I453
-6-92 | المدخلات Inputs!I500
 6-93 | المدخلات Inputs!I495
 7-3-3-1 | كاب خوازيق Pile Cap!B235
 7-3-7-1 | قاعدة مشتركة Combined Footing!B244
-8-1-2-6 | الكمرات Beams!CK8
-8-1-2-6 | جداول Tables!A278
 
 # printed order - a number cited only to say what the print calls another
 #   clause. The 2025 book prints chapter-6 clauses with their groups reversed,
@@ -179,8 +160,7 @@
 
 # pending - cited by the app, not found in the workbook and not yet read against the code
 #   6-3-1-8 is the flange clause the index agent is confirming on p. 6-38; it
-#   moves to verified with its page when the text arrives, not before.
-6-3-1-8
+
 4-2-5-4-7
 4-3-1-3-2
 4-4-1

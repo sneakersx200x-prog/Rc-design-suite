@@ -87,7 +87,7 @@ def read_allow(path):
 # are pages of the print, and "Eq 4-71-b" is an equation, not a clause. Both
 # were counted as citations, which put five numbers on the pending list that
 # nobody could ever read as clauses.
-PAGE = re.compile(r"(?:\bp\.|\bpp\.|\bprinted\s*|\bpages?\b|\bto\s*)$", re.I)
+PAGE = re.compile(r"(?:\bp\.\s*|\bpp\.\s*|\bprinted\s*|\bpages?\s*|\bto\s*)$", re.I)
 EQ = re.compile(r"-[a-z]\b")
 
 
@@ -111,11 +111,83 @@ def citations_in(text):
                 yield m.group(0), number
 
 
+def selftest():
+    """The tool's own answers, against a list whose answers are known by hand.
+
+    Three faults in one night were all in this file and every one of them printed
+    a confident number: a citation read out of the tail of a longer one, a page
+    read as a clause, and a wrapped comment read as a group header that moved 139
+    numbers and reported zero. A checker that counts wrong makes every number
+    after it worthless, so its counts are pinned here rather than trusted.
+    """
+    import tempfile
+
+    allow = """# verified
+4-2-2-3
+# workbook - copied from a cell
+2-4-4-3-2-1 | Beams!CK8
+# printed order - the print calls another clause this
+6-8-4-1 | the printed number of clause 6-8-3-4
+# pending - cited, not read
+6-3-1-7
+"""
+    code = """// cl 4-2-2-3 is the punching clause
+// the workbook cell Beams!CK8 prints 2-4-4-3-2-1
+// 6-8-4-1 is what the print calls that clause
+// 6-3-1-7 holds the slenderness limit
+// and 6-3-1-7 again on the card
+// clause 6-2-1-2 is a real citation and its tail is not one
+// read on pages 6-64 to 6-68, and p.6-80
+// Eq 4-71-b gives the cracking moment
+// 9-9-9 exists nowhere
+"""
+    expected = {
+        "read in the code": 1,
+        "from a workbook cell": 1,
+        "pending a reading": 1,
+        "a printed-order note": 1,
+        "unknown": 2,
+    }
+    with tempfile.TemporaryDirectory() as d:
+        root = pathlib.Path(d)
+        (root / "lib").mkdir()
+        (root / "lib" / "x.dart").write_text(code)
+        (root / "citations.txt").write_text(allow)
+        verified, pending, workbook, printed = read_allow(root / "citations.txt")
+        seen, unknown = set(), set()
+        for f in sorted((root / "lib").rglob("*.dart")):
+            for number, _ in citations_in(f.read_text()):
+                seen.add(number)
+                if number not in verified | pending | set(workbook) | printed:
+                    unknown.add(number)
+        got = {
+            "read in the code": len(verified & seen),
+            "from a workbook cell": len(set(workbook) & seen),
+            "pending a reading": len(pending & seen),
+            "a printed-order note": len(printed & seen),
+            "unknown": len(unknown),
+        }
+        if got != expected:
+            print("selftest: the tool's own counts are wrong")
+            for key in expected:
+                if got[key] != expected[key]:
+                    print(f"  {key}: expected {expected[key]}, got {got[key]}")
+            return 1
+        if "2-1-2" in seen or "5-3-6" in seen or "6-68" in seen:
+            print("selftest: a tail or a page was read as a clause")
+            return 1
+    print("selftest: ok, the counts match the list whose answers are known by hand")
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default="lib")
     ap.add_argument("--allow", default="tool/citations.txt")
+    ap.add_argument("--selftest", action="store_true")
     args = ap.parse_args()
+    if args.selftest:
+        return selftest()
 
     verified, pending, workbook, printed = read_allow(pathlib.Path(args.allow))
     allow = verified | pending | set(workbook) | printed
