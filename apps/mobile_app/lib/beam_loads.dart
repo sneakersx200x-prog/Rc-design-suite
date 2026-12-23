@@ -264,7 +264,13 @@ BeamLineDesign designBeamLineWithLoads(
       covers: coverInputsFromAppState(),
       widthMm: model.beamWidthM * 1000,
       flangeWidthMm: flangeWidthMmFor(model, line),
-      maxDepthMm: (model.storeyHeightM - model.slabThicknessM - 2.1) * 1000,
+      // The tightest storey sets the limit: a beam may be as deep as the
+      // shortest clear height allows, not the tallest one.
+      maxDepthMm:
+          (model.heightsM.reduce((a, b) => a < b ? a : b) -
+              model.slabThicknessM -
+              2.1) *
+          1000,
       columnWidthM: columnWidthM,
       firePeriodHours: firePeriodHours,
       shearOverrideKN: shearEnvelope.maxShearAtFaceKN,

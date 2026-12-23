@@ -12,12 +12,11 @@ import '../model_footings.dart';
 // every quality level, so the shading stays plain: flat faces, one tone per face
 // direction, no lighting that could hide a missing wall.
 //
-// The plan is not a rectangle. A back arm the full width of the grid, a front
-// arm two bays wide, and a stair tower that steps out past the back arm's end:
-// three rectangles, one outline, and the outline steps in and out. The balcony
-// is its own slab projecting from the front edge with a rail standing on that
-// slab's edge, and the stair sits inside the tower's walls, in a void through
-// every slab, so it is contained by something and can be seen.
+// The plan is his footprint: the rectangle his spans and depths make. It used to
+// be a back arm, a front arm stopped a bay short and a stair tower stepped out
+// past the width, with a balcony on the facade and a rail above it - a shape he
+// never entered, drawn as if he had. Nothing is added to his geometry and
+// nothing of his is left out: what he types is what is drawn.
 
 /// One element of the model, axis aligned, in metres.
 class B3Box {
@@ -34,7 +33,7 @@ class B3Box {
     this.cutAway = false,
   });
   final String
-  kind; // column, beam, slab, wall, balcony, railing, stair, landing
+  kind; // column, beam, slab, wall, footing
   final double x0, x1, y0, y1, z0, z1;
 
   /// True when this box was shortened by the section plane, so its front face is
@@ -96,68 +95,30 @@ class PlanRect {
       r.y1 <= y1 + 1e-6;
 }
 
-/// The plan: three rectangles on the grid, so every step lands on a column line.
+/// The plan: his footprint, and nothing else.
+///
+/// The rectangle his spans and depths make. It used to be three rectangles - a
+/// back arm, a front arm stopped a bay short, and a stair tower stepped out past
+/// the width - so the drawing showed a building with a tower he never entered
+/// and a floor area he did enter missing from it. A shape he did not draw is not
+/// drawn: the plan is what he typed.
 class BuildingPlan {
-  BuildingPlan(this.model)
-    : back = PlanRect(
-        0,
-        model.yLines[model.yLines.length - 2],
-        model.widthM,
-        model.depthM,
-      ),
-      front = PlanRect(
-        0,
-        0,
-        model.xLines[model.xLines.length - 2],
-        model.yLines[model.yLines.length - 2],
-      ),
-      tower = PlanRect(
-        model.widthM,
-        model.yLines[model.yLines.length - 2],
-        model.widthM + 3.0,
-        model.depthM,
-      );
+  BuildingPlan(this.model);
 
   final BuildingModel model;
 
-  /// The long arm across the back, at full depth, which the stair tower
-  /// continues past the grid's last line.
-  final PlanRect back;
+  /// The whole footprint: 0 to his width across, 0 to his depth back.
+  PlanRect get footprint => PlanRect(0, 0, model.widthM, model.depthM);
 
-  /// The front arm, two bays wide: it stops at the second to last grid line,
-  /// and that stop is the step in the outline.
-  final PlanRect front;
+  List<PlanRect> get rects => [footprint];
 
-  /// The stair tower, stepped out past the back arm's end and as deep as it.
-  final PlanRect tower;
-
-  List<PlanRect> get rects => [back, front, tower];
-
-  /// The balcony: its own slab leaving one long facade, one bay wide. It leaves
-  /// the facade the view looks at, so a balcony is seen as a balcony and not as
-  /// a box behind a roof.
-  /// Null on a building with a single bay across X: there is no interior grid
-  /// line to hang a one-bay balcony from, and clamping an index would put a
-  /// balcony where the geometry says there is none. A one-bay building draws
-  /// without one.
-  PlanRect? get balcony {
-    final xs = model.xLines;
-    if (xs.length < 3) return null;
-    return PlanRect(
-      xs[1],
-      model.depthM,
-      math.min(xs[2], model.widthM),
-      model.depthM + 1.4,
-    );
+  /// The bay he marked for the stair, as a rectangle, or null when he marked
+  /// none. This is the only opening in the slabs, and it is his.
+  PlanRect? get stairVoid {
+    final b = model.stairBayM;
+    if (b == null) return null;
+    return PlanRect(b.$1, b.$2, b.$3, b.$4);
   }
-
-  /// The stair shaft inside the tower, clear of its walls.
-  PlanRect get stairShaft =>
-      PlanRect(tower.x0 + 0.2, tower.y0 + 0.4, tower.x1 - 0.2, tower.y1 - 0.4);
-
-  /// The stairwell void: the shaft, open through every slab so the stair is seen
-  /// and not roofed over.
-  PlanRect get stairVoid => stairShaft;
 
   bool inPlan(double x, double y) => rects.any((r) => r.contains(x, y));
 
@@ -251,7 +212,7 @@ List<Offset> projectedOutline(BuildingModel model, {double yaw = 0.0}) {
 }
 
 /// Split a rectangle around a hole into the pieces that remain, so a slab with
-/// a stair void is drawn as slab and not as slab with a transparent square.
+/// an opening is drawn as slab and not as slab with a transparent square.
 List<PlanRect> _withHole(PlanRect r, PlanRect hole) {
   if (!r.containsRect(hole)) return [r];
   return [
@@ -278,7 +239,7 @@ List<B3Box> buildBuildingBoxes(
   final plan = BuildingPlan(model);
   final out = <B3Box>[];
   final levels = [
-    for (var f = 1; f <= model.floors; f++) f * model.storeyHeightM,
+    for (var f = 1; f <= model.floors; f++) model.levelOf(f),
   ];
   final half = model.columnSideM / 2;
   final slabZ = model.slabThicknessM;
@@ -293,16 +254,17 @@ List<B3Box> buildBuildingBoxes(
     final soffit = top - slabZ;
     final below = f == 0 ? 0.0 : levels[f - 1];
 
-    // Slabs, one per rectangle, at the real thickness. The tower's slab is open
-    // over the stair: a stairwell void, so the stair inside is a stair and not a
-    // roof.
-    for (final r in plan.rects) {
-      final pieces = identical(r, plan.tower)
-          ? _withHole(r, plan.stairVoid)
-          : [r];
-      for (final p in pieces) {
-        out.add(B3Box('slab', p.x0, p.x1, p.y0, p.y1, soffit, top));
-      }
+    // One slab per storey, over the footprint he entered: every square metre of
+    // his floor is drawn, and no square metre he did not enter is. The bay he
+    // marked for the stair is the one opening in it - the stairwell, where the
+    // flight he designs will run, and the edge of the landing that surrounds it.
+    final r = plan.footprint;
+    final void_ = plan.stairVoid;
+    final pieces = void_ == null ? [r] : _withHole(r, void_);
+    for (final piece in pieces) {
+      out.add(
+        B3Box('slab', piece.x0, piece.x1, piece.y0, piece.y1, soffit, top),
+      );
     }
 
     // Columns at every grid intersection that falls inside the plan.
@@ -347,199 +309,6 @@ List<B3Box> buildBuildingBoxes(
         if (!plan.inPlan(x, (ya + yb) / 2)) continue;
         out.add(B3Box('beam', x - bw, x + bw, ya, yb, soffit - dep, soffit));
       }
-    }
-
-    // The balcony: one slab of its own, leaving the front edge and cantilevered,
-    // so its underside is seen; then a rail standing on that slab's own edge, a
-    // solid upstand with a continuous cap over it. A rail outside the slab is
-    // debris, and a row of blocks is not a rail.
-    final b = plan.balcony;
-    const balZ = 0.20, railH = 1.05, railT = 0.10, capH = 0.05, capT = 0.03;
-    if (b == null) return out;
-    out.add(B3Box('balcony', b.x0, b.x1, b.y0, b.y1, top - balZ, top));
-    // The edge beam along the three open sides and the two corbels under it at
-    // the column faces, both taken from the model: a 1.4 m cantilever without an
-    // edge beam is not what a fixer builds, and a cantilever that reads as a
-    // floating plate is a drawing that hides the structure.
-    const edgeW = 0.20;
-    final edgeTop = top - balZ;
-    final edgeBot = edgeTop - balZ;
-    out.add(B3Box('beam', b.x0, b.x1, b.y1 - edgeW, b.y1, edgeBot, edgeTop));
-    out.add(
-      B3Box('beam', b.x0, b.x0 + edgeW, b.y0, b.y1 - edgeW, edgeBot, edgeTop),
-    );
-    out.add(
-      B3Box('beam', b.x1 - edgeW, b.x1, b.y0, b.y1 - edgeW, edgeBot, edgeTop),
-    );
-    final corbW = model.columnSideM;
-    const corbH = 0.25, corbD = 0.45;
-    for (final cx in [b.x0, b.x1]) {
-      out.add(
-        B3Box(
-          'column',
-          cx - corbW / 2,
-          cx + corbW / 2,
-          b.y0 + model.columnSideM / 2,
-          b.y0 + model.columnSideM / 2 + corbD,
-          edgeBot - corbH,
-          edgeBot,
-        ),
-      );
-    }
-    // The rail runs the three open sides and stops at the facade, so it stands
-    // on the slab's own edge and its ends meet the building it hangs from.
-    final yf = b.y1 - railT;
-    out.add(B3Box('railing', b.x0, b.x1, yf, b.y1, top, top + railH));
-    out.add(B3Box('railing', b.x0, b.x0 + railT, b.y0, yf, top, top + railH));
-    out.add(B3Box('railing', b.x1 - railT, b.x1, b.y0, yf, top, top + railH));
-    out.add(
-      B3Box(
-        'railing',
-        b.x0 - capT,
-        b.x1 + capT,
-        yf,
-        b.y1 + capT,
-        top + railH,
-        top + railH + capH,
-      ),
-    );
-    out.add(
-      B3Box(
-        'railing',
-        b.x0 - capT,
-        b.x0 + railT,
-        b.y0,
-        yf,
-        top + railH,
-        top + railH + capH,
-      ),
-    );
-    out.add(
-      B3Box(
-        'railing',
-        b.x1 - railT,
-        b.x1 + capT,
-        b.y0,
-        yf,
-        top + railH,
-        top + railH + capH,
-      ),
-    );
-
-    // The stair tower's walls: three of them, full storey height, and the fourth
-    // side left open to the building, which is where the stair is entered. They
-    // are what makes the tower a tower and the stair a stair inside it.
-    final t = plan.tower;
-    const wallT = 0.20;
-    // The wall drawn open is the one the line of sight actually crosses, not
-    // always the front one: a fixed opening left the flights behind a solid wall
-    // at most angles, and choosing by which face the camera faces picked the
-    // wrong wall wherever two faces tied. The camera looks along
-    // (cos y + sin y, cos y - sin y) in the model's own axes, so the wall to open
-    // is whichever of the tower's three that ray from the stair meets first.
-    final camX = math.cos(yaw) + math.sin(yaw);
-    final camY = math.cos(yaw) - math.sin(yaw);
-    final shaftCx = (plan.stairShaft.x0 + plan.stairShaft.x1) / 2;
-    final shaftCy = (plan.stairShaft.y0 + plan.stairShaft.y1) / 2;
-    final candidates = <String, double>{
-      if (camX > 1e-6) 'end': (t.x1 - shaftCx) / camX,
-      if (camY > 1e-6) 'front': (t.y1 - shaftCy) / camY,
-      if (camY < -1e-6) 'back': (t.y0 - shaftCy) / camY,
-    };
-    final open = candidates.isEmpty
-        ? 'front'
-        : candidates.entries.reduce((a, b) => a.value <= b.value ? a : b).key;
-    out.add(
-      B3Box(
-        'wall',
-        t.x1 - wallT,
-        t.x1,
-        t.y0,
-        t.y1,
-        below,
-        top,
-        cutAway: open == 'end',
-      ),
-    );
-    out.add(
-      B3Box(
-        'wall',
-        t.x0,
-        t.x1,
-        t.y0,
-        t.y0 + wallT,
-        below,
-        top,
-        cutAway: open == 'back',
-      ),
-    );
-    out.add(
-      B3Box(
-        'wall',
-        t.x0,
-        t.x1,
-        t.y1 - wallT,
-        t.y1,
-        below,
-        top,
-        cutAway: open == 'front',
-      ),
-    );
-
-    // The stair: two flights and a landing per storey, inside the shaft and
-    // inside the tower's footprint by construction, running up the tower's
-    // length with the flights side by side and a landing at half height.
-    final s = plan.stairShaft;
-    final rise = model.storeyHeightM;
-    const treads = 9;
-    final midX = (s.x0 + s.x1) / 2;
-    // A going and a rise a stair actually has, rather than the shaft divided
-    // into nine. Dividing the shaft gave a tread 0.67 m deep against a 0.17 m
-    // rise, a ramp with sawteeth: the flights read as shelves rather than as a
-    // stair, and the landing had nowhere to be. At 0.28 m going and half a
-    // storey of rise per flight the run is 2.52 m, which leaves the rest of the
-    // shaft for the half landing, where a stair's landing belongs.
-    const going = 0.28;
-    final stepRise = rise / (treads * 2);
-    final flightRun = going * treads;
-    for (var k = 0; k < treads; k++) {
-      final z = below + stepRise * (k + 1);
-      out.add(
-        B3Box(
-          'stair',
-          s.x0,
-          midX,
-          s.y0 + going * k,
-          s.y0 + going * (k + 1),
-          math.max(below, z - stepRise),
-          z,
-        ),
-      );
-    }
-    out.add(
-      B3Box(
-        'landing',
-        s.x0,
-        s.x1,
-        s.y0 + flightRun,
-        s.y1,
-        below + rise / 2 - 0.15,
-        below + rise / 2,
-      ),
-    );
-    for (var k = 0; k < treads; k++) {
-      final z = below + rise / 2 + stepRise * (k + 1);
-      out.add(
-        B3Box(
-          'stair',
-          midX,
-          s.x1,
-          s.y0 + going * (treads - 1 - k),
-          s.y0 + going * (treads - k),
-          z - stepRise,
-          z,
-        ),
-      );
     }
   }
 
@@ -695,10 +464,25 @@ class Building3DPainter extends CustomPainter {
     this.showGround = true,
     this.markers = const [],
     this.labelStyle,
+    this.stairBay,
+    this.stairEdges = const [],
+    this.stairCutX,
+    this.stairCutY,
   });
 
   final List<B3Box> boxes;
   final Color ink, soft, ground;
+
+  /// The bay he marked for the stair, so the opening's edge can be drawn. Null
+  /// when he marked none, and then no edge is drawn. Each entry is one floor's
+  /// slab: the level it is poured to, and the soffit underneath it.
+  final PlanRect? stairBay;
+  final List<(double, double)> stairEdges;
+
+  /// The section planes, so the opening's edge is taken away with the rest of
+  /// the structure in front of them instead of being drawn across the cut.
+  final double? stairCutX;
+  final double? stairCutY;
 
   /// Turned about the plan's centre, so a man can walk round the building
   /// instead of only looking at one face of it.
@@ -763,10 +547,6 @@ class Building3DPainter extends CustomPainter {
       'beam' => 0.02,
       'slab' => 0.0,
       'wall' => 0.02,
-      'balcony' => 0.01,
-      'railing' => 0.08,
-      'stair' => 0.04,
-      'landing' => 0.03,
       'footing' => 0.30,
       _ => 0.02,
     };
@@ -1067,7 +847,7 @@ class Building3DPainter extends CustomPainter {
       for (final f in shown) {
         canvas.drawPath(paths[f]!, edge);
       }
-      if (b.kind == 'slab' || b.kind == 'balcony') {
+      if (b.kind == 'slab') {
         _Face? top;
         for (final f in shown) {
           if (f.axis == 'z' && f.sign > 0) {
@@ -1121,6 +901,63 @@ class Building3DPainter extends CustomPainter {
       final origin = Offset(at.dx - tp.width / 2, at.dy - tp.height / 2);
       tp.paint(canvas, origin);
     }
+
+    // The stair opening's edge, at every floor. The slabs are cut around the bay
+    // he marked, and seen from below a cut slab and a slab that ends read the
+    // same; the rim is what makes it an opening. It is the edge of the void he
+    // marked - no element is added, and its four corners are the bay's own.
+    final marked = stairBay;
+    if (marked == null) return;
+    // The section planes take the opening's edge away the way they take the
+    // boxes away: what is in front of the plane is gone, and the edge that lay
+    // on the plane goes with it, because the cut face is already drawn.
+    var x0 = marked.x0, x1 = marked.x1, y0 = marked.y0, y1 = marked.y1;
+    var cutXEdge = false, cutYEdge = false;
+    if (stairCutX != null) {
+      if (x0 >= stairCutX! - 1e-9) return;
+      if (x1 > stairCutX! - 1e-9) {
+        x1 = stairCutX!;
+        cutXEdge = true;
+      }
+    }
+    if (stairCutY != null) {
+      if (y0 >= stairCutY! - 1e-9) return;
+      if (y1 > stairCutY! - 1e-9) {
+        y1 = stairCutY!;
+        cutYEdge = true;
+      }
+    }
+    final rim = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2
+      ..strokeJoin = StrokeJoin.round
+      ..color = ink.withValues(alpha: _edge(0.55));
+    for (final (top, soffit) in stairEdges) {
+      // Both edges of the cut: the rim of the opening in the floor's top, and
+      // the rim of its soffit under it. Between them the throat, so the hole
+      // reads as a hole and not as a rectangle laid on a plate.
+      for (final z in [top, soffit]) {
+        final c = [p(x0, y0, z), p(x1, y0, z), p(x1, y1, z), p(x0, y1, z)];
+        for (final (i, j, gone) in [
+          (0, 1, false),
+          (1, 2, cutXEdge),
+          (2, 3, cutYEdge),
+          (3, 0, false),
+        ]) {
+          if (gone) continue;
+          canvas.drawLine(c[i], c[j], rim);
+        }
+      }
+      for (final (cx, cy, gone) in [
+        (x0, y0, false),
+        (x1, y0, cutXEdge),
+        (x1, y1, cutXEdge || cutYEdge),
+        (x0, y1, cutYEdge),
+      ]) {
+        if (gone) continue;
+        canvas.drawLine(p(cx, cy, top), p(cx, cy, soffit), rim);
+      }
+    }
   }
 
   @override
@@ -1163,10 +1000,9 @@ class BuildingPlanPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final plan = BuildingPlan(model);
     final boxes = buildBuildingBoxes(model, onlyFloor: 0);
-    final b = plan.balcony;
 
-    var minX = 0.0, maxX = math.max(model.widthM, plan.tower.x1);
-    var minY = 0.0, maxY = math.max(model.depthM, b?.y1 ?? model.depthM);
+    var minX = 0.0, maxX = model.widthM;
+    var minY = 0.0, maxY = model.depthM;
 
     final scale = math.min(
       size.width * 0.82 / (maxX - minX),
@@ -1179,13 +1015,9 @@ class BuildingPlanPainter extends CustomPainter {
 
     Rect r(PlanRect q) => Rect.fromPoints(p(q.x0, q.y1), p(q.x1, q.y0));
 
-    // The floor plate, then the balcony, so the balcony reads as leaving the
-    // outline and not as part of it.
+    // The floor plate he entered.
     for (final q in plan.rects) {
       canvas.drawRect(r(q), Paint()..color = Color.lerp(ground, soft, 0.12)!);
-    }
-    if (b != null) {
-      canvas.drawRect(r(b), Paint()..color = Color.lerp(ground, soft, 0.30)!);
     }
 
     // Beams as bars, the tower's walls, the stair's treads, columns as solids.
@@ -1221,13 +1053,14 @@ class BuildingPlanPainter extends CustomPainter {
       }
     }
 
-    // The balcony's rail: a line standing on the slab's own edge.
-    if (b == null) return;
+    // The outline he entered, drawn as the plan's own edge.
+    final fp = plan.footprint;
     final rp = Path()
-      ..moveTo(p(b.x0, b.y1).dx, p(b.x0, b.y1).dy)
-      ..lineTo(p(b.x1, b.y1).dx, p(b.x1, b.y1).dy)
-      ..lineTo(p(b.x1, b.y0).dx, p(b.x1, b.y0).dy)
-      ..lineTo(p(b.x0, b.y0).dx, p(b.x0, b.y0).dy);
+      ..moveTo(p(fp.x0, fp.y1).dx, p(fp.x0, fp.y1).dy)
+      ..lineTo(p(fp.x1, fp.y1).dx, p(fp.x1, fp.y1).dy)
+      ..lineTo(p(fp.x1, fp.y0).dx, p(fp.x1, fp.y0).dy)
+      ..lineTo(p(fp.x0, fp.y0).dx, p(fp.x0, fp.y0).dy)
+      ..close();
     canvas.drawPath(
       rp,
       Paint()
@@ -1320,6 +1153,27 @@ class Building3D extends StatelessWidget {
               showGround: showGround,
               markers: markers,
               labelStyle: labelStyle,
+              stairBay: BuildingPlan(model).stairVoid,
+              // Only the floors that are on the screen: a single floor drawn on
+              // its own has one opening, not a stack of frames over nothing.
+              // The floors are the same ones buildBuildingBoxes draws: the
+              // floor chip is 0-based, and floor f is poured at levelOf(f + 1).
+              stairEdges: BuildingPlan(model).stairVoid == null
+                  ? const []
+                  : [
+                      for (final f in [
+                        if (onlyFloor != null)
+                          onlyFloor!.clamp(0, model.floors - 1)
+                        else
+                          for (var f = 0; f < model.floors; f++) f,
+                      ])
+                        (
+                          model.levelOf(f + 1),
+                          model.levelOf(f + 1) - model.slabThicknessM,
+                        ),
+                    ],
+              stairCutX: cutX,
+              stairCutY: cutY,
               ink: ink,
               soft: soft,
               ground: ground,

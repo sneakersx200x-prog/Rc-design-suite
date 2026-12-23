@@ -208,7 +208,8 @@ class _BuildingModelViewState extends State<BuildingModelView> {
     final m = _model;
     final key =
         '${m.xSpans}|${m.ySpans}|${m.floors}|'
-        '${m.storeyHeightM}|${m.designLoadKnm2}';
+        '${m.heightsM.join(",")}|${m.designLoadKnm2}|'
+        '${m.columnSideM}|${m.beamWidthM}|${m.slabThicknessM}';
     if (key != _cacheKey || _cached == null) {
       _cacheKey = key;
       _cached = convergeColumns(m);
@@ -391,17 +392,22 @@ class _BuildingModelViewState extends State<BuildingModelView> {
     );
 
     final rest = <Widget>[
-      // The view removes a wall, and a view that removes structure has to say so
-      // or it reads as a building with a missing wall. Both halves are named:
-      // the wall is open, and the stair is drawn through the structure behind
-      // it.
+      // The picture is his geometry and nothing else, and it says so: an earlier
+      // view opened a wall and drew a stair through the structure, and the
+      // sentence that described it outlived both.
       Padding(
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
         child: Text(
           tr(
-            'The wall facing you is drawn open, and the flights are drawn '
-            'through the structure so they can be seen. Nothing else is '
-            'removed from the model.',
+            _model.hasStair
+                ? 'Nothing is removed from the model and nothing is added to '
+                      'it: every column, beam and floor you entered is drawn '
+                      'where you put it, with the opening in the bay you marked '
+                      'for the stair.'
+                : 'Nothing is removed from the model and nothing is added to '
+                      'it: every column, beam and floor you entered is drawn '
+                      'where you put it. No bay is marked for the stair, so no '
+                      'opening is drawn.',
           ),
           textAlign: TextAlign.start,
           style: TextStyle(

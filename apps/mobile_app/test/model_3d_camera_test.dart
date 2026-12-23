@@ -282,7 +282,9 @@ void main() {
       footings: [
         for (var i = 0; i < 4; i++)
           FootingNode(
-            id: 'F\${i + 1}',
+            // A pad resolves to the column its code names, so these name
+            // columns C1 to C4: a pad with no column is named, not drawn.
+            id: 'C${i + 1}',
             xM: 5.0 * i,
             yM: 6.0,
             widthM: 2.2,
@@ -295,8 +297,8 @@ void main() {
     final boxes = buildBuildingBoxes(model);
     final walls = boxes.where((b) => b.kind == 'wall').toList();
     final footings = boxes.where((b) => b.kind == 'footing').toList();
-    // The demo plan's stair tower has walls of its own, so the two that matter
-    // here are found by the run they make, not by the count.
+    // The two walls that matter are found by the run they make, not by the
+    // count.
     final w1 = walls.where((b) => (b.x1 - b.x0) > 14).toList();
     final w2 = walls.where((b) => (b.y1 - b.y0) > 11).toList();
     expect(w1, hasLength(1));
@@ -312,8 +314,7 @@ void main() {
     expect(w1.first.y1 - w1.first.y0, closeTo(0.25, 1e-9));
     expect(w2.first.x1 - w2.first.x0, closeTo(0.25, 1e-9));
 
-    // A model with none of them draws none of them: no footing at all, and none
-    // of his walls - the only walls left are the demo plan's own stair tower.
+    // A model with none of them draws none of them: no footing and no wall.
     final bare = buildBuildingBoxes(BuildingModel(floors: 3));
     expect(bare.where((b) => b.kind == 'footing'), isEmpty);
     expect(bare.where((b) => b.kind == 'wall' && (b.x1 - b.x0) > 14), isEmpty);

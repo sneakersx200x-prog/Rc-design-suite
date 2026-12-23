@@ -132,6 +132,10 @@ class AppState {
     p.setValue('model', 'ySpans', <double>[6, 6]);
     p.setValue('model', 'floors', 5);
     p.setValue('model', 'storeyHeightM', 3.1);
+    p.setValue('model', 'storeyHeights', <double>[3.1, 3.1, 3.1, 3.1, 3.1]);
+    p.setValue('model', 'columnSideM', 0.50);
+    p.setValue('model', 'beamWidthM', 0.25);
+    p.setValue('model', 'slabThicknessM', 0.14);
     p.setValue('model', 'designLoadKnm2', 12.853);
     project = p;
     adoptStoredTheme();
@@ -154,6 +158,18 @@ class AppState {
         ySpans: p.numbers('model', 'ySpans', const [6, 6]),
         floors: p.number('model', 'floors', 5).round(),
         storeyHeightM: p.number('model', 'storeyHeightM', 3.1),
+        storeyHeights: p.numbers('model', 'storeyHeights', const []).isEmpty
+            ? null
+            : p.numbers('model', 'storeyHeights', const []),
+        columnSideM: p.number('model', 'columnSideM', 0.50),
+        beamWidthM: p.number('model', 'beamWidthM', 0.25),
+        slabThicknessM: p.number('model', 'slabThicknessM', 0.14),
+        stairI: p.numbers('model', 'stair', const []).length == 2
+            ? p.numbers('model', 'stair', const [])[0].round()
+            : null,
+        stairJ: p.numbers('model', 'stair', const []).length == 2
+            ? p.numbers('model', 'stair', const [])[1].round()
+            : null,
         designLoadKnm2: p.number('model', 'designLoadKnm2', 12.853),
       ),
     );
@@ -169,6 +185,12 @@ class AppState {
     loads: m.loads,
     floors: m.floors,
     storeyHeightM: m.storeyHeightM,
+    storeyHeights: m.storeyHeights,
+    columnSideM: m.columnSideM,
+    beamWidthM: m.beamWidthM,
+    slabThicknessM: m.slabThicknessM,
+    stairI: m.stairI,
+    stairJ: m.stairJ,
     walls: m.walls,
     footings: modelFootings(m, FootingsProject.shared.design()),
   );
@@ -181,6 +203,11 @@ class AppState {
     required int floors,
     required double storeyHeightM,
     required double designLoadKnm2,
+    List<double>? storeyHeights,
+    List<double>? stair,
+    double? columnSideM,
+    double? beamWidthM,
+    double? slabThicknessM,
   }) {
     final p = project;
     if (p == null) return;
@@ -188,6 +215,21 @@ class AppState {
     p.setValue('model', 'ySpans', ySpans);
     p.setValue('model', 'floors', floors);
     p.setValue('model', 'storeyHeightM', storeyHeightM);
+    // One height per storey, always written: a project with a list of one value
+    // per storey is the same building a project with a single height was.
+    p.setValue(
+      'model',
+      'storeyHeights',
+      storeyHeights ?? List<double>.filled(floors, storeyHeightM),
+    );
+    // The bay he marked for the stair, as the two grid indices. An empty list
+    // means he cleared it: no stair, and no opening drawn.
+    if (stair != null) p.setValue('model', 'stair', stair);
+    if (columnSideM != null) p.setValue('model', 'columnSideM', columnSideM);
+    if (beamWidthM != null) p.setValue('model', 'beamWidthM', beamWidthM);
+    if (slabThicknessM != null) {
+      p.setValue('model', 'slabThicknessM', slabThicknessM);
+    }
     p.setValue('model', 'designLoadKnm2', designLoadKnm2);
     store.saveSoon(p);
     _bump();

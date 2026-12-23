@@ -40,6 +40,12 @@ class _PlanScreenState extends State<PlanScreen> {
   bool _markingStair = false;
   late final TextEditingController _floors;
   late final TextEditingController _storey;
+  // The sections the drawing uses, in mm, and his to set. They open on the
+  // numbers from his own workbook, and nothing is drawn at a size he did not
+  // enter.
+  late final TextEditingController _columnSide;
+  late final TextEditingController _beamWidth;
+  late final TextEditingController _slabThickness;
 
   // A span of 5.0 m is shown as "5", not "5.0": the fields are numbers he
   // reads and retypes, not a formatted report.
@@ -57,6 +63,10 @@ class _PlanScreenState extends State<PlanScreen> {
     _y = [for (final v in m.ySpans) TextEditingController(text: _fmt(v))];
     _floors = TextEditingController(text: '${m.floors}');
     _storey = TextEditingController(text: _fmt(m.storeyHeightM));
+    if (m.hasStair) _stair = (m.stairI!, m.stairJ!);
+    _columnSide = TextEditingController(text: _fmt(m.columnSideM * 1000));
+    _beamWidth = TextEditingController(text: _fmt(m.beamWidthM * 1000));
+    _slabThickness = TextEditingController(text: _fmt(m.slabThicknessM * 1000));
   }
 
   // The loads he typed on the Loads screen, not the workbook's every time, so
@@ -83,6 +93,15 @@ class _PlanScreenState extends State<PlanScreen> {
       designLoadKnm2: _designLoad,
       floors: int.tryParse(_floors.text.trim()) ?? 1,
       storeyHeightM: parseNumber(_storey.text) ?? 3.1,
+      // One height per storey, from the single field while the building has one
+      // height: the list is what the project keeps, the field is what he types.
+      storeyHeights: List<double>.filled(
+        int.tryParse(_floors.text.trim()) ?? 1,
+        parseNumber(_storey.text) ?? 3.1,
+      ),
+      columnSideM: (parseNumber(_columnSide.text) ?? 500) / 1000,
+      beamWidthM: (parseNumber(_beamWidth.text) ?? 250) / 1000,
+      slabThicknessM: (parseNumber(_slabThickness.text) ?? 140) / 1000,
       footings: appModel.footings,
     );
   }
@@ -101,6 +120,9 @@ class _PlanScreenState extends State<PlanScreen> {
   void dispose() {
     _floors.dispose();
     _storey.dispose();
+    _columnSide.dispose();
+    _beamWidth.dispose();
+    _slabThickness.dispose();
     for (final c in [..._x, ..._y]) {
       c.dispose();
     }
@@ -119,9 +141,42 @@ class _PlanScreenState extends State<PlanScreen> {
       ySpans: m.ySpans,
       floors: m.floors,
       storeyHeightM: m.storeyHeightM,
+      storeyHeights: m.storeyHeights,
+      columnSideM: m.columnSideM,
+      beamWidthM: m.beamWidthM,
+      slabThicknessM: m.slabThicknessM,
       designLoadKnm2: m.designLoadKnm2,
     );
   }
+
+  /// One section input, in mm: its label over its field, so three of them fit a
+  /// 360 dp phone without a second row of words.
+  Widget _sectionField(String label, TextEditingController c) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        '$label (mm)',
+        style: MTypeSheet.of(context).item.copyWith(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+          fontSize: 10,
+        ),
+      ),
+      const SizedBox(height: 4),
+      TextField(
+        controller: c,
+        onChanged: (_) => setState(_record),
+        textAlign: TextAlign.center,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        style: MTypeSheet.of(context).value.copyWith(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+          fontSize: 14,
+        ),
+        decoration: _fieldDecoration(context.palette),
+      ),
+    ],
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -144,7 +199,7 @@ class _PlanScreenState extends State<PlanScreen> {
               const SizedBox(height: 14),
               Text(
                 trf(
-                  'Drawn as concrete: a box for every column, a box for every beam, a plate for every floor, all placed by the model\'s own coordinates and levels. The beams are {0} x {1} mm, the deepest section the beam engine sized, line by line, from this model\'s own spans and loads{2}. The columns at {3} mm and the slabs at {4} mm are still his workbook\'s provisional values until their engines compute their own, and they are labelled as provisional wherever they are shown. Turning the model changes nothing in it.',
+                  'Drawn as concrete: a box for every column, a box for every beam, a plate for every floor, all placed by the model\'s own coordinates and levels. The beams are {0} x {1} mm, the deepest section the beam engine sized, line by line, from this model\'s own spans and loads{2}. The columns at {3} mm and the slabs at {4} mm are the sections he set on this screen, and the beam width is his too; only the depth is the engine\'s. Turning the model changes nothing in it.',
                   [
                     '${(m.beamWidthM * 1000).toStringAsFixed(0)}',
                     '${(m.beamDepthM * 1000).toStringAsFixed(0)}',
@@ -258,7 +313,24 @@ class _PlanScreenState extends State<PlanScreen> {
           final k = '$i,$j';
           _off.contains(k) ? _off.remove(k) : _off.add(k);
         }),
-        onTapBay: (i, j) => setState(() => _stair = (i, j)),
+        onTapBay: (i, j) => setState(() {
+          // The bay he marks is part of the project, not a decoration of this
+          // screen: it is saved, and the drawing shows an opening there. Tapping
+          // the same bay again takes the mark off, because a mark he cannot undo
+          // is worse than no mark.
+          final same = _stair == (i, j);
+          _stair = same ? null : (i, j);
+          AppState.instance.setGeometry(
+            xSpans: _model.xSpans,
+            ySpans: _model.ySpans,
+            floors: _model.floors,
+            storeyHeightM: _model.storeyHeightM,
+            designLoadKnm2: _model.designLoadKnm2,
+            stair: _stair == null
+                ? const <double>[]
+                : <double>[_stair!.$1.toDouble(), _stair!.$2.toDouble()],
+          );
+        }),
       ),
       const SizedBox(height: 8),
       Row(
@@ -295,7 +367,8 @@ class _PlanScreenState extends State<PlanScreen> {
               tr(
                 'Tap an intersection to take a column off, tap it again to put it back.',
               ),
-              style: MTypeSheet.of(context).meta.copyWith(fontFamily: 'Manrope'),
+              style: MTypeSheet.of(context).meta
+                  .copyWith(fontFamily: 'Manrope'),
             ),
           ),
         ],
@@ -402,7 +475,23 @@ class _PlanScreenState extends State<PlanScreen> {
             ),
           ),
           const SizedBox(width: 6),
-          Text(tr('m'), style: MTypeSheet.of(context).unit.copyWith(fontFamily: 'Manrope')),
+          Text(
+            tr('m'),
+            style: MTypeSheet.of(context).unit.copyWith(fontFamily: 'Manrope'),
+          ),
+        ],
+      ),
+      const SizedBox(height: 12),
+      // The sections, in mm, as he states them in his own workbook. They are
+      // inputs: the drawing may not choose a column size for him.
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Expanded(child: _sectionField(tr('Column'), _columnSide)),
+          const SizedBox(width: 8),
+          Expanded(child: _sectionField(tr('Beam'), _beamWidth)),
+          const SizedBox(width: 8),
+          Expanded(child: _sectionField(tr('Slab'), _slabThickness)),
         ],
       ),
       const SizedBox(height: 18),
@@ -411,7 +500,9 @@ class _PlanScreenState extends State<PlanScreen> {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
           color: context.palette.fill.withValues(alpha: 0.03),
-          border: Border.all(color: context.palette.fill.withValues(alpha: 0.10)),
+          border: Border.all(
+            color: context.palette.fill.withValues(alpha: 0.10),
+          ),
         ),
         padding: const EdgeInsets.all(14),
         child: CustomPaint(
@@ -422,7 +513,7 @@ class _PlanScreenState extends State<PlanScreen> {
       const SizedBox(height: 10),
       Text(
         '${sizePair(m.widthM.toStringAsFixed(1), m.depthM.toStringAsFixed(1))} m  ·  ${m.planAreaM2.toStringAsFixed(1)} m² plan  ·  '
-        '${m.floors} floors at ${m.storeyHeightM.toStringAsFixed(1)} m = ${m.heightM.toStringAsFixed(1)} m  ·  '
+        '${m.floors} floors ${m.storeysDiffer ? "at ${m.heightsM.map((h) => h.toStringAsFixed(1)).join(" / ")}" : "at ${m.storeyHeightM.toStringAsFixed(1)}"} m = ${m.heightM.toStringAsFixed(1)} m  ·  '
         'design load ${m.designLoadKnm2.toStringAsFixed(3)} kN/m²',
         style: MTypeSheet.of(context).meta.copyWith(fontFamily: 'Manrope'),
       ),
@@ -503,14 +594,18 @@ class _ElementRow extends StatelessWidget {
                   padding: const EdgeInsets.only(left: 6),
                   child: Text(
                     unit,
-                    style: MTypeSheet.of(context).unit.copyWith(fontFamily: 'Manrope'),
+                    style: MTypeSheet.of(context).unit
+                        .copyWith(fontFamily: 'Manrope'),
                   ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 3),
-          Text(detail, style: MTypeSheet.of(context).meta.copyWith(fontFamily: 'Manrope')),
+          Text(
+            detail,
+            style: MTypeSheet.of(context).meta.copyWith(fontFamily: 'Manrope'),
+          ),
         ],
       ),
     );
@@ -669,7 +764,8 @@ class _ColumnRow extends StatelessWidget {
                   padding: const EdgeInsets.only(left: 6),
                   child: Text(
                     tr('kN'),
-                    style: MTypeSheet.of(context).unit.copyWith(fontFamily: 'Manrope'),
+                    style: MTypeSheet.of(context).unit
+                        .copyWith(fontFamily: 'Manrope'),
                   ),
                 ),
               ),
@@ -694,7 +790,9 @@ class _ColumnRow extends StatelessWidget {
             style: MTypeSheet.of(context).meta.copyWith(
               fontFamily: 'Manrope',
               fontFamilyFallback: ['NotoSansArabic'],
-              color: differs ? context.palette.review : context.palette.mutedDeep,
+              color: differs
+                  ? context.palette.review
+                  : context.palette.mutedDeep,
             ),
           ),
         ],
