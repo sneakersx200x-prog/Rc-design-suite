@@ -57,9 +57,31 @@ String isolateRuns(String s) {
   return out.toString();
 }
 
-/// The one way a guide string reaches the reader: isolated, then drawn.
-Widget guideText(String s, TextStyle style, {int? maxLines}) =>
-    Text(isolateRuns(s), style: style, maxLines: maxLines);
+/// The base direction a guide string is set in. The app's own direction is left
+/// to right, so an Arabic paragraph left to inherit it is laid out with a
+/// left-to-right base and every number and punctuation mark at a run boundary
+/// lands in the wrong place: a reader sees «٠٫٢٤ أو أو ٧٠٪» and clause numbers
+/// written backwards. An Arabic line is set right to left, on purpose, wherever
+/// it is drawn.
+TextDirection directionOf(String s) => RegExp('[\u0600-\u06FF]').hasMatch(s)
+    ? TextDirection.rtl
+    : TextDirection.ltr;
+
+/// The one way a guide string reaches the reader: its own base direction, the
+/// Latin and numeric runs isolated, and then drawn.
+Widget guideText(String s, TextStyle style, {int? maxLines, TextAlign? align}) {
+  final dir = directionOf(s);
+  return Directionality(
+    textDirection: dir,
+    child: Text(
+      isolateRuns(s),
+      style: style,
+      maxLines: maxLines,
+      overflow: maxLines == null ? null : TextOverflow.ellipsis,
+      textAlign: align ?? (dir == TextDirection.rtl ? TextAlign.right : null),
+    ),
+  );
+}
 
 /// The strong left-to-right override (U+202D) and its pop (U+202C), which the
 /// layout engine honours inside a right-to-left paragraph, unlike the isolate
@@ -582,9 +604,9 @@ class GuideStepCard extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(
+                child: guideText(
                   plain(tr(step.title)),
-                  style: TextStyle(
+                  TextStyle(
                     fontFamily: 'Manrope',
                     fontFamilyFallback: arabic,
                     fontSize: 13,
@@ -618,9 +640,9 @@ class GuideStepCard extends StatelessWidget {
           // and the line breaks are kept: joined into a paragraph they reorder
           // into an order the formula does not have.
           for (final line in plain(tr(step.check)).split('\n'))
-            Text(
-              isolateRuns(line),
-              style: TextStyle(
+            guideText(
+              line,
+              TextStyle(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: arabic,
                 fontSize: 11.5,
@@ -643,9 +665,9 @@ class GuideStepCard extends StatelessWidget {
           ],
           if (step.cell != null) ...[
             const SizedBox(height: 5),
-            Text(
-              isolateRuns(plain(step.cell!)),
-              style: TextStyle(
+            guideText(
+              plain(step.cell!),
+              TextStyle(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: arabic,
                 fontSize: 10.5,
@@ -655,11 +677,13 @@ class GuideStepCard extends StatelessWidget {
           ],
           if (step.note != null) ...[
             const SizedBox(height: 5),
-            Text(
-              isolateRuns(plain(tr(step.note!))),
+            // A note is a paragraph, and some of them are long enough to bury
+            // the step under them. Four lines, and the rest behind a tap.
+            _FoldableNote(
+              text: plain(tr(step.note!)),
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: manrope.isEmpty ? null : arabic,
+                fontFamilyFallback: arabic,
                 fontSize: 10.5,
                 height: 1.4,
                 color: p.mutedDeep,
@@ -697,6 +721,44 @@ class GuideStepCard extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// A note, four lines by default, the rest behind a tap.
+class _FoldableNote extends StatefulWidget {
+  const _FoldableNote({required this.text, required this.style});
+
+  final String text;
+  final TextStyle style;
+
+  @override
+  State<_FoldableNote> createState() => _FoldableNoteState();
+}
+
+class _FoldableNoteState extends State<_FoldableNote> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        guideText(widget.text, widget.style, maxLines: _open ? null : 4),
+        GestureDetector(
+          onTap: () => setState(() => _open = !_open),
+          child: Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Text(
+              _open ? tr('أقل') : tr('الباقي'),
+              style: widget.style.copyWith(
+                fontWeight: FontWeight.w700,
+                color: Sheet.p.muted,
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

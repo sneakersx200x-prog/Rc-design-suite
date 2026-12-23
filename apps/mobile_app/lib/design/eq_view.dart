@@ -57,7 +57,12 @@ class EqView extends StatelessWidget {
       color: ink,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
-    final lines = breakAtBars ? _barLines(node) : [node];
+    // Two splits, in this order: one row per law, then one line per branch
+    // inside a law. A card that skipped the first split drew three different
+    // laws as one line.
+    final lines = <EqNode>[
+      for (final row in _rows(node)) ...(breakAtBars ? _barLines(row) : [row]),
+    ];
     Widget line(EqNode n) => RichText(
       text: TextSpan(style: style, children: _spans(n, size, style)),
     );
@@ -76,6 +81,17 @@ class EqView extends StatelessWidget {
               ],
             ),
     );
+  }
+
+  /// A step's equation can be several different laws: the stirrup stress
+  /// ceiling, the residual shear, a minimum. They arrive as one sequence of
+  /// sequences, and drawn as one row a reader cannot tell where one ends. Each
+  /// sub-sequence is its own row.
+  List<EqNode> _rows(EqNode n) {
+    if (n is EqSeq && n.items.isNotEmpty && n.items.every((e) => e is EqSeq)) {
+      return [...n.items];
+    }
+    return [n];
   }
 
   /// Splits a sequence at the branch bars. A bar inside a fraction's numerator
