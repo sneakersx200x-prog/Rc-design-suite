@@ -63,7 +63,7 @@ void main() {
     (tester) async {
       await saveProject(tester);
       await open(tester);
-      expect(find.text('not set: every beam is INPUT BLOCKED'), findsOneWidget);
+      expect(find.text('no fire period set'), findsOneWidget);
 
       // The chip writes the project on a debounced timer: tap in real time so the
       // write lands and no fake timer is left pending for the test's own end.
@@ -75,7 +75,7 @@ void main() {
 
       expect(AppState.instance.project!.value<num>('cover', 'fireHours'), 2);
       expect(find.text('2 h'), findsWidgets);
-      expect(find.text('not set: every beam is INPUT BLOCKED'), findsNothing);
+      expect(find.text('no fire period set'), findsNothing);
       AppState.instance.store.dispose();
     },
   );
@@ -119,5 +119,37 @@ void main() {
   test('with no project the demo keeps the app\'s two hours', () {
     expect(AppState.instance.project, isNull);
     expect(AppState.instance.beamFirePeriodHours, 2);
+  });
+
+  testWidgets('the period is the first control on a new project\'s sheet', (
+    tester,
+  ) async {
+    // A project created by the app holds no fire period at all, so every beam
+    // is blocked until this row is used. If anyone re-orders the sheet, this
+    // test falls.
+    await saveProject(tester);
+    await open(tester);
+    final label = tester.getTopLeft(find.text('FIRE PERIOD')).dy;
+    final chip = tester.getTopLeft(find.text('1 h').first).dy;
+    expect(chip, greaterThan(label));
+    for (var i = 0; i < tester.widgetList(find.byType(TextField)).length; i++) {
+      expect(
+        tester.getTopLeft(find.byType(TextField).at(i)).dy,
+        greaterThan(chip),
+        reason: 'no field sits above the fire period',
+      );
+    }
+    for (
+      var i = 0;
+      i < tester.widgetList(find.byType(TextButton)).length;
+      i++
+    ) {
+      expect(
+        tester.getTopLeft(find.byType(TextButton).at(i)).dy,
+        greaterThan(chip),
+        reason: 'no button sits above the fire period',
+      );
+    }
+    AppState.instance.store.dispose();
   });
 }
