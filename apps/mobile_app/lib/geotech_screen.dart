@@ -127,6 +127,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
           xM: (hm['x'] as num?)?.toDouble() ?? 0,
           yM: (hm['y'] as num?)?.toDouble() ?? 0,
           gwtDepthM: (hm['gwt'] as num?)?.toDouble() ?? 0,
+          groundLevelM: (hm['groundLevel'] as num?)?.toDouble() ?? 0,
           layers: layers,
         ));
       }
@@ -163,6 +164,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
             'x': h.xM,
             'y': h.yM,
             'gwt': h.gwtDepthM,
+      'groundLevel': h.groundLevelM,
             'layers': [
               for (final l in h.layers)
                 {
@@ -324,11 +326,28 @@ class _GeotechScreenState extends State<GeotechScreen> {
               layers: _current.layers,
             )),
           ),
+          _NumField(
+            key: ValueKey('groundLevel-${_current.id}'),
+            label: 'منسوب سطح الأرض (م)',
+            value: _current.groundLevelM,
+            source: _current.hasLevel
+                ? 'من تقرير الجسات — المناسيب تحت محسوبة منه'
+                : 'مش مدخل — المناسيب مش هتتحسب، والعمق لوحده هو اللي بيتعرض',
+            onChanged: (v) => _replaceHole(Borehole(
+              id: _current.id,
+              xM: _current.xM,
+              yM: _current.yM,
+              gwtDepthM: _current.gwtDepthM,
+              groundLevelM: v,
+              layers: _current.layers,
+            )),
+          ),
           for (var i = 0; i < _current.layers.length; i++) ...[
             _LayerRow(
               key: ValueKey('layer-${_current.id}-$i'),
               index: i,
               layer: _current.layers[i],
+              groundLevelM: _current.groundLevelM,
               onKind: (k) {
                 final layers = [..._current.layers];
                 final l = layers[i];
@@ -340,6 +359,8 @@ class _GeotechScreenState extends State<GeotechScreen> {
                   cuKpa: l.cuKpa,
                   phiDeg: l.phiDeg,
                   gammaKnm3: l.gammaKnm3,
+                  qAllKpa: l.qAllKpa,
+                  qAllSource: l.qAllSource,
                 );
                 _replaceHole(Borehole(
                   id: _current.id,
@@ -352,6 +373,7 @@ class _GeotechScreenState extends State<GeotechScreen> {
               onFrom: (v) => _editLayer(i, from: v),
               onTo: (v) => _editLayer(i, to: v),
               onStrength: (v) => _editLayer(i, strength: v),
+              onSpt: (v) => _editLayer(i, spt: v),
               onQAll: (v) => _editLayer(i, qAll: v),
               onQAllSource: (v) => _editLayer(i, qAllSource: v),
               onRemove: () {
@@ -553,6 +575,31 @@ class _GeotechScreenState extends State<GeotechScreen> {
                   .copyWith(color: p.ink, height: 1.5),
             ),
           ),
+          Text(
+            'الطبقات اللي السعة محسوبة عليها هي طبقات جسة ${_current.id} '
+            '(نفس الطبقات فوق، بمناسيبها وSPT)، ومقاسها اللي بتعدّله تحت.',
+            style: MTypeSheet.of(context)
+                .meta
+                .copyWith(color: p.inkSoft, height: 1.5),
+          ),
+          const SizedBox(height: MSpace.sm),
+          if (pile.review)
+            Container(
+              padding: const EdgeInsets.all(MSpace.md),
+              margin: const EdgeInsets.only(bottom: MSpace.sm),
+              decoration: BoxDecoration(
+                color: p.fill,
+                borderRadius: BorderRadius.circular(MRadius.sm),
+                border: Border.all(color: p.review),
+              ),
+              child: Text(
+                'السعة دي ناقصة: فيه طبقة رملية بلا φ، فاحتكاكها اتحسب صفر. '
+                'إدخل φ من التقرير — الرقم مش جاهز للاعتماد.',
+                style: MTypeSheet.of(context)
+                    .item
+                    .copyWith(color: p.review, height: 1.5),
+              ),
+            ),
           for (final t in PileType.values) ...[
             _PileCard(
               info: pileTypes[t]!,
@@ -671,14 +718,15 @@ class _GeotechScreenState extends State<GeotechScreen> {
       double? to,
       double? strength,
       double? qAll,
-      QAllSource? qAllSource}) {
+      QAllSource? qAllSource,
+      int? spt}) {
     final layers = [..._current.layers];
     final l = layers[i];
     layers[i] = SoilLayer(
       fromM: from ?? l.fromM,
       toM: to ?? l.toM,
       kind: l.kind,
-      sptN: l.sptN,
+      sptN: spt ?? l.sptN,
       cuKpa: strength != null && l.kind.cohesive ? strength : l.cuKpa,
       phiDeg: strength != null && !l.kind.cohesive ? strength : l.phiDeg,
       gammaKnm3: l.gammaKnm3,
@@ -777,10 +825,12 @@ class _LayerRow extends StatelessWidget {
     super.key,
     required this.index,
     required this.layer,
+    required this.groundLevelM,
     required this.onKind,
     required this.onFrom,
     required this.onTo,
     required this.onStrength,
+    required this.onSpt,
     required this.onQAll,
     required this.onQAllSource,
     required this.onRemove,
@@ -789,8 +839,10 @@ class _LayerRow extends StatelessWidget {
 
   final int index;
   final SoilLayer layer;
+  final double groundLevelM;
   final ValueChanged<SoilKind> onKind;
   final ValueChanged<double> onFrom, onTo, onStrength, onQAll;
+  final ValueChanged<int> onSpt;
   final ValueChanged<QAllSource> onQAllSource;
   final VoidCallback onRemove;
   final SheetPalette p;
@@ -861,6 +913,32 @@ class _LayerRow extends StatelessWidget {
               label: 'q_all ك.ب',
               value: layer.qAllKpa,
               onChanged: onQAll,
+            ),
+          ),
+        ]),
+        const SizedBox(height: 6),
+        Row(children: [
+          Expanded(
+            child: _MiniNum(
+              key: ValueKey('spt-$index'),
+              label: 'SPT (N)',
+              value: layer.sptN.toDouble(),
+              onChanged: (v) => onSpt(v.round()),
+            ),
+          ),
+          const SizedBox(width: MSpace.sm),
+          Expanded(
+            flex: 2,
+            child: Text(
+              groundLevelM == 0
+                  ? 'منسوب سطح الأرض مش مدخل — العمق ${layer.fromM.toStringAsFixed(2)}'
+                      ' لـ ${layer.toM.toStringAsFixed(2)} م'
+                  : 'منسوب ${(groundLevelM - layer.fromM).toStringAsFixed(2)}'
+                      ' لـ ${(groundLevelM - layer.toM).toStringAsFixed(2)} · '
+                      'سمك ${(layer.toM - layer.fromM).toStringAsFixed(2)} م',
+              style: MTypeSheet.of(context)
+                  .meta
+                  .copyWith(color: p.inkSoft),
             ),
           ),
         ]),

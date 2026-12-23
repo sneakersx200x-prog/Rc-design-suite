@@ -14,7 +14,7 @@ var failures = 0;
 var checks = 0;
 
 /// The number of checks this file is written to run; see check_spacing.dart.
-const int expectedChecks = 72;
+const int expectedChecks = 84;
 
 void check(String what, Object? got, Object? want) {
   checks++;
@@ -363,6 +363,92 @@ void main() {
       false);
   check('under-reamed says the base needs its own check',
       ur.notes.any((n) => n.contains('قاعدة موسّعة')), true);
+
+  print('-- levels: a depth is read off the ground level the report gives');
+  const withLevel = Borehole(
+    id: 'BH-L',
+    xM: 0,
+    yM: 0,
+    gwtDepthM: 4,
+    groundLevelM: 12.5,
+    layers: [
+      SoilLayer(fromM: 0, toM: 6, kind: SoilKind.clay, cuKpa: 75),
+    ],
+  );
+  close('a layer top at 3 m sits at level 9.5', withLevel.levelOf(3), 9.5);
+  check('and the hole says it has a level', withLevel.hasLevel, true);
+  const noLevel = Borehole(
+    id: 'BH-N',
+    xM: 0,
+    yM: 0,
+    gwtDepthM: 4,
+    layers: [
+      SoilLayer(fromM: 0, toM: 6, kind: SoilKind.clay, cuKpa: 75),
+    ],
+  );
+  check('a hole without a level does not pretend to have one', noLevel.hasLevel,
+      false);
+  final reread = readBoreholes(
+      '[{"id":"BH-1","gwt":3,"groundLevel":14.25,"layers":[{"from":0,"to":5,"kind":1}]}]');
+  close('the reader keeps the level', reread.holes.first.groundLevelM, 14.25);
+
+  print('-- a sand layer with SPT and no phi is not a zero, it is a gap');
+  const sandNoPhi = PileInputs(
+    type: PileType.boredCastInSitu,
+    diameterMm: 600,
+    lengthM: 15,
+    gwtDepthM: 4,
+    layers: [
+      SoilLayer(fromM: 0, toM: 15, kind: SoilKind.sand, sptN: 18, gammaKnm3: 18),
+    ],
+  );
+  final gapPile = pileCapacity(sandNoPhi);
+  check('the capacity is flagged as incomplete', gapPile.review, true);
+  check('and the note names phi',
+      gapPile.notes.any((n) => n.contains('مفيش φ')), true);
+  check('the skin it could not compute is zero, and says so',
+      gapPile.skinKN, 0.0);
+  const sandWithPhi = PileInputs(
+    type: PileType.boredCastInSitu,
+    diameterMm: 600,
+    lengthM: 15,
+    gwtDepthM: 4,
+    layers: [
+      SoilLayer(
+          fromM: 0,
+          toM: 15,
+          kind: SoilKind.sand,
+          sptN: 18,
+          phiDeg: 32,
+          gammaKnm3: 18),
+    ],
+  );
+  final goodPile = pileCapacity(sandWithPhi);
+  check('a sand with phi is not flagged', goodPile.review, false);
+  check('and it carries skin', goodPile.skinKN > 0, true);
+
+  const withFill = PileInputs(
+    type: PileType.boredCastInSitu,
+    diameterMm: 600,
+    lengthM: 15,
+    gwtDepthM: 4,
+    layers: [
+      SoilLayer(fromM: 0, toM: 1.5, kind: SoilKind.fill, sptN: 3),
+      SoilLayer(
+          fromM: 1.5,
+          toM: 15,
+          kind: SoilKind.sand,
+          sptN: 20,
+          phiDeg: 32,
+          gammaKnm3: 19),
+    ],
+  );
+  final fillPile = pileCapacity(withFill);
+  check('fill with no phi is ordinary practice, not a gap', fillPile.review,
+      false);
+  check('and it says the fill is left out of the skin',
+      fillPile.notes.any((n) => n.contains('الردم')), true);
+  check('the soil below it still carries skin', fillPile.skinKN > 0, true);
 
   // The count is checked at the end, where every case has run. Checking it
   // earlier passes while later cases are still missing.

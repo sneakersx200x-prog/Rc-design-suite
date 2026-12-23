@@ -101,6 +101,7 @@ class Borehole {
     required this.yM,
     required this.gwtDepthM,
     required this.layers,
+    this.groundLevelM = 0,
   });
 
   final String id;
@@ -110,6 +111,17 @@ class Borehole {
   /// the surface.
   final double gwtDepthM;
   final List<SoilLayer> layers;
+
+  /// The level of the ground surface, in metres, as the report gives it.
+  /// Depths are measured down from here, so a layer's level is this minus
+  /// its depth. Zero means the report's levels are not entered yet, and the
+  /// screen says so rather than printing 0.00 as a level.
+  final double groundLevelM;
+
+  bool get hasLevel => groundLevelM != 0;
+
+  /// The level of a depth below this hole's ground surface.
+  double levelOf(double depthM) => groundLevelM - depthM;
 
   double get bottomM => layers.isEmpty
       ? 0
@@ -272,6 +284,7 @@ BoreholesRead readBoreholes(String raw) {
         xM: (hm['x'] as num?)?.toDouble() ?? 0,
         yM: (hm['y'] as num?)?.toDouble() ?? 0,
         gwtDepthM: (hm['gwt'] as num?)?.toDouble() ?? 0,
+        groundLevelM: (hm['groundLevel'] as num?)?.toDouble() ?? 0,
         layers: layers,
       ));
     }
@@ -769,6 +782,7 @@ class PileCapacityResult {
     required this.safetyFactor,
     required this.layers,
     required this.notes,
+    this.review = false,
   });
 
   final PileTypeInfo info;
@@ -779,6 +793,11 @@ class PileCapacityResult {
   final double safetyFactor;
   final List<PileLayerShare> layers;
   final List<String> notes;
+
+  /// True where the number is held up by an input the report has and the
+  /// app does not: a sand layer with SPT and no friction angle, for one.
+  /// The capacity is still printed, and it is printed as incomplete.
+  final bool review;
 }
 
 PileCapacityResult pileCapacity(PileInputs i) {
@@ -799,6 +818,7 @@ PileCapacityResult pileCapacity(PileInputs i) {
   final shares = <PileLayerShare>[];
   var sigmaV = 0.0;
   var skin = 0.0;
+  var review = false;
 
   for (final l in i.layers) {
     final from = math.max(l.fromM, 0.0);
@@ -819,6 +839,24 @@ PileCapacityResult pileCapacity(PileInputs i) {
     } else {
       final delta = i.deltaRatio * l.phiDeg * math.pi / 180.0;
       unitSkin = k * sigmaV * math.tan(delta);
+      if (l.phiDeg <= 0) {
+        // SPT alone is not a friction angle here. The skin comes out zero, and
+        // a zero that looks like a result is the thing to refuse - except in
+        // fill, where zero skin is the ordinary reading and not a gap.
+        if (l.kind == SoilKind.fill) {
+          notes.add(
+              'طبقة الردم من ${from.toStringAsFixed(1)} لـ'
+              '${to.toStringAsFixed(1)} م مش داخلة في الاحتكاك (صفر) — عادةً، '
+              'ولو عايزها تتحسب إدخل φ');
+        } else {
+          review = true;
+          notes.add(
+              'طبقة ${l.kind.labelAr} من ${from.toStringAsFixed(1)} لـ'
+              '${to.toStringAsFixed(1)} م: ${l.sptN > 0 ? 'فيها SPT = ${l.sptN} بس مفيش φ' : 'مفيش φ ولا SPT'}. '
+              'الاحتكاك فيها اتحسب صفر، والسعة أقل من الحقيقة — إدخل φ من التقرير '
+              '(أو العلاقة اللي التقرير استخدمها) قبل ما تعتمد الرقم');
+        }
+      }
     }
     final shareArea = perimeter * h;
     final capacity = unitSkin * shareArea;
@@ -872,6 +910,7 @@ PileCapacityResult pileCapacity(PileInputs i) {
   }
 
   return PileCapacityResult(
+    review: review,
     info: info,
     diameterMm: i.diameterMm,
     lengthM: i.lengthM,
