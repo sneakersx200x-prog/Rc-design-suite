@@ -38,6 +38,23 @@ Future<List<List<PlanDrawnLine>>> _pump(
   return snapshots;
 }
 
+/// Draws a line the way a hand does now: hold until the surface answers, then
+/// drag. The hold is the surface's only gesture; a drag on its own is the
+/// page's, and these tests check that too.
+Future<void> _draw(
+  WidgetTester tester,
+  Offset from,
+  Offset delta, {
+  Duration hold = const Duration(milliseconds: 260),
+}) async {
+  final finger = await tester.startGesture(from);
+  await tester.pump(hold);
+  await finger.moveBy(delta);
+  await tester.pump();
+  await finger.up();
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets('a line drawn five metres long is five metres', (tester) async {
     final emitted = await _pump(tester);
@@ -47,11 +64,11 @@ void main() {
     // The origin and the scale come from the surface itself, so this test does
     // not carry its own copy of the geometry.
     final origin = at + surface.toScreen(Offset.zero);
-    await tester.dragFrom(
+    await _draw(
+      tester,
       origin + const Offset(1, -1),
       Offset(5 * surface.pixelsPerMetre, 0),
     );
-    await tester.pumpAndSettle();
 
     expect(emitted, hasLength(1));
     final line = emitted.last.single;
@@ -70,11 +87,11 @@ void main() {
     final origin = at + surface.toScreen(Offset.zero);
 
     // 3.57 m is not a length a plan carries.
-    await tester.dragFrom(
+    await _draw(
+      tester,
       origin + const Offset(1, -1),
       Offset(3.57 * surface.pixelsPerMetre, 0),
     );
-    await tester.pumpAndSettle();
 
     final line = emitted.last.single;
     expect(line.dxM, closeTo(3.5, 1e-9));
@@ -99,10 +116,8 @@ void main() {
     final origin = at + surface.toScreen(Offset.zero);
     final five = 5 * surface.pixelsPerMetre;
 
-    await tester.dragFrom(origin + const Offset(1, -1), Offset(five, 0));
-    await tester.pumpAndSettle();
-    await tester.dragFrom(origin + const Offset(1, -1), Offset(0, -five));
-    await tester.pumpAndSettle();
+    await _draw(tester, origin + const Offset(1, -1), Offset(five, 0));
+    await _draw(tester, origin + const Offset(1, -1), Offset(0, -five));
 
     final state = tester.state<PlanEditorState>(find.byType(PlanEditor));
     expect(state.lines, hasLength(2));
@@ -119,11 +134,11 @@ void main() {
     final surface = tester.state<PlanEditorState>(find.byType(PlanEditor));
     final origin = at + surface.toScreen(Offset.zero);
 
-    await tester.dragFrom(
+    await _draw(
+      tester,
       origin + const Offset(1, -1),
       Offset(5 * surface.pixelsPerMetre, 0),
     );
-    await tester.pumpAndSettle();
     expect(emitted.last.single.kind, PlanLineKind.undecided);
 
     final state = tester.state<PlanEditorState>(find.byType(PlanEditor));
@@ -132,6 +147,79 @@ void main() {
     expect(emitted.last.single.kind, PlanLineKind.column);
     // Naming it does not change where it is.
     expect(emitted.last.single.lengthM, closeTo(5.0, 1e-9));
+  });
+
+  testWidgets('a plain drag draws nothing: the page keeps its drag', (
+    tester,
+  ) async {
+    final emitted = await _pump(tester);
+    final at = tester.getTopLeft(find.byType(PlanEditor));
+    final surface = tester.state<PlanEditorState>(find.byType(PlanEditor));
+    final origin = at + surface.toScreen(Offset.zero);
+    final five = 5 * surface.pixelsPerMetre;
+
+    // No hold: the finger moves at once, so the drag belongs to whatever the
+    // surface sits in and the drawing must not take it. A wall he did not mean
+    // is a wall in his project.
+    await tester.dragFrom(origin + const Offset(1, -1), Offset(five, 0));
+    await tester.pumpAndSettle();
+    await tester.dragFrom(origin + const Offset(1, -1), Offset(0, -five));
+    await tester.pumpAndSettle();
+    await tester.dragFrom(at + const Offset(200, 200), const Offset(0, -120));
+    await tester.pumpAndSettle();
+
+    expect(emitted, isEmpty);
+    expect(surface.lines, isEmpty);
+  });
+
+  testWidgets('a hold and a drag draws, across and up alike', (tester) async {
+    final emitted = await _pump(tester);
+    final at = tester.getTopLeft(find.byType(PlanEditor));
+    final surface = tester.state<PlanEditorState>(find.byType(PlanEditor));
+    final origin = at + surface.toScreen(Offset.zero);
+    final five = 5 * surface.pixelsPerMetre;
+
+    await _draw(tester, origin + const Offset(1, -1), Offset(five, 0));
+    expect(emitted.last.single.isHorizontal, isTrue);
+
+    // The vertical wall is the one a horizontal-only gesture would have lost.
+    await _draw(tester, origin + const Offset(1, -1), Offset(0, -five));
+    expect(emitted.last.last.isVertical, isTrue);
+    expect(emitted.last.last.lengthM, closeTo(5.0, 1e-9));
+    expect(surface.lines, hasLength(2));
+  });
+
+  testWidgets('undo and redo put the lines back in the order they were made', (
+    tester,
+  ) async {
+    await _pump(tester);
+    final at = tester.getTopLeft(find.byType(PlanEditor));
+    final surface = tester.state<PlanEditorState>(find.byType(PlanEditor));
+    final origin = at + surface.toScreen(Offset.zero);
+    final five = 5 * surface.pixelsPerMetre;
+
+    await _draw(tester, origin + const Offset(1, -1), Offset(five, 0));
+    await _draw(tester, origin + const Offset(1, -1), Offset(0, -five));
+    expect(surface.canUndo, isTrue);
+    expect(surface.canRedo, isFalse);
+
+    surface.undo();
+    await tester.pumpAndSettle();
+    expect(surface.lines, hasLength(1));
+    expect(surface.canRedo, isTrue);
+
+    surface.redo();
+    await tester.pumpAndSettle();
+    expect(surface.lines, hasLength(2));
+    expect(surface.lines.last.isVertical, isTrue);
+
+    // A new line after an undo clears the redo: the drawing is in the order it
+    // was made, not two orders at once.
+    surface.undo();
+    await tester.pumpAndSettle();
+    await _draw(tester, origin + const Offset(1, -1), Offset(0, -five));
+    expect(surface.canRedo, isFalse);
+    expect(surface.lines, hasLength(2));
   });
 
   testWidgets('lines already drawn are on the surface when it opens', (

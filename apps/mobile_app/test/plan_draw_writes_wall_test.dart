@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:astruct/plan_draw_section.dart';
 import 'package:astruct/plan_editor.dart';
 import 'package:astruct/plan_screen.dart';
-import 'package:astruct/walls_store.dart';
 
 import 'app_frame.dart';
 
@@ -29,6 +28,17 @@ Future<void> _pump(WidgetTester tester) async {
       brightness: Brightness.light,
     ),
   );
+  await tester.pumpAndSettle();
+}
+
+/// Draws a line the way a hand does now: hold until the surface answers, then
+/// drag.
+Future<void> _draw(WidgetTester tester, Offset from, Offset delta) async {
+  final finger = await tester.startGesture(from);
+  await tester.pump(const Duration(milliseconds: 260));
+  await finger.moveBy(delta);
+  await tester.pump();
+  await finger.up();
   await tester.pumpAndSettle();
 }
 
@@ -74,6 +84,84 @@ void main() {
     expect(find.byType(PlanEditor), findsOneWidget);
   });
 
+  testWidgets(
+    'a vertical drag on the surface scrolls the tab and draws nothing',
+    (tester) async {
+      tester.view.physicalSize = Size(_w * 3, _h * 3);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        appFrame(const PlanScreen(), brightness: Brightness.light),
+      );
+      await tester.pumpAndSettle();
+      for (
+        var i = 0;
+        i < 12 && find.byType(PlanEditor).evaluate().isEmpty;
+        i++
+      ) {
+        await tester.drag(find.byType(Scrollable).first, const Offset(0, -400));
+        await tester.pumpAndSettle();
+      }
+      final editor = find.byType(PlanEditor);
+      // The surface is built below the fold; a drag at its layout position
+      // would land on nothing and prove nothing.
+      await tester.ensureVisible(editor);
+      await tester.pumpAndSettle();
+      final state = tester.state<PlanEditorState>(editor);
+      final scrollable = tester.widget<Scrollable>(
+        find.byType(Scrollable).first,
+      );
+      final before =
+          scrollable.controller?.offset ??
+          tester
+              .state<ScrollableState>(find.byType(Scrollable).first)
+              .position
+              .pixels;
+
+      // The drag that drew a 27.25 m wall nobody asked for: a plain vertical
+      // drag, starting on the surface, with no hold.
+      final middle = tester.getCenter(editor);
+      // Downwards: the loop above left the sheet at its end, and a page that
+      // cannot scroll further would prove nothing about who took the drag.
+      await tester.dragFrom(middle, const Offset(0, 120));
+      await tester.pumpAndSettle();
+
+      final after = tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position
+          .pixels;
+      expect(state.lines, isEmpty, reason: 'a drag is not a line');
+      expect(after, lessThan(before), reason: 'the page took the drag');
+    },
+  );
+
+  testWidgets('undo takes a drawn line back, and redo puts it back', (
+    tester,
+  ) async {
+    await _pump(tester);
+    final editor = find.byType(PlanEditor);
+    final state = tester.state<PlanEditorState>(editor);
+    final at = tester.getTopLeft(editor);
+    final ppm = state.pixelsPerMetre;
+
+    await _draw(
+      tester,
+      at + state.toScreen(Offset.zero) + const Offset(1, -1),
+      Offset(5 * ppm, 0),
+    );
+    expect(state.lines, hasLength(1));
+
+    await tester.tap(find.text('undo'));
+    await tester.pumpAndSettle();
+    expect(state.lines, isEmpty);
+    expect(state.canRedo, isTrue);
+
+    await tester.tap(find.text('redo'));
+    await tester.pumpAndSettle();
+    expect(state.lines, hasLength(1));
+    expect(state.canRedo, isFalse);
+  });
+
   testWidgets('a drawn line asks what it is before anything is stored', (
     tester,
   ) async {
@@ -81,12 +169,10 @@ void main() {
     final editor = find.byType(PlanEditor);
     final state = tester.state<PlanEditorState>(editor);
     final at = tester.getTopLeft(editor);
-    final size = tester.getSize(editor);
     final ppm = state.pixelsPerMetre;
 
-    final origin = at + Offset(0, size.height);
-    await tester.dragFrom(origin + const Offset(1, -1), Offset(5 * ppm, 0));
-    await tester.pumpAndSettle();
+    final origin = at + state.toScreen(Offset.zero);
+    await _draw(tester, origin + const Offset(1, -1), Offset(5 * ppm, 0));
 
     // It asks, and it has not stored anything: the naming comes after the line.
     expect(find.textContaining('what is it'), findsOneWidget);
@@ -102,12 +188,10 @@ void main() {
     final editor = find.byType(PlanEditor);
     final state = tester.state<PlanEditorState>(editor);
     final at = tester.getTopLeft(editor);
-    final size = tester.getSize(editor);
     final ppm = state.pixelsPerMetre;
 
-    final origin = at + Offset(0, size.height);
-    await tester.dragFrom(origin + const Offset(1, -1), Offset(5 * ppm, 0));
-    await tester.pumpAndSettle();
+    final origin = at + state.toScreen(Offset.zero);
+    await _draw(tester, origin + const Offset(1, -1), Offset(5 * ppm, 0));
     await tester.ensureVisible(find.text('wall'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('wall'));
