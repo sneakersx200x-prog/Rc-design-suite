@@ -8,6 +8,7 @@ import 'frame_loads_screen.dart';
 import 'design/system/tokens.dart';
 import 'l10n.dart';
 import 'load_model.dart';
+import 'app_route.dart';
 
 // Beams, from the app's own model: every beam line in the building, its load,
 // its section and its steel, with no workbook in the path. His file stays the
@@ -58,9 +59,9 @@ class _BeamsScreenState extends State<BeamsScreen> {
           IconButton(
             tooltip: tr('Frame loads'),
             icon: const Icon(Icons.stacked_line_chart),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const FrameLoadsScreen()),
-            ),
+            onPressed: () =>
+                Navigator.of(context)
+                    .push(appRoute<void>((_) => const FrameLoadsScreen())),
           ),
         ],
       ),
@@ -106,9 +107,7 @@ class _BeamsScreenState extends State<BeamsScreen> {
                 columnWidthM: model.columnSideM,
               ),
               onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => BeamLineScreen(line: line, model: model),
-                ),
+                appRoute<void>((_) => BeamLineScreen(line: line, model: model)),
               ),
             ),
             const SizedBox(height: Space.sm),

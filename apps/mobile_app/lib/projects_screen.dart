@@ -15,6 +15,7 @@ import 'app_state.dart';
 import 'new_project_screen.dart';
 import 'project_store.dart';
 import 'l10n.dart';
+import 'app_route.dart';
 
 class ProjectsScreen extends StatefulWidget {
   const ProjectsScreen({super.key, this.store, this.initial});
@@ -63,11 +64,9 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
   /// home screen opens, and the project it makes is the active one, with the
   /// grid, the floors and the load already in it.
   Future<void> _newProject() async {
-    final p = await Navigator.of(context).push<Project>(
-      MaterialPageRoute<Project>(
-        builder: (_) => NewProjectScreen(store: _store),
-      ),
-    );
+    final p = await Navigator.of(
+      context,
+    ).push<Project>(appRoute<Project>((_) => NewProjectScreen(store: _store)));
     if (p == null) return;
     AppState.instance.project = p;
     await _refresh();

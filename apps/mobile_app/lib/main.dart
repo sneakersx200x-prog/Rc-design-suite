@@ -9,6 +9,7 @@ import 'design/home_premium.dart';
 import 'design/splash_vector.dart';
 import 'launch_intro.dart';
 import 'eval/workbook_source.dart';
+import 'app_route.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -31,9 +32,9 @@ class _Entry extends StatelessWidget {
     // the film to finish starting.
     return LaunchIntro(
       child: SplashVector(
-        onStart: () => Navigator.of(context).pushReplacement(
-          MaterialPageRoute<void>(builder: (_) => const HomePremium()),
-        ),
+        onStart: () =>
+            Navigator.of(context)
+                .pushReplacement(appRoute<void>((_) => const HomePremium())),
       ),
     );
   }

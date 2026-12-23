@@ -11,6 +11,7 @@ import 'slabs_screen.dart';
 import 'slab_engine.dart';
 import 'l10n.dart';
 import 'number_input.dart';
+import 'app_route.dart';
 
 // ---- solid slab -----------------------------------------------------------
 // The numbers are the slab engine's, which is rebuilt in the app and checked
@@ -293,8 +294,8 @@ class _SlabScreenState extends State<SlabScreen> {
         child: OutlinedButton(
           onPressed: _inputs.isValid
               ? () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => Directionality(
+                  appRoute<void>(
+                    (_) => Directionality(
                       textDirection: TextDirection.rtl,
                       child: PanelScreen(inputs: _inputs),
                     ),

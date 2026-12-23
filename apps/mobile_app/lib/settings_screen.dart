@@ -6,6 +6,7 @@ import 'reports_screen.dart';
 import 'ownership.dart';
 import 'design/system/tokens.dart';
 import 'l10n.dart';
+import 'app_route.dart';
 
 // Settings. Nothing here is needed to design: the workbook is a comparison,
 // not a dependency, and it is offered here rather than on the home screen so
@@ -103,9 +104,9 @@ class SettingsScreen extends StatelessWidget {
           const WorkbookCard(),
           const SizedBox(height: 26),
           GestureDetector(
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const ReportsScreen()),
-            ),
+            onTap: () =>
+                Navigator.of(context)
+                    .push(appRoute<void>((_) => const ReportsScreen())),
             behavior: HitTestBehavior.opaque,
             child: Row(
               children: [
@@ -138,9 +139,9 @@ class SettingsScreen extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           GestureDetector(
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const AboutScreen()),
-            ),
+            onTap: () =>
+                Navigator.of(context)
+                    .push(appRoute<void>((_) => const AboutScreen())),
             behavior: HitTestBehavior.opaque,
             child: Row(
               children: [

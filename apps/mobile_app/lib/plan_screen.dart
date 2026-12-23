@@ -11,6 +11,7 @@ import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'loads_engine.dart';
 import 'number_input.dart';
+import 'app_route.dart';
 
 // ---- the model, in plan ---------------------------------------------------
 // He draws the grid and the app places a column at every intersection, works
@@ -201,11 +202,9 @@ class _PlanScreenState extends State<PlanScreen> {
               'wL²/8 = ${line.beams.first.simpleMomentKNm.toStringAsFixed(1)} kN·m, a simple-span estimate only',
           value: line.lineLoadKNm.toStringAsFixed(2),
           unit: 'kN/m',
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => BeamLineScreen(line: line, model: m),
-            ),
-          ),
+          onTap: () => Navigator.of(
+            context,
+          ).push(appRoute<void>((_) => BeamLineScreen(line: line, model: m))),
         ),
     ];
   }

@@ -8,6 +8,7 @@ import 'frame_actions_screen.dart';
 import 'frame_loads.dart';
 import 'l10n.dart';
 import 'number_input.dart';
+import 'app_route.dart';
 
 // The frame load calculation, on screen: every load on its own line, dead and
 // live apart, the combination with its factors shown, and the joint loads that
@@ -106,9 +107,9 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
       onTab: (_) {},
       actions: [
         GestureDetector(
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => const FrameActionsScreen()),
-          ),
+          onTap: () =>
+              Navigator.of(context)
+                  .push(appRoute<void>((_) => const FrameActionsScreen())),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(

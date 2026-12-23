@@ -33,6 +33,7 @@ import '../plan_screen.dart';
 import 'tokens.dart';
 import '../reports_screen.dart';
 import '../analysis_screen.dart';
+import '../app_route.dart';
 
 /// The screens that have not moved to the new design yet keep the reading
 /// direction they were built in, so nothing half-migrated ships.
@@ -146,7 +147,10 @@ class _HomePremiumState extends State<HomePremium> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Sheet.p.ground,
-      bottomNavigationBar: const _Bar(),
+      // Not const: a const child is the same instance on every rebuild, so the
+      // element is never rebuilt and the bar kept the language it was first
+      // built in - English labels under Arabic tiles.
+      bottomNavigationBar: _Bar(),
       body: Container(
         // The gradient is the app's face. It is the palette's own three
         // grounds, so on paper it is a pale blue page shading into white and on
@@ -180,9 +184,7 @@ class _HomePremiumState extends State<HomePremium> {
                     verdict: verdict,
                     onCreate: () async {
                       final p = await Navigator.of(context).push<Project>(
-                        MaterialPageRoute<Project>(
-                          builder: (_) => const NewProjectScreen(),
-                        ),
+                        appRoute<Project>((_) => const NewProjectScreen()),
                       );
                       if (p != null) setState(() {});
                     },
@@ -199,11 +201,8 @@ class _HomePremiumState extends State<HomePremium> {
                           title: tr('Loads'),
                           subtitle: tr('Areal loads, computed'),
                           icon: Icons.calculate_outlined,
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => const LoadsScreen(),
-                            ),
-                          ),
+                          onTap: () => Navigator.of(context)
+                              .push(appRoute<void>((_) => const LoadsScreen())),
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -212,11 +211,8 @@ class _HomePremiumState extends State<HomePremium> {
                           title: tr('Slabs'),
                           subtitle: tr('Panel by panel'),
                           icon: Icons.dashboard_customize_outlined,
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => const SlabScreen(),
-                            ),
-                          ),
+                          onTap: () => Navigator.of(context)
+                              .push(appRoute<void>((_) => const SlabScreen())),
                         ),
                       ),
                     ],
@@ -230,11 +226,9 @@ class _HomePremiumState extends State<HomePremium> {
                           title: tr('Inputs'),
                           subtitle: tr('Cover and fire'),
                           icon: Icons.tune_outlined,
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => const InputsScreen(),
-                            ),
-                          ),
+                          onTap: () => Navigator.of(
+                            context,
+                          ).push(appRoute<void>((_) => const InputsScreen())),
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -243,11 +237,8 @@ class _HomePremiumState extends State<HomePremium> {
                           title: tr('Model'),
                           subtitle: tr('Grid, columns, floors'),
                           icon: Icons.grid_on_outlined,
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => const PlanScreen(),
-                            ),
-                          ),
+                          onTap: () => Navigator.of(context)
+                              .push(appRoute<void>((_) => const PlanScreen())),
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -424,9 +415,9 @@ class _Header extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             IconButton(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
-              ),
+              onPressed: () =>
+                  Navigator.of(context)
+                      .push(appRoute<void>((_) => const SettingsScreen())),
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
               icon: Icon(
@@ -621,9 +612,9 @@ class _SettingsRow extends StatelessWidget {
     color: Colors.transparent,
     child: InkWell(
       borderRadius: BorderRadius.circular(10),
-      onTap: () => Navigator.of(
-        context,
-      ).push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen())),
+      onTap: () =>
+          Navigator.of(context)
+              .push(appRoute<void>((_) => const SettingsScreen())),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
         child: Row(
@@ -937,9 +928,7 @@ class _Tile extends StatelessWidget {
     final built = module.built;
     return GestureDetector(
       onTap: built
-          ? () =>
-                Navigator.of(context)
-                    .push(MaterialPageRoute(builder: module.builder!))
+          ? () => Navigator.of(context).push(appRoute(module.builder!))
           : null,
       child: Container(
         padding: const EdgeInsets.fromLTRB(13, 12, 13, 13),
