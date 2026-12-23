@@ -54,31 +54,36 @@ class _ShapePainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
     final l = 6.0, r = size.width - 6, t = size.height * 0.30, b = size.height * 0.70;
     switch (shape) {
+      // One language for the ends, so a shape reads without its label: a plain
+      // end is a dot, a bar that runs past the box is a break (two slashes), and
+      // a bend is drawn as a bend. The upturns that used to sit on the straight
+      // and continuous bars read as hooks, and a bar that is cut straight would
+      // have been bent on site to match the picture.
       case BarShape.bottomStraight:
         canvas.drawLine(Offset(l, b), Offset(r, b), p);
-        // End hooks, the way his sheet shows a straight bar with its ends.
-        canvas.drawLine(Offset(l, b), Offset(l, b - 8), p);
-        canvas.drawLine(Offset(r, b), Offset(r, b - 8), p);
+        _end(canvas, Offset(l, b));
+        _end(canvas, Offset(r, b));
         break;
       case BarShape.bottomBentUp:
         canvas.drawLine(Offset(l, b), Offset(r * 0.55, b), p);
         canvas.drawLine(Offset(r * 0.55, b), Offset(r, t), p);
-        canvas.drawLine(Offset(l, b), Offset(l, b - 8), p);
+        _end(canvas, Offset(l, b));
+        _end(canvas, Offset(r, t));
         break;
       case BarShape.topContinuous:
-        canvas.drawLine(Offset(l, t), Offset(r, t), p);
-        canvas.drawLine(Offset(l, t), Offset(l, t + 8), p);
-        canvas.drawLine(Offset(r, t), Offset(r, t + 8), p);
+        canvas.drawLine(Offset(l - 3, t), Offset(r + 3, t), p);
+        _break(canvas, p, Offset(l - 1, t));
+        _break(canvas, p, Offset(r + 1, t));
         break;
       case BarShape.extraTopLeft:
         canvas.drawLine(Offset(l, t), Offset(r * 0.5, t), p);
-        canvas.drawLine(Offset(l, t), Offset(l, t + 8), p);
-        canvas.drawLine(Offset(r * 0.5, t), Offset(r * 0.5, t + 8), p);
+        _end(canvas, Offset(l, t));
+        _end(canvas, Offset(r * 0.5, t));
         break;
       case BarShape.extraTopRight:
         canvas.drawLine(Offset(r * 0.5, t), Offset(r, t), p);
-        canvas.drawLine(Offset(r, t), Offset(r, t + 8), p);
-        canvas.drawLine(Offset(r * 0.5, t), Offset(r * 0.5, t + 8), p);
+        _end(canvas, Offset(r * 0.5, t));
+        _end(canvas, Offset(r, t));
         break;
       case BarShape.stirrup:
         // The closed tie with its hook, bent around the corner bar: the same
@@ -106,6 +111,16 @@ class _ShapePainter extends CustomPainter {
             p);
         break;
     }
+  }
+
+  /// A plain end: the bar stops here and is cut straight.
+  void _end(Canvas canvas, Offset at) =>
+      canvas.drawCircle(at, 2.0, Paint()..color = _steel);
+
+  /// A bar that runs past the box: two short slashes across it, the usual break.
+  void _break(Canvas canvas, Paint p, Offset at) {
+    canvas.drawLine(at + const Offset(-1, -5), at + const Offset(3, 5), p);
+    canvas.drawLine(at + const Offset(3, -5), at + const Offset(7, 5), p);
   }
 
   @override
