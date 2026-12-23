@@ -6,9 +6,13 @@ import 'l10n.dart';
 import 'beam_line_screen.dart';
 import 'building_model.dart';
 import 'building_screen.dart';
+import 'design/polygon_plan.dart';
 import 'design/rectangle_plan.dart';
+import 'design/site_geometry.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
+import 'layout_engine.dart';
+import 'layout_screen.dart';
 import 'loads_engine.dart';
 import 'number_input.dart';
 import 'app_route.dart';
@@ -74,6 +78,62 @@ class _PlanScreenState extends State<PlanScreen> {
   double get _designLoad =>
       computeLoads(AppState.instance.loadsInputs).ultimate;
 
+  /// The grid the site layout put into the project, when one has been taken.
+  /// The boundary is the plot it was drawn on; the columns are the ones it
+  /// placed, each with its own coordinate, because a grid on an L or a triangle
+  /// is not two lists of spans.
+  ({List<SitePoint> boundary, List<ColumnNode> columns})? get _appliedLayout {
+    final b = AppState.instance.text('layout', 'appliedBoundary', '');
+    final c = AppState.instance.text('layout', 'appliedColumnList', '');
+    if (b.isEmpty || c.isEmpty) return null;
+    final boundary = <SitePoint>[];
+    for (final chunk in b.split(';')) {
+      final p = chunk.split(',');
+      if (p.length != 2) continue;
+      final x = double.tryParse(p[0]), y = double.tryParse(p[1]);
+      if (x == null || y == null) continue;
+      boundary.add(SitePoint(x, y));
+    }
+    final columns = <ColumnNode>[];
+    var k = 1;
+    for (final chunk in c.split(';')) {
+      final p = chunk.split(',');
+      if (p.length != 4) continue;
+      final x = double.tryParse(p[0]), y = double.tryParse(p[1]), area = double.tryParse(p[2]);
+      if (x == null || y == null || area == null) continue;
+      columns.add(ColumnNode(
+        id: 'C${k++}',
+        i: 0,
+        j: 0,
+        xM: x,
+        yM: y,
+        tributaryM2: area,
+        kind: p[3],
+      ));
+    }
+    if (boundary.length < 3 || columns.isEmpty) return null;
+    return (boundary: boundary, columns: columns);
+  }
+
+  /// The openings the site layout carried, as polygons.
+  List<List<SitePoint>> get _appliedOpenings {
+    final raw = AppState.instance.text('layout', 'appliedOpenings', '');
+    if (raw.isEmpty) return const [];
+    final out = <List<SitePoint>>[];
+    for (final one in raw.split('|')) {
+      final poly = <SitePoint>[];
+      for (final chunk in one.split(';')) {
+        final f = chunk.split(',');
+        if (f.length != 2) continue;
+        final x = double.tryParse(f[0]), y = double.tryParse(f[1]);
+        if (x == null || y == null) continue;
+        poly.add(SitePoint(x, y));
+      }
+      if (poly.length >= 3) out.add(poly);
+    }
+    return out;
+  }
+
   BuildingModel get _model {
     final xs = _x
         .map((c) => parseNumber(c.text) ?? 0)
@@ -87,6 +147,7 @@ class _PlanScreenState extends State<PlanScreen> {
     // rather than a second model built from these fields. The 3D tab on this
     // screen was drawing a building with no footings because it never asked.
     final appModel = AppState.instance.model;
+    final applied = _appliedLayout;
     return BuildingModel(
       xSpans: xs.isEmpty ? const [5] : xs,
       ySpans: ys.isEmpty ? const [6] : ys,
@@ -103,6 +164,12 @@ class _PlanScreenState extends State<PlanScreen> {
       beamWidthM: (parseNumber(_beamWidth.text) ?? 250) / 1000,
       slabThicknessM: (parseNumber(_slabThickness.text) ?? 140) / 1000,
       footings: appModel.footings,
+      // One plot per model: the polygon is the site's outline, not a second
+      // field beside it. Without a site the model stands on the rectangle its
+      // spans make, which is what it always did.
+      site: applied == null ? null : SiteModel(outline: applied.boundary),
+      explicitColumns: applied?.columns,
+      openings: _appliedOpenings,
     );
   }
 
