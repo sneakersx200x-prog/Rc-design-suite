@@ -13,6 +13,7 @@ import 'design/sheet_stored_values.dart';
 import 'design/tokens.dart';
 import 'app_state.dart';
 import 'pile_cap_engine.dart';
+import 'pile_cap_workbook.dart';
 import 'report/export_button.dart';
 import 'report/pile_cap_pdf.dart';
 
@@ -28,9 +29,40 @@ class PileCapScreen extends StatefulWidget {
 }
 
 class _PileCapScreenState extends State<PileCapScreen> {
-  final PileCapInput input = PileCapInput.sampleCap();
-  late final PileCapResult r = designPileCap(input);
+  PileCapInput? _input;
+  PileCapResult? _r;
+  String? _note;
   int _tab = 0;
+
+  /// The cap is the open workbook's, not a sample. Until the file is read there
+  /// is nothing to design, and when there is no file the screen says so rather
+  /// than printing a sample cap's numbers with his tab open.
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final fromFile = await pileCapFromWorkbook();
+    if (!mounted) return;
+    setState(() {
+      if (fromFile == null) {
+        _note = 'مفيش ملف مفتوح. افتح شيت المشروع، وبعدها الهامة تتحسب منه.';
+        return;
+      }
+      final i = fromFile.input;
+      if (i == null) {
+        _note = 'خلايا ناقصة في صفحة الهامة: ${fromFile.missing.join('، ')}';
+        return;
+      }
+      _input = i;
+      _r = designPileCap(i);
+    });
+  }
+
+  PileCapInput get input => _input!;
+  PileCapResult get r => _r!;
 
   Color get _tone {
     if (r.overLimit > 0) return Sheet.p.fail;
@@ -60,9 +92,33 @@ class _PileCapScreenState extends State<PileCapScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (_input == null) {
+      return SheetScaffold(
+        title: 'Pile cap',
+        subtitle: 'PILE CAP / FROM HIS FILE',
+        stateWord: 'NO CAP',
+        stateColor: Sheet.p.muted,
+        tabs: const [],
+        tabIndex: 0,
+        onTab: (_) {},
+        children: [
+          const SizedBox(height: 24),
+          Text(
+            _note ?? 'جاري قراءة الملف',
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 13,
+              height: 1.6,
+              color: Sheet.p.ink,
+            ),
+          ),
+        ],
+      );
+    }
     return SheetScaffold(
       title: 'Pile cap',
-      subtitle: 'PILE CAP / THE SHEET SAMPLE CAP',
+      subtitle: 'PILE CAP / FROM HIS FILE',
       stateWord: _word,
       stateColor: _tone,
       actions: [
