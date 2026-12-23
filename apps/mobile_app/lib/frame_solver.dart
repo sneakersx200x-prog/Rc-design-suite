@@ -67,8 +67,16 @@ class FrameResult {
   });
   final List<double> displacements;
 
-  /// Per member: axial at i, shear at i, moment at i, axial at j, shear at j,
-  /// moment at j. Moments are kN.m, sagging positive at midspan.
+  /// Per member, in GLOBAL axes: Fx at i, Fy at i, M at i, Fx at j, Fy at j,
+  /// M at j. Moments are kN.m, sagging positive at midspan.
+  ///
+  /// Global, not the member's own axes. On a vertical column that means the
+  /// axial force sits in the Fy slots (1 and 4) and the horizontal shear in the
+  /// Fx slots (0 and 3); on a horizontal beam the axial sits in Fx. This
+  /// comment used to say "axial at i, shear at i", which reads as the member's
+  /// own axes and is what made a joint shear read the whole gravity load off a
+  /// column: index 1 is the vertical force whatever the member's direction, so
+  /// the shear of a vertical member is index 0, not index 1.
   final List<List<double>> memberEndForces;
   final Map<int, List<double>> reactions;
 
