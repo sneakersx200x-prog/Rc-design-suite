@@ -304,9 +304,31 @@ List<B3Box> buildBuildingBoxes(
     // floor selected, the ceiling over that floor is the one to take off, and
     // that is the slab the man is looking through.
     if (!(hideTopSlab && f == (onlyFloor ?? levels.length - 1))) {
-      final r = plan.footprint;
       final void_ = plan.stairVoid;
-      final pieces = void_ == null ? [r] : _withHole(r, void_);
+      final pieces = <PlanRect>[];
+      if (model.site != null) {
+        // His own outline: a bay is drawn when its middle is inside what he can
+        // build on, so the slab stops at the notch and the setback instead of
+        // covering ground he does not own.
+        for (var i = 0; i < model.xSpans.length; i++) {
+          for (var j = 0; j < model.ySpans.length; j++) {
+            final x0 = model.xLines[i], x1 = model.xLines[i + 1];
+            final y0 = model.yLines[j], y1 = model.yLines[j + 1];
+            if (!plan.inPlan((x0 + x1) / 2, (y0 + y1) / 2)) continue;
+            if (void_ != null &&
+                x1 > void_.x0 + 1e-9 &&
+                x0 < void_.x1 - 1e-9 &&
+                y1 > void_.y0 + 1e-9 &&
+                y0 < void_.y1 - 1e-9) {
+              continue;
+            }
+            pieces.add(PlanRect(x0, y0, x1, y1));
+          }
+        }
+      } else {
+        final r = plan.footprint;
+        pieces.addAll(void_ == null ? [r] : _withHole(r, void_));
+      }
       for (final piece in pieces) {
         out.add(
           B3Box('slab', piece.x0, piece.x1, piece.y0, piece.y1, soffit, top),
@@ -549,6 +571,7 @@ class Building3DPainter extends CustomPainter {
     required this.ink,
     required this.soft,
     required this.ground,
+    this.sitePolygon,
     this.yaw = 0.0,
     this.pitch = defaultPitch,
     this.zoom = 1.0,
@@ -564,6 +587,11 @@ class Building3DPainter extends CustomPainter {
 
   final List<B3Box> boxes;
   final Color ink, soft, ground;
+
+  /// His site in plan, when the project has one. The slabs and the columns are
+  /// clipped to it in buildBuildingBoxes; the ground surface itself is still
+  /// the bounding rectangle, and drawing it on the polygon is the next step.
+  final List<SitePoint>? sitePolygon;
 
   /// The bay he marked for the stair, so the opening's edge can be drawn. Null
   /// when he marked none, and then no edge is drawn. Each entry is one floor's
@@ -1260,6 +1288,7 @@ class Building3D extends StatelessWidget {
                 cutWalls: cutWalls,
                 yaw: yaw,
               ),
+              sitePolygon: model.siteGeometry?.outline,
               yaw: yaw,
               pitch: pitch,
               zoom: zoom,
