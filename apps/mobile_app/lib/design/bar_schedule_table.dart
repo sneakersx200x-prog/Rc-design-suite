@@ -72,6 +72,23 @@ class BarScheduleTable extends StatelessWidget {
               ],
             ),
           ),
+          // The rows print to a tenth and the total is computed from the
+          // unrounded values, so a reader adding the column by eye can land a
+          // tenth away. Said where it happens rather than left to be wondered at.
+          if (_roundedRowsDiffer(rows, totalKg!))
+            Padding(
+              padding: const EdgeInsets.only(top: 2, bottom: 2),
+              child: Text(
+                tr(
+                  'The rows are rounded; the total is computed from the unrounded values.',
+                ),
+                style: _cell().copyWith(
+                  fontSize: 9.5,
+                  color: Sheet.p.muted,
+                  fontWeight: FontWeight.w400,
+                ),
+              ),
+            ),
         ],
         for (final n in notes)
           Padding(
@@ -89,6 +106,15 @@ class BarScheduleTable extends StatelessWidget {
           ),
       ],
     );
+  }
+
+  /// True when adding the printed rows would not give the printed total.
+  static bool _roundedRowsDiffer(List<BarScheduleRow> rows, double total) {
+    final printed = rows.fold<double>(
+      0,
+      (a, r) => a + double.parse(r.weightKg.toStringAsFixed(1)),
+    );
+    return (printed - double.parse(total.toStringAsFixed(1))).abs() >= 0.05;
   }
 
   Widget _header() => Padding(
