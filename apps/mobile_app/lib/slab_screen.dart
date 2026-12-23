@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
+import 'design/element_status.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/slab_drawings.dart';
 import 'design/tokens.dart';
-import 'design/widgets.dart';
 import 'panel_screen.dart';
 import 'slabs_screen.dart';
 import 'slab_engine.dart';
@@ -123,31 +123,17 @@ class _SlabScreenState extends State<SlabScreen> {
   /// is the case that made this necessary: 20 mm against the 25 mm the table
   /// requires at two hours was computed, printed in a row, and read by no
   /// verdict at all.
-  String get _word {
-    final r = _inputs.results;
-    if (r.any((e) => e.state == Verification.invalid)) return 'INVALID';
-    if (r.any((e) => statusKindOf(e.value) == MStatusKind.fail)) return 'FAIL';
-    if (r.any((e) => e.state == Verification.review)) return tr('REVIEW');
-    return tr('NUMERIC');
-  }
-
-  Color get _wordColor {
-    final r = _inputs.results;
-    if (r.any((e) => e.state == Verification.invalid)) return context.palette.fail;
-    if (r.any((e) => statusKindOf(e.value) == MStatusKind.fail)) {
-      return context.palette.fail;
-    }
-    if (r.any((e) => e.state == Verification.review)) return context.palette.review;
-    return const Color(0xFF8CA0B8);
-  }
+  /// The screen's state, in the app's one vocabulary. The rule for what
+  /// outranks what lives in ElementStatus.fromRows, not here.
+  ElementStatus get _status => ElementStatus.fromRows(_inputs.results);
 
   @override
   Widget build(BuildContext context) {
     return SheetScaffold(
       title: tr('Slabs'),
       subtitle: tr('PANELS, THEN THE ONE-WAY DESIGN'),
-      stateWord: _word,
-      stateColor: _wordColor,
+      stateWord: _status.label(),
+      stateColor: _status.colour(context),
       // One screen for the slabs. The first tab is every bay in the model, with
       // the one thickness the floor is built to; the three after it are the
       // solid-slab design for the panel being designed. There used to be two
@@ -317,7 +303,9 @@ class _SlabScreenState extends State<SlabScreen> {
               : null,
           style: OutlinedButton.styleFrom(
             foregroundColor: context.palette.ink,
-            side: BorderSide(color: context.palette.fill.withValues(alpha: 0.25)),
+            side: BorderSide(
+              color: context.palette.fill.withValues(alpha: 0.25),
+            ),
             padding: const EdgeInsets.symmetric(vertical: 14),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
