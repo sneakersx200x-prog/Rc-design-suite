@@ -12,27 +12,40 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   test('single bars: max(phi, 1.5 x the nominal aggregate)', () {
     expect(
-        spacingRequirement(barDiaMm: 16, nominalMaxAggMm: 10).requiredMm, 16);
+      spacingRequirement(barDiaMm: 16, nominalMaxAggMm: 10).requiredMm,
+      16,
+    );
     expect(
-        spacingRequirement(barDiaMm: 16, nominalMaxAggMm: 20).requiredMm, 30);
-    expect(spacingRequirement(barDiaMm: 16, nominalMaxAggMm: 20).governing,
-        contains('الركام'));
-    expect(spacingRequirement(barDiaMm: 16, nominalMaxAggMm: 10).governing,
-        contains('السيخ'));
+      spacingRequirement(barDiaMm: 16, nominalMaxAggMm: 20).requiredMm,
+      30,
+    );
+    expect(
+      spacingRequirement(barDiaMm: 16, nominalMaxAggMm: 20).governing,
+      contains('الركام'),
+    );
+    expect(
+      spacingRequirement(barDiaMm: 16, nominalMaxAggMm: 10).governing,
+      contains('السيخ'),
+    );
   });
 
   test('a bundle adds the aggregate plus 15 mm', () {
     final b = spacingRequirement(
-        barDiaMm: 16,
-        nominalMaxAggMm: 20,
-        bundle: true,
-        bundleEquivalentMm: 22);
+      barDiaMm: 16,
+      nominalMaxAggMm: 20,
+      bundle: true,
+      bundleEquivalentMm: 22,
+    );
     expect(b.requiredMm, 35);
     expect(b.byBundleMm, 35);
     expect(
-        spacingRequirement(barDiaMm: 16, nominalMaxAggMm: 20, bundle: true)
-            .review,
-        isTrue);
+      spacingRequirement(
+        barDiaMm: 16,
+        nominalMaxAggMm: 20,
+        bundle: true,
+      ).review,
+      isTrue,
+    );
   });
 
   test('cover from table 4-13, never under the largest bar', () {
@@ -47,14 +60,14 @@ void main() {
 
   test('the same steel passes at 20 mm aggregate and fails at 30', () {
     SpacingAudit at(double d) => spacingAudit(
-          widthMm: 300,
-          coverMm: 25,
-          barDiaMm: 20,
-          barsPerRow: 5,
-          rows: 1,
-          nominalMaxAggMm: d,
-          requiredAreaMm2: 1571,
-        );
+      widthMm: 300,
+      coverMm: 25,
+      barDiaMm: 20,
+      barsPerRow: 5,
+      rows: 1,
+      nominalMaxAggMm: d,
+      requiredAreaMm2: 1571,
+    );
     final a20 = at(20);
     final a30 = at(30);
     expect(a20.clearMm, 37.5);

@@ -28,8 +28,11 @@ class IsoPoint {
 /// True isometric projection: the x axis runs right and down, y left and down,
 /// z straight up. A millimetre is the same length on every axis, so a cube
 /// reads as a cube and a grain's size can be compared with it directly.
-IsoPoint project(IsoVec v,
-    {double scale = 1, IsoPoint origin = const IsoPoint(0, 0)}) {
+IsoPoint project(
+  IsoVec v, {
+  double scale = 1,
+  IsoPoint origin = const IsoPoint(0, 0),
+}) {
   const c = 0.8660254037844386; // cos 30
   const s = 0.5; // sin 30
   final sx = (v.x - v.y) * c * scale;
@@ -45,15 +48,15 @@ double mmToPx(double mm, {required double cubeMm, required double cubePx}) =>
 
 /// The eight corners of a cube standing on the origin, in millimetres.
 List<IsoVec> cubeCorners(double sideMm) => [
-      const IsoVec(0, 0, 0),
-      IsoVec(sideMm, 0, 0),
-      IsoVec(sideMm, sideMm, 0),
-      IsoVec(0, sideMm, 0),
-      IsoVec(0, 0, sideMm),
-      IsoVec(sideMm, 0, sideMm),
-      IsoVec(sideMm, sideMm, sideMm),
-      IsoVec(0, sideMm, sideMm),
-    ];
+  const IsoVec(0, 0, 0),
+  IsoVec(sideMm, 0, 0),
+  IsoVec(sideMm, sideMm, 0),
+  IsoVec(0, sideMm, 0),
+  IsoVec(0, 0, sideMm),
+  IsoVec(sideMm, 0, sideMm),
+  IsoVec(sideMm, sideMm, sideMm),
+  IsoVec(0, sideMm, sideMm),
+];
 
 /// The cube's twelve edges as index pairs into [cubeCorners].
 const List<List<int>> cubeEdges = [
@@ -119,11 +122,13 @@ IsoGrain grain({
     final wobble = angular
         ? 0.72 + 0.5 * seededUnit(seed, i)
         : 0.94 + 0.12 * seededUnit(seed, i);
-    outline.add(IsoVec(
-      at.x + r * wobble * math.cos(a),
-      at.y + r * wobble * math.sin(a),
-      at.z,
-    ));
+    outline.add(
+      IsoVec(
+        at.x + r * wobble * math.cos(a),
+        at.y + r * wobble * math.sin(a),
+        at.z,
+      ),
+    );
   }
   final facet = <IsoVec>[
     at + IsoVec(0, 0, r * (angular ? 0.42 : 0.30)),

@@ -9,9 +9,7 @@ import 'dart:io';
 
 /// Screens that are opened by something other than a route: a sheet shown from
 /// inside another screen, or a page the router builds from a name.
-const Set<String> _knownSheets = {
-  'AggregateIsoSheet',
-};
+const Set<String> _knownSheets = {'AggregateIsoSheet'};
 
 void main() {
   final lib = Directory('lib');
@@ -24,24 +22,24 @@ void main() {
       .whereType<File>()
       .where((f) => f.path.endsWith('.dart'))
       .toList();
-  final sources = {
-    for (final f in files) f.path: f.readAsStringSync(),
-  };
+  final sources = {for (final f in files) f.path: f.readAsStringSync()};
 
   final declared = <String, String>{}; // class -> file
   final classRe = RegExp(
-      r'^class\s+([A-Za-z0-9_]+)\s+extends\s+(?:Stateful|Stateless)Widget',
-      multiLine: true);
+    r'^class\s+([A-Za-z0-9_]+)\s+extends\s+(?:Stateful|Stateless)Widget',
+    multiLine: true,
+  );
   for (final e in sources.entries) {
     for (final m in classRe.allMatches(e.value)) {
       declared[m.group(1)!] = e.key;
     }
   }
 
-  final screens = declared.keys
-      .where((c) => c.endsWith('Screen') && !_knownSheets.contains(c))
-      .toList()
-    ..sort();
+  final screens =
+      declared.keys
+          .where((c) => c.endsWith('Screen') && !_knownSheets.contains(c))
+          .toList()
+        ..sort();
 
   final orphans = <String>[];
   for (final name in screens) {

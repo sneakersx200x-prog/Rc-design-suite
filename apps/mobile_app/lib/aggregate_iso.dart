@@ -54,19 +54,29 @@ class AggregateIsoPainter extends CustomPainter {
     _drawCube(canvas, size, scale);
     _drawGrains(canvas, size, scale);
 
-    _label(canvas, size, 'مكعب مرجعي ${referenceMm.toStringAsFixed(0)} مم',
-        Offset(size.width * 0.16, size.height * 0.90));
-    _label(canvas, size, 'حبيبة ${sizeMm.toStringAsFixed(0)} مم',
-        Offset(size.width * 0.62, size.height * 0.90));
+    _label(
+      canvas,
+      size,
+      'مكعب مرجعي ${referenceMm.toStringAsFixed(0)} مم',
+      Offset(size.width * 0.16, size.height * 0.90),
+    );
+    _label(
+      canvas,
+      size,
+      'حبيبة ${sizeMm.toStringAsFixed(0)} مم',
+      Offset(size.width * 0.62, size.height * 0.90),
+    );
   }
 
   void _drawCube(Canvas canvas, Size size, double scale) {
     // The cube's lowest corner lands on the floor line, not its back corner.
-    final origin =
-        IsoPoint(size.width * 0.66, size.height * 0.80 - referenceMm * scale);
+    final origin = IsoPoint(
+      size.width * 0.66,
+      size.height * 0.80 - referenceMm * scale,
+    );
     final corners = [
       for (final c in cubeCorners(referenceMm))
-        project(c, scale: scale, origin: origin)
+        project(c, scale: scale, origin: origin),
     ];
 
     final facePaint = Paint()..color = fill;
@@ -124,8 +134,11 @@ class AggregateIsoPainter extends CustomPainter {
     );
     final path = Path();
     for (var k = 0; k < g.outline.length; k++) {
-      final p = project(IsoVec(g.outline[k].x, g.outline[k].y, 0),
-          scale: scale, origin: IsoPoint(at.dx, at.dy));
+      final p = project(
+        IsoVec(g.outline[k].x, g.outline[k].y, 0),
+        scale: scale,
+        origin: IsoPoint(at.dx, at.dy),
+      );
       if (k == 0) {
         path.moveTo(p.x, p.y);
       } else {
@@ -143,8 +156,11 @@ class AggregateIsoPainter extends CustomPainter {
     );
     final facet = Path();
     for (var k = 0; k < g.facet.length; k++) {
-      final p =
-          project(g.facet[k], scale: scale, origin: IsoPoint(at.dx, at.dy));
+      final p = project(
+        g.facet[k],
+        scale: scale,
+        origin: IsoPoint(at.dx, at.dy),
+      );
       if (k == 0) {
         facet.moveTo(p.x, p.y);
       } else {
@@ -192,8 +208,11 @@ class _AggregateIsoSheetState extends State<AggregateIsoSheet> {
         .number('aggregate', 'nominalMaxMm', kDefaultNominalMaxMm)
         .toStringAsFixed(0),
   );
-  late MarketAggregate _market =
-      switch (AppState.instance.text('aggregate', 'market', 'crushedStone')) {
+  late MarketAggregate _market = switch (AppState.instance.text(
+    'aggregate',
+    'market',
+    'crushedStone',
+  )) {
     'gravel' => MarketAggregate.gravel,
     'manufactured' => MarketAggregate.manufactured,
     _ => MarketAggregate.crushedStone,
@@ -228,20 +247,29 @@ class _AggregateIsoSheetState extends State<AggregateIsoSheet> {
     final p = SheetPalette.of(context);
     final type = MTypeSheet.of(context);
     return Container(
-      padding: EdgeInsets.fromLTRB(MSpace.lg, MSpace.lg, MSpace.lg,
-          MSpace.lg + MediaQuery.of(context).padding.bottom),
+      padding: EdgeInsets.fromLTRB(
+        MSpace.lg,
+        MSpace.lg,
+        MSpace.lg,
+        MSpace.lg + MediaQuery.of(context).padding.bottom,
+      ),
       decoration: BoxDecoration(
         color: p.ground,
-        borderRadius:
-            const BorderRadius.vertical(top: Radius.circular(MRadius.lg)),
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(MRadius.lg),
+        ),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('الركام — الشكل والمقاس',
-              style: type.item
-                  .copyWith(color: p.ink, fontWeight: FontWeight.w700)),
+          Text(
+            'الركام — الشكل والمقاس',
+            style: type.item.copyWith(
+              color: p.ink,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
           const SizedBox(height: MSpace.sm),
           Text(
             'الحبيبة جنب مكعب ٢٠ مم بنفس المقياس. المقاس مش درجة من الكود — '
@@ -264,58 +292,74 @@ class _AggregateIsoSheetState extends State<AggregateIsoSheet> {
             ),
           ),
           const SizedBox(height: MSpace.md),
-          Row(children: [
-            for (final m in MarketAggregate.values) ...[
-              GestureDetector(
-                key: ValueKey('iso-market-${m.name}'),
-                onTap: () => setState(() => _market = m),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: MSpace.md, vertical: MSpace.sm),
-                  margin: const EdgeInsets.only(left: MSpace.sm),
-                  decoration: BoxDecoration(
-                    color: m == _market ? p.brand : p.fill,
-                    borderRadius: BorderRadius.circular(MSpace.xl),
-                    border:
-                        Border.all(color: m == _market ? p.brand : p.hairline),
-                  ),
-                  child: Text(m.labelAr,
+          Row(
+            children: [
+              for (final m in MarketAggregate.values) ...[
+                GestureDetector(
+                  key: ValueKey('iso-market-${m.name}'),
+                  onTap: () => setState(() => _market = m),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: MSpace.md,
+                      vertical: MSpace.sm,
+                    ),
+                    margin: const EdgeInsets.only(left: MSpace.sm),
+                    decoration: BoxDecoration(
+                      color: m == _market ? p.brand : p.fill,
+                      borderRadius: BorderRadius.circular(MSpace.xl),
+                      border: Border.all(
+                        color: m == _market ? p.brand : p.hairline,
+                      ),
+                    ),
+                    child: Text(
+                      m.labelAr,
                       style: type.item.copyWith(
-                          color: m == _market ? Colors.white : p.ink)),
+                        color: m == _market ? Colors.white : p.ink,
+                      ),
+                    ),
+                  ),
                 ),
-              ),
+              ],
             ],
-          ]),
+          ),
           const SizedBox(height: MSpace.sm),
           Text(_market.noteAr, style: type.meta.copyWith(color: p.muted)),
           const SizedBox(height: MSpace.md),
-          Row(children: [
-            Expanded(
-              child: Text('أكبر مقاس اسمي (مم)',
-                  style: type.item.copyWith(color: p.ink)),
-            ),
-            SizedBox(
-              width: 90,
-              child: TextField(
-                key: const ValueKey('iso-size'),
-                controller: _size,
-                textAlign: TextAlign.center,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                style: type.item.copyWith(color: p.ink),
-                decoration: InputDecoration(
-                  isDense: true,
-                  contentPadding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(MRadius.sm),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'أكبر مقاس اسمي (مم)',
+                  style: type.item.copyWith(color: p.ink),
+                ),
+              ),
+              SizedBox(
+                width: 90,
+                child: TextField(
+                  key: const ValueKey('iso-size'),
+                  controller: _size,
+                  textAlign: TextAlign.center,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  style: type.item.copyWith(color: p.ink),
+                  decoration: InputDecoration(
+                    isDense: true,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 6,
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(MRadius.sm),
+                    ),
+                  ),
+                  onChanged: (v) => setState(
+                    () => _sizeMm = double.tryParse(v.trim()) ?? _sizeMm,
                   ),
                 ),
-                onChanged: (v) => setState(
-                    () => _sizeMm = double.tryParse(v.trim()) ?? _sizeMm),
               ),
-            ),
-          ]),
+            ],
+          ),
           const SizedBox(height: MSpace.md),
           SizedBox(
             width: double.infinity,

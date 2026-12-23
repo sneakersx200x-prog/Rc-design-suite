@@ -29,35 +29,35 @@ enum QAllSource { report, user, assumed }
 
 extension QAllSourceText on QAllSource {
   String get labelAr => switch (this) {
-        QAllSource.report => 'من تقرير الجسات',
-        QAllSource.user => 'مُدخلة بإيد المهندس',
-        QAllSource.assumed => 'افتراض — مش من تقرير',
-      };
+    QAllSource.report => 'من تقرير الجسات',
+    QAllSource.user => 'مُدخلة بإيد المهندس',
+    QAllSource.assumed => 'افتراض — مش من تقرير',
+  };
 }
 
 enum SoilKind { gravel, sand, siltySand, clay, siltyClay, rock, fill }
 
 extension SoilKindText on SoilKind {
   String get labelAr => switch (this) {
-        SoilKind.gravel => 'زلط',
-        SoilKind.sand => 'رمل',
-        SoilKind.siltySand => 'رمل غريني',
-        SoilKind.clay => 'طفلة',
-        SoilKind.siltyClay => 'طفلة غرينية',
-        SoilKind.rock => 'صخر',
-        SoilKind.fill => 'ردم',
-      };
+    SoilKind.gravel => 'زلط',
+    SoilKind.sand => 'رمل',
+    SoilKind.siltySand => 'رمل غريني',
+    SoilKind.clay => 'طفلة',
+    SoilKind.siltyClay => 'طفلة غرينية',
+    SoilKind.rock => 'صخر',
+    SoilKind.fill => 'ردم',
+  };
 
   /// The name the printed sheet uses, which is English only.
   String get labelEn => switch (this) {
-        SoilKind.gravel => 'gravel',
-        SoilKind.sand => 'sand',
-        SoilKind.siltySand => 'silty sand',
-        SoilKind.clay => 'clay',
-        SoilKind.siltyClay => 'silty clay',
-        SoilKind.rock => 'rock',
-        SoilKind.fill => 'fill',
-      };
+    SoilKind.gravel => 'gravel',
+    SoilKind.sand => 'sand',
+    SoilKind.siltySand => 'silty sand',
+    SoilKind.clay => 'clay',
+    SoilKind.siltyClay => 'silty clay',
+    SoilKind.rock => 'rock',
+    SoilKind.fill => 'fill',
+  };
 
   /// Cohesive soils take an undrained strength; the rest take a friction angle.
   bool get cohesive => this == SoilKind.clay || this == SoilKind.siltyClay;
@@ -219,7 +219,8 @@ BearingAtFounding bearingAtFounding(
       layerToM: bestTo,
       fromLayers: true,
       qAllSource: bestSource,
-      note: 'الحاكم: ${bestKind?.labelAr ?? ''} في الجسة $bestHole من '
+      note:
+          'الحاكم: ${bestKind?.labelAr ?? ''} في الجسة $bestHole من '
           '${bestFrom.toStringAsFixed(1)} لـ ${bestTo.toStringAsFixed(1)} م، '
           'q_all = ${best.toStringAsFixed(0)} ك.ب (${bestSource.labelAr})',
     );
@@ -236,7 +237,7 @@ BearingAtFounding bearingAtFounding(
     qAllSource: QAllSource.user,
     note: flatQAllKpa > 0
         ? 'مفيش q_all لكل طبقة في الجسات، فالتصميم على ${flatQAllKpa.toStringAsFixed(0)} ك.ب '
-            'المُدخلة كرقم واحد — وده مش بيشوف طبقة ضعيفة تحت'
+              'المُدخلة كرقم واحد — وده مش بيشوف طبقة ضعيفة تحت'
         : 'مفيش q_all لكل طبقة ولا رقم واحد مُدخل، فمفيش ضغط تصميم',
   );
 }
@@ -278,26 +279,33 @@ BoreholesRead readBoreholes(String raw) {
       final layers = <SoilLayer>[];
       for (final l in (hm['layers'] as List? ?? const [])) {
         final lm = l as Map<String, dynamic>;
-        layers.add(SoilLayer(
-          fromM: (lm['from'] as num).toDouble(),
-          toM: (lm['to'] as num).toDouble(),
-          kind: SoilKind.values[
-              (lm['kind'] as num).toInt().clamp(0, SoilKind.values.length - 1)],
-          sptN: (lm['spt'] as num?)?.toInt() ?? 0,
-          cuKpa: (lm['cu'] as num?)?.toDouble() ?? 0,
-          phiDeg: (lm['phi'] as num?)?.toDouble() ?? 0,
-          gammaKnm3: (lm['gamma'] as num?)?.toDouble() ?? 0,
-          qAllKpa: (lm['qAll'] as num?)?.toDouble() ?? 0,
-        ));
+        layers.add(
+          SoilLayer(
+            fromM: (lm['from'] as num).toDouble(),
+            toM: (lm['to'] as num).toDouble(),
+            kind:
+                SoilKind.values[(lm['kind'] as num).toInt().clamp(
+                  0,
+                  SoilKind.values.length - 1,
+                )],
+            sptN: (lm['spt'] as num?)?.toInt() ?? 0,
+            cuKpa: (lm['cu'] as num?)?.toDouble() ?? 0,
+            phiDeg: (lm['phi'] as num?)?.toDouble() ?? 0,
+            gammaKnm3: (lm['gamma'] as num?)?.toDouble() ?? 0,
+            qAllKpa: (lm['qAll'] as num?)?.toDouble() ?? 0,
+          ),
+        );
       }
-      out.add(Borehole(
-        id: hm['id'] as String? ?? 'BH',
-        xM: (hm['x'] as num?)?.toDouble() ?? 0,
-        yM: (hm['y'] as num?)?.toDouble() ?? 0,
-        gwtDepthM: (hm['gwt'] as num?)?.toDouble() ?? 0,
-        groundLevelM: (hm['groundLevel'] as num?)?.toDouble() ?? 0,
-        layers: layers,
-      ));
+      out.add(
+        Borehole(
+          id: hm['id'] as String? ?? 'BH',
+          xM: (hm['x'] as num?)?.toDouble() ?? 0,
+          yM: (hm['y'] as num?)?.toDouble() ?? 0,
+          gwtDepthM: (hm['gwt'] as num?)?.toDouble() ?? 0,
+          groundLevelM: (hm['groundLevel'] as num?)?.toDouble() ?? 0,
+          layers: layers,
+        ),
+      );
     }
     return BoreholesRead(holes: out);
   } catch (e) {
@@ -313,11 +321,11 @@ enum FoundationKind { isolated, combined, raft, piles }
 
 extension FoundationKindText on FoundationKind {
   String get labelAr => switch (this) {
-        FoundationKind.isolated => 'قواعد منفصلة',
-        FoundationKind.combined => 'قواعد مشتركة',
-        FoundationKind.raft => 'لبشة',
-        FoundationKind.piles => 'خوازيق',
-      };
+    FoundationKind.isolated => 'قواعد منفصلة',
+    FoundationKind.combined => 'قواعد مشتركة',
+    FoundationKind.raft => 'لبشة',
+    FoundationKind.piles => 'خوازيق',
+  };
 }
 
 /// One line of the reasoning. [source] is where the number or the rule comes
@@ -443,12 +451,12 @@ FoundationRecommendation recommendFoundation(FoundationInputs i) {
         weakBelow = true;
         weakText = softClay
             ? 'طفلة لينة cu ${l.cuKpa.toStringAsFixed(0)} ك.ب في الجسة ${b.id} عند '
-                '${l.fromM.toStringAsFixed(1)}–${l.toM.toStringAsFixed(1)} م'
+                  '${l.fromM.toStringAsFixed(1)}–${l.toM.toStringAsFixed(1)} م'
             : looseSand
-                ? 'تربة سائبة SPT ${l.sptN} في الجسة ${b.id} عند '
-                    '${l.fromM.toStringAsFixed(1)}–${l.toM.toStringAsFixed(1)} م'
-                : 'ردم في الجسة ${b.id} عند ${l.fromM.toStringAsFixed(1)}–'
-                    '${l.toM.toStringAsFixed(1)} م';
+            ? 'تربة سائبة SPT ${l.sptN} في الجسة ${b.id} عند '
+                  '${l.fromM.toStringAsFixed(1)}–${l.toM.toStringAsFixed(1)} م'
+            : 'ردم في الجسة ${b.id} عند ${l.fromM.toStringAsFixed(1)}–'
+                  '${l.toM.toStringAsFixed(1)} م';
         break;
       }
     }
@@ -460,87 +468,108 @@ FoundationRecommendation recommendFoundation(FoundationInputs i) {
   final requiredArea = i.allowableBearingKpa > 0 && i.totalServiceLoadKN > 0
       ? i.totalServiceLoadKN / i.allowableBearingKpa
       : 0.0;
-  final areaFraction =
-      requiredArea > 0 && i.planAreaM2 > 0 ? requiredArea / i.planAreaM2 : 0.0;
+  final areaFraction = requiredArea > 0 && i.planAreaM2 > 0
+      ? requiredArea / i.planAreaM2
+      : 0.0;
 
   FoundationKind kind;
   if (rockAtFounding) {
     kind = FoundationKind.isolated;
-    reasons.add(FoundationReason(
-      'الصخر عند منسوب التأسيس ${i.foundingDepthM.toStringAsFixed(1)} م — قدرة تحمل عالية '
-          'وهبوط صغير، فالقواعد المنفصلة كافية',
-      'مدخل من تقرير الجسات',
-    ));
+    reasons.add(
+      FoundationReason(
+        'الصخر عند منسوب التأسيس ${i.foundingDepthM.toStringAsFixed(1)} م — قدرة تحمل عالية '
+            'وهبوط صغير، فالقواعد المنفصلة كافية',
+        'مدخل من تقرير الجسات',
+      ),
+    );
   } else if (i.allowableBearingKpa > 0 && i.allowableBearingKpa < 100) {
     kind = FoundationKind.piles;
-    reasons.add(FoundationReason(
-      'قدرة التحمل المسموحة ${i.allowableBearingKpa.toStringAsFixed(0)} ك.ب أقل من ١٠٠ ك.ب — '
-          'الطبقة السطحية مش شايلة المنشأ، والخوازيق بتنقل الحمل لطبقة أعمق',
-      'أصل هندسي: حد ١٠٠ ك.ب للتحول للخوازيق',
-    ));
+    reasons.add(
+      FoundationReason(
+        'قدرة التحمل المسموحة ${i.allowableBearingKpa.toStringAsFixed(0)} ك.ب أقل من ١٠٠ ك.ب — '
+            'الطبقة السطحية مش شايلة المنشأ، والخوازيق بتنقل الحمل لطبقة أعمق',
+        'أصل هندسي: حد ١٠٠ ك.ب للتحول للخوازيق',
+      ),
+    );
   } else if (weakBelow) {
     kind = FoundationKind.piles;
-    reasons.add(FoundationReason(
-      'طبقة ضعيفة تحت منسوب التأسيس: $weakText — الهبوط هو اللي بيحكم مش الإجهاد',
-      'مدخل من تقرير الجسات',
-    ));
+    reasons.add(
+      FoundationReason(
+        'طبقة ضعيفة تحت منسوب التأسيس: $weakText — الهبوط هو اللي بيحكم مش الإجهاد',
+        'مدخل من تقرير الجسات',
+      ),
+    );
   } else if (areaFraction > 0.5) {
     kind = FoundationKind.raft;
-    reasons.add(FoundationReason(
-      'المساحة المطلوبة ${requiredArea.toStringAsFixed(0)} م² = '
-          '${(areaFraction * 100).toStringAsFixed(0)}٪ من مسقط المنشأ — القواعد هتتلامس، واللبشة '
-          'توزّع الحمل على المساحة كلها',
-      'أصل هندسي: حد ٥٠٪ من المسقط',
-    ));
+    reasons.add(
+      FoundationReason(
+        'المساحة المطلوبة ${requiredArea.toStringAsFixed(0)} م² = '
+            '${(areaFraction * 100).toStringAsFixed(0)}٪ من مسقط المنشأ — القواعد هتتلامس، واللبشة '
+            'توزّع الحمل على المساحة كلها',
+        'أصل هندسي: حد ٥٠٪ من المسقط',
+      ),
+    );
   } else if (i.columnSpacingM > 0 && requiredArea > 0 && i.columnCount > 0) {
     // A square footing per column at this pressure, against the column spacing:
     // when two footings would come within half a metre, they are poured as one.
     final perFootingSide = math.sqrt(requiredArea / i.columnCount);
     if (perFootingSide > 0 && i.columnSpacingM - perFootingSide < 0.5) {
       kind = FoundationKind.combined;
-      reasons.add(FoundationReason(
-        'ضلع القاعدة ${perFootingSide.toStringAsFixed(2)} م مقابل بحر '
-            '${i.columnSpacingM.toStringAsFixed(2)} م — القاعدتين هيقربوا من بعض أقل من ٠٫٥ م، '
-            'فتتصبوا مشتركة',
-        'أصل هندسي: حد ٠٫٥ م بين قاعدتين',
-      ));
+      reasons.add(
+        FoundationReason(
+          'ضلع القاعدة ${perFootingSide.toStringAsFixed(2)} م مقابل بحر '
+              '${i.columnSpacingM.toStringAsFixed(2)} م — القاعدتين هيقربوا من بعض أقل من ٠٫٥ م، '
+              'فتتصبوا مشتركة',
+          'أصل هندسي: حد ٠٫٥ م بين قاعدتين',
+        ),
+      );
     } else {
       kind = FoundationKind.isolated;
-      reasons.add(FoundationReason(
-        'قدرة التحمل ${i.allowableBearingKpa.toStringAsFixed(0)} ك.ب والمساحة المطلوبة '
-            '${requiredArea.toStringAsFixed(0)} م² (${(areaFraction * 100).toStringAsFixed(0)}٪ من '
-            'المسقط) — القواعد المنفصلة شايلة ومفيش تلامس',
-        'أصل هندسي: حد ٥٠٪ من المسقط',
-      ));
+      reasons.add(
+        FoundationReason(
+          'قدرة التحمل ${i.allowableBearingKpa.toStringAsFixed(0)} ك.ب والمساحة المطلوبة '
+              '${requiredArea.toStringAsFixed(0)} م² (${(areaFraction * 100).toStringAsFixed(0)}٪ من '
+              'المسقط) — القواعد المنفصلة شايلة ومفيش تلامس',
+          'أصل هندسي: حد ٥٠٪ من المسقط',
+        ),
+      );
     }
   } else {
     kind = FoundationKind.isolated;
-    reasons.add(FoundationReason(
-      i.allowableBearingKpa > 0
-          ? 'قدرة التحمل ${i.allowableBearingKpa.toStringAsFixed(0)} ك.ب كافية لقواعد منفصلة، '
-              'ومفيش طبقة ضعيفة تحت منسوب التأسيس'
-          : 'قدرة التحمل مش مُدخلة، فالتوصية مبنية على نوع التربة بس — دخّل القدرة من تقرير '
-              'الجسات وارجع للنتيجة',
-      'أصل هندسي',
-    ));
+    reasons.add(
+      FoundationReason(
+        i.allowableBearingKpa > 0
+            ? 'قدرة التحمل ${i.allowableBearingKpa.toStringAsFixed(0)} ك.ب كافية لقواعد منفصلة، '
+                  'ومفيش طبقة ضعيفة تحت منسوب التأسيس'
+            : 'قدرة التحمل مش مُدخلة، فالتوصية مبنية على نوع التربة بس — دخّل القدرة من تقرير '
+                  'الجسات وارجع للنتيجة',
+        'أصل هندسي',
+      ),
+    );
   }
 
   // Water: it never decides the type on its own, but it changes the excavation
   // and it is part of why a raft or piles is preferred on a wet site.
   if (gwt <= i.foundingDepthM + 0.5) {
-    reasons.add(FoundationReason(
-      'منسوب المياه الجوفية ${gwt.toStringAsFixed(1)} م عند أو فوق منسوب التأسيس '
-          '${i.foundingDepthM.toStringAsFixed(1)} م — الحفر هيحتاج نزح، وده بيرجّح ${kind.labelAr} '
-          'في التكلفة',
-      'مدخل من تقرير الجسات',
-    ));
+    reasons.add(
+      FoundationReason(
+        'منسوب المياه الجوفية ${gwt.toStringAsFixed(1)} م عند أو فوق منسوب التأسيس '
+            '${i.foundingDepthM.toStringAsFixed(1)} م — الحفر هيحتاج نزح، وده بيرجّح ${kind.labelAr} '
+            'في التكلفة',
+        'مدخل من تقرير الجسات',
+      ),
+    );
   }
 
   // Why not the others, so the recommendation is a choice and not an assertion.
   for (final other in FoundationKind.values) {
     if (other == kind) continue;
-    rejected.add(FoundationReason(
-        _whyNot(other, kind, i, areaFraction, weakBelow, gwt), 'أصل هندسي'));
+    rejected.add(
+      FoundationReason(
+        _whyNot(other, kind, i, areaFraction, weakBelow, gwt),
+        'أصل هندسي',
+      ),
+    );
   }
 
   return FoundationRecommendation(
@@ -561,27 +590,30 @@ String _whyNot(
   double areaFraction,
   bool weakBelow,
   double gwt,
-) =>
-    switch (other) {
-      FoundationKind.isolated => areaFraction > 0.5
-          ? 'منفصلة: المساحة المطلوبة بتاخد ${(areaFraction * 100).toStringAsFixed(0)}٪ من المسقط، '
+) => switch (other) {
+  FoundationKind.isolated =>
+    areaFraction > 0.5
+        ? 'منفصلة: المساحة المطلوبة بتاخد ${(areaFraction * 100).toStringAsFixed(0)}٪ من المسقط، '
               'فالقواعد هتتلامس'
-          : weakBelow
-              ? 'منفصلة: الطبقة الضعيفة تحت منسوب التأسيس بتخلي الهبوط هو اللي يحكم'
-              : 'منفصلة: مقبولة كبديل لو التربة عند التأسيس أقوى من اللي في التقرير',
-      FoundationKind.combined => i.columnSpacingM > 0
-          ? 'مشتركة: بتحل تلامس قاعدتين، ومفيش تلامس محسوب على بحر '
+        : weakBelow
+        ? 'منفصلة: الطبقة الضعيفة تحت منسوب التأسيس بتخلي الهبوط هو اللي يحكم'
+        : 'منفصلة: مقبولة كبديل لو التربة عند التأسيس أقوى من اللي في التقرير',
+  FoundationKind.combined =>
+    i.columnSpacingM > 0
+        ? 'مشتركة: بتحل تلامس قاعدتين، ومفيش تلامس محسوب على بحر '
               '${i.columnSpacingM.toStringAsFixed(2)} م'
-          : 'مشتركة: محتاجة بحر الأعمدة المُدخل عشان تتحسب',
-      FoundationKind.raft => areaFraction > 0
-          ? 'لبشة: المساحة المطلوبة ${(areaFraction * 100).toStringAsFixed(0)}٪ من المسقط، '
+        : 'مشتركة: محتاجة بحر الأعمدة المُدخل عشان تتحسب',
+  FoundationKind.raft =>
+    areaFraction > 0
+        ? 'لبشة: المساحة المطلوبة ${(areaFraction * 100).toStringAsFixed(0)}٪ من المسقط، '
               'أقل من حد اللبشة (٥٠٪)'
-          : 'لبشة: محتاجة الحمل الكلي ومسقط المنشأ عشان تتحسب',
-      FoundationKind.piles => gwt > 0 && i.allowableBearingKpa >= 100
-          ? 'خوازيق: القدرة عند التأسيس ${i.allowableBearingKpa.toStringAsFixed(0)} ك.ب '
+        : 'لبشة: محتاجة الحمل الكلي ومسقط المنشأ عشان تتحسب',
+  FoundationKind.piles =>
+    gwt > 0 && i.allowableBearingKpa >= 100
+        ? 'خوازيق: القدرة عند التأسيس ${i.allowableBearingKpa.toStringAsFixed(0)} ك.ب '
               'والمياه عند ${gwt.toStringAsFixed(1)} م — مش محتاجة خوازيق، وهي أغلى'
-          : 'خوازيق: أغلى حل، ومفيش سبب في المدخلات يفرضها',
-    };
+        : 'خوازيق: أغلى حل، ومفيش سبب في المدخلات يفرضها',
+};
 
 // ---------------------------------------------------------------------------
 // Piles. The types are the ones Egyptian practice builds and the ones a pile
@@ -595,7 +627,7 @@ enum PileType {
   underReamed,
   franki,
   microPile,
-  cfa
+  cfa,
 }
 
 class PileTypeInfo {
@@ -881,19 +913,21 @@ PileGroupDesign pileGroup({
       ? boreholeBottomM - foundingDepthM
       : 0.0;
 
-  PileCapacityResult at(double lengthM) => pileCapacity(PileInputs(
-        type: base.type,
-        diameterMm: base.diameterMm,
-        lengthM: lengthM,
-        layers: base.layers,
-        gwtDepthM: base.gwtDepthM,
-        deltaRatio: base.deltaRatio,
-        nq: base.nq,
-        qbCapKpa: base.qbCapKpa,
-        safetyFactor: base.safetyFactor,
-        alphaOverride: base.alphaOverride,
-        kOverride: base.kOverride,
-      ));
+  PileCapacityResult at(double lengthM) => pileCapacity(
+    PileInputs(
+      type: base.type,
+      diameterMm: base.diameterMm,
+      lengthM: lengthM,
+      layers: base.layers,
+      gwtDepthM: base.gwtDepthM,
+      deltaRatio: base.deltaRatio,
+      nq: base.nq,
+      qbCapKpa: base.qbCapKpa,
+      safetyFactor: base.safetyFactor,
+      alphaOverride: base.alphaOverride,
+      kOverride: base.kOverride,
+    ),
+  );
 
   // The count divides by the capacity at the length the engineer chose: that is
   // the pile he is going to drive, not the best case the borehole allows.
@@ -924,18 +958,20 @@ PileGroupDesign pileGroup({
   final line = count == 0
       ? 'مفيش سعة عند الطول المكتوب — مفيش عدد يتقال'
       : '${n(totalLoadKN)} kN على ${n(count.toDouble())} خازوق = '
-          '${n(perPile)} kN للخازوق. الطول اللي بيشيل النصيب ده ${n(length)} م '
-          'تحت منسوب التأسيس (قاعدة على منسوب ${n(tipLevel)})';
+            '${n(perPile)} kN للخازوق. الطول اللي بيشيل النصيب ده ${n(length)} م '
+            'تحت منسوب التأسيس (قاعدة على منسوب ${n(tipLevel)})';
 
   final warnings = <String>[];
   final warningsEn = <String>[];
   if (count == 0) {
     warnings.add(
-        'السعة عند الطول المكتوب صفر، فمفيش عدد: النوع أو الطول أو الطبقات '
-        'ناقصة مدخل. الرقم مش تصميم');
+      'السعة عند الطول المكتوب صفر، فمفيش عدد: النوع أو الطول أو الطبقات '
+      'ناقصة مدخل. الرقم مش تصميم',
+    );
     warningsEn.add(
-        'The capacity at the entered length is zero, so no count is reported: the '
-        'type, the length or the layers are missing an input.');
+      'The capacity at the entered length is zero, so no count is reported: the '
+      'type, the length or the layers are missing an input.',
+    );
   }
   // The tip must not rest in a layer weaker than one the pile already passed
   // through: that is a pile founded on the wrong stratum, and it is the case
@@ -951,34 +987,41 @@ PileGroupDesign pileGroup({
       if (score(l) > tipScore * 1.2) stronger = l;
     }
     if (stronger != null) {
-      warnings.add('قاعدة الخازوق في ${designLayer.kind.labelAr}، وهي أضعف من '
-          '${stronger.kind.labelAr} اللي فوقها (${n(stronger.fromM)}–'
-          '${n(stronger.toM)} م) — الخازوق اخترق الطبقة الأقوى وارتكز على '
-          'الأضعف. الأفضل توقف الخازوق في الطبقة الأقوى أو تغيّر القطر');
+      warnings.add(
+        'قاعدة الخازوق في ${designLayer.kind.labelAr}، وهي أضعف من '
+        '${stronger.kind.labelAr} اللي فوقها (${n(stronger.fromM)}–'
+        '${n(stronger.toM)} م) — الخازوق اخترق الطبقة الأقوى وارتكز على '
+        'الأضعف. الأفضل توقف الخازوق في الطبقة الأقوى أو تغيّر القطر',
+      );
       warningsEn.add(
-          'The tip rests in ${designLayer.kind.labelEn}, weaker than the '
-          '${stronger.kind.labelEn} above it (${n(stronger.fromM)}-'
-          '${n(stronger.toM)} m): the pile passes through the stronger stratum '
-          'and bears on the weaker one.');
+        'The tip rests in ${designLayer.kind.labelEn}, weaker than the '
+        '${stronger.kind.labelEn} above it (${n(stronger.fromM)}-'
+        '${n(stronger.toM)} m): the pile passes through the stronger stratum '
+        'and bears on the weaker one.',
+      );
     }
   }
   if (designLayer != null && designLayer.kind == SoilKind.fill) {
     warnings.add(
-        'قاعدة الخازوق واقعة في ${designLayer.kind.labelAr} — الارتكاز في ردم مش '
-        'ارتكاز، والطول لازم يزيد لحد طبقة حاملة');
+      'قاعدة الخازوق واقعة في ${designLayer.kind.labelAr} — الارتكاز في ردم مش '
+      'ارتكاز، والطول لازم يزيد لحد طبقة حاملة',
+    );
     warningsEn.add(
-        'The tip rests in fill: fill is not a bearing stratum, and the pile has '
-        'to reach the layer below it.');
+      'The tip rests in fill: fill is not a bearing stratum, and the pile has '
+      'to reach the layer below it.',
+    );
   }
   if (designLayer != null &&
       designLayer.kind.cohesive &&
       designLayer.cuKpa <= 0) {
     warnings.add(
-        'الطبقة اللي فيها القاعدة (${designLayer.kind.labelAr}) من غير c_u، '
-        'فالارتكاز محسوب على صفر — إدخل c_u من التقرير');
+      'الطبقة اللي فيها القاعدة (${designLayer.kind.labelAr}) من غير c_u، '
+      'فالارتكاز محسوب على صفر — إدخل c_u من التقرير',
+    );
     warningsEn.add(
-        'The layer at the tip has no undrained strength, so the end bearing is '
-        'zero: enter c_u from the report.');
+      'The layer at the tip has no undrained strength, so the end bearing is '
+      'zero: enter c_u from the report.',
+    );
   }
 
   return PileGroupDesign(
@@ -1042,33 +1085,40 @@ PileCapacityResult pileCapacity(PileInputs i) {
         // a zero that looks like a result is the thing to refuse - except in
         // fill, where zero skin is the ordinary reading and not a gap.
         if (l.kind == SoilKind.fill) {
-          notes.add('طبقة الردم من ${from.toStringAsFixed(1)} لـ'
-              '${to.toStringAsFixed(1)} م مش داخلة في الاحتكاك (صفر) — عادةً، '
-              'ولو عايزها تتحسب إدخل φ');
+          notes.add(
+            'طبقة الردم من ${from.toStringAsFixed(1)} لـ'
+            '${to.toStringAsFixed(1)} م مش داخلة في الاحتكاك (صفر) — عادةً، '
+            'ولو عايزها تتحسب إدخل φ',
+          );
         } else {
           review = true;
-          notes.add('طبقة ${l.kind.labelAr} من ${from.toStringAsFixed(1)} لـ'
-              '${to.toStringAsFixed(1)} م: ${l.sptN > 0 ? 'فيها SPT = ${l.sptN} بس مفيش φ' : 'مفيش φ ولا SPT'}. '
-              'الاحتكاك فيها اتحسب صفر، والسعة أقل من الحقيقة — إدخل φ من التقرير '
-              '(أو العلاقة اللي التقرير استخدمها) قبل ما تعتمد الرقم');
+          notes.add(
+            'طبقة ${l.kind.labelAr} من ${from.toStringAsFixed(1)} لـ'
+            '${to.toStringAsFixed(1)} م: ${l.sptN > 0 ? 'فيها SPT = ${l.sptN} بس مفيش φ' : 'مفيش φ ولا SPT'}. '
+            'الاحتكاك فيها اتحسب صفر، والسعة أقل من الحقيقة — إدخل φ من التقرير '
+            '(أو العلاقة اللي التقرير استخدمها) قبل ما تعتمد الرقم',
+          );
         }
       }
     }
     final shareArea = perimeter * h;
     final capacity = unitSkin * shareArea;
     skin += capacity;
-    shares.add(PileLayerShare(
-      fromM: from,
-      toM: to,
-      kind: l.kind,
-      unitSkinKpa: unitSkin,
-      areaM2: shareArea,
-      capacityKN: capacity,
-    ));
+    shares.add(
+      PileLayerShare(
+        fromM: from,
+        toM: to,
+        kind: l.kind,
+        unitSkinKpa: unitSkin,
+        areaM2: shareArea,
+        capacityKN: capacity,
+      ),
+    );
   }
 
   // The toe sits in the layer that holds the pile's length.
-  final toeLayer = _layerAtDepth(i.layers, i.lengthM) ??
+  final toeLayer =
+      _layerAtDepth(i.layers, i.lengthM) ??
       (i.layers.isEmpty ? null : i.layers.last);
   double baseUnit = 0;
   if (toeLayer != null) {
@@ -1078,22 +1128,26 @@ PileCapacityResult pileCapacity(PileInputs i) {
     } else if (toeLayer.kind == SoilKind.rock) {
       baseUnit = 0;
       notes.add(
-          'الارتكاز على الصخر مش محسوب هنا: قدرة الصخر مدخل من تقرير الجسات، ومفيش رقم '
-          'افتراضي يتكتب مكانه');
+        'الارتكاز على الصخر مش محسوب هنا: قدرة الصخر مدخل من تقرير الجسات، ومفيش رقم '
+        'افتراضي يتكتب مكانه',
+      );
     } else {
       baseUnit = i.nq * sigmaTip;
     }
     if (baseUnit > kPileBaseReviewKpa) {
       review = true;
-      notes.add('ارتكاز الوحدة ${baseUnit.toStringAsFixed(0)} ك.ب فوق '
-          '${kPileBaseReviewKpa.toStringAsFixed(0)} ك.ب: مفيش سقف مطبّق، '
-          'والرقم متساب زي ما هو — راجع الارتكاز مع تقرير الجسات '
-          '(فحص ممارسة، مفيش بند)');
+      notes.add(
+        'ارتكاز الوحدة ${baseUnit.toStringAsFixed(0)} ك.ب فوق '
+        '${kPileBaseReviewKpa.toStringAsFixed(0)} ك.ب: مفيش سقف مطبّق، '
+        'والرقم متساب زي ما هو — راجع الارتكاز مع تقرير الجسات '
+        '(فحص ممارسة، مفيش بند)',
+      );
     }
     if (i.qbCapKpa > 0 && baseUnit > i.qbCapKpa) {
       baseUnit = i.qbCapKpa;
       notes.add(
-          'ضغط الارتكاز اتحدد بالسقف ${i.qbCapKpa.toStringAsFixed(0)} ك.ب');
+        'ضغط الارتكاز اتحدد بالسقف ${i.qbCapKpa.toStringAsFixed(0)} ك.ب',
+      );
     }
   }
 
@@ -1103,13 +1157,15 @@ PileCapacityResult pileCapacity(PileInputs i) {
 
   if (i.diameterMm < info.shaftMinMm || i.diameterMm > info.shaftMaxMm) {
     notes.add(
-        'القطر ${i.diameterMm.toStringAsFixed(0)} مم خارج المدى العملي للنوع '
-        '(${info.shaftMinMm.toStringAsFixed(0)}–${info.shaftMaxMm.toStringAsFixed(0)} مم)');
+      'القطر ${i.diameterMm.toStringAsFixed(0)} مم خارج المدى العملي للنوع '
+      '(${info.shaftMinMm.toStringAsFixed(0)}–${info.shaftMaxMm.toStringAsFixed(0)} مم)',
+    );
   }
   if (info.bulb) {
     notes.add(
-        'النوع بقاعدة موسّعة: القدرة هنا محسوبة على قطر الساق، والقاعدة محتاجة حساب '
-        'ارتكاز مستقل بعرضها');
+      'النوع بقاعدة موسّعة: القدرة هنا محسوبة على قطر الساق، والقاعدة محتاجة حساب '
+      'ارتكاز مستقل بعرضها',
+    );
   }
 
   return PileCapacityResult(

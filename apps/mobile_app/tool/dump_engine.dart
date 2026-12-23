@@ -1,6 +1,7 @@
 // Dumps what the aggregate engine returns, for review of the numbers before the
 // screen is built. This is engine output, not a screen.
 import 'dart:convert';
+
 import '../lib/aggregate_engine.dart';
 import '../lib/cover_inputs.dart' show AggregateType, CoverInputs;
 
@@ -11,8 +12,11 @@ void main() {
   const barMm = 16.0;
   const fcu = 30.0;
   const exposureClass = 2;
-  final floor =
-      codeCover(exposure: exposureClass, fcu: fcu, largestBarMm: barMm);
+  final floor = codeCover(
+    exposure: exposureClass,
+    fcu: fcu,
+    largestBarMm: barMm,
+  );
 
   final out = <Map<String, dynamic>>[];
   for (final member in [
@@ -23,15 +27,17 @@ void main() {
     AggregateMember.wall,
   ]) {
     for (final d in [20.0, 30.0]) {
-      final r = computeAggregate(AggregateInputs(
-        nominalMaxMm: d,
-        kind: AggregateType.carbonate,
-        member: member,
-        smallestFormworkMm: member == AggregateMember.column ? 250 : 300,
-        slabThicknessMm: member == AggregateMember.slab ? 140 : 0,
-        clearSpacingMm: 30,
-        largestBarMm: barMm,
-      ));
+      final r = computeAggregate(
+        AggregateInputs(
+          nominalMaxMm: d,
+          kind: AggregateType.carbonate,
+          member: member,
+          smallestFormworkMm: member == AggregateMember.column ? 250 : 300,
+          slabThicknessMm: member == AggregateMember.slab ? 140 : 0,
+          clearSpacingMm: 30,
+          largestBarMm: barMm,
+        ),
+      );
       final covers = const CoverInputs();
       final fire = switch (member) {
         AggregateMember.slab => covers.slab.fireMinimumMm,
@@ -60,7 +66,7 @@ void main() {
         'coverLine': g.line,
         'contributors': [
           for (final c in g.contributors)
-            '${c.what} ${c.mm.toStringAsFixed(0)} — ${c.source}'
+            '${c.what} ${c.mm.toStringAsFixed(0)} — ${c.source}',
         ],
         'exposureLabel': exposure.labelAr,
         'exposureCover': exposure.coverMm,
@@ -71,13 +77,17 @@ void main() {
         'fcu': fcu,
         'colDim': member == AggregateMember.column
             ? columnDimensionCheck(
-                    leastMm: 250, kind: AggregateType.carbonate, fireHours: 2)
-                .requiredMm
+                leastMm: 250,
+                kind: AggregateType.carbonate,
+                fireHours: 2,
+              ).requiredMm
             : 0,
         'colPass': member == AggregateMember.column
             ? columnDimensionCheck(
-                    leastMm: 250, kind: AggregateType.carbonate, fireHours: 2)
-                .pass
+                leastMm: 250,
+                kind: AggregateType.carbonate,
+                fireHours: 2,
+              ).pass
             : true,
       });
     }

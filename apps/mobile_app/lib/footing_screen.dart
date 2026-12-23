@@ -50,21 +50,20 @@ class _FootingScreenState extends State<FootingScreen> {
   /// weakest layer under the founding level, or the flat number when no layer
   /// carries one.
   BearingAtFounding get _bearing => bearingAtFounding(
-        _soil.holes,
-        _project.config.foundingDepth,
-        flatQAllKpa: _project.config.qAllow,
-      );
+    _soil.holes,
+    _project.config.foundingDepth,
+    flatQAllKpa: _project.config.qAllow,
+  );
 
   /// The design, with the config's pressure replaced by the one the soil gives.
   /// Everything else in the config stays the engineer's.
   FootingsDesign _designOnSoil() => FootingsDesign(
-        _project.config.copyWith(
-          qAllow: _bearing.qAllKpa,
-          nominalMaxAggMm:
-              AppState.instance.number('aggregate', 'nominalMaxMm', 0),
-        ),
-        [for (final c in _project.columns) c.toInput()],
-      );
+    _project.config.copyWith(
+      qAllow: _bearing.qAllKpa,
+      nominalMaxAggMm: AppState.instance.number('aggregate', 'nominalMaxMm', 0),
+    ),
+    [for (final c in _project.columns) c.toInput()],
+  );
 
   late FootingsDesign _design = _designOnSoil();
   int _selected = 0;
@@ -195,8 +194,9 @@ class _FootingScreenState extends State<FootingScreen> {
 
   Widget _footingRow(int i, FootingResult f) {
     final selected = i == _selected;
-    final tone =
-        f.utilisation > 1.0 ? context.palette.fail : context.palette.review;
+    final tone = f.utilisation > 1.0
+        ? context.palette.fail
+        : context.palette.review;
     return GestureDetector(
       onTap: () => setState(() {
         _selected = i;
@@ -376,31 +376,33 @@ class _FootingScreenState extends State<FootingScreen> {
               // number nobody can trace is the defect this line prevents.
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
-                child: Row(children: [
-                  Icon(
-                    c.loadSource == FootingLoadSource.chain
-                        ? Icons.link
-                        : c.loadSource == FootingLoadSource.manualOverride
-                            ? Icons.edit
-                            : Icons.link_off,
-                    size: 14,
-                    color: c.loadSource == FootingLoadSource.chain
-                        ? context.palette.pass
-                        : c.loadSource == FootingLoadSource.manualOverride
-                            ? context.palette.review
-                            : context.palette.fail,
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      '${c.loadLine} · المصمم عليه ${c.effectivePuKN.toStringAsFixed(0)} kN',
-                      style: MTypeSheet.of(context).meta.copyWith(
-                            color: context.palette.muted,
-                            height: 1.4,
-                          ),
+                child: Row(
+                  children: [
+                    Icon(
+                      c.loadSource == FootingLoadSource.chain
+                          ? Icons.link
+                          : c.loadSource == FootingLoadSource.manualOverride
+                          ? Icons.edit
+                          : Icons.link_off,
+                      size: 14,
+                      color: c.loadSource == FootingLoadSource.chain
+                          ? context.palette.pass
+                          : c.loadSource == FootingLoadSource.manualOverride
+                          ? context.palette.review
+                          : context.palette.fail,
                     ),
-                  ),
-                ]),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        '${c.loadLine} · المصمم عليه ${c.effectivePuKN.toStringAsFixed(0)} kN',
+                        style: MTypeSheet.of(context).meta.copyWith(
+                          color: context.palette.muted,
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
               _numField(tr('Mx kNm'), c.mxKNm, (v) {
                 _project.update(i, mxKNm: v);
@@ -514,27 +516,27 @@ class _FootingScreenState extends State<FootingScreen> {
         unit: 'kPa',
         note: _bearing.fromLayers
             ? 'من طبقة الجسة ${_bearing.boreholeId}: ${_bearing.layer?.labelAr ?? ''} '
-                '${_bearing.layerFromM.toStringAsFixed(1)}–${_bearing.layerToM.toStringAsFixed(1)} م '
-                '— ${_bearing.qAllSource.labelAr}'
+                  '${_bearing.layerFromM.toStringAsFixed(1)}–${_bearing.layerToM.toStringAsFixed(1)} م '
+                  '— ${_bearing.qAllSource.labelAr}'
             : _soil.failed
-                // The project holds boreholes and they would not parse: the
-                // data is lost, not absent, and a flat pressure computed over
-                // lost data has to say so.
-                ? 'جسات المشروع موجودة وقراءتها فشلت (${_soil.error}). التصميم على الرقم '
-                    'المسطح — البيانات ضاعت مش إنها مش موجودة'
-                : _soil.none
-                    ? 'مفيش جسات مُدخلة — التصميم على الرقم المسطح'
-                    : 'الجسات موجودة بس مفيش q_all لأي طبقة — التصميم على الرقم المسطح',
+            // The project holds boreholes and they would not parse: the
+            // data is lost, not absent, and a flat pressure computed over
+            // lost data has to say so.
+            ? 'جسات المشروع موجودة وقراءتها فشلت (${_soil.error}). التصميم على الرقم '
+                  'المسطح — البيانات ضاعت مش إنها مش موجودة'
+            : _soil.none
+            ? 'مفيش جسات مُدخلة — التصميم على الرقم المسطح'
+            : 'الجسات موجودة بس مفيش q_all لأي طبقة — التصميم على الرقم المسطح',
         state: _bearing.fromLayers
             ? 'FROM BOREHOLE'
             : _soil.failed
-                ? 'BOREHOLES UNREADABLE'
-                : 'FLAT INPUT',
+            ? 'BOREHOLES UNREADABLE'
+            : 'FLAT INPUT',
         stateColor: _bearing.fromLayers
             ? context.palette.pass
             : _soil.failed
-                ? context.palette.fail
-                : context.palette.review,
+            ? context.palette.fail
+            : context.palette.review,
       ),
       SheetValue(
         label: 'Net allowable',
@@ -549,10 +551,10 @@ class _FootingScreenState extends State<FootingScreen> {
           unit: 'mm',
           note: f.spacingWidened
               ? 'اتوسّعت من ${f.sizeBeforeSpacingM.toStringAsFixed(2)} × '
-                  '${f.sizeBeforeSpacingM.toStringAsFixed(2)} لـ '
-                  '${f.sizeBM.toStringAsFixed(2)} × ${f.sizeLM.toStringAsFixed(2)} '
-                  'عشان المسافة الصافية (المطلوب '
-                  '${f.spacingAudit!.requirement.requiredMm.toStringAsFixed(0)} مم)'
+                    '${f.sizeBeforeSpacingM.toStringAsFixed(2)} لـ '
+                    '${f.sizeBM.toStringAsFixed(2)} × ${f.sizeLM.toStringAsFixed(2)} '
+                    'عشان المسافة الصافية (المطلوب '
+                    '${f.spacingAudit!.requirement.requiredMm.toStringAsFixed(0)} مم)'
               : f.spacingAudit!.line,
           state: f.spacingAudit!.pass ? 'POURS' : 'CANNOT POUR',
           stateColor: f.spacingAudit!.pass
@@ -563,8 +565,9 @@ class _FootingScreenState extends State<FootingScreen> {
         label: 'Utilisation',
         value: f.utilisation.toStringAsFixed(3),
         state: f.utilisation > 1.0 ? 'OVER 1.0' : 'UNDER 1.0',
-        stateColor:
-            f.utilisation > 1.0 ? context.palette.fail : context.palette.review,
+        stateColor: f.utilisation > 1.0
+            ? context.palette.fail
+            : context.palette.review,
         valueColor: f.utilisation > 1.0 ? context.palette.fail : null,
       ),
       const SizedBox(height: 16),
@@ -711,8 +714,9 @@ class _LinkField extends StatefulWidget {
 }
 
 class _LinkFieldState extends State<_LinkField> {
-  late final TextEditingController _c =
-      TextEditingController(text: widget.codes.join(', '));
+  late final TextEditingController _c = TextEditingController(
+    text: widget.codes.join(', '),
+  );
 
   @override
   void dispose() {
@@ -724,33 +728,36 @@ class _LinkFieldState extends State<_LinkField> {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: Row(children: [
-        Text('أكواد الأعمدة',
-            style: MTypeSheet.of(context)
-                .meta
-                .copyWith(color: context.palette.muted)),
-        const SizedBox(width: 8),
-        Expanded(
-          child: TextField(
-            controller: _c,
-            style: MTypeSheet.of(context)
-                .item
-                .copyWith(color: context.palette.ink),
-            decoration: InputDecoration(
-              isDense: true,
-              hintText: 'C1-G1, C1-G2',
-              hintStyle: MTypeSheet.of(context)
-                  .meta
-                  .copyWith(color: context.palette.muted),
-              border: const OutlineInputBorder(),
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-            ),
-            onSubmitted: (v) => widget.onChanged(v.split(',')),
-            onChanged: (v) => widget.onChanged(v.split(',')),
+      child: Row(
+        children: [
+          Text(
+            'أكواد الأعمدة',
+            style: MTypeSheet.of(context).meta
+                .copyWith(color: context.palette.muted),
           ),
-        ),
-      ]),
+          const SizedBox(width: 8),
+          Expanded(
+            child: TextField(
+              controller: _c,
+              style: MTypeSheet.of(context).item
+                  .copyWith(color: context.palette.ink),
+              decoration: InputDecoration(
+                isDense: true,
+                hintText: 'C1-G1, C1-G2',
+                hintStyle: MTypeSheet.of(context).meta
+                    .copyWith(color: context.palette.muted),
+                border: const OutlineInputBorder(),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 8,
+                  vertical: 8,
+                ),
+              ),
+              onSubmitted: (v) => widget.onChanged(v.split(',')),
+              onChanged: (v) => widget.onChanged(v.split(',')),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

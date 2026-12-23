@@ -17,6 +17,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
 import 'dart:convert';
 
 import 'package:astruct/aggregate_screen.dart';
@@ -155,7 +156,7 @@ void main() {
                 'kind': 3,
                 'spt': 6,
                 'cu': 75,
-                'gamma': 18
+                'gamma': 18,
               },
               {
                 'from': 6,

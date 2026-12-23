@@ -10,34 +10,42 @@ import 'package:astruct/aggregate_engine.dart';
 import 'package:astruct/cover_inputs.dart' show AggregateType;
 
 void main() {
-  test('a 20 mm aggregate in a 250 mm beam with 45 mm clear spacing passes',
-      () {
-    final r = computeAggregate(const AggregateInputs(
-      nominalMaxMm: 20,
-      kind: AggregateType.carbonate,
-      member: AggregateMember.beam,
-      smallestFormworkMm: 250,
-      clearSpacingMm: 45,
-      largestBarMm: 16,
-    ));
-    expect(r.state, CheckState.pass);
-    expect(r.failures, isEmpty);
-    expect(r.checks.firstWhere((c) => c.id == 'formwork').limitMm, 50);
-    expect(r.checks.firstWhere((c) => c.id == 'clear').limitMm,
-        closeTo(33.7, 1e-9));
-    expect(r.checks.firstWhere((c) => c.id == 'spacing').limitMm, 30);
-    expect(r.governingLimitMm, closeTo(33.7, 1e-9));
-  });
+  test(
+    'a 20 mm aggregate in a 250 mm beam with 45 mm clear spacing passes',
+    () {
+      final r = computeAggregate(
+        const AggregateInputs(
+          nominalMaxMm: 20,
+          kind: AggregateType.carbonate,
+          member: AggregateMember.beam,
+          smallestFormworkMm: 250,
+          clearSpacingMm: 45,
+          largestBarMm: 16,
+        ),
+      );
+      expect(r.state, CheckState.pass);
+      expect(r.failures, isEmpty);
+      expect(r.checks.firstWhere((c) => c.id == 'formwork').limitMm, 50);
+      expect(
+        r.checks.firstWhere((c) => c.id == 'clear').limitMm,
+        closeTo(33.7, 1e-9),
+      );
+      expect(r.checks.firstWhere((c) => c.id == 'spacing').limitMm, 30);
+      expect(r.governingLimitMm, closeTo(33.7, 1e-9));
+    },
+  );
 
   test('25 mm aggregate with 30 mm clear spacing fails twice', () {
-    final r = computeAggregate(const AggregateInputs(
-      nominalMaxMm: 25,
-      kind: AggregateType.carbonate,
-      member: AggregateMember.beam,
-      smallestFormworkMm: 250,
-      clearSpacingMm: 30,
-      largestBarMm: 16,
-    ));
+    final r = computeAggregate(
+      const AggregateInputs(
+        nominalMaxMm: 25,
+        kind: AggregateType.carbonate,
+        member: AggregateMember.beam,
+        smallestFormworkMm: 250,
+        clearSpacingMm: 30,
+        largestBarMm: 16,
+      ),
+    );
     expect(r.state, CheckState.fail);
     expect(r.failures.map((c) => c.id).toList(), ['clear', 'spacing']);
     // 3/4 of 30 = 22.5, rounded down to 22.5; the required spacing is
@@ -56,113 +64,151 @@ void main() {
       largestBarMm: 16,
     );
     expect(
-        computeAggregate(reinforced)
-            .checks
-            .firstWhere((c) => c.id == 'cap')
-            .state,
-        CheckState.pass);
-    final prestressed = computeAggregate(const AggregateInputs(
-      nominalMaxMm: 30,
-      kind: AggregateType.siliceous,
-      member: AggregateMember.beam,
-      prestressed: true,
-      smallestFormworkMm: 400,
-      clearSpacingMm: 80,
-      largestBarMm: 12,
-    ));
-    expect(prestressed.checks.firstWhere((c) => c.id == 'cap').state,
-        CheckState.fail);
+      computeAggregate(reinforced).checks
+          .firstWhere((c) => c.id == 'cap')
+          .state,
+      CheckState.pass,
+    );
+    final prestressed = computeAggregate(
+      const AggregateInputs(
+        nominalMaxMm: 30,
+        kind: AggregateType.siliceous,
+        member: AggregateMember.beam,
+        prestressed: true,
+        smallestFormworkMm: 400,
+        clearSpacingMm: 80,
+        largestBarMm: 12,
+      ),
+    );
+    expect(
+      prestressed.checks.firstWhere((c) => c.id == 'cap').state,
+      CheckState.fail,
+    );
     expect(prestressed.checks.firstWhere((c) => c.id == 'cap').limitMm, 25);
   });
 
   test('a 100 mm slab allows 33.3 mm, so 38 mm fails the slab rule alone', () {
-    final r = computeAggregate(const AggregateInputs(
-      nominalMaxMm: 38,
-      kind: AggregateType.carbonate,
-      member: AggregateMember.slab,
-      smallestFormworkMm: 1000,
-      slabThicknessMm: 100,
-      clearSpacingMm: 200,
-      largestBarMm: 12,
-    ));
+    final r = computeAggregate(
+      const AggregateInputs(
+        nominalMaxMm: 38,
+        kind: AggregateType.carbonate,
+        member: AggregateMember.slab,
+        smallestFormworkMm: 1000,
+        slabThicknessMm: 100,
+        clearSpacingMm: 200,
+        largestBarMm: 12,
+      ),
+    );
     expect(r.checks.firstWhere((c) => c.id == 'cap').state, CheckState.pass);
     expect(r.checks.firstWhere((c) => c.id == 'slab').state, CheckState.fail);
-    expect(r.checks.firstWhere((c) => c.id == 'slab').limitMm,
-        closeTo(33.3, 1e-9));
+    expect(
+      r.checks.firstWhere((c) => c.id == 'slab').limitMm,
+      closeTo(33.3, 1e-9),
+    );
   });
 
   test('a missing input is a review, never a pass', () {
-    final r = computeAggregate(const AggregateInputs(
-      nominalMaxMm: 20,
-      kind: AggregateType.carbonate,
-      member: AggregateMember.column,
-    ));
+    final r = computeAggregate(
+      const AggregateInputs(
+        nominalMaxMm: 20,
+        kind: AggregateType.carbonate,
+        member: AggregateMember.column,
+      ),
+    );
     expect(r.state, CheckState.review);
     expect(r.checks.where((c) => c.state == CheckState.review).length, 3);
   });
 
   test('a bundle is left as review rather than given the single-bar rule', () {
-    final r = computeAggregate(const AggregateInputs(
-      nominalMaxMm: 20,
-      kind: AggregateType.carbonate,
-      member: AggregateMember.beam,
-      smallestFormworkMm: 250,
-      clearSpacingMm: 45,
-      largestBarMm: 16,
-      bundle: true,
-    ));
+    final r = computeAggregate(
+      const AggregateInputs(
+        nominalMaxMm: 20,
+        kind: AggregateType.carbonate,
+        member: AggregateMember.beam,
+        smallestFormworkMm: 250,
+        clearSpacingMm: 45,
+        largestBarMm: 16,
+        bundle: true,
+      ),
+    );
     expect(
-        r.checks.firstWhere((c) => c.id == 'spacing').state, CheckState.review);
+      r.checks.firstWhere((c) => c.id == 'spacing').state,
+      CheckState.review,
+    );
     expect(r.state, CheckState.review);
   });
 
   test('the type moves the fire table only where the table separates it', () {
-    expect(fireEffectOf(AggregateType.siliceous, AggregateMember.slab).state,
-        CheckState.review);
-    expect(fireEffectOf(AggregateType.carbonate, AggregateMember.slab).state,
-        CheckState.pass);
-    expect(fireEffectOf(AggregateType.mediumWeight, AggregateMember.slab).state,
-        CheckState.pass);
     expect(
-        fireEffectOf(AggregateType.siliceous, AggregateMember.beam)
-            .variesWithAggregate,
-        isFalse);
+      fireEffectOf(AggregateType.siliceous, AggregateMember.slab).state,
+      CheckState.review,
+    );
     expect(
-        fireEffectOf(AggregateType.siliceous, AggregateMember.column)
-            .columnMinLeastDimensionMm,
-        300);
+      fireEffectOf(AggregateType.carbonate, AggregateMember.slab).state,
+      CheckState.pass,
+    );
     expect(
-        fireEffectOf(AggregateType.carbonate, AggregateMember.column)
-            .columnMinLeastDimensionMm,
-        250);
+      fireEffectOf(AggregateType.mediumWeight, AggregateMember.slab).state,
+      CheckState.pass,
+    );
     expect(
-        fireEffectOf(AggregateType.siliceous, AggregateMember.footing)
-            .variesWithAggregate,
-        isFalse);
+      fireEffectOf(
+        AggregateType.siliceous,
+        AggregateMember.beam,
+      ).variesWithAggregate,
+      isFalse,
+    );
+    expect(
+      fireEffectOf(
+        AggregateType.siliceous,
+        AggregateMember.column,
+      ).columnMinLeastDimensionMm,
+      300,
+    );
+    expect(
+      fireEffectOf(
+        AggregateType.carbonate,
+        AggregateMember.column,
+      ).columnMinLeastDimensionMm,
+      250,
+    );
+    expect(
+      fireEffectOf(
+        AggregateType.siliceous,
+        AggregateMember.footing,
+      ).variesWithAggregate,
+      isFalse,
+    );
   });
 
-  test('the spacing is the larger of the bar and 1.5 x the nominal aggregate',
-      () {
-    final small = spacingRequirement(barDiaMm: 16, nominalMaxAggMm: 10);
-    final large = spacingRequirement(barDiaMm: 16, nominalMaxAggMm: 20);
-    expect(small.requiredMm, 16);
-    expect(large.requiredMm, 30);
-    expect(small.requiredMm, isNot(large.requiredMm));
-    expect(large.governing, contains('الركام'));
-    expect(small.governing, contains('السيخ'));
-  });
+  test(
+    'the spacing is the larger of the bar and 1.5 x the nominal aggregate',
+    () {
+      final small = spacingRequirement(barDiaMm: 16, nominalMaxAggMm: 10);
+      final large = spacingRequirement(barDiaMm: 16, nominalMaxAggMm: 20);
+      expect(small.requiredMm, 16);
+      expect(large.requiredMm, 30);
+      expect(small.requiredMm, isNot(large.requiredMm));
+      expect(large.governing, contains('الركام'));
+      expect(small.governing, contains('السيخ'));
+    },
+  );
 
   test('a bundle adds the aggregate plus 15 mm as a third term', () {
     final b = spacingRequirement(
-        barDiaMm: 16,
-        nominalMaxAggMm: 20,
-        bundle: true,
-        bundleEquivalentMm: 22);
+      barDiaMm: 16,
+      nominalMaxAggMm: 20,
+      bundle: true,
+      bundleEquivalentMm: 22,
+    );
     expect(b.requiredMm, 35);
     expect(b.byBundleMm, 35);
     // Without the equivalent diameter the bundle is a review, not a verdict.
-    final unknown =
-        spacingRequirement(barDiaMm: 16, nominalMaxAggMm: 20, bundle: true);
+    final unknown = spacingRequirement(
+      barDiaMm: 16,
+      nominalMaxAggMm: 20,
+      bundle: true,
+    );
     expect(unknown.review, isTrue);
   });
 
@@ -235,7 +281,9 @@ void main() {
     // A different type is a different picture.
     final rounded = grainBed(AggregateType.siliceous, nominalMaxMm: 20);
     expect(rounded.first.xMm, a.first.xMm);
-    expect(grainShapeOf(AggregateType.carbonate).angularity,
-        greaterThan(grainShapeOf(AggregateType.siliceous).angularity));
+    expect(
+      grainShapeOf(AggregateType.carbonate).angularity,
+      greaterThan(grainShapeOf(AggregateType.siliceous).angularity),
+    );
   });
 }

@@ -46,13 +46,13 @@ enum AggregateMember { slab, beam, column, footing, pileCap, wall }
 
 extension AggregateMemberText on AggregateMember {
   String get labelAr => switch (this) {
-        AggregateMember.slab => 'بلاطة',
-        AggregateMember.beam => 'كمرة',
-        AggregateMember.column => 'عمود',
-        AggregateMember.footing => 'قاعدة',
-        AggregateMember.pileCap => 'كاب خوازيق',
-        AggregateMember.wall => 'حيطة',
-      };
+    AggregateMember.slab => 'بلاطة',
+    AggregateMember.beam => 'كمرة',
+    AggregateMember.column => 'عمود',
+    AggregateMember.footing => 'قاعدة',
+    AggregateMember.pileCap => 'كاب خوازيق',
+    AggregateMember.wall => 'حيطة',
+  };
 }
 
 /// What a buyer asks for at the quarry or the plant. The code's fire tables do
@@ -62,28 +62,27 @@ enum MarketAggregate { gravel, crushedStone, manufactured }
 
 extension MarketAggregateText on MarketAggregate {
   String get labelAr => switch (this) {
-        MarketAggregate.gravel => 'زلط',
-        MarketAggregate.crushedStone => 'حجر مكسر',
-        MarketAggregate.manufactured => 'ركام صناعي',
-      };
+    MarketAggregate.gravel => 'زلط',
+    MarketAggregate.crushedStone => 'حجر مكسر',
+    MarketAggregate.manufactured => 'ركام صناعي',
+  };
 
   /// The suggestion is a starting point, not a conversion: the same market name
   /// comes out of more than one rock, and only the quarry's own test report
   /// settles carbonate against siliceous.
   String get noteAr => switch (this) {
-        MarketAggregate.gravel =>
-          'غالبًا سيليسي أو متوسط الوزن — يتأكد من تقرير المحجر',
-        MarketAggregate.crushedStone =>
-          'غالبًا سيليسي؛ ولو المحجر جيري أو دولوميت يبقى كربوناتي — يتأكد من التقرير',
-        MarketAggregate.manufactured =>
-          'غالبًا متوسط الوزن (طَفلة ممددة أو خبث) — يتأكد من التقرير',
-      };
+    MarketAggregate.gravel =>
+      'غالبًا سيليسي أو متوسط الوزن — يتأكد من تقرير المحجر',
+    MarketAggregate.crushedStone => 'غالبًا سيليسي؛ ولو المحجر جيري أو دولوميت يبقى كربوناتي — يتأكد من التقرير',
+    MarketAggregate.manufactured =>
+      'غالبًا متوسط الوزن (طَفلة ممددة أو خبث) — يتأكد من التقرير',
+  };
 
   AggregateType get suggested => switch (this) {
-        MarketAggregate.gravel => AggregateType.siliceous,
-        MarketAggregate.crushedStone => AggregateType.siliceous,
-        MarketAggregate.manufactured => AggregateType.mediumWeight,
-      };
+    MarketAggregate.gravel => AggregateType.siliceous,
+    MarketAggregate.crushedStone => AggregateType.siliceous,
+    MarketAggregate.manufactured => AggregateType.mediumWeight,
+  };
 }
 
 enum CheckState { pass, fail, review }
@@ -230,10 +229,10 @@ class AggregateResult {
       checks.where((c) => c.state == CheckState.fail).toList();
 
   String get stateWordAr => switch (state) {
-        CheckState.pass => 'مطابق',
-        CheckState.fail => 'مرفوض',
-        CheckState.review => 'مراجعة',
-      };
+    CheckState.pass => 'مطابق',
+    CheckState.fail => 'مرفوض',
+    CheckState.review => 'مراجعة',
+  };
 }
 
 /// Floor to 0.1 mm. Every limit here is an upper bound, so rounding goes down:
@@ -253,111 +252,125 @@ AggregateResult computeAggregate(AggregateInputs i) {
 
   // 1. The absolute cap, by concrete type.
   final cap = i.prestressed ? 25.0 : 38.0;
-  checks.add(AggregateCheck(
-    id: 'cap',
-    title: i.prestressed
-        ? 'الحد الأقصى في الخرسانة سابقة الإجهاد'
-        : 'الحد الأقصى في الخرسانة المسلحة',
-    actualMm: i.nominalMaxMm,
-    limitMm: cap,
-    clause: kAggregateClause,
-    page: kAggregatePage,
-    state: i.nominalMaxMm <= cap ? CheckState.pass : CheckState.fail,
-    reason: i.nominalMaxMm <= cap
-        ? 'المقاس ${_mm(i.nominalMaxMm)} لا يزيد على ${_mm(cap)} المطبوع للخرسانة '
-            '${i.prestressed ? 'سابقة الإجهاد' : 'المسلحة'}'
-        : 'المقاس ${_mm(i.nominalMaxMm)} أكبر من الحد الأقصى ${_mm(cap)} المطبوع للخرسانة '
-            '${i.prestressed ? 'سابقة الإجهاد' : 'المسلحة'}',
-  ));
+  checks.add(
+    AggregateCheck(
+      id: 'cap',
+      title: i.prestressed
+          ? 'الحد الأقصى في الخرسانة سابقة الإجهاد'
+          : 'الحد الأقصى في الخرسانة المسلحة',
+      actualMm: i.nominalMaxMm,
+      limitMm: cap,
+      clause: kAggregateClause,
+      page: kAggregatePage,
+      state: i.nominalMaxMm <= cap ? CheckState.pass : CheckState.fail,
+      reason: i.nominalMaxMm <= cap
+          ? 'المقاس ${_mm(i.nominalMaxMm)} لا يزيد على ${_mm(cap)} المطبوع للخرسانة '
+                '${i.prestressed ? 'سابقة الإجهاد' : 'المسلحة'}'
+          : 'المقاس ${_mm(i.nominalMaxMm)} أكبر من الحد الأقصى ${_mm(cap)} المطبوع للخرسانة '
+                '${i.prestressed ? 'سابقة الإجهاد' : 'المسلحة'}',
+    ),
+  );
 
   // 2. One fifth of the smallest formwork dimension.
   if (i.smallestFormworkMm > 0) {
     final limit = _floorLimit(i.smallestFormworkMm / 5);
-    checks.add(AggregateCheck(
-      id: 'formwork',
-      title: 'خُمس أصغر بُعد في الشدة',
-      actualMm: i.nominalMaxMm,
-      limitMm: limit,
-      clause: kAggregateClause,
-      page: kAggregatePage,
-      state: i.nominalMaxMm <= limit ? CheckState.pass : CheckState.fail,
-      reason: i.nominalMaxMm <= limit
-          ? 'أصغر بُعد في الشدة ${_mm(i.smallestFormworkMm)} يسمح بـ ${_mm(limit)}'
-          : 'أصغر بُعد في الشدة ${_mm(i.smallestFormworkMm)} يسمح بـ ${_mm(limit)} فقط، '
-              'والمقاس ${_mm(i.nominalMaxMm)} أكبر',
-    ));
-  } else {
-    checks.add(const AggregateCheck(
-      id: 'formwork',
-      title: 'خُمس أصغر بُعد في الشدة',
-      actualMm: 0,
-      limitMm: null,
-      clause: kAggregateClause,
-      page: kAggregatePage,
-      state: CheckState.review,
-      reason: 'أصغر بُعد في الشدة غير مُدخل، فالحد مش محسوب',
-    ));
-  }
-
-  // 3. One third of the slab thickness, slabs only.
-  if (i.member == AggregateMember.slab) {
-    if (i.slabThicknessMm > 0) {
-      final limit = _floorLimit(i.slabThicknessMm / 3);
-      checks.add(AggregateCheck(
-        id: 'slab',
-        title: 'ثُلث سمك البلاطة',
+    checks.add(
+      AggregateCheck(
+        id: 'formwork',
+        title: 'خُمس أصغر بُعد في الشدة',
         actualMm: i.nominalMaxMm,
         limitMm: limit,
         clause: kAggregateClause,
         page: kAggregatePage,
         state: i.nominalMaxMm <= limit ? CheckState.pass : CheckState.fail,
         reason: i.nominalMaxMm <= limit
-            ? 'سمك البلاطة ${_mm(i.slabThicknessMm)} يسمح بـ ${_mm(limit)}'
-            : 'سمك البلاطة ${_mm(i.slabThicknessMm)} يسمح بـ ${_mm(limit)} فقط، '
-                'والمقاس ${_mm(i.nominalMaxMm)} أكبر',
-      ));
-    } else {
-      checks.add(const AggregateCheck(
-        id: 'slab',
-        title: 'ثُلث سمك البلاطة',
+            ? 'أصغر بُعد في الشدة ${_mm(i.smallestFormworkMm)} يسمح بـ ${_mm(limit)}'
+            : 'أصغر بُعد في الشدة ${_mm(i.smallestFormworkMm)} يسمح بـ ${_mm(limit)} فقط، '
+                  'والمقاس ${_mm(i.nominalMaxMm)} أكبر',
+      ),
+    );
+  } else {
+    checks.add(
+      const AggregateCheck(
+        id: 'formwork',
+        title: 'خُمس أصغر بُعد في الشدة',
         actualMm: 0,
         limitMm: null,
         clause: kAggregateClause,
         page: kAggregatePage,
         state: CheckState.review,
-        reason: 'سمك البلاطة غير مُدخل، فالحد مش محسوب',
-      ));
+        reason: 'أصغر بُعد في الشدة غير مُدخل، فالحد مش محسوب',
+      ),
+    );
+  }
+
+  // 3. One third of the slab thickness, slabs only.
+  if (i.member == AggregateMember.slab) {
+    if (i.slabThicknessMm > 0) {
+      final limit = _floorLimit(i.slabThicknessMm / 3);
+      checks.add(
+        AggregateCheck(
+          id: 'slab',
+          title: 'ثُلث سمك البلاطة',
+          actualMm: i.nominalMaxMm,
+          limitMm: limit,
+          clause: kAggregateClause,
+          page: kAggregatePage,
+          state: i.nominalMaxMm <= limit ? CheckState.pass : CheckState.fail,
+          reason: i.nominalMaxMm <= limit
+              ? 'سمك البلاطة ${_mm(i.slabThicknessMm)} يسمح بـ ${_mm(limit)}'
+              : 'سمك البلاطة ${_mm(i.slabThicknessMm)} يسمح بـ ${_mm(limit)} فقط، '
+                    'والمقاس ${_mm(i.nominalMaxMm)} أكبر',
+        ),
+      );
+    } else {
+      checks.add(
+        const AggregateCheck(
+          id: 'slab',
+          title: 'ثُلث سمك البلاطة',
+          actualMm: 0,
+          limitMm: null,
+          clause: kAggregateClause,
+          page: kAggregatePage,
+          state: CheckState.review,
+          reason: 'سمك البلاطة غير مُدخل، فالحد مش محسوب',
+        ),
+      );
     }
   }
 
   // 4. Three quarters of the clear spacing the design leaves.
   if (i.clearSpacingMm > 0) {
     final limit = _floorLimit(0.75 * i.clearSpacingMm);
-    checks.add(AggregateCheck(
-      id: 'clear',
-      title: 'ثلاثة أرباع المسافة الصافية',
-      actualMm: i.nominalMaxMm,
-      limitMm: limit,
-      clause: kAggregateClause,
-      page: kAggregatePage,
-      state: i.nominalMaxMm <= limit ? CheckState.pass : CheckState.fail,
-      reason: i.nominalMaxMm <= limit
-          ? 'المسافة الصافية ${_mm(i.clearSpacingMm)} تسمح بـ ${_mm(limit)}، والمقاس '
-              '${_mm(i.nominalMaxMm)} يدخل'
-          : 'المسافة الصافية ${_mm(i.clearSpacingMm)} تسمح بـ ${_mm(limit)} فقط: الركام '
-              '${_mm(i.nominalMaxMm)} هيعشّش بين الأسياخ',
-    ));
+    checks.add(
+      AggregateCheck(
+        id: 'clear',
+        title: 'ثلاثة أرباع المسافة الصافية',
+        actualMm: i.nominalMaxMm,
+        limitMm: limit,
+        clause: kAggregateClause,
+        page: kAggregatePage,
+        state: i.nominalMaxMm <= limit ? CheckState.pass : CheckState.fail,
+        reason: i.nominalMaxMm <= limit
+            ? 'المسافة الصافية ${_mm(i.clearSpacingMm)} تسمح بـ ${_mm(limit)}، والمقاس '
+                  '${_mm(i.nominalMaxMm)} يدخل'
+            : 'المسافة الصافية ${_mm(i.clearSpacingMm)} تسمح بـ ${_mm(limit)} فقط: الركام '
+                  '${_mm(i.nominalMaxMm)} هيعشّش بين الأسياخ',
+      ),
+    );
   } else {
-    checks.add(const AggregateCheck(
-      id: 'clear',
-      title: 'ثلاثة أرباع المسافة الصافية',
-      actualMm: 0,
-      limitMm: null,
-      clause: kAggregateClause,
-      page: kAggregatePage,
-      state: CheckState.review,
-      reason: 'المسافة الصافية بين الأسياخ غير مُدخلة، فالحد مش محسوب',
-    ));
+    checks.add(
+      const AggregateCheck(
+        id: 'clear',
+        title: 'ثلاثة أرباع المسافة الصافية',
+        actualMm: 0,
+        limitMm: null,
+        clause: kAggregateClause,
+        page: kAggregatePage,
+        state: CheckState.review,
+        reason: 'المسافة الصافية بين الأسياخ غير مُدخلة، فالحد مش محسوب',
+      ),
+    );
   }
 
   // 5. The spacing rule itself, clause 7-3-3-1: b for single bars, a for a
@@ -369,39 +382,43 @@ AggregateResult computeAggregate(AggregateInputs i) {
     bundleEquivalentMm: i.bundleEquivalentMm,
   );
   if (i.largestBarMm <= 0) {
-    checks.add(const AggregateCheck(
-      id: 'spacing',
-      title: 'أقل مسافة صافية بين الأسياخ',
-      actualMm: 0,
-      limitMm: null,
-      clause: kSpacingClause,
-      page: kSpacingPage,
-      state: CheckState.review,
-      reason: 'أكبر قطر سيخ غير مُدخل، فالحد مش محسوب',
-    ));
+    checks.add(
+      const AggregateCheck(
+        id: 'spacing',
+        title: 'أقل مسافة صافية بين الأسياخ',
+        actualMm: 0,
+        limitMm: null,
+        clause: kSpacingClause,
+        page: kSpacingPage,
+        state: CheckState.review,
+        reason: 'أكبر قطر سيخ غير مُدخل، فالحد مش محسوب',
+      ),
+    );
   } else {
     final actual = i.clearSpacingMm;
     final state = actual <= 0
         ? CheckState.review
         : req.review
-            ? CheckState.review
-            : (actual >= req.requiredMm ? CheckState.pass : CheckState.fail);
-    checks.add(AggregateCheck(
-      id: 'spacing',
-      title: i.bundle
-          ? 'أقل مسافة صافية بين الحزم (a)'
-          : 'أقل مسافة صافية بين الأسياخ (b)',
-      actualMm: actual,
-      limitMm: req.requiredMm,
-      clause: kSpacingClause,
-      page: kSpacingPage,
-      state: state,
-      reason: actual <= 0
-          ? 'المسافة الصافية غير مُدخلة؛ المطلوب ${_mm(req.requiredMm)} — ${req.note}'
-          : actual >= req.requiredMm
-              ? 'المسافة الصافية ${_mm(actual)} لا تقل عن ${_mm(req.requiredMm)} — ${req.note}'
-              : 'المسافة الصافية ${_mm(actual)} أقل من ${_mm(req.requiredMm)} المطلوبة — ${req.note}',
-    ));
+        ? CheckState.review
+        : (actual >= req.requiredMm ? CheckState.pass : CheckState.fail);
+    checks.add(
+      AggregateCheck(
+        id: 'spacing',
+        title: i.bundle
+            ? 'أقل مسافة صافية بين الحزم (a)'
+            : 'أقل مسافة صافية بين الأسياخ (b)',
+        actualMm: actual,
+        limitMm: req.requiredMm,
+        clause: kSpacingClause,
+        page: kSpacingPage,
+        state: state,
+        reason: actual <= 0
+            ? 'المسافة الصافية غير مُدخلة؛ المطلوب ${_mm(req.requiredMm)} — ${req.note}'
+            : actual >= req.requiredMm
+            ? 'المسافة الصافية ${_mm(actual)} لا تقل عن ${_mm(req.requiredMm)} — ${req.note}'
+            : 'المسافة الصافية ${_mm(actual)} أقل من ${_mm(req.requiredMm)} المطلوبة — ${req.note}',
+      ),
+    );
   }
 
   return AggregateResult(
@@ -431,7 +448,7 @@ AggregateFireEffect fireEffectOf(AggregateType kind, AggregateMember member) {
         state: siliceous ? CheckState.review : CheckState.pass,
         text: siliceous
             ? 'الجدول يفصل صفين: سيليسي، وكربوناتي أو متوسط الوزن. صف السليسي مش مقروء في '
-                'نسختنا، فالبلاطة السليسي بترجع مراجعة بدل ما تاخد رقم الصف التاني'
+                  'نسختنا، فالبلاطة السليسي بترجع مراجعة بدل ما تاخد رقم الصف التاني'
             : 'الجدول يفصل صفين، والكربوناتي ومتوسط الوزن في صف واحد؛ صفهم هو المقروء',
       );
     case AggregateMember.beam:
@@ -439,8 +456,7 @@ AggregateFireEffect fireEffectOf(AggregateType kind, AggregateMember member) {
         table: 'جدول ٢-٢٦',
         page: 'ص.٢-٣٩',
         variesWithAggregate: false,
-        text:
-            'الجدول مش بيفرّق بين أنواع الركام خالص؛ الكمرة بتتأثر بالعرض والاستمرارية مش بالنوع',
+        text: 'الجدول مش بيفرّق بين أنواع الركام خالص؛ الكمرة بتتأثر بالعرض والاستمرارية مش بالنوع',
       );
     case AggregateMember.column:
       return AggregateFireEffect(
@@ -539,8 +555,7 @@ class ExposureCondition {
     id: 'moderate',
     labelAr: 'رطوبة معتدلة ٥٠–٧٠٪',
     coverMm: kModerateHumidityCoverMm,
-    descriptionAr:
-        'عناصر خرسانية داخل المبنى معرضة لرطوبة معتدلة أو مرتفعة، والعناصر الخارجية المحمية من الأمطار',
+    descriptionAr: 'عناصر خرسانية داخل المبنى معرضة لرطوبة معتدلة أو مرتفعة، والعناصر الخارجية المحمية من الأمطار',
   );
 
   /// Only the rows read off the table are here. A row that is not in this list
@@ -572,8 +587,11 @@ const bool kExposureCoverConfirmed = true;
 
 /// One contributor to the cover: how much it asks for, and what it is.
 class CoverContributor {
-  const CoverContributor(
-      {required this.mm, required this.what, required this.source});
+  const CoverContributor({
+    required this.mm,
+    required this.what,
+    required this.source,
+  });
 
   final double mm;
   final String what;
@@ -587,10 +605,11 @@ class CoverContributor {
 /// may fall below. The aggregate does not enter this: it enters the clear
 /// spacing and the weight, not the cover.
 class GoverningCover {
-  const GoverningCover(
-      {required this.requiredMm,
-      required this.contributors,
-      required this.governing});
+  const GoverningCover({
+    required this.requiredMm,
+    required this.contributors,
+    required this.governing,
+  });
 
   final double requiredMm;
   final List<CoverContributor> contributors;
@@ -612,31 +631,45 @@ GoverningCover coverGoverns({
   final list = <CoverContributor>[
     if (fireMm > 0)
       CoverContributor(
-          mm: fireMm, what: 'الحريق', source: 'جدول ٢-٢٥ / ٢-٢٦ / ٢-٢٨'),
+        mm: fireMm,
+        what: 'الحريق',
+        source: 'جدول ٢-٢٥ / ٢-٢٦ / ٢-٢٨',
+      ),
     if (durabilityMm > 0)
       CoverContributor(
-          mm: durabilityMm,
-          what: 'الغطاء البيئي',
-          source: '${ExposureCondition.table} — وصف التعرض'),
+        mm: durabilityMm,
+        what: 'الغطاء البيئي',
+        source: '${ExposureCondition.table} — وصف التعرض',
+      ),
     if (absoluteMinMm > 0)
       CoverContributor(
-          mm: absoluteMinMm,
-          what: 'التماسك (bond)',
-          source: 'جدول ٤-١٣ — حسب fcu'),
+        mm: absoluteMinMm,
+        what: 'التماسك (bond)',
+        source: 'جدول ٤-١٣ — حسب fcu',
+      ),
     if (largestBarMm > 0)
       CoverContributor(
-          mm: largestBarMm, what: 'قطر أكبر سيخ', source: 'جدول ٤-١٣'),
+        mm: largestBarMm,
+        what: 'قطر أكبر سيخ',
+        source: 'جدول ٤-١٣',
+      ),
   ];
   if (list.isEmpty) {
     return const GoverningCover(
-        requiredMm: 0, contributors: [], governing: 'مفيش مدخل');
+      requiredMm: 0,
+      contributors: [],
+      governing: 'مفيش مدخل',
+    );
   }
   var best = list.first;
   for (final c in list) {
     if (c.mm > best.mm) best = c;
   }
   return GoverningCover(
-      requiredMm: best.mm, contributors: list, governing: best.what);
+    requiredMm: best.mm,
+    contributors: list,
+    governing: best.what,
+  );
 }
 
 /// The clear spacing a section must leave, from clause 7-3-3-1.
@@ -684,8 +717,9 @@ SpacingRequirement spacingRequirement({
 }) {
   final byBar = barDiaMm;
   final byAgg = 1.5 * nominalMaxAggMm;
-  final byBundle =
-      bundle ? math.max(bundleEquivalentMm, nominalMaxAggMm + 15) : 0.0;
+  final byBundle = bundle
+      ? math.max(bundleEquivalentMm, nominalMaxAggMm + 15)
+      : 0.0;
   final terms = <double>[byBar, byAgg];
   if (bundle) terms.add(byBundle);
   final required = terms.reduce(math.max);
@@ -705,12 +739,12 @@ SpacingRequirement spacingRequirement({
   final review = bundle && bundleEquivalentMm <= 0;
   final note = review
       ? 'الحزمة: القطر المكافئ غير مُدخل، فالمطلوب ${_mm(required)} من الشرطين المعلومين '
-          'فقط — الحكم مراجعة حتى يتقرأ'
+            'فقط — الحكم مراجعة حتى يتقرأ'
       : bundle
-          ? 'الحزمة: أ = أكبر من القطر المكافئ ${_mm(bundleEquivalentMm)} و١٫٥×المقاس '
-              '${_mm(byAgg)} والمقاس+١٥ ${_mm(nominalMaxAggMm + 15)}؛ الحاكم $governing'
-          : 'السيخ المفرد: ب = أكبر من قطر السيخ ${_mm(byBar)} و١٫٥×المقاس ${_mm(byAgg)}؛ '
-              'الحاكم $governing';
+      ? 'الحزمة: أ = أكبر من القطر المكافئ ${_mm(bundleEquivalentMm)} و١٫٥×المقاس '
+            '${_mm(byAgg)} والمقاس+١٥ ${_mm(nominalMaxAggMm + 15)}؛ الحاكم $governing'
+      : 'السيخ المفرد: ب = أكبر من قطر السيخ ${_mm(byBar)} و١٫٥×المقاس ${_mm(byAgg)}؛ '
+            'الحاكم $governing';
 
   return SpacingRequirement(
     requiredMm: _ceilRequirement(required),
@@ -726,8 +760,11 @@ SpacingRequirement spacingRequirement({
 /// One way to make a section pour: what to change, the number it lands on, and
 /// why that change and not another.
 class SpacingFix {
-  const SpacingFix(
-      {required this.action, required this.valueMm, required this.why});
+  const SpacingFix({
+    required this.action,
+    required this.valueMm,
+    required this.why,
+  });
 
   final String action;
   final double valueMm;
@@ -761,12 +798,15 @@ List<SpacingFix> spacingFixes({
     final n = (requiredAreaMm2 / area).ceil();
     final w = 2 * coverMm + n * d + (n - 1) * requiredSpacingMm;
     if (w <= widthMm) {
-      fixes.add(SpacingFix(
-        action: 'قلّل القطر لـ ${_mm(d)} مم في $n سيخ',
-        valueMm: w,
-        why: 'العرض المطلوب ${_mm(w)} داخل ${_mm(widthMm)}، والمساحة '
-            '${_mm(n * area)} لا تقل عن ${_mm(requiredAreaMm2)} مم²',
-      ));
+      fixes.add(
+        SpacingFix(
+          action: 'قلّل القطر لـ ${_mm(d)} مم في $n سيخ',
+          valueMm: w,
+          why:
+              'العرض المطلوب ${_mm(w)} داخل ${_mm(widthMm)}، والمساحة '
+              '${_mm(n * area)} لا تقل عن ${_mm(requiredAreaMm2)} مم²',
+        ),
+      );
       break;
     }
   }
@@ -777,25 +817,29 @@ List<SpacingFix> spacingFixes({
     final w =
         2 * coverMm + perRow * barDiaMm + (perRow - 1) * requiredSpacingMm;
     if (w <= widthMm) {
-      fixes.add(SpacingFix(
-        action: 'وزّع الحديد على $rows صفوف ($perRow في الصف)',
-        valueMm: w,
-        why:
-            'عرض الصف ${_mm(w)} داخل ${_mm(widthMm)}؛ لازم يتأكد عمق القطاع بعد الصفوف',
-      ));
+      fixes.add(
+        SpacingFix(
+          action: 'وزّع الحديد على $rows صفوف ($perRow في الصف)',
+          valueMm: w,
+          why:
+              'عرض الصف ${_mm(w)} داخل ${_mm(widthMm)}؛ لازم يتأكد عمق القطاع بعد الصفوف',
+        ),
+      );
       break;
     }
   }
 
   // 3. A wider section.
   if (rowWidth > widthMm) {
-    fixes.add(SpacingFix(
-      action: 'زوّد عرض القطاع',
-      valueMm: rowWidth,
-      why:
-          'صف واحد بالحد الأدنى للمسافة محتاج ${_mm(rowWidth)} = غطاء ${_mm(coverMm)}×٢ + '
-          '$barCount×${_mm(barDiaMm)} + ${barCount - 1}×${_mm(requiredSpacingMm)}',
-    ));
+    fixes.add(
+      SpacingFix(
+        action: 'زوّد عرض القطاع',
+        valueMm: rowWidth,
+        why:
+            'صف واحد بالحد الأدنى للمسافة محتاج ${_mm(rowWidth)} = غطاء ${_mm(coverMm)}×٢ + '
+            '$barCount×${_mm(barDiaMm)} + ${barCount - 1}×${_mm(requiredSpacingMm)}',
+      ),
+    );
   }
 
   return fixes;
@@ -884,10 +928,10 @@ SpacingAudit spacingAudit({
   final line = barsPerRow <= 1
       ? 'سيخ واحد في الصف: مفيش مسافة صافية تتحقق'
       : pass
-          ? 'المسافة الصافية ${_mm(clear)} لا تقل عن ${_mm(req.requiredMm)} '
-              '(${req.governing}) — ${SpacingRequirement.clause}'
-          : 'المسافة الصافية ${_mm(clear)} أقل من ${_mm(req.requiredMm)} '
-              '(${req.governing}) — الحديد ده مش هيتصب';
+      ? 'المسافة الصافية ${_mm(clear)} لا تقل عن ${_mm(req.requiredMm)} '
+            '(${req.governing}) — ${SpacingRequirement.clause}'
+      : 'المسافة الصافية ${_mm(clear)} أقل من ${_mm(req.requiredMm)} '
+            '(${req.governing}) — الحديد ده مش هيتصب';
 
   return SpacingAudit(
     requirement: req,
@@ -996,9 +1040,9 @@ ColumnDimensionCheck columnDimensionCheck({
     pass: leastMm >= required,
     line: leastMm >= required
         ? 'أقل بُعد ${_mm(leastMm)} مم لا يقل عن ${_mm(required)} المطلوبة عند ساعتين '
-            '(${kind.label})'
+              '(${kind.label})'
         : 'أقل بُعد ${_mm(leastMm)} مم أقل من ${_mm(required)} المطلوبة عند ساعتين '
-            '(${kind.label}) — القطاع نفسه صغير، مش الغطاء',
+              '(${kind.label}) — القطاع نفسه صغير، مش الغطاء',
   );
 }
 
@@ -1021,25 +1065,25 @@ class GrainShape {
 }
 
 GrainShape grainShapeOf(AggregateType kind) => switch (kind) {
-      AggregateType.carbonate => const GrainShape(
-          angularity: 0.85,
-          roundness: 0.15,
-          colorValue: 0xFFB9B2A2,
-          noteAr: 'مكسر زاوي خشن — حجر جيري/دولوميت',
-        ),
-      AggregateType.siliceous => const GrainShape(
-          angularity: 0.35,
-          roundness: 0.65,
-          colorValue: 0xFF8E9498,
-          noteAr: 'شبه مدور أملس — زلط ورمل سيليسي',
-        ),
-      AggregateType.mediumWeight => const GrainShape(
-          angularity: 0.25,
-          roundness: 0.75,
-          colorValue: 0xFF9A8574,
-          noteAr: 'مدور ومسامي — ركام متوسط الوزن',
-        ),
-    };
+  AggregateType.carbonate => const GrainShape(
+    angularity: 0.85,
+    roundness: 0.15,
+    colorValue: 0xFFB9B2A2,
+    noteAr: 'مكسر زاوي خشن — حجر جيري/دولوميت',
+  ),
+  AggregateType.siliceous => const GrainShape(
+    angularity: 0.35,
+    roundness: 0.65,
+    colorValue: 0xFF8E9498,
+    noteAr: 'شبه مدور أملس — زلط ورمل سيليسي',
+  ),
+  AggregateType.mediumWeight => const GrainShape(
+    angularity: 0.25,
+    roundness: 0.75,
+    colorValue: 0xFF9A8574,
+    noteAr: 'مدور ومسامي — ركام متوسط الوزن',
+  ),
+};
 
 /// One grain in the bed: position in mm across the bed, its size, and how far it
 /// is turned. Deterministic for a seed so the picture does not jump between
@@ -1077,13 +1121,15 @@ List<GrainParticle> grainBed(
     final x = (ix + 0.5) * cellMm + (rnd.nextDouble() - 0.5) * 2 * jitter;
     final y = (iy + 0.5) * cellMm + (rnd.nextDouble() - 0.5) * 2 * jitter;
     final size = nominalMaxMm * (0.55 + 0.45 * rnd.nextDouble());
-    out.add(GrainParticle(
-      xMm: x,
-      yMm: y,
-      zMm: size * 0.5,
-      sizeMm: size,
-      rotationDeg: rnd.nextDouble() * 360,
-    ));
+    out.add(
+      GrainParticle(
+        xMm: x,
+        yMm: y,
+        zMm: size * 0.5,
+        sizeMm: size,
+        rotationDeg: rnd.nextDouble() * 360,
+      ),
+    );
   }
   return out;
 }

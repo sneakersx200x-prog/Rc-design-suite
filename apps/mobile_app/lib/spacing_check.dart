@@ -72,8 +72,10 @@ SpacingAudit footingSpacingAudit({
   required double asMm2,
 }) {
   final clear = spacingC2cMm - barDiaMm;
-  final req =
-      spacingRequirement(barDiaMm: barDiaMm, nominalMaxAggMm: nominalMaxAggMm);
+  final req = spacingRequirement(
+    barDiaMm: barDiaMm,
+    nominalMaxAggMm: nominalMaxAggMm,
+  );
   final pass = clear >= req.requiredMm;
   final fixes = pass
       ? const <SpacingFix>[]
@@ -93,8 +95,8 @@ SpacingAudit footingSpacingAudit({
     fixes: fixes,
     line: pass
         ? 'المسافة الصافية ${clear.toStringAsFixed(0)} لا تقل عن '
-            '${req.requiredMm.toStringAsFixed(0)} (${req.governing})'
+              '${req.requiredMm.toStringAsFixed(0)} (${req.governing})'
         : 'المسافة الصافية ${clear.toStringAsFixed(0)} أقل من '
-            '${req.requiredMm.toStringAsFixed(0)} (${req.governing}) — الشبكة دي مش هتتصب',
+              '${req.requiredMm.toStringAsFixed(0)} (${req.governing}) — الشبكة دي مش هتتصب',
   );
 }

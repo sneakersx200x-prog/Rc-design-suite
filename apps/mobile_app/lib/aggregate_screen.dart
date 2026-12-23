@@ -59,56 +59,62 @@ class _AggregateScreenState extends State<AggregateScreen> {
     _slabT = a.number('aggregate', 'slabThickness', 0);
     _clear = a.number('aggregate', 'clearSpacing', 0);
     _bar = a.number('aggregate', 'largestBar', 0);
-    _exposure =
-        a.number('model', 'exposureClass', 2).round().clamp(1, 4).toInt();
+    _exposure = a
+        .number('model', 'exposureClass', 2)
+        .round()
+        .clamp(1, 4)
+        .toInt();
     _fcu = a.number('model', 'fcu', 30);
-    final savedCondition =
-        ExposureCondition.byId(a.text('aggregate', 'exposureCondition', ''));
+    final savedCondition = ExposureCondition.byId(
+      a.text('aggregate', 'exposureCondition', ''),
+    );
     _condition = savedCondition ?? kDefaultExposureCondition;
     _conditionTouched = savedCondition != null;
   }
 
   static AggregateType _kindFrom(String s) => switch (s) {
-        'siliceous' => AggregateType.siliceous,
-        'mediumWeight' => AggregateType.mediumWeight,
-        _ => AggregateType.carbonate,
-      };
+    'siliceous' => AggregateType.siliceous,
+    'mediumWeight' => AggregateType.mediumWeight,
+    _ => AggregateType.carbonate,
+  };
 
   static MarketAggregate _marketFrom(String s) => switch (s) {
-        'gravel' => MarketAggregate.gravel,
-        'manufactured' => MarketAggregate.manufactured,
-        _ => MarketAggregate.crushedStone,
-      };
+    'gravel' => MarketAggregate.gravel,
+    'manufactured' => MarketAggregate.manufactured,
+    _ => MarketAggregate.crushedStone,
+  };
 
   static AggregateMember _memberFrom(String s) => switch (s) {
-        'slab' => AggregateMember.slab,
-        'column' => AggregateMember.column,
-        'footing' => AggregateMember.footing,
-        'pileCap' => AggregateMember.pileCap,
-        'wall' => AggregateMember.wall,
-        _ => AggregateMember.beam,
-      };
+    'slab' => AggregateMember.slab,
+    'column' => AggregateMember.column,
+    'footing' => AggregateMember.footing,
+    'pileCap' => AggregateMember.pileCap,
+    'wall' => AggregateMember.wall,
+    _ => AggregateMember.beam,
+  };
 
-  AggregateResult get _result => computeAggregate(AggregateInputs(
-        nominalMaxMm: _size,
-        kind: _kind,
-        member: _member,
-        prestressed: _prestressed,
-        smallestFormworkMm: _formwork,
-        slabThicknessMm: _slabT,
-        clearSpacingMm: _clear,
-        largestBarMm: _bar,
-        bundle: _bundle,
-      ));
+  AggregateResult get _result => computeAggregate(
+    AggregateInputs(
+      nominalMaxMm: _size,
+      kind: _kind,
+      member: _member,
+      prestressed: _prestressed,
+      smallestFormworkMm: _formwork,
+      slabThicknessMm: _slabT,
+      clearSpacingMm: _clear,
+      largestBarMm: _bar,
+      bundle: _bundle,
+    ),
+  );
 
   void _save(String key, Object value) =>
       AppState.instance.touch('aggregate', key, value);
 
   static Color _stateColor(CheckState s, SheetPalette p) => switch (s) {
-        CheckState.pass => p.pass,
-        CheckState.fail => p.fail,
-        CheckState.review => p.review,
-      };
+    CheckState.pass => p.pass,
+    CheckState.fail => p.fail,
+    CheckState.review => p.review,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -120,29 +126,38 @@ class _AggregateScreenState extends State<AggregateScreen> {
         backgroundColor: p.groundTop,
         foregroundColor: p.ink,
         elevation: 0,
-        title: Text('الركام',
-            style: MTypeSheet.of(context).screen.copyWith(color: p.ink)),
+        title: Text(
+          'الركام',
+          style: MTypeSheet.of(context).screen.copyWith(color: p.ink),
+        ),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
-            MSpace.lg, MSpace.md, MSpace.lg, MSpace.xxl),
+          MSpace.lg,
+          MSpace.md,
+          MSpace.lg,
+          MSpace.xxl,
+        ),
         children: [
-          Row(children: [
-            MStatusChip(
+          Row(
+            children: [
+              MStatusChip(
                 text:
-                    '${r.stateWordAr} | ${r.nominalMaxMm.toStringAsFixed(0)} مم'),
-            const SizedBox(width: MSpace.sm),
-            Expanded(
-              child: Text(
-                r.state == CheckState.fail
-                    ? 'المقاس مش هيتصب بالشبكة اللي تحته'
-                    : r.state == CheckState.review
-                        ? 'فيه حد مش محسوب — كمّل مدخلاته'
-                        : 'المقاس داخل تحت كل الحدود',
-                style: MTypeSheet.of(context).item.copyWith(color: p.muted),
+                    '${r.stateWordAr} | ${r.nominalMaxMm.toStringAsFixed(0)} مم',
               ),
-            ),
-          ]),
+              const SizedBox(width: MSpace.sm),
+              Expanded(
+                child: Text(
+                  r.state == CheckState.fail
+                      ? 'المقاس مش هيتصب بالشبكة اللي تحته'
+                      : r.state == CheckState.review
+                      ? 'فيه حد مش محسوب — كمّل مدخلاته'
+                      : 'المقاس داخل تحت كل الحدود',
+                  style: MTypeSheet.of(context).item.copyWith(color: p.muted),
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: MSpace.lg),
           const SectionLabel('المقاس الاعتباري الأكبر (D)'),
           _NumField(
@@ -152,7 +167,7 @@ class _AggregateScreenState extends State<AggregateScreen> {
             source: _sizeConfirmed
                 ? 'مدخل منك. بند 7-3-3-1 بيدخل بالمقاس الاعتباري مش بالأقصى'
                 : 'افتراضي — ٢٠ مم، أشهر مقاس للخرسانة المسلحة وأكثرها تحفظًا في فحص '
-                    'المسافة. غيّره لو مش مدخل منك',
+                      'المسافة. غيّره لو مش مدخل منك',
             onChanged: (v) {
               setState(() {
                 _size = v;
@@ -169,8 +184,7 @@ class _AggregateScreenState extends State<AggregateScreen> {
               '7-3-3-1 بتتحسب بالاعتباري، وحد ٣٨ مم مطبوع على «المقاس الحبيبي الأكبر». البرنامج '
               'بياخد الرقم اللي بتدخله اعتباريًا: لو حطيت الأقصى، المسافة بتطلع أكبر من اللازم '
               '(في اتجاه الأمان) مش أصغر.',
-              style: MTypeSheet.of(context)
-                  .meta
+              style: MTypeSheet.of(context).meta
                   .copyWith(color: p.muted, height: 1.5),
             ),
           ),
@@ -203,8 +217,7 @@ class _AggregateScreenState extends State<AggregateScreen> {
               '${_market.labelAr}: ${_market.noteAr}. '
               'الاسم العملي PRACTICE ومش بيغذّي أي جدول حريق — اللي بيغذّي الحريق هو '
               'نوع الكود اللي تحت لما تأكده.',
-              style: MTypeSheet.of(context)
-                  .meta
+              style: MTypeSheet.of(context).meta
                   .copyWith(color: p.muted, height: 1.5),
             ),
           ),
@@ -215,8 +228,7 @@ class _AggregateScreenState extends State<AggregateScreen> {
               padding: const EdgeInsets.only(bottom: MSpace.sm),
               child: Text(
                 'الاقتراح الحالي: ${_kind.label}. اضغط على النوع اللي تأكده من تقرير المحجر.',
-                style: MTypeSheet.of(context)
-                    .meta
+                style: MTypeSheet.of(context).meta
                     .copyWith(color: p.review, height: 1.5),
               ),
             ),
@@ -292,8 +304,7 @@ class _AggregateScreenState extends State<AggregateScreen> {
             key: const ValueKey('largestBar'),
             label: 'أكبر قطر سيخ (مم)',
             value: _bar,
-            source:
-                'بند 7-3-3-1: المسافة لا تقل عن مرة ونصف المقاس ولا عن قطر السيخ',
+            source: 'بند 7-3-3-1: المسافة لا تقل عن مرة ونصف المقاس ولا عن قطر السيخ',
             onChanged: (v) {
               setState(() => _bar = v);
               _save('largestBar', v);
@@ -302,10 +313,14 @@ class _AggregateScreenState extends State<AggregateScreen> {
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             value: _prestressed,
-            title: Text('خرسانة سابقة الإجهاد',
-                style: MTypeSheet.of(context).item.copyWith(color: p.ink)),
-            subtitle: Text('الحد الأقصى ينزل من ٣٨ لـ ٢٥ مم',
-                style: MTypeSheet.of(context).meta.copyWith(color: p.muted)),
+            title: Text(
+              'خرسانة سابقة الإجهاد',
+              style: MTypeSheet.of(context).item.copyWith(color: p.ink),
+            ),
+            subtitle: Text(
+              'الحد الأقصى ينزل من ٣٨ لـ ٢٥ مم',
+              style: MTypeSheet.of(context).meta.copyWith(color: p.muted),
+            ),
             onChanged: (v) {
               setState(() => _prestressed = v);
               _save('prestressed', '$v');
@@ -314,11 +329,14 @@ class _AggregateScreenState extends State<AggregateScreen> {
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             value: _bundle,
-            title: Text('أسياخ في حزمة',
-                style: MTypeSheet.of(context).item.copyWith(color: p.ink)),
+            title: Text(
+              'أسياخ في حزمة',
+              style: MTypeSheet.of(context).item.copyWith(color: p.ink),
+            ),
             subtitle: Text(
-                'حد الحزمة (a في شكل ٧-٢-ب) مش مقروء — الحكم يبقى مراجعة',
-                style: MTypeSheet.of(context).meta.copyWith(color: p.muted)),
+              'حد الحزمة (a في شكل ٧-٢-ب) مش مقروء — الحكم يبقى مراجعة',
+              style: MTypeSheet.of(context).meta.copyWith(color: p.muted),
+            ),
             onChanged: (v) {
               setState(() => _bundle = v);
               _save('bundle', '$v');
@@ -337,8 +355,13 @@ class _AggregateScreenState extends State<AggregateScreen> {
                 setState(() {
                   _size = chosen;
                   _sizeConfirmed = true;
-                  _market = _marketFrom(AppState.instance
-                      .text('aggregate', 'market', 'crushedStone'));
+                  _market = _marketFrom(
+                    AppState.instance.text(
+                      'aggregate',
+                      'market',
+                      'crushedStone',
+                    ),
+                  );
                 });
               },
             ),
@@ -348,8 +371,7 @@ class _AggregateScreenState extends State<AggregateScreen> {
           Text(
             'الغطاء البيئي من ${ExposureCondition.table} (${ExposureCondition.page}): '
             'الشرط اللي العنصر شايفه هو اللي بيطلّعه.',
-            style: MTypeSheet.of(context)
-                .meta
+            style: MTypeSheet.of(context).meta
                 .copyWith(color: p.muted, height: 1.5),
           ),
           const SizedBox(height: MSpace.sm),
@@ -360,7 +382,8 @@ class _AggregateScreenState extends State<AggregateScreen> {
               for (final c in ExposureCondition.all)
                 _Chip(
                   key: ValueKey('exposure-${c.id}'),
-                  text: '${c.labelAr} · ${c.coverMm.toStringAsFixed(0)} مم'
+                  text:
+                      '${c.labelAr} · ${c.coverMm.toStringAsFixed(0)} مم'
                       '${c == kDefaultExposureCondition && !_conditionTouched ? ' · افتراضي' : ''}',
                   selected: c.id == _condition.id,
                   onTap: () {
@@ -368,8 +391,11 @@ class _AggregateScreenState extends State<AggregateScreen> {
                       _condition = c;
                       _conditionTouched = true;
                     });
-                    AppState.instance
-                        .touch('aggregate', 'exposureCondition', c.id);
+                    AppState.instance.touch(
+                      'aggregate',
+                      'exposureCondition',
+                      c.id,
+                    );
                   },
                 ),
             ],
@@ -377,8 +403,7 @@ class _AggregateScreenState extends State<AggregateScreen> {
           const SizedBox(height: MSpace.xs),
           Text(
             _condition.descriptionAr,
-            style: MTypeSheet.of(context)
-                .meta
+            style: MTypeSheet.of(context).meta
                 .copyWith(color: p.inkSoft, height: 1.5),
           ),
           const SizedBox(height: MSpace.lg),
@@ -387,8 +412,7 @@ class _AggregateScreenState extends State<AggregateScreen> {
             'ده حد أدنى للتماسك، مش اختيار: قسم التعرض من جدول ٤-١١ والغطاء من '
             'جدول ٤-١٣ (ص.٤-٧٢) بيدي ٢٠/٢٠ · ٢٠/٢٥ · ٢٥/٣٠ · ٣٥/٤٠ حسب fcu. '
             'الغطاء = الأكبر بين الحريق والبيئي والتماسك وأكبر قطر سيخ.',
-            style: MTypeSheet.of(context)
-                .meta
+            style: MTypeSheet.of(context).meta
                 .copyWith(color: p.muted, height: 1.5),
           ),
           const SizedBox(height: MSpace.sm),
@@ -417,71 +441,85 @@ class _AggregateScreenState extends State<AggregateScreen> {
               AppState.instance.touch('model', 'fcu', v);
             },
           ),
-          Builder(builder: (context) {
-            final cover =
-                codeCover(exposure: _exposure, fcu: _fcu, largestBarMm: _bar);
-            // Fire, corrosion and the bar: the code takes the greatest of them,
-            // never their sum, and the aggregate does not enter the cover at all.
-            final covers = const CoverInputs();
-            final fireMm = switch (_member) {
-              AggregateMember.slab => covers.slab.fireMinimumMm,
-              AggregateMember.beam => covers.beam.fireMinimumMm,
-              AggregateMember.column => covers.column.fireMinimumMm,
-              _ => 0.0,
-            };
-            final governing = coverGoverns(
-              fireMm: fireMm,
-              durabilityMm: _condition.coverMm,
-              absoluteMinMm: cover.tableMm,
-              largestBarMm: _bar,
-            );
-            return Container(
-              padding: const EdgeInsets.all(MSpace.md),
-              decoration: BoxDecoration(
-                color: p.fill,
-                borderRadius: BorderRadius.circular(MRadius.sm),
-                border: Border.all(color: p.hairline),
-              ),
-              child: Column(
+          Builder(
+            builder: (context) {
+              final cover = codeCover(
+                exposure: _exposure,
+                fcu: _fcu,
+                largestBarMm: _bar,
+              );
+              // Fire, corrosion and the bar: the code takes the greatest of them,
+              // never their sum, and the aggregate does not enter the cover at all.
+              final covers = const CoverInputs();
+              final fireMm = switch (_member) {
+                AggregateMember.slab => covers.slab.fireMinimumMm,
+                AggregateMember.beam => covers.beam.fireMinimumMm,
+                AggregateMember.column => covers.column.fireMinimumMm,
+                _ => 0.0,
+              };
+              final governing = coverGoverns(
+                fireMm: fireMm,
+                durabilityMm: _condition.coverMm,
+                absoluteMinMm: cover.tableMm,
+                largestBarMm: _bar,
+              );
+              return Container(
+                padding: const EdgeInsets.all(MSpace.md),
+                decoration: BoxDecoration(
+                  color: p.fill,
+                  borderRadius: BorderRadius.circular(MRadius.sm),
+                  border: Border.all(color: p.hairline),
+                ),
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(children: [
-                      Expanded(
-                        child: Text('الغطاء المطلوب',
-                            style: MTypeSheet.of(context)
-                                .item
-                                .copyWith(color: p.ink)),
-                      ),
-                      Text('${governing.requiredMm.toStringAsFixed(0)} مم',
-                          style: MTypeSheet.of(context)
-                              .value
-                              .copyWith(color: p.brand)),
-                    ]),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'الغطاء المطلوب',
+                            style: MTypeSheet.of(context).item
+                                .copyWith(color: p.ink),
+                          ),
+                        ),
+                        Text(
+                          '${governing.requiredMm.toStringAsFixed(0)} مم',
+                          style: MTypeSheet.of(context).value
+                              .copyWith(color: p.brand),
+                        ),
+                      ],
+                    ),
                     const SizedBox(height: 2),
-                    Text(governing.line,
-                        style: MTypeSheet.of(context)
-                            .item
-                            .copyWith(color: p.inkSoft, height: 1.4)),
-                    Text(cover.note,
-                        style: MTypeSheet.of(context)
-                            .meta
-                            .copyWith(color: p.muted, height: 1.4)),
+                    Text(
+                      governing.line,
+                      style: MTypeSheet.of(context).item
+                          .copyWith(color: p.inkSoft, height: 1.4),
+                    ),
+                    Text(
+                      cover.note,
+                      style: MTypeSheet.of(context).meta
+                          .copyWith(color: p.muted, height: 1.4),
+                    ),
                     if (r.fire.state == CheckState.review)
                       Text(
-                          'الحريق لسه مراجعة (${r.fire.table}) — '
-                          '${governing.requiredMm.toStringAsFixed(0)} مم ده حد أدنى، '
-                          'وممكن يطلع أعلى لما الجدول يتقرأ',
-                          style: MTypeSheet.of(context).meta.copyWith(
-                              color: _stateColor(CheckState.review, p),
-                              height: 1.4)),
+                        'الحريق لسه مراجعة (${r.fire.table}) — '
+                        '${governing.requiredMm.toStringAsFixed(0)} مم ده حد أدنى، '
+                        'وممكن يطلع أعلى لما الجدول يتقرأ',
+                        style: MTypeSheet.of(context).meta.copyWith(
+                          color: _stateColor(CheckState.review, p),
+                          height: 1.4,
+                        ),
+                      ),
                     Text(
-                        '${CoverRequirement.clause} — ${CoverRequirement.page}',
-                        style: MTypeSheet.of(context)
-                            .meta
-                            .copyWith(color: p.muted)),
-                  ]),
-            );
-          }),
+                      '${CoverRequirement.clause} — ${CoverRequirement.page}',
+                      style: MTypeSheet.of(context).meta
+                          .copyWith(color: p.muted),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
           const SizedBox(height: MSpace.lg),
           const SectionLabel('النتيجة، حد حد'),
           for (final c in r.checks) ...[
@@ -492,48 +530,52 @@ class _AggregateScreenState extends State<AggregateScreen> {
           _FireCard(fire: r.fire, p: p),
           if (_member == AggregateMember.column) ...[
             const SizedBox(height: MSpace.sm),
-            Builder(builder: (context) {
-              final dim = columnDimensionCheck(
-                leastMm: _formwork,
-                kind: _kind,
-                fireHours: 2,
-              );
-              return Container(
-                padding: const EdgeInsets.all(MSpace.md),
-                decoration: BoxDecoration(
-                  color: p.fill,
-                  borderRadius: BorderRadius.circular(MRadius.sm),
-                  border: Border.all(
+            Builder(
+              builder: (context) {
+                final dim = columnDimensionCheck(
+                  leastMm: _formwork,
+                  kind: _kind,
+                  fireHours: 2,
+                );
+                return Container(
+                  padding: const EdgeInsets.all(MSpace.md),
+                  decoration: BoxDecoration(
+                    color: p.fill,
+                    borderRadius: BorderRadius.circular(MRadius.sm),
+                    border: Border.all(
                       color: dim.leastMm <= 0
                           ? p.hairline
                           : dim.pass
-                              ? p.pass
-                              : p.fail),
-                ),
-                child: Column(
+                          ? p.pass
+                          : p.fail,
+                    ),
+                  ),
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('أقل بُعد للعمود',
-                          style: MTypeSheet.of(context)
-                              .item
-                              .copyWith(color: p.ink)),
+                      Text(
+                        'أقل بُعد للعمود',
+                        style: MTypeSheet.of(context).item
+                            .copyWith(color: p.ink),
+                      ),
                       const SizedBox(height: 4),
                       Text(
                         dim.leastMm <= 0
                             ? 'أدخل أصغر بُعد للعمود في خانة الشدة فوق، والحد بيتحسب'
                             : dim.line,
-                        style: MTypeSheet.of(context)
-                            .meta
+                        style: MTypeSheet.of(context).meta
                             .copyWith(color: p.inkSoft, height: 1.4),
                       ),
                       Text(
-                          '${ColumnDimensionCheck.table} — ${ColumnDimensionCheck.page}',
-                          style: MTypeSheet.of(context)
-                              .meta
-                              .copyWith(color: p.muted)),
-                    ]),
-              );
-            }),
+                        '${ColumnDimensionCheck.table} — ${ColumnDimensionCheck.page}',
+                        style: MTypeSheet.of(context).meta
+                            .copyWith(color: p.muted),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
           ],
           const SizedBox(height: MSpace.lg),
           Container(
@@ -548,8 +590,7 @@ class _AggregateScreenState extends State<AggregateScreen> {
               'للمواصفة م.ق.م ١١٠٩، والجداول ٢-١ لـ ٢-٤-ب خواص ميكانيكية وكيميائية. فالمقاس هنا '
               'مدخل منك، والبرنامج بيفرض الحدود المطبوعة بس: ٣٨ مم مسلحة، ٢٥ مم سابقة الإجهاد، '
               '١/٥ الشدة، ١/٣ سمك البلاطة، ٣/٤ المسافة الصافية.',
-              style: MTypeSheet.of(context)
-                  .item
+              style: MTypeSheet.of(context).item
                   .copyWith(color: p.inkSoft, height: 1.6),
             ),
           ),
@@ -592,38 +633,48 @@ class _KindCard extends StatelessWidget {
           color: p.fill,
           borderRadius: BorderRadius.circular(MRadius.md),
           border: Border.all(
-              color: selected ? p.brand : p.hairline, width: selected ? 2 : 1),
+            color: selected ? p.brand : p.hairline,
+            width: selected ? 2 : 1,
+          ),
         ),
-        child: Row(children: [
-          SizedBox(
-            width: 96,
-            height: 72,
-            child: CustomPaint(
-                painter: GrainPainter(kind: kind, nominalMaxMm: sizeMm)),
-          ),
-          const SizedBox(width: MSpace.md),
-          Expanded(
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(
-                isDefault ? '${kind.label} (افتراضي)' : kind.label,
-                style: MTypeSheet.of(context).item.copyWith(color: p.ink),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 96,
+              height: 72,
+              child: CustomPaint(
+                painter: GrainPainter(kind: kind, nominalMaxMm: sizeMm),
               ),
-              const SizedBox(height: 2),
-              Text(shape.noteAr,
-                  style: MTypeSheet.of(context).meta.copyWith(color: p.muted)),
-              const SizedBox(height: 4),
-              Text(
-                fire.columnMinLeastDimensionMm > 0
-                    ? '${fire.table} ${fire.page}: أقل بُعد للعمود '
-                        '${fire.columnMinLeastDimensionMm.toStringAsFixed(0)} مم'
-                    : '${fire.table} ${fire.page}',
-                style: MTypeSheet.of(context).meta.copyWith(color: p.inkSoft),
+            ),
+            const SizedBox(width: MSpace.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    isDefault ? '${kind.label} (افتراضي)' : kind.label,
+                    style: MTypeSheet.of(context).item.copyWith(color: p.ink),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    shape.noteAr,
+                    style: MTypeSheet.of(context).meta.copyWith(color: p.muted),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    fire.columnMinLeastDimensionMm > 0
+                        ? '${fire.table} ${fire.page}: أقل بُعد للعمود '
+                              '${fire.columnMinLeastDimensionMm.toStringAsFixed(0)} مم'
+                        : '${fire.table} ${fire.page}',
+                    style: MTypeSheet.of(context).meta
+                        .copyWith(color: p.inkSoft),
+                  ),
+                ],
               ),
-            ]),
-          ),
-          if (selected) Icon(Icons.check_circle, color: p.brand, size: 20),
-        ]),
+            ),
+            if (selected) Icon(Icons.check_circle, color: p.brand, size: 20),
+          ],
+        ),
       ),
     );
   }
@@ -645,25 +696,36 @@ class _CheckRow extends StatelessWidget {
         borderRadius: BorderRadius.circular(MRadius.sm),
         border: Border(left: BorderSide(color: color, width: 3)),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Expanded(
-              child: Text(check.title,
-                  style: MTypeSheet.of(context).item.copyWith(color: p.ink))),
-          Text(
-            check.limitMm == null ? '—' : check.limitMm!.toStringAsFixed(1),
-            style: MTypeSheet.of(context).value.copyWith(color: color),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  check.title,
+                  style: MTypeSheet.of(context).item.copyWith(color: p.ink),
+                ),
+              ),
+              Text(
+                check.limitMm == null ? '—' : check.limitMm!.toStringAsFixed(1),
+                style: MTypeSheet.of(context).value.copyWith(color: color),
+              ),
+            ],
           ),
-        ]),
-        const SizedBox(height: 2),
-        Text(check.reason,
-            style: MTypeSheet.of(context)
-                .item
-                .copyWith(color: p.inkSoft, height: 1.5)),
-        const SizedBox(height: 2),
-        Text('${check.clause} — ${check.page}',
-            style: MTypeSheet.of(context).meta.copyWith(color: p.muted)),
-      ]),
+          const SizedBox(height: 2),
+          Text(
+            check.reason,
+            style: MTypeSheet.of(context).item
+                .copyWith(color: p.inkSoft, height: 1.5),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            '${check.clause} — ${check.page}',
+            style: MTypeSheet.of(context).meta.copyWith(color: p.muted),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -688,28 +750,37 @@ class _FireCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(MRadius.sm),
         border: Border.all(color: p.hairline),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('مقاومة الحريق',
-            style: MTypeSheet.of(context).item.copyWith(color: p.ink)),
-        const SizedBox(height: 4),
-        Text(fire.text,
-            style: MTypeSheet.of(context)
-                .item
-                .copyWith(color: p.inkSoft, height: 1.5)),
-        const SizedBox(height: 4),
-        Text('${fire.table} — ${fire.page}',
-            style: MTypeSheet.of(context).meta.copyWith(color: color)),
-      ]),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'مقاومة الحريق',
+            style: MTypeSheet.of(context).item.copyWith(color: p.ink),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            fire.text,
+            style: MTypeSheet.of(context).item
+                .copyWith(color: p.inkSoft, height: 1.5),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            '${fire.table} — ${fire.page}',
+            style: MTypeSheet.of(context).meta.copyWith(color: color),
+          ),
+        ],
+      ),
     );
   }
 }
 
 class _Chip extends StatelessWidget {
-  const _Chip(
-      {super.key,
-      required this.text,
-      required this.selected,
-      required this.onTap});
+  const _Chip({
+    super.key,
+    required this.text,
+    required this.selected,
+    required this.onTap,
+  });
 
   final String text;
   final bool selected;
@@ -722,16 +793,21 @@ class _Chip extends StatelessWidget {
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(
-            horizontal: MSpace.md, vertical: MSpace.sm),
+          horizontal: MSpace.md,
+          vertical: MSpace.sm,
+        ),
         decoration: BoxDecoration(
           color: selected ? p.brand : p.fill,
           borderRadius: BorderRadius.circular(MSpace.xl),
           border: Border.all(color: selected ? p.brand : p.hairline),
         ),
-        child: Text(text,
-            style: MTypeSheet.of(context).item.copyWith(
-                color: selected ? Colors.white : p.ink,
-                fontWeight: FontWeight.w600)),
+        child: Text(
+          text,
+          style: MTypeSheet.of(context).item.copyWith(
+            color: selected ? Colors.white : p.ink,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
       ),
     );
   }
@@ -756,8 +832,9 @@ class _NumField extends StatefulWidget {
 }
 
 class _NumFieldState extends State<_NumField> {
-  late final TextEditingController _c =
-      TextEditingController(text: widget.value == 0 ? '' : _fmt(widget.value));
+  late final TextEditingController _c = TextEditingController(
+    text: widget.value == 0 ? '' : _fmt(widget.value),
+  );
 
   static String _fmt(double v) =>
       v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toString();
@@ -773,35 +850,48 @@ class _NumFieldState extends State<_NumField> {
     final p = SheetPalette.of(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: MSpace.md),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Expanded(
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(widget.label,
-                style: MTypeSheet.of(context).item.copyWith(color: p.ink)),
-            Text(widget.source,
-                style: MTypeSheet.of(context).meta.copyWith(color: p.muted)),
-          ]),
-        ),
-        const SizedBox(width: MSpace.md),
-        SizedBox(
-          width: 96,
-          child: TextField(
-            controller: _c,
-            textAlign: TextAlign.center,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            style: MTypeSheet.of(context).value.copyWith(color: p.ink),
-            decoration: InputDecoration(
-              isDense: true,
-              filled: true,
-              fillColor: p.fill,
-              border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(MRadius.sm)),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  widget.label,
+                  style: MTypeSheet.of(context).item.copyWith(color: p.ink),
+                ),
+                Text(
+                  widget.source,
+                  style: MTypeSheet.of(context).meta.copyWith(color: p.muted),
+                ),
+              ],
             ),
-            onChanged: (s) => widget.onChanged(double.tryParse(s.trim()) ?? 0),
           ),
-        ),
-      ]),
+          const SizedBox(width: MSpace.md),
+          SizedBox(
+            width: 96,
+            child: TextField(
+              controller: _c,
+              textAlign: TextAlign.center,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              style: MTypeSheet.of(context).value.copyWith(color: p.ink),
+              decoration: InputDecoration(
+                isDense: true,
+                filled: true,
+                fillColor: p.fill,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(MRadius.sm),
+                ),
+              ),
+              onChanged: (s) =>
+                  widget.onChanged(double.tryParse(s.trim()) ?? 0),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -831,7 +921,8 @@ class GrainPainter extends CustomPainter {
     grains.sort((a, b) => a.yMm.compareTo(b.yMm));
     for (final g in grains) {
       final cx = size.width / 2 + (g.xMm - side / 2) * scale;
-      final cy = size.height / 2 +
+      final cy =
+          size.height / 2 +
           (g.yMm - side / 2) * scale * 0.55 -
           g.zMm * scale * 0.4;
       final r = g.sizeMm * scale / 2;

@@ -13,22 +13,23 @@ import 'package:flutter_test/flutter_test.dart';
 ///
 /// SplashScreen: replaced by SplashVector in main.dart; kept, not deleted.
 /// DesignSystemScreen: the style sheet for whoever works on the app.
-const Set<String> allowedWithoutAWayIn = {
-  'SplashScreen',
-  'DesignSystemScreen',
-};
+const Set<String> allowedWithoutAWayIn = {'SplashScreen', 'DesignSystemScreen'};
 
 void main() {
   test('every screen has a way in', () {
     final lib = Directory('lib');
-    expect(lib.existsSync(), isTrue,
-        reason: 'run from apps/mobile_app: lib/ not found');
+    expect(
+      lib.existsSync(),
+      isTrue,
+      reason: 'run from apps/mobile_app: lib/ not found',
+    );
 
     final sources = <String, String>{
-      for (final f in lib
-          .listSync(recursive: true)
-          .whereType<File>()
-          .where((f) => f.path.endsWith('.dart')))
+      for (final f
+          in lib
+              .listSync(recursive: true)
+              .whereType<File>()
+              .where((f) => f.path.endsWith('.dart')))
         f.path: f.readAsStringSync(),
     };
 
@@ -65,7 +66,8 @@ void main() {
     expect(
       orphans,
       isEmpty,
-      reason: 'these screens are built but nothing opens them: '
+      reason:
+          'these screens are built but nothing opens them: '
           '${orphans.join(', ')}',
     );
   });

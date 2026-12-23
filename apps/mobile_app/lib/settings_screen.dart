@@ -125,8 +125,9 @@ class SettingsScreen extends StatelessWidget {
           const SizedBox(height: 14),
           const SizedBox(height: 26),
           GestureDetector(
-            onTap: () => Navigator.of(context)
-                .push(appRoute<void>((_) => const ReportsScreen())),
+            onTap: () =>
+                Navigator.of(context)
+                    .push(appRoute<void>((_) => const ReportsScreen())),
             behavior: HitTestBehavior.opaque,
             child: Row(
               children: [
@@ -168,8 +169,9 @@ class SettingsScreen extends StatelessWidget {
           _LastCheckLine(t: t, read: readLastCheck ?? CheckLog.read),
           const SizedBox(height: 8),
           GestureDetector(
-            onTap: () => Navigator.of(context)
-                .push(appRoute<void>((_) => const AboutScreen())),
+            onTap: () =>
+                Navigator.of(context)
+                    .push(appRoute<void>((_) => const AboutScreen())),
             behavior: HitTestBehavior.opaque,
             child: Row(
               children: [
@@ -269,7 +271,8 @@ class _LastCheckLine extends StatelessWidget {
     }
     // The clock is two numbers and a colon: it reads left to right on its own,
     // and isolating it here put the separator hard against it.
-    final clock = '${last.at.hour.toString().padLeft(2, '0')}:'
+    final clock =
+        '${last.at.hour.toString().padLeft(2, '0')}:'
         '${last.at.minute.toString().padLeft(2, '0')}';
     if (last.ok) {
       // The version is fenced so it keeps its own left-to-right shape inside an
@@ -393,11 +396,19 @@ class AggregateSettings extends StatefulWidget {
 
 class _AggregateSettingsState extends State<AggregateSettings> {
   late final TextEditingController _size = TextEditingController(
-    text: _fmt(AppState.instance
-        .number('aggregate', 'nominalMaxMm', kDefaultNominalMaxMm)),
+    text: _fmt(
+      AppState.instance.number(
+        'aggregate',
+        'nominalMaxMm',
+        kDefaultNominalMaxMm,
+      ),
+    ),
   );
-  late String _kind =
-      AppState.instance.text('aggregate', 'kind', kDefaultKind.name);
+  late String _kind = AppState.instance.text(
+    'aggregate',
+    'kind',
+    kDefaultKind.name,
+  );
   late bool _sizeConfirmed =
       AppState.instance.text('aggregate', 'sizeConfirmed', 'false') == 'true';
 
@@ -453,13 +464,16 @@ class _AggregateSettingsState extends State<AggregateSettings> {
                 key: const ValueKey('settings-aggregate-size'),
                 controller: _size,
                 textAlign: TextAlign.center,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 style: label.copyWith(color: p.textPrimary),
                 decoration: InputDecoration(
                   isDense: true,
-                  contentPadding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 6,
+                  ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(9),
                   ),
@@ -473,10 +487,14 @@ class _AggregateSettingsState extends State<AggregateSettings> {
         const SizedBox(height: 4),
         Text(
           _sizeConfirmed
-              ? t('Typed by you — the code prints no size grades.',
-                  'مكتوب منك — الكود مبيديش درجات مقاسات.')
-              : t('Default 20 mm — not yours until you type one.',
-                  'افتراضي ٢٠ مم — مش اختيارك لحد ما تكتب مقاس.'),
+              ? t(
+                  'Typed by you — the code prints no size grades.',
+                  'مكتوب منك — الكود مبيديش درجات مقاسات.',
+                )
+              : t(
+                  'Default 20 mm — not yours until you type one.',
+                  'افتراضي ٢٠ مم — مش اختيارك لحد ما تكتب مقاس.',
+                ),
           style: label.copyWith(fontSize: 11, color: p.textSecondary),
         ),
         const SizedBox(height: 12),
@@ -495,29 +513,30 @@ class _AggregateSettingsState extends State<AggregateSettings> {
                 _saveKind(order[(i + 1) % order.length]);
               },
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(9),
                   border: Border.all(color: p.border),
                   color: p.surfaceAlt,
                 ),
-                child: Text(
-                  switch (_kind) {
-                    'siliceous' => t('Siliceous', 'سيليسي'),
-                    'mediumWeight' => t('Medium weight', 'متوسط الوزن'),
-                    _ => t('Carbonate (crushed)', 'كربوناتي (مكسر)'),
-                  },
-                  style: label.copyWith(fontWeight: FontWeight.w700),
-                ),
+                child: Text(switch (_kind) {
+                  'siliceous' => t('Siliceous', 'سيليسي'),
+                  'mediumWeight' => t('Medium weight', 'متوسط الوزن'),
+                  _ => t('Carbonate (crushed)', 'كربوناتي (مكسر)'),
+                }, style: label.copyWith(fontWeight: FontWeight.w700)),
               ),
             ),
           ],
         ),
         const SizedBox(height: 4),
         Text(
-          t('The type changes one requirement only: the slab fire table (٢-٢٥، ص.٢-٣٩).',
-              'النوع بيفرّق في اشتراط واحد: جدول حريق البلاطات (٢-٢٥، ص.٢-٣٩).'),
+          t(
+            'The type changes one requirement only: the slab fire table (٢-٢٥، ص.٢-٣٩).',
+            'النوع بيفرّق في اشتراط واحد: جدول حريق البلاطات (٢-٢٥، ص.٢-٣٩).',
+          ),
           style: label.copyWith(fontSize: 11, color: p.textSecondary),
         ),
       ],

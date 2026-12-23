@@ -82,8 +82,8 @@ class FootingColumn {
   FootingLoadSource get loadSource => chainPuKN == null
       ? FootingLoadSource.noPath
       : manualOverride
-          ? FootingLoadSource.manualOverride
-          : FootingLoadSource.chain;
+      ? FootingLoadSource.manualOverride
+      : FootingLoadSource.chain;
 
   /// The linked codes as one line: «C1-G1 + C1-G2» for a combined footing.
   String get linkedLine =>
@@ -96,29 +96,30 @@ class FootingColumn {
   /// One line for the screen: the source, and the other number where there is
   /// one, so neither can hide.
   String get loadLine => switch (loadSource) {
-        FootingLoadSource.chain =>
-          'من سلسلة الأحمال${chainAsOf.isEmpty ? '' : ' — $chainAsOf'}'
-              '${linkedColumnCodes.isEmpty ? '' : ' — ${linkedLine}'}',
-        FootingLoadSource.manualOverride =>
-          'manual override — السلسلة بتقول ${chainPuKN?.toStringAsFixed(0) ?? '—'} kN، '
-              'والمصمم عليه ${puKN.toStringAsFixed(0)} kN',
-        FootingLoadSource.noPath => linkedColumnCodes.isEmpty
-            ? 'no load path from the chain — مفيش عمود مربوط بالقاعدة، والرقم مكتوب بإيد '
+    FootingLoadSource.chain =>
+      'من سلسلة الأحمال${chainAsOf.isEmpty ? '' : ' — $chainAsOf'}'
+          '${linkedColumnCodes.isEmpty ? '' : ' — ${linkedLine}'}',
+    FootingLoadSource.manualOverride =>
+      'manual override — السلسلة بتقول ${chainPuKN?.toStringAsFixed(0) ?? '—'} kN، '
+          'والمصمم عليه ${puKN.toStringAsFixed(0)} kN',
+    FootingLoadSource.noPath =>
+      linkedColumnCodes.isEmpty
+          ? 'no load path from the chain — مفيش عمود مربوط بالقاعدة، والرقم مكتوب بإيد '
                 'ومش محسوب'
-            : 'no load path from the chain — السلسلة مش واصلة لـ $chainGap '
+          : 'no load path from the chain — السلسلة مش واصلة لـ $chainGap '
                 '(${linkedLine})، والمجموع ناقص فمش مستخدم',
-      };
+  };
 
   FootingInput toInput() => FootingInput(
-        code: code,
-        type: type,
-        puKN: effectivePuKN,
-        columnBMm: columnBMm,
-        columnHMm: columnHMm,
-        mxKNm: mxKNm,
-        myKNm: myKNm,
-        dowelCount: dowelCount,
-      );
+    code: code,
+    type: type,
+    puKN: effectivePuKN,
+    columnBMm: columnBMm,
+    columnHMm: columnHMm,
+    mxKNm: mxKNm,
+    myKNm: myKNm,
+    dowelCount: dowelCount,
+  );
 }
 
 /// The project's footings: a list the engineer edits, and the design the engine
@@ -152,20 +153,20 @@ class FootingsProject {
   /// designed. The file is the project's, the starter rows are only what a
   /// project with no footings of its own opens on.
   List<Map<String, dynamic>> toJson() => [
-        for (final c in columns)
-          {
-            'code': c.code,
-            'type': c.type.code,
-            'Pu': c.puKN,
-            'b': c.columnBMm,
-            'h': c.columnHMm,
-            'Mx': c.mxKNm,
-            'My': c.myKNm,
-            'dowels': c.dowelCount,
-            'manualOverride': c.manualOverride,
-            'linkedColumns': c.linkedColumnCodes,
-          },
-      ];
+    for (final c in columns)
+      {
+        'code': c.code,
+        'type': c.type.code,
+        'Pu': c.puKN,
+        'b': c.columnBMm,
+        'h': c.columnHMm,
+        'Mx': c.mxKNm,
+        'My': c.myKNm,
+        'dowels': c.dowelCount,
+        'manualOverride': c.manualOverride,
+        'linkedColumns': c.linkedColumnCodes,
+      },
+  ];
 
   /// Null when the project holds no readable list: a missing key is a project
   /// that never saved footings, and a broken one is not a design either. The
@@ -198,8 +199,9 @@ class FootingsProject {
           myKNm: (e['My'] as num?)?.toDouble() ?? 0,
           dowelCount: (e['dowels'] as num?)?.toInt() ?? 8,
           manualOverride: e['manualOverride'] == true,
-          linkedColumnCodes:
-              (e['linkedColumns'] as List?)?.whereType<String>().toList(),
+          linkedColumnCodes: (e['linkedColumns'] as List?)
+              ?.whereType<String>()
+              .toList(),
         ),
       );
     }
@@ -300,44 +302,44 @@ class FootingsProject {
   /// it is what the screen opens with so the engine has something to compute
   /// before the engineer has typed anything.
   static List<FootingColumn> starterColumns() => [
-        FootingColumn(
-          code: 'C1',
-          type: FootingType.interior,
-          puKN: 1500,
-          columnBMm: 400,
-          columnHMm: 400,
-          mxKNm: 30,
-          myKNm: 30,
-        ),
-        FootingColumn(
-          code: 'C2',
-          type: FootingType.interior,
-          puKN: 1650,
-          columnBMm: 400,
-          columnHMm: 400,
-          mxKNm: 35,
-          myKNm: 28,
-        ),
-        FootingColumn(
-          code: 'C3',
-          type: FootingType.edge,
-          puKN: 1100,
-          columnBMm: 400,
-          columnHMm: 400,
-          mxKNm: 25,
-          myKNm: 40,
-        ),
-        FootingColumn(
-          code: 'C4',
-          type: FootingType.corner,
-          puKN: 800,
-          columnBMm: 400,
-          columnHMm: 400,
-          mxKNm: 20,
-          myKNm: 20,
-          dowelCount: 6,
-        ),
-      ];
+    FootingColumn(
+      code: 'C1',
+      type: FootingType.interior,
+      puKN: 1500,
+      columnBMm: 400,
+      columnHMm: 400,
+      mxKNm: 30,
+      myKNm: 30,
+    ),
+    FootingColumn(
+      code: 'C2',
+      type: FootingType.interior,
+      puKN: 1650,
+      columnBMm: 400,
+      columnHMm: 400,
+      mxKNm: 35,
+      myKNm: 28,
+    ),
+    FootingColumn(
+      code: 'C3',
+      type: FootingType.edge,
+      puKN: 1100,
+      columnBMm: 400,
+      columnHMm: 400,
+      mxKNm: 25,
+      myKNm: 40,
+    ),
+    FootingColumn(
+      code: 'C4',
+      type: FootingType.corner,
+      puKN: 800,
+      columnBMm: 400,
+      columnHMm: 400,
+      mxKNm: 20,
+      myKNm: 20,
+      dowelCount: 6,
+    ),
+  ];
 }
 
 /// What the footings need from the load chain, and nothing more.
