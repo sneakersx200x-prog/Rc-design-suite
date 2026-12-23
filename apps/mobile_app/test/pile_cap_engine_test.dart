@@ -206,4 +206,25 @@ void main() {
       expect(allWithin.overall, startsWith('PASS'));
     },
   );
+
+  test('the thickness check is 400 mm or the smaller column side', () {
+    // cl. 6-7-1 item 5, p. 6-69. It was 250 mm here, which passed a cap the
+    // code refuses: 150 mm under the minimum, and the default cap is thinner
+    // than the code's floor.
+    // The column's smaller side sets the floor when it is over 400.
+    final square = input.copyWith(columnXMm: 600, columnYMm: 600);
+    expect(square.minThicknessMm, 600);
+    expect(
+      PileCapDesign(square.copyWith(thicknessMm: 600)).thicknessOk,
+      isTrue,
+    );
+
+    final wide = input.copyWith(columnXMm: 500, columnYMm: 900);
+    expect(wide.minThicknessMm, 500);
+
+    // A column under 400 in both directions is floored at 400, not at the
+    // column, and not at the 250 this check used to compare against.
+    final small = input.copyWith(columnXMm: 300, columnYMm: 350);
+    expect(small.minThicknessMm, 400);
+  });
 }

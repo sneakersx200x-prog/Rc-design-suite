@@ -119,4 +119,40 @@ void main() {
     expect(d.flexureOk, isTrue);
     expect(d.shearOk, isTrue);
   });
+
+  test('beta_p is the continuous edge over the perimeter, not one minus it', () {
+    // Hand-computed from Eq 4-82 (cl. 4-3-1-3-2, p. 4-66), not from the engine:
+    //   t = a (0.85 + fy/1600) / (15 + 25/(b/a) + 10 beta_p), a = short span.
+    // For a 4.00 by 5.00 panel: a = 4000, b/a = 1.25, fy 400, so
+    //   the numerator is 4000 * 1.1 = 4400 and the first two terms are 35.
+    TwoWayDesign at(int shortC, int longC) => designTwoWaySolid(
+      shortSpan: 4,
+      longSpan: 5,
+      wuKnm2: 10,
+      wDeadKnm2: 6,
+      wLiveKnm2: 2,
+      fcu: 25,
+      fy: 400,
+      coverMm: 20,
+      barMm: 10,
+      shortContinuity: shortC,
+      longContinuity: longC,
+    );
+
+    // No continuous edge at all: beta_p is 0 and the equation gives
+    // 4400 / 35 = 125.7 mm. It used to give 100 mm here, because beta_p was
+    // inverted to 1 and the panel was sized as a fully continuous one.
+    final free = at(0, 0);
+    expect(free.betaP, closeTo(0, 1e-9));
+    expect(free.thicknessRequired, closeTo(125.71, 0.05));
+
+    // Both directions continuous: beta_p 1, 4400 / 45 = 97.8 mm, and the
+    // 100 mm floor is what a slab is never thinner than.
+    final held = at(2, 2);
+    expect(held.betaP, closeTo(1, 1e-9));
+    expect(held.thicknessRequired, closeTo(100, 1e-9));
+
+    // Continuous on one long edge only: 5 m of the 18 m perimeter, 0.278.
+    expect(at(1, 0).betaP, closeTo(5 / 18, 1e-9));
+  });
 }

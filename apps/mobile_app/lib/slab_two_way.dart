@@ -275,7 +275,12 @@ TwoWayDesign designTwoWaySolid({
   final fcd = 0.67 * fcu / 1.5;
   final fyd = fy / 1.15;
 
-  final betaP = 1 - (n * l + o * s) / (2 * (s + l));
+  // beta_p is the length of the panel's continuous edges over its perimeter,
+  // as the page puts it (cl. 4-3-1-3-2, p. 4-66). It is the ratio of continuous
+  // edge, not one minus it: inverted, a panel with no continuous edge came out
+  // with beta_p 1, which is a fully continuous panel, and sized it thinner than
+  // the code asks in exactly the case the code protects most.
+  final betaP = (n * l + o * s) / (2 * (s + l));
   // The thickness is a code path with conditions, not one formula applied to
   // every panel: Eq 4-82 while its conditions stand, the span/depth ratios of
   // 6-2-1-3-2 when one of them does not, and the row says which happened.

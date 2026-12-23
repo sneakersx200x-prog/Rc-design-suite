@@ -131,6 +131,12 @@ class PileCapInput {
   List<double> get pileY => [
     for (final f in pileFractions.take(pileCount)) f.$2 * widthMm,
   ];
+
+  /// The cap's own minimum thickness: cl. 6-7-1 item 5, p. 6-69, puts it at
+  /// 400 mm or the smaller column dimension, whichever is larger. It is not
+  /// 250 mm: a check against 250 passes a cap the code refuses, and the
+  /// default cap here is thinner than the code's floor.
+  double get minThicknessMm => math.max(400, math.min(columnXMm, columnYMm));
 }
 
 /// One row of his diameter-selection table, C277 to C280: every diameter in
@@ -465,7 +471,9 @@ class PileCapDesign {
   bool get insideKern =>
       exMm.abs() <= i.lengthMm / 6 && eyMm.abs() <= i.widthMm / 6;
   bool get spacingOk => minSpacing >= i.pileDiameterMm * 3;
-  bool get thicknessOk => i.thicknessMm >= 250;
+  double get minThicknessMm => i.minThicknessMm;
+
+  bool get thicknessOk => i.thicknessMm >= minThicknessMm;
   bool get edgeOk => minEdgeDistance >= i.pileDiameterMm / 2 + 100;
   bool get flexureOk => momentX <= muMaxX && momentY <= muMaxY;
   bool get punchingOk => punchingRatio <= 1 && pilePunchingRatio <= 1;
