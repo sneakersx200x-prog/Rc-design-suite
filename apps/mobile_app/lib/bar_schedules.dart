@@ -219,10 +219,10 @@ List<ElementSchedule> beamElementSchedules(
         rows: rows,
         notes: [
           trf(
-                'Link length: two sides each way inside a {0} mm cover, plus a 10 d hook at '
-                'each end, the same rule the column engine uses for its stirrups.',
-                [sym(coverMm.toStringAsFixed(0))],
-              ),
+            'Link length: two sides each way inside a {0} mm cover, plus a 10 d hook at '
+            'each end, the same rule the column engine uses for its stirrups.',
+            [sym(coverMm.toStringAsFixed(0))],
+          ),
         ],
       ),
     );
@@ -293,7 +293,11 @@ ElementSchedule columnElementSchedule(ColumnGroupResult g) => ElementSchedule(
     trf(
       'The count is one column of this group: {0} bars on one face and {1} on the other, '
       '{2} in all.',
-      [sym('${g.barsPerFaceB}'), sym('${g.barsPerFaceH}'), sym('${g.barCount}')],
+      [
+        sym('${g.barsPerFaceB}'),
+        sym('${g.barsPerFaceH}'),
+        sym('${g.barCount}'),
+      ],
     ),
   ],
 );
@@ -335,84 +339,87 @@ ElementSchedule footingElementSchedule(FootingsConfig c, FootingResult f) {
     }
   }
   return ElementSchedule(
-      code: f.code,
-      kind: 'Footing',
-      basis: trf('per footing, {0} × {1} × {2} m, punching {3}', [
-        sym(f.sizeBM.toStringAsFixed(2)),
-        sym(f.sizeLM.toStringAsFixed(2)),
-        sym((f.thicknessMm / 1000).toStringAsFixed(2)),
-        sym(f.punchGovernedBy),
-      ]),
-      rows: [
-        BarScheduleRow(
-          mark: '${f.code}-B',
-          role: 'bottom, B direction',
-          diameterMm: f.footingBarMm,
-          spacingMm: f.spacingB,
-          cutMm: f.barLengthB * 1000,
-          count: f.barsB,
-          shape: ScheduleShape.hookedBoth,
-          rule:
-              'the engine\'s own bar count and length: the footing width, less the cover, '
-              'plus 12 d at each end',
-        ),
-        BarScheduleRow(
-          mark: '${f.code}-L',
-          role: 'bottom, L direction',
-          diameterMm: f.footingBarMm,
-          spacingMm: f.spacingL,
-          cutMm: f.barLengthL * 1000,
-          count: f.barsL,
-          shape: ScheduleShape.hookedBoth,
-          rule:
-              'the engine\'s own bar count and length: the footing length, less the cover, '
-              'plus 12 d at each end',
-        ),
-        BarScheduleRow(
-          mark: '${f.code}-D',
-          role: 'dowels',
-          diameterMm: c.columnBarMm,
-          cutMm: dowelMm,
-          count: f.dowelCount,
-          shape: ScheduleShape.straight,
-          rule:
-              'the engine\'s own dowel count and length: the thickness less the cover and two '
-              'bar diameters, plus 12 d into the column',
-        ),
-      ],
-      notes: [
-        trf('Punching: {0} governs, {1} N/mm² against 4-46-a {2} and 4-46-b {3}.', [
+    code: f.code,
+    kind: 'Footing',
+    basis: trf('per footing, {0} × {1} × {2} m, punching {3}', [
+      sym(f.sizeBM.toStringAsFixed(2)),
+      sym(f.sizeLM.toStringAsFixed(2)),
+      sym((f.thicknessMm / 1000).toStringAsFixed(2)),
+      sym(f.punchGovernedBy),
+    ]),
+    rows: [
+      BarScheduleRow(
+        mark: '${f.code}-B',
+        role: 'bottom, B direction',
+        diameterMm: f.footingBarMm,
+        spacingMm: f.spacingB,
+        cutMm: f.barLengthB * 1000,
+        count: f.barsB,
+        shape: ScheduleShape.hookedBoth,
+        rule:
+            'the engine\'s own bar count and length: the footing width, less the cover, '
+            'plus 12 d at each end',
+      ),
+      BarScheduleRow(
+        mark: '${f.code}-L',
+        role: 'bottom, L direction',
+        diameterMm: f.footingBarMm,
+        spacingMm: f.spacingL,
+        cutMm: f.barLengthL * 1000,
+        count: f.barsL,
+        shape: ScheduleShape.hookedBoth,
+        rule:
+            'the engine\'s own bar count and length: the footing length, less the cover, '
+            'plus 12 d at each end',
+      ),
+      BarScheduleRow(
+        mark: '${f.code}-D',
+        role: 'dowels',
+        diameterMm: c.columnBarMm,
+        cutMm: dowelMm,
+        count: f.dowelCount,
+        shape: ScheduleShape.straight,
+        rule:
+            'the engine\'s own dowel count and length: the thickness less the cover and two '
+            'bar diameters, plus 12 d into the column',
+      ),
+    ],
+    notes: [
+      trf(
+        'Punching: {0} governs, {1} N/mm² against 4-46-a {2} and 4-46-b {3}.',
+        [
           sym(f.punchGovernedBy),
           sym(f.punchQcupNmm2.toStringAsFixed(3)),
           sym(f.punchQaNmm2.toStringAsFixed(3)),
           sym(f.punchQbNmm2.toStringAsFixed(3)),
-        ]),
-        trf(
-          '{0} mm, set by {1}; punching would have needed {2}, one-way shear {3} and '
-          'flexure {4}.',
-          [
-            sym(f.thicknessMm.toStringAsFixed(0)),
-            governs,
-            sym(f.dPunching.toStringAsFixed(0)),
-            sym(f.dShear.toStringAsFixed(0)),
-            sym(f.dFlexure.toStringAsFixed(0)),
-          ],
-        ),
-        minimumSteel
-            ? trf(
-                'The steel is the minimum, {0} mm² each way; bending asked for less.',
-                [sym(f.asMin.toStringAsFixed(0))],
-              )
-            : trf(
-                'The steel comes from bending: {0} mm² in B and {1} in L, against the minimum {2}.',
-                [
-                  sym(f.asB.toStringAsFixed(0)),
-                  sym(f.asL.toStringAsFixed(0)),
-                  sym(f.asMin.toStringAsFixed(0)),
-                ],
-              ),
-      ],
-    );
+        ],
+      ),
+      trf(
+        '{0} mm, set by {1}; punching would have needed {2}, one-way shear {3} and '
+        'flexure {4}.',
+        [
+          sym(f.thicknessMm.toStringAsFixed(0)),
+          governs,
+          sym(f.dPunching.toStringAsFixed(0)),
+          sym(f.dShear.toStringAsFixed(0)),
+          sym(f.dFlexure.toStringAsFixed(0)),
+        ],
+      ),
+      minimumSteel
+          ? trf(
+              'The steel is the minimum, {0} mm² each way; bending asked for less.',
+              [sym(f.asMin.toStringAsFixed(0))],
+            )
+          : trf(
+              'The steel comes from bending: {0} mm² in B and {1} in L, against the minimum {2}.',
+              [
+                sym(f.asB.toStringAsFixed(0)),
+                sym(f.asL.toStringAsFixed(0)),
+                sym(f.asMin.toStringAsFixed(0)),
+              ],
+            ),
+    ],
+  );
 }
 
 /// A project with no footings in it: the page says so rather than printing a set
@@ -428,8 +435,7 @@ ElementSchedule noFootingsInModelSchedule() => ElementSchedule(
       mark: 'F—01',
       role: 'all footing bars',
       gap: GapKind.notBuiltYet,
-      cannotCount:
-          'there are no footings in the project yet, so there is nothing to schedule',
+      cannotCount: 'there are no footings in the project yet, so there is nothing to schedule',
     ),
   ],
 );
@@ -440,60 +446,61 @@ ElementSchedule noFootingsInModelSchedule() => ElementSchedule(
 
 /// One cap: the bottom bars the engine counts, and the top mesh it sizes by
 /// area but does not choose bars for.
-ElementSchedule pileCapElementSchedule(
-  PileCapInput i,
-  PileCapResult r,
-) => ElementSchedule(
-  code: 'PC1',
-  kind: 'Pile cap',
-  gap: GapKind.sampleInput,
-  basis: trf('per cap, {0} × {1} × {2} m, {3} piles', [
-    sym((i.b / 1000).toStringAsFixed(2)),
-    sym((i.l / 1000).toStringAsFixed(2)),
-    sym((i.t / 1000).toStringAsFixed(2)),
-    sym('${i.pileCount}'),
-  ]),
-  rows: [
-    BarScheduleRow(
-      mark: 'PC1-B',
-      role: 'bottom, across the cap',
-      diameterMm: i.barDia,
-      spacingMm: r.barSpacing,
-      cutMm: i.b - 2 * i.coverMm,
-      count: r.barCount,
-      shape: ScheduleShape.straight,
-      rule:
-          'the engine\'s own bar count and spacing in one direction; the length is the cap face '
-          'to face less the cover, with no anchorage added',
-    ),
-    BarScheduleRow.uncounted(
-      mark: 'PC1-T',
-      role: 'top mesh',
-      gap: GapKind.noBarCall,
-      cannotCount: trf(
-        'the engine sizes the top mesh by area only, {0} mm²/m, and chooses no bar and no '
-        'spacing for it, so there is no count here',
-        [sym(r.asTop.toStringAsFixed(0))],
-      ),
-    ),
-  ],
-  notes: [
-    'This cap is the app\'s sample input, not a cap in the building: the app has no '
-        'pile-cap geometry from the model yet, so these bars are the engine\'s answer for '
-        'that sample and do not pass for the building\'s own.',
-    'The cap\'s bottom bars are counted in one direction only: the engine sizes one '
-        'direction, and a second direction would be a number this file invented.',
-    trf('Anchorage: the engine needs {0} mm and has {1} mm, so the bottom bars are straight.', [
-      sym(r.ld.toStringAsFixed(0)),
-      sym(r.ldAvailable.toStringAsFixed(0)),
-    ]),
-    trf('Clear spacing {0} mm between the bottom bars; crack width {1} against {2}.', [
-      sym(r.clearSpacing.toStringAsFixed(0)),
-      sym(r.wk.toStringAsFixed(3)),
-      sym(r.wMax.toStringAsFixed(2)),
-    ]),
-  ],
-);
+ElementSchedule pileCapElementSchedule(PileCapInput i, PileCapResult r) =>
+    ElementSchedule(
+      code: 'PC1',
+      kind: 'Pile cap',
+      gap: GapKind.sampleInput,
+      basis: trf('per cap, {0} × {1} × {2} m, {3} piles', [
+        sym((i.b / 1000).toStringAsFixed(2)),
+        sym((i.l / 1000).toStringAsFixed(2)),
+        sym((i.t / 1000).toStringAsFixed(2)),
+        sym('${i.pileCount}'),
+      ]),
+      rows: [
+        BarScheduleRow(
+          mark: 'PC1-B',
+          role: 'bottom, across the cap',
+          diameterMm: i.barDia,
+          spacingMm: r.barSpacing,
+          cutMm: i.b - 2 * i.coverMm,
+          count: r.barCount,
+          shape: ScheduleShape.straight,
+          rule:
+              'the engine\'s own bar count and spacing in one direction; the length is the cap face '
+              'to face less the cover, with no anchorage added',
+        ),
+        BarScheduleRow.uncounted(
+          mark: 'PC1-T',
+          role: 'top mesh',
+          gap: GapKind.noBarCall,
+          cannotCount: trf(
+            'the engine sizes the top mesh by area only, {0} mm²/m, and chooses no bar and no '
+            'spacing for it, so there is no count here',
+            [sym(r.asTop.toStringAsFixed(0))],
+          ),
+        ),
+      ],
+      notes: [
+        'This cap is the app\'s sample input, not a cap in the building: the app has no '
+            'pile-cap geometry from the model yet, so these bars are the engine\'s answer for '
+            'that sample and do not pass for the building\'s own.',
+        'The cap\'s bottom bars are counted in one direction only: the engine sizes one '
+            'direction, and a second direction would be a number this file invented.',
+        trf(
+          'Anchorage: the engine needs {0} mm and has {1} mm, so the bottom bars are straight.',
+          [sym(r.ld.toStringAsFixed(0)), sym(r.ldAvailable.toStringAsFixed(0))],
+        ),
+        trf(
+          'Clear spacing {0} mm between the bottom bars; crack width {1} against {2}.',
+          [
+            sym(r.clearSpacing.toStringAsFixed(0)),
+            sym(r.wk.toStringAsFixed(3)),
+            sym(r.wMax.toStringAsFixed(2)),
+          ],
+        ),
+      ],
+    );
 
 // ---------------------------------------------------------------------------
 // Elements the app cannot count yet
@@ -704,19 +711,19 @@ ElementSchedule notDesignedElementSchedule(
   required String note,
   GapKind gap = GapKind.notBuiltYet,
 }) => ElementSchedule(
-      code: code,
-      kind: kind,
+  code: code,
+  kind: kind,
+  gap: gap,
+  basis: tr('per element'),
+  rows: [
+    BarScheduleRow.uncounted(
+      mark: '$code-1',
+      role: 'all bars',
       gap: gap,
-      basis: tr('per element'),
-      rows: [
-        BarScheduleRow.uncounted(
-          mark: '$code-1',
-          role: 'all bars',
-          gap: gap,
-          cannotCount: note,
-        ),
-      ],
-    );
+      cannotCount: note,
+    ),
+  ],
+);
 
 /// The stair, which the app does not design, sized rather than blanked: what the
 /// module needs before a schedule of its bars can exist at all.
