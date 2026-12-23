@@ -1,97 +1,93 @@
-// Renaming a project: it either completes or leaves the old name intact.
-//
-// The store removed the old file before writing the new one, so any failure in
-// between - a name whose slug collides with another project, a write that
-// throws - left the project with no file at all. These tests hold the rename to
-// its promise and are written to fail on that shape.
-
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/app_state.dart';
 import 'package:astruct/project_store.dart';
 
+// A rename is a label on a project, not a move. These hold the four things the
+// phone can show him: an Arabic name that survives a restart, an empty name that
+// changes nothing, a name that does not take the file with it, and a rename of
+// the project that is open.
+
 void main() {
-  late Directory root;
+  late Directory dir;
   late ProjectStore store;
 
   setUp(() async {
-    root = await Directory.systemTemp.createTemp('rename');
-    store = ProjectStore(root: root, docsRoot: root);
-    await store.directory();
+    dir = await Directory.systemTemp.createTemp('astruct-rename');
+    store = ProjectStore(root: dir);
+    AppState.instance.store = store;
+    AppState.instance.project = null;
   });
 
   tearDown(() async {
-    if (root.existsSync()) await root.delete(recursive: true);
+    AppState.instance.project = null;
+    if (await dir.exists()) await dir.delete(recursive: true);
   });
 
-  test('a rename keeps the project and its contents', () async {
-    final p = await store.create('Villa Zahraa');
-    p.setValue('model', 'floors', 7);
-    await store.save(p);
+  test('an Arabic name is the name, and it is still there after a restart', () async {
+    final p = await store.create('مشروع جديد');
+    final renamed = await store.rename(p, 'فيلا الزهراء');
+    expect(renamed.name, 'فيلا الزهراء');
 
-    final renamed = await store.rename(p, 'برج النيل');
-    expect(renamed.name, 'برج النيل');
-
-    final listed = await store.list();
-    expect(listed.map((e) => e.name), contains('برج النيل'));
-    final again = (await store.list()).firstWhere(
-      (e) => e.fileName == renamed.fileName,
-    );
-    expect(again.number('model', 'floors', 0), 7);
-  });
-
-  test('a name that slugifies to nothing still lands somewhere', () async {
-    final p = await store.create('Villa');
-    p.setValue('model', 'floors', 3);
-    await store.save(p);
-    await store.rename(p, '!!!');
-    final listed = await store.list();
-    expect(listed, isNotEmpty);
-    expect(listed.first.number('model', 'floors', 0), 3);
-  });
-
-  test('renaming onto another project name does not eat either project', () async {
-    final a = await store.create('Alpha');
-    a.setValue('model', 'floors', 2);
-    await store.save(a);
-    final b = await store.create('Beta');
-    b.setValue('model', 'floors', 9);
-    await store.save(b);
-
-    // A rename is a label change now: the file is named after the project's own
-    // id, so two projects may carry the same name and neither file is eaten.
-    // What the list must not do is hide that two projects now say the same
-    // thing: it marks them as duplicates.
-    await store.rename(b, 'Alpha');
-    expect(b.name, 'Alpha');
-
-    final listed = await store.list();
-    final floors = <double>{
-      for (final q in listed) q.number('model', 'floors', 0),
-    };
-    expect(listed.length, 2);
-    expect(floors, containsAll(<double>[2, 9]));
-  });
-
-  test('a rename that fails leaves the old file where it was', () async {
-    final p = await store.create('Gamma');
-    p.setValue('model', 'floors', 4);
-    await store.save(p);
-    final before = p.fileName;
-
-    // A name whose slug cannot be a file on any filesystem: the store must not
-    // have deleted the old file before it discovered that.
-    try {
-      await store.rename(p, 'x' * 400);
-    } catch (_) {
-      // expected on a long name; the point is what is on disk afterwards
-    }
-    final listed = await store.list();
+    // A restart: a new store over the same folder, reading what is on the disk.
+    final again = await ProjectStore(root: dir).list();
+    final found = again.where((e) => e.id == p.id).toList();
+    expect(found, hasLength(1));
     expect(
-      listed.any((q) => q.number('model', 'floors', 0) == 4),
-      isTrue,
-      reason:
-          'the design must still be readable, under $before or its new name',
+      found.single.name,
+      'فيلا الزهراء',
+      reason: 'the Arabic name did not survive the round trip to disk',
     );
   });
+
+  test('the file does not move, and no second file appears', () async {
+    final p = await store.create('first');
+    final before = p.fileName;
+    await store.rename(p, 'second');
+    expect(p.fileName, before, reason: 'a rename moved the project file');
+
+    final onDisk = (await dir.list().toList())
+        .whereType<File>()
+        .map((f) => f.uri.pathSegments.last)
+        .where((n) => n.endsWith('.json'))
+        .toList();
+    expect(onDisk, [
+      before,
+    ], reason: 'a rename left a second file for one project');
+  });
+
+  test('an empty name is refused and the old name stays', () async {
+    final p = await store.create('first');
+    await expectLater(store.rename(p, '   '), throwsA(isA<StorageFailure>()));
+    expect(p.name, 'first');
+
+    final again = await ProjectStore(root: dir).list();
+    expect(again.single.name, 'first');
+  });
+
+  test('a name is trimmed, not kept with its spaces', () async {
+    final p = await store.create('first');
+    await store.rename(p, '  فيلا  ');
+    expect(p.name, 'فيلا');
+    final again = await ProjectStore(root: dir).list();
+    expect(again.single.name, 'فيلا');
+  });
+
+  test(
+    'renaming the open project keeps it open and saves the new name',
+    () async {
+      final p = await store.create('first');
+      AppState.instance.project = p;
+      final renamed = await AppState.instance.renameProject(p, 'فيلا الزهراء');
+      expect(
+        identical(AppState.instance.project, renamed),
+        isTrue,
+        reason: 'the open project was replaced by the rename',
+      );
+      expect(AppState.instance.project!.name, 'فيلا الزهراء');
+      final again = await ProjectStore(root: dir).list();
+      expect(again.single.name, 'فيلا الزهراء');
+    },
+  );
 }
