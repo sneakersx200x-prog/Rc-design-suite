@@ -16,6 +16,8 @@ import 'package:astruct/beam_line_screen.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/column_screen.dart';
 import 'package:astruct/combined_footing_screen.dart';
+import 'package:astruct/panel_screen.dart';
+import 'package:astruct/slab_engine.dart';
 import 'package:astruct/pile_cap_screen.dart';
 import 'package:astruct/project_store.dart';
 import 'app_frame.dart';
@@ -189,6 +191,29 @@ void main() {
     await expectLater(
       find.byType(CombinedFootingScreen),
       matchesGoldenFile('goldens/zz_combined_footing_schedule.png'),
+    );
+  });
+
+  testWidgets('one element: a one-way panel', (t) async {
+    _setMode('dark');
+    t.view.physicalSize = const Size(1080, 3600);
+    t.view.devicePixelRatio = 3.0;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(const MaterialApp(
+      home: PanelScreen(
+        inputs: SlabInputs(fcu: 30, fy: 400, cover: 20, barDiameter: 10, thickness: 140),
+      ),
+    ));
+    await t.pumpAndSettle();
+    await t.dragUntilVisible(
+      find.text('P1-B1'),
+      find.byType(Scrollable).first,
+      const Offset(0, -500),
+    );
+    await t.pumpAndSettle();
+    await expectLater(
+      find.byType(PanelScreen),
+      matchesGoldenFile('goldens/zz_oneway_panel_schedule.png'),
     );
   });
 

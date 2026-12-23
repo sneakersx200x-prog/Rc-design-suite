@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'design/tokens.dart';
+import 'bar_schedules.dart';
+import 'design/bar_schedule_table.dart';
 
 import 'slab_engine.dart';
 import 'app_state.dart';
@@ -250,6 +252,20 @@ class _PanelScreenState extends State<PanelScreen> {
                   '${r.q.toStringAsFixed(3)} / ${r.qcu.toStringAsFixed(3)} N/mm²',
                   r.shearOk ? 'PASS | cl 4-2-2-2' : 'FAIL | cl 4-2-2-2',
                   color: r.shearOk ? Sheet.p.pass : Sheet.p.fail,
+                ),
+                const SizedBox(height: 10),
+                // The same six columns every other element prints. The bars are
+                // the panel's own steel through the app's slab chooser, and the
+                // lengths are his slab rules.
+                ScheduleBlock(
+                  schedule: oneWayPanelSchedule(
+                    r,
+                    shortSpan: span,
+                    longSpan: span * 2.5,
+                    code: 'P${k + 1}',
+                    fcu: i.fcu,
+                  ),
+                  dense: true,
                 ),
               ],
             ),
