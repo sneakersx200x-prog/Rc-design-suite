@@ -1061,6 +1061,14 @@ class _ColumnScreenState extends State<ColumnScreen> {
         value: g.concreteM3.toStringAsFixed(3),
         unit: 'm³',
       ),
+      // The card's total includes the proposed splice, so the body carries it
+      // too: a body that adds up to less than the card by exactly that row is
+      // the same defect as two numbers for one quantity.
+      SheetValue(
+        label: tr('Column splice  proposed'),
+        value: rowKg('LP').toStringAsFixed(1),
+        unit: 'kg',
+      ),
       // The difference from his sheet is stated once, where the number is, so
       // the two cannot look like the same quantity disagreeing with itself.
       Padding(

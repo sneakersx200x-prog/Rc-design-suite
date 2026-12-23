@@ -359,9 +359,12 @@ class ColumnPdfReport {
       word = 'ARITHMETIC ONLY';
       text =
           'Every quantity tagged HIS SHEET reproduces the workbook\'s own cached cell for this row, '
-          'pinned row by row by the column engine test. The quantities tagged ARITHMETIC ONLY are the '
-          'engine\'s own route and were checked as arithmetic; the clause behind them was not checked. '
-          'Nothing on this sheet is claimed as verified against a code clause.';
+          'pinned row by row by the column engine test. It is what his file stores, not what the '
+          'schedule computes: the stored main steel carries a 1040 mm a bar term that his Lap '
+          'column leaves blank, so the schedule\'s own cut is 24.2 kg lighter on this group. The '
+          'quantities tagged ARITHMETIC ONLY are the engine\'s own route and were checked as '
+          'arithmetic; the clause behind them was not checked. Nothing on this sheet is claimed as '
+          'verified against a code clause.';
     }
     return pw.Container(
       width: double.infinity,
