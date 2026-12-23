@@ -121,14 +121,16 @@ class _RibbedScreenState extends State<RibbedScreen> {
       return [_block(tr(d.refusalReason))];
     }
     // What the table's sum costs the panel, as arithmetic: the two directions
-    // are designed for the sum's share of w·L²/8, and this app does not read
-    // where the rest goes. Computed from the moments, never typed in.
+    // are designed for the sum's share of w·L²/8. Clauses 6-2-2-1 to 6-2-2-4
+    // were read in full and print no note on where the rest goes, so the
+    // sentence says the code is silent, not that the app has not read it.
+    // Computed from the moments, never typed in.
     final sumSentence = !d.oneWay && d.moments!.sum < 1
         ? 'alpha + beta = ${d.moments!.sum.toStringAsFixed(3)}: the two '
               'directions are designed for '
               '${(d.moments!.sum * 100).toStringAsFixed(1)}% of w\u00b7L\u00b2/8. '
-              'The code\'s note on the remainder is not read in this app, so '
-              'this screen does not say where it goes.'
+              'Clauses 6-2-2-1 to 6-2-2-4 were read in full: the code gives no '
+              'note on where the remainder goes.'
         : null;
     return [
       // The caveats come first, whole. A caveat under a table is one the reader
