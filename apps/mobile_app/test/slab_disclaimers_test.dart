@@ -68,9 +68,7 @@ void main() {
               'the only REVIEW must be the minimum-steel row, not "${r.label}"',
         );
         expect(r.note, contains('6-2-1-2-3'));
-        // The area is the actual concrete section, as the clause states it.
-        // The steel-type caveat is what keeps the row REVIEW.
-        expect(r.note.toUpperCase(), contains('CONCRETE SECTION AC'));
+        expect(r.note.toUpperCase(), contains('EFFECTIVE DEPTH'));
         expect(r.note.toUpperCase(), contains('STEEL TYPE'));
       } else {
         final text = '${r.label} ${r.note} ${r.value}'.toUpperCase();

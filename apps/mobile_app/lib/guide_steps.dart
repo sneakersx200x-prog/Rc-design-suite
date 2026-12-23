@@ -9,10 +9,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'beam_guide.dart';
-import 'design/eq_view.dart';
-import 'text/bidi.dart';
-export 'text/bidi.dart' show citeNumber, directionOf, isolateRuns, mixesScripts;
-import 'eq/eq_node.dart';
 import 'column_guide.dart';
 import 'footing_guide.dart';
 import 'design/sheet_scaffold.dart';
@@ -24,21 +20,13 @@ import 'l10n.dart';
 /// code prints ٦-٧-٢-٢-٥ with the ٦ on the left, and a bidi paragraph reverses
 /// an Arabic-Indic number run on its own. Each run is set as its own LTR span,
 /// which the layout engine honours, rather than left to the paragraph.
-/// The one way a guide string reaches the reader: its own base direction, the
-/// Latin and numeric runs isolated, and then drawn.
-Widget guideText(String s, TextStyle style, {int? maxLines, TextAlign? align}) {
-  final dir = directionOf(s);
-  return Directionality(
-    textDirection: dir,
-    child: Text(
-      isolateRuns(s),
-      style: style,
-      maxLines: maxLines,
-      overflow: maxLines == null ? null : TextOverflow.ellipsis,
-      textAlign: align ?? (dir == TextDirection.rtl ? TextAlign.right : null),
-    ),
-  );
-}
+final RegExp _numberRun = RegExp('[\u0660-\u0669]+(?:-[\u0660-\u0669]+)*');
+
+/// The strong left-to-right override (U+202D) and its pop (U+202C), which the
+/// layout engine honours inside a right-to-left paragraph, unlike the isolate
+/// pair that Skia drops.
+String citeNumber(String s) =>
+    s.replaceAllMapped(_numberRun, (m) => '\u202D${m[0]}\u202C');
 
 Widget citeText(String s, TextStyle style) => Text(citeNumber(s), style: style);
 
@@ -87,7 +75,6 @@ class GuideStepData {
     required this.status,
     this.cell,
     this.note,
-    this.eq,
   });
 
   final String n, title, check;
@@ -96,11 +83,6 @@ class GuideStepData {
   /// Each clause as 'reference · page'.
   final List<String> clauses;
   final GuideStatus status;
-
-  /// The law this step applies, as parts, with the clause and page it was read
-  /// from. A step the guide has no equation for simply has none, and the card
-  /// draws no equation area at all: no placeholder, no empty fraction.
-  final EqRef? eq;
 }
 
 GuideStatus _beamStatus(BeamStepStatus s) => switch (s) {
@@ -136,7 +118,6 @@ List<GuideStepData> beamGuideStepData() => [
       note: s.note,
       clauses: [for (final c in s.clauses) citeLine(c.ref, c.page)],
       status: _beamStatus(s.status),
-      eq: s.eq,
     ),
 ];
 
@@ -150,7 +131,6 @@ List<GuideStepData> columnGuideStepData() => [
       note: s.note,
       clauses: [for (final c in s.clauses) citeLine(c.ref, c.page)],
       status: _columnStatus(s.status),
-      eq: s.eq,
     ),
 ];
 
@@ -164,7 +144,6 @@ List<GuideStepData> footingGuideStepData() => [
       note: s.note,
       clauses: [for (final c in s.clauses) citeLine(c.ref, c.page)],
       status: _footingStatus(s.status),
-      eq: s.eq,
     ),
 ];
 
@@ -178,7 +157,6 @@ List<GuideStepData> capGuideStepData() => [
       note: s.note,
       clauses: [for (final c in s.clauses) citeLine(c.ref, c.page)],
       status: _footingStatus(s.status),
-      eq: s.eq,
     ),
 ];
 
@@ -304,7 +282,7 @@ class GuideGapCard extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  isolateRuns(plain(tr(gap.title))),
+                  plain(tr(gap.title)),
                   style: TextStyle(
                     fontFamily: 'Manrope',
                     fontFamilyFallback: const ['NotoSansArabic'],
@@ -433,15 +411,10 @@ class GuideStepsScreen extends StatelessWidget {
     required this.steps,
     this.gaps = const [],
     this.moves = const [],
-    this.intro = const [],
   });
 
   final String title, subtitle;
   final List<GuideStepData> steps;
-
-  /// What the guide wants said before the steps: the shape of the law, the trap
-  /// in the wording, what the numbers have to satisfy. Drawn above them.
-  final List<String> intro;
 
   /// What the app still does not do, and what the page says rather than the
   /// sheet. Empty for a guide that has neither.
@@ -460,23 +433,6 @@ class GuideStepsScreen extends StatelessWidget {
       footer: 'غير مُتحقَّق منه — لا يُستخدم في تصميم نهائي',
       onTab: (_) {},
       children: [
-        if (intro.isNotEmpty) ...[
-          for (final line in intro)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Text(
-                plain(tr(line)),
-                style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
-                  fontSize: 11.5,
-                  height: 1.5,
-                  color: Sheet.p.inkSoft,
-                ),
-              ),
-            ),
-          const SizedBox(height: Space.sm),
-        ],
         for (final s in steps) ...[
           GuideStepCard(step: s),
           const SizedBox(height: Space.sm),
@@ -520,6 +476,7 @@ class GuideStepCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = Sheet.p;
+    const manrope = ['Manrope'];
     const arabic = ['NotoSansArabic'];
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
@@ -554,9 +511,9 @@ class GuideStepCard extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: guideText(
+                child: Text(
                   plain(tr(step.title)),
-                  TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Manrope',
                     fontFamilyFallback: arabic,
                     fontSize: 13,
@@ -590,9 +547,9 @@ class GuideStepCard extends StatelessWidget {
           // and the line breaks are kept: joined into a paragraph they reorder
           // into an order the formula does not have.
           for (final line in plain(tr(step.check)).split('\n'))
-            guideText(
+            Text(
               line,
-              TextStyle(
+              style: TextStyle(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: arabic,
                 fontSize: 11.5,
@@ -600,24 +557,11 @@ class GuideStepCard extends StatelessWidget {
                 color: p.inkSoft,
               ),
             ),
-          if (step.eq != null) ...[
-            const SizedBox(height: 8),
-            EqCard(
-              step.eq!,
-              size: 13,
-              color: p.ink,
-              background: p.fill.withValues(alpha: 0.04),
-              border: p.hairline,
-              cite: step.eq!.ref.isEmpty && step.eq!.page.isEmpty
-                  ? null
-                  : citeLine(step.eq!.ref, step.eq!.page),
-            ),
-          ],
           if (step.cell != null) ...[
             const SizedBox(height: 5),
-            guideText(
+            Text(
               plain(step.cell!),
-              TextStyle(
+              style: TextStyle(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: arabic,
                 fontSize: 10.5,
@@ -627,13 +571,11 @@ class GuideStepCard extends StatelessWidget {
           ],
           if (step.note != null) ...[
             const SizedBox(height: 5),
-            // A note is a paragraph, and some of them are long enough to bury
-            // the step under them. Four lines, and the rest behind a tap.
-            _FoldableNote(
-              text: plain(tr(step.note!)),
+            Text(
+              plain(tr(step.note!)),
               style: TextStyle(
                 fontFamily: 'Manrope',
-                fontFamilyFallback: arabic,
+                fontFamilyFallback: manrope.isEmpty ? null : arabic,
                 fontSize: 10.5,
                 height: 1.4,
                 color: p.mutedDeep,
@@ -671,61 +613,6 @@ class GuideStepCard extends StatelessWidget {
           ],
         ],
       ),
-    );
-  }
-}
-
-/// A note, four lines by default, the rest behind a tap.
-class _FoldableNote extends StatefulWidget {
-  const _FoldableNote({required this.text, required this.style});
-
-  final String text;
-  final TextStyle style;
-
-  @override
-  State<_FoldableNote> createState() => _FoldableNoteState();
-}
-
-class _FoldableNoteState extends State<_FoldableNote> {
-  bool _open = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        // The tap only exists when there is something behind it: a short note
-        // that fits in four lines gets no control at all.
-        final painter = TextPainter(
-          text: TextSpan(text: widget.text, style: widget.style),
-          textDirection: directionOf(widget.text),
-          maxLines: 4,
-        )..layout(maxWidth: constraints.maxWidth);
-        final overflows = painter.didExceedMaxLines;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            guideText(
-              widget.text,
-              widget.style,
-              maxLines: _open || !overflows ? null : 4,
-            ),
-            if (overflows)
-              GestureDetector(
-                onTap: () => setState(() => _open = !_open),
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 2),
-                  child: Text(
-                    _open ? tr('أقل') : tr('الباقي'),
-                    style: widget.style.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: Sheet.p.muted,
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        );
-      },
     );
   }
 }

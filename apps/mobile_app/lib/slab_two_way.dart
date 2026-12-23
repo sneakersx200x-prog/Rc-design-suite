@@ -22,8 +22,7 @@ import 'dart:math' as math;
 
 import 'k_limits.dart';
 
-import 'slab_engine.dart' show flexureAs;
-import 'slab_thickness_path.dart';
+import 'slab_engine.dart' show flexureAs, kKlimFor;
 import 'slab_two_way_tables.dart';
 
 /// Denominators for M+ by end continuity: simply supported, one end, both ends.
@@ -42,7 +41,6 @@ class TwoWayDesign {
     required this.betaP,
     required this.thicknessRequired,
     required this.thickness,
-    required this.thicknessPath,
     required this.ltRatio,
     required this.alpha,
     required this.beta,
@@ -75,9 +73,6 @@ class TwoWayDesign {
   final bool twoWay;
   final double betaP;
   final double thicknessRequired, thickness;
-
-  /// Which code path set the thickness, and why, if it fell back.
-  final SlabThickness thicknessPath;
 
   /// The span/effective-depth ratio the thickness requirement implies, which is
   /// the code's own deflection control for a two-way slab: his sheet carries no
@@ -264,9 +259,6 @@ TwoWayDesign designTwoWaySolid({
   required int shortContinuity,
   required int longContinuity,
   double? thicknessOverrideMm,
-  bool ordinaryUse = true,
-  bool finishesTolerate = true,
-  bool stiffnessChecked = false,
 }) {
   final s = shortSpan, l = longSpan;
   final ratio = l / s;
@@ -276,21 +268,10 @@ TwoWayDesign designTwoWaySolid({
   final fyd = fy / 1.15;
 
   final betaP = 1 - (n * l + o * s) / (2 * (s + l));
-  // The thickness is a code path with conditions, not one formula applied to
-  // every panel: Eq 4-82 while its conditions stand, the span/depth ratios of
-  // 6-2-1-3-2 when one of them does not, and the row says which happened.
-  final thicknessPath = slabThickness(
-    shortMm: s * 1000,
-    longMm: l * 1000,
-    liveKnm2: wLiveKnm2,
-    fy: fy,
-    betaP: betaP,
-    shortContinuity: n,
-    ordinaryUse: ordinaryUse,
-    finishesTolerate: finishesTolerate,
-    stiffnessChecked: stiffnessChecked,
+  final thicknessRequired = math.max(
+    100.0,
+    s * 1000 * (0.85 + fy / 1600) / (15 + 25 / ratio + 10 * betaP),
   );
-  final thicknessRequired = math.max(100.0, thicknessPath.requiredMm);
   final thickness =
       thicknessOverrideMm ??
       math.max(120.0, (thicknessRequired / 10).ceilToDouble() * 10);
@@ -325,13 +306,9 @@ TwoWayDesign designTwoWaySolid({
 
   final dShort = thickness - coverMm - barMm / 2;
   final dLong = thickness - coverMm - barMm - barMm / 2;
-  // 6-2-1-2-3: 0.15% of the gross section at fcu 30 and 0.18% at fcu 40, linear
-  // between, against the 0.6/fy floor. Both are ratios of Ac, 1000 t, not of
-  // the effective depth.
-  final rhoMin = 0.0015 + 0.00003 * ((fcu - 30).clamp(0.0, 10.0));
   final asMin = math.max(
-    0.6 * 1000 * thickness / fy,
-    rhoMin * 1000 * thickness,
+    0.6 * 1000 * (dShort - barMm) / fy,
+    0.0015 * 1000 * thickness,
   );
   double steel(double m, double d) =>
       m <= 0 ? 0.0 : math.max(flexureAs(m, d, fcd, fyd), asMin);
@@ -345,10 +322,8 @@ TwoWayDesign designTwoWaySolid({
   final share = math.pow(ratio, 4) / (1 + math.pow(ratio, 4));
   final qu =
       wuKnm2 * s / 2 * share * (n >= 1 ? 1.15 : 1.0) * 1000 / (1000 * dShort);
-  // The limit the check uses is the limit the page prints: 0.16 sqrt(fcu/gamma_c)
-  // for a solid slab, in the failing case as well. The old halving to 0.12 when
-  // the demand exceeded it showed a limit the clause does not state.
-  final qcu = 0.16 * math.sqrt(fcu / 1.5);
+  var qcu = 0.16 * math.sqrt(fcu / 1.5);
+  if (qu > qcu) qcu = 0.12 * math.sqrt(fcu / 1.5);
 
   return TwoWayDesign(
     shortSpan: s,
@@ -358,7 +333,6 @@ TwoWayDesign designTwoWaySolid({
     betaP: betaP,
     thicknessRequired: thicknessRequired,
     thickness: thickness,
-    thicknessPath: thicknessPath,
     ltRatio: shortSpan * 1000 / thicknessRequired,
     alpha: alpha,
     beta: beta,

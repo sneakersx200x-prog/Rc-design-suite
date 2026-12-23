@@ -286,10 +286,7 @@ class WallsEngine {
       ),
     );
 
-    // ١٢ — shear of a shear wall, 6-8-3-5 pp.6-92/6-93. The number is the printed
-    // heading read in its true order: this book prints a chapter-6 clause with its
-    // groups reversed on the page, so ٦-٨-٤-٣ on paper is 6-8-3-5 in the clause
-    // tree, and 6-8-4-1 is 6-8-3-4. The walls sheet has no
+    // ١٢ — shear of a shear wall, 6-8-4-3 pp.6-92/6-93. The walls sheet has no
     // shear column at all, so the demand comes from the analysis (Q_u).
     final qU = i.qU;
     if (qU == null) {
@@ -322,7 +319,7 @@ class WallsEngine {
           'shear',
           'q_u = ${fmt(demand, 3)} م.ب${ductile ? " (١٫٢٥ × ${fmt(qAct, 3)})" : ""} مقابل q_max = ${fmt(capacity, 3)} م.ب — ${ok ? "مقبول" : "مرفوض"}'
               ' · αc = ${fmt(alphaC, 3)} عند hw/lw = ${fmt(aspect, 2)}، وq_max = ٠٫٩ αc √(fcu/γc) + μst fy/γs${capped ? " (مسقوف عند ٠٫٥٥ √(fcu/γc))" : ""}'
-              ' · المساحة t × Lw = ${fmt(area, 0)} مم² — البند ٦-٨-٣-٥ بيدي q_max بس ومش بيحدد عمق فعال، فالمساحة مقطع الحائط الكامل'
+              ' · المساحة t × Lw = ${fmt(area, 0)} مم² — البند ٦-٨-٤-٣ بيدي q_max بس ومش بيحدد عمق فعال، فالمساحة مقطع الحائط الكامل'
               '${ductile ? " · ذو مطاولة: القص التصميمي ١٫٢٥ × Q_u والخرسانة مش محسوبة في المنطقة الحرجة (ص.٦-٩٣)" : " · قصير: مفيش ١٫٢٥ ومفيش إهمال للخرسانة — القاعدتين للحوائط ذات المطاولة"}',
           StepBasis.code,
         ),

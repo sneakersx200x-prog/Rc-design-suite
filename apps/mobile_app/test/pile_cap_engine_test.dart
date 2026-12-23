@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/pile_cap_engine.dart';
 
 void main() {
-  final input = PileCapInput.sampleCap();
+  final input = PileCapInput.sample();
   final r = designPileCap(input);
 
   test('reactions are rigid and sum to Pu (cells C64..C70)', () {
@@ -33,22 +33,16 @@ void main() {
     // below both printed equations, so the cap was under-stated by 31 per cent
     // at fcu 30. The engine now uses the printed ceiling, and the ratio falls
     // with it; both are pinned so neither drifts.
-    expect(
-      r.qCupColumn,
-      closeTo(1.70, 1e-12),
-      reason: 'the 1.70 ceiling of 4-46-c, not the sheet\'s C87',
-    );
+    expect(r.qCupColumn, closeTo(1.70, 1e-12),
+        reason: 'the 1.70 ceiling of 4-46-c, not the sheet\'s C87');
     expect(r.checks[1].ratio!, closeTo(0.27804600655508577, 1e-12));
   });
 
   test('punching at the pile (cells C95..C101)', () {
     expect(r.boPile, closeTo(6298.89327044754, 1e-9));
     expect(r.qUpPile, closeTo(0.0753300346248946, 1e-12));
-    expect(
-      r.qCupPile,
-      closeTo(1.70, 1e-12),
-      reason: 'the same 4-46-c ceiling applies at the pile',
-    );
+    expect(r.qCupPile, closeTo(1.70, 1e-12),
+        reason: 'the same 4-46-c ceiling applies at the pile');
     expect(r.checks[2].ratio!, closeTo(0.04431178507346742, 1e-12));
   });
 
@@ -71,17 +65,14 @@ void main() {
     expect(r.muMax, closeTo(39355.7346, 1e-4));
   });
 
-  test(
-    'crack requirement governs the steel, cl 4-3-2-2 (cells C265, C142)',
-    () {
-      expect(r.wMax, closeTo(0.2, 1e-12));
-      expect(r.asCrack, closeTo(23491.522637760143, 1e-6));
-      expect(r.asCrack, greaterThan(r.asFlexure));
-      expect(r.barCount, 75);
-      expect(r.barSpacing, closeTo(68.24324324324324, 1e-9));
-      expect(r.asProvidedPerM, closeTo(4531.143250369894, 1e-6));
-    },
-  );
+  test('crack requirement governs the steel, cl 4-3-2-2 (cells C265, C142)', () {
+    expect(r.wMax, closeTo(0.2, 1e-12));
+    expect(r.asCrack, closeTo(23491.522637760143, 1e-6));
+    expect(r.asCrack, greaterThan(r.asFlexure));
+    expect(r.barCount, 75);
+    expect(r.barSpacing, closeTo(68.24324324324324, 1e-9));
+    expect(r.asProvidedPerM, closeTo(4531.143250369894, 1e-6));
+  });
 
   test('crack width as designed is 0.199 against 0.20 (cells C181..C190)', () {
     expect(r.sRm, closeTo(143.79531312882364, 1e-9));
@@ -115,17 +106,14 @@ void main() {
     expect(r.checks[9].ratio!, closeTo(0.864180860869484, 1e-12));
   });
 
-  test(
-    'strut geometry, and the stress limit stays uncomputed (cells C150..C158)',
-    () {
-      expect(r.strutArm, closeTo(2620, 1e-9));
-      expect(r.strutTan, closeTo(0.540076335877863, 1e-12));
-      expect(r.strutTension, closeTo(1234.39340400471, 1e-9));
-      final strut = r.checks.firstWhere((c) => c.name.contains('الشديلة'));
-      expect(strut.verdict, CapVerdict.notComputed);
-      expect(strut.note, contains('4-2-7-2'));
-    },
-  );
+  test('strut geometry, and the stress limit stays uncomputed (cells C150..C158)', () {
+    expect(r.strutArm, closeTo(2620, 1e-9));
+    expect(r.strutTan, closeTo(0.540076335877863, 1e-12));
+    expect(r.strutTension, closeTo(1234.39340400471, 1e-9));
+    final strut = r.checks.firstWhere((c) => c.name.contains('الشديلة'));
+    expect(strut.verdict, CapVerdict.notComputed);
+    expect(strut.note, contains('4-2-7-2'));
+  });
 
   test('geometry: edge distance 780, pile spacing 1820 against 3 phi 1800 (C51, C53)', () {
     expect(r.minEdge, closeTo(780, 1e-9));
@@ -133,77 +121,69 @@ void main() {
     expect(r.checks[11].ratio!, closeTo(0.989010989010989, 1e-12));
   });
 
-  test(
-    'overall is REVIEW because one check is uncomputed, and nothing is over',
-    () {
-      expect(r.overLimit, 0);
-      expect(r.notComputed, 1);
-      expect(r.overall, startsWith('REVIEW'));
-    },
-  );
+  test('overall is REVIEW because one check is uncomputed, and nothing is over', () {
+    expect(r.overLimit, 0);
+    expect(r.notComputed, 1);
+    expect(r.overall, startsWith('REVIEW'));
+  });
 
-  test(
-    'a cap that computes every check would report PASS, which the sheet cannot',
-    () {
-      final full = designPileCap(input);
-      final checks = full.checks
-          .where((c) => c.verdict != CapVerdict.notComputed)
-          .toList();
-      expect(checks.every((c) => c.verdict != CapVerdict.overLimit), isTrue);
-      // The engine's own status function can reach PASS; the sheet's cannot.
-      final allWithin = PileCapResult(
-        centroidX: full.centroidX,
-        centroidY: full.centroidY,
-        sumX2: full.sumX2,
-        sumY2: full.sumY2,
-        pileLoads: full.pileLoads,
-        qMax: full.qMax,
-        qMin: full.qMin,
-        sumQ: full.sumQ,
-        dPunch: full.dPunch,
-        boColumn: full.boColumn,
-        pilesDeducted: full.pilesDeducted,
-        qUpColumn: full.qUpColumn,
-        lambdaS: full.lambdaS,
-        qCupColumn: full.qCupColumn,
-        qUpPile: full.qUpPile,
-        boPile: full.boPile,
-        qCupPile: full.qCupPile,
-        shearSectionX: full.shearSectionX,
-        shearSectionY: full.shearSectionY,
-        vX: full.vX,
-        vY: full.vY,
-        qUx: full.qUx,
-        qUy: full.qUy,
-        qCu: full.qCu,
-        mX: full.mX,
-        mY: full.mY,
-        dFlex: full.dFlex,
-        asFlexure: full.asFlexure,
-        muMax: full.muMax,
-        asCrack: full.asCrack,
-        asMin: full.asMin,
-        asTop: full.asTop,
-        barCount: full.barCount,
-        barSpacing: full.barSpacing,
-        asProvidedPerM: full.asProvidedPerM,
-        clearSpacing: full.clearSpacing,
-        sRm: full.sRm,
-        fs: full.fs,
-        wk: full.wk,
-        wMax: full.wMax,
-        wkFlexureOnly: full.wkFlexureOnly,
-        bearingCapacity: full.bearingCapacity,
-        ld: full.ld,
-        ldAvailable: full.ldAvailable,
-        strutArm: full.strutArm,
-        strutTan: full.strutTan,
-        strutTension: full.strutTension,
-        minEdge: full.minEdge,
-        minSpacing: full.minSpacing,
-        checks: checks,
-      );
-      expect(allWithin.overall, startsWith('PASS'));
-    },
-  );
+  test('a cap that computes every check would report PASS, which the sheet cannot', () {
+    final full = designPileCap(input);
+    final checks = full.checks.where((c) => c.verdict != CapVerdict.notComputed).toList();
+    expect(checks.every((c) => c.verdict != CapVerdict.overLimit), isTrue);
+    // The engine's own status function can reach PASS; the sheet's cannot.
+    final allWithin = PileCapResult(
+      centroidX: full.centroidX,
+      centroidY: full.centroidY,
+      sumX2: full.sumX2,
+      sumY2: full.sumY2,
+      pileLoads: full.pileLoads,
+      qMax: full.qMax,
+      qMin: full.qMin,
+      sumQ: full.sumQ,
+      dPunch: full.dPunch,
+      boColumn: full.boColumn,
+      pilesDeducted: full.pilesDeducted,
+      qUpColumn: full.qUpColumn,
+      lambdaS: full.lambdaS,
+      qCupColumn: full.qCupColumn,
+      qUpPile: full.qUpPile,
+      boPile: full.boPile,
+      qCupPile: full.qCupPile,
+      shearSectionX: full.shearSectionX,
+      shearSectionY: full.shearSectionY,
+      vX: full.vX,
+      vY: full.vY,
+      qUx: full.qUx,
+      qUy: full.qUy,
+      qCu: full.qCu,
+      mX: full.mX,
+      mY: full.mY,
+      dFlex: full.dFlex,
+      asFlexure: full.asFlexure,
+      muMax: full.muMax,
+      asCrack: full.asCrack,
+      asMin: full.asMin,
+      asTop: full.asTop,
+      barCount: full.barCount,
+      barSpacing: full.barSpacing,
+      asProvidedPerM: full.asProvidedPerM,
+      clearSpacing: full.clearSpacing,
+      sRm: full.sRm,
+      fs: full.fs,
+      wk: full.wk,
+      wMax: full.wMax,
+      wkFlexureOnly: full.wkFlexureOnly,
+      bearingCapacity: full.bearingCapacity,
+      ld: full.ld,
+      ldAvailable: full.ldAvailable,
+      strutArm: full.strutArm,
+      strutTan: full.strutTan,
+      strutTension: full.strutTension,
+      minEdge: full.minEdge,
+      minSpacing: full.minSpacing,
+      checks: checks,
+    );
+    expect(allWithin.overall, startsWith('PASS'));
+  });
 }

@@ -14,8 +14,6 @@
 // later without touching the data.
 import 'package:material_ui/material_ui.dart';
 
-import 'design/eq_view.dart';
-import 'guide_steps.dart';
 import 'wall_guide.dart';
 import 'walls_engine.dart';
 
@@ -221,21 +219,7 @@ class WallGuideScreen extends StatelessWidget {
           const SizedBox(height: 7),
           if (s.cell != null) _row('الخانة', s.cell!),
           for (final c in s.clauses) _row('الكود', '${c.ref} — ص. ${c.page}'),
-          _row('الفحص', isolateRuns(s.check)),
-          if (s.eq != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 8, bottom: 2),
-              child: EqCard(
-                s.eq!,
-                size: 13,
-                color: const Color(0xFF1D1B19),
-                background: const Color(0xFFF7F5F1),
-                border: const Color(0xFFE2DCD2),
-                cite: s.eq!.ref.isEmpty && s.eq!.page.isEmpty
-                    ? null
-                    : '${s.eq!.ref} — ص. ${s.eq!.page}',
-              ),
-            ),
+          _row('الفحص', s.check),
           if (r != null && r.computed) ...[
             _row('النتيجة', r.value),
             _row('المصدر', null, basis: r.basis),
@@ -253,7 +237,7 @@ class WallGuideScreen extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 7),
               child: _note(
-                isolateRuns(s.note!),
+                s.note!,
                 s.assumption
                     ? const Color(0xFFF3EDF8)
                     : const Color(0xFFFBEFD9),

@@ -60,59 +60,6 @@ class CombinedFootingInput {
   final bool strap;
   final double strapWidthMm, strapDepthMm, minThicknessMm;
   final double concreteDensity, ecKnm2, a1MaxMm;
-
-  /// The same footing with some numbers replaced. The screen edits one field at
-  /// a time and the engine takes a whole input, so every edit comes through
-  /// here.
-  CombinedFootingInput copyWith({
-    double? p1Kn,
-    double? p2Kn,
-    double? spacingMm,
-    double? c1xMm,
-    double? c1yMm,
-    double? c2xMm,
-    double? c2yMm,
-    double? qAllKnm2,
-    double? fcu,
-    double? fy,
-    int? columnType,
-    double? thicknessMm,
-    double? widthMm,
-    double? coverMm,
-    double? bottomBarMm,
-    double? topBarMm,
-    bool? strap,
-    double? strapWidthMm,
-    double? strapDepthMm,
-  }) => CombinedFootingInput(
-    p1Kn: p1Kn ?? this.p1Kn,
-    p2Kn: p2Kn ?? this.p2Kn,
-    spacingMm: spacingMm ?? this.spacingMm,
-    c1xMm: c1xMm ?? this.c1xMm,
-    c1yMm: c1yMm ?? this.c1yMm,
-    c2xMm: c2xMm ?? this.c2xMm,
-    c2yMm: c2yMm ?? this.c2yMm,
-    gammaF: gammaF,
-    qAllKnm2: qAllKnm2 ?? this.qAllKnm2,
-    eSoilKnm2: eSoilKnm2,
-    kSoilKnm3: kSoilKnm3,
-    fcu: fcu ?? this.fcu,
-    fy: fy ?? this.fy,
-    gammaC: gammaC,
-    columnType: columnType ?? this.columnType,
-    thicknessMm: thicknessMm ?? this.thicknessMm,
-    widthMm: widthMm ?? this.widthMm,
-    coverMm: coverMm ?? this.coverMm,
-    bottomBarMm: bottomBarMm ?? this.bottomBarMm,
-    topBarMm: topBarMm ?? this.topBarMm,
-    strap: strap ?? this.strap,
-    strapWidthMm: strapWidthMm ?? this.strapWidthMm,
-    strapDepthMm: strapDepthMm ?? this.strapDepthMm,
-    minThicknessMm: minThicknessMm,
-    concreteDensity: concreteDensity,
-    ecKnm2: ecKnm2,
-    a1MaxMm: a1MaxMm,
-  );
 }
 
 class CombinedFootingDesign {

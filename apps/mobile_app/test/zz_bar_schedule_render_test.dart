@@ -5,15 +5,6 @@ library;
 // the combined page at its top and at its bottom, and one element's schedule
 // on its own (the pile cap, which carries both a counted row and a row that
 // says in words why it has no count).
-//
-// HELD, DO NOT RE-CUT ON YOUR OWN. The goldens in this file are stale from
-// 6c2541f onward: the footings section of the set page went from a single
-// "not designed - no file open" row to the four footings the app designs, so
-// the page, the Arabic page, the stair row and the pile cap render all differ
-// (0.21% to 1.06%). Main's decision on 23 Dec is to cut them once, after the
-// pile cap and the combined footing have left the workbook too - not once per
-// screen. Re-cutting them before that point would bake in an intermediate set
-// and hide the next change. Ask main, then cut all of them in one commit.
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -28,7 +19,6 @@ import 'package:astruct/combined_footing_screen.dart';
 import 'package:astruct/pile_cap_screen.dart';
 import 'package:astruct/eval/workbook_service.dart';
 import 'package:astruct/project_store.dart';
-
 import 'app_frame.dart';
 
 Future<void> _loadFonts() async {

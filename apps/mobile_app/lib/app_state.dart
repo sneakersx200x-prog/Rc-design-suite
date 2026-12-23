@@ -3,8 +3,6 @@ import 'package:flutter/widgets.dart';
 import 'load_model.dart';
 import 'loads_engine.dart';
 import 'building_model.dart';
-import 'footings_project.dart';
-import 'model_footings.dart';
 import 'cover_inputs.dart';
 import 'project_store.dart';
 
@@ -144,31 +142,15 @@ class AppState {
   /// is how the 3D came to show the same shape whatever he typed.
   BuildingModel get model {
     final p = project;
-    if (p == null) return _withFootings(BuildingModel());
-    return _withFootings(
-      BuildingModel(
-        xSpans: p.numbers('model', 'xSpans', const [5, 5, 5]),
-        ySpans: p.numbers('model', 'ySpans', const [6, 6]),
-        floors: p.number('model', 'floors', 5).round(),
-        storeyHeightM: p.number('model', 'storeyHeightM', 3.1),
-        designLoadKnm2: p.number('model', 'designLoadKnm2', 12.853),
-      ),
+    if (p == null) return BuildingModel();
+    return BuildingModel(
+      xSpans: p.numbers('model', 'xSpans', const [5, 5, 5]),
+      ySpans: p.numbers('model', 'ySpans', const [6, 6]),
+      floors: p.number('model', 'floors', 5).round(),
+      storeyHeightM: p.number('model', 'storeyHeightM', 3.1),
+      designLoadKnm2: p.number('model', 'designLoadKnm2', 12.853),
     );
   }
-
-  /// The same model with the pads the app designed under it. Read-only for the
-  /// view: the footings are the project's own list, placed on this model's grid,
-  /// so the 3D screens can draw what the engine designed.
-  BuildingModel _withFootings(BuildingModel m) => BuildingModel(
-    xSpans: m.xSpans,
-    ySpans: m.ySpans,
-    designLoadKnm2: m.designLoadKnm2,
-    loads: m.loads,
-    floors: m.floors,
-    storeyHeightM: m.storeyHeightM,
-    walls: m.walls,
-    footings: modelFootings(m, FootingsProject.shared.design()),
-  );
 
   /// Writes a geometry change back to the project, so the model a screen draws
   /// and the model the project keeps are the same model.

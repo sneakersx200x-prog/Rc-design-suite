@@ -86,28 +86,6 @@ class FamilyVerdict {
 
   String get line => '${tr(word)} · $counts';
 
-  /// The counts a header strip shows when it is the first thing on a screen:
-  /// only the classes that carry something. A row of zeroes teaches nothing,
-  /// and CLEAN at 0 says less than its absence. The written line keeps all
-  /// four - a reader who needs the zeros is reading a report, not a header.
-  List<(String, int)> get nonZeroChips => [
-    for (final c in chips)
-      if (c.$2 > 0) c,
-  ];
-
-  /// What a header strip prints beside the total: the non-zero classes, and
-  /// nothing at all when one class holds every row - the word already names it
-  /// and the total already counts it, so a chip would repeat the total.
-  List<(String, int)> get headerChips {
-    final nonZero = nonZeroChips;
-    if (nonZero.length <= 1 &&
-        nonZero.isNotEmpty &&
-        nonZero.first.$2 == total) {
-      return const [];
-    }
-    return nonZero;
-  }
-
   /// The same counts as separate pairs, for a strip that must not let bidi put
   /// a number next to the wrong word.
   List<(String, int)> get chips => [
@@ -125,14 +103,9 @@ class FamilyVerdictStrip extends StatelessWidget {
     super.key,
     required this.verdict,
     required this.label,
-    this.hideZeroCounts = false,
   });
   final FamilyVerdict verdict;
   final String label;
-
-  /// Drop the classes at zero. Off by default: the strip is also used where a
-  /// zero is the point (no failure, and the reader has to see it).
-  final bool hideZeroCounts;
 
   @override
   Widget build(BuildContext context) {
@@ -177,8 +150,7 @@ class FamilyVerdictStrip extends StatelessWidget {
                     color: verdict.color,
                   ),
                 ),
-                for (final c
-                    in (hideZeroCounts ? verdict.headerChips : verdict.chips))
+                for (final c in verdict.chips)
                   Text(
                     '${c.$1}: ${c.$2}',
                     style: TextStyle(

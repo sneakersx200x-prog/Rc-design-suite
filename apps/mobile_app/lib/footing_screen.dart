@@ -16,8 +16,7 @@ import 'family_verdict.dart';
 import 'report/export_button.dart';
 import 'report/footing_pdf.dart';
 import 'footing_engine.dart';
-import 'footings_project.dart';
-import 'number_input.dart';
+import 'footing_workbook.dart';
 
 // ---- footings -------------------------------------------------------------
 // One row per footing, from the footing engine, which is rebuilt in the app and
@@ -32,22 +31,56 @@ class FootingScreen extends StatefulWidget {
 }
 
 class _FootingScreenState extends State<FootingScreen> {
-  /// The columns the app designs from. There is no file in this path: the
-  /// engineer's own table is the input, the engine is the calculation, and the
-  /// screen says which of the two it is showing.
-  final FootingsProject _project = FootingsProject.shared;
-  late FootingsDesign _design = _project.design();
+  FootingsDesign? _design;
+  String? _note;
   int _selected = 0;
   int _tab = 0;
 
-  void _redesign() {
+  /// The design is the file's, not a constant. Until the file is read there is
+  /// no design to show, and when no file is open the screen says so rather than
+  /// designing from a sample: a number nobody computed must not look computed.
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final file = await footingsFromWorkbook();
+    if (!mounted) return;
     setState(() {
-      _design = _project.design();
-      if (_selected >= _design.results.length) _selected = 0;
+      if (file == null) {
+        _note = 'مفيش ملف مفتوح. افتح شيت المشروع، وبعدها القواعد تتحسب منه.';
+        return;
+      }
+      if (file.inputs.isEmpty) {
+        _note = file.missing.isEmpty
+            ? 'الصفحة مفيهاش صفوف قواعد فعّالة (B = ١).'
+            : 'مفيش صف كامل. الخلايا الناقصة: ${file.missing.join('، ')}';
+        return;
+      }
+      _design = FootingsDesign(const FootingsConfig(), file.inputs);
+      _selected = _governing();
+      _note = file.missing.isEmpty
+          ? null
+          : 'صفوف ناقصة ومش داخلة التصميم: ${file.missing.join('، ')}';
     });
   }
 
-  FootingsDesign get design => _design;
+  FootingsDesign get design => _design!;
+
+  int _governing() {
+    var best = 0;
+    var worst = -1.0;
+    for (var i = 0; i < design.results.length; i++) {
+      final u = design.results[i].utilisation;
+      if (u > worst) {
+        worst = u;
+        best = i;
+      }
+    }
+    return best;
+  }
 
   FootingResult get _row => design.results[_selected];
 
@@ -56,13 +89,38 @@ class _FootingScreenState extends State<FootingScreen> {
     // The word at the top is the family's, not the selected row's: a family
     // that is OPEN must not wear REVIEW over it, and one that holds a failure
     // must not wear a clean word because the row on screen passed.
+    final loaded = _design;
+    if (loaded == null) {
+      return SheetScaffold(
+        title: 'Footings',
+        subtitle: 'FOOTINGS / ISOLATED',
+        stateWord: 'NO FILE',
+        stateColor: Sheet.p.muted,
+        tabs: const [],
+        tabIndex: 0,
+        onTab: (_) {},
+        children: [
+          const SizedBox(height: 24),
+          Text(
+            _note ?? 'جاري قراءة الملف',
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 13,
+              height: 1.6,
+              color: Sheet.p.ink,
+            ),
+          ),
+        ],
+      );
+    }
     final family = FamilyVerdict.of(design.results.map(_statusOf));
     return SheetScaffold(
       title: 'Footings',
       subtitle: 'FOOTINGS / ISOLATED',
       stateWord: family.word,
       stateColor: family.color,
-      tabs: const ['FOOTINGS', 'DETAIL', 'INPUTS'],
+      tabs: const ['FOOTINGS', 'DETAIL'],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
       actions: [
@@ -91,11 +149,21 @@ class _FootingScreenState extends State<FootingScreen> {
             revision: 'A',
             date: DateTime.now(),
             design: design,
+            his: hisFootings(),
             isDemo: isDemo,
+            hisSummary: const {
+              'area': 79.56,
+              'rc': 56.806,
+              'plain': 9.228,
+              'steel': 1.749,
+              'exc': 180.9,
+              'back': 112.873,
+              'form': 87.394,
+            },
           ).build(),
         ),
       ],
-      children: _tab == 0 ? _list() : (_tab == 1 ? _detail() : _inputs()),
+      children: _tab == 0 ? _list() : _detail(),
     );
   }
 
@@ -110,13 +178,9 @@ class _FootingScreenState extends State<FootingScreen> {
       // The family verdict, in four classes. Every footing here passes its
       // bearing check and none of them has a verified code model, so the family
       // is OPEN and not CLEAN: nothing failed, and nothing was proved either.
-      // The total and the classes that carry something. FAIL 0 · REVIEW 0 ·
-      // CLEAN 0 is a row of zeroes on the first line of the screen, and CLEAN
-      // is not a word the sheet uses.
       FamilyVerdictStrip(
         verdict: FamilyVerdict.of(rows.map(_statusOf)),
         label: '${rows.length} footings',
-        hideZeroCounts: true,
       ),
       for (var i = 0; i < rows.length; i++) _footingRow(i, rows[i]),
       const SizedBox(height: 14),
@@ -220,150 +284,6 @@ class _FootingScreenState extends State<FootingScreen> {
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  /// The inputs the design comes from: one row per column, each number the
-  /// engineer's own. A field that does not parse keeps the value it had and the
-  /// row says so rather than designing on a number nobody typed.
-  List<Widget> _inputs() {
-    final rows = _project.columns;
-    return [
-      SectionLabel(
-        trf('{0} COLUMNS', ['${rows.length}']),
-        trailing: tr('the design follows these'),
-      ),
-      const SizedBox(height: 8),
-      for (var i = 0; i < rows.length; i++) _inputRow(i, rows[i]),
-      const SizedBox(height: 10),
-      Text(
-        tr(
-          'The footing is designed here, from these numbers. No workbook is opened: '
-          'the engine is the calculation and this table is the input.',
-        ),
-        style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
-          fontSize: 9.5,
-          height: 1.45,
-          color: Sheet.p.muted,
-        ),
-      ),
-    ];
-  }
-
-  Widget _inputRow(int i, FootingColumn c) {
-    final r = i < _design.results.length ? _design.results[i] : null;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-      decoration: BoxDecoration(
-        color: Sheet.p.fill.withValues(alpha: 0.03),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Sheet.p.fill.withValues(alpha: 0.08)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Text(
-                c.code,
-                style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w700,
-                  color: Sheet.p.ink,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                tr(switch (c.type) {
-                  FootingType.interior => 'interior',
-                  FootingType.edge => 'edge',
-                  FootingType.corner => 'corner',
-                }),
-                style: TextStyle(fontSize: 9.5, color: Sheet.p.muted),
-              ),
-              const Spacer(),
-              if (r != null)
-                Text(
-                  '${r.sizeBM.toStringAsFixed(2)} \u00D7 '
-                  '${r.sizeLM.toStringAsFixed(2)} m  ·  '
-                  't ${r.thicknessMm.toStringAsFixed(0)} mm',
-                  style: TextStyle(
-                    fontFamily: 'Manrope',
-                    fontSize: 10,
-                    color: Sheet.p.inkSoft,
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Wrap(
-            spacing: 10,
-            runSpacing: 8,
-            children: [
-              _numField(tr('Pu kN'), c.puKN, (v) {
-                _project.update(i, puKN: v);
-                _redesign();
-              }),
-              _numField(tr('Mx kNm'), c.mxKNm, (v) {
-                _project.update(i, mxKNm: v);
-                _redesign();
-              }),
-              _numField(tr('My kNm'), c.myKNm, (v) {
-                _project.update(i, myKNm: v);
-                _redesign();
-              }),
-              _numField(tr('column b mm'), c.columnBMm, (v) {
-                _project.update(i, columnBMm: v);
-                _redesign();
-              }),
-              _numField(tr('column h mm'), c.columnHMm, (v) {
-                _project.update(i, columnHMm: v);
-                _redesign();
-              }),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// A number the engineer types. Arabic-Indic digits are the normal input on
-  /// his keyboard, so every field parses through parseNumber.
-  Widget _numField(String label, double value, ValueChanged<double> onValue) {
-    final text = value == value.roundToDouble()
-        ? value.toStringAsFixed(0)
-        : value.toString();
-    return SizedBox(
-      width: 92,
-      child: TextFormField(
-        initialValue: text,
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
-          fontSize: 12,
-          color: Sheet.p.ink,
-        ),
-        decoration: InputDecoration(
-          labelText: label,
-          isDense: true,
-          labelStyle: TextStyle(fontSize: 9, color: Sheet.p.muted),
-          border: const OutlineInputBorder(),
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 8,
-            vertical: 8,
-          ),
-        ),
-        onFieldSubmitted: (raw) {
-          final v = parseNumber(raw);
-          if (v != null) onValue(v);
-        },
       ),
     );
   }

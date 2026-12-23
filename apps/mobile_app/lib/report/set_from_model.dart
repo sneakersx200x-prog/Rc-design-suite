@@ -245,13 +245,14 @@ SetPdfReport setForModel(
         ),
       ReportMember(
         title: 'Footings',
-        count: 2,
+        count: 3,
         // One status per sheet, or the family count is a guess: page one is the
-        // model's footings, page two the governing one's depth and dowels. The
-        // parity sheet against his workbook is gone with the workbook reader.
+        // model's footings, page two is his parity case, and both carry the same
+        // REVIEW for the same reason.
         verdicts: const [
           'REVIEW: the footing model is not verified against a code clause',
           'ARITHMETIC: the governing footing depth and dowels, and this model summary',
+          'REVIEW: his own Footings sheet prints review OPEN and footing code/model OPEN',
         ],
         page: (f, doc, first, total) => [
           FootingPdfReport(
@@ -259,15 +260,52 @@ SetPdfReport setForModel(
             revision: revision,
             date: date,
             design: footingsForModel(model),
+            his: hisFootings(),
             isDemo: isDemo,
+            hisSummary: const {
+              'area': 79.56,
+              'rc': 56.806,
+              'plain': 9.228,
+              'steel': 1.749,
+              'exc': 180.9,
+              'back': 112.873,
+              'form': 87.394,
+            },
           ).page(f, doc, sheetNumber: first, sheetCount: total),
           FootingPdfReport(
             projectName: projectName,
             revision: revision,
             date: date,
             design: footingsForModel(model),
+            his: hisFootings(),
             isDemo: isDemo,
-          ).detailPage(f, doc, sheetNumber: first + 1, sheetCount: total),
+            hisSummary: const {
+              'area': 79.56,
+              'rc': 56.806,
+              'plain': 9.228,
+              'steel': 1.749,
+              'exc': 180.9,
+              'back': 112.873,
+              'form': 87.394,
+            },
+          ).hisPage(f, doc, sheetNumber: first + 1, sheetCount: total),
+          FootingPdfReport(
+            projectName: projectName,
+            revision: revision,
+            date: date,
+            design: footingsForModel(model),
+            his: hisFootings(),
+            isDemo: isDemo,
+            hisSummary: const {
+              'area': 79.56,
+              'rc': 56.806,
+              'plain': 9.228,
+              'steel': 1.749,
+              'exc': 180.9,
+              'back': 112.873,
+              'form': 87.394,
+            },
+          ).detailPage(f, doc, sheetNumber: first + 2, sheetCount: total),
         ],
       ),
       ReportMember(

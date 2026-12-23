@@ -499,38 +499,67 @@ const Map<String, String> _ar = {
   'NOT DESIGNED': 'غير مصمم',
   'NO BAR CALL': 'لا نداء حديد',
   'SAMPLE INPUT': 'مدخلات عينة',
-  'the app has no stair design, so there is no bar to count; his workbook designs stairs on tab 29 «السلالم Stairs», a real design sheet that cites 6-2-1-1-1, 6-2-1-2 and 6-2-1-3 (pages 6-3 to 6-7) and returns a verdict, so this is a gap in the app, not a feature the product never had': 'التطبيق ليس عنده تصميم سلالم، فلا يوجد سيخ يُعد؛ وشيته يصمم السلالم على تبويب \u206829\u2069 «السلالم Stairs»، ورقة تصميم حقيقية تستشهد بـ \u20686-2-1-1-1\u2069 و\u20686-2-1-2\u2069 و\u20686-2-1-3\u2069 (ص \u20686-3\u2069 إلى \u20686-7\u2069) وتخرج حكماً، فهذه ثغرة في التطبيق لا خاصية لم تكن في المنتج',
-  'A stair module would need four things the app does not have: the flight geometry, the loads, the design itself, and the bar layout rules.': 'موديول السلالم يحتاج أربعة أشياء ليست في التطبيق: هندسة القلبة، والأحمال، والتصميم نفسه، وقواعد توزيع الحديد.',
-  'A row that prints no number says which of these it is, in the label it carries:': 'السطر الذي لا يطبع رقماً يقول أي واحد من هؤلاء هو، في العلامة التي يحملها:',
-  'the app has no design for that element yet, and the row names the workbook tab where his does design it': 'التطبيق ليس عنده تصميم لهذا العنصر بعد، والسطر يسمّي ورقة الشيت التي يصممها عليها هو',
+  'At the code L_d the same bar needs {0} mm at eta 1.30 and has {1}: short {2} mm, so it needs a hook the app has not detailed: REVIEW.':
+      'بطول التماسك في الكود يحتاج نفس السيخ \u2068{0}\u2069 مم عند \u2068η 1.30\u2069 والمتاح \u2068{1}\u2069: ناقص \u2068{2}\u2069 مم، فهو يحتاج خطافاً لم يفصّله التطبيق: مراجعة.',
+  'At the code L_d the same bar needs {0} mm at eta 1.30 and has {1}, so it clears it.':
+      'بطول التماسك في الكود يحتاج نفس السيخ \u2068{0}\u2069 مم عند \u2068η 1.30\u2069 والمتاح \u2068{1}\u2069، فهو يجتازه.',
+  'the app has no stair design, so there is no bar to count; his workbook designs stairs on tab 29 «السلالم Stairs», a real design sheet that cites 6-2-1-1-1, 6-2-1-2 and 6-2-1-3 (pages 6-3 to 6-7) and returns a verdict, so this is a gap in the app, not a feature the product never had':
+      'التطبيق ليس عنده تصميم سلالم، فلا يوجد سيخ يُعد؛ وشيته يصمم السلالم على تبويب \u206829\u2069 «السلالم Stairs»، ورقة تصميم حقيقية تستشهد بـ \u20686-2-1-1-1\u2069 و\u20686-2-1-2\u2069 و\u20686-2-1-3\u2069 (ص \u20686-3\u2069 إلى \u20686-7\u2069) وتخرج حكماً، فهذه ثغرة في التطبيق لا خاصية لم تكن في المنتج',
+  'A stair module would need four things the app does not have: the flight geometry, the loads, the design itself, and the bar layout rules.':
+      'موديول السلالم يحتاج أربعة أشياء ليست في التطبيق: هندسة القلبة، والأحمال، والتصميم نفسه، وقواعد توزيع الحديد.',
+  'A row that prints no number says which of these it is, in the label it carries:':
+      'السطر الذي لا يطبع رقماً يقول أي واحد من هؤلاء هو، في العلامة التي يحملها:',
+  'the app has no design for that element yet, and the row names the workbook tab where his does design it':
+      'التطبيق ليس عنده تصميم لهذا العنصر بعد، والسطر يسمّي ورقة الشيت التي يصممها عليها هو',
   'neither product designs it, so there is no gap to close':
       'لا أحد من المنتجين يصممه، فلا توجد ثغرة تُغلق',
   'the element is designed, but its engine chooses no bar for that steel':
       'العنصر مصمم، لكن محركه لا يختار حديداً لهذا التسليح',
   'the element is designed from a sample or a default input, not from this building':
       'العنصر مصمم من مدخل عينة أو مدخل افتراضي، لا من هذا المبنى',
-  'None of these lengths carries an anchorage or a lap the app has not transcribed, and no count is typed in anywhere: each one comes from the element\'s own engine.': 'ولا طول من هذه الأطوال يحمل تثبيتاً أو تراكباً لم ينقله التطبيق، ولا عدد مكتوب بيد في أي مكان: كل واحد منها يأتي من محرك العنصر نفسه.',
-  'Link length: two sides each way inside a {0} mm cover, plus a 10 d hook at each end, the same rule the column engine uses for its stirrups.': 'طول الكانة: ضلعان في كل اتجاه داخل غطاء \u2068{0}\u2069 مم، زائد خطاف \u206810 d\u2069 في كل نهاية، وهي القاعدة نفسها التي يستخدمها محرك الأعمدة لكاناته.',
-  'The count is one column of this group: {0} bars on one face and {1} on the other, {2} in all.': 'العدد لعمود واحد من هذه المجموعة: \u2068{0}\u2069 سيخ على وجه و\u2068{1}\u2069 على الوجه الآخر، \u2068{2}\u2069 إجمالاً.',
-  'the engine sizes the top mesh by area only, {0} mm²/m, and chooses no bar and no spacing for it, so there is no count here': 'المحرك يقدر شبكة العلو بالمساحة فقط، \u2068{0}\u2069 مم²/م، ولا يختار لها سيخاً ولا مسافة، فلا يوجد عدد هنا',
-  'the engine sizes the transverse steel by area only, {0} mm²/m, and chooses no bar and no spacing, so there is no count here': 'المحرك يقدر الحديد العرضي بالمساحة فقط، \u2068{0}\u2069 مم²/م، ولا يختار سيخاً ولا مسافة، فلا يوجد عدد هنا',
-  'blocked on the wall chooser: it is being changed to a 125 mm floor with the diameter chosen from the area, so a bar call printed here today would change under it. The engine gives the steel each face ({0} mm²) and chooses no diameter and no spacing.': 'موقوف على منتقي الحوائط: يجري تغييره إلى حد أدنى \u2068125\u2069 مم مع اختيار القطر من المساحة، فأي نداء حديد يُطبع هنا اليوم سيتغير تحته. والمحرك يعطي الحديد لكل وجه (\u2068{0}\u2069 مم²) ولا يختار قطراً ولا مسافة.',
-  'The cap\'s bottom bars are counted in one direction only: the engine sizes one direction, and a second direction would be a number this file invented.': 'حديد القاع محسوب في اتجاه واحد فقط: المحرك يصمم اتجاهاً واحداً، واتجاه ثانٍ سيكون رقماً من تأليف هذا الملف.',
-  'The top marks are two strips, one at each support the bars serve, so the count of a top row is the strip count times two.': 'حديد العلو شريحتان، واحدة عند كل ركيزة يخدمها الحديد، فعدد سطر العلو ضعف عدد الشرائح.',
-  'This cap is the app\'s sample input, not a cap in the building: the app has no pile-cap geometry from the model yet, so these bars are the engine\'s answer for that sample and do not pass for the building\'s own.': 'هذه القاعدة مدخل عينة داخل التطبيق، لا قاعدة في المبنى: التطبيق ليس عنده هندسة قاعدة خازوقية من الموديل بعد، فهذا الحديد جواب المحرك عن تلك العينة ولا يصلح أن يمر كأنه حديد المبنى.',
-  'neither product designs a tank: his workbook has no tank design sheet at all, only an isolated calculator inside tab 23 «Engineering Formula Library» whose own header says it reads from and feeds nothing (tab 26 «Chart» displays it and tab 16 «القطاعات Sections» draws it). There is nothing to schedule in either product, and no number is invented for it': 'لا أحد من المنتجين يصمم خزاناً: شيت المستخدم ليس فيه ورقة تصميم خزان أصلاً، بل حاسبة منفصلة داخل تبويب \u206823\u2069 «Engineering Formula Library» ورأسها نفسه يقول إنها تقرأ من غيرها ولا تغذي شيئاً (تبويب \u206826\u2069 «Chart» يعرضها وتبويب \u206816\u2069 «القطاعات Sections» يرسمها). فلا شيء يُجدول في أي من المنتجين، ولا يُؤلف له رقم.',
-  'the wall design produced no steel area, so there is nothing to count; the row is blocked on the wall chooser as well': 'تصميم الحافة لم ينتج مساحة حديد، فلا يوجد ما يُعد؛ والسطر موقوف على منتقي الحوائط كذلك',
-  'the app has no hollow-block slab design yet, so there is nothing to count; his workbook designs it on tab 6 «البلاطات Slabs», one of the four slab systems it branches on, so this is a gap in the app, not a feature the product never had': 'التطبيق ليس عنده تصميم بلاطة هولوك بلوك بعد، فلا يوجد ما يُعد؛ وشيته يصممها على تبويب \u20686\u2069 «البلاطات Slabs»، وهي واحدة من أربعة أنظمة بلاطات يتفرع عليها، فهذه ثغرة في التطبيق لا خاصية لم تكن في المنتج',
-  'the app has no waffle slab design yet, so there is nothing to count; his workbook designs it on tab 6 «البلاطات Slabs», one of the four slab systems it branches on, so this is a gap in the app, not a feature the product never had': 'التطبيق ليس عنده تصميم بلاطة وافل بعد، فلا يوجد ما يُعد؛ وشيته يصممها على تبويب \u20686\u2069 «البلاطات Slabs»، وهي واحدة من أربعة أنظمة بلاطات يتفرع عليها، فهذه ثغرة في التطبيق لا خاصية لم تكن في المنتج',
-  'the app has no slab panel design yet for this panel, so there is nothing to count; his workbook designs slab systems on {0}, so this is a gap in the app': 'التطبيق ليس عنده تصميم بلاطة لهذه اللوحة بعد، فلا يوجد ما يُعد؛ وشيته يصمم أنظمة البلاطات على {0}، فهذه ثغرة في التطبيق',
+  'None of these lengths carries an anchorage or a lap the app has not transcribed, and no count is typed in anywhere: each one comes from the element\'s own engine.':
+      'ولا طول من هذه الأطوال يحمل تثبيتاً أو تراكباً لم ينقله التطبيق، ولا عدد مكتوب بيد في أي مكان: كل واحد منها يأتي من محرك العنصر نفسه.',
+  'Link length: two sides each way inside a {0} mm cover, plus a 10 d hook at each end, the same rule the column engine uses for its stirrups.':
+      'طول الكانة: ضلعان في كل اتجاه داخل غطاء \u2068{0}\u2069 مم، زائد خطاف \u206810 d\u2069 في كل نهاية، وهي القاعدة نفسها التي يستخدمها محرك الأعمدة لكاناته.',
+  'The count is one column of this group: {0} bars on one face and {1} on the other, {2} in all.':
+      'العدد لعمود واحد من هذه المجموعة: \u2068{0}\u2069 سيخ على وجه و\u2068{1}\u2069 على الوجه الآخر، \u2068{2}\u2069 إجمالاً.',
+  'the engine sizes the top mesh by area only, {0} mm²/m, and chooses no bar and no spacing for it, so there is no count here':
+      'المحرك يقدر شبكة العلو بالمساحة فقط، \u2068{0}\u2069 مم²/م، ولا يختار لها سيخاً ولا مسافة، فلا يوجد عدد هنا',
+  'the engine sizes the transverse steel by area only, {0} mm²/m, and chooses no bar and no spacing, so there is no count here':
+      'المحرك يقدر الحديد العرضي بالمساحة فقط، \u2068{0}\u2069 مم²/م، ولا يختار سيخاً ولا مسافة، فلا يوجد عدد هنا',
+  'blocked on the wall chooser: it is being changed to a 125 mm floor with the diameter chosen from the area, so a bar call printed here today would change under it. The engine gives the steel each face ({0} mm²) and chooses no diameter and no spacing.':
+      'موقوف على منتقي الحوائط: يجري تغييره إلى حد أدنى \u2068125\u2069 مم مع اختيار القطر من المساحة، فأي نداء حديد يُطبع هنا اليوم سيتغير تحته. والمحرك يعطي الحديد لكل وجه (\u2068{0}\u2069 مم²) ولا يختار قطراً ولا مسافة.',
+  'The cap\'s bottom bars are counted in one direction only: the engine sizes one direction, and a second direction would be a number this file invented.':
+      'حديد القاع محسوب في اتجاه واحد فقط: المحرك يصمم اتجاهاً واحداً، واتجاه ثانٍ سيكون رقماً من تأليف هذا الملف.',
+  'The top marks are two strips, one at each support the bars serve, so the count of a top row is the strip count times two.':
+      'حديد العلو شريحتان، واحدة عند كل ركيزة يخدمها الحديد، فعدد سطر العلو ضعف عدد الشرائح.',
+  'This cap is the app\'s sample input, not a cap in the building: the app has no pile-cap geometry from the model yet, so these bars are the engine\'s answer for that sample and do not pass for the building\'s own.':
+      'هذه القاعدة مدخل عينة داخل التطبيق، لا قاعدة في المبنى: التطبيق ليس عنده هندسة قاعدة خازوقية من الموديل بعد، فهذا الحديد جواب المحرك عن تلك العينة ولا يصلح أن يمر كأنه حديد المبنى.',
+  'neither product designs a tank: his workbook has no tank design sheet at all, only an isolated calculator inside tab 23 «Engineering Formula Library» whose own header says it reads from and feeds nothing (tab 26 «Chart» displays it and tab 16 «القطاعات Sections» draws it). There is nothing to schedule in either product, and no number is invented for it':
+      'لا أحد من المنتجين يصمم خزاناً: شيت المستخدم ليس فيه ورقة تصميم خزان أصلاً، بل حاسبة منفصلة داخل تبويب \u206823\u2069 «Engineering Formula Library» ورأسها نفسه يقول إنها تقرأ من غيرها ولا تغذي شيئاً (تبويب \u206826\u2069 «Chart» يعرضها وتبويب \u206816\u2069 «القطاعات Sections» يرسمها). فلا شيء يُجدول في أي من المنتجين، ولا يُؤلف له رقم.',
+  'the wall design produced no steel area, so there is nothing to count; the row is blocked on the wall chooser as well':
+      'تصميم الحافة لم ينتج مساحة حديد، فلا يوجد ما يُعد؛ والسطر موقوف على منتقي الحوائط كذلك',
+  'the app has no hollow-block slab design yet, so there is nothing to count; his workbook designs it on tab 6 «البلاطات Slabs», one of the four slab systems it branches on, so this is a gap in the app, not a feature the product never had':
+      'التطبيق ليس عنده تصميم بلاطة هولوك بلوك بعد، فلا يوجد ما يُعد؛ وشيته يصممها على تبويب \u20686\u2069 «البلاطات Slabs»، وهي واحدة من أربعة أنظمة بلاطات يتفرع عليها، فهذه ثغرة في التطبيق لا خاصية لم تكن في المنتج',
+  'the app has no waffle slab design yet, so there is nothing to count; his workbook designs it on tab 6 «البلاطات Slabs», one of the four slab systems it branches on, so this is a gap in the app, not a feature the product never had':
+      'التطبيق ليس عنده تصميم بلاطة وافل بعد، فلا يوجد ما يُعد؛ وشيته يصممها على تبويب \u20686\u2069 «البلاطات Slabs»، وهي واحدة من أربعة أنظمة بلاطات يتفرع عليها، فهذه ثغرة في التطبيق لا خاصية لم تكن في المنتج',
+  'the app has no slab panel design yet for this panel, so there is nothing to count; his workbook designs slab systems on {0}, so this is a gap in the app':
+      'التطبيق ليس عنده تصميم بلاطة لهذه اللوحة بعد، فلا يوجد ما يُعد؛ وشيته يصمم أنظمة البلاطات على {0}، فهذه ثغرة في التطبيق',
   'Pile cap': 'قاعدة خازوقية',
-  'Punching: {0} governs, {1} N/mm² against 4-46-a {2} and 4-46-b {3}.': 'الاختراق: \u2068{0}\u2069 هو الحاكم، \u2068{1}\u2069 نيوتن/مم² مقابل \u20684-46-a\u2069 \u2068{2}\u2069 و\u20684-46-b\u2069 \u2068{3}\u2069.',
-  '{0} mm, set by {1}; punching would have needed {2}, one-way shear {3} and flexure {4}.': 'السماكة \u2068{0}\u2069 مم، حددها {1}؛ والاختراق كان يحتاج \u2068{2}\u2069، والقص باتجاه واحد \u2068{3}\u2069، والانحناء \u2068{4}\u2069.',
-  'The steel is the minimum, {0} mm² each way; bending asked for less.': 'الحديد هو الحد الأدنى، \u2068{0}\u2069 مم² في كل اتجاه؛ والانحناء طلب أقل.',
-  'The steel comes from bending: {0} mm² in B and {1} in L, against the minimum {2}.': 'الحديد من الانحناء: \u2068{0}\u2069 مم² في اتجاه \u2068B\u2069 و\u2068{1}\u2069 في اتجاه \u2068L\u2069، مقابل الحد الأدنى \u2068{2}\u2069.',
-  'Anchorage: the engine needs {0} mm and has {1} mm, so the bottom bars are straight.': 'التثبيت: المحرك يحتاج \u2068{0}\u2069 مم والمتاح \u2068{1}\u2069 مم، فحديد القاع مستقيم.',
-  'Clear spacing {0} mm between the bottom bars; crack width {1} against {2}.': 'الفراغ الصافي \u2068{0}\u2069 مم بين حديد القاع؛ وعرض الشرخ \u2068{1}\u2069 مقابل \u2068{2}\u2069.',
-  'A row that prints no number says why where the number would be, and which of three things it is: NOT DESIGNED means the app has no design for that element yet (the row names the workbook tab where his does design it, unless neither product does); NO BAR CALL means the element is designed but its engine chooses no bar for that steel; SAMPLE INPUT means the element is designed from a sample or a default input rather than from this building. None of these lengths carries an anchorage or a lap the app has not transcribed, and no count is typed in anywhere: each one is the element\'s own engine\'s.': 'السطر الذي لا يطبع رقماً يقول السبب مكان الرقم، ويقول أي واحد من ثلاثة هو: «غير مصمم» يعني أن التطبيق ليس عنده تصميم لهذا العنصر بعد (والسطر يسمّي ورقة الشيت التي يصممها عليها هو، إلا إذا لم يكن أي من المنتجين يصممها)؛ «لا نداء حديد» يعني أن العنصر مصمم لكن محركه لا يختار حديداً لهذا التسليح؛ «مدخلات عينة» يعني أن العنصر مصمم من مدخل عينة أو مدخل افتراضي لا من هذا المبنى. ولا طول من هذه الأطوال يحمل تثبيتاً أو تراكباً لم ينقله التطبيق، ولا عدد مكتوب بيد في أي مكان: كل واحد منها من محرك العنصر نفسه.',
+  'Punching: {0} governs, {1} N/mm² against 4-46-a {2} and 4-46-b {3}.':
+      'الاختراق: \u2068{0}\u2069 هو الحاكم، \u2068{1}\u2069 نيوتن/مم² مقابل \u20684-46-a\u2069 \u2068{2}\u2069 و\u20684-46-b\u2069 \u2068{3}\u2069.',
+  '{0} mm, set by {1}; punching would have needed {2}, one-way shear {3} and flexure {4}.':
+      'السماكة \u2068{0}\u2069 مم، حددها {1}؛ والاختراق كان يحتاج \u2068{2}\u2069، والقص باتجاه واحد \u2068{3}\u2069، والانحناء \u2068{4}\u2069.',
+  'The steel is the minimum, {0} mm² each way; bending asked for less.':
+      'الحديد هو الحد الأدنى، \u2068{0}\u2069 مم² في كل اتجاه؛ والانحناء طلب أقل.',
+  'The steel comes from bending: {0} mm² in B and {1} in L, against the minimum {2}.':
+      'الحديد من الانحناء: \u2068{0}\u2069 مم² في اتجاه \u2068B\u2069 و\u2068{1}\u2069 في اتجاه \u2068L\u2069، مقابل الحد الأدنى \u2068{2}\u2069.',
+  'Anchorage: the engine needs {0} mm and has {1} mm, so the bottom bars are straight.':
+      'التثبيت: المحرك يحتاج \u2068{0}\u2069 مم والمتاح \u2068{1}\u2069 مم، فحديد القاع مستقيم.',
+  'Clear spacing {0} mm between the bottom bars; crack width {1} against {2}.':
+      'الفراغ الصافي \u2068{0}\u2069 مم بين حديد القاع؛ وعرض الشرخ \u2068{1}\u2069 مقابل \u2068{2}\u2069.',
+  'A row that prints no number says why where the number would be, and which of three things it is: NOT DESIGNED means the app has no design for that element yet (the row names the workbook tab where his does design it, unless neither product does); NO BAR CALL means the element is designed but its engine chooses no bar for that steel; SAMPLE INPUT means the element is designed from a sample or a default input rather than from this building. None of these lengths carries an anchorage or a lap the app has not transcribed, and no count is typed in anywhere: each one is the element\'s own engine\'s.':
+      'السطر الذي لا يطبع رقماً يقول السبب مكان الرقم، ويقول أي واحد من ثلاثة هو: «غير مصمم» يعني أن التطبيق ليس عنده تصميم لهذا العنصر بعد (والسطر يسمّي ورقة الشيت التي يصممها عليها هو، إلا إذا لم يكن أي من المنتجين يصممها)؛ «لا نداء حديد» يعني أن العنصر مصمم لكن محركه لا يختار حديداً لهذا التسليح؛ «مدخلات عينة» يعني أن العنصر مصمم من مدخل عينة أو مدخل افتراضي لا من هذا المبنى. ولا طول من هذه الأطوال يحمل تثبيتاً أو تراكباً لم ينقله التطبيق، ولا عدد مكتوب بيد في أي مكان: كل واحد منها من محرك العنصر نفسه.',
   'Reports': 'التقارير',
   'Steel': 'الحديد',
   'Thickness  t': 'السماكة  t',
@@ -614,20 +643,6 @@ const Map<String, String> _ar = {
       'فحوص القص وحديد الجانب كما يذكرها الشيت',
   'DESIGN': 'التصميم',
   'BARS': 'الأسياخ',
-  'The cap is designed here, from these numbers. No workbook is opened: '
-          'the engine is the calculation and this table is the input.':
-      'الهامة بتتحسب هنا، من الأرقام دي. مفيش ملف بيتفتح: المحرك هو الحساب والجدول ده هو المدخل.',
-  'The footing is designed here, from these numbers. No workbook is opened: '
-          'the engine is the calculation and this table is the input.':
-      'القاعدة بتتحسب هنا، من الأرقام دي. مفيش ملف بيتفتح: المحرك هو الحساب والجدول ده هو المدخل.',
-  'The footing is designed here, from these numbers. No workbook is opened: '
-          'the engine is the calculation and this table is the input. ':
-      'القاعدة بتتحسب هنا، من الأرقام دي. مفيش ملف بيتفتح: المحرك هو الحساب والجدول ده هو المدخل.',
-  'Q max against Q allowable. The allowable is a geotechnical input.':
-      'أقصى حمل على الخازوق مقابل الحمل المسموح. المسموح مدخل جيوتقني.',
-  'Section at {0} mm from the cap edge; the cap is square so both axes give the same figure.': 'القطاع على {0} مم من حرف الهامة؛ الهامة مربعة فال اتجاهين بيدوا نفس الرقم.',
-  'cl 7-3-7-1 floor against the clear spacing provided, and the spacing clears it. No code maximum applies; the crack check holds the upper side.': 'حد ٧-٣-٧-١ للتباعد الصافي، والتباعد عدّاه. مفيش حد أقصى في الكود؛ فحص الشروخ هو اللي بيمسك الناحية التانية.',
-  'The tightest number on this cap, and what decides the bar size. The margin to the limit is what is left above it.': 'أضيق رقم في الهامة، وهو اللي بيحدد قطر السيخ. الهامش فوق الحد هو اللي فاضل.',
   'Bar lengths stop at the support: anchorage and lap are not added, because his Ld table is not transcribed yet. They are not guessed.': 'أطوال الأسياخ تتوقف عند الركيزة: التثبيت والتراكب غير مضافين، لأن جدول Ld لم يُنقل بعد. وليست مُخمَّنة.',
   'The moments are the elastic solution for this line: three-moment equation over its own spans, end supports pinned. The section is chosen here by the app from those moments, using his workbook\\\'s own flexure and shear formulas.': 'العزوم هي الحل المرن لهذا الخط: معادلة الثلاث عزوم على بحوره، والركائز الطرفية مفصلية. والمقطع يختاره التطبيق من هذه العزوم بمعادلات الشيت نفسه للانحناء والقص.',
   'No file is needed for this list. The load is the panel reduction for the slab plus the ': 'هذه القائمة لا تحتاج ملفاً. الحمل هو تخفيض البلاطة للبلاطة زائد ما يضيفه كل خط كمرة من وزنه وحمله.',
@@ -872,33 +887,6 @@ const Map<String, String> _ar = {
   // About
   'RC Design Suite · ECP 203 / 2025':
       'RC Design Suite · الكود المصري 203 / 2025',
-  // The update notice. It is the one screen the app puts in front of
-  // everything else, so it says which build is on the phone, which one it
-  // wants, and what the phone is doing about it right now.
-  'Update required': 'تحديث مطلوب',
-  'Installed': 'المثبَّت عندك',
-  'Newest release': 'أحدث إصدار',
-  'A newer release is published. The app downloads it and opens the install screen.':
-      'نزل إصدار أحدث من التطبيق. التطبيق ينزّله ويفتح شاشة التثبيت.',
-  'Downloading the update…': 'بيتنزّل التحديث…',
-  'The update is downloaded. Install it to finish.':
-      'التحديث اتنزّل. ثبّته عشان يخلص.',
-  'Android needs your permission once: allow this app to install apps, then come back and press Install.': 'أندرويد محتاج إذن منك مرة واحدة: اسمح للتطبيق إنه يثبّت تطبيقات، وبعدين ارجع واضغط تثبيت.',
-  'The update did not finish.': 'التحديث ما كمّلش.',
-  'Download update': 'تحميل التحديث',
-  'Downloading…': 'بيتنزّل…',
-  'Install': 'تثبيت',
-  'Open settings': 'فتح الإعدادات',
-  'Retry': 'إعادة المحاولة',
-  'Later': 'لاحقاً',
-  'Starting the download…': 'بيبدأ التنزيل…',
-  'The download did not finish.': 'التنزيل ما كمّلش.',
-  'The update is downloaded, but the phone did not open the install screen.':
-      'التحديث اتنزّل، بس الموبايل مافتحش شاشة التثبيت.',
-  'No connection.': 'مفيش اتصال بالنت.',
-  'The release file is not there.': 'ملف الإصدار مش موجود.',
-  'No room on the phone for it.': 'مفيش مساحة على الموبايل.',
-  'The server answered with an error.': 'السيرفر رد بخطأ.',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

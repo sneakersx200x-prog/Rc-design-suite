@@ -49,8 +49,6 @@ class FootingsConfig {
     this.coverMm = 50,
     this.columnBarMm = 16,
     this.footingBarMm = 16,
-    // 40 phi, cl. 4-2-5-1-ج p 4-51: the code floor for a ribbed bar in
-    // compression. Not a tunable: it is the clause.
     this.dowelCompressionFactor = 40,
     this.dowelTensionFactor = 50,
     this.slabK = 0.6,
@@ -206,10 +204,6 @@ class FootingResult {
     required this.dowelCompressionMm,
     required this.dowelTensionMm,
     required this.thicknessGoverns,
-    required this.depthPunchMm,
-    required this.depthShearMm,
-    required this.depthFlexureMm,
-    required this.anchorageMm,
     required this.steelGovernsB,
     required this.steelGovernsL,
     required this.columnBMm,
@@ -282,11 +276,6 @@ class FootingResult {
   /// Which of the four requirements set the thickness.
   final String thicknessGoverns;
 
-  /// The three depths the design demanded, and the dowel anchorage, so a report
-  /// can say which requirement set the thickness instead of claiming a depth
-  /// check did when the anchorage is what governed.
-  final double depthPunchMm, depthShearMm, depthFlexureMm, anchorageMm;
-
   /// True when the bending requirement exceeded the minimum in that direction.
   final bool steelGovernsB;
   final bool steelGovernsL;
@@ -313,11 +302,7 @@ class FootingResult {
   bool get fullContact => minGrossPressure >= -1e-6;
   bool get pressureWithinAllowable => utilisation <= 1.0001;
 
-  /// The item ج floor of cl. 4-2-5-1, p 4-51: 40 phi of the bar, or 300 mm,
-  /// whichever is greater, for a ribbed bar in compression as well as in
-  /// tension. Nothing shortens it - a hook takes no reduction in compression
-  /// (Table 4-7, alpha 1.00) and the Eq 4-66 route comes out shorter at the
-  /// diameters used here, so the floor governs.
+  /// The item ج floor: 40 phi of the footing bar, or 300 mm, for deformed bars.
   double get embedmentFloorMm => math.max(40 * footingBarMm, 300);
   bool get embedmentFloorMet => availableEmbedmentMm >= embedmentFloorMm;
   bool get tensionRouteMet => availableEmbedmentMm >= dowelTensionMm;
@@ -612,10 +597,6 @@ class FootingsDesign {
       availableEmbedmentMm: math.min(cantB, cantL) * 1000 - c.coverMm,
       dowelCompressionMm: c.dowelCompressionMm,
       dowelTensionMm: c.dowelTensionMm,
-      depthPunchMm: dPunch,
-      depthShearMm: dShear,
-      depthFlexureMm: dFlexure,
-      anchorageMm: anchorage,
       thicknessGoverns: _thicknessGoverns(
         dPunch,
         dShear,

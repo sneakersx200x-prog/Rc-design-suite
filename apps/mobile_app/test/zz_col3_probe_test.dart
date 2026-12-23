@@ -6,6 +6,7 @@ import 'package:astruct/column_engine.dart';
 void main() {
   test('cap, bars, sections at k=2.2', () {
     final base = convergeColumns(BuildingModel());
+    final byCode = {for (final g in base.design.groups) g.code: g};
     var maxRatio = 0.0;
     String maxCode = '';
     var maxBar = 0.0;
@@ -19,10 +20,8 @@ void main() {
       }
       if (g.barDiaMm > maxBar) maxBar = g.barDiaMm;
     }
-    print(
-      'MAXRHO ${(maxRatio * 100).toStringAsFixed(2)}% on $maxCode cap=4% '
-      'maxBar=${maxBar.toStringAsFixed(0)}mm',
-    );
+    print('MAXRHO ${(maxRatio * 100).toStringAsFixed(2)}% on $maxCode cap=4% '
+        'maxBar=${maxBar.toStringAsFixed(0)}mm');
 
     final k22 = convergeColumns(
       BuildingModel(),
@@ -37,14 +36,10 @@ void main() {
       if (b.bMm != g.bMm || b.hMm != g.hMm) {
         moved++;
         if (ex.length < 4) {
-          ex.add(
-            '${g.code} ${g.bMm.toStringAsFixed(0)}->${b.bMm.toStringAsFixed(0)}',
-          );
+          ex.add('${g.code} ${g.bMm.toStringAsFixed(0)}->${b.bMm.toStringAsFixed(0)}');
         }
       }
     }
-    print(
-      'K22 sections moved $moved of ${base.design.groups.length}: ${ex.join(", ")}',
-    );
+    print('K22 sections moved $moved of ${base.design.groups.length}: ${ex.join(", ")}');
   });
 }

@@ -73,17 +73,12 @@ class _PlanScreenState extends State<PlanScreen> {
         .map((c) => parseNumber(c.text) ?? 0)
         .where((v) => v > 0)
         .toList();
-    // The app's own model, with the pads the footings engine designed under it,
-    // rather than a second model built from these fields. The 3D tab on this
-    // screen was drawing a building with no footings because it never asked.
-    final appModel = AppState.instance.model;
     return BuildingModel(
       xSpans: xs.isEmpty ? const [5] : xs,
       ySpans: ys.isEmpty ? const [6] : ys,
       designLoadKnm2: _designLoad,
       floors: int.tryParse(_floors.text.trim()) ?? 1,
       storeyHeightM: parseNumber(_storey.text) ?? 3.1,
-      footings: appModel.footings,
     );
   }
 

@@ -185,10 +185,7 @@ class _WallsScreenState extends State<WallsScreen> {
   void initState() {
     super.initState();
     final held = widget.walls ?? projectWalls();
-    // No walls in the project means no walls on the screen. The demo set used
-    // to stand here and was designed and printed as if it were his building;
-    // four walls with one deliberate missing input is not an empty project.
-    _walls = [...(held ?? const <WallInput>[])];
+    _walls = [...(held ?? demoWalls)];
     _isDemo = held == null;
     _rows = designWalls(_walls, _config);
     // Open on the wall that needs attention first: a failure, then a review,

@@ -3,24 +3,24 @@ import 'package:material_ui/material_ui.dart';
 import 'app_state.dart';
 import 'bar_schedules.dart';
 import 'combined_footing_engine.dart';
-import 'combined_footing_project.dart';
 import 'design/bar_schedule_table.dart';
 import 'design/sheet_scaffold.dart';
-import 'design/tokens.dart';
-import 'l10n.dart';
-import 'number_input.dart';
 import 'report/combined_footing_pdf.dart';
 import 'report/export_button.dart';
+import 'design/sheet_stored_values.dart';
+import 'design/tokens.dart';
+import 'eval/value.dart';
+import 'eval/workbook_service.dart';
+import 'l10n.dart';
 
 // ---- combined footing -----------------------------------------------------
-// One footing under two columns, designed by the app's own engine from the
-// engineer's numbers: geometry and centroid, the bearing pressure, the rigidity
-// gate that decides whether a linear pressure may be used, the ultimate
-// pressure, shear, punching, flexure and the strap beam when one is needed.
+// His Combined Footing sheet is one design, not a table: the value in column C,
+// the unit in D, and his own description in E. So this screen is that sheet,
+// section by section, every number labelled with the cell it came from.
 //
-// The sheet this was ported from printed one number per cell and the screen
-// used to be a reader of those cells. It is not any more: nothing here is read
-// from a file, and every figure is the engine's.
+// The app has no combined-footing calculation of its own. Nothing here is
+// worked out by the app, and the screen says so rather than leaving a reader to
+// assume the numbers are ours.
 class CombinedFootingScreen extends StatefulWidget {
   const CombinedFootingScreen({super.key});
 
@@ -29,38 +29,54 @@ class CombinedFootingScreen extends StatefulWidget {
 }
 
 class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
-  final CombinedFootingProject _project = CombinedFootingProject.shared;
-  late CombinedFootingDesign _d = _project.design();
-  int _tab = 0;
+  static const String sheetName = 'قاعدة مشتركة Combined Footing';
 
-  CombinedFootingInput get input => _project.input;
+  String _verdict = '';
+  String _verdictLabel = '';
+  bool _loaded = false;
 
-  void _set(CombinedFootingInput next) {
-    _project.update(next);
-    setState(() => _d = _project.design());
+  @override
+  void initState() {
+    super.initState();
+    _load();
   }
 
-  bool get _fails =>
-      _d.utilisation > 1 ||
-      _d.shearRatioLongitudinal > 1 ||
-      _d.shearRatioTransverse > 1 ||
-      _d.punchingRatio > 1;
+  Future<void> _load() async {
+    try {
+      final wb = await WorkbookService.load(only: {sheetName});
+      final cells = wb.sheet(sheetName);
+      final v = cells['C4']?.cached;
+      final l = cells['B5']?.cached;
+      if (!mounted) return;
+      setState(() {
+        _verdict = v != null && v.k == VK.str ? (v.s ?? '') : '';
+        _verdictLabel = l != null && l.k == VK.str ? (l.s ?? '') : '';
+        _loaded = true;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _loaded = true);
+    }
+  }
 
-  Color get _tone => _fails ? Sheet.p.fail : Sheet.p.review;
-  String get _word => _fails ? 'FAIL' : 'REVIEW';
-
-  String _f(double v, [int places = 1]) => v.toStringAsFixed(places);
+  /// His word decides the colour. Nothing is a pass unless the sheet says so.
+  Color get _tone {
+    final v = _verdict.toUpperCase();
+    if (v.startsWith('PASS')) return MColors.blue500;
+    if (v.startsWith('FAIL')) return Sheet.p.fail;
+    return Sheet.p.review;
+  }
 
   @override
   Widget build(BuildContext context) {
     return SheetScaffold(
       title: 'Combined footing',
-      subtitle: 'OWN DESIGN',
-      stateWord: _word,
+      subtitle: 'FOOTINGS / COMBINED',
+      stateWord: _verdict.isEmpty ? 'REVIEW' : _verdict,
       stateColor: _tone,
-      tabs: const ['DESIGN', 'INPUTS'],
-      tabIndex: _tab,
-      onTab: (i) => setState(() => _tab = i),
+      tabs: const ['DESIGN'],
+      tabIndex: 0,
+      onTab: (_) {},
       actions: [
         ExportPdfButton(
           member: 'Combined footing',
@@ -69,377 +85,228 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
             projectName: name,
             revision: 'A',
             date: DateTime.now(),
-            design: CombinedFootingDesign(input),
+            design: CombinedFootingDesign(const CombinedFootingInput()),
             isDemo: isDemo,
           ).build(),
         ),
       ],
-      children: _tab == 0 ? _design() : _inputs(),
-    );
-  }
-
-  List<Widget> _design() {
-    final d = _d;
-    return [
-      const SectionLabel('BEARING', trailing: 'OWN ENGINE'),
-      const SizedBox(height: 6),
-      SheetValue(
-        label: 'Sum of service loads',
-        value: _f(d.sumServiceKn, 0),
-        unit: 'kN',
-      ),
-      SheetValue(
-        label: 'Resultant from column 1',
-        value: _f(d.resultantFromC1Mm, 0),
-        unit: 'mm',
-      ),
-      SheetValue(
-        label: 'Required area',
-        value: _f(d.requiredAreaM2, 2),
-        unit: 'm²',
-      ),
-      SheetValue(
-        label: 'Required length',
-        value: _f(d.requiredLengthMm, 0),
-        unit: 'mm',
-      ),
-      SheetValue(
-        label: 'Adopted length',
-        value: _f(d.lengthMm, 0),
-        unit: 'mm',
-        note: 'rounded up to 50 mm, width ${_f(d.i.widthMm, 0)} mm',
-      ),
-      SheetValue(
-        label: 'Footing self weight',
-        value: _f(d.selfWeightKn, 0),
-        unit: 'kN',
-      ),
-      SheetValue(
-        label: 'Total service load',
-        value: _f(d.totalServiceKn, 0),
-        unit: 'kN',
-      ),
-      SheetValue(
-        label: 'Overhang a1 / a2',
-        value: '${_f(d.a1Mm, 0)} / ${_f(d.a2Mm, 0)}',
-        unit: 'mm',
-      ),
-      SheetValue(
-        label: 'Eccentricity',
-        value: _f(d.eccentricityMm, 0),
-        unit: 'mm',
-      ),
-      SheetValue(
-        label: 'Pressure average',
-        value: _f(d.qAvgKnm2, 1),
-        unit: 'kN/m²',
-      ),
-      SheetValue(
-        label: 'Pressure max / min',
-        value: '${_f(d.qMaxKnm2, 1)} / ${_f(d.qMinKnm2, 1)}',
-        unit: 'kN/m²',
-      ),
-      SheetValue(
-        label: 'q max / q allowable',
-        value: _f(d.utilisation, 3),
-        unit: '',
-        note: 'allowable ${_f(d.i.qAllKnm2, 0)} kN/m²',
-      ),
-      const SizedBox(height: 16),
-      const SectionLabel('RIGIDITY', trailing: 'cl 6-7-3-2'),
-      const SizedBox(height: 6),
-      SheetValue(
-        label: 'Inertia per metre',
-        value: _f(d.inertiaPerM, 4),
-        unit: 'm⁴/m',
-        note: 't³ over 12 on a metre strip',
-      ),
-      SheetValue(
-        label: 'Relative stiffness K_r',
-        value: _f(d.relativeStiffnessKr, 3),
-        unit: '',
-        note: 'rigid needs K_r of at least 0.050 and the adjacent spacing under the span limit',
-      ),
-      SheetValue(label: 'β', value: _f(d.betaPerM, 4), unit: '1/mm'),
-      SheetValue(
-        label: 'Span limit 1.75 / β',
-        value: _f(d.spanLimitMm, 0),
-        unit: 'mm',
-      ),
-      SheetValue(
-        label: 'Adjacent spacing',
-        value: _f(d.adjacentSpacingMm, 0),
-        unit: 'mm',
-      ),
-      SheetValue(
-        label: 'Linear pressure allowed',
-        value: d.rigid ? 'yes' : 'no',
-        unit: '',
-        note: d.rigid
-            ? 'the footing is stiff enough for a linear distribution'
-            : 'the footing is too flexible for a linear distribution',
-      ),
-      const SizedBox(height: 16),
-      const SectionLabel('ULTIMATE PRESSURE', trailing: 'OWN ENGINE'),
-      const SizedBox(height: 6),
-      SheetValue(
-        label: 'Total ultimate load',
-        value: _f(d.totalUltimateKn, 0),
-        unit: 'kN',
-      ),
-      SheetValue(
-        label: 'q ultimate max / min',
-        value: '${_f(d.quMaxKnm2, 1)} / ${_f(d.quMinKnm2, 1)}',
-        unit: 'kN/m²',
-      ),
-      SheetValue(
-        label: 'Strip load w',
-        value: _f(d.stripLoadKnm, 1),
-        unit: 'kN/m',
-        note: 'the factored columns only, spread over the strip',
-      ),
-      const SizedBox(height: 16),
-      const SectionLabel('SHEAR AND PUNCHING', trailing: 'OWN ENGINE'),
-      const SizedBox(height: 6),
-      SheetValue(
-        label: 'Governing shear V',
-        value: _f(d.vGovernKn, 1),
-        unit: 'kN',
-        note: 'the largest of the four sections at d from the faces',
-      ),
-      SheetValue(
-        label: 'q_u / q_cu, length',
-        value: _f(d.shearRatioLongitudinal, 3),
-        unit: '',
-        note:
-            '${_f(d.quLongitudinalNmm2, 3)} against ${_f(d.qcuNmm2, 3)} N/mm²',
-      ),
-      SheetValue(
-        label: 'q_u / q_cu, transverse',
-        value: _f(d.shearRatioTransverse, 3),
-        unit: '',
-        note: '${_f(d.quTransverseNmm2, 3)} N/mm² at the transverse section',
-      ),
-      SheetValue(
-        label: 'Punching perimeter b_o',
-        value: _f(d.punchingPerimeterMm, 0),
-        unit: 'mm',
-      ),
-      SheetValue(
-        label: 'Punching load',
-        value: _f(d.punchingLoadKn, 1),
-        unit: 'kN',
-      ),
-      SheetValue(
-        label: 'q_up / q_cup',
-        value: _f(d.punchingRatio, 3),
-        unit: '',
-        note:
-            '${_f(d.qupNmm2, 3)} against ${_f(d.qcupUsedNmm2, 3)} N/mm², the lesser of the three 4-46 expressions',
-      ),
-      const SizedBox(height: 16),
-      const SectionLabel('FLEXURE', trailing: 'OWN ENGINE'),
-      const SizedBox(height: 6),
-      SheetValue(
-        label: 'Largest sagging M',
-        value: _f(d.maxSaggingKnm, 1),
-        unit: 'kN·m',
-      ),
-      SheetValue(
-        label: 'Largest hogging M',
-        value: _f(d.maxHoggingKnm, 1),
-        unit: 'kN·m',
-      ),
-      SheetValue(
-        label: 'Bottom steel required',
-        value: _f(d.asBottomRequiredMm2, 0),
-        unit: 'mm²',
-        note:
-            'minimum ${_f(d.asMinMm2, 0)} mm², strip minimum ${_f(d.stripMinMm2, 0)} mm²',
-      ),
-      SheetValue(
-        label: 'Bottom steel adopted',
-        value: '${d.barsLongitudinal} φ${_f(d.i.bottomBarMm, 0)}',
-        unit: '',
-        note:
-            '${_f(d.barSpacingMm, 1)} mm centres, ${_f(d.asAdoptedMm2, 0)} mm² provided',
-      ),
-      SheetValue(
-        label: 'Top steel required',
-        value: _f(d.asTopRequiredMm2, 0),
-        unit: 'mm²',
-        note:
-            'from the hogging moment, d ${_f(d.topDepthMm, 0)} mm from the top face',
-      ),
-      SheetValue(
-        label: 'Top steel adopted',
-        value: '${d.barsTop} φ${_f(d.i.topBarMm, 0)}',
-        unit: '',
-        note: '${_f(d.barSpacingTopMm, 1)} mm centres',
-      ),
-      SheetValue(
-        label: 'Transverse steel',
-        value: _f(d.asTransverseAdoptedPerM, 0),
-        unit: 'mm²/m',
-        note:
-            'required ${_f(d.asTransversePerM, 0)}, minimum ${_f(d.asTransverseMinPerM, 0)}; the arm is the cantilever from the column face',
-      ),
-      SheetValue(
-        label: 'Strap beam',
-        value: d.strapRequired ? 'required' : 'not required',
-        unit: '',
-        note: d.strapRequired
-            ? 'M ${_f(d.strapMomentKnm, 1)} kN·m, V ${_f(d.strapShearKn, 1)} kN, span ${_f(d.strapClearSpanMm, 0)} mm, As ${_f(d.asStrapMm2, 0)} mm²'
-            : 'the resultant sits at the centre, so there is no eccentricity for the beam to carry',
-      ),
-      const SizedBox(height: 18),
-      ScheduleBlock(
-        schedule: combinedFootingElementSchedule(CombinedFootingDesign(input)),
-      ),
-    ];
-  }
-
-  List<Widget> _inputs() {
-    final i = input;
-    return [
-      SectionLabel(tr('THE FOOTING'), trailing: tr('the design follows these')),
-      const SizedBox(height: 8),
-      _inputCard(tr('COLUMNS AND LOAD'), [
-        _numField(tr('P1 kN'), i.p1Kn, (v) => _set(i.copyWith(p1Kn: v))),
-        _numField(tr('P2 kN'), i.p2Kn, (v) => _set(i.copyWith(p2Kn: v))),
-        _numField(
-          tr('spacing mm'),
-          i.spacingMm,
-          (v) => _set(i.copyWith(spacingMm: v)),
-        ),
-        _numField(tr('c1 b mm'), i.c1xMm, (v) => _set(i.copyWith(c1xMm: v))),
-        _numField(tr('c1 h mm'), i.c1yMm, (v) => _set(i.copyWith(c1yMm: v))),
-        _numField(tr('c2 b mm'), i.c2xMm, (v) => _set(i.copyWith(c2xMm: v))),
-        _numField(tr('c2 h mm'), i.c2yMm, (v) => _set(i.copyWith(c2yMm: v))),
-      ]),
-      _inputCard(tr('SOIL AND MATERIALS'), [
-        _numField(
-          tr('q allowable kN/m²'),
-          i.qAllKnm2,
-          (v) => _set(i.copyWith(qAllKnm2: v)),
-        ),
-        _numField(tr('fcu N/mm²'), i.fcu, (v) => _set(i.copyWith(fcu: v))),
-        _numField(tr('fy N/mm²'), i.fy, (v) => _set(i.copyWith(fy: v))),
-      ]),
-      _inputCard(tr('FOOTING'), [
-        _numField(
-          tr('width mm'),
-          i.widthMm,
-          (v) => _set(i.copyWith(widthMm: v)),
-        ),
-        _numField(
-          tr('thickness mm'),
-          i.thicknessMm,
-          (v) => _set(i.copyWith(thicknessMm: v)),
-        ),
-        _numField(
-          tr('cover mm'),
-          i.coverMm,
-          (v) => _set(i.copyWith(coverMm: v)),
-        ),
-        _numField(
-          tr('bottom bar mm'),
-          i.bottomBarMm,
-          (v) => _set(i.copyWith(bottomBarMm: v)),
-        ),
-        _numField(
-          tr('top bar mm'),
-          i.topBarMm,
-          (v) => _set(i.copyWith(topBarMm: v)),
-        ),
-      ]),
-      _inputCard(tr('STRAP BEAM'), [
-        _numField(
-          tr('width mm'),
-          i.strapWidthMm,
-          (v) => _set(i.copyWith(strapWidthMm: v)),
-        ),
-        _numField(
-          tr('depth mm'),
-          i.strapDepthMm,
-          (v) => _set(i.copyWith(strapDepthMm: v)),
-        ),
-      ]),
-      const SizedBox(height: 10),
-      Text(
-        tr(
-          'The footing is designed here, from these numbers. No workbook is opened: '
-          'the engine is the calculation and this table is the input.',
-        ),
-        style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
-          fontSize: 9.5,
-          height: 1.45,
-          color: Sheet.p.muted,
-        ),
-      ),
-    ];
-  }
-
-  Widget _inputCard(String title, List<Widget> fields) => Container(
-    margin: const EdgeInsets.only(bottom: 8),
-    padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-    decoration: BoxDecoration(
-      color: Sheet.p.fill.withValues(alpha: 0.03),
-      borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: Sheet.p.fill.withValues(alpha: 0.08)),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        SectionLabel(
+          tr('VERDICT'),
+          trailing: tr('cell C4, as the sheet writes it'),
+        ),
+        const SizedBox(height: 10),
+        _VerdictCard(
+          text: _verdict.isEmpty
+              ? tr('The sheet returned no verdict for this design.')
+              : _verdict,
+          label: _verdictLabel,
+          tone: _tone,
+          loaded: _loaded,
+        ),
+        const SizedBox(height: 18),
+        _block('COLUMNS AND LOAD', const [
+          'C7',
+          'C8',
+          'C9',
+          'C10',
+          'C11',
+          'C12',
+          'C13',
+          'C14',
+        ]),
+        _block('SOIL AND MATERIALS', const [
+          'C16',
+          'C17',
+          'C18',
+          'C19',
+          'C20',
+          'C21',
+          'C22',
+          'C23',
+          'C24',
+        ]),
+        _block('FOOTING AND DETAILS', const [
+          'C26',
+          'C27',
+          'C28',
+          'C29',
+          'C30',
+          'C31',
+          'C32',
+          'C33',
+          'C34',
+          'C35',
+        ]),
+        _block('VALIDATION', const [
+          'C37',
+          'C38',
+          'C39',
+          'C40',
+          'C41',
+          'C42',
+          'C43',
+          'C44',
+          'C45',
+        ]),
+        const SizedBox(height: 4),
         Text(
-          title,
+          tr(
+            'The numbers on this screen are the values his file stored, shown with the cell they came from. The bar schedule below is not his: it is the app\'s combined-footing engine\'s, the same design the PDF exports, and every count in it comes from that engine.',
+          ),
           style: TextStyle(
             fontFamily: 'Manrope',
-            fontSize: 9.5,
-            letterSpacing: 0.8,
-            fontWeight: FontWeight.w700,
+            fontFamilyFallback: ['NotoSansArabic'],
+            fontSize: 10,
+            height: 1.45,
             color: Sheet.p.muted,
           ),
         ),
-        const SizedBox(height: 8),
-        Wrap(spacing: 10, runSpacing: 8, children: fields),
-      ],
-    ),
-  );
-
-  /// A number the engineer types. Arabic-Indic digits are the normal input on
-  /// his keyboard, so every field parses through parseNumber.
-  Widget _numField(String label, double value, ValueChanged<double> onValue) {
-    final text = value == value.roundToDouble()
-        ? value.toStringAsFixed(0)
-        : value.toString();
-    return SizedBox(
-      width: 92,
-      child: TextFormField(
-        initialValue: text,
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: const ['NotoSansArabic'],
-          fontSize: 12,
-          color: Sheet.p.ink,
-        ),
-        decoration: InputDecoration(
-          labelText: label,
-          isDense: true,
-          labelStyle: TextStyle(fontSize: 9, color: Sheet.p.muted),
-          border: const OutlineInputBorder(),
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 8,
-            vertical: 8,
+        const SizedBox(height: 18),
+        // The same six columns every other element prints, from the engine the
+        // PDF already uses.
+        ScheduleBlock(
+          schedule: combinedFootingElementSchedule(
+            CombinedFootingDesign(const CombinedFootingInput()),
           ),
         ),
-        onFieldSubmitted: (raw) {
-          final v = parseNumber(raw);
-          if (v != null) onValue(v);
-        },
+      ],
+    );
+  }
+
+  /// One section of his sheet: the heading in column B, then the values with the
+  /// unit in D and his own description in E.
+  Widget _block(String title, List<String> cells) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: SheetStoredValues(
+        sheet: sheetName,
+        title: title,
+        cells: cells,
+        labelCells: {for (final c in cells) c: 'E${c.substring(1)}'},
+        unitCells: {for (final c in cells) c: 'D${c.substring(1)}'},
+        labels: const {},
+      ),
+    );
+  }
+}
+
+/// His verdict line, cut into the clauses he wrote, in his order. The four
+/// ratios at the end become one line each; everything else keeps its place.
+List<String> verdictLines(String text) {
+  final parts = text.split(' | ');
+  final lines = <String>[];
+  var rest = parts;
+  if (parts.length > 1 &&
+      parts[1].trimLeft().toUpperCase().startsWith('VERDICT')) {
+    lines.add('${parts[0]} | ${parts[1]}');
+    rest = parts.sublist(2);
+  }
+  for (final p in rest) {
+    for (final sub in p.split(' · ')) {
+      final t = sub.trim();
+      if (t.isNotEmpty) lines.add(t);
+    }
+  }
+  return lines;
+}
+
+/// True when the clause is written in Arabic, so it is set right to left.
+bool _isArabic(String s) => RegExp(r'[\u0600-\u06FF]').hasMatch(s);
+
+class _Clause extends StatelessWidget {
+  const _Clause(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final rtl = _isArabic(text);
+    // Inside an Arabic clause, a number or a Latin word is isolated so it keeps
+    // its own direction. Without this, "(6-7-3-2)" comes out "(2-3-7-6)".
+    final shown = rtl
+        ? text.replaceAllMapped(
+            RegExp(r'[!-~]+'),
+            (m) => '\u2068${m.group(0)!}\u2069',
+          )
+        : text;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 3),
+      child: Directionality(
+        textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+        child: Text(
+          shown,
+          textAlign: rtl ? TextAlign.right : TextAlign.left,
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: ['Roboto', 'Noto Sans'],
+            fontSize: 11,
+            height: 1.5,
+            color: Sheet.p.inkSoft,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _VerdictCard extends StatelessWidget {
+  const _VerdictCard({
+    required this.text,
+    required this.label,
+    required this.tone,
+    required this.loaded,
+  });
+
+  final String text;
+  final String label;
+  final Color tone;
+  final bool loaded;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(14, 13, 14, 14),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(14),
+        color: tone.withValues(alpha: 0.10),
+        border: Border.all(color: tone.withValues(alpha: 0.42)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            loaded ? text : 'Reading your file...',
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['Roboto', 'Noto Sans'],
+              fontSize: 14,
+              height: 1.5,
+              fontWeight: FontWeight.w700,
+              color: tone,
+            ),
+          ),
+          if (label.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            // His verdict line is several clauses with Arabic, English and
+            // numbers in it. Each clause keeps its own line and its own
+            // direction, so a reader can run down it and stop at the one that
+            // governs. Nothing is reworded, reordered or removed.
+            for (final line in verdictLines(label)) _Clause(line),
+          ],
+          const SizedBox(height: 6),
+          Text(
+            tr(
+              'C4 his status, B5 his verdict line, exactly as his sheet writes them',
+            ),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: ['NotoSansArabic'],
+              fontSize: 9,
+              color: Sheet.p.mutedDeep,
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -106,10 +106,13 @@ void main() {
     final links = s.rows[1];
     expect(main.count, g.barCount);
     expect(main.diameterMm, g.barDiaMm);
+    // The main bar carries the code's tension lap now, 1.5 L_d, not the
+    // engine's own 1040: item ج on 4-58, and a column in a frame carries moment.
     expect(
       main.cutMm,
-      closeTo((g.groupHeightM + columnLapMm / 1000) * 1000, 1e-9),
+      closeTo((g.groupHeightM + columnCodeLapMm / 1000) * 1000, 1e-9),
     );
+    expect(columnCodeLapMm, greaterThan(columnLapMm));
     expect(links.count, g.stirrupCount);
     expect(links.cutMm, closeTo(g.stirrupLengthM * 1000, 1e-9));
     for (final r in s.rows) {
@@ -133,7 +136,7 @@ void main() {
   test(
     'the pile cap counts its bottom bars and says the top mesh has no count',
     () {
-      final input = PileCapInput.sampleCap();
+      final input = PileCapInput.sample();
       final r = designPileCap(input);
       final s = pileCapElementSchedule(input, r);
       expect(s.rows[0].count, r.barCount);
@@ -229,8 +232,8 @@ void main() {
         sampleFootings().results.first,
       ),
       pileCapElementSchedule(
-        PileCapInput.sampleCap(),
-        designPileCap(PileCapInput.sampleCap()),
+        PileCapInput.sample(),
+        designPileCap(PileCapInput.sample()),
       ),
     ];
     for (final s in set) {

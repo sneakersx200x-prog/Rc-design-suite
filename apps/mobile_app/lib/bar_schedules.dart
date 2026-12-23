@@ -13,6 +13,7 @@ import 'bar_schedule.dart';
 import 'beam_loads.dart';
 import 'building_model.dart';
 import 'column_engine.dart';
+import 'development_length.dart';
 import 'combined_footing_engine.dart';
 import 'footing_engine.dart';
 import 'l10n.dart';
@@ -26,6 +27,19 @@ import 'wall_engine.dart';
 /// expression: his 1040 mm column lap, which is the larger of the two terms
 /// there. Named once so the schedule and the quantity cannot drift.
 const double columnLapMm = 1040;
+
+/// The lap the code gives a column bar in tension: item ج on 4-58 takes 1.5 L_d
+/// when the steel at the section is less than twice what is required, and a
+/// column in a frame carries moment, so the conservative value is taken here.
+/// L_d for the app's φ16 at fcu 30, fy 400, deformed, is 778 mm, so the lap is
+/// 1167 mm against the engine's 1040.
+final double columnCodeLapMm = 1.5 *
+    developmentLengthMm(
+      phiMm: hisColumnBarMm,
+      fy: 400,
+      fcu: 30,
+      surface: BarSurface.deformed,
+    );
 
 /// A closed link's cut length, mm: two sides each way inside the cover, plus a
 /// 10 d hook at each end (never under 75 mm). This is the rule the column
@@ -93,9 +107,11 @@ ElementSchedule slabElementSchedule(
 /// A beam line's schedule, one element per span: the sagging bars, the top bars
 /// over the support and the links, all of them the design's own numbers.
 ///
-/// The bar lengths stop at the support. Anchorage and lap are not added,
-/// because the beam's Ld is not transcribed, and the row says so rather than
-/// carrying a guessed figure.
+/// The bar lengths carry the code's end anchorage where it fits the column, and
+/// say so where it does not: L_d + 0.30d past the critical section, cl. 4-2-5-3
+/// on printed 4-54. The app has no hook detail read yet, so a bar that needs one
+/// carries the number and the REVIEW rather than a length longer than its
+/// column.
 List<ElementSchedule> beamElementSchedules(
   BuildingModel model,
   BeamLine line,
@@ -109,6 +125,45 @@ List<ElementSchedule> beamElementSchedules(
     final spanMm = span * 1000;
     final code = '${line.name}-${i + 1}';
     final rows = <BarScheduleRow>[];
+
+    // The code's end anchorage, cl. 4-2-5-3 on printed 4-54: a bar extends at
+    // least L_d + 0.30d past the critical section. The support is the column.
+    // Where that does not fit inside the column the bar needs a hook, and the
+    // app has no hook detail read yet, so the row carries the number and says
+    // it needs one rather than printing a bar longer than the column.
+    ({double cut, String note}) anchored(
+      double phi,
+      double dEff,
+      String steel,
+    ) {
+      final ld = developmentLengthMm(
+        phiMm: phi,
+        fy: 400,
+        fcu: 30,
+        surface: BarSurface.deformed,
+      );
+      final need = ld + 0.3 * dEff;
+      final columnMm = lineDesign.inputs.columnWidthM * 1000;
+      final available = columnMm - coverMm;
+      if (need <= available) {
+        return (
+          cut: spanMm + 2 * need,
+          note:
+              '$steel; the code\'s end anchorage L_d + 0.30d = '
+              '${need.toStringAsFixed(0)} mm each end, inside the '
+              '${columnMm.toStringAsFixed(0)} mm column',
+        );
+      }
+      return (
+        cut: spanMm,
+        note:
+            '$steel; the span only. The code\'s end anchorage is L_d + 0.30d = '
+            '${need.toStringAsFixed(0)} mm each end (cl. 4-2-5-3, printed 4-54) and a '
+            '${columnMm.toStringAsFixed(0)} mm column gives '
+            '${available.toStringAsFixed(0)} mm, so this bar needs a hook the app has '
+            'not detailed: REVIEW',
+      );
+    }
 
     final bottom = chooseBars(
       requiredMm2: d.asPosMm2,
@@ -125,17 +180,22 @@ List<ElementSchedule> beamElementSchedules(
                   'no bar count up to 8 carries the design\'s '
                   '${d.asPosMm2.toStringAsFixed(0)} mm², so there is no layout to schedule',
             )
-          : BarScheduleRow(
-              mark: '$code-B1',
-              role: 'bottom',
-              diameterMm: bottom.diameterMm,
-              cutMm: spanMm,
-              count: bottom.count,
-              shape: ScheduleShape.straight,
-              rule:
-                  'the design\'s sagging steel, ${d.asPosMm2.toStringAsFixed(0)} mm², '
-                  'over the span; no anchorage added',
-            ),
+          : () {
+              final a = anchored(
+                bottom.diameterMm,
+                d.dBottomMm,
+                'the design\'s sagging steel, ${d.asPosMm2.toStringAsFixed(0)} mm²',
+              );
+              return BarScheduleRow(
+                mark: '$code-B1',
+                role: 'bottom',
+                diameterMm: bottom.diameterMm,
+                cutMm: a.cut,
+                count: bottom.count,
+                shape: ScheduleShape.straight,
+                rule: a.note,
+              );
+            }(),
     );
 
     final top = chooseBars(
@@ -154,19 +214,25 @@ List<ElementSchedule> beamElementSchedules(
                   '${(d.asNegMm2 > d.asMinMm2 ? d.asNegMm2 : d.asMinMm2).toStringAsFixed(0)} mm², '
                   'so there is no layout to schedule',
             )
-          : BarScheduleRow(
-              mark: '$code-T1',
-              role: 'top over the support',
-              diameterMm: top.diameterMm,
-              cutMm: spanMm,
-              count: top.count,
-              shape: ScheduleShape.straight,
-              rule: d.asNegMm2 > d.asMinMm2
-                  ? 'the design\'s hogging steel, ${d.asNegMm2.toStringAsFixed(0)} mm², '
-                        'over the span; no anchorage added'
-                  : 'As,min governs at ${d.asMinMm2.toStringAsFixed(0)} mm², the design\'s hogging '
-                        'steel being ${d.asNegMm2.toStringAsFixed(0)} mm²; no anchorage added',
-            ),
+          : () {
+              final a = anchored(
+                top.diameterMm,
+                d.dTopMm,
+                d.asNegMm2 > d.asMinMm2
+                    ? 'the design\'s hogging steel, ${d.asNegMm2.toStringAsFixed(0)} mm²'
+                    : 'As,min governs at ${d.asMinMm2.toStringAsFixed(0)} mm², the design\'s '
+                          'hogging steel being ${d.asNegMm2.toStringAsFixed(0)} mm²',
+              );
+              return BarScheduleRow(
+                mark: '$code-T1',
+                role: 'top over the support',
+                diameterMm: top.diameterMm,
+                cutMm: a.cut,
+                count: top.count,
+                shape: ScheduleShape.straight,
+                rule: a.note,
+              );
+            }(),
     );
 
     final spacing = d.stirrupSpacingMm;
@@ -219,10 +285,10 @@ List<ElementSchedule> beamElementSchedules(
         rows: rows,
         notes: [
           trf(
-            'Link length: two sides each way inside a {0} mm cover, plus a 10 d hook at '
-            'each end, the same rule the column engine uses for its stirrups.',
-            [sym(coverMm.toStringAsFixed(0))],
-          ),
+                'Link length: two sides each way inside a {0} mm cover, plus a 10 d hook at '
+                'each end, the same rule the column engine uses for its stirrups.',
+                [sym(coverMm.toStringAsFixed(0))],
+              ),
         ],
       ),
     );
@@ -253,12 +319,13 @@ ElementSchedule columnElementSchedule(ColumnGroupResult g) => ElementSchedule(
       mark: '${g.code}-M',
       role: 'main',
       diameterMm: g.barDiaMm,
-      cutMm: (g.groupHeightM + columnLapMm / 1000) * 1000,
+      cutMm: (g.groupHeightM + columnCodeLapMm / 1000) * 1000,
       count: g.barCount,
       shape: ScheduleShape.straight,
       rule:
-          'the group\'s own bar count and diameter; the height plus the '
-          '${columnLapMm.toStringAsFixed(0)} mm lap the engine already carries in its main steel',
+          'the group\'s own bar count and diameter; the height plus the code\'s tension lap, '
+          '1.5 L_d = ${columnCodeLapMm.toStringAsFixed(0)} mm at φ16 (item ج on 4-58), where '
+          'the engine carries ${columnLapMm.toStringAsFixed(0)}',
     ),
     BarScheduleRow(
       mark: '${g.code}-S',
@@ -280,24 +347,24 @@ ElementSchedule columnElementSchedule(ColumnGroupResult g) => ElementSchedule(
         mark: '${g.code}-C',
         role: 'crossties',
         diameterMm: g.stirrupDiaMm,
-        cutMm: 0.6 * g.stirrupLengthM * 1000,
+        // 0.6 of a link for the straight run, plus the 10 d hook the code asks
+        // of a tie at each end, the same rule the links already use.
+        cutMm:
+            0.6 * g.stirrupLengthM * 1000 +
+            2 * math.max(10 * g.stirrupDiaMm, 75),
         count: g.stirrupCount * crosstiesPerPosition(g),
-        shape: ScheduleShape.straight,
+        shape: ScheduleShape.hookedBoth,
         rule:
             'the engine\'s own crosstie rule: ${crosstiesPerPosition(g)} a position for '
-            '${g.barCount} bars, each 0.6 of a link\'s length, over the same '
-            '${g.stirrupCount} positions',
+            '${g.barCount} bars, 0.6 of a link\'s length plus a 10 d hook at each end, over '
+            'the same ${g.stirrupCount} positions',
       ),
   ],
   notes: [
     trf(
       'The count is one column of this group: {0} bars on one face and {1} on the other, '
       '{2} in all.',
-      [
-        sym('${g.barsPerFaceB}'),
-        sym('${g.barsPerFaceH}'),
-        sym('${g.barCount}'),
-      ],
+      [sym('${g.barsPerFaceB}'), sym('${g.barsPerFaceH}'), sym('${g.barCount}')],
     ),
   ],
 );
@@ -311,8 +378,18 @@ ElementSchedule columnElementSchedule(ColumnGroupResult g) => ElementSchedule(
 /// element so a reader can see which punching clause the thickness answers.
 ElementSchedule footingElementSchedule(FootingsConfig c, FootingResult f) {
   final minimumSteel = f.asB <= f.asMin + 0.5 && f.asL <= f.asMin + 0.5;
+  // The dowel's embedment into the column is the compression development
+  // length, not 12 d: Eq 4-66 at beta 0.45 for a compression bar, and item ج on
+  // 4-58 makes a compression lap equal to it.
+  final dowelEmbedMm = developmentLengthMm(
+    phiMm: c.columnBarMm,
+    fy: c.fy,
+    fcu: c.fcu,
+    surface: BarSurface.deformed,
+    tension: false,
+  );
   final dowelMm =
-      (f.thicknessMm - c.coverMm - 2 * c.footingBarMm) + 12 * c.columnBarMm;
+      (f.thicknessMm - c.coverMm - 2 * c.footingBarMm) + dowelEmbedMm;
   // Which requirement set the thickness. The engine takes the largest of these,
   // in this order, so the name is the one the engine would give: naming it is
   // what tells a reader where to look if he wants to slim the footing.
@@ -339,93 +416,88 @@ ElementSchedule footingElementSchedule(FootingsConfig c, FootingResult f) {
     }
   }
   return ElementSchedule(
-    code: f.code,
-    kind: 'Footing',
-    basis: trf('per footing, {0} × {1} × {2} m, punching {3}', [
-      sym(f.sizeBM.toStringAsFixed(2)),
-      sym(f.sizeLM.toStringAsFixed(2)),
-      sym((f.thicknessMm / 1000).toStringAsFixed(2)),
-      sym(f.punchGovernedBy),
-    ]),
-    rows: [
-      BarScheduleRow(
-        mark: '${f.code}-B',
-        role: 'bottom, B direction',
-        diameterMm: f.footingBarMm,
-        spacingMm: f.spacingB,
-        cutMm: f.barLengthB * 1000,
-        count: f.barsB,
-        shape: ScheduleShape.hookedBoth,
-        rule:
-            'the engine\'s own bar count and length: the footing width, less the cover, '
-            'plus 12 d at each end',
-      ),
-      BarScheduleRow(
-        mark: '${f.code}-L',
-        role: 'bottom, L direction',
-        diameterMm: f.footingBarMm,
-        spacingMm: f.spacingL,
-        cutMm: f.barLengthL * 1000,
-        count: f.barsL,
-        shape: ScheduleShape.hookedBoth,
-        rule:
-            'the engine\'s own bar count and length: the footing length, less the cover, '
-            'plus 12 d at each end',
-      ),
-      BarScheduleRow(
-        mark: '${f.code}-D',
-        role: 'dowels',
-        diameterMm: c.columnBarMm,
-        cutMm: dowelMm,
-        count: f.dowelCount,
-        shape: ScheduleShape.straight,
-        rule:
-            'the engine\'s own dowel count and length: the thickness less the cover and two '
-            'bar diameters, plus 12 d into the column',
-      ),
-    ],
-    notes: [
-      trf(
-        'Punching: {0} governs, {1} N/mm² against 4-46-a {2} and 4-46-b {3}.',
-        [
+      code: f.code,
+      kind: 'Footing',
+      basis: trf('per footing, {0} × {1} × {2} m, punching {3}', [
+        sym(f.sizeBM.toStringAsFixed(2)),
+        sym(f.sizeLM.toStringAsFixed(2)),
+        sym((f.thicknessMm / 1000).toStringAsFixed(2)),
+        sym(f.punchGovernedBy),
+      ]),
+      rows: [
+        BarScheduleRow(
+          mark: '${f.code}-B',
+          role: 'bottom, B direction',
+          diameterMm: f.footingBarMm,
+          spacingMm: f.spacingB,
+          cutMm: f.barLengthB * 1000,
+          count: f.barsB,
+          shape: ScheduleShape.hookedBoth,
+          rule:
+              'the engine\'s own bar count and length: the footing width, less the cover, '
+              'plus 12 d at each end',
+        ),
+        BarScheduleRow(
+          mark: '${f.code}-L',
+          role: 'bottom, L direction',
+          diameterMm: f.footingBarMm,
+          spacingMm: f.spacingL,
+          cutMm: f.barLengthL * 1000,
+          count: f.barsL,
+          shape: ScheduleShape.hookedBoth,
+          rule:
+              'the engine\'s own bar count and length: the footing length, less the cover, '
+              'plus 12 d at each end',
+        ),
+        BarScheduleRow(
+          mark: '${f.code}-D',
+          role: 'dowels',
+          diameterMm: c.columnBarMm,
+          cutMm: dowelMm,
+          count: f.dowelCount,
+          shape: ScheduleShape.straight,
+          rule:
+              'the engine\'s own dowel count and length: the thickness less the cover and two '
+              'bar diameters, plus 12 d into the column',
+        ),
+      ],
+      notes: [
+        trf('Punching: {0} governs, {1} N/mm² against 4-46-a {2} and 4-46-b {3}.', [
           sym(f.punchGovernedBy),
           sym(f.punchQcupNmm2.toStringAsFixed(3)),
           sym(f.punchQaNmm2.toStringAsFixed(3)),
           sym(f.punchQbNmm2.toStringAsFixed(3)),
-        ],
-      ),
-      trf(
-        '{0} mm, set by {1}; punching would have needed {2}, one-way shear {3} and '
-        'flexure {4}.',
-        [
-          sym(f.thicknessMm.toStringAsFixed(0)),
-          governs,
-          sym(f.dPunching.toStringAsFixed(0)),
-          sym(f.dShear.toStringAsFixed(0)),
-          sym(f.dFlexure.toStringAsFixed(0)),
-        ],
-      ),
-      minimumSteel
-          ? trf(
-              'The steel is the minimum, {0} mm² each way; bending asked for less.',
-              [sym(f.asMin.toStringAsFixed(0))],
-            )
-          : trf(
-              'The steel comes from bending: {0} mm² in B and {1} in L, against the minimum {2}.',
-              [
-                sym(f.asB.toStringAsFixed(0)),
-                sym(f.asL.toStringAsFixed(0)),
-                sym(f.asMin.toStringAsFixed(0)),
-              ],
-            ),
-    ],
-  );
+        ]),
+        trf(
+          '{0} mm, set by {1}; punching would have needed {2}, one-way shear {3} and '
+          'flexure {4}.',
+          [
+            sym(f.thicknessMm.toStringAsFixed(0)),
+            governs,
+            sym(f.dPunching.toStringAsFixed(0)),
+            sym(f.dShear.toStringAsFixed(0)),
+            sym(f.dFlexure.toStringAsFixed(0)),
+          ],
+        ),
+        minimumSteel
+            ? trf(
+                'The steel is the minimum, {0} mm² each way; bending asked for less.',
+                [sym(f.asMin.toStringAsFixed(0))],
+              )
+            : trf(
+                'The steel comes from bending: {0} mm² in B and {1} in L, against the minimum {2}.',
+                [
+                  sym(f.asB.toStringAsFixed(0)),
+                  sym(f.asL.toStringAsFixed(0)),
+                  sym(f.asMin.toStringAsFixed(0)),
+                ],
+              ),
+      ],
+    );
 }
 
-/// A project with no footings in it: the page says so rather than printing a set
-/// of numbers that belongs to nothing. The footings come from the list the
-/// footings screen edits, so an empty list is an empty project, not an unread
-/// file and not an empty model.
+/// A model with no footings in it: the page says so rather than printing a set
+/// of numbers that belongs to no building.
 ElementSchedule noFootingsInModelSchedule() => ElementSchedule(
   code: 'F—0',
   kind: 'Footing',
@@ -435,7 +507,9 @@ ElementSchedule noFootingsInModelSchedule() => ElementSchedule(
       mark: 'F—01',
       role: 'all footing bars',
       gap: GapKind.notBuiltYet,
-      cannotCount: 'there are no footings in the project yet, so there is nothing to schedule',
+      cannotCount:
+          'the model has no column locations for footings yet, so there is nothing to '
+          'schedule',
     ),
   ],
 );
@@ -446,61 +520,87 @@ ElementSchedule noFootingsInModelSchedule() => ElementSchedule(
 
 /// One cap: the bottom bars the engine counts, and the top mesh it sizes by
 /// area but does not choose bars for.
-ElementSchedule pileCapElementSchedule(PileCapInput i, PileCapResult r) =>
-    ElementSchedule(
-      code: 'PC1',
-      kind: 'Pile cap',
-      gap: GapKind.sampleInput,
-      basis: trf('per cap, {0} × {1} × {2} m, {3} piles', [
-        sym((i.b / 1000).toStringAsFixed(2)),
-        sym((i.l / 1000).toStringAsFixed(2)),
-        sym((i.t / 1000).toStringAsFixed(2)),
-        sym('${i.pileCount}'),
-      ]),
-      rows: [
-        BarScheduleRow(
-          mark: 'PC1-B',
-          role: 'bottom, across the cap',
-          diameterMm: i.barDia,
-          spacingMm: r.barSpacing,
-          cutMm: i.b - 2 * i.coverMm,
-          count: r.barCount,
-          shape: ScheduleShape.straight,
-          rule:
-              'the engine\'s own bar count and spacing in one direction; the length is the cap face '
-              'to face less the cover, with no anchorage added',
-        ),
-        BarScheduleRow.uncounted(
-          mark: 'PC1-T',
-          role: 'top mesh',
-          gap: GapKind.noBarCall,
-          cannotCount: trf(
-            'the engine sizes the top mesh by area only, {0} mm²/m, and chooses no bar and no '
-            'spacing for it, so there is no count here',
-            [sym(r.asTop.toStringAsFixed(0))],
-          ),
-        ),
-      ],
-      notes: [
-        'This cap is the app\'s sample input, not a cap in the building: the app has no '
-            'pile-cap geometry from the model yet, so these bars are the engine\'s answer for '
-            'that sample and do not pass for the building\'s own.',
-        'The cap\'s bottom bars are counted in one direction only: the engine sizes one '
-            'direction, and a second direction would be a number this file invented.',
-        trf(
-          'Anchorage: the engine needs {0} mm and has {1} mm, so the bottom bars are straight.',
-          [sym(r.ld.toStringAsFixed(0)), sym(r.ldAvailable.toStringAsFixed(0))],
-        ),
-        trf(
-          'Clear spacing {0} mm between the bottom bars; crack width {1} against {2}.',
-          [
-            sym(r.clearSpacing.toStringAsFixed(0)),
-            sym(r.wk.toStringAsFixed(3)),
-            sym(r.wMax.toStringAsFixed(2)),
-          ],
-        ),
-      ],
-    );
+ElementSchedule pileCapElementSchedule(
+  PileCapInput i,
+  PileCapResult r,
+) => ElementSchedule(
+  code: 'PC1',
+  kind: 'Pile cap',
+  gap: GapKind.sampleInput,
+  basis: trf('per cap, {0} × {1} × {2} m, {3} piles', [
+    sym((i.b / 1000).toStringAsFixed(2)),
+    sym((i.l / 1000).toStringAsFixed(2)),
+    sym((i.t / 1000).toStringAsFixed(2)),
+    sym('${i.pileCount}'),
+  ]),
+  rows: [
+    BarScheduleRow(
+      mark: 'PC1-B',
+      role: 'bottom, across the cap',
+      diameterMm: i.barDia,
+      spacingMm: r.barSpacing,
+      cutMm: i.b - 2 * i.coverMm,
+      count: r.barCount,
+      shape: ScheduleShape.straight,
+      rule:
+          'the engine\'s own bar count and spacing in one direction; the length is the cap face '
+          'to face less the cover, with no anchorage added',
+    ),
+    BarScheduleRow.uncounted(
+      mark: 'PC1-T',
+      role: 'top mesh',
+      gap: GapKind.noBarCall,
+      cannotCount: trf(
+        'the engine sizes the top mesh by area only, {0} mm²/m, and chooses no bar and no '
+        'spacing for it, so there is no count here',
+        [sym(r.asTop.toStringAsFixed(0))],
+      ),
+    ),
+  ],
+  notes: [
+    'This cap is the app\'s sample input, not a cap in the building: the app has no '
+        'pile-cap geometry from the model yet, so these bars are the engine\'s answer for '
+        'that sample and do not pass for the building\'s own.',
+    'The cap\'s bottom bars are counted in one direction only: the engine sizes one '
+        'direction, and a second direction would be a number this file invented.',
+    trf('Anchorage: the engine needs {0} mm and has {1} mm, so the bottom bars are straight.', [
+      sym(r.ld.toStringAsFixed(0)),
+      sym(r.ldAvailable.toStringAsFixed(0)),
+    ]),
+    // The same check at the code's L_d: a cap bar lies under more than 300 mm of
+    // concrete, so eta is 1.30 and the length grows by that factor.
+    () {
+      final ldCode = developmentLengthMm(
+        phiMm: i.barDia,
+        fy: i.fy,
+        fcu: i.fcu,
+        surface: BarSurface.deformed,
+        position: BarPosition.belowThreeHundredMm,
+      );
+      final short = ldCode - r.ldAvailable;
+      return short > 0
+          ? trf(
+              'At the code L_d the same bar needs {0} mm at eta 1.30 and has {1}: short '
+              '{2} mm, so it needs a hook the app has not detailed: REVIEW.',
+              [
+                sym(ldCode.toStringAsFixed(0)),
+                sym(r.ldAvailable.toStringAsFixed(0)),
+                sym(short.toStringAsFixed(0)),
+              ],
+            )
+          : trf(
+              'At the code L_d the same bar needs {0} mm at eta 1.30 and has {1}, so it '
+              'clears it.',
+              [sym(ldCode.toStringAsFixed(0)), sym(r.ldAvailable.toStringAsFixed(0))],
+            );
+    }(),
+    trf('Clear spacing {0} mm between the bottom bars; crack width {1} against {2}.', [
+      sym(r.clearSpacing.toStringAsFixed(0)),
+      sym(r.wk.toStringAsFixed(3)),
+      sym(r.wMax.toStringAsFixed(2)),
+    ]),
+  ],
+);
 
 // ---------------------------------------------------------------------------
 // Elements the app cannot count yet
@@ -711,19 +811,19 @@ ElementSchedule notDesignedElementSchedule(
   required String note,
   GapKind gap = GapKind.notBuiltYet,
 }) => ElementSchedule(
-  code: code,
-  kind: kind,
-  gap: gap,
-  basis: tr('per element'),
-  rows: [
-    BarScheduleRow.uncounted(
-      mark: '$code-1',
-      role: 'all bars',
+      code: code,
+      kind: kind,
       gap: gap,
-      cannotCount: note,
-    ),
-  ],
-);
+      basis: tr('per element'),
+      rows: [
+        BarScheduleRow.uncounted(
+          mark: '$code-1',
+          role: 'all bars',
+          gap: gap,
+          cannotCount: note,
+        ),
+      ],
+    );
 
 /// The stair, which the app does not design, sized rather than blanked: what the
 /// module needs before a schedule of its bars can exist at all.

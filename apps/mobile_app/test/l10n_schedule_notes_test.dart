@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/bar_schedule.dart';
 import 'package:astruct/bar_schedules_screen.dart';
 import 'package:astruct/l10n.dart';
 

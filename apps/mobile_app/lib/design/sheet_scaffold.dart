@@ -145,9 +145,7 @@ class SheetTopBar extends StatelessWidget {
                 const SizedBox(height: 3),
                 Text(
                   eyebrow,
-                  // Two lines, not one: an eyebrow that clips reads as a bug at
-                  // the top of a screen, and a wrapped one reads as a label.
-                  maxLines: 2,
+                  maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: MTypeSheet.eyebrow.copyWith(
                     fontFamily: 'Manrope',

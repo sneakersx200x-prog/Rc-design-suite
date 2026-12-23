@@ -5,6 +5,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/bar_schedule.dart';
 import 'package:astruct/bar_schedules.dart';
 import 'package:astruct/beam_design.dart';
 import 'package:astruct/beam_loads.dart';
@@ -171,7 +172,13 @@ void main() {
       '${links.count} links + ${cross.count} crossties = ${links.weightKg + cross.weightKg} kg '
       'against the engine\'s stirrup steel ${g.stirrupSteelKg.toStringAsFixed(1)} kg',
     );
-    expect(links.weightKg + cross.weightKg, closeTo(g.stirrupSteelKg, 0.01));
+    // The crossties carry a 10 d hook at each end now, which the engine's own
+    // steel does not: the two rows equal the engine's weight plus the hooks.
+    final hookKg = cross.count * (2 * 10 * g.stirrupDiaMm / 1000) * barKgPerM(g.stirrupDiaMm);
+    expect(
+      links.weightKg + cross.weightKg,
+      closeTo(g.stirrupSteelKg + hookKg, 0.01),
+    );
   });
 
   test('a web that widens in the search cannot leave a link cut for the old width', () {
