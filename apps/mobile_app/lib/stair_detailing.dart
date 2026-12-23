@@ -419,6 +419,13 @@ class StairDetailer {
     final mainCount = (flightWidth / spacingMain).ceil() + 1;
     final inclined = space.flightRunMm / math.cos(theta);
     final legBottom = math.min(ld, landing);
+    // The top leg is HORIZONTAL, in the landing. A bar that carried on up the
+    // slope past the soffit kink would leave the concrete: at 29.3 degrees and
+    // L_d = 639 mm it rises 313 mm, and the landing is 150 thick, so it is out
+    // through the top face after 253 mm. The kink it must not bend at is the
+    // one at the top FACE, which is concave; the soffit kink is convex from
+    // inside the concrete and the bar turns there, pushing its thrust into the
+    // concrete.
     final legTop = math.min(ld, landing);
     // One bend, at the bottom kink, and that is all: the bottom kink is convex
     // and its bend closes towards the cover, so the thrust the bend develops
@@ -426,22 +433,24 @@ class StairDetailer {
     // upper landing - and a bend there throws the thrust outward, away from the
     // corner, which straightens the bar and spalls the cover off. The bars run
     // straight through a concave kink, each side passing the corner by L_d.
-    final s1Length = legBottom + inclined + legTop + bendProjection;
+    final s1Length = legBottom + inclined + legTop + 2 * bendProjection;
     marks.add(
       StairBarMark(
         mark: 'S1',
-        role: 'main bottom, one crank at the bottom kink',
+        role: 'main bottom, cranked up at the bottom kink, horizontal in the '
+            'top landing',
         diameterMm: base.barMm,
         spacingMm: spacingMain,
         count: mainCount * flightCount,
         cutLengthMm: s1Length,
-        shape: 'one crank',
+        shape: 'two cranks',
         position: 'bottom',
         areaPerMetre: asMain,
         source:
             'As from the one-way slab design, 6-2-1-1-1 to 6-2-1-3; '
-            'anchorage L_d, Eq 4-66 (4-50); no bend at the concave kink, '
-            'detailing practice',
+            'anchorage L_d measured HORIZONTALLY from the support face in the '
+            'landing, Eq 4-66 (4-50); the bar turns at the soffit kink and is '
+            'never bent at the concave top-face kink, detailing practice',
       ),
     );
 
@@ -823,14 +832,18 @@ class StairDetailer {
         'The 2025 print has no stair clause. The flight is designed as a '
             'one-way solid slab under 6-2-1-1-1, 6-2-1-2 and 6-2-1-3, and the '
             'drawing says so where a reader will look for a clause.',
-        'The main bar is cranked at the bottom kink only: '
+        'The main bar is cranked at the bottom kink: '
             '${space.slopeDeg.toStringAsFixed(1)} degrees, a 4 phi bend, with '
             'L_d = ${ld.toStringAsFixed(0)} mm into the bottom landing. At the '
-            'top kink the kink is concave and the bars are not bent: S1 runs '
-            'straight into the landing and S1A, the landing bar, runs straight '
-            'into the flight, each passing the corner by L_d. A bend at a '
-            'concave kink throws its thrust away from the corner and spalls the '
-            'cover. The crank is practice, the anchorage is Eq 4-66.',
+            'top the bar turns at the SOFFIT kink and runs horizontal in the '
+            'landing, with L_d = ${ld.toStringAsFixed(0)} mm measured '
+            'HORIZONTALLY from the support face: carried on up the slope it '
+            'would rise ${(ld * math.sin(theta)).round()} mm against a '
+            '${base.thicknessMm.round()} mm landing and leave the concrete. '
+            'The kink it is never bent at is the one at the top face, which is '
+            'concave: a bend there throws its thrust away from the corner and '
+            'spalls the cover, so S1A, the landing bar, crosses it straight. '
+            'The cranks are practice, the anchorage is Eq 4-66.',
         'The landing bottom bars are anchored into their support with a '
             '${hookAngleDeg.toStringAsFixed(0)} deg hook: '
             '${ldHooked.toStringAsFixed(0)} mm of anchorage needed against '

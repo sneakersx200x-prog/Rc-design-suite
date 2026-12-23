@@ -36,7 +36,7 @@ void main() {
     final s1 = d.marks.firstWhere((m) => m.mark == 'S1');
     // One crank, at the bottom kink. The top kink is concave and the bar
     // passes it straight, which is why S1A exists.
-    expect(s1.shape, 'one crank');
+    expect(s1.shape, 'two cranks');
     expect(d.crank.angleDeg, greaterThan(0));
     expect(d.crank.bendRadiusMm, 2 * d.barDiaMm);
     expect(d.crank.fits, isTrue);

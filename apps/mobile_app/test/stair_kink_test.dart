@@ -24,7 +24,11 @@ void main() {
     }
     final s1 = d.marks.firstWhere((m) => m.mark == 'S1');
     expect(s1.role.toLowerCase(), contains('bottom kink'));
-    expect(s1.shape, 'one crank', reason: 'S1 has one bend, not two');
+    // S1 bends twice, and neither bend is at the top FACE: one at the bottom
+    // kink, one at the soffit kink where it turns horizontal in the landing. A
+    // bar left on the slope would rise 313 mm against a 150 mm landing.
+    expect(s1.shape, 'two cranks');
+    expect(s1.role.toLowerCase(), contains('horizontal'));
   });
 
   test('the two marks at the top kink each pass it by L_d', () {

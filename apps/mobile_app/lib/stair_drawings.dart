@@ -534,18 +534,24 @@ class StairDrawing {
         layer: SheetLayer.rebar,
       ),
     );
-    // Straight past the top kink by L_d, still on the slope: the bar does not
-    // turn at a concave corner, it runs on into the landing's concrete.
-    final past = math.min(landing, runEnd * 0.5);
+    // At the top the bar turns at the soffit kink and runs HORIZONTAL in the
+    // landing, L_d from the support face. On the slope it would rise 313 mm
+    // against a 150 mm landing and come out through the top face; the kink it
+    // must not bend at is the one at the top face, and it does not go there.
+    final past = math.min(detail.ldMm, landing);
     segs.add(
       SheetSeg(
         SheetPoint(runEnd - proj, topBarY),
-        SheetPoint(
-          runEnd - proj + past * math.cos(theta),
-          topBarY - past * math.sin(theta),
-        ),
+        SheetPoint(runEnd - proj + past, topBarY),
         strong: true,
         layer: SheetLayer.rebar,
+      ),
+    );
+    texts.add(
+      SheetText(
+        SheetPoint(runEnd * 0.10, riseEnd * 0.88),
+        'L_d ${past.round()} HORIZONTAL IN THE LANDING',
+        heightMm: 36,
       ),
     );
     // S1A: the landing's own bottom bar, running the other way through the same
@@ -581,11 +587,52 @@ class StairDrawing {
       ),
     );
 
+    // S2 over the support, measured from the support face: L/4 into the flight
+    // and L/4 into the landing, which is the length the bender cuts to.
+    final s2Mark = detail.marks.firstWhere((m) => m.mark == 'S2');
+    // A dimension line here ran off the top of the view; the numbers go where
+    // there is room, beside the bar they describe.
+    texts.add(
+      SheetText(
+        SheetPoint(runEnd * 0.10, riseEnd * 0.99),
+        'S2 ${s2Mark.cutLengthMm.round()} · L/4 = '
+        '${(space.flightRunMm / 4).round()} EACH SIDE OF THE SUPPORT',
+        heightMm: 38,
+      ),
+    );
+
+    // The crank line: every S1 bar bends at the same place, and the drawing
+    // says where and how many, from the schedule rather than from a second
+    // count. A bender who sets the crank at a different distance on each bar has
+    // a flight whose steel does not follow the moment.
+    final s1Mark = detail.marks.firstWhere((m) => m.mark == 'S1');
+    segs.add(
+      SheetSeg(
+        SheetPoint(-proj, bottomBarY - 90),
+        SheetPoint(-proj, bottomBarY + 90),
+        layer: SheetLayer.dim,
+      ),
+    );
+    dims.add(
+      SheetDim(
+        SheetPoint(-landing, bottomBarY),
+        SheetPoint(-proj, bottomBarY),
+        'CRANK ${(-proj + landing).round()}',
+        offset: 120,
+      ),
+    );
+    texts.add(
+      SheetText(
+        SheetPoint(-proj + 30, bottomBarY + 130),
+        'CRANK LINE · ALL ${s1Mark.count} S1 BARS',
+        heightMm: 38,
+      ),
+    );
     // Leaders: what the two heavy lines are.
     texts.add(
       SheetText(
-        SheetPoint(-landing + 60, soffitAt(runEnd) - 420),
-        'S1 ONE CRANK · S1A STRAIGHT',
+        SheetPoint(-landing + 60, soffitAt(runEnd) - 560),
+        'S1 TWO CRANKS · S1A STRAIGHT',
         heightMm: 45,
       ),
     );
@@ -651,7 +698,7 @@ class StairDrawing {
       SheetText(
         SheetPoint(-landing, soffitAt(0) - 320),
         'WAIST ${waist.round()}  ·  COVER ${cover.round()}  ·  '
-        'ONE CRANK BELOW, STRAIGHT AT THE TOP KINK',
+        'CRANK BELOW, TURNS HORIZONTAL AT THE TOP',
         heightMm: 50,
       ),
     );
@@ -669,7 +716,7 @@ class StairDrawing {
       widthMm: runEnd + 2 * landing,
       // The captions sit under the soffit, which is one waist below the nosing
       // line: the height is measured from there, not from the nosing line.
-      heightMm: riseEnd - soffitAt(0) + 520,
+      heightMm: riseEnd - soffitAt(0) + 620,
       direction: 1,
       note:
           'The flight rises to the right, the direction the plan arrow runs. '
