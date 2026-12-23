@@ -23,6 +23,16 @@ import '../stair_space.dart';
 import 'report_fonts.dart';
 import 'report_shell.dart';
 
+/// The rectangles the sheet drew its views inside, in PDF points from the
+/// page's bottom-left corner, in the order the views were placed. A test
+/// renders the sheet, blanks everything inside these rectangles, and fails if
+/// a single pixel outside them was touched.
+final List<List<double>> lastCellRects = <List<double>>[];
+
+/// The rectangle the sheet reserved for drawings, in PDF points from the
+/// bottom-left corner: the area a view may not leave a mark outside of.
+List<double> lastDrawingArea = <double>[];
+
 class StairPdfReport {
   StairPdfReport({
     required this.detail,
@@ -104,6 +114,7 @@ class StairPdfReport {
       ..setFillColor(ReportShell.ink)
       ..drawString(font, 8.6, _headline, 0, y(30));
 
+    lastCellRects.clear();
     // The drawing bands: plan, side view and elevation across the top; one
     // section for every flight under them.
     // The bands are measured up from the bottom of the sheet, not down from the
@@ -119,6 +130,7 @@ class StairPdfReport {
     // elevation take the rest.
     final bottomH = math.min(bandH * 0.46, 210.0);
     final topH = bandH - bottomH;
+    lastDrawingArea = <double>[0, bandTop, w, bandH];
     final planW = w * 0.40;
     final sideW = w * 0.25;
 
@@ -227,13 +239,18 @@ class StairPdfReport {
     List<String> lines = const [],
   }) {
     final yBottom = yTop - cellH;
+    lastCellRects.add(<double>[x0, yBottom, cellW, cellH]);
     // Everything this view draws is clipped to its own cell. A stroke or a
     // label that runs past the frame is cut off at the frame instead of
     // wandering into the cell beside it, and that holds for every view on the
     // sheet, not just the one that showed it.
     canvas
       ..saveContext()
-      ..drawRect(x0 + 1, yBottom + 1, cellW - 2, cellH - 2)
+      ..moveTo(x0 + 1, yBottom + 1)
+      ..lineTo(x0 + cellW - 1, yBottom + 1)
+      ..lineTo(x0 + cellW - 1, yTop - 1)
+      ..lineTo(x0 + 1, yTop - 1)
+      ..closePath()
       ..clipPath();
     // Four lines, not drawRect: a rectangle left in the path connects itself to
     // the next thing stroked, and that drew a stray line across every cell.
@@ -317,8 +334,12 @@ class StairPdfReport {
     bool inside(PdfPoint p) =>
         p.x >= x0 && p.x <= x0 + cellW && p.y >= yBottom && p.y <= yTop;
 
+    final cx0 = x0 + 1, cy0 = yBottom + 1, cx1 = x0 + cellW - 1, cy1 = yTop - 1;
     for (final s in view.segs) {
-      final a = at(s.a), b = at(s.b);
+      final rawA = at(s.a), rawB = at(s.b);
+      final cut = _clip(rawA, rawB, cx0, cy0, cx1, cy1);
+      if (cut == null) continue;
+      final a = cut.$1, b = cut.$2;
       // Steel is its own colour, so a reader finds it without reading: a
       // drawing where the bars look like the concrete is a drawing a bar bender
       // cannot work from.
@@ -347,12 +368,22 @@ class StairPdfReport {
       final len = math.sqrt(dx * dx + dy * dy);
       if (len < 1e-6) continue;
       final nx = -dy / len * d.offset, ny = dx / len * d.offset;
-      canvas
-        ..setStrokeColor(ReportShell.muted)
-        ..setLineWidth(0.4)
-        ..moveTo(a.x + nx, a.y + ny)
-        ..lineTo(b.x + nx, b.y + ny)
-        ..strokePath();
+      final dimCut = _clip(
+        PdfPoint(a.x + nx, a.y + ny),
+        PdfPoint(b.x + nx, b.y + ny),
+        cx0,
+        cy0,
+        cx1,
+        cy1,
+      );
+      if (dimCut != null) {
+        canvas
+          ..setStrokeColor(ReportShell.muted)
+          ..setLineWidth(0.4)
+          ..moveTo(dimCut.$1.x, dimCut.$1.y)
+          ..lineTo(dimCut.$2.x, dimCut.$2.y)
+          ..strokePath();
+      }
       final mid = PdfPoint((a.x + b.x) / 2 + nx, (a.y + b.y) / 2 + ny);
       if (inside(mid)) {
         canvas
@@ -368,7 +399,9 @@ class StairPdfReport {
     }
 
     for (final a in view.arrows) {
-      final from = at(a.from), to = at(a.to);
+      final arrowCut = _clip(at(a.from), at(a.to), cx0, cy0, cx1, cy1);
+      if (arrowCut == null) continue;
+      final from = arrowCut.$1, to = arrowCut.$2;
       canvas
         ..setStrokeColor(ReportShell.ink)
         ..setFillColor(ReportShell.ink)
@@ -451,6 +484,42 @@ class StairPdfReport {
         );
     }
     canvas.restoreContext();
+  }
+
+  /// Cut a segment to a rectangle (Liang-Barsky). The cell is enforced here,
+  /// in the geometry, not only by the PDF clip: a reader that ignores the clip
+  /// path, or a drawing library that drops it, cannot put ink outside a cell.
+  static (PdfPoint, PdfPoint)? _clip(
+    PdfPoint a,
+    PdfPoint b,
+    double x0,
+    double y0,
+    double x1,
+    double y1,
+  ) {
+    var t0 = 0.0, t1 = 1.0;
+    final dx = b.x - a.x, dy = b.y - a.y;
+    bool edge(double p, double q) {
+      if (p == 0) return q >= 0;
+      final r = q / p;
+      if (p < 0) {
+        if (r > t1) return false;
+        if (r > t0) t0 = r;
+      } else {
+        if (r < t0) return false;
+        if (r < t1) t1 = r;
+      }
+      return true;
+    }
+
+    if (!edge(-dx, a.x - x0)) return null;
+    if (!edge(dx, x1 - a.x)) return null;
+    if (!edge(-dy, a.y - y0)) return null;
+    if (!edge(dy, y1 - a.y)) return null;
+    return (
+      PdfPoint(a.x + t0 * dx, a.y + t0 * dy),
+      PdfPoint(a.x + t1 * dx, a.y + t1 * dy),
+    );
   }
 
   /// Which flights a mark serves: a bar over the landing serves the landings,
