@@ -404,6 +404,50 @@ void _panel() {
     oneWay: oneWay,
   );
 
+  group('what the sheet must say above the numbers', () {
+    test('the caveats carry the missing clause and the metres inference', () {
+      final d = ribbedPanelDesign(
+        dimensions: _dims(e: 500, b: 120, ts: 70, t: 300),
+        shortSpanM: 5,
+        longSpanM: 7,
+        wuKnm2: 12,
+        liveLoadKnm2: 4,
+        flangeComplete: true,
+        toppingMm: 70,
+        coverMm: 25,
+        barMm: 12,
+        fcu: 30,
+        fy: 400,
+        oneWay: false,
+      );
+      expect(d.caveats.any((c) => c.contains('6-1-3-6-10')), isTrue);
+      expect(d.caveats.any((c) => c.contains('inference')), isTrue);
+    });
+
+    test(
+      'a panel that cannot size its transverse rib refuses and says why',
+      () {
+        final d = ribbedPanelDesign(
+          dimensions: _dims(e: 500, b: 120, ts: 70, t: 300),
+          shortSpanM: 5,
+          longSpanM: 7,
+          wuKnm2: 12,
+          liveLoadKnm2: 6,
+          flangeComplete: true,
+          toppingMm: 70,
+          coverMm: 25,
+          barMm: 12,
+          fcu: 30,
+          fy: 400,
+          oneWay: false,
+        );
+        expect(d.refused, isTrue);
+        expect(d.refusalReason, contains('table (6-3)'));
+        expect(d.transverse, isNull);
+      },
+    );
+  });
+
   group('the whole panel in one object', () {
     test('a two-way panel is designed, with its branch and its moments', () {
       final d = panel();

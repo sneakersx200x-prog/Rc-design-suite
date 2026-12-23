@@ -724,12 +724,31 @@ class RibbedPanelDesign {
   final bool oneWay;
 
   /// True when nothing could be designed: a value the panel needs is missing,
-  /// or the code prints no α/β for its case.
-  bool get refused => rib == null || topping == null;
+  /// the code prints no α/β for its case, or the transverse rib has no main rib
+  /// to copy. All three leave the panel without a number a sheet can carry.
+  bool get refused => rib == null || topping == null || transverse == null;
+
+  /// Everything the sheet must say above the numbers, in the order it matters:
+  /// what is not included, what was inferred, and what was interpolated.
+  ///
+  /// The screen prints these at the top. A caveat under a table is a caveat the
+  /// reader has already used the table without.
+  List<String> get caveats => [
+    if (topping != null && topping!.missing.isNotEmpty) topping!.missing,
+    if (transverse != null) transverse!.caveat,
+    if (moments != null && moments!.interpolated)
+      'alpha and beta were interpolated between two printed rows of '
+          '${moments!.basis}: the sheet says so because the code prints no '
+          'value for this ratio.',
+  ];
 
   /// Why it is refused, in words for the screen. Empty when it is not.
   String get refusalReason {
-    if (rib != null && topping != null) return '';
+    if (rib != null && topping != null && transverse != null) return '';
+    if (rib != null && topping != null && transverse == null) {
+      return 'The transverse rib cannot be sized: the main rib it copies has no '
+          'steel, because the panel itself was not designed.';
+    }
     if (branch != null && !branch!.hasTable) return branch!.refusal ?? '';
     return 'The panel has no design: a dimension or a material it needs is '
         'missing or not positive.';
