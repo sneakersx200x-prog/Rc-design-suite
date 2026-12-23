@@ -393,10 +393,14 @@ double flangeWidthMmFor(BuildingModel model, BeamLine line) {
 /// 2. It passed the full span as L2 for every line. The clause takes L2 as the
 ///    distance between points of contraflexure, 0.70 L for a span continuous at
 ///    both ends and 0.80 L at one end, and only a single-span line gets L.
-({double designMm, double beMm, String? review, String clause}) flangeWidthsFor(
-  BuildingModel model,
-  BeamLine line,
-) {
+({
+  double designMm,
+  double beMm,
+  String? review,
+  String clause,
+  FlangeSection section,
+})
+flangeWidthsFor(BuildingModel model, BeamLine line) {
   final design = flangeWidthMmFor(model, line);
   final axis = line.name[0];
   final index = int.tryParse(line.name.substring(1)) ?? 1;
@@ -435,5 +439,8 @@ double flangeWidthMmFor(BuildingModel model, BeamLine line) {
     beMm: fw.beMm,
     review: fw.review,
     clause: fw.clause,
+    // Which section the line is, so a screen can say it and name the equation
+    // that governs it: 6-27-a for a T, 6-27-b for an L or a sloped flange.
+    section: exterior ? FlangeSection.l : FlangeSection.t,
   );
 }

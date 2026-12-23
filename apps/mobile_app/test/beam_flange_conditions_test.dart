@@ -18,25 +18,25 @@ BeamResult _beam({
   double flangeThickness = 0,
   double depth = 500,
 }) => designBeam(
-      width: 250,
-      depth: depth,
-      fcu: 30,
-      fy: 400,
-      cover: 25,
-      bottomBar: 16,
-      topBar: 16,
-      stirrup: 8,
-      muPos: 100,
-      muNegLeft: 80,
-      muNegRight: 80,
-      qSupport: 100,
-      clearSpanM: 5,
-      flangeWidth: flange,
-      flangeLimitMm: limit,
-      flangeThicknessMm: flangeThickness,
-      supportWidthMm: 300,
-      bearingReactionKN: 100,
-    );
+  width: 250,
+  depth: depth,
+  fcu: 30,
+  fy: 400,
+  cover: 25,
+  bottomBar: 16,
+  topBar: 16,
+  stirrup: 8,
+  muPos: 100,
+  muNegLeft: 80,
+  muNegRight: 80,
+  qSupport: 100,
+  clearSpanM: 5,
+  flangeWidth: flange,
+  flangeLimitMm: limit,
+  flangeThicknessMm: flangeThickness,
+  supportWidthMm: 300,
+  bearingReactionKN: 100,
+);
 
 void main() {
   test('a plain rectangular beam has no flange conditions to meet', () {
@@ -80,14 +80,16 @@ void main() {
     expect(thin.asPos, _beam(flangeThickness: 100).asPos);
   });
 
-  test('side bars appear on a beam deeper than 600 mm, at the clause diameter',
-      () {
-    // cl 6-3-1-9 (5)/(6): 300 mm spacing or closer, dia >= sqrt(S_b b / f_y).
-    final deep = _beam(depth: 700);
-    expect(deep.sideBarsPerFace, greaterThan(0));
-    expect(deep.sideBarDiaMm, greaterThanOrEqualTo(14));
-    expect(_beam(depth: 500).sideBarsPerFace, 0);
-  });
+  test(
+    'side bars appear on a beam deeper than 600 mm, at the clause diameter',
+    () {
+      // cl 6-3-1-9 (5)/(6): 300 mm spacing or closer, dia >= sqrt(S_b b / f_y).
+      final deep = _beam(depth: 700);
+      expect(deep.sideBarsPerFace, greaterThan(0));
+      expect(deep.sideBarDiaMm, greaterThanOrEqualTo(14));
+      expect(_beam(depth: 500).sideBarsPerFace, 0);
+    },
+  );
 }
 
 // Eq 6-27-a, printed p.6-38, is the T section: 16 ts and L2/5. Eq 6-27-b on

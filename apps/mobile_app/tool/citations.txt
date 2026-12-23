@@ -12,6 +12,8 @@
 #
 # verified
 4-2-2-3
+6-6-1
+6-8-3-4
 6-3-1-8
 
 # workbook - copied from a cell in his workbook, not read from the code
@@ -158,6 +160,24 @@
 6-8-4-1 | the printed number of clause 6-8-3-4
 6-8-3-5 | the clause whose printed number is 6-8-4-3
 
+# absent - the app cites it and the 2025 print does not contain it. The reason is
+#   required: "not found" is not a finding, the nearest clause is.
+4-4-1 | the fourth chapter has no 4-4: the last clause of 4-2 is 4-2-4-5-4-2 p.4-59
+4-4-1-2 | the fourth chapter has no 4-4: 4-2 ends at 4-2-4-5-4-2 p.4-59, then 4-3 p.4-60
+4-4-1-3 | the fourth chapter has no 4-4: the deflection ratios are in 4-2; the nearest is 4-2-4-5-4-2
+4-2-5-4-7 | there is no 4-2-5: the nearest are 4-2-4-5-4-1 p.4-57 and 4-2-4-5-4-2 p.4-59
+6-1-3-6-10 | 6-1 is one clause with lettered items (a to l) and no numbered sub-clauses
+6-5-1-1 | 6-5-1 general is a single clause with no sub-clauses, p.6-58
+6-5-2-6-2 | 6-5-2 has only 6-5-2-1 under it
+6-8-1-3-1 | 6-8-1 has only 6-8-1-1 under it
+6-2-1-2-2-3 | six levels; the code has four. The nearest are 6-2-1-2-2 p.6-4 and 6-2-1-2-3 p.6-6
+6-2-3-1-2-2 | six levels; the code has four. The nearest are 6-2-1-3-2 p.6-7 and 6-2-1-3-4 p.6-9
+6-2-3-1-2-4 | six levels; the code has four. The nearest are 6-2-1-3-2 p.6-7 and 6-2-1-3-4 p.6-9
+
+# old edition - a number from an earlier print, with the number it became.
+6-11 | 6-6-2 p.6-70 (cl 6-6-1 refers to it as clause 6-11)
+8-1-2-6 | 6-3-1-8 p.6-38 (the workbook's mirrored number for the flange width)
+
 # pending - cited by the app, not found in the workbook and not yet read against the code
 4-3-1-3-4
 #   6-3-1-8 is the flange clause the index agent is confirming on p. 6-38; it
@@ -175,6 +195,4 @@
 6-3-1-9
 6-5-1-1
 6-5-2-6-2
-6-6-1
 6-8-1-3-1
-6-8-3-4

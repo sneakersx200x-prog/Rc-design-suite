@@ -441,9 +441,9 @@ BeamResult designBeam({
             met: flangeSteelDiaMm > 0,
             text: flangeSteelDiaMm > 0
                 ? 'top bars across the web: $flangeSteelLine. One direction: '
-                    'the clause asks for the steel at right angles to the web, '
-                    'and a full mesh would be a design choice of the office, '
-                    'not a requirement of the clause'
+                      'the clause asks for the steel at right angles to the web, '
+                      'and a full mesh would be a design choice of the office, '
+                      'not a requirement of the clause'
                 : 'the flange needs top bars at right angles to the web, not '
                       'less than 0.30 per cent of the slab section and not more '
                       'than 200 mm apart. The slab thickness was not given, so '
@@ -517,9 +517,9 @@ BeamResult designBeam({
   // simply had no bearing line and nothing said why.
   final String? bearingReview = supportWidthMm <= 0
       ? 'REVIEW | bearing: cl 4-2-4-1 needs the length the beam bears on, and '
-          'it was not given, so the bearing pressure is not checked. The column '
-          'width is not a substitute: a 300 x 600 column carrying a beam on its '
-          '300 face bears on 300'
+            'it was not given, so the bearing pressure is not checked. The column '
+            'width is not a substitute: a 300 x 600 column carrying a beam on its '
+            '300 face bears on 300'
       : null;
   final bearing = supportWidthMm > 0
       ? bearingAtSupport(

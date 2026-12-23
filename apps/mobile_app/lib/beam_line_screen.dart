@@ -4,6 +4,7 @@ import 'bar_schedule.dart';
 import 'bar_schedules.dart';
 import 'design/bar_schedule_table.dart';
 import 'beam_loads.dart';
+import 'flange_width.dart';
 import 'beam_notes.dart';
 import 'beam_design.dart';
 import 'beam_engine.dart';
@@ -214,7 +215,13 @@ class BeamLineScreen extends StatelessWidget {
 
   /// Both widths, so the screen can print the one the design uses beside the one
   /// the clause defines, instead of resolving the difference silently.
-  ({double designMm, double beMm, String? review, String clause})
+  ({
+    double designMm,
+    double beMm,
+    String? review,
+    String clause,
+    FlangeSection section,
+  })
   get flangeWidths => flangeWidthsFor(model, line);
 
   /// The line designed the way his sheet designs it: the panel reduction plus
@@ -576,8 +583,8 @@ class BeamLineScreen extends StatelessWidget {
                 'AQ8 formula: the web plus half the least of the adjacent span, 16 hf and 0.2 alpha L, '
                 'capped at 6 hf, alpha 1.0 single span, 0.8 end spans, 0.7 middle. The width is '
                 'MIN(spacing, b + 2 k1 t_s, b + k2 L), the effective flange width of clause '
-                '6-3-1-8 p 6-38, eq [6-27a]: the least of the spacing, b plus 16 t_s and b plus '
-                'L/5. His row for this line prints 650, and his cell Beams!CK8 prints the same '
+                '6-3-1-8, ${flangeWidths.section == FlangeSection.t ? '[6-27a] p 6-38: the least of the spacing, b plus 16 t_s and b plus L/5' : '[6-27b] p 6-39: an L section or a sloped flange, the least of the spacing, b plus 6 t_s and b plus L2/10'}. '
+                'His row for this line prints 650, and his cell Beams!CK8 prints the same '
                 'rule with the clause number mirrored. The positive steel is the only thing it '
                 'is used for',
           ),
