@@ -80,7 +80,7 @@ DxfDocument coverSheet({
 
   // The index, in the middle of the drawing area, large enough to read on an
   // A3 print: a cover whose index is a caption is not a cover.
-  final area = sheet.drawingArea;
+  final area = sheet.drawnArea;
   final size = sheet.textMm * 1.4;
   var y = area.y1 - size * 4;
   final x = area.x0 + size * 2;
@@ -240,7 +240,9 @@ DxfDocument foundationPlanSheet({
   doc.text(
     'FOUNDATION PLAN   1:$scaleText',
     x: g.ox,
-    y: sheet.drawingArea.y1 - sheet.textMm * 3,
+    // Under the plan, above the schedule: at the top it lands on the grid's
+    // own bubbles, and a title read through a bubble is a title nobody reads.
+    y: sheet.drawnArea.y0 + sheet.textMm * 0.6,
     heightMm: sheet.textMm * 1.2,
     layer: DxfLayers.title,
   );
@@ -271,7 +273,7 @@ class PlanGrid {
 
 /// Draws [model]'s grid inside [sheet]'s drawing area and returns the transform.
 PlanGrid drawGrid(DxfDocument doc, ShopSheet sheet, BuildingModel model) {
-  final area = sheet.drawingArea;
+  final area = sheet.drawnArea;
   final totalX = model.xSpans.fold<double>(0, (a, b) => a + b) * 1000;
   final totalY = model.ySpans.fold<double>(0, (a, b) => a + b) * 1000;
   final availW = (area.x1 - area.x0) - sheet.textMm * 6;
@@ -433,7 +435,9 @@ DxfDocument columnPlanSheet({
   doc.text(
     'COLUMN PLAN   1:$scaleText',
     x: g.ox,
-    y: sheet.drawingArea.y1 - sheet.textMm * 3,
+    // Under the plan, above the schedule: at the top it lands on the grid's
+    // own bubbles, and a title read through a bubble is a title nobody reads.
+    y: sheet.drawnArea.y0 + sheet.textMm * 0.6,
     heightMm: sheet.textMm * 1.2,
     layer: DxfLayers.title,
   );
@@ -546,7 +550,9 @@ DxfDocument beamFramePlanSheet({
   doc.text(
     'BEAM FRAME PLAN   1:$scaleText',
     x: g.ox,
-    y: sheet.drawingArea.y1 - sheet.textMm * 3,
+    // Under the plan, above the schedule: at the top it lands on the grid's
+    // own bubbles, and a title read through a bubble is a title nobody reads.
+    y: sheet.drawnArea.y0 + sheet.textMm * 0.6,
     heightMm: sheet.textMm * 1.2,
     layer: DxfLayers.title,
   );
@@ -778,7 +784,7 @@ DxfDocument columnDetailsSheet({
   const perSheet = 2;
   final all = distinct.values.toList();
   final list = all.skip(page * perSheet).take(perSheet).toList();
-  final area = sheet.drawingArea;
+  final area = sheet.drawnArea;
   final perRow = math.min(2, list.length);
   final cellW = (area.x1 - area.x0) / perRow;
   final cellH = (area.y1 - area.y0 - sheet.textMm * 10) /
@@ -907,7 +913,7 @@ DxfDocument beamDetailsSheet({
   const perSheet = 2;
   final all = distinct.values.toList();
   final list = all.skip(page * perSheet).take(perSheet).toList();
-  final area = sheet.drawingArea;
+  final area = sheet.drawnArea;
   final perRow = math.min(2, list.length);
   final cellW = (area.x1 - area.x0) / perRow;
   final cellH =
@@ -1019,7 +1025,7 @@ DxfDocument footingDetailsSheet({
   const perSheet = 2;
   final all = distinct.values.toList();
   final list = all.skip(page * perSheet).take(perSheet).toList();
-  final area = sheet.drawingArea;
+  final area = sheet.drawnArea;
   final perRow = math.min(2, list.length);
   final cellW = (area.x1 - area.x0) / perRow;
   final cellH =
@@ -1171,7 +1177,7 @@ DxfDocument columnStoreySheet({
   const perSheet = 2;
   final all = distinct.values.toList();
   final list = all.skip(page * perSheet).take(perSheet).toList();
-  final area = sheet.drawingArea;
+  final area = sheet.drawnArea;
   final perRow = math.min(2, list.length);
   final cellW = (area.x1 - area.x0) / perRow;
   final cellH =
@@ -1384,7 +1390,9 @@ DxfDocument slabPlanSheet({
   doc.text(
     'SLAB PLAN   1:$scaleText',
     x: g.ox,
-    y: sheet.drawingArea.y1 - sheet.textMm * 3,
+    // Under the plan, above the schedule: at the top it lands on the grid's
+    // own bubbles, and a title read through a bubble is a title nobody reads.
+    y: sheet.drawnArea.y0 + sheet.textMm * 0.6,
     heightMm: sheet.textMm * 1.2,
     layer: DxfLayers.title,
   );

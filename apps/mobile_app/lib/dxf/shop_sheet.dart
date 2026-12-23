@@ -199,6 +199,17 @@ class ShopSheet {
   ({double x0, double y0, double x1, double y1}) get drawingArea =>
       drawingAreaFor(0, noteCount: 0);
 
+  /// The strip the schedule and the notes took on the last [build], so the
+  /// drawing area can be asked for the sheet that was actually drawn and not
+  /// the empty one. A sheet that sizes its drawing against the empty area puts
+  /// its details on top of the schedule as soon as the table grows.
+  int _builtBars = 0;
+  int _builtNotes = 0;
+
+  /// The drawing area of the sheet as it was built.
+  ({double x0, double y0, double x1, double y1}) get drawnArea =>
+      drawingAreaFor(_builtBars, noteCount: _builtNotes);
+
   DxfDocument build({
     List<BarRow> bars = const [],
     List<String> notes = const [],
@@ -213,6 +224,8 @@ class ShopSheet {
     doc.rect(margin, margin, w - 2 * margin, h - 2 * margin, layer: 'SHEET');
 
     _noteCount = notes.length;
+    _builtBars = bars.length;
+    _builtNotes = notes.length;
     _titleBlock(doc);
     _schedule(doc, bars);
     _notes(doc, notes, levelLine: levelLine, coverLine: coverLine);

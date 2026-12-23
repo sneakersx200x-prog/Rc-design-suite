@@ -199,6 +199,7 @@ void _view(
   // The dimensions: the measured line, offset to the side the view asked for,
   // with the module's own number on it.
   final dimH = sheet.smallMm * 0.7;
+  final dimLabels = <({String text, double x, double y})>[];
   for (final d in view.dims) {
     final a = at(d.a), b = at(d.b);
     final dx = b.x - a.x, dy = b.y - a.y;
@@ -217,22 +218,32 @@ void _view(
       b.y + ny,
       layer: DxfLayers.dims,
     );
-    _place(
-      doc,
-      d.text,
+    // The number is placed after every dimension line is drawn, so a number
+    // cannot be put where a line drawn later will cross it.
+    dimLabels.add((
+      text: d.text,
       x: (a.x + b.x) / 2 + nx,
       y: (a.y + b.y) / 2 + ny + dimH * 0.4,
-      h: dimH,
-      lines: lines,
-      placed: placed,
-      insideBand: insideBand,
-    );
+    ));
     lines.add((
       x1: a.x + nx,
       y1: a.y + ny,
       x2: b.x + nx,
       y2: b.y + ny,
     ));
+  }
+
+  for (final l in dimLabels) {
+    _place(
+      doc,
+      l.text,
+      x: l.x,
+      y: l.y,
+      h: dimH,
+      lines: lines,
+      placed: placed,
+      insideBand: insideBand,
+    );
   }
 
   // The arrows: the way up, the bar direction.
@@ -246,20 +257,12 @@ void _view(
     if (len > 1e-6) {
       final ux = dx / len, uy = dy / len;
       final head = sheet.smallMm * 0.7;
-      doc.line(
-        to.x,
-        to.y,
-        to.x - ux * head - uy * head * 0.45,
-        to.y - uy * head + ux * head * 0.45,
-        layer: DxfLayers.text,
-      );
-      doc.line(
-        to.x,
-        to.y,
-        to.x - ux * head + uy * head * 0.45,
-        to.y - uy * head - ux * head * 0.45,
-        layer: DxfLayers.text,
-      );
+      for (final side in [1.0, -1.0]) {
+        final ex = to.x - ux * head - uy * head * 0.45 * side;
+        final ey = to.y - uy * head + ux * head * 0.45 * side;
+        doc.line(to.x, to.y, ex, ey, layer: DxfLayers.text);
+        lines.add((x1: to.x, y1: to.y, x2: ex, y2: ey));
+      }
     }
     if (a.label.isNotEmpty) {
       doc.text(
@@ -367,12 +370,15 @@ void _place(
   }
 
   for (final dy in [0.0, h * 1.6, -h * 1.6, h * 3.2, -h * 3.2]) {
-    final by = y + dy;
-    if (!insideBand(x, by) || !insideBand(x + w, by)) continue;
-    if (!clear(x, by)) continue;
-    doc.text(text, x: x, y: by, heightMm: h, layer: DxfLayers.text);
-    placed.add((x0: x, y0: by, x1: x + w, y1: by + h));
-    return;
+    for (final dx in [0.0, w * 0.35, -w * 0.35]) {
+      final bx = x + dx;
+      final by = y + dy;
+      if (!insideBand(bx, by) || !insideBand(bx + w, by)) continue;
+      if (!clear(bx, by)) continue;
+      doc.text(text, x: bx, y: by, heightMm: h, layer: DxfLayers.text);
+      placed.add((x0: bx, y0: by, x1: bx + w, y1: by + h));
+      return;
+    }
   }
 }
 
