@@ -51,11 +51,15 @@ String citeLine(String ref, String page) =>
 
 /// Where a step's number comes from. The words and the colours are the walls
 /// guide's own, so the three guides read the same.
-enum GuideStatus { missing, sheetOnly, inApp, assumption, notRead }
+/// Where a card's number stands. [partial] is a card the app computes part of
+/// and does not compute the rest: it is not "in app" and it is not "missing",
+/// and showing it as either is a claim the card cannot support.
+enum GuideStatus { missing, sheetOnly, partial, inApp, assumption, notRead }
 
 const _statusAr = {
   GuideStatus.missing: 'مفيش خانة',
   GuideStatus.sheetOnly: 'في الشيت بس',
+  GuideStatus.partial: 'جزئي',
   GuideStatus.inApp: 'منفّذ',
   GuideStatus.assumption: 'افتراض',
   GuideStatus.notRead: 'لسه مقروء',
@@ -64,6 +68,9 @@ const _statusAr = {
 const _statusFg = {
   GuideStatus.missing: Color(0xFF9B3B2E),
   GuideStatus.sheetOnly: Color(0xFF8A6412),
+  // Between the sheet-only and the built green: a card with half a number is
+  // not a card that is done, and its colour must not say it is.
+  GuideStatus.partial: Color(0xFF2E6B7A),
   GuideStatus.inApp: Color(0xFF2F6B3C),
   GuideStatus.assumption: Color(0xFF5B3F7A),
   GuideStatus.notRead: Color(0xFF52667D),
