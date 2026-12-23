@@ -531,22 +531,6 @@ class StairDrawing {
         layer: SheetLayer.rebar,
       ),
     );
-    texts.add(
-      SheetText(SheetPoint(runEnd * 0.05, riseEnd * 0.55), 'C1 TOP, EVERY BAR',
-          heightMm: 40),
-    );
-    texts.add(
-      SheetText(
-        SheetPoint(runEnd * 0.05, riseEnd * 0.47),
-        'L_d ${detail.ldHookedMm.round()} IN THE BEAM · '
-        'DOWN-TURN ${freeDrop.round()} AT THE FREE END',
-        heightMm: 36,
-      ),
-    );
-    texts.add(
-      SheetText(SheetPoint(runEnd * 0.05, riseEnd * 0.39), 'C2 TOP DISTRIBUTION',
-          heightMm: 36),
-    );
     dims.add(
       SheetDim(
         const SheetPoint(0, 0),
@@ -564,11 +548,11 @@ class StairDrawing {
       ),
     );
     texts.add(
-      const SheetText(SheetPoint(0, -580), 'SIDE VIEW', heightMm: 90, bold: true),
+      const SheetText(SheetPoint(0, -920), 'SIDE VIEW', heightMm: 90, bold: true),
     );
     texts.add(
       SheetText(
-        SheetPoint(0, -450),
+        SheetPoint(0, -600),
         'CANTILEVER · WAIST ${waist.round()} · COVER ${cover.round()} · '
         'ALL STEEL AT THE TOP',
         heightMm: 45,
@@ -582,12 +566,15 @@ class StairDrawing {
       arrows: const [],
       dims: dims,
       widthMm: runEnd + math.max(240.0, detail.supportMm),
-      heightMm: riseEnd + 660,
+      heightMm: riseEnd + 1000,
       direction: 1,
       note:
-          'A cantilever hangs from the beam at the top: the steel is at the top '
-          'face, anchored into the beam, and turned down at the free end. There '
-          'is no bottom landing and no bottom main steel.',
+          'A cantilever hangs from the beam at the top. C1, the main steel, is '
+          'at the top face: it is anchored into the beam with a '
+          '${detail.ldHookedMm.round()} mm leg and a 90 degree bend, and turned '
+          'down ${(detail.waistMm - detail.coverMm).round()} mm at the free end. '
+          'C2 is the distribution above it. There is no bottom landing and no '
+          'bottom main steel.',
     );
   }
 
