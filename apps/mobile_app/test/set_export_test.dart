@@ -262,7 +262,7 @@ void _foundationExports() {
     tmp.deleteSync(recursive: true);
   }
 
-  test('the footings screen sends all three of its sheets', () async {
+  test('the footings screen sends both of its sheets', () async {
     await check(
       'Footings',
       () => FootingPdfReport(
@@ -270,19 +270,9 @@ void _foundationExports() {
         revision: 'B',
         date: DateTime(2026, 12, 22),
         design: sampleFootings(),
-        his: hisFootings(),
         isDemo: false,
-        hisSummary: const {
-          'area': 79.56,
-          'rc': 56.806,
-          'plain': 9.228,
-          'steel': 1.749,
-          'exc': 180.9,
-          'back': 112.873,
-          'form': 87.394,
-        },
       ).build(),
-      3,
+      2,
     );
   });
 

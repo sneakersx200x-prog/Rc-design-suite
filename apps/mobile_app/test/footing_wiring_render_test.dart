@@ -1,54 +1,72 @@
+@Tags(['golden'])
+library;
+
+// The footings screen as it is now: designed from the app's own columns, on the
+// engine, with no workbook anywhere. Three renders - the list, the detail of the
+// selected footing, and the inputs the design came from.
+
+import 'dart:io';
+
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:astruct/eval/workbook_service.dart';
 import 'package:astruct/footing_screen.dart';
-import 'package:astruct/footing_workbook.dart';
-import 'package:astruct/eval/workbook_source.dart';
 
-import 'app_frame.dart';
+Future<void> _loadFonts() async {
+  for (final e in {
+    'Manrope': 'assets/fonts/Manrope.ttf',
+    'NotoSansArabic': 'assets/fonts/NotoSansArabic-Regular.ttf',
+    'NotoSansMath': 'assets/fonts/NotoSansMath-Regular.ttf',
+    'MaterialIcons':
+        '/tmp/tc/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+  }.entries) {
+    final f = File(e.value);
+    if (!f.existsSync()) continue;
+    final l = FontLoader(e.key);
+    l.addFont(Future.value(ByteData.sublistView(f.readAsBytesSync())));
+    await l.load();
+  }
+}
 
 void main() {
-  testWidgets('footings on b498, both panels', (tester) async {
-    WorkbookService.filePath = '/downloads/b498-153735a0-353aeb56.xlsx';
-    await tester.runAsync(
-      () => WorkbookFiles.open('/downloads/b498-153735a0-353aeb56.xlsx'),
+  setUpAll(_loadFonts);
+
+  Future<void> pump(WidgetTester t, String tab) async {
+    t.view.physicalSize = const Size(360, 780);
+    t.view.devicePixelRatio = 1.0;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(
+      const MaterialApp(debugShowCheckedModeBanner: false, home: FootingScreen()),
     );
-    addTearDown(() {
-      WorkbookService.clear();
-      WorkbookService.filePath = null;
-    });
-    await tester.runAsync(() => footingsFromWorkbook());
-    tester.view.physicalSize = const Size(1080, 4600);
-    tester.view.devicePixelRatio = 3.0;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(appFrame(const FootingScreen()));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('DETAIL'));
-    await tester.pumpAndSettle();
-    // The stored-values panel loads on its own; give it the microtasks it needs.
-    for (var i = 0; i < 6; i++) {
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
-      await tester.pump(const Duration(milliseconds: 40));
+    await t.pumpAndSettle();
+    if (tab != 'FOOTINGS') {
+      await t.tap(find.text(tab));
+      await t.pumpAndSettle();
     }
-    await tester.pumpAndSettle();
+  }
+
+  testWidgets('footings, designed here', (t) async {
+    await pump(t, 'FOOTINGS');
     await expectLater(
-      find.byType(MaterialApp),
-      matchesGoldenFile('goldens/footing_wiring_b498.png'),
+      find.byType(Scaffold).first,
+      matchesGoldenFile('goldens/x_footings_list.png'),
     );
   });
 
-  testWidgets('footings with no file', (tester) async {
-    WorkbookService.clear();
-    WorkbookService.filePath = null;
-    tester.view.physicalSize = const Size(1080, 2000);
-    tester.view.devicePixelRatio = 3.0;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(appFrame(const FootingScreen()));
-    await tester.pumpAndSettle();
+  testWidgets('footings, the detail of the selected one', (t) async {
+    await pump(t, 'DETAIL');
     await expectLater(
-      find.byType(MaterialApp),
-      matchesGoldenFile('goldens/footing_wiring_nofile.png'),
+      find.byType(Scaffold).first,
+      matchesGoldenFile('goldens/x_footings_detail.png'),
+    );
+  });
+
+  testWidgets('footings, the inputs the design came from', (t) async {
+    await pump(t, 'INPUTS');
+    await expectLater(
+      find.byType(Scaffold).first,
+      matchesGoldenFile('goldens/x_footings_inputs.png'),
     );
   });
 }
