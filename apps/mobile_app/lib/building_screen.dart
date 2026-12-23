@@ -446,7 +446,7 @@ class _BuildingModelViewState extends State<BuildingModelView> {
         children: [
           Text(
             tr(
-              'drag anywhere to turn it in any direction, including from below '
+              'Drag anywhere to turn it in any direction, including from below '
               'and from straight above; pinch or use the wheel to zoom, two '
               'fingers to slide it, and Reset puts the camera back',
             ),
