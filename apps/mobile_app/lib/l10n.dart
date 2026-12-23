@@ -363,6 +363,13 @@ const Map<String, String> _ar = {
   'Deflection': 'الترخيم',
   'Rebar': 'التسليح',
   'Section': 'القطاع',
+  'Top': 'من أعلى',
+  'Front': 'من الأمام',
+  'Side': 'من الجانب',
+  'Under': 'من أسفل',
+  'Reset': 'إعادة',
+  'Ground on': 'الأرضية ظاهرة',
+  'Ground off': 'الأرضية مخفية',
 
   // Inputs, the sentences
   'A slab needs 100 mm of thickness up to 2 h and 150 mm at 3 and 4 h ({0}). A period with no transcribed cover row claims no value': 'البلاطة تحتاج سماكة 100 مم حتى ساعتين و150 مم عند 3 و4 ساعات ({0}). والفترة التي لا يوجد لها صف غطاء منقول لا تُطالب بقيمة',

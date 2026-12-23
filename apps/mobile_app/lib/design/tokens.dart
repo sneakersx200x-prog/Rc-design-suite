@@ -12,6 +12,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
+import 'system/tokens.dart';
 
 class MColors {
   const MColors._();
@@ -65,6 +66,7 @@ class SheetPalette {
     required this.review,
     required this.fail,
     required this.pass,
+    required this.brightness,
   });
 
   final Color ground, groundTop, groundBottom, grid;
@@ -79,6 +81,32 @@ class SheetPalette {
   /// light theme they are darkened so a verdict still reads as a verdict on
   /// paper and does not fade into the ground.
   final Color review, fail, pass;
+
+  /// Which theme this palette is. A block drawn inside a sheet needs it to
+  /// hand the design-system [Palette] the brightness it is actually painted
+  /// in, rather than asking the Material theme, which can be a different one.
+  final Brightness brightness;
+
+  /// This sheet palette as the screen palette, for a block that sits inside a
+  /// sheet. A widget that read the Material theme's brightness instead drew the
+  /// light palette inside the dark sheet whenever the two disagreed, which is
+  /// how the 3D tab came out as a white panel in a black screen in a golden
+  /// that pumped the app without its theme.
+  Palette get asPalette => Palette(
+    background: ground,
+    surface: card,
+    surfaceAlt: groundTop,
+    textPrimary: ink,
+    textSecondary: muted,
+    brand: brand,
+    accent: brand,
+    border: hairline,
+    success: pass,
+    warning: review,
+    error: fail,
+    info: brand,
+    brightness: brightness,
+  );
 
   static const dark = SheetPalette(
     ground: Color(0xFF06121F),
@@ -96,6 +124,7 @@ class SheetPalette {
     review: Color(0xFFC77700),
     fail: Color(0xFFC0392B),
     pass: Color(0xFF17794B),
+    brightness: Brightness.dark,
   );
 
   /// The light blueprint: the same drawing on paper, the grid and the ink
@@ -117,6 +146,7 @@ class SheetPalette {
     review: Color(0xFF8A5200),
     fail: Color(0xFFA62B1D),
     pass: Color(0xFF0F6B41),
+    brightness: Brightness.light,
   );
 }
 

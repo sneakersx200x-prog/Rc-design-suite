@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
+import 'app_theme.dart';
 import 'design/system/tokens.dart';
 import 'design/tokens.dart' as palette;
 import 'design/home_premium.dart';
@@ -82,25 +83,6 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
     super.dispose();
   }
 
-  ThemeData _theme(Brightness b) {
-    final p = Palette.of(b);
-    return ThemeData(
-      useMaterial3: true,
-      brightness: b,
-      // Every string the app draws is Manrope, with the Arabic face behind it.
-      // Set here so a widget that forgets a style still gets the right fonts
-      // rather than the platform default.
-      fontFamily: 'Manrope',
-      fontFamilyFallback: const ['NotoSansArabic'],
-      scaffoldBackgroundColor: p.background,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: p.brand,
-        brightness: b,
-        surface: p.surface,
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     // The language and the theme are the project's own settings: they are read
@@ -114,8 +96,8 @@ class _RcDesignSuiteAppState extends State<RcDesignSuiteApp>
         return MaterialApp(
           title: 'ASTRUCT',
           debugShowCheckedModeBanner: false,
-          theme: _theme(Brightness.light),
-          darkTheme: _theme(Brightness.dark),
+          theme: appTheme(Brightness.light),
+          darkTheme: appTheme(Brightness.dark),
           // The palette follows the tree, so a light theme handed to the app
           // paints light everywhere rather than only where the project setting
           // is read.

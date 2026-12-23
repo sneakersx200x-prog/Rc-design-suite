@@ -13,6 +13,7 @@ import 'building_model.dart';
 import 'column_convergence.dart';
 import 'column_engine.dart';
 import 'design/building_3d.dart';
+import 'design/tokens.dart';
 import 'design/system/tokens.dart';
 import 'app_state.dart';
 import 'l10n.dart';
@@ -37,8 +38,8 @@ class BuildingScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      backgroundColor: Palette.of(Theme.of(context).brightness).surface,
-      foregroundColor: Palette.of(Theme.of(context).brightness).textPrimary,
+      backgroundColor: Sheet.p.asPalette.surface,
+      foregroundColor: Sheet.p.asPalette.textPrimary,
       elevation: 0,
       title: Text(
         tr('The building in 3D'),
@@ -301,7 +302,10 @@ class _BuildingModelViewState extends State<BuildingModelView> {
 
   @override
   Widget build(BuildContext context) {
-    final p = Palette.of(Theme.of(context).brightness);
+    // The block takes its colours from the sheet it sits on, not from the
+    // Material theme: the two can disagree, and when they did the 3D drew the
+    // light palette inside the dark sheet.
+    final p = Sheet.p.asPalette;
     final design = _design.design;
     final markers = _markers(design, p);
 
@@ -453,26 +457,30 @@ class _BuildingModelViewState extends State<BuildingModelView> {
               color: p.textPrimary,
             ),
           ),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                _chip(p, tr('Top'), false, () => _view(-20, 89)),
-                _chip(p, tr('Front'), false, () => _view(-90, 0)),
-                _chip(p, tr('Side'), false, () => _view(0, 0)),
-                _chip(p, tr('Under'), false, () => _view(-20, -55)),
-                _chip(p, tr('Reset'), false, _reset),
-                // The ground switch sits with the views, not in a menu: with
-                // the ground on, a footing is under a surface and cannot be
-                // seen, and that is the whole reason the switch exists.
-                _chip(
-                  p,
-                  _ground ? tr('Ground on') : tr('Ground off'),
-                  !_ground,
-                  () => setState(() => _ground = !_ground),
-                ),
-              ],
-            ),
+          // The views wrap instead of scrolling sideways. A row that scrolls
+          // cut the last chip in half at the right edge on a 360 dp phone, and
+          // a control that is half drawn reads as a control that is broken: the
+          // word on it was 'Gro'. Wrapping costs a line and shows every chip
+          // whole, in either language, without a gesture to find the rest.
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              _chip(p, tr('Top'), false, () => _view(-20, 89)),
+              _chip(p, tr('Front'), false, () => _view(-90, 0)),
+              _chip(p, tr('Side'), false, () => _view(0, 0)),
+              _chip(p, tr('Under'), false, () => _view(-20, -55)),
+              _chip(p, tr('Reset'), false, _reset),
+              // The ground switch sits with the views, not in a menu: with
+              // the ground on, a footing is under a surface and cannot be
+              // seen, and that is the whole reason the switch exists.
+              _chip(
+                p,
+                _ground ? tr('Ground on') : tr('Ground off'),
+                !_ground,
+                () => setState(() => _ground = !_ground),
+              ),
+            ],
           ),
           Row(
             children: [
