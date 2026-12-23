@@ -88,7 +88,10 @@ void main() {
     expect((await store.list()).length, 2);
     await t.tap(find.text('DELETE').hitTestable().last);
     await t.pumpAndSettle();
-    expect((await store.list()).map((p) => p.name), isNot(contains('برج المعادي')));
+    expect(
+      (await store.list()).map((p) => p.name),
+      isNot(contains('برج المعادي')),
+    );
     expect(find.text('برج المعادي'), findsNothing);
     expect(find.text('فيلا زهراء'), findsOneWidget);
   });
