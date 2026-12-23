@@ -22,7 +22,11 @@ import 'storage/project_files.dart';
 // future version instead of guessing at its shape.
 // ---------------------------------------------------------------------------
 
-const int kSchemaVersion = 1;
+/// Bumped when the project's own shape changes. Version 2 adds the per-storey
+/// height list and the three section inputs (column side, beam width, slab
+/// thickness). A version 1 file is read, not refused: [_migrate] fills the list
+/// from the single storey height it holds, which is the same building.
+const int kSchemaVersion = 2;
 
 /// The model the numbers in a project were computed with. Bumped whenever a
 /// change moves a computed number, so a project saved by an older model can say
@@ -114,6 +118,7 @@ class Project {
       });
     }
     final src = json['source'];
+    _migrate(modules, schema as int);
     return Project(
       name: (json['name'] as String?) ?? 'مشروع',
       // A file written before the tag existed is from the first model, and it
@@ -130,6 +135,21 @@ class Project {
           DateTime.now(),
     );
   }
+}
+
+/// Brings a project written by an older version up to this one, in place.
+///
+/// Version 1 held one storey height for the whole building. Version 2 holds one
+/// per storey, so the old value is repeated for every storey the project has:
+/// nothing is invented and nothing is lost, the building is the one it was.
+void _migrate(Map<String, Map<String, dynamic>> modules, int schema) {
+  if (schema >= 2) return;
+  final model = modules['model'];
+  if (model == null) return;
+  if (model.containsKey('storeyHeights')) return;
+  final floors = (model['floors'] as num?)?.toInt() ?? 5;
+  final height = (model['storeyHeightM'] as num?)?.toDouble() ?? 3.1;
+  model['storeyHeights'] = List<double>.filled(floors < 1 ? 1 : floors, height);
 }
 
 String _slug(String name) {
@@ -276,6 +296,14 @@ class ProjectStore {
     p.setValue('model', 'ySpans', ySpans);
     p.setValue('model', 'floors', floors);
     p.setValue('model', 'storeyHeightM', storeyHeightM);
+    p.setValue(
+      'model',
+      'storeyHeights',
+      List<double>.filled(floors < 1 ? 1 : floors, storeyHeightM),
+    );
+    p.setValue('model', 'columnSideM', 0.50);
+    p.setValue('model', 'beamWidthM', 0.25);
+    p.setValue('model', 'slabThicknessM', 0.14);
     p.setValue('model', 'designLoadKnm2', designLoadKnm2);
     await save(p);
     setActive(p);

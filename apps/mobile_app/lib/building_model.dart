@@ -136,6 +136,10 @@ class BuildingModel {
     LoadModel? loads,
     this.floors = 5,
     this.storeyHeightM = 3.1,
+    this.storeyHeights,
+    this.columnSideM = 0.50,
+    this.beamWidthM = 0.25,
+    this.slabThicknessM = 0.14,
     this.walls,
     this.footings,
   }) : xSpans = xSpans ?? const [5, 5, 5],
@@ -168,13 +172,13 @@ class BuildingModel {
   /// His dead-load factor, Tables C9.
   double get deadFactor => 1.4;
 
-  /// Provisional sections, from his own workbook, used to draw the model as
-  /// concrete until the element engines compute their own: his column schedule
-  /// gives 500 x 500 for the lower group, his 3D summary block gives the
-  /// deepest beam at 700 mm and the slab at 140 mm. They are labelled as
-  /// provisional wherever the model is shown as a solid.
-  double get columnSideM => 0.50;
-  double get beamWidthM => 0.25;
+  /// The sections the drawing uses, and his to set. They open on the numbers
+  /// from his own workbook - his column schedule gives 500 x 500 for the lower
+  /// group, his 3D summary block gives 250 mm beam width and a 140 mm slab - and
+  /// they are inputs, not constants: a dimension on the drawing that he did not
+  /// enter is a design decision the app made for him.
+  final double columnSideM;
+  final double beamWidthM;
 
   /// The beam depth the engine designs for the heaviest line in this model, in
   /// metres. It is computed from the model's own spans and loads, so changing a
@@ -202,14 +206,53 @@ class BuildingModel {
   /// True only when no line could be sized and the provisional 700 mm is what
   /// is being drawn, so a screen can say which it is showing.
   bool get beamDepthIsProvisional => beamDepthPerLine.isEmpty;
-  double get slabThicknessM => 0.14;
 
-  /// How many floors the building has, and the storey height. His file states
-  /// five floors and 15.5 m overall.
+  /// The slab thickness, his to set. It opens on the 140 mm his 3D summary
+  /// block states.
+  final double slabThicknessM;
+
+  /// How many floors the building has, and how tall each one is. His file
+  /// states five floors and 15.5 m overall.
+  ///
+  /// [storeyHeightM] is the single height a project starts with, and it stays
+  /// the value every screen reads while the heights are equal. [storeyHeights]
+  /// is the per-storey list: one height per storey, top of storey n at the sum
+  /// of the first n. A project saved before the list existed opens on the
+  /// single height repeated, which is the same building it was.
   final int floors;
   final double storeyHeightM;
+  final List<double>? storeyHeights;
 
-  double get heightM => floors * storeyHeightM;
+  /// One height per storey, whatever the project holds.
+  List<double> get heightsM {
+    final list = storeyHeights;
+    if (list == null || list.isEmpty) {
+      return List<double>.filled(floors, storeyHeightM);
+    }
+    if (list.length == floors) return List<double>.unmodifiable(list);
+    // A list that disagrees with the floor count is not a height list; the
+    // single height is what the building was drawn and designed on.
+    return List<double>.filled(floors, storeyHeightM);
+  }
+
+  /// True when the storeys are not all the same height, so a screen can say
+  /// which building it is showing.
+  bool get storeysDiffer => heightsM.toSet().length > 1;
+
+  /// The level of the top of storey [storey], 1-based. Storey 0 is the ground.
+  double levelOf(int storey) {
+    if (storey <= 0) return 0;
+    final h = heightsM;
+    final n = storey > h.length ? h.length : storey;
+    var z = 0.0;
+    for (var i = 0; i < n; i++) {
+      z += h[i];
+    }
+    return z;
+  }
+
+  /// The top of the highest storey.
+  double get heightM => levelOf(floors);
 
   double get widthM => xSpans.fold(0.0, (a, b) => a + b);
   double get depthM => ySpans.fold(0.0, (a, b) => a + b);

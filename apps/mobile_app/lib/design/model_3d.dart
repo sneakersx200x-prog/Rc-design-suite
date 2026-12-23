@@ -259,7 +259,7 @@ class _ModelPainter extends CustomPainter {
     final _V3 eye;
     final _V3 forward;
     if (walk) {
-      final zFloor = walkFloor * model.storeyHeightM;
+      final zFloor = model.levelOf(walkFloor);
       eye = _V3(walkX, walkY, zFloor + 1.6);
       final r = headingDeg * math.pi / 180;
       forward = _V3(math.sin(r), math.cos(r), -0.10).unit;
@@ -342,7 +342,7 @@ class _ModelPainter extends CustomPainter {
     final w = model.widthM, d = model.depthM;
     final xs = model.xLines, ys = model.yLines;
     final levels = [
-      for (var f = 1; f <= model.floors; f++) f * model.storeyHeightM,
+      for (var f = 1; f <= model.floors; f++) model.levelOf(f),
     ];
     final half = model.columnSideM / 2;
     final slabZ = model.slabThicknessM;

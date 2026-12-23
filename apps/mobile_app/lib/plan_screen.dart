@@ -40,6 +40,12 @@ class _PlanScreenState extends State<PlanScreen> {
   bool _markingStair = false;
   late final TextEditingController _floors;
   late final TextEditingController _storey;
+  // The sections the drawing uses, in mm, and his to set. They open on the
+  // numbers from his own workbook, and nothing is drawn at a size he did not
+  // enter.
+  late final TextEditingController _columnSide;
+  late final TextEditingController _beamWidth;
+  late final TextEditingController _slabThickness;
 
   // A span of 5.0 m is shown as "5", not "5.0": the fields are numbers he
   // reads and retypes, not a formatted report.
@@ -57,6 +63,11 @@ class _PlanScreenState extends State<PlanScreen> {
     _y = [for (final v in m.ySpans) TextEditingController(text: _fmt(v))];
     _floors = TextEditingController(text: '${m.floors}');
     _storey = TextEditingController(text: _fmt(m.storeyHeightM));
+    _columnSide = TextEditingController(text: _fmt(m.columnSideM * 1000));
+    _beamWidth = TextEditingController(text: _fmt(m.beamWidthM * 1000));
+    _slabThickness = TextEditingController(
+      text: _fmt(m.slabThicknessM * 1000),
+    );
   }
 
   // The loads he typed on the Loads screen, not the workbook's every time, so
@@ -83,6 +94,15 @@ class _PlanScreenState extends State<PlanScreen> {
       designLoadKnm2: _designLoad,
       floors: int.tryParse(_floors.text.trim()) ?? 1,
       storeyHeightM: parseNumber(_storey.text) ?? 3.1,
+      // One height per storey, from the single field while the building has one
+      // height: the list is what the project keeps, the field is what he types.
+      storeyHeights: List<double>.filled(
+        int.tryParse(_floors.text.trim()) ?? 1,
+        parseNumber(_storey.text) ?? 3.1,
+      ),
+      columnSideM: (parseNumber(_columnSide.text) ?? 500) / 1000,
+      beamWidthM: (parseNumber(_beamWidth.text) ?? 250) / 1000,
+      slabThicknessM: (parseNumber(_slabThickness.text) ?? 140) / 1000,
       footings: appModel.footings,
     );
   }
@@ -101,6 +121,9 @@ class _PlanScreenState extends State<PlanScreen> {
   void dispose() {
     _floors.dispose();
     _storey.dispose();
+    _columnSide.dispose();
+    _beamWidth.dispose();
+    _slabThickness.dispose();
     for (final c in [..._x, ..._y]) {
       c.dispose();
     }
@@ -119,9 +142,43 @@ class _PlanScreenState extends State<PlanScreen> {
       ySpans: m.ySpans,
       floors: m.floors,
       storeyHeightM: m.storeyHeightM,
+      storeyHeights: m.storeyHeights,
+      columnSideM: m.columnSideM,
+      beamWidthM: m.beamWidthM,
+      slabThicknessM: m.slabThicknessM,
       designLoadKnm2: m.designLoadKnm2,
     );
   }
+
+  /// One section input, in mm: its label over its field, so three of them fit a
+  /// 360 dp phone without a second row of words.
+  Widget _sectionField(String label, TextEditingController c) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        '$label (mm)',
+        style: MTypeSheet.item.copyWith(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+          fontSize: 10,
+        ),
+      ),
+      const SizedBox(height: 4),
+      TextField(
+        controller: c,
+        onChanged: (_) => setState(_record),
+        textAlign: TextAlign.center,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        style: MTypeSheet.value.copyWith(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+          fontSize: 14,
+        ),
+        decoration: _fieldDecoration(),
+      ),
+    ],
+  );
+
 
   @override
   Widget build(BuildContext context) {
@@ -405,6 +462,19 @@ class _PlanScreenState extends State<PlanScreen> {
           Text(tr('m'), style: MTypeSheet.unit.copyWith(fontFamily: 'Manrope')),
         ],
       ),
+      const SizedBox(height: 12),
+      // The sections, in mm, as he states them in his own workbook. They are
+      // inputs: the drawing may not choose a column size for him.
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Expanded(child: _sectionField(tr('Column'), _columnSide)),
+          const SizedBox(width: 8),
+          Expanded(child: _sectionField(tr('Beam'), _beamWidth)),
+          const SizedBox(width: 8),
+          Expanded(child: _sectionField(tr('Slab'), _slabThickness)),
+        ],
+      ),
       const SizedBox(height: 18),
       Container(
         height: 260,
@@ -422,7 +492,7 @@ class _PlanScreenState extends State<PlanScreen> {
       const SizedBox(height: 10),
       Text(
         '${sizePair(m.widthM.toStringAsFixed(1), m.depthM.toStringAsFixed(1))} m  ·  ${m.planAreaM2.toStringAsFixed(1)} m² plan  ·  '
-        '${m.floors} floors at ${m.storeyHeightM.toStringAsFixed(1)} m = ${m.heightM.toStringAsFixed(1)} m  ·  '
+        '${m.floors} floors ${m.storeysDiffer ? "at ${m.heightsM.map((h) => h.toStringAsFixed(1)).join(" / ")}" : "at ${m.storeyHeightM.toStringAsFixed(1)}"} m = ${m.heightM.toStringAsFixed(1)} m  ·  '
         'design load ${m.designLoadKnm2.toStringAsFixed(3)} kN/m²',
         style: MTypeSheet.meta.copyWith(fontFamily: 'Manrope'),
       ),

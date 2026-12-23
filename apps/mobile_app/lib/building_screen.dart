@@ -208,7 +208,8 @@ class _BuildingModelViewState extends State<BuildingModelView> {
     final m = _model;
     final key =
         '${m.xSpans}|${m.ySpans}|${m.floors}|'
-        '${m.storeyHeightM}|${m.designLoadKnm2}';
+        '${m.heightsM.join(",")}|${m.designLoadKnm2}|'
+        '${m.columnSideM}|${m.beamWidthM}|${m.slabThicknessM}';
     if (key != _cacheKey || _cached == null) {
       _cacheKey = key;
       _cached = convergeColumns(m);
