@@ -1,3 +1,6 @@
+@Tags(['golden'])
+library;
+
 // The theme toggle, proved rather than asserted.
 //
 // He asked for the white theme to change across the whole app the moment he

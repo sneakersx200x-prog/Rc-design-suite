@@ -1,3 +1,6 @@
+@Tags(['golden'])
+library;
+
 // The stairs screen, rendered at phone width in both themes.
 //
 // The engine is checked cell by cell in stair_engine_test.dart; this is the
