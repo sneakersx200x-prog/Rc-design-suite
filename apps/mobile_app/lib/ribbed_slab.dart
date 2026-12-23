@@ -560,3 +560,86 @@ EffectiveSpan? effectiveSpanMm({
         'ceiling.',
   );
 }
+
+/// The topping's steel and the distribution mesh of 6-2-2-2 p.6-14.
+class ToppingSteel {
+  const ToppingSteel({
+    required this.momentKNmPerM,
+    required this.asFlexureMm2PerM,
+    required this.asMinMm2PerM,
+    required this.governedByMinimum,
+    required this.distributionMeshMm2PerM,
+    required this.basis,
+    required this.missing,
+  });
+
+  /// The moment the topping carries between two ribs, per metre of width.
+  final double momentKNmPerM;
+  final double asFlexureMm2PerM;
+
+  /// The floor the topping's own steel is taken against.
+  final double asMinMm2PerM;
+  final bool governedByMinimum;
+
+  /// The distribution mesh parallel to the ribs: 3 φ6 per metre, the clause's
+  /// own floor, 84.8 mm²/m.
+  final double distributionMeshMm2PerM;
+
+  final String basis;
+
+  /// What this does not include, in words, so the sheet can print it.
+  final String missing;
+}
+
+/// The topping between two ribs, designed as a one-metre strip spanning the
+/// clear space between ribs.
+///
+/// The distribution mesh is the clause's own floor of 3 φ6 per metre. The
+/// clause also points at 6-1-3-6-10 for the perpendicular distribution steel,
+/// and that clause is not read here, so the result says so rather than taking a
+/// number for it.
+ToppingSteel? toppingSteelFor({
+  required double clearBetweenRibsM,
+  required double toppingMm,
+  required double coverMm,
+  required double barMm,
+  required double wuKnm2,
+  required double fcu,
+  required double fy,
+  required SlabMomentCase momentCase,
+}) {
+  if (clearBetweenRibsM <= 0 ||
+      toppingMm <= 0 ||
+      barMm <= 0 ||
+      fcu <= 0 ||
+      fy <= 0) {
+    return null;
+  }
+  final d = toppingMm - coverMm - barMm / 2;
+  if (d <= 0) return null;
+  final fcd = 0.67 * fcu / 1.5;
+  final fyd = fy / 1.15;
+  final f = slabMomentFactorFor(momentCase);
+  final m = f.factor * wuKnm2 * clearBetweenRibsM * clearBetweenRibsM;
+  final asFlex = flexureAs(m.abs(), d, fcd, fyd);
+  final asMin = [
+    0.6 * 1000 * toppingMm / fy,
+    0.0015 * 1000 * toppingMm,
+    rhoSFor(fy, fcu) * 1000 * toppingMm,
+  ].reduce((a, b) => a > b ? a : b);
+  final over = asFlex.isInfinite || asFlex.isNaN;
+  return ToppingSteel(
+    momentKNmPerM: m,
+    asFlexureMm2PerM: over ? double.infinity : asFlex,
+    asMinMm2PerM: asMin,
+    governedByMinimum: !over && asFlex <= asMin,
+    distributionMeshMm2PerM: 3 * 3.141592653589793 * 3 * 3,
+    basis:
+        'topping: the app flexureAs on a one-metre strip spanning the clear '
+        'space between ribs, ${f.clause}; mesh: 6-2-2-2 p.6-14, 3 phi 6 per '
+        'metre',
+    missing:
+        'the distribution steel perpendicular to the ribs is 6-1-3-6-10 and '
+        'that clause is not read in this app, so it is not included',
+  );
+}

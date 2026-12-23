@@ -253,8 +253,86 @@ void _momentCases() {
   });
 }
 
+void _topping() {
+  group('the topping between two ribs', () {
+    test('the distribution mesh is 3 phi 6 per metre, 84.8 mm2', () {
+      final st = toppingSteelFor(
+        clearBetweenRibsM: 0.48,
+        toppingMm: 70,
+        coverMm: 20,
+        barMm: 8,
+        wuKnm2: 12,
+        fcu: 30,
+        fy: 400,
+        momentCase: SlabMomentCase.simplySupported,
+      )!;
+      expect(st.distributionMeshMm2PerM, closeTo(84.82, 0.01));
+    });
+
+    test('a short clear space is governed by the minimum', () {
+      final st = toppingSteelFor(
+        clearBetweenRibsM: 0.3,
+        toppingMm: 70,
+        coverMm: 20,
+        barMm: 8,
+        wuKnm2: 12,
+        fcu: 30,
+        fy: 400,
+        momentCase: SlabMomentCase.simplySupported,
+      )!;
+      expect(st.governedByMinimum, isTrue);
+    });
+
+    test('a wider clear space asks for more than the minimum', () {
+      final st = toppingSteelFor(
+        clearBetweenRibsM: 0.7,
+        toppingMm: 50,
+        coverMm: 20,
+        barMm: 8,
+        wuKnm2: 30,
+        fcu: 30,
+        fy: 400,
+        momentCase: SlabMomentCase.simplySupported,
+      )!;
+      expect(st.governedByMinimum, isFalse);
+      expect(st.asFlexureMm2PerM, greaterThan(st.asMinMm2PerM));
+    });
+
+    test('the clause it does not include is named, not assumed', () {
+      final st = toppingSteelFor(
+        clearBetweenRibsM: 0.48,
+        toppingMm: 70,
+        coverMm: 20,
+        barMm: 8,
+        wuKnm2: 12,
+        fcu: 30,
+        fy: 400,
+        momentCase: SlabMomentCase.simplySupported,
+      )!;
+      expect(st.missing, contains('6-1-3-6-10'));
+    });
+
+    test('a topping that is not described returns null', () {
+      expect(
+        toppingSteelFor(
+          clearBetweenRibsM: 0.48,
+          toppingMm: 0,
+          coverMm: 20,
+          barMm: 8,
+          wuKnm2: 12,
+          fcu: 30,
+          fy: 400,
+          momentCase: SlabMomentCase.simplySupported,
+        ),
+        isNull,
+      );
+    });
+  });
+}
+
 void main() {
   _momentsAndRibs();
+  _topping();
   _momentCases();
   _ribSteel();
   group('the ribbed limits of 6-2-2-1', () {

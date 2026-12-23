@@ -73,6 +73,14 @@ void main() {
     await t.tap(find.text('INPUTS'));
     await t.pumpAndSettle();
     expect(find.text('Haunch mm'), findsOneWidget);
+    // The refusal is the most important behaviour on this screen, so it is
+    // guarded by a picture and not only by a finder.
+    await t.tap(find.text('FOOTINGS'));
+    await t.pumpAndSettle();
+    await expectLater(
+      find.byType(Scaffold).first,
+      matchesGoldenFile('goldens/x_footings_refusal.png'),
+    );
     AppState.instance.project = null;
   });
 
