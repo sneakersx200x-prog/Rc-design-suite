@@ -136,6 +136,16 @@ class _HomePremiumState extends State<HomePremium> {
                         MaterialPageRoute<void>(builder: (_) => const SlabScreen())),
                   ),
                 ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _DesignPage(
+                    title: tr('Bars'),
+                    subtitle: tr('A schedule per element'),
+                    icon: Icons.table_rows_outlined,
+                    onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(builder: (_) => const BarSchedulesScreen())),
+                  ),
+                ),
               ]),
               const SizedBox(height: 10),
               Row(children: [
@@ -160,15 +170,9 @@ class _HomePremiumState extends State<HomePremium> {
                   ),
                 ),
                 const SizedBox(width: 10),
-                Expanded(
-                  child: _DesignPage(
-                    title: tr('Schedules'),
-                    subtitle: tr('Bars, every element'),
-                    icon: Icons.table_rows_outlined,
-                    onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(builder: (_) => const BarSchedulesScreen())),
-                  ),
-                ),
+                // Keeps the second row the same width as the first, so the two
+                // cards in each are the same size.
+                const Expanded(child: SizedBox()),
               ]),
 
               const SizedBox(height: 22),
