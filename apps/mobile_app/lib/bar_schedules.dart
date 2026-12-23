@@ -411,7 +411,9 @@ ElementSchedule columnElementSchedule(
         count: lapFromSheet.bars > 0 ? lapFromSheet.bars : g.barCount,
         shape: ScheduleShape.straight,
         rule:
-            'his schedule, Schedules row ${lapFromSheet.row}, column J: ${lapFromSheet.lapMm.toStringAsFixed(0)} '
+            'a LAP splice - the sheet\'s own column header is «طول التراكب» / Lap (mm), and it '
+            'carries no other type, so welded and mechanical are not claimed anywhere. '
+            'His schedule, Schedules row ${lapFromSheet.row}, column J: ${lapFromSheet.lapMm.toStringAsFixed(0)} '
             'mm at each casting joint, two laps a bar over the three storeys this column runs '
             '(Columns!M10 = h_gf + (floors - 1) x h_fl). '
             '${lapFromSheet.bars > 0 ? '${lapFromSheet.bars} bars on his row, ${lapFromSheet.bars * 2} laps on this group' : '${g.barCount} bars x 2 = ${g.barCount * 2} laps on this group'}'
