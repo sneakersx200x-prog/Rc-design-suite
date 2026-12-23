@@ -173,6 +173,9 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     'wall': 'The walls',
     'cover': 'The cover inputs',
     'frame': 'The frame loads',
+    // 'app' holds the reader's own settings (language and theme), not design
+    // input. It was showing up as "inputs: app" on every project row.
+    'app': 'The language and the theme',
   };
 
   String _modules(Project p) {
