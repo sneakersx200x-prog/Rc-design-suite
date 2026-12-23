@@ -11,9 +11,13 @@ def _ltr(s):
     return s  # token isolation lives in bidi.iso; a second pass reorders it back
 d = json.load(open(HERE + '/columns-guide.json'))
 S, G, M = d['steps'], d['gaps'], d['moves']
-ST = {"missing":"مش منفّذ","inApp":"منفّذ","assumption":"افتراض"}
+ST = {"missing":"مش منفّذ","inApp":"منفّذ","assumption":"افتراض","partial":"جزئي"}
 out = pathlib.Path(BUILD)
 from card_css import css as _card_css
+import importlib.util as _iu2
+_s2 = _iu2.spec_from_file_location('eq_render', HERE + '/eq_render.py')
+_eqr = _iu2.module_from_spec(_s2); _s2.loader.exec_module(_eqr)
+eqhtml = _eqr.eqhtml
 CSS = _card_css('columns')
 import importlib.util as _iu
 _s = _iu.spec_from_file_location('bidi', HERE + '/bidi.py')
@@ -28,6 +32,7 @@ for s in S:
     for r,p in s['clauses']: h.append("<div class=row><div class=k>الكود</div><div class=v>%s — ص. %s</div></div>" % (iso(r), iso(p)))
     h.append("<div class=row><div class=k>الفحص</div><div class=v>%s</div></div>" % iso(s['check']))
     h.append("<div class=row><div class=k>الحالة</div><div class=v><span class='pill %s'>%s</span></div></div>" % (s['status'], ST[s['status']]))
+    if s.get('eq'): h.append(eqhtml(s['eq']))
     if s['note']: h.append("<div class=note>%s</div>" % fold(s['note']))
     h.append("</div>")
 h.append("<div class=sec>فحوص الكود اللي التطبيق مابيعملهاش</div>")

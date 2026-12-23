@@ -8,7 +8,7 @@ import importlib.util as _iu
 _s=_iu.spec_from_file_location('bidi',HERE + '/bidi.py');_b=_iu.module_from_spec(_s);_s.loader.exec_module(_b)
 iso=_b.iso; fold=_b.fold; fix_pages=_b.fix_pages
 d = json.load(open(HERE + '/footings-guide.json'))
-ST = {"missing":"مش منفّذ","inApp":"منفّذ","assumption":"افتراض"}
+ST = {"missing":"مش منفّذ","inApp":"منفّذ","assumption":"افتراض","partial":"جزئي"}
 def q(x): return "'" + x.replace("\\","\\\\").replace("'","\\'").replace("\n","\\n") + "'"
 md = ["# القواعد المنفصلة وهامات الخوازيق — دليل من الكود", "",
       "القواعد: ١٣ خطوة. الهامة: ٧ خطوات. كل رقم بند اتقرأ من صفحته المطبوعة: ص.٦-٦٩ إلى ص.٦-٧٧، وص.٤-٢٦ إلى ص.٤-٢٨.", ""]
@@ -17,7 +17,10 @@ for el in d['elements']:
     for s in el['steps']:
         md.append("### %s. %s" % (s['n'], s['title']))
         if s['cell']: md.append("- **الخانة:** %s" % s['cell'])
-        for r,p in s['clauses']: md.append("- **الكود:** %s — ص.%s" % (r,p))
+        multi = len(s['clauses']) > 1
+        for i, (r,p) in enumerate(s['clauses'], 1):
+            lab = ('الكود (%d)' % i) if multi else 'الكود'
+            md.append("- **%s:** %s — ص.%s" % (lab, r, p))
         md += ["- **الفحص:** %s" % s['check'], "- **الحالة:** %s" % ST[s['status']]]
         if s['note']: md.append("- **ملاحظة:** %s" % s['note'])
         md.append("")
