@@ -387,8 +387,13 @@ class _SectionPainter extends CustomPainter {
         ),
       ),
       textDirection: TextDirection.ltr,
-    )..layout(maxWidth: 150);
-    tp.paint(canvas, Offset(size.width - 92, y - tp.height / 2));
+    )..layout(maxWidth: size.width - 104);
+    // A tag near the bottom of the box is lifted inside it: a level cut off at
+    // the edge is a level nobody can read.
+    final top = (y - tp.height / 2).clamp(6.0, size.height - tp.height - 6);
+    // Right aligned against the sheet's own margin, so a long tag grows left
+    // into the drawing instead of off the edge.
+    tp.paint(canvas, Offset(size.width - 8 - tp.width, top));
   }
 
   void _text(Canvas canvas, String s, Offset at, Color color, double size) {
