@@ -265,7 +265,11 @@ class _LastCheckLine extends StatelessWidget {
       // The version is fenced so it keeps its own left-to-right shape inside an
       // Arabic line: without the fence the separators beside it reorder the
       // whole line.
-      final version = '\u2066v${last.version ?? '?'}\u2069';
+      // The build he is running, from the same expression the footer prints.
+      // A line that read its version from the check's answer once said v1.13.0
+      // above a footer that said v1.15.2, and two numbers for one build is the
+      // whole of the doubt this feature exists to remove.
+      final version = '\u2066$installedStamp\u2069';
       // The line is the state, not the log. The newest published release is
       // either the one he is running - so he is up to date - or a newer one,
       // and then he is being told there is an update, not that he has it.

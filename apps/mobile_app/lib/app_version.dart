@@ -26,9 +26,14 @@ void setBuildStampForTest(String? stamp) => _stampOverride = stamp;
 /// stamp, with the commit, stays on the settings screen.
 String get buildStampShort => _stampOverride ?? 'v$kAppVersion · $kAppBuild';
 
+/// "v1.15.2 (build 18)": the version and the build, and nothing else. This is
+/// the one expression the settings footer and the update line both print, so
+/// the two cannot disagree about which build he is running.
+String get installedStamp => 'v$kAppVersion (build $kAppBuild)';
+
 /// "v1.11.1 (build 9) · 545c04a", the one line that identifies a binary.
 String get buildStamp {
   if (_stampOverride != null) return _stampOverride!;
   final c = kAppCommit.length > 7 ? kAppCommit.substring(0, 7) : kAppCommit;
-  return 'v$kAppVersion (build $kAppBuild) · $c';
+  return '$installedStamp · $c';
 }
