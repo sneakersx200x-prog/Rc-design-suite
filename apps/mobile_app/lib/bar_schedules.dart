@@ -14,6 +14,7 @@ import 'beam_loads.dart';
 import 'building_model.dart';
 import 'column_engine.dart';
 import 'column_laps_cells.dart';
+import 'cover_inputs.dart';
 import 'development_length.dart';
 import 'stair_detailing.dart';
 import 'stair_engine.dart';
@@ -1159,15 +1160,96 @@ ElementSchedule notDesignedElementSchedule(
 /// flight's materials, solves the space, designs each flight and details the
 /// worst one. This is that one call, so the schedule reads the same numbers the
 /// stair's own screens and drawings read.
-StairDetail stairDetailForSchedule() {
-  const space = StairSpaceInput();
-  const base = StairInput();
+StairDetail stairDetailForSchedule({
+  double floorHeightMm = 3100,
+  double fcu = 30,
+  double fy = 400,
+}) {
+  final space = StairSpaceInput(floorHeightMm: floorHeightMm);
+  // The cover is the cover module's, not the stair's own default: the stair is
+  // a slab-shaped member inside the building, and the module's slab field is
+  // the one that governs it (fire first, durability when it is set).
+  final base = StairInput(fcu: fcu, fy: fy, coverMm: slabCoverMm());
   return StairDetailer.detail(
     spaceInput: space,
     base: base,
     space: StairSpaceSolver.solve(space),
   );
 }
+
+/// The stair's element for this building: the model's storey height, the app's
+/// own concrete, and the cover module's slab cover, all in one call so the rows
+/// and the notes that describe them cannot be built from different numbers.
+ElementSchedule stairScheduleForBuilding({
+  double floorHeightMm = 3100,
+  double fcu = 30,
+  double fy = 400,
+}) {
+  final space = StairSpaceInput(floorHeightMm: floorHeightMm);
+  final base = StairInput(fcu: fcu, fy: fy, coverMm: slabCoverMm());
+  final solved = StairSpaceSolver.solve(space);
+  // The stair is the one element whose design starts with whether it fits the
+  // room it has. When the space refuses it there are no flights to design, and
+  // the schedule says which input refused it instead of printing bars for a
+  // stair the drawing cannot hold.
+  if (!solved.fits) {
+    return ElementSchedule(
+      code: 'ST1',
+      kind: 'Stair',
+      gap: GapKind.notBuiltYet,
+      basis: trf('per stair, {0} m floor to floor', [
+        sym((floorHeightMm / 1000).toStringAsFixed(2)),
+      ]),
+      rows: [
+        BarScheduleRow.uncounted(
+          mark: 'ST1-1',
+          role: 'all bars',
+          gap: GapKind.notBuiltYet,
+          cannotCount: trf(
+            'the stair has no design to count because its space refuses it: {0}. The floor to floor is this building\'s own {1} m; the opening is the stair module\'s own {2} m, and no stair opening is read from the project yet, so the missing input is the opening, not the steel',
+            [
+              sym(solved.verdict),
+              sym((floorHeightMm / 1000).toStringAsFixed(2)),
+              sym((space.openingLengthMm / 1000).toStringAsFixed(2)),
+            ],
+          ),
+        ),
+      ],
+      notes: [
+        trf(
+          'The cover is {0} mm, the greater of the fire requirement {1} mm at {2} hours ({3}) and the durability one {4} mm, from the cover module the columns and footings read.',
+          [
+            sym(slabCoverMm().toStringAsFixed(0)),
+            sym(slabCoverField().fireMinimumMm.toStringAsFixed(0)),
+            sym(CoverInputs.firePeriodHours.toStringAsFixed(0)),
+            sym(slabCoverField().table),
+            sym(slabCoverField().durabilitySet
+                ? slabCoverField().durabilityMinimumMm.toStringAsFixed(0)
+                : 'not set'),
+          ],
+        ),
+        trf(
+          'fcu {0} and fy {1} are the app\'s own values for every element in this set: no fcu is read from the project file yet.',
+          [sym(fcu.toStringAsFixed(0)), sym(fy.toStringAsFixed(0))],
+        ),
+      ],
+    );
+  }
+  final d = StairDetailer.detail(
+    spaceInput: space,
+    base: base,
+    space: solved,
+  );
+  return stairElementSchedule(d, space: space, base: base);
+}
+
+/// The cover the slab-shaped members of this building are built to, mm, and the
+/// field it came from: the greater of the fire requirement and the durability
+/// one, from the app's cover module rather than a number typed here.
+CoverField slabCoverField() =>
+    const CoverInputs().fields.firstWhere((f) => f.key == 'slab');
+
+double slabCoverMm() => slabCoverField().governingCoverMm;
 
 /// The stair, in the same six columns as every other element: the marks the
 /// stair engine returns, each with its own cut length and count, and the checks
@@ -1209,6 +1291,22 @@ ElementSchedule stairElementSchedule(
     ),
     rows: rows,
     notes: [
+      trf(
+        'The cover is {0} mm, the greater of the fire requirement {1} mm at {2} hours ({3}) and the durability one {4} mm, from the cover module the columns and footings read. Cover is measured to the outside of the links.',
+        [
+          sym(d.coverMm.toStringAsFixed(0)),
+          sym(slabCoverField().fireMinimumMm.toStringAsFixed(0)),
+          sym(CoverInputs.firePeriodHours.toStringAsFixed(0)),
+          sym(slabCoverField().table),
+          sym(slabCoverField().durabilitySet
+              ? slabCoverField().durabilityMinimumMm.toStringAsFixed(0)
+              : 'not set'),
+        ],
+      ),
+      trf(
+        'fcu {0} and fy {1} are the app\'s own values for every element in this set: no fcu is read from the project file yet, and the stair was carrying the engine\'s own 25 until it was given the same concrete as the rest.',
+        [sym(base.fcu.toStringAsFixed(0)), sym(base.fy.toStringAsFixed(0))],
+      ),
       trf(
         'The stair is the app\'s own stair input: {0} m floor to floor, a {1} m opening, {2} mm riser and {3} mm going, fcu {4} and fy {5}, phi {6} at {7} mm cover. It is not read from the project file yet, so these are the module\'s own numbers and not a stair typed from this building.',
         [

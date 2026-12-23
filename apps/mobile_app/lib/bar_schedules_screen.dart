@@ -625,7 +625,7 @@ _ScheduleSet _buildScheduleSet(
             'designs it on tab 6 «البلاطات Slabs», one of the four slab systems it branches '
             'on, so this is a gap in the app, not a feature the product never had',
       ),
-      stairElementSchedule(stairDetailForSchedule()),
+      stairScheduleForBuilding(floorHeightMm: model.storeyHeightM * 1000),
       notDesignedElementSchedule(
         'bar cut-off check',
         'CUT1',
