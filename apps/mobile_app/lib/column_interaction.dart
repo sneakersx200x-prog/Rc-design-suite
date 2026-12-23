@@ -507,6 +507,7 @@ class SteelLimit {
     required this.pct,
     required this.maxPct,
     required this.type,
+    this.minPct = 0.6,
     this.atLap = false,
   });
 
@@ -515,6 +516,12 @@ class SteelLimit {
 
   /// The ceiling, per cent of the gross concrete section.
   final double maxPct;
+
+  /// The floor: the engine's own minimum on the actual section, per cent of the
+  /// gross concrete section (`ColumnsConfig.muActive`, 0.60%). A ring under it
+  /// is not a design whatever the curve carries: the section is short of the
+  /// code's least steel, and the curve was drawn from the bars that are there.
+  final double minPct;
 
   /// The column's position, which is what the ceiling depends on.
   final ColumnType type;
@@ -542,6 +549,17 @@ class SteelLimit {
   };
 
   bool get over => pct > maxPct + 1e-9;
+
+  /// Steel under the code's floor. A different failure from [over], and it gets
+  /// a different word: over is UNBUILDABLE, under is UNDER-MINIMUM.
+  bool get under => pct < minPct - 1e-9;
+
+  /// The floor, as the engine writes it: `max(0.008 A_required, 0.006 A_actual)`.
+  /// Printed with the section's own numbers so the reader can check it.
+  String get minSentence =>
+      'steel ${pct.toStringAsFixed(2)}% under the '
+      '${minPct.toStringAsFixed(2)}% floor on the actual section '
+      '(the engine\'s muActive; clause UNVERIFIED)';
 
   /// Steel over the ceiling, as a multiple of it. Zero when inside.
   double get ratio => maxPct <= 1e-9 ? (pct > 0 ? 99 : 0) : pct / maxPct;

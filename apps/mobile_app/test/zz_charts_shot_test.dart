@@ -140,7 +140,9 @@ void main() {
     await tester.pumpWidget(
       RepaintBoundary(
         key: const ValueKey('shot'),
-        child: const MaterialApp(home: ChartsScreen()),
+        // A new key, so the screen's own state is built again: without it the
+        // what-if ring he was trying on is still on the section.
+        child: MaterialApp(key: UniqueKey(), home: const ChartsScreen()),
       ),
     );
     await tester.pumpAndSettle();

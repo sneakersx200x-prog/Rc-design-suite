@@ -268,9 +268,11 @@ class _ChartsScreenState extends State<ChartsScreen> {
             steel: SteelLimit(
               // The ceiling is the row's own: the engine sets it from the
               // column's position, and this reads it rather than deciding it.
+              // The floor is the engine's own minimum on the actual section.
               pct: _section.steelAreaMm2 / _section.grossAreaMm2 * 100,
               maxPct: g.steelMaxPct,
               type: g.type,
+              minPct: design.config.muActive * 100,
             ),
             whatIf: _whatIf,
             onWhatIf: (on) => setState(() {
@@ -417,9 +419,15 @@ class _MnPanel extends StatelessWidget {
     // A ring over the code's ceiling is not buildable, so the section is
     // outside whatever the curve carries. The curve cannot say that: it is
     // drawn from the steel, and the steel is the problem.
-    final inside = read.inside && !steel.over;
+    final inside = read.inside && !steel.over && !steel.under;
+    // Three different failures, three different words and colours: the force
+    // does not fit (OUTSIDE), the ring is over the code's ceiling
+    // (UNBUILDABLE), or the ring is under the code's floor (UNDER-MINIMUM).
+    // Reading one as another sends him to fix the wrong thing.
     final badge = steel.over
         ? '${whatIf ? 'WHAT-IF · ' : ''}${tr('UNBUILDABLE')} · ${steel.sentence}'
+        : steel.under
+        ? '${whatIf ? 'WHAT-IF · ' : ''}${tr('UNDER-MINIMUM')} · ${steel.minSentence}'
         : '${whatIf ? 'WHAT-IF · ' : ''}'
               '${demandWords(read, utilisation: read.utilisation)}';
     final options = inside
@@ -463,7 +471,7 @@ class _MnPanel extends StatelessWidget {
                   // a section that cannot carry the force is OUTSIDE; a ring
                   // the code does not allow is UNBUILDABLE. Reading one as the
                   // other sends him to fix the wrong thing.
-                  steel: steel.over,
+                  steel: steel.over || steel.under,
                 ),
               ),
               const SizedBox(height: 10),
@@ -508,9 +516,19 @@ class _MnPanel extends StatelessWidget {
         const SizedBox(height: 12),
         _EquationsCard(
           title: tr('THE EQUATIONS BEHIND THIS CHART'),
+          note: tr(
+            'The moment is printed once, as the diagram\'s own read at this axial: '
+            'the closed form at the solved depth comes to a different last digit, '
+            'and two numbers for one state on one screen is worse than one number read off the drawing.',
+          ),
           rows: [
             ...columnDiagramRows(curve: curve, mKNm: mEq, nKN: n),
             steelCeilingRow(steelPct: steel.pct, maxPct: steel.maxPct),
+            steelMinimumRow(
+              steelPct: steel.pct,
+              minPct: steel.minPct,
+              grossAreaMm2: section.grossAreaMm2,
+            ),
           ],
         ),
         const SizedBox(height: 12),
@@ -1739,10 +1757,17 @@ class _Verdict extends StatelessWidget {
 /// project's numbers in it, the number it comes to, and the clause and page it
 /// comes from - or the word that says the clause was not checked.
 class _EquationsCard extends StatelessWidget {
-  const _EquationsCard({required this.title, required this.rows});
+  const _EquationsCard({
+    required this.title,
+    required this.rows,
+    this.note,
+  });
 
   final String title;
   final List<EquationRow> rows;
+
+  /// A sentence about how the rows were read, where one is needed.
+  final String? note;
 
   @override
   Widget build(BuildContext context) {
@@ -1762,6 +1787,19 @@ class _EquationsCard extends StatelessWidget {
               color: p.muted,
             ),
           ),
+          if (note != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              note!,
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 10.5,
+                height: 1.45,
+                color: p.inkSoft,
+              ),
+            ),
+          ],
           const SizedBox(height: 10),
           for (final r in rows)
             Padding(

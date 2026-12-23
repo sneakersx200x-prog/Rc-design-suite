@@ -6,6 +6,7 @@ import 'dart:math' as math;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/beam_interaction.dart';
+import 'package:astruct/column_engine.dart';
 import 'package:astruct/column_interaction.dart';
 import 'package:astruct/equation_rows.dart';
 import 'package:astruct/wall_engine.dart';
@@ -94,6 +95,28 @@ void main() {
       final uM = over.firstWhere((r) => r.symbol == 'u_M');
       expect(uM.result, anyOf('-', isNot(contains('Infinity'))));
       expect(uM.substitution, isNot(contains('Infinity')));
+    });
+
+    test('a ring under the code floor is its own failure, not a pass', () {
+      final limit = SteelLimit(pct: 0.48, maxPct: 4, type: ColumnType.interior);
+      expect(limit.under, isTrue);
+      expect(limit.over, isFalse);
+      expect(limit.minSentence, contains('0.60%'));
+      final row = steelMinimumRow(
+        steelPct: limit.pct,
+        minPct: limit.minPct,
+        grossAreaMm2: 500 * 500,
+      );
+      expect(row.result, 'UNDER-MINIMUM');
+      expect(row.substitution, contains('1500'));
+      expect(row.substitution, contains('0.48'));
+      // The same row for a ring the code allows says so instead.
+      final ok = steelMinimumRow(
+        steelPct: 1.2,
+        minPct: 0.6,
+        grossAreaMm2: 500 * 500,
+      );
+      expect(ok.result, 'above the floor');
     });
 
     test('the steel ceiling row carries the clause and the page', () {

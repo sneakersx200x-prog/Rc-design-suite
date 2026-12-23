@@ -59,6 +59,8 @@ const Map<String, String> _ar = {
   'the steel ceiling': 'حد الحديد',
   'ceiling': 'الحد',
   'UNBUILDABLE': 'مش قابل للتنفيذ',
+  'UNDER-MINIMUM': 'أقل من الحد الأدنى',
+  'The moment is printed once, as the diagram\'s own read at this axial: the closed form at the solved depth comes to a different last digit, and two numbers for one state on one screen is worse than one number read off the drawing.': 'العزم مطبوع مرة واحدة، كقراءة الرسمة عند نفس المحور: الصيغة المقفولة عند العمق المحلول بتطلع رقم مختلف في آخر خانة، ورقمين لحالة واحدة على شاشة واحدة أسوأ من رقم واحد مقروء من الرسمة.',
   'AT CAPACITY': 'على القدرة بالظبط',
   'SAGGING': 'ساج',
   'HOGGING': 'هوج',

@@ -206,7 +206,9 @@ List<EquationRow> columnDiagramRows({
   // runs are a design aid and land a few kN off, and a row under the diagram
   // that says 2925 where the diagram says 2929 is two numbers for one state.
   final overAxial = nKN > s.axialCapacityKN + 1e-9;
-  final c = _depthForAxial(r, s.depthMm, nKN);
+  // Never printed past the section: the axial saturates once the block fills
+  // the depth, so a depth beyond it is the bisection's boundary, not a section.
+  final c = math.min(_depthForAxial(r, s.depthMm, nKN), s.depthMm);
   final block = math.min(ColumnSectionResponse.blockFactor * c, s.depthMm);
   final concreteN = r.fcd * r.widthMm * block / 1000;
   final steelN = r.axialAt(c) - concreteN;
@@ -214,7 +216,7 @@ List<EquationRow> columnDiagramRows({
   // Past the axial capacity there is no depth to solve for and no moment to
   // read: the section is already over on the axial alone, and a moment at a
   // depth outside the section would be a second number for one state.
-  if (!overAxial)
+  if (!overAxial) {
     rows
     ..add(
       EquationRow(
@@ -237,13 +239,14 @@ List<EquationRow> columnDiagramRows({
         unit: 'kN',
         source: EquationSource.section,
       ),
-    )
-    // The moment is not printed as a second closed form: the diagram reads it
+    );
+  // The moment is not printed as a second closed form: the diagram reads it
     // off the sweep, and the terms at the solved depth come to a different last
     // digit than the read does. One state, one number: the row below is the
     // only moment on the page.
+  }
 
-    ..add(
+  rows.add(
       EquationRow(
         symbol: 'M_cap(N)',
         equation: 'the largest M the diagram reaches at this axial',
@@ -593,6 +596,24 @@ List<EquationRow> beamShearRows({
     ),
   ];
 }
+
+/// The steel floor on a column ring, with the verdict on this ring.
+EquationRow steelMinimumRow({
+  required double steelPct,
+  required double minPct,
+  required double grossAreaMm2,
+}) => EquationRow(
+  symbol: 'A_s,min',
+  equation: 'max(0.008 A_req, 0.006 A_g), taken on the actual section: 0.006 A_g',
+  substitution:
+      '0.006 × ${_n(grossAreaMm2, 0)} = ${_n(0.006 * grossAreaMm2, 0)} mm² '
+      '(${_n(minPct, 2)}%)  ·  provided ${_n(steelPct, 2)}%',
+  result: steelPct < minPct - 1e-9
+      ? 'UNDER-MINIMUM'
+      : (steelPct > 4.0 ? 'over the ceiling' : 'above the floor'),
+  unit: '',
+  source: 'UNVERIFIED: the engine\'s muMin/muActive, clause not checked',
+);
 
 /// The steel ceiling on a column ring, for the page that prints it.
 EquationRow steelCeilingRow({required double steelPct, required double maxPct}) =>
