@@ -55,6 +55,12 @@ class SheetSeg {
   /// The direction of the line, in degrees from +x, for the tests that check
   /// one view against another.
   double get angleDeg => math.atan2(b.y - a.y, b.x - a.x) * 180 / math.pi;
+
+  /// The line's weight on paper, in millimetres, and its type as a DXF or a
+  /// drawing would name it. A drawer that receives this geometry needs both:
+  /// a heavy line is the steel, a light one is the concrete.
+  double get weightMm => strong ? 0.50 : 0.25;
+  String get lineType => dashed ? 'DASHED' : 'CONTINUOUS';
 }
 
 enum SheetAlign { left, centre, right }
@@ -262,11 +268,22 @@ class StairDrawing {
           label: 'UP',
         ),
       );
+      // The landing is a space a reader has to be able to measure, not a box
+      // with an arrow in it: its two dimensions, and what it is.
       texts.add(
         SheetText(
-          SheetPoint(run + landing * 0.5, stairDepth + 120),
-          'HALF LANDING ${(landing / 1000).toStringAsFixed(2)} m',
+          SheetPoint(run + landing * 0.5, stairDepth * 0.5),
+          'HALF LANDING',
           heightMm: 50,
+          align: SheetAlign.centre,
+        ),
+      );
+      texts.add(
+        SheetText(
+          SheetPoint(run + landing * 0.5, stairDepth * 0.5 - 70),
+          '${(landing / 1000).toStringAsFixed(2)} × '
+          '${(stairDepth / 1000).toStringAsFixed(2)} m',
+          heightMm: 45,
           align: SheetAlign.centre,
         ),
       );
@@ -587,7 +604,7 @@ class StairDrawing {
         SheetDim(
           const SheetPoint(0, 0),
           SheetPoint(0, half),
-          'HALF ${(half / 1000).toStringAsFixed(2)} m',
+          'HALF LANDING ${(half / 1000).toStringAsFixed(2)} m',
           offset: -140,
         ),
       );

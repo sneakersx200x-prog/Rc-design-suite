@@ -57,6 +57,9 @@ class StairPdfReport {
     pw.Document doc, {
     int sheetNumber = 1,
     int sheetCount = 1,
+    // False when the sheet joins a pack that prints its own title block: one
+    // title block per sheet, and the pack's is the one that counts.
+    bool includeTitleBlock = true,
   }) {
     final sheets = StairDrawing.sheets(detail);
     return pw.Page(
@@ -73,7 +76,7 @@ class StairPdfReport {
                 mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                 children: [
                   pw.Text(
-                    'STAIR — PLAN, SIDE VIEW, ELEVATION, SECTION',
+                    _sheetTitle,
                     style: f.t(11, weight: pw.FontWeight.bold, color: ReportShell.ink),
                   ),
                   pw.Text(
@@ -93,8 +96,10 @@ class StairPdfReport {
                 size: size,
                 painter: (canvas, box) => _paint(canvas, box, sheets, doc),
               ),
-              pw.SizedBox(height: 4),
-              _titleBlock(f, sheetNumber, sheetCount),
+              if (includeTitleBlock) ...[
+                pw.SizedBox(height: 4),
+                _titleBlock(f, sheetNumber, sheetCount),
+              ],
             ],
           );
         },
@@ -142,6 +147,18 @@ class StairPdfReport {
     );
   }
 
+  /// The sheet's title says what the sheet is: the element, the arrangement
+  /// and the storey. The numbers go on the line under it.
+  String get _sheetTitle {
+    final f = detail.space.flights;
+    final arrangement = switch (f) {
+      1 => 'ONE FLIGHT',
+      2 => 'TWO FLIGHTS',
+      _ => 'THREE FLIGHTS',
+    };
+    return 'STAIR — $arrangement, TYPICAL FLOOR';
+  }
+
   String get _headline {
     final s = detail.space;
     return '${s.totalRisers} risers of ${s.riserMm.round()} mm, going '
@@ -185,13 +202,16 @@ class StairPdfReport {
     // its view needs, so no view sits in a box half its size with white around
     // it: that is the same fault as a wrong scale, only harder to see.
     final half = size.x / 2;
-    final cellH = size.y / 2;
-    final narrow = size.x * 0.32;
+    // The bottom row is shorter than the top: the section is a long, thin
+    // shape, and a half-height cell left half of it white.
+    final cellH = size.y * 0.52;
+    final bottomH = size.y - cellH;
+    final narrow = size.x * 0.22;
     final cells = [
       (sheets.plan, 0.0, cellH, half, cellH),
       (sheets.side, half, cellH, half, cellH),
-      (sheets.elevation, 0.0, 0.0, narrow, cellH),
-      (sheets.section, narrow, 0.0, size.x - narrow, cellH),
+      (sheets.elevation, 0.0, 0.0, narrow, bottomH),
+      (sheets.section, narrow, 0.0, size.x - narrow, bottomH),
     ];
     for (final (view, x, y, w, h) in cells) {
       _view(canvas, font, view, PdfPoint(x, y), w, h);
