@@ -129,6 +129,7 @@ class BeamDesign {
     required this.bearingLine,
     this.lateralOk = false,
     this.bearingOk = false,
+    this.review,
   });
 
   final double depthMm;
@@ -180,6 +181,13 @@ class BeamDesign {
 
   /// The design shear the stirrups were sized against, kN.
   final double shearKN;
+
+  /// Why the engine's own row is not a design, carried from [BeamResult.review]
+  /// so the screen and the report read the engine's sentence and not a second
+  /// copy of it. Null on a row that was designed. A reviewed row still has
+  /// numbers on it, and none of them is a result: the stirrup spacing in
+  /// particular is the minimum-spacing fallback, never a design.
+  final String? review;
 
   /// cl 6-3-1-7, in words, including when the unbraced length was not held so
   /// the check was not made. Never empty: a check that was not made says so.
@@ -540,6 +548,7 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
   }
 
   return BeamDesign(
+    review: chosen.review,
     depthMm: bestDepth,
     asPosMm2: chosen.asPos,
     // The area, not the moment. This line once passed the moment through as

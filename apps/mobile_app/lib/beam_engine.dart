@@ -245,6 +245,20 @@ class BeamResult {
   }
 }
 
+/// The sentence a row carries when it holds torsion the engine could not
+/// design. One copy, read by the engine, the screen and the report: a second
+/// copy would be a second source for the same verdict.
+String? torsionReviewLine({
+  required double torsionKnm,
+  TorsionDesign? torsion,
+}) {
+  if (torsionKnm <= 0 || torsion?.steel != null) return null;
+  return 'REVIEW | torsion: the beam carries '
+      '${torsionKnm.toStringAsFixed(1)} kNm and no torsion steel was '
+      'designed. No stirrup spacing is designed for this section, and the '
+      'shear links on this row are not a design (cl 4-3-4, torsion)';
+}
+
 BeamResult designBeam({
   required double width,
   required double depth,
@@ -259,6 +273,7 @@ BeamResult designBeam({
   required double muNegRight,
   required double qSupport,
   double flangeWidth = 0,
+
   /// The effective flange width cl 6-3-1-8/6-3-1-9 allows for this line, from
   /// lib/flange_width.dart. Zero means the limit was not computed, and then a
   /// width entered by hand is not used: a flange the engine cannot bound is
@@ -314,13 +329,13 @@ BeamResult designBeam({
       ? null
       : flangeLimitMm <= 0
       ? 'REVIEW | flange: a width of ${flangeWidth.toStringAsFixed(0)} mm was '
-          'entered and the clause limit was not computed for this line, so the '
-          'design does not use it (cl 6-3-1-8 / 6-3-1-9)'
+            'entered and the clause limit was not computed for this line, so the '
+            'design does not use it (cl 6-3-1-8 / 6-3-1-9)'
       : flangeWidth > flangeLimitMm + 1e-9
       ? 'REVIEW | flange: the width entered is '
-          '${flangeWidth.toStringAsFixed(0)} mm against the clause limit of '
-          '${flangeLimitMm.toStringAsFixed(0)} mm (cl 6-3-1-8 / 6-3-1-9); the '
-          'design uses ${flangeLimitMm.toStringAsFixed(0)} mm'
+            '${flangeWidth.toStringAsFixed(0)} mm against the clause limit of '
+            '${flangeLimitMm.toStringAsFixed(0)} mm (cl 6-3-1-8 / 6-3-1-9); the '
+            'design uses ${flangeLimitMm.toStringAsFixed(0)} mm'
       : null;
   // With a limit the smaller of the two governs. Without one the entered width
   // is used as before - the row is reviewed, not silently redesigned on a
@@ -460,12 +475,10 @@ BeamResult designBeam({
   // Torsion with no steel designed is not a spacing of zero: it is a section
   // the engine could not design. The row says so, and nothing on it reads as a
   // result.
-  final String? torsionReview = torsionKnm > 0 && torsion?.steel == null
-      ? 'REVIEW | torsion: the beam carries '
-          '${torsionKnm.toStringAsFixed(1)} kNm and no torsion steel was '
-          'designed. No stirrup spacing is designed for this section, and the '
-          'shear links on this row are not a design (cl 4-3-4, torsion)'
-      : null;
+  final torsionReview = torsionReviewLine(
+    torsionKnm: torsionKnm,
+    torsion: torsion,
+  );
   final sSupport = torsionKnm > 0
       ? (torsion?.steel == null
             ? 0.0

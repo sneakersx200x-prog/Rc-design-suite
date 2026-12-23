@@ -6,6 +6,7 @@ import 'design/bar_schedule_table.dart';
 import 'beam_loads.dart';
 import 'beam_notes.dart';
 import 'beam_design.dart';
+import 'beam_engine.dart';
 import 'building_model.dart';
 import 'continuous_beam.dart';
 import 'design/bar_shapes.dart';
@@ -50,6 +51,7 @@ class _ReportButtonState extends State<_ReportButton> {
           member: 'Beam ${widget.line.name}',
           inputs: widget.lineDesign.inputs,
           design: widget.lineDesign.design,
+          review: widget.lineDesign.design.review,
           isDemo: project == null,
         ).build(),
       );
@@ -191,10 +193,18 @@ class BeamLineScreen extends StatelessWidget {
 
   ContinuousBeamResult get result => lineDesign.result;
 
+  /// Why this line is not designed, or null when it is. The engine's own
+  /// sentence, not a second copy of it: the design carries the flange review,
+  /// and the torsion refusal is the same sentence the engine builds.
+  String? get reviewLine =>
+      design.review ??
+      torsionReviewLine(torsionKnm: torsionKNm, torsion: torsionDesign);
+
   @override
   Widget build(BuildContext context) {
     final r = result;
     final d = design;
+    final review = reviewLine;
     final spans = line.beams.map((b) => b.spanM.toStringAsFixed(1)).join(' + ');
     return Scaffold(
       backgroundColor: context.palette.ground,
@@ -329,6 +339,13 @@ class BeamLineScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
+          // Above the results, not beside them: a row the engine could not
+          // design must be read before the numbers under it, and the same
+          // block the footing screen uses for its own refusal.
+          if (review != null) ...[
+            BeamReviewBlock(review: review),
+            const SizedBox(height: 14),
+          ],
           Text(
             tr('DESIGN'),
             style: const TextStyle(
@@ -391,7 +408,12 @@ class BeamLineScreen extends StatelessWidget {
           _line(
             context.palette,
             'Stirrups, design',
-            d.stirrupLegs > 0
+            review != null
+                ? tr(
+                    'not a design: the review above says why, and the spacing '
+                    'this row would print is the minimum fallback',
+                  )
+                : d.stirrupLegs > 0
                 ? '${d.stirrupLegs.toStringAsFixed(0)} legs T${d.stirrupBarMm.toStringAsFixed(0)} at '
                       '${d.stirrupSpacingMm.toStringAsFixed(0)} mm centres, sized for the shear above'
                 : 'not sized',
@@ -648,6 +670,39 @@ class BeamLineScreen extends StatelessWidget {
           ),
         ),
       ],
+    ),
+  );
+}
+
+/// The engine's refusal, in the shape the footing screen uses for its own: a
+/// full-width block on the review colour, above the results rather than beside
+/// them. It is public so the test can pump it on its own, and so no screen
+/// writes a second copy of the sentence.
+class BeamReviewBlock extends StatelessWidget {
+  const BeamReviewBlock({super.key, required this.review});
+
+  final String review;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    key: const Key('beam-review'),
+    width: double.infinity,
+    padding: const EdgeInsets.fromLTRB(11, 9, 11, 9),
+    decoration: BoxDecoration(
+      color: context.palette.review.withValues(alpha: 0.14),
+      borderRadius: BorderRadius.circular(10),
+      border: Border.all(color: context.palette.review.withValues(alpha: 0.55)),
+    ),
+    child: Text(
+      tr(review),
+      style: TextStyle(
+        fontFamily: 'Manrope',
+        fontFamilyFallback: const ['NotoSansArabic'],
+        fontSize: 10.5,
+        height: 1.45,
+        fontWeight: FontWeight.w700,
+        color: context.palette.review,
+      ),
     ),
   );
 }

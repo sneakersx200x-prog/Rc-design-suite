@@ -9,22 +9,22 @@ import 'package:astruct/torsion_engine.dart';
 // not one.
 
 BeamResult _beam({double torsionKnm = 0, TorsionType? type}) => designBeam(
-      width: 250,
-      depth: 500,
-      fcu: 30,
-      fy: 400,
-      cover: 25,
-      bottomBar: 16,
-      topBar: 16,
-      stirrup: 8,
-      muPos: 100,
-      muNegLeft: 80,
-      muNegRight: 80,
-      qSupport: 100,
-      clearSpanM: 5,
-      torsionKnm: torsionKnm,
-      torsionType: type,
-    );
+  width: 250,
+  depth: 500,
+  fcu: 30,
+  fy: 400,
+  cover: 25,
+  bottomBar: 16,
+  topBar: 16,
+  stirrup: 8,
+  muPos: 100,
+  muNegLeft: 80,
+  muNegRight: 80,
+  qSupport: 100,
+  clearSpanM: 5,
+  torsionKnm: torsionKnm,
+  torsionType: type,
+);
 
 void main() {
   flangeTests();
@@ -56,22 +56,22 @@ void main() {
 
 void flangeTests() {
   BeamResult beam({double flange = 0, double limit = 0}) => designBeam(
-        width: 250,
-        depth: 500,
-        fcu: 30,
-        fy: 400,
-        cover: 25,
-        bottomBar: 16,
-        topBar: 16,
-        stirrup: 8,
-        muPos: 100,
-        muNegLeft: 80,
-        muNegRight: 80,
-        qSupport: 100,
-        clearSpanM: 5,
-        flangeWidth: flange,
-        flangeLimitMm: limit,
-      );
+    width: 250,
+    depth: 500,
+    fcu: 30,
+    fy: 400,
+    cover: 25,
+    bottomBar: 16,
+    topBar: 16,
+    stirrup: 8,
+    muPos: 100,
+    muNegLeft: 80,
+    muNegRight: 80,
+    qSupport: 100,
+    clearSpanM: 5,
+    flangeWidth: flange,
+    flangeLimitMm: limit,
+  );
 
   test('a width over the clause limit is refused with both numbers', () {
     final r = beam(flange: 3000, limit: 1800);

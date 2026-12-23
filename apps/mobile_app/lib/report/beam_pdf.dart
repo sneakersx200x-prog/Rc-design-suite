@@ -24,6 +24,7 @@ class BeamPdfReport {
     this.member = 'Beam',
     this.isDemo = true,
     this.torsion,
+    this.review,
   });
 
   final String projectName;
@@ -39,6 +40,11 @@ class BeamPdfReport {
   /// print different numbers, and the closing line that counts how many of them
   /// are verified comes with it.
   final TorsionDesign? torsion;
+
+  /// The engine's refusal for this row, when it has one. It prints as its own
+  /// line above the numbers, not as a footnote under them: a row that is not a
+  /// design must be read before the numbers it carries.
+  final String? review;
 
   /// The strings that state a diameter, a cover or a section, in one place, so
   /// the strip, the note and the drawing cannot disagree: they all read this.
@@ -161,6 +167,12 @@ class BeamPdfReport {
         ('Stirrups', printed()['strip.stirrups']!),
       ],
       flow: [
+        if (review != null) ...[
+          ReportShell.section(f, 'REVIEW', [
+            ReportShell.row(f, 'This row is not a design', '', '', review!, ''),
+          ]),
+          pw.SizedBox(height: 8),
+        ],
         ReportShell.section(f, 'LOADS AND SECTION', [
           ReportShell.row(
             f,
@@ -266,8 +278,11 @@ class BeamPdfReport {
             'Stirrup spacing',
             d.stirrupSpacingMm.toStringAsFixed(0),
             'mm',
-            'from the shear the concrete does not carry',
-            'ARITHMETIC ONLY',
+            review != null
+                ? 'not a design: this is the minimum-spacing fallback, and the '
+                      'review at the top of this sheet says why'
+                : 'from the shear the concrete does not carry',
+            review != null ? 'NOT A DESIGN' : 'ARITHMETIC ONLY',
           ),
           ReportShell.row(
             f,

@@ -7,16 +7,6 @@ import 'package:astruct/plan_screen.dart';
 // numbers and leaves the reader to subtract them is a label that gets read
 // wrong. The difference is computed here, in the test, from the model.
 
-ColumnNode _column(String id, double area) => ColumnNode(
-  id: id,
-  i: 0,
-  j: 0,
-  xM: 0,
-  yM: 0,
-  tributaryM2: area,
-  kind: 'interior',
-);
-
 void main() {
   test('a grid that tiles says every square metre belongs to one column', () {
     // 15 m by 12 m on a 3 by 2 grid: twelve columns, and the areas tile it.

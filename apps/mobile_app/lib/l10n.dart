@@ -9,6 +9,22 @@ import 'app_state.dart';
 // silently blank.
 
 const Map<String, String> _ar = {
+  '{0} of {1} walls are placed on the plan: the rest have no place yet':
+      '{0} من {1} حيطة متحطّة على المسقط: الباقي لسه ملهوش مكان',
+  'the grid places the columns: a drawn column is not stored yet':
+      'الشبكة بتحط الأعمدة: العمود المرسوم لسه مش متخزّن',
+  'the beams run between the columns: a drawn beam is not stored yet':
+      'الكمرات بتمشي بين الأعمدة: الكمرة المرسومة لسه مش متخزّنة',
+  'No footing is designed yet. The depth, the steel and the pressure all come from the values listed above. Enter them and the design appears; the haunch thickness is on the INPUTS tab.': 'مفيش قاعدة متصممة لسه. العمق والحديد والضغط كله جاي من القيم اللي فوق. اكتبها والتصميم يظهر؛ وسمك الهامة في تاب INPUTS.',
+  'Not set. 400 mm is the engine suggestion, not this project number: the footing depth is designed on it and the strip at the top says so until you enter one.': 'مش مكتوب. 400 مم اقتراح المحرك، مش رقم المشروع ده: عمق القاعدة بيتصمم عليه والشريط اللي فوق بيقول كده لحد ما تكتبه.',
+  'The footing depth is never less than this, and the thickness that governs is printed with the row that won.':
+      'عمق القاعدة مش بيقل عن ده أبداً، والسمك الحاكم مطبوع مع السطر اللي كسب.',
+  'No panel is designed yet. The project has not set the values listed above. Enter them on the INPUTS tab.': 'مفيش بلاطة متصممة لسه. المشروع مش كاتب القيم اللي فوق. اكتبها في تاب INPUTS.',
+  'table (6-2-a): below one on every printed row. The note in the code on where the remainder goes is not read in this app, so this screen does not say.': 'جدول (6-2-a): أقل من واحد في كل سطر مطبوع. الملاحظة اللي في الكود عن مصير الباقي مش متقرأة في التطبيق ده، فالشاشة مش بتقول حاجة عنها.',
+  'table (6-2-b): exactly one, the whole load on the two directions':
+      'جدول (6-2-b): واحد بالظبط، الحمل كله على الاتجاهين',
+  'A complete flange with a live load above 5 kN/m² has no printed alpha and beta: the code sends it to table (6-3), which is the flat slab thickness table. That panel is refused rather than distributed with (6-2-a).': 'الشفة الكاملة مع حمل حي أعلى من 5 كN/م² ملهاش ألفا وبيتا مطبوعة: الكود بيحوّلها لجدول (6-3)، اللي هو جدول سمك البلاطة المسطحة. البلاطة دي بتترفض ومش بتتوزع بجدول (6-2-a).',
+  'not a design: the review above says why, and the spacing this row would print is the minimum fallback': 'مش تصميم: المراجعة اللي فوق بتقول السبب، والمسافة اللي السطر ده بيطبعها هي أقصى مسافة يسمح بها الحد الأدنى للحديد، مش مسافة مصمّمة.',
   // The bar schedule's refusal: the one page whose output is cut from, and the
   // names of the inputs it refuses to print without.
   'This page is not printed yet. The project has not set:':
