@@ -28,6 +28,8 @@ import '../schedule_screen.dart';
 import '../stairs_screen.dart';
 import '../walls_screen.dart';
 import '../footing_screen.dart';
+import '../aggregate_screen.dart';
+import '../geotech_screen.dart';
 import '../pile_cap_screen.dart';
 import '../slab_screen.dart';
 import '../punching_screen.dart';
@@ -301,6 +303,36 @@ class _HomePremiumState extends State<HomePremium> {
                           ).push(appRoute<void>((_) => const ChartsScreen())),
                         ),
                       ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _DesignPage(
+                          title: tr('Geotech'),
+                          subtitle: tr('Boreholes, piles'),
+                          icon: Icons.terrain_outlined,
+                          onTap: () => Navigator.of(context).push(
+                            appRoute<void>((_) => const GeotechScreen()),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _DesignPage(
+                          title: tr('Aggregate'),
+                          subtitle: tr('Size, type, clear spacing'),
+                          icon: Icons.grain_outlined,
+                          onTap: () => Navigator.of(context).push(
+                            appRoute<void>((_) => const AggregateScreen()),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      const Expanded(child: SizedBox()),
+                    ],
+                  ),
                     ],
                   ),
 
