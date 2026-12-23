@@ -40,6 +40,7 @@ class BarSchedulesScreen extends StatefulWidget {
 /// Everything the page shows, built once.
 class _ScheduleSet {
   const _ScheduleSet({
+    this.unset = const [],
     required this.slabs,
     required this.beams,
     required this.columns,
@@ -58,6 +59,15 @@ class _ScheduleSet {
   final List<ElementSchedule> walls;
   final List<ElementSchedule> combined;
   final List<ElementSchedule> others;
+
+  /// The project's inputs this page needs and does not have. A schedule is a
+  /// sheet that reaches the site, so a page built on the engine's own 30/400 or
+  /// on a cover nobody entered is refused outright rather than printed with a
+  /// warning under it: the man reading it cannot tell which number was his.
+  final List<String> unset;
+
+  /// True when the page has nothing to print.
+  bool get refused => unset.isNotEmpty;
 
   List<ElementSchedule> get all => [
     ...slabs,
@@ -172,6 +182,15 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
                 ),
               ),
             )
+          : set.refused
+          ? ListView(
+              padding: const EdgeInsets.fromLTRB(12, 6, 12, 28),
+              children: [
+                _refusal(set),
+                const SizedBox(height: 10),
+                _closingNote(),
+              ],
+            )
           : ListView(
               padding: const EdgeInsets.fromLTRB(12, 6, 12, 28),
               children: [
@@ -190,6 +209,53 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
                 _closingNote(),
               ],
             ),
+    );
+  }
+
+  /// The page with nothing on it. A bar schedule is what the steel is cut
+  /// from, so a page that would have been counted on a value the project never
+  /// entered prints no table at all, and says which value is missing.
+  Widget _refusal(_ScheduleSet set) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: context.palette.fail.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: context.palette.fail.withValues(alpha: 0.55)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            trf('Not counted: the project has not set {0}.', [
+              set.unset.join(', '),
+            ]),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: context.palette.ink,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            tr(
+              'No bar is counted and no steel figure is printed until they are entered. '
+              'This page is what the bars are cut from, so a count built on a number the '
+              'project does not hold is not printed with a warning under it: it is not '
+              'printed.',
+            ),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 11.5,
+              height: 1.5,
+              color: context.palette.ink,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -494,6 +560,11 @@ _ScheduleSet _buildScheduleSet(
   // building for a two-panel project was counting someone else's steel.
   final model = projectModelForScreen(loads.ultimate);
   final thicknessMm = model.slabThicknessM * 1000;
+  // What the project has set, and what it has not. The slabs below were
+  // designed on a literal 30/400 and a 20 mm cover whatever the project held.
+  final materials = materialsFromAppState();
+  final covers = coverReadinessFromAppState();
+  final unset = <String>[...covers.unset, ...materials.unset];
 
   final slabs = <ElementSchedule>[];
   for (final p in model.panels) {
@@ -522,10 +593,10 @@ _ScheduleSet _buildScheduleSet(
         spanM: short,
         otherSpanM: long,
         wu: loads.ultimate,
-        fcu: 30,
-        fy: 400,
+        fcu: materials.fcu ?? 30,
+        fy: materials.fy ?? 400,
         thickness: thicknessMm,
-        cover: 20,
+        cover: covers.covers.slabMm,
         barDiameter: 10,
         continuity: 1,
       );
@@ -545,9 +616,9 @@ _ScheduleSet _buildScheduleSet(
       wuKnm2: loads.ultimate,
       wDeadKnm2: loads.deadFloor,
       wLiveKnm2: loads.liveFloor,
-      fcu: 30,
-      fy: 400,
-      coverMm: 20,
+      fcu: materials.fcu ?? 30,
+      fy: materials.fy ?? 400,
+      coverMm: covers.covers.slabMm,
       barMm: 10,
       shortContinuity: 1,
       longContinuity: 1,
@@ -564,7 +635,6 @@ _ScheduleSet _buildScheduleSet(
   }
 
   final columns = <ElementSchedule>[];
-  final materials = materialsFromAppState();
   for (final g in convergeColumns(
     model,
     config: ColumnsConfig(fcu: materials.fcu ?? 30, fy: materials.fy ?? 400),
@@ -701,6 +771,7 @@ _ScheduleSet _buildScheduleSet(
   final waste = <ElementSchedule>[wasteAllowanceSchedule(steelKg)];
 
   return _ScheduleSet(
+    unset: unset,
     slabs: mergedSlabs,
     beams: mergedBeams,
     columns: mergedColumns,
