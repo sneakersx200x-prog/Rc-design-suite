@@ -48,18 +48,18 @@ void main() {
     expect(m.heightM, closeTo(9.6, 1e-9));
     expect(m.storeysDiffer, isTrue);
 
-    // The model carries the per-storey levels. The 3D still draws them from
-    // f * storeyHeightM in building_3d.dart:281, which is the painter file this
-    // branch is not allowed to touch; it is reported, not asserted here.
+    // The drawing takes its levels from the model, so a building with storeys of
+    // different heights is drawn on the heights it has.
     final levels = buildBuildingBoxes(m)
         .where((b) => b.kind == 'slab')
         .map((b) => b.z1)
         .toSet()
         .toList()
       ..sort();
-    // ignore: avoid_print
-    print('DRAWN slab levels with heights [3.0, 3.6, 3.0]: $levels '
-        '(model levels are 3.0, 6.6, 9.6)');
+    expect(levels.length, 3);
+    expect(levels[0], closeTo(3.0, 1e-6));
+    expect(levels[1], closeTo(6.6, 1e-6));
+    expect(levels[2], closeTo(9.6, 1e-6));
   });
 
   test('a project without a list opens on the single height it held', () {
