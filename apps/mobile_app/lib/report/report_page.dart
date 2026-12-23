@@ -158,7 +158,7 @@ class ReportPage extends StatelessWidget {
           padding: const EdgeInsets.only(top: 4, bottom: 2),
           child: EqCard(
             e,
-            size: 9.5,
+            size: 11,
             color: _ink,
             background: _band,
             border: _rule,

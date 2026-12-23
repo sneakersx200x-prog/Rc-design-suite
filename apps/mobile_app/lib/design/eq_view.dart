@@ -17,6 +17,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../eq/eq_node.dart';
+import '../text/bidi.dart';
 
 /// Draws one equation. [size] is the body size of the equation, in logical
 /// pixels; the fraction bar and the sub/superscripts are derived from it so the
@@ -95,8 +96,21 @@ class EqView extends StatelessWidget {
   ];
 
   static List<EqNode> _rows(EqNode n) {
-    if (n is EqSeq && n.items.isNotEmpty && n.items.every((e) => e is EqSeq)) {
-      return [...n.items];
+    var node = n;
+    String ref = '', page = '';
+    if (node is EqCited) {
+      ref = node.ref;
+      page = node.page;
+      node = node.node;
+    }
+    final isLaw = (EqNode e) => e is EqSeq || e is EqCited;
+    if (node is EqSeq && node.items.isNotEmpty && node.items.every(isLaw)) {
+      return [
+        for (final item in node.items)
+          item is EqCited || (ref.isEmpty && page.isEmpty)
+              ? item
+              : EqCited(item, ref: ref, page: page),
+      ];
     }
     return [n];
   }
@@ -374,16 +388,7 @@ class EqCard extends StatelessWidget {
             // itself: two laws from two pages never share one citation.
             if (EqView.citeOf(rows[i]).isNotEmpty) ...[
               SizedBox(height: size * 0.28),
-              Text(
-                EqView.citeOf(rows[i]),
-                style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: const ['NotoSansArabic'],
-                  fontSize: size * 0.72,
-                  height: 1.3,
-                  color: ink.withValues(alpha: 0.62),
-                ),
-              ),
+              _citeText(EqView.citeOf(rows[i]), size, ink),
             ],
           ],
           if (outer.isNotEmpty &&
@@ -401,6 +406,29 @@ class EqCard extends StatelessWidget {
             ),
           ],
         ],
+      ),
+    );
+  }
+
+  /// A citation carries Arabic-Indic numbers and Arabic words, and at the size
+  /// an equation card sets it, 6.8 pt on an A4 page, it is not type a reader can
+  /// use. It keeps a floor, states its own direction, and isolates its runs.
+  Widget _citeText(String text, double size, Color ink) {
+    final dir = RegExp('[\u0600-\u06FF]').hasMatch(text)
+        ? TextDirection.rtl
+        : TextDirection.ltr;
+    return Directionality(
+      textDirection: dir,
+      child: Text(
+        isolateRuns(text),
+        textAlign: dir == TextDirection.rtl ? TextAlign.right : null,
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+          fontSize: size * 0.72 < 8.5 ? 8.5 : size * 0.72,
+          height: 1.6,
+          color: ink.withValues(alpha: 0.72),
+        ),
       ),
     );
   }

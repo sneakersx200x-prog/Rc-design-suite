@@ -171,20 +171,28 @@ const List<BeamGuideStep> beamGuideSteps = [
     clauses: const [],
     eq: EqRef(
       node: EqSeq([
-        EqSeq([
-          EqSym('q', sub: 'cu(uncracked)'),
-          EqText(' = 0.16'),
-          EqSqrt(EqFrac(EqSym('f', sub: 'cu'), EqSym('γ', sub: 'c'))),
-          EqText('  N/'),
-          EqSym('mm', sup: '2'),
-        ]),
-        EqSeq([
-          EqSym('q', sub: 'cu(cracked)'),
-          EqText(' = 0.12'),
-          EqSqrt(EqFrac(EqSym('f', sub: 'cu'), EqSym('γ', sub: 'c'))),
-          EqText('  N/'),
-          EqSym('mm', sup: '2'),
-        ]),
+        EqCited(
+          EqSeq([
+            EqSym('q', sub: 'cu(uncracked)'),
+            EqText(' = 0.16'),
+            EqSqrt(EqFrac(EqSym('f', sub: 'cu'), EqSym('γ', sub: 'c'))),
+            EqText('  N/'),
+            EqSym('mm', sup: '2'),
+          ]),
+          ref: '٤-٢٩',
+          page: '٤-١٩',
+        ),
+        EqCited(
+          EqSeq([
+            EqSym('q', sub: 'cu(cracked)'),
+            EqText(' = 0.12'),
+            EqSqrt(EqFrac(EqSym('f', sub: 'cu'), EqSym('γ', sub: 'c'))),
+            EqText('  N/'),
+            EqSym('mm', sup: '2'),
+          ]),
+          ref: '٤-٣٠',
+          page: '٤-٢١',
+        ),
       ]),
       ref: '',
       page: '',
@@ -206,25 +214,37 @@ const List<BeamGuideStep> beamGuideSteps = [
     ],
     eq: EqRef(
       node: EqSeq([
-        EqSeq([
-          EqSym('μ', sub: 'min'),
-          EqText(' = '),
-          EqFrac(EqText('0.4'), EqSym('f', sub: 'y')),
-        ]),
-        EqSeq([
-          EqSym('q', sub: 'sub'),
-          EqText(' ≤ 0.24'),
-          EqSqrt(EqFrac(EqSym('f', sub: 'cu'), EqSym('γ', sub: 'c'))),
-          EqText('  N/'),
-          EqSym('mm', sup: '2'),
-        ]),
-        EqSeq([
-          EqSym('q', sub: 'su'),
-          EqText(' = '),
-          EqSym('q', sub: 'u'),
-          EqText(' − '),
-          EqSym('q', sub: 'cu(cracked)'),
-        ]),
+        EqCited(
+          EqSeq([
+            EqSym('μ', sub: 'min'),
+            EqText(' = '),
+            EqFrac(EqText('0.4'), EqSym('f', sub: 'y')),
+          ]),
+          ref: '٤-٤٠',
+          page: '٤-٢٣',
+        ),
+        EqCited(
+          EqSeq([
+            EqSym('q', sub: 'sub'),
+            EqText(' ≤ 0.24'),
+            EqSqrt(EqFrac(EqSym('f', sub: 'cu'), EqSym('γ', sub: 'c'))),
+            EqText('  N/'),
+            EqSym('mm', sup: '2'),
+          ]),
+          ref: '٤-٣٩',
+          page: '٤-٢٣',
+        ),
+        EqCited(
+          EqSeq([
+            EqSym('q', sub: 'su'),
+            EqText(' = '),
+            EqSym('q', sub: 'u'),
+            EqText(' − '),
+            EqSym('q', sub: 'cu(cracked)'),
+          ]),
+          ref: '٤-٣٣',
+          page: '٤-٢١',
+        ),
       ]),
       ref: '',
       page: '',
@@ -256,9 +276,21 @@ const List<BeamGuideStep> beamGuideSteps = [
     ],
     eq: EqRef(
       node: EqSeq([
-        EqSeq([EqFrac(EqSym('L'), EqText('250'))]),
-        EqSeq([EqFrac(EqSym('L'), EqText('450'))]),
-        EqSeq([EqFrac(EqSym('L'), EqText('360'))]),
+        EqCited(
+          EqSeq([EqFrac(EqSym('L'), EqText('250'))]),
+          ref: '٤-٧٤',
+          page: '٤-٦٣',
+        ),
+        EqCited(
+          EqSeq([EqFrac(EqSym('L'), EqText('450'))]),
+          ref: '٤-٧٥',
+          page: '٤-٦٣',
+        ),
+        EqCited(
+          EqSeq([EqFrac(EqSym('L'), EqText('360'))]),
+          ref: '٤-٧٦',
+          page: '٤-٦٣',
+        ),
       ]),
       ref: '',
       page: '',

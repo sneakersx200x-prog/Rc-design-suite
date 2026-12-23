@@ -26,6 +26,12 @@ def dart_str(s):
 
 
 def node_expr(n):
+    if isinstance(n, dict) and (n.get('ref') or n.get('page')):
+        inner = dict(n)
+        ref = inner.pop('ref', '')
+        page = inner.pop('page', '')
+        return 'EqCited(%s, ref: %s, page: %s)' % (
+            node_expr(inner), dart_str(str(ref)), dart_str(str(page)))
     if isinstance(n, list):
         return 'EqSeq([%s])' % ', '.join(node_expr(x) for x in n)
     if not isinstance(n, dict):

@@ -204,6 +204,10 @@ class FootingResult {
     required this.dowelCompressionMm,
     required this.dowelTensionMm,
     required this.thicknessGoverns,
+    required this.depthPunchMm,
+    required this.depthShearMm,
+    required this.depthFlexureMm,
+    required this.anchorageMm,
     required this.steelGovernsB,
     required this.steelGovernsL,
     required this.columnBMm,
@@ -275,6 +279,11 @@ class FootingResult {
 
   /// Which of the four requirements set the thickness.
   final String thicknessGoverns;
+
+  /// The three depths the design demanded, and the dowel anchorage, so a report
+  /// can say which requirement set the thickness instead of claiming a depth
+  /// check did when the anchorage is what governed.
+  final double depthPunchMm, depthShearMm, depthFlexureMm, anchorageMm;
 
   /// True when the bending requirement exceeded the minimum in that direction.
   final bool steelGovernsB;
@@ -597,6 +606,10 @@ class FootingsDesign {
       availableEmbedmentMm: math.min(cantB, cantL) * 1000 - c.coverMm,
       dowelCompressionMm: c.dowelCompressionMm,
       dowelTensionMm: c.dowelTensionMm,
+      depthPunchMm: dPunch,
+      depthShearMm: dShear,
+      depthFlexureMm: dFlexure,
+      anchorageMm: anchorage,
       thicknessGoverns: _thicknessGoverns(
         dPunch,
         dShear,
