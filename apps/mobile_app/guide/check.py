@@ -37,6 +37,15 @@ def read_index():
     pages, clauses = set(), set()
     for f in glob.glob(_osp.join(bidi.HERE, '*.md')):
         t = open(f, encoding='utf-8').read()
+        # an open-issues section lists what has NOT been read; it must not
+        # feed the index, or writing a gap down would make it look read.
+        kept, skip = [], False
+        for line in t.split('\n'):
+            if line.startswith('#'):
+                skip = 'مفتوح' in line
+            if not skip:
+                kept.append(line)
+        t = '\n'.join(kept)
         for m in PAGE.finditer(t):
             pages.add(re.sub(r'\s+', '', m.group(1)))
         for m in TOKEN.finditer(t):
