@@ -379,9 +379,11 @@ class _BuildingModelViewState extends State<BuildingModelView> {
       if (_hideRoof) tr('roof off'),
       if (_cutZ != null) '${tr('cut at')} ${_cutZ!.toStringAsFixed(1)} m',
       if (_cutX != null) '${tr('section at')} ${_cutX!.toStringAsFixed(1)} m',
-      if (_floor != null) '${tr('floorLabel')} ${_floor! + 1}',
+      if (_floor != null) trf('floor {0}', ['${_floor! + 1}']),
     ];
-    return '${tr('not drawn')}: $notDrawn ${tr('notDrawnOf')} ${full.length}'
+    // "78/150", not "78 of 150": the word between the two numbers would have to
+    // be a dictionary key, and a key called 'of' is the next man's collision.
+    return '${tr('not drawn')}: $notDrawn/${full.length}'
         '${why.isEmpty ? '' : ' \u00b7 ${why.join(' \u00b7 ')}'}';
   }
 
