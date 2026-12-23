@@ -22,7 +22,13 @@ void main() {
   test('the notice carries the version in the words he reads', () {
     // The stamp names the version, the build and the commit it was built from,
     // so a screenshot of his screen identifies the binary on it.
-    expect(Ownership.version, startsWith('v1.13.0 (build 14) · '));
+    // Read from the constants, not a copy of them: a literal here has to be
+    // edited on every release, and the one time it is forgotten the test says
+    // the binary lies when it does not.
+    expect(
+      Ownership.version,
+      startsWith('v$kAppVersion (build $kAppBuild) · '),
+    );
     expect(Ownership.plain, contains('ASTRUCT'));
   });
 }
