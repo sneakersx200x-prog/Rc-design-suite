@@ -315,9 +315,9 @@ class _HomePremiumState extends State<HomePremium> {
                           title: tr('Geotech'),
                           subtitle: tr('Boreholes, piles'),
                           icon: Icons.terrain_outlined,
-                          onTap: () => Navigator.of(context).push(
-                            appRoute<void>((_) => const GeotechScreen()),
-                          ),
+                          onTap: () => Navigator.of(
+                            context,
+                          ).push(appRoute<void>((_) => const GeotechScreen())),
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -337,9 +337,9 @@ class _HomePremiumState extends State<HomePremium> {
                           title: tr('Building'),
                           subtitle: tr('Elevation, floors, loads'),
                           icon: Icons.apartment_outlined,
-                          onTap: () => Navigator.of(context).push(
-                            appRoute<void>((_) => const BuildingScreen()),
-                          ),
+                          onTap: () => Navigator.of(
+                            context,
+                          ).push(appRoute<void>((_) => const BuildingScreen())),
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -349,12 +349,12 @@ class _HomePremiumState extends State<HomePremium> {
                           subtitle: tr('Two columns, one base'),
                           icon: Icons.crop_landscape_outlined,
                           onTap: () => Navigator.of(context).push(
-                            appRoute<void>((_) => const CombinedFootingScreen()),
+                            appRoute<void>(
+                              (_) => const CombinedFootingScreen(),
+                            ),
                           ),
                         ),
                       ),
-                    ],
-                  ),
                     ],
                   ),
 

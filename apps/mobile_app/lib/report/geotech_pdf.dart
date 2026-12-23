@@ -40,13 +40,13 @@ class GeotechPdfReport {
   String _f(double v, int places) => v.toStringAsFixed(places);
 
   static String _pileName(PileType t) => switch (t) {
-        PileType.boredCastInSitu => 'bored cast in situ',
-        PileType.drivenPrecast => 'driven precast',
-        PileType.underReamed => 'under-reamed',
-        PileType.franki => 'Franki',
-        PileType.microPile => 'micro pile',
-        PileType.cfa => 'continuous flight auger',
-      };
+    PileType.boredCastInSitu => 'bored cast in situ',
+    PileType.drivenPrecast => 'driven precast',
+    PileType.underReamed => 'under-reamed',
+    PileType.franki => 'Franki',
+    PileType.microPile => 'micro pile',
+    PileType.cfa => 'continuous flight auger',
+  };
 
   /// The project's own boreholes and pile, or null where it has none: a sheet
   /// about a borehole that does not exist is worse than no sheet.
@@ -69,8 +69,11 @@ class GeotechPdfReport {
     }
     double num_(String k, double fallback) =>
         (m[k] as num?)?.toDouble() ?? fallback;
-    final type = PileType.values[(m['pileType'] as num?)?.toInt() ?? 0]
-        .clamp(0, PileType.values.length - 1);
+    final index = ((m['pileType'] as num?)?.toInt() ?? 0).clamp(
+      0,
+      PileType.values.length - 1,
+    );
+    final type = PileType.values[index];
     final inputs = PileInputs(
       type: type,
       diameterMm: num_('pileDiameterMm', 600),
@@ -129,6 +132,11 @@ class GeotechPdfReport {
       date: date,
       isDemo: isDemo,
       documentTitle: 'Foundation and piles',
+      // The sheet is all table: the calculation is printed, there is nothing
+      // to draw. The flag is the shell's own for that case.
+      showDrawing: false,
+      drawing: (height) => pw.SizedBox(height: height),
+      note: basisLine,
       meta: [
         ('Hole', hole.id),
         (
@@ -142,7 +150,13 @@ class GeotechPdfReport {
       flow: [
         ReportShell.section(f, 'BASIS', [
           ReportShell.row(
-              f, 'Capacity source', basisLine, '', 'practice', 'PRACTICE'),
+            f,
+            'Capacity source',
+            basisLine,
+            '',
+            'practice',
+            'PRACTICE',
+          ),
         ]),
         ReportShell.section(f, 'SOIL PROFILE', [
           for (final l in hole.layers)
@@ -159,18 +173,54 @@ class GeotechPdfReport {
             ),
         ]),
         ReportShell.section(f, 'PILE CAPACITY', [
-          ReportShell.row(f, 'Base area', _f(pile.baseAreaM2, 3), 'm²',
-              'from diameter', 'ARITHMETIC'),
-          ReportShell.row(f, 'Shaft perimeter', _f(pile.perimeterM, 3), 'm',
-              'from diameter', 'ARITHMETIC'),
-          ReportShell.row(f, 'Unit end bearing', _f(pile.baseUnitKpa, 0), 'kPa',
-              '9 cu or Nq sigma', 'PRACTICE'),
-          ReportShell.row(f, 'End bearing', _f(pile.baseKN, 0), 'kN',
-              'unit × area', 'ARITHMETIC'),
-          ReportShell.row(f, 'Skin friction', _f(pile.skinKN, 0), 'kN',
-              'sum over the layers', 'PRACTICE'),
-          ReportShell.row(f, 'Ultimate', _f(pile.ultimateKN, 0), 'kN',
-              'bearing + skin', 'ARITHMETIC'),
+          ReportShell.row(
+            f,
+            'Base area',
+            _f(pile.baseAreaM2, 3),
+            'm²',
+            'from diameter',
+            'ARITHMETIC',
+          ),
+          ReportShell.row(
+            f,
+            'Shaft perimeter',
+            _f(pile.perimeterM, 3),
+            'm',
+            'from diameter',
+            'ARITHMETIC',
+          ),
+          ReportShell.row(
+            f,
+            'Unit end bearing',
+            _f(pile.baseUnitKpa, 0),
+            'kPa',
+            '9 cu or Nq sigma',
+            'PRACTICE',
+          ),
+          ReportShell.row(
+            f,
+            'End bearing',
+            _f(pile.baseKN, 0),
+            'kN',
+            'unit × area',
+            'ARITHMETIC',
+          ),
+          ReportShell.row(
+            f,
+            'Skin friction',
+            _f(pile.skinKN, 0),
+            'kN',
+            'sum over the layers',
+            'PRACTICE',
+          ),
+          ReportShell.row(
+            f,
+            'Ultimate',
+            _f(pile.ultimateKN, 0),
+            'kN',
+            'bearing + skin',
+            'ARITHMETIC',
+          ),
           ReportShell.row(
             f,
             'Allowable',
@@ -182,29 +232,66 @@ class GeotechPdfReport {
         ]),
         if (group.totalLoadKN > 0)
           ReportShell.section(f, 'FROM THE TOTAL LOAD', [
-            ReportShell.row(f, 'Total load', _f(group.totalLoadKN, 0), 'kN',
-                'input', 'INPUT'),
-            ReportShell.row(f, 'Pile count', '${group.count}', '-',
-                'load ÷ capacity at the chosen length', 'ARITHMETIC'),
-            ReportShell.row(f, 'Load per pile', _f(group.perPileKN, 0), 'kN',
-                'load ÷ count', 'ARITHMETIC'),
             ReportShell.row(
-                f,
-                'Length that carries it',
-                _f(group.requiredLengthM, 1),
-                'm',
-                'shortest length whose capacity carries the share',
-                'ARITHMETIC'),
-            ReportShell.row(f, 'Tip level', _f(group.tipLevelM, 2), 'm',
-                'ground level less founding less length', 'ARITHMETIC'),
-            ReportShell.row(f, 'Bearing layer', group.bearingLayerAr, '',
-                'the layer at the tip', 'REPORT'),
+              f,
+              'Total load',
+              _f(group.totalLoadKN, 0),
+              'kN',
+              'input',
+              'INPUT',
+            ),
+            ReportShell.row(
+              f,
+              'Pile count',
+              '${group.count}',
+              '-',
+              'load ÷ capacity at the chosen length',
+              'ARITHMETIC',
+            ),
+            ReportShell.row(
+              f,
+              'Load per pile',
+              _f(group.perPileKN, 0),
+              'kN',
+              'load ÷ count',
+              'ARITHMETIC',
+            ),
+            ReportShell.row(
+              f,
+              'Length that carries it',
+              _f(group.requiredLengthM, 1),
+              'm',
+              'shortest length whose capacity carries the share',
+              'ARITHMETIC',
+            ),
+            ReportShell.row(
+              f,
+              'Tip level',
+              _f(group.tipLevelM, 2),
+              'm',
+              'ground level less founding less length',
+              'ARITHMETIC',
+            ),
+            ReportShell.row(
+              f,
+              'Bearing layer',
+              group.bearingLayerAr,
+              '',
+              'the layer at the tip',
+              'REPORT',
+            ),
           ]),
         if (warnings.isNotEmpty)
           ReportShell.section(f, 'WARNINGS', [
             for (var i = 0; i < warnings.length; i++)
-              ReportShell.row(f, 'W${i + 1}', warnings[i], '',
-                  'the design as entered', 'REVIEW'),
+              ReportShell.row(
+                f,
+                'W${i + 1}',
+                warnings[i],
+                '',
+                'the design as entered',
+                'REVIEW',
+              ),
           ]),
         if (pile.review)
           ReportShell.section(f, 'INCOMPLETE INPUTS', [
@@ -249,8 +336,9 @@ List<ReportMember> geotechReportMembers({
           'PRACTICE: the capacity is an engineering calculation; this print of '
               'the code has no pile clause',
       ],
-      page: (f, doc, first, total) =>
-          [r.page(f, doc, sheetNumber: first, sheetCount: total)],
+      page: (f, doc, first, total) => [
+        r.page(f, doc, sheetNumber: first, sheetCount: total),
+      ],
     ),
   ];
 }
