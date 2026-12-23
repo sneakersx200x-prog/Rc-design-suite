@@ -7,6 +7,7 @@ import 'package:astruct/app_state.dart';
 import 'package:astruct/design/system/tokens.dart';
 import 'package:astruct/project_store.dart';
 import 'package:astruct/slabs_screen.dart';
+
 import 'app_frame.dart';
 
 Future<void> _fonts() async {
@@ -31,25 +32,41 @@ void main() {
     p.setValue('model', 'ySpans', <double>[5.3, 5.3]);
     p.setValue('model', 'floors', 7);
     p.setValue('model', 'storeyHeightM', 3.5);
-    p.setValue('model', 'storeyHeights', <double>[3.5, 3.5, 3.5, 3.5, 3.5, 3.5, 3.5]);
+    p.setValue('model', 'storeyHeights', <double>[
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+    ]);
     AppState.instance.project = p;
     t.view.physicalSize = const Size(1080, 2400);
     t.view.devicePixelRatio = 3.0;
     addTearDown(t.view.reset);
-    await t.pumpWidget(MaterialApp(
-      debugShowCheckedModeBanner: false,
-      builder: (c, child) => sheetScopeFor(Theme.of(c).brightness, child),
-      theme: buildAstructTheme(Brightness.light),
-      home: const Scaffold(body: SlabPanelList()),
-    ));
+    await t.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        builder: (c, child) => sheetScopeFor(Theme.of(c).brightness, child),
+        theme: buildAstructTheme(Brightness.light),
+        home: const Scaffold(body: SlabPanelList()),
+      ),
+    );
     await t.pumpAndSettle();
     final text = t
         .widgetList<Text>(find.byType(Text))
         .map((w) => w.data ?? '')
-        .firstWhere((s) => s.contains('Every bay here is at most'), orElse: () => '');
+        .firstWhere(
+          (s) => s.contains('Every bay here is at most'),
+          orElse: () => '',
+        );
 
     final plain = text.replaceAll(RegExp(r'[\u2066-\u2069]'), '');
-    expect(plain, contains('6.4 by 5.3'));
+    // Short side first, the way the panel rows print a bay and the way the
+    // older slab test holds it: the sentence said 6.4 by 5.3 above a row that
+    // said 5.3 x 6.4.
+    expect(plain, contains('5.3 by 6.4'));
     expect(plain, contains('1.21'));
     expect(plain, isNot(contains('5.0 by 6.0')));
     expect(plain, isNot(contains('1.20')));
@@ -57,14 +74,23 @@ void main() {
     // kept as a golden, because a font change would fail it for no reason.
   });
 
-  testWidgets('both slab sentences quote the live load the project carries',
-      (t) async {
+  testWidgets('both slab sentences quote the live load the project carries', (
+    t,
+  ) async {
     final p = Project(name: 'Villa');
     p.setValue('model', 'xSpans', <double>[6.4]);
     p.setValue('model', 'ySpans', <double>[5.3, 5.3]);
     p.setValue('model', 'floors', 7);
     p.setValue('model', 'storeyHeightM', 3.5);
-    p.setValue('model', 'storeyHeights', <double>[3.5, 3.5, 3.5, 3.5, 3.5, 3.5, 3.5]);
+    p.setValue('model', 'storeyHeights', <double>[
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+    ]);
     AppState.instance.project = p;
     // The clause's limit is 5 kN/m2; his building carries 3. The prose used to
     // say "2", which is the default building's live load and not this one's.
@@ -72,16 +98,18 @@ void main() {
     t.view.physicalSize = const Size(1080, 2400);
     t.view.devicePixelRatio = 3.0;
     addTearDown(t.view.reset);
-    await t.pumpWidget(MaterialApp(
-      debugShowCheckedModeBanner: false,
-      builder: (c, child) => sheetScopeFor(Theme.of(c).brightness, child),
-      theme: buildAstructTheme(Brightness.light),
-      // The opened card is taller than the viewport; the test reads its text,
-      // so the page scrolls instead of overflowing.
-      home: const Scaffold(
-        body: SingleChildScrollView(child: SlabPanelList()),
+    await t.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        builder: (c, child) => sheetScopeFor(Theme.of(c).brightness, child),
+        theme: buildAstructTheme(Brightness.light),
+        // The opened card is taller than the viewport; the test reads its text,
+        // so the page scrolls instead of overflowing.
+        home: const Scaffold(
+          body: SingleChildScrollView(child: SlabPanelList()),
+        ),
       ),
-    ));
+    );
     await t.pumpAndSettle();
     // The review line lives in the panel's own card, opened by tapping the row.
     await t.tap(find.textContaining(' m  ·  ').first);
@@ -91,12 +119,14 @@ void main() {
         .map((w) => (w.data ?? '').replaceAll(RegExp(r'[\u2066-\u2069]'), ''))
         .toList();
     final top = texts.firstWhere(
-        (s) => s.contains('the live load is'),
-        orElse: () => '');
+      (s) => s.contains('the live load is'),
+      orElse: () => '',
+    );
     expect(top, contains('the live load is 3.00 kN/m2'));
     final review = texts.firstWhere(
-        (s) => s.contains("clause's limit is on the live load"),
-        orElse: () => '');
+      (s) => s.contains("clause's limit is on the live load"),
+      orElse: () => '',
+    );
     expect(review, contains("this model's 3.00"));
     expect(top + review, isNot(contains('the live load is 2 kN/m2')));
   });
