@@ -86,15 +86,26 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('WHAT-IF'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('WHAT-IF'));
     await tester.pumpAndSettle();
     final minus = find.text('−');
     for (var i = 0; i < 3; i++) {
+      await tester.ensureVisible(minus);
+      await tester.pumpAndSettle();
       await tester.tap(minus);
       await tester.pump();
     }
     await tester.pumpAndSettle();
     await _shoot(tester, '/downloads/charts-whatif.png');
+
+    // Back to the row's own ring, so the rest of the run and the equation
+    // rows are the row's and not the ring he was trying on.
+    await tester.ensureVisible(find.text('Back to the row'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Back to the row'));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text('BIAXIAL'));
     await tester.pumpAndSettle();
@@ -114,10 +125,33 @@ void main() {
       'walls',
       'list',
       '[{"id":"W1","t":250,"L":4000,"H":3000,"Lf":4000,'
-          '"bracing":1,"support":1,"rho":0.6,"Pu":900,"M2":320}]',
+          '"bracing":1,"support":1,"k":1,"rho":0.6,"Pu":900,"M2":320}]',
     );
     await tester.tap(find.text('WALLS'));
     await tester.pumpAndSettle();
     await _shoot(tester, '/downloads/charts-walls.png');
+
+    // The arithmetic under the charts, on a viewport tall enough to hold the
+    // whole page, so the rows can be read in one image.
+    tester.view.physicalSize = const Size(1080, 9600);
+    await tester.pumpAndSettle();
+    // A fresh screen, so the rows are the row's own section and not a ring he
+    // was trying on.
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: const ValueKey('shot'),
+        child: const MaterialApp(home: ChartsScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('COLUMN M–N'));
+    await tester.pumpAndSettle();
+    await _shoot(tester, '/downloads/charts-mn-equations.png');
+    await tester.tap(find.text('BEAMS'));
+    await tester.pumpAndSettle();
+    await _shoot(tester, '/downloads/charts-beams-equations.png');
+    await tester.tap(find.text('WALLS'));
+    await tester.pumpAndSettle();
+    await _shoot(tester, '/downloads/charts-walls-equations.png');
   });
 }

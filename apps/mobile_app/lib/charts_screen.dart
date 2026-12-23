@@ -11,6 +11,7 @@
 // column row are two readings of one section, and the tests hold them together.
 
 import 'dart:async';
+import 'equation_rows.dart';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -505,6 +506,14 @@ class _MnPanel extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
+        _EquationsCard(
+          title: tr('THE EQUATIONS BEHIND THIS CHART'),
+          rows: [
+            ...columnDiagramRows(curve: curve, mKNm: mEq, nKN: n),
+            steelCeilingRow(steelPct: steel.pct, maxPct: steel.maxPct),
+          ],
+        ),
+        const SizedBox(height: 12),
         _Card(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -736,6 +745,16 @@ class _BiaxialPanel extends StatelessWidget {
             ],
           ),
         ),
+        const SizedBox(height: 12),
+        _EquationsCard(
+          title: tr('THE EQUATIONS BEHIND THIS CHART'),
+          rows: biaxialRows(
+            contour: contour,
+            bMm: group.bMm,
+            hMm: group.hMm,
+            fcu: config.fcu,
+          ),
+        ),
       ],
     );
   }
@@ -953,6 +972,18 @@ class _BeamsPanel extends StatelessWidget {
             ],
           ),
         ),
+        const SizedBox(height: 12),
+        _EquationsCard(
+          title: tr('THE EQUATIONS BEHIND THIS CHART'),
+          rows: [
+            ...beamFlexureRows(curve: flexure, point: point),
+            ...beamShearRows(
+              curve: shear,
+              demandKN: demandKN,
+              spacingMm: d.design.stirrupSpacingMm,
+            ),
+          ],
+        ),
       ],
     );
   }
@@ -1093,6 +1124,16 @@ class _WallsPanel extends StatelessWidget {
                 small: true,
               ),
             ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        _EquationsCard(
+          title: tr('THE EQUATIONS BEHIND THIS CHART'),
+          rows: wallDiagramRows(
+            wall: wall,
+            config: config,
+            interaction: wi,
+            design: designWall(wall, config),
           ),
         ),
       ],
@@ -1687,6 +1728,93 @@ class _Verdict extends StatelessWidget {
           fontWeight: FontWeight.w800,
           color: color,
         ),
+      ),
+    );
+  }
+}
+
+/// The arithmetic behind the chart above it, one row per equation.
+///
+/// The symbol and the equation in symbols, the same equation with this
+/// project's numbers in it, the number it comes to, and the clause and page it
+/// comes from - or the word that says the clause was not checked.
+class _EquationsCard extends StatelessWidget {
+  const _EquationsCard({required this.title, required this.rows});
+
+  final String title;
+  final List<EquationRow> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return _Card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            title,
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 10,
+              letterSpacing: 1.6,
+              fontWeight: FontWeight.w700,
+              color: p.muted,
+            ),
+          ),
+          const SizedBox(height: 10),
+          for (final r in rows)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 9),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    '${r.symbol} = ${r.equation}',
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontSize: 11,
+                      height: 1.4,
+                      fontWeight: FontWeight.w600,
+                      color: p.ink,
+                    ),
+                  ),
+                  Text(
+                    '= ${r.substitution}',
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontSize: 11,
+                      height: 1.4,
+                      color: p.inkSoft,
+                    ),
+                  ),
+                  Text(
+                    '= ${r.result} ${r.unit}',
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontSize: 11.5,
+                      height: 1.4,
+                      fontWeight: FontWeight.w800,
+                      color: p.brand,
+                    ),
+                  ),
+                  Text(
+                    r.source,
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontSize: 9.5,
+                      height: 1.4,
+                      color: p.muted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
       ),
     );
   }

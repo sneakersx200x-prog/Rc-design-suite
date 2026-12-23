@@ -937,6 +937,7 @@ const Map<String, String> _ar = {
   'last saved {0}': 'آخر حفظ {0}',
   'no inputs yet': 'لا مدخلات بعد',
   'WALLS': 'الحوائط',
+  'THE EQUATIONS BEHIND THIS CHART': 'المعادلات اللي وراء الرسمة',
   "That axial capacity is the column section's line, not the wall's own capacity: eq 6-56, which the walls screen runs, is the number to hold a wall to for axial load.": 'قدرة الحمل المحوري دي خط مقطع العمود، مش قدرة الحائط نفسه: معادلة ٦-٥٦ اللي شاشة الحوائط بتشغّلها هي الرقم اللي الحائط بيتحاكم عليه في الحمل المحوري.',
   'Open your own .xlsx. Nothing is bundled with the app.':
       'افتح ملف .xlsx من عندك. ولا ملف مرفق مع التطبيق.',
