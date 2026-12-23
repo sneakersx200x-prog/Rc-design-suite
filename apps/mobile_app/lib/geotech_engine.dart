@@ -16,6 +16,7 @@
 // ground will take, where the water is, and whether the footings fit. It is a
 // recommendation with a reason per rule, and the user can overrule it.
 
+import 'dart:convert';
 import 'dart:math' as math;
 
 /// The soil classes a report names. No parameter ranges hang off a class: the
@@ -188,6 +189,49 @@ BearingAtFounding bearingAtFounding(
             'المُدخلة كرقم واحد — وده مش بيشوف طبقة ضعيفة تحت'
         : 'مفيش q_all لكل طبقة ولا رقم واحد مُدخل، فمفيش ضغط تصميم',
   );
+}
+
+/// Empty on anything unreadable: a project that cannot be parsed must not take
+/// the design screen down with it.
+List<Borehole> decodeBoreholes(String raw) {
+  if (raw.isEmpty) return const [];
+  try {
+    final decoded = jsonDecode(raw);
+    // The geotech screen keeps the boreholes beside the design inputs, so the
+    // same reader takes either shape.
+    final list = decoded is Map
+        ? (decoded['holes'] as List? ?? const [])
+        : decoded as List;
+    final out = <Borehole>[];
+    for (final h in list) {
+      final hm = h as Map<String, dynamic>;
+      final layers = <SoilLayer>[];
+      for (final l in (hm['layers'] as List? ?? const [])) {
+        final lm = l as Map<String, dynamic>;
+        layers.add(SoilLayer(
+          fromM: (lm['from'] as num).toDouble(),
+          toM: (lm['to'] as num).toDouble(),
+          kind: SoilKind.values[
+              (lm['kind'] as num).toInt().clamp(0, SoilKind.values.length - 1)],
+          sptN: (lm['spt'] as num?)?.toInt() ?? 0,
+          cuKpa: (lm['cu'] as num?)?.toDouble() ?? 0,
+          phiDeg: (lm['phi'] as num?)?.toDouble() ?? 0,
+          gammaKnm3: (lm['gamma'] as num?)?.toDouble() ?? 0,
+          qAllKpa: (lm['qAll'] as num?)?.toDouble() ?? 0,
+        ));
+      }
+      out.add(Borehole(
+        id: hm['id'] as String? ?? 'BH',
+        xM: (hm['x'] as num?)?.toDouble() ?? 0,
+        yM: (hm['y'] as num?)?.toDouble() ?? 0,
+        gwtDepthM: (hm['gwt'] as num?)?.toDouble() ?? 0,
+        layers: layers,
+      ));
+    }
+    return out;
+  } catch (_) {
+    return const [];
+  }
 }
 
 enum FoundationKind { isolated, combined, raft, piles }

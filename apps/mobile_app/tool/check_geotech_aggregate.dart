@@ -14,7 +14,7 @@ var failures = 0;
 var checks = 0;
 
 /// The number of checks this file is written to run; see check_spacing.dart.
-const int expectedChecks = 55;
+const int expectedChecks = 60;
 
 void check(String what, Object? got, Object? want) {
   checks++;
@@ -293,6 +293,19 @@ void main() {
   final noLayers = bearingAtFounding(const [borehole], 2.0, flatQAllKpa: 200);
   check('no layer q_all falls back to the flat input', noLayers.source, 'flat');
   close('flat value kept', noLayers.qAllKpa, 200);
+
+  // The footing screen reads the same pressure: it decodes what the geotech
+  // screen wrote, in either shape.
+  const written = '[{"id":"BH-9","x":0,"y":0,"gwt":3,"layers":'
+      '[{"from":0,"to":2,"kind":2,"spt":5,"cu":0,"phi":30,"gamma":18,"qAll":120}]}]';
+  final read = decodeBoreholes(written);
+  check('decoded one hole', read.length, 1);
+  close('decoded q_all', read.first.layers.first.qAllKpa, 120);
+  const wrapped = '{"holes":$written,"founding":2.0}';
+  check('decodes the screen shape too', decodeBoreholes(wrapped).length, 1);
+  check(
+      'garbage is empty, not a crash', decodeBoreholes('{oops').isEmpty, true);
+  check('empty stays empty', decodeBoreholes('').isEmpty, true);
 
   // The pile type is part of the capacity: an under-reamed pile is its own type.
   check('under-reamed exists', PileType.values.contains(PileType.underReamed),

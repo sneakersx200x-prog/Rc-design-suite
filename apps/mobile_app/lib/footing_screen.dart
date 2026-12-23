@@ -19,6 +19,7 @@ import 'dxf/footing_dxf.dart';
 import 'report/export_button.dart';
 import 'report/footing_pdf.dart';
 import 'footing_engine.dart';
+import 'geotech_engine.dart';
 import 'footings_project.dart';
 import 'number_input.dart';
 
@@ -39,7 +40,29 @@ class _FootingScreenState extends State<FootingScreen> {
   /// engineer's own table is the input, the engine is the calculation, and the
   /// screen says which of the two it is showing.
   final FootingsProject _project = FootingsProject.shared;
-  late FootingsDesign _design = _project.design();
+
+  /// The boreholes the geotech screen wrote. The footing and the recommendation
+  /// then read one pressure, not two.
+  List<Borehole> get _holes =>
+      decodeBoreholes(AppState.instance.text('geotech', 'state', ''));
+
+  /// The pressure this footing is designed on, and where it came from: the
+  /// weakest layer under the founding level, or the flat number when no layer
+  /// carries one.
+  BearingAtFounding get _bearing => bearingAtFounding(
+        _holes,
+        _project.config.foundingDepth,
+        flatQAllKpa: _project.config.qAllow,
+      );
+
+  /// The design, with the config's pressure replaced by the one the soil gives.
+  /// Everything else in the config stays the engineer's.
+  FootingsDesign _designOnSoil() => FootingsDesign(
+        _project.config.copyWith(qAllow: _bearing.qAllKpa),
+        [for (final c in _project.columns) c.toInput()],
+      );
+
+  late FootingsDesign _design = _designOnSoil();
   int _selected = 0;
   int _tab = 0;
 
@@ -49,7 +72,7 @@ class _FootingScreenState extends State<FootingScreen> {
     // them from there.
     AppState.instance.saveFootings();
     setState(() {
-      _design = _project.design();
+      _design = _designOnSoil();
       if (_selected >= _design.results.length) _selected = 0;
     });
   }
@@ -447,6 +470,13 @@ class _FootingScreenState extends State<FootingScreen> {
         label: 'Allowable gross',
         value: design.config.qAllow.toStringAsFixed(1),
         unit: 'kPa',
+        note: _bearing.fromLayers
+            ? 'من طبقة الجسة ${_bearing.boreholeId}: ${_bearing.layer?.labelAr ?? ''} '
+                '${_bearing.layerFromM.toStringAsFixed(1)}–${_bearing.layerToM.toStringAsFixed(1)} م'
+            : 'الرقم المسطح — مفيش q_all لكل طبقة في الجسات',
+        state: _bearing.fromLayers ? 'FROM BOREHOLE' : 'FLAT INPUT',
+        stateColor:
+            _bearing.fromLayers ? context.palette.pass : context.palette.review,
       ),
       SheetValue(
         label: 'Net allowable',
