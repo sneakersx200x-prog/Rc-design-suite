@@ -10,11 +10,8 @@ import 'app_frame.dart';
 // surface gives back, in metres, and check them against the pixels the finger
 // travelled: 5.00 m drawn has to be 5.00 m recorded.
 
-const double _w = 400;
-const double _h = 300;
-
-/// The surface at 20 m across and 15 m deep, which is 28 px to the metre at
-/// zoom 1: the ground fits the canvas exactly, and a metre is 28 pixels.
+/// The surface at 20 m across and 15 m deep: the ground is fitted inside the
+/// strips its numbers sit in, and the scale is read from the surface itself.
 Future<List<List<PlanDrawnLine>>> _pump(
   WidgetTester tester, {
   List<PlanDrawnLine> initial = const [],
@@ -45,11 +42,15 @@ void main() {
   testWidgets('a line drawn five metres long is five metres', (tester) async {
     final emitted = await _pump(tester);
     final at = tester.getTopLeft(find.byType(PlanEditor));
+    final surface = tester.state<PlanEditorState>(find.byType(PlanEditor));
 
-    // The surface is 20 m across and 15 m deep at 28 px to the metre, so the
-    // plan's origin sits at its bottom-left corner.
-    final origin = at + const Offset(0, 420);
-    await tester.dragFrom(origin + const Offset(1, -1), const Offset(139, 0));
+    // The origin and the scale come from the surface itself, so this test does
+    // not carry its own copy of the geometry.
+    final origin = at + surface.toScreen(Offset.zero);
+    await tester.dragFrom(
+      origin + const Offset(1, -1),
+      Offset(5 * surface.pixelsPerMetre, 0),
+    );
     await tester.pumpAndSettle();
 
     expect(emitted, hasLength(1));
@@ -65,10 +66,14 @@ void main() {
   ) async {
     final emitted = await _pump(tester);
     final at = tester.getTopLeft(find.byType(PlanEditor));
-    final origin = at + const Offset(0, 420);
+    final surface = tester.state<PlanEditorState>(find.byType(PlanEditor));
+    final origin = at + surface.toScreen(Offset.zero);
 
-    // 100 px is 3.57 m, and 3.57 is not a length a plan carries.
-    await tester.dragFrom(origin + const Offset(1, -1), const Offset(100, 0));
+    // 3.57 m is not a length a plan carries.
+    await tester.dragFrom(
+      origin + const Offset(1, -1),
+      Offset(3.57 * surface.pixelsPerMetre, 0),
+    );
     await tester.pumpAndSettle();
 
     final line = emitted.last.single;
@@ -90,11 +95,13 @@ void main() {
   testWidgets('undo takes back the last line and nothing else', (tester) async {
     await _pump(tester);
     final at = tester.getTopLeft(find.byType(PlanEditor));
-    final origin = at + const Offset(0, 420);
+    final surface = tester.state<PlanEditorState>(find.byType(PlanEditor));
+    final origin = at + surface.toScreen(Offset.zero);
+    final five = 5 * surface.pixelsPerMetre;
 
-    await tester.dragFrom(origin + const Offset(1, -1), const Offset(139, 0));
+    await tester.dragFrom(origin + const Offset(1, -1), Offset(five, 0));
     await tester.pumpAndSettle();
-    await tester.dragFrom(origin + const Offset(1, -1), const Offset(0, -139));
+    await tester.dragFrom(origin + const Offset(1, -1), Offset(0, -five));
     await tester.pumpAndSettle();
 
     final state = tester.state<PlanEditorState>(find.byType(PlanEditor));
@@ -109,9 +116,13 @@ void main() {
   testWidgets('a line is named after it is drawn, not before', (tester) async {
     final emitted = await _pump(tester);
     final at = tester.getTopLeft(find.byType(PlanEditor));
-    final origin = at + const Offset(0, 420);
+    final surface = tester.state<PlanEditorState>(find.byType(PlanEditor));
+    final origin = at + surface.toScreen(Offset.zero);
 
-    await tester.dragFrom(origin + const Offset(1, -1), const Offset(139, 0));
+    await tester.dragFrom(
+      origin + const Offset(1, -1),
+      Offset(5 * surface.pixelsPerMetre, 0),
+    );
     await tester.pumpAndSettle();
     expect(emitted.last.single.kind, PlanLineKind.undecided);
 

@@ -15,7 +15,7 @@ import 'walls_store.dart';
 /// it. A column or a beam is not written yet - the grid places the columns -
 /// and the section says so rather than pretending the line went somewhere.
 class PlanDrawSection extends StatefulWidget {
-  const PlanDrawSection({super.key, this.height = 300});
+  const PlanDrawSection({super.key, this.height = 220});
 
   final double height;
 

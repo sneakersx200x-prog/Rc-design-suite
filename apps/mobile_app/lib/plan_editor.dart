@@ -83,12 +83,28 @@ class PlanEditor extends StatefulWidget {
   State<PlanEditor> createState() => PlanEditorState();
 }
 
+/// The room the numbers take on each side of the drawing. The ground is fitted
+/// inside these, so no number is ever printed off the edge of the surface.
+const double kPlanLeft = 34;
+const double kPlanTop = 14;
+const double kPlanRight = 24;
+const double kPlanBottom = 18;
+
+/// The box the plan is drawn in: the surface less the strips its numbers sit in.
+Rect planPlot(Size size) => Rect.fromLTRB(
+  kPlanLeft,
+  kPlanTop,
+  math.max(kPlanLeft + 1, size.width - kPlanRight),
+  math.max(kPlanTop + 1, size.height - kPlanBottom),
+);
+
 class PlanEditorState extends State<PlanEditor> {
   late List<PlanDrawnLine> _lines = [...widget.initial];
 
-  /// Pixels per metre. The zoom multiplies this.
+  /// Pixels per metre. The ground is fitted to the box the surface is given, so
+  /// a short surface still shows the whole plan; the zoom multiplies the fit.
   double _zoom = 1;
-  static const double _basePixelsPerMetre = 28;
+  double _fit = 28;
 
   /// The ground the surface has been slid by, in pixels.
   Offset _pan = Offset.zero;
@@ -104,27 +120,46 @@ class PlanEditorState extends State<PlanEditor> {
   double _pinchStart = 0;
   double _pinchZoom = 1;
 
+  /// The size the surface was last laid out at, so callers can ask where a
+  /// point of the plan is on the screen instead of guessing it.
+  Size _size = Size.zero;
+
+  /// Where a metre of the plan lands on the surface, as last laid out.
+  Offset toScreen(Offset m) => _toScreen(m, _size);
+
+  /// Where a point of the surface lands in the plan, as last laid out.
+  Offset toMetres(Offset px) => _toPlan(px, _size);
+
   /// The lines, as they stand.
   List<PlanDrawnLine> get lines => List.unmodifiable(_lines);
 
-  double get pixelsPerMetre => _basePixelsPerMetre * _zoom;
+  double get pixelsPerMetre => _fit * _zoom;
 
-  /// Where a point of the plan lands on the canvas.
-  Offset _toScreen(Offset m, Size size) => Offset(
-    size.width / 2 +
-        (m.dx - widget.metresAcross / 2) * pixelsPerMetre +
-        _pan.dx,
-    size.height / 2 + (widget.metresDeep / 2 - m.dy) * pixelsPerMetre + _pan.dy,
-  );
+  /// Where a point of the plan lands on the canvas: the plot box, centred on
+  /// the plan's own centre, so the ground sits inside the numbers' strips.
+  Offset _toScreen(Offset m, Size size) {
+    final plot = planPlot(size);
+    return Offset(
+      plot.center.dx +
+          (m.dx - widget.metresAcross / 2) * pixelsPerMetre +
+          _pan.dx,
+      plot.center.dy +
+          (widget.metresDeep / 2 - m.dy) * pixelsPerMetre +
+          _pan.dy,
+    );
+  }
 
   /// Where a point on the canvas lands in the plan. The plan's y runs up the
   /// page, so the screen's y runs down it.
-  Offset _toPlan(Offset px, Size size) => Offset(
-    (px.dx - size.width / 2 - _pan.dx) / pixelsPerMetre +
-        widget.metresAcross / 2,
-    widget.metresDeep / 2 -
-        (px.dy - size.height / 2 - _pan.dy) / pixelsPerMetre,
-  );
+  Offset _toPlan(Offset px, Size size) {
+    final plot = planPlot(size);
+    return Offset(
+      (px.dx - plot.center.dx - _pan.dx) / pixelsPerMetre +
+          widget.metresAcross / 2,
+      widget.metresDeep / 2 -
+          (px.dy - plot.center.dy - _pan.dy) / pixelsPerMetre,
+    );
+  }
 
   /// The nearest point the finger may draw to. Snapping is what makes a line
   /// drawn with a thumb a line an engineer can read: 5.00 m, not 4.87.
@@ -191,6 +226,14 @@ class PlanEditorState extends State<PlanEditor> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final size = Size(constraints.maxWidth, constraints.maxHeight);
+        _size = size;
+        // The ground fits the box it is given: 20 m across in a 300 px box is
+        // 15 px to the metre, and the plan is whole instead of cropped.
+        final plot = planPlot(size);
+        _fit = math.min(
+          plot.width / widget.metresAcross,
+          plot.height / widget.metresDeep,
+        );
         return Listener(
           onPointerDown: (e) => _start(e, size),
           onPointerMove: (e) => _move(e, size),
@@ -269,12 +312,6 @@ class PlanEditorPainter extends CustomPainter {
     final paper = Paint()..color = panel;
     canvas.drawRect(Offset.zero & size, paper);
 
-    // The gutter the axis numbers are written in. Without it the numbers sit on
-    // the edge of the canvas and the left column is cut in half, and an axis
-    // that is cut in half is an axis a man reads wrong.
-    const gutter = 30.0;
-    const footer = 16.0;
-
     // The grid: a hairline every half metre and a full line every metre, with
     // the metre numbered along the bottom. The numbers are what make the grid a
     // scale and not a texture.
@@ -285,6 +322,7 @@ class PlanEditorPainter extends CustomPainter {
       ..color = grid.withValues(alpha: 0.22)
       ..strokeWidth = 1.0;
 
+    final plot = planPlot(size);
     final origin = toScreen(Offset.zero, size);
     final step = snapM < 0.5 ? 0.5 : snapM;
     // How often a number is written: every metre only when a metre is wide
@@ -294,20 +332,26 @@ class PlanEditorPainter extends CustomPainter {
         : pixelsPerMetre >= 22
         ? 2
         : 5;
-    // The ground the canvas is showing, in metres, so the grid follows the pan
+    // The ground the plot is showing, in metres, so the grid follows the pan
     // and covers what is behind the origin as well as what is in front of it.
-    final leftM = -origin.dx / pixelsPerMetre;
-    final rightM = (size.width - origin.dx) / pixelsPerMetre;
+    final leftM = (plot.left - origin.dx) / pixelsPerMetre;
+    final rightM = (plot.right - origin.dx) / pixelsPerMetre;
     // The plan's y runs up the page and the canvas's runs down it, so the
-    // ground on show runs from the bottom of the canvas up to its top.
-    final topM = origin.dy / pixelsPerMetre;
-    final bottomM = (origin.dy - size.height) / pixelsPerMetre;
+    // ground on show runs from the bottom of the plot up to its top.
+    final topM = (origin.dy - plot.top) / pixelsPerMetre;
+    final bottomM = (origin.dy - plot.bottom) / pixelsPerMetre;
+
+    // The grid stays inside the plot box: the strips around it belong to the
+    // numbers, and a gridline running under them would be a line he cannot draw
+    // on.
+    canvas.save();
+    canvas.clipRect(plot);
     for (var m = (leftM / step).floor() * step; m <= rightM; m += step) {
       final x = origin.dx + m * pixelsPerMetre;
       final onMetre = (m - m.roundToDouble()).abs() < 1e-9;
       canvas.drawLine(
-        Offset(x, 0),
-        Offset(x, size.height),
+        Offset(x, plot.top),
+        Offset(x, plot.bottom),
         onMetre ? metre : fine,
       );
     }
@@ -315,39 +359,47 @@ class PlanEditorPainter extends CustomPainter {
       final y = origin.dy - m * pixelsPerMetre;
       final onMetre = (m - m.roundToDouble()).abs() < 1e-9;
       canvas.drawLine(
-        Offset(0, y),
-        Offset(size.width, y),
+        Offset(plot.left, y),
+        Offset(plot.right, y),
         onMetre ? metre : fine,
       );
     }
+    canvas.restore();
 
-    // The gutter, drawn over the grid: the numbers sit on paper, not on the
+    // The strips, drawn over the grid: the numbers sit on paper, not on the
     // lines they are measuring against.
     final strip = Paint()..color = panel;
-    canvas.drawRect(Rect.fromLTWH(0, 0, gutter, size.height), strip);
+    canvas.drawRect(Rect.fromLTWH(0, 0, kPlanLeft, size.height), strip);
+    canvas.drawRect(Rect.fromLTWH(0, 0, size.width, kPlanTop), strip);
     canvas.drawRect(
-      Rect.fromLTWH(0, size.height - footer, size.width, footer),
+      Rect.fromLTWH(size.width - kPlanRight, 0, kPlanRight, size.height),
       strip,
     );
+    canvas.drawRect(
+      Rect.fromLTWH(0, plot.bottom, size.width, kPlanBottom),
+      strip,
+    );
+
+    // A number is written only where its whole text fits: a cut number reads as
+    // a smaller one, which is worse than no number.
     for (var m = (leftM / step).floor() * step; m <= rightM; m += step) {
       final onMetre = (m - m.roundToDouble()).abs() < 1e-9;
       if (!onMetre || m == 0 || m % every != 0) continue;
+      final x = origin.dx + m * pixelsPerMetre + 2;
+      if (x > size.width - kPlanRight - 2) continue;
       _label(
         canvas,
         '${m.toStringAsFixed(0)} m',
-        Offset(origin.dx + m * pixelsPerMetre + 2, size.height - footer + 3),
+        Offset(x, plot.bottom + 4),
         soft,
       );
     }
     for (var m = (bottomM / step).floor() * step; m <= topM; m += step) {
       final onMetre = (m - m.roundToDouble()).abs() < 1e-9;
       if (!onMetre || m == 0 || m % every != 0) continue;
-      _label(
-        canvas,
-        '${m.toStringAsFixed(0)}',
-        Offset(6, origin.dy - m * pixelsPerMetre - 6),
-        soft,
-      );
+      final y = origin.dy - m * pixelsPerMetre - 6;
+      if (y < 2) continue;
+      _label(canvas, '${m.toStringAsFixed(0)}', Offset(6, y), soft);
     }
 
     // The drawn lines, in the ink of the page, with their lengths on them.
@@ -364,6 +416,8 @@ class PlanEditorPainter extends CustomPainter {
       );
       canvas.drawCircle(a, 2.4, Paint()..color = ink);
       canvas.drawCircle(b, 2.4, Paint()..color = ink);
+      // Above the line, and never on the axis: a length printed on the metre
+      // it is measuring against is a number the eye reads twice and wrong once.
       _label(
         canvas,
         _lengthText(
@@ -372,7 +426,13 @@ class PlanEditorPainter extends CustomPainter {
           l.dyM,
           straight: l.isHorizontal || l.isVertical,
         ),
-        Offset((a.dx + b.dx) / 2 + 4, (a.dy + b.dy) / 2 - 14),
+        Offset(
+          ((a.dx + b.dx) / 2 + 4).clamp(
+            kPlanLeft + 2,
+            size.width - kPlanRight - 58,
+          ),
+          ((a.dy + b.dy) / 2 - 16).clamp(kPlanTop + 2, plot.bottom - 14),
+        ),
         ink,
       );
     }

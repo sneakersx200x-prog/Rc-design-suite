@@ -685,8 +685,11 @@ class _PlanScreenState extends State<PlanScreen> {
       ),
       // The plan drawn by hand, after the grid it is derived from: the walls
       // the project holds are on it, and a line he draws and calls a wall is
-      // written back to the list the walls screen reads.
-      SectionLabel('PLAN, DRAWN', trailing: tr('walls from the project')),
+      // written back to the list the walls screen reads. The gap above it is
+      // the section's own: the line over it runs to the right edge, and two
+      // lines that touch are two lines nobody reads.
+      const SizedBox(height: 22),
+      SectionLabel('PLAN, DRAWN', trailing: tr('from the project')),
       const PlanDrawSection(),
       const SizedBox(height: 18),
     ];
