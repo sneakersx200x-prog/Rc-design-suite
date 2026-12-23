@@ -4,7 +4,22 @@
 # is evidence for a report, not a guard, so the default run skips it; run it by
 # hand with `flutter test --tags diagnostic` when a number needs re-checking.
 # golden: the rendered screens.
+#
+# They are quarantined, not trusted. Every golden in the repo loads MaterialIcons
+# from an SDK path that exists on one machine (/tmp/flutter or /tmp/tc) while the
+# font is committed at test/fixtures/fonts/MaterialIcons-Regular.otf, so they
+# fail before they measure a pixel: 60 tests red on every run, and a real visual
+# regression would be lost in them. A check that cannot fail is worse than no
+# check, and a check that always fails is noise nobody reads.
+#
+# bar_schedule_refused_test is the exception and carries no tag: it loads the
+# font from the repo, passes, and reports pixels. It is the model the rest are
+# fixed from, one file at a time.
+#
+# Run the quarantined ones by hand with:
+#   flutter test --tags golden --run-skipped
 tags:
   diagnostic:
     skip: "reads his workbook to print a number; run with --tags diagnostic"
   golden:
+    skip: "the font path is not in this machine; fixed one file at a time, see dart_test.yaml"

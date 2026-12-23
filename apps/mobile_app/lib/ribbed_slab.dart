@@ -233,3 +233,104 @@ TwoWayAlphaBeta? ribbedTwoWayAlphaBeta({
         : CompressionFlange.complete,
   );
 }
+
+/// The two-way moments of a ribbed panel, from the table its flange gives it.
+class RibbedTwoWayMoments {
+  const RibbedTwoWayMoments({
+    required this.alpha,
+    required this.beta,
+    required this.shortSpanM,
+    required this.longSpanM,
+    required this.mShortKNmPerM,
+    required this.mLongKNmPerM,
+    required this.interpolated,
+    required this.basis,
+  });
+
+  final double alpha, beta;
+  final double shortSpanM, longSpanM;
+
+  /// α·wu·Ls²/denominator and β·wu·Ll²/denominator, kNm per metre.
+  final double mShortKNmPerM, mLongKNmPerM;
+
+  /// True when α and β were interpolated between two printed rows.
+  final bool interpolated;
+
+  /// The table the pair came from.
+  final String basis;
+
+  /// α + β: below 1 for table (6-2-a), exactly 1 for (6-2-b).
+  double get sum => alpha + beta;
+}
+
+/// The moment in each direction for a two-way ribbed panel.
+///
+/// [denominator] is the span denominator the moments are taken with, from
+/// 6-2-1-1-1. It is a parameter and not a constant here: this module has not
+/// read that clause, and a denominator invented in the engine would be a number
+/// with no source behind it.
+///
+/// Null when the case has no printed α/β (a complete flange above 5 kN/m²), or
+/// when the ratio is outside the tables' 1.0 to 2.0.
+RibbedTwoWayMoments? ribbedTwoWayMoments({
+  required double shortSpanM,
+  required double longSpanM,
+  required double wuKnm2,
+  required double liveLoadKnm2,
+  required bool flangeComplete,
+  required double denominator,
+}) {
+  if (shortSpanM <= 0 || longSpanM <= 0 || denominator <= 0) return null;
+  final r = longSpanM / shortSpanM;
+  final ab = ribbedTwoWayAlphaBeta(
+    r: r,
+    liveLoadKnm2: liveLoadKnm2,
+    flangeComplete: flangeComplete,
+  );
+  if (ab == null) return null;
+  return RibbedTwoWayMoments(
+    alpha: ab.alpha,
+    beta: ab.beta,
+    shortSpanM: shortSpanM,
+    longSpanM: longSpanM,
+    mShortKNmPerM: ab.alpha * wuKnm2 * shortSpanM * shortSpanM / denominator,
+    mLongKNmPerM: ab.beta * wuKnm2 * longSpanM * longSpanM / denominator,
+    interpolated: ab.interpolated,
+    basis: ab.basis,
+  );
+}
+
+/// A transverse rib requirement and the caveat that goes with it.
+class TransverseRibs {
+  const TransverseRibs({required this.count, required this.caveat});
+
+  /// How many transverse ribs the clause asks for at mid-span.
+  final int count;
+
+  /// What the sheet must say beside the count. Never empty: the clause prints
+  /// its spans in millimetres where it means metres, so the thresholds below are
+  /// read as metres, and that reading is an inference, not a printed number.
+  final String caveat;
+}
+
+/// The transverse ribs of 6-2-2-2 p.6-15, from the live load and the span.
+///
+/// One rib at mid-span when the live load is 3 kN/m² or less. Above it, one rib
+/// for a span of 4.00 to 7.00 m and three for a span over 7.00 m.
+TransverseRibs transverseRibsFor({
+  required double liveLoadKnm2,
+  required double spanM,
+}) {
+  const caveat =
+      '6-2-2-2 p.6-15 prints these spans as 500 mm, 400 mm and 700 mm; they are '
+      'spans, so they are read here as 5.00 m, 4.00 m and 7.00 m. That reading '
+      'is an inference from the clause, not a printed number: confirm it against '
+      'a clearer copy before the count goes on a sheet.';
+  if (liveLoadKnm2 <= 3.0) {
+    return const TransverseRibs(count: 1, caveat: caveat);
+  }
+  if (spanM > 7.0) {
+    return const TransverseRibs(count: 3, caveat: caveat);
+  }
+  return const TransverseRibs(count: 1, caveat: caveat);
+}

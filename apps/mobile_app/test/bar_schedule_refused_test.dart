@@ -1,4 +1,3 @@
-@Tags(['golden'])
 library;
 
 // The bar schedule page when the project has not set the concrete and the

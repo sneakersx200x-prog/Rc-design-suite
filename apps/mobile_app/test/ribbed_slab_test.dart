@@ -15,7 +15,89 @@ RibbedDimensions _dims({
   depthMm: t,
 );
 
+void _momentsAndRibs() {
+  group('the two-way moments come from the table the flange gives', () {
+    test('light live load on a complete flange: table 6-2-a, sum below 1', () {
+      final m = ribbedTwoWayMoments(
+        shortSpanM: 5,
+        longSpanM: 7,
+        wuKnm2: 12,
+        liveLoadKnm2: 3,
+        flangeComplete: true,
+        denominator: 8,
+      )!;
+      expect(m.basis, 'Table 6-2-a, p.6-9');
+      expect(m.sum, lessThan(1.0));
+      expect(m.mShortKNmPerM, closeTo(m.alpha * 12 * 25 / 8, 1e-9));
+      expect(m.mLongKNmPerM, closeTo(m.beta * 12 * 49 / 8, 1e-9));
+    });
+
+    test('incomplete flange: table 6-2-b, and it carries more', () {
+      final complete = ribbedTwoWayMoments(
+        shortSpanM: 5,
+        longSpanM: 7,
+        wuKnm2: 12,
+        liveLoadKnm2: 3,
+        flangeComplete: true,
+        denominator: 8,
+      )!;
+      final incomplete = ribbedTwoWayMoments(
+        shortSpanM: 5,
+        longSpanM: 7,
+        wuKnm2: 12,
+        liveLoadKnm2: 3,
+        flangeComplete: false,
+        denominator: 8,
+      )!;
+      expect(incomplete.basis, 'Table 6-2-b, p.6-15');
+      expect(incomplete.mShortKNmPerM, greaterThan(complete.mShortKNmPerM));
+    });
+
+    test('no printed table means no moment, not a borrowed one', () {
+      expect(
+        ribbedTwoWayMoments(
+          shortSpanM: 5,
+          longSpanM: 7,
+          wuKnm2: 12,
+          liveLoadKnm2: 6,
+          flangeComplete: true,
+          denominator: 8,
+        ),
+        isNull,
+      );
+    });
+
+    test('a ratio outside 1.0 to 2.0 is refused', () {
+      expect(
+        ribbedTwoWayMoments(
+          shortSpanM: 4,
+          longSpanM: 10,
+          wuKnm2: 12,
+          liveLoadKnm2: 3,
+          flangeComplete: false,
+          denominator: 8,
+        ),
+        isNull,
+      );
+    });
+  });
+
+  group('the transverse ribs of 6-2-2-2', () {
+    test('light live load: one rib, and the caveat always travels', () {
+      final t = transverseRibsFor(liveLoadKnm2: 2.0, spanM: 9);
+      expect(t.count, 1);
+      expect(t.caveat, contains('inference'));
+    });
+
+    test('heavy live load: one rib to 7 m, three above it', () {
+      expect(transverseRibsFor(liveLoadKnm2: 4.0, spanM: 6.0).count, 1);
+      expect(transverseRibsFor(liveLoadKnm2: 4.0, spanM: 8.0).count, 3);
+    });
+  });
+}
+
 void main() {
+  _momentsAndRibs();
   group('the ribbed limits of 6-2-2-1', () {
     test('a panel inside every limit reports nothing', () {
       expect(_dims().failures(), isEmpty);
