@@ -44,7 +44,10 @@ void main() {
     expect(names.where((n) => n.startsWith('Column ')), hasLength(24));
     expect(names.where((n) => n.startsWith('Beam ')), hasLength(7));
     expect(names.where((n) => n.startsWith('Footing ')), hasLength(12));
-    expect(names.where((n) => n.startsWith('Wall ')), hasLength(4));
+    // The four demo walls are no longer drawn on his set: a wall he never
+    // entered is not his building, and the gate that took the demo walls off
+    // the printed pages took them off the DXF set in the same commit.
+    expect(names.where((n) => n.startsWith('Wall ')), isEmpty);
     expect(slabSettingsFromAppState().complete, isFalse);
     expect(names.where((n) => n.startsWith('Slab ')), isEmpty);
   });
@@ -72,7 +75,9 @@ void main() {
 
   test('the cap, the footing and the stair join the set once they are set', () {
     List<String> names() =>
-        appDxfSet(date: DateTime(2026, 12, 23)).members.map((m) => m.name).toList();
+        appDxfSet(date: DateTime(2026, 12, 23)).members
+            .map((m) => m.name)
+            .toList();
 
     // Untouched, all three are the starter numbers: not his building, so not on
     // his set.
@@ -81,10 +86,11 @@ void main() {
     expect(names().where((n) => n.startsWith('Stair')), isEmpty);
 
     // The moment a screen sets a value, the element is his and joins the set.
-    PileCapProject.shared.input =
-        PileCapProject.shared.input.copyWith(thicknessMm: 900);
-    CombinedFootingProject.shared.input =
-        CombinedFootingProject.shared.input.copyWith(p1Kn: 1400);
+    PileCapProject.shared.input = PileCapProject.shared.input.copyWith(
+      thicknessMm: 900,
+    );
+    CombinedFootingProject.shared.input = CombinedFootingProject.shared.input
+        .copyWith(p1Kn: 1400);
     StairsProject.shared.input = StairsProject.shared.input.copyWith(
       thicknessMm: 180,
     );
@@ -93,7 +99,9 @@ void main() {
     expect(after.where((n) => n.startsWith('Pile cap')), hasLength(1));
     expect(after.where((n) => n.startsWith('Combined footing')), hasLength(1));
     expect(after.where((n) => n.startsWith('Stair')), hasLength(1));
-    expect(after.length, 47 + 3);
+    // 43 from the model (24 columns, 7 beams, 12 footings) and the three he
+    // has just set. It was 47 before the gate: the four demo walls left.
+    expect(after.length, 43 + 3);
 
     PileCapProject.resetShared();
     CombinedFootingProject.resetShared();
@@ -101,25 +109,27 @@ void main() {
     expect(names().where((n) => n.startsWith('Pile cap')), isEmpty);
   });
 
-  test('the app set passes the guard: no overlap, no crossing, no shared handle',
-      () {
-    AppState.instance.project = Project(
-      name: 'slab project',
-      modules: {
-        'slab': {
-          'fcu': 30,
-          'fy': 400,
-          'cover': 20,
-          'barDia': 10,
-          'thickness': 180,
+  test(
+    'the app set passes the guard: no overlap, no crossing, no shared handle',
+    () {
+      AppState.instance.project = Project(
+        name: 'slab project',
+        modules: {
+          'slab': {
+            'fcu': 30,
+            'fy': 400,
+            'cover': 20,
+            'barDia': 10,
+            'thickness': 180,
+          },
         },
-      },
-    );
-    final doc = appDxfSet(date: DateTime(2026, 12, 23)).build();
-    AppState.instance.project = null;
-    final problems = sheetProblems(doc.toDxf(), name: 'app set');
-    expect(problems, isEmpty, reason: problems.join('\n'));
-  });
+      );
+      final doc = appDxfSet(date: DateTime(2026, 12, 23)).build();
+      AppState.instance.project = null;
+      final problems = sheetProblems(doc.toDxf(), name: 'app set');
+      expect(problems, isEmpty, reason: problems.join('\n'));
+    },
+  );
 
   test('the app set is a whole file in millimetres', () {
     AppState.instance.project = Project(
