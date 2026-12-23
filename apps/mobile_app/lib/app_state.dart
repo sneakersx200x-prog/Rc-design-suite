@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/widgets.dart';
 
 import 'load_model.dart';
@@ -72,6 +74,7 @@ class AppState {
       store.setActive(projects.first);
     }
     adoptStoredTheme();
+    adoptFootings();
     // Nothing of his ships. A fresh install opens on an empty project of its
     // own and no other: his building is his data, and a build handed out in
     // public must not carry it. His own copy lives in the app's storage on his
@@ -101,6 +104,7 @@ class AppState {
       );
       project = p;
       adoptStoredTheme();
+      adoptFootings();
       lastActionError = null;
       _bump();
       return p;
@@ -139,6 +143,7 @@ class AppState {
     p.setValue('model', 'designLoadKnm2', 12.853);
     project = p;
     adoptStoredTheme();
+    adoptFootings();
     startedOnOpen = true;
     store.setActive(p);
     store.saveSoon(p);
@@ -175,6 +180,34 @@ class AppState {
     );
   }
 
+  /// True when this project has footings of its own in its file. A project
+  /// without them draws none: the pads under a building are a design he made,
+  /// and the starter rows are what a screen opens on, not something to draw
+  /// under his floors and call his.
+  bool get projectHasFootings =>
+      FootingsProject.fromJson(project?.modules['footings']?['list']) != null;
+
+  /// The project's footings become the ones the screens and the drawing work
+  /// from. A project that has none opens on the starter rows, which is the same
+  /// thing the footings screen has always opened on, and nothing is drawn from
+  /// them until he edits one and it is saved.
+  void adoptFootings() {
+    FootingsProject.shared =
+        FootingsProject.fromJson(project?.modules['footings']?['list']) ??
+        FootingsProject();
+  }
+
+  /// Writes the footings back into the project file. Called by the footings
+  /// screen after every edit, so what he typed is what the project keeps and
+  /// what the 3D draws - not a design that dies with the screen.
+  void saveFootings() {
+    final p = project;
+    if (p == null) return;
+    p.setValue('footings', 'list', jsonEncode(FootingsProject.shared.toJson()));
+    store.saveSoon(p);
+    valueRevision.value++;
+  }
+
   /// The same model with the pads the app designed under it. Read-only for the
   /// view: the footings are the project's own list, placed on this model's grid,
   /// so the 3D screens can draw what the engine designed.
@@ -192,7 +225,9 @@ class AppState {
     stairI: m.stairI,
     stairJ: m.stairJ,
     walls: m.walls,
-    footings: modelFootings(m, FootingsProject.shared.design()),
+    footings: projectHasFootings
+        ? modelFootings(m, FootingsProject.shared.design())
+        : null,
   );
 
   /// Writes a geometry change back to the project, so the model a screen draws
