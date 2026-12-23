@@ -488,13 +488,34 @@ _ScheduleSet _buildScheduleSet(
       ),
     ];
 
-    // His waste allowance, as its own element, from the steel these rows carry.
-  final steelKg = [...slabs, ...beams, ...columns, ...footings, ...caps, ...walls, ...combined]
+    // Elements that are the same element repeated get one schedule, not one each.
+  List<ElementSchedule> mergeRepeats(List<ElementSchedule> list) {
+    final out = <ElementSchedule>[];
+    final used = <int>{};
+    for (var i = 0; i < list.length; i++) {
+      if (used.contains(i)) continue;
+      final group = <ElementSchedule>[list[i]];
+      for (var j = i + 1; j < list.length; j++) {
+        if (used.contains(j)) continue;
+        if (sameSchedule(list[i], list[j])) {
+          group.add(list[j]);
+          used.add(j);
+        }
+      }
+      out.add(mergeIdentical(group));
+    }
+    return out;
+  }
+
+  final mergedSlabs = mergeRepeats(slabs);
+
+  // His waste allowance, as its own element, from the steel these rows carry.
+  final steelKg = [...mergedSlabs, ...beams, ...columns, ...footings, ...caps, ...walls, ...combined]
       .fold<double>(0, (a, e) => a + e.totalKg);
   final waste = <ElementSchedule>[wasteAllowanceSchedule(steelKg)];
 
   return _ScheduleSet(
-      slabs: slabs,
+      slabs: mergedSlabs,
       beams: beams,
       columns: columns,
       footings: footings,

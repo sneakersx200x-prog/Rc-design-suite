@@ -712,6 +712,82 @@ ElementSchedule pileCapElementSchedule(
 );
 
 // ---------------------------------------------------------------------------
+// Identical elements
+// ---------------------------------------------------------------------------
+
+/// One schedule for elements that are the same element repeated.
+///
+/// Six panels of 5.00 x 6.00 at different positions are one bar shape and one
+/// bar call: five detail sheets for the same bar is five times the steel fixer's
+/// reading for no information, and a mark is meant to follow the shape and the
+/// steel, not the position on the plan. The merged element keeps the first
+/// code, multiplies every count by how many there are, and says how many and
+/// which.
+///
+/// Two elements are the same when every row matches: same role, diameter,
+/// spacing, shape and cut, and the same bar call once the code is taken off the
+/// mark. A row that differs anywhere keeps the elements apart.
+bool sameSchedule(ElementSchedule a, ElementSchedule b) {
+  if (a.kind != b.kind || a.rows.length != b.rows.length) return false;
+  for (var i = 0; i < a.rows.length; i++) {
+    final x = a.rows[i];
+    final y = b.rows[i];
+    if (x.role != y.role ||
+        x.diameterMm != y.diameterMm ||
+        x.spacingMm != y.spacingMm ||
+        x.shape != y.shape ||
+        (x.cutMm - y.cutMm).abs() > 1e-6 ||
+        x.count != y.count ||
+        x.cannotCount != y.cannotCount) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/// [group] is never empty. The first element's schedule is the shape; the counts
+/// are multiplied by the size of the group.
+ElementSchedule mergeIdentical(List<ElementSchedule> group) {
+  final first = group.first;
+  if (group.length == 1) return first;
+  final codes = group.map((e) => e.code).join(', ');
+  final n = group.length;
+  String suffix(String mark) =>
+      mark.startsWith(first.code) ? mark.substring(first.code.length) : mark;
+  return ElementSchedule(
+    code: first.code,
+    kind: first.kind,
+    gap: first.gap,
+    basis: trf('{0} identical, {1}', [sym('$n'), sym(first.basis)]),
+    rows: [
+      for (final r in first.rows)
+        r.count == 0
+            ? r
+            : BarScheduleRow(
+                mark: r.mark,
+                role: r.role,
+                diameterMm: r.diameterMm,
+                spacingMm: r.spacingMm,
+                shape: r.shape,
+                cutMm: r.cutMm,
+                count: r.count * n,
+                rule: r.rule,
+                gap: r.gap,
+              ),
+    ],
+    notes: [
+      trf(
+        'This is one schedule for {0} elements that are the same element: {1}. Their marks differ '
+        'because their positions do, not because the bar does, so the count below is the count for '
+        'one of them multiplied by {0}',
+        [sym('$n'), sym(codes)],
+      ),
+      ...first.notes,
+    ],
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Waste
 // ---------------------------------------------------------------------------
 
