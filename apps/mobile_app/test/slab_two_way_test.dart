@@ -53,9 +53,15 @@ void main() {
     expect(d.mNegLong, closeTo(17.689, 5e-3)); // Slabs!AF24
   });
 
-  test('the thickness expression lands on the workbook requirement', () {
-    // Slabs!U24 = 134.529 for the same panel; the app rounds up to 140.
-    expect(d.thicknessRequired, closeTo(134.529, 0.6));
+  test('a panel exactly 6.00 m long is outside Eq 4-82 and takes span/depth', () {
+    // Slabs!U24 = 134.529: the sheet applied Eq 4-82 to this panel, which is
+    // exactly 6.00 m on the long side. The clause (4-3-1-3-2, p. 4-66) covers
+    // «بحور أقل من ٦ متر» - less than six metres - so 6.00 m is not inside it
+    // and the app does not take the equation here. The sheet's number stays on
+    // record; the app's requirement is the span/depth one.
+    expect(d.thicknessRequired, closeTo(125, 0.6));
+    // The final thickness still lands on 140, the same as the sheet's, but by
+    // the span/depth route rather than the equation.
     expect(d.thickness, 140);
     expect(d.thicknessOk, isTrue);
   });
@@ -64,34 +70,44 @@ void main() {
     // Slabs!AU24 for the solid slab: ((BH + BJ) + 0.4*(BI + BK)) * 0.00785 with
     // his provided areas 448.799, 560.999, 392.699, 523.599 = 10.011 kg/m².
     final w = TwoWayDesign.steelWeightFromProvided(
-        shortSagging: 448.798950512828,
-        shortHogging: 560.998688141035,
-        longSagging: 392.699081698724,
-        longHogging: 523.598775598299);
+      shortSagging: 448.798950512828,
+      shortHogging: 560.998688141035,
+      longSagging: 392.699081698724,
+      longHogging: 523.598775598299,
+    );
     expect(w, closeTo(10.011, 0.002));
   });
 
-  test('the bars chosen provide at least the required area and stay in limits', () {
-    final b = d.bars;
-    expect(b[0].providedMm2, greaterThanOrEqualTo(d.asPosShort));
-    expect(b[1].providedMm2, greaterThanOrEqualTo(d.asNegShort));
-    expect(b[2].providedMm2, greaterThanOrEqualTo(d.asPosLong));
-    expect(b[3].providedMm2, greaterThanOrEqualTo(d.asNegLong));
-    for (final line in b) {
-      expect(line.spacingMm, inInclusiveRange(75, 250));
-      expect(kSlabBars, contains(line.diameter));
-    }
-    expect(d.steelKgPerM2Provided, greaterThan(d.steelKgPerM2));
-  });
+  test(
+    'the bars chosen provide at least the required area and stay in limits',
+    () {
+      final b = d.bars;
+      expect(b[0].providedMm2, greaterThanOrEqualTo(d.asPosShort));
+      expect(b[1].providedMm2, greaterThanOrEqualTo(d.asNegShort));
+      expect(b[2].providedMm2, greaterThanOrEqualTo(d.asPosLong));
+      expect(b[3].providedMm2, greaterThanOrEqualTo(d.asNegLong));
+      for (final line in b) {
+        expect(line.spacingMm, inInclusiveRange(75, 250));
+        expect(kSlabBars, contains(line.diameter));
+      }
+      expect(d.steelKgPerM2Provided, greaterThan(d.steelKgPerM2));
+    },
+  );
 
-  test('anchorage follows his ladder: 50 diameters at fcu 30, 1.3 for a top bar', () {
-    // أشكال الحديد Bars L39 / L40 with d_bb = 10 and fcu 30.
-    expect(anchorageLengthMm(barMm: 10, fcu: 30), closeTo(500, 1e-9));
-    expect(anchorageLengthMm(barMm: 10, fcu: 30, top: true), closeTo(650, 1e-9));
-    expect(anchorageLengthMm(barMm: 10, fcu: 20), closeTo(600, 1e-9));
-    // The 300 mm floor holds for a small bar in strong concrete.
-    expect(anchorageLengthMm(barMm: 6, fcu: 45), closeTo(300, 1e-9));
-  });
+  test(
+    'anchorage follows his ladder: 50 diameters at fcu 30, 1.3 for a top bar',
+    () {
+      // أشكال الحديد Bars L39 / L40 with d_bb = 10 and fcu 30.
+      expect(anchorageLengthMm(barMm: 10, fcu: 30), closeTo(500, 1e-9));
+      expect(
+        anchorageLengthMm(barMm: 10, fcu: 30, top: true),
+        closeTo(650, 1e-9),
+      );
+      expect(anchorageLengthMm(barMm: 10, fcu: 20), closeTo(600, 1e-9));
+      // The 300 mm floor holds for a small bar in strong concrete.
+      expect(anchorageLengthMm(barMm: 6, fcu: 45), closeTo(300, 1e-9));
+    },
+  );
 
   test('a panel of ratio 1.2 is two-way and both directions are designed', () {
     expect(d.twoWay, isTrue);

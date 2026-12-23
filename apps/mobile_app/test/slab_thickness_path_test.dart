@@ -2,11 +2,13 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:astruct/slab_thickness_path.dart';
 
-// A 5 by 6 m panel, fy 400, beta_p 0.5, one end continuous: the panel the
-// sheet's own thickness expression was checked on.
+// A 5.0 by 5.9 m panel, fy 400, beta_p 0.5, one end continuous: inside every
+// condition of Eq 4-82. It is 5.9 m and not 6.0 because the clause says «بحور
+// أقل من ٦ متر» - less than six - so a panel exactly 6.00 m long is outside it
+// and falls to the span/depth route.
 SlabThickness _panel({
   double shortMm = 5000,
-  double longMm = 6000,
+  double longMm = 5900,
   double live = 2.0,
   bool ordinaryUse = true,
   bool finishesTolerate = true,
@@ -25,9 +27,9 @@ void main() {
   test('a panel inside every condition takes Eq 4-82', () {
     final t = _panel();
     expect(t.route, SlabThicknessRoute.codeEquation);
-    expect(t.requiredMm, closeTo(134.529, 0.6));
+    expect(t.requiredMm, closeTo(133.54, 0.6));
     expect(t.failedCondition, isNull);
-    expect(t.rowText(), contains('4-3-1-2-4'));
+    expect(t.rowText(), contains('4-3-1-3-2'));
     expect(t.rowText(), contains('4-66'));
   });
 

@@ -2,7 +2,7 @@
 // everywhere.
 //
 // The two-way slab expression t = a(0.85 + fy/1600) / (15 + 25/(b/a) + 10 beta_p)
-// is Eq 4-82 in clause 4-3-1-2-4, p 4-66, and it comes with conditions. Where
+// is Eq 4-82 in clause 4-3-1-3-2, p 4-66, and it comes with conditions. Where
 // they hold, the app uses it. Where one of them fails, it falls back to the
 // span/depth ratios of 6-2-1-3-2 - a/35, a/40, a/45 by support condition - and
 // says which condition failed. A slab that used the short formula outside its
@@ -58,7 +58,7 @@ class SlabThickness {
       route == SlabThicknessRoute.codeEquation && !stiffnessChecked;
 
   String get clauseRef =>
-      route == SlabThicknessRoute.codeEquation ? '4-3-1-2-4' : '6-2-1-3-2';
+      route == SlabThicknessRoute.codeEquation ? '4-3-1-3-2' : '6-2-1-3-2';
 
   String get clausePage =>
       route == SlabThicknessRoute.codeEquation ? '4-66' : '';
@@ -116,8 +116,10 @@ SlabThickness slabThickness({
 
   final conditions = <SlabCondition>[
     SlabCondition(
-      'spans not more than 6 m',
-      s <= 6 && l <= 6,
+      // The page says «بحور أقل من ٦ متر» - less than six, with no "or equal":
+      // a 6.00 m bay is outside the clause, so the comparison is strict.
+      'spans less than 6 m',
+      s < 6 && l < 6,
       'short ${s.toStringAsFixed(2)} m, long ${l.toStringAsFixed(2)} m',
     ),
     SlabCondition(
