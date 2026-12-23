@@ -195,7 +195,7 @@ void main() {
     },
   );
 
-  test('a wall says the engine chose no bar call', () {
+  test('a wall bar is chosen from the engine\'s steel, and the row says from what', () {
     final w = designWalls(const [
       WallInput(
         id: 'W1',
@@ -214,9 +214,15 @@ void main() {
     ], demoWallConfig).single;
     final s = wallElementSchedule(w);
     expect(s.code, 'W1');
-    expect(s.rows.single.counted, isFalse);
-    expect(s.rows.single.cannotCount, contains('each face'));
-    expectRowIsHonest(s.rows.single);
+    // The chooser turns the engine's As/face into a bar call, so the row is
+    // counted, and the rule names the area it came from so the call can be
+    // checked rather than trusted.
+    final row = s.rows.single;
+    expect(row.counted, isTrue);
+    expect(row.diameterMm, greaterThan(0));
+    expect(row.spacingMm, inInclusiveRange(100, 300));
+    expect(row.rule, contains('each face'));
+    expectRowIsHonest(row);
   });
 
   test('every element that has a design has a schedule with numbers in it', () {

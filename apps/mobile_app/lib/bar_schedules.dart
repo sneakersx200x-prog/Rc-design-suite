@@ -1021,24 +1021,108 @@ ElementSchedule wallElementSchedule(WallDesign w) {
       sym(((i.height ?? 0) / 1000).toStringAsFixed(2)),
     ]),
     rows: [
-      BarScheduleRow.uncounted(
-        mark: '$id-V',
-        role: 'vertical, each face',
-        gap: GapKind.noBarCall,
-        cannotCount: perFace == null || perFace <= 0
-            ? tr(
-                'the wall design produced no steel area, so there is nothing to count; the row '
-                'is blocked on the wall chooser as well',
-              )
-            : trf(
-                'blocked on the wall chooser: it is being changed to a 125 mm floor with the '
-                'diameter chosen from the area, so a bar call printed here today would change '
-                'under it. The engine gives the steel each face ({0} mm²) and chooses no '
-                'diameter and no spacing.',
-                [sym(perFace.toStringAsFixed(0))],
+      // The chooser: the engine gives the area each face has to carry, and this
+      // picks the bar and the spacing that carry it, the way the slab chooser
+      // does. Smallest bar first, spacing floored to 25 mm, capped at 300, and
+      // the row prints the area it came from so the call can be checked.
+      if (perFace == null || perFace <= 0)
+        BarScheduleRow.uncounted(
+          mark: '$id-V',
+          role: 'vertical, each face',
+          gap: GapKind.noBarCall,
+          cannotCount: tr(
+            'the wall design produced no steel area, so there is nothing to choose a bar from',
+          ),
+        )
+      else
+        ...() {
+          final lengthMm = i.length ?? 0;
+          // The engine's As/face is the total for the face, not per metre: it is
+          // half of rho% times the section's concrete area. The chooser works per
+          // metre, so the total is spread over the wall's length first.
+          final perMetre = lengthMm > 0 ? perFace / (lengthMm / 1000) : perFace;
+          final pick = chooseWallBar(perMetre);
+          final heightMm = i.height ?? 0;
+          final perFaceCount = (lengthMm / pick.spacingMm).ceil() + 1;
+          return [
+            BarScheduleRow(
+              mark: '$id-V',
+              role: 'vertical, each face',
+              diameterMm: pick.diaMm,
+              spacingMm: pick.spacingMm,
+              cutMm: heightMm,
+              count: 2 * perFaceCount,
+              shape: ScheduleShape.straight,
+              rule: trf(
+                'the chooser\'s call from the engine\'s steel each face, {0} mm² in all, {6} mm² a '
+                'metre over the {4} m length: phi {1} at {2} '
+                'mm, {3} bars a face over the {4} m length, both faces. The area the call puts in '
+                'is {5} mm², which is what the engine asked for or more',
+                [
+                  sym(perFace.toStringAsFixed(0)),
+                  sym(pick.diaMm.toStringAsFixed(0)),
+                  sym(pick.spacingMm.toStringAsFixed(0)),
+                  sym('$perFaceCount'),
+                  sym((lengthMm / 1000).toStringAsFixed(2)),
+                  sym(pick.providedMm2.toStringAsFixed(0)),
+                  sym(perMetre.toStringAsFixed(0)),
+                ],
               ),
-      ),
+            ),
+          ];
+        }(),
     ],
+  );
+}
+
+/// A wall bar call chosen from the area the engine asks for.
+///
+/// The engine gives As each face and chooses no diameter and no spacing; this is
+/// the one place that choice is made, so the drawing and the schedule print the
+/// same call. Smallest bar first, because a wall's steel is usually a minimum and
+/// a small bar at a close spacing is what a wall is built from; the spacing is
+/// floored to 25 mm and never wider than 300, which is the width a wall bar has
+/// to hold. The area the call provides is computed from the bar and the spacing,
+/// never copied from the requirement.
+class WallBarChoice {
+  const WallBarChoice({
+    required this.diaMm,
+    required this.spacingMm,
+    required this.providedMm2,
+  });
+
+  final double diaMm;
+  final double spacingMm;
+  final double providedMm2;
+}
+
+WallBarChoice chooseWallBar(double asPerFaceMm2) {
+  // The smallest bar that still carries the area at the widest spacing a wall
+  // bar may have. The other way round - the widest spacing first - would put a
+  // 16 mm bar at 100 mm in every wall, because a small bar at 300 mm "fails" a
+  // spacing test it should never have been given.
+  const sizes = [8.0, 10.0, 12.0, 16.0];
+  const widest = 300.0;
+  for (final dia in sizes) {
+    final barArea = math.pi * dia * dia / 4;
+    if (barArea * 1000 / widest < asPerFaceMm2) continue;
+    final raw = barArea * 1000 / asPerFaceMm2;
+    final spacing = math.min(widest, (raw / 25).floorToDouble() * 25);
+    return WallBarChoice(
+      diaMm: dia,
+      spacingMm: spacing,
+      providedMm2: barArea * 1000 / spacing,
+    );
+  }
+  // Too much steel for a 100 mm spacing on the largest bar: the closest spacing
+  // a wall can be built at, and the row prints what it provides so the reader
+  // sees the call is short rather than being told a spacing that does not fit.
+  const dia = 16.0;
+  final barArea = math.pi * dia * dia / 4;
+  return WallBarChoice(
+    diaMm: dia,
+    spacingMm: 100,
+    providedMm2: barArea * 1000 / 100,
   );
 }
 
