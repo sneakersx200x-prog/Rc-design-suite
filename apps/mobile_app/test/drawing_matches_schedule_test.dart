@@ -10,6 +10,7 @@
 // on them to compare with a schedule row yet. That is a gap in those drawings,
 // named here so it is not mistaken for a comparison that passed.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/bar_schedule.dart';
 import 'package:astruct/bar_schedules.dart';
 import 'package:astruct/slab_schedule.dart';
 import 'package:astruct/slab_two_way.dart';
