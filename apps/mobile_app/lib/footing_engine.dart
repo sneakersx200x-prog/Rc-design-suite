@@ -60,6 +60,7 @@ class FootingsConfig {
     this.betaInterior = 1.15,
     this.betaEdge = 1.30,
     this.betaCorner = 1.50,
+    this.gammaC = 1.5,
     this.serviceRatio = 1.44496908375492,
     this.minThicknessStep = 50,
   });
@@ -88,6 +89,11 @@ class FootingsConfig {
   final double betaInterior;
   final double betaEdge;
   final double betaCorner;
+
+  /// The concrete partial factor, the gamma_c of the resistance equations. It
+  /// was 1.5 hard-wired into two literals before, so the resistance could not
+  /// follow the concrete.
+  final double gammaC;
   final double serviceRatio;
   final double minThicknessStep;
 
@@ -173,6 +179,10 @@ class FootingResult {
     required this.formworkM2,
     required this.excavationM3,
     required this.backfillM3,
+    this.punchQaNmm2 = 0,
+    this.punchQbNmm2 = 0,
+    this.punchQcupNmm2 = 0,
+    this.punchGovernedBy = '',
     required this.maxGrossPressure,
     required this.minGrossPressure,
     required this.utilisation,
@@ -226,6 +236,14 @@ class FootingResult {
   final double formworkM2;
   final double excavationM3;
   final double backfillM3;
+
+  /// The punching resistance of 4-2-4-2-3: both printed equations, the value
+  /// that governed after the 1.70 cap, and which of the three it was.
+  final double punchQaNmm2;
+  final double punchQbNmm2;
+  final double punchQcupNmm2;
+  final String punchGovernedBy;
+
   final double maxGrossPressure;
   final double minGrossPressure;
   final double utilisation;
@@ -326,27 +344,50 @@ class FootingsDesign {
     final momentB = maxPressure * cantB * cantB / 2;
     final momentL = maxPressure * cantL * cantL / 2;
 
-    final beta = c.beta(f.type);
-    final qcup =
-        1.41319496177987 *
-        math.min(
-          1,
-          0.5 +
-              math.min(f.columnBMm, f.columnHMm) /
-                  math.max(f.columnBMm, f.columnHMm),
-        );
+    // Punching resistance, 4-2-4-2-3, both equations as printed on p.4-28, with
+    // the clause's own column-position factor:
+    //   4-46-a  qcup = 0.8 lambda_s (alpha d / b0 + 0.2) sqrt(fcu / gamma_c)
+    //   4-46-b  qcup = 0.316 lambda_s (0.5 + a/b) sqrt(fcu / gamma_c)
+    //   4-46-c  qcup <= 1.70 N/mm2
+    // The page prints both equations and never says which governs, so both are
+    // computed and the smaller is taken, and the result names which one it was.
+    //
+    // What was here before: 4-46-b with the fcu and gamma_c term frozen into a
+    // literal (so a C25 footing was given a C30 resistance), an extra cap of 1.0
+    // on (0.5 + a/b) that the page does not have and that is unsafe above a 3:1
+    // column, and a division by beta 1.15/1.30/1.50, which is the flat slab's
+    // 6-2-5-7-3 factor and does not belong in a chapter-4 check.
+    final alpha = switch (f.type) {
+      FootingType.interior => 4.0,
+      FootingType.edge => 3.0,
+      FootingType.corner => 2.0,
+    };
+    final aOverB =
+        math.min(f.columnBMm, f.columnHMm) / math.max(f.columnBMm, f.columnHMm);
+    final root = math.sqrt(c.fcu / c.gammaC);
 
-    // Punching depth: the sheet iterates the size-effect factor three times.
+    // Punching depth: the size-effect factor is iterated three times, as the
+    // sheet does, because qcup depends on d through lambda_s and through
+    // alpha*d/b0.
     var dPunch = 0.0;
+    var qa = 0.0, qb = 0.0, qcupPunch = 0.0;
+    var governedBy = '4-46-a';
     for (var i = 0; i < 3; i++) {
-      final sizeEffect = math.min(
+      final lambdaS = math.min(
         1,
         math.pow(1000 / math.max(dPunch, 0.001), 0.25),
       );
-      final q = qcup * sizeEffect / beta;
+      final b0 = 2 * (f.columnBMm + f.columnHMm) + 4 * dPunch;
+      qa = 0.8 * lambdaS * (alpha * dPunch / math.max(b0, 1) + 0.2) * root;
+      qb = 0.316 * lambdaS * (0.5 + aOverB) * root;
+      const qcupCap = 1.70;
+      qcupPunch = math.min(math.min(qa, qb), qcupCap);
+      governedBy = qcupPunch == qcupCap
+          ? '4-46-c'
+          : (qa <= qb ? '4-46-a' : '4-46-b');
       dPunch = _punchDepth(
         maxPressure / 1000,
-        q,
+        qcupPunch,
         f.columnBMm,
         f.columnHMm,
         sizeB * sizeL * 1000000,
@@ -355,7 +396,7 @@ class FootingsDesign {
     final dShear =
         maxPressure *
         math.max(cantB, cantL) /
-        (c.qcuShear + maxPressure / 1000);
+        (0.16 * math.sqrt(c.fcu / c.gammaC) + maxPressure / 1000);
     final dFlexure = math.sqrt(
       math.max(momentB, momentL) * 1000000 / (c.kLimit * c.fcd * 1000),
     );
@@ -486,6 +527,10 @@ class FootingsDesign {
       formworkM2: formwork,
       excavationM3: excavation,
       backfillM3: backfill,
+      punchQaNmm2: qa,
+      punchQbNmm2: qb,
+      punchQcupNmm2: qcupPunch,
+      punchGovernedBy: governedBy,
       maxGrossPressure: maxGross,
       minGrossPressure: minGross,
       utilisation: maxGross / c.qAllow,
