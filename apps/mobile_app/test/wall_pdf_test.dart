@@ -5,6 +5,7 @@ import 'package:astruct/building_model.dart';
 import 'package:astruct/report/set_from_model.dart';
 import 'package:astruct/wall_engine.dart';
 import 'package:astruct/walls_screen.dart';
+import 'package:astruct/app_state.dart';
 
 // The wall sheet, in the set and on its own page. The numbers are the engine's,
 // and the page is written to a file a person can open, because a page that
@@ -17,14 +18,23 @@ void main() {
     final model = BuildingModel();
     final walls = designWalls(demoWalls, demoWallConfig);
 
-    final withoutWalls = setForModel(model,
-        projectName: 'Test project', revision: 'A', date: DateTime(2026, 12, 22), isDemo: true);
-    final withWalls = setForModel(model,
-        projectName: 'Test project',
-        revision: 'A',
-        date: DateTime(2026, 12, 22),
-        isDemo: true,
-        walls: walls);
+    final withoutWalls = setForModel(
+      model,
+      projectName: 'Test project',
+      revision: 'A',
+      date: DateTime(2026, 12, 22),
+      isDemo: true,
+      slab: const SlabSettings(fcu: 30, fy: 400, cover: 20, barDiameter: 10),
+    );
+    final withWalls = setForModel(
+      model,
+      projectName: 'Test project',
+      revision: 'A',
+      date: DateTime(2026, 12, 22),
+      isDemo: true,
+      walls: walls,
+      slab: const SlabSettings(fcu: 30, fy: 400, cover: 20, barDiameter: 10),
+    );
 
     expect(withWalls.members.length, withoutWalls.members.length + 1);
     final wallMember = withWalls.members.firstWhere((m) => m.title == 'Walls');

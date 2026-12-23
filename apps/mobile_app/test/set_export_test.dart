@@ -18,6 +18,7 @@ import 'package:astruct/report/set_pdf.dart';
 import 'package:astruct/schedule_engine.dart';
 import 'package:astruct/wall_engine.dart';
 import 'package:astruct/walls_screen.dart';
+import 'package:astruct/app_state.dart';
 
 // The PDF saved.path, checked as one artifact and not two.
 //
@@ -46,6 +47,8 @@ SetPdfReport _set(BuildingModel model) {
     walls: designWalls(demoWalls, demoWallConfig),
     schedule: scheduleForModel(model),
     punching: punch.design(),
+,
+  slab: const SlabSettings(fcu: 30, fy: 400, cover: 20, barDiameter: 10),
   );
 }
 

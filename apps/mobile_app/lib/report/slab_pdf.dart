@@ -140,29 +140,6 @@ class SlabPdfReport {
               _titleBlock(f, sheetNumber: sheetNumber, sheetCount: sheetCount),
               pw.SizedBox(height: 8),
               _metaStrip(f),
-              pw.SizedBox(height: 12),
-              // Every cover check the screen prints, on the page he signs: the
-              // fire value, the durability value, and the verdict against the
-              // greater of the two. The word at the bottom of the sheet is only
-              // as good as the rows above it.
-              _section(f, 'COVER, cl 2-4-4-3-2-1', [
-                for (final r in inputs.results)
-                  if (r.label.contains('الغطاء'))
-                    _row(
-                      f,
-                      _plain(r.label),
-                      r.value,
-                      r.unit,
-                      _plain(r.note).length > 90
-                          ? '${_plain(r.note).substring(0, 90)}…'
-                          : _plain(r.note),
-                      r.state == Verification.codeVerified
-                          ? (r.value.startsWith('FAIL')
-                                ? 'FAIL'
-                                : 'CODE-VERIFIED')
-                          : r.state.label.toUpperCase(),
-                    ),
-              ]),
               _section(f, 'GEOMETRY AND LOAD', [
                 _row(
                   f,
@@ -326,7 +303,7 @@ class SlabPdfReport {
                     // over it and threw: a sheet that cannot be printed for some
                     // valid inputs. 60 pt is a drawing that is still legible at
                     // this page width; below that the page still fails loudly.
-                    if (left < 60) {
+                    if (left < 120) {
                       throw StateError(
                         'page content does not fit: ${left.toStringAsFixed(0)} pt left for the plan',
                       );

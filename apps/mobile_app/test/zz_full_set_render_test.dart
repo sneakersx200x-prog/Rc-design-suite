@@ -7,6 +7,7 @@ import 'package:astruct/report/set_from_model.dart';
 import 'package:astruct/schedule_engine.dart';
 import 'package:astruct/wall_engine.dart';
 import 'package:astruct/walls_screen.dart';
+import 'package:astruct/app_state.dart';
 
 // The whole set as the app builds it, written where a person can open it: every
 // member, the wall sheets, the bar schedule and the punching page, so the cover
@@ -35,6 +36,8 @@ void main() {
       walls: designWalls(demoWalls, demoWallConfig),
       schedule: scheduleForModel(model),
       punching: punch.design(),
+,
+  slab: const SlabSettings(fcu: 30, fy: 400, cover: 20, barDiameter: 10),
     );
     final bytes = await set.build();
     expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
