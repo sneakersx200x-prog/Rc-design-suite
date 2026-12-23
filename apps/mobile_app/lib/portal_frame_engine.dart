@@ -332,15 +332,15 @@ class PortalContinuityDesign {
 
   final bool continuous;
 
-  /// The development length of the beam's top bar, mm, from 4-2-5-3: Eq [4-66]
+  /// The development length of the beam's top bar, mm, from 4-2-5-4: Eq [4-66]
   /// on printed 4-50 with f_bu of Eq [4-67] on 4-51, never below the floor of
-  /// item ج on 4-51. The top bar of a beam is the print's own case for eta =
+  /// 4-2-5-4-ج. The top bar of a beam is the print's own case for eta =
   /// 1.30: a horizontal tension bar with more than 300 mm of concrete cast
   /// below it.
   final double beamTopLdMm;
 
-  /// The same length after the reduction the print permits, A_s required over
-  /// A_s provided, and never below the floor.
+  /// The same length after the reduction 4-2-5-4 permits, A_s required over
+  /// A_s provided, and never below the floor of 4-2-5-4-ج.
   final double beamTopLdReducedMm;
 
   final double reductionRatio;
