@@ -650,7 +650,7 @@ const Map<String, String> _ar = {
   'Design guide: the fifteen wall steps, each with its clause and its page':
       'دليل التصميم: خطوات الحائط الخمسة عشر، كل خطوة ببندها وصفحتها',
   '{0} WALLS': 'الحوائط {0}',
-  '{0} walls': '{0} حائط',
+  '{0} walls': '{0} حوائط',
   'no state': 'لا حالة',
   'WALL {0}': 'حائط {0}',
   'CAPACITY, EQ 6-56': 'السعة، معادلة \u20686-56\u2069',

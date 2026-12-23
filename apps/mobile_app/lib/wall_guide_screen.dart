@@ -77,6 +77,12 @@ class WallGuideScreen extends StatelessWidget {
     final sheetComputed = sheetSteps
         .where((s) => results[s.key]?.computed ?? false)
         .length;
+    // The third group. Every step is in exactly one of the three, so the
+    // sentence at the foot adds up to the step count by construction; a test
+    // fails if the three groups ever stop covering the list.
+    final inAppSteps = steps
+        .where((s) => s.status == WallStepStatus.inApp)
+        .toList();
 
     return Directionality(
       textDirection: TextDirection.rtl,
@@ -140,7 +146,10 @@ class WallGuideScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'من الـ${ar('${steps.length}')}: ${ar('${missingSteps.length}')} مفيش لها خانة في الشيت (منهم ${ar('$missingComputed')} بقوا بيحسبوا)، و${ar('${sheetSteps.length}')} الشيت بيحسبها (منهم ${ar('$sheetComputed')})',
+                    'من الـ${ar('${steps.length}')}: '
+                    '${ar('${missingSteps.length}')} مفيش لها خانة في الشيت (منهم ${ar('$missingComputed')} بقوا بيحسبوا)، '
+                    'و${ar('${sheetSteps.length}')} الشيت بيحسبها (منهم ${ar('$sheetComputed')})، '
+                    'و${ar('${inAppSteps.length}')} منفّذة في التطبيق',
                     style: const TextStyle(
                       fontSize: 12,
                       color: Color(0xFF6B655D),
