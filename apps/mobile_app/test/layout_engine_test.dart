@@ -251,6 +251,122 @@ void main() {
     });
   });
 
+
+  group('the spacing between two columns', () {
+    double closest(LayoutSuggestion s) {
+      var best = double.infinity;
+      for (var i = 0; i < s.columns.length; i++) {
+        for (var j = i + 1; j < s.columns.length; j++) {
+          final d = s.columns[i].at.distanceTo(s.columns[j].at);
+          if (d < best) best = d;
+        }
+      }
+      return best;
+    }
+
+    test('is computed from the column and its footing, not typed in', () {
+      // 500 mm column + 200 mm projection each side + 300 mm between two footings.
+      expect(kColumnSideM, 0.50);
+      expect(kFootingProjectionM, 0.20);
+      expect(kFootingWorkingGapM, 0.30);
+      expect(minColumnSpacingM, closeTo(1.20, 1e-12));
+    });
+
+    // Every shape the screen offers, plus a hand-entered polygon: no pair of
+    // columns may be closer than the rule, whatever the boundary.
+    final shapes = <String, List<SitePoint>>{
+      'rectangle': rectangleBoundary(20, 15),
+      'L': lBoundary(20, 15, 6, 5),
+      'triangle': triangleBoundary(24, 14, 10),
+      'pentagon': const [
+        SitePoint(0, 0),
+        SitePoint(18, 0),
+        SitePoint(22, 8),
+        SitePoint(11, 13),
+        SitePoint(0, 9),
+      ],
+      'narrow': rectangleBoundary(26, 9),
+      'small': rectangleBoundary(8, 7),
+    };
+
+    for (final entry in shapes.entries) {
+      test('holds on a ${entry.key} plot', () {
+        final s = suggestColumnLayout(SiteInput(
+          boundary: entry.value,
+          floors: 5,
+          liveLoadKnm2: 2.0,
+          slabThicknessMm: 140,
+          fyMpa: 400,
+          fcuMpa: 30,
+        ));
+        expect(s.closestPairM, greaterThanOrEqualTo(minColumnSpacingM - 1e-9),
+            reason: '${entry.key}: closest pair ${s.closestPair} at ${s.closestPairM} m');
+        expect(closest(s), closeTo(s.closestPairM, 1e-9));
+        expect(s.hasSevereWarning, isFalse, reason: '${entry.key} warns: ${s.warnings.map((w) => w.text)}');
+      });
+    }
+
+    test('the L shape had a 1.00 m pair and now has none', () {
+      final s = suggestColumnLayout(SiteInput(
+        boundary: lBoundary(20, 15, 6, 5),
+        floors: 4,
+        liveLoadKnm2: 3.0,
+        slabThicknessMm: 150,
+        fyMpa: 400,
+        fcuMpa: 30,
+      ));
+      // The notch corner and the grid line 1.00 m inside it used to stand as two
+      // columns; one of them is gone.
+      expect(s.mergedCandidates, greaterThanOrEqualTo(1));
+      expect(s.closestPairM, greaterThanOrEqualTo(minColumnSpacingM - 1e-9));
+      expect(s.columns.length, 19);
+    });
+
+    test('a pair closer than the rule is merged, and the survivor carries the area', () {
+      final s = suggestColumnLayout(SiteInput(
+        boundary: lBoundary(20, 15, 6, 5),
+        floors: 4,
+        liveLoadKnm2: 3.0,
+        slabThicknessMm: 150,
+        fyMpa: 400,
+        fcuMpa: 30,
+      ));
+      expect(_sumTributary(s), closeTo(s.areaM2, 1e-6));
+      // Every column still carries floor: the merged one carries both cells.
+      expect(s.columns.every((c) => c.tributaryM2 > 0.5), isTrue);
+    });
+
+    test('the gap a merge leaves on the boundary is reported, not hidden', () {
+      final s = suggestColumnLayout(SiteInput(
+        boundary: lBoundary(20, 15, 6, 5),
+        floors: 4,
+        liveLoadKnm2: 3.0,
+        slabThicknessMm: 150,
+        fyMpa: 400,
+        fcuMpa: 30,
+      ));
+      // The notch edge lost its 15.00 m column to the merge, so the run between
+      // the two that remain is 6.00 m against a 5.00 m bay.
+      expect(s.warnings.any((w) => w.text.contains('longer than a bay')), isTrue,
+          reason: s.warnings.map((w) => w.text).join(' | '));
+      expect(s.hasSevereWarning, isFalse);
+    });
+
+    test('the engineer can set his own spacing, and it is enforced', () {
+      final s = suggestColumnLayout(SiteInput(
+        boundary: rectangleBoundary(20, 15),
+        floors: 5,
+        liveLoadKnm2: 2.0,
+        slabThicknessMm: 140,
+        fyMpa: 400,
+        fcuMpa: 30,
+        minSpacingM: 6.0,
+      ));
+      expect(s.minSpacingM, 6.0);
+      expect(s.closestPairM, greaterThanOrEqualTo(6.0 - 1e-9));
+    });
+  });
+
   group('missing inputs', () {
     test('no slab thickness means no suggestion', () {
       final s = SiteInput(
