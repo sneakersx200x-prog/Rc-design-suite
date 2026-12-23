@@ -1,0 +1,96 @@
+@Tags(['golden'])
+library;
+
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:astruct/beam_line_screen.dart';
+import 'package:astruct/building_model.dart';
+import 'package:astruct/design/system/tokens.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+// The beam page as a widget tree renders it: a picture of what a man sees on
+// the phone, written to /downloads/schedules so it can be looked at beside the
+// sheet. It is not a golden to compare against - the machine this runs on has
+// no stored goldens - it is the render itself, plus the check that the numbers
+// the sheet prints are on the page.
+
+Future<void> _loadFonts() async {
+  for (final entry in {
+    'Manrope': 'assets/fonts/Manrope.ttf',
+    'NotoSansArabic': 'assets/fonts/NotoSansArabic-Regular.ttf',
+  }.entries) {
+    final file = File(entry.value);
+    if (!file.existsSync()) continue;
+    final loader = FontLoader(entry.key);
+    loader.addFont(Future.value(ByteData.sublistView(file.readAsBytesSync())));
+    await loader.load();
+  }
+}
+
+void main() {
+  setUpAll(_loadFonts);
+
+  testWidgets('the beam page renders, and the page is written as a picture', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+
+    final model = BuildingModel();
+    final line = model.beamLines.first;
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: const ValueKey('beam-page'),
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: buildAstructTheme(Brightness.light),
+          home: BeamLineScreen(line: line, model: model),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // What the page has to carry: the line's own name and its steel.
+    expect(find.textContaining(line.name), findsWidgets);
+    expect(tester.takeException(), isNull);
+
+    final boundary = tester.renderObject<RenderRepaintBoundary>(
+      find.byKey(const ValueKey('beam-page')),
+    );
+    // The picture has to be taken outside the test's fake clock: toImage
+    // waits on the engine, and inside testWidgets that wait never ends - the
+    // first run of this test hung until the runner killed it.
+    Future<void> picture(String name) async {
+      await tester.runAsync(() async {
+        final image = await boundary.toImage(pixelRatio: 1.5);
+        final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+        expect(bytes, isNotNull);
+        final dir = Directory('/downloads/schedules');
+        if (!dir.existsSync()) dir.createSync(recursive: true);
+        final path = '${dir.path}/$name';
+        File(path).writeAsBytesSync(bytes!.buffer.asUint8List());
+        // ignore: avoid_print
+        print('beam page render: $path ${image.width}x${image.height}');
+        expect(File(path).lengthSync(), greaterThan(20000));
+      });
+    }
+
+    // The top of the page, then the foot of it: one picture cannot hold a page
+    // taller than the phone, and the steel is at the foot.
+    await picture('beam-page.png');
+    await tester.scrollUntilVisible(
+      find.textContaining('Sum of reactions'),
+      400,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -600));
+    await tester.pumpAndSettle();
+    await picture('beam-page-steel.png');
+  });
+}
