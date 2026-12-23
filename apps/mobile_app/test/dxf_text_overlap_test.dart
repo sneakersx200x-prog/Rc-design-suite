@@ -11,6 +11,7 @@ import 'package:astruct/dxf/dxf_document.dart';
 import 'package:astruct/dxf/dxf_set.dart';
 import 'package:astruct/dxf/pile_cap_dxf.dart';
 import 'package:astruct/dxf/slab_dxf.dart';
+import 'package:astruct/dxf/wall_dxf.dart';
 import 'package:astruct/footing_engine.dart';
 import 'package:astruct/pile_cap_engine.dart';
 import 'package:astruct/report/sections_pdf.dart';
@@ -191,6 +192,13 @@ Map<String, String> _sheets() {
     date: DateTime(2026, 12, 23),
   ).build().toDxf();
 
+  final walls = designWalls(demoWalls, demoWallConfig);
+  out['wall-${walls.first.input.id}'] = WallDxf(
+    wall: walls.first,
+    projectName: 'Guard',
+    date: DateTime(2026, 12, 23),
+  ).build().toDxf();
+
   // The set is a sheet too, and the newest one: it goes through the same guard.
   final set = DxfSet(projectName: 'Guard');
   for (final g in columns.columns.groups.take(2)) {
@@ -226,7 +234,7 @@ void main() {
   final sheets = _sheets();
 
   test('every sheet was built', () {
-    expect(sheets.keys, hasLength(7));
+    expect(sheets.keys, hasLength(8));
     for (final e in sheets.entries) {
       expect(e.value, contains('EOF'), reason: '${e.key} is a whole file');
     }
