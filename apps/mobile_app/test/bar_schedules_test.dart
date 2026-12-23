@@ -160,27 +160,35 @@ void main() {
     }
   });
 
-  test('a one-way panel is counted from its own steel and the slab chooser', () {
-    final r = designOneWayPanel(
-      spanM: 3.0,
-      otherSpanM: 7.0,
-      wu: 12.85,
-      fcu: 30,
-      fy: 400,
-      thickness: 140,
-      cover: 20,
-      barDiameter: 10,
-      continuity: 1,
-    );
-    final s = oneWayPanelSchedule(r, shortSpan: 3.0, longSpan: 7.0, code: 'S9');
-    final bottom = s.rows.first;
-    expect(bottom.mark, 'S9-B1');
-    expect(bottom.count, (7000 / bottom.spacingMm).floor() + 1);
-    expect(bottom.cutMm, greaterThan(3000));
-    for (final row in s.rows) {
-      expectRowIsHonest(row);
-    }
-  });
+  test(
+    'a one-way panel is counted from its own steel and the slab chooser',
+    () {
+      final r = designOneWayPanel(
+        spanM: 3.0,
+        otherSpanM: 7.0,
+        wu: 12.85,
+        fcu: 30,
+        fy: 400,
+        thickness: 140,
+        cover: 20,
+        barDiameter: 10,
+        continuity: 1,
+      );
+      final s = oneWayPanelSchedule(
+        r,
+        shortSpan: 3.0,
+        longSpan: 7.0,
+        code: 'S9',
+      );
+      final bottom = s.rows.first;
+      expect(bottom.mark, 'S9-B1');
+      expect(bottom.count, (7000 / bottom.spacingMm).floor() + 1);
+      expect(bottom.cutMm, greaterThan(3000));
+      for (final row in s.rows) {
+        expectRowIsHonest(row);
+      }
+    },
+  );
 
   test('a wall says the engine chose no bar call', () {
     final w = designWalls(const [

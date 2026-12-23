@@ -142,7 +142,7 @@ void reviewReasonTests() {
     await tester.pumpWidget(const MaterialApp(home: ColumnScreen()));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('FAIL 0'), findsWidgets);
+    expect(find.textContaining('FAIL: 0'), findsWidgets);
     expect(
       find.textContaining(
         'Every group is REVIEW for one reason, and it is the cover',

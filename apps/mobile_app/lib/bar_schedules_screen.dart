@@ -56,15 +56,15 @@ class _ScheduleSet {
   final List<ElementSchedule> others;
 
   List<ElementSchedule> get all => [
-        ...slabs,
-        ...beams,
-        ...columns,
-        ...footings,
-        ...caps,
-        ...walls,
-        ...combined,
-        ...others,
-      ];
+    ...slabs,
+    ...beams,
+    ...columns,
+    ...footings,
+    ...caps,
+    ...walls,
+    ...combined,
+    ...others,
+  ];
 
   double get totalKg => all.fold(0.0, (a, s) => a + s.totalKg);
   int get uncountedRows =>
@@ -115,8 +115,14 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
           barDiameter: 10,
           continuity: 1,
         );
-        slabs.add(oneWayPanelSchedule(oneWay,
-            shortSpan: short, longSpan: long, code: p.id));
+        slabs.add(
+          oneWayPanelSchedule(
+            oneWay,
+            shortSpan: short,
+            longSpan: long,
+            code: p.id,
+          ),
+        );
         continue;
       }
       final design = designTwoWaySolid(
@@ -138,7 +144,9 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
 
     final beams = <ElementSchedule>[];
     for (final line in model.beamLines) {
-      beams.addAll(beamElementSchedules(model, line, designBeamLineWithLoads(model, line)));
+      beams.addAll(
+        beamElementSchedules(model, line, designBeamLineWithLoads(model, line)),
+      );
     }
 
     final columns = <ElementSchedule>[];
@@ -153,7 +161,9 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
     }
 
     final capInput = PileCapInput.sample();
-    final caps = <ElementSchedule>[pileCapElementSchedule(capInput, designPileCap(capInput))];
+    final caps = <ElementSchedule>[
+      pileCapElementSchedule(capInput, designPileCap(capInput)),
+    ];
 
     final walls = <ElementSchedule>[
       for (final w in designWalls(projectWalls() ?? demoWalls, demoWallConfig))
@@ -161,7 +171,9 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
     ];
 
     final combined = <ElementSchedule>[
-      combinedFootingElementSchedule(CombinedFootingDesign(const CombinedFootingInput())),
+      combinedFootingElementSchedule(
+        CombinedFootingDesign(const CombinedFootingInput()),
+      ),
     ];
 
     final others = <ElementSchedule>[
@@ -193,21 +205,28 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
         elevation: 0,
         toolbarHeight: 60,
         foregroundColor: Sheet.p.ink,
-        title: Text(tr('Bar schedules'),
-            style: const TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
-                fontSize: 16,
-                fontWeight: FontWeight.w700)),
+        title: Text(
+          tr('Bar schedules'),
+          style: const TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: ['NotoSansArabic'],
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
       ),
       body: set == null
           ? Center(
-              child: Text(tr('Counting the bars of every element...'),
-                  style: TextStyle(
-                      fontFamily: 'Manrope',
-                      fontFamilyFallback: const ['NotoSansArabic'],
-                      fontSize: 12,
-                      color: Sheet.p.muted)))
+              child: Text(
+                tr('Counting the bars of every element...'),
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 12,
+                  color: Sheet.p.muted,
+                ),
+              ),
+            )
           : ListView(
               padding: const EdgeInsets.fromLTRB(12, 6, 12, 28),
               children: [
@@ -236,66 +255,97 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Sheet.p.hairline),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(
-            tr('Every element the app designs has its own schedule here, in the same six columns: '
-                'mark, bar, shape, cut length, number, weight. Every count comes from that element\'s '
-                'own engine, and every length from the rule printed under its table.'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            tr(
+              'Every element the app designs has its own schedule here, in the same six columns: '
+              'mark, bar, shape, cut length, number, weight. Every count comes from that element\'s '
+              'own engine, and every length from the rule printed under its table.',
+            ),
             style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
-                fontSize: 11.5,
-                height: 1.45,
-                color: Sheet.p.ink)),
-        const SizedBox(height: 10),
-        Wrap(spacing: 18, runSpacing: 6, children: [
-          _stat(tr('Elements'), '${set.all.length}'),
-          _stat(tr('Bars counted'), '${set.countedRows}'),
-          _stat(tr('Not counted'), '${set.uncountedRows}'),
-          _stat(tr('Steel in these rows'), '${set.totalKg.toStringAsFixed(1)} kg'),
-        ]),
-      ]),
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 11.5,
+              height: 1.45,
+              color: Sheet.p.ink,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 18,
+            runSpacing: 6,
+            children: [
+              _stat(tr('Elements'), '${set.all.length}'),
+              _stat(tr('Bars counted'), '${set.countedRows}'),
+              _stat(tr('Not counted'), '${set.uncountedRows}'),
+              _stat(
+                tr('Steel in these rows'),
+                '${set.totalKg.toStringAsFixed(1)} kg',
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 
-  Widget _stat(String label, String value) => Row(mainAxisSize: MainAxisSize.min, children: [
-        Text('$label ',
-            style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
-                fontSize: 10,
-                color: Sheet.p.muted)),
-        Text(sym(value),
-            style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
-                fontSize: 11.5,
-                fontWeight: FontWeight.w700,
-                color: Sheet.p.ink)),
-      ]);
+  Widget _stat(String label, String value) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Text(
+        '$label ',
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+          fontSize: 10,
+          color: Sheet.p.muted,
+        ),
+      ),
+      Text(
+        sym(value),
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+          fontSize: 11.5,
+          fontWeight: FontWeight.w700,
+          color: Sheet.p.ink,
+        ),
+      ),
+    ],
+  );
 
   List<Widget> _section(String title, List<ElementSchedule> schedules) {
     if (schedules.isEmpty) return const [];
     return [
-      Row(children: [
-        Text(title,
+      Row(
+        children: [
+          Text(
+            title,
             style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
-                fontSize: 10,
-                letterSpacing: 2.0,
-                fontWeight: FontWeight.w700,
-                color: Sheet.p.muted)),
-        const SizedBox(width: 8),
-        Text(sym('${schedules.length}'),
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 10,
+              letterSpacing: 2.0,
+              fontWeight: FontWeight.w700,
+              color: Sheet.p.muted,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            sym('${schedules.length}'),
             style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: const ['NotoSansArabic'],
-                fontSize: 10,
-                color: Sheet.p.muted)),
-        const SizedBox(width: 10),
-        Expanded(child: Container(height: 0.5, color: Sheet.p.hairline)),
-      ]),
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 10,
+              color: Sheet.p.muted,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(child: Container(height: 0.5, color: Sheet.p.hairline)),
+        ],
+      ),
       const SizedBox(height: 8),
       for (final s in schedules) ScheduleBlock(schedule: s, dense: true),
       const SizedBox(height: 8),
@@ -303,14 +353,17 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
   }
 
   Widget _closingNote() => Text(
-        tr('A row that prints no number is a row the app cannot count yet, and it says why where the '
-            'number would be. None of these lengths carries an anchorage or a lap that the app has not '
-            'transcribed, and no count is typed in anywhere: each one is the element\'s own engine\'s.'),
-        style: TextStyle(
-            fontFamily: 'Manrope',
-            fontFamilyFallback: const ['NotoSansArabic'],
-            fontSize: 10,
-            height: 1.45,
-            color: Sheet.p.muted),
-      );
+    tr(
+      'A row that prints no number is a row the app cannot count yet, and it says why where the '
+      'number would be. None of these lengths carries an anchorage or a lap that the app has not '
+      'transcribed, and no count is typed in anywhere: each one is the element\'s own engine\'s.',
+    ),
+    style: TextStyle(
+      fontFamily: 'Manrope',
+      fontFamilyFallback: const ['NotoSansArabic'],
+      fontSize: 10,
+      height: 1.45,
+      color: Sheet.p.muted,
+    ),
+  );
 }
