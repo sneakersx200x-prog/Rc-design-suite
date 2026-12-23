@@ -11,6 +11,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import 'aggregate_engine.dart';
+import 'aggregate_iso.dart';
 import 'app_state.dart';
 import 'cover_inputs.dart' show AggregateType, CoverInputs;
 import 'design/sheet_scaffold.dart';
@@ -322,6 +323,25 @@ class _AggregateScreenState extends State<AggregateScreen> {
               setState(() => _bundle = v);
               _save('bundle', '$v');
             },
+          ),
+          const SizedBox(height: MSpace.lg),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: OutlinedButton.icon(
+              key: const ValueKey('open-iso-picker'),
+              icon: const Icon(Icons.view_in_ar_outlined, size: 18),
+              label: const Text('شوف الحبيبة جنب مكعب ٢٠ مم'),
+              onPressed: () async {
+                final chosen = await showAggregateIsoSheet(context);
+                if (chosen == null || !mounted) return;
+                setState(() {
+                  _size = chosen;
+                  _sizeConfirmed = true;
+                  _market = _marketFrom(
+                      AppState.instance.text('aggregate', 'market', 'crushedStone'));
+                });
+              },
+            ),
           ),
           const SizedBox(height: MSpace.lg),
           const SectionLabel('ظروف التعرض — جدول ٢-٢١'),

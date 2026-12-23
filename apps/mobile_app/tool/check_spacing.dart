@@ -1,5 +1,6 @@
 import '../lib/aggregate_engine.dart';
 import '../lib/cover_inputs.dart' show AggregateType;
+import '../lib/aggregate_iso_geometry.dart';
 // The spacing rule, the cover table and the audit, in plain Dart.
 //
 //   dart run tool/check_spacing.dart
@@ -15,7 +16,7 @@ var checks = 0;
 /// The number of checks this file is written to run. A check that silently
 /// stops executing - because an edit missed its anchor, because a case was
 /// dropped - makes this fail instead of printing a shorter green line.
-const int expectedChecks = 47;
+const int expectedChecks = 59;
 
 void near(String what, double got, double want, [double tol = 1e-6]) {
   checks++;
@@ -222,6 +223,31 @@ void main() {
   print('-- the defaults are named as defaults');
   near('default size', kDefaultNominalMaxMm, 20);
   isTrue('default type is carbonate', kDefaultKind == AggregateType.carbonate);
+
+  print('-- the picture: one scale for the cube and the grain');
+  final o = project(const IsoVec(0, 0, 0), scale: 2);
+  near('the origin projects to the origin', o.x + o.y, 0);
+  final up = project(const IsoVec(0, 0, 1), scale: 2);
+  near('z goes up by the scale', up.y, -2);
+  final right = project(const IsoVec(1, 0, 0), scale: 2);
+  isTrue('x runs right', right.x > 0);
+  isTrue('and down', right.y > 0);
+  isTrue('a cube has eight corners', cubeCorners(20).length == 8);
+  isTrue('and twelve edges', cubeEdges.length == 12);
+  near('20 mm beside a 20 mm cube is the full side',
+      mmToPx(20, cubeMm: 20, cubePx: 100), 100);
+  near('10 mm is half the side', mmToPx(10, cubeMm: 20, cubePx: 100), 50);
+  isTrue('a smaller aggregate shows more grains',
+      grainCountFor(10) > grainCountFor(20));
+  isTrue('a bigger one shows fewer', grainCountFor(38) < grainCountFor(20));
+  isTrue(
+      'a crushed grain is more angular than a rounded one',
+      grain(sizeMm: 10, at: const IsoVec(0, 0, 0), angular: true).outline.length <
+          grain(sizeMm: 10, at: const IsoVec(0, 0, 0), angular: false).outline.length);
+  isTrue(
+      'the same seed draws the same grain twice',
+      grain(sizeMm: 10, at: const IsoVec(0, 0, 0), angular: true, seed: 7).outline.first.x ==
+          grain(sizeMm: 10, at: const IsoVec(0, 0, 0), angular: true, seed: 7).outline.first.x);
 
   if (checks != expectedChecks) {
     failures++;
