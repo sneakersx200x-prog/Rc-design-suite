@@ -1,0 +1,206 @@
+// Where a number on a screen came from, in one type.
+//
+// Every number the app prints stands on something: a clause in the 2025
+// Egyptian code, a page in one of the two books the engineer works from, a cell
+// in his workbook, or this app's own choice. Those are four different states of
+// knowing, and a number that does not say which one it is asks to be trusted
+// rather than checked.
+//
+// The order is the engineer's own: the code first, then Shaker El-Beheiry, then
+// El-Leithy. A number with none of the three behind it is not dressed as code:
+// it prints NO SOURCE and says it is an office value.
+//
+// One type, one renderer: [SourceRef] holds the fact and [SourceLine] prints it,
+// so the same source reads the same way on every screen and a screen cannot
+// invent a fifth wording.
+
+import 'package:material_ui/material_ui.dart';
+
+import 'design/tokens.dart';
+
+/// Which of the kinds a number's source is.
+enum SourceKind {
+  /// Read off the printed 2025 Egyptian code, clause and page.
+  code,
+
+  /// A clause number that came from the workbook or from an earlier reading and
+  /// has not been confirmed against the print. It looks like a code reference
+  /// and is not one yet, so it says so.
+  codeUnverified,
+
+  /// A page in one of the two books, in the engineer's own order of trust.
+  book,
+
+  /// A cell in his workbook: his own sheet's value, not a code value.
+  workbook,
+
+  /// Nothing published stands behind it. This app chose it, and says so.
+  office,
+}
+
+/// The books the engineer named, in the order he named them.
+enum BookSource { elBeheiry, elLeithy }
+
+class SourceRef {
+  const SourceRef._(
+    this.kind,
+    this.reference, {
+    this.page = '',
+    this.note = '',
+    this.part = '',
+  });
+
+  /// A clause read off the printed code.
+  const SourceRef.code(String clause, {String page = '', String note = ''})
+    : this._(SourceKind.code, clause, page: page, note: note);
+
+  /// A clause number the workbook carries and nobody has checked against the
+  /// print yet.
+  const SourceRef.codeUnverified(
+    String clause, {
+    String page = '',
+    String note = '',
+  }) : this._(SourceKind.codeUnverified, clause, page: page, note: note);
+
+  /// A page in one of the two books.
+  const SourceRef.book(
+    BookSource book, {
+    String part = '',
+    String page = '',
+    String note = '',
+  }) : this._(
+         SourceKind.book,
+         book == BookSource.elBeheiry ? 'Shaker El-Beheiry' : 'El-Leithy',
+         page: page,
+         note: note,
+         part: part,
+       );
+
+  /// A cell in his workbook.
+  const SourceRef.workbook(String cell, {String note = ''})
+    : this._(SourceKind.workbook, cell, note: note);
+
+  /// Nothing published behind it.
+  const SourceRef.office(String what, {String note = ''})
+    : this._(SourceKind.office, what, note: note);
+
+  final SourceKind kind;
+  final String reference;
+  final String page;
+  final String note;
+
+  /// Which part of the book, when the book is in parts.
+  final String part;
+
+  /// A clause that has not been read off the printed code is not a code source,
+  /// whatever it looks like.
+  bool get isPrintedCode => kind == SourceKind.code;
+
+  /// True for the one kind that has nothing published behind it, which is the
+  /// one the engineer must be able to spot without reading.
+  bool get isOfficeValue => kind == SourceKind.office;
+
+  /// The short mark the screen prints beside the value: a symbol and a word, so
+  /// the kinds are told apart by shape as well as by colour.
+  String get badge {
+    switch (kind) {
+      case SourceKind.code:
+        return '● code';
+      case SourceKind.codeUnverified:
+        return '◐ code, not verified';
+      case SourceKind.book:
+        return '▣ book';
+      case SourceKind.workbook:
+        return '○ workbook';
+      case SourceKind.office:
+        return '◇ NO SOURCE';
+    }
+  }
+
+  /// The reference as it is printed under a number.
+  String get label {
+    switch (kind) {
+      case SourceKind.code:
+        return page.isEmpty
+            ? 'ECP 203-2025 $reference'
+            : 'ECP 203-2025 $reference, p. $page';
+      case SourceKind.codeUnverified:
+        final tail = page.isEmpty ? '' : ', p. $page';
+        return 'ECP 203-2025 $reference$tail (from the workbook, not yet '
+            'checked against the print)';
+      case SourceKind.book:
+        return page.isEmpty ? reference : '$reference, p. $page';
+      case SourceKind.workbook:
+        return 'Workbook $reference';
+      case SourceKind.office:
+        return 'NO SOURCE - office value: $reference';
+    }
+  }
+
+  /// The reference with whatever else the source needs to be found: the part of
+  /// a book, and any note the caller attached.
+  String get labelWithNote {
+    final extra = [if (part.isNotEmpty) part, if (note.isNotEmpty) note];
+    return extra.isEmpty ? label : '$label (${extra.join('; ')})';
+  }
+
+  /// The colour the badge prints in. It is never the same colour as a verified
+  /// clause, so an office value cannot be mistaken for one at a glance.
+  Color colour(SheetPalette p) {
+    switch (kind) {
+      case SourceKind.code:
+        return p.pass;
+      case SourceKind.codeUnverified:
+        return p.review;
+      case SourceKind.book:
+        return p.brand;
+      case SourceKind.workbook:
+        return p.mutedDeep;
+      case SourceKind.office:
+        return p.fail;
+    }
+  }
+
+  /// Two sources are the same when they say the same thing; a screen that
+  /// groups its numbers by source can use this as a key.
+  @override
+  bool operator ==(Object other) =>
+      other is SourceRef &&
+      other.kind == kind &&
+      other.reference == reference &&
+      other.page == page &&
+      other.note == note &&
+      other.part == part;
+
+  @override
+  int get hashCode => Object.hash(kind, reference, page, note, part);
+
+  @override
+  String toString() => '$badge  ·  $labelWithNote';
+}
+
+/// One line under a number: the badge, then the reference, in the kind's own
+/// colour. The badge is text, not an icon, so it survives a screen reader and a
+/// black-and-white print.
+class SourceLine extends StatelessWidget {
+  const SourceLine(this.source, {super.key, this.dense = false});
+
+  final SourceRef source;
+  final bool dense;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final size = dense ? 10.0 : 10.5;
+    return Text(
+      '${source.badge}  ·  ${source.labelWithNote}',
+      style: TextStyle(
+        fontFamily: 'Manrope',
+        fontFamilyFallback: const ['NotoSansArabic'],
+        fontSize: size,
+        height: 1.3,
+        color: source.colour(p),
+      ),
+    );
+  }
+}
