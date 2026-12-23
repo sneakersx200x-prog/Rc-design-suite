@@ -253,7 +253,10 @@ class StairDrawing {
       ),
     );
     texts.add(
-      SheetText(SheetPoint(20, width * 0.5), 'FIXED AT THE BEAM', heightMm: 42),
+      // Above the flight, between it and the run dimension: on the flight the
+      // label sat on the step lines and on the up arrow, and a label that
+      // crosses a line is a label that is not read.
+      SheetText(SheetPoint(20, width + 55), 'FIXED AT THE BEAM', heightMm: 42),
     );
     arrows.add(
       SheetArrow(
@@ -596,7 +599,9 @@ class StairDrawing {
     );
     texts.add(
       SheetText(
-        SheetPoint(runEnd - 900, riseEnd + 20),
+        // Clear of the beam's own box: it used to start 900 mm left of the
+        // beam's face and run into its top corner.
+        SheetPoint(runEnd - 2200, riseEnd + 55),
         detail.supportMm > 0
             ? 'BEAM ${detail.supportMm.round()} DEEP, FROM THE MODEL'
             : 'BEAM DEPTH NOT KNOWN — ASKED ON THE SCREEN',
@@ -1413,7 +1418,7 @@ class StairDrawing {
     texts.add(
       SheetText(
         SheetPoint(w * 0.5, -wv - 70),
-        'S1 ${bars} phi${phi.round()} @ ${spacing.round()} - As ${area.round()}',
+        'S1 $bars phi${phi.round()} @ ${spacing.round()} - As ${area.round()}',
         heightMm: 60,
         align: SheetAlign.centre,
       ),
@@ -1429,7 +1434,7 @@ class StairDrawing {
       heightMm: h + wv + rise + 200,
       direction: 0,
       note:
-          'Flight ${flight.index}: ${bars} bars of phi ${phi.round()} at '
+          'Flight ${flight.index}: $bars bars of phi ${phi.round()} at '
           '${spacing.round()} mm, As ${area.round()} mm2/m, waist '
           '${waist.round()} mm.',
     );

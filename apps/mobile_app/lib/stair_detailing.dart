@@ -417,6 +417,9 @@ class StairDetailer {
     // The free end: the top bar turns down 90 degrees into the edge, which is
     // engineering practice with no clause behind it.
     final waist = worst.thicknessMm;
+    // The projection itself, read off the flight the space gave: the drawing,
+    // the rule and the row all use this one number.
+    final cantileverSpan = worst.spanMm;
     final freeEndDrop = waist - base.coverMm;
     final supportMm = base.cantileverSupportMm;
     final available = supportMm ?? 0.0;
@@ -533,6 +536,25 @@ class StairDetailer {
             ' mm needed for cover, bar and the 90 deg bend, '
             '${waist.toStringAsFixed(0)} mm waist',
         source: 'practice: 4 phi internal bend diameter',
+      ),
+      // The same practice rule read backwards: Lc / 10 for the waist is the
+      // same statement as Lc = 10 t for how far a waist can reach. Printing
+      // only the first half says what thickness this stair needs and never what
+      // projection a thickness allows, which is the question asked when the
+      // waist is chosen first. A cantilever over this length is outside the
+      // rule and the row says so with both numbers.
+      StairCheck(
+        name: 'Longest projection this waist allows',
+        passes: cantileverSpan + 1e-6 <= 10 * waist,
+        detail:
+            'Lc ${(cantileverSpan / 1000).toStringAsFixed(2)} m against '
+            '${(10 * waist / 1000).toStringAsFixed(2)} m = 10 × '
+            '${waist.toStringAsFixed(0)} mm. '
+            '${cantileverSpan + 1e-6 <= 10 * waist ? 'inside the rule' : 'over it'}'
+            '${cantileverSpan + 1e-6 <= 10 * waist ? '' : ': a '
+                      '${(cantileverSpan / 1000).toStringAsFixed(2)} m projection '
+                      'needs a ${(cantileverSpan / 10).toStringAsFixed(0)} mm waist'}',
+        source: 'reference p.27, S2 Cantilever: practice, not a code clause',
       ),
       StairCheck(
         name: 'Waist from the cantilever span',
