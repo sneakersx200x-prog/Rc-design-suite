@@ -141,8 +141,8 @@ class BeamLineScreen extends StatelessWidget {
 
   /// Both widths, so the screen can print the one the design uses beside the one
   /// the clause defines, instead of resolving the difference silently.
-  ({double designMm, double beMm, String? review}) get flangeWidths =>
-      flangeWidthsFor(model, line);
+  ({double designMm, double beMm, String? review, String clause})
+  get flangeWidths => flangeWidthsFor(model, line);
 
   /// The line designed the way his sheet designs it: the panel reduction plus
   /// the wall and the beam's own weight, both factored, with the section chosen
@@ -388,6 +388,16 @@ class BeamLineScreen extends StatelessWidget {
           ),
           _line(
             context.palette,
+            'Lateral slenderness',
+            d.lateralLine,
+          ),
+          _line(
+            context.palette,
+            'Bearing at the support',
+            d.bearingLine,
+          ),
+          _line(
+            context.palette,
             'Stirrups, design',
             d.stirrupLegs > 0
                 ? '${d.stirrupLegs.toStringAsFixed(0)} legs T${d.stirrupBarMm.toStringAsFixed(0)} at '
@@ -434,11 +444,12 @@ class BeamLineScreen extends StatelessWidget {
           ),
           _line(
             context.palette,
-            'T-beam flange, b_e check',
-            '${flangeWidths.beMm.toStringAsFixed(0)} mm from cl 6-3-1-8, '
-                'Eqs 6-27-a and 6-27-b, printed beside the design width because they are two different '
-                'quantities. The design uses the AQ8 width above; b_e is a check and nothing in his '
-                'workbook reads it. '
+            'Flange, b_e check',
+            '${flangeWidths.beMm.toStringAsFixed(0)} mm from ${flangeWidths.clause}, '
+                'printed beside the design width because they are two different quantities. An edge '
+                'line has slab on one side only, so it is an L section and its limits are 6 ts and '
+                'L2/10, not the T section\'s 16 ts and L2/5. The design uses the AQ8 width above; b_e '
+                'is a check and nothing in his workbook reads it. '
                 '${flangeWidths.designMm <= flangeWidths.beMm ? "The design width is the smaller of the two." : "The design width is LARGER than b_e here."}',
           ),
           if (torsionRows.isEmpty)

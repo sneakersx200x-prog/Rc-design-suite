@@ -33,12 +33,29 @@ void main() {
     }
   });
 
-  test('on his grid the two are different, and the design is the smaller', () {
+  test('on his grid the two now meet, edge and interior, and the clause says '
+      'which shape it is', () {
     final model = BuildingModel();
     final x1 = model.beamLines.firstWhere((l) => l.name == 'X1');
     final f = flangeWidthsFor(model, x1);
     // His own row prints 650 for the design width.
     expect(f.designMm, closeTo(650, 1));
-    expect(f.beMm, greaterThan(f.designMm));
+    // This test used to expect b_e to be LARGER than the design width. It was,
+    // because the check applied the T section's limits to every line and took
+    // L2 as the full span: on this line that gave 250 + 5000/5 = 1250 against a
+    // design width of 650, so the check could never fire. With the L section's
+    // own clause (6 ts and L2/10) and L2 = 0.80 L for a span continuous at one
+    // end, b_e is 250 + 4000/10 = 650, which is the design width exactly. His
+    // AQ8 rule halves the added width on an edge line, and that halving is the
+    // L clause in other words. The number below is the clause's, not his.
+    expect(f.beMm, closeTo(650, 1));
+    expect(f.clause, contains('6-3-1-9'));
+
+    // An interior line carries slab both sides: T section, 16 ts and L2/5.
+    final x2 = model.beamLines.firstWhere((l) => l.name == 'X2');
+    final g = flangeWidthsFor(model, x2);
+    expect(g.designMm, closeTo(1050, 1));
+    expect(g.beMm, closeTo(1050, 1));
+    expect(g.clause, contains('6-3-1-8'));
   });
 }

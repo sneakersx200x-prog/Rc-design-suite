@@ -16,6 +16,112 @@ import 'torsion_engine.dart';
 // Boundaries, stated rather than approximated: the T-section flange branch of
 // AT8 needs the effective flange width and is not migrated.
 
+// ---- two checks the engine did not make, added because a beam that passes
+// flexure and shear can still be laterally unstable or crush the concrete it
+// sits on. Both are stated with their clause, and a check whose inputs are not
+// held says so instead of passing quietly.
+
+/// The lateral slenderness limit of a beam, cl 6-3-1-7, printed p.6-3-8.
+///
+/// The unbraced lateral length may not exceed MIN(40 b_c, 200 b_c^2 / d) for a
+/// simply supported or continuous beam, and MIN(20 b_c, 80 b_c^2 / d) for a
+/// cantilever, every length in mm. b_c is the web width and d the effective
+/// depth. Which of the two terms governs is named, so a card can print the
+/// number that decided it rather than a bare verdict.
+class LateralSlenderness {
+  const LateralSlenderness({
+    required this.unbracedMm,
+    required this.limitMm,
+    required this.term,
+    required this.cantilever,
+  });
+
+  final double unbracedMm;
+  final double limitMm;
+
+  /// '40 b_c' or '200 b_c^2/d' for a span, '20 b_c' or '80 b_c^2/d' for a
+  /// cantilever: the term that produced [limitMm].
+  final String term;
+  final bool cantilever;
+
+  bool get ok => unbracedMm <= limitMm;
+  double get ratio => limitMm <= 0 ? double.infinity : unbracedMm / limitMm;
+}
+
+LateralSlenderness lateralSlendernessCheck({
+  required double webWidthMm,
+  required double effectiveDepthMm,
+  required double unbracedLengthMm,
+  bool cantilever = false,
+}) {
+  final b = webWidthMm;
+  final d = effectiveDepthMm > 0 ? effectiveDepthMm : 0.0;
+  final first = cantilever ? 20 * b : 40 * b;
+  // b^2/d is unbounded as d goes to zero, so a missing depth leaves the width
+  // term as the limit rather than dividing by it.
+  final second = d > 0
+      ? (cantilever ? 80 * b * b / d : 200 * b * b / d)
+      : double.infinity;
+  final limit = minOf2(first, second);
+  final term = limit == first
+      ? (cantilever ? '20 b_c' : '40 b_c')
+      : (cantilever ? '80 b_c^2/d' : '200 b_c^2/d');
+  return LateralSlenderness(
+    unbracedMm: unbracedLengthMm,
+    limitMm: limit,
+    term: term,
+    cantilever: cantilever,
+  );
+}
+
+/// Bearing at a support, cl 4-2-4-1, p.4-49.
+///
+/// The ultimate bearing is 0.67 A1 (f_cu / gamma_c), multiplied by
+/// sqrt(A2/A1) capped at 2 where the resisting area A2 below the loaded area A1
+/// is larger, the load spreading at 1 vertical to 2 horizontal (figure 4-3).
+/// A2 is only used when the caller holds it: an area nobody measured is not
+/// invented, and the factor is 1.00 then, which is the conservative side.
+class BearingAtSupport {
+  const BearingAtSupport({
+    required this.loadedAreaMm2,
+    required this.resistingAreaMm2,
+    required this.areaFactor,
+    required this.capacityKN,
+    required this.reactionKN,
+  });
+
+  final double loadedAreaMm2;
+  final double resistingAreaMm2;
+  final double areaFactor;
+  final double capacityKN;
+  final double reactionKN;
+
+  bool get ok => reactionKN <= capacityKN;
+  double get ratio => capacityKN <= 0 ? double.infinity : reactionKN / capacityKN;
+}
+
+BearingAtSupport bearingAtSupport({
+  required double reactionKN,
+  required double fcu,
+  required double bearingLengthMm,
+  required double beamWidthMm,
+  double resistingAreaMm2 = 0,
+  double gammaC = 1.5,
+}) {
+  final a1 = beamWidthMm * bearingLengthMm;
+  final factor = resistingAreaMm2 > a1 && a1 > 0
+      ? minOf2(sqrtOf(resistingAreaMm2 / a1), 2.0)
+      : 1.0;
+  final capacityKN = 0.67 * a1 * (fcu / gammaC) * factor / 1000;
+  return BearingAtSupport(
+    loadedAreaMm2: a1,
+    resistingAreaMm2: resistingAreaMm2 > a1 ? resistingAreaMm2 : a1,
+    areaFactor: factor,
+    capacityKN: capacityKN,
+    reactionKN: reactionKN,
+  );
+}
+
 class BeamResult {
   const BeamResult(
     this.dBottom,
@@ -41,6 +147,8 @@ class BeamResult {
     this.tie,
     this.legs, [
     this.torsion,
+    this.lateral,
+    this.bearing,
   ]);
   final double dBottom, dTop, asMin, asPos, asNegLeft, asNegRight;
   final double muLimTop, q, qcu;
@@ -73,9 +181,59 @@ class BeamResult {
   /// for a beam with none, and then every number above is the shear-only one.
   final TorsionDesign? torsion;
 
+  /// cl 6-3-1-7, when the caller held the unbraced lateral length. Null means
+  /// it was not held, and [lateralLine] then says so rather than passing.
+  final LateralSlenderness? lateral;
+
+  /// cl 4-2-4-1, when the caller held the support width. Null means it was not
+  /// held, and [bearingLine] says so.
+  final BearingAtSupport? bearing;
+
   bool get shearOk => q <= qcu;
   bool get sectionOk => q <= qUmax;
   bool get flexureOk => muLimTop > 0;
+  bool get lateralOk => lateral?.ok ?? false;
+  bool get bearingOk => bearing?.ok ?? false;
+
+  /// What the lateral slenderness check says, in words, including when it was
+  /// not evaluated and why.
+  String get lateralLine {
+    final l = lateral;
+    if (l == null) {
+      return 'not checked: the unbraced lateral length is not held '
+          '(cl 6-3-1-7, p.6-3-8)';
+    }
+    final span = l.cantilever ? 'a cantilever' : 'a span';
+    final head = l.ok ? 'PASS' : 'FAIL';
+    final tail = l.ok
+        ? 'laterally restrained within the clause limit'
+        : 'over the clause limit, so the compression zone needs a lateral '
+              'support the beam does not have';
+    return '$head | unbraced ${l.unbracedMm.toStringAsFixed(0)} mm against '
+        '${l.limitMm.toStringAsFixed(0)} mm = ${l.term} for $span '
+        '(cl 6-3-1-7, p.6-3-8): $tail';
+  }
+
+  /// What the bearing check says, in words, including when it was not
+  /// evaluated and why.
+  String get bearingLine {
+    final b = bearing;
+    if (b == null) {
+      return 'not checked: the support width is not held '
+          '(cl 4-2-4-1, p.4-49)';
+    }
+    final head = b.ok ? 'PASS' : 'FAIL';
+    final area = b.areaFactor > 1.0
+        ? 'area factor ${b.areaFactor.toStringAsFixed(2)} from A2/A1'
+        : 'no area increase taken: A2 is not held';
+    final tail = b.ok
+        ? 'the concrete under the support carries it'
+        : 'the concrete under the support is over its bearing capacity';
+    return '$head | ${b.reactionKN.toStringAsFixed(1)} kN against '
+        '${b.capacityKN.toStringAsFixed(1)} kN = 0.67 x '
+        '${b.loadedAreaMm2.toStringAsFixed(0)} mm2 x f_cu/gamma_c '
+        '(cl 4-2-4-1, p.4-49), $area: $tail';
+  }
 }
 
 BeamResult designBeam({
@@ -101,6 +259,18 @@ BeamResult designBeam({
   double stirrupBar = 8,
   double fys = 240,
   double clearSpanM = 0,
+  // cl 6-3-1-7: the lateral distance between the points that restrain the
+  // compression zone. 0 means the caller did not hold it, and the verdict says
+  // so instead of passing. The slab a beam carries is NOT credited here: the
+  // caller passes what it can defend.
+  double unbracedLengthMm = 0,
+  bool cantilever = false,
+  // cl 4-2-4-1: the length of the support the beam bears on, and the force it
+  // delivers. 0 for either means not held. resistingAreaMm2 is A2 below the
+  // loaded area A1; 0 leaves the area factor at 1.00.
+  double supportWidthMm = 0,
+  double bearingReactionKN = 0,
+  double resistingAreaMm2 = 0,
 }) {
   final fcd = 0.67 * fcu / 1.5;
   final fyd = fy / 1.15;
@@ -114,6 +284,10 @@ BeamResult designBeam({
   final asMin = maxOf2(0.225 * sqrtOf(fcu) / fy, 1.1 / fy) * width * dB;
   final q = qSupport * 1000 / (width * dB);
   final sqFc = sqrtOf(fcu / 1.5);
+  // Eq 4-29, p.4-19 and Eq 4-30, p.4-21 both carry gamma_c, and it is the 1.5
+  // under the root above. Nothing downstream applies it again: this value is
+  // the finished q_cu. The branch is the clause's own: above 0.16 sqrt(fcu/gamma_c)
+  // the section is cracked and the resistance drops to 0.12 sqrt(fcu/gamma_c).
   final qcu = q > 0.16 * sqFc ? 0.12 * sqFc : 0.16 * sqFc;
   // Positive steel: AT8. The section is treated as an L/T beam with the
   // effective flange width AQ8 when the neutral axis falls inside the flange,
@@ -133,6 +307,26 @@ BeamResult designBeam({
   // Eq 4-27, p.4-21, and the same cell the sheet uses: Inputs!C185 =
   // MIN(0.7*SQRT(fcu/gam_c),4.4), gam_c = 1.5, which gives 3.130 at fcu 30.
   final qUmax = minOf2(0.70 * sqrtOf(fcu / 1.5), 4.4);
+  // The two checks that are not shear: lateral slenderness and bearing. They
+  // depend on the section and the support, not on the shear path, so they are
+  // computed here and carried on every result, including the refusal below.
+  final lateral = unbracedLengthMm > 0
+      ? lateralSlendernessCheck(
+          webWidthMm: width,
+          effectiveDepthMm: dB,
+          unbracedLengthMm: unbracedLengthMm,
+          cantilever: cantilever,
+        )
+      : null;
+  final bearing = supportWidthMm > 0
+      ? bearingAtSupport(
+          reactionKN: bearingReactionKN > 0 ? bearingReactionKN : qSupport,
+          fcu: fcu,
+          bearingLengthMm: supportWidthMm,
+          beamWidthMm: width,
+          resistingAreaMm2: resistingAreaMm2,
+        )
+      : null;
   if (q > qUmax) {
     // The section is too small in shear. Everything downstream of this point
     // assumes the concrete can carry what is left of the stress, so none of it
@@ -173,6 +367,11 @@ BeamResult designBeam({
         innerTieCount: 0,
       ),
       stirrupLegs,
+      // No torsion is designed for a section that cannot be: the refusal is the
+      // whole result.
+      null,
+      lateral,
+      bearing,
     );
   }
   final asv = stirrupLegs * 3.141592653589793 * stirrupBar * stirrupBar / 4;
@@ -285,5 +484,7 @@ BeamResult designBeam({
     tie,
     stirrupLegs,
     torsion,
+    lateral,
+    bearing,
   );
 }

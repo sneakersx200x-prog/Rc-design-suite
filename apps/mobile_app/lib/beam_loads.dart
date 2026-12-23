@@ -355,21 +355,44 @@ double flangeWidthMmFor(BuildingModel model, BeamLine line) {
 /// clause, and the clause the print cites for it (8-1-2-6) is absent from the
 /// 2025 edition, so it is never presented as code here.
 ///
-/// [beMm] is b_e from cl 6-3-1-8, Eqs 6-27-a and 6-27-b, printed as a check.
-/// Nothing in his workbook reads it: it is a number the clause defines and the
-/// design does not use. Keeping it beside the design width, rather than swapping
-/// one for the other, is the point.
-({double designMm, double beMm, String? review}) flangeWidthsFor(
-  BuildingModel model,
-  BeamLine line,
-) {
+/// [beMm] is b_e from cl 6-3-1-8 for a T section and cl 6-3-1-9 for an L,
+/// printed as a check. Nothing in his workbook reads it: it is a number the
+/// clause defines and the design does not use. Keeping it beside the design
+/// width, rather than swapping one for the other, is the point.
+///
+/// Two things the earlier version got wrong, both in the direction that made
+/// the check weaker than the clause:
+///
+/// 1. It applied the T limits to every line. An edge line carries slab on one
+///    side only, so it is an L section, and 6 ts and L2/10 are the limits.
+/// 2. It passed the full span as L2 for every line. The clause takes L2 as the
+///    distance between points of contraflexure, 0.70 L for a span continuous at
+///    both ends and 0.80 L at one end, and only a single-span line gets L.
+({double designMm, double beMm, String? review, String clause})
+flangeWidthsFor(BuildingModel model, BeamLine line) {
   final design = flangeWidthMmFor(model, line);
   final axis = line.name[0];
+  final index = int.tryParse(line.name.substring(1)) ?? 1;
+  // An edge line has slab on one side only: that is the L section.
+  final exterior = axis == 'X'
+      ? (index == 1 || index == model.yLines.length)
+      : (index == 1 || index == model.xLines.length);
   final perp = axis == 'X' ? model.ySpans : model.xSpans;
   final adjacent = perp.fold(0.0, (a, b) => b > a ? b : a) * 1000;
-  final longest = line.beams
-      .map((b) => b.spanM * 1000)
-      .fold(0.0, (a, b) => b > a ? b : a);
+  // The span the design width comes from is the longest one, so its end
+  // condition is the one the clause is read with.
+  var longestIndex = 0;
+  for (var k = 0; k < line.beams.length; k++) {
+    if (line.beams[k].spanM > line.beams[longestIndex].spanM) longestIndex = k;
+  }
+  final longest = line.beams.isEmpty
+      ? 0.0
+      : line.beams[longestIndex].spanM * 1000;
+  final ends = line.beams.length <= 1
+      ? FlangeEnds.simplySupported
+      : (longestIndex == 0 || longestIndex == line.beams.length - 1)
+      ? FlangeEnds.oneContinuous
+      : FlangeEnds.bothContinuous;
   final fw = flangeWidthBe(
     webWidthMm: model.beamWidthM * 1000,
     spanMm: longest,
@@ -377,9 +400,13 @@ double flangeWidthMmFor(BuildingModel model, BeamLine line) {
     // The clear spacing to the adjacent beam, not the span: his grid gives the
     // bay, the clause wants the gap between webs.
     spacingMm: adjacent - model.beamWidthM * 1000,
-    // The most permissive L2, so b_e here is the largest the clause allows and
-    // a design width under it is under it for every case.
-    ends: FlangeEnds.simplySupported,
+    ends: ends,
+    section: exterior ? FlangeSection.l : FlangeSection.t,
   );
-  return (designMm: design, beMm: fw.beMm, review: fw.review);
+  return (
+    designMm: design,
+    beMm: fw.beMm,
+    review: fw.review,
+    clause: fw.clause,
+  );
 }

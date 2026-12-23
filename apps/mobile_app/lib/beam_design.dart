@@ -118,6 +118,10 @@ class BeamDesign {
     required this.hoggingKNm,
     required this.columnWidthM,
     required this.shearKN,
+    required this.lateralLine,
+    required this.bearingLine,
+    this.lateralOk = false,
+    this.bearingOk = false,
   });
 
   final double depthMm;
@@ -169,6 +173,15 @@ class BeamDesign {
 
   /// The design shear the stirrups were sized against, kN.
   final double shearKN;
+
+  /// cl 6-3-1-7, in words, including when the unbraced length was not held so
+  /// the check was not made. Never empty: a check that was not made says so.
+  final String lateralLine;
+
+  /// cl 4-2-4-1, in words, on the same terms as [lateralLine].
+  final String bearingLine;
+
+  final bool lateralOk, bearingOk;
 
   /// True when the shear is carried, either by the concrete alone or by
   /// stirrups at a spacing that can be built.
@@ -269,6 +282,19 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
   final torsionRegionM = result.spans.isEmpty
       ? 0.0
       : result.spans.map((s) => s.lengthM).reduce(math.max);
+  // The two checks the engine makes beyond flexure and shear, and the inputs
+  // each needs. The unbraced lateral length is taken as the longest span: the
+  // slab does restrain the top flange, but crediting it is a claim about
+  // continuous restraint that nothing here measures, so the check runs on the
+  // span and a beam over the limit is flagged rather than passed.
+  final longestSpanM = result.spans.isEmpty
+      ? 0.0
+      : result.spans.map((e) => e.lengthM).reduce(math.max);
+  final unbracedMm = longestSpanM * 1000;
+  // Bearing is the reaction at the support, which is every span pushing in
+  // together. That is not the one-sided shear at the face the stirrups are
+  // sized for, and the two must not be swapped.
+  final bearingKN = result.designShear;
 
   // A stirrup spacing below this is not a design, it is a section that is too
   // small. 75 mm is engineering judgement, not a code value, and the screen
@@ -342,6 +368,9 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
           torsionLongBarMm: inp.torsionLongBarMm,
           hollowWallMm: inp.torsionWallMm,
           clearSpanM: torsionRegionM,
+          unbracedLengthMm: unbracedMm,
+          supportWidthMm: inp.columnWidthM * 1000,
+          bearingReactionKN: bearingKN,
         );
         final spacing = r.sSupport > 0 ? r.sSupport : r.sMax;
         // When the concrete alone cannot carry the shear, the stirrups are
@@ -453,6 +482,12 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
       hoggingKNm: asNeg,
       columnWidthM: inp.columnWidthM,
       shearKN: q,
+      lateralLine:
+          'not checked: no section was sized, so there is no section to '
+          'check for lateral slenderness (cl 6-3-1-7, p.6-3-8)',
+      bearingLine:
+          'not checked: no section was sized, so there is no loaded area to '
+          'check for bearing (cl 4-2-4-1, p.4-49)',
       assumptions: const [
         'No section up to 1400 mm deep and 400 mm wide carries this moment and this shear with a '
             'buildable stirrup spacing. The section is not sized, and nothing is shown as if it were.',
@@ -526,6 +561,10 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
     hoggingKNm: asNeg,
     columnWidthM: inp.columnWidthM,
     shearKN: q,
+    lateralLine: chosen.lateralLine,
+    bearingLine: chosen.bearingLine,
+    lateralOk: chosen.lateralOk,
+    bearingOk: chosen.bearingOk,
     assumptions: [
       'The section is the engine\'s: depth, width and stirrup arrangement are chosen here, starting '
           'from his 250 mm width.',
