@@ -35,24 +35,26 @@ class SitePlanDrawing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, c) {
-      final size = Size(c.maxWidth, c.maxHeight);
-      return GestureDetector(
-        onTapUp: (d) {
-          final p = _SitePlanPainter(suggestion, selected, columns);
-          final hit = p.columnAt(size, d.localPosition);
-          if (hit != null) {
-            onSelect?.call(hit);
-          } else {
-            onTapPoint?.call(p.toPlot(size, d.localPosition));
-          }
-        },
-        child: CustomPaint(
-          painter: _SitePlanPainter(suggestion, selected, columns),
-          child: const SizedBox.expand(),
-        ),
-      );
-    });
+    return LayoutBuilder(
+      builder: (context, c) {
+        final size = Size(c.maxWidth, c.maxHeight);
+        return GestureDetector(
+          onTapUp: (d) {
+            final p = _SitePlanPainter(suggestion, selected, columns);
+            final hit = p.columnAt(size, d.localPosition);
+            if (hit != null) {
+              onSelect?.call(hit);
+            } else {
+              onTapPoint?.call(p.toPlot(size, d.localPosition));
+            }
+          },
+          child: CustomPaint(
+            painter: _SitePlanPainter(suggestion, selected, columns),
+            child: const SizedBox.expand(),
+          ),
+        );
+      },
+    );
   }
 }
 
@@ -83,10 +85,14 @@ class _SitePlanPainter extends CustomPainter {
   double _ox = 0, _oy = 0;
   double _xMin = 0, _yMax = 0;
 
-  Offset _p(SitePoint p) => Offset(_ox + (p.x - _xMin) * _scale, _oy + (_yMax - p.y) * _scale);
+  Offset _p(SitePoint p) =>
+      Offset(_ox + (p.x - _xMin) * _scale, _oy + (_yMax - p.y) * _scale);
 
   void _fit(Size size) {
-    var xMin = double.infinity, xMax = -double.infinity, yMin = double.infinity, yMax = -double.infinity;
+    var xMin = double.infinity,
+        xMax = -double.infinity,
+        yMin = double.infinity,
+        yMax = -double.infinity;
     for (final p in s.boundary) {
       if (p.x < xMin) xMin = p.x;
       if (p.x > xMax) xMax = p.x;
@@ -102,7 +108,10 @@ class _SitePlanPainter extends CustomPainter {
     yMin -= padM;
     yMax += padM;
     final w = math.max(0.1, xMax - xMin), h = math.max(0.1, yMax - yMin);
-    _scale = math.min((size.width - _left - _right) / w, (size.height - _top - _bottom) / h);
+    _scale = math.min(
+      (size.width - _left - _right) / w,
+      (size.height - _top - _bottom) / h,
+    );
     if (_scale <= 0) _scale = 1;
     _xMin = xMin;
     _yMax = yMax;
@@ -127,11 +136,12 @@ class _SitePlanPainter extends CustomPainter {
 
     canvas.drawPath(outline, Paint()..color = _plot);
     canvas.drawPath(
-        outline,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.4
-          ..color = _ink.withValues(alpha: 0.85));
+      outline,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.4
+        ..color = _ink.withValues(alpha: 0.85),
+    );
 
     // The panels, which is what the grid lines are once they are clipped to the
     // plot.
@@ -162,18 +172,20 @@ class _SitePlanPainter extends CustomPainter {
       };
       canvas.drawRect(rect, Paint()..color = color);
       canvas.drawRect(
-          rect,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 0.8
-            ..color = const Color(0xFF06121F));
+        rect,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 0.8
+          ..color = const Color(0xFF06121F),
+      );
       if (c.id == selected) {
         canvas.drawRect(
-            rect.inflate(4),
-            Paint()
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = 1.6
-              ..color = _sel);
+          rect.inflate(4),
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.6
+            ..color = _sel,
+        );
       }
     }
 
@@ -186,18 +198,26 @@ class _SitePlanPainter extends CustomPainter {
       path.close();
       canvas.drawPath(path, Paint()..color = const Color(0xFF06121F));
       canvas.drawPath(
-          path,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 0.9
-            ..color = _dim);
+        path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 0.9
+          ..color = _dim,
+      );
     }
 
     if (_columns.length <= 44) {
       for (final c in _columns) {
         final at = _p(c.at);
-        _text(canvas, c.id, Offset(at.dx + side / 2 + 2, at.dy - side / 2 - 2), 7.2, _dim,
-            align: TextAlign.left, bold: c.id == selected);
+        _text(
+          canvas,
+          c.id,
+          Offset(at.dx + side / 2 + 2, at.dy - side / 2 - 2),
+          7.2,
+          _dim,
+          align: TextAlign.left,
+          bold: c.id == selected,
+        );
       }
     }
 
@@ -242,8 +262,15 @@ class _SitePlanPainter extends CustomPainter {
         canvas.drawLine(p1 - n, p1 + n, paint);
       }
       final mid = Offset((p0.dx + p1.dx) / 2, (p0.dy + p1.dy) / 2);
-      _text(canvas, b.toStringAsFixed(2), mid.translate(0, alongU ? 8 : 0), 8.2, _soft,
-          angle: _screenAngle(axis), alongU: alongU);
+      _text(
+        canvas,
+        b.toStringAsFixed(2),
+        mid.translate(0, alongU ? 8 : 0),
+        8.2,
+        _soft,
+        angle: _screenAngle(axis),
+        alongU: alongU,
+      );
       cursor += b;
     }
     final last = axis.scaled(cursor) + other.scaled(cross + offset);
@@ -259,8 +286,15 @@ class _SitePlanPainter extends CustomPainter {
     ];
     var y = _top + 2;
     for (final line in lines) {
-      _text(canvas, line, Offset(size.width - _right, y), 8.0, _dim,
-          align: TextAlign.left, alongU: true);
+      _text(
+        canvas,
+        line,
+        Offset(size.width - _right, y),
+        8.0,
+        _dim,
+        align: TextAlign.left,
+        alongU: true,
+      );
       y += 11;
     }
   }
@@ -287,11 +321,26 @@ class _SitePlanPainter extends CustomPainter {
     canvas.drawLine(Offset(x0, y), Offset(x0 + px, y), paint);
     canvas.drawLine(Offset(x0, y - 3), Offset(x0, y + 3), paint);
     canvas.drawLine(Offset(x0 + px, y - 3), Offset(x0 + px, y + 3), paint);
-    _text(canvas, '${m.toStringAsFixed(0)} m', Offset(x0 + px / 2, y - 9), 8.0, _dim);
+    _text(
+      canvas,
+      '${m.toStringAsFixed(0)} m',
+      Offset(x0 + px / 2, y - 9),
+      8.0,
+      _dim,
+    );
   }
 
-  void _text(Canvas canvas, String value, Offset at, double size, Color color,
-      {double angle = 0, TextAlign align = TextAlign.center, bool alongU = false, bool bold = false}) {
+  void _text(
+    Canvas canvas,
+    String value,
+    Offset at,
+    double size,
+    Color color, {
+    double angle = 0,
+    TextAlign align = TextAlign.center,
+    bool alongU = false,
+    bool bold = false,
+  }) {
     final tp = TextPainter(
       text: TextSpan(
         text: value,
@@ -336,7 +385,10 @@ class _SitePlanPainter extends CustomPainter {
   /// column needs.
   SitePoint toPlot(Size size, Offset at) {
     _fit(size);
-    return SitePoint(_xMin + (at.dx - _ox) / _scale, _yMax - (at.dy - _oy) / _scale);
+    return SitePoint(
+      _xMin + (at.dx - _ox) / _scale,
+      _yMax - (at.dy - _oy) / _scale,
+    );
   }
 
   @override
