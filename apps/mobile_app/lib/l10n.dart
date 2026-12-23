@@ -105,6 +105,7 @@ const Map<String, String> _ar = {
   'SETTINGS': 'الإعدادات',
   'units, optional workbook comparison': 'الوحدات، ومقارنة اختيارية بملف إكسل',
   'drag anywhere to turn it in any direction, including from below and from straight above; pinch or use the wheel to zoom, two fingers to slide it, and Reset puts the camera back': 'اسحب في أي مكان تلفّه في أي اتجاه، حتى من تحت ومن فوق بالظبط؛ قرّب بإصبعين أو بعجلة الماوس، وحرّكه بإصبعين، وزرار Reset بيرجّع الكاميرا لمكانها',
+  'Maximum aggregate size': 'أقصى مقاس للركام',
   'Cover and fire': 'الغطاء والحريق',
   'Areal loads, computed': 'أحمال المسطحات',
   'Panel by panel': 'بلاطة ببلاطة',

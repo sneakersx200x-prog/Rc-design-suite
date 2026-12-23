@@ -52,6 +52,7 @@ class _InputsScreenState extends State<InputsScreen> {
     a.touch('cover', 'prestressed', '${c.prestressed}');
     a.touch('cover', 'exposure', c.exposure.name);
     a.touch('cover', 'aggregate', c.aggregate.name);
+    a.touch('cover', 'aggregateSize', c.aggregateSizeMm);
   }
 
   @override
@@ -640,6 +641,23 @@ class _GeometryCard extends StatelessWidget {
                 options: AggregateType.values,
                 label: (a) => tr(a.label),
                 onChanged: (a) => onChanged(covers.withGeometry(aggregate: a)),
+              ),
+            ],
+          ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  tr('Maximum aggregate size'),
+                  style: Type.caption(p),
+                ),
+              ),
+              _Choice<double>(
+                value: covers.aggregateSizeMm,
+                options: const [10.0, 14.0, 20.0, 25.0],
+                label: (v) => '${v.toStringAsFixed(0)} mm',
+                onChanged: (v) =>
+                    onChanged(covers.withGeometry(aggregateSizeMm: v)),
               ),
             ],
           ),

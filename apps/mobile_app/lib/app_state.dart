@@ -344,6 +344,7 @@ CoverInputs coverInputsFromAppState() {
       (e) => e.name == a.text('cover', 'exposure', 'carbonation'),
       orElse: () => ExposureClass.carbonation,
     ),
+    aggregateSizeMm: a.number('cover', 'aggregateSize', 20),
     aggregate: AggregateType.values.firstWhere(
       (t) => t.name == a.text('cover', 'aggregate', 'carbonate'),
       orElse: () => AggregateType.carbonate,

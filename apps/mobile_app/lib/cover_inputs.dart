@@ -160,6 +160,7 @@ class CoverInputs {
     this.columnPlasterType = PlasterType.none,
     this.footingPlasterType = PlasterType.none,
     this.aggregate = AggregateType.carbonate,
+    this.aggregateSizeMm = 20,
     this.beamContinuous = true,
     this.beamWidthMm = 250,
     this.columnLeastDimensionMm = 300,
@@ -180,6 +181,11 @@ class CoverInputs {
 
   /// Columns: the aggregate moves the minimum least dimension, not the cover.
   final AggregateType aggregate;
+
+  /// The maximum aggregate size, mm. Nothing reads it yet: the minimum clear
+  /// bar spacing check (7-3-3-1) needs it and is not built, so the input is in
+  /// place and unread rather than the check being built on a guessed 20.
+  final double aggregateSizeMm;
 
   /// Beams: continuity and width are part of the table's own conditions.
   final bool beamContinuous;
@@ -427,6 +433,7 @@ class CoverInputs {
         ? plasterType
         : footingPlasterType,
     aggregate: aggregate,
+    aggregateSizeMm: aggregateSizeMm,
     beamContinuous: beamContinuous,
     beamWidthMm: beamWidthMm,
     columnLeastDimensionMm: columnLeastDimensionMm,
@@ -440,6 +447,7 @@ class CoverInputs {
 
   CoverInputs withGeometry({
     AggregateType? aggregate,
+    double? aggregateSizeMm,
     bool? beamContinuous,
     double? beamWidthMm,
     double? columnLeastDimensionMm,
@@ -458,6 +466,7 @@ class CoverInputs {
     columnPlasterType: columnPlasterType,
     footingPlasterType: footingPlasterType,
     aggregate: aggregate ?? this.aggregate,
+    aggregateSizeMm: aggregateSizeMm ?? this.aggregateSizeMm,
     beamContinuous: beamContinuous ?? this.beamContinuous,
     beamWidthMm: beamWidthMm ?? this.beamWidthMm,
     columnLeastDimensionMm:
