@@ -31,7 +31,7 @@ class SlabDrawing extends StatelessWidget {
       decoration: BoxDecoration(
         color: context.palette.fill.withValues(alpha: 0.04),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: context.palette.hairline),
+        border: Border.all(color: context.palette.cardEdge),
       ),
       padding: const EdgeInsets.all(10),
       child: Column(

@@ -59,6 +59,7 @@ class SheetPalette {
     required this.muted,
     required this.mutedDeep,
     required this.hairline,
+    required this.cardEdge,
     required this.card,
     required this.fill,
     required this.brand,
@@ -71,6 +72,15 @@ class SheetPalette {
   final Color ground, groundTop, groundBottom, grid;
   final Color ink, inkSoft, muted, mutedDeep;
   final Color hairline, fill, brand;
+
+  /// The edge of a card, as opposed to [hairline], which separates rows inside
+  /// one. A card has to be findable as a card on the page it sits on, and in
+  /// the light theme a white card on a pale page was not: the border was the
+  /// same 1.3:1 hairline a table rule uses. This one clears 3:1 against both
+  /// the page and the card it outlines - the ratio a graphical object needs -
+  /// while the hairline stays a texture, because a rule drawn at 3:1 turns a
+  /// table into a grid of fences.
+  final Color cardEdge;
 
   /// The raised surface a card sits on: one step off the ground in the dark
   /// theme and white on paper, so a card reads as a card in both.
@@ -128,8 +138,11 @@ class SheetPalette {
     ink: Color(0xFFFFFFFF),
     inkSoft: Color(0xFFC7D4E4),
     muted: Color(0xFF7E93AA),
-    mutedDeep: Color(0xFF5F7590),
+    // Raised from 0x5F7590, which is 3.70:1 on a card: it is the colour of
+    // every unit and cell label, and a line of text needs 4.5:1.
+    mutedDeep: Color(0xFF73879E),
     hairline: Color(0x1AFFFFFF),
+    cardEdge: Color(0x61FFFFFF),
     card: Color(0xFF0E1A28),
     fill: Color(0xFFFFFFFF),
     brand: Color(0xFF2F82FF),
@@ -152,8 +165,11 @@ class SheetPalette {
     ink: Color(0xFF0B1929),
     inkSoft: Color(0xFF23384F),
     muted: Color(0xFF52667D),
-    mutedDeep: Color(0xFF73849A),
+    // Darkened from 0x73849A: at 3.52:1 on the page it was below the 4.5:1 a
+    // line of text needs, and it is the colour of every unit and cell label.
+    mutedDeep: Color(0xFF54637A),
     hairline: Color(0x1F0C1A2A),
+    cardEdge: Color(0xFF808C9C),
     card: Color(0xFFFFFFFF),
     fill: Color(0xFF0C1A2A),
     brand: Color(0xFF1E6FF3),

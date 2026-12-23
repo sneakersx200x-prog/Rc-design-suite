@@ -599,7 +599,7 @@ class _ProjectCard extends StatelessWidget {
         // card, its hairline, and a shadow that is a shadow on paper too rather
         // than a black slab under a white sheet.
         color: context.palette.card,
-        border: Border.all(color: context.palette.hairline),
+        border: Border.all(color: context.palette.cardEdge),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.18),
@@ -1055,7 +1055,7 @@ class _Tile extends StatelessWidget {
           color: built
               ? context.palette.card
               : context.palette.card.withValues(alpha: 0.55),
-          border: Border.all(color: context.palette.hairline),
+          border: Border.all(color: context.palette.cardEdge),
           boxShadow: built
               ? [
                   BoxShadow(
@@ -1078,7 +1078,7 @@ class _Tile extends StatelessWidget {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(12),
                     color: context.palette.ground.withValues(alpha: 0.55),
-                    border: Border.all(color: context.palette.hairline),
+                    border: Border.all(color: context.palette.cardEdge),
                   ),
                   child: ModuleGlyph(module.glyph, dim: !built, size: 40),
                 ),
@@ -1152,7 +1152,7 @@ class _Legend extends StatelessWidget {
       decoration: BoxDecoration(
         color: context.palette.card,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: context.palette.hairline),
+        border: Border.all(color: context.palette.cardEdge),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1226,7 +1226,7 @@ class _NoticeStrip extends StatelessWidget {
       decoration: BoxDecoration(
         color: context.palette.card,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: context.palette.hairline),
+        border: Border.all(color: context.palette.cardEdge),
       ),
       child: Row(
         children: [

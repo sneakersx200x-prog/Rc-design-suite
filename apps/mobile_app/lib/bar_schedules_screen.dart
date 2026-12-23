@@ -173,7 +173,7 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
       decoration: BoxDecoration(
         color: context.palette.fill.withValues(alpha: 0.03),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: context.palette.hairline),
+        border: Border.all(color: context.palette.cardEdge),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

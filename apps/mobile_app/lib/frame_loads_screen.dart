@@ -113,7 +113,7 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
-              border: Border.all(color: context.palette.hairline),
+              border: Border.all(color: context.palette.cardEdge),
               borderRadius: BorderRadius.circular(999),
             ),
             child: Text(
@@ -251,7 +251,7 @@ class _FrameLoadsScreenState extends State<FrameLoadsScreen> {
           decoration: BoxDecoration(
             color: context.palette.fill.withValues(alpha: 0.04),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: context.palette.hairline),
+            border: Border.all(color: context.palette.cardEdge),
           ),
           padding: const EdgeInsets.all(10),
           child: CustomPaint(

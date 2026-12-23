@@ -257,7 +257,7 @@ class ScheduleBlock extends StatelessWidget {
       decoration: BoxDecoration(
         color: context.palette.fill.withValues(alpha: 0.03),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: context.palette.hairline),
+        border: Border.all(color: context.palette.cardEdge),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

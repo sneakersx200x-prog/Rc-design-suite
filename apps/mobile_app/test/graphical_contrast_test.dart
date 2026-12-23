@@ -61,6 +61,45 @@ void main() {
       }
     });
 
+    test('text on a card clears 4.5:1 in the $name theme', () {
+      for (final ink in {
+        'ink': p.ink,
+        'inkSoft': p.inkSoft,
+        'muted': p.muted,
+        'mutedDeep': p.mutedDeep,
+      }.entries) {
+        for (final ground in {'card': p.card, 'ground': p.ground}.entries) {
+          final ratio = _contrast(ink.value, ground.value);
+          expect(
+            ratio,
+            greaterThanOrEqualTo(4.5),
+            reason:
+                '${ink.key} on ${ground.key} is ${ratio.toStringAsFixed(2)}:1 in '
+                'the $name theme; a line of text needs 4.5:1',
+          );
+        }
+      }
+    });
+
+    test('a card is separated from the page it sits on in the $name theme', () {
+      // Either the surface itself, or the edge drawn round it, has to clear
+      // 3:1 - a card the reader cannot find is a card that is not there. The
+      // edge is the one that does it in both themes; the fill alone is 1.09:1
+      // on the dark page and 1.06:1 on the light one.
+      final byFill = _contrast(p.card, p.ground);
+      final edgeOnPage = _contrast(p.cardEdge, p.ground);
+      final edgeOnCard = _contrast(p.cardEdge, p.card);
+      expect(
+        byFill >= 3.0 || (edgeOnPage >= 3.0 && edgeOnCard >= 3.0),
+        isTrue,
+        reason:
+            'in the $name theme the card is ${byFill.toStringAsFixed(2)}:1 '
+            'against the page, and its edge is '
+            '${edgeOnPage.toStringAsFixed(2)}:1 on the page and '
+            '${edgeOnCard.toStringAsFixed(2)}:1 on the card',
+      );
+    });
+
     test('the strokes that make a shape read clear 3:1 on the $name page', () {
       // The structural strokes of a drawing: the frame edges and the ground
       // line, drawn with the palette's fill at 78 per cent. This is the number

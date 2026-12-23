@@ -330,7 +330,7 @@ class BeamDiagramCard extends StatelessWidget {
         // its hairline, so it is white on paper and raised on navy.
         color: context.palette.card,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: context.palette.hairline),
+        border: Border.all(color: context.palette.cardEdge),
       ),
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
       child: Column(
