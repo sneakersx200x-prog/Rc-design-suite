@@ -175,30 +175,37 @@ class SheetTopBar extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // The name is the first thing read on a screen, and it is
-                // set at one size on every screen. The room it needs comes
-                // from the row: an action that is not the screen's own
-                // business lives in the sheet, not in this bar.
-                Text(
-                  name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: MTypeSheet.of(context).screen.copyWith(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
+                // The name is the first thing read on a screen and it is
+                // never cut. A screen that adds a fourth action has to take
+                // that room from somewhere, and it does not take it from the
+                // title: the title keeps its whole word and shrinks by the few
+                // percent it needs instead of turning 'Footings' into 'Footi…'.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    name,
+                    maxLines: 1,
+                    style: MTypeSheet.of(context).screen.copyWith(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                    ),
                   ),
                 ),
                 const SizedBox(height: 3),
                 // One line, and it stays one line: the eyebrow names the sheet
                 // and the tab, and a wrapped eyebrow pushes the tabs down on
                 // one screen and not on the next.
-                Text(
-                  eyebrow,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: MTypeSheet.of(context).eyebrow.copyWith(
-                    fontFamily: 'Manrope',
-                    fontFamilyFallback: const ['NotoSansArabic'],
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    eyebrow,
+                    maxLines: 1,
+                    style: MTypeSheet.of(context).eyebrow.copyWith(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                    ),
                   ),
                 ),
               ],
