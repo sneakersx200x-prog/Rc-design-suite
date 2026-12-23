@@ -1,11 +1,12 @@
-// The pile cap sheet: his `كاب خوازيق Pile Cap`, ported block by block.
+// The pile cap sheet: the engine's design of the cap the engineer entered.
 //
-// Three pages, because his sheet carries thirteen blocks: the geometry and the
-// strength checks on page one, the steel and the diameter loop on page two, and
-// the remaining checks, the quantities and the status on page three.
+// Three pages: the geometry and the strength checks on page one, the steel and
+// the diameter loop on page two, and the remaining checks, the quantities and
+// the status on page three.
 //
 // One number per row, because a row that prints two numbers and a unit is a row
-// a reader can misread, and every row here is a cell of his sheet.
+// a reader can misread, and every row names where its number comes from: an
+// input, a clause, or the arithmetic above it.
 //
 // English only, the rule every sheet in this set follows.
 
@@ -82,16 +83,16 @@ class PileCapPdfReport {
           'Size',
           '${_f(d.i.lengthMm, 0)} × ${_f(d.i.widthMm, 0)} × ${_f(d.i.thicknessMm, 0)} mm',
         ),
-        ('Status', 'his sheet: REVIEW'),
+        ('Status', 'REVIEW'),
       ],
       flow: [
-        ReportShell.section(f, 'INPUTS AND GRID, HIS BLOCK 1', [
+        ReportShell.section(f, 'INPUTS AND GRID', [
           ReportShell.row(
             f,
             'Cap length B',
             _f(d.i.lengthMm, 0),
             'mm',
-            'his C7',
+            'input',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -99,7 +100,7 @@ class PileCapPdfReport {
             'Cap width L',
             _f(d.i.widthMm, 0),
             'mm',
-            'his C8',
+            'input',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -107,7 +108,7 @@ class PileCapPdfReport {
             'Cap thickness t',
             _f(d.i.thicknessMm, 0),
             'mm',
-            'his C9',
+            'input',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -115,7 +116,7 @@ class PileCapPdfReport {
             'Effective depth d',
             _f(d.d, 0),
             'mm',
-            'his C77: t less cover less one bar diameter',
+            't less cover less one bar diameter',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -123,7 +124,7 @@ class PileCapPdfReport {
             'Column b × h',
             '${_f(d.i.columnXMm, 0)} × ${_f(d.i.columnYMm, 0)}',
             'mm',
-            'his C15, C16',
+            'input',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -131,7 +132,7 @@ class PileCapPdfReport {
             'Column centre x / y',
             '${_f(d.i.columnCentreXMm, 0)} / ${_f(d.i.columnCentreYMm, 0)}',
             'mm',
-            'his C17, C18: the column is not over the pile group',
+            'the column is not over the pile group',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -139,17 +140,17 @@ class PileCapPdfReport {
             'Pile capacity Qall',
             _f(d.i.pileCapacityKn, 0),
             'kN',
-            'his C23: from the geotechnical report, never derived here',
+            'from the geotechnical report, never derived here',
             'ARITHMETIC',
           ),
         ]),
-        ReportShell.section(f, 'VALIDATION, HIS BLOCK 2', [
+        ReportShell.section(f, 'VALIDATION', [
           ReportShell.row(
             f,
             'Edge distance',
             _f(d.minEdgeDistance, 0),
             'mm',
-            'his C51 against φ/2 + 100 = ${_f(d.i.pileDiameterMm / 2 + 100, 0)} mm; the 100 is practice, not code',
+            'against φ/2 + 100 = ${_f(d.i.pileDiameterMm / 2 + 100, 0)} mm; the 100 is practice, not code',
             d.edgeOk ? 'WITHIN' : 'REVIEW',
           ),
           ReportShell.row(
@@ -157,7 +158,7 @@ class PileCapPdfReport {
             'Pile spacing',
             _f(d.minSpacing, 0),
             'mm',
-            'his C53 against 3 φ = ${_f(d.i.pileDiameterMm * 3, 0)} mm',
+            'against 3 φ = ${_f(d.i.pileDiameterMm * 3, 0)} mm',
             d.spacingOk ? 'WITHIN' : 'REVIEW',
           ),
           ReportShell.row(
@@ -165,7 +166,7 @@ class PileCapPdfReport {
             'Group capacity',
             _f(d.i.pileCapacityKn * d.i.pileCount, 0),
             'kN',
-            'his C56: n times Qall against Pu ${_f(d.i.puKn, 0)} kN',
+            'n times Qall against Pu ${_f(d.i.puKn, 0)} kN',
             d.pilesWithinCapacity ? 'WITHIN' : 'REVIEW',
           ),
           ReportShell.row(
@@ -173,17 +174,17 @@ class PileCapPdfReport {
             'Eccentricity ex / ey',
             '${_f(d.exMm, 0)} / ${_f(d.eyMm, 0)}',
             'mm',
-            'his C57 to C59: the moments are zero, so the resultant sits at the centre',
+            'the moments are zero, so the resultant sits at the centre',
             d.insideKern ? 'WITHIN' : 'REVIEW',
           ),
         ]),
-        ReportShell.section(f, 'PILE REACTIONS, HIS BLOCK 3', [
+        ReportShell.section(f, 'PILE REACTIONS', [
           ReportShell.row(
             f,
             'Centroid x / y',
             '${_f(d.centroidX, 0)} / ${_f(d.centroidY, 0)}',
             'mm',
-            'his C64, C65',
+            'the pile grid, from the count and the fractions',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -191,7 +192,7 @@ class PileCapPdfReport {
             'Sum of squares',
             _f(d.sumDx2, 0),
             'mm²',
-            'his C66: identical both ways, the group is symmetric',
+            'identical both ways, the group is symmetric',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -199,7 +200,7 @@ class PileCapPdfReport {
             'Q max / Q min',
             '${_f(d.qMax, 1)} / ${_f(d.qMin, 1)}',
             'kN',
-            'his C68, C69: rigid distribution, every pile equal',
+            'rigid distribution, every pile equal',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -207,17 +208,17 @@ class PileCapPdfReport {
             'Q max / Q allowable',
             _f(d.pileRatio, 3),
             '',
-            'his C71',
+            'Q max against the pile capacity',
             d.pileRatio <= 1 ? 'WITHIN' : 'OVER',
           ),
         ]),
-        ReportShell.section(f, 'PUNCHING AT THE COLUMN, HIS BLOCK 4', [
+        ReportShell.section(f, 'PUNCHING AT THE COLUMN', [
           ReportShell.row(
             f,
             'Perimeter b_o',
             _f(d.criticalPerimeter, 0),
             'mm',
-            'his C78: 2(b+h) + 4d, sharp corners, Fig 4-13',
+            '2(b+h) + 4d, sharp corners, Fig 4-13',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -225,7 +226,7 @@ class PileCapPdfReport {
             'Piles deducted',
             _f(d.pilesDeducted, 4),
             'no.',
-            'his C79: the taper runs over one pile diameter at d/2',
+            'the taper runs over one pile diameter at d/2',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -233,7 +234,7 @@ class PileCapPdfReport {
             'Q_up',
             _f(d.qUpColumn, 2),
             'kN',
-            'his C80: Pu less the piles inside the perimeter',
+            'Pu less the piles inside the perimeter',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -241,7 +242,7 @@ class PileCapPdfReport {
             'q_up',
             _f(d.qUpColumnStress, 4),
             'N/mm²',
-            'his C81',
+            'Q_up over b_o d',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -249,7 +250,7 @@ class PileCapPdfReport {
             'q_cup 4-46-a',
             _f(d.qCupA, 3),
             'N/mm²',
-            'his C85',
+            'cl 4-46-a',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -257,7 +258,7 @@ class PileCapPdfReport {
             'q_cup 4-46-b',
             _f(d.qCupB, 3),
             'N/mm²',
-            'his C86',
+            'cl 4-46-b',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -265,7 +266,7 @@ class PileCapPdfReport {
             'q_cup 4-46-c',
             _f(d.qCupCap, 3),
             'N/mm²',
-            'his C87',
+            'cl 4-46-c',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -273,7 +274,7 @@ class PileCapPdfReport {
             'q_cup adopted',
             _f(d.qCup, 3),
             'N/mm²',
-            'his C88: the lesser of the three; λs ${_f(d.lambdaS, 4)} in C82 and q_umax ${_f(d.qUMax, 3)} in C121',
+            'the lesser of the three; λs ${_f(d.lambdaS, 4)} and q_umax ${_f(d.qUMax, 3)}',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -281,109 +282,105 @@ class PileCapPdfReport {
             'q_up / q_cup',
             _f(d.punchingRatio, 4),
             '',
-            'his C89',
+            'demand over capacity',
             d.punchingOk ? 'WITHIN' : 'OVER',
           ),
         ]),
-        ReportShell.section(
-          f,
-          'PUNCHING AT THE PILE AND ONE-WAY SHEAR, HIS BLOCKS 5 AND 6',
-          [
-            ReportShell.row(
-              f,
-              'Perimeter at the pile',
-              _f(d.pilePerimeter, 1),
-              'mm',
-              'his C95: π(φ + d)',
-              'ARITHMETIC',
-            ),
-            ReportShell.row(
-              f,
-              'q_up at the pile',
-              _f(d.qUpPileStress, 4),
-              'N/mm²',
-              'his C96: Q max over b_o d',
-              'ARITHMETIC',
-            ),
-            ReportShell.row(
-              f,
-              'q_cup 4-46-a at the pile',
-              _f(d.qCupPileA, 3),
-              'N/mm²',
-              'his C97: the first of the three, computed and not printed until now',
-              'ARITHMETIC',
-            ),
-            ReportShell.row(
-              f,
-              'q_cup at the pile',
-              _f(d.qCupPile, 3),
-              'N/mm²',
-              'his C97 to C100: the 4-46-c cap governs again',
-              'ARITHMETIC',
-            ),
-            ReportShell.row(
-              f,
-              'q_up / q_cup at the pile',
-              _f(d.pilePunchingRatio, 4),
-              '',
-              'his C101',
-              d.pilePunchingRatio <= 1 ? 'WITHIN' : 'OVER',
-            ),
-            ReportShell.row(
-              f,
-              'Shear section right / left',
-              '${_f(d.shearSectionRight, 0)} / ${_f(d.shearSectionLeft, 0)}',
-              'mm',
-              'his C106, C107: d from the column face',
-              'ARITHMETIC',
-            ),
-            ReportShell.row(
-              f,
-              'Q at the governing section',
-              _f(d.shearX, 0),
-              'kN',
-              'his C110: three piles beyond the section',
-              'ARITHMETIC',
-            ),
-            ReportShell.row(
-              f,
-              'q_u',
-              _f(d.shearStressX, 4),
-              'N/mm²',
-              'his C112',
-              'ARITHMETIC',
-            ),
-            ReportShell.row(
-              f,
-              'q_cu',
-              _f(d.qCu, 4),
-              'N/mm²',
-              'his C120: 0.16 sqrt(fcu/γc), cl 4-29 via 6-7-2-3-1',
-              'ARITHMETIC',
-            ),
-            ReportShell.row(
-              f,
-              'Ratio, x / y',
-              '${_f(d.shearRatioX, 4)} / ${_f(d.shearRatioY, 4)}',
-              '',
-              'his C122, C123',
-              d.shearOk ? 'WITHIN' : 'OVER',
-            ),
-          ],
-        ),
+        ReportShell.section(f, 'PUNCHING AT THE PILE AND ONE-WAY SHEAR', [
+          ReportShell.row(
+            f,
+            'Perimeter at the pile',
+            _f(d.pilePerimeter, 1),
+            'mm',
+            'π(φ + d)',
+            'ARITHMETIC',
+          ),
+          ReportShell.row(
+            f,
+            'q_up at the pile',
+            _f(d.qUpPileStress, 4),
+            'N/mm²',
+            'Q max over b_o d',
+            'ARITHMETIC',
+          ),
+          ReportShell.row(
+            f,
+            'q_cup 4-46-a at the pile',
+            _f(d.qCupPileA, 3),
+            'N/mm²',
+            'the first of the three, computed and not printed until now',
+            'ARITHMETIC',
+          ),
+          ReportShell.row(
+            f,
+            'q_cup at the pile',
+            _f(d.qCupPile, 3),
+            'N/mm²',
+            'the 4-46-c cap governs again',
+            'ARITHMETIC',
+          ),
+          ReportShell.row(
+            f,
+            'q_up / q_cup at the pile',
+            _f(d.pilePunchingRatio, 4),
+            '',
+            'demand over capacity',
+            d.pilePunchingRatio <= 1 ? 'WITHIN' : 'OVER',
+          ),
+          ReportShell.row(
+            f,
+            'Shear section right / left',
+            '${_f(d.shearSectionRight, 0)} / ${_f(d.shearSectionLeft, 0)}',
+            'mm',
+            'd from the column face',
+            'ARITHMETIC',
+          ),
+          ReportShell.row(
+            f,
+            'Q at the governing section',
+            _f(d.shearX, 0),
+            'kN',
+            'three piles beyond the section',
+            'ARITHMETIC',
+          ),
+          ReportShell.row(
+            f,
+            'q_u',
+            _f(d.shearStressX, 4),
+            'N/mm²',
+            'Q at the section over b d',
+            'ARITHMETIC',
+          ),
+          ReportShell.row(
+            f,
+            'q_cu',
+            _f(d.qCu, 4),
+            'N/mm²',
+            '0.16 sqrt(fcu/γc), cl 4-29 via 6-7-2-3-1',
+            'ARITHMETIC',
+          ),
+          ReportShell.row(
+            f,
+            'Ratio, x / y',
+            '${_f(d.shearRatioX, 4)} / ${_f(d.shearRatioY, 4)}',
+            '',
+            'q_u against q_cu, each way',
+            d.shearOk ? 'WITHIN' : 'OVER',
+          ),
+        ]),
       ],
       showDrawing: false,
       drawing: (height) => pw.SizedBox(height: height),
       note:
-          'Every figure here is one of his cells, computed by the app engine and printed beside the cell '
-          'it is checked against. The reactions are a rigid distribution: the cap and the soil are not in '
-          'the calculation, as his C73 says. The punching perimeter is the sharp corner 2(b+h) + 4d of '
+          'Every figure here is computed by the app engine, and each row names where its number comes '
+          'from. The reactions are a rigid distribution: the cap and the soil are not in '
+          'the calculation. The punching perimeter is the sharp corner 2(b+h) + 4d of '
           'Fig 4-13. $geoNote',
     );
   }
 
   /// Page two: the steel, the crack check that governs it, and the loop over
-  /// every diameter in his library that lands on the adopted bar.
+  /// every diameter in the bar library that lands on the adopted bar.
   pw.Page steelPage(
     ReportFonts f,
     pw.Document doc, {
@@ -409,16 +406,16 @@ class PileCapPdfReport {
           'Adopted',
           '${d.barsX} φ${_f(d.i.bottomBarMm, 0)} at ${_f(d.spacingX, 1)} mm',
         ),
-        ('Status', 'his sheet: REVIEW'),
+        ('Status', 'REVIEW'),
       ],
       flow: [
-        ReportShell.section(f, 'FLEXURE, HIS BLOCK 7', [
+        ReportShell.section(f, 'FLEXURE', [
           ReportShell.row(
             f,
             'Moment at the face, x',
             _f(d.momentX, 0),
             'kN·m',
-            'his C131',
+            'pile reaction times the arm to the column face',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -426,7 +423,7 @@ class PileCapPdfReport {
             'Moment at the face, y',
             _f(d.momentY, 0),
             'kN·m',
-            'his C134',
+            'pile reaction times the arm to the column face',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -434,7 +431,7 @@ class PileCapPdfReport {
             'As required, x',
             _f(d.asX, 0),
             'mm²',
-            'his C137: k ${_f(d.k, 1)} N/mm², d ${_f(d.flexureDepth, 0)} mm',
+            'k ${_f(d.k, 1)} N/mm², d ${_f(d.flexureDepth, 0)} mm',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -442,7 +439,7 @@ class PileCapPdfReport {
             'As required, y',
             _f(d.asY, 0),
             'mm²',
-            'his C138',
+            'M over fy 0.9 d',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -450,7 +447,7 @@ class PileCapPdfReport {
             'Mu,max, x',
             _f(d.muMaxX, 0),
             'kN·m',
-            'his C140: Rmax ${_f(d.rMax, 3)} from Table 4-1 at fy ${_f(d.i.fy, 0)}',
+            'Rmax ${_f(d.rMax, 3)} from Table 4-1 at fy ${_f(d.i.fy, 0)}',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -458,7 +455,7 @@ class PileCapPdfReport {
             'Mu,max, y',
             _f(d.muMaxY, 0),
             'kN·m',
-            'his C141',
+            'Rmax from Table 4-1 at fy',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -466,7 +463,7 @@ class PileCapPdfReport {
             'Bars, x',
             '${d.barsX} φ${_f(d.i.bottomBarMm, 0)}',
             'no.',
-            'his C142, C144: at ${_f(d.spacingX, 1)} mm centres',
+            'at ${_f(d.spacingX, 1)} mm centres',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -474,7 +471,7 @@ class PileCapPdfReport {
             'Bars, y',
             '${d.barsY} φ${_f(d.i.bottomBarMm, 0)}',
             'no.',
-            'his C143, C145: at ${_f(d.spacingY, 1)} mm centres',
+            'at ${_f(d.spacingY, 1)} mm centres',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -482,7 +479,7 @@ class PileCapPdfReport {
             'Minimum steel',
             _f(d.asMinPerM, 0),
             'mm²/m',
-            'his C237: 0.15 percent of Ac at fcu 30',
+            '0.15 percent of Ac at fcu 30',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -490,7 +487,7 @@ class PileCapPdfReport {
             'Strip minimum',
             _f(d.stripMinPerM, 0),
             'mm²/m',
-            'his C166: 5 φ12 per metre',
+            '5 φ12 per metre',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -498,18 +495,18 @@ class PileCapPdfReport {
             'Clear spacing',
             _f(d.spacingX - d.i.bottomBarMm, 1),
             'mm',
-            'his floor is the greater of the bar and 1.5 x the 20 mm aggregate, '
+            'the floor is the greater of the bar and 1.5 x the 20 mm aggregate, '
                 '${_f(d.i.bottomBarMm > 1.5 * d.i.maxAggregateMm ? d.i.bottomBarMm : 1.5 * d.i.maxAggregateMm, 0)} mm; no maximum applies',
             d.clearSpacingOk ? 'WITHIN' : 'REVIEW',
           ),
         ]),
-        ReportShell.section(f, 'CRACKING, HIS BLOCK 11', [
+        ReportShell.section(f, 'CRACKING', [
           ReportShell.row(
             f,
             'Crack steel, x / y',
             '${_f(d.asCrackX, 0)} / ${_f(d.asCrackY, 0)}',
             'mm²',
-            'his C265 computes x only; the app computes both directions and the cap is square',
+            'x from the cracked section; both directions are computed and the cap is square',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -525,7 +522,7 @@ class PileCapPdfReport {
             'As provided per metre',
             _f(d.asPerMetre, 0),
             'mm²/m',
-            'his C181: ${d.barsX} bars over ${_f(d.i.lengthMm, 0)} mm',
+            '${d.barsX} bars over ${_f(d.i.lengthMm, 0)} mm',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -533,7 +530,7 @@ class PileCapPdfReport {
             'A_cef',
             _f(d.aCef, 0),
             'mm²/m',
-            'his C182: measured from the bar centre, cover plus half a bar',
+            'measured from the bar centre, cover plus half a bar',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -541,7 +538,7 @@ class PileCapPdfReport {
             'rho_r',
             _f(d.rhoR, 5),
             '',
-            'his C183',
+            'As over A_cef',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -549,7 +546,7 @@ class PileCapPdfReport {
             's_rm',
             _f(d.sRm, 1),
             'mm',
-            'his C184: 50 + 0.25 k1 k2 φ / rho, Eq 4-84',
+            '50 + 0.25 k1 k2 φ / rho, Eq 4-84',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -557,7 +554,7 @@ class PileCapPdfReport {
             'Service moment',
             _f(d.momentService, 0),
             'kN·m',
-            'his C185: M over 1.4, and the 1.4 is his assumption',
+            'M over 1.4; the 1.4 is an assumption, not a code factor',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -565,7 +562,7 @@ class PileCapPdfReport {
             'f_s',
             _f(d.fs, 1),
             'N/mm²',
-            'his C186: M over As 0.9 d',
+            'M over As 0.9 d',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -573,7 +570,7 @@ class PileCapPdfReport {
             'w_k',
             _f(d.wk, 3),
             'mm',
-            'his C188: beta 1.7, Eq 4-83',
+            'beta 1.7, Eq 4-83',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -581,11 +578,11 @@ class PileCapPdfReport {
             'w_k / w_max',
             _f(d.crackRatio, 3),
             '',
-            'his C189 against Table 4-12, exposure class ${_f(d.i.exposureWmaxMm, 2)} mm',
+            'against Table 4-12, exposure class ${_f(d.i.exposureWmaxMm, 2)} mm',
             d.crackOk ? 'WITHIN' : 'OVER',
           ),
         ]),
-        ReportShell.section(f, 'DIAMETER LOOP, HIS BLOCK, C277 TO C280', [
+        ReportShell.section(f, 'DIAMETER LOOP', [
           for (final o in d.barOptions())
             ReportShell.row(
               f,
@@ -608,11 +605,11 @@ class PileCapPdfReport {
           'The crack check is the tightest number on this sheet and it is what decides the bar size: '
           'w_k ${_f(d.wk, 3)} mm against a ${_f(d.i.exposureWmaxMm, 2)} mm limit, a ratio of '
           '${_f(d.crackRatio, 3)}. The loop above is the path to that number, not only its result: every '
-          'diameter in his library, what the crack check and the flexure check ask of each, the bars and '
+          'diameter in the bar library, what the crack check and the flexure check ask of each, the bars and '
           'the spacing it lands on, its w_k, and whether it clears the clear-spacing floor and the '
-          'anchorage length. φ16 and φ20 both pass the crack check, and φ16 is the automatic choice his '
-          'sheet makes; his cap is reinforced with φ20 because the automatic switch is off in C45, and his '
-          'C284 says so. The app keeps his φ20 so the sheet stays his. $geoNote',
+          'anchorage length. φ16 and φ20 both pass the crack check, and φ16 is what the loop would choose '
+          'on its own; the bar on this cap is φ20, which is the engineer\'s input, not a result of the '
+          'loop. $geoNote',
     );
   }
 
@@ -643,13 +640,13 @@ class PileCapPdfReport {
         ('Status', 'REVIEW'),
       ],
       flow: [
-        ReportShell.section(f, 'STRUT AND TIE, HIS BLOCK 8', [
+        ReportShell.section(f, 'STRUT AND TIE', [
           ReportShell.row(
             f,
             'Strut arm',
             _f(d.strutArm, 0),
             'mm',
-            'his C152: from the column face to the governing pile',
+            'from the column face to the governing pile',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -657,7 +654,7 @@ class PileCapPdfReport {
             'tan θ',
             _f(d.tanTheta, 3),
             '',
-            'his C153: d over the arm; θ = ${_f(d.thetaDeg, 1)}°',
+            'd over the arm; θ = ${_f(d.thetaDeg, 1)}°',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -665,7 +662,7 @@ class PileCapPdfReport {
             'Tie force T',
             _f(d.tensionKn, 0),
             'kN',
-            'his C155: Q max over tan θ',
+            'Q max over tan θ',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -673,7 +670,7 @@ class PileCapPdfReport {
             'Strut force C',
             _f(d.compressionKn, 0),
             'kN',
-            'his C156: Q max over sin θ',
+            'Q max over sin θ',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -686,13 +683,13 @@ class PileCapPdfReport {
             'REVIEW',
           ),
         ]),
-        ReportShell.section(f, 'BEARING AND ANCHORAGE, HIS BLOCKS 9 AND 10', [
+        ReportShell.section(f, 'BEARING AND ANCHORAGE', [
           ReportShell.row(
             f,
             'Bearing area',
             _f(d.bearingArea, 0),
             'mm²',
-            'his C161: the column footprint',
+            'the column footprint',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -700,7 +697,7 @@ class PileCapPdfReport {
             'Bearing factor',
             _f(d.bearingFactor, 0),
             '',
-            'his C162: sqrt(A2/A1) capped at 2',
+            'sqrt(A2/A1) capped at 2',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -708,7 +705,7 @@ class PileCapPdfReport {
             'P bearing',
             _f(d.bearingCapacityKn, 0),
             'kN',
-            'his C163, cl 4-2-4-1; Pu ${_f(d.i.puKn, 0)} kN, ratio ${_f(d.bearingRatio, 3)}',
+            'cl 4-2-4-1; Pu ${_f(d.i.puKn, 0)} kN, ratio ${_f(d.bearingRatio, 3)}',
             d.bearingOk ? 'WITHIN' : 'OVER',
           ),
           ReportShell.row(
@@ -716,7 +713,7 @@ class PileCapPdfReport {
             'f_bu',
             _f(d.fBu, 3),
             'N/mm²',
-            'his C170, Eq 4-67',
+            'Eq 4-67',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -724,7 +721,7 @@ class PileCapPdfReport {
             'L_d',
             _f(d.ld, 0),
             'mm',
-            'his C171, Eq 4-66; the minimum is 40 φ = ${_f(d.ldMin, 0)} mm',
+            'Eq 4-66; the minimum is 40 φ = ${_f(d.ldMin, 0)} mm',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -732,7 +729,7 @@ class PileCapPdfReport {
             'L_d available',
             _f(d.availableAnchorage, 0),
             'mm',
-            'his C174: column face to cap edge less cover; ratio ${_f(d.anchorageRatio, 3)}',
+            'column face to cap edge less cover; ratio ${_f(d.anchorageRatio, 3)}',
             d.anchorageOk ? 'WITHIN' : 'OVER',
           ),
         ]),
@@ -742,7 +739,7 @@ class PileCapPdfReport {
             'Bottom steel',
             _f(d.steelBottomKg, 0),
             'kg',
-            'his C287: ${d.barsX} φ${_f(d.i.bottomBarMm, 0)} each way',
+            '${d.barsX} φ${_f(d.i.bottomBarMm, 0)} each way',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -750,7 +747,7 @@ class PileCapPdfReport {
             'Top steel',
             _f(d.steelTopKg, 0),
             'kg',
-            'his C288: 39 φ${_f(d.i.topBarMm, 0)} each way',
+            '39 φ${_f(d.i.topBarMm, 0)} each way',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -758,7 +755,7 @@ class PileCapPdfReport {
             'Concrete',
             _f(d.concreteM3, 1),
             'm³',
-            'his C290',
+            'the plan size and the depth, less the lean',
             'ARITHMETIC',
           ),
           ReportShell.row(
@@ -766,11 +763,11 @@ class PileCapPdfReport {
             'Formwork',
             _f(d.formworkM2, 1),
             'm²',
-            'his C291',
+            'the sides and the soffit',
             'ARITHMETIC',
           ),
         ]),
-        ReportShell.section(f, 'STATUS AND OPEN ITEMS, HIS BLOCK 13', [
+        ReportShell.section(f, 'STATUS AND OPEN ITEMS', [
           ReportShell.row(f, 'Status', 'REVIEW', '', statusLine, 'REVIEW'),
           ReportShell.row(
             f,
@@ -823,9 +820,10 @@ class PileCapPdfReport {
           ReportShell.row(
             f,
             'Service-load factor',
-            '1.4, his',
+            '1.4',
             '',
-            'the crack check uses M / 1.4 and the f_r term is omitted, which is conservative',
+            'the crack check uses M / 1.4 and the f_r term is omitted, which is conservative; '
+                'the 1.4 is an assumption, not a code factor',
             'REVIEW',
           ),
         ]),
@@ -833,10 +831,10 @@ class PileCapPdfReport {
       showDrawing: false,
       drawing: (height) => pw.SizedBox(height: height),
       note:
-          'His own status cell reads REVIEW and his sheet lists its limits in a block of its own. This '
-          'page names the ones that are real limits on the result, one row each, rather than repeating his '
-          'count: a reader can act on a named gap and cannot act on a number. Nothing on this page is an '
-          'app assumption except the 1.4 service factor, which is his and is marked as his. $geoNote',
+          'The status is REVIEW, and the limits behind it are listed here one row each: a reader can '
+          'act on a named gap and cannot act on a number. Nothing on this page is an app assumption '
+          'except the 1.4 service factor, which is marked as an assumption and not as a code factor. '
+          '$geoNote',
     );
   }
 }
