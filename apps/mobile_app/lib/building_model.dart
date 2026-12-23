@@ -140,6 +140,8 @@ class BuildingModel {
     this.columnSideM = 0.50,
     this.beamWidthM = 0.25,
     this.slabThicknessM = 0.14,
+    this.stairI,
+    this.stairJ,
     this.walls,
     this.footings,
   }) : xSpans = xSpans ?? const [5, 5, 5],
@@ -210,6 +212,32 @@ class BuildingModel {
   /// The slab thickness, his to set. It opens on the 140 mm his 3D summary
   /// block states.
   final double slabThicknessM;
+
+  /// The bay he marked for the stair, by its two grid indices. Null when he has
+  /// marked none: a drawing shows what is here and says so when it is not.
+  ///
+  /// The stair is his. The app places none, and the drawing shows the opening
+  /// where he put it - not a stair the app designed.
+  final int? stairI;
+  final int? stairJ;
+
+  /// True when the mark names a bay this grid actually has.
+  bool get hasStair =>
+      stairI != null &&
+      stairJ != null &&
+      stairI! >= 0 &&
+      stairJ! >= 0 &&
+      stairI! < xSpans.length &&
+      stairJ! < ySpans.length;
+
+  /// The marked bay in plan, in metres: (x0, y0, x1, y1). Null when he marked
+  /// no bay, or marked one this grid does not have.
+  (double, double, double, double)? get stairBayM {
+    if (!hasStair) return null;
+    final xs = xLines, ys = yLines;
+    final i = stairI!, j = stairJ!;
+    return (xs[i], ys[j], xs[i + 1], ys[j + 1]);
+  }
 
   /// How many floors the building has, and how tall each one is. His file
   /// states five floors and 15.5 m overall.

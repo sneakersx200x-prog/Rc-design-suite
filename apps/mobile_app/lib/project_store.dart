@@ -24,9 +24,11 @@ import 'storage/project_files.dart';
 
 /// Bumped when the project's own shape changes. Version 2 adds the per-storey
 /// height list and the three section inputs (column side, beam width, slab
-/// thickness). A version 1 file is read, not refused: [_migrate] fills the list
-/// from the single storey height it holds, which is the same building.
-const int kSchemaVersion = 2;
+/// thickness); version 3 adds the bay he marked for the stair. Older files are
+/// read, not refused: [_migrate] fills the height list from the single storey
+/// height a version 1 file holds, and a file from before the stair simply has
+/// no stair - nothing is invented for it.
+const int kSchemaVersion = 3;
 
 /// The model the numbers in a project were computed with. Bumped whenever a
 /// change moves a computed number, so a project saved by an older model can say
@@ -118,7 +120,7 @@ class Project {
       });
     }
     final src = json['source'];
-    _migrate(modules, schema as int);
+    _migrate(modules, schema);
     return Project(
       name: (json['name'] as String?) ?? 'مشروع',
       // A file written before the tag existed is from the first model, and it

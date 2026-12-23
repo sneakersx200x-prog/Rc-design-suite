@@ -161,6 +161,12 @@ class AppState {
         columnSideM: p.number('model', 'columnSideM', 0.50),
         beamWidthM: p.number('model', 'beamWidthM', 0.25),
         slabThicknessM: p.number('model', 'slabThicknessM', 0.14),
+        stairI: p.numbers('model', 'stair', const []).length == 2
+            ? p.numbers('model', 'stair', const [])[0].round()
+            : null,
+        stairJ: p.numbers('model', 'stair', const []).length == 2
+            ? p.numbers('model', 'stair', const [])[1].round()
+            : null,
         designLoadKnm2: p.number('model', 'designLoadKnm2', 12.853),
       ),
     );
@@ -180,6 +186,8 @@ class AppState {
     columnSideM: m.columnSideM,
     beamWidthM: m.beamWidthM,
     slabThicknessM: m.slabThicknessM,
+    stairI: m.stairI,
+    stairJ: m.stairJ,
     walls: m.walls,
     footings: modelFootings(m, FootingsProject.shared.design()),
   );
@@ -193,6 +201,7 @@ class AppState {
     required double storeyHeightM,
     required double designLoadKnm2,
     List<double>? storeyHeights,
+    List<double>? stair,
     double? columnSideM,
     double? beamWidthM,
     double? slabThicknessM,
@@ -210,6 +219,9 @@ class AppState {
       'storeyHeights',
       storeyHeights ?? List<double>.filled(floors, storeyHeightM),
     );
+    // The bay he marked for the stair, as the two grid indices. An empty list
+    // means he cleared it: no stair, and no opening drawn.
+    if (stair != null) p.setValue('model', 'stair', stair);
     if (columnSideM != null) p.setValue('model', 'columnSideM', columnSideM);
     if (beamWidthM != null) p.setValue('model', 'beamWidthM', beamWidthM);
     if (slabThicknessM != null) {

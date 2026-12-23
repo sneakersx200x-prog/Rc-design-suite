@@ -63,6 +63,7 @@ class _PlanScreenState extends State<PlanScreen> {
     _y = [for (final v in m.ySpans) TextEditingController(text: _fmt(v))];
     _floors = TextEditingController(text: '${m.floors}');
     _storey = TextEditingController(text: _fmt(m.storeyHeightM));
+    if (m.hasStair) _stair = (m.stairI!, m.stairJ!);
     _columnSide = TextEditingController(text: _fmt(m.columnSideM * 1000));
     _beamWidth = TextEditingController(text: _fmt(m.beamWidthM * 1000));
     _slabThickness = TextEditingController(
@@ -315,7 +316,27 @@ class _PlanScreenState extends State<PlanScreen> {
           final k = '$i,$j';
           _off.contains(k) ? _off.remove(k) : _off.add(k);
         }),
-        onTapBay: (i, j) => setState(() => _stair = (i, j)),
+        onTapBay: (i, j) => setState(() {
+          // The bay he marks is part of the project, not a decoration of this
+          // screen: it is saved, and the drawing shows an opening there. Tapping
+          // the same bay again takes the mark off, because a mark he cannot undo
+          // is worse than no mark.
+          final same = _stair == (i, j);
+          _stair = same ? null : (i, j);
+          AppState.instance.setGeometry(
+            xSpans: _model.xSpans,
+            ySpans: _model.ySpans,
+            floors: _model.floors,
+            storeyHeightM: _model.storeyHeightM,
+            designLoadKnm2: _model.designLoadKnm2,
+            stair: _stair == null
+                ? const <double>[]
+                : <double>[
+                    _stair!.$1.toDouble(),
+                    _stair!.$2.toDouble(),
+                  ],
+          );
+        }),
       ),
       const SizedBox(height: 8),
       Row(

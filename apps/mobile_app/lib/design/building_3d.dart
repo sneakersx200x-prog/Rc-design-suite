@@ -112,6 +112,14 @@ class BuildingPlan {
 
   List<PlanRect> get rects => [footprint];
 
+  /// The bay he marked for the stair, as a rectangle, or null when he marked
+  /// none. This is the only opening in the slabs, and it is his.
+  PlanRect? get stairVoid {
+    final b = model.stairBayM;
+    if (b == null) return null;
+    return PlanRect(b.$1, b.$2, b.$3, b.$4);
+  }
+
   bool inPlan(double x, double y) => rects.any((r) => r.contains(x, y));
 
   /// The union's outline, as segments in plan. Each rectangle edge is broken at
@@ -203,6 +211,18 @@ List<Offset> projectedOutline(BuildingModel model, {double yaw = 0.0}) {
   return (width: maxX - minX, height: maxY - minY);
 }
 
+/// Split a rectangle around a hole into the pieces that remain, so a slab with
+/// an opening is drawn as slab and not as slab with a transparent square.
+List<PlanRect> _withHole(PlanRect r, PlanRect hole) {
+  if (!r.containsRect(hole)) return [r];
+  return [
+    PlanRect(r.x0, r.y0, r.x1, hole.y0),
+    PlanRect(r.x0, hole.y1, r.x1, r.y1),
+    PlanRect(r.x0, hole.y0, hole.x0, hole.y1),
+    PlanRect(hole.x1, hole.y0, r.x1, hole.y1),
+  ].where((p) => p.w > 1e-6 && p.d > 1e-6).toList();
+}
+
 /// Every box the picture is made of.
 ///
 /// [cutY] is the section plane: everything in front of it is taken away and the
@@ -235,9 +255,17 @@ List<B3Box> buildBuildingBoxes(
     final below = f == 0 ? 0.0 : levels[f - 1];
 
     // One slab per storey, over the footprint he entered: every square metre of
-    // his floor is drawn, and no square metre he did not enter is.
+    // his floor is drawn, and no square metre he did not enter is. The bay he
+    // marked for the stair is the one opening in it - the stairwell, where the
+    // flight he designs will run, and the edge of the landing that surrounds it.
     final r = plan.footprint;
-    out.add(B3Box('slab', r.x0, r.x1, r.y0, r.y1, soffit, top));
+    final void_ = plan.stairVoid;
+    final pieces = void_ == null ? [r] : _withHole(r, void_);
+    for (final piece in pieces) {
+      out.add(
+        B3Box('slab', piece.x0, piece.x1, piece.y0, piece.y1, soffit, top),
+      );
+    }
 
     // Columns at every grid intersection that falls inside the plan.
     for (final x in model.xLines) {

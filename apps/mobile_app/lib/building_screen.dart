@@ -399,9 +399,15 @@ class _BuildingModelViewState extends State<BuildingModelView> {
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
         child: Text(
           tr(
-            'Nothing is removed from the model and nothing is added to it: '
-            'every column, beam and floor you entered is drawn where you put '
-            'it, and no element you did not enter is drawn.',
+            _model.hasStair
+                ? 'Nothing is removed from the model and nothing is added to '
+                      'it: every column, beam and floor you entered is drawn '
+                      'where you put it, with the opening in the bay you marked '
+                      'for the stair.'
+                : 'Nothing is removed from the model and nothing is added to '
+                      'it: every column, beam and floor you entered is drawn '
+                      'where you put it. No bay is marked for the stair, so no '
+                      'opening is drawn.',
           ),
           textAlign: TextAlign.start,
           style: TextStyle(
