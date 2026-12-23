@@ -79,11 +79,53 @@ class _LevelsScreenState extends State<LevelsScreen> {
 
   Levels get _levels => AppState.instance.levels;
 
+  /// The top of the footing, footing by footing.
+  ///
+  /// The schedule above prints one "Top of footing" line, built from the
+  /// deepest footing the project holds. That is the right number only while
+  /// every footing is the same thickness. As soon as they differ, the deepest
+  /// one is not the others' level, so this block names each footing and prints
+  /// the level that belongs to it, from its own thickness. Where they are all
+  /// the same it says so once instead of repeating one number twelve times.
+  List<Widget> _footingTops(Levels l) {
+    final rows = AppState.instance.footingsForTable();
+    if (rows.isEmpty) return const [];
+    final tops = <String, double?>{
+      for (final r in rows) r.$1: l.topOfFootingFor(r.$2 / 1000.0),
+    };
+    final distinct = tops.values.toSet();
+    final same = distinct.length == 1 && distinct.first != null;
+    if (same) {
+      final first = rows.first;
+      return [
+        const SectionLabel('Top of footing, footing by footing', trailing: 'OWN ENGINE'),
+        SheetValue(
+          label: 'All ${rows.length} footings',
+          value: levelText(distinct.first),
+          unit: 'm',
+          source: 'every one of them '
+              '${first.$2.toStringAsFixed(0)} mm thick, so one level serves them all',
+        ),
+      ];
+    }
+    return [
+      const SectionLabel('Top of footing, footing by footing', trailing: 'OWN ENGINE'),
+      for (final r in rows)
+        SheetValue(
+          label: r.$1,
+          value: levelText(tops[r.$1]),
+          unit: 'm',
+          source: 'bottom of footing + ${(r.$2 / 1000).toStringAsFixed(3)}',
+        ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = _levels;
     final rows = l.schedule();
     final checks = l.checks;
+    final footings = _footingTops(l);
     final failing = checks.where((c) => c.ok == false).length;
     final review = checks.where((c) => c.ok == null).length;
     final word = failing > 0
@@ -217,6 +259,8 @@ class _LevelsScreenState extends State<LevelsScreen> {
               source: r.source,
               valueColor: r.known ? null : context.palette.muted,
             ),
+          const SizedBox(height: 6),
+          ...footings,
           const SizedBox(height: 8),
           SheetValue(
             label: 'Dig below the natural ground',
