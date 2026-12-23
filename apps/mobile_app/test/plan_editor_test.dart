@@ -10,7 +10,6 @@ import 'app_frame.dart';
 // surface gives back, in metres, and check them against the pixels the finger
 // travelled: 5.00 m drawn has to be 5.00 m recorded.
 
-
 /// The surface at 20 m across and 15 m deep, which is 28 px to the metre at
 /// zoom 1: the ground fits the canvas exactly, and a metre is 28 pixels.
 Future<List<List<PlanDrawnLine>>> _pump(
