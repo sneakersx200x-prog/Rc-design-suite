@@ -436,6 +436,73 @@ class _PileCapScreenState extends State<PileCapScreen> {
   List<Widget> _inputs() {
     final i = input;
     return [
+      SectionLabel(tr('THE FOUNDATION'), trailing: tr('YOURS TO SET')),
+      const SizedBox(height: 6),
+      GestureDetector(
+        onTap: () => setState(() {
+          AppState.instance.setFoundationOnPiles(
+            !AppState.instance.foundationOnPiles,
+          );
+        }),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(8),
+            color: AppState.instance.foundationOnPiles
+                ? MColors.blue500.withValues(alpha: 0.16)
+                : context.palette.fill.withValues(alpha: 0.05),
+            border: Border.all(
+              color: AppState.instance.foundationOnPiles
+                  ? MColors.blue500
+                  : context.palette.hairline,
+            ),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                AppState.instance.foundationOnPiles
+                    ? Icons.check_box_outlined
+                    : Icons.check_box_outline_blank,
+                size: 16,
+                color: AppState.instance.foundationOnPiles
+                    ? MColors.blue500
+                    : context.palette.muted,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  tr('The footings in this project stand on these piles'),
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                    color: AppState.instance.foundationOnPiles
+                        ? MColors.blue500
+                        : context.palette.inkSoft,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      const SizedBox(height: 4),
+      Text(
+        tr(
+          'On, the load chain carries every footing through this many piles at '
+          'this capacity and shows each pile\'s share. Off, the footings bear on '
+          'the soil directly.',
+        ),
+        style: TextStyle(
+          fontFamily: 'Manrope',
+          fontFamilyFallback: const ['NotoSansArabic'],
+          fontSize: 9,
+          height: 1.4,
+          color: context.palette.muted,
+        ),
+      ),
+      const SizedBox(height: 12),
       SectionLabel(tr('THE CAP'), trailing: tr('the design follows these')),
       const SizedBox(height: 8),
       _inputCard(tr('PLAN'), [

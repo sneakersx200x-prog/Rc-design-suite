@@ -30,7 +30,7 @@ import 'building_model.dart';
 import 'continuous_beam.dart';
 import 'load_model.dart';
 
-enum ChainKind { panel, beam, column, footing, soil, selfWeight }
+enum ChainKind { panel, beam, column, footing, pile, soil, selfWeight }
 
 /// A hole in a floor: a skylight, a stair well, a duct. It takes its area out
 /// of the panel it sits in, and the load that would have stood on it never
@@ -186,6 +186,8 @@ class LoadChain {
     required this.selfWeightKN,
     this.beamWeightKN = 0,
     this.wallKN = 0,
+    this.pilesPerFooting = 0,
+    this.pileCapacityKN,
     this.loads,
     this.lineBalances = const [],
   });
@@ -217,6 +219,26 @@ class LoadChain {
   /// height at the wall's own weight per square metre. Zero when the project
   /// has no walls.
   final double wallKN;
+
+  /// How many piles stand under each footing, and what one pile may carry. Zero
+  /// and null are the ordinary footing-on-soil case.
+  final int pilesPerFooting;
+  final double? pileCapacityKN;
+
+  /// Every pile whose share is over the capacity it was given, with the share
+  /// and the capacity. Empty when no pile is over, and empty when no capacity
+  /// was given at all - a pile without a capacity is not a pile that passes.
+  List<(String, double, double)> get pilesOverCapacity {
+    final capacity = pileCapacityKN;
+    if (capacity == null || pilesPerFooting <= 0) return const [];
+    final out = <(String, double, double)>[];
+    for (final e in elements) {
+      if (e.kind != ChainKind.pile) continue;
+      final share = _sum([e.id]) / pilesPerFooting;
+      if (share > capacity + toleranceKN) out.add((e.id, share, capacity));
+    }
+    return out;
+  }
 
   /// The loads the areal figure is built from: the slab's self weight, the
   /// finishes, and the live load. Null when the chain was given only a total.
@@ -344,6 +366,16 @@ class LoadChain {
         source: 'each column\'s floors plus the column itself',
         kind: ChainSource.derived,
       ),
+      if (pilesPerFooting > 0)
+        ChainStage(
+          name: 'Piles',
+          perFloorKN: 0,
+          totalKN: soilTotalKN,
+          source:
+              '$pilesPerFooting under each footing, the same load through a '
+              'narrower point',
+          kind: ChainSource.derived,
+        ),
       ChainStage(
         name: 'Soil',
         perFloorKN: 0,
@@ -514,6 +546,14 @@ class LoadChain {
     /// reads like a wall that weighs nothing.
     double wallKnm2 = 0,
     double wallHeightM = 0,
+
+    /// How many piles stand under each footing, and what one pile is allowed to
+    /// carry. Zero piles means the footings bear on the soil directly, which is
+    /// the ordinary case; a null capacity means the geotechnical report has not
+    /// given one, and then the chain prints the share and refuses to call it
+    /// within capacity instead of comparing it to a number nobody wrote.
+    int pilesPerFooting = 0,
+    double? pileCapacityKN,
 
     /// Whether the beams' own weight is counted. On, and it is what the app
     /// does: a beam is a solid the column carries. Off is only for a caller
@@ -962,18 +1002,55 @@ class LoadChain {
       );
     }
 
-    // The soil, under every footing.
+    // The piles, when the footings stand on them: the same load, divided by
+    // the number of piles under that footing, and each pile's share is what the
+    // geotechnical report's capacity is checked against. The load does not
+    // change on the way through - a pile does not create load - it only arrives
+    // at the soil through a narrower point.
+    final pileOf = <String, String>{};
+    if (pilesPerFooting > 0) {
+      for (final f in placed.values) {
+        final footingId = 'F-${f.code}';
+        final load = links
+            .where((l) => l.to == footingId)
+            .fold(0.0, (a, l) => a + l.loadKN);
+        final each = load / pilesPerFooting;
+        final id = 'P-${f.code}';
+        pileOf[footingId] = id;
+        elements.add(
+          ChainElement(
+            id: id,
+            kind: ChainKind.pile,
+            label:
+                '${f.code} on $pilesPerFooting piles, ${_f(each)} kN each'
+                '${pileCapacityKN == null ? " (no capacity given)" : ""}',
+          ),
+        );
+        links.add(
+          ChainLink(
+            from: footingId,
+            to: id,
+            areaM2: 0,
+            loadKN: load,
+            basis: '$pilesPerFooting piles, ${_f(each)} kN each',
+          ),
+        );
+      }
+    }
+
+    // The soil, under every footing - or under its piles, when it has them.
     if (placed.isNotEmpty) {
       elements.add(
         const ChainElement(id: kSoil, kind: ChainKind.soil, label: 'Soil'),
       );
       for (final f in placed.values) {
+        final from = pileOf['F-${f.code}'] ?? 'F-${f.code}';
         final load = links
-            .where((l) => l.to == 'F-${f.code}')
+            .where((l) => l.to == from)
             .fold(0.0, (a, l) => a + l.loadKN);
         links.add(
           ChainLink(
-            from: 'F-${f.code}',
+            from: from,
             to: kSoil,
             areaM2: f.areaM2,
             loadKN: load,
@@ -997,6 +1074,8 @@ class LoadChain {
       selfWeightKN: selfWeight.values.fold(0.0, (a, b) => a + b),
       beamWeightKN: beamWeightTotal,
       wallKN: wallTotal,
+      pilesPerFooting: pilesPerFooting,
+      pileCapacityKN: pileCapacityKN,
       loads: loads,
       lineBalances: lineBalances,
     );

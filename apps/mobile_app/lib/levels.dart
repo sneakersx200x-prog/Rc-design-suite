@@ -342,15 +342,27 @@ class Levels {
                   'floor ${levelText(ffl)}',
       ),
     );
+    // The one closure a levels schedule has: the differences between the
+    // levels must add up to the difference between the ends. It was printed
+    // with a fixed "true" before, which is a check that cannot fail - the
+    // numbers were shown side by side and nobody compared them. Now the roof
+    // less the ground floor is compared to the sum of the storey heights, and
+    // a survey that does not close says so.
+    final roof = roofLevelM;
+    final sum = heightsM.fold(0.0, (a, b) => a + b);
+    final closes = ffl == null || roof == null
+        ? null
+        : ((roof - ffl) - sum).abs() <= 1e-9;
     out.add(
       LevelCheck(
         name: 'Storey heights add up to the roof',
-        ok: ffl == null ? null : true,
-        detail: ffl == null
+        ok: closes,
+        detail: ffl == null || roof == null
             ? 'no ground floor level'
-            : '${levelText(roofLevelM)} \u2212 ${levelText(ffl)} = '
-                  '${readingText(heightsM.fold(0.0, (a, b) => a + b))} m, the '
-                  'sum of the heights',
+            : '${levelText(roof)} \u2212 ${levelText(ffl)} = '
+                  '${readingText(roof - ffl)} m against the sum of the heights, '
+                  '${readingText(sum)} m'
+                  '${closes == true ? '' : ': the two do not agree'}',
       ),
     );
     return out;

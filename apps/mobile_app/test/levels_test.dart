@@ -6,6 +6,7 @@ import 'package:astruct/levels.dart';
 // engine: a test that asks the code what the code does proves nothing. The
 // numbers below are the ones on the screen.
 void main() {
+  _closureTests();
   Levels defaults({LevelsInput? input}) => Levels(
     input: input ?? const LevelsInput(),
     floors: 5,
@@ -141,5 +142,43 @@ void main() {
     expect(l.storeyLevelM(3), closeTo(22.215, 1e-9));
     // 22.215 - 0.16 = 22.055
     expect(l.soffitOfM(3), closeTo(22.055, 1e-9));
+  });
+}
+
+// The closure check is a check, not a caption.
+//
+// It printed "roof - ground floor = the sum of the heights" with a fixed pass
+// before: two numbers side by side and nothing comparing them. A survey that
+// does not close is exactly the input error this screen exists to catch, so the
+// check compares the two and can say no.
+void _closureTests() {
+  test('every storey sits its own height above the one below it', () {
+    final levels = Levels(
+      input: const LevelsInput(),
+      floors: 4,
+      heightsM: const [3.1, 2.9, 3.3, 3.0],
+      slabThicknessM: 0.14,
+      footingThicknessM: 0.714,
+    );
+    final ffl = levels.groundFloorM!;
+    expect(levels.storeyLevelM(1)! - ffl, closeTo(3.1, 1e-9));
+    for (var n = 1; n < 4; n++) {
+      expect(
+        levels.storeyLevelM(n + 1)! - levels.storeyLevelM(n)!,
+        closeTo(levels.heightsM[n], 1e-9),
+        reason: 'storey ${n + 1} is its own height above storey $n',
+      );
+    }
+    // And the ends agree with the sum of the steps: the closure the check
+    // prints.
+    expect(
+      levels.roofLevelM! - ffl,
+      closeTo(levels.heightsM.fold(0.0, (a, b) => a + b), 1e-9),
+    );
+    final check = levels.checks.firstWhere(
+      (c) => c.name == 'Storey heights add up to the roof',
+    );
+    expect(check.ok, isTrue);
+    expect(check.detail, contains('against the sum of the heights'));
   });
 }

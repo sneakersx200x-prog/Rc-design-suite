@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/widgets.dart';
 
 import 'load_model.dart';
+import 'pile_cap_project.dart';
 import 'load_chain.dart';
 import 'levels.dart';
 import 'loads_engine.dart';
@@ -345,6 +346,25 @@ class AppState {
 
   void setLoad(String key, double v) => touch('loads', key, v);
 
+  /// The piles under one cap, and what one pile may carry: the pile cap
+  /// screen's own inputs, read here so the chain and the cap cannot disagree.
+  int get pileCapPiles => PileCapProject.shared.input.pileCount;
+  double? get pileCapCapacityKN {
+    final c = PileCapProject.shared.input.pileCapacityKn;
+    return c > 0 ? c : null;
+  }
+
+  /// Whether this project's footings stand on piles.
+  ///
+  /// The pile cap screen designs one cap; a chain that put every footing on
+  /// nine piles because that screen says nine would be inventing a foundation
+  /// the engineer never chose. So the chain asks this switch, and the switch is
+  /// his: off, the footings bear on the soil directly.
+  bool get foundationOnPiles => number('foundations', 'onPiles', 0) > 0;
+
+  void setFoundationOnPiles(bool on) =>
+      touch('foundations', 'onPiles', on ? 1 : 0);
+
   /// The survey he entered: the benchmark, the backsight, the two readings the
   /// building's levels hang off, and how deep the footings found.
   ///
@@ -545,6 +565,12 @@ class AppState {
       // product. The height falls back to the levels when the input is zero.
       wallKnm2: loads.wallKnm2,
       wallHeightM: loads.wallHeightM > 0 ? loads.wallHeightM : clearHeight,
+      // The piles the pile cap screen designs, when this project stands on
+      // them. Its capacity is the geotechnical report's number; a cap screen
+      // with none leaves it null and the chain prints the share without
+      // claiming it is within a capacity nobody gave.
+      pilesPerFooting: foundationOnPiles ? pileCapPiles : 0,
+      pileCapacityKN: foundationOnPiles ? pileCapCapacityKN : null,
     );
   }
 
