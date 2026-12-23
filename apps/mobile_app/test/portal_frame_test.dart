@@ -253,6 +253,38 @@ void main() {
     expect(d.reason, contains('anchored'));
   });
 
+  test('the joint shear never prints as a negative demand', () {
+    final d = designPortalFrame(_input);
+    expect(d.joint.qUjhKN, greaterThanOrEqualTo(0));
+    // A very deep, stiff column takes a large shear of its own; the difference
+    // stops at zero rather than turning the joint's demand negative.
+    final deep = designPortalFrame(
+      _input.copyWith(columnDepthMm: 1400, columnWidthMm: 900),
+    );
+    expect(deep.joint.qUjhKN, greaterThanOrEqualTo(0));
+  });
+
+  test('the column carries a fix beside its own number', () {
+    final d = designPortalFrame(_input);
+    expect(d.columnFix.momentCapacityKNm, greaterThan(0));
+    expect(d.columnFix.axialCapacityAtDemandMomentKN, greaterThan(0));
+    expect(d.columnFix.trialFaceBars, _input.columnFaceBars + 1);
+    expect(d.columnFix.trialSideBars, _input.columnSideBars + 1);
+    // One more bar a face is not a smaller section: it cannot make it worse.
+    expect(
+      d.columnFix.trialUtilisation,
+      lessThanOrEqualTo(d.columnDemand.utilisation + 1e-9),
+    );
+  });
+
+  test('a cover under 2 phi is a review, with the two numbers', () {
+    final thin = designPortalFrame(_input.copyWith(coverMm: 20));
+    expect(thin.continuity.coverOk, isFalse);
+    expect(thin.verdict, 'REVIEW');
+    expect(thin.reason, contains('2 phi'));
+    expect(thin.reason, contains('20'));
+  });
+
   test('the beam and the column are the app\'s own designs', () {
     final d = designPortalFrame(_input);
     expect(d.beam.asPos, greaterThan(0));

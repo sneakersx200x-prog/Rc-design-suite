@@ -362,6 +362,36 @@ class PortalContinuityDesign {
   bool get anchored => beamTopAnchored && columnBarAnchored;
 }
 
+/// What would make the column work, when it does not.
+///
+/// A verdict that says FAIL and stops is not a verdict: the engineer is left
+/// with a red word and no next move. These are the moves, each with the number
+/// it produces - the capacity at the demand axial, the axial the section takes
+/// at the demand moment, and a trial ring with one more bar on each face.
+class PortalColumnFix {
+  const PortalColumnFix({
+    required this.momentCapacityKNm,
+    required this.axialCapacityAtDemandMomentKN,
+    required this.trialFaceBars,
+    required this.trialSideBars,
+    required this.trialUtilisation,
+  });
+
+  /// The largest moment the section carries at the demand axial, kN.m.
+  final double momentCapacityKNm;
+
+  /// The largest axial the section carries at the demand moment, kN.
+  final double axialCapacityAtDemandMomentKN;
+
+  /// The trial the fix runs: one more bar on each face of the ring.
+  final int trialFaceBars, trialSideBars;
+
+  /// The trial's utilisation. Below one means that ring carries the demand.
+  final double trialUtilisation;
+
+  bool get trialWorks => trialUtilisation <= 1.0;
+}
+
 /// The whole frame: analysis, two members, one joint, one cage.
 class PortalFrameDesign {
   const PortalFrameDesign({
@@ -370,6 +400,7 @@ class PortalFrameDesign {
     required this.beam,
     required this.columnDemand,
     required this.columnUtilisation,
+    required this.columnFix,
     required this.joint,
     required this.continuity,
     required this.verdict,
@@ -385,6 +416,10 @@ class PortalFrameDesign {
   final DemandReadout columnDemand;
   final double columnUtilisation;
 
+  /// What would make the column work, computed whether or not it fails, so the
+  /// screen can show the next move beside the number that is short.
+  final PortalColumnFix columnFix;
+
   final PortalJointDesign joint;
   final PortalContinuityDesign continuity;
 
@@ -398,6 +433,7 @@ PortalFrameDesign designPortalFrame(PortalFrameInput input) {
   final analysis = analysePortalFrame(input);
   final beam = _designBeam(input, analysis);
   final column = _checkColumn(input, analysis);
+  final columnFix = _columnFix(input, analysis, column);
   final joint = _designJoint(input, beam, analysis);
   final continuity = _designContinuity(input, beam);
 
@@ -421,6 +457,12 @@ PortalFrameDesign designPortalFrame(PortalFrameInput input) {
     reason =
         'the joint is not confined by the 0.75 condition of 6-6-2 item 7, so '
         'k_j is being read for a confined joint that the geometry does not give';
+  } else if (!continuity.coverOk) {
+    verdict = 'REVIEW';
+    reason =
+        'the cover is under 2 phi, 4-2-5-4-1: '
+        '${input.coverMm.toStringAsFixed(0)} mm against '
+        '${(2 * input.topBarMm).toStringAsFixed(0)} mm';
   } else if (!continuity.anchored) {
     verdict = 'REVIEW';
     reason =
@@ -433,6 +475,7 @@ PortalFrameDesign designPortalFrame(PortalFrameInput input) {
     beam: beam,
     columnDemand: column,
     columnUtilisation: column.utilisation,
+    columnFix: columnFix,
     joint: joint,
     continuity: continuity,
     verdict: verdict,
@@ -545,20 +588,56 @@ BeamResult _designBeam(PortalFrameInput input, PortalAnalysis a) => designBeam(
 );
 
 DemandReadout _checkColumn(PortalFrameInput input, PortalAnalysis a) {
-  final section = ColumnSectionInput(
-    depthMm: input.columnDepthMm,
-    widthMm: input.columnWidthMm,
-    dPrimeMm: input.coverMm + input.stirrupMm + input.columnBarMm / 2,
-    faceBars: input.columnFaceBars,
-    sideBars: input.columnSideBars,
-    barDiaMm: input.columnBarMm,
-    fcu: input.fcu,
-    fy: input.fy,
-  );
-  final curve = ColumnInteractionCurve.of(section);
+  final curve = ColumnInteractionCurve.of(_columnSection(input));
   final moment = math.max(a.columnTopMomentKNm, a.columnBaseMomentKNm);
   return curve.demandAt(moment, a.columnAxialKN);
 }
+
+PortalColumnFix _columnFix(
+  PortalFrameInput input,
+  PortalAnalysis a,
+  DemandReadout demand,
+) {
+  final moment = math.max(a.columnTopMomentKNm, a.columnBaseMomentKNm);
+  final section = _columnSection(input);
+  final curve = ColumnInteractionCurve.of(section);
+  final capacityMoment = curve.momentCapacityAt(a.columnAxialKN);
+  // The largest axial the section takes at the demand moment: the curve's own
+  // points, read for the biggest n at that m.
+  var capacityAxial = 0.0;
+  for (final pt in curve.points) {
+    if (pt.mKNm >= moment - 1e-9 && pt.nKN > capacityAxial) {
+      capacityAxial = pt.nKN;
+    }
+  }
+  final trialFace = input.columnFaceBars + 1;
+  final trialSide = input.columnSideBars + 1;
+  final trial = ColumnInteractionCurve.of(
+    _columnSection(input, faceBars: trialFace, sideBars: trialSide),
+  ).demandAt(moment, a.columnAxialKN);
+  return PortalColumnFix(
+    momentCapacityKNm: capacityMoment,
+    axialCapacityAtDemandMomentKN: capacityAxial,
+    trialFaceBars: trialFace,
+    trialSideBars: trialSide,
+    trialUtilisation: trial.utilisation,
+  );
+}
+
+ColumnSectionInput _columnSection(
+  PortalFrameInput input, {
+  int? faceBars,
+  int? sideBars,
+}) => ColumnSectionInput(
+  depthMm: input.columnDepthMm,
+  widthMm: input.columnWidthMm,
+  dPrimeMm: input.coverMm + input.stirrupMm + input.columnBarMm / 2,
+  faceBars: faceBars ?? input.columnFaceBars,
+  sideBars: sideBars ?? input.columnSideBars,
+  barDiaMm: input.columnBarMm,
+  fcu: input.fcu,
+  fy: input.fy,
+);
 
 PortalJointDesign _designJoint(
   PortalFrameInput input,
@@ -590,7 +669,10 @@ PortalJointDesign _designJoint(
   // A single-bay frame has the beam on one side of each joint, so every joint
   // is an external joint and Eqs [6-57a] and [6-57b] each lose the far side's
   // steel.
-  final qUjh = math.max(fromTop, fromBottom);
+  // A joint shear is a magnitude: when the column's own shear is larger than
+  // the steel either side of the joint can pull, the difference is not a
+  // negative demand, it is no demand. It stops at zero and says so.
+  final qUjh = math.max(0.0, math.max(fromTop, fromBottom));
 
   final b = input.beamWidthMm;
   final c2 = input.columnDepthMm;

@@ -4,6 +4,14 @@
 // Every number under the drawing comes from lib/portal_frame_engine.dart, and
 // that file names the clause each one stands on; nothing here computes.
 //
+// Two rules the screen keeps, because the numbers are load bearing:
+//
+//   - A field that is not a positive number stops the calculation and says so.
+//     A typed 0 quietly replaced by a default would print a design for a frame
+//     nobody entered, and the reader would never know.
+//   - A verdict names what is short and what would fix it, in numbers. A red
+//     word on its own is not a verdict.
+//
 // The joint is the reason the screen exists. The drawing shades the part of the
 // column that falls inside the beam's depth, which is the joint's own
 // definition in 6-6 on printed 6-64, and the rows under it print the joint
@@ -13,6 +21,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import 'design/element_status.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'l10n.dart';
@@ -34,36 +43,85 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
   final _columnC = TextEditingController(text: '500');
   final _dead = TextEditingController(text: '20');
   final _live = TextEditingController(text: '10');
+  final _fcu = TextEditingController(text: '30');
+  final _fy = TextEditingController(text: '400');
+  final _cover = TextEditingController(text: '50');
   final _topBar = TextEditingController(text: '16');
+  final _bottomBar = TextEditingController(text: '16');
+  final _stirrup = TextEditingController(text: '8');
   final _columnBar = TextEditingController(text: '16');
+  final _faceBars = TextEditingController(text: '2');
+  final _sideBars = TextEditingController(text: '1');
 
   PortalBase _base = PortalBase.fixed;
   PortalJointType _type = PortalJointType.type1;
   PortalConfinement _faces = PortalConfinement.fourFaces;
   bool _continuous = true;
 
+  List<TextEditingController> get _all => [
+    _span,
+    _height,
+    _beamB,
+    _beamH,
+    _columnB,
+    _columnC,
+    _dead,
+    _live,
+    _fcu,
+    _fy,
+    _cover,
+    _topBar,
+    _bottomBar,
+    _stirrup,
+    _columnBar,
+    _faceBars,
+    _sideBars,
+  ];
+
   @override
   void dispose() {
-    for (final c in [
-      _span,
-      _height,
-      _beamB,
-      _beamH,
-      _columnB,
-      _columnC,
-      _dead,
-      _live,
-      _topBar,
-      _columnBar,
-    ]) {
+    for (final c in _all) {
       c.dispose();
     }
     super.dispose();
   }
 
+  /// A number the frame can be built from: present, and greater than zero.
+  static bool _ok(String raw) {
+    final v = double.tryParse(raw.trim());
+    return v != null && v > 0;
+  }
+
   static double _n(String raw, double fallback) {
     final v = double.tryParse(raw.trim());
     return v == null || v <= 0 ? fallback : v;
+  }
+
+  /// The fields that cannot be used, named as the screen labels them.
+  List<String> _problems() {
+    final out = <String>[];
+    void check(String label, TextEditingController c) {
+      if (!_ok(c.text)) out.add(label);
+    }
+
+    check(tr('Bay L'), _span);
+    check(tr('Height h'), _height);
+    check(tr('Beam b'), _beamB);
+    check(tr('Beam h'), _beamH);
+    check(tr('Column b'), _columnB);
+    check(tr('Column c2'), _columnC);
+    check(tr('Dead'), _dead);
+    check(tr('Live'), _live);
+    check(tr('f_cu'), _fcu);
+    check(tr('f_y'), _fy);
+    check(tr('Cover'), _cover);
+    check(tr('Beam top bar'), _topBar);
+    check(tr('Beam bottom bar'), _bottomBar);
+    check(tr('Stirrup'), _stirrup);
+    check(tr('Column bar'), _columnBar);
+    check(tr('Bars per face'), _faceBars);
+    check(tr('Bars per side'), _sideBars);
+    return out;
   }
 
   PortalFrameInput get _input => PortalFrameInput(
@@ -75,8 +133,15 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
     columnDepthMm: _n(_columnC.text, 500),
     deadKNm: _n(_dead.text, 20),
     liveKNm: _n(_live.text, 10),
+    fcu: _n(_fcu.text, 30),
+    fy: _n(_fy.text, 400),
+    coverMm: _n(_cover.text, 50),
     topBarMm: _n(_topBar.text, 16),
+    bottomBarMm: _n(_bottomBar.text, 16),
+    stirrupMm: _n(_stirrup.text, 8),
     columnBarMm: _n(_columnBar.text, 16),
+    columnFaceBars: _n(_faceBars.text, 2).round(),
+    columnSideBars: _n(_sideBars.text, 1).round(),
     base: _base,
     jointType: _type,
     confinement: _faces,
@@ -85,8 +150,92 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final d = designPortalFrame(_input);
     final p = context.palette;
+    final inputs = <Widget>[
+      SectionLabel('THE FRAME', trailing: 'OWN ENGINE'),
+      _field(tr('Bay L'), _span, 'm'),
+      _field(tr('Height h'), _height, 'm'),
+      _field(tr('Beam b'), _beamB, 'mm'),
+      _field(tr('Beam h'), _beamH, 'mm'),
+      _field(tr('Column b'), _columnB, 'mm'),
+      _field(tr('Column c2'), _columnC, 'mm'),
+      _field(tr('Dead'), _dead, 'kN/m'),
+      _field(tr('Live'), _live, 'kN/m'),
+      SectionLabel('MATERIALS', trailing: 'OWN ENGINE'),
+      _field(tr('f_cu'), _fcu, 'N/mm2'),
+      _field(tr('f_y'), _fy, 'N/mm2'),
+      _field(tr('Cover'), _cover, 'mm'),
+      SectionLabel('THE JOINT, 6-6', trailing: 'OWN ENGINE'),
+      _choice<PortalBase>(
+        tr('Base'),
+        _base,
+        const [PortalBase.fixed, PortalBase.pinned],
+        (v) => switch (v) {
+          PortalBase.fixed => tr('Fixed'),
+          PortalBase.pinned => tr('Pinned'),
+        },
+        (v) => setState(() => _base = v),
+      ),
+      _choice<PortalJointType>(
+        tr('Type'),
+        _type,
+        const [PortalJointType.type1, PortalJointType.type2],
+        (v) => '${tr('Type')} ${v.number}',
+        (v) => setState(() => _type = v),
+      ),
+      _choice<PortalConfinement>(
+        tr('Confined faces'),
+        _faces,
+        const [
+          PortalConfinement.fourFaces,
+          PortalConfinement.threeFaces,
+          PortalConfinement.other,
+        ],
+        (v) => switch (v) {
+          PortalConfinement.fourFaces => tr('Four'),
+          PortalConfinement.threeFaces => tr('Three'),
+          PortalConfinement.other => tr('Other'),
+        },
+        (v) => setState(() => _faces = v),
+      ),
+      _choice<bool>(
+        tr('Column runs on'),
+        _continuous,
+        const [true, false],
+        (v) => v ? tr('Continuous') : tr('Top storey'),
+        (v) => setState(() => _continuous = v),
+      ),
+      _field(tr('Beam top bar'), _topBar, 'mm'),
+      _field(tr('Beam bottom bar'), _bottomBar, 'mm'),
+      _field(tr('Stirrup'), _stirrup, 'mm'),
+      _field(tr('Column bar'), _columnBar, 'mm'),
+      _field(tr('Bars per face'), _faceBars, ''),
+      _field(tr('Bars per side'), _sideBars, ''),
+    ];
+
+    final problems = _problems();
+    if (problems.isNotEmpty) {
+      return SheetScaffold(
+        title: tr('Standalone rigid frame'),
+        subtitle: tr('ONE BAY / ONE STOREY / MONOLITHIC JOINT'),
+        stateWord: ElementStatus.invalid.label(),
+        stateColor: ElementStatus.invalid.colour(context),
+        tabs: [tr('FRAME')],
+        tabIndex: 0,
+        onTab: (_) {},
+        children: [
+          ...inputs,
+          const SizedBox(height: 12),
+          _note(
+            '${tr('Inputs missing')}: ${problems.join('، ')}. '
+            '${tr('Nothing below is computed until they are numbers above zero.')}',
+            ElementStatus.invalid.colour(context),
+          ),
+        ],
+      );
+    }
+
+    final d = designPortalFrame(_input);
     final stateColour = switch (d.verdict) {
       'FAIL' => p.fail,
       'REVIEW' => p.review,
@@ -101,57 +250,7 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
       tabIndex: 0,
       onTab: (_) {},
       children: [
-        SectionLabel('THE FRAME', trailing: 'OWN ENGINE'),
-        _field(tr('Bay L'), _span, 'm'),
-        _field(tr('Height h'), _height, 'm'),
-        _field(tr('Beam b'), _beamB, 'mm'),
-        _field(tr('Beam h'), _beamH, 'mm'),
-        _field(tr('Column b'), _columnB, 'mm'),
-        _field(tr('Column c2'), _columnC, 'mm'),
-        _field(tr('Dead'), _dead, 'kN/m'),
-        _field(tr('Live'), _live, 'kN/m'),
-        SectionLabel('THE JOINT, 6-6', trailing: 'OWN ENGINE'),
-        _choice<PortalBase>(
-          tr('Base'),
-          _base,
-          const [PortalBase.fixed, PortalBase.pinned],
-          (v) => switch (v) {
-            PortalBase.fixed => tr('Fixed'),
-            PortalBase.pinned => tr('Pinned'),
-          },
-          (v) => setState(() => _base = v),
-        ),
-        _choice<PortalJointType>(
-          tr('Type'),
-          _type,
-          const [PortalJointType.type1, PortalJointType.type2],
-          (v) => '${tr('Type')} ${v.number}',
-          (v) => setState(() => _type = v),
-        ),
-        _choice<PortalConfinement>(
-          tr('Confined faces'),
-          _faces,
-          const [
-            PortalConfinement.fourFaces,
-            PortalConfinement.threeFaces,
-            PortalConfinement.other,
-          ],
-          (v) => switch (v) {
-            PortalConfinement.fourFaces => tr('Four'),
-            PortalConfinement.threeFaces => tr('Three'),
-            PortalConfinement.other => tr('Other'),
-          },
-          (v) => setState(() => _faces = v),
-        ),
-        _choice<bool>(
-          tr('Column runs on'),
-          _continuous,
-          const [true, false],
-          (v) => v ? tr('Continuous') : tr('Top storey'),
-          (v) => setState(() => _continuous = v),
-        ),
-        _field(tr('Beam top bar'), _topBar, 'mm'),
-        _field(tr('Column bar'), _columnBar, 'mm'),
+        ...inputs,
         const SizedBox(height: 12),
         SectionLabel('THE FRAME IT SOLVES', trailing: 'OWN ENGINE'),
         SizedBox(
@@ -177,6 +276,23 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
         _row(tr('Column shear, Q_uCol'), d.analysis.columnShearKN, 'kN'),
         _row(tr('Column axial'), d.analysis.columnAxialKN, 'kN'),
         _row(tr('Sway'), d.analysis.swayMm, 'mm'),
+        SectionLabel('THE COLUMN', trailing: 'OWN ENGINE'),
+        _row(tr('Demand over capacity'), d.columnDemand.utilisation * 100, '%'),
+        _row(
+          tr('Moment it carries at this axial'),
+          d.columnFix.momentCapacityKNm,
+          'kN.m',
+        ),
+        _row(
+          tr('Axial it carries at this moment'),
+          d.columnFix.axialCapacityAtDemandMomentKN,
+          'kN',
+        ),
+        _row(
+          tr('One more bar a face gives'),
+          d.columnFix.trialUtilisation * 100,
+          '%',
+        ),
         SectionLabel('THE JOINT, EQ [6-58]', trailing: 'CODE, 6-66'),
         _row(tr('Q_ujh'), d.joint.qUjhKN, 'kN'),
         _row(tr('b_j'), d.joint.bjMm, 'mm'),
@@ -208,6 +324,11 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
           'mm',
         ),
         _row(tr('Largest bar that works'), d.continuity.barNeededMm, 'mm'),
+        _word(
+          tr('Cover, 2 phi minimum'),
+          d.continuity.coverOk ? tr('Met') : tr('Short'),
+          d.continuity.coverOk,
+        ),
         const SizedBox(height: 8),
         _note(_verdictAr(d), stateColour),
         _note(
@@ -227,22 +348,48 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
 
   /// The verdict in Arabic, composed here from the numbers the engine
   /// computed, so the sentence the engineer reads is the sentence the rows
-  /// above it add up to.
+  /// above it add up to - and so it names the next move, not only the failure.
   String _verdictAr(PortalFrameDesign d) {
     if (!d.joint.passes) {
       return 'قص الوصلة ${d.joint.qUjhKN.toStringAsFixed(1)} كN أكبر من '
           '${d.joint.qUjmaxKN.toStringAsFixed(1)} كN اللي الوصلة بتشيلها، '
-          'معادلة [6-58]. الحديد مش بيحل ده؛ المقاس أو الإحاطة هي اللي بتتحل.';
+          'معادلة [6-58]. الحديد مش بيحل ده؛ اللي بيحله: توسيع الوصلة '
+          '(عرض الكمرة أو عمق العمود)، أو تحسين الإحاطة، أو تقليل λ بنوع (١) '
+          'لو الإطار مش مصمم للزلازل.';
     }
     if (!d.columnDemand.inside) {
-      return 'العمود بره منحنى التفاعل بتاعه: '
-          '${(d.columnDemand.utilisation * 100).toStringAsFixed(0)}٪ من المقطع.';
+      final fix = d.columnFix;
+      final parts = <String>[
+        'العمود بره منحنى التفاعل: '
+            '${(d.columnDemand.utilisation * 100).toStringAsFixed(0)}٪ من المقطع. '
+            'المقطع بيشيل ${fix.momentCapacityKNm.toStringAsFixed(1)} كN.م عند '
+            'الحمل المحوري ده',
+      ];
+      if (fix.axialCapacityAtDemandMomentKN > 0) {
+        parts.add(
+          'أو ${fix.axialCapacityAtDemandMomentKN.toStringAsFixed(0)} كN عند '
+          'العزم ده',
+        );
+      }
+      final trial = fix.trialWorks
+          ? 'ينفع: ${fix.trialFaceBars} سيخ في الوش و${fix.trialSideBars} في '
+                'الجنب ← ${(fix.trialUtilisation * 100).toStringAsFixed(0)}٪'
+          : 'ومش كفاية: ${fix.trialFaceBars} سيخ في الوش و${fix.trialSideBars} '
+                'في الجنب ← ${(fix.trialUtilisation * 100).toStringAsFixed(0)}٪، '
+                'فالمقطع نفسه محتاج يكبر';
+      return '${parts.join('، ')}. والحل: قلّل العزم أو الحمل لحد الأرقام دي، '
+          'أو زوّد المقطع، أو زوّد الحديد — $trial.';
     }
     if (!d.joint.confined) {
       return 'الوصلة مش محصورة بشرط الـ0.75 (بند 6-6-2 فقرة 7): مساحة الكمرة '
           '${d.joint.beamAreaMm2.toStringAsFixed(0)} مم² مقابل '
           '${(0.75 * d.joint.confinedFaceAreaMm2).toStringAsFixed(0)} مم² مطلوبة. '
           'وk_j هنا مقروء لوصلة محصورة، فالناتج مراجعة مش تمرير.';
+    }
+    if (!d.continuity.coverOk) {
+      return 'الغطا ${d.input.coverMm.toStringAsFixed(0)} مم أصغر من 2φ = '
+          '${(2 * d.input.topBarMm).toStringAsFixed(0)} مم (بند 4-2-5-4-1). '
+          'زوّد الغطا أو قلّل قطر السيخ.';
     }
     if (!d.continuity.anchored) {
       return 'الحديد المستمر مش متمكّن في الوصلة: سيخ الكمرة العلوي عايز '
@@ -263,7 +410,7 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
       children: [
         SizedBox(
           width: 110,
-          child: Text(label, style: _style(context, 10, context.palette.muted)),
+          child: Text(label, style: _style(10, context.palette.muted)),
         ),
         Expanded(
           child: Container(
@@ -271,9 +418,13 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 8),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(7),
-              color: context.palette.fill.withValues(alpha: 0.05),
+              color: _ok(c.text)
+                  ? context.palette.fill.withValues(alpha: 0.05)
+                  : context.palette.fail.withValues(alpha: 0.12),
               border: Border.all(
-                color: context.palette.fill.withValues(alpha: 0.14),
+                color: _ok(c.text)
+                    ? context.palette.fill.withValues(alpha: 0.14)
+                    : context.palette.fail,
               ),
             ),
             child: TextField(
@@ -282,7 +433,7 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
                 decimal: true,
               ),
               cursorColor: context.palette.ink,
-              style: _style(context, 11, context.palette.ink),
+              style: _style(11, context.palette.ink),
               decoration: const InputDecoration(
                 isDense: true,
                 filled: false,
@@ -299,10 +450,7 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
           width: 40,
           child: Padding(
             padding: const EdgeInsets.only(left: 6),
-            child: Text(
-              unit,
-              style: _style(context, 8.5, context.palette.muted),
-            ),
+            child: Text(unit, style: _style(8.5, context.palette.muted)),
           ),
         ),
       ],
@@ -321,7 +469,7 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
       children: [
         SizedBox(
           width: 110,
-          child: Text(label, style: _style(context, 10, context.palette.muted)),
+          child: Text(label, style: _style(10, context.palette.muted)),
         ),
         Expanded(
           child: Wrap(
@@ -350,7 +498,6 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
                     child: Text(
                       word(o),
                       style: _style(
-                        context,
                         9.5,
                         o == value
                             ? context.palette.brand
@@ -370,12 +517,23 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
     padding: const EdgeInsets.only(bottom: 3),
     child: Row(
       children: [
-        Expanded(
-          child: Text(label, style: _style(context, 10, context.palette.muted)),
-        ),
+        Expanded(child: Text(label, style: _style(10, context.palette.muted))),
         Text(
           '${value.toStringAsFixed(value.abs() >= 1000 ? 0 : 2)} $unit',
-          style: _style(context, 10.5, context.palette.ink),
+          style: _style(10.5, context.palette.ink),
+        ),
+      ],
+    ),
+  );
+
+  Widget _word(String label, String word, bool ok) => Padding(
+    padding: const EdgeInsets.only(bottom: 3),
+    child: Row(
+      children: [
+        Expanded(child: Text(label, style: _style(10, context.palette.muted))),
+        Text(
+          word,
+          style: _style(10.5, ok ? context.palette.pass : context.palette.fail),
         ),
       ],
     ),
@@ -390,17 +548,16 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
         border: Border.all(color: colour.withValues(alpha: 0.45)),
         color: colour.withValues(alpha: 0.06),
       ),
-      child: Text(text, style: _style(context, 10, context.palette.inkSoft)),
+      child: Text(text, style: _style(10, context.palette.inkSoft)),
     ),
   );
 
-  static TextStyle _style(BuildContext context, double size, Color colour) =>
-      TextStyle(
-        fontFamily: 'Manrope',
-        fontFamilyFallback: const ['NotoSansArabic'],
-        fontSize: size,
-        color: colour,
-      );
+  static TextStyle _style(double size, Color colour) => TextStyle(
+    fontFamily: 'Manrope',
+    fontFamilyFallback: const ['NotoSansArabic'],
+    fontSize: size,
+    color: colour,
+  );
 }
 
 /// The frame, drawn to scale, with the joint shaded.
@@ -413,7 +570,7 @@ class _FramePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final i = design.input;
-    final margin = 34.0;
+    const margin = 34.0;
     final w = size.width - margin * 2;
     final h = size.height - margin * 2;
     final span = i.spanM;

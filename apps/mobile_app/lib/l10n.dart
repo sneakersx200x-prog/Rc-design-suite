@@ -1302,6 +1302,24 @@ const Map<String, String> _ar = {
   'Column depth that would work': 'عمق العمود اللي يكفي',
   'Largest bar that works': 'أكبر قطر يشتغل',
   'WORKING': 'شغال',
+  'f_cu': 'f_cu',
+  'f_y': 'f_y',
+  'Cover': 'الغطا',
+  'Beam bottom bar': 'سيخ الكمرة السفلي',
+  'Stirrup': 'الكانة',
+  'Bars per face': 'أسياخ في الوش',
+  'Bars per side': 'أسياخ في الجنب',
+  'THE COLUMN': 'العمود',
+  'Moment it carries at this axial': 'العزم اللي بيشيله عند الحمل ده',
+  'Axial it carries at this moment': 'الحمل المحوري اللي بيشيله عند العزم ده',
+  'One more bar a face gives': 'سيخ زيادة في كل وش بيدي',
+  'Cover, 2 phi minimum': 'الغطا، الحد الأدنى 2φ',
+  'Met': 'مستوفي',
+  'Short': 'أقل من المطلوب',
+  'Inputs missing': 'مدخلات ناقصة',
+  'Nothing below is computed until they are numbers above zero.':
+      'مفيش حاجة تحت بتتحسب لحد ما تبقى أرقام أكبر من صفر.',
+  'INVALID INPUT': 'مدخلات ناقصة',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
