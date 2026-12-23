@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 // The bar shapes as his workbook's Bars sheet draws them, one per mark:
@@ -25,13 +27,13 @@ extension BarShapeText on BarShape {
   };
 
   String get description => switch (this) {
-    BarShape.bottomStraight => 'bottom straight',
-    BarShape.bottomBentUp => 'bottom bent-up',
-    BarShape.topContinuous => 'top continuous',
-    BarShape.extraTopLeft => 'extra top left',
-    BarShape.extraTopRight => 'extra top right',
-    BarShape.stirrup => 'stirrups',
-  };
+        BarShape.bottomStraight => 'bottom straight',
+        BarShape.bottomBentUp => 'bottom bent-up',
+        BarShape.topContinuous => 'top continuous',
+        BarShape.extraTopLeft => 'extra top left',
+        BarShape.extraTopRight => 'extra top right',
+        BarShape.stirrup => 'stirrups, closed, 135° hook',
+      };
 }
 
 class BarShapeDrawing extends StatelessWidget {
@@ -94,18 +96,29 @@ class _ShapePainter extends CustomPainter {
         canvas.drawLine(Offset(r * 0.5, t), Offset(r * 0.5, t + 8), p);
         break;
       case BarShape.stirrup:
-        final rect = Rect.fromLTRB(l + 6, t - 4, r - 6, b + 4);
-        canvas.drawRect(rect, p);
+        // The closed tie with its hook, bent around the corner bar: the same
+        // detail the columns screen draws, small. A rectangle with two loose
+        // ticks at opposite corners (what was here) reads as a tie that is not
+        // closed and says nothing about the hook.
+        final rect = Rect.fromLTRB(l + 8, t - 2, r - 8, b + 2);
+        final legX = rect.left + 1;
+        final bar = Offset(legX + 3.4, rect.top + 3.4);
+        final tiePath = Path()
+          ..moveTo(bar.dx, rect.top)
+          ..lineTo(rect.right - 2, rect.top)
+          ..lineTo(rect.right - 2, rect.bottom)
+          ..lineTo(legX, rect.bottom)
+          ..lineTo(legX, bar.dy);
+        canvas.drawPath(tiePath, p..strokeJoin = StrokeJoin.round);
+        canvas.drawCircle(bar, 2.2, Paint()..color = _steel.withValues(alpha: 0.85));
+        canvas.drawArc(Rect.fromCircle(center: bar, radius: 3.4), math.pi,
+            135 * math.pi / 180, false, p);
+        final end = Offset(bar.dx + 3.4 * math.cos(-math.pi / 4),
+            bar.dy + 3.4 * math.sin(-math.pi / 4));
         canvas.drawLine(
-          Offset(rect.left + 4, rect.top),
-          Offset(rect.left + 10, rect.top - 6),
-          p,
-        );
-        canvas.drawLine(
-          Offset(rect.right - 4, rect.bottom),
-          Offset(rect.right - 10, rect.bottom + 6),
-          p,
-        );
+            end,
+            end + Offset(math.cos(math.pi / 4), math.sin(math.pi / 4)) * 9,
+            p);
         break;
     }
   }

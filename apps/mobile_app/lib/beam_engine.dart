@@ -1,5 +1,6 @@
 import 'slab_engine.dart';
 import 'k_limits.dart';
+import 'stirrup_detail.dart';
 import 'torsion_engine.dart';
 
 // ---- beam flexure and shear, rectangular section (Beams rows 8..93) --------
@@ -36,7 +37,9 @@ class BeamResult {
     this.count,
     this.linkBarLength,
     this.stirrupKg,
-    this.qUmax, [
+    this.qUmax,
+    this.tie,
+    this.legs, [
     this.torsion,
   ]);
   final double dBottom, dTop, asMin, asPos, asNegLeft, asNegRight;
@@ -55,6 +58,16 @@ class BeamResult {
   /// the failure and no stirrup spacing saves the section, so the design stops
   /// instead of printing an s under a green tick.
   final double qUmax;
+
+  /// The closed tie as a detail: the same object the column screen draws, and
+  /// the same one [linkBarLength] and [stirrupKg] are read off, so the drawing
+  /// and the weight cannot disagree.
+  final StirrupDetail tie;
+
+  /// How many legs the tie has. The closed tie is the outer two; a four-legged
+  /// tie has inner legs whose steel CF8 does not carry, and the detail says so
+  /// rather than adding a weight his sheet does not have.
+  final double legs;
 
   /// The torsion design for this section, when the beam carries torsion. Null
   /// for a beam with none, and then every number above is the shear-only one.
@@ -213,11 +226,23 @@ BeamResult designBeam({
                 1)
             .toDouble()
       : 0.0;
-  final linkBarLength =
-      (2 * ((width - 2 * cover) + (depth - 2 * cover)) +
-          2 * (10 * stirrupBar > 75 ? 10 * stirrupBar : 75)) /
-      1000;
-  final stirrupKg = count * linkBarLength * stirrupBar * stirrupBar / 162.2;
+  // The tie is built once here: the closed tie around the section, hooked at
+  // 135 degrees with a 10 dia return, cut length measured on its outside face.
+  // BV8 and CF8 are read off it, so the drawing the screen shows and the weight
+  // the schedule prints cannot disagree.
+  final tie = StirrupDetail.of(
+    bMm: width,
+    hMm: depth,
+    coverMm: cover,
+    diaMm: stirrupBar,
+    barDiaMm: bottomBar,
+    spacingMidMm: sMax,
+    spacingEndMm: sSupport,
+    count: count.round(),
+    innerTieCount: 0,
+  );
+  final linkBarLength = tie.cutLengthM;
+  final stirrupKg = tie.outerKg;
   return BeamResult(
     dB,
     dT,
@@ -243,6 +268,8 @@ BeamResult designBeam({
     linkBarLength,
     stirrupKg,
     qUmax,
+    tie,
+    stirrupLegs,
     torsion,
   );
 }
