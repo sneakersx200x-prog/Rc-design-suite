@@ -1058,7 +1058,6 @@ const Map<String, String> _ar = {
   'EVERY COLUMN': 'كل عمود',
   'kind': 'النوع',
   'x, y': 'س، ص',
-  'carries': 'بيحمل',
   'live': 'حي',
   'Take this grid into the model': 'خد الشبكة دي في الموديل',
   'A suggestion, not a design. Nothing here is written into the model: this is a proposed grid for you to take, change or throw away.': 'اقتراح، مش تصميم. مفيش حاجة هنا بتتكتب في الموديل: دي شبكة مقترحة تاخدها أو تعدلها أو ترميها.',
