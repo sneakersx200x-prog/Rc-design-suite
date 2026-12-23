@@ -619,6 +619,93 @@ List<SpacingFix> spacingFixes({
   return fixes;
 }
 
+// ---------------------------------------------------------------------------
+// The audit every element calls before it prints bars: does the steel it chose
+// physically fit, at the clear spacing the code asks for?
+// ---------------------------------------------------------------------------
+
+/// One element's clear-spacing audit: the requirement, the spacing the section
+/// actually leaves, the verdict, and the moves if it does not fit.
+class SpacingAudit {
+  const SpacingAudit({
+    required this.requirement,
+    required this.clearMm,
+    required this.pass,
+    required this.review,
+    required this.fixes,
+    required this.line,
+  });
+
+  final SpacingRequirement requirement;
+  final double clearMm;
+  final bool pass;
+  final bool review;
+  final List<SpacingFix> fixes;
+
+  /// One sentence for the screen and the schedule.
+  final String line;
+}
+
+/// The clear spacing a row of bars leaves, and whether that is enough.
+///
+/// [widthMm] is the dimension the bars are laid across, [barsPerRow] the bars in
+/// one row, [rows] how many rows they are split over. A single bar in a row has
+/// no neighbour, so its clear spacing is the whole width less the cover and it
+/// cannot fail the spacing rule.
+SpacingAudit spacingAudit({
+  required double widthMm,
+  required double coverMm,
+  required double barDiaMm,
+  required int barsPerRow,
+  required int rows,
+  required double nominalMaxAggMm,
+  required double requiredAreaMm2,
+  bool bundle = false,
+  double bundleEquivalentMm = 0,
+}) {
+  final req = spacingRequirement(
+    barDiaMm: barDiaMm,
+    nominalMaxAggMm: nominalMaxAggMm,
+    bundle: bundle,
+    bundleEquivalentMm: bundleEquivalentMm,
+  );
+
+  final usable = widthMm - 2 * coverMm;
+  final clear = barsPerRow <= 1
+      ? usable
+      : (usable - barsPerRow * barDiaMm) / (barsPerRow - 1);
+  final pass = clear >= req.requiredMm;
+  final total = barsPerRow * rows;
+
+  final fixes = pass
+      ? const <SpacingFix>[]
+      : spacingFixes(
+          requiredSpacingMm: req.requiredMm,
+          widthMm: widthMm,
+          coverMm: coverMm,
+          barDiaMm: barDiaMm,
+          barCount: total,
+          requiredAreaMm2: requiredAreaMm2,
+        );
+
+  final line = barsPerRow <= 1
+      ? 'سيخ واحد في الصف: مفيش مسافة صافية تتحقق'
+      : pass
+          ? 'المسافة الصافية ${_mm(clear)} لا تقل عن ${_mm(req.requiredMm)} '
+              '(${req.governing}) — ${SpacingRequirement.clause}'
+          : 'المسافة الصافية ${_mm(clear)} أقل من ${_mm(req.requiredMm)} '
+              '(${req.governing}) — الحديد ده مش هيتصب';
+
+  return SpacingAudit(
+    requirement: req,
+    clearMm: clear,
+    pass: pass,
+    review: req.review,
+    fixes: fixes,
+    line: line,
+  );
+}
+
 /// The cover the code asks for, table ٤-١٣, and in every case not less than the
 /// largest bar diameter. The exposure class is the user's, read off جدول ٤-١١.
 class CoverRequirement {

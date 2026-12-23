@@ -176,6 +176,33 @@ void main() {
     expect(byBar.barGoverns, isTrue);
   });
 
+  test('the same steel fails at 20 mm aggregate and passes at 10', () {
+    final at20 = spacingAudit(
+      widthMm: 250,
+      coverMm: 25,
+      barDiaMm: 20,
+      barsPerRow: 6,
+      rows: 1,
+      nominalMaxAggMm: 20,
+      requiredAreaMm2: 1885,
+    );
+    final at10 = spacingAudit(
+      widthMm: 250,
+      coverMm: 25,
+      barDiaMm: 20,
+      barsPerRow: 6,
+      rows: 1,
+      nominalMaxAggMm: 10,
+      requiredAreaMm2: 1885,
+    );
+    expect(at20.clearMm, 16);
+    expect(at10.clearMm, 16);
+    expect(at20.pass, isFalse);
+    expect(at10.pass, isTrue);
+    expect(at20.fixes, isNotEmpty);
+    expect(at20.line, contains('مش هيتصب'));
+  });
+
   test('a section that cannot pour gets a fix with its own arithmetic', () {
     final fixes = spacingFixes(
       requiredSpacingMm: 30,
