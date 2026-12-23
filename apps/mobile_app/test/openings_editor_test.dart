@@ -1,0 +1,94 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:astruct/app_state.dart';
+import 'package:astruct/load_chain_screen.dart';
+import 'package:astruct/levels_screen.dart';
+
+import 'app_frame.dart';
+
+// A hole is entered on the chain screen, because the chain is where its effect
+// shows: add one and the slab, the beams, the columns, the footings and the
+// soil all come down by the load that would have stood on it.
+void main() {
+  testWidgets('a hole added on the screen takes its area out of the chain', (
+    tester,
+  ) async {
+    AppState.instance.startProjectIfNone('openings test');
+    AppState.instance.setOpenings(const []);
+    final before = AppState.instance.loadChain;
+    expect(before.openingAreaM2, closeTo(0, 1e-9));
+
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(appFrame(const LoadChainScreen()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Totals').last);
+    await tester.pumpAndSettle();
+
+    final add = find.text('Add a hole');
+    await tester.scrollUntilVisible(
+      add,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(add);
+    await tester.pumpAndSettle();
+
+    // A 2 x 2 m hole at the middle of the first bay: 4 m2, and the same 4 m2
+    // less on every floor.
+    expect(AppState.instance.openings.length, 1);
+    final after = AppState.instance.loadChain;
+    expect(after.openingAreaM2, closeTo(4.0, 1e-9));
+    expect(after.panelAreaM2, closeTo(176.0, 1e-9));
+    final perFloorDrop = before.panelTotalKN - after.panelTotalKN;
+    expect(perFloorDrop, closeTo(4.0 * 12.853, 1e-6));
+    // The soil takes the same drop over five floors.
+    expect(
+      before.soilTotalKN - after.soilTotalKN,
+      closeTo(perFloorDrop * 5, 1e-6),
+    );
+  });
+
+  testWidgets('the fall of the ground is an input on the levels screen', (
+    tester,
+  ) async {
+    AppState.instance.startProjectIfNone('slope test');
+    AppState.instance.touch('levels', 'slopeX', 0.0);
+    expect(AppState.instance.levels.columnLengthAt(0, 0), closeTo(16.729, 1e-9));
+
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(appFrame(const LevelsScreen()));
+    await tester.pumpAndSettle();
+
+    // The two fields are on the survey tab, and the project holds what they
+    // write. (The field itself is exercised through the project, because a
+    // label and its box are separate widgets on this sheet.)
+    expect(
+      find.text('Fall of the ground along X'),
+      findsWidgets,
+    );
+    expect(find.text('Fall of the ground along Y'), findsWidgets);
+
+    AppState.instance.touch('levels', 'slopeX', -0.02);
+    await tester.pumpAndSettle();
+
+    // The ground at x = 15 is 0.30 m lower, so the column there is 0.30 m
+    // longer and the one at the origin is unchanged.
+    expect(AppState.instance.levelsInput.groundSlopeX, closeTo(-0.02, 1e-9));
+    expect(
+      AppState.instance.levels.columnLengthAt(0, 0),
+      closeTo(16.729, 1e-9),
+    );
+    expect(
+      AppState.instance.levels.columnLengthAt(15, 0),
+      closeTo(17.029, 1e-9),
+    );
+    // The project save is debounced; let its timer run out before the test
+    // ends, or the framework reports it as a leak.
+    await tester.pump(const Duration(seconds: 1));
+  });
+}

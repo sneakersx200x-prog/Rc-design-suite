@@ -404,6 +404,32 @@ class AppState {
     footingThicknessM: deepestFootingThicknessM,
   );
 
+  /// The holes in the floors: skylights, stair wells, ducts. Each is a
+  /// rectangle in plan, and the load that would have stood on it reaches no
+  /// beam.
+  List<SlabOpening> get openings {
+    final raw = project?.modules['model']?['openings'];
+    if (raw is! List) return const [];
+    final out = <SlabOpening>[];
+    for (final e in raw) {
+      if (e is! List || e.length != 4) continue;
+      final n = e.whereType<num>().map((v) => v.toDouble()).toList();
+      if (n.length != 4) continue;
+      out.add(SlabOpening(x0: n[0], y0: n[1], x1: n[2], y1: n[3]));
+    }
+    return out;
+  }
+
+  void setOpenings(List<SlabOpening> list) {
+    final p = project;
+    if (p == null) return;
+    p.setValue('model', 'openings', [
+      for (final o in list) [o.x0, o.y0, o.x1, o.y1],
+    ]);
+    store.saveSoon(p);
+    valueRevision.value++;
+  }
+
   /// The load chain over this project: the model's own grid and areal load,
   /// with the footings the footings screen designed under it. One graph, so a
   /// screen that shows a column's load shows the load the beams gave it.
@@ -439,6 +465,7 @@ class AppState {
       footings: footings,
       columnLengthsM: lengths,
       loads: loads,
+      openings: openings,
     );
   }
 

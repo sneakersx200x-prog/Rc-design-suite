@@ -52,6 +52,8 @@ class _LevelsScreenState extends State<LevelsScreen> {
           .readingM,
     );
     _number('foundingDepth', i.foundingDepthM);
+    _number('slopeX', i.groundSlopeX);
+    _number('slopeY', i.groundSlopeY);
   }
 
   void _text(String key, String v) =>
@@ -149,6 +151,20 @@ class _LevelsScreenState extends State<LevelsScreen> {
             controller: _edits['foundingDepth']!,
             onChanged: (v) => _write('foundingDepth', v),
             source: 'the model holds the thickness, not the depth',
+          ),
+          SheetField(
+            label: 'Fall of the ground along X',
+            unit: 'm/m',
+            controller: _edits['slopeX']!,
+            onChanged: (v) => _write('slopeX', v),
+            source: 'negative where the ground falls towards +X',
+          ),
+          SheetField(
+            label: 'Fall of the ground along Y',
+            unit: 'm/m',
+            controller: _edits['slopeY']!,
+            onChanged: (v) => _write('slopeY', v),
+            source: 'the footing under each column sits at its own ground',
           ),
           const SizedBox(height: 6),
           const SectionLabel('What the readings give', trailing: 'OWN ENGINE'),

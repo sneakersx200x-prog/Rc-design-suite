@@ -44,6 +44,16 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
         ? context.palette.review
         : context.palette.pass;
 
+    // The elements that take a load and hand none on: the cuts.
+    final cuts = [
+      for (final e in chain.elements)
+        // The soil is where the chain ends, not a cut: it is the last edge and
+        // it has nowhere further to go by design.
+        if (e.kind != ChainKind.soil &&
+            chain.leavingFrom(e.id).isEmpty &&
+            chain.arrivingAt(e.id).isNotEmpty)
+          e,
+    ];
     final columns = [
       for (final e in chain.elements)
         if (e.kind == ChainKind.column) e,
@@ -247,32 +257,35 @@ class _LoadChainScreenState extends State<LoadChainScreen> {
               source: 'each edge counted once',
             ),
           const SizedBox(height: 8),
+          const SectionLabel('Holes in the floors', trailing: 'AN INPUT'),
+          _Openings(
+            openings: AppState.instance.openings,
+            onChange: (list) {
+              AppState.instance.setOpenings(list);
+              setState(() {});
+            },
+          ),
+          const SizedBox(height: 10),
           const SectionLabel('Where the load stops', trailing: 'EVERY CUT'),
-          if (chain.elements.any(
-            (e) =>
-                chain.leavingFrom(e.id).isEmpty &&
-                chain.arrivingAt(e.id).isNotEmpty,
-          ))
-            for (final e in chain.elements)
-              if (chain.leavingFrom(e.id).isEmpty &&
-                  chain.arrivingAt(e.id).isNotEmpty)
-                SheetValue(
-                  label: e.label,
-                  value: chain
-                      .arrivingAt(e.id)
-                      .fold(0.0, (a, l) => a + l.loadKN)
-                      .toStringAsFixed(2),
-                  unit: 'kN',
-                  state: 'STOPS',
-                  stateColor: context.palette.review,
-                  source: 'nothing carries it on: no footing under this column',
-                )
-          else
+          if (cuts.isEmpty)
             const SheetFixed(
               label: 'Every element that takes a load hands it on',
               value: 'no cut',
               source: 'each edge has a next one',
-            ),
+            )
+          else
+            for (final e in cuts)
+              SheetValue(
+                label: e.label,
+                value: chain
+                    .arrivingAt(e.id)
+                    .fold(0.0, (a, l) => a + l.loadKN)
+                    .toStringAsFixed(2),
+                unit: 'kN',
+                state: 'STOPS',
+                stateColor: context.palette.review,
+                source: 'nothing carries it on: no footing under this column',
+              ),
           const SizedBox(height: 8),
           const SectionLabel('Columns reaching no soil', trailing: 'NAMED'),
           if (unfounded)
@@ -609,5 +622,120 @@ class _AddFootings extends StatelessWidget {
         ),
       ),
     ),
+  );
+}
+
+
+/// The holes in the floors, as rectangles in plan.
+///
+/// A hole takes its area out of the panel it stands in, so the load that would
+/// have stood on it never reaches a beam. The editor is here because the chain
+/// is where the effect shows: add a hole and the slab stage, the beams, the
+/// columns, the footings and the soil all come down by the same load.
+class _Openings extends StatefulWidget {
+  const _Openings({required this.openings, required this.onChange});
+
+  final List<SlabOpening> openings;
+  final ValueChanged<List<SlabOpening>> onChange;
+
+  @override
+  State<_Openings> createState() => _OpeningsState();
+}
+
+class _OpeningsState extends State<_Openings> {
+  late List<SlabOpening> _list = [...widget.openings];
+
+  void _set(int i, int field, String raw) {
+    final v = double.tryParse(raw.trim());
+    if (v == null) return;
+    final o = _list[i];
+    final next = SlabOpening(
+      x0: field == 0 ? v : o.x0,
+      y0: field == 1 ? v : o.y0,
+      x1: field == 2 ? v : o.x1,
+      y1: field == 3 ? v : o.y1,
+    );
+    _list = [..._list]..[i] = next;
+    widget.onChange(_list);
+    setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      for (var i = 0; i < _list.length; i++)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Row(
+            children: [
+              Expanded(
+                child: Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  children: [
+                    for (final (field, label) in const [
+                      (0, 'x0'),
+                      (1, 'y0'),
+                      (2, 'x1'),
+                      (3, 'y1'),
+                    ])
+                      SizedBox(
+                        width: 66,
+                        child: TextFormField(
+                          initialValue: switch (field) {
+                            0 => _list[i].x0.toStringAsFixed(2),
+                            1 => _list[i].y0.toStringAsFixed(2),
+                            2 => _list[i].x1.toStringAsFixed(2),
+                            _ => _list[i].y1.toStringAsFixed(2),
+                          },
+                          style: const TextStyle(fontSize: 11),
+                          decoration: InputDecoration(
+                            labelText: label,
+                            isDense: true,
+                          ),
+                          onChanged: (v) => _set(i, field, v),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              Text(
+                '${_list[i].areaM2.toStringAsFixed(2)} m2',
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontSize: 10.5,
+                  color: context.palette.inkSoft,
+                ),
+              ),
+              IconButton(
+                icon: const Icon(Icons.close, size: 15),
+                onPressed: () {
+                  _list = [..._list]..removeAt(i);
+                  widget.onChange(_list);
+                  setState(() {});
+                },
+              ),
+            ],
+          ),
+        ),
+      TextButton.icon(
+        onPressed: () {
+          // A 2 x 2 m hole at the middle of the first bay: a starting point he
+          // moves, not a hole the app decided the building has.
+          final m = AppState.instance.model;
+          final cx = (m.xSpans.isEmpty ? 5.0 : m.xSpans.first) / 2;
+          final cy = (m.ySpans.isEmpty ? 6.0 : m.ySpans.first) / 2;
+          _list = [
+            ..._list,
+            SlabOpening(x0: cx - 1, y0: cy - 1, x1: cx + 1, y1: cy + 1),
+          ];
+          widget.onChange(_list);
+          setState(() {});
+        },
+        icon: const Icon(Icons.add, size: 15),
+        label: const Text('Add a hole'),
+      ),
+    ],
   );
 }
