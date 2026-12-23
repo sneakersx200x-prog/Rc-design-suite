@@ -151,14 +151,23 @@ void stacked() {
   test('the landing bars are checked against the support that carries them', () {
     final d = _detail();
     final check = d.checks.firstWhere((c) => c.name.contains('their support'));
-    // A phi 12 bar at fcu 25 needs 639 mm straight, and 0.75 of that - 480 mm -
-    // when it ends in a 90 degree hook (table 4-7, alpha in tension). Bearing
-    // 200 plus the 350 mm support the landing is assumed to sit on gives 550,
-    // so the hooked bar develops its length and the check passes.
+    // A phi 12 bar at fcu 25 needs 660 mm straight, and 0.75 of that - 495 mm -
+    // when it ends in a 90 degree hook: alpha 0.75 for a 90 degree bend in
+    // tension, table 4-7 p 4-52. What the bar has to develop in is the bearing
+    // plus the support the landing sits on, 200 + 350 = 550 mm, so the hooked
+    // bar develops its length and the check passes.
+    //
+    // Both numbers are read off the detail, not typed here: the available
+    // length is the bearing plus the support, and the needed length is
+    // 0.75 x L_d. A test that carried its own copy of either would pass while
+    // the check it is testing had moved.
+    expect(check.detail, contains('${d.availableMm.round()}'));
+    expect(check.detail, contains('${d.ldHookedMm.round()}'));
+    expect(d.availableMm, closeTo(d.bearingMm + d.supportMm, 1e-6));
+    expect(d.ldHookedMm, closeTo(0.75 * d.ldMm, 1.0));
+    expect(d.availableMm, greaterThan(d.ldHookedMm));
     expect(d.ldMm, greaterThan(550));
     expect(check.passes, isTrue);
-    expect(check.detail, contains('550'));
-    expect(check.detail, contains('480'));
   });
 }
 

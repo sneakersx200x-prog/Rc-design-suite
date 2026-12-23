@@ -10,7 +10,6 @@
 // stair survives closing the app. Before this it lived in a static and was lost
 // on every reload, which is the gap the caps and the combined footings still
 // have.
-import 'app_state.dart';
 import 'cover_inputs.dart';
 import 'stair_cover.dart';
 import 'stair_detailing.dart';
@@ -70,7 +69,11 @@ class StairsProject {
   /// the building, so its cover is not the notes' 20 mm and not a number typed
   /// here; the module decides it and the screen prints which case governs.
   StairInput get baseWithGoverningCover {
-    final governing = coverInputsFromAppState().slab.governingCoverMm;
+    // The number the stair is designed to is the one [cover] decided, so the
+    // sheet, the check and the steel cannot disagree about it: when the module
+    // holds the covers, its governing value is used; when it does not, the
+    // value he typed is used and [cover] says 'input'.
+    final governing = cover.mm;
     return governing > 0 ? base.copyWith(coverMm: governing) : base;
   }
 
