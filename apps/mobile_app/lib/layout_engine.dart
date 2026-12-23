@@ -243,6 +243,85 @@ const List<double> kMinThicknessDivisor = [35, 40, 45];
 const double kAbsoluteMinThicknessMm = 80;
 const double kAbsoluteMinThicknessLiveMm = 120;
 
+/// Table (4-10), p. 4-65: the L/t ratio at which a solid slab needs no
+/// deflection calculation, under cl. 4-4-1-3 (p. 4-64). The table is stated for
+/// fy = 420; para (b) sends a lower fy through Eq 4-81, 0.40 + fy/700, and a
+/// higher fy means the deflection has to be calculated whatever the ratio.
+const Map<String, double> kDeflectionWaiverRatio = {
+  'simply supported': 25,
+  'one end continuous': 28,
+  'both ends continuous': 31,
+  'cantilever': 10,
+};
+
+/// What table (4-10) asks of one solid slab, and whether it applies at all.
+///
+/// The conditions of cl. 4-4-1-3 have to hold together: ordinary buildings,
+/// uniform loads that are not heavy, a live load up to 5 kN/m2, spans up to 6 m
+/// and cantilevers up to 2 m. Where one fails the table does not apply and the
+/// deflection is calculated under cl. 4-4-1-2.
+///
+/// At exactly 6.00 m the clause contradicts itself: para (a) says under 6 m,
+/// para (d) says over 6 m, and the table's own title says up to and including
+/// 6 m. This reports that as [atSixMetreBoundary] rather than deciding it.
+({
+  double ratio,
+  double requiredMm,
+  bool applies,
+  bool atSixMetreBoundary,
+  String reason,
+}) deflectionWaiver({
+  required double shortSpanM,
+  required double fyMpa,
+  required int shortContinuity,
+  double liveKnm2 = 2.0,
+  bool ordinaryUse = true,
+  bool finishesTolerate = true,
+  bool cantilever = false,
+  double teeFactor = 1.0,
+}) {
+  final key = cantilever
+      ? 'cantilever'
+      : shortContinuity <= 0
+          ? 'simply supported'
+          : (shortContinuity == 1 ? 'one end continuous' : 'both ends continuous');
+  var ratio = kDeflectionWaiverRatio[key]!;
+  // Para (b): the table is stated for fy = 420, and a lower grade is corrected
+  // by Eq 4-81. At 420 the factor is 1.00, so the table stands as printed.
+  final eq481 = 0.40 + fyMpa / 700;
+  if (fyMpa < 500) ratio = ratio / eq481;
+  // Para (e): a T section takes a factor between 0.80 and 1.00 by its flange
+  // width; 1.00 is the rectangular case and is what a solid slab is.
+  ratio = ratio * teeFactor;
+
+  final atSix = (shortSpanM - kCodeSpanLimitM).abs() < 1e-9;
+  if (fyMpa > 500) {
+    return (ratio: ratio, requiredMm: 0, applies: false, atSixMetreBoundary: atSix,
+        reason: 'fy is over 500 MPa, so the table does not apply and the deflection is calculated');
+  }
+  if (shortSpanM > kCodeSpanLimitM) {
+    return (ratio: ratio, requiredMm: 0, applies: false, atSixMetreBoundary: false,
+        reason: 'the span is over 6 m, so the table does not apply');
+  }
+  if (liveKnm2 > 5) {
+    return (ratio: ratio, requiredMm: 0, applies: false, atSixMetreBoundary: atSix,
+        reason: 'the live load is over 5 kN/m2, so the table does not apply');
+  }
+  if (!ordinaryUse || !finishesTolerate) {
+    return (ratio: ratio, requiredMm: 0, applies: false, atSixMetreBoundary: atSix,
+        reason: 'the element is not an ordinary one whose finishes tolerate deflection');
+  }
+  return (
+    ratio: ratio,
+    requiredMm: shortSpanM * 1000 / ratio,
+    applies: true,
+    atSixMetreBoundary: atSix,
+    reason: atSix
+        ? 'at exactly 6.00 m the clause is not consistent (para (a) under 6 m, para (d) over 6 m, the table title up to 6 m)'
+        : '',
+  );
+}
+
 /// What one panel needs: Eq 4-82 (cl. 4-3-1-3-2, p. 4-66) where the clause
 /// covers the panel at all, the unconditional a/divisor minimum of 6-2-1-3-2,
 /// and the absolute floor of 6-2-1-2-2, whichever is largest.
@@ -512,6 +591,10 @@ class LayoutPanel {
     required this.longContinuity,
     required this.eqThicknessMm,
     required this.ratioThicknessMm,
+    required this.waiverThicknessMm,
+    required this.waiverRatio,
+    required this.waiverApplies,
+    required this.atSixMetreBoundary,
     required this.thicknessRequiredMm,
     required this.thicknessOk,
     required this.twoWay,
@@ -535,6 +618,15 @@ class LayoutPanel {
   /// The two limits this panel was held to, and which of them set the number:
   /// Eq 4-82 (cl. 4-3-1-3-2) and a/divisor (cl. 6-2-3-1-2-4).
   final double eqThicknessMm, ratioThicknessMm;
+
+  /// Table (4-10) of cl. 4-4-1-3: the L/t thickness at which no deflection
+  /// calculation is needed at all, and whether that table applies here. It is a
+  /// third condition, not a substitute: cl. 4-4-1-(d) sends the minimum
+  /// thickness back to chapter six, so both have to hold.
+  final double waiverThicknessMm;
+  final double waiverRatio;
+  final bool waiverApplies;
+  final bool atSixMetreBoundary;
 
   final double thicknessRequiredMm;
   final bool thicknessOk;
@@ -1289,6 +1381,11 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
           fyMpa: fy,
           shortContinuity: nSides,
           longContinuity: nLong);
+      final w = deflectionWaiver(
+          shortSpanM: s,
+          fyMpa: fy,
+          shortContinuity: nSides,
+          liveKnm2: live);
       final tReq = t.requiredMm;
       final cellArea = polygonArea(cell);
       panels.add(LayoutPanel(
@@ -1303,6 +1400,10 @@ LayoutSuggestion suggestColumnLayout(SiteInput input) {
         longContinuity: nLong,
         eqThicknessMm: t.eqMm,
         ratioThicknessMm: t.ratioMm,
+        waiverThicknessMm: w.applies ? w.requiredMm : 0,
+        waiverRatio: w.ratio,
+        waiverApplies: w.applies,
+        atSixMetreBoundary: w.atSixMetreBoundary,
         thicknessRequiredMm: tReq,
         thicknessOk: tReq <= thickness + 1e-6,
         twoWay: l / s <= kTwoWayRatioLimit + 1e-9,

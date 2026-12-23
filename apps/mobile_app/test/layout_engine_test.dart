@@ -711,4 +711,35 @@ void main() {
       expect(sloped.reasons.any((r) => r.text.contains('falls')), isTrue);
     });
   });
+
+  group('table (4-10), the deflection waiver', () {
+    test('a simply supported 6.00 m solid slab is 6000/25 = 240 mm', () {
+      final w = deflectionWaiver(shortSpanM: 6.0, fyMpa: 420, shortContinuity: 0);
+      expect(w.applies, isTrue);
+      expect(w.ratio, closeTo(25, 1e-9));
+      expect(w.requiredMm, closeTo(240, 1e-9));
+      // The clause contradicts itself at exactly six metres, and the engine
+      // says so instead of deciding which paragraph wins.
+      expect(w.atSixMetreBoundary, isTrue);
+    });
+
+    test('a 4.00 m slab, both ends continuous: 4000/31 = 129.03 mm', () {
+      final w = deflectionWaiver(shortSpanM: 4.0, fyMpa: 420, shortContinuity: 2);
+      expect(w.ratio, closeTo(31, 1e-9));
+      expect(w.requiredMm, closeTo(4000 / 31, 1e-9));
+      expect(w.atSixMetreBoundary, isFalse);
+    });
+
+    test('para (b): fy 400 goes through Eq 4-81, 0.40 + 400/700', () {
+      final w = deflectionWaiver(shortSpanM: 4.0, fyMpa: 400, shortContinuity: 0);
+      final factor = 0.40 + 400 / 700;
+      expect(w.ratio, closeTo(25 / factor, 1e-9));
+    });
+
+    test('over 500 MPa, over 6 m, or a heavy live load: the table does not apply', () {
+      expect(deflectionWaiver(shortSpanM: 4, fyMpa: 520, shortContinuity: 1).applies, isFalse);
+      expect(deflectionWaiver(shortSpanM: 6.5, fyMpa: 420, shortContinuity: 1).applies, isFalse);
+      expect(deflectionWaiver(shortSpanM: 4, fyMpa: 420, shortContinuity: 1, liveKnm2: 6).applies, isFalse);
+    });
+  });
 }

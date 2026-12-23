@@ -16,6 +16,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
 import 'design/sheet_scaffold.dart';
+import 'design/site_geometry.dart';
 import 'design/site_plan.dart';
 import 'design/tokens.dart';
 import 'layout_engine.dart';
@@ -290,9 +291,28 @@ class _LayoutScreenState extends State<LayoutScreen> {
     ];
   }
 
+  /// The plot the grid is generated in: the buildable area when the project's
+  /// site carries setbacks, the plot itself when it does not. A setback that
+  /// only trimmed the drawing would leave the bays sized for land he cannot
+  /// build on.
+  List<SitePoint>? _buildableOf(List<SitePoint> plot) {
+    final site = AppState.instance.model.site;
+    if (site == null || site.setbacks.isEmpty) return plot;
+    final g = SiteGeometry.of(SiteModel(
+      outline: site.outline,
+      setbacks: site.setbacks,
+      datumKind: site.datumKind,
+      datumValue: site.datumValue,
+      datumName: site.datumName,
+    ));
+    final b = g?.buildable;
+    return (b != null && b.length >= 3) ? b : plot;
+  }
+
   SiteInput? get _input {
-    final b = _boundary();
-    if (b == null) return null;
+    final plot = _boundary();
+    if (plot == null) return null;
+    final b = _buildableOf(plot)!;
     final slopeText = _slope.text.trim();
     return SiteInput(
       boundary: b,
