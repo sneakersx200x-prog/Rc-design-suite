@@ -43,7 +43,7 @@ def iso(x):
         return x
     out = []
     for i, part in enumerate(x.split('**')):
-        part = TOK.sub(lambda m: '<span class=ltr>%s</span>' % m.group(0), part)
+        part = TOK.sub(lambda m: '<span class=ltr dir=ltr>%s</span>' % m.group(0), part)
         out.append(part if i % 2 == 0 else '<b>%s</b>' % part)
     return ''.join(out)
 
@@ -57,7 +57,7 @@ def iso_dia(x):
 def ltr(x):
     """One unit that must not be reordered by its Arabic neighbours:
     a clause token, or a whole slash-separated list of them."""
-    return '<span class=ltr>%s</span>' % x
+    return '<span class=ltr dir=ltr>%s</span>' % x
 
 def fold(x, limit=None):
     """The app's note is a plain Text with no fold and no maxLines, so the guide

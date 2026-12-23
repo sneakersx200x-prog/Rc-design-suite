@@ -21,7 +21,7 @@ h1{font-size:22px;font-weight:700}
 .sec{font-size:16px;font-weight:700;margin:16px 0 8px}
 /* @screen walls */
 body{width:390px;background:#F4F1EC;font-family:"Noto Naskh Arabic","Noto Sans Arabic","DejaVu Sans",sans-serif;color:#1D1B19;padding:14px 14px 20px}
-.ltr{unicode-bidi:isolate-override;direction:ltr;display:inline-block}
+.ltr{unicode-bidi:isolate;direction:ltr;display:inline-block}
 details{margin-top:0}summary{display:flex;gap:8px;align-items:baseline;font-size:12.3px;color:#5C4A22;cursor:pointer}summary .prev{flex:1 1 auto;color:#5C4A22;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}summary .more{flex:0 0 auto;font-size:11.5px;color:#8A8377}details[open] summary{display:none}details[open] .rest{border-top:0;margin-top:0;padding-top:0}
 .intro{background:#fff;border:1px solid #E2DCD2;border-radius:12px;padding:10px 12px;margin-bottom:10px}
 .intro div{font-size:12.6px;line-height:1.6;color:#3B3733;padding:3px 0;border-top:1px dashed #EDE7DC}
@@ -49,7 +49,7 @@ details{margin-top:0}summary{display:flex;gap:8px;align-items:baseline;font-size
 .eqref{display:block;font-size:12px;color:#6B655D;margin-top:3px;direction:rtl;font-family:"Noto Naskh Arabic",sans-serif}
 /* @screen beams */
 body{width:390px;background:#F4F1EC;font-family:"Noto Naskh Arabic","Noto Sans Arabic","DejaVu Sans",sans-serif;color:#1D1B19;padding:14px 14px 20px}
-.ltr{unicode-bidi:isolate-override;direction:ltr;display:inline-block;font-family:"DejaVu Sans",sans-serif;font-size:12.4px}
+.ltr{unicode-bidi:isolate;direction:ltr;display:inline-block;font-family:"DejaVu Sans",sans-serif;font-size:12.4px}
 details{margin-top:0}summary{display:flex;gap:8px;align-items:baseline;font-size:12.3px;color:#5C4A22;cursor:pointer}summary .prev{flex:1 1 auto;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}summary .more{flex:0 0 auto;font-size:11.5px;color:#8A8377}details[open] summary{display:none}details[open] .rest{border-top:0;margin-top:0;padding-top:0}
 .eqrow{display:flex;align-items:flex-start;gap:6px;padding:2px 0}
 .eqrow>.k{flex:0 0 46px}
@@ -70,7 +70,7 @@ details{margin-top:0}summary{display:flex;gap:8px;align-items:baseline;font-size
 .dim{color:#8A8377}
 /* @screen slabs */
 body{width:390px;background:#F4F1EC;font-family:"Noto Naskh Arabic","Noto Sans Arabic","DejaVu Sans",sans-serif;color:#1D1B19;padding:14px 14px 20px}
-.ltr{unicode-bidi:isolate-override;direction:ltr;display:inline-block}
+.ltr{unicode-bidi:isolate;direction:ltr;display:inline-block}
 details{margin-top:0}summary{display:flex;gap:8px;align-items:baseline;font-size:12.3px;color:#5C4A22;cursor:pointer}summary .prev{flex:1 1 auto;color:#5C4A22;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}summary .more{flex:0 0 auto;font-size:11.5px;color:#8A8377}details[open] summary{display:none}details[open] .rest{border-top:0;margin-top:0;padding-top:0}
 .intro{background:#fff;border:1px solid #E2DCD2;border-radius:12px;padding:10px 12px;margin-bottom:10px}
 .intro div{font-size:12.6px;line-height:1.6;color:#3B3733;padding:3px 0;border-top:1px dashed #EDE7DC}
@@ -98,7 +98,7 @@ details{margin-top:0}summary{display:flex;gap:8px;align-items:baseline;font-size
 .eqref{display:block;font-size:12px;color:#6B655D;margin-top:3px;direction:rtl;font-family:"Noto Naskh Arabic",sans-serif}
 /* @screen columns */
 body{width:390px;background:#F4F1EC;font-family:"Noto Naskh Arabic","Noto Sans Arabic","DejaVu Sans",sans-serif;color:#1D1B19;padding:14px 14px 20px;direction:rtl}
-.ltr{unicode-bidi:isolate-override;direction:ltr;display:inline-block}
+.ltr{unicode-bidi:isolate;direction:ltr;display:inline-block}
 details{margin-top:0}summary{display:flex;gap:8px;align-items:baseline;font-size:12.3px;color:#5C4A22;cursor:pointer}summary .prev{flex:1 1 auto;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}summary .more{flex:0 0 auto;font-size:11.5px;color:#8A8377}details[open] summary{display:none}details[open] .rest{border-top:0;margin-top:0;padding-top:0}
 .gap{background:#fff;border:1px solid #E2DCD2;border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:12.6px;line-height:1.55}
 .gap b{font-size:13.5px}
