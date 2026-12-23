@@ -755,6 +755,11 @@ const Map<String, String> _ar = {
 /// is the sheet's sentence verbatim: the status word is translated, the sheet's
 /// words are not touched.
 String statusText(String s) {
+  // The chip is a word on screen, so it follows the reader's language in both
+  // directions. It used to return the Arabic for every status word whatever the
+  // language, which is how an all-English screen came to carry «راسب» in its
+  // corner, the mirror of the English blocks that stayed in his Arabic Settings.
+  if (!isArabic) return tr(s);
   for (final w in const ['FAIL', 'REVIEW', 'PASS', 'OPEN', 'CLEAN', 'EMPTY']) {
     if (s == w) return _statusAr[w] ?? w;
     if (s.startsWith('$w ')) {
