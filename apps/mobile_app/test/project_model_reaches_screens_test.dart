@@ -1,0 +1,69 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/app_state.dart';
+import 'package:astruct/bar_schedules_screen.dart';
+import 'package:astruct/design/project_model.dart';
+import 'package:astruct/project_store.dart';
+
+// A screen designs the project's building. Seven storeys at 3.5 m is seven
+// storeys at 3.5 m on every screen that computes, not five at 3.1 m.
+
+void project({
+  int floors = 7,
+  double height = 3.5,
+  List<double> xSpans = const [6],
+  List<double> ySpans = const [5, 5],
+}) {
+  final p = Project(name: 'مشروع');
+  p.setValue('model', 'xSpans', xSpans);
+  p.setValue('model', 'ySpans', ySpans);
+  p.setValue('model', 'floors', floors);
+  p.setValue('model', 'storeyHeightM', height);
+  p.setValue('model', 'storeyHeights', List<double>.filled(floors, height));
+  p.setValue('model', 'columnSideM', 0.40);
+  p.setValue('model', 'beamWidthM', 0.20);
+  p.setValue('model', 'slabThicknessM', 0.16);
+  p.setValue('model', 'designLoadKnm2', 12.0);
+  AppState.instance.project = p;
+}
+
+void main() {
+  tearDown(() => AppState.instance.project = null);
+
+  test('the screen model is the project building: seven storeys at 3.5 m', () {
+    project();
+    final m = projectModelForScreen(18.5);
+    expect(m.floors, 7);
+    expect(m.storeyHeightM, 3.5);
+    expect(m.heightsM.length, 7);
+    expect(m.levelOf(7), closeTo(24.5, 1e-9));
+    expect(m.xSpans, [6.0]);
+    expect(m.ySpans, [5.0, 5.0]);
+    expect(m.slabThicknessM, 0.16);
+    // The load is the one the screen is designing for, and nothing else moved.
+    expect(m.designLoadKnm2, 18.5);
+    expect(m.columnSideM, 0.40);
+  });
+
+  test('a different project is a different building on the same screen', () {
+    project(floors: 3, height: 3.0, xSpans: const [4, 4, 4], ySpans: const [6]);
+    final m = projectModelForScreen(20);
+    expect(m.floors, 3);
+    expect(m.storeyHeightM, 3.0);
+    expect(m.xSpans, [4.0, 4.0, 4.0]);
+    expect(m.ySpans, [6.0]);
+    expect(m.panels.length, 3);
+  });
+
+  test('the bar schedule is the project building, not the default one', () {
+    project();
+    final elements = scheduleElementsForTest();
+    final slabs = elements.where((e) => e.kind == 'Slab').toList();
+    // One bay by two bays is two panels, and the schedule names them.
+    expect(slabs.length, 2);
+    final beams = elements.where((e) => e.kind == 'Beam').toList();
+    expect(beams, isNotEmpty);
+    // The default building has three bays by two; a project with two panels
+    // cannot produce its six.
+    expect(slabs.length, isNot(6));
+  });
+}

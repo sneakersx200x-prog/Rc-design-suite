@@ -18,6 +18,7 @@ import 'slab_panel_3d.dart';
 import 'slab_schedule.dart';
 import 'slab_two_way.dart';
 import 'number_input.dart';
+import 'design/project_model.dart';
 
 // The panel list of the slabs screen: every bay in the model, one thickness for
 // the floor, and the one-way check per bay. It is a body, not a screen: the
@@ -62,11 +63,16 @@ class _SlabPanelListState extends State<SlabPanelList> {
     }
   }
 
-  LoadsResult get _loads => computeLoads(referenceLoadsInputs());
+  // The project's loads, not the workbook's reference ones: the reference is
+  // what a project with nothing typed opens on, and the app says so on the
+  // loads screen. Reading it here made every slab design the same building.
+  LoadsResult get _loads => computeLoads(AppState.instance.loadsInputs);
   double get _wu => _loads.ultimate;
 
-  BuildingModel get _model =>
-      BuildingModel(designLoadKnm2: _wu, floors: 5, storeyHeightM: 3.1);
+  // The project's building: its spans, its floors and its storey heights. Five
+  // storeys at 3.1 m were written into this getter, so a seven-storey project
+  // was designed as a five-storey one.
+  BuildingModel get _model => projectModelForScreen(_wu);
 
   @override
   void dispose() {

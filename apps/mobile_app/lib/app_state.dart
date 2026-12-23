@@ -590,7 +590,9 @@ CoverInputs coverInputsFromAppState() {
     // The beam's width is the beam's own and its case is continuous, because
     // the frame is solved as a continuous line: جدول ٢-٢٦ reads them, it is not
     // fed by a selection on a screen.
-    beamWidthMm: BuildingModel().beamWidthM * 1000,
+    // The project's beam width, read from the same model the screens design
+    // from, not a default model's 250 mm.
+    beamWidthMm: AppState.instance.model.beamWidthM * 1000,
     columnLeastDimensionMm: a.number('cover', 'columnLeast', 300),
     durabilityCoverMm: a.number('cover', 'durability', 0),
     fireHours: a.number('cover', 'fireHours', 2),

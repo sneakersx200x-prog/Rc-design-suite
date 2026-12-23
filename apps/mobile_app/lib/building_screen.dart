@@ -103,7 +103,10 @@ class _SetReportButtonState extends State<_SetReportButton> {
     final project = AppState.instance.projectName;
     try {
       final name = project ?? 'Default model (demo)';
-      final model = widget.model ?? BuildingModel();
+      // The screen's own building: `widget.model` when the caller passed one,
+      // and the project's otherwise. The app's default building was what this
+      // line printed when the caller passed nothing.
+      final model = widget.model ?? AppState.instance.model;
       final saved = await ReportAction.save(
         fileName: ReportAction.fileName('Design report', name),
         build: () => setForModel(

@@ -10,6 +10,7 @@ import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'l10n.dart';
 import 'schedule_engine.dart';
+import 'app_state.dart';
 
 class ScheduleScreen extends StatefulWidget {
   const ScheduleScreen({super.key, this.model});
@@ -20,8 +21,11 @@ class ScheduleScreen extends StatefulWidget {
 }
 
 class _ScheduleScreenState extends State<ScheduleScreen> {
+  // The project's building, not the app's default one: a schedule page that
+  // opened on `BuildingModel()` printed bars for five 5 m bays whatever the
+  // project held.
   late final BarSchedule _schedule = scheduleForModel(
-    widget.model ?? BuildingModel(),
+    widget.model ?? AppState.instance.model,
   );
   int _tab = 0;
 

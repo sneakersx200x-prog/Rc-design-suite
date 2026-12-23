@@ -316,10 +316,26 @@ List<ElementSchedule> scheduleElementsForTest() =>
 
 _ScheduleSet _buildScheduleSet(
   CombinedFootingInput? fromFile,
-  String? fromCells,
-) {
-  final loads = computeLoads(referenceLoadsInputs());
-  final model = BuildingModel(designLoadKnm2: loads.ultimate);
+  String? fromCells, {
+  BuildingModel? modelOverride,
+  LoadsResult? loadsOverride,
+}) {
+  // The project's own building and the project's own loads. This page used to
+  // design a default 15 x 12, five-storey, 3.1 m building with the workbook's
+  // reference loads, so the bill it printed was for a building nobody in the
+  // room had entered.
+  final loads =
+      loadsOverride ??
+      computeLoads(
+        AppState.instance.project == null
+            ? referenceLoadsInputs()
+            : AppState.instance.loadsInputs,
+      );
+  final model =
+      modelOverride ??
+      (AppState.instance.project == null
+          ? BuildingModel(designLoadKnm2: loads.ultimate)
+          : AppState.instance.model);
   final thicknessMm = model.slabThicknessM * 1000;
 
   final slabs = <ElementSchedule>[];
