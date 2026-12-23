@@ -16,6 +16,7 @@ class PileCapInput {
     this.fy = 400,
     this.gammaC = 1.5,
     this.gammaS = 1.15,
+    this.columnType = 1,
     this.columnXMm = 600,
     this.columnYMm = 600,
     this.columnCentreXMm = 1500,
@@ -45,6 +46,14 @@ class PileCapInput {
 
   final double lengthMm, widthMm, thicknessMm, coverMm;
   final double fcu, fy, gammaC, gammaS;
+
+  /// The column's position on the cap: 1 interior, 2 edge, 3 corner. It selects
+  /// alpha in 4-46-a of 4-2-4-2-3, which 6-7-2-3-1 (printed 6-71) puts caps
+  /// under by name. It was not an input before, and the engine hard-wired
+  /// alpha = 4, so a corner column on a cap was given twice the capacity the
+  /// clause allows.
+  final int columnType;
+
   final double columnXMm, columnYMm, columnCentreXMm, columnCentreYMm;
   final double puKn, mxKnm, myKnm;
   final double pileDiameterMm, pileCapacityKn;
@@ -152,13 +161,22 @@ class PileCapDesign {
     lambdaS = math.min(1, math.pow(1000 / d, 0.25).toDouble());
     final a = math.min(i.columnXMm, i.columnYMm);
     final b = math.max(i.columnXMm, i.columnYMm);
+    // 4-46-a with alpha by column position, 4-46-b as printed, and the 1.70
+    // ceiling of 4-46-c. 4-2-4-2-3 prints no sentence saying which of the two
+    // equations governs, so both are computed and the smaller is taken; that
+    // choice is the app's, not the code's.
+    final alpha = switch (i.columnType) {
+      1 => 4.0,
+      2 => 3.0,
+      _ => 2.0,
+    };
     qCupA =
         0.8 *
         lambdaS *
-        (4 * d / criticalPerimeter + 0.2) *
+        (alpha * d / criticalPerimeter + 0.2) *
         math.sqrt(i.fcu / i.gammaC);
     qCupB = 0.316 * lambdaS * (0.5 + a / b) * math.sqrt(i.fcu / i.gammaC);
-    qCupCap = math.min(0.316 * lambdaS * math.sqrt(i.fcu / i.gammaC), 1.7);
+    qCupCap = 1.70;
     qCup = math.min(qCupA, math.min(qCupB, qCupCap));
     punchingRatio = qCup == 0 ? 0 : qUpColumnStress / qCup;
 
@@ -171,7 +189,12 @@ class PileCapDesign {
         (4 * d / pilePerimeter + 0.2) *
         math.sqrt(i.fcu / i.gammaC);
     qCupPileB = 0.316 * lambdaS * (0.5 + 1) * math.sqrt(i.fcu / i.gammaC);
-    qCupPileCap = math.min(0.316 * lambdaS * math.sqrt(i.fcu / i.gammaC), 1.7);
+    // The ceiling of 4-46-c is 1.70 N/mm2 and nothing else. It was written as
+    // min(0.316 lambda_s sqrt(fcu/gamma_c), 1.7), which is 4-46-b at a/b = 0.5
+    // and sits below both printed equations, so the resistance was under-stated
+    // by 31 per cent at fcu 30. The pile's loaded area keeps the sheet's alpha
+    // of 4: the clause's alpha is the column's position, and a pile is not one.
+    qCupPileCap = 1.70;
     qCupPile = math.min(qCupPileA, math.min(qCupPileB, qCupPileCap));
     pilePunchingRatio = qCupPile == 0 ? 0 : qUpPileStress / qCupPile;
 

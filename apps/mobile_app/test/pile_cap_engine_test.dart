@@ -27,15 +27,23 @@ void main() {
     expect(r.pilesDeducted, closeTo(1.01072197351843, 1e-12));
     expect(r.qUpColumn, closeTo(0.4726782111436463, 1e-12));
     expect(r.lambdaS, closeTo(0.918503718674669, 1e-12));
-    expect(r.qCupColumn, closeTo(1.29802482760711, 1e-12));
-    expect(r.checks[1].ratio!, closeTo(0.3641519030225498, 1e-12));
+    // The sheet's C88 is 1.298025, and it is the sheet's because C87
+    // (qcup_cap) was written as 0.316 lambda_s sqrt(fcu/gamma_c), which is
+    // 4-46-b at a/b = 0.5 rather than the 1.70 N/mm2 ceiling of 4-46-c. It sat
+    // below both printed equations, so the cap was under-stated by 31 per cent
+    // at fcu 30. The engine now uses the printed ceiling, and the ratio falls
+    // with it; both are pinned so neither drifts.
+    expect(r.qCupColumn, closeTo(1.70, 1e-12),
+        reason: 'the 1.70 ceiling of 4-46-c, not the sheet\'s C87');
+    expect(r.checks[1].ratio!, closeTo(0.27804600655508577, 1e-12));
   });
 
   test('punching at the pile (cells C95..C101)', () {
     expect(r.boPile, closeTo(6298.89327044754, 1e-9));
     expect(r.qUpPile, closeTo(0.0753300346248946, 1e-12));
-    expect(r.qCupPile, closeTo(1.29802482760711, 1e-12));
-    expect(r.checks[2].ratio!, closeTo(0.0580343557555553, 1e-12));
+    expect(r.qCupPile, closeTo(1.70, 1e-12),
+        reason: 'the same 4-46-c ceiling applies at the pile');
+    expect(r.checks[2].ratio!, closeTo(0.04431178507346742, 1e-12));
   });
 
   test('one-way shear both directions (cells C106..C123)', () {
