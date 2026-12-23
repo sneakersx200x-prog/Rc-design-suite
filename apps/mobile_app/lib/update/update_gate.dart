@@ -6,9 +6,13 @@ import '../app_version.dart';
 import 'apk_download.dart';
 import 'check_log.dart';
 import 'install_apk.dart';
+import 'release_check.dart';
 import 'release_manifest.dart';
 import 'release_source.dart';
 import 'update_dialog.dart';
+
+/// How the gate asks the network, so a test can answer for it.
+typedef ReleaseCheckFn = Future<ReleaseCheck> Function();
 
 /// The check inside the app, and the notice it can put in front of it.
 ///
@@ -49,9 +53,15 @@ class UpdateGate {
 
   /// Asks what the newest release is and shows the notice when this build is
   /// older than it.
+  ///
+  /// [check] is the seam a test answers through: it stands in for the network so
+  /// the decision - a newer release raises the notice, the same one raises
+  /// nothing - can be read without a phone and without a release being
+  /// published.
   static Future<void> check(
     GlobalKey<NavigatorState> navigator, {
     bool onResume = false,
+    ReleaseCheckFn? check,
   }) async {
     if (_running || _noticeUp) return;
     if (onResume) {
@@ -60,15 +70,34 @@ class UpdateGate {
     }
     _running = true;
     try {
-      await _run(navigator);
+      await _run(navigator, check ?? checkForLatestRelease);
     } finally {
       _running = false;
       _lastFinishedAt = DateTime.now();
     }
   }
 
-  static Future<void> _run(GlobalKey<NavigatorState> navigator) async {
-    final result = await checkForLatestRelease();
+  /// Whether this answer is one the app has to put in front of him.
+  ///
+  /// Three things can make it no: an answer the app could not read, a release
+  /// that is not newer than the build on the phone - the common case, every
+  /// launch after an update - and a version he already closed the notice on in
+  /// this run of the app. A notice about the version he is already running is
+  /// the one failure that would make the notice worthless.
+  @visibleForTesting
+  static bool noticeDue(ReleaseCheck result, {String? dismissed}) {
+    final latest = result.release;
+    if (latest == null) return false;
+    if (!isNewerRelease(latest.version, kAppVersion)) return false;
+    if (latest.version == dismissed) return false;
+    return true;
+  }
+
+  static Future<void> _run(
+    GlobalKey<NavigatorState> navigator,
+    ReleaseCheckFn ask,
+  ) async {
+    final result = await ask();
     // Written before anything is shown, so the trail exists even when the
     // notice is about to take the app away.
     await CheckLog.record(result);
@@ -80,7 +109,7 @@ class UpdateGate {
       unawaited(clearDownloadedApks());
       return;
     }
-    if (latest.version == _dismissedVersion) return;
+    if (!noticeDue(result, dismissed: _dismissedVersion)) return;
     // A file an earlier attempt downloaded is reused when it still matches the
     // published hash. His connection is not free, and closing the app before
     // installing should not cost him the same 25 MB twice. A file that no longer
