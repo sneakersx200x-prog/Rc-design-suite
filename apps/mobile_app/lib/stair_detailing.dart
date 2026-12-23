@@ -1,0 +1,833 @@
+// The steel a stair flight is actually built with, and the checks that say it
+// can be built.
+//
+// He asked for the cranks: «حديد السلم فيه مقصات و ليه طريقه تسليح». A stair's
+// main bars are not a straight bar cut to the inclined length. They lie in the
+// bottom landing, bend up the slope at the kink, run the flight, and bend flat
+// again into the top landing: two cranks per bar, and the bar's cut length is
+// the three legs plus the two bends.
+//
+// Two rules govern the cranks and neither is a stair clause, because the 2025
+// print has none:
+//
+//   Anchorage — a tension bar develops its force over L_d, Eq [4-66] on printed
+//   4-50 with the minimum of item ج on 4-51, which development_length.dart
+//   already computes for the beams, the slabs and the footings. The stair uses
+//   the same function, not a copy of it.
+//
+//   Bend — the bar is bent, not kinked: the internal bend diameter is 4φ and
+//   the bend must fit inside the waist with the cover kept. That is detailing
+//   practice; the app prints it as practice.
+//
+// The hogging steel over a support is at the TOP of the slab, because the
+// moment over a support is negative. The workbook's own row, which reads a
+// third of the midspan steel "over the supports", is a continuation rule for
+// the bottom bars and is kept here under its own name; the steel that resists
+// the support moment is a separate mark, at the top, and the two are never
+// added into one number.
+
+import 'dart:math' as math;
+
+import 'beam_engine.dart';
+import 'development_length.dart';
+import 'stair_engine.dart';
+import 'stair_space.dart';
+
+/// One bar mark: what is cut, how many, and where it sits.
+class StairBarMark {
+  const StairBarMark({
+    required this.mark,
+    required this.role,
+    required this.diameterMm,
+    required this.spacingMm,
+    required this.count,
+    required this.cutLengthMm,
+    required this.shape,
+    required this.position,
+    required this.areaPerMetre,
+    required this.source,
+  });
+
+  final String mark;
+
+  /// What the bar does, in the words a bar schedule uses.
+  final String role;
+
+  final double diameterMm, spacingMm;
+  final int count;
+  final double cutLengthMm;
+
+  /// `crank`, `straight` or `distribution`.
+  final String shape;
+
+  /// `bottom` or `top`: which face of the slab the bar sits against.
+  final String position;
+
+  /// mm² per metre of width, from the diameter and the spacing.
+  final double areaPerMetre;
+
+  /// The rule that put this bar here.
+  final String source;
+
+  double get massKg =>
+      count * cutLengthMm / 1000 * diameterMm * diameterMm / 162.2;
+}
+
+/// One flight, designed: the geometry the space gave it, and the slab design
+/// that geometry asks for.
+class StairFlight {
+  const StairFlight({
+    required this.index,
+    required this.risers,
+    required this.spanMm,
+    required this.design,
+    required this.isWorst,
+    required this.thicknessMm,
+  });
+
+  /// 1 is the bottom flight.
+  final int index;
+  final int risers;
+  final double spanMm;
+  final StairResult design;
+
+  /// The waist this flight is designed with: his number, or the minimum this
+  /// flight needs when the mode is auto.
+  final double thicknessMm;
+
+  /// True for the flight the steel is designed on: the longer of the two, or
+  /// the only one.
+  final bool isWorst;
+
+  /// What the flight puts on the beam at each end: half its factored load over
+  /// its span, per metre of beam. The load path is flight, then beam, then
+  /// landing; this is the number that crosses from the flight to the beam.
+  double get reactionKnm => design.factoredKnm2 * spanMm / 1000 / 2;
+
+  /// The thickness this flight needs. A flight with a longer span needs more,
+  /// and a dog-leg's two flights are often not the same.
+  double get minimumThicknessMm => design.minThicknessMm;
+}
+
+/// A check with a verdict and the numbers behind it.
+class StairCheck {
+  const StairCheck({
+    required this.name,
+    required this.passes,
+    required this.detail,
+    required this.source,
+    this.unverified = false,
+  });
+
+  final String name;
+  final bool passes;
+
+  /// True when the number behind the check rests on something the app has not
+  /// read. The check then reads REVIEW whatever the arithmetic says: a value
+  /// from an unconfirmed clause is not a pass.
+  final bool unverified;
+
+  /// What was compared, both numbers in it.
+  final String detail;
+
+  /// The rule, with its clause or its word "practice".
+  final String source;
+}
+
+/// The crank geometry of one main bar, in millimetres.
+class StairCrank {
+  const StairCrank({
+    required this.angleDeg,
+    required this.bendRadiusMm,
+    required this.bendProjectionMm,
+    required this.depthNeededMm,
+    required this.depthAvailableMm,
+  });
+
+  /// The slope the bar turns through.
+  final double angleDeg;
+
+  /// The internal radius of the bend: half the 4φ bend diameter.
+  final double bendRadiusMm;
+
+  /// How far the bend runs along the bar from the kink: r tan(θ/2).
+  final double bendProjectionMm;
+
+  /// Cover plus the bar plus the two radii: what the waist has to be for the
+  /// crank to fit inside the concrete.
+  final double depthNeededMm;
+
+  /// The waist, measured perpendicular to the slope.
+  final double depthAvailableMm;
+
+  bool get fits => depthAvailableMm + 1e-9 >= depthNeededMm;
+}
+
+/// The beam at the landing level, designed by the app's beam engine.
+///
+/// The load path the reference describes is flight, then beam, then landing: the
+/// flight frames into a beam at the floor level, and the beam carries it to the
+/// walls. The beam is not a guess here: its span is the stair width, its load is
+/// the heaviest flight reaction plus its own weight, and its steel comes from the
+/// same designBeam the beams screen uses.
+class StairLandingBeam {
+  const StairLandingBeam({
+    required this.spanMm,
+    required this.widthMm,
+    required this.depthMm,
+    required this.loadKnm,
+    required this.momentKnm,
+    required this.shearKn,
+    required this.asMm2,
+    required this.stirrupSpacingMm,
+    required this.passes,
+  });
+
+  final double spanMm, widthMm, depthMm;
+  final double loadKnm, momentKnm, shearKn;
+  final double asMm2, stirrupSpacingMm;
+  final bool passes;
+
+  String get section =>
+      '${widthMm.round()} x ${depthMm.round()} mm, span '
+      '${(spanMm / 1000).toStringAsFixed(2)} m';
+}
+
+/// Everything the detailing screen and the drawings read.
+class StairDetail {
+  const StairDetail({
+    required this.space,
+    required this.flights,
+    required this.marks,
+    required this.checks,
+    required this.crank,
+    required this.ldMm,
+    required this.totalMassKg,
+    required this.landingMm,
+    required this.notes,
+    required this.waistMm,
+    required this.coverMm,
+    required this.barDiaMm,
+    required this.clearanceMm,
+    required this.landingBeamDesign,
+  });
+
+  final StairSpaceResult space;
+  final List<StairFlight> flights;
+  final List<StairBarMark> marks;
+  final List<StairCheck> checks;
+  final StairCrank crank;
+  final double ldMm;
+  final double totalMassKg;
+
+  /// The landing length the bars are anchored into.
+  final double landingMm;
+
+  /// The waist the flight was designed with, and the cover and bar it was
+  /// detailed with: the drawings read these rather than guessing them back out
+  /// of an effective depth.
+  final double waistMm, coverMm, barDiaMm;
+
+  /// The least clear height between a flight and the flight stacked over it,
+  /// from the soffit above to the nosing line below. The building code asks
+  /// 2.10 m, and for a three-flight stair this is the number that decides
+  /// whether the third flight can sit over the first at all.
+  final double clearanceMm;
+
+  /// The beam the landing edge sits on, designed from the flights' own
+  /// reactions.
+  final StairLandingBeam? landingBeamDesign;
+
+  /// The sentences the screen prints under the table, each with its source.
+  final List<String> notes;
+
+  bool get passes => checks.every((c) => c.passes);
+
+  /// The heaviest reaction any flight puts on the landing beam, per metre of
+  /// beam. The beam at the landing level is designed for this, not for a guess.
+  double get beamLoadKnm =>
+      flights.map((f) => f.reactionKnm).reduce(math.max);
+}
+
+class StairDetailer {
+  const StairDetailer._();
+
+  /// Designs each flight of the stair the space gave, then details the steel of
+  /// the worst one.
+  static StairDetail detail({
+    required StairSpaceInput spaceInput,
+    required StairInput base,
+    required StairSpaceResult space,
+  }) {
+    // The bars are counted across the stair the space gave, not across the
+    // default 1.20 m: a schedule that counts bars on a width the drawing does
+    // not show is a schedule the site cannot order from.
+    return _detail(
+      spaceInput: spaceInput,
+      base: base.copyWith(flightWidthM: space.widthMm / 1000),
+      space: space,
+    );
+  }
+
+  static StairDetail _detail({
+    required StairSpaceInput spaceInput,
+    required StairInput base,
+    required StairSpaceResult space,
+  }) {
+    final flights = _designFlights(spaceInput, base, space);
+    final worst = flights.reduce((a, b) => a.spanMm >= b.spanMm ? a : b);
+    final d = worst.design;
+
+    // L_d for the main bar in tension, from the app's one development-length
+    // module: deformed bar, straight end, no 300 mm of concrete under it. The
+    // safety factors behind it are read now: gamma_c 1.50 and gamma_s 1.15,
+    // ECP p.3-5, Eq 3-15-a/b. Eq 3-16 raises gamma_s under near-axial
+    // compression, which a stair flight never is: every bar here is in tension.
+    final ld = developmentLengthMm(
+      phiMm: base.barMm,
+      fy: base.fy,
+      fcu: base.fcu,
+      surface: BarSurface.deformed,
+      end: BarEnd.straight,
+      position: BarPosition.other,
+    );
+
+    // The bar is bent to 4φ internally, which is detailing practice for a bar
+    // up to 16 mm.
+    final bendRadius = 2 * base.barMm;
+    final theta = math.atan2(space.riserMm, space.treadMm);
+    final bendProjection = bendRadius * math.tan(theta / 2);
+    final depthNeeded = base.coverMm + base.barMm + 2 * bendRadius;
+    final crank = StairCrank(
+      angleDeg: space.slopeDeg,
+      bendRadiusMm: bendRadius,
+      bendProjectionMm: bendProjection,
+      depthNeededMm: depthNeeded,
+      depthAvailableMm: base.thicknessMm,
+    );
+
+    // The landing the bars run into: at least four goings by art. 100, and the
+    // half landing of a dog-leg when there is one.
+    final landing = space.layout == StairLayout.dogLeg
+        ? space.midLandingMm
+        : math.max(
+            StairRules.landingTreadsMin.value * space.treadMm,
+            space.widthMm,
+          );
+
+    final marks = <StairBarMark>[];
+    final checks = <StairCheck>[];
+    final clearance = stackedClearance(flights, base, space);
+    // The landing beam: the stair width is its span, the heaviest flight
+    // reaction its load, and the beam engine designs it the same way it designs
+    // a floor beam.
+    StairLandingBeam? landingBeamDesign;
+    if (base.landingBeam) {
+      final span = space.widthMm / 1000;
+      const own = 0.25 * 0.40 * 24;
+      final wu =
+          flights.map((f) => f.reactionKnm).reduce(math.max) + 1.4 * own;
+      final mu = wu * span * span / 8;
+      final q = wu * span / 2;
+      final depth = math.max(300.0, (span * 1000 / 10 / 50).ceil() * 50.0);
+      final r = designBeam(
+        width: 250,
+        depth: depth,
+        fcu: base.fcu,
+        fy: base.fy,
+        cover: 25,
+        bottomBar: 16,
+        topBar: 16,
+        stirrup: 8,
+        muPos: mu,
+        muNegLeft: 0,
+        muNegRight: 0,
+        qSupport: q,
+        clearSpanM: span,
+      );
+      landingBeamDesign = StairLandingBeam(
+        spanMm: space.widthMm,
+        widthMm: 250,
+        depthMm: depth,
+        loadKnm: wu,
+        momentKnm: mu,
+        shearKn: q,
+        asMm2: r.asPos,
+        stirrupSpacingMm: r.sSupport,
+        passes: r.sectionOk && r.flexureOk,
+      );
+    }
+
+
+    // A dog-leg has two flights and a half landing; a straight flight is one
+    // flight and no intermediate landing.
+    final flightCount = math.max(1, space.flights);
+    // One half landing between each pair of flights.
+    final landings = space.layout == StairLayout.dogLeg
+        ? math.max(0, space.flights - 1)
+        : 0;
+
+    // ---- S1: the main bottom bars, cranked ---------------------------------
+    // The area the bar and the spacing actually give, not the area the design
+    // asked for: a schedule that prints the required number as the provided one
+    // is how a flight gets drawn with less steel than it was designed with.
+    final asMain = _areaFor(base.barMm, d.spacingMm);
+    final spacingMain = d.spacingMm;
+    final flightWidth = base.flightWidthM * 1000;
+    // Bars at no more than the design spacing across the whole width: a
+    // floor() here leaves the last gap wider than the spacing the design asked
+    // for, which is under-provided steel that still passes every check.
+    final mainCount = (flightWidth / spacingMain).ceil() + 1;
+    final inclined = space.flightRunMm / math.cos(theta);
+    final legBottom = math.min(ld, landing);
+    final legTop = math.min(ld, landing);
+    final s1Length = legBottom + inclined + legTop + 2 * bendProjection;
+    marks.add(
+      StairBarMark(
+        mark: 'S1',
+        role: 'main bottom, cranked at both kinks',
+        diameterMm: base.barMm,
+        spacingMm: spacingMain,
+        count: mainCount * flightCount,
+        cutLengthMm: s1Length,
+        shape: 'crank',
+        position: 'bottom',
+        areaPerMetre: asMain,
+        source:
+            'As from the one-way slab design, 6-2-1-1-1 to 6-2-1-3; '
+            'anchorage L_d, Eq 4-66 (4-50)',
+      ),
+    );
+
+    // ---- S2: hogging over each support, at the top -------------------------
+    // The flight is restrained by the landing at each end, so the moment there
+    // is negative and the steel is at the top face.
+    //
+    // The quantity is engineering judgement, not a clause. No clause gives a
+    // support moment for a stair flight. A flight built into its landings is
+    // partially restrained: the elastic support moment runs from zero, for a
+    // true pin, to two thirds of the sagging moment, for full fixity. Steel is
+    // very nearly proportional to moment at these ratios, so a third of the
+    // sagging steel is what partial restraint at the low end of that range asks
+    // for. It is also the quantity the workbook carries at the support, which
+    // keeps the drawing in step with the sheet he checks it against. It is
+    // printed as engineering judgement, and it is at the top face because that
+    // is where the moment is.
+    final asTop = math.max(asMain / 3, d.asMin);
+    final spacingTop = _spacingFor(base.barMm, asTop, capMm: 200);
+    final topCount = (flightWidth / spacingTop).ceil() + 1;
+    // L/4 into the flight and L/4 into the landing, from the support face.
+    final topLength = space.flightRunMm / 4 + landing / 4 + 2 * bendProjection;
+    marks.add(
+      StairBarMark(
+        mark: 'S2',
+        role: 'top over the support, both ends',
+        diameterMm: base.barMm,
+        spacingMm: spacingTop,
+        count: topCount * 2 * flightCount,
+        cutLengthMm: topLength,
+        shape: 'straight',
+        position: 'top',
+        areaPerMetre: _areaFor(base.barMm, spacingTop),
+        source:
+            'As/3 at the top face: engineering judgement for partial restraint '
+            '(0 to 2/3 of the sagging moment), not a clause; L/4 each side, '
+            'practice',
+      ),
+    );
+
+    // ---- S3: distribution bars --------------------------------------------
+    final asDist = d.distribution;
+    final distDia = 8.0;
+    final spacingDist = _spacingFor(distDia, asDist, capMm: 200);
+    final distCount = (space.flightRunMm / spacingDist).ceil() + 1;
+    marks.add(
+      StairBarMark(
+        mark: 'S3',
+        role: 'distribution, across the flight',
+        diameterMm: distDia,
+        spacingMm: spacingDist,
+        count: distCount * flightCount,
+        cutLengthMm: flightWidth,
+        shape: 'distribution',
+        position: 'bottom',
+        areaPerMetre: _areaFor(distDia, spacingDist),
+        source:
+            'a fifth of the main steel and four bars a metre, 6-2-1-3 item 7',
+      ),
+    );
+
+    // ---- S4: the landing's own bars ---------------------------------------
+    // The landing spans across the stair between the walls, so it is designed
+    // as a one-way slab on its own span with the same load. No stair clause
+    // covers it; the slab clauses do, and that is what is used.
+    final landingSpan = space.widthMm;
+    final landingDesign = StairEngine.run(
+      base.copyWith(
+        goingsPerFlight: math.max(1, (landingSpan / space.treadMm).round()),
+        centrelineMm: landingSpan + base.bearingMm,
+        thicknessMm: math.max(base.thicknessMm, 120),
+      ),
+    );
+    final spacingLanding = _spacingFor(
+      base.barMm,
+      landingDesign.asProvided,
+      capMm: 200,
+    );
+    final landingBars = (landing / spacingLanding).ceil() + 1;
+    marks.add(
+      StairBarMark(
+        mark: 'S4',
+        role: 'landing bottom, both ways',
+        diameterMm: base.barMm,
+        spacingMm: spacingLanding,
+        count: landingBars * 2 * landings,
+        cutLengthMm: landing + 2 * base.bearingMm,
+        shape: 'straight',
+        position: 'bottom',
+        areaPerMetre: _areaFor(base.barMm, spacingLanding),
+        source: 'one-way slab design on the landing span, 6-2-1-1-1 to 6-2-1-3',
+      ),
+    );
+
+    // ---- The checks --------------------------------------------------------
+    // ---- S5: the landing's own top steel over the flight edge --------------
+    // The landing spans across the stair, so its edge where the flight frames
+    // into it is a support, and the moment there is negative too: without top
+    // steel along that edge the flight's end moment cracks the landing's top
+    // face. Same judgement as S2, on the landing's own steel.
+    final asLandingTop = math.max(
+      landingDesign.asProvided / 3,
+      landingDesign.asMin,
+    );
+    final spacingLandingTop = _spacingFor(base.barMm, asLandingTop, capMm: 200);
+    final landingTopBars = (landing / spacingLandingTop).ceil() + 1;
+    marks.add(
+      StairBarMark(
+        mark: 'S5',
+        role: 'landing top over the flight edge',
+        diameterMm: base.barMm,
+        spacingMm: spacingLandingTop,
+        count: landingTopBars * landings,
+        cutLengthMm: landing / 4 + 2 * bendProjection,
+        shape: 'straight',
+        position: 'top',
+        areaPerMetre: _areaFor(base.barMm, spacingLandingTop),
+        source:
+            'As/3 at the top over the flight edge: engineering judgement for '
+            'partial restraint, not a clause',
+      ),
+    );
+
+    checks.add(
+      StairCheck(
+        name: 'Main steel provided against required',
+        passes: asMain + 1e-6 >= d.asRequired,
+        detail:
+            '${asMain.toStringAsFixed(0)} mm2/m provided, '
+            '${d.asRequired.toStringAsFixed(0)} mm2/m required',
+        source: '6-2-1-1-1 to 6-2-1-3',
+      ),
+    );
+    checks.add(
+      StairCheck(
+        name: 'Main bar spacing',
+        passes: spacingMain <= 200 + 1e-6,
+        detail: '${spacingMain.toStringAsFixed(0)} mm c/c against 200 mm',
+        source: '6-2-1-3 item 4',
+      ),
+    );
+    checks.add(
+      StairCheck(
+        name: 'Hogging steel provided against required',
+        passes: _areaFor(base.barMm, spacingTop) + 1e-6 >= asTop,
+        detail:
+            '${_areaFor(base.barMm, spacingTop).toStringAsFixed(0)} mm2/m '
+            'provided, ${asTop.toStringAsFixed(0)} mm2/m required at the top',
+        source: '6-2-1-3 item 5, placed at the top face',
+      ),
+    );
+    checks.add(
+      StairCheck(
+        name: 'Distribution steel',
+        passes: _areaFor(distDia, spacingDist) + 1e-6 >= asDist,
+        detail:
+            '${_areaFor(distDia, spacingDist).toStringAsFixed(0)} mm2/m '
+            'provided, ${asDist.toStringAsFixed(0)} mm2/m required',
+        source: '6-2-1-3 item 7',
+      ),
+    );
+    checks.add(
+      StairCheck(
+        name: 'Clear height between stacked flights',
+        passes: clearance + 1e-6 >= StairRules.headroomMin.value,
+        detail:
+            '${clearance.toStringAsFixed(0)} mm of clear height against the '
+            '${StairRules.headroomMin.value.round()} mm the building code asks',
+        source: StairRules.buildingCode,
+      ),
+    );
+    checks.add(
+      StairCheck(
+        name: 'Landing top steel over the flight edge',
+        passes: _areaFor(base.barMm, spacingLandingTop) + 1e-6 >= asLandingTop,
+        detail:
+            '${_areaFor(base.barMm, spacingLandingTop).toStringAsFixed(0)} mm2/m '
+            'provided, ${asLandingTop.toStringAsFixed(0)} mm2/m required at the '
+            'top of the landing edge',
+        source:
+            'engineering judgement: the landing edge is a support, so the '
+            'moment there is negative',
+      ),
+    );
+    // The landing's bars reach the beam or the wall that carries it: L_d is
+    // developed from the support face, so the bearing plus the support's own
+    // width has to be at least L_d, or the bar needs a hook.
+    //
+    // A check that only fails is half a check. This one works out the smallest
+    // change that passes: the narrowest support, with and without a 90 degree
+    // hook (a hook carries 8 phi of anchorage), and reports that one.
+    const supportWidth = 250.0;
+    final availableIntoSupport = base.bearingMm + supportWidth;
+    final hookMm = 8 * base.barMm;
+    final fix = _smallestFix(
+      bearing: base.bearingMm,
+      hookMm: hookMm,
+      ldMm: ld,
+    );
+    checks.add(
+      StairCheck(
+        name: 'Landing bars anchored into their support',
+        passes: availableIntoSupport + 1e-6 >= ld,
+        detail: availableIntoSupport + 1e-6 >= ld
+            ? '${availableIntoSupport.toStringAsFixed(0)} mm available '
+                  '(bearing ${base.bearingMm.toStringAsFixed(0)} plus the '
+                  'support ${supportWidth.toStringAsFixed(0)}), '
+                  '${ld.toStringAsFixed(0)} mm of L_d needed'
+            : '${availableIntoSupport.toStringAsFixed(0)} mm available against '
+                  '${ld.toStringAsFixed(0)} mm of L_d. The least that passes: '
+                  '$fix',
+        source:
+            'Eq 4-66 (4-50): L_d is developed from the support face. '
+            'gamma_s 1.15 · gamma_c 1.50 - ECP p.3-5, Eq 3-15',
+      ),
+    );
+    if (landingBeamDesign != null) {
+      checks.add(
+        StairCheck(
+          name: 'Landing beam carries the flights',
+          passes: landingBeamDesign.passes,
+          detail: landingBeamDesign.passes
+              ? '${landingBeamDesign.section}, moment '
+                    '${landingBeamDesign.momentKnm.toStringAsFixed(1)} kN.m and '
+                    'shear ${landingBeamDesign.shearKn.toStringAsFixed(1)} kN '
+                    'inside the section'
+              : 'the section cannot carry what the flights put on it: moment '
+                    '${landingBeamDesign.momentKnm.toStringAsFixed(1)} kN.m, '
+                    'shear ${landingBeamDesign.shearKn.toStringAsFixed(1)} kN at '
+                    '${landingBeamDesign.section}. Deepen the beam or shorten the '
+                    'stair width it spans',
+          source: 'the beam engine: designBeam, ECP 203 ch.4',
+        ),
+      );
+    }
+    checks.add(
+      StairCheck(
+        name: 'Beam at the landing level',
+        passes: base.landingBeam,
+        detail: base.landingBeam
+            ? 'a beam is at the landing level under the landing edge'
+            : 'no beam at the landing level: the landing has nothing to carry '
+                  'it, and the flat slab at that level needs the beam even '
+                  'where it carries no stair load',
+        source: 'Stair practice: a beam at the floor level under the landing, '
+            'always, whether or not it carries stair load',
+      ),
+    );
+    checks.add(
+      StairCheck(
+        name: 'Anchorage into the landing',
+        passes: landing + 1e-6 >= ld,
+        detail:
+            '${landing.toStringAsFixed(0)} mm of landing available, '
+            '${ld.toStringAsFixed(0)} mm of L_d needed',
+        source:
+            'Eq 4-66 (4-50), minimum item ج (4-51). gamma_s 1.15 · gamma_c 1.50 '
+            '- ECP p.3-5, Eq 3-15',
+      ),
+    );
+    checks.add(
+      StairCheck(
+        name: 'Crank fits inside the waist',
+        passes: crank.fits,
+        detail:
+            '${depthNeeded.toStringAsFixed(0)} mm needed with cover, bar and '
+            'bend, ${base.thicknessMm.toStringAsFixed(0)} mm waist',
+        source: 'practice: 4 phi internal bend diameter',
+      ),
+    );
+
+    final total = marks.fold<double>(0, (s, m) => s + m.massKg);
+
+    return StairDetail(
+      space: space,
+      flights: flights,
+      marks: marks,
+      checks: checks,
+      crank: crank,
+      ldMm: ld,
+      totalMassKg: total,
+      landingMm: landing,
+      waistMm: flights.where((f) => f.isWorst).first.thicknessMm,
+      coverMm: base.coverMm,
+      barDiaMm: base.barMm,
+      clearanceMm: clearance,
+      landingBeamDesign: landingBeamDesign,
+      notes: [
+        'The 2025 print has no stair clause. The flight is designed as a '
+            'one-way solid slab under 6-2-1-1-1, 6-2-1-2 and 6-2-1-3, and the '
+            'drawing says so where a reader will look for a clause.',
+        'The main bar is cranked at both kinks: ${space.slopeDeg.toStringAsFixed(1)} '
+            'degrees at each, a 4 phi bend, and L_d = ${ld.toStringAsFixed(0)} mm '
+            'into the landing at each end. The crank is practice, the anchorage '
+            'is Eq 4-66.',
+        'The steel over each support is at the top face, because the moment '
+            'there is negative: S2. The workbook row that reads a third of the '
+            'midspan steel over the support is the bottom bars continuing past '
+            'the support, and S1 already carries them over both supports and '
+            'anchors them L_d into each landing, so that row is satisfied by S1 '
+            'and is not a second mark.',
+      ],
+    );
+  }
+
+  /// The least clear height between two flights that share a column.
+  ///
+  /// Flights alternate columns, so flight 1 and flight 3 are stacked. The
+  /// soffit of the upper one, one waist below its own nosing line, against the
+  /// nosing line of the lower one: that difference is what a head passes
+  /// through, and the building code asks 2.10 m. With two flights nothing is
+  /// stacked and the number is the storey's own headroom.
+  static double stackedClearance(
+    List<StairFlight> flights,
+    StairInput base,
+    StairSpaceResult space,
+  ) {
+    if (flights.length < 3) return space.headroomMm;
+    final lower = flights[0];
+    final upper = flights[2];
+    final drop =
+        base.thicknessMm / math.cos(upper.design.thetaDeg * math.pi / 180);
+    final riser = space.riserMm;
+    // Flight 3 starts one storey above flight 1, which is the whole rise.
+    final startOfThird = space.riseMm - upper.risers * riser;
+    var least = double.infinity;
+    const steps = 40;
+    for (var k = 0; k <= steps; k++) {
+      final x = math.min(lower.spanMm, upper.spanMm) * k / steps;
+      final lowerTop = x / lower.spanMm * (lower.risers * riser);
+      final upperBottom =
+          startOfThird + x / upper.spanMm * (upper.risers * riser);
+      least = math.min(least, upperBottom - drop - lowerTop);
+    }
+    return least;
+  }
+
+  static List<StairFlight> _designFlights(
+    StairSpaceInput spaceInput,
+    StairInput base,
+    StairSpaceResult space,
+  ) {
+    final spans = <double>[];
+    if (space.layout == StairLayout.straight) {
+      spans.add(space.flightRunMm);
+    } else {
+      for (final n in space.risersPerFlight) {
+        spans.add((n - 1) * space.treadMm);
+      }
+    }
+    if (spans.isEmpty) spans.add(space.flightRunMm);
+    final worstSpan = spans.reduce(math.max);
+    // One flight governs, even when two spans are equal: a badge on both says
+    // nothing about which one the marks were cut for.
+    var worstTaken = false;
+
+    final out = <StairFlight>[];
+    for (var k = 0; k < spans.length; k++) {
+      final span = spans[k];
+      final risers = space.layout == StairLayout.straight
+          ? space.totalRisers
+          : space.risersPerFlight[k];
+      var thickness = base.thicknessMm;
+      StairResult designFor(double t) => StairEngine.run(
+        base.copyWith(
+          goingMm: space.treadMm,
+          riserMm: space.riserMm,
+          goingsPerFlight: math.max(1, risers - 1),
+          centrelineMm: span + base.bearingMm,
+          thicknessMm: t,
+        ),
+      );
+      var design = designFor(thickness);
+      // Auto: the flight gets the thickness it needs, never less than his. One
+      // re-run is enough, because the minimum comes from the span, not from t.
+      if (base.thicknessMode == StairThicknessMode.auto &&
+          design.minThicknessMm > thickness) {
+        thickness = design.minThicknessMm.ceilToDouble();
+        design = designFor(thickness);
+      }
+      final governs = !worstTaken && (span - worstSpan).abs() < 1e-6;
+      if (governs) worstTaken = true;
+      out.add(
+        StairFlight(
+          index: k + 1,
+          risers: risers,
+          spanMm: span,
+          design: design,
+          isWorst: governs,
+          thicknessMm: thickness,
+        ),
+      );
+    }
+    return out;
+  }
+
+  /// The spacing that gives at least [asRequired] mm²/m with [diaMm] bars,
+  /// rounded down to 5 mm so the steel never comes out short, and capped.
+  static double _spacingFor(
+    double diaMm,
+    double asRequired, {
+    double capMm = 200,
+  }) {
+    if (asRequired <= 0) return capMm;
+    final area = math.pi * diaMm * diaMm / 4;
+    final exact = 1000 * area / asRequired;
+    final stepped = (exact / 5).floor() * 5.0;
+    return math.min(capMm, math.max(50.0, stepped));
+  }
+
+  /// The smallest support width, and whether a hook is needed, that develops
+  /// [ldMm] from the bearing. Reported as one answer, not a list of options.
+  static String _smallestFix({
+    required double bearing,
+    required double hookMm,
+    required double ldMm,
+  }) {
+    for (var width = 200.0; width <= 600; width += 50) {
+      final plain = bearing + width;
+      if (plain + 1e-6 >= ldMm) {
+        return 'a ${width.round()} mm support, no hook (${plain.round()} mm)';
+      }
+      final hooked = bearing + width + hookMm;
+      if (hooked + 1e-6 >= ldMm) {
+        return 'a ${width.round()} mm support with a 90 deg hook '
+            '(${hooked.round()} mm = ${(bearing + width).round()} + '
+            '${hookMm.round()})';
+      }
+    }
+    return 'more than a 600 mm support, or a bar of smaller diameter';
+  }
+
+  static double _areaFor(double diaMm, double spacingMm) =>
+      1000 * (math.pi * diaMm * diaMm / 4) / spacingMm;
+}

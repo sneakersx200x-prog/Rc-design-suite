@@ -86,6 +86,24 @@ class _ScheduleSet {
   /// The steel in the sample block, kg. Never added to [totalKg].
   double get sampleKg => sample.fold(0.0, (a, s) => a + s.totalKg);
 
+  /// Elements with at least one counted row: the ones the figure is made of.
+  int get countedElements =>
+      building.where((e) => e.rows.any((r) => r.counted)).length;
+
+  /// Elements the app designs but whose engine chose no bar for their steel,
+  /// and elements that are an allowance rather than a member. They are the
+  /// remainder of the building's list once the counted and the gapped are taken
+  /// out, so the strip's figures always add up to [building]'s length.
+  int get noBarCallElements =>
+      building.where((e) => e.gap == null && !e.rows.any((r) => r.counted)).length;
+
+  /// The marks of the elements that carry no count yet, for the line under the
+  /// figure that says what it is not.
+  String get uncountedMarks => building
+      .where((e) => !e.rows.any((r) => r.counted))
+      .map((e) => e.code)
+      .join(', ');
+
   int get uncountedRows =>
       building.fold(0, (a, s) => a + s.rows.where((r) => !r.counted).length);
   int get countedRows => building.fold(0, (a, s) => a + s.countedRows);
@@ -227,9 +245,13 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
             spacing: 18,
             runSpacing: 6,
             children: [
+              // A partition of the building's own list, not a mix of element
+              // and row counts: counted + no bar call + not built yet + not in
+              // either is exactly the number of elements, and a reader can add
+              // the four up and land on it.
               _stat(tr('Elements'), '${set.building.length}'),
-              _stat(tr('Bars counted'), '${set.countedRows}'),
-              _stat(tr('Not counted'), '${set.uncountedRows}'),
+              _stat(tr('Counted'), '${set.countedElements}'),
+              _stat(tr('No bar call'), '${set.noBarCallElements}'),
               _stat(
                 tr('Not built yet'),
                 '${set.elementsWithGap(GapKind.notBuiltYet)}',
@@ -238,20 +260,19 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
                 tr('Not in either'),
                 '${set.elementsWithGap(GapKind.notInEither)}',
               ),
-              _stat(
-                tr('No bar call'),
-                '${set.rowsWithGap(GapKind.noBarCall)}',
-              ),
               // The sample elements are not in the list above and not in the
               // steel figure; the chip stays so the block below is findable.
               _stat(tr('Sample input'), '${set.sample.length}'),
               // Not a project total: the walls and the stair carry no weight
               // yet, so the figure says how many elements it is made of and the
               // page never prints the word TOTAL against it.
+              // What has been counted, not what the building's steel is: the
+              // stair, the walls and the rest are not in it yet, and the label
+              // says so rather than letting the number pass for a total.
               _stat(
-                tr('Steel in these rows'),
+                tr('Counted so far'),
                 '${set.totalKg.toStringAsFixed(1)} kg - '
-                    '${tr('elements counted')} ${set.building.where((e) => e.rows.any((r) => r.counted)).length} '
+                    '${tr('elements counted')} ${set.countedElements} '
                     '${tr('of')} ${set.building.length}',
               ),
               // The figure an engineer buys with: the same steel with his own
@@ -263,6 +284,31 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
               ),
             ],
           ),
+          // The figure above is what has been counted, and this says what it is
+          // not: the elements with no count yet, by name, so nobody prices it as
+          // the building's steel.
+          if (set.uncountedMarks.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              sym(
+                trf(
+                  'This is the steel that has been counted, not the building\'s steel: {0} of {1} elements carry no count yet ({2})',
+                  [
+                    '${set.building.length - set.countedElements}',
+                    '${set.building.length}',
+                    set.uncountedMarks,
+                  ],
+                ),
+              ),
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 10.5,
+                fontWeight: FontWeight.w700,
+                color: Sheet.p.ink,
+              ),
+            ),
+          ],
           // The figure above is the building's, and this says so in words: the
           // sample elements' steel is not in it, and where it went instead.
           if (set.sample.isNotEmpty) ...[
@@ -579,7 +625,7 @@ _ScheduleSet _buildScheduleSet(
             'designs it on tab 6 «البلاطات Slabs», one of the four slab systems it branches '
             'on, so this is a gap in the app, not a feature the product never had',
       ),
-      stairGapSchedule(),
+      stairElementSchedule(stairDetailForSchedule()),
       notDesignedElementSchedule(
         'bar cut-off check',
         'CUT1',

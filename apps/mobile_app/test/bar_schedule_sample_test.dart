@@ -41,4 +41,21 @@ void main() {
     // Every element on the page is in exactly one of the two lists.
     expect(building.length + sample.length, scheduleElementsForTest().length);
   });
+
+  test('the strip adds up: the four states are the building list', () {
+    final building = buildingElementsForTest();
+    final counted = building.where((e) => e.rows.any((r) => r.counted)).length;
+    final noBarCall = building
+        .where((e) => e.gap == null && !e.rows.any((r) => r.counted))
+        .length;
+    final notBuilt =
+        building.where((e) => e.gap == GapKind.notBuiltYet).length;
+    final notInEither =
+        building.where((e) => e.gap == GapKind.notInEither).length;
+    expect(
+      counted + noBarCall + notBuilt + notInEither,
+      building.length,
+      reason: 'the strip must partition the list, not mix element and row counts',
+    );
+  });
 }

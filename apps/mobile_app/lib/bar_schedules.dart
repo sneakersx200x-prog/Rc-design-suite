@@ -15,6 +15,9 @@ import 'building_model.dart';
 import 'column_engine.dart';
 import 'column_laps_cells.dart';
 import 'development_length.dart';
+import 'stair_detailing.dart';
+import 'stair_engine.dart';
+import 'stair_space.dart';
 import 'combined_footing_engine.dart';
 import 'footing_engine.dart';
 import 'l10n.dart';
@@ -1149,6 +1152,82 @@ ElementSchedule notDesignedElementSchedule(
         ),
       ],
     );
+
+/// The stair the app holds, designed and detailed, ready for the schedule.
+///
+/// The stair is its own module: it takes the room it has to live in and the
+/// flight's materials, solves the space, designs each flight and details the
+/// worst one. This is that one call, so the schedule reads the same numbers the
+/// stair's own screens and drawings read.
+StairDetail stairDetailForSchedule() {
+  const space = StairSpaceInput();
+  const base = StairInput();
+  return StairDetailer.detail(
+    spaceInput: space,
+    base: base,
+    space: StairSpaceSolver.solve(space),
+  );
+}
+
+/// The stair, in the same six columns as every other element: the marks the
+/// stair engine returns, each with its own cut length and count, and the checks
+/// that failed printed as notes rather than dropped.
+ElementSchedule stairElementSchedule(
+  StairDetail d, {
+  StairSpaceInput space = const StairSpaceInput(),
+  StairInput base = const StairInput(),
+  String code = 'ST1',
+}) {
+  final rows = <BarScheduleRow>[
+    for (final m in d.marks)
+      BarScheduleRow(
+        mark: '$code-${m.mark}',
+        role: '${m.role}, ${m.position}',
+        diameterMm: m.diameterMm,
+        spacingMm: m.spacingMm,
+        cutMm: m.cutLengthMm,
+        count: m.count,
+        shape: switch (m.shape) {
+          'crank' => ScheduleShape.cranked,
+          _ => ScheduleShape.straight,
+        },
+        rule: trf("the stair engine's own mark: {0}", [m.source]),
+      ),
+  ];
+  final failing = d.checks.where((c) => !c.passes).toList();
+  return ElementSchedule(
+    code: code,
+    kind: 'Stair',
+    basis: trf(
+      'per stair, {0} flights, {1} m floor to floor, {2} mm riser and {3} mm going',
+      [
+        sym('${d.flights.length}'),
+        sym((space.floorHeightMm / 1000).toStringAsFixed(2)),
+        sym(base.riserMm.toStringAsFixed(0)),
+        sym(base.goingMm.toStringAsFixed(0)),
+      ],
+    ),
+    rows: rows,
+    notes: [
+      trf(
+        'The stair is the app\'s own stair input: {0} m floor to floor, a {1} m opening, {2} mm riser and {3} mm going, fcu {4} and fy {5}, phi {6} at {7} mm cover. It is not read from the project file yet, so these are the module\'s own numbers and not a stair typed from this building.',
+        [
+          sym((space.floorHeightMm / 1000).toStringAsFixed(2)),
+          sym((space.openingLengthMm / 1000).toStringAsFixed(2)),
+          sym(base.riserMm.toStringAsFixed(0)),
+          sym(base.goingMm.toStringAsFixed(0)),
+          sym(base.fcu.toStringAsFixed(0)),
+          sym(base.fy.toStringAsFixed(0)),
+          sym(d.barDiaMm.toStringAsFixed(0)),
+          sym(d.coverMm.toStringAsFixed(0)),
+        ],
+      ),
+      for (final c in failing)
+        trf('REVIEW: {0} - {1}', [sym(c.name), sym(c.detail)]),
+      for (final n in d.notes) trf("the stair engine's own note: {0}", [sym(n)]),
+    ],
+  );
+}
 
 /// The stair, which the app does not design, sized rather than blanked: what the
 /// module needs before a schedule of its bars can exist at all.

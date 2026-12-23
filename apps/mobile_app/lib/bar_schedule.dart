@@ -131,6 +131,10 @@ enum ScheduleShape {
 
   /// A closed link around a section: a stirrup or a tie.
   closedLink,
+
+  /// A bar bent at both ends: a stair's main bar, cranked at each kink rather
+  /// than hooked, so its shape is neither straight nor a hook.
+  cranked,
 }
 
 extension ScheduleShapeLetter on ScheduleShape {
@@ -139,6 +143,7 @@ extension ScheduleShapeLetter on ScheduleShape {
     ScheduleShape.hookedOne => 'L',
     ScheduleShape.hookedBoth => 'U',
     ScheduleShape.closedLink => 'CL',
+    ScheduleShape.cranked => 'CR',
   };
 }
 

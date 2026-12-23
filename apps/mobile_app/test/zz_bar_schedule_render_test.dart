@@ -76,7 +76,7 @@ void main() {
     }
     await t.pumpAndSettle();
     await t.dragUntilVisible(
-      find.text('ST1-1'),
+      find.text('ST1-S1'),
       find.byType(Scrollable).first,
       const Offset(0, -600),
     );
@@ -236,7 +236,7 @@ void main() {
     }
     await t.pumpAndSettle();
     await t.dragUntilVisible(
-      find.text('ST1-1'),
+      find.text('ST1-S1'),
       find.byType(Scrollable).first,
       const Offset(0, -600),
     );
