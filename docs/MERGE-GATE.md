@@ -26,3 +26,20 @@ Rules that are not negotiable:
 - If a conflict is about behaviour rather than spelling, stop and say so. A
   guessed resolution that compiles is worse than a branch that waits.
 - Never edit a golden to make a test pass. Ask first.
+
+## When an agent sends a second bundle from the same branch
+
+Do not rebase the whole bundle onto the integration branch. The earlier
+commits are already merged, so every one of them conflicts with itself and you
+spend an hour resolving work that is already in.
+
+    git log --oneline <the tip you already merged>..<the new head>
+
+Cherry-pick only those commits. In practice a second bundle is one or two new
+commits on top of work that landed, and the cherry-pick applies with no
+conflicts at all.
+
+The same rule for files: take the author's own files from their branch, and
+every other file from the integration branch. A rebase that reports zero
+conflicts can still carry a hundred files the author never touched, and those
+files put other people's work back by a day.
