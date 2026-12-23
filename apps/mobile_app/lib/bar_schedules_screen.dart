@@ -155,7 +155,7 @@ class _BarSchedulesScreenState extends State<BarSchedulesScreen> {
     }
 
     final footings = <ElementSchedule>[];
-    final footingDesign = workbookFootings();
+    final footingDesign = sampleFootings();
     for (final f in footingDesign.results) {
       footings.add(footingElementSchedule(footingDesign.config, f));
     }

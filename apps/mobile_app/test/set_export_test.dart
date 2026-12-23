@@ -269,7 +269,7 @@ void _foundationExports() {
         projectName: 'Villa Maadi / Block A',
         revision: 'B',
         date: DateTime(2026, 12, 22),
-        design: workbookFootings(),
+        design: sampleFootings(),
         his: hisFootings(),
         isDemo: false,
         hisSummary: const {

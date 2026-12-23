@@ -371,7 +371,7 @@ void _near(double actual, double want, String what) {
 }
 
 void main() {
-  final design = workbookFootings();
+  final design = sampleFootings();
 
   test('twelve active footings', () {
     expect(design.results.length, 12);

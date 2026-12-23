@@ -16,6 +16,7 @@ import 'family_verdict.dart';
 import 'report/export_button.dart';
 import 'report/footing_pdf.dart';
 import 'footing_engine.dart';
+import 'footing_workbook.dart';
 
 // ---- footings -------------------------------------------------------------
 // One row per footing, from the footing engine, which is rebuilt in the app and
@@ -30,9 +31,43 @@ class FootingScreen extends StatefulWidget {
 }
 
 class _FootingScreenState extends State<FootingScreen> {
-  final FootingsDesign design = workbookFootings();
-  late int _selected = _governing();
+  FootingsDesign? _design;
+  String? _note;
+  int _selected = 0;
   int _tab = 0;
+
+  /// The design is the file's, not a constant. Until the file is read there is
+  /// no design to show, and when no file is open the screen says so rather than
+  /// designing from a sample: a number nobody computed must not look computed.
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final file = await footingsFromWorkbook();
+    if (!mounted) return;
+    setState(() {
+      if (file == null) {
+        _note = 'مفيش ملف مفتوح. افتح شيت المشروع، وبعدها القواعد تتحسب منه.';
+        return;
+      }
+      if (file.inputs.isEmpty) {
+        _note = file.missing.isEmpty
+            ? 'الصفحة مفيهاش صفوف قواعد فعّالة (B = ١).'
+            : 'مفيش صف كامل. الخلايا الناقصة: ${file.missing.join('، ')}';
+        return;
+      }
+      _design = FootingsDesign(const FootingsConfig(), file.inputs);
+      _selected = _governing();
+      _note = file.missing.isEmpty
+          ? null
+          : 'صفوف ناقصة ومش داخلة التصميم: ${file.missing.join('، ')}';
+    });
+  }
+
+  FootingsDesign get design => _design!;
 
   int _governing() {
     var best = 0;
@@ -54,6 +89,31 @@ class _FootingScreenState extends State<FootingScreen> {
     // The word at the top is the family's, not the selected row's: a family
     // that is OPEN must not wear REVIEW over it, and one that holds a failure
     // must not wear a clean word because the row on screen passed.
+    final loaded = _design;
+    if (loaded == null) {
+      return SheetScaffold(
+        title: 'Footings',
+        subtitle: 'FOOTINGS / ISOLATED',
+        stateWord: 'NO FILE',
+        stateColor: Sheet.p.muted,
+        tabs: const [],
+        tabIndex: 0,
+        onTab: (_) {},
+        children: [
+          const SizedBox(height: 24),
+          Text(
+            _note ?? 'جاري قراءة الملف',
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 13,
+              height: 1.6,
+              color: Sheet.p.ink,
+            ),
+          ),
+        ],
+      );
+    }
     final family = FamilyVerdict.of(design.results.map(_statusOf));
     return SheetScaffold(
       title: 'Footings',

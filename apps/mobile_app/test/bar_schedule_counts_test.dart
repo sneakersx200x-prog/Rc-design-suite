@@ -67,7 +67,7 @@ void main() {
   });
 
   test('footing F1, mesh B: bars across the footing at the design spacing', () {
-    final design = workbookFootings();
+    final design = sampleFootings();
     final f = design.results.first;
     final row = footingElementSchedule(design.config, f).rows.first;
     final hand =

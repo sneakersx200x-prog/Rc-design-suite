@@ -662,8 +662,13 @@ double _punchDepth(
   return (-bb + math.sqrt(disc)) / (2 * a);
 }
 
-/// The workbook's current state: twelve active footings.
-FootingsDesign workbookFootings([
+/// A sample project: twelve footings with his build334 numbers.
+///
+/// This is not a design of anybody's file. It exists for the engine's own
+/// parity tests and for a screen that has nothing else to show, and it is named
+/// a sample so that nothing can mistake it for the user's footings - which is
+/// exactly what happened while it was called the workbook's state.
+FootingsDesign sampleFootings([
   FootingsConfig config = const FootingsConfig(),
 ]) => FootingsDesign(config, [
   FootingInput(

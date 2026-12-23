@@ -118,7 +118,7 @@ void main() {
   });
 
   test('a footing is counted from its own two directions and its dowels', () {
-    final design = workbookFootings();
+    final design = sampleFootings();
     final f = design.results.first;
     final s = footingElementSchedule(design.config, f);
     expect(s.rows[0].count, f.barsB);
@@ -225,8 +225,8 @@ void main() {
       ),
       columnElementSchedule(convergeColumns(model).design.groups.first),
       footingElementSchedule(
-        workbookFootings().config,
-        workbookFootings().results.first,
+        sampleFootings().config,
+        sampleFootings().results.first,
       ),
       pileCapElementSchedule(
         PileCapInput.sample(),
