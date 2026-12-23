@@ -788,7 +788,8 @@ class Building3DPainter extends CustomPainter {
     // winding of its vertices and a site drawn clockwise comes out inside out.
     final siteTris = sitePolygon;
     final groundQuad = siteTris != null && siteTris.length >= 3
-        ? (Path()..addPolygon([for (final q in siteTris) p(q.x, q.y, q.z)], true))
+        ? (Path()
+            ..addPolygon([for (final q in siteTris) p(q.x, q.y, q.z)], true))
         : quad(
             p(bx0 - 1.2, by0 - 1.2, 0),
             p(bx1 + 1.2, by0 - 1.2, 0),
@@ -809,9 +810,18 @@ class Building3DPainter extends CustomPainter {
         for (final t in tris) {
           canvas.drawPath(
             Path()
-              ..moveTo(p(t[0].x, t[0].y, t[0].z).dx, p(t[0].x, t[0].y, t[0].z).dy)
-              ..lineTo(p(t[1].x, t[1].y, t[1].z).dx, p(t[1].x, t[1].y, t[1].z).dy)
-              ..lineTo(p(t[2].x, t[2].y, t[2].z).dx, p(t[2].x, t[2].y, t[2].z).dy)
+              ..moveTo(
+                p(t[0].x, t[0].y, t[0].z).dx,
+                p(t[0].x, t[0].y, t[0].z).dy,
+              )
+              ..lineTo(
+                p(t[1].x, t[1].y, t[1].z).dx,
+                p(t[1].x, t[1].y, t[1].z).dy,
+              )
+              ..lineTo(
+                p(t[2].x, t[2].y, t[2].z).dx,
+                p(t[2].x, t[2].y, t[2].z).dy,
+              )
               ..close(),
             wash,
           );

@@ -122,7 +122,6 @@ void main() {
       'goldens/zz_add_project_list.png',
     );
 
-
     await render(
       tester,
       NewProjectScreen(store: AppState.instance.store),

@@ -67,7 +67,12 @@ void main() {
 
   test('every kind keeps its own name in the report', () {
     for (final k in OpeningKind.values) {
-      final o = BuildingOpening(id: 'x', points: const [(0.0, 0.0)], fromFloor: 1, kind: k);
+      final o = BuildingOpening(
+        id: 'x',
+        points: const [(0.0, 0.0)],
+        fromFloor: 1,
+        kind: k,
+      );
       expect(o.toJson()['kind'], k.name);
     }
   });

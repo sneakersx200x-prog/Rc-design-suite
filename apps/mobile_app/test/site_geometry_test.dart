@@ -91,7 +91,11 @@ void main() {
     final g = SiteGeometry.of(site)!;
     // 1 m inside the front edge: on his site, inside the setback.
     expect(g.onSite(9, 1), isTrue);
-    expect(g.contains(9, 1), isFalse, reason: 'a column in the setback is in the street');
+    expect(
+      g.contains(9, 1),
+      isFalse,
+      reason: 'a column in the setback is in the street',
+    );
     expect(g.contains(9, 4), isTrue);
     expect(g.buildableAreaM2, closeTo(18 * 9, 1e-9));
   });
@@ -154,8 +158,11 @@ void main() {
     );
     final g = SiteGeometry.of(site)!;
     for (final v in site.outline) {
-      expect(g.zAt(v.x, v.y), v.z,
-          reason: 'the corner at (${v.x}, ${v.y}) must answer with its own level');
+      expect(
+        g.zAt(v.x, v.y),
+        v.z,
+        reason: 'the corner at (${v.x}, ${v.y}) must answer with its own level',
+      );
     }
   });
 
@@ -187,8 +194,12 @@ void main() {
     final g = SiteGeometry.of(site)!;
     expect(g.zAt(11, 4), isNull, reason: 'off his site is not a level');
     expect(g.contains(5, 1), isFalse, reason: 'inside the setback');
-    expect(g.zAt(5, 1), isNotNull,
-        reason: 'the ground exists in the setback even though the building does not');
+    expect(
+      g.zAt(5, 1),
+      isNotNull,
+      reason:
+          'the ground exists in the setback even though the building does not',
+    );
     expect(g.zAt(5, 1), closeTo(0.15, 1e-9));
   });
 
@@ -211,7 +222,11 @@ void main() {
 
   test('a site round-trips through the project as JSON', () {
     final site = SiteModel(
-      outline: const [SitePoint(0, 0, 0), SitePoint(6, 0, 0.2), SitePoint(6, 4, 0.2)],
+      outline: const [
+        SitePoint(0, 0, 0),
+        SitePoint(6, 0, 0.2),
+        SitePoint(6, 4, 0.2),
+      ],
       setbacks: const [SiteSetback(1, 0.5)],
       datumKind: SiteDatumKind.number,
       datumValue: 0.15,

@@ -46,36 +46,54 @@ void _report(String name, WidgetTester tester, Object? exception) {
     return null;
   }
 
-  if (find.byWidgetPredicate((w) => w is CustomPaint && w.painter is Building3DPainter).evaluate().isEmpty) {
+  if (find
+      .byWidgetPredicate(
+        (w) => w is CustomPaint && w.painter is Building3DPainter,
+      )
+      .evaluate()
+      .isEmpty) {
     // ignore: avoid_print
     print('SWEEP $name: NO CANVAS, exception: $exception');
     return;
   }
   final canvas = tester.getRect(
-    find.byWidgetPredicate((w) => w is CustomPaint && w.painter is Building3DPainter).first,
+    find
+        .byWidgetPredicate(
+          (w) => w is CustomPaint && w.painter is Building3DPainter,
+        )
+        .first,
   );
   final green = rectOf('no column fails');
   final chips = <String>[];
-  for (final label in ['All floors', '1', '2', '3', '4', '5', 'Top', 'Under', 'Reset']) {
+  for (final label in [
+    'All floors',
+    '1',
+    '2',
+    '3',
+    '4',
+    '5',
+    'Top',
+    'Under',
+    'Reset',
+  ]) {
     final r = rectOf(label, exact: true);
     if (r == null) continue;
     final cut = (r['r'] as double) > _w + 0.5 || (r['l'] as double) < -0.5;
     chips.add(cut ? '$label:CUT' : '$label:ok');
   }
   // ignore: avoid_print
-  print('SWEEP ${jsonEncode({
-    'name': name,
-    'exception': exception?.toString().split('\n').first,
-    'canvas': '${canvas.width.toStringAsFixed(0)}x${canvas.height.toStringAsFixed(0)} '
-        '@${canvas.left.toStringAsFixed(0)},${canvas.top.toStringAsFixed(0)}',
-    'green': green == null ? 'MISSING' : 'b=${green['b']}',
-    'chips': chips.join(' '),
-  })}');
+  print(
+    'SWEEP ${jsonEncode({'name': name, 'exception': exception?.toString().split('\n').first, 'canvas': '${canvas.width.toStringAsFixed(0)}x${canvas.height.toStringAsFixed(0)} '
+        '@${canvas.left.toStringAsFixed(0)},${canvas.top.toStringAsFixed(0)}', 'green': green == null ? 'MISSING' : 'b=${green['b']}', 'chips': chips.join(' ')})}',
+  );
 }
 
 Future<void> _sweep(WidgetTester tester, String prefix, Finder screen) async {
   Future<void> capture(String name) async {
-    await expectLater(screen, matchesGoldenFile('goldens/tmp_s4_$prefix$name.png'));
+    await expectLater(
+      screen,
+      matchesGoldenFile('goldens/tmp_s4_$prefix$name.png'),
+    );
     _report('$prefix$name', tester, tester.takeException());
   }
 

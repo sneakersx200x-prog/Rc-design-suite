@@ -28,7 +28,6 @@ Future<void> _loadFonts() async {
 void main() {
   setUpAll(_loadFonts);
 
-
   testWidgets('the schedule rows with their Ld line', (tester) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3.0;
