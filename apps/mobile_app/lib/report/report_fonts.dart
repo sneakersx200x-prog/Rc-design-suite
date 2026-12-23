@@ -37,6 +37,13 @@ class ReportFonts {
     return _cached!;
   }
 
+  /// Seed the cache from bytes that were read on another isolate. A build that
+  /// runs off the main isolate has no asset bundle, so the caller reads the two
+  /// faces first and hands them over.
+  static void preload(ByteData man, ByteData ar) {
+    _cached = ReportFonts._(pw.Font.ttf(man), pw.Font.ttf(ar), man);
+  }
+
   /// The instance once [load] has run, for code that draws after it.
   static ReportFonts? get current => _cached;
 
