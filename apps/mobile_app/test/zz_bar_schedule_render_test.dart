@@ -34,10 +34,11 @@ Future<void> _loadFonts() async {
 
 void _setMode(String mode, {String language = 'en'}) {
   AppState.instance.project = Project(
-      name: 'render',
-      modules: {
-        'app': {'language': language, 'theme': mode}
-      });
+    name: 'render',
+    modules: {
+      'app': {'language': language, 'theme': mode},
+    },
+  );
   AppState.instance.revision.value++;
 }
 
@@ -55,8 +56,10 @@ void main() {
       await t.pump(const Duration(milliseconds: 100));
     }
     await t.pumpAndSettle();
-    await expectLater(find.byType(BarSchedulesScreen),
-        matchesGoldenFile('goldens/zz_schedules_page_top.png'));
+    await expectLater(
+      find.byType(BarSchedulesScreen),
+      matchesGoldenFile('goldens/zz_schedules_page_top.png'),
+    );
   });
 
   testWidgets('the combined page, bottom', (t) async {
@@ -75,8 +78,10 @@ void main() {
       const Offset(0, -600),
     );
     await t.pumpAndSettle();
-    await expectLater(find.byType(BarSchedulesScreen),
-        matchesGoldenFile('goldens/zz_schedules_page_bottom.png'));
+    await expectLater(
+      find.byType(BarSchedulesScreen),
+      matchesGoldenFile('goldens/zz_schedules_page_bottom.png'),
+    );
   });
 
   testWidgets('one element: the pile cap schedule', (t) async {
@@ -94,8 +99,10 @@ void main() {
       const Offset(0, -300),
     );
     await t.pumpAndSettle();
-    await expectLater(find.byType(PileCapScreen),
-        matchesGoldenFile('goldens/zz_pilecap_schedule.png'));
+    await expectLater(
+      find.byType(PileCapScreen),
+      matchesGoldenFile('goldens/zz_pilecap_schedule.png'),
+    );
   });
 
   testWidgets('one element: a beam line', (t) async {
@@ -107,8 +114,11 @@ void main() {
     t.view.devicePixelRatio = 3.0;
     addTearDown(t.view.reset);
     final model = BuildingModel();
-    await t.pumpWidget(MaterialApp(
-        home: BeamLineScreen(line: model.beamLines.first, model: model)));
+    await t.pumpWidget(
+      MaterialApp(
+        home: BeamLineScreen(line: model.beamLines.first, model: model),
+      ),
+    );
     await t.pumpAndSettle();
     await t.dragUntilVisible(
       find.text('BAR SCHEDULE'),
@@ -116,8 +126,10 @@ void main() {
       const Offset(0, -400),
     );
     await t.pumpAndSettle();
-    await expectLater(find.byType(BeamLineScreen),
-        matchesGoldenFile('goldens/zz_beam_schedule.png'));
+    await expectLater(
+      find.byType(BeamLineScreen),
+      matchesGoldenFile('goldens/zz_beam_schedule.png'),
+    );
   });
 
   testWidgets('one element: a column group', (t) async {
@@ -138,8 +150,10 @@ void main() {
       await t.pump();
     }
     await t.pumpAndSettle();
-    await expectLater(find.byType(ColumnScreen),
-        matchesGoldenFile('goldens/zz_column_schedule.png'));
+    await expectLater(
+      find.byType(ColumnScreen),
+      matchesGoldenFile('goldens/zz_column_schedule.png'),
+    );
   });
 
   testWidgets('the combined page, Arabic', (t) async {
@@ -152,7 +166,9 @@ void main() {
       await t.pump(const Duration(milliseconds: 100));
     }
     await t.pumpAndSettle();
-    await expectLater(find.byType(BarSchedulesScreen),
-        matchesGoldenFile('goldens/zz_schedules_page_ar.png'));
+    await expectLater(
+      find.byType(BarSchedulesScreen),
+      matchesGoldenFile('goldens/zz_schedules_page_ar.png'),
+    );
   });
 }

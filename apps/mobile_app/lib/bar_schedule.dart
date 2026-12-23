@@ -135,11 +135,11 @@ enum ScheduleShape {
 
 extension ScheduleShapeLetter on ScheduleShape {
   String get letter => switch (this) {
-        ScheduleShape.straight => 'ST',
-        ScheduleShape.hookedOne => 'L',
-        ScheduleShape.hookedBoth => 'U',
-        ScheduleShape.closedLink => 'CL',
-      };
+    ScheduleShape.straight => 'ST',
+    ScheduleShape.hookedOne => 'L',
+    ScheduleShape.hookedBoth => 'U',
+    ScheduleShape.closedLink => 'CL',
+  };
 }
 
 /// One line of the schedule. Every bar the app can count is one of these; a bar
@@ -165,11 +165,11 @@ class BarScheduleRow {
     required this.role,
     required this.cannotCount,
     this.rule = '',
-  })  : diameterMm = 0,
-        shape = ScheduleShape.straight,
-        cutMm = 0,
-        count = 0,
-        spacingMm = 0;
+  }) : diameterMm = 0,
+       shape = ScheduleShape.straight,
+       cutMm = 0,
+       count = 0,
+       spacingMm = 0;
 
   /// The mark, unique inside its element: S1-B1, X1-B1, C1-G1-M, F1-B.
   final String mark;
@@ -208,7 +208,8 @@ class BarScheduleRow {
       : 'Ø${diameterMm.toStringAsFixed(0)}';
 
   /// The weight of the row, kg, from his own d^2/162.2 on the bar's diameter.
-  double get weightKg => counted ? count * (cutMm / 1000) * barKgPerM(diameterMm) : 0;
+  double get weightKg =>
+      counted ? count * (cutMm / 1000) * barKgPerM(diameterMm) : 0;
 }
 
 /// One element's schedule: its rows, what they are counted per, and the notes
