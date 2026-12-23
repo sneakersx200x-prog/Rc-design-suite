@@ -334,12 +334,44 @@ class ProjectStore {
     if (_active?.fileName == p.fileName) _active = null;
   }
 
+  /// Renames a project: the new file is written and verified before the old one
+  /// is removed, so a rename that fails leaves the project exactly as it was.
+  ///
+  /// The old order was the reverse - remove, then write - and any failure in
+  /// between left the project with no file at all. A name whose slug lands on
+  /// another project's file is refused rather than overwritten: two projects
+  /// cannot share one file, and losing one of them to a typo is not a rename.
   Future<Project> rename(Project p, String newName) async {
     final files = await directory();
-    final oldName = p.fileName;
+    final oldFile = p.fileName;
+    final oldDisplay = p.name;
     p.name = newName;
-    if (oldName != p.fileName) await files.remove(oldName);
-    await save(p);
+    final newFile = p.fileName;
+    if (newFile == oldFile) {
+      await save(p);
+      return p;
+    }
+    if ((await files.names()).contains(newFile)) {
+      p.name = oldDisplay;
+      throw StorageFailure(
+        'rename',
+        newFile,
+        'another project already uses this name',
+      );
+    }
+    try {
+      await save(p);
+    } catch (_) {
+      p.name = oldDisplay;
+      rethrow;
+    }
+    // The new file is on disk and flushed; only now does the old one go.
+    try {
+      await files.remove(oldFile);
+    } catch (_) {
+      // A leftover old file is harmless: the list reads both, and the new one
+      // carries this name. Losing the rename would not be.
+    }
     return p;
   }
 

@@ -614,6 +614,8 @@ const Map<String, String> _ar = {
       'فحوص القص وحديد الجانب كما يذكرها الشيت',
   'DESIGN': 'التصميم',
   'BARS': 'الأسياخ',
+  'The name was not changed: {0}': 'الاسم ما اتغيرش: {0}',
+  'another project already uses this name': 'في مشروع تاني بنفس الاسم',
   'The cap is designed here, from these numbers. No workbook is opened: '
           'the engine is the calculation and this table is the input.':
       'الهامة بتتحسب هنا، من الأرقام دي. مفيش ملف بيتفتح: المحرك هو الحساب والجدول ده هو المدخل.',
