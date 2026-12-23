@@ -50,6 +50,7 @@ class FootingsConfig {
     this.workingSpaceM = 0.3,
     this.concreteDensity = 25,
     this.exposureClass = 2,
+    this.fireHours = 2,
     this.coverOverrideMm,
     this.columnBarMm = 16,
     this.footingBarMm = 16,
@@ -123,18 +124,52 @@ class FootingsConfig {
   /// normal case.
   final double? coverOverrideMm;
 
-  /// Table 4-13, p 4-72 (PDF 152): the cover by exposure class and f_cu.
+  /// Table 4-13, p 4-72 (PDF 152), the **general** column: beams, columns and
+  /// footings. The table has a second pair of columns for walls and solid
+  /// slabs, which is smaller; a footing does not read that pair.
+  /// Weaker concrete takes the larger cover, which is the direction the table
+  /// runs: f_cu <= 25 is one step more than f_cu > 25 in every class.
   double get coverFromTableMm => switch (exposureClass) {
-    1 => 20,
-    2 => fcu > 25 ? 20 : 25,
-    3 => fcu > 25 ? 25 : 30,
-    _ => fcu > 25 ? 35 : 40,
+    1 => fcu > 25 ? 20 : 25,
+    2 => fcu > 25 ? 25 : 30,
+    3 => fcu > 25 ? 30 : 35,
+    _ => fcu > 25 ? 40 : 45,
   };
 
-  /// The cover the section is designed with: the table's value, and never less
-  /// than the largest bar in it (the same clause's second sentence).
-  double get coverMm => coverOverrideMm ??
-      (coverFromTableMm > footingBarMm ? coverFromTableMm : footingBarMm);
+  /// The fire rating in hours: Table 2-28, page 2-41.
+  final int fireHours;
+
+  /// Table 2-28, page 2-41: the cover a fire rating demands.
+  double get fireCoverMm => switch (fireHours) {
+    0 => 20,
+    1 => 25,
+    2 => 40,
+    3 => 45,
+    _ => 50,
+  };
+
+  /// The cover the section is designed with: the largest of the exposure
+  /// table's value, the fire table's value, and the largest bar in the section
+  /// (Table 4-13's second sentence).
+  double get coverMm {
+    final override = coverOverrideMm;
+    if (override != null) return override;
+    var c = coverFromTableMm;
+    if (fireCoverMm > c) c = fireCoverMm;
+    if (footingBarMm > c) c = footingBarMm;
+    return c;
+  }
+
+  /// Which of the three governs, in the words the screen prints.
+  String get coverGoverns {
+    if (coverOverrideMm != null) return 'the cover typed over the tables';
+    final c = coverMm;
+    if (c == fireCoverMm) return 'Table 2-28, p 2-41 (fire $fireHours h)';
+    if (c == coverFromTableMm) {
+      return 'Table 4-13, p 4-72, general column (class $exposureClass)';
+    }
+    return 'the largest bar, ${footingBarMm.toStringAsFixed(0)} mm';
+  }
   final double columnBarMm;
   final double footingBarMm;
   final double dowelCompressionFactor;

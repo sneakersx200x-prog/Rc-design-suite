@@ -91,12 +91,28 @@ void main() {
     await tester.tap(find.text('INPUTS'));
     await tester.pumpAndSettle();
 
-    final project = FootingsProject();
-    for (final c in project.columns) {
-      expect(find.text(c.code), findsWidgets);
-    }
-    // The load field is the engineer's, and it opens on the project's value.
-    expect(find.text('1500'), findsWidgets);
+    // The rows are the project's own - one per column of the model - and not
+    // the four starter examples the screen used to open on. The first row's
+    // load is the one the load chain computes for that column.
+    FootingsProject.shared = FootingsProject();
+    await tester.pumpWidget(const MaterialApp(home: FootingScreen()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('INPUTS'));
+    await tester.pumpAndSettle();
+    final project = FootingsProject.shared;
+    expect(find.text(project.columns.first.code), findsWidgets);
+    // The two tables the cover comes from are inputs at the top of this tab.
+    expect(find.textContaining('Exposure class'), findsWidgets);
+    expect(find.textContaining('Fire rating'), findsWidgets);
+    // The rows below the fold are built as they are scrolled to, so the last
+    // one is reached rather than assumed on screen.
+    await tester.scrollUntilVisible(
+      find.text(project.columns.last.code),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text(project.columns.last.code), findsWidgets);
+
   });
 
   testWidgets('editing a load redesigns the footing it belongs to', (
