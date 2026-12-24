@@ -37,12 +37,21 @@ Future<void> _loadManrope() async {
 }
 
 void main() {
-  setUp(FootingsProject.resetShared);
+  setUp(() {
+    FootingsProject.resetShared();
+    // The screen designs on the allowable the project enters. There is no
+    // default any more: table (3-16) is refused by the number register, so a
+    // project without this number gets no footing at all.
+    FootingsProject.shared.setAllowableBearing(250);
+  });
   setUpAll(_loadManrope);
 
   // The design the screen computes is the engine's answer for its own columns,
   // so the test's expectation comes from the same two things the screen uses.
-  FootingsDesign expected() => FootingsProject().design();
+  // The shared project, not a fresh one: a fresh one has no allowable bearing
+  // pressure and would design nothing, which is the behaviour the engine now
+  // has on purpose.
+  FootingsDesign expected() => FootingsProject.shared.design();
 
   testWidgets('opens on the governing footing and follows a tap', (
     tester,
@@ -134,8 +143,18 @@ void main() {
 
     // The design the screen now shows is the engine's answer for the bigger
     // column, and it is bigger than it was.
-    final before = FootingsProject().design().results.first.sizeBM;
+    // Both designs carry the project's own allowable: a fresh project has none
+    // and would design nothing.
+    // A fresh project on the same config: the shared one has already been
+    // edited by the field above, and a bare FootingsProject() has no allowable
+    // bearing pressure and would design nothing.
+    final before = FootingsProject(config: FootingsProject.shared.config)
+        .design()
+        .results
+        .first
+        .sizeBM;
     final bigger = FootingsProject(
+      config: FootingsProject.shared.config,
       columns: [
         FootingsProject.starterColumns().first..puKN = 3000,
         ...FootingsProject.starterColumns().skip(1),

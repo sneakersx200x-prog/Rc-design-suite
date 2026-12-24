@@ -55,7 +55,7 @@ BuildingModel _withFootings(BuildingModel m) {
         .toList();
     if (rows.isEmpty) continue;
     final ground = rows.first;
-    final one = FootingsDesign(const FootingsConfig(), [
+    final one = FootingsDesign(const FootingsConfig(qAllow: 250), [
       FootingInput(
         code: '${node.id}-G1',
         type: node.isCorner

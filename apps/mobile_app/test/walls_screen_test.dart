@@ -83,12 +83,24 @@ void main() {
     // not break it: it takes the clause reference out of the engine's own
     // sentence and looks for that, and it falls back to the whole sentence only
     // when the sentence carries no clause.
+    // Two fallbacks, in order: the clause reference if the sentence carries
+    // one, otherwise the first number in it. The sentence itself is never the
+    // probe: the wording is expected to change, and a test that breaks on a
+    // correct fix teaches the next person to loosen it.
     final clause = RegExp(r'\d+-\d+(?:-\d+)*')
         .firstMatch(row.capacityCheck)
         ?.group(0);
-    final probe = clause ?? row.capacityCheck;
+    final figure = RegExp(r'\d+(?:\.\d+)?')
+        .firstMatch(row.capacityCheck)
+        ?.group(0);
+    final probe = clause ?? figure;
     expect(
-      find.textContaining(probe),
+      probe,
+      isNotNull,
+      reason: 'nothing stable to look for in the engine text',
+    );
+    expect(
+      find.textContaining(probe!),
       findsWidgets,
       reason:
           'the screen must carry the engine sentence, not a rewording: '

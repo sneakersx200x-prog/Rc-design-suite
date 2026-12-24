@@ -55,3 +55,35 @@ Rules that came out of the audit:
   default.
 - When one row mixes a copied number with a computed one, the row prints both
   and says which is which.
+
+
+## A number computed in the workbook is never carried as a constant
+
+Fifth instance of the same defect, so it is a rule now.
+
+`serviceRatio` was `1.44496908375492` in `footing_engine.dart`. That is not a
+value anyone chose: it is `Footings!B9 = MIN(Tables!C101, Loads!C32 /
+Loads!C35)` evaluated on one project - 12.853 / 8.895. The sheet computes it
+from the dead and live loads every time; the app froze the result. It is right
+until the dead/live split changes, and then it is silently wrong, and it looks
+exactly like a value someone chose.
+
+**The tell is the decimal places.** Four, five, six significant figures in a
+source file is a number that came out of a division. A person decides 250, 1.4,
+1.5, 0.6. Nobody decides 1.44496908375492.
+
+Checked across the engines for the same shape, and the list is short because the
+rest of the long literals are geometry:
+
+| Constant | Where | Verdict |
+|---|---|---|
+| `1.44496908375492` | `footing_engine.dart` | was frozen, now computed by `serviceRatioOf(loads)` with `Tables!C101`'s 1.5 as the cap |
+| `3.141592653589793` | bar areas, three files | pi. Mathematical, not project-derived |
+| `0.8660254037844386` | `aggregate_iso_geometry.dart` | cos 30. Mathematical |
+| `0.7071067811865476` | `influence/joint_detail_painter.dart` | cos 45. Mathematical |
+| `35.264389682754654` | `design/building_3d.dart` | the isometric pitch of the 3D view. A presentation constant, not a design number |
+| `0.223232` | `k_limits.dart` | `Loads!C17`, and it is already computed there as `ad_lim*(1-ad_lim/2)`, not typed |
+
+Nothing else in the engines carries a project-derived number as a constant. When
+one appears, the rule is: compute it where the inputs live, and if the reference
+caps it, print that the cap bound.

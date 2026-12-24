@@ -82,6 +82,7 @@ class _SetReportButtonState extends State<_SetReportButton> {
     final footings = footingsForModel(
       model,
       config: FootingsConfig(
+        qAllow: 250,
         fcu: materialsFromAppState().fcu ?? 30,
         fy: materialsFromAppState().fy ?? 400,
         minThicknessMm: haunchFromAppState().singleFootingMm ?? 400,

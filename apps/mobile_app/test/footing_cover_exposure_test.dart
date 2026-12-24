@@ -11,6 +11,7 @@ import 'package:astruct/footing_engine.dart';
 void main() {
   double cover(int exposure, {double fcu = 30, double bar = 16}) =>
       FootingsConfig(
+        qAllow: 250,
         exposureClass: exposure,
         fcu: fcu,
         footingBarMm: bar,
@@ -38,7 +39,12 @@ void main() {
   test('the thickness follows the cover, on the seeded corner column', () {
     // 640 of dowel anchorage (40 x 16) + the cover + one bar diameter of 16.
     FootingResult design(int exposure, {double fcu = 30}) => FootingsDesign(
-      FootingsConfig(exposureClass: exposure, fcu: fcu, correctedCover: true),
+      FootingsConfig(
+        qAllow: 250,
+        exposureClass: exposure,
+        fcu: fcu,
+        correctedCover: true,
+      ),
       [
         FootingInput(
           code: 'C1',
@@ -63,7 +69,12 @@ void main() {
     expect(design(4).thicknessMm, 696);
     // 640 + 45 + 16 = 701 on f_cu <= 25 at class 4.
     final c4 = FootingsDesign(
-      FootingsConfig(exposureClass: 4, fcu: 25, correctedCover: true),
+      FootingsConfig(
+        qAllow: 250,
+        exposureClass: 4,
+        fcu: 25,
+        correctedCover: true,
+      ),
       [
         FootingInput(
           code: 'C1',

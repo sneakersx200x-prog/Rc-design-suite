@@ -38,7 +38,12 @@ enum FootingType {
 /// sheets. Defaults are the current state of build311.
 class FootingsConfig {
   const FootingsConfig({
-    this.qAllow = 250,
+    // No default. cl. 3-5-3-10, table (3-16), p.12: the table of indicative
+    // bearing pressures is refused by the number register - it is a preliminary
+    // design table and it is the origin of the 250 kPa every footing here used
+    // to be designed on. Null until the project enters the value from its soil
+    // report; the screen refuses without it.
+    this.qAllow,
     this.soilDensity = 18,
     this.foundingDepth = 1.5,
     this.assumedThicknessM = 0.6,
@@ -65,12 +70,23 @@ class FootingsConfig {
     this.betaEdge = 1.30,
     this.betaCorner = 1.50,
     this.gammaC = 1.5,
+    // The sheet computes this: Footings!B9 = MIN(Tables!C101, Loads!C32 /
+    // Loads!C35). It used to be the number that division gave on one project,
+    // 1.44496908375492, carried as a constant - right until the dead/live split
+    // changes and then silently wrong. A screen now sets it from the project's
+    // own loads through FootingsProject.setServiceRatio; the value here is only
+    // the starting point, and serviceRatioCapped says whether the 1.5 ceiling
+    // is what decided it.
     this.serviceRatio = 1.44496908375492,
+    this.serviceRatioCapped = false,
     this.minThicknessStep = 50,
     this.iterateSizing = true,
   });
 
-  final double qAllow;
+  /// The allowable bearing pressure, kN/m². Null when the project has not
+  /// entered one: there is no default, because the only default available is a
+  /// table the register refuses.
+  final double? qAllow;
   final double soilDensity;
   final double foundingDepth;
   final double assumedThicknessM;
@@ -172,6 +188,11 @@ class FootingsConfig {
   /// the project's loads, not a code number, so it is not derived from fcu or
   /// from any factor.
   final double serviceRatio;
+
+  /// True when `Tables!C101`'s 1.5 is what set [serviceRatio] rather than the
+  /// project's loads. A ratio that hit its ceiling is a different statement from
+  /// one that came out of a division, and the sheet prints which.
+  final bool serviceRatioCapped;
   final double minThicknessStep;
 
   /// Whether the sizing is iterated on the thickness the design adopts. On by
@@ -386,7 +407,12 @@ class FootingResult {
   final double columnBMm;
   final double columnHMm;
 
-  /// B/6 of the footing: the eccentricity at which one edge reaches zero stress.
+  /// B/6 of the footing: the eccentricity at which one edge reaches zero
+  /// stress. This is a GEOMETRIC KERN LIMIT and not cl. 3/6: the clause that
+  /// would make it a code limit has not been read yet (the number register
+  /// records it as still unread), and a wrong citation is worse than none
+  /// because it looks sourced. The arithmetic is statics: on a rectangle the
+  /// kern is B/6 in each direction.
   final double kernMm;
 
   /// Largest applied eccentricity over the kern. Above 1 there is a tension
@@ -423,10 +449,21 @@ class FootingResult {
 /// The whole set, plus the sheet's summary numbers.
 class FootingsDesign {
   FootingsDesign(this.config, this.inputs) {
+    // No allowable bearing pressure, no design. Not a design on a zero and not
+    // a design on a typical value: the footing's size comes from this number,
+    // so without it there is nothing to size.
+    if (config.qAllow == null) return;
     for (final i in inputs) {
       results.add(_design(i));
     }
   }
+
+  /// Why there is no design, or null when there is one.
+  String? get refusal => config.qAllow == null
+      ? 'the allowable bearing pressure is not entered: table (3-16) of '
+            'cl. 3-5-3-10 is refused by the number register, so there is no '
+            'default to fall back on'
+      : null;
 
   final FootingsConfig config;
   final List<FootingInput> inputs;
@@ -479,12 +516,12 @@ class FootingsDesign {
     final ey = f.puKN == 0 ? 0.0 : f.myKNm / f.puKN;
 
     final netAllowable =
-        c.qAllow -
+        c.qAllow! -
         c.soilDensity * c.foundingDepth -
         (c.concreteDensity - c.soilDensity) * thicknessM;
 
     final netAllowableSheet =
-        c.qAllow -
+        c.qAllow! -
         c.soilDensity * c.foundingDepth -
         (c.concreteDensity - c.soilDensity) * c.assumedThicknessM;
 
@@ -732,7 +769,7 @@ class FootingsDesign {
       punchGovernedBy: governedBy,
       maxGrossPressure: maxGross,
       minGrossPressure: minGross,
-      utilisation: maxGross / c.qAllow,
+      utilisation: maxGross / c.qAllow!,
       availableEmbedmentMm: math.min(cantB, cantL) * 1000 - c.coverMm,
       dowelCompressionMm: c.dowelCompressionMm,
       dowelTensionMm: c.dowelTensionMm,
@@ -812,7 +849,7 @@ double _punchDepth(
 /// a sample so that nothing can mistake it for the user's footings - which is
 /// exactly what happened while it was called the workbook's state.
 FootingsDesign sampleFootings([
-  FootingsConfig config = const FootingsConfig(),
+  FootingsConfig config = const FootingsConfig(qAllow: 250),
 ]) => FootingsDesign(config, [
   FootingInput(
     code: 'F1',
@@ -945,129 +982,130 @@ FootingsDesign sampleFootings([
 /// sheet. This set is what the engine reproduces his summary from: 79.56 m2,
 /// 56.806 m3 reinforced, 9.228 m3 plain, 1.749 t, 180.9 m3 excavation,
 /// 112.873 m3 backfill, 87.394 m2 formwork, 0.442 of the plan.
-FootingsDesign hisFootings([FootingsConfig config = const FootingsConfig()]) =>
-    FootingsDesign(config, [
-      FootingInput(
-        code: 'F1',
-        type: FootingType.of(3),
-        puKN: 949.7414,
-        columnBMm: 500.0,
-        columnHMm: 500.0,
-        mxKNm: 54.2347,
-        myKNm: 80.3542,
-        dowelCount: 8,
-      ),
-      FootingInput(
-        code: 'F2',
-        type: FootingType.of(2),
-        puKN: 1997.8182,
-        columnBMm: 450.0,
-        columnHMm: 450.0,
-        mxKNm: 63.1329,
-        myKNm: 44.9509,
-        dowelCount: 8,
-      ),
-      FootingInput(
-        code: 'F3',
-        type: FootingType.of(3),
-        puKN: 949.7414,
-        columnBMm: 500.0,
-        columnHMm: 500.0,
-        mxKNm: 53.8278,
-        myKNm: 80.3542,
-        dowelCount: 8,
-      ),
-      FootingInput(
-        code: 'F4',
-        type: FootingType.of(2),
-        puKN: 1632.8653,
-        columnBMm: 500.0,
-        columnHMm: 500.0,
-        mxKNm: 40.8216,
-        myKNm: 100.683,
-        dowelCount: 8,
-      ),
-      FootingInput(
-        code: 'F5',
-        type: FootingType.of(1),
-        puKN: 2872.9026,
-        columnBMm: 500.0,
-        columnHMm: 500.0,
-        mxKNm: 71.8226,
-        myKNm: 71.8226,
-        dowelCount: 12,
-      ),
-      FootingInput(
-        code: 'F6',
-        type: FootingType.of(2),
-        puKN: 1632.8653,
-        columnBMm: 500.0,
-        columnHMm: 500.0,
-        mxKNm: 40.8216,
-        myKNm: 100.683,
-        dowelCount: 8,
-      ),
-      FootingInput(
-        code: 'F7',
-        type: FootingType.of(2),
-        puKN: 1632.8653,
-        columnBMm: 500.0,
-        columnHMm: 500.0,
-        mxKNm: 40.8216,
-        myKNm: 100.496,
-        dowelCount: 8,
-      ),
-      FootingInput(
-        code: 'F8',
-        type: FootingType.of(1),
-        puKN: 2865.0276,
-        columnBMm: 500.0,
-        columnHMm: 500.0,
-        mxKNm: 71.6257,
-        myKNm: 71.6257,
-        dowelCount: 12,
-      ),
-      FootingInput(
-        code: 'F9',
-        type: FootingType.of(2),
-        puKN: 1632.8653,
-        columnBMm: 500.0,
-        columnHMm: 500.0,
-        mxKNm: 40.8216,
-        myKNm: 100.496,
-        dowelCount: 8,
-      ),
-      FootingInput(
-        code: 'F10',
-        type: FootingType.of(3),
-        puKN: 949.7414,
-        columnBMm: 500.0,
-        columnHMm: 500.0,
-        mxKNm: 54.2347,
-        myKNm: 80.3274,
-        dowelCount: 8,
-      ),
-      FootingInput(
-        code: 'F11',
-        type: FootingType.of(2),
-        puKN: 1988.8932,
-        columnBMm: 450.0,
-        columnHMm: 450.0,
-        mxKNm: 64.0633,
-        myKNm: 44.7501,
-        dowelCount: 8,
-      ),
-      FootingInput(
-        code: 'F12',
-        type: FootingType.of(3),
-        puKN: 949.7414,
-        columnBMm: 500.0,
-        columnHMm: 500.0,
-        mxKNm: 53.8278,
-        myKNm: 80.3274,
-        dowelCount: 8,
-      ),
-    ]);
+FootingsDesign hisFootings([
+  FootingsConfig config = const FootingsConfig(qAllow: 250),
+]) => FootingsDesign(config, [
+  FootingInput(
+    code: 'F1',
+    type: FootingType.of(3),
+    puKN: 949.7414,
+    columnBMm: 500.0,
+    columnHMm: 500.0,
+    mxKNm: 54.2347,
+    myKNm: 80.3542,
+    dowelCount: 8,
+  ),
+  FootingInput(
+    code: 'F2',
+    type: FootingType.of(2),
+    puKN: 1997.8182,
+    columnBMm: 450.0,
+    columnHMm: 450.0,
+    mxKNm: 63.1329,
+    myKNm: 44.9509,
+    dowelCount: 8,
+  ),
+  FootingInput(
+    code: 'F3',
+    type: FootingType.of(3),
+    puKN: 949.7414,
+    columnBMm: 500.0,
+    columnHMm: 500.0,
+    mxKNm: 53.8278,
+    myKNm: 80.3542,
+    dowelCount: 8,
+  ),
+  FootingInput(
+    code: 'F4',
+    type: FootingType.of(2),
+    puKN: 1632.8653,
+    columnBMm: 500.0,
+    columnHMm: 500.0,
+    mxKNm: 40.8216,
+    myKNm: 100.683,
+    dowelCount: 8,
+  ),
+  FootingInput(
+    code: 'F5',
+    type: FootingType.of(1),
+    puKN: 2872.9026,
+    columnBMm: 500.0,
+    columnHMm: 500.0,
+    mxKNm: 71.8226,
+    myKNm: 71.8226,
+    dowelCount: 12,
+  ),
+  FootingInput(
+    code: 'F6',
+    type: FootingType.of(2),
+    puKN: 1632.8653,
+    columnBMm: 500.0,
+    columnHMm: 500.0,
+    mxKNm: 40.8216,
+    myKNm: 100.683,
+    dowelCount: 8,
+  ),
+  FootingInput(
+    code: 'F7',
+    type: FootingType.of(2),
+    puKN: 1632.8653,
+    columnBMm: 500.0,
+    columnHMm: 500.0,
+    mxKNm: 40.8216,
+    myKNm: 100.496,
+    dowelCount: 8,
+  ),
+  FootingInput(
+    code: 'F8',
+    type: FootingType.of(1),
+    puKN: 2865.0276,
+    columnBMm: 500.0,
+    columnHMm: 500.0,
+    mxKNm: 71.6257,
+    myKNm: 71.6257,
+    dowelCount: 12,
+  ),
+  FootingInput(
+    code: 'F9',
+    type: FootingType.of(2),
+    puKN: 1632.8653,
+    columnBMm: 500.0,
+    columnHMm: 500.0,
+    mxKNm: 40.8216,
+    myKNm: 100.496,
+    dowelCount: 8,
+  ),
+  FootingInput(
+    code: 'F10',
+    type: FootingType.of(3),
+    puKN: 949.7414,
+    columnBMm: 500.0,
+    columnHMm: 500.0,
+    mxKNm: 54.2347,
+    myKNm: 80.3274,
+    dowelCount: 8,
+  ),
+  FootingInput(
+    code: 'F11',
+    type: FootingType.of(2),
+    puKN: 1988.8932,
+    columnBMm: 450.0,
+    columnHMm: 450.0,
+    mxKNm: 64.0633,
+    myKNm: 44.7501,
+    dowelCount: 8,
+  ),
+  FootingInput(
+    code: 'F12',
+    type: FootingType.of(3),
+    puKN: 949.7414,
+    columnBMm: 500.0,
+    columnHMm: 500.0,
+    mxKNm: 53.8278,
+    myKNm: 80.3274,
+    dowelCount: 8,
+  ),
+]);
 
 /// The footings of a building, from the model's own columns.
 ///
@@ -1078,7 +1116,7 @@ FootingsDesign hisFootings([FootingsConfig config = const FootingsConfig()]) =>
 /// first one, not the last.
 FootingsDesign footingsForModel(
   BuildingModel model, {
-  FootingsConfig config = const FootingsConfig(),
+  FootingsConfig config = const FootingsConfig(qAllow: 250),
 }) {
   final design = modelColumnDesign(model);
   final inputs = <FootingInput>[];

@@ -299,7 +299,7 @@ class InputsPdfReport {
           ReportShell.row(
             f,
             'Allowable bearing',
-            _f(footings.qAllow, 0),
+            footings.qAllow == null ? 'not entered' : _f(footings.qAllow!, 0),
             'kN/m²',
             'an input from the geotechnical report, never derived here',
             'ARITHMETIC',

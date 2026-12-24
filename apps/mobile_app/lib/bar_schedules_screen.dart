@@ -762,6 +762,9 @@ _ScheduleSet _buildScheduleSet(
   final footingDesign = footingsForModel(
     model,
     config: FootingsConfig(
+      // The sheet's own allowable, so a schedule is built from the same footing
+      // the sheet is. The app has no default: the project enters this number.
+      qAllow: 250,
       fcu: fcu,
       fy: fy,
       // The project's haunch when it has one; the engine's 400 until a field

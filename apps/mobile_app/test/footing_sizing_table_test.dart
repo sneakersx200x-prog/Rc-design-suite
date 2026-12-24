@@ -67,10 +67,10 @@ void main() {
     final lines = <List<String>>[];
     for (final r in rows) {
       final before = FootingsDesign(
-        const FootingsConfig(iterateSizing: false),
+        const FootingsConfig(qAllow: 250, iterateSizing: false),
         [mk(r)],
       ).results.first;
-      final after = FootingsDesign(const FootingsConfig(), [
+      final after = FootingsDesign(const FootingsConfig(qAllow: 250), [
         mk(r),
       ]).results.first;
       final moved = (before.sizeBM - after.sizeBM).abs() > 1e-9;

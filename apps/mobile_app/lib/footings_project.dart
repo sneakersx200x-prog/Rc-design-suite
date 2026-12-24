@@ -15,6 +15,7 @@ import 'dart:convert';
 import 'building_model.dart';
 import 'footing_engine.dart';
 import 'load_chain.dart';
+import 'loads_engine.dart';
 
 class FootingColumn {
   FootingColumn({
@@ -126,11 +127,68 @@ class FootingsProject {
   /// Which cover rule the design follows. Off is his workbook's rule and the
   /// default; on is the corrected Table 4-13 reading. The choice is his, and it
   /// is held with the project so the sheet and the screen stay on one rule.
+  /// The allowable bearing pressure from the soil report, kN/m². Null when the
+  /// project has not entered one; the screen then refuses, because the only
+  /// default the app could use is table (3-16), which the number register
+  /// refuses.
+  void setAllowableBearing(double? kpa) {
+    config = FootingsConfig(
+      qAllow: kpa,
+      soilDensity: config.soilDensity,
+      foundingDepth: config.foundingDepth,
+      assumedThicknessM: config.assumedThicknessM,
+      minThicknessMm: config.minThicknessMm,
+      leanThicknessMm: config.leanThicknessMm,
+      workingSpaceM: config.workingSpaceM,
+      concreteDensity: config.concreteDensity,
+      exposureClass: config.exposureClass,
+      coverOverrideMm: config.coverOverrideMm,
+      correctedCover: config.correctedCover,
+      columnBarMm: config.columnBarMm,
+      footingBarMm: config.footingBarMm,
+      dowelCompressionFactor: config.dowelCompressionFactor,
+      dowelTensionFactor: config.dowelTensionFactor,
+      slabK: config.slabK,
+      muMinPlain: config.muMinPlain,
+      muMinDeformed: config.muMinDeformed,
+      maxSizeM: config.maxSizeM,
+      fcu: config.fcu,
+      fy: config.fy,
+      betaInterior: config.betaInterior,
+      betaEdge: config.betaEdge,
+      betaCorner: config.betaCorner,
+      gammaC: config.gammaC,
+      serviceRatio: config.serviceRatio,
+      serviceRatioCapped: config.serviceRatioCapped,
+      minThicknessStep: config.minThicknessStep,
+      iterateSizing: config.iterateSizing,
+    );
+  }
+
+  /// The service-to-factored ratio, from the project's own loads.
+  ///
+  /// The sheet computes it: `Footings!B9 = MIN(Tables!C101, Loads!C32 /
+  /// Loads!C35)`. The app carried the value that division gave on one project
+  /// as a constant, which is right until the dead/live split changes.
+  void setServiceRatio(ServiceRatio? r) {
+    if (r == null) return;
+    if ((config.serviceRatio - r.ratio).abs() < 1e-12 &&
+        config.serviceRatioCapped == r.capped) {
+      return;
+    }
+    config = _copyConfig(serviceRatio: r.ratio, serviceRatioCapped: r.capped);
+  }
+
   void setCorrectedCover(bool corrected) {
     config = _copyConfig(correctedCover: corrected);
   }
 
-  FootingsConfig _copyConfig({int? exposureClass, bool? correctedCover}) {
+  FootingsConfig _copyConfig({
+    int? exposureClass,
+    bool? correctedCover,
+    double? serviceRatio,
+    bool? serviceRatioCapped,
+  }) {
     return FootingsConfig(
       qAllow: config.qAllow,
       soilDensity: config.soilDensity,

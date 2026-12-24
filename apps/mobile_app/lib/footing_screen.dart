@@ -76,6 +76,10 @@ class _FootingScreenState extends State<FootingScreen> {
     // The word at the top is the family's, not the selected row's: a family
     // that is OPEN must not wear REVIEW over it, and one that holds a failure
     // must not wear a clean word because the row on screen passed.
+    // The service-to-factored ratio is computed from this project's loads, not
+    // carried as the constant the sheet gave on one project. Set before the
+    // design is read, so every row below uses it.
+    _project.setServiceRatio(serviceRatioFromAppState());
     final family = FamilyVerdict.of(design.results.map(_statusOf));
     return SheetScaffold(
       // A value the project has not set is not a design: the strip names it
@@ -90,6 +94,11 @@ class _FootingScreenState extends State<FootingScreen> {
         // value it never uses.
         if (haunchFromAppState().singleFootingMm == null)
           'footing haunch thickness',
+        // cl. 3-5-3-10, table (3-16), p.12 is refused by the number register:
+        // there is no default allowable pressure to fall back on, so a project
+        // that has not entered one gets no design.
+        if (design.config.qAllow == null)
+          'allowable bearing pressure (table 3-16 is refused)',
       ],
       title: 'Footings',
       subtitle: 'FOOTINGS / ISOLATED',
@@ -152,7 +161,8 @@ class _FootingScreenState extends State<FootingScreen> {
       // one tap away and the screen is not a dead end.
       children: _tab == 2
           ? _inputs()
-          : (haunchFromAppState().singleFootingMm == null
+          : (design.config.qAllow == null ||
+                    haunchFromAppState().singleFootingMm == null
                 ? [_haunchRefusal()]
                 : (_tab == 0 ? _list() : _detail())),
     );
@@ -180,6 +190,32 @@ class _FootingScreenState extends State<FootingScreen> {
       ),
       // The screen's numbers are not checked against seismic actions, and it
       // says so where the verdict is read, not in a footnote.
+      // The ratio the design divides the column load by, and where it came
+      // from. A ratio that hit the sheet's ceiling is a different statement from
+      // one that came out of the loads, so the cap is named when it binds.
+      Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Text(
+          design.config.serviceRatioCapped
+              ? trf(
+                  'Service / factored ratio: {0} — this is the ceiling of '
+                  'Tables!C101, not the ratio of this project\'s loads.',
+                  [design.config.serviceRatio.toStringAsFixed(4)],
+                )
+              : trf(
+                  'Service / factored ratio: {0} — from this project\'s own '
+                  'loads (ultimate floor load / service floor load).',
+                  [design.config.serviceRatio.toStringAsFixed(4)],
+                ),
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: const ['NotoSansArabic'],
+            fontSize: 9,
+            height: 1.4,
+            color: context.palette.muted,
+          ),
+        ),
+      ),
       const SeismicNote(),
       for (var i = 0; i < rows.length; i++) _footingRow(i, rows[i]),
       const SizedBox(height: 14),
@@ -302,7 +338,14 @@ class _FootingScreenState extends State<FootingScreen> {
   /// whose model is not verified is OPEN, not CLEAN.
   String _statusOf(FootingResult f) => f.utilisation > 1.0
       ? 'FAIL: bearing utilisation ${f.utilisation.toStringAsFixed(3)} over 1.0'
-      : 'PASS on bearing pressure; footing code/model not otherwise verified';
+      // cl. 3-5-3 prints settlement and bearing capacity as co-conditions, and
+      // this app has no settlement engine and no settlement input. The verdict
+      // says so in words rather than staying silent: a bearing PASS with
+      // nothing beside it reads as the whole check, and the sheet does not
+      // carry a settlement number to copy either (checked in b501m: the
+      // footings sheet has none).
+      : 'PASS on bearing pressure only; settlement is not checked: no settlement '
+            'engine, and the allowable entered carries the report\'s own value';
 
   Widget _footingRow(int i, FootingResult f) {
     final selected = i == _selected;
@@ -492,6 +535,44 @@ class _FootingScreenState extends State<FootingScreen> {
   List<Widget> _inputs() {
     final rows = _project.columns;
     return [
+      // The soil report's own number. There is no default: table (3-16) is a
+      // preliminary design table and the number register refuses it, so the
+      // field starts empty and the design waits for it.
+      SectionLabel(tr('The soil'), trailing: tr('FROM THE REPORT')),
+      const SizedBox(height: 6),
+      Row(
+        children: [
+          Text(
+            tr('Allowable bearing kN/m2'),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 11,
+              color: context.palette.ink,
+            ),
+          ),
+          const SizedBox(width: 10),
+          _numField(
+            tr('q all'),
+            _project.config.qAllow ?? 0,
+            (v) => setState(() => _project.setAllowableBearing(v)),
+          ),
+          if (_project.config.qAllow == null)
+            Padding(
+              padding: const EdgeInsets.only(left: 8),
+              child: Text(
+                tr('not entered: no footing is designed'),
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 9,
+                  color: context.palette.fail,
+                ),
+              ),
+            ),
+        ],
+      ),
+      const SizedBox(height: 12),
       SectionLabel(tr('The cover rule'), trailing: tr('YOURS TO SET')),
       const SizedBox(height: 6),
       _ruleRow(),
@@ -857,7 +938,9 @@ class _FootingScreenState extends State<FootingScreen> {
       ),
       SheetValue(
         label: 'Allowable gross',
-        value: design.config.qAllow.toStringAsFixed(1),
+        value: design.config.qAllow == null
+            ? tr('not entered')
+            : design.config.qAllow!.toStringAsFixed(1),
         unit: 'kPa',
       ),
       SheetValue(

@@ -52,6 +52,39 @@ class LoadsInputs {
 }
 
 /// What the chain produces, each value with the cell his sheet stores it in.
+/// The sheet's sfr: `Footings!B9 = MIN(sf_ratio, wu_f / ws_f)`.
+///
+/// `sf_ratio` is `Tables!C101` = 1.5, `wu_f` is `Loads!C32` (the ultimate floor
+/// load) and `ws_f` is `Loads!C35` (the service floor load). So the ratio the
+/// footing sheet divides a factored column load by is COMPUTED from the
+/// project's own loads, every time.
+///
+/// The app carried the number this division gave on one project -
+/// 1.44496908375492 - as a constant. A frozen computed value is right until the
+/// dead/live split changes and then it is silently wrong, and it looks exactly
+/// like a value someone chose: twelve decimal places is the tell that it came
+/// out of a division.
+class ServiceRatio {
+  const ServiceRatio({
+    required this.ratio,
+    required this.raw,
+    required this.capped,
+  });
+
+  /// What the footing design divides by: the ratio, or the cap when it binds.
+  final double ratio;
+
+  /// The load ratio itself, before the cap.
+  final double raw;
+
+  /// True when the cap is what set [ratio], which is a different statement from
+  /// a ratio that came out of the loads and has to be printed as such.
+  final bool capped;
+
+  /// `Tables!C101`, the ceiling the sheet puts on the ratio.
+  static const double cap = 1.5;
+}
+
 class LoadsResult {
   const LoadsResult({
     required this.selfWeight,
@@ -125,6 +158,19 @@ LoadsResult computeLoads(LoadsInputs i) {
     ultimateRoof: ultimateRoof,
     ultimate: ultimateFloor > ultimateRoof ? ultimateFloor : ultimateRoof,
     service: deadFloor + liveFloor,
+  );
+}
+
+/// The service-to-factored ratio for this set of loads, from the two totals the
+/// sheet divides: `Loads!C32 / Loads!C35`, capped by `Tables!C101`.
+ServiceRatio? serviceRatioOf(LoadsResult loads) {
+  if (loads.service <= 0) return null;
+  final raw = loads.ultimateFloor / loads.service;
+  final capped = raw >= ServiceRatio.cap;
+  return ServiceRatio(
+    ratio: capped ? ServiceRatio.cap : raw,
+    raw: raw,
+    capped: capped,
   );
 }
 

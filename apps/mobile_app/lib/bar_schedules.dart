@@ -501,7 +501,8 @@ ElementSchedule columnElementSchedule(ColumnGroupResult g) => ElementSchedule(
 /// engine's own numbers, with the equation that governed its depth on the
 /// element so a reader can see which punching clause the thickness answers.
 ElementSchedule footingElementSchedule(FootingsConfig c, FootingResult f) {
-  final minimumSteel = f.asB <= f.asMinTotalMm2 + 0.5 && f.asL <= f.asMinTotalMm2 + 0.5;
+  final minimumSteel =
+      f.asB <= f.asMinTotalMm2 + 0.5 && f.asL <= f.asMinTotalMm2 + 0.5;
   // The dowel's embedment into the column is the compression development
   // length, not 12 d: Eq 4-66 at beta 0.45 for a compression bar, and item ج on
   // 4-58 makes a compression lap equal to it.
