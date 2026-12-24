@@ -261,6 +261,23 @@ class _StairsScreenState extends State<StairsScreen> {
       const SizedBox(height: 6),
       const SectionLabel('THE ANSWER', trailing: 'ONE COMPUTED STAIR'),
       _verdictCard(context, l),
+      // Why there is no flight, where the word is. The sentence was on the
+      // DESIGN tab, so a reader standing on SPACE saw NOT DESIGNED and had to
+      // guess which tab explained it - and the refusal that names the missing
+      // input is the whole point of refusing.
+      if (detail.refused) ...[
+        const SizedBox(height: 8),
+        _note(context, detail.refusal ?? ''),
+        const SizedBox(height: 4),
+        _note(
+          context,
+          tr(
+            'The concrete grade is the project\'s, entered once and read by '
+            'every element: it is on the slab screen with f_y. Enter it and the '
+            'flight is designed; nothing here is designed on a default.',
+          ),
+        ),
+      ],
       const SizedBox(height: 14),
       const SectionLabel('WHAT IT IS', trailing: 'FROM THE SPACE'),
       SheetValue(

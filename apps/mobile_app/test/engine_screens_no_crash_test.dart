@@ -88,6 +88,16 @@ void main() {
     'stairs': () => const StairsScreen(),
   };
 
+  /// The screens that refuse in words, and the words: the input named where
+  /// the reader is standing, not one tab away. portal frame is not in this map
+  /// and should be: it designs on its engine's own 30/400 rather than refusing,
+  /// which is the next module's job, not a display fix.
+  const names = <String, String>{
+    'stairs': 'grade',
+    'aggregate': 'مش مدخل',
+    'analysis': 'No frame is solved',
+  };
+
   for (final entry in screens.entries) {
     testWidgets('${entry.key} opens on an empty project', (t) async {
       AppState.instance.project = null;
@@ -115,6 +125,20 @@ void main() {
       );
       await t.pump(const Duration(milliseconds: 100));
       final ex = t.takeException();
+      final want = names[entry.key];
+      if (want != null) {
+        final texts = t
+            .widgetList<Text>(find.byType(Text))
+            .map((x) => x.data ?? '')
+            .join('\n');
+        expect(
+          texts.contains(want),
+          isTrue,
+          reason:
+              '${entry.key} has to name the missing input on the tab it '
+              'opens on: "$want" is not on the page.',
+        );
+      }
       expect(
         ex,
         isNull,

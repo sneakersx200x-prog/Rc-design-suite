@@ -48,7 +48,10 @@ class _AggregateScreenState extends State<AggregateScreen> {
   void initState() {
     super.initState();
     final a = AppState.instance;
-    _size = a.number('aggregate', 'nominalMaxMm', 20);
+    // No default. 20 mm is the commonest nominal size in reinforced concrete,
+    // which is exactly why it looked harmless: it is a value the project does
+    // not hold, and the spacing check of cl 7-3-3-1 read it as one.
+    _size = a.number('aggregate', 'nominalMaxMm', 0);
     _kind = _kindFrom(a.text('aggregate', 'kind', 'carbonate'));
     _market = _marketFrom(a.text('aggregate', 'market', 'crushedStone'));
     _kindConfirmed = a.text('aggregate', 'kindConfirmed', 'false') == 'true';
@@ -215,8 +218,7 @@ class _AggregateScreenState extends State<AggregateScreen> {
             value: _size,
             source: _sizeConfirmed
                 ? 'مدخل منك. بند 7-3-3-1 بيدخل بالمقاس الاعتباري مش بالأقصى'
-                : 'افتراضي — ٢٠ مم، أشهر مقاس للخرسانة المسلحة وأكثرها تحفظًا في فحص '
-                      'المسافة. غيّره لو مش مدخل منك',
+                : 'مش مدخل — فحص المسافة في بند 7-3-3-1 متوقف عليه، ومفيش مقاس افتراضي',
             onChanged: (v) {
               setState(() {
                 _size = v;
