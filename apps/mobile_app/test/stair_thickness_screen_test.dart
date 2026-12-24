@@ -6,7 +6,6 @@
 // come from it, and a failing one names the thickness the waist needs.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:astruct/stair_engine.dart';
 import 'package:astruct/stairs_project.dart';
 import 'package:astruct/stairs_screen.dart';
 

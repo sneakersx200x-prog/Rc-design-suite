@@ -1,0 +1,336 @@
+// A wall drawn as a sheet draws one: its elevation, and a cut through it.
+//
+// Every number is the design's. The thickness, the length and the height come
+// from the wall's own row; the cover comes from the project's wall config, not
+// from the wall, because cover is a project setting and a wall that carried its
+// own would be a second place to change it. The steel is the design's area per
+// face - the engine computes an area, not a bar call, so the drawing prints the
+// area and does not invent a bar size and a spacing it was never given.
+//
+// Nothing is drawn where the design holds nothing: a wall with no length has no
+// elevation, and its numbers read a dash.
+
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+
+import 'drawing_ink.dart';
+
+/// The two views of one wall, side by side: the elevation and the cut.
+class WallDrawing extends StatelessWidget {
+  const WallDrawing({
+    super.key,
+    required this.thicknessMm,
+    required this.lengthMm,
+    required this.heightMm,
+    required this.coverMm,
+    this.asPerFaceMm2,
+    this.slendernessCheck,
+  });
+
+  final double? thicknessMm, lengthMm, heightMm;
+  final double? coverMm;
+
+  /// The steel the design puts on one face, mm². Null when the design has not
+  /// reached the steel: the drawing then prints a dash and draws no bars.
+  final double? asPerFaceMm2;
+
+  /// The engine's own sentence on slenderness. The screen prints it; the
+  /// drawing carries it so a printed sheet says what the section was checked
+  /// against.
+  final String? slendernessCheck;
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = DrawingInk.of(context);
+    return LayoutBuilder(
+      builder: (context, box) {
+        final half = (box.maxWidth - 8) / 2;
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              width: half,
+              child: CustomPaint(
+                painter: _WallElevationPainter(
+                  ink: ink,
+                  lengthMm: lengthMm,
+                  heightMm: heightMm,
+                  thicknessMm: thicknessMm,
+                  asPerFaceMm2: asPerFaceMm2,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            SizedBox(
+              width: half,
+              child: CustomPaint(
+                painter: _WallSectionPainter(
+                  ink: ink,
+                  lengthMm: lengthMm,
+                  thicknessMm: thicknessMm,
+                  coverMm: coverMm,
+                  asPerFaceMm2: asPerFaceMm2,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _WallElevationPainter extends CustomPainter {
+  _WallElevationPainter({
+    required this.ink,
+    required this.lengthMm,
+    required this.heightMm,
+    required this.thicknessMm,
+    required this.asPerFaceMm2,
+  });
+
+  final DrawingInk ink;
+  final double? lengthMm, heightMm, thicknessMm, asPerFaceMm2;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const left = 26.0, right = 18.0, top = 26.0, bottom = 40.0;
+    final l = lengthMm, h = heightMm;
+    if (l == null || h == null || l <= 0 || h <= 0) {
+      _dash(canvas, size, 'L —', 'H —');
+      return;
+    }
+    final s = math.min(
+      (size.width - left - right) / l,
+      (size.height - top - bottom) / h,
+    );
+    final r = Rect.fromLTWH(
+      left + (size.width - left - right - l * s) / 2,
+      top + (size.height - top - bottom - h * s) / 2,
+      l * s,
+      h * s,
+    );
+
+    final face = _stroke(ink.face, DrawingInk.wFace);
+    final hatch = _stroke(ink.hatch, DrawingInk.wHatch);
+    final dim = _stroke(ink.dim, DrawingInk.wDim);
+
+    // The wall's face: a light hatch, not a solid fill, so the elevation reads
+    // as a surface and not as a block of ink.
+    canvas.save();
+    canvas.clipRect(r);
+    for (
+      var x = r.left - r.height;
+      x < r.right + r.height;
+      x += DrawingInk.hatchPitch * 2
+    ) {
+      canvas.drawLine(Offset(x, r.bottom), Offset(x + r.height, r.top), hatch);
+    }
+    canvas.restore();
+    canvas.drawRect(r, face);
+
+    // L under, H at the left.
+    final by = r.bottom + 14;
+    canvas.drawLine(Offset(r.left, by), Offset(r.right, by), dim);
+    for (final x in [r.left, r.right]) {
+      canvas.drawLine(Offset(x - 3, by + 3), Offset(x + 3, by - 3), dim);
+    }
+    _text(canvas, ink.text, 'L = ${_n(l)}', Offset(r.center.dx, by + 9));
+
+    final hx = r.left - 12;
+    canvas.drawLine(Offset(hx, r.top), Offset(hx, r.bottom), dim);
+    for (final y in [r.top, r.bottom]) {
+      canvas.drawLine(Offset(hx - 3, y + 3), Offset(hx + 3, y - 3), dim);
+    }
+    _text(
+      canvas,
+      ink.text,
+      'H = ${_n(h)}',
+      Offset(hx - 8, r.center.dy),
+      rotate: -math.pi / 2,
+    );
+
+    // The steel per face, on a leader that lands inside the elevation. It is an
+    // area, because an area is what the design holds.
+    final call = asPerFaceMm2 == null || asPerFaceMm2! <= 0
+        ? 'As/face —'
+        : 'As/face ${_n(asPerFaceMm2!)} mm²';
+    final tp = _tp(call, DrawingInk.tCallout)..layout();
+    tp.paint(canvas, Offset(2, 6));
+    canvas.drawLine(
+      Offset(2 + tp.width + 3, 11),
+      Offset(r.left + r.width * 0.35, r.center.dy),
+      dim,
+    );
+
+    _text(
+      canvas,
+      ink.text,
+      'elevation',
+      Offset(r.center.dx, size.height - 8),
+      small: true,
+    );
+  }
+
+  void _dash(Canvas canvas, Size size, String a, String b) {
+    _text(canvas, ink.text, a, Offset(size.width / 2, size.height / 2 - 6));
+    _text(canvas, ink.text, b, Offset(size.width / 2, size.height / 2 + 8));
+  }
+
+  @override
+  bool shouldRepaint(covariant _WallElevationPainter old) =>
+      old.lengthMm != lengthMm ||
+      old.heightMm != heightMm ||
+      old.asPerFaceMm2 != asPerFaceMm2;
+}
+
+class _WallSectionPainter extends CustomPainter {
+  _WallSectionPainter({
+    required this.ink,
+    required this.lengthMm,
+    required this.thicknessMm,
+    required this.coverMm,
+    required this.asPerFaceMm2,
+  });
+
+  final DrawingInk ink;
+  final double? lengthMm, thicknessMm, coverMm, asPerFaceMm2;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const left = 18.0, right = 24.0, top = 26.0, bottom = 40.0;
+    final l = lengthMm, t = thicknessMm;
+    if (l == null || t == null || l <= 0 || t <= 0) {
+      _text(canvas, ink.text, 't —', Offset(size.width / 2, size.height / 2));
+      return;
+    }
+    // The cut is long and thin: the thickness is drawn thicker than it is, and
+    // the drawing says so, because a 200 mm wall in a 3 m length is a line.
+    final sX = (size.width - left - right) / l;
+    final tPx = math.max(
+      10.0,
+      math.min(size.height - top - bottom, t * sX * 4),
+    );
+    final r = Rect.fromLTWH(
+      left + (size.width - left - right - l * sX) / 2,
+      top + (size.height - top - bottom - tPx) / 2,
+      l * sX,
+      tPx,
+    );
+
+    final face = _stroke(ink.face, DrawingInk.wFace);
+    final hatch = _stroke(ink.hatch, DrawingInk.wHatch);
+    final dim = _stroke(ink.dim, DrawingInk.wDim);
+    final coverInk = _stroke(ink.cover, DrawingInk.wCover);
+
+    canvas.save();
+    canvas.clipRect(r);
+    for (
+      var x = r.left - r.height;
+      x < r.right + r.height;
+      x += DrawingInk.hatchPitch
+    ) {
+      canvas.drawLine(Offset(x, r.bottom), Offset(x + r.height, r.top), hatch);
+    }
+    canvas.restore();
+    canvas.drawRect(r, face);
+
+    // The cover on both faces, and the steel inside it: a line on each face at
+    // the cover, because the design holds an area and not a bar.
+    final c = coverMm;
+    if (c != null && c > 0) {
+      final cpx = math.max(2.0, tPx * (c / t));
+      for (final y in [r.top + cpx, r.bottom - cpx]) {
+        canvas.drawLine(Offset(r.left, y), Offset(r.right, y), coverInk);
+      }
+      if (asPerFaceMm2 != null && asPerFaceMm2! > 0) {
+        for (final y in [r.top + cpx, r.bottom - cpx]) {
+          canvas.drawLine(
+            Offset(r.left + 4, y),
+            Offset(r.right - 4, y),
+            _stroke(ink.mainBar, DrawingInk.wBar),
+          );
+        }
+      }
+    }
+
+    // t at the right, L under.
+    final tx = r.right + 10;
+    canvas.drawLine(Offset(tx, r.top), Offset(tx, r.bottom), dim);
+    for (final y in [r.top, r.bottom]) {
+      canvas.drawLine(Offset(tx - 3, y), Offset(tx + 3, y), dim);
+    }
+    _text(
+      canvas,
+      ink.text,
+      't = ${_n(t)}',
+      Offset(tx + 10, r.center.dy),
+      rotate: -math.pi / 2,
+    );
+
+    final by = r.bottom + 14;
+    canvas.drawLine(Offset(r.left, by), Offset(r.right, by), dim);
+    for (final x in [r.left, r.right]) {
+      canvas.drawLine(Offset(x - 3, by + 3), Offset(x + 3, by - 3), dim);
+    }
+    _text(canvas, ink.text, 'L = ${_n(l)}', Offset(r.center.dx, by + 9));
+    _text(
+      canvas,
+      ink.text,
+      'cut (thickness drawn out of scale)',
+      Offset(r.center.dx, size.height - 8),
+      small: true,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _WallSectionPainter old) =>
+      old.lengthMm != lengthMm ||
+      old.thicknessMm != thicknessMm ||
+      old.coverMm != coverMm ||
+      old.asPerFaceMm2 != asPerFaceMm2;
+}
+
+String _n(double v) =>
+    v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
+
+Paint _stroke(Color c, double w) => Paint()
+  ..style = PaintingStyle.stroke
+  ..strokeWidth = w
+  ..color = c;
+
+TextPainter _tp(String text, double size, {Color? color}) => TextPainter(
+  text: TextSpan(
+    text: text,
+    style: TextStyle(
+      fontFamily: 'Manrope',
+      fontFamilyFallback: const ['NotoSansArabic'],
+      fontSize: size,
+      letterSpacing: 0.4,
+      fontWeight: FontWeight.w600,
+      color: color ?? const Color(0xFFF2F2EE),
+    ),
+  ),
+  textDirection: TextDirection.ltr,
+);
+
+void _text(
+  Canvas canvas,
+  Color color,
+  String text,
+  Offset at, {
+  double rotate = 0,
+  bool small = false,
+}) {
+  final tp = _tp(
+    text,
+    small ? DrawingInk.tDim : DrawingInk.tCallout,
+    color: color,
+  )..layout();
+  canvas.save();
+  canvas.translate(at.dx, at.dy);
+  if (rotate != 0) canvas.rotate(rotate);
+  tp.paint(canvas, Offset(-tp.width / 2, -tp.height / 2));
+  canvas.restore();
+}
