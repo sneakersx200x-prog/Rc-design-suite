@@ -193,7 +193,12 @@ class SourceRef {
       case SourceKind.workbook:
         return 'Workbook $reference';
       case SourceKind.entered:
-        return 'مُدخل على الشاشة (entered on this screen)';
+        // What was entered, not only that something was: a row that says
+        // "entered" and nothing else tells the reader the number is his and
+        // not what it is.
+        return reference.isEmpty
+            ? 'مُدخل على الشاشة (entered on this screen)'
+            : 'مُدخل على الشاشة (entered): $reference';
       case SourceKind.office:
         return 'NO SOURCE - office value: $reference';
     }
@@ -205,6 +210,15 @@ class SourceRef {
     final extra = [if (part.isNotEmpty) part, if (note.isNotEmpty) note];
     return extra.isEmpty ? label : '$label (${extra.join('; ')})';
   }
+
+  /// The whole line a screen prints under a number: the badge, then the
+  /// reference. The office badge already says NO SOURCE, and the office label
+  /// began with the same two words, so the row read "NO SOURCE · NO SOURCE -
+  /// office value: ...". The line says it once.
+  String get line => kind == SourceKind.office
+      ? '$badge  ·  office value: $reference'
+            '${note.isEmpty ? '' : ' ($note)'}'
+      : '$badge  ·  $labelWithNote';
 
   /// The colour the badge prints in. It is never the same colour as a verified
   /// clause, so an office value cannot be mistaken for one at a glance.
@@ -289,7 +303,7 @@ class SourceLine extends StatelessWidget {
     final p = context.palette;
     final size = dense ? 10.0 : 10.5;
     return Text(
-      '${source.badge}  ·  ${source.labelWithNote}',
+      source.line,
       style: TextStyle(
         fontFamily: 'Manrope',
         fontFamilyFallback: const ['NotoSansArabic'],

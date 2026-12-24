@@ -1730,6 +1730,51 @@ const Map<String, String> _ar = {
   'مش مدخلة: {0}.\nNo combined footing is designed. The bearing pressure is the soil report\'s and the project holds it once, on the footings screen; the two grades are the project\'s. A footing sized on an assumed pressure is an assumption a man builds from, so nothing is drawn until they are entered.': 'مش مدخلة: ⁨{0}⁩.\nمفيش قاعدة مشتركة متصممة. ضغط التحمّل بتاع تقرير الجسات والمشروع حامله مرة واحدة على شاشة القواعد؛ والرتبتين بتوع المشروع. قاعدة متقاسة على ضغط مفترض هي افتراض بيتبني عليه، فمفيش حاجة بتترسم لحد ما تدخلهم.',
   'q allowable: entered by you — the soil report\'s value belongs here. f_cu, f_y: the project\'s. gamma_f 1.4, gamma_c 1.5: the code\'s, not yours to set.': 'ضغط التحمّل المسموح: بتدخله إنت، وقيمة تقرير الجسات مكانها هنا. f_cu و f_y: بتوع المشروع. gamma_f 1.4 و gamma_c 1.5: بتوع الكود، مش من حقك تغيّرها.',
   'مش مدخلة: {0}.\nNo pile cap is designed: the capacity is q_cup ~ sqrt(fcu / gamma_c) and the steel is As ~ 1/fy, so both grades are part of the design. Enter them on the slab screen with f_y, and the checks fill in.': 'مش مدخلة: ⁨{0}⁩.\nمفيش هامة خوازيق متصممة: قدرة التحمّل q_cup ~ جذر(fcu / gamma_c) والحديد As ~ 1/fy، فالرتبتين جزء من التصميم. تدخلهم من شاشة البلاطة مع f_y، والفحوص تتملي.',
+  // The tools section. Every label on it, because it is the one page whose
+  // whole content is words: a card whose subtitle stayed English in an Arabic
+  // app would be the page half-translated in the place that is easiest to read.
+  'Everything that helps work a number out, and is not the design of a member: the analysis, the loads that feed it, the checks and the charts.': 'كل اللي بيساعد في الحساب، ومش تصميم عنصر: التحليل، والأحمال اللي بتغذيه، والفحوصات، والرسومات.',
+  'Analysis, loads, checks, charts': 'تحليل وأحمال وفحوصات ورسومات',
+  'Structural analysis': 'التحليل الإنشائي',
+  'The frame, solved and drawn, before anything is designed on it.':
+      'الإطار محلول ومرسوم، قبل ما يتصمم عليه أي عنصر.',
+  'The frame, line by line, storey by storey': 'الإطار خط بخط، ودور بدور',
+  'M, Q and N on the frame, enveloped over the live patterns':
+      'عزوم وقص ومحوري على الإطار، مغلَّفة على حالات الحمل الحي',
+  'One bay, one storey, monolithic joint': 'بحر واحد، دور واحد، وصلة صبّ واحدة',
+  'Influence lines': 'خطوط التأثير',
+  'Influence': 'خطوط التأثير',
+  'N, Q and M at a section, and the unit-load line for each':
+      'محوري وقص وعزم عند قطاع، وخط حمل الوحدة لكل واحد',
+  'What the building carries, before a member is sized for it.':
+      'اللي المبنى شايله، قبل ما يتحدد مقاس أي عنصر.',
+  'Every load on its own line, and the joint it lands on':
+      'كل حمل في سطر لوحده، والوصلة اللي بينزل عليها',
+  'Areal loads: self weight, finishes, partitions, live':
+      'الأحمال المسطّحة: الوزن الذاتي، والتشطيبات، والقواطيع، والحي',
+  'Wind': 'الرياح',
+  'ECP 201-2012 ch. 7: V, q, k, the pressure': 'الكود ٢٠١-٢٠١٢ باب ٧: \u2068V\u2069 و\u2068q\u2069 و\u2068k\u2069 والضغط',
+  'The zone to the base shear': 'من المنطقة الزلزالية لقوة القاعدة',
+  'Load chain': 'سلسلة الحمل',
+  'Slab to beam to column to soil, one graph read from two ends':
+      'من البلاطة للكمرة للعمود للتربة، رسم واحد يتقري من الطرفين',
+  'Calculations and charts': 'حسابات ورسومات',
+  'The checks that stand on their own, and the diagrams they are read on.':
+      'الفحوصات اللي بتقف لوحدها، والرسومات اللي بتتقري عليها.',
+  'Critical perimeter, both methods, with the moment':
+      'المحيط الحرج، الطريقتين، ومعاهم العزم',
+  'The interaction diagram, drawn from the design engine':
+      'منحنى التفاعل، مرسوم من محرك التصميم',
+  'Aggregate': 'الركام',
+  'Size, type and the clear spacing between bars':
+      'المقاس والنوع والتباعد الصافي بين الأسياخ',
+  'Levels': 'المناسيب',
+  'The benchmark and the survey every elevation hangs off':
+      'الروبير والقراءة اللي كل منسوب معلّق عليها',
+  'Geotech': 'الجيوتقني',
+  'The boreholes and the piles the capacity is read from':
+      'الجسات والخوازيق اللي القدرة بتتقري منها',
+  '{0} tools. Each one opens its own screen, and every screen keeps its own way in from the home page: this section is a second door, not a move.': '\u2068{0}\u2069 أداة. كل واحدة بتفتح شاشتها، وكل شاشة ليها طريقها من الرئيسية: القسم ده باب تاني، مش نقل.',
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest
