@@ -75,9 +75,31 @@ flutter:
     # test run does not exist inside an APK.
     - assets/fonts/
   fonts:
+    # One static instance per weight, not the variable file.
+    #
+    # Manrope.ttf is a variable font whose wght axis runs 200-800 with 200 as
+    # its default, and the Flutter text engine does not apply fontWeight to a
+    # variable font: every string in the app was drawn at 200, ExtraLight,
+    # whatever weight the code asked for. 624 explicit weights in 68 files were
+    # asking for something the renderer never did. Registering one static
+    # instance per weight makes fontWeight work everywhere, without touching a
+    # single call site.
     - family: Manrope
       fonts:
-        - asset: assets/fonts/Manrope.ttf
+        - asset: assets/fonts/Manrope-w200.ttf
+          weight: 200
+        - asset: assets/fonts/Manrope-w300.ttf
+          weight: 300
+        - asset: assets/fonts/Manrope-w400.ttf
+          weight: 400
+        - asset: assets/fonts/Manrope-w500.ttf
+          weight: 500
+        - asset: assets/fonts/Manrope-w600.ttf
+          weight: 600
+        - asset: assets/fonts/Manrope-w700.ttf
+          weight: 700
+        - asset: assets/fonts/Manrope-w800.ttf
+          weight: 800
     # Arabic coverage, so a citation in Arabic is not a row of boxes. Noto is
     # under the OFL, which permits bundling.
     - family: NotoSansArabic

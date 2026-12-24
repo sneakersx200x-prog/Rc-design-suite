@@ -27,6 +27,16 @@ class MColors {
   static const blue500 = Color(0xFF2F82FF);
   static const blue100 = Color(0xFFDCE9FF);
 
+  // What the user picked, and nothing else.
+  //
+  // The user chose this accent himself (24 Dec): white on a black ground. It is
+  // for the selected thing - the open tab, the chosen row, the field under the
+  // cursor - and for nothing else. A blue that meant "selected" in one screen
+  // and "this is a suggestion" in the next made the reader look for a selection
+  // that was not there.
+  static const selection = Color(0xFFF2F2EE);
+  static const onSelection = Color(0xFF000000);
+
   // Content
   static const page = Color(0xFFF3F6FB);
   static const card = Color(0xFFFFFFFF);

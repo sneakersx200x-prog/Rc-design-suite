@@ -421,7 +421,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
         : (s.hasSevereWarning ? tr('REVIEW') : tr('SUGGESTION'));
     final stateColor = s == null
         ? context.palette.muted
-        : (s.hasSevereWarning ? MColors.review : MColors.blue500);
+        : (s.hasSevereWarning ? MColors.review : context.palette.inkSoft);
     return SheetScaffold(
       title: tr('Site layout'),
       subtitle: 'COLUMN GRID FROM THE PLOT',
@@ -446,8 +446,10 @@ class _LayoutScreenState extends State<LayoutScreen> {
         padding: const EdgeInsets.fromLTRB(14, 11, 14, 11),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
-          color: MColors.blue500.withValues(alpha: 0.08),
-          border: Border.all(color: MColors.blue500.withValues(alpha: 0.30)),
+          color: context.palette.inkSoft.withValues(alpha: 0.08),
+          border: Border.all(
+            color: context.palette.inkSoft.withValues(alpha: 0.30),
+          ),
         ),
         child: Text(
           tr(
@@ -635,11 +637,11 @@ class _LayoutScreenState extends State<LayoutScreen> {
               }),
               style: OutlinedButton.styleFrom(
                 foregroundColor: _addMode
-                    ? MColors.blue500
+                    ? MColors.selection
                     : context.palette.inkSoft,
                 side: BorderSide(
                   color: _addMode
-                      ? MColors.blue500
+                      ? MColors.selection
                       : context.palette.fill.withValues(alpha: 0.25),
                 ),
                 padding: const EdgeInsets.symmetric(
@@ -930,11 +932,11 @@ class _LayoutScreenState extends State<LayoutScreen> {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(9),
             color: on
-                ? MColors.blue500.withValues(alpha: 0.16)
+                ? MColors.selection.withValues(alpha: 0.16)
                 : context.palette.fill.withValues(alpha: 0.04),
             border: Border.all(
               color: on
-                  ? MColors.blue500.withValues(alpha: 0.75)
+                  ? MColors.selection.withValues(alpha: 0.75)
                   : context.palette.fill.withValues(alpha: 0.10),
             ),
           ),
@@ -1138,8 +1140,10 @@ class _LayoutScreenState extends State<LayoutScreen> {
       padding: const EdgeInsets.fromLTRB(13, 11, 13, 11),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
-        color: MColors.blue500.withValues(alpha: 0.06),
-        border: Border.all(color: MColors.blue500.withValues(alpha: 0.30)),
+        color: context.palette.inkSoft.withValues(alpha: 0.06),
+        border: Border.all(
+          color: context.palette.inkSoft.withValues(alpha: 0.30),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1265,8 +1269,8 @@ class _LayoutScreenState extends State<LayoutScreen> {
       child: OutlinedButton(
         onPressed: () => Navigator.of(context).pop<LayoutSuggestion>(s),
         style: OutlinedButton.styleFrom(
-          foregroundColor: MColors.blue500,
-          side: BorderSide(color: MColors.blue500.withValues(alpha: 0.7)),
+          foregroundColor: MColors.selection,
+          side: BorderSide(color: MColors.selection.withValues(alpha: 0.7)),
           padding: const EdgeInsets.symmetric(vertical: 13),
         ),
         child: Text(
@@ -1361,7 +1365,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
                       color: c.id == _selected
-                          ? MColors.blue500
+                          ? MColors.selection
                           : context.palette.ink,
                     ),
                   ),
@@ -1562,7 +1566,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
                         ? FontWeight.w700
                         : FontWeight.w400,
                     color: (t.angleDeg - s.angleDeg).abs() < 0.05
-                        ? MColors.blue500
+                        ? context.palette.inkSoft
                         : context.palette.inkSoft,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
@@ -1623,7 +1627,7 @@ class _LayoutScreenState extends State<LayoutScreen> {
                   fontFamilyFallback: const ['NotoSansArabic'],
                   fontSize: 8.5,
                   letterSpacing: 0.5,
-                  color: MColors.blue500.withValues(alpha: 0.9),
+                  color: MColors.muted.withValues(alpha: 0.9),
                 ),
               ),
             ],
