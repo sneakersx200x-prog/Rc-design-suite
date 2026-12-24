@@ -67,6 +67,7 @@
 6-7 | 6-69 | 260 | clause | الأساسات, heading of the foundations chapter section
 6-9-5 | 6-97 | 290 | clause | تصميم الوصلات ومناطق الارتكاز
 6-65 | 6-92 | 285 | equation | Eq [6-65]: q_umax = 0.9 αc √(fcu/γc) + μ_st fy/γs ≤ 0.55 √(fcu/γc)
+6-8-2-3-2 | 6-87 | 280 | clause | أعمدة الإطارات ذات المطاولية الكافية: 300 mm least dimension and 0.40 ratio, 20 bar diameters along the beam, and where the axial compression exceeds 0.04 A_g f_cu the strong-column rule ΣM_c >= 1.2 ΣM_g (Eq 6-62). There is no clause 6-8-2-4: 6-8-2 has -1 general, -2 limited, -3 adequate, then 6-8-3 walls on 6-90
 6-8-2-3 | 6-86 | 279 | clause | اشتراطات الإطارات ذات المطاولية الكافية: flat slabs may not be used as part of an adequate-ductility frame
 6-8-2-2-4 | 6-85 | 278 | clause | وصلات الكمرات والأعمدة ذات المطاولية المحدودة: λ = 1.00 - the print calls it معامل تكبير الاجهاد in the steel - splice type (1) of table 6-15, column links continue through the joint
 6-8-2-3-3 | 6-89 | 282 | clause | وصلات الكمرات والأعمدة ذات المطاولية الكافية: λ = 1.25, splice type (II) of table 6-15, and A_st at least the larger of Eqs [6-63a] and [6-63b]
