@@ -89,6 +89,16 @@ Future<void> _pump(WidgetTester t) async {
   await t.pumpAndSettle();
 }
 
+/// Opens the strip that names what the project has not set.
+///
+/// It is closed by default: the line carries the first name and the count, and
+/// the whole list is one tap away. A test that wants a name has to open it,
+/// which is the point of the strip.
+Future<void> _openUnset(WidgetTester t) async {
+  await t.tap(find.textContaining('Not computed:'));
+  await t.pumpAndSettle();
+}
+
 void main() {
   setUpAll(_loadFonts);
   tearDown(() => AppState.instance.project = null);
@@ -99,6 +109,7 @@ void main() {
     _project();
     await _pump(t);
     expect(find.textContaining('No panel is designed yet'), findsOneWidget);
+    await _openUnset(t);
     expect(find.text('short span'), findsWidgets);
   });
 
@@ -220,6 +231,7 @@ void main() {
     AppState.instance.project!.setValue('ribbed', 'support', '');
     await _pump(t);
     expect(find.textContaining('No panel is designed yet'), findsOneWidget);
+    await _openUnset(t);
     expect(find.text('support state'), findsWidgets);
   });
 }
