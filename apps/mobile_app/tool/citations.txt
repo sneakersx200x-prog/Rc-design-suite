@@ -1,6 +1,11 @@
 # Every clause number the app cites, in two groups.
 #
 # VERIFIED means the clause was read in the code and the number is the one the
+# verified - read on printed p.6-73 at 400 dpi: 6-7-3 gives the rigidity
+#   criterion K_r >= 0.50, and the adjacent spacing under the span limit as
+#   the other condition - either one makes the footing rigid. The engine
+#   carried 0.050 and required both, and this reading is what corrected it.
+6-7-3
 # verified - read on printed p.4-62: 4-3-1-3-1-2 is the creep-factor clause, and
 #   Eq [4-73], alpha = xi / (1 + 50 rho'), is printed with it. The register had
 #   put [4-73] on 4-3-1-3-2, whose equation is [4-82] on p.4-66 - two clauses
