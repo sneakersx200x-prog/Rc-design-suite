@@ -241,10 +241,28 @@ class _WallsScreenState extends State<WallsScreen> {
       // Read it RTL so the word comes first and each count keeps its label.
       Directionality(
         textDirection: TextDirection.rtl,
-        child: FamilyVerdictStrip(
-          verdict: FamilyVerdict.of(_rows.map(_statusOf)),
-          label: trf('{0} walls', ['${_rows.length}']),
-        ),
+        child: _rows.isEmpty
+            // A strip of zeros on a project that has no walls reads as a
+            // failure report. With nothing to count there is nothing to say,
+            // and the sentence below says the only true thing: the project
+            // holds no walls yet.
+            ? Padding(
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                child: Text(
+                  tr('No walls yet'),
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: context.palette.muted,
+                  ),
+                ),
+              )
+            : FamilyVerdictStrip(
+                verdict: FamilyVerdict.of(_rows.map(_statusOf)),
+                label: trf('{0} walls', ['${_rows.length}']),
+              ),
       ),
       for (var i = 0; i < _rows.length; i++) _wallRow(i, _rows[i]),
       const SizedBox(height: 10),

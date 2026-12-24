@@ -198,37 +198,48 @@ class WallsEngine {
   /// (a single support wall), pages 6-59 and 6-60.
   /// The amplification a ductile wall's design shear takes.
   ///
-  /// **The engine's 1.5 has no source.** The printed operation on p.6-102 is
+  /// **It was 1.5, and 1.5 had no source.** The printed operation on p.6-102 is
   /// one and a quarter: for ductile shear walls the design shear forces are
   /// determined on the basis that the tensile stress in the reinforcement
   /// equals 1.25 times the yield stress. The workbook's note carries the same
-  /// 1.25 (Inputs!I500). So the two sources agree and the code does not.
+  /// 1.25 (Inputs!I500). Two independent sources, one number, and the code was
+  /// the outlier - which is why it was lowered even though lowering it takes
+  /// 17 percent off the demand on every ductile wall.
   ///
-  /// The citation that came with the constant is wrong as well: printed p.6-92
-  /// carries 6-6-8-2-3, a hoop-spacing clause for limited-ductility frame
-  /// columns, with no wall shear equation on it. The 1.25 elsewhere in the
-  /// chapter is three different operations - lambda = 1.25 for beam-column
+  /// The citation that came with the old constant was wrong as well: printed
+  /// p.6-92 carries 6-6-8-2-3, a hoop-spacing clause for limited-ductility
+  /// frame columns, with no wall shear equation on it. The 1.25 elsewhere in
+  /// the chapter is three different operations - lambda = 1.25 for beam-column
   /// joints of adequate ductility (6-8-2-3-6(أ), p.6-97), M_pr = 1.25 times the
   /// section's maximum moment (figure 6-40, p.6-96), and the 1.25 on the
   /// reinforcement stress here (p.6-102) - and only the last is this one.
   ///
-  /// The number is not changed in this commit: the row records it, and the
-  /// change from 1.5 to 1.25 is a separate decision because it lowers the
-  /// demand on every ductile wall in the app.
-  static const ductileAmplification = 1.5;
+  /// **What this constant is not.** The clause does not say "multiply the
+  /// elastic shear by 1.25". It says the design shear is determined on the
+  /// basis that the tensile stress in the reinforcement equals 1.25 times the
+  /// yield stress - a capacity-based design shear computed from the section,
+  /// not scaled from Vu. The flat multiplier is an approximation of that, and
+  /// it is the approximation his sheet uses, so it is the right behaviour for
+  /// this product now. The capacity-based computation from 1.25 f_y in the
+  /// steel is the exact method, and it is a refinement this engine has not
+  /// built. Saying so here stops the next reader taking the multiplier for the
+  /// code's method.
+  static const ductileAmplification = 1.25;
 
-  /// The printed value this constant should be, kept beside it so the gap is a
-  /// number in the code and not a sentence in a report.
+  /// The printed factor, named beside the one the engine takes so the two are
+  /// one line apart. They are equal today; the constant stays so a future
+  /// change to the engine's number cannot quietly pass for the printed one.
   static const ductileAmplificationPrinted = 1.25;
 
   static String get amplificationConflict =>
-      ' · معامل تضخيم القص للحائط المطيل: التطبيق بياخد '
-      '${ar(ductileAmplification.toStringAsFixed(2)).replaceAll('.', '٫')} · '
-      'المطبوع على ص.٦-١٠٢ إن إجهاد الشد في التسليح = ١٫٢٥ × إجهاد الخضوع، '
-      'والورقة (شيت المدخلات I500) بتقول ١٫٢٥ برضه · يعني الرقم اللي في الكود '
-      'مفيش صفحة بتقوله، والرقمين المصدرين متفقين عليه · والاستشهاد اللي جانبه '
-      '(ص.٦-٩٢) فيه ٦-٦-٨-٢-٣ (كانات أعمدة إطارات محدودة المطاولة) ومفيش عليه '
-      'معادلة قص حوائط · الفرق مفتوح ومحدش غيّر الرقم لسه';
+      ' · معامل تضخيم القص للحائط المطيل = '
+      '${ar(ductileAmplification.toStringAsFixed(2)).replaceAll('.', '٫')} — '
+      'مطابق للمطبوع على ص.٦-١٠٢ (إجهاد الشد في التسليح = ١٫٢٥ × إجهاد '
+      'الخضوع) وللورقة (شيت المدخلات I500). الكود مش بيقول «اضرب القص '
+      'المرن في ١٫٢٥»: بيقول القص التصميمي بيتحدد على أساس إن شد التسليح '
+      '١٫٢٥ f_y، وده قص قائم على السعة بيتحسب من المقطع. المعامل الثابت تقريب '
+      'لده، وهو نفس اللي الورقة بتعمله؛ الحساب من ١٫٢٥ f_y في التسليح هو '
+      'الطريقة التامة ولسه مش مبني. (الرقم كان ١٫٥ بلا صفحة، واتغيّر)';
 
   static double kFactor(WallInput i) {
     final r = i.hw / i.lf;
