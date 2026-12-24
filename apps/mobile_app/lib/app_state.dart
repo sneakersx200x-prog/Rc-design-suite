@@ -1335,14 +1335,55 @@ double _beamBarMm(String key, double sheetMm) {
 /// The convergence reads f_cu and f_y from here: a set that designs its columns
 /// on the engine's own grades is a set for another building, and the columns
 /// refused in the set and in the DXF because nothing handed them the project's.
-ColumnsConfig columnsConfigFromAppState() => ColumnsConfig(
-  fcu: materialsFromAppState().fcu,
-  fy: materialsFromAppState().fy,
-  // The same three states the screen uses: a DXF or a schedule that does not
-  // carry this flag draws the ordinary tie spacing on a column the screen
-  // detailed as seismic, and the two documents disagree about one column.
-  seismic: AppState.instance.columnSeismic,
-);
+ColumnsConfig columnsConfigFromAppState({
+  // A caller that holds the grades itself - a frame solved on a pair handed in
+  // - passes them; otherwise they are the project's, and a project with none
+  // gives a config the engine refuses, which is the answer.
+  double? fcu,
+  double? fy,
+  int? floorsPerGroup,
+  bool braceWallsConcrete = false,
+  bool braceSymmetric = false,
+  bool braceNoLargeOpenings = false,
+  bool braceNoSuddenStiffness = false,
+  bool braceUniformLoads = false,
+}) {
+  final m = AppState.instance.model;
+  final cover = coverInputsFromAppState();
+  final heights = m.storeyHeights;
+  return ColumnsConfig(
+    fcu: fcu ?? materialsFromAppState().fcu,
+    fy: fy ?? materialsFromAppState().fy,
+    // The cover, from the project's own cover module. A column designed on the
+    // engine's 25 mm when the project states 30 is a column for another
+    // building, and the tie it prints is not the tie the drawing shows.
+    coverMm: cover.columnMm,
+    // The same three states the screen uses: a DXF or a schedule that does not
+    // carry this flag draws the ordinary tie spacing on a column the screen
+    // detailed as seismic, and the two documents disagree about one column.
+    seismic: AppState.instance.columnSeismic,
+    // The geometry, from the project's own model. A config that carries its own
+    // five storeys at 3.0 m and designs this building's columns is the same
+    // defect one level down: the heights decide the slenderness and the axial
+    // the column is sized for.
+    nFloors: m.floors,
+    floorsPerGroup: floorsPerGroup ?? 3,
+    hGroundM: heights != null && heights.isNotEmpty
+        ? heights.first
+        : m.storeyHeightM,
+    hTypicalM: heights != null && heights.isNotEmpty
+        ? heights.last
+        : m.storeyHeightM,
+    // cl 6-8-2-2-3 (p.6-84): the brace conditions are the project's answers.
+    // They live on the column screen, so the caller that has them passes them;
+    // the default is "nobody said", which is what the config means by false.
+    braceWallsConcrete: braceWallsConcrete,
+    braceSymmetric: braceSymmetric,
+    braceNoLargeOpenings: braceNoLargeOpenings,
+    braceNoSuddenStiffness: braceNoSuddenStiffness,
+    braceUniformLoads: braceUniformLoads,
+  );
+}
 
 FootingsConfig footingsConfigFromAppState() {
   final c = FootingsProject.shared.config;

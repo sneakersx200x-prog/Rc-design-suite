@@ -45,12 +45,13 @@ void main() {
     // app supplied. The inputs here produce 30 kN/m2, which is a design load
     // the column engine will design on.
     final p = AppState.instance.startProjectIfNone('cover drift');
-    // The loads are not the only thing the design refuses without: the two
-    // grades are the project's too, and the screen shows no column row at all
-    // until it has them.
-    p.setValue('slab', 'fcu', 30.0);
-    p.setValue('slab', 'fy', 400.0);
     putLoadsFor(p, 30.0);
+    // The two grades are the project's, and neither the column nor the beam is
+    // designed without them: the screens would print a refusal about the grade
+    // instead of the fire verdict this file is about. 30/420 is his workbook's
+    // pair, and it is stated here rather than supplied by the app.
+    AppState.instance.touch('slab', 'fcu', 30.0);
+    AppState.instance.touch('slab', 'fy', 420.0);
   });
 
   tearDown(() async {
@@ -68,12 +69,9 @@ void main() {
     // A bare model has no loads, and the column design refuses on that now
     // rather than sizing on a number the app supplied. The screen itself runs
     // on the project's model; this is only how the test finds the first code.
-    // The grades are the project's, and the engine no longer stands 30/400 in
-    // for a project that has not entered them: without them the design has no
-    // column to name and groups.first threw before the screen was even read.
     final design = modelColumnDesign(
       BuildingModel(loads: loadsFor(30)),
-      const ColumnsConfig(fcu: 30, fy: 400),
+      columnsConfigFromAppState(),
     );
     await tester.tap(find.text(design.groups.first.code));
     await tester.pumpAndSettle();
