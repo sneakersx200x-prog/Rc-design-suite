@@ -69,6 +69,9 @@ void main() {
       floors: 5,
     );
     final project = FootingsProject.fromModel(model, LoadChain.build(model));
+    // The soil carries 250 kPa. Without it the design refuses and there is no
+    // footing to close the chain on, which is the state this test is about.
+    project.setAllowableBearing(250);
     final design = project.design();
     final footings = [
       for (final r in design.results)
@@ -95,6 +98,7 @@ void main() {
   test('the app seeds the footings from the open project, once', () {
     FootingsProject.shared = FootingsProject(columns: []);
     AppState.instance.startProjectIfNone('seed test');
+    FootingsProject.shared.setAllowableBearing(250);
     final seeded = FootingsProject.shared;
     expect(seeded.seededFromModel, isTrue);
     expect(seeded.columns.length, AppState.instance.model.columns.length);

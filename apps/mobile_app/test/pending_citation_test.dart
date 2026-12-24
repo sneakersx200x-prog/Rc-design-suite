@@ -47,10 +47,30 @@ void main() {
         reason: '$name still carries a pending note the survey has settled',
       );
     }
+    // The allowable limits are not cited by clause number, and must not be. The
+    // clause numbers on printed p. 4-63 are at the scan's cut edge and cannot be
+    // certified; the index puts «4-4-1 حالات حدود التشكل والترخيم» at p. 4-60,
+    // which would make 4-63 part of 4-4-1 and not 4-3-1. What the page carries
+    // in Latin digits is the equations, so those and the printed page are what
+    // this holds: Eq [4-74] L/250, [4-75] L/450, [4-76] L/360, under «الترخيم
+    // الكلى» and «الحدود المسموح بها للترخيم للكمرات والبلاطات».
+    //
+    // Rule for this project, so the next person does not put a clause number
+    // back: when a clause number cannot be certified, cite the equation number
+    // and the printed page. An equation is printed in Latin digits and survives
+    // the mirroring the scan has; a clause number does not.
+    final deflection = File('lib/slab_deflection.dart').readAsStringSync();
+    for (final eq in ['4-74', '4-75', '4-76']) {
+      expect(
+        deflection,
+        contains(eq),
+        reason: 'the allowable limits are cited by equation, Eq $eq',
+      );
+    }
     expect(
-      File('lib/slab_deflection.dart').readAsStringSync(),
-      contains('4-3-1-3-4'),
-      reason: 'the allowable limits are cl. 4-3-1-3-4, p. 4-63',
+      deflection,
+      contains('4-63'),
+      reason: 'and by the printed page the limits are on, p. 4-63',
     );
   });
 }

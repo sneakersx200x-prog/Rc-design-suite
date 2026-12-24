@@ -31,7 +31,12 @@ Future<void> _loadFonts() async {
 }
 
 void main() {
-  setUp(FootingsProject.resetShared);
+  setUp(() {
+    FootingsProject.resetShared();
+    // A soil that carries a load: without an allowable bearing the design
+    // refuses and the haunch has nothing to be added to.
+    FootingsProject.shared.setAllowableBearing(250);
+  });
   setUpAll(_loadFonts);
 
   testWidgets('the haunch field is on the inputs tab', (t) async {

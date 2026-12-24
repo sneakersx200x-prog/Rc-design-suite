@@ -256,6 +256,12 @@ def main():
     ap.add_argument("--allow", default="tool/citations.txt")
     ap.add_argument("--baseline", default="tool/citation-baseline.txt")
     ap.add_argument("--write-baseline", action="store_true")
+    ap.add_argument(
+        "--list",
+        metavar="FILE",
+        help="write every citation that needs a reading as clause, file, line "
+        "and printed page (when the clause map knows it), tab separated",
+    )
     ap.add_argument("--selftest", action="store_true")
     args = ap.parse_args()
     if args.selftest:
@@ -275,6 +281,22 @@ def main():
                 bad.append((f, line, number))
             elif allow and number not in allow:
                 unknown.append((f, line, number))
+
+    if args.list:
+        pages = {}
+        pmap = pathlib.Path("tool/clause-pages-203-2025.txt")
+        if pmap.exists():
+            for raw in pmap.read_text().splitlines():
+                parts = raw.split()
+                if len(parts) >= 3 and not raw.startswith("#"):
+                    pages[parts[0]] = parts[2]
+        rows = ["clause\tfile\tline\tprinted_page_if_known"]
+        for f, line, number in bad:
+            rows.append(f"{number}\t{f.as_posix()}\t{line}\tWRONG: {FORBIDDEN[number]}")
+        for f, line, number in sorted(unknown, key=lambda r: (r[2], r[0].as_posix(), r[1])):
+            rows.append(f"{number}\t{f.as_posix()}\t{line}\t{pages.get(number, '')}")
+        pathlib.Path(args.list).write_text("\n".join(rows) + "\n")
+        print(f"list written: {len(rows) - 1} citation(s) to {args.list}")
 
     print(
         f"citecheck: {len(files)} files, {len(seen)} distinct clause numbers "
