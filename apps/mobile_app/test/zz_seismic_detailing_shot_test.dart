@@ -18,6 +18,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astruct/app_state.dart';
+import 'package:astruct/l10n.dart';
 import 'package:astruct/project_store.dart';
 import 'package:astruct/seismic_engine.dart';
 import 'package:astruct/seismic_screen.dart';
@@ -87,8 +88,13 @@ void main() {
     await tester.pumpAndSettle();
 
     // The page must carry the number and the sentence, not just the number.
-    expect(find.text('R = 4.25'), findsWidgets);
-    expect(find.textContaining('85٪ من قيمة المطاولية المحدودة'), findsWidgets);
+    // The number is printed as one isolated left-to-right run, so the finder
+    // asks for it the way the page writes it.
+    expect(find.text(sym('R = 4.25')), findsWidgets);
+    // The equation is its own line, built from the constants the engine
+    // multiplies: a reader who multiplies what the page shows gets 4.25.
+    expect(find.textContaining('5.0 × 0.85 = 4.25'), findsWidgets);
+    expect(find.textContaining('من قيمة المطاولية المحدودة'), findsWidgets);
     expect(find.text('مش منفّذ'), findsWidgets);
     expect(find.text('مطبّق'), findsWidgets);
 
