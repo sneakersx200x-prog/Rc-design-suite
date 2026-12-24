@@ -938,8 +938,12 @@ class GuideRow extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(8),
+        // One line, not two. The guide is the least informative thing on the
+        // sheet and it sat as a two-line card above the first result: the code,
+        // the clause and the page are worth a line, and the line is what keeps
+        // the numbers on the first screen.
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(8),
             border: Border.all(color: p.fill.withValues(alpha: 0.12)),
@@ -947,40 +951,34 @@ class GuideRow extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Icon(Icons.menu_book_outlined, size: 18, color: p.brand),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      tr(title),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['NotoSansArabic'],
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                        color: p.ink,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      tr(subtitle),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontFamilyFallback: const ['NotoSansArabic'],
-                        fontSize: 10,
-                        color: p.muted,
-                      ),
-                    ),
-                  ],
+              Icon(Icons.menu_book_outlined, size: 15, color: p.brand),
+              const SizedBox(width: 8),
+              Text(
+                tr(title),
+                maxLines: 1,
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700,
+                  color: p.ink,
                 ),
               ),
-              Icon(Icons.chevron_right, size: 18, color: p.muted),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  tr(subtitle),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 9.5,
+                    color: p.muted,
+                  ),
+                ),
+              ),
+              Icon(Icons.chevron_right, size: 16, color: p.muted),
             ],
           ),
         ),
