@@ -348,7 +348,14 @@ class StateChip extends StatelessWidget {
       child: FittedBox(
         fit: BoxFit.scaleDown,
         alignment: Alignment.centerRight,
-        child: Text(
+        // A word made of Latin letters and digits inside a right-to-left
+        // screen gets reordered by the bidi algorithm: "6W · 2B · 9C · 1O"
+        // printed as "6 W · 28 - 9C · 1O", which reads as a fault. The chip is
+        // a code, not prose, so it is laid out left to right whatever the
+        // screen's direction is.
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: Text(
           statusText(word),
           maxLines: 1,
           softWrap: false,
@@ -360,6 +367,7 @@ class StateChip extends StatelessWidget {
             fontWeight: FontWeight.w800,
             color: color,
           ),
+        ),
         ),
       ),
     );
