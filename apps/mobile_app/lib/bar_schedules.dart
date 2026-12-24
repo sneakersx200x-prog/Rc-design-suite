@@ -63,7 +63,10 @@ double columnSpliceMm(double barMm) =>
 /// 6 phi for high-grade steel from 6 to 25 mm, 8 phi at 25 mm and above. All the
 /// steel in these schedules is high grade. It is a diameter, so the radius is
 /// D/2.
-double bendDiameterMm(double phiMm) => phiMm >= 25 ? 8 * phiMm : 6 * phiMm;
+///
+/// The rule itself lives in development_length.dart, because the stair module
+/// needs it too and drew 4 phi on its own for a while. One function, one answer.
+double bendDiameterMm(double phiMm) => bendDiameterFor(phiMm: phiMm);
 
 /// The developed length of one quarter-turn bend along the bar's centreline, at
 /// the bend diameter of the table on printed 4-52: a quarter of a turn of radius

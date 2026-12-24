@@ -51,7 +51,13 @@ void main() {
     // passes it straight, which is why S1A exists.
     expect(s1.shape, 'two cranks');
     expect(d.crank.angleDeg, greaterThan(0));
-    expect(d.crank.bendRadiusMm, 2 * d.barDiaMm);
+    // D = 6 phi for a high-grade bar up to 25 mm, printed 4-52, so the radius
+    // is 3 phi. It was 2 phi - a bend tighter than the page allows.
+    expect(d.crank.bendRadiusMm, 3 * d.barDiaMm);
+    expect(
+      d.crank.depthNeededMm,
+      closeTo(d.coverMm + d.barDiaMm + 6 * d.barDiaMm, 1e-9),
+    );
     expect(d.crank.fits, isTrue);
     expect(d.checks.firstWhere((c) => c.name.contains('Crank')).passes, isTrue);
   });

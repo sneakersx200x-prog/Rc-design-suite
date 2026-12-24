@@ -492,7 +492,7 @@ class StairDetailer {
       end: BarEnd.hookU,
       position: BarPosition.other,
     );
-    final bendRadius = 2 * base.barMm;
+    final bendRadius = bendDiameterFor(phiMm: base.barMm, fy: base.fy!) / 2;
     final inclined = space.flightRunMm / math.cos(theta);
     // The free end: the top bar turns down 90 degrees into the edge, which is
     // engineering practice with no clause behind it.
@@ -615,7 +615,9 @@ class StairDetailer {
             '${(base.coverMm + base.barMm + 2 * bendRadius).toStringAsFixed(0)}'
             ' mm needed for cover, bar and the 90 deg bend, '
             '${waist.toStringAsFixed(0)} mm waist',
-        source: 'practice: 4 phi internal bend diameter',
+        source:
+            'printed 4-52: D = 6 phi for a high-grade bar up to 25 mm, '
+            '4 phi at a 240 grade, 8 phi from 25 mm',
       ),
       // The same practice rule read backwards: Lc / 10 for the waist is the
       // same statement as Lc = 10 t for how far a waist can reach. Printing
@@ -716,7 +718,7 @@ class StairDetailer {
 
     // The bar is bent to 4φ internally, which is detailing practice for a bar
     // up to 16 mm.
-    final bendRadius = 2 * base.barMm;
+    final bendRadius = bendDiameterFor(phiMm: base.barMm, fy: base.fy!) / 2;
     final theta = math.atan2(space.riserMm, space.treadMm);
     final bendProjection = bendRadius * math.tan(theta / 2);
     final depthNeeded = base.coverMm + base.barMm + 2 * bendRadius;
@@ -1297,7 +1299,9 @@ class StairDetailer {
         detail:
             '${depthNeeded.toStringAsFixed(0)} mm needed with cover, bar and '
             'bend, ${base.thicknessMm.toStringAsFixed(0)} mm waist',
-        source: 'practice: 4 phi internal bend diameter',
+        source:
+            'printed 4-52: D = 6 phi for a high-grade bar up to 25 mm, '
+            '4 phi at a 240 grade, 8 phi from 25 mm',
       ),
     );
 

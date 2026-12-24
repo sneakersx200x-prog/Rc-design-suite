@@ -53,4 +53,26 @@ void main() {
       matchesGoldenFile('goldens/zz_stairs_steel_250.png'),
     );
   });
+
+  testWidgets('guide tab: the stair rules', (t) async {
+    t.view.physicalSize = const Size(360, 1600);
+    t.view.devicePixelRatio = 1.0;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: appTheme(Brightness.light),
+        builder: appSheetScope,
+        home: const StairsScreen(),
+      ),
+    );
+    await t.pumpAndSettle();
+    await t.tap(find.text('GUIDE'));
+    await t.pumpAndSettle();
+    expect(t.takeException(), isNull);
+    await expectLater(
+      find.byType(Scaffold).first,
+      matchesGoldenFile('goldens/zz_stairs_guide.png'),
+    );
+  });
 }

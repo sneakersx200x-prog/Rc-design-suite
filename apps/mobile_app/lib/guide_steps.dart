@@ -17,6 +17,7 @@ export 'text/bidi.dart' show citeNumber, directionOf, isolateRuns, mixesScripts;
 import 'eq/eq_node.dart';
 import 'column_guide.dart';
 import 'footing_guide.dart';
+import 'stair_guide.dart';
 import 'design/sheet_scaffold.dart';
 import 'design/system/tokens.dart';
 import 'design/tokens.dart';
@@ -134,6 +135,8 @@ GuideStatus _footingStatus(FootingStepStatus s) => _statusOf(s);
 
 GuideStatus _columnStatus(ColumnStepStatus s) => _statusOf(s);
 
+GuideStatus _stairStatus(StairStepStatus s) => _statusOf(s);
+
 List<GuideStepData> beamGuideStepData() => [
   for (final s in beamGuideSteps)
     GuideStepData(
@@ -144,6 +147,20 @@ List<GuideStepData> beamGuideStepData() => [
       note: s.note,
       clauses: [for (final c in s.clauses) citeLine(c.ref, c.page)],
       status: _beamStatus(s.status),
+      eq: s.eq,
+    ),
+];
+
+List<GuideStepData> stairGuideStepData() => [
+  for (final s in stairGuideSteps)
+    GuideStepData(
+      n: s.n,
+      title: s.title,
+      check: s.check,
+      cell: s.cell,
+      note: s.note,
+      clauses: [for (final c in s.clauses) citeLine(c.ref, c.page)],
+      status: _stairStatus(s.status),
       eq: s.eq,
     ),
 ];

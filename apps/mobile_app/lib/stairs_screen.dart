@@ -8,6 +8,7 @@ import 'dxf/stair_dxf.dart';
 import 'design/stair_view.dart';
 import 'design/tokens.dart';
 import 'design/usage_guide.dart';
+import 'guide_steps.dart';
 import 'l10n.dart';
 import 'number_input.dart';
 import 'report/export_button.dart';
@@ -85,7 +86,7 @@ class _StairsScreenState extends State<StairsScreen> {
           : (detail.refused
                 ? MColors.fail
                 : (detail.passes ? MColors.pass : MColors.review)),
-      tabs: const ['SPACE', 'DESIGN', 'STEEL', 'DRAWINGS', 'INPUTS'],
+      tabs: const ['SPACE', 'DESIGN', 'STEEL', 'DRAWINGS', 'INPUTS', 'GUIDE'],
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
       actions: [
@@ -114,23 +115,25 @@ class _StairsScreenState extends State<StairsScreen> {
           ),
       ],
       footer: null,
-      children: [
-        ...switch (_tab) {
-          0 => _spaceTab(context),
-          // DESIGN, STEEL and DRAWINGS are all built from a detailed flight. A
-          // stair the space refused has none, so those three print the refusal
-          // with its number instead of a schedule for a stair that is not there.
-          _ when !l.fits => _refusedTab(context),
-          // The space fits and the materials do not: the tabs that read the
-          // design say which value is missing and where it is entered, rather
-          // than a flight designed on a grade nobody entered.
-          _ when detail.refused => _noMaterialsTab(context),
-          1 => _designTab(context),
-          2 => _steelTab(context),
-          3 => _drawingsTab(context),
-          _ => _inputsTab(context),
-        },
-      ],
+      children: switch (_tab) {
+        0 => _spaceTab(context),
+        // The guide is the rules behind the numbers, not this stair's numbers,
+        // so it is offered whatever state the stair is in: a reader who cannot
+        // design yet can still read why.
+        5 => _guideTab(context),
+        // DESIGN, STEEL and DRAWINGS are all built from a detailed flight. A
+        // stair the space refused has none, so those three print the refusal
+        // with its number instead of a schedule for a stair that is not there.
+        _ when !l.fits => _refusedTab(context),
+        // The space fits and the materials do not: the tabs that read the
+        // design say which value is missing and where it is entered, rather
+        // than a flight designed on a grade nobody entered.
+        _ when detail.refused => _noMaterialsTab(context),
+        1 => _designTab(context),
+        2 => _steelTab(context),
+        3 => _drawingsTab(context),
+        _ => _inputsTab(context),
+      },
     );
   }
 
@@ -687,6 +690,17 @@ class _StairsScreenState extends State<StairsScreen> {
   // ---------------------------------------------------------------------------
   // STEEL — the bars, and the checks that they can be built.
   // ---------------------------------------------------------------------------
+  // GUIDE — the rules the numbers come from, one card per step, generated from
+  // guide/stairs-guide.json. Read only: nothing on this tab feeds a design, and
+  // a step with no engine behind it says so rather than showing a number.
+  List<Widget> _guideTab(BuildContext context) => [
+    const SectionLabel('THE RULES', trailing: 'FROM THE CLAUSES'),
+    for (final s in stairGuideStepData()) ...[
+      GuideStepCard(step: s),
+      const SizedBox(height: 8),
+    ],
+  ];
+
   List<Widget> _steelTab(BuildContext context) {
     final d = detail;
     return [
@@ -801,7 +815,7 @@ class _StairsScreenState extends State<StairsScreen> {
         label: 'Bend diameter',
         value: (d.crank.bendRadiusMm * 2).toStringAsFixed(0),
         unit: 'mm',
-        source: 'practice, 4 phi',
+        source: 'printed 4-52: D = 6 phi for a high-grade bar up to 25 mm',
       ),
       const SizedBox(height: 10),
       for (final n in d.notes) _note(context, tr(n)),
