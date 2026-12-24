@@ -335,8 +335,10 @@ class ColumnPdfReport {
         painter: (canvas, size) => _section(canvas, size, doc),
       ),
       note:
-          'To scale: the bars as placed, the link hooked at 135 degrees, and the '
-          'corner bars ringed. '
+          'To scale: the bars as placed, the link hooked at 135 degrees, the '
+          'corner bars ringed. HIS SHEET = his own cell, reproduced · '
+          'ARITHMETIC ONLY = arithmetic checked, clause not · REVIEW = a value '
+          'not established, nothing assumed. '
           'The bars are drawn where the layout puts them, not to their own scale.',
     );
   }
@@ -416,16 +418,6 @@ class ColumnPdfReport {
           ),
           pw.SizedBox(height: 3),
           pw.Text(text, style: f.t(7.6)),
-          pw.SizedBox(height: 3),
-          pw.Text(
-            ReportShell.say(
-              lang,
-              'HIS SHEET means the workbook\'s own cell, reproduced. ARITHMETIC ONLY means the '
-              'arithmetic was checked and the clause behind it was not. REVIEW means a value could '
-              'not be established and nothing was assumed to fill it.',
-            ),
-            style: f.t(6.6, color: ReportShell.muted),
-          ),
         ],
       ),
     );
