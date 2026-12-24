@@ -29,6 +29,10 @@ import sys
 FORBIDDEN = {
     "4-2-4-2-3": "the punching clause is 4-2-2-3 (pp. 4-25 to 4-29)",
     "4-2-2-3-2": "the punching clause is 4-2-2-3; there is no -2",
+    "4-2-4-5-4-1": "a transposition of 4-2-5-4-1 (the overlap joint, printed p. 4-57)",
+    "6-6-8-2-3": "not a clause in chapter 6; the walls' clauses are 6-6-8-1 to 6-6-8-3",
+    "6-8-2-3-6": "not printed; the beam sub-clauses on 6-86 are 6-8-2-3-1 to 6-8-2-3-5",
+    "6-40": "a figure number, not a clause: Figure 6-40 is on p. 6-49",
 }
 
 # A citation looks like 4-2-2-3, or 6-71 where the code prints it without the
