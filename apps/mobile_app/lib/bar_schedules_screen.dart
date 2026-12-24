@@ -17,9 +17,12 @@ import 'building_model.dart';
 import 'column_convergence.dart';
 import 'column_engine.dart';
 import 'combined_footing_engine.dart';
+import 'combined_footing_project.dart';
+import 'dxf/dxf_set_sources.dart';
 import 'design/bar_schedule_table.dart';
 import 'design/project_model.dart';
 import 'design/tokens.dart';
+import 'pile_cap_project.dart';
 import 'footing_engine.dart';
 import 'l10n.dart';
 import 'loads_engine.dart';
@@ -773,9 +776,18 @@ _ScheduleSet _buildScheduleSet(
     footings.add(noFootingsInModelSchedule());
   }
 
-  final capInput = PileCapInput.sampleCap();
+  // The cap only when the engineer has set one: the starter numbers are a
+  // starting point, not a project's cap, and printing them beside his real
+  // columns is a plausible number that belongs to nothing. The set asks the
+  // same question (dxf_set_sources.dart).
   final caps = <ElementSchedule>[
-    pileCapElementSchedule(capInput, designPileCap(capInput)),
+    if (pileCapIsSet())
+      pileCapElementSchedule(
+        PileCapProject.shared.input,
+        PileCapProject.shared.design(),
+      )
+    else
+      noPileCapInProjectSchedule(),
   ];
 
   // His walls, or a row that says he has none: the four demo walls are what the
@@ -791,9 +803,10 @@ _ScheduleSet _buildScheduleSet(
   ];
 
   final combined = <ElementSchedule>[
-    combinedFootingElementSchedule(
-      CombinedFootingDesign(const CombinedFootingInput()),
-    ),
+    if (combinedFootingIsSet())
+      combinedFootingElementSchedule(CombinedFootingProject.shared.design())
+    else
+      noCombinedFootingInProjectSchedule(),
   ];
 
   final others = <ElementSchedule>[
