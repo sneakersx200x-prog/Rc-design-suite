@@ -816,7 +816,7 @@ class LoadChain {
         void addPanelShare(String beam, double grossShare, String basis) {
           final areaShare = grossShare * scale;
           if (areaShare <= 0) return;
-          final wLoad = w!;
+          final wLoad = w;
           links.add(
             ChainLink(
               from: panel,

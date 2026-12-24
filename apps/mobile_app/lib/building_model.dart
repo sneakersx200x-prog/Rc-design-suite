@@ -271,7 +271,6 @@ class BuildingModel {
        // stored beside them. A model that holds a number and a set of loads
        // that disagree is two answers to one question, and the element
        // designed from it inherits whichever one its author happened to read.
-       _givenDesignLoad = designLoadKnm2,
        designLoadConflict =
            designLoadKnm2 != null &&
                (loads ?? LoadModel.reference()).factoredKnm2 != null &&
@@ -286,8 +285,6 @@ class BuildingModel {
   /// The project's one load model. A typed areal figure does not stand on its
   /// own any more: the design load is this model's own factored result.
   final LoadModel loads;
-
-  final double? _givenDesignLoad;
 
   /// Set when a design load was handed in that its loads do not produce. The
   /// design refuses on it, with this sentence, rather than choosing between the

@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/building_model.dart';

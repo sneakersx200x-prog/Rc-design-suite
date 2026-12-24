@@ -32,10 +32,6 @@ void main() {
       }
       final d = b.design;
       final inputs = b.inputs;
-      if (d == null || inputs == null) {
-        print('UNRESOLVED ${e.key} ${line.name}');
-        continue;
-      }
       final qUmax = math.min(0.70 * math.sqrt(inputs.fcu / 1.5), 4.4);
       if (d.depthMm <= 0) {
         print('UNRESOLVED ${e.key} ${line.name}');

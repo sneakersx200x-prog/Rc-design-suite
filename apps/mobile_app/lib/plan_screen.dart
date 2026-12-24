@@ -73,12 +73,6 @@ class PlanScreenState extends State<PlanScreen> {
     _slabThickness = TextEditingController(text: _fmt(m.slabThicknessM * 1000));
   }
 
-  // The loads he typed on the Loads screen, not the workbook's every time, so
-  // an edit there reaches the model's design load.
-  /// The design load the loads screen gives, or null while one of its inputs is
-  /// empty: the plan cannot write a load it does not have.
-  double? get _designLoad => AppState.instance.loadsResult?.ultimate;
-
   /// The grid the site layout put into the project, when one has been taken.
   /// The boundary is the plot it was drawn on; the columns are the ones it
   /// placed, each with its own coordinate, because a grid on an L or a triangle
