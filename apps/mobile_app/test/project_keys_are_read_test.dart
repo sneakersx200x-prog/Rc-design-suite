@@ -75,7 +75,6 @@ const _deliberateWrites = {
 };
 
 const _knownDead = {
-  'test/project_model_reaches_screens_test.dart: model|designLoadKnm2',
   'test/zzz_memory_test.dart: schedule|rows',
   'test/zzz_timings_test.dart: beams|lines',
 };

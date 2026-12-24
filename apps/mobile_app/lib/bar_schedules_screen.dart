@@ -708,7 +708,7 @@ _ScheduleSet _buildScheduleSet(
   // The project's building, not the default one: every other screen designs the
   // model the project holds, and a schedule that counted the default three-bay
   // building for a two-panel project was counting someone else's steel.
-  final model = projectModelForScreen(loads.ultimate);
+  final model = projectModelForScreen();
   final thicknessMm = model.slabThicknessM * 1000;
   // What the project has set, and what it has not. The slabs below were
   // designed on a literal 30/400 and a 20 mm cover whatever the project held.

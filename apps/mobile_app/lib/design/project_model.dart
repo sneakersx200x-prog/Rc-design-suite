@@ -14,7 +14,7 @@ import '../building_model.dart';
 /// result, so a screen cannot hand the model a number of its own. With no
 /// project open the app's default building is returned, and the caller says so
 /// on screen the way the rest of the app does.
-BuildingModel projectModelForScreen([double? _]) {
+BuildingModel projectModelForScreen() {
   final project = AppState.instance.project;
   if (project == null) {
     return BuildingModel(loads: AppState.instance.loads);

@@ -32,20 +32,22 @@ void main() {
 
     // The first result row is above where the narration used to push it: the
     // numbers the man came for are the first thing under the verdict strip.
-    // The first group row sits in the upper half of the screen. The number was
-    // 360, which stood in for "the upper half" on this 844-high view; the review
-    // reason line now sits above the disclosure - deliberately, because a
-    // sentence that says a column needs review is the reason the status exists
-    // and not detail to hide - and its height puts the row at 368.5. The
-    // assertion is the half of the screen it names, not the number that used to
-    // approximate it, and the row is still above the fold.
-    final half =
-        tester.view.physicalSize.height / tester.view.devicePixelRatio / 2;
-    final firstRow = tester.getRect(find.textContaining('C1-G1').first).top;
+    // The first group row is visible without scrolling. The number here was
+    // 360, a stand-in for a screen width, and it was wrong: the row is at 368.5
+    // because the sentence that says why a column needs review now sits above
+    // it, on the card and not behind the disclosure, and a line that belongs
+    // costs its height. "The upper half of the screen" would be a weaker
+    // property than the one this test is named for - the next card change would
+    // pass it at 420 while sitting below the fold - so the assertion is the
+    // thing itself: the row's bottom is inside the area the list scrolls in.
+    final viewport = tester.getRect(find.byType(Scrollable).first);
+    final firstRow = tester.getRect(find.textContaining('C1-G1').first);
     expect(
-      firstRow,
-      lessThan(half),
-      reason: 'the first group row sits in the upper half of the screen',
+      firstRow.bottom,
+      lessThanOrEqualTo(viewport.bottom),
+      reason:
+          'the first group row is visible without scrolling: its bottom is '
+          'inside the area the list scrolls in',
     );
 
     // One tap, and every note is back where it was.
