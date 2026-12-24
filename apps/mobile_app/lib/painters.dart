@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'column_engine.dart';
 import 'footing_engine.dart';
-import 'theme.dart';
+import 'design/tokens.dart';
 
 // ---- element schematics ---------------------------------------------------
 // Line work only, no assets and no icon fonts. Colours separate the components
@@ -28,7 +28,7 @@ abstract class _Base extends CustomPainter {
       text: TextSpan(
         text: text,
         style: TextStyle(
-          color: kDimLine,
+          color: MColors.dimension,
           fontSize: size,
           height: 1,
           fontFamily: 'Roboto',
@@ -47,7 +47,7 @@ abstract class _Base extends CustomPainter {
     String label, {
     bool horizontal = true,
   }) {
-    final p = strokeOf(kDimLine, 0.9);
+    final p = strokeOf(MColors.dimension, 0.9);
     c.drawLine(a, b, p);
     const k = 3.0;
     if (horizontal) {
@@ -98,13 +98,13 @@ class SlabSectionPainter extends _Base {
       s.height * .62,
     );
     // concrete mass
-    c.drawRect(r, fillOf(kConcrete));
-    c.drawRect(r, strokeOf(kConcreteLine));
+    c.drawRect(r, fillOf(MColors.concrete));
+    c.drawRect(r, strokeOf(MColors.concreteEdge));
     for (var x = r.left + 4; x < r.right; x += 9) {
       c.drawLine(
         Offset(x, r.bottom),
         Offset(x + 5, r.bottom - 6),
-        strokeOf(kConcreteLine, 0.6),
+        strokeOf(MColors.concreteEdge, 0.6),
       );
     }
     // cover face
@@ -112,7 +112,7 @@ class SlabSectionPainter extends _Base {
     c.drawLine(
       Offset(r.left, coverY),
       Offset(r.right, coverY),
-      strokeOf(kCoverFace, 1.6),
+      strokeOf(MColors.coverFace, 1.6),
     );
     // main bars on the bottom layer
     final barY = coverY - 3;
@@ -120,14 +120,14 @@ class SlabSectionPainter extends _Base {
     if (spacing != null && spacing > 0) {
       final step = (r.width / (r.width / (spacing / 4))).clamp(6.0, 24.0);
       for (var x = r.left + 6; x < r.right - 2; x += step) {
-        c.drawCircle(Offset(x, barY), 2.2, fillOf(kMainBar));
+        c.drawCircle(Offset(x, barY), 2.2, fillOf(MColors.rebar));
       }
     } else {
       for (var i = 1; i <= 6; i++) {
         c.drawCircle(
           Offset(r.left + r.width * i / 7, barY),
           2.2,
-          fillOf(kMainBar),
+          fillOf(MColors.rebar),
         );
       }
     }
@@ -170,64 +170,339 @@ class SlabSectionPainter extends _Base {
       oldDelegate.showDimensions != showDimensions;
 }
 
-/// Beam: section with stirrup, main bars and the cover face.
-class BeamSectionPainter extends _Base {
-  const BeamSectionPainter({this.widthMm, this.depthMm});
-  final double? widthMm;
-  final double? depthMm;
-  @override
-  void paint(Canvas c, Size s) {
-    final r = Rect.fromLTRB(
-      s.width * .16,
-      s.height * .22,
-      s.width * .84,
-      s.height * .78,
-    );
-    c.drawRect(r, fillOf(kConcrete));
-    c.drawRect(r, strokeOf(kConcreteLine));
-    c.drawRect(r.deflate(3), strokeOf(kCoverFace, 1.4));
-    final inner = r.deflate(7);
-    c.drawRect(inner, strokeOf(kStirrup, 1.2));
-    for (final p in [
-      Offset(inner.left + 3, inner.top + 3),
-      Offset(inner.right - 3, inner.top + 3),
-      Offset(inner.left + 3, inner.bottom - 3),
-      Offset(inner.right - 3, inner.bottom - 3),
-    ]) {
-      c.drawCircle(p, 2.4, fillOf(kMainBar));
-    }
-    if (widthMm != null) {
-      dimLine(
-        c,
-        Offset(r.left, r.bottom + 12),
-        Offset(r.right, r.bottom + 12),
-        widthMm!.toStringAsFixed(0),
-      );
-    }
+/// One layer of steel in a section: how many bars the engine placed, how thick,
+/// the call that names them, and the dots that draw them.
+///
+/// The call and the dots are read from the same object. A section cannot print
+/// seven bars and draw four: it draws `count` dots and its call says `count`, or
+/// it draws nothing and the call is a dash. That rule is checked in
+/// `test/painter_callouts_test.dart`.
+class BarLayer {
+  const BarLayer({this.count, this.diaMm});
+
+  final int? count;
+  final double? diaMm;
+
+  bool get known => count != null && count! > 0 && diaMm != null && diaMm! > 0;
+
+  /// 3T16, or a dash when the design has not given this layer.
+  String get call => known ? '${count}T${_mm(diaMm!)}' : '—';
+
+  /// The dots this layer is drawn with, inside the link.
+  List<Offset> dotsIn(Rect inner, {required bool atTop}) {
+    if (!known) return const [];
+    final n = count!;
+    final y = atTop ? inner.top + 5 : inner.bottom - 5;
+    final left = inner.left + 5, right = inner.right - 5;
+    if (n == 1) return [Offset((left + right) / 2, y)];
+    return [
+      for (var i = 0; i < n; i++)
+        Offset(left + (right - left) * i / (n - 1), y),
+    ];
   }
 }
 
-/// Column: section with the bar cage.
-class ColumnSectionPainter extends _Base {
-  const ColumnSectionPainter();
+String _mm(double v) =>
+    v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
+
+/// Where a beam section's lines and dots fall, worked out away from the canvas
+/// so a test can count them without reading pixels.
+class BeamSectionGeometry {
+  const BeamSectionGeometry({
+    required this.rect,
+    required this.inner,
+    required this.bottom,
+    required this.top,
+    required this.bottomDots,
+    required this.topDots,
+  });
+
+  final Rect rect, inner;
+  final BarLayer bottom, top;
+  final List<Offset> bottomDots, topDots;
+
+  List<Offset> get dots => [...bottomDots, ...topDots];
+}
+
+/// The box a section is drawn in: its proportions are the section's own.
+///
+/// A section drawn to a shape of its own tells the reader the wrong thing about
+/// the member - a 250 x 500 beam drawn wide and short says 500 wide and 250
+/// deep, and the dimensions printed beside it then contradict the picture. So
+/// the drawn width and height keep the ratio of the two dimensions, and the
+/// scale is the one that fits the longer side into the room the card leaves.
+///
+/// There is no minimum thickness: a slender section is drawn slender. The floor
+/// is the bar and link line weights, which are in pixels and do not scale, so a
+/// section narrower than a link's own thickness is a section drawn at a scale
+/// nothing can read - the caller keeps it above that by giving the card room.
+({double w, double h}) sectionBox(
+  Size s,
+  double? bMm,
+  double? hMm, {
+  double left = 48,
+  double right = 28,
+  double top = 30,
+  double bottom = 40,
+}) {
+  final availW = math.max(8.0, s.width - left - right);
+  final availH = math.max(8.0, s.height - top - bottom);
+  if (bMm == null || hMm == null || bMm <= 0 || hMm <= 0) {
+    return (w: availW, h: availH);
+  }
+  final k = math.min(availW / bMm, availH / hMm);
+  return (w: bMm * k, h: hMm * k);
+}
+
+BeamSectionGeometry beamSectionGeometry(
+  Size s, {
+  double? widthMm,
+  double? depthMm,
+  BarLayer bottom = const BarLayer(),
+  BarLayer top = const BarLayer(),
+}) {
+  final box = sectionBox(s, widthMm, depthMm);
+  final r = Rect.fromCenter(
+    center: Offset(s.width / 2, s.height / 2 - 4),
+    width: box.w,
+    height: box.h,
+  );
+  final inner = r.deflate(7);
+  return BeamSectionGeometry(
+    rect: r,
+    inner: inner,
+    bottom: bottom,
+    top: top,
+    bottomDots: bottom.dotsIn(inner, atTop: false),
+    topDots: top.dotsIn(inner, atTop: true),
+  );
+}
+
+/// Beam: section with the link, the two layers of steel, the cover face and the
+/// dimensions the section was designed to.
+class BeamSectionPainter extends _Base {
+  const BeamSectionPainter({
+    this.widthMm,
+    this.depthMm,
+    this.coverMm,
+    this.bottom = const BarLayer(),
+    this.top = const BarLayer(),
+    this.linkDiaMm,
+    this.linkSpacingMm,
+  });
+
+  final double? widthMm;
+  final double? depthMm;
+  final double? coverMm;
+  final BarLayer bottom, top;
+  final double? linkDiaMm;
+  final double? linkSpacingMm;
+
+  String get linkCall => (linkDiaMm == null || linkDiaMm! <= 0)
+      ? '—'
+      : 'T${_mm(linkDiaMm!)}'
+            '${linkSpacingMm != null && linkSpacingMm! > 0 ? '@${_mm(linkSpacingMm!)}' : ''}';
+
   @override
   void paint(Canvas c, Size s) {
-    final r = Rect.fromLTRB(
-      s.width * .24,
-      s.height * .12,
-      s.width * .76,
-      s.height * .88,
+    final g = beamSectionGeometry(
+      s,
+      widthMm: widthMm,
+      depthMm: depthMm,
+      bottom: bottom,
+      top: top,
     );
-    c.drawRect(r, fillOf(kConcrete));
-    c.drawRect(r, strokeOf(kConcreteLine));
-    final inner = r.deflate(6);
-    c.drawRect(inner, strokeOf(kStirrup, 1.2));
-    for (final x in [inner.left, inner.center.dx, inner.right]) {
-      for (final y in [inner.top, inner.center.dy, inner.bottom]) {
-        if (x == inner.center.dx && y == inner.center.dy) continue;
-        c.drawCircle(Offset(x, y), 2.2, fillOf(kMainBar));
-      }
+    final r = g.rect;
+    c.drawRect(r, fillOf(MColors.concrete));
+    c.drawRect(r, strokeOf(MColors.concreteEdge));
+    c.drawRect(r.deflate(3), strokeOf(MColors.coverFace, 1.4));
+    c.drawRect(g.inner, strokeOf(MColors.stirrup, 1.2));
+    for (final p in g.dots) {
+      c.drawCircle(p, 2.4, fillOf(MColors.rebar));
     }
+
+    // b under the section, h at its left, the cover from the face to the link.
+    if (widthMm != null) {
+      dimLine(
+        c,
+        Offset(r.left, r.bottom + 24),
+        Offset(r.right, r.bottom + 24),
+        'b = ${_mm(widthMm!)}',
+      );
+    }
+    if (depthMm != null) {
+      dimLine(
+        c,
+        Offset(r.left - 14, r.top),
+        Offset(r.left - 14, r.bottom),
+        'h = ${_mm(depthMm!)}',
+        horizontal: false,
+      );
+    }
+    if (coverMm != null) {
+      dimText(
+        c,
+        'c = ${_mm(coverMm!)}',
+        Offset(r.right + 5, r.bottom + 4),
+        size: 8,
+      );
+    }
+
+    // The calls, each beside the layer it names.
+    dimText(c, g.top.call, Offset(r.left, r.top - 11), size: 9);
+    dimText(c, g.bottom.call, Offset(r.left, r.bottom + 3), size: 9);
+    dimText(c, linkCall, Offset(r.right - 34, r.top - 11), size: 9);
+  }
+}
+
+/// Where a column section's lines and dots fall.
+class ColumnSectionGeometry {
+  const ColumnSectionGeometry({
+    required this.rect,
+    required this.inner,
+    required this.barsPerFaceB,
+    required this.barsPerFaceH,
+    required this.barDiaMm,
+    required this.dots,
+  });
+
+  final Rect rect, inner;
+  final int? barsPerFaceB, barsPerFaceH;
+  final double? barDiaMm;
+  final List<Offset> dots;
+
+  bool get known =>
+      barsPerFaceB != null &&
+      barsPerFaceH != null &&
+      barsPerFaceB! > 1 &&
+      barsPerFaceH! > 1 &&
+      barDiaMm != null &&
+      barDiaMm! > 0;
+
+  /// The perimeter count the cage is made of: a corner is counted once.
+  int? get count => known ? 2 * barsPerFaceB! + 2 * barsPerFaceH! - 4 : null;
+
+  /// 8T16, or a dash when the design has not given the cage.
+  String get call => count == null ? '—' : '${count}T${_mm(barDiaMm!)}';
+}
+
+ColumnSectionGeometry columnSectionGeometry(
+  Size s, {
+  double? widthMm,
+  double? depthMm,
+  int? barsPerFaceB,
+  int? barsPerFaceH,
+  double? barDiaMm,
+}) {
+  final box = sectionBox(s, widthMm, depthMm);
+  final r = Rect.fromCenter(
+    center: Offset(s.width / 2, s.height / 2 - 4),
+    width: box.w,
+    height: box.h,
+  );
+  final inner = r.deflate(6);
+  final dots = <Offset>[];
+  final nB = barsPerFaceB, nH = barsPerFaceH;
+  if (nB != null &&
+      nH != null &&
+      nB > 1 &&
+      nH > 1 &&
+      barDiaMm != null &&
+      barDiaMm > 0) {
+    for (var i = 0; i < nB; i++) {
+      final x = inner.left + inner.width * i / (nB - 1);
+      dots.add(Offset(x, inner.top));
+      dots.add(Offset(x, inner.bottom));
+    }
+    for (var i = 1; i < nH - 1; i++) {
+      final y = inner.top + inner.height * i / (nH - 1);
+      dots.add(Offset(inner.left, y));
+      dots.add(Offset(inner.right, y));
+    }
+  }
+  return ColumnSectionGeometry(
+    rect: r,
+    inner: inner,
+    barsPerFaceB: barsPerFaceB,
+    barsPerFaceH: barsPerFaceH,
+    barDiaMm: barDiaMm,
+    dots: dots,
+  );
+}
+
+/// Column: section with the cage, the cover face and the dimensions.
+class ColumnSectionPainter extends _Base {
+  const ColumnSectionPainter({
+    this.widthMm,
+    this.depthMm,
+    this.coverMm,
+    this.barsPerFaceB,
+    this.barsPerFaceH,
+    this.barDiaMm,
+    this.linkDiaMm,
+    this.linkSpacingMm,
+  });
+
+  final double? widthMm;
+  final double? depthMm;
+  final double? coverMm;
+  final int? barsPerFaceB;
+  final int? barsPerFaceH;
+  final double? barDiaMm;
+  final double? linkDiaMm;
+  final double? linkSpacingMm;
+
+  String get linkCall => (linkDiaMm == null || linkDiaMm! <= 0)
+      ? '—'
+      : 'T${_mm(linkDiaMm!)}'
+            '${linkSpacingMm != null && linkSpacingMm! > 0 ? '@${_mm(linkSpacingMm!)}' : ''}';
+
+  @override
+  void paint(Canvas c, Size s) {
+    final g = columnSectionGeometry(
+      s,
+      widthMm: widthMm,
+      depthMm: depthMm,
+      barsPerFaceB: barsPerFaceB,
+      barsPerFaceH: barsPerFaceH,
+      barDiaMm: barDiaMm,
+    );
+    final r = g.rect;
+    c.drawRect(r, fillOf(MColors.concrete));
+    c.drawRect(r, strokeOf(MColors.concreteEdge));
+    c.drawRect(r.deflate(3), strokeOf(MColors.coverFace, 1.4));
+    c.drawRect(g.inner, strokeOf(MColors.stirrup, 1.2));
+    for (final p in g.dots) {
+      c.drawCircle(p, 2.2, fillOf(MColors.rebar));
+    }
+
+    if (widthMm != null) {
+      dimLine(
+        c,
+        Offset(r.left, r.bottom + 24),
+        Offset(r.right, r.bottom + 24),
+        'b = ${_mm(widthMm!)}',
+      );
+    }
+    if (depthMm != null) {
+      dimLine(
+        c,
+        Offset(r.left - 14, r.top),
+        Offset(r.left - 14, r.bottom),
+        'h = ${_mm(depthMm!)}',
+        horizontal: false,
+      );
+    }
+    if (coverMm != null) {
+      dimText(
+        c,
+        'c = ${_mm(coverMm!)}',
+        Offset(r.right + 5, r.bottom + 4),
+        size: 8,
+      );
+    }
+    dimText(c, g.call, Offset(r.left, r.top - 11), size: 9);
+    dimText(c, linkCall, Offset(r.right - 34, r.top - 11), size: 9);
   }
 }
 
@@ -242,20 +517,20 @@ class FootingPlanPainter extends _Base {
       s.width * .92,
       s.height * .80,
     );
-    c.drawRect(r, fillOf(kConcrete));
-    c.drawRect(r, strokeOf(kConcreteLine));
+    c.drawRect(r, fillOf(MColors.concrete));
+    c.drawRect(r, strokeOf(MColors.concreteEdge));
     for (var x = r.left + 5; x < r.right; x += 8) {
       c.drawLine(
         Offset(x, r.top + 2),
         Offset(x, r.bottom - 2),
-        strokeOf(kStirrup, 0.7),
+        strokeOf(MColors.stirrup, 0.7),
       );
     }
     for (var y = r.top + 5; y < r.bottom; y += 8) {
       c.drawLine(
         Offset(r.left + 2, y),
         Offset(r.right - 2, y),
-        strokeOf(kStirrup, 0.7),
+        strokeOf(MColors.stirrup, 0.7),
       );
     }
     c.drawRect(
@@ -264,7 +539,7 @@ class FootingPlanPainter extends _Base {
         width: s.width * .20,
         height: s.height * .22,
       ),
-      strokeOf(kCoverFace, 1.5),
+      strokeOf(MColors.coverFace, 1.5),
     );
   }
 }
@@ -280,15 +555,15 @@ class PileCapPainter extends _Base {
       s.width * .92,
       s.height * .82,
     );
-    c.drawRect(r, fillOf(kConcrete));
-    c.drawRect(r, strokeOf(kConcreteLine));
+    c.drawRect(r, fillOf(MColors.concrete));
+    c.drawRect(r, strokeOf(MColors.concreteEdge));
     for (final p in [
       Offset(r.left + s.width * .10, r.top + s.height * .12),
       Offset(r.right - s.width * .10, r.top + s.height * .12),
       Offset(r.left + s.width * .10, r.bottom - s.height * .12),
       Offset(r.right - s.width * .10, r.bottom - s.height * .12),
     ]) {
-      c.drawCircle(p, s.width * .07, fillOf(kStirrup));
+      c.drawCircle(p, s.width * .07, fillOf(MColors.stirrup));
     }
     c.drawRect(
       Rect.fromCenter(
@@ -296,7 +571,7 @@ class PileCapPainter extends _Base {
         width: s.width * .16,
         height: s.height * .16,
       ),
-      strokeOf(kCoverFace, 1.5),
+      strokeOf(MColors.coverFace, 1.5),
     );
   }
 }
@@ -312,8 +587,8 @@ class CombinedFootingPainter extends _Base {
       s.width * .94,
       s.height * .80,
     );
-    c.drawRect(base, fillOf(kConcrete));
-    c.drawRect(base, strokeOf(kConcreteLine));
+    c.drawRect(base, fillOf(MColors.concrete));
+    c.drawRect(base, strokeOf(MColors.concreteEdge));
     for (final dx in [.30, .70]) {
       final col = Rect.fromLTRB(
         s.width * dx - s.width * .09,
@@ -321,13 +596,13 @@ class CombinedFootingPainter extends _Base {
         s.width * dx + s.width * .09,
         s.height * .60,
       );
-      c.drawRect(col, fillOf(kConcrete));
-      c.drawRect(col, strokeOf(kCoverFace, 1.4));
+      c.drawRect(col, fillOf(MColors.concrete));
+      c.drawRect(col, strokeOf(MColors.coverFace, 1.4));
     }
     c.drawLine(
       Offset(base.left + 4, base.top + 6),
       Offset(base.right - 4, base.top + 6),
-      strokeOf(kMainBar, 1.4),
+      strokeOf(MColors.rebar, 1.4),
     );
   }
 }
@@ -343,20 +618,20 @@ class RetainingWallPainter extends _Base {
       s.width * .50,
       s.height * .86,
     );
-    c.drawRect(wall, fillOf(kConcrete));
-    c.drawRect(wall, strokeOf(kConcreteLine));
+    c.drawRect(wall, fillOf(MColors.concrete));
+    c.drawRect(wall, strokeOf(MColors.concreteEdge));
     final toe = Rect.fromLTRB(
       wall.right,
       s.height * .78,
       s.width * .90,
       s.height * .86,
     );
-    c.drawRect(toe, fillOf(kConcrete));
-    c.drawRect(toe, strokeOf(kConcreteLine));
+    c.drawRect(toe, fillOf(MColors.concrete));
+    c.drawRect(toe, strokeOf(MColors.concreteEdge));
     for (var i = 0; i < 4; i++) {
       final y = s.height * (.28 + i * .13);
       final x = s.width * (.12 + i * .04);
-      final p = strokeOf(kStirrup, 1.1);
+      final p = strokeOf(MColors.stirrup, 1.1);
       c.drawLine(Offset(x, y), Offset(wall.left - 2, y), p);
       c.drawLine(Offset(wall.left - 2, y), Offset(wall.left - 6, y - 2), p);
       c.drawLine(Offset(wall.left - 2, y), Offset(wall.left - 6, y + 2), p);
@@ -381,11 +656,11 @@ class StairPainter extends _Base {
       x += dx;
       y -= dy;
     }
-    c.drawPath(path, strokeOf(kCoverFace, 1.6));
+    c.drawPath(path, strokeOf(MColors.coverFace, 1.6));
     c.drawLine(
       Offset(s.width * .10, s.height * .92),
       Offset(x, s.height * .92),
-      strokeOf(kMainBar, 1.2),
+      strokeOf(MColors.rebar, 1.2),
     );
   }
 }
@@ -401,19 +676,19 @@ class TankPainter extends _Base {
       s.width * .86,
       s.height * .80,
     );
-    c.drawRect(r, strokeOf(kConcreteLine, 1.6));
-    c.drawRect(r.deflate(3), fillOf(kConcrete));
+    c.drawRect(r, strokeOf(MColors.concreteEdge, 1.6));
+    c.drawRect(r.deflate(3), fillOf(MColors.concrete));
     final wl = r.top + r.height * .35;
     c.drawLine(
       Offset(r.left + 5, wl),
       Offset(r.right - 5, wl),
-      strokeOf(kCoverFace, 1.4),
+      strokeOf(MColors.coverFace, 1.4),
     );
     for (var x = r.left + 10; x < r.right - 6; x += 12) {
       c.drawLine(
         Offset(x, wl + 3),
         Offset(x + 5, wl + 3),
-        strokeOf(kCoverFace, 0.8),
+        strokeOf(MColors.coverFace, 0.8),
       );
     }
   }
@@ -428,11 +703,11 @@ class LoadsPainter extends _Base {
     c.drawLine(
       Offset(s.width * .08, y),
       Offset(s.width * .92, y),
-      strokeOf(kCoverFace, 1.6),
+      strokeOf(MColors.coverFace, 1.6),
     );
     for (var i = 0; i < 5; i++) {
       final x = s.width * (.16 + i * .17);
-      final p = strokeOf(kMainBar, 1.2);
+      final p = strokeOf(MColors.rebar, 1.2);
       c.drawLine(Offset(x, s.height * .22), Offset(x, y - 2), p);
       c.drawLine(Offset(x, y - 2), Offset(x - 2.5, y - 7), p);
       c.drawLine(Offset(x, y - 2), Offset(x + 2.5, y - 7), p);
@@ -451,19 +726,19 @@ class BoqPainter extends _Base {
       s.width * .88,
       s.height * .84,
     );
-    c.drawRect(r, strokeOf(kConcreteLine));
+    c.drawRect(r, strokeOf(MColors.concreteEdge));
     for (var i = 1; i < 4; i++) {
       final y = r.top + r.height * i / 4;
       c.drawLine(
         Offset(r.left, y),
         Offset(r.right, y),
-        strokeOf(kStirrup, 0.8),
+        strokeOf(MColors.stirrup, 0.8),
       );
     }
     c.drawLine(
       Offset(r.left + r.width * .55, r.top),
       Offset(r.left + r.width * .55, r.bottom),
-      strokeOf(kStirrup, 0.8),
+      strokeOf(MColors.stirrup, 0.8),
     );
   }
 }
@@ -479,13 +754,13 @@ class ReportPainter extends _Base {
       s.width * .78,
       s.height * .88,
     );
-    c.drawRect(r, strokeOf(kConcreteLine));
+    c.drawRect(r, strokeOf(MColors.concreteEdge));
     for (var i = 0; i < 5; i++) {
       final y = r.top + r.height * (.18 + i * .15);
       c.drawLine(
         Offset(r.left + 5, y),
         Offset(r.right - 5, y),
-        strokeOf(kStirrup, 0.8),
+        strokeOf(MColors.stirrup, 0.8),
       );
     }
   }
@@ -497,11 +772,11 @@ class SettingsPainter extends _Base {
   @override
   void paint(Canvas c, Size s) {
     final centre = s.center(Offset.zero);
-    c.drawCircle(centre, s.width * .22, strokeOf(kConcreteLine, 1.4));
-    c.drawCircle(centre, s.width * .08, fillOf(kMainBar));
+    c.drawCircle(centre, s.width * .22, strokeOf(MColors.concreteEdge, 1.4));
+    c.drawCircle(centre, s.width * .08, fillOf(MColors.rebar));
     for (var i = 0; i < 8; i++) {
       final a = i * 3.14159265 / 4;
-      final p = strokeOf(kStirrup, 1.2);
+      final p = strokeOf(MColors.stirrup, 1.2);
       c.drawLine(
         Offset(
           centre.dx + s.width * .24 * _cos(a),
@@ -525,14 +800,18 @@ class AboutPainter extends _Base {
     c.drawCircle(
       s.center(Offset.zero),
       s.width * .30,
-      strokeOf(kConcreteLine, 1.4),
+      strokeOf(MColors.concreteEdge, 1.4),
     );
     c.drawLine(
       Offset(s.width * .5, s.height * .44),
       Offset(s.width * .5, s.height * .68),
-      strokeOf(kMainBar, 1.6),
+      strokeOf(MColors.rebar, 1.6),
     );
-    c.drawCircle(Offset(s.width * .5, s.height * .34), 1.8, fillOf(kMainBar));
+    c.drawCircle(
+      Offset(s.width * .5, s.height * .34),
+      1.8,
+      fillOf(MColors.rebar),
+    );
   }
 }
 
@@ -574,17 +853,17 @@ class ColumnRebarPainter extends _Base {
       width: b * scale,
       height: h * scale,
     );
-    c.drawRect(r, fillOf(kConcrete));
-    c.drawRect(r, strokeOf(kConcreteLine));
+    c.drawRect(r, fillOf(MColors.concrete));
+    c.drawRect(r, strokeOf(MColors.concreteEdge));
     final cover = (group.stirrupDiaMm + 25) * scale;
     final inner = r.deflate(cover);
     c.drawRRect(
       RRect.fromRectAndRadius(inner, const Radius.circular(3)),
-      strokeOf(kStirrup, 1.4),
+      strokeOf(MColors.stirrup, 1.4),
     );
     final bar = inner.deflate(group.barDiaMm * scale * 0.6);
     final rBar = math.max(2.2, group.barDiaMm * scale / 2);
-    void dot(Offset p) => c.drawCircle(p, rBar, fillOf(kMainBar));
+    void dot(Offset p) => c.drawCircle(p, rBar, fillOf(MColors.rebar));
     final nB = group.barsPerFaceB;
     final nH = group.barsPerFaceH;
     for (var i = 1; i < nB - 1; i++) {
@@ -632,8 +911,8 @@ class FootingResultPainter extends _Base {
       width: b * scale,
       height: l * scale,
     );
-    c.drawRect(outer, fillOf(kConcrete));
-    c.drawRect(outer, strokeOf(kConcreteLine));
+    c.drawRect(outer, fillOf(MColors.concrete));
+    c.drawRect(outer, strokeOf(MColors.concreteEdge));
     final cover = 50 * scale;
     final inner = outer.deflate(cover);
 
@@ -642,7 +921,7 @@ class FootingResultPainter extends _Base {
       c.drawLine(
         Offset(x, inner.top),
         Offset(x, inner.bottom),
-        strokeOf(kMainBar, 0.7),
+        strokeOf(MColors.rebar, 0.7),
       );
     }
     final stepY = f.spacingL * scale;
@@ -650,7 +929,7 @@ class FootingResultPainter extends _Base {
       c.drawLine(
         Offset(inner.left, y),
         Offset(inner.right, y),
-        strokeOf(kStirrup, 0.7),
+        strokeOf(MColors.stirrup, 0.7),
       );
     }
 
@@ -659,8 +938,8 @@ class FootingResultPainter extends _Base {
       width: f.columnBMm * scale,
       height: f.columnHMm * scale,
     );
-    c.drawRect(col, fillOf(const Color(0xFF2C2419)));
-    c.drawRect(col, strokeOf(kDimLine, 1.4));
+    c.drawRect(col, fillOf(MColors.concrete));
+    c.drawRect(col, strokeOf(MColors.dimension, 1.4));
 
     dimText(
       c,

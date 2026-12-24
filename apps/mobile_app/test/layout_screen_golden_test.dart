@@ -79,7 +79,7 @@ void main() {
 
   testWidgets('the suggested grid drawn on the plot', (tester) async {
     await pump(tester);
-    await tester.drag(find.byType(ListView).first, const Offset(0, -760));
+    await tester.drag(find.byType(ListView).first, const Offset(0, -700));
     await tester.pumpAndSettle();
     await expectLater(
       find.byType(LayoutScreen),
@@ -98,7 +98,7 @@ void main() {
     // Tapping a row selects that column and goes back to the plan.
     await tester.tap(find.text('C7'));
     await tester.pumpAndSettle();
-    await tester.drag(find.byType(ListView).first, const Offset(0, -760));
+    await tester.drag(find.byType(ListView).first, const Offset(0, -700));
     await tester.pumpAndSettle();
     await expectLater(
       find.byType(LayoutScreen),
@@ -164,7 +164,7 @@ void main() {
     // Width 12, depth 18.
     await tester.enterText(find.byType(TextField).at(1), '18');
     await tester.pumpAndSettle();
-    await tester.drag(find.byType(ListView).first, const Offset(0, -760));
+    await tester.drag(find.byType(ListView).first, const Offset(0, -700));
     await tester.pumpAndSettle();
     await expectLater(
       find.byType(LayoutScreen),
@@ -185,7 +185,7 @@ void main() {
     await tester.pump();
     await tester.enterText(find.byType(TextField).at(1), '18');
     await tester.pumpAndSettle();
-    await tester.drag(find.byType(ListView).first, const Offset(0, -760));
+    await tester.drag(find.byType(ListView).first, const Offset(0, -700));
     await tester.pumpAndSettle();
     await expectLater(
       find.byType(LayoutScreen),
@@ -237,7 +237,7 @@ void main() {
     );
     // Down to the grid, so the bays drawn on the 18 x 12 plot can be read: they
     // have to be 4.50 and 4.00, and they have to add up to 18 and 12.
-    await tester.drag(find.byType(ListView).first, const Offset(0, -760));
+    await tester.drag(find.byType(ListView).first, const Offset(0, -700));
     await tester.pumpAndSettle();
     await expectLater(
       find.byType(LayoutScreen),

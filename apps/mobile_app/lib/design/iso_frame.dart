@@ -9,6 +9,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'drawing_ink.dart';
 import 'tokens.dart';
 
 const double _bay = 6.0; // m
@@ -31,6 +32,7 @@ class IsoFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     return CustomPaint(
       painter: IsoFramePainter(
+        inkSet: DrawingInk.of(context),
         pal: context.palette,
         showDimensions: showDimensions,
         compact: compact,
@@ -41,6 +43,7 @@ class IsoFrame extends StatelessWidget {
 
 class IsoFramePainter extends CustomPainter {
   IsoFramePainter({
+    required this.inkSet,
     required this.pal,
     this.showDimensions = true,
     this.compact = false,
@@ -49,6 +52,9 @@ class IsoFramePainter extends CustomPainter {
   /// The palette the drawing is painted in, handed in by the widget that
   /// builds it: a painter has no context to read one from.
   final SheetPalette pal;
+
+  /// The drawing's ink, from the theme, for the accent and the sheet's grid.
+  final DrawingInk inkSet;
   final bool showDimensions;
   final bool compact;
 
@@ -74,9 +80,9 @@ class IsoFramePainter extends CustomPainter {
       ..shader =
           RadialGradient(
             colors: [
-              MColors.blue500.withValues(alpha: 0.42),
-              MColors.blue600.withValues(alpha: 0.10),
-              MColors.blue600.withValues(alpha: 0.0),
+              inkSet.mainBar.withValues(alpha: 0.42),
+              inkSet.mainBar.withValues(alpha: 0.10),
+              inkSet.mainBar.withValues(alpha: 0.0),
             ],
             stops: const [0.0, 0.45, 1.0],
           ).createShader(
@@ -230,7 +236,7 @@ class IsoFramePainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.2
       ..strokeCap = StrokeCap.round
-      ..color = MColors.blue500;
+      ..color = inkSet.mainBar;
     final z4 = 4 * _storey - _slab;
     canvas.drawLine(p(_bay, z4), p(_bay * 2, z4), sel);
     final cx = _bay * 2;
@@ -356,7 +362,7 @@ class IsoFramePainter extends CustomPainter {
           fontSize: size,
           letterSpacing: size >= 10 ? 1.1 : 0.9,
           fontWeight: FontWeight.w600,
-          color: const Color(0x99FFFFFF),
+          color: inkSet.face.withValues(alpha: 0.60),
         ),
       ),
       textDirection: TextDirection.ltr,

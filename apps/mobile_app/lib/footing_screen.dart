@@ -1143,15 +1143,21 @@ class _FootingScreenState extends State<FootingScreen> {
       SectionLabel('SECTION', trailing: f.code),
       const SizedBox(height: 10),
       Container(
-        height: 190,
+        height: 320,
         decoration: sheetCard(context.palette),
         padding: const EdgeInsets.all(6),
-        child: FootingSectionDrawing(
+        child: FootingDrawing(
           sizeBM: f.sizeBM,
           sizeLM: f.sizeLM,
           thicknessMm: f.thicknessMm,
           columnBMm: f.columnBMm,
           columnHMm: f.columnHMm,
+          // The mesh is the design's: the bar diameter and the two spacings
+          // the footing engine chose, on the cover the design was made with.
+          barDiaMm: design.config.footingBarMm,
+          spacingBMm: f.spacingB,
+          spacingLMm: f.spacingL,
+          coverMm: design.config.coverMm,
         ),
       ),
       const SizedBox(height: 18),

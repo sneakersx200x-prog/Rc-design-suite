@@ -19,6 +19,7 @@ class SheetScaffold extends StatelessWidget {
     this.stateWord,
     this.stateColor,
     required this.tabs,
+    this.fadeTop = false,
     required this.tabIndex,
     required this.onTab,
     required this.children,
@@ -84,6 +85,15 @@ class SheetScaffold extends StatelessWidget {
   final String? stateWord;
   final Color? stateColor;
   final List<String> tabs;
+
+  /// Fades the top few pixels of the scrolling list into the page.
+  ///
+  /// A scrolled list always ends its top row mid-glyph against the tab strip,
+  /// and a row cut in half reads as a layout fault even when it is only the
+  /// scroll edge. Off by default: a screen that opens on a list nobody has
+  /// scrolled does not need it, and turning it on everywhere would repaint
+  /// every sheet for a line nobody sees.
+  final bool fadeTop;
   final int tabIndex;
   final ValueChanged<int> onTab;
   final List<Widget> children;
@@ -140,30 +150,49 @@ class SheetScaffold extends StatelessWidget {
                   SheetTabs(tabs: tabs, index: tabIndex, onTap: onTab),
                   if (AppState.instance.startedOnOpen) const _StartedOnOpen(),
                   Expanded(
-                    child: ListView(
-                      padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
-                      children: [
-                        if (beforeUnset != null) ...[
-                          beforeUnset!,
-                          const SizedBox(height: 12),
-                        ],
-                        if (unsetInputs.isNotEmpty) ...[
-                          // With a strip above it the count is already on the
-                          // screen, in the strip's own words and with the next
-                          // step beside it. Two voices counting the same gap is
-                          // one voice too many.
-                          _UnsetInputs(
-                            unset: unsetInputs,
-                            counted: beforeUnset == null,
-                          ),
-                          const SizedBox(height: 14),
-                        ],
-                        ...children,
-                        if (notice) ...[
-                          const SizedBox(height: 18),
-                          NoticeStrip(text: footer),
-                        ],
-                      ],
+                    child: Builder(
+                      builder: (context) {
+                        final list = ListView(
+                          padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
+                          children: [
+                            if (beforeUnset != null) ...[
+                              beforeUnset!,
+                              const SizedBox(height: 12),
+                            ],
+                            if (unsetInputs.isNotEmpty) ...[
+                              // With a strip above it the count is already on the
+                              // screen, in the strip's own words and with the next
+                              // step beside it. Two voices counting the same gap is
+                              // one voice too many.
+                              _UnsetInputs(
+                                unset: unsetInputs,
+                                counted: beforeUnset == null,
+                              ),
+                              const SizedBox(height: 14),
+                            ],
+                            ...children,
+                            if (notice) ...[
+                              const SizedBox(height: 18),
+                              NoticeStrip(text: footer),
+                            ],
+                          ],
+                        );
+                        if (!fadeTop) return list;
+                        // The mask is an alpha ramp, not a colour: dstIn keeps
+                        // the child where the shader is opaque. The page's own
+                        // ground is behind it, so the first row dissolves into
+                        // the sheet instead of being cut by it.
+                        return ShaderMask(
+                          shaderCallback: (rect) => const LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [Color(0x00000000), Color(0xFF000000)],
+                            stops: [0.0, 0.03],
+                          ).createShader(rect),
+                          blendMode: BlendMode.dstIn,
+                          child: list,
+                        );
+                      },
                     ),
                   ),
                 ],

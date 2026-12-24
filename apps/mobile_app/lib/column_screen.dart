@@ -1170,8 +1170,14 @@ class _ColumnScreenState extends State<ColumnScreen> {
           bMm: g.bMm,
           hMm: g.hMm,
           bars: g.barCount,
+          // Where the bars go is the design's own distribution, not a count the
+          // painter spreads: a 6-bar column is 3 on each long face, not 4.
+          barsPerFaceB: g.barsPerFaceB,
+          barsPerFaceH: g.barsPerFaceH,
           barDiaMm: g.barDiaMm,
           stirrupDiaMm: g.stirrupDiaMm,
+          linkSpacingMm: g.stirrupEndMm,
+          linkSpacingMidMm: g.stirrupMidMm,
           // The cover is the design's, not this drawing's default: the tie has
           // to sit where the engine put it or the picture is of another column.
           coverMm: design.config.coverMm,

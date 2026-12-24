@@ -249,6 +249,31 @@ class BeamLineScreen extends StatelessWidget {
 
   BeamDesign get design => lineDesign.design;
 
+  /// The bottom layer as the engine lays it out, not as a bare count: the count,
+  /// the diameter, and how many bars stand in a row across this web.
+  ///
+  /// Seven 12 mm bars do not stand in one row across a 250 mm web - the clear
+  /// width inside the links is 176 mm and one row holds four - so the call is
+  /// two rows, and the drawing and the table both read it from here. The link
+  /// diameter is the design's own, because the links are what eat the width.
+  BeamBarLayout get bottomLayout => beamBarLayout(
+    requiredMm2: design.asPosMm2,
+    widthMm: design.widthMm,
+    coverMm: lineDesign.inputs.coverMm,
+    stirrupMm: design.stirrupBarMm,
+    sheetMm: hisBeamBottomMm,
+  );
+
+  BeamBarLayout get topLayout => beamBarLayout(
+    requiredMm2: design.asNegMm2 > design.asMinMm2
+        ? design.asNegMm2
+        : design.asMinMm2,
+    widthMm: design.widthMm,
+    coverMm: lineDesign.inputs.coverMm,
+    stirrupMm: design.stirrupBarMm,
+    sheetMm: hisBeamTopMm,
+  );
+
   /// The bars the design's areas become: bottom and top, one mark each, with
   /// the length taken as the span and no anchorage added yet.
   List<BarChoice> get bars {
@@ -415,6 +440,51 @@ class BeamLineScreen extends StatelessWidget {
             fireLine: d.fireLine,
             designShearKN: d.shearKN,
           ),
+          const SizedBox(height: 10),
+          // The section and the cage, from the rows this line's own schedule
+          // chose: the same BarChoice list the bar table prints, so the picture
+          // and the table cannot carry different bars.
+          Container(
+            height: 300,
+            decoration: BoxDecoration(
+              color: context.palette.card,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: context.palette.hairline),
+            ),
+            padding: const EdgeInsets.all(6),
+            child: BeamSectionDrawing(
+              widthMm: d.widthMm,
+              depthMm: d.depthMm,
+              coverMm: lineDesign.inputs.coverMm,
+              stirrupDiaMm: d.stirrupBarMm,
+              stirrupSpacingMm: d.stirrupSpacingMm,
+              bottom: bottomLayout.counted ? bottomLayout : null,
+              top: topLayout.counted ? topLayout : null,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Container(
+            height: 200,
+            decoration: BoxDecoration(
+              color: context.palette.card,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: context.palette.hairline),
+            ),
+            padding: const EdgeInsets.all(6),
+            child: BeamCage3D(
+              // One span, not the whole line: a cage is drawn for a span, and
+              // the line's own length would print 15.00 m of stirrups for a
+              // beam that is three spans of five.
+              spanMm: line.beams.first.spanM * 1000,
+              widthMm: d.widthMm,
+              depthMm: d.depthMm,
+              coverMm: lineDesign.inputs.coverMm,
+              stirrupDiaMm: d.stirrupBarMm,
+              stirrupSpacingMm: d.stirrupSpacingMm,
+              bottom: bottomLayout.counted ? bottomLayout : null,
+              top: topLayout.counted ? topLayout : null,
+            ),
+          ),
           const SizedBox(height: 6),
           Text(
             'Load on this line: ${lineDesign.slabLoadKNm.toStringAsFixed(1)} kN/m from the panels, '
@@ -514,32 +584,6 @@ class BeamLineScreen extends StatelessWidget {
                 ? '${d.widthMm.toStringAsFixed(0)} x ${d.depthMm.toStringAsFixed(0)} mm'
                 : 'not sized',
           ),
-          // The numbers above say 250 x 600 and 982 mm2; the section says what
-          // that looks like, in the same screen and from the same design. The
-          // drawing was written and tested and lived in its own file, so the
-          // beam - the element the whole app is for - showed a table and no
-          // section. A number a reader cannot see is a number he has to
-          // reconstruct in his head before he can check it.
-          if (d.depthMm > 0)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              // A box near the section's own proportion. The painter fits the
-              // section into whatever it is given, so a wide short box shrinks
-              // a 250 x 500 beam to a stamp in the middle of the row.
-              child: Center(
-                child: SizedBox(
-                  width: 210,
-                  height: 240,
-                  child: BeamSectionDrawing(
-                    widthMm: d.widthMm,
-                    depthMm: d.depthMm,
-                    asBottomMm2: d.asPosMm2,
-                    asTopMm2: d.asNegMm2 < d.asMinMm2 ? d.asMinMm2 : d.asNegMm2,
-                    stirrupMm: d.stirrupBarMm,
-                  ),
-                ),
-              ),
-            ),
           _line(
             context.palette,
             'Design moment',

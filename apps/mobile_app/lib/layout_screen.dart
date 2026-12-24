@@ -428,6 +428,9 @@ class _LayoutScreenState extends State<LayoutScreen> {
       stateWord: stateWord,
       stateColor: stateColor,
       tabs: [tr('PLAN'), tr('COLUMNS'), tr('WHY')],
+      // The plan tab is long and it is read scrolled: a row cut in half by the
+      // tab strip reads as a fault, so the top of the list fades into the page.
+      fadeTop: true,
       tabIndex: _tab,
       onTab: (i) => setState(() => _tab = i),
       children: _tab == 0

@@ -53,6 +53,35 @@ class MColors {
   static const pass = Color(0xFF17794B);
   static const passSoft = Color(0xFFE3F5EC);
 
+  /// Steel.
+  ///
+  /// Its own colour, not the brand and not the accent: a bar means "this is
+  /// steel", and tying it to the app's identity would repaint every bar the day
+  /// the identity changes. Light enough to hold on a black sheet, and darker on
+  /// paper so a bar is not a pale line on white. Two brightnesses, one meaning,
+  /// declared here so no painter carries a copy.
+  static const rebar = Color(0xFF6EA8FF);
+  static const rebarOnPaper = Color(0xFF1E5FD0);
+
+  /// The link round the bar. Not the bar's blue, and not in the yellow family:
+  /// yellow is the app's REVIEW, and a colour that carries a meaning cannot be
+  /// spent on decoration. A dark teal is told from the bar by hue and from a
+  /// verdict by being neither green, amber nor red.
+  static const stirrup = Color(0xFF4F8F88);
+  static const stirrupOnPaper = Color(0xFF2C5C57);
+
+  /// The concrete the steel sits in: a quiet mass, and the face line that is
+  /// the heaviest line on the drawing.
+  ///
+  /// Neutral, with no cast at all. A grey that leans blue reads as navy on a
+  /// black sheet, which is the thing every screen is being moved away from.
+  static const concrete = Color(0xFF2E2E2C);
+  static const concreteEdge = Color(0xFFD5D3CD);
+
+  /// The cover face and the dimension ink.
+  static const coverFace = Color(0xFF7E93A8);
+  static const dimension = Color(0xFFB9C7D4);
+
   // One colour per element type, and nowhere else.
   //
   // Every module drew in the same blue: a slab tile, a beam tile and a footing

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../building_model.dart';
+import 'drawing_ink.dart';
 
 // The building as one solid, drawn from the model.
 //
@@ -76,6 +77,7 @@ class _Model3DState extends State<Model3D> {
               clipBehavior: Clip.antiAlias,
               child: CustomPaint(
                 painter: _ModelPainter(
+                  inkSet: DrawingInk.of(context),
                   model: widget.model,
                   azimuthDeg: _azimuth,
                   elevationDeg: _elevation,
@@ -218,6 +220,7 @@ class _Quad {
 
 class _ModelPainter extends CustomPainter {
   _ModelPainter({
+    required this.inkSet,
     required this.model,
     required this.azimuthDeg,
     required this.elevationDeg,
@@ -231,6 +234,7 @@ class _ModelPainter extends CustomPainter {
     this.headingDeg = 0,
   });
 
+  final DrawingInk inkSet;
   final BuildingModel model;
   final double azimuthDeg, elevationDeg, zoom;
   final int? onlyFloor;
@@ -242,9 +246,12 @@ class _ModelPainter extends CustomPainter {
   // away from it is visibly darker at any camera angle.
   static const _light = _V3(-0.45, -0.55, 0.70);
 
-  static const _colColumn = Color(0xFF8FA3B8);
-  static const _colBeam = Color(0xFFA9BCCC);
-  static const _colSlab = Color(0xFF6F8497);
+  // The three element tones come from the drawing ink, one step apart, so the
+  // model reads on the palette the app is in instead of on a blue-grey of its
+  // own.
+  Color get _colColumn => inkSet.face;
+  Color get _colBeam => inkSet.link;
+  Color get _colSlab => inkSet.dim;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -331,7 +338,7 @@ class _ModelPainter extends CustomPainter {
       canvas.drawPath(
         path,
         Paint()
-          ..color = const Color(0xFF0A141E).withValues(alpha: 0.55)
+          ..color = inkSet.hatch
           ..style = PaintingStyle.stroke
           ..strokeWidth = 0.6,
       );

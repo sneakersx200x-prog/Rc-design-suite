@@ -2,8 +2,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../app_state.dart';
 import '../l10n.dart';
+import 'drawing_ink.dart';
 import 'tokens.dart';
 import '../stirrup_detail.dart';
 
@@ -63,25 +63,30 @@ class TieDetailDrawing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CustomPaint(
-    painter: _TiePainter(tie, barCount, context.palette),
+    painter: _TiePainter(
+      tie,
+      barCount,
+      context.palette,
+      DrawingInk.of(context),
+    ),
     child: const SizedBox.expand(),
   );
 }
 
 class _TiePainter extends CustomPainter {
-  _TiePainter(this.tie, this.bars, this.pal);
+  _TiePainter(this.tie, this.bars, this.pal, this.inkSet);
 
   final StirrupDetail tie;
   final int bars;
   final SheetPalette pal;
+  final DrawingInk inkSet;
 
-  bool get _light => AppState.instance.themeMode == 'light';
-
-  Color get _steel =>
-      _light ? const Color(0xFF8A6410) : const Color(0xFFE0B44A);
-  Color get _hookPen =>
-      _light ? const Color(0xFF6E4E06) : const Color(0xFFF4D488);
-  Color get _bar => _light ? const Color(0xFF1E6FF3) : const Color(0xFF4C9BFF);
+  // The tie is the link, the bars it wraps are the main steel, and the hook is
+  // the same link turned through 135 degrees. Three names, three inks from the
+  // theme: no drawing picks a gold of its own.
+  Color get _steel => inkSet.link;
+  Color get _hookPen => inkSet.text;
+  Color get _bar => inkSet.mainBar;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -383,17 +388,16 @@ class TieSpacingDrawing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CustomPaint(
-    painter: _SpacingPainter(tie, context.palette),
+    painter: _SpacingPainter(tie, context.palette, DrawingInk.of(context)),
     child: const SizedBox.expand(),
   );
 }
 
 class _SpacingPainter extends CustomPainter {
-  _SpacingPainter(this.tie, this.pal);
+  _SpacingPainter(this.tie, this.pal, this.inkSet);
   final StirrupDetail tie;
   final SheetPalette pal;
-
-  bool get _light => AppState.instance.themeMode == 'light';
+  final DrawingInk inkSet;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -424,7 +428,7 @@ class _SpacingPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5
       ..strokeCap = StrokeCap.round
-      ..color = _light ? const Color(0xFF8A6410) : const Color(0xFFE0B44A);
+      ..color = inkSet.link;
 
     // The two confinement zones, shaded so the spacing change is visible before
     // a single number is read.

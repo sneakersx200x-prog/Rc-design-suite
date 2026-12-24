@@ -6,7 +6,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../pile_cap_engine.dart';
-import 'tokens.dart';
+import 'drawing_ink.dart';
 
 class PileCapPlanDrawing extends StatelessWidget {
   const PileCapPlanDrawing({super.key, required this.input});
@@ -15,15 +15,16 @@ class PileCapPlanDrawing extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CustomPaint(
-      painter: _PlanPainter(input),
+      painter: _PlanPainter(input, DrawingInk.of(context)),
       child: const SizedBox.expand(),
     );
   }
 }
 
 class _PlanPainter extends CustomPainter {
-  _PlanPainter(this.i);
+  _PlanPainter(this.i, this.inkSet);
   final PileCapInput i;
+  final DrawingInk inkSet;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -38,17 +39,17 @@ class _PlanPainter extends CustomPainter {
     final ink = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.2
-      ..color = Colors.white.withValues(alpha: 0.85);
+      ..color = inkSet.face;
     final soft = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.8
-      ..color = Colors.white.withValues(alpha: 0.25);
+      ..color = inkSet.hatch;
     final dim = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.9
-      ..color = Colors.white.withValues(alpha: 0.35);
+      ..color = inkSet.dim;
 
-    canvas.drawRect(r, Paint()..color = Colors.white.withValues(alpha: 0.04));
+    canvas.drawRect(r, Paint()..color = inkSet.hatch);
     canvas.drawRect(r, ink);
 
     // Pile grid: hairlines through the centres.
@@ -70,7 +71,7 @@ class _PlanPainter extends CustomPainter {
       i.colB * s,
       i.colH * s,
     );
-    canvas.drawRect(col, Paint()..color = Colors.white.withValues(alpha: 0.07));
+    canvas.drawRect(col, Paint()..color = inkSet.hatch);
     canvas.drawRect(col, ink);
 
     // Piles.
@@ -79,7 +80,7 @@ class _PlanPainter extends CustomPainter {
       canvas.drawCircle(
         c,
         rad,
-        Paint()..color = MColors.blue500.withValues(alpha: 0.18),
+        Paint()..color = inkSet.mainBar.withValues(alpha: 0.18),
       );
       canvas.drawCircle(
         c,
@@ -87,7 +88,7 @@ class _PlanPainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.3
-          ..color = MColors.blue500,
+          ..color = inkSet.mainBar,
       );
     }
 
@@ -117,13 +118,13 @@ class _PlanPainter extends CustomPainter {
     final tp = TextPainter(
       text: TextSpan(
         text: text,
-        style: const TextStyle(
+        style: TextStyle(
           fontFamily: 'Manrope',
-          fontFamilyFallback: ['NotoSansArabic'],
-          fontSize: 9.5,
+          fontFamilyFallback: const ['NotoSansArabic'],
+          fontSize: DrawingInk.tCallout,
           letterSpacing: 0.8,
           fontWeight: FontWeight.w600,
-          color: Color(0xAAFFFFFF),
+          color: inkSet.text,
         ),
       ),
       textDirection: TextDirection.ltr,
