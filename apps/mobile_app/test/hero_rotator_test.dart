@@ -13,12 +13,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:astruct/design/hero_asset.dart';
 
 const _plates = ['a.webp', 'b.webp', 'c.webp'];
-const _grounds = [Color(0xFF070707), Color(0xFF070707), Color(0xFFF8F8F8)];
 
 Widget _host({int start = 0, bool still = false}) {
   final rotator = HeroRotator(
     plates: _plates,
-    grounds: _grounds,
     startIndex: start,
     hold: const Duration(seconds: 5),
     fade: const Duration(milliseconds: 1200),
