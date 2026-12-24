@@ -91,13 +91,20 @@ void main() {
       expect(byMark[mark], closeTo(154.831, 0.001), reason: mark);
     }
     for (final mark in ['Y2', 'Y3']) {
-      expect(byMark[mark], closeTo(155.305, 0.001), reason: mark);
+      // Y2 and Y3 are the two lines that carry seven T12 in their top zone.
+      // The continuous group's cap was six, the count that fits one layer in a
+      // 250 web, so nothing fit and the row printed "0 T0 cont + 7 T16 extra";
+      // the cap is eight now, the same as the bottom and the extra groups take,
+      // and the row carries 7 T12 continuous. The steel that comes out is the
+      // same bars in the same zone at a smaller diameter, which is why the
+      // weight moved from 155.305 to 184.424 rather than the section changing.
+      expect(byMark[mark], closeTo(184.424, 0.001), reason: mark);
     }
     final total = demo.rows.fold<double>(0, (a, r) => a + r.steelKg);
-    expect(total, closeTo(1131.6400, 0.001));
+    expect(total, closeTo(1189.8792, 0.001));
     // And his building is the same set of lines, so the same numbers.
     final his = scheduleForModel(hisProject().model);
     final hisTotal = his.rows.fold<double>(0, (a, r) => a + r.steelKg);
-    expect(hisTotal, closeTo(1131.6400, 0.001));
+    expect(hisTotal, closeTo(1189.8792, 0.001));
   });
 }

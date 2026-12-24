@@ -10,6 +10,8 @@ import 'package:astruct/project_store.dart';
 
 import 'app_frame.dart';
 
+import 'app_frame.dart';
+
 // OPEN is a class of its own. A row that passes its checks but disclaims its
 // model is not CLEAN, is not not-applicable, and is not an empty row. These
 // three cases are the acceptance: an unverified family, a family with a real
@@ -134,6 +136,9 @@ void main() {
       ..setMaterials(fcu: 30, fy: 400);
     await tester.pumpWidget(const MaterialApp(home: FootingScreen()));
     await tester.pumpAndSettle();
+    // The cover entry schedules the project's own save, and a timer still
+    // pending when the test ends fails it. Let it fire before reading the sheet.
+    await tester.pump(const Duration(seconds: 1));
     // Every footing passes its bearing check and none has a verified model, so
     // the family is OPEN. The badge prints the app's one word for that, PARTIAL:
     // an element that disclaims its own model is not a working element. The
