@@ -495,10 +495,20 @@ AggregateFireEffect fireEffectOf(AggregateType kind, AggregateMember member) {
         table: 'جدول ٢-٢٨',
         page: 'ص.٢-٤١',
         variesWithAggregate: true,
-        columnMinLeastDimensionMm: siliceous ? 300 : 250,
+        // 0 is «no number»: the medium-weight row is not transcribed, and the
+        // field is a double. The state below says review, so nothing reads it.
+        columnMinLeastDimensionMm: siliceous
+            ? 300
+            : (kind == AggregateType.mediumWeight ? 0 : 250),
+        state: kind == AggregateType.mediumWeight
+            ? CheckState.review
+            : CheckState.pass,
         text: siliceous
             ? 'الجدول بيفصل تلات صفوف، والسيليسي بيرفع أقل بُعد للعمود لـ ٣٠٠ مم عند ساعتين'
-            : 'الجدول بيفصل تلات صفوف؛ الكربوناتي ومتوسط الوزن أقل بُعد ٢٥٠ مم عند ساعتين',
+            : kind == AggregateType.mediumWeight
+            ? 'الجدول بيفصل تلات صفوف؛ صف الكربوناتي مقروء (٢٥٠ مم عند ساعتين) وصف '
+                  'متوسط الوزن مش مقروء في نسختنا، فمفيش حكم بدل ما ناخد رقمه'
+            : 'الجدول بيفصل تلات صفوف؛ صف الكربوناتي أقل بُعد ٢٥٠ مم عند ساعتين',
       );
     case AggregateMember.wall:
       return const AggregateFireEffect(
@@ -1063,6 +1073,21 @@ ColumnDimensionCheck columnDimensionCheck({
       line:
           'مفيش صف مقروء لـ $fireHours ساعة في ${ColumnDimensionCheck.table}، '
           'فمفيش حكم على بُعد العمود',
+    );
+  }
+  // Three rows, and only two of them are transcribed. Carbonate is 250 at two
+  // hours and siliceous 300; the medium-weight row is not read in our copy, and
+  // `kind == siliceous ? 300 : 250` gave it the carbonate number — a value
+  // present and compared against something that is not its own. It is a REVIEW
+  // until the page says what its row says.
+  if (kind == AggregateType.mediumWeight) {
+    return ColumnDimensionCheck(
+      leastMm: leastMm,
+      requiredMm: 0,
+      pass: true,
+      line:
+          'صف متوسط الوزن في ${ColumnDimensionCheck.table} مش مقروء في نسختنا، '
+          'فمفيش حكم — ومش بناخد رقم الكربوناتي بدله',
     );
   }
   final required = kind == AggregateType.siliceous ? 300.0 : 250.0;

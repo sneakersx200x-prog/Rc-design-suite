@@ -297,4 +297,58 @@ void main() {
       greaterThan(grainShapeOf(AggregateType.siliceous).angularity),
     );
   });
+
+  _mediumWeightTests();
+}
+
+// Table 2-28 prints three rows and only two are transcribed. The medium-weight
+// row used to be given the carbonate number by `kind == siliceous ? 300 : 250`,
+// so a man who picked it got a checked-looking design on a number that belongs
+// to another row. It is a REVIEW until the page says what its row says.
+void _mediumWeightTests() {
+  test('medium weight does not borrow the carbonate 250', () {
+    final r = computeAggregate(
+      const AggregateInputs(
+        nominalMaxMm: 20,
+        kind: AggregateType.mediumWeight,
+        member: AggregateMember.column,
+        smallestFormworkMm: 300,
+        clearSpacingMm: 60,
+        largestBarMm: 16,
+      ),
+    );
+    expect(r.fire.state, CheckState.review);
+    expect(r.fire.columnMinLeastDimensionMm, 0);
+    expect(r.fire.text, contains('متوسط الوزن'));
+  });
+
+  test('the column dimension check refuses to judge medium weight', () {
+    final c = columnDimensionCheck(
+      leastMm: 250,
+      kind: AggregateType.mediumWeight,
+      fireHours: 2,
+    );
+    expect(c.requiredMm, 0);
+    expect(c.pass, isTrue);
+    expect(c.line, contains('مش مقروء'));
+  });
+
+  test('carbonate still gets its own 250 and siliceous its 300', () {
+    expect(
+      columnDimensionCheck(
+        leastMm: 250,
+        kind: AggregateType.carbonate,
+        fireHours: 2,
+      ).requiredMm,
+      250,
+    );
+    expect(
+      columnDimensionCheck(
+        leastMm: 300,
+        kind: AggregateType.siliceous,
+        fireHours: 2,
+      ).requiredMm,
+      300,
+    );
+  });
 }
