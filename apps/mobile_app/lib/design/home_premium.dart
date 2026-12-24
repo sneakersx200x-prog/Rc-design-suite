@@ -897,9 +897,8 @@ class _ProjectCard extends StatelessWidget {
                     label: tr('Open the 3D model'),
                     child: GestureDetector(
                       behavior: HitTestBehavior.opaque,
-                      onTap: () => Navigator.of(context).push(
-                        appRoute<void>((_) => const Model3DScreen()),
-                      ),
+                      onTap: () => Navigator.of(context)
+                          .push(appRoute<void>((_) => const Model3DScreen())),
                       child: Stack(
                         children: [
                           Positioned.fill(
@@ -942,10 +941,7 @@ class _ProjectCard extends StatelessWidget {
                   )
                 : Opacity(
                     opacity: 0.55,
-                    child: const IsoFrame(
-                      showDimensions: false,
-                      compact: true,
-                    ),
+                    child: const IsoFrame(showDimensions: false, compact: true),
                   ),
           ),
         ],
