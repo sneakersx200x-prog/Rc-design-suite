@@ -1,40 +1,74 @@
-# Chapter 4, section 4-2-1: page reads (24 Dec 2026)
+# Chapter 4: page reads (24 Dec 2026)
 
-Source `/tmp/ecp203.pdf`. Page numbers are printed footers read on the page itself.
+Source `/tmp/ecp203.pdf`. Page numbers are printed footers read on the page itself, not arithmetic.
 
 ## Offset correction
 **p.4-1 = PDF 80, so the chapter 4 offset is +79, not +80.** Verified footers: PDF 80 = 4-1,
-PDF 84 = 4-5, PDF 91 = 4-12, PDF 92 = 4-13, PDF 94 = 4-15, PDF 95 = 4-16, PDF 96 = 4-17,
-PDF 125 = 4-46, PDF 126 = 4-47.
+PDF 84 = 4-5, PDF 88 = 4-8, PDF 91 = 4-12, PDF 92 = 4-13, PDF 94 = 4-15, PDF 95 = 4-16,
+PDF 96 = 4-17, PDF 125 = 4-46, PDF 126 = 4-47.
 
-## What each page prints
+## What each page prints (pp.4-2 .. 4-24)
 | page | printed | app number | title on the page |
 |---|---|---|---|
 | 4-1 | 1-4 | 4-1 | اعتبارات عامة |
 | 4-1 | 2-4 | 4-2 | حالة حد المقاومة القصوى (Ultimate Strength Limit State) |
 | 4-1 | 1-2-4 | 4-2-1 | حالة حد المقاومة القصوى لعزوم انحناء أو قوى لامركزية (Ultimate Strength Limit State: Flexure or Eccentric Force) |
 | 4-1 | 1-1-2-4 | 4-2-1-1 | الفروض الأساسية والاعتبارات العامة |
-| 4-5 | 4-2-1-2-4 (palindrome, printed as 4-2-1-2-4) | 4-2-1-2-4 | القطاعات ذات التسليح التوازني (items ب and ج) |
+| 4-2 | — | (4-2-1-1) | no heading: items ب, ج and figure 4-1 |
+| 4-3 | — | (4-2-1-1) | no heading: items 6-8, figures 4-2, 4-3 |
+| 4-4 | 2-1-2-4 | 4-2-1-2 | القطاعات المعرضة لعزوم انحناء — English title «...ed to Flexure» |
+| 4-4 | أ-2-1-2-4 | 4-2-1-2-أ | القطاعات ذات تسليح شد فقط, Eq [4-1] |
+| 4-5 | ب-2-1-2-4 | 4-2-1-2-ب | القطاعات ذات التسليح التوازني |
+| 4-5 | ج-2-1-2-4 | 4-2-1-2-ج | أعلى قيم مسموح بها للعزوم, Eqs [4-3], [4-4], [4-5] |
+| 4-6 | — | (4-2-1-2-ج) | no heading: Table 4-1 |
+| 4-7 | — | (4-2-1-2-ج) | no heading: Table 4-2 and the 20% moment-redistribution conditions |
+| 4-8 | د-2-1-2-4 | 4-2-1-2-د | القطاعات المستطيلة المعرضة لعزوم انحناء ذات تسليح في الشد وفي الضغط, figure 4-5, Eqs [4-6], [4-7] |
+| 4-9 | هـ-2-1-2-4 | 4-2-1-2-هـ | القطاعات على شكل T و L, Eq [4-8] |
+| 4-9 | و-2-1-2-4 | 4-2-1-2-و | القطاعات ذات الأشكال المختلفة عما هوارد بالبندين |
+| 4-10 | ز-2-1-2-4 | 4-2-1-2-ز | القطاعات المعرضة لعزوم انحناء مزدوجة (Biaxial Bending) |
+| 4-10 | ح-2-1-2-4 | 4-2-1-2-ح | الحد الأدنى لصلب التسليح في القطاعات المعرضة لعزوم انحناء, Eq [4-9] |
+| 4-11 | 3-1-2-4 | 4-2-1-3 | القطاعات المعرضة لعزوم انحناء مصحوبة بأحمال ضغط محورية (Sections under Combined Flexure and Axial Compression), Eqs [4-10], [4-11], [4-12-a]..[4-12-c] |
 | 4-12 | 4-1-2-4 | 4-2-1-4 | القطاعات المعرضة لأعمال شد محورية أو عزوم انحناء مصحوبة بأحمال شد محورية |
 | 4-13 | 5-1-2-4 | 4-2-1-5 | القطاعات المعرضة لأحمال ضغط محورية مصحوبة بعزم انحناء مزدوجة حول محوري القطاع |
 | 4-13 | 6-1-2-4 | 4-2-1-6 | الأعمدة من القطاعات المركبة |
 | 4-13 | 1-6-1-2-4 | 4-2-1-6-1 | عام |
+| 4-14 | 2-6-1-2-4 | 4-2-1-6-2 | القطاعات المركبة من صلب محيط لقلب خرساني, Eq [4-13] |
+| 4-14 | 3-6-1-2-4 | 4-2-1-6-3 | القطاعات المركبة ذات قطاعات من صلب داخل قطاع من الخرسانة المسلحة, Eq [4-14], figures 4-7 and 4-7ب |
 | 4-15 | 7-1-2-4 | 4-2-1-7 | القطاعات الخرسانية المفرغة المعرضة لعزوم انحناء مصحوبة بأحمال ضغط محورية (continues on p.4-16) |
 | 4-17 | 2-2-4 | 4-2-2 | حالة حد المقاومة القصوى في القص |
 | 4-17 | 1-2-2-4 | 4-2-2-1 | الكمرات |
 | 4-17 | 1-1-2-2-4 | 4-2-2-1-1 | قوة القص القصوى الاعتبارية في الكمرات |
 | 4-17 | 2-1-2-2-4 | 4-2-2-1-2 | مقاومة القص القصوى الاعتبارية |
+| 4-18 | — | (4-2-2-1-2) | no heading: Eqs [4-25]..[4-28] and Table 4-3 |
+| 4-19 | 3-1-2-2-4 | 4-2-2-1-3 | القيمة الاعتبارية لمقاومة الخرسانة القصوى لإجهاد القص, Table 4-4, Eq [4-29] |
+| 4-20 | — | (4-2-2-1-3) | no heading: figure 4-9 (shear stress distribution in beams) |
+| 4-21 | 4-1-2-2-4 | 4-2-2-1-4 | مقاومة صلب التسليح الجذعي القصوى الاعتبارية للقص في الكمرات, Eqs [4-30], [4-31], [4-32] |
+| 4-21 | 5-1-2-2-4 | 4-2-2-1-5 | التسليح الجذعي في الكمرات |
+| 4-22 | — | (4-2-2-1-5) | no heading: Eqs [4-34]..[4-38] |
+| 4-23 | 6-1-2-2-4 | 4-2-2-1-6 | متطلبات عامة في اختيار وترتيب التسليح الجذعي, Eqs [4-39], [4-40], [4-41] |
+| 4-24 | — | (4-2-2-1-6) | no heading: items ن, ط, ي, ك, figures 4-10, 4-11 |
 | 4-47 | 4-3-2-4 | 4-2-3-4 | إعادة توزيع عزوم اللي للمنشآت غير المحددة إستاتيكيا |
 
-## Two findings
-1. **4-2-1-2-4 exists and the contents list does not carry it.** p.4-5 prints it as a lettered
-   item «ب- 4-2-1-2-4 القطاعات ذات التسليح التوازني» and then «ج- 4-2-1-2-4 أعلى قيم مسموح بها
-   للعزم». Its number is a palindrome, so the reversal rule cannot tell us anything about it.
-2. **A reversal collision inside chapter 4.** The printed string `4-3-2-4` is clause 4-2-3-4 on
+## Findings
+1. **Clause 4-2-1-2 has no numbered sub-clauses: its sub-level is lettered.** Every item prints the
+   parent number in reversed groups with its letter in front — «أ-٢-١-٢-٤» p.4-4, «ب-٢-١-٢-٤» and
+   «ج-٢-١-٢-٤» p.4-5, «د-٢-١-٢-٤» p.4-8, «هـ-٢-١-٢-٤» and «و-٢-١-٢-٤» p.4-9, «ز-٢-١-٢-٤» and
+   «ح-٢-١-٢-٤» p.4-10. Read at 400-600 dpi. The code's own body uses the same address:
+   «(٤-٢-١-٢-ج)» on p.4-5, «(٤-٢-١-٢-...)» on p.4-8.
+2. **Correction to this file's own earlier claim.** The first version of this table said «4-2-1-2-4
+   exists on p.4-5». That was wrong, and it was read at 180 dpi: the item letter (ب, ج) was taken for
+   a digit and the four-group number for a five-group one. There is no printed 4-2-1-2-4, and no
+   printed 4-2-1-2-1 either — that one is «أ-٢-١-٢-٤» on p.4-4.
+3. **The minimum-steel rule is under ح, not ج.** It sits on p.4-10 with Eq [4-9] (μ_min = 0.225√f_cu/f_y
+   ≥ 1.1/f_y, and the 0.25% / 0.15% / 0.18% floors). ج on p.4-5 is «أعلى قيم مسموح بها للعزوم».
+4. **The chapter 4 contents list does not carry the lettered level at all** — which is why the level
+   looked missing rather than lettered. Every page number the list gives for pp.4-1..4-24 matched the
+   footer read on the page.
+5. **A reversal collision inside chapter 4.** The printed string `4-3-2-4` is clause 4-2-3-4 on
    p.4-47, and the printed string `4-2-3-4` is clause 4-3-2-4 on p.4-70 (crack-limit exemption).
-   Two different clauses whose printed numbers are each other's reversal. Reading the number
-   alone cannot tell them apart; the subject on the page can.
+   Two different clauses whose printed numbers are each other's reversal. Reading the number alone
+   cannot tell them apart; the subject on the page can. Written as a rule in `clause-index-README.md`.
 
 ## Still unread
-p.4-2 .. p.4-4 middles, p.4-6 .. p.4-11, p.4-14, p.4-18 .. p.4-24. Their headings are taken from
-the contents list and have not been checked against the page.
+p.4-25 (4-2-2-1-7 D-Regions, 4-2-2-2, 4-2-2-3) and p.4-26 onward. p.4-24 ends inside 4-2-2-1-6, so
+4-2-2-1-7 cannot sit before p.4-25 — but the D-Regions heading itself has not been read yet.

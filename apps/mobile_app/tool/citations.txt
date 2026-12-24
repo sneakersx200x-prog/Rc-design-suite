@@ -950,8 +950,37 @@ footer and stands.
 Eccentric Force») and 1-1-2-4 (= 4-2-1-1). 4-2-1-4 p.4-12, 4-2-1-5 p.4-13, 4-2-1-6 and
 4-2-1-6-1 p.4-13, 4-2-1-7 p.4-15. 4-2-2, 4-2-2-1, 4-2-2-1-1 and 4-2-2-1-2 all print on p.4-17.
 4-2-3-4 «إعادة توزيع عزوم اللي للمنشآت غير المحددة إستاتيكيا» prints as 4-3-2-4 on p.4-47.
-4-2-1-2-4 EXISTS on p.4-5 as «القطاعات ذات التسليح التوازني» with items ب and ج; the chapter 4
-contents list does not carry it, so it is a level the list does not reach, not a missing clause.
+CORRECTION 24 Dec 14:05 EET - SUPERSEDES the two lines that stood here ("4-2-1-2-4 EXISTS on
+p.4-5 ..."). That reading was mine and it was wrong: it was taken at 180 dpi and it read the item
+LETTER as a digit. Re-read at 400 and 600 dpi (crops /tmp/v203b/q85, u85, q90, u90, u90b, s88, t84,
+q89): the headings print the ITEM LETTER FIRST and then the PARENT number in reversed group order -
+FOUR groups, not five.
+  p.4-4  «٢-١-٢-٤ القطاعات المعرضة لعزوم انحناء» (English title "...ed to Flexure")  = clause 4-2-1-2
+  p.4-4  «أ-٢-١-٢-٤ القطاعات ذات تسليح شد فقط» + Eq [4-1]            = 4-2-1-2 item أ
+  p.4-5  «ب-٢-١-٢-٤ القطاعات ذات التسليح التوازني»                    = 4-2-1-2 item ب
+  p.4-5  «ج-٢-١-٢-٤ أعلى قيم مسموح بها للعزوم ...» Eqs [4-3]..[4-5]  = 4-2-1-2 item ج
+  p.4-6  Table 4-1, p.4-7 Table 4-2 (inside item ج)
+  p.4-8  «د-٢-١-٢-٤ القطاعات المستطيلة المعرضة لعزوم انحناء ذات تسليح في الشد وفي الضغط» Eqs [4-6],[4-7]
+  p.4-9  «هـ-٢-١-٢-٤» T and L sections, Eq [4-8]
+  p.4-9  «و-٢-١-٢-٤ القطاعات ذات الأشكال المختلفة عما هوارد بالبندين»
+  p.4-10 «ز-٢-١-٢-٤ القطاعات المعرضة لعزوم انحناء مزدوجة (Biaxial Bending)»
+  p.4-10 «ح-٢-١-٢-٤ الحد الأدنى لصلب التسليح في القطاعات المعرضة لعزوم انحناء» + Eq [4-9]
+The code's own body settles the scheme: p.4-5 prints «وبالبند (٤-٢-١-٢-ج) الخاص بالنسبة الدنيا لصلب
+التسليح ... البند (٤-٢-١-٢-ج)», and p.4-8 prints «الحدود القصوى المذكورة في البند السابق (٤-٢-١-٢-...)».
+Four groups plus the letter. So the address is 4-2-1-2 + letter, and the sub-level of this clause is
+LETTERED, not numbered.
+CONSEQUENCE: no printed 4-2-1-2-4 and no printed 4-2-1-2-1 exist. Both were lettered items. The app's
+five-group readings are the error:
+  beam_guide.dart:56  «عناوين ص.٤-٩ و٤-١٠ بتطبع خمس مجموعات وبعدها حرف (٤-٢-١-٢-٤-ح)» - the pages say
+    otherwise: pp.4-9 and 4-10 print four groups with the letter in front (read at 600 dpi).
+  beam_guide.dart:100/101/498/518/520  «٤-٢-١-٢-٤-ج ص.٤-١٠» for the minimum-steel rule: right page,
+    wrong letter, one group too many. That rule is item ح on p.4-10 (Eq [4-9]); ج on p.4-5 is «أعلى
+    قيم مسموح بها للعزوم». Correct citation: 4-2-1-2 item ح, p.4-10.
+  beam_guide.dart:531  «٤-٢-١-٢-٦» in beamGuideNotRead - no such number; name the item by its letter.
+  wall_guide.dart:428 cites 4-2-1-2-ج and 4-2-1-2-4-ج for the minimum longitudinal and transverse
+    steel; the first is right in form, the second does not exist (drop the 4 and keep the letter).
+The clause's letters run أ, ب, ج, د, هـ, و, ز, ح across pp.4-4..4-10, and the chapter 4 contents list
+does not carry the lettered level at all - which is why the level looked missing.
 REVERSAL COLLISION: printed 4-3-2-4 = clause 4-2-3-4 p.4-47, and printed 4-2-3-4 = clause 4-3-2-4
 p.4-70 (crack-limit exemption). The two clauses' printed numbers are each other's reversal, so a
 number alone cannot identify either; the subject on the page can.
