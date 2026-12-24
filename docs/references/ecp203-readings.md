@@ -312,11 +312,16 @@ is the condition that lets the shape be called T or L at all.
 
 ## 6-3-1-10, printed 6-39, PDF 230, offset +191
 
-Heading as printed: «٦-٣-١-١٠ النسبة الدنيا للتسليح الرئيسى». The body is one line:
-«لا تقل نسبة التسليح … بالكمرة عما هو مذكور بالبند (…)». The digits of the clause
-it points at are not legible in this scan at this resolution, and they are left
-unread rather than guessed. The heading and the rule are clear; the cross-reference
-needs a second pass at higher resolution.
+Heading as printed: «٦-٣-١-١٠ النسبة الدنيا للتسليح الرئيسى». The body is one line,
+and at 400 dpi on PDF 230 it reads:
+
+> لا تقل نسبة التسليح بالكمرة عما هو مذكور بالبند (٤-٢-١-٢-٤-ج).
+
+**This was recorded as unread when the batch was written, and it is read now.** At
+120 dpi the digits closed up; at 400 dpi the cross-reference is legible and it is
+**4-2-1-2-4-ج**, the minimum-steel clause for sections in bending, recorded in the
+sixth batch below. The beam clause carries no number of its own: its rule is that
+clause's.
 
 ## 6-5-1, printed 6-58, PDF 249, offset +191
 
@@ -537,13 +542,81 @@ agent who owns it.
 | 6-8-3-7 | 6-93 | مش مطبّق | `wall_guide.dart` مسجّله `missing` |
 | 6-3-1-7 | 6-37 | مطبّق | — |
 | 6-3-1-9 | 6-39 | مطبّق | البنود ١-٦ في `beam_engine.dart`؛ بند ٢ موقوف على سمك البلاطة، وبيقول كده |
-| 6-3-1-10 | 6-39 | مطبّق | القاعدة في `beam_engine.dart:498`؛ الرقم اللي البند بيشير ليه لسه غير مقروء |
+| 6-3-1-10 | 6-39 | جزء | البند بيحيل على 4-2-1-2-4-ج (اتقرا على 400 dpi)؛ والقاعدة مطبقة على عرض الجذع مش عرض الجناح |
 | 6-5-1 | 6-58 | جزء | سمك ١٢٠ مم مطبّق؛ بند ٣ (٢٫٥٪ من الأحمال الرأسية) مش في الكود |
 | 6-5-3 | 6-63 | مش مطبّق | المحرك بيرفض الفئة بـREVIEW ومبيحسبش حاجة |
 | 6-2-1-3-2 | 6-7 و 6-8 | مطبّق | — |
 | 6-2-1-3-4 | 6-9 | مش مطبّق | في البلاطات: السقف ٢٥٠ مم مش ٢٠٠ (`slab_two_way.dart:253`)، ومفيش ربع ولا خمسة أسياخ. وفي القواعد: الاستشهاد موجود كافتراض |
+| 4-2-1-2-4-ج | 4-10 | جزء | `beam_engine.dart:498` بيطبّق [4-9] على عرض الجذع، والبند بيقول T و L بعرض الجناح؛ وزيادة ٣٠٪ وتوزيع ثلث التسليح في الشفة مش في الكود |
 | 6-7-1 | 6-69 | جزء | النسبة و٥ أسياخ/م مطبّقين؛ ربع الرئيسي مش مطبّق؛ وقاعدة ٠٫١٠٪ / ٢٠٪ مش بتتفحص لوحدها |
 
-**ثمانية مطبّق، ستة جزء، خمسة مش مطبّق (٨ · ٦ · ٥).** والأربعة اللي محتاجين شغل تصميم مش استشهاد:
+**سبعة مطبّق، ثمانية جزء، خمسة مش مطبّق (٧ · ٨ · ٥).** خمسة محتاجين شغل تصميم مش استشهاد:
 ربع 6-2-1-3-4-أ في القواعد، وسقف ٢٠٠ مم في البلاطات، واشتراطات كمرات وأعمدة
-المطاولية الكافية، والـ٢٫٥٪ في 6-5-1.
+المطاولية الكافية، والـ٢٫٥٪ في 6-5-1، وأدنى تسليح للكمرة على عرض الجناح لا عرض الجذع.
+
+---
+
+# Sixth batch: the minimum steel of a beam, and the clause it points at
+
+| clause | printed | PDF | offset |
+| --- | --- | --- | --- |
+| 4-2-1-2-4-ج | 4-10 | 90 | +80 |
+
+## 4-2-1-2-4-ج, printed 4-10, PDF 90, offset +80
+
+Heading as printed: «٤-٢-١-٢-٤-ج الحد الأدنى لصلب التسليح فى القطاعات المعرضة
+لعزوم انحناء». Item 1:
+
+> ١. للتحكم فى تشرخ العناصر المعرضة للعزوم والمزودة بتسليح ناشئ الشد وكذلك لضمان
+> مطاولية كافية بها، يشترط للحالات التى تكون نسبة التسليح المحسوبة لمقاومة عزوم
+> الانحناء طبقا للبند (٤-٢-١-٢-٤-أ) أقل من (٤-٩) أن تؤخذ أدنى نسبة تسليح فى القطاع
+> تزيد بمقدار ٣٠٪ عن تلك النسبة المحسوبة، وبشرط ألا تتعدى تلك النسبة بعد الزيادة
+> القيمة المعطاة فى المعادلة (٤-٩).
+>
+> A_s,min = 0.225 √f_cu / f_y ≥ 1.1 / f_y      Eq. [4-9]
+>
+> وعلى ألا تقل نسبة تسليح القطاع لتلك الحالات عن القيم التالية:
+> ◆ فى حالة إستخدام الصلب الطرى العادى لا تقل نسبة التسليح عن ٠.٢٥ % من مساحة
+> القطاع الخرسانى الفعلى (A_c).
+> ◆ فى حالة إستخدام الصلب ذو النتوءات عالى المقاومة لا تقل نسبة التسليح من مساحة
+> القطاع الخرسانى الفعلى (A_c) عن القيم التالية:
+> • ٠.١٥ % … فى حالة f_cu ≤ 30 N/mm²
+> • ٠.١٨ % … فى حالة f_cu ≥ 40 N/mm²
+> • تؤخذ النسبة من العلاقة الخطية للنسب السابقة فى حالة 30 < f_cu < 40 N/mm²
+>
+> **مع ملاحظة أنه فى حالة القطاعات بشكل T و L، يتم حساب الحد الأدنى لصلب التسليح
+> باستخدام عرض الجناح.**
+
+Item 2, on the same page:
+
+> ٢. فى حالة وقوع شفة القطاع على شكل حرف T ناحية الشد يجوز توزيع جزء من أسياخ
+> التسليح بما لا يتجاوز ثلث مساحة التسليح الرئيسى فى العرض الفعال للشفة طبقا للبند
+> (٦-٣-١-٨) من هذا الكود أو عرض يساوى ٠.١٠ البحر الخالص للكمرة أيهما أقل. وفى هذه
+> الحالة يلزم حساب وتوافر التسليح العرضى اللازم لنقل قوى القص الناشئة عن وضع أسياخ
+> التسليح خارج الجدع.
+
+Item 3 sends the slab minimums to 6-2-1-3-1 for one-way and to 6-2-1-3-4-ج for
+two-way.
+
+## The beam engine against this clause
+
+`apps/mobile_app/lib/beam_engine.dart:498`:
+
+```dart
+final asMinTotalMm2 = maxOf2(0.225 * sqrtOf(fcu) / fy, 1.1 / fy) * width * dB;
+```
+
+The two terms of Eq [4-9] are there and they are right. **`width` is the web
+width.** The clause's own note says a T or L section takes its minimum on the
+flange width, and the same file already computes the flange width `bf` at line
+541 for the flexural check and does not use it here. So a T beam's minimum is
+short by the ratio of the flange to the web, and a beam that passes this minimum
+has not met the clause.
+
+Two more rules are absent: the 30 % increase over the calculated ratio where that
+ratio falls below Eq [4-9], and item 2's permission to place up to a third of the
+main steel in the flange, which carries a transverse-steel obligation with it. So
+the verdict is **part**: the equation is applied, on the wrong width, and two of
+the clause's rules are not there at all.
+
+`beam_engine.dart` is not edited here.
