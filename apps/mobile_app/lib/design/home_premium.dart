@@ -1114,7 +1114,22 @@ class _GuideTile extends StatelessWidget {
     final p = context.palette;
     return GestureDetector(
       onTap: () => Navigator.of(context).push(
-        appRoute<void>((_) => const GuideStepsScreen()),
+        appRoute<void>(
+          (_) => GuideStepsScreen(
+            title: tr('The design guide'),
+            subtitle: tr(
+              'ECP 203/2025 · every step, its clause and its page',
+            ),
+            // The steps are the four guides the app already carries, read
+            // through the functions that build them - not a list written here.
+            steps: [
+              ...beamGuideStepData(),
+              ...columnGuideStepData(),
+              ...footingGuideStepData(),
+              ...capGuideStepData(),
+            ],
+          ),
+        ),
       ),
       behavior: HitTestBehavior.opaque,
       child: Container(
