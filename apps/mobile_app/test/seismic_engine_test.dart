@@ -566,7 +566,7 @@ void main() {
         expect(d.srss, closeTo(math.sqrt(100 * 100 + 50 * 50), 1e-9));
         expect(d.thirtyPercent, closeTo(115, 1e-9));
         expect(d.combined, closeTo(115, 1e-9));
-        expect(d.governs, contains('٠.٣٠'));
+        expect(d.governs, contains('0.30'));
         final e = SeismicActions.combineDirections(xKN: 100, yKN: 90);
         expect(e.combined, closeTo(e.srss, 1e-9));
       },
@@ -703,8 +703,8 @@ void main() {
       expect(r.status, SeismicStatus.computed, reason: r.gates.join('\n'));
       expect(r.values!.zone, '3,2');
       expect(r.values!.agG, closeTo(0.15, 1e-9));
-      expect(r.notes.join(' '), contains('٣،٢'));
-      expect(r.notes.join(' '), contains('٨-٤-١-٤'));
+      expect(r.notes.join(' '), contains('3،2'));
+      expect(r.notes.join(' '), contains('8-4-1-4'));
     });
 
     test('شمال سيناء is the same row, and the same answer', () {
@@ -723,7 +723,7 @@ void main() {
     test('a one-zone place still takes the table over a typed a_g', () {
       final r = SeismicActions.run(cairo(place: 'القاهرة', agG: 0.30));
       expect(r.values!.agG, closeTo(0.15, 1e-9));
-      expect(r.notes.join(' '), isNot(contains('٣،٢')));
+      expect(r.notes.join(' '), isNot(contains('3،2')));
     });
   });
 }

@@ -35,7 +35,7 @@ const double kSeismicHeaderToField = 28.0;
 /// colour and must not become it - the reader has set the olive to mean "this
 /// is what I have selected", so a warning painted olive would say the opposite
 /// of what it means. The box stays grey and quiet; the mark is the red.
-const Color kCaveatMark = Color(0xFFD0453B);
+const Color kCaveatMark = Color(0xFFE25348);
 
 /// The blank between one section's last row and the next section's header.
 /// Tuned against the measured row height so that a section holding one field
@@ -1145,7 +1145,7 @@ class _GateRow extends StatelessWidget {
           ),
           const SizedBox(height: 3),
           Text(
-            gate.message,
+            ltrRefs(gate.message),
             style: style.meta.copyWith(
               fontFamily: 'Manrope',
               fontFamilyFallback: const ['NotoSansArabic'],
@@ -2013,7 +2013,7 @@ class _RWarning extends StatelessWidget {
           Row(
             children: [
               Text(
-                'R = ${(r ?? 0).toStringAsFixed(2)}',
+                sym('R = ${(r ?? 0).toStringAsFixed(2)}'),
                 style: style.value.copyWith(
                   fontFamily: 'Manrope',
                   fontSize: 20,
@@ -2027,8 +2027,11 @@ class _RWarning extends StatelessWidget {
                       ? tr('the grade and its detailing agree')
                       : tr('{0}: {1} of {2} requirements met')
                           .replaceAll('{0}', gradeWord)
-                          .replaceAll('{1}', '${detailingCount(level).applied}')
-                          .replaceAll('{2}', '${detailingCount(level).all}'),
+                          .replaceAll(
+                            '{1}',
+                            sym('${detailingCount(level).applied}'),
+                          )
+                          .replaceAll('{2}', sym('${detailingCount(level).all}')),
                   style: style.meta.copyWith(
                     fontFamily: 'Manrope',
                     fontFamilyFallback: const ['NotoSansArabic'],
@@ -2042,7 +2045,7 @@ class _RWarning extends StatelessWidget {
           if (reason.isNotEmpty) ...[
             const SizedBox(height: 6),
             Text(
-              reason,
+              ltrRefs(reason),
               style: style.meta.copyWith(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: const ['NotoSansArabic'],
@@ -2130,7 +2133,10 @@ class _OpenItemsLine extends StatelessWidget {
       child: Text(
         open == 0
             ? tr('Every item of this grade is applied in this build.')
-            : trf('{0} of {1} items are still open.', ['$open', '$all']),
+            : trf('{0} of {1} items are still open.', [
+                sym('$open'),
+                sym('$all'),
+              ]),
         style: TextStyle(
           fontFamily: 'Manrope',
           fontFamilyFallback: const ['NotoSansArabic'],

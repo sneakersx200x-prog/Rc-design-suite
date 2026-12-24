@@ -88,7 +88,7 @@ void main() {
 
     // The page must carry the number and the sentence, not just the number.
     expect(find.text('R = 4.25'), findsWidgets);
-    expect(find.textContaining('٨٥٪ من قيمة المطاولية المحدودة'), findsWidgets);
+    expect(find.textContaining('85٪ من قيمة المطاولية المحدودة'), findsWidgets);
     expect(find.text('مش منفّذ'), findsWidgets);
     expect(find.text('مطبّق'), findsWidgets);
 

@@ -4,9 +4,9 @@
 // ECP 203-2025 6-8-2-1, printed p.6-81: the grade is not a claim the engineer
 // makes about his intentions, it is a statement about detailing that exists.
 // "تنقسم الإطارات المقاومة للزلازل إلى إطارات ذات مطاولية محدودة وإطارات ذات
-// مطاولية كافية طبقاً للاشتراطات الواردة في كل من البند ٦-٨-٢-٢ ... والبند
-// ٦-٨-٢-٣ ... ويتم تحديد معامل تعديل ردود الأفعال (R) لكل منها طبقاً للكود
-// المصري لحساب الأحمال على المنشآت (كود رقم ٢٠١ وتعديلاته)" - and a frame that
+// مطاولية كافية طبقاً للاشتراطات الواردة في كل من البند 6-8-2-2 ... والبند
+// 6-8-2-3 ... ويتم تحديد معامل تعديل ردود الأفعال (R) لكل منها طبقاً للكود
+// المصري لحساب الأحمال على المنشآت (كود رقم 201 وتعديلاته)" - and a frame that
 // does not comply with 6-8-2-2 takes 85 % of the limited value.
 //
 // Table (8-8) of ECP 201, printed p.155: 7.0 for a frame of adequate ductility,
@@ -30,6 +30,30 @@
 // nobody has to remember to move it.
 
 import 'seismic_engine.dart';
+
+/// Table (8-8) of ECP 201, printed p.155: the response factor a grade earns when
+/// its detailing exists in the build. 6-8-2-1 p.6-81 then gives a frame that
+/// does not comply with 6-8-2-2 85 % of the limited value.
+///
+/// The page prints the equation these constants make, never a retyped result: a
+/// reader who multiplies what the page shows gets the number beside it, and the
+/// day one of these changes the sentence changes with it. `responseFactor` reads
+/// the same three, so the number on the page and the number in the calculation
+/// cannot drift apart.
+const double kAdequateResponseFactor = 7.0;
+const double kLimitedResponseFactor = 5.0;
+const double kUngradedFactor = 0.85;
+const double kUngradedResponseFactor =
+    kLimitedResponseFactor * kUngradedFactor;
+
+/// A number, an equation or a reference as one left-to-right run.
+///
+/// Inside an Arabic sentence bidi puts the segments of "5.0 × 0.85 = 4.25" in
+/// the opposite order, and the page then shows a multiplication that does not
+/// work: the reader saw exactly that, and read 0.80 where the sentence said 5.0.
+/// The isolate is the same mark `sym` in l10n.dart puts on a symbol, kept here
+/// so the engine does not import the app's string table.
+String _ltr(String s) => '\u2068$s\u2069';
 
 /// How much of one requirement of a grade this build carries.
 enum DetailingState { applied, partial, missing }
@@ -112,14 +136,14 @@ const DetailingClause limitedBeamClause = DetailingClause(
     ),
     DetailingItem(
       item: 'د',
-      text: 'أول كانة ≤ ٥٠ مم، والمسافة في المنطقة الحرجة ≤ الأصغر من \u2066h/4\u2069 و\u20668d_b\u2069 و\u206624d_s\u2069 و٢٠٠ مم',
+      text: 'أول كانة ≤ 50 مم، والمسافة في المنطقة الحرجة ≤ الأصغر من \u2066h/4\u2069 و\u20668d_b\u2069 و\u206624d_s\u2069 و200 مم',
       state: DetailingState.applied,
       where: 'beam_engine.dart:357 seismicStirrupLimits',
       note: 'بتتحسب للكمرة اللي المشروع بيقول إنها جزء من إطار زلزالي.',
     ),
     DetailingItem(
       item: 'هـ',
-      text: 'المسافة في باقي الطول ≤ نصف العمق أو ٢٠٠ مم',
+      text: 'المسافة في باقي الطول ≤ نصف العمق أو 200 مم',
       state: DetailingState.applied,
       where: 'beam_engine.dart:357 seismicStirrupLimits',
     ),
@@ -135,12 +159,12 @@ const DetailingClause limitedColumnClause = DetailingClause(
   items: [
     DetailingItem(
       item: 'أ',
-      text: 'المسافة بين الكانات في المناطق الحرجة ≤ s_o: ٨\u2066d_b\u2069 لصلب ٤٢٠ '
-          'أو ٦\u2066d_b\u2069 لصلب ٥٠٠، و٢٤\u2066d\u2069 الكانة، ونصف أصغر بعد، و١٥٠ مم',
+      text: 'المسافة بين الكانات في المناطق الحرجة ≤ s_o: 8\u2066d_b\u2069 لصلب 420 '
+          'أو 6\u2066d_b\u2069 لصلب 500، و24\u2066d\u2069 الكانة، ونصف أصغر بعد، و150 مم',
       state: DetailingState.partial,
       where: 'frame_joint_checks.dart · portal_frame_engine.dart '
           '_limitedColumnChecks',
-      note: 'الـ٤٢٠ والـ٥٠٠ في الصفحة إجهادات خضوع مش أطوال. الفحص بيتحسب على '
+      note: 'الـ420 والـ500 في الصفحة إجهادات خضوع مش أطوال. الفحص بيتحسب على '
           'الإطار المفرد: s_o والمسافة المدخلة، ومدخل ناقص = مش محسوب. '
           'محرك الأعمدة نفسه لسه من غير تفصيل زلزالي.',
     ),
@@ -156,19 +180,19 @@ const DetailingClause adequateBeamClause = DetailingClause(
   items: [
     DetailingItem(
       item: 'أ',
-      text: 'عرض الكمرة ≥ ٠٫٣٠ من عمقها وبحد أدنى ٢٥٠ مم',
+      text: 'عرض الكمرة ≥ 0.30 من عمقها وبحد أدنى 250 مم',
       state: DetailingState.missing,
-      note: 'الـ٣٠٠ مم اللي على شيت الكمرة بتاعة العمود في ٦-٨-٢-٤ (أ)؛ '
-          'الكمرة بتطلب ٢٥٠ مم، والمحرك مش بيتحقق من ولا واحد من الرقمين.',
+      note: 'الـ300 مم اللي على شيت الكمرة بتاعة العمود في 6-8-2-4 (أ)؛ '
+          'الكمرة بتطلب 250 مم، والمحرك مش بيتحقق من ولا واحد من الرقمين.',
     ),
     DetailingItem(
       item: 'ب',
-      text: 'الموجب عند وجه الركيزة ≥ ٥٠٪ من السالب، وفي البحر ≥ ربع أكبر مقاومة',
+      text: 'الموجب عند وجه الركيزة ≥ 50٪ من السالب، وفي البحر ≥ ربع أكبر مقاومة',
       state: DetailingState.missing,
     ),
     DetailingItem(
       item: 'ج',
-      text: 'كل الوصلات وصلات شد، وكانات مغلقة، والمسافة ≤ ربع العمق أو ١٠٠ مم، وممنوعة في الوصلة والمنطقة الحرجة',
+      text: 'كل الوصلات وصلات شد، وكانات مغلقة، والمسافة ≤ ربع العمق أو 100 مم، وممنوعة في الوصلة والمنطقة الحرجة',
       state: DetailingState.missing,
     ),
     DetailingItem(
@@ -179,15 +203,15 @@ const DetailingClause adequateBeamClause = DetailingClause(
     ),
     DetailingItem(
       item: 'هـ',
-      text: 'المسافة في المنطقة الحرجة ≤ الأصغر من \u2066h/4\u2069 و\u20668d_b\u2069 و\u206624d_s\u2069 و١٥٠ مم',
+      text: 'المسافة في المنطقة الحرجة ≤ الأصغر من \u2066h/4\u2069 و\u20668d_b\u2069 و\u206624d_s\u2069 و150 مم',
       state: DetailingState.partial,
       where: 'beam_engine.dart:357 seismicStirrupLimits',
-      note: 'نفس الأربع حدود بتتحسب، بس الرابع ٢٠٠ مم: المحرك شايل سقف '
+      note: 'نفس الأربع حدود بتتحسب، بس الرابع 200 مم: المحرك شايل سقف '
           'الدرجة المحدودة على كمرة كافية.',
     ),
     DetailingItem(
       item: 'و',
-      text: 'المسافة في باقي الطول ≤ نصف العمق أو ٢٠٠ مم',
+      text: 'المسافة في باقي الطول ≤ نصف العمق أو 200 مم',
       state: DetailingState.applied,
       where: 'beam_engine.dart:357 seismicStirrupLimits',
     ),
@@ -196,9 +220,9 @@ const DetailingClause adequateBeamClause = DetailingClause(
 
 /// 6-8-2-3-2, printed 6-87: the columns of a frame of adequate ductility.
 ///
-/// The number is written ٦-٨-٢-٣-٢ in the print, whose Arabic-Indic digits run
+/// The number is written 6-8-2-3-2 in the print, whose Arabic-Indic digits run
 /// right to left on the line: read in visual order the heading looks like
-/// ٢-٣-٢-٨-٦, and the first transcription of it came out as 6-8-2-4, a clause
+/// 2-3-2-8-6, and the first transcription of it came out as 6-8-2-4, a clause
 /// the chapter does not have. 6-8-2-3 runs from printed 6-86 to 6-89, and 6-8-3
 /// (shear walls) starts on 6-90. The items below are the ones read on 6-87;
 /// the clause carries more on 6-88, which are not transcribed yet.
@@ -209,7 +233,7 @@ const DetailingClause adequateColumnClause = DetailingClause(
   items: [
     DetailingItem(
       item: 'أ',
-      text: 'أصغر بعد ≥ ٣٠٠ مم، ونسبة الأصغر إلى الأكبر ≥ ٠٫٤٠',
+      text: 'أصغر بعد ≥ 300 مم، ونسبة الأصغر إلى الأكبر ≥ 0.40',
       state: DetailingState.partial,
       where: 'dxf/column_dxf.dart:646, report/shop_sheets.dart:1801',
       note: 'الرقمين بيتطبعوا على شيت العمود وجنبهم OK أو REVIEW، ومفيش '
@@ -217,18 +241,18 @@ const DetailingClause adequateColumnClause = DetailingClause(
     ),
     DetailingItem(
       item: 'ب',
-      text: 'بعد العمود في اتجاه الكمرة ≥ ٢٠ مثل قطر أكبر سيخ ممتد عبر الوصلة',
+      text: 'بعد العمود في اتجاه الكمرة ≥ 20 مثل قطر أكبر سيخ ممتد عبر الوصلة',
       state: DetailingState.partial,
       where: 'frame_joint_checks.dart · portal_frame_engine.dart _jointChecks',
-      note: 'بيتحسب على الإطار المفرد: بعد العمود مقابل ٢٠ × قطر السيخ، '
+      note: 'بيتحسب على الإطار المفرد: بعد العمود مقابل 20 × قطر السيخ، '
           'وإطار بيقع بيسقط في الحكم. أعمدة المبنى نفسها لسه من غير الفحص ده.',
     ),
     DetailingItem(
       item: 'ج',
-      text: '\u2066ΣM_c ≥ 1.2 ΣM_g\u2069 حيث الضغط المحوري > ٠٫٠٤ \u2066A_g f_cu\u2069',
+      text: '\u2066ΣM_c ≥ 1.2 ΣM_g\u2069 حيث الضغط المحوري > 0.04 \u2066A_g f_cu\u2069',
       state: DetailingState.partial,
       where: 'frame_joint_checks.dart · portal_frame_engine.dart _jointChecks',
-      note: 'الدالة بتتنادى من مسار الإطار: ΣM_c مقابل ١٫٢ ΣM_g على وصلة '
+      note: 'الدالة بتتنادى من مسار الإطار: ΣM_c مقابل 1.2 ΣM_g على وصلة '
           'الإطار المفرد، والرقمين بيتطبعوا على الشاشة، وإطار بيقع بيسقط في '
           'الحكم. اللي لسه مش موجود: نفس الفحص على أعمدة المبنى، لأن مجموع '
           'مقاومة الأعمدة فوق وتحت كل وصلة مش محسوب في موديل المبنى.',
@@ -277,10 +301,20 @@ String detailingReason(DuctilityLevel level) {
   final clauses = detailingClauses(level).map((c) => c.clause).join(' و');
   if (detailingMet(level)) {
     return 'كل اشتراطات $clauses محققة في هذه النسخة، فـ R بياخد قيمته من '
-        'جدول (٨-٨) على ص١٥٥.';
+        'جدول (8-8) على ص155.';
   }
   final c = detailingCount(level);
-  return 'R = 4.25: البند ٦-٨-٢-١ بيربط R بالالتزام باشتراطات $clauses، و'
-      '${c.applied} من ${c.all} مطبّق في البرنامج، فالالتزام مش موجود، واللي '
-      'ماحققش ٦-٨-٢-٢ بياخد ٨٥٪ من قيمة المطاولية المحدودة (٥٫٠ × ٠٫٨٥ = ٤٫٢٥).';
+  final percent = _ltr('${(kUngradedFactor * 100).toStringAsFixed(0)}٪');
+  final equation = _ltr(
+    '${kLimitedResponseFactor.toStringAsFixed(1)} × '
+    '${kUngradedFactor.toStringAsFixed(2)} = '
+    '${kUngradedResponseFactor.toStringAsFixed(2)}',
+  );
+  // The reason does not open with the number: the box and the card both print
+  // "R = 4.25" on their own line above it, and a sentence that starts by
+  // repeating it reads as a second, different R.
+  return 'البند 6-8-2-1 بيربط R بالالتزام باشتراطات $clauses، و'
+      '${_ltr('${c.applied}')} من ${_ltr('${c.all}')} مطبّق في البرنامج، '
+      'فالالتزام مش موجود، واللي ماحققش 6-8-2-2 بياخد $percent من قيمة '
+      'المطاولية المحدودة.\n$equation';
 }

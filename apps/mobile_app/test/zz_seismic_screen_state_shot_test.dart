@@ -85,21 +85,22 @@ void main() {
             // The numbers on this render are a demo input, and the picture
             // says so: a screenshot of a page full of numbers must not be
             // mistakable for the reader's own building.
+            //
+            // Grey, not red, and thin. Red is the colour of a thing that
+            // failed, and a strip of example data is not a failure: painted
+            // red it shouted louder than any warning on the page under it.
             Container(
               width: double.infinity,
-              // The palette's red, the colour of a caveat's mark. Not olive:
-              // the reader has given olive to selection, and a demo banner is
-              // not something he selected.
-              color: const Color(0xFFD0453B),
-              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 10),
+              color: const Color(0xFF1B1B19),
+              padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 10),
               child: const Text(
                 'DEMO — example data, not this project',
                 textDirection: TextDirection.ltr,
                 style: TextStyle(
                   fontFamily: 'Manrope',
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFFFFFFFF),
+                  fontSize: 10,
+                  fontWeight: FontWeight.w500,
+                  color: Color(0xFFA6A6A0),
                 ),
               ),
             ),

@@ -1,13 +1,16 @@
 // The app's design system, in one place.
 //
-// The palette comes from his mockup: deep navy for the shell, a blue accent for
-// action, light cards on a pale page for the content screens. The drawing
-// colours in theme.dart stay where they are, because a section drawing is not
-// a card.
+// The palette is his: a black ground, a raised surface one step off it, grey for
+// what is quiet, olive for what he has selected, red for what failed and green
+// for the day the sheet itself says pass. There is no blue in it and no amber:
+// the navy shell and the blue accent of the first mockup are gone.
 //
-// The status colours carry meaning and are not decoration: amber is REVIEW, red
-// is FAIL, and green exists only for the day the sheet itself says pass. No
-// screen invents a verdict, so no screen invents a green.
+// The status colours carry meaning and are not decoration. Red is FAIL - a full
+// dot and the word in red. REVIEW is not red: it is a red ring with the word in
+// grey, because what needs a second look must not shout as loudly as what
+// failed. Amber is not one of the six, so it is not a status here. Green exists
+// only for the day the sheet itself says pass. No screen invents a verdict, so
+// no screen invents a green.
 
 import 'package:material_ui/material_ui.dart';
 
@@ -170,22 +173,34 @@ class SheetPalette {
     brightness: brightness,
   );
 
+  /// The palette he chose, in his own numbers: the ground #0B0B0A, the two
+  /// surfaces #141413 and #1B1B19, the borders #2A2A26, the grey #A6A6A0, the
+  /// olive #8C9A32, the green #43B072, the red #E25348.
+  ///
+  /// The olive is SELECTION and nothing else - the tab he is on, the option he
+  /// picked, the field he is in. It is `brand` because brand is what the app
+  /// draws a selected thing with; it is never a warning, and a warning that
+  /// wore it would say "this is the one you chose" about a caveat.
+  ///
+  /// `review` is the grey of the six, not a colour of its own: the rule the
+  /// design settled on is a red ring with the word in grey. The ring is drawn
+  /// where the row is, the word keeps the quiet colour.
   static const dark = SheetPalette(
-    ground: Color(0xFF06121F),
-    groundTop: Color(0xFF07172A),
-    groundBottom: Color(0xFF06121F),
-    grid: Color(0x08FFFFFF),
+    ground: Color(0xFF0B0B0A),
+    groundTop: Color(0xFF141413),
+    groundBottom: Color(0xFF0B0B0A),
+    grid: Color(0x1F2A2A26),
     ink: Color(0xFFFFFFFF),
-    inkSoft: Color(0xFFC7D4E4),
-    muted: Color(0xFF7E93AA),
-    mutedDeep: Color(0xFF5F7590),
-    hairline: Color(0x1AFFFFFF),
-    card: Color(0xFF0E1A28),
+    inkSoft: Color(0xFFC8C8C2),
+    muted: Color(0xFFA6A6A0),
+    mutedDeep: Color(0xFF7C7C77),
+    hairline: Color(0xFF2A2A26),
+    card: Color(0xFF1B1B19),
     fill: Color(0xFFFFFFFF),
-    brand: Color(0xFF2F82FF),
-    review: Color(0xFFC77700),
-    fail: Color(0xFFC0392B),
-    pass: Color(0xFF17794B),
+    brand: Color(0xFF8C9A32),
+    review: Color(0xFFA6A6A0),
+    fail: Color(0xFFE25348),
+    pass: Color(0xFF43B072),
     brightness: Brightness.dark,
   );
 

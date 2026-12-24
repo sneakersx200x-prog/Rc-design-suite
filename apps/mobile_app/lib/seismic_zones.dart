@@ -23,7 +23,7 @@ class SeismicZoneEntry {
   final String zone;
 
   /// The zones the cell names. One for most rows; two for الجيزة and
-  /// شمال سيناء, where the table prints «٣،٢» and leaves the choice inside the
+  /// شمال سيناء, where the table prints «3،2» and leaves the choice inside the
   /// governorate to the specific site.
   List<String> get zones => [
     for (final z in zone.split(','))

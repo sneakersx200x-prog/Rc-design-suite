@@ -875,7 +875,13 @@ class NoticeStrip extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(Icons.info_outline, size: 15, color: Color(0xFFC77700)),
+          Icon(
+            Icons.info_outline,
+            size: 15,
+            // Grey, like the review word it belongs to. The amber it used to
+            // wear is not one of the palette's six.
+            color: context.palette.review,
+          ),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
