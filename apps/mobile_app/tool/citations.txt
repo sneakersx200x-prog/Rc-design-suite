@@ -672,3 +672,32 @@ CHAPTER 6, SECTION 6-8 SETTLED BY THE PAGES (24 Dec):
   Consequence for the app: 6-8-2, 6-8-2-1, 6-8-2-2-3, 6-8-2-3, 6-8-2-3-2 and
   6-8-2-4 are all real citations now except 6-8-2-4, which is still not printed
   (the number at that position is 6-8-2-3-2-ج, p.6-87).
+PAGE GUARD (parent, 24 Dec 13:52 EET): a number shaped like a page is a page and
+is converted by the tool, never counted as a missing clause. reverse_clause.py
+now decides with is_page(): two groups only, and the second group above the
+chapter's highest printed section number plus 3. 6-80, 4-62, 6-19 are pages;
+6-9, 6-10, 6-11, 6-12, 6-14 stay clauses. SECTIONS_CEILING is updated as each
+chapter's contents list is transcribed (ch4 = 3, ch6 = 11).
+TWO STATES FOR AN ABSENT NUMBER (RULE 0b, applied): a number missing from a
+COMPLETE contents list is wrong; missing from a PARTIAL list it is undetermined.
+Each index file declares itself on its first line, `# status: complete` or
+`# status: partial`. ch4 = complete, ch6 = partial. The preflight gate fails only
+on the complete ones, so it stays a signal instead of noise: today it is red on
+exactly the six wrong chapter-4 citations and 54 chapter-6 numbers are recorded
+as undetermined.
+CHAPTER 6 INDEX EXTENDED (index pages ل = PDF 18, م = PDF 19): 133 -> 175 rows.
+6-8-3 gets its full family (تسليح حوائط القص -1/-2/-3/-3-1/-3-2/-3-3, الانحناء -4,
+القص -5, العناصر غير المقاومة -6, الكمرات الرابطة -7), then 6-9 (الخرسانة سابقة
+الصب, -1..-10), 6-10 (تمثيل المنشآت بالحاسب, -1 with -1-1..-1-6, -2 with -2-1/-2-2),
+6-11 (نموذج الضاغط والشداد, -1..-3, -3-1..-3-4, -3-2-1/-3-2-2, -3-4-1/-3-4-2).
+CHAPTER 6 ENDS AT 6-11-3-4-2 p.6-110. There is no 6-12, 6-13 or 6-14: chapter 7
+(التفاصيل الإنشائية) begins on the same index page. So lib/ citing 6-12-1,
+6-12-23, 6-13 and 6-14 points outside chapter 6 - recorded as undetermined until
+the ch6 list is closed and marked complete.
+ZERO IS A DOT (lesson, 24 Dec): Arabic-Indic ٠ is a single dot, so what looks like
+a "0" group in `1-0-6` is really ١٠ - a clause number cannot contain a 0 group.
+The 6-10 family was read that way: 10-6 = 6-10, 1-10-6 = 6-10-1, 1-1-10-6 =
+6-10-1-1, 3-1-10-6 = 6-10-1-3 (البلاطات) ... 6-1-10-6 = 6-10-1-6.
+ONE ROW STAYS UNREAD: 7-9-6 «الترقيم والتمييز» p.6-99 - the middle digit is a
+smudge even at 1200 dpi. The sequence and the page say 6-9-7; the digit itself is
+not legible, so the row is marked recheck and not used to correct the app.

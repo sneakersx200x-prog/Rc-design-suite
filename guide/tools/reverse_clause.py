@@ -33,6 +33,27 @@ ARABIC = str.maketrans('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹', '012345678901
 TOKEN = re.compile(r'[٠-٩۰-۹0-9]+(?:-[٠-٩۰-۹0-9]+)+')
 PAGE_SHAPE = re.compile(r'^[1-7]-[0-9]{1,3}$')
 
+# highest section number each chapter actually prints, from its own contents
+# list as it gets transcribed. A two-group number above this is a page.
+SECTIONS_CEILING = {'4': 3, '6': 11}
+DEFAULT_CEILING = 15
+
+
+def is_page(form):
+    """A two-group number is a page, not a clause.
+
+    RULE (parent, 24 Dec): any number shaped like a page number is a page and is
+    converted here, never counted as a missing clause. `6-80` is page 6-80 and
+    `6-12` is a clause. The line is the chapter's highest printed section number
+    (SECTIONS_CEILING) plus a margin of 3, so 4-25 and 4-62 are pages while 4-3,
+    6-12 and 6-14 stay clauses.
+    """
+    if not PAGE_SHAPE.match(form):
+        return False
+    chapter, second = form.split('-')[:2]
+    ceiling = SECTIONS_CEILING.get(chapter, DEFAULT_CEILING)
+    return int(second) > ceiling + 3
+
 SCAN_FILES = [
     os.path.join('apps', 'mobile_app', 'tool', 'page-map-100-115.tsv'),
     os.path.join('apps', 'mobile_app', 'tool', 'page-map-116-135.tsv'),
@@ -63,7 +84,12 @@ def read_indexes(repo):
             continue
         table = {}
         for line in open(os.path.join(base, name), encoding='utf-8'):
-            if line.startswith('#') or '\t' not in line:
+            if line.startswith('#'):
+                m2 = re.match(r'#\s*status:\s*(complete|partial)', line.strip())
+                if m2:
+                    table['_status'] = m2.group(1)
+                continue
+            if '\t' not in line:
                 continue
             cells = line.rstrip('\n').split('\t')
             if len(cells) < 3 or cells[1] == 'app_number':
@@ -73,6 +99,16 @@ def read_indexes(repo):
                           cells[3].strip() if len(cells) > 3 else '')
         tables[m.group(1)] = table
     return tables
+
+
+def chapter_complete(chapter, tables):
+    """True only when that chapter's contents list has been fully transcribed.
+
+    A number absent from a COMPLETE list is wrong. Absent from a partial list it
+    is undetermined - the list has not reached it yet (RULE 0b).
+    """
+    table = tables.get(chapter) or {}
+    return table.get('_status') == 'complete'
 
 
 def lookup(number, tables):
@@ -103,7 +139,7 @@ def judge(token, tables, prefer):
 
     # a two-group form is a page reference, not a clause: page 4-62 or a
     # footer printed 62-4. Checked before the index, which holds clauses only.
-    if len(primary.split('-')) == 2 and PAGE_SHAPE.match(primary):
+    if is_page(primary):
         return 'page', primary, how_p, None, secondary
 
     kind, hit = lookup(primary, tables)
@@ -117,7 +153,7 @@ def judge(token, tables, prefer):
         return 'ok', secondary, how_s, hit2, primary
 
     for form, how in ((token, how_p), (reversed_form, how_s)):
-        if PAGE_SHAPE.match(form):
+        if is_page(form):
             return 'page', form, how, None, primary
     return 'no-index', primary, how_p, None, secondary
 
@@ -134,6 +170,8 @@ def self_test(tables):
         ('4-2-2-1-6', '4-2-2-1-6', 'as-written'),
         ('25-4', 'page 4-25', 'reversed'),
         ('4-62', 'page 4-62', 'as-written'),
+        ('6-80', 'page 6-80', 'as-written'),
+        ('80-6', 'page 6-80', 'reversed'),
     ]
     bad = 0
     for printed, want, prefer in cases:
@@ -193,18 +231,21 @@ def scan(repo, tables, strict):
                 note = ('p.' + hit[1] + ' ' + hit[2]) if hit else ''
                 print('  %-12s -> %-12s %-10s %-10s %s' % (printed, got, kind, how, note))
                 if kind == 'missing' and rel.startswith(LIB):
-                    wrong.append((rel, lineno, printed, got))
+                    if chapter_complete(got.split('-')[0], tables):
+                        wrong.append((rel, lineno, printed, got))
+                    else:
+                        counts['undetermined'] = counts.get('undetermined', 0) + 1
                 elif kind == 'ok' and other[1] != how:
                     pass
     print('\nsummary')
     for kind in sorted(counts):
         print('  %-10s %d' % (kind, counts[kind]))
     if wrong:
-        print('\n%d number(s) match nothing in an indexed chapter:' % len(wrong))
+        print('\n%d number(s) match nothing in a COMPLETE chapter index:' % len(wrong))
         for rel, lineno, printed, got in wrong:
             print('  %s:%d  %s  (reversed %s)' % (rel, lineno, printed, got))
     if strict and wrong:
-        print('\nstrict: FAILED - a number that reverses to nothing is a wrong citation')
+        print('\nstrict: FAILED - absent from a complete index is a wrong citation')
         return 1
     return 0
 

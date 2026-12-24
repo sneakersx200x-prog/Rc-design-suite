@@ -1,3 +1,4 @@
+# status: complete
 # ECP 203/2025 - chapter 4 clause index, read from the code's own contents list (PDF 10 = index page د, PDF 11 = index page ه).
 # app_number is what the app cites; printed_groups is what the page/index actually prints (groups reversed: printed 7-1-2-2-4 = app 4-2-2-1-7).
 # Read the TITLE from the index row, the PAGE from the footer of the page itself. If the index and the page disagree, the page governs and the index entry gets corrected here.
