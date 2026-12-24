@@ -451,7 +451,12 @@ class _HomePremiumState extends State<HomePremium> {
                   LayoutBuilder(
                     builder: (context, c) {
                       const gap = 6.3;
-                      final w = (c.maxWidth - gap * 3) / 4;
+                      // Three to a row, not four: at a third of the page the
+                      // longest word in the set ("Aggregate", "Combined
+                      // footing") fits whole, and a word is the unit that may
+                      // not break. Four broke them mid-word - "Aggre/gate",
+                      // "Sei/smic" - and a title nobody can read is not a title.
+                      final w = (c.maxWidth - gap * 2) / 3;
                       return Wrap(
                         spacing: gap,
                         runSpacing: gap,
@@ -503,8 +508,10 @@ class _HomePremiumState extends State<HomePremium> {
                   const SizedBox(height: 16),
                   LayoutBuilder(
                     builder: (context, c) {
-                      const gap = 12.0;
-                      final w = (c.maxWidth - gap) / 2;
+                      // Four to a row, the approved sheet's own grid: 75 dp
+                      // tiles with 6.3 dp between them, measured off it.
+                      const gap = 6.3;
+                      final w = (c.maxWidth - gap * 3) / 4;
                       return Wrap(
                         spacing: gap,
                         runSpacing: gap,
@@ -1627,7 +1634,12 @@ class _DesignPage extends StatelessWidget {
               Icon(icon, size: 20, color: accent ?? MColors.blue500),
               const SizedBox(height: 10),
             ],
-            Text(
+            SizedBox(
+              // Two lines' worth whatever the title needs: a card whose title
+              // wraps and one whose title does not are the same height, so a
+              // row of them lines up.
+              height: 32,
+              child: Text(
               title,
               // Two lines, cut with three dots. A word broken in the middle is
               // worse than a word cut short: 'Geot ech' is read twice.
@@ -1644,16 +1656,24 @@ class _DesignPage extends StatelessWidget {
                 fontWeight: FontWeight.w700,
                 color: context.palette.ink,
               ),
+              ),
             ),
             const SizedBox(height: 3),
-            Text(
+            SizedBox(
+              // Two lines again, so the row's cards end on the same line and a
+              // long description does not leave its neighbour short.
+              height: 26,
+              child: Text(
               subtitle,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontFamily: 'Manrope',
                 fontFamilyFallback: ['NotoSansArabic'],
                 fontSize: 9.5,
                 height: 1.35,
                 color: context.palette.muted,
+              ),
               ),
             ),
           ],

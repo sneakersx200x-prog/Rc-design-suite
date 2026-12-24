@@ -9,6 +9,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:astruct/design/system/tokens.dart';
 import 'package:astruct/influence/influence_screen.dart';
 
+import 'package:astruct/design/tokens.dart';
+
 Future<void> _loadFonts() async {
   const files = {
     'Manrope': 'assets/fonts/Manrope.ttf',
