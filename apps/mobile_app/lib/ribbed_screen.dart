@@ -5,6 +5,7 @@ import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'l10n.dart';
 import 'loads_engine.dart';
+import 'ribbed_project.dart';
 import 'ribbed_slab.dart';
 
 // ---- hollow block slab (الهوردي) ------------------------------------------
@@ -26,66 +27,20 @@ class RibbedScreen extends StatefulWidget {
 class _RibbedScreenState extends State<RibbedScreen> {
   int _tab = 0;
 
+  /// The panel the project holds, from the one function that assembles it: the
+  /// schedule reads the same function, so the two cannot design two panels.
+  RibbedPanelDesign? get _design => ribbedPanelFromProject();
+
+  /// The names of this module's inputs that the project has not set.
+  List<String> get _unset => ribbedUnsetInputs();
+
   /// A number the project holds for this module, or null when it holds none.
-  double? _in(String key) =>
-      AppState.instance.project?.value<num>('ribbed', key)?.toDouble();
+  double? _in(String key) => ribbedValue(key);
 
   bool get _flangeComplete =>
       (AppState.instance.project?.value<String>('ribbed', 'flange') ??
           'incomplete') ==
       'complete';
-
-  /// The names of this screen's own inputs that the project has not set.
-  List<String> get _unset => [
-    if (_in('shortSpanM') == null) 'short span',
-    if (_in('longSpanM') == null) 'long span',
-    if (_in('liveKnm2') == null) 'live load',
-    if (_in('ribSpacingMm') == null) 'rib spacing',
-    if (_in('ribWidthMm') == null) 'rib width',
-    if (_in('toppingMm') == null) 'topping thickness',
-    if (_in('depthMm') == null) 'overall depth',
-    if (_in('ccShortSpanM') == null) 'centre-to-centre span, short direction',
-    if (_in('ccLongSpanM') == null) 'centre-to-centre span, long direction',
-    if (_in('bearingMm') == null) 'bearing',
-    if (_in('colAMm') == null) 'column width A',
-    if (_in('colBMm') == null) 'column width B',
-  ];
-
-  /// The panel, or null when this screen's own inputs are not all set.
-  RibbedPanelDesign? get _design {
-    final materials = materialsFromAppState();
-    final covers = coverReadinessFromAppState();
-    if (_unset.isNotEmpty || !materials.complete) return null;
-    final short = _in('shortSpanM')!;
-    final long = _in('longSpanM')!;
-    return ribbedPanelDesign(
-      dimensions: RibbedDimensions(
-        kind: RibbedKind.ribbed,
-        ribSpacingMm: _in('ribSpacingMm')!,
-        ribWidthMm: _in('ribWidthMm')!,
-        toppingMm: _in('toppingMm')!,
-        depthMm: _in('depthMm')!,
-      ),
-      shortSpanM: short,
-      longSpanM: long,
-      wuKnm2: computeLoads(referenceLoadsInputs()).ultimate,
-      liveLoadKnm2: _in('liveKnm2')!,
-      flangeComplete: _flangeComplete,
-      toppingMm: _in('toppingMm')!,
-      coverMm: covers.covers.slabMm,
-      barMm: 12,
-      fcu: materials.fcu!,
-      fy: materials.fy!,
-      ccSpanShortM: _in('ccShortSpanM'),
-      ccSpanLongM: _in('ccLongSpanM'),
-      bearingMm: _in('bearingMm'),
-      // The widths only check that the clear span and the centre-to-centre
-      // span agree; they never replace the centre-to-centre span.
-      columnWidthsShortMm: [_in('colAMm')!, _in('colBMm')!],
-      columnWidthsLongMm: [_in('colAMm')!, _in('colBMm')!],
-      oneWay: long / short >= 2,
-    );
-  }
 
   /// Whether the caveats after the first are open.
   bool _caveatsOpen = false;
