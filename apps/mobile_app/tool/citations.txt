@@ -44,6 +44,13 @@
 #   their actual stiffness, with the stiff walls. The app cited it as 203, which
 #   was a citation of the wrong document; the number and the code are now right.
 8-7-3-2-3
+# verified - read on printed p.81 (PDF 105): clause 7-1-4 is ECP 201 chapter 7,
+#   the wind chapter - an unusual shape or a roof that can vibrate takes the
+#   hourly mean wind speed at the nearest weather station. The code is written
+#   beside the number because the file that cites it is registered 201 anyway;
+#   the register now takes the code per clause, which is what lets a file cite
+#   two books.
+201 7-1-4
 4-3-1-3-1
 4-3-1-3-2
 

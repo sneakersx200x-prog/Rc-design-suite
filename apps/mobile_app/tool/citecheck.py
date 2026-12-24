@@ -72,8 +72,14 @@ def read_allow(path):
     verified, pending, workbook = set(), set(), {}
     printed = set()
     absent = set()
+    # A clause whose code is written beside it. The register used to give one
+    # code per file, and seismic_engine.dart cites chapter 8 of ECP 201 and the
+    # 203 clauses in the same file: one file, two books, and a per-file key can
+    # only say one of them. The code belongs to the citation, and the file's
+    # line in citation-codes.txt is the default for a clause that states none.
+    allow_code = {}
     if not path.exists():
-        return verified, pending, workbook, printed, absent
+        return verified, pending, workbook, printed, absent, allow_code
     where = None
     for raw in path.read_text().splitlines():
         # A group header is a comment that starts in the first column. A wrapped
@@ -108,8 +114,13 @@ def read_allow(path):
         elif where is absent:
             absent.add(line.partition("|")[0].strip())
         elif where is not None:
-            where.add(line)
-    return verified, pending, workbook, printed, absent
+            parts = line.split()
+            if len(parts) == 2 and parts[0] in ("201", "203"):
+                where.add(parts[1])
+                allow_code[parts[1]] = parts[0]
+            else:
+                where.add(line)
+    return verified, pending, workbook, printed, absent, allow_code
 
 
 # A number that looks like a clause but is not one: "p.6-80" and "printed 6-67"
@@ -196,7 +207,7 @@ def selftest():
         (root / "lib").mkdir()
         (root / "lib" / "x.dart").write_text(code)
         (root / "citations.txt").write_text(allow)
-        verified, pending, workbook, printed, absent = read_allow(root / "citations.txt")
+        verified, pending, workbook, printed, absent, allow_code = read_allow(root / "citations.txt")
         seen, unknown = set(), set()
         for f in sorted((root / "lib").rglob("*.dart")):
             for number, _ in citations_in(f.read_text()):
@@ -218,6 +229,28 @@ def selftest():
             return 1
         if "2-1-2" in seen or "5-3-6" in seen or "6-68" in seen:
             print("selftest: a tail or a page was read as a clause")
+            return 1
+        # A clause that states its own code, in a file registered to the other
+        # book. This is the case that broke the register: seismic_engine.dart is
+        # 203 and cites chapter 8 of 201, and a per-file code could only say one
+        # of them, so the 201 number was reported as a 203 one.
+        allow2 = """# verified
+201 7-1-4
+6-3-1-7
+"""
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            (root / "citations.txt").write_text(allow2)
+            (verified2, pending2, _wb2, _pr2, _ab2,
+             codes2) = read_allow(root / "citations.txt")
+        if codes2.get("7-1-4") != "201" or "7-1-4" not in verified2:
+            print("selftest: a clause's own code was not read off the list")
+            return 1
+        if "6-3-1-7" in codes2:
+            print("selftest: a clause with no code was given one")
+            return 1
+        if "201 7-1-4" in verified2:
+            print("selftest: the code was left in the number")
             return 1
     print("selftest: ok, the counts match the list whose answers are known by hand")
     return 0
@@ -325,7 +358,8 @@ def main():
     if args.selftest:
         return selftest()
 
-    verified, pending, workbook, printed, absent = read_allow(pathlib.Path(args.allow))
+    (verified, pending, workbook, printed, absent,
+     allow_code) = read_allow(pathlib.Path(args.allow))
     allow = verified | pending | set(workbook) | printed | absent
     codes = read_codes(pathlib.Path(args.codes))
     files = sorted(pathlib.Path(args.root).rglob("*.dart"))
@@ -349,12 +383,16 @@ def main():
         text = f.read_text(encoding="utf-8")
         for number, line in citations_in(text):
             seen.add(number)
-            declared = code_of(f)
+            declared = allow_code.get(number) or code_of(f)
             if declared == "201":
                 # A wind clause is never verified by the concrete register: 203's
                 # 7-6-5 is a prestressing anchor plate, and matching it would
                 # pass a wind citation against the wrong book.
                 if number in allow:
+                    if allow_code.get(number) == "201":
+                        # Recorded as a 201 read: the register holds it now, so
+                        # there is nothing wrong with this citation.
+                        continue
                     wrongcode.append((f, line, number))
                 unknown.append((f, line, number))
                 continue
