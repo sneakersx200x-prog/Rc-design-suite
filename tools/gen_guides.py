@@ -14,6 +14,7 @@ array. Footings carries two elements under "elements" (footings and pile caps).
 
 import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -24,10 +25,6 @@ import sys
 def dart_str(s):
     out = s.replace('\\', '\\\\').replace("'", "\\'").replace('$', '\\$')
     out = out.replace('\n', '\\n')
-    # The isolate marks around a Latin run in Arabic text are written as escapes
-    # rather than as the characters themselves: a literal U+2066 is invisible in
-    # the source, the analyzer warns on it, and the warning fails the build.
-    out = out.replace('\u2066', '\\u2066').replace('\u2069', '\\u2069')
     return "'" + out + "'"
 
 
@@ -87,6 +84,7 @@ def emit_steps(steps, cls, status_prefix, list_name, extra_fields=()):
     lines = ['const List<%s> %s = [' % (cls, list_name)]
     for s in steps:
         lines.append('  %s(' % cls)
+        lines.append('    id: %s,' % dart_str(str(s.get('id', ''))))
         for f in ('key', 'n', 'title', 'check'):
             lines.append('    %s: %s,' % (f, dart_str(str(s.get(f, '')))))
         if s.get('cell') is not None:
@@ -156,6 +154,7 @@ class BeamClause {
 }
 
 class BeamGuideStep {
+  final String id;
   final String key, n, title, check;
   final String? cell, note;
   final List<BeamClause> clauses;
@@ -165,6 +164,7 @@ class BeamGuideStep {
   /// guide has no equation for carries none, and the card draws nothing.
   final EqRef? eq;
   const BeamGuideStep({
+    this.id = '',
     required this.key,
     required this.n,
     required this.title,
@@ -199,12 +199,14 @@ class ColumnClause {
 }
 
 class ColumnGuideStep {
+  final String id;
   final String key, n, title, check;
   final String? cell, note;
   final List<ColumnClause> clauses;
   final ColumnStepStatus status;
   final EqRef? eq;
   const ColumnGuideStep({
+    this.id = '',
     required this.key,
     required this.n,
     required this.title,
@@ -239,12 +241,14 @@ class FootingClause {
 }
 
 class FootingGuideStep {
+  final String id;
   final String key, n, title, check;
   final String? cell, note;
   final List<FootingClause> clauses;
   final FootingStepStatus status;
   final EqRef? eq;
   const FootingGuideStep({
+    this.id = '',
     required this.key,
     required this.n,
     required this.title,
@@ -284,6 +288,7 @@ class WallClause {
 }
 
 class WallGuideStep {
+  final String id;
   final String key;
   final String n, title, check;
   final String? cell, note;
@@ -292,6 +297,7 @@ class WallGuideStep {
   final bool assumption;
   final EqRef? eq;
   const WallGuideStep({
+    this.id = '',
     required this.key,
     required this.n,
     required this.title,
@@ -308,22 +314,48 @@ class WallGuideStep {
 }
 
 
+def _dart():
+    """The SDK that formats the output, or a hard stop.
+
+    A generated file that is not formatted fails the app's
+    `dart format --set-exit-if-changed` gate, and the next person fixes it by
+    hand-editing the generated file - which the next run undoes. So a missing
+    SDK is an error here, not a silent skip: the file must never be written
+    unformatted.
+    """
+    d = os.environ.get('DART') or shutil.which('dart')
+    if not d:
+        raise SystemExit(
+            'gen_guides: dart not found. Set DART=/path/to/dart or put the SDK '
+            'on PATH; the generated file would fail the app format gate.')
+    return d
+
+
 def write(path, parts):
+    # Resolve the formatter first: a missing SDK must fail before the file is
+    # written, not leave an unformatted one behind.
+    dart = _dart()
     body = '\n'.join(parts) + '\n'
     with open(path, 'w', encoding='utf8') as f:
         f.write(body)
     # The app's format gate runs over every file a push touches, generated ones
-    # included, so the generator leaves its output already formatted.
-    dart = shutil.which('dart')
-    if dart:
-        subprocess.run([dart, 'format', path], check=False,
-                       stdout=subprocess.DEVNULL)
+    # included, so the generator leaves its output already formatted - and
+    # proves it before moving on.
+    run = subprocess.run([dart, 'format', path], capture_output=True, text=True)
+    if run.returncode != 0:
+        raise SystemExit('gen_guides: dart format failed on %s\n%s'
+                         % (path, run.stderr.strip()))
+    check = subprocess.run(
+        [dart, 'format', '--output=none', '--set-exit-if-changed', path],
+        capture_output=True, text=True)
+    if check.returncode != 0:
+        raise SystemExit(
+            'gen_guides: %s is still not format-clean after formatting\n%s'
+            % (path, (check.stdout + check.stderr).strip()))
     print('wrote', path)
 
 
-# The states a step can be in, in the order the app shows them. `partial` sits
-# between a step the app does and one it does not.
-ENUM_ORDER = ['missing', 'sheetOnly', 'inApp', 'partial', 'assumption', 'notRead']
+ENUM_ORDER = ['missing', 'sheetOnly', 'partial', 'inApp', 'assumption', 'notRead']
 
 
 def statuses_used(*step_lists):
@@ -337,10 +369,8 @@ def statuses_used(*step_lists):
     for steps in step_lists:
         for st in steps or []:
             seen.add(st.get('status', 'missing'))
-    # Every state the app knows, always: the screens colour and label each one,
-    # and an enum emitted from one guide's JSON alone left the wall screen
-    # naming a case that guide does not use.
-    return list(ENUM_ORDER)
+    out = [x for x in ENUM_ORDER if x in seen]
+    return out or ['missing']
 
 
 def header_with_enum(key, enum_name, statuses):
@@ -366,6 +396,7 @@ class SlabClause {
 }
 
 class SlabGuideStep {
+  final String id;
   final String key;
   final String n, title, check;
   final String? cell, note;
@@ -374,6 +405,7 @@ class SlabGuideStep {
   final bool assumption;
   final EqRef? eq;
   const SlabGuideStep({
+    this.id = '',
     required this.key,
     required this.n,
     required this.title,

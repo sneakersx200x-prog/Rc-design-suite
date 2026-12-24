@@ -18,5 +18,6 @@ python3 "$HERE/wrap_html.py" "$HERE"/build/guide.html "$HERE"/build/slabs.html \
   "$HERE"/build/columns_screen.html "$HERE"/build/footings_screen.html "$HERE"/build/beams_screen.html
 
 python3 "$HERE/check.py" || exit 1
+python3 "$HERE/enum_guard.py" || exit 1
 python3 "$HERE/bidi_guard.py" || exit 1
 python3 "$HERE/bidi_order_test.py" || exit 1
