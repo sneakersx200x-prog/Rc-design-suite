@@ -1,0 +1,52 @@
+name: Golden
+
+# The visual suite, run where the machine does not change. The widget goldens
+# are only a reference if the font, the Flutter version and the screen are the
+# same every time they are compared, and a developer's box is none of those.
+#
+# It fails and it reports; it never commits and it never pushes. A workflow that
+# writes its own reference turns a Flutter bump on the runner into a new truth
+# nobody looked at, and the guard then protects the wrong picture. The update
+# path is golden-update.yml, and even that one only hands over an artifact.
+
+on:
+  push:
+    branches: ['train']
+    paths-ignore: ['docs/**', '**.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: golden-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  golden:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mobile_app
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: the tools the tests need
+        uses: ./.github/actions/dev-tools
+
+      - name: the golden suite
+        # The 15 files that carry the numbers - reinforcement, dimensions,
+        # schedules - before the whole set: the guard is there to catch a wrong
+        # figure, not a card that moved two pixels.
+        run: flutter test --tags golden
+
+      - name: the pictures that did not match
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: golden-failures
+          path: |
+            apps/mobile_app/test/failures/**
+            apps/mobile_app/test/goldens/**
+          if-no-files-found: ignore
+          retention-days: 14

@@ -1,0 +1,46 @@
+name: Golden update
+
+# Re-cut the goldens on the runner, and hand them over as an artifact. It does
+# not commit and it does not push: a picture nobody has looked at is not a
+# reference, and the workflow that writes the reference is the one place where
+# that rule is easiest to break by accident.
+#
+# Manual only. Nothing here should run because somebody pushed.
+
+on:
+  workflow_dispatch:
+    inputs:
+      files:
+        description: 'Test files to re-cut, space separated (empty = the whole golden set)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mobile_app
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: the tools the tests need
+        uses: ./.github/actions/dev-tools
+
+      - name: re-cut
+        run: |
+          if [ -z "${{ inputs.files }}" ]; then
+            flutter test --tags golden --update-goldens
+          else
+            flutter test ${{ inputs.files }} --update-goldens
+          fi
+
+      - name: the pictures, for a person to look at
+        uses: actions/upload-artifact@v4
+        with:
+          name: golden-updated
+          path: apps/mobile_app/test/goldens/**
+          retention-days: 14
