@@ -540,9 +540,7 @@ class _WallsScreenState extends State<WallsScreen> {
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(10),
       color: context.palette.review.withValues(alpha: 0.10),
-      border: Border.all(
-        color: context.palette.review.withValues(alpha: 0.35),
-      ),
+      border: Border.all(color: context.palette.review.withValues(alpha: 0.35)),
     ),
     child: Text(
       trf(

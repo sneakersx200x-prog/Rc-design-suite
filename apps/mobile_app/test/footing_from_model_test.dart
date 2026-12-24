@@ -83,7 +83,11 @@ void main() {
         worstCode = r.code;
       }
     }
-    expect(worst, greaterThan(1.0), reason: '$worstCode is under its service load');
+    expect(
+      worst,
+      greaterThan(1.0),
+      reason: '$worstCode is under its service load',
+    );
     expect(worstCode, 'C5-G1', reason: 'the interior pad is the tightest');
     expect(worst, closeTo(1.15, 0.01), reason: 'the margin the grid leaves');
   });
