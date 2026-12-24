@@ -105,6 +105,38 @@ class WallsEngine {
 
   static List<StepValue> run(WallInput i) {
     final out = <StepValue>[];
+    // 6-5-3 is the chapter's other wall class: a wall with no vertical steel,
+    // designed as plain concrete. This engine runs the reinforced class only,
+    // the routes 6-5-2-1-1 and 6-5-2-1-2, so a zero steel ratio gets the class named
+    // instead of being fed
+    // into a reinforced-wall formula that then prints a number the class does
+    // not have. The clause's own limits and its own minimum steel are its own;
+    // they are not repeated here, because this engine has not read them.
+    if (i.rho <= 0) {
+      return [
+        StepValue.notComputed(
+          'vertical_steel',
+          'REVIEW: الحائط من غير تسليح رأسي، فهو من فئة الحوائط غير المسلحة (خرسانة عادية) ٦-٥-٣، '
+              'والمحرك ده بيصمم الحائط المسلح بالبندين ٦-٥-٢-١-١ و٦-٥-٢-١-٢ بس. '
+              'الحدود والتسليح الأدنى وتخفيض السعة بيرجعوا للبند ٦-٥-٣ نفسه، '
+              'ومفيش رقم هنا محسوب بالمسار المسلح، فالمراجعة هندسية.',
+        ),
+      ];
+    }
+    // Which row of Table 6-14 applies is the stress state of the section, and
+    // with no axial and no moment at all there is no state to read. Saying so
+    // is the only honest answer; the three rows differ by more than a factor
+    // of three, so a default here is a wrong answer, not a cautious one.
+    if (i.t <= 0 || i.lw <= 0 || (i.n == 0 && i.m == 0)) {
+      return [
+        StepValue.notComputed(
+          'vertical_steel',
+          'REVIEW: حالة القطاع (شد كلي، ضغط كلي، أو انحناء على وش واحد) مش معروفة. '
+              'محتاج N و M مش صفر عشان إجهاد الوشين يتحسب، واللي بيحدد صف جدول ٦-١٤. '
+              'بـ N = ${fmt(i.n, 0)} ك.ن وM = ${fmt(i.m, 0)} ك.ن.م مفيش حالة تتقرأ، ومفيش نسبة تسليح تتحسب.',
+        ),
+      ];
+    }
     final k = kFactor(i);
     final he = k * i.hw; // effective height
     final lambda = he / i.t; // slenderness on the effective height
@@ -159,8 +191,25 @@ class WallsEngine {
     // They are needed by the method gate (٥) as well as by steps ٩ and ١٠.
     final ac = i.t * i.lw; // gross wall section, mm2
     final highStrength = i.fy >= 350.0;
-    final double caseRatio; // section bent on one face
-    if (!highStrength) {
+    // Table 6-14 has three cases, and which one applies is the state of the
+    // section, not the sign of the moment. The stress at each face decides it:
+    // a section in full tension, a section in full compression, or a section
+    // bent on one face. Reading only the moment's sign put every wall on the
+    // third row, and the first row asks for 0.80 per cent against its 0.25.
+    final zGross = i.t * i.lw * i.lw / 6.0; // mm3
+    final sigmaAxial = i.n * 1000.0 / ac; // N/mm2, positive compression
+    final sigmaBend = i.m.abs() * 1e6 / zGross;
+    final sigmaOne = sigmaAxial - sigmaBend;
+    final sigmaTwo = sigmaAxial + sigmaBend;
+    final bool fullTension = sigmaOne <= 0 && sigmaTwo <= 0;
+    final bool fullCompression = sigmaOne > 0 && sigmaTwo > 0;
+    final double caseRatio;
+    if (fullTension) {
+      // 0.80 per cent for mild steel, 0.45 for high strength, both ways.
+      caseRatio = highStrength ? 0.45 : 0.80;
+    } else if (fullCompression) {
+      caseRatio = 0.40;
+    } else if (!highStrength) {
       caseRatio = 0.25;
     } else if (i.fcu <= 30.0) {
       caseRatio = 0.15;
@@ -169,8 +218,30 @@ class WallsEngine {
     } else {
       caseRatio = 0.15 + 0.03 * (i.fcu - 30.0) / 10.0;
     }
-    // The overall floor of 0.5% governs unless the section is in full tension.
-    final minRatio = caseRatio > 0.5 ? caseRatio : 0.5;
+    final caseName = fullTension
+        ? 'the whole section in tension'
+        : fullCompression
+        ? 'the whole section in compression'
+        : 'the section bent on one face';
+    // Two requirements, on two different areas, and they are kept apart so the
+    // screen can say which one governs:
+    //   the table row is a percentage of the gross wall section (Ac), and
+    //   the 0.5 per cent floor is the minimum-steel clause's (6-5-2-2) and it
+    //   is a percentage of A_creq, the concrete area the axial capacity needs,
+    //   which is what the walls sheet's own As_min multiplies (0.005 * areq).
+    // Putting the floor on Ac instead would ask for steel the sheet never
+    // asked for, and hiding the two behind one ratio would print a percentage
+    // that belongs to neither area.
+    final slendernessRatio = k * i.hw / (32.0 * i.t);
+    final axialFactor = 1.0 - slendernessRatio * slendernessRatio;
+    final aCreq = i.n > 0
+        ? i.n * 1000.0 / (0.8 * 0.35 * i.fcu * axialFactor)
+        : 0.0; // mm2, eq 6-56 inverted for the area
+    final asMinCase = caseRatio / 100.0 * ac;
+    final asMinFloor = 0.5 / 100.0 * aCreq;
+    final asMin = math.max(asMinCase, asMinFloor);
+    final floorGoverns = asMinFloor >= asMinCase;
+    final asProvided = i.rho / 100.0 * ac;
 
     // ٥ — simplified method gate, 6-5-2-1-2 p.6-60. Its verdict is carried
     // into ٧ and ٨: the code forbids the method for this wall, so those steps
@@ -179,12 +250,12 @@ class WallsEngine {
     final inCore = e <= i.t / 6.0;
     final tNeeded = 0.04 * math.min(he, i.lw);
     final thickOk = i.t >= math.max(minThickness, tNeeded);
-    final steelOk = i.rho >= minRatio;
+    final steelOk = asProvided >= asMin;
     final simplifiedOk = inCore && thickOk && steelOk;
     out.add(
       StepValue.computed(
         'method',
-        'أ) المحصلة ${inCore ? "داخل" : "برّه"} القلب (e = ${fmt(e)} مم، القلب ${fmt(i.t / 6.0)} مم) · ب) ${fmt(i.rho, 2)}٪ ≥ ${fmt(minRatio, 2)}٪ · ج) t = ${fmt(i.t, 0)} ≥ ${fmt(math.max(minThickness, tNeeded), 0)} مم — الحكم: ${simplifiedOk ? "الطريقة المبسطة مسموحة (٦-٥-٢-١-٢)، والسعة من ٦-٥٦" : "الطريقة المبسطة مش مسموحة: شرط ${!inCore
+        'أ) المحصلة ${inCore ? "داخل" : "برّه"} القلب (e = ${fmt(e)} مم، القلب ${fmt(i.t / 6.0)} مم) · ب) التسليح ${fmt(i.rho, 2)}٪ يعني ${fmt(asProvided, 0)} مم² مقابل As_min = ${fmt(asMin, 0)} مم² (${floorGoverns ? "الأرضية ٠٫٥٪ على A_creq" : "نسبة الحالة على المقطع"}) · ج) t = ${fmt(i.t, 0)} ≥ ${fmt(math.max(minThickness, tNeeded), 0)} مم — الحكم: ${simplifiedOk ? "الطريقة المبسطة مسموحة (٦-٥-٢-١-٢)، والسعة من ٦-٥٦" : "الطريقة المبسطة مش مسموحة: شرط ${!inCore
                   ? "أ (المحصلة برّه القلب)"
                   : !thickOk
                   ? "ج (السمك)"
@@ -254,12 +325,13 @@ class WallsEngine {
     }
 
     // ٩ — vertical steel, 6-5-2-6 p.6-61 p.6-61 and Table 6-14 p.6-62.
-    final asMin = minRatio / 100.0 * ac;
-    final asMinPerM = minRatio / 100.0 * i.t * 1000.0;
+    final asMinPerM = asMin / i.lw * 1000.0;
     out.add(
       StepValue.computed(
         'vertical_steel',
-        'As ≥ ${fmt(minRatio, 2)}٪ من مقطع الحائط = ${fmt(asMin, 0)} مم² (${fmt(asMinPerM, 0)} مم² لكل متر) — الحاكم الحد الكلي مش نسبة الحالة ${fmt(caseRatio, 2)}٪',
+        'As ≥ ${fmt(asMin, 0)} مم² (${fmt(asMinPerM, 0)} مم² لكل متر) — الحالة: $caseName (جدول ٦-١٤، ص.٦-٦٢) بنسبة ${fmt(caseRatio, 2)}٪ على المقطع ${fmt(ac, 0)} مم² = ${fmt(asMinCase, 0)} مم²'
+            ' · والأرضية ٠٫٥٠٪ من بند التسليح الأدنى ٦-٥-٢-٢ على A_creq = ${fmt(aCreq, 0)} مم² = ${fmt(asMinFloor, 0)} مم²'
+            ' · الحاكم: ${floorGoverns ? "الأرضية" : "نسبة الحالة"} — ${fmt(asMin, 0)} مم² (${fmt(i.rho, 2)}٪ من المقطع يعني ${fmt(asProvided, 0)} مم²)',
         StepBasis.code,
       ),
     );
@@ -277,12 +349,11 @@ class WallsEngine {
     );
 
     // ١١ — axial capacity, eq 6-56 p.6-61.
-    final ratio = k * i.hw / (32.0 * i.t);
-    final pu = 0.8 * 0.35 * i.fcu * ac * (1.0 - ratio * ratio) / 1000.0;
+    final pu = 0.8 * 0.35 * i.fcu * ac * axialFactor / 1000.0;
     out.add(
       StepValue.computed(
         'axial',
-        'Pu = ${fmt(pu, 0)} ك.ن مقابل N = ${fmt(i.n, 0)} ك.ن — ${i.n <= pu ? "مقبول" : "مرفوض"} · من ٦-٥٦ بمعامل نحافة ${fmt(1.0 - ratio * ratio, 2)}',
+        'Pu = ${fmt(pu, 0)} ك.ن مقابل N = ${fmt(i.n, 0)} ك.ن — ${i.n <= pu ? "مقبول" : "مرفوض"} · من ٦-٥٦ بمعامل نحافة ${fmt(axialFactor, 2)}',
         StepBasis.code,
       ),
     );
