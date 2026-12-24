@@ -35,6 +35,39 @@ class _RibbedScreenState extends State<RibbedScreen> {
           'incomplete') ==
       'complete';
 
+  /// The spacings the project's own grid carries in one direction, in metres.
+  ///
+  /// Read from what the project stores, not from [AppState.model]: that getter
+  /// falls back to a default grid, and a default grid is not the engineer's
+  /// building. Empty when the project has no grid of its own in this direction.
+  List<double> _storedSpans(String key) {
+    final p = AppState.instance.project;
+    if (p == null) return const [];
+    final values = p.numbers('model', key, const []).where((e) => e > 0);
+    final distinct = <double>[];
+    for (final v in values) {
+      if (!distinct.any((d) => (d - v).abs() < 1e-6)) distinct.add(v);
+    }
+    return distinct;
+  }
+
+  /// The centre-to-centre span the grid gives one direction, or null.
+  ///
+  /// Only when the direction carries a single spacing: a grid with several
+  /// spacings does not say which bay this panel is, and picking one would be a
+  /// guess dressed as a project value.
+  double? _gridCc(String key) {
+    final spans = _storedSpans(key);
+    return spans.length == 1 ? spans.first : null;
+  }
+
+  /// Where the centre-to-centre span of a direction came from.
+  String _ccSource(String gridKey, String typedKey) {
+    if (_gridCc(gridKey) != null) return 'the project grid';
+    if (_in(typedKey) != null) return 'entered on this screen';
+    return 'not set';
+  }
+
   /// The names of this screen's own inputs that the project has not set.
   List<String> get _unset => [
     if (_in('shortSpanM') == null) 'short span',
@@ -44,8 +77,10 @@ class _RibbedScreenState extends State<RibbedScreen> {
     if (_in('ribWidthMm') == null) 'rib width',
     if (_in('toppingMm') == null) 'topping thickness',
     if (_in('depthMm') == null) 'overall depth',
-    if (_in('ccShortSpanM') == null) 'centre-to-centre span, short direction',
-    if (_in('ccLongSpanM') == null) 'centre-to-centre span, long direction',
+    if (_gridCc('xSpans') == null && _in('ccShortSpanM') == null)
+      'centre-to-centre span, short direction',
+    if (_gridCc('ySpans') == null && _in('ccLongSpanM') == null)
+      'centre-to-centre span, long direction',
     if (_in('bearingMm') == null) 'bearing',
     if (_in('colAMm') == null) 'column width A',
     if (_in('colBMm') == null) 'column width B',
@@ -76,8 +111,11 @@ class _RibbedScreenState extends State<RibbedScreen> {
       barMm: 12,
       fcu: materials.fcu!,
       fy: materials.fy!,
-      ccSpanShortM: _in('ccShortSpanM'),
-      ccSpanLongM: _in('ccLongSpanM'),
+      // The grid's own spacing wins over a number typed here: it is the
+      // project's, and the panel is one of its bays. A typed value is used only
+      // when the grid does not give one.
+      ccSpanShortM: _gridCc('xSpans') ?? _in('ccShortSpanM'),
+      ccSpanLongM: _gridCc('ySpans') ?? _in('ccLongSpanM'),
       bearingMm: _in('bearingMm'),
       // The widths only check that the clear span and the centre-to-centre
       // span agree; they never replace the centre-to-centre span.
@@ -164,6 +202,15 @@ class _RibbedScreenState extends State<RibbedScreen> {
           label: tr('Table'),
           value: d.moments!.basis.contains('6-2-a') ? '6-2-a' : '6-2-b',
           source: d.moments!.basis,
+        ),
+        SheetValue(
+          label: tr('Centre to centre'),
+          value: d.spanCheck == null
+              ? tr('not set')
+              : '${(d.spanCheck!.ccSpanM * 1000).toStringAsFixed(0)} mm',
+          note:
+              '${_ccSource('xSpans', 'ccShortSpanM')} / '
+              '${_ccSource('ySpans', 'ccLongSpanM')}',
         ),
         SheetValue(
           label: tr('alpha'),

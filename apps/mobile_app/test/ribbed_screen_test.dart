@@ -163,4 +163,31 @@ void main() {
     expect(find.textContaining('Table 6-2-a, p.6-9'), findsOneWidget);
     expect(find.text('alpha'), findsOneWidget);
   });
+
+  testWidgets('the centre-to-centre span comes from the grid when it can', (
+    t,
+  ) async {
+    // A grid with one spacing in each direction says exactly what the panel's
+    // centre-to-centre span is, so the screen reads it and does not ask. The
+    // grid is the project's own data, not a default one.
+    _project(panel: true);
+    final p = AppState.instance.project!;
+    p.setValue('model', 'xSpans', [5.4]);
+    p.setValue('model', 'ySpans', [7.4]);
+    await _pump(t);
+    expect(find.textContaining('the project grid'), findsOneWidget);
+    expect(find.text('5400 mm'), findsOneWidget);
+    expect(find.textContaining('No panel is designed yet'), findsNothing);
+  });
+
+  testWidgets('a grid with several spacings does not pick a bay', (t) async {
+    // Two spacings in a direction do not say which bay this panel is, so the
+    // grid gives nothing and the typed value stands. Choosing the nearest
+    // spacing would be a guess dressed as a project value.
+    _project(panel: true);
+    AppState.instance.project!.setValue('model', 'xSpans', [4.0, 6.0]);
+    await _pump(t);
+    expect(find.textContaining('entered on this screen'), findsWidgets);
+    expect(find.textContaining('No panel is designed yet'), findsNothing);
+  });
 }
