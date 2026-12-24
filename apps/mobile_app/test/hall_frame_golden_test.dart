@@ -6,8 +6,9 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:astruct/design/system/tokens.dart';
 import 'package:astruct/influence/influence_screen.dart';
+
+import 'package:astruct/design/tokens.dart';
 
 Future<void> _loadFonts() async {
   const files = {
@@ -24,7 +25,7 @@ Future<void> _loadFonts() async {
 }
 
 Widget _wrap(Widget child) {
-  final p = Palette.dark;
+  final p = SheetPalette.dark.asPalette;
   return MaterialApp(
     debugShowCheckedModeBanner: false,
     theme: ThemeData(

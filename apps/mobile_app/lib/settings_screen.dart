@@ -54,7 +54,6 @@ class SettingsScreen extends StatelessWidget {
               fontFamily: 'Manrope',
               fontFamilyFallback: ['NotoSansArabic'],
               fontSize: 10,
-              letterSpacing: 2.0,
               fontWeight: FontWeight.w700,
               color: p.textSecondary,
             ),
@@ -92,7 +91,6 @@ class SettingsScreen extends StatelessWidget {
               fontFamily: 'Manrope',
               fontFamilyFallback: ['NotoSansArabic'],
               fontSize: 10,
-              letterSpacing: 2.0,
               fontWeight: FontWeight.w700,
               color: p.textSecondary,
             ),
@@ -106,7 +104,6 @@ class SettingsScreen extends StatelessWidget {
               fontFamily: 'Manrope',
               fontFamilyFallback: ['NotoSansArabic'],
               fontSize: 10,
-              letterSpacing: 2.0,
               fontWeight: FontWeight.w700,
               color: p.textSecondary,
             ),
@@ -155,7 +152,6 @@ class SettingsScreen extends StatelessWidget {
               fontFamily: 'Manrope',
               fontFamilyFallback: ['NotoSansArabic'],
               fontSize: 10,
-              letterSpacing: 2.0,
               fontWeight: FontWeight.w700,
               color: p.textSecondary,
             ),
@@ -359,46 +355,53 @@ class _ChoiceRow<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
+    final p = Palette.of(Theme.of(context).brightness);
+    // The sheet's row, the same one the home screen draws: a hairline, a 3.3
+    // corner, the label on the right and the value in its own box on the left.
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(3.3),
+        border: Border.all(color: p.border, width: 0.5),
+      ),
+      child: Row(
+        children: [
+          Text(
             label,
             style: TextStyle(
               fontFamily: 'Manrope',
-              fontFamilyFallback: ['NotoSansArabic'],
+              fontFamilyFallback: const ['NotoSansArabic'],
               fontSize: 12.5,
-              color: Palette.of(Theme.of(context).brightness).textPrimary,
+              color: p.textPrimary,
             ),
           ),
-        ),
-        GestureDetector(
-          onTap: () {
-            final i = options.indexOf(value);
-            onChanged(options[(i + 1) % options.length]);
-          },
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(9),
-              border: Border.all(
-                color: Palette.of(Theme.of(context).brightness).border,
+          const Spacer(),
+          GestureDetector(
+            onTap: () {
+              final i = options.indexOf(value);
+              onChanged(options[(i + 1) % options.length]);
+            },
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(7),
+                border: Border.all(color: p.border),
+                color: p.surfaceAlt,
               ),
-              color: Palette.of(Theme.of(context).brightness).surfaceAlt,
-            ),
-            child: Text(
-              text(value),
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                color: Palette.of(Theme.of(context).brightness).textPrimary,
+              child: Text(
+                text(value),
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: p.textPrimary,
+                ),
               ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

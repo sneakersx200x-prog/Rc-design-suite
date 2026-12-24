@@ -7,7 +7,7 @@ import 'package:astruct/design/system/tokens.dart';
 
 void main() {
   test('the light palette is the brief\'s, value for value', () {
-    const p = Palette.light;
+    final p = Palette.light;
     expect(p.background, const Color(0xFFF4F6F9));
     expect(p.surface, const Color(0xFFFFFFFF));
     expect(p.surfaceAlt, const Color(0xFFEDF1F5));
@@ -19,7 +19,7 @@ void main() {
   });
 
   test('the dark palette is the brief\'s, value for value', () {
-    const p = Palette.dark;
+    final p = Palette.dark;
     expect(p.background, const Color(0xFF111827));
     expect(p.surface, const Color(0xFF1B2636));
     expect(p.surfaceAlt, const Color(0xFF243246));

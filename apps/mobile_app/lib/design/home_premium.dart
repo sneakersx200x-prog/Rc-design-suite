@@ -14,7 +14,12 @@ import '../levels_screen.dart';
 import '../load_chain_screen.dart';
 
 import '../app_route.dart';
+import '../project_verdict.dart';
+import '../guide_steps.dart';
 import '../app_state.dart';
+import '../model_3d_screen.dart';
+import 'brand_mark.dart';
+import 'building_3d.dart';
 import '../l10n.dart';
 import '../beams_screen.dart';
 import '../new_project_screen.dart';
@@ -48,7 +53,6 @@ import 'tokens.dart';
 import '../reports_screen.dart';
 import '../analysis_screen.dart';
 import '../charts_screen.dart';
-import '../tools_screen.dart';
 import '../app_identity.dart';
 
 /// The screens that have not moved to the new design yet keep the reading
@@ -96,7 +100,6 @@ class _HomePremiumState extends State<HomePremium> {
     // The tile opens the app's own beam lines, so the tile says what it is. The
     // workbook comparison lives inside a line's screen when a file is open.
     _Module(
-      'beams',
       'Beams',
       'Flexure, shear, stirrups',
       GlyphKind.beam,
@@ -104,7 +107,6 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const BeamsScreen(),
     ),
     _Module(
-      'slabs',
       'Slabs',
       'Solid, flat, panel tables',
       GlyphKind.slab,
@@ -112,7 +114,6 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const SlabScreen(),
     ),
     _Module(
-      'punching',
       'Punching',
       'Critical perimeter, both methods',
       GlyphKind.punch,
@@ -120,7 +121,6 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const PunchingScreen(),
     ),
     _Module(
-      'columns',
       'Columns',
       'Axial and biaxial',
       GlyphKind.column,
@@ -128,7 +128,6 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const _Legacy(ColumnScreen()),
     ),
     _Module(
-      'rigid-frame',
       'Rigid frame',
       'One bay, monolithic joint',
       GlyphKind.analysis,
@@ -136,7 +135,6 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const PortalFrameScreen(),
     ),
     _Module(
-      'walls',
       'Walls',
       'Shear walls, both routes',
       GlyphKind.wall,
@@ -144,7 +142,6 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const WallsScreen(),
     ),
     _Module(
-      'footings',
       'Footings',
       'Isolated footings',
       GlyphKind.footing,
@@ -152,7 +149,6 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const _Legacy(FootingScreen()),
     ),
     _Module(
-      'pile-cap',
       'Pile cap',
       'Caps and anchorage',
       GlyphKind.pileCap,
@@ -160,7 +156,6 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const _Legacy(PileCapScreen()),
     ),
     _Module(
-      'stairs',
       'Stairs',
       'One flight, one-way slab',
       GlyphKind.slab,
@@ -168,7 +163,6 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const StairsScreen(),
     ),
     _Module(
-      'levels',
       'Levels',
       'Benchmark and the survey',
       GlyphKind.slab,
@@ -176,7 +170,6 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const LevelsScreen(),
     ),
     _Module(
-      'load-chain',
       'Load chain',
       'Slab to beam to column to soil',
       GlyphKind.analysis,
@@ -184,7 +177,6 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const LoadChainScreen(),
     ),
     _Module(
-      'schedules',
       'Schedules',
       'Bars, counts, weights',
       GlyphKind.schedule,
@@ -192,7 +184,6 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const ScheduleScreen(),
     ),
     _Module(
-      'analysis',
       'Analysis',
       'The frame, line by line',
       GlyphKind.analysis,
@@ -203,7 +194,6 @@ class _HomePremiumState extends State<HomePremium> {
     // a truss or the project's own frame, and the unit-load line that goes with
     // them. It reads the open project, so it sits beside Analysis.
     _Module(
-      'influence',
       'Influence',
       'N, Q, M and influence lines',
       GlyphKind.analysis,
@@ -211,7 +201,6 @@ class _HomePremiumState extends State<HomePremium> {
       (_) => const InfluenceScreen(),
     ),
     _Module(
-      'reports',
       'Reports',
       'The set, as one PDF',
       GlyphKind.reports,
@@ -223,22 +212,9 @@ class _HomePremiumState extends State<HomePremium> {
   /// The design pages he can enter now, two to a row. They are not part of his
   /// module grid, so the count on that grid stays his.
   List<Widget> _designPages(BuildContext context) => [
-    // The tools section he asked for. It leads the grid because it is the page
-    // he reaches for when he wants to work a number out rather than design an
-    // element, and the bar below carries the same door for a thumb.
-    _DesignPage(
-      key: const ValueKey('home-page-tools'),
-      title: tr('Tools'),
-      subtitle: tr('Analysis, loads, checks, charts'),
-      icon: Icons.calculate_outlined,
-      glyph: GlyphKind.tools,
-      accent: MColors.blue500,
-      onTap: () =>
-          Navigator.of(context)
-              .push(appRoute<void>((_) => const ToolsScreen())),
-    ),
     _DesignPage(
       key: const ValueKey('home-page-loads'),
+      glyph: GlyphKind.loads,
       title: tr('Loads'),
       subtitle: tr('Areal loads, computed'),
       icon: Icons.calculate_outlined,
@@ -251,6 +227,7 @@ class _HomePremiumState extends State<HomePremium> {
     // looking for a load looks here.
     _DesignPage(
       key: const ValueKey('home-page-wind'),
+      glyph: GlyphKind.wind,
       title: tr('Wind'),
       subtitle: tr('V to q to the pressure'),
       icon: Icons.air,
@@ -261,6 +238,7 @@ class _HomePremiumState extends State<HomePremium> {
     // the building, and the engineer looking for one looks here.
     _DesignPage(
       key: const ValueKey('home-page-seismic'),
+      glyph: GlyphKind.seismic,
       title: tr('Seismic'),
       subtitle: tr('Zone to the base shear'),
       icon: Icons.vibration,
@@ -291,6 +269,7 @@ class _HomePremiumState extends State<HomePremium> {
     ),
     _DesignPage(
       key: const ValueKey('home-page-inputs'),
+      glyph: GlyphKind.inputs,
       title: tr('Inputs'),
       subtitle: tr('Cover and fire'),
       icon: Icons.tune_outlined,
@@ -303,23 +282,24 @@ class _HomePremiumState extends State<HomePremium> {
       title: tr('Model'),
       subtitle: tr('Grid, columns, floors'),
       icon: Icons.grid_on_outlined,
-      glyph: GlyphKind.column,
+      glyph: GlyphKind.model,
       accent: MColors.element('column', Theme.of(context).brightness),
       onTap: () =>
           Navigator.of(context).push(appRoute<void>((_) => const PlanScreen())),
     ),
     _DesignPage(
       key: const ValueKey('home-page-charts'),
+      glyph: GlyphKind.analysis,
       title: tr('Charts'),
       subtitle: tr('Interaction, live'),
       icon: Icons.show_chart,
-      glyph: GlyphKind.analysis,
       onTap: () =>
           Navigator.of(context)
               .push(appRoute<void>((_) => const ChartsScreen())),
     ),
     _DesignPage(
       key: const ValueKey('home-page-geotech'),
+      glyph: GlyphKind.borehole,
       title: tr('Geotech'),
       subtitle: tr('Boreholes, piles'),
       icon: Icons.terrain_outlined,
@@ -329,6 +309,7 @@ class _HomePremiumState extends State<HomePremium> {
     ),
     _DesignPage(
       key: const ValueKey('home-page-aggregate'),
+      glyph: GlyphKind.aggregate,
       title: tr('Aggregate'),
       subtitle: tr('Size, type, clear spacing'),
       icon: Icons.grain_outlined,
@@ -338,6 +319,7 @@ class _HomePremiumState extends State<HomePremium> {
     ),
     _DesignPage(
       key: const ValueKey('home-page-building'),
+      glyph: GlyphKind.building,
       title: tr('Building'),
       subtitle: tr('Elevation, floors, loads'),
       icon: Icons.apartment_outlined,
@@ -347,10 +329,10 @@ class _HomePremiumState extends State<HomePremium> {
     ),
     _DesignPage(
       key: const ValueKey('home-page-combined-footing'),
+      glyph: GlyphKind.combinedFooting,
       title: tr('Combined footing'),
       subtitle: tr('Two columns, one base'),
       icon: Icons.crop_landscape_outlined,
-      glyph: GlyphKind.footing,
       accent: MColors.element('combined', Theme.of(context).brightness),
       onTap: () =>
           Navigator.of(context)
@@ -360,10 +342,10 @@ class _HomePremiumState extends State<HomePremium> {
     // other tools are not elements and stay neutral.
     _DesignPage(
       key: const ValueKey('home-page-ribbed'),
+      glyph: GlyphKind.ribbed,
       title: tr('Hollow block'),
       subtitle: tr('Ribbed slab, 6-2-2'),
       icon: Icons.grid_on_outlined,
-      glyph: GlyphKind.slab,
       accent: MColors.element('slab', Theme.of(context).brightness),
       onTap: () =>
           Navigator.of(context)
@@ -446,8 +428,13 @@ class _HomePremiumState extends State<HomePremium> {
                   // and a card whose title cannot be read is not a card.
                   LayoutBuilder(
                     builder: (context, c) {
-                      const gap = 12.0;
-                      final w = (c.maxWidth - gap) / 2;
+                      const gap = 6.3;
+                      // Three to a row, not four: at a third of the page the
+                      // longest word in the set ("Aggregate", "Combined
+                      // footing") fits whole, and a word is the unit that may
+                      // not break. Four broke them mid-word - "Aggre/gate",
+                      // "Sei/smic" - and a title nobody can read is not a title.
+                      final w = (c.maxWidth - gap * 2) / 3;
                       return Wrap(
                         spacing: gap,
                         runSpacing: gap,
@@ -499,8 +486,10 @@ class _HomePremiumState extends State<HomePremium> {
                   const SizedBox(height: 16),
                   LayoutBuilder(
                     builder: (context, c) {
-                      const gap = 12.0;
-                      final w = (c.maxWidth - gap) / 2;
+                      // Four to a row, the approved sheet's own grid: 75 dp
+                      // tiles with 6.3 dp between them, measured off it.
+                      const gap = 6.3;
+                      final w = (c.maxWidth - gap * 3) / 4;
                       return Wrap(
                         spacing: gap,
                         runSpacing: gap,
@@ -508,15 +497,7 @@ class _HomePremiumState extends State<HomePremium> {
                           for (final m in _modules)
                             SizedBox(
                               width: w,
-                              // A tile carries a name a test can hold: the
-                              // audit that asks "can he get to this screen"
-                              // taps the tile, and a tile found by its title
-                              // text is ambiguous where two tiles share a
-                              // title (the Slabs module and the Slabs page).
-                              child: _Tile(
-                                key: ValueKey<String>('home-module-${m.id}'),
-                                module: m,
-                              ),
+                              child: _Tile(module: m),
                             ),
                         ],
                       );
@@ -526,6 +507,14 @@ class _HomePremiumState extends State<HomePremium> {
                   const _Legend(),
                   const SizedBox(height: 12),
                   const _NoticeStrip(),
+                  // The guide, then the project's verdict, last before his
+                  // copyright - the order he asked for: "add the guide and
+                  // pass, fail and review, right at the bottom", then "above
+                  // the copyright".
+                  const SizedBox(height: 16),
+                  const _GuideTile(),
+                  const SizedBox(height: 10),
+                  const _ProjectVerdict(),
                   // His copyright closes the page. It used to sit between the
                   // settings row and the modules, where it read as a divider.
                   const SizedBox(height: 22),
@@ -635,20 +624,9 @@ class _Header extends StatelessWidget {
       children: [
         Row(
           children: [
-            // The mark is a white-on-transparent PNG, so on a light page it was
-            // invisible. Tinted with the palette's ink it is the same mark in both
-            // themes: white on navy, dark on paper, and never a blank gap.
-            ColorFiltered(
-              colorFilter: ColorFilter.mode(
-                context.palette.ink,
-                BlendMode.srcIn,
-              ),
-              child: Image.asset(
-                'assets/brand/mark_small.png',
-                width: 22,
-                height: 22,
-              ),
-            ),
+            // Drawn, not loaded: the mark takes the palette's ink in both
+            // themes, stays sharp at any size, and cannot come out blank.
+            const BrandMark(size: 22),
             const SizedBox(width: 9),
             Text(
               tr(kAppName),
@@ -771,6 +749,49 @@ class _RulePainter extends CustomPainter {
       old.ticks != ticks || !identical(old.pal, pal);
 }
 
+/// One of the card's three states: its dot, its word, and the count - or a
+/// dash when the project has nothing computed yet.
+class _StateChip extends StatelessWidget {
+  const _StateChip(this.label, this.count, this.tone);
+
+  final String label;
+  final int? count;
+  final Color tone;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: tone.withValues(alpha: 0.55)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 5,
+            height: 5,
+            decoration: BoxDecoration(color: tone, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 5),
+          Text(
+            count == null ? '\u2014 $label' : '$count $label',
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
+              color: p.ink,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _ProjectCard extends StatelessWidget {
   const _ProjectCard({this.projectName, this.verdict, this.onCreate});
   final String? projectName;
@@ -788,13 +809,9 @@ class _ProjectCard extends StatelessWidget {
         // than a black slab under a white sheet.
         color: context.palette.card,
         border: Border.all(color: context.palette.hairline),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.18),
-            blurRadius: 28,
-            offset: const Offset(0, 12),
-          ),
-        ],
+        // No shadow. A 28 px black blur under a white card on paper is the grey
+        // band he saw below the project card: a shadow is for a raised surface
+        // on a dark screen, and on paper the hairline is the whole edge.
       ),
       padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
       child: Row(
@@ -829,18 +846,51 @@ class _ProjectCard extends StatelessWidget {
                     color: context.palette.ink,
                   ),
                 ),
-                const SizedBox(height: 5),
+                const SizedBox(height: 7),
                 Row(
                   children: [
-                    _Chip(
-                      open && verdict != null ? verdict! : tr('NO RESULTS YET'),
-                      accent: open && verdict != null,
+                    // The three states the sheet prints, each with the count the
+                    // project's own results give. A dash until something has been
+                    // computed: zero passed means every element was checked.
+                    _StateChip(
+                      tr('passed'),
+                      ProjectVerdict.instance.isEmpty
+                          ? null
+                          : ProjectVerdict.instance.passed,
+                      context.palette.pass,
+                    ),
+                    const SizedBox(width: 6),
+                    _StateChip(
+                      tr('review'),
+                      ProjectVerdict.instance.isEmpty
+                          ? null
+                          : ProjectVerdict.instance.review,
+                      context.palette.review,
+                    ),
+                    const SizedBox(width: 6),
+                    _StateChip(
+                      tr('failed'),
+                      ProjectVerdict.instance.isEmpty
+                          ? null
+                          : ProjectVerdict.instance.failed,
+                      context.palette.fail,
                     ),
                   ],
                 ),
                 const SizedBox(height: 7),
                 Text(
-                  tr('Computed by the app, in the app'),
+                  ProjectVerdict.instance.at == null
+                      ? tr('Computed by the app, in the app')
+                      : trf('Last computed {0}:{1}', [
+                          ProjectVerdict.instance.at!.hour.toString().padLeft(
+                            2,
+                            '0',
+                          ),
+                          ProjectVerdict.instance.at!.minute.toString().padLeft(
+                            2,
+                            '0',
+                          ),
+                        ]),
                   style: TextStyle(
                     fontFamily: 'Manrope',
                     fontFamilyFallback: ['NotoSansArabic'],
@@ -881,13 +931,66 @@ class _ProjectCard extends StatelessWidget {
               ],
             ),
           ),
+          // The picture is the project, not a decoration. With a project open
+          // it is that project's own massing, drawn by the same renderer the
+          // 3D screen uses, so opening another project changes it. Tapping it
+          // opens the model itself: he asked for that five times, and a picture
+          // that cannot be entered is a dead end on the first screen.
           SizedBox(
             width: 92,
             height: 96,
-            child: Opacity(
-              opacity: open ? 0.95 : 0.55,
-              child: const IsoFrame(showDimensions: false, compact: true),
-            ),
+            child: open
+                ? Semantics(
+                    button: true,
+                    label: tr('Open the 3D model'),
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => Navigator.of(context)
+                          .push(appRoute<void>((_) => const Model3DScreen())),
+                      child: Stack(
+                        children: [
+                          Positioned.fill(
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(10),
+                              child: Building3D(
+                                model: AppState.instance.model,
+                                showGround: false,
+                                ground: context.palette.ground,
+                                soft: context.palette.muted,
+                                ink: context.palette.ink,
+                              ),
+                            ),
+                          ),
+                          // The mark that says the picture opens: a frame and a
+                          // cube, the same glyph the tiles use for a model.
+                          Positioned(
+                            left: 4,
+                            bottom: 4,
+                            child: Container(
+                              width: 22,
+                              height: 22,
+                              decoration: BoxDecoration(
+                                color: context.palette.card,
+                                borderRadius: BorderRadius.circular(6),
+                                border: Border.all(
+                                  color: context.palette.hairline,
+                                ),
+                              ),
+                              child: Icon(
+                                Icons.view_in_ar_outlined,
+                                size: 14,
+                                color: context.palette.ink,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                : Opacity(
+                    opacity: 0.55,
+                    child: const IsoFrame(showDimensions: false, compact: true),
+                  ),
           ),
         ],
       ),
@@ -952,55 +1055,16 @@ class _SettingsRow extends StatelessWidget {
   );
 }
 
-class _Chip extends StatelessWidget {
-  const _Chip(this.text, {this.accent = false});
-  final String text;
-  final bool accent;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = accent ? const Color(0xFFC77700) : const Color(0xFF7E93AA);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: color.withValues(alpha: 0.45)),
-        color: color.withValues(alpha: 0.08),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: ['NotoSansArabic'],
-          fontSize: 9,
-          letterSpacing: 0.9,
-          fontWeight: FontWeight.w700,
-          color: color,
-        ),
-      ),
-    );
-  }
-}
-
 enum _Engine { evaluator, ownEngine, none }
 
 class _Module {
   const _Module(
-    this.id,
     this.title,
     this.subtitle,
     this.glyph,
     this.engine,
     this.builder,
   );
-
-  /// A name the code and the tests hold, separate from the title he reads.
-  ///
-  /// The tile's key is built from this, not from the title: a key built from a
-  /// title breaks the moment the title is reworded, and the test that walks to
-  /// the screen would then fail for a reason that has nothing to do with
-  /// whether he can open it.
-  final String id;
   final String title, subtitle;
   final GlyphKind glyph;
   final _Engine engine;
@@ -1033,17 +1097,207 @@ class _Module {
   };
 }
 
-class _Tile extends StatelessWidget {
-  const _Tile({super.key, required this.module});
-  final _Module module;
+/// The design guide, one row: the steps this app designs by, opened from the
+/// bottom of the home screen. It prints no count of clauses, because a clause
+/// number is a claim about a document, and a claim this screen cannot stand
+/// behind is worse than no number at all.
+class _GuideTile extends StatelessWidget {
+  const _GuideTile();
 
   @override
   Widget build(BuildContext context) {
-    final built = module.built;
-    final tileColour = MColors.element(
-      module.element,
-      Theme.of(context).brightness,
+    final p = context.palette;
+    return GestureDetector(
+      onTap: () => Navigator.of(context).push(
+        appRoute<void>(
+          (_) => GuideStepsScreen(
+            title: tr('The design guide'),
+            subtitle: tr('ECP 203/2025 · every step, its clause and its page'),
+            // The steps are the four guides the app already carries, read
+            // through the functions that build them - not a list written here.
+            steps: [
+              ...beamGuideStepData(),
+              ...columnGuideStepData(),
+              ...footingGuideStepData(),
+              ...capGuideStepData(),
+            ],
+          ),
+        ),
+      ),
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 13),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(3.3),
+          color: p.card,
+          border: Border.all(color: p.hairline, width: 0.5),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.menu_book_outlined, size: 18, color: p.ink),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    tr('The design guide'),
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: p.ink,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    // The count is the guides' own steps, added up at build
+                    // time. It is the number the app can stand behind; a fixed
+                    // "47" would be a claim nobody checked.
+                    trf('{0} steps', [
+                      '${beamGuideStepData().length + columnGuideStepData().length + footingGuideStepData().length + capGuideStepData().length}',
+                    ]),
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontFamilyFallback: const ['NotoSansArabic'],
+                      fontSize: 10.5,
+                      color: p.muted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_left, size: 18, color: p.muted),
+          ],
+        ),
+      ),
     );
+  }
+}
+
+/// The open project's verdict: how many of its elements passed, need a review,
+/// or failed.
+///
+/// One source, not two. The tally is the same stored result the module screens
+/// print, and until that result holds a computed element this block prints a
+/// dash and says there is nothing computed yet. It does not print zeros: zero
+/// passed means every element was checked and none passed, which is a
+/// different thing from nothing having been checked. It also does not run an
+/// engine of its own to fill the gap - two sources for one number are two
+/// numbers a month later.
+class _ProjectVerdict extends StatelessWidget {
+  const _ProjectVerdict();
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    // The tally is one store for the whole app: the screens write what they
+    // computed, and this reads it. Opening another project empties it, so a
+    // number can never sit under a project it was not computed for.
+    final v = ProjectVerdict.instance;
+    v.openProject(AppState.instance.project?.id);
+    final nothingComputed = v.isEmpty;
+    final pass = v.passed;
+    final review = v.review;
+    final fail = v.failed;
+
+    Widget cell(String label, Color tone, int? n) => Expanded(
+      child: Column(
+        children: [
+          Text(
+            n == null ? '\u2014' : '$n',
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontSize: 20,
+              fontWeight: FontWeight.w700,
+              color: nothingComputed ? p.mutedDeep : p.ink,
+            ),
+          ),
+          const SizedBox(height: 5),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                width: 5,
+                height: 5,
+                decoration: BoxDecoration(color: tone, shape: BoxShape.circle),
+              ),
+              const SizedBox(width: 5),
+              Text(
+                label,
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 10.5,
+                  color: p.muted,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(3.3),
+        color: p.card,
+        border: Border.all(color: p.hairline, width: 0.5),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            tr("The project's verdict"),
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+              color: p.ink,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              cell(tr('Failed'), p.fail, nothingComputed ? null : fail),
+              cell(tr('Review'), p.review, nothingComputed ? null : review),
+              cell(tr('Passed'), p.pass, nothingComputed ? null : pass),
+            ],
+          ),
+          if (nothingComputed) ...[
+            const SizedBox(height: 10),
+            Text(
+              tr('Nothing computed yet'),
+              style: TextStyle(
+                fontFamily: 'Manrope',
+                fontFamilyFallback: const ['NotoSansArabic'],
+                fontSize: 10.5,
+                color: p.muted,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _Tile extends StatelessWidget {
+  const _Tile({required this.module});
+  final _Module module;
+
+  // The approved sheet's tile, measured off it: a four-column grid of
+  // 75 x 54.7 dp tiles, 6.3 dp between them, a 3.3 dp corner, a 0.5 dp
+  // hairline, the drawing centred in ink and the name centred under it. A tile
+  // carries no state of its own: the states are the project card's chips and
+  // the verdict block, which is where he asked to read them.
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final built = module.built;
     return GestureDetector(
       onTap: built
           ? () {
@@ -1055,97 +1309,43 @@ class _Tile extends StatelessWidget {
             }
           : null,
       child: Container(
-        padding: const EdgeInsets.fromLTRB(13, 12, 13, 13),
+        height: 54.7,
+        padding: const EdgeInsets.only(top: 8.7),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          // A tile is a card: the palette's surface and hairline, with the
-          // built ones raised and the unbuilt ones flat, in both themes.
-          color: built
-              ? context.palette.card
-              : context.palette.card.withValues(alpha: 0.55),
-          border: Border.all(color: context.palette.hairline),
-          boxShadow: built
-              ? [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.32),
-                    blurRadius: 22,
-                    offset: const Offset(0, 12),
-                  ),
-                ]
-              : null,
+          borderRadius: BorderRadius.circular(3.3),
+          color: p.card,
+          border: Border.all(color: p.hairline, width: 0.5),
         ),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Container(
-                  width: 52,
-                  height: 52,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
-                    color: tileColour.withValues(alpha: built ? 0.16 : 0.07),
-                    border: Border.all(
-                      color: tileColour.withValues(alpha: built ? 0.45 : 0.18),
-                    ),
-                  ),
-                  child: ModuleGlyph(
-                    module.glyph,
-                    dim: !built,
-                    size: 40,
-                    accent: tileColour,
-                  ),
+            SizedBox(
+              height: 22,
+              child: Center(
+                child: ModuleGlyph(
+                  module.glyph,
+                  dim: !built,
+                  size: 22,
+                  accent: p.ink,
                 ),
-                const Spacer(),
-                if (built)
-                  Container(
-                    width: 6,
-                    height: 6,
-                    decoration: BoxDecoration(
-                      color: module.statusColor,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Text(
-              tr(module.title),
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
-                fontSize: 16,
-                height: 1.15,
-                letterSpacing: -0.2,
-                fontWeight: FontWeight.w700,
-                color: built ? context.palette.ink : context.palette.muted,
               ),
             ),
-            const SizedBox(height: 3),
-            Text(
-              tr(module.subtitle),
-              maxLines: 2,
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
-                fontSize: 10.5,
-                height: 1.35,
-                color: built
-                    ? const Color(0xFF9FB3C8)
-                    : const Color(0xFF6F8298),
-              ),
-            ),
-            const SizedBox(height: 9),
-            Text(
-              tr(module.status),
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
-                fontSize: 8.5,
-                letterSpacing: 1.3,
-                fontWeight: FontWeight.w700,
-                color: module.statusColor.withValues(alpha: built ? 1 : 0.75),
+            const SizedBox(height: 2.3),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Text(
+                tr(module.title),
+                maxLines: 1,
+                textAlign: TextAlign.center,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 12.2,
+                  height: 1.0,
+                  fontWeight: FontWeight.w500,
+                  color: built ? p.ink : p.muted,
+                ),
               ),
             ),
           ],
@@ -1155,8 +1355,6 @@ class _Tile extends StatelessWidget {
   }
 }
 
-/// What the two words on the tiles actually mean, in one place, so nobody has
-/// to take EVALUATOR or OWN ENGINE on trust.
 class _Legend extends StatelessWidget {
   const _Legend();
 
@@ -1295,16 +1493,9 @@ class _Bar extends StatelessWidget {
                     Navigator.of(context)
                         .push(appRoute<void>((_) => const ProjectsScreen())),
               ),
-              // The tools section: every aid that helps work a number out.
-              // The item was inert until the section existed; a bar item with
-              // no screen behind it is a label, and this one has a screen now.
-              _BarItem(
-                icon: Icons.build_outlined,
-                label: tr('Tools'),
-                onTap: () =>
-                    Navigator.of(context)
-                        .push(appRoute<void>((_) => const ToolsScreen())),
-              ),
+              // No screen sits behind Tools yet, so the item stays inert
+              // rather than pretending to go somewhere.
+              _BarItem(icon: Icons.build_outlined, label: tr('Tools')),
               _BarItem(
                 icon: Icons.settings_outlined,
                 label: tr('Settings'),
@@ -1429,33 +1620,46 @@ class _DesignPage extends StatelessWidget {
               Icon(icon, size: 20, color: accent ?? MColors.blue500),
               const SizedBox(height: 10),
             ],
-            Text(
-              title,
-              // Two lines, cut with three dots. A word broken in the middle is
-              // worse than a word cut short: 'Geot ech' is read twice.
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
-                // 13.5, not 15: at 15 the longest single word in the row
-                // ('Aggregate') is wider than the slot it is given, and Flutter
-                // breaks a word it cannot fit. A word is the unit; the size is
-                // what moves.
-                fontSize: 12.5,
-                fontWeight: FontWeight.w700,
-                color: context.palette.ink,
+            SizedBox(
+              // Two lines' worth whatever the title needs: a card whose title
+              // wraps and one whose title does not are the same height, so a
+              // row of them lines up.
+              height: 32,
+              child: Text(
+                title,
+                // Two lines, cut with three dots. A word broken in the middle is
+                // worse than a word cut short: 'Geot ech' is read twice.
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: ['NotoSansArabic'],
+                  // 13.5, not 15: at 15 the longest single word in the row
+                  // ('Aggregate') is wider than the slot it is given, and Flutter
+                  // breaks a word it cannot fit. A word is the unit; the size is
+                  // what moves.
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                  color: context.palette.ink,
+                ),
               ),
             ),
             const SizedBox(height: 3),
-            Text(
-              subtitle,
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
-                fontSize: 9.5,
-                height: 1.35,
-                color: context.palette.muted,
+            SizedBox(
+              // Two lines again, so the row's cards end on the same line and a
+              // long description does not leave its neighbour short.
+              height: 26,
+              child: Text(
+                subtitle,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: ['NotoSansArabic'],
+                  fontSize: 9.5,
+                  height: 1.35,
+                  color: context.palette.muted,
+                ),
               ),
             ),
           ],
