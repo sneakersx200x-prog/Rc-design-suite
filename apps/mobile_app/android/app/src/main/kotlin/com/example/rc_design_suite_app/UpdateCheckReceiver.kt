@@ -219,11 +219,19 @@ class UpdateCheckReceiver : BroadcastReceiver() {
         }
     }
 
-    /** What the phone is running: the version name and the build number. */
-    private class Installed(val version: String, val build: Int)
+    /**
+     * What the phone is running: the version name and the build number.
+     *
+     * Internal, not private: the companion's `isNewer` takes it as a parameter
+     * and is public, and Kotlin refuses a public function that exposes a
+     * private-in-class type. That refusal is what stopped the release APK
+     * building - the compile error, not a runtime one, and it was found by the
+     * release build and by nothing else, because nothing else compiles this.
+     */
+    internal class Installed(val version: String, val build: Int)
 
     /** The published release: its version, its build and the APK to fetch. */
-    private class Release(
+    internal class Release(
         val version: String,
         val build: Int?,
         val downloadUrl: String,
