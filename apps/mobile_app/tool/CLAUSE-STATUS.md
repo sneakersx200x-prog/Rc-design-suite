@@ -179,7 +179,7 @@
 | `4-2-5-4-1` | read | 19 | — | — | 4-33 -> 4-42, then 4-56 -> 4-58+ | `apps/mobile_app/lib/bar_schedules.dart:425` |
 | `6-2-1-2-2` | read | 18 | 6-4 | 195 | — | `apps/mobile_app/lib/l10n.dart:1941` |
 | `6-2-1-2` | read | 16 | 6-4 | 195 | — | `apps/mobile_app/lib/bar_schedules.dart:1542` |
-| `4-2-2-3` | read | 15 | 4-25 | 105 | 4-25 -> 4-32 | `apps/mobile_app/lib/combined_footing_engine.dart:73` |
+| `4-2-2-3` | read | 15 | 4-25 | 125 | 4-25 -> 4-32 | `apps/mobile_app/lib/combined_footing_engine.dart:73` |
 | `6-2-2-3` | read | 15 | — | — | — | `apps/mobile_app/lib/ribbed_screen.dart:12` |
 | `4-2-5-3-1` | read | 13 | — | — | 4-33 -> 4-42, then 4-56 -> 4-58+ | `apps/mobile_app/lib/beam_guide.dart:364` |
 | `4-2-5-1` | read | 12 | 4-36 | 116 | 4-33 -> 4-42, then 4-56 -> 4-58+ | `apps/mobile_app/lib/bar_schedules.dart:346` |
@@ -194,7 +194,7 @@
 | `6-4-4` | read | 7 | — | — | — | `apps/mobile_app/lib/walls_engine.dart:487` |
 | `6-7-2-3-1` | read | 7 | 6-71 | 262 | 6-69 -> 6-71 | `apps/mobile_app/lib/footing_guide.dart:118` |
 | `6-8-2-3` | read | 7 | 6-86 | 279 | 6-81 -> 6-89 | `apps/mobile_app/lib/seismic_card.dart:487` |
-| `4-2-2-2` | read | 5 | 4-25 | 105 | 4-25 -> 4-32 | `apps/mobile_app/lib/beam_guide.dart:535` |
+| `4-2-2-2` | read | 5 | 4-25 | 125 | 4-25 -> 4-32 | `apps/mobile_app/lib/beam_guide.dart:535` |
 | `4-2-3-2` | read | 5 | 4-43 | 123 | 4-43 -> 4-48 (4-43, 4-46, 4-47 page-read; 4-45 and 4-48 still from beam_guide) | `apps/mobile_app/lib/beam_guide.dart:280` |
 | `4-2-3-3` | read | 5 | 4-45 | 125 | 4-43 -> 4-48 (4-43, 4-46, 4-47 page-read; 4-45 and 4-48 still from beam_guide) | `apps/mobile_app/lib/beam_guide.dart:280` |
 | `4-2-3` | read | 4 | 4-43 | 123 | 4-43 -> 4-48 (4-43, 4-46, 4-47 page-read; 4-45 and 4-48 still from beam_guide) | `apps/mobile_app/lib/beam_guide.dart:278` |

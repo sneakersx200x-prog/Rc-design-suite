@@ -114,3 +114,5 @@
 6-8-2-2-3|6-84|275|أعمدة الإطارات ذات المطاولة المحدودة - item a s_o limits: 8x smallest bar, 24x column stirrup dia, half the smaller column dimension. Above it items د,ه give the beam critical-region stirrup limits (quarter depth, 8 bar dia, 24 stirrup dia, 200 mm)
 4-2-3-4|4-47|127|إعادة توزيع عزوم اللي للمنشآت غير المحددة إستاتيكياً - item a equilibrium torsion may not be redistributed; item b compatibility torsion may be reduced to Eq [4-64] M_tu = 0.316 (A_cp^2/p_cp) sqrt(f_cu/gamma_c)
 4-2-5-3|4-48|128|جساءة القطاع الخرساني في اللي - G C taken as 42% of the concrete modulus per 4-3-3-2, Eq [4-65-a], [4-65-b]
+4-2-2-2|4-25|125|البلاطات والقواعد (Slabs and Footings) - item 1 depth by Eq (4-29) with concrete alone; item 2 refers punching to clause 4-2-2-3
+4-2-2-3|4-25|125|القص الثاقب (Punching Shear) - item 1: resisted by concrete alone without reinforcement; applies to solid slabs and flat slabs thinner than 250 mm at the critical section; continues p.4-26 with Eq [4-44]
