@@ -39,16 +39,34 @@ import 'frame_solver.dart';
 /// Type (1): the frame is designed with no special ductility requirement and
 /// carries moments and shears from gravity and wind, not from earthquakes.
 /// Type (2): the frame is designed for special ductility and carries the
-/// earthquake moments and shears as well. The type is not a detail: it sets
-/// lambda to 1.0 or 1.25 in Eqs [6-57a] and [6-57b].
+/// earthquake moments and shears as well. The type is a question about the
+/// forces the joint carries, and it sets the column of table (6-15) that k_j
+/// is read from. It does not set lambda: that is the ductility degree's, and
+/// the two were being read as one.
 enum PortalJointType {
-  type1('١', 1.00),
-  type2('٢', 1.25);
+  type1('١'),
+  type2('٢');
 
-  const PortalJointType(this.number, this.lambda);
+  const PortalJointType(this.number);
 
   /// The type's number as the print writes it.
   final String number;
+}
+
+/// The ductility degree, and the lambda each one carries. 6-6-1 p.6-64 only
+/// classifies joints by the forces they carry, vertical and horizontal except
+/// earthquakes, or those as well; it prints no lambda. lambda is the steel
+/// stress increase of 6-6-2 item 4, and its value is the degree's:
+/// 1.00 under limited ductility (6-8-2-2-4 p.6-85) and 1.25 under sufficient
+/// ductility (6-8-2-3-3 p.6-89).
+enum PortalDuctility {
+  limited('محدودة', 1.00),
+  sufficient('كافية', 1.25);
+
+  const PortalDuctility(this.arabic, this.lambda);
+
+  /// The degree in Arabic, as the screen names it.
+  final String arabic;
 
   /// lambda, the steel stress increase factor of 6-6-2 item 4.
   final double lambda;
@@ -82,6 +100,7 @@ class PortalFrameInput {
     this.liveKNm = 10,
     this.base = PortalBase.fixed,
     this.jointType = PortalJointType.type1,
+    this.ductility = PortalDuctility.limited,
     this.confinement = PortalConfinement.fourFaces,
     this.columnContinuous = true,
     this.columnFaceBars = 2,
@@ -112,6 +131,9 @@ class PortalFrameInput {
 
   final PortalBase base;
   final PortalJointType jointType;
+
+  /// The ductility degree. It, not the joint's type, sets lambda.
+  final PortalDuctility ductility;
   final PortalConfinement confinement;
 
   /// Whether the column runs past this joint (a lower storey's column below
@@ -144,6 +166,7 @@ class PortalFrameInput {
     double? liveKNm,
     PortalBase? base,
     PortalJointType? jointType,
+    PortalDuctility? ductility,
     PortalConfinement? confinement,
     bool? columnContinuous,
     int? columnFaceBars,
@@ -166,6 +189,7 @@ class PortalFrameInput {
     liveKNm: liveKNm ?? this.liveKNm,
     base: base ?? this.base,
     jointType: jointType ?? this.jointType,
+    ductility: ductility ?? this.ductility,
     confinement: confinement ?? this.confinement,
     columnContinuous: columnContinuous ?? this.columnContinuous,
     columnFaceBars: columnFaceBars ?? this.columnFaceBars,
@@ -758,7 +782,7 @@ PortalJointDesign _designJoint(
 ) {
   const gammaS = 1.15;
   const gammaC = 1.5;
-  final lambda = input.jointType.lambda;
+  final lambda = input.ductility.lambda;
 
   // The steel actually in the section, which is what the clause asks for: the
   // bars chosen to carry the design, not the design area.

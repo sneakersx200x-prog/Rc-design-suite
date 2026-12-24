@@ -343,6 +343,11 @@
 6-5-2-6 | unused since the citation was corrected to 6-5-2-2-1-2, p.6-61; kept so the register still says what it used to believe
 6-8-1
 # pending - cited by the app, not found in the workbook and not yet read against the code
+#   6-8-2-2-4 is lambda = 1.00 under limited ductility, printed p.6-85, and
+#   6-8-2-3-3 is lambda = 1.25 under sufficient, printed p.6-89. Both are cited
+#   by the joint engine now that lambda is the degree's and not the joint type's.
+203 6-8-2-2-4
+203 6-8-2-3-3
 #   6-3-1-8 is the flange clause the index agent is confirming on p. 6-38; it
 
 6-9-5

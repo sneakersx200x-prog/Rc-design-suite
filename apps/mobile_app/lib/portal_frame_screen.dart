@@ -474,7 +474,7 @@ class _PortalFrameScreenState extends State<PortalFrameScreen> {
           stateColour,
         ),
         _row(
-          tr('k_j, table 6-15, p.6-67, type (${d.joint.type.number})'),
+          '${tr('k_j, table 6-15, p.6-67')} (${d.joint.type.number})',
           d.joint.kj,
           '',
         ),
