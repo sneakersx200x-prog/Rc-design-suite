@@ -4,9 +4,9 @@
 // that agrees in both is right twice.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/analysis/line_shapes.dart';
-import 'package:monsha/analysis/line_solver.dart';
-import 'package:monsha/continuous_beam.dart' as cb;
+import 'package:astruct/analysis/line_shapes.dart';
+import 'package:astruct/analysis/line_solver.dart';
+import 'package:astruct/continuous_beam.dart' as cb;
 
 void main() {
   test('three spans, point load in the first: support moments and reactions '

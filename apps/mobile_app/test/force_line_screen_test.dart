@@ -9,10 +9,10 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:monsha/analysis/line_shapes.dart';
-import 'package:monsha/analysis/line_solver.dart';
-import 'package:monsha/design/system/tokens.dart';
-import 'package:monsha/force_line_screen.dart';
+import 'package:astruct/analysis/line_shapes.dart';
+import 'package:astruct/analysis/line_solver.dart';
+import 'package:astruct/design/system/tokens.dart';
+import 'package:astruct/force_line_screen.dart';
 
 Future<void> _loadFonts() async {
   const latin = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf';

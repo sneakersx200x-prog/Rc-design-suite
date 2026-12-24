@@ -3,7 +3,7 @@
 // instead of looking plausible.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/analysis/line_solver.dart';
+import 'package:astruct/analysis/line_solver.dart';
 
 const _e = 210e6; // kN/m2, steel; the value does not change the elastic forces
 const _a = 0.02;

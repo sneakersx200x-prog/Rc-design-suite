@@ -3,8 +3,8 @@
 // before the screen ever draws it.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monsha/analysis/line_shapes.dart';
-import 'package:monsha/analysis/line_solver.dart';
+import 'package:astruct/analysis/line_shapes.dart';
+import 'package:astruct/analysis/line_solver.dart';
 
 LineModel loaded(LineShape shape, ShapeLoad load, {int member = 0}) {
   final l = loadOn(shape, load, member, tr: (s) => s);
