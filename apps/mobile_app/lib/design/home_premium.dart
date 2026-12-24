@@ -421,9 +421,7 @@ class _HomePremiumState extends State<HomePremium> {
                     },
                   ),
                   const SizedBox(height: 16),
-                  const _Legend(),
                   const SizedBox(height: 12),
-                  const _NoticeStrip(),
                   // The guide, then the project's verdict, last before his
                   // copyright - the order he asked for: "add the guide and
                   // pass, fail and review, right at the bottom", then "above
@@ -614,7 +612,7 @@ class _Header extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 12),
-        const HairRule(ticks: true),
+        const HairRule(),
       ],
     );
   }
@@ -1128,115 +1126,6 @@ class _Tile extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _Legend extends StatelessWidget {
-  const _Legend();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(13),
-      decoration: BoxDecoration(
-        color: context.palette.card,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: context.palette.hairline),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _legendLine(
-            MColors.blue500,
-            'EVALUATOR',
-            'numbers computed by the workbook\'s own formulas, cell by cell',
-          ),
-          const SizedBox(height: 8),
-          _legendLine(
-            const Color(0xFFC77700),
-            'OWN ENGINE',
-            'rebuilt in the app and checked against the sheet\'s cached results, not the evaluator',
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _legendLine(Color c, String word, String meaning) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Container(
-        margin: const EdgeInsets.only(top: 5),
-        width: 6,
-        height: 6,
-        decoration: BoxDecoration(color: c, shape: BoxShape.circle),
-      ),
-      const SizedBox(width: 8),
-      Expanded(
-        child: Text.rich(
-          TextSpan(
-            children: [
-              TextSpan(
-                text: '$word  ',
-                style: TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
-                  fontSize: 8.5,
-                  letterSpacing: 1.2,
-                  fontWeight: FontWeight.w700,
-                  color: c,
-                ),
-              ),
-              TextSpan(
-                text: meaning,
-                style: const TextStyle(
-                  fontFamily: 'Manrope',
-                  fontFamilyFallback: ['NotoSansArabic'],
-                  fontSize: 9.5,
-                  height: 1.35,
-                  color: Color(0xFF9FB3C8),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-class _NoticeStrip extends StatelessWidget {
-  const _NoticeStrip();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(13),
-      decoration: BoxDecoration(
-        color: context.palette.card,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: context.palette.hairline),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.info_outline, size: 15, color: Color(0xFFC77700)),
-          SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              tr('NOT VERIFIED - DO NOT USE FOR FINAL DESIGN'),
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontFamilyFallback: ['NotoSansArabic'],
-                fontSize: 10,
-                letterSpacing: 0.8,
-                height: 1.4,
-                color: Color(0xFFC7D4E4),
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }
