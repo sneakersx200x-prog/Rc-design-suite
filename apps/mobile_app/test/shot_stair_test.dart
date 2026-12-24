@@ -45,10 +45,7 @@ void main() {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     StairViewBox(
-                      view: StairDrawing.sectionForFlight(
-                        detail,
-                        detail.flights.first,
-                      ),
+                      view: StairDrawing.sheets(detail).detail,
                       height: 460,
                     ),
                   ],

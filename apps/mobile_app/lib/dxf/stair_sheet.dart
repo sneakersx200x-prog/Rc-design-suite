@@ -224,7 +224,15 @@ void _views(
     cellH(sheets.section, sectionScale),
   );
   final row1H = drawingsH - g - row2H;
-  final colA = math.max(sideCellW, planCellW + g + sectCellW);
+  // The 1:5 detail of one step: the only cell on this sheet at a scale that
+  // makes a 20 mm cover readable. It goes beside the cross section in the foot
+  // row, and the row's column takes the extra width.
+  const detailScale = 5.0;
+  final detailCellW = cellW(sheets.detail, detailScale);
+  final colA = math.max(
+    sideCellW,
+    planCellW + g + sectCellW + g + detailCellW,
+  );
   final colB = totalW - colA - g;
 
   final row1Y = footTop + row2H + g;
@@ -241,6 +249,14 @@ void _views(
           y: row1Y,
           w: colA,
           h: row1H,
+        ),
+        (
+          view: sheets.detail,
+          scale: detailScale,
+          x: area.x0 + planCellW + g + sectCellW + g,
+          y: row2Y,
+          w: detailCellW,
+          h: row2H,
         ),
         (
           view: sheets.elevation,
@@ -460,6 +476,10 @@ String _comfortText(StairSpaceResult space) {
     take(a.from);
     take(a.to);
   }
+  for (final c in view.circles) {
+    take(SheetPoint(c.centre.x - c.diaMm / 2, c.centre.y - c.diaMm / 2));
+    take(SheetPoint(c.centre.x + c.diaMm / 2, c.centre.y + c.diaMm / 2));
+  }
   if (!minX.isFinite) return (w: 1, h: 1);
   return (w: math.max(maxX - minX, 1), h: math.max(maxY - minY, 1));
 }
@@ -520,6 +540,10 @@ void _viewGeometry(
     take(a.from);
     take(a.to);
   }
+  for (final c in view.circles) {
+    take(SheetPoint(c.centre.x - c.diaMm / 2, c.centre.y - c.diaMm / 2));
+    take(SheetPoint(c.centre.x + c.diaMm / 2, c.centre.y + c.diaMm / 2));
+  }
   if (!minX.isFinite) {
     minX = 0;
     maxX = 1;
@@ -566,6 +590,16 @@ void _viewGeometry(
       lineType: s.dashed ? 'DASHED' : null,
     );
     lines.add((x1: at(s.a).x, y1: at(s.a).y, x2: at(s.b).x, y2: at(s.b).y));
+  }
+  // A bar cut across its axis is a CIRCLE entity at its own diameter, so the
+  // file a shop opens has the bar and not a dash where the bar is.
+  for (final c in view.circles) {
+    doc.circle(
+      at(c.centre).x,
+      at(c.centre).y,
+      math.max(0.05, c.diaMm / 2 * fit),
+      layer: _layer(c.layer),
+    );
   }
 
   // The dimensions: the measured line, offset to the side the view asked for,

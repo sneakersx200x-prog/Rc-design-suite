@@ -94,6 +94,20 @@ class SheetSeg {
   String get lineType => dashed ? 'DASHED' : 'CONTINUOUS';
 }
 
+/// A circle on a sheet: a bar cut across its axis, drawn at its own diameter.
+/// The model had only lines, so a bar in section was a short dash - a mark with
+/// no diameter and nothing for a cover dimension to be measured to.
+class SheetCircle {
+  const SheetCircle(
+    this.centre,
+    this.diaMm, {
+    this.layer = SheetLayer.rebar,
+  });
+  final SheetPoint centre;
+  final double diaMm;
+  final SheetLayer layer;
+}
+
 enum SheetAlign { left, centre, right }
 
 /// A label. [at] is the anchor, [align] says which side of it the text sits on.
@@ -150,6 +164,7 @@ class SheetDim {
 /// One drawing: everything to draw, and the box it occupies.
 class StairView {
   const StairView({
+    this.circles = const [],
     required this.title,
     required this.segs,
     required this.texts,
@@ -163,6 +178,10 @@ class StairView {
 
   final String title;
   final List<SheetSeg> segs;
+
+  /// Bars cut across their axis: a circle at the bar's own diameter, which is
+  /// what a cover dimension is measured to.
+  final List<SheetCircle> circles;
   final List<SheetText> texts;
   final List<SheetArrow> arrows;
   final List<SheetDim> dims;
@@ -1254,15 +1273,12 @@ class StairDrawing {
     // different stair.
     final cantilever = detail.restraint == StairRestraint.cantilever;
     final barY = cantilever ? waist - cover - phi / 2 : cover + phi / 2;
+    final circles = <SheetCircle>[];
     for (var x = spacing / 2; x < w; x += spacing) {
-      segs.add(
-        SheetSeg(
-          SheetPoint(x - phi / 2, barY),
-          SheetPoint(x + phi / 2, barY),
-          strong: true,
-          layer: SheetLayer.rebar,
-        ),
-      );
+      // A bar cut across its axis is a circle at its own diameter, not a dash:
+      // the diameter is the number the cover is measured to, and a dash has
+      // none.
+      circles.add(SheetCircle(SheetPoint(x, barY), phi));
     }
     // The waist as a dimension, the way every other drawing dimensions a
     // thickness: a line from the soffit to the top face with the number on it.
@@ -1357,6 +1373,7 @@ class StairDrawing {
     return StairView(
       title: 'SECTION',
       segs: segs,
+      circles: circles,
       texts: texts,
       arrows: arrows,
       dims: dims,
@@ -1375,7 +1392,7 @@ class StairDrawing {
   /// section, so the two cannot disagree; the magnification is applied once,
   /// here, and the label says what it is.
   static StairView detailView(StairDetail detail) {
-    const k = 10.0; // 1:10
+    const k = 1.0; // true size in the model; the sheet prints it at 1:5
     final space = detail.space;
     final segs = <SheetSeg>[];
     final texts = <SheetText>[];
@@ -1399,16 +1416,9 @@ class StairDrawing {
     final barY = cantilever
         ? th - (cover + phi / 2) * k
         : (cover + phi / 2) * k;
-    final rad = phi / 2 * k;
+    final circles = <SheetCircle>[];
     for (var x = 0.0; x < w; x += math.max(phi, spacing) * k) {
-      segs.add(
-        SheetSeg(
-          SheetPoint(x - rad, barY),
-          SheetPoint(x + rad, barY),
-          strong: true,
-          layer: SheetLayer.rebar,
-        ),
-      );
+      circles.add(SheetCircle(SheetPoint(x, barY), phi * k));
     }
     final distY = cantilever
         ? th - (cover + phi + 12) * k
@@ -1426,47 +1436,48 @@ class StairDrawing {
     // the magnification gives them.
     dims.add(
       SheetDim(
-        SheetPoint(w + 200, 0),
-        SheetPoint(w + 200, th),
+        SheetPoint(w + 70, 0),
+        SheetPoint(w + 70, th),
         't ${waist.round()}',
         offset: 0,
       ),
     );
     dims.add(
       SheetDim(
-        SheetPoint(w + 620, 0),
-        SheetPoint(w + 620, cover * k),
+        SheetPoint(w + 190, 0),
+        SheetPoint(w + 190, cover * k),
         'c ${cover.round()}',
         offset: 0,
       ),
     );
     texts.add(
       SheetText(
-        const SheetPoint(0, -260),
-        'DETAIL A  1:10  ·  ONE STEP, WAIST AND COVER',
-        heightMm: 90,
+        const SheetPoint(0, -70),
+        'DETAIL A  1:5  ·  ONE STEP, WAIST AND COVER',
+        heightMm: 22,
         bold: true,
       ),
     );
     texts.add(
       SheetText(
-        SheetPoint(0, th + rise * k + 120),
+        SheetPoint(0, th + rise * k + 40),
         'S1 phi${phi.round()} @ ${spacing.round()}  ·  S3 ACROSS',
-        heightMm: 80,
+        heightMm: 18,
       ),
     );
 
     return StairView(
-      title: 'DETAIL A 1:10',
+      title: 'DETAIL A 1:5',
       segs: segs,
+      circles: circles,
       texts: texts,
       arrows: const [],
       dims: dims,
-      widthMm: w + 1000,
-      heightMm: th + rise * k + 500,
+      widthMm: w + 260,
+      heightMm: th + rise * k + 160,
       direction: 0,
       note:
-          'One step at 1:10. The section stays at 1:1 because the DXF is '
+          'One step at 1:5. The section stays at 1:1 because the DXF is '
           'measured from it; this detail exists so the waist and the cover can '
           'be read without a scale that would make the model lie.',
     );

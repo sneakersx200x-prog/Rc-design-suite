@@ -105,6 +105,16 @@ class _StairViewPainter extends CustomPainter {
       }
     }
 
+    // Bars cut across their axis: a circle at the bar's own diameter. It is the
+    // only shape on the drawing a cover dimension can be measured to.
+    for (final c in view.circles) {
+      canvas.drawCircle(
+        at(c.centre),
+        math.max(0.8, c.diaMm / 2 * scale),
+        c.layer == SheetLayer.rebar ? strong : line,
+      );
+    }
+
     for (final d in view.dims) {
       _dimension(canvas, d, at, dimPaint, scale);
     }
