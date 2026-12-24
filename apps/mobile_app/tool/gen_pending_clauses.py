@@ -40,8 +40,12 @@ out = [
     "",
 ]
 (ROOT / "lib" / "pending_clauses.dart").write_text("\n".join(out))
-# A clause listed twice is one clause: the register lists it once per site, and
-# a constant set with two equal elements does not compile.
+# A clause listed twice is one clause, and this dedupe is not tidiness: the
+# register lists a clause once per site, so tool/citations.txt carries 6-9-5 in
+# two pending blocks, and a const Set with two equal elements does not compile.
+# The stale committed copy hid exactly that - the CI step fails on the diff
+# before anything compiles the output, so a list that would not build looked
+# like a chore to regenerate rather than a broken generator.
 print(
     f"lib/pending_clauses.dart: {len(set(pending))} pending clause numbers "
     f"({len(pending)} listed)"
