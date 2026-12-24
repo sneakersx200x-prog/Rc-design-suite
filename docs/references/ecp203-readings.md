@@ -1095,3 +1095,38 @@ floors — 0.25 % each way, 10 mm bars, 200 mm spacing, and the tie rule of
 through 6-5-2-1 and never cites 6-8-3-3. A wall designed on the general route
 and checked against 6-5 alone is a wall whose seismic minimums were never
 compared.
+
+---
+
+# Tenth batch: 6-8-3-4 and 6-8-3-5, the wall's bending and shear
+
+Both are on printed 6-92 (PDF 285, offset +193), below figure (6-43). They are
+the two clauses `walls_engine.dart` cites as `6-8-3-4` and `6-8-3-5` and which
+the index had not yet listed — the page settles both, and it also settles the
+file's note that the paper's `٦-٨-٤-٣` is the tree's `6-8-3-5`.
+
+## 6-8-3-4, printed 6-92, PDF 285, offset +193
+
+«٦-٨-٣-٤ مقاومة الانحناء لجوائط القص»
+
+> أ. يتم تصميم مقاومة الانحناء لجوائط القص باستخدام طريقة الحد الأقصى للمقاومة
+> طبقاً للبند (٤-٢-١).
+> ب. يتم تحديد مقاومة الانحناء لجوائط القص بالأخذ في الاعتبار كل من صلب التسليح
+> الرأسي الموزع وصلب التسليح الرأسي المركز.
+> ج. يجب التأكد من أن المقاومة القصوى للانحناء لقطاع حائط القص لا تقل عن القيمة
+> الأكبر من مقاومة الشد للقطاع أو العزم القصوى المعرض لها القطاع.
+
+## 6-8-3-5, printed 6-92, PDF 285, offset +193
+
+«٦-٨-٣-٥ مقاومة القص لحوائط القص»
+
+> أ. يتم تحديد الحد الأقصى لإجهادات القص القصوى للحائط باستخدام المعادلة الآتية:
+>
+> q_umax = 0.9 α_c √(f_cu/γ_c) + μ_st f_y/γ_s  ≤  0.55 √(f_cu/γ_c)   Eq. [6-65]
+
+**Two notes for whoever owns the wall engine.** The bending clause sends the
+design to **4-2-1**, the chapter's own maximum-strength flexure — not to the
+column route of 6-4 that the engine takes for a wall on the general path, and
+6-8-3-4 (ب) requires the distributed vertical steel to count in the resistance.
+The shear clause is the equation the file already implements, and its left-hand
+term is a stress (`q_umax`), which is the unit the file's comment records.
