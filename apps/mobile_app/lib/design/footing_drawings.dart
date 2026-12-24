@@ -1,12 +1,305 @@
-// A footing drawn as a section: the pad, the column stub on it, the mesh one
-// line above the base, the soil line and the two dimensions a sheet gives.
+// A footing drawn as a sheet draws one: the plan with its bottom mesh in both
+// directions, and the section through it with the pad, the column stub, the
+// mesh and the cover.
+//
+// Every number is the design's. The bar diameter and the two spacings come from
+// the footing result, the cover from the config the design was made with, and
+// the sizes from the result too. A number the design does not hold is printed
+// as a dash: a drawing that fills a gap with a plausible 16 mm bar is a drawing
+// of another footing.
 
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import 'tokens.dart';
+import 'drawing_ink.dart';
 
+/// The plan and the section, one under the other, from one set of numbers.
+class FootingDrawing extends StatelessWidget {
+  const FootingDrawing({
+    super.key,
+    required this.sizeBM,
+    required this.sizeLM,
+    required this.thicknessMm,
+    required this.columnBMm,
+    required this.columnHMm,
+    required this.barDiaMm,
+    required this.spacingBMm,
+    required this.spacingLMm,
+    required this.coverMm,
+  });
+
+  final double sizeBM, sizeLM, thicknessMm, columnBMm, columnHMm;
+  final double? barDiaMm, spacingBMm, spacingLMm, coverMm;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Expanded(
+          flex: 5,
+          child: FootingPlanDrawing(
+            sizeBM: sizeBM,
+            sizeLM: sizeLM,
+            columnBMm: columnBMm,
+            columnHMm: columnHMm,
+            barDiaMm: barDiaMm,
+            spacingBMm: spacingBMm,
+            spacingLMm: spacingLMm,
+            coverMm: coverMm,
+          ),
+        ),
+        Expanded(
+          flex: 4,
+          child: FootingSectionDrawing(
+            sizeBM: sizeBM,
+            sizeLM: sizeLM,
+            thicknessMm: thicknessMm,
+            columnBMm: columnBMm,
+            columnHMm: columnHMm,
+            barDiaMm: barDiaMm,
+            spacingBMm: spacingBMm,
+            coverMm: coverMm,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The pad seen from above: its outline, the column on it, and the bottom mesh
+/// running both ways at the design's spacing.
+class FootingPlanDrawing extends StatelessWidget {
+  const FootingPlanDrawing({
+    super.key,
+    required this.sizeBM,
+    required this.sizeLM,
+    required this.columnBMm,
+    required this.columnHMm,
+    required this.barDiaMm,
+    required this.spacingBMm,
+    required this.spacingLMm,
+    required this.coverMm,
+  });
+
+  final double sizeBM, sizeLM, columnBMm, columnHMm;
+  final double? barDiaMm, spacingBMm, spacingLMm, coverMm;
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(
+      painter: _PlanPainter(
+        ink: DrawingInk.of(context),
+        sizeB: sizeBM,
+        sizeL: sizeLM,
+        columnB: columnBMm,
+        columnH: columnHMm,
+        barDia: barDiaMm,
+        spacingB: spacingBMm,
+        spacingL: spacingLMm,
+        cover: coverMm,
+      ),
+      child: const SizedBox.expand(),
+    );
+  }
+}
+
+class _PlanPainter extends CustomPainter {
+  _PlanPainter({
+    required this.ink,
+    required this.sizeB,
+    required this.sizeL,
+    required this.columnB,
+    required this.columnH,
+    required this.barDia,
+    required this.spacingB,
+    required this.spacingL,
+    required this.cover,
+  });
+
+  final DrawingInk ink;
+  final double sizeB, sizeL, columnB, columnH;
+  final double? barDia, spacingB, spacingL, cover;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const left = 40.0, right = 54.0, top = 26.0, bottom = 34.0;
+    final bMm = sizeB * 1000, lMm = sizeL * 1000;
+    if (bMm <= 0 || lMm <= 0) return;
+    final s = math.min(
+      (size.width - left - right) / bMm,
+      (size.height - top - bottom) / lMm,
+    );
+    final r = Rect.fromLTWH(
+      left + (size.width - left - right - bMm * s) / 2,
+      top + (size.height - top - bottom - lMm * s) / 2,
+      bMm * s,
+      lMm * s,
+    );
+
+    final face = _stroke(ink.face, DrawingInk.wFace);
+    final thin = _stroke(ink.hatch, DrawingInk.wHatch);
+    final mesh = _stroke(ink.mainBar, DrawingInk.wBar);
+    final dim = _stroke(ink.dim, DrawingInk.wDim);
+
+    canvas.drawRect(r, Paint()..color = ink.hatch.withValues(alpha: 0.10));
+    canvas.drawRect(r, face);
+
+    // The column on the pad, its own outline heavier than the mesh.
+    final cw = math.min(columnB, bMm) * s, ch = math.min(columnH, lMm) * s;
+    final stub = Rect.fromCenter(
+      center: r.center,
+      width: cw,
+      height: ch,
+    );
+    canvas.drawRect(stub, Paint()..color = ink.hatch.withValues(alpha: 0.30));
+    canvas.drawRect(stub, face);
+
+    // The bottom mesh, both directions, at the design's spacing and on the
+    // design's cover. Nothing is drawn when the design holds no spacing: the
+    // call-out says so instead.
+    final c = (cover ?? 0) * s;
+    final field = r.deflate(c);
+    final sb = spacingB, sl = spacingL;
+    if (sb != null && sb > 0) {
+      // Bars running parallel to B, spaced along L.
+      for (var y = field.top + sb * s; y < field.bottom; y += sb * s) {
+        canvas.drawLine(Offset(field.left, y), Offset(field.right, y), mesh);
+      }
+    }
+    if (sl != null && sl > 0) {
+      // Bars running parallel to L, spaced along B.
+      for (var x = field.left + sl * s; x < field.right; x += sl * s) {
+        canvas.drawLine(Offset(x, field.top), Offset(x, field.bottom), mesh);
+      }
+    }
+    if (sb == null || sl == null) {
+      canvas.drawLine(field.topLeft, field.bottomRight, thin);
+      canvas.drawLine(field.topRight, field.bottomLeft, thin);
+    }
+
+    // B under, L at the left.
+    final by = r.bottom + 14;
+    _dimLine(canvas, Offset(r.left, by), Offset(r.right, by), dim);
+    _text(canvas, 'B = ${_m(sizeB)}', Offset(r.center.dx, by + 10));
+    final lx = r.left - 14;
+    _dimLine(canvas, Offset(lx, r.top), Offset(lx, r.bottom), dim);
+    _text(
+      canvas,
+      'L = ${_m(sizeL)}',
+      Offset(lx - 8, r.center.dy),
+      rotate: -math.pi / 2,
+    );
+
+    // One call-out per direction, each landing on a bar of its own layer: the
+    // leader stops on the nearest line of that layer rather than crossing the
+    // pad to the first one.
+    final y1 = r.top + r.height * 0.22;
+    final y1Bar = (sb != null && sb > 0)
+        ? field.top +
+              (sb * s) * ((y1 - field.top) / (sb * s)).roundToDouble()
+        : y1;
+    _callout(
+      canvas,
+      '${_meshCallout(spacingB)} (B)',
+      Offset(r.right + 8, y1),
+      Offset(r.right + 4, y1 + 5),
+      Offset(field.right, y1Bar),
+    );
+    final y2 = r.top + r.height * 0.66;
+    final x2 = field.right - 16;
+    final x2Bar = (sl != null && sl > 0)
+        ? field.left + (sl * s) * ((x2 - field.left) / (sl * s)).roundToDouble()
+        : x2;
+    _callout(
+      canvas,
+      '${_meshCallout(spacingL)} (L)',
+      Offset(r.right + 8, y2),
+      Offset(r.right + 4, y2 + 5),
+      Offset(x2Bar, y2 + 5),
+    );
+  }
+
+  String _meshCallout(double? spacing) {
+    final d = barDia;
+    if (d == null || d <= 0) return 'T—';
+    if (spacing == null || spacing <= 0) return 'T${_n(d)}';
+    return 'T${_n(d)}@${_n(spacing)}';
+  }
+
+  void _callout(
+    Canvas canvas,
+    String text,
+    Offset at,
+    Offset leaderFrom,
+    Offset leaderTo,
+  ) {
+    final tp = _tp(text, DrawingInk.tCallout)..layout();
+    tp.paint(canvas, at);
+    canvas.drawLine(
+      leaderFrom,
+      leaderTo,
+      _stroke(ink.dim, DrawingInk.wDim),
+    );
+  }
+
+  void _dimLine(Canvas canvas, Offset a, Offset b, Paint p) {
+    canvas.drawLine(a, b, p);
+    final horizontal = (a.dy - b.dy).abs() < 0.01;
+    for (final o in [a, b]) {
+      canvas.drawLine(
+        horizontal ? Offset(o.dx - 3, o.dy + 3) : Offset(o.dx - 3, o.dy + 3),
+        horizontal ? Offset(o.dx + 3, o.dy - 3) : Offset(o.dx + 3, o.dy - 3),
+        p,
+      );
+    }
+  }
+
+  Paint _stroke(Color c, double w) => Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = w
+    ..color = c;
+
+  TextPainter _tp(String text, double size) => TextPainter(
+    text: TextSpan(
+      text: text,
+      style: TextStyle(
+        fontFamily: 'Manrope',
+        fontFamilyFallback: const ['NotoSansArabic'],
+        fontSize: size,
+        letterSpacing: 0.4,
+        fontWeight: FontWeight.w600,
+        color: ink.text,
+      ),
+    ),
+    textDirection: TextDirection.ltr,
+  );
+
+  void _text(Canvas canvas, String text, Offset at, {double rotate = 0}) {
+    final tp = _tp(text, DrawingInk.tDim)..layout();
+    canvas.save();
+    canvas.translate(at.dx, at.dy);
+    if (rotate != 0) canvas.rotate(rotate);
+    tp.paint(canvas, Offset(-tp.width / 2, -tp.height / 2));
+    canvas.restore();
+  }
+
+  static String _n(double v) => v.toStringAsFixed(0);
+
+  static String _m(double v) => v.toStringAsFixed(2);
+
+  @override
+  bool shouldRepaint(covariant _PlanPainter old) =>
+      old.sizeB != sizeB ||
+      old.sizeL != sizeL ||
+      old.spacingB != spacingB ||
+      old.spacingL != spacingL ||
+      old.barDia != barDia ||
+      old.cover != cover;
+}
+
+/// The pad in section: the thickness on the ground, the column stub above it,
+/// the mesh in the bottom of the pad and the cover dimensioned.
 class FootingSectionDrawing extends StatelessWidget {
   const FootingSectionDrawing({
     super.key,
@@ -15,181 +308,188 @@ class FootingSectionDrawing extends StatelessWidget {
     required this.thicknessMm,
     required this.columnBMm,
     required this.columnHMm,
+    required this.barDiaMm,
+    required this.spacingBMm,
+    required this.coverMm,
   });
 
   final double sizeBM, sizeLM, thicknessMm, columnBMm, columnHMm;
+  final double? barDiaMm, spacingBMm, coverMm;
 
   @override
   Widget build(BuildContext context) {
     return CustomPaint(
-      painter: _FootingPainter(
-        sizeBM,
-        sizeLM,
-        thicknessMm,
-        columnBMm,
-        columnHMm,
+      painter: _SectionPainter(
+        ink: DrawingInk.of(context),
+        sizeB: sizeBM,
+        sizeL: sizeLM,
+        thickness: thicknessMm,
+        columnB: columnBMm,
+        columnH: columnHMm,
+        barDia: barDiaMm,
+        spacingB: spacingBMm,
+        cover: coverMm,
       ),
       child: const SizedBox.expand(),
     );
   }
 }
 
-class _FootingPainter extends CustomPainter {
-  _FootingPainter(this.b, this.l, this.tMm, this.cbMm, this.chMm);
-  final double b, l, tMm, cbMm, chMm;
+class _SectionPainter extends CustomPainter {
+  _SectionPainter({
+    required this.ink,
+    required this.sizeB,
+    required this.sizeL,
+    required this.thickness,
+    required this.columnB,
+    required this.columnH,
+    required this.barDia,
+    required this.spacingB,
+    required this.cover,
+  });
+
+  final DrawingInk ink;
+  final double sizeB, sizeL, thickness, columnB, columnH;
+  final double? barDia, spacingB, cover;
 
   @override
   void paint(Canvas canvas, Size size) {
-    const left = 30.0, right = 20.0, top = 26.0, bottom = 44.0;
-    final bM = b <= 0 ? 2.0 : b;
-    final lM = l <= 0 ? 2.0 : l;
-    final tM = tMm / 1000.0;
-    // Vertical extent: stub height plus the pad plus the soil.
-    final stubH = math.min(chMm / 1000.0, lM * 0.5);
-    final totalH = stubH + tM + 0.5;
+    const left = 40.0, right = 54.0, top = 20.0, bottom = 44.0;
+    final bM = sizeB <= 0 ? 2.0 : sizeB;
+    final tM = thickness / 1000.0;
+    if (tM <= 0) return;
+    final stubH = math.min(columnH / 1000.0, bM * 0.45);
+    final totalH = stubH + tM + 0.25;
     final s = math.min(
       (size.width - left - right) / bM,
       (size.height - top - bottom) / totalH,
     );
     final w = bM * s;
     final ox = left + (size.width - left - right - w) / 2;
-    final baseY = size.height - bottom - 0.5 * s * 0.4;
+    final baseY = size.height - bottom - 0.25 * s * 0.35;
 
-    final padRect = Rect.fromLTWH(ox, baseY - tM * s, w, tM * s);
-    final stubRect = Rect.fromLTWH(
-      ox + (w - cbMm / 1000.0 * s) / 2,
-      padRect.top - stubH * s,
-      cbMm / 1000.0 * s,
+    final pad = Rect.fromLTWH(ox, baseY - tM * s, w, tM * s);
+    final stub = Rect.fromLTWH(
+      ox + (w - columnB / 1000.0 * s) / 2,
+      pad.top - stubH * s,
+      columnB / 1000.0 * s,
       stubH * s,
     );
 
-    final ink = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2
-      ..color = Colors.white.withValues(alpha: 0.85);
-    final soft = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.8
-      ..color = Colors.white.withValues(alpha: 0.28);
-    final dim = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.9
-      ..color = Colors.white.withValues(alpha: 0.35);
+    final face = _stroke(ink.face, DrawingInk.wFace);
+    final hatch = _stroke(ink.hatch, DrawingInk.wHatch);
+    final barP = Paint()..color = ink.mainBar;
+    final dim = _stroke(ink.dim, DrawingInk.wDim);
 
-    // Soil line and its hatch.
+    // The ground, and the pad on it cut and hatched.
     canvas.drawLine(
-      Offset(ox - 14, padRect.bottom),
-      Offset(ox + w + 14, padRect.bottom),
-      soft,
+      Offset(pad.left - 12, pad.bottom),
+      Offset(pad.right + 12, pad.bottom),
+      hatch,
     );
-    for (var x = ox - 12; x < ox + w + 12; x += 7) {
-      canvas.drawLine(
-        Offset(x, padRect.bottom + 1),
-        Offset(x + 4, padRect.bottom + 5),
-        soft,
-      );
-    }
-
-    for (final r in [padRect, stubRect]) {
-      canvas.drawRect(r, Paint()..color = Colors.white.withValues(alpha: 0.05));
+    for (final r in [pad, stub]) {
+      canvas.drawRect(r, Paint()..color = ink.hatch.withValues(alpha: 0.35));
       canvas.save();
       canvas.clipRect(r);
       for (var x = r.left - r.height; x < r.right + r.height; x += 6) {
-        canvas.drawLine(Offset(x, r.bottom), Offset(x + r.height, r.top), soft);
+        canvas.drawLine(Offset(x, r.bottom), Offset(x + r.height, r.top), hatch);
       }
       canvas.restore();
-      canvas.drawRect(r, ink);
+      canvas.drawRect(r, face);
     }
 
-    // Mesh one line above the base, and the column bars carried into the stub.
-    final meshY = padRect.bottom - (40 + 8 + 8) / 1000.0 * s;
-    canvas.drawLine(
-      Offset(padRect.left + 4, meshY),
-      Offset(padRect.right - 4, meshY),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.4
-        ..color = MColors.blue500,
-    );
-    for (final x in [stubRect.left + 6, stubRect.right - 6]) {
+    // The mesh in the bottom of the pad: the bars running across the cut as
+    // circles on the cover, and the layer above them as a line.
+    final c = (cover ?? 0) / 1000.0;
+    final rad = math.max(1.8, (barDia ?? 0) / 2 / 1000.0 * s);
+    final yBar = pad.bottom - (c + (barDia ?? 0) / 1000.0 / 2) * s;
+    final sb = spacingB;
+    if (sb != null && sb > 0) {
+      for (var x = pad.left + c * s + rad; x < pad.right - c * s; x += sb / 1000 * s) {
+        canvas.drawCircle(Offset(x, yBar), rad, barP);
+      }
+    } else {
+      // No spacing: the layer is named on the call-out, not drawn at a guess.
       canvas.drawLine(
-        Offset(x, stubRect.top),
-        Offset(x, padRect.top + tM * s * 0.6),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.4
-          ..color = MColors.blue500.withValues(alpha: 0.8),
+        Offset(pad.left + c * s, yBar),
+        Offset(pad.right - c * s, yBar),
+        _stroke(ink.mainBar, DrawingInk.wBar),
       );
     }
 
-    // B under the pad, t at the right of it.
-    final by = padRect.bottom + 18;
-    canvas.drawLine(Offset(padRect.left, by), Offset(padRect.right, by), dim);
-    canvas.drawLine(
-      Offset(padRect.left, by - 4),
-      Offset(padRect.left, by + 4),
-      dim,
-    );
-    canvas.drawLine(
-      Offset(padRect.right, by - 4),
-      Offset(padRect.right, by + 4),
-      dim,
-    );
-    _label(
-      canvas,
-      'B = ${bM.toStringAsFixed(2)} m',
-      Offset(padRect.center.dx, by + 11),
-    );
+    // B under the pad, t at its right, the cover from the face to the bar.
+    final by = pad.bottom + 14;
+    canvas.drawLine(Offset(pad.left, by), Offset(pad.right, by), dim);
+    for (final x in [pad.left, pad.right]) {
+      canvas.drawLine(Offset(x - 3, by + 3), Offset(x + 3, by - 3), dim);
+    }
+    _text(canvas, 'B = ${sizeB.toStringAsFixed(2)} m', Offset(pad.center.dx, by + 10));
 
-    final tx = padRect.right + 12;
-    canvas.drawLine(Offset(tx, padRect.top), Offset(tx, padRect.bottom), dim);
-    canvas.drawLine(
-      Offset(tx - 3, padRect.top),
-      Offset(tx + 3, padRect.top),
-      dim,
-    );
-    canvas.drawLine(
-      Offset(tx - 3, padRect.bottom),
-      Offset(tx + 3, padRect.bottom),
-      dim,
-    );
-    _label(
+    final tx = pad.right + 12;
+    canvas.drawLine(Offset(tx, pad.top), Offset(tx, pad.bottom), dim);
+    for (final y in [pad.top, pad.bottom]) {
+      canvas.drawLine(Offset(tx - 3, y + 3), Offset(tx + 3, y - 3), dim);
+    }
+    _text(
       canvas,
-      't = ${tMm.toStringAsFixed(0)}',
-      Offset(tx + 13, padRect.center.dy),
+      't = ${thickness.toStringAsFixed(0)}',
+      Offset(tx + 12, pad.center.dy),
       rotate: -math.pi / 2,
     );
 
-    _label(
+    final cy = pad.bottom + 32;
+    final cx0 = pad.left + c * s, cx1 = pad.left;
+    canvas.drawLine(Offset(cx0, pad.bottom + 2), Offset(cx0, cy + 3), dim);
+    canvas.drawLine(Offset(cx1, by + 6), Offset(cx1, cy + 3), dim);
+    canvas.drawLine(Offset(cx0, cy), Offset(cx1, cy), dim);
+    _text(
       canvas,
-      'column ${cbMm.toStringAsFixed(0)}',
-      Offset(stubRect.center.dx, stubRect.top - 10),
+      cover == null ? 'c = —' : 'c = ${cover!.toStringAsFixed(0)}',
+      Offset(cx1 - 6, cy),
+      alignRight: true,
     );
   }
 
-  void _label(Canvas canvas, String text, Offset at, {double rotate = 0}) {
-    final tp = TextPainter(
-      text: TextSpan(
-        text: text,
-        style: const TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: ['NotoSansArabic'],
-          fontSize: 9.5,
-          letterSpacing: 0.8,
-          fontWeight: FontWeight.w600,
-          color: Color(0xAAFFFFFF),
-        ),
+  Paint _stroke(Color c, double w) => Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = w
+    ..color = c;
+
+  TextPainter _tp(String text, double size) => TextPainter(
+    text: TextSpan(
+      text: text,
+      style: TextStyle(
+        fontFamily: 'Manrope',
+        fontFamilyFallback: const ['NotoSansArabic'],
+        fontSize: size,
+        letterSpacing: 0.4,
+        fontWeight: FontWeight.w600,
+        color: ink.text,
       ),
-      textDirection: TextDirection.ltr,
-    )..layout();
+    ),
+    textDirection: TextDirection.ltr,
+  );
+
+  void _text(
+    Canvas canvas,
+    String text,
+    Offset at, {
+    double rotate = 0,
+    bool alignRight = false,
+  }) {
+    final tp = _tp(text, DrawingInk.tDim)..layout();
     canvas.save();
     canvas.translate(at.dx, at.dy);
     if (rotate != 0) canvas.rotate(rotate);
-    tp.paint(canvas, Offset(-tp.width / 2, -tp.height / 2));
+    tp.paint(canvas, Offset(alignRight ? -tp.width : -tp.width / 2, -tp.height / 2));
     canvas.restore();
   }
 
   @override
-  bool shouldRepaint(covariant _FootingPainter old) =>
-      old.b != b || old.l != l || old.tMm != tMm || old.cbMm != cbMm;
+  bool shouldRepaint(covariant _SectionPainter old) =>
+      old.sizeB != sizeB ||
+      old.thickness != thickness ||
+      old.spacingB != spacingB ||
+      old.barDia != barDia ||
+      old.cover != cover;
 }

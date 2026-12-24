@@ -8,7 +8,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/column_engine.dart';
+import 'package:astruct/bar_schedule.dart';
+import 'package:astruct/beam_design.dart';
+import 'package:astruct/continuous_beam.dart';
+import 'package:astruct/design/beam_drawings.dart';
+import 'package:astruct/design/footing_drawings.dart';
 import 'package:astruct/design/slab_drawings.dart';
+import 'package:astruct/footing_engine.dart';
+import 'package:astruct/footings_project.dart';
 import 'package:astruct/design/system/tokens.dart';
 
 // The column section as the app draws it, from the design's own numbers: the
@@ -80,6 +87,157 @@ void main() {
     await expectLater(
       find.byType(ColumnSectionDrawing),
       matchesGoldenFile('goldens/shot_column_section.png'),
+    );
+  });
+
+  testWidgets('the footing, plan and section, from the design', (tester) async {
+    final design = FootingsProject(
+      config: const FootingsConfig(
+        qAllow: 250,
+        fcu: 30,
+        fy: 400,
+        serviceRatio: 1.44496908375492,
+      ),
+    ).design();
+    final f = design.results.first;
+
+    // ignore: avoid_print
+    print(
+      'ENGINE ${f.code} B=${f.sizeBM} L=${f.sizeLM} t=${f.thicknessMm} '
+      'col=${f.columnBMm}x${f.columnHMm} bar=${design.config.footingBarMm} '
+      'spacingB=${f.spacingB} spacingL=${f.spacingL} '
+      'barsB=${f.barsB} barsL=${f.barsL} cover=${design.config.coverMm}',
+    );
+
+    tester.view.physicalSize = const Size(1200, 1200);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: buildAstructTheme(Brightness.dark),
+        home: Scaffold(
+          backgroundColor: const Color(0xFF0A0A0A),
+          body: Center(
+            child: SizedBox(
+              width: 400,
+              height: 420,
+              child: FootingDrawing(
+                sizeBM: f.sizeBM,
+                sizeLM: f.sizeLM,
+                thicknessMm: f.thicknessMm,
+                columnBMm: f.columnBMm,
+                columnHMm: f.columnHMm,
+                barDiaMm: design.config.footingBarMm,
+                spacingBMm: f.spacingB,
+                spacingLMm: f.spacingL,
+                coverMm: design.config.coverMm,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await expectLater(
+      find.byType(FootingDrawing),
+      matchesGoldenFile('goldens/shot_footing.png'),
+    );
+  });
+
+  testWidgets('the beam section and its cage, from the design', (tester) async {
+    final line = ContinuousBeam([
+      const BeamSpan(lengthM: 5, wKnm: 38.6),
+      const BeamSpan(lengthM: 5, wKnm: 38.6),
+      const BeamSpan(lengthM: 5, wKnm: 38.6),
+    ]).solve();
+    const inp = BeamDesignInputs();
+    final d = designBeamLine(line, inp);
+    final rows = beamBarSchedule(
+      name: 'X1',
+      spanM: 5,
+      asBottomMm2: d.asPosMm2,
+      asTopMm2: d.asNegMm2,
+      asMinMm2: d.asMinMm2,
+      bottomDiameters: [inp.bottomBarMm],
+      topDiameters: [inp.topBarMm],
+    );
+    final bottom = rows[0], top = rows[1];
+
+    // ignore: avoid_print
+    print(
+      'ENGINE beam b=${d.widthMm} h=${d.depthMm} cover=${inp.coverMm} '
+      'stirrup=T${inp.stirrupMm}@${d.stirrupSpacingMm} '
+      'bottom=${bottom.label} (As ${d.asPosMm2.toStringAsFixed(0)}) '
+      'top=${top.label} (As ${d.asNegMm2.toStringAsFixed(0)}) '
+      'span=5.00',
+    );
+
+    tester.view.physicalSize = const Size(1200, 800);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: buildAstructTheme(Brightness.dark),
+        home: Scaffold(
+          backgroundColor: const Color(0xFF0A0A0A),
+          body: Center(
+            child: SizedBox(
+              width: 400,
+              height: 260,
+              child: BeamSectionDrawing(
+                widthMm: d.widthMm,
+                depthMm: d.depthMm,
+                coverMm: inp.coverMm,
+                stirrupDiaMm: inp.stirrupMm,
+                stirrupSpacingMm: d.stirrupSpacingMm,
+                bottom: bottom,
+                top: top,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(BeamSectionDrawing),
+      matchesGoldenFile('goldens/shot_beam_section.png'),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: buildAstructTheme(Brightness.dark),
+        home: Scaffold(
+          backgroundColor: const Color(0xFF0A0A0A),
+          body: Center(
+            child: SizedBox(
+              width: 460,
+              height: 300,
+              child: BeamCage3D(
+                spanMm: 5000,
+                widthMm: d.widthMm,
+                depthMm: d.depthMm,
+                coverMm: inp.coverMm,
+                stirrupDiaMm: inp.stirrupMm,
+                stirrupSpacingMm: d.stirrupSpacingMm,
+                bottom: bottom,
+                top: top,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(BeamCage3D),
+      matchesGoldenFile('goldens/shot_beam_cage.png'),
     );
   });
 }
