@@ -216,6 +216,7 @@ class _RibbedScreenState extends State<RibbedScreen> {
           label: tr('Table'),
           value: d.moments!.basis.contains('6-2-a') ? '6-2-a' : '6-2-b',
           source: d.moments!.basis,
+          note: d.branch!.caseInWords,
         ),
         SheetValue(
           label: tr('Centre to centre'),

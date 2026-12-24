@@ -60,9 +60,15 @@ void main() {
       liveLoadKnm2: 3,
       flangeComplete: false,
     );
-    expect(light.clause, '6-2-2-3-b-1 p.6-15');
-    expect(heavy.clause, '6-2-2-3-b-1 p.6-15');
-    expect(incomplete.clause, '6-2-2-3-b-2 p.6-15');
+    // Changed on 24 Dec 2026: the page prints no sub-item number for either
+    // case. 6-2-2-3's item «ب» lists two cases as plain numbers 1 and 2, so the
+    // clause is quoted and the case is described in words.
+    expect(light.clause, contains('6-2-2-3'));
+    expect(light.clause, contains('(ب)(1)'));
+    expect(heavy.clause, contains('(ب)(1)'));
+    expect(incomplete.clause, contains('(ب)(2)'));
+    expect(light.caseInWords, contains('full compression flange'));
+    expect(incomplete.caseInWords, contains('incomplete compression flange'));
     for (final b in [light, heavy, incomplete]) {
       expect(b.clause.contains('6-2-1'), isFalse);
     }

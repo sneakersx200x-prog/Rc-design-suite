@@ -170,7 +170,12 @@ enum RibbedTwoWayTable {
 
 /// The branch, or the reason there is none.
 class RibbedTwoWayBranch {
-  const RibbedTwoWayBranch({this.table, this.refusal, required this.clause});
+  const RibbedTwoWayBranch({
+    this.table,
+    this.refusal,
+    required this.clause,
+    required this.caseInWords,
+  });
 
   /// Null when the code prints no α/β table for this case.
   final RibbedTwoWayTable? table;
@@ -178,8 +183,15 @@ class RibbedTwoWayBranch {
   /// Why there is no table, in words the screen can print.
   final String? refusal;
 
-  /// The clause the answer comes from.
+  /// The clause the answer comes from. The page prints 6-2-2-3 as «٣-٢-٢-٦»,
+  /// and the two cases under its item «ب» are numbered 1 and 2 in a plain list,
+  /// so there is no printed sub-item number to quote: the case is described in
+  /// words instead.
   final String clause;
+
+  /// The case in words, for the screen: which flange, which live load, which
+  /// table. A printed sub-item number does not exist for either case.
+  final String caseInWords;
 
   bool get hasTable => table != null;
 }
@@ -196,7 +208,9 @@ RibbedTwoWayBranch ribbedTwoWayBranch({
     // Type 2: the incomplete flange, table (6-2-b), whatever the live load.
     return const RibbedTwoWayBranch(
       table: RibbedTwoWayTable.incompleteFlange,
-      clause: '6-2-2-3-b-2 p.6-15',
+      clause: '6-2-2-3, p.6-15 \u00b7 case (ب)(2)',
+      caseInWords:
+          'incomplete compression flange, any live load \u2192 Table (6-2 b)',
     );
   }
   if (liveLoadKnm2 <= kRibbedHeavyLiveKnm2) {
@@ -207,14 +221,20 @@ RibbedTwoWayBranch ribbedTwoWayBranch({
     // transcription row for row.
     return const RibbedTwoWayBranch(
       table: RibbedTwoWayTable.completeFlange,
-      clause: '6-2-2-3-b-1 p.6-15',
+      clause: '6-2-2-3, p.6-15 \u00b7 case (ب)(1)',
+      caseInWords:
+          'full compression flange, live load 5 kN/m\u00b2 or less \u2192 '
+          'Table (6-2)',
     );
   }
   // The heavy live load with a complete flange: 6-2-2-3-b-1 sends it to table
   // (6-3), and (6-3) is the flat slab's minimum thickness table. No α/β is
   // printed for this case, and (6-2-a) is a different assumption.
   return const RibbedTwoWayBranch(
-    clause: '6-2-2-3-b-1 p.6-15',
+    clause: '6-2-2-3, p.6-15 \u00b7 case (ب)(1)',
+    caseInWords:
+        'full compression flange, live load above 5 kN/m\u00b2 \u2192 '
+        'Table (6-3)',
     refusal:
         'The code sends a complete compression flange with a live load above '
         '5 kN/m² to table (6-3), and table (6-3) is the flat slab minimum '
