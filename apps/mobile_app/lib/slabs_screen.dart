@@ -14,6 +14,7 @@ import 'design/element_status.dart';
 import 'design/tokens.dart';
 import 'loads_engine.dart';
 import 'slab_drawing.dart';
+import 'source_ref.dart';
 import 'slab_engine.dart';
 import 'slab_panel_3d.dart';
 import 'slab_panel_continuity.dart';
@@ -1104,35 +1105,96 @@ class _SlabPanelListState extends State<SlabPanelList> {
     return out;
   }
 
-  Widget _kv(String k, String v) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 2),
-    child: Row(
-      children: [
-        SizedBox(
-          width: 150,
-          child: Text(
-            tr(k),
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
-              fontSize: 11,
-              color: context.palette.muted,
-            ),
+  /// Where each row's number comes from, keyed by the row's own label.
+  ///
+  /// Generated from tool/row_sources/slabs_screen.tsv, which is generated from
+  /// this screen's `_kv` calls and checked against the register: a clause number
+  /// that citations.txt does not hold fails the build, which is how the two
+  /// numbers a hand-written table invented for Mu,lim and Shear were stopped.
+  /// A row with no entry here prints NO SOURCE, and two rows do.
+  static const Map<String, SourceRef> _sources = {
+    'Span, short': SourceRef.entered('span'),
+    'Span, long': SourceRef.entered('span'),
+    'Thickness': SourceRef.entered('thickness'),
+    'Thickness required / adopted': SourceRef.codeUnverified('6-2-1-2-2'),
+    'beta_p, Eq 4-82': SourceRef.codeUnverified('4-82'),
+    'Continuous edges': SourceRef.entered('continuity'),
+    'Clause 4-82 (p. 4-66) in force': SourceRef.codeUnverified('4-82'),
+    'alpha, beta, Eq 6-8': SourceRef.codeUnverified('6-2-2-3'),
+    'M+ code route, short / long': SourceRef.codeUnverified('6-2-2-3'),
+    'M+ table route, short / long': SourceRef.codeUnverified('6-2-2-3'),
+    'M+ design, short / long': SourceRef.codeUnverified('6-2-2-3'),
+    'M- design, short / long': SourceRef.codeUnverified('6-2-2-3'),
+    'Steel, short direction': SourceRef.codeUnverified('6-2-1-2-3'),
+    'Steel, long direction': SourceRef.codeUnverified('6-2-1-2-3'),
+    'Bars, short direction': SourceRef.codeUnverified('6-2-1-2-3'),
+    'Bars, long direction': SourceRef.codeUnverified('6-2-1-2-3'),
+    'Steel weight, his formula': SourceRef.workbook('his sheet'),
+    'Steel to order, from the schedule': SourceRef.workbook('the schedule'),
+    'Deflection, L/t rule': SourceRef.codeUnverified('6-2-1-3-2'),
+    'Steel weight, required': SourceRef.workbook('the schedule'),
+    'Design moment, sagging': SourceRef.codeUnverified('6-2-2-3'),
+    'Design moment, hogging': SourceRef.codeUnverified('6-2-2-3'),
+    'Steel, sagging': SourceRef.codeUnverified('6-2-1-2-3'),
+    'Steel, hogging': SourceRef.codeUnverified('6-2-1-2-3'),
+    'Type': SourceRef.workbook('one-way / two-way rule'),
+  };
+
+  Widget _kv(String k, String v) {
+    final source = _sources[k];
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              SizedBox(
+                width: 150,
+                child: Text(
+                  tr(k),
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 11,
+                    color: context.palette.muted,
+                  ),
+                ),
+              ),
+              Expanded(
+                child: Text(
+                  sym(v),
+                  style: TextStyle(
+                    fontFamily: 'Manrope',
+                    fontFamilyFallback: const ['NotoSansArabic'],
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    color: context.palette.ink,
+                  ),
+                ),
+              ),
+            ],
           ),
-        ),
-        Expanded(
-          child: Text(
-            sym(v),
-            style: TextStyle(
-              fontFamily: 'Manrope',
-              fontFamilyFallback: const ['NotoSansArabic'],
-              fontSize: 11.5,
-              fontWeight: FontWeight.w600,
-              color: context.palette.ink,
+          if (source != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 1),
+              child: SourceLine(source, dense: true),
+            )
+          else
+            Padding(
+              padding: const EdgeInsets.only(top: 1),
+              child: Text(
+                'NO SOURCE — not established',
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 9,
+                  color: context.palette.fail,
+                ),
+              ),
             ),
-          ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }

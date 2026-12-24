@@ -12,9 +12,22 @@ import 'package:flutter_test/flutter_test.dart';
 // source, and those numbers may only go down — a screen that gains rows without
 // wiring them fails too.
 
+/// Rows a screen prints and deliberately marks NO SOURCE, with the reason.
+/// Only ever smaller: a row leaves this list by being sourced, never by being
+/// quietly dropped.
+const Map<String, Set<String>> _declaredUnsourced = {
+  'slabs_screen.dart': {
+    // The engine computes both and no page has been read for either: Mu,lim
+    // comes from kKlimFor(fy) (Table 4-1 / 4-2 through Loads!C15-C17) and the
+    // shear from q <= q_cu. An earlier hand-written table gave them 6-1-2-4 and
+    // 6-2-4; neither number exists in the code, the register or a page.
+    'Mu,lim',
+    'Shear',
+  },
+};
+
 /// Rows still printed without a source, per screen. Only ever smaller.
 const Map<String, int> _unsourced = {
-  'slabs_screen.dart': 30,
   'punching_screen.dart': 25,
   'panel_screen.dart': 9,
   'geotech_screen.dart': 8,
@@ -61,6 +74,28 @@ Set<String> _cellsIn(String source) {
   return cells;
 }
 
+/// The first literal of every `_kv(` call: the row's own label.
+Set<String> _labelsIn(String source) {
+  final out = <String>{};
+  for (final m in RegExp(r'_kv\(').allMatches(source)) {
+    if (source
+        .substring(m.start - 7 < 0 ? 0 : m.start - 7, m.start)
+        .endsWith('Widget ')) {
+      continue;
+    }
+    var i = m.end;
+    while (i < source.length &&
+        (source[i] == ' ' || source[i] == '\n' || source[i] == '\r')) {
+      i++;
+    }
+    if (i < source.length && source[i] == "'") {
+      final close = source.indexOf("'", i + 1);
+      if (close > 0) out.add(source.substring(i + 1, close));
+    }
+  }
+  return out;
+}
+
 /// The keys of a screen's own `_sources` map.
 Set<String> _mapKeysIn(String source) {
   final keys = <String>{};
@@ -77,22 +112,37 @@ Set<String> _mapKeysIn(String source) {
 int _rowsIn(String source) => _cellsIn(source).length;
 
 void main() {
-  test('every row the walls screen prints has a source', () {
-    final source = File('lib/walls_screen.dart').readAsStringSync();
-    final cells = _cellsIn(source);
-    final keys = _mapKeysIn(source);
-    expect(cells, isNotEmpty);
-    expect(
-      cells.difference(keys),
-      isEmpty,
-      reason: 'rows with no entry in _sources: ${cells.difference(keys)}',
-    );
-    expect(
-      keys.difference(cells),
-      isEmpty,
-      reason: 'sources for rows that are gone: ${keys.difference(cells)}',
-    );
-  });
+  for (final name in ['walls_screen.dart', 'slabs_screen.dart']) {
+    test('every row $name prints has a source', () {
+      final source = File('lib/$name').readAsStringSync();
+      // The walls screen keys its sources by the cell letter it prints; the slab
+      // screen has no cell letters, so it keys them by the row's own label.
+      final cells = name == 'walls_screen.dart'
+          ? _cellsIn(source)
+          : _labelsIn(source);
+      final keys = _mapKeysIn(source);
+      expect(cells, isNotEmpty);
+      final declared = _declaredUnsourced[name] ?? const <String>{};
+      expect(
+        cells.difference(keys).difference(declared),
+        isEmpty,
+        reason:
+            'rows with no entry in _sources: '
+            '${cells.difference(keys).difference(declared)}',
+      );
+      expect(
+        declared.difference(cells),
+        isEmpty,
+        reason:
+            'declared NO SOURCE rows that are gone: ${declared.difference(cells)}',
+      );
+      expect(
+        keys.difference(cells),
+        isEmpty,
+        reason: 'sources for rows that are gone: ${keys.difference(cells)}',
+      );
+    });
+  }
 
   test('no screen prints more unsourced rows than it did', () {
     final files = Directory('lib')
@@ -119,6 +169,9 @@ void main() {
       }
     }
     expect(grown, isEmpty, reason: 'screens that grew: $grown');
-    expect(wired, contains('walls_screen.dart'));
+    expect(
+      wired,
+      containsAll(<String>['walls_screen.dart', 'slabs_screen.dart']),
+    );
   });
 }
