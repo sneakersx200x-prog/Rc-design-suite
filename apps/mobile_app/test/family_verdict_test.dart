@@ -5,6 +5,7 @@ import 'package:astruct/building_model.dart';
 import 'package:astruct/footing_screen.dart';
 import 'package:astruct/report/set_from_model.dart';
 import 'package:astruct/app_state.dart';
+import 'package:astruct/footings_project.dart';
 
 // OPEN is a class of its own. A row that passes its checks but disclaims its
 // model is not CLEAN, is not not-applicable, and is not an empty row. These
@@ -105,6 +106,10 @@ void main() {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
+    // The soil carries 250 kPa. Without it every row refuses on a missing input
+    // and the family is not OPEN-with-bearing-passed, which is the state this
+    // test is about.
+    FootingsProject.shared.setAllowableBearing(250);
     await tester.pumpWidget(const MaterialApp(home: FootingScreen()));
     await tester.pumpAndSettle();
     // Every footing passes its bearing check and none has a verified model, so
