@@ -6,9 +6,10 @@ clause is the citation form of a check that runs and says nothing. The list is
 tool/citations.txt; this writes the pending group into lib/ so a screen can mark
 the number and say once, under the block, what the mark means.
 
-The file is generated, not committed: two copies of one list drift, and the
-drift is silent. CI runs this before analyze and test, and a test regenerates it
-when it is missing, so a fresh clone still builds.
+The file is generated and it is committed, because a fresh clone has to compile
+and test with no manual step. Two copies of one list drift, so the drift is not
+left to care: CI runs this generator and fails when the committed file differs
+from what the list produces (analyze.yml and apk2.yml, the step after this one).
 """
 import pathlib
 

@@ -106,10 +106,17 @@ jobs:
       - name: citation checker selftest
         run: python3 tool/citecheck.py --selftest
 
-      # The pending clause list is generated, not committed: two copies of one
-      # list drift, and the drift is silent.
-      - name: generate the pending clause list
-        run: python3 tool/gen_pending_clauses.py
+      # lib/pending_clauses.dart is committed so a fresh clone compiles with no
+      # manual step, and it is generated from tool/citations.txt so the two can
+      # drift. This regenerates it and fails when the committed copy is not what
+      # the list produces: the drift is a red build, not a silent screen.
+      - name: the generated pending list matches the committed one
+        run: |
+          python3 tool/gen_pending_clauses.py
+          git diff --exit-code -- lib/pending_clauses.dart || {
+            echo "lib/pending_clauses.dart is stale: run python3 tool/gen_pending_clauses.py and commit the result"
+            exit 1
+          }
 
       - name: Analyze
         run: flutter analyze --no-fatal-infos

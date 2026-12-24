@@ -132,12 +132,19 @@ jobs:
         # (curly braces on one-line ifs, a string interpolation that names a
         # variable, and dart:html in the web-only storage file that is reached
         # through a conditional import), and they do not stop a build.
-        # The pending clause list is generated from tool/citations.txt rather
-        # than committed, so the build has to make it before anything reads it.
-        # The APK run failed on a missing lib/pending_clauses.dart because this
-        # step was only in the analyze workflow.
-      - name: generate the pending clause list
-        run: python3 tool/gen_pending_clauses.py
+        # lib/pending_clauses.dart is committed so a fresh clone compiles with
+        # no manual step, and it is generated from tool/citations.txt so the two
+        # can drift. This regenerates it and fails when the committed copy is
+        # not what the list produces. The APK run once failed on a missing
+        # lib/pending_clauses.dart because the generation step was only in the
+        # analyze workflow; the file being in the repo is what closes that.
+      - name: the generated pending list matches the committed one
+        run: |
+          python3 tool/gen_pending_clauses.py
+          git diff --exit-code -- lib/pending_clauses.dart || {
+            echo "lib/pending_clauses.dart is stale: run python3 tool/gen_pending_clauses.py and commit the result"
+            exit 1
+          }
 
       - name: citation checker selftest
         run: python3 tool/citecheck.py --selftest
