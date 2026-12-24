@@ -1683,7 +1683,13 @@ const Map<String, String> _ar = {
   'Nothing is missing.': 'لا يوجد ناقص.',
 
   'What is not set': 'اللي مش متحدد',
-  'Not a code check: the 2025 print has no design clause for stairs': 'مش فحص كود: طبعة 2025 ملهاش بند تصميم للسلالم',
+  'Not a code check: the 2025 print has no design clause for stairs': 'مش فحص كود: طبعة 2025 ملهاش بند تصميم للسلالم',  'Governing': 'الحاكم',
+  'Bearing': 'التأسيس',
+  'Size': 'المقاس',
+  'q max / q allowable': 'أقصى ضغط / الضغط المسموح',
+  '{0} of the four ratios are over 1.00; each is named in the sections below.': '{0} من النسب الأربع فوق 1.00؛ وكل نسبة مذكورة في الأقسام تحت.',
+  'All four ratios are within 1.00, and each is named in the sections below.': 'النسب الأربع كلها داخل 1.00، وكل نسبة مذكورة في الأقسام تحت.',
+
 };
 
 /// A verdict sentence whose first word is the app's own status and whose rest

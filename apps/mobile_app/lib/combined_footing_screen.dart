@@ -110,6 +110,13 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
       // The third of the three footing screens, and the one that was silent:
       // same engine type, same absence of a seismic action.
       const SeismicNote(),
+      const SizedBox(height: 8),
+      // The answer tab opens on the three numbers. The sheet already opened on
+      // its results - five sections of them - but the governing ratio was one
+      // row of twelve inside the first section, and a reader had to compare
+      // four ratios across four sections to know which one governs.
+      _designStrip(context),
+      const SizedBox(height: 18),
       const SectionLabel('BEARING', trailing: 'OWN ENGINE'),
       const SizedBox(height: 6),
       SheetValue(
@@ -415,6 +422,162 @@ class _CombinedFootingScreenState extends State<CombinedFootingScreen> {
         ),
       ),
     ];
+  }
+
+  /// The four ratios that decide the footing, and the size they decided.
+  ///
+  /// The governing one is the largest of the four, named - not the first one in
+  /// the first section, which is how a reader who stops at BEARING believes the
+  /// bearing ratio is the answer.
+  Widget _designStrip(BuildContext context) {
+    final d = _d;
+    final p = context.palette;
+    final ratios = <String, double>{
+      'bearing': d.utilisation,
+      'shear, length': d.shearRatioLongitudinal,
+      'shear, transverse': d.shearRatioTransverse,
+      'punching': d.punchingRatio,
+    };
+    var worstName = ratios.keys.first;
+    var worst = ratios.values.first;
+    for (final e in ratios.entries) {
+      if (e.value > worst) {
+        worst = e.value;
+        worstName = e.key;
+      }
+    }
+    final over = ratios.values.where((v) => v > 1.0).length;
+    final tone = over > 0 ? p.fail : p.pass;
+    final type = MTypeSheet.of(context);
+    Widget tile(String label, String value, String unit, String source, Color c) =>
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                tr(label),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: type.meta.copyWith(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 9.5,
+                  letterSpacing: 1.1,
+                  fontWeight: FontWeight.w700,
+                  color: p.mutedDeep,
+                ),
+              ),
+              const SizedBox(height: 3),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        value,
+                        maxLines: 1,
+                        style: type.item.copyWith(
+                          fontFamily: 'Manrope',
+                          fontFamilyFallback: const ['NotoSansArabic'],
+                          fontSize: 21,
+                          fontWeight: FontWeight.w700,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                          color: c,
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (unit.isNotEmpty) ...[
+                    const SizedBox(width: 3),
+                    Text(
+                      unit,
+                      style: type.meta.copyWith(
+                        fontFamily: 'Manrope',
+                        fontFamilyFallback: const ['NotoSansArabic'],
+                        fontSize: 10,
+                        color: p.mutedDeep,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+              const SizedBox(height: 2),
+              Text(
+                source,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: type.meta.copyWith(
+                  fontFamily: 'Manrope',
+                  fontFamilyFallback: const ['NotoSansArabic'],
+                  fontSize: 9.5,
+                  height: 1.25,
+                  color: p.mutedDeep,
+                ),
+              ),
+            ],
+          ),
+        );
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
+      decoration: BoxDecoration(
+        color: p.card,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: p.hairline),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              tile(
+                'Governing',
+                worst.toStringAsFixed(3),
+                '',
+                worstName,
+                tone,
+              ),
+              const SizedBox(width: 10),
+              tile(
+                'Bearing',
+                d.utilisation.toStringAsFixed(3),
+                '',
+                'q max / q allowable',
+                d.utilisation > 1.0 ? p.fail : p.ink,
+              ),
+              const SizedBox(width: 10),
+              tile(
+                'Size',
+                '${_f(d.lengthMm, 0)} \u00d7 ${_f(d.i.widthMm, 0)}',
+                'mm',
+                'length \u00d7 width, ${_f(d.i.thicknessMm, 0)} mm thick',
+                p.ink,
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            over > 0
+                ? trf(
+                    '{0} of the four ratios are over 1.00; each is named in the sections below.',
+                    ['$over'],
+                  )
+                : tr(
+                    'All four ratios are within 1.00, and each is named in the sections below.',
+                  ),
+            style: type.meta.copyWith(
+              fontFamily: 'Manrope',
+              fontFamilyFallback: const ['NotoSansArabic'],
+              color: p.mutedDeep,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _inputCard(String title, List<Widget> fields) => Container(
