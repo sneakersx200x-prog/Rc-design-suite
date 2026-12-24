@@ -64,7 +64,7 @@ void main() {
     }
   });
 
-  test('a footing row carries the engine\'s own counts', () {
+  test('the footing rows add up to the engine\'s own counts', () {
     // The sample's config: a footing is designed on the soil pressure, the two
     // grades and the dead/live split, and none of the three is a default.
     final design = footingsForModel(
@@ -74,11 +74,30 @@ void main() {
     expect(design.results, isNotEmpty);
     for (final f in design.results.take(4)) {
       final s = footingElementSchedule(design.config, f);
-      final b = s.rows.firstWhere((r) => r.mark.endsWith('-B'));
-      final l = s.rows.firstWhere((r) => r.mark.endsWith('-L'));
-      expect(b.count, f.barsB, reason: '${f.code} B count');
-      expect(l.count, f.barsL, reason: '${f.code} L count');
-      expect(b.diameterMm, f.footingBarMm);
+      // The rows that carry the B direction: the edges and the band. Their sum
+      // is the engine's own count, and a band that covers the whole width
+      // leaves no edge row at all - a row printed with 0 reads as a missing
+      // bar. The band asked for 18 out of 17 before this was fixed.
+      final bRows = s.rows.where(
+        (r) => r.mark == '${f.code}-B' || r.mark == '${f.code}-Bm',
+      );
+      final lRows = s.rows.where(
+        (r) => r.mark == '${f.code}-L' || r.mark == '${f.code}-Lm',
+      );
+      expect(
+        bRows.fold<int>(0, (a, r) => a + r.count),
+        f.barsB,
+        reason: '${f.code} B direction',
+      );
+      expect(
+        lRows.fold<int>(0, (a, r) => a + r.count),
+        f.barsL,
+        reason: '${f.code} L direction',
+      );
+      for (final r in s.rows) {
+        expect(r.count, greaterThan(0), reason: '${f.code} ${r.mark}');
+      }
+      expect(bRows.first.diameterMm, f.footingBarMm);
     }
   });
 

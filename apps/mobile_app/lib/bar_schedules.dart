@@ -647,23 +647,27 @@ ElementSchedule footingElementSchedule(FootingsConfig c, FootingResult f) {
       // from the edges into the strip, so the edges are what is left, at a
       // wider pitch than the uniform mesh. The row prints what is built, not
       // the average the whole direction works out to.
-      BarScheduleRow(
-        mark: '${f.code}-B',
-        role: f.hasBandB
-            ? 'bottom, B direction, outside the band'
-            : 'bottom, B direction',
-        diameterMm: f.footingBarMm,
-        spacingMm: f.hasBandB ? f.bandEdgeSpacingBMm : f.spacingB,
-        cutMm: f.barLengthB * 1000,
-        count: f.hasBandB ? f.bandEdgeBarsB : f.barsB,
-        shape: ScheduleShape.hookedBoth,
-        rule: f.hasBandB
-            ? 'the bars the band did not take, in the two edge zones: the count is '
-                  'the direction\'s total less the band\'s, so the strip and the edges '
-                  'add up to the uniform mesh rather than to more than it'
-            : 'the engine\'s own bar count and length: the footing width, less the cover, '
-                  'plus 12 d at each end',
-      ),
+      // A zero-count edge row is not printed: when the band covers the whole
+      // width the edges have nothing left, and the band row below carries the
+      // direction's own 17 bars. A row that prints 0 reads as a missing bar.
+      if (!f.hasBandB || f.bandEdgeBarsB > 0)
+        BarScheduleRow(
+          mark: '${f.code}-B',
+          role: f.hasBandB
+              ? 'bottom, B direction, outside the band'
+              : 'bottom, B direction',
+          diameterMm: f.footingBarMm,
+          spacingMm: f.hasBandB ? f.bandEdgeSpacingBMm : f.spacingB,
+          cutMm: f.barLengthB * 1000,
+          count: f.hasBandB ? f.bandEdgeBarsB : f.barsB,
+          shape: ScheduleShape.hookedBoth,
+          rule: f.hasBandB
+              ? 'the bars the band did not take, in the two edge zones: the count is '
+                    'the direction\'s total less the band\'s, so the strip and the edges '
+                    'add up to the uniform mesh rather than to more than it'
+              : 'the engine\'s own bar count and length: the footing width, less the cover, '
+                    'plus 12 d at each end',
+        ),
       BarScheduleRow(
         mark: '${f.code}-L',
         role: f.hasBandL

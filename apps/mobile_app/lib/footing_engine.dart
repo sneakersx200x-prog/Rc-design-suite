@@ -499,8 +499,15 @@ class FootingResult {
       _bandSpacing(bandSteelBMm2, sizeBM * 1000, spacingB);
   double get bandSpacingLMm =>
       _bandSpacing(bandSteelLMm2, sizeLM * 1000, spacingL);
-  int get bandBarsB => _bandCount(bandSteelBMm2, sizeBM * 1000, spacingB);
-  int get bandBarsL => _bandCount(bandSteelLMm2, sizeLM * 1000, spacingL);
+  // The band's bars are counted over the band's own width, not the whole
+  // footing: counting the full width at the band's tighter spacing asked for
+  // 18 bars out of the 17 the direction has, and the edge rows fell to zero.
+  // The band redistributes the direction's steel; it cannot add to it, so the
+  // count is also capped at the direction's own.
+  int get bandBarsB =>
+      math.min(barsB, _bandCount(bandSteelBMm2, bandWidthBMm * 1000, spacingB));
+  int get bandBarsL =>
+      math.min(barsL, _bandCount(bandSteelLMm2, bandWidthLMm * 1000, spacingL));
 
   /// The band's width as cl 6-7-2-2-5 defines it: the short side, or the
   /// column's dimension along the long side plus the footing's thickness,
