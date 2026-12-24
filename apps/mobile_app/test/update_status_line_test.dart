@@ -1,0 +1,121 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'package:astruct/app_state.dart';
+import 'package:astruct/app_version.dart';
+import 'package:astruct/project_store.dart';
+import 'package:astruct/settings_screen.dart';
+import 'package:astruct/update/check_log.dart';
+import 'package:astruct/update/release_check.dart';
+
+// The two answers that used to be a blank screen: there is nothing newer, and
+// the release is not there. Both are now one line under About, in his words,
+// with the build he is running and the clock. A check that says nothing is the
+// failure this exists to stop - he cannot tell "no update" from "the app did not
+// look".
+
+Future<void> _settings(WidgetTester t, LastCheck? last) async {
+  AppState.instance.project = Project(
+    name: 'probe',
+    modules: {
+      'app': {'theme': 'dark', 'language': 'ar'},
+    },
+  );
+  AppState.instance.revision.value++;
+  await t.pumpWidget(
+    MaterialApp(home: SettingsScreen(readLastCheck: () async => last)),
+  );
+  await t.pump();
+  await t.pump(const Duration(milliseconds: 100));
+  // The notifications probe on the same screen asks Android and gives up after
+  // three seconds; the test waits it out rather than leaving a timer behind.
+  await t.pump(const Duration(seconds: 4));
+}
+
+void main() {
+  testWidgets('nothing newer says so, with the build he is running', (t) async {
+    await _settings(
+      t,
+      LastCheck(
+        at: DateTime(2026, 12, 24, 2, 10),
+        ok: true,
+        version: kAppVersion,
+        source: 'app',
+      ),
+    );
+    expect(find.textContaining('أنت على أحدث إصدار'), findsOneWidget);
+    expect(find.textContaining(installedStamp), findsWidgets);
+    expect(find.textContaining('02:10'), findsOneWidget);
+  });
+
+  testWidgets('a published release newer than this build says there is one', (
+    t,
+  ) async {
+    await _settings(
+      t,
+      LastCheck(
+        at: DateTime(2026, 12, 24, 2, 10),
+        ok: true,
+        version: '99.0.0',
+        source: 'app',
+      ),
+    );
+    expect(find.textContaining('فيه إصدار جديد'), findsOneWidget);
+    expect(find.textContaining('v99.0.0'), findsOneWidget);
+  });
+
+  testWidgets('a release that is not there says so, and why', (t) async {
+    await _settings(
+      t,
+      LastCheck(
+        at: DateTime(2026, 12, 24, 2, 10),
+        ok: false,
+        failure: CheckFailure.notFound,
+        source: 'bg',
+      ),
+    );
+    expect(find.textContaining('فحص التحديث: فشل'), findsOneWidget);
+    expect(find.textContaining('الإصدار مش موجود'), findsOneWidget);
+  });
+
+  testWidgets('every failure reason has words, never a bare failure', (
+    t,
+  ) async {
+    for (final reason in <String>[
+      CheckFailure.noNetwork,
+      CheckFailure.timeout,
+      CheckFailure.notFound,
+      CheckFailure.server,
+      CheckFailure.malformed,
+      CheckFailure.unsupported,
+      CheckFailure.noVersion,
+    ]) {
+      await _settings(
+        t,
+        LastCheck(
+          at: DateTime(2026, 12, 24, 2, 10),
+          ok: false,
+          failure: reason,
+          source: 'app',
+        ),
+      );
+      expect(
+        find.textContaining('سبب غير معروف'),
+        findsNothing,
+        reason: '$reason has no words of its own',
+      );
+      expect(
+        find.textContaining('فحص التحديث: فشل'),
+        findsOneWidget,
+        reason: reason,
+      );
+    }
+  });
+
+  testWidgets('before any check the line says so instead of going blank', (
+    t,
+  ) async {
+    await _settings(t, null);
+    expect(find.textContaining('لسه ما اتعملش'), findsOneWidget);
+  });
+}
