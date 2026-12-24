@@ -1,0 +1,8 @@
+# أرقام اتسحبت — القاعدة: السحب كوميت بيلمس كل ملف الرقم ظهر فيه، ورسالة الكوميت بتسميهم.
+# الشكل: الرقم|الملفات المسموح لها تذكره (سجل السحب نفسه) — أي ملف تاني فيه الرقم = فشل.
+# والسطر اللي بيقول إن الرقم اتسحب (فيه «اتسحبت» أو ~~) مسموح.
+١٠٣٧|FIXES-ANCHORAGE.md,RISKS.md
+١٢٩٦|FIXES-ANCHORAGE.md,RISKS.md
+١٢٩٦|FIXES-ANCHORAGE.md,RISKS.md
+١٥٧٥|FIXES-ANCHORAGE.md
+١٠٤٠|FIXES-ANCHORAGE.md,FIXES-LITERALS.md,RISKS.md

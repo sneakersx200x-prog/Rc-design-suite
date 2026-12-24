@@ -274,8 +274,44 @@ def main():
                         bad += 1
                         print('%s %s card %d: one number, two shapes: %s'
                               % (f, el.get('element'), i, ' | '.join(pairs[0])))
+    bad = check_withdrawn(bad)
     print('cards checked, problems:', bad)
     return 1 if bad else 0
+
+
+
+def check_withdrawn(bad):
+    """A withdrawn number may survive only where the withdrawal is recorded.
+
+    The rule the file encodes: a withdrawal is a commit that touches every file
+    the number appears in. A grep is the check - after the withdrawal commit
+    the number returns hits only in the files that say it was withdrawn.
+    """
+    base = _osp.dirname(_osp.abspath(__file__))
+    reg = _osp.join(base, 'withdrawn.txt')
+    if not _osp.exists(reg):
+        return bad
+    files = sorted(glob.glob(_osp.join(base, '*.md'))) + \
+        sorted(glob.glob(_osp.join(base, 'elements', '*.md')))
+    marks = ('اتسحبت', 'اتسحب', 'سحب', '~~')
+    for line in open(reg, encoding='utf-8'):
+        line = line.strip()
+        if not line or line.startswith('#'):
+            continue
+        num, _, allow = line.partition('|')
+        num = num.strip()
+        allowed = {a.strip() for a in allow.split(',') if a.strip()}
+        if not num:
+            continue
+        for f in files:
+            if _osp.basename(f) in allowed:
+                continue
+            for i, ln in enumerate(open(f, encoding='utf-8'), 1):
+                if num in ln and not any(m in ln for m in marks):
+                    bad += 1
+                    print('%s:%d: withdrawn number %s still asserted'
+                          % (_osp.basename(f), i, num))
+    return bad
 
 
 if __name__ == '__main__':
