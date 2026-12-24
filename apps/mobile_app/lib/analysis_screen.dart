@@ -124,7 +124,7 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
                   const SizedBox(height: 8),
                   Text(
                     trf('column moment at a joint, top {0} kNm, base {1} kNm', [
-                      _n(_worst(line.frame.columnTopMomentsKNm)),
+                      _n(line.frame.columnTopMomentEnvelopeKNm),
                       _n(_worst(line.frame.columnBaseMomentsKNm)),
                     ]),
                     style: style(11.5, FontWeight.w500, p.textPrimary),

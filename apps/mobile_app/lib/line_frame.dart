@@ -33,6 +33,25 @@ class LineFrameResult {
   /// The number of storeys the frame was solved with.
   final int storeys;
 
+  /// The largest column top moment over every storey, which is the number a
+  /// joint envelope is, as against [columnTopMomentsKNm] which is the bottom
+  /// storey's row only.
+  ///
+  /// This distinction cost a day. The comparison screen printed
+  /// [columnTopMomentsKNm] beside the space frame's largest joint and read as
+  /// a 2.26 ratio; the two solvers agree to a few per cent once both sides are
+  /// the envelope over storeys. On a single-storey building the two are the
+  /// same row, which is why nothing showed until a second storey existed.
+  double get columnTopMomentEnvelopeKNm {
+    var worst = 0.0;
+    for (final row in momentByStoreyKNm) {
+      for (final v in row) {
+        if (v.abs() > worst) worst = v.abs();
+      }
+    }
+    return worst;
+  }
+
   /// The column moment at a joint, per storey: [storey][support], storey 0 the
   /// bottom one. A column at the base does not carry the same moment as the
   /// same column four floors up, and the card has to say which one it shows.

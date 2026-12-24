@@ -39,11 +39,10 @@ class AnalysisLine {
   double? get differenceKNm {
     final top = spaceTopKNm;
     if (top == null) return null;
-    var two = 0.0;
-    for (final v in frame.columnTopMomentsKNm) {
-      if (v.abs() > two) two = v.abs();
-    }
-    return top.abs() - two;
+    // The envelope over storeys, not the bottom storey's row: the 3D number is
+    // a maximum over every level, so the 2D one has to be too or the two are
+    // not the same question.
+    return top.abs() - frame.columnTopMomentEnvelopeKNm;
   }
 }
 
