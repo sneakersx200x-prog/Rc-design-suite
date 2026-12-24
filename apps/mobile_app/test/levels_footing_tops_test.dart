@@ -48,11 +48,14 @@ void main() {
     // The survey is entered: the levels are his datum now, and a project with
     // no benchmark has no levels to print.
     enterSurvey();
-    // The footing the levels hang off is a design, and a design needs the
-    // allowable bearing pressure from the soil report. Without it there is no
-    // footing thickness, and the level that used to be the engine's assumed
-    // 600 mm is not a footing at all.
+    enterLoads();
+    AppState.instance.touch('model', 'fcu', 30.0);
+    AppState.instance.touch('model', 'fy', 400.0);
+    // A footing is sized on the soil report's capacity, so a project without one has no footings.
     FootingsProject.shared.setAllowableBearing(250);
+    FootingsProject.shared.setMaterials(fcu: 30, fy: 400);
+    FootingsProject.shared.setServiceRatio(serviceRatioFromAppState());
+    AppState.instance.saveFootings();
   });
 
   test('the top of a footing is its bottom plus its own thickness', () {
