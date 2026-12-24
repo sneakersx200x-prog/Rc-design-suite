@@ -887,3 +887,30 @@ Two partial items are work as well: **6-8-2-3-1 (هـ)** caps the critical-regio
 spacing at 200 mm on an adequate beam where the clause asks 150 mm, and that
 changes a number; and **6-8-2-3-2 (أ)** prints the 300 mm and the 0.40 ratio as
 OK or REVIEW on the column sheet without refusing the section.
+
+---
+
+# The chapter 6 index, and the citations that follow it
+
+The official index of chapter 6 puts `6-8-2` on the frames (`6-8-2-1` the
+scope, then `6-8-2-2` to `6-8-2-3-3`) and `6-8-3` on the shear walls
+(`6-8-3-1` the scope, `6-8-3-2` the dimensions). An older report that called
+`6-8` duplicated in the index has been withdrawn: it read a `٢` for a `٣` in
+one row, the same right-to-left trap that turned `٦-٨-٢-٣-٢` into 6-8-2-4 here.
+The page settles it — printed 6-90 carries «٦-٨-٣ اشتراطات حوائط القص».
+
+**The citations audited.** `seismic_engine.dart` carries eleven citations of
+6-8-1 and 6-8-2-x — six of 6-8-2-1, three of 6-8-2-3, two of 6-8-2-3-2 — and
+**not one of 6-8-3**: every one of them is about a frame, so none is flipped.
+The rest of the seismic module follows: `seismic_card.dart` three,
+`seismic_screen.dart` six, `report/seismic_pdf.dart` one, `seismic_detailing.dart`
+fourteen, all frames. The shear walls' own citations (`6-8-3-1 (ب)`, `6-8-3-2`,
+`6-8-3-4`, `6-8-3-5`) sit in `walls_engine.dart`, `wall_engine.dart` and
+`wall_guide.dart`, which is where they belong.
+
+**`6-8-2-4` is not in the index.** It is not a clause of the chapter at all, so
+the number that stood in `seismic_engine.dart` was a misreading and not an
+unnumbered clause; it is now `6-8-2-3-2` there. The string survives in one place
+only: the comment in `seismic_detailing.dart` that records how it was read, so
+the next reader meets the mistake with its correction instead of meeting the
+mistake alone.
