@@ -127,7 +127,7 @@ class Levels {
   final int floors;
   final List<double> heightsM;
   final double slabThicknessM;
-  final double footingThicknessM;
+  final double? footingThicknessM;
 
   /// The height of the instrument line: the benchmark plus the backsight.
   /// Null when the mark's level has not been entered - the whole schedule hangs
@@ -205,7 +205,8 @@ class Levels {
     final roof = roofLevelM;
     final bottom = bottomOfFootingAt(xM, yM);
     if (roof == null || bottom == null) return null;
-    return roof - (bottom + footingThicknessM);
+    final t = footingThicknessM;
+    return t == null ? null : roof - (bottom + t);
   }
 
   /// The stub of column between the top of the footing and the ground floor:
@@ -214,7 +215,8 @@ class Levels {
     final ffl = groundFloorM;
     final bottom = bottomOfFootingAt(xM, yM);
     if (ffl == null || bottom == null) return null;
-    return ffl - (bottom + footingThicknessM);
+    final t = footingThicknessM;
+    return t == null ? null : ffl - (bottom + t);
   }
 
   /// The bottom of the footing, from the ground floor down by the founding
@@ -229,7 +231,8 @@ class Levels {
   /// gave it. One thickness, the deepest of the footings the project holds.
   double? get topOfFootingM {
     final bottom = bottomOfFootingM;
-    return bottom == null ? null : bottom + footingThicknessM;
+    final t = footingThicknessM;
+    return bottom == null || t == null ? null : bottom + t;
   }
 
   /// The top of a footing of this thickness: its bottom plus the thickness.
@@ -427,7 +430,7 @@ class Levels {
   static Levels of(
     BuildingModel model, {
     LevelsInput input = const LevelsInput(),
-    double footingThicknessM = 0.60,
+    double? footingThicknessM,
   }) => Levels(
     input: input,
     floors: model.floors,

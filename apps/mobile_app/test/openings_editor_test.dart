@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:astruct/app_state.dart';
+import 'package:astruct/footings_project.dart';
 import 'package:astruct/load_chain_screen.dart';
 import 'package:astruct/levels_screen.dart';
 
@@ -18,6 +19,10 @@ void main() {
     // and off the design load, which is the loads' own result.
     enterSurvey();
     enterLoads();
+    // The column length is measured from the top of the footing, and the
+    // footing is a design: it needs the allowable bearing pressure from the
+    // soil report before it has a thickness at all.
+    FootingsProject.shared.setAllowableBearing(250);
     AppState.instance.setOpenings(const []);
     final before = AppState.instance.loadChain;
     expect(before.openingAreaM2, closeTo(0, 1e-9));

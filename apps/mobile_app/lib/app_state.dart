@@ -437,9 +437,18 @@ class AppState {
 
   /// The deepest footing the footings design produced, in metres: the thickness
   /// the top-of-footing level is built from.
-  double get deepestFootingThicknessM {
+  /// The thickness of the deepest footing the project designs, or null while
+  /// it designs none.
+  ///
+  /// It used to answer 0.60 when there was no design, and that 0.60 was the
+  /// assumed thickness the engine starts from, not a footing: the levels then
+  /// printed a top of footing 114 mm below the one the design gives, and the
+  /// column length with it. A number that reads as designed may not be a
+  /// default, so a project with no allowable bearing pressure has no footing
+  /// thickness and the levels say so.
+  double? get deepestFootingThicknessM {
     final d = FootingsProject.shared.design();
-    if (d.results.isEmpty) return 0.60;
+    if (d.results.isEmpty) return null;
     return d.maxThicknessMm / 1000.0;
   }
 
