@@ -400,7 +400,12 @@ class _ColumnScreenState extends State<ColumnScreen> {
   Widget _convergenceLine(List<ColumnGroupResult> groups) {
     final c = convergence;
     final ok = c.converged;
-    final text = ok
+    // A refused design says what it is missing, in the sentence the loop wrote:
+    // the cover card, the material, the load. It is not a pass count with a
+    // caveat on it, and there is no tally under it, because a size printed
+    // beside a refusal is read as a design.
+    final text = c.refusal ??
+        (ok
         ? trf(
             'Analysis and design settled in {0} passes; the moments come from the sections the design '
             'adopted, so they are FRESH.',
@@ -410,7 +415,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
             'NOT CONVERGED after {0} passes: the design moved {1} columns in the last pass, so its moments '
             'come from sections it no longer uses and the design is refused, not shown with a caveat.',
             ['${c.passCount}', '${c.passes.isEmpty ? 0 : c.passes.last.moved}'],
-          );
+          ));
     // The distribution is over the rows this strip sits above, not over the
     // columns behind them: a man reads the strip and then counts the list, and
     // the two must be the same population.
@@ -488,6 +493,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
               ),
             ),
           ],
+          if (c.refusal == null) ...[
           const SizedBox(height: 4),
           Text(
             trf(
@@ -513,6 +519,7 @@ class _ColumnScreenState extends State<ColumnScreen> {
               color: context.palette.muted,
             ),
           ),
+          ],
         ],
       ),
     );

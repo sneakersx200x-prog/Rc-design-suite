@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astruct/building_model.dart';
 import 'package:astruct/column_convergence.dart';
 
+import 'loads_fixture.dart';
+
 // A design that did not happen is not a design that settled.
 //
 // The loop stops when a pass changes no section, and it read "no section
@@ -47,8 +49,13 @@ void main() {
   test('a column that only fits at the ceiling does not report converged', () {
     // 9 m spans at 30 kN/m2: the interior columns ask for more than the engine
     // will ever build, and the loop settled on a section past the cap.
+    //
+    // The loads, not a design load typed beside them: `designLoadKnm2: 30` on
+    // this model disagrees with the loads it carries (12.853), so the model
+    // refuses on the disagreement and never reaches a section at all. The
+    // fixture has to be the building it says it is.
     final c = convergeColumns(
-      BuildingModel(xSpans: [9, 9], ySpans: [9, 9], designLoadKnm2: 30),
+      BuildingModel(xSpans: [9, 9], ySpans: [9, 9], loads: loadsFor(30)),
     );
     final past = [
       for (final g in c.design.groups)

@@ -1350,33 +1350,38 @@ ColumnsDesign modelColumnDesign(
     // (Beams!AE), a load-pattern ratio of the dead part plus the shear-side
     // panel load over the dead part plus the moment-side one. It is computed
     // here from this model's own geometry and loads, never copied.
-    double factorFor(String lineName) {
-      final line = model.beamLines
-          .where((l) => l.name == lineName)
-          .cast<BeamLine?>()
-          .firstWhere((l) => l != null, orElse: () => null);
-      if (line == null) return 1.0;
-      // No design load: the screens and the report refuse before they design a
-      // column, so this is the unmodified reaction rather than a correction
-      // computed from a load the project does not have.
-      return designBeamLineWithLoads(model, line)?.reactionFactor ?? 1.0;
-    }
-
-    List<double> envelopeFor(String lineName) {
+    // The line the column sits under, and the beam design on it. A line with no
+    // beam design has no design load to hand the column: the axial below is a
+    // reaction envelope at that line's design load, and a design load of zero
+    // is a column carrying nothing, which is not a column anybody asked for.
+    // The column is refused by name instead of being sized on a zero.
+    (BeamLine, BeamLineDesign)? lineDesign(String lineName) {
       final line = model.beamLines.cast<BeamLine?>().firstWhere(
         (l) => l != null && l.name == lineName,
         orElse: () => null,
       );
-      if (line == null) return const [];
+      if (line == null) return null;
       final d = designBeamLineWithLoads(model, line);
-      if (d == null) return const [];
-      return reactionEnvelope(line, d.designLoadKNm);
+      return d == null ? null : (line, d);
     }
 
-    final fx = factorFor('X${c.j + 1}');
-    final fy = factorFor('Y${c.i + 1}');
-    final ex = envelopeFor('X${c.j + 1}');
-    final ey = envelopeFor('Y${c.i + 1}');
+    final xDesign = lineDesign('X${c.j + 1}');
+    final yDesign = lineDesign('Y${c.i + 1}');
+    if (xDesign == null || yDesign == null) {
+      unanalysed.add('C${c.id}');
+      continue;
+    }
+    final fx = xDesign.$2.reactionFactor;
+    final fy = yDesign.$2.reactionFactor;
+    final ex = reactionEnvelope(xDesign.$1, xDesign.$2.designLoadKNm);
+    final ey = reactionEnvelope(yDesign.$1, yDesign.$2.designLoadKNm);
+    if (c.i >= ex.length || c.j >= ey.length) {
+      // The column's support index is outside the line it stands under: the
+      // model and the line disagree, and a reaction read from the wrong index
+      // is a number for another column.
+      unanalysed.add('C${c.id}');
+      continue;
+    }
     locations.add(
       ColumnLocation(
         id: k + 1,
@@ -1392,10 +1397,7 @@ ColumnsDesign modelColumnDesign(
         // still come from the frame, which is what tells you how the joint
         // shares.
         reactionKN:
-            (c.i < ex.length ? ex[c.i] : (model.loadPerFloorOn(c) ?? 0) / 2) *
-                fx +
-            (c.j < ey.length ? ey[c.j] : (model.loadPerFloorOn(c) ?? 0) / 2) *
-                fy,
+            ex[c.i] * fx + ey[c.j] * fy,
         mxKNm: mx,
         myKNm: my,
         mxByStoreyKNm: xByStorey,

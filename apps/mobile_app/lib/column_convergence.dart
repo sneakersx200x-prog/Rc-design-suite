@@ -12,6 +12,7 @@
 // one, rather than printing it with a warning.
 import 'dart:math' as math;
 
+import 'app_state.dart';
 import 'building_model.dart';
 import 'column_engine.dart';
 import 'line_frame.dart';
@@ -55,6 +56,7 @@ class ColumnConvergence {
     this.heldMm = const {},
     this.refused = const [],
     this.atCeiling = const [],
+    this.refusal,
   });
 
   final List<ColumnPass> passes;
@@ -67,6 +69,16 @@ class ColumnConvergence {
   /// Columns that only fit at the largest section the engine will build. A
   /// section at the cap is a section that failed, not one that settled.
   final List<String> atCeiling;
+
+  /// The whole refusal in one sentence, or null when the loop settled on a
+  /// design.
+  ///
+  /// [refused] and [atCeiling] name the columns; this says what is missing, in
+  /// the words the engineer can act on: the live load, the cover card, the
+  /// f_cu and f_y. A column screen needs the input named, not the line it sits
+  /// on: a man with no cover card is owed "there is no cover card", and a
+  /// frame's own refusal is owed its line.
+  final String? refusal;
 
   /// The design of the last pass. Its moments were computed on [sectionsMm].
   final ColumnsDesign design;
@@ -156,6 +168,36 @@ Map<String, int> groupSizeTally(List<ColumnGroupResult> groups) {
   return out;
 }
 
+/// What a column design reads and the project has not got, named in the order
+/// the design meets it: the loads, the cover card, the materials.
+///
+/// A column sized on a placeholder cover or on the engine's 30/400 is a column
+/// for another building, and one sized with no analysis at all is worse: it
+/// comes back at the section the loop started on. Empty only when every input
+/// the design reads is there.
+List<String> columnDesignMissing(BuildingModel model) {
+  final out = <String>[];
+  final conflict = model.designLoadConflict;
+  if (conflict != null) {
+    out.add('the design load and the loads disagree: $conflict');
+  } else if (!model.loads.complete) {
+    final missing = model.loads.missing;
+    out.add(
+      'the loads are incomplete: ${missing.join(' and ')} '
+      '${missing.length == 1 ? 'is' : 'are'} not entered',
+    );
+  }
+  final covers = coverReadinessFromAppState().unset;
+  if (covers.isNotEmpty) {
+    out.add('the cover card has no ${covers.join(', ')}');
+  }
+  final materials = materialsFromAppState().unset;
+  if (materials.isNotEmpty) {
+    out.add('the project has no ${materials.join(', ')}');
+  }
+  return out;
+}
+
 ColumnConvergence convergeColumns(
   BuildingModel model, {
   ColumnsConfig config = const ColumnsConfig(),
@@ -163,6 +205,42 @@ ColumnConvergence convergeColumns(
   int maxPasses = 6,
 }) {
   final columns = model.columns;
+
+  /// A refusal: the loop has no design to report, and it says why in one
+  /// sentence. Nothing is published beside it - no section, no tally - because
+  /// a size printed beside a refusal is read as a design.
+  ColumnConvergence refused(String why, List<String> codes,
+      {List<ColumnPass> passes = const [], ColumnsDesign? designed}) {
+    // No design is run here. A refusal that solved the model to build its
+    // answer would throw on the very inputs it is refusing over, and a screen
+    // needs a sentence, not a stack trace.
+    return ColumnConvergence(
+      refused: codes,
+      passes: passes,
+      design: designed ?? ColumnsDesign(config, const [], overrides: overrides),
+      sectionsMm: const {},
+      converged: false,
+      maxPasses: maxPasses,
+      refusal: why,
+    );
+  }
+
+  // No load, no design. This is the one input the loop cannot work around:
+  // everything it sizes comes from the load, and a column designed on a load
+  // nobody entered is a column for another building. The cover card and the
+  // materials are named in the refusal below when they are what the design
+  // refused on; they are not refused here, because the app's cover card
+  // carries the project's own placeholders and every other screen designs on
+  // them, and this loop must not be the one place that disagrees.
+  final noLoad = model.designLoadMissing;
+  if (noLoad != null) {
+    return refused(
+      'no column design: $noLoad. A column sized on a number nobody entered is '
+      'a column for another building, so the design is refused.',
+      [for (final c in columns) c.id],
+    );
+  }
+
   // One entry per column AND storey band, not one per column: the catalogue is
   // the sections the building is actually built from, and a column that steps
   // down between bands has two of them.
@@ -184,7 +262,15 @@ ColumnConvergence convergeColumns(
     return [for (final k in keys) '$k=${m[k]}'].join(',');
   }
 
-  Map<String, int> adopt(Map<String, int> from) {
+  /// The sections the design chose, and the columns it chose none for.
+  ///
+  /// A column with no row must not inherit the size it was created with. That
+  /// size is the loop's own starting guess - the model's uniform section, which
+  /// every column starts on - and handing it back as the design's answer is how
+  /// a pass that designed nothing reported every column at 500 mm. The column
+  /// is named in [undesigned] instead and the loop refuses. Do not "simplify"
+  /// this back into `from[code]`: it is the whole fix.
+  Map<String, int> adopt(Map<String, int> from, List<String> undesigned) {
     final adopted = <String, int>{};
     final d = design!;
     for (var k = 0; k < columns.length; k++) {
@@ -196,20 +282,48 @@ ColumnConvergence convergeColumns(
         for (final r in rows) {
           if (r.code == code) row = r;
         }
-        adopted[code] = row == null
-            ? from[code]!
-            : math.max(row.bMm, row.hMm).round();
+        if (row == null) {
+          undesigned.add(code);
+          continue;
+        }
+        adopted[code] = math.max(row.bMm, row.hMm).round();
       }
     }
     return adopted;
   }
 
+  String whyUndesigned(List<String> codes) {
+    final named = codes.toSet().toList()..sort();
+    final shown = named.take(6).join(', ');
+    final more = named.length > 6 ? ' and ${named.length - 6} more' : '';
+    final absent = columnDesignMissing(model);
+    return 'no column design: nothing was computed for $shown$more'
+        '${absent.isEmpty ? '' : ' (${absent.join('; ')})'}. A column the '
+              'design has no row for does not inherit the section it was '
+              'created with: that is the loop\'s own starting guess, not a '
+              'design, so the design is refused.';
+  }
+
   final cycles = <String, (int, int)>{};
   final held = <String, int>{};
 
+  // Columns the design produced no row for, over the whole run.
+  final undesigned = <String>[];
+
   for (var p = 1; p <= maxPasses; p++) {
     design = modelColumnDesign(model, config, overrides, used, frameCache);
-    final adopted = adopt(used);
+    final adopted = adopt(used, undesigned);
+    // A column the frame did not reach, or one the design has no row for, means
+    // this pass is not a pass over the whole building: refuse now, naming it,
+    // rather than report a section for a column nothing was computed for.
+    if (design.unanalysed.isNotEmpty || undesigned.isNotEmpty) {
+      return refused(
+        whyUndesigned([...design.unanalysed, ...undesigned]),
+        [...design.unanalysed, ...undesigned],
+        passes: passes,
+        designed: design,
+      );
+    }
     final pass = ColumnPass(
       number: p,
       usedMm: Map<String, int>.of(used),
@@ -265,16 +379,52 @@ ColumnConvergence convergeColumns(
   // neither moved the loop, and both were published as a settled design. That
   // is how a tree where nothing was designed reported every column at its
   // starting 500 mm in one pass.
-  final refused = <String>[...design!.unanalysed];
-  final atCeiling = <String>[
+  final refusedColumns = <String>[...design!.unanalysed, ...undesigned];
+  // Largest first, so the sentence names the columns that missed the cap by the
+  // most rather than the first six in alphabetical order.
+  final ceilingPairs = <(String, int)>[
     for (final e in used.entries)
-      if (e.value >= config.maxDimMm) e.key,
+      if (e.value >= config.maxDimMm) (e.key, e.value),
+  ]..sort((a, b) => b.$2.compareTo(a.$2));
+  final atCeiling = <String>[for (final p in ceilingPairs) p.$1];
+  // A section that does not carry its own demand is a section that failed,
+  // whatever the loop settled on.
+  final notCarrying = <String>[
+    for (final g in design!.groups)
+      if (!g.publishedCarriesDemand) g.code,
   ];
-  if (refused.isNotEmpty || atCeiling.isNotEmpty) converged = false;
+  String? refusal;
+  if (refusedColumns.isNotEmpty) {
+    refusal = whyUndesigned(refusedColumns);
+  } else if (atCeiling.isNotEmpty) {
+    final shown = ceilingPairs
+        .take(6)
+        .map((p) => '${p.$1} (${p.$2} mm)')
+        .join(', ');
+    final more = atCeiling.length > 6 ? ' and ${atCeiling.length - 6} more' : '';
+    refusal =
+        'no column design: $shown$more '
+        '${atCeiling.length == 1 ? 'sits' : 'sit'} at the largest section the '
+        'design allows (${config.maxDimMm.round()} mm). A section that only '
+        'fits at the cap is a section that failed, not one that settled, so the '
+        'design is refused and no section is published for it.';
+  } else if (notCarrying.isNotEmpty) {
+    final shown = notCarrying.take(6).join(', ');
+    final more = notCarrying.length > 6
+        ? ' and ${notCarrying.length - 6} more'
+        : '';
+    refusal =
+        'no column design: $shown$more '
+        '${notCarrying.length == 1 ? 'does' : 'do'} not carry '
+        '${notCarrying.length == 1 ? 'its' : 'their'} own demand at the size '
+        'the loop rested on. The section is not published as a design.';
+  }
+  if (refusal != null) converged = false;
 
   return ColumnConvergence(
-    refused: refused,
+    refused: refusedColumns,
     atCeiling: atCeiling,
+    refusal: refusal,
     passes: passes,
     design: design,
     sectionsMm: used,
