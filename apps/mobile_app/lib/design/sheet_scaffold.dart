@@ -521,9 +521,18 @@ class SectionLabel extends StatelessWidget {
                   ),
                   const SizedBox(width: gap),
                   Expanded(
-                    child: Container(
-                      height: 1,
-                      color: context.palette.hairline,
+                    // The rule sits on the text's baseline, not across its
+                    // middle: an Arabic section name is taller than its ink,
+                    // and a rule centred in the row drew through the word.
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 5),
+                      child: Align(
+                        alignment: Alignment.bottomCenter,
+                        child: Container(
+                          height: 1,
+                          color: context.palette.hairline,
+                        ),
+                      ),
                     ),
                   ),
                 ],
@@ -555,7 +564,13 @@ class SectionLabel extends StatelessWidget {
             ),
             const SizedBox(width: gap),
             Expanded(
-              child: Container(height: 1, color: context.palette.hairline),
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 5),
+                child: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: Container(height: 1, color: context.palette.hairline),
+                ),
+              ),
             ),
             if (trailing != null) ...[
               const SizedBox(width: gap),

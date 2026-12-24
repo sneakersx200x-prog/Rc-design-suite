@@ -858,7 +858,9 @@ class _GeotechScreenState extends State<GeotechScreen> {
                 decoration: BoxDecoration(
                   color: p.fill.withValues(alpha: 0.04),
                   borderRadius: BorderRadius.circular(MRadius.sm),
-                  border: Border.all(color: p.review),
+                  // A grey edge: the sheet's colours are the user's six, and
+                  // the amber review colour is reserved for a verdict.
+                  border: Border.all(color: p.hairline),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1513,9 +1515,9 @@ class _LayerRow extends StatelessWidget {
             groundLevelM == 0
                 ? 'منسوب الطبقة: سطح الأرض مش مدخل — العمق '
                       '${_fig('${layer.fromM.toStringAsFixed(2)}–${layer.toM.toStringAsFixed(2)}', 'م')}'
-                : 'منسوب الطبقة: '
-                      '${_fig((groundLevelM - layer.fromM).toStringAsFixed(2), 'م')} '
-                      'إلى ${_fig((groundLevelM - layer.toM).toStringAsFixed(2), 'م')} · '
+                : 'منسوب الطبقة (م): من '
+                      '${_ltr((groundLevelM - layer.fromM).toStringAsFixed(2))} '
+                      'إلى ${_ltr((groundLevelM - layer.toM).toStringAsFixed(2))} · '
                       'سمك ${_fig((layer.toM - layer.fromM).toStringAsFixed(2), 'م')}',
             style: MTypeSheet.of(context).meta.copyWith(color: p.inkSoft),
           ),
