@@ -13,6 +13,10 @@ import 'app_frame.dart';
 //
 // The rule these cases hold: no overflow at 360 dp and 1.5, and no overflow at
 // 2.0 either, because a clipped refusal sentence is a refusal nobody reads.
+//
+// The general overflow sweep over nine design screens lives in
+// screens_360_scale_test.dart. This file is the wind sheet and the bar it
+// draws, and it is kept separate so the two do not edit each other.
 
 void _size(WidgetTester tester, {double scale = 1.5}) {
   tester.view.physicalSize = const Size(360, 744);
@@ -71,10 +75,11 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  // Measured at 360 dp with three actions in the bar: the chip is 117.3 px wide
-  // at 1.5 and 150.8 at 2.0, and the title keeps 80.7 and 47.2. The row's first
-  // overflow is at 3.0, by 20 px, and there the title has already been squeezed
-  // to nothing - a scale no phone offers. 1.5 and 2.0 are the states to hold.
+  // Measured at 360 dp with three actions in the bar: the chip draws 117.3 px
+  // wide at 1.5 and 150.8 at 2.0, and the title keeps 69.6 and 47.2. The bar is
+  // held at those two because they are the sizes a phone offers, and at 3.0 as
+  // well: the chip has a measured ceiling now, so that row no longer overflows
+  // and the title is no longer squeezed to zero width.
   testWidgets('the state chip says INVALID INPUT without clipping', (
     tester,
   ) async {
@@ -109,5 +114,41 @@ void main() {
     expect(chip.left, greaterThanOrEqualTo(0));
     final title = tester.getRect(find.text('Footings'));
     expect(title.width, greaterThan(0));
+  });
+
+  // The bar at 3.0: a scale no phone offers, held anyway. Before the ceiling it
+  // overflowed by 20 px with the title at 0 px wide; the chip scaled its word
+  // down and the title kept 46 px.
+  testWidgets('the state chip scales down instead of leaving the bar', (
+    tester,
+  ) async {
+    _size(tester, scale: 3.0);
+    await tester.pumpWidget(
+      appFrame(
+        const Scaffold(
+          body: Align(
+            alignment: Alignment.topCenter,
+            child: SheetTopBar(
+              title: 'Footings',
+              subtitle: 'Isolated · SLAB',
+              stateWord: 'INVALID INPUT',
+              stateColor: Color(0xFFC0392B),
+              actions: [
+                Icon(Icons.picture_as_pdf),
+                Icon(Icons.grid_on),
+                Icon(Icons.more_vert),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    final chip = tester.getRect(find.text('INVALID INPUT'));
+    expect(chip.right, lessThanOrEqualTo(360));
+    final title = tester.getRect(find.text('Footings'));
+    expect(title.width, greaterThan(40));
   });
 }

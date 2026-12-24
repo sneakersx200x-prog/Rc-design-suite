@@ -134,6 +134,14 @@ class SheetScaffold extends StatelessWidget {
 }
 
 class SheetTopBar extends StatelessWidget {
+  /// The widest the state chip is allowed to draw, padding included. Measured
+  /// on 'INVALID INPUT', the longest word the vocabulary has, with three
+  /// actions in the bar: 117.3 px at 1.5 text and 150.8 at 2.0, the two sizes
+  /// a phone offers. 172 clears the 2.0 word and its 18 px of padding, so both
+  /// of those draw exactly as they did; past 2.5 the word scales down inside
+  /// this box instead of the row running 20 px off the edge.
+  static const double _maxStateChipWidth = 172;
+
   const SheetTopBar({
     super.key,
     required this.title,
@@ -230,10 +238,17 @@ class SheetTopBar extends StatelessWidget {
               ),
               child: Row(mainAxisSize: MainAxisSize.min, children: actions!),
             ),
+          // The chip has a ceiling, so the bar cannot run off its edge and the
+          // title cannot be squeezed to nothing: at 3.0 text the row used to
+          // overflow by 20 px with the title at 0 width, which is not a
+          // degraded bar but a bar with no name on it.
           if (stateWord != null && stateColor != null)
-            Tooltip(
-              message: stateHint == null ? '' : tr(stateHint!),
-              child: StateChip(word: stateWord!, color: stateColor!),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: _maxStateChipWidth),
+              child: Tooltip(
+                message: stateHint == null ? '' : tr(stateHint!),
+                child: StateChip(word: stateWord!, color: stateColor!),
+              ),
             ),
         ],
       ),
@@ -255,18 +270,24 @@ class StateChip extends StatelessWidget {
         border: Border.all(color: color.withValues(alpha: 0.5)),
         color: color.withValues(alpha: 0.10),
       ),
-      child: Text(
-        statusText(word),
-        maxLines: 1,
-        softWrap: false,
-        overflow: TextOverflow.visible,
-        style: TextStyle(
-          fontFamily: 'Manrope',
-          fontFamilyFallback: ['NotoSansArabic'],
-          fontSize: 9.5,
-          letterSpacing: 1.3,
-          fontWeight: FontWeight.w800,
-          color: color,
+      // Scale the word down rather than let it run past the bar: at the text
+      // sizes a phone offers this box is wide enough for the word as drawn,
+      // so the scale is 1.0 and nothing moves.
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerRight,
+        child: Text(
+          statusText(word),
+          maxLines: 1,
+          softWrap: false,
+          style: TextStyle(
+            fontFamily: 'Manrope',
+            fontFamilyFallback: ['NotoSansArabic'],
+            fontSize: 9.5,
+            letterSpacing: 1.3,
+            fontWeight: FontWeight.w800,
+            color: color,
+          ),
         ),
       ),
     );
