@@ -18,6 +18,9 @@ Future<void> _pump(WidgetTester tester, {required double torsionKNm}) async {
     name: 'review',
     modules: {
       'app': {'language': 'en', 'theme': 'dark'},
+      // The grades are the project's, and this page designs a beam: without
+      // them it refuses before the review it is here to show.
+      'slab': {'fcu': 30, 'fy': 400},
     },
   );
   tester.view.physicalSize = const Size(1080, 9000);

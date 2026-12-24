@@ -15,6 +15,7 @@ import 'continuous_beam.dart';
 import 'design/bar_shapes.dart';
 import 'design/continuous_beam_diagrams.dart';
 import 'design/element_status.dart';
+import 'design/sheet_scaffold.dart';
 import 'design/tokens.dart';
 import 'torsion_engine.dart';
 import 'torsion_screen.dart';
@@ -314,11 +315,23 @@ class BeamLineScreen extends StatelessWidget {
         ),
         body: Padding(
           padding: const EdgeInsets.all(16),
-          child: Text(
-            'This line is not designed: '
-            '${model.designLoadMissing ?? "the loads are not entered"}. '
-            'Enter the loads on the Loads screen and this page fills itself.',
-            style: TextStyle(color: context.palette.review, height: 1.5),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // The same word the other sheets use for a design that cannot
+              // start: the page is not empty, it is refused, and the chip says
+              // so before the sentence explains it.
+              StateChip(
+                word: ElementStatus.invalid.label(),
+                color: ElementStatus.invalid.colour(context),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                'This line is not designed: '
+                '${beamLineRefusal(model, line) ?? "the loads are not entered"}.',
+                style: TextStyle(color: context.palette.review, height: 1.5),
+              ),
+            ],
           ),
         ),
       );

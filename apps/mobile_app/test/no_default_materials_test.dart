@@ -36,8 +36,6 @@ const Set<String> projectOwned = {
 /// fixed yet - they are the next three modules of this job - and naming them
 /// here is what stops a fourth appearing while they wait.
 const Set<String> knownDefaults = {
-  'lib/beam_design.dart fcu',
-  'lib/beam_design.dart fy',
   'lib/ld_code.dart fcu',
   'lib/ld_code.dart fy',
   'lib/ld_rule.dart fcu',
@@ -71,9 +69,6 @@ const List<String> knownCallSiteDefaults = [
   'lib/bar_schedules_screen.dart  fy: materials.fy ?? 400,',
   'lib/bar_schedules_screen.dart  fy: materials.fy ?? 400,',
   "lib/stair_engine.dart  fy: (j['fy'] as num?)?.toDouble() ?? 400,",
-  // The beam module's loads.
-  'lib/beam_loads.dart  final gradeFcu = fcu ?? projectMaterials.fcu ?? 30;',
-  'lib/beam_loads.dart  final gradeFy = fy ?? projectMaterials.fy ?? 400;',
   // The slab module's screen.
   'lib/slabs_screen.dart  fcu: s.fcu ?? 30,',
   'lib/slabs_screen.dart  fy: s.fy ?? 400,',
@@ -83,7 +78,7 @@ const List<String> knownCallSiteDefaults = [
 ];
 
 /// The count above, as a number that may only go down.
-const int knownCallSiteDefaultCount = 10;
+const int knownCallSiteDefaultCount = 8;
 
 void main() {
   test('no engine constructor defaults a grade or a bearing pressure', () {

@@ -101,7 +101,10 @@ void main() {
   });
 
   test('a column group is counted from the group, per column', () {
-    final g = convergeColumns(BuildingModel(), config: const ColumnsConfig(fcu: 30, fy: 400)).design.groups.first;
+    final g = convergeColumns(
+      BuildingModel(),
+      config: const ColumnsConfig(fcu: 30, fy: 400),
+    ).design.groups.first;
     final s = columnElementSchedule(g);
     final main = s.rows[0];
     final links = s.rows[1];
@@ -234,7 +237,12 @@ void main() {
         model.beamLines.first,
         designBeamLineWithLoads(model, model.beamLines.first)!,
       ),
-      columnElementSchedule(convergeColumns(model, config: const ColumnsConfig(fcu: 30, fy: 400)).design.groups.first),
+      columnElementSchedule(
+        convergeColumns(
+          model,
+          config: const ColumnsConfig(fcu: 30, fy: 400),
+        ).design.groups.first,
+      ),
       footingElementSchedule(
         sampleFootings().config,
         sampleFootings().results.first,

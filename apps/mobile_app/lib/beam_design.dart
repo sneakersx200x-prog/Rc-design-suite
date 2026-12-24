@@ -20,8 +20,11 @@ import 'continuous_beam.dart';
 class BeamDesignInputs {
   const BeamDesignInputs({
     this.widthMm = 250,
-    this.fcu = 30,
-    this.fy = 400,
+    // Required, not defaulted: the section depth, the steel and the lever arm
+    // all come off the two grades, so a beam designed on the engine's own
+    // 30/400 is a beam for another building that prints a plausible number.
+    required this.fcu,
+    required this.fy,
     this.coverMm = 25,
     this.bottomBarMm = 16,
     this.topBarMm = 16,

@@ -186,6 +186,33 @@ class BeamLineDesign {
   }
 }
 
+/// Why this line has no design, in the order the gates run: the two grades the
+/// project holds, then the design load. Null when there is a design.
+///
+/// The screen used to print "the loads are not entered" for every refusal, so a
+/// project with its loads and without a grade was told its loads were missing -
+/// a sentence about the wrong input, which sends the reader to the wrong tab.
+String? beamLineRefusal(
+  BuildingModel model,
+  BeamLine line, {
+  double? fcu,
+  double? fy,
+}) {
+  final m = materialsFromAppState();
+  final f = fcu ?? m.fcu;
+  final y = fy ?? m.fy;
+  if (f == null || y == null) {
+    final missing = [if (f == null) 'f_cu', if (y == null) 'f_y'].join(' and ');
+    return 'the concrete and steel grades are not entered ($missing), and the '
+        'section depth and the steel come off them. Enter the grades on the '
+        'project and this page designs itself.';
+  }
+  if (model.designLoadKnm2 == null) {
+    return model.designLoadMissing ?? 'the loads are not entered';
+  }
+  return null;
+}
+
 /// Null when the project has no design load, or when a design load handed in
 /// beside the loads disagrees with them: the caller prints the reason instead
 /// of designing a beam on a number nobody gave.
@@ -201,14 +228,14 @@ BeamLineDesign? designBeamLineWithLoads(
   /// stated, which is not the same as "not seismic" - see BeamDesignInputs.
   bool? seismicBeam,
 }) {
-  // A caller that does not name the grades means the project's, not the
-  // engine's 30/400. Two screens design a beam line and neither passed them,
-  // so the sheet said 30 while the project carried 40: the parameter has to
-  // default to the project, and only fall back to 30/400 when the project has
-  // set nothing at all.
+  // A caller that does not name the grades means the project's. There is no
+  // fallback past that: the section depth, the steel and the lever arm all come
+  // off the two grades, and 30/400 used to stand in for them - so the beam was
+  // designed for another building and printed a plausible section.
   final projectMaterials = materialsFromAppState();
-  final gradeFcu = fcu ?? projectMaterials.fcu ?? 30;
-  final gradeFy = fy ?? projectMaterials.fy ?? 400;
+  final gradeFcu = fcu ?? projectMaterials.fcu;
+  final gradeFy = fy ?? projectMaterials.fy;
+  if (gradeFcu == null || gradeFy == null) return null;
   final axis = line.name[0];
   final index = int.tryParse(line.name.substring(1)) ?? 1;
   final exterior = axis == 'X'
@@ -228,7 +255,7 @@ BeamLineDesign? designBeamLineWithLoads(
       ? 0.0
       : (lm.liveFactor * live / designLoad).clamp(0.0, 1.0);
   var depthMm = 0.0;
-  var usedInputs = const BeamDesignInputs();
+  var usedInputs = BeamDesignInputs(fcu: gradeFcu, fy: gradeFy);
   late BeamDesign d;
   late ContinuousBeamResult r;
   var envelope = const BeamPatternEnvelope(

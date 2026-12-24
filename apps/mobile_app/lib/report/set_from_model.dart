@@ -127,7 +127,10 @@ SetPdfReport setForModel(
             isDemo: isDemo,
             columns: columns.design.config,
             beam: beams.isEmpty
-                ? const BeamDesignInputs()
+                // Nothing is designed on this placeholder: the inputs page
+                // prints only the bar sizes from it, and a set with no beam
+                // line has no beam sheet to design.
+                ? BeamDesignInputs(fcu: slab.fcu ?? 0, fy: slab.fy ?? 0)
                 : beams.first.design.inputs,
             footings: footingsForModel(
               model,
@@ -158,7 +161,10 @@ SetPdfReport setForModel(
             isDemo: isDemo,
             columns: columns.design.config,
             beam: beams.isEmpty
-                ? const BeamDesignInputs()
+                // Nothing is designed on this placeholder: the inputs page
+                // prints only the bar sizes from it, and a set with no beam
+                // line has no beam sheet to design.
+                ? BeamDesignInputs(fcu: slab.fcu ?? 0, fy: slab.fy ?? 0)
                 : beams.first.design.inputs,
             footings: footingsForModel(
               model,
