@@ -177,6 +177,33 @@ class ColumnSectionDrawing extends StatelessWidget {
   }
 }
 
+/// Where a column's bars sit inside its tie rectangle: one at each corner, then
+/// the rest spread along the two long faces.
+///
+/// The drawn count equals [bars] for every value, odd or even. It used to be
+/// `((bars - 4) / 2).round()` bars per face, which rounds half away from zero:
+/// a 5-bar column drew six and a 7-bar column drew eight, so the picture showed
+/// more steel than the design. A reader counts the bars in a section and
+/// believes the count, which makes a wrong count worse than a missing one.
+List<Offset> columnBarOffsets(Rect tie, int bars) {
+  final corners = <Offset>[
+    Offset(tie.left, tie.top),
+    Offset(tie.right, tie.top),
+    Offset(tie.left, tie.bottom),
+    Offset(tie.right, tie.bottom),
+  ];
+  final extra = (bars - 4).clamp(0, 12);
+  final onTop = (extra + 1) ~/ 2;
+  final onBottom = extra ~/ 2;
+  for (var i = 1; i <= onTop; i++) {
+    corners.add(Offset(tie.left + tie.width * i / (onTop + 1), tie.top));
+  }
+  for (var i = 1; i <= onBottom; i++) {
+    corners.add(Offset(tie.left + tie.width * i / (onBottom + 1), tie.bottom));
+  }
+  return corners;
+}
+
 class _ColumnPainter extends CustomPainter {
   _ColumnPainter(
     this.b,
@@ -243,19 +270,7 @@ class _ColumnPainter extends CustomPainter {
 
     // Corner bars, plus a bar per intermediate position on the long faces.
     final rad = math.max(2.2, barDia / 2 * s);
-    final positions = <Offset>[
-      Offset(t.left, t.top),
-      Offset(t.right, t.top),
-      Offset(t.left, t.bottom),
-      Offset(t.right, t.bottom),
-    ];
-    final perFace = ((bars - 4) / 2).round().clamp(0, 6);
-    for (var i = 1; i <= perFace; i++) {
-      final f = i / (perFace + 1);
-      positions.add(Offset(t.left + t.width * f, t.top));
-      positions.add(Offset(t.left + t.width * f, t.bottom));
-    }
-    for (final p in positions) {
+    for (final p in columnBarOffsets(t, bars)) {
       canvas.drawCircle(p, rad, bar);
     }
 
