@@ -23,8 +23,9 @@ void main() {
     test('the config has no grade of its own', () {
       expect(const PunchConfig().fcu, isNull);
       expect(const PunchConfig().missing, contains('the concrete grade f_cu'));
-      // The reference constants are named as the demo's, not as a default.
-      expect(demoPunchConfig.fcu, 30);
+      // And there is no demo constant left in lib to mistake for a default: a
+      // grade reaches the block from the project or not at all.
+      expect(const PunchConfig(fcu: 30).missing, isEmpty);
     });
 
     test('no grade is no design, not a design of zeroes', () {

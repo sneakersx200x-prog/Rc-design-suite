@@ -72,10 +72,6 @@ class PunchConfig {
   };
 }
 
-/// The block's reference constants with a grade on them, named so that nothing
-/// mistakes them for a project's: this is the demo sheet's C30, not a default.
-const PunchConfig demoPunchConfig = PunchConfig(fcu: 30);
-
 /// The inputs the sheet asks for: C270 to C274, and C287 with M287 for the
 /// exact method. M is nullable because his own sheet leaves it blank, and a
 /// blank M is the state the sheet refuses to pass.
