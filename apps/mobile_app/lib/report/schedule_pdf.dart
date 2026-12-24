@@ -11,6 +11,7 @@ import 'report_shell.dart';
 
 class SchedulePdfReport {
   const SchedulePdfReport({
+    required this.lang,
     required this.projectName,
     required this.revision,
     required this.date,
@@ -18,6 +19,7 @@ class SchedulePdfReport {
     required this.isDemo,
   });
 
+  final String lang;
   final String projectName;
   final String revision;
   final DateTime date;
@@ -34,6 +36,7 @@ class SchedulePdfReport {
       sheetNumber: sheetNumber,
       sheetCount: sheetCount,
       f: f,
+      lang: lang,
       member: 'Bar schedule',
       subtitle: 'Schedules · bars, counts, weights',
       projectName: projectName,
@@ -49,7 +52,7 @@ class SchedulePdfReport {
         ('Tonnes', schedule.steelTonnes.toStringAsFixed(3)),
       ],
       flow: [
-        ReportShell.section(f, 'BARS BY MEMBER', [
+        ReportShell.section(f, lang, 'BARS BY MEMBER', [
           _header(f),
           for (final r in schedule.rows) ...[_row(f, r), _ldLine(f, r)],
           pw.SizedBox(height: 3),
@@ -141,6 +144,7 @@ class SchedulePdfReport {
       sheetNumber: sheetNumber,
       sheetCount: sheetCount,
       f: f,
+      lang: lang,
       member: 'Slab marks',
       subtitle:
           'ECP 203-2025 · bar-bending schedule · the marks of every slab sheet',
@@ -155,7 +159,7 @@ class SchedulePdfReport {
         ('Slabs', '${schedule.slabMarks.map((m) => m.panel).toSet().length}'),
       ],
       flow: [
-        ReportShell.section(f, 'SLAB MARKS, FROM THEIR OWN SHEETS', [
+        ReportShell.section(f, lang, 'SLAB MARKS, FROM THEIR OWN SHEETS', [
           _slabHeader(f),
           for (final m in schedule.slabMarks) _slabRow(f, m),
           pw.SizedBox(height: 3),

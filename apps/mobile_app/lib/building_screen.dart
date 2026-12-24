@@ -127,6 +127,7 @@ class _SetReportButtonState extends State<_SetReportButton> {
         fileName: ReportAction.fileName('Design report', name),
         build: () => setForModel(
           model,
+          lang: AppState.instance.documentLanguage,
           projectName: name,
           revision: 'A',
           date: DateTime.now(),

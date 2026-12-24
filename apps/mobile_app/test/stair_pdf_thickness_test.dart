@@ -9,6 +9,7 @@ import 'package:astruct/report/stair_pdf.dart';
 import 'package:astruct/stair_detailing.dart';
 import 'package:astruct/stair_engine.dart';
 import 'package:astruct/stair_space.dart';
+import 'package:astruct/report/doc_l10n.dart';
 
 StairPdfReport _report({
   required StairThicknessMode mode,
@@ -16,6 +17,7 @@ StairPdfReport _report({
 }) {
   const space = StairSpaceInput();
   return StairPdfReport(
+    lang: DocLang.english,
     detail: StairDetailer.detail(
       spaceInput: space,
       base: StairInput(

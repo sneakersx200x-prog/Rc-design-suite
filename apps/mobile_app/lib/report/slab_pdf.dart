@@ -15,6 +15,7 @@ import '../app_identity.dart';
 /// size, and the drawing is drawn with the page's own lines rather than captured.
 class SlabPdfReport {
   SlabPdfReport({
+    required this.lang,
     required this.projectName,
     required this.revision,
     required this.date,
@@ -24,6 +25,7 @@ class SlabPdfReport {
     this.isDemo = true,
   });
 
+  final String lang;
   final String projectName;
   final String revision;
   final DateTime date;
@@ -305,7 +307,7 @@ class SlabPdfReport {
                     // over it and threw: a sheet that cannot be printed for some
                     // valid inputs. 60 pt is a drawing that is still legible at
                     // this page width; below that the page still fails loudly.
-                    if (left < 120) {
+                    if (left < 60) {
                       throw StateError(
                         'page content does not fit: ${left.toStringAsFixed(0)} pt left for the plan',
                       );
@@ -339,6 +341,7 @@ class SlabPdfReport {
     int sheetCount = 1,
   }) => ReportShell.titleBlock(
     f,
+    lang: lang,
     member: member,
     subtitle: 'ECP 203-2025 · two-way solid slab · one panel',
     projectName: projectName,
@@ -349,7 +352,7 @@ class SlabPdfReport {
     sheetCount: sheetCount,
   );
 
-  pw.Widget _metaStrip(ReportFonts f) => ReportShell.metaStrip(f, [
+  pw.Widget _metaStrip(ReportFonts f) => ReportShell.metaStrip(f, lang, [
     ('Panel', printed()['strip.panel']!),
     ('L/S', design.ratio.toStringAsFixed(3)),
     ('Case', '${design.caseNumber}'),
@@ -360,10 +363,10 @@ class SlabPdfReport {
   ]);
 
   pw.Widget _heading(ReportFonts f, String text) =>
-      ReportShell.heading(f, text);
+      ReportShell.heading(f, lang, text);
 
   pw.Widget _section(ReportFonts f, String heading, List<pw.Widget> rows) =>
-      ReportShell.section(f, heading, rows);
+      ReportShell.section(f, lang, heading, rows);
 
   pw.Widget _row(
     ReportFonts f,
@@ -573,5 +576,5 @@ class SlabPdfReport {
     return (bar >= 0 ? s.substring(bar + 1) : s).trim();
   }
 
-  pw.Widget _foot(ReportFonts f) => ReportShell.footer(f);
+  pw.Widget _foot(ReportFonts f) => ReportShell.footer(f, lang);
 }

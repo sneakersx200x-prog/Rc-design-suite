@@ -7,6 +7,7 @@ import 'package:astruct/dxf/beam_dxf.dart';
 import 'package:astruct/dxf/dxf_document.dart';
 import 'package:astruct/report/beam_pdf.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/report/doc_l10n.dart';
 
 // One member, one call. The schedule row, the sheet and the drawing all have to
 // print the same bars for the same beam. Each of the three used to work the
@@ -55,6 +56,7 @@ void main() {
       // 2. The sheet. Read the page's own text back, so a report that drew a
       // second rule's number instead of the row's is caught.
       final bytes = await BeamPdfReport(
+        lang: DocLang.english,
         projectName: 'One call',
         revision: 'A',
         date: DateTime(2026, 12, 24),

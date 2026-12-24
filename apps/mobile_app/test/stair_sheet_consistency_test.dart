@@ -7,6 +7,7 @@ import 'package:astruct/stair_detailing.dart';
 import 'package:astruct/stair_drawings.dart';
 import 'package:astruct/stair_engine.dart';
 import 'package:astruct/stair_space.dart';
+import 'package:astruct/report/doc_l10n.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -60,6 +61,7 @@ void main() {
     final s1 = d.marks.firstWhere((m) => m.mark == 'S1');
     final perFlight = (s1.count / d.flights.length).round();
     final report = StairPdfReport(
+      lang: DocLang.english,
       detail: d,
       projectName: 'Test',
       date: DateTime(2026, 12, 23),

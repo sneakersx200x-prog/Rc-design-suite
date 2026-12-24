@@ -19,6 +19,7 @@ SetPdfReport appSet({DateTime? date}) {
   final walls = projectWalls();
   return setForModel(
     model,
+    lang: AppState.instance.documentLanguage,
     projectName: name,
     revision: 'A',
     date: date ?? DateTime.now(),

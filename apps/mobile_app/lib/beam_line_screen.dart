@@ -114,6 +114,7 @@ class _ReportButtonState extends State<_ReportButton> {
       final saved = await ReportAction.save(
         fileName: ReportAction.fileName('Beam ${widget.line.name}', name),
         build: () => BeamPdfReport(
+          lang: AppState.instance.documentLanguage,
           projectName: name,
           revision: 'A',
           date: DateTime.now(),

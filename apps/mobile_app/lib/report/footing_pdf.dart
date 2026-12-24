@@ -23,6 +23,7 @@ import '../app_identity.dart';
 
 class FootingPdfReport {
   const FootingPdfReport({
+    required this.lang,
     required this.projectName,
     required this.revision,
     required this.date,
@@ -30,6 +31,7 @@ class FootingPdfReport {
     required this.isDemo,
   });
 
+  final String lang;
   final String projectName;
   final String revision;
   final DateTime date;
@@ -117,6 +119,7 @@ class FootingPdfReport {
       sheetNumber: sheetNumber,
       sheetCount: sheetCount,
       f: f,
+      lang: lang,
       member: 'Footings',
       subtitle: 'ECP 203-2025 · isolated footings · cl 6-7-1, 4-2-4-1',
       projectName: projectName,
@@ -139,10 +142,11 @@ class FootingPdfReport {
         ),
       ],
       flow: [
-        ReportShell.section(f, 'THE FOOTINGS OF THIS MODEL, FROM ITS OWN COLUMNS', [
+        ReportShell.section(f, lang, 'THE FOOTINGS OF THIS MODEL, FROM ITS OWN COLUMNS', [
           for (var i = 0; i < results.length; i++)
             ReportShell.row(
               f,
+              lang,
               results[i].code,
               _size(results[i]),
               'm × mm',
@@ -192,6 +196,7 @@ class FootingPdfReport {
         sheetNumber: sheetNumber,
         sheetCount: sheetCount,
         f: f,
+        lang: lang,
         member: 'Footings, detail',
         subtitle:
             'ECP 203-2025 · depth 4-2-1 and 4-2-2, dowel anchorage 4-2-5-1-ج',
@@ -207,9 +212,10 @@ class FootingPdfReport {
             'pressure there is no size to draw.',
         showDrawing: false,
         flow: [
-          ReportShell.section(f, 'NO FOOTING IS DESIGNED', [
+          ReportShell.section(f, lang, 'NO FOOTING IS DESIGNED', [
             ReportShell.row(
               f,
+              lang,
               'This sheet',
               'refused',
               '',
@@ -226,6 +232,7 @@ class FootingPdfReport {
       sheetNumber: sheetNumber,
       sheetCount: sheetCount,
       f: f,
+      lang: lang,
       member: 'Footings, detail',
       subtitle:
           'ECP 203-2025 · depth 4-2-1 and 4-2-2, dowel anchorage 4-2-5-1-ج',
@@ -243,10 +250,12 @@ class FootingPdfReport {
       flow: [
         ReportShell.section(
           f,
+          lang,
           'THE GOVERNING FOOTING: THE DEPTH IT NEEDED AND THE DOWELS IT CARRIES',
           [
             ReportShell.row(
               f,
+              lang,
               'Governing footing',
               g.code,
               '',
@@ -255,6 +264,7 @@ class FootingPdfReport {
             ),
             ReportShell.row(
               f,
+              lang,
               'd for punching',
               _f(g.dPunching, 0),
               'mm',
@@ -263,6 +273,7 @@ class FootingPdfReport {
             ),
             ReportShell.row(
               f,
+              lang,
               'd for shear',
               _f(g.dShear, 0),
               'mm',
@@ -271,6 +282,7 @@ class FootingPdfReport {
             ),
             ReportShell.row(
               f,
+              lang,
               'd for flexure',
               _f(g.dFlexure, 0),
               'mm',
@@ -279,6 +291,7 @@ class FootingPdfReport {
             ),
             ReportShell.row(
               f,
+              lang,
               'd required',
               _f(g.dRequired, 0),
               'mm',
@@ -287,6 +300,7 @@ class FootingPdfReport {
             ),
             ReportShell.row(
               f,
+              lang,
               'Thickness adopted',
               _f(g.thicknessMm, 0),
               'mm',
@@ -303,6 +317,7 @@ class FootingPdfReport {
             ),
             ReportShell.row(
               f,
+              lang,
               'Bars B',
               '${g.barsB} φ${_f(design.config.footingBarMm, 0)}',
               'no.',
@@ -312,6 +327,7 @@ class FootingPdfReport {
             ),
             ReportShell.row(
               f,
+              lang,
               'Bars L',
               '${g.barsL} φ${_f(design.config.footingBarMm, 0)}',
               'no.',
@@ -326,6 +342,7 @@ class FootingPdfReport {
             if (g.hasBandB)
               ReportShell.row(
                 f,
+                lang,
                 'Band B, central strip',
                 '${g.bandBarsB} φ${_f(design.config.footingBarMm, 0)} '
                     '@ ${_f(g.bandSpacingBMm, 0)}',
@@ -340,6 +357,7 @@ class FootingPdfReport {
             if (g.hasBandL)
               ReportShell.row(
                 f,
+                lang,
                 'Band L, central strip',
                 '${g.bandBarsL} φ${_f(design.config.footingBarMm, 0)} '
                     '@ ${_f(g.bandSpacingLMm, 0)}',
@@ -352,6 +370,7 @@ class FootingPdfReport {
               ),
             ReportShell.row(
               f,
+              lang,
               'Bar length B / L',
               '${_f(g.barLengthB, 0)} / ${_f(g.barLengthL, 0)}',
               'mm',
@@ -360,6 +379,7 @@ class FootingPdfReport {
             ),
             ReportShell.row(
               f,
+              lang,
               'Dowel count',
               '${g.dowelCount}',
               'no.',
@@ -368,6 +388,7 @@ class FootingPdfReport {
             ),
             ReportShell.row(
               f,
+              lang,
               'Dowel anchorage into the footing',
               _f(g.anchorageMm, 0),
               'mm',
@@ -389,6 +410,7 @@ class FootingPdfReport {
             ),
             ReportShell.row(
               f,
+              lang,
               'Dowel steel / mesh steel',
               '${_f(g.kgDowels, 1)} / ${_f(g.kgMesh, 1)}',
               'kg',
@@ -400,10 +422,12 @@ class FootingPdfReport {
         pw.SizedBox(height: 8),
         ReportShell.section(
           f,
+          lang,
           'SUMMARY OF THIS MODEL, RECOMPUTED FROM THE ROWS ABOVE',
           [
             ReportShell.row(
               f,
+              lang,
               'Footings',
               '${results.length}',
               '',
@@ -412,6 +436,7 @@ class FootingPdfReport {
             ),
             ReportShell.row(
               f,
+              lang,
               'Footing area',
               _f(t.area, 2),
               'm²',
@@ -420,6 +445,7 @@ class FootingPdfReport {
             ),
             ReportShell.row(
               f,
+              lang,
               'Reinforced concrete',
               _f(t.rc, 3),
               'm³',
@@ -428,6 +454,7 @@ class FootingPdfReport {
             ),
             ReportShell.row(
               f,
+              lang,
               'Plain concrete',
               _f(t.plain, 3),
               'm³',
@@ -436,6 +463,7 @@ class FootingPdfReport {
             ),
             ReportShell.row(
               f,
+              lang,
               'Steel',
               _f(t.steel / 1000, 3),
               't',
@@ -444,6 +472,7 @@ class FootingPdfReport {
             ),
             ReportShell.row(
               f,
+              lang,
               'Excavation',
               _f(t.exc, 2),
               'm³',
@@ -452,6 +481,7 @@ class FootingPdfReport {
             ),
             ReportShell.row(
               f,
+              lang,
               'Backfill',
               _f(t.back, 3),
               'm³',
@@ -460,6 +490,7 @@ class FootingPdfReport {
             ),
             ReportShell.row(
               f,
+              lang,
               'Formwork',
               _f(t.form, 3),
               'm²',

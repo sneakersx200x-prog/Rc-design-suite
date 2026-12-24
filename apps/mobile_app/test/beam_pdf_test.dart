@@ -9,6 +9,7 @@ import 'package:astruct/continuous_beam.dart';
 import 'package:astruct/report/beam_pdf.dart';
 
 import 'report_position.dart';
+import 'package:astruct/report/doc_l10n.dart';
 
 // The beam sheet: it builds, every word is drawn inside the page, and the
 // numbers on it are the engine's own.
@@ -39,6 +40,7 @@ void main() {
       'qcu=${d.qcuMPa.toStringAsFixed(3)} s=${d.stirrupSpacingMm.toStringAsFixed(0)}',
     );
     final bytes = await BeamPdfReport(
+      lang: DocLang.english,
       projectName: 'Default model (demo)',
       revision: 'A',
       date: DateTime(2026, 12, 21),

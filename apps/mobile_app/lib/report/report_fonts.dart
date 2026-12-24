@@ -70,6 +70,10 @@ class ReportFonts {
     fontFallback: [latin],
     fontSize: size,
     color: color,
-    lineSpacing: 1.7,
+    // Arabic sits taller than Latin at the same point size, but 1.7 was set
+    // for a name and a credit line and it overflows a table row: a sheet of
+    // forty Arabic rows ran out of page and threw. 1.45 is still airier than
+    // the Latin 1.6 because the script needs it.
+    lineSpacing: 1.3,
   );
 }

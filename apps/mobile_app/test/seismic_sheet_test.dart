@@ -8,6 +8,7 @@ import 'package:astruct/report/report_fonts.dart';
 import 'package:astruct/report/set_from_model.dart';
 import 'package:astruct/seismic_engine.dart';
 import 'package:astruct/seismic_project.dart';
+import 'package:astruct/report/doc_l10n.dart';
 
 // The seismic sheet: it leaves the phone.
 //
@@ -60,6 +61,7 @@ void main() {
   test('no input in the project: no sheet, and the index says why', () {
     _project();
     final members = seismicMembers(
+                                   lang: DocLang.english,
       projectName: 'p',
       revision: 'A',
       date: DateTime(2026, 12, 24),
@@ -92,6 +94,7 @@ void main() {
       expect(back.periodSource, PeriodSource.codeFormula);
 
       final members = seismicMembers(
+                                     lang: DocLang.english,
         projectName: 'p',
         revision: 'A',
         date: DateTime(2026, 12, 24),

@@ -6,6 +6,7 @@ import 'package:astruct/footing_screen.dart';
 import 'package:astruct/footings_project.dart';
 import 'package:astruct/report/set_from_model.dart';
 import 'package:astruct/app_state.dart';
+import 'package:astruct/report/doc_l10n.dart';
 import 'package:astruct/project_store.dart';
 
 import 'app_frame.dart';
@@ -157,6 +158,7 @@ void main() {
 
   test('the floor set cover counts each family in the four classes', () {
     final set = setForModel(
+                            lang: DocLang.english,
       BuildingModel(),
       projectName: 'Villa',
       revision: 'A',

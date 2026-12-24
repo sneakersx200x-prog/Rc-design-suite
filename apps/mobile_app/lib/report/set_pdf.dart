@@ -52,6 +52,7 @@ class ReportMember {
 /// set that lost it once.
 class SetPdfReport {
   SetPdfReport({
+    required this.lang,
     required this.projectName,
     required this.revision,
     required this.date,
@@ -60,6 +61,7 @@ class SetPdfReport {
     this.title = 'Design report',
   });
 
+  final String lang;
   final String projectName;
   final String revision;
   final DateTime date;
@@ -136,6 +138,7 @@ class SetPdfReport {
             children: [
               ReportShell.titleBlock(
                 f,
+                lang: lang,
                 member: title,
                 subtitle: 'ECP 203-2025 · one floor, every member designed',
                 projectName: projectName,
@@ -146,7 +149,7 @@ class SetPdfReport {
                 sheetCount: total,
               ),
               pw.SizedBox(height: 18),
-              ReportShell.heading(f, 'WHAT IS IN THIS SET'),
+              ReportShell.heading(f, lang, 'WHAT IS IN THIS SET'),
               pw.SizedBox(height: 6),
               for (var i = 0; i < members.length; i++)
                 pw.Padding(
@@ -203,7 +206,7 @@ class SetPdfReport {
               pw.SizedBox(height: 10),
               pw.Text('$total sheets including this cover.', style: f.t(8)),
               pw.SizedBox(height: 18),
-              ReportShell.heading(f, 'HOW TO READ A SHEET'),
+              ReportShell.heading(f, lang, 'HOW TO READ A SHEET'),
               pw.SizedBox(height: 6),
               pw.Text(
                 'Every quantity on every sheet carries a tag. HIS SHEET means the workbook\'s own '
@@ -221,7 +224,7 @@ class SetPdfReport {
                 style: f.t(7.8),
               ),
               pw.SizedBox(height: 18),
-              ReportShell.heading(f, 'WHAT THIS SET IS NOT'),
+              ReportShell.heading(f, lang, 'WHAT THIS SET IS NOT'),
               pw.SizedBox(height: 6),
               pw.Text(
                 'It is not a checked drawing set. What is in it is listed above and nothing else: the '
@@ -244,7 +247,7 @@ class SetPdfReport {
           left: 0,
           right: 0,
           bottom: 0,
-          child: ReportShell.footer(f),
+          child: ReportShell.footer(f, lang),
         ),
       ],
     ),

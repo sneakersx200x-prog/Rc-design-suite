@@ -20,6 +20,7 @@ import 'fixtures/his_project.dart';
 
 import 'package:astruct/app_state.dart';
 import 'package:astruct/project_store.dart';
+import 'package:astruct/report/doc_l10n.dart';
 
 // The set: the same drawings the element modules make, on one sheet, each in its
 // own cell with its own name, and nothing cropped.
@@ -41,6 +42,7 @@ void main() {
   test('the set carries every drawing, in its own cell', () {
     final model = hisProject().model;
     final columns = SectionsPdfReport(
+      lang: DocLang.english,
       projectName: 'Set',
       revision: 'A',
       date: DateTime(2026, 12, 23),

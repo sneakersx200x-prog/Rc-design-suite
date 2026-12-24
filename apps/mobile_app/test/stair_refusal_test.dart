@@ -6,6 +6,7 @@ import 'package:astruct/stair_detailing.dart';
 import 'package:astruct/stair_engine.dart';
 import 'package:astruct/report/stair_pdf.dart';
 import 'package:astruct/stair_space.dart';
+import 'package:astruct/report/doc_l10n.dart';
 
 StairSpaceResult spaceOf(StairSpaceInput i) => StairSpaceSolver.solve(i);
 
@@ -111,6 +112,7 @@ void main() {
     Object? thrown;
     try {
       await StairPdfReport(
+        lang: DocLang.english,
         detail: d,
         projectName: 'Test',
         date: DateTime(2026, 12, 24),

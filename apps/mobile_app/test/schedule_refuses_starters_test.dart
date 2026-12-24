@@ -15,6 +15,7 @@ import 'package:astruct/stairs_project.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'schedule_materials_fixture.dart';
+import 'package:astruct/report/doc_l10n.dart';
 
 // The schedule prints the project's cap and combined footing, or it says there
 // is none. What it must never do is print the starter numbers an engineer never
@@ -108,6 +109,7 @@ void main() {
   test('an absent member is on the index and carries no sheet', () async {
     final model = BuildingModel();
     final set = setForModel(
+                            lang: DocLang.english,
       model,
       projectName: 'Absent members',
       revision: 'A',
@@ -147,6 +149,7 @@ void main() {
     );
     expect(stairIsSet(), isTrue);
     final set = setForModel(
+                            lang: DocLang.english,
       BuildingModel(),
       projectName: 'With a stair',
       revision: 'A',
@@ -169,6 +172,7 @@ void main() {
     );
     StairsProject.shared.setSpace(const StairSpaceInput(floorHeightMm: 3300));
     final set = setForModel(
+                            lang: DocLang.english,
       BuildingModel(),
       projectName: 'A stair that does not fit',
       revision: 'A',

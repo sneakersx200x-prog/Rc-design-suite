@@ -19,6 +19,7 @@ import 'report_shell.dart';
 class ColumnDrawingPdfReport {
   const ColumnDrawingPdfReport({
     required this.drawing,
+    required this.lang,
     required this.projectName,
     required this.revision,
     required this.date,
@@ -26,6 +27,7 @@ class ColumnDrawingPdfReport {
   });
 
   final ColumnDrawing drawing;
+  final String lang;
   final String projectName;
   final String revision;
   final DateTime date;
@@ -40,6 +42,7 @@ class ColumnDrawingPdfReport {
     final d = drawing;
     return ReportShell.page(
       f: f,
+      lang: lang,
       member: 'Column ${d.mark}',
       subtitle: 'DRAWN SECTION, WITH ITS DIMENSIONS AND ITS BARS',
       projectName: projectName,

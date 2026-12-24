@@ -20,6 +20,7 @@ import 'package:astruct/schedule_engine.dart';
 import 'package:astruct/wall_engine.dart';
 import 'package:astruct/walls_screen.dart';
 import 'package:astruct/app_state.dart';
+import 'package:astruct/report/doc_l10n.dart';
 
 import 'engine_fixtures.dart';
 
@@ -42,6 +43,7 @@ SetPdfReport _set(BuildingModel model) {
     momentKnm: 50,
   );
   return setForModel(
+                     lang: DocLang.english,
     model,
     projectName: 'Villa Maadi / Block A',
     revision: 'B',
@@ -277,6 +279,7 @@ void _foundationExports() {
     await check(
       'Footings',
       () => FootingPdfReport(
+        lang: DocLang.english,
         projectName: 'Villa Maadi / Block A',
         revision: 'B',
         date: DateTime(2026, 12, 22),
@@ -312,6 +315,7 @@ void _foundationExports() {
       await check(
         'Footings',
         () => FootingPdfReport(
+          lang: DocLang.english,
           projectName: 'Villa Maadi / Block A',
           revision: 'B',
           date: DateTime(2026, 12, 22),
@@ -327,6 +331,7 @@ void _foundationExports() {
     await check(
       'Combined footing',
       () => CombinedFootingPdfReport(
+        lang: DocLang.english,
         projectName: 'Villa Maadi / Block A',
         revision: 'B',
         date: DateTime(2026, 12, 22),
@@ -343,6 +348,7 @@ void _foundationExports() {
     await check(
       'Pile cap',
       () => PileCapPdfReport(
+        lang: DocLang.english,
         projectName: 'Villa Maadi / Block A',
         revision: 'B',
         date: DateTime(2026, 12, 22),
