@@ -1,3 +1,17 @@
+# NOTE (corrected 24 Dec 13:50 EET) - the note that stood here said chapter 4
+# had a duplicated 4-2-5 family on pp.4-33..4-42 and again on pp.4-56..4-58.
+# That was a misreading caused by the reversal (RULE 0): pp.4-33..4-42 print
+# 5-2-2-4, 1-5-2-2-4, 6-2-2-4 ... which are 4-2-2-5 (short corbels),
+# 4-2-2-5-1 (hinged bearing connections), 4-2-2-6 (composite elements). There
+# is no duplicated family. The real 4-2-5 (طول التماسك والرباط ووصل التسليح)
+# starts at p.4-50 (printed 5-2-4) and runs to p.4-59. The old note is kept in
+# git history, not repeated here.
+# RULE 0 (parent, 24 Dec 13:44 EET, verbatim): «الرقم المطبوع في الكود معكوس
+# المجموعات. `١-٥-٢-٢-٤` يُقرأ `4-2-2-5-1`. العكس إلزامي قبل أي استخدام،
+# والفهرس الرسمي هو اللي يحكم.»
+# The reversal is why the numbers could never be read by eye: the eye reads
+# what is printed and what is printed is reversed. Same for footers: printed
+# 25-4 = page 4-25. Checked by guide/tools/reverse_clause.py (--self-test).
 # NOTE - chapter 4 order is irregular in the printed code: 4-2-5 is on
 # p.4-33 and 4-2-4 is on p.4-49, both read at 1200 dpi. Do not "fix"
 # the numbering: the app copies what the code prints. Why it happens:

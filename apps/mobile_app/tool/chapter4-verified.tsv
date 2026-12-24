@@ -40,18 +40,18 @@ app_number	index_page	title	verdict	evidence
 4-2-2-7-1	4-40	التسليح الجذعي بالكمرات العميقة باستخدام طريقة التصميم الفرضي	verified	PDF 120 p.4-40: heading 1-7-2-2-4 = التسليح الجذعي بالكمرات العميقة باستخدام طريقة التصميم الفرضي; Eqs [4-56-a..d]
 4-2-2-7-2	4-42	التسليح الجذعي بالكمرات العميقة عند التحليل بطريقة الشدات والشداد	verified	PDF 122 p.4-42: heading 2-7-2-2-4 = التسليح الجذعي بالكمرات العميقة عند التحليل بطريقة الشدات والشداد
 4-2-2-7-3	4-42	الكمرات العميقة المحملة بأحمال يتوقف عليها شد على أسطح تحميلها	verified	PDF 122 p.4-42: heading 3-7-2-2-4 = الكمرات العميقة المحملة بأحمال يتوقف عنها شد على أسطح تحميلها
-4-2-3	4-43	حالة حد المقاومة القصوى في اللي	page confirmed by footer	footer of PDF 123 reads ص.4-43; heading itself not read on the page yet
-4-2-3-1	4-43	القطاعات الحرجة لعزوم اللي	page confirmed by footer	footer of PDF 123 reads ص.4-43; heading itself not read on the page yet
-4-2-3-2	4-43	إجهادات القص الاعتبارية الناتجة عن عزوم لي	page confirmed by footer	footer of PDF 123 reads ص.4-43; heading itself not read on the page yet
-4-2-3-3	4-45	صلب التسليح اللازم لمقاومة إجهادات القص الناتجة عن عزوم لي مصحوبة بقوى قص	page confirmed by footer	footer of PDF 125 reads ص.4-45; heading itself not read on the page yet
-4-2-3-4	4-47	إعادة توزيع عزوم اللي للمنشآت غير المحددة استاتيكياً	page confirmed by footer	footer of PDF 127 reads ص.4-47; heading itself not read on the page yet
-4-2-3-5	4-48	جساءة القطاع الخرساني في اللي	page confirmed by footer	footer of PDF 128 reads ص.4-48; heading itself not read on the page yet
-4-2-4	4-49	حالة حد المقاومة القصوى للتحمل (الارتكاز)	page confirmed by footer	footer of PDF 129 reads ص.4-49; heading itself not read on the page yet
-4-2-4-1	4-49	الحد التصميمي الأقصى لحمل الارتكاز	page confirmed by footer	footer of PDF 129 reads ص.4-49; heading itself not read on the page yet
-4-2-5	4-50	طول التماسك وطول الرباط ووصل صلب التسليح	page confirmed by footer	footer of PDF 130 reads ص.4-50; heading itself not read on the page yet
-4-2-5-1	4-50	طول التماسك	page confirmed by footer	footer of PDF 130 reads ص.4-50; heading itself not read on the page yet
-4-2-5-2	4-53	تثبيت صلب تسليح القص	page confirmed by footer	footer of PDF 133 reads ص.4-53; heading itself not read on the page yet
-4-2-5-3	4-54	توقف أسياخ التسليح بالعناصر المعرضة لعزوم انحناء	page confirmed by footer	footer of PDF 134 reads ص.4-54; heading itself not read on the page yet
+4-2-3	4-43	حالة حد المقاومة القصوى في اللي	verified	PDF 123 p.4-43: heading 3-2-4 = حالة حد المقاومة القصوى في اللي; Eqs [4-57]
+4-2-3-1	4-43	القطاعات الحرجة لعزوم اللي	verified	PDF 123 p.4-43: heading 1-3-2-4 = القطاعات الحرجة لعزوم اللي
+4-2-3-2	4-43	إجهادات القص الاعتبارية الناتجة عن عزوم لي	verified	PDF 123 p.4-43: heading 2-3-2-4 = إجهادات القص الاعتبارية الناتجة عن عزوم لي, items أ-د
+4-2-3-3	4-45	صلب التسليح اللازم لمقاومة إجهادات القص الناتجة عن عزوم لي مصحوبة بقوى قص	verified	PDF 125 p.4-45: heading 3-3-2-4 = صلب التسليح اللازم لمقاومة إجهادات القص الناتجة عن عزوم لي مصحوبة بقوى قص; table (4-5); Eqs [4-60],[4-61]
+4-2-3-4	4-47	إعادة توزيع عزوم اللي للمنشآت غير المحددة استاتيكياً	verified	PDF 127 p.4-47: heading 4-3-2-4 = إعادة توزيع عزوم اللي للمنشآت غير المحددة إستاتيكياً; fig (4-22)
+4-2-3-5	4-48	جساءة القطاع الخرساني في اللي	verified	PDF 128 p.4-48: heading 5-3-2-4 = جساءة القطاع الخرساني في اللي; Eqs [4-64],[4-65-a],[4-65-b]; table (4-6)
+4-2-4	4-49	حالة حد المقاومة القصوى للتحمل (الارتكاز)	verified	PDF 129 p.4-49: heading 4-2-4 = حالة حد المقاومة القصوى للتحميل (الارتكاز); 0.67 A1 fcu/gamma_c
+4-2-4-1	4-49	الحد التصميمي الأقصى لحمل الارتكاز	verified	PDF 129 p.4-49: heading 1-4-2-4 = الحد التصميمي الأقصى لحمل الارتكاز
+4-2-5	4-50	طول التماسك وطول الرباط ووصل صلب التسليح	verified	PDF 130 p.4-50: heading 5-2-4 = طول التماسك وطول الرباط ووصل صلب التسليح
+4-2-5-1	4-50	طول التماسك	verified	PDF 130 p.4-50: heading 1-5-2-4 = طول التماسك; Eq [4-66] L_d; 35 phi / 40 phi floors on p.4-51
+4-2-5-2	4-53	تثبيت صلب تسليح القص	verified	PDF 133 p.4-53: heading 2-5-2-4 = تثبيت صلب تسليح القص; tables (4-8),(4-9)
+4-2-5-3	4-54	توقف أسياخ التسليح بالعناصر المعرضة لعزوم انحناء	verified	PDF 134 p.4-54: heading 3-5-2-4 = توقف أسياخ التسليح المعرضة لعزوم انحناء; figs (4-24),(4-25),(4-26); Eq [4-68]
 4-2-5-3-1	4-56	توقف أسياخ التسليح للعزوم الموجبة	outside 100-115	page not in the mapped range yet
 4-2-5-3-2	4-56	توقف أسياخ التسليح للعزوم السالبة	outside 100-115	page not in the mapped range yet
 4-2-5-4	4-57	وصل أسياخ التسليح	outside 100-115	page not in the mapped range yet
