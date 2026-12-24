@@ -107,6 +107,7 @@ void main() {
     final design = designBeamLine(
       result,
       BeamDesignInputs(
+        exposureClass: 1,
         mildSteel: false,
         widthMm: 250,
         flangeWidthMm: 650,
@@ -136,6 +137,7 @@ void main() {
         design: design,
         result: result,
         inputs: BeamDesignInputs(
+          exposureClass: 1,
           mildSteel: false,
           widthMm: 250,
           flangeWidthMm: 650,
@@ -202,6 +204,7 @@ void main() {
     // the design ended on, not the one it started from.
     final result = ContinuousBeam([BeamSpan(lengthM: 6.0, wKnm: 100)]).solve();
     final inputs = BeamDesignInputs(
+      exposureClass: 1,
       mildSteel: false,
       widthMm: 250,
       flangeWidthMm: 650,

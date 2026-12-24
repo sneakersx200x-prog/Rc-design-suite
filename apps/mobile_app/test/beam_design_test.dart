@@ -38,7 +38,11 @@ void main() {
     // period has to be passed as null on purpose, and then it is not evaluated.
     final d = designBeamLine(
       line,
-      const BeamDesignInputs(mildSteel: false, firePeriodHours: null),
+      const BeamDesignInputs(
+        exposureClass: 1,
+        mildSteel: false,
+        firePeriodHours: null,
+      ),
     );
     expect(d.fireLine, contains('not evaluated'));
     expect(d.fireLine, contains('none assumed'));
@@ -50,14 +54,22 @@ void main() {
       expect(
         designBeamLine(
           line,
-          const BeamDesignInputs(mildSteel: false, firePeriodHours: 2),
+          const BeamDesignInputs(
+            exposureClass: 1,
+            mildSteel: false,
+            firePeriodHours: 2,
+          ),
         ).fireLine,
         contains('30 mm'),
       );
       expect(
         designBeamLine(
           line,
-          const BeamDesignInputs(mildSteel: false, firePeriodHours: 1),
+          const BeamDesignInputs(
+            exposureClass: 1,
+            mildSteel: false,
+            firePeriodHours: 1,
+          ),
         ).fireLine,
         contains('REVIEW'),
       );

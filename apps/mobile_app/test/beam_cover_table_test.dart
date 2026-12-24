@@ -9,10 +9,12 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:astruct/beam_design.dart';
 import 'package:astruct/beam_engine.dart';
 import 'package:astruct/app_state.dart';
 import 'package:astruct/beam_loads.dart';
 import 'package:astruct/building_model.dart';
+import 'package:astruct/continuous_beam.dart';
 import 'package:astruct/cover_inputs.dart';
 import 'package:astruct/project_store.dart';
 
@@ -95,5 +97,28 @@ void main() {
 
     AppState.instance.store.dispose();
     AppState.instance.project = null;
+  });
+
+  _deflectionDepthGroup();
+}
+
+// The deflection depth is not a zero.
+//
+// hisDepthMm() returns 0 when the line has no span, and 0 in the section search
+// means "no constraint" - the two are indistinguishable once the search runs, so
+// a line with no span was sized on the moment depth alone with nothing on the
+// card to say the L/d rule had been skipped. Zero is a passing answer, and
+// nothing about it says "unknown".
+void _deflectionDepthGroup() {
+  test('a line with no span refuses rather than skipping the L/d rule', () {
+    final empty = ContinuousBeam(const []).solve();
+    final d = designBeamLine(
+      empty,
+      const BeamDesignInputs(mildSteel: false, exposureClass: 1),
+    );
+    expect(d.depthMm, 0);
+    expect(d.governing, 'not resolved');
+    expect(d.assumptions.first, contains('span'));
+    expect(d.assumptions.first, contains('C60'));
   });
 }

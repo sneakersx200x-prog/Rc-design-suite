@@ -83,7 +83,7 @@ void main() {
       const BeamSpan(lengthM: 5, wKnm: 38.6),
       const BeamSpan(lengthM: 5, wKnm: 38.6),
     ]).solve();
-    const inputs = BeamDesignInputs(mildSteel: false);
+    const inputs = BeamDesignInputs(exposureClass: 1, mildSteel: false);
     final bytes = await BeamPdfReport(
       projectName: 'Palette check',
       revision: 'A',

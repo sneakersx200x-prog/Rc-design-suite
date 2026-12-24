@@ -424,6 +424,27 @@ BeamDesign designBeamLine(ContinuousBeamResult result, BeamDesignInputs inp) {
   }
 
   final hisDepth = hisDepthMm();
+  // A zero here is not "no constraint", it is "the deflection depth was never
+  // computed", and the two are indistinguishable once the search runs: the beam
+  // would be sized on the moment depth alone and nothing would say the L/d rule
+  // was skipped. The span is what the rule is measured on, so its absence
+  // refuses the line.
+  if (hisDepth <= 0) {
+    return _unsized(
+      result,
+      inp,
+      mu: mu,
+      q: q,
+      asNeg: asNeg,
+      assumption:
+          'Refused: the span is not held, so the deflection depth cannot be '
+          'computed. The depth rule is L / (ratio x mf_fy) with the ratio from '
+          'Tables C60 to C62 and never below 400 mm (Inputs C65), and L is the '
+          'span: with no span the rule returns 0 and the section would be sized '
+          'on the moment depth alone, with nothing on the card to say the L/d '
+          'rule was skipped.',
+    );
+  }
 
   // The length over which the torsion steel is counted: the longest span on the
   // line, because that is where a torsion moment has the most length to run.
