@@ -189,11 +189,15 @@ class _StairViewPainter extends CustomPainter {
     final nn = Offset(-dir.dy / len, dir.dx / len) * 4;
     canvas.drawLine(a2 - nn - t, a2 + nn + t, paint);
     canvas.drawLine(b2 - nn - t, b2 + nn + t, paint);
+    // The label is placed so it reads on a phone: a dimension whose number is
+    // 42 mm of sheet at a scale of 0.05 is two pixels, and a dimension with an
+    // unreadable number is a line. The model keeps its paper sizes; this is the
+    // screen drawing the same number larger.
     _text(
       canvas,
       d.text,
       Offset((a2.dx + b2.dx) / 2, (a2.dy + b2.dy) / 2),
-      heightMm: 42,
+      heightMm: math.max(42, 9 / scale),
       scale: scale,
       color: muted,
       align: SheetAlign.centre,
