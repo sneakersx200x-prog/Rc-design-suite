@@ -180,22 +180,29 @@ class SheetPalette {
     brightness: brightness,
   );
 
+  /// The dark sheet, in the colours the user chose on 24 Dec: an absolute
+  /// black ground, a white accent, and nothing blue.
+  ///
+  /// Twenty files read this palette, and every one of them was navy - 0x06121F
+  /// measured off the corner of the beam screen, pixel by pixel, after the
+  /// token had already been changed somewhere else. The ground is the ground:
+  /// it is zero here, so it is zero on the screen.
   static const dark = SheetPalette(
-    ground: Color(0xFF06121F),
-    groundTop: Color(0xFF07172A),
-    groundBottom: Color(0xFF06121F),
-    grid: Color(0x08FFFFFF),
+    ground: Color(0xFF000000),
+    groundTop: Color(0xFF000000),
+    groundBottom: Color(0xFF000000),
+    grid: Color(0x0DFFFFFF),
     ink: Color(0xFFFFFFFF),
-    inkSoft: Color(0xFFC7D4E4),
-    muted: Color(0xFF7E93AA),
-    mutedDeep: Color(0xFF5F7590),
-    hairline: Color(0x1AFFFFFF),
-    card: Color(0xFF0E1A28),
-    fill: Color(0xFFFFFFFF),
-    brand: Color(0xFF2F82FF),
-    review: Color(0xFFC77700),
-    fail: Color(0xFFC0392B),
-    pass: Color(0xFF17794B),
+    inkSoft: Color(0xFFA8B0B8),
+    muted: Color(0xFF6E767E),
+    mutedDeep: Color(0xFF4C5359),
+    hairline: Color(0x1FFFFFFF),
+    card: Color(0xFF15181C),
+    fill: Color(0xFF1D2227),
+    brand: MColors.selection,
+    review: MColors.review,
+    fail: MColors.fail,
+    pass: MColors.pass,
     brightness: Brightness.dark,
   );
 
