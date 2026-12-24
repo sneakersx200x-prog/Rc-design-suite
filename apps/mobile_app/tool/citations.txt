@@ -778,3 +778,11 @@ waffle - spacing between rib centres <= 1500 mm - is 6-2-2-3 «البلاطات 
 في الاتجاهين» printed on p.6-15. Recorded in docs/clause-verdicts.tsv; 6-2-4 added
 to the chapter 6 index. Three occurrences: pending_clauses.dart:25,
 ribbed_screen.dart:11, ribbed_slab.dart:11. Not fixed here - the Dart owners fix it.
+6-8-4-1 STILL UNDETERMINED (24 Dec 14:04 EET). Pages read: p.6-94 (PDF 285) is a
+shear-wall detailing figure citing البند (6-8-2-3-2), and the next page prints the
+heading 6-3-8-6 = 6-8-3-6 «العناصر الإنشائية التي لا تعتبر جزءاً من النظام المقاوم
+للزلازل». So section 6-8 runs past p.6-94 and the contents list's page for 6-9
+(p.6-94) is at least a page early. No 6-8-4 heading has been seen, and the contents
+list carries 6-8-1, 6-8-2 and 6-8-3 only - but absence is not proof, so
+walls_engine.dart:624 keeps its 6-8-4-1 as undetermined until the last page of
+section 6-8 is read.
