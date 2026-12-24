@@ -411,7 +411,16 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await pumpHome(tester);
-    await tester.tap(find.textContaining('Columns'));
+    // At 360 x 800 the modules sit below the fold and the list is lazy, so the
+    // tile is not in the tree until it has been scrolled to. Measured, not
+    // assumed: every module label is present and readable once scrolled.
+    await tester.dragUntilVisible(
+      find.text('Columns'),
+      find.byType(Scrollable).first,
+      const Offset(0, -300),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Columns').first);
     await tester.pumpAndSettle();
     await expectLater(
       find.byType(RcDesignSuiteApp),
@@ -424,7 +433,16 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await pumpHome(tester);
-    await tester.tap(find.textContaining('Columns'));
+    // At 360 x 800 the modules sit below the fold and the list is lazy, so the
+    // tile is not in the tree until it has been scrolled to. Measured, not
+    // assumed: every module label is present and readable once scrolled.
+    await tester.dragUntilVisible(
+      find.text('Columns'),
+      find.byType(Scrollable).first,
+      const Offset(0, -300),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Columns').first);
     await tester.pumpAndSettle();
     await expectLater(
       find.byType(RcDesignSuiteApp),
@@ -437,7 +455,13 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await pumpHome(tester);
-    await tester.tap(find.textContaining('Footings'));
+    await tester.dragUntilVisible(
+      find.text('Footings'),
+      find.byType(Scrollable).first,
+      const Offset(0, -300),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Footings').first);
     await tester.pumpAndSettle();
     await expectLater(
       find.byType(RcDesignSuiteApp),
@@ -450,7 +474,13 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await pumpHome(tester);
-    await tester.tap(find.textContaining('Footings'));
+    await tester.dragUntilVisible(
+      find.text('Footings'),
+      find.byType(Scrollable).first,
+      const Offset(0, -300),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Footings').first);
     await tester.pumpAndSettle();
     await expectLater(
       find.byType(RcDesignSuiteApp),
