@@ -100,9 +100,7 @@ class FrameJointCheck {
     final u = unit.isEmpty ? '' : ' $unit';
     final v = value!.toStringAsFixed(decimals);
     final l = limit!.toStringAsFixed(decimals);
-    final relation = atMost
-        ? (pass ? '≤' : '>')
-        : (pass ? '≥' : '<');
+    final relation = atMost ? (pass ? '≤' : '>') : (pass ? '≥' : '<');
     return '$v$u $relation $l$u';
   }
 
@@ -200,7 +198,8 @@ List<FrameJointCheck> frameJointChecks({
     FrameJointCheck(
       key: 'b',
       item: 'ب',
-      text: 'بعد العمود في اتجاه الكمرة لا يقل عن ٢٠ مثل قطر أكبر سيخ ممتد '
+      text:
+          'بعد العمود في اتجاه الكمرة لا يقل عن ٢٠ مثل قطر أكبر سيخ ممتد '
           'عبر الوصلة',
       value: columnDepthAlongBeamMm,
       limit: phi == null ? null : 20 * phi,
@@ -260,9 +259,7 @@ List<FrameJointCheck> frameJointChecks({
         'A_g f_cu، أي أقل من ٠٫٠٤: البند مش بيطلب الشرط ده هنا. '
         'ومش طلب مش تمرير.';
   } else {
-    state = j.pass!
-        ? FrameJointCheckState.passed
-        : FrameJointCheckState.failed;
+    state = j.pass! ? FrameJointCheckState.passed : FrameJointCheckState.failed;
     note =
         'الضغط المحوري ${j.compressionRatio.toStringAsFixed(3)} من '
         'A_g f_cu فوق ٠٫٠٤، فالشرط مطلوب: ΣM_c = '
@@ -370,14 +367,17 @@ List<FrameJointCheck> limitedColumnChecks({
   String? barNote;
   if ((fyColumn - 420).abs() < 1e-6) {
     barRow = 8 * smallestColumnBarMm;
-    barNote = '٨ × ${smallestColumnBarMm.toStringAsFixed(0)} = '
+    barNote =
+        '٨ × ${smallestColumnBarMm.toStringAsFixed(0)} = '
         '${barRow.toStringAsFixed(0)} مم لصلب ٤٢٠';
   } else if ((fyColumn - 500).abs() < 1e-6) {
     barRow = 6 * smallestColumnBarMm;
-    barNote = '٦ × ${smallestColumnBarMm.toStringAsFixed(0)} = '
+    barNote =
+        '٦ × ${smallestColumnBarMm.toStringAsFixed(0)} = '
         '${barRow.toStringAsFixed(0)} مم لصلب ٥٠٠';
   } else {
-    barNote = 'الصفحة بتطبع ٨d_b لصلب إجهاد خضوعه ٤٢٠ ن/مم² و٦d_b لصلب ٥٠٠، '
+    barNote =
+        'الصفحة بتطبع ٨d_b لصلب إجهاد خضوعه ٤٢٠ ن/مم² و٦d_b لصلب ٥٠٠، '
         'ومفيش صف لـ${fyColumn.toStringAsFixed(0)} ن/مم² — فـ s_o مش محسوبة.';
   }
 

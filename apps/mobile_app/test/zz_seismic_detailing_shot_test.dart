@@ -98,7 +98,9 @@ void main() {
     expect(find.text('مش منفّذ'), findsWidgets);
     expect(find.text('مطبّق'), findsWidgets);
 
-    final top = tester.getTopLeft(find.byKey(const ValueKey('sec-detailing'))).dy;
+    final top = tester
+        .getTopLeft(find.byKey(const ValueKey('sec-detailing')))
+        .dy;
     // ignore: avoid_print
     print('DETAILING_TOP ${top.toStringAsFixed(0)}');
 

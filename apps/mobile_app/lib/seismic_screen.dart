@@ -969,7 +969,9 @@ class _CaveatRowState extends State<_CaveatRow> {
                   color: kCaveatMark,
                 ),
                 const SizedBox(width: 8),
-                Expanded(child: Align(alignment: Alignment.centerRight, child: _tag())),
+                Expanded(
+                  child: Align(alignment: Alignment.centerRight, child: _tag()),
+                ),
                 Icon(
                   _open ? Icons.expand_less : Icons.expand_more,
                   size: 16,
@@ -2032,12 +2034,15 @@ class _RWarning extends StatelessWidget {
                   held
                       ? tr('the grade and its detailing agree')
                       : tr('{0}: {1} of {2} requirements met')
-                          .replaceAll('{0}', gradeWord)
-                          .replaceAll(
-                            '{1}',
-                            sym('${detailingCount(level).applied}'),
-                          )
-                          .replaceAll('{2}', sym('${detailingCount(level).all}')),
+                            .replaceAll('{0}', gradeWord)
+                            .replaceAll(
+                              '{1}',
+                              sym('${detailingCount(level).applied}'),
+                            )
+                            .replaceAll(
+                              '{2}',
+                              sym('${detailingCount(level).all}'),
+                            ),
                   style: style.meta.copyWith(
                     fontFamily: 'Manrope',
                     fontFamilyFallback: const ['NotoSansArabic'],
@@ -2090,11 +2095,7 @@ class _FoundationGapRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(
-            Icons.warning_amber_rounded,
-            size: 14,
-            color: kCaveatMark,
-          ),
+          const Icon(Icons.warning_amber_rounded, size: 14, color: kCaveatMark),
           const SizedBox(width: 6),
           Expanded(
             child: Text(
