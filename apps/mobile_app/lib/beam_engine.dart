@@ -427,6 +427,123 @@ SeismicStirrupLimits seismicStirrupLimits({
   );
 }
 
+/// cl ٤-٢-١-٢-٤-ج, ص.٤-١٠: the percentage floor on the actual concrete
+/// section. The clause gives it per steel: 0.25 percent for mild steel, and for
+/// deformed steel 0.15 percent at f_cu <= 30 N/mm2, 0.18 percent at f_cu >= 40,
+/// and a straight line between the two.
+///
+/// mildSteel null is the caller not having said which steel this beam is. The
+/// clause has no third percentage for an unknown steel, so the mild figure is
+/// taken: it is the larger of the two, and the note says it is a stand-in
+/// rather than an answer (a beam designed as mild is heavier, never lighter).
+double beamMinSteelPercent(double fcu, {bool? mildSteel}) {
+  if (mildSteel == null || mildSteel) return 0.25;
+  if (fcu <= 30) return 0.15;
+  if (fcu >= 40) return 0.18;
+  return 0.15 + (fcu - 30) / 10 * (0.18 - 0.15);
+}
+
+/// The actual concrete area A_c the percentage floor is taken on. It is the
+/// rectangle b x h plus the slab overhang when the flange is held and wider
+/// than the web. This is the correction: the engine took b·d, which is the
+/// area the steel acts on, not the area the concrete has.
+double beamConcreteAreaMm2({
+  required double widthMm,
+  required double depthMm,
+  double flangeWidthMm = 0,
+  double flangeThicknessMm = 0,
+}) {
+  final web = widthMm * depthMm;
+  if (flangeWidthMm <= widthMm || flangeThicknessMm <= 0) return web;
+  return web + (flangeWidthMm - widthMm) * flangeThicknessMm;
+}
+
+/// The minimum steel of cl ٤-٢-١-٢-٤-ج, all three parts of it, kept separate
+/// so that a test can say which part it is checking:
+///
+///  1. mu_min = max(0.225 sqrt(f_cu) / f_y, 1.1 / f_y), on b·d. The root is
+///     over f_cu alone, not over the ratio.
+///  2. where the computed ratio mu = As/(b·d) is below mu_min, the ratio taken
+///     is mu + 0.30 percent, and that result does not exceed mu_min itself.
+///  3. the percentage floor of [beamMinSteelPercent], on A_c, not on b·d.
+///
+/// Part 2 is a cap, and it is written as the print writes it. At every f_cu and
+/// f_y the app designs for, 0.30 percent is larger than mu_min (mu_min is 0.281
+/// percent at f_cu 25 / f_y 400 and 0.225 percent at f_cu 25 / f_y 500), so the
+/// cap binds and the ratio floor is mu_min·b·d. The test says so in the open
+/// instead of leaving a term nobody can see working.
+class BeamMinSteel {
+  const BeamMinSteel({
+    required this.mm2,
+    required this.ratioFloorMm2,
+    required this.percentFloorMm2,
+    required this.muMin,
+    required this.mu,
+    required this.percent,
+    required this.acMm2,
+    required this.governing,
+    required this.note,
+  });
+
+  final double mm2, ratioFloorMm2, percentFloorMm2, muMin, mu, percent, acMm2;
+  final String governing;
+  final String note;
+}
+
+BeamMinSteel beamAsMinMm2({
+  required double widthMm,
+  required double effectiveDepthMm,
+  required double depthMm,
+  required double fcu,
+  required double fy,
+  required double asFlexMm2,
+  double flangeWidthMm = 0,
+  double flangeThicknessMm = 0,
+  bool? mildSteel,
+}) {
+  final bd = widthMm * effectiveDepthMm;
+  final muMin = maxOf2(0.225 * sqrtOf(fcu) / fy, 1.1 / fy);
+  final mu = bd <= 0 ? 0.0 : asFlexMm2 / bd;
+  // Part 2, written as the print writes it: where the computed ratio is below
+  // mu_min the ratio taken is the computed plus 0.30 percent, and the result
+  // does not pass mu_min. Above mu_min the clause's floor is mu_min·b·d and the
+  // flexure is already larger, so this floor stays the clause's number and is
+  // not restated as the flexural steel.
+  final ratio = mu < muMin ? minOf2(mu + 0.003, muMin) : muMin;
+  final ratioFloorMm2 = ratio * bd;
+  final acMm2 = beamConcreteAreaMm2(
+    widthMm: widthMm,
+    depthMm: depthMm,
+    flangeWidthMm: flangeWidthMm,
+    flangeThicknessMm: flangeThicknessMm,
+  );
+  final percent = beamMinSteelPercent(fcu, mildSteel: mildSteel);
+  final percentFloorMm2 = percent / 100 * acMm2;
+  final ratioGoverns = ratioFloorMm2 >= percentFloorMm2;
+  final mm2 = ratioGoverns ? ratioFloorMm2 : percentFloorMm2;
+  final steelWord = mildSteel == null
+      ? 'steel not said, so the mild 0.25 percent stands in for it'
+      : mildSteel
+      ? 'mild steel, 0.25 percent'
+      : 'deformed steel, $percent percent at f_cu $fcu';
+  return BeamMinSteel(
+    mm2: mm2,
+    ratioFloorMm2: ratioFloorMm2,
+    percentFloorMm2: percentFloorMm2,
+    muMin: muMin,
+    mu: mu,
+    percent: percent,
+    acMm2: acMm2,
+    governing: ratioGoverns ? 'mu_min b d' : 'percentage of A_c',
+    note:
+        'cl ٤-٢-١-٢-٤-ج: ${mm2.toStringAsFixed(0)} mm2, set by '
+        '${ratioGoverns ? "mu_min b·d" : "the percentage floor"}: '
+        'mu_min ${(muMin * 100).toStringAsFixed(3)} percent of b·d '
+        '(${ratioFloorMm2.toStringAsFixed(0)} mm2) against $steelWord of A_c '
+        '${acMm2.toStringAsFixed(0)} mm2 (${percentFloorMm2.toStringAsFixed(0)} mm2)',
+  );
+}
+
 BeamResult designBeam({
   required double width,
   required double depth,
@@ -485,6 +602,12 @@ BeamResult designBeam({
   /// claimed - the clause's limits are not applied to a beam nobody said was
   /// seismic, and not hidden from one that is.
   bool? seismicBeam,
+
+  /// cl ٤-٢-١-٢-٤-ج: which steel the beam is, because the percentage floor is
+  /// 0.25 percent for mild and 0.15 / 0.18 percent for deformed. Null is the
+  /// caller not having said, and then the mild figure stands in and the note
+  /// says so.
+  bool? mildSteel,
 }) {
   final fcd = 0.67 * fcu / 1.5;
   final fyd = fy / 1.15;
@@ -495,7 +618,20 @@ BeamResult designBeam({
       stirrup -
       (topBar > stirrup ? topBar : stirrup) -
       (25 > topBar ? 25 : topBar) / 2;
-  final asMinTotalMm2 = maxOf2(0.225 * sqrtOf(fcu) / fy, 1.1 / fy) * width * dB;
+  // cl ٤-٢-١-٢-٤-ج, all three parts of it. asMinFor is the floor for a given
+  // flexural requirement, because part 2 of the clause is stated against the
+  // computed ratio: the floor is not a constant of the section.
+  BeamMinSteel asMinFor(double asFlexMm2) => beamAsMinMm2(
+    widthMm: width,
+    effectiveDepthMm: dB,
+    depthMm: depth,
+    fcu: fcu,
+    fy: fy,
+    asFlexMm2: asFlexMm2,
+    flangeWidthMm: flangeWidth,
+    flangeThicknessMm: flangeThicknessMm,
+    mildSteel: mildSteel,
+  );
   final q = qSupport * 1000 / (width * dB);
   final sqFc = sqrtOf(fcu / 1.5);
   // Eq 4-29, p.4-19 and Eq 4-30, p.4-21 both carry gamma_c, and it is the 1.5
@@ -634,6 +770,8 @@ BeamResult designBeam({
     final x = dB - sqrtOf(maxOf2(0, dB * dB - 2 * web));
     asPosFlex = (fcd * (bf - width) * depth + fcd * width * x) / fyd;
   }
+  final asMin = asMinFor(asPosFlex);
+  final asMinTotalMm2 = asMin.mm2;
   // Eq 4-27, p.4-21, and the same cell the sheet uses: Inputs!C185 =
   // MIN(0.7*SQRT(fcu/gam_c),4.4), gam_c = 1.5, which gives 3.130 at fcu 30.
   final qUmax = minOf2(0.70 * sqrtOf(fcu / 1.5), 4.4);
