@@ -2,6 +2,17 @@
 //
 // Kept out of the screen so the drawing reads the same list the screen writes:
 // a second reader would be a second truth about where the walls are.
+//
+// THE ID TRAP, read this before writing a wall from a drawing. A wall's id is
+// its name, and the row with the same id is REPLACED. A drawing that numbers
+// its own lines W1, W2 ... and saves them as they are will therefore replace
+// W1 - a wall somebody designed - with a line drawn on a sheet, and the steel
+// that belonged to W1 goes with it. The loss is invisible: the plan looks
+// right and the schedule is short. So an id is taken from THIS list at the
+// moment of the write (the next free number), never from the drawing's own
+// counter, and walls are written one row at a time through saveWallRow and
+// deleteWallRow - never as a list read earlier, which would also drop every
+// row the other writer added since.
 
 import 'dart:convert';
 

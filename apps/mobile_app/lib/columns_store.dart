@@ -8,7 +8,9 @@
 //
 // One row in, one row out, for the same reason as the walls: more than one
 // screen writes this key, and a screen that saves a whole list it read earlier
-// writes over the other writer's row.
+// writes over the other writer's row. An id taken from a drawing's own counter
+// replaces the column that already has that name - see the id trap at the top
+// of walls_store.dart, which applies here word for word.
 
 import 'dart:convert';
 
