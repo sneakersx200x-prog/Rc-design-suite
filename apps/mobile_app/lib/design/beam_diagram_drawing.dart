@@ -6,7 +6,6 @@
 // sections they belong to, to a common scale, with the sign shown by which side
 // of the span line they fall on. Nothing here is interpolated.
 
-import 'line_weights.dart';
 
 import 'dart:math' as math;
 
@@ -82,7 +81,7 @@ class _BeamDiagramPainter extends CustomPainter {
     // The span itself, with a support at each end and the midspan marked.
     final axis = Paint()
       ..color = ink.face.withValues(alpha: 0.75)
-      ..strokeWidth = kLineOutline;
+      ..strokeWidth = DrawingInk.wFace;
     canvas.drawLine(Offset(left, axisY), Offset(right, axisY), axis);
 
     final support = Path()
@@ -104,7 +103,7 @@ class _BeamDiagramPainter extends CustomPainter {
       Offset(midX, axisY + 4),
       Paint()
         ..color = ink.dim
-        ..strokeWidth = kLineThin,
+        ..strokeWidth = DrawingInk.wDim,
     );
 
     // Moment: sagging above the span, hogging below, each at its own section.
@@ -134,7 +133,7 @@ class _BeamDiagramPainter extends CustomPainter {
         RRect.fromRectAndRadius(rect, const Radius.circular(3)),
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = kLineOutline
+          ..strokeWidth = DrawingInk.wFace
           ..color = up ? ink.mainBar : ink.link,
       );
 
@@ -172,7 +171,7 @@ class _BeamDiagramPainter extends CustomPainter {
       final y = size.height - 40;
       final line = Paint()
         ..color = ink.mainBar.withValues(alpha: 0.55)
-        ..strokeWidth = kLineOutline;
+        ..strokeWidth = DrawingInk.wFace;
       canvas.drawLine(Offset(left + 18, y), Offset(right - 18, y), line);
       for (final x in [left + 18, right - 18]) {
         final dir = x < midX ? 1.0 : -1.0;
@@ -181,7 +180,7 @@ class _BeamDiagramPainter extends CustomPainter {
           Offset(x + 16 * dir, y),
           Paint()
             ..color = ink.mainBar
-            ..strokeWidth = kLineOutline,
+            ..strokeWidth = DrawingInk.wFace,
         );
         final head = Path()
           ..moveTo(x + 16 * dir, y)
@@ -207,7 +206,7 @@ class _BeamDiagramPainter extends CustomPainter {
       Offset(right, dy),
       Paint()
         ..color = ink.dim.withValues(alpha: 0.5)
-        ..strokeWidth = kLineThin,
+        ..strokeWidth = DrawingInk.wDim,
     );
     for (final x in [left, right]) {
       canvas.drawLine(
@@ -215,7 +214,7 @@ class _BeamDiagramPainter extends CustomPainter {
         Offset(x, dy + 3),
         Paint()
           ..color = ink.dim
-          ..strokeWidth = kLineThin,
+          ..strokeWidth = DrawingInk.wDim,
       );
     }
     _text(

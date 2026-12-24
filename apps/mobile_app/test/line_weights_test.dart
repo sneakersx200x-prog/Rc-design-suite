@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:astruct/design/line_weights.dart';
+import 'package:astruct/design/drawing_ink.dart';
 
 import 'full_project_fixture.dart';
 
@@ -14,18 +14,15 @@ void main() {
   // or building they refuse, and a refusal is not what these tests check.
   setUp(installFullProject);
   tearDown(clearFullProject);
-  test('the three classes are ordered, and the sheet ratio is close', () {
-    expect(kLineOutline, greaterThan(kLineReinforcement));
-    expect(kLineReinforcement, greaterThan(kLineThin));
-    expect(kLineEmphasis, greaterThan(kLineOutline));
-    // Four classes, in order: outline, reinforcement, centre, thin.
-    expect(kLineCentre, lessThan(kLineReinforcement));
-    expect(kLineCentre, greaterThan(kLineThin));
-    expect(kLineCentreDash.length, 4);
-    // 1.00 : 0.75 : 0.42 on screen against 1.00 : 0.71 : 0.37 at plot scale.
-    // The ratio is what makes the app and the sheets read as one hand.
-    expect(kLineReinforcement / kLineOutline, closeTo(0.71, 0.06));
-    expect(kLineThin / kLineOutline, closeTo(0.37, 0.07));
+  test('the classes are ordered, and the sheet ratio is met', () {
+    // One authority: DrawingInk. A second table of the same weights is the
+    // defect this test used to sit on top of.
+    expect(DrawingInk.wFace, greaterThan(DrawingInk.wBar));
+    expect(DrawingInk.wBar, greaterThan(DrawingInk.wLink));
+    expect(DrawingInk.wLink, greaterThan(DrawingInk.wDim));
+    // 1.00 : 0.70 : 0.375 on screen against 1.00 : 0.71 : 0.37 at plot scale.
+    expect(DrawingInk.wBar / DrawingInk.wFace, closeTo(0.71, 0.06));
+    expect(DrawingInk.wDim / DrawingInk.wFace, closeTo(0.37, 0.07));
   });
 
   test('the migrated painter has no weight literals left', () {
@@ -48,7 +45,6 @@ void main() {
     final sites = <String>[];
     for (final f in Directory('lib/design').listSync(recursive: true)) {
       if (f is! File || !f.path.endsWith('.dart')) continue;
-      if (f.path.endsWith('line_weights.dart')) continue;
       final s = f.readAsStringSync();
       for (final m in RegExp(r'strokeWidth\s*[:=]\s*[0-9]').allMatches(s)) {
         sites.add('${f.path}: ${m.group(0)}');
