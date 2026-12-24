@@ -1101,18 +1101,23 @@ class StairDrawing {
           y += riser;
           segs.add(SheetSeg(SheetPoint(x0, y), SheetPoint(x1, y)));
         }
+                // The flight's name goes beside the flight, not across it: centred
+        // in the column it printed over the treads, and a name a reader
+        // cannot read is a name that is not there.
         texts.add(
           SheetText(
-            SheetPoint((x0 + x1) / 2, (flightBase + y) / 2),
-            'FLIGHT ${f + 1} · ${space.risersPerFlight[f]}',
+            SheetPoint(left ? -40 : depth + 40, (flightBase + y) / 2),
+            'FLIGHT ${f + 1} · ${space.risersPerFlight[f]} risers',
             heightMm: 45,
-            align: SheetAlign.centre,
+            align: left ? SheetAlign.right : SheetAlign.left,
           ),
         );
         arrows.add(
           SheetArrow(
             SheetPoint((x0 + x1) / 2, flightBase + riser * 0.4),
-            SheetPoint((x0 + x1) / 2, y - riser * 0.8),
+            // Short of the level line: the label sits at the arrow's head,
+            // and at the line it printed on top of +4.90 and +3.38.
+            SheetPoint((x0 + x1) / 2, y - riser * 2.2),
             label: 'UP',
           ),
         );
