@@ -82,4 +82,55 @@ void main() {
     expect(isNewerRelease('1.12.2', '1.12.3'), isFalse);
     expect(isNewerRelease('1.13.0', '1.12.3'), isTrue);
   });
+
+  test('the tag gives its version and its build apart', () {
+    final release = ReleaseInfo.fromLatestReleaseJson(_latest);
+    expect(release, isNotNull);
+    expect(release!.version, '1.13.0');
+    // Every release published so far carries no build in its tag, and must go
+    // on reading exactly as it did.
+    expect(release.build, isNull);
+    expect(release.stamp, '1.13.0');
+    expect(parseBuild('v1.13.0+14'), 14);
+    expect(parseBuild('v1.13.0'), isNull);
+    expect(parseBuild('v1.13.0+'), isNull);
+    expect(tagVersion('v1.13.0+14'), '1.13.0');
+  });
+
+  test('a release a build ahead of the phone is newer', () {
+    // The case this was written for: a phone on 1.17.0+21 and a release
+    // tagged v1.17.0+22.
+    expect(
+      isNewerRelease('1.17.0', '1.17.0', latestBuild: 22, installedBuild: 21),
+      isTrue,
+    );
+  });
+
+  test('the same version and the same build is not newer', () {
+    expect(
+      isNewerRelease('1.17.0', '1.17.0', latestBuild: 22, installedBuild: 22),
+      isFalse,
+    );
+  });
+
+  test('an older release is never offered as a downgrade', () {
+    expect(isNewerRelease('1.16.1', '1.17.0', installedBuild: 22), isFalse);
+  });
+
+  test('a phone on an older version still hears about a newer build', () {
+    expect(
+      isNewerRelease('1.17.0', '1.16.1', latestBuild: 22, installedBuild: 20),
+      isTrue,
+    );
+  });
+
+  test('a tag with no build is not newer than the same version', () {
+    expect(isNewerRelease('1.17.0', '1.17.0'), isFalse);
+  });
+
+  test('a tag that drops the build cannot claim to be ahead', () {
+    // A release tagged v1.17.0 has no build to compare, so it is build 0: it
+    // says nothing to a phone that is on a build of the same version.
+    expect(isNewerRelease('1.17.0', '1.17.0', installedBuild: 21), isFalse);
+  });
 }

@@ -63,7 +63,7 @@ class CheckLog {
     String? intoPath,
   }) async {
     final ok = result.isOk;
-    final detail = result.release?.version ?? result.failure ?? 'unknown';
+    final detail = result.release?.stamp ?? result.failure ?? 'unknown';
     final line =
         '${DateTime.now().toUtc().toIso8601String()} ${ok ? 'ok' : 'fail'} '
         '$detail $source';

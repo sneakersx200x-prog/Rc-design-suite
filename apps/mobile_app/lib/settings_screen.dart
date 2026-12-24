@@ -285,9 +285,17 @@ class _LastCheckLine extends StatelessWidget {
       // is running - from the same expression the footer prints, so the two can
       // never disagree - and a published update names the release, because that
       // is the news.
-      final newer = isNewerRelease(last.version ?? '', kAppVersion);
+      final published = last.version ?? '';
+      // The build counts here too: Settings must not say he is on the newest
+      // version when a later build of the same version is published.
+      final newer = isNewerRelease(
+        published,
+        kAppVersion,
+        latestBuild: parseBuild(published),
+        installedBuild: kAppBuild,
+      );
       final version = newer
-          ? '\u2066v${last.version ?? '?'}\u2069'
+          ? '\u2066v${published.isEmpty ? '?' : published}\u2069'
           : '\u2066$installedStamp\u2069';
       final template = newer
           ? t(

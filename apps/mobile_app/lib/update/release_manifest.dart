@@ -16,10 +16,24 @@ class ReleaseInfo {
     this.sha256 = '',
     this.notes = '',
     this.pageUrl = '',
+    this.build,
   });
 
-  /// The version without the tag's leading "v": "1.13.0".
+  /// The version without the tag's leading "v" and without its build:
+  /// "v1.13.0+14" gives "1.13.0".
   final String version;
+
+  /// The build number the tag carries after "+", or null when it carries
+  /// none. The app compares it when the versions are equal: a release is a
+  /// build as well as a version, and a phone that is one build behind is a
+  /// phone that has to hear about it.
+  final int? build;
+
+  /// The release as one string, build included: "1.13.0+14", or "1.13.0"
+  /// when the tag carried no build. This is what the log line records and what
+  /// a dismissal remembers, so closing one build's notice does not silence the
+  /// next build's.
+  String get stamp => build == null ? version : '$version+$build';
 
   /// The APK itself, as the release publishes it.
   final String downloadUrl;
@@ -78,7 +92,8 @@ class ReleaseInfo {
     final notes = decoded['body'];
     final page = decoded['html_url'];
     return ReleaseInfo(
-      version: bareVersion(tag),
+      version: tagVersion(tag),
+      build: parseBuild(tag),
       downloadUrl: apk,
       sha256: digest,
       notes: notes is String ? notes : '',
@@ -111,6 +126,23 @@ String bareVersion(String text) {
   return s;
 }
 
+/// The tag without its leading "v" and without its build: "v1.13.0+14" gives
+/// "1.13.0", which is what the screens print and what the version comparison
+/// reads.
+String tagVersion(String tag) => bareVersion(tag.split('+').first);
+
+/// The build a tag carries after "+", or null when it carries none or the
+/// number cannot be read. "v1.13.0+14" gives 14, "v1.13.0" gives null.
+int? parseBuild(String text) {
+  final plus = text.indexOf('+');
+  if (plus < 0) return null;
+  final rest = text.substring(plus + 1).trim();
+  if (rest.isEmpty) return null;
+  final n = int.tryParse(rest);
+  if (n == null || n < 0) return null;
+  return n;
+}
+
 /// Positive when [a] is a newer release than [b], zero when they are the same
 /// release, negative when [a] is older.
 ///
@@ -132,5 +164,24 @@ int compareVersions(String a, String b) {
 }
 
 /// True when [latest] is a release the installed build does not have.
-bool isNewerRelease(String latest, String installed) =>
-    compareVersions(latest, installed) > 0;
+///
+/// The version decides first, as it always has. When the versions are equal
+/// the build number decides, because two builds can be published under one
+/// version and a phone on the earlier one is a phone that has to be told. A
+/// tag that carries no build is build 0, so it can never claim to be ahead of
+/// a phone that has one; and a phone that cannot say its own build falls back
+/// to the version alone rather than going quiet for ever.
+bool isNewerRelease(
+  String latest,
+  String installed, {
+  int? latestBuild,
+  int? installedBuild,
+}) {
+  if (parseVersion(latest) == null || parseVersion(installed) == null) {
+    return false;
+  }
+  final byVersion = compareVersions(latest, installed);
+  if (byVersion != 0) return byVersion > 0;
+  if (installedBuild == null) return false;
+  return (latestBuild ?? 0) > installedBuild;
+}

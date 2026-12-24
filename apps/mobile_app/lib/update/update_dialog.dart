@@ -168,7 +168,7 @@ class _UpdateDialogState extends State<UpdateDialog> {
             'v$kAppVersion\u00A0(build\u00A0$kAppBuild)',
           ),
           const SizedBox(height: 8),
-          _buildRow(tr('Newest release'), 'v${widget.release.version}'),
+          _buildRow(tr('Newest release'), 'v${widget.release.stamp}'),
           if (_phase == _Phase.downloading) ...[
             const SizedBox(height: 14),
             _progress(),

@@ -65,10 +65,10 @@ class UpdateCheckReceiver : BroadcastReceiver() {
             return
         }
         // The answer arrived, whatever the app then does with it.
-        record(context, release.version, null)
-        if (!isNewer(release.version, installed)) return
-        if (release.version == declinedVersion(context)) return
-        post(context, release.version)
+        record(context, release.stamp, null)
+        if (!isNewer(release, installed)) return
+        if (release.stamp == declinedVersion(context)) return
+        post(context, release.stamp)
     }
 
     /**
@@ -158,8 +158,20 @@ class UpdateCheckReceiver : BroadcastReceiver() {
         }
     }
 
-    private fun installedVersion(context: Context): String? = try {
-        context.packageManager.getPackageInfo(context.packageName, 0).versionName
+    /**
+     * What the phone is running: the version name, and the build number Android
+     * holds as the version code - the same number the pubspec's "+N" becomes,
+     * so the two halves of the check compare the same thing.
+     */
+    private fun installedVersion(context: Context): Installed? = try {
+        val info = context.packageManager.getPackageInfo(context.packageName, 0)
+        val code = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            info.longVersionCode.toInt()
+        } else {
+            @Suppress("DEPRECATION")
+            info.versionCode
+        }
+        Installed(info.versionName ?: return null, code)
     } catch (e: Exception) {
         null
     }
@@ -188,7 +200,12 @@ class UpdateCheckReceiver : BroadcastReceiver() {
                 if (!name.endsWith(".apk", ignoreCase = true)) continue
                 if (!url.startsWith("https://")) continue
                 return Fetched(
-                    Release(tag.removePrefix("v").removePrefix("V"), url),
+                    Release(
+                        version = tag.removePrefix("v").removePrefix("V")
+                            .substringBefore("+"),
+                        build = buildNumber(tag),
+                        downloadUrl = url,
+                    ),
                     null,
                 )
             }
@@ -202,7 +219,19 @@ class UpdateCheckReceiver : BroadcastReceiver() {
         }
     }
 
-    private class Release(val version: String, val downloadUrl: String)
+    /** What the phone is running: the version name and the build number. */
+    private class Installed(val version: String, val build: Int)
+
+    /** The published release: its version, its build and the APK to fetch. */
+    private class Release(
+        val version: String,
+        val build: Int?,
+        val downloadUrl: String,
+    ) {
+        /** "1.17.0+22", or "1.17.0" when the tag carried no build. */
+        val stamp: String
+            get() = if (build == null) version else "$version+$build"
+    }
 
     private class Fetched(val release: Release?, val reason: String?)
 
@@ -258,15 +287,25 @@ class UpdateCheckReceiver : BroadcastReceiver() {
         }
 
         /** True when [latest] is a release this build does not have. */
-        fun isNewer(latest: String, installed: String): Boolean {
-            val a = numbers(latest) ?: return false
-            val b = numbers(installed) ?: return false
+        fun isNewer(latest: Release, installed: Installed): Boolean {
+            val a = numbers(latest.version) ?: return false
+            val b = numbers(installed.version) ?: return false
             for (i in 0 until maxOf(a.size, b.size)) {
                 val x = if (i < a.size) a[i] else 0
                 val y = if (i < b.size) b[i] else 0
                 if (x != y) return x > y
             }
-            return false
+            // Same version: the build number decides, because two builds can be
+            // published under one version. A tag that carries no build is build
+            // 0, so it cannot claim to be ahead of a phone that has one.
+            return (latest.build ?: 0) > installed.build
+        }
+
+        /** The build a tag carries after "+", or null when it carries none. */
+        private fun buildNumber(tag: String): Int? {
+            val plus = tag.indexOf('+')
+            if (plus < 0) return null
+            return tag.substring(plus + 1).trim().toIntOrNull()
         }
 
         private fun numbers(version: String): List<Int>? {

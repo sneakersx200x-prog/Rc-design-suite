@@ -13,8 +13,9 @@ import 'package:astruct/update/update_gate.dart';
 // on the day it matters. The decision is one function, so it can be read here
 // without a phone, a network or a release being published.
 
-ReleaseInfo _release(String version) => ReleaseInfo(
+ReleaseInfo _release(String version, {int? build}) => ReleaseInfo(
   version: version,
+  build: build,
   downloadUrl: 'https://example.test/app.apk',
   sha256: List<String>.filled(64, 'a').join(),
   notes: '',
@@ -60,5 +61,23 @@ void main() {
     expect(UpdateGate.noticeDue(newer, dismissed: '999.0.0'), isFalse);
     // A different newer version is a different notice.
     expect(UpdateGate.noticeDue(newer, dismissed: '998.0.0'), isTrue);
+  });
+
+  test('a phone a build behind is told, under the same version', () {
+    // Tonight's case: he runs kAppVersion at build kAppBuild, and the release
+    // is the next build of the same version. Before the build counted, the app
+    // told him he was current while he was a build behind.
+    final next = ReleaseCheck.ok(_release(kAppVersion, build: kAppBuild + 1));
+    expect(UpdateGate.noticeDue(next), isTrue);
+    // Closing it silences that build, not the next one.
+    expect(
+      UpdateGate.noticeDue(next, dismissed: '$kAppVersion+${kAppBuild + 1}'),
+      isFalse,
+    );
+  });
+
+  test('the build he is on raises no notice for its own release', () {
+    final same = ReleaseCheck.ok(_release(kAppVersion, build: kAppBuild));
+    expect(UpdateGate.noticeDue(same), isFalse);
   });
 }

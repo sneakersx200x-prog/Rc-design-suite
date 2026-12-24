@@ -88,10 +88,22 @@ class UpdateGate {
   static bool noticeDue(ReleaseCheck result, {String? dismissed}) {
     final latest = result.release;
     if (latest == null) return false;
-    if (!isNewerRelease(latest.version, kAppVersion)) return false;
-    if (latest.version == dismissed) return false;
+    if (!_isNewer(latest)) return false;
+    if (latest.stamp == dismissed) return false;
     return true;
   }
+
+  /// Whether [release] is one this build does not have, build number included.
+  ///
+  /// The build is part of the answer because two builds can be published under
+  /// one version, and a phone on the earlier one would otherwise be told it was
+  /// current while it was a build behind.
+  static bool _isNewer(ReleaseInfo latest) => isNewerRelease(
+    latest.version,
+    kAppVersion,
+    latestBuild: latest.build,
+    installedBuild: kAppBuild,
+  );
 
   static Future<void> _run(
     GlobalKey<NavigatorState> navigator,
@@ -103,7 +115,7 @@ class UpdateGate {
     await CheckLog.record(result);
     final latest = result.release;
     if (latest == null) return;
-    if (!isNewerRelease(latest.version, kAppVersion)) {
+    if (!_isNewer(latest)) {
       // Nothing to offer this build, so a file an earlier attempt left is not an
       // update for it.
       unawaited(clearDownloadedApks());
@@ -133,7 +145,7 @@ class UpdateGate {
     // notification for this version, and it keeps the notice off a resume in
     // this same run. A successful install never returns here: the system
     // installer takes the app away.
-    _dismissedVersion = latest.version;
-    await recordDeclinedVersion(latest.version);
+    _dismissedVersion = latest.stamp;
+    await recordDeclinedVersion(latest.stamp);
   }
 }
