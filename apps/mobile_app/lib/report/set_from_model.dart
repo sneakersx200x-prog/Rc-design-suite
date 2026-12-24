@@ -611,7 +611,8 @@ SetPdfReport setForModel(
                 withSlabs ?? schedule ?? const BarSchedule(rows: [], note: ''),
             // The sample cap and the sample footing, with the reference grades
             // they were drawn at: the BOQ's lines are the engines' samples, not
-            // this project's.
+            // this project's. Both are checked helpers that say what the engine
+            // was missing rather than asserting the sample exists.
             pileCap: _sampleCap(),
             combined: _sampleCombined(),
             wallCount: walls.length,
